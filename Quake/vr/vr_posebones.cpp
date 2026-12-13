@@ -900,7 +900,9 @@ void drawProxies()
     {
         return;
     }
-    const agbody::Proxies* px = agbody::of(st.model, *st.rig, chest, 1.f);
+    // (rigsolve3: the shape its arms' solve uses, when it has one)
+    const agbody::Proxies* px = agbody::fitted(st.model);
+    px                        = px ? px : agbody::of(st.model, *st.rig, chest, 1.f);
     if (!px || !px->ok)
     {
         return;

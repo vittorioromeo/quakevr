@@ -115,7 +115,6 @@ constexpr const char* issueNames[numIssues] =
      "weapon through the head",
      "off-hand offset far off"};
 constexpr const char* issueUnits[numIssues] = {"u", "u", "deg", "deg", "u", "deg", "u", "u"};
-constexpr float       useGripReach          = 0.9f; // (rigsolve) another hotspot this share of the arm away is in reach
 // The thresholds (units, degrees): below them nothing is said
 // (the elbow's pole: off it by 45-140 degrees on every shipped key, its wrist's or shoulder's cost winning: a hint, not
 // a fault; measured and shown in the readout, never listed)
@@ -123,6 +122,21 @@ constexpr float issueAt[numIssues] = {0.5f, 0.5f, 5.f, 1000.f, 2.f, 3.f, 3.5f, 0
 constexpr float issueHair          = 0.01f;
 // The issues Auto-Fix moves a key for (the head's and the aim's are hand work)
 constexpr unsigned fixable = IssueReach | IssuePushed | IssueWrist | IssueGrip;
+
+// (rigsolve3) Why a hand is off its goal by its "reach" (agarms::Placed's shares of it), said in its row in place of
+// "hand out of reach": on his keys 67 of those were the AD Crossbow Knight's weapon hand turned out of a torso proxy
+// too wide, 26 a hand too NEAR its shoulder (the AD kinds' elbows fold no further), the rest an arm at its IK
+// stretch's most. A row's `why`: the cause, + whyLeft for the left hand.
+enum ReachWhy : int
+{
+    WhyNone = 0,
+    WhyArm,      // past its arm, the IK stretch at its most
+    WhyTorso,    // its wrist turned out of the torso (its upper arm's skin in it)
+    WhyShoulder, // brought towards its shoulder's cone
+    WhyNear,     // nearer its shoulder than its elbow folds: moved out
+    WhyMoment,   // only at a moment of a moving pose (a run's bob), none as it stands
+};
+constexpr int whyLeft = 16;
 
 // The Problems window's triage (rigauto2; archive/ROUND26.md "rigauto2"): each issue's tier by its size (vr_rigqol_*
 // tunables), the small and cosmetic ones hidden unless shown
@@ -158,6 +172,7 @@ struct Hit
     float    worst[numIssues]{};
     bool     letGo{false}; // the off hand let go of its second grip (out of its reach: by design, not a problem)
     bool     live{false};  // last measured live (else by a scan)
+    int      why{0};       // (rigsolve3) its reach's cause (ReachWhy, + whyLeft)
     int useGrip{0}; // (rigsolve) another two-handed hotspot of its weapon in reach while its off hand is not (0 none)
 };
 
@@ -172,6 +187,7 @@ struct Row
     bool     live{false};
     bool     letGo{false};
     int      useGrip{0}; // (rigsolve: a class's offer of another hotspot; the button goes to that class)
+    int      why{0};     // (rigsolve3: its worst reach's cause)
     int      tier{TierCosmetic};
     float    size{0.f}; // its worst issue over its big threshold (the order within a tier)
     Hit      hits[maxHits];
@@ -199,6 +215,7 @@ struct FixJob
     int      kind{0}, klass{0}, pose{0}, phase{0};
     unsigned before{0}, after{0};
     float    beforeW[numIssues]{}, afterW[numIssues]{};
+    bool     beforeLetGo{false}; // (rigsolve3) its off hand had let go before the first round
     int      status{FixWaiting};
     float    moved{0.f}, turned{0.f};
     int      rounds{0};
@@ -215,6 +232,15 @@ struct Fixer
     bool               ready{false};   // ... done, its results shown until Apply or Discard
     za::String         before, after;  // vr_agrunt_poses before the batch and after it
     char               report[220]{};
+    float              testWay{1.f}; // (vr_rigstudio_test_autofix: -1, every move the wrong way: a worse key put back)
+};
+
+// (rigsolve3) A humanoid's arrival at a key (arrivals): the key, the frame it came to it, its take given.
+struct Arrival
+{
+    int  key{-1}, at{0};
+    int  took{-1}; // the frame its second grip was first taken (-1: not)
+    bool done{true};
 };
 
 struct GridEnt
@@ -225,7 +251,7 @@ struct GridEnt
     posestudio::Note note;
     int              noteFrame{-1};
     glm::vec3        offset{0.f}; // where it stands from the subject's place (its aim target moved as far: rigposes)
-    int              slackDropped{-1}; // (rigsolve: the hold, q.holdSince, its slack-held grip was let go in)
+    Arrival          arrive;      // (rigsolve3: its arrival at the key held)
 };
 
 // A held key's verdict (rigposes: the scan's and the subject's the same): the measure once it stands still
@@ -263,6 +289,25 @@ struct GoCheck
     int               same{0}, vanished{0}, changed{0}, unheld{0};
     Judge             judge;
     bool              judging{false};
+};
+
+// `vr_rigstudio_qol usegrip` (rigsolve3): each listed row's Use grip N pressed as its button does (one row a weapon
+// class and kind), the subject's verdict with the pick against the scan's, the pick put back.
+struct GripRow
+{
+    int      kind{0}, klass{0}, pose{0}, phase{0}, nth{0};
+    unsigned flags{0};
+    float    reach{0.f}, slid{0.f};
+    bool     letGo{false};
+};
+struct GripCheck
+{
+    za::Vector<GripRow> rows;
+    int                 i{-1}, wait{0};
+    int                 offered{0}, solved{0}, better{0};
+    Judge               judge;
+    bool                judging{false};
+    za::String          before; // vr_agrunt_offgrips before the check
 };
 
 // `vr_rigstudio_test_grid` (rigposes): every way out of the Compare grid and a scan leaves no humanoid behind.
@@ -320,21 +365,24 @@ struct RigstudioQolTest
     float          fov0{90.f};
     bool           autofix{false}; // vr_rigstudio_test_autofix (rigauto2), else vr_rigstudio_test_qol
     agpose::Key    key1;           // (autofix: a second key's start, the Carry's)
+    float          reach0{0.f};    // (autofix: the wrong-way key's reach as listed)
+    int            tries{0};       // (autofix: frames its first row was waited for)
 };
 
 struct Qol
 {
     bool showProblems{false}, showCompare{false}, showGhost{false}, showSnaps{false}, showHistory{false};
     // The Compare grid
-    bool    grid{false};
-    int     gridClass{-1}; // the class it was spawned for (-1 none)
-    int     gridFor{-1};   // ... and the subject's kind then
-    GridEnt g[gridMax];
-    int     gridCount{0};
-    int     holdPose{-1}, holdPhase{0}; // what the grid is held in now
-    int     slackDropped{-1};           // (rigsolve: the hold the subject's slack-held grip was let go in)
-    int     settleUntil{0}; // (rigsolve: the subject's key changed to or from the Dazzle Shield: no verdict before)
-    int     holdSince{0};   // the frame that began
+    bool      grid{false};
+    int       gridClass{-1}; // the class it was spawned for (-1 none)
+    int       gridFor{-1};   // ... and the subject's kind then
+    GridEnt   g[gridMax];
+    int       gridCount{0};
+    int       holdPose{-1}, holdPhase{0}; // what the grid is held in now
+    Arrival   arrive;                     // (rigsolve3: the subject's arrival at the window's key)
+    int       settleUntil{0}; // (rigsolve: the subject's key changed to or from the Dazzle Shield: no verdict before)
+    GripCheck gripCheck;      // (rigsolve3: `vr_rigstudio_qol usegrip`)
+    int       holdSince{0};   // the frame that began
     // (rigcopy) The Copy Pose window's stand-ins: the grid made of these (kind, class) humanoids instead of the
     // Compare window's row (g[i] is list[i]'s; one its kind holds no weapon for has no entity), held in listHold's
     // key (else the window's); gridList: the grid standing now is the list's
@@ -371,6 +419,7 @@ struct Qol
     bool     sweepDue{false}; // a save was loaded: its stand-ins swept on the next server frame
     Judge    judge[gridMax];
     Judge    liveJudge;
+    Judge    fixJudge; // (rigsolve4: Auto-Fix's verdict of the key under way, a round's)
     int      liveJudgeSince{-1};
     GoCheck  go;
     GridTest gt;
@@ -792,41 +841,88 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
     return flags;
 }
 
-// (rigsolve) A second grip held only by a held grip's slack (agarms: let go a little further than it is taken): which
-// pose the key was shown after decided whether the hand held, so a scan's row could be none on Go (Death Knight, Laser
-// Cannon, Shove wind-up). The studio's humanoids hold a key as a hand arriving at it with no grip would: such a hold
-// is let go once (per hold: its key, its values; never under a drag, the hand under the mouse keeps its slack until
-// the drag ends), then stands as it settles (taken again, it may well be within the slack: the game's own state from
-// there). No verdict is given while one is due.
-[[nodiscard]] bool slackHeld(const posestudio::Note& n)
-{
-    return n.t.second && n.placed.held2 && !n.placed.grip2Fresh;
-}
+// (rigsolve3) The studio's humanoids arrive at a key as the game's do from their Carry or Aim: holding. A second grip
+// the off hand would keep once held is taken once as a key is arrived at (Go, a step, a scan's next key; not an edit of
+// its values, never under a drag). agarms lets a held grip go a little further than it takes one (its slack), and
+// whether a try passes its wrist's limit can turn on the arm's last solve (two stable states: Enforcer Chainsaw Shove
+// wind-up, bend 98 held and 107 free, the limit between): which pose a key was shown after decided whether the hand
+// held, and a scan's row could be none on Go. Arrived holding, what stands is what the game shows, the same whatever
+// came before. (rigsolve s1 let go of every grip held by the slack alone instead: a hand off the gun in the studio
+// where the game keeps it on.) No verdict is given while an arrival is due.
+constexpr int arriveMost = 60; // frames from a key's arrival its take may still begin (a Go's new humanoid blending in)
+constexpr int arriveTake = 12; // ... frames the take is given again (until the hand is on the grip)
+constexpr int arriveSettle = 60; // ... and frames from there to the verdict: agarms' dwell (0.5 s) and ease (0.25 s),
+                                 // so a hold that fails (Enforcer Chainsaw Shove wind-up: held, its wrist bends 127
+                                 // degrees, past what a held grip keeps) has let go again, as it does in the game
 
-[[nodiscard]] bool slackDue(const posestudio::Note& n, int dropped)
+// One humanoid's arrival fed the key it is on now (`key` < 0: on none, nothing due).
+void arriveFeed(Arrival& a, int key, const posestudio::Note& n, int ent, bool drag)
 {
-    return slackHeld(n) && dropped != q.holdSince;
-}
-
-void dropSlackHolds()
-{
-    if (st.dragging || q.modal.on)
+    if (key != a.key)
     {
-        q.slackDropped = -1; // (the drag's end: judged as a new hold)
+        a.key  = key;
+        a.at   = host_framecount;
+        a.took = -1;
+        a.done = key < 0;
+    }
+    if (a.done || drag)
+    {
         return;
     }
-    if (noteFresh() && slackDue(st.note, q.slackDropped))
+    const int  since = host_framecount - a.at;
+    const bool take  = n.t.second && !n.placed.held2 && n.placed.grip2Keep;
+    if (since < settleFrames)
     {
-        agarms::secondLetGoSlack(st.note.ent);
-        q.slackDropped = q.holdSince;
+        return; // (still on its way to the key: its targets the last pose's)
     }
+    if (a.took < 0)
+    {
+        if (take)
+        {
+            a.took = host_framecount;
+            agarms::secondTake(ent);
+        }
+        else if (!n.t.second || n.placed.held2 || since >= arriveMost)
+        {
+            a.done = true; // (no second grip, held already, or none it would keep)
+        }
+        return;
+    }
+    if (host_framecount - a.took < arriveTake)
+    {
+        if (take)
+        {
+            agarms::secondTake(ent); // (until the hand is on the grip: its dwell begun anew)
+        }
+        return;
+    }
+    a.done = host_framecount - a.took >= arriveTake + arriveSettle;
+}
+
+[[nodiscard]] int arriveKeyOf(int ent, int kind, int klass, int pose, int phase)
+{
+    return (((ent * 8 + kind) * 64 + klass) * 64 + (pose + 1)) * 8 + phase;
+}
+
+void arrivals()
+{
+    const bool drag = st.dragging || q.modal.on;
+    // (the subject: once it holds the window's key, a Go's new humanoid spawned and equipped)
+    arriveFeed(q.arrive,
+               subjectHoldsKey() ? arriveKeyOf(st.note.ent, st.subjKind, st.subjClass, st.pdPose, keyPhase()) : -1,
+               st.note,
+               st.note.ent,
+               drag);
     for (int i = 0; i < q.gridCount; i++)
     {
         GridEnt& g = q.g[i];
-        if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && slackDue(g.note, g.slackDropped))
+        if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5)
         {
-            agarms::secondLetGoSlack(g.ent);
-            g.slackDropped = q.holdSince;
+            arriveFeed(g.arrive,
+                       arriveKeyOf(g.ent, za::max(g.kind, 0), za::max(g.klass, 0), q.holdPose, q.holdPhase),
+                       g.note,
+                       g.ent,
+                       drag);
         }
     }
 }
@@ -856,8 +952,17 @@ void resetFarGrip(int code)
     say("the off hand's grip offset reset: the hand on its hotspot");
 }
 
-// Another two-handed hotspot of the held gun the off hand would reach (1..; 0 none) while it is slid back, off its
-// grip or out of reach on the one in use: its shoulder nearer than useGripReach of its arm as it may stretch.
+// Another two-handed hotspot of the held gun that would solve the off hand (1..; 0 none) while it is slid back, off
+// its grip or out of reach on the one in use. (rigsolve4) By a trial solve, not by distance: agarms tries each other
+// hotspot as it tries the one in use, from the arm as it stands (agarms::Targets::trials); offered is one the hand
+// would take anew and hold with nothing to list: no slide, no reach, no wrist turned back. (By distance 2 of 7 picks
+// left the hand off the gun: a button that does not help is not offered.)
+[[nodiscard]] bool useGripTrialSolves(const agarms::Placed& P, int i)
+{
+    return P.trialTake[i] && P.trialSlid[i] <= issueAt[4] && P.trialReach[i] <= issueAt[0] &&
+           P.trialWrist[i] <= issueAt[2];
+}
+
 [[nodiscard]] int useGripFor(const posestudio::Note& n, int kind, int klass, int pose)
 {
     const agarms::Placed& P = n.placed;
@@ -874,31 +979,35 @@ void resetFarGrip(int code)
     }
     bool      missing = false;
     const int inUse   = agoffgrip::inEffect(kind, n.slot, agpose::code(kind, klass, pose, 0), count, &missing);
-    glm::vec3 at0{0.f};
-    int       type = 0;
-    if (!view::secondGripAt(gun, inUse, at0, type, nullptr))
+    int       best    = 0;
+    float     bestBy  = 1e9f;
+    for (int i = 0; i < P.trials; i++)
     {
-        return 0;
-    }
-    const float arm   = (glm::length(P.elbow[1] - P.shoulder[1]) + glm::length(P.wristAt[1] - P.elbow[1])) /
-                        za::max(P.stretch[1], 1.f) * za::max(P.stretchMost, 1.f);
-    int         best  = 0;
-    float       bestD = 1e9f;
-    for (int nth = 1; nth <= count; nth++)
-    {
-        glm::vec3 at{0.f};
-        if (nth == inUse || !view::secondGripAt(gun, nth, at, type, nullptr))
+        const float by = P.trialSlid[i] + P.trialReach[i];
+        if (P.trialNth[i] != inUse && P.trialNth[i] <= count && useGripTrialSolves(P, i) && by < bestBy)
         {
-            continue;
-        }
-        const float d = glm::length(rigpose::apply(P.weapon[0], n.t.secondAt.pos + (at - at0)) - P.shoulder[1]);
-        if (d <= useGripReach * arm && d < bestD)
-        {
-            best  = nth;
-            bestD = d;
+            best   = P.trialNth[i];
+            bestBy = by;
         }
     }
     return best;
+}
+
+// (rigsolve3) The cause of a note's reach (ReachWhy + whyLeft; `listed`: the reach its verdict gave).
+[[nodiscard]] int reachWhyOf(const posestudio::Note& n, float listed)
+{
+    const agarms::Placed& P = n.placed;
+    const int             h = P.reach[1] > P.reach[0] ? 1 : 0;
+    const float           r = P.reach[h];
+    if (r <= issueAt[0])
+    {
+        return listed > issueAt[0] ? WhyMoment : WhyNone;
+    }
+    const int why = P.tooNear[h] > 0.5f * r   ? WhyNear
+                    : P.cleared[h] > 0.5f * r ? WhyTorso
+                    : P.limited[h] > 0.5f * r ? WhyShoulder
+                                              : WhyArm;
+    return why + (h == 1 ? whyLeft : 0);
 }
 
 // An issue's measure at which it is big (its units: vr_rigqol_big_*).
@@ -962,9 +1071,11 @@ void resetFarGrip(int code)
 // A row's sums from its classes' measures.
 void rowSum(Row& r)
 {
-    r.flags   = 0;
-    r.letGo   = false;
-    r.useGrip = 0;
+    r.flags     = 0;
+    r.letGo     = false;
+    r.useGrip   = 0;
+    r.why       = 0;
+    float reach = 0.f;
     for (int k = 0; k < numIssues; k++)
     {
         r.worst[k] = 0.f;
@@ -977,6 +1088,11 @@ void rowSum(Row& r)
         r.flags |= h.flags;
         r.letGo   = r.letGo || h.letGo;
         r.useGrip = h.useGrip > 0 ? h.useGrip : r.useGrip;
+        if ((h.flags & IssueReach) && h.worst[0] > reach)
+        {
+            reach = h.worst[0];
+            r.why = h.why;
+        }
         for (int k = 0; k < numIssues; k++)
         {
             r.worst[k] = h.flags & (1u << k) ? za::max(r.worst[k], h.worst[k]) : r.worst[k];
@@ -1011,7 +1127,16 @@ void dropHit(za::SizeT ri, int hi)
 
 // Class `klass`'s measure of kind `kind`'s key (pose, phase) laid on its key's row (made, changed, or dropped when it
 // has none left).
-void record(int kind, int klass, int pose, int phase, unsigned flags, const float* worst, bool live, bool letGo = false, int useGrip = 0)
+void record(int          kind,
+            int          klass,
+            int          pose,
+            int          phase,
+            unsigned     flags,
+            const float* worst,
+            bool         live,
+            bool         letGo   = false,
+            int          useGrip = 0,
+            int          why     = 0)
 {
     if (!kindTakes(kind, pose))
     {
@@ -1081,6 +1206,7 @@ void record(int kind, int klass, int pose, int phase, unsigned flags, const floa
     h.letGo   = letGo;
     h.live    = live;
     h.useGrip = useGrip;
+    h.why     = why;
     for (int k = 0; k < numIssues; k++)
     {
         h.worst[k] = worst[k];
@@ -1182,6 +1308,7 @@ struct Summary
 {
     int big[NumGroups]{};
     int bigAll{0}, small{0}, cosmetic{0}, letGo{0}, keys{0};
+    int below{0};           // (rigsolve3) the keys whose problems are all too small to see, not listed: not in `keys`
     int cause[numIssues]{}; // (rigsolve) the keys with each issue (a key with two counts in both)
     int useGrip{0};         // ... the keys offered another hotspot
 };
@@ -1199,6 +1326,11 @@ struct Summary
         s.letGo += r.letGo ? 1 : 0;
         if (!r.flags)
         {
+            continue;
+        }
+        if (r.tier == TierCosmetic && !q.showCosmetic)
+        {
+            s.below++; // (rigsolve3: below what shows, no row unless asked for: not counted)
             continue;
         }
         s.keys++;
@@ -1222,15 +1354,16 @@ void summaryText(const Summary& s, char* out, int size)
 {
     q_snprintf(out,
                static_cast<size_t>(size),
-               "%d big problem%s: %d in stances, %d in strikes, %d in rare poses; %d small, %d cosmetic; %d key%s let go "
-               "of the second grip (by design, not a problem)",
+               "%d big problem%s: %d in stances, %d in strikes, %d in rare poses; %d small; %d too small to see (%s); %d "
+               "key%s let go of the second grip (by design, not a problem)",
                s.bigAll,
                s.bigAll == 1 ? "" : "s",
                s.big[GroupStances],
                s.big[GroupStrikes],
                s.big[GroupRare],
                s.small,
-               s.cosmetic,
+               q.showCosmetic ? s.cosmetic : s.below,
+               q.showCosmetic ? "listed" : "not listed",
                s.letGo,
                s.letGo == 1 ? "" : "s");
 }
@@ -1238,7 +1371,7 @@ void summaryText(const Summary& s, char* out, int size)
 void printSummary(const char* what)
 {
     const Summary s = summarize();
-    Con_Printf("rigqol summary %s: %d keys, big %d (stances %d, strikes %d, rare %d), small %d, cosmetic %d, let go %d\n",
+    Con_Printf("rigqol summary %s: %d keys, big %d (stances %d, strikes %d, rare %d), small %d, cosmetic %d, let go %d, below what shows %d\n",
                what,
                s.keys,
                s.bigAll,
@@ -1247,7 +1380,8 @@ void printSummary(const char* what)
                s.big[GroupRare],
                s.small,
                s.cosmetic,
-               s.letGo);
+               s.letGo,
+               s.below);
     // (rigsolve: by cause)
     Con_Printf(
         "rigqol causes %s: reach %d, in the body %d, wrist %d, off its grip %d, aim %d, through the head %d, "
@@ -1299,7 +1433,22 @@ void describe(const Row& r, char* out, int size)
     out[0] = 0;
     for (int i = 0; i < numIssues && n < size - 40; i++)
     {
-        if (r.flags & (1u << i))
+        if (i == 0 && (r.flags & IssueReach) && (r.why & 15) != WhyNone)
+        {
+            // (rigsolve3: the reach by its cause)
+            const char*  hand = r.why & whyLeft ? "left hand" : "right hand";
+            const double v    = static_cast<double>(r.worst[0]);
+            const int    why  = r.why & 15;
+            n += why == WhyArm
+                     ? q_snprintf(out, static_cast<size_t>(size), "%s %.1f u past its arm at full IK stretch", hand, v)
+                 : why == WhyTorso ? q_snprintf(out, static_cast<size_t>(size), "%s kept %.1f u out of the torso", hand, v)
+                 : why == WhyShoulder
+                     ? q_snprintf(out, static_cast<size_t>(size), "%s held %.1f u back by its shoulder's limit", hand, v)
+                 : why == WhyNear
+                     ? q_snprintf(out, static_cast<size_t>(size), "%s %.1f u too near its shoulder", hand, v)
+                     : q_snprintf(out, static_cast<size_t>(size), "hand out of reach %.1f u at a moment of its motion", v);
+        }
+        else if (r.flags & (1u << i))
         {
             n += q_snprintf(out + n,
                             static_cast<size_t>(size - n),
@@ -1309,6 +1458,41 @@ void describe(const Row& r, char* out, int size)
                             static_cast<double>(r.worst[i]),
                             issueUnits[i]);
         }
+    }
+}
+
+// (rigsolve3) Which of a row's buttons solves its reach, said after its issues ("": nothing to say).
+void solveHint(const Row& r, char* out, int size)
+{
+    out[0] = 0;
+    if (!(r.flags & IssueReach) || (r.flags & IssueFar))
+    {
+        return;
+    }
+    const int  why  = r.why & 15;
+    const bool left = (r.why & whyLeft) != 0;
+    if (why == WhyMoment || why == WhyNone)
+    {
+        return;
+    }
+    if (why == WhyNear)
+    {
+        q_snprintf(out, static_cast<size_t>(size), ": Fix moves it out");
+    }
+    else if (left && r.useGrip > 0)
+    {
+        q_snprintf(out, static_cast<size_t>(size), ": Use grip %d, or Fix moves its grip nearer", r.useGrip);
+    }
+    else if (why == WhyArm)
+    {
+        q_snprintf(out,
+                   static_cast<size_t>(size),
+                   ": Fix moves %s nearer (or raise IK Stretch in Data)",
+                   left ? "it" : "the weapon");
+    }
+    else
+    {
+        q_snprintf(out, static_cast<size_t>(size), ": Fix moves %s to where it goes", left ? "it" : "the weapon");
     }
 }
 
@@ -1322,7 +1506,7 @@ bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo, const posestudi
     }
     if (gripUnderWay)
     {
-        // (rigsolve: the second grip being taken or let go, or a slack hold due its drop: the frame is no part of
+        // (rigsolve: the second grip being taken or let go, or its arrival's take due: the frame is no part of
         // the verdict, for a scan's humanoid and the subject alike. A run's bob that takes and lets go a grip had
         // the scan judge those frames and the subject begin again at each: Knight, Chainsaw, Run)
         return false;
@@ -1377,16 +1561,21 @@ bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo, const posestudi
 
 // The subject on the window's key and still on it for a verdict: not dragged, no ghost or fix under way, a strike's
 // timeline paused on the picked key (played or scrubbed, the subject is elsewhere in the act: never that key's row).
-[[nodiscard]] bool gripUnderWay(const posestudio::Note& n, int dropped)
+[[nodiscard]] bool gripUnderWay(const posestudio::Note& n, const Arrival& a)
 {
-    return n.placed.grip2Easing || slackDue(n, dropped);
+    return n.placed.grip2Easing || !a.done;
+}
+
+[[nodiscard]] bool subjectOnKey()
+{
+    const bool onKey = !timedPose(st.pdPose) || (!st.swing.playing && st.swing.parked);
+    return subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames &&
+           host_framecount >= q.settleUntil && q.ghost.capture == 0 && !q.ghost.ab && onKey;
 }
 
 [[nodiscard]] bool subjectJudged()
 {
-    const bool onKey = !timedPose(st.pdPose) || (!st.swing.playing && st.swing.parked);
-    return subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames &&
-           host_framecount >= q.settleUntil && q.ghost.capture == 0 && !q.ghost.ab && q.fix.i < 0 && onKey;
+    return subjectOnKey() && q.fix.i < 0; // (Auto-Fix gives its key's verdicts itself: fixTick)
 }
 
 void liveProblems()
@@ -1402,7 +1591,7 @@ void liveProblems()
             q.liveJudgeSince = q.holdSince;
         }
         const unsigned f = rigstudioQolMeasure(st.note, worst, true, &letGo);
-        if (judgeFeed(q.liveJudge, f, worst, letGo, st.note, gripUnderWay(st.note, q.slackDropped)))
+        if (judgeFeed(q.liveJudge, f, worst, letGo, st.note, gripUnderWay(st.note, q.arrive)))
         {
             record(st.subjKind,
                    st.subjClass,
@@ -1412,7 +1601,8 @@ void liveProblems()
                    q.liveJudge.lastW,
                    true,
                    q.liveJudge.lastLetGo,
-                   useGripFor(st.note, st.subjKind, st.subjClass, st.pdPose));
+                   useGripFor(st.note, st.subjKind, st.subjClass, st.pdPose),
+                   reachWhyOf(st.note, q.liveJudge.lastW[0]));
             q.liveJudge = Judge{}; // (the next verdict: an edit shows within a few frames)
         }
     }
@@ -1432,7 +1622,16 @@ void liveProblems()
             continue;
         }
         const unsigned f = rigstudioQolMeasure(g.note, worst, false, &letGo);
-        record(g.kind, g.klass, q.holdPose, q.holdPhase, f, worst, true, letGo, useGripFor(g.note, g.kind, g.klass, q.holdPose));
+        record(g.kind,
+               g.klass,
+               q.holdPose,
+               q.holdPhase,
+               f,
+               worst,
+               true,
+               letGo,
+               useGripFor(g.note, g.kind, g.klass, q.holdPose),
+               reachWhyOf(g.note, worst[0]));
     }
 }
 
@@ -1535,12 +1734,29 @@ void scanEnd(bool cancelled = false)
     {
         describe(r, text, sizeof(text));
         keyLabel(r, key, sizeof(key));
-        Con_Printf("rigqol row: %s %s: %s%s\n", r.flags ? tierNames[r.tier] : "letgo", key, text, r.letGo ? " (let go)" : "");
+        char hint[96];
+        solveHint(r, hint, sizeof(hint));
+        Con_Printf("rigqol row: %s %s: %s%s%s%s\n",
+                   r.flags ? tierNames[r.tier] : "letgo",
+                   key,
+                   text,
+                   hint,
+                   r.useGrip > 0 ? va(" [Use grip %d]", r.useGrip) : "",
+                   r.letGo ? " (let go)" : "");
     }
     printSummary("scan");
     const Summary s = summarize();
-    say(va("scan%s: %d keys measured, %d keys with problems, %d big", cancelled ? " cancelled" : "", q.scanCount, s.keys, s.bigAll));
-    Con_Printf("rigqol scan%s: %d keys measured, %d with problems\n", cancelled ? " cancelled" : "", q.scanCount, s.keys);
+    say(va("scan%s: %d keys measured, %d keys with problems, %d big (%d more too small to see)",
+           cancelled ? " cancelled" : "",
+           q.scanCount,
+           s.keys,
+           s.bigAll,
+           s.below));
+    Con_Printf("rigqol scan%s: %d keys measured, %d with problems, %d below what shows\n",
+               cancelled ? " cancelled" : "",
+               q.scanCount,
+               s.keys,
+               s.below);
     runAfter(q.afterScan);
 }
 
@@ -1617,7 +1833,7 @@ void dumpKey(const char* tag, const posestudio::Note& n, int kind, int klass, in
                d(T.stretch),
                d(P.limited[0]),
                d(P.limited[1]));
-    Con_Printf("rigqol %s-: %d %d %d %d: cleared %.2f %.2f grip2 %.2f %.0f held %d %d judged %d %.2f goals %d %d\n",
+    Con_Printf("rigqol %s-: %d %d %d %d: cleared %.2f %.2f grip2 %.2f %.0f held %d %d judged %d %.2f goals %d %d near %.2f %.2f keep %d\n",
                tag,
                kind,
                klass,
@@ -1632,7 +1848,10 @@ void dumpKey(const char* tag, const posestudio::Note& n, int kind, int klass, in
                j.frames,
                d(j.lastW[0]),
                static_cast<int>(T.goal[0]),
-               static_cast<int>(T.goal[1]));
+               static_cast<int>(T.goal[1]),
+               d(P.tooNear[0]),
+               d(P.tooNear[1]),
+               P.grip2Keep ? 1 : 0);
 }
 
 void scanTick()
@@ -1681,7 +1900,7 @@ void scanTick()
         {
             const GridEnt& g = q.g[i];
             easing           = easing || (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 &&
-                                          (g.note.placed.grip2Easing || slackDue(g.note, g.slackDropped)));
+                                          (g.note.placed.grip2Easing || !g.arrive.done));
         }
         if (easing && q.scanWait < scanSettleMost)
         {
@@ -1699,7 +1918,7 @@ void scanTick()
                 bool           letGo = false;
                 const unsigned f     = rigstudioQolMeasure(g.note, worst, false, &letGo);
                 // (a grip never at rest: judged as it is after scanFeedAll frames, the scan never stuck on it)
-                const bool skip = q.scanWait < scanFeedAll && gripUnderWay(g.note, g.slackDropped);
+                const bool skip = q.scanWait < scanFeedAll && gripUnderWay(g.note, g.arrive);
                 judged          = judgeFeed(q.judge[i], f, worst, letGo, g.note, skip) && judged;
             }
         }
@@ -1719,7 +1938,16 @@ void scanTick()
                 {
                     worst[k] = j.lastW[k];
                 }
-                record(g.kind, klass, q.holdPose, q.holdPhase, f, worst, false, letGo, useGripFor(g.note, g.kind, klass, q.holdPose));
+                record(g.kind,
+                       klass,
+                       q.holdPose,
+                       q.holdPhase,
+                       f,
+                       worst,
+                       false,
+                       letGo,
+                       useGripFor(g.note, g.kind, klass, q.holdPose),
+                       reachWhyOf(g.note, worst[0]));
                 q.scanCount += kindTakes(g.kind, q.holdPose) ? 1 : 0;
                 if (q.scanDump)
                 {
@@ -2154,8 +2382,9 @@ void modalKeys()
 // Place (back along the gun by its slide, towards its shoulder by its reach; never the main gun), else its Left Place;
 // a fist or a bare hand by its reach (towards its shoulder) and push (out from the chest). Returns the most a part
 // moves (units; `turned` its most turn, degrees); `apply`: each part moved on key `code` (one desk edit each), else
-// only measured. 0 and 0: nothing it can move (no issue it fixes, a let go, a wrist on a second grip).
-float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool apply)
+// only measured. 0 and 0: nothing it can move (no issue it fixes, a let go, a wrist on a second grip). `by`: each
+// hand's move (model space; two).
+float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool apply, glm::vec3* by = nullptr)
 {
     const agarms::Placed&  P = n.placed;
     const agarms::Targets& T = n.t;
@@ -2185,8 +2414,10 @@ float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool
         const glm::vec3 toS = P.shoulder[h] - P.wristAt[h];
         glm::vec3       out = P.wristAt[h] - P.chest.pos;
         out.z               = 0.f;
-        const glm::vec3 rv  = reach && glm::length(toS) > 1e-3f ? glm::normalize(toS) * P.reach[h] : glm::vec3{0.f};
-        const glm::vec3 pv  = push && glm::length(out) > 1e-3f ? glm::normalize(out) * P.pushed[h] : glm::vec3{0.f};
+        // (rigsolve3: a hand too near its shoulder goes out from it: towards it made it worse, "needs hand work")
+        const float way = P.tooNear[h] > 0.5f * P.reach[h] ? -1.f : 1.f;
+        const glm::vec3 rv = reach && glm::length(toS) > 1e-3f ? glm::normalize(toS) * (way * P.reach[h]) : glm::vec3{0.f};
+        const glm::vec3 pv = push && glm::length(out) > 1e-3f ? glm::normalize(out) * P.pushed[h] : glm::vec3{0.f};
         if (second)
         {
             m.part = 12; // (Grip Place; else Left Place)
@@ -2206,7 +2437,7 @@ float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool
             m.d    = rv + pv;
         }
         const float len = glm::length(m.d);
-        m.d             = len > 1e-3f ? m.d * ((len + fixMargin) / len) : glm::vec3{0.f};
+        m.d             = len > 1e-3f ? m.d * (q.fix.testWay * (len + fixMargin) / len) : glm::vec3{0.f};
         const float ang = 2.f * za::atan2(glm::length(glm::vec3{m.r.x, m.r.y, m.r.z}), za::abs(m.r.w));
         if (ang > 1e-3f)
         {
@@ -2219,6 +2450,11 @@ float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool
             m.r = glm::quat{1.f, 0.f, 0.f, 0.f};
         }
         most = za::max(most, glm::length(m.d));
+    }
+    if (by)
+    {
+        by[0] = mv[0].d;
+        by[1] = mv[1].d;
     }
     if (!apply)
     {
@@ -2271,6 +2507,30 @@ bool fixStepOn(const posestudio::Note& n, int code, int pose)
         s += (fixable & flags & (1u << i)) ? worst[i] / za::max(bigAt(i), 1e-3f) : 0.f;
     }
     return s;
+}
+
+// (rigsolve4) Auto-Fix never leaves a key worse than it found it, by the measures its row shows: an issue it lists
+// after that it did not before, one it lists larger than before (past fixWorseU units, fixWorseDeg degrees: the
+// verdict's own noise), or the off hand let go. Whatever the sum of the others gained: the key is put back, hand work.
+constexpr float fixWorseU    = 0.25f;
+constexpr float fixWorseDeg  = 2.f;
+constexpr int   fixJudgeMost = 600; // frames a round's verdict is waited for (then: the key as it stands that frame)
+[[nodiscard]] bool fixWorse(unsigned before, const float* beforeW, bool beforeLetGo, unsigned after, const float* afterW, bool afterLetGo)
+{
+    const unsigned compared = ~static_cast<unsigned>(IssueAim);
+    if ((afterLetGo && !beforeLetGo) || (after & ~before & compared) != 0)
+    {
+        return true;
+    }
+    for (int i = 0; i < numIssues; i++)
+    {
+        const float by = issueUnits[i][0] == 'd' ? fixWorseDeg : fixWorseU;
+        if ((after & compared & (1u << i)) && afterW[i] > beforeW[i] + by)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 [[nodiscard]] FixJob jobOf(const Row& r)
@@ -2562,9 +2822,10 @@ void fixTick()
             }
             j.edit = agpose::code(j.kind, j.klass, j.pose, j.phase);
         }
-        f.key0 = agpose::value(j.edit);
-        f.step = 1;
-        f.wait = 0;
+        f.key0     = agpose::value(j.edit);
+        f.step     = 1;
+        f.wait     = 0;
+        q.fixJudge = Judge{};
         return;
     }
     if (!subjectHoldsKey())
@@ -2572,20 +2833,39 @@ void fixTick()
         fixStop("Auto-Fix stopped: the subject no longer holds the key");
         return;
     }
-    // (and its second grip settled, as the scan measures: rigauto1b's grip2Easing, at most scanSettleMost)
-    if (++f.wait < settleFrames ||
-        ((st.note.placed.grip2Easing || slackDue(st.note, q.slackDropped)) && f.wait < scanSettleMost))
+    // (rigsolve4) The key's verdict as its row's is given (judgeFeed: the scan's rule and the subject's own; its second
+    // grip settled, its IK stretch standing, a strike's timeline parked on the key), not one frame's measure. Death
+    // Knight Sword Overhead wind-up was measured while the arms still had the last key's stretch: its 2.8 u of reach
+    // unseen, "in the body" seen instead, and a move that left the row at 4.0 u called fixed.
+    f.wait++;
+    float    w[numIssues];
+    bool     letGo = false;
+    unsigned flags = rigstudioQolMeasure(st.note, w, true, &letGo);
+    if (f.wait < fixJudgeMost)
     {
-        return;
+        if (!subjectOnKey())
+        {
+            q.fixJudge = Judge{};
+            return;
+        }
+        if (!judgeFeed(q.fixJudge, flags, w, letGo, st.note, f.wait < scanFeedAll && gripUnderWay(st.note, q.arrive)))
+        {
+            return;
+        }
+        flags = q.fixJudge.last;
+        letGo = q.fixJudge.lastLetGo;
+        for (int k = 0; k < numIssues; k++)
+        {
+            w[k] = q.fixJudge.lastW[k];
+        }
     }
-    f.wait = 0;
-    float          w[numIssues];
-    bool           letGo = false;
-    const unsigned flags = rigstudioQolMeasure(st.note, w, true, &letGo);
-    record(j.kind, j.klass, j.pose, j.phase, flags, w, true, letGo);
+    q.fixJudge = Judge{};
+    f.wait     = 0;
+    record(j.kind, j.klass, j.pose, j.phase, flags, w, true, letGo, 0, reachWhyOf(st.note, w[0]));
     if (j.rounds == 0)
     {
-        j.before = flags;
+        j.before      = flags;
+        j.beforeLetGo = letGo;
         for (int k = 0; k < numIssues; k++)
         {
             j.beforeW[k] = w[k];
@@ -2601,9 +2881,15 @@ void fixTick()
     // (done: nothing left to move for; no better than the round before; the rounds spent)
     const auto end = [&](bool hand)
     {
-        j.status = !(flags & fixable)       ? (j.rounds == 0 ? FixNothing : FixDone)
-                   : hand || s >= s0 * 0.9f ? FixHand
-                                            : FixBetter;
+        // (rigsolve3: a move that brought an issue the key did not have, or made the off hand let go, is no fix: on
+        // his keys the Enforcer's Rifle and Widowmaker Shove push ended "fixed" with an off-hand offset 17.5 u far
+        // off, its reach gone because the hand had left the gun. Put back: hand work)
+        // (rigsolve4: ... nor is one that left a listed measure larger than it was: fixWorse)
+        const bool brought = j.rounds > 0 && fixWorse(j.before, j.beforeW, j.beforeLetGo, flags, w, letGo);
+        j.status           = brought                  ? FixHand
+                             : !(flags & fixable)     ? (j.rounds == 0 ? FixNothing : FixDone)
+                             : hand || s >= s0 * 0.9f ? FixHand
+                                                      : FixBetter;
         if (j.status == FixHand && j.rounds > 0)
         {
             agpose::set(j.edit, f.key0); // (put back: hand work)
@@ -2951,10 +3237,11 @@ void problemsWindow()
         return;
     }
     ImGui::TextWrapped(
-        "One row per key you would edit (a shared or fallback key once, with the classes it is measured on): a hand out "
-        "of reach or in the body, a wrist at its limit, the off hand slid off its grip, the aim off, the barrel through "
-        "the head. Big ones shown, the stances first, then the strikes, then the rare poses. The subject's key refreshes "
-        "live; Scan All holds every key on every kind.");
+        "One row per key you would edit (a shared or fallback key once, with the classes it is measured on): a hand past "
+        "its arm, too near its shoulder, kept out of the torso or in the body, a wrist at its limit, the off hand slid "
+        "off its grip, the aim off, the barrel through the head; each says by how much and which button solves it. Big "
+        "ones shown, the stances first, then the strikes, then the rare poses. The subject's key refreshes live; Scan "
+        "All holds every key on every kind.");
     if (q.scanning)
     {
         char bar[96];
@@ -3061,6 +3348,9 @@ void problemsWindow()
         "vr_rigqol_*).");
     ImGui::SameLine();
     ImGui::Checkbox("Cosmetic", &q.showCosmetic);
+    helpMarker(
+        "The ones too small to see (a hand off by under 1 unit, a wrist under 8 degrees past): no rows, and not "
+        "counted, unless ticked.");
     ImGui::SameLine();
     ImGui::Checkbox("Let Go", &q.showLetGo);
     helpMarker(
@@ -3184,8 +3474,11 @@ void problemsWindow()
             ImGui::TableNextColumn();
             describe(r, text, sizeof(text));
             const bool far = !letGoRow && (r.flags & IssueFar);
-            ImGui::TextWrapped("%s%s%s%s",
+            char       hint[96];
+            solveHint(r, hint, sizeof(hint));
+            ImGui::TextWrapped("%s%s%s%s%s",
                                letGoRow ? "the off hand lets go of the second grip" : text,
+                               letGoRow ? "" : hint,
                                r.live ? " (live)" : "",
                                !letGoRow && r.letGo ? " (lets go on some)" : "",
                                !far              ? ""
@@ -3469,7 +3762,8 @@ void tcheck(const char* what, bool ok, const char* text)
 
 void tend()
 {
-    q.t.phase = -1;
+    q.t.phase     = -1;
+    q.fix.testWay = 1.f;
     q.t.c.verdict(q.t.autofix ? "rigstudio_autofix" : "rigstudio_qol");
 }
 
@@ -4000,6 +4294,57 @@ void autofixTestTick()
             }
             summaryText(su, text, sizeof(text));
             tcheck("sorted: the stances, the strikes, the rare poses", sorted && q.order.size() >= 3, text);
+            {
+                // (rigsolve4) Auto-Fix's "worse", by a row's own measures (reach, in the body, wrist)
+                const auto worse = [](unsigned b, glm::vec3 bv, bool bLet, unsigned a, glm::vec3 av, bool aLet)
+                {
+                    float bw[numIssues]{}, aw[numIssues]{};
+                    for (int k = 0; k < 3; k++)
+                    {
+                        bw[k] = bv[k];
+                        aw[k] = av[k];
+                    }
+                    return fixWorse(b, bw, bLet, a, aw, aLet);
+                };
+                const glm::vec3 none{0.f};
+                // (his Death Knight Sword Overhead wind-up: 2.8 u past its arm, 4.0 after)
+                const bool grew = worse(IssueReach, {2.8f, 0.f, 0.f}, false, IssueReach, {4.f, 0.f, 0.f}, false);
+                const bool gone = worse(IssuePushed | IssueWrist, {0.f, 0.8f, 6.3f}, false, 0u, none, false);
+                // (the sum better, one listed measure larger)
+                const bool one = worse(IssueReach | IssuePushed, {4.f, 0.6f, 0.f}, false, IssuePushed, {0.f, 1.2f, 0.f}, false);
+                const bool less  = worse(IssueReach, {4.f, 0.f, 0.f}, false, IssueReach, {1.1f, 0.f, 0.f}, false);
+                const bool let   = worse(0u, none, false, 0u, none, true);
+                const bool fresh = worse(IssueReach, {3.f, 0.f, 0.f}, false, IssueWrist, {0.f, 0.f, 9.f}, false);
+                tcheck("Auto-Fix's worse: a listed measure larger than before, a new issue, a hand let go; never a smaller one",
+                       grew && !gone && one && !less && let && fresh,
+                       va("2.8 -> 4.0 u %d, issues gone %d, one of two larger %d, 4.0 -> 1.1 u %d, let go %d, a new issue %d",
+                          grew,
+                          gone,
+                          one,
+                          less,
+                          let,
+                          fresh));
+                // (rigsolve3's move for a hand too near its shoulder: out from it; one past its arm: towards it)
+                posestudio::Note n;
+                n.t.goal[1]          = agarms::Goal::Point;
+                n.placed.shoulder[1] = glm::vec3{0.f, 8.f, 20.f};
+                n.placed.wristAt[1]  = glm::vec3{4.f, 8.f, 20.f};
+                n.placed.chest.pos   = glm::vec3{0.f, 0.f, 20.f};
+                n.placed.reach[1]    = 0.8f;
+                n.placed.tooNear[1]  = 0.8f;
+                glm::vec3   by[2]{none, none};
+                float       turned  = 0.f;
+                const float m1      = fixMove(n, aim, agpose::Aim, turned, false, by);
+                const float out1    = glm::dot(by[1], glm::normalize(n.placed.wristAt[1] - n.placed.shoulder[1]));
+                n.placed.tooNear[1] = 0.f;
+                const float m2      = fixMove(n, aim, agpose::Aim, turned, false, by);
+                const float out2    = glm::dot(by[1], glm::normalize(n.placed.wristAt[1] - n.placed.shoulder[1]));
+                tcheck("Auto-Fix's move: a hand 0.8 u too near its shoulder goes out from it, one past its arm towards it",
+                       m1 > 0.8f && out1 > 0.8f && m2 > 0.8f && out2 < -0.8f,
+                       va("too near: %.2f u out from the shoulder; past its arm: %.2f u",
+                          static_cast<double>(out1),
+                          static_cast<double>(out2)));
+            }
             q.rows.clear();
             q.ordered = false;
             // A key out of reach: the gun 30 forward
@@ -4017,6 +4362,12 @@ void autofixTestTick()
         case 1:
         {
             const Hit* h = hitOf(0, agpose::Gun, agpose::Aim, 0);
+            // (rigsolve4: waited for, not counted on after a fixed 48 frames: the key's verdict comes once the hands
+            // stand still, later since a moved goal is eased (swings4); at most 300 frames more)
+            if (!(h && h->live && (h->flags & IssueReach)) && t.tries++ < 300)
+            {
+                return;
+            }
             tcheck("the key out of reach listed live, big",
                    h && (h->flags & IssueReach) && h->live && tierOfFlags(h->flags, h->worst, nullptr) == TierBig,
                    va("reach %.2f", static_cast<double>(h ? h->worst[0] : 0.f)));
@@ -4113,8 +4464,9 @@ void autofixTestTick()
             agpose::set(aim, a);
             st.pdPose   = agpose::Aim;
             q.holdSince = host_framecount;
-            t.wait      = settleFrames * 2;
-            t.phase     = 6;
+            // (rigsolve3: the subject arrives at its Aim key: its second grip taken and settled before its row)
+            t.wait  = arriveMost + arriveTake + arriveSettle + settleFrames * 2;
+            t.phase = 6;
             return;
         }
         case 6:
@@ -4167,6 +4519,50 @@ void autofixTestTick()
             agpose::set(aim, t.key0);
             agpose::set(carry, t.key1);
             tcheck("the keys put back", sameKey(t.key0, aim) && sameKey(t.key1, carry), "Aim and Carry as they were");
+            // (rigsolve4) A fix that makes it worse: the gun 30 forward, every move the wrong way
+            agpose::Key k = t.key0;
+            k.v[agpose::RPos].x += 30.f;
+            agpose::set(aim, k);
+            t.key1 = k;
+            q.rows.clear();
+            q.fix.testWay = -1.f;
+            q.holdSince   = host_framecount;
+            t.wait        = arriveMost + arriveTake + arriveSettle + settleFrames * 2;
+            t.phase       = 8;
+            return;
+        }
+        case 8:
+        {
+            const Hit* h = hitOf(0, agpose::Gun, agpose::Aim, 0);
+            t.reach0     = h ? h->worst[0] : 0.f;
+            t.undoSize   = static_cast<int>(st.undo.size());
+            fixOne(0, agpose::Gun, agpose::Aim, 0);
+            t.phase = 9;
+            return;
+        }
+        case 9:
+        {
+            if (q.fix.i >= 0 || q.fix.jobs.empty())
+            {
+                return;
+            }
+            const FixJob j = q.fix.jobs[0];
+            q_snprintf(text,
+                       sizeof(text),
+                       "%s, %d round%s, moved %.2f u the wrong way; the row's reach %.2f u before, %.2f after; the key %s",
+                       fixStatusNames[j.status],
+                       j.rounds,
+                       j.rounds == 1 ? "" : "s",
+                       static_cast<double>(j.moved),
+                       static_cast<double>(t.reach0),
+                       static_cast<double>(j.afterW[0]),
+                       sameKey(t.key1, aim) ? "as it was" : "CHANGED");
+            tcheck("Auto-Fix: a move that leaves the row's measure worse is put back, the key as it was (hand work)",
+                   j.status == FixHand && j.rounds >= 1 && j.moved > 0.5f && t.reach0 > issueAt[0] &&
+                       sameKey(t.key1, aim) && za::abs(j.afterW[0] - j.beforeW[0]) < 0.001f,
+                   text);
+            q.fix.testWay = 1.f;
+            agpose::set(aim, t.key0);
             tend();
             return;
         }
@@ -4199,6 +4595,9 @@ struct SolveTest
     float          slid0{0.f}, x0{0.f}, oldWay{0.f}, dist{2.f};
     int            undo0{0};
     testkit::Tally c;
+    float          trial{0.f};    // (rigsolve4: the other hotspot's slide as tried)
+    bool           picked{false}; // ... picks0 taken
+    za::String     picks0;        // ... vr_agrunt_offgrips before the test's picks
 };
 SolveTest       solveTest;        // seat-shared: the Rig Studio is one flat-screen window
 rigpose::Rigid  solveDragFrom;    // seat-shared: ... a test drag's handle at its grab (world)
@@ -4215,6 +4614,10 @@ void solveEnd()
     SolveTest& t = solveTest;
     agpose::clearPreview();
     agpose::set(agpose::code(0, agpose::Gun, agpose::Aim, 0), t.key0);
+    if (t.picked)
+    {
+        Cvar_SetQuick(&vr_agrunt_offgrips, t.picks0.cStr());
+    }
     t.phase = -1;
     t.c.verdict("rigstudio_solve");
 }
@@ -4258,7 +4661,7 @@ void solveTestTick()
     {
         return;
     }
-    if (++t.total > 72 * 120)
+    if (++t.total > 72 * 240)
     {
         solveCheck("the test", false, "timed out");
         solveEnd();
@@ -4339,19 +4742,102 @@ void solveTestTick()
             t.phase     = 3;
             return;
         }
-        case 3: // another hotspot in reach is offered; then three drags the old way (as Auto-Fix's own moves still are)
+        case 3: // another hotspot in reach is offered (rigsolve4: by its trial), and its pick solves it
         {
             t.slid0       = P.slid;
+            t.trial       = P.trials > 0 ? P.trialSlid[0] : -1.f;
             const int use = useGripFor(st.note, 0, agpose::Gun, agpose::Aim);
             q_snprintf(text,
                        sizeof(text),
-                       "slid %.2f back, held %d; offered grip %d",
+                       "slid %.2f back, held %d; offered grip %d (hotspot %d tried: would take it %d, slid %.2f, reach %.2f)",
                        static_cast<double>(P.slid),
                        P.held2 ? 1 : 0,
-                       use);
+                       use,
+                       P.trials > 0 ? P.trialNth[0] : 0,
+                       P.trials > 0 && P.trialTake[0] ? 1 : 0,
+                       static_cast<double>(t.trial),
+                       static_cast<double>(P.trials > 0 ? P.trialReach[0] : -1.f));
             solveCheck("14 forward: the hand slides back, and the shotgun's other hotspot (in reach) is offered",
                        P.held2 && P.slid > 2.f && use == 2,
                        text);
+            t.picks0 = za::String{vr_agrunt_offgrips.string ? vr_agrunt_offgrips.string : ""};
+            t.picked = true;
+            gripPick(2, false);
+            q.holdSince = host_framecount;
+            t.wait      = 200;
+            t.phase     = 20;
+            return;
+        }
+        case 20: // ... the offered pick made: solved, as its trial told
+        {
+            const GripSpots g = gripSpots();
+            q_snprintf(text,
+                       sizeof(text),
+                       "hotspot %d picked: the hand held %d, slid %.2f, reach %.2f (tried: slid %.2f)",
+                       g.inEffect,
+                       P.held2 ? 1 : 0,
+                       static_cast<double>(P.slid),
+                       static_cast<double>(P.reach[1]),
+                       static_cast<double>(t.trial));
+            solveCheck("the offered pick solves it, as its trial told: the hand on hotspot 2, no slide, in reach",
+                       g.inEffect == 2 && P.held2 && P.slid <= issueAt[4] && P.reach[1] <= issueAt[0] &&
+                           za::abs(P.slid - t.trial) < 0.5f,
+                       text);
+            // (the pick undone; hotspot 2 given a grip offset of its own, 14 forward too: there it would slide as well)
+            undo();
+            agoffgrip::setKeyGrip(aim, g.slot, 2, glm::vec3{14.f, 0.f, 0.f}, glm::vec3{0.f});
+            q.holdSince = host_framecount;
+            t.wait      = 200;
+            t.phase     = 21;
+            return;
+        }
+        case 21: // a hotspot that would not help is not offered
+        {
+            t.trial       = P.trials > 0 ? P.trialSlid[0] : -1.f;
+            const int use = useGripFor(st.note, 0, agpose::Gun, agpose::Aim);
+            q_snprintf(text,
+                       sizeof(text),
+                       "on hotspot %d slid %.2f back, held %d; hotspot %d tried: slid %.2f, would take it %d; offered grip %d",
+                       gripSpots().inEffect,
+                       static_cast<double>(P.slid),
+                       P.held2 ? 1 : 0,
+                       P.trials > 0 ? P.trialNth[0] : 0,
+                       static_cast<double>(t.trial),
+                       P.trials > 0 && P.trialTake[0] ? 1 : 0,
+                       use);
+            solveCheck("the other hotspot 14 forward too: tried, the hand would slide there as well: not offered",
+                       gripSpots().inEffect == 1 && P.held2 && P.slid > 2.f && P.trials == 1 && P.trialNth[0] == 2 &&
+                           t.trial > issueAt[4] && use == 0,
+                       text);
+            gripPick(2, false);
+            q.holdSince = host_framecount;
+            t.wait      = 200;
+            t.phase     = 22;
+            return;
+        }
+        case 22: // ... the pick made all the same: what the trial told
+        {
+            q_snprintf(text,
+                       sizeof(text),
+                       "hotspot %d picked: the hand held %d, slid %.2f back (tried: %.2f; on hotspot 1: %.2f)",
+                       gripSpots().inEffect,
+                       P.held2 ? 1 : 0,
+                       static_cast<double>(P.slid),
+                       static_cast<double>(t.trial),
+                       static_cast<double>(t.slid0));
+            solveCheck("that pick made all the same does what its trial told: the hand slid back there too",
+                       gripSpots().inEffect == 2 && za::abs(P.slid - t.trial) < 0.5f && (!P.held2 || P.slid > issueAt[4]),
+                       text);
+            undo();
+            Cvar_SetQuick(&vr_agrunt_offgrips, t.picks0.cStr()); // (hotspot 2's offset dropped: as before the test)
+            q.holdSince = host_framecount;
+            t.wait      = 200;
+            t.phase     = 23;
+            return;
+        }
+        case 23: // then three drags the old way (as Auto-Fix's own moves still are)
+        {
+            t.slid0   = P.slid;
             t.drags   = 0;
             t.frames  = 0;
             t.asDrawn = false;
@@ -4505,6 +4991,115 @@ void solveTest_f()
     }
     solveTest       = SolveTest{};
     solveTest.phase = 0;
+}
+
+// ---- vr_rigstudio_test_causes (rigsolve3): a reach named by its cause with the button that solves it; the rows too
+// small to see not counted.
+
+void causesTest_f()
+{
+    testkit::Tally c;
+    const auto     check = [&](const char* what, bool ok, const char* text)
+    {
+        Con_Printf("rigstudio_causes: %s: %s: %s\n", what, text, ok ? "PASS" : "FAIL");
+        c.check(ok);
+    };
+    // (a row's text as the window writes it: its issues, then its hint)
+    const auto text = [](const posestudio::Note& n, float listed, int useGrip, char* out, int size)
+    {
+        Row r;
+        r.flags    = IssueReach;
+        r.worst[0] = listed;
+        r.why      = reachWhyOf(n, listed);
+        r.useGrip  = useGrip;
+        char hint[96];
+        describe(r, out, size);
+        solveHint(r, hint, sizeof(hint));
+        q_strlcat(out, hint, static_cast<size_t>(size));
+    };
+    const auto has = [](const char* t, const char* part) { return strstr(t, part) != nullptr; };
+    char       t[256];
+    {
+        posestudio::Note n;
+        n.placed.reach[0] = 2.3f;
+        text(n, 2.3f, 0, t, sizeof(t));
+        check("the weapon hand past its arm",
+              has(t, "right hand 2.3 u past its arm at full IK stretch") && has(t, "Fix moves the weapon nearer"),
+              t);
+        n.placed.reach[0] = 0.f;
+        n.placed.reach[1] = 1.4f;
+        text(n, 1.4f, 2, t, sizeof(t));
+        check("the off hand past its arm, another hotspot offered",
+              has(t, "left hand 1.4 u past its arm") && has(t, "Use grip 2"),
+              t);
+    }
+    {
+        posestudio::Note n;
+        n.placed.reach[0]   = 0.9f;
+        n.placed.cleared[0] = 0.9f;
+        text(n, 0.9f, 0, t, sizeof(t));
+        check("a hand turned out of the torso",
+              has(t, "right hand kept 0.9 u out of the torso") && !has(t, "out of reach"),
+              t);
+    }
+    {
+        posestudio::Note n;
+        n.placed.reach[1]   = 0.8f;
+        n.placed.tooNear[1] = 0.8f;
+        text(n, 0.8f, 0, t, sizeof(t));
+        check("a hand too near its shoulder",
+              has(t, "left hand 0.8 u too near its shoulder") && has(t, "Fix moves it out"),
+              t);
+    }
+    {
+        posestudio::Note n;
+        n.placed.reach[0]   = 1.1f;
+        n.placed.limited[0] = 1.1f;
+        text(n, 1.1f, 0, t, sizeof(t));
+        check("a hand held by its shoulder's limit", has(t, "right hand held 1.1 u back by its shoulder's limit"), t);
+        n.placed.reach[0] = 0.f;
+        text(n, 0.7f, 0, t, sizeof(t));
+        check("a reach only at a moment of a moving pose", has(t, "at a moment of its motion"), t);
+    }
+    {
+        // (the rows too small to see: not counted, not listed, unless Cosmetic is ticked)
+        // (two rows laid on the list, counted, taken off again: the list as it was)
+        const bool show0 = q.showCosmetic;
+        const int  f0[4] = {q.fKind, q.fClass, q.fIssue, q.fGroup};
+        q.fKind = q.fClass = q.fIssue = q.fGroup = -1;
+        q.showCosmetic                           = false;
+        const Summary a0                         = summarize();
+        q.showCosmetic                           = true;
+        const Summary b0                         = summarize();
+        float         w[numIssues]{};
+        w[0] = 0.7f;
+        record(0, agpose::Gun, agpose::Aim, 0, IssueReach, w, false);
+        w[0] = 3.f;
+        record(0, agpose::Gun, agpose::Carry, 0, IssueReach, w, false);
+        const Summary b = summarize();
+        q.showCosmetic  = false;
+        const Summary a = summarize();
+        q_snprintf(t,
+                   sizeof(t),
+                   "unticked %d more keys (%d more below what shows), ticked %d more keys",
+                   a.keys - a0.keys,
+                   a.below - a0.below,
+                   b.keys - b0.keys);
+        check("a row too small to see is not counted",
+              a.keys - a0.keys == 1 && a.below - a0.below == 1 && a.bigAll - a0.bigAll == 1 && b.keys - b0.keys == 2 &&
+                  b.cosmetic - b0.cosmetic == 1,
+              t);
+        w[0] = 0.f;
+        record(0, agpose::Gun, agpose::Aim, 0, 0u, w, false);
+        record(0, agpose::Gun, agpose::Carry, 0, 0u, w, false);
+        q.showCosmetic = show0;
+        q.fKind        = f0[0];
+        q.fClass       = f0[1];
+        q.fIssue       = f0[2];
+        q.fGroup       = f0[3];
+        q.ordered      = false;
+    }
+    c.verdict("rigstudio_causes");
 }
 
 // ---- vr_rigstudio_test_classes (rigspear): every kind's every Class picker entry gives its weapon and the subject is
@@ -4765,7 +5360,7 @@ void goCheckTick()
         float          worst[numIssues];
         bool           letGo = false;
         const unsigned f     = rigstudioQolMeasure(st.note, worst, true, &letGo);
-        const bool     skip  = gripUnderWay(st.note, q.slackDropped);
+        const bool     skip  = gripUnderWay(st.note, q.arrive);
         if (skip && ++g.wait > 1200)
         {
             g.unheld++;
@@ -4812,6 +5407,141 @@ void goCheckTick()
     }
     const GoRow& n = g.rows[static_cast<za::SizeT>(g.i)];
     jumpTo(n.kind, n.klass, n.pose, n.phase);
+}
+
+// ---- vr_rigstudio_qol usegrip (rigsolve3) ----
+
+void gripCheckPress()
+{
+    const GripRow& r = q.gripCheck.rows[static_cast<za::SizeT>(q.gripCheck.i)];
+    // (the button's own steps: Go, then the pick once the subject holds the key)
+    q.pendGrip      = r.nth;
+    q.pendGripUntil = host_framecount + 400;
+    jumpTo(r.kind, r.klass, r.pose, r.phase);
+}
+
+void gripCheckStart()
+{
+    GripCheck& g = q.gripCheck;
+    g            = GripCheck{};
+    g.before     = za::String{vr_agrunt_offgrips.string ? vr_agrunt_offgrips.string : ""};
+    orderRows();
+    for (const Row& r : q.rows)
+    {
+        if (r.useGrip <= 0 || !r.flags)
+        {
+            continue;
+        }
+        g.offered++;
+        for (int h = 0; h < r.numHits; h++)
+        {
+            const Hit& hit  = r.hits[h];
+            bool       have = hit.useGrip <= 0;
+            for (const GripRow& o : g.rows)
+            {
+                // (rigsolve4: every offering row and class, each pick put back before the next)
+                have = have || (o.kind == r.kind && o.klass == hit.klass && o.pose == r.pose && o.phase == r.phase);
+            }
+            if (!have)
+            {
+                g.rows.pushBack(
+                    GripRow{r.kind, hit.klass, r.pose, r.phase, hit.useGrip, hit.flags, hit.worst[0], hit.worst[4], hit.letGo});
+            }
+        }
+    }
+    g.i = g.rows.empty() ? -1 : 0;
+    if (g.i < 0)
+    {
+        Con_Printf("rigqol usegrip: %d rows offer another hotspot, 0 tried, 0 solved, 0 better\n", g.offered);
+        return;
+    }
+    gripCheckPress();
+}
+
+void gripCheckTick()
+{
+    GripCheck& g = q.gripCheck;
+    if (g.i < 0)
+    {
+        return;
+    }
+    const GripRow& r    = g.rows[static_cast<za::SizeT>(g.i)];
+    bool           next = false;
+    const bool     on   = q.jumpPose < 0 && q.pendGrip == 0 && st.pdKind == r.kind && st.pdClass == r.klass &&
+                          st.pdPose == r.pose && keyPhase() == r.phase && subjectJudged();
+    const bool     skip = on && gripUnderWay(st.note, q.arrive);
+    if (!on || skip)
+    {
+        g.judging = g.judging && on;
+        if (++g.wait > 1200)
+        {
+            Con_Printf("rigqol usegrip row: %s %s %s %d: grip %d: never judged\n",
+                       agpose::kindTitle(r.kind),
+                       agpose::classTitle(r.klass),
+                       agpose::poseName(r.klass, r.pose),
+                       r.phase,
+                       r.nth);
+            next = true;
+        }
+    }
+    if (on && !next)
+    {
+        if (!g.judging)
+        {
+            g.judge   = Judge{};
+            g.judging = true;
+        }
+        float          worst[numIssues];
+        bool           letGo = false;
+        const unsigned f     = rigstudioQolMeasure(st.note, worst, true, &letGo);
+        if (judgeFeed(g.judge, f, worst, letGo, st.note, skip))
+        {
+            // (solved: the off hand on its grip, no reach, no slide; better: less of them than the scan's)
+            const unsigned off   = IssueReach | IssueGrip | IssueFar;
+            const unsigned now   = g.judge.last & goCompared;
+            const bool     held  = !g.judge.lastLetGo && st.note.placed.held2;
+            const bool     clean = held && (now & off) == 0;
+            const bool     less  = held && g.judge.lastW[0] + g.judge.lastW[4] < r.reach + r.slid - 0.1f;
+            g.solved += clean ? 1 : 0;
+            g.better += !clean && less ? 1 : 0;
+            Con_Printf("rigqol usegrip row: %s %s %s %d: grip %d: scan %x reach %.2f slid %.2f%s -> %x reach %.2f slid %.2f%s: %s\n",
+                       agpose::kindTitle(r.kind),
+                       agpose::classTitle(r.klass),
+                       agpose::poseName(r.klass, r.pose),
+                       r.phase,
+                       r.nth,
+                       r.flags,
+                       static_cast<double>(r.reach),
+                       static_cast<double>(r.slid),
+                       r.letGo ? " let go" : "",
+                       now,
+                       static_cast<double>(g.judge.lastW[0]),
+                       static_cast<double>(g.judge.lastW[4]),
+                       held ? "" : " let go",
+                       clean  ? "solved"
+                       : less ? "better"
+                              : "no better");
+            next = true;
+        }
+    }
+    if (!next)
+    {
+        return;
+    }
+    g.wait    = 0;
+    g.judging = false;
+    Cvar_SetQuick(&vr_agrunt_offgrips, g.before.cStr()); // (the pick put back: each row tried from the keys as they were)
+    if (++g.i >= static_cast<int>(g.rows.size()))
+    {
+        Con_Printf("rigqol usegrip: %d rows offer another hotspot, %d tried, %d solved, %d better\n",
+                   g.offered,
+                   static_cast<int>(g.rows.size()),
+                   g.solved,
+                   g.better);
+        g.i = -1;
+        return;
+    }
+    gripCheckPress();
 }
 
 // ---- vr_rigstudio_test_grid (rigposes): the Compare grid's and a scan's humanoids gone by every way out ----
@@ -5071,6 +5801,11 @@ void qol_f()
         goCheckStart();
         return;
     }
+    if (!ZA_STRCMP(a, "usegrip"))
+    {
+        gripCheckStart(); // (rigsolve3: the rows' Use grip N, each pressed and judged)
+        return;
+    }
     if (!ZA_STRCMP(a, "fargrip"))
     {
         // (rigsolve's checklist scene: the subject's key shown with the grip offset his enforcer's Sprayer Run had,
@@ -5214,7 +5949,7 @@ void qol_f()
     else
     {
         Con_Printf(
-            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan|afterfix <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
+            "vr_rigstudio_qol scan [class] | scandump [class] | scankind | gocheck | usegrip | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan|afterfix <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
             "ortho 0|1 | isolate 0|1 | step kind|class|key <-1|1> | class <n> | nudge x y z | snapshot save|restore <name>\n");
     }
 }
@@ -5727,6 +6462,7 @@ void qolFrame()
         return;
     }
     goCheckTick();
+    gripCheckTick();
     shotTick();
     solveTestTick();
     if (q.pendFar && q.jumpPose < 0 && subjectHoldsKey() && noteFresh())
@@ -5771,7 +6507,7 @@ void qolFrame()
     jumpTick();
     ghostTick();
     fixTick();
-    dropSlackHolds();
+    arrivals();
     scanTick();
     measureTick();
     liveProblems();
@@ -5963,6 +6699,7 @@ void qolInit()
     Cmd_AddCommand("vr_rigstudio_test_qol", rigstudioQolTest_f);
     Cmd_AddCommand("vr_rigstudio_test_autofix", rigstudioAutofixTest_f);
     Cmd_AddCommand("vr_rigstudio_test_solve", solveTest_f);
+    Cmd_AddCommand("vr_rigstudio_test_causes", causesTest_f);
     Cmd_AddCommand("vr_rigstudio_test_classes", classTest_f);
 }
 
@@ -5978,6 +6715,7 @@ unsigned qvr::rigstudio::keyProblems(const posestudio::Note& n, char* out, int s
     {
         r.worst[k] = worst[k];
     }
+    r.why = reachWhyOf(n, worst[0]); // (rigsolve3: the reach by its cause, as the flat window's row)
     describe(r, out, size);
     return r.flags;
 }
@@ -5991,3 +6729,42 @@ bool qvr::rigstudio::vrAutoFixStep(const posestudio::Note& n, int code, int pose
 {
     return fixStepOn(n, code, pose);
 }
+
+namespace qvr::rigstudio
+{
+
+bool trialGrip(int ent, int slot, int nth, glm::vec3& pos, glm::vec3& turn)
+{
+    int code = -1;
+    if (st.open && ent > 0 && ent == st.subject && st.tool == Tool::PoseKeys && st.pdKind == st.subjKind &&
+        st.pdClass == st.subjClass)
+    {
+        code = curCode();
+    }
+    for (int i = 0; i < q.gridCount && code < 0 && st.open; i++)
+    {
+        const GridEnt& g = q.g[i];
+        code             = g.ent == ent && ent > 0 && g.kind >= 0 && g.klass >= 0 && q.holdPose >= 0
+                               ? agpose::code(g.kind, g.klass, q.holdPose, q.holdPhase)
+                               : code;
+    }
+    if (code < 0)
+    {
+        return false;
+    }
+    if (nth >= 2)
+    {
+        (void)agoffgrip::keyGrip(code, slot, nth, pos, turn);
+        return true;
+    }
+    agpose::Key k;
+    if (!agpose::engineKey(code, k))
+    {
+        return false;
+    }
+    pos  = k.v[agpose::GripPos];
+    turn = k.v[agpose::GripTurn];
+    return true;
+}
+
+} // namespace qvr::rigstudio
