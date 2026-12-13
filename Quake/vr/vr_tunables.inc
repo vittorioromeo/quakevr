@@ -3839,8 +3839,8 @@ QVR_TUNABLE(vr_grass_cover_lean, "0.25") // grassunder: that line's top this far
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
 QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
 QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)
-QVR_TUNABLE(vr_grass_burn_spread, "130") // units a second: how fast the fire's front crosses a burnt circle from its middle, each cell catching as it comes (0: all of it at once)
-QVR_TUNABLE(vr_grass_burn_time, "3.2") // seconds a cell of grass is alight once the front reaches it: its blades catch and burn down each at its own moment in the first half, their embers die in the rest
+QVR_TUNABLE(vr_grass_burn_spread, "130") // units a second: how fast the fire's front crosses a burnt circle of grass from its middle, each cell catching as it comes (0: all of it at once); burnall: also from strand to strand of the hanging moss and, at 0.45 of it, across a cobweb (vr_burnfx.hpp fireSpeed, WEB_SPEED)
+QVR_TUNABLE(vr_grass_burn_time, "3.2") // seconds a cell of grass is alight once the front reaches it: its blades catch and burn down each at its own moment in the first half, their embers die in the rest; burnall: a strand of hanging moss the same, a cobweb's thread 0.2 of it (vr_burnfx.hpp fireTime, WEB_TIME)
 QVR_TUNABLE(vr_grass_burn_lava, "24") // units: grass this near a lava pool's edge is burnt (0 none)
 QVR_TUNABLE(vr_grass_burn_height, "0.4") // a fully burnt blade's height, times its own
 QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass looks (0: its own colour)
@@ -4090,6 +4090,10 @@ QVR_TUNABLE(vr_drill_hold_wood, "0.4") // drillburn: Seconds the bit is held on 
 QVR_TUNABLE(vr_drill_hold_stone, "0.5") // drillburn: Seconds the bit is held on a spot of stone, brick or rock before it gives.
 QVR_TUNABLE(vr_drill_hold_metal, "0.8") // drillburn: Seconds the bit is held on a spot of metal before it gives.
 QVR_TUNABLE(vr_drill_hold_tolerance, "3") // drillburn: Units the bit may wander on the wall and keep its progress (a shaking hand); past it the spot starts over.
+QVR_TUNABLE(vr_drill_pit_size, "1") // drilldecal: The drill's pit's mark across, over the hole's mouth (twice the bore's radius): whole (1), it is as wide as the hole that takes its place (drillfloor: 0.7 before, a step of 20 to 36 units as the hole came).
+QVR_TUNABLE(vr_drill_pit_depth, "4") // drilldecal: The pit's depth in units just before the wall gives (a blast's crater: 4).
+QVR_TUNABLE(vr_drill_pit_from, "0.25") // drilldecal: The part of its size and depth the pit has as the bit first bites.
+QVR_TUNABLE(vr_drill_pit_spin, "0.6") // drilldecal: Turns a second of the pit's ragged edge while the bit is held on it.
 QVR_TUNABLE(vr_drill_hold_fx_from, "0.3") // drillburn: The grinding effects' amount (debris, sparks, shake, buzz) as the bit first bites a spot that will give, times the usual.
 QVR_TUNABLE(vr_drill_hold_fx_to, "1.4") // drillburn: ... just before the spot gives.
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.

@@ -2095,6 +2095,25 @@ void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 // `stretch` (in: as the pose sent it; out: the shield's) and `body` (the body block sent: its poles) as the writer has them.
 // True: the shield is up (the writer tells the clients so: the off-hand block's 64, their head clearance; ROUND26.md
 // "dazzle5").
+bool agGripSubject(edict_t* g, int& ent, int& kind, qmodel_t*& model) // (riggrip: vr_builtins_held.inc)
+{
+    if (!agpBound())
+    {
+        return false;
+    }
+    g = g ? g : PROG_TO_EDICT(*reinterpret_cast<int*>(agp.g_vr_agk_repent));
+    if (!agHas(g))
+    {
+        return false;
+    }
+    edict_t*  p     = AFE(g, vr_ag_prop);
+    const int index = agHas(p) ? static_cast<int>(p->v.modelindex) : 0;
+    ent             = NUM_FOR_EDICT(g);
+    kind            = static_cast<int>(agPoseKind(AF(g, vr_ag_kind)));
+    model           = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    return true;
+}
+
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
 {
     if (!agpBound() || !agHas(g))
