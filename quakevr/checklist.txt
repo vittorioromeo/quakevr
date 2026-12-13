@@ -34,6 +34,11 @@ Flat-screen or VR: In the destruction yard take a drill, run it and hold its bit
 Flat-screen: In the destruction yard run the drill into the shelter's thin plank wall or its roof and keep walking into it: the wall gives after its moment as any other (it never gave when the drill was pushed right through it). {tags:flatscreen,weapons} {test:vrdestruct}
 Flat-screen or VR: Sword and axe grunts and a knight run at you from far off: their hands and blades ride the body smoothly while they run, with no steps or shaking (Debug > Tests > "Running Enemies: Arms as Before" shows the old shake for a comparison, "Arms as Shipped" puts it back) {tags:enemies,vr,flatscreen} {test:armjitter_run}
 Flat-screen or VR: A death knight, an enforcer, a grunt and AD's death guard run at you: their weapon hands stay steady on the body, no sudden hops of the hand out of the chest and back {tags:enemies,vr,flatscreen} {test:armjitter_kinds}
+Flat-screen or VR: In the test hall, fire a rocket at the floor by the pool's rim, then several more outward from it, along the rim and down into the first crater: every crater that joins the pool fills level with it, in any order, with no dry step between craters. {tags:weapons,vr,flatscreen} {test:geoflood}
+Flat-screen or VR: Blast a crater a few steps away from a pool (it stays dry), then blast the ground between it and the pool: once the two join, the far crater fills to the pool's level too; a drill tunnel bored off a flooded crater under the surface fills as it is bored. {tags:weapons,vr,flatscreen} {test:geoflood}
+Flat-screen: Splitscreen, two seats looking at the same hanging moss and cobwebs: set them alight (a torch, a rocket): both seats see the same fire at the same moment. {tags:splitscreen,flatscreen} {test:vrstart}
+Flat-screen or VR: Two players at vrstart's spawn: a rocket into the moss under the edge by the spawn, another into the cobweb 110 units north of it: both players see the same strands and the same web burn, from the same points. {tags:multiplayer} {test:vrstart}
+Flat-screen or VR: Display and Graphics > Burning Glow at 0, then a torch or a rocket at hanging moss and at a cobweb: the moss is charred at once and the web is gone at once, no fire drawn. {tags:vr,flatscreen} {test:vrstart}
 
 # Session: VR
 

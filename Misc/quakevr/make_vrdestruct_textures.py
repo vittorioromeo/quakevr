@@ -392,6 +392,34 @@ def tex_light():
     return c, ~bar
 
 
+def tex_lightpanel():
+    """(skylight) A ceiling panel of the lights room: a warm white diffuser in a thin metal frame, all of it but the
+    frame fullbright."""
+    w = h = 32
+    xs, ys = np.meshgrid(np.arange(w), np.arange(h))
+    e = np.minimum(np.minimum(xs, w - 1 - xs), np.minimum(ys, h - 1 - ys))
+    frame = e < 3
+    rib = (xs % 8 == 7) & ~frame
+    c = lit(grey(w, h, (255, 236, 190)), np.clip(1.0 - 0.012 * np.abs(ys - 15.5), 0, 1))
+    c[rib] = (236, 210, 150)
+    c[frame] = (78, 74, 68)
+    c[e == 0] = (38, 36, 33)
+    return c, ~frame
+
+
+def tex_lightstrip():
+    """(skylight) A wall strip of the lights room: a blue tube behind glass in a metal frame, the tube fullbright."""
+    w, h = 64, 16
+    xs, ys = np.meshgrid(np.arange(w), np.arange(h))
+    e = np.minimum(np.minimum(xs, w - 1 - xs), np.minimum(ys, h - 1 - ys))
+    frame = e < 3
+    core = np.clip(1.0 - np.abs(ys - 7.5) / 6.0, 0, 1)
+    c = mix(grey(w, h, (70, 110, 255)), (190, 215, 255), core ** 2)
+    c[frame] = (70, 72, 78)
+    c[e == 0] = (34, 35, 38)
+    return c, ~frame
+
+
 def tex_sky():
     """Quake's sky (two layers side by side, 256 x 128), for a client that has no sky box: pale clouds on blue."""
     back = mix(grey(128, 128, (104, 128, 158)), (164, 172, 180), fbm(128, 128, 901, 22, 5) * 0.4 + 0.3)
@@ -412,6 +440,7 @@ TEXTURES = [
     ("qd_metalfloor", tex_metalfloor), ("qd_metaldoor", tex_metaldoor), ("qd_woodplank", tex_woodplank),
     ("qd_woodbeam", tex_woodbeam), ("qd_wooddoor", tex_wooddoor), ("qd_woodshingle", tex_woodshingle),
     ("qd_rockcliff", tex_rock), ("qd_grass", tex_grass), ("qd_dirtpath", tex_dirt), ("qd_metallight", tex_light),
+    ("qd_lightpanel", tex_lightpanel), ("qd_lightstrip", tex_lightstrip),
     ("sky_qd", tex_sky), ("*qd_water", tex_water),
 ]
 

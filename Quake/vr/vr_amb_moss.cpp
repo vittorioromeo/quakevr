@@ -60,6 +60,7 @@
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_seat.hpp"
 #include "vr_jobs.hpp"
 
 namespace qvr::ambmoss
@@ -79,8 +80,9 @@ constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
 constexpr int   HAND_POINTS   = 10;
 constexpr float FLAME_TICK    = 0.1f; // seconds between the flames' burns
 constexpr float FLAME_BODY    = 0.6f; // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
-constexpr float STRAND_FIRE   = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
-constexpr float PIECE_LIE     = 5.f;  // seconds a fallen piece lies before it shrinks away
+burnfx::SeatDraw seatDraws[seat::maxSeats]; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
+constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
+constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
 
 // The levels (vr_moss 1..3): density, length, draw distance, ribbon segments.
 constexpr float LEVEL_DENSITY[3]  = {0.5f, 1.f, 1.6f};
@@ -2157,6 +2159,59 @@ void burnHere_f()
     Con_Printf("vr_moss_burn_here: %d strands burnt\n", n);
 }
 
+// burncost: the strands a burn caught, as numbers two machines can compare (mp_mossfire): how many, the sum of their
+// places, burnt shares and touched points (all made from the burn's place: no clock in them), how many are alight
+// now, and how long the front takes from the first to the last of them.
+struct FireInfo
+{
+    int     burnt{0}, alight{0};
+    za::U32 sum{0};
+    float   span{0.f};
+};
+
+[[nodiscard]] FireInfo fireInfo()
+{
+    FireInfo    f;
+    const float now   = static_cast<float>(cl.time);
+    float       first = 1e30f, last = -1e30f;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            if (s.state.y <= 0.f)
+            {
+                continue;
+            }
+            ++f.burnt;
+            za::U32 h = hashU32(static_cast<za::U32>(static_cast<int>(za::floor(s.rootLen.x * 4.f + 0.5f))));
+            h         = hashU32(h ^ static_cast<za::U32>(static_cast<int>(za::floor(s.rootLen.y * 4.f + 0.5f))));
+            h         = hashU32(h ^ static_cast<za::U32>(static_cast<int>(za::floor(s.rootLen.z * 4.f + 0.5f))));
+            h         = hashU32(h ^ static_cast<za::U32>(static_cast<int>(s.state.y * 50.f + 0.5f)));
+            h         = hashU32(h ^ static_cast<za::U32>(static_cast<int>(s.state.w * 50.f + 0.5f)));
+            f.sum += h; // (a sum: the chunks' order is not the machines' to share)
+            if (s.state.z > -50.f)
+            {
+                first = za::min(first, s.state.z);
+                last  = za::max(last, s.state.z);
+                f.alight += burnfx::fireShown() && now >= s.state.z && now - s.state.z <= burnfx::fireTime() ? 1 : 0;
+            }
+        }
+    }
+    f.span = last >= first ? last - first : 0.f;
+    return f;
+}
+
+void fireInfo_f()
+{
+    const FireInfo f = fireInfo();
+    Con_Printf("vr_moss_fire_info: %d burns kept, %d strands burnt (sum %08x), %d alight now, the front %.2f s from the first to the last\n",
+               static_cast<int>(state.burns.size()),
+               f.burnt,
+               static_cast<unsigned>(f.sum),
+               f.alight,
+               static_cast<double>(f.span));
+}
+
 // vr_moss_near [x y z] [radius]: the strands within `radius` (64) of a point (you): how many, burnt, cut, the nearest's line.
 void near_f()
 {
@@ -2540,6 +2595,46 @@ void testPlaced()
     s                       = liveStrandNear(test.strand, &chunk);
     check(burnt > 0 && s->state.y > 0.9f, va("a burn at its root chars it (%d burnt, %.2f)", burnt, s->state.y));
     const za::U32 farAfter = farBurnt();
+    // burncost: the Burning Glow. On: the strand is alight (its fire has a start: state.z). At 0: another strand,
+    // far from this burn, is charred at once and never alight.
+    {
+        const float glow = vr_burnfx_glow.value;
+        check(glow <= 0.f || s->state.z > -50.f,
+              va("Burning Glow %g: the burnt strand is alight (its fire starts at %.2f)", glow, s->state.z));
+        Chunk*    oc = nullptr;
+        za::SizeT oi = 0;
+        for (Chunk& c : state.chunks)
+        {
+            for (za::SizeT k = 0; k < c.strands.size() && !oc; ++k)
+            {
+                const MossInstance& o = c.strands[k];
+                if (o.state.y <= 0.f && o.state.x > 0.f && glm::length(glm::vec3{o.rootLen} - root) > 160.f)
+                {
+                    oc = &c;
+                    oi = k;
+                }
+            }
+        }
+        if (oc)
+        {
+            Cvar_SetValueQuick(&vr_burnfx_glow, 0.f);
+            const int           alightBefore = fireInfo().alight;
+            const int           n = burnAt(glm::vec3{oc->strands[oi].rootLen} - glm::vec3{0.f, 0.f, 4.f}, 24.f, false);
+            const MossInstance& o = oc->strands[oi];
+            check(n > 0 && o.state.y > 0.9f && o.state.z <= -50.f && fireInfo().alight == 0,
+                  va("Burning Glow 0: a burn chars a strand at once, none alight (%d burnt, %.2f, fire's start %.0f; %d alight before, %d now)",
+                     n,
+                     o.state.y,
+                     o.state.z,
+                     alightBefore,
+                     fireInfo().alight));
+            Cvar_SetValueQuick(&vr_burnfx_glow, glow);
+        }
+        else
+        {
+            check(false, "an unburnt strand 160 units off to try Burning Glow 0 at");
+        }
+    }
     check(farAfter == farBefore,
           va("strands 80 units away unburnt by it (%u burnt before, %u after)", farBefore, farAfter));
     // cutburn: the one hot query (vr_hotsources.cpp) under a strand: the flamethrower's flame, a taken torch alight, a
@@ -2721,6 +2816,7 @@ void init()
     Cmd_AddCommand("vr_moss_mark", mark_f);
     Cmd_AddCommand("vr_moss_marks_reload", [] { marksLoad(); });
     Cmd_AddCommand("vr_moss_burn_here", burnHere_f);
+    Cmd_AddCommand("vr_moss_fire_info", fireInfo_f); // (burncost: the burnt strands as numbers, mp_mossfire)
     Cmd_AddCommand("vr_moss_near", near_f);
     Cmd_AddCommand("vr_moss_bench", bench_f);
     Cmd_AddCommand("vr_moss_test", test_f);
@@ -2831,6 +2927,13 @@ bool pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec
         }
     }
     return best < 1e30f;
+}
+
+burnfx::SeatDraw seatDraw(const int seat)
+{
+    burnfx::SeatDraw d = seatDraws[za::clamp(seat, 0, seat::maxSeats - 1)];
+    d.alight           = fireInfo().alight;
+    return d;
 }
 
 float strandBurn(const glm::vec3& root)
@@ -3146,7 +3249,9 @@ void draw()
     }
     state.stats.drawnChunks  = chunks;
     state.stats.drawnStrands = strands;
-    state.stats.drawMs       = (Sys_DoubleTime() - t1) * 1000.0;
+    // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
+    seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount, static_cast<float>(cl.time), static_cast<int>(strands), 0};
+    state.stats.drawMs = (Sys_DoubleTime() - t1) * 1000.0;
     benchFrame((Sys_DoubleTime() - t0) * 1000.0 - state.stallMs);
     state.stallMs = 0.0;
 }

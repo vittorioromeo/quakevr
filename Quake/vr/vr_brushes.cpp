@@ -52,6 +52,7 @@
 #include "vr_decals.hpp"
 #include "vr_files.hpp"
 #include "vr_ledges.hpp"
+#include "vr_lightfixtures.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_nav.hpp"
@@ -3600,8 +3601,67 @@ void noteTexture(const char* name, TextureTable& t)
         TextureTable::Item it;
         q_strlcpy(it.name, name, sizeof(it.name));
         it.texture = tex;
+        // skylight: a lamp's texture while some fixture is dark: its twin, and the dark fixtures for the job
+        if (!lightfixtures::dark().empty() && lightfixtures::lightTexture(name))
+        {
+            it.unlit = lightfixtures::unlitTwin(tex);
+            t.dark   = lightfixtures::dark();
+        }
         t.items.pushBack(it);
     }
+}
+
+int retexture(const glm::vec3& lo, const glm::vec3& hi)
+{
+    za::Vector<int> ids;
+    cells::listIn(cells::brushIndex(), lo, hi, ids);
+    int count = 0;
+    for (const int id : ids)
+    {
+        Entry* e = id > 0 && id <= static_cast<int>(registry.entries.size()) ? entryOf(id) : nullptr;
+        if (!e || !e->built || e->built->surfaces.empty())
+        {
+            continue;
+        }
+        bool lamp = false;
+        for (const Face& f : e->brush.faces)
+        {
+            lamp = lamp || lightfixtures::lightTexture(f.texture);
+        }
+        if (!lamp)
+        {
+            continue;
+        }
+        rebuild(*e, false, true);
+        markGroup(e->group, !e->hidden); // (a world piece's group: its model made again at the sync)
+        count++;
+    }
+    if (count > 0)
+    {
+        syncGroups();
+    }
+    return count;
+}
+
+int facesWith(bool (*wanted)(const texture_s*))
+{
+    int count = 0;
+    for (const auto& e : registry.entries)
+    {
+        if (!e || !e->built)
+        {
+            continue;
+        }
+        for (const msurface_t& s : e->built->surfaces)
+        {
+            const int k = s.texinfo ? s.texinfo->texnum : -1;
+            count += k >= 0 && static_cast<za::SizeT>(k) < e->built->textures.size() &&
+                             wanted(e->built->textures[static_cast<za::SizeT>(k)])
+                         ? 1
+                         : 0;
+        }
+    }
+    return count;
 }
 
 void noteTextures(const Brush& b, TextureTable& t)

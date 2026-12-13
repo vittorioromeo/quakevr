@@ -2595,6 +2595,95 @@ GRASS_CROUCH = 64.0  # units B runs west of GRASS_B before his crouch
 WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; path points crushed as it ended (\d+) of (\d+), 1 s later still bent 0\.25\+: (\d+) \(slide (\S+) s\)"
 
 
+MOSS_RX = (r"vr_moss_fire_info: (\d+) burns kept, (\d+) strands burnt \(sum ([0-9a-f]+)\), (\d+) alight now, "
+           r"the front ([0-9.]+) s from the first to the last")
+WEBS_RX = r"vr_amb_webs_fire_info: (\d+) webs burnt \(sum ([0-9a-f]+)\), (\d+) alight now"
+# (the players stay where vrstart spawns them, -1152 -1310 and -1200 -1310: a remote player's setpos is not taken there)
+MOSS_BLAST = (-1184.0, -1297.0, 10.0)  # (at the strands under the spawn's edge: vr_moss_near's nearest, z 21 to 8)
+WEB_BLAST = (-1200.0, -1201.0, 18.0)  # (a beam gap's web 63 across, 110 units north of the spawn)
+
+
+def mossfire(s):
+    """burncost (2026-12-13): burning moss and cobwebs are each machine's own, as the grass (nothing is sent: a client
+    burns what the explosions it is told of burn; the front's waits are made from places). So the same explosion must
+    burn the same strands and the same webs, from the same points, on every machine: A (headset) and B (flat) on
+    vrstart, where they spawn, an explosion from the world under the moss by them, then one at a web (vr_physics_blast), the fire
+    made long (vr_grass_burn_time 20: the moss's and the webs' time too) so both are read while it burns.
+    vr_moss_fire_info, vr_amb_webs_fire_info: the count and the sum of the places, shares and touched points."""
+    srv, a, b, ea, eb = join(s, flat="B", level="vrstart")
+    for inst in (a, b):
+        inst.cmd("god; vr_burnfx_glow 1; vr_grass_burn_time 20; vr_grass_burn_spread 130; vr_moss 2; vr_amb_webs 2")
+
+    def moss(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_moss_fire_info")
+        _, line = inst.wait(MOSS_RX, 20, since, what)
+        m = re.search(MOSS_RX, line)
+        return {"burns": int(m.group(1)), "burnt": int(m.group(2)), "sum": m.group(3), "alight": int(m.group(4)),
+                "span": float(m.group(5))}
+
+    def webs(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_amb_webs_fire_info")
+        _, line = inst.wait(WEBS_RX, 20, since, what)
+        m = re.search(WEBS_RX, line)
+        return {"burnt": int(m.group(1)), "sum": m.group(2), "alight": int(m.group(3))}
+
+    # (the map's own flames have burnt what hangs over them by now, the same on both: read until two reads agree)
+    was = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):  # (a definite end: 40 reads)
+            now = moss(inst, "%s's moss before" % inst.name)
+            if was[k] is not None and now["burnt"] == was[k]["burnt"]:
+                break
+            was[k] = now
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % MOSS_BLAST)
+    got = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):
+            got[k] = moss(inst, "%s's moss after the blast" % inst.name)
+            if got[k]["burnt"] > was[k]["burnt"]:
+                break
+    for k, inst in enumerate((a, b)):  # (the front reaches the first strand a moment after the blast)
+        for _ in range(40):
+            if got[k]["alight"] > 0:
+                break
+            got[k] = moss(inst, "%s's moss alight" % inst.name)
+    ga, gb = got
+    print("  moss A: %s (before %s)" % (ga, was[0]))
+    print("  moss B: %s (before %s)" % (gb, was[1]))
+    s.metric("mossfire_strands", ga["burnt"] - was[0]["burnt"])
+    s.check("the explosion burns the moss on both machines (5 strands or more each)",
+            ga["burnt"] - was[0]["burnt"] >= 5 and gb["burnt"] - was[1]["burnt"] >= 5,
+            "A %d strands more (%d), B %d more (%d)" % (ga["burnt"] - was[0]["burnt"], ga["burnt"],
+                                                         gb["burnt"] - was[1]["burnt"], gb["burnt"]))
+    s.check("the same strands, burnt as much, touched at the same points on both (count and sum)",
+            ga["burnt"] == gb["burnt"] and ga["sum"] == gb["sum"],
+            "A %d strands, sum %s; B %d, sum %s" % (ga["burnt"], ga["sum"], gb["burnt"], gb["sum"]))
+    s.check("the fire's front takes as long across them on both, and they are alight on both",
+            abs(ga["span"] - gb["span"]) <= 0.02 and ga["alight"] > 0 and gb["alight"] > 0,
+            "A front %.2f s, %d alight; B front %.2f s, %d alight" % (ga["span"], ga["alight"], gb["span"], gb["alight"]))
+    # (the moss's blast set a web by it on fire too, on both: the webs' count before the web's own blast is read now)
+    wasw = [webs(x, "%s's webs before" % x.name) for x in (a, b)]
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % WEB_BLAST)
+    gotw = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):
+            gotw[k] = webs(inst, "%s's webs after the blast" % inst.name)
+            if gotw[k]["burnt"] > wasw[k]["burnt"]:
+                break
+    wa, wb = gotw
+    print("  webs A: %s (before %s)" % (wa, wasw[0]))
+    print("  webs B: %s (before %s)" % (wb, wasw[1]))
+    s.metric("mossfire_webs", wa["burnt"] - wasw[0]["burnt"])
+    s.check("the explosion at a web sets it on fire on both machines",
+            wa["burnt"] > wasw[0]["burnt"] and wb["burnt"] > wasw[1]["burnt"],
+            "A %d webs (%d before), B %d (%d before)" % (wa["burnt"], wasw[0]["burnt"], wb["burnt"], wasw[1]["burnt"]))
+    s.check("the same webs, their fires begun at the same points on both (count and sum)",
+            wa["burnt"] == wb["burnt"] and wa["sum"] == wb["sum"],
+            "A %d webs, sum %s; B %d, sum %s" % (wa["burnt"], wa["sum"], wb["burnt"], wb["sum"]))
+
+
 FIRE_RX = (r"vr_grass_fire_info: (\d+) blasts caught (\d+) cells \(sum ([0-9a-f]+)\), (\d+) alight now "
            r"\((\d+) wait for the front\), (\d+) cells burnt")
 
@@ -7276,6 +7365,49 @@ def geomodwater(s):
     s.check("B draws its surface (his own models)", int(got.get("models", 0)) > 0, "%s" % got)
 
 
+GEOMODFLOOD_CRATERS = ("212 -256 0", "180 -256 0", "150 -256 0", "212 -216 0", "212 -176 0", "196 -256 -30",
+                       "120 -256 0", "160 -216 0")  # geomodwater_test.sh's many craters (the hall pool's west rim)
+
+
+def geomodflood(s):
+    """geomodflood (geoflood, 2026-12-13, 'if I expand the volume where water already existed, I would like the
+    expansion to be flooded with water and be level with the existing water'): a listen host A on vrtesthall cuts eight
+    craters on from the pool's rim (vr_geomodwater_test carve, wet after each: every carved point joined to the pool
+    under its surface is water). Remote B, who replays the carves, works out the same floods from his own copy after
+    the first, the fourth and the last (the same cells: their hash; drawn: his models or the wave mesh's faces); a
+    late joiner C, who gets the carved world whole, has them too."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall")
+    a.cmd("god; notarget; vr_geomod 1")
+
+    def same(inst, n):
+        want, got = {}, {}
+        for _ in range(60):  # (a definite end: 60 reads)
+            want, got = geomodwater_stats(a), geomodwater_stats(inst)
+            if got.get("hash") == want.get("hash") and got.get("rising") == "0" and want.get("rising") == "0":
+                break
+            time.sleep(0.25)
+        s.note("%d craters: host %s; %s %s" % (n, want, inst.name, got))
+        s.check("%d craters: %s's floods are the host's (the same cells: their hash), from his replica" % (n, inst.name),
+                got.get("side") == "replica" and got.get("hash") == want.get("hash") and
+                got.get("cells") == want.get("cells") and int(want.get("cells", 0)) > 0, "host %s, %s %s" % (want, inst.name, got))
+        return want
+
+    cells = []
+    for i, at in enumerate(GEOMODFLOOD_CRATERS):
+        ok, line = geomod_verdict(s, a, "vr_geomodwater_test carve %s 0 0 1" % at, "geomodwater_carve")
+        wet, wline = geomod_verdict(s, a, "vr_geomodwater_test wet", "geomodwater_wet")
+        s.check("crater %d at (%s): carved, all of it joined to the pool under its surface wet" % (i + 1, at),
+                ok and wet, "%s; %s" % (line, wline))
+        if i in (0, 3, len(GEOMODFLOOD_CRATERS) - 1):
+            cells.append(int(same(b, i + 1).get("cells", 0)))
+    s.check("the floods grew with the craters (the host's cells after 1, 4 and 8)", cells == sorted(cells) and
+            len(set(cells)) == len(cells), "%s" % cells)
+    c = s.client("C").start()
+    c.cmd(s.connect_cmd(c))
+    c.wait(r"mp_event: .*joined map=vrtesthall", 120, what="C joined vrtesthall")
+    same(c, len(GEOMODFLOOD_CRATERS))
+
+
 GEOMOD_WALK_CORR_MOST = 4.0  # mp_geomod: B's prediction corrections walking through the hole at most, units
 
 
@@ -8672,8 +8804,14 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     # on the other, 1 run of 3)
     settled(srv, (ea, ed))
     since = srv.mark()
-    if os.environ.get("MP_SWING_TRACE"):
+    if os.environ.get("MP_SWING_TRACE"):  # (the server's melee trace of each tick: "melee trace:", "melee debug:")
         srv.cmd("developer 3")
+    # (pvphits) His own game's weight spring says when it puts the sword back in his hand ("weight: main put back in
+    # the hand (the hand jumped ...)": the move then says "a jump" for 50 ms and the server takes no speed from the
+    # blade, so a swing crossing the other then dealt nothing: the cause of these swings never landing, 1 in 6 on a
+    # loaded machine, before the spring stepped on the poses' own clock).
+    att.cmd("vr_debug_weight 1")
+    att_since = att.mark()
     play(s, att, "swing", SWING_PLAY)
     got = wait_quietly(srv, r"damage: player [-\d.]+ by a melee blow .*health", 4 if guard == "upright" else 15, since,
                        "%s's swing landing" % att.name)
@@ -8683,7 +8821,16 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     drp = wait_quietly(srv, r"dirparry: player's blow (parried|lands)[^\n]*", 1 if dmg is not None else 4, since,
                        "the server's directional parry of %s's swing" % att.name)
     grd = wait_quietly(srv, r"parry: player with hand", 0.5, since, "a guard parry")
+    att.cmd("vr_debug_weight 0")
     att.cmd("vr_mock_play")
+    att.mark()
+    played = [l.strip() for l in att.lines[att_since:]]
+    back = [l for l in played if l.startswith("weight: main put back in the hand")]
+    late = [l for l in played if l.startswith("vr_mock_play: a frame of")]
+    if late:  # (his game held up by the machine's load: the mock plays the motion late, whole)
+        s.note("%s: %s's game was held up %d times during the swing (%s)" % (label, att.name, len(late), "; ".join(late[:3])))
+    s.check("%s, %s: his sword stays with his hand through the swing (never put back in it: no jump read into the blow)"
+            % (label, guard or "empty-handed"), not back, "; ".join(back[:2]) or "never put back")
     drp = drp[1].strip() if drp else None
     s.note("%s, %s: damage %s (its strength, the zone's multiplier taken out: %s); %s" % (
         label, guard or "empty-handed", dmg, swing.strength, drp or "no dirparry line"))
@@ -14022,6 +14169,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide_grass(s)
         elif test == "mp_grassfire":
             grassfire(s)
+        elif test == "mp_mossfire":
+            mossfire(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -14116,6 +14265,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomoddoors_ad(s)
         elif test == "mp_geomodwater":
             geomodwater(s)
+        elif test == "mp_geomodflood":
+            geomodflood(s)
         elif test == "mp_geomodents":
             geomodents(s)
         elif test == "mp_geomodjoin":
@@ -14229,6 +14380,7 @@ SUITE = [
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
     ("mp_grassfire", ()),
+    ("mp_mossfire", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),
@@ -14259,6 +14411,7 @@ SUITE = [
     ("mp_geomoddoors", ()),
     ("mp_geomoddoors_ad", ()),
     ("mp_geomodwater", ()),
+    ("mp_geomodflood", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),
@@ -14305,7 +14458,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodflood", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14380,7 +14533,7 @@ def main_run(args):
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodflood", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)
