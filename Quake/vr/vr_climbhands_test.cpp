@@ -68,6 +68,8 @@ constexpr int         walkFrames   = 150;  // frames a refused case walks forwar
 // (flatspear) units the drawn off hand may be from its palm's place on the hold, hanging (3.8 with the launcher; the
 // spear's shaft grip pulled it back onto the pole, 17.4)
 constexpr float onHoldMost = 8.f;
+// the rope cases' rope (vr_rope_spawn: 96 ahead of the case's start 200 -300 24, facing north), its height not used
+constexpr glm::vec3 ropeTop = {200.f, -204.f, 0.f};
 
 enum class Kind
 {
@@ -313,6 +315,12 @@ void frame()
             {
                 Cbuf_InsertText("vr_rope_spawn 0 480\n");
                 st.ropeHung = true;
+            }
+            else if (st.frames == 5 && !c.ladder)
+            {
+                // (ropeanchor r2) The rope as made, not as the case before left it swinging: case 3's hand onto it
+                // measured 3.74 units a frame run alone and 4.11 to 5.50 after cases 0 and 2 had swung it.
+                (void)climbrope::hangStillNear(ropeTop, 32.f);
             }
             if (st.frames > 36 &&
                 (c.kind == Kind::Blade ? cl.stats[protocol::STAT_QVR_WEAPON] != 0

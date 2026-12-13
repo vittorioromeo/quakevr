@@ -55,6 +55,7 @@ extern cvar_t vr_debris_mp_max;
 extern cvar_t vr_drips;
 extern cvar_t vr_drips_debug;
 extern cvar_t vr_drill_fx;
+extern cvar_t vr_drill_pit;
 extern cvar_t vr_drill_hold_time;
 extern cvar_t vr_drill_shake_flat;
 extern cvar_t vr_draw_merge;

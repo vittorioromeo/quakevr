@@ -7838,6 +7838,61 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
 
+## drilldecal s1: the wall wears under the drill's bit, a growing, turning pit (branch agent/drilldecal, 2026-12-13)
+
+His idea (drillburn's brief): "a continuously growing and rotating jagged parallax decal to simulate damage over time
+to the wall being drilled without actually making the carving until it's time to".
+
+- **What it is.** While the bit is held on a spot that will give, a carved mark lies there (the bullets' and blasts'
+  path: vr_decals.cpp `drillPit`, the world shader's `CarveAt`): a steep-walled pit with a burr and a dark middle, in the
+  wall's own texture and light, over a scuff. It goes from a quarter of its size and depth at the first bite to the
+  whole as the strain goes 0 to 1 (radius 2.5 to 10 units, depth 1 to 4), its ragged edge turning 0.6 turns a second.
+  Whole, it fits inside the hole's mouth (radius 18). On: Weapons > Weapon Effects > **Drilling Wear** (`vr_drill_pit`);
+  Tunables: Pit: Size, Depth, First Bite, Turns a Second (`vr_drill_pit_*`). It needs Carved Holes and Craters and the
+  drill's effects (`vr_drill_fx`: they build the strain).
+- **The hole takes its place.** When the bit's spot changes or it lets up (vr_drillfx.cpp `endPit`), the spot is looked
+  at: no face left within 2 units of it along its normal, the wall gave: the mark is taken out of the ring (the hole's
+  mouth is wider than the mark, so nothing of it is left to see as the face goes). A face still there: the bit moved
+  off: the mark stays as it was drawn, a chipped mark that fades and bakes flat with the other carved marks.
+- **Every client.** The place and progress are each client's own (`Grind::holdAt`, `strain`, by its drawn bit), for its
+  drill and the other players' copies: nothing is sent. The key is the player's entity and hand, the same in every
+  local view (two splitscreen seats write the same mark).
+- **Cost.** A held pit is one mark in the ring. Laying it and taking it away make the marks' grid again, as a bullet's
+  mark does (once a spot; a spot must be held 0.06 s first, so a bit swept over a wall or rattling on a ragged hole's
+  bottom lays none: the hold test's third case laid 5 in 0.25 s before that). Growing and turning change its record
+  alone: the records' buffer is sent again (96 bytes a mark), no grid (`refreshPits`). The shader's cost is one carved
+  mark's in the cells it reaches. Not measured: frame times (the PC was busy with other workers), the Quest.
+- **Looked at** (review/drilldecal/pit_strips.png: 0, 25, 50, 75, 99% left to right, head-on and at 15 degrees; rows:
+  stone, the shelter's planks, the container's steel, the grass ground, stone without retro textures, stone under
+  -glescompat, stone in flat play with HDR forced): on stone and steel it reads as a pit being bored, deeper and wider
+  each step, lit from the sun's side; the grazing view keeps its depth. On the planks it is small and dark; in grass the
+  blades hide it. Under -glescompat the pit's lit side is brighter than on desktop GL (the same carving code; its light
+  there). Verdict: better than without, left **on**. Not looked at: a headset (the mock's eye only), the turning in
+  motion (stills), the moment of the hole in a picture (the hold test counts it: the pit held and part grown mid-hold,
+  gone with the face when the wall gives, left when the bit moves off).
+  - The whole pit is 20 units across and the hole 36: the hole still arrives as a step, with its burst of debris.
+    Pit: Size 0.9 makes the pit 26 across (its burr then reaches past the mouth for the frame before it goes).
+- **Tools:** Debug: `vr_decal_carve_test pit row` (five pits in a row at 0 to 99% on the surface looked at), `pit
+  <progress> [spin]` (one, changed in place), then `vr_decal_carve_test look head|graze`.
+- **A precaution:** a spot that takes no mark in the ring (`add` lays it on a brush model there, or finds no world
+  face) would be asked again every frame; `drillPit` now says when a spot takes none and the drill asks once a spot
+  (`Grind::pitNone`). Not shown by a test to have mattered.
+- **OPEN: `drill_test.sh through` is not steady (s0's own test, already handed over).** Its e1m1 floor case (boring
+  down under the player's feet, the floor over 128 thick, the line 110 long) timed out in 6 of the last 9 runs (the PC
+  busy with other workers), with Drilling Wear on (4 of 6) and off (2 of 3), so not the pit's; before and after the
+  merge of origin/next. At s0 it passed in each of its runs; whether s0 as handed over has it is not known. In a failing run the drill bores 3 or 4 spheres (the same centres as a passing
+  run: 64, 45.4, 25.8, 5.3) and then no "the line's end" comes in 900 frames, though the test's own check afterwards
+  finds the line clear. So after the last carve either the drill is no longer run on the line or the server's line
+  meets something the test's trace does not; a guess, not checked: a carved chunk lying in the hole on the line (the
+  drill returns at "a thing, not a wall"). The other 15 verdicts passed in every run. Left in the default modes, not
+  hidden; to look at next: the line's trace hit printed when it stalls.
+- **Tests:** drill_test hold with the pit's checks (held and part grown mid-hold: radius 7.6 of 10, 3 deep; left as a
+  mark when the bit moves 8 units off; gone when the wall gives), through 16 verdicts, the other modes; mp_drill 12/0;
+  seat_gesture 24/0 and 10/0; tunables_test, settings_page_test 23/0, menu paths 0 missing, relcheck passed.
+  decal_stack_test failed once in the batch ("older marks gone under newer ones") and passed run alone.
+- **NOT DONE: s2, the grass fire** (a bright uneven front, blades catching and dying each at its moment, glowing edges
+  over a charring blade, embers; pictures by day, night, torch, HDR; a field's cost): not started, the budget went on
+  s0's two faults and s1.
 
 ## yardmaps s4: the melee practice room (vrmelee): one enemy at a time, only when the player presses (branch agent/yardmaps, 2026-12-13)
 
@@ -7938,6 +7993,79 @@ polished and so that it fits".
   flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
 - **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
 
+## drillfloor: the drill's "stall in a floor" was the test's tank run dry; what the bit does, said (branch agent/drilldecal, 2026-12-13)
+
+Follows "drilldecal s1" (its OPEN point: `drill_test.sh through` not steady, e1m1's floor case).
+
+- **The rate, on origin/next itself** (32e6f8ae60, built in this tree, `drill_test.sh through` 12 times): 4 of 12 timed
+  out, each in e1m1's floor case, the other 15 verdicts passed every time. So it was shipped with s0; not this branch's.
+- **The cause, shown, not guessed: the test's fault, not the game's.** The drill is the chainsaw with a flag and burns
+  its fuel: a tank of 100, 5.5 a second with the trigger held (`vr_chainsaw_fuel_use` 5 + `vr_chainsaw_idle_fuel_use`
+  0.5): 18.2 s of boring. The test holds the trigger through e1m1's four cases, 17 spheres on one press: 17.5 to 19 s,
+  by how many frames the job pool takes over each carve (frames are fixed 1/72 s and uncapped, the pool runs on the
+  wall clock: a busy PC gives each carve a few frames more). The floor is the last case: in a third of the runs the
+  tank was empty 4 frames after its last sphere was queued, the engine stopped (as it should for a player: the
+  stall sound, the empty click), the bit no longer ran, nothing looked at the line again: no "the line's end".
+  - The trace of a stalled run (below) against a good one: the same in every line (the bit rests on the world's
+    own brush each frame, `func_qvr_brush` `*qvrgroup/3`, never on a thing; the hold's time runs 51 to 58 frames, a
+    sphere is queued, cut 14 to 17 frames later, the next spot a radius on) up to "its engine stopped" at 20.339 s;
+    the good run's line ended at 19.644 s.
+  - Proof by the tank: fuel use 7 a second for 5 (the tank 13.3 s): the stall comes at 15.49 s, in the ceiling case,
+    in the first run; fuel use 0: none.
+  - The first trace printed as it went and hid the fault (22 runs of 22 passed): a printed line makes its frame
+    longer on the wall clock, the pool's carves took fewer frames, the tank lasted. Kept quiet and said at the end:
+    stalled in the first run.
+  - **No chunk can stop the bit.** The bit's line is traced against brushes only (`MOVE_NOMONSTERS`); a carve's chips,
+    chunks and fallen islands are each client's own debris (rubble, `drillfx::carved`, `throwIslands`), not server
+    things. A foe or a player on the bit is the game's grind as before (nothing changed there).
+- **The fix: the test burns no fuel** (`drill_test.sh through`: `vr_chainsaw_fuel_use 0; vr_chainsaw_idle_fuel_use 0`
+  for its run; its checks, waits and timeout as they were). Nothing in the game changed: a player's drill bores on
+  while its tank lasts.
+- **A tool kept: what the bit did.** `vr_debug_chainsaw 2` says, for any running drill, a `drill_why:` line each time
+  what it does changes: what its line rests on (the entity, its model, the place, the normal), the hold's time, the
+  carve under way (pending, its step, the cuts so far), "too soon after a carve", "held where it last carved", "a
+  thing, not a wall", "the trigger up", "its engine stopped (the tank empty?)". On the test's line the same lines are
+  kept quiet (printing changes the timing) and said by `through check` when the line's end never came
+  (`drill::whyDump`).
+- **For him to decide (not changed):** a full tank is 18 s of drilling, about 18 spheres, 8 metres of tunnel. If the
+  drill should bore longer on a tank than the chainsaw cuts, it needs its own fuel use.
+
+### drillfloor f1: the pit (drilldecal s1), what was not checked
+
+- **The moment the hole appears, in a picture** (review/drilldecal/hole_moment_tool.png; top five panels Pit: Size 0.7 as
+  s1 had it, bottom five 1.0; each: the pit at 99% head-on, grazing, the drill's hole bored there with the pit still
+  laid, the pit taken away, grazing). At 0.7 the worn pit is 20 units across and the hole 36: a plain jump from a
+  small bowl to a hole nearly twice as wide. At 1.0 it is 29 across, a wide worn bowl that the hole opens out of; no
+  ring of the mark shows round the hole's mouth in the frame before it is taken away (the hole is a faceted sphere:
+  looked at for that). **The default is now 1.0** (`vr_drill_pit_size`, Tunables: Pit: Size; his to turn back).
+  Made with Debug tools: `vr_decal_carve_test pit 0.99`, then `vr_drill_test pit hole` (the drill's sphere bored where
+  that pit lies) and `vr_drill_test pit end`. A picture through the real drill's eye was tried and is not readable (the
+  mock's eye looks past the bit at a dark wall); the real burst of chips over the hole is not in the picture.
+- **As another player sees it** (mp_drill, 15/0, three checks new): the host A bores an e1m1 wall; on A and on the
+  remote client B (`vr_drill_test pit`): pits were laid on the held spots and went with the wall's face; B's last
+  pit lies inside the mouth of the hole A's became. Measured: B's is 6.3 units straight down the face from A's own
+  (same wall plane): that is where B sees A's copy's bit touch the wall, the avatar's drill, not the pit's code;
+  the hole (radius 18) still takes it. Not looked into further.
+- **Cost, stereo mock** (the dev build, RTX 4090, eyes 1024x1024, his game not running, pcprof.lock held; one process,
+  the drill held on one spot of e1m1's wall, the hold's time stretched so the wall never gives, the pit whole from the
+  first bite and turning (the worst case: its record sent again every frame); segments of 300 frames, pit off / on,
+  orders ABBAABBA and BAABBAAB): mean frame off 1.388 and 1.391 ms, on 1.381 and 1.373 ms: no cost above the noise
+  (segments vary 1.33 to 1.44 ms; under 0.03 ms either way). The first segment before any mark was laid: 1.329 ms
+  against 1.38 to 1.40 with the left mark in view afterwards: at most 0.05 ms for one carved mark, or the run warming.
+- **NOT DONE: cost in flat play.** In my flat scene (the same script under -flatscreenmode, also walking into the
+  wall) no pit was held at any probe (`drill_hold: probe: the pit none`), so its four runs time nothing (CPU busy a
+  frame 1.82 to 1.85 ms in all four; flat's frames are capped at 360 a second, so only the busy time says anything).
+  Why none was held is not found: the drawn bit's line does fall back to the grip's end when flat play lets the bit's
+  back into the wall (vr_drillfx.cpp, the `rear` trace), so the pit should lie. No test proves the pit in flat play
+  with the real drill (the hold test is the mock headset's; s1's flat strip was laid by the debug command). To do
+  next: `drill_test.sh aim` with a pit count (`drillfx::stats().pitFrames`) while it walks into the wall.
+- **Not measured:** an LTO build (the cvar is toggled inside one process of the dev build), the Quest.
+- **Tests** (f0 and f1 together, origin/next 32e6f8ae60 merged): `drill_test.sh through` 20 of 20 runs (walls, a
+  corner, ceilings, e1m1's floor and the yard's); drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through);
+  mp_drill 15/0; mp_geomod 40/0; geomod_test 12/2 (origin/next's two); geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace
+  2/0, vrdestruct 29/0, carveislands 7/0; relcheck passed. Not run: the tunables and settings-page tests after the
+  default's change (the slider's help text in vr_tunables_rows.inc still says the pit "fits inside the hole").
 ## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
 His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
 noise keep playing indefinitely". The door's movement sound (doors/hydro1.wav, CHAN_VOICE) is a looping sample; the
@@ -8428,6 +8556,51 @@ each hand change (your own body and every copy of it).
   stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
 - **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
 
+### drillfloor f2: the pit in flat play with the real drill (follow-up)
+
+- **The question**: f1's flat timing scene never held a pit; does the pit show in flat play at all? **It does, on walls and
+  on a floor looked straight down at; my two scenes were wrong, the game was not.**
+  - f1's flat scene used `vr_drill_test face/approach`, the mock headset's press. Flat play poses the drill itself (its
+    tip pushed onto the crosshair's point): the bit never met that wall, so no pit.
+  - The follow-up's first flat scene placed the player with `setpos`, which turns **noclip on** (`Host_SetPos_f`): he
+    walked through the yard's walls, the hand entered them, the server's bit line started in solid ("in the air ...
+    startsolid"), the hold was lost after 11-16 frames and the pit left after 5. With a solid player none of that
+    happens. New `vr_drill_test flataim at <x y z yaw pitch>` places him without noclip.
+- **Measured, flat, real drill, solid player** (`vr_debug_chainsaw 2`: the server's `drill_why:` and the new client
+  `drillfx_why:` say what the bit rests on, the strain, the trigger and why no pit, on every change; `drillhold` now
+  also says what the arms took off the push):
+  - yard, stone wall, walked into with the trigger held: pit laid 5 frames after contact, radius 5.4 of 14.4 at 48
+    frames, 12.0 when the wall gave (held 0.500 s), 1 pit gone with the hole.
+  - the same wall stood 40 and 30 units off (hold time x4): pit 10.5 / 10.9 of 14.4 after 100 frames, hole at 2.014 s,
+    pit gone. Picture from the eye: `review/drilldecal/flat_pit_eye.png` (top 40 units, bottom 30; left the pit, right
+    the hole).
+  - yard, the container (metal), walked into: pit 43 frames, 1 gone with its hole.
+  - e1m1, open floor, looking straight down (88): pit grown to 14.4, 118 frames, gone with the hole (2 spheres).
+- **Open, his call: an open floor at 70 down is not reached in flat play.** Standing on an open floor looking 70 down
+  the arms' limit (drillfeel's `vr_drill_flat_arm` 1.46, 2026-12-12) takes 6.6 of the 7.2 units of push: the bit spins
+  3.3 units above the floor, nothing is bored, no pit. `drill_test.sh aim`'s 70-down step passes only because it
+  stands in the hole it just bored (the floor nearer). Looking steeper (88) reaches. Options: the torso bending over
+  the drill when the arms fall short, or a longer arm for the drill pointed down; not changed here (the limit is his
+  note's fix).
+- An eye-side fallback (the face found from the eye when the hand is in the wall) was written and taken out again: with
+  a solid player the hand never enters the wall.
+- **Test**: `drill_test.sh <agent> flatpit` (flat, real drill): the yard's wall walked into (`hold none`: pit laid, part
+  grown; `hold gave 0.5`: gone with the hole) and e1m1's floor at 88 down (`hold pitgone`).
+- **Pit: Size help text**: "whole (1), it is as wide as the hole that takes its place".
+- **The pit's cost in flat play** (ThinLTO exe, exclusive, pcprof.lock held; the yard's wall walked into, hold time
+  x200 so the pit stays; one process ABBAABBA / BAABBAAB, four runs, twice): the pit was held in all 16 "on" segments
+  of each set. Flat play's frames are paced at 2.778 ms in the test runs (`host_maxfps` 1000 and 0 both), and every
+  one of the 64 segments held it: 2.777-2.80 ms on and off. So the frame time cannot show a cost; what the bench has per
+  segment is the worst busy frame: off median 2.88 ms (2.62-3.77), on 2.98 ms (2.70-3.47), n=16 each, inside their
+  spread. Whole runs: CPU busy avg 1.76-1.86 ms. No cost seen; a mean busy time per segment is not in vr_bench's marks.
+  (The first tries were void: C: was full, the LTO link failed; then a non-exclusive run beside three other games.)
+- With C: full (03:30-03:50) `tunables_test` (stages: "a test run's quit changed tunables.cfg") and
+  `settings_page_test` (21/2: saved configs) failed; both pass rerun alone with space back (77/0, 23/0).
+- **Tests** (merged origin/next f316e36f88): drill_test 58/0 (flatpit 3/0 in it), mp_drill 15/0, tunables_test 77/0,
+  settings_page_test 23/0, geomod 12/2 (origin/next's known two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0,
+  geomodtrace 2/0, vrdestruct 29/0, carveislands 7/0, mp_geomod 40/0, relcheck passed.
+
 ## watercrash w2: the chainsaw loops test (vr_v1116_test 1): both of its faults were the test's (branch agent/watercrash, 2026-12-13)
 
 `vr_v1116_test 1` (sawloops, vrtesthall; `sndloops_test.sh <tree> saw`) on next either stalled after `gibbed_running`
@@ -8494,3 +8667,39 @@ Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of t
 - **`vr_v1116_test 1`** (watercrash's chainsaw test) set god mode on the player and left it on. It now remembers the
   flag at its first case and puts it back at its end and at its time-out. Checked both ways (`god` after the verdict:
   "godmode ON" when it began off, "godmode OFF" when it began on); `sndloops_test.sh <tree> saw` 10/0.
+## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
+
+- **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
+  50c5846112 (2026-12-12, "vrmantle: Automatic Mantling ..."): that commit grew `maps/vrmantle` southwards for its
+  second row and pools (`make_vrmantle_map.py`: the south wall from y -160 to y -704). The test strung A's far end and
+  B's top 2 units off the old south wall (y -158): on the new map both hung in the air, held by nothing (`held A 1 B 2`),
+  so A's far end let nothing go, B never fell loose and "carved B's top's wall" carved air (0 made); the other ten
+  failures followed. **Proof:** this branch's code on the map as it was at ebb0cb598e (bsp and lit swapped in for one
+  run, put back): 32/0; nothing in the ropes', the carve's or the saves' code is involved, so no bisect build was needed.
+- **Fix (the test only; its checks stay):** A is strung from the west wall to the north wall (-62 100 240 ->
+  100 158 240: the old layout mirrored, the same length), B from the east wall down to block 5's east face
+  (1022 -100 220 -> 898 20 60; open floor under it, as before). Stage 1 first checks that the map has a wall at each of
+  the four anchors (solid within a probe's reach, the point itself free) and ends at once with "the map has a wall at
+  each strung rope's anchor (make_vrmantle_map.py)" if not, so the next change to the map says what broke in one line.
+- **Tests:** geomodropes 2/0 (vr_rope_anchor_test 33/0: VR mock, A's one end let go, B's bottom then top, C, D, saved
+  and loaded with A hanging from one end; ride 6/0, flat); `mp_test.py ropeanchor` 8/0 (the second player has the
+  host's ropes).
+- **r2, climbhands case 3 ("and smoothly: at most 5.50 units a frame (4.0)"): no jump, nothing he sees; the test
+  measured the rope the cases before had left swinging.** Printed a frame at a time, the drawn off hand's step off the
+  main hand is one eased bell over the 13 frames of vr_climb_2h_release_time (0.67, 1.55, 2.65, 3.63, 4.11, 4.00, 3.38,
+  1.58 ...): the hand's top speed on its 20 units from the spear's shaft to the rope, never a frame's pop. Case 3 run
+  alone (a fresh rope): 3.74; after cases 0 and 2 had climbed the same rope and jumped off it: 4.11, and 5.50 before
+  torchrope t2 eased the hips' way in to the rope (read from that change, not measured apart: the trunk, and the spear
+  hand with it, followed the swinging rope at hip height at once; that unit's snap was the visible part, fixed there).
+- **Which commit (bisected by builds over next's first-parent commits, the test alone deciding):** 784f46f9cc, the
+  merge of agent/ropebunch (2026-12-05 18:54; 322f4183ca "ropes keep their spacing like chains, a bend swung clear
+  eased straight"): 3.98 on the commit before it (3976739a2d), 5.50 on it and on every later one tried; 3.88 to 3.98
+  from 2026-12-04 on. It changed how the climbed rope moves after a jump off it, not the hand's ease. (A first guess,
+  the ropephys merge 13684a11ad, was wrong: 3.92 there.)
+- **Fix (the test):** each later rope case hangs its rope still as made before it walks in
+  (`climbrope::hangStillNear`, the tests' `hangStill` for the hanging ropes near a point), so a case measures the same
+  alone or after others: case 3 3.73 in the whole run. The 4.0 limit stays.
+- **Tests (after merging origin/next 2e532c6cb9):** see the report; before the merge: climbhands_test 6/0 (vrropes
+  18/0, vrtesthall 9/0, the axe cases 6/0 each), flatropecut 5/0, ghost_climb 4/0, toolgun_tworope (33/0, flat 10/0,
+  climb 7/0), vrdestruct 29/0, seat_sync 60/0, mp ropes 10/0, ropeclimb 12/0, climb 14/0, ropeanchor 8/0, relcheck
+  passed.

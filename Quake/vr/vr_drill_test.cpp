@@ -46,6 +46,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_backend.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_decals.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_drillsound.hpp"
@@ -70,6 +71,7 @@
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 #include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_drill.hpp"
 
 namespace qvr::drill
@@ -788,7 +790,8 @@ void throughCheck(testkit::Tally& t, const char* name, edict_t* p, const int wan
     const int       n = s.centreCount;
     const glm::vec3 o = dts.throughFrom, d = dts.throughDir;
     const auto      centre = [&](int i) { return geom::vec(s.centres[i]); };
-    t.check(s.lineDone, name, "bored on to the line's end");
+    // (a stall: what the bit did, each change)
+    whyDump(!t.check(s.lineDone, name, "bored on to the line's end") || vr_debug_chainsaw.value != 0.f);
     t.check(n >= want, name, "as many spheres as the wall takes");
     t.check(s.refused == dts.throughRefused, name, "no sphere refused");
     if (n < 1)
@@ -915,6 +918,47 @@ QVR_DEBUG_CMD void test_f()
         }
         Con_Printf("drill_remote: another player's bit turned %.0f degrees here\n", turned);
         t.check(turned > 360.f, name, "another player's bit seen turning");
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "pit"))
+    {
+        const char* what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        if (!strcmp(what, "hole") || !strcmp(what, "end"))
+        {
+            // drillfloor f1 (the picture of the moment the hole takes the pit's place): `pit hole` bores the
+            // drill's sphere where `vr_decal_carve_test pit <progress>` laid its pit; `pit end` takes that pit
+            // away as the drill does once the wall's face is gone.
+            glm::vec3 centre, normal;
+            if (!decals::carveTestSpot(centre, normal))
+            {
+                Con_Printf("drill_pit: vr_decal_carve_test pit <progress> first\n");
+                return;
+            }
+            if (what[0] == 'e')
+            {
+                decals::drillPitEnd(-9, true);
+                return;
+            }
+            geomod::prepare();
+            const blastcarve::Outcome o = blastcarve::bore(glm::dvec3{centre},
+                                                           glm::dvec3{normal},
+                                                           za::max(1.f, vr_drill_bore_radius.value));
+            Con_Printf("drill_pit: the hole at %.1f %.1f %.1f: %s\n", centre.x, centre.y, centre.z, blastcarve::outcomeName(o));
+            return;
+        }
+        // mp_drill, on the host and on a remote client: the pits the held spots were given here (your own bit's,
+        // another player's copy's), gone with their holes; the last one's place (the same on every client).
+        const drillfx::Stats& f = drillfx::stats();
+        Con_Printf("drill_pit: %d frames, %d left, %d gone, the last at %.1f %.1f %.1f\n",
+                   f.pitFrames,
+                   f.pitLeft,
+                   f.pitGone,
+                   f.pitAt[0],
+                   f.pitAt[1],
+                   f.pitAt[2]);
+        t.check(f.pitFrames > 0, name, "a held spot's pit laid here");
+        t.check(f.pitGone >= 1, name, "a pit gone with the wall's face (the hole in its place)");
         t.verdict(name);
         return;
     }
@@ -1351,6 +1395,17 @@ QVR_DEBUG_CMD void test_f()
             ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
             t.check(true, name, "the measure reset");
         }
+        else if (!strcmp(arg, "at"))
+        {
+            // `flataim at <x> <y> <z> <yaw> <pitch>`: the player put there looking that way, solid as he was (setpos
+            // turns noclip on: a player walked through the walls he was to bore).
+            if (t.check(Cmd_Argc() > 7, name, "a place and a view"))
+            {
+                const auto num = [](int i) { return static_cast<float>(Q_atof(Cmd_Argv(i))); };
+                placePlayer(p, glm::vec3{num(3), num(4), num(5)}, num(6), num(7));
+                ds.flatGripSeen = false;
+            }
+        }
         else if (!strcmp(arg, "look"))
         {
             placePlayer(p,
@@ -1590,6 +1645,22 @@ QVR_DEBUG_CMD void test_f()
                    f.peakStrain,
                    f.gainLow,
                    f.gainHigh);
+        // drilldecal s1: the spot's pit (decals::drillPit) -- held and growing in `none`, left as a chipped mark in
+        // `lost`, gone with the wall's face in `gave`.
+        float       pitRadius = 0.f, pitDepth = 0.f, pitSpin = 0.f;
+        const bool  pitHeld = decals::drillPitNow(cl.viewentity * 2 + HAND_MAIN, pitRadius, pitDepth, pitSpin);
+        const float pitFull = za::max(1.f, vr_drill_bore_radius.value) * vr_drill_pit_size.value * 0.8f;
+        Con_Printf("drill_hold: %s: the pit %s, radius %.2f of %.2f, %.2f deep, turned %.2f; %d frames, %d left, %d gone, %d held\n",
+                   arg,
+                   pitHeld ? "held" : "none",
+                   pitRadius,
+                   pitFull,
+                   pitDepth,
+                   pitSpin,
+                   f.pitFrames,
+                   f.pitLeft,
+                   f.pitGone,
+                   decals::drillPits());
         if (!strcmp(arg, "reset"))
         {
             dts.holdStats = s;
@@ -1608,11 +1679,31 @@ QVR_DEBUG_CMD void test_f()
         {
             t.check(s.carves == dts.holdStats.carves, name, "no hole yet");
             t.check(f.peakStrain > 0.2f && f.peakStrain < 1.f, name, "the strain rising, not yet full");
+            if (vr_drill_pit.value)
+            {
+                t.check(pitHeld && f.pitFrames > 0, name, "the spot's pit laid");
+                t.check(pitRadius > pitFull * 0.3f && pitRadius < pitFull * 0.98f && pitDepth > 0.5f,
+                        name,
+                        "the pit part grown");
+                t.check(f.pitGone == 0, name, "no pit gone yet");
+            }
+        }
+        else if (!strcmp(arg, "pitgone"))
+        {
+            // (drillfloor, flat play's real drill: whatever the material's time, a hole since the reset and its pit)
+            t.check(s.carves > dts.holdStats.carves, name, "the wall gave");
+            t.check(f.pitFrames > 0, name, "a pit lay under the bit first");
+            t.check(f.pitGone >= 1, name, "the pit gone with the wall's face (the hole in its place)");
         }
         else if (!strcmp(arg, "lost"))
         {
             t.check(s.carves == dts.holdStats.carves, name, "no hole: moved off the spot");
             t.check(s.holdLost > dts.holdStats.holdLost, name, "the spot's progress lost");
+            if (vr_drill_pit.value)
+            {
+                t.check(f.pitLeft >= 1 && f.pitGone == 0, name, "the first spot's pit left as a chipped mark");
+                t.check(pitHeld, name, "the new spot's pit held");
+            }
         }
         else
         {
@@ -1622,6 +1713,10 @@ QVR_DEBUG_CMD void test_f()
             // (the client's strain starts a frame or two after the server's hold: 0.88 at dirt's 0.3 s)
             t.check(f.peakStrain > 0.8f, name, "the strain near full before it gave");
             t.check(f.gainLow < 0.6f && f.gainHigh > 1.2f, name, "the effects built from few to many");
+            if (vr_drill_pit.value)
+            {
+                t.check(f.pitGone >= 1, name, "the pit gone with the wall's face (the hole in its place)");
+            }
         }
     }
     else if (!strcmp(phase, "through"))

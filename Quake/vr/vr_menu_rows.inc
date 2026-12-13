@@ -12469,6 +12469,11 @@ QVR_SLIDER(vr_drill_hold_time,
            "How long the drill's bit must be held on one spot before the wall gives, times this: dirt 0.3 s, wood 0.4, "
            "stone 0.5, metal 0.8. The sparks, debris, shake, buzz and the strain in its sound build until it does; "
            "moving off the spot starts over. 0: holes at once.")
+QVR_TOGGLE(vr_drill_pit,
+           "Drilling Wear",
+           "The wall wears where the drill's bit is held: a jagged pit grows and turns under the bit until the wall "
+           "gives and the hole takes its place. Left half done it stays as a chipped mark. Needs Carved Holes and "
+           "Craters (Gore > Marks).")
 QVR_TOGGLE(vr_drill_shake_flat,
            "Drill View Shake (Flat)",
            "Flat play: the view shakes a little while your drill grinds a wall (never in a headset).")

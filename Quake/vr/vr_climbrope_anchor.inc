@@ -243,13 +243,13 @@ void anchorFrame()
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_rope_anchor_test [nosave|ride] (geomodropes; map vrmantle, vr_geomod 1): ropes strung and hung against its walls,
 // ceiling and blocks, their anchors carved away one by one (deform::carveWorld, as an explosion's crater):
-//   A, strung level from the west wall to the south wall: its top's wall carved -> it hangs from the south wall
+//   A, strung level from the west wall to the north wall: its top's wall carved -> it hangs from the north wall
 //      (turned round), climbable;
-//   B, strung from the south wall down to block 2's face: its bottom carved -> it hangs from its top, climbable; then
-//      its top -> loose, not climbable, lies on the floor;
+//   B, strung from the east wall down to block 5's east face: its bottom carved -> it hangs from its top, climbable;
+//      then its top -> loose, not climbable, lies on the floor;
 //   C, hung from the ceiling: its top carved -> loose, not climbable, lies on the floor;
 //   D, hung from the ceiling elsewhere: held, untouched.
-// Then (not `nosave`) saved and loaded: each as it was (A hung from the south wall, B and C loose where they lay, D
+// Then (not `nosave`) saved and loaded: each as it was (A hung from the north wall, B and C loose where they lay, D
 // held), none let go again. `ride` (flat-screen play): a rope strung from the ceiling slanted down to the floor, the
 // player walks into it and climbs it (flat auto-climb), its floor anchor carved: he still holds it and swings with it
 // towards under its top. Verdict lines "vr_rope_anchor_test: N passed, M failed" / "vr_rope_anchor_ride: ...".
@@ -268,8 +268,14 @@ struct AnchorTest
 };
 AnchorTest anchorTest; // seat-shared: a test's state
 
-constexpr glm::vec3 anchorA0 = {-62.f, -100.f, 240.f}, anchorA1 = {100.f, -158.f, 240.f};
-constexpr glm::vec3 anchorB0 = {400.f, -158.f, 220.f}, anchorB1 = {380.f, -2.f, 60.f};
+// The strung ropes' anchors, each 2 units off its wall's face (make_vrmantle_map.py: the west wall's at x -64, the
+// north wall's at y 160, the east wall's at x 1024, block 5's east face at x 896), and the carves' middles on the
+// faces. (ropeanchor, 2026-12-13: A's far end and B's top were on the south wall at y -160, which vrmantle's pools
+// moved to y -704: both hung in the air, held by nothing. Stage 1 now says so when the map moves a wall again.)
+constexpr glm::vec3 anchorA0 = {-62.f, 100.f, 240.f}, anchorA1 = {100.f, 158.f, 240.f};
+constexpr glm::vec3 anchorB0 = {1022.f, -100.f, 220.f}, anchorB1 = {898.f, 20.f, 60.f};
+constexpr glm::vec3 anchorA0Wall = {-64.f, 100.f, 240.f}, anchorB0Wall = {1024.f, -100.f, 220.f};
+constexpr glm::vec3 anchorB1Wall = {896.f, 20.f, 60.f};
 constexpr glm::vec3 anchorRide0 = {700.f, -100.f, 318.f}, anchorRide1 = {560.f, -100.f, 2.f};
 constexpr int       anchorWaitMost = 600; // frames a wait on the ropes gives up after (a failure)
 
@@ -404,7 +410,20 @@ void anchorTestFrame()
     const Rope* d = ropeOf(t.d);
     switch (t.stage)
     {
-        case 1: // the ropes made
+        case 1: // the map's walls where the ropes are strung (or the map changed under the test); the ropes made
+        {
+            static constexpr glm::vec3 strung[4] = {anchorA0, anchorA1, anchorB0, anchorB1};
+            bool                       walls     = true;
+            for (const glm::vec3& at : strung)
+            {
+                walls = walls && anchorSolid(at, anchorProbeOut, nullptr) && !anchorSolid(at, 0.f, nullptr);
+            }
+            t.tally.check(walls, t.name, "the map has a wall at each strung rope's anchor (make_vrmantle_map.py)");
+            if (!walls)
+            {
+                anchorTestNext(t, 99);
+                break;
+            }
             t.a = anchorRope(anchorA0, anchorA1, 0.05f, false, 0.f);
             t.b = anchorRope(anchorB0, anchorB1, 0.05f, false, 0.f);
             t.c = anchorRope(glm::vec3{300.f, -80.f, 200.f}, glm::vec3{0.f}, 0.f, true, 150.f);
@@ -413,6 +432,7 @@ void anchorTestFrame()
             t.lostAt = anchorsLost;
             anchorTestNext(t, t.a && t.b && t.c && t.d ? 2 : 99);
             break;
+        }
         case 2: // settled: their anchors held; A's top carved
             if (t.frames < 72)
             {
@@ -428,10 +448,10 @@ void anchorTestFrame()
             t.tally.check(a->anchorHeld == 3 && b->anchorHeld == 3, t.name, "the strung ropes' two anchors held");
             t.tally.check(c->anchorHeld == 1 && d->anchorHeld == 1, t.name, "the hung ropes' tops held");
             t.tally.check(anchorGrabbable(t.b, b->p.size() / 4), t.name, "B climbable before");
-            anchorCarve(t, glm::vec3{-64.f, -100.f, 240.f}, 24.0, "A's top's wall");
+            anchorCarve(t, anchorA0Wall, 24.0, "A's top's wall");
             anchorTestNext(t, 3);
             break;
-        case 3: // A hangs from the south wall, turned round
+        case 3: // A hangs from the north wall, turned round
             if (!anchorLetGo(t, "A let go"))
             {
                 break;
@@ -441,7 +461,7 @@ void anchorTestFrame()
                           "A held at one end only");
             t.tally.check(a && glm::distance(vecOf(EDICT_NUM(t.a)->v.origin), anchorA1) < 4.f,
                           t.name,
-                          "A hangs from its far end (the south wall)");
+                          "A hangs from its far end (the north wall)");
             t.tally.check(a && a->anchorHeld == 1, t.name, "A's far end held");
             anchorTestNext(t, 4);
             break;
@@ -456,7 +476,7 @@ void anchorTestFrame()
                 t.tally.check(anchorLowest(*a) < anchorA1.z - 120.f, t.name, "A swung down under its far end");
                 t.tally.check(anchorGrabbable(t.a, a->p.size() / 3), t.name, "A climbable where it hangs");
             }
-            anchorCarve(t, glm::vec3{380.f, 0.f, 60.f}, 20.0, "B's bottom's block face");
+            anchorCarve(t, anchorB1Wall, 20.0, "B's bottom's block face");
             anchorTestNext(t, 5);
             break;
         case 5:
@@ -476,7 +496,7 @@ void anchorTestFrame()
                 break;
             }
             t.tally.check(b && anchorGrabbable(t.b, b->p.size() / 4), t.name, "B climbable where it hangs");
-            anchorCarve(t, glm::vec3{400.f, -160.f, 220.f}, 24.0, "B's top's wall");
+            anchorCarve(t, anchorB0Wall, 24.0, "B's top's wall");
             anchorTestNext(t, 7);
             break;
         case 7:
