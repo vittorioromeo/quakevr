@@ -11,13 +11,13 @@
 #   level    the drill running, the level changes: at most its engine's on the new level, none once dropped there;
 #   load     the reliable bytes of 16 players each tapping a looping weapon's trigger once, and 4 times, in one server
 #            frame (vr_snd_loops load): they fit the frame's reliable buffer and a client's message.
-# saw (asked for by name; fails on origin/next the same, 2026-12-13: it stalls after its gib case, or with the sound log
-#   on ends 9/1, a thrown chainsaw still idling at shoved_then_killed's check): the armed grunts' chainsaws (vr_v1116_test 1,
-#   vrtesthall): disarmed, killed, gibbed, shoved, removed: none
+# saw      the armed grunts' chainsaws (vr_v1116_test 1, vrtesthall): disarmed, killed, gibbed, shoved then killed,
+#   removed: none once its engine has run down (watercrash: the test's player can't die, and each check waits for
+#   the engines to stop instead of a fixed time: ROUND28 "watercrash")
 #   (the flames' loops, Arcane Dimensions' traps/flame_loop.wav and a burning tank's, are entities' loops as these:
 #   stopped by what replaces them or by ED_Free, the removed case).
 # Prints PASS/FAIL; exits 1 on a failure.
-AGENT=$1; WHAT=${2:-weapons}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+AGENT=$1; WHAT=${2:-weapons saw}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 L=vr_snd_loops
 fresh="map e1m1;wait15;god;notarget"

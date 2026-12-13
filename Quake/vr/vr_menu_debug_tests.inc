@@ -1041,6 +1041,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatfeel_test (-flatscreenmode, map vrarena): walking and running forward looking level, then straight "
                   "down: the view's bob towards the feet small looking down, as Quake's looking level (vr_flat_bob_look_down); "
                   "the torso's sideways sway small seen from above (vr_body_motion_look_down). Verdict flatfeel."),
+        command("Flat Rope Trunk Test", "vr_ropetrunk_test")
+            .help("vr_ropetrunk_test (-flatscreenmode, map vrropes): climbs a rope hand over hand: the drawn pelvis, chest "
+                  "and shoulders rise as evenly as you do, with no snap when a hand lets go, and the holding hands stay by "
+                  "their holds. Add log to print every frame. Verdict ropetrunk."),
         command("Headset Crawl Legs Test", "vr_flattpbody_test vr")
             .help("vr_flattpbody_test vr (a headset game, open floor ahead): the mock's head lowered to lie down, then crawling "
                   "forward: the legs draw up in turn as the flat-screen crawl's (vr_flat_crawl 2), the arms stay on the "
