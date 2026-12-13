@@ -488,7 +488,7 @@ void VR_AGST_Fire (Ent g_, Ent p)
 		// vr_tracer_from = from;
 		G->vr_tracer_from = from;
 		// FireBulletsImpl(n, dir, spread, from, 2048, FALSE);
-		qc::FireBulletsImpl (n, dir, spread, from, 2048.0f, G->cVR_OffHand);
+		qc::FireBulletsImpl (n, dir, spread, from, 2048.0f, G->cVR_OffHand, G->vr_agst_kind == 0.f);
 		// VR_Hit_End();
 		qc::VR_Hit_End ();
 		// vr_pellet_damage = 0;
