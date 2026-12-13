@@ -8075,6 +8075,70 @@ solve. Candidates since the reference (2026-10-30), all deliberate head and neck
 spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
 b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
 `scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
+## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
+
+His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
+same picture at 0.15, 0.5 and 1.0 s). He likes the moss's burn.
+
+- **What it does now.** A burnt circle no longer catches all at once. The fire's front leaves the circle's middle at
+  `vr_grass_burn_spread` (130 units a second: a rocket's 72-unit circle in about 0.6 s) with an uneven edge (lobes 5
+  cells wide, up to 0.22 s ahead or behind, each cell 0.07 s its own). A cell the front has not reached shows its
+  blades as they were. Once reached it is alight for `vr_grass_burn_time` (3.2 s): each blade starts at its own moment
+  in the first 0.6 s and burns down in 1.1 to 1.6 s (the fire's line goes from the tip to the root, the blade shrinking,
+  leaning and charring behind it), then its embers die out one texel at a time until the cell's time is up.
+- **How a blade is drawn** (gl_shaders.h grass, the fragment shader; no CPU cost per blade): the fire's line bright and
+  uneven by texel (yellow at its hottest, orange, deep red as it cools); behind it the char glows on the blade's two
+  edges and its tip, the middle dark; about a fifth of the texels stay as embers. Added light, so it reads the same at
+  night and by day. The old look was one orange added over the whole blade from the vertex shader.
+- **The map** (vr_grassburn.cpp): the burn map's blue is still the cell's fire, 255 while it waits for the front, then
+  254 falling to 0; its alpha, unused before, is 255 on a cell alight. The shader divides blue by alpha, so a blade
+  between a burning cell and an unburnt or burnt-out one follows the burning cell (without it the rim showed half
+  burnt, glowing blades from the first frame, standing still until the front came). The burn itself (the red: what is
+  saved, counted, heard and smoked) is the whole circle's from the first frame, as before.
+- **His three sliders** (Graphics > Ambient: Burning Glow, Burning Smoke, Burning Smoke Size) are untouched and work as
+  before: Glow scales the fire's light, 0 still burns the grass at once with no fire. Two tunables on the grass page:
+  Burn: Fire's Speed (0: the whole circle catches at once) and Burn: Fire's Time.
+- **Multiplayer, splitscreen, saved games.** Nothing is sent, as before: each machine burns what the explosions and
+  flames it sees burn. Nothing in the spread is random (the unevenness is hashed from the cell's place), so the same
+  explosion catches the same cells at the same waits everywhere: `mp_grassfire` (a headset and a flat player, an
+  explosion from the world: 226 cells, the same sum of places and waits on both, both alight together, both out with
+  the same grass burnt). Splitscreen seats share the one burn map. A save made mid-burn (206 of 475 cells still waiting
+  for the front) loads with all 475 burnt and nothing alight: the fire is not saved, as before.
+- **Pictures** (review/grassfire/; `strips.sh <before|after> [variant]`, `pairs.py`): pair_<variant>.png is the old
+  look beside the new at the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s after a 1.5-rocket
+  burn). night (vrstart's lawn), sun (vrdestruct's yard by day), day (vrstart with r_fullbright: the blades stay dark
+  there, it is not daylight), hdr (vr_flat_hdr_force 1), stereo (the mock headset), gles (-glescompat), torch
+  (vr_burnfx_scene grass: a held torch). beside_moss.png: the moss burning beside the grass.
+  - *Is it better?* By day and at night: yes, clearly. It spreads, the blades are lit on their edges over dark char,
+    and the embers stay; the old look was every blade a flat orange leaf for 1.8 s then gone. -glescompat draws the
+    same (0.03% of the strip's pixels differ by more than 8/255 from the desktop path's).
+  - *Where it is not better:* with a held torch the torch's own light on the blades beside it is as bright and as
+    orange as the fire, so in pair_torch.png old and new look alike while the torch is there; only the dark char behind
+    it and the embers tell. Not solved. HDR: the screenshot differs from SDR's in 2% of its pixels and looks the same
+    to me; how the glow sits over paper white on an HDR screen was not looked at (no HDR screen here). Stereo: the mock
+    headset's view from that spot holds only the lawn's near edge, so the strip shows little. There are still no
+    flames over the blades: the fire is light on the blades plus burnfx's smoke and embers, as the moss.
+  - *Beside the moss:* the moss glows along the whole strand and chars from its tip; the grass now has more going on
+    (spread, edges, embers) than the moss. If he wants them alike, the moss could take the same edge glow and embers.
+- **Cost** (RTX 4090, ThinLTO exes of both looks, ABBA, real-time frames, `bench.sh`; a 5.5-rocket burn on vrdestruct's
+  lawn, 6,786 cells; the profile's grass row, ms a frame, lawn alone -> burning; two runs each, so medians of two).
+  The runs had the exclusive slot (no other test game ran); other workers' compiles may have run: the first old
+  stereo run was disturbed (3.1 ms frames).
+  - Flat at 72 fps: GPU old 0.079 -> 0.113, new 0.082 -> 0.080; CPU old 0.186 -> 0.239, new 0.191 -> 0.285 (one new
+    run 0.337 with a 2.9 ms frame, the other 0.233). The whole frame's GPU 0.75 to 0.82 in all eight reports.
+  - Mock headset (both eyes, about 700 fps): GPU old 0.076 -> 0.079, new 0.080 -> 0.086; CPU within the runs' spread
+    (0.11 to 0.19, the first old run disturbed). The whole frame's GPU 1.10 to 1.32 everywhere.
+  - So a field burning costs under 0.01 ms of GPU in stereo over the lawn alone, and 0.05 to 0.1 ms of CPU flat
+    (nothing measurable on the mock headset), old or new. The tile uploads are as before (a burning chunk's 4 KB a frame), for 3.2 s plus the spread instead of 1.8 s.
+  - Not measured: the Quest 3.
+- **Tests:** vr_grass_burn_test gained four checks (every burnt cell alight; the front goes out from the middle: inner
+  third 0.19 s, outer third 0.64 s; halfway some wait and some burn with the burn whole; out after the last wait plus
+  the fire's time; the same blast again the same cell by cell). `vr_grass_fire_info` (Debug > Grass: Fire Info): what
+  explosions set alight this map. `mp_grassfire` (mp_test.py).
+- **On the merged tree (origin/next c4b5ac2709):** vr_grass_burn_test 25/0, vr_burnfx_test 20/0 (VR, flat and -glescompat),
+  vr_moss_test 38/0, vr_amb_webs_test 36/0, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0, tunables_test
+  20/3/15, relcheck passed. mp_slide_grass 8/1 once while relcheck was compiling beside it (the slid path crushed 6 of
+  13 points, 7 wanted), 9/0 run alone. Not run: the full suites, the Quest 3 (quest.lock was held).
 
 ## rigcopy: the Rig Studio's Copy Pose window; a copy between humanoids fitted by eye (branch agent/rigcopy, 2026-12-13)
 
