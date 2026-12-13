@@ -8380,3 +8380,19 @@ each hand change (your own body and every copy of it).
 - **Tests:** geomodropes 2/0 (vr_rope_anchor_test 33/0: VR mock, A's one end let go, B's bottom then top, C, D, saved
   and loaded with A hanging from one end; ride 6/0, flat); `mp_test.py ropeanchor` 8/0 (the second player has the
   host's ropes).
+- **r2, climbhands case 3 ("and smoothly: at most 5.50 units a frame (4.0)"): no jump, nothing he sees; the test
+  measured the rope the cases before had left swinging.** Printed a frame at a time, the drawn off hand's step off the
+  main hand is one eased bell over the 13 frames of vr_climb_2h_release_time (0.67, 1.55, 2.65, 3.63, 4.11, 4.00, 3.38,
+  1.58 ...): the hand's top speed on its 20 units from the spear's shaft to the rope, never a frame's pop. Case 3 run
+  alone (a fresh rope): 3.74; after cases 0 and 2 had climbed the same rope and jumped off it: 4.11, and 5.50 before
+  torchrope t2 eased the hips' way in to the rope (the trunk, and the spear hand with it, followed the swinging rope at
+  hip height at once: that unit's snap was the visible part, and is fixed there).
+- **Since when:** the saved logs give 3.92 on 2026-12-04 02:47 and 5.50 from 2026-12-06 05:06 on, in every tree. The
+  rope work between them (ropephys/ropephys2, 2026-12-04: one contact model, "a rider's body pushes its rope again",
+  0b98b839fc) changed how far a climbed rope is left swinging; ropephys2 gave the cut and tip tests `hangStill` for
+  exactly this and missed this test. Not bisected by builds (a guess from the logs' dates and the cause; the trees of
+  those days build with MSBuild).
+- **Fix (the test):** each later rope case hangs its rope still as made before it walks in
+  (`climbrope::hangStillNear`, the tests' `hangStill` for the hanging ropes near a point), so a case measures the same
+  alone or after others: case 3 3.73 in the whole run. The 4.0 limit stays.
+- **Tests:** climbhands_test 6/0 (vrropes 18/0, vrtesthall 9/0, the axe cases 6/0 each).
