@@ -10497,3 +10497,9 @@ not a swing; it failed the same before the merge; not compared on origin/next).
   vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
   SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
   suites, scenario_check.sh whole, any Quest or headset run.
+- **Correction, after the merge of origin/next cd610abccd**: geomoddoors_test.sh with `nomonsters 1` in its two VR
+  runs ran once on the merged build: 38 passed, 2 failed (holdbreak: the heaviest piece taken by touch was a 35 kg one
+  and the blast did not break it in the hand; loaded: the piece in the hand not in it after the load). Whether that is
+  `nomonsters`, origin/next, or the run-to-run difference doorgrab4 describes was NOT found (one run, the budget
+  spent): `nomonsters 1` is taken out of the script again, and the suite was NOT rerun without it on the merged
+  build. doorloop, mp geomoddoors, crate_grip and relcheck were not run either.
