@@ -264,6 +264,18 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     }
 }
 
+// riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
+// by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
+// then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
+// (null: the one whose keys are being added, QC's vr_agk_repent), its number, pose kind and right weapon's model.
+bool agGripSubject(edict_t* g, int& ent, int& kind, qmodel_t*& model);
+struct AgGripFrame
+{
+    bool decided{false};
+    int  ent{0}, slot{-1}, nth{1};
+};
+static AgGripFrame agGripFrame; // seat-shared: the server's, within one humanoid's pose
+
 void PF_weapondrawnpose()
 {
     edict_t*  player = G_EDICT(OFS_PARM0);
@@ -712,6 +724,7 @@ void PF_weapondrawnpose()
         // (agpose::stretch; 1 none), sent in the pose message's off-hand block (QC VR_AGP_Pose).
         const int arg = static_cast<int>(G_FLOAT(OFS_PARM1));
         progs::returnVec({agpose::stretch(arg / 100, arg % 100), 0.f, 0.f});
+        agGripFrame = AgGripFrame{}; // (riggrip: VR_AGK_Keys begins a humanoid's keys with this)
         return;
     }
     if (what >= 25 && what <= 27)
@@ -834,6 +847,21 @@ void PF_weapondrawnpose()
     }
 }
 
+static void agGripDecide(edict_t* g, int code)
+{
+    AgGripFrame& f  = agGripFrame;
+    f               = AgGripFrame{};
+    f.decided       = true;
+    int       kind  = 0;
+    qmodel_t* model = nullptr;
+    if (!*vr_agrunt_offgrips.string || !agGripSubject(g, f.ent, kind, model) || !model)
+    {
+        return; // (no pick anywhere: Auto, nothing looked up)
+    }
+    f.slot = weapons::slotForModel(model);
+    f.nth  = agoffgrip::inEffect(kind, f.slot, code, view::secondGripCount(model), nullptr);
+}
+
 // The armed humanoids' lookups in one call each (archive/PERF_1102.md, "Follow-up": weapondrawnpose's ~30 calls a humanoid a frame),
 // their results in QC globals (Bindings::agkPart, agDrawn, agExtent; QC builtins.qc) as traceline's in trace_*.
 static void setGlobalVec(float* g, const glm::vec3& v)
@@ -852,7 +880,17 @@ void PF_agposekey()
 {
     agpose::Key k;
     // (rigsplit: the key as the game adds it: a one-handed class's Ready without its guard, which the game lays itself)
-    const bool has = agpose::engineKey(static_cast<int>(G_FLOAT(OFS_PARM0)), k);
+    const int  code = static_cast<int>(G_FLOAT(OFS_PARM0));
+    const bool has  = agpose::engineKey(code, k);
+    if (!agGripFrame.decided)
+    {
+        agGripDecide(nullptr, code);
+    }
+    if (has && agGripFrame.nth >= 2 && !agpose::previewing(code))
+    {
+        // (riggrip: the off hand on another hotspot than the first: that hotspot's grip offset, not the key's own)
+        (void)agoffgrip::keyGrip(code, agGripFrame.slot, agGripFrame.nth, k.v[agpose::GripPos], k.v[agpose::GripTurn]);
+    }
     if (has)
     {
         const Bindings& b = bindings();
@@ -1080,6 +1118,27 @@ void PF_agposesend()
         dazzledata::setMeleeHint(false);
         dazzledata::setGunClassHint(-1);
     }
+    // (riggrip: its off hand's two-handed hotspot where it is not the first: the off-hand block's 128, a byte at its
+    // end; a client without it holds the first, as before. No block yet: one made, as the shield's above.)
+    int gripNth = 0;
+    {
+        if (!agGripFrame.decided || agGripFrame.ent != G_EDICTNUM(OFS_PARM0))
+        {
+            agGripDecide(G_EDICT(OFS_PARM0), -1); // (no key added this frame: the weapon's pick)
+        }
+        const bool right = G_EDICTNUM(OFS_PARM1) != 0 && agGripFrame.ent == G_EDICTNUM(OFS_PARM0);
+        if (right && agGripFrame.nth >= 2 && (sendFl & (2 | 8)) == 0) // (VR_AGP_LEFT, VR_AGP_LEFTWPN: no second grip)
+        {
+            gripNth = agGripFrame.nth;
+            if (offFl == 0)
+            {
+                offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
+                sendFl |= 4 | 16;
+            }
+            offFl |= 128;
+        }
+        agGripFrame = AgGripFrame{};
+    }
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
     const float* gy   = G_VECTOR(OFS_PARM6);
@@ -1141,6 +1200,10 @@ void PF_agposesend()
         if (offFl & 16)
         {
             agpsByte(static_cast<float>(bytes & 255));
+        }
+        if (offFl & 128)
+        {
+            agpsByte(static_cast<float>(gripNth));
         }
     }
     if (agpsScoped)

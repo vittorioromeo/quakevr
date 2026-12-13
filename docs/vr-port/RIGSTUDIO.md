@@ -736,3 +736,21 @@ Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes a
 - Test: `vr_rigstudio_test_copy` (Debug > Tests > Rig Studio: Copy Pose Test; the studio open on a shotgun grunt, flat
   screen; ends on `rigstudio_copy: N passed, M failed`; your keys are put back). Scene: `rigstudio_copy_pose`.
 - Not in the VR Pose Studio (POSE_PARITY.md: n/a rows; it keeps Copy to the other kind).
+
+## Off-Hand Grip (riggrip, 2026-12-13)
+
+`vr_agoffgrip.hpp`; ROUND28.md "riggrip". Which of a weapon's two-handed hotspots (Weapon Offsets: each Grip with a zone
+and each Cup, in their order) an armed humanoid's off hand holds. Auto is the first.
+
+- **Pose Studio Data > Off Hand > Off-Hand Grip** (shown when the subject's weapon has more than one): Auto (1), 1, 2 ...
+  The pick is the humanoid kind's for that weapon, in every pose. **This pose only**: the pose on screen gets its own
+  (Carry, Ready / Aim, Pickup, Cast; Run follows Carry's, a strike the Ready's), said in amber.
+- **Pose Keys tool**: the hotspots are squares on the gun, the held one filled green; click another to hold it.
+- **Left Grip Place / Turn** belong to the hotspot held: on another than the first they start at zero and are kept
+  apart (per key, weapon and hotspot); the first one's values are never touched meanwhile.
+- A pick the weapon no longer has: Auto, and the window says so.
+- Saved in `vr_agrunt_offgrips`; undo, Snapshots, Print and Copy Pose (Off-hand grip) take it. The game, other
+  players and the VR Pose Studio draw the same (the server tells the hotspot with each pose).
+- Console: `vr_rigstudio_grip [<n, 0 Auto> | pose <n, -1 none> | aim | list]`; `vr_agrunt_offgrip` (the entries).
+- Test: `vr_rigstudio_test_grip` (ends on `rigstudio_grip: N passed, M failed`). Scene: `rigstudio_offhand_grip`.
+- Not in the VR Pose Studio yet (POSE_PARITY.md: n/a rows).
