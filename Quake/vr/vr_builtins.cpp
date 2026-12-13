@@ -22,6 +22,7 @@
 #include "vr_melee_shared.h"
 #include "vr_meleetell.hpp" // (meleetell: the readable swing, vr_builtins_agpose.inc)
 #include "vr_weapon_ids.h"
+#include "vr_agkick.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_srvrandom.hpp"

@@ -153,6 +153,33 @@ static_assert(za::getArraySize(looks) == za::getArraySize(kindNames));
     }
 }
 
+// The two lasers and AD's enemy plasma rifles throw short streaks beyond the flash. Leave the Thunderbolt and
+// its variants (including AD's player plasma gun) on arcs alone. In our own hands adGunBurst supplies the AD guns'
+// hot trails, so layer fewer streaks over the Defender's and skip the launchers' sparks and the plasma guns' arcs.
+[[nodiscard]] Look shotLook(GunfxKind kind, int wid, bool adBurst)
+{
+    Look look = looks[static_cast<int>(kind)];
+    if (adBurst)
+    {
+        look.sparks = 0;
+        look.arcs   = 0;
+    }
+    if (wid == WID_ADDEFENDER)
+    {
+        look.sparks = adBurst ? 6 : 12;
+    }
+    else if (wid == WID_LASER_CANNON || wid == WID_ENFRIFLE || wid == WID_ADPLASMA || wid == WID_ADCENTURION)
+    {
+        look.sparks      = 6;
+        look.sparkSpeed  = 320.f;
+        look.sparkSpread = 0.26f;
+        look.sparkSize   = 1.7f;
+        look.sparkColour = wid == WID_ADPLASMA || wid == WID_ADCENTURION ? adguns::fireFeel(wid - WID_ADROCKET).colour
+                                                                         : glm::vec3{1.f, 0.48f, 0.18f};
+    }
+    return look;
+}
+
 // Our weapons' models (the name before any '#'): their ids (QC vr_weaponutil.qc VR_WEAPONS, both models of a row).
 struct ModelId
 {
@@ -883,7 +910,7 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
     }
     const GunfxKind kind   = kindOf(wid);
     const Tune      tune   = tuneFor(slot >= 0 ? slot : slotOf(wid, nullptr));
-    const Look&     look   = looks[static_cast<int>(kind)];
+    const Look      look   = shotLook(kind, wid, adBurst);
     const float     budget = rateScale(shooter) * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
     c.sparkSize            = tune.sparkSize;
     c.smokeSize            = tune.smokeSize;
@@ -902,7 +929,7 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
     c.light              = placeLight(m.at);
     smokeLight           = c.light;
     const bool submerged = muzzleSubmerged(m.at);
-    if (on(vr_gunfx_sparks) && !adBurst)
+    if (on(vr_gunfx_sparks))
     {
         for (int b = 0; b < look.barrels; b++)
         {
@@ -1699,7 +1726,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     h.wet = wet;
     if (due && on(vr_gunfx))
     {
-        // An AD gun's own burst (vr_weaponfx.cpp adGunBurst) made its sparks and backblast already.
+        // Our AD gun's own burst (vr_weaponfx.cpp adGunBurst) also makes hot trails at the muzzle.
         const int  variant = adguns::variantOf(w.ent.model->name);
         const bool adBurst = variant >= 0 && adguns::fireFeel(variant).burst != adguns::FireFeel::None;
         // The shotgun, the super shotgun and the Widowmaker throw their casings out of their ports (vr_shells.cpp).

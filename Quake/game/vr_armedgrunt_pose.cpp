@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_agkick.hpp"
 #include "vr/vr_meleetell.hpp" // (meleetell: the readable swing, shared with the engine's pose)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -3022,8 +3023,8 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	}
 	if (t0 && t4)
 	{
-		// float kk = k * k * (VR_AG_Class(p.weapon) == VR_AG_CLASS_EXPLOSIVE ? 1.5 : 1);
-		t0 = k * k;
+		// Keep both hands in step with the engine pose in vr_builtins_agpose.inc.
+		t0 = qvr::agpose::shotKick (static_cast<int> (E (p)->weapon), k);
 		t4 = qc::VR_AG_Class (E (p)->weapon) == 3.0f;
 		if (QI (t4))
 		{
@@ -3144,8 +3145,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		{
 			// vector rightL = VR_Cross(fwL, upL);
 			rightL = qc::VR_Cross (fwL, upL);
-			// float kkl = kl * kl;
-			kkl = kl * kl;
+			kkl = qvr::agpose::shotKick (static_cast<int> (E (pL)->weapon), kl);
 			// gL = gL - fwL * (3 * kkl) + '0 0 1' * kkl;
 			gL = (gL - (fwL * (3.0f * kkl))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * kkl);
 			// fwL = VR_AG_Rotate(fwL, rightL, 12 * kkl);
