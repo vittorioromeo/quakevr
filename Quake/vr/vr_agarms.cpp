@@ -2790,6 +2790,7 @@ void solveCore(SolveJob& j)
     };
     // The goals' hand motions (rest -> now).
     rigpose::Rigid Hm[2], free[2];
+    float          easing[2]{0.f, 0.f}; // (Placed::easing)
     for (int s = 0; s < 2; s++)
     {
         const Side&     sd       = m->side[s];
@@ -2862,7 +2863,7 @@ void solveCore(SolveJob& j)
                                     (2.f / (dt + lod.relDt));
                 jump              = glm::length(a) * (1.f / 90.f) * (1.f / 90.f);
             }
-            if (jump > jumpEase)
+            if (jump > jumpEase && !t.strike) // (a strike's goal is the blow itself: Targets::strike)
             {
                 st->easeFrom[s] = st->drawnRel[s];
                 st->easeT[s]    = 0.f;
@@ -2877,6 +2878,7 @@ void solveCore(SolveJob& j)
             st->easeT[s] += dt;
             const float     w    = geom::smoothstep(0.f, 1.f, st->easeT[s] / za::max(st->easeDur[s], 1e-3f), 1e-4f);
             const glm::quat turn = Hm[s].rot;
+            easing[s]            = 1.f - w;
             Hm[s]                = blendAbout(S1, sd.W, compose(C, st->easeFrom[s]), Hm[s], w);
             if (g == Goal::Frame && !(s == 0 && t.reaching))
             {
@@ -3378,6 +3380,7 @@ void solveCore(SolveJob& j)
         out.cleared[s]       = arms[s].cleared;
         out.tooNear[s]       = arms[s].tooNear;
         out.pushed[s]        = pushedBy[s];
+        out.easing[s]        = easing[s];
         out.wrist[s]         = arms[s].turned;
         out.poleOff[s]       = arms[s].poleOff;
         out.poleWhy[s]       = arms[s].poleWhy;

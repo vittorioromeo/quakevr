@@ -3875,8 +3875,9 @@ ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s)
 
 namespace
 {
-bool     swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
-SwingFit swingFitAsked;       // seat-shared: the Rig Studio's one window asks, the server's pose answers
+bool      swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
+SwingFit  swingFitAsked;       // seat-shared: the Rig Studio's one window asks, the server's pose answers
+SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
 
 // `v` turned about the unit axis `n` by `angle` (radians).
 [[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& n, float angle)
@@ -3911,6 +3912,11 @@ bool swingOld()
 SwingFit& swingFit()
 {
     return swingFitAsked;
+}
+
+SwingCost& swingCost()
+{
+    return swingCostMeter;
 }
 
 void setSwingOld(bool old)

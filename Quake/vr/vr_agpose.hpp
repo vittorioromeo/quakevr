@@ -345,6 +345,21 @@ struct SwingPose
 // The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
 [[nodiscard]] bool swingOld();
 void               setSwingOld(bool old);
+// What the straight way costs the server (vr_swingpath_cost; ROUND28 "swings3"): while `left` > 0 the server's pose
+// builtin times itself and what it spends on the two ends (PF_agpose, agSwingCostNote), a server frame at a time;
+// the frames with exactly `want` humanoids inside a swing are summed apart. Printed when `left` runs out.
+struct SwingCost
+{
+    int    left{0};  // server frames still to measure (0: off, nothing timed)
+    int    want{16}; // a "full" frame: this many humanoids inside a swing
+    float  lastTime{-1.f};
+    int    frames{0}, fullFrames{0}, most{0};
+    int    frameN{0}, frameSwings{0};
+    double framePose{0.}, frameEnds{0.};
+    int    n{0}, swings{0};
+    double pose{0.}, ends{0.}, fullPose{0.}, fullEnds{0.};
+};
+[[nodiscard]] SwingCost& swingCost();
 // Add Key at Playhead on the straight way (the Rig Studio; ROUND28 "swings2"): the key added holds the keys' old mix,
 // which is not where the weapon is between two keys now. Asked here, the server's next pose of humanoid `ent` held on
 // that key fits the key's right place and turn so its pose is the weapon as it was last sent (agSwingFitKey,

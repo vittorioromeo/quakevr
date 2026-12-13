@@ -113,6 +113,11 @@ struct Targets
     int            trialNth[maxTrials]{0, 0, 0};
     rigpose::Rigid trialAt[maxTrials];
     rigpose::Rigid trialOff[maxTrials];
+    // A strike's pose (the server's swing, punch or shove: hitreact's apBody, not a take's bend): its hands' goals are
+    // the blow's own path, the one the hit reads, so they are followed as they come: no jump ease is started on
+    // them (a blow's start and stop are as sharp as a jump: eased, the drawn blade trailed the hit by up to 20 units;
+    // ROUND28 "swings4"). An ease already under way runs out.
+    bool strike{false};
 };
 
 // Where the hands put their weapons (model space): drawn there.
@@ -149,13 +154,8 @@ struct Placed
     // (rigsolve4: Targets::trials, each other hotspot tried from the arm as it stands: would the hand take it anew,
     // `trialTake`: within its reach once slid back `trialSlid` units along the gun, its wrist within its limit; and the
     // arm's solve there: its wrist brought in `trialReach` units, the hand turned back `trialWrist` degrees)
-    int   trials{0};
-    int   trialNth[maxTrials]{0, 0, 0};
-    bool  trialTake[maxTrials]{false, false, false};
-    float trialSlid[maxTrials]{0.f, 0.f, 0.f};
-    float trialReach[maxTrials]{0.f, 0.f, 0.f};
-    float trialWrist[maxTrials]{0.f, 0.f, 0.f};
     float pushed[2]{0.f, 0.f};
+    float easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
     float wrist[2]{0.f, 0.f};
     float poleOff[2]{0.f, 0.f};
     int   poleWhy[2]{0, 0};
