@@ -2518,7 +2518,7 @@ FRAMEDATA_BUFFER
 "	vec4 GrassParams3; // x: gust speed, y: texel size, z: most bend (radians), w: 0\n" \
 "	vec4 GrassLook0;   // x: desaturation, y: brightness, z: tip brightness, w: root brightness\n" \
 "	vec4 GrassLook1;   // x: floor colour mix, y: mottling, z: dark specks, w: contact shading (grassshade)\n" \
-"	vec4 GrassParams4; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0\n" \
+"	vec4 GrassParams4; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, z: a burning blade's glow (vr_burnfx_glow), w: 0\n" \
 "	vec4 GrassMap0;    // the bend map (vr_grassbend.cpp): x: texel size (units), y: texels across, zw: the window's centre cell\n" \
 "	vec4 GrassMap1;    // x, y: its bends fade out between these distances from its centre, z: spring, w: 1 shows it (Debug)\n" \
 "	vec4 GrassBurn0;   // the burn map (vr_grassburn.cpp): x: units its texture spans, y: 1 live (2 shown, Debug), zw: the window's first chunk\n" \
@@ -2559,7 +2559,7 @@ QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
 "// height (snorm16 x2, the height times 8192), z when written (float bits; 0 nothing), w its spring-back time and\n"
 "// the push's vertical reach (half x2)\n"
 "layout(binding=0) uniform usampler2D GrassBendMap;\n"
-"// The burn map (vr_grassburn.cpp): RG8 (r the burn, g grasscut's cut), a texel a cell of 8 units, a 256-unit chunk a\n"
+"// The burn map (vr_grassburn.cpp): RGBA8 (r the burn, g grasscut's cut, b alight: 1 as it catches to 0), a texel a cell of 8 units, a 256-unit chunk a\n"
 "// 32x32 tile at its key mod 32\n"
 "layout(binding=1) uniform sampler2D GrassBurnMap;\n"
 "\n"
@@ -2689,23 +2689,28 @@ QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
 "	// grasscut: the cut under the root, in the same texel (g): the stub's height over the floor (uncut reads as the\n"
 "	// tallest blade: a cut's edge slopes up to its neighbours over a cell)\n"
 "	float burn = 0.0;\n"
+"	float fire = 0.0; // (alight: 1 as its cell catches, 0 after 1.8 s)\n"
 "	float cutH = 1.0e4;\n"
 "	if (GrassBurn0.y > 0.5 && !underwater && !clip)\n"
 "	{\n"
 "		vec2 ch = floor(rootPos.xy / 256.0) - GrassBurn0.zw;\n"
 "		if (ch.x >= 0.0 && ch.y >= 0.0 && ch.x < 32.0 && ch.y < 32.0)\n"
 "		{\n"
-"			vec2 bc = textureLod(GrassBurnMap, rootPos.xy / GrassBurn0.x, 0.0).rg;\n"
+"			vec3 bc = textureLod(GrassBurnMap, rootPos.xy / GrassBurn0.x, 0.0).rgb;\n"
 "			burn = bc.r;\n"
+"			fire = bc.b;\n"
 "			if (bc.g > 0.002)\n"
 "				cutH = GrassParams1.z * (1.0 - bc.g);\n"
 "		}\n"
 "	}\n"
-"	float still = 1.0 - burn * GrassBurn1.w;\n"
+"	// (drillburn s3, as the moss's strands) the fire takes a blade over 1.8 s, from its tip down: the blade shortens,\n"
+"	// leans and stills as the fire leaves it (burnNow), glowing where the fire is and charred above it\n"
+"	float burnNow = burn * (1.0 - fire);\n"
+"	float still = 1.0 - burnNow * GrassBurn1.w;\n"
 "	windStrength *= clip ? 0.0 : still;\n"
 "\n"
 "	float fullH = clip ? in_posHeight.w * distFade\n"
-"	                   : in_posHeight.w * heightScale * distFade * (1.0 - burn * (1.0 - GrassBurn1.x));\n"
+"	                   : in_posHeight.w * heightScale * distFade * (1.0 - burnNow * (1.0 - GrassBurn1.x));\n"
 "	float H = min(fullH, cutH * distFade);\n"
 "	// a leaf's outline: widest a little above the root, tapering to a point; a cut one its own outline up to the cut\n"
 "	float tw = t * H / max(fullH, 0.001);\n"
@@ -2782,7 +2787,7 @@ QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
 "	pushXY *= still;\n"
 "	crushOn *= still;\n"
 "	crushBack *= still;\n"
-"	bendXY += bladeFwd.xy * (burn * GrassBurn1.z); // (burnt: pressed down, out of its tuft)\n"
+"	bendXY += bladeFwd.xy * (burnNow * GrassBurn1.z); // (burnt: pressed down, out of its tuft)\n"
 "\n"
 "	// The spine (vr_grass.cpp bladeSpine): equal segments, the one at s (its middle: 0 root, 1 tip) tilted by its lean\n"
 "	// times s^1.4 (curving to the tip) plus its push times (root share + the rest times s) (leaning over from the root,\n"
@@ -2844,8 +2849,9 @@ QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
 "	if (burn > 0.0)\n"
 "	{\n"
 "		vec3 scorched = vec3(0.17, 0.11, 0.05) * (floorL / 0.22) * GrassLook0.y;\n"
-"		alb = mix(alb, scorched, smoothstep(0.0, 0.5, burn) * GrassBurn1.y);\n"
-"		alb = mix(alb, vec3(0.03, 0.026, 0.022) * (0.7 + 0.6 * ps), smoothstep(0.45, 1.0, burn) * GrassBurn1.y);\n"
+"		float burnAlb = burn * max(1.0 - fire, smoothstep(fire - 0.1, fire + 0.1, t)); // (charred above the fire first)\n"
+"		alb = mix(alb, scorched, smoothstep(0.0, 0.5, burnAlb) * GrassBurn1.y);\n"
+"		alb = mix(alb, vec3(0.03, 0.026, 0.022) * (0.7 + 0.6 * ps), smoothstep(0.45, 1.0, burnAlb) * GrassBurn1.y);\n"
 "	}\n"
 "\n"
 "	// Facet contrast across the blade's width + baked lightmap + live dynamic lights, each within its spot cone (the\n"
@@ -2871,6 +2877,13 @@ QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
 "	out_color = alb * light * sideShade;\n"
 "	// grassshade: contact shading (GrassLook1.w, vr_grass_contact): the base darker, down among the other blades\n"
 "	out_color *= 1.0 - GrassLook1.w * 0.4 * (1.0 - t) * (1.0 - t);\n"
+"	// (drillburn s3) alight: the fire's band going down the blade, embers above it, flickering each its own\n"
+"	if (fire > 0.0 && burn > 0.0)\n"
+"	{\n"
+"		float flick = 0.75 + 0.25 * sin(GrassParams0.x * 19.0 + ps * 41.0 + t * 7.0);\n"
+"		float band = exp(-abs(t - fire) * 6.0) + 0.3 * smoothstep(fire, fire + 0.2, t);\n"
+"		out_color += vec3(1.0, 0.36, 0.05) * (band * flick * min(burn * 2.0, 1.0) * smoothstep(0.0, 0.15, fire) * GrassParams4.z * 1.6);\n"
+"	}\n"
 "	// Debug > Grass > Show the Bend Map: the blades dimmed, red the crush, green the push, blue springing back\n"
 "	if (GrassMap1.w > 0.5)\n"
 "		out_color = out_color * 0.3 + vec3(clamp(crushOn, 0.0, 1.0), clamp(length(pushXY) / 1.5, 0.0, 1.0), clamp(-crushBack * 4.0, 0.0, 1.0));\n"
@@ -2980,7 +2993,7 @@ QVR_HASH12_GLSL(GrassHash)
 "	vec4 MossParams0; // x: time, y: wind strength (the grass's), z: draw distance, w: its fade's start\n" \
 "	vec4 MossParams1; // x: gust speed (the grass's), y: segments, z: push scale, w: pushers\n" \
 "	vec4 MossParams2; // x: dynamic lights, y: brightness, z: texel size (units), w: 1 tinted by kind (Debug)\n" \
-"	vec4 MossParams3; // x: sway scale, y: cl.time (the burns' glow), zw: 0\n" \
+"	vec4 MossParams3; // x: sway scale, y: cl.time (the burns' glow), z: that glow's strength (vr_burnfx_glow), w: 0\n" \
 "	vec4 MossPusher[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "];  // a body's upright axis: xy, z its bottom, w its radius\n" \
 "	vec4 MossPusherB[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "]; // x: its top, y: its strength, zw: 0\n" \
 "	vec4 MossDlightPosRad[" QS_STRINGIFY (MOSS_MAX_DLIGHTS) "];\n" \
@@ -3103,7 +3116,7 @@ QVR_STYLED_LIGHT_GLSL(MossStyledLight, in_styles, MossLightStyles, 0.04)
 "	vec3 alb = in_colorSeed.rgb * MossParams2.y;\n"
 "	alb = mix(alb, vec3(0.035, 0.03, 0.026), smoothstep(0.15, 0.9, burn) * smoothstep(0.0, 0.7, done + t * 0.5)); // (charred)\n"
 "	float flick = 0.75 + 0.25 * sin(age * 19.0 + seed * 41.0 + t * 7.0);\n"
-"	float glow = burn > 0.0 ? (1.0 - smoothstep(1.2, 3.0, age)) * mix(t, 1.0, 0.7 * done) * flick : 0.0;\n"
+"	float glow = burn > 0.0 ? (1.0 - smoothstep(1.2, 3.0, age)) * mix(t, 1.0, 0.7 * done) * flick * MossParams3.z : 0.0;\n"
 "	out_color = alb * light * (0.9 + 0.1 * side) * (0.8 + 0.2 * t);\n"
 "	if (MossParams2.w > 0.5) // (Debug: moss green, roots orange, a falling piece red)\n"
 "		out_color = out_color * 0.3 + (kind < 0.5 ? vec3(0.1, 0.8, 0.1) : kind < 1.5 ? vec3(0.9, 0.45, 0.05) : vec3(1.0, 0.0, 0.0));\n"

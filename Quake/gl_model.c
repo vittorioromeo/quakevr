@@ -829,6 +829,15 @@ static void Mod_LoadTextures (lump_t *l)
 		tx->shift = 0;	// Q64 only
 		tx->type = Mod_TextureTypeFromName (tx->name);
 
+		// QVR BEGIN (maptex): no picture in the file, its name and size only (a shipped map built with id's textures:
+		// bsp_strip_textures.py): filled from the player's own Quake maps by name, or a plain check (vr/vr_maptex.cpp)
+		if (loadmodel->bspversion != BSPVERSION_QUAKE64 && mt->offsets[0] == 0)
+		{
+			if (!isDedicated)
+				VR_MapTexFill (loadmodel->name, tx->name, tx->width, tx->height, (byte *)(tx+1));
+		}
+		else
+		// QVR END
 		if (loadmodel->bspversion != BSPVERSION_QUAKE64)
 		{
 			memcpy ( tx+1, texels, pixels); // QVR

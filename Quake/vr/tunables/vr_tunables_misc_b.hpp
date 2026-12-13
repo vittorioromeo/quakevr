@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5536618c760829b5")
+#pragma detect_mismatch("qvr_tunables_table", "c0103ccc9482eb23")
 #endif
 
 namespace qvr
@@ -58,10 +58,9 @@ inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tun
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_burnfx_sound{"vr_burnfx_sound", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_burnfx_full{"vr_burnfx_full", "15", tunableValue("15")};
-inline constexpr Tunable vr_burnfx_smoke{"vr_burnfx_smoke", "1", tunableValue("1")};
 inline constexpr Tunable vr_burnfx_embers{"vr_burnfx_embers", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3739]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3747]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -106,8 +105,7 @@ inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3063];
 inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3064];
 inline constexpr Tunable& vr_burnfx_sound = tunables[3591];
 inline constexpr Tunable& vr_burnfx_full = tunables[3592];
-inline constexpr Tunable& vr_burnfx_smoke = tunables[3593];
-inline constexpr Tunable& vr_burnfx_embers = tunables[3594];
+inline constexpr Tunable& vr_burnfx_embers = tunables[3593];
 #endif
 
 } // namespace qvr

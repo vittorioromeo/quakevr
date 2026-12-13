@@ -41,15 +41,23 @@ from mapgeom import MapWriter, Tex, beam, box, cylinder, hull  # noqa: E402
 DEFAULT_TOOLS = "C:/OHWorkspace/ericw-tools-2.0.0-alpha11-win64"
 NAME = "vrdestruct"
 OUT = os.path.join(ROOT, "quakevr", "maps", NAME + ".map")
-WADS = ["quakevr/wads/qvr_destruct.wad", "quakevr/wads/quakevr_dev.wad"]
+# (yardmaps) id's textures from the player's own paks (make_id_wad.py; git-ignored), ours for what id has none of
+WADS = ["quakevr/wads/id_textures.wad", "quakevr/wads/qvr_destruct.wad", "quakevr/wads/quakevr_dev.wad"]
 RND = random.Random(1218)  # the rocks' seed: qbsp drops a sliver of some others' cliffs (--check finds those holes)
 N = "\\n"
 
-BRICK, STONE, TILE, TRIM = "qd_brickred", "qd_stonewall", "qd_stonetile", "qd_stonetrim"
+# (yardmaps, his note vrdestruct_2026-12-12_23-47-09: "replace most of these textures with the Quake ones that match
+# ... only keep the custom textures for specific ones that don't have a Quake equivalent") Quake's own, all of them in
+# the shareware's pak0 (every install has them: the game fills them in by name, vr_maptex.cpp; the .bsp carries none of
+# their pixels, bsp_strip_textures.py). Ours stay for the concrete (id has none), the wooden double door (id's wooden
+# doors are arched pictures of a whole doorway, 128 x 192: they don't fit a leaf) and the sky's name. Each one's
+# material is read off its name, or its mark in quakevr/data/geomod_textures.txt (wiz1_4, afloor3_1, edoor01_1).
+BRICK, STONE, TILE, TRIM = "city2_1", "wiz1_4", "afloor3_1", "church1_2"
 CONC, CONCFL = "qd_concrete", "qd_concretefl"
-PANEL, MTRIM, CORR, MFLOOR = "qd_metalpanel", "qd_metaltrim", "qd_metalcorr", "qd_metalfloor"
-PLANK, TIMBER, SHINGLE = "qd_woodplank", "qd_woodbeam", "qd_woodshingle"
-ROCK, GRASS, DIRT, LAMP, WATER, SKY = "qd_rockcliff", "qd_grass", "qd_dirtpath", "qd_metallight", "*qd_water", "sky_qd"
+PANEL, MTRIM, CORR, MFLOOR = "mmetal1_2", "metal5_1", "wizmet1_3", "metal2_6"
+PLANK, TIMBER, SHINGLE = "wood1_1", "wizwood1_5", "woodflr1_4"
+ROCK, GRASS, DIRT, LAMP, WATER, SKY = "rock1_2", "ground1_6", "ground1_2", "light1_5", "*water0", "sky_qd"
+WOODDOOR, METALDOOR = "qd_wooddoor", "edoor01_1"
 
 W, S_, N_ = 896, -768, 832      # the yard: x -W..W, y S_..N_
 DEEP = -208                     # the ground's underside
@@ -128,7 +136,7 @@ def torch(x, y, z, nx, ny, out):
 
 def lamp(x, y, z, out, value=200, half=12):
     """A caged lamp under a ceiling at z, its light just below it (blasted: the light goes out)."""
-    k = half / 16  # the 32 texels of its glass over its width
+    k = half / 32  # the 64 texels of its glass (light1_5) over its width
 
     def glass(n, c):
         return (LAMP, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), -(x - half) / k, (y + half) / k, k, k)
@@ -364,7 +372,7 @@ def store():
     for k, (a, b_, yaw) in enumerate(((dy0, -272, 270), (-272, dy1, 90))):
         lo, hi = (x1 - 14, a, 2), (x1 - 2, b_, dh)
         mw.add({"classname": "func_door", "angle": str(yaw), "speed": "110", "wait": "3", "lip": "6", "sounds": "2"},
-               [box(*lo, *hi, fitted("qd_wooddoor", (64, 128), lo, hi, flip=k == 1))])
+               [box(*lo, *hi, fitted(WOODDOOR, (64, 128), lo, hi, flip=k == 1))])
     board(["DOORS", "It opens by itself. Or blow it to bits,", "or cut away its frame: it falls out.", "A drill only grinds it."],
           x1 + 10, -138, 76, 0, "0.36")
 
@@ -486,7 +494,7 @@ def bunker():
     lo, hi = (dx0, y0 + 6, 2), (dx1, y0 + 18, dh)
     mw.add({"classname": "func_door", "angle": "180", "speed": "80", "wait": "-1", "lip": "8", "sounds": "2",
             "spawnflags": "16", "message": "You need the silver key"},
-           [box(*lo, *hi, fitted("qd_metaldoor", (128, 128), lo, hi))])
+           [box(*lo, *hi, fitted(METALDOOR, (128, 128), lo, hi))])
     board(["LOCKED", "This wall is reinforced: it only strips.", "The key is in the rock across the yard.",
            "Or try another wall."], dx1 + 76, y0 - 10, 76, 270, "0.36")
 
@@ -665,6 +673,10 @@ def compile_map(tools, work, fast, check):
             sys.exit(1)
     for ext in (".bsp", ".lit", ".lux"):
         shutil.copyfile(os.path.join(work, NAME + ext), os.path.join(os.path.dirname(OUT), NAME + ext))
+    # (yardmaps) the shipped file carries none of id's pixels: their names and sizes only (the game fills them in)
+    if subprocess.run([sys.executable, os.path.join(HERE, "maps", "bsp_strip_textures.py"),
+                       os.path.join(os.path.dirname(OUT), NAME + ".bsp")]).returncode:
+        sys.exit(1)
     with open(bsp, "rb") as f:
         d = f.read()
     sizes = {29: 20, 844124994: 28}.get(struct.unpack("<i", d[:4])[0])
@@ -684,7 +696,9 @@ def main():
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), NAME + "_build"), help="the compile's folder")
     args = ap.parse_args()
     if not os.path.exists(os.path.join(ROOT, WADS[0])):
-        sys.exit("no %s: run python Misc/quakevr/make_vrdestruct_textures.py first" % WADS[0])
+        sys.exit("no %s: run python Misc/trenchbroom/make_id_wad.py first (id's textures, from your own paks)" % WADS[0])
+    if not os.path.exists(os.path.join(ROOT, WADS[1])):
+        sys.exit("no %s: run python Misc/quakevr/make_vrdestruct_textures.py first" % WADS[1])
     build()
     mw.write(OUT, WORLD_KEYS, "// Game: Quake VR\n// Format: Valve\n"
              "// Written by Misc/quakevr/make_vrdestruct_map.py: edit that, not this.\n")

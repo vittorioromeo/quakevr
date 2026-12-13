@@ -7030,6 +7030,58 @@ Host_ClearOtherSeats' client state reset.
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
 
+## drillburn: the drill and chainsaw hurt other players; drilling takes holding; burning grass alight (branch agent/drillburn, 2026-12-13)
+
+His notes e1m1_22-50-35, vrfiringrange_23-21-56, vrstart_23-06-47 (2026-12-12).
+
+- **s1, the drill and the chainsaw against other players.** Proven: `VR_Chainsaw_Cut` (Quake/game/vr_chainsaw.cpp)
+  skipped every player unless deathmatch or teamplay, for the chainsaw as well as the drill (he believed the chainsaw
+  could: in co-op it could not either). Now every other player is cut in every mode, as a sword's blow meets him, and
+  `T_Damage` decides the hurt as for a gun and a sword: the team rules there (`teamplay` 1 "No Friendly Fire", capture
+  the flag's same team unless gamecfg's team-damage bits) spare a teammate; a spared one loses only what `T_Damage`
+  takes (his armour, as from a gun), no blood, no fire, no cut sound. The friendly-fire options found: `teamplay` 0/1/2
+  (the multiplayer menu) and gamecfg's two CTF bits; there is no VR one. Blood, the push (damage x 8 from the holder) and
+  the kill message are `T_Damage`'s and `ClientObituary`'s, the other weapons' ("player 2 was killed by player's Ogre's
+  Chainsaw"). The drill binds no player (its shove and bind were already monsters' and things' only); the holder is
+  never cut.
+  - *Test:* `drill_test.sh <agent> pvp` (splitscreen co-op, a second seat stood on the bit): seven modes (co-op, co-op
+    teamplay 1 and 2, deathmatch, deathmatch teamplay 1 own and other team, teamplay 2), each a gun (`T_Damage`), a
+    sword (`T_Damage_VRMelee`) and the held weapon's cut, for the drill then the chainsaw; the chainsaw's cut kills.
+- **s2, drilling takes holding.** The wall gives once the bit was held on one spot of its face for the material's time:
+  dirt 0.3 s, wood 0.4, stone (brick, rock, the unknown) 0.5, metal 0.8, times Weapons > Weapon Effects > **Drilling
+  Time** (`vr_drill_hold_time`, 0: at once as before; the four times: Tunables, `vr_drill_hold_*`). The spot is where the
+  bit's line meets the wall's face (server, `Bore::spot`, vr_drill.cpp): wandering more than `vr_drill_hold_tolerance`
+  (3 units) or letting up for 0.25 s starts over; the hole's bottom is a new spot, so pushing on bores at the same pace.
+  The same spheres, the same radius. Doors, lifts and the world with Destructible World off grind as before and never
+  give.
+  - *The carve stays at the face.* Held, the bit can be pushed its whole length in before the wall gives; a sphere
+    round a tip deeper than its radius was a closed pocket (flat play: one sphere in 3 s, 7 units off the crosshair).
+    The sphere's centre is now on the bit's line at most half its radius past the face.
+  - *The build-up* is each client's own (vr_drillfx.cpp `strainOf`): the time its drawn bit has bitten the same spot
+    over the material's time, 0..1, for your drill and the other players' copies (nothing new is sent). The sparks,
+    dust, chips, chunks, smoke, the shake, the buzz and flat play's view shake go from 0.3 to 1.4 of the usual
+    (`vr_drill_hold_fx_from`, `_to`); the motor bogs further and the grind's rate and level rise
+    (`vr_drillsnd_strain_bog`, `_pitch`). A client with another Drilling Time than the host builds up at its own rate.
+  - *Test:* `drill_test.sh <agent> hold`: as stone, moved 8 units aside after 0.35 s (progress lost, no hole), then the
+    hole 0.500 s after; as metal no hole at 0.55 s, the hole at 0.806; as dirt at 0.306; the effects 0.30..1.40x. The
+    other modes press 60 times (5 s) for their holes.
+  - **NOT DONE: the growing, turning parallax decal** (his experiment). Not started: no decal exists, nothing to
+    judge. The place and the progress it needs are there on every client (`drillfx` `Grind::holdAt`, `strain`).
+- **s3, burning.** Grass now burns as the moss does: a cell that catches is alight for 1.8 s (the burn map is RGBA8,
+  its blue the fire: 1 falling to 0, vr_grassburn.cpp `HotCell`, up to 8,192 at once); the blades over it glow orange
+  from the tip down, flickering each its own, and shorten, lean and char as the fire leaves them (gl_shaders.h grass).
+  Not saved (a load shows them burnt). Smoke: twice as many puffs, 1.6 times the size, alpha 0.6 (was 0.4), for grass,
+  moss and webs alike; none is made within 18 units of the eye, as before (scaling that with the size took the held
+  torch's smoke away: `vr_burnfx_test` caught it). Graphics > Ambient: **Burning Glow** (`vr_burnfx_glow`, grass and
+  moss; 0: no glow, grass burnt at once), **Burning Smoke** (`vr_burnfx_smoke`, was a tunable), **Burning Smoke Size**
+  (`vr_burnfx_smoke_size`).
+  - *Picture:* review/drillburn/strip_grass.png (before; 0.15, 0.6, 1.2 and 3 s after an explosion's burn; flat).
+  - *Cost:* a burning chunk's tile is sent again each frame while it is alight (32x32 texels, 4 KB); the shader adds
+    one more channel of the same fetch. `vr_burnfx_test`'s whole field passes its bounds. Not measured: the GPU with
+    LTO, stereo, the Quest 3.
+  - *Tests:* vr_burnfx_test 20/0 (and -glescompat 20/0), vr_grass_burn_test 20/0 (it turns the glow off: its burns
+    are measured the next frame), vr_moss_test 38/0, vr_amb_webs_test 36/0.
+
 ## yardmaps: the tutorial's lesson 3 in the order jump, mantle, climb; debris sounds as what broke (branch agent/yardmaps, 2026-12-13)
 
 His notes vrtutorial_2026-12-12_22-43-15 and vrdestruct_2026-12-12_20-58-26. (s3 and s4, the yard's textures and the
@@ -7112,6 +7164,98 @@ melee practice map, are in the sections that follow.)
 - **Left:** `wswamp2_*` (mossy stone blocks) reads as dirt by its name, for carving and so for sound (5 doors); `cop*`
   and `wmet*` have no destruction material (they carve at 1x) but sound metal by touch. Not changed: both would change
   how those walls carve.
+
+## yardmaps s3: the Destruction Yard in Quake's own textures; id's textures filled in by name, none shipped in the map (branch agent/yardmaps, 2026-12-13)
+
+His note vrdestruct_2026-12-12_23-47-09 ("replace most of these textures with the Quake ones that match ... only keep
+the custom textures for specific ones that don't have a Quake equivalent") and his answer A ("we should be looking at a
+way of avoiding this, perhaps by loading the textures by name during map load time").
+
+- **The textures** (make_vrdestruct_map.py's names at its top): 17 of the yard's 21 are id's now, all from the
+  shareware's pak0 (start, e1m1 to e1m6); ours stay for the concrete, the wooden double door and the sky's name.
+
+| was | now | where | breaks as | pieces and rubble sound |
+|---|---|---|---|---|
+| qd_brickred | city2_1 | the store's walls | brick (its name) | brick |
+| qd_stonewall | wiz1_4 | the chapel's walls | stone (its mark) | stone |
+| qd_stonetile | afloor3_1 | the chapel's floor over the cellar | stone (its mark) | stone |
+| qd_stonetrim | church1_2 | its trim and columns | stone (its name) | stone |
+| qd_concrete | kept | the bunker's walls: kept (id has no concrete) | stone (its name) | stone |
+| qd_concretefl | kept | the bunker's floor: kept | stone (its name) | stone |
+| qd_metalpanel | mmetal1_2 | steel panels | metal (its name) | metal |
+| qd_metaltrim | metal5_1 | steel trim, the lamps' cages | metal (its name) | metal |
+| qd_metalcorr | wizmet1_3 | the container's ribbed sides | metal (its name) | metal |
+| qd_metalfloor | metal2_6 | steel floors | metal (its name) | metal |
+| qd_metaldoor | edoor01_1 | the bunker's locked door | metal (its mark) | metal |
+| qd_metallight | light1_5 | the lamps' glass | unknown: 1x craters | metal |
+| qd_woodplank | wood1_1 | the shelter's boards, the bridge | wood (its name) | wood |
+| qd_woodbeam | wizwood1_5 | timbers | wood (its name) | wood |
+| qd_woodshingle | woodflr1_4 | the shelter's roof | wood (its name) | wood |
+| qd_wooddoor | kept | the store's double door: kept (id's wooden doors are arched pictures of a whole doorway, 128 x 192: none fits a 64 x 128 leaf) | wood (its name) | wood |
+| qd_rockcliff | rock1_2 | the cliffs, the outcrop, boulders | rock (its name) | stone |
+| qd_grass | ground1_6 | the ground | dirt (its name) | dirt |
+| qd_dirtpath | ground1_2 | the paths, the stream's banks | dirt (its name) | dirt |
+| *qd_water | *water0 | the stream | - | - |
+| sky_qd | kept | the sky's faces (the sky box qvrday is drawn): kept | - | - |
+
+  Every material's spot still carves with its own inside (vrdestruct_test.sh's table: brick, stone, concrete, metal,
+  wood, rock, dirt), both doors' pieces sound as wood and metal. Three marks in geomod_textures.txt make id's names read
+  right: `wiz1_4` and `afloor3_1` stone, `edoor01_1` metal (these hold in id's maps too: their craters there are
+  stone's and metal's size now, not the unknown's 1x). Grass grows on ground1_6 and ground1_2 as it did on ours.
+- **No pixels of id's in the file.** `Misc/quakevr/maps/bsp_strip_textures.py <map.bsp>` zeroes the pixels of every
+  texture that is not in our own WADs and sets its miptex's offsets to 0: the name and the size stay. Nothing else of
+  the file moves (no new .lit, .lux or vis; the zeroes pack to nothing). The yard's generator runs it after the compile.
+- **The game fills them in** (`Quake/vr/vr_maptex.cpp`, called by Mod_LoadTextures for a miptex whose offset is 0):
+  the name and size are looked up in the maps the game can load (the "maps" list: id1's pak0 and pak1, the rerelease's,
+  a mounted mission pack's or mod's, our own maps that still carry them), one map's texture directory at a time until
+  found, remembered for the session; the pixels are read from that map's file. Not found: a plain two-tone check and
+  one console line a map. `vr_maptex` prints the count. The yard: 17 filled, 0 missing, 8 to 10 ms (47 maps'
+  directories read the first time; a second map of the session finds them known).
+- **What was checked.** The same pictures: the yard from 8 places with the stripped file and with the embedded one
+  differ in 0.030% of the pixels; two runs of the same stripped file differ in 0.024% (flames, grass). Everything
+  after the fill sees the pixels in the model as before: the uploads, fullbrights, replacements by name (HD, PBR:
+  `textures/<name>`), the made normal maps, the rubble's and door pieces' skins (the test's craters, insides and doors
+  pass on the stripped file). Prelit maps keep their .lit. A dedicated server never asks (it uploads nothing). A map's
+  checksum in multiplayer is its file's, the same for everyone; a player whose Quake lacks a texture sees a check
+  where others see the picture, nothing else differs.
+- **Not checked: the Quest 3** (no headset in this task). The code is the same there; a Quest install with only the
+  shareware pak0 has all 17 (the tool's report says where each one is).
+- **The release's shipped cache** (Misc/release/make_shipped_cache.py) is made by running the maps on the release
+  machine: the yard's entries are then made from id's textures there, as vrstart's are today.
+- **Which shipped maps could follow** (the tool's `--dry` report). None today by the mechanical step alone: each uses
+  textures a shareware install does not have, and vrstart and vrtrailer four of Dissolution of Eternity's:
+
+```
+vrstart.bsp: 4 textures of ours kept, 27 of id's
+  in the shareware's pak0 (every install): 11
+  only in the full game's pak1: 12: *04awater1 azfloor1_1 ground1_5 ground1_8 rock3_2 rock3_8 rock5_2 tlight03 wall14_5 wgrass1_1 wizwood1_2 wood1_7
+  only in rogue: 4: cliff2_1 grass1_1 rock5_1 wood1_3
+vrtutorial.bsp: 6 textures of ours kept, 40 of id's
+  in the shareware's pak0 (every install): 28
+  only in the full game's pak1: 11: afloor1_8 city4_2 key01_1 light3_3 metflor2_1 sfloor4_1 sfloor4_4 tech06_1 tech06_2 tech08_2 tech14_1
+  only in hipnotic: 1: tech10_2
+vrcalibration.bsp: 3 textures of ours kept, 13 of id's
+  in the shareware's pak0 (every install): 8
+  only in the full game's pak1: 5: ceil1_1 light3_3 sfloor4_1 tech08_2 tech14_1
+vrteleporters.bsp: 2 textures of ours kept, 10 of id's
+  in the shareware's pak0 (every install): 9
+  only in the full game's pak1: 1: tech06_1
+vrtrailer.bsp: 2 textures of ours kept, 19 of id's
+  in the shareware's pak0 (every install): 6
+  only in the full game's pak1: 9: *04awater1 ground1_5 ground1_8 rock3_2 rock3_8 rock5_2 wall14_5 wgrass1_1 wood1_7
+  only in rogue: 4: cliff2_1 grass1_1 rock5_1 wood1_3
+vrarena.bsp: 2 textures of ours kept, 17 of id's
+  in the shareware's pak0 (every install): 14
+  only in the full game's pak1: 3: ceil1_1 light3_3 tech14_1
+```
+
+  They work on this machine only because vrstart.bsp and vrtrailer.bsp themselves still carry those pictures (the
+  loader reads our own maps too). To convert them, their generators' texture lists must first move to pak0's (a look
+  change, not a mechanical one): BACKLOG.md section 8.
+- **Tests:** `Misc/quakevr/maptex_test.sh` 6/0 (the yard all filled; a stripped copy of vrtrailer with one name no
+  map has: said once, a check drawn, it runs), vrdestruct_test.sh 29/0 (one new check: 17 filled, 0 missing), the
+  compile's hole test 0 of a million rays.
+- **Pictures** (8 places each, one sheet): `review/yardmaps/s3_yard_before.png`, `s3_yard_after.png`.
 ## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
 
 His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for
@@ -7412,6 +7556,45 @@ changelevel, and all but one dead on arrival.
 - **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
   left, the fourth before the start (the places two right and two left are over the water).
 
+## drilldecal: the bored spheres a radius apart again, thin walls give in flat play; the suites drillburn left (branch agent/drilldecal, 2026-12-13)
+
+Follows "drillburn" (above); his words there: "it should make the same amount of holes with the same size".
+
+- **s0, drillburn cleared for shipping.** The suites its worker did not run, on drillburn's commit merged with origin/next
+  (fda1ee169c): geomod_test 12/2 (origin/next's two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0, geomoddoors 23/0,
+  geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace 2/0, vrdestruct
+  28/0, carveislands 7/0, mp_geomod 40/0, mp_geomodjoin 21/0, flat vr_burnfx_test 20/0; the seat suites: bind 14/0,
+  blood 18/0, gesture 24/0 and 10/0, local 206/0, look 19/0, maps 225/0, menu 52/0, menupad 14/0, mixed 110/0, opts 45/0,
+  padlabels 4/0, play 63/0, render 371/0, split21 6/0, view 28/0, seatviews 207/0, agarms_seat 4/0; seat_sync 54/6 and
+  ao_seat 41/2 are origin/next's (spawnspread's and this file's line "ao_seat_test's 2 failures": the same cases).
+- **Boring on, checked by a test, found two faults of the hold; both fixed.**
+  - *A third fewer holes a metre.* drillburn put the sphere up to half its radius past the wall's face, as far as the
+    tip was pushed in. A hand pushes the bit its whole length (10.6 units; flat play 22) into the wall while the hold's
+    time runs, so every sphere sat 9 units in: 28 units apart for the radius' 18, 1.11 a metre for 1.75, the necks
+    between them narrower (measured: `vr_drill_test through` on that code). The sphere's centre is now the place on the
+    face the bit's line meets (vr_drill.cpp `grind`): its bottom a radius on, the next sphere there, whatever the push;
+    as a bit pushed in at a hand's pace bored before the hold. 18.1 to 20.5 apart (a hole's bottom is ragged), 1.6 to
+    1.73 a metre.
+  - *A thin wall never gave in flat play.* The bit's line was traced from the bit's back; flat play lets the drill 22
+    units into a wall (`vr_drill_flat_penetrate`), so through a wall thinner than 11 the bit's back came out the far
+    side, the line met nothing, the hold was lost every frame: no hole (the yard's shelter roof, 8 thick). Before the
+    hold the wall gave at first touch, so it never came to that. The line now falls back to the hand's when the bit's
+    back meets nothing (the server's `grind`, and the drawn bit's in vr_drillfx.cpp, which builds the strain).
+- **The test:** `drill_test.sh <agent> through` (`vr_drill_test through start <thick|thin|corner|floor|ceiling> <push>`,
+  `through check <spheres>`): the bit is put on a line from the eye (`drill::Stats::lineOn`: the real trigger, hold and
+  carve; only the hand's place is the test's), its tip pressed 0, 10 or 22 units in, and bored on to the line's end:
+  e1m1's start, a wall 102 thick along the line with a room behind, bored right through (6 spheres), a corner of a
+  wall 38 thick (2), the ceiling (4) and the floor (4), each four spheres in; the
+  destruction yard: the shelter's plank wall 14 thick (1), its corner (1), its roof 8 thick pushed 22 in (1), the ground
+  (4). Each: none refused; every sphere's centre on the line and open; the line clear from the eye into the last sphere
+  (no closed pocket); 0.75 of the radius off the line open at every sphere (the size); the spheres 15 to 21 apart and
+  within a tenth of 1.75 a metre; and no ray of 128 from each of five points down the hole stops within 96 units on
+  something undrawn (no gap: `geomod::craterGaps`, the geomod self-test's backing check; the yard's own cliffs have
+  undrawn slivers far off, not counted). 16 verdicts, all pass.
+  - An outer wall is bedrock past its 16 units: the bit bores the 16 and then grinds for ever on the bedrock, a sphere
+    "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
+- **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
+  geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
 ## rigsplit: Sword, Axe and Hammer apart; the guard in the Ready key (branch agent/rigsplit, 2026-12-13)
 
 Part s1 of brief_rigposes.md (his words: "what you place is what you get"). Reference: RIGSTUDIO.md, "Sword, Axe,
@@ -7591,3 +7774,34 @@ tunables_test 15/0; settings_page_test 23/0; judo_test 16/0; the seat suites (18
 seat_maps_test 171/1 (case 2: a crash at e1m1's load in `water::makeMesh` on a pool thread, vr_water.cpp:1883, nothing
 of the limb grabs') and seat_sync_test 54/6 (seat 1's shot at seat 2 not fired, "shells 17 -> 17"; the copy's climb
 step). See the report for which of these origin/next has.
+## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
+
+seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the
+test (Quake/vr/vr_seatsync.cpp); no game code changed.
+
+- **wounds, woundmatch: "seat 1's shot hit seat 2".** The shot was fired (`vr_debug_shots 1`: six pellets, "0 on
+  player"; the shells stay 17 either way: the pellets come out of the loaded gun, not the pouch). The test put seat 2
+  112 units ahead of seat 1 and had seat 1 look level. On e1m1 seat 2's floor there is 4 units lower (origins 72.03 and
+  67.94), and a player's box is 26 over his origin: its top, his crown, is at 93.94 and seat 1's eyes are at 94.03. The
+  crosshair's ray went 0.09 units over his head onto the far wall; a flat player's guns point at what the crosshair is
+  on, so the pellets left the hand 4.4 units right of the eye, near level, and passed his ear (a line traced a unit
+  lower meets his box, two lower his model). A player who aims over another's head misses him: right. The test now aims:
+  `lookAtChest` turns seat 1's view onto seat 2's chest (three quarters up his box, 6 degrees down here) when the
+  shotguns come into the hands, 36 frames before the shot. Health 100 -> 64, the 2026-11-30 log's number.
+  Which commit moved the ray by that tenth of a unit was not searched (4300 commits since the last kept passing log,
+  each step a full rebuild).
+- **rope: "seat 2's copy of seat 1 climbs smoothly".** The check sampled each body entity's origin, which is its pelvis
+  bone (avatar::pose), and held the copy's steps to the server's line. The climber's own pelvis doesn't follow that
+  line: flat hand over hand, the lower hand stretches to 14 units under his eyes and takes the trunk a unit down and
+  back with it; when it lets go and reaches up the trunk is back in two frames (every 16 frames at this speed). In
+  seat 1's own body, as he draws it, that is 0.99 off the mean step (0.54 when the test was written, the climb then
+  1.4 units a frame, now 0.98); seat 2's copy has 0.94: the same motion. The copy is now held to his own body's step,
+  frame by frame: at most `ropeStepApart` (0.3) apart; measured 0.18. splitsync's fault (the copy stepping up the rope,
+  0.7 to 3.1 a frame against his own body's even climb) is over 1 by this measure, so the check is the stricter one for
+  what it is about (what the other player sees = what he does).
+- **Left, for the avatar's owner:** the trunk's snap back at each hand change on a rope (about a unit in two frames,
+  flat hand over hand, his own body and every copy of it) is a pose matter in vr_avatar.cpp / vr_avatar_climb.cpp;
+  not touched here.
+- **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
+  rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
+  other seat suites and the release compiles are as they were (seat_play_test run as a smoke).

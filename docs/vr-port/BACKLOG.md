@@ -220,6 +220,14 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
   nailgun and multi rocket launcher (archive/ROUND21.md; ask whether they still show); body skins' wrist texel density (needs
   his repaint at a higher resolution).
 
+- **The other shipped maps without id's pictures** (yardmaps s3, 2026-12-13; ROUND28 "yardmaps s3", MAPPING.md "id's
+  textures by name"): the loader and the tool are in and the yard ships so. vrstart, vrtutorial, vrcalibration,
+  vrteleporters, vrtrailer and vrarena each use textures a shareware install lacks (pak1's; vrstart and vrtrailer four
+  of Dissolution of Eternity's: cliff2_1, grass1_1, rock5_1, wood1_3). Per map: move its generator's texture list to
+  pak0's names (`bsp_strip_textures.py --dry` lists the ones to replace), recompile, compare pictures, strip. Once all
+  are stripped, no map of ours carries id's pixels and a texture missing from a player's Quake is a check for him.
+  Also to decide then: whether the loader should prefer id1's maps over a mod's with the same texture name.
+
 ## 9. Refactors (1.1 is out: now due)
 
 1. Formatting: clang-format (Zancle configs) on first-party code, `// clang-format off/on` round hand-aligned tables,
