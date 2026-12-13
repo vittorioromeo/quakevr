@@ -31,6 +31,7 @@
 #include "vr_held.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_testkit.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "tunables/vr_tunables_moss.hpp"
 #include "tunables/vr_tunables_amb.hpp"
@@ -804,7 +805,8 @@ void testFrame()
             {
                 return;
             }
-            check(t.peak > 0.9f && t.voices <= FRONTS && s.puffs < 150 && s.embers < 200,
+            check(t.peak > 0.9f && t.voices <= FRONTS &&
+                      static_cast<float>(s.puffs) < 150.f * za::max(1.f, vr_burnfx_smoke.value) && s.embers < 200,
                   va("a whole field burning: level %.2f, %d voices, %d puffs, %d embers, out after %.1f s, %.3f ms a frame "
                      "at most",
                      t.peak,
