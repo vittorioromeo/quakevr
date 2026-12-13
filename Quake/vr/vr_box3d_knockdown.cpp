@@ -548,9 +548,22 @@ namespace
 // getting up (ragdollGetUp), its body rises through its get-up and is handed back standing.
 
 // Whether `ent`'s kind is driven alive (vr_ragdoll_active, its class's).
+// (A grab-only kind, ActiveClass::grabOnly: only as a hand takes it by a limb, ragdollLimbTaking, and on the ragdoll
+// whose stagger that grab began, limbAlive.)
 [[nodiscard]] bool activeLiving(edict_t* ent)
 {
-    return vr_ragdoll_active.value != 0.f && ent && !ent->free && ent->v.health > 0.f && activeClassOf(ent) != nullptr;
+    if (vr_ragdoll_active.value == 0.f || !ent || ent->free || ent->v.health <= 0.f)
+    {
+        return false;
+    }
+    const ActiveClass* c = limbClassOf(ent);
+    if (!c || !c->grabOnly)
+    {
+        return c != nullptr;
+    }
+    const int            num = NUM_FOR_EDICT(ent);
+    const RagdollBodies* r   = world ? ragdollOf(num) : nullptr;
+    return world && (world->limbTaking == num || (r && r->limbAlive));
 }
 
 // The drive begun on `r` (a living one's ragdoll), its clip's model where `ent` stands now.
@@ -819,6 +832,32 @@ bool ragdollCanStagger(edict_t* ent)
     // (Not wading: its body would float on as it staggers. A shove there is the knockdown's chance alone.)
     return world && vr_ragdoll_active_stagger.value != 0.f && activeLiving(ent) && canRagdoll(ent) &&
            !liquidAt(vec(ent->v.origin));
+}
+
+bool ragdollCanLimbGrab(edict_t* ent)
+{
+    if (!world || vr_ragdoll_active.value == 0.f || vr_ragdoll_active_stagger.value == 0.f || !ent || ent->free ||
+        ent->v.health <= 0.f || !canRagdoll(ent) || liquidAt(vec(ent->v.origin)))
+    {
+        return false;
+    }
+    const ActiveClass* c = limbClassOf(ent);
+    // (A grab-only kind in the air, a fiend's leap: not taken so; the standing hold's, as before.)
+    return c && (!c->grabOnly || (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0);
+}
+
+bool ragdollLimbThrashes(edict_t* ent)
+{
+    const ActiveClass* c = ent && !ent->free ? limbClassOf(ent) : nullptr;
+    return c && c->thrashes;
+}
+
+void ragdollLimbTaking(edict_t* ent)
+{
+    if (world)
+    {
+        world->limbTaking = ent ? NUM_FOR_EDICT(ent) : 0;
+    }
 }
 
 bool ragdollCanDrown(edict_t* ent)
@@ -1128,6 +1167,8 @@ namespace
 // ragdollRestagger's.
 void staggerBegin(RagdollBodies& r, edict_t* ent, const glm::vec3& dir, float push, float balance, float travel, float recoverAt, bool sure)
 {
+    const ActiveClass* ac = limbClassOf(ent);
+    r.limbAlive           = ac && ac->grabOnly;
     beginLiving(r, ent);
     ragactive::StaggerInfo si;
     si.dir       = dir;
@@ -1138,6 +1179,7 @@ void staggerBegin(RagdollBodies& r, edict_t* ent, const glm::vec3& dir, float pu
     si.recoverAt = recoverAt;
     si.sure      = sure;
     si.pace      = r.staggerPace;
+    si.hunch     = ac ? ac->hunch : 0.f;
     // Its stance: its standing frame (the classes' first: stand1), its weight over its feet (its pain's frames may be a
     // fall: the grunt's painb); its body made in the frame it was in (its pain's first: the flinch) goes back to it.
     si.first = si.last = 0;
@@ -1443,10 +1485,16 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
     RagdollBodies&    r = *rp;
     ragactive::State& a = r.active;
     // A loaded game's: its ragdoll made again, its stagger never begun on it (the QC begins it again).
-    if (!a.on && !a.stagger.on && a.stagger.outcome == ragactive::Outcome::Going && a.stagger.decided < 0.0 &&
-        ragdollCanStagger(ent))
+    // (A grab-only kind's was a limb grab's: the QC asks this only of one that staggers, and nothing else begins its.)
+    if (!a.on && !a.stagger.on && a.stagger.outcome == ragactive::Outcome::Going && a.stagger.decided < 0.0)
     {
-        return 3;
+        const ActiveClass* ac = limbClassOf(ent);
+        r.limbAlive           = r.limbAlive || (ac && ac->grabOnly);
+        if (ragdollCanStagger(ent))
+        {
+            return 3;
+        }
+        r.limbAlive = false;
     }
     if (!a.on || !a.stagger.on || a.stagger.outcome == ragactive::Outcome::Fell)
     {
@@ -2366,7 +2414,9 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     // its get-up's frames from the chosen one (its own fall-and-rise on to its end, or a death backwards to its first),
     // after a moment pulled into it (longer the more its pelvis must turn and the farther the place).
     const int chosen = which == 2 ? frameB : frameA;
-    if (vr_ragdoll_active_getup.value != 0.f && activeLiving(ent) && !activeClassOf(ent)->blendsUp && !anywhere &&
+    // (A grab-only kind's get-up is the blended one, as after any other knockdown of its.)
+    const ActiveClass* riser = activeClassOf(ent);
+    if (vr_ragdoll_active_getup.value != 0.f && riser && activeLiving(ent) && !riser->blendsUp && !anywhere &&
         !liquidAt(from) && r->riseLapses < riseLapsesMost)
     {
         const int last = getupEnd(rig, chosen, 12, ragdoll::deathProgress(rig, chosen) >= 0.f);

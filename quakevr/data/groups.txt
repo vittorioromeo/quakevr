@@ -533,11 +533,11 @@ group demon // Fiends
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
-    raggrab "0"
-    raggrab_weight "1"
-    raggrab_balance "0.5"
-    raggrab_recover "1"
-    raggrab_free "1"
+    raggrab "1"
+    raggrab_weight "3"
+    raggrab_balance "0.95"
+    raggrab_recover "3"
+    raggrab_free "0.3"
 }
 
 group shambler // Shamblers

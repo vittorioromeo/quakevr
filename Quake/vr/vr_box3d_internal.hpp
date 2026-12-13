@@ -462,6 +462,7 @@ struct RagdollBodies
     za::Array<b3JointId, ragdoll::maxBones> joints{};
     float                                   jointFriction{0.f}, jointStiffness{0.f};
     double staggerStuck{-1.0}; // a recovered stagger with no room to stand since (it falls after a while)
+    bool   limbAlive{false};   // a grab-only kind's (ActiveClass::grabOnly), its limb grab's stagger begun on it
     float  staggerPace{1.f};   // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
     float  risePace{1.f};      // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).
@@ -898,7 +899,8 @@ struct World
         bool settled{false}; // put at its death's last frame, once (settleCorpses: left still mid-death)
     };
     za::Vector<CorpseWatch> corpseWatch;
-    bool                    corpseFrameSaid{false}; // settleCorpses said its first in this world (the rest: developer)
+    int  limbTaking{0};          // the edict a hand is taking by a limb in this call (ragdollLimbTaking), 0: none
+    bool corpseFrameSaid{false}; // settleCorpses said its first in this world (the rest: developer)
     // By edict: a monster's (live or dying) last three places its origin changed to, and when (watchCorpses; its own
     // motion: ownMotion), and its velocity the frame before (what the frame's knock added to it); n how many are known.
     struct MonsterMotion
@@ -1672,8 +1674,18 @@ struct ActiveClass
     // Its get-up blended from the floor, never risen with its body (the stone golem's: its body lagged its death
     // backwards by 30 units or lost it, 2026-10-23); its stagger and fall still active.
     bool blendsUp{false};
+    // Driven alive only while a hand holds it by a limb (foerigs; vr_foegrab.cpp limbGrab: the stagger that grab
+    // begins, and its fall): its death, its get-up and every other stagger, fall and reaction are as they are for a
+    // kind that is not listed (limp; the blended get-up). activeClassOf never gives one; limbClassOf does.
+    bool grabOnly{false};
+    // deg: a hunched body's own stance (ragactive StaggerInfo::hunch), taken out of its stagger's lean; 0: upright.
+    float hunch{0.f};
+    // Held by a limb, its shove-off is a thrash (vr_foegrab.cpp shoveOffPose: a beast's, no shove keys: its body
+    // shaken from side to side through the wind-up, then both claws thrown at its holder).
+    bool thrashes{false};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
+[[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too
 [[nodiscard]] bool               activeClassNamed(const char* classname);
 [[nodiscard]] int                ragdollCount();
 [[nodiscard]] bool               wantsRagdoll(edict_t* ent, int num);

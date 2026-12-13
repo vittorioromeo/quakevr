@@ -487,6 +487,7 @@ struct Stagger
     float     ledGive{0.f};  // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
     float     lean{0.f}, leanMost{0.f}; // deg: its middle over its feet now, at most
     float leanOwn{-1.f};  // deg: as its stagger began (its stance's own: an armed grunt's hunch reads 15); < 0 not yet
+    float hunch{0.f};     // StaggerInfo::hunch's tangent (0: an upright body)
     float over{-1.f};     // s after the drive began: leaning past its limit since (-1: not)
     float farSince{-1.f}; // ... past twice it since
     float sag{1.f};       // its pelvis's height over the floor now over `overFloor`, as it stood (its lowest)
@@ -1114,6 +1115,9 @@ struct StaggerInfo
     float     time{-1.f}; // s: its carry slows to none over this (a ledge's: from its first speed); else by its travel
     bool      ledge{false}; // a backpedal over a ledge (ragdollBackpedal): its steps as many as its way takes
     float pace{1.f}; // an elite's (QC ragdollpace): its carry and its time divided by this, its settle too (not a ledge's)
+    // deg: a hunched body's own stance (the fiend's: its middle stands this far ahead of its hind feet at rest): taken
+    // out of its lean (staggerBase), which is then its middle's way off where it stands at rest. 0: an upright body.
+    float hunch{0.f};
     float speed{1.f}; // its first speed and its carry this many times, over the same time (kickhit: the flat kick's 1.25)
     // Where its box stood as its ragdoll was made (m: its box's floor; -1e30 unknown) and the floor's height below a
     // point (activeFloorBelow): a monster held on a lip by its box's edge, both feet over a floor up to a stair lower,

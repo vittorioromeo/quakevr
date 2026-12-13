@@ -84,6 +84,12 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            that shorter pull (no "pulled off") and goes over to the 0.7 m one; a knight and an ogre stand the 0.7 m
            pull, a death knight a 0.6 m jerk in 0.15 s; a grunt led slowly (0.7 m in 1.4 s) and one pulled 0.3 m is
            not "pulled off its feet".
+  fiend    (foerigs: the fiend, held by a limb only: nothing else of its is an active ragdoll) taken by the chest, the
+           knight case's firm pull: a limb grab, it stands (very heavy) and recovers when let go; at a fifth of its
+           health the same pull takes it over, and let go it gets up by the blended get-up (no "rises through"), afoot
+           again; both hands on its arms: held by 2 hands; killed
+           with no hand on it: its death is not an active one ("active death" never printed), as before.
+           Its kindlook, kindsave, kindkill and shove (a thrash, 1.2 s held) run with the other kinds' cases.
   still    (foeshove4) at the defaults a grunt, an enforcer and an armed knight held 3 times each in a still hand and
            in a slightly moving one (3 cm about): never "pulled off", never over before its time: each shoves at its
            time and stands.
@@ -104,23 +110,27 @@ AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
 CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
-                         "zombieheld", "minithigh", "kindlook"]
+                         "zombieheld", "minithigh", "kindlook", "fiend"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
 SCRATCH = os.path.join(TREE, "scratch")
 GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "5"))
 
 
+FIEND = "monster_demon1"
+DIST = {FIEND: 44}  # (units ahead: a fiend's head is 33 units ahead of its origin)
+
+
 def pre(mon=GRUNT, notarget=True, extra=""):
     return ("sv_random_seed 7;map vrtesthall;wait60;setpos -300 0 24 0 0 0;wait5;noclip 0;wait10;god;" + ("notarget;" if notarget else "") +
             "developer 1;vr_foegrab_debug 1;vr_knockdown_debug 1;vr_debug_ragdoll 1;vr_foegrab_leniency 8;" +
-            (f"vr_test_spawn_facing 1;vr_physics_spawn {mon} 36;wait40" if isinstance(mon, str) else
+            (f"vr_test_spawn_facing 1;vr_physics_spawn {mon} {DIST.get(mon, 36)};wait40" if isinstance(mon, str) else
              f"vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait40") + (";" + extra if extra else ""))
 
 
 TALLY = qvrtest.Tally("raggrab")
 verdict = TALLY.check
 FILTER = ("foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|MARK|rror|CRASH|"
-          "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:")
+          "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:|drive:|active death")
 
 NEAR = -1.15
 ARM = (0.2, 0.82, -1.2)     # its left arm (on your right), at its elbow
@@ -129,6 +139,10 @@ SHIN2 = (-0.08, 0.38, -1.2)
 TORSO = (0.09, 0.78, NEAR)
 TORSO2 = (-0.09, 0.78, NEAR)
 REST = (-0.35, 0.5, -0.3)  # a hand kept away
+# (foerigs) A fiend 44 units ahead: its chest's top, its left upper arm (on your right), its right one.
+FIEND_CHEST = (0.0, 0.57, -1.2)
+FIEND_ARM = (0.50, 0.52, -0.99)
+FIEND_ARM2 = (-0.50, 0.40, -1.05)
 
 
 def run(name, script, timeout=300):
@@ -451,7 +465,10 @@ def case_drag():
 
 # (foeshove s0) The kinds foelimbs s2 added: (vr_test_spawn's number or a class to spawn, its class, where its belly is).
 KINDS = {"zombie": (2, "monster_zombie", TORSO), "mummy": ("monster_mummy", "monster_mummy", TORSO),
-         "ogre": (1, "monster_ogre", TORSO), "miniboss": ("ad_monster_justice", "monster_justice", (0.09, 1.1, NEAR))}
+         "ogre": (1, "monster_ogre", TORSO), "miniboss": ("ad_monster_justice", "monster_justice", (0.09, 1.1, NEAR)),
+         "fiend": (FIEND, FIEND, FIEND_CHEST)}
+if os.environ.get("RAGGRAB_KINDS"):  # (only these kinds' kindlook, kindsave, kindkill: a comma list)
+    KINDS = {k: v for k, v in KINDS.items() if k in os.environ["RAGGRAB_KINDS"].split(",")}
 GIB_ONLY = ("zombie", "mummy")  # (these die only by gibbing)
 
 
@@ -611,7 +628,8 @@ SHOVERS = {"grunt": ("monster_army", "monster_army", ARM, True), "enforcer": ("m
            "deathguard": ("ad_monster_dguard", "monster_knight", TORSO, True),
            "crossbowknight": ("ad_monster_dcrossbow", "monster_knight", TORSO, True),
            "zombie": (2, "monster_zombie", TORSO, False), "mummy": ("monster_mummy", "monster_mummy", TORSO, False),
-           "ogre": (1, "monster_ogre", TORSO, False), "miniboss": ("ad_monster_justice", "monster_justice", (0.09, 1.1, NEAR), False)}
+           "ogre": (1, "monster_ogre", TORSO, False), "miniboss": ("ad_monster_justice", "monster_justice", (0.09, 1.1, NEAR), False),
+           "fiend": (FIEND, FIEND, FIEND_ARM, False)}
 
 
 ENFORCER = "monster_enforcer"  # (it stands held still in the mock's rigid hand, where a grunt goes over by itself)
@@ -832,6 +850,52 @@ def case_still():
                     verdict(False, f"{kind} in a {how} hand (seed {seed}): pulled off its feet by a hand that did not pull")
 
 
+def case_fiend():
+    """(foerigs) The fiend's own cases; its kindlook, kindsave, kindkill and shove are the kinds' (KINDS, SHOVERS)."""
+    # the firm pull, healthy: it stands and recovers
+    cls, flat, st = led(FIEND, "fiend_pull", hold=FIEND_CHEST)
+    fell = bool(re.search(r"stagger: \d+ fell", flat))
+    up = "it recovers" in flat or bool(re.search(r"stagger: \d+ recovered", flat))
+    back = "recovers from its stagger" in flat
+    verdict(cls == FIEND and not fell and up and back and not bad(flat),
+            f"fiend, the knight case's pull: taken {cls}, fell {fell}, recovered {up}, back in its animation {back} (led {st:.1f} units)")
+    # at a fifth of its health: over, then up by the blended get-up
+    keys = [at(0, "main", FIEND_CHEST), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", FIEND_CHEST),
+            at(1.2, "main", add(FIEND_CHEST, (0.7, 0.0, 0.0))), (2.2, "cmd -grabmain")] + named(2.4, "down") + named(9.5, "end")
+    flat = play("fiend_hurt", FIEND, keys, wait=720, extra=";vr_foegrab_hurt 0.2;wait5")
+    cls, num = taken(flat)
+    r = resist(flat)
+    fell = bool(re.search(r"stagger: \d+ fell", flat))
+    active_up = "rises through its get-up" in flat or "rises through frames" in flat
+    end = marks(flat).get("end", "")
+    afoot = "vr_ragdoll_list: 0 ragdolls" in end
+    verdict(cls == FIEND and 0.45 <= r <= 0.6 and fell and not active_up and afoot and not bad(flat),
+            f"fiend at a fifth of its health, the same pull: its resistance {r:.2f}, fell {fell}, its get-up an active one "
+            f"{active_up} (the blended one, as after any knockdown of its), afoot again {afoot}")
+    # both hands on its arms
+    keys = [at(0, "main", FIEND_ARM), at(0, "off", FIEND_ARM2), (0.3, "cmd +grabmain"), (0.35, "cmd +graboff")] + named(0.9, "held") + \
+           [(1.0, "cmd -graboff"), (1.05, "cmd -grabmain")] + named(3.0, "end")
+    flat = play("fiend_2h", FIEND, keys, wait=260)
+    cls, num = taken(flat)
+    hands = most_hands(flat)
+    back = "recovers from its stagger" in flat
+    verdict(cls == FIEND and hands == 2 and back and not bad(flat),
+            f"fiend, both hands on its arms: taken {cls}, held by {hands} hands, let go: back in its animation {back}")
+    # killed with no hand on it: no active death (nothing of its but the limb grab is driven); an ogre's is one
+    drives = {}
+    for kind, mon in (("fiend", FIEND), ("ogre", 1)):
+        keys = [at(0, "main", REST), at(0, "off", REST), (0.5, "cmd vr_test_kill 1")] + named(0.75, "dying") + named(3.0, "end")
+        flat = play("fiend_death_" + kind, mon, keys, wait=260)
+        # (the log's "ragdoll: N active death ..." line, and vr_ragdoll_list's "drive:" of its corpse at the end)
+        last = re.findall(r"drive: (\w+)", flat)
+        drives[kind] = (bool(re.search(r"ragdoll: \d+ active death", flat)), last[-1] if last else "no ragdoll",
+                        "limb grab" in flat or bad(flat))
+    verdict(not drives["fiend"][0] and drives["fiend"][1] == "none" and drives["ogre"][0] and not drives["fiend"][2] and
+            not drives["ogre"][2],
+            f"fiend killed with no hand on it: an active death {drives['fiend'][0]}, its corpse's drive: {drives['fiend'][1]} "
+            f"(limp, as before); an ogre's the same way: an active death {drives['ogre'][0]}, drive: {drives['ogre'][1]}")
+
+
 def case_shoveoff():
     flat = shove_play("shoveoff", GRUNT, TORSO, extra=";vr_foegrab_shoveoff 0")
     cls, num = taken(flat)
@@ -851,5 +915,5 @@ for c in CASES:
      "kindlook": case_kindlook, "zombie": case_zombie, "ogre": case_ogre, "hurt": case_hurt, "slip": case_slip, "yank": case_yank, "slipfar": case_slipfar, "drag": case_drag, "arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
      "knight": case_knight, "free": case_free, "off": case_off, "save": case_save, "pain": case_pain,
      "kindsave": case_kindsave, "kindkill": case_kindkill, "zombielife": case_zombielife,
-     "zombieheld": case_zombieheld}[c]()
+     "zombieheld": case_zombieheld, "fiend": case_fiend}[c]()
 TALLY.verdict()

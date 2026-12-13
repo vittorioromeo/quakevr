@@ -1280,12 +1280,15 @@ bool limbGrab(edict_t* player, Holder& hd, int h, edict_t* m)
 {
     const Hold& g = hd.holds[h];
     if (vr_foegrab_ragdoll.value == 0.f || hd.carry != Carry::None || !g.active || g.pack || isTrainingDummy(m) ||
-        !mgroups::on(m, mgroups::Param::RagGrab) || !bindings().foegrab.RagGrab || !box3d::ragdollCanStagger(m))
+        !mgroups::on(m, mgroups::Param::RagGrab) || !bindings().foegrab.RagGrab || !box3d::ragdollCanLimbGrab(m))
     {
         return false;
     }
     const LimbGroup lg = limbGroupOf(m);
-    if (foegrabCallQc(bindings().foegrab.RagGrab, player, m, static_cast<float>(h), lg.balance, 0.f) < 1.f)
+    box3d::ragdollLimbTaking(m);
+    const float began = foegrabCallQc(bindings().foegrab.RagGrab, player, m, static_cast<float>(h), lg.balance, 0.f);
+    box3d::ragdollLimbTaking(nullptr);
+    if (began < 1.f)
     {
         if (debug())
         {
@@ -1482,6 +1485,7 @@ struct ShoveOff
     bool      landed{false};
     glm::vec3 at{0.f}; // where the holder was last (units)
     float body{1.f};   // its share of the tell's body motion (shoveBodyKeyed: less the further its keys turn its torso)
+    bool  thrash{false}; // a beast's (box3d::ragdollLimbThrashes): its body shaken through the wind-up (shoveOffPose)
 };
 constexpr int maxShoveOffs = MAX_SCOREBOARD;
 ShoveOff      shoveOffs[maxShoveOffs]; // seat-shared: the server's (the enemies shoving their holders off)
@@ -1538,6 +1542,12 @@ constexpr float shoveBodyIn        = 0.7f;
 // went down on its heels in the wind-up, leaning 42 of its 25 degrees as the push landed.)
 constexpr float shoveBodyKeyed    = 0.6f;
 constexpr float shoveBodyKeyedYaw = 30.f;
+// (foerigs) A beast's thrash (the fiend: no shove keys, and held it neither leaps nor claws: this is what it does, and
+// its sign): through the wind-up its body is shaken from side to side, thrashTurns half-turns of thrashYaw degrees
+// each way (eased in over the first of them, still at the push), on top of the tell's body (drawn back, then thrown
+// in); then both claws thrown at its holder (the own arms' push).
+constexpr float thrashYaw   = 34.f;
+constexpr float thrashTurns = 3.f;
 
 // Its hands and torso `s` seconds into its shove (box3d's LimbShove but for `at`).
 [[nodiscard]] box3d::LimbShove shoveOffPose(const ShoveOff& o, float s)
@@ -1581,6 +1591,11 @@ constexpr float shoveBodyKeyedYaw = 30.f;
     out.byArm         = true;
     out.hand[0]       = d;
     out.hand[1]       = d;
+    if (o.thrash && o.t[0] > 1e-3f && s < o.t[0])
+    {
+        const float x = s / o.t[0];
+        out.yaw       = thrashYaw * za::sin(3.14159265f * thrashTurns * x) * za::clamp(x * thrashTurns, 0.f, 1.f);
+    }
     out.pitch = ownArmsPitch[0] * u0 + (ownArmsPitch[1] - ownArmsPitch[0]) * u1 + (ownArmsPitch[2] - ownArmsPitch[1]) * u2;
     out.pitch = za::clamp(out.pitch + path(shoveBodyPitch), -shoveBodyPitchMost, shoveBodyPitchMost);
     return out;
@@ -1686,10 +1701,12 @@ void shoveOffCheck(int c, edict_t* m)
             o.body   = 1.f - shoveBodyKeyed * za::clamp(za::abs(k.v[agpose::Torso].x) / shoveBodyKeyedYaw, 0.f, 1.f);
         }
     }
+    o.thrash                  = o.kind < 0 && box3d::ragdollLimbThrashes(m);
     shoveOffs[numShoveOffs++] = o;
     if (log)
     {
-        const char* arms = keys < 0
+        const char* arms = o.thrash ? "its own arms: a thrash, its body shaken, then both claws"
+                           : keys < 0
                                ? "its own arms: no armed kind"
                                : va("its own arms: the Shove keys of kind %d, class %d move no hand", keys / 100, keys % 100);
         Con_Printf(
