@@ -1922,11 +1922,21 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
 
 // (foeshove2) A held one shoving its holder off now (Stagger::shoveUntil, renewed by box3d ragdollLimbShove), and how
 // far round from its facing its push goes at most (rad).
-constexpr float    shoveOffArc   = 1.2f;
-constexpr float    shoveOffAside = 0.3f; // (a hand's change sideways or up at most, of its arm's length)
+constexpr float shoveOffArc    = 1.2f;
+constexpr float shoveOffAside  = 0.3f;  // (a hand's change sideways or up at most, of its arm's length)
+constexpr float shoveOffSettle = 0.08f; // s: its body's place with the push (Stagger::shoveOffset) eased out after it
+// (foeshove6) Shoving, it plants itself: its pin (drivePin) and its upright turn (staggerKeepUpright) this many times
+// firmer more, by the shove's weight. Its pin eased for the hold drew its pelvis back 2.4 of the wind-up's 7.6 units
+// in the first 0.25 s and its torso 4 of 15 degrees: nothing to see until the last 0.2 s before the push.
+constexpr float    shoveOffFirm     = 2.f;
+constexpr float    shoveOffBackMost = 0.2f; // m: its body drawn back for the wind-up at most (staggerArms)
 [[nodiscard]] bool staggerShoving(const Stagger& g, const Context& c)
 {
     return g.outcome == Outcome::Going && !g.dying && !g.tug && c.now < g.shoveUntil && g.shoveWeight > 0.f;
+}
+[[nodiscard]] float staggerShoveFirm(const Stagger& g, const Context& c)
+{
+    return staggerShoving(g, c) ? 1.f + shoveOffFirm * za::clamp(g.shoveWeight, 0.f, 1.f) : 1.f;
 }
 
 // Kept upright (as steady as its balance: the shove's pitch of its pelvis worked off), towards its stance.
@@ -1939,7 +1949,7 @@ void staggerKeepUpright(StaggerWork& w, State& s, const Parts& p, const Context&
         turnWhole(p,
                   c,
                   glm::normalize(g.shoveTurn * g.tugTurn * s.turn * pose.rot[0]), // (a shove-off's too: staggerArms)
-                  staggerUpright * (0.5f + 0.5f * g.balance) * s.base,
+                  staggerUpright * (0.5f + 0.5f * g.balance) * s.base * staggerShoveFirm(g, c),
                   staggerUprightMost,
                   1.f);
     }
@@ -1996,6 +2006,13 @@ void staggerTugSway(StaggerWork& w, const Context& c, float t)
 void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, float t)
 {
     Stagger& g = *w.g;
+    // (foeshove5: its body's place with a shove-off's push, eased out once the shove is over, a dying one's too.)
+    const bool shoving = staggerShoving(g, c);
+    if (!shoving)
+    {
+        g.shoveOffset *= za::exp(-c.dt / shoveOffSettle);
+        g.shoveOn = false;
+    }
     if (g.dying)
     {
         return; // (a dying one's arms are his death's: vr_ragactive_death.cpp's flail, a burning one's, a poisoned one's)
@@ -2005,9 +2022,8 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
     const glm::vec3 left  = s.turn * glm::vec3{0.f, 1.f, 0.f};
     // (foeshove2: shoving its holder off. The push's way: level, towards the holder, no further round than
     // shoveOffArc from its facing (its arms don't reach behind it); its upright turned by the keys' torso about it.)
-    const bool shoving = staggerShoving(g, c);
-    glm::vec3  pushWay = s.turn * glm::vec3{1.f, 0.f, 0.f};
-    g.shoveTurn        = glm::quat{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 pushWay = s.turn * glm::vec3{1.f, 0.f, 0.f};
+    g.shoveTurn       = glm::quat{1.f, 0.f, 0.f, 0.f};
     if (shoving)
     {
         const glm::vec3 face0 = level(bodyRot(p, 0) * glm::vec3{1.f, 0.f, 0.f});
@@ -2018,6 +2034,19 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         pushWay               = glm::angleAxis(za::clamp(off, -shoveOffArc, shoveOffArc), up) * face;
         g.shoveTurn           = glm::angleAxis(g.shoveYaw * g.shoveWeight, up) *
                                 glm::angleAxis(g.shovePitch * g.shoveWeight, glm::cross(up, pushWay));
+        // (foeshove5: its whole body with the push: its pelvis's pin drawn back and let down through the wind-up,
+        // thrown in with the push (driveReaches' pin offset). An armed grunt's arms stay about its gun and the
+        // pushing one is behind its body from the side: its arms alone did not show.)
+        if (!g.shoveOn)
+        {
+            g.shoveOn    = true;
+            g.shoveBegan = t;
+            g.shoveFrom  = glmv(b3Body_GetPosition(p.body[0])) - g.shoveOffset;
+        }
+        // (Drawn back shoveOffBackMost m at most: a hold slips past 30 cm (ragdoll grabs' slip), and a mini boss by
+        // its own height drew itself 56 cm off the hand: slipped, no shove.)
+        const float along = za::max(g.shoveLunge * g.height, -shoveOffBackMost);
+        g.shoveOffset     = (pushWay * along - up * (g.shoveSink * g.height)) * g.shoveWeight;
     }
     for (int arm = 0; arm < 2; arm++)
     {
@@ -2032,15 +2061,18 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         if (shoving)
         {
-            // (foeshove3: the arm a hand holds doesn't push: driven at the push's strength against the hold, a grunt
-            // held by its forearm had its elbow 3 units apart at the thrust. The free arm pushes; the held one is
-            // let go of by the push.)
+            // (foeshove3: the arm a hand holds doesn't push: the free arm pushes; the held one is let go of by the
+            // push. foeshove6: nor the arm whose gun the hand holds (Stagger::holdOn: the gun's piece rides on that
+            // forearm or hand): pulling its hand in for the wind-up with the gun fast in the grip, it pulled its body
+            // towards the holder and kept it from drawing back. The elbow 3 units apart was neither's: an armed
+            // grunt's left gun against its own upper arm, box3d gunMeets.)
             bool heldArm = false;
             for (za::SizeT hi = 0; hi < heldHands; hi++)
             {
                 const auto& ch = s.chain[static_cast<za::SizeT>(arm)];
-                heldArm        = heldArm || (g.holdSeen[hi] >= 0.0 && c.now - g.holdSeen[hi] < 0.2 &&
-                                             (g.holdPart[hi] == ch[0] || g.holdPart[hi] == ch[1]));
+                heldArm = heldArm ||
+                          (g.holdSeen[hi] >= 0.0 && c.now - g.holdSeen[hi] < 0.2 && g.holdOn[hi] >= 0 &&
+                           (g.holdOn[hi] == ch[0] || g.holdOn[hi] == ch[1] || p.rig->bones[g.holdOn[hi]].parent == ch[1]));
             }
             if (heldArm)
             {
@@ -2062,6 +2094,35 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
             r.goal                = shoulder + (far > 0.97f * len ? want * (0.97f * len / far) : want);
             r.weight              = za::clamp(g.shoveWeight, 0.f, 1.f);
             r.strength            = za::clamp(g.shoveStrength, 0.f, 3.f);
+            if (vr_knockdown_debug.value >= 3)
+            {
+                // (vr_knockdown_debug 3: the shove's pose each frame, units and degrees: its pelvis from where the
+                // shove began along the push and up (its pin's change), its torso's pitch towards its holder (wanted:
+                // the push's own), this free arm's hand ahead of its shoulder and over it (wanted).)
+                const glm::vec3 pelvisAt = glmv(b3Body_GetPosition(p.body[0]));
+                const glm::vec3 torso    = glmv(b3Body_GetWorldCenter(p.body[chestOf(p)])) - pelvisAt;
+                const glm::vec3 moved    = (pelvisAt - g.shoveFrom) * p.m2u;
+                const glm::vec3 hand     = (limbEnd(s, p, arm) - shoulder) * p.m2u;
+                const glm::vec3 goal     = (r.goal - shoulder) * p.m2u;
+                Con_Printf(
+                    "shovepose: %d s %.3f weight %.2f body %.1f along (pin %.1f) %.1f up (pin %.1f) torso %.0f deg "
+                    "(push %.0f) arm %d hand %.1f ahead (wanted %.1f) %.1f up (wanted %.1f) lean %.0f\n",
+                    c.num,
+                    t - g.shoveBegan,
+                    g.shoveWeight,
+                    glm::dot(moved, pushWay),
+                    glm::dot(g.shoveOffset, pushWay) * p.m2u,
+                    moved.z,
+                    g.shoveOffset.z * p.m2u,
+                    glm::degrees(za::atan2(glm::dot(torso, pushWay), za::max(torso.z, 1e-3f))),
+                    glm::degrees(g.shovePitch * g.shoveWeight),
+                    arm,
+                    glm::dot(hand, pushWay),
+                    glm::dot(goal, pushWay),
+                    hand.z,
+                    goal.z,
+                    g.lean);
+            }
             continue;
         }
         if (g.tug)
@@ -6355,11 +6416,13 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
 // The pelvis pin: its anchor to the clip's pelvis (and a stumble's carried way), its pull fading.
 void drivePin(DriveWork& w, State& s, const Parts& p, const Context& c)
 {
-    float&      t      = w.t;
-    ClipPose&   pose   = w.pose;
-    float&      global = w.global;
-    bool&       any    = w.any;
-    const float pinNow = s.pin.force > 0.f ? fadeAt(s.pin.fade, t) * s.pin.force * s.base * global : 0.f;
+    float&    t      = w.t;
+    ClipPose& pose   = w.pose;
+    float&    global = w.global;
+    bool&     any    = w.any;
+    // (... times a shove-off's firmness: staggerShoveFirm, foeshove6.)
+    const float firm   = s.mode == Mode::Stagger ? staggerShoveFirm(s.stagger, c) : 1.f;
+    const float pinNow = s.pin.force > 0.f ? fadeAt(s.pin.fade, t) * s.pin.force * s.base * global * firm : 0.f;
     if (s.pin.force > 0.f && ((pinNow <= 1e-3f && t >= s.pin.fade.t1) || !pose.valid || cut(p, 0)))
     {
         dropPin(s.pin);
@@ -6420,7 +6483,8 @@ void drivePin(DriveWork& w, State& s, const Parts& p, const Context& c)
                 }
             }
             // (Its anchor following the floor under its planted feet up or down (Stagger::rise, staggerGround).)
-            offset = s.stagger.lift + s.stagger.dir * staggerCarry(s.stagger, t) + led.led +
+            // (... and with a shove-off's push: Stagger::shoveOffset, foeshove5.)
+            offset = s.stagger.lift + s.stagger.dir * staggerCarry(s.stagger, t) + led.led + s.stagger.shoveOffset +
                      glm::vec3{0.f, 0.f, s.stagger.rise - s.stagger.drop - staggerDip(s.stagger, t)};
         }
         glm::vec3 at   = s.origin + s.turn * (pose.pos[0] * p.k) + offset;

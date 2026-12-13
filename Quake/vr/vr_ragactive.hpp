@@ -524,6 +524,9 @@ struct Stagger
     za::Array<int, heldHands>       holdKey{-1, -1, -1, -1};
     za::Array<glm::vec3, heldHands> holdFrom{}; // m: each hand's held part where it was taken (ragdollLimbHeld)
     za::Array<int, heldHands>       holdPart{-1, -1, -1, -1}; // each hand's held part (-1 none yet)
+    // (foeshove6) ... and the part that one rides on: a loose piece's (its weapon, welded to the forearm or hand that
+    // holds it), else the part itself: the arm a shove-off leaves out (staggerArms).
+    za::Array<int, heldHands> holdOn{-1, -1, -1, -1};
     // (foeshove3) The holding hands' own motion (ragdollLimbHeld): where each was last frame and when, and the
     // fastest one's speed now (m/s).
     za::Array<glm::vec3, heldHands> holdAt{};
@@ -562,8 +565,17 @@ struct Stagger
     float                   shoveYaw{0.f}, shovePitch{0.f}; // rad: to its left, forward
     float                   shoveWeight{0.f}, shoveStrength{1.f};
     glm::quat               shoveTurn{1.f, 0.f, 0.f, 0.f};
-    float                   pace{1.f}; // its StaggerInfo's (an elite's): its settle time divided by it too
-    bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
+    // (foeshove5) Its whole body with the push: its pelvis's pin moved by shoveOffset (m, world: shoveLunge along the
+    // push, shoveSink down, shares of `height`, by shoveWeight; eased back to none once the shove is over:
+    // staggerArms). shoveOn, shoveBegan, shoveFrom: the shove going, its start (the stagger's clock) and where its
+    // pelvis was then (the debug line's).
+    float     shoveLunge{0.f}, shoveSink{0.f};
+    glm::vec3 shoveOffset{0.f};
+    bool      shoveOn{false};
+    float     shoveBegan{0.f};
+    glm::vec3 shoveFrom{0.f};
+    float     pace{1.f};    // its StaggerInfo's (an elite's): its settle time divided by it too
+    bool      ledge{false}; // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
     // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).
