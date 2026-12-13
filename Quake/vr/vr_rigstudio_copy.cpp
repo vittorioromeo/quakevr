@@ -16,6 +16,7 @@
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agpose.hpp"
+#include "vr_agoffgrip.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "strl_fn.h"
 #include "common.h"
@@ -192,6 +193,7 @@ struct CopyState : CopyChoice
     char   report[256]{};
     // Ctrl+C
     bool        haveClip{false};
+    bool        grip{false}; // riggrip: the off-hand grip pick copied too (Apply)
     int         clipCode{-1};
     agpose::Key clipKey;
     // `vr_rigstudio_copy measure`
@@ -772,6 +774,18 @@ void copyJobApply(bool keep)
         pushSetUndo(va("Copy Pose: %d keys", n));
         Cvar_SetQuick(&vr_agrunt_poses, poses.cStr());
         Cvar_SetQuick(&vr_agrunt_ik_stretch, stretch.cStr());
+        if (cpy.grip)
+        {
+            // (riggrip: the From humanoid's off-hand grip pick for the weapon on screen, to each To humanoid's)
+            const GripSpots g = gripSpots();
+            for (const CopyCell& c : cpy.cells)
+            {
+                if (g.slot >= 0 && cpy.kind == st.subjKind && c.kind != cpy.kind)
+                {
+                    agoffgrip::setPick(c.kind, g.slot, g.pick);
+                }
+            }
+        }
     }
     say(keep ? "Copy Pose applied (Ctrl+Z undoes it)" : "Copy Pose discarded: nothing changed");
     Con_Printf("rigcopy: %s\n", keep ? "applied" : "discarded");
@@ -1487,6 +1501,9 @@ void copyWindowBody()
     {
         ImGui::SameLine();
         ImGui::CheckboxFlags("IK stretch", &cpy.parts, PartStretch);
+        ImGui::SameLine();
+        ImGui::Checkbox("Off-hand grip", &cpy.grip);
+        ImGui::SetItemTooltip("The From humanoid's Off-Hand Grip pick for the weapon it holds, to the other To humanoids");
     }
     if (copyMirrorable(cpy.klass))
     {

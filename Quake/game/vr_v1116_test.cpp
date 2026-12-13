@@ -151,6 +151,26 @@ Ent VR_V16_Knight (Ent p)
 	return Ent (g_);
 }
 
+// (watercrash) Whether a chainsaw's engine still runs: the test's grunt has its chainsaw in hand (alive, or dying with
+// its grip kept: vr_armedgrunt_deathgun), or one let go running has not run down yet (VR_Saw_PropThink).
+[[nodiscard]] bool VR_V16_SawRuns ()
+{
+	QCPP_VM ();
+	const Ent g_ = G->vr_v16_g;
+	if (g_.bits () && !qc::VR_AG_Freed (g_) && E (g_)->vr_ag_prop.ofs () && E (E (g_)->vr_ag_prop)->weapon == 14.0f)
+	{
+		return true;
+	}
+	for (int e = bi::nextent (G->world).ofs (); e; e = bi::nextent (Ent (e)).ofs ())
+	{
+		if (E (e)->vr_saw_prop_on != 0.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 // vr_v1116_test.qc:58
 void VR_V16_Saw (Ent p)
 {
@@ -165,6 +185,9 @@ void VR_V16_Saw (Ent p)
 	// if(vr_v16_s == 0)
 	if (G->vr_v16_s == 0.0f)
 	{
+		// (watercrash) the player can't die: the grunt hunts him with its chainsaw, and killed him in about half the
+		// runs (the death menu then stops the clock: the test stalled after its gib case, no verdict)
+		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_GODMODE)
 		// vr_v16_g = VR_V16_Knight(p);
 		G->vr_v16_g = qc::VR_V16_Knight (p);
 		// VR_V16_To(1);
@@ -254,11 +277,13 @@ void VR_V16_Saw (Ent p)
 			// T_Damage(vr_v16_g, p, p, vr_v16_g.health + 5); // (down: killed as it lies)
 			qc::T_Damage (G->vr_v16_g, p, p, E (G->vr_v16_g)->health + 5.0f);
 		}
-		// if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5)
-		t1 = G->time < ((G->vr_v16_t0 + qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run)) + 1.5f);
-		if (QI (t1))
+		// (watercrash) was: if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5) return;
+		// A chainsaw dropped running runs on, then stalls (vr_chainsaw_drop_run after it was let go): the check once no
+		// engine runs any more, not at a time counted from the hit. A grunt killed standing keeps its grip for a while
+		// as it dies (deathgun: 1.2 s), so its chainsaw was let go 1.7 s into shoved_then_killed and stalled a quarter
+		// of a second after the old check, which failed on it. Given up 10 s on (a loop left then fails the check).
+		if (G->time < G->vr_v16_t0 + 10.0f && (G->time < G->vr_v16_t0 + 0.6f || VR_V16_SawRuns ()))
 		{
-			// return; // (a chainsaw dropped running runs on, then stalls)
 			return;
 		}
 		// localcmd(sprintf("vr_snd_loops check %s_after 0\n", n));

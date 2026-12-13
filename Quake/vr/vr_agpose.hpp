@@ -422,6 +422,8 @@ bool get(int code, Key& out);
 // class's Ready key without its guard (the game lays the guard itself: VR_AGP_Melee, meleetell::guard). A class with
 // no key of its own: the Melee key, bit for bit as before the split.
 bool engineKey(int code, Key& out);
+// Key `code` is the one being dragged (setPreview's).
+[[nodiscard]] bool previewing(int code);
 // The guard in a one-handed class's Ready key (rigsplit; its Aim, phase 0). The game's ready pose is the guard
 // (meleetell::guard: its place fitted to the kind, its blade's frame) with the old Melee key laid on it (the place
 // added, the turn applied to the blade). guardFold makes that one key on the plain ready place (QC VR_AGP_READY,

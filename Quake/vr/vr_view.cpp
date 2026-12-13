@@ -1583,6 +1583,11 @@ constexpr float cupHandleAhead = 8.f;
 
 bool view::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
 {
+    return secondGripAt(model, 1, second, type, nullptr);
+}
+
+bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot)
+{
     second         = glm::vec3{0.f};
     type           = 0;
     const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
@@ -1591,33 +1596,55 @@ bool view::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
         return false;
     }
     entity_t e{};
-    e.model = model;
-    e.scale = ENTSCALE_DEFAULT;
+    e.model  = model;
+    e.scale  = ENTSCALE_DEFAULT;
+    int seen = 0; // (the two-handed hotspots before this one: the first is Auto's)
     for (int i = 0; i < weapons::maxHotspots && type == 0; i++)
     {
         const weapons::Hotspot h = weapons::hotspot(slot, i);
-        glm::vec3              a, b;
+        glm::vec3              a, b, at{0.f};
+        int                    t = 0;
         if (h.type == weapons::HotspotType::Grip && groundHotspotZone(e, slot, h, a, b))
         {
-            second = (a + b) * 0.5f;
-            type   = 1;
+            at = (a + b) * 0.5f;
+            t  = 1;
         }
         else if (h.type == weapons::HotspotType::Cup)
         {
-            type               = 2;
+            t                  = 2;
             const char* anchor = weapons::anchor(slot, Key::TwoHHandAnchor);
             if (anchor && anchor[0])
             {
-                const glm::vec3 at = anchorPosition(e, false, 1.f, anchor, glm::vec3{0.f});
-                if (at.x >= cupHandleAhead)
+                const glm::vec3 front = anchorPosition(e, false, 1.f, anchor, glm::vec3{0.f});
+                if (front.x >= cupHandleAhead)
                 {
-                    second = at; // (a front handle: the off hand there, not cupping the hand on the rear one)
-                    type   = 1;
+                    at = front; // (a front handle: the off hand there, not cupping the hand on the rear one)
+                    t  = 1;
                 }
+            }
+        }
+        if (t != 0 && ++seen == nth)
+        {
+            second = at;
+            type   = t;
+            if (hotspot)
+            {
+                *hotspot = i;
             }
         }
     }
     return type != 0;
+}
+
+int view::secondGripCount(qmodel_t* model)
+{
+    glm::vec3 at;
+    int       type = 0, n = 0;
+    while (n < weapons::maxHotspots && secondGripAt(model, n + 1, at, type, nullptr))
+    {
+        n++;
+    }
+    return n;
 }
 
 bool view::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, glm::vec3& second, int& secondType)
