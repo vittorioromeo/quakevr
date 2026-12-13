@@ -7663,3 +7663,41 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
 - **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
+
+## alsonew: the highlights panel's "also in this update" list and FULL PATCH NOTES button (branch agent/alsonew, 2026-12-13)
+
+His ask (2026-12-13): "let's just add some text below and a button that link to the full patch notes ... concise and
+polished and so that it fits".
+
+- **Under the three cards** (`vr_updatepanel.cpp`): a small heading, ALSO IN THIS UPDATE, with a rule to the panel's edge;
+  seven lines, a square bullet each, smaller and fainter than the cards' text (5.5 against 7, white at 0.8); then FULL
+  PATCH NOTES, a button as wide as the cards. Each line is one row: two of his were shortened to fit the panel's 41
+  columns ("Multiplayer: online, splitscreen, VR+flat", "Flatscreen: animated reloads, HDR, DLSS") and one lost its
+  "and" ("Grass, moss, cobwebs, light shafts, dust").
+- **The next version's:** the `also` table beside `cards` (a line a row; the build fails on a line longer than a row),
+  and `notesUrl`, the patch notes' address.
+- **The button** opens https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md, that fixed
+  address, by `menuui::openLink` (vr_menubrand.cpp): the menus' one way to a web page now (the Ko-fi link's and the
+  update notice's, SDL_OpenURL: the desktop's browser, on a Quest the headset's). For three seconds the button says
+  where: "Opened in your browser" on a flat screen and on a Quest, "Opened on your desktop" in a PC's headset
+  (`menuui::linkOpenedText`, the Ko-fi link's words too: on a Quest that one said "on your desktop" before). A second
+  press within a second and a half does nothing. No browser: a box, "The browser could not be opened. The full patch
+  notes are at:" and the address in three rows, with Try Again and Close.
+- **Keys:** Right from a row goes to the nearest button, a card's or the patch notes' (the rows at the bottom of the
+  menu are beside it); Down from the last card reaches it, Up from the first card the X; Enter or A presses; Left, B or
+  Escape gives the selection back. The mouse and the laser press it directly and light it up.
+- **Fit:** the panel is 357 true pixels tall now (258 before). 16:9, 21:9 and the headset's panel: all of it at full
+  size (the room between the status box and the zoom buttons is 405); 16:10: all of it at 0.96 (the width, as before);
+  4:3: left out as before (the logo). Where it is too tall even at 0.7 the list is left out first (the button under the
+  cards), then the button (the cards as before), then the panel. Continue's card, the rows, the logo, the status and
+  version boxes: kept clear of as before, whatever it holds.
+- **Test aids:** `vr_update_highlights squeeze <px>` takes that much off the room under the panel (the test's sweep);
+  `vr_update_highlights` also prints what the panel holds. `vr_menu_link_dryrun 2` makes a link fail as with no browser.
+  A test run never opens a browser (QVR_TEST_HIDDEN): `openLink` prints the address and keeps it (`menuui::lastLink`).
+- **Tests:** `highlights_test.sh` 33/0 (`vr_menu_highlights_test` 46/0 flat and headset: the list's rows and the button
+  inside the panel, the button by mouse or laser, Enter and A, the address asked for, the second press, the box without
+  a browser, and with 4 pixels less room at a time the list gone at 156, the button at 208, then the panel, nothing
+  over anything meanwhile). update_notice 23/0, menu_layout 37/0 and 38/0, menu_flat_panel 30/0, menu paths 0 missing.
+- **Pictures:** review/alsonew: flat_1920x1080, flat_3440x1440, flat_1280x720, flat_hover, flat_pressed,
+  flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
+- **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
