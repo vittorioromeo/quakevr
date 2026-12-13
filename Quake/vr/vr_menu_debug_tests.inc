@@ -675,6 +675,10 @@ za::Vector<Item> pageDebugTests()
                   "is listed as 'off-hand offset far off', not as a reach or a let go, and its Reset puts the hand back on its grip in one undo step; "
                   "another hotspot in reach is offered; three drags of the grip handle against the arm's reach no longer add to the key (the old way "
                   "is run first: it adds 24), and a drag in reach moves the key exactly. Ends 'rigstudio_solve: N passed, M failed'."),
+        command("Rig Studio: Problems by Cause Test", "vr_rigstudio_test_causes")
+            .help("vr_rigstudio_test_causes: a Problems row names its reach by its cause (past the arm at full IK stretch, kept out of the torso, "
+                  "held by the shoulder's limit, too near the shoulder, only at a moment of a moving pose) with the button that solves it; "
+                  "rows too small to see are not counted unless Cosmetic is ticked. Ends 'rigstudio_causes: N passed, M failed'."),
         command("Armed Humanoids: Sword, Axe, Hammer Keys Test", "vr_agrunt_pose_split_test")
             .help("vr_agrunt_pose_split_test (any level): on the pose keys in effect, Sword, Axe and Hammer read what One-Handed Melee read before they were "
                   "split wherever they have no key of their own, and a key of their own (a shipped or archived row) is drawn as its row says "

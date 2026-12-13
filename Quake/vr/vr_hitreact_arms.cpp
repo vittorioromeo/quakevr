@@ -469,6 +469,7 @@ bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, a
     s.isGun      = isGunOf;
     s.row        = &a;
     s.torsoSides = a.torsoSides;
+    s.torsoWide  = a.torsoWide;
     s.twistShare = a.twistShare;
     s.wristMore  = a.wristMore;
     return true;

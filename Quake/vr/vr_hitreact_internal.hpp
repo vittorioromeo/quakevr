@@ -92,6 +92,15 @@ struct ArmedRig
     // in this model's rest space as the shared poses' fits put that body's (x y z), its upper arm's and forearm's lengths.
     // Zero lengths: none. AD's crossbow knight to the death guard's (its right forearm 7.9 in AD's mesh, his 11.1).
     float armsRef[2][5]{{0.f, 0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f, 0.f}};
+    // vr_agarms: its torso proxy fitted from its own chest alone, its left and right radii at most this (units; 0: as
+    // fitted). AD's crossbow knight (rigsolve3): its authored chest is twice as deep behind as in front (5.8, 2.7),
+    // so agbody::of gave it the enforcer's power-pack rule (the derived rig's chest from its lower 0.4): a front of
+    // 4.2 where its chest's front is 3.0 from the bone, and sides of 6.3 and 7.0, the right one 0.2 units from its
+    // right shoulder joint with an upper arm 2.6 thick (every other armed rig keeps 2.3 to 8.9 there). Its weapon
+    // arm's skin read as in the torso on nearly every key and its wrist was turned out of it, 0.6 to 1.4 units off
+    // the pose key (67 of the Rig Studio's measures on his keys). The death guard, the same body vertex for vertex,
+    // has sides of 3.0 and 4.0: the crossbow knight's at most the wider of those.
+    float torsoWide{0.f};
 };
 // (the enforcer's: its torso's sides from its lower 0.6, under its shoulder pads; its wrist 20 degrees more, its guns
 // held turned further on its long forearms; its twist share as the grunt's, 0.75 left elbows stuck the wrong way:
@@ -219,7 +228,8 @@ inline constexpr ArmedRig armedRigs[] = {
      5,
      {4, -1},
      {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
-     {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}}},
+     {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}},
+     4.f},
 };
 
 // The kind whose pose keys and grips row `a` takes (agpose, aggrip).

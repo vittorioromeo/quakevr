@@ -49,6 +49,7 @@ struct Spec
     bool (*isGun)(const void* row, int v){nullptr}; // its hidden gun's vertices (never an arm's)
     const void* row{nullptr};
     float torsoSides{1.f};  // its torso proxy's sides fitted from this share of the chest from the waist (agbody::of)
+    float torsoWide{0.f};   // ... and at most this wide (units; 0: as fitted)
     float twistShare{0.5f}; // the hand's twist about the forearm the forearm takes (the rest at the wrist)
     float wristMore{0.f};   // degrees its wrist may bend past vr_agarms_wrist_most
     // Its goals retargeted to another body's arms (ArmedRig::armsRef; adrigs2): each weapon hold moved so each arm's
@@ -123,9 +124,12 @@ struct Placed
     float reach[2]{0.f, 0.f};
     float limited[2]{0.f, 0.f}; // (rigauto1b: of reach, the wrist brought towards its shoulder's cone, and turned
     float cleared[2]{0.f, 0.f}; // ... out of the torso, units; the rest its arm's length)
+    float tooNear[2]{0.f, 0.f}; // (rigsolve3: of reach, the wrist moved OUT: nearer its shoulder than its elbow
+                                // folds, elbowMost; the AD kinds' forearms are 1.7 times their upper arms)
     float grip2Reach{0.f}; // (rigauto1b: the off hand's try on its second grip: its reach, a share of its arm, and its
     float grip2Bend{0.f};  // ... wrist's bend, degrees; what takes or lets go the grip; 0 none tried)
     bool  grip2Easing{false}; // (rigauto1b: ... held or let go other than it would be now: in its dwell or its ease)
+    bool  grip2Keep{false};   // (rigsolve3: ... the try would keep a grip already held: within its limits and slack)
     bool  grip2Fresh{false};  // (rigsolve: ... the try would take the grip anew: within its limits with none of the
                               // slack a grip already held is kept by; held2 and not this: held by that slack alone)
     // (rigsolve: the off hand's grip frame as asked on its second grip: the hotspot and the pose keys' offset, before
@@ -306,8 +310,8 @@ void hashMessage(const void* bytes, int n);
 inline constexpr int stateBytes = 1024;
 int                  saveState(int ent, unsigned char* out);
 void                 loadState(int ent, const unsigned char* in, int len);
-// The studios (rigsolve): `ent`'s second grip, held only by a held grip's slack (Placed::held2 and not grip2Fresh), let
-// go: a key shown and judged as a hand arriving at it holds it, whatever pose it was shown after.
-void secondLetGoSlack(int ent);
+// The studios (rigsolve3): `ent`'s second grip taken as held, its dwell begun: a key arrived at holding, as the
+// game's humanoid comes to it from its Carry or Aim (kept from there if Placed::grip2Keep, else let go again).
+void secondTake(int ent);
 
 } // namespace qvr::agarms

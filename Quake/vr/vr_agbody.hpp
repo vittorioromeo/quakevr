@@ -41,6 +41,7 @@ struct Proxies
     const qmodel_t* model{nullptr};
     bool            ok{false};
     float sides{1.f}; // the torso's sides fitted from this share of its bone's length from its pivot (its lower chest)
+    float wide{0.f};  // ... and at most this (units; 0: as fitted)
     int   n{0};
     Proxy p[maxProxies];
 };
@@ -49,7 +50,12 @@ struct Proxies
 // torso's left, right and back radii fitted only from its chest's vertices within this share of the bone's length from
 // its pivot (the waist; 1: all), so a shoulder pad or a backpack high on the chest does not swell it round the
 // shoulders (the enforcer's: ArmedRig::torsoSides).
-[[nodiscard]] const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, float sides = 1.f);
+// `wide` (units; 0: as fitted): the torso fitted from the rig's own chest alone (no power-pack rule), its left and
+// right radii at most this (ArmedRig::torsoWide: AD's crossbow knight, whose fit reached its right shoulder).
+[[nodiscard]] const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, float sides = 1.f, float wide = 0.f);
+// The model's proxies as its arms' solve last fitted them (null: none yet): what a tool draws, so it shows the
+// shape the solve uses (a fit asked with other shares would show another, and fit the model anew each time).
+[[nodiscard]] const Proxies* fitted(const qmodel_t* model);
 void resetModels(); // the models' proxies and the uppers forgotten (a rig file reloaded: rig2::latch)
 
 // The proxies now: each one's segment and turn (model space) on `posed` (rest -> now, a bone each; `kick` on top, or null).

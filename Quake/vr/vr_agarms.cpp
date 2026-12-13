@@ -193,6 +193,7 @@ struct Skin
     float             torso{0.f};       // the torso's radius about it
     int               anchor{-1};       // the chest vertex nearest between the shoulders (QC's anchor: vr_agarms_info)
     float             torsoSides{1.f};  // Spec's: its torso proxy's sides from the lower chest (agbody::of)
+    float             torsoWide{0.f};   // ... and at most this wide
     float             twistShare{0.5f}; // Spec's: the forearm's share of the hand's twist
     float             wristMore{0.f};   // Spec's: its wrist's extra bend
     glm::vec3         gunRear{0.f}, gunMuzzle{0.f}; // Spec's: the rest weapon's ends (restFist)
@@ -582,6 +583,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
         m.foreBone[s] = spec.fore[s];
     }
     m.torsoSides = spec.torsoSides;
+    m.torsoWide  = spec.torsoWide;
     m.twistShare = spec.twistShare;
     m.wristMore  = spec.wristMore;
     m.gunRear    = spec.gunRear;
@@ -1296,9 +1298,12 @@ struct ArmOut
     float swing{0.f}; // its upper arm's angle off its shoulder's cone's axis, its twist from its rest pose's (degrees,
     float twist{0.f}; // ... either way)
     float limited{0.f}; // its wrist brought towards its shoulder's cone (units: out of reach within its limits)
+    float tooNear{0.f}; // (rigsolve3: of miss, its wrist moved out from nearer its shoulder than its elbow folds)
     float armIn{0.f}; // vr_agarms_arm_clear: its upper arm still in the torso (units past its clearance), the way out,
     glm::vec3 armPush{0.f}; // ... how far from the shoulder that is (units)
     float     armAt{0.f};
+    int       armPart{-1}; // (vr_agrunt_ik_debug 6: the proxy its deepest vertex is in, agbody::Part, and where)
+    glm::vec3 armWhere{0.f};
     float     cleared{0.f}; // ... its wrist turned out of it (units)
     glm::vec3 W{0.f};       // its wrist as solved
     float     stretch{1.f}; // the IK stretch used (Limits::stretchMost: its upper arm and forearm lengthened by it)
@@ -1455,6 +1460,7 @@ ArmOut solveArmOnce(const Side&      sd,
         const glm::vec3 shift = S1 + dir0 * want - W1;
         o.miss                = glm::length(shift);
         o.missBy              = shift;
+        o.tooNear             = want > dl ? o.miss : 0.f;
         if (lim.debug >= 5.f && o.miss > (lim.debug >= 6.f ? 0.5f : 4.f)) // (6: the small ones too)
         {
             Con_Printf(
@@ -1814,6 +1820,11 @@ ArmOut solveArmOnce(const Side&      sd,
                 o.armIn   = dep;
                 o.armPush = push;
                 o.armAt   = at;
+                if (lim.debug >= 6.f)
+                {
+                    o.armWhere = p;
+                    (void)agbody::depth(*lim.body, p, 0.f, nullptr, &o.armPart);
+                }
             }
             if (n < inMost)
             {
@@ -2001,10 +2012,15 @@ ArmOut solveArmTurnOut(const Side&      sd,
     o2.clearAxis  = glm::inverse(cq) * glm::normalize(axis);
     if (lim.debug >= 6.f && o2.cleared > 0.5f)
     {
-        Con_Printf("agarms cleared: side %d by %.1f (its upper arm %.1f in the torso) S0 %.1f %.1f %.1f S %.1f %.1f %.1f W %.1f %.1f %.1f st %.3f\n",
+        Con_Printf("agarms cleared: side %d by %.1f (its upper arm %.1f in proxy %d at %.1f %.1f %.1f, %.1f along it) S0 %.1f %.1f %.1f S %.1f %.1f %.1f W %.1f %.1f %.1f st %.3f\n",
                    s,
                    o2.cleared,
                    o.armIn,
+                   o.armPart,
+                   o.armWhere.x,
+                   o.armWhere.y,
+                   o.armWhere.z,
+                   o.armAt,
                    S0.x,
                    S0.y,
                    S0.z,
@@ -2286,7 +2302,7 @@ void noteGlitch(
 {
     agglitch::Sample g;
     g.ent                       = num;
-    const agbody::Proxies* px   = agbody::of(m.model, rig, m.chest, m.torsoSides);
+    const agbody::Proxies* px   = agbody::of(m.model, rig, m.chest, m.torsoSides, m.torsoWide);
     const agbody::Posed    body = px ? agbody::pose(*px, posed, kick) : agbody::Posed{};
     for (int s = 0; s < 2; s++)
     {
@@ -2483,7 +2499,7 @@ bool solvePrepare(SolveJob& j)
     }
     // The robust solve's limits (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies (vr_agarms_body),
     // the elbow's swing a frame (vr_agarms_elbow_rate).
-    const agbody::Proxies* px = agbody::of(e->model, rig, m->chest, m->torsoSides);
+    const agbody::Proxies* px = agbody::of(e->model, rig, m->chest, m->torsoSides, m->torsoWide);
     j.haveBody                = px != nullptr;
     j.bodyNow                 = px ? agbody::pose(*px, posed, kick) : agbody::Posed{};
     Limits& lim               = j.lim;
@@ -3159,6 +3175,9 @@ void solveCore(SolveJob& j)
                                     natWristFree * (180.f / pi);
         out.grip2Reach = reach / za::max(armLen, 1e-3f);
         out.grip2Bend  = tryL.bend;
+        out.grip2Keep  = reach <= (lim.second + secondSlack) * armLen &&
+                         tryL.bend <= lim.wrist + secondBendSlack + (rig.authored ? authoredWristMore : 0.f) +
+                                          natWristFree * (180.f / pi);
         out.grip2Fresh = reach <= lim.second * armLen &&
                          tryL.bend <= lim.wrist + (rig.authored ? authoredWristMore : 0.f) + natWristFree * (180.f / pi);
         if (lim.debug >= 4.f)
@@ -3310,6 +3329,7 @@ void solveCore(SolveJob& j)
         out.reach[s]         = arms[s].miss;
         out.limited[s]       = arms[s].limited;
         out.cleared[s]       = arms[s].cleared;
+        out.tooNear[s]       = arms[s].tooNear;
         out.pushed[s]        = pushedBy[s];
         out.wrist[s]         = arms[s].turned;
         out.poleOff[s]       = arms[s].poleOff;
@@ -4162,11 +4182,12 @@ void loadState(int ent, const unsigned char* in, int len)
     ZA_MEMCPY(st, in, sizeof(Ent));
 }
 
-void secondLetGoSlack(int ent)
+void secondTake(int ent)
 {
     if (Ent* st = entOf(ent, false))
     {
-        st->held2 = false;
+        st->held2   = true;
+        st->held2At = cl.time;
     }
 }
 
@@ -4228,7 +4249,7 @@ void info_f()
                 static_cast<int>(sd.edges.size() / 2));
         }
         const ragdoll::Rig*    rig = ragdoll::rigFor(const_cast<qmodel_t*>(m.model));
-        const agbody::Proxies* px  = rig ? agbody::of(m.model, *rig, m.chest, m.torsoSides) : nullptr;
+        const agbody::Proxies* px  = rig ? agbody::of(m.model, *rig, m.chest, m.torsoSides, m.torsoWide) : nullptr;
         if (px)
         {
             // (the rest pose's arms against its body: how far in each joint is as made)
@@ -4260,6 +4281,18 @@ void info_f()
                     sd.K.z,
                     sd.armR,
                     static_cast<int>(sd.shEdges.size() / 2));
+                // (rigsolve3: the inner skin the torso clearing watches: how far off the bone, in its skin's radii,
+                // and how far along it each vertex lies)
+                for (const int v : sd.upperIn)
+                {
+                    float       t = 0.f;
+                    const float d = segmentDistance(m.rest[static_cast<za::SizeT>(v)], sd.S, sd.E, &t);
+                    Con_Printf("    inner skin vertex %d: %.2f radii off its bone, %.2f along it, %.1f from the chest's line\n",
+                               v,
+                               d / za::max(sd.armR, 1e-3f),
+                               t,
+                               segmentDistance(m.rest[static_cast<za::SizeT>(v)], m.c0, m.c1));
+                }
             }
         }
     }

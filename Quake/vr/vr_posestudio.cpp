@@ -1117,8 +1117,8 @@ void offTrack(Grab& g, const Note& n)
     const bool      dragged  = glm::length(moved) > 1e-4f || angleDeg(n.t.gripOff.rot, g.gripOff0.rot) > 0.01f;
     laid.v[agpose::GripPos]  = g.keyLaid0.v[agpose::GripPos] + moved;
     laid.v[agpose::GripTurn] = rotVec(turned * rotQuat(g.keyLaid0.v[agpose::GripTurn]));
-    // (rigsolve: held as a hand arriving there would hold: not by a held grip's slack alone, which the studio lets go
-    // once the drag ends, agarms::secondLetGoSlack)
+    // (rigsolve: a drag ends on a key the hand takes anew: not one it holds by a held grip's slack alone, which a
+    // hand coming to the key without the grip would not take)
     const bool holds = n.placed.held2 && n.placed.grip2Fresh;
     g.offLetGo       = n.t.second && !holds && !n.placed.cupped;
     agpose::Key k;
