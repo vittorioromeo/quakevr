@@ -140,6 +140,7 @@ struct Holder
     bool flailing{false}; // its lift's flail begun (box3d::ragdollFlail: not driven alive, none): over when let go of,
                           // even killed in the hands
     double breakAt{-1.0};
+    bool   shoveLeant{false}; // (foeshove2) a limb grab leaning too far to shove you off (shoveOffCheck: printed once)
     // A leg drag's hold (Carry::LegDrag): when it was handed over. Soft while it falls (Pull Hold Strength), it firms
     // up to Pull Drag Strength once it lies (legDragStep), to be dragged by the legs.
     double legDragFrom{-1.0};

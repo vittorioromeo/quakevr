@@ -31,12 +31,14 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_hitmodel.hpp"
+#include "vr_meleetell.hpp"
 #include "vr_mgroups.hpp"
 #include "vr_motion.hpp"
 #include "vr_move.hpp"
@@ -340,9 +342,10 @@ void addFoe(edict_t* m)
 // An enemy breaking free of player `player`'s grasp (a lift timing out: breakFree; a standing one pulled away from its
 // hold: release, Why::Pulled): the QC's VR_FoeGrab_BreakFree shoves him back vr_foegrab_free_push metres and plays the
 // shove sound (vr_foegrab_free_sound). (An enemy's own shove that breaks the hold, Why::BrokeFree, did both already.)
-void breakFreeEffects(edict_t* player, edict_t* m)
+// (`metres`: the push's own length, a shove-off's: foeshove2; < 0: vr_foegrab_free_push.)
+void breakFreeEffects(edict_t* player, edict_t* m, float metres = -1.f)
 {
-    const float shove = za::clamp(vr_foegrab_free_push.value, 0.f, 3.f) * units::metresToUnits();
+    const float shove = (metres >= 0.f ? metres : za::clamp(vr_foegrab_free_push.value, 0.f, 3.f)) * units::metresToUnits();
     const float sound = vr_foegrab_free_sound.value != 0.f ? 1.f : 0.f;
     (void)foegrabCallQc(bindings().foegrab.BreakFree, player, m, shove, sound, 0.f);
     if (debug())
@@ -1360,24 +1363,32 @@ bool limbJoin(edict_t* player, Holder& hd, int h)
 // A limb grab let go of by every hand (carryStep): its body's motion decides (box3d ragdollLimbRelease): under
 // vr_foegrab_raggrab_weak m/s it recovers in vr_foegrab_raggrab_quick s; over vr_foegrab_raggrab_topple it goes over;
 // between, a shove's stagger along it. Both speeds times its group's Recover.
-void limbRelease(edict_t* m, const char* why)
+// (`shoved`, foeshove2: it shoved its holder off: a slip's rule, it recovers unless it leans too far.)
+void limbRelease(edict_t* m, const char* why, bool shoved = false)
 {
     const LimbGroup    lg = limbGroupOf(m);
     box3d::LimbRelease p;
-    p.weak            = za::max(vr_foegrab_raggrab_weak.value, 0.f) * lg.recover;
-    p.topple          = za::max(vr_foegrab_raggrab_topple.value, 0.f) * lg.recover;
-    p.quick           = za::max(vr_foegrab_raggrab_quick.value, 0.f);
-    p.push            = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
-    p.balance         = lg.balance;
-    p.slipLean        = za::clamp(vr_foegrab_slip_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
+    p.shoved   = shoved;
+    p.weak     = za::max(vr_foegrab_raggrab_weak.value, 0.f) * lg.recover;
+    p.topple   = za::max(vr_foegrab_raggrab_topple.value, 0.f) * lg.recover;
+    p.quick    = za::max(vr_foegrab_raggrab_quick.value, 0.f);
+    p.push     = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
+    p.balance  = lg.balance;
+    p.slipLean = za::clamp(vr_foegrab_slip_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
+    if (shoved)
+    {
+        // (It recovers unless it is too steep to: the lean it would not have shoved from, shoveOffCheck's.)
+        p.slipLean = za::clamp(vr_foegrab_shove_lean.value * vr_foegrab_raggrab_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
+    }
     float     speed   = 0.f;
     const int outcome = box3d::ragdollLimbRelease(m, p, speed);
     if (debug() || vr_knockdown_debug.value != 0.f)
     {
         const ragactive::State* a = box3d::activeState(NUM_FOR_EDICT(m));
-        if (p.slipped)
+        if (p.slipped || shoved)
         {
-            Con_Printf("foegrab: limb grab slipped: %s (%d) leaning %.0f degrees (it catches itself under %.0f)\n",
+            Con_Printf("foegrab: limb grab %s: %s (%d) leaning %.0f degrees (it catches itself under %.0f)\n",
+                       shoved ? "shoved off" : "slipped",
                        PR_GetString(m->v.classname),
                        NUM_FOR_EDICT(m),
                        p.lean,
@@ -1415,7 +1426,9 @@ namespace
 // A lifted enemy of player `c` breaking free (vr_foegrab_lift_time): the hands holding it lose it (the engine's holds;
 // the QC's held fields), its flail ends, it pushes him back vr_foegrab_free_push metres and gets up as soon as it lies
 // (QC VR_FoeGrab_BreakFree).
-void breakFree(int c, edict_t* m)
+// (`shoved`, foeshove2: its shove-off landed, shoveOffFrame: it recovers unless it leans too far, and its push is
+// vr_foegrab_shove_push metres.)
+void breakFree(int c, edict_t* m, bool shoved = false)
 {
     Holder&  hd     = holders[c];
     edict_t* player = EDICT_NUM(c + 1);
@@ -1435,14 +1448,325 @@ void breakFree(int c, edict_t* m)
                    PR_GetString(m->v.classname),
                    num,
                    qcvm->time - hd.carriedSince,
-                   limb ? "held by a limb" : "lifted");
+                   shoved ? "held by a limb: it shoved you off"
+                   : limb ? "held by a limb"
+                          : "lifted");
     }
     if (limb)
     {
-        limbRelease(m, "it broke free");
+        limbRelease(m, shoved ? "it shoved you off" : "it broke free", shoved);
     }
     transition(c, Carry::None, Why::BrokeFree, m);
-    breakFreeEffects(player, m);
+    breakFreeEffects(player, m, shoved ? za::clamp(vr_foegrab_shove_push.value, 0.f, 3.f) : -1.f);
+}
+
+// It shoves you off (foeshove2; his words 2026-12-13: "enemies who the player is trying to control but hasn't managed
+// to after some time should shove away the player and break the connection if they haven't toppled onto the ground.
+// If we could procedurally reuse the shove animation keyframes also while they're in the active ragdoll form that'd be
+// great"; vr_foegrab_shoveoff). An enemy held by a limb, standing (its limb grab's stagger going), shoves its holder
+// off once the hold's time is up (carryStep: vr_foegrab_raggrab_free s times its group's Break Free over its
+// resistance: sooner for heavy kinds, later for hurt ones): a wind-up to read (the Shove pose's, times
+// vr_foegrab_shove_tell), then the push, which takes it out of every hand of every player holding it, slides each
+// back vr_foegrab_shove_push m (QC VR_FoeGrab_BreakFree: the body's slide, the shove's sound and haptics; no damage)
+// and lets it catch itself (limbRelease's slip rule: it recovers unless it leans too far). Its arms and torso are the
+// Shove pose keys of its kind and weapon (QC VR_FoeGrab_ShoveKeys; agpose::keyAt: each hand's change and the torso's
+// turn) played on the ragdoll's muscles from a guard before its chest, towards the holder (box3d ragdollLimbShove,
+// ragactive staggerArms); a kind with no keys (a zombie, a mummy, an ogre, a mini boss), or keys that move no hand,
+// gets a two-hand push made from its own arms (shares of their length). Never while it is down, or leaning past
+// vr_foegrab_shove_lean of the lean it goes over at (yanked hard, too steep): then, and when that happens during the
+// wind-up, its time starts again; let go of during the wind-up, nothing lands.
+struct ShoveOff
+{
+    int       num{0};             // the enemy
+    int       target{0};          // the holder it pushes at (an edict)
+    double    from{0.0};          // its wind-up's start
+    float     t[4]{};             // s: the wind-up (the tell), the push, the hold, the way back
+    int       kind{-1}, klass{0}; // its Shove keys' (kind -1: none, the push made from its own arms)
+    bool      mirror{false};      // the keys move its right hand only (its off hand on its gun): its left as its right
+    bool      landed{false};
+    glm::vec3 at{0.f}; // where the holder was last (units)
+};
+constexpr int maxShoveOffs = MAX_SCOREBOARD;
+ShoveOff      shoveOffs[maxShoveOffs]; // seat-shared: the server's (the enemies shoving their holders off)
+int           numShoveOffs = 0;        // seat-shared: the server's (shoveOffs)
+
+[[nodiscard]] ShoveOff* shoveOffOf(int num)
+{
+    for (int i = 0; i < numShoveOffs; i++)
+    {
+        if (shoveOffs[i].num == num)
+        {
+            return &shoveOffs[i];
+        }
+    }
+    return nullptr;
+}
+
+// The hold's time before `m` shoves its holder off (or, with the shove off, breaks free), from now.
+[[nodiscard]] double shoveOffTime(edict_t* m)
+{
+    return static_cast<double>(za::max(vr_foegrab_raggrab_free.value, 0.f) * limbGroupOf(m).free);
+}
+
+[[nodiscard]] agpose::ActTimes shoveOffTimes(const ShoveOff& o)
+{
+    agpose::ActTimes a;
+    for (int i = 0; i < 4; i++)
+    {
+        a.t[i] = o.t[i];
+    }
+    return a;
+}
+
+// The push made from its own arms (no keys): each hand's change from its guard in shares of its arm's length (x
+// towards the holder, z up) and its torso's pitch (degrees) at the wind-up's end, the push's and the hold's.
+constexpr glm::vec3 ownArmsWind{-0.3f, 0.f, -0.08f}, ownArmsPush{0.62f, 0.f, 0.12f}, ownArmsHold{0.2f, 0.f, 0.05f};
+constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
+
+// Its hands and torso `s` seconds into its shove (box3d's LimbShove but for `at`).
+[[nodiscard]] box3d::LimbShove shoveOffPose(const ShoveOff& o, float s)
+{
+    box3d::LimbShove out;
+    const float      back = o.t[0] + o.t[1] + o.t[2];
+    // (Eased in over the wind-up's start from its stagger's wheeling arms, out over the way back.)
+    const float in  = o.t[0] > 1e-3f ? za::clamp(s / (0.4f * o.t[0]), 0.f, 1.f) : 1.f;
+    const float end = o.t[3] > 1e-3f ? za::clamp((s - back) / o.t[3], 0.f, 1.f) : (s >= back ? 1.f : 0.f);
+    out.weight      = in * in * (3.f - 2.f * in) * (1.f - end * end * (3.f - 2.f * end));
+    out.strength    = s >= o.t[0] ? 2.f : 1.2f;
+    if (o.kind >= 0)
+    {
+        const agpose::Key k = agpose::keyAt(o.kind, o.klass, agpose::Shove, shoveOffTimes(o), s);
+        out.hand[0]         = k.v[agpose::RPos];
+        out.hand[1]         = o.mirror ? k.v[agpose::RPos] * glm::vec3{1.f, -1.f, 1.f} : k.v[agpose::LPos];
+        out.yaw             = k.v[agpose::Torso].x;
+        out.pitch           = k.v[agpose::Torso].y;
+        return out;
+    }
+    const auto ease = [](float x)
+    {
+        const float u = za::clamp(x, 0.f, 1.f);
+        return u * u * (3.f - 2.f * u);
+    };
+    const float     u0 = o.t[0] > 1e-3f ? ease(s / o.t[0]) : 1.f;
+    const float     u1 = o.t[1] > 1e-3f ? ease((s - o.t[0]) / o.t[1]) : (s >= o.t[0] ? 1.f : 0.f);
+    const float     u2 = o.t[2] > 1e-3f ? ease((s - o.t[0] - o.t[1]) / o.t[2]) : (s >= o.t[0] + o.t[1] ? 1.f : 0.f);
+    const glm::vec3 d  = ownArmsWind * u0 + (ownArmsPush - ownArmsWind) * u1 + (ownArmsHold - ownArmsPush) * u2;
+    out.byArm          = true;
+    out.hand[0]        = d;
+    out.hand[1]        = d;
+    out.pitch = ownArmsPitch[0] * u0 + (ownArmsPitch[1] - ownArmsPitch[0]) * u1 + (ownArmsPitch[2] - ownArmsPitch[1]) * u2;
+    return out;
+}
+
+// A hard yank that staggers it: its body moving (level, m/s) as fast as a let-go would send it staggering on
+// (limbRelease's `weak`: vr_foegrab_raggrab_weak times its group's Recover), times vr_foegrab_shove_yank.
+[[nodiscard]] bool shoveOffYanked(edict_t* m, float speed)
+{
+    return speed >= za::max(vr_foegrab_raggrab_weak.value, 0.f) * limbGroupOf(m).recover *
+                        za::max(vr_foegrab_shove_yank.value, 0.1f);
+}
+
+// Player `c`'s limb grab on `m`, standing, this frame (carryStep; vr_foegrab_shoveoff on): leaning past
+// vr_foegrab_shove_lean of the lean it goes over at (too steep) or yanked hard (shoveOffYanked), its time starts
+// again; its time up, its shove begins.
+void shoveOffCheck(int c, edict_t* m)
+{
+    Holder& hd = holders[c];
+    if (shoveOffOf(hd.carried))
+    {
+        return;
+    }
+    float lean = 0.f, limit = 0.f, speed = 0.f;
+    if (!box3d::ragdollLimbStance(m, lean, limit, speed))
+    {
+        return;
+    }
+    const double time  = qcvm->time;
+    const bool   yank  = shoveOffYanked(m, speed);
+    const bool   leant = yank || lean > za::clamp(vr_foegrab_shove_lean.value, 0.1f, 5.f) * limit;
+    const bool   log   = debug() || vr_knockdown_debug.value != 0.f;
+    if (leant)
+    {
+        hd.breakAt = time + shoveOffTime(m);
+        if (log && !hd.shoveLeant)
+        {
+            Con_Printf(
+                "foegrab: shove-off: %s (%d) %s (moving %.2f m/s, leaning %.0f of %.0f degrees): its time starts "
+                "again (%.1f s)\n",
+                PR_GetString(m->v.classname),
+                hd.carried,
+                yank ? "yanked" : "too steep",
+                speed,
+                lean,
+                limit,
+                hd.breakAt - time);
+        }
+    }
+    hd.shoveLeant = leant;
+    if (leant || time < hd.breakAt || numShoveOffs >= maxShoveOffs)
+    {
+        return;
+    }
+    edict_t* player = EDICT_NUM(c + 1);
+    ShoveOff o;
+    o.num    = hd.carried;
+    o.target = c + 1;
+    o.from   = time;
+    o.at     = vec(player->v.origin);
+    float tw = 0.18f, ts = 0.12f, th = 0.1f, tr = 0.16f; // (QC VR_AGP_SHOVE_WIND, _PUSH, _RECOVER, _BACK)
+    meleetell::shoveTimes(tw, ts, th, tr);
+    o.t[0] = tw * za::clamp(vr_foegrab_shove_tell.value, 0.25f, 10.f);
+    o.t[1] = ts;
+    o.t[2] = th;
+    o.t[3] = tr;
+    // (Its Shove keys: its kind's and its weapon's; none that move a hand at the push: its own arms'.)
+    const int keys = static_cast<int>(foegrabCallQc(bindings().foegrab.ShoveKeys, player, m, 0.f, 0.f, -1.f));
+    if (keys >= 0 && keys / 100 < agpose::numKinds)
+    {
+        const agpose::Key k = agpose::keyAt(keys / 100, keys % 100, agpose::Shove, shoveOffTimes(o), o.t[0] + o.t[1]);
+        const bool        r = glm::length(k.v[agpose::RPos]) > 1.f, l = glm::length(k.v[agpose::LPos]) > 1.f;
+        if (r || l)
+        {
+            o.kind   = keys / 100;
+            o.klass  = keys % 100;
+            o.mirror = r && !l;
+        }
+    }
+    shoveOffs[numShoveOffs++] = o;
+    if (log)
+    {
+        const char* arms = keys < 0
+                               ? "its own arms: no armed kind"
+                               : va("its own arms: the Shove keys of kind %d, class %d move no hand", keys / 100, keys % 100);
+        Con_Printf(
+            "foegrab: shove-off: %s (%d) winds up after %.2f s held, leaning %.0f of %.0f degrees: the push in "
+            "%.2f s (%s)\n",
+            PR_GetString(m->v.classname),
+            o.num,
+            time - hd.carriedSince,
+            lean,
+            limit,
+            o.t[0] + o.t[1],
+            o.kind < 0
+                ? arms
+                : va("the Shove keys of kind %d, class %d%s", o.kind, o.klass, o.mirror ? ", its left hand as its right" : ""));
+    }
+}
+
+// One shove-off's frame (serverFrame, after the holders' carry steps). False: over.
+[[nodiscard]] bool shoveOffFrame(ShoveOff& o, int players)
+{
+    edict_t* m = o.num > 0 && o.num < qcvm->num_edicts ? EDICT_NUM(o.num) : nullptr;
+    if (!m || m->free || m->v.health <= 0.f)
+    {
+        return false;
+    }
+    const double time = qcvm->time;
+    const float  s    = static_cast<float>(time - o.from);
+    const bool   log  = debug() || vr_knockdown_debug.value != 0.f;
+    float        lean = 0.f, limit = 0.f, speed = 0.f;
+    if (s < -0.1f || s >= o.t[0] + o.t[1] + o.t[2] + o.t[3] || !box3d::ragdollLimbStance(m, lean, limit, speed))
+    {
+        if (log && !o.landed)
+        {
+            Con_Printf("foegrab: shove-off: %s (%d) called off %.2f s in: it went over\n",
+                       PR_GetString(m->v.classname),
+                       o.num,
+                       s);
+        }
+        return false;
+    }
+    if (!o.landed)
+    {
+        int  held   = 0;
+        bool target = false;
+        for (int c = 0; c < players; c++)
+        {
+            const bool holds = holders[c].carry == Carry::Limb && holders[c].carried == o.num;
+            held += holds;
+            target = target || (holds && c + 1 == o.target);
+        }
+        // (Called off in its wind-up by a hard yank; its own lean into the push is no yank.)
+        const bool leant = s < o.t[0] && shoveOffYanked(m, speed);
+        if (held == 0 || leant)
+        {
+            for (int c = 0; c < players; c++)
+            {
+                if (holders[c].carry == Carry::Limb && holders[c].carried == o.num)
+                {
+                    holders[c].breakAt    = time + shoveOffTime(m);
+                    holders[c].shoveLeant = true;
+                }
+            }
+            if (log)
+            {
+                Con_Printf("foegrab: shove-off: %s (%d) called off %.2f s in: %s\n",
+                           PR_GetString(m->v.classname),
+                           o.num,
+                           s,
+                           held == 0 ? "let go of" : va("yanked (moving %.2f m/s): its time starts again", speed));
+            }
+            return false;
+        }
+        for (int c = 0; c < players && !target; c++)
+        {
+            if (holders[c].carry == Carry::Limb && holders[c].carried == o.num)
+            {
+                o.target = c + 1; // (the one it pushed at let go: the next holder)
+                target   = true;
+            }
+        }
+        o.at = vec(EDICT_NUM(o.target)->v.origin);
+        if (s >= o.t[0] + o.t[1])
+        {
+            o.landed = true;
+            // (Everyone holding it loses it: first the players whose hand holds its ragdoll by a part without a limb
+            // grab of their own (another player's took it), then the limb grabs' holders, whose release lets it
+            // catch itself.)
+            int pushed = 0;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int c = 0; c < players; c++)
+                {
+                    const bool limb = holders[c].carry == Carry::Limb && holders[c].carried == o.num;
+                    if (limb == (pass == 1) && (limb || carryingHands(c, m) > 0))
+                    {
+                        breakFree(c, m, true);
+                        pushed++;
+                    }
+                }
+            }
+            if (log)
+            {
+                Con_Printf("foegrab: shove-off: %s (%d) lands %.2f s in on %d holder%s, leaning %.0f of %.0f degrees\n",
+                           PR_GetString(m->v.classname),
+                           o.num,
+                           s,
+                           pushed,
+                           pushed == 1 ? "" : "s",
+                           lean,
+                           limit);
+            }
+        }
+    }
+    box3d::LimbShove pose = shoveOffPose(o, s);
+    pose.at               = o.at;
+    return box3d::ragdollLimbShove(m, pose);
+}
+
+void shoveOffStep(int players)
+{
+    for (int i = 0; i < numShoveOffs;)
+    {
+        if (shoveOffFrame(shoveOffs[i], players))
+        {
+            i++;
+        }
+        else
+        {
+            shoveOffs[i] = shoveOffs[--numShoveOffs];
+        }
+    }
 }
 
 // A leg pull's hold firming up (archive/ROUND22.md "Dragging by the legs"): pulled down, the hands still holding its
@@ -1546,9 +1870,9 @@ void carryStep(int c)
             {
                 transition(c, Carry::Thrown, Why::Lost, m); // (killed in the hands: a body held)
             }
-            else if (qcvm->time >= hd.breakAt)
+            else if (vr_foegrab_shoveoff.value == 0.f && qcvm->time >= hd.breakAt)
             {
-                breakFree(c, m);
+                breakFree(c, m); // (no shove-off: the timed break-free, standing or down)
             }
             else
             {
@@ -1566,7 +1890,12 @@ void carryStep(int c)
                 // and in pain its weight is a grunt's, and so is its footing.)
                 const float over = za::max(limbGroupOf(m).weight - za::max(vr_foegrab_raggrab_firm.value, 0.f), 0.f);
                 const float firm = 1.f + za::max(vr_foegrab_raggrab_firm_gain.value, 0.f) * over * over;
-                (void)box3d::ragdollLimbHeld(m, give, pin, yank, firm);
+                // (foeshove2: standing still when its time is up, it shoves you off: shoveOffCheck; down, it stays
+                // held as any knockdown.)
+                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm) && vr_foegrab_shoveoff.value != 0.f)
+                {
+                    shoveOffCheck(c, m);
+                }
             }
             break;
         case Carry::Lifted:
@@ -3212,11 +3541,12 @@ void qvr::foegrab::reset()
     {
         h = Holder{};
     }
-    numFoes    = 0;
-    walkTest   = WalkTest{};
-    throwTrace = ThrowTrace{};
-    neckDiag   = NeckDiag{};
-    grabDiag   = GrabDiag{};
+    numFoes      = 0;
+    numShoveOffs = 0;
+    walkTest     = WalkTest{};
+    throwTrace   = ThrowTrace{};
+    neckDiag     = NeckDiag{};
+    grabDiag     = GrabDiag{};
     // A game saved while hands held: its monsters held and players holding no more.
     if (sv.active && qcvm == &sv.qcvm && bindings().isVrProgs)
     {
@@ -3668,6 +3998,7 @@ void qvr::foegrab::serverFrame()
         ragdollNeckCheck(c);
         carryStep(c);
     }
+    shoveOffStep(players);
     neckDiagFrame();
     grabDiagFrame();
 

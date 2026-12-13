@@ -525,8 +525,27 @@ struct LimbRelease
     float weak{1.f}, topple{2.5f}, quick{0.25f}, push{0.5f}, balance{0.5f}, slipLean{0.6f};
     bool  slipped{false};           // out
     float lean{0.f}, leanMost{0.f}; // out: a slip's lean and the most it recovers from (degrees)
+    bool shoved{false}; // in (foeshove2): it shoved its holder off: a slip's rule (it recovers unless it leans too far)
 };
 int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed);
+// (foeshove2) A limb grab's stagger, going (standing, held or just let go of): how far it leans now, the lean it goes
+// over at while held (degrees) and its body's level speed (m/s: its parts' momentum over its mass, as
+// ragdollLimbRelease's). False: none (down, recovered, no ragdoll).
+[[nodiscard]] bool ragdollLimbStance(edict_t* ent, float& lean, float& limit, float& speed);
+// (foeshove2) A held one shoving its holder off (vr_foegrab.cpp shoveOffStep, each frame of its shove): its hands from
+// a guard before its chest by `hand` (0 the right hand's, 1 the left's: x towards `at`, level; y to its left; z up;
+// units, or shares of its arm's length: `byArm`), its torso turned `yaw` to its left and pitched `pitch` forward
+// (degrees), all blended over its stagger's arms by `weight`, its arms at `strength` (a reach's, 0..3). `at`: the
+// holder (units). False: no limb grab's stagger going.
+struct LimbShove
+{
+    glm::vec3 at{0.f};
+    glm::vec3 hand[2]{};
+    bool      byArm{false};
+    float     yaw{0.f}, pitch{0.f};
+    float     weight{1.f}, strength{1.5f};
+};
+bool ragdollLimbShove(edict_t* ent, const LimbShove& s);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,
 // `count` of them) slack a moment; its legs keep their tone `legsHold` s (ragactive::beginFall: a leg sweep's). False:
 // no ragdoll.

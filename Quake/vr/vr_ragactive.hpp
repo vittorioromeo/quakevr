@@ -520,8 +520,20 @@ struct Stagger
     // from staggerFirmFeet on the foot of a held leg stays planted.
     float heldFirm{1.f};
     float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
-    float pace{1.f};          // its StaggerInfo's (an elite's): its settle time divided by it too
-    bool  ledge{false};       // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
+    // (foeshove2) Held, it shoves its holder off (vr_foegrab.cpp shoveOffStep; box3d ragdollLimbShove, renewed each
+    // frame: `shoveUntil`): its two hands from a guard before its chest by `shoveHand` (arm 0 the left, 1 the right: x
+    // towards `shoveAt`, the holder, level; y to its left; z up; metres, or shares of that arm's length: shoveByArm),
+    // blended over its wheeling by shoveWeight, and its upright turned by the push's yaw and pitch (shoveTurn, set by
+    // staggerArms): the Shove pose keys' hand paths and torso played on the ragdoll's muscles.
+    double                  shoveUntil{-1.0};
+    glm::vec3               shoveAt{0.f}; // m, world
+    za::Array<glm::vec3, 2> shoveHand{};
+    bool                    shoveByArm{false};
+    float                   shoveYaw{0.f}, shovePitch{0.f}; // rad: to its left, forward
+    float                   shoveWeight{0.f}, shoveStrength{1.f};
+    glm::quat               shoveTurn{1.f, 0.f, 0.f, 0.f};
+    float                   pace{1.f}; // its StaggerInfo's (an elite's): its settle time divided by it too
+    bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
     // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).

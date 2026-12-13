@@ -1566,6 +1566,10 @@ QVR_TUNABLE(vr_foegrab_raggrab_yank, "0.25") // m: the hand that holds a standin
 QVR_TUNABLE(vr_foegrab_raggrab_firm, "2.2") // held by a limb, standing: a group heavier than this Limb Grab Weight (as it is now: hurt and in pain it is lighter) stands firm against the hand: its footing stiffer, a held leg not lifted off the floor (a death knight's 2.2: it and lighter ones as before)
 QVR_TUNABLE(vr_foegrab_raggrab_firm_gain, "6") // how much stiffer: 1 + this times the excess weight squared (a healthy mini boss, 3.5: 11 times; an ogre, 2.6: twice)
 QVR_TUNABLE(vr_foegrab_slip_lean, "0.6") // a limb grab slipped out of the hands (vr_foegrab_slip): leaning past this share of a stagger's limit (vr_ragdoll_active_stagger_lean), times 0.4 + its group's Balance (at most all), it goes over; under it, it recovers and fights on
+QVR_TUNABLE(vr_foegrab_shove_tell, "1.25") // a held enemy's shove-off (vr_foegrab_shoveoff): its wind-up, the tell, is the Shove pose's times this (0.18 s by the unarmed and difficulty multipliers)
+QVR_TUNABLE(vr_foegrab_shove_push, "0.5") // m: its push lands: every hand holding it loses it and each holder slides back this far (the body, never the view's turn)
+QVR_TUNABLE(vr_foegrab_shove_lean, "1.3") // too steep to push from: leaning past this many times the lean it goes over at (an armed kind reads near 1 standing held) it doesn't shove and its time starts again
+QVR_TUNABLE(vr_foegrab_shove_yank, "1.5") // a hard yank that staggers it: its body moving this many times the speed a let-go would send it staggering on at (vr_foegrab_raggrab_weak times its group's Recover): no shove, a wind-up is called off, its time starts again
 
 // Combat > Holding Enemies - Struggle
 QVR_TUNABLE(vr_struggle_pry, "1") // a hold its free hands reach (its head, an arm): they grab at the holding hand and tug (0..2)

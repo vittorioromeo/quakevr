@@ -176,6 +176,7 @@
     return {
         row(opt::vr_foegrab),
         row(opt::vr_foegrab_ragdoll),
+        row(opt::vr_foegrab_shoveoff),
         row(opt::vr_foegrab_leniency),
         row(opt::vr_foegrab_break),
         row(opt::vr_foegrab_slip),

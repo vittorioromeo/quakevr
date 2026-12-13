@@ -1837,6 +1837,15 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
     return true;
 }
 
+// (foeshove2) A held one shoving its holder off now (Stagger::shoveUntil, renewed by box3d ragdollLimbShove), and how
+// far round from its facing its push goes at most (rad).
+constexpr float    shoveOffArc   = 1.2f;
+constexpr float    shoveOffAside = 0.3f; // (a hand's change sideways or up at most, of its arm's length)
+[[nodiscard]] bool staggerShoving(const Stagger& g, const Context& c)
+{
+    return g.outcome == Outcome::Going && !g.dying && !g.tug && c.now < g.shoveUntil && g.shoveWeight > 0.f;
+}
+
 // Kept upright (as steady as its balance: the shove's pitch of its pelvis worked off), towards its stance.
 void staggerKeepUpright(StaggerWork& w, State& s, const Parts& p, const Context& c, const ClipPose& pose)
 {
@@ -1846,7 +1855,7 @@ void staggerKeepUpright(StaggerWork& w, State& s, const Parts& p, const Context&
         // (A tug's lean and turn on it: staggerTugSway.)
         turnWhole(p,
                   c,
-                  glm::normalize(g.tugTurn * s.turn * pose.rot[0]),
+                  glm::normalize(g.shoveTurn * g.tugTurn * s.turn * pose.rot[0]), // (a shove-off's too: staggerArms)
                   staggerUpright * (0.5f + 0.5f * g.balance) * s.base,
                   staggerUprightMost,
                   1.f);
@@ -1911,6 +1920,22 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
     glm::vec3&      up    = w.up;
     const glm::vec3 ahead = -g.dir;
     const glm::vec3 left  = s.turn * glm::vec3{0.f, 1.f, 0.f};
+    // (foeshove2: shoving its holder off. The push's way: level, towards the holder, no further round than
+    // shoveOffArc from its facing (its arms don't reach behind it); its upright turned by the keys' torso about it.)
+    const bool shoving = staggerShoving(g, c);
+    glm::vec3  pushWay = s.turn * glm::vec3{1.f, 0.f, 0.f};
+    g.shoveTurn        = glm::quat{1.f, 0.f, 0.f, 0.f};
+    if (shoving)
+    {
+        const glm::vec3 face0 = level(bodyRot(p, 0) * glm::vec3{1.f, 0.f, 0.f});
+        const glm::vec3 face  = glm::length(face0) > 1e-3f ? glm::normalize(face0) : pushWay;
+        const glm::vec3 to0   = level(g.shoveAt - glmv(b3Body_GetPosition(p.body[0])));
+        const glm::vec3 to    = glm::length(to0) > 1e-3f ? glm::normalize(to0) : face;
+        const float     off   = za::atan2(glm::dot(glm::cross(face, to), up), glm::dot(face, to));
+        pushWay               = glm::angleAxis(za::clamp(off, -shoveOffArc, shoveOffArc), up) * face;
+        g.shoveTurn           = glm::angleAxis(g.shoveYaw * g.shoveWeight, up) *
+                                glm::angleAxis(g.shovePitch * g.shoveWeight, glm::cross(up, pushWay));
+    }
     for (int arm = 0; arm < 2; arm++)
     {
         Reach& r = s.reach[static_cast<za::SizeT>(arm)];
@@ -1922,6 +1947,25 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         const int       u        = s.chain[static_cast<za::SizeT>(arm)][0];
         const float     len      = limbLength(s, p, arm);
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
+        if (shoving)
+        {
+            // (Each hand from a guard before its chest, low and a little inward, by the key's change there; never
+            // past its arm's reach.)
+            const glm::vec3 side = glm::cross(up, pushWay);
+            // (A key's change is from its stance's hand place, not this guard: sideways and up it counts for no
+            // more than shoveOffAside of the arm, so the push stays a push.)
+            const glm::vec3 d0    = g.shoveHand[static_cast<za::SizeT>(arm)] * (g.shoveByArm ? len : 1.f);
+            const float     aside = shoveOffAside * len;
+            const glm::vec3 d{d0.x, za::clamp(d0.y, -aside, aside), za::clamp(d0.z, -aside, aside)};
+            const glm::vec3 guard = shoulder + pushWay * (0.35f * len) - up * (0.15f * len) +
+                                    side * ((arm == 0 ? -0.1f : 0.1f) * len);
+            const glm::vec3 want  = guard + pushWay * d.x + side * d.y + up * d.z - shoulder;
+            const float     far   = glm::length(want);
+            r.goal                = shoulder + (far > 0.97f * len ? want * (0.97f * len / far) : want);
+            r.weight              = za::clamp(g.shoveWeight, 0.f, 1.f);
+            r.strength            = za::clamp(g.shoveStrength, 0.f, 3.f);
+            continue;
+        }
         if (g.tug)
         {
             // (A tug over its weapon: the arm whose hand holds it pulls it in low before its chest, towards its middle;
@@ -2375,7 +2419,7 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                             ? za::clamp(0.5f * g.lean / limit + 0.6f * (1.f - staggerShare(g, t)), 0.f, 1.f)
                             : 0.f;
     g.unsteady += (want - g.unsteady) * (1.f - za::exp(-c.dt / 0.12f));
-    if (g.tug)
+    if (g.tug || staggerShoving(g, c)) // (foeshove2: shoving its holder off, its arms are the push's: staggerArms)
     {
         // (A tug over its weapon: its arms' balance goals dropped at once, not left to fade over the hold's start: its
         // regrip's carry and grip, or a wheeling arm, pulled the held hand from a player's hold, "torn away" (agrunt 92).)

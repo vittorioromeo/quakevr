@@ -1476,6 +1476,12 @@ QVR_TOGGLE(vr_foegrab_ragdoll,
            "at once, shove or yank as you let go and it staggers or falls. Zombies are the easiest; knights, ogres "
            "and mini bosses are heavier (Monster Groups > Limb Grab), less so when hurt or in pain (Holding "
            "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
+QVR_TOGGLE(vr_foegrab_shoveoff,
+           "Held Enemies Shove You Off",
+           "An enemy you hold by a limb that is still on its feet after a while draws its hands back and shoves "
+           "you off: both hands lose it, you slide back, it fights on. Heavy kinds shove sooner, hurt ones later. "
+           "Topple it, yank it hard (its time starts again) or let go while it winds up. One that is down stays "
+           "held. Off: it breaks free after the same time without a shove, standing or down.")
 QVR_SLIDER(vr_foegrab_manhandle_stagger,
            "Grab While Staggered",
            0.f,

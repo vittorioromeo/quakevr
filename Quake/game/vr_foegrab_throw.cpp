@@ -5,6 +5,7 @@
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_armedgrunt_pose.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_wpnholster.h"
@@ -452,6 +453,26 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	return 1.0f;
 }
 
+// (foeshove2; the engine's vr_foegrab.cpp shoveOffStep asks it) The Shove pose keys of `m`, an enemy held by a limb as
+// an active ragdoll that shoves its holder off: its pose kind * 100 + its keys' class as VR_AGK_Keys picks the Shove's
+// (its weapon's; a gun held in one hand: the pistol's). -1: no armed humanoid, no keys (the engine makes the push from
+// its own arms).
+float VR_FoeGrab_ShoveKeys (Ent m)
+{
+	QCPP_VM ();
+	if (E (m)->vr_ag == 0.0f)
+	{
+		return -1.0f;
+	}
+	const Ent p = E (m)->vr_ag_prop;
+	float cls_ = qc::VR_AGK_Class (m, p);
+	if (qc::VR_AGK_IsGun (cls_) != 0.0f && cls_ != 17.0f && cls_ != 6.0f && qc::VR_AGH_Hands (m, p) == 1.0f)
+	{
+		cls_ = 17.0f; // (VR_AGK_PISTOL; not two guns, VR_AGK_TWOGUNS: VR_AGK_Keys' vr_agk_gun)
+	}
+	return qc::VR_AM_PoseKind (E (m)->vr_ag_kind) * 100.0f + cls_;
+}
+
 // vr_foegrab_throw.qc:191
 glm::vec3 VR_FoeGrab_HeadZone (Ent m)
 {
@@ -718,6 +739,11 @@ void VR_FoeGrab_BreakFree ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::VR_FoeGrab_BreakFree (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_FoeGrab_ShoveKeys ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_ShoveKeys (Ent (I (OFS_PARM0)));
 }
 void VR_FoeGrab_HeadZone ()
 {

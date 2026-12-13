@@ -1588,6 +1588,53 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm
     return true;
 }
 
+bool ragdollLimbStance(edict_t* ent, float& lean, float& limit, float& speed)
+{
+    const RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return false;
+    }
+    const ragactive::Stagger& g = rp->active.stagger;
+    lean                        = g.lean;
+    limit = za::clamp(vr_ragdoll_active_stagger_lean.value, 5.f, 80.f) * za::clamp(g.heldLean, 0.2f, 1.f);
+    glm::vec3 momentum{0.f};
+    float     mass = 0.f;
+    for (int b = 0; b < rp->count; b++)
+    {
+        if (partCut(*rp, b))
+        {
+            continue;
+        }
+        const b3BodyId body = rp->body[static_cast<za::SizeT>(b)];
+        const float    m    = b3Body_GetMass(body);
+        momentum += glmv(b3Body_GetLinearVelocity(body)) * m;
+        mass += m;
+    }
+    speed = mass > 0.f ? glm::length(glm::vec3{momentum.x, momentum.y, 0.f}) / mass : 0.f;
+    return true;
+}
+
+bool ragdollLimbShove(edict_t* ent, const LimbShove& s)
+{
+    RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return false;
+    }
+    ragactive::Stagger& g = rp->active.stagger;
+    const float         k = s.byArm ? 1.f : 1.f / world->m2u;
+    g.shoveUntil          = qcvm->time + 0.2; // (a frame or two's slack: renewed each frame of its shove)
+    g.shoveAt             = s.at / world->m2u;
+    g.shoveHand           = {s.hand[1] * k, s.hand[0] * k}; // (arm 0 its left)
+    g.shoveByArm          = s.byArm;
+    g.shoveYaw            = glm::radians(za::clamp(s.yaw, -60.f, 60.f));
+    g.shovePitch          = glm::radians(za::clamp(s.pitch, -45.f, 45.f));
+    g.shoveWeight         = za::clamp(s.weight, 0.f, 1.f);
+    g.shoveStrength       = za::clamp(s.strength, 0.f, 3.f);
+    return true;
+}
+
 // s: a limb grab let go of this soon after a hold slipped off it is that slip's (the same server frame's, or the next's)
 constexpr double slipRecent = 0.1;
 
@@ -1630,11 +1677,11 @@ int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed)
     }
     a.stagger.pinHertzFree = -1.f;
     a.stagger.heldFirm     = 1.f;
-    if (r.slipAt >= 0.0 && qcvm->time - r.slipAt <= slipRecent)
+    if (p.shoved || (r.slipAt >= 0.0 && qcvm->time - r.slipAt <= slipRecent))
     {
         // (Slipped out of the hands: it catches itself and fights on, unless it leans too far to: over along its lean,
         // its own motion's if it has one.)
-        p.slipped = true;
+        p.slipped = !p.shoved;
         p.lean    = a.stagger.lean;
         const float limit = za::clamp(vr_ragdoll_active_stagger_lean.value, 5.f, 80.f) * za::clamp(p.slipLean, 0.1f, 1.f);
         p.leanMost = limit;
