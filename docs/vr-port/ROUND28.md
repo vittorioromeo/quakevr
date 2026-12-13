@@ -8703,3 +8703,93 @@ Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of t
   18/0, vrtesthall 9/0, the axe cases 6/0 each), flatropecut 5/0, ghost_climb 4/0, toolgun_tworope (33/0, flat 10/0,
   climb 7/0), vrdestruct 29/0, seat_sync 60/0, mp ropes 10/0, ropeclimb 12/0, climb 14/0, ropeanchor 8/0, relcheck
   passed.
+
+## burnall: hanging moss and cobwebs burn as the grass does (branch agent/burnall, 2026-12-13)
+
+His words (2026-12-13): "The new grass burning effects are awesome, can you make the moss and cobweb also use that same
+effect?"
+
+- **One fire, three users.** The look is one piece of GLSL (`vr_glsl.h`): `QvrFireClock` (a piece's own moment within
+  its fire's time: its burn 0..1, then its embers 1..0) and `QvrFireLight` (the fire's line bright and uneven by texel,
+  the glowing edges and tip behind it, the embers left; added light). The grass's shaders now call them (its code moved,
+  not changed: `vr_grass_burn_test` and the grass strip as before), the moss's and the webs' too. The timing is one
+  piece of C++ (`vr_burnfx.hpp`): `fireShown`, `fireGlow`, `fireSpeed`, `fireTime`, `frontWait` (the uneven front, moved
+  out of vr_grassburn.cpp).
+- **One pair of tunables** for all three, the grass page's Burn: Fire's Speed (`vr_grass_burn_spread`, 130 u/s) and
+  Burn: Fire's Time (`vr_grass_burn_time`, 3.2 s); their rows say so. Moss takes both as they are. A cobweb takes fixed
+  shares (`burnfx::WEB_SPEED` 0.45, `WEB_TIME` 0.2): at the grass's speed the fire was across a 60-unit web in under
+  half a second, before its first thread had gone, so the whole web turned orange at once and no front was seen (tried:
+  review/burnall has no picture of it); and a thread, thin and dry, is gone in a fifth of a blade's time (0.64 s: it
+  flares for about 0.15 s, an ember up to 0.4 s more). So a web burns across in about a second, a little longer than
+  before (0.6 + 0.45 s), each thread faster.
+- **Moss** (`vr_amb_moss.cpp` applyBurn, `gl_shaders.h` moss). A strand caught by a burn waits for the fire's front
+  (`frontWait` from the burn's middle to the strand, uneven by its root's 8-unit cell: `state.z` is when it catches) and
+  remembers where along it the flame touched it (`state.w`, 0 root..1 tip). Then it is alight for the fire's time: two
+  lines leave the touched point, one up the strand quickly (2.6 lengths over the strand's burn), one down more slowly
+  (1.15); behind them it chars, shortens (to 0.45, as before) and stills; its edges and tip glow, then the embers die.
+  The fire's texels are a third of the moss's (0.5 units, about the grass's 0.4): with the moss's own 1.5-unit texels a
+  strand held to the eye was a few flat yellow blocks. A strand burnt long ago (a chunk grown again, a loaded game) is
+  charred at once, as before.
+- **Cobwebs** (`vr_amb_webs.cpp` viewVertices, `gl_shaders.h` ambwebs). A vertex carries the seconds since the front
+  passed it (`Vertex::fire`; -1000 on whole webs, cut pieces and flies: the shader's burn branch is skipped). The front
+  goes along the web from the point the flame touched (`burnAt`, as before). Per texel of thread in the fragment
+  shader: the front uneven by 3-texel patch and by texel (0.11 s in all: small, what it leaves behind for a moment hangs
+  in the air), the texel flares as the line crosses it and is gone behind it; one in five stays an ember, which falls
+  (the vertices behind the front drop 10 u/s, held at the anchored edges) and dies. The threads about to be reached draw
+  back from the fire and lift off the web's plane (0.35 s ahead of the front, nothing at the anchored edges). The old
+  look tinted the vertices orange and faded their alpha.
+- **Burning Glow at 0** (Graphics > Ambient): moss is charred at once, a web that catches is gone at once, no fire: as
+  the grass. His other sliders (moss, webs, Burning Smoke, Smoke Size) are untouched.
+- **What lights them, cutting.** Unchanged: the same burn calls (a held or lying torch, the flamethrower, lava nails,
+  explosions, burning bodies: `hot::sources`), the same radii. A strand cut while it burns keeps burning (its length
+  share is its own); its falling piece is charred, not alight, as before. A burning web takes no new cuts, as before.
+- **Fire passing between grass, moss and webs: today none.** Each burns only from the flames and explosions
+  (`hot::sources`, the blasts); burning grass, moss or a web is not a hot source, so fire does not pass from one to
+  another, nor from strand to strand beyond the burn's own radius. Not added: it is not nearly free (each would have to
+  tell the other two, every frame something is alight, and a torch's touch would then clear a ceiling).
+- **Multiplayer, splitscreen, saved games.** As before: nothing is sent, each machine burns what the flames it sees
+  burn; the front's waits are hashed from places, not random. Splitscreen seats share the moss and the webs. A save
+  made mid-burn loads burnt (moss: charred, `burnGrown`; a web: its burn time is saved and shifted, as before).
+- **Debug.** `vr_moss_burn_here [scale] [ahead]`, `vr_amb_webs_burn_nearest [here|end] [kind]` (prints a face-on
+  camera for the web).
+- **Pictures** (review/burnall/; `strips.sh <before|after> [variant]`, `compose.py --pairs`): pair_<variant>.png is the
+  old look over the new, the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s), the 960 x 540
+  screenshots cropped round the view's middle. moss_night_near / _room (vrstart's mossy ledge, 40 and 200 units off),
+  moss_day_near / _room (vrdestruct by day, 40 and 110 off), web_night_near / _room (vrstart: threads strung between
+  two posts), web_day_near / _room (vrdestruct: a corner's web, face on; lit by a lamp, not by the sun: the yard's webs
+  are indoors), torch_moss, torch_web (`vr_burnfx_scene`, a held torch on the mock headset). Only the new look:
+  after_moss_gles, after_web_gles (-glescompat), after_moss_hdr, after_web_hdr (vr_flat_hdr_force 1), after_moss_stereo,
+  after_web_stereo (the mock headset), all3.png (grass over moss over a web, the same times; three views, not one: no
+  place was found with all three in sight).
+  - *Is the moss as good as the grass?* Near: yes. The fire passes from strand to strand, each has its bright ragged
+    line, glowing edges, then embers on a black stub; the old look was every strand one flat orange ribbon for 1.8 s.
+  - *Where the new moss is worse:* far off (after_moss_day_room, _night_room) a burning strand is a thin dotted line and
+    a few ember points; the old whole-strand orange gave more light from across a room. And the fire's texels (0.5
+    units) are finer than the moss's own (1.5), which shows held to the eye.
+  - *Is the web readable?* With a held torch (after_torch_web) and from the side: yes, a band of fire eats along the
+    threads away from the torch, the rest whole and still hung from its post. Face on in bright light
+    (after_web_day_near): the burnt part is gone with sparks falling, the rest whole, but the fire's line itself is thin
+    (a thread is a texel wide) and hard to see against a lit web; in the dark it shows. The threads' drawing back is
+    slight: not seen in the strips at these times. Nothing is left hanging: behind the front only embers, falling.
+  - Not compared pixel by pixel: the two eyes (the fire is a function of the strand's or web's own data and the clock,
+    nothing of the eye but the moss ribbon's facing); HDR on an HDR screen (none here).
+- **Cost** (`review/burnall/bench.sh`, ThinLTO exes of the base and of this branch, ABBA, real-time frames; vrstart's
+  mossy ledge, a 220-unit burn: 898 strands alight). **His game was running: low-impact runs on a busy PC, not the
+  exclusive slot**; the timing lock was held.
+  - Flat at 72 fps, the frame's GPU while it burns: before 0.76 and 0.76 ms, now 0.73 and 0.75. Host frame 2.4 to 3.2 ms
+    in all four, by the run not by the exe.
+  - Mock headset: the runs' frame times went from 2.9 to 7.9 ms between runs of the same exe (his game), so nothing can
+    be said from them: frame GPU unlit 2.52 / 1.62 before, 1.51 / 2.50 now; burning 2.91 / 2.10 before, 1.60 / 2.40 now.
+  - The profile's "vr moss" and "vr cobwebs" rows were not in any report: the report leaves out rows under 0.005 ms,
+    and whether they were under it or my filter missed them was not checked. So the idle cost of unlit moss and webs
+    is **not shown by a number**. By the code: an unlit strand's vertex shader does QvrFireClock's six operations more
+    and writes two more varyings; an unlit web's fragment shader one comparison more, its vertex four bytes more (28).
+  - Not measured: the Quest 3 (see below).
+- **Tests** (this branch, before the merge): vr_moss_test 38/0, vr_amb_webs_test 37/0 (one new check: a web on fire is
+  drawn while its fire crosses it; "gone after its fire" now waits on it, bounded by the web's own time, not 2 s),
+  vr_grass_burn_test 25/0, vr_burnfx_test 23/0 in VR, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0
+  (mp_netsafe 14/0), tunables_test 15/0, settings_page_test 23/0, relcheck passed. vr_burnfx_test flat and -glescompat
+  22/1: "a torch let go lies alight 9.0 s (it dies in 6 s at most)", the same on the base's exe (run twice each,
+  interleaved): not this change's. There are no multiplayer tests of moss or webs in mp_test.py (none names them).
+- **Not done.** The Quest 3 (quest.lock was free; out of budget: no build, no install, no measurement there). An
+  exclusive-slot cost run. A moss or web multiplayer test.

@@ -294,6 +294,46 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	return fract((p3.x + p3.y) * p3.z);\n"    \
     "}\n"
 
+// burnall: the one fire of the grass's blades, the hanging moss's strands and the cobwebs' threads (his words
+// 2026-12-13: "The new grass burning effects are awesome, can you make the moss and cobweb also use that same
+// effect?"). Its timing on the CPU: vr_burnfx.hpp (fireSpeed, fireTime, frontWait).
+//
+// QvrFireClock: a piece's own moment within its fire's time. `phase`: the time since the fire's front reached it over
+// the fire's time, 0..1; `seed`: its own, 0..1. x: its burn 0..1 (the fire's line crossing it), y: its embers 1..0
+// (dying out after that).
+#define QVR_FIRE_CLOCK_GLSL                                                                     \
+    "vec2 QvrFireClock(float phase, float seed)\n"                                              \
+    "{\n"                                                                                       \
+    "	float starts = 0.2 * fract(seed * 13.17);\n"                                              \
+    "	float takes = 0.34 + 0.16 * fract(seed * 29.41);\n"                                       \
+    "	return vec2(clamp((phase - starts) / takes, 0.0, 1.0),\n"                                 \
+    "	            1.0 - clamp((phase - starts - takes) / (1.0 - starts - takes), 0.0, 1.0));\n" \
+    "}\n"
+
+// QvrFireLight: the light a burning piece's texel adds (the same in the dark and by day). `above`: how far the fire's
+// line has passed the texel, in the piece's lengths (under 0: still to come); `rim`: 1 on the piece's edges and its
+// end, 0 in its middle (the char glows there longest); `fire`: QvrFireClock's; `f1`, `f2`: the texel's two hashes;
+// `flick`: its flicker now, 0.4..1; `glow`: the Burning Glow setting times how alight the piece is. The line bright and
+// uneven by texel (yellow at its hottest, orange, deep red as it cools); behind it the edges glow, cooling with the
+// distance; then about a fifth of the texels stay as embers, each out at its own moment.
+// QvrFireRim: a ribbon's `rim` from where the texel is across it (-1..1) and along it (0 root..1 tip).
+#define QVR_FIRE_LIGHT_GLSL                                                                                     \
+    "vec3 QvrFireLight(float above, float rim, vec2 fire, float f1, float f2, float flick, float glow)\n"       \
+    "{\n"                                                                                                       \
+    "	float passed = step(0.0, above);\n"                                                                       \
+    "	float line = exp(-abs(above) * (above > 0.0 ? 7.0 : 14.0)) * (0.5 + 1.1 * f1);\n"                         \
+    "	float glowing = passed * exp(-above * 2.2) * (0.12 + 0.7 * rim) * fire.y * fire.y;\n"                     \
+    "	float ember = passed * step(0.8, f2) * smoothstep(0.0, 0.2, fire.y - 0.8 * f1) * (0.35 + 0.3 * flick);\n" \
+    "	float heat = ((line + glowing) * flick + ember) * smoothstep(0.0, 0.06, fire.x);\n"                       \
+    "	vec3 hot = mix(vec3(0.85, 0.11, 0.015), vec3(1.0, 0.42, 0.06), smoothstep(0.15, 0.6, heat));\n"           \
+    "	hot = mix(hot, vec3(1.0, 0.8, 0.34), smoothstep(0.75, 1.4, heat));\n"                                     \
+    "	return hot * (heat * glow * 1.5);\n"                                                                      \
+    "}\n"                                                                                                       \
+    "float QvrFireRim(float across, float along)\n"                                                             \
+    "{\n"                                                                                                       \
+    "	return max(smoothstep(0.3, 0.75, abs(across)), smoothstep(0.62, 0.95, along));\n"                         \
+    "}\n"
+
 #include "vr_glsl_world.h"
 #include "vr_glsl_alias.h"
 
