@@ -37,6 +37,7 @@
 #include "zone.h"
 #include "render.h"
 #include "sys.h"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_grass.hpp"
@@ -1755,7 +1756,10 @@ void update()
                        static_cast<float>(LEVEL_SEGMENTS[levelIndex()]),
                        za::clamp(vr_moss_push.value, 0.f, 6.f),
                        static_cast<float>(state.stats.pushers)};
-    u.p3   = glm::vec4{za::clamp(vr_moss_sway.value, 0.f, 10.f), static_cast<float>(cl.time), 0.f, 0.f};
+    u.p3   = glm::vec4{za::clamp(vr_moss_sway.value, 0.f, 10.f),
+                       static_cast<float>(cl.time),
+                       za::clamp(vr_burnfx_glow.value, 0.f, 4.f), // (drillburn s3: the burning strands' glow, times)
+                       0.f};
     int nd = 0;
     for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
     {

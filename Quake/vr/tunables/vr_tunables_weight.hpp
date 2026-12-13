@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "7f9f186b111c7ab2")
+#pragma detect_mismatch("qvr_tunables_table", "54cd2c0d27996c6b")
 #endif
 
 namespace qvr
@@ -38,7 +38,7 @@ inline constexpr Tunable vr_weight_lenient{"vr_weight_lenient", "0.515", tunable
 inline constexpr Tunable vr_weight_lenient_from{"vr_weight_lenient_from", "5", tunableValue("5")};
 inline constexpr Tunable vr_weight_lenient_min{"vr_weight_lenient_min", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[3738]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3746]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weight_spring_stiffness = tunables[607];
 inline constexpr Tunable& vr_weight_spring_damping = tunables[608];
 inline constexpr Tunable& vr_weight_spring_strength = tunables[609];

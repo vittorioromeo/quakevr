@@ -636,7 +636,8 @@ struct Backing
 };
 
 // Rays from the crater's open points (its spine's, at fifths) in 128 directions: each must stop on something drawn.
-[[nodiscard]] Backing backing(const deform::Carve& s, edict_t* pass)
+// (`within`: only the gaps that near the ray's start counted: craterGaps)
+[[nodiscard]] Backing backing(const deform::Carve& s, edict_t* pass, const double within = 1e9)
 {
     Backing b;
     for (int i = 0; i <= 4; ++i)
@@ -661,7 +662,7 @@ struct Backing
             const glm::dvec3 at{t.endpos[0], t.endpos[1], t.endpos[2]};
             const glm::dvec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
             const bool       drawn = t.fraction < 1.f && (t.ent != qcvm->edicts || worldFaceDrawn(at, n, t.plane.dist));
-            if (!drawn && b.gaps++ == 0)
+            if (!drawn && t.fraction * 4096.0 <= within && b.gaps++ == 0)
             {
                 b.first = at;
             }
@@ -2082,6 +2083,17 @@ QVR_DEBUG_CMD void dump_f()
 }
 
 } // namespace
+
+int craterGaps(const glm::dvec3& a, const glm::dvec3& b, edict_t* pass, double within, int& rays, glm::dvec3& first)
+{
+    deform::Carve s;
+    s.a                = a;
+    s.b                = b;
+    const Backing back = backing(s, pass, within);
+    rays               = back.rays;
+    first              = back.first;
+    return back.gaps;
+}
 
 void registerCommands()
 {

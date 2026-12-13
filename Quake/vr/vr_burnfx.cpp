@@ -20,6 +20,7 @@
 #include "render.h"
 #include "sys.h"
 
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
@@ -52,9 +53,9 @@ constexpr float ATTENUATION  = 1.6f;      // (nearer than Quake's 1: a small fir
 constexpr float FX_FAR       = 900.f;     // units: no smoke or embers of a fire farther than this
 constexpr float PUFFS        = 7.f;       // smoke puffs a second of a front at its fullest
 constexpr float EMBERS       = 9.f;       // and embers
-constexpr float SMOKE_ALPHA  = 0.4f;
-constexpr float SMOKE_SIZE   = 0.55f; // (of a smouldering body's wisps, a quarter of a torch's: small, soft)
-constexpr float SMOKE_NEAR   = 18.f;  // units: no puff made this near the eye (one would fill the view)
+constexpr float SMOKE_ALPHA  = 0.6f;      // (drillburn s3: 0.4 was "not really visible")
+constexpr float SMOKE_SIZE   = 0.55f;     // (of a smouldering body's wisps, a quarter of a torch's: small, soft)
+constexpr float SMOKE_NEAR   = 18.f;      // units: no puff made this near the eye (one would fill the view)
 
 struct Front
 {
@@ -178,7 +179,8 @@ void particles(Front& f, const float dt)
                                       vrand::xorshiftRange(st.rng, -spread, spread),
                                       vrand::xorshiftRange(st.rng, 0.f, spread * 0.5f)};
     };
-    f.puffsOwed += dt * PUFFS * level * za::clamp(vr_burnfx_smoke.value, 0.f, 4.f);
+    const float size = za::clamp(vr_burnfx_smoke_size.value, 0.2f, 6.f);
+    f.puffsOwed += dt * PUFFS * level * za::clamp(vr_burnfx_smoke.value, 0.f, 8.f);
     for (; f.puffsOwed >= 1.f; f.puffsOwed -= 1.f)
     {
         const glm::vec3 from = spot(5.f);
@@ -186,7 +188,7 @@ void particles(Front& f, const float dt)
         {
             continue;
         }
-        particles::smoulderSmoke(from, glm::vec3{0.f, 0.f, 1.f}, 1, SMOKE_ALPHA * (0.5f + 0.5f * level), SMOKE_SIZE);
+        particles::smoulderSmoke(from, glm::vec3{0.f, 0.f, 1.f}, 1, SMOKE_ALPHA * (0.5f + 0.5f * level), SMOKE_SIZE * size);
         ++st.stats.puffs;
     }
     f.embersOwed += dt * EMBERS * level * za::clamp(vr_burnfx_embers.value, 0.f, 4.f);

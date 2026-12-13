@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold|through ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -31,8 +31,9 @@ HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
 T=vr_drill_test
 # (the mock hand's pose: the bit level ahead, pitch 75 in its tracking frame)
 GIVE="god;notarget;vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait20;vr_test_give_wid 14;vr_test_give_flags 1;impulse 149;wait15;impulse 230;wait20"
-# The bit pressed on as it bores: the tip put at the hole's bottom every 6 frames (drill6: a sphere a carve, 0.25 s apart at most).
-PRESS=""; for _ in $(seq 1 ${PRESSES:-8}); do PRESS="$PRESS;wait6;$T press"; done
+# The bit pressed on as it bores: the tip put at the hole's bottom every 6 frames (drill6: a sphere a carve; drillburn s2:
+# each once the bit was held on its spot for the material's time, stone 0.5 s: 60 presses, 5 s).
+PRESS=""; for _ in $(seq 1 ${PRESSES:-60}); do PRESS="$PRESS;wait6;$T press"; done
 HOLD=""; for _ in $(seq 1 60); do HOLD="$HOLD;wait3;$T foe"; done
 # (the bit raised to the chest and level for the wall: held low it dips into the floor before most walls)
 LEVEL="vr_mock_hand main 0.2 1.4 -0.3 83 0 0;wait20"
@@ -50,7 +51,7 @@ FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
 BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim arms pvp}; do
+for mode in ${@:-vr flat save aim arms pvp hold through}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -94,6 +95,35 @@ for mode in ${@:-vr flat save aim arms pvp}; do
 			-Timeout 300 -Out "drill_aim.png" >"$LOG" 2>&1
 		grep -a -E "^drill_(flataim|fx|fxcool): [a-z0-9]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-240
 		names="held face flataim fxreset fx fxcool"
+		;;
+	hold)
+		# drillburn s2 (the mock headset, e1m1): the bit held on a spot of the faced wall. As stone: moved 8 units aside
+		# after 0.35 s (the progress lost, no hole), then held: the hole after its 0.5 s; at the hole's bottom as metal:
+		# no hole at 0.55 s (the strain rising), the hole after 0.8 s; as dirt: after 0.3 s. The effects build from few to many.
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30"
+		S="$S;vr_drill_fx_force 1;$T approach;wait10;$T hold reset;+attack;wait25;$T hold shift;wait25;$T hold lost;wait50;$T hold gave 0.5;-attack;wait40"
+		S="$S;vr_drill_fx_force 0;$T press;wait5;$T hold reset;+attack;wait40;$T hold none;wait50;$T hold gave 0.8;-attack;wait40"
+		S="$S;vr_drill_fx_force 3;$T press;wait5;$T hold reset;+attack;wait18;$T hold none;wait40;$T hold gave 0.3;-attack;wait40"
+		S="$S;vr_drill_fx_force -1;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
+		grep -a -E "^drill_hold: [a-z]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-200
+		names="face hold"
+		;;
+	through)
+		# drilldecal s0 (the mock headset): the bit put on a line from the eye and bored on along it, its tip pressed 10
+		# units in (the whole bit: the hold lets a hand push it that far before the wall gives), 22 (flat play's share of
+		# the drill let in) or on the face: through
+		# a thick wall, a corner, the ceiling and the floor of e1m1's start, then in the destruction yard a thin wall, a
+		# corner, the roof and the ground. No closed pocket, no gap, the spheres a radius apart (as many a metre as
+		# before the hold), each as wide as the bore's radius, none refused.
+		TH() { echo "$T through start $1 $2;vr_waitprint 900 \"drill_through: the line\";wait40;$T through check $3"; }
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait30"
+		S="$S;$(TH thick 10 5);$(TH corner 22 2);$(TH ceiling 0 1);$(TH floor 22 4);-attack;wait20"
+		S="$S;map vrdestruct;wait15;$GIVE;+attack;wait30"
+		S="$S;$(TH thin 10 1);$(TH corner 0 1);$(TH ceiling 22 1);$(TH floor 10 4);-attack;wait20;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT|vr_waitprint" -Timeout 600 >"$LOG" 2>&1
+		grep -a -E "^drill_through: [a-z0-9]|vr_waitprint: timed" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-260
+		names="through"
 		;;
 	pvp)
 		# drillburn s1 (-flatscreenmode, splitscreen co-op, e1m1): a second seat joins; stood on the bit, the drill's

@@ -16,6 +16,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_blastkinds.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
@@ -67,6 +68,7 @@ struct Voice
     float      motor{0.f};
     float      spin{0.f};
     float      load{0.f};
+    float      strain{0.f}; // drillburn: the spot about to give (drillfx::strainOf), eased
     float      contact{0.f};
     float      depth{0.f};   // units the tip is past the wall's face, last looked
     float      advance{0.f}; // units a second the tip went on along the bit into the wall, last looked (eased)
@@ -247,23 +249,28 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
     const float pushed    = za::max(v.depth / loadDepth, v.advance / loadSpeed);
     approach(v.load, bore ? za::clamp(pushed, 0.f, 1.f) : 0.f, loadIn, loadOut, dt);
     approach(v.contact, bore ? 1.f : 0.f, vr_drillsnd_attack.value, vr_drillsnd_release.value, dt);
+    // drillburn s2: the strain rising as the spot is about to give: the motor bogs further, the grind rises.
+    approach(v.strain, bore ? drillfx::strainOf(ent == cl.viewentity ? 0 : ent, hand) : 0.f, 0.05f, 0.2f, dt);
     for (int m = 0; m < 3; m++)
     {
         approach(v.weight[m], v.surface == Stone + m ? 1.f : 0.f, vr_drillsnd_attack.value, vr_drillsnd_attack.value, dt);
     }
     if (!drill)
     {
-        v.motor = v.spin = v.contact = v.load = 0.f; // (the weapon gone from the hand: silent at once)
+        v.motor = v.spin = v.contact = v.load = v.strain = 0.f; // (the weapon gone from the hand: silent at once)
     }
 
     // The layers: the motor's idle into its flat-out loop as the bit spins (equal power), each rising in rate; the load
     // bogs it down and ducks it under the grind; the grind by the wall's material, harder with the load.
-    const float quarter = 1.57079633f;
-    const float duck    = 1.f - za::clamp(vr_drillsnd_duck.value, 0.f, 1.f) * v.contact;
-    const float motorV  = v.motor * za::max(0.f, vr_drillsnd_motor.value) * duck;
-    const float bog     = 1.f - za::clamp(vr_drillsnd_bog.value, 0.f, 0.9f) * v.load;
-    const float grindV  = v.contact * za::max(0.f, vr_drillsnd_grind.value) * (0.75f + 0.25f * v.load) * v.motor;
-    const float master  = za::max(0.f, vr_drillsnd_volume.value);
+    const float quarter  = 1.57079633f;
+    const float duck     = 1.f - za::clamp(vr_drillsnd_duck.value, 0.f, 1.f) * v.contact;
+    const float motorV   = v.motor * za::max(0.f, vr_drillsnd_motor.value) * duck;
+    const float bog      = za::max(0.1f,
+                                   1.f - za::clamp(vr_drillsnd_bog.value, 0.f, 0.9f) * v.load -
+                                       za::clamp(vr_drillsnd_strain_bog.value, 0.f, 0.8f) * v.strain);
+    const float strainUp = 1.f + za::max(0.f, vr_drillsnd_strain_pitch.value) * v.strain;
+    const float grindV   = v.contact * za::max(0.f, vr_drillsnd_grind.value) * (0.75f + 0.25f * v.load) * v.motor;
+    const float master   = za::max(0.f, vr_drillsnd_volume.value);
     float       want[LayerCount]{};
     float       rate[LayerCount]{};
     want[Idle] = motorV * za::max(0.f, za::cos(v.spin * quarter));
@@ -272,8 +279,8 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
     rate[Run]  = (vr_drillsnd_run_low.value + (1.f - vr_drillsnd_run_low.value) * v.spin) * bog;
     for (int m = 0; m < 3; m++)
     {
-        want[Stone + m] = grindV * v.weight[m];
-        rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog));
+        want[Stone + m] = grindV * v.weight[m] * (1.f + 0.2f * v.strain);
+        rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog)) * strainUp;
     }
     const glm::vec3 org = ve ? geom::vec(ve->ent.origin) : geom::vec(cl_entities[ent].origin);
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)

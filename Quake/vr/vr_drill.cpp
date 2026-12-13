@@ -55,7 +55,8 @@ constexpr int   flagBore       = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grind
 constexpr int   flagMetal      = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
 constexpr int   maxPlayers     = 64;    // the bores kept (players past it grind, never bore)
 constexpr float lineMostMetres = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
-constexpr float boreLatch = 0.5f; // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
+constexpr float holdLatch = 0.25f; // seconds off the wall after which a spot's progress is lost (drillfx's the same)
+constexpr float boreLatch = 0.5f;  // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
@@ -86,6 +87,13 @@ struct Bore
     bool      hasLast{false};  // a carve made (its centre: `last`)
     glm::vec3 last{0.f};
     double    next{0.0}; // the server time the next carve may be made (vr_drill_bore_interval)
+    // drillburn s2 (his words: "it should make the same amount of holes with the same size", each only once the bit
+    // was held on its spot for the material's time): the place on the wall's face the bit's line meets, and how long
+    // it has been held there. Moving off it (vr_drill_hold_tolerance) or letting up starts over.
+    bool      hasSpot{false};
+    glm::vec3 spot{0.f};
+    float     held{0.f};    // seconds on `spot`
+    double    heldAt{-1e9}; // the server time it was last on it
 };
 Bore            bores[maxPlayers][2];     // seat-shared: the server's, per player and hand (0 main, 1 off)
 double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
@@ -114,14 +122,38 @@ struct DrillSeat
 
 constexpr int flatRestFrames = 36; // (Stats: the crosshair's point at rest this many client frames, half a second)
 
+// vr_drill_test through: the bit put on the test's line (Stats::lineOn), its tip pressed into what the line meets.
+[[nodiscard]] bool onTestLine(edict_t* ent, glm::vec3& from, glm::vec3& tip)
+{
+    const glm::vec3 o = geom::vec(counts.lineFrom), d = geom::vec(counts.lineDir);
+    const trace_t   tr = worldtrace::serverLine(o, o + d * counts.lineMost, ent, MOVE_NOMONSTERS);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+    {
+        if (!counts.lineDone)
+        {
+            counts.lineDone = true;
+            Con_Printf("drill_through: the line's end, %d spheres\n", counts.centreCount);
+        }
+        return false;
+    }
+    const float len = glm::distance(from, tip);
+    tip             = geom::vec(tr.endpos) + d * counts.linePush;
+    from            = tip - d * len;
+    return true;
+}
+
 // One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and a sphere
 // carved round its tip when it may (blastcarve::bore).
 void grind(edict_t* ent, int hand, Bore& b, int& flags)
 {
-    const auto&     f    = progs::fields();
-    const glm::vec3 from = progs::fieldVec(ent, hand == 0 ? f.handpos : f.offhandpos);
-    const glm::vec3 tip  = progs::fieldVec(ent, hand == 0 ? f.muzzlepos : f.offmuzzlepos);
-    const float     len  = glm::distance(from, tip);
+    const auto& f    = progs::fields();
+    glm::vec3   from = progs::fieldVec(ent, hand == 0 ? f.handpos : f.offhandpos);
+    glm::vec3   tip  = progs::fieldVec(ent, hand == 0 ? f.muzzlepos : f.offmuzzlepos);
+    if (counts.lineOn && hand == 0 && ent == progs::localPlayer() && !onTestLine(ent, from, tip))
+    {
+        return;
+    }
+    const float len = glm::distance(from, tip);
     if (len < 1.f || len > lineMostMetres * units::metresToUnits())
     {
         return;
@@ -134,8 +166,11 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     // the wall, vr_drill_penetrate.)
     // (drillflat: flat play lets the housing in behind the bit, vr_drill_flat_penetrate: the bit's back in the wall,
     // the line is the hand's, which stays out.)
+    // (drilldecal s0: nor is a wall missed that the bit's back has passed right through -- flat play's drill let 22
+    // units into a plank wall of 8 while the hold's time ran: the line from the bit's back met nothing, the hold was
+    // lost and the wall never gave. From the hand then: what lies between it and the bit's back is that wall.)
     trace_t tr = worldtrace::serverLine(root, tip + dir * reach, ent, MOVE_NOMONSTERS);
-    if (tr.startsolid)
+    if (tr.startsolid || tr.fraction >= 1.f)
     {
         tr = worldtrace::serverLine(from, tip + dir * reach, ent, MOVE_NOMONSTERS);
     }
@@ -172,8 +207,30 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.entry    = at;
         b.way      = dir;
     }
-    // The sphere's centre: the tip, where it is in the wall; else the wall's face it is pressed on (within reach).
-    const glm::vec3 centre = tip + dir * za::max(glm::dot(at - tip, dir), 0.f);
+    // The hold: the wall gives once the bit was held on this spot of its face for its material's time.
+    const float need = drillfx::holdSeconds(tex, (flags & flagMetal) != 0);
+    if (const float gap = static_cast<float>(qcvm->time - b.heldAt);
+        !b.hasSpot || gap < 0.f || gap > holdLatch ||
+        glm::distance(at, b.spot) > za::max(0.f, vr_drill_hold_tolerance.value))
+    {
+        counts.holdLost += b.hasSpot && gap >= 0.f && gap <= holdLatch && b.held > 0.1f ? 1 : 0;
+        b.hasSpot = true;
+        b.spot    = at;
+        b.held    = 0.f;
+    }
+    else
+    {
+        b.held += gap;
+    }
+    b.heldAt = qcvm->time;
+    // The sphere's centre: the place on the wall's face the bit's line meets, however far in the tip is pushed.
+    // (drillburn s2: held on its spot the bit may be pushed its whole length in before the wall gives: a sphere round
+    // a tip deeper than its radius was a closed pocket, and flat play's hole 7 units off the crosshair. drilldecal s0:
+    // on the face itself, not up to half a radius past it: a hole's bottom is then a radius on from its centre, the
+    // spheres a radius apart whatever the push, as when a bit was pushed in at a hand's pace before the hold --
+    // "the same amount of holes with the same size"; half a radius past made them a radius and a half apart, a third
+    // fewer a metre with narrower necks between: vr_drill_test through, 28 apart, 1.11 a metre for 1.75.)
+    const glm::vec3 centre = at;
     const double    now    = qcvm->time;
     if (now < b.next || (b.hasLast && glm::distance(centre, b.last) < za::max(0.f, vr_drill_bore_move.value)))
     {
@@ -182,6 +239,10 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     if (geomod::staging() || blastcarve::pending() > 0)
     {
         return; // (a carve under way: the next one after it)
+    }
+    if (b.held < need)
+    {
+        return; // (not held on its spot long enough yet: it grinds, the strain rising)
     }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
     const float               radius = za::max(1.f, vr_drill_bore_radius.value);
@@ -193,6 +254,14 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     {
         b.hasLast = true;
         b.last    = centre;
+        if (counts.centreCount < Stats::maxCentres)
+        {
+            float* c = counts.centres[counts.centreCount++];
+            c[0] = centre.x, c[1] = centre.y, c[2] = centre.z;
+        }
+        counts.carveHeld = b.held;
+        b.hasSpot        = false; // (the hole's bottom is a new spot: held again, at the same pace)
+        b.held           = 0.f;
         // (the crosshair's point at rest: on a new one, his fresh hole's bottom, the aim still eases, and how far it
         // has come by the next sphere is the carve's time on the pool: 0.1 to 1.7 units off at the floor, 3.1 once)
         if (counts.measureFlatAim && flatplay::active() && counts.flatSteady > flatRestFrames)

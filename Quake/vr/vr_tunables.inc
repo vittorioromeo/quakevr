@@ -4019,7 +4019,6 @@ QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow roun
 QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
 QVR_TUNABLE(vr_burnfx_sound, "0.6") // burning grass, moss and cobwebs (vr_burnfx.cpp): their crackle and whoosh at a full fire, 0..1 (0 silent)
 QVR_TUNABLE(vr_burnfx_full, "15") // how much must burn for a full fire: burnt grass cells (8 units square; a moss strand half of one, a web ten); less: louder small fires
-QVR_TUNABLE(vr_burnfx_smoke, "1") // their thin smoke, times (0 none)
 QVR_TUNABLE(vr_burnfx_embers, "1") // their embers, times (0 none)
 
 // Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
@@ -4081,6 +4080,13 @@ QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is
 QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
 QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
 QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
+QVR_TUNABLE(vr_drill_hold_dirt, "0.3") // drillburn: Seconds the bit is held on a spot of dirt before it gives (times Drilling Time).
+QVR_TUNABLE(vr_drill_hold_wood, "0.4") // drillburn: Seconds the bit is held on a spot of wood before it gives.
+QVR_TUNABLE(vr_drill_hold_stone, "0.5") // drillburn: Seconds the bit is held on a spot of stone, brick or rock before it gives.
+QVR_TUNABLE(vr_drill_hold_metal, "0.8") // drillburn: Seconds the bit is held on a spot of metal before it gives.
+QVR_TUNABLE(vr_drill_hold_tolerance, "3") // drillburn: Units the bit may wander on the wall and keep its progress (a shaking hand); past it the spot starts over.
+QVR_TUNABLE(vr_drill_hold_fx_from, "0.3") // drillburn: The grinding effects' amount (debris, sparks, shake, buzz) as the bit first bites a spot that will give, times the usual.
+QVR_TUNABLE(vr_drill_hold_fx_to, "1.4") // drillburn: ... just before the spot gives.
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
 QVR_TUNABLE(vr_drill_spin_rate, "1440") // drillfeel: Degrees a second the spiral bit turns flat out (drawn at most 60 a frame).
 QVR_TUNABLE(vr_drill_spin_load, "0.5") // drillfeel: The share of that speed a wall pushed into hard takes off it (as the motor bogs down).
@@ -4129,6 +4135,8 @@ QVR_TUNABLE(vr_drillsnd_grind, "1") // drillsound: The bit's grind on a wall's l
 QVR_TUNABLE(vr_drillsnd_duck, "0.25") // drillsound: The motor this much quieter while the bit grinds a wall (the grind on top).
 QVR_TUNABLE(vr_drillsnd_idle_top, "1.35") // drillsound: The idle loop's rate as the bit spins up to full (it fades out into the flat-out loop).
 QVR_TUNABLE(vr_drillsnd_run_low, "0.7") // drillsound: The flat-out loop's rate as it fades in from the idle (1 at full spin).
+QVR_TUNABLE(vr_drillsnd_strain_pitch, "0.3") // drillburn: How far the grind's rate rises as the spot is about to give (its rate times 1 plus this at the end).
+QVR_TUNABLE(vr_drillsnd_strain_bog, "0.15") // drillburn: How far the motor bogs down more as the spot is about to give.
 QVR_TUNABLE(vr_drillsnd_bog, "0.18") // drillsound: How far the motor bogs down at full load: its rate times 1 minus this (pushing the bit hard into a wall).
 QVR_TUNABLE(vr_drillsnd_load_depth, "6") // drillsound: Units the bit's tip is pushed past the wall's face for full load.
 QVR_TUNABLE(vr_drillsnd_load_speed, "24") // drillsound: Units a second the bit advances into a wall for full load (pushing it on as it bores).

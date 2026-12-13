@@ -49,6 +49,14 @@ int grind(const Grinder& g, bool grinding, float dt);
 // Once a client frame after the grinders: the budget refilled; the bits cooled; the stale ones forgotten.
 void endFrame(float dt);
 
+// drillburn s2: seconds a drill's bit is held on one spot of a wall of texture `tex` (`metalFlag`: the server's word
+// with no texture known) before it gives: the material's time (vr_drill_hold_dirt, _wood, _stone, _metal) times
+// Drilling Time (vr_drill_hold_time). The server's rule (vr_drill.cpp) and each client's strain below.
+[[nodiscard]] float holdSeconds(const char* tex, bool metalFlag);
+// How far a drill's spot is to giving as this client sees it, 0..1 (`player` 0: your hand `hand`'s; else that
+// player's): the time its drawn bit has bitten the same spot of the wall over holdSeconds. 0 on a wall that never
+// gives (a door, the world whole). The effects' amounts and the sound's strain (vr_drillsound.cpp) rise with it.
+[[nodiscard]] float strainOf(int player, int hand);
 // A carve of a drill's hole shown (its sphere: `centre`, `radius`, the wall's `normal` out of it, the wall's
 // `texture`): its burst of dust, chips and chunks. The local game's (vr_blastcarve.cpp) and a remote client's replay
 // (vr_geomod_net.cpp).
@@ -77,6 +85,9 @@ struct Stats
     float peakFlat{0.f};       // the most flat play's view shook (degrees)
     float strength{0.f};       // the last grind's strength (the material times the push)
     int   material{-1};        // ... its material (0 metal, 1 stone, 2 wood, 3 dirt)
+    float peakStrain{0.f};     // drillburn: the most a spot was strained (0..1)
+    float gainLow{9.f};        // ... the least and the most the effects were scaled by it on a wall that gives
+    float gainHigh{0.f};
 };
 [[nodiscard]] Stats& stats();
 // A new map: everything forgotten.
