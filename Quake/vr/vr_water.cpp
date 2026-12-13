@@ -53,6 +53,7 @@
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
@@ -1927,6 +1928,15 @@ struct FloodBuild
 };
 za::UniquePtr<FloodBuild> floodBuild; // seat-shared: the world's floods' mesh being made on the pool (null: none)
 
+// (watercrash) vr_seat_maps_test's aids: the next build posted whatever the floods' state, its job asleep before it
+// reads the map; the builds found unfinished as their world went (finishLoads).
+struct FloodBuildTest
+{
+    bool force   = false;
+    int  delayMs = 0;
+    int  joined  = 0;
+} floodBuildTest; // seat-shared: a test's own state
+
 void dropFloodBuild()
 {
     if (floodBuild)
@@ -1995,24 +2005,59 @@ void syncFloods()
         }
     }
     if (!mesh.built || !mesh.vbo || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
-        (mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration()))
+        (mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration() && !floodBuildTest.force))
     {
         return;
     }
-    floodBuild      = za::makeUnique<FloodBuild>();
-    FloodBuild* raw = floodBuild.get();
-    raw->b.m        = cl.worldmodel;
-    raw->b.out      = &raw->out;
-    raw->b.cell     = mesh.cell;
-    raw->out.cell   = mesh.cell;
+    const int delayMs    = za::exchange(floodBuildTest.delayMs, 0);
+    floodBuildTest.force = false;
+    floodBuild           = za::makeUnique<FloodBuild>();
+    FloodBuild* raw      = floodBuild.get();
+    raw->b.m             = cl.worldmodel;
+    raw->b.out           = &raw->out;
+    raw->b.cell          = mesh.cell;
+    raw->out.cell        = mesh.cell;
     takeFloods(raw->b, raw->out);
-    raw->done = jobs::async([raw]
+    // (the job reads the world model: finishLoads waits for it before the model goes)
+    raw->done = jobs::async([raw, delayMs]
     {
+        if (delayMs > 0)
+        {
+            Sys_Sleep(static_cast<unsigned long>(delayMs)); // (a test's)
+        }
         if (makeMesh(raw->b))
         {
             raw->pinCount = makePins(raw->b.verts, raw->b.cell, raw->pins);
         }
     });
+}
+
+void finishLoads()
+{
+    floodBuildTest.joined += floodBuildBusy() ? 1 : 0;
+    dropFloodBuild();
+    mesh.model = nullptr; // (freed next; a map loaded again has its address: made again for it, ensureMesh)
+}
+
+bool floodBuildBusy()
+{
+    return floodBuild && !floodBuild->done.ready();
+}
+
+void testForceFloodBuild(const int delayMs)
+{
+    floodBuildTest.force   = true;
+    floodBuildTest.delayMs = delayMs;
+}
+
+bool floodBuildAsked()
+{
+    return floodBuildTest.force;
+}
+
+int floodBuildsJoined()
+{
+    return floodBuildTest.joined;
 }
 
 bool meshHoldsFloodRise(int rise)
