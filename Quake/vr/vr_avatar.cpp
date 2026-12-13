@@ -2369,7 +2369,18 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     {
         const glm::vec3 facing = safeNormalize(b.fwd - UP * glm::dot(b.fwd, UP), cFwd);
         // (not with body tracking's fit below: the tracked elbow is where the real one is)
-        catchUpElbow(side, u.pos, ikWrist, facing, UP, exact || trackedFit > 0.f || vr_body_elbow_catchup.value == 0.f, elbow, bend);
+        // (mantlegear: nor while the flat mantle's own smoothing above has the arm, one smoother an arm: on top of it
+        // the catch-up kept a planted elbow 2.5 units over its place on the ledge, vr_flatmantle_test's "elbows on the
+        // ledge" at lips 80 and 96. It still notes the drawn elbow, so the hand-over back has no step.)
+        const bool mantleEased = armEase.mantleTime[side] >= 0.0;
+        catchUpElbow(side,
+                     u.pos,
+                     ikWrist,
+                     facing,
+                     UP,
+                     exact || trackedFit > 0.f || mantleEased || vr_body_elbow_catchup.value == 0.f,
+                     elbow,
+                     bend);
     }
 
     // Body tracking (vr_bodytrack_arm_fit): the elbow onto the tracked elbow itself (the swivel above took it only to
