@@ -9052,3 +9052,105 @@ the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry an
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## swings: an enemy's sword or axe goes the straight way between two posed keys (branch agent/swings, 2026-12-13)
+
+His note of 2026-12-13: keys posed so the sword or axe travels on one vertical (or horizontal) axis still gave a curved,
+wobbling path, and needed in-between keys. The design of "meleesmooth m2" above, done another way (below).
+
+**Measured first** (`vr_rigstudio_test_swingpath <pose>[,<pose>] [log] [bound]`, new: the Rig Studio's subject held in a
+strike and scrubbed a frame a step, its keys' own times among the steps; the weapon as the pose sends it, in the
+subject's own space; between each two keys the least, over the planes holding the chord, of the tip's largest distance:
+0 for any path in one plane). His poses (kit `scratch/his_poses_1213.cfg`; the shipped ones give the same numbers for
+the grunt), the old blend against the new; the worst stretch of each strike, in units (the tip: the drawn blade's length
+along the weapon from its hand):
+
+| subject | overhead, old -> new | horizontal, old -> new |
+|---|---|---|
+| grunt, sword | 5.96 -> 0.13 | 9.63 -> 0.05 |
+| grunt, axe | 3.45 -> 0.17 | 1.30 -> 0.19 |
+| enforcer, sword | 6.73 -> 0.35 | 10.85 -> 0.27 |
+| enforcer, axe | 2.22 -> 0.51 | 1.26 -> 0.31 |
+| knight, sword | 5.17 -> 0.28 | 10.64 -> 0.72 |
+| knight, axe | 3.13 -> 0.24 | 1.58 -> 0.45 |
+| death knight, sword | 5.22 -> 1.26 | 9.35 -> 0.22 |
+| death knight, axe | 3.74 -> 1.49 | 1.84 -> 0.28 |
+
+Per stretch, the sword grunt, old: overhead start-wind-up 2.69, wind-up-blow 1.94, blow-end 5.96, end-stance 4.14;
+horizontal start-wind-up 9.63, end-stance 5.93, and between his in-between keys 0.06-0.97 (they did their job: the
+bend was between the named keys and where no in-between key stood). Shares: the body's animation under a swinging
+grunt is none (it stands in frames 0-2: its chest anchor moves 0.2 units); the arms follow the weapon's goal within
+0.04 units in play (meleesmooth's logs); the bend was the pose's own: the swing's Bezier and nlerp showing through
+under the keys, and the mix of two keys' rotation vectors. The shares of those two were not separated.
+
+**What changed.** A swing's pose was base(t) + mix(key A, key B, f). Now, while a swing (act SWING, a melee weapon,
+not the chainsaw) is between two of its keys (its start, its keys, its end):
+- before the pose, the same pose code is run at each of the two keys' times (`agSwingPrepare`/`agSwingDryAt`,
+  vr_builtins_agpose.inc: the act's clock set there, no blow, nothing sent, the Rig Studio's live report off, the
+  humanoid's and its weapons' fields put back; the engine's pose or QuakeC's, whichever poses it; under the Rig
+  Studio's hold the hold's time is the dry run's: `agSwingDryTime`). That gives the two finished poses exactly as posed:
+  everything the pose does (the fit, the reach, the torso's turn about the waist as it is drawn, the keys) is in them;
+- where the pose is sent (`PF_agposesend`, where both writers end: `agSwingSend`) the weapon is laid on the straight
+  way between the two (`agpose::swingAt`): its direction along the arc in the plane of the two end directions, its
+  edge rolling evenly about it, the weapon as one rigid thing about one axis, so the hand and the tip each go along an
+  arc in one plane (a straight line where the direction does not turn: a thrust); as far along it as the pose's own
+  blend had come (`agpose::swingShare`: by the direction's turn and the hand's travel). So the speed along the path,
+  the phases' easing, the keys' times and the wind-up's hold are the act's own as before; only what left the plane is
+  gone. The message, the prop's origin and angles and its vr_ag_pfw/pup are set from it: the clients' arms, the hit,
+  the parry, the tell, the trail and the Rig Studio read that one weapon; remote players get it in the pose message.
+- At a key the pose is the key's as posed (the dry run at its time is that pose). His in-between keys are met as before.
+- NOT DONE: the step as a new act begins (the weapon turning about 100 degrees in one frame: the stance's weapon
+  after the last swing's end). Tried: the act's first stretch started from the weapon as last sent (`AgSwingMem`).
+  In play the act's first frame was still posed as the stance (why its dry runs did not apply on that frame was not
+  found), so the weapon flicked to the stance and back: worse. It is in the code switched off
+  (`agSwingFromLast` false); the step is as on origin/next.
+- No switch. `vr_swingpath_old 1` (a command, not kept; Debug > Tests > "Enemy Swings: Path as Before") is the old blend.
+
+Not changed: punches, shoves, the bayonet, the chainsaw, a second (left) weapon's own swing, the speed's break at an
+in-between key (the old blend's own speed is kept along the new way), `agpose::keyAt` (the Rig Studio's Add Key at
+Playhead still makes the old mix's numbers, so a key added between two keys moves the weapon there from the straight
+way to the old mix's pose: its "nothing changes" no longer holds exactly; see the test's count below).
+
+**Seen and not explained:** in the hidden flat-screen runs of the Rig Studio the subject's drawn weapon and the
+studio's placed one stay 19-31 units from the weapon's goal through a strike, before this change and after (the same
+on origin/next's blend); in play the drawn grip is within 0.04 units of its goal. The path test therefore bounds the
+weapon as sent (and the drawn one, which hardly moves there).
+
+**Cost:** two more pose runs a frame for a humanoid inside a swing between two keys; not timed.
+
+**Test.** `Misc/quakevr/swingpath_test.sh` (3/0): a sword grunt's and an axe enforcer's overhead and horizontal, the
+tip within 0.75 units of one plane between each two keys; the sword grunt with `vr_swingpath_old 1` fails 7 of 9.
+Sheet: `review/swings/swingpath_sheet.png` (`Misc/quakevr/meleeaudit/swingpath.py`: the tip as sent, front and side,
+old red under new blue, with the numbers).
+
+**Left over the test's bound:** the death knight's overhead, wind-up to blow: 1.26 (sword) and 1.49 (axe) units off
+its plane (old 5.22 and 1.80); not found why (every other stretch of the eight subjects is under 0.75).
+
+**The step as a new act begins** (meleesmooth2's play: the axe grunt's three chained swings, `scratch/ms2_play.sh`,
+the tip's largest steps a frame while in an act; the old blend, then the new with the start from the last weapon
+(the flick back at 15.24), then as committed, with it off):
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 25.5 at 13.13, 16.6 at 15.70; largest change of step 43.5 at 15.24`
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 42.3 at 15.24, 25.5 at 13.13; largest change of step 43.5 at 15.23`
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 25.5 at 13.13, 18.1 at 13.91; largest change of step 43.5 at 15.24`
+
+**His in-between keys** (grunt, Melee, Horizontal: phases 3-6; enforcer, Melee, Horizontal: phases 3-5; none
+removed, all still met): which are now unneeded was not measured. The shipped poses hold the same keys, and a
+config without them (kit `sw_hisposes_nomid.cfg`) still read the shipped in-betweens (a key is only taken out by an
+all-zero entry over it), so the run meant to show the swing without them showed it with them. To try by hand: Rig
+Studio, Remove Key on one, scrub: the weapon now goes the straight way between its two neighbours.
+
+**Tests** (low-impact runs; other runs were going): swingpath 3/0; armjitter 4/0; meleetell 4/0; vrmelee 30/0;
+empty_melee 2/0; rigstudio swing 11/0; the targeted baseline (agrunt batched, agrunt_231, arena_1-15): 153 cases, 152
+pass, agrunt_78 fails 33/15 (known). rigstudio strikekeys 6/14: its first failure is "the strike's keys: 7 (want the
+named 3)" (the shipped Horizontal has in-between keys now; the rest follow from it) and rigstudio strike 17/1 ("the
+shove's length 0.8420 (want 0.56)"): neither compared on origin/next. agpose_split 35/14 (as on next). After the
+first-frame fix:
+- `swingpath: PASS a sword grunt's overhead and horizontal swings: the tip in one plane between two keys (rigstudio swingpath: 9 passed, 0 failed)`
+- `swingpath: PASS an axe enforcer's overhead and horizontal swings: the tip in one plane between two keys (rigstudio swingpath: 10 passed, 0 failed)`
+- `swingpath: PASS the old blend fails the same bound (rigstudio swingpath: 2 passed, 7 failed)`
+- `swingpath: 3 passed, 0 failed`
+- `agrunt   agrunt_60                    PASS         6    0     42 s`
+- `agrunt   agrunt_282                   PASS        10    0     42 s`
+- `agrunt   agrunt_231                   PASS       247    0    108 s  (lane 0)`
+Not run: melee_phase and melee_arc (no verdict from this task's runner), the parry suites on their own, the mp tests
+(mp_meleearcs, mp_held), relcheck, a real headset, the full agrunt suite (the targeted set only).

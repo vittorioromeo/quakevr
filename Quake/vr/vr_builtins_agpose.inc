@@ -2725,7 +2725,9 @@ struct AgSwingRun
 };
 AgSwingRun agSwingRun; // seat-shared: the server's pose (its VM: the main thread)
 
-constexpr float agSwingReach = 30.f; // a point this far along the weapon: its turn's weight beside its hand's travel
+// (off: in play the act's first frame was still the stance's weapon, so the weapon flicked there and back; ROUND28 "swings")
+constexpr bool  agSwingFromLast = false; // a new act starts from the weapon as last sent
+constexpr float agSwingReach    = 30.f; // a point this far along the weapon: its turn's weight beside its hand's travel
 
 [[nodiscard]] agpose::SwingPose agSwingNow(edict_t* g, edict_t* p)
 {
@@ -2815,7 +2817,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     at.t[2]         = AG(vr_agp_th);
     at.t[3]         = AG(vr_agp_tr);
     const float len = at.length();
-    if (!(s > 0.f) || !(s < len))
+    if (!(s >= 0.f) || !(s < len)) // (its first frame too: a new act starts from the weapon as it was)
     {
         return;
     }
@@ -2848,7 +2850,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     {
         return;
     }
-    r.from = ta <= 0.f && m.ent == ent && m.hasStart && m.startActAt == actAt ? m.start : r.a;
+    r.from = ta <= 0.f && m.ent == ent && m.hasStart && m.startActAt == actAt && agSwingFromLast ? m.start : r.a;
     r.have = true;
     r.ent  = ent;
 }
