@@ -2532,14 +2532,14 @@ QVR_CVAR(vr_explosion_debris_mp_max, "24", CVAR_ARCHIVE) // most at once in mult
 QVR_CVAR(vr_explosion_debris_trail, "1", CVAR_ARCHIVE) // trail density, 0 off
 QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunks, cap 16 of the shared dlights
 // The destructible world, experimental (geomodflag, 2026-12-10; Advanced Settings > World > Destructible World;
-// docs/vr-port/DEFORMATION.md): 1: explosions carve the map's walls, floors and ceilings and the destructible chunks
-// (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0 (default):
+// docs/vr-port/DEFORMATION.md): 1 (default): explosions carve the map's walls, floors and ceilings and the destructible chunks
+// (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0:
 // as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
 // craters are restored either way (its pieces are in the save; the world as it was saved).
 // 2: Extreme (geomodprotect2, 2026-12-11): as 1, and no reinforced core anywhere (vr_geomod_protect ignored), doors that
 // need a key and secret doors blown off as the others (vr_geomod.hpp extreme). A rule: a remote client replays the
 // host's carves with the host's mode (his own value kept and put back as he leaves).
-QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_geomod, "1", CVAR_ARCHIVE | QVR_RULE)
 // questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
 // what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
 // other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES

@@ -868,7 +868,7 @@ QVR_CYCLE_BYNAME(
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
 // vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
-// (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
+// (vr_geomod, geomodflag: experimental, Normal by default; the rows below it greyed while it is off)
 // (geomodprotect2: Off / Normal / Extreme, vr_geomod 0 / 1 / 2)
 QVR_CYCLE_BYNAME(vr_geomod,
                  "Destructible World (Experimental)",
@@ -3230,7 +3230,7 @@ QVR_SLIDER(vr_agrunt_shotdisarm_chance_scale,
            "+%.2f",
            ext(0.f, 10.f),
            "Added to the chance for each threshold's worth past it (half past: half of it); at most 0.95. A "
-           "shotgun blast all on the gun, 30 on 16: 0.25 + 0.7 (vr_agrunt_shotdisarm_chance_scale).")
+           "shotgun blast all on the gun, 24 on 16: 0.25 + 0.4 (vr_agrunt_shotdisarm_chance_scale).")
 QVR_TOGGLE(vr_agrunt_shotdisarm_block,
            "Weapon Stops the Shot",
            "A pellet or a nail whose first hit is the held weapon (not its hand) stops there: sparks and a tink, "

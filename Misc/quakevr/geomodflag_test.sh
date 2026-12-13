@@ -1,5 +1,5 @@
 #!/bin/bash
-# geomodflag_test.sh <agent> -- the destructible world's switch (vr_geomod, experimental, off by default; geomodflag,
+# geomodflag_test.sh <agent> -- the destructible world's switch (vr_geomod, experimental, Normal by default; geomodflag,
 # DEFORMATION.md), headless on e1m1, one engine run with vr_geomod 0 from before the map's load (vr_geomodx_test's
 # phases, vr_geomodx_test.cpp):
 #   startoff    the map's brushes not classified at its start (no job on the pool), no carved box;

@@ -109,9 +109,9 @@ void prepare();
 // the hub, whose classification was still running as the next map shut its server down.
 void finishLoads();
 
-// The destructible world's switch (vr_geomod, experimental, off by default; geomodflag): off, nothing carves anew (an
-// explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients -- the
-// game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
+// The destructible world's switch (vr_geomod, experimental, Normal by default; geomodflag): off, nothing carves anew
+// (an explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients --
+// the game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
 // driven by the boxes alone, so with none they cost nothing; a saved game's boxes are restored either way.
 [[nodiscard]] bool enabled();
 // Extreme (vr_geomod 2, geomodprotect2; his words 2026-12-11: "destroy pretty much anything, even locked doors. There
