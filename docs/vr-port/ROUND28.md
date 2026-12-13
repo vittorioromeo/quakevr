@@ -7625,3 +7625,12 @@ answer F ("let's give full control to the player").
   (toolgun::armed::spawnAt: no armour, not elite); the game's skill applies as everywhere.
 - **Picture:** `review/yardmaps/s4_vrmelee.png` (from the start; the panel; the rack; the whole room from a corner with
   a knight made).
+- **After the merge with origin/next ea559a9b2b** (s1 to s3 were in it): vrmelee 30/0, maptex 6/0, vrdestruct 29/0,
+  geomoddoors 23/0, geomodx 26/0, highlights 27/0, flatladder 7/0, tutorial_start 8/0, worldui_panels_test 33/0,
+  menu_flat_panel_test 30/0, settings_page_test 23/0, menu paths 0 missing, relcheck passed. The targeted baseline ran
+  216 cases (the merge's files): the known flakes (agarmor_5, agrunt_71, 78, 276) and three more. ragdoll_stagger 79/1
+  and agrunt_84 15/5 fail the same way on origin/next built in this tree. agrunt_258 (a downed rocket launcher grunt's
+  gun in his body while he falls: 1.66 units, 1.5 allowed) failed twice on the build made during the merge and passes
+  (0.85 units, as origin/next's) on the committed merge built again: the same sources, another build. Not this
+  branch's code (nothing of it runs in that test); it looks like a ragdoll measure that moves with the unity groups
+  (a new source file regroups the engine's compiles: Misc/quakevr/engine_unity.py), not followed further.
