@@ -224,7 +224,7 @@ float partClosestPoint(const RagdollBodies& r, int part, b3Vec3* closest, b3Vec3
     {
         bladed = bladed || (bladeOn(r, i) && r.bladePart[static_cast<za::SizeT>(i)] == part);
     }
-    if (!bladed)
+    if (!bladed && r.gunPart[0] != part && r.gunPart[1] != part)
     {
         return b3Body_GetClosestPoint(body, closest, target);
     }
@@ -238,7 +238,7 @@ float partClosestPoint(const RagdollBodies& r, int part, b3Vec3* closest, b3Vec3
     b3Vec3                              nearest{0.f, 0.f, 0.f};
     for (int k = 0; k < n; k++)
     {
-        if (isRagdollBlade(r, shapes[k]))
+        if (isRagdollBlade(r, shapes[k]) || (b3Shape_GetFilter(shapes[k]).categoryBits & catGun) != 0)
         {
             continue;
         }

@@ -780,17 +780,20 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.what     = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm      = a.arm;
         g.priority = 1;
-        g.pos = shoulder + way * (0.95f * limbLength(s, p, a.arm)) + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
-        g.look      = target;
-        g.grip      = a.grip;
-        g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
-        g.duration  = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
-        g.strength  = za::clamp(a.strength, 0.f, 1.f);
-        g.drive     = drive;
-        g.gravity   = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
-        g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
-        g.motor     = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
-        g.damping   = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
+        // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
+        const float reach  = 0.95f * limbLength(s, p, a.arm);
+        const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
+        g.pos              = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        g.look             = target;
+        g.grip             = a.grip;
+        g.local            = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
+        g.duration         = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
+        g.strength         = za::clamp(a.strength, 0.f, 1.f);
+        g.drive            = drive;
+        g.gravity          = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
+        g.tolerance        = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
+        g.motor            = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
+        g.damping          = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
     }
     // The torso and head, lying (limp on the floor or its fall's: not a stagger's, a get-up's, a struggle in your hands).

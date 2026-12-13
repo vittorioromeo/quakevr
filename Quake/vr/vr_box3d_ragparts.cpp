@@ -406,12 +406,17 @@ void handPose(edict_t* player, int hand, glm::vec3& at, glm::quat& turn)
 } // namespace
 
 // The part of ragdoll `r` whose surface is nearest `at` (units), and how far (units); -1 if none.
-[[nodiscard]] int nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance)
+[[nodiscard]] int nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance, bool limbOnly)
 {
     int best = -1;
     distance = 1e30f;
     for (int b = 0; b < r.count; b++)
     {
+        // A body grab must not pin the rig's loose weapon in place of the limb behind it.
+        if (limbOnly && (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose))
+        {
+            continue;
+        }
         b3Vec3      closest;
         const float d = partClosestPoint(r, b, &closest, world->toM(at)) * world->m2u;
         if (d < distance)
@@ -864,7 +869,7 @@ bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force,
         return true;
     }
     float     distance = 0.f;
-    int       part     = nearestPart(*r, at, distance);
+    int       part     = nearestPart(*r, at, distance, true);
     const int headPart = r->rig->head;
     if (head && headPart >= 0 && headPart < r->count && !partCut(*r, headPart))
     {

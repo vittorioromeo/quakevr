@@ -709,8 +709,18 @@ void bodyTargets(State& s, const Parts& p, const StruggleInput& in, za::U32 held
         0.3f * noise(g.seed ^ 0x303u, nt));
     if (sum > 1e-3f)
     {
-        const float n     = za::max(sum, 1.f); // (weights under 1 bend it less)
-        int         spine = 0;
+        const float n = za::max(sum, 1.f); // (weights under 1 bend it less)
+        // Turn the shoulders toward the holder without replacing its struggle or the held limb's slack.
+        if (s.aim.on && s.aim.weight > 0.f && !s.guard.on)
+        {
+            const glm::vec3 to     = glm::inverse(rotOf(p, 0)) * (s.aim.target - middleOf(p, chest));
+            const float     yaw    = za::atan2(to.y, za::max(to.x, 0.05f));
+            const float     pitch  = za::atan2(-to.z, za::max(glm::length(glm::vec2{to}), 0.05f));
+            const float     weight = 0.65f * s.aim.weight;
+            twist                  = glm::mix(twist, n * za::clamp(yaw, -0.75f, 0.75f), weight);
+            flex                   = glm::mix(flex, n * za::clamp(pitch, -0.6f, 0.6f), weight);
+        }
+        int spine = 0;
         for (int b = 1; b < p.count; b++)
         {
             spine += channelOf(p.rig->bones[b]) == Channel::Torso && jointOk(s, p, b) ? 1 : 0;

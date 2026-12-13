@@ -428,3 +428,11 @@ Left: the enforcer's arm still swings 2-4 deg at about 2.5 Hz (its swings count 
 (`vr_raggoals_gun_motor` 0.6) excites it; 0 steadies it (jitter 0.4 deg) but then it lags a walking player by 19-23 deg,
 0.3 makes the grunt shake: left at 0.6. Settle times stay ~2-3 s by the strict 2 deg / 2 u rule: the body itself still
 drifts a degree a second as it settles. Plots: qvr-kit/review/ragfirespring/ (before_after_seedA/B.png, numbers.txt).
+
+## Holder targeting and body clearance (ragclear)
+
+A live player holding a limb takes priority over the previous enemy while the grip lasts. The ragdoll turns its free joints toward the holder and tucks its arm at close range. On the floor it can pivot when the target is beyond its feet as well as over its head. A missed window gets another aim check after 50 ms held or 100 ms down. The weapon still sets the interval between shots.
+
+The front half of the gun can slide against the body during aim. The stock can settle against the shoulder. Before firing, the server checks the muzzle, the line back to the grip against major body parts, and the outgoing center ray after aim error against live body shapes. This uses physics hulls and does not guarantee mesh separation or test each pellet.
+
+Try vr_scenario ragclear and pull the grunt over by a leg. Run raggrab_test.py with the fight case for the held-fire toggle, test 258 for owner clearance and tests 248 and 264 for grounded aim and tracking.

@@ -65,6 +65,8 @@ Flat-screen or VR: Charge the Crystal Lance, let go early, then try a full charg
 Flat-screen or VR: In Arcane Dimensions watch the rocket launcher and crossbow kick, the Defender and plasma muzzles spark and the shots cross the room faster. {tags:flatscreen,vr,weapons,enemies,mods} {test:humrepl_variants}
 Flat-screen or VR: Cut into the river bank and shoot the newly flooded surface with a shotgun and nails. Check for a splash and moving ripples at the crossing. {tags:flatscreen,vr,weapons} {test:vrdestruct}
 Flat-screen or VR: Walk and run across the uneven slopes in the hub. Check that you keep moving across shallow seams and stop at steep walls. {tags:flatscreen,vr} {test:hub_start_test}
+Flat-screen or VR: circle a downed grunt. Check that it rolls to aim and holds fire when its own body blocks the barrel. {tags:flatscreen,vr,enemies} {test:ragclear}
+VR: drag the grunt by a leg, an arm and its torso. Check that the grip stays on the limb and it twists to aim at you when free to move. {tags:vr,enemies} {test:ragclear}
 
 # Session: VR
 

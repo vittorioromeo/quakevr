@@ -2381,11 +2381,9 @@ QVR_SLIDER(vr_agrunt_flaregun,
            "(vr_agrunt_flaregun).")
 QVR_TOGGLE(vr_agrunt_ragfire,
            "Fire While Down",
-           "One holding a one-handed gun (a shotgun, a nailgun, the nail pistol, the revolver, a grunt's or an "
-           "enforcer's own gun) keeps firing it while it staggers, lies knocked down or is held by you: its gun "
-           "arm reaches towards you, lying it lifts its torso and turns its head to you, and it fires when its muzzle "
-           "points near you, slower and less accurate. Never "
-           "a big, explosive or melee weapon. Grab its gun to take it (vr_agrunt_ragfire).")
+           "An armed enemy can aim and fire while staggering, lying down or being held. It turns toward whoever "
+           "holds it and waits for a clear shot past its own body. On the ground it can roll to line up a shot. "
+           "Grab its gun to take it (vr_agrunt_ragfire).")
 QVR_TOGGLE(vr_agrunt_deathgun,
            "Hold Their Gun Dying",
            "One dying an ordinary death keeps its gun in its hand a while as it falls, then lets go (sooner hitting "

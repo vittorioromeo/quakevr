@@ -1828,7 +1828,7 @@ void createRagdollBlades(RagdollBodies& r);
 void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // Whether `shape` is one of ragdoll `r`'s stuck blades' (it meets the level only; not a part's own surface).
 [[nodiscard]] bool isRagdollBlade(const RagdollBodies& r, b3ShapeId shape);
-// b3Body_GetClosestPoint of ragdoll `r`'s part `part` without its stuck blades' shapes (fallstick (5): a hand at the hilt
+// b3Body_GetClosestPoint of ragdoll `r`'s part `part` without gun and stuck blade shapes (fallstick (5): a hand at the hilt
 // is on the blade, not on the part it is in): its distance (metres) from `target` (metres), the point in `closest`.
 [[nodiscard]] float partClosestPoint(const RagdollBodies& r, int part, b3Vec3* closest, b3Vec3 target);
 // The part a stuck blade's capsule is on whose way in is nearest `wound` (units) within `within` units; -1 if none
@@ -1854,7 +1854,7 @@ void describeGuns(const RagdollBodies& r);
 [[nodiscard]] bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at);
 // Part `part`'s box (metres) without its gun shape: the entity's box round its parts (writeRagdoll).
 [[nodiscard]] b3AABB partBox(const RagdollBodies& r, int part);
-[[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance);
+[[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance, bool limbOnly = false);
 // The part of `r` a ray from `from` along `dir` (unit) meets first within `range` units and the point (metres); -1 none
 // (the physgun's beam; flat Grab / Pull's crosshair, vr_ragdoll_aim).
 [[nodiscard]] int rayPart(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point);

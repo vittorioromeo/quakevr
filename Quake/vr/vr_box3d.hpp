@@ -645,6 +645,9 @@ bool ragdollShove(edict_t* ent, const glm::vec3& dir, const RagdollShove& p);
 // Tests (the throw's trace): `num`'s ragdoll's pelvis, head (its rig's head, else its highest part) and feet (the middle of
 // the parts ragdollTopple held, else of those in its lowest quarter at the first call), units. False: no ragdoll.
 bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet);
+// Living player holding a limb (if any), and the own-body check for a ragdoll's shot.
+[[nodiscard]] edict_t* ragdollHolder(int num);
+[[nodiscard]] bool     ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end);
 // Tests (vr_knockdown_gun_collide, vr_agrunt_test 258): how deep (units) the gun shapes of edict `num`'s living ragdoll
 // (vr_box3d_gunbody.cpp; `guns` how many) lie in its own torso and legs now, the deepest of points through each box in
 // those parts' shapes; `drawn` the same for its weapons' entities as the server has them (a frame behind the drawn
