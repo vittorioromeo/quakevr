@@ -509,8 +509,9 @@ struct GaitNow
 };
 [[nodiscard]] GaitNow ownGait();
 // Player `player`'s body's climbing as posed this frame or the last (0 .. 1: the hanging trunk's and the feet's
-// weight), false: not posed.
+// weight), false: not posed. ownClimb: your own body's, as last posed.
 [[nodiscard]] bool otherClimb(int player, float& weight);
+[[nodiscard]] bool ownClimb(float& weight);
 [[nodiscard]] bool otherShoulder(int player, int side, Shoulder& out);
 // The same body carried by the head's move since it was posed, to under `head` (this frame's hands::State::head): for
 // what is placed before this frame's body is posed (flatplay::drawnOffset's arm hold, flatsight's helping hand). The body
