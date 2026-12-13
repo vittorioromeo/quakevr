@@ -700,15 +700,22 @@ void avatars_f()
             const auto near = [](const glm::vec3& p) { return climbrope::clientRopeDistance(p); };
             if ((climb::holding(HAND_MAIN) || climb::holding(HAND_OFF)) && za::min(near(k.wrist[0]), near(k.wrist[1])) < 32.f)
             {
-                Con_Printf("mp_ropepose_own: ent=%d wrist0=%.1f wrist1=%.1f ankle0=%.1f ankle1=%.1f pelvis=%.1f head=%.1f neck=%.1f\n",
-                           cl.viewentity,
-                           near(k.wrist[0]),
-                           near(k.wrist[1]),
-                           near(k.ankle[0]),
-                           near(k.ankle[1]),
-                           near(k.pelvis),
-                           near(k.head),
-                           near(k.headJoint));
+                // (small1213: and its climbing pose's weight, as mp_ropepose's climb: the test compares the two bodies
+                // once both hang, not his own still swinging its legs up to the rope)
+                float ownClimb = 0.f;
+                (void)avatar::ownClimb(ownClimb);
+                Con_Printf(
+                    "mp_ropepose_own: ent=%d wrist0=%.1f wrist1=%.1f ankle0=%.1f ankle1=%.1f pelvis=%.1f head=%.1f neck=%.1f "
+                    "climb=%.2f\n",
+                    cl.viewentity,
+                    near(k.wrist[0]),
+                    near(k.wrist[1]),
+                    near(k.ankle[0]),
+                    near(k.ankle[1]),
+                    near(k.pelvis),
+                    near(k.head),
+                    near(k.headJoint),
+                    ownClimb);
             }
             // Flat-screen play (adspose): the eye the view and the sights are solved from, the held gun's rear sight,
             // the ironsight's travel: against the drawn head's eyes (headeye) others see.

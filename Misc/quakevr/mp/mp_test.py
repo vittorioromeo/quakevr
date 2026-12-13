@@ -1883,7 +1883,20 @@ def ropeclimb(s):
         # (ropepose) A's own body on the rope as A draws it: what B's copy should hang like
         return by_ent(lines[1], "mp_ropepose_own").get(ea)
 
-    lines, n = reports_until(s, [b, a], lambda ls: (pose(ls) or {}).get("climb", [0.0])[0] >= 0.9, "B's copy of A climbing the rope")
+    # (small1213) Both bodies hanging: B's copy of A at climb 0.9 and A's own body too (mp_ropepose_own's climb; no
+    # line from A yet: not hanging). B's copy alone was waited for, and the pelvis check failed now and then: read from
+    # this code as A's own body not yet in its climbing pose (or its line missing) at that report, never caught in a
+    # run (8 of 8 alone: both at climb 1.00 at the first report, the pelvises 0.1 to 0.3 apart). `seen`: each
+    # report's two climbs and pelvises, printed with the check, so the next failure says which body was off.
+    seen = []
+
+    def both_hang(ls):
+        p, o = pose(ls) or {}, own(ls) or {}
+        seen.append("B %.2f/%.1f A %.2f/%.1f" % (p.get("climb", [-1.0])[0], p.get("pelvis", [-1.0])[0],
+                                                 o.get("climb", [-1.0])[0], o.get("pelvis", [-1.0])[0]))
+        return p.get("climb", [0.0])[0] >= 0.9 and o.get("climb", [0.0])[0] >= 0.9
+
+    lines, n = reports_until(s, [b, a], both_hang, "B's copy of A and A's own body climbing the rope (climb 0.9 each)")
     p = pose(lines)
     s.note("B: " + " ".join("%s=%.1f" % (k, v[0]) for k, v in sorted(p.items()) if k != "ent"))
     o = own(lines)
@@ -1892,7 +1905,8 @@ def ropeclimb(s):
     # (ropepose) B's copy hangs as A does: its pelvis as far off the rope as A's own (were 6 units further: 20 against 14)
     s.check("B's copy of A hangs as A's own body does: the pelvis %.1f from the rope, A's own %.1f (within %g)"
             % (p["pelvis"][0], o["pelvis"][0] if o else -1.0, ROPE_PELVIS_MATCH),
-            o is not None and abs(p["pelvis"][0] - o["pelvis"][0]) <= ROPE_PELVIS_MATCH)
+            o is not None and abs(p["pelvis"][0] - o["pelvis"][0]) <= ROPE_PELVIS_MATCH,
+            "the reports' climb/pelvis: " + "; ".join(seen))
     hands, feet = max(held_wrists(p) or [99.0]), max(p["ankle0"][0], p["ankle1"][0])
     s.check("B's copy of A on the rope: climbing %.2f, the wrists %.1f from it at most (%.0f), the ankles %.1f (%.0f)"
             % (p["climb"][0], hands, ROPE_HANDS_NEAR, feet, ROPE_FEET_NEAR), hands <= ROPE_HANDS_NEAR and feet <= ROPE_FEET_NEAR,
