@@ -7700,11 +7700,18 @@ to the wall being drilled without actually making the carving until it's time to
     Pit: Size 0.9 makes the pit 26 across (its burr then reaches past the mouth for the frame before it goes).
 - **Tools:** Debug: `vr_decal_carve_test pit row` (five pits in a row at 0 to 99% on the surface looked at), `pit
   <progress> [spin]` (one, changed in place), then `vr_decal_carve_test look head|graze`.
-- **A fault found on the way** (s1's own, fixed): a spot that takes no mark in the ring (`add` laid it on a brush model
-  there, or found no world face) was asked again every frame, each try laying another mark; boring down through
-  e1m1's floor then stopped at the third sphere (`drill_test.sh through`, twice of twice; with Drilling Wear off it
-  passed). `drillPit` now says when a spot takes none and the drill asks once a spot (`Grind::pitNone`): through passes
-  with the pit on. Why the tries held the next carve up was not traced further.
+- **A precaution:** a spot that takes no mark in the ring (`add` lays it on a brush model there, or finds no world
+  face) would be asked again every frame; `drillPit` now says when a spot takes none and the drill asks once a spot
+  (`Grind::pitNone`). Not shown by a test to have mattered.
+- **OPEN: `drill_test.sh through` is not steady (s0's own test, already handed over).** Its e1m1 floor case (boring
+  down under the player's feet, the floor over 128 thick, the line 110 long) timed out in 6 of the last 9 runs (the PC
+  busy with other workers), with Drilling Wear on (4 of 6) and off (2 of 3), so not the pit's; before and after the
+  merge of origin/next. At s0 it passed in each of its runs; whether s0 as handed over has it is not known. In a failing run the drill bores 3 or 4 spheres (the same centres as a passing
+  run: 64, 45.4, 25.8, 5.3) and then no "the line's end" comes in 900 frames, though the test's own check afterwards
+  finds the line clear. So after the last carve either the drill is no longer run on the line or the server's line
+  meets something the test's trace does not; a guess, not checked: a carved chunk lying in the hole on the line (the
+  drill returns at "a thing, not a wall"). The other 15 verdicts passed in every run. Left in the default modes, not
+  hidden; to look at next: the line's trace hit printed when it stalls.
 - **Tests:** drill_test hold with the pit's checks (held and part grown mid-hold: radius 7.6 of 10, 3 deep; left as a
   mark when the bit moves 8 units off; gone when the wall gives), through 16 verdicts, the other modes; mp_drill 12/0;
   seat_gesture 24/0 and 10/0; tunables_test, settings_page_test 23/0, menu paths 0 missing, relcheck passed.
