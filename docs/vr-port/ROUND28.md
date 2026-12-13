@@ -10050,7 +10050,13 @@ Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NO
   tree argument is the tree's name, a path fails with NotADirectoryError): stopped after 14 for time, a case took up
   to 16 minutes on the busy PC: 13 passed (teleporters_chase, reload, raggrab, limb_wear, explosion_debris,
   selfchecks, shot_shape, reload_gunshape, reload_front, reload_magcollide, weapon_catch, reload_contact, ...),
-  ragdoll_stagger 79/1 (not looked into, not compared with origin/next); 29 not run.
+  ragdoll_stagger 79/1 (BACKLOG's known one); about 29 not run. Its batched agrunt group said six failures (21, 71,
+  78, 258, 276, 280); run alone, as the kit's next_base.sh ran 21 and 74 on origin/next (both pass there): 21 7/0, 74
+  1/0, 258 4/0, 280 4/0 pass; **agrunt_67 0/1 ("drops enforcer: a gun from each, the same backpacks"), agrunt_71 9/1
+  ("dirparry overhead ... directional parries 0") and agrunt_78 47/1 ("grabtable normal time ...: 141/164 taken (90%
+  or more)") fail alone on the branch and were NOT compared with origin/next** (no build of it was at hand any more:
+  tree posebake had moved on). The grab table is a hand's take of a monster's weapon: the hand's pass-through
+  (doorgrab3, `progs::handCarried`) is the first place to look if origin/next passes it.
 - **NOT done (part B)**: force grab and grapple on pieces; splitscreen's second seat; a piece jammed under a closing
   door or lift; drag and drop sounds by material; the cost ABBA (48 light plus a dozen big pieces); a picture; the
   measure of how often a natural reach misses a light piece at `vr_carry_grab_bias` 0. `mp_geomoddoors_ad` was not
