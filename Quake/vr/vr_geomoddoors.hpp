@@ -112,6 +112,8 @@ void watch(bool on);
 // piece the size of the small crate (32 units a side) weighs what it does (40 kg, props.txt), so a piece weighs by its
 // volume, and a broken piece's pieces weigh together what it did.
 [[nodiscard]] float weight();
+// The share of a wooden crate of its volume a door's piece weighs (vr_geomod_door_hollow, 0.25: a panel, not a block).
+[[nodiscard]] float hollow();
 [[nodiscard]] float bodyDensity();
 // The density of the door's body or piece `ent` (Box3D's densityOf, so its mass everywhere: box3d::propMass):
 // bodyDensity times its door's material's (its main texture's: wood 1x, unknown 1.25x, dirt 1.75x, metal 2x, stone,

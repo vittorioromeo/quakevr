@@ -247,6 +247,8 @@ QVR_TUNABLE(vr_geomod_door_bit_damage, "40") // ... blast damage at a piece's ne
 QVR_TUNABLE(vr_geomod_door_bit_small, "12") // ... a piece smaller than this (units: the cube root of its volume) is light: picked up, force grabbed and thrown as a crate's board, never in a player's way (at it or bigger: solid, handled as a crate)
 QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds a door's rubble lies before it fades (over a second) and goes
 QVR_TUNABLE(vr_geomod_door_bit_rubble, "5") // ... a piece smaller than this (the same measure) is rubble: seen only, meeting only the level, fading away (too small to see in a hand)
+QVR_TUNABLE(vr_geomod_door_hollow, "0.25") // doorgrab2: a door is a panel, not a solid block: its pieces (and a whole leaf) weigh this share of a wooden crate of their volume (0.25: the biggest first piece of e1m1's metal door is the big crate's 65 kg, was 270)
+QVR_TUNABLE(vr_geomod_door_bit_kg_max, "100") // ... and no piece weighs more than this many kg (times Door Debris Weight): a giant gate's piece can still be dragged (0: no ceiling)
 QVR_TUNABLE(vr_geomod_door_bits_light, "48") // ... light pieces that may lie about a map at once: past it the oldest not in a hand fade (each is an entity and a Box3D body, asleep at rest)
 
 // Graphics > Other

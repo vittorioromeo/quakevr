@@ -508,6 +508,14 @@ void warmStep()
 {
     if (state.warm.empty())
     {
+        // (Nothing left to make: the warm command's "ready" said on the frame after it, where a script's vr_waitprint
+        // already listens. Doors near a player are warmed by themselves, warmDoors, so the command often queues
+        // nothing; said only as the queue emptied, a test waiting for the line waited its whole 900 frames: doorgrab2.)
+        if (state.sayReady)
+        {
+            Con_Printf("geomoddoors: pieces' models ready\n");
+            state.sayReady = false;
+        }
         return;
     }
     const Warm w = state.warm.back();
@@ -1419,6 +1427,11 @@ bool bitCosmetic(const edict_t* ent)
     return isBit(ent) && !bitSolid(ent) && !bitLight(ent);
 }
 
+float hollow()
+{
+    return za::clamp(static_cast<float>(vr_geomod_door_hollow.value), 0.01f, 4.f);
+}
+
 float weight()
 {
     return za::clamp(vr_geomod_door_weight.value, 0.05f, 20.f);
@@ -1450,9 +1463,13 @@ float bitMass(const edict_t* ent)
         v.volume = volume;
         state.volumes.pushBack(v);
     }
-    char tex[16];
-    return volume / (crateSide * crateSide * crateSide) * crateMass *
-           (bodyTexture(ent, tex) ? textureDensity(tex) : unknownDensity) * weight();
+    // The rule (doorgrab2): a quarter (vr_geomod_door_hollow: a door is a panel, not a solid block) of a wooden crate
+    // of its volume, times its material's, never over vr_geomod_door_bit_kg_max (100 kg), times Door Debris Weight.
+    char        tex[16];
+    const float kg   = volume / (crateSide * crateSide * crateSide) * crateMass * hollow() *
+                       (bodyTexture(ent, tex) ? textureDensity(tex) : unknownDensity);
+    const float most = static_cast<float>(vr_geomod_door_bit_kg_max.value);
+    return (most > 0.f ? za::min(kg, most) : kg) * weight();
 }
 
 float density(const edict_t* ent)
@@ -1506,7 +1523,7 @@ bool wayOut(int num, glm::vec3& lo, glm::vec3& hi)
 float bodyDensity()
 {
     const float side = crateSide / units::metresToUnits(); // (m)
-    return crateMass / (side * side * side) * weight();
+    return crateMass / (side * side * side) * hollow() * weight();
 }
 
 const Stats& stats()
@@ -1547,6 +1564,7 @@ QVR_DEBUG_CMD void doors_f()
             }
         }
         Con_Printf("geomoddoors: warm %s: %d models queued\n", model, static_cast<int>(state.warm.size()));
+        state.sayReady = true; // (warmStep says it, at once if nothing was queued)
         return;
     }
     if (!strcmp(what, "blow"))
