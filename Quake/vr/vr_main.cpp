@@ -296,6 +296,7 @@
 #include "vr_pushfloat_test.hpp"
 #include "vr_magholster_test.hpp"
 #include "vr_handreach_test.hpp"
+#include "vr_climbdrawn.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_burnfx.hpp"
 #include "vr_amb_shafts.hpp"
@@ -3877,6 +3878,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::pushfloat::testFrame();      // vr_push_float_test's steps (vr_pushfloat_test.cpp)
     qvr::magholstertest::testFrame(); // vr_magholster_test's steps (vr_magholster_test.cpp)
     qvr::handreach::testFrame();      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
+    qvr::climbdrawn::frame();         // vr_climb_debug_drawn's log (vr_climbdrawn.cpp)
     qvr::ambmoss::testFrame();        // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::savefx::testFrame();         // vr_savefx_test's steps (vr_savefx.cpp)
     qvr::burnfx::frame();             // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)

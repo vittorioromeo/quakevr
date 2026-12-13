@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "8d6b120eda4ad2e9")
+#pragma detect_mismatch("qvr_tunables_table", "7f9f186b111c7ab2")
 #endif
 
 namespace qvr
@@ -1035,7 +1035,7 @@ inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0", tunab
 inline constexpr Tunable vr_flat_hdr_gamma{"vr_flat_hdr_gamma", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3736]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3738]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1883];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1884];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1885];

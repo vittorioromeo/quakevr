@@ -7448,3 +7448,59 @@ knee 95 -> 113 deg, hip flexion 47 -> 56 deg, the drawn leg 0.77..0.83 -> 0.86 m
 other changes are stairs and ramps), not by building that commit. No strip picture: `legs_strip.py` draws from the
 sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
 torch's sound) of the brief are not started; what was read for s2 is in the report.
+
+## vrfeel2 s2: a mantling hand and its weapon rest on the ledge's top, outside it (branch agent/vrfeel2, 2026-12-13)
+
+His notes vrmantle_2026-12-12_23-27-49 and _23-28-26 (and the screenshot): automatic mantling with guns in the hands
+"feels really good in terms of functionality, but visually the hands and the weapons very easily penetrate the geometry".
+
+**Cause (reproduced, mock plays and his two takes).** While a hand holds a ledge the hand pose keeps the wall stop it
+had when it took hold (`vr_handpose.cpp`, `climbStop`), and an armed hand that pushes on a top was drawn at its
+controller plus that frozen stop (`drawnHandStep`'s armed case). The controller goes on down and the wrist turns while
+the player hangs, so the gun, the fist and the forearm went into the block; as the mantle starts every hand eased back
+to a controller the body was carrying through the ledge.
+
+**Now ("the rest", `vr_climb.cpp`: `restStep`, `restPlace`, `restLiftOf`).** A display-only move of the drawn hand,
+after `drawnHandStep`; `s.pos`, the wall push, the hold, the lift and the speeds are untouched (function equal). For any
+hand with a push hold, and for a hand that held a ledge through the mantle that follows:
+- the wrist no further in from the lip than `vr_climbrest_in` (0) while the shoulder is under the top; free once the
+  shoulder is an upper arm over it (an empty hand its pin has on the lip keeps the pin's place);
+- lifted `vr_climbrest_lift` (1.5) over the top, and as much more as the weapon's points (`modelcollide::weaponShape`,
+  by the hand's visual turn; a weapon without a held shape, the nailgun, by its points as drawn last frame) and the
+  drawn hand's own surface need; what is still solid at the full lift is moved back out along the ledge's way out;
+- the lift follows in 0.012 s going up, 0.03 s down; on in 0.06 s (its height three times sooner), off in 0.12 s;
+- the turn is never changed: the aim is the player's.
+The weapon follows its drawn hand in the headset too (`vr_view_hands.cpp` `mantleHeld` through `climb::mantleArmedHand`,
+flat play's path); other players see the same (VrDrawnHand is what the client drew); `modelcollide` takes
+`climb::restShift` out of the shape it records, so the rest does not feed itself. **A shot fired while resting** leaves
+from the drawn muzzle (`s.muzzle` is the drawn weapon's anchor) along the controller's unchanged aim: chosen so, not
+tested by a shot.
+
+**Measuring.** Debug > `vr_climb_debug_drawn` ("Climbing Hands in the Level"; `vr_climbdrawn.cpp`): 1 a line a hand a
+climb (the deepest the drawn fist, weapon and forearm were in the level, a hold's first 5 frames apart as its
+"landing", the largest step in a frame against the controller, seconds back to the tracked hand), 2 a line a frame,
+3 and 4 the same with the rest off (the look before). `Misc/quakevr/climb/mantledrawn_test.sh <agent> [case ...]`
+(plays: `mantledrawn_plays.py`; his takes cut and replayed read-only from quakevr/notes: `mantledrawn_cut.py`,
+`mantledrawn_take.sh`, `mantledrawn_frames.py`; skipped when the notes are not there).
+
+| case (cm in the level, before -> after) | weapon | fist | forearm |
+|---|---|---|---|
+| hang, shotgun (wid 2) | 12.0 -> 0.0 | 10.1 -> 0.0 | 5.9 -> 0.0 |
+| hang, super shotgun (5) | 8.3 -> 0.0 | 7.2 -> 0.0 | 3.5 -> 0.0 |
+| hang, wid 4 / 8 / 10 | 10.7 -> 0.3 / 7.5 -> 0.2 / 6.5 -> 0.3 | 9.9, 7.3, 5.1 -> 0.0 | 6.2, 3.6, 1.4 -> 0.0 |
+| hang, sword (13) | 14.0 -> 0.3 | 8.8 -> 0.0 | 4.9 -> 0.0 |
+| push and over, wid 5 / 13 | 4.8, 4.7 -> 0.0 | 1.8, 3.2 -> 0.0 | 0 |
+| both hands, main armed / fists | 7.9 -> 0.0 | 7.9, 7.8 -> under 2 | 6.3 -> 0.0 |
+| waist-high block | 12.8 -> 0.0 | 9.3 -> 0.0 | 0 |
+| his take 23:28 (6 s hang, the screenshot) | settled 26.2 -> 0.0; landing 14.3 -> 4.7 | | |
+| his take 23:27 (two guns, the mantle) | settled 12.2 -> 0.0; landing 9.2 -> 2.0 | | |
+
+Largest step in a frame 1.3 to 3.2 units (the check: 3.5); back at the tracked hand within 0.12 s. The same holds and
+"mantled onto" lines before and after in every case.
+
+**Left as it is / not done.** A gripping hand (grip on an edge) keeps its closed-fingers look round the lip, 3.7 cm in
+its corner (4.0 before): the grip's own pose. The nailgun's (wid 6) first frame of a hold: 7.4 cm (its shape comes
+from last frame's drawing); 0 from the second frame. A hand slammed into a top is in it for its first 3 frames (the
+"landing" numbers above). Thin ledges, fences and sloped tops were not measured (the rest takes the top's height
+under each point by a trace down, so a slope is followed; unproven). s3 (the lying torch's sound) and s4
+(bodytrack_solve_test's reference): see the report; not done.

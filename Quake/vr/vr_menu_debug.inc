@@ -889,6 +889,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_embed),
         row(opt::vr_debug_axestick),
         row(opt::vr_climb_debug),
+        row(opt::vr_climb_debug_drawn),
         row(opt::vr_debug_hands),
         row(opt::vr_swim_debug),
         row(opt::vr_prone_crawl_debug),
