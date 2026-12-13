@@ -4,7 +4,7 @@
 // the player's Lance's crystal tip (its drawn muzzle: yours, or another player's copy's, mpavatar): violet sparks
 // gathering in, denser as it charges; a violet light growing with the charge (pulsing once full); a hum rising in pitch
 // and volume (vr/lance_charge.wav, looped: Misc/quakevr/make_lance_sounds.py). Let go short, they fade out over
-// vr_dw_lance_charge_fade s; fired, they go out at once and its bolt (the beam) lingers vr_dw_lance_bolt s (beamLife).
+// vr_dw_lance_charge_fade s. On firing, a matching discharge plays beneath the lightning hit and the bolt lingers.
 // The same code for flat and VR play, yours and the other players'. vr_debug_gunfx 1 prints "lancecharge: ..." lines.
 
 #pragma once
@@ -37,7 +37,7 @@ void frame(const view::ViewEntity (&own)[2]);
 // in its shot's kicks as vr_weaponfx.cpp recoilOffset sums them (`kick` back and up, `sideways`); added to, never set.
 void shake(int hand, float& kick, float& sideways);
 
-// The hum's sound loaded (vr_main.cpp's map preparation).
+// Charge and release sounds loaded (vr_main.cpp's map preparation).
 void prepare();
 
 // Everything forgotten (the client's state cleared).

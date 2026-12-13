@@ -1378,6 +1378,19 @@ bool drawnHandTurn(int ent, int side, glm::quat& rot)
     return true;
 }
 
+bool armedWith(int ent, const qmodel_t*& main, const qmodel_t*& off)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    if (!s || s->cur.t < cl.mtime[0] - armPoseStale || s->cur.t > cl.mtime[0])
+    {
+        return false;
+    }
+    const auto model = [](int prop) { return prop > 0 && prop < cl.num_entities ? cl_entities[prop].model : nullptr; };
+    main             = model(s->cur.prop);
+    off              = (s->cur.flags & apLeftWeapon) ? model(s->cur.propL) : nullptr;
+    return main || off;
+}
+
 bool poseStretch(int ent, float& by)
 {
     const ArmPose* s = armPoseOf(ent, false);
