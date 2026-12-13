@@ -8908,3 +8908,60 @@ their weight should also be adjusted." NOT FINISHED: see "Open" below.
   - Not done: the whole leaf for the hands, grapple and force-grab runs, a second player's grab and mp_test, splitscreen,
     a piece jammed in a doorway or under a lift, the wood/metal/stone test scene (vrdestruct has a wooden and a metal
     door; the map is yardmaps'), pictures, the yard-full cost run, the crate/prop suites after the shared set-up.
+
+## doorgrab2: a door's pieces weigh as a panel, not a block; why "holding" failed; the weight table (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab" above (its Open list). Steps 1, 2, 3, 4 and 5 of the brief; 6 and 7 NOT done (see the end).
+
+- **Why a 270 kg piece was "let go within 20 frames"**: the test's placement, not a rule for heavy things. The phase
+  moved the player and called `VR_Carry_Start` in the same frame: the hand was still where the player had stood (the
+  carry's own line: "held at 403 -133 869 of the hand", 970 units off), the next frames' follow could not get there
+  ("carry: stuck") and the hand let go. With the mock hand put on the piece first, a 270 kg piece stays in it as long
+  as the grip is held (measured at Door Debris Weight 4.00x, below), as a crate does.
+- **The mock hand's own touch takes nothing in these steps** -- neither a small crate, a big crate nor a piece (hand
+  on its near face, 3 units in, main or off hand, with and without fists, gaps 2 and 20; `vr_debug_grab 1` prints no
+  take). Once, in an earlier variant of the steps, a small crate was taken by touch; not reproduced. So the test hands
+  the piece over (`take`: `VR_Carry_Start` with the hand on it and the grip held, as the crate tests'
+  `vr_test_spawn_hold`); the second hand's grip on a held thing is its own touch ("carry: both hands": worked on both
+  crates and a 27 kg piece, not on the 67-270 kg piece where the off hand was not on its drawn shape). NOT proven by a
+  test: a piece or a crate first taken by a hand's touch in VR. He should try it in the headset.
+- **The rule (one line)**: a piece weighs a quarter of a wooden crate of its volume (`vr_geomod_door_hollow` 0.25 x
+  40 kg per 32-unit cube: a door is a panel, not a block) x its material (wood 1, unknown 1.25, dirt 1.75, metal 2,
+  stone/brick/rock 2.5), never over 100 kg (`vr_geomod_door_bit_kg_max`), x Door Debris Weight. A break's pieces still
+  add up to the piece (under the ceiling). e1m1's first (metal) door: a leaf 240 kg (was 960), its 6-8 first pieces
+  7-67 kg (were 27-270), the next break's 2-33 kg, light bits 1-6 kg; a wooden door that size half of it (3-34 kg), a
+  stone one 8-84 kg. The whole-leaf fallback body (`vr_door_body`) by the same share.
+- **The table** (`bash Misc/quakevr/doorweigh_table.sh <agent>`; the same mock steps on each thing; units the thing
+  moved; VR: the hand(s) pulled 18 toward the player, raised 24, swung 30 away and up in 6 frames and let go; flat: H,
+  35 frames backing away, B held 1 s. The heaviest first piece of e1m1's door at four settings):
+
+  | thing | VR 1 hand drag / lift / throw | VR 2 hands drag / lift / throw | flat H drag | flat B throw |
+  |---|---|---|---|---|
+  | small crate 40 kg | 5.5 / 4.1 / 10.0 | 9.4 / 9.0 / 14.8 | 40 | 13 |
+  | big crate 65 kg | 4.4 / 1.8 / 4.7 | 7.7 / 5.8 / 13.8 | 37 | 25 |
+  | piece 27 kg (0.40x) | 5.9 / 6.0 / 9.5 | 10.9 / 11.7 / 17.1 | 51 | 12-21 |
+  | piece 67 kg (1.00x, the default) | 8.9 / 6.2 / 6.9 | (off hand not on it) 6.4 / 5.9 / 4.7 | 67-101 | 3-13 |
+  | piece 135 kg (2.00x; the old wooden door) | 5.2 / 5.6 / 1.2 | (one hand) 6.4 / 6.1 / 3.3 | 10-24 | 0 |
+  | piece 270 kg (4.00x; the old default) | 6.6 / 6.0 / 0.4 | (one hand) 6.4 / 6.1 / 0.5 | 0.3-3 | 0 |
+
+  So: at 270 kg flat play could not move a piece at all and no throw left the hand's place; at 67 kg it drags and
+  heaves as the big crate. In VR the held thing follows the hand at any weight (the carry is not a physics drag); the
+  weight shows in the throw.
+- **Flat throw of a 47 kg piece, 7 units** (the first pass's number): the same as a crate. A crate of 40 / 65 kg
+  thrown by a fully held B lands 13 / 25 units from where it left; pieces of 27 / 67 kg 12-21 / 3-13. A flat two-handed
+  throw of a crate-heavy thing is a short heave: nothing to fix on the pieces' side.
+- **"pieces' models ready" timed out (900 frames)**: yes on origin/next too, by the code (not run there): doors near
+  a player are warmed by themselves (`warmDoors`), so `vr_geomoddoors warm *1` queued 0 models and the line, said only
+  as the queue emptied, never came. Now `warmStep` says it the frame after the command when nothing is left.
+- **The crate / explosive box / board / rock set-up shared** (`VR_SolidProp_Setup`, `VR_LightProp_Setup`): read line
+  by line against origin/next: the same fields set to the same values (the explosive box's `solid` set to SOLID_BBOX
+  again, which every caller had set; the debris' `touch` now set after `VR_Carry_Setup`, which does not read it).
+  Suites on the branch: see the report's numbers.
+- **Test**: geomoddoors_test 33/0 (hold, holding x2, holdbreak as written, none weakened; new phases `face
+  <light|heavy|bit|crate>`, `reach`, `take`, `took`, `pull`, `mark`, `went`). Dragging / lifting / throwing in VR is
+  measured by the table script, not asserted: a piece in the heap may be wedged under its neighbours (one run: a 33 kg
+  piece let go during the lift).
+- **NOT done**: mp_test geomoddoors and a remote's grab, splitscreen's second seat, a piece jammed under a closing
+  door or lift, drop and drag sounds by material, doorloop / vrdestruct / seat_play / settings_page / tunables tests,
+  the 48-light-pieces and yard cost (ABBA), the wood/metal/stone scene, the pictures, the whole leaf for the hands,
+  force grab and grapple runs on pieces.
