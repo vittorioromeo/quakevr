@@ -1423,6 +1423,7 @@ struct StaggerWork
 // over (a leg yanked up, both lifted unevenly).
 constexpr float staggerHeldFootUp   = 0.35f;
 constexpr float staggerHeldFootTime = 0.12f;
+constexpr float staggerHeldLift = 0.5f; // its pelvis raised this share of that foot's height over where it stood: lifted
 // (foeshove s0) Held this firm (Stagger::heldFirm) or firmer, the foot of the leg a hand holds stays planted: the
 // hand can't walk a mini boss's leg off the floor.
 constexpr float staggerFirmFeet = 2.f;
@@ -1772,7 +1773,29 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             // hand on its thigh and one on its pelvis, an enforcer shuffling in place (13 steps) went over at 3.65 s
             // by this rule with both hands still.)
             const int high = limbEnd(s, p, 2).z > limbEnd(s, p, 3).z ? 2 : 3;
-            footUp         = gap > staggerHeldFootUp * g.height && g.stepLeg != high;
+            // (foeshove5: and only a foot the hold has lifted: the hand on that leg gone up from where it took it
+            // (heldLegsUp), or its pelvis raised over where it stood (staggerHeldLift). Held by two players, one
+            // still hand on its thigh and one on its pelvis, an enforcer shuffling in place went over at 3.8 s by
+            // this rule, 0.2 s before its shove, the held leg's foot up in its own step's attempt: 3 runs of
+            // mp_test.py foeshove in 16, and 2 in 12 with only the pelvis's rise asked for.)
+            // (Raised: by half that foot's height at least. A hand that took its pelvis 3 cm over where it was holds it
+            // that much up: 1.05 of its height read as a lift and it still went over, 2 runs in 10.)
+            const float raised = pelvis.z - floor - g.overFloor;
+            const bool  lifted = raised > staggerHeldLift * staggerHeldFootUp * g.height;
+            const bool  onLeg  = (g.heldLegsUp & (1 << high)) != 0;
+            footUp             = gap > staggerHeldFootUp * g.height && g.stepLeg != high && (onLeg || lifted);
+            if (footUp && g.footUpSince < 0.f && (vr_debug_ragdoll.value || vr_knockdown_debug.value))
+            {
+                Con_Printf(
+                    "stagger: %d a held foot up at %.2f s: %.1f units over the other, a hand lifts that leg %d, its "
+                    "pelvis raised %.1f units (a lift from %.1f)\n",
+                    c.num,
+                    t,
+                    gap * p.m2u,
+                    onLeg ? 1 : 0,
+                    raised * p.m2u,
+                    staggerHeldLift * staggerHeldFootUp * g.height * p.m2u);
+            }
         }
         g.footUpSince = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
         const bool footLost = g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime * za::max(g.heldFirm, 1.f);

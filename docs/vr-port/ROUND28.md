@@ -10104,3 +10104,110 @@ tunables (their rows on the tunables' pages only); the one row in the normal men
   two holders); it no longer falls from that.
 - A knight goes over to a very sharp long yank (75 cm at 2.3 m/s or more): his call whether knights should stand
   every pull (`vr_foegrab_raggrab_pull` and the groups' Weight and Balance are the numbers).
+
+## foeshove5 s1: the shove and the firm pull on the newest next; the agrunt failures explained (branch agent/foeshove2, 2026-12-13)
+
+brief_foeshove5.md, part A: foeshove2-4 merged with origin/next (22502fdaf4, then 8b8aa1a219) and cleared.
+
+**The merge.** `Misc/quakevr/mp/mp_test.py`: both sides' test names kept (`foeshove` ours, `geomodflood` and
+`geomodskyhole` theirs; scratch/foeshove5_resolve_mp.py); ROUND28.md both sides; the generated tunables from
+origin/next's side and made again (scratch/foeshove3_resolve.py, scratch/foeshove5_merge.sh).
+
+**The agrunt group** (run_baseline.py, `--groups agrunt --no-cache`, the merged build): 236 pass, 11 fail: 67, 71,
+78, 79, 84, 203, 258, 264, 271, 276, 280. Each one:
+
+| case | what fails | whose |
+|---|---|---|
+| 74 downtug | "stuck 1": **ours, fixed** (below) | this branch |
+| 21 | passes 7/0 alone, in a batch of ten and in the whole group now | failed only in the big batch before the merge |
+| 67 grabtable, 71 drops/balance, 78 dirparry, 276 humscheme | the same lines as on origin/next | origin/next's (brief; test_flaky.txt: 67, 71; BACKLOG: 276) |
+| 84 shove's length 0.91 s, 264 ragspring | fail in the whole group and in a batch of ten | origin/next's (brief) |
+| 203 dualdisarm ("Knight's Sword: worst gap 3.9", 79/2) | the same alone | **origin/next's: 8b8aa1a219 built in this tree gives the same two lines, 79/2** (scratch/foeshove5_nextcmp.sh) |
+| 79 stalepose, 271 deathrof, 280 corpsegrip, 258 gunbody | fail in the whole group only: 79, 271, 280 pass by themselves (38/0, 19/0, 4/0), 258 and 280 pass in the targeted run's batch | the batch's order (280: the corpse's settle, "meleesmooth s1" above) |
+| 283 | passes (313/0) | |
+
+**agrunt 74 (downtug) was this branch's.** By itself: origin/next 1/0, this branch 0/1, the same numbers every run:
+"19/21 taken or let go (... stuck 1, nothing 1)". The try: a grunt just risen from a judo throw, the hand through its
+gun too fast to take it (2.6 m/s) takes its body instead; it goes over 0.5 s later ("leaning 37 deg (at most 16)",
+hurt and in pain: balance 0.39) and lies held under the hand ("kept down (held)"). On origin/next the hold's timer
+freed it at 6.24 s ("breaks free after 6.24 s ... down already", the player pushed back 5 units), which the test
+counted as "nothing". With "Held Enemies Shove You Off" on (foeshove2, his words: only those not toppled shove) a
+held enemy that is down has no timer: the hand has it until it opens, so at the test's 7 s limit the hand still held
+the body and the test said STUCK. With `vr_foegrab_shoveoff 0` this build gives origin/next's line and passes
+(20/22). Not a hang: the test's own rule was the old timer's. Changed in the test only
+(Quake/game/vr_armedgrunt_downtug_test.cpp): at 7 s, no tug, the hand on its body and it down counts as "took its
+body" also with its weapon still in its hand; standing and still held at 7 s stays STUCK (its shove is due by
+then), a tug with no end stays STUCK. Now 1/0 (19/21; stuck 0).
+
+**The suites on the merged build** (e91008b661 = the first merge + the test's change; scratch/foeshove5_suites.sh, each
+line as printed):
+
+```
+agrunt group: 236 PASS, 11 FAIL (above)
+targeted (suite,agrunt,console,scripts): 189 PASS, 5 FAIL: scripts ragdoll_stagger 79/1, agrunt 67, 71, 78, 276
+raggrab: 83 passed, 0 failed
+judo: 16 passed, 0 failed
+stagger_test: 79 passed, 1 failed (stagger_enforcer steady: 6.9 units off the grip: origin/next's)
+ragimpact: 38 passed, 2 failed (10 head slams; corpse: origin/next's)
+mp_foeshove: 12 passed, 0 failed, 5 runs of 5
+mp_foehold: 14 passed, 0 failed
+mp_meleearcs: 9 passed, 0 failed
+armjitter: 4 passed, 0 failed
+seat_play_test.sh: 63 passed, 0 failed
+tunables_test: 20 passed, 0 failed; 3 passed, 0 failed; 15 passed, 0 failed (stages)
+settings_page_test: 23 passed, 0 failed
+menu paths: 2 found, 0 missing
+relcheck: passed
+```
+**After the second merge (origin/next 8b8aa1a219), one more of the game's: two holders, a foot "off the floor".**
+`mp_test.py foeshove` failed 3 runs in 16 (9/3 each: no wind-up came). Each time the enforcer, both hands still, went
+over by itself shortly before its shove: "stagger: 76 fell at 3.81 s (a held foot off the floor): leaning 2 deg (at
+most 22), its pelvis at 93% of its height, 13 steps". That rule is for a foot the hold lifts (a leg's yank, a lift);
+it read any foot 0.35 of its pelvis's height over the other for 0.12 s outside a step (foeshove4 had excused the
+stepping foot only). A line added for it (vr_knockdown_debug: "stagger: N a held foot up at ... s: 8.7 units over the
+other, a hand lifts that leg 0/1, its pelvis raised ... units") showed what it was: B's hand, aimed at the belly, had
+taken a thigh in those runs (A's the pelvis), and the held leg's foot came up in the enemy's own shuffle (12 to 14
+steps in place), the hand never moving; the first try here, asking for the pelvis's rise or any hand on that leg,
+still failed 2 runs in 12 for that reason. Now the rule counts only a foot the hold has lifted (vr_ragactive.cpp
+staggerOutcome, box3d ragdollLimbHeld): the hand on that leg gone up from where it took it by `heldLegRaise` (0.17 of
+its pelvis's height: 3 to 4 units) or more (`Stagger::heldLegsUp`), or its pelvis raised half that foot's height over
+where it stood (`staggerHeldLift`). A still hand on a thigh no longer takes its footing by itself ("held still nobody
+goes over by itself", foeshove4, now for a held leg too); the leg's yank (`vr_foegrab_raggrab_yank`, the hand gone
+0.25 m) and a lift are as before (raggrab_test `leg1`, `leg2`, `lift`, `yank`: below).
+
+**agrunt 74 flips in a batch, as test_flaky.txt says.** By itself it passes on every build since the test's change
+(4 runs); after case 21 in one game it passed twice and failed once on the second merge ("15/21 ... stuck 0, nothing
+6": tries that took nothing, the entry's "the first try's gun already lies elsewhere"), not the STUCK above.
+**On the second merge with that rule** (scratch/foeshove5_suites.sh b, scratch/foeshove5_mp10.sh): mp_test.py
+foeshove 12 passed, 0 failed, 12 runs of 12 (before the rule: 13 of 16; with the first try 10 of 12); raggrab_test
+`leg1 leg2 lift yank shove still`: 33 passed, 0 failed. Run on the second merge before the rule's last form (the rule
+touches only a held one's "foot off the floor"): raggrab_test, all cases, 83 passed, 0 failed; judo 16 passed, 0
+failed; stagger_test 79 passed, 1 failed (the known one); mp_test.py foehold 11 passed, 1 failed ("B's grip on a
+knight's belly is a limb grab on the server": the knight walks off B's hand before the grip, its comment's flake;
+14/0 on the first merge); tunables_test 39/20/3/15 passed, 0 failed; agrunt 21 and 74 as above. **Not run again on
+the second merge:** the whole agrunt group, the targeted baseline, ragimpact, mp_meleearcs, armjitter, seat_play,
+settings_page, the menu paths (all on the first merge, above). The last merge's own run: this section's last lines.
+**Part B, the grunt's tell: NOT DONE (budget: part A's waits and the two-holder fall took it). Nothing of it is in
+the build.** What was found by reading and is ready to apply, untried:
+- Why it does not show (from review/foeshove/shove_grunt.png and the keys, not measured): an armed grunt's Shove
+  keys move its gun hand 15 units (wind-up -5, push +10: about what the push made from its own arms does, -0.3 and
+  +0.62 of the arm), so foeshove4's prepared "at least as its own arms" (scratch/foeshove4_edit_tell.py) would change
+  little; from the side that arm is behind its body (the camera sees its held, left side), and its body's own motion
+  is the keys' torso pitch of -5 and +12 degrees on a ragdoll a hand holds in place. The knight's reads because its
+  sword sweeps a wide arc and its keys turn its torso (yaw 8, then -29 degrees).
+- The design (scratch/foeshove5_edit_tell.py: applies cleanly to this commit's files as they were at e91008b661;
+  check it against the tree first): the shove moves the whole body, for every kind, keys or not: its pelvis's pin
+  (drivePin's offset) drawn back 0.25 of its pelvis's height and let down 0.1 over the first 0.7 of the wind-up, set
+  there for the rest (planted), then thrown in 0.42 with the push; its torso's pitch -14 degrees away, then +20 in,
+  added to the keys'; all times a new tunable `vr_foegrab_shove_body` (1; 0 is today's motion, which gives the
+  before/after from one build); `vr_knockdown_debug 3` prints the shove's pose each frame ("shovepose: ... body ...
+  along (pin ...) torso ... deg hand ... ahead (wanted ...)"), so "as readable as the knight's" becomes numbers.
+  To watch for: held by the torso the hold resists the draw-back (the hand's 3400 N against the pin's), and a hold
+  that stretches slips (raggrab_test `slip`): the wind-up must not shake the enemy out of the hand.
+- The tools: scratch/foeshove5_strip.py (one shove-off: 6 pictures from the side or the eyes, the shovepose table,
+  the joints' gaps held and at the thrust), scratch/foeshove5_compose.py (the small before/after strip).
+- **The held elbow, 2.97 units apart: not explained further.** To do first: scratch/foeshove5_strip.py prints the
+  gap while held (before the wind-up) and at the thrust; the same with `vr_foegrab_shoveoff 0` and with
+  `vr_foegrab_raggrab_hold` halved tells the hold's pull from the shove's.
+- review/foeshove/shove_grunt.png and shove_knight.png (foeshove3's, 2.1 MB each, in this branch's commits) are over
+  the pictures' limit; smaller copies want making before or at shipping (scratch/foeshove5_small.py).

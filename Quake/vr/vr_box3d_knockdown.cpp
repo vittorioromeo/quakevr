@@ -1549,6 +1549,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
     g.heldUntil           = qcvm->time + 0.2; // (a frame or two's slack: renewed each frame it is held)
     g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
     g.heldLegs            = 0;
+    g.heldLegsUp          = 0;
     g.heldFirm            = za::clamp(firm, 1.f, limbFirmMost);
     g.heldReach           = g.heldPulled ? 1.f : za::clamp(reach, 0.f, 1.f);
     const int num         = NUM_FOR_EDICT(ent);
@@ -1565,14 +1566,16 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
             continue;
         }
         bool onLeg = false, onLimb = false;
+        int  legs = 0;
         for (int limb = 0; limb < ragactive::limbCount; limb++)
         {
             const auto& ch = rp->active.chain[static_cast<za::SizeT>(limb)];
             const bool  on = h.part == ch[0] || h.part == ch[1];
             onLimb         = onLimb || on;
             onLeg          = onLeg || (on && limb >= 2 && limb < 4);
-            g.heldLegs |= on && limb >= 2 && limb < 4 ? (1 << limb) : 0;
+            legs |= on && limb >= 2 && limb < 4 ? (1 << limb) : 0;
         }
+        g.heldLegs |= legs;
         const bool onTorso = !onLimb && h.part != rp->rig->head;
         torso += onTorso ? 1 : 0;
         // (Where the hand took its leg; the hand gone on from there, dragging it: off its feet. The hand's, not the
@@ -1634,6 +1637,10 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         g.holdAt[hi]          = at;
         g.holdSeen[hi]        = qcvm->time;
         const glm::vec3 moved = at - g.holdFrom[hi];
+        // (foeshove5: the hand on a leg gone up from where it took it, a sixth of its pelvis's height or more: it
+        // lifts that leg (ragactive staggerOutcome's "a held foot off the floor"). A still hand on a thigh does not:
+        // the foot of that leg up in its own shuffle took an enforcer held by two players over, 2 runs in 12.)
+        g.heldLegsUp |= moved.z > ragactive::heldLegRaise * g.height ? legs : 0;
         // (foeshove3: led off its place by the hand: its steps after its own sway in full from here.)
         g.heldPulled = g.heldPulled || glm::length(moved) > za::max(pulled, 0.05f);
         g.yanked     = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));

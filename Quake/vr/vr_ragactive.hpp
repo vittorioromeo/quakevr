@@ -80,7 +80,8 @@ enum class Limb : za::U8
 };
 inline constexpr int limbCount = 4;
 // The hands that may hold one by a limb at once, each with its own record (two players' both: foeshove4).
-inline constexpr za::SizeT heldHands = 4;
+inline constexpr float     heldLegRaise = 0.17f; // of its pelvis's height: a hand on a leg gone this far up lifts it
+inline constexpr za::SizeT heldHands    = 4;
 
 // A ragdoll as the drive sees it (vr_box3d.cpp's RagdollBodies).
 struct Parts
@@ -516,6 +517,7 @@ struct Stagger
     float  grabForce{0.f}, grabHertz{0.f};
     float  heldLean{1.f};     // held, it goes over at its lean limit times this (a pull unbalances it sooner)
     int    heldLegs{0};       // held by a limb: bit `leg` set, a hand holds that leg (its foot not anchored)
+    int    heldLegsUp{0};     // ... and that hand has gone up from where it took it (it lifts the leg: foeshove5)
     float  footUpSince{-1.f}; // s (its drive's clock): held, one foot lifted off the floor by the hold since (-1 not)
     // (Each holding hand's record, by its player and hand (holdKey: the player's entity times 2 plus its hand; -1
     // none): two players may hold it, foeshove4.)
