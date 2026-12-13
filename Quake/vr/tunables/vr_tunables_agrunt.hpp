@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ff5f1c2ce9105df9")
+#pragma detect_mismatch("qvr_tunables_table", "f37940936aae0887")
 #endif
 
 namespace qvr
@@ -235,7 +235,7 @@ inline constexpr Tunable vr_agrunt_ragfire_lift{"vr_agrunt_ragfire_lift", "40", 
 inline constexpr Tunable vr_agrunt_ragfire_head{"vr_agrunt_ragfire_head", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_agrunt_ragfire_downmax{"vr_agrunt_ragfire_downmax", "12", tunableValue("12")};
 #else
-extern Tunable tunables[3758]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3761]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_agrunt_second_reach = tunables[94];
 inline constexpr Tunable& vr_agrunt_atk_stand = tunables[95];
 inline constexpr Tunable& vr_agrunt_pose_lod = tunables[463];
