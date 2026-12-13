@@ -8937,6 +8937,89 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
 
+## rigsolve: the off hand's key never ahead of the hand; a far-off grip offset named, with its Reset (branch agent/rigsolve, 2026-12-13)
+
+brief_rigposes2.md "rigsolve" (s3 of brief_rigposes.md). His words: enforcer, Sprayer, Run: "left hand out of reach",
+"no matter how hard I try the enforcer IK doesn't allow me to position it in the place that I want"; later "the
+off-hand offsets had very weird values, now it works" (119020: Left Grip Place 25.87 -1.55 -4, Turn -20.4 65 -30.8).
+
+- **How such values arise (reproduced, `vr_rigstudio_test_solve`).** A drag of the off hand's grip handle (Pose Keys,
+  "left hand: grip offset"; `posestudio::poseDrag`, PGripL) moved the key by the handle's move from where the hand was
+  DRAWN. A hand held back by its arm's reach (slid back along the gun, `agarms` `slid`) stays put, the handle snaps
+  back to it, and the key keeps the whole drag: three drags of 2 units against the reach took the key from 14 to 20
+  forward, the hand unmoved (slid 3.95 -> 9.95). Far enough and the hand lets go of the gun, its handle is gone, and
+  the Problems row says "out of reach" or "lets go (by design)": the trap he was in. The weapon's own drag never had
+  this (it moves the key from its target, not from where it was drawn). The other suspects were looked at and are not
+  it: Auto-Fix moves a grip back by its measured slide (towards reach, at most 6 rounds, put back when too big); Copy
+  Pose copies the two parts as they are; the fallbacks (`shippedOf`, `fitKey`) and old text (parts missing read as
+  zero) add nothing. Typed values in Pose Studio Data are his own.
+- **The fix.** A drag of the off hand begins with the key that puts its goal on the hand as drawn, and ends there
+  (`vr_posestudio.cpp` `gripAsDrawn`, `offTrack`, `offSettle`; `agarms::Placed::grip2Goal`, the grip frame asked before
+  the slide): what the reach held back is taken off the key and a line says so ("held N back by its arm's reach: its
+  grip offset kept where the hand is (Data: IK Stretch gives the arm more)"). A drag that would make the hand let go
+  keeps the last key it held with. The free off hand's place (Left Place) likewise, by its reach. Both studios (the VR
+  grab goes through the same code). Auto-Fix's own moves are unchanged (`deskBegin(..., asDrawn false)`). A hand in
+  reach: nothing changes (a drag of 2 back moves the key 2.00 back).
+- **Problems: the cause named.** New issue "off-hand offset far off" (`IssueFar`): the keys' grip offset as laid is
+  longer than `vr_rigqol_far_grip` (5.5 u) and the off hand is off its grip or out of reach. It replaces the left
+  hand's "hand out of reach" and the "lets go (by design)" row; always big. The row ends ": Reset" and has a **Reset**
+  button when the key's own offset is the far one (zeroes Left Grip Place and Turn, one undo step; `resetFarGrip`),
+  else "(its stance's key: Carry's or Aim's)". By the place alone: his keys hold with grip turns of 115 to 160
+  degrees, so a large turn proves nothing. Not Auto-Fix's (the hand has let go). The VR Problems page shows the same
+  text (`keyProblems`); it has no Reset.
+- **Use grip N.** A row whose off hand is slid back, off its grip or out of reach while another two-handed hotspot of
+  its weapon is within 0.9 of its arm (as it may stretch) from the shoulder gets **Use grip N**: Go, then the pick for
+  that humanoid and weapon (riggrip's `gripPick`, one undo step). `useGripFor`.
+- **Pose Studio Data.** A part far off is marked under its field, amber, with a **Reset** of that part alone: Left Grip
+  Place over 5.5 u, Left Grip Turn over 100 degrees (`vr_rigqol_far_turn`), Right / Left Place over 30 u
+  (`vr_rigqol_far_place`); `farPartAt`.
+- **VR Problems page: Scan This Humanoid** (the third button; Stop is the fifth, the scan's progress and the rows'
+  count sit in the pager's middle). POSE_PARITY.md updated.
+- **The suspects listed, not changed** (his keys; `poseodd.py`): the enforcer's shared Pickup (Grip Place 14.9), Laser
+  Cannon Aim (9.5), Launcher Carry (10.9) and Aim (8.9), grunt Sprayer Run (5.8); and, not in his list, the
+  enforcer's Launcher keys of pose 20 (three phases: 16.3, 25.9 with a turn of 125, 11.6; the Bayonet Thrust, going
+  by the scan's row names). Of these the scan lists as "far off"
+  only where the hand is also off its grip: Enforcer Shoulder Launcher Aim and its three Bayonet Thrust keys (8.9),
+  Death Knight Laser Cannon Shove wind-up (11.8 as laid). The others hold: the Data window marks them, nothing more.
+- **Scan All, his keys of today** (a copy of his ironwail.cfg's vr_agrunt_poses / _grips / _ik_stretch / _offgrips on
+  this build; 1208 keys measured): 236 keys with problems (big 89: stances 6, strikes 39, rare 44; small 91;
+  cosmetic 56), 76 let go. By cause (a key with two counts twice): reach 175, in the body 36, wrist 22, off its grip
+  26, off-hand offset far off 5. On his keys of 2026-12-12 (ironwail_after_vr.cfg, before his own fix): 243, far off
+  6, the enforcer's Sprayer Run among them ("off-hand offset far off 19.3 u"). Not comparable with s0's 205: the
+  shipped keys and the three one-handed classes changed since; the same scan was NOT run on origin/next, so no
+  before/after by group for this branch beyond the far-off rows (which were reach or let-go rows before).
+- **gocheck on his keys of today:** 236 rows, 232 same, 3 vanished, 1 changed. (1) Death Knight, Two Melee Weapons,
+  Diagonal wind-up: the scan says reach 0.6 u (cosmetic; the threshold is 0.5), the subject 0.00. NOT found why; not
+  looked into beyond that number (a guess, untested: which hand swings differs between the scan's humanoid and the
+  subject). (2) Death Knight Laser Cannon Shove: the scan's far-off row is none on the subject: new with this
+  branch, since a let go was never compared before; the hold has a slack (held a little further than taken), so the
+  verdict depends on the pose it came from. (3) AD Crossbow Knight Fists Run: 0.34 on the subject, over 0.5 in the
+  scan (the run's bob). Changed: Death Knight Sword Overhead (reach in both, a wrist too on the subject). Whether (3)
+  and the changed row are on origin/next too was not checked.
+- **agpose_split** (`vr_agrunt_pose_split_test`) failed 35/14 on next: confirmed, the test's premise. It asked that
+  Sword, Axe and Hammer have no key of their own; 6341bae26d shipped his Sword and Axe rows (grunt, enforcer, knight;
+  the death knight follows the grunt's). Now: a code with no key of its own reads the Melee key bit for bit (key,
+  times, blends); a code with a row is drawn as its row says (`get` gives the row's floats, the game's key is the row
+  with the guard off at Ready); the codes owning a key are exactly those with a row, counted from the shipped table
+  and the archive, not asked of `hasOwnKey`; the edits hold for a class with or without a shipped key (kept as it
+  reads archives nothing; Reset is the key it had; an old Melee Run key moves the classes with no Run key of their
+  own and no other). 49/0, 18 keys of a class's own.
+- **Tests.** `vr_rigstudio_test_solve` (new; Debug > Tests > Rig Studio: Off-Hand Offset Far Off Test; scene
+  `rigstudio_offhand_far`, which shows the far offset by a preview: nothing of his is archived) 7/0. rigstudio_autofix
+  17/0, rigstudio_qol 27/0, rigstudio_grip 8/0, rigstudio posekeys 14/0, offmodes 20/0, rigstudio_grid 13/0,
+  posestudio pages3 26/0 (one new check: the VR Scan This Humanoid button starts a scan of the subject's kind and Stop
+  stops it; a whole VR scan of one kind was not run), agpose_split 49/0.
+- **Open / his call.**
+  1. No limit was loosened and no "loosen for this pose" click was built: the studio now says the reach holds the hand
+     and keeps the key there; the IK Stretch (per humanoid and class) is the existing way to give the arm more.
+  2. The free off hand is taken back only by its reach, not by the body's push.
+  3. The far-off thresholds are tunables (Debug sliders), 5.5 u from his keys: every suspect he named is over it, his
+     tuned grips are under 5.
+  4. Use grip N is offered by distance alone (0.9 of the arm), not by a trial solve; tested on the shotgun grunt only.
+  5. No pictures were made (nothing in review/rigposes/ from this branch).
+  6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
+     hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
+
 ## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
 
 - **s1. The sky dome's code is out of the branch** (`vr_brush_bake_sky_suns`, `_gain`, `makeDome`, the nodes, its
@@ -9179,6 +9262,72 @@ None"): two players' own swords, code this branch does not touch; run once, whil
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
 
+## rigsolve2: a Problems row stays when Go opens it; the rows grouped by cause (branch agent/rigsolve, 2026-12-13)
+
+brief_rigsolve2.md. Step 1 (clear s1 for shipping) and step 2 (rows that vanish or change on Go) done but for the rows
+named below; step 3 is the grouping and the Fix button's score, no cause fixed; step 4 (Use grip N on three weapons, a
+whole VR Scan This Humanoid) was NOT done. All on a copy of his keys (`qvr-kit/scratch/his_poses_1213.cfg`, read only).
+
+- **Why a row was none on Go: four causes, each reproduced with `vr_rigstudio_qol scandump` then `gocheck`** (the
+  dump now prints the subject too where the verdicts differ: `rigqol gokey`, with `key+` / `key-` lines for the IK
+  stretch used, its most, the one asked for, the second grip's try, held, taken anew, the verdict's frames).
+  1. *Death Knight, Laser Cannon, Shove wind-up (new with s1).* The second grip is let go a little further than it is
+     taken (agarms' slack), so which pose the key was shown after decided whether the hand held. The studio's
+     humanoids now hold a key as a hand arriving with no grip would: a grip held by the slack alone
+     (`agarms::Placed::grip2Fresh` false) is let go once per hold (`agarms::secondLetGoSlack`, `dropSlackHolds`; never
+     under a drag), then stands as it settles. A drag of the off hand that ends in the slack band keeps the last key
+     that holds anew (`offTrack`). The game is unchanged.
+  2. *Death Knight, Two Melee Weapons, Diagonal wind-up (0.6 u in the scan, none on the subject) and Sword Overhead (a
+     wrist too on the subject).* The IK stretch was still on its way: the subject had been on a Dazzle Shield key, whose
+     extra stretch falls with the shield over a second (asked 1.354 against the key's own 1.05), and was judged with
+     arms longer than its own. No verdict begins while the stretch asked for or the arm's ease to it moves
+     (`judgeFeed`), and the subject is given the shield's rise and fall (96 frames, as a scan gives them:
+     `settleUntil`).
+  3. *Run rows (AD Crossbow Knight Fists Run and others, a different one each run).* A run's bob moves the hands, but
+     its reach is none for most of a bob: twelve quiet frames were "standing still, no problem" or not by where in the
+     bob the verdict began. "Standing still" now asks the hands themselves to stand (`judgeHandStill`); a moving pose
+     gets the worst of a whole bob, on both sides.
+  4. *A grip taken and let go by the bob (Knight, Chainsaw, Run).* The scan judged those frames, the subject began
+     again at each. Frames with the second grip under way are no part of a verdict, for both (`gripUnderWay`; a scan
+     stops skipping after 400 frames so it is never stuck).
+- **gocheck on his keys.** Before (this branch at bd28d8c4e5): 236 rows, 232 same, 3 vanished, 1 changed. After
+  (with origin/next 5950b077b0 merged): 241 rows, 238 same, 2 vanished, 1 changed, 0 never held. The five more rows
+  are Run keys now judged over a whole bob. Still different, NOT fixed:
+  - Enforcer, Chainsaw, Shove wind-up (in the body in the scan, none on the subject) and AD Crossbow Knight, Chainsaw,
+    Run (a wrist too in the scan): the second grip has two stable states here. Whether the off hand's try passes its
+    wrist limit depends on the arm's last solve (bend 98 held, 107 free, the limit between): held it stays held, free
+    it stays free. Not the slack; the game has it too. A fix belongs in agarms (the try solved from a neutral arm) and
+    changes drawn poses: not done.
+  - AD Crossbow Knight, Fists, Run: 0.67 u in the scan, 0.14 to 0.34 on the subject, both over a whole bob, no grip
+    involved, the elbows' poles differ (47.5 / 6.1 against 51.3 / 2.4 degrees). The pose itself differs between the
+    scan's humanoid and the subject; NOT found why.
+- **The rows by cause** (the scan's dump, `scratch/rigsolve2_causes.py`; counted per humanoid and class a key is drawn
+  on, so more than the rows): weapon hand kept out of the torso 70 (AD Crossbow Knight 67: its reach equals what the
+  torso's clearing took, 0.7 to 1.3 u, on nearly every key: small and cosmetic rows, hidden by default; the row calls it
+  "hand out of reach", which it is not: the arm is long enough); off hand past its arm at the IK stretch's most 72;
+  weapon hand past its arm at the stretch's most 50; reach with the stretch unused 26 (the AD kinds 4 and 5 only: not
+  looked into); weapon hand in the body 37, off hand 5; off hand slid back along the gun 37; wrist 24; only at a moment
+  of a moving pose 4. Rows listed: big 88 to 93, small 89, cosmetic 59, let go 61 to 79.
+- **What the Fix button does for the big rows** (`fixbig` as a preview, nothing kept): of 87 keys 69 fixed (most in
+  one round), 3 better, 8 need hand work (Knight Chainsaw Saw Thrust wind-up; Knight and Death Knight Two Melee Weapons
+  Pickup; Death Knight Sprayer Bayonet Thrust follow-through; Death Knight Spear Cast; AD Crossbow Knight Laser Cannon,
+  Spear and Axe Shove wind-up), 7 had nothing to fix on the subject (Enforcer Rifle Aim, Chainsaw Shove wind-up,
+  Shoulder Launcher Carry and Run, Laser Cannon Bayonet Thrust extension and follow-through; Death Knight Sprayer
+  Bayonet Thrust extension: far-off or two-state rows). The six big rows it has no Fix for are the far-off ones (Reset).
+- **Suggested next:** the row's text by the reach's cause ("kept out of the torso", "arm at its IK stretch's most:
+  raise it or Fix", "its shoulder's limit"), with the AD Crossbow Knight's torso clearing looked at (one cause, 67
+  measures); the second grip's try from a neutral arm; the AD kinds' reach with no stretch used; step 4.
+- **Tests** (after the merge): rigstudio solve 7/0, autofix 17/0, grip 8/0, grid 13/0, copy 24/0, classes 90/0,
+  posekeys 14/0, offmodes 20/0, offhand 5/0, strikekeys 22/0, dazzle 38/0, aim 4/0, align 58/0, typing 11/0, subjects
+  14/0; posestudio pages 30/0, pages2 33/0, pages3 26/0; agpose_split 49/0; handframe 37/0; adunshare 20/0;
+  meleetell_test.sh 4/0 (selftest 153/0, keys 7/0, the knight's swings 7/0, unarmedtell 46/0); menu paths 0 missing;
+  relcheck passed. rigstudio_qol 26/1 as first run (the live row asked for 48 frames after an edit; a verdict now waits
+  for the hands to stand: the test waits longer). Failing, whether on origin/next too is in the report: rigstudio
+  swing 2/2, stretch 4/2, strike 17/1 (the shove's length, as agrunt 84), agrunt 203 (79/2). Known: agarmor_5,
+  ragdoll_ragtest. No test named aghold exists (the holds are in the agrunt cases, handframe and adunshare).
+  **Not tested:** the VR Pose Studio by hand or a whole VR scan; the Quest; multiplayer; his own config beyond the pose
+  cvars; a drag ending in the slack band (no test drives one).
+
 ## burncost: what burning and unlit moss and cobwebs cost, measured; the untested cases tested (branch agent/burncost, 2026-12-13)
 
 The brief: numbers for burnfire's change (96ff86a234: moss and cobwebs burn with the grass's fire) on the PC's mock
@@ -9363,6 +9512,87 @@ water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_
 pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
 a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.
 
+## pvphits: a swing that dealt nothing when the frames came unevenly (branch agent/pvphits, 2026-12-13)
+
+`mp_test.py melee` failed 5 runs of 8 and `blade` 3 of 6 on a loaded PC: one sword swing in six between two players
+never landed ("damage None", no dirparry line). It was the game, with a second cause in the test's mock headset.
+
+**The game's (fixed).** The server's trace of a lost swing (`MP_SWING_TRACE=1`: `developer 3`, "melee trace:") shows
+the blade moving on but its speeds zero for four ticks (`vfar 0 0 0 vgrip 0 0 0`), just as it crossed the other player:
+"melee debug: hand 1 slash at the blade: grip 0.0 far 0.0 ... need 4.0". The attacker's own game said why
+(`vr_debug_weight 1`): "weight: main put back in the hand (the hand jumped; 3 cm, 3 deg off; the hand 20.5 m/s)", for
+a hand moving at 5.2 m/s. A weapon put back in the hand is marked a jump in the moves for 50 ms (`weight::dropBits`,
+`VR_HANDJUMP_*`, since dd4eab0846, 2026-10-23: before the multiplayer tests existed, so they were always so), and
+`VR_Melee_Track` takes no speed from a jumped hand.
+- The spring measured the hand's move over the frame's dt (`vr_gametime`), but a frame's poses are sampled a frame
+  earlier (the weight trace: the target's move over the frame before's dt is a steady 4.8-5.3 m/s, over its own
+  0.6-21.8). A late frame followed by a short one (a ratio of 4 at this speed: 9 ms then 2 ms at the tests' 400 fps;
+  on a headset a hitch of 55 ms then a 14 ms frame, or a dropped frame under a faster hand) read as a jump over
+  `jumpSpeed` (20 m/s).
+- `weight::spring` now steps on the poses' own clock (`hands::State::poseTime`, `poseStep`: the wrenches' rule, one
+  helper for both), and `hands::update` sets `poseTime` before the hands are placed (it was set after them, so the
+  spring and the wrenches read the frame before's: the first try, with the clock alone, changed nothing). The same
+  poses again: no step. Single-player too: the same code reads the same flag.
+
+**The test's (fixed in the mock).** With that gone, the swings still lost had "too far behind" at 5.8-8.2 m/s: the
+attacker's game itself stood still 110-160 ms twice within a 300 ms swing (starved by the other games; the server saw
+gaps of 111 and 83 ms between his poses). `vr_mock_play` ran on realtime, so the hand skipped 60-80 cm of the swing.
+The mock headset now has its own clock (`mockNow()`: realtime less the part of each frame over 50 ms) for its plays,
+glides, swings and pose times: a held-up game plays its motion late and whole, as fixed frames already do, and says so
+("vr_mock_play: a frame of 160 ms: the motion played 110 ms late"; mp_test notes it per swing). One swing passed with
+its game held up 12 times (frames up to 309 ms).
+
+**Left as it is:** a real player's own game freezing over 100 ms mid-swing still loses that part of the swing
+(`VR_Melee_Track`: poses over 0.1 s apart are not one motion; the spring's put back past 60 cm). The network does not
+cause it: the moves carry the poses' clock and the move buffer keeps them.
+
+**Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
+back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
+
+
+## mantlegear: a flat mantle's planted elbows back on the ledge; which merges broke vr_flatmantle_test (branch agent/mantlegear, 2026-12-13)
+- **The failure** (`flatslide_test.sh` 30/3 on 470febccbe, every run): `vr_flatmantle_test` first person 37/6, third
+  person 36/3: "elbows on the ledge" at lips 80 and 96 (planted 3.2 to 4.3 over the top, 3.6 to 4.1 off their place;
+  limits 4 and 3.5) and "gear on the hips" (holsters 3.05 to 3.15, limit 3; the pouches 1.2 to 1.4 never failed).
+- **Bisected** over the first-parent merges, building each and running the test both ways. Neither is one of the
+  brief's suspects (vrfeel2, torchrope, meleesmooth: the test fails the same before all three, at 20780988e9), and
+  both are a week old (ROUND28 "flathdr3" already lists "flatslide mantle 4" as origin/next's on 12-10):
+  - **elbows: ladderpose** (8f41b2df25, 12-06 13:12); its parent caf5189731 passes 43/0 and 39/0 (elbows 1.4 over,
+    1.3 off). Its `catchUpElbow` (an elbow that would swing round its arm faster than `vr_arm_free_speed` catches up
+    over `vr_arm_catchup_time`) ran on top of the flat mantle's own elbow smoothing (mantle3,
+    `vr_flat_mantle_elbow_ease` / `_rate`, 8 times quicker for a planted elbow so it reaches the ledge) and held the
+    planted elbow 2.5 units short of its place on the top for the frames it is planted.
+  - **gear: flatholsterleg** (3de9c6e381, 12-07 14:00); its parent aa85893295 passes it (holsters 1.5).
+- **Elbows, fixed in the game** (`vr_avatar.cpp`, the arm's solve): no catch-up while the mantle's own smoothing has
+  the arm (`armEase.mantleTime`); it still notes the drawn elbow each frame, so handing back has no step. One smoother
+  an arm. Ladders, ropes, other players' arms and everything outside a flat mantle: the catch-up as before. Now 1.2
+  to 2.4 over and 0.5 to 1.6 off in first person, 1.2 to 2.6 and 0.5 to 1.7 in third (caf5189731's numbers at lip
+  80, first person: the same 1.4 and 1.3); "elbows smooth" 39.5 degrees a frame at most (limit 70).
+- **Gear: nothing leaves the hips; the test's bound** (`vr_flatmove.cpp`). Traced each frame (`vr_climb_debug 2`
+  now prints a `flatmantle: gear` line: each hip holster's offset in the drawn pelvis's axes, the pouches', the
+  body's ride). Since flatholsterleg the hips' holsters sit on the thighs (`Follower::thigh`'s `fromStanding`), and
+  a climb takes them back to the hips' own place (ropes8b, the climbing pose's weight). Three parts add up to 3.15:
+  standing, the holster is 1.4 off that place (1.25 forward, 0.45 out, 0.3 up: the standing thigh against the bind
+  pose's), so it moves that much as the climb's weight comes and goes; before the weight is up it rides the jump's
+  raised thigh (2.3 to 3.0, third person's worst, lip 96: 2.97 one run and 3.01 another against the limit of 3); and
+  in first person all the gear reads up to 1.9 further forward or back for 4 or 5 frames while the lean changes
+  fastest (the pouches' 1.4: there before flatholsterleg too, 1.42 at caf5189731; third person 0.25). The ride of
+  the view (`flatplay::bodyRide`) is under 0.5 all along: not it. The check's bound for the two hip holsters is now
+  4 (the pouches stay at 3); what it guards, the gear left 18.7 behind the body, still fails by far.
+- **Does he see it:** hardly. A third-person strip of the lip 80 mantle (a shot every 5 frames, before and after,
+  `review/mantlegear/elbows_before_after.jpg`): the tiles differ by 0.1 of 255 a pixel at most; the elbow is 2.5 units
+  nearer the ledge's top for the frames it is planted. The holsters look the same (no game change there).
+- **Tests** (merged origin/next 05054d2ce6): `flatslide_test.sh` 33/0 (was 30/3; `vr_flatmantle_test` first person
+  43/0, third person 39/0); climbhands 6/0 and flatladder 7/0 (ladderpose's own: the catch-up outside a mantle);
+  bodytrack_elbow 7/0, rope_climb 4/0, `vr_ropetrunk_test` 6/0, seat_look 19/0, relcheck passed. Before the merge, on
+  the fix alone: mantledrawn 109/0, vrmantle 36/0, climbmomentum 8/0, flush_mantle 2/0. `body_crouch_test.sh` 17/1
+  ("crouched: looking down 85 deg leaves the ammo pouch where it was", moved 5.0 and 5.6 against 2.4 and 2.5): the
+  same line and numbers on origin/next 05054d2ce6 built in this tree, not this branch's.
+- **Not tested / open:** the Quest and a real headset (the change is flat play's own arm); the other players' view of
+  a mantling flat player (their arms never had the mantle's smoothing: the catch-up as before); whether first
+  person's 1.4 to 1.9 gear lag while the lean changes fastest is drawn or only read so by the test (it samples before
+  the frame's pose; he looks up 30 degrees or more to mantle, his hips out of view); body_stairs, body_plank,
+  flat_bodyview and the other seat suites not run.
 ## floodtime: what a crater's flood costs a blast, measured on the PC and the Quest 3; the wave mesh's swap made cheap (branch agent/floodtime, 2026-12-13)
 
 The brief: numbers for the floods' cost a carve (geoflood m1 and m2 claimed none), code changed only where a number
