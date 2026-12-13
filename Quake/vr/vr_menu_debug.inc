@@ -632,6 +632,9 @@ za::Vector<Item> pageDebugGrass()
         command("Grass: Burn Here", "vr_grass_burn_here")
             .help("vr_grass_burn_here [scale]: a rocket's burn on the floor 96 units ahead of you (Tunables > Graphics > "
                   "Grass: Burn rows). vr_grass_burn_clear: every burn gone."),
+        command("Grass: Fire Info", "vr_grass_fire_info")
+            .help("vr_grass_fire_info (console): what explosions set alight this map: cells caught, how many burn or wait "
+                  "for the fire's front now. The same on every player's machine."),
         command("Grass: Burn Test", "vr_grass_burn_test")
             .help("vr_grass_burn_test [map]: loads e1m3, stands you on grass and burns round you: the burns where they "
                   "should be, the same whatever the order, sent to the GPU, the grass drawn lower; then regrowth. Its "
@@ -889,6 +892,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_embed),
         row(opt::vr_debug_axestick),
         row(opt::vr_climb_debug),
+        row(opt::vr_climb_debug_drawn),
         row(opt::vr_debug_hands),
         row(opt::vr_swim_debug),
         row(opt::vr_prone_crawl_debug),

@@ -1,6 +1,7 @@
 // vr_modelcollide.cpp -- see vr_modelcollide.hpp.
 
 #include "vr_modelcollide.hpp"
+#include "vr_climb.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_axestick.hpp"
@@ -1566,11 +1567,12 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
         r.valid           = e && e->model && quakeAlias(e->model);
         if (r.valid)
         {
-            r.model   = e->model;
-            r.frame   = e->frame;
-            r.handPos = s.pos[hand];
+            r.model = e->model;
+            r.frame = e->frame;
+            // (vrfeel2: the hand as drawn resting on a ledge's top, its weapon with it: climb::restShift)
+            r.handPos = s.pos[hand] + climb::restShift(hand);
             r.handRot = s.visualRot[hand];
-            r.toHand = glm::inverse(handFrame(s.pos[hand], s.visualRot[hand])) * grasp::shapeToWorld(*e, mirrored[hand]);
+            r.toHand  = glm::inverse(handFrame(r.handPos, s.visualRot[hand])) * grasp::shapeToWorld(*e, mirrored[hand]);
             // The pose's gun (weaponShape) is the gun as no wall turns it: drawn tilted up or slid at a wall
             // (flatscreen play, flatsight's vr_flat_wall_tilt / _slide), the model stood up to 0.3 units elsewhere in
             // the hand's frame (18 degrees), the level gun's depth in the wall moved with the tilt's ease, and the tilt

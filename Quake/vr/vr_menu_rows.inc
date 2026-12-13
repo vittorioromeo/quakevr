@@ -1296,6 +1296,33 @@ QVR_SLIDER(vr_foegrab_slip_time,
            ext(0.f, 5.f),
            "How long the hand may be past Held Body Slips Beyond before it slips: a sharp yank's limb catches up "
            "with your hand within this.")
+QVR_SLIDER(vr_foegrab_control_hurt,
+           "Hurt: Easier to Control",
+           0.f,
+           0.9f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 0.95f),
+           "An enemy you grab by a limb resists less the more hurt it is: this share of its weight, balance and "
+           "footing is gone at no health (0.6: a half-dead ogre has lost 0.3 of them, one at a fifth of its health "
+           "almost half), and it takes that much longer to break free. 0: health makes no difference.")
+QVR_SLIDER(vr_foegrab_control_pain,
+           "In Pain: Easier to Control",
+           0.f,
+           0.9f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 0.95f),
+           "Grabbed during its pain animation, or just staggered, it has lost this share too (on top of its "
+           "wounds): hit it, then grab it. 0: pain makes no difference.")
+QVR_SLIDER(vr_foegrab_control_pain_time,
+           "Pain Lasts",
+           0.f,
+           3.f,
+           0.05f,
+           "%.2f s",
+           ext(0.f, 10.f),
+           "How long after its pain animation (or its stagger) the pain's share fades away.")
 QVR_CYCLE_BYNAME(vr_foegrab_by_mass,
                  "Hold By",
                  "Size Class: the three holds below, by kind of enemy. Mass: from the enemy's mass, full at Light and "
@@ -1443,11 +1470,12 @@ QVR_SLIDER(vr_foegrab_lift_time,
 QVR_TOGGLE(vr_foegrab_free_sound, "Break-Free Sound", "The shove sound plays as it breaks free.")
 QVR_TOGGLE(vr_foegrab_ragdoll,
            "Grab Limbs as Ragdolls",
-           "Grab a grunt, an enforcer, a knight or a death knight by any limb (one hand or two) and it becomes an "
-           "active ragdoll in your hands: pull its arm to unbalance it, drag it by a leg, lift it by the torso and "
-           "throw it. It keeps trying to stand, struggles and breaks free; let go gently and it recovers at once, "
-           "shove or yank as you let go and it staggers or falls. Knights and death knights are heavier (Monster "
-           "Groups > Limb Grab). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
+           "Grab a grunt, an enforcer, a knight, a zombie, a mummy or an ogre by any limb (one hand or two) and it "
+           "becomes an active ragdoll in your hands: pull its arm to unbalance it, drag it by a leg, lift it by the "
+           "torso and throw it. It keeps trying to stand, struggles and breaks free; let go gently and it recovers "
+           "at once, shove or yank as you let go and it staggers or falls. Zombies are the easiest; knights, ogres "
+           "and mini bosses are heavier (Monster Groups > Limb Grab), less so when hurt or in pain (Holding "
+           "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
 QVR_SLIDER(vr_foegrab_manhandle_stagger,
            "Grab While Staggered",
            0.f,
@@ -11464,6 +11492,10 @@ QVR_CYCLE(vr_coop_markers_icons,
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
 QVR_SLIDER_BYNAME(bgmvolume, "Music Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The music's volume.")
+QVR_TOGGLE_BYNAME(snd_muteonfocusloss,
+                  "Mute Sound When Not Focused",
+                  "On (the default): the game falls silent while another program's window has the focus. Off: its "
+                  "sounds and music play on behind the other window. In VR the sound always plays on.")
 
 // vr_menu_settings.inc: pageVrsScaling
 QVR_SLIDER(vr_render_scale,
@@ -14261,6 +14293,16 @@ QVR_CYCLE(vr_climb_debug,
           {1.f, "Holds"},
           {2.f, "Every Frame"},
           {3.f, "And Shoulders"})
+QVR_CYCLE(vr_climb_debug_drawn,
+          "Climbing Hands in the Level",
+          "After each climb or mantle, a console line a hand: how deep its drawn fist, the weapon in it and its forearm went into the level, "
+          "the drawn hand's largest jump in a frame, and how soon it was back at your own hand (climbdrawn: ...). "
+          "Hands as Before: the same with the hands and weapons no longer rested on the ledge's top while mantling (to compare).",
+          {0.f, "Off"},
+          {1.f, "Each Climb"},
+          {2.f, "Every Frame"},
+          {3.f, "Each Climb, Hands as Before"},
+          {4.f, "Every Frame, Hands as Before"})
 QVR_CYCLE(vr_debug_hands,
           "Hands",
           "Each hand's state: the grip, its weapon, what it carries, the force grab, the flashlight, the hotspot, and "
@@ -16998,11 +17040,14 @@ QVR_TOGGLE(vr_debug_walkmove,
 QVR_CYCLE(vr_debug_sound_log,
           "Log Sounds",
           "Prints each sound the server starts: its entity, channel, sample and volume, and a dropped one's reason "
-          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
-          "a report of a weapon or a monster that makes no sound.",
+          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. Heard "
+          "Too: also each sound this game starts at your ears, its own included (grass, fires, footsteps), with its "
+          "place and loudness. For a report of a weapon or a monster that makes no sound, or of a sound that should "
+          "not be there.",
           {0.f, "Off"},
           {1.f, "All"},
-          {2.f, "Not Yours"})
+          {2.f, "Not Yours"},
+          {3.f, "Heard Too"})
 QVR_CYCLE(vr_debug_headvel,
           "Headbutt Lunge",
           "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "

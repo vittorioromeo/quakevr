@@ -900,6 +900,7 @@ int visorRowsBuilt[2] = {-1, -1}; // seat-shared: the built pages are; vr_flat_v
     return {
         row(opt::volume),
         row(opt::bgmvolume),
+        row(opt::snd_muteonfocusloss).flatOnly(), // (in the headset the sound is never held: in_sdl.c)
         row(opt::vr_snd_spatial), // (three ways: "In VR" does nothing on the desktop; "Always" is the flat-screen one)
         // (Voice Chat: on Options itself, under this page's row: menunav4, his item 14.)
         // (mixedseats phase 4: the flat-screen player beside the headset; his own Options show them too)

@@ -182,18 +182,18 @@ void menuBar()
             redo();
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Copy Pose"))
+        if (ImGui::MenuItem("Copy Bones' Pose"))
         {
             st.poseClip     = currentPose();
             st.havePoseClip = true;
         }
-        if (ImGui::MenuItem("Paste Pose", nullptr, false, st.havePoseClip))
+        if (ImGui::MenuItem("Paste Bones' Pose", nullptr, false, st.havePoseClip))
         {
             pushUndo("paste pose");
             applyPose(st.poseClip, 0xffffffffu);
             publish();
         }
-        if (ImGui::MenuItem("Paste Pose on Selected Bones", nullptr, false, st.havePoseClip && st.selBones))
+        if (ImGui::MenuItem("Paste Bones' Pose on Selected Bones", nullptr, false, st.havePoseClip && st.selBones))
         {
             pushUndo("paste pose");
             applyPose(st.poseClip, st.selBones);
@@ -1863,6 +1863,11 @@ void poseDataWindow()
             {
                 Cbuf_AddText("vr_agrunt_pose_dump\n");
             }
+            ImGui::SameLine();
+            if (ImGui::Button("Copy Pose..."))
+            {
+                copyOpen(); // (rigcopy: this pose to other classes and humanoids)
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Grips"))
@@ -1960,6 +1965,8 @@ void helpWindow()
         {"I", "key the selected bones at the frame"},
         {"Space / Left / Right", "play or pause / a frame back / on (an act held: its strike timeline's)"},
         {"Strike timeline", "Pose Studio Data, a strike or the Cast: play, loop, speed, step, scrub; Onion Skin"},
+        {"Ctrl+C / Ctrl+V (Pose Keys)",
+         "copy the key on screen / paste it on the key on screen; Window > Copy Pose for more"},
         {"Tools > Display > IK Ghost", "where the set values put each hand and weapon, before the IK"},
         {"H / Alt+H", "hide the selected bones / show all"},
         {"Weights: click, Shift, Ctrl", "select a vertex, add, remove; drag: a box"},
