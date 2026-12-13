@@ -9019,6 +9019,110 @@ off-hand offsets had very weird values, now it works" (119020: Left Grip Place 2
   5. No pictures were made (nothing in review/rigposes/ from this branch).
   6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
      hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
+## doorgrab: a broken door's pieces are props -- taken, dragged, pushed, thrown; weight by size, material and a setting (branch agent/doorgrab, 2026-12-13)
+
+His words: "The player should be able to grab/push/pull destroyed door debris like any other physics prop (e.g.
+crates), make each debris heavy like a crate but add a weight multiplier so I can tweak it. As debris get smaller,
+their weight should also be adjusted." NOT FINISHED: see "Open" below.
+
+- **One set-up, three kinds** (`vr_geomoddoors.cpp` spawnBit, by the piece's size = cube root of its cell's volume):
+  - *Solid* (size >= `vr_geomod_door_bit_small` 12, not the last break's): the game's `VR_DoorBit_Setup(self, 1)` ->
+    `VR_SolidProp_Setup`, the crate's and the explosive box's own set-up now shared (handtouch, `VR_Carry_Setup`,
+    MOVETYPE_TOSS, SOLID_BBOX, vr_rigid 2, carry_solid, carry_rigid 2) + `vr_impact = VR_SolidProp_Impact` (thrown
+    damage by weight, as a crate). So every rule that asks "a carry thing" (`VR_Grab_CanTake`, the flat grab's drag, the
+    two-hand carry, kicks, `box3d::propMass`) takes it with no class name added anywhere.
+  - *Light* (smaller, or the last break's; was fading debris nobody could touch): `VR_LightProp_Setup`, the crate
+    board's and the rocks' set-up now shared (SOLID_NOT_BUT_TOUCHABLE, FL_FORCEGRABBABLE | FL_EASYHANDTOUCH,
+    `VR_Carry_Setup`, vr_rigid 1) + `forcegrabbable_touch`: picked up, force grabbed, thrown, never in the player's way.
+    They stay; once more than `vr_geomod_door_bits_light` (48) lie about the oldest not in a hand fade.
+  - *Rubble* (size < `vr_geomod_door_bit_rubble` 5 units, about 13 cm): as before, level-only, fading after
+    `vr_geomod_door_bit_fade` (4 s).
+  - A piece in a hand never fades (taken mid-fade it is whole again); a blast breaks a held solid piece too (the game's
+    `VR_Carry_Forget` first: the hand lets go, the pieces fall from where it was held). `bitSolid` is `.carry_rigid 2`
+    (kept while held: a carried thing is SOLID_NOT), not the entity's box.
+- **Weight**: `geomoddoors::bitMass` = the piece's cell volume (the fracture's own, memoised by model name) in small
+  crates (32 units a side, 40 kg: props.txt's vr_crate1) x material x Door Debris Weight. Box3D reads it in
+  `massSetting` (the one Mass path: `propMass`, the hand's weight, kicks, throws all get it). Materials, wood's
+  multiple: wood 1, unknown (id's door02_1...) 1.25, dirt 1.75, metal 2, stone/brick/rock 2.5 (were 1/1.5/3/3/4.4 on a
+  500 kg/m^3 base, 6.7x a crate's 74.5 kg/m^3). A break's pieces weigh together exactly what the piece did (measured:
+  269.9 kg -> 4 pieces, 269.9 kg). e1m1's first door is metal: each 48x64x128 leaf is 12 crates' volume = 960 kg, its 6-8
+  first pieces 27-270 kg, the next break's a third of that; a wooden door's are half.
+- **Setting**: `vr_geomod_door_weight` ("Door Debris Weight", 1.00x, 0.25-4, typed 0.05-20; World page, under Doors
+  Can Be Blown Off; QVR_RULE: the host's). Live: it is in Box3D's shape inputs, so the lying pieces' bodies are made
+  again at once (test: every body's mass doubles at 2.00x and halves back). `vr_geomod_door_density` is gone (folded:
+  the base is the crate's density, the multiplier is the setting). The whole-leaf fallback body (`vr_door_body`) weighs
+  by the same density (`geomoddoors::density`), but is NOT set up for the hands.
+- **Test** (`Misc/quakevr/geomoddoors_test.sh`, new phases in vr_geomoddoors_test.cpp): props (x4: set-up, mass by
+  volume/material/setting within 2%, Box3D body mass, at 1x, 2x live, 1x, after the breaks), hold / holding / holdbreak
+  (VR mock, the game's VR_Carry_Start), holdlight + fade with `tune vr_geomod_door_bits_light 0` (all light pieces go
+  but the held one), loaded (saved with a piece in the hand), and a flat run with the real keys (push by walking, H, B).
+- **Open** (out of budget, 2026-12-13):
+  - VR: a heavy solid piece (270 kg) taken by `VR_Carry_Start` with the player beside it is let go within 20 frames
+    ("holding" fails: cause not found -- the carry's own lost rule for a thing the hand cannot move, or the test's
+    placement); the light piece stayed in the hand but the test's "follows the hand" failed because the phase did not
+    move the player to it. Neither was looked into. Nobody has taken a piece with a real or mock hand's touch yet.
+  - Flat: H dragged a 47 kg piece by its surface with both hands and a held B threw it (the game's own lines); pushed
+    13 units by walking into it. Not measured: how far backing away drags it; the throw landed 7 units away (by weight).
+  - Not done: the whole leaf for the hands, grapple and force-grab runs, a second player's grab and mp_test, splitscreen,
+    a piece jammed in a doorway or under a lift, the wood/metal/stone test scene (vrdestruct has a wooden and a metal
+    door; the map is yardmaps'), pictures, the yard-full cost run, the crate/prop suites after the shared set-up.
+
+## doorgrab2: a door's pieces weigh as a panel, not a block; why "holding" failed; the weight table (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab" above (its Open list). Steps 1, 2, 3, 4 and 5 of the brief; 6 and 7 NOT done (see the end).
+
+- **Why a 270 kg piece was "let go within 20 frames"**: the test's placement, not a rule for heavy things. The phase
+  moved the player and called `VR_Carry_Start` in the same frame: the hand was still where the player had stood (the
+  carry's own line: "held at 403 -133 869 of the hand", 970 units off), the next frames' follow could not get there
+  ("carry: stuck") and the hand let go. With the mock hand put on the piece first, a 270 kg piece stays in it as long
+  as the grip is held (measured at Door Debris Weight 4.00x, below), as a crate does.
+- **The mock hand's own touch takes nothing in these steps** -- neither a small crate, a big crate nor a piece (hand
+  on its near face, 3 units in, main or off hand, with and without fists, gaps 2 and 20; `vr_debug_grab 1` prints no
+  take). Once, in an earlier variant of the steps, a small crate was taken by touch; not reproduced. So the test hands
+  the piece over (`take`: `VR_Carry_Start` with the hand on it and the grip held, as the crate tests'
+  `vr_test_spawn_hold`); the second hand's grip on a held thing is its own touch ("carry: both hands": worked on both
+  crates and a 27 kg piece, not on the 67-270 kg piece where the off hand was not on its drawn shape). NOT proven by a
+  test: a piece or a crate first taken by a hand's touch in VR. He should try it in the headset.
+- **The rule (one line)**: a piece weighs a quarter of a wooden crate of its volume (`vr_geomod_door_hollow` 0.25 x
+  40 kg per 32-unit cube: a door is a panel, not a block) x its material (wood 1, unknown 1.25, dirt 1.75, metal 2,
+  stone/brick/rock 2.5), never over 100 kg (`vr_geomod_door_bit_kg_max`), x Door Debris Weight. A break's pieces still
+  add up to the piece (under the ceiling). e1m1's first (metal) door: a leaf 240 kg (was 960), its 6-8 first pieces
+  7-67 kg (were 27-270), the next break's 2-33 kg, light bits 1-6 kg; a wooden door that size half of it (3-34 kg), a
+  stone one 8-84 kg. The whole-leaf fallback body (`vr_door_body`) by the same share.
+- **The table** (`bash Misc/quakevr/doorweigh_table.sh <agent>`; the same mock steps on each thing; units the thing
+  moved; VR: the hand(s) pulled 18 toward the player, raised 24, swung 30 away and up in 6 frames and let go; flat: H,
+  35 frames backing away, B held 1 s. The heaviest first piece of e1m1's door at four settings):
+
+  | thing | VR 1 hand drag / lift / throw | VR 2 hands drag / lift / throw | flat H drag | flat B throw |
+  |---|---|---|---|---|
+  | small crate 40 kg | 5.5 / 4.1 / 10.0 | 9.4 / 9.0 / 14.8 | 40 | 13 |
+  | big crate 65 kg | 4.4 / 1.8 / 4.7 | 7.7 / 5.8 / 13.8 | 37 | 25 |
+  | piece 27 kg (0.40x) | 5.9 / 6.0 / 9.5 | 10.9 / 11.7 / 17.1 | 51 | 12-21 |
+  | piece 67 kg (1.00x, the default) | 8.9 / 6.2 / 6.9 | (off hand not on it) 6.4 / 5.9 / 4.7 | 67-101 | 3-13 |
+  | piece 135 kg (2.00x; the old wooden door) | 5.2 / 5.6 / 1.2 | (one hand) 6.4 / 6.1 / 3.3 | 10-24 | 0 |
+  | piece 270 kg (4.00x; the old default) | 6.6 / 6.0 / 0.4 | (one hand) 6.4 / 6.1 / 0.5 | 0.3-3 | 0 |
+
+  So: at 270 kg flat play could not move a piece at all and no throw left the hand's place; at 67 kg it drags and
+  heaves as the big crate. In VR the held thing follows the hand at any weight (the carry is not a physics drag); the
+  weight shows in the throw.
+- **Flat throw of a 47 kg piece, 7 units** (the first pass's number): the same as a crate. A crate of 40 / 65 kg
+  thrown by a fully held B lands 13 / 25 units from where it left; pieces of 27 / 67 kg 12-21 / 3-13. A flat two-handed
+  throw of a crate-heavy thing is a short heave: nothing to fix on the pieces' side.
+- **"pieces' models ready" timed out (900 frames)**: yes on origin/next too, by the code (not run there): doors near
+  a player are warmed by themselves (`warmDoors`), so `vr_geomoddoors warm *1` queued 0 models and the line, said only
+  as the queue emptied, never came. Now `warmStep` says it the frame after the command when nothing is left.
+- **The crate / explosive box / board / rock set-up shared** (`VR_SolidProp_Setup`, `VR_LightProp_Setup`): read line
+  by line against origin/next: the same fields set to the same values (the explosive box's `solid` set to SOLID_BBOX
+  again, which every caller had set; the debris' `touch` now set after `VR_Carry_Setup`, which does not read it).
+  Suites on the branch: see the report's numbers.
+- **Test**: geomoddoors_test 33/0 (hold, holding x2, holdbreak as written, none weakened; new phases `face
+  <light|heavy|bit|crate>`, `reach`, `take`, `took`, `pull`, `mark`, `went`). Dragging / lifting / throwing in VR is
+  measured by the table script, not asserted: a piece in the heap may be wedged under its neighbours (one run: a 33 kg
+  piece let go during the lift).
+- **NOT done**: mp_test geomoddoors and a remote's grab, splitscreen's second seat, a piece jammed under a closing
+  door or lift, drop and drag sounds by material, doorloop / vrdestruct / seat_play / settings_page / tunables tests,
+  the 48-light-pieces and yard cost (ABBA), the wood/metal/stone scene, the pictures, the whole leaf for the hands,
+  force grab and grapple runs on pieces.
 
 ## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
 
@@ -9702,6 +9806,54 @@ cause it: the moves carry the poses' clock and the move buffer keeps them.
 **Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
 back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
 
+## doorgrab3: a hand reaches a door's piece -- the grab by a hand's own touch, proven; what is not cleared (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab2" above. Step 1 of the brief done except force grab and grapple; step 3's suites NOT clean (below);
+steps 4 and 5 not done except the scene.
+
+- **Why no hand took a piece (a game bug, fixed)**: a hand's point is swept from the chest to the controller and
+  stops at what is solid (`vr_handpose.cpp` stopAtWall; the gun's line, lineTraced, the same). It went through
+  "monsters": anything with `takedamage` that is no brush. A crate bleeds (it breaks), so a hand sinks into a crate
+  and its fist meets the crate as drawn (`held::grabTouch`). A door's solid piece is the first solid carried thing
+  that takes no damage: the hand stopped at its **entity box**, the bounds of a panel lying tilted (71 x 74 x 31 units
+  for a 9 kg piece), 4 to 20 units off what is drawn, and the fist never came within the grab's 0 cm. So in the headset
+  no solid piece could be taken by touch. Now the point also goes through a thing a hand carries (`passes`, one helper
+  for both traces; `progs::handCarried` = its `.handtouch` is VR_Carry_Handtouch, the predicate `vr_physics.cpp`'s
+  `carried` now uses too). The fist then meets the piece as it is drawn; its Box3D body does the push and the keep-out.
+  Also covers a crate that takes no damage.
+- **Why the mock hand took nothing in doorgrab2's steps (the test's placement)**: `reach` put the hand 3 units inside
+  the entity box: of a crate turned 120 degrees that is 4 units off the crate (`vr_debug_carry 3` now prints the
+  numbers: "the fist is not near the box it is drawn in (the hand at ..., drawn in ..., turned ...)"). Now `reach` puts
+  each hand on the part of the drawn surface nearest the chest (`held::surfaceDistance`), `inset` units on into it;
+  `face` stands the player on the free side from which that surface is nearest (from the far side of a tilted panel no
+  arm reaches it: the hand stays within 50 units of the chest); the grip is pressed as the hand arrives (2 frames).
+- **Proven by the mock hand's own touch and grip** (`geomoddoors_test.sh`, the touch run, 24 `took` verdicts; no
+  `VR_Carry_Start` in the holding checks any more): a wooden crate (40 kg; also the 65 kg one by hand), the lightest
+  solid piece (9 kg), the heaviest (67 kg), a light piece of the second break (1-6 kg): one hand takes it, keeps it 20
+  frames, lets go; then one hand takes it and the other hand's grip takes it too ("carry: both hands": at today's
+  weights the 67 kg piece too), both let go. `face prop` faces the nearest light prop that is no piece (the yardstick).
+- **A light thing the hand has pushed away** (grip pressed 10 frames after the hand sank in, not as it arrives): the
+  hand's Box3D body shoves a 1-4 kg piece out and it rests 0.09 cm off the fist: not taken at `vr_carry_grab_bias` 0.
+  The same on vrfiringrange's ammo boxes (one of two taken): a light prop's rule, not the pieces'. For him to feel in
+  the headset; `vr_carry_grab_bias` is the knob.
+- **Scene**: `vr_scenario doorgrab` (the destruction yard, before the store's wooden double door, a rocket launcher).
+  The map is drawn turned 180 degrees from make_vrdestruct_map.py's numbers (the door *3/*4 is at 392 272).
+- **Suites on the branch**: geomoddoors_test 36/0 before the merge of next (05054d2ce6), 35/1 after it (the flat run faced the 9 kg piece, not an 18 kg one: H took it into the main hand instead of dragging it with both, and the held B printed no "flat throw"; whether B throws a piece carried in one hand was not looked into); vrdestruct 48/0; crate_grip 10/0; twohand_regrip 7/0;
+  held_over_props PASS; seat_play 63/0; settings_page 23/0. **Not clean**:
+  - doorloop 5/2: its five blast cases stop the sounds of 3 doors where the test expects the double door's 2 (now
+    printed: "the break stopped the sounds of 3 entities"): by the numbers the yard's lights-room door (skylight-s1, on
+    next; 490 units off) comes off in the same 500 blast. Not run on a build of next.
+  - mp_geomoddoors 9/5: the host's own client draws 17 pieces where B draws 21 (four first-break pieces the host does
+    not draw), B does not get through the doorway (stops at 208 552), and "the debris faded" never comes (the light
+    pieces stay since doorgrab: the test needs `vr_geomod_door_bits_light 0` there). Not looked into; not run on next.
+  - checklist_tests_check 539/1: a line's `{test:vrdestruct}` has no scenario file (not this branch's line).
+- **NOT done**: force grab and grapple on pieces; a remote player's grab; splitscreen's second seat taking a piece; a
+  piece jammed under a closing door or lift; drop and drag sounds by material beyond the test's `bitsound`; the wedged
+  33 kg piece; menu paths, relcheck, run_baseline --targeted (its call failed: NotADirectoryError, not looked into);
+  the cost ABBA; a metal and a stone door in the scene (e1m1's first door is metal: scenario geomoddoors); pictures
+  (the VR mock's screenshot shows no hands; the flat run's rocket did not fire).
+
+
 ## skylight3: the hole's soft light made cheap; the same on a remote and after a load (branch agent/skylight, 2026-12-13)
 
 The light a roof holed to the sky throws into the room (skylight2 above: `vr_skyholes.cpp`) cost +28..33% of the
@@ -9934,6 +10086,155 @@ asked for it. Scripts: `review/floodtime/` (bench.sh, rows.py: the PC; q.sh, q_c
   the fix (one APK: the fix's; the swap does not exist there); the Quest with the wave mesh on; lava; a remote client's
   or a second seat's cost; flat screen.
 
+## doorgrab4: a door's pieces cleared for shipping -- the same pieces for every player, nobody kept out of the doorway, a remote grab, the one-hand flat throw (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NOT done (the end).
+
+- **"The host's client draws 17 pieces, B 21" was the test's viewpoint, not the pieces**: `mp_geomoddoors` compared the
+  host's own client, standing at e1m1's start, with B at the door. A listen host's client is sent what the level lets
+  it see from where it stands (the server's visibility, as any client): a piece fallen on B's side of the doorway
+  (x under 240, the four "host only" names of the 9/5 run) is not sent to it. Measured: from the start the host's
+  client drew 19 of 21 in one of six runs, 21 of 21 in the others; put beside B (120 616 24) it drew B's 21 every
+  time. On origin/next the pieces rarely fall back there, so it passed (16/0 twice). The test now compares clients
+  standing together (`a_at`; late joiner C is put there too): 9 runs, B's pieces the host's each time; C's too in the 3 runs since C stands there.
+- **The debris' fade (the rule changed, so the test did)**: the last break's pieces are light pieces since doorgrab:
+  they stay. The test now checks that they stay on B where the host's lie, then sets `vr_geomod_door_bits_light 0` on
+  the host and checks they fade on both (was: "the debris faded" by itself after 4 s).
+- **Nobody is kept out of the doorway (new rule)**: B's walk east through e1m1's first doorway after the blast, the
+  check now "out of its far side" (his box's back past x 256; it was "into it", x 212, which hid the following).
+  On **origin/next** (22502fdaf4, this test on tree posebake's build): B stood in the doorway for good at x 226-232,
+  3 runs of 3 -- the solid pieces weighed as blocks and his shove (a share of his weight against the floor's friction,
+  `shoveBumped`) never moved them. On the branch before this (a panel's weights): through in 1.2 s, in 5.2 s, and not
+  in 6 s (creeping at 6 units/s behind a row of pieces). Now: a player stopped at a door's solid piece
+  (`VR_PlayerBumps`) while he gets on slower than `vr_box3d_giveway_speed` (0.6 m/s) is held up; after
+  `vr_box3d_giveway_after` (0.35 s) his body passes the pieces for `vr_box3d_giveway_pass` (0.75 s; `VR_DragPasses`,
+  the hook a dragged prop uses) and they are pushed out of him as a prop toppled onto him is (`unstickProps`, 1 m/s at
+  least). `vr_box3d_standing.cpp` `noteHeldUp`, `givesWay` (the one place that says which props: a broken door's solid
+  pieces, `geomoddoors::bitSolid`). A lone piece he shoves along at a walk is not one he is held by (it stays a prop he
+  pushes: `geomoddoors_moved`), he still stands on a piece (not the one under his feet), a crate is untouched. Three
+  tunables (Debug > Tunables, "Door Pieces Give Way After/Under/For"); 0 s = never, as a crate. Measured after: B
+  through in 1.2 to 2.7 s, 6 runs of 6; single player `through` phases: VR 128 units past the far side, flat 96.
+  Light pieces never were in a player's way (SOLID_NOT_BUT_TOUCHABLE, as a crate's boards).
+- **A remote player's grab, and the reverse** (`geomoddoors_take` in mp_test.py): the host's phases stand the player
+  before the lightest solid piece and say where his hand goes (`vr_geomoddoors_test as <entity>`, `face`, `reach`: for
+  a remote player `reach` prints the `vr_mock_hand_to` line and the test sends it to his client), his own mock hand
+  grips. The server has it in his hand (`took 1`), each client draws it where the server has it (within 12 units: the
+  host's 0.1 off, the holder's own 1.3), he lifts the hand 16 units and it rises 16 on both clients, he lets go. B
+  then A: 3 runs, 10 checks each, 0 failed.
+- **doorloop 5/2 was the yard's new door** (confirmed, the same on origin/next): the test's 500 blast before the
+  wooden double door also takes off the lights room's door ("entity 52, 1 leaves, 470-486 units from it"), so 3
+  entities were silenced where the test wanted the double door's 2. `loopbreak` now counts the sounds stopped against
+  the leaves that came off (the groups standing before and after), and wants this door among them. 7/0, four runs.
+- **Flat: B on a piece held in one hand** (`geomoddoors_test` 35/1): a piece in one hand is thrown by a held B as a
+  crate's board is -- unless it is wide. The throw's wind-up swings the hand back past the shoulder; the carried
+  thing is kept out of the player's body (`carrybody`), and when that moved it more than 32 units from the hand the
+  carry let go ("carry: stopped at the body, let go"), then "the wind-up is over: what it held is gone": nothing
+  thrown. Reproduced with a 14 kg piece 72 units across. Now the throw keeps what it wound up (`VR_FlatThrow_Has`,
+  any phase of the throw; `VR_Carry_Follow`): it stays where carrybody found room and leaves at the throw's speed.
+  Test: the heaviest piece handed to the main hand, B held 85 frames: "kept" 3 frames, thrown at 29 units/s (67 kg);
+  the suite asserts the throw and no "let go" (whether the body is met depends on how the piece lies: said, not
+  asserted).
+- **Not deterministic between runs of one build**: the main VR run of `geomoddoors_test.sh` waits on the pieces'
+  models (made on a worker thread), so the pieces' flight and which piece a step picks differ run to run. Seen once in
+  five runs: "bodies at rest" not said within 1200 frames after the rebreak (the phases after passed, 40/0); once in
+  five: the second hand's grip did not take the 3.5 kg light piece already in the first (`took` 23 of 24; the light
+  prop's 0.09 cm of doorgrab3). Not looked into.
+- **Suites on the tree merged with origin/next 8b8aa1a219** (silent, hidden; the PC busy all along): geomoddoors_test
+  40/0, doorloop 7/0, mp_geomoddoors 27/0 twice, menu paths 0 missing, relcheck passed. Before that merge (on
+  22502fdaf4): vrdestruct 48/0, twohand_regrip 7/0, held_over_props PASS, crate_grip 10/0, seat_play 63/0,
+  settings_page 23/0, flatgrabthrow 64/0, flattwohand 16/0, flathit 11/0, flathands 85/0, flatitems 14/0, explobox
+  12/0, gun_wall PASS, climbhands 6/0, tunables 15/0; forcegrab_block and walltorch_grab ran to their end (no verdict
+  line of their own). **Failing, not this branch's**: flatthrow 50/4 (the rock's tap drop: the same four on
+  origin/next, doorgrab's log of it); flatwall 16/1 ("tilted, the shots still go through the crosshair's point": the
+  same on a build without doorgrab, tree posebake at 43a81dec2a = origin/next + agent/swings); checklist_tests_check
+  553/1 (`{test:vrdestruct}` has no scenario file: not this branch's line). run_baseline --targeted (43 cases; its
+  tree argument is the tree's name, a path fails with NotADirectoryError): stopped after 14 for time, a case took up
+  to 16 minutes on the busy PC: 13 passed (teleporters_chase, reload, raggrab, limb_wear, explosion_debris,
+  selfchecks, shot_shape, reload_gunshape, reload_front, reload_magcollide, weapon_catch, reload_contact, ...),
+  ragdoll_stagger 79/1 (BACKLOG's known one); about 29 not run. Its batched agrunt group said six failures (21, 71,
+  78, 258, 276, 280); run alone, as the kit's next_base.sh ran 21 and 74 on origin/next (both pass there): 21 7/0, 74
+  1/0, 258 4/0, 280 4/0 pass; **agrunt_67 0/1 ("drops enforcer: a gun from each, the same backpacks"), agrunt_71 9/1
+  ("dirparry overhead ... directional parries 0") and agrunt_78 47/1 ("grabtable normal time ...: 141/164 taken (90%
+  or more)") fail alone on the branch and were NOT compared with origin/next** (no build of it was at hand any more:
+  tree posebake had moved on). The grab table is a hand's take of a monster's weapon: the hand's pass-through
+  (doorgrab3, `progs::handCarried`) is the first place to look if origin/next passes it.
+- **NOT done (part B)**: force grab and grapple on pieces; splitscreen's second seat; a piece jammed under a closing
+  door or lift; drag and drop sounds by material; the cost ABBA (48 light plus a dozen big pieces); a picture; the
+  measure of how often a natural reach misses a light piece at `vr_carry_grab_bias` 0. `mp_geomoddoors_ad` was not
+  run (it takes the same `geomoddoors_door`, without `a_at`: the host's viewpoint there is as before).
+
+## doorgrab5: what a broken door's pieces cost, measured; why they "woke"; the edge cases NOT done (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab4" above. The brief's step 1 (cost) and the coordinator's three questions on it; steps 2 to 8 NOT
+done (the end). Code changed: `box3d::propAwake`, and `vr_geomoddoors` (the list) now ends with the pieces lying about
+and those whose Box3D body is awake (up to 8 named: weight, speed, place, distance to the player);
+`geomoddoors_test.sh`'s VR runs have `nomonsters 1` (below). Scripts (the tree's scratch/, not committed): dg5_cost.sh
+(A/B launches), dg5_where.sh (light pieces on and off in one process), dg5_awake.sh (do they sleep), dg5_*rows.py.
+
+- **Scene**: e1m1, the player before the first double door (metal) looking at it, the mock headset (stereo), real-time
+  frames, ThinLTO, the kit's exclusive slot, pcprof.lock held. The door blown (`vr_geomoddoors_test blast`: 14 solid
+  pieces), four `rebreak` (21 to 26 solid pieces and the 48 light ones the branch keeps; origin/next fades its light
+  ones after 4 s), at rest, 6 s more, then the profile's report over 3 s. "Five doors' worth" = e1m1's other three
+  doors that come off blown too (6 leaves in all; they are not in view from the first door).
+- **A/B launches, ONE a side** (A = origin/next 8b8aa1a219, B = 5a913267cc; the exclusive slot took over 9 minutes
+  to come for the third launch, the queue was stopped): settled, A 22 pieces, B 21 solid + 48 light: server +0.13 ms,
+  models CPU +0.14, the whole frame 1.23 ms (A) against 3.49 (B). Read with the next point: the frame's 2.3 ms were
+  the mock frame's slow state (ROUND28 "burncost": two states held for minutes), and the server's +0.13 held a wake
+  episode (below). Rows' noise between launches about 0.05 ms (B's clean map read +0.05 server with nothing broken).
+- **The same in one process, twice** (`dg5_where.sh`, launches w2 and w3, B's exe alone: the 48 light pieces lying,
+  faded by `tune vr_geomod_door_bits_light 0`, still faded, broken again: with, without, without, with; ms a frame,
+  "with" less "without"):
+
+  | row | w2 with / without | w3 with / without | 48 light pieces cost |
+  |---|---|---|---|
+  | frame, CPU | 1.636, 1.658 / 1.376, 1.408 | 1.456, 1.538 / 1.254, 1.258 | +0.24 to +0.26 |
+  | frame, GPU | 1.070, 1.065 / 0.968, 0.965 | 1.050, 1.141 / 0.969, 0.992 | +0.10 to +0.12 |
+  | server | 0.116, 0.083 / 0.067, 0.069 | 0.073, 0.089 / 0.060, 0.059 | +0.013 to +0.016 asleep, +0.05 in a wake episode |
+  | box3d | 0.044, 0.012 / 0.011, 0.011 | 0.013, 0.026 / 0.010, 0.010 | +0.002 asleep, +0.03 awake |
+  | game code | 0.043, 0.042 / 0.033, 0.034 | 0.036, 0.037 / 0.029, 0.029 | +0.007 to +0.009 |
+  | render, CPU | 0.940, 1.004 / 0.783, 0.794 | 0.853, 0.883 / 0.679, 0.679 | +0.18 to +0.19 |
+  | models, CPU | 0.304, 0.278 / 0.195, 0.198 | 0.255, 0.238 / 0.142, 0.149 | +0.10 |
+  | map lights' shadows, light setup | | | +0.015 to +0.023 each |
+  | models, GPU | 0.163, 0.135 / 0.124, 0.125 | 0.150, 0.165 / 0.106, 0.124 | +0.03 to +0.04 |
+  | draw calls a frame | 692, 651 / 466, 467 | 654, 634 / 447, 457 | +192 to +205 (4.2 a piece) |
+
+  - *The 3.5 ms was the state, not the branch*: both launches of B sat in the fast state; without its light pieces
+    (26 solid ones lying) B's frame is 1.25 to 1.41 ms, A's with 22 pieces 1.21 to 1.23. The light pieces themselves
+    cost +0.24 ms CPU and +0.10 GPU a frame, the same in both launches.
+  - *Server*: asleep, 48 light pieces cost +0.013 to +0.016 ms (under the 0.05 asked). No game function thinks per
+    piece: the tick's profiler (`vr_svtickprof`, a fixed-frame run of the plain build, own ms a tick, with less
+    without) has no row of the pieces; what grows is per entity: the client's message +0.017, Quake's toss step for
+    48 more entities +0.012 (0.37 us each), `find` +0.013 and `findportalcone` +0.013 (more edicts to walk), the
+    frame's end +0.009, traces +0.007.
+  - *Draw*: +0.18 to +0.19 ms CPU, +192 to +205 draw calls for 48 pieces: each piece is its own brush model, drawn
+    once an eye and into the map lights' shadow maps. NOT under the 0.05 asked: that needs the settled pieces drawn as
+    one mesh (below).
+- **"Eleven more bodies awake", and pieces awake in some windows (w2: 48 awake, 96 contacts in one "with" window, 13
+  and none in the other): e1m1's monsters, not the pieces.** `dg5_awake.sh`: the heap at rest, then 20 windows of a
+  second each with `vr_geomoddoors`'s new list. With the map's monsters: every piece asleep, then 59 to 61 of 71
+  awake at once in 6 of the 20 seconds (pieces 150 to 430 units from the player, at 0 to 0.14 units/s: woken, not
+  moving), "437 vr_door_bit and 464 vr_door_bit touch, at 82 and 0 u/s" in between. With `nomonsters 1`: asleep from
+  the first second to the last, 6 bodies awake in all (the player's). The test's blast is the player's: the grunts
+  beyond the door are hurt by it and come for him whatever `notarget` says, through the heap, shoving the pieces
+  (a quarter of origin/next's weight now) and waking the pile they touch. So: nothing jitters for ever; a pile sleeps
+  within about a second of resting (the pieces' sleep threshold is the small props'). Not measured: the same on A.
+- **The "bodies at rest" flake (1 run in 5, doorgrab4)**: most likely the same grunts kicking a piece while the test
+  waits for every piece to be still (not caught in the act: no failing run was reproduced). `geomoddoors_test.sh`'s
+  two VR runs now start with `nomonsters 1` (no phase of them needs a monster).
+- **NOT done**:
+  - *The draw cost* (the coordinator's target: under 0.05 ms draw CPU over A; it is +0.19). What it takes: the
+    settled light pieces of one door merged into one mesh in world space on the client (one draw an eye and a shadow
+    map instead of 48), a piece leaving the mesh when it wakes or a hand takes it, the same on a remote client; or the
+    pieces' models sharing one vertex buffer so the brush pass batches them. Not started. Cheaper levers, his call
+    (they change the look): light pieces out of the map lights' shadow maps (about a third of the draws), a lower
+    `vr_geomod_door_bits_light` (48 now).
+  - *The other six A/B launches* (medians of four a side): the in-process runs answer the question they were for.
+  - *Steps 2 to 8 of the brief*: the give-way rule's abuse cases (a piece another player drags with H is still
+    passed by a player let by; on a pile the pass window lets him through the pieces beside the one under his feet;
+    a wedged piece is still pushed by unstickProps: all three read in the code, none changed, none tested), a piece
+    under a closing door or lift, the second seat, force grab and grapple, the sounds by material beyond `bitsound`,
+    the second hand's miss, the natural reach's miss rate, the picture. A draft of the test for them
+    (scratch/dg5_doorgrab_edges_test.sh) names phases that do not exist yet (letby, inmap, under, seat2).
 ## rigsolve3: the Problems list's own wrong causes fixed, biggest first; a row says its cause and its button (branch agent/rigsolve3, 2026-12-13)
 
 brief_rigsolve3.md. His goal: a Problems list of things he can solve. All counts on a copy of his keys
@@ -10372,6 +10673,12 @@ into), a remote client's swingdrawn, a real headset, the Quest.
   vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
   SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
   suites, scenario_check.sh whole, any Quest or headset run.
+- **Correction, after the merge of origin/next cd610abccd**: geomoddoors_test.sh with `nomonsters 1` in its two VR
+  runs ran once on the merged build: 38 passed, 2 failed (holdbreak: the heaviest piece taken by touch was a 35 kg one
+  and the blast did not break it in the hand; loaded: the piece in the hand not in it after the load). Whether that is
+  `nomonsters`, origin/next, or the run-to-run difference doorgrab4 describes was NOT found (one run, the budget
+  spent): `nomonsters 1` is taken out of the script again, and the suite was NOT rerun without it on the merged
+  build. doorloop, mp geomoddoors, crate_grip and relcheck were not run either.
 
 
 ## foeshove2: a held enemy that still stands shoves you off (branch agent/foeshove2, 2026-12-13)
@@ -10863,6 +11170,97 @@ brief_rigsolve4.md: rigsolve3 cleared for shipping. His keys only read (a copy o
   studio pose by pose and in a headset; agrunt's 247 cases and run_baseline were not run this pass.
 - Scripts: `scratch/rigsolve4_final.sh` (hashes, shots, suites), `rigsolve4_sheet.py`, `rigsolve3_all.sh d1`.
 
+## doorgrab6: a dozen light pieces kept by rank, the give-way rule's three gaps closed; drawing the settled pieces together NOT done (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab5" above (brief `brief_doorgrab6.md`). Step 1 (a to d) done; step 2 (the settled pieces drawn as one
+mesh) NOT begun: where it would go is at the end.
+
+- **A dozen light pieces stay, picked by rank, not by age** (`vr_geomod_door_bits_light` 48 -> 12; `fadeBits`,
+  `keepOf`, vr_geomoddoors.cpp). By doorgrab5's numbers a light piece costs 0.0052 ms CPU and 0.002 ms GPU a frame
+  on the PC, so 12 are about +0.06 ms CPU (worked out from the 48, not measured again). The rule: once more light
+  pieces than that have lain about for `vr_geomod_door_bit_fade` seconds (4: as long as origin/next's debris lies)
+  the lowest ranked fade over a second. A piece's rank is its size (the cube root of its volume, units), plus up to
+  8 units' worth for a player near it (all of it beside him, none at 192 units; any player), and one a hand has had
+  ranks before every other (the last held first). Never picked: a piece in a hand, and one let go of in the last
+  20 s (it counts among the 12). Before, the oldest went at once, whatever they were. What a hand has had is the
+  server's memory only: after a load no piece counts as touched. The slider's text says the rule. Seen in the test
+  (e1m1, the metal door, two more breaks; kept set to 2): 12 light pieces of size 15.8 to 20.8 lay 37 to 136 units
+  from the player; the one just let go of (18.7) and the biggest (20.8, 108 units off: rank 24.3 against 24.2 for
+  an 18.3 one 49 units off) stayed, the ten others faded.
+- **The 38/2 of doorgrab5's last note was not the branch's as committed**: `geomoddoors_test.sh` as committed at
+  f71b6e7da5 (the merged build, no `nomonsters`) ran three times: 40/0, 40/0, 40/0. The run with `nomonsters 1` was
+  not repeated (the script no longer has it), so why that one picked a 35 kg piece that did not break in the hand
+  is not known.
+- **The give-way rule's three gaps** (vr_box3d_standing.cpp; a player held up 0.35 s by a door's solid pieces
+  passes them for 0.75 s: doorgrab4):
+  - *A piece another player has*: `givesWay` is false for a piece any player has by a hand's hold (`propInHands`:
+    dragged with H by its surface, or on a blade; over all players). It no longer counts for holding a player up,
+    and is not passed by a player let by: it is the dragging player's, as a crate he drags (in another player's
+    body it is still pushed out of him, as any solid prop is). The dragger himself still passes it (`dragsProp`).
+  - *On a pile*: a player let by passed every piece but the one Quake called his ground, so walking off it he sank
+    into the piece beside it. Now a piece under his feet stays solid (`holdsUp`: he is over it, or at most a step
+    into its top, the nearest way out of it being up), whether it is his ground or not; he passes only what he
+    meets with his sides.
+  - *A wedged piece*: `unstickProps` pushed any solid prop in a player's body away from his middle; one wedged in
+    the level (`wedgedInLevel`: its box 2 units inside the level's surface) is no longer pushed (the push took it
+    further in). The player is let out of it as before (VR_PropLetsOut). This holds for every solid prop, not only
+    a door's pieces.
+- **A check each** (`vr_geomoddoors_test` keepmark, kept, letby, letby dragged, wedged; in `geomoddoors_test.sh`'s
+  touch run and flat run). `keepmark` names the pieces the rule must keep and `kept` finds exactly those after the
+  fade. `letby` asks the hook a player's move asks (`VR_DragPasses`) with his pass window opened by hand
+  (`box3d::giveWayOpen`): the faced solid piece is solid before, passed beside him, solid with him over it and 6
+  units into its top (his ground flag cleared). `letby dragged` (flat): the piece the player drags with H gives way
+  to no other player's number let by, a piece nobody has does: the rule's function asked for a second player's
+  number, NOT two real players walking. `wedged`: a crate sunk 6 units into the floor with the player put in it:
+  the first thing `unstickProps` says of it is "wedged in the level, not pushed" (`vr_debug_box3d 1`). Not run
+  without the fix to see the push (read in the code). Finding of the test: SV_CheckStuck puts a player back where
+  he was the frame before when a test puts him in a prop; the test sets his old origin too.
+- **Tests (origin/next 8c15fdc45e merged):**
+  geomoddoors_test.sh 46/0 three times on the final commit (40 checks before, 6 new). doorloop 7/0, vrdestruct 54/0,
+  crate_grip 10/0, seat_play 63/0, menu paths 0 missing, relcheck passed, mp_geomoddoors 27/0: each once on the
+  build merged with cd610abccd and once more on the one merged with 8c15fdc45e (origin/next moved meanwhile;
+  ROUND28.md's conflict resolved keeping both sides), both before the last changes to the tests below.
+  tunables_test 15/0. run_baseline --targeted (before the second merge): 188 cases, 183 passed, 5 failed:
+  ragdoll_stagger 79/1 and agrunt_276 (BACKLOG's known ones; 276 passes alone 54/0), agrunt_280 (alone 4/0),
+  agrunt_71 9/1 and agrunt_78 34/14. Those last two fail the same way alone on origin/next 8c15fdc45e built in
+  this tree (9/1 and 34/14, the same eight dirparry lines): not this branch's (doorgrab4 left that open).
+- **The light pieces' count varies from run to run (12, 13, 15, 19 after the test's breaks), which broke two waits**:
+  with 13 the last break's rubble said "debris gone" before the picked pieces had faded and `kept` looked too
+  early (45/1); with 19 the default's dozen let 7 fade and their "debris gone" ended the first run's wait for the
+  fade to 0 (45/1). Now the pick is said too ("light pieces picked to fade: N of M") and both steps wait for it,
+  then for the fade's end; the first VR run and mp geomoddoors set `vr_geomod_door_bits_light 48` until they
+  fade the pieces themselves (the tests that need them all to stay).
+- **OPEN, mp_geomoddoors on the final commit: 17/1, 26/1, 27/0** (after 27/0 three times earlier in the day on this
+  branch's builds). The first: "timed out after 10 s waiting for the server's take by A's hand" (the mock hand's
+  take, before any step this task changed). The second: "B walks through the doorway the door stood in, out of
+  its far side: B at 230 574 27": the remote player was not through. That is the give-way rule's path, which
+  `holdsUp` changes (a let-by player no longer passes a piece whose top is within a step of his feet), so it may
+  be this task's; doorgrab4 measured the same walk on its own build as "through in 1.2 s, in 5.2 s, and not in
+  6 s", so it may as well be the walk's known spread. NOT told apart: not run again on f71b6e7da5, no log read.
+  The single-player walks through the same doorway (VR stick and flat keys, `through`) passed in all 9 runs.
+- **Not run:** the full suites, any headset or Quest run, a timing of the 12 pieces (worked out from doorgrab5's 48),
+  two real players at one pile, the rule on a remote client's own prediction.
+- **Step 2, NOT done: the settled pieces drawn together** (the target: 48 for under 0.05 ms CPU, then the default
+  back to 48). Nothing was written. What was read, for whoever does it:
+  - Each piece is its own brush model (a BSP file built by `frac::buildFile`), so `R_AddBModelPassCalls`
+    (r_world.c) can never join two pieces: it joins only neighbours with the same model into instances, and adds
+    one call a model and texture a pass (the depth pre-pass, the shading, each eye, each shadow map: the 4.2 a
+    piece). With bindless textures the calls are one multi-draw, so on the PC the cost is filling the calls and the
+    instances; under GLES each call is its own draw unless the texture arrays take it.
+  - A lead not followed, the same look by construction: `R_DrawBrushModels_Real` fills every brush entity's
+    instance again in each of its passes (`R_InitBModelInstance`: the matrix twice, its glow, parallax depth,
+    occlusion group, retro numbers, wound and last frame's matrix, one call each). Filled once a frame an entity,
+    or kept while it has not moved, it would cost every brush entity less, not only these. Not profiled.
+  - The pieces' vertices are already in the one brush vertex buffer; what differs a piece is its transform, so
+    one call for many pieces needs their vertices in world space: a merged model.
+  - The machinery for that exists for the carved world: `brushes::merge` and `apply` (vr_brushes_model.cpp: several
+    built brushes into one in-memory model, a slot of r_brush.c's `brush_reserve` at the end of the brush buffers,
+    its lightmap rectangle). A door's settled light pieces would be one such model per door and texture, made on
+    the client from the pieces at rest, the pieces' own entities not drawn while they are in it, made again when one
+    wakes or is taken. Open there: the reserve's models are lit by a lightmap rectangle of their own (how a piece
+    is lit now was not read), so "the same look" has to be shown by pixels; the remake's cost when a piece leaves;
+    a remote client (it sees only that a piece stopped moving). No test needed the 48: the suites' breaks leave 12
+    light pieces at most; doorgrab5's measuring scripts (scratch/dg5_*.sh, not committed) must set it.
 ## foeshove6: a held enemy's shove shows; an armed grunt's elbow was pulled apart by its own gun (branch agent/foeshove2, 2026-12-13)
 
 brief_foeshove6.md: what foeshove3-5 left: a held grunt's wind-up and push "barely show", and its held elbow reads

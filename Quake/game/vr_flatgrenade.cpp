@@ -2034,6 +2034,14 @@ float VR_FlatThrow_WindsUp (Ent self, Ent xBox)
 	return t0 && QF (t1);
 }
 
+// doorgrab4: whether flat play's throw has xBox in its hand: wound up, or in its swing until it leaves the hand (any
+// phase of the throw, the thing its own). C++ only, no table line.
+float VR_FlatThrow_Has (Ent self, Ent xBox)
+{
+	QCPP_VM ();
+	return self->vr_flatthrow_phase != 0.0f && self->vr_flatthrow_ent == xBox ? 1.0f : 0.0f;
+}
+
 // vr_flatgrenade.qc:877
 float VR_FlatThrow_WindsUpWeapon (Ent p, float xHand)
 {

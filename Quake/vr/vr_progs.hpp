@@ -537,6 +537,9 @@ void grappleTaut(edict_t* p, edict_t* h, int hand, float speed);
 // Whether `e` is a wall button a hand presses (its .handtouch QC's button_handtouch: a func_button that is not shot)
 // and may be pressed now (VR_Button_Pressable: at rest, enabled), on the server's VM (flathandpress: vr_flatpress.cpp).
 [[nodiscard]] bool handButton(edict_t* e);
+// Whether `e` is a thing a hand carries (its .handtouch QC's VR_Carry_Handtouch, VR_Carry_Setup: a crate, an explosive
+// box, a door's piece, a gib...): taken by the fist on its drawn surface (held::grabTouch), not by its entity box.
+[[nodiscard]] bool handCarried(const edict_t* e);
 [[nodiscard]] bool buttonPressable(edict_t* e);
 
 // A QC global vector's value, by its name, from the loaded progs (the current VM's): false, `out` untouched, when there
