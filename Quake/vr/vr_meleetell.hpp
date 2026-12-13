@@ -172,6 +172,17 @@ void guard(int wc, glm::vec3& ready, glm::vec3& readyFw);
 // flat distance (units).
 [[nodiscard]] float stanceYaw(float rdy, float dist);
 
+// How far armed humanoid `g` is drawn from its origin now, in the world (hitmodel::drawnOriginLag: a stepping monster
+// is drawn between its last two places): the stance's distance is from there, and the waist its pose turns about is
+// there (VR_AGP_TorsoNow, VR_AGP_TurnPose and the engine's). Zero with vr_armjitter_old's bit 16 (the comparison's
+// before: the waist at its origin; ROUND28 "meleesmooth2 s1").
+[[nodiscard]] glm::vec3 drawnLag(edict_s* g);
+// ... and how far a point riding its chest's anchor is from where the client has it on the drawn body: `handL` the
+// anchor as the pose has it (about its origin, in its own axes: forward, left, up, as drawn in the world), less the
+// anchor on the body as drawn (its origin's lag and its yaw's lag taken out). The pose's turn about the waist is
+// about the waist moved by this (VR_AGP_TurnPose), or the hands step with the origin and the yaw. Zero as drawnLag.
+[[nodiscard]] glm::vec3 turnShift(edict_s* g, const glm::vec3& handL);
+
 // The feet (VR_AGP_Frame): planted (no step, its stand frame held) from the end of the wind-up's motion to the end of
 // the strike; the units it steps in over the wind-up's motion.
 [[nodiscard]] bool  plant();

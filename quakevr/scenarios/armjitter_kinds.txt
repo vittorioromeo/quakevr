@@ -1,0 +1,9 @@
+# armjitter_kinds: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "meleesmooth": a death knight, an enforcer, a grunt as the game arms it and AD's death guard running at you from far off (vr_armjitter_log 1 logs their arms, vr_armjitter_test 6 measures them).
+title A death knight, an enforcer, a grunt and AD's death guard running at you from far off (god)
+map vrtesthall
+god
+spawn monster_hell_knight 900 90
+spawn monster_enforcer 900 -90
+spawn monster_army 780 30
+spawnarmed monster_vr_dguard 0 0 780 -30
+hint Watch the running enemies' hands and weapons: they should ride the body smoothly, with no steps or shaking

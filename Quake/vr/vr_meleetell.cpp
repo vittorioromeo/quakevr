@@ -5,6 +5,8 @@
 #include <glm/geometric.hpp>
 #include "quakedef.h"
 #include "vr_weapon_ids.h"
+#include "vr_agarms.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_testkit.hpp"
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
@@ -15,6 +17,9 @@
 #include "tunables/vr_tunables_misc_u.hpp"
 #include "vr_tunables_api.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -655,6 +660,33 @@ float stanceYaw(float rdy, float dist)
     const float nearU = vr_agrunt_tell_stance_near.value, farU = vr_agrunt_tell_stance_far.value;
     const float k = farU > nearU ? smooth((farU - dist) / (farU - nearU)) : (dist <= nearU ? 1.f : 0.f);
     return vr_agrunt_tell_stance_yaw.value * k * za::clamp(rdy, 0.f, 1.f);
+}
+
+glm::vec3 drawnLag(edict_t* g)
+{
+    glm::vec3 origin{0.f}, angles{0.f};
+    return !(agarms::oldWays() & 16) && hitmodel::drawnPlace(g, origin, angles)
+               ? origin - glm::vec3{g->v.origin[0], g->v.origin[1], g->v.origin[2]}
+               : glm::vec3{0.f};
+}
+
+glm::vec3 turnShift(edict_t* g, const glm::vec3& handL)
+{
+    glm::vec3 origin{0.f}, angles{0.f};
+    if ((agarms::oldWays() & 16) || !hitmodel::drawnPlace(g, origin, angles))
+    {
+        return glm::vec3{0.f};
+    }
+    constexpr float rad = 3.14159265f / 180.f;
+    const float     ys  = g->v.angles[1] * rad;
+    const float     cs = za::cos(ys), sn = za::sin(ys);
+    const glm::vec3 lagW = origin - glm::vec3{g->v.origin[0], g->v.origin[1], g->v.origin[2]};
+    const glm::vec3 q    = handL - glm::vec3{lagW.x * cs + lagW.y * sn, lagW.y * cs - lagW.x * sn, lagW.z};
+    float           dy   = angles.y - g->v.angles[1];
+    dy                   = dy - 360.f * za::floor((dy + 180.f) / 360.f);
+    const float cd = za::cos(dy * rad), sd = za::sin(dy * rad);
+    // (the anchor on the drawn body: q turned back by the yaw's lag)
+    return handL - glm::vec3{q.x * cd + q.y * sd, q.y * cd - q.x * sd, q.z};
 }
 
 bool plant()
