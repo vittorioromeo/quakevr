@@ -9900,7 +9900,7 @@ All Big applied and scanned again). No pose key of his was changed; the AD Cross
   the pick put back; one row a kind and class). Offered by distance alone 3 of 8 picks left the hand off the gun or
   further off, so it is now offered only for a hotspot at least 1 u nearer the shoulder than the one in use
   (`useGripNearer`), or one within the arm's own length where the one in use is past it. With the first rule alone
-  (the second was added after, for `vr_rigstudio_test_solve`; its run on his keys: the report): 11 rows offer it, 7 tried on 4 weapons (Two-Handed Melee, Widowmaker, Sprayer, Chainsaw):
+  (the second was added after, for `vr_rigstudio_test_solve`; it does NOT make that test pass: rigstudio_solve stays 6 passed, 1 failed, "another hotspot offered" on its far-off offset, open; on his keys the counts are the same with both rules): 11 rows offer it, 7 tried on 4 weapons (Two-Handed Melee, Widowmaker, Sprayer, Chainsaw):
   4 solved (Grunt and AD Crossbow Knight Widowmaker Bayonet Thrust, slid 4.3 and 5.1 -> 0; AD Crossbow Knight
   Two-Handed Melee Pickup; Knight Chainsaw Ready 1.3 -> 0), 1 better (Grunt Two-Handed Melee Pickup 1.65 -> 0.99),
   **2 not** (Knight Sprayer Bayonet Thrust: lets go; Knight Two-Handed Melee Pickup: let go before and after). The
