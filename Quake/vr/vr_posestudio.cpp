@@ -29,6 +29,7 @@
 #include "vr_aggrip.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_agpose.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_backend.hpp"
 #include "vr_bladeedit.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -1792,6 +1793,7 @@ void dumpDone()
     }
     za::String poses;
     agpose::dumpText(poses);
+    (void)agoffgrip::dumpText(poses); // (riggrip: the off hand's hotspots)
     Con_Printf("%s", poses.cStr());
     za::String file =
         "// Quake VR: the Pose Studio's grips (Done), rows for Quake/vr/vr_aggrip.cpp's defaults (the Every Weapon\n"

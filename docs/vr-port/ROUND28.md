@@ -7838,6 +7838,61 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
 
+## drilldecal s1: the wall wears under the drill's bit, a growing, turning pit (branch agent/drilldecal, 2026-12-13)
+
+His idea (drillburn's brief): "a continuously growing and rotating jagged parallax decal to simulate damage over time
+to the wall being drilled without actually making the carving until it's time to".
+
+- **What it is.** While the bit is held on a spot that will give, a carved mark lies there (the bullets' and blasts'
+  path: vr_decals.cpp `drillPit`, the world shader's `CarveAt`): a steep-walled pit with a burr and a dark middle, in the
+  wall's own texture and light, over a scuff. It goes from a quarter of its size and depth at the first bite to the
+  whole as the strain goes 0 to 1 (radius 2.5 to 10 units, depth 1 to 4), its ragged edge turning 0.6 turns a second.
+  Whole, it fits inside the hole's mouth (radius 18). On: Weapons > Weapon Effects > **Drilling Wear** (`vr_drill_pit`);
+  Tunables: Pit: Size, Depth, First Bite, Turns a Second (`vr_drill_pit_*`). It needs Carved Holes and Craters and the
+  drill's effects (`vr_drill_fx`: they build the strain).
+- **The hole takes its place.** When the bit's spot changes or it lets up (vr_drillfx.cpp `endPit`), the spot is looked
+  at: no face left within 2 units of it along its normal, the wall gave: the mark is taken out of the ring (the hole's
+  mouth is wider than the mark, so nothing of it is left to see as the face goes). A face still there: the bit moved
+  off: the mark stays as it was drawn, a chipped mark that fades and bakes flat with the other carved marks.
+- **Every client.** The place and progress are each client's own (`Grind::holdAt`, `strain`, by its drawn bit), for its
+  drill and the other players' copies: nothing is sent. The key is the player's entity and hand, the same in every
+  local view (two splitscreen seats write the same mark).
+- **Cost.** A held pit is one mark in the ring. Laying it and taking it away make the marks' grid again, as a bullet's
+  mark does (once a spot; a spot must be held 0.06 s first, so a bit swept over a wall or rattling on a ragged hole's
+  bottom lays none: the hold test's third case laid 5 in 0.25 s before that). Growing and turning change its record
+  alone: the records' buffer is sent again (96 bytes a mark), no grid (`refreshPits`). The shader's cost is one carved
+  mark's in the cells it reaches. Not measured: frame times (the PC was busy with other workers), the Quest.
+- **Looked at** (review/drilldecal/pit_strips.png: 0, 25, 50, 75, 99% left to right, head-on and at 15 degrees; rows:
+  stone, the shelter's planks, the container's steel, the grass ground, stone without retro textures, stone under
+  -glescompat, stone in flat play with HDR forced): on stone and steel it reads as a pit being bored, deeper and wider
+  each step, lit from the sun's side; the grazing view keeps its depth. On the planks it is small and dark; in grass the
+  blades hide it. Under -glescompat the pit's lit side is brighter than on desktop GL (the same carving code; its light
+  there). Verdict: better than without, left **on**. Not looked at: a headset (the mock's eye only), the turning in
+  motion (stills), the moment of the hole in a picture (the hold test counts it: the pit held and part grown mid-hold,
+  gone with the face when the wall gives, left when the bit moves off).
+  - The whole pit is 20 units across and the hole 36: the hole still arrives as a step, with its burst of debris.
+    Pit: Size 0.9 makes the pit 26 across (its burr then reaches past the mouth for the frame before it goes).
+- **Tools:** Debug: `vr_decal_carve_test pit row` (five pits in a row at 0 to 99% on the surface looked at), `pit
+  <progress> [spin]` (one, changed in place), then `vr_decal_carve_test look head|graze`.
+- **A precaution:** a spot that takes no mark in the ring (`add` lays it on a brush model there, or finds no world
+  face) would be asked again every frame; `drillPit` now says when a spot takes none and the drill asks once a spot
+  (`Grind::pitNone`). Not shown by a test to have mattered.
+- **OPEN: `drill_test.sh through` is not steady (s0's own test, already handed over).** Its e1m1 floor case (boring
+  down under the player's feet, the floor over 128 thick, the line 110 long) timed out in 6 of the last 9 runs (the PC
+  busy with other workers), with Drilling Wear on (4 of 6) and off (2 of 3), so not the pit's; before and after the
+  merge of origin/next. At s0 it passed in each of its runs; whether s0 as handed over has it is not known. In a failing run the drill bores 3 or 4 spheres (the same centres as a passing
+  run: 64, 45.4, 25.8, 5.3) and then no "the line's end" comes in 900 frames, though the test's own check afterwards
+  finds the line clear. So after the last carve either the drill is no longer run on the line or the server's line
+  meets something the test's trace does not; a guess, not checked: a carved chunk lying in the hole on the line (the
+  drill returns at "a thing, not a wall"). The other 15 verdicts passed in every run. Left in the default modes, not
+  hidden; to look at next: the line's trace hit printed when it stalls.
+- **Tests:** drill_test hold with the pit's checks (held and part grown mid-hold: radius 7.6 of 10, 3 deep; left as a
+  mark when the bit moves 8 units off; gone when the wall gives), through 16 verdicts, the other modes; mp_drill 12/0;
+  seat_gesture 24/0 and 10/0; tunables_test, settings_page_test 23/0, menu paths 0 missing, relcheck passed.
+  decal_stack_test failed once in the batch ("older marks gone under newer ones") and passed run alone.
+- **NOT DONE: s2, the grass fire** (a bright uneven front, blades catching and dying each at its moment, glowing edges
+  over a charring blade, embers; pictures by day, night, torch, HDR; a field's cost): not started, the budget went on
+  s0's two faults and s1.
 
 ## yardmaps s4: the melee practice room (vrmelee): one enemy at a time, only when the player presses (branch agent/yardmaps, 2026-12-13)
 
@@ -7938,6 +7993,79 @@ polished and so that it fits".
   flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
 - **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
 
+## drillfloor: the drill's "stall in a floor" was the test's tank run dry; what the bit does, said (branch agent/drilldecal, 2026-12-13)
+
+Follows "drilldecal s1" (its OPEN point: `drill_test.sh through` not steady, e1m1's floor case).
+
+- **The rate, on origin/next itself** (32e6f8ae60, built in this tree, `drill_test.sh through` 12 times): 4 of 12 timed
+  out, each in e1m1's floor case, the other 15 verdicts passed every time. So it was shipped with s0; not this branch's.
+- **The cause, shown, not guessed: the test's fault, not the game's.** The drill is the chainsaw with a flag and burns
+  its fuel: a tank of 100, 5.5 a second with the trigger held (`vr_chainsaw_fuel_use` 5 + `vr_chainsaw_idle_fuel_use`
+  0.5): 18.2 s of boring. The test holds the trigger through e1m1's four cases, 17 spheres on one press: 17.5 to 19 s,
+  by how many frames the job pool takes over each carve (frames are fixed 1/72 s and uncapped, the pool runs on the
+  wall clock: a busy PC gives each carve a few frames more). The floor is the last case: in a third of the runs the
+  tank was empty 4 frames after its last sphere was queued, the engine stopped (as it should for a player: the
+  stall sound, the empty click), the bit no longer ran, nothing looked at the line again: no "the line's end".
+  - The trace of a stalled run (below) against a good one: the same in every line (the bit rests on the world's
+    own brush each frame, `func_qvr_brush` `*qvrgroup/3`, never on a thing; the hold's time runs 51 to 58 frames, a
+    sphere is queued, cut 14 to 17 frames later, the next spot a radius on) up to "its engine stopped" at 20.339 s;
+    the good run's line ended at 19.644 s.
+  - Proof by the tank: fuel use 7 a second for 5 (the tank 13.3 s): the stall comes at 15.49 s, in the ceiling case,
+    in the first run; fuel use 0: none.
+  - The first trace printed as it went and hid the fault (22 runs of 22 passed): a printed line makes its frame
+    longer on the wall clock, the pool's carves took fewer frames, the tank lasted. Kept quiet and said at the end:
+    stalled in the first run.
+  - **No chunk can stop the bit.** The bit's line is traced against brushes only (`MOVE_NOMONSTERS`); a carve's chips,
+    chunks and fallen islands are each client's own debris (rubble, `drillfx::carved`, `throwIslands`), not server
+    things. A foe or a player on the bit is the game's grind as before (nothing changed there).
+- **The fix: the test burns no fuel** (`drill_test.sh through`: `vr_chainsaw_fuel_use 0; vr_chainsaw_idle_fuel_use 0`
+  for its run; its checks, waits and timeout as they were). Nothing in the game changed: a player's drill bores on
+  while its tank lasts.
+- **A tool kept: what the bit did.** `vr_debug_chainsaw 2` says, for any running drill, a `drill_why:` line each time
+  what it does changes: what its line rests on (the entity, its model, the place, the normal), the hold's time, the
+  carve under way (pending, its step, the cuts so far), "too soon after a carve", "held where it last carved", "a
+  thing, not a wall", "the trigger up", "its engine stopped (the tank empty?)". On the test's line the same lines are
+  kept quiet (printing changes the timing) and said by `through check` when the line's end never came
+  (`drill::whyDump`).
+- **For him to decide (not changed):** a full tank is 18 s of drilling, about 18 spheres, 8 metres of tunnel. If the
+  drill should bore longer on a tank than the chainsaw cuts, it needs its own fuel use.
+
+### drillfloor f1: the pit (drilldecal s1), what was not checked
+
+- **The moment the hole appears, in a picture** (review/drilldecal/hole_moment_tool.png; top five panels Pit: Size 0.7 as
+  s1 had it, bottom five 1.0; each: the pit at 99% head-on, grazing, the drill's hole bored there with the pit still
+  laid, the pit taken away, grazing). At 0.7 the worn pit is 20 units across and the hole 36: a plain jump from a
+  small bowl to a hole nearly twice as wide. At 1.0 it is 29 across, a wide worn bowl that the hole opens out of; no
+  ring of the mark shows round the hole's mouth in the frame before it is taken away (the hole is a faceted sphere:
+  looked at for that). **The default is now 1.0** (`vr_drill_pit_size`, Tunables: Pit: Size; his to turn back).
+  Made with Debug tools: `vr_decal_carve_test pit 0.99`, then `vr_drill_test pit hole` (the drill's sphere bored where
+  that pit lies) and `vr_drill_test pit end`. A picture through the real drill's eye was tried and is not readable (the
+  mock's eye looks past the bit at a dark wall); the real burst of chips over the hole is not in the picture.
+- **As another player sees it** (mp_drill, 15/0, three checks new): the host A bores an e1m1 wall; on A and on the
+  remote client B (`vr_drill_test pit`): pits were laid on the held spots and went with the wall's face; B's last
+  pit lies inside the mouth of the hole A's became. Measured: B's is 6.3 units straight down the face from A's own
+  (same wall plane): that is where B sees A's copy's bit touch the wall, the avatar's drill, not the pit's code;
+  the hole (radius 18) still takes it. Not looked into further.
+- **Cost, stereo mock** (the dev build, RTX 4090, eyes 1024x1024, his game not running, pcprof.lock held; one process,
+  the drill held on one spot of e1m1's wall, the hold's time stretched so the wall never gives, the pit whole from the
+  first bite and turning (the worst case: its record sent again every frame); segments of 300 frames, pit off / on,
+  orders ABBAABBA and BAABBAAB): mean frame off 1.388 and 1.391 ms, on 1.381 and 1.373 ms: no cost above the noise
+  (segments vary 1.33 to 1.44 ms; under 0.03 ms either way). The first segment before any mark was laid: 1.329 ms
+  against 1.38 to 1.40 with the left mark in view afterwards: at most 0.05 ms for one carved mark, or the run warming.
+- **NOT DONE: cost in flat play.** In my flat scene (the same script under -flatscreenmode, also walking into the
+  wall) no pit was held at any probe (`drill_hold: probe: the pit none`), so its four runs time nothing (CPU busy a
+  frame 1.82 to 1.85 ms in all four; flat's frames are capped at 360 a second, so only the busy time says anything).
+  Why none was held is not found: the drawn bit's line does fall back to the grip's end when flat play lets the bit's
+  back into the wall (vr_drillfx.cpp, the `rear` trace), so the pit should lie. No test proves the pit in flat play
+  with the real drill (the hold test is the mock headset's; s1's flat strip was laid by the debug command). To do
+  next: `drill_test.sh aim` with a pit count (`drillfx::stats().pitFrames`) while it walks into the wall.
+- **Not measured:** an LTO build (the cvar is toggled inside one process of the dev build), the Quest.
+- **Tests** (f0 and f1 together, origin/next 32e6f8ae60 merged): `drill_test.sh through` 20 of 20 runs (walls, a
+  corner, ceilings, e1m1's floor and the yard's); drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through);
+  mp_drill 15/0; mp_geomod 40/0; geomod_test 12/2 (origin/next's two); geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace
+  2/0, vrdestruct 29/0, carveislands 7/0; relcheck passed. Not run: the tunables and settings-page tests after the
+  default's change (the slider's help text in vr_tunables_rows.inc still says the pit "fits inside the hole").
 ## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
 His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
 noise keep playing indefinitely". The door's movement sound (doors/hydro1.wav, CHAN_VOICE) is a looping sample; the
@@ -8329,6 +8457,71 @@ decided and measured.
      units out); a chest depth in the carry would need a measure the rigs do not give yet.
   5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
 
+## riggrip: the off hand's two-handed hotspot picked per humanoid and weapon (branch agent/riggrip, 2026-12-13)
+
+brief_rigposes2.md s2b, his words: "decide what 2H grip hotspot to use on a weapon if a weapon has multiple ones for
+attaching the off-hand of an armed humanoid in the rig studio, at the moment it is picked automatically". Reference:
+RIGSTUDIO.md "Off-Hand Grip"; code `vr_agoffgrip.hpp`.
+
+- **How Auto picks (before and still).** `view::secondGrip`: the weapon's hotspots in their Weapon Offsets order, the
+  first that is a Grip with a zone (its middle) or a Cup (a cup under the right hand; the Two-Handed Hand Anchor if
+  that is a handle 8 units or more ahead, the Widowmaker's). Nothing else counted: not the reach, not the pose.
+  20 of the humanoids' weapons have more than one (`vr_rigstudio_grip list`): the shotgun, the nailgun, the burst rifle
+  and the AD soldiers' guns, the Thunderbolt, the plasma gun, the Widowmaker, the crossbow, the launchers and sprayers
+  two each, the double-barrelled shotgun three; the axe, Mjolnir, the super axe, the shadow axe and the chainsaw two.
+- **The pick.** `view::secondGripAt(model, nth)`: the nth such hotspot (1 = Auto's). `agoffgrip` keeps, in
+  `vr_agrunt_offgrips` (empty: Auto everywhere; nothing moves until he picks): the weapon's pick per humanoid kind
+  (the six pose kinds, by the weapon's Weapon Offsets id), a stance pose's own pick (the override), and a key's grip
+  offset on a hotspot that is not the first. A pick the weapon no longer has falls back to Auto; the Data window says
+  "Grip 3 is gone from this weapon (it has 2): Auto is used".
+- **The grip offset is the hotspot's.** A key's Left Grip Place / Turn were tuned from the first hotspot. On another one
+  they are not applied: the hand goes on the new hotspot, turned as that hotspot's helping hand is against the first's,
+  and the offset tuned there is kept apart per key, weapon and hotspot (`k` entries). The key's own values are never
+  written while another hotspot is held (`agpose::set` keeps them), so Auto or 1 brings them back. The studios read
+  and write a key in the space of the hotspot held (`agpose::get` / `set`, `agoffgrip::setStudio`: the flat studio's
+  subject), so the handles, the Data fields, undo, Auto-Fix and the nudges work on either unchanged.
+- **One decision a humanoid a frame, in the game.** QC's VR_AGK_Keys begins with weapondrawnpose 28 (the marker); the
+  first key added decides the hotspot (`agGripDecide`, vr_builtins_held.inc: Carry's pose while carried or running, the
+  Ready / Aim's once fully raised and in a strike, the Pickup's and Cast's own: `agoffgrip::overrideCode`); every key's
+  grip offset is then that hotspot's (`PF_agposekey`), and `PF_agposesend` tells the clients in the off-hand block
+  (flag 128, one byte at its end; absent = the first, so an old demo or client reads as before). The clients draw from
+  the message (`ArmPose::gripNth`, vr_hitreact_skin.cpp), so other players, a loaded save (nothing is saved: the pick
+  is asked again each frame) and the VR Pose Studio show the same. No QuakeC changed; the two pose twins are untouched.
+- **Rig Studio.** Pose Studio Data, under Off Hand: **Off-Hand Grip: Auto (1) / 1 / 2 ...** (only when the weapon has
+  more than one; else a grey line), **This pose only** (the override; amber "this pose's own grip (the weapon's: ...)";
+  greyed on a pose that follows its stance's), a line saying whose Left Grip Place / Turn are shown. Pose Keys tool:
+  the hotspots as squares on the gun, the held one filled green and named ("grip 2: held"), a click on another picks.
+  Each pick is one undo step (the set undo now carries the picks' text); Snapshots keep it (a fifth piece on the line,
+  written only when not empty); Print lists it (the cvar's default for vr_cvars.inc, with a line per entry); Copy Pose
+  has **Off-hand grip** (the From humanoid's pick for the weapon it holds, to the other To humanoids).
+  `vr_rigstudio_grip [<n> | pose <n|-1> | aim | list]`.
+- **Hammer (his question).** Class 25 is Mjolnir, AD's hammer and AD's mace held in ONE hand. Their Weapon Holds are
+  Two-Handed by Auto for the grunt and the enforcer, and the knights follow the grunt's (`agholds::hands`), so as
+  shipped and in his config every humanoid holds a hammer in two hands: class 22, Two-Handed Melee (two hammers, one
+  in each hand: Two Melee Weapons). The toolgun and a pickup go through the same hold. A hammer is in one hand only
+  after Combat > Armed Grunts > Weapon Holds > Mjolnir (or Hammer (AD), Mace (AD)) = One-Handed; then the Hammer cells
+  appear. One real fault there: the studio read the ENFORCER's hold for the four knights (`za::min(tk, 1)`), the game
+  the grunt's, so with the grunt's Mjolnir One-Handed the knights held it in one hand in the game and had no Hammer
+  cell (and the reverse with the enforcer's). Fixed (`classOfCode`, the gun pose category too); tested.
+- **Tests.** `vr_rigstudio_test_grip` (Debug > Tests > Rig Studio: Off-Hand Grip Test; scene `rigstudio_offhand_grip`),
+  the grunt aiming the shotgun (hotspots 2.3 units apart): the Hammer check above; Auto holds the first; grip 2: the
+  solved off hand moved by the hotspots' difference (within 0.75), as far from the second as it was from the first
+  (3.32), the pose keys' text unchanged and the Data fields zero; an edit there (2 back) is grip 2's own, the hand moved
+  2.00; pick 4 of 2 = Auto, said; a pose's own pick over the weapon's, another humanoid untouched; two undo steps put
+  everything back. 8/0. Picture: `review/riggrip/riggrip_two_hotspots.png` (the grunt and the enforcer, the shotgun,
+  Auto and grip 2).
+- **Open / his call.**
+  1. The weapon's own Second Grip row (the Grips tab) is one for every hotspot of the weapon (the hand's frame at a
+     grip); only the pose keys' offset is per hotspot.
+  2. A pose's own pick takes effect when its key is the first added: a raise from Carry to Aim switches at the end of
+     the raise, not half way.
+  3. QuakeC's own second-grip point (weapondrawnpose 10, cached on the prop: where it lays the gun) and the active
+     ragdoll's regrip still use the first hotspot.
+  4. The VR Pose Studio shows the pick but has no row for it, and its off-hand grip handle writes the first
+     hotspot's offset (POSE_PARITY.md: n/a rows).
+  5. Melee weapons with two hotspots (the axes, Mjolnir, the chainsaw): the squares are drawn and the pick is stored,
+     but their off hand is placed by QuakeC's two-handed pose, not the second grip, so nothing moves.
+
 ## torchrope t2: the trunk's snap on a rope was the hips following the rope at once; eased (branch agent/torchrope, 2026-12-13)
 
 Seatsync's leftover: climbing a rope hand over hand, the drawn pelvis went down a unit and was back in two frames at
@@ -8363,6 +8556,51 @@ each hand change (your own body and every copy of it).
   stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
 - **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
 
+### drillfloor f2: the pit in flat play with the real drill (follow-up)
+
+- **The question**: f1's flat timing scene never held a pit; does the pit show in flat play at all? **It does, on walls and
+  on a floor looked straight down at; my two scenes were wrong, the game was not.**
+  - f1's flat scene used `vr_drill_test face/approach`, the mock headset's press. Flat play poses the drill itself (its
+    tip pushed onto the crosshair's point): the bit never met that wall, so no pit.
+  - The follow-up's first flat scene placed the player with `setpos`, which turns **noclip on** (`Host_SetPos_f`): he
+    walked through the yard's walls, the hand entered them, the server's bit line started in solid ("in the air ...
+    startsolid"), the hold was lost after 11-16 frames and the pit left after 5. With a solid player none of that
+    happens. New `vr_drill_test flataim at <x y z yaw pitch>` places him without noclip.
+- **Measured, flat, real drill, solid player** (`vr_debug_chainsaw 2`: the server's `drill_why:` and the new client
+  `drillfx_why:` say what the bit rests on, the strain, the trigger and why no pit, on every change; `drillhold` now
+  also says what the arms took off the push):
+  - yard, stone wall, walked into with the trigger held: pit laid 5 frames after contact, radius 5.4 of 14.4 at 48
+    frames, 12.0 when the wall gave (held 0.500 s), 1 pit gone with the hole.
+  - the same wall stood 40 and 30 units off (hold time x4): pit 10.5 / 10.9 of 14.4 after 100 frames, hole at 2.014 s,
+    pit gone. Picture from the eye: `review/drilldecal/flat_pit_eye.png` (top 40 units, bottom 30; left the pit, right
+    the hole).
+  - yard, the container (metal), walked into: pit 43 frames, 1 gone with its hole.
+  - e1m1, open floor, looking straight down (88): pit grown to 14.4, 118 frames, gone with the hole (2 spheres).
+- **Open, his call: an open floor at 70 down is not reached in flat play.** Standing on an open floor looking 70 down
+  the arms' limit (drillfeel's `vr_drill_flat_arm` 1.46, 2026-12-12) takes 6.6 of the 7.2 units of push: the bit spins
+  3.3 units above the floor, nothing is bored, no pit. `drill_test.sh aim`'s 70-down step passes only because it
+  stands in the hole it just bored (the floor nearer). Looking steeper (88) reaches. Options: the torso bending over
+  the drill when the arms fall short, or a longer arm for the drill pointed down; not changed here (the limit is his
+  note's fix).
+- An eye-side fallback (the face found from the eye when the hand is in the wall) was written and taken out again: with
+  a solid player the hand never enters the wall.
+- **Test**: `drill_test.sh <agent> flatpit` (flat, real drill): the yard's wall walked into (`hold none`: pit laid, part
+  grown; `hold gave 0.5`: gone with the hole) and e1m1's floor at 88 down (`hold pitgone`).
+- **Pit: Size help text**: "whole (1), it is as wide as the hole that takes its place".
+- **The pit's cost in flat play** (ThinLTO exe, exclusive, pcprof.lock held; the yard's wall walked into, hold time
+  x200 so the pit stays; one process ABBAABBA / BAABBAAB, four runs, twice): the pit was held in all 16 "on" segments
+  of each set. Flat play's frames are paced at 2.778 ms in the test runs (`host_maxfps` 1000 and 0 both), and every
+  one of the 64 segments held it: 2.777-2.80 ms on and off. So the frame time cannot show a cost; what the bench has per
+  segment is the worst busy frame: off median 2.88 ms (2.62-3.77), on 2.98 ms (2.70-3.47), n=16 each, inside their
+  spread. Whole runs: CPU busy avg 1.76-1.86 ms. No cost seen; a mean busy time per segment is not in vr_bench's marks.
+  (The first tries were void: C: was full, the LTO link failed; then a non-exclusive run beside three other games.)
+- With C: full (03:30-03:50) `tunables_test` (stages: "a test run's quit changed tunables.cfg") and
+  `settings_page_test` (21/2: saved configs) failed; both pass rerun alone with space back (77/0, 23/0).
+- **Tests** (merged origin/next f316e36f88): drill_test 58/0 (flatpit 3/0 in it), mp_drill 15/0, tunables_test 77/0,
+  settings_page_test 23/0, geomod 12/2 (origin/next's known two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0,
+  geomodtrace 2/0, vrdestruct 29/0, carveislands 7/0, mp_geomod 40/0, relcheck passed.
+
 ## watercrash w2: the chainsaw loops test (vr_v1116_test 1): both of its faults were the test's (branch agent/watercrash, 2026-12-13)
 
 `vr_v1116_test 1` (sawloops, vrtesthall; `sndloops_test.sh <tree> saw`) on next either stalled after `gibbed_running`
@@ -8387,6 +8625,174 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
+
+## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
+
+Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
+
+- **ao_seat_test 41/2** ("seat N's copy stands on his own floor: lowest shape -0.9, his floor 16.0"). The other seat's
+  body is drawn right, and its shading shapes are where the body is. The test places its players with `setpos`, which
+  turns noclip on and leaves a player hanging where it put him; its spots (480 48 40 and 480 112 40 on e1m1) are 16
+  units over the map's floor there (z 0: a player standing rests at 24). The check took "his floor" to be his box's
+  bottom (origin - 24 = 16). Measured on the spot: box floor 16.00, the ground under the middle and both feet 0.03; the
+  copy's head 64.9, pelvis 31.1, knees 17.9, ankles 5.6 (soles 3.2); calibration received (flat height 1.55 m, world
+  scale 1.2). So the copy squats and reaches for the real floor under a hanging box: its lowest shape (a foot's) at
+  -0.9 is at the real floor, 17 under the box's bottom, not under any floor. Pictures from the other seat:
+  `review/seatfails/copy_hanging_16_over_floor.png` (as the test had them) and `copy_on_floor.png`.
+  - **Since when (bisected):** 9caf94c0c4 (terrainik, 2026-12-07: the feet's ground rays and the pelvis drop) fails
+    41/2 ("lowest -0.3"); its parent 9b51d4e600 passes 43/0 (the legs then hung to the box's bottom: 16.0 / 12.6). The
+    test (aoseat2, 12-02) is older.
+  - **Fix (the test):** after each setpos, `seat N noclip 0`, and every step waits until each seat's player walks and
+    is on the ground (the server's movetype and FL_ONGROUND) for its draws. The check itself is unchanged and now
+    means what it says: "lowest at -3.8, his floor 0.1". 43/0, desk 33/0.
+  - Not changed, for the author: a player flying in noclip within 40 units over a floor is posed as standing on it
+    (the gait's geometry grounding): the body squats to reach it and the flat camera rides down with it (camera 11 over
+    the origin where a standing one is 24.9 over it). Only in noclip.
+- **seat_mixed_test 109/1** ("his own output: his own sound in his output -31 dB, not the headset's -38 dB"). No leak
+  either way and no loudness change: the test measured the step before. It fails only on a fast run (the author's game
+  not running) or in real time; with his game running (an idle-priority run) it passed 110/0 unchanged, the headset's
+  output at -59 to -61 dB. `-RealTime` reproduces it: -37.2 dB.
+  - The test never stopped a test sound before starting the next: the shared step's sound (rightly in the one output,
+    the headset's) played on through the switch to his own output, was stopped in the frame the next sound started,
+    and the 0.3 s measurement began at once. The mix runs on the wall clock (and on its own thread), the game's frames
+    do not, so how much of the last sound and its reverb the next window took in went by the run's pace. Which share
+    was mix already under way and which the reverb was not separated (reverb off, slow run: -68.6 dB against -61.0).
+  - **Fix (the test):** each sound is stopped as soon as it is measured, and the next starts only when both outputs
+    are under -60 dB over 0.1 s of mix (a FAIL after 10 s of mix; the step's frame count is held meanwhile). In real
+    time the same check now reads: his output -31.2 dB, the headset's -117.8 dB. Fixed frames: -31.2 / -200.0.
+  - The first sound step read high for the same reason (the game's own sounds ringing out after `S_StopAllSounds`):
+    "shared: his own sound in the one output" was -25 to -29 dB and is -43.4 dB once the outputs are quiet first.
+  - Since when: not bisected. 110/0 was last noted in ROUND26 (archived 12-07); the mix moved to its own thread on 12-12
+    (mixstall s3/s4), which is the likely change of pace, unproven.
+- **`vr_v1116_test 1`** (watercrash's chainsaw test) set god mode on the player and left it on. It now remembers the
+  flag at its first case and puts it back at its end and at its time-out. Checked both ways (`god` after the verdict:
+  "godmode ON" when it began off, "godmode OFF" when it began on); `sndloops_test.sh <tree> saw` 10/0.
+## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
+
+- **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
+  50c5846112 (2026-12-12, "vrmantle: Automatic Mantling ..."): that commit grew `maps/vrmantle` southwards for its
+  second row and pools (`make_vrmantle_map.py`: the south wall from y -160 to y -704). The test strung A's far end and
+  B's top 2 units off the old south wall (y -158): on the new map both hung in the air, held by nothing (`held A 1 B 2`),
+  so A's far end let nothing go, B never fell loose and "carved B's top's wall" carved air (0 made); the other ten
+  failures followed. **Proof:** this branch's code on the map as it was at ebb0cb598e (bsp and lit swapped in for one
+  run, put back): 32/0; nothing in the ropes', the carve's or the saves' code is involved, so no bisect build was needed.
+- **Fix (the test only; its checks stay):** A is strung from the west wall to the north wall (-62 100 240 ->
+  100 158 240: the old layout mirrored, the same length), B from the east wall down to block 5's east face
+  (1022 -100 220 -> 898 20 60; open floor under it, as before). Stage 1 first checks that the map has a wall at each of
+  the four anchors (solid within a probe's reach, the point itself free) and ends at once with "the map has a wall at
+  each strung rope's anchor (make_vrmantle_map.py)" if not, so the next change to the map says what broke in one line.
+- **Tests:** geomodropes 2/0 (vr_rope_anchor_test 33/0: VR mock, A's one end let go, B's bottom then top, C, D, saved
+  and loaded with A hanging from one end; ride 6/0, flat); `mp_test.py ropeanchor` 8/0 (the second player has the
+  host's ropes).
+- **r2, climbhands case 3 ("and smoothly: at most 5.50 units a frame (4.0)"): no jump, nothing he sees; the test
+  measured the rope the cases before had left swinging.** Printed a frame at a time, the drawn off hand's step off the
+  main hand is one eased bell over the 13 frames of vr_climb_2h_release_time (0.67, 1.55, 2.65, 3.63, 4.11, 4.00, 3.38,
+  1.58 ...): the hand's top speed on its 20 units from the spear's shaft to the rope, never a frame's pop. Case 3 run
+  alone (a fresh rope): 3.74; after cases 0 and 2 had climbed the same rope and jumped off it: 4.11, and 5.50 before
+  torchrope t2 eased the hips' way in to the rope (read from that change, not measured apart: the trunk, and the spear
+  hand with it, followed the swinging rope at hip height at once; that unit's snap was the visible part, fixed there).
+- **Which commit (bisected by builds over next's first-parent commits, the test alone deciding):** 784f46f9cc, the
+  merge of agent/ropebunch (2026-12-05 18:54; 322f4183ca "ropes keep their spacing like chains, a bend swung clear
+  eased straight"): 3.98 on the commit before it (3976739a2d), 5.50 on it and on every later one tried; 3.88 to 3.98
+  from 2026-12-04 on. It changed how the climbed rope moves after a jump off it, not the hand's ease. (A first guess,
+  the ropephys merge 13684a11ad, was wrong: 3.92 there.)
+- **Fix (the test):** each later rope case hangs its rope still as made before it walks in
+  (`climbrope::hangStillNear`, the tests' `hangStill` for the hanging ropes near a point), so a case measures the same
+  alone or after others: case 3 3.73 in the whole run. The 4.0 limit stays.
+- **Tests (after merging origin/next 2e532c6cb9):** see the report; before the merge: climbhands_test 6/0 (vrropes
+  18/0, vrtesthall 9/0, the axe cases 6/0 each), flatropecut 5/0, ghost_climb 4/0, toolgun_tworope (33/0, flat 10/0,
+  climb 7/0), vrdestruct 29/0, seat_sync 60/0, mp ropes 10/0, ropeclimb 12/0, climb 14/0, ropeanchor 8/0, relcheck
+  passed.
+
+## burnall: hanging moss and cobwebs burn as the grass does (branch agent/burnall, 2026-12-13)
+
+His words (2026-12-13): "The new grass burning effects are awesome, can you make the moss and cobweb also use that same
+effect?"
+
+- **One fire, three users.** The look is one piece of GLSL (`vr_glsl.h`): `QvrFireClock` (a piece's own moment within
+  its fire's time: its burn 0..1, then its embers 1..0) and `QvrFireLight` (the fire's line bright and uneven by texel,
+  the glowing edges and tip behind it, the embers left; added light). The grass's shaders now call them (its code moved,
+  not changed: `vr_grass_burn_test` and the grass strip as before), the moss's and the webs' too. The timing is one
+  piece of C++ (`vr_burnfx.hpp`): `fireShown`, `fireGlow`, `fireSpeed`, `fireTime`, `frontWait` (the uneven front, moved
+  out of vr_grassburn.cpp).
+- **One pair of tunables** for all three, the grass page's Burn: Fire's Speed (`vr_grass_burn_spread`, 130 u/s) and
+  Burn: Fire's Time (`vr_grass_burn_time`, 3.2 s); their rows say so. Moss takes both as they are. A cobweb takes fixed
+  shares (`burnfx::WEB_SPEED` 0.45, `WEB_TIME` 0.2): at the grass's speed the fire was across a 60-unit web in under
+  half a second, before its first thread had gone, so the whole web turned orange at once and no front was seen (tried:
+  review/burnall has no picture of it); and a thread, thin and dry, is gone in a fifth of a blade's time (0.64 s: it
+  flares for about 0.15 s, an ember up to 0.4 s more). So a web burns across in about a second, a little longer than
+  before (0.6 + 0.45 s), each thread faster.
+- **Moss** (`vr_amb_moss.cpp` applyBurn, `gl_shaders.h` moss). A strand caught by a burn waits for the fire's front
+  (`frontWait` from the burn's middle to the strand, uneven by its root's 8-unit cell: `state.z` is when it catches) and
+  remembers where along it the flame touched it (`state.w`, 0 root..1 tip). Then it is alight for the fire's time: two
+  lines leave the touched point, one up the strand quickly (2.6 lengths over the strand's burn), one down more slowly
+  (1.15); behind them it chars, shortens (to 0.45, as before) and stills; its edges and tip glow, then the embers die.
+  The fire's texels are a third of the moss's (0.5 units, about the grass's 0.4): with the moss's own 1.5-unit texels a
+  strand held to the eye was a few flat yellow blocks. A strand burnt long ago (a chunk grown again, a loaded game) is
+  charred at once, as before.
+- **Cobwebs** (`vr_amb_webs.cpp` viewVertices, `gl_shaders.h` ambwebs). A vertex carries the seconds since the front
+  passed it (`Vertex::fire`; -1000 on whole webs, cut pieces and flies: the shader's burn branch is skipped). The front
+  goes along the web from the point the flame touched (`burnAt`, as before). Per texel of thread in the fragment
+  shader: the front uneven by 3-texel patch and by texel (0.11 s in all: small, what it leaves behind for a moment hangs
+  in the air), the texel flares as the line crosses it and is gone behind it; one in five stays an ember, which falls
+  (the vertices behind the front drop 10 u/s, held at the anchored edges) and dies. The threads about to be reached draw
+  back from the fire and lift off the web's plane (0.35 s ahead of the front, nothing at the anchored edges). The old
+  look tinted the vertices orange and faded their alpha.
+- **Burning Glow at 0** (Graphics > Ambient): moss is charred at once, a web that catches is gone at once, no fire: as
+  the grass. His other sliders (moss, webs, Burning Smoke, Smoke Size) are untouched.
+- **What lights them, cutting.** Unchanged: the same burn calls (a held or lying torch, the flamethrower, lava nails,
+  explosions, burning bodies: `hot::sources`), the same radii. A strand cut while it burns keeps burning (its length
+  share is its own); its falling piece is charred, not alight, as before. A burning web takes no new cuts, as before.
+- **Fire passing between grass, moss and webs: today none.** Each burns only from the flames and explosions
+  (`hot::sources`, the blasts); burning grass, moss or a web is not a hot source, so fire does not pass from one to
+  another, nor from strand to strand beyond the burn's own radius. Not added: it is not nearly free (each would have to
+  tell the other two, every frame something is alight, and a torch's touch would then clear a ceiling).
+- **Multiplayer, splitscreen, saved games.** As before: nothing is sent, each machine burns what the flames it sees
+  burn; the front's waits are hashed from places, not random. Splitscreen seats share the moss and the webs. A save
+  made mid-burn loads burnt (moss: charred, `burnGrown`; a web: its burn time is saved and shifted, as before).
+- **Debug.** `vr_moss_burn_here [scale] [ahead]`, `vr_amb_webs_burn_nearest [here|end] [kind]` (prints a face-on
+  camera for the web).
+- **Pictures** (review/burnall/; `strips.sh <before|after> [variant]`, `compose.py --pairs`): pair_<variant>.png is the
+  old look over the new, the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s), the 960 x 540
+  screenshots cropped round the view's middle. moss_night_near / _room (vrstart's mossy ledge, 40 and 200 units off),
+  moss_day_near / _room (vrdestruct by day, 40 and 110 off), web_night_near / _room (vrstart: threads strung between
+  two posts), web_day_near / _room (vrdestruct: a corner's web, face on; lit by a lamp, not by the sun: the yard's webs
+  are indoors), torch_moss, torch_web (`vr_burnfx_scene`, a held torch on the mock headset). Only the new look:
+  after_moss_gles, after_web_gles (-glescompat), after_moss_hdr, after_web_hdr (vr_flat_hdr_force 1), after_moss_stereo,
+  after_web_stereo (the mock headset), all3.png (grass over moss over a web, the same times; three views, not one: no
+  place was found with all three in sight).
+  - *Is the moss as good as the grass?* Near: yes. The fire passes from strand to strand, each has its bright ragged
+    line, glowing edges, then embers on a black stub; the old look was every strand one flat orange ribbon for 1.8 s.
+  - *Where the new moss is worse:* far off (after_moss_day_room, _night_room) a burning strand is a thin dotted line and
+    a few ember points; the old whole-strand orange gave more light from across a room. And the fire's texels (0.5
+    units) are finer than the moss's own (1.5), which shows held to the eye.
+  - *Is the web readable?* With a held torch (after_torch_web) and from the side: yes, a band of fire eats along the
+    threads away from the torch, the rest whole and still hung from its post. Face on in bright light
+    (after_web_day_near): the burnt part is gone with sparks falling, the rest whole, but the fire's line itself is thin
+    (a thread is a texel wide) and hard to see against a lit web; in the dark it shows. The threads' drawing back is
+    slight: not seen in the strips at these times. Nothing is left hanging: behind the front only embers, falling.
+  - Not compared pixel by pixel: the two eyes (the fire is a function of the strand's or web's own data and the clock,
+    nothing of the eye but the moss ribbon's facing); HDR on an HDR screen (none here).
+- **Cost** (`review/burnall/bench.sh`, ThinLTO exes of the base and of this branch, ABBA, real-time frames; vrstart's
+  mossy ledge, a 220-unit burn: 898 strands alight). **His game was running: low-impact runs on a busy PC, not the
+  exclusive slot**; the timing lock was held.
+  - Flat at 72 fps, the frame's GPU while it burns: before 0.76 and 0.76 ms, now 0.73 and 0.75. Host frame 2.4 to 3.2 ms
+    in all four, by the run not by the exe.
+  - Mock headset: the runs' frame times went from 2.9 to 7.9 ms between runs of the same exe (his game), so nothing can
+    be said from them: frame GPU unlit 2.52 / 1.62 before, 1.51 / 2.50 now; burning 2.91 / 2.10 before, 1.60 / 2.40 now.
+  - The profile's "vr moss" and "vr cobwebs" rows were not in any report: the report leaves out rows under 0.005 ms,
+    and whether they were under it or my filter missed them was not checked. So the idle cost of unlit moss and webs
+    is **not shown by a number**. By the code: an unlit strand's vertex shader does QvrFireClock's six operations more
+    and writes two more varyings; an unlit web's fragment shader one comparison more, its vertex four bytes more (28).
+  - Not measured: the Quest 3 (see below).
+- **Tests** (this branch, before the merge): vr_moss_test 38/0, vr_amb_webs_test 37/0 (one new check: a web on fire is
+  drawn while its fire crosses it; "gone after its fire" now waits on it, bounded by the web's own time, not 2 s),
+  vr_grass_burn_test 25/0, vr_burnfx_test 23/0 in VR, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0
+  (mp_netsafe 14/0), tunables_test 15/0, settings_page_test 23/0, relcheck passed. vr_burnfx_test flat and -glescompat
+  22/1: "a torch let go lies alight 9.0 s (it dies in 6 s at most)", the same on the base's exe (run twice each,
+  interleaved): not this change's. There are no multiplayer tests of moss or webs in mp_test.py (none names them).
+- **Not done.** The Quest 3 (quest.lock was free; out of budget: no build, no install, no measurement there). An
+  exclusive-slot cost run. A moss or web multiplayer test.
 
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 

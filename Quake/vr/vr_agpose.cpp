@@ -1,6 +1,7 @@
 // vr_agpose.cpp -- armed humanoids' pose keys (vr_agpose.hpp).
 
 #include "vr_agpose.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_agrigbase.hpp"
 #include "vr_meleetell.hpp"
 #include "vr_testkit.hpp"
@@ -2774,15 +2775,26 @@ namespace qvr::agpose
 
 bool get(int c, Key& out)
 {
-    int        at  = c;
-    bool       own = true;
-    const bool has = keyNow(c, out, at, own);
+    int  at  = c;
+    bool own = true;
+    bool has = keyNow(c, out, at, own);
     if (!own && hasGuardFold(at))
     {
         guardFold(at, out); // (the Melee key and the class's guard: the pose as a key of its own says it)
-        return true;
+        has = true;
+    }
+    // (riggrip: the studio's subject holds another two-handed hotspot than the first: the grip offset is that
+    // hotspot's, kept beside the key; a key being dragged is already in it)
+    if (int slot = -1, nth = 0; !previewing(c) && agoffgrip::studioAlt(c, slot, nth))
+    {
+        has = agoffgrip::keyGrip(c, slot, nth, out.v[GripPos], out.v[GripTurn]) || has;
     }
     return has;
+}
+
+bool previewing(int c)
+{
+    return agposeState.previewCode >= 0 && agposeState.previewCode == editTarget(c);
 }
 
 bool engineKey(int c, Key& out)
@@ -2931,8 +2943,23 @@ void clearPreview()
     agposeState.previewCode = -1;
 }
 
-void set(int c, const Key& k)
+void set(int c, const Key& asked)
 {
+    Key k = asked;
+    if (int slot = -1, nth = 0; validCode(editTarget(c)) && agoffgrip::studioAlt(c, slot, nth))
+    {
+        // (riggrip: on another two-handed hotspot than the first the grip offset is that hotspot's own; the key's,
+        // tuned on the first, stays as it is)
+        agoffgrip::setKeyGrip(c, slot, nth, k.v[GripPos], k.v[GripTurn]);
+        agposeParse();
+        Key own;
+        if (!archivedKey(editTarget(c), own))
+        {
+            (void)unarchivedKey(editTarget(c), own);
+        }
+        k.v[GripPos]  = own.v[GripPos];
+        k.v[GripTurn] = own.v[GripTurn];
+    }
     c = editTarget(c);
     if (!validCode(c))
     {

@@ -793,10 +793,29 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         // A two-handed weapon's second grip (view::secondGrip: its first Grip hotspot, or a front handle, the
         // Widowmaker's; in the weapon's frame), or a Cup under the right hand. QC's one-handed hold (the Weapon Holds)
         // sends apLeftFree; its two-handed one apTwo: a weapon with neither cupped.
-        int type = 0;
-        if (view::secondGrip(cl_entities[s.prop].model, secondPoint, type) && type == 1)
+        // riggrip: the hotspot the server picked (s.gripNth, vr_agoffgrip.hpp; one the weapon lacks here: the first).
+        // The hand there is turned as that hotspot's helping hand is against the first's (the grips are the first's).
+        int       type = 0, spot = -1, spot0 = -1;
+        glm::quat turn{1.f, 0.f, 0.f, 0.f};
+        qmodel_t* gun = cl_entities[s.prop].model;
+        if (s.gripNth >= 2 && view::secondGripAt(gun, s.gripNth, secondPoint, type, &spot))
         {
-            t.secondAt = composeRigid(rigpose::Rigid{glm::quat{1.f, 0.f, 0.f, 0.f}, secondPoint},
+            glm::vec3 first;
+            int       type0 = 0;
+            if (view::secondGripAt(gun, 1, first, type0, &spot0) && spot0 >= 0 && spot >= 0)
+            {
+                const auto turnOf = [&](int i)
+                { return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, weapons::hotspot(slot, i).angles}).rot; };
+                turn = turnOf(spot) * glm::inverse(turnOf(spot0));
+            }
+        }
+        else
+        {
+            (void)view::secondGrip(gun, secondPoint, type);
+        }
+        if (type == 1)
+        {
+            t.secondAt = composeRigid(rigpose::Rigid{turn, secondPoint},
                                       gripRigidOf(&armedRigs[w.row], slot, aggrip::Second));
             t.second   = true;
         }

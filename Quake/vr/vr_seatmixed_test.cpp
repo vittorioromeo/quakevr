@@ -160,6 +160,11 @@ enum class Sound
     Done,
 };
 constexpr float audioWindow = 0.3f; // seconds of the mix measured per sound
+// (seatfails) before each test sound both outputs are quiet: looked at quietWindow seconds of the mix at a time, under
+// quietLevel dB (with nothing playing the headset's mix measures -68 dB here); never quiet in quietGiveUp s: a FAIL
+constexpr float quietWindow = 0.1f;
+constexpr float quietLevel  = -60.f;
+constexpr float quietGiveUp = 10.f;
 constexpr float costWindow  = 0.5f; // seconds of the mix under the cost step's load
 constexpr int   testChannel = 7;    // the test sound's entity channel (none of the game's)
 
@@ -239,6 +244,7 @@ struct MixedTest
     Sound sound    = Sound::SharedDesk;
     int   soundEnt = -1;    // the test sound's entity (-1: none playing)
     bool  soundOn  = false; // the sound started and the outputs' stats reset: measuring
+    float quietFor = 0.f;   // (seatfails) seconds of the mix waited so far for quiet outputs before the next sound
     // (flatseatleak) the VR-input steps' marks
     vec3_t    home0{};        // seat 1's origin as the VR stick began (put back after the VR steps)
     float     cmdMax1 = 0.f;  // seat 2's largest move (forward + side + up) the server had while the VR stick pushed
@@ -439,6 +445,44 @@ void startSound(const int ent, const vec3_t org, const float radius)
     t.soundOn = true;
 }
 
+// (seatfails, 2026-12-13) Both outputs quiet before a test sound starts. The room's reverb (vr_snd_reverb: 2 s of the
+// simulated response) rings on in the headset's output after a sound stops, and the mix runs on the wall clock while
+// the game's frames do not: on a fast run the next sound's 0.3 s began within the last one's tail and measured it ("his
+// own sound in his output -31 dB, not the headset's -38 dB": the shared step's sound ringing out, nothing of his own
+// output's sound in the headset's), on a slow one (the author's game running: an idle-priority run) it had rung out
+// (-61 dB). The mix a quietWindow at a time; false while an output is louder than quietLevel. A FAIL after quietGiveUp
+// seconds of mix, then on. The step's frames are not counted meanwhile (the wait is the mix's time, not frames).
+[[nodiscard]] bool outputsQuiet()
+{
+    MixedTest& t = mixedTest;
+    t.frames     = za::min(t.frames, 2);
+    snd_outputstats_t o;
+    S_OutputStats(&o, false);
+    const float seconds = static_cast<float>(o.painted) / static_cast<float>(shm->speed);
+    if (seconds < quietWindow)
+    {
+        return false;
+    }
+    S_OutputStats(&o, true);
+    const float head = static_cast<float>(o.mainrms), desk = static_cast<float>(o.deskrms);
+    t.quietFor += seconds;
+    if ((head >= quietLevel || desk >= quietLevel) && t.quietFor < quietGiveUp)
+    {
+        return false;
+    }
+    Con_Printf("%s: the outputs quiet after %.2f s of mix (the headset's %.1f dB, his %.1f dB)\n",
+               testName,
+               static_cast<double>(t.quietFor),
+               static_cast<double>(head),
+               static_cast<double>(desk));
+    if (t.quietFor >= quietGiveUp)
+    {
+        check(false, va("the outputs quiet before the test sound (%.1f dB, %.1f dB after %.0f s)", head, desk, t.quietFor));
+    }
+    t.quietFor = 0.f;
+    return true;
+}
+
 // The steps after the audio's: the headset player's menu step's start (seat 2's Escape)
 void toMenuOpen()
 {
@@ -457,8 +501,11 @@ void audioFrame()
         S_StopAllSounds(true);
         Cvar_SetQuick(&vr_coop_flatseat_audio, "");
         deskaudio::setTestSink(false);
-        t.sound   = Sound::SharedDesk;
-        t.soundOn = false;
+        t.sound    = Sound::SharedDesk;
+        t.soundOn  = false;
+        t.quietFor = 0.f;
+        snd_outputstats_t o;
+        S_OutputStats(&o, true);
         return;
     }
     if (!shm)
@@ -478,6 +525,10 @@ void audioFrame()
         if (deskaudio::mode() != want || snd_deskmode != static_cast<int>(want))
         {
             return; // (S_Update takes the mode on its next frame)
+        }
+        if (!outputsQuiet())
+        {
+            return;
         }
         if (t.sound == Sound::SharedDesk)
         {
@@ -532,11 +583,14 @@ void audioFrame()
         case Sound::Done:
             break;
     }
+    // (seatfails) the sound stopped as soon as it is measured, and the next one waits for the outputs to go quiet
     t.soundOn = false;
+    S_StopSound(t.soundEnt, testChannel);
+    t.soundEnt = -1;
+    t.quietFor = 0.f;
+    S_OutputStats(&o, true);
     if (t.sound == Sound::Done)
     {
-        S_StopSound(t.soundEnt, testChannel);
-        t.soundEnt = -1;
         go(Step::AudioCost);
     }
 }

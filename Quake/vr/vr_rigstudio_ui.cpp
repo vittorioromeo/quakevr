@@ -6,6 +6,7 @@
 #include "cvar_type.h"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_agpose.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -1812,6 +1813,65 @@ void poseDataWindow()
                     "Left Turn (the Pose Keys tool's \"left hand (free)\"). Which pose's counts: Pickup's while "
                     "taking a weapon up (if set), else Aim's while aimed, else Run's while running (if set), else "
                     "Carry's; the hand eases between (a quarter second).");
+                // riggrip: which of the weapon's two-handed hotspots the off hand holds
+                const GripSpots g = st.pdKind == st.subjKind && st.pdClass == st.subjClass ? gripSpots() : GripSpots{};
+                if (g.count >= 2)
+                {
+                    const ImVec4 amber{1.f, 0.75f, 0.3f, 1.f};
+                    const int    shown = g.posed ? g.posePick : g.pick;
+                    const bool   valid = shown >= 1 && shown <= g.count;
+                    if (ImGui::BeginCombo("Off-Hand Grip", valid ? va("%d", shown) : "Auto (1)"))
+                    {
+                        for (int n = 0; n <= g.count; n++)
+                        {
+                            if (ImGui::Selectable(n == 0 ? "Auto (1)" : va("%d", n), n == (valid ? shown : 0)) && n != shown)
+                            {
+                                gripPick(n, g.posed);
+                            }
+                        }
+                        ImGui::EndCombo();
+                    }
+                    helpMarker(
+                        "This weapon has more than one two-handed hotspot (Weapon Offsets: a Grip or a Cup each, in "
+                        "their order). Auto holds the first, as before. The pick is this humanoid's for this weapon, "
+                        "in every pose; This pose only gives the pose on screen its own. The Pose Keys tool draws them "
+                        "on the gun as squares, the held one filled: a click picks. Left Grip Place / Turn are "
+                        "measured from the hotspot held: on another one they start at zero (the hand on it) and are "
+                        "kept apart; the first one's values come back with it. Saved in vr_agrunt_offgrips; undo, "
+                        "Print, Snapshots and Copy Pose take it.");
+                    const bool stance = agoffgrip::overrideCode(code) == agpose::code(st.pdKind, st.pdClass, st.pdPose, 0);
+                    bool own = g.posed;
+                    ImGui::BeginDisabled(!stance && !g.posed);
+                    if (ImGui::Checkbox("This pose only", &own))
+                    {
+                        gripPick(own ? g.inEffect : -1, true);
+                    }
+                    ImGui::EndDisabled();
+                    if (g.posed)
+                    {
+                        ImGui::SameLine();
+                        ImGui::TextColored(amber,
+                                           "this pose's own grip (the weapon's: %s)",
+                                           g.pick >= 1 && g.pick <= g.count ? va("%d", g.pick) : "Auto");
+                    }
+                    else if (!stance)
+                    {
+                        ImGui::SameLine();
+                        ImGui::TextDisabled("(follows its stance's: Carry's, or Ready / Aim's)");
+                    }
+                    if (g.missing)
+                    {
+                        ImGui::TextColored(amber, "Grip %d is gone from this weapon (it has %d): Auto is used.", shown, g.count);
+                    }
+                    if (g.inEffect >= 2)
+                    {
+                        ImGui::TextDisabled("Left Grip Place / Turn below: grip %d's own (grip 1's are kept)", g.inEffect);
+                    }
+                }
+                else if (g.count == 1)
+                {
+                    ImGui::TextDisabled("Off-Hand Grip: this weapon has one two-handed hotspot");
+                }
                 for (int p = agpose::GripPos; p <= agpose::GripTurn; p++)
                 {
                     changed |= ImGui::DragFloat3(parts[p], &k.v[p].x, p == agpose::GripTurn ? 0.25f : 0.05f);

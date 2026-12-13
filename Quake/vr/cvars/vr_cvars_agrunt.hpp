@@ -152,6 +152,7 @@ extern cvar_t vr_agrunt_strike_demo;
 extern cvar_t vr_agrunt_ik_debug;
 extern cvar_t vr_agrunt_grips;
 extern cvar_t vr_agrunt_ik_stretch;
+extern cvar_t vr_agrunt_offgrips;
 extern cvar_t vr_agrunt_poses;
 extern cvar_t vr_agrunt_grip_hand;
 extern cvar_t vr_agrunt_grip_scope;
