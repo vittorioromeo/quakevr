@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "867ad1659483a80d")
+#pragma detect_mismatch("qvr_tunables_table", "ee61747187dda230")
 #endif
 
 namespace qvr
@@ -74,66 +74,66 @@ inline constexpr Tunable vr_adgun_fx_rate{"vr_adgun_fx_rate", "1.5", tunableValu
 inline constexpr Tunable vr_adgun_fx_embers{"vr_adgun_fx_embers", "1", tunableValue("1")};
 inline constexpr Tunable vr_adgun_fx_mist{"vr_adgun_fx_mist", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3765]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_adgun_tank_y = tunables[94];
-inline constexpr Tunable& vr_adgun_tank_x = tunables[871];
-inline constexpr Tunable& vr_adgun_tank_z = tunables[872];
-inline constexpr Tunable& vr_adgun_tank_mass = tunables[873];
-inline constexpr Tunable& vr_adgun_tank_health = tunables[874];
-inline constexpr Tunable& vr_adgun_tank_burst_radius = tunables[875];
-inline constexpr Tunable& vr_adgun_tank_burst_damage = tunables[876];
-inline constexpr Tunable& vr_adgun_tank_burst_burn = tunables[877];
-inline constexpr Tunable& vr_adgun_tank_burst_poison = tunables[878];
-inline constexpr Tunable& vr_adgun_tank_burst_poisontime = tunables[879];
-inline constexpr Tunable& vr_adgun_tank_field_time = tunables[880];
-inline constexpr Tunable& vr_adgun_tank_field_radius = tunables[881];
-inline constexpr Tunable& vr_adgun_tank_field_damage = tunables[882];
-inline constexpr Tunable& vr_adgun_tank_field_spread = tunables[883];
-inline constexpr Tunable& vr_adgun_tank_field_flames = tunables[884];
-inline constexpr Tunable& vr_adgun_tank_field_models = tunables[885];
-inline constexpr Tunable& vr_adgun_tank_field_smoke = tunables[886];
-inline constexpr Tunable& vr_adgun_tank_field_cloud = tunables[887];
-inline constexpr Tunable& vr_adgun_tank_pickup_time = tunables[888];
-inline constexpr Tunable& vr_adgun_hosecut_speed = tunables[889];
-inline constexpr Tunable& vr_adgun_rocket_ammo = tunables[890];
-inline constexpr Tunable& vr_adgun_rocket_refire = tunables[891];
-inline constexpr Tunable& vr_adgun_grenade_ammo = tunables[892];
-inline constexpr Tunable& vr_adgun_grenade_refire = tunables[893];
-inline constexpr Tunable& vr_adgun_plasma_damage = tunables[894];
-inline constexpr Tunable& vr_adgun_plasma_splash = tunables[895];
-inline constexpr Tunable& vr_adgun_plasma_speed = tunables[896];
-inline constexpr Tunable& vr_adgun_plasma_ammo = tunables[897];
-inline constexpr Tunable& vr_adgun_plasma_refire = tunables[898];
-inline constexpr Tunable& vr_adgun_defender_damage = tunables[899];
-inline constexpr Tunable& vr_adgun_defender_pellets = tunables[900];
-inline constexpr Tunable& vr_adgun_defender_spread = tunables[901];
-inline constexpr Tunable& vr_adgun_defender_ammo = tunables[902];
-inline constexpr Tunable& vr_adgun_defender_refire = tunables[903];
-inline constexpr Tunable& vr_adgun_centurion_damage = tunables[904];
-inline constexpr Tunable& vr_adgun_centurion_splash = tunables[905];
-inline constexpr Tunable& vr_adgun_centurion_speed = tunables[906];
-inline constexpr Tunable& vr_adgun_centurion_ammo = tunables[907];
-inline constexpr Tunable& vr_adgun_centurion_refire = tunables[908];
-inline constexpr Tunable& vr_adgun_pyro_damage = tunables[909];
-inline constexpr Tunable& vr_adgun_pyro_burn = tunables[910];
-inline constexpr Tunable& vr_adgun_pyro_speed = tunables[911];
-inline constexpr Tunable& vr_adgun_pyro_range = tunables[912];
-inline constexpr Tunable& vr_adgun_pyro_fuel = tunables[913];
-inline constexpr Tunable& vr_adgun_pyro_rate = tunables[914];
-inline constexpr Tunable& vr_adgun_fumigator_damage = tunables[915];
-inline constexpr Tunable& vr_adgun_fumigator_speed = tunables[916];
-inline constexpr Tunable& vr_adgun_fumigator_range = tunables[917];
-inline constexpr Tunable& vr_adgun_fumigator_fuel = tunables[918];
-inline constexpr Tunable& vr_adgun_fumigator_rate = tunables[919];
-inline constexpr Tunable& vr_adgun_crossbow_damage = tunables[920];
-inline constexpr Tunable& vr_adgun_crossbow_speed = tunables[921];
-inline constexpr Tunable& vr_adgun_crossbow_ammo = tunables[922];
-inline constexpr Tunable& vr_adgun_crossbow_refire = tunables[923];
-inline constexpr Tunable& vr_adgun_stream_alpha = tunables[930];
-inline constexpr Tunable& vr_adgun_stream_fire = tunables[931];
-inline constexpr Tunable& vr_adgun_fx_rate = tunables[932];
-inline constexpr Tunable& vr_adgun_fx_embers = tunables[933];
-inline constexpr Tunable& vr_adgun_fx_mist = tunables[934];
+extern Tunable tunables[3768]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_adgun_tank_y = tunables[97];
+inline constexpr Tunable& vr_adgun_tank_x = tunables[874];
+inline constexpr Tunable& vr_adgun_tank_z = tunables[875];
+inline constexpr Tunable& vr_adgun_tank_mass = tunables[876];
+inline constexpr Tunable& vr_adgun_tank_health = tunables[877];
+inline constexpr Tunable& vr_adgun_tank_burst_radius = tunables[878];
+inline constexpr Tunable& vr_adgun_tank_burst_damage = tunables[879];
+inline constexpr Tunable& vr_adgun_tank_burst_burn = tunables[880];
+inline constexpr Tunable& vr_adgun_tank_burst_poison = tunables[881];
+inline constexpr Tunable& vr_adgun_tank_burst_poisontime = tunables[882];
+inline constexpr Tunable& vr_adgun_tank_field_time = tunables[883];
+inline constexpr Tunable& vr_adgun_tank_field_radius = tunables[884];
+inline constexpr Tunable& vr_adgun_tank_field_damage = tunables[885];
+inline constexpr Tunable& vr_adgun_tank_field_spread = tunables[886];
+inline constexpr Tunable& vr_adgun_tank_field_flames = tunables[887];
+inline constexpr Tunable& vr_adgun_tank_field_models = tunables[888];
+inline constexpr Tunable& vr_adgun_tank_field_smoke = tunables[889];
+inline constexpr Tunable& vr_adgun_tank_field_cloud = tunables[890];
+inline constexpr Tunable& vr_adgun_tank_pickup_time = tunables[891];
+inline constexpr Tunable& vr_adgun_hosecut_speed = tunables[892];
+inline constexpr Tunable& vr_adgun_rocket_ammo = tunables[893];
+inline constexpr Tunable& vr_adgun_rocket_refire = tunables[894];
+inline constexpr Tunable& vr_adgun_grenade_ammo = tunables[895];
+inline constexpr Tunable& vr_adgun_grenade_refire = tunables[896];
+inline constexpr Tunable& vr_adgun_plasma_damage = tunables[897];
+inline constexpr Tunable& vr_adgun_plasma_splash = tunables[898];
+inline constexpr Tunable& vr_adgun_plasma_speed = tunables[899];
+inline constexpr Tunable& vr_adgun_plasma_ammo = tunables[900];
+inline constexpr Tunable& vr_adgun_plasma_refire = tunables[901];
+inline constexpr Tunable& vr_adgun_defender_damage = tunables[902];
+inline constexpr Tunable& vr_adgun_defender_pellets = tunables[903];
+inline constexpr Tunable& vr_adgun_defender_spread = tunables[904];
+inline constexpr Tunable& vr_adgun_defender_ammo = tunables[905];
+inline constexpr Tunable& vr_adgun_defender_refire = tunables[906];
+inline constexpr Tunable& vr_adgun_centurion_damage = tunables[907];
+inline constexpr Tunable& vr_adgun_centurion_splash = tunables[908];
+inline constexpr Tunable& vr_adgun_centurion_speed = tunables[909];
+inline constexpr Tunable& vr_adgun_centurion_ammo = tunables[910];
+inline constexpr Tunable& vr_adgun_centurion_refire = tunables[911];
+inline constexpr Tunable& vr_adgun_pyro_damage = tunables[912];
+inline constexpr Tunable& vr_adgun_pyro_burn = tunables[913];
+inline constexpr Tunable& vr_adgun_pyro_speed = tunables[914];
+inline constexpr Tunable& vr_adgun_pyro_range = tunables[915];
+inline constexpr Tunable& vr_adgun_pyro_fuel = tunables[916];
+inline constexpr Tunable& vr_adgun_pyro_rate = tunables[917];
+inline constexpr Tunable& vr_adgun_fumigator_damage = tunables[918];
+inline constexpr Tunable& vr_adgun_fumigator_speed = tunables[919];
+inline constexpr Tunable& vr_adgun_fumigator_range = tunables[920];
+inline constexpr Tunable& vr_adgun_fumigator_fuel = tunables[921];
+inline constexpr Tunable& vr_adgun_fumigator_rate = tunables[922];
+inline constexpr Tunable& vr_adgun_crossbow_damage = tunables[923];
+inline constexpr Tunable& vr_adgun_crossbow_speed = tunables[924];
+inline constexpr Tunable& vr_adgun_crossbow_ammo = tunables[925];
+inline constexpr Tunable& vr_adgun_crossbow_refire = tunables[926];
+inline constexpr Tunable& vr_adgun_stream_alpha = tunables[933];
+inline constexpr Tunable& vr_adgun_stream_fire = tunables[934];
+inline constexpr Tunable& vr_adgun_fx_rate = tunables[935];
+inline constexpr Tunable& vr_adgun_fx_embers = tunables[936];
+inline constexpr Tunable& vr_adgun_fx_mist = tunables[937];
 #endif
 
 } // namespace qvr

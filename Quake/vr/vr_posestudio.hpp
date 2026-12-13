@@ -15,6 +15,8 @@
 #pragma once
 
 #include "vr_agarms.hpp"
+
+#include "Zancle/String/String.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_posing.hpp"
 
@@ -95,10 +97,14 @@ void note(const Note& n);
 // key previewed (agpose::setPreview: QC and the windows read it); deskEnd: kept (agpose::set) or dropped.
 [[nodiscard]] bool      deskPart(const Note& n, int part, int pose, rigpose::Rigid& world);
 [[nodiscard]] glm::vec3 deskWaist(const Note& n); // the point the torso turns about (world)
-bool                    deskBegin(const Note& n, int part, int code, int pose);
-[[nodiscard]] int       deskCode(); // the key a drag edits (-1 none)
-void                    deskDrag(const Note& n, const rigpose::Rigid& partWorld, const glm::quat& turn);
-void                    deskEnd(bool keep);
+// (rigsolve) `asDrawn`: the off hand's drag (its grip offset, the free hand's place) starts from where the hand is
+// drawn and ends there: what its arm's reach held back is taken off the key (deskSaid: what to tell him, once).
+// Auto-Fix's moves, made by the measured miss itself, pass false.
+bool                     deskBegin(const Note& n, int part, int code, int pose, bool asDrawn = true);
+[[nodiscard]] za::String deskSaid();
+[[nodiscard]] int        deskCode(); // the key a drag edits (-1 none)
+void                     deskDrag(const Note& n, const rigpose::Rigid& partWorld, const glm::quat& turn);
+void                     deskEnd(bool keep);
 
 // The torso's turn (yaw, pitch, roll; degrees, as QC sends it) as a rotation (hitreact's bodyTurn).
 [[nodiscard]] glm::quat torsoRotation(const glm::vec3& t);

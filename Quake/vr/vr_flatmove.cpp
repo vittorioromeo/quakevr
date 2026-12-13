@@ -2564,6 +2564,29 @@ void mantleTestFrame()
                 {
                     t.gearOff[i] = za::max(t.gearOff[i], glm::distance(gear[i], t.gearBase[i]));
                 }
+                // (mantlegear) vr_climb_debug 2: each frame's, in the drawn pelvis's axes (along the spine, side,
+                // forward), and the body's ride on the view.
+                if (vr_climb_debug.value >= 2.f)
+                {
+                    const glm::vec3 l = gear[0] - t.gearBase[0], r = gear[1] - t.gearBase[1];
+                    const glm::vec3 ride = flatplay::bodyRide(hands::current());
+                    Con_Printf("flatmantle: gear %.3f: lean %.2f, arms %.2f %.2f, left holster %.2f %.2f %.2f, right %.2f %.2f %.2f, pouches %.2f %.2f, ride %.2f %.2f %.2f\n",
+                               now,
+                               climb::mantleLeanShare(),
+                               climb::mantleArms(0),
+                               climb::mantleArms(1),
+                               l.x,
+                               l.y,
+                               l.z,
+                               r.x,
+                               r.y,
+                               r.z,
+                               glm::distance(gear[2], t.gearBase[2]),
+                               glm::distance(gear[3], t.gearBase[3]),
+                               ride.x,
+                               ride.y,
+                               ride.z);
+                }
             }
             if (avatar::Skeleton sk; avatar::skeleton(sk))
             {
@@ -2777,11 +2800,17 @@ void mantleTestFrame()
                             testCheck(t.tally, tag, elbowsOk, line);
                         }
                     }
-                    // (mantleholster) The gear on the body: the hips' holsters and the pouches within gearLimit of where they
-                    // sat on the drawn pelvis standing, every frame the body leant in (before the fix: 18.7 units back, all four).
+                    // (mantleholster) The gear on the body: the hips' holsters and the pouches within gearLimit of
+                    // where they sat on the drawn pelvis standing, every frame the body leant in (before the fix: 18.7
+                    // units back, all four). (mantlegear) The hips' holsters within holsterLimit: since flatholsterleg
+                    // they sit on the thighs, so standing they are 1.4 off the hips' own place the climb takes them
+                    // back to (Follower::thigh), and they ride the jump's raised thigh until it has (2.3 to 3.0); in
+                    // first person all the gear reads up to 1.9 further while the lean changes fastest (the
+                    // pouches 1.4, as ever). 3.15 at most, was 1.5.
                     if (t.gearFrames > 0)
                     {
-                        constexpr float gearLimit = 3.f;
+                        constexpr float gearLimit    = 3.f;
+                        constexpr float holsterLimit = 4.f;
                         q_snprintf(line,
                                    sizeof(line),
                                    "lip %.0f: gear on the hips (%d frames): holsters left %.2f right %.2f, ammo pouch %.2f, grenade pouch %.2f off (max)",
@@ -2793,8 +2822,8 @@ void mantleTestFrame()
                                    t.gearOff[3]);
                         testCheck(t.tally,
                                   tag,
-                                  t.gearOff[0] <= gearLimit && t.gearOff[1] <= gearLimit && t.gearOff[2] <= gearLimit &&
-                                      t.gearOff[3] <= gearLimit,
+                                  t.gearOff[0] <= holsterLimit && t.gearOff[1] <= holsterLimit &&
+                                      t.gearOff[2] <= gearLimit && t.gearOff[3] <= gearLimit,
                                   line);
                     }
                     // (mantle3) Each armed hand's weapon in it all along (its distance to the wrist as standing, within

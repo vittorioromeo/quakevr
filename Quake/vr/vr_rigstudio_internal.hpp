@@ -546,6 +546,9 @@ struct GripSpots
 [[nodiscard]] GripSpots gripSpots();
 // The pick made (one undo step): `own` false the weapon's (0 Auto), true the pose's own (-1: none again).
 void gripPick(int nth, bool own);
+// rigsolve (vr_rigstudio_qol.cpp): the length from which pose key part `part` (agpose::Part) is far off (0: never
+// marked); the Pose Studio Data window marks it beside its field with a Reset of that part alone.
+[[nodiscard]] float farPartAt(int part);
 void gripFrame(); // once a frame the subject is noted: the studios' key space told (agoffgrip::setStudio), the test
 void qolPickClass(int klass); // the Pose Studio Data's Class: the subject given its most common weapon
 void qolPickKind(int kind);   // ... its Kind: the subject made that kind

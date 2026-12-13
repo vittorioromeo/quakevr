@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "867ad1659483a80d")
+#pragma detect_mismatch("qvr_tunables_table", "ee61747187dda230")
 #endif
 
 namespace qvr
@@ -41,33 +41,33 @@ inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1
 inline constexpr Tunable vr_eye_rect_place{"vr_eye_rect_place", "0", tunableValue("0")};
 inline constexpr Tunable vr_eye_targets_split{"vr_eye_targets_split", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3765]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_extmaps_green = tunables[39];
-inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[326];
-inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[1042];
-inline constexpr Tunable& vr_enemy_melee_arc_angle = tunables[1241];
-inline constexpr Tunable& vr_enemy_melee_arc_wide = tunables[1242];
-inline constexpr Tunable& vr_enemy_melee_arc_size = tunables[1243];
-inline constexpr Tunable& vr_enemy_melee_reach_size = tunables[1244];
-inline constexpr Tunable& vr_enemy_melee_turn = tunables[1245];
-inline constexpr Tunable& vr_enemy_melee_kind_shove = tunables[1246];
-inline constexpr Tunable& vr_enemy_aim_angle = tunables[1247];
-inline constexpr Tunable& vr_enemy_aim_fire = tunables[1248];
-inline constexpr Tunable& vr_enemy_aim_delay = tunables[1249];
-inline constexpr Tunable& vr_enemy_shove_parry_reduction = tunables[1276];
-inline constexpr Tunable& vr_enemy_shove_enforcer_damage = tunables[1277];
-inline constexpr Tunable& vr_enemy_shove_enforcer_distance = tunables[1278];
-inline constexpr Tunable& vr_enemy_shove_vore_damage = tunables[1279];
-inline constexpr Tunable& vr_enemy_shove_vore_distance = tunables[1280];
-inline constexpr Tunable& vr_enemy_weapon_drop_max = tunables[1294];
-inline constexpr Tunable& vr_enfrifle_speed = tunables[1298];
-inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1299];
-inline constexpr Tunable& vr_enfrifle_ammo = tunables[1301];
-inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1302];
-inline constexpr Tunable& vr_enfrifle_damage = tunables[1642];
-inline constexpr Tunable& vr_eye_subimage = tunables[3138];
-inline constexpr Tunable& vr_eye_rect_place = tunables[3139];
-inline constexpr Tunable& vr_eye_targets_split = tunables[3141];
+extern Tunable tunables[3768]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_extmaps_green = tunables[42];
+inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[329];
+inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[1045];
+inline constexpr Tunable& vr_enemy_melee_arc_angle = tunables[1244];
+inline constexpr Tunable& vr_enemy_melee_arc_wide = tunables[1245];
+inline constexpr Tunable& vr_enemy_melee_arc_size = tunables[1246];
+inline constexpr Tunable& vr_enemy_melee_reach_size = tunables[1247];
+inline constexpr Tunable& vr_enemy_melee_turn = tunables[1248];
+inline constexpr Tunable& vr_enemy_melee_kind_shove = tunables[1249];
+inline constexpr Tunable& vr_enemy_aim_angle = tunables[1250];
+inline constexpr Tunable& vr_enemy_aim_fire = tunables[1251];
+inline constexpr Tunable& vr_enemy_aim_delay = tunables[1252];
+inline constexpr Tunable& vr_enemy_shove_parry_reduction = tunables[1279];
+inline constexpr Tunable& vr_enemy_shove_enforcer_damage = tunables[1280];
+inline constexpr Tunable& vr_enemy_shove_enforcer_distance = tunables[1281];
+inline constexpr Tunable& vr_enemy_shove_vore_damage = tunables[1282];
+inline constexpr Tunable& vr_enemy_shove_vore_distance = tunables[1283];
+inline constexpr Tunable& vr_enemy_weapon_drop_max = tunables[1297];
+inline constexpr Tunable& vr_enfrifle_speed = tunables[1301];
+inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1302];
+inline constexpr Tunable& vr_enfrifle_ammo = tunables[1304];
+inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1305];
+inline constexpr Tunable& vr_enfrifle_damage = tunables[1645];
+inline constexpr Tunable& vr_eye_subimage = tunables[3141];
+inline constexpr Tunable& vr_eye_rect_place = tunables[3142];
+inline constexpr Tunable& vr_eye_targets_split = tunables[3144];
 #endif
 
 } // namespace qvr
