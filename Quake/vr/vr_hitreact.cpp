@@ -1408,13 +1408,6 @@ void parseArmPose()
     m.prop             = MSG_ReadShort();
     m.flags            = MSG_ReadByte();
     m.wr               = static_cast<float>(MSG_ReadByte()) / 255.f;
-    const auto readVec = [](glm::vec3& v)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            v[i] = MSG_ReadCoord(cl.protocolflags);
-        }
-    };
     const auto readDir = [](glm::vec3& v)
     {
         for (int i = 0; i < 3; i++)
@@ -1423,14 +1416,23 @@ void parseArmPose()
         }
         v = glm::length(v) > 1e-4f ? glm::normalize(v) : glm::vec3{1.f, 0.f, 0.f};
     };
-    readVec(m.v);
+    // (meleesmooth: the hands' places in sixty-fourths of a unit: a coordinate's eighths were a step the hand took
+    // every frame, 0.09 units of change of step at 72 Hz)
+    const auto readFine = [](glm::vec3& v)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            v[i] = static_cast<float>(MSG_ReadShort()) / 64.f;
+        }
+    };
+    readFine(m.v);
     readDir(m.fwB);
     readDir(m.upB);
     readDir(m.fwG);
     readDir(m.upG);
     m.wo = static_cast<float>(MSG_ReadByte()) / 255.f;
     m.wl = static_cast<float>(MSG_ReadByte()) / 255.f;
-    readVec(m.vl);
+    readFine(m.vl);
     if (m.flags & apLeftWeapon)
     {
         m.propL = MSG_ReadShort();

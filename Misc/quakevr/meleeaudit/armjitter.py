@@ -139,41 +139,56 @@ def main():
                           f" {ms[0]:5d} {ms[1]:6.3f} {ms[3]:6.2f} | {no[0]:5d} {no[1]:6.3f} {no[3]:6.2f}")
             series.append((f"{label} ent {ent}", rows))
     if plot and series:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        fig, axes = plt.subplots(len(series), 2, figsize=(15, 3.2 * len(series)), squeeze=False)
-        for r, (label, rows) in enumerate(series):
-            # the longest run of moving, not striking frames: 1.2 s of it
-            t0 = rows[0]["t"]
-            best, cur = (0, 0), 0
-            for i in range(1, len(rows)):
-                moving = math.dist(rows[i]["origin"], rows[i - 1]["origin"]) > 40.0 * max(rows[i]["t"] - rows[i - 1]["t"], 1e-6)
-                if moving and not rows[i]["strike"]:
-                    cur += 1
-                    if cur > best[1] - best[0]:
-                        best = (i - cur, i)
-                else:
-                    cur = 0
-            seg = rows[best[0]:best[1]]
-            if seg:
-                seg = [x for x in seg if x["t"] - seg[0]["t"] <= 1.2]
-                t0 = seg[0]["t"]
-            ts = [x["t"] - t0 for x in seg]
-            for c, (name, axis, what) in enumerate((("tip", 2, "tip height"), ("wrist", 2, "wrist height"))):
-                ax = axes[r][c]
-                ax.plot(ts, [x[name][axis] for x in seg], ".-", ms=3, lw=0.8, label=f"{what} (own space)")
-                ax.plot(ts, [x[name][1] for x in seg], ".-", ms=3, lw=0.8, label=f"{name} side (own space)")
-                ax.plot(ts, [x["anchor"][2] for x in seg], "-", lw=0.6, color="gray", label="the animation's chest height")
-                for i in range(1, len(seg)):
-                    if seg[i]["pose2"] != seg[i - 1]["pose2"]:
-                        ax.axvline(ts[i], color="red", lw=0.4, alpha=0.5)
-                ax.set_title(f"{label}: {what}; red: an animation frame begins", fontsize=9)
-                ax.legend(fontsize=7, loc="upper right")
-                ax.grid(alpha=0.3)
-        fig.tight_layout()
-        fig.savefig(plot, dpi=80)
-        print("plot:", plot)
+        draw_plot(plot, series)
+
+
+def draw_plot(path, series):
+    """One row per series, two panels (the tip, the wrist): height and side in its own space over 1.2 s of its run,
+    each curve less its mean; under each, the step it took each frame (the first difference), where a shake shows."""
+    from PIL import Image, ImageDraw
+    pw, ph, pad = 620, 250, 34
+    img = Image.new("RGB", (2 * pw, ph * len(series)), "white")
+    dr = ImageDraw.Draw(img)
+    colours = {"height": (200, 40, 40), "side": (30, 90, 200)}
+    for r, (label, rows) in enumerate(series):
+        best, cur = (0, 0), 0
+        for i in range(1, len(rows)):
+            moving = math.dist(rows[i]["origin"], rows[i - 1]["origin"]) > 40.0 * max(rows[i]["t"] - rows[i - 1]["t"], 1e-6)
+            if moving and not rows[i]["strike"]:
+                cur += 1
+                if cur > best[1] - best[0]:
+                    best = (i - cur, i)
+            else:
+                cur = 0
+        seg = rows[best[0]:best[1]]
+        seg = [x for x in seg if x["t"] - seg[0]["t"] <= 1.2] if seg else []
+        if len(seg) < 3:
+            continue
+        ts = [x["t"] - seg[0]["t"] for x in seg]
+        for c, name in enumerate(("tip", "wrist")):
+            x0, y0 = c * pw + pad, r * ph + 18
+            w, h = pw - pad - 8, ph - 40
+            half = h // 2
+            dr.rectangle([x0, y0, x0 + w, y0 + h], outline=(160, 160, 160))
+            dr.line([x0, y0 + half, x0 + w, y0 + half], fill=(160, 160, 160))
+            dr.text((x0 + 4, r * ph + 3), f"{label}: the {name} in its own space, less its mean (top, +-4 units);"
+                    f" its step a frame (bottom, +-0.8 units at 72 Hz)", fill=(0, 0, 0))
+            for i in range(1, len(seg)):
+                if seg[i]["pose2"] != seg[i - 1]["pose2"]:
+                    x = x0 + w * ts[i] / 1.2
+                    dr.line([x, y0, x, y0 + h], fill=(225, 225, 225))
+            for what, axis in (("height", 2), ("side", 1)):
+                v = [x[name][axis] for x in seg]
+                mean = sum(v) / len(v)
+                pts = [(x0 + w * ts[i] / 1.2, y0 + half / 2 - (v[i] - mean) / 4.0 * (half / 2)) for i in range(len(v))]
+                dr.line(pts, fill=colours[what], width=1)
+                st = [(v[i] - v[i - 1]) * (DT72 / max(ts[i] - ts[i - 1], 1e-6)) for i in range(1, len(v))]
+                pts = [(x0 + w * ts[i + 1] / 1.2, y0 + half + half / 2 - max(-0.8, min(0.8, st[i])) / 0.8 * (half / 2))
+                       for i in range(len(st))]
+                dr.line(pts, fill=colours[what], width=1)
+            dr.text((x0 + 4, y0 + h + 2), "red: height, blue: side; grey lines: an animation frame begins; 1.2 s across", fill=(90, 90, 90))
+    img.save(path)
+    print("plot:", path)
 
 
 if __name__ == "__main__":

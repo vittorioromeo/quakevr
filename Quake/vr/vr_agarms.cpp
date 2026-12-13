@@ -144,6 +144,17 @@ constexpr int   lodEveryMost = 30;   // ... solved at least every this many fram
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)
                                      // between its last solves (on its chest; a held one's hand on its weapon's target)
 constexpr int errTags = 1024;
+// (meleesmooth) The elbow's place round its circle: the best of numSamples, then this many steps of a golden-section
+// search between its neighbours and the parabola through the last three: the samples' own parabola put it up to 6
+// degrees elsewhere from one frame to the next where a cost has a corner (the body's, a limit's), 0.5-0.7 units of
+// elbow, and the turn out of the torso and the wrist's limit made a unit or two of hand and weapon of it.
+constexpr int elbowRefine = 5;
+constexpr float armInBand = 0.5f; // the turn out of the torso: by its inner skin's vertices within this of the deepest (units)
+int oldWaysBits = 0; // seat-shared: agarms::setOldWays (the arms' motion test's before: every seat's humanoids alike)
+// (meleesmooth) The wrist's turn out of the torso (vr_agarms_arm_clear) changes at most this fast (radians a second:
+// a twelve-unit reach's wrist 6 units a second). Its upper arm's skin crossing into the torso between two frames
+// took the hand, and its weapon, 0.7-1.1 units at once, and back as it left: the running knight's shaking hand.
+constexpr float clearRate = 0.5f;
 
 struct Side
 {
@@ -229,7 +240,11 @@ struct Ent
     glm::vec3      elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the last elbows (chest space, from the shoulder)
     bool           haveElbow[2]{false, false};
     float          retryShare[2]{0.f, 0.f}; // (skinretry2: each arm's skin retry share last solve: eased in and out)
-    rigpose::Rigid left;                    // the off hand's grip frame wanted, eased (its goal changing)
+    // (meleesmooth: each wrist's turn out of the torso last solve, radians about this axis on the chest: its change a
+    // frame at most clearRate's, solveArmTurnOut)
+    float          clearTurn[2]{0.f, 0.f};
+    glm::vec3      clearAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    rigpose::Rigid left; // the off hand's grip frame wanted, eased (its goal changing)
     bool           haveLeft{false};
     bool           held2{false}; // vr_agarms_second_hold: the second grip held (its hysteresis),
     float          grip2w{0.f};  // ... its share eased in and out
@@ -1290,8 +1305,10 @@ struct ArmOut
     float dbgUpAt{0.f}, dbgUpPole{0.f};
     // (skinretry, solveArm: 0 its upper arm clear (no retry), 1 retried with its inner skin weighed but the first elbow
     // kept, 2 the retry's elbow taken)
-    int   skinRetry{0};
-    float retryShare{0.f}; // (skinretry2: the skin retry's share used, eased in and out: solveArm)
+    int       skinRetry{0};
+    float     retryShare{0.f}; // (skinretry2: the skin retry's share used, eased in and out: solveArm)
+    float     clearTurn{0.f};  // (meleesmooth: its wrist's turn out of the torso, radians, and its axis on the chest)
+    glm::vec3 clearAxis{0.f};
 };
 
 // The robust solve's limits each frame (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
@@ -1328,7 +1345,12 @@ struct Limits
     float retryShare{1.f};
     float retryStep{1.f}; // (... that share's change at most this frame, from each arm's last: solvePrepare)
     float retryLast[2]{0.f, 0.f};
-    bool  noPrevCost{false};
+    // (meleesmooth: the wrist's turn out of the torso: each arm's last and its axis on the chest, its change at most
+    // this a frame: solvePrepare)
+    float     clearStep{10.f};
+    float     clearLast[2]{0.f, 0.f};
+    glm::vec3 clearAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    bool      noPrevCost{false};
     // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a
     // little bit for every armed humanoid"; archive/ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range
     // (the shoulder's cone and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share
@@ -1654,6 +1676,35 @@ ArmOut solveArmOnce(const Side&      sd,
     const float den = c0 - 2.f * bestC + c2;
     const float off = den > 1e-6f ? za::clamp(0.5f * (c0 - c2) / den, -0.5f, 0.5f) : 0.f;
     float       phi = 2.f * pi * (static_cast<float>(best) + off) / static_cast<float>(numSamples);
+    if (!(oldWaysBits & 1))
+    {
+        // (meleesmooth: the minimum itself between the best sample's neighbours: elbowRefine)
+        const float step = 2.f * pi / static_cast<float>(numSamples);
+        float       xb   = step * static_cast<float>(best);
+        float       xa = xb - step, xc = xb + step;
+        float       fa = c0, fb = bestC, fc = c2;
+        for (int k = 0; k < elbowRefine; k++)
+        {
+            const bool  right = xc - xb > xb - xa;
+            const float x     = right ? xb + 0.381966f * (xc - xb) : xb - 0.381966f * (xb - xa);
+            const float fx    = cost(x);
+            if (fx < fb)
+            {
+                (right ? xa : xc) = xb;
+                (right ? fa : fc) = fb;
+                xb                = x;
+                fb                = fx;
+            }
+            else
+            {
+                (right ? xc : xa) = x;
+                (right ? fc : fa) = fx;
+            }
+        }
+        const float d1 = xb - xa, d2 = xc - xb;
+        const float pd = d1 * (fb - fc) + d2 * (fb - fa);
+        phi = pd < -1e-9f ? za::clamp(xb - 0.5f * (d1 * d1 * (fb - fc) - d2 * d2 * (fb - fa)) / pd, xa, xc) : xb;
+    }
     if (prevElbow && lim.maxStep > 0.f && rho > 0.05f * a)
     {
         // vr_agarms_elbow_rate: from its last place round the circle at most maxStep towards the best, the way round
@@ -1743,16 +1794,47 @@ ArmOut solveArmOnce(const Side&      sd,
     {
         // (vr_agarms_arm_clear: how far the chosen upper arm's skin is still in the torso, and the way out: solveArm;
         // its inner side's few vertices, those nearest the chest's line at rest)
+        constexpr int inMost = 8; // (Side::upperIn's most)
+        float         deps[inMost], ats[inMost];
+        glm::vec3     pushes[inMost];
+        int           n = 0;
         for (const int v : sd.upperIn)
         {
             glm::vec3       push{0.f};
             const glm::vec3 p   = rigpose::apply(o.U, lim.rest[static_cast<za::SizeT>(v)]);
             const float     dep = agbody::depthIn(*lim.body, p, 0.f, &push);
+            const float     at  = za::max(glm::dot(p - S1, u1), 0.f);
             if (dep > o.armIn)
             {
                 o.armIn   = dep;
                 o.armPush = push;
-                o.armAt   = za::max(glm::dot(p - S1, u1), 0.f);
+                o.armAt   = at;
+            }
+            if (n < inMost)
+            {
+                deps[n]   = dep;
+                ats[n]    = at;
+                pushes[n] = push;
+                n++;
+            }
+        }
+        if (!(oldWaysBits & 2) && o.armIn > 0.f)
+        {
+            // (meleesmooth: the way out and its place along the arm those of every vertex nearly as deep as the
+            // deepest, weighed by how near: the deepest alone changed from frame to frame, and the turn's axis with it)
+            glm::vec3 pushSum{0.f};
+            float     atSum = 0.f, wSum = 0.f;
+            for (int i = 0; i < n; i++)
+            {
+                const float w = za::max(0.f, deps[i] - (o.armIn - armInBand));
+                pushSum += pushes[i] * (w * w);
+                atSum += ats[i] * (w * w);
+                wSum += w * w;
+            }
+            if (wSum > 1e-9f && glm::length(pushSum) > 1e-5f * wSum)
+            {
+                o.armPush = pushSum / wSum;
+                o.armAt   = atSum / wSum;
             }
         }
     }
@@ -1769,6 +1851,16 @@ ArmOut solveArmTurnOut(const Side&      sd,
                        const glm::vec3& pole,
                        const Limits&    lim,
                        const ArmOut&    o);
+ArmOut solveArmTurnBack(
+    const Side&      sd,
+    int              s,
+    const glm::vec3& S0,
+    const glm::quat& cq,
+    rigpose::Rigid   H,
+    const glm::vec3* prevElbow,
+    const glm::vec3& pole,
+    const Limits&    lim,
+    const ArmOut&    o);
 
 // An arm solved (solveArmOnce); vr_agarms_arm_clear: one whose upper arm is still in the torso however its elbow turns
 // (a straight arm by its side, a hand across the chest) has its wrist turned about the shoulder out of it, the hand
@@ -1802,7 +1894,7 @@ ArmOut solveArm(const Side&      sd,
         const float share = za::clamp(want, za::max(0.f, last - lim.retryStep), za::min(1.f, last + lim.retryStep));
         if (!in && share <= 0.f)
         {
-            return o;
+            return solveArmTurnBack(sd, s, S0, cq, H, prevElbow, pole, lim, o);
         }
         Limits l2     = lim;
         l2.skinCost   = true;
@@ -1813,13 +1905,13 @@ ArmOut solveArm(const Side&      sd,
         o3.retryShare = share;
         if (o3.armIn <= armClearSlack || o3.armAt < 0.5f)
         {
-            return o3;
+            return solveArmTurnBack(sd, s, S0, cq, H, prevElbow, pole, l2, o3);
         }
         return solveArmTurnOut(sd, s, S0, cq, H, prevElbow, pole, l2, o3);
     }
     if (!in)
     {
-        return o;
+        return solveArmTurnBack(sd, s, S0, cq, H, prevElbow, pole, lim, o);
     }
     return solveArmTurnOut(sd, s, S0, cq, H, prevElbow, pole, lim, o);
 }
@@ -1844,17 +1936,24 @@ ArmOut solveArmTurnOut(const Side&      sd,
     }
     // (rigauto1b: turned out only by what is in past the slack, not all of it: no 2-unit jump of the
     // hand as the skin crosses the slack)
-    const float     inBy = o.armIn - armClearSlack;
-    const float     turn = za::min(za::atan2(inBy, o.armAt), lim.clearMost * (pi / 180.f));
-    const glm::vec3 W2   = o.S + glm::angleAxis(turn, glm::normalize(axis)) * d;
-    rigpose::Rigid  H2   = o.H;
-    H2.rot               = H.rot;
-    H2.pos               = H.pos + (W2 - o.W);
-    ArmOut o2            = solveArmOnce(sd, s, S0, cq, H2, prevElbow, pole, lim);
-    o2.cleared           = glm::length(W2 - o.W);
+    const float inBy = o.armIn - armClearSlack;
+    float       turn = za::min(za::atan2(inBy, o.armAt), lim.clearMost * (pi / 180.f));
+    if (!(oldWaysBits & 8))
+    {
+        // (meleesmooth: from its last turn at most clearStep: clearRate)
+        turn = za::clamp(turn, lim.clearLast[s & 1] - lim.clearStep, lim.clearLast[s & 1] + lim.clearStep);
+    }
+    const glm::vec3 W2 = o.S + glm::angleAxis(turn, glm::normalize(axis)) * d;
+    rigpose::Rigid  H2 = o.H;
+    H2.rot             = H.rot;
+    H2.pos             = H.pos + (W2 - o.W);
+    ArmOut o2          = solveArmOnce(sd, s, S0, cq, H2, prevElbow, pole, lim);
+    o2.cleared         = glm::length(W2 - o.W);
     o2.miss += o2.cleared;
     o2.skinRetry  = o.skinRetry;
     o2.retryShare = o.retryShare;
+    o2.clearTurn  = turn;
+    o2.clearAxis  = glm::inverse(cq) * glm::normalize(axis);
     if (lim.debug >= 6.f && o2.cleared > 0.5f)
     {
         Con_Printf("agarms cleared: side %d by %.1f (its upper arm %.1f in the torso) S0 %.1f %.1f %.1f S %.1f %.1f %.1f W %.1f %.1f %.1f st %.3f\n",
@@ -1875,6 +1974,40 @@ ArmOut solveArmTurnOut(const Side&      sd,
     return o2;
 }
 
+
+// (meleesmooth) An arm `o` out of the torso now whose wrist was turned out of it last solve: the turn taken back at
+// clearRate (about its last axis), not dropped at once.
+ArmOut solveArmTurnBack(
+    const Side&      sd,
+    int              s,
+    const glm::vec3& S0,
+    const glm::quat& cq,
+    rigpose::Rigid   H,
+    const glm::vec3* prevElbow,
+    const glm::vec3& pole,
+    const Limits&    lim,
+    const ArmOut&    o)
+{
+    const float     turn = lim.clearLast[s & 1] - lim.clearStep;
+    const glm::vec3 ax   = cq * lim.clearAxis[s & 1];
+    if ((oldWaysBits & 8) || turn <= 1e-4f || glm::dot(ax, ax) < 0.25f)
+    {
+        return o;
+    }
+    const glm::vec3 d  = o.W - o.S;
+    const glm::vec3 W2 = o.S + glm::angleAxis(turn, glm::normalize(ax)) * d;
+    rigpose::Rigid  H2 = o.H;
+    H2.rot             = H.rot;
+    H2.pos             = H.pos + (W2 - o.W);
+    ArmOut o2          = solveArmOnce(sd, s, S0, cq, H2, prevElbow, pole, lim);
+    o2.cleared         = glm::length(W2 - o.W);
+    o2.miss += o2.cleared;
+    o2.skinRetry  = o.skinRetry;
+    o2.retryShare = o.retryShare;
+    o2.clearTurn  = turn;
+    o2.clearAxis  = lim.clearAxis[s & 1];
+    return o2;
+}
 
 [[nodiscard]] glm::quat nlerpQ(const glm::quat& a, glm::quat b, float f)
 {
@@ -2314,7 +2447,13 @@ bool solvePrepare(SolveJob& j)
     lim.wristMore             = m->wristMore;
     lim.maxStep = vr_agarms_elbow_rate.value > 0.f && dt > 0.f ? vr_agarms_elbow_rate.value * (pi / 180.f) * dt : 0.f;
     // (skinretry2: each arm's skin retry share last solve, and how far it may change this frame: vr_agarms_skin_retry_time)
-    lim.retryStep    = vr_agarms_skin_retry_time.value > 0.f ? za::max(dt, 0.f) / vr_agarms_skin_retry_time.value : 1.f;
+    lim.retryStep = vr_agarms_skin_retry_time.value > 0.f ? za::max(dt, 0.f) / vr_agarms_skin_retry_time.value : 1.f;
+    lim.clearStep = clearRate * za::max(dt, 0.f);
+    for (int s = 0; s < 2; s++)
+    {
+        lim.clearLast[s] = st->clearTurn[s];
+        lim.clearAxis[s] = st->clearAxis[s];
+    }
     lim.retryLast[0] = st->retryShare[0];
     lim.retryLast[1] = st->retryShare[1];
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
@@ -3138,6 +3277,8 @@ void solveCore(SolveJob& j)
         st->clav[s]          = arms[s].K;
         const glm::vec3 eNow = glm::inverse(C.rot) * (arms[s].elbow - arms[s].S);
         st->retryShare[s]    = arms[s].retryShare;
+        st->clearTurn[s]     = arms[s].clearTurn;
+        st->clearAxis[s]     = arms[s].clearAxis;
         st->elbow[s]         = eNow;
         st->haveElbow[s]     = true;
         st->drawnRel[s]      = compose(inverse(C), arms[s].H);
@@ -4164,6 +4305,16 @@ void qvr::agarms::hashMessage(const void* bytes, int n)
 {
     hashBytes(state.msgHash, bytes, n);
     state.msgN++;
+}
+
+void qvr::agarms::setOldWays(int bits)
+{
+    oldWaysBits = bits;
+}
+
+int qvr::agarms::oldWays()
+{
+    return oldWaysBits;
 }
 
 void qvr::agarms::resetModels()

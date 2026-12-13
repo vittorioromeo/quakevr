@@ -7,6 +7,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "quakedef.h"
+#include "vr_agarms.hpp"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_meleetell.hpp"
@@ -40,9 +41,9 @@ State st; // seat-shared: a debug log of the server's armed humanoids (one game,
 constexpr int         ajEnts    = 16;
 constexpr int         ajBins    = 64;    // the histogram's bins (0.05 units each: to 3.2)
 constexpr float       ajBin     = 0.05f; // units at 72 Hz
-constexpr float       ajRmsMost = 0.12f; // the test's bounds: the wrist's and the tip's change of step a frame, rms,
-constexpr float       ajP99Most = 0.45f; // ... 99 of 100 frames under this,
-constexpr float       ajMaxMost = 1.5f;  // ... none over this (units at 72 Hz, the humanoid's own space)
+constexpr float       ajRmsMost = 0.14f; // the test's bounds: the wrist's and the tip's change of step a frame, rms,
+constexpr float       ajP99Most = 0.60f; // ... 99 of 100 frames under this,
+constexpr float       ajMaxMost = 0.9f;  // ... none over this (units at 72 Hz, the humanoid's own space)
 constexpr const char* ajName    = "armjitter_test";
 
 struct ArmTrack
@@ -531,6 +532,17 @@ void init()
     Cmd_AddCommand("vr_unarmedtell_test", unarmedTest_f);
     Cmd_AddCommand("vr_armjitter_log", armLog_f);
     Cmd_AddCommand("vr_armjitter_test", armTest_f);
+    // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
+    // 4 the anchor, 8 the turn out's rate; 15 all; 0 as shipped). Not kept: a comparison's aid.
+    Cmd_AddCommand("vr_armjitter_old",
+                   []()
+    {
+        if (Cmd_Argc() >= 2)
+        {
+            agarms::setOldWays(Q_atoi(Cmd_Argv(1)));
+        }
+        Con_Printf("vr_armjitter_old %d\n", agarms::oldWays());
+    });
 }
 
 bool wantsArms()

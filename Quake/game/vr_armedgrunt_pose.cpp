@@ -6780,7 +6780,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	F (OFS_RETURN) = qbi::rint (qbi::min_ (1.0f, F (OFS_RETURN)) * 255.0f);
 	qc::WriteByte (G->cVR_OffHand, F (OFS_RETURN));
 	// VR_AGP_WriteVec(vr_agp_v);
-	qc::VR_AGP_WriteVec (G->vr_agp_v);
+	qc::VR_AGP_WriteShorts (G->vr_agp_v, 64.0f); // (meleesmooth: sixty-fourths, not WriteCoord's eighths)
 	// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_fw));
 	qc::VR_AGP_WriteDir (qc::VR_AGP_ToLocal (G->vr_agp_fw));
 	// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_up));
@@ -6806,7 +6806,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	F (OFS_RETURN) = qbi::rint (qbi::min_ (1.0f, F (OFS_RETURN)) * 255.0f);
 	qc::WriteByte (G->cVR_OffHand, F (OFS_RETURN));
 	// VR_AGP_WriteVec(vr_agp_vl);
-	qc::VR_AGP_WriteVec (G->vr_agp_vl);
+	qc::VR_AGP_WriteShorts (G->vr_agp_vl, 64.0f);
 	// if(vr_agp_flags & VR_AGP_LEFTWPN)
 	if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN) != 0.0f)
 	{
