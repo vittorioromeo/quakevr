@@ -8168,6 +8168,7 @@ not when held. Reproduced, measured, fixed in the sound file.
   loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
 - **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
   reach (625 units, the torch's own 333). The look of burning grass (another worker's).
+
 ## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
 
 His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
@@ -8327,3 +8328,37 @@ decided and measured.
   4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
      units out); a chest depth in the carry would need a measure the rigs do not give yet.
   5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
+
+## torchrope t2: the trunk's snap on a rope was the hips following the rope at once; eased (branch agent/torchrope, 2026-12-13)
+
+Seatsync's leftover: climbing a rope hand over hand, the drawn pelvis went down a unit and was back in two frames at
+each hand change (your own body and every copy of it).
+
+- **Measured play** (`vr_ropetrunk_test [log]`, Debug > Tests "Flat Rope Trunk Test"; -flatscreenmode, map vrropes,
+  seat_sync_test's rope): 160 frames of the climb, each part's height against the player's entity. Before: the pelvis
+  sinks 1.1 units over 14 frames, then +0.56 and +0.55 in two frames, two frames after the lower hand's hold moves up
+  the rope (9 times in 160 frames); the chest +0.19 a frame.
+- **Cause.** Not the arm. On a rope the trunk is turned about the neck so the hips come in to the rope at their own
+  height (`ropeHips`, ropes4), by the whole gap, the same frame. The lower hand holds the rope in towards the body; when
+  it lets go (flat: its hold jumps 28 units up, past the other's) the rope under the upper hand swings back out, 2.9
+  units at the hips' height in two frames (the log's "way in ... measured": 12.93, 14.38, 15.82), and the trunk went
+  with it. The feet round the rope had the same fault and were eased for it (ropes14, `vr_rope_leg_smooth`).
+- **Fix** (`vr_avatar_climb.cpp`): the gap `ropeHips` measures is noted (`Climbing::hipsGapRaw`) and eased once a frame
+  in `updateClimbing` exactly as the feet are (within about `vr_rope_leg_smooth` seconds, 0.25: a time constant of 6
+  frames); the trunk's solve uses the eased one from the next frame on, the first frame's as measured. Per body
+  (`Climbing` goes with each player's copy), in VR too. The hands are not in it: their holds and reach are untouched.
+- **After:** the pelvis at most 0.11 units a frame against the player (0.58 before; 0.68 with `vr_rope_leg_smooth 0`,
+  which is the old behaviour), 0.66 within a hand's cycle (1.61); the chest 0.04 (0.22). A hand that lets go is on its
+  new hold in 6 frames, before and after; a resting wrist moves 1.25 units against its hold. seat_sync_test rope: his own
+  body's most uneven step 0.44 off its mean (0.99; the server's own is 0.30), 2/0.
+- **Left as it is:** the shoulders' middle moves up to 0.47 a frame, 1.0 within a cycle: a shoulder goes down with its
+  stretched lower arm and up with the reach (the arm's solve, "the shoulder reaches first"); the same before and after.
+  Easing it would be easing the arm.
+- **Tests:** `vr_ropetrunk_test` 6/0 (5/1 with the easing off): the pelvis and chest at most 0.25 a frame and 0.8 a cycle
+  against the player, the shoulders 0.6 and 1.2, a hand on its new hold within 8 frames, a resting wrist within 1.5.
+- **The climb's speed, 1.4 to 0.98 units a frame:** `vr_flat_rope_climb_speed` 100 to 70 units a second (70 / 72 =
+  0.97), commit 0cf0d414a2 of 2026-12-01 22:52, "tunables: promote his values (stomp, ropes, kick radius)": his own
+  tuned value made the default. Deliberate; nothing changed.
+- Two files lacked an include their unity group had given them (`vr_climbdrawn.cpp`: vr_api_host.h; `vr_avatar_
+  stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
+- **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
