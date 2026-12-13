@@ -8,6 +8,7 @@
 #include <glm/gtc/constants.hpp>
 #include "mathlib.h"
 #include "client.h"
+#include "console.h"
 #include "render.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -17,6 +18,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "tunables/vr_tunables_drill.hpp"
 #include "vr_ambient.hpp"
@@ -134,6 +136,9 @@ struct Grind
     bool      pit{false};
     bool      pitNone{false}; // ... the spot took none (not asked again till the spot changes)
     float     pitSpin{0.f};
+    // vr_debug_chainsaw 2: what the drawn bit's spot did this frame (the pit's why), said when it changes
+    const char* why{nullptr};
+    int         whyFrames{0};
 };
 
 struct DrillHands
@@ -155,6 +160,43 @@ lightcache_t         lightCache;                 // seat-shared: the grinds' pla
 za::U32              chunkSeed = 0x9E3779B9u;    // seat-shared: the chunks' tumbles
 
 constexpr float pitAfter = 0.06f; // seconds a spot is held before its pit is laid
+
+// vr_debug_chainsaw 2: a `drillfx_why:` line each time what a drawn bit's spot does changes -- the drawn bit's
+// contact (its line's fraction, whether its back is in the wall), the server's bore flag, the strain, the pit.
+void noteWhy(Grind& s, const Grinder& g, const char* what, const trace_t* tr, const float depth)
+{
+    if (vr_debug_chainsaw.value < 2.f)
+    {
+        return;
+    }
+    if (what == s.why)
+    {
+        s.whyFrames++;
+        return;
+    }
+    Con_Printf(
+        "drillfx_why: %.3f drill %d: %s (before: %s, %d frames); flags %d, line frac %.3f%s, tip %.1f past the "
+        "face, spot %.1f %.1f %.1f, held %.2f, strain %.2f, pit %s\n",
+        cl.time,
+        g.key,
+        what,
+        s.why ? s.why : "-",
+        s.whyFrames,
+        g.flags,
+        tr ? tr->fraction : -1.f,
+        tr && tr->startsolid ? " startsolid" : "",
+        depth,
+        s.holdAt.x,
+        s.holdAt.y,
+        s.holdAt.z,
+        s.held,
+        s.strain,
+        s.pit       ? "laid"
+        : s.pitNone ? "refused"
+                    : "none");
+    s.why       = what;
+    s.whyFrames = 1;
+}
 
 // drilldecal s1: the pit's drill, the same in every local view (a player's entity and hand).
 [[nodiscard]] int pitKey(const Grinder& g)
@@ -180,16 +222,17 @@ void endPit(Grind& s, const Grinder& g)
 // The spot's pit as the hold stands (his words: "a continuously growing and rotating jagged parallax decal ... without
 // actually making the carving until it's time to"): from Pit: First Bite of its size to the whole of it as the strain
 // goes 0 to 1, turning; the whole of it fits the hole's mouth (the bore's radius), so the hole takes its place.
-void holdPit(Grind& s, const Grinder& g, const float dt)
+const char* holdPit(Grind& s, const Grinder& g, const float dt)
 {
     if (!vr_drill_pit.value)
     {
         endPit(s, g);
-        return;
+        return "Drilling Wear off";
     }
     if (!s.pit && (s.held < pitAfter || s.pitNone))
     {
-        return; // (a bit sweeping over a wall, a ragged hole's bottom: no trail of specks, no grid made for each)
+        // (a bit sweeping over a wall, a ragged hole's bottom: no trail of specks, no grid made for each)
+        return s.pitNone ? "the spot takes no mark" : "the spot not held long enough yet";
     }
     const float from = za::clamp(vr_drill_pit_from.value, 0.05f, 1.f);
     s.pitSpin        = glm::mod(s.pitSpin + dt * vr_drill_pit_spin.value * 6.2831853f, 6.2831853f);
@@ -208,6 +251,7 @@ void holdPit(Grind& s, const Grinder& g, const float dt)
     {
         counts.pitAt[0] = s.holdAt.x, counts.pitAt[1] = s.holdAt.y, counts.pitAt[2] = s.holdAt.z;
     }
+    return laid ? "the pit laid" : "the spot takes no mark";
 }
 
 [[nodiscard]] bool fxOn()
@@ -593,6 +637,13 @@ int grind(const Grinder& g, bool grinding, float dt)
     };
     if (!grinding || !fxOn() || len < 0.01f)
     {
+        noteWhy(s,
+                g,
+                !grinding ? "not grinding (no bore flag)"
+                : !fxOn() ? "the drill's effects off"
+                          : "no bit",
+                nullptr,
+                0.f);
         if (cl.time < s.workTime || cl.time - s.workTime > holdLatch)
         {
             endPit(s, g);
@@ -666,6 +717,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     const bool  gives = geomod::enabled() && need > 0.f && (tr.startsolid || tr.fraction < 1.f);
     if (!gives)
     {
+        noteWhy(s, g, "a wall that never gives, or none met", &tr, depth);
         endPit(s, g);
         s.hasHold = false;
         s.held = s.strain = 0.f;
@@ -688,7 +740,12 @@ int grind(const Grinder& g, bool grinding, float dt)
         s.strain = za::clamp(s.held / need, 0.f, 1.f);
         if (tr.fraction < 1.f && !tr.startsolid)
         {
-            holdPit(s, g, dt); // (the face met from outside it: its place and normal are the wall's)
+            // (the face met from outside it: its place and normal are the wall's)
+            noteWhy(s, g, holdPit(s, g, dt), &tr, depth);
+        }
+        else
+        {
+            noteWhy(s, g, "the bit's line starts in the wall: no face met from outside", &tr, depth);
         }
         const float from  = za::max(0.f, vr_drill_hold_fx_from.value);
         gain              = from + (za::max(0.f, vr_drill_hold_fx_to.value) - from) * s.strain;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold|through ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold|through|flatpit ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -51,7 +51,7 @@ FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
 BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim arms pvp hold through}; do
+for mode in ${@:-vr flat save aim arms pvp hold through flatpit}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -129,6 +129,24 @@ for mode in ${@:-vr flat save aim arms pvp hold through}; do
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT|vr_waitprint" -Timeout 600 >"$LOG" 2>&1
 		grep -a -E "^drill_through: [a-z0-9]|vr_waitprint: timed" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-260
 		names="through"
+		;;
+	flatpit)
+		# drillfloor (-flatscreenmode, the real drill, a solid player; never setpos: it turns noclip on): in the
+		# destruction yard walked up to the stone wall with the trigger held and on into it: the pit under the bit held
+		# and part grown before the wall gives (the eye's picture then), gone with the hole after the stone's 0.5 s; in
+		# e1m1 stood on the open floor looking straight down (88), the trigger held: the floor's pit laid, gone with its
+		# hole. (88, not the aim mode's 70: at 70 the arms' reach -- vr_drill_flat_arm -- leaves the bit 3 units above an
+		# open floor, nothing bored: ROUND28 "drillfloor f2", open.)
+		# Shots: scratch/drill_flatpit.png (the wall's pit part grown; the hole; the floor's hole).
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;vr_geomod 1;vr_geomod_protect 0;map vrdestruct;wait30;$GIVE;$T held"
+		S="$S;$T flataim at -560 560 24 -90 0;wait30;$T flataim stand 56;wait45;$T hold reset;+attack;wait20;+forward;wait48"
+		S="$S;$T hold none;screenshot;wait60;$T hold gave 0.5;screenshot;-forward;-attack;wait40"
+		S="$S;map e1m1;wait15;$GIVE;$T flataim look 88;wait45;$T hold reset;+attack;wait150;$T hold pitgone;screenshot;-attack;wait20"
+		S="$S;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
+			-Timeout 300 -Out "drill_flatpit.png" >"$LOG" 2>&1
+		grep -a -E "^drill_hold: [a-z]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-200
+		names="held hold"
 		;;
 	pvp)
 		# drillburn s1 (-flatscreenmode, splitscreen co-op, e1m1): a second seat joins; stood on the bit, the drill's

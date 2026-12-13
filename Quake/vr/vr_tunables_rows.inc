@@ -4025,7 +4025,7 @@ QVR_TUNABLE_SLIDER(vr_drill_hold_wood, "Hold: Wood", 0.0f, 3.0f, 0.05f, "%.2f s"
 QVR_TUNABLE_SLIDER(vr_drill_hold_stone, "Hold: Stone", 0.0f, 3.0f, 0.05f, "%.2f s", 0.0f, 10.0f, "Seconds the bit is held on a spot of stone, brick or rock before it gives. (vr_drill_hold_stone)")
 QVR_TUNABLE_SLIDER(vr_drill_hold_metal, "Hold: Metal", 0.0f, 3.0f, 0.05f, "%.2f s", 0.0f, 10.0f, "Seconds the bit is held on a spot of metal before it gives. (vr_drill_hold_metal)")
 QVR_TUNABLE_SLIDER(vr_drill_hold_tolerance, "Hold: Wander", 0.0f, 12.0f, 0.5f, "%.1f units", 0.0f, 48.0f, "Units the bit may wander on the wall and keep its progress (a shaking hand); past it the spot starts over. (vr_drill_hold_tolerance)")
-QVR_TUNABLE_SLIDER(vr_drill_pit_size, "Pit: Size", 0.1f, 1.0f, 0.05f, "%.2f", 0.1f, 1.0f, "The drill's pit's mark across, over the hole's mouth (twice the bore's radius): whole, it fits inside the hole that takes its place. (vr_drill_pit_size)")
+QVR_TUNABLE_SLIDER(vr_drill_pit_size, "Pit: Size", 0.1f, 1.0f, 0.05f, "%.2f", 0.1f, 1.0f, "The drill's pit's mark across, over the hole's mouth (twice the bore's radius): whole (1), it is as wide as the hole that takes its place. (vr_drill_pit_size)")
 QVR_TUNABLE_SLIDER(vr_drill_pit_depth, "Pit: Depth", 0.0f, 6.0f, 0.25f, "%.2f units", 0.0f, 12.0f, "The pit's depth just before the wall gives. (vr_drill_pit_depth)")
 QVR_TUNABLE_SLIDER(vr_drill_pit_from, "Pit: First Bite", 0.05f, 1.0f, 0.05f, "%.2f", 0.05f, 1.0f, "The part of its size and depth the pit has as the bit first bites. (vr_drill_pit_from)")
 QVR_TUNABLE_SLIDER(vr_drill_pit_spin, "Pit: Turns a Second", 0.0f, 4.0f, 0.1f, "%.1f", -8.0f, 8.0f, "Turns a second of the pit's ragged edge while the bit is held on it. (vr_drill_pit_spin)")

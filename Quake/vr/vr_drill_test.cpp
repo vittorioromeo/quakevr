@@ -1394,6 +1394,17 @@ QVR_DEBUG_CMD void test_f()
             ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
             t.check(true, name, "the measure reset");
         }
+        else if (!strcmp(arg, "at"))
+        {
+            // `flataim at <x> <y> <z> <yaw> <pitch>`: the player put there looking that way, solid as he was (setpos
+            // turns noclip on: a player walked through the walls he was to bore).
+            if (t.check(Cmd_Argc() > 7, name, "a place and a view"))
+            {
+                const auto num = [](int i) { return static_cast<float>(Q_atof(Cmd_Argv(i))); };
+                placePlayer(p, glm::vec3{num(3), num(4), num(5)}, num(6), num(7));
+                ds.flatGripSeen = false;
+            }
+        }
         else if (!strcmp(arg, "look"))
         {
             placePlayer(p,
@@ -1675,6 +1686,13 @@ QVR_DEBUG_CMD void test_f()
                         "the pit part grown");
                 t.check(f.pitGone == 0, name, "no pit gone yet");
             }
+        }
+        else if (!strcmp(arg, "pitgone"))
+        {
+            // (drillfloor, flat play's real drill: whatever the material's time, a hole since the reset and its pit)
+            t.check(s.carves > dts.holdStats.carves, name, "the wall gave");
+            t.check(f.pitFrames > 0, name, "a pit lay under the bit first");
+            t.check(f.pitGone >= 1, name, "the pit gone with the wall's face (the hole in its place)");
         }
         else if (!strcmp(arg, "lost"))
         {
