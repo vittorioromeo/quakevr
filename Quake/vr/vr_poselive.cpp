@@ -770,7 +770,7 @@ void qcKey(int ent, float arg)
     u.w           = a - static_cast<float>(u.code);
     u.w           = u.w >= 0.985f ? 1.f : u.w; // (QC sends 0.99 at most: a code past 2^16 has 1/128 steps)
     u.mirror      = arg < 0.f;
-    u.key         = agpose::value(u.code);
+    (void)agpose::engineKey(u.code, u.key); // (as the game added it: rigsplit, a one-handed Ready without its guard)
 }
 
 bool recording(int ent)
@@ -852,9 +852,10 @@ bool delta(const Frame& f, agpose::Key& out)
     float most = 0.f;
     for (int i = 0; i < f.uses; i++)
     {
-        const KeyUse&     u   = f.use[i];
-        const agpose::Key now = agpose::value(u.code);
-        agpose::Key       d;
+        const KeyUse& u = f.use[i];
+        agpose::Key   now;
+        (void)agpose::engineKey(u.code, now); // (the game's own sums: the keys as it adds them)
+        agpose::Key d;
         for (int p = 0; p < agpose::NumParts; p++)
         {
             d.v[p] = now.v[p] - u.key.v[p];
