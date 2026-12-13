@@ -1000,6 +1000,15 @@ void handsUpdate()
 
     rig().state.playerOrigin = {player.origin[0], player.origin[1], player.origin[2]};
 
+    // The poses' own clock (vr_move.hpp: the melee and the legs' sweep measure a blow over these times when the client
+    // sends them). A headset's poses carry the tracking's sample time; the flat game's are made from the view at the
+    // client's clock, so they carry that instead of nothing - and a pose that carries nothing reads as no news, which
+    // is what a flatscreen fist's blows were up against (QC vr_melee.qc VR_Melee_Track, vr_legsweep.cpp).
+    // Set before the hands are placed: the weight's spring and its wrenches (weight::spring, placed with them) step on
+    // this frame's poses' time, not the frame before's (set after them, each pose's move was measured over the step
+    // before its own: uneven frames read a steady hand as one speeding up and jumping).
+    rig().state.poseTime = vrActive() ? t.time : vr_gametime;
+
     // Stair steps: the origin rises at once, so ease the body (head, eyes, hands) up after it,
     // as V_CalcRefdef does for the flat view (80 units/s, at most 12 behind).
     easeStairs(player);
@@ -1056,12 +1065,7 @@ void handsUpdate()
     QVR_TRACY_CALL("hands: body hotspots", body::updateHotspots(rig().state));
     QVR_TRACY_CALL("hands: twohand hotspots", twohand::updateHotspots(rig().state)); // a carried gun's handle
 
-    // The poses' own clock (vr_move.hpp: the melee and the legs' sweep measure a blow over these times when the client
-    // sends them). A headset's poses carry the tracking's sample time; the flat game's are made from the view at the
-    // client's clock, so they carry that instead of nothing - and a pose that carries nothing reads as no news, which
-    // is what a flatscreen fist's blows were up against (QC vr_melee.qc VR_Melee_Track, vr_legsweep.cpp).
-    rig().state.poseTime = vrActive() ? t.time : vr_gametime;
-    rig().state.valid    = true;
+    rig().state.valid = true;
 
     // Body drift's log (vr_debug_body_error): marked where the body is when turned on.
     logBodyDrift();
