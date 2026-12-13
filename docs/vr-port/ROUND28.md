@@ -11512,3 +11512,40 @@ Follows "small1213b" above. One commit each.
      0.6, 11/1, 14/0, 14/0. raggrab_test `slip`, `slipfar`: 2 passed, 0 failed.
    - **For him to decide:** whether monsters should also leave bodies and dropped things alone while every player has
      notarget on (a mapper flying about). Left as it is: it changes what the cheat means and no player is targeted.
+2. **mp melee/blade, blows lost between two players: the mock's timing (a starved game), not a blow lost by the game;
+   one line not explained.** Read from the lost runs' logs, then made on purpose.
+   - **"the swing lands on him empty-handed: damage None"** (foeshove_mp posebake melee 14): the attacker's game ran
+     11 frames of 63-351 ms on end through the swing (3 to 8 frames a second). The server heard the blow ("melee
+     swish: blow, 1.37 of its landing speed") and made no contact. New test aid `vr_mock_stall <seconds> <ms> ...`
+     (vr_backend_mock.cpp: the game sleeps so many ms in each frame once a played motion is that far in) and
+     `MP_SWING_STALL` in mp_test.py's `swing`: the lost run's frames replayed in every swing of `blade`
+     ("0.40 253 132 183 141 351 225 63 106 110 218 123") lose 5 swings of 9 ("damage None", no dirparry line) and the
+     others read "damage 2.75", strength 4.58: the very numbers of "B's swing at 30 ms jitter lands as without"
+     failing in posebake melee 4. The server's trace (`MP_SWING_TRACE`): six poses for the whole swing, 25 cm and 29
+     degrees apart; the blade touches the other at three of them moving along him ("along -0.14, 0.04, 0.22"; the
+     swing that lands: 0.37) and stands still between them ("grip 0.0 far 0.0": no new pose in those ticks). Held up
+     67 and 101 ms in mid-swing ("0.45 67 101"): 7 swings of 7 land, 21 passed, 0 failed. A real game at 3 to 8
+     frames a second loses the blow too ("pvphits" above, "Left as it is").
+   - **"his sword stays with his hand through the swing"** (docroll blade 5 and foeshove_clear read: both "0.3 cm, 0
+     deg off"; posebake melee 21 and docroll melee 22, the same check, not read): "weight: main put back in the hand
+     (the hand jumped; 0.3 cm, 0 deg off; the hand 112.34 m/s)": a sword at rest in a hand at 112 m/s, right after "a
+     frame of 213 ms", the play already begun. It is the ready pose's own jump: the
+     test puts the hand back at the swing's start with the sword in it (from where the swing before was stopped), a
+     real jump and rightly put back, 0.4 s before the blow; held up, the attacker's game ran the pose, the log's
+     switch and the play in one frame (B.inbox: the three in a row), so the line fell inside the swing's window. Read
+     from the logs; not made on purpose.
+   - **Fixed in the test** (`swing`, `swing_once`): the weight log goes on only once the attacker's game has run the
+     ready pose (it answers an echo sent after it); a swing with a frame over `SWING_STARVED_MS` (120) in it is played
+     again, at most `SWING_TRIES` (3) in all, whatever it dealt, the last one standing, each replay noted. No check
+     changed. Proof the replay hides nothing: every swing's first play starved (`MP_SWING_STALL_FIRST`): 7 played
+     again, 21 passed, 0 failed; every play starved: 16 played again, 15 passed, 7 failed.
+   - **Not explained: "his crowbar held level along its way does not parry it: guard None; dirparry None; damage
+     None"** (foeshove_clear mp_melee): its attacker was held up only 67 and 101 ms, which on purpose lands 7 of 7;
+     the server shows two swishes in that swing (1.55 and 2.31 of the landing speed: a motion begun twice, a speed read
+     over too short a step) and no contact. The server's and the defender's own hold-ups are not logged; not
+     reproduced. **Not looked at: "A's guard parries B's punch"** (the punch's play is not `swing`'s; its run had the
+     2.75 swing above, so the same starved game is likely, not shown).
+3-5. Rig Studio swing/stretch, ragimpact/ragtest/stagger, the Problems row: not started (the budget ended).
+
+Scripts (scratch/): `small1213c_mp.sh` (mp_test.py N times), `small1213c_fps.sh` and `small1213c_first.sh` (blade with
+the attacker's game held up on purpose), `small1213c_swinglog.py` (a server log's melee lines).

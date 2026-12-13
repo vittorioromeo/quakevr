@@ -9073,10 +9073,40 @@ def give_until(s, srv, inst, ent, pose, impulse, wid):
     weapon_until(s, srv, ent, wid)
 
 
+# (small1213c) A swing made by a starved game is not the swing: with the attacker's game held up as in a lost run
+# (`vr_mock_stall 0.40 253 132 183 141 351 225 63 106 110 218 123`: 3 to 8 frames a second, MP_SWING_STALL) the server
+# has six poses of the whole swing and 5 swings of 9 deal nothing ("damage None", no dirparry line; where one lands,
+# "damage 2.75", strength 4.58: the lost runs' own numbers); held up 67 and 101 ms in mid-swing, 7 of 7 land. So a
+# swing with a frame over SWING_STARVED_MS in it is played again, at most SWING_TRIES times in all, whatever it dealt;
+# the last one stands. A real game that slow loses the blow too (ROUND28 "pvphits", "Left as it is").
+SWING_STARVED_MS = 120
+SWING_TRIES = 3
+
+
 def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     """`att`'s sword swung level across `dfd` (face to face): `guard` None (his hands empty), "level" (his crowbar held
     across: the guard's pose, along the blade's way) or "upright" (across its way: the directional parry's) -> (the
-    damage dealt or None, the server's dirparry line or None, its guard parry line or None)."""
+    damage dealt or None, the server's dirparry line or None, its guard parry line or None). Played again while his
+    game was starved in it (SWING_STARVED_MS)."""
+    for attempt in range(1, SWING_TRIES + 1):
+        dmg, drp, grd, back, late = swing_once(s, srv, att, dfd, ea, ed, guard, attempt)
+        if late:  # (his game held up by the machine's load: the mock plays the motion late, whole)
+            s.note("%s: %s's game was held up %d times during the swing (%s)" % (label, att.name, len(late), "; ".join(late[:3])))
+        worst = max([int(m.group(1)) for m in (re.search(r"a frame of (\d+) ms", l) for l in late) if m] or [0])
+        if worst <= SWING_STARVED_MS or attempt == SWING_TRIES:
+            break
+        s.note("%s, %s: played again (try %d of %d): %s's game was starved in it (a frame of %d ms, over %d); it dealt %s" % (
+            label, guard or "empty-handed", attempt + 1, SWING_TRIES, att.name, worst, SWING_STARVED_MS, dmg))
+    s.check("%s, %s: his sword stays with his hand through the swing (never put back in it: no jump read into the blow)"
+            % (label, guard or "empty-handed"), not back, "; ".join(back[:2]) or "never put back")
+    s.note("%s, %s: damage %s (its strength, the zone's multiplier taken out: %s); %s" % (
+        label, guard or "empty-handed", dmg, swing.strength, drp or "no dirparry line"))
+    return dmg, drp, grd
+
+
+def swing_once(s, srv, att, dfd, ea, ed, guard, attempt=1):
+    """One play of swing()'s swing -> (the damage or None, the dirparry line or None, the guard parry line or None, his
+    game's "weight: main put back in the hand" lines in it, its "vr_mock_play: a frame of" lines in it)."""
     face_off(s, srv, att, dfd, ea, ed)
     for inst in (att, dfd):
         inst.cmd("give h 100")
@@ -9089,6 +9119,14 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     # (a weapon just let go of, still falling between them, is struck by the swing: a blow on a thrown weapon and none
     # on the other, 1 run of 3)
     settled(srv, (ea, ed))
+    # (small1213c) His game has taken the ready pose before its weight log is on. The hand is put there from where the
+    # swing before left it (a jump of the hand with the sword in it: put back in it, rightly, 0.4 s before the blow);
+    # held up 213 ms, his game ran that pose, the log's switch and the play in one frame and the line read as a jump
+    # in the swing ("the hand jumped; 0.3 cm, 0 deg off; the hand 112.34 m/s": a sword at rest in a hand at 112 m/s).
+    swing.n = getattr(swing, "n", 0) + 1
+    ready = att.mark()
+    att.cmd("wait; echo swing_ready_%d" % swing.n)
+    att.wait(r"^swing_ready_%d" % swing.n, 20, ready, "%s's game at the ready pose" % att.name)
     since = srv.mark()
     if os.environ.get("MP_SWING_TRACE"):  # (the server's melee trace of each tick: "melee trace:", "melee debug:")
         srv.cmd("developer 3")
@@ -9098,6 +9136,10 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     # loaded machine, before the spring stepped on the poses' own clock).
     att.cmd("vr_debug_weight 1")
     att_since = att.mark()
+    # (small1213c: his game held up on purpose, "<seconds into the play> <ms> ...": a starved game's frames at a known
+    # moment; with MP_SWING_STALL_FIRST in each swing's first play only)
+    if os.environ.get("MP_SWING_STALL") and (attempt == 1 or not os.environ.get("MP_SWING_STALL_FIRST")):
+        att.cmd("vr_mock_stall %s" % os.environ["MP_SWING_STALL"])
     play(s, att, "swing", SWING_PLAY)
     got = wait_quietly(srv, r"damage: player [-\d.]+ by a melee blow .*health", 4 if guard == "upright" else 15, since,
                        "%s's swing landing" % att.name)
@@ -9113,14 +9155,7 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     played = [l.strip() for l in att.lines[att_since:]]
     back = [l for l in played if l.startswith("weight: main put back in the hand")]
     late = [l for l in played if l.startswith("vr_mock_play: a frame of")]
-    if late:  # (his game held up by the machine's load: the mock plays the motion late, whole)
-        s.note("%s: %s's game was held up %d times during the swing (%s)" % (label, att.name, len(late), "; ".join(late[:3])))
-    s.check("%s, %s: his sword stays with his hand through the swing (never put back in it: no jump read into the blow)"
-            % (label, guard or "empty-handed"), not back, "; ".join(back[:2]) or "never put back")
-    drp = drp[1].strip() if drp else None
-    s.note("%s, %s: damage %s (its strength, the zone's multiplier taken out: %s); %s" % (
-        label, guard or "empty-handed", dmg, swing.strength, drp or "no dirparry line"))
-    return dmg, drp, (grd[1].strip() if grd else None)
+    return dmg, (drp[1].strip() if drp else None), (grd[1].strip() if grd else None), back, late
 
 
 def buffer_ticks(srv, ent):

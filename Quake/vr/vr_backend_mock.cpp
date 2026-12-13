@@ -329,6 +329,48 @@ void mockClockFrame()
     }
 }
 
+// vr_mock_stall <seconds> <ms> [<ms> ...]: a held-up game made on purpose (the multiplayer tests' starved client, at a
+// known moment): once the motion being played (vr_mock_play) is `seconds` in, the game sleeps so many ms in each of
+// its next frames, one a frame. No arguments: none.
+struct MockStall
+{
+    double          at{-1.0}; // seconds into the play; < 0: none
+    za::Vector<int> ms;       // each frame's sleep
+    za::SizeT       next{0};
+};
+MockStall mockStall; // seat-shared: the one game's frames (as the mock's clock)
+
+void mockStall_f()
+{
+    mockStall.at = -1.0;
+    mockStall.ms.clear();
+    mockStall.next = 0;
+    if (Cmd_Argc() < 3)
+    {
+        return;
+    }
+    mockStall.at = static_cast<double>(Q_atof(Cmd_Argv(1)));
+    for (int i = 2; i < Cmd_Argc(); i++)
+    {
+        mockStall.ms.pushBack(za::clamp(Q_atoi(Cmd_Argv(i)), 0, 1000));
+    }
+}
+
+// A frame's poses sampled: its stall, if one is due (the next frame's clock sees it).
+void mockStallFrame()
+{
+    if (mockStall.at < 0.0 || playStart < 0.0 || mockNow() - playStart < mockStall.at)
+    {
+        return;
+    }
+    if (mockStall.next >= mockStall.ms.size())
+    {
+        mockStall.at = -1.0;
+        return;
+    }
+    Sys_Sleep(static_cast<unsigned long>(mockStall.ms[mockStall.next++]));
+}
+
 void mockPlay_f()
 {
     for (auto& keys : playKeys)
@@ -2196,6 +2238,7 @@ public:
         glm::vec3 playVel[HAND_COUNT + 1], playAngVel[HAND_COUNT + 1];
         bool      played[HAND_COUNT + 1]{};
         playFrame(mockNow(), playVel, playAngVel, played);
+        mockStallFrame();
         aimFrame();
         walkFrame();
         followFrame();
@@ -2593,6 +2636,7 @@ void registerMockCommands()
     Cmd_AddCommand("vr_mock_camera", mockCamera_f);
     Cmd_AddCommand("vr_mock_fingers", mockFingers_f);
     Cmd_AddCommand("vr_mock_play", mockPlay_f);
+    Cmd_AddCommand("vr_mock_stall", mockStall_f);
 }
 
 void resetMockState()
