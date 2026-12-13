@@ -2045,12 +2045,6 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     s.standingHeight = za::clamp(a.body.standingHeight, 0.f, calFields[calHeight].hi / 1000.f);
     s.leanHold       = a.body.leanHold;
     s.crouchRatio    = s.headHeight > 0.f ? za::clamp(who.eyeHeight / s.headHeight - 1.f, 0.f, 1.f) : 0.f;
-    if (developer.value == 3.f && host_framecount % 8 == 0) // DBG seatfails
-    {
-        Con_Printf("ao_seat_test: DBG setupBody seat %d ent %d cal %d flat %d eyeHeight %.3f m2u %.2f headHeight %.3f standing %.3f head.z %.1f origin.z %.1f shown %d calFlat %d calH %d calScale %d\n",
-                   seat::current().index, e, c ? 1 : 0, a.flat ? 1 : 0, who.eyeHeight, who.metresToUnits, s.headHeight,
-                   s.standingHeight, s.head.z, origin.z, b.shown ? 1 : 0, c ? c->v[calFlatHeight] : -1, c ? c->v[calHeight] : -1, c ? c->v[calScale] : -1);
-    }
     avatar::HandPose poses[2];
     if (b.shown)
     {
@@ -2375,7 +2369,6 @@ void avatarcal_f()
         return;
     }
     const int slot = static_cast<int>(host_client - svs.clients);
-    if (developer.value == 3.f) Con_Printf("ao_seat_test: DBG cal server got slot %d argc %d (want %d) frame %d sends %d\n", slot, Cmd_Argc(), 2 + numCalFields, host_framecount, serverSendsCal() ? 1 : 0); // DBG seatfails
     if (slot < 0 || slot >= MAX_SCOREBOARD || Cmd_Argc() != 2 + numCalFields || Q_atoi(Cmd_Argv(1)) != calCommandVersion)
     {
         return;
@@ -2583,10 +2576,8 @@ void sendCalibration()
     }
     if (n <= 0 || n >= static_cast<int>(sizeof(text)) || !qvr::client::roomForCommand(n))
     {
-        if (developer.value == 3.f && host_framecount % 8 == 0) Con_Printf("ao_seat_test: DBG cal seat %d NOT sent: n %d cursize %d max %d\n", seat::current().index, n, cls.message.cursize, cls.message.maxsize); // DBG seatfails
         return; // (no room: the next frame)
     }
-    if (developer.value == 3.f) Con_Printf("ao_seat_test: DBG cal seat %d sent: n %d frame %d\n", seat::current().index, n, host_framecount); // DBG seatfails
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
     mine.lastSent = c;
@@ -2607,7 +2598,6 @@ void parseCalibration()
         }
     }
     const int ent = slot + 1;
-    if (developer.value == 3.f) Con_Printf("ao_seat_test: DBG cal parsed by seat %d: ent %d has %d frame %d\n", seat::current().index, ent, has ? 1 : 0, host_framecount); // DBG seatfails
     if (ent > 0 && ent <= MAX_SCOREBOARD)
     {
         cal.of[ent]  = c;

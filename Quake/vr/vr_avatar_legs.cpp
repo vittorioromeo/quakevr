@@ -5,9 +5,6 @@
 #include "vr_trace.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include "console.h" // DBG seatfails
-#include "host.h" // DBG seatfails
-#include "cvar.h" // DBG seatfails
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -739,13 +736,6 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     else
     {
         gait.terrainDrop -= gait.terrainDrop * (1.f - za::exp(-8.f * dt));
-    }
-    if (developer.value == 3.f && host_framecount % 16 == 0) // DBG seatfails
-    {
-        Con_Printf("ao_seat_test: DBG gait other %d ground %d special %d footFloorZ %.2f smooth %.2f centre %.2f (%d, hit %d nz %.2f) feet %.2f (%d) %.2f (%d) drop %.2f landDip %.2f (target %.2f) amount %.2f wasAir %d\n",
-                   posingOther() ? 1 : 0, ground ? 1 : 0, inSpecial ? 1 : 0, b.footFloorZ, gait.smoothFloorZ, gait.centerGroundZ, gait.centerGroundValid ? 1 : 0,
-                   centerHit.valid ? 1 : 0, centerHit.normal.z, gait.feet[0].groundZ, gait.feet[0].groundValid ? 1 : 0,
-                   gait.feet[1].groundZ, gait.feet[1].groundValid ? 1 : 0, gait.terrainDrop, gait.landDip, gait.landDipTarget, gait.amount, gait.wasAirborne ? 1 : 0);
     }
     // (vrbody) On a slope, not a stair step's level tread: there groundDrop gives a headset's trunk a little.
     gait.onSlope += ((ground && centerHit.valid && centerHit.normal.z <= 0.96f ? 1.f : 0.f) - gait.onSlope) *

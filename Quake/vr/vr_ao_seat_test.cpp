@@ -41,7 +41,6 @@
 #include "vr_agarmor.hpp"
 #include "vr_ao.hpp"
 #include "vr_api_render.h"
-#include "vr_avatar.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 
@@ -407,29 +406,6 @@ void checkCopy(const int s)
         groups += shapes > 1 && occ[i].group != group ? 1 : 0;
         group = occ[i].group;
         low   = za::min(low, occ[i].low);
-        Con_Printf("ao_seat_test: DBG shape %d low %.1f\n", shapes, static_cast<double>(occ[i].low));
-    }
-    {
-        avatar::Skeleton sk;
-        if (mpavatar::drawnSkeleton(other, sk))
-        {
-            Con_Printf("ao_seat_test: DBG copy of ent %d: body ent z %.1f, cl ent z %.1f, sv z %.1f onground %d, head %.1f pelvis %.1f hip %.1f knee %.1f/%.1f ankle %.1f/%.1f sole %.1f m2w %.3f legs %d\n",
-                       other,
-                       body ? static_cast<double>(body->origin[2]) : 0.0,
-                       static_cast<double>(cl_entities[other].origin[2]),
-                       static_cast<double>(cl_entities[other].msg_origins[0][2]),
-                       static_cast<int>(cl_entities[other].frame),
-                       static_cast<double>(sk.head.z),
-                       static_cast<double>(sk.pelvis.z),
-                       static_cast<double>(sk.hip[0].z),
-                       static_cast<double>(sk.knee[0].z),
-                       static_cast<double>(sk.knee[1].z),
-                       static_cast<double>(sk.ankle[0].z),
-                       static_cast<double>(sk.ankle[1].z),
-                       static_cast<double>(sk.sole[0]),
-                       static_cast<double>(sk.m2w),
-                       sk.legs ? 1 : 0);
-        }
     }
     const float hisFloor = other > 0 ? cl_entities[other].origin[2] - 24.f : -1e9f;
     Con_Printf(
@@ -564,7 +540,6 @@ void testFrame()
             }
             checkCopy(0);
             checkCopy(1);
-            Cbuf_InsertText("screenshot\n"); // DBG
             finish();
             return;
         case Step::WaitLeft:
