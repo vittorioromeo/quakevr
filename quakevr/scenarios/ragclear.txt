@@ -1,0 +1,7 @@
+title Struggling armed grunt
+map vrtesthall
+start -300 0 25 0
+god
+cvar vr_agrunt_dual_chance 0
+spawnarmed monster_vr_grunt 4 0 36 0 0 180
+hint Grab the grunt by a leg or the torso and pull it over. Watch its gun arm turn toward you. Step around it on the ground.

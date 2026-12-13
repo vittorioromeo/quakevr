@@ -177,11 +177,10 @@ constexpr float gunCore = 0.35f;
 }
 
 // Whether ragdoll `r` (entity `num`)'s held weapon's shape gives way to its body (vr_knockdown_gun_collide; gunbody3):
-// while it aims and fires from the floor (vr_agrunt_ragfire: a pistol's box on the chest held the arm off its target,
-// 0 shots) and while its arm is in a tug-of-war (the player's pull and the arm's stretch win).
+// Only during a tug-of-war. Aiming needs these contacts to guide the barrel around the body.
 [[nodiscard]] bool gunYields(const RagdollBodies& r, int num)
 {
-    if (r.active.on && ((r.active.aim.on && r.active.aim.weight > 0.f) || r.active.stagger.tug))
+    if (r.active.on && r.active.stagger.tug)
     {
         return true;
     }
@@ -230,6 +229,19 @@ constexpr float gunCore = 0.35f;
     if (gun && gunYields(r, num))
     {
         return false;
+    }
+    // Let the stock rest against the shoulder while the wrist turns. Keep the forward half
+    // of the box solid: yielding the whole shape let the muzzle swing through the chest.
+    if (gun && r.active.on && r.active.aim.on)
+    {
+        const b3ShapeId gunShape = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
+        const za::SizeT i        = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
+        const b3Vec3    local    = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
+        const b3Vec3    box      = b3InvTransformPoint(r.gunLocal[i], local);
+        if (box.x < 0.f)
+        {
+            return false;
+        }
     }
     // (corpsegun: pressed into the level its body yields to it, not the level: the light gun pinched between a torso
     // and the floor went 7-9 units in)

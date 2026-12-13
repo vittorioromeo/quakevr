@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "console.h"
 #include "cvar.h"
+#include "../vr/vr_box3d.hpp"
 
 #ifdef QVR_TESTS
 
@@ -87,6 +88,8 @@ constexpr float kAimAll90 = 30.0f; // deg: ... and their 90th % (before ragfire3
 
 struct RagAim
 {
+	int sample, probes, deep, buried;
+	float peak;
 	bool started;
 	int cases; // the case running
 	float t0; // when this step began
@@ -212,6 +215,11 @@ void VR_AGRA_Frame ()
 		}
 		if (ra.cases >= ra.end)
 		{
+			Con_Printf ("agtest: ragaim depth: %d samples, %d over 1 unit, %d over 3, peak %.2f\n",
+			            ra.probes,
+			            ra.deep,
+			            ra.buried,
+			            ra.peak);
 			const int n = ra.all;
 			const float med = Quantile (ra.allErr, n, 0.5f), p90 = Quantile (ra.allErr, n, 0.9f);
 			const float gmed = Quantile (ra.allGun, n, 0.5f), g90 = Quantile (ra.allGun, n, 0.9f);
@@ -323,6 +331,18 @@ void VR_AGRA_Frame ()
 	const bool down = E (g_)->vr_knockdown == 1.0f && bi::isragdoll (g_) != 0.0f && !E (g_)->vr_kd_rise && E (g_)->vr_ag_prop;
 	if (down && t > kLand + 0.5f && G->vr_ag_rf_ang_at > G->time - 0.05f)
 	{
+		if (ra.sample++ % 12 == 0)
+		{
+			int guns;
+			float drawn, drift;
+			if (qvr::box3d::ragdollGunDepth (NUM_FOR_EDICT (g_.ed ()), guns, drawn, drift) >= 0.f && guns)
+			{
+				++ra.probes;
+				ra.deep += drawn > 1.f;
+				ra.buried += drawn > 3.f;
+				ra.peak = drawn > ra.peak ? drawn : ra.peak;
+			}
+		}
 		if (ra.na < (int)(sizeof ra.ang / sizeof ra.ang[0]))
 			ra.ang[ra.na++] = G->vr_ag_rf_ang;
 		if (ra.allA < (int)(sizeof ra.allAng / sizeof ra.allAng[0]))

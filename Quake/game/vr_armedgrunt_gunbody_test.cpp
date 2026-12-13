@@ -168,6 +168,16 @@ void VR_AGGB_Frame ()
 	          gb.drawn,
 	          gb.drift);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
+	if (!off && g_->vr_ag_prop && gb.frames)
+	{
+		const int num = NUM_FOR_EDICT (g_.ed ());
+		const glm::vec3 pelvis = qvr::box3d::ragdollPartMiddle (num, 0);
+		const glm::vec3 above = pelvis + glm::vec3 (0.f, 0.f, 96.f);
+		const auto* prop = game::Ent (g_->vr_ag_prop).ed ();
+		const bool inside = qvr::box3d::ragdollBlocksShot (num, prop, pelvis, above);
+		const bool through = qvr::box3d::ragdollBlocksShot (num, prop, above, pelvis);
+		qc::VR_AGT_Check (Str::engine ("gunbody: muzzle in pelvis and shot through pelvis both blocked"), inside && through);
+	}
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	gb.cases++;

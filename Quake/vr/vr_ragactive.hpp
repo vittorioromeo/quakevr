@@ -692,7 +692,8 @@ struct Guard
 struct Aim
 {
     bool      on{false};
-    int       arm{-1}; // the arm it reached with last frame (-1 none yet)
+    int       gunArm{-1}; // arm carrying the weapon shape, if known
+    int       arm{-1};    // the arm it reached with last frame (-1 none yet)
     double    from{0.0}, until{0.0};
     glm::vec3 target{0.f}, grip{0.f}; // world, metres
     float     strength{0.f};

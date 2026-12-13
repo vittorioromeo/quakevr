@@ -5,6 +5,7 @@ headset's hands: a humanoid taken by any limb becomes an active ragdoll held the
 Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster spawned 36 units ahead (vr_test_spawn), the mock hands put on it and
 gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -z forward).
 
+  fight    pull an armed grunt over by its leg, with held fire on and off.
   arm      a grunt not notarget (it shoots at you): the main hand on its arm, pulled 0.6 m aside fast and held: it
            becomes an active ragdoll (the limb grab line), staggers and falls ("stagger: N fell").
   weak     taken by the arm and let go at once, unmoved: "it recovers", back into its animation ("recovers from its
@@ -108,7 +109,7 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
                          "zombieheld", "minithigh", "kindlook", "fiend"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
@@ -129,7 +130,7 @@ def pre(mon=GRUNT, notarget=True, extra=""):
 
 TALLY = qvrtest.Tally("raggrab")
 verdict = TALLY.check
-FILTER = ("foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|MARK|rror|CRASH|"
+FILTER = ("foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|ragfire:|MARK|rror|CRASH|"
           "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:|drive:|active death")
 
 NEAR = -1.15
@@ -183,6 +184,22 @@ def most_hands(flat):
 
 def bad(flat):
     return "rror" in flat or "CRASH" in flat
+
+
+def case_fight():
+    raised = (0.18, 1.28, -1.14)
+    keys = [at(0, "main", SHIN), at(0, "off", REST), (0.3, "cmd +grabmain"),
+            at(0.8, "main", SHIN), at(1.05, "main", raised), at(3.9, "main", raised),
+            (4.0, "cmd -grabmain"), at(4.2, "main", raised)]
+    path = motion("raggrab_fight", keys)
+    for enabled in (1, 0):
+        flat = run(f"fight{enabled}", "sv_random_seed 7;vr_scenario ragclear;wait70;developer 1;vr_foegrab_debug 1;"
+                   "vr_knockdown_debug 1;vr_debug_ragdoll 1;vr_agrunt_debug 2;vr_agrunt_fall_keep_impact 100;"
+                   f"vr_foegrab_leniency 8;tune vr_agrunt_ragfire_held {enabled};vr_mock_play {path};wait310;quit")
+        held = flat.split("limb grab over", 1)[0]
+        shots = held.count("fired as a ragdoll (held)")
+        verdict("limb grab:" in held and "fell at" in held and "limb grab over" in flat and
+                not bad(flat) and bool(shots) == bool(enabled), f"held fire {enabled}: {shots} shots during leg hold")
 
 
 def case_arm():
@@ -907,7 +924,7 @@ def case_shoveoff():
 
 
 for c in CASES:
-    {"pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
+    {"fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
      "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
      "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
      "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),

@@ -152,7 +152,8 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
     b3ShapeDef      sd       = shapeDef(num, catGun, catCorpse | (level ? gunLevelMask : 0));
     sd.enableCustomFiltering = true; // (shouldCollide: gunMeets)
     sd.enablePreSolveEvents  = true; // (selfTouches: a stagger's, a get-up's, a reach's, a deep overlap's)
-    sd.baseMaterial.friction = friction;
+    // Let a shouldered gun slide out along the body. Restore friction when levelOn adds the floor.
+    sd.baseMaterial.friction = level ? friction : 0.f;
     sd.density               = density;
     return b3CreateHullShape(body, &sd, &box.base);
 }
@@ -481,7 +482,7 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 }
 
 // gunbody258: whether ragdoll `r`'s gun shape on `side` was pushed by one of its own parts this step (a contact point
-// with impulse: one its self-collision refused, an aim's or a tug's, has none).
+// with impulse: one its self-collision refused, a tug's, has none).
 [[nodiscard]] bool gunSelfPushed(const RagdollBodies& r, int side)
 {
     const b3ShapeId              gun = r.gun[static_cast<za::SizeT>(side)];
@@ -525,17 +526,16 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 // falling torso and legs, and the drawn hand turning off its part remade the shape nearly every step, each new shape's
 // contacts without their last push (agrunt 258: a shotgun 1.7 units into them as it fell, a rocket launcher 2.1). The
 // weight alone left the shotgun at 1.6, the weld alone both; welded from the first push only, the rocket launcher
-// 2-3. Its aims, tugs and get-ups stay weightless: its body meets the gun through none of them (contacts.cpp
-// selfTouches), so nothing pushes it there.
+// 2-3. While aiming keep its light wrist drive even if the front of the gun touches its owner.
 void easeSelfMass(RagdollBodies& r, int side, float dt)
 {
     const za::SizeT i      = static_cast<za::SizeT>(side);
     const float     weight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
-    const bool      pushed = r.gunDensity[i] > 0.f && weight > 0.f && gunSelfPushed(r, side);
-    r.gunUntouched[i]      = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
-    const float goal       = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
-    const float most       = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
-    const float now        = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
+    const bool pushed = !(r.active.on && r.active.aim.on) && r.gunDensity[i] > 0.f && weight > 0.f && gunSelfPushed(r, side);
+    r.gunUntouched[i] = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
+    const float goal  = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
+    const float most  = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
+    const float now   = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
     if (now != r.gunShare[i])
     {
         r.gunShare[i] = now;
@@ -911,6 +911,7 @@ void levelOn(RagdollBodies& r, edict_t* ent, int side)
     b3Filter f = b3Shape_GetFilter(r.gun[i]);
     f.maskBits |= gunLevelMask;
     b3Shape_SetFilter(r.gun[i], f, true);
+    b3Shape_SetFriction(r.gun[i], world->slots[r.num].corpseFriction);
     r.gunLevel[i]     = true;
     r.gunShare[i]     = 0.f;
     r.gunUntouched[i] = gunMassHold + 1.f;
@@ -1011,6 +1012,7 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
 
 void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
 {
+    r.active.aim.gunArm = -1;
     for (int side = 0; side < 2; side++)
     {
         const za::SizeT i = static_cast<za::SizeT>(side);
@@ -1023,7 +1025,16 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
         for (const int ofs : {fields().vr_ag_prop, fields().vr_ag_prop2})
         {
             edict_t* p = heldWeapon(ent, ofs);
-            held       = held || (p && NUM_FOR_EDICT(p) == r.gunProp[i]);
+            if (p && NUM_FOR_EDICT(p) == r.gunProp[i])
+            {
+                held = true;
+                if (valid && ofs == fields().vr_ag_prop)
+                {
+                    // Weapon slots are main/right first. Ragactive chains are left first.
+                    r.active.aim.gunArm = 1 - side;
+                }
+                break;
+            }
         }
         // (Kept through its death while its dead hand holds it: deathgun's hold, then its drop takes it off; with
         // vr_knockdown_gun_level 0 off at its death, as before corpsegun.)
@@ -1333,6 +1344,60 @@ float weaponGap(int num, const glm::vec3& at)
     const glm::vec3 lo{wm->mins[0], wm->mins[1], wm->mins[2]}, hi{wm->maxs[0], wm->maxs[1], wm->maxs[2]};
     const glm::vec3 local = glm::inverse(turn) * (at - origin) - (lo + hi) * 0.5f;
     return glm::length(glm::max(glm::abs(local) - (hi - lo) * 0.5f, glm::vec3{0.f}));
+}
+
+edict_t* ragdollHolder(int num)
+{
+    if (world)
+    {
+        for (const auto& g : world->ragdollGrabs)
+        {
+            if (g.num == num && !g.tug && g.player > 0 && g.player <= svs.maxclients)
+            {
+                edict_t* player = EDICT_NUM(g.player);
+                if (!player->free && player->v.health > 0 && player->v.takedamage)
+                {
+                    return player;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
+// Game traces deliberately skip the shooter. Check the drawn barrel and outgoing ray against
+// its actual articulated parts, including a muzzle that starts inside a shape (ray casts miss it).
+bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end)
+{
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->rig)
+    {
+        return false;
+    }
+    const glm::vec3 grip{gun->v.origin[0], gun->v.origin[1], gun->v.origin[2]};
+    const auto      at     = world->toM(muzzle);
+    const auto      barrel = world->toM(grip - muzzle);
+    const auto      shot   = world->toM(end - muzzle);
+    for (int b = 0; b < r->count; ++b)
+    {
+        if (partCut(*r, b) || r->rig->bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
+        const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+        for (int i = 0; i < n; ++i)
+        {
+            const b3ShapeId shape = shapes[static_cast<za::SizeT>(i)];
+            if ((b3Shape_GetFilter(shape).categoryBits & catGun) == 0 &&
+                (pointDepth(shape, at) > 0.f || b3Shape_RayCast(shape, at, shot).hit ||
+                 (weaponMeetsPart(*r, b) && b3Shape_RayCast(shape, at, barrel).hit)))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)

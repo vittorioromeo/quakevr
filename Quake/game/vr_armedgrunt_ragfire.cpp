@@ -13,6 +13,7 @@
 #include "game_ent.h"
 #include "game_consts.h"
 #include "console.h"
+#include "../vr/vr_box3d.hpp"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
@@ -269,40 +270,14 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		}
 		return;
 	}
-	if (RagFireDownTooLong (g_))
-	{
+	const int num = NUM_FOR_EDICT (g_.ed ());
+	edict_t* const holder = qvr::box3d::ragdollHolder (num);
+	if ((!holder && RagFireDownTooLong (g_)) ||
+	    (!qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_held) && (holder || qc::VR_Knockdown_Held (g_))))
 		return;
-	}
-	// (ragfire2 night: an empty clip no longer stops its aim here: it reloads lying, below, as its shot comes due)
-	// entity t = g.enemy;
-	t = E (g_)->enemy.ofs ();
-	// if(!t || t.health <= 0 || !t.takedamage)
-	t0 = QI (QCPP_ENOT (t));
-	if (!t0)
-	{
-		t12 = E (t)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t12);
-	if (!t0)
-	{
-		t12 = !E (t)->takedamage;
-	}
-	if (QF (t0) || t12)
-	{
-		// return;
+	t = holder ? EDICT_TO_PROG (holder) : E (g_)->enemy.ofs ();
+	if (!t || E (t)->health <= 0.f || !E (t)->takedamage)
 		return;
-	}
-	// if(!cvar_hget(cvarh_vr_agrunt_ragfire_held) && VR_Knockdown_Held(g))
-	t0 = QI (!qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_held));
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::VR_Knockdown_Held (g_);
-	}
-	if (QF (t0) && F (OFS_RETURN))
-	{
-		// return;
-		return;
-	}
 	// if(g.vr_ag_rf_since != g.vr_kd_since || !g.vr_ag_rf_next)
 	t12 = E (g_)->vr_kd_since;
 	t0 = QI (E (g_)->vr_ag_rf_since != t12);
@@ -317,7 +292,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// (ragfire2 night: its first shot soon, vr_agrunt_ragfire_first plus up to as much again; it was one standing
 		// pause, 1-2 s, on top of its arm coming round: "they struggle too much to aim at the player and fire")
 		const float soon = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_first.value);
-		g_.set (&qfields::vr_ag_rf_next, G->time + soon * (1.0f + qbi::random ()));
+		g_.set (&qfields::vr_ag_rf_next, G->time + soon * (holder ? 0.65f : 1.f) * (1.0f + qbi::random ()));
 		// g.vr_ag_rf_corr = '0 0 0';
 		g_.set (&qfields::vr_ag_rf_corr, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -326,7 +301,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// self = g;
 	G->self = g_;
 	// vector at = VR_AG_AimPoint(); // (its target's chest, as its standing shots')
-	at = qc::VR_AG_AimPoint (game::self ());
+	// At arm's length, track the holder's chest directly. Standing aim lags movement and can
+	// choose an exposed point on somebody else when another player is the AI's current enemy.
+	at = holder ? E (t)->origin + E (t)->view_ofs * 0.4f : qc::VR_AG_AimPoint (game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// VR_AG_DrawnFrame(p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)
@@ -437,8 +414,8 @@ void VR_AG_RagFire (Ent g_, Ent p)
 			        .bits ())));
 		}
 		ragfireStats.offCone++;
-		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
-		g_.set (&qfields::vr_ag_rf_next, G->time + 0.25f);
+		// A struggling arm may only stay on target for a few frames.
+		g_.set (&qfields::vr_ag_rf_next, G->time + (holder ? 0.05f : 0.1f));
 		// return; // (pointing away: its arm still swinging round, or it can't)
 		return;
 	}
@@ -483,21 +460,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// blocked = (trace_fraction < 1 && trace_ent != t);
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
-	// if(blocked)
-	if (blocked != 0.0f)
-	{
-		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
-		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
-		ragfireStats.blocked++;
-		// g.vr_ag_rf_next = time + 0.2; // (looked at again soon: its arm moves)
-		g_.set (&qfields::vr_ag_rf_next, G->time + 0.200000003f);
-		// return;
-		return;
-	}
 	// float err = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_error));
 	err = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_error));
 	// if(err > 0)
-	if (err > 0.0f)
+	if (!blocked && err > 0.0f)
 	{
 		// vector a = VR_AG_Angles(dir);
 		a = qc::VR_AG_Angles (dir);
@@ -513,6 +479,19 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// dir = v_forward;
 		dir = G->v_forward;
 	}
+	if (!blocked && qvr::box3d::ragdollBlocksShot (num, p.ed (), m, m + dir * qbi::vlen (at - m)))
+		blocked = 1.f;
+	// if(blocked)
+	if (blocked != 0.0f)
+	{
+		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
+		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
+		ragfireStats.blocked++;
+		// Recheck clearance as the barrel swings past the body.
+		g_.set (&qfields::vr_ag_rf_next, G->time + (holder ? 0.05f : 0.1f));
+		// return;
+		return;
+	}
 	// float before = vr_ag_shots_fired;
 	before = G->vr_ag_shots_fired;
 	// vr_ag_rf_dir = dir;
@@ -520,7 +499,12 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// self = g;
 	G->self = g_;
 	// VR_AG_ShootProp(p);
+	const Ent previous = E (g_)->enemy;
+	if (holder)
+		g_.set (&qfields::enemy, Ent (t));
 	qc::VR_AG_ShootProp (p);
+	if (holder && !g_.ed ()->free && E (g_)->enemy == Ent (t))
+		g_.set (&qfields::enemy, previous);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// vr_ag_rf_dir = '0 0 0';

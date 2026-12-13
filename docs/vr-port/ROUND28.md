@@ -11670,3 +11670,9 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Setup, Make reliefs only and qvr-setup run PBRify in a private child of the same executable. The parent owns the textures and output files. Details identify the output folder, device, model, elapsed times and fallback reason.
 - Each backend gets 60 seconds to initialize both models and five minutes per texture. If DirectML hangs, crashes or fails, stop it and retry once on CPU. Cancel skips the retry. CPU failure ends the optional step with a warning and keeps completed work.
 - Installer SelfTest 69/69 including a simulated driver hang, cancellation and CPU timeout. Tested real DirectML and CPU on the CLI and the published single-file Windows worker. The original beta9 machine was unavailable.
+
+## ragclear, armed ragdolls turn toward their holder and wait for clearance
+
+- Limb grabs skip gun shapes and detached parts. Free shoulders and torso turn toward the holder, with close reach tucked and restrained joints left slack. Downed enemies can swivel past their knees, roll and track with steadier wrists.
+- The front of the weapon slides against the body while aiming. Before firing the server tests muzzle, barrel and outgoing center ray against the shooter. The stock can still overlap the shoulder and collision hulls approximate meshes.
+- Try vr_scenario ragclear. Mock VR tests 91, 237, 239, 246, 248, 258, 259 and 264 passed. Grounded aim passed 26 checks across 125 cases, with 117 firing and a 1.01 s median first shot. Seven grip checks and 26 two-player hold and shove checks passed.
