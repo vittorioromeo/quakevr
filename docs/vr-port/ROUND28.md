@@ -10018,3 +10018,135 @@ worker's). The checklist line for item 5 is taken out of `cl_lines_swings.txt`.
 - Not run: parryinterrupt, mp_meleearcs, mp_held, mp_armed, mp melee/blade, relcheck, the full agrunt suite, the
   grunt's and knight's axe, a real headset, any timing.
 
+
+## swings3: the straight swings' cost measured; a new swing starts from where the weapon was; his in-between keys; where the blade is drawn (branch agent/swings, 2026-12-13)
+
+Follows "swings" and "swings2" above (brief `brief_swings3.md`). 43a81dec2a is shipped (next 088737cd54) with the two
+ends made every frame; this section's commits are on top.
+
+**Cost (item 1): 0.25 ms a server frame with 16 enemies inside a swing, on the PC. Accepted as it is; the Quest was
+not timed.** `vr_swingpath_cost [frames] [n]` (Debug > Tests > "Enemy Swings: Measure the Cost"; scene `swingcost_16`:
+28 standing sword and axe carriers striking the air, about half of them inside a swing at a time) times the pose
+builtin (`PF_agpose`) and, of it, the two ends' dry runs, a server frame at a time, the frames with exactly `n` inside
+a swing apart. ThinLTO exe, `--exclusive`, the pcprof lock, ONE process, ABBA twice over windows of 1440 frames
+(`Misc/quakevr/meleeaudit/swingcost_abba.sh`), the frames with exactly 16 inside a swing, ms a server frame:
+
+| | pose builtin, 28 poses (4 windows) | of it the two ends | median |
+|---|---|---|---|
+| old blend (`vr_swingpath_old 1`) | 0.1594 0.1592 0.1566 0.1560 | 0.0006 | 0.158 |
+| straight way, as shipped (43a81dec2a) | 0.3885 0.4060 0.3971 0.4006 | 0.2381 0.2535 0.2497 0.2529 | 0.399, ends 0.251 |
+| the same, humanoid and weapons copied once a pose | 0.3801 0.3918 0.3875 0.3847 | 0.2340 0.2420 0.2431 0.2367 | 0.386, ends 0.239 |
+
+So +0.24 ms at 16 swinging, 15.7 us a swinging humanoid a frame (a dry run costs about 1.5 real poses; a real pose
+5.6 us). Three separate runs before it (2160 frames each, one a letter) gave 0.1623 / 0.3956 (ends 0.2488) / 0.4180
+(ends 0.2606): the copy-once gain is inside the noise between runs, and was taken out again (the coordinator's word).
+A usual fight has one to three inside a swing: 0.02-0.05 ms.
+
+**Keeping the two ends per act is not the same weapon (tried, taken out; it is in commit dadf8da269).** The ends were
+made as the swing entered a stretch and kept, turned by the humanoid's yaw since and moved with its chest's anchor
+(the hand rides the model's anchor vertex by `vr_agp_wr`), and compared every frame with the ends made that frame:
+standing at the air 0.30 units of hand and 0.003 degrees at most; with the player backing off and strafing (scenes
+`armjitter_run`, `meleeaudit_knight`, `_hknight`, `_agaxe`) 2.3-3.0 units and 0.2-11.6 degrees within one stretch;
+without the anchor followed 3.07 units. A key's pose at a fixed time of the act follows the player's place every
+frame: the stance's turn to him (`meleetell::stanceYaw` of his distance, `vr_agp_rdy`), the turn's waist where the
+body is drawn (`meleetell::turnShift`, `drawnLag`), the reach clamp from the moved shoulder, a parry's meet. Kept ends
+lag that and step when made again. To keep them exactly, the pose would have to be split into the part that depends
+on the act's time and the part that depends on the frame (from `agTurnPose` on): not done.
+
+**A new swing starts from the weapon as it was last sent (item 3, B5).** The step was the act's own start pose: an
+act's pose at its time 0 is "the stance as the act poses it", up to 100 degrees from the weapon a chained swing had
+left (still in its recovery) and 26 units of tip from the running stance at a first swing; and an act can begin
+inside the pose builtin, after the two ends would have been made (`agSwingPrepare` saw no act), so that frame was sent
+as the act's own start and the earlier try (start from the last weapon, set before the pose) flicked there and back.
+Now `agSwingSend` (where the pose is sent, after it) sees the new act (`vr_ag_act_at` changed since the last send):
+the weapon as last sent is the stretch's start (`AgSwingMem::start`, turned with the humanoid's yaw since), on the
+act's first frame the weapon stays, and over the act's first stretch it goes the straight way from there to the
+first key, as far as the act's own blend has come from its start to that key: the first key is met at its own time,
+the blow is not delayed. Not for the Rig Studio's subject (its playhead shows the act as posed) nor the old blend.
+The same play (`armjitter_run`, the player backing off; the axe grunt's chained swings; the tip's largest steps a
+frame while in an act):
+- old blend, and d306254e66: `largest tip steps 43.5 at 15.23, 25.5 at 13.13, 16.6 at 15.70; largest change of step 43.5 at 15.24`
+- now: `largest tip steps 18.1 at 13.91, 17.3 at 13.92, 16.7 at 15.70; largest change of step 9.5 at 13.94`
+  (13.91 and 15.70 are the blows themselves, at the same times as before).
+
+**Where the blade is drawn against the weapon the hit reads (item 2): measured in play; two causes; NOT fixed.**
+Scene `swingdrawn` (a death knight with its sword, one with an axe, an enforcer with a sword, one with an axe come at
+you and swing; god), `vr_armjitter_log 1`, `Misc/quakevr/meleeaudit/swingdrawn.py`: over each one's frames inside an
+act, the drawn grip from its goal (the weapon as sent: the one the hit, the parry and the tell read) that frame, and
+from the goal's path over the frames around (what is left when a lag in time is taken out), with the arm solver's
+own reasons (`why`). The drawn grip from its goal, units, the most / 9 frames of 10 under:
+
+| subject | next before the swings (d306254e66; the same numbers with `vr_swingpath_old 1`) | now |
+|---|---|---|
+| death knight, its sword | 4.75 / 1.14 | 4.81 / 1.14 (reach 4.81) |
+| death knight, axe | 8.17 / 0.92 | 19.88 / 1.56 |
+| enforcer, sword | 8.23 / 5.37 (reach 6.45) | 5.27 / 4.88 (reach 5.36) |
+| enforcer, axe | 5.45 / 1.03 | 6.15 / 1.53 |
+
+1. **Reach** (not new): the enforcer's sword is asked 4.6-5.4 units beyond what its drawn arm reaches through most
+   of its swing (9 of 10 frames, against the goal's path too: it is a place, not a lag), the death knight's sword 4.8
+   at the top of its wind-up. The server's pose clamps the hand to `0.93 * vr_am_arm + 2.5` from its own shoulder
+   (`vr_am_sh_r` + the anchor's move); the client's arm (agarms) reaches less far from the shoulder it draws. The
+   blow can land up to that far (5 units of hand) from the drawn blade. The same before the swings.
+2. **A lag in the blow** (worse with the straight way): the death knight's axe, 0.42-0.49 s into its act: the hand's
+   goal steps 10-12 units a frame, the drawn grip follows 5.5-7.8 a frame (`why` 4: the elbow's rate,
+   `vr_agarms_elbow_rate`, not looked into further), so the drawn hand is up to 19.9 units behind for 8 frames (10
+   from the goal's path), 8.2 before the swings. On the straight way the weapon turns as one rigid thing about one
+   axis and the hand travels that arc; the old blend moved the hand less in the blow.
+Neither is fixed: the first wants the server's reach clamp to agree with the drawn arm (or the hit to read the drawn
+blade), the second the arm to keep up with a swing's goal (or the hand's speed on the straight way bounded).
+
+**His in-between keys (item 4, B6): none is unneeded by the bound (under 1 unit and 5 degrees); none deleted.**
+`vr_rigstudio_test_swingpath` now prints, for each in-between key (a strike's phases 3..9), how far the straight way
+would pass from the key's own pose without it: between its two neighbours (that key alone out) and between the named
+keys either side (every in-between key out); the hand's place and the weapon's turn where the way comes nearest
+(`midkey` lines; `scratch/sw3_midtable.py`). His poses of 12-13 over the shipped ones, the sword class (23), the
+Horizontal (the only strike with in-between keys; his own are the grunt's 3-6 and the enforcer's 3-5, the knight's
+and the death knight's are the shipped table's):
+
+| subject | key (phase, time) | that key alone out | every in-between key out | unneeded? |
+|---|---|---|---|---|
+| grunt | 4, 0.356 s | 0.97 u, 8.6 deg | 3.57 u, 18.4 deg | no |
+| grunt | 3, 0.417 s | 3.50 u, 3.6 deg | 7.45 u, 14.9 deg | no |
+| grunt | 5, 0.603 s | 1.71 u, 11.3 deg | 3.15 u, 7.5 deg | no |
+| grunt | 6, 0.680 s | 0.81 u, 7.5 deg | 1.51 u, 6.5 deg | no (nearest to it) |
+| enforcer | 4, 0.369 s | 3.90 u, 7.1 deg | 5.72 u, 14.9 deg | no |
+| enforcer | 3, 0.413 s | 0.81 u, 14.3 deg | 5.70 u, 25.7 deg | no |
+| enforcer | 5, 0.641 s | 1.84 u, 13.0 deg | 1.84 u, 13.0 deg | no |
+| knight | 3, 0.417 s | 7.26 u, 22.9 deg | 7.26 u, 22.9 deg | no |
+| knight | 5, 0.603 s | 0.60 u, 21.8 deg | 1.76 u, 38.9 deg | no |
+| knight | 4, 0.629 s | 0.54 u, 21.7 deg | 1.54 u, 22.4 deg | no |
+| knight | 6, 0.680 s | 1.65 u, 34.8 deg | 1.67 u, 35.8 deg | no |
+| death knight | 6, 0.351 s | 3.12 u, 29.3 deg | 2.66 u, 30.8 deg | no |
+| death knight | 3, 0.407 s | 0.72 u, 6.8 deg | 4.08 u, 17.9 deg | no |
+| death knight | 4, 0.625 s | 1.32 u, 12.7 deg | 1.67 u, 15.5 deg | no |
+| death knight | 5, 0.673 s | 2.35 u, 7.9 deg | 2.69 u, 6.0 deg | no |
+
+His horizontal swing is not one arc: its in-between keys turn the blade 7-39 degrees away from the straight way
+between their neighbours (the wrist rolling through the cut), so they still shape it. What the straight way took
+away is the wobble BETWEEN keys (9.63 -> 0.05 units off the plane for the grunt), not the need for the keys that
+bend the cut on purpose. Only the axe class and the other strikes (no in-between keys) were not listed.
+
+**The sheet (item 5, B7):** `review/swings/swingpath_sheet_s3.png` (37 KB; `Misc/quakevr/meleeaudit/swingpath_sheet.py`,
+PIL): the tip as sent, front and side, old (red) under new (blue), overhead and horizontal, sword: grunt 5.96 -> 0.04
+and 9.63 -> 0.05, enforcer 6.73 -> 0.17 and 10.85 -> 0.27, knight 5.17 -> 0.28 and 10.64 -> 0.07, death knight 5.22
+-> 0.57 and 9.35 -> 0.22 (worst distance off one plane between two keys, units).
+
+**Stale tests (item 6):** `vr_rigstudio_test_strike` reads the shove's length through `meleetell::shoveTimes`
+(18/0 on a sword grunt; was 17/1). `vr_rigstudio_test_stretch`: 0/1 on a sword grunt and 4/2 on a shotgun grunt
+("stretch used 1.000 1.002", "frame"), as before: not looked into.
+
+**Tests** (hidden, muted, low-impact runs: other runs were going), before the merge of origin/next 088737cd54 unless
+said: swingpath_test 3/0; rigstudio strike 18/0, swing 11/0, strikekeys 23/0, stretch 0/1 (sword grunt) and 4/2
+(shotgun grunt); meleetell 4/0, armjitter 4/0, vrmelee 30/0, flatswing 4/0, empty_melee 2/0; the path test on the
+four sword subjects with his poses: grunt 14/0, enforcer 12/1 (the drawn hand 7.1 from its goal: item 2's reach),
+knight 14/0, death knight 13/1. The targeted baseline listed agrunt_78 34/14 (known), agrunt_79 37/1 (known,
+batch only) and agrunt_280 3/1 from its cache (138 cases, 2 run now). Not run: melee_phase, melee_arc, parry_pose,
+parryinterrupt, flatparry, the mp tests, relcheck, the full agrunt suite (the coordinator ran the suites, mp and
+relcheck on 43a81dec2a), a real headset, the Quest's timing.
+
+After the merge of origin/next 088737cd54 (65eb5ba662), the same way: swingpath_test 3/0; the chained swings' play as
+above (18.1 at 13.91, 17.3 at 13.92, 16.7 at 15.70; change of step 9.5); rigstudio strike 18/0; meleetell 4/0;
+armjitter 4/0; vrmelee 30/0; the targeted baseline 138 cases: agrunt_78 34/14 and agrunt_79 37/1 (known) and
+agrunt_280 3/1 ("corpsegrip: the grip on a limb beyond its dead hand's gun: nothing taken": a dead humanoid's gun,
+not a swing; it failed the same before the merge; not compared on origin/next).
