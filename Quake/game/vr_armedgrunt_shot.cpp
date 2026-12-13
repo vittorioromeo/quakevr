@@ -1236,6 +1236,7 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 	part = 0.0f;
 	// float s = 0;
 	s = 0.0f;
+	bool approaching = false;
 	// if(parts != 1)
 	if (parts != 1.0f)
 	{
@@ -1268,6 +1269,7 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 			best = f;
 			part = 1.0f;
 			s = G->vr_ags_hs;
+			approaching = d > 0.0f && s >= 1.0f;
 		}
 		// if(parts != 0)
 	}
@@ -1302,6 +1304,7 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 			best = f;
 			part = 2.0f;
 			s = G->vr_ags_hs;
+			approaching = d > 0.0f && s >= 1.0f;
 		}
 		// if(best <= 0)
 	}
@@ -1320,6 +1323,10 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 		// return; // (its body first: that it hits)
 		return;
 	}
+	// A nail can end this look-ahead just short of the hull. The next frame's
+	// overlapping sweep sees its closest pass. Don't spend its one roll early.
+	if (kind == qk::QVR_AGS_NAIL && approaching)
+		return;
 	// e.vr_ags_by = p;
 	e.set (&qfields::vr_ags_by, p);
 	// float dmg = VR_AGS_ProjDamage(e, kind);
