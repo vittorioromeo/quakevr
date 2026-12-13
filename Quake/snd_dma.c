@@ -120,7 +120,7 @@ static	cvar_t	ambient_fade = {"ambient_fade", "100", CVAR_NONE};
 static	cvar_t	snd_noextraupdate = {"snd_noextraupdate", "0", CVAR_NONE};
 static	cvar_t	snd_show = {"snd_show", "0", CVAR_NONE};
 static	cvar_t	_snd_mixahead = {"_snd_mixahead", "0.1", CVAR_ARCHIVE};
-static	cvar_t	snd_muteonfocusloss = {"snd_muteonfocusloss", "1", CVAR_ARCHIVE};
+static	cvar_t	snd_muteonfocusloss = {"snd_muteonfocusloss", "1", CVAR_ARCHIVE}; // QVR: Ironwail PR 609 (gera)
 #include "vr/iw/snd_dma_mixstate.c" // QVR: the pool's mix and the deferred channel calls: cvars and state (moved out as it was)
 
 
@@ -150,6 +150,17 @@ static void SND_Callback_sfxvolume (cvar_t *var)
 	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	SND_InitScaletable ();
 }
+
+// QVR BEGIN: snd_muteonfocusloss turned off while the sound is held (the window without the focus): back at once
+// QVR: S_BlockSound has one caller, the window's lost focus (in_sdl.c), and S_UnblockSound never asks the cvar: the
+// focus regained frees the sound whatever the cvar was or is. Turned on while the window lacks the focus: from the
+// next loss of it.
+static void SND_Callback_snd_muteonfocusloss (cvar_t *var)
+{
+	if (var->value <= 0)
+		S_UnblockSound ();
+}
+// QVR END
 
 static void SND_Callback_snd_filterquality (cvar_t *var)
 {
@@ -210,7 +221,7 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_noextraupdate);
 	Cvar_RegisterVariable(&snd_show);
 	Cvar_RegisterVariable(&_snd_mixahead);
-	Cvar_RegisterVariable(&snd_muteonfocusloss);
+	Cvar_RegisterVariable(&snd_muteonfocusloss); // QVR: Ironwail PR 609 (gera)
 	// QVR BEGIN: the pool's mix, the deferred starts and the VR sound cvars
 	Cvar_RegisterVariable(&snd_mixasync); // QVR
 	Cvar_RegisterVariable(&snd_mixasync_lead); // QVR
@@ -255,6 +266,7 @@ void S_Init (void)
 
 	Cvar_SetCallback(&sfxvolume, SND_Callback_sfxvolume);
 	Cvar_SetCallback(&snd_filterquality, &SND_Callback_snd_filterquality);
+	Cvar_SetCallback(&snd_muteonfocusloss, &SND_Callback_snd_muteonfocusloss); // QVR
 
 	SND_InitScaletable ();
 
@@ -1370,7 +1382,7 @@ void S_BlockSound (void)
 /* FIXME: do we really need the blocking at the
  * driver level?
  */
-	if (snd_muteonfocusloss.value > 0 && sound_started && snd_blocked == 0)	/* ++snd_blocked == 1 */
+	if (snd_muteonfocusloss.value > 0 && sound_started && snd_blocked == 0)	/* ++snd_blocked == 1 */ // QVR: was if (sound_started && snd_blocked == 0) (Ironwail PR 609 (gera): snd_muteonfocusloss)
 	{
 		snd_blocked  = 1;
 		S_ClearBuffer ();
