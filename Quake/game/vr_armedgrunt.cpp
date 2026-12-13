@@ -6023,8 +6023,15 @@ void VR_AG_AtkFrame (float n)
 		// return;
 		return;
 	}
-	// VR_AG_WalkFire(0.1, TRUE); // (walking as it fires: its fighting distance, vr_agrunt_range_walkfire)
-	qc::VR_AG_WalkFire (game::self (), 0.100000001f, G->TRUE_);
+	// A shotgun fires once per attack animation. Stretch that cycle in the same proportion
+	// as the player's refire. Mixed pairs share a clock, so keep the other gun's cadence.
+	const auto basicShotgun = [] (Ent gun) { return gun->weapon == 4.0f && !E (gun->weaponinst)->wi_dwvar; };
+	const Ent second = E (G->self)->vr_ag_prop2;
+	const bool pump = basicShotgun (Ent (p)) && (!second || basicShotgun (second));
+	const float step = pump ? 0.125f : 0.1f;
+	if (pump)
+		game::self ().set (&qfields::nextthink, G->time + step);
+	qc::VR_AG_WalkFire (game::self (), step, G->TRUE_);
 	// float c = VR_AG_Class(p.weapon);
 	c = qc::VR_AG_Class (E (p)->weapon);
 	// if(n >= 3)

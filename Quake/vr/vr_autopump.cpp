@@ -76,7 +76,7 @@ sfx_t* homeSound = nullptr;
 
 [[nodiscard]] float strokeTime()
 {
-    return za::clamp(vr_autopump_time.value, 0.1f, 0.48f); // (the shotgun refires after 0.5 s)
+    return za::clamp(vr_autopump_time.value, 0.1f, 0.48f);
 }
 
 // The shot, a moment, then the stroke (the author's note, 2026-10-08 13:58: it started with the shot): cut short so

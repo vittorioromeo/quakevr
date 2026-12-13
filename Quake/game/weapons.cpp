@@ -4809,7 +4809,7 @@ void W_FireShotgun (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireShotgun);
-	float ternary, t0, t18;
+	float t0;
 	glm::vec3 dir;
 	// if(!delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1))
 	t0 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, G->TRUE_, 1.0f);
@@ -4835,18 +4835,11 @@ void W_FireShotgun (float xHand)
 	QSETF (G->self, fld::punchangle_x, 197919, -2.0f);
 	// dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd (game::self (), xHand);
-	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun); // (Weapon Damage)
-	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_dmg_shotgun);
-	// vr_decap_weapon = (VRGetWeapon(xHand) == WID_SUPER_SHOTGUN) ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN; // (head pops)
-	if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f)
-	{
-		ternary = G->AID_LAVA_NAILS_;
-	}
-	else
-	{
-		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	}
-	G->vr_decap_weapon = ternary;
+	// The double barrel with one shell left fires this pattern with its own pellet damage.
+	const float wid = xHand == G->cVR_OffHand ? E (G->self)->weapon2 : E (G->self)->weapon;
+	const bool singleBarrel = wid == 5.0f; // WID_SUPER_SHOTGUN
+	G->vr_pellet_damage = qbi::cvar_hget (singleBarrel ? G->cvarh_vr_dmg_super_shotgun : G->cvarh_vr_dmg_shotgun);
+	G->vr_decap_weapon = singleBarrel ? G->AID_LAVA_NAILS_ : G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	// FireBullets(xHand, 6, dir, '0.01 0.01 0');
 	qc::FireBullets (xHand, 6.0f, dir, glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f));
 	// vr_decap_weapon = 0;
@@ -4857,30 +4850,16 @@ void W_FireShotgun (float xHand)
 	qc::VR_WeaponFired (game::self (), xHand);
 	// VRGunHaptic(xHand, 0.25, 70, 0.75);
 	qc::VRGunHaptic (game::self (), xHand, 0.25f, 70.0f, 0.75f);
-	// if(VRGetWeapon(xHand) == WID_SHOTGUN)
-	if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 4.0f)
+	if (wid == 4.0f) // WID_SHOTGUN
 	{
-		// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.22, 0);
-		bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.219999999f, 0.0f);
-		// else if(VRGetWeapon(xHand) == WID_SUPER_SHOTGUN && !VRIsWeaponReloadingEnabledFor(self, xHand))
+		bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.22f, 0.0f);
 	}
-	else
+	else if (singleBarrel)
 	{
-		t18 = E (G->self)->weapon2 * (xHand == G->cVR_OffHand);
-		if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + t18) == 5.0f &&
-		    !qc::VRIsWeaponReloadingEnabledFor (game::self (), G->self, xHand))
-		{
-			// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.45, 0);
-			bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.449999988f, 0.0f);
-			// else if(VRGetWeapon(xHand) == WID_SUPER_SHOTGUN)
-		}
-		else if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) ==
-		         5.0f)
-		{
-			// VR_Reload_SsgFired(xHand, 1); // (immersive reloading: spent in its barrel until it is broken open)
+		if (qc::VRIsWeaponReloadingEnabledFor (game::self (), G->self, xHand))
 			qc::VR_Reload_SsgFired (game::self (), xHand, 1.0f);
-		}
-		// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
+		else
+			bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.45f, 0.0f);
 	}
 	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != G->cVR_OffHand)) +
 	                   (E (G->self)->offmuzzlepos * float (xHand == G->cVR_OffHand)),
@@ -7102,8 +7081,8 @@ void W_Fire_Shotgun (float xHand, int xOutAttackFinished)
 	qc::player_shot1 (game::self (), xHand);
 	// W_FireShotgun(xHand);
 	qc::W_FireShotgun (xHand);
-	// *xOutAttackFinished = time + RuneApplyHell(MG3_BloodyShotgunRefire(0.5), self); // (Dawn of the Machine's bloody one: 0.28)
-	F (OFS_PARM0) = qc::MG3_BloodyShotgunRefire (0.5f);
+	// Six pellets at 5 every 0.625 s keep the old 6 x 4 / 0.5 = 48 DPS. Apply the usual modifiers.
+	F (OFS_PARM0) = qc::MG3_BloodyShotgunRefire (0.625f);
 	I (OFS_PARM1) = G->self.ofs ();
 	QCPP_CALL (200250, 2, qct::RuneApplyHell);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));

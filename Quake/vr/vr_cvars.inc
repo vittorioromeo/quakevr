@@ -1739,7 +1739,7 @@ QVR_CVAR(vr_walltorch_shot, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: a wall
 QVR_CVAR(vr_walltorch_shadows, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a taken torch's light casts shadows (one of vr_shadow_dlights' slots), whatever vr_torch_light_shadows says
 // Crucified zombies torn off their walls (Quake/game/vr_crucified.cpp; ROUND26.md, "Crucified zombies fall off their walls").
 QVR_CVAR(vr_crucified_tear, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: id's crucified zombies (start's, e2m6's, e4m3's) take damage: enough of it (vr_crucified_tear_damage), or a prop hitting one hard (vr_crucified_tear_impulse), tears one off its wall: it falls as a ragdoll and gets up an active zombie. 0: they ignore everything, as id's (next map)
-QVR_CVAR(vr_crucified_tear_damage, "15", CVAR_ARCHIVE | QVR_RULE)   // damage that tears a crucified zombie off its wall, summed over its hits (a shotgun blast 24, a nail 9, an axe blow 20); one hit of its whole health (60) gibs it there
+QVR_CVAR(vr_crucified_tear_damage, "15", CVAR_ARCHIVE | QVR_RULE)   // damage that tears a crucified zombie off its wall, summed over its hits (a shotgun blast 30, a nail 9, an axe blow 20); one hit of its whole health (60) gibs it there
 QVR_CVAR(vr_crucified_tear_impulse, "30", CVAR_ARCHIVE | QVR_RULE)  // kg m/s: a prop's momentum (its mass times its speed into the zombie) that tears a crucified zombie off its wall (a 20 kg crate at 1.5 m/s, a 3 kg gun at 10 m/s); 0: props never do
 // A torch's flame (vr_walltorch.cpp; archive/ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you"; Combat > Burning > Torch Flame).
 QVR_CVAR(vr_walltorch_drips, "5", CVAR_ARCHIVE | QVR_RULE)          // burning drips a second falling off a torch held upside down (0: none)
@@ -3270,7 +3270,7 @@ QVR_CVAR(vr_crowbar_damage, "20", CVAR_ARCHIVE | QVR_RULE)       // the crowbar 
 // Weapon Damage (Options > Combat > Weapon Damage; QC VR_WpnDmg): each weapon's base damage, id's (or the mission
 // packs') as shipped. A gun's or a projectile's applies to players' (and bots') shots only: monsters and traps firing the
 // same keep id's. Melee: before the blow's speed, the weight's curve and Melee's Damage Multiplier.
-QVR_CVAR(vr_dmg_shotgun, "4", CVAR_ARCHIVE | QVR_RULE)          // the shotgun: a pellet's (6 a shot)
+QVR_CVAR(vr_dmg_shotgun, "5", CVAR_ARCHIVE | QVR_RULE)          // basic shotgun: 6 pellets per shot, 48 DPS at the default cadence
 QVR_CVAR(vr_dmg_nail, "9", CVAR_ARCHIVE | QVR_RULE)             // the nailgun: a nail's
 QVR_CVAR(vr_dmg_super_nail, "18", CVAR_ARCHIVE | QVR_RULE)      // the super nailgun: a nail's
 // The flare gun (QC vr_flaregun.qc; Combat > Weapon Damage > Flare Gun): disposable, two flares (one a barrel), then
