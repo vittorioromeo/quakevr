@@ -459,6 +459,13 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
 // 1 staggering, 0 fallen (a knockdown now; or no ragdoll), 2 recovered (handed back to the animated monster standing,
 // box mins..maxs, .vr_knockdown 2).
 [[nodiscard]] bool ragdollCanStagger(edict_t* ent);
+// Whether a hand may take `ent` by a limb (vr_foegrab.cpp limbGrab): ragdollCanStagger's kinds and those driven alive
+// only in a hand (the fiend; not in the air). ragdollLimbTaking: `ent` is being taken so in this call (the QC's
+// VR_FoeGrab_RagGrab begins its stagger; null after it): what lets such a kind's stagger begin.
+[[nodiscard]] bool ragdollCanLimbGrab(edict_t* ent);
+void               ragdollLimbTaking(edict_t* ent);
+// Whether `ent`'s kind shoves its holder off with a thrash (a beast's: the fiend; vr_foegrab.cpp shoveOffPose).
+[[nodiscard]] bool ragdollLimbThrashes(edict_t* ent);
 // A drowning monster struggling as a ragdoll (vr_ragdoll_active_drown; QC VR_Knockdown_Drown): whether `ent` can (its
 // kind driven alive, vr_ragdoll_active_liquids on); its knockdown's ragdoll just made: its living swim to begin frantic
 // (false: no ragdoll).

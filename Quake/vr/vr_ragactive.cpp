@@ -1450,9 +1450,22 @@ void staggerBase(StaggerWork& w, State& s, const Parts& p)
         footZ = za::min(footZ, leg == g.stepLeg ? za::min(g.stepA.z, g.stepB.z) : foot.z);
         feet++;
     }
-    support    = feet > 0 ? support / static_cast<float>(feet) : pelvis;
-    footZ      = feet > 0 ? footZ : pelvis.z - g.height;
-    g.lean     = glm::degrees(za::atan2(glm::length(level(com - support)), za::max(com.z - footZ, 0.05f)));
+    support       = feet > 0 ? support / static_cast<float>(feet) : pelvis;
+    footZ         = feet > 0 ? footZ : pelvis.z - g.height;
+    glm::vec3 off = level(com - support);
+    if (g.hunch > 0.f)
+    {
+        // (A hunched body, the fiend: at rest its middle stands ahead of its hind feet, 27 degrees of "lean" by the
+        // measure below with a limit of 28 held. Its lean is its middle's way off that place, along its pelvis's
+        // facing.)
+        const glm::vec3 ahead = level(
+            worldPoint(p, 0, p.rig->bones[0].pivot + glm::vec3{1.f, 0.f, 0.f}) - worldPoint(p, 0, p.rig->bones[0].pivot));
+        if (glm::length(ahead) > 1e-4f)
+        {
+            off -= glm::normalize(ahead) * (g.hunch * za::max(com.z - footZ, 0.05f));
+        }
+    }
+    g.lean     = glm::degrees(za::atan2(glm::length(off), za::max(com.z - footZ, 0.05f)));
     g.leanMost = za::max(g.leanMost, g.lean);
     g.leanOwn  = g.leanOwn < 0.f ? g.lean : g.leanOwn;
 }
@@ -5695,7 +5708,9 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     setMode(s, Mode::Stagger);
     g.dir     = glm::length(level(info.dir)) > 1e-3f ? glm::normalize(level(info.dir)) : glm::vec3{1.f, 0.f, 0.f};
     g.balance = za::clamp(info.balance, 0.f, 1.f);
-    g.travel  = za::max(info.travel, 0.f);
+    const float hunch = glm::radians(za::clamp(info.hunch, 0.f, 60.f));
+    g.hunch           = za::sin(hunch) / za::cos(hunch);
+    g.travel          = za::max(info.travel, 0.f);
     // (Its travel slowing to none over its backpedal: 1 m over 0.7 s, 3.5 m (a grunt's slide) over 1.45 s, its first
     // speed 4.8 m/s.)
     g.time = info.time > 0.f ? info.time : za::clamp(0.4f + 0.3f * g.travel, 0.3f, 1.6f);

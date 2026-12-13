@@ -138,7 +138,11 @@ constexpr ActiveClass activeClasses[] =
      {"monster_justice", true},
      {"monster_baron", true},
      {"monster_golem", true, true},
-     {"monster_drole", true}};
+     {"monster_drole", true},
+     // Held by a limb only (ActiveClass::grabOnly; foerigs, ROUND28.md): the fiend (demonSeeds: two-bone arms and legs,
+     // hunched on its hind legs).
+     // Its stance's own lean (hunch): measured held still, 27 degrees.
+     {"monster_demon1", false, false, true, 27.f, true}};
 
 // A joint's limits' share by its group (vr_ragdoll_limits_legs ...; the ragdoll tool's Joint Groups): times the global
 // one and its class's.
@@ -157,13 +161,13 @@ bool activeClassNamed(const char* classname)
     {
         if (!ZA_STRCMP(classname, c.classname))
         {
-            return true;
+            return !c.grabOnly;
         }
     }
     return false;
 }
 
-[[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent)
+[[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent)
 {
     const char* classname = PR_GetString(ent->v.classname);
     for (const ActiveClass& c : activeClasses)
@@ -174,6 +178,12 @@ bool activeClassNamed(const char* classname)
         }
     }
     return nullptr;
+}
+
+[[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent)
+{
+    const ActiveClass* c = limbClassOf(ent);
+    return c && !c->grabOnly ? c : nullptr;
 }
 
 namespace
