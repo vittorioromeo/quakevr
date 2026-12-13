@@ -8391,7 +8391,8 @@ steps of about 0.2 units there on some frames between two server ticks (before: 
 Plots: `review/meleesmooth/armjitter_72.png` (before above, after below; each curve's step a frame under it).
 
 **Test.** `Misc/quakevr/armjitter_test.sh` (`vr_armjitter_test 3.5` in armjitter_run, vr_agarms_lod 0): the wrist's
-and the tip's change of step a frame at most 0.14 rms, 0.60 for 99 of 100 frames, 0.9 at most; then the same with
+change of step a frame at most 0.10 rms and 0.40 for 99 of 100 frames, the tip's 0.13 and 0.60, neither over 0.9;
+then the same with
 `vr_armjitter_old 15`, which must fail. Debug > Tests has the scene, the before/after switch (a command, not kept),
 the measure and the log.
 
@@ -8402,3 +8403,50 @@ and the numbers only.
 **Left.** The axe grunt's tip keeps 0.12 rms beside a wrist at 0.05: its weapon's turn, not its place (not found).
 The knight at 250 frames a second (above). `vr_armjitter_old` is a comparison's aid and can go once he has seen the
 difference.
+
+**agrunt 280 (corpsegrip) fails with this change: 3 passed, 1 failed** ("the grip on a limb beyond its dead hand's
+gun: nothing taken ... not on a limb"), the same every run (sv_random_seed 1). It passes with the old elbow alone
+(`vr_armjitter_old 1`) and with the old anchor alone (`4`), and fails with the old turn-out alone (`2`, `8`): the
+grunt dies in a pose a few tenths of a unit different, its ragdoll comes to rest elsewhere and the test's aim misses
+the limb (the test's own comment: "now and then the corpse settles off the aim before the grip"). Not looked into
+further: the test's aim wants to follow the limb where it lies, or the case judged as the settle-dependent one it is.
+
+**Cost.** Five more cost evaluations a solve on top of 36, one more solve on the frames a turn out is eased back.
+A B B A (vr_agarms_cost, 16 armed death knights standing, every arm solved every frame, 9600 solves a run; the PC
+was busy with other runs, so rough): the old ways 112.4 and 105.7 us a solve, as shipped 128.6 and 114.5: about 9 us or 8-10% more a solve.
+
+## meleesmooth m2 (swings that bend between keys): not done; what was read, and a design (2026-12-13)
+
+Nothing of m2 is in the code. Read, not measured:
+- A strike's keys are blended in the game: VR_AGK_Blend asks agpose::actBlend for the two keys either side of the
+  act's time and the share f, and VR_AGK_Add sums each key's parts times its weight (1 - f, f): places and turns alike,
+  part by part. The engine's pose (vr_builtins_agpose.inc, the `vr_agk_on` block) then adds the summed place to the
+  hand's target, turns the weapon's forward and up by the summed rotation vector, and adds the summed torso turn; all
+  of it on top of the base swing at this time (the swing's own Bezier of the hand and nlerp of the blade, by the
+  act's progress).
+- So drawn(t) = base(t) + mix(key A, key B, f). At a key it is base(t_key) + key: as posed. Between two keys it is
+  [the mix of the two posed poses] + [base(t) - mix(base(t_A), base(t_B))]: the base swing's own bend shows through
+  whatever the keys say, the place goes along a chord while the turn is a mix of two rotation vectors (not the turn
+  from one pose to the other), and f's speed breaks at each key (actBlend maps the act's progress, eased per phase,
+  linearly inside each pair of keys). That is why keys posed in one vertical plane still give a curved path and why
+  in-between keys were needed. The shares of the four (turns' blend, places' blend, the base underneath, the arm
+  solve) were not measured.
+- The Rig Studio's agpose::keyAt (vr_agpose.cpp) blends the keys' numbers the same linear way for its scrubbing and
+  key tests (vr_rigstudio_strike.cpp); its swing trail reads the drawn blade (meleeaudit::blade), so it follows the
+  game by itself.
+
+Design to try (one, by the brief's candidate): at an act, make the two finished poses, base(t_A) + key A and
+base(t_B) + key B (the hand's place on the chest, the weapon's turn, the torso's turn, the poles), and blend those:
+the weapon's turn by slerp (one axis: its tip sweeps a plane), the hand about the shoulder (its direction by slerp,
+its distance by lerp: agarms' blendAbout does this for the off hand), the share f through a monotone spline over the
+keys' (time, progress) pairs so the speed has no break at a key. It needs the swing's base target callable at another
+time with no side effects (it reads time - vr_ag_act_at; the blow and its sounds must not fire twice): the swing's
+"target at s" split out of the pose as a pure function, in both pose paths (the engine's agpose and the game's
+VR_AGP_PoseQC), and keyAt given the same blend. To measure first: log the tip over his overhead and flat swings
+(vr_armjitter_log already writes the placed weapon and its tip in the humanoid's own space each frame, with the act
+flag) and fit the plane between each pair of keys.
+
+His in-between keys (his_poses_1213.cfg, 226 entries): the grunt (kind 0), class Melee (2: one hand, before the
+split), pose 16 (the swing after Diagonal): 4 (phases 3-6); the enforcer (kind 1), class Melee, pose 16: 3 (phases
+3-5). His overhead (pose 14) has only its three named keys. Which become unnecessary is not known until the blend
+changes; none was removed.

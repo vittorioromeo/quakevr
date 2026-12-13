@@ -38,12 +38,13 @@ struct State
 State st; // seat-shared: a debug log of the server's armed humanoids (one game, one log), not a seat's view
 
 // ---- The arms' motion (meleesmooth): vr_armjitter_log, vr_armjitter_test ----
-constexpr int         ajEnts    = 16;
-constexpr int         ajBins    = 64;    // the histogram's bins (0.05 units each: to 3.2)
-constexpr float       ajBin     = 0.05f; // units at 72 Hz
-constexpr float       ajRmsMost = 0.14f; // the test's bounds: the wrist's and the tip's change of step a frame, rms,
-constexpr float       ajP99Most = 0.60f; // ... 99 of 100 frames under this,
-constexpr float       ajMaxMost = 0.9f;  // ... none over this (units at 72 Hz, the humanoid's own space)
+constexpr int   ajEnts = 16;
+constexpr int   ajBins = 64;    // the histogram's bins (0.05 units each: to 3.2)
+constexpr float ajBin  = 0.05f; // units at 72 Hz
+// The test's bounds, the wrist's and the tip's (the tip carries the weapon's turn too): the change of step a frame,
+constexpr float ajRmsMost[2] = {0.10f, 0.13f}; // ... rms (after: 0.06-0.08, 0.09-0.11; the old ways 0.12-0.17, 0.14-0.16),
+constexpr float ajP99Most[2] = {0.40f, 0.60f}; // ... 99 of 100 frames under this (after 0.20-0.25, 0.40-0.45; old 0.50-0.75),
+constexpr float       ajMaxMost = 0.9f;        // ... none over this (units at 72 Hz, the humanoid's own space)
 constexpr const char* ajName    = "armjitter_test";
 
 struct ArmTrack
@@ -124,12 +125,12 @@ void armTestEnd()
                    static_cast<double>(ajShare(w, 0.5f)),
                    static_cast<double>(p99),
                    static_cast<double>(aj.most[w]));
-        tally.check(rms <= ajRmsMost,
+        tally.check(rms <= ajRmsMost[w],
                     ajName,
-                    va("the %s's change of step a frame, rms, over %.2f", names[w], static_cast<double>(ajRmsMost)));
-        tally.check(p99 <= ajP99Most,
+                    va("the %s's change of step a frame, rms, over %.2f", names[w], static_cast<double>(ajRmsMost[w])));
+        tally.check(p99 <= ajP99Most[w],
                     ajName,
-                    va("the %s's change of step a frame, 99 of 100, over %.2f", names[w], static_cast<double>(ajP99Most)));
+                    va("the %s's change of step a frame, 99 of 100, over %.2f", names[w], static_cast<double>(ajP99Most[w])));
         tally.check(aj.most[w] <= ajMaxMost,
                     ajName,
                     va("the %s's change of step a frame, most, over %.2f", names[w], static_cast<double>(ajMaxMost)));
