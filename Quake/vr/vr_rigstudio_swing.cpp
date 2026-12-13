@@ -63,6 +63,7 @@ constexpr int maxTrail = 720;
 struct Trail
 {
     za::Vector<glm::vec3> tips;
+    za::Vector<glm::vec3> hands; // the weapon's hand at each (the game's way through the swing as played)
 };
 
 // The section's state (the studio's: one subject).
@@ -267,6 +268,10 @@ void swingTimesOf(int wc, int kind, float& tw, float& ts, float& tr)
 
 void drawPath(ImDrawList* dl, const Frame& f, int wc, int kind)
 {
+    // (swings: between two Pose Keys the weapon goes the straight way now, so the curve below is the swing's own
+    // under them, which sets the speed along the way, not the way: drawn faint, and the hand's way as the game moved
+    // it on the last play through over it)
+    const bool played = !agpose::swingOld() && ed.trail1.hands.size() > 1;
     // (the hand's way through the swing as the game moves it: guard -> chamber straight, chamber -> arc -> end a
     // Bezier; the Pose Keys' place blended along)
     glm::vec3 pts[4];
@@ -289,7 +294,19 @@ void drawPath(ImDrawList* dl, const Frame& f, int wc, int kind)
         const bool      ok = project(p, s);
         if (ok && have)
         {
-            dl->AddLine(iv(was), iv(s), col(glm::vec4{1.f, 0.85f, 0.3f, 0.75f}), 2.f);
+            dl->AddLine(iv(was), iv(s), col(glm::vec4{1.f, 0.85f, 0.3f, played ? 0.25f : 0.75f}), played ? 1.f : 2.f);
+        }
+        was  = s;
+        have = ok;
+    }
+    have = false;
+    for (za::SizeT i = 0; played && i < ed.trail1.hands.size(); i++)
+    {
+        glm::vec2  s;
+        const bool ok = project(ed.trail1.hands[i], s);
+        if (ok && have)
+        {
+            dl->AddLine(iv(was), iv(s), col(glm::vec4{1.f, 0.85f, 0.3f, 0.9f}), 2.f);
         }
         was  = s;
         have = ok;
@@ -372,11 +389,13 @@ void swingServerFrame()
         if (wrapped || ed.lastT < 0.f)
         {
             t.tips.clear();
+            t.hands.clear();
         }
-        glm::vec3 hilt, tip;
-        if (meleeaudit::blade(st.subject, hilt, tip) && t.tips.size() < static_cast<za::SizeT>(maxTrail))
+        glm::vec3 hilt, tip, hand;
+        if (meleeaudit::blade(st.subject, hilt, tip, &hand) && t.tips.size() < static_cast<za::SizeT>(maxTrail))
         {
             t.tips.pushBack(tip);
+            t.hands.pushBack(hand); // (the hand's way as played: drawPath)
         }
     }
     ed.lastT = s.playing ? s.t : ed.lastT;
