@@ -278,7 +278,7 @@ void Laser_Touch ()
 }
 
 // orig_mon_enforcer.qc:89
-Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
+Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LaunchLaser);
@@ -322,8 +322,8 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
 		// setorigin(newmis, org);
 	}
 	bi::setorigin (Ent (newmis), org);
-	// newmis.velocity = vec * max(100, cvar_hget(cvarh_vr_enforcer_laser_speed)); // QVR: 690 (id's 600: 15% faster, 2026-11-11)
-	v0 = vec * qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_enforcer_laser_speed));
+	// newmis.velocity = vec * max(100, cvar_hget(cvarh_vr_enforcer_laser_speed));
+	v0 = vec * (fixedSpeed > 0.0f ? fixedSpeed : qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_enforcer_laser_speed)));
 	Ent (newmis).set (&qfields::velocity, v0);
 	// newmis.angles = vectoangles(newmis.velocity);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (E (newmis)->velocity));

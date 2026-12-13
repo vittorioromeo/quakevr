@@ -123,7 +123,7 @@ const FireFeel        fireFeels[variantCount] = {
      glm::vec3{-1.f, 0.f, 0.f}},
     {2.f, 2.f, 1.35f, 1.3f, nullptr, glm::vec3{1.f, 0.6f, 0.3f}, 1.2f, FireFeel::Grenade, glm::vec3{1.f, 0.7f, 0.35f}},
     {0.8f, 1.f, 0.9f, 1.f, plasmaFlash, plasmaColour, 1.f, FireFeel::Electric, plasmaColour},
-    {1.8f, 1.6f, 1.5f, 1.1f, nullptr, glm::vec3{1.f, 0.8f, 0.55f}, 1.2f, FireFeel::Shotgun, glm::vec3{1.f, 0.75f, 0.4f}},
+    {2.f, 1.6f, 1.5f, 1.1f, nullptr, glm::vec3{1.f, 0.8f, 0.55f}, 1.2f, FireFeel::Shotgun, glm::vec3{1.f, 0.75f, 0.4f}},
     {1.f, 1.1f, 1.f, 1.f, centurionFlash, centurionColour, 1.1f, FireFeel::Electric, centurionColour}, // (the eliminator's: the centurion's)
     {1.f, 1.1f, 1.f, 1.f, centurionFlash, centurionColour, 1.1f, FireFeel::Electric, centurionColour},
     {},

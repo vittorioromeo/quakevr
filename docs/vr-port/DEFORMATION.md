@@ -8,7 +8,7 @@ baked lighting, navmesh, ...); connect two separate rooms by making a hole into 
 through holes/alcoves created via destruction. First test: point at a wall with the crosshair, and enter a console
 command like `vr_test_carve_sphere <radius>` that deforms the geometry being looked at.
 
-**The switch (geomodflag, 2026-12-10): `vr_geomod`, archived, default 0** -- Advanced Settings > World > Destructible
+**The switch (geomodflag, 2026-12-10): `vr_geomod`, archived, default 1 (Normal)** -- Advanced Settings > World > Destructible
 World (Experimental); the Destructible World rows below it are greyed while it is off. Off is 1.1's game: an explosion
 carves nothing (`blastcarve::blast` returns Off first), the map's brushes are not classified at its start (no job on
 the pool), no `QVR_SVC_GEOMOD` is sent (`geomodnet::serverFrame` returns while nothing was carved), the carve commands

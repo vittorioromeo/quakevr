@@ -1,7 +1,7 @@
 // vr_gunfx.hpp -- gunfire particles (docs/vr-port/archive/ROUND23.md, "Punchier gunfire"): per shot, by the weapon's id
 // (vr_weapon_ids.h), one path for your guns, the armed grunts' held weapons and the grunts' and enforcers' own guns:
 // - a cone of sparks out of the muzzle (each barrel of the super shotgun's; few for the launchers, small for the
-//   nailguns; the energy guns throw electric arcs instead);
+//   nailguns; lasers and AD enemy plasma rifles add streaks to their electric effects);
 // - a fast-dissipating cone of smoke out of the muzzle, bigger than the QC's gun smoke puff, drifting with the shooter,
 //   the flash's warm glow in it for a moment (the smoke drawn emissive grey: lit by the flash); never the energy guns';
 // - a smaller quick puff out of a shotgun's ejection port: as each casing leaves it (vr_shells.cpp: the shotgun's pump,
@@ -58,7 +58,7 @@ struct Muzzle
 [[nodiscard]] bool drawnMuzzle(const view::ViewEntity& w, int slot, Muzzle& m);
 
 // A shot by weapon `wid` out of `m`. `shooter`: 0, 1 your hands, else the monster's entity (its fire rate's key).
-// `adBurst`: an AD gun's own sparks and backblast made already (vr_weaponfx.cpp adGunBurst): not again. `ports`: the
+// `adBurst`: our AD gun also gets its own muzzle burst (vr_weaponfx.cpp adGunBurst, see shotLook). `ports`: the
 // gun throws casings out of its port itself (vr_shells.cpp: its port's puff then), else a shotgun's puff now. `slot`:
 // the weapon settings' slot whose Gunfire multipliers apply (Weapon Offsets > Effects; -1: the weapon id's, if any).
 void shot(int wid, const Muzzle& m, int shooter, bool adBurst, bool ports, int slot = -1);

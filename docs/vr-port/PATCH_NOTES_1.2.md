@@ -38,7 +38,7 @@ old default move to the new one and values you changed stay yours.
 - **Grab enemies by any limb (VR).** Take a grunt, an enforcer, a knight, a zombie or an ogre by an arm, a leg or the
   belly: it struggles in your hand as a ragdoll that still tries to stand. Yank it off its feet, drag it by a leg, lift
   it with both hands and throw it; wait too long and it shoves you off.
-- **A destructible world (experimental, off by default).** Explosions blow craters in the maps' own walls, floors and
+- **A destructible world (experimental, Normal by default).** Explosions blow craters in the maps' own walls, floors and
   ceilings, a two-handed drill bores tunnels, doors break into pieces you can pick up, craters by a pool flood, a holed
   roof lets the daylight in and a shot lamp leaves its room dark. The main menu's Update highlights panel opens a
   Destruction Yard made for it.
@@ -590,7 +590,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Experimental
 
-**Destructible world (off by default).** Quake's maps were never meant to break; with this on they do. Turn it on in
+**Destructible world (Normal by default).** Explosions can reshape Quake’s maps. Change the mode in
 Advanced Settings > World > Destructible World (Experimental) (Off, Normal, Extreme; `vr_geomod`), or for one run with
 Run Setup > World > Destruction. Off, the walls stay whole as in 1.1 (a saved game's craters still load). The quickest
 way in is the main menu's Update highlights panel: TRY IT OUT on its destruction card opens the **Destruction Yard**,

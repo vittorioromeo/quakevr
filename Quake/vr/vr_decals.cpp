@@ -1464,7 +1464,7 @@ struct ImpactShape
     switch (what)
     {
         case Impact::Pellet:
-            return {Hole, 6.5f, 1.f, 0.9f, 0.46f, 0.32f, 0.3f, 0.f, &vr_dmg_shotgun, 4.f};
+            return {Hole, 6.5f, 1.f, 0.9f, 0.46f, 0.32f, 0.3f, 0.f, &vr_dmg_shotgun, 5.f};
         case Impact::Nail:
             return {Hole, 7.f, 0.8f, 1.7f, 0.3f, 0.25f, 0.5f, 1.f, &vr_dmg_nail, 9.f};
         case Impact::SuperNail:

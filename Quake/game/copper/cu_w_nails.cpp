@@ -1,6 +1,7 @@
 // cu_w_nails.cpp -- the game code of QuakeC's copper/cu_w_nails.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_w_nails.h"
@@ -105,7 +106,8 @@ void cu_W_FireNailgun (Ent self)
 	float t2;
 	glm::vec3 cu_offset, cu_v, cu_org, cu_dir;
 	// cu_dir = aim( self, cu_AUTOAIM_DIST );
-	cu_dir = qc::aim (self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	constexpr float nailSpeed = 1996.0f * projectile::nailScale;
+	cu_dir = qc::aim (self, nailSpeed);
 	// cu_v = vectoangles( cu_dir );
 	cu_v = bi::vectoangles (cu_dir);
 	// cu_v_x *= -1; // pitch comes back inverted from vectoangles :|
@@ -134,7 +136,7 @@ void cu_W_FireNailgun (Ent self)
 	}
 	cu_org = qc::cu_W_SpikeOrigin (self, cu_offset);
 	// cu_launch_nail(cu_org, cu_dir * 1996);
-	qc::cu_launch_nail (self, cu_org, cu_dir * 1996.0f);
+	qc::cu_launch_nail (self, cu_org, cu_dir * nailSpeed);
 	// self.cu_attack_finished += 0.09;
 	self.set (&qfields::cu_attack_finished, self->cu_attack_finished + 0.0900000036f);
 	// }
@@ -201,12 +203,12 @@ void cu_W_FirePerforator (Ent self)
 	v0 = qc::cu_W_SpikeOrigin (self, cu_offset);
 	v1 = qc::cu_W_SpikeDir (G->v_forward, 2.0f);
 	t0 = qbi::random () * 30.0f;
-	cu_spike1 = qc::cu_launch_nail (self, v0, v1 * (940.0f + t0)).ofs ();
+	cu_spike1 = qc::cu_launch_nail (self, v0, v1 * ((940.0f + t0) * projectile::nailScale)).ofs ();
 	// cu_spike2 = cu_launch_nail(cu_W_SpikeOrigin(-cu_offset), cu_W_SpikeDir(v_forward, 2) * (1020 + random()*30));
 	v0 = qc::cu_W_SpikeOrigin (self, glm::vec3 (0.0f, 0.0f, 0.0f) - cu_offset);
 	v1 = qc::cu_W_SpikeDir (G->v_forward, 2.0f);
 	t0 = qbi::random () * 30.0f;
-	cu_spike2 = qc::cu_launch_nail (self, v0, v1 * (1020.0f + t0)).ofs ();
+	cu_spike2 = qc::cu_launch_nail (self, v0, v1 * ((1020.0f + t0) * projectile::nailScale)).ofs ();
 	// cu_spike1.think = cu_spike_unfatten;
 	Ent (cu_spike1).set (&qfields::think, G->cu_spike_unfatten);
 	// cu_spike2.think = cu_spike_unfatten;

@@ -1739,7 +1739,7 @@ QVR_CVAR(vr_walltorch_shot, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: a wall
 QVR_CVAR(vr_walltorch_shadows, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a taken torch's light casts shadows (one of vr_shadow_dlights' slots), whatever vr_torch_light_shadows says
 // Crucified zombies torn off their walls (Quake/game/vr_crucified.cpp; ROUND26.md, "Crucified zombies fall off their walls").
 QVR_CVAR(vr_crucified_tear, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: id's crucified zombies (start's, e2m6's, e4m3's) take damage: enough of it (vr_crucified_tear_damage), or a prop hitting one hard (vr_crucified_tear_impulse), tears one off its wall: it falls as a ragdoll and gets up an active zombie. 0: they ignore everything, as id's (next map)
-QVR_CVAR(vr_crucified_tear_damage, "15", CVAR_ARCHIVE | QVR_RULE)   // damage that tears a crucified zombie off its wall, summed over its hits (a shotgun blast 24, a nail 9, an axe blow 20); one hit of its whole health (60) gibs it there
+QVR_CVAR(vr_crucified_tear_damage, "15", CVAR_ARCHIVE | QVR_RULE)   // damage that tears a crucified zombie off its wall, summed over its hits (a shotgun blast 30, a nail 9, an axe blow 20); one hit of its whole health (60) gibs it there
 QVR_CVAR(vr_crucified_tear_impulse, "30", CVAR_ARCHIVE | QVR_RULE)  // kg m/s: a prop's momentum (its mass times its speed into the zombie) that tears a crucified zombie off its wall (a 20 kg crate at 1.5 m/s, a 3 kg gun at 10 m/s); 0: props never do
 // A torch's flame (vr_walltorch.cpp; archive/ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you"; Combat > Burning > Torch Flame).
 QVR_CVAR(vr_walltorch_drips, "5", CVAR_ARCHIVE | QVR_RULE)          // burning drips a second falling off a torch held upside down (0: none)
@@ -2532,14 +2532,14 @@ QVR_CVAR(vr_explosion_debris_mp_max, "24", CVAR_ARCHIVE) // most at once in mult
 QVR_CVAR(vr_explosion_debris_trail, "1", CVAR_ARCHIVE) // trail density, 0 off
 QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunks, cap 16 of the shared dlights
 // The destructible world, experimental (geomodflag, 2026-12-10; Advanced Settings > World > Destructible World;
-// docs/vr-port/DEFORMATION.md): 1: explosions carve the map's walls, floors and ceilings and the destructible chunks
-// (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0 (default):
+// docs/vr-port/DEFORMATION.md): 1 (default): explosions carve the map's walls, floors and ceilings and the destructible chunks
+// (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0:
 // as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
 // craters are restored either way (its pieces are in the save; the world as it was saved).
 // 2: Extreme (geomodprotect2, 2026-12-11): as 1, and no reinforced core anywhere (vr_geomod_protect ignored), doors that
 // need a key and secret doors blown off as the others (vr_geomod.hpp extreme). A rule: a remote client replays the
 // host's carves with the host's mode (his own value kept and put back as he leaves).
-QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_geomod, "1", CVAR_ARCHIVE | QVR_RULE)
 // questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
 // what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
 // other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES
@@ -3270,7 +3270,7 @@ QVR_CVAR(vr_crowbar_damage, "20", CVAR_ARCHIVE | QVR_RULE)       // the crowbar 
 // Weapon Damage (Options > Combat > Weapon Damage; QC VR_WpnDmg): each weapon's base damage, id's (or the mission
 // packs') as shipped. A gun's or a projectile's applies to players' (and bots') shots only: monsters and traps firing the
 // same keep id's. Melee: before the blow's speed, the weight's curve and Melee's Damage Multiplier.
-QVR_CVAR(vr_dmg_shotgun, "4", CVAR_ARCHIVE | QVR_RULE)          // the shotgun: a pellet's (6 a shot)
+QVR_CVAR(vr_dmg_shotgun, "5", CVAR_ARCHIVE | QVR_RULE)          // basic shotgun: 6 pellets per shot, 48 DPS at the default cadence
 QVR_CVAR(vr_dmg_nail, "9", CVAR_ARCHIVE | QVR_RULE)             // the nailgun: a nail's
 QVR_CVAR(vr_dmg_super_nail, "18", CVAR_ARCHIVE | QVR_RULE)      // the super nailgun: a nail's
 // The flare gun (QC vr_flaregun.qc; Combat > Weapon Damage > Flare Gun): disposable, two flares (one a barrel), then
@@ -3283,11 +3283,11 @@ QVR_CVAR(vr_flare_burn, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: a flare s
 // The nail pistol (QC vr_nailpistol.qc; Combat > Weapon Damage > Nail Pistol): one-handed, semi-automatic (a shot a pull
 // of the trigger), a magazine in its grip fed from your nails (immersive reloading: ejected, a new one from the pouch,
 // slapped in), fast precise nails.
-QVR_CVAR(vr_nailpistol_speed, "3530", CVAR_ARCHIVE | QVR_RULE)    // its nails' speed, units a second (the nailgun's vr_nail_speed), plus the hand's (2600 until round 23, 3070 until 2026-11-11: 15% faster again)
+QVR_CVAR(vr_nailpistol_speed, "4765.5", CVAR_ARCHIVE | QVR_RULE)    // its nails' speed, units a second (the nailgun's vr_nail_speed), plus the hand's (3530 x 1.35)
 // The nailgun's and the super nailgun's nails (QC launch_spike, launch_lava_spike), the player's and every monster's
 // that fires them (armed grunts, Scourges, Gremlins): units a second, plus the hand's. Quake's 1000; Quake VR's 1750
-// until round 23 ("15-20%" faster: 2065), 15% more on 2026-11-11 (2375). Not a trap's (500) nor Arcane Dimensions' monsters' (AD's own speeds).
-QVR_CVAR(vr_nail_speed, "2375", CVAR_ARCHIVE | QVR_RULE)
+// until round 23 ("15-20%" faster: 2065), 15% more on 2026-11-11 (2375), then 35% more. AD monsters use their own skill-based speeds.
+QVR_CVAR(vr_nail_speed, "3206.25", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_nailpistol_cooldown, "0.12", CVAR_ARCHIVE | QVR_RULE) // s at least from a shot to the next (each a new pull)
 QVR_CVAR(vr_nailpistol_spread, "0.25", CVAR_ARCHIVE | QVR_RULE)   // degrees its nails stray at most from its aim
 QVR_CVAR(vr_nailpistol_mag_pull, "0", CVAR_ARCHIVE | QVR_PREF)   // 1: its magazine pulls off by hand as the other guns' (vr_reload_pull_*); 0: only its eject button lets it out (his note 2026-10-29)
@@ -5115,7 +5115,7 @@ QVR_CVAR(vr_ad_mounted, "0", CVAR_ROM) // AD's data is on the search path for th
 QVR_CVAR(vr_ad_projectiles, "0", CVAR_ARCHIVE | QVR_RULE)    // whose rules for shotguns and monster projectiles: 0 Auto (AD's in AD maps, Quake's elsewhere), 1 Vanilla everywhere (hitscan shotguns, Quake's missile speeds), 2 AD's wherever its data is mounted (projectile pellets, the vanilla monsters' missiles at AD's speeds by skill). AD's own monsters always use AD's
 QVR_CVAR(vr_ad_pellet_spread, "1", CVAR_ARCHIVE | QVR_RULE)  // AD's projectile pellets: their spread, times this (AD's: shotgun 0.04, super shotgun 0.14 x 0.08)
 QVR_CVAR(vr_ad_enemy_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE) // AD monster shotgun speed multiplier; independent of the player
-QVR_CVAR(vr_ad_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE)   // their speed, times this (AD's: the player's shotgun 2000, super shotgun 1500; monsters' 800 + 150 a skill level; all x1.3 since backlog1122d)
+QVR_CVAR(vr_ad_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE)   // their speed, times this (AD's: the player's shotgun 2000, super shotgun 1500; monsters' 800 + 150 a skill level; all x1.755)
 QVR_CVAR(vr_ad_pellet_damage, "1", CVAR_ARCHIVE | QVR_RULE)  // their damage, times this (AD's: 4 a pellet; the Weapon Damage settings apply too)
 QVR_CVAR(vr_ad_ammo_models, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: 0 original ammo boxes, 1 AD models in AD maps, 2 everywhere; applies to newly spawned boxes
 QVR_CVAR(vr_ad_resistance, "2", CVAR_ARCHIVE | QVR_RULE) // AD support: 0 off, 1 AD maps, 2 any map; only entities with resistance keys are affected

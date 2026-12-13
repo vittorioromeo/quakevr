@@ -24,6 +24,10 @@
 #include "world.h"
 #include "vr_sndlayer.hpp"
 #include "vr_geom.hpp"
+#include "vr_hitreact.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_view.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_mem.hpp"
 #include "vr_physsound.hpp"
 #include "vr_random.hpp"
@@ -83,6 +87,7 @@ constexpr const char* thumpNames[KindCount] = {"vr/derived/gun_thump_shot.wav",
                                                "vr/derived/gun_thump_light.wav",
                                                "vr/derived/gun_thump_heavy.wav"};
 
+constexpr const char* pumpThump  = "vr/derived/gun_thump_pump.wav";
 constexpr const char* mechHammer = "vr/derived/gun_mech_hammer.wav"; // a hammer falling, a trigger's snap
 constexpr const char* mechTick   = "vr/derived/gun_mech_tick.wav";   // a feed's tick
 constexpr const char* mechTube   = "vr/derived/gun_mech_tube.wav";   // a launcher's clunk
@@ -108,6 +113,12 @@ constexpr SoundFx roomFx[RoomCount]  = {
 };
 
 constexpr LayeredSound gunLayers[] = {
+    // The pump's own report roaring under the stock crack. Let more of the attack through
+    // than the shared shotgun thump, then get out of the way of the pump's clack.
+    {pumpThump,
+     {{"weapons/guncock.wav", 0.72f, 1.f, 0.f, 0.19f, 0.13f}, {"weapons/shotgn2.wav", 0.46f, 0.85f, 0.005f, 0.27f, 0.18f}},
+     1.95f,
+     {320.f, 0.f, 0.f, 0.f, 0.97f}},
     {thumpNames[KindShot], {{"weapons/shotgn2.wav", 0.5f, 1.f, 0.f, 0.35f, 0.2f}}, 1.4f, thumpFx[KindShot]},
     {thumpNames[KindLight], {{"weapons/rocket1i.wav", 0.5f, 1.f, 0.f, 0.18f, 0.1f}}, 1.2f, thumpFx[KindLight]},
     {thumpNames[KindHeavy],
@@ -156,24 +167,26 @@ constexpr LayeredSound gunLayers[] = {
 // layer is against the shot. Not the lightning gun (a beam, no report).
 struct ShotSound
 {
-    const char* name;
-    GunsfxKind  kind;
-    const char* mech;
-    float       mechGain;
-    float       thumpGain;
-    float       tailGain;
+    const char*   name;
+    GunsfxKind    kind;
+    const char*   mech;
+    float         mechGain;
+    float         thumpGain;
+    float         tailGain;
+    const char*   thump{thumpNames[kind]};
+    modelmeta::Id sharedReport{modelmeta::Id::Unknown};
 };
 
 constexpr ShotSound shots[] = {
-    {"weapons/guncock.wav", KindShot, nullptr, 0.f, 0.8f, 0.9f},    // the shotgun (its pump's clacks: vr_autopump.cpp)
-    {"weapons/shotgn2.wav", KindShot, mechHammer, 0.55f, 1.f, 1.f}, // the super shotgun
-    {"vr/derived/revolver_shot.wav", KindShot, nullptr, 0.f, 0.9f, 1.f}, // (its action's clack is in it)
-    {"soldier/sattck1.wav", KindShot, mechHammer, 0.4f, 0.7f, 0.8f},     // a grunt's shotgun, or yours
-    {"vr/widowmaker_shot.wav", KindShot, nullptr, 0.f, 0.8f, 0.9f},      // AD support: the Widowmaker
-    {"weapons/rocket1i.wav", KindLight, mechTick, 0.4f, 0.55f, 0.6f},    // the nailgun
-    {"weapons/spike2.wav", KindLight, mechTick, 0.45f, 0.6f, 0.65f},     // the super nailgun
-    {"vr/nailpistol_shot.wav", KindLight, nullptr, 0.f, 0.5f, 0.6f},     // (its slide's clack is in it)
-    {"enforcer/enfire.wav", KindLight, nullptr, 0.f, 0.45f, 0.6f},       // an enforcer's laser, or yours
+    {"weapons/guncock.wav", KindShot, nullptr, 0.f, 1.14f, 0.9f, pumpThump}, // the shotgun (its pump's clacks: vr_autopump.cpp)
+    {"weapons/shotgn2.wav", KindShot, mechHammer, 0.55f, 1.f, 1.f, thumpNames[KindShot], modelmeta::Id::VShot2},
+    {"vr/derived/revolver_shot.wav", KindShot, nullptr, 0.f, 0.9f, 1.f},         // (its action's clack is in it)
+    {"soldier/sattck1.wav", KindShot, mechHammer, 0.4f, 1.06f, 0.8f, pumpThump}, // a grunt's shotgun, or yours
+    {"vr/widowmaker_shot.wav", KindShot, nullptr, 0.f, 0.8f, 0.9f},              // AD support: the Widowmaker
+    {"weapons/rocket1i.wav", KindLight, mechTick, 0.4f, 0.55f, 0.6f, thumpNames[KindLight], modelmeta::Id::VNail},
+    {"weapons/spike2.wav", KindLight, mechTick, 0.45f, 0.6f, 0.65f}, // the super nailgun
+    {"vr/nailpistol_shot.wav", KindLight, nullptr, 0.f, 0.5f, 0.6f}, // (its slide's clack is in it)
+    {"enforcer/enfire.wav", KindLight, nullptr, 0.f, 0.45f, 0.6f},   // an enforcer's laser, or yours
     {"vr/derived/plasma_fire.wav", KindLight, nullptr, 0.f, 0.5f, 0.7f},
     {"weapons/sgun1.wav", KindHeavy, mechTube, 0.5f, 1.f, 1.f},       // the rocket launcher (and the monsters')
     {"weapons/grenade.wav", KindHeavy, mechTube, 0.45f, 0.85f, 0.9f}, // the grenade launcher, an ogre's
@@ -406,6 +419,29 @@ void startLayer(const char* name, int ent, int chan, const float* origin, float 
     sfxSeat().state.nested = false;
 }
 
+// The Rotary Shotgun, lava nails and some monsters use the exact same sounds. Keep
+// their old mix, without adding server precaches or changing network or demo messages.
+[[nodiscard]] bool boostReport(modelmeta::Id id, int ent, int channel)
+{
+    if (id == modelmeta::Id::Unknown || ent <= 0 || ent >= cl.num_entities)
+    {
+        return false;
+    }
+    const int hand = channel == 5 ? HAND_OFF : HAND_MAIN; // QC CHAN_WEAPON2 is the off hand.
+    if (ent == cl.viewentity)
+    {
+        return modelmeta::is(weapons::heldModel(hand), id);
+    }
+    if (ent <= cl.maxclients)
+    {
+        const view::ViewEntity* w = mpavatar::drawnWeapon(ent, hand);
+        return w && modelmeta::is(w->ent.model, id);
+    }
+    const qmodel_t *main = nullptr, *off = nullptr;
+    return modelmeta::is(cl_entities[ent].model, id) ||
+           (hitreact::armedWith(ent, main, off) && (modelmeta::is(main, id) || modelmeta::is(off, id)));
+}
+
 // A shot: varied, and its layers started with it.
 void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, float* fvol, float attenuation, float* pitch)
 {
@@ -423,15 +459,18 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
     const int   chan       = player ? (entchannel == 5 ? SND_CHAN_HAND2 : SND_CHAN_HAND) : 0;
     const float layers     = za::clamp(vr_gunsfx_layers.value, 0.f, 2.f);
     const auto  layerPitch = [&] { return *pitch * (1.f + rand11() * pct * 0.5f); };
+    float       thumpGain  = 0.f;
     if (layers > 0.f)
     {
+        const bool boost = boostReport(s.sharedReport, entnum, entchannel);
         if (s.mech)
         {
             last.mech = s.mech;
-            startLayer(s.mech, entnum, chan, origin, *fvol * s.mechGain * layers, attenuation, layerPitch());
+            startLayer(s.mech, entnum, chan, origin, *fvol * s.mechGain * layers * (boost ? 1.18f : 1.f), attenuation, layerPitch());
         }
-        last.thump = thumpNames[s.kind];
-        startLayer(last.thump, entnum, chan, origin, *fvol * s.thumpGain * layers, attenuation, layerPitch());
+        last.thump = s.thump;
+        thumpGain  = s.thumpGain * layers * (boost ? 1.32f : 1.f);
+        startLayer(last.thump, entnum, chan, origin, *fvol * thumpGain, attenuation, layerPitch());
     }
     const float     tail = za::clamp(vr_gunsfx_tail.value, 0.f, 2.f);
     const glm::vec3 at{origin[0], origin[1], origin[2]};
@@ -450,7 +489,7 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
     }
     if (vr_debug_gunsfx.value)
     {
-        Con_Printf("gunsfx shot %s ent %d chan %d pitch %.3f vol %.2f mech %s thump %s tail %s (room %s: %.0f units, open %.2f)\n",
+        Con_Printf("gunsfx shot %s ent %d chan %d pitch %.3f vol %.2f mech %s thump %s tail %s (room %s: %.0f units, open %.2f) thump gain %.2f\n",
                    s.name,
                    entnum,
                    entchannel,
@@ -461,7 +500,8 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
                    last.tail ? last.tail : "-",
                    roomNames[last.probe.room],
                    last.probe.meanDist,
-                   last.probe.open);
+                   last.probe.open,
+                   thumpGain);
     }
 }
 

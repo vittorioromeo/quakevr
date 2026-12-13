@@ -1074,7 +1074,7 @@ QVR_TUNABLE(vr_adgun_grenade_ammo, "6") // the grenade soldier's dropped launche
 QVR_TUNABLE(vr_adgun_grenade_refire, "0.8") // ... seconds from a shot to the next
 QVR_TUNABLE(vr_adgun_plasma_damage, "18") // the plasma soldier's dropped rifle: a plasma bolt's hit (AD's monsters' bolts: 15 and up to 5)
 QVR_TUNABLE(vr_adgun_plasma_splash, "15") // ... its small blast (0: none; AD's: 20)
-QVR_TUNABLE(vr_adgun_plasma_speed, "900") // ... its bolts' speed (AD's soldier's: 600; your Plasma Gun's: 900)
+QVR_TUNABLE(vr_adgun_plasma_speed, "1080") // Plasma rifle bolt speed. The soldier fires at 720 u/s and the separate player Plasma Gun at 900 u/s.
 QVR_TUNABLE(vr_adgun_plasma_ammo, "20") // ... the bolts it holds
 QVR_TUNABLE(vr_adgun_plasma_refire, "0.35") // ... seconds from a bolt to the next
 QVR_TUNABLE(vr_adgun_defender_damage, "4") // the defender's dropped shotgun: a pellet's damage (AD's: 4)
@@ -1084,7 +1084,7 @@ QVR_TUNABLE(vr_adgun_defender_ammo, "8") // ... the shots it holds
 QVR_TUNABLE(vr_adgun_defender_refire, "0.9") // ... seconds from a shot to the next
 QVR_TUNABLE(vr_adgun_centurion_damage, "18") // the centurion's (and the eliminator's) dropped plasma gun: a bolt's hit
 QVR_TUNABLE(vr_adgun_centurion_splash, "15") // ... its small blast (0: none)
-QVR_TUNABLE(vr_adgun_centurion_speed, "900") // ... its bolts' speed (AD's centurion's: 600)
+QVR_TUNABLE(vr_adgun_centurion_speed, "1080") // Bolt speed of the dropped Centurion rifle. The Centurion and Eliminator fire at 720 u/s.
 QVR_TUNABLE(vr_adgun_centurion_ammo, "30") // ... the bolts it holds
 QVR_TUNABLE(vr_adgun_centurion_refire, "0.25") // ... seconds from a bolt to the next
 QVR_TUNABLE(vr_adgun_pyro_damage, "4.5") // the pyro's dropped flamethrower: a flame's damage to what it touches (each flame once; AD's: 4; his 4.5, 3 before vr_cfg_version 180)
@@ -1099,7 +1099,7 @@ QVR_TUNABLE(vr_adgun_fumigator_range, "260") // ... how far its puffs reach, uni
 QVR_TUNABLE(vr_adgun_fumigator_fuel, "100") // ... its fuel: the puffs it holds
 QVR_TUNABLE(vr_adgun_fumigator_rate, "0.1") // ... seconds between its puffs, the trigger held
 QVR_TUNABLE(vr_adgun_crossbow_damage, "30") // the crossbow knight's dropped crossbow: a bolt's damage (AD's bolt: 15; positional: a head more)
-QVR_TUNABLE(vr_adgun_crossbow_speed, "1208") // ... your bolts' speed: 1.5 times the knights' (AD's on normal skill: 700; his notes 2026-10-19; 1050 until 2026-11-11: 15% faster)
+QVR_TUNABLE(vr_adgun_crossbow_speed, "1449.6") // Bolt speed of the dropped crossbow. The knight fires at 966 u/s on normal skill.
 QVR_TUNABLE(vr_adgun_crossbow_ammo, "10") // ... the bolts it holds as it drops (its own: never refilled)
 QVR_TUNABLE(vr_adgun_crossbow_refire, "1") // ... seconds from a shot to the next (the knight reloads in 2)
 QVR_TUNABLE(vr_admelee_sword_damage, "1.25") // ... their swords' damage, times the knight's sword's (vr_sword_damage_mult; the hell knight's: 1.25)
@@ -1525,9 +1525,9 @@ QVR_TUNABLE(vr_enemy_weapon_drop_max, "48") // most single-use enemy weapons lyi
 QVR_TUNABLE(vr_chainsaw_drop_run, "3") // seconds a running chainsaw dropped or thrown runs on (QC VR_Saw_PropRuns); taken back meanwhile, still running. 0: it stops at once
 QVR_TUNABLE(vr_gruntgun_ammo, "30") // the rounds a grunt's dropped burst rifle holds (its own: never refilled; a multiple of 3)
 QVR_TUNABLE(vr_grunt_burst_damage, "5") // a grunt's burst: each round's damage to what it hits (id's shotgun: 4 pellets of 4)
-QVR_TUNABLE(vr_enfrifle_speed, "2070") // an enforcer's dropped laser rifle: its lasers' speed, units a second (1800 until 2026-11-11: 15% faster; the enforcer's own: vr_enforcer_laser_speed)
-QVR_TUNABLE(vr_enforcer_laser_speed, "690") // the enforcer's own laser bolts' speed (QC LaunchLaser: every monster's and armed humanoid's), units a second (id's 600: 15% faster)
-QVR_TUNABLE(vr_adknight_bolt_scale, "1.15") // the Arcane Dimensions crossbow knights' bolts' speed times this (AD's skill formula, 700 on normal skill; 15% faster)
+QVR_TUNABLE(vr_enfrifle_speed, "2484") // Speed of a dropped Enforcer rifle's lasers in units per second.
+QVR_TUNABLE(vr_enforcer_laser_speed, "828") // Speed of Enforcer lasers in units per second. Also applies to armed humanoids and the morph.
+QVR_TUNABLE(vr_adknight_bolt_scale, "1.38") // Multiplies the Arcane Dimensions crossbow knight's skill-based bolt speed (700 u/s on normal).
 QVR_TUNABLE(vr_enfrifle_ammo, "20") // the shots an enforcer's dropped rifle holds (its own: never refilled)
 QVR_TUNABLE(vr_enemygun_spent_volume, "0.5") // the volume of the corpses' crackle (misc/power.wav) as it starts (0: silent)
 
@@ -1898,7 +1898,7 @@ QVR_TUNABLE(vr_dw_lance_hit_smoke, "6") // ... puffs of smoke there (0 none; its
 QVR_TUNABLE(vr_dw_lance_embed_length, "5") // ... held as a lance, a stab by its head's pointed top stays in: units of it that count as its blade (the swords' depth shares of it: shallow; vr_axestick.cpp)
 QVR_TUNABLE(vr_dw_lance_embed_tip, "15") // ... % of its blow line from the tip that may strike first for a stab to stay in (QC VR_Embed_Blow)
 QVR_TUNABLE(vr_dw_lance_embed_speed, "0") // ... m/s the hand must drive it at for a stab to stay in (0: vr_embed_stab_speed's)
-QVR_TUNABLE(vr_dw_lance_shake_charge, "0.05") // ... its tremble in the hand while charging at full charge, in its kicks (drawn: vr_weaponfx.cpp recoilOffset; 0 none)
+QVR_TUNABLE(vr_dw_lance_shake_charge, "0.08") // ... its tremble in the hand while charging at full charge, in its kicks (drawn: vr_weaponfx.cpp recoilOffset; 0 none)
 QVR_TUNABLE(vr_dw_lance_shake_fire, "0.3") // ... its shake as the charged shot fires, in its kicks, on top of the shot's kick (0 none)
 QVR_TUNABLE(vr_dw_lance_shake_time, "0.35") // ... s that shake dies away over
 QVR_TUNABLE(vr_dw_lance_haptic_charge, "0.15") // ... the controller's buzz while charging at full charge, 0..1 (0 none; vr_lancecharge.cpp)

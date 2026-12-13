@@ -14,6 +14,7 @@
 #include "bspfile.h"
 #include "console.h"
 #include "q_sound.h"
+#include "protocol.h"
 #include "client.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -47,6 +48,7 @@ namespace
 {
 
 constexpr const char* humName       = "vr/lance_charge.wav";
+constexpr const char* releaseName   = "vr/lance_release.wav";
 constexpr int         humChannel    = 1010;  // + the hand: the hum on the player's entity (none of the game's channels)
 constexpr float       humVolume     = 0.75f; // at full charge
 constexpr float       humPitchLow   = 0.6f;  // its rate as the charge begins .. once full
@@ -92,6 +94,7 @@ struct Tip
 struct Shared
 {
     sfx_t*                hum{nullptr};
+    sfx_t*                release{nullptr};
     Tip                   tips[2];   // (the gun's and the spear's)
     za::Vector<glm::vec3> rest, now; // (tipVertex's)
 };
@@ -373,6 +376,19 @@ void parse()
     if (state == 2)
     {
         c.fired = cl.time;
+        // Only a completed charge discharges. Use the same hand for every seat and keep the weapon
+        // channel clear for the original lightning hit. The hum last tracked the tip, even on a stuck Lance.
+        if (shared.release && p < cl.num_entities && p <= cl.maxclients)
+        {
+            S_MixJoin();
+            const channel_t* ch = playing(c, p, hand);
+            if (ch || cl_entities[p].model || p == cl.viewentity)
+            {
+                vec3_t at;
+                geom::store(geom::vec(ch ? ch->origin : cl_entities[p].origin), at);
+                S_StartSoundPitch(p, hand == HAND_MAIN ? SND_CHAN_HAND : SND_CHAN_HAND2, shared.release, at, 0.9f, 1.f, humPitchHigh);
+            }
+        }
         // Your hand's buzz as it fires (lance3): strong, dying away with its shake.
         if (p == cl.viewentity && vr_dw_lance_haptic_fire.value > 0.f)
         {
@@ -618,7 +634,8 @@ bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
 
 void prepare()
 {
-    shared.hum = S_PrecacheSound(humName);
+    shared.hum     = S_PrecacheSound(humName);
+    shared.release = S_PrecacheSound(releaseName);
 }
 
 void clear()

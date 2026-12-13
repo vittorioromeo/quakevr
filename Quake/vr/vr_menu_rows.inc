@@ -868,7 +868,7 @@ QVR_CYCLE_BYNAME(
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
 // vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
-// (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
+// (vr_geomod, geomodflag: experimental, Normal by default; the rows below it greyed while it is off)
 // (geomodprotect2: Off / Normal / Extreme, vr_geomod 0 / 1 / 2)
 QVR_CYCLE_BYNAME(vr_geomod,
                  "Destructible World (Experimental)",
@@ -1926,7 +1926,7 @@ QVR_SLIDER(vr_crucified_tear_damage,
            1.f,
            "%.0f",
            noExt,
-           "The damage that tears a crucified zombie off its wall, its hits summed: a shotgun blast is 24, a nail 9, an axe "
+           "The damage that tears a crucified zombie off its wall, its hits summed: a shotgun blast is 30, a nail 9, an axe "
            "blow 20.")
 QVR_SLIDER(vr_crucified_tear_impulse,
            "Prop Momentum to Tear Off",
@@ -3442,7 +3442,7 @@ QVR_SLIDER(vr_dmg_shotgun,
            0.5f,
            "%.1f a pellet",
            ext(),
-           "Each of its 6 pellets (id's 4; a head more). A grunt's dropped shotgun (Burst Rifles off) too.")
+           "Damage per pellet. Six pellets at 5 every 0.625 seconds give 48 damage per second before hit modifiers.")
 // clang-format off
 QVR_SLIDER(vr_dmg_nail, "Nailgun", 1.f, 60.f, 1.f, "%.0f a nail", ext(), "id's 9 (a head more).")
 QVR_SLIDER(vr_dmg_super_nail, "Super Nailgun", 1.f, 100.f, 1.f, "%.0f a nail", ext(), "id's 18 (a head more).")
@@ -10686,8 +10686,8 @@ QVR_SLIDER(vr_ad_pellet_speed,
            0.05f,
            "x%.2f",
            ext(0.1f, 10.f),
-           "How fast your pellets fly, times Arcane Dimensions' (the shotgun 2000, the super shotgun 1500 units a "
-           "second): faster is nearer hitscan.")
+           "Multiplies the speed of your Arcane Dimensions pellets. The shotgun fires at 3510 units per second "
+           "and the super shotgun at 2632.5 before spread and speed variation.")
 QVR_SLIDER(vr_ad_enemy_pellet_speed,
            "Enemy Pellet Speed",
            0.25f,
@@ -10871,7 +10871,7 @@ QVR_SLIDER(vr_crate_health,
            "%.0f",
            ext(0.f, 1000.f),
            "A small crate's (a large one's 1.6 times): shots, blows, explosions and hard hits wear it down. A shotgun "
-           "blast does up to 24, the axe about 20. 0: they never break.")
+           "blast does up to 30, the axe about 20. 0: they never break.")
 QVR_SLIDER(vr_prop_break_speed,
            "Break Speed",
            2.f,
@@ -12219,7 +12219,7 @@ QVR_SLIDER(vr_autopump_time,
            ext(0.1f, 0.48f),
            "After each shot the shotgun cycles itself: its fore-end is driven back along the guide rods over the "
            "barrel and springs home, and the spent shell leaves the port as it reaches the back (looks only: the "
-           "fire rate is the same). How long the stroke takes, back and home (the shotgun fires again after 0.5 s).")
+           "fire rate is the same). How long the stroke takes, back and home (the shotgun fires again after 0.625 s).")
 QVR_SLIDER(vr_autopump_delay,
            "Auto Pump Delay",
            0.f,
@@ -12228,7 +12228,7 @@ QVR_SLIDER(vr_autopump_delay,
            "%.2f s",
            ext(0.f, 0.38f),
            "How long after the shot the stroke starts: the shot, a moment, then the cycle (0: at once). Cut short so "
-           "that the stroke is home before the shotgun can fire again (0.5 s).")
+           "that the stroke is home before the shotgun can fire again (0.625 s).")
 QVR_SLIDER(vr_autopump_sound, "Auto Pump Sound", 0.f, 1.f, 0.1f, "%.1f", noExt, "Volume of its two clacks (0: off).")
 QVR_SLIDER(vr_autopump_haptics,
            "Auto Pump Haptics",

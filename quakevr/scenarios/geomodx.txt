@@ -1,4 +1,4 @@
-# geomodx: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". docs1210: the destructible world on (it is off by default), a rocket and grenade launcher in hand, e1m1.
+# geomodx: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". docs1210: the destructible world on (it is Normal by default), a rocket and grenade launcher in hand, e1m1.
 title Destructible world on: rockets and grenades blow craters in the walls
 map e1m1
 cvar vr_geomod 1

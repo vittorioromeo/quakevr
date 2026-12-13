@@ -2015,8 +2015,8 @@ Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel,
 	bi::setsize (Ent (newmis), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(newmis, org);
 	bi::setorigin (Ent (newmis), org);
-	// newmis.speed = 1750;
-	Ent (newmis).set (&qfields::speed, 1750.0f);
+	// The cannon also uses this speed on ricochets.
+	Ent (newmis).set (&qfields::speed, 2100.0f);
 	// newmis.dmg = VR_LaserBoltDamage(FALSE);
 	Ent (newmis).set (&qfields::dmg, qc::VR_LaserBoltDamage (self, G->cVR_OffHand));
 	// newmis.velocity = vec * newmis.speed + extraVel;
@@ -4438,12 +4438,14 @@ void VR_WaterShotSplash (glm::vec3 xFrom, glm::vec3 xTo)
 }
 
 // weapons.qc:2371
-void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec3 src, float xRange, float xStartHits)
+void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec3 src, float xRange, float xStartHits, bool basicShotgun)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FireBulletsImpl);
-	float adjDmg, posDmgType, debugShots, hitsTarget, hitsHead, hitsWorld, misses, lc, ternary, ternary_77530,
-	    ternary_77531, t0, t1;
+	float adjDmg, posDmgType, debugShots, hitsTarget, hitsHead, hitsWorld, misses, lc, t0, t1;
+	const float damage = G->vr_pellet_damage != 0.f ? G->vr_pellet_damage : 4.f;
+	// Keep the same disarm odds per blast when trading fire rate for damage (4 -> 5).
+	const float disarm = basicShotgun ? damage * (4.f / 5.f) : damage;
 	int targetName;
 	glm::vec3 direction, shotFrom, shotDir, v0;
 	// makevectors(vectoangles(dir));
@@ -4544,16 +4546,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 			// VR_Crate_MonsterShot(src, src + direction*xRange); // a crate held up in the way
 			qc::VR_Crate_MonsterShot (src, src + (direction * xRange));
 		}
-		// VR_PD_Shot(self, shotFrom, trace_endpos, shotDir, vr_pellet_damage ? vr_pellet_damage : 4, QVR_AGS_PELLET); // a player's weapon on its way: disarmed? (vr_playe
-		if (G->vr_pellet_damage != 0.0f)
-		{
-			ternary = G->vr_pellet_damage;
-		}
-		else
-		{
-			ternary = 4.0f;
-		}
-		qc::VR_PD_Shot (G->self, shotFrom, G->trace_endpos, shotDir, ternary, G->cVR_OffHand);
+		qc::VR_PD_Shot (G->self, shotFrom, G->trace_endpos, shotDir, disarm, G->cVR_OffHand);
 		// VR_ShotPush(trace_ent, shotFrom, trace_endpos, shotDir, QVR_SHOTPUSH_PELLET, 1); // the prop it hits or goes through
 		qc::VR_ShotPush (G->trace_ent, shotFrom, G->trace_endpos, shotDir, G->TRUE_, 1.0f);
 		// VR_Gib_TraceHeld(src, src + direction*xRange);               // and one held in the other hand
@@ -4578,18 +4571,9 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 			{
 				hitsTarget = hitsTarget + 1.0f;
 				targetName = E (G->trace_ent)->classname.id ();
-				// if(VR_AGS_Shot(self, shotFrom, trace_endpos, shotDir, vr_pellet_damage ? vr_pellet_damage : 4, QVR_AGS_PELLET))
 			}
 		}
-		if (G->vr_pellet_damage != 0.0f)
-		{
-			ternary_77530 = G->vr_pellet_damage;
-		}
-		else
-		{
-			ternary_77530 = 4.0f;
-		}
-		t0 = qc::VR_AGS_Shot (G->self, shotFrom, G->trace_endpos, shotDir, ternary_77530, G->cVR_OffHand) != 0.0f;
+		t0 = qc::VR_AGS_Shot (G->self, shotFrom, G->trace_endpos, shotDir, disarm, G->cVR_OffHand) != 0.0f;
 		if (QI (t0))
 		{
 			// shotcount = shotcount - 1;
@@ -4609,16 +4593,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 			{
 				hitsHead = hitsHead + 1.0f;
 			}
-			// adjDmg = (vr_pellet_damage ? vr_pellet_damage : 4) * PositionalDamageFactor(posDmgType);
-			if (G->vr_pellet_damage != 0.0f)
-			{
-				ternary_77531 = G->vr_pellet_damage;
-			}
-			else
-			{
-				ternary_77531 = 4.0f;
-			}
-			adjDmg = ternary_77531 * qc::PositionalDamageFactor (posDmgType);
+			adjDmg = damage * qc::PositionalDamageFactor (posDmgType);
 			// adjDmg = VR_PelletHeavy(trace_ent, adjDmg, vr_pellet_heavy_mult, vr_pellet_heavy_health); // VR: a revolver's slug into a big body (vr_revolver.qc)
 			adjDmg = qc::VR_PelletHeavy (G->trace_ent, adjDmg, G->vr_pellet_heavy_mult, G->vr_pellet_heavy_health);
 			// vr_pellet_last = adjDmg;
@@ -4660,7 +4635,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 }
 
 // weapons.qc:2481
-void FireBullets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread)
+void FireBullets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread, bool basicShotgun)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FireBullets);
@@ -4704,7 +4679,7 @@ void FireBullets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread)
 	G->vr_ss_armed_muzzle = muzzle;
 	// FireBulletsImpl(shotcount, dir, spread, src, 2048 + vlen(muzzle - src), TRUE);
 	t4 = 2048.0f + qbi::vlen (muzzle - src);
-	qc::FireBulletsImpl (shotcount, dir, spread, src, t4, G->TRUE_);
+	qc::FireBulletsImpl (shotcount, dir, spread, src, t4, G->TRUE_, basicShotgun);
 	// vr_ss_armed = 0;
 	G->vr_ss_armed = 0.0f;
 	// VR_Hit_End();
@@ -4809,7 +4784,7 @@ void W_FireShotgun (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireShotgun);
-	float ternary, t0, t18;
+	float t0;
 	glm::vec3 dir;
 	// if(!delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1))
 	t0 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, G->TRUE_, 1.0f);
@@ -4835,20 +4810,13 @@ void W_FireShotgun (float xHand)
 	QSETF (G->self, fld::punchangle_x, 197919, -2.0f);
 	// dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd (game::self (), xHand);
-	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun); // (Weapon Damage)
-	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_dmg_shotgun);
-	// vr_decap_weapon = (VRGetWeapon(xHand) == WID_SUPER_SHOTGUN) ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN; // (head pops)
-	if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f)
-	{
-		ternary = G->AID_LAVA_NAILS_;
-	}
-	else
-	{
-		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	}
-	G->vr_decap_weapon = ternary;
+	// The double barrel with one shell left fires this pattern with its own pellet damage.
+	const float wid = xHand == G->cVR_OffHand ? E (G->self)->weapon2 : E (G->self)->weapon;
+	const bool singleBarrel = wid == 5.0f; // WID_SUPER_SHOTGUN
+	G->vr_pellet_damage = qbi::cvar_hget (singleBarrel ? G->cvarh_vr_dmg_super_shotgun : G->cvarh_vr_dmg_shotgun);
+	G->vr_decap_weapon = singleBarrel ? G->AID_LAVA_NAILS_ : G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	// FireBullets(xHand, 6, dir, '0.01 0.01 0');
-	qc::FireBullets (xHand, 6.0f, dir, glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f));
+	qc::FireBullets (xHand, 6.0f, dir, glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f), !singleBarrel);
 	// vr_decap_weapon = 0;
 	G->vr_decap_weapon = 0.0f;
 	// vr_pellet_damage = 0;
@@ -4857,30 +4825,16 @@ void W_FireShotgun (float xHand)
 	qc::VR_WeaponFired (game::self (), xHand);
 	// VRGunHaptic(xHand, 0.25, 70, 0.75);
 	qc::VRGunHaptic (game::self (), xHand, 0.25f, 70.0f, 0.75f);
-	// if(VRGetWeapon(xHand) == WID_SHOTGUN)
-	if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 4.0f)
+	if (wid == 4.0f) // WID_SHOTGUN
 	{
-		// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.22, 0);
-		bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.219999999f, 0.0f);
-		// else if(VRGetWeapon(xHand) == WID_SUPER_SHOTGUN && !VRIsWeaponReloadingEnabledFor(self, xHand))
+		bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.22f, 0.0f);
 	}
-	else
+	else if (singleBarrel)
 	{
-		t18 = E (G->self)->weapon2 * (xHand == G->cVR_OffHand);
-		if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + t18) == 5.0f &&
-		    !qc::VRIsWeaponReloadingEnabledFor (game::self (), G->self, xHand))
-		{
-			// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.45, 0);
-			bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.449999988f, 0.0f);
-			// else if(VRGetWeapon(xHand) == WID_SUPER_SHOTGUN)
-		}
-		else if (((E (G->self)->weapon * (xHand != G->cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == G->cVR_OffHand))) ==
-		         5.0f)
-		{
-			// VR_Reload_SsgFired(xHand, 1); // (immersive reloading: spent in its barrel until it is broken open)
+		if (qc::VRIsWeaponReloadingEnabledFor (game::self (), G->self, xHand))
 			qc::VR_Reload_SsgFired (game::self (), xHand, 1.0f);
-		}
-		// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
+		else
+			bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.45f, 0.0f);
 	}
 	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != G->cVR_OffHand)) +
 	                   (E (G->self)->offmuzzlepos * float (xHand == G->cVR_OffHand)),
@@ -7102,8 +7056,8 @@ void W_Fire_Shotgun (float xHand, int xOutAttackFinished)
 	qc::player_shot1 (game::self (), xHand);
 	// W_FireShotgun(xHand);
 	qc::W_FireShotgun (xHand);
-	// *xOutAttackFinished = time + RuneApplyHell(MG3_BloodyShotgunRefire(0.5), self); // (Dawn of the Machine's bloody one: 0.28)
-	F (OFS_PARM0) = qc::MG3_BloodyShotgunRefire (0.5f);
+	// Six pellets at 5 every 0.625 s keep the old 6 x 4 / 0.5 = 48 DPS. Apply the usual modifiers.
+	F (OFS_PARM0) = qc::MG3_BloodyShotgunRefire (0.625f);
 	I (OFS_PARM1) = G->self.ofs ();
 	QCPP_CALL (200250, 2, qct::RuneApplyHell);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));

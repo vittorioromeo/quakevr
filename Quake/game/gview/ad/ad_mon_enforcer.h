@@ -28,9 +28,7 @@ struct qgv_ad_ad_mon_enforcer
 	float VR_MELEE_JUMP_; // 692
 	int _693[16902];
 	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4990];
+	int _17596[7146];
 	glm::vec3 ad_SPREAD_DEF; // 24742
 	int _24745[100];
 	int ad_SOUND_PLASMA_FIRE; // 24845

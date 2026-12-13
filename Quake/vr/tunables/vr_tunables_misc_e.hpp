@@ -32,8 +32,8 @@ inline constexpr Tunable vr_enemy_shove_enforcer_distance{"vr_enemy_shove_enforc
 inline constexpr Tunable vr_enemy_shove_vore_damage{"vr_enemy_shove_vore_damage", "2", tunableValue("2")};
 inline constexpr Tunable vr_enemy_shove_vore_distance{"vr_enemy_shove_vore_distance", "2", tunableValue("2")};
 inline constexpr Tunable vr_enemy_weapon_drop_max{"vr_enemy_weapon_drop_max", "48", tunableValue("48")};
-inline constexpr Tunable vr_enfrifle_speed{"vr_enfrifle_speed", "2070", tunableValue("2070")};
-inline constexpr Tunable vr_enforcer_laser_speed{"vr_enforcer_laser_speed", "690", tunableValue("690")};
+inline constexpr Tunable vr_enfrifle_speed{"vr_enfrifle_speed", "2484", tunableValue("2484")};
+inline constexpr Tunable vr_enforcer_laser_speed{"vr_enforcer_laser_speed", "828", tunableValue("828")};
 inline constexpr Tunable vr_enfrifle_ammo{"vr_enfrifle_ammo", "20", tunableValue("20")};
 inline constexpr Tunable vr_enemygun_spent_volume{"vr_enemygun_spent_volume", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_enfrifle_damage{"vr_enfrifle_damage", "16", tunableValue("16")};

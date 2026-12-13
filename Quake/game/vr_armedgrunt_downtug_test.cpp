@@ -1181,7 +1181,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 		// vr_tracer_from = from;
 		G->vr_tracer_from = from;
 		// FireBulletsImpl(n, dir, spread, from, 400, FALSE);
-		qc::FireBulletsImpl (n, dir, spread, from, 400.0f, G->cVR_OffHand);
+		qc::FireBulletsImpl (n, dir, spread, from, 400.0f, G->cVR_OffHand, G->vr_agws_s != 3.f);
 		// VR_Hit_End();
 		qc::VR_Hit_End ();
 		// vr_pellet_damage = 0;

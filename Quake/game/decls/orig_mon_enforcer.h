@@ -8,7 +8,7 @@
 namespace qc
 {
 void Laser_Touch ();
-game::Ent LaunchLaser (game::Ent, glm::vec3, glm::vec3);
+game::Ent LaunchLaser (game::Ent, glm::vec3, glm::vec3, float fixedSpeed = 0.0f);
 void enforcer_fire (game::Ent);
 void enf_stand1 ();
 void enf_stand2 ();

@@ -98,13 +98,13 @@ void test_f()
     {
         clear(); // (each shot's tail not held back by the last's)
         sfx_t*    sfx    = S_PrecacheSound(s.name);
-        const int thumps = playing(thumpNames[s.kind]);
+        const int thumps = playing(s.thump);
         float     vol = 1.f, pitch = 1.f;
         const int before = sfxSeat().state.lastShot.count;
         (void)VR_SndShot(cl.viewentity, 1, sfx, org, &vol, 1.f, &pitch);
         const LastShot& l  = sfxSeat().state.lastShot;
-        const bool      ok = l.count == before + 1 && l.thump == thumpNames[s.kind] && l.mech == s.mech && l.tail &&
-                             (!sound || playing(thumpNames[s.kind]) > thumps);
+        const bool      ok = l.count == before + 1 && l.thump == s.thump && l.mech == s.mech && l.tail &&
+                             (!sound || playing(s.thump) > thumps);
         if (!ok)
         {
             missing++;

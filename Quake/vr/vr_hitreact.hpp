@@ -35,6 +35,8 @@ void parseEvent();
 // of CL_RelinkEntities): its weapon drawn where its drawn body holds it, the hands' targets for armsWanted's IK.
 void parseArmPose();
 void relinkArms();
+// Models in the latest arm pose, for matching a report shared by several guns. Both use CHAN_WEAPON.
+[[nodiscard]] bool armedWith(int ent, const qmodel_t*& main, const qmodel_t*& off);
 
 // A rigged entity's bones kicked now: for each bone, the rigid motion (posed model space, units) its posed vertices
 // take on top of the animation: p' = rot[b] * p + pos[b]. `posed`: each bone's transform from the rest pose to the pose

@@ -39,6 +39,7 @@
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_progs.hpp"
+#include "vr_physics.hpp"
 #include "vr_testkit.hpp"
 #include "sys.h"
 #include "Zancle/Concurrency/Atomic.hpp"
@@ -1142,6 +1143,7 @@ QVR_DEBUG_CMD void test_f()
         // the carved points just under the surface that are the liquid's, open over it: each under a flood face
         const auto covered = [&faces](const glm::dvec3& q) { return underFace(faces, q); };
         int        wet = 0, bare = 0, seams = 0;
+        int        crossings = 0, missed = 0;
         // (the flood's own level: its faces' nearest the test's estimate, which is to the unit only)
         // A standalone save has no test blast. Probe the actual flooded area instead of the map origin.
         const bool   saved      = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "saved") && !faces.empty();
@@ -1178,6 +1180,22 @@ QVR_DEBUG_CMD void test_f()
                     continue;
                 }
                 ++wet;
+                // Both hitscan shots and a projectile's one-frame move use this crossing. The original
+                // BSP still has solid under the surface here. Check entry, exit and a near miss above it.
+                const glm::vec3 surface{q.x, q.y, level};
+                const glm::vec3 below = surface - glm::vec3{0.f, 0.f, 0.125f};
+                const glm::vec3 above = surface + glm::vec3{0.f, 0.f, 0.125f};
+                if (now(below) == liquidKind && now(above) == CONTENTS_EMPTY)
+                {
+                    ++crossings;
+                    glm::vec3 at;
+                    if (!physics::liquidEntry(above, below, at) || glm::distance(at, surface) > 0.01f ||
+                        !physics::liquidEntry(below, above, at) || glm::distance(at, surface) > 0.01f ||
+                        physics::liquidEntry(above, above + glm::vec3{0.f, 0.f, 0.5f}, at))
+                    {
+                        ++missed;
+                    }
+                }
                 if (!covered(q))
                 {
                     if (bare++ < 3)
@@ -1210,6 +1228,8 @@ QVR_DEBUG_CMD void test_f()
             wet,
             bare,
             c.belowEmpty);
+        Con_Printf("geomodwater: splash crossings %d tested, %d missed\n", crossings, missed);
+        t.check(!missed && (!wet || crossings), name, "a shot splashes on the carved surface in either direction");
         t.check(ms.current && ms.faces > 0, name, "the wave mesh holds the flood's surface");
         t.check(ms.noLeaf == 0, name, "every flood face belongs to a visibility leaf");
         t.check(ms.stOff == 0, name, "its texture's coordinates the pool's own (its template's texinfo)");

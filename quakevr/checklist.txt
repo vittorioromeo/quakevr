@@ -57,6 +57,14 @@ Flat-screen or VR: Fire a rocket at a hairline gap in a damaged wall. It should 
 Flat-screen or VR: Carve the river wall at water level and look into the cavity. Water should extend to the back. {tags:flatscreen,vr} {test:vrdestruct}
 Flat-screen or VR: Look at the flamethrower tank on your back in third person or a mirror. Compare its red bottle and striped band with the loose tank. {tags:flatscreen,vr,weapons} {test:flame_thrower}
 Flat-screen or VR: Check the poison sprayer tank on your back against the green tank carried by the fumigator. {tags:flatscreen,vr,weapons} {test:poison_sprayer}
+Flat-screen or VR: Hold the basic shotgun trigger. Listen for a heavier report and feel the stronger kick and slower rhythm. Six pellets now deal 30 damage before modifiers. {tags:flatscreen,vr,weapons} {test:shotgun_hall}
+Flat-screen or VR: Fire the super shotgun and listen for a stronger low thump under the familiar blast. {tags:flatscreen,vr,weapons} {test:ssg_muzzle}
+Flat-screen or VR: Try the nailgun in the off hand. Listen for the heavier beat and watch how quickly the nails cross the hall. {tags:flatscreen,vr,weapons} {test:agrunt_shootout}
+Flat-screen or VR: Watch the laser rifle and laser cannon kick and spark when the Enforcers fire. Take each weapon and compare the faster bolts. {tags:flatscreen,vr,weapons,enemies} {test:laser_pair}
+Flat-screen or VR: Charge the Crystal Lance, let go early, then try a full charge. Listen for the changing hum and the release sound only on a completed shot. {tags:flatscreen,vr,weapons,mods} {test:dwell_lance}
+Flat-screen or VR: In Arcane Dimensions watch the rocket launcher and crossbow kick, the Defender and plasma muzzles spark and the shots cross the room faster. {tags:flatscreen,vr,weapons,enemies,mods} {test:humrepl_variants}
+Flat-screen or VR: Cut into the river bank and shoot the newly flooded surface with a shotgun and nails. Check for a splash and moving ripples at the crossing. {tags:flatscreen,vr,weapons} {test:vrdestruct}
+Flat-screen or VR: Walk and run across the uneven slopes in the hub. Check that you keep moving across shallow seams and stop at steep walls. {tags:flatscreen,vr} {test:hub_start_test}
 
 # Session: VR
 

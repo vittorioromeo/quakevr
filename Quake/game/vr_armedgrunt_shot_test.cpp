@@ -488,7 +488,7 @@ void VR_AGST_Fire (Ent g_, Ent p)
 		// vr_tracer_from = from;
 		G->vr_tracer_from = from;
 		// FireBulletsImpl(n, dir, spread, from, 2048, FALSE);
-		qc::FireBulletsImpl (n, dir, spread, from, 2048.0f, G->cVR_OffHand);
+		qc::FireBulletsImpl (n, dir, spread, from, 2048.0f, G->cVR_OffHand, G->vr_agst_kind == 0.f);
 		// VR_Hit_End();
 		qc::VR_Hit_End ();
 		// vr_pellet_damage = 0;
@@ -571,6 +571,12 @@ void VR_AGST_Report ()
 	// if(c == 5 && proj) { VR_AGST_Check("a single far nail, its own roll: 0.1..0.35:", rate >= 0.1 && rate <= 0.35); }
 	if ((c == 5.0f) && proj)
 	{
+		// At 3206.25 u/s, some direct shots enter the near zone one tick
+		// before contact. Check the actual chance independently of the dice.
+		const float expected = qc::VR_AGPJ_Expect (qc::VR_AGPJ_Damage (0.0f), 1.0f);
+		const float mean = G->vr_agpj_csum / n;
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("direct nail at 10 m, mean chance %.3f (want %.3f)"), mean, expected),
+		                   float (qbi::fabs (mean - expected) < 0.01f));
 		qc::VR_AGST_Check (qstr::a_single_far_nail_its_own, float ((rate >= 0.100000001f) && (rate <= 0.349999994f)));
 		// else if(c == 5 || c == 6) { VR_AGST_Check("a single far shot: 0.05 at most:", rate <= 0.05); }
 	}
@@ -710,6 +716,8 @@ void VR_AGS_TestFrame (float)
 		G->vr_agst_n = ternary;
 		// vr_agst_trial = 0;
 		G->vr_agst_trial = 0.0f;
+		if (G->vr_agst_case == 5.0f)
+			G->vr_agpj_csum = 0.0f;
 		// vr_agst_dis = 0;
 		G->vr_agst_dis = 0.0f;
 		// vr_agst_wrong = 0;
@@ -775,6 +783,8 @@ void VR_AGS_TestFrame (float)
 		{
 			// vr_agst_d0 = vr_ags_disarms;
 			G->vr_agst_d0 = G->vr_ags_disarms;
+			if (G->vr_agst_case == 5.0f)
+				G->vr_ags_last_chance = 0.0f;
 			// vr_agst_h0 = g.health; // (its spawn may have set its own since)
 			G->vr_agst_h0 = E (g_)->health;
 			// vr_agst_right = vr_agst_dual ? (g.vr_ag_prop == p ? g.vr_ag_prop2 : g.vr_ag_prop) : world;
@@ -835,6 +845,8 @@ void VR_AGS_TestFrame (float)
 		// return;
 		return;
 	}
+	if (G->vr_agst_case == 5.0f)
+		G->vr_agpj_csum += G->vr_ags_last_chance;
 	// if(vr_ags_disarms > vr_agst_d0)
 	if (G->vr_ags_disarms > G->vr_agst_d0)
 	{

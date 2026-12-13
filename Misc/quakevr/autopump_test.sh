@@ -3,7 +3,7 @@
 # shotgun in the main hand (impulse 154), one shot (+attack), vr_debug_weaponfx 1 printing the stroke's start, back and
 # home and the spent shell's eject:
 #   1. at 72 and 120 Hz (vr_fixed_frames_rate): the shell leaves in the frame the stroke reaches the back (within 15 ms of
-#      it), the stroke home on time (0.3 s), long before the shotgun can fire again (0.5 s);
+#      it), the stroke home on time (0.3 s), long before the shotgun can fire again (0.625 s);
 #   2. in bullet time at 0.25x: the same game times, four times as long in real time (the stroke is game time);
 #   (3. Auto Pump off went with vr_autopump in round 23.)
 #   4. the off hand's shotgun (mirrored): the same;
@@ -36,14 +36,13 @@ for rate in 72 120; do
     check $(awk -v e="$e" -v bd="$bd" 'BEGIN { print (e != "" && e >= bd && e - bd < 0.015) ? 1 : 0 }') "$rate Hz: the shell leaves as the fore-end reaches the back"
     check $(awk -v b="$b" -v e="$e" 'BEGIN { print (b != "" && b == e) ? 1 : 0 }') "$rate Hz: in the same frame"
     check $(awk -v s="$s" -v h="$h" 'BEGIN { d = h - s; print (s != "" && d >= 0.2995 && d < 0.32) ? 1 : 0 }') "$rate Hz: home 0.3 s after the stroke's start"
-    check $(awk -v s="$s" -v t="$shot" -v h="$h" 'BEGIN { d = s - t; print (t != "" && d >= 0.1495 && d < 0.1505 && h - t < 0.48) ? 1 : 0 }') "$rate Hz: the stroke 0.15 s after the shot ($shot -> $s), home before the next is possible (0.5 s)"
+    check $(awk -v s="$s" -v t="$shot" -v h="$h" 'BEGIN { d = s - t; print (t != "" && d >= 0.1495 && d < 0.1505 && h - t < 0.48) ? 1 : 0 }') "$rate Hz: the stroke 0.15 s after the shot ($shot -> $s), home before the next is possible (0.625 s)"
 done
 
-# The shipped delay (0.25 since config 107, the author's): longer than the 0.18 the stroke (0.3 s) leaves before the next
-# shot (0.5 s), so cut to 0.18: home by 0.48.
+# The pump still finishes within its original 0.48 s animation window.
 log=$(run "$SETUP;$FIRE")
 read s sr b br bd h hr hd e shot <<< "$(stroke "$log")"
-check $(awk -v s="$s" -v t="$shot" -v h="$h" 'BEGIN { d = s - t; print (t != "" && d >= 0.1795 && d < 0.1805 && h - t < 0.5) ? 1 : 0 }') "the shipped delay 0.25 cut to 0.18 ($shot -> $s), home before the next shot is possible (0.5 s: $h)"
+check $(awk -v s="$s" -v t="$shot" -v h="$h" 'BEGIN { d = s - t; print (t != "" && d >= 0.1795 && d < 0.1805 && h - t < 0.5) ? 1 : 0 }') "the shipped delay 0.25 cut to 0.18 ($shot -> $s), home before the next shot is possible (0.625 s: $h)"
 
 log=$(run "$SETUP;vr_bullettime_scale 0.25;vr_bullettime_duration 60;vr_bullettime;wait30;$FIRE;wait120")
 read s sr b br bd h hr hd e shot <<< "$(stroke "$log")"
@@ -64,6 +63,14 @@ log=$(run "vr_autopump_time 0.45;$SETUP;$FIRE")
 read s sr b br bd h hr hd e shot <<< "$(stroke "$log")"
 check $(awk -v s="$s" -v t="$shot" -v h="$h" -v e="$e" -v bd="$bd" 'BEGIN { d = s - t; print (t != "" && d >= 0.0295 && d < 0.0305 && h - t < 0.5 && e >= bd && e - bd < 0.015) ? 1 : 0 }') "a 0.45 s stroke: the delay cut to 0.03 s, home before the next shot ($shot -> $s -> $h), the shell at the back"
 
+# Hold through several cycles. At 120 Hz a tick is 8.33 ms. The nominal interval
+# is 75 ticks, with one tick allowed for the server crossing the cooldown.
+log=$(run "vr_fixed_frames_rate 120;$SETUP;vr_debug_weaponfx 1;+attack;wait210;-attack;wait5")
+check $(awk '/^weaponfx fired t / && $6 == 1 && $8 == 1 {
+    if (shots && ($4 - last < 0.624 || $4 - last > 0.635)) bad = 1
+    last = $4
+    shots++
+} END { print (shots >= 4 && !bad) ? 1 : 0 }' <<<"$log") "held trigger: basic shotgun fires every 0.625 s"
 [ $fail = 0 ] && echo "autopump: all passed" || echo "autopump: FAILED"
 verdict
 exit $fail

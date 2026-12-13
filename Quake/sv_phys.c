@@ -94,6 +94,9 @@ SV_CheckVelocity
 void SV_CheckVelocity (edict_t *ent)
 {
 	int		i;
+	// QVR: AD's small-collision shells use FLY but still need the same speed and direction as large shells.
+	const qboolean missile = (int)ent->v.movetype == MOVETYPE_FLYMISSILE ||
+		((int)ent->v.movetype == MOVETYPE_FLY && !strcmp (PR_GetString (ent->v.classname), "proj_bullet"));
 
 //
 // bound velocity
@@ -114,7 +117,7 @@ void SV_CheckVelocity (edict_t *ent)
 		// time, one flying faster than sv_maxvelocity along an axis was turned off its aim (the nail pistol's 2600 u/s
 		// nails, aimed along a world axis, went up to 3.9 degrees off the sights: docs/vr-port/archive/ROUND22.md, "Nail pistol
 		// shot angle").
-		if ((int)ent->v.movetype == MOVETYPE_FLYMISSILE)
+		if (missile)
 			continue;
 		// QVR END
 		if (ent->v.velocity[i] > sv_maxvelocity.value)
@@ -123,12 +126,17 @@ void SV_CheckVelocity (edict_t *ent)
 			ent->v.velocity[i] = -sv_maxvelocity.value;
 	}
 	// QVR BEGIN: a missile's speed bounded as a whole, its direction kept (above)
-	if ((int)ent->v.movetype == MOVETYPE_FLYMISSILE)
+	if (missile)
 	{
-		// No faster than the axis-at-a-time bound ever let anything go (sv_maxvelocity along all three axes at once).
-		// (and at least 4500: the nail pistol's nails fly 3530 u/s since 2026-11-11, past the 3464 of sv_maxvelocity 2000)
-		const float top = q_max (sv_maxvelocity.value * 1.7320508f, 4500.f);
+		float top = q_max (sv_maxvelocity.value * 1.7320508f, 4500.f);
 		const float speed = VectorLength (ent->v.velocity);
+		// Leave room for the nail pistol's 4765.5 u/s plus inherited motion. Keep other missiles' cap.
+		if (speed > top)
+		{
+			const char *name = PR_GetString (ent->v.classname);
+			if (!strcmp (name, "spike") || !strcmp (name, "lava_spike"))
+				top = q_max (top, 6000.f);
+		}
 		if (speed > top && top > 0.f)
 			VectorScale (ent->v.velocity, top / speed, ent->v.velocity);
 	}
@@ -367,7 +375,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		time_left -= time_left * trace.fraction;
 
 	// QVR BEGIN: the same plane again, not moved since: as Quake 3's slide move, nudge the velocity out of it (1 unit a second)
-	// and go on; with itself as a crease it stopped dead. Only a solid prop's trace (Quake 3's brush trace,
+	// and go on; with itself as a crease it stopped dead. A solid prop's trace (Quake 3's brush trace,
 	// vr_box3d_player_shape) does this: sliding along its face from DIST_EPSILON off it, ClipVelocity's STOP_EPSILON
 	// leaves the velocity a hair into it, which its trace meets at once (a player sliding down a steep box was stopped
 	// every few frames: archive/ROUND21.md, "Sliding off steep boxes"). Quake's hull traces only meet a plane they cross.
@@ -376,7 +384,10 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 				break;
 		if (i < numplanes)
 		{
-			VectorAdd (trace.plane.normal, ent->v.velocity, ent->v.velocity);
+			if (steptrace) // walking player: adjacent walkable slopes can meet this test too
+				VR_NudgeWalkPlane (ent->v.velocity, trace.plane.normal, planes[i]);
+			else
+				VectorAdd (trace.plane.normal, ent->v.velocity, ent->v.velocity);
 			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 			continue;
 		}

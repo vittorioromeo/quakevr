@@ -2006,9 +2006,9 @@ QVR_DEBUG_CMD void test_f()
     }
     if (!strcmp(phase, "startoff"))
     {
-        // geomodflag: vr_geomod 0 (the default) since the map's start: its brushes never classified (no job on the
+        // geomodflag: vr_geomod 0 since the map's start: its brushes never classified (no job on the
         // pool). Before any other phase: findSpots' sky test classifies them.
-        t.check(!geomod::enabled(), name, "the destructible world off (vr_geomod 0, the default)");
+        t.check(!geomod::enabled(), name, "the destructible world off (vr_geomod 0)");
         t.check(!geomod::classified(), name, "off: the map's brushes not classified at its start (no job)");
         t.check(geomod::boxCount() == 0, name, "off: no carved box");
     }

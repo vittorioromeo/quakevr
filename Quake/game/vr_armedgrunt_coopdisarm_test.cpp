@@ -193,7 +193,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vr_tracer_from = from;
 	G->vr_tracer_from = from;
 	// FireBulletsImpl(6, dir, spread, from, 2048, FALSE);
-	qc::FireBulletsImpl (6.0f, dir, spread, from, 2048.0f, G->cVR_OffHand);
+	qc::FireBulletsImpl (6.0f, dir, spread, from, 2048.0f, G->cVR_OffHand, true);
 	// VR_Hit_End();
 	qc::VR_Hit_End ();
 	// vr_pellet_damage = 0;

@@ -1,6 +1,7 @@
 // ad_mon_freddie.cpp -- the game code of QuakeC's ad/ad_mon_freddie.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_mon_freddie.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -466,7 +467,9 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_speed = ad_SPEED_FREDDIEPROJ + (ad_skill * ad_SPEED_FREDDIESKILL);
-	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
+	const bool laser = ((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0;
+	const float baseSpeed = G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_);
+	self.set (&qfields::ad_attack_speed, baseSpeed * (laser ? 1.0f : projectile::nailScale));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_weapofs);
@@ -503,7 +506,7 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
 	}
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if (laser)
 	{
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 		qc::sound (self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);

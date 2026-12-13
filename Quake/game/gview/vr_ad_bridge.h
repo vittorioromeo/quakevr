@@ -174,9 +174,7 @@ struct qgv_vr_ad_bridge
 	float vr_ad_data; // 4269
 	int _4270[12];
 	float vr_ad_ourdamage; // 4282
-	int _4283[21];
-	float VR_MELEE_GUN_BUTT_; // 4304
-	int _4305[204];
+	int _4283[226];
 	float vr_fire_spread_extra; // 4509
 	int _4510[277];
 	float VR_LEAN_RANGE_; // 4787
