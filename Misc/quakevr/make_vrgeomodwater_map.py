@@ -55,8 +55,19 @@ B.append(box(X0, Y1, ZB, X1, Y1 + 16, Z1, WALL))
 # the floor (z 0) round the pool's hole, the pool's floor, the water
 B.append(box(X0, Y0, ZB, X1, PY0, 0, WALL, FLOOR))
 B.append(box(X0, PY1, ZB, X1, Y1, 0, WALL, FLOOR))
-B.append(box(X0, PY0, ZB, PX0, PY1, 0, WALL, FLOOR))
-B.append(box(PX1, PY0, ZB, X1, PY1, 0, WALL, FLOOR))
+# (geoflood m2, vr_geomodwater_test lightcheck: a flood's light as its pool's) west of the pool a trough 40 wide
+# (x -464..-424, y -128..128: narrower than the light fix's two insets), east of it a small pool lit from one end (a
+# low light over its south end: its light falls off along it), both the water's top at z -16
+TX0, TX1, TY0, TY1, T_FLOOR = -464, -424, -128, 128, -64
+UX0, UX1, UY0, UY1, U_FLOOR = 368, 480, -128, 128, -80
+for hx0, hx1, hy0, hy1, hfloor, sx0, sx1 in ((TX0, TX1, TY0, TY1, T_FLOOR, X0, PX0), (UX0, UX1, UY0, UY1, U_FLOOR, PX1, X1)):
+    B.append(box(sx0, PY0, ZB, hx0, PY1, 0, WALL, FLOOR))
+    B.append(box(hx1, PY0, ZB, sx1, PY1, 0, WALL, FLOOR))
+    B.append(box(hx0, PY0, ZB, hx1, hy0, 0, WALL, FLOOR))
+    B.append(box(hx0, hy1, ZB, hx1, PY1, 0, WALL, FLOOR))
+    B.append(box(hx0, hy0, ZB, hx1, hy1, hfloor, WALL, "qvr_panel"))
+    B.append(box(hx0, hy0, hfloor, hx1, hy1, WATER_TOP, "*qvr_water"))
+E.append(entity({"classname": "light", "origin": f"{(UX0 + UX1) // 2} {UY0 + 16} 40", "light": "200", "wait": "1.5"}))
 B.append(box(PX0, PY0, ZB, PX1, PY1, POOL_FLOOR, WALL, "qvr_panel"))
 B.append(box(PX0, PY0, POOL_FLOOR, PX1, PY1, WATER_TOP, "*qvr_water"))
 # the slabs across the pool (their tops the floor's)

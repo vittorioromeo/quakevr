@@ -58,6 +58,8 @@
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_seat.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 
 #include <stddef.h>
 
@@ -66,7 +68,8 @@ namespace qvr::ambwebs
 namespace
 {
 
-constexpr float TORCH_REACH = 14.f;  // units: a web this near a taken torch's flame catches (and half its own size)
+constexpr float TORCH_REACH = 14.f; // units: a web this near a taken torch's flame catches (and half its own size)
+burnfx::SeatDraw seatDraws[seat::maxSeats]; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
@@ -2886,9 +2889,55 @@ void cutBench_f()
                cuts);
 }
 
+// burncost: the webs on fire or burnt, as numbers two machines can compare (mp_mossfire): how many, the sum of their
+// places and of the points their fires began at, how many are alight now.
+void fireInfo_f()
+{
+    int     burnt = 0, alight = 0;
+    za::U32 sum = 0;
+    for (const Web& w : st.webs)
+    {
+        if (w.burnT < 0.f)
+        {
+            continue;
+        }
+        ++burnt;
+        alight += burntOut(w) ? 0 : 1;
+        za::U32 h = 0;
+        for (const float q : {w.centre.x, w.centre.y, w.centre.z, w.burnAt.x, w.burnAt.y, w.burnAt.z})
+        {
+            h = hashU32(h ^ static_cast<za::U32>(static_cast<int>(za::floor(q * 4.f + 0.5f))));
+        }
+        sum += h;
+    }
+    Con_Printf("vr_amb_webs_fire_info: %d webs burnt (sum %08x), %d alight now\n", burnt, static_cast<unsigned>(sum), alight);
+}
+
+// burncost: vr_amb_webs_burn_nearest all [radius 600]: every whole web that near the view set on fire where it is
+// nearest the view (the cost runs' "many webs alight": review/burncost/bench.sh). The count.
+int burnAround(const glm::vec3& view, const float radius)
+{
+    int n = 0;
+    for (Web& w : st.webs)
+    {
+        if (w.burnT < 0.f && !w.gone && !w.carved && glm::length(w.centre - view) <= radius + w.radius)
+        {
+            burn(w, view);
+            ++n;
+        }
+    }
+    return n;
+}
+
 void burnHere_f()
 {
     const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    if (Cmd_Argc() > 1 && Cmd_Argv(1)[0] == 'a')
+    {
+        const int n = burnAround(view, Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 600.f);
+        Con_Printf("vr_amb_webs_burn_nearest: %d webs set on fire\n", n);
+        return;
+    }
     // (vr_amb_webs_burn_nearest [here|end] [kind: 0 corner, 1 door frame, 2 beam gap]: the nearest web, or the nearest
     // whole one of that kind)
     const int i = Cmd_Argc() > 2 ? nearestWeb(view, Q_atoi(Cmd_Argv(2)), true) : nearestWeb(view, -1, false);
@@ -3542,6 +3591,27 @@ void testFrame()
                 return;
             }
             check(bw && burntOut(*bw), va("a burnt web is gone after its fire (%.2f s at most)", most));
+            // burncost: the Burning Glow at 0: a web that catches is gone at once, no fire drawn
+            {
+                const float glow = vr_burnfx_glow.value;
+                Web*        gw   = nullptr;
+                for (Web& w : st.webs)
+                {
+                    gw = !gw && w.burnT < 0.f && !w.gone && !w.carved ? &w : gw;
+                }
+                if (gw)
+                {
+                    Cvar_SetValueQuick(&vr_burnfx_glow, 0.f);
+                    burn(*gw, gw->centre);
+                    check(gw->burnT >= 0.f && burntOut(*gw), "Burning Glow 0: a web that catches is gone at once (no fire)");
+                    gw->gone = true; // (the glow on again would find it a moment into its fire)
+                    Cvar_SetValueQuick(&vr_burnfx_glow, glow);
+                }
+                else
+                {
+                    check(false, "a whole web to try Burning Glow 0 at");
+                }
+            }
             Cbuf_AddText(va("map %s\n", test.map.cStr()));
             testGo(Step::Reload);
             return;
@@ -3566,6 +3636,7 @@ void init()
     // (not vr_amb_webs_tear / _burn: those are tunables' names, a command of the same name never registers)
     Cmd_AddCommand("vr_amb_webs_tear_nearest", tearHere_f); // the nearest whole web torn through its middle
     Cmd_AddCommand("vr_amb_webs_burn_nearest", burnHere_f); // the nearest web set on fire
+    Cmd_AddCommand("vr_amb_webs_fire_info", fireInfo_f);    // (burncost: the burning webs as numbers, mp_mossfire)
     Cmd_AddCommand("vr_amb_webs_cut_nearest", cutHere_f); // vr_amb_webs_cut_nearest [off]: a blade's stroke through it
     Cmd_AddCommand("vr_amb_webs_cut_bench", cutBench_f);  // vr_amb_webs_cut_bench [n]: a swing's sweep's cost
     Cmd_AddCommand("vr_amb_webs_test", test_f);           // vr_amb_webs_test [map]
@@ -3636,6 +3707,16 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     }
     st.stats.shotTears += static_cast<za::U32>(n);
     return n;
+}
+
+burnfx::SeatDraw seatDraw(const int seat)
+{
+    return seatDraws[za::clamp(seat, 0, seat::maxSeats - 1)];
+}
+
+int burnNear(const glm::vec3& view, const float radius)
+{
+    return burnAround(view, radius);
 }
 
 void hit(const glm::vec3& pos, const float radius, const bool burnIt)
@@ -3746,6 +3827,18 @@ void drawTranslucent()
     {
         frame();
         viewVertices();
+        {
+            // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
+            int alight = 0;
+            for (const Vertex& v : st.verts)
+            {
+                alight += v.fire > -999.f ? 1 : 0;
+            }
+            seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount,
+                                                                static_cast<float>(cl.time),
+                                                                static_cast<int>(st.verts.size()),
+                                                                alight};
+        }
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");
