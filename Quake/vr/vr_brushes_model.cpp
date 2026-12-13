@@ -25,6 +25,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_ladders.hpp"
+#include "vr_lightfixtures.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -455,7 +456,7 @@ bool buildTextures(const BrushBuild& bb, Built& out)
     for (int k = 0; k < numFaces; k++)
     {
         const Face& f = b->faces[static_cast<za::SizeT>(faceOf[k])];
-        texture_t*  t = nullptr;
+        texture_t * t = nullptr, *unlit = nullptr;
         if (bb.table)
         {
             // (carvefast2: the pool's: what worldTexture gave the main thread for the name, a usable one; else none)
@@ -463,7 +464,8 @@ bool buildTextures(const BrushBuild& bb, Built& out)
             {
                 if (!q_strcasecmp(it.name, f.texture))
                 {
-                    t = it.texture;
+                    t     = it.texture;
+                    unlit = it.unlit;
                     break;
                 }
             }
@@ -482,6 +484,27 @@ bool buildTextures(const BrushBuild& bb, Built& out)
             if (!t)
             {
                 t = textureCount() > 0 ? textureAt(0) : nullptr;
+            }
+        }
+        // skylight: what is left of a lamp whose lights are out (its face on a dark fixture's surface): the texture's
+        // twin without the glow
+        const za::Vector<lightfixtures::Dark>& dark = bb.table ? bb.table->dark : lightfixtures::dark();
+        if (t && !dark.empty() && lightfixtures::lightTexture(f.texture))
+        {
+            const Winding& poly = bb.polys[static_cast<za::SizeT>(faceOf[k])];
+            glm::dvec3     middle{0.0};
+            for (const glm::dvec3& p : poly)
+            {
+                middle += p / static_cast<double>(poly.size());
+            }
+            if (!poly.empty() && lightfixtures::onDark(dark, middle, f.normal))
+            {
+                texture_t* twin = unlit;
+                if (!bb.table)
+                {
+                    twin = lightfixtures::unlitTwin(t);
+                }
+                t = twin ? twin : t;
             }
         }
         int index = -1;

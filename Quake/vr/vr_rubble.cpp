@@ -251,12 +251,34 @@ constexpr int faceCorners[6][4] = {
     const byte* px = reinterpret_cast<const byte*>(tex + 1);
     za::U8      look[256]; // (textweaks: the wall's look, in the palette's nearest colours)
     const bool  tweaked = textweaks::paletteOf(tex, look);
+    // skylight: a chunk of a lamp doesn't glow on the floor of the room it left dark -- the texture's fullbright texels
+    // (the palette's last 32) go into the skin as the nearest lit colour to half their brightness: broken glass.
+    za::U8 unlit[32];
+    for (int i = 0; i < 32; ++i)
+    {
+        const za::U32 full = d_8to24table[224 + i];
+        const int     r = static_cast<int>(full & 0xffu) / 2, g = static_cast<int>((full >> 8) & 0xffu) / 2,
+                      b    = static_cast<int>((full >> 16) & 0xffu) / 2;
+        int           best = 0, least = 1 << 30;
+        for (int k = 0; k < 224; ++k)
+        {
+            const za::U32 c  = d_8to24table[k];
+            const int     dr = static_cast<int>(c & 0xffu) - r, dg = static_cast<int>((c >> 8) & 0xffu) - g,
+                          db = static_cast<int>((c >> 16) & 0xffu) - b;
+            if (const int d = dr * dr + dg * dg + db * db; d < least)
+            {
+                least = d;
+                best  = k;
+            }
+        }
+        unlit[i] = static_cast<za::U8>(best);
+    }
     for (int y = 0; y < h; ++y)
     {
         for (int x = 0; x < w; ++x)
         {
-            const byte c = px[y * tex->width + x];
-            f.pushBack(tweaked ? look[c] : c);
+            const byte c = tweaked ? look[px[y * tex->width + x]] : px[y * tex->width + x];
+            f.pushBack(c >= 224 ? unlit[c - 224] : c);
         }
     }
     // The texture coordinates: each face a patch of the skin at a texel a unit (the block's 8 units: 8 texels).

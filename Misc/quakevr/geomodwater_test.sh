@@ -22,23 +22,32 @@
 #         water flush (a slab whose underside is the water's top: nothing to fill, the water's surface drawn in the hole).
 #   e1m1  blast water lip, lipcheck (vr_geomod_protect 0: a tunnel through to the lower room, which a zone's core never
 #         lets open): the flood held at the lip.
+#   lightcheck (geoflood m2): the floods' light the pool's beside them, no step between two floods, the pool's own rim
+#         where the wall went no darker (water::floodLightCheck) -- the hall's many craters (below), vrgeomodwater's
+#         trough (40 wide) and its pool lit from one end, e1m1's slime (no lightmap: `lightcheck unlit`).
 # The multiplayer half (a remote client's flood the host's): mp_test.py geomodwater.
 # --shots: e1m2's pool wall before, rising and settled, flatscreen (scratch/geomodwater_shots.png).
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodwater_test
+# (lightcheck's craters on vrgeomodwater: the trough's east rim and north end, the lit pool's east rim and both ends)
+G=""
+for P in "-412 0 0" "-412 40 0" "-444 140 0" "492 -100 0" "492 -40 0" "492 30 0" "492 100 0" "424 -140 0" "356 60 0"; do
+	G="$G$T carve $P 0 0 1;$T wet;"
+done
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
-$T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;\
+$T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;$T lightcheck unlit;\
 map e2m1;wait15;god;notarget;$T busy;$T blast water floor;$T settle;$T meshcheck;$T floorcheck;\
 map vrgeomodwater;wait15;god;notarget;$T blast water sunk;$T settle;$T meshcheck;$T floorcheck;\
 $T blast water flush;$T settle;$T meshcheck;$T floorcheck;\
+map vrgeomodwater;wait15;god;notarget;$G$T lightcheck;\
 vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in busy blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck edgemore wet; do
+for p in busy blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck edgemore wet lightcheck; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
 # geoflood (his 2026-12-13 picture: the test hall's pool, the first crater at the rim filled, those cut on beyond it
@@ -56,11 +65,15 @@ many() { # <name> <wet verdicts expected> <steps>
 		-Filter "^geomodwater|^geoflood" -QuitOn "geoflood: many done" -Timeout 300 2>&1 | tr -d '\r')
 	echo "$mlog" | grep -a "FAIL" | cut -c1-200
 	echo "$mlog" | grep -a "^geomodwater: wet carve" | tail -1 | cut -c1-200
+	echo "$mlog" | grep -a "^geomodwater: light" | cut -c1-330
+	lit=$((lit + $(grep -aEc "^geomodwater_lightcheck: [0-9]+ passed, 0 failed" <<<"$mlog")))
 	n=$(grep -aEc "^geomodwater_wet: [0-9]+ passed, 0 failed" <<<"$mlog")
 	bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$mlog")
 	check $([ "$n" = "$2" ] && [ "$bad" = "0" ] && echo 1 || echo 0) "many craters, $1: wet after every carve ($n of $2, $bad verdicts failed)"
 }
-many "from the rim outward, a tunnel, its save loaded" 12 "$r1;$r2;$r3;$r4;$r5;$r6;$r7;$r8;$d1;$d2;$d3;save geoflood_t;wait5;load geoflood_t;wait15;$W loaded"
+lit=0
+many "from the rim outward, a tunnel, its save loaded" 12 "$r1;$r2;$r3;$r4;$r5;$r6;$r7;$r8;$T lightcheck;$d1;$d2;$d3;save geoflood_t;wait5;load geoflood_t;wait15;$W loaded;$T lightcheck"
+check $([ "$lit" = "2" ] && echo 1 || echo 0) "many craters: the floods lit as the pool, before the save and loaded ($lit of 2 lightchecks passed)"
 many "toward the rim (dry until joined)" 11 "$r7 any;$r3 any;$r2 any;$r1;$r6;$r8;$r5;$r4;$d3;$d2;$d1"
 many "two rim craters joined later" 11 "$r5;$r1;$r8;$r4;$d2;$d1;$d3;$r3;$r7;$r2;$r6"
 # (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)

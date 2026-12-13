@@ -105,6 +105,11 @@ bool vertexPoint(edict_s* ent, int vert, glm::vec3& point);
 // vertexPoint for `n` vertices at once (its frame's setup made once, the same points): each one not found left as
 // `fallback` (qcbuiltins2: agpose's gun vertices).
 void vertexPoints(edict_s* ent, const int* verts, int n, const glm::vec3& fallback, glm::vec3* out);
+// Where `ent` is drawn now and how turned (the world; angles as its own): a stepping monster moves and turns ten times
+// a second and is drawn between its last two places and turns (vertexPoint's points are there). What the game turns
+// about a place on the body must take the difference along (meleesmooth: the armed humanoids' turn about the waist,
+// meleetell::turnShift; ROUND28 "meleesmooth2 s1"). False: no such model.
+[[nodiscard]] bool drawnPlace(edict_s* ent, glm::vec3& origin, glm::vec3& angles);
 // ... vertices `verts` as shots meet the model (segment's pose: an armed humanoid's on its authored rig, a ragdoll's as
 // its parts carry it), not its animation frame's: the armour's plates (vr_agarmor.cpp). False: no such model or vertex.
 bool drawnVertexPoints(edict_s* ent, const int* verts, int n, glm::vec3* out);
