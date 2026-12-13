@@ -11492,6 +11492,10 @@ QVR_CYCLE(vr_coop_markers_icons,
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
 QVR_SLIDER_BYNAME(bgmvolume, "Music Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The music's volume.")
+QVR_TOGGLE_BYNAME(snd_muteonfocusloss,
+                  "Mute Sound When Not Focused",
+                  "On (the default): the game falls silent while another program's window has the focus. Off: its "
+                  "sounds and music play on behind the other window. In VR the sound always plays on.")
 
 // vr_menu_settings.inc: pageVrsScaling
 QVR_SLIDER(vr_render_scale,

@@ -1,0 +1,12 @@
+# rigstudio_copy_pose: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio's Copy Pose
+# window (rigcopy): a pose copied to other weapon classes and other humanoids, previewed side by side.
+title Rig Studio: Copy Pose (a pose to other classes and humanoids)
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_panel posedata 1
+cmd vr_rigstudio_qol class 24
+cmd vr_rigstudio_copy show 1
+hint Play with -flatscreenmode. The grunt holds an axe and the Copy Pose window is open (Window > Copy Pose, or Copy Pose... in Pose Studio Data). From is the pose on screen. Tick cells in the grid (rows humanoids, columns classes; amber = a pose you tuned), or use All one-handed melee / This class on every humanoid. Preview stands the source and the targets beside the grunt with the result; Apply keeps it (Ctrl+Z undoes it in one step), Discard puts everything back. With the Pose Keys tool (O), Ctrl+C and Ctrl+V copy and paste the key on screen.
