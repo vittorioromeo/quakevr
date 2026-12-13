@@ -66,10 +66,8 @@ namespace qvr::ambwebs
 namespace
 {
 
-constexpr float BURN_FRONT  = 110.f; // units/s a burn runs across a web
 constexpr float TORCH_REACH = 14.f;  // units: a web this near a taken torch's flame catches (and half its own size)
 constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
-constexpr float BURN_GLOW   = 0.45f; // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
 constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
@@ -1780,10 +1778,27 @@ void burn(Web& w, const glm::vec3& from)
     ++st.stats.burnt;
 }
 
+// burnall: a web burns as the grass does (vr_burnfx.hpp: one fire's speed and time; gl_shaders.h ambwebs: its look).
+// The seconds the fire's front takes along the web to a point `d` units from where the flame touched it, and the
+// seconds a thread is alight once the front is there (thin and dry: WEB_TIME of a blade's, its front at WEB_SPEED of the grass's).
+[[nodiscard]] float webFrontTime(const float d)
+{
+    const float speed = burnfx::fireSpeed() * burnfx::WEB_SPEED;
+    return speed > 0.f ? d / speed : 0.f;
+}
+
+[[nodiscard]] float webFireTime()
+{
+    return burnfx::fireTime() * burnfx::WEB_TIME;
+}
+
+// (with the Burning Glow at 0 a web that catches is gone at once, as the grass is burnt at once)
 [[nodiscard]] bool burntOut(const Web& w)
 {
     return w.gone || w.carved ||
-           (w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW);
+           (w.burnT >= 0.f &&
+            (!burnfx::fireShown() ||
+             static_cast<float>(cl.time) - w.burnT > webFrontTime(w.radius * 2.f) + burnfx::WEB_UNEVEN + webFireTime()));
 }
 
 // A slow passer (you, a hand, a walking monster) pressing on web w at its nearest point q: the web gives (stretches
@@ -2395,6 +2410,7 @@ void buildVertices(const glm::vec3& view)
         glm::vec2 flat; // its rest place in the web's plane (a cut's slit: the triangles it crosses left out)
         float     u, v;
         za::U8    rgba[4];
+        float     fire; // (burnall: Vertex::fire)
     };
     GridPoint grid[(MAX_GRID + 1) * (MAX_GRID + 1)];
     int       nearLights[WEB_LIGHTS];
@@ -2427,6 +2443,7 @@ void buildVertices(const glm::vec3& view)
         const bool  quad    = w.kind == Kind::Beam;
         const int   n       = w.cutCount > 0 ? za::max(nWhole, CUT_GRID) : nWhole;
         const float burnAge = w.burnT >= 0.f ? now - w.burnT : -1.f;
+        const float fireT   = webFireTime();
         // (the plane's axes: the grid's rest places flat, for the slits)
         const glm::vec3 ax   = glm::normalize(w.p[1] - w.p[0]);
         const glm::vec3 ay   = glm::cross(w.n, ax);
@@ -2463,8 +2480,8 @@ void buildVertices(const glm::vec3& view)
                 // Sag, drift
                 p += down * (inner * w.radius * 0.1f);
                 p += w.n * (swayAmp * inner * za::sin(now * 0.9f + w.phase + (a - b) * 2.1f));
-                float alpha   = alpha0 * fade;
-                float burning = 0.f; // 1 as the fire reaches a thread, 0 as it is gone
+                float alpha = alpha0 * fade;
+                float fire  = -1000.f;
                 for (int ci = 0; ci < w.cutCount; ++ci)
                 {
                     const Cut&  c   = w.cuts[ci];
@@ -2509,18 +2526,28 @@ void buildVertices(const glm::vec3& view)
                 }
                 if (burnAge >= 0.f)
                 {
-                    const float local = burnAge - glm::length(rest - w.burnAt) / BURN_FRONT;
+                    // burnall: the fire's front goes along the web from where the flame touched it; the shader burns
+                    // each texel of thread as it comes (`fire`: the seconds since). The threads it parts curl away:
+                    // those the front is about to reach draw back toward what still holds them and lift off the
+                    // web's plane, held at the anchored edges; what is left behind it (the embers) falls.
+                    const glm::vec3 off   = rest - w.burnAt;
+                    const float     dAt   = glm::length(off);
+                    const float     local = burnAge - webFrontTime(dAt);
+                    fire                  = local;
+                    const float curl      = smooth(-0.35f, 0.05f, local) * inner;
+                    if (curl > 0.f)
+                    {
+                        p += (dAt > 0.01f ? off / dAt : glm::vec3{0.f}) * (curl * za::min(w.radius * 0.12f, 4.f));
+                        p += w.n * (curl * za::min(w.radius * 0.1f, 3.f) *
+                                    (0.6f + 0.4f * za::sin(now * 9.f + w.phase + dAt * 0.3f)));
+                    }
                     if (local > 0.f)
                     {
-                        burning = 1.f - smooth(BURN_GLOW * 0.4f, BURN_GLOW, local);
-                        alpha *= 1.f - smooth(BURN_GLOW * 0.5f, BURN_GLOW, local);
-                        p += down * (za::min(local, BURN_GLOW) * 10.f * inner);
+                        p += down * (za::min(local, fireT) * 10.f * inner);
                     }
                 }
                 // (a floor under the light: dusty threads show a little against a dark corner, as the eye sees them)
                 glm::vec3 light = glm::max(baked + dynamicLight(rest, nearLights, nearCount), glm::vec3{LIGHT_FLOOR}) * bright;
-                // (its own orange in place of the light on it: added to a torch's light it was lost in white)
-                light = glm::mix(light, glm::vec3{2.f, 0.75f, 0.1f}, burning);
                 if (show)
                 {
                     light = w.tearT >= 0.f || burnAge >= 0.f ? glm::vec3{2.f, 0.2f, 0.2f} : glm::vec3{0.3f, 2.f, 0.3f};
@@ -2537,6 +2564,7 @@ void buildVertices(const glm::vec3& view)
                 g.rgba[1] = static_cast<za::U8>(za::clamp(light.y * 0.5f, 0.f, 1.f) * 255.f);
                 g.rgba[2] = static_cast<za::U8>(za::clamp(light.z * 0.5f, 0.f, 1.f) * 255.f);
                 g.rgba[3] = static_cast<za::U8>(za::clamp(alpha, 0.f, 1.f) * 255.f);
+                g.fire    = show ? -1000.f : fire;
             }
         }
         // (a cut's line, flat: the triangles it crosses are left out, a slit where its threads were)
@@ -2568,7 +2596,7 @@ void buildVertices(const glm::vec3& view)
             {
                 const GridPoint& g = grid[k];
                 st.verts.pushBack(
-                    Vertex{{g.pos.x, g.pos.y, g.pos.z}, {g.u, g.v}, {g.rgba[0], g.rgba[1], g.rgba[2], g.rgba[3]}});
+                    Vertex{{g.pos.x, g.pos.y, g.pos.z}, {g.u, g.v}, {g.rgba[0], g.rgba[1], g.rgba[2], g.rgba[3]}, g.fire});
             }
         };
         if (quad)
@@ -2861,11 +2889,38 @@ void cutBench_f()
 void burnHere_f()
 {
     const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const int       i = nearestWeb(view, -1, false);
+    // (vr_amb_webs_burn_nearest [here|end] [kind: 0 corner, 1 door frame, 2 beam gap]: the nearest web, or the nearest
+    // whole one of that kind)
+    const int i = Cmd_Argc() > 2 ? nearestWeb(view, Q_atoi(Cmd_Argv(2)), true) : nearestWeb(view, -1, false);
     if (i >= 0)
     {
+        // (vr_amb_webs_burn_nearest here: lit where it is nearest the view, as a torch held to it; else at its first end)
         Web& w = st.webs[static_cast<za::SizeT>(i)];
-        burn(w, w.p[0]);
+        burn(w, Cmd_Argc() > 1 && Cmd_Argv(1)[0] == 'h' ? view : w.p[0]);
+        // (and where to look at it from, on your side of it: review/burnall/strips.sh's cameras)
+        const glm::vec3 pn = glm::normalize(glm::cross(w.p[1] - w.p[0], w.p[2] - w.p[0])); // (its plane's)
+        const glm::vec3 n  = glm::dot(view - w.centre, pn) >= 0.f ? pn : -pn;
+        const glm::vec3 a = w.centre + n * 40.f, b = w.centre + n * 200.f;
+        const float     pitch = za::atan2(n.z, za::sqrt(n.x * n.x + n.y * n.y)) * (180.f / 3.14159265f);
+        const float     yaw   = za::atan2(-n.y, -n.x) * (180.f / 3.14159265f);
+        Con_Printf(
+            "vr_amb_webs_burn_nearest: a %s web %.0f across at %.0f %.0f %.0f; face on: setpos %.0f %.0f %.0f %.0f %.0f 0 (40 "
+            "off), setpos %.0f %.0f %.0f %.0f %.0f 0 (200 off)\n",
+            KIND_NAMES[static_cast<int>(w.kind)],
+            w.radius * 2.f,
+            w.centre.x,
+            w.centre.y,
+            w.centre.z,
+            a.x,
+            a.y,
+            a.z - 22.f,
+            pitch,
+            yaw,
+            b.x,
+            b.y,
+            b.z - 22.f,
+            pitch,
+            yaw);
     }
 }
 
@@ -3474,15 +3529,23 @@ void testFrame()
             testGo(Step::Burnt);
             return;
         case Step::Burnt:
-            if (test.frames < 72 * 2)
+        {
+            // (burnall: gone once the fire's front has crossed it and its last thread's time is up, and not at once)
+            const Web*  bw   = test.burnWeb >= 0 ? &st.webs[static_cast<za::SizeT>(test.burnWeb)] : nullptr;
+            const float most = bw ? webFrontTime(bw->radius * 2.f) + burnfx::WEB_UNEVEN + webFireTime() : 0.f;
+            if (bw && test.frames == 2)
+            {
+                check(!burnfx::fireShown() || !burntOut(*bw), "a web on fire is drawn while its fire crosses it");
+            }
+            if (bw && !burntOut(*bw) && static_cast<float>(test.frames) < (most + 1.f) * 72.f)
             {
                 return;
             }
-            check(test.burnWeb >= 0 && burntOut(st.webs[static_cast<za::SizeT>(test.burnWeb)]),
-                  "a burnt web is gone after its glow");
+            check(bw && burntOut(*bw), va("a burnt web is gone after its fire (%.2f s at most)", most));
             Cbuf_AddText(va("map %s\n", test.map.cStr()));
             testGo(Step::Reload);
             return;
+        }
         case Step::Off:
             if (test.frames < 3)
             {
@@ -3653,12 +3716,15 @@ void drawVertices(const Vertex* v, const int count)
     GLbyte* ofs = nullptr;
     GL_Upload(GL_ARRAY_BUFFER, v, static_cast<size_t>(count) * sizeof(Vertex), &buf, &ofs);
     GL_UseProgram(glprogs.ambwebs);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(3));
+    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
+    // (burnall: a burning web's fire: its glow, a thread's time alight, the flicker's clock)
+    GL_Uniform4fFunc(0, burnfx::fireGlow(), webFireTime(), static_cast<float>(cl.time), 0.f);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.atlas);
     GL_BindBuffer(GL_ARRAY_BUFFER, buf);
     GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, pos));
     GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, uv));
     GL_VertexAttribPointerFunc(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vertex), ofs + offsetof(Vertex, rgba));
+    GL_VertexAttribPointerFunc(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, fire));
     glDrawArrays(GL_TRIANGLES, 0, count);
 }
 

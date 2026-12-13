@@ -8626,6 +8626,47 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
 
+## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
+
+Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
+
+- **ao_seat_test 41/2** ("seat N's copy stands on his own floor: lowest shape -0.9, his floor 16.0"). The other seat's
+  body is drawn right, and its shading shapes are where the body is. The test places its players with `setpos`, which
+  turns noclip on and leaves a player hanging where it put him; its spots (480 48 40 and 480 112 40 on e1m1) are 16
+  units over the map's floor there (z 0: a player standing rests at 24). The check took "his floor" to be his box's
+  bottom (origin - 24 = 16). Measured on the spot: box floor 16.00, the ground under the middle and both feet 0.03; the
+  copy's head 64.9, pelvis 31.1, knees 17.9, ankles 5.6 (soles 3.2); calibration received (flat height 1.55 m, world
+  scale 1.2). So the copy squats and reaches for the real floor under a hanging box: its lowest shape (a foot's) at
+  -0.9 is at the real floor, 17 under the box's bottom, not under any floor. Pictures from the other seat:
+  `review/seatfails/copy_hanging_16_over_floor.png` (as the test had them) and `copy_on_floor.png`.
+  - **Since when (bisected):** 9caf94c0c4 (terrainik, 2026-12-07: the feet's ground rays and the pelvis drop) fails
+    41/2 ("lowest -0.3"); its parent 9b51d4e600 passes 43/0 (the legs then hung to the box's bottom: 16.0 / 12.6). The
+    test (aoseat2, 12-02) is older.
+  - **Fix (the test):** after each setpos, `seat N noclip 0`, and every step waits until each seat's player walks and
+    is on the ground (the server's movetype and FL_ONGROUND) for its draws. The check itself is unchanged and now
+    means what it says: "lowest at -3.8, his floor 0.1". 43/0, desk 33/0.
+  - Not changed, for the author: a player flying in noclip within 40 units over a floor is posed as standing on it
+    (the gait's geometry grounding): the body squats to reach it and the flat camera rides down with it (camera 11 over
+    the origin where a standing one is 24.9 over it). Only in noclip.
+- **seat_mixed_test 109/1** ("his own output: his own sound in his output -31 dB, not the headset's -38 dB"). No leak
+  either way and no loudness change: the test measured the step before. It fails only on a fast run (the author's game
+  not running) or in real time; with his game running (an idle-priority run) it passed 110/0 unchanged, the headset's
+  output at -59 to -61 dB. `-RealTime` reproduces it: -37.2 dB.
+  - The test never stopped a test sound before starting the next: the shared step's sound (rightly in the one output,
+    the headset's) played on through the switch to his own output, was stopped in the frame the next sound started,
+    and the 0.3 s measurement began at once. The mix runs on the wall clock (and on its own thread), the game's frames
+    do not, so how much of the last sound and its reverb the next window took in went by the run's pace. Which share
+    was mix already under way and which the reverb was not separated (reverb off, slow run: -68.6 dB against -61.0).
+  - **Fix (the test):** each sound is stopped as soon as it is measured, and the next starts only when both outputs
+    are under -60 dB over 0.1 s of mix (a FAIL after 10 s of mix; the step's frame count is held meanwhile). In real
+    time the same check now reads: his output -31.2 dB, the headset's -117.8 dB. Fixed frames: -31.2 / -200.0.
+  - The first sound step read high for the same reason (the game's own sounds ringing out after `S_StopAllSounds`):
+    "shared: his own sound in the one output" was -25 to -29 dB and is -43.4 dB once the outputs are quiet first.
+  - Since when: not bisected. 110/0 was last noted in ROUND26 (archived 12-07); the mix moved to its own thread on 12-12
+    (mixstall s3/s4), which is the likely change of pace, unproven.
+- **`vr_v1116_test 1`** (watercrash's chainsaw test) set god mode on the player and left it on. It now remembers the
+  flag at its first case and puts it back at its end and at its time-out. Checked both ways (`god` after the verdict:
+  "godmode ON" when it began off, "godmode OFF" when it began on); `sndloops_test.sh <tree> saw` 10/0.
 ## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
 
 - **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
@@ -8662,6 +8703,163 @@ The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
   18/0, vrtesthall 9/0, the axe cases 6/0 each), flatropecut 5/0, ghost_climb 4/0, toolgun_tworope (33/0, flat 10/0,
   climb 7/0), vrdestruct 29/0, seat_sync 60/0, mp ropes 10/0, ropeclimb 12/0, climb 14/0, ropeanchor 8/0, relcheck
   passed.
+
+## burnall: hanging moss and cobwebs burn as the grass does (branch agent/burnall, 2026-12-13)
+
+His words (2026-12-13): "The new grass burning effects are awesome, can you make the moss and cobweb also use that same
+effect?"
+
+- **One fire, three users.** The look is one piece of GLSL (`vr_glsl.h`): `QvrFireClock` (a piece's own moment within
+  its fire's time: its burn 0..1, then its embers 1..0) and `QvrFireLight` (the fire's line bright and uneven by texel,
+  the glowing edges and tip behind it, the embers left; added light). The grass's shaders now call them (its code moved,
+  not changed: `vr_grass_burn_test` and the grass strip as before), the moss's and the webs' too. The timing is one
+  piece of C++ (`vr_burnfx.hpp`): `fireShown`, `fireGlow`, `fireSpeed`, `fireTime`, `frontWait` (the uneven front, moved
+  out of vr_grassburn.cpp).
+- **One pair of tunables** for all three, the grass page's Burn: Fire's Speed (`vr_grass_burn_spread`, 130 u/s) and
+  Burn: Fire's Time (`vr_grass_burn_time`, 3.2 s); their rows say so. Moss takes both as they are. A cobweb takes fixed
+  shares (`burnfx::WEB_SPEED` 0.45, `WEB_TIME` 0.2): at the grass's speed the fire was across a 60-unit web in under
+  half a second, before its first thread had gone, so the whole web turned orange at once and no front was seen (tried:
+  review/burnall has no picture of it); and a thread, thin and dry, is gone in a fifth of a blade's time (0.64 s: it
+  flares for about 0.15 s, an ember up to 0.4 s more). So a web burns across in about a second, a little longer than
+  before (0.6 + 0.45 s), each thread faster.
+- **Moss** (`vr_amb_moss.cpp` applyBurn, `gl_shaders.h` moss). A strand caught by a burn waits for the fire's front
+  (`frontWait` from the burn's middle to the strand, uneven by its root's 8-unit cell: `state.z` is when it catches) and
+  remembers where along it the flame touched it (`state.w`, 0 root..1 tip). Then it is alight for the fire's time: two
+  lines leave the touched point, one up the strand quickly (2.6 lengths over the strand's burn), one down more slowly
+  (1.15); behind them it chars, shortens (to 0.45, as before) and stills; its edges and tip glow, then the embers die.
+  The fire's texels are a third of the moss's (0.5 units, about the grass's 0.4): with the moss's own 1.5-unit texels a
+  strand held to the eye was a few flat yellow blocks. A strand burnt long ago (a chunk grown again, a loaded game) is
+  charred at once, as before.
+- **Cobwebs** (`vr_amb_webs.cpp` viewVertices, `gl_shaders.h` ambwebs). A vertex carries the seconds since the front
+  passed it (`Vertex::fire`; -1000 on whole webs, cut pieces and flies: the shader's burn branch is skipped). The front
+  goes along the web from the point the flame touched (`burnAt`, as before). Per texel of thread in the fragment
+  shader: the front uneven by 3-texel patch and by texel (0.11 s in all: small, what it leaves behind for a moment hangs
+  in the air), the texel flares as the line crosses it and is gone behind it; one in five stays an ember, which falls
+  (the vertices behind the front drop 10 u/s, held at the anchored edges) and dies. The threads about to be reached draw
+  back from the fire and lift off the web's plane (0.35 s ahead of the front, nothing at the anchored edges). The old
+  look tinted the vertices orange and faded their alpha.
+- **Burning Glow at 0** (Graphics > Ambient): moss is charred at once, a web that catches is gone at once, no fire: as
+  the grass. His other sliders (moss, webs, Burning Smoke, Smoke Size) are untouched.
+- **What lights them, cutting.** Unchanged: the same burn calls (a held or lying torch, the flamethrower, lava nails,
+  explosions, burning bodies: `hot::sources`), the same radii. A strand cut while it burns keeps burning (its length
+  share is its own); its falling piece is charred, not alight, as before. A burning web takes no new cuts, as before.
+- **Fire passing between grass, moss and webs: today none.** Each burns only from the flames and explosions
+  (`hot::sources`, the blasts); burning grass, moss or a web is not a hot source, so fire does not pass from one to
+  another, nor from strand to strand beyond the burn's own radius. Not added: it is not nearly free (each would have to
+  tell the other two, every frame something is alight, and a torch's touch would then clear a ceiling).
+- **Multiplayer, splitscreen, saved games.** As before: nothing is sent, each machine burns what the flames it sees
+  burn; the front's waits are hashed from places, not random. Splitscreen seats share the moss and the webs. A save
+  made mid-burn loads burnt (moss: charred, `burnGrown`; a web: its burn time is saved and shifted, as before).
+- **Debug.** `vr_moss_burn_here [scale] [ahead]`, `vr_amb_webs_burn_nearest [here|end] [kind]` (prints a face-on
+  camera for the web).
+- **Pictures** (review/burnall/; `strips.sh <before|after> [variant]`, `compose.py --pairs`): pair_<variant>.png is the
+  old look over the new, the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s), the 960 x 540
+  screenshots cropped round the view's middle. moss_night_near / _room (vrstart's mossy ledge, 40 and 200 units off),
+  moss_day_near / _room (vrdestruct by day, 40 and 110 off), web_night_near / _room (vrstart: threads strung between
+  two posts), web_day_near / _room (vrdestruct: a corner's web, face on; lit by a lamp, not by the sun: the yard's webs
+  are indoors), torch_moss, torch_web (`vr_burnfx_scene`, a held torch on the mock headset). Only the new look:
+  after_moss_gles, after_web_gles (-glescompat), after_moss_hdr, after_web_hdr (vr_flat_hdr_force 1), after_moss_stereo,
+  after_web_stereo (the mock headset), all3.png (grass over moss over a web, the same times; three views, not one: no
+  place was found with all three in sight).
+  - *Is the moss as good as the grass?* Near: yes. The fire passes from strand to strand, each has its bright ragged
+    line, glowing edges, then embers on a black stub; the old look was every strand one flat orange ribbon for 1.8 s.
+  - *Where the new moss is worse:* far off (after_moss_day_room, _night_room) a burning strand is a thin dotted line and
+    a few ember points; the old whole-strand orange gave more light from across a room. And the fire's texels (0.5
+    units) are finer than the moss's own (1.5), which shows held to the eye.
+  - *Is the web readable?* With a held torch (after_torch_web) and from the side: yes, a band of fire eats along the
+    threads away from the torch, the rest whole and still hung from its post. Face on in bright light
+    (after_web_day_near): the burnt part is gone with sparks falling, the rest whole, but the fire's line itself is thin
+    (a thread is a texel wide) and hard to see against a lit web; in the dark it shows. The threads' drawing back is
+    slight: not seen in the strips at these times. Nothing is left hanging: behind the front only embers, falling.
+  - Not compared pixel by pixel: the two eyes (the fire is a function of the strand's or web's own data and the clock,
+    nothing of the eye but the moss ribbon's facing); HDR on an HDR screen (none here).
+- **Cost** (`review/burnall/bench.sh`, ThinLTO exes of the base and of this branch, ABBA, real-time frames; vrstart's
+  mossy ledge, a 220-unit burn: 898 strands alight). **His game was running: low-impact runs on a busy PC, not the
+  exclusive slot**; the timing lock was held.
+  - Flat at 72 fps, the frame's GPU while it burns: before 0.76 and 0.76 ms, now 0.73 and 0.75. Host frame 2.4 to 3.2 ms
+    in all four, by the run not by the exe.
+  - Mock headset: the runs' frame times went from 2.9 to 7.9 ms between runs of the same exe (his game), so nothing can
+    be said from them: frame GPU unlit 2.52 / 1.62 before, 1.51 / 2.50 now; burning 2.91 / 2.10 before, 1.60 / 2.40 now.
+  - The profile's "vr moss" and "vr cobwebs" rows were not in any report: the report leaves out rows under 0.005 ms,
+    and whether they were under it or my filter missed them was not checked. So the idle cost of unlit moss and webs
+    is **not shown by a number**. By the code: an unlit strand's vertex shader does QvrFireClock's six operations more
+    and writes two more varyings; an unlit web's fragment shader one comparison more, its vertex four bytes more (28).
+  - Not measured: the Quest 3 (see below).
+- **Tests** (this branch, before the merge): vr_moss_test 38/0, vr_amb_webs_test 37/0 (one new check: a web on fire is
+  drawn while its fire crosses it; "gone after its fire" now waits on it, bounded by the web's own time, not 2 s),
+  vr_grass_burn_test 25/0, vr_burnfx_test 23/0 in VR, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0
+  (mp_netsafe 14/0), tunables_test 15/0, settings_page_test 23/0, relcheck passed. vr_burnfx_test flat and -glescompat
+  22/1: "a torch let go lies alight 9.0 s (it dies in 6 s at most)", the same on the base's exe (run twice each,
+  interleaved): not this change's. There are no multiplayer tests of moss or webs in mp_test.py (none names them).
+- **Not done.** The Quest 3 (quest.lock was free; out of budget: no build, no install, no measurement there). An
+  exclusive-slot cost run. A moss or web multiplayer test.
+
+## geoflood: craters cut on from a pool all fill level with it, in any order (branch agent/geoflood, 2026-12-13)
+
+His words (2026-12-13, with a picture of the test hall's pool: the crater at the rim filled, those cut on beyond it dry,
+a hard step between): "after I created the initial hole water did fill it up a bit, but creating subsequent holes didn't
+cause water to flood in ... if I expand the volume where water already existed, I would like the expansion to be flooded
+with water and be level with the existing water."
+
+**Reproduced first** (vrtesthall, the pool's west rim; `scratch/geoflood_repro.sh`: 8 rockets on the floor, at the rim,
+outward, along it, down into the first crater): after the second rocket the FIRST crater's flood shrank from 392 cells
+to 62 and the new crater stayed dry; from the fourth on 740-1013 of 1203-2542 carved points joined to the pool under its
+surface were dry. `scratch/geoflood_hall_ba.png`: before (his picture's look) and after, the same eight craters.
+
+**Causes (both in the lists the working out is given; the working out itself is from scratch each time and was right):**
+
+- **A piece's faces taken from a removed piece.** `gatherPieces` keeps each world piece's planes and bounds by brush id
+  and revision. A brush's id is the first free one (`brushes::create`), and a new brush starts at revision 1: a later
+  carve removes the pieces it cuts and makes new ones, which take the removed pieces' ids at the same revision. The
+  cache handed the new brushes the gone pieces' faces: the earlier crater's cells were "inside a piece" again (its
+  flood dried) and the new crater was "rock" (never flooded). None of the brief's guesses; found with the new `slice`
+  (the hull said open, the lists said "in a piece", over most of the first crater). Now the kept entry is used only
+  when its faces equal the brush's (a compare of a few planes a piece).
+- **A shell of cells round every box.** A crater's box is cut on whole units (a blast on the map's grid: on 4s), which
+  is where the 8-unit cells' middles are. A point on the box's face was in the box (bounds inclusive) and on the face
+  of the one piece inside it, which the seam rule calls open; the brush's rest outside the box is no piece. So every
+  box had a one-cell shell of "open" cells round it, in solid rock: flooded under the surface (the first crater: 392
+  cells for a crater of 62), joining spaces no carve joins and able to meet the map's air under the surface (a false
+  lip). A point on a box's face (within 0.01) is now outside it.
+- **Slivers** (found by the test's own flood fill, one point in one of three orders): a cell along the map's liquid
+  whose middle is rock but a part of it carved had no flooded cell beside it for `contents` to borrow from: a dry
+  notch at the pool's side. Such a cell (one of its eight quarter middles open, next to the liquid under its surface)
+  now floods as that liquid; the flood does not go on through it (the cells join by their middles, as before), and it
+  stays dry beside a carved cell that is dry or held lower (a lip).
+
+**The rule now:** carved space joined to a liquid the map has, under that liquid's surface, is that liquid at that
+level, after every carve, whatever made it and in whatever order (history plays no part: the same carved world gives
+the same floods, so a late joiner, a remote and a loaded game agree by construction). The lip rule is as it was: only
+the map's own air met UNDER the surface is a lip (a crater at the rim opening into the hall's air above the surface
+never was one; the shell could make a false one). **Not changed, his to decide:** a true lip opened later (a tunnel from
+a flooded crater into a lower room) still lowers the whole joined space to the lip's height, so what was wet above it
+dries: a history-free rule cannot both keep the lip test ("nothing over the lip filled" in a tunnel dug through) and
+keep an earlier flood standing; an in-between rule (each cell takes the nearer of breach and lip) would leave the
+pool-side half of such a tunnel full with a water wall mid-tunnel.
+
+**Tools (debug console, the floods' page of commands):** `vr_geomod_water slice <z> <x0> <y0> <x1> <y1>` prints one
+layer of cells, a letter each (`~` the map's liquid, `_` its air, `W` flooded, `w` flooded with its middle solid in the
+hull, `L` a lid, `#` rock, `O` open and dry, `b` carved in the hull but in no box, `p` in no promoted brush, `x` in a
+world piece, `?` open by the lists but solid in the hull); `vr_geomod_water at <x> <y> <z>` gives every test's answer
+for a point. `vr_geomodwater_test carve x y z nx ny nz [damage]`, `bore ... radius`, `edgemore <back> <side>`,
+`viewat`, and `wet [any|loaded]`: an independent flood fill on a 4-unit grid over the boxes, from the map's liquid
+through points solid as compiled and open now; every joined point more than 3 under the surface must be liquid.
+
+**Cost:** main thread per carve 0.012-0.09 ms in these runs (gather is most of it and grows with the pieces, as
+before; the compare adds a few planes a piece), the pool 0.8-3.6 ms on the hall, 9-13 ms on e1m1 with two floods.
+Measured while other work ran on the PC (low-impact runs): no claim beyond "as before".
+
+**Tests (after merging origin/next 96ff86a234):** `geomodwater_test.sh` 19/0: its old phases, e1m1's slime edge cut on
+twice more (`edgemore`, `wet`), and "many craters" on vrtesthall in three orders, `wet` after every carve (8 rockets
+and a 3-bore drill tunnel each: from the rim outward with the save loaded after, hash equal, 12 of 12; toward the rim,
+the first three dry until joined, 11 of 11; two rim craters joined later, 11 of 11); the lip test unchanged (6/0).
+vrdestruct 29/0, geomodx 26/0, geomodsave 37/0, geomodphys 25/0, permdecal pass, doorloop 7/0, water_ui 16/0,
+seat_maps with SEAT_MAPS_WATER=3 44/0, mp_test.py suite mp_geomodwater, mp_geomodjoin, mp_geomodents, mp_geomodlights
+passed. **Not tested:** many craters on a remote client, in splitscreen and on the Quest (one crater each is what the
+mp case covers; the fix is in the lists every side builds the same way); lava; the release-flavour compile check
+(relcheck: this tree has no release-check build trees and C: was nearly full); the drawn surface is judged from the
+pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
+no pixel test; no "before" picture for e1m1.
 
 ## foeshove2: a held enemy that still stands shoves you off (branch agent/foeshove2, 2026-12-13)
 
