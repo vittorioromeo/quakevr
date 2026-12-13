@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "8b5464c747bf5562")
+#pragma detect_mismatch("qvr_tunables_table", "867ad1659483a80d")
 #endif
 
 namespace qvr
@@ -98,7 +98,7 @@ inline constexpr Tunable vr_fire_particles_size{"vr_fire_particles_size", "2.5",
 inline constexpr Tunable vr_fire_particles_alpha{"vr_fire_particles_alpha", "1", tunableValue("1")};
 inline constexpr Tunable vr_fire_particles_range{"vr_fire_particles_range", "1216", tunableValue("1216")};
 #else
-extern Tunable tunables[3762]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3765]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foveated_inner = tunables[36];
 inline constexpr Tunable& vr_foveated_outer = tunables[37];
 inline constexpr Tunable& vr_flaregun_cooldown = tunables[73];
@@ -137,51 +137,51 @@ inline constexpr Tunable& vr_finger_pinky_z = tunables[144];
 inline constexpr Tunable& vr_finger_base_x = tunables[145];
 inline constexpr Tunable& vr_finger_base_y = tunables[146];
 inline constexpr Tunable& vr_finger_base_z = tunables[147];
-inline constexpr Tunable& vr_forcegrab_outline = tunables[396];
-inline constexpr Tunable& vr_forcegrab_fx_along = tunables[397];
-inline constexpr Tunable& vr_forcegrab_fx_out = tunables[398];
-inline constexpr Tunable& vr_forcegrab_distance = tunables[399];
-inline constexpr Tunable& vr_forcegrab_cone = tunables[400];
-inline constexpr Tunable& vr_forcegrab_flick_speed = tunables[401];
-inline constexpr Tunable& vr_forcegrab_flick_turn = tunables[402];
-inline constexpr Tunable& vr_forcegrab_time = tunables[403];
-inline constexpr Tunable& vr_forcegrab_speed = tunables[404];
-inline constexpr Tunable& vr_forcegrab_arc = tunables[405];
-inline constexpr Tunable& vr_forcegrab_catch_radius = tunables[406];
-inline constexpr Tunable& vr_forcegrab_catch_early = tunables[407];
-inline constexpr Tunable& vr_forcegrab_catch_blend = tunables[408];
-inline constexpr Tunable& vr_flail_mass = tunables[1228];
-inline constexpr Tunable& vr_flail_damage = tunables[1229];
-inline constexpr Tunable& vr_flail_min_speed = tunables[1230];
-inline constexpr Tunable& vr_flail_max_damage = tunables[1231];
-inline constexpr Tunable& vr_flail_min_damage = tunables[1232];
-inline constexpr Tunable& vr_flail_max_speed = tunables[1233];
-inline constexpr Tunable& vr_flail_drag = tunables[1234];
-inline constexpr Tunable& vr_flail_2h = tunables[1235];
-inline constexpr Tunable& vr_flail_rattle = tunables[1236];
-inline constexpr Tunable& vr_flail_inertia = tunables[1237];
-inline constexpr Tunable& vr_fatigue_shake_from = tunables[1534];
-inline constexpr Tunable& vr_fatigue_shake_speed = tunables[1535];
-inline constexpr Tunable& vr_flaregun_speed = tunables[1577];
-inline constexpr Tunable& vr_flaregun_gravity = tunables[1578];
-inline constexpr Tunable& vr_flare_air_pitch = tunables[1579];
-inline constexpr Tunable& vr_flare_lights = tunables[1580];
-inline constexpr Tunable& vr_flare_light = tunables[1581];
-inline constexpr Tunable& vr_flare_sparks = tunables[1582];
-inline constexpr Tunable& vr_footprint_count = tunables[1835];
-inline constexpr Tunable& vr_footprint_size = tunables[1836];
-inline constexpr Tunable& vr_fire_particles_count = tunables[1841];
-inline constexpr Tunable& vr_fire_particles_frequency = tunables[1842];
-inline constexpr Tunable& vr_fire_particles_origin = tunables[1843];
-inline constexpr Tunable& vr_fire_particles_speed_min = tunables[1844];
-inline constexpr Tunable& vr_fire_particles_speed_max = tunables[1845];
-inline constexpr Tunable& vr_fire_particles_up_min = tunables[1846];
-inline constexpr Tunable& vr_fire_particles_up_max = tunables[1847];
-inline constexpr Tunable& vr_fire_particles_life_min = tunables[1848];
-inline constexpr Tunable& vr_fire_particles_life_max = tunables[1849];
-inline constexpr Tunable& vr_fire_particles_size = tunables[1850];
-inline constexpr Tunable& vr_fire_particles_alpha = tunables[1851];
-inline constexpr Tunable& vr_fire_particles_range = tunables[1852];
+inline constexpr Tunable& vr_forcegrab_outline = tunables[399];
+inline constexpr Tunable& vr_forcegrab_fx_along = tunables[400];
+inline constexpr Tunable& vr_forcegrab_fx_out = tunables[401];
+inline constexpr Tunable& vr_forcegrab_distance = tunables[402];
+inline constexpr Tunable& vr_forcegrab_cone = tunables[403];
+inline constexpr Tunable& vr_forcegrab_flick_speed = tunables[404];
+inline constexpr Tunable& vr_forcegrab_flick_turn = tunables[405];
+inline constexpr Tunable& vr_forcegrab_time = tunables[406];
+inline constexpr Tunable& vr_forcegrab_speed = tunables[407];
+inline constexpr Tunable& vr_forcegrab_arc = tunables[408];
+inline constexpr Tunable& vr_forcegrab_catch_radius = tunables[409];
+inline constexpr Tunable& vr_forcegrab_catch_early = tunables[410];
+inline constexpr Tunable& vr_forcegrab_catch_blend = tunables[411];
+inline constexpr Tunable& vr_flail_mass = tunables[1231];
+inline constexpr Tunable& vr_flail_damage = tunables[1232];
+inline constexpr Tunable& vr_flail_min_speed = tunables[1233];
+inline constexpr Tunable& vr_flail_max_damage = tunables[1234];
+inline constexpr Tunable& vr_flail_min_damage = tunables[1235];
+inline constexpr Tunable& vr_flail_max_speed = tunables[1236];
+inline constexpr Tunable& vr_flail_drag = tunables[1237];
+inline constexpr Tunable& vr_flail_2h = tunables[1238];
+inline constexpr Tunable& vr_flail_rattle = tunables[1239];
+inline constexpr Tunable& vr_flail_inertia = tunables[1240];
+inline constexpr Tunable& vr_fatigue_shake_from = tunables[1537];
+inline constexpr Tunable& vr_fatigue_shake_speed = tunables[1538];
+inline constexpr Tunable& vr_flaregun_speed = tunables[1580];
+inline constexpr Tunable& vr_flaregun_gravity = tunables[1581];
+inline constexpr Tunable& vr_flare_air_pitch = tunables[1582];
+inline constexpr Tunable& vr_flare_lights = tunables[1583];
+inline constexpr Tunable& vr_flare_light = tunables[1584];
+inline constexpr Tunable& vr_flare_sparks = tunables[1585];
+inline constexpr Tunable& vr_footprint_count = tunables[1838];
+inline constexpr Tunable& vr_footprint_size = tunables[1839];
+inline constexpr Tunable& vr_fire_particles_count = tunables[1844];
+inline constexpr Tunable& vr_fire_particles_frequency = tunables[1845];
+inline constexpr Tunable& vr_fire_particles_origin = tunables[1846];
+inline constexpr Tunable& vr_fire_particles_speed_min = tunables[1847];
+inline constexpr Tunable& vr_fire_particles_speed_max = tunables[1848];
+inline constexpr Tunable& vr_fire_particles_up_min = tunables[1849];
+inline constexpr Tunable& vr_fire_particles_up_max = tunables[1850];
+inline constexpr Tunable& vr_fire_particles_life_min = tunables[1851];
+inline constexpr Tunable& vr_fire_particles_life_max = tunables[1852];
+inline constexpr Tunable& vr_fire_particles_size = tunables[1853];
+inline constexpr Tunable& vr_fire_particles_alpha = tunables[1854];
+inline constexpr Tunable& vr_fire_particles_range = tunables[1855];
 #endif
 
 } // namespace qvr

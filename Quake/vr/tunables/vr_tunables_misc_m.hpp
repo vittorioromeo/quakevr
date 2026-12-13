@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "8b5464c747bf5562")
+#pragma detect_mismatch("qvr_tunables_table", "867ad1659483a80d")
 #endif
 
 namespace qvr
@@ -69,61 +69,61 @@ inline constexpr Tunable vr_monster_lean_react{"vr_monster_lean_react", "0.4", t
 inline constexpr Tunable vr_magholster_float_still{"vr_magholster_float_still", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_magholster_float_still_time{"vr_magholster_float_still_time", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3762]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3765]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_melee_carried_blade_stab = tunables[107];
 inline constexpr Tunable& vr_maps_fetch = tunables[148];
-inline constexpr Tunable& vr_model_collide_hands = tunables[633];
-inline constexpr Tunable& vr_model_collide_max = tunables[634];
-inline constexpr Tunable& vr_muzzle_flash_enemy_size = tunables[812];
-inline constexpr Tunable& vr_melee_swish_min = tunables[1426];
-inline constexpr Tunable& vr_melee_swish_sub = tunables[1427];
-inline constexpr Tunable& vr_melee_swish_full = tunables[1428];
-inline constexpr Tunable& vr_melee_swish_gain = tunables[1429];
-inline constexpr Tunable& vr_monster_health_from = tunables[1430];
-inline constexpr Tunable& vr_monster_health_hp1 = tunables[1431];
-inline constexpr Tunable& vr_monster_health_cut1 = tunables[1432];
-inline constexpr Tunable& vr_monster_health_hp2 = tunables[1433];
-inline constexpr Tunable& vr_monster_health_cut2 = tunables[1434];
-inline constexpr Tunable& vr_monster_health_hp3 = tunables[1435];
-inline constexpr Tunable& vr_monster_health_cut3 = tunables[1436];
-inline constexpr Tunable& vr_monster_health_max = tunables[1437];
-inline constexpr Tunable& vr_menu_grab_reach = tunables[1777];
-inline constexpr Tunable& vr_menu_grab_dist_min = tunables[1778];
-inline constexpr Tunable& vr_menu_grab_dist_max = tunables[1779];
-inline constexpr Tunable& vr_menu_grab_deadzone = tunables[1780];
-inline constexpr Tunable& vr_menu_column_width = tunables[1781];
-inline constexpr Tunable& vr_menu_column_fill = tunables[1782];
-inline constexpr Tunable& vr_menu_column_border = tunables[1783];
-inline constexpr Tunable& vr_menu_column_gap = tunables[1784];
-inline constexpr Tunable& vr_menu_smooth_scroll_speed = tunables[1785];
-inline constexpr Tunable& vr_menu_continue_scale = tunables[1786];
-inline constexpr Tunable& vr_menu_bindpanel_max_width = tunables[1787];
-inline constexpr Tunable& vr_menu_bindpanel_max_height = tunables[1788];
-inline constexpr Tunable& vr_menu_kofi_glow = tunables[1789];
-inline constexpr Tunable& vr_menu_kofi_pulse = tunables[1790];
-inline constexpr Tunable& vr_menu_kofi_scale = tunables[1791];
-inline constexpr Tunable& vr_model_light_grid_intensity = tunables[1882];
-inline constexpr Tunable& vr_model_light_grid_cell = tunables[1883];
-inline constexpr Tunable& vr_model_light_grid_near = tunables[1884];
-inline constexpr Tunable& vr_model_light_grid_relight_reach = tunables[1885];
-inline constexpr Tunable& vr_model_light_grid_mix = tunables[1886];
-inline constexpr Tunable& vr_model_light_lava = tunables[1887];
-inline constexpr Tunable& vr_model_light_lava_range = tunables[1888];
-inline constexpr Tunable& vr_model_light_slime = tunables[1889];
-inline constexpr Tunable& vr_model_light_slime_range = tunables[1890];
-inline constexpr Tunable& vr_model_light_teleport = tunables[1891];
-inline constexpr Tunable& vr_model_light_teleport_range = tunables[1892];
-inline constexpr Tunable& vr_melee_body_speed = tunables[2998];
-inline constexpr Tunable& vr_melee_body_damage = tunables[2999];
-inline constexpr Tunable& vr_melee_body_min_part = tunables[3000];
-inline constexpr Tunable& vr_melee_momentum_floor = tunables[3001];
-inline constexpr Tunable& vr_menu_render_scale = tunables[3157];
-inline constexpr Tunable& vr_menu_native = tunables[3158];
-inline constexpr Tunable& vr_monster_lean = tunables[3198];
-inline constexpr Tunable& vr_monster_lean_spread = tunables[3199];
-inline constexpr Tunable& vr_monster_lean_react = tunables[3200];
-inline constexpr Tunable& vr_magholster_float_still = tunables[3644];
-inline constexpr Tunable& vr_magholster_float_still_time = tunables[3645];
+inline constexpr Tunable& vr_model_collide_hands = tunables[636];
+inline constexpr Tunable& vr_model_collide_max = tunables[637];
+inline constexpr Tunable& vr_muzzle_flash_enemy_size = tunables[815];
+inline constexpr Tunable& vr_melee_swish_min = tunables[1429];
+inline constexpr Tunable& vr_melee_swish_sub = tunables[1430];
+inline constexpr Tunable& vr_melee_swish_full = tunables[1431];
+inline constexpr Tunable& vr_melee_swish_gain = tunables[1432];
+inline constexpr Tunable& vr_monster_health_from = tunables[1433];
+inline constexpr Tunable& vr_monster_health_hp1 = tunables[1434];
+inline constexpr Tunable& vr_monster_health_cut1 = tunables[1435];
+inline constexpr Tunable& vr_monster_health_hp2 = tunables[1436];
+inline constexpr Tunable& vr_monster_health_cut2 = tunables[1437];
+inline constexpr Tunable& vr_monster_health_hp3 = tunables[1438];
+inline constexpr Tunable& vr_monster_health_cut3 = tunables[1439];
+inline constexpr Tunable& vr_monster_health_max = tunables[1440];
+inline constexpr Tunable& vr_menu_grab_reach = tunables[1780];
+inline constexpr Tunable& vr_menu_grab_dist_min = tunables[1781];
+inline constexpr Tunable& vr_menu_grab_dist_max = tunables[1782];
+inline constexpr Tunable& vr_menu_grab_deadzone = tunables[1783];
+inline constexpr Tunable& vr_menu_column_width = tunables[1784];
+inline constexpr Tunable& vr_menu_column_fill = tunables[1785];
+inline constexpr Tunable& vr_menu_column_border = tunables[1786];
+inline constexpr Tunable& vr_menu_column_gap = tunables[1787];
+inline constexpr Tunable& vr_menu_smooth_scroll_speed = tunables[1788];
+inline constexpr Tunable& vr_menu_continue_scale = tunables[1789];
+inline constexpr Tunable& vr_menu_bindpanel_max_width = tunables[1790];
+inline constexpr Tunable& vr_menu_bindpanel_max_height = tunables[1791];
+inline constexpr Tunable& vr_menu_kofi_glow = tunables[1792];
+inline constexpr Tunable& vr_menu_kofi_pulse = tunables[1793];
+inline constexpr Tunable& vr_menu_kofi_scale = tunables[1794];
+inline constexpr Tunable& vr_model_light_grid_intensity = tunables[1885];
+inline constexpr Tunable& vr_model_light_grid_cell = tunables[1886];
+inline constexpr Tunable& vr_model_light_grid_near = tunables[1887];
+inline constexpr Tunable& vr_model_light_grid_relight_reach = tunables[1888];
+inline constexpr Tunable& vr_model_light_grid_mix = tunables[1889];
+inline constexpr Tunable& vr_model_light_lava = tunables[1890];
+inline constexpr Tunable& vr_model_light_lava_range = tunables[1891];
+inline constexpr Tunable& vr_model_light_slime = tunables[1892];
+inline constexpr Tunable& vr_model_light_slime_range = tunables[1893];
+inline constexpr Tunable& vr_model_light_teleport = tunables[1894];
+inline constexpr Tunable& vr_model_light_teleport_range = tunables[1895];
+inline constexpr Tunable& vr_melee_body_speed = tunables[3001];
+inline constexpr Tunable& vr_melee_body_damage = tunables[3002];
+inline constexpr Tunable& vr_melee_body_min_part = tunables[3003];
+inline constexpr Tunable& vr_melee_momentum_floor = tunables[3004];
+inline constexpr Tunable& vr_menu_render_scale = tunables[3160];
+inline constexpr Tunable& vr_menu_native = tunables[3161];
+inline constexpr Tunable& vr_monster_lean = tunables[3201];
+inline constexpr Tunable& vr_monster_lean_spread = tunables[3202];
+inline constexpr Tunable& vr_monster_lean_react = tunables[3203];
+inline constexpr Tunable& vr_magholster_float_still = tunables[3647];
+inline constexpr Tunable& vr_magholster_float_still_time = tunables[3648];
 #endif
 
 } // namespace qvr

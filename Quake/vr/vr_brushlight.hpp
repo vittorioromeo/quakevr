@@ -177,6 +177,10 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 // to or not).
 void setLate(int every);
 void lateCounts(int& tries, int& late);
+// skylight3: `had`, `made`: what the surface's luxels saw of the holes' lights at its last relight, and what they see
+// now (SkySight, below; null: every line traced, nothing kept). `made` goes with `out` and `row` through a surface's
+// slices; the caller keeps it once the surface is done and hands it back as `had` at the surface's next relight.
+struct SkySight;
 bool carveDelta(
     const void*                   surf,
     const za::Vector<glm::dvec3>& boxes,
@@ -184,7 +188,9 @@ bool carveDelta(
     int&                          row,
     int&                          traces,
     za::FunctionRef<bool()>       stop,
-    za::FunctionRef<bool()> abort); // (geomodperf4: asked between a luxel's lights: true, the luxel left undone at once)
+    za::FunctionRef<bool()> abort, // (geomodperf4: asked between a luxel's lights: true, the luxel left undone at once)
+    const SkySight*         had  = nullptr,
+    SkySight*               made = nullptr);
 // geomodlights2: carveDelta skips a line's carved-world trace where the compiled world blocks it outside every box (the
 // same result); off: traced as before (the lightfixtures bench's A). Main thread, the relight stopped.
 void setOutsideSkip(bool on);
@@ -230,15 +236,57 @@ void setLightOff(int i, bool off);
 // skylight: the soft light a roof holed to the sky throws into the room (vr_skyholes.hpp finds the holes): a few
 // lights after the map's own, in no compiled light, added by the bakes and by carveDelta where their line is clear.
 // skyLightFirst: the first one's index (-1: no world). setSkyLight: slot `k` lit (at `origin`: `value` light units at
-// 128 units, falling by the square of the way, never over `cap`, nothing from `reach` on) or unused; main thread, the
+// 128 units, falling by the square of the way, never over `cap`, nothing from `reach` on, and nothing where it would
+// add under half of `least` lightmap units, eased out from `least`) or unused; main thread, the
 // bake and the relight stopped, as setLightOff. skyKeys: the map's "_sunlight2" and "_sunlight" with their colours
 // (0: it has none). skyOpened: whether the way straight up from `p`, in the compiled world's open space, meets the
-// sky now and met a solid as compiled. skyRoof: the height where the compiled solid over `p` begins.
+// sky now and met a solid as compiled (skylight3: through the settled world -- the carved world and its pieces; a loose
+// thing in the way is not asked about, so every client finds the same). skyRoof: the height where the compiled solid
+// over `p` begins.
 inline constexpr int skyLightSlots = 6;
-[[nodiscard]] int    skyLightFirst();
-void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const glm::dvec3& colour, double cap, double reach);
-void                 skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour);
-[[nodiscard]] bool   skyOpened(const glm::dvec3& p);
+// skylight3: what a world surface's luxels see of the holes' lights (carveDelta's `had` and `made`): per light, where
+// it stood, the boxes there were (`boxes`: the list's length) and a byte a luxel -- its line to the light not asked
+// about yet, clear as compiled (for good), blocked (until a box made later takes its witness point; none known: until
+// one crosses it), or, its first solid in a box, open through the carve or blocked there (both until the world's pieces
+// change). The settled world only -- the compiled world, the carved one, its pieces; no loose brush. The caller drops
+// them all when the list of boxes is made again.
+struct SkySight
+{
+    enum : za::U8
+    {
+        unknown = 0,
+        clear   = 1,
+        blocked = 2,
+        opened  = 3,
+        again   = 4, // (asked through the carve last time, the world's pieces changed since: asked so again)
+        carved  = 5  // (blocked inside the boxes: by the carved world or a piece of it)
+    };
+    struct Light
+    {
+        bool               used{false};
+        glm::dvec3         origin{0.0};
+        za::U32            boxes{0}, since{0}; // (since: the boxes the luxels not yet done this time were asked with)
+        za::U32            serial{0};          // the world pieces' count then (SkySight::pieces)
+        za::Vector<za::U8> luxels;
+        // (a blocked luxel's witness: a point of its line in the compiled world's solid outside every box, as its
+        // share of the way to the light: blocked until a box made later takes that point; under 0: none known)
+        za::Vector<float> witness;
+    };
+    Light lights[skyLightSlots];
+    // (`made`'s, set by the caller before each call: brushes::worldPieceSerial as the main thread read it. What a
+    // line met inside the boxes holds only while it is the same: a carve's pieces are in the way only once they are
+    // built, a frame or two after its box, and a piece left without support goes with no box of its own.)
+    za::U32 pieces{0};
+};
+[[nodiscard]] int skyLightFirst();
+void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const glm::dvec3& colour, double cap, double reach, double least);
+void               skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour);
+[[nodiscard]] bool skyOpened(const glm::dvec3& p);
+// skylight3: the luxels' lines to the holes' lights asked about since the world began (vr_light_fixtures): for the
+// first time; again because a box took the witness, because a box crossed a line without one, because the brushes
+// changed since it was asked through the carve; those traced through the carve; of those, the ones found open.
+inline constexpr int skyAskCounts = 6;
+void                 skyAsked(int out[skyAskCounts]);
 [[nodiscard]] double skyRoof(const glm::dvec3& p);
 
 } // namespace qvr::brushlight

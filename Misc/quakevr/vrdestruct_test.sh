@@ -118,6 +118,8 @@ check $(has "$(part 'extreme door')" "^geomoddoors_bitsound: 3 passed, 0 failed"
 S="vr_geomod 0;vr_scenario highlight_destruction;wait60;noclip;god"
 for at in "600 280" "540 280" "660 280" "600 220"; do S="$S;setpos $at 40 -89 0 0;wait6;$T blastview;$T settle"; done
 S="$S;vr_worldrelight_test same;echo vrdestruct: roof;$P 600 280 3 0 0 1;$P 494 184 3 0 0 1;vr_light_fixtures"
+# (skylight3: saved and loaded: the same hole light found again from the loaded boxes, the floor lit as before)
+S="$S;save qvr_skyhole;load qvr_skyhole;wait30;$T settle;wait40;echo vrdestruct: roof loaded;$P 600 280 3 0 0 1;vr_light_fixtures"
 S="$S;vr_skyhole_gain 0;wait40;$T settle;wait20;echo vrdestruct: roof unlit;$P 600 280 3 0 0 1;vr_light_fixtures;vr_skyhole_gain 3"
 S="$S;map start;wait30;echo vrdestruct: run over;toggleconsole;quit"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "vrdestruct: run over" -Timeout 240 \
@@ -131,6 +133,12 @@ check $([ $(($(nowat roof "600 280") - $(wasat roof "600 280"))) -ge 12 ] && ech
 	"... the floor under the hole lit by it ($(wasat roof "600 280") -> $(nowat roof "600 280"))"
 check $([ $(($(nowat roof "600 280") - $(wasat roof "600 280"))) -le 100 ] && echo 1 || echo 0) \
 	"... not brighter than the yard's shade (+$(($(nowat roof "600 280") - $(wasat roof "600 280"))), the yard about 100)"
+sign() { part "$1" | grep -a -m1 "^sky holes: [0-9]* lights, sign" | sed -E 's/^sky holes: ([0-9]+) lights, sign ([0-9a-f]+).*/\1 \2/'; }
+check $([ -n "$(sign roof)" ] && [ "$(sign roof)" = "$(sign 'roof loaded')" ] && echo 1 || echo 0) \
+	"... saved and loaded: the same hole light, found again from the boxes (lights and sign: $(sign roof) -> $(sign 'roof loaded'))"
+d=$(($(nowat 'roof loaded' "600 280") - $(nowat roof "600 280")))
+check $([ ${d#-} -le 2 ] && echo 1 || echo 0) \
+	"... and the floor under the hole lit as before the save ($(nowat roof "600 280") -> $(nowat 'roof loaded' "600 280"))"
 check $([ "$(nowat 'roof unlit' "600 280")" -eq "$(wasat 'roof unlit' "600 280")" ] && [ "$(has "$(part 'roof unlit')" "^sky holes: 0 lights")" = 1 ] && echo 1 || echo 0) \
 	"... switched off (vr_skyhole_gain 0): no light, the floor under the hole as compiled ($(nowat 'roof unlit' "600 280"))"
 log=$(tr -d '\r' <"$LOG" | sed '1,/^vrdestruct: run over/d') # (the Extreme run's last check, below, reads its part)
