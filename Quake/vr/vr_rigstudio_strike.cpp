@@ -40,6 +40,7 @@
 #include "host.h"
 #include "vr_agarms.hpp"
 #include "vr_agpose.hpp"
+#include "vr_meleeaudit.hpp"
 #include "vr_agoffgrip.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_rigpose.hpp"
@@ -52,11 +53,13 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -1840,11 +1843,413 @@ void strikeKeysTestTick()
     }
 }
 
+// vr_rigstudio_test_swingpath <pose> [log] [bound]: the weapon's path over a strike as it is drawn (ROUND28 "swings").
+// The subject held in the strike (Overhead 14 .. Backhand 17) is scrubbed from its start to its end a frame (1/72 s) a
+// step, its keys' own times among the steps; at each the drawn weapon's hand and tip (meleeaudit::blade) are read in
+// the subject's own space. Between each two keys (the act's start, its keys, its end): how far the tip and the hand
+// leave one plane through the two ends (the best of the planes holding the chord: 0 for any path in one plane), how
+// far the weapon's direction leaves the plane of its two end directions, the tip's travel and its largest step. Each
+// stretch where the tip travels must stay within `bound` units of its plane (0.75 if not given). `log`: an `SWP|` line
+// a step (Misc/quakevr/meleeaudit/swingpath.py draws them). Ends `rigstudio swingpath: N passed, M failed`.
+struct PathTest
+{
+    bool                  on{false};
+    int                   step{0};
+    int                   waited{0};
+    int                   pose{agpose::Overhead};
+    int                   second{0}; // a second pose to measure after it (0 none)
+    bool                  log{false};
+    float                 bound{0.75f};
+    testkit::Tally        tally;
+    za::Vector<float>     at;    // the steps' times
+    za::Vector<glm::vec3> hands; // read at each (the subject's own space)
+    za::Vector<glm::vec3> tips;
+    za::Vector<glm::vec3> dirs;
+    za::Vector<glm::vec3> goalTips; // the weapon's goal (the pose, before the arms place it): its tip, its direction
+    za::Vector<glm::vec3> goalDirs;
+    float                 placedGap{0.f}; // the studio's placed weapon from its goal, at most (units)
+    float                 drawnGap{0.f};  // the drawn weapon's hand from the goal's
+    bool                  shot{false};    // a screenshot at the first key (log 2)
+    za::Vector<float>     bounds;         // the stretches' ends: 0, the keys' times, the act's length
+    int                   i{0};
+};
+PathTest ptest; // seat-shared: a test of the Rig Studio, one window on the first seat
+
+// How far `p[from..to]` leave one plane holding the chord from the first to the last: the least, over those planes, of
+// the largest distance. (No chord, under a unit: the largest distance from the first.)
+[[nodiscard]] float offPlane(const za::Vector<glm::vec3>& p, int from, int to)
+{
+    const glm::vec3 a = p[static_cast<za::SizeT>(from)], b = p[static_cast<za::SizeT>(to)];
+    const float     len  = glm::length(b - a);
+    float           most = 0.f;
+    if (len < 1.f)
+    {
+        for (int k = from; k <= to; k++)
+        {
+            most = za::max(most, glm::length(p[static_cast<za::SizeT>(k)] - a));
+        }
+        return most;
+    }
+    const glm::vec3 d  = (b - a) / len;
+    const glm::vec3 e1 = glm::normalize(
+        glm::cross(d, za::abs(d.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+    const glm::vec3 e2    = glm::cross(d, e1);
+    const auto      worst = [&](float phi)
+    {
+        const glm::vec3 n = e1 * za::cos(phi) + e2 * za::sin(phi);
+        float           w = 0.f;
+        for (int k = from; k <= to; k++)
+        {
+            w = za::max(w, za::abs(glm::dot(p[static_cast<za::SizeT>(k)] - a, n)));
+        }
+        return w;
+    };
+    constexpr float pi   = 3.14159265f;
+    float           best = 1e9f, bestPhi = 0.f;
+    for (int s = 0; s < 180; s++)
+    {
+        const float phi = static_cast<float>(s) * pi / 180.f;
+        const float w   = worst(phi);
+        if (w < best)
+        {
+            best    = w;
+            bestPhi = phi;
+        }
+    }
+    for (int s = -20; s <= 20; s++)
+    {
+        best = za::min(best, worst(bestPhi + static_cast<float>(s) * pi / 3600.f));
+    }
+    return best;
+}
+
+void testSwingPath_f()
+{
+    if (!st.open)
+    {
+        Con_Printf("rigstudio swingpath: open the studio with a melee weapon first (vr_rigstudio monster_vr_grunt 13)\n");
+        testkit::verdict("rigstudio swingpath", 0, 1);
+        return;
+    }
+    ptest      = PathTest{};
+    ptest.on   = true;
+    ptest.pose = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : agpose::Overhead;
+    if (Cmd_Argc() > 1 && ZA_STRCHR(Cmd_Argv(1), ','))
+    {
+        ptest.second = Q_atoi(ZA_STRCHR(Cmd_Argv(1), ',') + 1); // (<pose>,<pose>: two strikes a run)
+    }
+    ptest.log  = Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) != 0;
+    ptest.shot = Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) == 2;
+    if (Cmd_Argc() > 3)
+    {
+        ptest.bound = static_cast<float>(Q_atof(Cmd_Argv(3)));
+    }
+    Con_Printf("rigstudio swingpath: begun\n");
+}
+
+void swingPathTestTick()
+{
+    if (!ptest.on)
+    {
+        return;
+    }
+    Studio::Swing&  s    = sw();
+    testkit::Tally& t    = ptest.tally;
+    const char*     name = "rigstudio swingpath";
+    ptest.waited++;
+    if (ptest.waited > 72 * 20)
+    {
+        t.check(false, name, va("timed out (step %d)", ptest.step));
+        ptest.step = 99;
+    }
+    switch (ptest.step)
+    {
+        case 0:
+            if (st.subject <= 0 || st.subjKind < 0 || st.subjClass < 0 || !noteFreshNow())
+            {
+                break;
+            }
+            st.pdKind  = st.subjKind;
+            st.pdClass = st.subjClass;
+            st.pdPose  = ptest.pose;
+            st.pdPhase = 0;
+            Cvar_SetValueQuick(&vr_rigstudio_onion, 0.f);
+            st.showPoseData = true;
+            swingPlay();
+            s.speed      = 1.f;
+            s.loop       = false;
+            ptest.step   = 1;
+            ptest.waited = 0;
+            break;
+        case 1:
+            if (s.timed && s.heldPose == ptest.pose && ptest.waited > 2)
+            {
+                const float len = strikeLength();
+                ptest.bounds.pushBack(0.f);
+                for (int k = 0; k < agpose::maxStrikeKeys; k++)
+                {
+                    if (s.has[k] && s.keys[k] > 0.f && s.keys[k] < len)
+                    {
+                        za::SizeT at = ptest.bounds.size();
+                        ptest.bounds.pushBack(s.keys[k]);
+                        for (; at > 0 && ptest.bounds[at - 1] > ptest.bounds[at]; at--)
+                        {
+                            const float v        = ptest.bounds[at - 1];
+                            ptest.bounds[at - 1] = ptest.bounds[at];
+                            ptest.bounds[at]     = v;
+                        }
+                    }
+                }
+                ptest.bounds.pushBack(len);
+                // (a frame a step, and each key's own time: the stretches' ends read exactly)
+                za::SizeT nb = 1;
+                for (float at = 0.f; at < len; at += frameStep)
+                {
+                    while (nb < ptest.bounds.size() && ptest.bounds[nb] <= at + 1e-4f)
+                    {
+                        if (ptest.bounds[nb] < at - 1e-4f || ptest.at.empty() || ptest.at.back() < ptest.bounds[nb] - 1e-4f)
+                        {
+                            ptest.at.pushBack(ptest.bounds[nb]);
+                        }
+                        nb++;
+                    }
+                    if (ptest.at.empty() || ptest.at.back() < at - 1e-4f)
+                    {
+                        ptest.at.pushBack(at);
+                    }
+                }
+                for (; nb < ptest.bounds.size(); nb++)
+                {
+                    if (ptest.at.back() < ptest.bounds[nb] - 1e-4f)
+                    {
+                        ptest.at.pushBack(ptest.bounds[nb]);
+                    }
+                }
+                Con_Printf("rigstudio swingpath: kind %d class %d pose %d (%s): times %.3f %.3f %.3f %.3f, %d keys, %d steps\n",
+                           st.pdKind,
+                           st.pdClass,
+                           st.pdPose,
+                           agpose::poseName(st.pdClass, st.pdPose),
+                           s.times[0],
+                           s.times[1],
+                           s.times[2],
+                           s.times[3],
+                           static_cast<int>(ptest.bounds.size()) - 2,
+                           static_cast<int>(ptest.at.size()));
+                strikeSetTime(ptest.at[0]);
+                ptest.i      = 0;
+                ptest.step   = 2;
+                ptest.waited = 0;
+            }
+            break;
+        case 2:
+            if (ptest.waited >= 4)
+            {
+                glm::vec3  hilt{0.f}, tip{0.f}, hand{0.f};
+                const bool ok = meleeaudit::blade(st.subject, hilt, tip, &hand);
+                glm::vec3  org{0.f};
+                float      yaw = 0.f;
+                {
+                    const progs::ServerVm vm;
+                    if (sv.active && st.subject > 0 && st.subject < sv.qcvm.num_edicts)
+                    {
+                        const edict_t* e = EDICT_NUM(st.subject);
+                        org              = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+                        yaw              = e->v.angles[1] * 3.14159265f / 180.f;
+                    }
+                }
+                const float c = za::cos(yaw), sn = za::sin(yaw);
+                const auto  own = [&](const glm::vec3& w)
+                {
+                    const glm::vec3 r = w - org;
+                    return glm::vec3{r.x * c + r.y * sn, -r.x * sn + r.y * c, r.z};
+                };
+                if (!ok)
+                {
+                    t.check(false,
+                            name,
+                            va("no drawn weapon at %.3f s", static_cast<double>(ptest.at[static_cast<za::SizeT>(ptest.i)])));
+                    ptest.step = 99;
+                    break;
+                }
+                const glm::vec3 h = own(hand), tp = own(tip), hl = own(hilt);
+                ptest.hands.pushBack(h);
+                ptest.tips.pushBack(tp);
+                ptest.dirs.pushBack(glm::normalize(tp - hl));
+                // (the goal: the weapon's frame wanted, its tip as far along it as the drawn one's from its hand)
+                const glm::mat4 sm = spaceMatrix(st.note.space);
+                const glm::vec3 gh = own(glm::vec3{sm * glm::vec4{st.note.t.weapon[0].pos, 1.f}});
+                const glm::vec3 gdw = glm::vec3{sm * glm::vec4{st.note.t.weapon[0].rot * glm::vec3{1.f, 0.f, 0.f}, 0.f}};
+                const glm::vec3 gd = glm::normalize(glm::vec3{gdw.x * c + gdw.y * sn, -gdw.x * sn + gdw.y * c, gdw.z});
+                const glm::vec3 gtip = gh + gd * glm::length(tp - h);
+                ptest.goalTips.pushBack(gtip);
+                ptest.goalDirs.pushBack(gd);
+                const glm::vec3 ph = own(glm::vec3{sm * glm::vec4{st.note.placed.weapon[0].pos, 1.f}});
+                ptest.placedGap    = za::max(ptest.placedGap, glm::length(ph - gh));
+                ptest.drawnGap     = za::max(ptest.drawnGap, glm::length(h - gh));
+                if (ptest.shot && ptest.i > 0 && ptest.at[static_cast<za::SizeT>(ptest.i)] == ptest.bounds[1])
+                {
+                    Cbuf_AddText("screenshot\n");
+                }
+                if (ptest.log)
+                {
+                    Con_Printf("SWP|%d|%d|%d|%d|%.4f|%.3f %.3f %.3f|%.3f %.3f %.3f|%.3f %.3f %.3f|%.3f %.3f %.3f\n",
+                               st.pdKind,
+                               st.pdClass,
+                               st.pdPose,
+                               ptest.i,
+                               static_cast<double>(ptest.at[static_cast<za::SizeT>(ptest.i)]),
+                               static_cast<double>(h.x),
+                               static_cast<double>(h.y),
+                               static_cast<double>(h.z),
+                               static_cast<double>(tp.x),
+                               static_cast<double>(tp.y),
+                               static_cast<double>(tp.z),
+                               static_cast<double>(gh.x),
+                               static_cast<double>(gh.y),
+                               static_cast<double>(gh.z),
+                               static_cast<double>(gtip.x),
+                               static_cast<double>(gtip.y),
+                               static_cast<double>(gtip.z));
+                }
+                ptest.i++;
+                ptest.waited = 0;
+                if (ptest.i >= static_cast<int>(ptest.at.size()))
+                {
+                    ptest.step = 3;
+                    break;
+                }
+                strikeSetTime(ptest.at[static_cast<za::SizeT>(ptest.i)]);
+            }
+            break;
+        case 3:
+        {
+            float worstAll = 0.f;
+            for (za::SizeT b = 0; b + 1 < ptest.bounds.size(); b++)
+            {
+                int from = -1, to = -1;
+                for (za::SizeT k = 0; k < ptest.at.size(); k++)
+                {
+                    if (from < 0 && ptest.at[k] >= ptest.bounds[b] - 1e-4f)
+                    {
+                        from = static_cast<int>(k);
+                    }
+                    if (ptest.at[k] <= ptest.bounds[b + 1] + 1e-4f)
+                    {
+                        to = static_cast<int>(k);
+                    }
+                }
+                if (from < 0 || to <= from)
+                {
+                    continue;
+                }
+                const float tipOff  = offPlane(ptest.tips, from, to);
+                const float goalOff = offPlane(ptest.goalTips, from, to);
+                float       apart   = 0.f; // (the drawn weapon's direction from its goal's, at most)
+                for (int k = from; k <= to; k++)
+                {
+                    apart = za::max(apart,
+                                    (1.f / deg) * za::acos(za::clamp(glm::dot(ptest.dirs[static_cast<za::SizeT>(k)],
+                                                                              ptest.goalDirs[static_cast<za::SizeT>(k)]),
+                                                                     -1.f,
+                                                                     1.f)));
+                }
+                const float handOff = offPlane(ptest.hands, from, to);
+                const glm::vec3 da = ptest.dirs[static_cast<za::SizeT>(from)], db = ptest.dirs[static_cast<za::SizeT>(to)];
+                const glm::vec3 n      = glm::cross(da, db);
+                const float     turn   = (1.f / deg) * (za::acos(za::clamp(glm::dot(da, db), -1.f, 1.f)));
+                float           dirOff = 0.f, travel = 0.f, stepMost = 0.f;
+                for (int k = from; k <= to; k++)
+                {
+                    if (glm::length(n) > 0.05f)
+                    {
+                        dirOff = za::max(dirOff,
+                                         (1.f / deg) *
+                                             (za::asin(za::clamp(za::abs(glm::dot(ptest.dirs[static_cast<za::SizeT>(k)],
+                                                                                  glm::normalize(n))),
+                                                                 0.f,
+                                                                 1.f))));
+                    }
+                    if (k > from)
+                    {
+                        const float d = glm::length(
+                            ptest.tips[static_cast<za::SizeT>(k)] - ptest.tips[static_cast<za::SizeT>(k - 1)]);
+                        travel += d;
+                        stepMost = za::max(stepMost, d);
+                    }
+                }
+                const float chord = glm::length(
+                    ptest.tips[static_cast<za::SizeT>(to)] - ptest.tips[static_cast<za::SizeT>(from)]);
+                Con_Printf(
+                    "rigstudio swingpath: pose %d stretch %d (%.3f-%.3f s): tip off its plane %.2f, hand %.2f, "
+                    "goal tip %.2f\n",
+                    st.pdPose,
+                    static_cast<int>(b),
+                    static_cast<double>(ptest.bounds[b]),
+                    static_cast<double>(ptest.bounds[b + 1]),
+                    static_cast<double>(tipOff),
+                    static_cast<double>(handOff),
+                    static_cast<double>(goalOff));
+                Con_Printf(
+                    "rigstudio swingpath: pose %d stretch %d more: direction %.1f deg off a %.0f deg turn, travel %.1f, "
+                    "chord %.1f, step %.2f, off goal %.0f deg\n",
+                    st.pdPose,
+                    static_cast<int>(b),
+                    static_cast<double>(dirOff),
+                    static_cast<double>(turn),
+                    static_cast<double>(travel),
+                    static_cast<double>(chord),
+                    static_cast<double>(stepMost),
+                    static_cast<double>(apart));
+                if (chord >= 2.f)
+                {
+                    worstAll = za::max(worstAll, za::max(tipOff, goalOff));
+                    t.check(za::max(tipOff, goalOff) <= ptest.bound,
+                            name,
+                            va("stretch %d: the tip, drawn or as sent, leaves its plane by %.2f units (at most %.2f)",
+                               static_cast<int>(b),
+                               static_cast<double>(za::max(tipOff, goalOff)),
+                               static_cast<double>(ptest.bound)));
+                }
+            }
+            Con_Printf(
+                "rigstudio swingpath: kind %d class %d pose %d: worst off its plane %.2f; from the goal: placed %.1f, "
+                "drawn %.1f\n",
+                st.pdKind,
+                st.pdClass,
+                st.pdPose,
+                static_cast<double>(worstAll),
+                static_cast<double>(ptest.placedGap),
+                static_cast<double>(ptest.drawnGap));
+            ptest.placedGap = 0.f;
+            ptest.drawnGap  = 0.f;
+            ptest.at.clear();
+            ptest.hands.clear();
+            ptest.tips.clear();
+            ptest.dirs.clear();
+            ptest.goalTips.clear();
+            ptest.goalDirs.clear();
+            ptest.bounds.clear();
+            ptest.waited = 0;
+            ptest.step   = ptest.second > 0 ? 0 : 99;
+            ptest.pose   = ptest.second > 0 ? ptest.second : ptest.pose;
+            ptest.second = 0;
+            break;
+        }
+        default:
+            strikePark();
+            ptest.on = false;
+            t.verdict(name);
+            break;
+    }
+}
+
 } // namespace
 
 void strikeTestTick()
 {
     strikeKeysTestTick();
+    swingPathTestTick();
     if (!stest.on)
     {
         return;
@@ -2085,6 +2490,7 @@ void strikeInit()
     Cmd_AddCommand("vr_rigstudio_strike", strike_f);
     Cmd_AddCommand("vr_rigstudio_test_strike", testStrike_f);
     Cmd_AddCommand("vr_rigstudio_test_strikekeys", testStrikeKeys_f);
+    Cmd_AddCommand("vr_rigstudio_test_swingpath", testSwingPath_f);
 }
 
 } // namespace qvr::rigstudio::detail

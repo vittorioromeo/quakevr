@@ -325,6 +325,26 @@ struct ActBlend
     float f{0.f};
 };
 [[nodiscard]] ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s);
+// The weapon's straight way between two posed keys (ROUND28 "swings"). A weapon as it is posed: its hand's place, its
+// direction (forward) and its edge (up), in one space. Between two of them the weapon turns the shortest way: its
+// direction along the arc in the plane of the two end directions, its edge rolling evenly about it, the weapon as one
+// rigid thing about one axis, so its hand and its tip go each along an arc in one plane (a straight line where the
+// direction does not turn); what the hand moves across that plane is added by the chord, so each stays in one plane.
+struct SwingPose
+{
+    glm::vec3 pos{0.f};
+    glm::vec3 fw{1.f, 0.f, 0.f};
+    glm::vec3 up{0.f, 0.f, 1.f};
+};
+// The weapon `share` (0..1) of the way from `a` to `b`.
+[[nodiscard]] SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share);
+// How far along that way `now` is (0..1): by its direction's turn and its hand's travel, each by how far it moves the
+// weapon (a point `reach` units along it for the turn). The game asks it of the pose its own blend made, so the speed
+// along the way is the act's own (its phases' easing, the keys' times, the wind-up's hold).
+[[nodiscard]] float swingShare(const SwingPose& a, const SwingPose& b, const SwingPose& now, float reach);
+// The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
+[[nodiscard]] bool swingOld();
+void               setSwingOld(bool old);
 // The keys as the game blends them at time `s` (an in-between key's start: its Time left zero).
 [[nodiscard]] Key keyAt(int kind, int klass, int pose, const ActTimes& a, float s);
 // Key `code`'s place (its Time, else its phase's own) and its time; the Cast's key: past its raise.
