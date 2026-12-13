@@ -78,6 +78,6 @@ for mode in flat vr; do
   check $(grep -qa "PASS less room under it: the list left out first" "$log" && echo 1 || echo 0) "$mode: with less room the list goes first, then the button, then the panel"
   check $(grep -qa "PASS shown on the main menu by itself" "$log" && echo 1 || echo 0) "$mode: closed in the run before, shown again"
   check $(grep -qa "$cards of [0-9]* cards" "$log" && echo 1 || echo 0) "$mode: $cards cards (those whose scene is installed)"
-  check $(grep -qa "arena preset: .* 0 entries skipped\|arena preset: [0-9]* waves, [0-9]* foes$" "$log" && ! grep -qa "unknown" "$log" && echo 1 || echo 0) "$mode: the melee waves' foes all known ($(grep -a "arena preset: [0-9]* waves" "$log" | tail -1 | tr -d '\r'))"
+  check $(grep -qa "starts highlight_melee (in vrmelee" "$log" && echo 1 || echo 0) "$mode: the melee card opens the melee practice room ($(grep -a "starts highlight_melee" "$log" | tail -1 | tr -d '\r' | cut -c1-110))"
 done
 verdict; exit $fail

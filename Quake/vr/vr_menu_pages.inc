@@ -415,6 +415,47 @@
     };
 }
 
+// The melee practice room's panel (the map vrmelee; yardmaps s4, his note vrarena_2026-12-12_21-01-41: "a small bespoke
+// map just for melee", and his answer "let's give full control to the player"): the enemy and its melee weapon (the
+// weapons that enemy may hold: the page is built again when the enemy changes), a random one of each, and the
+// buttons: one enemy at a time, only when he presses (vr_meleeroom.cpp).
+[[nodiscard]] za::Vector<Item> pageMeleePractice()
+{
+    za::Vector<Item>   out;
+    za::Vector<Choice> enemies, weapons;
+    for (int k = 0; k < meleeroom::enemyCount(); k++)
+    {
+        enemies.pushBack(Choice{static_cast<float>(k), meleeroom::enemyName(k)});
+    }
+    for (int i = 0; i < meleeroom::weaponCount(); i++)
+    {
+        weapons.pushBack(Choice{static_cast<float>(meleeroom::weaponCode(i)), meleeroom::weaponLabel(i)});
+    }
+    meleeroom::pageBuilt();
+    if (!enemies.empty())
+    {
+        out.pushBack(cycle("Enemy", "vr_melee_room_enemy", ZA_MOVE(enemies))
+                         .help("The enemy the Spawn button makes. Random Enemy picks one for you."));
+        out.pushBack(cycle("Weapon", "vr_melee_room_weapon", ZA_MOVE(weapons))
+                         .help("The melee weapon that enemy holds, of those it can hold (its bare fists first). Random "
+                               "Weapon picks one for you."));
+    }
+    else
+    {
+        out.pushBack(info(meleeroom::guestNote));
+    }
+    out.pushBack(toggle("Random Enemy", "vr_melee_room_random_enemy")
+                     .help("Spawn makes a different enemy each time, picked at random."));
+    out.pushBack(toggle("Random Weapon", "vr_melee_room_random_weapon")
+                     .help("Spawn gives the enemy a random melee weapon of those it can hold, or its bare fists."));
+    out.pushBack(action("Spawn", meleeroom::spawnNow)
+                     .help("Makes the enemy in the middle of the room, facing you. One enemy at a time: the one before "
+                           "leaves if it still stands."));
+    out.pushBack(action("Clear", meleeroom::clearNow).help("Removes the enemy, the bodies and the weapons they dropped."));
+    out.pushBack(action("Refill Health", meleeroom::healNow).help("Your health back to 100."));
+    return out;
+}
+
 // vrtutorial's firing range (his VR note 2026-11-30 16:51: "substitute the wall with the buttons with some UI world
 // panels that contain the same options and maybe more of them"): the old buttons' five (Reloading, Weapon Mode,
 // Two-Handed Aim, Weapon Grip, Crosshair) and Magnetic Holsters; flat: its reloading, auto reload, the right click's
