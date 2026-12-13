@@ -1039,6 +1039,10 @@ int aaRowsState()
                   "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
                   "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
         mossRow(),
+        // (drillburn s3, his words 2026-12-12: "Please make all these things tweakable")
+        row(opt::vr_burnfx_glow),
+        row(opt::vr_burnfx_smoke),
+        row(opt::vr_burnfx_smoke_size),
         ambfxRow(0), // embers, steam, drips (ambfx: vr_amb_fx.cpp)
         ambfxRow(1),
         ambfxRow(2),
@@ -1757,6 +1761,7 @@ za::Vector<Item> pageWeaponEffects()
         row(opt::vr_gunfx_enemies),
         header("Drill"),
         row(opt::vr_drill_fx),
+        row(opt::vr_drill_hold_time),
         row(opt::vr_drill_shake_flat),
         header("Bullet Tracers"),
         row(opt::vr_tracers),

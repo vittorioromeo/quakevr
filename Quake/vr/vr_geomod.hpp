@@ -284,4 +284,10 @@ struct VisStats
 // vr_geomod_test (the self-test), vr_geomod_dump.
 void registerCommands();
 
+// For the tests (vr_geomod_test.cpp): the gaps seen from a crater whose spine runs a to b -- rays from its open points
+// (at fifths) in 128 directions that stop on nothing drawn (the void, or the far rooms through an undrawn face);
+// `rays`: those cast; `first`: where the first gap's ray stopped. `pass`: the entity the rays ignore. Counted: the gaps
+// within `within` units of the ray's start (a carve's own: the map's, far off, are not its doing).
+[[nodiscard]] int craterGaps(const glm::dvec3& a, const glm::dvec3& b, edict_s* pass, double within, int& rays, glm::dvec3& first);
+
 } // namespace qvr::geomod
