@@ -194,6 +194,7 @@ These came with the initial import of the game folder; no generator, credits ent
 | `pendulum/hit.wav` | 0.54 s | rogue_pendulum.qc:pend_touch; rogue_pendulum.qc:pendulum; vr_grapple.qc:VR_Grapple_ServiceAnchor; weapons.qc:W_Precache |
 | `pendulum/swing.wav` | 1.16 s | rogue_pendulum.qc:pend_swing4; rogue_pendulum.qc:pend_swing17; rogue_pendulum.qc:pendulum |
 | `reload1.wav` | 0.42 s | weapons.qc:RReloadWeapon; weapons.qc:RUnloadWeapon; world.qc:worldspawn |
+| `weapons/guncock.wav` | 1.33 s, 11025 Hz | Vittorio's shotgun override (8a855f627c), weapons.cpp and vr_gunsfx.cpp pump layer. |
 | `weapons/chain1.wav` | 0.52 s | vr_grapple.qc:VR_Grapple_Retract; vr_grapple.qc:W_FireGrapple; weapons.qc:W_Precache |
 | `weapons/holster0.wav` | 0.54 s | weapons.qc:W_Precache; weapons.qc:VRHandOffWeapon; weapons.qc:VRTakeCarriedWeapon; weapons.qc:VRDrawHolsterWeapon |
 | `weapons/holster1.wav` | 0.38 s | vr_magholster.qc:VR_MagHolster_Arrive; weapons.qc:W_Precache; weapons.qc:RPutWeaponInHolster |
