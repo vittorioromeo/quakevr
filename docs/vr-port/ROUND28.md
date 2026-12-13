@@ -7817,3 +7817,34 @@ from last frame's drawing); 0 from the second frame. A hand slammed into a top i
 "landing" numbers above). Thin ledges, fences and sloped tops were not measured (the rest takes the top's height
 under each point by a trace down, so a slope is followed; unproven). s3 (the lying torch's sound) and s4
 (bodytrack_solve_test's reference): see the report; not done.
+
+## vrfeel2 s3, s4: the lying torch's sound and bodytrack_solve's reference, what was found (branch agent/vrfeel2, 2026-12-13)
+
+Neither is fixed; this is what was measured and ruled out, for whoever takes them on.
+
+**s3, the dropped torch that "drips" (his note vrstart_2026-12-12_23-05-26).** Not reproduced headless.
+- What a torch plays: one loop, `ambience/fire1.wav` at 0.5, ATTN_STATIC, on its CHAN_BODY (`VR_WallTorch_Crackle`:
+  taken, relit, a thrown one by `VR_FlameProp_Think`, after a load by `VR_Crackles_AfterLoad`); off is `misc/null.wav`
+  on the same channel. On its wall it is the map's static fire1 at the mount, silenced when the torch leaves.
+- `S_StopSound`'s range fault (doorloop: it reads channels 0..127, the dynamic ones are 4..131) is in this tree too,
+  but the torch's loop is never stopped through it: the null sound replaces it through `SND_PickChannel`, whose range
+  is right. Not the cause. The torch entity is never removed by vr_walltorch's code, so no loop outlives it there.
+- A resting torch's physics sounds (`vr_debug_physsound 1`): the landing's one impact (wood, 5.4 kg, 8.5 m/s), then
+  none in the 8 s after: no tick from a jittering prop, no scrape.
+- The run (`scratch/vrfeel2_torch3.sh`: vrfiringrange's middle torch shot off its wall with `vr_test_walltorch_shot
+  10`, `-Sound` with `SDL_AUDIODRIVER=dummy`, real time, `snd_show 2` counted by entity and sound): while it lay, only
+  the two other wall torches' static crackles were heard at the player; no channel of the torch's own entity. Where it
+  landed was not looked up (the shot sends it at its own wall), so "its own crackle is silent lying" is not proven.
+- In that run burnfx was told of 6 fires (7 puffs, 5 embers; `vr_burnfx_info`): a fallen torch lights growth by it, and
+  then burnfx's synthesised crackle (`vr/burn_loop.wav`) plays there. That is the candidate left for the drip (his
+  torch lay where he had just burnt grass), unconfirmed: nobody listened to the mix. Drillburn's.
+- Not checked: a torch picked up again, put out in water, across a level change.
+
+**s4, bodytrack_solve_test 0/240.** Measured on this branch: worst 3.35 units. Only the head bone moved (`av_top`,
+`vr_avatar.cpp`: `bt.top = b.bones[Head].pos`): 2.75 to 3.35 units in every frame, a steady (0.55 -2.96 -0.34) in the
+dump's axes. The pelvis, both shoulders, elbows and wrists are within 0.4 (one frame's right elbow 0.85); the region
+weights differ by up to 0.18. So a change to where the head sits on the neck moved it, not the arms' or the trunk's
+solve. Candidates since the reference (2026-10-30), all deliberate head and neck work: 79fab6ee65 (the head's turn
+spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
+b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
+`scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
