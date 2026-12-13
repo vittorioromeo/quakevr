@@ -1385,6 +1385,39 @@ void drawPoseParts(ImDrawList* dl, const glm::vec2& m, bool overUi)
             dl->AddText(ImVec2{s.x + 9.f, s.y - 16.f}, col(c), posePartNames[p]);
         }
     }
+    // riggrip: the weapon's two-handed hotspots on the gun, if it has more than one: squares (the parts are dots),
+    // the one its off hand holds filled; a click on another picks it (the pose's own if it has one, else the weapon's)
+    const GripSpots g = match ? gripSpots() : GripSpots{};
+    for (int i = 0; i < g.count && g.count >= 2 && g.drawn; i++)
+    {
+        glm::vec2 s;
+        if (!project(g.at[i], s))
+        {
+            continue;
+        }
+        const bool      used = g.inEffect == i + 1, hover = !overUi && glm::length(s - m) < 9.f;
+        const glm::vec4 c = used    ? glm::vec4{0.35f, 1.f, 0.4f, 1.f}
+                            : hover ? glm::vec4{1.f, 1.f, 1.f, 1.f}
+                                    : glm::vec4{1.f, 0.65f, 0.25f, 0.95f};
+        if (used)
+        {
+            dl->AddRectFilled(ImVec2{s.x - 4.f, s.y - 4.f}, ImVec2{s.x + 4.f, s.y + 4.f}, col(c));
+        }
+        dl->AddRect(ImVec2{s.x - 7.f, s.y - 7.f}, ImVec2{s.x + 7.f, s.y + 7.f}, col(c), 0.f, 1.5f);
+        dl->AddText(ImVec2{s.x + 10.f, s.y + 2.f - 14.f * static_cast<float>(i)}, // (each its own line)
+                    col(c),
+                    va("grip %d%s",
+                       i + 1,
+                       used    ? (g.posed                    ? ": held (this pose's own)"
+                                  : g.pick == 0 || g.missing ? ": held (Auto)"
+                                                             : ": held")
+                       : hover ? ": click to hold here"
+                               : ""));
+        if (hover && !used && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+        {
+            gripPick(i + 1, g.posed);
+        }
+    }
     if (!match)
     {
         dl->AddText(ImVec2{st.view.x + 12.f, st.view.y + st.view.h - 40.f},

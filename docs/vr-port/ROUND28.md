@@ -8457,6 +8457,71 @@ decided and measured.
      units out); a chest depth in the carry would need a measure the rigs do not give yet.
   5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
 
+## riggrip: the off hand's two-handed hotspot picked per humanoid and weapon (branch agent/riggrip, 2026-12-13)
+
+brief_rigposes2.md s2b, his words: "decide what 2H grip hotspot to use on a weapon if a weapon has multiple ones for
+attaching the off-hand of an armed humanoid in the rig studio, at the moment it is picked automatically". Reference:
+RIGSTUDIO.md "Off-Hand Grip"; code `vr_agoffgrip.hpp`.
+
+- **How Auto picks (before and still).** `view::secondGrip`: the weapon's hotspots in their Weapon Offsets order, the
+  first that is a Grip with a zone (its middle) or a Cup (a cup under the right hand; the Two-Handed Hand Anchor if
+  that is a handle 8 units or more ahead, the Widowmaker's). Nothing else counted: not the reach, not the pose.
+  20 of the humanoids' weapons have more than one (`vr_rigstudio_grip list`): the shotgun, the nailgun, the burst rifle
+  and the AD soldiers' guns, the Thunderbolt, the plasma gun, the Widowmaker, the crossbow, the launchers and sprayers
+  two each, the double-barrelled shotgun three; the axe, Mjolnir, the super axe, the shadow axe and the chainsaw two.
+- **The pick.** `view::secondGripAt(model, nth)`: the nth such hotspot (1 = Auto's). `agoffgrip` keeps, in
+  `vr_agrunt_offgrips` (empty: Auto everywhere; nothing moves until he picks): the weapon's pick per humanoid kind
+  (the six pose kinds, by the weapon's Weapon Offsets id), a stance pose's own pick (the override), and a key's grip
+  offset on a hotspot that is not the first. A pick the weapon no longer has falls back to Auto; the Data window says
+  "Grip 3 is gone from this weapon (it has 2): Auto is used".
+- **The grip offset is the hotspot's.** A key's Left Grip Place / Turn were tuned from the first hotspot. On another one
+  they are not applied: the hand goes on the new hotspot, turned as that hotspot's helping hand is against the first's,
+  and the offset tuned there is kept apart per key, weapon and hotspot (`k` entries). The key's own values are never
+  written while another hotspot is held (`agpose::set` keeps them), so Auto or 1 brings them back. The studios read
+  and write a key in the space of the hotspot held (`agpose::get` / `set`, `agoffgrip::setStudio`: the flat studio's
+  subject), so the handles, the Data fields, undo, Auto-Fix and the nudges work on either unchanged.
+- **One decision a humanoid a frame, in the game.** QC's VR_AGK_Keys begins with weapondrawnpose 28 (the marker); the
+  first key added decides the hotspot (`agGripDecide`, vr_builtins_held.inc: Carry's pose while carried or running, the
+  Ready / Aim's once fully raised and in a strike, the Pickup's and Cast's own: `agoffgrip::overrideCode`); every key's
+  grip offset is then that hotspot's (`PF_agposekey`), and `PF_agposesend` tells the clients in the off-hand block
+  (flag 128, one byte at its end; absent = the first, so an old demo or client reads as before). The clients draw from
+  the message (`ArmPose::gripNth`, vr_hitreact_skin.cpp), so other players, a loaded save (nothing is saved: the pick
+  is asked again each frame) and the VR Pose Studio show the same. No QuakeC changed; the two pose twins are untouched.
+- **Rig Studio.** Pose Studio Data, under Off Hand: **Off-Hand Grip: Auto (1) / 1 / 2 ...** (only when the weapon has
+  more than one; else a grey line), **This pose only** (the override; amber "this pose's own grip (the weapon's: ...)";
+  greyed on a pose that follows its stance's), a line saying whose Left Grip Place / Turn are shown. Pose Keys tool:
+  the hotspots as squares on the gun, the held one filled green and named ("grip 2: held"), a click on another picks.
+  Each pick is one undo step (the set undo now carries the picks' text); Snapshots keep it (a fifth piece on the line,
+  written only when not empty); Print lists it (the cvar's default for vr_cvars.inc, with a line per entry); Copy Pose
+  has **Off-hand grip** (the From humanoid's pick for the weapon it holds, to the other To humanoids).
+  `vr_rigstudio_grip [<n> | pose <n|-1> | aim | list]`.
+- **Hammer (his question).** Class 25 is Mjolnir, AD's hammer and AD's mace held in ONE hand. Their Weapon Holds are
+  Two-Handed by Auto for the grunt and the enforcer, and the knights follow the grunt's (`agholds::hands`), so as
+  shipped and in his config every humanoid holds a hammer in two hands: class 22, Two-Handed Melee (two hammers, one
+  in each hand: Two Melee Weapons). The toolgun and a pickup go through the same hold. A hammer is in one hand only
+  after Combat > Armed Grunts > Weapon Holds > Mjolnir (or Hammer (AD), Mace (AD)) = One-Handed; then the Hammer cells
+  appear. One real fault there: the studio read the ENFORCER's hold for the four knights (`za::min(tk, 1)`), the game
+  the grunt's, so with the grunt's Mjolnir One-Handed the knights held it in one hand in the game and had no Hammer
+  cell (and the reverse with the enforcer's). Fixed (`classOfCode`, the gun pose category too); tested.
+- **Tests.** `vr_rigstudio_test_grip` (Debug > Tests > Rig Studio: Off-Hand Grip Test; scene `rigstudio_offhand_grip`),
+  the grunt aiming the shotgun (hotspots 2.3 units apart): the Hammer check above; Auto holds the first; grip 2: the
+  solved off hand moved by the hotspots' difference (within 0.75), as far from the second as it was from the first
+  (3.32), the pose keys' text unchanged and the Data fields zero; an edit there (2 back) is grip 2's own, the hand moved
+  2.00; pick 4 of 2 = Auto, said; a pose's own pick over the weapon's, another humanoid untouched; two undo steps put
+  everything back. 8/0. Picture: `review/riggrip/riggrip_two_hotspots.png` (the grunt and the enforcer, the shotgun,
+  Auto and grip 2).
+- **Open / his call.**
+  1. The weapon's own Second Grip row (the Grips tab) is one for every hotspot of the weapon (the hand's frame at a
+     grip); only the pose keys' offset is per hotspot.
+  2. A pose's own pick takes effect when its key is the first added: a raise from Carry to Aim switches at the end of
+     the raise, not half way.
+  3. QuakeC's own second-grip point (weapondrawnpose 10, cached on the prop: where it lays the gun) and the active
+     ragdoll's regrip still use the first hotspot.
+  4. The VR Pose Studio shows the pick but has no row for it, and its off-hand grip handle writes the first
+     hotspot's offset (POSE_PARITY.md: n/a rows).
+  5. Melee weapons with two hotspots (the axes, Mjolnir, the chainsaw): the squares are drawn and the pick is stored,
+     but their off hand is placed by QuakeC's two-handed pose, not the second grip, so nothing moves.
+
 ## torchrope t2: the trunk's snap on a rope was the hips following the rope at once; eased (branch agent/torchrope, 2026-12-13)
 
 Seatsync's leftover: climbing a rope hand over hand, the drawn pelvis went down a unit and was back in two frames at
@@ -8535,3 +8600,28 @@ each hand change (your own body and every copy of it).
   settings_page_test 23/0, geomod 12/2 (origin/next's known two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
   geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0,
   geomodtrace 2/0, vrdestruct 29/0, carveislands 7/0, mp_geomod 40/0, relcheck passed.
+
+## watercrash w2: the chainsaw loops test (vr_v1116_test 1): both of its faults were the test's (branch agent/watercrash, 2026-12-13)
+
+`vr_v1116_test 1` (sawloops, vrtesthall; `sndloops_test.sh <tree> saw`) on next either stalled after `gibbed_running`
+or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neither is something he would hear.
+
+- **The stall: the player died.** The test's knight hunts the player with a running chainsaw and the test never made
+  him invulnerable. In about half the runs (3 of 5 here) the knight sawed him to death during the "killed" case
+  ("player was slashed by a Knight", t 11.5); the log's last line is two seconds on, where the death menu opens
+  (M_CheckDeathMenu; an open menu pauses a one-player game: read from the code, not traced), the test's waits
+  are on game time, so it never went on and never timed out (its own give-up is on game time too). The game was not
+  hung: the main thread's stack, read twice with cdb, was in the frame's rendering. Which case it stopped in depended
+  on when he died; it showed as "after gibbed_running". Fix: the test sets FL_GODMODE on the player as each knight
+  is spawned.
+- **9/1: the check was a quarter of a second early.** A grunt killed standing keeps its grip on its gun as it dies
+  (deathgun: 1.2 s here), then lets it go; a chainsaw let go running runs on `vr_chainsaw_drop_run` (3 s) from then
+  and stalls. In shoved_then_killed the kill is 0.5 s in, so the chainsaw was let go at 1.71 s and stalled at 4.74 s
+  (`vr/saw_stall.wav` at t 23.908 in the sound log; let go at 20.908); the test checked at a fixed 4.5 s
+  (drop_run + 1.5, written before the dying grip existed). A thrown running chainsaw whose owner died does not idle
+  for ever: it stalls 3 s after it leaves the hand, as a dropped one. Fix: the "after" check waits for a condition,
+  not a time: no grunt of the test with its chainsaw in hand and no entity with `vr_saw_prop_on` (given up 10 s on,
+  where a loop still playing fails the check as before).
+
+`sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
+The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
