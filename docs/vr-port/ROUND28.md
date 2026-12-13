@@ -8362,3 +8362,21 @@ each hand change (your own body and every copy of it).
 - Two files lacked an include their unity group had given them (`vr_climbdrawn.cpp`: vr_api_host.h; `vr_avatar_
   stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
 - **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
+
+## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
+
+- **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
+  50c5846112 (2026-12-12, "vrmantle: Automatic Mantling ..."): that commit grew `maps/vrmantle` southwards for its
+  second row and pools (`make_vrmantle_map.py`: the south wall from y -160 to y -704). The test strung A's far end and
+  B's top 2 units off the old south wall (y -158): on the new map both hung in the air, held by nothing (`held A 1 B 2`),
+  so A's far end let nothing go, B never fell loose and "carved B's top's wall" carved air (0 made); the other ten
+  failures followed. **Proof:** this branch's code on the map as it was at ebb0cb598e (bsp and lit swapped in for one
+  run, put back): 32/0; nothing in the ropes', the carve's or the saves' code is involved, so no bisect build was needed.
+- **Fix (the test only; its checks stay):** A is strung from the west wall to the north wall (-62 100 240 ->
+  100 158 240: the old layout mirrored, the same length), B from the east wall down to block 5's east face
+  (1022 -100 220 -> 898 20 60; open floor under it, as before). Stage 1 first checks that the map has a wall at each of
+  the four anchors (solid within a probe's reach, the point itself free) and ends at once with "the map has a wall at
+  each strung rope's anchor (make_vrmantle_map.py)" if not, so the next change to the map says what broke in one line.
+- **Tests:** geomodropes 2/0 (vr_rope_anchor_test 33/0: VR mock, A's one end let go, B's bottom then top, C, D, saved
+  and loaded with A hanging from one end; ride 6/0, flat); `mp_test.py ropeanchor` 8/0 (the second player has the
+  host's ropes).
