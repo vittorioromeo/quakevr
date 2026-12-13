@@ -388,3 +388,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 ## 12. Review of next through 7a8bd41912
 
 See [the numbered review](REVIEW_NEXT_1212.md) for reproduction steps and recommendations. Start with the large-save join stall, local seat isolation and remote movement settings (1–5). Gameplay checks are 6–8, profiling candidates 9–12 and test gaps 13–15.
+
+## 13. Review of next through ed5882971d
+
+See [the seven numbered follow-ups](REVIEW_NEXT_1213.md). Start with reliable sound stops under buffer pressure and remote drill effects visible only to the second seat.

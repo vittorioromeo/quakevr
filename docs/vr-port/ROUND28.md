@@ -11621,3 +11621,12 @@ the attacker's game held up on purpose), `small1213c_swinglog.py` (a server log'
 ## patchnotes: PATCH_NOTES_1.2.md brought up to origin/next f2d6328e29 (branch agent/patchnotes, 2026-12-13)
 
 Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, vr_cvars.inc, menu_paths.txt or the sections above: limb grabs, the firm pull and the shove-off (VR); Automatic Mantling, Climbing Momentum, out of water by the hands, swim gear, Slashes Never Lodge, the teleport ghost; readable enemy swings, their difficulty scaling, straight swings, steady running hands; the drill; burning grass, moss and cobwebs; flat HDR output; Window Frame Rate When Not Focused; the Update highlights panel, Melee Practice, Run Setup (Promote Humanoids, Destruction), the hut panels; Rig Studio and Texture Tweaks for modders; the Experimental section rewritten for the destructible world (craters, drill pits, door debris and Door Debris Weight, floods, sky light and broken lamps, the lights room, protection, Extreme, the Destruction Yard). Network version 56 -> 67. Left out: performance numbers of the carve work (no single player-facing number with its machine), the Quest and the destructible world, limb grabs on a flat screen (not confirmed), tests and tools.
+
+## rev1213, review through ed5882971d
+
+- Count pool work through completion. The restart test failed 19/20 on three runs before the fix and passed 20/20 on three afterward. Preserve active sound masks during dry runs (sndloops 22/23 to 23/23, sawloops 10/10).
+- Clear focus when the patch notes button disappears and cache the version heading. Highlights passed 33/33 with 47/47 each in desktop and mock VR.
+- Restore stripped BSP textures and relief from populated pixels. Keep Texture Studio mark edits and undo from rewriting hand-edited looks. Maptex passed 7/7, textweaks 43/43 in both modes and texstudio 44/44.
+- Compare exact skylight settings and clear stale slots after rollback. Removed an unused constant. Vrdestruct improved from 53/54 to 54/54. Worldrelight and geomodwater passed 21/21 each, multiplayer skylight 13/13.
+- Reject steep or unsupported adjacent co-op spawn candidates and align drill strain effects with server contact timing. Spawn spread passed 98/98, hold 6/6 and drill save coverage 38/38.
+- Combined checks passed for jobs 20/20, seat gestures 10/10, multiplayer door loops 13/13, e1m1 smoke and both release builds. See [review follow-ups](REVIEW_NEXT_1213.md).
