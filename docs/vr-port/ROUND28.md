@@ -7687,8 +7687,7 @@ hand with a push hold, and for a hand that held a ledge through the mantle that 
 The weapon follows its drawn hand in the headset too (`vr_view_hands.cpp` `mantleHeld` through `climb::mantleArmedHand`,
 flat play's path); other players see the same (VrDrawnHand is what the client drew); `modelcollide` takes
 `climb::restShift` out of the shape it records, so the rest does not feed itself. **A shot fired while resting** leaves
-from the drawn muzzle (`s.muzzle` is the drawn weapon's anchor) along the controller's unchanged aim: chosen so, not
-tested by a shot.
+from the drawn muzzle (`s.muzzle` is the drawn weapon's anchor) along the controller's unchanged aim. Tested with real shots (`mantledrawn_test.sh fire`, `mantledrawn_shots.py`: the shotgun fired before the hold, hanging with the controller level, and hanging with the wrist turned): the resting shots start 2.0 and 4.1 units over the block's top (outside it), their direction is the controller's to the last digit (the same as with the rest off), they start 4.5 units from where they did before (the drawn muzzle, moved with the hand: the line is parallel to the controller's, that far beside it, not converged on its point), and the level shot's line stays 2.3 units over the top across the block. Picture, before | after (low resolution: his game was running): `scratch/vrfeel2_mantle_before_after.png` (`scratch/vrfeel2_pic.sh`).
 
 **Measuring.** Debug > `vr_climb_debug_drawn` ("Climbing Hands in the Level"; `vr_climbdrawn.cpp`): 1 a line a hand a
 climb (the deepest the drawn fist, weapon and forearm were in the level, a hold's first 5 frames apart as its
@@ -7699,9 +7698,9 @@ climb (the deepest the drawn fist, weapon and forearm were in the level, a hold'
 
 | case (cm in the level, before -> after) | weapon | fist | forearm |
 |---|---|---|---|
-| hang, shotgun (wid 2) | 12.0 -> 0.0 | 10.1 -> 0.0 | 5.9 -> 0.0 |
+| hang, axe (wid 2) | 12.0 -> 0.0 | 10.1 -> 0.0 | 5.9 -> 0.0 |
 | hang, super shotgun (5) | 8.3 -> 0.0 | 7.2 -> 0.0 | 3.5 -> 0.0 |
-| hang, wid 4 / 8 / 10 | 10.7 -> 0.3 / 7.5 -> 0.2 / 6.5 -> 0.3 | 9.9, 7.3, 5.1 -> 0.0 | 6.2, 3.6, 1.4 -> 0.0 |
+| hang, shotgun (4) / wid 8 / rocket launcher (10) | 10.7 -> 0.3 / 7.5 -> 0.2 / 6.5 -> 0.3 | 9.9, 7.3, 5.1 -> 0.0 | 6.2, 3.6, 1.4 -> 0.0 |
 | hang, sword (13) | 14.0 -> 0.3 | 8.8 -> 0.0 | 4.9 -> 0.0 |
 | push and over, wid 5 / 13 | 4.8, 4.7 -> 0.0 | 1.8, 3.2 -> 0.0 | 0 |
 | both hands, main armed / fists | 7.9 -> 0.0 | 7.9, 7.8 -> under 2 | 6.3 -> 0.0 |

@@ -14,6 +14,9 @@
 #   fists        both empty hands the same (drawn closed round the lip, then through the mantle)
 #   grip         an empty hand gripping the 48 block's lip and pulling up into the mantle
 #   waist        the armed push onto the 32 block
+#   fire         hang with the shotgun, three real shots (vr_debug_shots' lines; mantledrawn_shots.py): before the
+#                hold, hanging with the controller level, hanging with the wrist down: a resting shot starts outside
+#                the block, along the controller's own direction, the level one's line over the top
 #   take2        his note 23:28's take (quakevr/notes, NOTES=<folder>; skipped without it), its last 6 s: the shotgun
 #                slammed on the 64 block's top in a jump, then hanging from it, the wrist turning the gun down
 #   take1        his note 23:27's take from 25.2 s: the shotgun and the nail pistol pushed down together, the mantle
@@ -34,7 +37,7 @@ python "$HERE/mantledrawn_plays.py" "$D"
 python "$HERE/vrmantle_plays.py" "$D"
 MOST_CM=${MOST_CM:-2}
 STEP=${STEP:-3.5}
-ALL="hang_2 hang_4 hang_5 hang_6 hang_8 hang_10 hang_13 push_5 push_13 both fists grip waist take2 take1"
+ALL="hang_2 hang_4 hang_5 hang_6 hang_8 hang_10 hang_13 push_5 push_13 both fists grip waist fire take2 take1"
 NOTES=${NOTES:-C:/OHWorkspace/quakevr-iw/quakevr/notes}
 # take <name> <file> <t0> <t1> <dx>: the cut replayed with the hands as before and as they are, each run's takestats
 take() {
@@ -85,6 +88,20 @@ judge() { # judge <case> <before log> <after log> <what>
     "$c: no sticking: back at its own place $(worst "$a" back) s after the climb (before $(worst "$b" back))"
   check $([ "$(mantle_of "$a")" = "$(mantle_of "$b")" ] && echo 1 || echo 0) "$c: the climb itself the same as before ($(mantle_of "$a" | cut -c1-60))"
 }
+# fire: hang_fire.txt's shots with the hands as before (4) and as they are (2); impulse 154's shotgun, held without the grip
+fire() {
+  local s="vr_weapon_grip_mode 1; developer 1; vr_debug_shots 1; impulse 9; wait2; impulse 154; wait10; $AT48; vr_mock_play $D/hang_fire.txt"
+  local m
+  for m in 4 2; do
+    bash "$KIT/run.sh" "$AGENT" -Script "map vrmantle; $PRE; vr_climb_debug_drawn $m; $s" -QuitOn VM_DONE -Timeout 240 -Filter "shot: from|climb:|VM_DONE" 2>&1 |
+      tr -d '\r' >"$D/fire_$m.txt"
+  done
+  local v text
+  while read -r v text; do
+    check $([ "$v" = ok ] && echo 1 || echo 0) "fire: $text"
+  done < <(python "$HERE/mantledrawn_shots.py" "$D/fire_4.txt" "$D/fire_2.txt")
+  check $([ "$(grep -a "mantled onto" "$D/fire_2.txt")" = "$(grep -a "mantled onto" "$D/fire_4.txt")" ] && echo 1 || echo 0) "fire: the climb itself the same as before"
+}
 for c in $CASES; do
   case $c in
     hang_*) s="$(gun ${c#hang_}); $AT48; vr_mock_play $D/hang_m.txt"; what="weapon ${c#hang_} pushed on the 48 block, hung from, turned down, mantled" ;;
@@ -93,6 +110,7 @@ for c in $CASES; do
     fists) s="vr_climb_push_weapons 0; $AT48; vr_mock_play $D/hang_mo.txt"; what="both empty hands pushed down" ;;
     grip) s="$AT48; vr_mock_play $D/grip.txt"; what="an empty hand gripping the lip" ;;
     waist) s="$(gun 5); setpos 48 -418 24 0 90 0; noclip; wait40; vr_mock_play $D/waist.txt"; what="the armed push onto the 32 block" ;;
+    fire) fire; continue ;;
     take2) take take2 vrmantle_2026-12-12_23-28-26_replay.csv 24.0 30.0 33; continue ;;
     take1) take take1 vrmantle_2026-12-12_23-27-49_replay.csv 25.2 29.0 0; continue ;;
     *) echo "unknown case $c"; continue ;;

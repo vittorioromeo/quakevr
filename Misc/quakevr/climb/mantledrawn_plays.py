@@ -4,6 +4,7 @@
 #                     ahead (16 units in from the lip), pushed down 0.2 m (a hold; the head too low to mantle: a hang),
 #                     held 1 s, the wrists turned 35 degrees down over 0.5 s (the weapon into the top), held 1 s, then
 #                     pushed down 0.5 m more (the mantle), the hands left low
+#   hang_fire.txt     hang_m with three shots (mantledrawn_test.sh's fire case)
 #   grip.txt          an empty main hand gripping the 48 block's lip and pulling down 0.9 m in a second (the mantle)
 import os
 import sys
@@ -48,6 +49,14 @@ def main():
     for hands in ("m", "mo"):
         write(os.path.join(out, f"hang_{hands}.txt"), hang(hands))
     write(os.path.join(out, "grip.txt"), grip())
+    # hang_fire.txt: hang_m with the trigger pulled three times: at 0.3 s (the hand free), at 2.0 s (it has held for
+    # 0.7 s, the controller 0.2 m under the top and level, the drawn weapon resting on the top) and at 3.3 s (the wrist
+    # turned down)
+    fire = []
+    for t in (0.3, 2.0, 3.3):
+        fire += [f"{t:.3f} cmd +attack", f"{t:.3f} cmd vr_mock_button main trigger 1",
+                 f"{t + 0.05:.3f} cmd -attack", f"{t + 0.05:.3f} cmd vr_mock_button main trigger 0"]
+    write(os.path.join(out, "hang_fire.txt"), hang("m") + fire)
 
 
 if __name__ == "__main__":
