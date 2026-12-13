@@ -8980,7 +8980,7 @@ weapons taken, wants 90 of 100) fails, also with every switchable change of this
 of 160), not compared on origin/next. agrunt 280 (corpsegrip) 4/0. agarmor 1 passes, 5 fails (known). rigstudio_aim,
 _align, _offmodes, _posekeys, _subjects, _typing pass; empty_melee, melee_phase, parryinterrupt, animsmooth, arena_1,
 limb_wear, selfchecks pass. meleetell 4/0 (153 + 7 + 7 + 99), vrmelee 30/0, armjitter 4/0 (again after merging
-origin/next d10fca559d). Multiplayer: mp_meleearcs 9/0, mp_held 15/0, mp_armed 19/0; mp_melee 29/1 ("B's sword on A:
+origin/next 1be8222903). Multiplayer: mp_meleearcs 9/0, mp_held 15/0, mp_armed 19/0; mp_melee 29/1 ("B's sword on A:
 the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry and a swing at 30 ms jitter: "damage
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
