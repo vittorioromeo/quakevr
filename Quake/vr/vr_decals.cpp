@@ -13,6 +13,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
+#include "tunables/vr_tunables_drill.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 #include "tunables/vr_tunables_misc_l.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
@@ -196,6 +197,11 @@ struct Decal
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
     // height over its depth, dark core's part of the radius + 2 x its shape (0 a pit, 1 a nail's hole, 2 a blast's).
     glm::vec4 carve{0.f};
+    // The drill's pit (drillPit): the drill holding it (its key + 1; 0: none, or let go), and how much of its full
+    // size (u, v, carve.y) and depth (carve.x) it is now, turned by pitSpin about its normal. Let go, it is made its
+    // size for good (drillPitEnd).
+    int   pit      = 0;
+    float pitScale = 1.f, pitDeep = 1.f, pitSpin = 0.f;
 };
 
 // Oldest first (drawn in that order; the oldest go first): a ring of vr_decal_max slots, whose marks' triangles keep
@@ -210,7 +216,9 @@ int                 dropCount   = 0;  // the blood drops among them
     return d.cell >= firstCell[BloodDrop] && d.cell < firstCell[BloodDrop] + cellCount[BloodDrop];
 }
 
-bool worldDirty = true; // decals came or went since the world's shader had them (VR_DecalsFrame)
+bool      worldDirty = true;  // decals came or went since the world's shader had them (VR_DecalsFrame)
+bool      pitsDirty  = false; // seat-shared: a drill's pit grew or turned since (its record alone sent again)
+long long pitsLaid   = 0;     // seat-shared: the drills' pits laid since start-up
 
 void popOldest()
 {
@@ -1735,6 +1743,126 @@ bool trace(const glm::vec3& from, const glm::vec3& to, glm::vec3& where, glm::ve
     return hitWorld(from, to, where, normal, fraction);
 }
 
+// ---- The drill's pit ------------------------------------------------------------------------------
+// A carved mark that grows and turns while a drill holds its bit on a spot (vr_drillfx.cpp). Its record alone changes
+// from frame to frame: the grid lists it once, at its full size.
+
+[[nodiscard]] Decal* pitOf(const int key)
+{
+    for (za::SizeT k = decals.size(); k-- > 0;)
+    {
+        if (decals[k].pit == key + 1)
+        {
+            return &decals[k];
+        }
+    }
+    return nullptr;
+}
+
+bool drillPit(const int        key,
+              const glm::vec3& where,
+              const glm::vec3& normal,
+              const float      size,
+              const float      depth,
+              const float      progress,
+              const float      spin)
+{
+    if (!vr_decals.value || !vr_decal_carve.value || !cl.worldmodel || size <= 0.f || depth <= 0.f)
+    {
+        drillPitEnd(key, false);
+        return false;
+    }
+    Decal* d = pitOf(key);
+    if (d && glm::distance(d->centre, where) > 0.5f)
+    {
+        drillPitEnd(key, false); // (another spot: the old one stays as it was left)
+        d = nullptr;
+    }
+    if (!d)
+    {
+        // A steep-walled pit (a nail's hole's shape) over the middle 0.8 of the mark, a burr round it, its middle dark;
+        // the mark itself a scuff: the surface crushed darker, its dust lighter round it.
+        const long long before = pushedEver;
+        if (!add(Scuff, where, normal, size, {}, glm::vec4{depth, 0.8f, 0.3f, 0.45f + 2.f * 1.f}) || pushedEver == before)
+        {
+            return false; // (no face of the world's there, or laid on a door: none)
+        }
+        d      = &decals.back();
+        d->pit = key + 1;
+        pitsLaid++;
+    }
+    d->pitScale = za::clamp(progress, 0.05f, 1.f);
+    d->pitDeep  = za::clamp(progress, 0.05f, 1.f);
+    d->pitSpin  = spin;
+    pitsDirty   = true;
+    return true;
+}
+
+void drillPitEnd(const int key, const bool gone)
+{
+    for (za::SizeT k = decals.size(); k-- > 0;)
+    {
+        Decal& d = decals[k];
+        if (d.pit != key + 1)
+        {
+            continue;
+        }
+        if (gone)
+        {
+            decals.eraseAt(k);
+            worldDirty = true;
+            return;
+        }
+        // Its size for good, as it was drawn: the grid's listing (at its full size) still holds it.
+        const float     c = za::cos(d.pitSpin), s = za::sin(d.pitSpin);
+        const glm::vec3 u = d.u, v = d.v;
+        d.u = (u * c + v * s) * d.pitScale;
+        d.v = (v * c - u * s) * d.pitScale;
+        d.carve.x *= d.pitDeep;
+        d.carve.y *= d.pitScale;
+        d.pit      = 0;
+        d.pitScale = d.pitDeep = 1.f;
+        d.pitSpin              = 0.f;
+        pitsDirty              = true;
+        return;
+    }
+}
+
+int drillPits()
+{
+    int n = 0;
+    for (za::SizeT k = 0; k < decals.size(); k++)
+    {
+        n += decals[k].pit != 0 ? 1 : 0;
+    }
+    return n;
+}
+
+long long drillPitsLaid()
+{
+    return pitsLaid;
+}
+
+bool carveTestSpot(glm::vec3& centre, glm::vec3& normal)
+{
+    centre = carveTestCentre;
+    normal = carveTestNormal;
+    return glm::dot(carveTestNormal, carveTestNormal) > 0.f;
+}
+
+bool drillPitNow(const int key, float& radius, float& depth, float& spin)
+{
+    const Decal* d = pitOf(key);
+    if (!d)
+    {
+        return false;
+    }
+    radius = d->carve.y * d->pitScale;
+    depth  = d->carve.x * d->pitDeep;
+    spin   = d->pitSpin;
+    return true;
+}
+
 void chip(const glm::vec3& org)
 {
     glm::vec3 where, normal;
@@ -2374,6 +2502,51 @@ void worldReachBuild()
 }
 
 // The marks and their grid made again and uploaded (when marks came or went).
+// Mark `d` as the shader reads it, at its full size (what the grid lists it by).
+[[nodiscard]] WorldDecal worldRecord(const Decal& d)
+{
+    const float hu = glm::length(d.u), hv = glm::length(d.v);
+    WorldDecal  w{};
+    w.centre = {d.centre, static_cast<float>(d.cell)};
+    w.u      = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
+    w.v      = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};
+    w.n      = {d.normal, d.depth};
+    w.time   = {static_cast<float>(d.born - worldClock), d.grow, d.growFrom, d.darken + (d.fromStart ? 2.f : 0.f)};
+    w.carve  = d.carve;
+    return w;
+}
+
+// A held pit's record as it is now (drillPit): smaller than its full size, which the grid lists it by (the shader
+// looks no further than a record's own size), shallower, and turned about its normal.
+void pitRecord(const Decal& d, WorldDecal& w)
+{
+    const float     c = za::cos(d.pitSpin), s = za::sin(d.pitSpin);
+    const glm::vec3 u{w.u}, v{w.v};
+    w.u       = {u * c + v * s, w.u.w * d.pitScale};
+    w.v       = {v * c - u * s, w.v.w * d.pitScale};
+    w.carve.x = d.carve.x * d.pitDeep;
+    w.carve.y = d.carve.y * d.pitScale;
+}
+
+// The held pits' records made again and sent, the grid as it is (VR_DecalsFrame: a pit grew or turned).
+void refreshPits()
+{
+    QVR_PROFILE("decal pits");
+    if (worldDecals.size() != decals.size())
+    {
+        return; // (the grid is about to be made again)
+    }
+    for (za::SizeT k = 0; k < decals.size(); k++)
+    {
+        if (decals[k].pit != 0)
+        {
+            worldDecals[k] = worldRecord(decals[k]);
+            pitRecord(decals[k], worldDecals[k]);
+        }
+    }
+    gfx::upload(worldDecalBuffer, worldDecals.data(), worldDecals.size() * sizeof(WorldDecal));
+}
+
 void buildWorld()
 {
     QVR_PROFILE("decals on the world");
@@ -2384,16 +2557,7 @@ void buildWorld()
         worldDecals.clear();
         for (za::SizeT k = 0; k < decals.size(); k++)
         {
-            const Decal& d  = decals[k];
-            const float  hu = glm::length(d.u), hv = glm::length(d.v);
-            WorldDecal   w{};
-            w.centre = {d.centre, static_cast<float>(d.cell)};
-            w.u      = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
-            w.v      = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};
-            w.n      = {d.normal, d.depth};
-            w.time = {static_cast<float>(d.born - worldClock), d.grow, d.growFrom, d.darken + (d.fromStart ? 2.f : 0.f)};
-            w.carve = d.carve;
-            worldDecals.pushBack(w);
+            worldDecals.pushBack(worldRecord(decals[k]));
         }
     }
 
@@ -2486,6 +2650,13 @@ void buildWorld()
         }
     }
     worldReachBuild();
+    for (za::SizeT k = 0; k < decals.size(); k++)
+    {
+        if (decals[k].pit != 0)
+        {
+            pitRecord(decals[k], worldDecals[k]); // (listed at its full size above; drawn as it is now)
+        }
+    }
     QVR_PROFILE("decal buffers upload");
     gfx::upload(worldDecalBuffer, worldDecals.data(), worldDecals.size() * sizeof(WorldDecal));
     gfx::upload(worldGridBuffer, worldGrid.data(), worldGrid.size() * sizeof(za::U32));
@@ -2548,6 +2719,11 @@ void bakeSettled()
         {
             Decal&     d      = decals[i];
             const bool carved = carving && d.carve.x > 0.f;
+            if (d.pit != 0)
+            {
+                carvedLeft -= carved ? 1 : 0;
+                continue; // (a drill holds it: it still grows)
+            }
             if (carved && carvedLeft-- <= carveMax && cl.time - d.born < carveUntil)
             {
                 continue;
@@ -2807,6 +2983,39 @@ void carveTest_f()
     carveTestNormal        = n;
     carveTestAcross        = across;
     markSeed(carveTestSerial * 2654435761u + 7u);
+    if (!q_strcasecmp(what, "pit"))
+    {
+        // The drill's pit (vr_drill_pit) as its drill lays it. `pit row`: five in a row 28 units apart, at 0, 25, 50,
+        // 75 and 99% of the hold, each turned on from the last; `pit <progress 0..1> [spin, radians]`: one, changed
+        // in place by the next call from the same view.
+        const float size = 2.f * za::max(1.f, vr_drill_bore_radius.value) * za::clamp(vr_drill_pit_size.value, 0.1f, 1.f);
+        const float depth = za::max(0.f, vr_drill_pit_depth.value);
+        const float from  = za::clamp(vr_drill_pit_from.value, 0.05f, 1.f);
+        const auto  pit   = [&](int key, float a, float progress, float spin)
+        {
+            const glm::vec3 p = centre + across * a;
+            glm::vec3       where, normal;
+            float           fr;
+            if (hitWorld(p + n * 8.f, p - n * 16.f, where, normal, fr))
+            {
+                (void)drillPit(key, where, normal, size, depth, from + (1.f - from) * za::clamp(progress, 0.f, 1.f), spin);
+            }
+        };
+        if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "row"))
+        {
+            constexpr float steps[5]{0.f, 0.25f, 0.5f, 0.75f, 0.99f};
+            for (int i = 0; i < 5; i++)
+            {
+                pit(-10 - i, static_cast<float>(i - 2) * 28.f, steps[i], static_cast<float>(i) * 0.9f);
+            }
+        }
+        else
+        {
+            pit(-9, 0.f, Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 1.f, Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f);
+        }
+        Con_Printf("vr_decal_carve_test pit: %d pits held, %lld laid\n", drillPits(), drillPitsLaid());
+        return;
+    }
     const auto at = [&](Impact kind, float a, float b)
     {
         const glm::vec3 p = centre + across * a + upward * b;
@@ -3585,7 +3794,13 @@ extern "C" void VR_DecalsFrame(float clock[4])
     if (worldDirty && firstView)
     {
         worldDirty = false;
+        pitsDirty  = false;
         buildWorld();
+    }
+    else if (pitsDirty && firstView)
+    {
+        pitsDirty = false;
+        refreshPits();
     }
     if (!atlas || worldDecals.empty())
     {

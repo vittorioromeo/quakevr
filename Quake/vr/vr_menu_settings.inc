@@ -1763,6 +1763,7 @@ za::Vector<Item> pageWeaponEffects()
         header("Drill"),
         row(opt::vr_drill_fx),
         row(opt::vr_drill_hold_time),
+        row(opt::vr_drill_pit),
         row(opt::vr_drill_shake_flat),
         header("Bullet Tracers"),
         row(opt::vr_tracers),
