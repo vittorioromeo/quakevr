@@ -90,6 +90,15 @@ constexpr float zoomButtonsWidth  = 94.f;
 [[nodiscard]] bool versionLinkSpot(float& x, float& y);
 [[nodiscard]] bool updateLinkSpot(float& x, float& y);
 [[nodiscard]] bool versionLinkPress();
+// The menus' one way to a web page (vr_menubrand.cpp): `url`, a fixed https address of the game's own (never one read
+// from a file or a server's answer but the update feed's checked page), in the desktop's browser, on a Quest the
+// headset's (SDL_OpenURL); `opened` counts the times asked. False: no browser opened (the caller says the address).
+// vr_menu_link_dryrun, and the kit's test runs (QVR_TEST_HIDDEN), open nothing: the address is printed and kept
+// (lastLink); vr_menu_link_dryrun 2 fails as well (tests).
+bool                      openLink(const char* url, int& opened);
+[[nodiscard]] const char* lastLink();
+// What a link says for a while once pressed: where its page opened (the headset's player does not see the desktop).
+[[nodiscard]] const char* linkOpenedText();
 // menu_vr pos: the Recording button (the sidebar's, menulayout; a flat screen's small box in Quake's own menus) as last
 // drawn, or why it was left out.
 void printRecordingButton();

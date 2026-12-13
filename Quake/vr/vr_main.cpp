@@ -328,6 +328,7 @@
 #include "vr_geomodtex.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_maptex.hpp"
+#include "vr_meleeroom.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
@@ -2738,15 +2739,16 @@ extern "C" void VR_Init()
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     carvesupport::registerCommands(); // (attachfall: torches and flames whose support a carve took: vr_carve_support, its test)
-    geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
-    textweaks::registerCommands();       // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
-    geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
-    geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
-    geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
-    geomodwater::registerCommands();     // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
-    geomodledge::registerCommands();     // (blasted ledges and ladders: vr_geomodledge_test)
-    geomoddoors::registerCommands();     // (doors blown off their hinges: vr_geomoddoors, vr_geomod_doors_cl)
-    maptex::registerCommands();          // (a map's textures filled from the player's Quake maps by name: vr_maptex)
+    geomodnet::registerCommands();   // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    textweaks::registerCommands();   // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
+    geomodtex::registerCommands();   // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
+    geomodx::registerCommands();     // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
+    geomodphys::registerCommands();  // (the carved world's physics, light, grass: vr_geomodphys_test)
+    geomodwater::registerCommands(); // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
+    geomodledge::registerCommands(); // (blasted ledges and ladders: vr_geomodledge_test)
+    geomoddoors::registerCommands(); // (doors blown off their hinges: vr_geomoddoors, vr_geomod_doors_cl)
+    maptex::registerCommands();      // (a map's textures filled from the player's Quake maps by name: vr_maptex)
+    meleeroom::registerCommands();   // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
     geomoddoors::registerTestCommands(); // (... their self-test: vr_geomoddoors_test)
     carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
