@@ -8848,3 +8848,15 @@ through points solid as compiled and open now; every joined point more than 3 un
 **Cost:** main thread per carve 0.012-0.09 ms in these runs (gather is most of it and grows with the pieces, as
 before; the compare adds a few planes a piece), the pool 0.8-3.6 ms on the hall, 9-13 ms on e1m1 with two floods.
 Measured while other work ran on the PC (low-impact runs): no claim beyond "as before".
+
+**Tests (after merging origin/next 96ff86a234):** `geomodwater_test.sh` 19/0: its old phases, e1m1's slime edge cut on
+twice more (`edgemore`, `wet`), and "many craters" on vrtesthall in three orders, `wet` after every carve (8 rockets
+and a 3-bore drill tunnel each: from the rim outward with the save loaded after, hash equal, 12 of 12; toward the rim,
+the first three dry until joined, 11 of 11; two rim craters joined later, 11 of 11); the lip test unchanged (6/0).
+vrdestruct 29/0, geomodx 26/0, geomodsave 37/0, geomodphys 25/0, permdecal pass, doorloop 7/0, water_ui 16/0,
+seat_maps with SEAT_MAPS_WATER=3 44/0, mp_test.py suite mp_geomodwater, mp_geomodjoin, mp_geomodents, mp_geomodlights
+passed. **Not tested:** many craters on a remote client, in splitscreen and on the Quest (one crater each is what the
+mp case covers; the fix is in the lists every side builds the same way); lava; the release-flavour compile check
+(relcheck: this tree has no release-check build trees and C: was nearly full); the drawn surface is judged from the
+pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
+no pixel test; no "before" picture for e1m1.
