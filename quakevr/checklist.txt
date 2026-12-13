@@ -31,6 +31,7 @@ Flat-screen or VR: On the main menu press FULL PATCH NOTES at the bottom of the 
 VR: Grab the big justice knight (a mini boss) by the belly or a thigh and pull hard: it barely moves and your hand slips off it; hurt it badly first and it comes along like a grunt {tags:vr,enemies} {test:raggrab_limbs}
 VR: Hold a zombie by the arm and shoot it to pieces with the other hand: it bursts out of your hand, no "handslot: mismatch" line appears, and the hand is free at once {tags:vr,enemies} {test:raggrab_limbs}
 VR: Kill an ogre or a knight while you hold it by a limb: you are left holding its body, which lies where you drop it; a zombie you held and let go of still gets up, and dies only when gibbed {tags:vr,enemies} {test:raggrab_limbs}
+VR: Push the shotgun down on top of a block, hang from it for a few seconds turning your wrist, then keep pushing and go up and over: the drawn hand, the gun and your forearm stay on top of the block, outside it, the whole way (they used to sink into it), and ease back to your real hand once you stand on it, with no pop. Try the sword, both hands at once, and a bare hand too. {tags:vr,weapons} {test:mantle_room}
 
 # Session: VR
 
