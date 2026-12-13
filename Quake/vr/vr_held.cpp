@@ -1992,9 +1992,33 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
     {
         if (vr_debug_carry.value >= 3.f)
         {
-            Con_Printf("grab: %s hand, %s: the fist is not near the box it is drawn in\n",
-                       hand == 0 ? "off" : "main",
-                       PR_GetString(ent->v.classname));
+            glm::vec3 lo, hi;
+            drawnBox(ent, lo, hi);
+            Con_Printf(
+                "grab: %s hand, %s: the fist is not near the box it is drawn in (the hand at %.1f %.1f %.1f, "
+                "its fist's middle %.1f %.1f %.1f, reach %.1f; the thing at %.1f %.1f %.1f, drawn in %.0f %.0f "
+                "%.0f to %.0f %.0f %.0f, turned %.0f %.0f %.0f)\n",
+                hand == 0 ? "off" : "main",
+                PR_GetString(ent->v.classname),
+                pos.x,
+                pos.y,
+                pos.z,
+                centre.x,
+                centre.y,
+                centre.z,
+                bound + za::fmax(allowed, 0.f),
+                ent->v.origin[0],
+                ent->v.origin[1],
+                ent->v.origin[2],
+                lo.x,
+                lo.y,
+                lo.z,
+                hi.x,
+                hi.y,
+                hi.z,
+                ent->v.angles[0],
+                ent->v.angles[1],
+                ent->v.angles[2]);
         }
         return false;
     }

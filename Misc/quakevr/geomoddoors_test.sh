@@ -21,9 +21,9 @@ T=vr_geomoddoors_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
 $T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
-vr_mock_hand_to_absolute 1;$T face heavy 20;wait10;$T reach both 3;wait10;+grabright;vr_mock_button main grip 1;wait12;$T take;wait5;$T hold;wait20;$T holding;\
+vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
 $T holdbreak;wait10;-grabright;vr_mock_button main grip 0;wait10;\
-$T rebreak;$T face bit 20;wait10;$T reach both 3;wait10;+grabright;vr_mock_button main grip 1;wait12;$T take;wait5;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
+$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$T face bit 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 a-light-piece-by-touch;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
 tune_reset vr_geomod_door_bits_light;$T props 1;$T sound;wait10;$T soundoff;wait10;\
 $T soundcheck;$T frame;$T holdlight;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
@@ -38,14 +38,34 @@ expect_all() {
 	check $([ "$n" = "$3" ] && [ "$bad" = "0" ] && echo 1 || echo 0) "$4 ($n of $3 verdicts, $bad with failures)"
 }
 # doorgrab: the pieces are props by size and material (props: at 1.00x, 2.00x live, 1.00x again, and after the breaks),
-# a hand holds one (hold, holding: the heaviest solid piece, the mock hand put on it and the grip held, handed over by
-# the game's VR_Carry_Start as the crate tests do -- the mock hand's own touch takes neither a crate nor a piece),
-# it breaks in the hand (holdbreak),
+# a hand holds one (took, hold, holding: the heaviest solid piece, the mock hand put on its drawn surface and the grip
+# pressed -- the hand's own touch takes it, VR_Carry_Handtouch, nothing handed over: doorgrab3), it breaks in the hand
+# (holdbreak),
 # a light one never fades in the hand (holdlight, holding, fade with vr_geomod_door_bits_light 0), held through the
 # save (loaded). Dragging, lifting and throwing it against the two crates by the same steps is measured, not asserted
 # here (a piece in the heap may be wedged under its neighbours): Misc/quakevr/doorweigh_table.sh, ROUND28 "doorgrab2".
 expect_all "$log" geomoddoors_props 4 "the pieces weigh by size, material and Door Debris Weight, live (props x4)"
 expect_all "$log" geomoddoors_holding 2 "a piece in the hand stays in it, never fading (holding x2)"
+expect_all "$log" geomoddoors_took 2 "the heaviest solid piece and a light one taken by the mock hand's own touch and grip (took x2)"
+# doorgrab3, the grab by touch: the mock hand put on the thing as it is drawn (reach: the part of its surface nearest
+# the chest, 4 units in) and the grip pressed as it arrives; one hand takes it, keeps it 20 frames, lets go; then one
+# hand takes it and the other hand's grip takes it too (both), both let go. The same steps on a wooden crate (the
+# yardstick), the lightest solid piece (9 kg), the heaviest (67 kg), and after a second break a light piece (1-3 kg).
+# (A hand's point used to stop at a solid piece's entity box, the bounds of a panel lying tilted: no fist reached it.)
+GM="+grabright;vr_mock_button main grip 1"; GMU="-grabright;vr_mock_button main grip 0"
+GO="+graboff;vr_mock_button off grip 1"; GOU="-graboff;vr_mock_button off grip 0"
+PARK="vr_mock_hand main 0.25 1.1 -0.2 0 0 0;vr_mock_hand off -0.25 1.1 -0.2 0 0 0"
+touch() { # <what to face> <label>
+	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
+	printf '%s' "$T face $1 4;wait10;$T reach both 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
+}
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
+$(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
+$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)echo geomoddoors: touch done;toggleconsole;quit" \
+	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
+echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing)|^geomoddoors_took: FAIL|timed out"
+expect_all "$log" geomoddoors_face 8 "touch: a crate, the lightest and heaviest solid piece and a light piece faced (x8)"
+expect_all "$log" geomoddoors_took 24 "touch: each taken by one hand's own touch, kept, let go; then by both hands (took x24)"
 # Flat: a solid piece pushed by walking into it (moved <least units> <in a carrying hand 0|1>), then the real keys: H
 # takes the piece under the crosshair (the game's own line: dragged by its surface with both hands, as a crate; it may
 # be the faced piece's neighbour), a held B throws it. Not checked: how far a drag pulls it (the dragged piece is not

@@ -58,6 +58,8 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_geomoddoors_frac.hpp"
 #include "vr_geomodx_test.hpp"
+#include "vr_held.hpp"
+#include "vr_physics.hpp"
 #include "vr_physsound.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -667,16 +669,20 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     const float     z = e->v.absmin[2] + 27.f;
     glm::vec3       best{0.f};
     bool            found = false;
+    float           near  = 0.f;
     for (const glm::vec3 dir :
          {glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}, glm::vec3{0.f, -1.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}})
     {
         const float     reach = (dir.x != 0.f ? half.x : half.y) + 16.f + gap;
         const glm::vec3 at{mid.x + dir.x * reach, mid.y + dir.y * reach, z};
-        if (boxPasses(at + glm::vec3{0.f, 0.f, 2.f}, at, pl) && boxPasses(at + dir * 16.f, at, pl))
+        // (Of the free sides, the one from which the thing as it is drawn is nearest the chest: a panel lying tilted
+        // fills a corner of its box, and from the far side no arm reaches it -- doorgrab3, 53 units.)
+        const float off = held::surfaceDistance(e, at + glm::vec3{0.f, 0.f, 8.f});
+        if (boxPasses(at + glm::vec3{0.f, 0.f, 2.f}, at, pl) && boxPasses(at + dir * 16.f, at, pl) && (!found || off < near))
         {
             best  = at;
+            near  = off;
             found = true;
-            break;
         }
     }
     if (!found)
@@ -713,9 +719,9 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     else if (!strcmp(phase, "hold") || !strcmp(phase, "holdlight"))
     {
         // (hold: a solid piece; holdlight: a light piece, a last break's.) The piece in the player's hand after the
-        // script's steps (face, reach: the mock hand on it; the grip held; take: the game's VR_Carry_Start, as the
-        // crate tests' vr_test_spawn_hold -- the mock hand's own touch took neither a crate nor a piece in these
-        // steps, doorgrab2): the faced one, or one the hand's touch took; from here on the phases follow that one.
+        // script's steps (face, reach: the mock hand on its drawn surface; the grip pressed: the hand's own touch takes
+        // it, VR_Carry_Handtouch -- doorgrab3; before, a hand's point stopped at a solid piece's entity box and the
+        // test handed it over): the faced one, or one the hand's touch took; from here on the phases follow that one.
         edict_t* e = held && !held->free && isBit(held) && holderOf(held) == pl ? held : nullptr;
         for (edict_t* b : bitsOf(0).all)
         {
@@ -787,7 +793,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     }
     else if (!strcmp(phase, "face"))
     {
-        // face <light|heavy|bit|crate> [gap]: the lightest or heaviest solid piece at rest, a light piece (a board's
+        // face <light|heavy|bit|crate|prop> [gap]: the lightest or heaviest solid piece at rest, a light piece (a board's
         // kind: the heaviest), or the wooden crate nearest the player (the yardstick: the same steps on a crate)
         const char* const    what  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "light";
         const bool           heavy = !strcmp(what, "heavy") || !strcmp(what, "bit");
@@ -795,14 +801,21 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
         const float          gap   = Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : 6.f;
         edict_t*             e     = nullptr;
         za::Vector<edict_t*> tried;
-        if (!strcmp(what, "crate"))
+        const bool           other = !strcmp(what, "crate") || !strcmp(what, "prop");
+        if (other)
         {
             float near = 1e9f;
             progs::forEachEdict(1,
                                 [&](edict_t* c)
             {
                 const float d = glm::distance(geom::vec(c->v.origin), geom::vec(pl->v.origin));
-                if (!c->free && !strcmp(PR_GetString(c->v.classname), "vr_crate") && d < near)
+                // (crate: the wooden crate; prop: a light thing a hand carries that is no door's piece -- a rock,
+                // a brick, a crate's board: the same set-up as a light piece, VR_LightProp_Setup)
+                const bool is = !strcmp(what, "crate")
+                                    ? !strcmp(PR_GetString(c->v.classname), "vr_crate")
+                                    : !isBit(c) && progs::handCarried(c) &&
+                                          (static_cast<int>(c->v.flags) & physics::FL_FORCEGRABBABLE) != 0 && !holderOf(c);
+                if (!c->free && is && d < near)
                 {
                     near = d;
                     e    = c;
@@ -810,7 +823,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             });
             e = e && faceBit(e, pl, gap) ? e : nullptr;
         }
-        for (int i = 0; i < 16 && !e && strcmp(what, "crate") != 0; i++)
+        for (int i = 0; i < 16 && !e && !other; i++)
         {
             edict_t* best = nullptr;
             float    mass = 0.f;
@@ -844,7 +857,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             carry.bitAt    = geom::vec(e->v.origin);
             q_strlcpy(carry.heldModel, PR_GetString(e->v.model), sizeof(carry.heldModel));
             Con_Printf("geomoddoors: facing a %s of %.1f kg, %.0f x %.0f x %.0f units\n",
-                       !isBit(e)     ? "crate"
+                       !isBit(e)     ? PR_GetString(e->v.classname)
                        : bitSolid(e) ? "solid piece"
                                      : "light piece",
                        static_cast<double>(carry.heldMass),
@@ -881,19 +894,18 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                 {
                     continue;
                 }
-                const glm::vec3 to  = mid + side * (strcmp(which, "both") != 0 ? 0.f
-                                                    : !strcmp(hand, "main")    ? apart
-                                                                               : -apart);
-                const glm::vec3 dir = glm::normalize(to - chest);
-                float           in  = 0.f; // (the way along `dir` to the box: the slabs' latest entry)
-                for (int i = 0; i < 3; i++)
-                {
-                    if (glm::abs(dir[i]) > 1e-4f)
-                    {
-                        in = za::max(in, za::min((lo[i] - chest[i]) / dir[i], (hi[i] - chest[i]) / dir[i]));
-                    }
-                }
-                const glm::vec3 at = chest + dir * za::min(in + inset, glm::distance(to, chest));
+                // Each hand goes to the part of the thing nearest it as it is drawn (a hand's width to the right and
+                // left of the chest with both), then `inset` units into it: on its surface, not in its middle
+                // (doorgrab3: the fist takes a thing by its drawn surface, held::grabTouch; `inset` units inside the
+                // entity box of a crate turned 120 degrees, or of a panel lying tilted, was 4 to 20 units off it).
+                const glm::vec3 from = chest + side * (strcmp(which, "both") != 0 ? 0.f
+                                                       : !strcmp(hand, "main")    ? apart
+                                                                                  : -apart);
+                glm::vec3       to   = mid;
+                (void)held::surfaceDistance(held, from, &to);
+                // (on along the way to that point: into a convex thing, as every crate and every piece of a door is)
+                const glm::vec3 at = to + (glm::distance(from, to) > 0.01f ? glm::normalize(to - from) : glm::vec3{0.f}) *
+                                              inset;
                 Con_Printf("geomoddoors: the %s hand reaches %.0f units from the chest\n",
                            hand,
                            static_cast<double>(glm::distance(at, chest)));
@@ -907,9 +919,8 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
     }
     else if (!strcmp(phase, "take"))
     {
-        // take: the game's VR_Carry_Start, the main hand takes the faced thing where the hand is now (after "reach":
-        // on it), as the crate tests' vr_test_spawn_hold does. (doorgrab2: the mock hand's own touch took neither a
-        // crate nor a piece in these steps; see ROUND28 "doorgrab2".)
+        // take: the game's VR_Carry_Start, the main hand takes the faced thing where the hand is now, unless its own
+        // touch took it already (the weight table's steps: Misc/quakevr/doorweigh_table.sh; the tests take by touch)
         const func_t fn    = progs::findFunction("VR_Carry_Start");
         const bool   there = held && !held->free && fn &&
                              holderOf(held) != pl; // (in the hand already by its touch: nothing to do)

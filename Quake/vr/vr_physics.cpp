@@ -142,8 +142,7 @@ constexpr float easyHandTouchBonus = 4.5f;
 // A thing a hand carries (VR_Carry_Setup's hand touch) that can't be force-grabbed: the explosive boxes.
 [[nodiscard]] bool carried(edict_t* target)
 {
-    const func_t carry = bindings().Carry_Handtouch;
-    return carry && fieldFunc(target, f().handtouch) == carry;
+    return progs::handCarried(target);
 }
 
 // vr_debug_carry 2: a hand's box touching a carried thing (no fist push, another player's hand): how far its fist is

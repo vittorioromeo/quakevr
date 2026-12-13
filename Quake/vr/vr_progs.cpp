@@ -360,6 +360,12 @@ bool handButton(edict_t* e)
     return fn && e && !e->free && fields().handtouch >= 0 && fieldFunc(e, fields().handtouch) == fn;
 }
 
+bool handCarried(const edict_t* e)
+{
+    const func_t fn = bindings().Carry_Handtouch;
+    return fn && e && !e->free && fields().handtouch >= 0 && fieldFunc(const_cast<edict_t*>(e), fields().handtouch) == fn;
+}
+
 bool buttonPressable(edict_t* e)
 {
     return handButton(e) && askQc(bindings().Button_Pressable, e) != 0.f;
