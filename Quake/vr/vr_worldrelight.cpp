@@ -22,6 +22,7 @@
 #include "vr_brushes.hpp"
 #include "vr_jobs.hpp"
 #include "vr_lightfixtures.hpp"
+#include "vr_skyholes.hpp"
 #include "vr_mem.hpp"
 #include "vr_worldcells.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -159,6 +160,7 @@ void dropAll()
     state.world  = nullptr;
     state.warmed = false;
     lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
+    skyholes::reset();
     ambient::gridRelightDrop();
 }
 // (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
@@ -188,8 +190,17 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
     {
         return;
     }
-    const za::Vector<glm::dvec3>&         boxes = geomod::boxList();
-    const za::Vector<lightfixtures::Off>& out   = lightfixtures::offLights();
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    // skylight: ... and in reach of a hole's soft light (vr_skyholes.hpp), or of where one was till now
+    za::Vector<lightfixtures::Off> out = lightfixtures::offLights();
+    for (const lightfixtures::Off& o : skyholes::lights())
+    {
+        out.pushBack(o);
+    }
+    for (const lightfixtures::Off& o : skyholes::vacated())
+    {
+        out.pushBack(o);
+    }
     if (boxes.empty() && state.relit.empty() && out.empty())
     {
         return;
@@ -285,6 +296,10 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
         {
             cells::forEachIn(idx, glm::vec3{l.origin - l.reach}, glm::vec3{l.origin + l.reach}, consider);
         }
+    }
+    for (const lightfixtures::Off& o : skyholes::vacated())
+    {
+        cells::forEachIn(idx, glm::vec3{o.origin - o.reach}, glm::vec3{o.origin + o.reach}, consider);
     }
     if (state.queue.size() != before)
     {
@@ -661,6 +676,7 @@ void frameBody()
     {
         brushlight::prepare();
         (void)lightfixtures::update(state.switched);
+        (void)skyholes::update(state.switched); // skylight: a roof holed: its soft light's slot among the switched
     }
     if (changed || turned || !state.switched.empty())
     {

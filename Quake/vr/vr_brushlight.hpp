@@ -218,6 +218,7 @@ struct LightView
     double     value{0.0}, reach{0.0};
     int        style{0}, surface{-1};
     bool       off{false}, generated{false};
+    bool       sky{false}; // skylight: a hole's soft light's slot (below): no fixture's, no map entity's
 };
 [[nodiscard]] int lightCount();
 bool              lightView(int i, LightView& out);
@@ -226,5 +227,18 @@ bool              lightView(int i, LightView& out);
 // Light `i` switched off or on: its share 0 in the bakes from now, its compiled light taken off the world surfaces
 // carveDelta relights. Main thread, the bake and the relight stopped (sync), the map's lights read (prepare).
 void setLightOff(int i, bool off);
+// skylight: the soft light a roof holed to the sky throws into the room (vr_skyholes.hpp finds the holes): a few
+// lights after the map's own, in no compiled light, added by the bakes and by carveDelta where their line is clear.
+// skyLightFirst: the first one's index (-1: no world). setSkyLight: slot `k` lit (at `origin`: `value` light units at
+// 128 units, falling by the square of the way, never over `cap`, nothing from `reach` on) or unused; main thread, the
+// bake and the relight stopped, as setLightOff. skyKeys: the map's "_sunlight2" and "_sunlight" with their colours
+// (0: it has none). skyOpened: whether the way straight up from `p`, in the compiled world's open space, meets the
+// sky now and met a solid as compiled. skyRoof: the height where the compiled solid over `p` begins.
+inline constexpr int skyLightSlots = 6;
+[[nodiscard]] int    skyLightFirst();
+void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const glm::dvec3& colour, double cap, double reach);
+void                 skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour);
+[[nodiscard]] bool   skyOpened(const glm::dvec3& p);
+[[nodiscard]] double skyRoof(const glm::dvec3& p);
 
 } // namespace qvr::brushlight

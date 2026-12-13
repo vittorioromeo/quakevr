@@ -92,6 +92,10 @@ struct Light
     // surface item: the light's compiled share is in the lightmap, but the bake never adds it -- its fill has it).
     bool off{false}, generated{false};
     int  surface{-1};
+    // skylight: a hole's soft light (vr_skyholes.cpp): in no compiled light; off: its slot unused. Its value falls by
+    // the square of the way, is never over `cap`, and fades to nothing at `reach`.
+    bool   sky{false};
+    double cap{0.0}, reach{0.0};
 };
 
 struct MapLights
@@ -104,6 +108,10 @@ struct MapLights
     glm::dvec3        sunColour{1.0};
     double            sunAngleScale{0.5};
     glm::dvec3        minlight{0.0}; // light units
+    // skylight: the sky's own light ("_sunlight2", ericw's dome) as the map has it; the first of the holes' slots
+    double     sky2Value{0.0};
+    glm::dvec3 sky2Colour{1.0};
+    int        skyFirst{-1};
 };
 MapLights mapLights;
 
@@ -230,7 +238,8 @@ const MapLights& lights()
         bool       hasOrigin = false, surface = false, sunEntity = false, haveAngle = false, haveMangle = false;
         double     angle = 40.0, softAngle = 0.0;
         glm::dvec3 mangle{0.0};
-        double     sunlight = 0.0, minlight = -1.0, anglescale = -1.0, surfaceOffset = 2.0;
+        double     sunlight = 0.0, minlight = -1.0, anglescale = -1.0, surfaceOffset = 2.0, sunlight2 = 0.0;
+        glm::dvec3 sun2Colour{1.0};
         char       surfaceTexture[32] = "";
         glm::dvec3 sunMangle{0.0, -90.0, 0.0}, sunColour{1.0}, minColour{1.0};
         while ((data = COM_Parse(data)) && com_token[0] != '}')
@@ -327,6 +336,14 @@ const MapLights& lights()
             {
                 sunColour = parseColour(v);
             }
+            else if (!ZA_STRCMP(key, "_sunlight2"))
+            {
+                sunlight2 = atof(v);
+            }
+            else if (!ZA_STRCMP(key, "_sunlight2_color") || !ZA_STRCMP(key, "_sunlight_color2"))
+            {
+                sun2Colour = parseColour(v);
+            }
             else if (!ZA_STRCMP(key, "_minlight"))
             {
                 minlight = atof(v);
@@ -352,6 +369,8 @@ const MapLights& lights()
                 m.sunDir    = fromMangle(sunMangle);
                 m.sunColour = sunColour;
             }
+            m.sky2Value  = za::max(sunlight2, 0.0);
+            m.sky2Colour = sun2Colour;
             if (minlight > 0.0)
             {
                 m.minlight = minColour * minlight;
@@ -439,12 +458,28 @@ const MapLights& lights()
             m.lights.pushBack(l);
         }
     }
+    // skylight: the slots of the holes' soft lights, after the map's own (unused until a roof is holed)
+    m.skyFirst = static_cast<int>(m.lights.size());
+    for (int i = 0; i < skyLightSlots; i++)
+    {
+        Light l;
+        l.sky = l.off = true;
+        l.value       = 0.0;
+        l.delay       = 2;
+        l.angleScale  = 1.0; // (the hole shines down into the room: nothing along the ceiling it is in)
+        m.lights.pushBack(l);
+    }
     return m;
 }
 
 // A light's value at `dist` units (before the angle term), Quake's and ericw's falloffs.
 [[nodiscard]] double lightValue(const Light& l, double dist)
 {
+    if (l.sky)
+    {
+        const double d = za::max(dist, 1.0), u = za::min(d / za::max(l.reach, 1.0), 1.0), fade = 1.0 - u * u;
+        return za::min(l.value / ((d / falloffUnit) * (d / falloffUnit)), l.cap) * fade * fade;
+    }
     const double d = za::max(dist * l.atten, 1.0);
     switch (l.delay)
     {
@@ -2323,13 +2358,14 @@ bool carveDelta(const void*                   surf,
         {
             slot++;
         }
-        if (slot == nsty || (l.generated && !l.off) || glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
+        // (skylight: a hole's light is in no compiled light -- unused, nothing; lit, every luxel in its reach)
+        if (slot == nsty || (l.generated && !l.off) || (l.sky && l.off) || glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
             lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5 ||
-            (!l.off && !meets(glm::min(plo, l.origin), glm::max(phi, l.origin))))
+            (!l.off && !l.sky && !meets(glm::min(plo, l.origin), glm::max(phi, l.origin))))
         {
             continue;
         }
-        if (!l.off)
+        if (!l.off && !l.sky)
         {
             allLo = glm::min(allLo, l.origin);
             allHi = glm::max(allHi, l.origin);
@@ -2390,6 +2426,20 @@ bool carveDelta(const void*                   surf,
                 const double v = compiledShare(l, q, f.normal, way);
                 if (v * rangeScale < 0.25)
                 {
+                    continue;
+                }
+                if (l.sky)
+                {
+                    // skylight: a hole's soft light -- added where its line is clear now (a line clear as compiled is
+                    // clear but for a loose piece: a carve takes solid away)
+                    traces++;
+                    const bool open = firstContents(h0, h0->firstclipnode, q, l.origin) == CONTENTS_EMPTY
+                                          ? !brushes::blocks(glm::vec3{q}, glm::vec3{l.origin}, -1)
+                                          : clearLine(q, l.origin, -1);
+                    if (open)
+                    {
+                        add(slots[li], l.colour * (v * rangeScale));
+                    }
                     continue;
                 }
                 if (l.off)
@@ -2803,6 +2853,7 @@ bool lightView(int i, LightView& out)
     out.surface    = l.surface;
     out.off        = l.off;
     out.generated  = l.generated;
+    out.sky        = l.sky;
     out.colour     = l.colour;
     // (its reach: where its value falls under half a lightmap byte, as candidates' test; doubled out to the most)
     double r = 8.0;
@@ -2823,6 +2874,80 @@ double lightShareAt(int i, const glm::dvec3& p, const glm::dvec3& n)
     }
     glm::dvec3 way;
     return compiledShare(m.lights[static_cast<za::SizeT>(i)], p, n, way) * rangeScale;
+}
+
+int skyLightFirst()
+{
+    return lights().skyFirst;
+}
+
+void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const glm::dvec3& colour, double cap, double reach)
+{
+    (void)lights();
+    if (k < 0 || k >= skyLightSlots || mapLights.skyFirst < 0)
+    {
+        return;
+    }
+    Light& l = mapLights.lights[static_cast<za::SizeT>(mapLights.skyFirst + k)];
+    l.off    = !on;
+    if (on) // (off: where and what it was kept, for the surfaces it lit to be found)
+    {
+        l.origin = origin;
+        l.value  = value;
+        l.colour = colour;
+        l.cap    = cap;
+        l.reach  = reach;
+    }
+}
+
+void skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour)
+{
+    const MapLights& m = lights();
+    sky                = m.sky2Value;
+    skyColour          = m.sky2Colour;
+    sun                = m.sun ? m.sunValue : 0.0;
+    sunColour          = m.sunColour;
+}
+
+bool skyOpened(const glm::dvec3& p)
+{
+    const qmodel_t* w = currentWorld();
+    if (!w)
+    {
+        return false;
+    }
+    const hull_t* h0         = &w->hulls[0];
+    const auto    compiledAt = [&](const glm::dvec3& q)
+    {
+        vec3_t v{static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
+        return SV_HullPointContents(const_cast<hull_t*>(h0), h0->firstclipnode, v);
+    };
+    const glm::dvec3 farPoint = p + glm::dvec3{0.0, 0.0, 16384.0};
+    if (compiledAt(p) != CONTENTS_EMPTY || firstContents(h0, h0->firstclipnode, p, farPoint) != CONTENTS_SOLID ||
+        worldFirst(p, farPoint) != CONTENTS_SKY || brushes::blocks(glm::vec3{p}, glm::vec3{farPoint}, -1))
+    {
+        return false;
+    }
+    return true;
+}
+
+double skyRoof(const glm::dvec3& p)
+{
+    const qmodel_t* w = currentWorld();
+    if (!w)
+    {
+        return p.z;
+    }
+    const hull_t* h0 = &w->hulls[0];
+    for (double z = p.z + 2.0; z < p.z + 512.0; z += 2.0)
+    {
+        vec3_t v{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(z)};
+        if (SV_HullPointContents(const_cast<hull_t*>(h0), h0->firstclipnode, v) == CONTENTS_SOLID)
+        {
+            return z;
+        }
+    }
+    return p.z;
 }
 
 void setLightOff(int i, bool off)

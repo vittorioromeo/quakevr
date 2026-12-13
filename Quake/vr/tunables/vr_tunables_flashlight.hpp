@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "163fa613f3a0de31")
+#pragma detect_mismatch("qvr_tunables_table", "8b5464c747bf5562")
 #endif
 
 namespace qvr
@@ -47,39 +47,39 @@ inline constexpr Tunable vr_flashlight_high_yaw{"vr_flashlight_high_yaw", "0", t
 inline constexpr Tunable vr_flashlight_high_roll{"vr_flashlight_high_roll", "0", tunableValue("0")};
 inline constexpr Tunable vr_flashlight_mount_preview{"vr_flashlight_mount_preview", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3755]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_flashlight_brightness = tunables[284];
-inline constexpr Tunable& vr_flashlight_range = tunables[285];
-inline constexpr Tunable& vr_flashlight_beam = tunables[286];
-inline constexpr Tunable& vr_flashlight_beam_others = tunables[287];
-inline constexpr Tunable& vr_flashlight_flick_max_move = tunables[288];
-inline constexpr Tunable& vr_flashlight_flick_cooldown = tunables[289];
-inline constexpr Tunable& vr_flashlight_hand_forward = tunables[290];
-inline constexpr Tunable& vr_flashlight_hand_up = tunables[291];
-inline constexpr Tunable& vr_flashlight_saturation = tunables[292];
-inline constexpr Tunable& vr_flashlight_low_x = tunables[293];
-inline constexpr Tunable& vr_flashlight_low_y = tunables[294];
-inline constexpr Tunable& vr_flashlight_low_z = tunables[295];
-inline constexpr Tunable& vr_flashlight_low_pitch = tunables[296];
-inline constexpr Tunable& vr_flashlight_low_yaw = tunables[297];
-inline constexpr Tunable& vr_flashlight_low_roll = tunables[298];
-inline constexpr Tunable& vr_flashlight_gun_forward = tunables[299];
-inline constexpr Tunable& vr_flashlight_gun_up = tunables[300];
-inline constexpr Tunable& vr_flashlight_gun_out = tunables[301];
-inline constexpr Tunable& vr_flashlight_head_forward = tunables[302];
-inline constexpr Tunable& vr_flashlight_head_up = tunables[303];
-inline constexpr Tunable& vr_flashlight_head_out = tunables[304];
-inline constexpr Tunable& vr_flashlight_gun_zone_forward = tunables[305];
-inline constexpr Tunable& vr_flashlight_gun_zone_up = tunables[306];
-inline constexpr Tunable& vr_flashlight_gun_zone_out = tunables[307];
-inline constexpr Tunable& vr_flashlight_gun_zone_radius = tunables[308];
-inline constexpr Tunable& vr_flashlight_high_x = tunables[309];
-inline constexpr Tunable& vr_flashlight_high_y = tunables[310];
-inline constexpr Tunable& vr_flashlight_high_z = tunables[311];
-inline constexpr Tunable& vr_flashlight_high_pitch = tunables[312];
-inline constexpr Tunable& vr_flashlight_high_yaw = tunables[313];
-inline constexpr Tunable& vr_flashlight_high_roll = tunables[314];
-inline constexpr Tunable& vr_flashlight_mount_preview = tunables[825];
+extern Tunable tunables[3762]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_flashlight_brightness = tunables[291];
+inline constexpr Tunable& vr_flashlight_range = tunables[292];
+inline constexpr Tunable& vr_flashlight_beam = tunables[293];
+inline constexpr Tunable& vr_flashlight_beam_others = tunables[294];
+inline constexpr Tunable& vr_flashlight_flick_max_move = tunables[295];
+inline constexpr Tunable& vr_flashlight_flick_cooldown = tunables[296];
+inline constexpr Tunable& vr_flashlight_hand_forward = tunables[297];
+inline constexpr Tunable& vr_flashlight_hand_up = tunables[298];
+inline constexpr Tunable& vr_flashlight_saturation = tunables[299];
+inline constexpr Tunable& vr_flashlight_low_x = tunables[300];
+inline constexpr Tunable& vr_flashlight_low_y = tunables[301];
+inline constexpr Tunable& vr_flashlight_low_z = tunables[302];
+inline constexpr Tunable& vr_flashlight_low_pitch = tunables[303];
+inline constexpr Tunable& vr_flashlight_low_yaw = tunables[304];
+inline constexpr Tunable& vr_flashlight_low_roll = tunables[305];
+inline constexpr Tunable& vr_flashlight_gun_forward = tunables[306];
+inline constexpr Tunable& vr_flashlight_gun_up = tunables[307];
+inline constexpr Tunable& vr_flashlight_gun_out = tunables[308];
+inline constexpr Tunable& vr_flashlight_head_forward = tunables[309];
+inline constexpr Tunable& vr_flashlight_head_up = tunables[310];
+inline constexpr Tunable& vr_flashlight_head_out = tunables[311];
+inline constexpr Tunable& vr_flashlight_gun_zone_forward = tunables[312];
+inline constexpr Tunable& vr_flashlight_gun_zone_up = tunables[313];
+inline constexpr Tunable& vr_flashlight_gun_zone_out = tunables[314];
+inline constexpr Tunable& vr_flashlight_gun_zone_radius = tunables[315];
+inline constexpr Tunable& vr_flashlight_high_x = tunables[316];
+inline constexpr Tunable& vr_flashlight_high_y = tunables[317];
+inline constexpr Tunable& vr_flashlight_high_z = tunables[318];
+inline constexpr Tunable& vr_flashlight_high_pitch = tunables[319];
+inline constexpr Tunable& vr_flashlight_high_yaw = tunables[320];
+inline constexpr Tunable& vr_flashlight_high_roll = tunables[321];
+inline constexpr Tunable& vr_flashlight_mount_preview = tunables[832];
 #endif
 
 } // namespace qvr

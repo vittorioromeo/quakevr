@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "163fa613f3a0de31")
+#pragma detect_mismatch("qvr_tunables_table", "8b5464c747bf5562")
 #endif
 
 namespace qvr
@@ -50,42 +50,42 @@ inline constexpr Tunable vr_gore_sound_vol_slap{"vr_gore_sound_vol_slap", "0.75"
 inline constexpr Tunable vr_gore_sound_vol_choke{"vr_gore_sound_vol_choke", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_gore_sound_vol_drip{"vr_gore_sound_vol_drip", "0.35", tunableValue("0.35")};
 #else
-extern Tunable tunables[3755]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3762]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_gore_streams_pools = tunables[62];
-inline constexpr Tunable& vr_gore_streams_chance = tunables[1805];
-inline constexpr Tunable& vr_gore_streams_melee_blunt = tunables[1806];
-inline constexpr Tunable& vr_gore_streams_per_body = tunables[1807];
-inline constexpr Tunable& vr_gore_streams_max = tunables[1808];
-inline constexpr Tunable& vr_gore_streams_time = tunables[1809];
-inline constexpr Tunable& vr_gore_streams_speed = tunables[1810];
-inline constexpr Tunable& vr_gore_streams_spread = tunables[1811];
-inline constexpr Tunable& vr_gore_streams_speed_var = tunables[1812];
-inline constexpr Tunable& vr_gore_streams_wobble = tunables[1813];
-inline constexpr Tunable& vr_gore_streams_wobble_rate = tunables[1814];
-inline constexpr Tunable& vr_gore_streams_thickness_var = tunables[1815];
-inline constexpr Tunable& vr_gore_streams_thickness_rate = tunables[1816];
-inline constexpr Tunable& vr_gore_streams_spurt_rate = tunables[1817];
-inline constexpr Tunable& vr_gore_streams_spurt_cone = tunables[1818];
-inline constexpr Tunable& vr_gore_streams_spurt_speed = tunables[1819];
-inline constexpr Tunable& vr_gore_streams_spurt_life = tunables[1820];
-inline constexpr Tunable& vr_gore_streams_spurt_outliers = tunables[1821];
-inline constexpr Tunable& vr_gore_streams_spurt_outlier_life = tunables[1822];
-inline constexpr Tunable& vr_gore_streams_spurt_size = tunables[1823];
-inline constexpr Tunable& vr_gore_streams_splash_size = tunables[1824];
-inline constexpr Tunable& vr_gore_streams_smooth = tunables[1825];
-inline constexpr Tunable& vr_gore_streams_inherit = tunables[1826];
-inline constexpr Tunable& vr_gore_streams_break = tunables[1827];
-inline constexpr Tunable& vr_gore_stick = tunables[1832];
-inline constexpr Tunable& vr_gore_stick_speed = tunables[1833];
-inline constexpr Tunable& vr_gore_sound_vol_spurt = tunables[1866];
-inline constexpr Tunable& vr_gore_sound_vol_pour = tunables[1867];
-inline constexpr Tunable& vr_gore_sound_vol_tear = tunables[1868];
-inline constexpr Tunable& vr_gore_sound_vol_squelch = tunables[1869];
-inline constexpr Tunable& vr_gore_sound_vol_splash = tunables[1870];
-inline constexpr Tunable& vr_gore_sound_vol_step = tunables[1871];
-inline constexpr Tunable& vr_gore_sound_vol_slap = tunables[1872];
-inline constexpr Tunable& vr_gore_sound_vol_choke = tunables[1873];
-inline constexpr Tunable& vr_gore_sound_vol_drip = tunables[1874];
+inline constexpr Tunable& vr_gore_streams_chance = tunables[1812];
+inline constexpr Tunable& vr_gore_streams_melee_blunt = tunables[1813];
+inline constexpr Tunable& vr_gore_streams_per_body = tunables[1814];
+inline constexpr Tunable& vr_gore_streams_max = tunables[1815];
+inline constexpr Tunable& vr_gore_streams_time = tunables[1816];
+inline constexpr Tunable& vr_gore_streams_speed = tunables[1817];
+inline constexpr Tunable& vr_gore_streams_spread = tunables[1818];
+inline constexpr Tunable& vr_gore_streams_speed_var = tunables[1819];
+inline constexpr Tunable& vr_gore_streams_wobble = tunables[1820];
+inline constexpr Tunable& vr_gore_streams_wobble_rate = tunables[1821];
+inline constexpr Tunable& vr_gore_streams_thickness_var = tunables[1822];
+inline constexpr Tunable& vr_gore_streams_thickness_rate = tunables[1823];
+inline constexpr Tunable& vr_gore_streams_spurt_rate = tunables[1824];
+inline constexpr Tunable& vr_gore_streams_spurt_cone = tunables[1825];
+inline constexpr Tunable& vr_gore_streams_spurt_speed = tunables[1826];
+inline constexpr Tunable& vr_gore_streams_spurt_life = tunables[1827];
+inline constexpr Tunable& vr_gore_streams_spurt_outliers = tunables[1828];
+inline constexpr Tunable& vr_gore_streams_spurt_outlier_life = tunables[1829];
+inline constexpr Tunable& vr_gore_streams_spurt_size = tunables[1830];
+inline constexpr Tunable& vr_gore_streams_splash_size = tunables[1831];
+inline constexpr Tunable& vr_gore_streams_smooth = tunables[1832];
+inline constexpr Tunable& vr_gore_streams_inherit = tunables[1833];
+inline constexpr Tunable& vr_gore_streams_break = tunables[1834];
+inline constexpr Tunable& vr_gore_stick = tunables[1839];
+inline constexpr Tunable& vr_gore_stick_speed = tunables[1840];
+inline constexpr Tunable& vr_gore_sound_vol_spurt = tunables[1873];
+inline constexpr Tunable& vr_gore_sound_vol_pour = tunables[1874];
+inline constexpr Tunable& vr_gore_sound_vol_tear = tunables[1875];
+inline constexpr Tunable& vr_gore_sound_vol_squelch = tunables[1876];
+inline constexpr Tunable& vr_gore_sound_vol_splash = tunables[1877];
+inline constexpr Tunable& vr_gore_sound_vol_step = tunables[1878];
+inline constexpr Tunable& vr_gore_sound_vol_slap = tunables[1879];
+inline constexpr Tunable& vr_gore_sound_vol_choke = tunables[1880];
+inline constexpr Tunable& vr_gore_sound_vol_drip = tunables[1881];
 #endif
 
 } // namespace qvr

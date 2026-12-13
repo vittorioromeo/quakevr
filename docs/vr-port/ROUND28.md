@@ -8970,3 +8970,55 @@ no pixel test; no "before" picture for e1m1.
   texture pack's lamp (its glow as a texture of its own: the twin's other branch), a lamp texture with a texture
   tweak, the remains seen on a remote client or after a load (the mp and save suites pass but check lights, not the
   twin), the Quest. Picture: `review/skylight/lightsroom.png` (outside; lit; the strips out; all out).
+- **s2. A hole to the sky lights the room: a prototype, measured; over the cost target** (`vr_skyholes.cpp`, new;
+  small edits in `vr_brushlight.cpp`, `vr_worldrelight.cpp`, `vr_lightfixtures.cpp`). One soft light a hole:
+  - *Found from the carved boxes alone.* Over each box's footprint, every 24 units, the way straight up from just
+    under the box is an open column if it starts in the compiled world's open space, met a solid as compiled and
+    meets the sky now (`brushlight::skyOpened`). Columns side by side are one hole; holes whose middles are within
+    128 units share a light; the widest four are kept (six slots). A column found open is not tried again. Nothing
+    sent or saved: every client, seat and load finds the same holes from the same boxes (a loose piece hanging in a
+    column at the moment of the search is the one thing that could differ: not tested).
+  - *The light:* at the hole's column nearest its middle, 2 units under the roof; its value the open floor's light
+    (0.75 of `_sunlight2` in its colour, plus 0.25 of `_sunlight` in the sun's: the patch's bounce) times the open
+    area over pi d squared, i.e. what a patch of sky that size gives, times `vr_skyhole_gain` (3); never over half
+    the open floor's light (`vr_skyhole_cap`), faded to nothing at 384 units (`vr_skyhole_reach`); the angle term
+    full, so the ceiling it sits in gets nothing. It lives in the map's light list (six slots after the map's own,
+    unused until a roof is holed; no fixture owns them), so the world's relight adds it where its line is clear, the
+    crater pieces' bake and the models' light use it, and `vr_worldrelight_test same` holds with it.
+  - *What it gives* (lightmap units on the floor under the hole; the yard's shade is about 100, its sun 200):
+    the store 14 -> 20 with one rocket, 44-51 with five; the lights room, lit, 65 -> 78 with one, and with five (its
+    lamps gone with the roof) 40 without the hole's light, 78-91 with it, bluish; the bunker 130 -> 131 with one (a
+    rocket opens one column of its thicker roof), 143 with five: its own lamps drown it. The chapel has no roof.
+    Sheet: `review/skylight/skyholes_sheet.jpg` (store, bunker, lights room; each one rocket then five; left without,
+    right with; last: e1m1).
+  - *Id's maps:* none by default (no sun or sky keys). `vr_skyhole_default 200` gives their sky a value, but the one
+    spot tried in e1m1 (the first hall's ceiling, 480 48) opened nothing: over id's rooms is the void, not sky, so a
+    holed ceiling there has no sky to show. The sheet's last picture is that hall, unchanged. No place in an id map
+    where a carve opens a room to its sky was looked for.
+  - **Cost, the store's roof, 1 / 5 / 9 rockets** (A B B A, the hole's light off = the relight as on next, the same
+    build; the shared PC with seven other games running at the start, the usual exe: the `--exclusive` runs never
+    got their turn in 15 minutes and this tree has no ThinLTO build, so no exclusive numbers):
+
+    | | pool ms | traces | uploads | main thread's worst frame |
+    |---|---|---|---|---|
+    | off (A, A) | 27.9, 27.6 / 197, 206 / 345, 358 | 16.4k / 139k / 233k | 70 / 727 / 1186 | 0.38, 0.37 / 0.42, 0.39 / 0.63, 0.45 ms |
+    | on (B, B) | 35.8, 35.0 / 271, 266 / 466, 467 | 23.0k / 200k / 333k | 870 / 4930 / 7578 | 0.43, 0.53 / 0.79, 0.74 / 1.12, 1.18 ms |
+    | more | +28% / +33% / +33% | +41% / +44% / +43% | x12 / x7 / x6 | +0.1 / +0.35 / +0.6 ms |
+
+    **The target was under 15%; it is about twice that.** The search itself is small (0.05-0.2 ms on the main
+    thread when the carved world changes; 90 columns tried after nine rockets). What costs is that every rocket
+    that widens the hole changes the light, and then every surface in its reach is relit again with all of its
+    lights and uploaded through its fade (the uploads: six to twelve times as many surfaces change). Time to shown
+    was not measured on its own: it follows the pool's time (the pool's share of a frame is fixed). Quest: not
+    measured.
+  - *What would bring it under the target (not done):* the light changed only at coarse steps of the hole's area
+    (it changes at every rocket now); a shorter reach (256: about a third of the volume); or the hole's light kept
+    as a layer of its own on a surface, so a change relights that layer alone and not the lamps' and the sun's
+    lines with it. The last is the right one and is a change to the relight's samples, a task of its own.
+  - *Does it look false?* In the lights room it reads as daylight filling a dark room, which is what he asked
+    for. It is a point light, so things in the room throw sharp shadows away from the hole and a wide hole lights
+    as one point at its middle; a hole in a wall to the yard gives nothing (only the way straight up is tried); a
+    crater in open ground gives nothing (its column starts in the ground). The gain of 3 is a choice: 1 is what a
+    rebake would give (a few units, as the dome measured above).
+  - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
+    `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
