@@ -7990,3 +7990,88 @@ door coming off already sent svc_stopsound for it, reliably, and it still played
   player: 340 B/s, 170 of them new. A message that would not fit is refused whole by SV_WriteSound (as before).
 - **sawloops (vr_v1116_test 1), this branch against origin/next's engine files, run the same ways:** saw base_plain: 303 s, 5 PASS: TIMEOUT after 300 s| saw base_log: 25 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 108:thrown_weapon/1|sawloops: 9 passed, 1 failed| saw mine_log2: 27 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 120:thrown_weapon/1|sawloops: 9 passed, 1 failed|
   Neither is this change's: plain it stalls after gibbed_running on both; with vr_debug_sound_log 1 it ends 9 passed, 1 failed on both (shoved_then_killed_after: the thrown chainsaw still idling when the check comes). Left for the chainsaw's owner; sndloops_test.sh runs it only when asked (saw).
+## vrfeel2 s2: a mantling hand and its weapon rest on the ledge's top, outside it (branch agent/vrfeel2, 2026-12-13)
+
+His notes vrmantle_2026-12-12_23-27-49 and _23-28-26 (and the screenshot): automatic mantling with guns in the hands
+"feels really good in terms of functionality, but visually the hands and the weapons very easily penetrate the geometry".
+
+**Cause (reproduced, mock plays and his two takes).** While a hand holds a ledge the hand pose keeps the wall stop it
+had when it took hold (`vr_handpose.cpp`, `climbStop`), and an armed hand that pushes on a top was drawn at its
+controller plus that frozen stop (`drawnHandStep`'s armed case). The controller goes on down and the wrist turns while
+the player hangs, so the gun, the fist and the forearm went into the block; as the mantle starts every hand eased back
+to a controller the body was carrying through the ledge.
+
+**Now ("the rest", `vr_climb.cpp`: `restStep`, `restPlace`, `restLiftOf`).** A display-only move of the drawn hand,
+after `drawnHandStep`; `s.pos`, the wall push, the hold, the lift and the speeds are untouched (function equal). For any
+hand with a push hold, and for a hand that held a ledge through the mantle that follows:
+- the wrist no further in from the lip than `vr_climbrest_in` (0) while the shoulder is under the top; free once the
+  shoulder is an upper arm over it (an empty hand its pin has on the lip keeps the pin's place);
+- lifted `vr_climbrest_lift` (1.5) over the top, and as much more as the weapon's points (`modelcollide::weaponShape`,
+  by the hand's visual turn; a weapon without a held shape, the nailgun, by its points as drawn last frame) and the
+  drawn hand's own surface need; what is still solid at the full lift is moved back out along the ledge's way out;
+- the lift follows in 0.012 s going up, 0.03 s down; on in 0.06 s (its height three times sooner), off in 0.12 s;
+- the turn is never changed: the aim is the player's.
+The weapon follows its drawn hand in the headset too (`vr_view_hands.cpp` `mantleHeld` through `climb::mantleArmedHand`,
+flat play's path); other players see the same (VrDrawnHand is what the client drew); `modelcollide` takes
+`climb::restShift` out of the shape it records, so the rest does not feed itself. **A shot fired while resting** leaves
+from the drawn muzzle (`s.muzzle` is the drawn weapon's anchor) along the controller's unchanged aim. Tested with real shots (`mantledrawn_test.sh fire`, `mantledrawn_shots.py`: the shotgun fired before the hold, hanging with the controller level, and hanging with the wrist turned): the resting shots start 2.0 and 4.1 units over the block's top (outside it), their direction is the controller's to the last digit (the same as with the rest off), they start 4.5 units from where they did before (the drawn muzzle, moved with the hand: the line is parallel to the controller's, that far beside it, not converged on its point), and the level shot's line stays 2.3 units over the top across the block. Picture, before | after (low resolution: his game was running): `scratch/vrfeel2_mantle_before_after.png` (`scratch/vrfeel2_pic.sh`).
+
+**Measuring.** Debug > `vr_climb_debug_drawn` ("Climbing Hands in the Level"; `vr_climbdrawn.cpp`): 1 a line a hand a
+climb (the deepest the drawn fist, weapon and forearm were in the level, a hold's first 5 frames apart as its
+"landing", the largest step in a frame against the controller, seconds back to the tracked hand), 2 a line a frame,
+3 and 4 the same with the rest off (the look before). `Misc/quakevr/climb/mantledrawn_test.sh <agent> [case ...]`
+(plays: `mantledrawn_plays.py`; his takes cut and replayed read-only from quakevr/notes: `mantledrawn_cut.py`,
+`mantledrawn_take.sh`, `mantledrawn_frames.py`; skipped when the notes are not there).
+
+| case (cm in the level, before -> after) | weapon | fist | forearm |
+|---|---|---|---|
+| hang, axe (wid 2) | 12.0 -> 0.0 | 10.1 -> 0.0 | 5.9 -> 0.0 |
+| hang, super shotgun (5) | 8.3 -> 0.0 | 7.2 -> 0.0 | 3.5 -> 0.0 |
+| hang, shotgun (4) / wid 8 / rocket launcher (10) | 10.7 -> 0.3 / 7.5 -> 0.2 / 6.5 -> 0.3 | 9.9, 7.3, 5.1 -> 0.0 | 6.2, 3.6, 1.4 -> 0.0 |
+| hang, sword (13) | 14.0 -> 0.3 | 8.8 -> 0.0 | 4.9 -> 0.0 |
+| push and over, wid 5 / 13 | 4.8, 4.7 -> 0.0 | 1.8, 3.2 -> 0.0 | 0 |
+| both hands, main armed / fists | 7.9 -> 0.0 | 7.9, 7.8 -> under 2 | 6.3 -> 0.0 |
+| waist-high block | 12.8 -> 0.0 | 9.3 -> 0.0 | 0 |
+| his take 23:28 (6 s hang, the screenshot) | settled 26.2 -> 0.0; landing 14.3 -> 4.7 | | |
+| his take 23:27 (two guns, the mantle) | settled 12.2 -> 0.0; landing 9.2 -> 2.0 | | |
+
+Largest step in a frame 1.3 to 3.2 units (the check: 3.5); back at the tracked hand within 0.12 s. The same holds and
+"mantled onto" lines before and after in every case.
+
+**Left as it is / not done.** A gripping hand (grip on an edge) keeps its closed-fingers look round the lip, 3.7 cm in
+its corner (4.0 before): the grip's own pose. The nailgun's (wid 6) first frame of a hold: 7.4 cm (its shape comes
+from last frame's drawing); 0 from the second frame. A hand slammed into a top is in it for its first 3 frames (the
+"landing" numbers above). Thin ledges, fences and sloped tops were not measured (the rest takes the top's height
+under each point by a trace down, so a slope is followed; unproven). s3 (the lying torch's sound) and s4
+(bodytrack_solve_test's reference): see the report; not done.
+
+## vrfeel2 s3, s4: the lying torch's sound and bodytrack_solve's reference, what was found (branch agent/vrfeel2, 2026-12-13)
+
+Neither is fixed; this is what was measured and ruled out, for whoever takes them on.
+
+**s3, the dropped torch that "drips" (his note vrstart_2026-12-12_23-05-26).** Not reproduced headless.
+- What a torch plays: one loop, `ambience/fire1.wav` at 0.5, ATTN_STATIC, on its CHAN_BODY (`VR_WallTorch_Crackle`:
+  taken, relit, a thrown one by `VR_FlameProp_Think`, after a load by `VR_Crackles_AfterLoad`); off is `misc/null.wav`
+  on the same channel. On its wall it is the map's static fire1 at the mount, silenced when the torch leaves.
+- `S_StopSound`'s range fault (doorloop: it reads channels 0..127, the dynamic ones are 4..131) is in this tree too,
+  but the torch's loop is never stopped through it: the null sound replaces it through `SND_PickChannel`, whose range
+  is right. Not the cause. The torch entity is never removed by vr_walltorch's code, so no loop outlives it there.
+- A resting torch's physics sounds (`vr_debug_physsound 1`): the landing's one impact (wood, 5.4 kg, 8.5 m/s), then
+  none in the 8 s after: no tick from a jittering prop, no scrape.
+- The run (`scratch/vrfeel2_torch3.sh`: vrfiringrange's middle torch shot off its wall with `vr_test_walltorch_shot
+  10`, `-Sound` with `SDL_AUDIODRIVER=dummy`, real time, `snd_show 2` counted by entity and sound): while it lay, only
+  the two other wall torches' static crackles were heard at the player; no channel of the torch's own entity. Where it
+  landed was not looked up (the shot sends it at its own wall), so "its own crackle is silent lying" is not proven.
+- In that run burnfx was told of 6 fires (7 puffs, 5 embers; `vr_burnfx_info`): a fallen torch lights growth by it, and
+  then burnfx's synthesised crackle (`vr/burn_loop.wav`) plays there. That is the candidate left for the drip (his
+  torch lay where he had just burnt grass), unconfirmed: nobody listened to the mix. Drillburn's.
+- Not checked: a torch picked up again, put out in water, across a level change.
+
+**s4, bodytrack_solve_test 0/240.** Measured on this branch: worst 3.35 units. Only the head bone moved (`av_top`,
+`vr_avatar.cpp`: `bt.top = b.bones[Head].pos`): 2.75 to 3.35 units in every frame, a steady (0.55 -2.96 -0.34) in the
+dump's axes. The pelvis, both shoulders, elbows and wrists are within 0.4 (one frame's right elbow 0.85); the region
+weights differ by up to 0.18. So a change to where the head sits on the neck moved it, not the arms' or the trunk's
+solve. Candidates since the reference (2026-10-30), all deliberate head and neck work: 79fab6ee65 (the head's turn
+spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
+b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
+`scratch/vrfeel2_solve_diff.py` prints the per-joint differences.

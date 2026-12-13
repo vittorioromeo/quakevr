@@ -63,6 +63,11 @@ bool tryHold(edict_t* ent, const glm::vec3& hand, bool lenient, TryHold& out);
 // hold's serial's push bit): an empty hand is drawn closed round the lip (vr_view.cpp).
 [[nodiscard]] bool pushHolding(int hand);
 
+// Client (vrfeel2): how far `hand` is drawn from its controller's place this frame to rest on its ledge's top (a
+// headset's armed hand on a hold it pushed down on, any hand through the mantle after its hold: vr_climb.cpp restStep);
+// the weapon in it is drawn moved as much (view's mantleHeld), and vr_modelcollide.cpp takes it out of the shape it keeps.
+[[nodiscard]] glm::vec3 restShift(int hand);
+
 // Client: whether the player mantles now (the server's mantle phase, STAT_QVR_CLIMB's bit 30): flat play's mantle FOV.
 [[nodiscard]] bool mantling();
 
