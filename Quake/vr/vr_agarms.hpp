@@ -285,6 +285,13 @@ bool reachErr(int tag, float& missR, float& missL, float& second, glm::vec3* by 
 void registerCommands();
 // The models' skins and the entities' arms forgotten (a rig file reloaded: rig2::latch; made again as drawn).
 void resetModels();
+// vr_armjitter_old (the arms' motion test's before: vr_meleeaudit.hpp, ROUND28 "meleesmooth"): the old ways kept for
+// its comparison, by bit: 1 the elbow's place from its samples' parabola alone, 2 the turn out of the torso by its
+// deepest vertex alone, 4 the chest's anchor between the lerp's two poses (not as the body is drawn), 8 the turn out
+// of the torso taken and dropped at once, 16 the waist a pose turns about at its origin, not where it is drawn
+// (meleetell::drawnLag). 0: as shipped.
+void              setOldWays(int bits);
+[[nodiscard]] int oldWays();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
 void hashMessage(const void* bytes, int n);
 

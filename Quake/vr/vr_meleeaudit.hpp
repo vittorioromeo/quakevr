@@ -14,5 +14,34 @@ namespace qvr::meleeaudit
 // false: none held or drawn. The Rig Studio's swing trail (Swing Keys) reads it too.
 bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand = nullptr);
 void init();
-void frame(); // vr_main's client frame: the lines (nothing while vr_meleeaudit_log is 0)
+
+// The arms' motion log and test (ROUND28 "meleesmooth"): one armed humanoid's arms as drawn this frame, noted by the
+// arms' placing (vr_hitreact_skin.cpp relinkSkinnedEnd) while wantsArms(). Model space is the humanoid's own (x
+// forward, y left, z up; model units); armjitter.py turns it into the world by its drawn origin, yaw and scale.
+// vr_armjitter_log 1: an "MJ|" line per humanoid per drawn frame (Misc/quakevr/meleeaudit/armjitter.py reads them).
+// vr_armjitter_test <seconds>: the change of step a frame (the second difference, in units at 72 Hz) of the wrist and
+// the weapon's tip in the humanoid's own space while it moves and is not striking; ends `armjitter_test: N passed, M
+// failed`.
+struct ArmsDrawn
+{
+    int       ent{0};
+    int       frame{0}, pose1{0}, pose2{0}; // its entity frame, the poses drawn between
+    float     blend{0.f};
+    glm::vec3 origin{0.f}; // as drawn (world)
+    float     yawDeg{0.f}, scale{1.f};
+    bool      striking{false};            // in an act (set by arms() from the game where this is its server)
+    double    msgTime{0.0}, msgPrev{0.0}; // its last two pose messages' times
+    glm::vec3 anchor{0.f};                // the animation's chest anchor vertex (model space)
+    glm::vec3 chest{0.f};                 // its chest's joint as posed
+    glm::vec3 target{0.f};                // the right weapon's place wanted
+    glm::vec3 grip{0.f}, tip{0.f};        // the right weapon as placed: its grip, 30 units along it
+    glm::vec3 wrist{0.f}, elbow{0.f};     // the right arm as solved
+    glm::vec3 wristL{0.f};                // the left wrist
+    // What held the right hand off its goal (agarms::Placed's): its reach, its shoulder's limit, the torso's clearing,
+    // the body's push, its wrist's turn back, why its elbow left its pole, the skin retry
+    float why[7]{};
+};
+[[nodiscard]] bool wantsArms();
+void               arms(const ArmsDrawn& a);
+void               frame(); // vr_main's client frame: the lines (nothing while vr_meleeaudit_log is 0)
 } // namespace qvr::meleeaudit

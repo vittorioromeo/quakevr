@@ -862,6 +862,19 @@ helpers then. Round notes: ROUND28 "worldcells".
   the lip case ~18-25 ms); a carve with no liquid in its box: the boxes' BSP walk only. Contents tests: a
   bounds check without a flood near.
 - **Test:** `geomodwater_test.sh` (11/0, the lip case included) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
+- **Many craters (geoflood, 2026-12-13):** every working out is from scratch (the map's liquids are the seeds, the
+  flood goes through all carved cells), so the order of the carves does not matter -- given true lists. Two faults
+  made it matter: a world piece's cached faces were taken by brush id and revision alone, and ids are reused (a later
+  carve's pieces took a removed piece's id: tested with the gone piece's faces, the earlier flood dried and the new
+  crater stayed rock); and a point on a box's face counted as in the box (a one-cell shell of "open" cells round every
+  box whose faces fall on cell middles, i.e. on the map's grid). The cache now compares the faces; a box's face is
+  outside it. A cell along the map's liquid with its middle in rock but a quarter of it carved (a sliver) floods as
+  that liquid without passing the flood on. A true lip still holds the whole joined space at the lip's height, also
+  one opened later (what was wet above it dries: the one case that drains). Tools: `vr_geomod_water slice <z> <x0>
+  <y0> <x1> <y1>` (a layer of cells, a letter each: flooded, open and dry, in a piece, in no box, rock...), `vr_geomod_water
+  at <x> <y> <z>` (each test's answer for a point), `vr_geomodwater_test carve|bore|wet` (a blast or the drill's hole
+  at a point; `wet`: an independent 4-unit flood fill of the carved space from the map's liquid, every joined point
+  under the surface must be liquid). ROUND28 "geoflood".
 - **Open:** the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
   surface takes runtime brush slots (one per ~40 polygons), from the same room as the toolgun's brushes.
 ### Phase 2 (done, 2026-12-10)
