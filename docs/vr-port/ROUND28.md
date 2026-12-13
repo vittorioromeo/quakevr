@@ -7725,3 +7725,76 @@ answer F ("let's give full control to the player").
   (0.85 units, as origin/next's) on the committed merge built again: the same sources, another build. Not this
   branch's code (nothing of it runs in that test); it looks like a ragdoll measure that moves with the unity groups
   (a new source file regroups the engine's compiles: Misc/quakevr/engine_unity.py), not followed further.
+
+## rigcopy: the Rig Studio's Copy Pose window; a copy between humanoids fitted by eye (branch agent/rigcopy, 2026-12-13)
+
+brief_rigposes.md s2, his examples: the Ready pose from axe to hammer on one humanoid; one Ready pose to all one-handed
+melee classes; a pose from one humanoid to another; a whole class, the same pose to all humanoids, only an arm / the
+torso / the off hand, a strike with its times, mirrored. The reference is RIGSTUDIO.md "Copy Pose"; here what was
+decided and measured.
+
+- **One window** (`vr_rigstudio_copy.cpp`; Window > Copy Pose, Copy Pose... in Pose Studio Data): From (what is on
+  screen) -> To (a humanoids x classes grid from `agpose::classOrder`, quick picks All one-handed melee and This class
+  on every humanoid), What (this pose / this key / every pose of the class; parts: right arm, left arm and off hand,
+  torso, strike times, IK stretch; mirrored for Fists, Two Guns, Two Melee), Preview (the source and the targets side
+  by side as the Compare grid stands them, held in the key copied, a table of what is left off), Apply = one undo step
+  (`pushSetUndo`), Discard. Ctrl+C / Ctrl+V on the key on screen (Pose Keys tool).
+- **His keys are never overwritten unasked.** `agpose::tuned(code)`: an archived key or a shipped row of that very code
+  (not one read from another kind's rows, a rifle's, the old Melee's). Such cells are amber; their keys are kept and
+  counted ("N of yours kept") unless Replace the keys I tuned is ticked. Nothing is written before Apply (or a paste);
+  a preview's keys are put back by Discard, closing the window or the studio, a map change (`copyClose`).
+- **Same humanoid: the numbers.** Sword / Axe / Hammer Ready is the whole pose since rigsplit, so example 1 and 2 are
+  the same drawn hand and blade. (The grunt holds no hammer in one hand: his column has no Hammer cell; the knights do.)
+- **Between humanoids: by eye, measured on the humanoids themselves** (`copyEyeMeasure`). The key is a change laid on
+  QC's procedural pose, which differs per body, so no formula on the numbers alone keeps the look. The source and the
+  targets are spawned beside the subject (`qolStandIns`: the Compare grid's row made of a list; they go as that grid's
+  do), each key held and settled (24 frames, an easing second grip up to 96), and the target's key corrected from the
+  drawn result, at most 4 rounds: the weapon's turn = the source's drawn turn (model space); the hand's place = the
+  source's drawn hand carried by `copyCarried` (between the shoulders by shoulder width, beyond and forward / up by
+  arm length, measured on the solved arms without their IK stretch); elbows' poles, torso, grip offset, Off Hand, times
+  as numbers. The correction is fed by the drawn hand less what the limits did (reach, the body's push: Auto-Fix's
+  vectors), so a place the target's body cannot take does not wind the key up (the cause of "very weird values" a
+  drag against a limit makes); at the end the key is moved to where the hand is drawn (kept only if the drawn hand
+  stays within 0.5 units). The best key seen is kept if a later round is worse. The engine lays more than the key on a
+  goal (AD's knights: the arm retarget moves the hold; a pushed hand is not rigid with its weapon), which is why the
+  first, direct solve from the targets did not converge and the drawn feedback does.
+- **Not by eye:** Pickup and the Dazzle Shield (numbers: their places are the floor's, the shield's); an off hand on the
+  gun (it follows the gun; its grip offset copied as it is); a hand whose goal differs between the two (one free, one
+  on the gun); the Pickup's legs key (not copied at all).
+- **Measured** (`vr_rigstudio_copy measure <classes>`: every pose of the class copied from each of the 6 humanoids to
+  the 5 others, each result held and measured as drawn against the source's weapon turn and carried hand place; the
+  same for the old fit, `fitKey`'s scale as Copy to the other kind uses; nothing kept). All 30 humanoid pairs:
+
+  | class | keys | by eye: weapon angle mean (most) | hand mean (most) | old fit: weapon angle mean (most) | hand mean (most) |
+  |---|---|---|---|---|---|
+  | Rifle | 270 | 0.28 (24.5) deg | 0.58 (5.5) units | 11.64 (87.5) deg | 5.65 (16.8) units |
+  | Sword | 655 | 0.48 (27.8) deg | 0.41 (7.5) units | 0.66 (20.6) deg | 3.86 (14.3) units |
+  | Fists | 540 | - | 0.62 (5.8) units | - | 2.73 (9.3) units |
+
+  The test's one key (the grunt's rifle aimed, to the five others): by eye the weapon within 0.06 degrees, the hand 0.06
+  to 1.3 units (the death knight 4.8: his chest is where the grunt's hand would be); the old fit 0.8 to 7.1 degrees and
+  7.1 to 11.5 units. The few keys far off by eye (the "most" column) were a wrist at its limit: the turn was fed by
+  the drawn weapon and wound up; it is now fed by the goal's own turn (the table is from before that change; the run
+  after it is `scratch/rigcopy_ship.log`, `rigcopy measure:` lines, if it had ended when this was written). A first
+  `measure` of three classes never ended: a key that never stands still (the run's bob) was put back to its best key
+  again and again; that step now happens once.
+- **The old Copy to the other kind** (`agpose::copyKind`, the VR Pose Studio's button) is untouched: whole kind, the
+  old fit. `agpose::fitted` exposes that fit (the by-eye copy's start, the measure's baseline).
+- **Tests:** `vr_rigstudio_test_copy` 19/0 (Debug > Tests > Rig Studio: Copy Pose Test): Ready from Axe to Sword on the grunt (he
+  holds no hammer in one hand), one undo step, undone; to all one-handed melee; a tuned key kept, Replace overwrites it;
+  only the torso; a strike with its in-between key; mirrored fists; Ctrl+C / Ctrl+V; the rifle's Aim to five humanoids by
+  eye, measured, against the old fit; Discard = the text as before; Apply one undo step; no stand-in left. Your keys
+  are put back at its end. Also on the tree merged with origin/next 32e6f8ae60: rigstudio_qol 27/0, rigstudio_grid 13/0,
+  rigstudio_autofix 17/0, rigstudio_classes 90/0; the pose parity source check (the build). The window as it stands
+  with a preview: `scratch/rigcopy_window.png` (a small low-impact window: its lower rows are off screen there).
+  run_baseline --targeted: see the report (its first call failed on the tree's path; run again by name).
+- **Open / his call.**
+  1. No VR Pose Studio page (POSE_PARITY.md n/a rows, "open work"); the VR button Copy to the other kind still uses
+     the old fit.
+  2. A shipped key of its own code counts as "tuned" (AD's knights' rows were written from the knight's by unsharead2,
+     never posed by him, but cannot be told apart): their cells are amber; Replace is one tick.
+  3. Mirrored copies the numbers swapped; on a class whose procedural pose is not symmetric (the fists' guard leads
+     with one hand) it is a draft, not a mirror image.
+  4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
+     units out); a chest depth in the carry would need a measure the rigs do not give yet.
+  5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
