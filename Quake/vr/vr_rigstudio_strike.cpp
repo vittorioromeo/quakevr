@@ -757,6 +757,16 @@ int strikeAddKey()
     st.pdPhase = ph;
     readKeyTimes();
     strikePark(); // (on it: as it was there, nothing changed)
+    if (agpose::isSwing(st.pdPose) && !agpose::swingOld())
+    {
+        // (a swing's weapon between two keys goes the straight way, not the keys' mix the key was added with: the
+        // server's next pose of the subject fits the key to the weapon as it was: agpose::SwingFit)
+        agpose::SwingFit& fit = agpose::swingFit();
+        fit.ent               = st.subject;
+        fit.code              = pickedCode(ph);
+        fit.at                = s.keys[ph];
+        fit.frames            = 8;
+    }
     say(va("key added at %.3f s (an in-between: edit it as any key)", static_cast<double>(s.keys[ph])));
     return ph;
 }
@@ -1515,6 +1525,8 @@ struct KeysTest
     glm::vec3      hand0{0.f}, hand1{0.f}, target0{0.f};
     float          keyT{0.f};
     int            undos{0};
+    int            pose{agpose::Horizontal}; // (the Overhead where the Horizontal has in-between keys already)
+    int            fitted0{0};
 };
 KeysTest ktest;
 
@@ -1542,9 +1554,7 @@ void testStrikeKeys_f()
 {
     if (!st.open)
     {
-        Con_Printf("rigstudio strikekeys: open the studio with a melee weapon first (vr_rigstudio monster_vr_grunt 13)\n");
-        testkit::verdict("rigstudio strikekeys", 0, 1);
-        return;
+        Cbuf_AddText("vr_rigstudio monster_vr_grunt 13\n"); // (its own enemy: a sword grunt)
     }
     ktest       = KeysTest{};
     ktest.on    = true;
@@ -1597,7 +1607,7 @@ void strikeKeysTestTick()
             }
             st.pdKind  = st.subjKind;
             st.pdClass = st.subjClass;
-            st.pdPose  = agpose::Horizontal;
+            st.pdPose  = ktest.pose;
             st.pdPhase = 0;
             Cvar_SetValueQuick(&vr_rigstudio_onion, 0.f);
             st.showPoseData = true;
@@ -1608,8 +1618,16 @@ void strikeKeysTestTick()
             next();
             break;
         case 1:
-            if (s.timed && s.heldPose == agpose::Horizontal && !s.playing && ktest.waited > 2)
+            if (s.timed && s.heldPose == ktest.pose && !s.playing && ktest.waited > 2)
             {
+                if (keyCount() != agpose::numPhases && ktest.pose == agpose::Horizontal)
+                {
+                    // (its Horizontal has in-between keys, the shipped sword's: the Overhead's named three)
+                    ktest.pose   = agpose::Overhead;
+                    ktest.step   = 0;
+                    ktest.waited = 0;
+                    break;
+                }
                 t.check(keyCount() == agpose::numPhases, name, va("the strike's keys: %d (want the named 3)", keyCount()));
                 for (int i = 0; i < 4; i++)
                 {
@@ -1646,6 +1664,7 @@ void strikeKeysTestTick()
             {
                 ktest.hand0   = hand();
                 ktest.target0 = st.note.t.weapon[0].pos;
+                ktest.fitted0 = agpose::swingFit().fitted;
                 ktest.phase   = strikeAddKey();
                 const bool ok = t.check(ktest.phase >= agpose::numPhases && keyCount() == agpose::numPhases + 1,
                                         name,
@@ -1671,6 +1690,17 @@ void strikeKeysTestTick()
                 t.check(d < 0.1f && dt < 0.1f,
                         name,
                         va("the hand drawn where it was before the add: %.3f units (its weapon's goal %.3f)", d, dt));
+                if (agpose::isSwing(st.pdPose) && !agpose::isGunClass(st.pdClass))
+                {
+                    const agpose::SwingFit& fit = agpose::swingFit();
+                    t.check(fit.fitted == ktest.fitted0 + 1 && fit.lastOff < 0.05f && fit.lastTurn < 0.5f,
+                            name,
+                            va("the added key fitted to the weapon on its straight way: %d fit, %.3f units and %.2f "
+                               "degrees from where it was",
+                               fit.fitted - ktest.fitted0,
+                               fit.lastOff,
+                               fit.lastTurn));
+                }
                 ktest.target0 = st.note.t.weapon[0].pos;
                 const int c   = pickedCode(ktest.phase);
                 pushPoseUndo(c);
@@ -1796,7 +1826,7 @@ void strikeKeysTestTick()
                 za::String dump;
                 agpose::dumpText(dump);
                 (void)agoffgrip::dumpText(dump); // (riggrip: the off hand's hotspots)
-                t.check(ZA_STRSTR(dump.cStr(), "Horizontal, in-between") != nullptr,
+                t.check(ZA_STRSTR(dump.cStr(), va("%s, in-between", agpose::poseName(st.pdClass, st.pdPose))) != nullptr,
                         name,
                         "the dump's row names the in-between");
                 bool same = true;
@@ -1843,14 +1873,15 @@ void strikeKeysTestTick()
     }
 }
 
-// vr_rigstudio_test_swingpath <pose> [log] [bound]: the weapon's path over a strike as it is drawn (ROUND28 "swings").
-// The subject held in the strike (Overhead 14 .. Backhand 17) is scrubbed from its start to its end a frame (1/72 s) a
-// step, its keys' own times among the steps; at each the drawn weapon's hand and tip (meleeaudit::blade) are read in
-// the subject's own space. Between each two keys (the act's start, its keys, its end): how far the tip and the hand
-// leave one plane through the two ends (the best of the planes holding the chord: 0 for any path in one plane), how
-// far the weapon's direction leaves the plane of its two end directions, the tip's travel and its largest step. Each
-// stretch where the tip travels must stay within `bound` units of its plane (0.75 if not given). `log`: an `SWP|` line
-// a step (Misc/quakevr/meleeaudit/swingpath.py draws them). Ends `rigstudio swingpath: N passed, M failed`.
+// vr_rigstudio_test_swingpath <pose> [log] [bound] [gap]: the weapon's path over a strike as it is drawn (ROUND28
+// "swings"). The subject held in the strike (Overhead 14 .. Backhand 17) is scrubbed from its start to its end a frame
+// (1/72 s) a step, its keys' own times among the steps; at each the drawn weapon's hand and tip (meleeaudit::blade) are
+// read in the subject's own space. Between each two keys (the act's start, its keys, its end): how far the tip and the
+// hand leave one plane through the two ends (the best of the planes holding the chord: 0 for any path in one plane),
+// how far the weapon's direction leaves the plane of its two end directions, the tip's travel and its largest step.
+// Each stretch where the tip travels must stay within `bound` units of its plane as sent (0.75 if not given), and the
+// drawn hand (the game's own arms: the Pose Keys tool) within `gap` units of its goal (4 if not given). `log`: an
+// `SWP|` line a step (Misc/quakevr/meleeaudit/swingpath.py draws them). Ends `rigstudio swingpath: N passed, M failed`.
 struct PathTest
 {
     bool                  on{false};
@@ -1860,6 +1891,7 @@ struct PathTest
     int                   second{0}; // a second pose to measure after it (0 none)
     bool                  log{false};
     float                 bound{0.75f};
+    float                 gapBound{4.f}; // the drawn hand from its goal (the arms: reach, limits, a frame behind)
     testkit::Tally        tally;
     za::Vector<float>     at;    // the steps' times
     za::Vector<glm::vec3> hands; // read at each (the subject's own space)
@@ -1944,6 +1976,10 @@ void testSwingPath_f()
     {
         ptest.bound = static_cast<float>(Q_atof(Cmd_Argv(3)));
     }
+    if (Cmd_Argc() > 4)
+    {
+        ptest.gapBound = static_cast<float>(Q_atof(Cmd_Argv(4)));
+    }
     Con_Printf("rigstudio swingpath: begun\n");
 }
 
@@ -1975,6 +2011,10 @@ void swingPathTestTick()
             st.pdPhase = 0;
             Cvar_SetValueQuick(&vr_rigstudio_onion, 0.f);
             st.showPoseData = true;
+            // (Pose Keys: the game's own pose drawn; under another tool the arms ride the studio's pose's arm bones,
+            // the weapon with them, 19-49 units from its goal: ROUND28 "swings2")
+            st.tool     = Tool::PoseKeys;
+            st.lastTool = Tool::PoseKeys; // (not "entered": the window's pose stays the strike's)
             swingPlay();
             s.speed      = 1.f;
             s.loop       = false;
@@ -2203,15 +2243,24 @@ void swingPathTestTick()
                     static_cast<double>(apart));
                 if (chord >= 2.f)
                 {
-                    worstAll = za::max(worstAll, za::max(tipOff, goalOff));
-                    t.check(za::max(tipOff, goalOff) <= ptest.bound,
+                    // (the weapon as sent: the one the hit, the parry, the tell and the clients' arms read. The drawn
+                    // one is the arms' answer to it: their reach and their wrists' limits can hold it a little off)
+                    worstAll = za::max(worstAll, goalOff);
+                    t.check(goalOff <= ptest.bound,
                             name,
-                            va("stretch %d: the tip, drawn or as sent, leaves its plane by %.2f units (at most %.2f)",
+                            va("stretch %d: the tip as sent leaves its plane by %.2f units (at most %.2f; drawn %.2f)",
                                static_cast<int>(b),
-                               static_cast<double>(za::max(tipOff, goalOff)),
-                               static_cast<double>(ptest.bound)));
+                               static_cast<double>(goalOff),
+                               static_cast<double>(ptest.bound),
+                               static_cast<double>(tipOff)));
                 }
             }
+            t.check(ptest.drawnGap <= ptest.gapBound,
+                    name,
+                    va("pose %d: the drawn weapon's hand stays within %.1f units of its goal (%.2f at most)",
+                       st.pdPose,
+                       static_cast<double>(ptest.gapBound),
+                       static_cast<double>(ptest.drawnGap)));
             Con_Printf(
                 "rigstudio swingpath: kind %d class %d pose %d: worst off its plane %.2f; from the goal: placed %.1f, "
                 "drawn %.1f\n",

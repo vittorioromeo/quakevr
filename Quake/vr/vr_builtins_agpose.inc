@@ -2785,6 +2785,145 @@ bool agSwingDryTime(float& s)
     return true;
 }
 
+// From weapon `from` to weapon `to`: the hand's move (units) and the turn (a rotation vector, degrees).
+void agSwingDiff(const agpose::SwingPose& from, const agpose::SwingPose& to, float e[6])
+{
+    const auto frame = [](const agpose::SwingPose& s)
+    {
+        const glm::vec3 f = glm::normalize(s.fw);
+        const glm::vec3 u = glm::normalize(s.up - f * glm::dot(s.up, f));
+        return glm::mat3{f, glm::cross(u, f), u};
+    };
+    glm::quat q = glm::quat_cast(frame(to) * glm::transpose(frame(from)));
+    if (q.w < 0.f)
+    {
+        q = -q;
+    }
+    const glm::vec3 axis{q.x, q.y, q.z};
+    const float     sn = glm::length(axis);
+    const glm::vec3 r  = sn > 1e-6f ? axis * (glm::degrees(2.f * za::atan2(sn, q.w)) / sn) : glm::vec3{0.f};
+    const glm::vec3 d  = to.pos - from.pos;
+    for (int i = 0; i < 3; i++)
+    {
+        e[i]     = d[i];
+        e[3 + i] = r[i];
+    }
+}
+
+// Add Key at Playhead (agpose::swingFit; ROUND28 "swings2"): key `code`'s right place and turn fitted so the pose
+// at `s` (the key's time: the studio holds it there) is weapon `want`. The key's parts reach the weapon through the
+// whole pose (its fit, its reach, its torso's turn), so they are found by trying: the pose made with each of the six
+// numbers moved a little (dry runs), the six solved for, a few times over. Only here, once a key added.
+void agSwingFitKey(edict_t* g, edict_t* p, float s, const agpose::SwingPose& want, int code)
+{
+    constexpr float   steps[2] = {0.5f, 2.f}; // (a place's units, a turn's degrees)
+    const auto        mag      = [](float v) { return v < 0.f ? -v : v; };
+    agpose::SwingFit& fit      = agpose::swingFit();
+    agpose::Key       k        = agpose::value(code);
+    const agpose::Key k0       = k;
+    const auto        number   = [](agpose::Key& key, int j) -> float&
+    { return j < 3 ? key.v[agpose::RPos][j] : key.v[agpose::RTurn][j - 3]; };
+    const auto put = [code](const agpose::Key& key)
+    {
+        agpose::set(code, key);
+        if (agpose::previewing(code))
+        {
+            agpose::setPreview(code, key); // (the studio's held or dragged key is read from its preview)
+        }
+    };
+    for (int it = 0; it < 6; it++)
+    {
+        agpose::SwingPose at;
+        float             e[6];
+        if (!agSwingDryAt(g, p, s, at))
+        {
+            break;
+        }
+        agSwingDiff(at, want, e);
+        fit.lastOff  = za::sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+        fit.lastTurn = za::sqrt(e[3] * e[3] + e[4] * e[4] + e[5] * e[5]);
+        Con_DPrintf("agswingfit: try %d at %.4f s: %.3f units, %.2f degrees from the weapon as it was (at %.1f %.1f %.1f)\n",
+                    it,
+                    s,
+                    fit.lastOff,
+                    fit.lastTurn,
+                    want.pos.x,
+                    want.pos.y,
+                    want.pos.z);
+        if (fit.lastOff < 0.02f && fit.lastTurn < 0.15f) // (as near as a key's written digits come)
+        {
+            break;
+        }
+        float m[6][7];
+        bool  ok = true;
+        for (int j = 0; j < 6 && ok; j++)
+        {
+            agpose::Key kj = k;
+            number(kj, j) += steps[j / 3];
+            put(kj);
+            agpose::SwingPose pj;
+            float             ej[6];
+            ok = agSwingDryAt(g, p, s, pj);
+            agSwingDiff(at, pj, ej);
+            for (int i = 0; i < 6; i++)
+            {
+                m[i][j] = ej[i] / steps[j / 3];
+            }
+        }
+        for (int i = 0; i < 6; i++)
+        {
+            m[i][6] = e[i];
+            Con_DPrintf("agswingfit: number %d moves it %.3f %.3f %.3f, turns it %.3f %.3f %.3f\n",
+                        i,
+                        m[0][i],
+                        m[1][i],
+                        m[2][i],
+                        m[3][i],
+                        m[4][i],
+                        m[5][i]);
+        }
+        // (six equations: elimination, the largest pivot first)
+        for (int c = 0; c < 6 && ok; c++)
+        {
+            int best = c;
+            for (int r = c + 1; r < 6; r++)
+            {
+                best = mag(m[r][c]) > mag(m[best][c]) ? r : best;
+            }
+            ok = mag(m[best][c]) > 1e-5f;
+            for (int j = 0; j < 7 && ok; j++)
+            {
+                const float v = m[c][j];
+                m[c][j]       = m[best][j];
+                m[best][j]    = v;
+            }
+            for (int r = 0; r < 6 && ok; r++)
+            {
+                if (r != c)
+                {
+                    const float f = m[r][c] / m[c][c];
+                    for (int j = c; j < 7; j++)
+                    {
+                        m[r][j] -= f * m[c][j];
+                    }
+                }
+            }
+        }
+        if (!ok)
+        {
+            k = it == 0 ? k0 : k; // (a number that moves nothing: the key as far as it came)
+            break;
+        }
+        for (int j = 0; j < 6; j++)
+        {
+            number(k, j) += m[j][6] / m[j][j];
+        }
+        put(k);
+    }
+    put(k);
+    fit.fitted++;
+}
+
 // Before the pose: a swing between two keys: their two poses made (agSwingRun.have).
 void agSwingPrepare(edict_t* g, edict_t* p)
 {
@@ -2800,7 +2939,16 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     AgSwingMem& m     = r.mem[ent & 63];
     const float actAt = AF(g, vr_ag_act_at);
     const float now   = agTime();
-    const float s     = now - actAt;
+    float       s     = now - actAt;
+    {
+        // (the Rig Studio's strike timeline holds it: its time. The pose sets the act's clock from it, so here that
+        // clock is still the frame before's, a frame ahead: the stretch after a key was taken a frame early)
+        const glm::vec3 hold = rigstudio::strikeQuery(ent);
+        if (hold.z != 0.f)
+        {
+            s = hold.y;
+        }
+    }
     if (m.ent == ent && (actAt - m.lastActAt > 0.05f || m.lastActAt - actAt > 0.05f) && now - m.lastAt >= 0.f &&
         now - m.lastAt < 0.1f && s < 0.1f)
     {
@@ -2820,6 +2968,17 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     if (!(s >= 0.f) || !(s < len)) // (its first frame too: a new act starts from the weapon as it was)
     {
         return;
+    }
+    if (agpose::SwingFit& fit = agpose::swingFit(); fit.code >= 0 && fit.ent == ent)
+    {
+        // (the Rig Studio's Add Key at Playhead: the new key fitted to the weapon as it was sent the frame before)
+        const int code = fit.code;
+        fit.code       = --fit.frames > 0 ? code : -1;
+        if (m.ent == ent && now - m.lastAt >= 0.f && now - m.lastAt < 0.1f && agpose::hasKey(code))
+        {
+            fit.code = -1;
+            agSwingFitKey(g, p, fit.at, m.last, code); // (at the key's own time: the hold may still be on another)
+        }
     }
     const float kclass = agkClass(g, p);
     int         pose   = kclass == VR_AGK_POLE ? VR_AGK_THRUST

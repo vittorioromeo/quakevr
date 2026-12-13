@@ -345,6 +345,21 @@ struct SwingPose
 // The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
 [[nodiscard]] bool swingOld();
 void               setSwingOld(bool old);
+// Add Key at Playhead on the straight way (the Rig Studio; ROUND28 "swings2"): the key added holds the keys' old mix,
+// which is not where the weapon is between two keys now. Asked here, the server's next pose of humanoid `ent` held on
+// that key fits the key's right place and turn so its pose is the weapon as it was last sent (agSwingFitKey,
+// vr_builtins_agpose.inc): the key is added where the weapon is. `frames`: given up after that many of its poses.
+struct SwingFit
+{
+    int   ent{0};
+    int   code{-1}; // (-1: none asked)
+    int   frames{0};
+    float at{0.f};      // the key's time into the act (s)
+    int   fitted{0};    // how many were fitted (a test's count)
+    float lastOff{0.f}; // the last fit: the weapon's hand from where it was (units), its turn from it (degrees)
+    float lastTurn{0.f};
+};
+[[nodiscard]] SwingFit& swingFit();
 // The keys as the game blends them at time `s` (an in-between key's start: its Time left zero).
 [[nodiscard]] Key keyAt(int kind, int klass, int pose, const ActTimes& a, float s);
 // Key `code`'s place (its Time, else its phase's own) and its time; the Cast's key: past its raise.
