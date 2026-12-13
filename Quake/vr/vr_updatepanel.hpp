@@ -3,8 +3,12 @@
 // on the main menu's own page only, over the content column's right edge and the room right of it, between the status
 // box and the zoom buttons, never over the menu's rows nor Continue's card: where it does not fit it is drawn smaller,
 // then left out. Its X closes it until the game starts again (kept in memory, never saved).
+// Under the cards, quieter: "ALSO IN THIS UPDATE", a line for each other addition, and FULL PATCH NOTES, a button that
+// opens the version's patch notes in the browser (a fixed address; menuui::openLink) and says where for a while; no
+// browser: a box with the address. Where the panel is too tall with them the list is left out first, then the button.
 //
-// The next version's highlights: the table at the top of vr_updatepanel.cpp, a line a card. The version is the build's.
+// The next version's: the tables at the top of vr_updatepanel.cpp (`cards`, a line a card; `also`, a line a row; the
+// patch notes' address). The version is the build's.
 
 #pragma once
 
@@ -28,11 +32,12 @@ bool press();
 void               unfocus();
 bool               key(int key, bool repeat);
 
-// vr_mock_mouse / vr_mock_laser highlight<N> (card N's button, from 0) | highlightx | highlighttext (tests): that
-// spot's middle (menu x, y); false: not a spot of the panel as drawn.
+// vr_mock_mouse / vr_mock_laser highlight<N> (card N's button, from 0) | highlightnotes | highlightx | highlighttext
+// (tests): that spot's middle (menu x, y); false: not a spot of the panel as drawn.
 [[nodiscard]] bool spot(const char* name, float& x, float& y);
 
-// vr_update_highlights [show | close] (Debug > Tests): the panel shown again or closed; prints how it was last drawn.
+// vr_update_highlights [show | close | squeeze <px>] (Debug > Tests): the panel shown again or closed; prints how it
+// was last drawn and what it holds. squeeze: that much less room under it (true pixels; the test's sweep; 0: all of it).
 void command_f();
 // vr_menu_highlights_test [quick] (Misc/quakevr/highlights_test.sh): "highlights: N passed, M failed".
 void test_f();

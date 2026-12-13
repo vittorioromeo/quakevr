@@ -123,4 +123,14 @@ struct Painter
     }
 };
 
+// The canvas's colour (the menus' fade), its alpha times `alpha`, for what is drawn next (GL_PopCanvasColor after).
+inline void pushFaded(float alpha)
+{
+    const za::U32 c = glcanvas.colorstack[glcanvas.colorstacktop];
+    GL_PushCanvasColor(static_cast<float>(c & 0xff) / 255.f,
+                       static_cast<float>((c >> 8) & 0xff) / 255.f,
+                       static_cast<float>((c >> 16) & 0xff) / 255.f,
+                       static_cast<float>((c >> 24) & 0xff) / 255.f * alpha);
+}
+
 } // namespace qvr::menupaint

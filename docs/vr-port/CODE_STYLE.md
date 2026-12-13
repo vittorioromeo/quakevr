@@ -530,6 +530,8 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 | the MDL normal index nearest to a direction | `mdlbuild::nearestNormal` | `vr_mdlbuild.hpp` |
 | a verdict line `<name>: N passed, M failed`; a pass/fail counter | `testkit::verdict`, `testkit::Tally` | `vr_testkit.hpp` |
 | a UI click / cue sound by kind (the path table) | `menuui::uiSound(UiSound::Move/Select/Adjust/Deny/Talk/Pickup)` | `vr_menuui.hpp` |
+| a web page from a menu (the browser; a fixed address; never opened in a test run), and what the link says after | `menuui::openLink(url, opened)`, `menuui::linkOpenedText()` | `vr_menuui.hpp` |
+| the canvas's colour with its alpha scaled, for fainter text | `menupaint::pushFaded(alpha)` | `vr_menupaint.hpp` |
 | linking a GL program (info log, label, shader cleanup); a bound-FBO completeness check | `gfx::linkProgram`, `gfx::boundFramebufferComplete` | `vr_glutil.hpp` |
 
 ### Kits (refactor B2)

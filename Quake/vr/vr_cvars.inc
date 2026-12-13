@@ -1286,7 +1286,7 @@ QVR_CVAR(vr_keyboard_flat_x, "0", CVAR_ARCHIVE) // flat: dragged from its place 
 QVR_CVAR(vr_keyboard_flat_y, "0", CVAR_ARCHIVE) // the height; its bar dragged with the mouse or the pad's cursor)
 QVR_CVAR(vr_menu_status, "1", CVAR_ARCHIVE)            // a status box in the menus' top right corner (vr_menuui.cpp): VR / mock / flat, the runtime, the resolution rendered, the target rate, fps, CPU/GPU ms, RAM/VRAM
 QVR_CVAR(vr_menu_version, "1", CVAR_ARCHIVE)           // the version box (with the Support on Ko-fi link) in the menus' bottom right corner (vr_menubrand.cpp): "Quake VR: UNLEASHED - v0.9", "by Vittorio Romeo"
-QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice: vr_menubrand.cpp) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either)
+QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice, the highlights panel's FULL PATCH NOTES: menuui::openLink) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either); 2: and fail, as with no browser
 // The update notice (vr_update.cpp): the release feed's latest.json read at start-up (at most once an hour: a cached
 // answer in <base>/cache/update_check.txt otherwise), and "Update available: Quake VR: UNLEASHED X.Y.Z" over the
 // version box when it names a newer version than the game's. vr_update_status says what it found.
