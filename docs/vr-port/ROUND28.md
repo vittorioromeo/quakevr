@@ -8490,3 +8490,48 @@ each hand change (your own body and every copy of it).
 - Two files lacked an include their unity group had given them (`vr_climbdrawn.cpp`: vr_api_host.h; `vr_avatar_
   stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
 - **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
+
+### drillfloor f2: the pit in flat play with the real drill (follow-up)
+
+- **The question**: f1's flat timing scene never held a pit; does the pit show in flat play at all? **It does, on walls and
+  on a floor looked straight down at; my two scenes were wrong, the game was not.**
+  - f1's flat scene used `vr_drill_test face/approach`, the mock headset's press. Flat play poses the drill itself (its
+    tip pushed onto the crosshair's point): the bit never met that wall, so no pit.
+  - The follow-up's first flat scene placed the player with `setpos`, which turns **noclip on** (`Host_SetPos_f`): he
+    walked through the yard's walls, the hand entered them, the server's bit line started in solid ("in the air ...
+    startsolid"), the hold was lost after 11-16 frames and the pit left after 5. With a solid player none of that
+    happens. New `vr_drill_test flataim at <x y z yaw pitch>` places him without noclip.
+- **Measured, flat, real drill, solid player** (`vr_debug_chainsaw 2`: the server's `drill_why:` and the new client
+  `drillfx_why:` say what the bit rests on, the strain, the trigger and why no pit, on every change; `drillhold` now
+  also says what the arms took off the push):
+  - yard, stone wall, walked into with the trigger held: pit laid 5 frames after contact, radius 5.4 of 14.4 at 48
+    frames, 12.0 when the wall gave (held 0.500 s), 1 pit gone with the hole.
+  - the same wall stood 40 and 30 units off (hold time x4): pit 10.5 / 10.9 of 14.4 after 100 frames, hole at 2.014 s,
+    pit gone. Picture from the eye: `review/drilldecal/flat_pit_eye.png` (top 40 units, bottom 30; left the pit, right
+    the hole).
+  - yard, the container (metal), walked into: pit 43 frames, 1 gone with its hole.
+  - e1m1, open floor, looking straight down (88): pit grown to 14.4, 118 frames, gone with the hole (2 spheres).
+- **Open, his call: an open floor at 70 down is not reached in flat play.** Standing on an open floor looking 70 down
+  the arms' limit (drillfeel's `vr_drill_flat_arm` 1.46, 2026-12-12) takes 6.6 of the 7.2 units of push: the bit spins
+  3.3 units above the floor, nothing is bored, no pit. `drill_test.sh aim`'s 70-down step passes only because it
+  stands in the hole it just bored (the floor nearer). Looking steeper (88) reaches. Options: the torso bending over
+  the drill when the arms fall short, or a longer arm for the drill pointed down; not changed here (the limit is his
+  note's fix).
+- An eye-side fallback (the face found from the eye when the hand is in the wall) was written and taken out again: with
+  a solid player the hand never enters the wall.
+- **Test**: `drill_test.sh <agent> flatpit` (flat, real drill): the yard's wall walked into (`hold none`: pit laid, part
+  grown; `hold gave 0.5`: gone with the hole) and e1m1's floor at 88 down (`hold pitgone`).
+- **Pit: Size help text**: "whole (1), it is as wide as the hole that takes its place".
+- **The pit's cost in flat play** (ThinLTO exe, exclusive, pcprof.lock held; the yard's wall walked into, hold time
+  x200 so the pit stays; one process ABBAABBA / BAABBAAB, four runs, twice): the pit was held in all 16 "on" segments
+  of each set. Flat play's frames are paced at 2.778 ms in the test runs (`host_maxfps` 1000 and 0 both), and every
+  one of the 64 segments held it: 2.777-2.80 ms on and off. So the frame time cannot show a cost; what the bench has per
+  segment is the worst busy frame: off median 2.88 ms (2.62-3.77), on 2.98 ms (2.70-3.47), n=16 each, inside their
+  spread. Whole runs: CPU busy avg 1.76-1.86 ms. No cost seen; a mean busy time per segment is not in vr_bench's marks.
+  (The first tries were void: C: was full, the LTO link failed; then a non-exclusive run beside three other games.)
+- With C: full (03:30-03:50) `tunables_test` (stages: "a test run's quit changed tunables.cfg") and
+  `settings_page_test` (21/2: saved configs) failed; both pass rerun alone with space back (77/0, 23/0).
+- **Tests** (merged origin/next f316e36f88): drill_test 58/0 (flatpit 3/0 in it), mp_drill 15/0, tunables_test 77/0,
+  settings_page_test 23/0, geomod 12/2 (origin/next's known two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0,
+  geomodtrace 2/0, vrdestruct 29/0, carveislands 7/0, mp_geomod 40/0, relcheck passed.
