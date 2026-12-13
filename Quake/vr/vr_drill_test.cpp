@@ -1448,7 +1448,7 @@ QVR_DEBUG_CMD void test_f()
         else
         {
             const bool  carved = !strcmp(arg, "carved");
-            const int   at     = carved ? 3 : 2;
+            const int   at     = carved || !strcmp(arg, "idle") ? 3 : 2;
             const float tol    = Cmd_Argc() > at ? static_cast<float>(Q_atof(Cmd_Argv(at))) : 1.5f;
             Con_Printf(
                 "drill_flataim: %d frames, the crosshair's point %.2f units off the bit's line (the mean); the bar's "
@@ -1463,7 +1463,14 @@ QVR_DEBUG_CMD void test_f()
                 ds.rayOff,
                 ds.rayAlong);
             t.check(flatplay::active() && ds.flatFrames > 0, name, "flat play's drill seen");
-            t.check(ds.flatOff <= tol, name, "the bit's line on what the crosshair is on");
+            if (!strcmp(arg, "idle"))
+            {
+                t.check(!running(HAND_MAIN) && ds.flatOff > tol, name, "the idle drill rests off the crosshair");
+            }
+            else
+            {
+                t.check(ds.flatOff <= tol, name, "the bit's line on what the crosshair is on");
+            }
             t.check(ds.flatGripSeen && ds.flatGripLost == 0, name, "the other hand never left the bar");
             if (carved)
             {

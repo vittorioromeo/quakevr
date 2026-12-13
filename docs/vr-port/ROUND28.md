@@ -11681,3 +11681,9 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 
 - Compact weapons (collision box up to 16 units long) keep the grip solid during active aim. Longer weapons retain the shoulder allowance. Try vr_scenario raghand.
 - Test 237 now probes the skinned hand centre and fitted weapon centre against the torso after shoves. On flatscreen the two back falls went from 2.45 units of pistol penetration and 2.47 hand to 0 and 0.35 respectively. All 33 checks passed in both flatscreen and mock VR, with tracking, firing rate and contact tests passing too.
+
+## clnote14, flatscreen drill and headset checklist (2026-12-14)
+
+- The idle drill uses normal wall pushback. The spinning bit brings it into line over 125 ms and release reverses the motion. Near the eye the housing tucks low and to the side. The support hand follows the bar through both poses. The headset keeps its original penetration timing.
+- Added drill_test.sh wall for a close approach in vrtesthall and separate idle and running assertions in aim. Across the drill modes 61 checks passed. The two-hand suite passed 16. The wall suite passed 16 of 17, with the same 0.1125-degree shotgun error on unmodified fcd7b270eb.
+- The checklist now starts with VR enemy grabs. There are 56 headset and 34 desktop session items across 13 sections. Retired 46 passes, combined the two melee class checks and added one drill retest. Old wording and disposition are in archive/CHECKLIST_DROPPED_1214.md.

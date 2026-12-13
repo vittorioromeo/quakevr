@@ -208,6 +208,7 @@ struct Sight
     bool      muzzleKnown[2]{false, false};                   // the view last placed it (notePlaced)
     glm::vec3 drillAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (drillflat) a held drill's bit's way in its hand's frame
     bool      drillAxisKnown[2]{false, false};              // (forward, right, up), as last drawn (noteDrawn)
+    float     drillBlend[2]{};                              // idle wall pose to running bit, advanced once per frame
     float     drillPushNeed[2]{0.f, 0.f}; // ... pushed out along its line onto the crosshair's point (drillHold): the
     float     drillPush[2]{0.f, 0.f};     // way this pose asks, and eased (frame)
     float     drillDepthNeed[2]{-1.f, -1.f}; // ... how far along the crosshair's ray its point is (-1: no drill
@@ -845,10 +846,8 @@ void keepMuzzle(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& p
 
 // (drillflat, his flat note 2026-12-12: "Using the drill in flatscreen is very difficult: the drill tip almost never
 // matches the crosshair target, as the drill is pushed up due to IK resolution, and the player often loses grip on the
-// 2H grip hotspot as a consequence.") The drill held in flat play: its bit's own line (the drawn model's: noteDrawn) is
-// put on what the crosshair is on, from the hand where the pose has it -- turned at most vr_drill_flat_turn off the
-// crosshair's ray, the hand moved across for the rest (a wall in his face) -- and at a wall it comes back along that
-// line (pushBack: drillHold), never up or round. No wall state: its other hand stays on its bar (wallLetGo).
+// 2H grip hotspot as a consequence.") Idle uses the ordinary wall pose. While running, turn the drawn bit
+// onto the crosshair point and move the grip to cover what the turn cannot reach (drillHold).
 constexpr int   drillAimSteps = 3; // the turn's rounds (the line stands a unit or two off the hand: it settles at once)
 constexpr float drillAimNear  = 4.f;   // units: a point nearer the hand than this has no way to it (the ray's taken)
 constexpr float drillPushEase = 8.f;   // the push out's ease, both ways (1/s)
@@ -862,8 +861,9 @@ constexpr float drillPushIn = 1.f; // units the pushed tip goes past the face (t
 
 [[nodiscard]] bool drillAimed(const hands::State& s, int h)
 {
-    return flatplay::heldIn(h) >= 0 && s.muzzleValid[h] && st().muzzleKnown[h] && st().drillAxisKnown[h] &&
-           drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h) && flatplay::parryShare(h) <= 0.f;
+    return st().drillBlend[h] > 0.f && flatplay::heldIn(h) >= 0 && s.muzzleValid[h] && st().muzzleKnown[h] &&
+           st().drillAxisKnown[h] && drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h) &&
+           flatplay::parryShare(h) <= 0.f;
 }
 
 struct DrillAim
@@ -875,7 +875,12 @@ struct DrillAim
 
 // The drill in hand `h` turned from the pose's angles so its bit's line goes through `point`, at most `most` degrees
 // off the crosshair's ray `dir`.
-[[nodiscard]] DrillAim drillAim(const hands::State& s, int h, const glm::vec3& point, const glm::vec3& dir, float most)
+[[nodiscard]] DrillAim drillAim(const hands::State& s,
+                                int                 h,
+                                const glm::vec3&    point,
+                                const glm::vec3&    dir,
+                                float               most,
+                                const glm::vec3&    offset = glm::vec3{0.f})
 {
     DrillAim out;
     out.rot             = s.rot[h];
@@ -888,7 +893,7 @@ struct DrillAim
         const glm::vec3& l  = st().drillAxis[h];
         out.way             = glm::normalize(fwd * l.x + right * l.y + up * l.z);
         const glm::vec3 tip = muzzleOff(s, h, out.rot);
-        foot                = s.pos[h] + tip - out.way * glm::dot(tip, out.way); // the line's point nearest the hand
+        foot = s.pos[h] + offset + tip - out.way * glm::dot(tip, out.way); // the line's point nearest the hand
         if (i == drillAimSteps)
         {
             break;
@@ -912,7 +917,7 @@ struct DrillAim
         out.rot           = hands::anglesFromVectors(q * fwd, q * up);
     }
     const glm::vec3 to = point - foot;
-    out.shift          = to - out.way * glm::dot(to, out.way);
+    out.shift          = offset + to - out.way * glm::dot(to, out.way);
     return out;
 }
 
@@ -973,11 +978,23 @@ struct DrillArms
     return st().drillDepth[h] >= 0.f && !flattp::on() ? org + dir * st().drillDepth[h] : point;
 }
 
-void drillHold(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& org, const glm::vec3& dir)
+void drillHold(hands::State&    s,
+               int              h,
+               const glm::vec3& aim,
+               const glm::vec3& org,
+               const glm::vec3& dir,
+               const glm::vec3& idleMove = glm::vec3{0.f})
 {
+    const float weight     = geom::smooth01(st().drillBlend[h]);
     st().drillDepthNeed[h] = za::max(0.f, glm::dot(crosshairPoint(s, aim) - org, dir));
     const glm::vec3 point  = drillPoint(s, h, aim, org, dir);
-    const DrillAim  a      = drillAim(s, h, point, dir, za::clamp(vr_drill_flat_turn.value, 0.f, 90.f));
+    // Up close the axial retraction would put the housing through the eye.
+    // Aim from a low tucked grip instead, blending back as the hole deepens.
+    const float close = flattp::on() ? 0.f : geom::smooth01(za::clamp((40.f - glm::dot(point - org, dir)) / 24.f, 0.f, 1.f));
+    const auto axes   = axesOf(aim);
+    const auto tuck   = org + axes * glm::vec3{-2.f, h == HAND_MAIN ? 7.f : -7.f, -12.f};
+    const auto offset = (tuck - s.pos[h]) * close;
+    const auto a = drillAim(s, h, point, dir, glm::mix(za::clamp(vr_drill_flat_turn.value, 0.f, 90.f), 85.f, close), offset);
     const glm::vec3 muzzle = muzzleOff(s, h, a.rot);
     const bool      boring = drill::bitFree(h, glm::length(muzzle)) > 0.f;
     const float     margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax);
@@ -997,20 +1014,25 @@ void drillHold(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& or
         const float down = geom::smooth01(za::clamp((aim.x - drillLeanFrom) / (drillLeanTo - drillLeanFrom), 0.f, 1.f));
         const float turn = za::clamp(vr_flat_stance_turn.value, 0.f, 45.f) +
                            (boring ? za::clamp(vr_drill_flat_lean.value, 0.f, 45.f) * (1.f - down) : 0.f);
-        st().drillTurnNeed = (st().helping == HAND_OFF ? -1.f : 1.f) * turn * st().pinShare;
+        st().drillTurnNeed = weight * (st().helping == HAND_OFF ? -1.f : 1.f) * turn * st().pinShare;
     }
     const float most = za::min(za::max(0.f, vr_drill_flat_back.value), disc > 0.f ? za::max(0.f, along + root) : 0.f);
-    st().backNeed[h] = handpose::gunBack(h, s.head, from, a.rot, muzzle, -a.way, most, margin);
-    const glm::vec3 moved = from - s.pos[h] - a.way * za::min(st().back[h], most);
+    const float back = handpose::gunBack(h, s.head, from, a.rot, muzzle, -a.way, most, margin);
+    st().backNeed[h] = glm::mix(st().backNeed[h], back, weight);
+    const glm::vec3 moved = glm::mix(idleMove, from - s.pos[h] - a.way * za::min(st().back[h], most), weight);
+    const glm::vec3 rot   = flatplay::blendHandAngles(s.rot[h], a.rot, weight);
     if (st().pinned && h == st().holding)
     {
-        const glm::mat3 turn   = axesOf(a.rot) * glm::transpose(axesOf(s.rot[h]));
+        const glm::mat3 turn   = axesOf(rot) * glm::transpose(axesOf(s.rot[h]));
         glm::vec3&      helper = s.pos[st().helping];
         helper += (s.pos[h] + turn * (helper - s.pos[h]) + moved - helper) * st().pinShare;
         s.grip2H[h] = s.pos[h] + turn * (s.grip2H[h] - s.pos[h]) + moved;
     }
     s.pos[h] += moved;
-    s.rot[h] = a.rot;
+    s.rot[h] = rot;
+    // The grip check compares the two hands against the muzzle distance before
+    // aimAtPoint runs. Move the muzzle with the rest of the drill.
+    s.muzzle[h] = s.pos[h] + muzzleOff(s, h, rot);
     if (vr_debug_chainsaw.value >= 2.f)
     {
         Con_Printf(
@@ -1042,7 +1064,8 @@ void drillAimLast(hands::State& s, const glm::vec3& aim)
     {
         if (drillAimed(s, h))
         {
-            s.rot[h] = drillAim(s, h, drillPoint(s, h, aim, org, dir), dir, 180.f).rot;
+            const auto rot = drillAim(s, h, drillPoint(s, h, aim, org, dir), dir, 180.f).rot;
+            s.rot[h]       = flatplay::blendHandAngles(s.rot[h], rot, geom::smooth01(st().drillBlend[h]));
         }
     }
 }
@@ -1903,7 +1926,8 @@ void pushBack(hands::State& s, const glm::vec3& aim)
         {
             continue;
         }
-        if (drillAimed(s, h))
+        const bool drilling = drillAimed(s, h);
+        if (drilling && st().drillBlend[h] >= 1.f)
         {
             // (drillflat: the drill's own hold, along its bit's line: no wall state, no turn up, no raise, no slide.)
             st().slideWanted[h] = st().swingStop[h] = st().bend[h] = 0.f;
@@ -1947,6 +1971,15 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                 moved += out * bend;
                 st().bend[h] = bend;
             }
+        }
+        if (drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h))
+        {
+            moved = drillArms(s, h, s.rot[h]).within(s.pos[h] + moved) - s.pos[h];
+        }
+        if (drilling)
+        {
+            drillHold(s, h, aim, org, dir, moved);
+            continue;
         }
         s.pos[h] += moved;
         if (posedT() > 0.f && h == st().holding)
@@ -2605,6 +2638,8 @@ void forget()
         st().edgeFrame              = -1;
         for (int h = 0; h < HAND_COUNT; h++)
         {
+            st().drillBlend[h] = st().drillPush[h] = st().drillPushNeed[h] = 0.f;
+            st().drillDepth[h] = st().drillDepthNeed[h] = -1.f;
             st().back[h] = st().backNeed[h] = 0.f;
             st().tilt[h] = st().tiltNeed[h] = st().tiltOn[h] = st().tiltPitch[h] = st().tiltShare[h] = st().tiltAngle[h] = 0.f;
             st().tiltWanted[h] = st().wallWanted[h] = false;
@@ -2705,6 +2740,11 @@ void frame()
     // A wall met: back at once, nearly; cleared: out again over a moment, whichever way the view or the player moved.
     for (int h = 0; h < HAND_COUNT; h++)
     {
+        constexpr float drillTransition = 0.125f; // seconds, reversible on a quick tap
+        const float     step            = dt / drillTransition;
+        st().drillBlend[h]              = drill::running(h) ? za::min(1.f, st().drillBlend[h] + step)
+                                          : drill::held(h)  ? za::max(0.f, st().drillBlend[h] - step)
+                                                            : 0.f;
         st().back[h] += (st().backNeed[h] - st().back[h]) * ease(st().backNeed[h] > st().back[h] ? backIn : backOut, dt);
         st().drillPush[h] += (st().drillPushNeed[h] - st().drillPush[h]) * ease(drillPushEase, dt);
         st().drillDepth[h] = st().drillDepthNeed[h] < 0.f || st().drillDepth[h] < 0.f
@@ -2871,7 +2911,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // A pole weapon held as a spear: its grip is on the pole wherever the pose and a thrust put it (vr_view_weapon.cpp
     // chooseGrip), so no line is asked of it either: thrust out, the grip came near the fist (off the pole by Other
     // Hand Up) and the hand let go for the strike (lanceoffhand, his flat note 2026-11-24).
-    const bool poleGrip = st().holding >= 0 && twohand::poleWeapon(flatplay::heldIn(st().holding));
+    const bool fixedBar = barGrip(st().holding);
     // (reloadfix7: through a procedural reload, the answer as it started, flatprocreload::carryHeld: a key's tilt (a launcher's
     // reach) or the magazine out (the super nailgun's) changed it mid-reload and the stance went off or on in a frame, the gun
     // 4.4-5.7 units back or forward; on the return the free hand switched from the look's hold to the pin's grip half way.)
@@ -2882,7 +2922,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
                                        !flatplay::oneHandOnly(st().holding) &&
                                        (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
                                        (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance ||
-                                        poleGrip);
+                                        fixedBar);
     st().carryToGrip       = carryToGrip;
     st().carryWhy = st().holding < 0 ? 0
                                      : (s.grip2HValid[st().holding] ? 1 : 0) | (s.grip2HCup[st().holding] ? 2 : 0) |
@@ -2931,7 +2971,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // The grip's press, and only its press: true on the frame the empty hand arrives on the hotspot, false the frame it
     // leaves it or the weapon changes. applyHotspots' goodDistance, goodDot, the stickiness and the weapon's own
     // Two-Handed setting decide the hold from here on, exactly as they do for a controller's grip button.
-    const bool inside = gripArrival(s, st().gripOff, st().gripDot, carryToGrip && meleeCup, carryToGrip && (meleeStance || poleGrip));
+    const bool inside = gripArrival(s, st().gripOff, st().gripDot, carryToGrip && meleeCup, carryToGrip && (meleeStance || fixedBar));
     st().handGap = st().muzzleGap = 0.f;
     if (st().holding >= 0 && st().helping >= 0)
     {
@@ -3245,7 +3285,7 @@ glm::vec3 wallShotAngles(int h, const glm::vec3& angles)
 bool wallBlocksFire(int h)
 {
     // (The tilt up only: laid along a wall, turned level, it fires.)
-    return flatplay::active() && h >= 0 && h < HAND_COUNT && st().upAngle[h] > tiltBlocksFire;
+    return flatplay::active() && h >= 0 && h < HAND_COUNT && st().upAngle[h] > tiltBlocksFire && !drill::held(h);
 }
 
 bool floorFlush(int h, float* left)
@@ -3462,6 +3502,11 @@ float stanceLift(int h)
                : 0.f;
 }
 
+bool barGrip(int h)
+{
+    return flatplay::active() && h >= 0 && h < HAND_COUNT && (twohand::poleWeapon(flatplay::heldIn(h)) || drill::held(h));
+}
+
 float wallLetGo(int h)
 {
     // (Tried staying on, turned up with the gun, 2026-11-07: twohand's hold then took the gun and its hand back into the
@@ -3470,7 +3515,8 @@ float wallLetGo(int h)
     // (A pole weapon held as a spear keeps hold too (polewall, lanceoffhand's open end): its other hand is pinned on the
     // pole as drawn, the wall's tilt in it (vr_view.cpp moves it with the holding hand's drawn offsets, setupHand puts it on
     // this frame's grip), so it rides up with the pole; let go, it was left some 10 units off the tilted pole.)
-    if (h >= 0 && h < HAND_COUNT && twohand::poleWeapon(flatplay::heldIn(h)))
+    // The drill's helper stays on its bar through the idle-to-boring transition.
+    if (barGrip(h))
     {
         return 0.f;
     }
