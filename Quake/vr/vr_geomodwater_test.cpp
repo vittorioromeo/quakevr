@@ -1337,6 +1337,65 @@ QVR_DEBUG_CMD void test_f()
                     from + (ts.normal * 160.0 + across) * za::max(static_cast<double>(tr.fraction) * 0.8, 0.25),
                     ts.hit - ts.normal * 16.0 + glm::dvec3{0.0, 0.0, ts.level - ts.hit.z - 40.0});
     }
+    else if (!strcmp(phase, "lightcheck"))
+    {
+        // geoflood m2, `lightcheck [unlit]`: once the mesh holds the floods, their light against the pool's beside
+        // them (water::floodLightCheck): no vertex of a flood darker than the pool 24 units in from the rim it lies
+        // off, no step of light between two flood faces, the pool's own vertices on a rim whose wall is gone no
+        // darker either (the thin dark line: the wall's shadow in the lightmap's last luxels); unlit: a liquid with
+        // no lightmap (id's maps): nothing to read, drawn unlit as its pool.
+        const char*                 mode  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const bool                  unlit = !strcmp(mode, "unlit");
+        const water::FloodMeshStats ms    = water::floodMeshStats();
+        if (waitFor(ms.current && ms.faces > 0, 900, unlit ? "lightcheck unlit" : "lightcheck"))
+        {
+            return;
+        }
+        const water::FloodLightCheck c = water::floodLightCheck();
+        Con_Printf(
+            "geomodwater: light verts=%d unlit=%d compared=%d narrow=%d dark=%d ratio %.2f..%.2f mean %.3f "
+            "seam %.1f light %.0f..%.0f; the pool's rim where the wall went: %d vertices read %.2f of the pool "
+            "at least (mean %.3f; the lightmap there %.2f)\n",
+            c.verts,
+            c.unlit,
+            c.compared,
+            c.narrow,
+            c.dark,
+            static_cast<double>(c.ratioMin),
+            static_cast<double>(c.ratioMax),
+            static_cast<double>(c.ratioMean),
+            static_cast<double>(c.seamMax),
+            static_cast<double>(c.lightMin),
+            static_cast<double>(c.lightMax),
+            c.linePoints,
+            static_cast<double>(c.lineMin),
+            static_cast<double>(c.lineMean),
+            static_cast<double>(c.rawMin));
+        Con_Printf("geomodwater: light's most over the pool at (%.0f %.0f), the rim's least at (%.0f %.0f), the seam at (%.0f %.0f); the mesh: %d faces, built in %.2f ms on the pool, swapped in %.2f ms\n",
+                   static_cast<double>(c.ratioMaxAt[0]),
+                   static_cast<double>(c.ratioMaxAt[1]),
+                   static_cast<double>(c.lineMinAt[0]),
+                   static_cast<double>(c.lineMinAt[1]),
+                   static_cast<double>(c.seamAt[0]),
+                   static_cast<double>(c.seamAt[1]),
+                   ms.meshFaces,
+                   ms.buildMs,
+                   ms.swapMs);
+        t.check(ms.current && c.verts > 0, name, "the floods' top faces in the mesh");
+        if (unlit)
+        {
+            t.check(c.unlit == c.verts, name, "a liquid with no lightmap: its floods unlit as it is");
+        }
+        else
+        {
+            t.check(c.unlit == 0 && c.compared > 0, name, "the floods lit by the pool's lightmap, the pool beside them");
+            t.check(c.dark == 0, name, "no flood vertex darker than the pool beside it (0.85 of it, 24 in from the rim)");
+            t.check(c.seamMax < 16.f, name, "no step of light between two flood faces (under 16 of 255)");
+            t.check(c.linePoints > 0 && c.lineMin > 0.85f,
+                    name,
+                    "the pool's own rim where the wall went reads the pool's light, not the wall's shadow (over 0.85)");
+        }
+    }
     else if (!strcmp(phase, "viewat") && Cmd_Argc() > 7)
     {
         // geoflood, `viewat ex ey ez tx ty tz`: the eye there, looking at the target (the pictures' camera).

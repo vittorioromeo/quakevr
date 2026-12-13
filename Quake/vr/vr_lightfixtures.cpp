@@ -11,6 +11,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
+#include "gl_texmgr.h"
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
@@ -22,12 +23,14 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 
 #include <stdlib.h>
+#include <string.h>
 
 namespace qvr::lightfixtures
 {
@@ -40,8 +43,11 @@ struct Fixture
 {
     int                    surface{0};
     glm::dvec3             centre{0.0}, normal{0.0, 0.0, 1.0};
-    za::Vector<glm::dvec3> points;  // on its plane
-    int                    gone{0}; // (update's: its points gone now)
+    za::Vector<glm::dvec3> points;            // on its plane
+    int                    gone{0};           // (update's: its points gone now)
+    glm::dvec3             lo{0.0}, hi{0.0};  // skylight: the surface's bounds
+    int                    lights{0}, out{0}; // (update's: the lights it holds, those out)
+    bool                   dark{false};       // every one of them out: what is left of it glows no more
 };
 
 struct State
@@ -58,14 +64,116 @@ struct State
     bool                        forcedChanged{false};
     za::Vector<Off>             off;
     za::Vector<int>             near; // (present's scratch)
+    za::Vector<Dark>            dark; // skylight: the fixtures all of whose lights are out
 };
 State state; // seat-shared: the one world's (as the relight's)
 
-[[nodiscard]] bool lightTexture(const char* name)
+// skylight: a glowing world texture's twin without the glow. texture_t, then its texels, as Mod_LoadTextures lays them
+// out (vr_geomod_rock.cpp's storage). Kept for the program's life: a piece's model may hold the pointer past a reset
+// (a few kilobytes a broken lamp's texture); one is used again only for the same texture of the same loaded map.
+struct Twin
+{
+    const texture_t*   base{nullptr};
+    const gltexture_t* baseGl{nullptr};
+    za::Vector<za::U8> storage;
+};
+za::Vector<za::UniquePtr<Twin>> twins; // seat-shared: the one world's textures
+} // namespace
+
+bool lightTexture(const char* name)
 {
     return name && name[0] != '*' && q_strncasecmp(name, "sky", 3) != 0 &&
            (q_strcasestr(name, "light") || q_strcasestr(name, "lite"));
 }
+
+const za::Vector<Dark>& dark()
+{
+    return state.dark;
+}
+
+bool onDark(const za::Vector<Dark>& dark, const glm::dvec3& p, const glm::dvec3& n)
+{
+    for (const Dark& d : dark)
+    {
+        if (glm::dot(d.normal, n) > 0.99 && za::abs(glm::dot(d.normal, p) - d.dist) < 1.0 &&
+            glm::all(glm::greaterThan(p, d.lo - 1.0)) && glm::all(glm::lessThan(p, d.hi + 1.0)))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+texture_t* unlitTwin(texture_t* t)
+{
+    if (!t || !t->gltexture || t->width == 0 || t->height == 0)
+    {
+        return nullptr;
+    }
+    const bool inAlpha = (t->gltexture->flags & TEXPREF_ALPHABRIGHT) != 0;
+    if (!inAlpha && !t->fullbright)
+    {
+        return nullptr; // (no glow to take away)
+    }
+    Twin* twin = nullptr;
+    for (const za::UniquePtr<Twin>& k : twins)
+    {
+        if (k->base == t && k->baseGl == t->gltexture &&
+            !q_strcasecmp(reinterpret_cast<const texture_t*>(k->storage.data())->name, t->name))
+        {
+            twin = k.get();
+        }
+    }
+    if (!twin)
+    {
+        // (the texels: the first mip's, as the bedrock's built-in has them; the twin is uploaded from the map's own,
+        // below)
+        const za::SizeT texels = static_cast<za::SizeT>(t->width) * t->height;
+        twins.pushBack(za::makeUnique<Twin>());
+        twin         = twins.back().get();
+        twin->base   = t;
+        twin->baseGl = t->gltexture;
+        twin->storage.resize(sizeof(texture_t) + texels);
+        texture_t* made = reinterpret_cast<texture_t*>(twin->storage.data());
+        *made           = *t;
+        memcpy(made + 1, t + 1, texels);
+        made->anim_total      = 0;
+        made->anim_next       = nullptr;
+        made->alternate_anims = nullptr;
+        made->fullbright      = nullptr;
+        made->extluma         = false;
+        made->surface         = t->surface ? t->surface : t; // (its normal map, heights and detail: the lamp's)
+    }
+    texture_t* made = reinterpret_cast<texture_t*>(twin->storage.data());
+    if (inAlpha)
+    {
+        // (the map's texels again, every one lit: the palette's glowing colours as plain ones, dark in a dark room)
+        char name[sizeof(t->gltexture->name)];
+        q_snprintf(name, sizeof(name), "%s_unlit", t->gltexture->name);
+        gltexture_t* glt = TexMgr_FindTexture(t->gltexture->owner, name);
+        if (!glt)
+        {
+            glt = TexMgr_LoadImage(t->gltexture->owner,
+                                   name,
+                                   static_cast<int>(t->width),
+                                   static_cast<int>(t->height),
+                                   SRC_INDEXED,
+                                   reinterpret_cast<byte*>(t + 1),
+                                   t->gltexture->source_file,
+                                   t->gltexture->source_offset,
+                                   t->gltexture->flags & ~static_cast<unsigned>(TEXPREF_ALPHABRIGHT));
+        }
+        made->gltexture = glt ? glt : t->gltexture;
+    }
+    else
+    {
+        made->gltexture = t->gltexture; // (the glow was a texture of its own: left out)
+    }
+    return made;
+}
+
+namespace
+{
 
 // A fixture made of world surface `item`.
 [[nodiscard]] Fixture makeFixture(const qmodel_t& w, int item)
@@ -75,6 +183,8 @@ State state; // seat-shared: the one world's (as the relight's)
     f.surface         = item;
     const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
     f.normal          = glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side;
+    f.lo              = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
+    f.hi              = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
     za::Vector<glm::dvec3> poly;
     for (int k = 0; k < s.numedges; k++)
     {
@@ -206,6 +316,18 @@ void reset()
     state = State{};
 }
 
+bool isTwin(const texture_t* t)
+{
+    for (const za::UniquePtr<Twin>& k : twins)
+    {
+        if (reinterpret_cast<const texture_t*>(k->storage.data()) == t)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 namespace
 {
 
@@ -276,6 +398,10 @@ bool update(za::Vector<int>& changed)
     const bool   enabled = vr_geomod_lights.value != 0.f;
     const double broken  = static_cast<double>(vr_geomod_lights_broken.value);
     state.off.clear();
+    for (Fixture& f : state.fixtures)
+    {
+        f.lights = f.out = 0;
+    }
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {
         int total = 0, gone = 0;
@@ -307,6 +433,34 @@ bool update(za::Vector<int>& changed)
             brushlight::setLightOff(static_cast<int>(j), off);
             changed.pushBack(static_cast<int>(j));
         }
+        for (const int k : state.byLight[j])
+        {
+            Fixture& f = state.fixtures[static_cast<za::SizeT>(k)];
+            f.lights++;
+            f.out += off ? 1 : 0;
+        }
+    }
+    // skylight: the fixtures gone dark or lit again: what is left of each drawn without / with its glow
+    state.dark.clear();
+    za::Vector<int> turned;
+    for (za::SizeT k = 0; k < state.fixtures.size(); k++)
+    {
+        Fixture&   f    = state.fixtures[k];
+        const bool dark = f.lights > 0 && f.out == f.lights;
+        if (dark != f.dark)
+        {
+            f.dark = dark;
+            turned.pushBack(static_cast<int>(k));
+        }
+        if (dark)
+        {
+            state.dark.pushBack(Dark{f.normal, glm::dot(f.normal, f.centre), f.lo, f.hi});
+        }
+    }
+    for (const int k : turned)
+    {
+        const Fixture& f = state.fixtures[static_cast<za::SizeT>(k)];
+        (void)brushes::retexture(glm::vec3{f.lo} - 1.f, glm::vec3{f.hi} + 1.f);
     }
     return !changed.empty();
 }
@@ -394,6 +548,10 @@ void fixtures_f()
                static_cast<int>(state.byLight.size()),
                generated,
                out);
+    // skylight: the dark ones, and what is left of them drawn without glow (the pieces' faces with an unlit twin)
+    Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow\n",
+               static_cast<int>(state.dark.size()),
+               brushes::facesWith(&isTwin));
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {
         brushlight::LightView l;

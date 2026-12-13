@@ -118,6 +118,22 @@ struct FloodMeshStats
     bool   current = false;
 };
 [[nodiscard]] FloodMeshStats floodMeshStats();
+// (geoflood m2) The floods' light in the mesh in use against the pool's beside them (vr_geomodwater_test lightcheck;
+// main thread: it reads the map's lightmap samples). For each vertex of a flood's top face: the light it reads (its
+// template's lightmap, style 0, 0..255) over the pool's own light 24 units in from the nearest point of the pool's
+// rim, whatever face of the pool that is (`ratio`; `dark`: under 0.85 and 12 darker); `seamMax`: the most two flood
+// faces differ at a vertex they share; `line`: for the pool's OWN vertices on a rim whose wall is gone, the light
+// they read over the pool's that rim's depth in (the dark line left along the old rim; 1: none), `rawMin` the lightmap's luxel at
+// such a vertex over the same (the wall's shadow, no longer read); `unlit`: vertices of a liquid with no lightmap
+// (drawn unlit, as its pool); `narrow`: the pool less than 24 deep there (the reference taken nearer the rim).
+struct FloodLightCheck
+{
+    int   verts = 0, unlit = 0, compared = 0, dark = 0, narrow = 0, linePoints = 0;
+    float ratioMin = 0.f, ratioMean = 0.f, ratioMax = 0.f, seamMax = 0.f, lineMin = 0.f, lineMean = 0.f, rawMin = 0.f;
+    float lightMin = 0.f, lightMax = 0.f;                        // the floods' own light, its range
+    float ratioMaxAt[2] = {}, lineMinAt[2] = {}, seamAt[2] = {}; // where ratioMax and lineMin are (x, y)
+};
+[[nodiscard]] FloodLightCheck floodLightCheck();
 // (watercrash) The floods' build still on the pool finished and dropped, and the mesh in use left without a model: the
 // build reads the world model (its faces, its leaves), which is about to be freed (vr_progs.cpp's joinWorldReaders: a
 // level change a few frames after a crater met water freed the map under it, the crash of 2026-12-12 in seat_maps_test).

@@ -723,6 +723,9 @@ za::Vector<Item> pageDebugWebs()
         command("Cobwebs: Burn the Nearest", "vr_amb_webs_burn_nearest")
             .help("vr_amb_webs_burn_nearest: the nearest web set on fire from a corner: a glow runs across it, then it "
                   "is gone."),
+        command("Cobwebs: Burn All Near", "vr_amb_webs_burn_nearest all")
+            .help("vr_amb_webs_burn_nearest all [radius]: every web within 600 units of you set on fire at once (the "
+                  "cost runs' many webs alight)."),
         command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cut, cost."),
         command("Cobwebs: Cut Bench", "vr_amb_webs_cut_bench")
             .help("vr_amb_webs_cut_bench [n]: the cost of a blade's swing against every web (2000 strokes, undone)."),

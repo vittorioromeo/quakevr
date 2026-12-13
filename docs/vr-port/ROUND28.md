@@ -8626,6 +8626,82 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
 
+## skylight: what a holed roof lets in, measured; the lights room in the yard (branch agent/skylight, 2026-12-13)
+
+His words: "Blowing open the ceiling of a room in the destruction showcase map doesn't let the light from the sky come
+in. Is that a limitation of the destruction relighting system, or is it something that could be added without
+introducing significant overhead or complexity?" and "an enclosed somewhat dark room with light-emitting textures ...
+with a banner outside encouraging people to destroy the lights".
+
+- **s1, measured first (vrdestruct, `scratch/sky_measure.sh`: rockets into the store's and the bunker's roof from
+  inside, the floor read with `vr_brush_bake_world_info x y z 0 0 1`).** The sun does come in: its patch lies where its
+  line, 50 degrees up, meets the floor, 140 units to the south-west of the hole in a room 170 high (store 43 -> 145,
+  bunker 66 -> 168 lightmap units; light.exe's value for it is +102). No bug there. Straight under the hole nothing
+  changed (15 -> 15): the sky's soft light, ericw's dome (`_sunlight2` 260, stronger than the sun's 230), was not
+  read at all. The brief's reading of the code was right.
+- **The dome, added as light.exe makes it** (`vr_brushlight.cpp`: `makeDome`, light/entities.cc's SetupSkyDome: 65
+  suns for -sunsamples 64, each 260/65, the same angle term; `_sunlight3` too, the same code from below). In
+  `carveDelta` each sun is one more sky line: seen now and not as compiled, its share added. Fixed ways, no randomness:
+  the same light on every client, seat and load. Maps without `_sunlight2`/`_sunlight3`: no dome, not one trace more.
+- **What it gives, and why it is off (`vr_brush_bake_sky_suns` 0).** A rocket's hole in a roof 170 over the floor
+  takes up one or two of the 65 suns from below: +2 to +5 units under one hole, +5 to +8 under four, +8 to +13 under
+  nine (a hole 220 across; blue most, the dome's colour). That is what a full light.exe rebake of the same hole would
+  give for the dome: the sky is a wide, weak light, and a hole shows a few percent of it. The cost for it:
+
+  | the store's roof, rockets from inside | pool ms after 1 / 4 / 9 | traces after 9 | surfaces changed after 9 |
+  |---|---|---|---|
+  | no dome (as before) | 20 / 121 / 292 | 233k | 134 |
+  | 17 suns (16) | 53 / 302 / 789 | 456k | 752 |
+  | 37 suns (32) | 65 / 396 / 1235 | 731k | 1036 |
+  | 65 suns (64) | 116 / 740 / 1776 | 942k | 855 |
+
+  One run each, the PC shared with other workers (not --exclusive, not ABBA: the factor is 3 to 6, far over the noise;
+  the trace counts are exact). The pool's milliseconds a frame and the main thread are as before (the relight's own
+  budget holds them); what grows is the time until a blast's relight is shown, by that factor, for every blast in a
+  map with `_sunlight2` (all of ours), the lamps' and the sun's light with it. Quest: not measured (no headset time);
+  by its usual 4-5x it would be 0.5 s and more a blast. So: the answer to his question is that the sky's soft light can
+  be added and is right, but not without significant overhead, and it shows little. It ships switched off; the sun's
+  patch works as before.
+  - Tunables (dev builds): `vr_brush_bake_sky_suns` (0 off; 64 = light.exe's 65 suns), `vr_brush_bake_sky_gain` (1 =
+    right; more is brighter than a rebake would be, to try what he expected to see). Both read when a map loads.
+  - How far from right without bounce: the sun's patch (102 units over a rocket's hole, about 3600 square units)
+    thrown back by the floor gives the rest of such a room 2 to 3 units, as little as the dome. A real room with a
+    skylight looks bright because the eye adapts; the lightmap's range has no room for that.
+  - Id maps have no sun keys: their open places are lit by lamps the mapper placed, the sky gives no light. A holed
+    ceiling under sky changes only what those lamps reach. A mild default sky for them would need a colour and a
+    direction per map and would light their yards unlike the rest of the map: not worth it.
+- **What made it as cheap as it is** (it began at 300k traces a blast): only the suns a face looks at whose lines can
+  cross a box within 320 units (`sweepMeets`, a box against the face's swept bounds), each with its own boxes; the
+  compiled line traced only as far as its last box, and a line stopped by a solid that is still there costs a point
+  test, not a trace of the carved world (`firstBlock`; the sun's line uses it too, the result the same:
+  worldrelight_test's hashes); the lines made at every fourth luxel first, the luxels between only where one of them
+  changed; under 2.5 units a luxel is left as compiled (no upload, no rebake of the brushes by it).
+- **What would make it shippable:** the dome as a second, later pass of the relight (the lamps and the sun first, as
+  now; the dome when the queue is empty, its part of a surface kept apart so a later blast doesn't flicker it), and a
+  decision on the gain. Not done: it is a change to the relight's queue (`vr_worldrelight.cpp`), a task of its own.
+- **s2, the lights room** (`make_vrdestruct_map.py`, `lightsroom()`; east of the main path, south of the stream, its
+  door to the path): concrete, 192 x 112 x 110 inside, a wooden door (it casts the compiler's shadow, so the room is
+  dark with it shut). Two ceiling panels (`qd_lightpanel`, warm) and two wall strips (`qd_lightstrip`, blue), both
+  drawn by `make_vrdestruct_textures.py` (ours), each with its own light that reaches only its part (260 wait 2, 200
+  wait 2.5); a weak light by the door that no lamp owns is left to see by. Each light is 12-14 units before its own
+  lamp and more than 64 from every other one's surface (a light belongs to every glowing surface it faces within 64:
+  two panels 76 apart shared their lights). The board by the door: "LIGHTS OUT / Break the lamps in here, and watch
+  the room go dark." No path to the door: a path's slanted sides cut two slivers out of the cliffs (`--check`: 5 hits
+  of a million; without it 0).
+  - Measured (the floor by each lamp, lit -> its lamp blasted): north strip 58 -> 30, east strip 53 -> 26, panel a
+    53 -> 13, panel b 50 -> 10; the strips out leaves the floor under a panel as it was (53 -> 53); all four out: 13
+    and 10 left. One rocket each. A drill: not tried.
+  - **A lamp's rubble no longer glows** (`vr_rubble.cpp`: a chunk's skin takes the texture's fullbright texels as the
+    nearest lit colour at half brightness; every map). **Still glowing: what is left in place of a half-blasted
+    lamp** (a corner of a strip or a panel: the carved pieces draw the world's texture with its glow mask). To do: a
+    twin of the texture without the mask for the pieces of a lamp whose light is out.
+  - The lights room's door goes with the rocket at the panel beside it (an unlocked door near a blast flies to bits).
+- **Tests.** vrdestruct_test 47/0 (was 26: the lights room 14, the roof 4 with the dome on, its "stone" spot moved
+  out of the new room); worldrelight_test 21/0; lightfixtures_test 11/0 (both before the map and rubble changes, on
+  the engine change). Not run: the geomod render and save suites, modellight, mp geomodlights, seat_play, highlights,
+  relcheck, and anything on the Quest.
+- **Pictures:** `review/skylight/lightsroom.png` (outside; lit; the strips out; all out). The roof holes' pictures
+  were not made: the dome's change is under what a picture shows.
 ## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
 
 Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
@@ -8861,6 +8937,56 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
 
+## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
+
+- **s1. The sky dome's code is out of the branch** (`vr_brush_bake_sky_suns`, `_gain`, `makeDome`, the nodes, its
+  tests): `vr_brushlight.cpp` and the tunables are origin/next's again. Its patch is kept in the kit
+  (`C:/OHWorkspace/qvr-kit/scratch/skydome_2360d465f9.patch`: the engine file, the two tunables, the test's part; it
+  applies to 2360d465f9's parent state of those files) and its measurements stay in "skylight" above. The sun line's
+  trace skip (`firstBlock`) went with it: no exact hash comparison of the relit world with and without it was made, so
+  by the brief's rule it is not kept; the sun's patch is next's code.
+- **What is left of a blasted lamp no longer glows** (every map). A runtime piece's face lying on a fixture surface
+  all of whose lights are out is drawn with the texture's unlit twin (`lightfixtures::unlitTwin`: the same texels
+  uploaded without the lighting mask, so the lightmap lights all of them; a pack's separate glow texture is left out).
+  The fixture rule decides it (`vr_lightfixtures.cpp`, `update`: a fixture is dark when every light it holds is out),
+  the pieces there are made again, textures only, when a fixture goes dark or comes back (`brushes::retexture`, the
+  Paint path: no new revision, hulls, ledges and light as they were), and pieces made later on the pool take the twin
+  from the job's texture table (`TextureTable::dark`, `Item::unlit`). A lamp only chipped, its light still on, keeps
+  its glow. Derived from the boxes and pieces, as the lights' state is: a load and a remote client do the same.
+  `vr_light_fixtures` prints "N fixtures dark, M faces of the pieces left drawn without glow".
+- **The lights room with all four lamps out: 26 and 30 on the floor under the panels (was 13 and 10), 19-24 by the
+  strips, 25-34 on the walls, 9-15 in the far corners.** Two causes, both in the map (`make_vrdestruct_map.py`):
+  the left-over light was one weak lamp in a corner; and the room's lights were compiled with the compiler's corner
+  shading (-dirt), which the relight does not know, so a lamp going out took more off the edges of the room than it
+  had put there (2-6 left along the walls with the first fill light tried). Now: one light no lamp owns at the
+  middle of the south wall (26, wait 0.06: it fades slowly over the whole room), and the room's five lights carry
+  `_dirt -1`, so what a lamp gave as compiled is what the relight takes away. The lamps are a little weaker for it
+  (panels 230, strips 170): lit, the floor reads 51-63 as before; each lamp's loss is 20-25 on its part.
+- **Tests (s1):** vrdestruct_test 48/0 (the dome's three checks out, four new: the left-over light 18..30, no fixture
+  dark and no face without glow while lit, one fixture dark after the first lamp, four dark and 10 faces without glow
+  after all four); lightfixtures 11/0 (modellight in it); worldrelight 21/0; geomodrender 34/0; geomodsave 37/0;
+  seat_play 63/0; highlights 33/0; mp_geomodlights 12/0 (mp_netsafe 14/0); menu paths 0 missing; relcheck passed;
+  geomod_test 12/2 and geomodsmall 17/1 (both as on next, the brief's known ones). **Not tested:** an external
+  texture pack's lamp (its glow as a texture of its own: the twin's other branch), a lamp texture with a texture
+  tweak, the remains seen on a remote client or after a load (the mp and save suites pass but check lights, not the
+  twin), the Quest. Picture: `review/skylight/lightsroom.png` (outside; lit; the strips out; all out).
+### geoflood m2 (partly done): a flood is lit as the pool beside it
+
+The coordinator's review of m1's picture: the filled craters darker than the pool, a straight seam along the old rim.
+**Cause, shown** (`scratch/geoflood_look.sh`: the same eight craters and camera, as it is / `r_wateralpha 1` / foam
+off / waves and refraction off): the flood stayed the darker water with the water opaque, so it is not what shows
+through it (depth, the rock under it), nor foam, waves or the warp: it is its **light**. A flood's faces in the wave
+mesh take a pool face (their template) and its lightmap, the coordinates held at that face's edge (vr_water.cpp, the
+mesh's vertices); the pool's last luxels along its wall are the wall's own shadow (half in the rock), and the whole
+flood was lit by them. Now the lightmap is read `floodLightInset` (24 units, a luxel and a half) inside the template
+face's bounds: the flood is as bright as the pool beside it, in all four pictures.
+`review/geoflood/hall_flood_light_before_after.png` (left m1, right m2).
+
+**Left, not done (the budget's end):** a thin dark line still runs along the old rim: the pool's OWN face keeps its
+shadowed edge luxels there (its lightmap is the map's; whether the carve's relight reaches liquid faces was not looked
+into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
+lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
+`geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
@@ -9052,6 +9178,190 @@ the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry an
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## burncost: what burning and unlit moss and cobwebs cost, measured; the untested cases tested (branch agent/burncost, 2026-12-13)
+
+The brief: numbers for burnfire's change (96ff86a234: moss and cobwebs burn with the grass's fire) on the PC's mock
+headset and on the Quest 3, the cases burnall left untested, and vr_burnfx_test's flat failure. Code changed only where
+a number or a test asked for it. Scripts: `review/burncost/bench.sh`, `bench_rows.py`; the Quest's are in the tree's
+scratch/ (burncost_q_*.sh, .py; after questfinal's).
+
+- **Why "vr moss" and "vr cobwebs" were in no report.** `vr_profile_report` prints systems, not scopes
+  (`vr_profile_systems.cpp` `defs`: each system lists its scopes), and those two scopes were in no system's list: their
+  time was counted as their parent's, "render other". burnall's filter looked for the scope names, which the report
+  never prints. Now there are two rows, "moss" (`moss frame`: its stream, burns and cuts; `vr moss`: its draws) and
+  "cobwebs" (`cobwebs frame`: the vertices made for the view; `vr cobwebs`, `vr flies`). They are small: on the PC a
+  row under 0.005 ms is left out, and the moss's GPU time is 0.002 ms.
+- **The PC's mock headset, ThinLTO, the exclusive slot, pcprof.lock held.** A = origin/next before burnfire
+  (4aecf8455e, plus the two rows and the two debug arguments the runs use), B = this branch. vrstart's mossy ledge:
+  3900 strands and 7 webs in view; unlit for 3.5 s, then a blast's burn twice as wide (898 strands alight) and every
+  web within 1500 units set on fire (29). Three windows a run: unlit (3 s), the fire's first second, its next two.
+  - *A against A first* (four runs of A): the frame's GPU 2.65 to 2.74 ms in the unlit windows, 2.66 to 2.81 while
+    burning; the moss row 0.018 ms CPU and 0.002 GPU, the cobwebs row 0.026 and 0.001 in every run. Steady to 0.1 ms.
+  - *The swings burnall saw (2.9 to 7.9 ms) are not his game:* with nothing else running the whole frame is in one of
+    two states, held for minutes and changing between runs, the same for A and B. Slow: 4.2 ms a frame, GPU 2.68;
+    fast: 1.6 ms, GPU 1.22. In the slow one the window's swap waits 1.8 ms (0.12 in the fast one) and the last eye's
+    post-process counts 1.04 ms of GPU (0.11). All of A against A was slow; of the 16 A/B runs, 1 to 4 and 12, 13
+    were slow, the rest fast. What switches it was not found (the hidden window's present and the desktop's
+    compositor are the suspects: not proven). The rows of the moss and the webs are the same in both states. The
+    medians below keep the states apart. (Also: a script's `wait` is 1/72 s in real-time runs whatever the frame
+    rate; burnall's bench scaled its waits by the frame time, so its "burn" windows came seconds late.)
+  - *A/B, ABBA four times, 8 runs a side, medians (least..most), ms a frame:*
+
+| window | state | runs A, B | frame GPU A | frame GPU B | CPU busy A | CPU busy B | moss CPU A / B | moss GPU | cobwebs CPU A / B | cobwebs GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| unlit | fast | 4, 6 | 1.292 (1.211..1.314) | 1.216 (1.213..1.591) | 1.526 | 1.537 | 0.017 / 0.015 | 0.002 | 0.025 / 0.026 | 0.001 |
+| unlit | slow | 4, 2 | 2.676 (2.579..2.689) | 2.697 (2.678..2.717) | 2.539 | 2.314 | 0.019 / 0.017 | 0.002 | 0.028 / 0.026 | 0.001 |
+| fire, first second | fast | 4, 5 | 1.282 (1.201..1.304) | 1.210 (1.209..1.221) | 1.454 | 1.453 | 0.015 / 0.015 | 0.002 | 0.023 / 0.027 | 0.001 |
+| fire, first second | slow | 4, 3 | 2.650 (2.618..2.704) | 2.682 (2.670..2.715) | 2.447 | 2.271 | 0.018 / 0.017 | 0.002 | 0.026 / 0.029 | 0.001 |
+| fire, next two | fast | 4, 5 | 1.284 (1.206..1.305) | 1.206 (1.202..1.216) | 1.438 | 1.432 | 0.015 / 0.015 | 0.001 | 0.011 / 0.016 | 0.001 |
+| fire, next two | slow | 4, 3 | 2.585 (2.208..2.702) | 2.675 (2.660..2.792) | 2.476 | 2.294 | 0.019 / 0.017 | 0.002 | 0.014 / 0.018 | 0.001 |
+
+  - *Read:* unlit moss and webs cost the same before and after (the new vertex float and the shader's branch: nothing
+    seen, rows equal to 0.002 ms). Alight: the moss's rows do not move; the webs' CPU is 0.003 to 0.005 ms more (the
+    fire's vertices; and a web now takes about a second to burn away where it took 0.6 s plus a fade, so it is still
+    drawn in the last window). The frame's GPU differs between A and B by less than either's own range, with the sign
+    turning between the two states: no cost shown. Not cross-checked: the moss's 0.002 ms GPU row against a second
+    way of timing it.
+- **The Quest 3** (this branch's release APK at the merge, md5 b2a5cce9; the headset lying still, proximity forced
+  for the session and given back; dynres off and the eyes' scale fixed at 0.6 so the windows compare; the Quest's own
+  Low moss and webs: 9081 strands on vrstart, 23 webs, 8 in view; the same ledge, the view 10 degrees down at yaw
+  135). One build only: no "before burnfire" APK was made, so this is what moss and webs cost there now, unlit and
+  alight, not a before/after.
+  - *Unlit against off* (vr_moss 0, vr_amb_webs 0), interleaved in each launch, 12 windows of 3 s a side, twice (six
+    launches): 72.0 fps and no missed refresh in all. CPU busy 7.39 against 7.30 ms and 7.45 against 7.23: unlit moss
+    and webs cost 0.1 to 0.2 ms of CPU there (the moss row 0.107, the webs' 0.147 against 0.104 with the webs off:
+    the flies stay). The frame's GPU 10.54 (10.14..10.84) against 10.51 (10.28..10.81), and 10.44 against 10.34: not
+    told apart.
+  - *Alight* (1078 strands by a blast three times as wide, 20 webs), three launches: 72.0 fps, no missed refresh. The
+    first second: CPU busy 7.58 (7.36..7.84), the frame's GPU 10.43 (10.03..10.76); the next two: 7.66 (7.60..7.68)
+    and 10.67 (10.67..11.03). So a ceiling of moss and every web near burning at once costs about 0.2 to 0.3 ms of CPU
+    over unlit (the moss row 0.107 -> 0.112, the webs' 0.147 -> 0.151: the rest is the fire's smoke, embers and
+    sound) and at most 0.1 ms of GPU, inside the windows' own ranges.
+  - *A first pass is thrown away:* it took its eyeshots inside the burning windows, and an eyeshot's PNG cost about
+    90 ms (66 fps, 2 missed refreshes, 1.2 ms a frame more in "render other"): the shot's, not the fire's.
+  - *The rows' GPU times mean nothing on the Quest:* 10.2 of the frame's 10.4 ms is in "render other" whatever is
+    drawn (a tiled GPU does the work when the frame is flushed), the moss row says 0.003 ms. Only the frame's total
+    counts there.
+  - *How it looks:* review/burncost/quest_shots.jpg (the left eye: unlit, 0.3 s and 1.6 s into the fire, by night).
+    The fire is there in both eyes: fire-coloured pixels in the eyeshot's left half, left eye 38 unlit -> 271 -> 381,
+    right eye 185 -> 436 -> 406 (the right half holds the yard's own lamps, about 1800 in every shot). From the
+    ledge's distance it is small orange dotted marks along the strands, as burnall said of the moss at room distance.
+  - *Left on the headset:* this branch's APK (next 5950b077b0 plus this branch; 1.2.0-beta9) and its data
+    (quest_data_sync push after the runs: 29 files pushed, all 4825 tracked files equal to the tree, the launches themselves ran on the data that was there before); bc.cfg and the previous shipped cache (his_cache_shipped, about 170 MB) parked in /data/local/tmp/burncost_parked; proximity
+    back to normal (automation_disable); the lock released.
+- **Untested cases, now tests.**
+  - *Burning Glow 0:* `vr_moss_test` (40/0, two new checks: with the glow on a burnt strand is alight; at 0 another
+    strand is charred at once and none is alight) and `vr_amb_webs_test` (38/0, one new: at 0 a web that catches is
+    gone at once).
+  - *Splitscreen:* `vr_burnfx_seats_test` (new; `Misc/quakevr/burn_seats_test.sh`, 6/0): a local coop game on
+    vrstart, seat 2 joined by a pad, both seats on the mossy ledge. Unlit both views draw the moss (3904 strands each)
+    and the webs (1008 vertices each), nothing alight; alight, both views draw the same burning moss on one frame, the
+    webs' vertices alight in both (1008 and 1008), by one clock (the moss's and the webs' cl.time equal in both
+    seats). The moss and the webs record each seat's view's last draw for it (`ambmoss::seatDraw`,
+    `ambwebs::seatDraw`). The two seats stand on one spot: a seat looking from elsewhere is not tested.
+  - *A remote player:* `mp_mossfire` (new, beside mp_grassfire, 11/0; mp_netsafe 14/0): A (headset) and B (flat) at
+    vrstart's spawn, an explosion from the world under the moss by them, then one at a web 110 units north. Both
+    machines burn the same 105 strands, as much, touched at the same points (the count and a sum of places, shares and
+    touched points: `vr_moss_fire_info`), the front takes 0.76 s across them on both, they are alight on both; the
+    same 6 webs burn, their fires begun at the same points (`vr_amb_webs_fire_info`). The players are not moved: a
+    remote player's `setpos` is not taken on vrstart (the harness's put_at never arrives; not looked into). The first
+    version of the test failed twice by its own reads (the "alight" read before the front reached a strand; the webs
+    counted before the moss's blast, which sets a web on fire too): fixed in the test.
+  - *Both eyes alike:* on the Quest's eyeshots, the fire's pixels counted in each eye (the Quest paragraph). Not
+    compared on the PC's mock headset beyond burnall's stereo strips.
+- **vr_burnfx_test flat 22/1 ("a torch let go lies alight 9.0 s"): the test's.** The test let the torch go the
+  headset's way (`-grabright`, the mock grip released). On the flat screen that does nothing: the torch was taken by
+  the test's own grip (`vr_test_walltorch_shot 24`), flat's grab key (impulse 96) says "nothing grabbable" with it in
+  the hand, and it stayed held, alight, until the check gave up at 9 s. A flat player lets go with the Drop key
+  (impulse 47, `VR_Forcegrab_FlatDrop`): the test now does that on the flat screen. Flat 23/0, -glescompat 23/0, VR
+  23/0. The game was right: let go, the torch dies in 6 s on both. (torchrope t1's "23/0 flat" was not checked on
+  its own commit here.)
+- **Debug.** `vr_amb_webs_burn_nearest all [radius]` (Debug > "Cobwebs: Burn All Near"), `vr_moss_fire_info`,
+  `vr_amb_webs_fire_info` (console only: the multiplayer test's readouts).
+- **Not done.** The moss at room distance (thin dotted lines): not looked at, left as it is. The Quest before
+  burnfire (one APK only: with and without moss and webs, and alight, on the build of now). The old test files on
+  the headset under /data/local/tmp are listed, not removed (the workers' rule: nothing is deleted): revquest_parked
+  399 MB, questfinal 202 MB, questfinal_parked 170 MB; left alone as not ours: sq.apk, mbf-agent, q2_shot.png,
+  simpleperf, mbf, sidequest-game-profiles-v1. HDR on an HDR screen.
+- **Tests** (after the merge of origin/next 5950b077b0): vr_burnfx_test 23/0 (VR), 23/0 (flat; -glescompat 23/0 before
+  the merge), vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0, vr_burnfx_seats_test 6/0,
+  mp_mossfire 11/0, mp_grassfire 10/0. Not run: the full suites, relcheck, settings_page_test (one Debug row added).
+## geoflood m2: a flooded crater and its pool lit as one surface, no dark line at the old rim (branch agent/geoflood, 2026-12-13)
+
+Second pass of "geoflood m2 (partly done)" above (brief_geoflood2.md). Measured first with a new check,
+`vr_geomodwater_test lightcheck` (`water::floodLightCheck`, main thread: it reads the map's lightmap samples at the
+luxels the wave mesh's vertices read): each flood vertex's light over the pool's own light 24 units in from the nearest
+point of the pool's rim, the most two flood faces differ at a vertex they share, and what the pool's OWN vertices read
+on a rim whose wall is gone. On the hall's eight craters, before this pass: floods 0.87..1.00 of the pool, **a step of
+27 of 255 between two floods**, and the pool's rim luxels where the wall went **0.57 of the pool** (the thin dark line).
+
+**Causes and fixes (vr_water.cpp, the mesh's build on the pool: no light is computed, the vertices read other luxels):**
+
+- **The dark line** is the pool's own lightmap: Quake's luxels sit on a 16 unit grid, the last row lies on the pool's
+  edge, half in the wall: its value is the wall's shadow (0.49..0.58 of the pool in these maps), drawn fading in over
+  the first 16 units. With the wall carved away the pool's own vertices along that stretch of rim now read their
+  lightmap the inset's depth in, as the floods do (`lightPoint`, `LightRim`: the parts of a map's level face's edges no
+  other face of the MAP's continues past, `gone` where a flood's face continues past one now; found in `findRims`'
+  own sampling). A rim whose wall stands keeps its shadow; a vertex along a gone rim moves in from every rim it lies
+  along, so a flood's vertex and the pool's at one place read the same point.
+- **The inset from interior edges.** m2's first pass moved a flood's reading 24 in from every side of its template
+  face's bounds, also from a side where the pool simply goes on in another face. Two floods off two faces of one pool
+  then read points 48 apart at the vertex they shared. Now the inset is taken from the template's compiled rims only.
+- **A narrow face** (the hall's pool is cut by its steps into strips 24 wide): the inset was held to half the face's
+  width, still in the shadow's gradient (the step of 27 was there). Now: the inset, the face's width if it is narrower
+  (its far edge's luxels are lit where the pool goes on), half the width only if the far edge is a rim too (a trough).
+- **A flood across two faces of the pool** took one face's lightmap held at its corner. A flood's polygon is now cut
+  along the lines the pool's lit faces within 192 units end at (16 lines at most), each piece's template the face its
+  middle is nearest. A liquid with no lightmap (id's maps) is never cut and reads nothing: it is drawn unlit, as its pool.
+
+**After:** the hall: floods 1.00..1.00 of the pool, steps 0.0, the pool's rim where the wall went reads 1.00 (the
+lightmap there still 0.58: no longer read). vrgeomodwater's new pools (make_vrgeomodwater_map.py: a trough 40 wide; a
+pool lit by a low light over one end, light 39..103 along it): floods 0.97..1.88 (brighter only at the lit end's corner,
+where the reference is the standing wall's shadow), steps 0.0, rim 0.97. e1m1's slime and e1m7's lava: no lightmap, 71
+and 68 vertices unlit as their pools. **Stereo, gles:** from above with the water opaque and still, the strip from the
+pool over the old rim into the flood reads 252 248 251 252 at the rim (the 248 is the crosshair) where m2's first pass
+read 246 247 243 250 (the picture clips, so the dip shows small); the same strip under
+`QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1` differs by 1 of 255 at most; the mock headset's two eyes (`vr_eyeshot`)
+differ by 1 at most over their middle strip, but that view was not aimed at the flood (`viewat` moves the flat camera
+only): the light is the mesh's, one for both eyes. The hall's water clips to white in these pictures (`gl_overbright 0`
+and `gamma` change nothing on it), which is why the numbers are read from the lightmap and not from pixels.
+`review/geoflood/hall_rim_line_before_after.jpg` (left m2's first pass, right now; his angle, the water as he sees it).
+
+**The carve's relight and liquid faces (asked): it does not reach them, and was not joined.** vr_worldrelight.cpp
+(queueing, line 214) and `brushlight::carveDelta` (vr_brushlight.cpp 2248) both leave out SURF_DRAWTURB; dropping the
+two tests would let lit liquid faces in (their lightmap rectangles are in the same atlas the wave mesh reads). Not
+done, and not measured: the relight adds the map's lights' direct light through the carved world less the same through
+the compiled world, at a luxel point moved into the polygon; the rim luxel's darkness looks like the compiler's
+samples lying in the wall (the row is exactly on the edge), which that difference would not see -- **unproven, no run
+was made with liquid faces in the relight**. The line is gone without it, at no relight cost; light falling through a
+blasted wall onto water is what joining the relight would add, and its cost (a pool's faces are up to 15x15 luxels
+each, every one near a carve) is the thing to measure then. vr_brushlight.cpp is untouched.
+
+**Many craters elsewhere:** `mp_test.py geomodflood` (new, in the suite): a listen host cuts the hall's eight craters,
+`wet` after each; remote B's floods are the host's after 1, 4 and 8 (cells 66, 218, 451, the same hash), a late joiner
+C's too: 19/0. Splitscreen (`seat_join 1`, the hall's eight craters): wet after every carve, lightcheck 5/0, one flood
+of 451 cells; the second seat's own view was not aimed at the pool (not pictured, not swum). Lava once (e1m7, `blast
+lava 2`): the crater is lava, it is drawn in the mesh, he swims and it hurts (blast 4/0, settle 5/0, meshcheck 7/0,
+swimcheck 1/0, hurtcheck 1/0). **A lip opened later** (`scratch/gf2_lipshots.sh`, e1m1, protection off; rule
+unchanged): a crater in the pool's wall under the surface floods (48 cells); bored on through to the lower room, whose
+lip is 97 under the surface and under the tunnel, the whole joined space empties (0 cells, 1 spill): the pool's water
+stands at the tunnel's mouth, the tunnel dry. `review/geoflood/lip_opened_later.jpg`: through the surface before and
+after, and from inside the dry tunnel towards the pool.
+
+**Cost: not measured.** The work added is in the mesh's build on the pool (the rims' sampling looks on past a flood's
+face for one of the map's; a pass over a face's rims per vertex of the faces that have any; the cuts' extra faces: the
+hall's eight craters make 357 flood vertices as before, vrgeomodwater's nine 339 for 317), nothing on the main thread
+but the check itself. lightcheck now prints the mesh's faces and its build and swap times, but the kit's line filter
+cut that tail off in every run made, so no number is claimed; the floods' own job was 1.7-2.6 ms as before.
+
+**Tests (after merging origin/next 5950b077b0):** geomodwater_test.sh 21/0 (lightcheck in it: the hall before the
+save and loaded, vrgeomodwater's pools, e1m1 unlit; one earlier run 20/1 on "the main thread's cost 0.579 ms (at most
+0.5)", a timing check, while other runs were going: not seen again), vrdestruct 29/0, geomodx 26/0, geomodsave 37/0,
+water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_geomodflood 19/0, relcheck passed
+(release-check and release-check-tests). **Not tested:** the Quest; liquid faces in the relight; a lit lava or slime
+pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
+a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.
 
 ## pvphits: a swing that dealt nothing when the frames came unevenly (branch agent/pvphits, 2026-12-13)
 
