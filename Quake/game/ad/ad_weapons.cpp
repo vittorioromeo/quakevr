@@ -1,6 +1,7 @@
 // ad_weapons.cpp -- the game code of QuakeC's ad/ad_weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_client.h"
@@ -788,15 +789,16 @@ void ad_W_FireSpikes (float, float ad_ox)
 	QSETF (G->self, fld::punchangle_x, 505709, -2.0f);
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
+	const float nailSpeed = G->VR_DUMMY_HEALTH_ * projectile::nailScale;
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYSPIKE);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		ad_dir = qc::aim (G->self, G->VR_DUMMY_HEALTH_);
+		ad_dir = qc::aim (G->self, nailSpeed);
 		// else ad_dir = normalize(v_forward * ad_SPEED_PLAYSPIKE);
 	}
 	else
 	{
-		ad_dir = qbi::normalize (G->v_forward * G->VR_DUMMY_HEALTH_);
+		ad_dir = qbi::normalize (G->v_forward * nailSpeed);
 		// if (self.ammo_nails > 1 && self.weapon == ad_IT_SUPER_NAILGUN) {
 	}
 	t0 = self->ammo_nails > 1.0f;
@@ -815,7 +817,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 		// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
 		ad_org = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 		// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SNG, ad_SPEED_PLAYSPIKE);
-		qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_SNG, G->VR_DUMMY_HEALTH_);
+		qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_SNG, nailSpeed);
 		// };
 		return;
 	}
@@ -828,7 +830,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
 	ad_org = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_NG, ad_SPEED_PLAYSPIKE);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_NG, G->VR_DUMMY_HEALTH_);
+	qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_NG, nailSpeed);
 	// };
 }
 

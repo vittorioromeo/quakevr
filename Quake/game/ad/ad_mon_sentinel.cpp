@@ -1,6 +1,7 @@
 // ad_mon_sentinel.cpp -- the game code of QuakeC's ad/ad_mon_sentinel.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -253,7 +254,7 @@ void ad_sent_attack (Ent self)
 				qc::sound (self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 				// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 			}
-			qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
+			qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_MONNG, self->ad_attack_speed * projectile::nailScale);
 			// };
 			return;
 		}

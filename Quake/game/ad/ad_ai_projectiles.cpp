@@ -1,6 +1,7 @@
 // ad_ai_projectiles.cpp -- the game code of QuakeC's ad/ad_ai_projectiles.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -1449,7 +1450,11 @@ void ad_Touch_Projectile ()
 				ad_tself = G->self.ofs ();
 				G->self = G->other;
 				// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_REFNG, ad_SPEED_REFLECTION);
-				qc::ad_launch_projectile (game::self (), ad_org, ad_dir, G->ad_CT_PROJ_REFNG, G->VR_TRAILER_CLEAN_RADIUS_);
+				qc::ad_launch_projectile (game::self (),
+				                          ad_org,
+				                          ad_dir,
+				                          G->ad_CT_PROJ_REFNG,
+				                          G->VR_TRAILER_CLEAN_RADIUS_ * projectile::nailScale);
 				// self = ad_tself;
 				G->self = Ent (ad_tself);
 			}

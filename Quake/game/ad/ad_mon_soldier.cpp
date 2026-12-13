@@ -1,6 +1,7 @@
 // ad_mon_soldier.cpp -- the game code of QuakeC's ad/ad_mon_soldier.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_mon_soldier.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -1169,7 +1170,7 @@ void ad_army_plasma_fire (Ent self)
 	// ad_vec = normalize(self.enemy.origin - self.origin);
 	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONARMYPLASMA, ad_SPEED_PLASMA);
-	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONARMYPLASMA, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONARMYPLASMA, projectile::rifleSpeed);
 	// };
 }
 

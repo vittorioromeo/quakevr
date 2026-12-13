@@ -10686,8 +10686,8 @@ QVR_SLIDER(vr_ad_pellet_speed,
            0.05f,
            "x%.2f",
            ext(0.1f, 10.f),
-           "How fast your pellets fly, times Arcane Dimensions' (the shotgun 2000, the super shotgun 1500 units a "
-           "second): faster is nearer hitscan.")
+           "Multiplies the speed of your Arcane Dimensions pellets. The shotgun fires at 3510 units per second "
+           "and the super shotgun at 2632.5 before spread and speed variation.")
 QVR_SLIDER(vr_ad_enemy_pellet_speed,
            "Enemy Pellet Speed",
            0.25f,

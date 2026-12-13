@@ -3283,11 +3283,11 @@ QVR_CVAR(vr_flare_burn, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: a flare s
 // The nail pistol (QC vr_nailpistol.qc; Combat > Weapon Damage > Nail Pistol): one-handed, semi-automatic (a shot a pull
 // of the trigger), a magazine in its grip fed from your nails (immersive reloading: ejected, a new one from the pouch,
 // slapped in), fast precise nails.
-QVR_CVAR(vr_nailpistol_speed, "3530", CVAR_ARCHIVE | QVR_RULE)    // its nails' speed, units a second (the nailgun's vr_nail_speed), plus the hand's (2600 until round 23, 3070 until 2026-11-11: 15% faster again)
+QVR_CVAR(vr_nailpistol_speed, "4765.5", CVAR_ARCHIVE | QVR_RULE)    // its nails' speed, units a second (the nailgun's vr_nail_speed), plus the hand's (3530 x 1.35)
 // The nailgun's and the super nailgun's nails (QC launch_spike, launch_lava_spike), the player's and every monster's
 // that fires them (armed grunts, Scourges, Gremlins): units a second, plus the hand's. Quake's 1000; Quake VR's 1750
-// until round 23 ("15-20%" faster: 2065), 15% more on 2026-11-11 (2375). Not a trap's (500) nor Arcane Dimensions' monsters' (AD's own speeds).
-QVR_CVAR(vr_nail_speed, "2375", CVAR_ARCHIVE | QVR_RULE)
+// until round 23 ("15-20%" faster: 2065), 15% more on 2026-11-11 (2375), then 35% more. AD monsters use their own skill-based speeds.
+QVR_CVAR(vr_nail_speed, "3206.25", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_nailpistol_cooldown, "0.12", CVAR_ARCHIVE | QVR_RULE) // s at least from a shot to the next (each a new pull)
 QVR_CVAR(vr_nailpistol_spread, "0.25", CVAR_ARCHIVE | QVR_RULE)   // degrees its nails stray at most from its aim
 QVR_CVAR(vr_nailpistol_mag_pull, "0", CVAR_ARCHIVE | QVR_PREF)   // 1: its magazine pulls off by hand as the other guns' (vr_reload_pull_*); 0: only its eject button lets it out (his note 2026-10-29)
@@ -5115,7 +5115,7 @@ QVR_CVAR(vr_ad_mounted, "0", CVAR_ROM) // AD's data is on the search path for th
 QVR_CVAR(vr_ad_projectiles, "0", CVAR_ARCHIVE | QVR_RULE)    // whose rules for shotguns and monster projectiles: 0 Auto (AD's in AD maps, Quake's elsewhere), 1 Vanilla everywhere (hitscan shotguns, Quake's missile speeds), 2 AD's wherever its data is mounted (projectile pellets, the vanilla monsters' missiles at AD's speeds by skill). AD's own monsters always use AD's
 QVR_CVAR(vr_ad_pellet_spread, "1", CVAR_ARCHIVE | QVR_RULE)  // AD's projectile pellets: their spread, times this (AD's: shotgun 0.04, super shotgun 0.14 x 0.08)
 QVR_CVAR(vr_ad_enemy_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE) // AD monster shotgun speed multiplier; independent of the player
-QVR_CVAR(vr_ad_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE)   // their speed, times this (AD's: the player's shotgun 2000, super shotgun 1500; monsters' 800 + 150 a skill level; all x1.3 since backlog1122d)
+QVR_CVAR(vr_ad_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE)   // their speed, times this (AD's: the player's shotgun 2000, super shotgun 1500; monsters' 800 + 150 a skill level; all x1.755)
 QVR_CVAR(vr_ad_pellet_damage, "1", CVAR_ARCHIVE | QVR_RULE)  // their damage, times this (AD's: 4 a pellet; the Weapon Damage settings apply too)
 QVR_CVAR(vr_ad_ammo_models, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: 0 original ammo boxes, 1 AD models in AD maps, 2 everywhere; applies to newly spawned boxes
 QVR_CVAR(vr_ad_resistance, "2", CVAR_ARCHIVE | QVR_RULE) // AD support: 0 off, 1 AD maps, 2 any map; only entities with resistance keys are affected

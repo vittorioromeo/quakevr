@@ -2015,8 +2015,8 @@ Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel,
 	bi::setsize (Ent (newmis), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(newmis, org);
 	bi::setorigin (Ent (newmis), org);
-	// newmis.speed = 1750;
-	Ent (newmis).set (&qfields::speed, 1750.0f);
+	// The cannon also uses this speed on ricochets.
+	Ent (newmis).set (&qfields::speed, 2100.0f);
 	// newmis.dmg = VR_LaserBoltDamage(FALSE);
 	Ent (newmis).set (&qfields::dmg, qc::VR_LaserBoltDamage (self, G->cVR_OffHand));
 	// newmis.velocity = vec * newmis.speed + extraVel;
