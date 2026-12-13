@@ -900,7 +900,8 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     {
         chestShare(s.ent, *rig, spec, t, posed); // (the natural arm solve's: a two-handed hold's chest share, rigauto1)
     }
-    t.aimHold              = s.cur.shield; // (shielding: its gun hand's aim kept past its wrist's comfort, dazzle6)
+    t.aimHold = s.cur.shield; // (shielding: its gun hand's aim kept past its wrist's comfort, dazzle6)
+    t.strike  = (s.flags & apBody) && !(s.flags & apFixed); // (a blow's goals followed as they come: no jump ease)
     agarms::Placed& placed = w.placed;
     placed                 = agarms::Placed{};
     // (vr_agarms_lod: far ones' last solve reused between their turns; exact while reacting to a hit or the studios'
@@ -1100,6 +1101,8 @@ void relinkSkinnedEnd(SkinWork& w)
         a.why[4] = placed.wrist[0];
         a.why[5] = static_cast<float>(placed.poleWhy[0]);
         a.why[6] = static_cast<float>(placed.skinRetry[0]);
+        a.why[7] = placed.easing[0];
+        a.prop   = s.prop;
         meleeaudit::arms(a);
     }
 }
