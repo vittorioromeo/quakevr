@@ -583,7 +583,10 @@ GLuint sceneDistances(bool translucent)
 // surface's (the swells are in LiquidWaves' normal): the faces only move on screen and in depth.
 
 constexpr float kPinDistance = 32.f;
-constexpr float kFadeEnd     = 1024.f; // gl_shaders.h, LiquidDisplace
+// (geoflood m2) A flood's light: its template face's lightmap this far inside that face's bounds (a luxel and a half
+// at Quake's 16 units: past the wall's shadow at the pool's edge).
+constexpr float floodLightInset = 24.f;
+constexpr float kFadeEnd        = 1024.f; // gl_shaders.h, LiquidDisplace
 constexpr float kMaxSwell = 64.f; // the most the swells rise or sink (vr_water_geo_amplitude up to 24, lava 1.3 times), and the ripples (kMaxRipple)
 constexpr za::SizeT kMaxCells = 2u << 20; // grid cells in a map at most (the cell grows past it)
 
@@ -1527,10 +1530,22 @@ void makeFaces(MeshBuild& b)
                 fm.verts.pushBack(affine.at(p, !f.level ? 0.f : f.submerged ? -1.f : pinAt(b, f.group, p)));
                 if (f.tmpl >= 0)
                 {
-                    // (a flood's: its template's lightmap held at that face's edge, not read past its block)
+                    // (a flood's: its template's lightmap, not read past its block. geoflood m2: read floodLightInset
+                    // inside that face's bounds, not at its edge: the pool's last luxels along its wall are the
+                    // wall's shadow (half in the rock), and a flood lit by them was a darker water than the pool
+                    // beside it, with a straight seam at the old rim -- the same with the water opaque, so no
+                    // matter of what shows through.)
+                    const SrcFace& t = faces[static_cast<za::SizeT>(f.tmpl)];
+                    glm::vec3      q = p;
                     for (int a = 0; a < 2; a++)
                     {
-                        fm.verts.back().st[2 + a] = za::clamp(fm.verts.back().st[2 + a], f.lmLo[a], f.lmHi[a]);
+                        const float lo = t.mins[a] + floodLightInset, hi = t.maxs[a] - floodLightInset;
+                        q[a] = lo <= hi ? za::clamp(p[a], lo, hi) : (t.mins[a] + t.maxs[a]) * 0.5f;
+                    }
+                    const auto lit = affine.at(q, 0.f);
+                    for (int a = 0; a < 2; a++)
+                    {
+                        fm.verts.back().st[2 + a] = za::clamp(lit.st[2 + a], f.lmLo[a], f.lmHi[a]);
                     }
                 }
                 index.emplace(key, v);

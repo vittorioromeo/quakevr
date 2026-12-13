@@ -8860,3 +8860,21 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 (relcheck: this tree has no release-check build trees and C: was nearly full); the drawn surface is judged from the
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
+
+### geoflood m2 (partly done): a flood is lit as the pool beside it
+
+The coordinator's review of m1's picture: the filled craters darker than the pool, a straight seam along the old rim.
+**Cause, shown** (`scratch/geoflood_look.sh`: the same eight craters and camera, as it is / `r_wateralpha 1` / foam
+off / waves and refraction off): the flood stayed the darker water with the water opaque, so it is not what shows
+through it (depth, the rock under it), nor foam, waves or the warp: it is its **light**. A flood's faces in the wave
+mesh take a pool face (their template) and its lightmap, the coordinates held at that face's edge (vr_water.cpp, the
+mesh's vertices); the pool's last luxels along its wall are the wall's own shadow (half in the rock), and the whole
+flood was lit by them. Now the lightmap is read `floodLightInset` (24 units, a luxel and a half) inside the template
+face's bounds: the flood is as bright as the pool beside it, in all four pictures.
+`review/geoflood/hall_flood_light_before_after.png` (left m1, right m2).
+
+**Left, not done (the budget's end):** a thin dark line still runs along the old rim: the pool's OWN face keeps its
+shadowed edge luxels there (its lightmap is the map's; whether the carve's relight reaches liquid faces was not looked
+into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
+lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
+`geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
