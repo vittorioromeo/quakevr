@@ -40,6 +40,7 @@
 #include "host.h"
 #include "vr_agarms.hpp"
 #include "vr_agpose.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_render.hpp"
@@ -1791,6 +1792,7 @@ void strikeKeysTestTick()
                            static_cast<int>(ZA_STRLEN(text.cStr()))));
                 za::String dump;
                 agpose::dumpText(dump);
+                (void)agoffgrip::dumpText(dump); // (riggrip: the off hand's hotspots)
                 t.check(ZA_STRSTR(dump.cStr(), "Horizontal, in-between") != nullptr,
                         name,
                         "the dump's row names the in-between");

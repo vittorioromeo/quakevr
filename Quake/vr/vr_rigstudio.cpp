@@ -3428,10 +3428,12 @@ bool swapExternal(Snapshot& s, Snapshot& back)
         back.posesText   = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
         back.gripsText   = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
         back.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+        back.offGripText = za::String{vr_agrunt_offgrips.string ? vr_agrunt_offgrips.string : ""};
         back.what        = s.what;
         Cvar_SetQuick(&vr_agrunt_poses, s.posesText.cStr());
         Cvar_SetQuick(&vr_agrunt_grips, s.gripsText.cStr());
         Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretchText.cStr());
+        Cvar_SetQuick(&vr_agrunt_offgrips, s.offGripText.cStr());
         return true;
     }
     if (s.posesEntry)
@@ -3539,6 +3541,7 @@ void pushSetUndo(const char* what)
     s.posesText   = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
     s.gripsText   = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
     s.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+    s.offGripText = za::String{vr_agrunt_offgrips.string ? vr_agrunt_offgrips.string : ""};
     s.what        = what;
     st.undo.pushBack(ZA_MOVE(s));
     st.redo.clear();
@@ -5056,6 +5059,7 @@ void note(const posestudio::Note& n)
         st.note      = n;
         st.noteFrame = host_framecount;
         ghostNote();
+        gripFrame();
     }
     else if (st.open)
     {

@@ -322,6 +322,7 @@ struct ArmPoseMsg
     // LPos/LTurn): its grip on the right weapon moved and turned (the weapon's frame), the free hand's (its body's space).
     bool offKeyed{false};
     bool keyGun{false}; // its key's Off Hand On the Gun (the block's 32): cupped even with a pistol carried low
+    unsigned char gripNth{0}; // riggrip: its off hand's two-handed hotspot (the block's 128; 0: the first, view::secondGripAt)
     bool shield{
         false}; // the dazzle shield up (the block's 64, the engine's writer): its weapons kept out of its drawn head (headClear*)
     glm::vec3 gripPos{0.f}, gripTurn{0.f};
@@ -351,8 +352,9 @@ struct ArmPose
     int        takeSide{0};
     bool       offKeyed{false}; // the pose keys' off hand (ArmPoseMsg's; the free hand's in model space)
     bool       keyGun{false};   // its key's Off Hand On the Gun (ArmPoseMsg's; in offKeyed's padding)
-    glm::vec3  gripPos{0.f}, gripTurn{0.f}, freePos{0.f}, freeTurn{0.f};
-    float      stretch{1.f}; // its IK stretch (ArmPoseMsg's: the arms' Targets::stretch)
+    unsigned char gripNth{0}; // riggrip: its off hand's two-handed hotspot (ArmPoseMsg's; 0 the first; in the padding too)
+    glm::vec3 gripPos{0.f}, gripTurn{0.f}, freePos{0.f}, freeTurn{0.f};
+    float     stretch{1.f}; // its IK stretch (ArmPoseMsg's: the arms' Targets::stretch)
     // vr_agholds_report: as its arms were last solved (vr_agarms): its kind, its weapon's slot, its off hand's goal (0
     // free, 1 the second grip, 2 cupping the right hand, 3 its own point, 4 its own weapon), the grip held, its point
     // (the weapon's frame, units).

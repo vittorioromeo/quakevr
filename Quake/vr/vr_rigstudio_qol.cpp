@@ -287,6 +287,7 @@ struct Ghost
 struct NamedSet
 {
     za::String name, poses, grips, stretch;
+    za::String offGrips; // (riggrip: vr_agrunt_offgrips; a fifth piece, written only when not empty)
 };
 
 struct RigstudioQolTest
@@ -462,7 +463,7 @@ constexpr ClassWeapons classWeapons[] = {
     }
     if ((f >> 2) != VR_AG_CLASS_MELEE)
     {
-        return agholds::poseClass(za::min(tk, 1), code, nullptr);
+        return agholds::poseClass(tk, code, nullptr); // (the knights: the grunt's, as the game's; riggrip)
     }
     if (code == WID_CHAINSAW)
     {
@@ -472,7 +473,9 @@ constexpr ClassWeapons classWeapons[] = {
     {
         return agpose::Pole;
     }
-    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
+    // (riggrip: the knights hold as the grunt's Weapon Holds say, as in the game (agholds::hands); the enforcer's were
+    // read for them before, so a hammer the grunt's hold made one-handed had no Hammer cell for a knight)
+    return agholds::hands(tk, code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
 }
 
 // Weapon `code` held in each hand by kind `tk` makes class `klass` (two guns, or two melee weapons).
@@ -2533,7 +2536,11 @@ void readSets()
                          [&](za::StringView piece)
         {
             za::String v{piece};
-            (field == 0 ? s.name : field == 1 ? s.poses : field == 2 ? s.grips : s.stretch) = v;
+            (field == 0   ? s.name
+             : field == 1 ? s.poses
+             : field == 2 ? s.grips
+             : field == 3 ? s.stretch
+                          : s.offGrips) = v;
             field++;
         });
         if (field >= 1 && !s.name.empty())
@@ -2555,6 +2562,11 @@ void writeSets()
         text += s.grips;
         text += "\t";
         text += s.stretch;
+        if (!s.offGrips.empty())
+        {
+            text += "\t";
+            text += s.offGrips;
+        }
         text += "\n";
     }
     if (!files::writeText(setsPath(), za::StringView{text.cStr()}))
@@ -2570,10 +2582,11 @@ void saveSet(const char* name)
         readSets();
     }
     NamedSet s;
-    s.name    = za::String{name};
-    s.poses   = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
-    s.grips   = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
-    s.stretch = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+    s.name     = za::String{name};
+    s.poses    = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+    s.grips    = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
+    s.stretch  = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+    s.offGrips = za::String{vr_agrunt_offgrips.string ? vr_agrunt_offgrips.string : ""};
     for (NamedSet& o : q.sets)
     {
         if (!ZA_STRCMP(o.name.cStr(), name))
@@ -2603,6 +2616,7 @@ bool restoreSet(const char* name)
             Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
             Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
             Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+            Cvar_SetQuick(&vr_agrunt_offgrips, s.offGrips.cStr());
             say(va("snapshot \"%s\" restored (Ctrl+Z: back)", name));
             return true;
         }
