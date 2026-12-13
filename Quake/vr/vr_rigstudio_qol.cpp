@@ -3713,8 +3713,9 @@ void testTick()
             k.v[agpose::RPos].x += 30.f;
             agpose::set(t.code, k);
             q.holdSince = host_framecount;
-            t.wait      = settleFrames * 2;
-            t.phase     = 7;
+            // (rigsolve: the verdict waits for the hands to stand, the arm's ease to the new key over: longer)
+            t.wait  = settleFrames * 6;
+            t.phase = 7;
             return;
         }
         case 7:

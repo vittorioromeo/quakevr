@@ -9135,3 +9135,69 @@ the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry an
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## rigsolve2: a Problems row stays when Go opens it; the rows grouped by cause (branch agent/rigsolve, 2026-12-13)
+
+brief_rigsolve2.md. Step 1 (clear s1 for shipping) and step 2 (rows that vanish or change on Go) done but for the rows
+named below; step 3 is the grouping and the Fix button's score, no cause fixed; step 4 (Use grip N on three weapons, a
+whole VR Scan This Humanoid) was NOT done. All on a copy of his keys (`qvr-kit/scratch/his_poses_1213.cfg`, read only).
+
+- **Why a row was none on Go: four causes, each reproduced with `vr_rigstudio_qol scandump` then `gocheck`** (the
+  dump now prints the subject too where the verdicts differ: `rigqol gokey`, with `key+` / `key-` lines for the IK
+  stretch used, its most, the one asked for, the second grip's try, held, taken anew, the verdict's frames).
+  1. *Death Knight, Laser Cannon, Shove wind-up (new with s1).* The second grip is let go a little further than it is
+     taken (agarms' slack), so which pose the key was shown after decided whether the hand held. The studio's
+     humanoids now hold a key as a hand arriving with no grip would: a grip held by the slack alone
+     (`agarms::Placed::grip2Fresh` false) is let go once per hold (`agarms::secondLetGoSlack`, `dropSlackHolds`; never
+     under a drag), then stands as it settles. A drag of the off hand that ends in the slack band keeps the last key
+     that holds anew (`offTrack`). The game is unchanged.
+  2. *Death Knight, Two Melee Weapons, Diagonal wind-up (0.6 u in the scan, none on the subject) and Sword Overhead (a
+     wrist too on the subject).* The IK stretch was still on its way: the subject had been on a Dazzle Shield key, whose
+     extra stretch falls with the shield over a second (asked 1.354 against the key's own 1.05), and was judged with
+     arms longer than its own. No verdict begins while the stretch asked for or the arm's ease to it moves
+     (`judgeFeed`), and the subject is given the shield's rise and fall (96 frames, as a scan gives them:
+     `settleUntil`).
+  3. *Run rows (AD Crossbow Knight Fists Run and others, a different one each run).* A run's bob moves the hands, but
+     its reach is none for most of a bob: twelve quiet frames were "standing still, no problem" or not by where in the
+     bob the verdict began. "Standing still" now asks the hands themselves to stand (`judgeHandStill`); a moving pose
+     gets the worst of a whole bob, on both sides.
+  4. *A grip taken and let go by the bob (Knight, Chainsaw, Run).* The scan judged those frames, the subject began
+     again at each. Frames with the second grip under way are no part of a verdict, for both (`gripUnderWay`; a scan
+     stops skipping after 400 frames so it is never stuck).
+- **gocheck on his keys.** Before (this branch at bd28d8c4e5): 236 rows, 232 same, 3 vanished, 1 changed. After
+  (with origin/next 5950b077b0 merged): 241 rows, 238 same, 2 vanished, 1 changed, 0 never held. The five more rows
+  are Run keys now judged over a whole bob. Still different, NOT fixed:
+  - Enforcer, Chainsaw, Shove wind-up (in the body in the scan, none on the subject) and AD Crossbow Knight, Chainsaw,
+    Run (a wrist too in the scan): the second grip has two stable states here. Whether the off hand's try passes its
+    wrist limit depends on the arm's last solve (bend 98 held, 107 free, the limit between): held it stays held, free
+    it stays free. Not the slack; the game has it too. A fix belongs in agarms (the try solved from a neutral arm) and
+    changes drawn poses: not done.
+  - AD Crossbow Knight, Fists, Run: 0.67 u in the scan, 0.14 to 0.34 on the subject, both over a whole bob, no grip
+    involved, the elbows' poles differ (47.5 / 6.1 against 51.3 / 2.4 degrees). The pose itself differs between the
+    scan's humanoid and the subject; NOT found why.
+- **The rows by cause** (the scan's dump, `scratch/rigsolve2_causes.py`; counted per humanoid and class a key is drawn
+  on, so more than the rows): weapon hand kept out of the torso 70 (AD Crossbow Knight 67: its reach equals what the
+  torso's clearing took, 0.7 to 1.3 u, on nearly every key: small and cosmetic rows, hidden by default; the row calls it
+  "hand out of reach", which it is not: the arm is long enough); off hand past its arm at the IK stretch's most 72;
+  weapon hand past its arm at the stretch's most 50; reach with the stretch unused 26 (the AD kinds 4 and 5 only: not
+  looked into); weapon hand in the body 37, off hand 5; off hand slid back along the gun 37; wrist 24; only at a moment
+  of a moving pose 4. Rows listed: big 88 to 93, small 89, cosmetic 59, let go 61 to 79.
+- **What the Fix button does for the big rows** (`fixbig` as a preview, nothing kept): of 87 keys 69 fixed (most in
+  one round), 3 better, 8 need hand work (Knight Chainsaw Saw Thrust wind-up; Knight and Death Knight Two Melee Weapons
+  Pickup; Death Knight Sprayer Bayonet Thrust follow-through; Death Knight Spear Cast; AD Crossbow Knight Laser Cannon,
+  Spear and Axe Shove wind-up), 7 had nothing to fix on the subject (Enforcer Rifle Aim, Chainsaw Shove wind-up,
+  Shoulder Launcher Carry and Run, Laser Cannon Bayonet Thrust extension and follow-through; Death Knight Sprayer
+  Bayonet Thrust extension: far-off or two-state rows). The six big rows it has no Fix for are the far-off ones (Reset).
+- **Suggested next:** the row's text by the reach's cause ("kept out of the torso", "arm at its IK stretch's most:
+  raise it or Fix", "its shoulder's limit"), with the AD Crossbow Knight's torso clearing looked at (one cause, 67
+  measures); the second grip's try from a neutral arm; the AD kinds' reach with no stretch used; step 4.
+- **Tests** (after the merge): rigstudio solve 7/0, autofix 17/0, grip 8/0, grid 13/0, copy 24/0, classes 90/0,
+  posekeys 14/0, offmodes 20/0, offhand 5/0, strikekeys 22/0, dazzle 38/0, aim 4/0, align 58/0, typing 11/0, subjects
+  14/0; posestudio pages 30/0, pages2 33/0, pages3 26/0; agpose_split 49/0; handframe 37/0; adunshare 20/0;
+  meleetell_test.sh 4/0 (selftest 153/0, keys 7/0, the knight's swings 7/0, unarmedtell 46/0); menu paths 0 missing;
+  relcheck passed. rigstudio_qol 26/1 as first run (the live row asked for 48 frames after an edit; a verdict now waits
+  for the hands to stand: the test waits longer). Failing, whether on origin/next too is in the report: rigstudio
+  swing 2/2, stretch 4/2, strike 17/1 (the shove's length, as agrunt 84), agrunt 203 (79/2). Known: agarmor_5,
+  ragdoll_ragtest. No test named aghold exists (the holds are in the agrunt cases, handframe and adunshare).
+  **Not tested:** the VR Pose Studio by hand or a whole VR scan; the Quest; multiplayer; his own config beyond the pose
+  cvars; a drag ending in the slack band (no test drives one).
