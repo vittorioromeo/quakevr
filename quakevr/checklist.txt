@@ -32,6 +32,8 @@ Flat-screen: Rig Studio, Off-Hand Grip: on another hotspot Left Grip Place / Tur
 Flat-screen or VR: after picking another Off-Hand Grip for a humanoid and weapon in the Rig Studio, the same humanoids in a level hold that weapon the same way (other players see it too), also after loading a save. {tags:flatscreen,vr,enemies,multiplayer} {test:rigstudio_offhand_grip}
 Flat-screen or VR: In the destruction yard take a drill, run it and hold its bit on a wall: a jagged pit in the wall's own material grows and slowly turns under the bit until the wall gives and the hole takes its place; pull away half-way and the pit stays as a chipped mark like a bullet's. Weapons > Weapon Effects > Drilling Wear turns it off. {tags:flatscreen,vr,weapons} {test:vrdestruct}
 Flat-screen: In the destruction yard run the drill into the shelter's thin plank wall or its roof and keep walking into it: the wall gives after its moment as any other (it never gave when the drill was pushed right through it). {tags:flatscreen,weapons} {test:vrdestruct}
+Flat-screen or VR: Sword and axe grunts and a knight run at you from far off: their hands and blades ride the body smoothly while they run, with no steps or shaking (Debug > Tests > "Running Enemies: Arms as Before" shows the old shake for a comparison, "Arms as Shipped" puts it back) {tags:enemies,vr,flatscreen} {test:armjitter_run}
+Flat-screen or VR: A death knight, an enforcer, a grunt and AD's death guard run at you: their weapon hands stay steady on the body, no sudden hops of the hand out of the chest and back {tags:enemies,vr,flatscreen} {test:armjitter_kinds}
 
 # Session: VR
 

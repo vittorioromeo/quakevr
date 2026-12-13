@@ -1453,9 +1453,12 @@ void agPhase(edict_t* g) // VR_AGP_Phase
         edict_t* prop = AFE(g, vr_ag_prop);
         if (agHas(prop) && agClass(prop->v.weapon) == VR_AG_CLASS_MELEE && prop->v.weapon != WID_CHAINSAW)
         {
-            const AgV tl = agTargetLocal(g);
-            stance       = meleetell::stanceYaw(agSmooth(AF(g, vr_agp_rdy)), agVlen(AgV{tl.x, tl.y, 0.f})) *
-                           ACV(vr_agrunt_strike_torso) * (1.f - agMin(1.f, AF(g, vr_agk_tugw))); // (none in a tug)
+            // (meleesmooth: its distance from where it is drawn, not from its origin's ten steps a second: the stance
+            // turned in as a stair, a third of a unit of hand a step)
+            const glm::vec3 lagW = meleetell::drawnLag(g);
+            const AgV       tl   = agTargetLocal(g) - agToLocal(AgV{lagW.x, lagW.y, lagW.z});
+            stance = meleetell::stanceYaw(agSmooth(AF(g, vr_agp_rdy)), agVlen(AgV{tl.x, tl.y, 0.f})) *
+                     ACV(vr_agrunt_strike_torso) * (1.f - agMin(1.f, AF(g, vr_agk_tugw))); // (none in a tug)
         }
     }
     if (act != agPunch && act != agSwing && act != agSaw)
@@ -1567,8 +1570,16 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] AgV agTurnPose(edict_t* g, AgV posL, AgV handL) // VR_AGP_TurnPose
 {
-    const AgV piv = agFit(g, {-4.7f, 0.9f, 4.8f}); // VR_AGP_WAIST
-    const AgV o   = agFit(g, {0.f, 0.f, 0.f});
+    // (meleesmooth: the waist where the body is drawn, as posL and handL are: a stepping monster is drawn up to a step
+    // and a turn behind its origin and angles, and a turn about the waist at its origin moved the hands by the
+    // turn's share of that lag, back and forth ten times a second: 1-2 units at the stance's 8 degrees, 3 for a
+    // knight turning on the spot, more in a strike. meleetell::turnShift: by each hand's share of the anchor (a hand
+    // placed on the body itself, wr 0, has no lag in it), the shoulders' whole)
+    const glm::vec3 shift3 = meleetell::turnShift(g, glm::vec3{handL.x, handL.y, handL.z});
+    const AgV       shift{shift3.x, shift3.y, shift3.z};
+    const AgV       waist = agFit(g, {-4.7f, 0.9f, 4.8f}); // VR_AGP_WAIST
+    const AgV       pivR = waist + shift * AG(vr_agp_wr), pivL = waist + shift * AG(vr_agp_wl), piv = waist + shift;
+    const AgV       o = agFit(g, {0.f, 0.f, 0.f});
     agRow(AF(g, vr_ag_kind));
     const float arm = AG(vr_am_arm);
     const AgV   shR = AGV(vr_am_sh_r), shL = AGV(vr_am_sh_l);
@@ -1578,9 +1589,9 @@ void agPhase(edict_t* g) // VR_AGP_Phase
                            agMax(0.f,
                                  (0.85f * arm - agVlen(handL * AG(vr_agp_wl) + AGV(vr_agp_vl) - (shL + mv))) / (0.2f * arm)));
     AgV pr = posL + (agFit(g, AGV(vr_agp_drawr)) - o) * fr;
-    pr     = piv + agTurnDir(pr - piv);
+    pr     = pivR + agTurnDir(pr - pivR);
     AgV pl = handL * AG(vr_agp_wl) + AGV(vr_agp_vl) + (agFit(g, AGV(vr_agp_drawl)) - o) * fl;
-    pl     = piv + agTurnDir(pl - piv);
+    pl     = pivL + agTurnDir(pl - pivL);
     agRow(AF(g, vr_ag_kind));
     const AgV moved = handL - AGV(vr_am_anchor_at);
     float     far   = agVlen(posL - (shR + moved));

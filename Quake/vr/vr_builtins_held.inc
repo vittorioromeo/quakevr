@@ -1152,7 +1152,7 @@ void PF_agposesend()
     agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM1)));
     agpsByte(static_cast<float>(sendFl));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWr))) * 255));
-    agpsVec(glob(Bindings::agpV));
+    agpsShorts(glob(Bindings::agpV), 64); // (meleesmooth: sixty-fourths, as QC's)
     agpsLocalDir(glob(Bindings::agpFw), b);
     agpsLocalDir(glob(Bindings::agpUp), b);
     for (const int w : {Bindings::agpFw, Bindings::agpUp})
@@ -1162,7 +1162,7 @@ void PF_agposesend()
     }
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
-    agpsVec(glob(Bindings::agpVl));
+    agpsShorts(glob(Bindings::agpVl), 64);
     if (sendFl & 8) // VR_AGP_LEFTWPN
     {
         agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM2)));
