@@ -21,8 +21,11 @@
 
 #include "q_types.h"
 #include "vr_testkit.hpp"
+#include "vr_toolgun.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_agpose.hpp"
 #include "strl_fn.h"
 #include "common.h"
@@ -1301,8 +1304,343 @@ void aimLineFrame()
     alignTestTick();
 }
 
+// ---- riggrip: the off hand's two-handed hotspots (vr_agoffgrip.hpp) ----
+
+// The subject's arms solved lately (its note fresh).
+[[nodiscard]] static bool gripNoted()
+{
+    return st.noteFrame >= 0 && host_framecount - st.noteFrame <= 5 && st.note.ent == st.subject && st.subject > 0;
+}
+
+GripSpots gripSpots()
+{
+    GripSpots g;
+    const int prop = st.note.prop;
+    if (!gripNoted() || st.subjKind < 0 || prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model)
+    {
+        return g;
+    }
+    qmodel_t* gun  = cl_entities[prop].model;
+    const int code = agpose::code(st.subjKind, st.subjClass, st.pdPose, 0);
+    g.slot         = st.note.slot;
+    g.count        = za::min(4, view::secondGripCount(gun));
+    g.pick         = agoffgrip::pick(st.subjKind, g.slot);
+    g.posed        = agoffgrip::posePick(code, g.slot, g.posePick);
+    g.inEffect     = agoffgrip::inEffect(st.subjKind, g.slot, code, g.count, &g.missing);
+    glm::mat4 w;
+    g.drawn = drawnWeapon(prop, w);
+    for (int i = 0; i < g.count; i++)
+    {
+        glm::vec3 at;
+        (void)view::secondGripAt(gun, i + 1, at, g.type[i], nullptr);
+        g.at[i] = g.drawn ? glm::vec3{w * glm::vec4{at, 1.f}} : at;
+    }
+    return g;
+}
+
+void gripPick(int nth, bool own)
+{
+    const GripSpots g = gripSpots();
+    if (g.slot < 0)
+    {
+        return;
+    }
+    pushSetUndo(own ? "Off-Hand Grip (this pose)" : "Off-Hand Grip");
+    if (own)
+    {
+        agoffgrip::setPosePick(agpose::code(st.subjKind, st.subjClass, st.pdPose, 0), g.slot, nth);
+    }
+    else
+    {
+        agoffgrip::setPick(st.subjKind, g.slot, nth);
+    }
+    const GripSpots now = gripSpots();
+    say(va("off hand: grip %d of %d%s", now.inEffect, now.count, now.missing ? " (the pick is gone: Auto)" : ""));
+}
+
+namespace
+{
+// vr_rigstudio_test_grip: the subject armed with a weapon of two two-handed hotspots; see gripTestTick.
+struct GripTest
+{
+    int            phase{-1}, wait{0}, code{0}, kind{0}, key{0};
+    testkit::Tally c;
+    za::String     picks0, poses0;
+    float          d1{0.f}, d2{0.f}; // the off hand from hotspot 1 and 2 as first drawn (Auto)
+    glm::vec3      hand0{0.f};       // ... in the weapon's frame
+};
+GripTest gripTest; // seat-shared: the Rig Studio is one flat-screen window
+
+void gripCheck(const char* what, bool ok, const char* text)
+{
+    Con_Printf("rigstudio_grip: %s: %s: %s\n", what, text, ok ? "PASS" : "FAIL");
+    gripTest.c.check(ok);
+}
+
+// The off hand as solved, in the right weapon's frame, and its distance to hotspot `nth` (units; -1 none).
+[[nodiscard]] float gripHandOff(int nth, glm::vec3* inWeapon)
+{
+    const int prop = st.note.prop;
+    glm::vec3 at;
+    int       type = 0;
+    if (!gripNoted() || prop <= 0 || !view::secondGripAt(cl_entities[prop].model, nth, at, type, nullptr))
+    {
+        return -1.f;
+    }
+    const rigpose::Rigid& w    = st.note.placed.weapon[0];
+    const glm::vec3       hand = glm::inverse(w.rot) * (st.note.placed.hand[1].pos - w.pos);
+    if (inWeapon)
+    {
+        *inWeapon = hand;
+    }
+    return glm::distance(hand, at);
+}
+
+void gripTestEnd()
+{
+    GripTest& t = gripTest;
+    Cvar_SetQuick(&vr_agrunt_offgrips, t.picks0.cStr());
+    Cvar_SetQuick(&vr_agrunt_poses, t.poses0.cStr());
+    qvr::testkit::verdict("rigstudio_grip", t.c.passed, t.c.failed);
+    t.phase = -1;
+}
+
+void gripTestTick()
+{
+    GripTest& t = gripTest;
+    if (t.phase < 0)
+    {
+        return;
+    }
+    if (++t.wait > 72 * 40)
+    {
+        gripCheck("the test's step", false, va("step %d never ended", t.phase));
+        gripTestEnd();
+        return;
+    }
+    const GripSpots g      = gripSpots();
+    const bool      steady = t.wait > 150 && g.count >= 2 && st.note.placed.held2;
+    const auto      next   = [&]
+    {
+        t.phase++;
+        t.wait = 0;
+    };
+    switch (t.phase)
+    {
+        case 0: // Auto: nothing picked, the hand at the first hotspot
+            if (!steady)
+            {
+                return;
+            }
+            t.kind = st.subjKind;
+            t.key  = agpose::code(st.subjKind, st.subjClass, st.pdPose, 0);
+            t.d1   = gripHandOff(1, &t.hand0);
+            t.d2   = gripHandOff(2, nullptr);
+            gripCheck("Auto holds the first hotspot",
+                      g.inEffect == 1 && g.pick == 0 && !*vr_agrunt_offgrips.string && t.d1 < t.d2,
+                      va("%d two-handed hotspots; the off hand %.2f from the first, %.2f from the second",
+                         g.count,
+                         static_cast<double>(t.d1),
+                         static_cast<double>(t.d2)));
+            gripPick(2, false);
+            next();
+            return;
+        case 1: // the second picked: the hand there, as far from it as it was from the first; the key untouched
+        {
+            if (!steady)
+            {
+                return;
+            }
+            const float       d1 = gripHandOff(1, nullptr), d2 = gripHandOff(2, nullptr);
+            const agpose::Key k = agpose::value(t.key);
+            gripCheck("grip 2 picked: the hand on the second hotspot",
+                      g.inEffect == 2 && d2 < d1 && za::abs(d2 - t.d1) < 2.5f,
+                      va("%.2f from the second (it was %.2f from the first), %.2f from the first; saved \"%s\"",
+                         static_cast<double>(d2),
+                         static_cast<double>(t.d1),
+                         static_cast<double>(d1),
+                         vr_agrunt_offgrips.string));
+            gripCheck("the key's own grip offset kept, the second hotspot's starts at zero",
+                      !ZA_STRCMP(vr_agrunt_poses.string, t.poses0.cStr()) &&
+                          glm::length(k.v[agpose::GripPos]) < 0.001f && glm::length(k.v[agpose::GripTurn]) < 0.001f,
+                      va("the Data window reads %.2f %.2f %.2f",
+                         static_cast<double>(k.v[agpose::GripPos].x),
+                         static_cast<double>(k.v[agpose::GripPos].y),
+                         static_cast<double>(k.v[agpose::GripPos].z)));
+            // (tuned there: 2 units back along the gun; the key's text stays, the offset kept beside it)
+            agpose::Key e = k;
+            e.v[agpose::GripPos].x -= 2.f;
+            pushPoseUndo(t.key);
+            agpose::set(t.key, e);
+            (void)gripHandOff(2, &t.hand0);
+            next();
+            return;
+        }
+        case 2:
+        {
+            if (!steady)
+            {
+                return;
+            }
+            glm::vec3 hand;
+            (void)gripHandOff(2, &hand);
+            glm::vec3  kp, kt;
+            const bool kept = agoffgrip::keyGrip(t.key, g.slot, 2, kp, kt);
+            gripCheck("an edit on grip 2 is grip 2's own",
+                      kept && za::abs(kp.x + 2.f) < 0.01f && !ZA_STRCMP(vr_agrunt_poses.string, t.poses0.cStr()) &&
+                          za::abs((hand.x - t.hand0.x) + 2.f) < 0.6f,
+                      va("the hand moved %.2f along the gun (asked -2); the pose keys' text unchanged",
+                         static_cast<double>(hand.x - t.hand0.x)));
+            // (a pick the weapon does not have: Auto, said; a pose's own over the weapon's)
+            agoffgrip::setPick(t.kind, g.slot, 4);
+            const GripSpots gone = gripSpots();
+            gripCheck("a pick the weapon lacks falls back to Auto and says so",
+                      gone.missing && gone.inEffect == 1,
+                      va("pick 4 of %d: grip %d", gone.count, gone.inEffect));
+            agoffgrip::setPick(t.kind, g.slot, 2);
+            const int aim   = agpose::code(st.subjKind, st.subjClass, agpose::Aim, 0),
+                      carry = agpose::code(st.subjKind, st.subjClass, agpose::Carry, 0);
+            agoffgrip::setPosePick(aim, g.slot, 0);
+            gripCheck("a pose's own pick over the weapon's",
+                      agoffgrip::inEffect(t.kind, g.slot, aim, g.count, nullptr) == 1 &&
+                          agoffgrip::inEffect(t.kind, g.slot, carry, g.count, nullptr) == 2 &&
+                          agoffgrip::inEffect(t.kind == 0 ? 1 : 0, g.slot, carry, g.count, nullptr) == 1,
+                      "Aim: Auto of its own; Carry: the weapon's 2; another humanoid: Auto");
+            agoffgrip::setPosePick(aim, g.slot, -1);
+            undo(); // the edit
+            undo(); // the pick
+            next();
+            return;
+        }
+        case 3: // undone twice: Auto again, the hand where it was
+        {
+            if (!steady)
+            {
+                return;
+            }
+            const float d1 = gripHandOff(1, nullptr);
+            gripCheck("two undo steps: Auto again, the hand back on the first",
+                      g.inEffect == 1 && !ZA_STRCMP(vr_agrunt_offgrips.string, t.picks0.cStr()) && za::abs(d1 - t.d1) < 0.5f,
+                      va("%.2f from the first (was %.2f); saved \"%s\"",
+                         static_cast<double>(d1),
+                         static_cast<double>(t.d1),
+                         vr_agrunt_offgrips.string));
+            gripTestEnd();
+            return;
+        }
+        default:
+            gripTestEnd();
+            return;
+    }
+}
+
+// vr_rigstudio_grip [<nth, 0 Auto> | pose <nth, -1 none> | list]: the subject's off-hand grip (the Data window's row).
+void grip_f()
+{
+    const int   argc = Cmd_Argc();
+    const char* a    = argc > 1 ? Cmd_Argv(1) : "";
+    if (!st.open)
+    {
+        Con_Printf("vr_rigstudio_grip: the studio is not open\n");
+        return;
+    }
+    if (!ZA_STRCMP(a, "list"))
+    {
+        // (every weapon the humanoids hold with more than one two-handed hotspot)
+        toolgun::armed::refresh();
+        for (int i = 0; i < toolgun::armed::weaponCount(); i++)
+        {
+            const int   code = toolgun::armed::weaponCode(i);
+            const char* name = toolgun::armed::weaponModel(code);
+            qmodel_t*   m    = name && *name ? Mod_ForName(name, false) : nullptr;
+            const int   n    = m ? view::secondGripCount(m) : 0;
+            if (n >= 2)
+            {
+                Con_Printf("rigstudio grip: weapon %d %s (%s): %d two-handed hotspots\n",
+                           code,
+                           toolgun::armed::codeName(code),
+                           name,
+                           n);
+            }
+        }
+        return;
+    }
+    if (!ZA_STRCMP(a, "pose") && argc >= 3)
+    {
+        gripPick(Q_atoi(Cmd_Argv(2)), true);
+    }
+    else if (argc >= 2)
+    {
+        gripPick(Q_atoi(a), false);
+    }
+    const GripSpots g = gripSpots();
+    Con_Printf("rigstudio grip: %d two-handed hotspots, the off hand on %d (the weapon's pick %d, this pose's own %s%s); %.2f from it\n",
+               g.count,
+               g.inEffect,
+               g.pick,
+               g.posed ? va("%d", g.posePick) : "none",
+               g.missing ? "; the pick is gone: Auto" : "",
+               static_cast<double>(gripHandOff(g.inEffect, nullptr)));
+}
+
+void testGrip_f()
+{
+    if (!st.open)
+    {
+        Con_Printf("rigstudio_grip: the studio is not open (vr_rigstudio monster_vr_grunt 4)\n");
+        return;
+    }
+    // (the first weapon the subject's kind holds in two hands that has two two-handed hotspots)
+    toolgun::armed::refresh();
+    int tk = -1;
+    for (int k = 0; k < toolgun::armed::kindCount(); k++)
+    {
+        tk = !ZA_STRCMP(st.choice.spawn, toolgun::armed::kindSpawn(k)) ? k : tk;
+    }
+    int weapon = 0;
+    for (int i = 0; i < toolgun::armed::weaponCount() && weapon == 0 && tk >= 0; i++)
+    {
+        const int   code = toolgun::armed::weaponCode(i);
+        const char* name = toolgun::armed::weaponModel(code);
+        qmodel_t*   m    = name && *name && toolgun::armed::fits(tk, code) ? Mod_ForName(name, false) : nullptr;
+        glm::vec3   at;
+        int         t1 = 0, t2 = 0;
+        if (m && view::secondGripAt(m, 1, at, t1, nullptr) && view::secondGripAt(m, 2, at, t2, nullptr) && t1 == 1 &&
+            t2 == 1 && agholds::hands(za::min(tk, 1), code, nullptr) == 2)
+        {
+            weapon = code;
+        }
+    }
+    gripTest        = GripTest{};
+    gripTest.picks0 = za::String{vr_agrunt_offgrips.string};
+    gripTest.poses0 = za::String{vr_agrunt_poses.string};
+    if (weapon == 0)
+    {
+        gripCheck("a weapon with two two-handed hotspots", false, "none held by this humanoid");
+        qvr::testkit::verdict("rigstudio_grip", gripTest.c.passed, gripTest.c.failed);
+        return;
+    }
+    Cvar_SetQuick(&vr_agrunt_offgrips, "");
+    Con_Printf("rigstudio_grip: the subject armed with weapon %d (%s)\n", weapon, toolgun::armed::codeName(weapon));
+    st.choice.weapon  = weapon;
+    st.choice.weapon2 = 0;
+    respawn();
+    gripTest.phase = 0;
+}
+} // namespace
+
+void gripFrame()
+{
+    const int prop = st.note.prop;
+    qmodel_t* gun  = prop > 0 && prop < cl.num_entities ? cl_entities[prop].model : nullptr;
+    agoffgrip::setStudio(st.subjKind, st.subjClass, gun ? st.note.slot : -1, gun ? view::secondGripCount(gun) : 0);
+    gripTestTick();
+}
+
 void aimLineInit()
 {
+    Cmd_AddCommand("vr_rigstudio_grip", grip_f);
+    Cmd_AddCommand("vr_rigstudio_test_grip", testGrip_f);
     Cmd_AddCommand("vr_rigstudio_align", align_f);
     Cmd_AddCommand("vr_rigstudio_aimline", aimline_f);
     Cmd_AddCommand("vr_rigstudio_test_align", testAlign_f);
