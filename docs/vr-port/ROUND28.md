@@ -9699,3 +9699,48 @@ steps 4 and 5 not done except the scene.
   33 kg piece; menu paths, relcheck, run_baseline --targeted (its call failed: NotADirectoryError, not looked into);
   the cost ABBA; a metal and a stone door in the scene (e1m1's first door is metal: scenario geomoddoors); pictures
   (the VR mock's screenshot shows no hands; the flat run's rocket did not fire).
+
+
+## mantlegear: a flat mantle's planted elbows back on the ledge; which merges broke vr_flatmantle_test (branch agent/mantlegear, 2026-12-13)
+- **The failure** (`flatslide_test.sh` 30/3 on 470febccbe, every run): `vr_flatmantle_test` first person 37/6, third
+  person 36/3: "elbows on the ledge" at lips 80 and 96 (planted 3.2 to 4.3 over the top, 3.6 to 4.1 off their place;
+  limits 4 and 3.5) and "gear on the hips" (holsters 3.05 to 3.15, limit 3; the pouches 1.2 to 1.4 never failed).
+- **Bisected** over the first-parent merges, building each and running the test both ways. Neither is one of the
+  brief's suspects (vrfeel2, torchrope, meleesmooth: the test fails the same before all three, at 20780988e9), and
+  both are a week old (ROUND28 "flathdr3" already lists "flatslide mantle 4" as origin/next's on 12-10):
+  - **elbows: ladderpose** (8f41b2df25, 12-06 13:12); its parent caf5189731 passes 43/0 and 39/0 (elbows 1.4 over,
+    1.3 off). Its `catchUpElbow` (an elbow that would swing round its arm faster than `vr_arm_free_speed` catches up
+    over `vr_arm_catchup_time`) ran on top of the flat mantle's own elbow smoothing (mantle3,
+    `vr_flat_mantle_elbow_ease` / `_rate`, 8 times quicker for a planted elbow so it reaches the ledge) and held the
+    planted elbow 2.5 units short of its place on the top for the frames it is planted.
+  - **gear: flatholsterleg** (3de9c6e381, 12-07 14:00); its parent aa85893295 passes it (holsters 1.5).
+- **Elbows, fixed in the game** (`vr_avatar.cpp`, the arm's solve): no catch-up while the mantle's own smoothing has
+  the arm (`armEase.mantleTime`); it still notes the drawn elbow each frame, so handing back has no step. One smoother
+  an arm. Ladders, ropes, other players' arms and everything outside a flat mantle: the catch-up as before. Now 1.2
+  to 2.4 over and 0.5 to 1.6 off in first person, 1.2 to 2.6 and 0.5 to 1.7 in third (caf5189731's numbers at lip
+  80, first person: the same 1.4 and 1.3); "elbows smooth" 39.5 degrees a frame at most (limit 70).
+- **Gear: nothing leaves the hips; the test's bound** (`vr_flatmove.cpp`). Traced each frame (`vr_climb_debug 2`
+  now prints a `flatmantle: gear` line: each hip holster's offset in the drawn pelvis's axes, the pouches', the
+  body's ride). Since flatholsterleg the hips' holsters sit on the thighs (`Follower::thigh`'s `fromStanding`), and
+  a climb takes them back to the hips' own place (ropes8b, the climbing pose's weight). Three parts add up to 3.15:
+  standing, the holster is 1.4 off that place (1.25 forward, 0.45 out, 0.3 up: the standing thigh against the bind
+  pose's), so it moves that much as the climb's weight comes and goes; before the weight is up it rides the jump's
+  raised thigh (2.3 to 3.0, third person's worst, lip 96: 2.97 one run and 3.01 another against the limit of 3); and
+  in first person all the gear reads up to 1.9 further forward or back for 4 or 5 frames while the lean changes
+  fastest (the pouches' 1.4: there before flatholsterleg too, 1.42 at caf5189731; third person 0.25). The ride of
+  the view (`flatplay::bodyRide`) is under 0.5 all along: not it. The check's bound for the two hip holsters is now
+  4 (the pouches stay at 3); what it guards, the gear left 18.7 behind the body, still fails by far.
+- **Does he see it:** hardly. A third-person strip of the lip 80 mantle (a shot every 5 frames, before and after,
+  `review/mantlegear/elbows_before_after.jpg`): the tiles differ by 0.1 of 255 a pixel at most; the elbow is 2.5 units
+  nearer the ledge's top for the frames it is planted. The holsters look the same (no game change there).
+- **Tests** (merged origin/next 05054d2ce6): `flatslide_test.sh` 33/0 (was 30/3; `vr_flatmantle_test` first person
+  43/0, third person 39/0); climbhands 6/0 and flatladder 7/0 (ladderpose's own: the catch-up outside a mantle);
+  bodytrack_elbow 7/0, rope_climb 4/0, `vr_ropetrunk_test` 6/0, seat_look 19/0, relcheck passed. Before the merge, on
+  the fix alone: mantledrawn 109/0, vrmantle 36/0, climbmomentum 8/0, flush_mantle 2/0. `body_crouch_test.sh` 17/1
+  ("crouched: looking down 85 deg leaves the ammo pouch where it was", moved 5.0 and 5.6 against 2.4 and 2.5): the
+  same line and numbers on origin/next 05054d2ce6 built in this tree, not this branch's.
+- **Not tested / open:** the Quest and a real headset (the change is flat play's own arm); the other players' view of
+  a mantling flat player (their arms never had the mantle's smoothing: the catch-up as before); whether first
+  person's 1.4 to 1.9 gear lag while the lean changes fastest is drawn or only read so by the test (it samples before
+  the frame's pose; he looks up 30 degrees or more to mantle, his hips out of view); body_stairs, body_plank,
+  flat_bodyview and the other seat suites not run.
