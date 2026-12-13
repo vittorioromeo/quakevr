@@ -1222,10 +1222,6 @@ za::Vector<Item> pageDebugTests()
         command("Scene: Many Enemies Swinging at the Air", "vr_scenario swingcost_16")
             .help("Twenty-eight sword and axe carriers (grunts, knights, death knights) swinging at the air, about "
                   "half of them at any time, for the rows below. ROUND28 swings3."),
-        command("Enemy Swings: Make the Key Poses Every Frame", "vr_swingpath_cache 0")
-            .help("vr_swingpath_cache 0: the two key poses a swing goes between made every frame as before, for a "
-                  "cost comparison (1, the game: made once a stretch and kept). Not kept."),
-        command("Enemy Swings: Keep the Key Poses", "vr_swingpath_cache 1"),
         command("Enemy Swings: Measure the Cost", "vr_swingpath_cost 720 16")
             .help("vr_swingpath_cost 720 16: over ten seconds, what the server spends posing the armed enemies a "
                   "frame and, of it, what the straight swing path adds (the two keys' poses for each enemy inside a "

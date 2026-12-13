@@ -1,4 +1,4 @@
-# swingcost_16: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "swings3": twenty-eight sword and axe carriers swinging at the air, each about half the time, so that frames with sixteen inside a swing come often: to time what the straight swing path costs the server (vr_swingpath_cost 2160 16; vr_swingpath_old 1 and vr_swingpath_cache 0 for the comparisons).
+# swingcost_16: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "swings3": twenty-eight sword and axe carriers swinging at the air, each about half the time, so that frames with sixteen inside a swing come often: to time what the straight swing path costs the server (vr_swingpath_cost 2160 16; vr_swingpath_old 1 for the comparison).
 title Twenty-eight sword and axe carriers swinging at the air (god, notarget): the swing path's cost with sixteen swinging
 map vrtesthall
 god
