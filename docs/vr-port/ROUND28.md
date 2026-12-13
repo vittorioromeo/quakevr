@@ -9593,3 +9593,106 @@ back in it: no jump read into the blow)" from the attacker's own log (7 more che
   person's 1.4 to 1.9 gear lag while the lean changes fastest is drawn or only read so by the test (it samples before
   the frame's pose; he looks up 30 degrees or more to mantle, his hips out of view); body_stairs, body_plank,
   flat_bodyview and the other seat suites not run.
+## floodtime: what a crater's flood costs a blast, measured on the PC and the Quest 3; the wave mesh's swap made cheap (branch agent/floodtime, 2026-12-13)
+
+The brief: numbers for the floods' cost a carve (geoflood m1 and m2 claimed none), code changed only where a number
+asked for it. Scripts: `review/floodtime/` (bench.sh, rows.py: the PC; q.sh, q_cfg.py, q_rows.py: the Quest).
+
+- **The readout (new, kept):** `vr_geomod_water cost [clear]` (Debug > "Carved World Floods' Cost"): a row a carve, ms.
+  Main thread: `gather` (the lists taken for the job), `apply` (its result made the world's), `models` (the rising
+  surfaces' models made and uploaded: `makeModels` makes ALL of them again at every carve), `take` (the settled surfaces
+  copied for the wave mesh), `swap` (the wave mesh's buffers), their sum and the most of them in one frame; the pool:
+  `job` (cells, lips, surfaces) and `mesh` (the wave mesh made again: twice a carve by a pool, when the flood is applied
+  and when its rise ends 0.8 s later). A second row: the frames from the carve's first flood step to its last and those
+  with a step (the profiler's history): the worst period, the late ones (over 1.5 display periods), the worst CPU.
+  `vr_geomod_water off|on`: no floods at all (console only, not saved): the same craters dry, a cost run's control.
+- **The PC, mock headset (stereo), ThinLTO, the exclusive slot, pcprof.lock, real-time frames (about 1000 a second).**
+  A = 5950b077b0 (geoflood m1, before m2's lit mesh) with the same readout patched in (branch agent/floodtime-A, never
+  merged), B = origin/next 38d82e23a9 + the readout, C = B + the fix below. The test hall's pool: geomodwater_test's
+  eight craters, then 22 more of a grid (30 craters, one flood of 1665 cells, 110 surface polygons); e1m1's slime: the
+  edge the test finds, then 26 rockets on the floor behind it (27 craters; only the first few reach the slime: 102
+  cells; the rest are dry craters in a world that has a flood). Each carve waited for (`vr_geomodwater_test wet`).
+  ABBA once a map (2 runs a side, 60 and 54 rows a side). Medians (least..most), ms a carve:
+
+| map, carves | exe | main thread | most in one frame | gather | apply | models | take | swap (2 a carve) | pool: job | pool: mesh (2 builds) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| hall 1..8 | A | 1.198 (0.272..2.587) | 0.679 (0.109..1.963) | 0.016 | 0.004 | 0.028 | 0.007 | 1.164 (0.209..2.525) | 0.94 (0.33..2.96) | 0.70 (0.50..0.93) |
+| hall 1..8 | B | 1.174 (0.512..2.192) | 0.726 (0.436..1.701) | 0.017 | 0.005 | 0.027 | 0.007 | 1.128 (0.484..2.133) | 1.10 (0.57..2.24) | 0.77 (0.58..1.08) |
+| hall 9..30 | A | 0.999 (0.235..3.142) | 0.717 (0.103..2.811) | 0.045 (..0.641) | 0.011 | 0.085 (..0.336) | 0.013 | 0.832 (0.062..2.965) | 3.40 (1.92..6.39) | 1.02 (0.61..1.45) |
+| hall 9..30 | B | 0.696 (0.226..2.394) | 0.468 (0.077..2.083) | 0.044 (..0.614) | 0.010 | 0.076 (..0.443) | 0.012 | 0.539 (0.060..2.236) | 3.44 (1.79..4.82) | 1.20 (0.61..1.83) |
+| e1m1 1..8 | A | 0.372 (0.159..1.594) | 0.239 (0.108..0.926) | 0.021 | 0.004 | 0.022 | 0.002 | 0.326 (0.108..1.549) | 1.81 (1.18..2.84) | 1.58 (1.32..3.47) |
+| e1m1 1..8 | B | 0.794 (0.163..2.280) | 0.657 (0.113..1.468) | 0.020 | 0.004 | 0.021 | 0.002 | 0.754 (0.113..2.247) | 1.87 (1.16..2.65) | 1.49 (1.32..3.38) |
+| e1m1 9..27 | A | 0.275 (0.166..1.424) | 0.206 (0.102..1.345) | 0.040 (..0.440) | 0.003 | 0.022 | 0.002 | 0.206 (0.102..1.345) | 1.90 (1.79..2.86) | 1.49 (1.23..1.89) |
+| e1m1 9..27 | B | 0.290 (0.183..2.074) | 0.221 (0.113..2.002) | 0.044 (..0.138) | 0.003 | 0.022 | 0.002 | 0.221 (0.113..2.002) | 1.93 (1.82..2.94) | 1.67 (1.28..2.07) |
+
+  - *Read:* geoflood (m2 against m1) changed nothing on the main thread and 0.1 to 0.2 ms on the pool (the wave mesh's
+    build: the rims' sampling and the cuts). The main thread's cost was the wave mesh's SWAP in both, not the floods'
+    own steps (gather + apply + models + take: 0.05 ms at 8 craters, 0.15 at 30, growing with the pieces and the models;
+    the old test's "main" counted gather + apply only: its 0.579 against 0.5 was most likely one of gather's spikes, seen here up to
+    0.64 once in 60). The swap: 0.1 to 3.0 ms, the same for a mesh of 1222 vertices (49 KB, and about 22 KB of indices).
+  - *The carve itself, for scale* (vr_geomod_perf, the hall, the same runs): the blast's frames' own CPU p99 22 ms,
+    worst 29 to 96: before the fix the flood added about 1 ms to a blast whose own frames take 22.
+  - *The frame's GPU with the floods on screen* (2 s windows, the same view; all runs in the "fast" state of burncost's
+    two): the hall, no crater / 1 / 8 / 30 craters: A 0.757 / 0.778 / 0.876 / 1.027, B 0.804 / 0.825 / 0.918 / 1.070 ms.
+    So 30 flooded craters on screen cost 0.27 ms of GPU over none (the craters' own faces, rubble and light in it), 8
+    cost 0.12; B's 0.045 over A is there with no crater at all (the builds differ by more than the floods: not m2's).
+    e1m1 (the view moves at the first crater, so no "none"): 1 / 8 / 27: A 1.003 / 1.081 / 1.183, B 1.047 / 1.137 / 1.237.
+- **The fix (the only code changed for cost): the wave mesh's swap keeps its buffers.** `putFloodBuild` made two new GL
+  buffers and freed the two old at every swap. The data is tiny; the time is the driver's: `glGenBuffers` returns a
+  value, so the call waits for the driver's own thread to work off what is queued (read from the numbers: the same
+  70 KB costs 0.06 to 3 ms, and nothing when no name is made; not proven with the driver's own tools). Now the mesh has
+  two pairs of buffers (`Mesh::spareVbo/spareIbo`, the second made with the map's mesh at load): a swap gives the spare
+  pair new storage with the data (`glBufferData`: no value back, nothing waited for) and takes it; the pair in use
+  until then is the next swap's (last drawn a rise or a pool job ago). `uploadMesh(b, vbo, ibo)`.
+  - *B against C, the hall, BCCBBCCB (4 runs a side, 120 rows a side):*
+
+| carves | exe | main thread | most in one frame | swap | gather | models |
+|---|---|---|---|---|---|---|
+| 1..8 | B | 0.820 (0.179..2.818) | 0.640 (0.076..2.261) | 0.757 (0.138..2.783) | 0.017 (..0.212) | 0.028 |
+| 1..8 | C | 0.071 (0.029..0.268) | 0.039 (0.012..0.200) | 0.010 (0.008..0.022) | 0.016 (..0.057) | 0.030 (..0.177) |
+| 9..30 | B | 0.912 (0.212..3.710) | 0.678 (0.077..3.161) | 0.771 (0.057..3.619) | 0.050 (..0.993) | 0.073 (..0.547) |
+| 9..30 | C | 0.157 (0.083..2.436) | 0.094 (0.040..2.237) | 0.014 (0.006..0.062) | 0.045 (..2.237) | 0.076 (..0.224) |
+
+    C's one 2.4 ms row is a gather of 2.237 ms (one of 120: the lists' taking was put off by something; B's worst
+    gather 0.993). The frame's GPU at the marks: C 0.771 / 0.782 / 0.886 / 1.034 against B 0.800 / 0.822 / 0.917 /
+    1.070 (C is A's again: no cost, and not claimed as a gain). e1m1 B against C: not run (the bench was stopped at
+    the lock's time; the hall's swap is the same code). During this second bench the Quest's two launches ran (adb and
+    logcat on the PC, a wake key every 3 s): said because the rule asks, the swap's 60-fold drop is not that.
+  - *The same mesh:* B's and C's exes on the hall's eight craters, developer 1: 18 mesh uploads each, every upload's
+    hash (FNV of the vertices, indices, faces' ranges and rims given to GL) equal in order, the floods' hash 88783b60
+    in both; the two pictures differ in 0.09 percent of the pixels by more than 8 of 255 (the waves' phase: the runs'
+    frame counts differ), the floods drawn alike (`scratch/floodtime_same_BC.jpg`, not committed). Not pixel-exact.
+- **The Quest 3** (the fix's release APK, md5 a0753a24, 1.2.0-beta9; lying still, proximity forced for the session
+  and given back; dynres off, the eyes' scale 0.6; the data on the headset was burncost's push: the hall and progs.dat
+  are the same in next). The hall's eight craters, 3 s after each (the blast's own frame in the window), segments with
+  the floods on and off in one launch, the map loaded anew for each (a: on, off, on, off; b: off, on, off, on): 4
+  segments a side. 72.0 fps and no missed refresh before the first blast in all 8.
+  - *Refreshes missed over the eight blasts, a segment:* floods on 17, 39, 34, 28; off 39, 34, 27, 33. Not told
+    apart: the blast itself misses them (its frame 18 ms at the first crater, 61 to 66 at the eighth, with the floods
+    off just the same: "console cmds" 13 to 19 ms -- the test's own blast command -- and "carved world" 8 to 13).
+    A blast misses 2 (1..3) refreshes at the first crater and 6 (2..7) at the eighth, floods on or off.
+  - *The floods' own rows there:* main thread 0.137 ms (0.126..0.158) at the first crater, 0.902 (0.587..2.049) at the
+    eighth: `models` 0.119 -> 0.765 (0.500..1.840), `gather` 0.013 -> 0.124; the pool's job 0.58 -> 2.21 ms. **No wave
+    mesh on the Quest** (`swap` and `mesh` read 0 in every row: the mesh is only made with the swells, ripples, foam or haze on, so the Quest's settings must leave them off; not looked up), so the
+    fix above changes nothing there; the floods are drawn as their models. All of the flood's steps land in the
+    blast's own long frame (the frames with a step: worst period 17.6 ms at the first crater, 62.4 at the eighth).
+  - *The frame with the floods on screen:* CPU busy 6.33 against 6.21 ms and the frame's GPU 7.31 against 6.92 ms after
+    the eighth crater (on against off, medians of 4; before any crater 5.00 against 5.06): the eight flooded craters'
+    water costs about 0.4 ms of GPU there at this view; 72 fps held outside the blasts' frames.
+  - *The picture:* `review/floodtime/quest_hall_8_craters.jpg` (the left eye after the eighth crater, floods on).
+  - *Left on the headset:* the newest pure origin/next's APK installed at the end (the report names it); ft.cfg (51 KB) in the app's
+    quakevr folder and two eyeshots (eyeshots/vrtesthall_000_L/R.png); nothing of ours in /data/local/tmp (the cfg goes
+    there and is moved at once; no data sync was made, so no cache was parked).
+- **Open (measured, not changed):** `makeModels` builds and uploads every flood model again at each carve, also those
+  the wave mesh has drawn for minutes (on the PC) -- 0.03 ms at 8 craters, 0.08 at 30 on the PC, but 0.77 ms (up to
+  1.84) at 8 craters on the Quest, growing with the craters, and each model keeps a runtime brush slot (24 slots for
+  the hall's 30 craters). No missed refresh shows for it at 8 craters (the blast's own frame is 60 ms there), so by
+  the brief's rule it is not changed. The design if it is wanted: keep a model whose rise and polygons are unchanged
+  (a signature per group), build only the new or changed ones; and upload a model only when a view will draw it.
+  `gather` grows too (0.05 ms at 30 craters, spikes to 1 or 2 ms once in 120): the pieces' lists.
+- **Not done:** the brief's point 4 (the PC's stereo frame in one of two states): no run was made for it. One
+  thing these numbers add, unproven: the swap's cost came from a GL call that waits for the driver's thread, which is
+  the kind of setting (the driver's threaded mode) that would change a whole run's frame; all of today's runs were in
+  the "fast" state (frame 1.0 to 1.6 ms). Also not done: e1m1 B against C; 30 craters on the Quest; the Quest before
+  the fix (one APK: the fix's; the swap does not exist there); the Quest with the wave mesh on; lava; a remote client's
+  or a second seat's cost; flat screen.
