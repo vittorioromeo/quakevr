@@ -2973,6 +2973,8 @@ void solveCore(SolveJob& j)
                                     natWristFree * (180.f / pi);
         out.grip2Reach = reach / za::max(armLen, 1e-3f);
         out.grip2Bend  = tryL.bend;
+        out.grip2Fresh = reach <= lim.second * armLen &&
+                         tryL.bend <= lim.wrist + (rig.authored ? authoredWristMore : 0.f) + natWristFree * (180.f / pi);
         if (lim.debug >= 4.f)
         {
             Con_Printf("agarms second: reach %.1f of arm %.1f (%.2f), wrist bend %.0f, slid %.1f: %s; key offset %s %.2f %.2f %.2f\n",
@@ -3969,6 +3971,14 @@ void loadState(int ent, const unsigned char* in, int len)
         return;
     }
     ZA_MEMCPY(st, in, sizeof(Ent));
+}
+
+void secondLetGoSlack(int ent)
+{
+    if (Ent* st = entOf(ent, false))
+    {
+        st->held2 = false;
+    }
 }
 
 } // namespace qvr::agarms

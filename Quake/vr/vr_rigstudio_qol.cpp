@@ -85,6 +85,7 @@ constexpr float shotFocusUp    = 4.f;  // the contact sheets' camera: on a human
 constexpr float shotDist       = 66.f; // ... this far (its body and gun filling the shot),
 constexpr float shotYaw        = 25.f; // ... from its front this far round (a front three-quarter view),
 constexpr float shotPitch      = 8.f;  // ... a little from above
+constexpr int   scanFeedAll    = 400;
 constexpr int   scanSettleMost = 96; // ... and the scan's at most, waiting for every second grip to settle (rigauto1b)
 constexpr int   captureFrames  = 20; // ... a ghost's key shown before its arms are kept
 constexpr float orthoFov       = 10.f; // the ortho view's fov (the engine's least): a telephoto from far off
@@ -224,6 +225,7 @@ struct GridEnt
     posestudio::Note note;
     int              noteFrame{-1};
     glm::vec3        offset{0.f}; // where it stands from the subject's place (its aim target moved as far: rigposes)
+    int              slackDropped{-1}; // (rigsolve: the hold, q.holdSince, its slack-held grip was let go in)
 };
 
 // A held key's verdict (rigposes: the scan's and the subject's the same): the measure once it stands still
@@ -233,13 +235,19 @@ constexpr int   judgeStable        = 12;
 constexpr int   dazzleSettleFrames = 96; // a scan's wait for the Dazzle Shield to stand (its rise)
 constexpr int   judgeWindow        = 62;
 constexpr float judgeAlike         = 0.02f;
+// (rigsolve: ... and its hands where they were, within this a frame: a run's bob moves them 0.07 a frame at its
+// fastest, and its reach is none for most of a bob: twelve quiet frames were "standing still, no problem" or not
+// by where in the bob the verdict began, so a Run row came and went between a scan and Go)
+constexpr float judgeHandStill = 0.01f;
 struct Judge
 {
-    int      frames{0}, stable{0};
-    unsigned last{0}, acc{0};
-    float    lastW[numIssues]{}, accW[numIssues]{};
-    bool     lastLetGo{false}, accLetGo{false};
-    bool     done{false};
+    int       frames{0}, stable{0};
+    unsigned  last{0}, acc{0};
+    float     lastW[numIssues]{}, accW[numIssues]{};
+    bool      lastLetGo{false}, accLetGo{false};
+    bool      done{false};
+    glm::vec3 lastHand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float     lastStretch{0.f};
 };
 
 // `vr_rigstudio_qol gocheck`: every listed row opened as Go does, the subject's verdict against the scan's.
@@ -324,7 +332,9 @@ struct Qol
     GridEnt g[gridMax];
     int     gridCount{0};
     int     holdPose{-1}, holdPhase{0}; // what the grid is held in now
-    int     holdSince{0};               // the frame that began
+    int     slackDropped{-1};           // (rigsolve: the hold the subject's slack-held grip was let go in)
+    int     settleUntil{0}; // (rigsolve: the subject's key changed to or from the Dazzle Shield: no verdict before)
+    int     holdSince{0};   // the frame that began
     // (rigcopy) The Copy Pose window's stand-ins: the grid made of these (kind, class) humanoids instead of the
     // Compare window's row (g[i] is list[i]'s; one its kind holds no weapon for has no entity), held in listHold's
     // key (else the window's); gridList: the grid standing now is the list's
@@ -780,6 +790,45 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
         flags |= worst[i] > at + issueHair ? 1u << i : 0u;
     }
     return flags;
+}
+
+// (rigsolve) A second grip held only by a held grip's slack (agarms: let go a little further than it is taken): which
+// pose the key was shown after decided whether the hand held, so a scan's row could be none on Go (Death Knight, Laser
+// Cannon, Shove wind-up). The studio's humanoids hold a key as a hand arriving at it with no grip would: such a hold
+// is let go once (per hold: its key, its values; never under a drag, the hand under the mouse keeps its slack until
+// the drag ends), then stands as it settles (taken again, it may well be within the slack: the game's own state from
+// there). No verdict is given while one is due.
+[[nodiscard]] bool slackHeld(const posestudio::Note& n)
+{
+    return n.t.second && n.placed.held2 && !n.placed.grip2Fresh;
+}
+
+[[nodiscard]] bool slackDue(const posestudio::Note& n, int dropped)
+{
+    return slackHeld(n) && dropped != q.holdSince;
+}
+
+void dropSlackHolds()
+{
+    if (st.dragging || q.modal.on)
+    {
+        q.slackDropped = -1; // (the drag's end: judged as a new hold)
+        return;
+    }
+    if (noteFresh() && slackDue(st.note, q.slackDropped))
+    {
+        agarms::secondLetGoSlack(st.note.ent);
+        q.slackDropped = q.holdSince;
+    }
+    for (int i = 0; i < q.gridCount; i++)
+    {
+        GridEnt& g = q.g[i];
+        if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && slackDue(g.note, g.slackDropped))
+        {
+            agarms::secondLetGoSlack(g.ent);
+            g.slackDropped = q.holdSince;
+        }
+    }
 }
 
 // ---- rigsolve: a far-off grip offset, its Reset; another hotspot in reach ----
@@ -1265,11 +1314,30 @@ void describe(const Row& r, char* out, int size)
 
 // The live rows: the subject's key, and each grid humanoid's (settled), as they stand now.
 // One frame's measure given to a verdict under way; true once it is in (`j`'s last or acc: judgeFlags, judgeWorst).
-bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo)
+bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo, const posestudio::Note& n, bool gripUnderWay)
 {
     if (j.done)
     {
         return true;
+    }
+    if (gripUnderWay)
+    {
+        // (rigsolve: the second grip being taken or let go, or a slack hold due its drop: the frame is no part of
+        // the verdict, for a scan's humanoid and the subject alike. A run's bob that takes and lets go a grip had
+        // the scan judge those frames and the subject begin again at each: Knight, Chainsaw, Run)
+        return false;
+    }
+    const agarms::Placed& P = n.placed;
+    // (rigsolve: the IK stretch still on its way, the one asked for or the arm's own ease towards it: the verdict
+    // begins once it stands. The Dazzle Shield's extra stretch fell with the shield over a second: a key shown
+    // after it was judged with arms longer than its own, its reach "gone" on Go: Death Knight, Two Melee Weapons,
+    // Diagonal wind-up, 0.6 u in the scan, none on the subject)
+    const float stretchAsked = za::clamp(n.t.stretch, 1.f, agpose::stretchMost);
+    if (za::abs(stretchAsked - j.lastStretch) > 1e-4f || za::abs(P.stretchMost - stretchAsked) > 1e-3f)
+    {
+        j             = Judge{};
+        j.lastStretch = stretchAsked;
+        return false;
     }
     bool alike = j.frames > 0 && f == j.last && letGo == j.lastLetGo;
     for (int k = 0; k < numIssues; k++)
@@ -1277,6 +1345,11 @@ bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo)
         alike      = alike && za::abs(w[k] - j.lastW[k]) < judgeAlike;
         j.lastW[k] = w[k];
         j.accW[k]  = za::max(j.accW[k], w[k]);
+    }
+    for (int h = 0; h < 2; h++)
+    {
+        alike         = alike && glm::length(P.hand[h].pos - j.lastHand[h]) < judgeHandStill;
+        j.lastHand[h] = P.hand[h].pos;
     }
     j.stable    = alike ? j.stable + 1 : 0;
     j.last      = f;
@@ -1304,11 +1377,16 @@ bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo)
 
 // The subject on the window's key and still on it for a verdict: not dragged, no ghost or fix under way, a strike's
 // timeline paused on the picked key (played or scrubbed, the subject is elsewhere in the act: never that key's row).
+[[nodiscard]] bool gripUnderWay(const posestudio::Note& n, int dropped)
+{
+    return n.placed.grip2Easing || slackDue(n, dropped);
+}
+
 [[nodiscard]] bool subjectJudged()
 {
     const bool onKey = !timedPose(st.pdPose) || (!st.swing.playing && st.swing.parked);
-    return subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames && q.ghost.capture == 0 &&
-           !q.ghost.ab && q.fix.i < 0 && onKey && !st.note.placed.grip2Easing;
+    return subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames &&
+           host_framecount >= q.settleUntil && q.ghost.capture == 0 && !q.ghost.ab && q.fix.i < 0 && onKey;
 }
 
 void liveProblems()
@@ -1324,7 +1402,7 @@ void liveProblems()
             q.liveJudgeSince = q.holdSince;
         }
         const unsigned f = rigstudioQolMeasure(st.note, worst, true, &letGo);
-        if (judgeFeed(q.liveJudge, f, worst, letGo))
+        if (judgeFeed(q.liveJudge, f, worst, letGo, st.note, gripUnderWay(st.note, q.slackDropped)))
         {
             record(st.subjKind,
                    st.subjClass,
@@ -1467,6 +1545,96 @@ void scanEnd(bool cancelled = false)
 }
 
 // One step of a scan a frame: the class's grid spawned (server), each of its keys held, settled, measured.
+// One held key's measures printed (`tag` key: a scan's, `vr_rigstudio_qol scandump`; gokey: the subject's where Go's
+// verdict is not the scan's, `gocheck`), compared offline:
+//  <tag>: each hand's reach, push, wrist, elbow off its pole and why; the off hand's slide on its second grip (-1
+//         none); the IK stretch used; each hand's goal (agarms::Goal, its place in model space) and the key's places
+//         (rigauto3; one line as it was: Misc/quakevr/rigbase_migrate.py reads it)
+//  <tag>+: (a short line: the console wraps the long one) the reaches again, the IK stretch used, its most now and as
+//          asked; the second grip's try (its reach as a share of the arm, its wrist's bend), held, taken anew; the
+//          verdict's frames and its reach
+void dumpKey(const char* tag, const posestudio::Note& n, int kind, int klass, int pose, int phase, float grip, const Judge& j)
+{
+    const agarms::Placed&  P = n.placed;
+    const agarms::Targets& T = n.t;
+    agpose::Key            key;
+    (void)agpose::get(agpose::code(kind, klass, pose, phase), key);
+    const auto d = [](float v) { return static_cast<double>(v); };
+    Con_Printf(
+        "rigqol %s: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
+        "why %d %d grip %.2f stretch %.3f %.3f limited %.2f %.2f cleared %.2f %.2f grip2 %.2f %.0f "
+        "goal %d %.2f %.2f %.2f %d %d %.2f %.2f %.2f rpos %.2f %.2f %.2f lpos %.2f %.2f %.2f\n",
+        tag,
+        kind,
+        klass,
+        pose,
+        phase,
+        d(P.reach[0]),
+        d(P.reach[1]),
+        d(P.pushed[0]),
+        d(P.pushed[1]),
+        d(P.wrist[0]),
+        d(P.wrist[1]),
+        d(P.poleOff[0]),
+        d(P.poleOff[1]),
+        P.poleWhy[0],
+        P.poleWhy[1],
+        d(T.second ? grip : -1.f),
+        d(P.stretch[0]),
+        d(P.stretch[1]),
+        d(P.limited[0]),
+        d(P.limited[1]),
+        d(P.cleared[0]),
+        d(P.cleared[1]),
+        d(P.grip2Reach),
+        d(P.grip2Bend),
+        static_cast<int>(T.goal[0]),
+        d(T.weapon[0].pos.x),
+        d(T.weapon[0].pos.y),
+        d(T.weapon[0].pos.z),
+        static_cast<int>(T.goal[1]),
+        T.second || T.cup ? 1 : 0,
+        d(T.weapon[1].pos.x),
+        d(T.weapon[1].pos.y),
+        d(T.weapon[1].pos.z),
+        d(key.v[agpose::RPos].x),
+        d(key.v[agpose::RPos].y),
+        d(key.v[agpose::RPos].z),
+        d(key.v[agpose::LPos].x),
+        d(key.v[agpose::LPos].y),
+        d(key.v[agpose::LPos].z));
+    Con_Printf("rigqol %s+: %d %d %d %d: reach %.2f %.2f stretch %.3f %.3f most %.3f want %.3f limited %.2f %.2f\n",
+               tag,
+               kind,
+               klass,
+               pose,
+               phase,
+               d(P.reach[0]),
+               d(P.reach[1]),
+               d(P.stretch[0]),
+               d(P.stretch[1]),
+               d(P.stretchMost),
+               d(T.stretch),
+               d(P.limited[0]),
+               d(P.limited[1]));
+    Con_Printf("rigqol %s-: %d %d %d %d: cleared %.2f %.2f grip2 %.2f %.0f held %d %d judged %d %.2f goals %d %d\n",
+               tag,
+               kind,
+               klass,
+               pose,
+               phase,
+               d(P.cleared[0]),
+               d(P.cleared[1]),
+               d(P.grip2Reach),
+               d(P.grip2Bend),
+               P.held2 ? 1 : 0,
+               P.grip2Fresh ? 1 : 0,
+               j.frames,
+               d(j.lastW[0]),
+               static_cast<int>(T.goal[0]),
+               static_cast<int>(T.goal[1]));
+}
+
 void scanTick()
 {
     if (!q.scanning)
@@ -1512,7 +1680,8 @@ void scanTick()
         for (int i = 0; i < q.gridCount; i++)
         {
             const GridEnt& g = q.g[i];
-            easing = easing || (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && g.note.placed.grip2Easing);
+            easing           = easing || (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 &&
+                                          (g.note.placed.grip2Easing || slackDue(g.note, g.slackDropped)));
         }
         if (easing && q.scanWait < scanSettleMost)
         {
@@ -1529,7 +1698,9 @@ void scanTick()
             {
                 bool           letGo = false;
                 const unsigned f     = rigstudioQolMeasure(g.note, worst, false, &letGo);
-                judged               = judgeFeed(q.judge[i], f, worst, letGo) && judged;
+                // (a grip never at rest: judged as it is after scanFeedAll frames, the scan never stuck on it)
+                const bool skip = q.scanWait < scanFeedAll && gripUnderWay(g.note, g.slackDropped);
+                judged          = judgeFeed(q.judge[i], f, worst, letGo, g.note, skip) && judged;
             }
         }
         if (!judged)
@@ -1552,56 +1723,7 @@ void scanTick()
                 q.scanCount += kindTakes(g.kind, q.holdPose) ? 1 : 0;
                 if (q.scanDump)
                 {
-                    // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
-                    // the IK stretch; the off hand's slide on its second grip, -1 none)
-                    // (rigauto3: each hand's goal (its kind: agarms::Goal, its place in model space) and the key's
-                    // places, RPos and LPos: the base pose's carry-over and migration measured offline)
-                    const agarms::Placed&  P = g.note.placed;
-                    const agarms::Targets& T = g.note.t;
-                    agpose::Key            key;
-                    (void)agpose::get(agpose::code(g.kind, klass, q.holdPose, q.holdPhase), key);
-                    Con_Printf(
-                        "rigqol key: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
-                        "why %d %d grip %.2f stretch %.3f %.3f limited %.2f %.2f cleared %.2f %.2f grip2 %.2f %.0f "
-                        "goal %d %.2f %.2f %.2f %d %d %.2f %.2f %.2f rpos %.2f %.2f %.2f lpos %.2f %.2f %.2f\n",
-                        g.kind,
-                        klass,
-                        q.holdPose,
-                        q.holdPhase,
-                        static_cast<double>(P.reach[0]),
-                        static_cast<double>(P.reach[1]),
-                        static_cast<double>(P.pushed[0]),
-                        static_cast<double>(P.pushed[1]),
-                        static_cast<double>(P.wrist[0]),
-                        static_cast<double>(P.wrist[1]),
-                        static_cast<double>(P.poleOff[0]),
-                        static_cast<double>(P.poleOff[1]),
-                        P.poleWhy[0],
-                        P.poleWhy[1],
-                        static_cast<double>(g.note.t.second ? worst[4] : -1.f),
-                        static_cast<double>(P.stretch[0]),
-                        static_cast<double>(P.stretch[1]),
-                        static_cast<double>(P.limited[0]),
-                        static_cast<double>(P.limited[1]),
-                        static_cast<double>(P.cleared[0]),
-                        static_cast<double>(P.cleared[1]),
-                        static_cast<double>(P.grip2Reach),
-                        static_cast<double>(P.grip2Bend),
-                        static_cast<int>(T.goal[0]),
-                        static_cast<double>(T.weapon[0].pos.x),
-                        static_cast<double>(T.weapon[0].pos.y),
-                        static_cast<double>(T.weapon[0].pos.z),
-                        static_cast<int>(T.goal[1]),
-                        T.second || T.cup ? 1 : 0,
-                        static_cast<double>(T.weapon[1].pos.x),
-                        static_cast<double>(T.weapon[1].pos.y),
-                        static_cast<double>(T.weapon[1].pos.z),
-                        static_cast<double>(key.v[agpose::RPos].x),
-                        static_cast<double>(key.v[agpose::RPos].y),
-                        static_cast<double>(key.v[agpose::RPos].z),
-                        static_cast<double>(key.v[agpose::LPos].x),
-                        static_cast<double>(key.v[agpose::LPos].y),
-                        static_cast<double>(key.v[agpose::LPos].z));
+                    dumpKey("key", g.note, g.kind, klass, q.holdPose, q.holdPhase, worst[4], j);
                 }
             }
         }
@@ -2451,7 +2573,8 @@ void fixTick()
         return;
     }
     // (and its second grip settled, as the scan measures: rigauto1b's grip2Easing, at most scanSettleMost)
-    if (++f.wait < settleFrames || (st.note.placed.grip2Easing && f.wait < scanSettleMost))
+    if (++f.wait < settleFrames ||
+        ((st.note.placed.grip2Easing || slackDue(st.note, q.slackDropped)) && f.wait < scanSettleMost))
     {
         return;
     }
@@ -4641,7 +4764,13 @@ void goCheckTick()
         float          worst[numIssues];
         bool           letGo = false;
         const unsigned f     = rigstudioQolMeasure(st.note, worst, true, &letGo);
-        if (judgeFeed(g.judge, f, worst, letGo))
+        const bool     skip  = gripUnderWay(st.note, q.slackDropped);
+        if (skip && ++g.wait > 1200)
+        {
+            g.unheld++;
+            next = true;
+        }
+        else if (judgeFeed(g.judge, f, worst, letGo, st.note, skip))
         {
             const unsigned now = g.judge.last & goCompared;
             g.same += now == r.flags ? 1 : 0;
@@ -4658,6 +4787,7 @@ void goCheckTick()
                            now,
                            static_cast<double>(g.judge.lastW[0]),
                            static_cast<double>(g.judge.lastW[1]));
+                dumpKey("gokey", st.note, r.kind, r.klass, r.pose, r.phase, g.judge.lastW[4], g.judge);
             }
             next = true;
         }
@@ -5629,14 +5759,18 @@ void qolFrame()
         const int phase = st.tool == Tool::PoseKeys ? keyPhase() : 0;
         if (pose != q.holdPose || phase != q.holdPhase)
         {
-            q.holdPose  = pose;
-            q.holdPhase = phase;
-            q.holdSince = host_framecount;
+            // (rigsolve: the shield's rise and fall given their time on the subject too, as a scan gives them)
+            q.settleUntil = host_framecount +
+                            (pose == agpose::Dazzle || q.holdPose == agpose::Dazzle ? dazzleSettleFrames : 0);
+            q.holdPose    = pose;
+            q.holdPhase   = phase;
+            q.holdSince   = host_framecount;
         }
     }
     jumpTick();
     ghostTick();
     fixTick();
+    dropSlackHolds();
     scanTick();
     measureTick();
     liveProblems();
