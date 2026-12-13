@@ -53,8 +53,9 @@ constexpr float     lookupMove     = 6.f;         // ... or once it moved this f
 constexpr double    buzzEvery      = 0.05;        // seconds between the controllers' buzzes
 constexpr float     hotFrom        = 0.3f;        // the bit's heat from which it smokes (as a barrel's: vr_gunfx.cpp)
 constexpr glm::vec3 modelBitRear{0.f, 0.f, -3.f}; // the bit's axis at the rear handle (the hand's end of the drill)
-constexpr int       flagSpin  = 8;                // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
-constexpr double    workLatch = 1.0; // seconds a spinning bit heats on after it last ground (a bore's let-ups)
+constexpr int       flagSpin = 8;                 // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
+constexpr double holdLatch = 0.25; // seconds off the wall after which a spot's strain is lost (vr_drill.cpp's the same)
+constexpr double workLatch = 1.0;  // seconds a spinning bit heats on after it last ground (a bore's let-ups)
 
 // The effects' materials (blastkinds' folded: brick, rock and the unknown grind as stone).
 enum class Mat : int
@@ -122,6 +123,11 @@ struct Grind
     bool      grinding{false}; // this frame
     double    workTime{-1e9};  // cl.time it last ground (drillflat: the bit heats on through a bore's let-ups)
     float     workHeat{0.f};   // ... how fast it heated then (the push times the material's share)
+    // drillburn s2: the spot of the wall its drawn bit bites, how long it has, and how far that is to giving (0..1)
+    bool      hasHold{false};
+    glm::vec3 holdAt{0.f};
+    float     held{0.f};
+    float     strain{0.f};
 };
 
 struct DrillHands
@@ -525,6 +531,11 @@ int grind(const Grinder& g, bool grinding, float dt)
     };
     if (!grinding || !fxOn() || len < 0.01f)
     {
+        if (cl.time < s.workTime || cl.time - s.workTime > holdLatch)
+        {
+            s.hasHold = false;
+            s.held = s.strain = 0.f;
+        }
         // (drillflat, his flat note 2026-12-12: the bit never glowed as he bored. Each sphere it carves leaves its bit
         // in the air till it reaches the hole's bottom: walked into a wall for 5 s it ground 23 frames and peaked at
         // 0.146, under the glow's 0.15. It heats on through those let-ups, its bit still spinning, as it last ground.)
@@ -542,7 +553,8 @@ int grind(const Grinder& g, bool grinding, float dt)
     trace_t     tr    = worldtrace::world(root, tip + b.dir * reach);
     float       depth = 0.f; // the tip past the face it met
     // (drillflat: flat play's housing let into the wall behind the bit, drill::bitFree: the face from the grip's end.)
-    if (const glm::vec3 rear = view::modelPoint(*g.ve, modelBitRear); tr.startsolid && !tr.allsolid)
+    // (drilldecal s0: and a thin wall the bit's back has passed right through, as the server: vr_drill.cpp grind.)
+    if (const glm::vec3 rear = view::modelPoint(*g.ve, modelBitRear); (tr.startsolid && !tr.allsolid) || tr.fraction >= 1.f)
     {
         const trace_t far = worldtrace::world(rear, tip + b.dir * reach);
         if (!far.startsolid && far.fraction < 1.f)
@@ -583,6 +595,36 @@ int grind(const Grinder& g, bool grinding, float dt)
         s.shade  = shadeAt(b.at + b.nrm * 2.f);
         s.colour = dustColour(s.tex, s.mat) * s.shade;
     }
+    // drillburn s2: on a wall that gives, the effects build with how long the bit has bitten this spot (the server's
+    // rule, here by the drawn bit): from Hold: Effects at First to at the End of the usual; a wall that never gives
+    // (a door, the world whole) grinds as it did.
+    float       gain  = 1.f;
+    const float need  = holdSeconds(s.tex, (g.flags & 32768) != 0);
+    const bool  gives = geomod::enabled() && need > 0.f && (tr.startsolid || tr.fraction < 1.f);
+    if (!gives)
+    {
+        s.hasHold = false;
+        s.held = s.strain = 0.f;
+    }
+    else
+    {
+        if (!s.hasHold || glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
+        {
+            s.hasHold = true;
+            s.holdAt  = b.at;
+            s.held    = 0.f;
+        }
+        else
+        {
+            s.held += dt;
+        }
+        s.strain          = za::clamp(s.held / need, 0.f, 1.f);
+        const float from  = za::max(0.f, vr_drill_hold_fx_from.value);
+        gain              = from + (za::max(0.f, vr_drill_hold_fx_to.value) - from) * s.strain;
+        counts.peakStrain = za::max(counts.peakStrain, s.strain);
+        counts.gainLow    = za::min(counts.gainLow, gain);
+        counts.gainHigh   = za::max(counts.gainHigh, gain);
+    }
     // How hard it is pushed: the tip past the face (flat: at least Press, Flat).
     const float pmin  = za::clamp(vr_drill_fx_press_min.value, 0.f, 1.f);
     float       press = pmin + (1.f - pmin) * za::clamp(depth / za::max(0.1f, vr_drill_fx_press_depth.value), 0.f, 1.f);
@@ -591,7 +633,7 @@ int grind(const Grinder& g, bool grinding, float dt)
         press = za::max(press, za::clamp(vr_drill_fx_press_flat.value, 0.f, 1.f));
     }
     const Look& l   = lookOf(s.mat);
-    const float k   = hardness(s.mat) * press;
+    const float k   = hardness(s.mat) * press * gain;
     s.strength      = k;
     s.grinding      = true;
     counts.strength = k;
@@ -602,7 +644,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     const float sparkRate = s.mat == Mat::Metal   ? vr_drill_fx_sparks_metal.value
                             : s.mat == Mat::Stone ? vr_drill_fx_sparks_stone.value
                                                   : 0.f;
-    const int   nSparks   = take(due(s.owed[Sparks], sparkRate * press, dt), false);
+    const int   nSparks   = take(due(s.owed[Sparks], sparkRate * press * gain, dt), false);
     const int   nDust     = take(due(s.owed[Dust], vr_drill_fx_dust.value * l.dust * k, dt), false);
     const int   nChips    = take(due(s.owed[Chips], vr_drill_fx_chips.value * l.chips * k, dt), false);
     const int   nSmoke    = take(due(s.owed[Smoke], vr_drill_fx_smoke.value * k, dt), false);
@@ -784,6 +826,36 @@ void flatView(glm::vec3& angles)
 Stats& stats()
 {
     return counts;
+}
+
+float holdSeconds(const char* tex, bool metalFlag)
+{
+    const float scale = za::max(0.f, vr_drill_hold_time.value);
+    switch (matOf(tex, metalFlag))
+    {
+        case Mat::Metal:
+            return scale * za::max(0.f, vr_drill_hold_metal.value);
+        case Mat::Wood:
+            return scale * za::max(0.f, vr_drill_hold_wood.value);
+        case Mat::Dirt:
+            return scale * za::max(0.f, vr_drill_hold_dirt.value);
+        default:
+            return scale * za::max(0.f, vr_drill_hold_stone.value);
+    }
+}
+
+float strainOf(int player, int hand)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return 0.f;
+    }
+    if (player <= 0)
+    {
+        return local().hands[hand].strain;
+    }
+    const int key = player * 2 + hand;
+    return key < maxGrinders - 2 ? remote[key].strain : 0.f;
 }
 
 void clear()

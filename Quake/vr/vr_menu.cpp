@@ -32,20 +32,21 @@
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include "q_stdinc.h"                   /* (the C library its included pieces call) */
-#include "gl_texmgr.h"                  // (its .inc files)
-#include "progs.h"                      // (its .inc files)
-#include "q_items.h"                    // (its .inc files)
-#include "q_limits.h"                   // (its .inc files)
-#include "q_sound.h"                    // (its .inc files)
-#include "server.h"                     // (its .inc files)
-#include "vid.h"                        // (its .inc files)
-#include "vr_ad.hpp"                    // (its .inc files)
-#include "vr_alloccount.h"              // (its .inc files)
-#include "vr_gfx.hpp"                   // (its .inc files)
-#include "vr_gfxpresets.hpp"            // (its .inc files)
-#include "vr_mapindex.hpp"              // (its .inc files)
-#include "vr_mapinstall.hpp"            // (its .inc files)
+#include "q_stdinc.h"        /* (the C library its included pieces call) */
+#include "gl_texmgr.h"       // (its .inc files)
+#include "progs.h"           // (its .inc files)
+#include "q_items.h"         // (its .inc files)
+#include "q_limits.h"        // (its .inc files)
+#include "q_sound.h"         // (its .inc files)
+#include "server.h"          // (its .inc files)
+#include "vid.h"             // (its .inc files)
+#include "vr_ad.hpp"         // (its .inc files)
+#include "vr_alloccount.h"   // (its .inc files)
+#include "vr_gfx.hpp"        // (its .inc files)
+#include "vr_gfxpresets.hpp" // (its .inc files)
+#include "vr_mapindex.hpp"   // (its .inc files)
+#include "vr_mapinstall.hpp" // (its .inc files)
+#include "vr_meleeroom.hpp"
 #include "vr_menupaint.hpp"             // (its .inc files)
 #include "vr_color.hpp"                 // (vr_menu_colour.inc)
 #include "vr_hue.hpp"                   // (vr_menu_colour.inc's test)
@@ -3020,6 +3021,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     if (page == pageIndex(pageRunSetupHub) && runSetupHubStale())
     {
         done[page] = false; // vrstart's Next Run panel: a row held or let go, or shown or hidden
+    }
+    if (page == pageIndex(pageMeleePractice) && meleeroom::pageStale())
+    {
+        done[page] = false; // the melee practice room's panel: the enemies' list came or changed, or another enemy picked
     }
     if (page == pageIndex(pageRunSetup) && runSetupStale())
     {

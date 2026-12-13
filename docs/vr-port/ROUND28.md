@@ -7030,6 +7030,58 @@ Host_ClearOtherSeats' client state reset.
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
 
+## drillburn: the drill and chainsaw hurt other players; drilling takes holding; burning grass alight (branch agent/drillburn, 2026-12-13)
+
+His notes e1m1_22-50-35, vrfiringrange_23-21-56, vrstart_23-06-47 (2026-12-12).
+
+- **s1, the drill and the chainsaw against other players.** Proven: `VR_Chainsaw_Cut` (Quake/game/vr_chainsaw.cpp)
+  skipped every player unless deathmatch or teamplay, for the chainsaw as well as the drill (he believed the chainsaw
+  could: in co-op it could not either). Now every other player is cut in every mode, as a sword's blow meets him, and
+  `T_Damage` decides the hurt as for a gun and a sword: the team rules there (`teamplay` 1 "No Friendly Fire", capture
+  the flag's same team unless gamecfg's team-damage bits) spare a teammate; a spared one loses only what `T_Damage`
+  takes (his armour, as from a gun), no blood, no fire, no cut sound. The friendly-fire options found: `teamplay` 0/1/2
+  (the multiplayer menu) and gamecfg's two CTF bits; there is no VR one. Blood, the push (damage x 8 from the holder) and
+  the kill message are `T_Damage`'s and `ClientObituary`'s, the other weapons' ("player 2 was killed by player's Ogre's
+  Chainsaw"). The drill binds no player (its shove and bind were already monsters' and things' only); the holder is
+  never cut.
+  - *Test:* `drill_test.sh <agent> pvp` (splitscreen co-op, a second seat stood on the bit): seven modes (co-op, co-op
+    teamplay 1 and 2, deathmatch, deathmatch teamplay 1 own and other team, teamplay 2), each a gun (`T_Damage`), a
+    sword (`T_Damage_VRMelee`) and the held weapon's cut, for the drill then the chainsaw; the chainsaw's cut kills.
+- **s2, drilling takes holding.** The wall gives once the bit was held on one spot of its face for the material's time:
+  dirt 0.3 s, wood 0.4, stone (brick, rock, the unknown) 0.5, metal 0.8, times Weapons > Weapon Effects > **Drilling
+  Time** (`vr_drill_hold_time`, 0: at once as before; the four times: Tunables, `vr_drill_hold_*`). The spot is where the
+  bit's line meets the wall's face (server, `Bore::spot`, vr_drill.cpp): wandering more than `vr_drill_hold_tolerance`
+  (3 units) or letting up for 0.25 s starts over; the hole's bottom is a new spot, so pushing on bores at the same pace.
+  The same spheres, the same radius. Doors, lifts and the world with Destructible World off grind as before and never
+  give.
+  - *The carve stays at the face.* Held, the bit can be pushed its whole length in before the wall gives; a sphere
+    round a tip deeper than its radius was a closed pocket (flat play: one sphere in 3 s, 7 units off the crosshair).
+    The sphere's centre is now on the bit's line at most half its radius past the face.
+  - *The build-up* is each client's own (vr_drillfx.cpp `strainOf`): the time its drawn bit has bitten the same spot
+    over the material's time, 0..1, for your drill and the other players' copies (nothing new is sent). The sparks,
+    dust, chips, chunks, smoke, the shake, the buzz and flat play's view shake go from 0.3 to 1.4 of the usual
+    (`vr_drill_hold_fx_from`, `_to`); the motor bogs further and the grind's rate and level rise
+    (`vr_drillsnd_strain_bog`, `_pitch`). A client with another Drilling Time than the host builds up at its own rate.
+  - *Test:* `drill_test.sh <agent> hold`: as stone, moved 8 units aside after 0.35 s (progress lost, no hole), then the
+    hole 0.500 s after; as metal no hole at 0.55 s, the hole at 0.806; as dirt at 0.306; the effects 0.30..1.40x. The
+    other modes press 60 times (5 s) for their holes.
+  - **NOT DONE: the growing, turning parallax decal** (his experiment). Not started: no decal exists, nothing to
+    judge. The place and the progress it needs are there on every client (`drillfx` `Grind::holdAt`, `strain`).
+- **s3, burning.** Grass now burns as the moss does: a cell that catches is alight for 1.8 s (the burn map is RGBA8,
+  its blue the fire: 1 falling to 0, vr_grassburn.cpp `HotCell`, up to 8,192 at once); the blades over it glow orange
+  from the tip down, flickering each its own, and shorten, lean and char as the fire leaves them (gl_shaders.h grass).
+  Not saved (a load shows them burnt). Smoke: twice as many puffs, 1.6 times the size, alpha 0.6 (was 0.4), for grass,
+  moss and webs alike; none is made within 18 units of the eye, as before (scaling that with the size took the held
+  torch's smoke away: `vr_burnfx_test` caught it). Graphics > Ambient: **Burning Glow** (`vr_burnfx_glow`, grass and
+  moss; 0: no glow, grass burnt at once), **Burning Smoke** (`vr_burnfx_smoke`, was a tunable), **Burning Smoke Size**
+  (`vr_burnfx_smoke_size`).
+  - *Picture:* review/drillburn/strip_grass.png (before; 0.15, 0.6, 1.2 and 3 s after an explosion's burn; flat).
+  - *Cost:* a burning chunk's tile is sent again each frame while it is alight (32x32 texels, 4 KB); the shader adds
+    one more channel of the same fetch. `vr_burnfx_test`'s whole field passes its bounds. Not measured: the GPU with
+    LTO, stereo, the Quest 3.
+  - *Tests:* vr_burnfx_test 20/0 (and -glescompat 20/0), vr_grass_burn_test 20/0 (it turns the glow off: its burns
+    are measured the next frame), vr_moss_test 38/0, vr_amb_webs_test 36/0.
+
 ## yardmaps: the tutorial's lesson 3 in the order jump, mantle, climb; debris sounds as what broke (branch agent/yardmaps, 2026-12-13)
 
 His notes vrtutorial_2026-12-12_22-43-15 and vrdestruct_2026-12-12_20-58-26. (s3 and s4, the yard's textures and the
@@ -7421,6 +7473,45 @@ changelevel, and all but one dead on arrival.
 - **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
   left, the fourth before the start (the places two right and two left are over the water).
 
+## drilldecal: the bored spheres a radius apart again, thin walls give in flat play; the suites drillburn left (branch agent/drilldecal, 2026-12-13)
+
+Follows "drillburn" (above); his words there: "it should make the same amount of holes with the same size".
+
+- **s0, drillburn cleared for shipping.** The suites its worker did not run, on drillburn's commit merged with origin/next
+  (fda1ee169c): geomod_test 12/2 (origin/next's two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0, geomoddoors 23/0,
+  geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace 2/0, vrdestruct
+  28/0, carveislands 7/0, mp_geomod 40/0, mp_geomodjoin 21/0, flat vr_burnfx_test 20/0; the seat suites: bind 14/0,
+  blood 18/0, gesture 24/0 and 10/0, local 206/0, look 19/0, maps 225/0, menu 52/0, menupad 14/0, mixed 110/0, opts 45/0,
+  padlabels 4/0, play 63/0, render 371/0, split21 6/0, view 28/0, seatviews 207/0, agarms_seat 4/0; seat_sync 54/6 and
+  ao_seat 41/2 are origin/next's (spawnspread's and this file's line "ao_seat_test's 2 failures": the same cases).
+- **Boring on, checked by a test, found two faults of the hold; both fixed.**
+  - *A third fewer holes a metre.* drillburn put the sphere up to half its radius past the wall's face, as far as the
+    tip was pushed in. A hand pushes the bit its whole length (10.6 units; flat play 22) into the wall while the hold's
+    time runs, so every sphere sat 9 units in: 28 units apart for the radius' 18, 1.11 a metre for 1.75, the necks
+    between them narrower (measured: `vr_drill_test through` on that code). The sphere's centre is now the place on the
+    face the bit's line meets (vr_drill.cpp `grind`): its bottom a radius on, the next sphere there, whatever the push;
+    as a bit pushed in at a hand's pace bored before the hold. 18.1 to 20.5 apart (a hole's bottom is ragged), 1.6 to
+    1.73 a metre.
+  - *A thin wall never gave in flat play.* The bit's line was traced from the bit's back; flat play lets the drill 22
+    units into a wall (`vr_drill_flat_penetrate`), so through a wall thinner than 11 the bit's back came out the far
+    side, the line met nothing, the hold was lost every frame: no hole (the yard's shelter roof, 8 thick). Before the
+    hold the wall gave at first touch, so it never came to that. The line now falls back to the hand's when the bit's
+    back meets nothing (the server's `grind`, and the drawn bit's in vr_drillfx.cpp, which builds the strain).
+- **The test:** `drill_test.sh <agent> through` (`vr_drill_test through start <thick|thin|corner|floor|ceiling> <push>`,
+  `through check <spheres>`): the bit is put on a line from the eye (`drill::Stats::lineOn`: the real trigger, hold and
+  carve; only the hand's place is the test's), its tip pressed 0, 10 or 22 units in, and bored on to the line's end:
+  e1m1's start, a wall 102 thick along the line with a room behind, bored right through (6 spheres), a corner of a
+  wall 38 thick (2), the ceiling (4) and the floor (4), each four spheres in; the
+  destruction yard: the shelter's plank wall 14 thick (1), its corner (1), its roof 8 thick pushed 22 in (1), the ground
+  (4). Each: none refused; every sphere's centre on the line and open; the line clear from the eye into the last sphere
+  (no closed pocket); 0.75 of the radius off the line open at every sphere (the size); the spheres 15 to 21 apart and
+  within a tenth of 1.75 a metre; and no ray of 128 from each of five points down the hole stops within 96 units on
+  something undrawn (no gap: `geomod::craterGaps`, the geomod self-test's backing check; the yard's own cliffs have
+  undrawn slivers far off, not counted). 16 verdicts, all pass.
+  - An outer wall is bedrock past its 16 units: the bit bores the 16 and then grinds for ever on the bedrock, a sphere
+    "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
+- **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
+  geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
 ## rigsplit: Sword, Axe and Hammer apart; the guard in the Ready key (branch agent/rigsplit, 2026-12-13)
 
 Part s1 of brief_rigposes.md (his words: "what you place is what you get"). Reference: RIGSTUDIO.md, "Sword, Axe,
@@ -7572,6 +7663,68 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
 - **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
+
+
+## yardmaps s4: the melee practice room (vrmelee): one enemy at a time, only when the player presses (branch agent/yardmaps, 2026-12-13)
+
+His note vrarena_2026-12-12_21-01-41 (a small bespoke map for the telegraphed melee attacks instead of the arena) and his
+answer F ("let's give full control to the player").
+
+- **The map** `vrmelee` (`Misc/quakevr/make_vrmelee_map.py --compile --check 300000`: 34 brushes, 0 holes): one stone
+  hall, 768 x 1024 x 256 units, a wooden floor, beams and twelve lamps under the ceiling, nothing to trip on, no
+  hazards. Quake's textures only (wiz1_4, church1_2, woodflr1_4, wood1_1, wizwood1_5, metal5_1, light1_5: all in the
+  shareware's pak0), none of their pixels in the .bsp (s3's tool: 7 filled in by name at the load, 0 missing). The
+  player starts at the south end facing the middle (three co-op starts beside it); to his left a rack with every melee
+  weapon (axe, Mjolnir, the knight's and the death knight's swords, the chainsaw, the crowbar, the super axe); to his
+  right the panel on a post; the enemy appears on the spot in the middle (an info_notnull named `vr_melee_spot`).
+  There is no shield for the player in the game: none on the rack.
+- **The panel** (func_vr_worldui, page "Melee Practice": vr_menu_pages.inc pageMeleePractice; Quake/vr/vr_meleeroom.cpp),
+  used as every world panel is (either hand's laser and trigger in a headset, the crosshair and the attack button on a
+  flat screen, a pad's as the menu's):
+  - **Enemy**: a press opens the list of the armed humanoids of this game (here Grunt, Enforcer, Knight, Death Knight,
+    and AD's Death Guard and Crossbow Knight: the toolgun's armed catalogue, toolgun::armed);
+  - **Weapon**: the melee weapons that enemy may hold, its bare fists first (the page is built again when the enemy
+    changes; a weapon the new enemy can't hold becomes its fists);
+  - **Random Enemy**, **Random Weapon**: ticks; a random weapon is always one that enemy may hold (the server draws it
+    from the same list);
+  - **Spawn**: the enemy made on the spot, facing whoever pressed. One at a time: the one before is removed if it
+    still stands (a dead one's body stays until Clear);
+  - **Clear**: the enemy, the bodies and the weapons they dropped removed (vr_scene_clean gibs corpses props);
+  - **Refill Health**: back to 100.
+  The choice is the player's own cvars (`vr_melee_room_enemy`, `_weapon`, `_random_enemy`, `_random_weapon`, saved).
+- **How a press reaches the game**: the buttons send the client command `vr_melee_do spawn <kind> <weapon> | clear |
+  heal` (qvr::client::forwardCommand, the pressing seat's; sv_user.c lets it through, as vr_wheel_pick), so it is the
+  server that makes the enemy, for the player who pressed: a splitscreen seat's and a co-op guest's press are the same
+  command. Not in deathmatch. A guest's machine has no lists (they are the host's game's): his panel says so and his
+  Spawn asks for a random enemy and weapon. The enemy is made by toolgun::armed::spawnAt (the spawn tool's own way: no
+  armour) and removed by the tools' Remove (toolact).
+- **In any map**, from the console: `vr_melee_spawn`, `vr_melee_clear`, `vr_melee_heal` (a map without the spot: 160
+  units in front of the player); `vr_melee_room_info` lists the enemies and their weapons.
+- **The scenario** `highlight_melee` (the main menu's update card "New telegraphed melee attacks" and the checklist's
+  scene) opens vrmelee now: a knight's sword in hand, the hint points at the panel. The arena's waves it used
+  (quakevr/arena_waves/highlight_melee) are no longer read by anything: left in place.
+- **Build note**: the new source file moved the unity groups, and vr_grasshands.cpp used za::sin and za::cos without
+  their headers (it compiled only by another file's includes): two includes added there.
+- **Tests:** `Misc/quakevr/vrmelee_test.sh` 30/0 (flat and headset: textures filled in, the panel there, no monster
+  until a press, the lists, the chosen enemy and weapon made, a second press still one enemy, three random ones valid,
+  Clear, Refill Health after a hurt, the panel's Spawn pressed with the pointer, its Enemy row's list opened and picked
+  from); highlights_test 27/0 (its melee check now: the card opens the room); maptex 6/0; tutorial_start 8/0; menu
+  paths 0 missing.
+- **Not tested:** a second splitscreen seat and a co-op guest pressing the panel (the path is the one client command;
+  no run of it here), and the headset itself (the mock's only).
+- **Not done:** an Elite tick and a difficulty row (the brief's "perhaps"): the armed spawn's public call makes neither
+  (toolgun::armed::spawnAt: no armour, not elite); the game's skill applies as everywhere.
+- **Picture:** `review/yardmaps/s4_vrmelee.png` (from the start; the panel; the rack; the whole room from a corner with
+  a knight made).
+- **After the merge with origin/next ea559a9b2b** (s1 to s3 were in it): vrmelee 30/0, maptex 6/0, vrdestruct 29/0,
+  geomoddoors 23/0, geomodx 26/0, highlights 27/0, flatladder 7/0, tutorial_start 8/0, worldui_panels_test 33/0,
+  menu_flat_panel_test 30/0, settings_page_test 23/0, menu paths 0 missing, relcheck passed. The targeted baseline ran
+  216 cases (the merge's files): the known flakes (agarmor_5, agrunt_71, 78, 276) and three more. ragdoll_stagger 79/1
+  and agrunt_84 15/5 fail the same way on origin/next built in this tree. agrunt_258 (a downed rocket launcher grunt's
+  gun in his body while he falls: 1.66 units, 1.5 allowed) failed twice on the build made during the merge and passes
+  (0.85 units, as origin/next's) on the committed merge built again: the same sources, another build. Not this
+  branch's code (nothing of it runs in that test); it looks like a ragdoll measure that moves with the unity groups
+  (a new source file regroups the engine's compiles: Misc/quakevr/engine_unity.py), not followed further.
 
 ## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
 His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
