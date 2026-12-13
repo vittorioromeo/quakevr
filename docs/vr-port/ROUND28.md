@@ -9070,6 +9070,58 @@ shadowed edge luxels there (its lightmap is the map's; whether the carve's relig
 into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
 lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
 `geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
+- **s2. A hole to the sky lights the room: a prototype, measured; over the cost target** (`vr_skyholes.cpp`, new;
+  small edits in `vr_brushlight.cpp`, `vr_worldrelight.cpp`, `vr_lightfixtures.cpp`). One soft light a hole:
+  - *Found from the carved boxes alone.* Over each box's footprint, every 24 units, the way straight up from just
+    under the box is an open column if it starts in the compiled world's open space, met a solid as compiled and
+    meets the sky now (`brushlight::skyOpened`). Columns side by side are one hole; holes whose middles are within
+    128 units share a light; the widest four are kept (six slots). A column found open is not tried again. Nothing
+    sent or saved: every client, seat and load finds the same holes from the same boxes (a loose piece hanging in a
+    column at the moment of the search is the one thing that could differ: not tested).
+  - *The light:* at the hole's column nearest its middle, 2 units under the roof; its value the open floor's light
+    (0.75 of `_sunlight2` in its colour, plus 0.25 of `_sunlight` in the sun's: the patch's bounce) times the open
+    area over pi d squared, i.e. what a patch of sky that size gives, times `vr_skyhole_gain` (3); never over half
+    the open floor's light (`vr_skyhole_cap`), faded to nothing at 384 units (`vr_skyhole_reach`); the angle term
+    full, so the ceiling it sits in gets nothing. It lives in the map's light list (six slots after the map's own,
+    unused until a roof is holed; no fixture owns them), so the world's relight adds it where its line is clear, the
+    crater pieces' bake and the models' light use it, and `vr_worldrelight_test same` holds with it.
+  - *What it gives* (lightmap units on the floor under the hole; the yard's shade is about 100, its sun 200):
+    the store 14 -> 20 with one rocket, 44-51 with five; the lights room, lit, 65 -> 78 with one, and with five (its
+    lamps gone with the roof) 40 without the hole's light, 78-91 with it, bluish; the bunker 130 -> 131 with one (a
+    rocket opens one column of its thicker roof), 143 with five: its own lamps drown it. The chapel has no roof.
+    Sheet: `review/skylight/skyholes_sheet.jpg` (store, bunker, lights room; each one rocket then five; left without,
+    right with; last: e1m1).
+  - *Id's maps:* none by default (no sun or sky keys). `vr_skyhole_default 200` gives their sky a value, but the one
+    spot tried in e1m1 (the first hall's ceiling, 480 48) opened nothing: over id's rooms is the void, not sky, so a
+    holed ceiling there has no sky to show. The sheet's last picture is that hall, unchanged. No place in an id map
+    where a carve opens a room to its sky was looked for.
+  - **Cost, the store's roof, 1 / 5 / 9 rockets** (A B B A, the hole's light off = the relight as on next, the same
+    build; the shared PC with seven other games running at the start, the usual exe: the `--exclusive` runs never
+    got their turn in 15 minutes and this tree has no ThinLTO build, so no exclusive numbers):
+
+    | | pool ms | traces | uploads | main thread's worst frame |
+    |---|---|---|---|---|
+    | off (A, A) | 27.9, 27.6 / 197, 206 / 345, 358 | 16.4k / 139k / 233k | 70 / 727 / 1186 | 0.38, 0.37 / 0.42, 0.39 / 0.63, 0.45 ms |
+    | on (B, B) | 35.8, 35.0 / 271, 266 / 466, 467 | 23.0k / 200k / 333k | 870 / 4930 / 7578 | 0.43, 0.53 / 0.79, 0.74 / 1.12, 1.18 ms |
+    | more | +28% / +33% / +33% | +41% / +44% / +43% | x12 / x7 / x6 | +0.1 / +0.35 / +0.6 ms |
+
+    **The target was under 15%; it is about twice that.** The search itself is small (0.05-0.2 ms on the main
+    thread when the carved world changes; 90 columns tried after nine rockets). What costs is that every rocket
+    that widens the hole changes the light, and then every surface in its reach is relit again with all of its
+    lights and uploaded through its fade (the uploads: six to twelve times as many surfaces change). Time to shown
+    was not measured on its own: it follows the pool's time (the pool's share of a frame is fixed). Quest: not
+    measured.
+  - *What would bring it under the target (not done):* the light changed only at coarse steps of the hole's area
+    (it changes at every rocket now); a shorter reach (256: about a third of the volume); or the hole's light kept
+    as a layer of its own on a surface, so a change relights that layer alone and not the lamps' and the sun's
+    lines with it. The last is the right one and is a change to the relight's samples, a task of its own.
+  - *Does it look false?* In the lights room it reads as daylight filling a dark room, which is what he asked
+    for. It is a point light, so things in the room throw sharp shadows away from the hole and a wide hole lights
+    as one point at its middle; a hole in a wall to the yard gives nothing (only the way straight up is tried); a
+    crater in open ground gives nothing (its column starts in the ground). The gain of 3 is a choice: 1 is what a
+    rebake would give (a few units, as the dome measured above).
+  - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
+    `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
@@ -9262,6 +9314,107 @@ None"): two players' own swords, code this branch does not touch; run once, whil
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
 
+## swings: an enemy's sword or axe goes the straight way between two posed keys (branch agent/swings, 2026-12-13)
+
+His note of 2026-12-13: keys posed so the sword or axe travels on one vertical (or horizontal) axis still gave a curved,
+wobbling path, and needed in-between keys. The design of "meleesmooth m2" above, done another way (below).
+
+**Measured first** (`vr_rigstudio_test_swingpath <pose>[,<pose>] [log] [bound]`, new: the Rig Studio's subject held in a
+strike and scrubbed a frame a step, its keys' own times among the steps; the weapon as the pose sends it, in the
+subject's own space; between each two keys the least, over the planes holding the chord, of the tip's largest distance:
+0 for any path in one plane). His poses (kit `scratch/his_poses_1213.cfg`; the shipped ones give the same numbers for
+the grunt), the old blend against the new; the worst stretch of each strike, in units (the tip: the drawn blade's length
+along the weapon from its hand):
+
+| subject | overhead, old -> new | horizontal, old -> new |
+|---|---|---|
+| grunt, sword | 5.96 -> 0.13 | 9.63 -> 0.05 |
+| grunt, axe | 3.45 -> 0.17 | 1.30 -> 0.19 |
+| enforcer, sword | 6.73 -> 0.35 | 10.85 -> 0.27 |
+| enforcer, axe | 2.22 -> 0.51 | 1.26 -> 0.31 |
+| knight, sword | 5.17 -> 0.28 | 10.64 -> 0.72 |
+| knight, axe | 3.13 -> 0.24 | 1.58 -> 0.45 |
+| death knight, sword | 5.22 -> 1.26 | 9.35 -> 0.22 |
+| death knight, axe | 3.74 -> 1.49 | 1.84 -> 0.28 |
+
+Per stretch, the sword grunt, old: overhead start-wind-up 2.69, wind-up-blow 1.94, blow-end 5.96, end-stance 4.14;
+horizontal start-wind-up 9.63, end-stance 5.93, and between his in-between keys 0.06-0.97 (they did their job: the
+bend was between the named keys and where no in-between key stood). Shares: the body's animation under a swinging
+grunt is none (it stands in frames 0-2: its chest anchor moves 0.2 units); the arms follow the weapon's goal within
+0.04 units in play (meleesmooth's logs); the bend was the pose's own: the swing's Bezier and nlerp showing through
+under the keys, and the mix of two keys' rotation vectors. The shares of those two were not separated.
+
+**What changed.** A swing's pose was base(t) + mix(key A, key B, f). Now, while a swing (act SWING, a melee weapon,
+not the chainsaw) is between two of its keys (its start, its keys, its end):
+- before the pose, the same pose code is run at each of the two keys' times (`agSwingPrepare`/`agSwingDryAt`,
+  vr_builtins_agpose.inc: the act's clock set there, no blow, nothing sent, the Rig Studio's live report off, the
+  humanoid's and its weapons' fields put back; the engine's pose or QuakeC's, whichever poses it; under the Rig
+  Studio's hold the hold's time is the dry run's: `agSwingDryTime`). That gives the two finished poses exactly as posed:
+  everything the pose does (the fit, the reach, the torso's turn about the waist as it is drawn, the keys) is in them;
+- where the pose is sent (`PF_agposesend`, where both writers end: `agSwingSend`) the weapon is laid on the straight
+  way between the two (`agpose::swingAt`): its direction along the arc in the plane of the two end directions, its
+  edge rolling evenly about it, the weapon as one rigid thing about one axis, so the hand and the tip each go along an
+  arc in one plane (a straight line where the direction does not turn: a thrust); as far along it as the pose's own
+  blend had come (`agpose::swingShare`: by the direction's turn and the hand's travel). So the speed along the path,
+  the phases' easing, the keys' times and the wind-up's hold are the act's own as before; only what left the plane is
+  gone. The message, the prop's origin and angles and its vr_ag_pfw/pup are set from it: the clients' arms, the hit,
+  the parry, the tell, the trail and the Rig Studio read that one weapon; remote players get it in the pose message.
+- At a key the pose is the key's as posed (the dry run at its time is that pose). His in-between keys are met as before.
+- NOT DONE: the step as a new act begins (the weapon turning about 100 degrees in one frame: the stance's weapon
+  after the last swing's end). Tried: the act's first stretch started from the weapon as last sent (`AgSwingMem`).
+  In play the act's first frame was still posed as the stance (why its dry runs did not apply on that frame was not
+  found), so the weapon flicked to the stance and back: worse. It is in the code switched off
+  (`agSwingFromLast` false); the step is as on origin/next.
+- No switch. `vr_swingpath_old 1` (a command, not kept; Debug > Tests > "Enemy Swings: Path as Before") is the old blend.
+
+Not changed: punches, shoves, the bayonet, the chainsaw, a second (left) weapon's own swing, the speed's break at an
+in-between key (the old blend's own speed is kept along the new way), `agpose::keyAt` (the Rig Studio's Add Key at
+Playhead still makes the old mix's numbers, so a key added between two keys moves the weapon there from the straight
+way to the old mix's pose: its "nothing changes" no longer holds exactly; see the test's count below).
+
+**Seen and not explained:** in the hidden flat-screen runs of the Rig Studio the subject's drawn weapon and the
+studio's placed one stay 19-31 units from the weapon's goal through a strike, before this change and after (the same
+on origin/next's blend); in play the drawn grip is within 0.04 units of its goal. The path test therefore bounds the
+weapon as sent (and the drawn one, which hardly moves there).
+
+**Cost:** two more pose runs a frame for a humanoid inside a swing between two keys; not timed.
+
+**Test.** `Misc/quakevr/swingpath_test.sh` (3/0): a sword grunt's and an axe enforcer's overhead and horizontal, the
+tip within 0.75 units of one plane between each two keys; the sword grunt with `vr_swingpath_old 1` fails 7 of 9.
+Sheet: `review/swings/swingpath_sheet.png` (`Misc/quakevr/meleeaudit/swingpath.py`: the tip as sent, front and side,
+old red under new blue, with the numbers).
+
+**Left over the test's bound:** the death knight's overhead, wind-up to blow: 1.26 (sword) and 1.49 (axe) units off
+its plane (old 5.22 and 1.80); not found why (every other stretch of the eight subjects is under 0.75).
+
+**The step as a new act begins** (meleesmooth2's play: the axe grunt's three chained swings, `scratch/ms2_play.sh`,
+the tip's largest steps a frame while in an act; the old blend, then the new with the start from the last weapon
+(the flick back at 15.24), then as committed, with it off):
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 25.5 at 13.13, 16.6 at 15.70; largest change of step 43.5 at 15.24`
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 42.3 at 15.24, 25.5 at 13.13; largest change of step 43.5 at 15.23`
+- `ent 79: 191 act frames; largest tip steps 43.5 at 15.23, 25.5 at 13.13, 18.1 at 13.91; largest change of step 43.5 at 15.24`
+
+**His in-between keys** (grunt, Melee, Horizontal: phases 3-6; enforcer, Melee, Horizontal: phases 3-5; none
+removed, all still met): which are now unneeded was not measured. The shipped poses hold the same keys, and a
+config without them (kit `sw_hisposes_nomid.cfg`) still read the shipped in-betweens (a key is only taken out by an
+all-zero entry over it), so the run meant to show the swing without them showed it with them. To try by hand: Rig
+Studio, Remove Key on one, scrub: the weapon now goes the straight way between its two neighbours.
+
+**Tests** (low-impact runs; other runs were going): swingpath 3/0; armjitter 4/0; meleetell 4/0; vrmelee 30/0;
+empty_melee 2/0; rigstudio swing 11/0; the targeted baseline (agrunt batched, agrunt_231, arena_1-15): 153 cases, 152
+pass, agrunt_78 fails 33/15 (known). rigstudio strikekeys 6/14: its first failure is "the strike's keys: 7 (want the
+named 3)" (the shipped Horizontal has in-between keys now; the rest follow from it) and rigstudio strike 17/1 ("the
+shove's length 0.8420 (want 0.56)"): neither compared on origin/next. agpose_split 35/14 (as on next). After the
+first-frame fix:
+- `swingpath: PASS a sword grunt's overhead and horizontal swings: the tip in one plane between two keys (rigstudio swingpath: 9 passed, 0 failed)`
+- `swingpath: PASS an axe enforcer's overhead and horizontal swings: the tip in one plane between two keys (rigstudio swingpath: 10 passed, 0 failed)`
+- `swingpath: PASS the old blend fails the same bound (rigstudio swingpath: 2 passed, 7 failed)`
+- `swingpath: 3 passed, 0 failed`
+- `agrunt   agrunt_60                    PASS         6    0     42 s`
+- `agrunt   agrunt_282                   PASS        10    0     42 s`
+- `agrunt   agrunt_231                   PASS       247    0    108 s  (lane 0)`
+Not run: melee_phase and melee_arc (no verdict from this task's runner), the parry suites on their own, the mp tests
+(mp_meleearcs, mp_held), relcheck, a real headset, the full agrunt suite (the targeted set only).
 ## rigsolve2: a Problems row stays when Go opens it; the rows grouped by cause (branch agent/rigsolve, 2026-12-13)
 
 brief_rigsolve2.md. Step 1 (clear s1 for shipping) and step 2 (rows that vanish or change on Go) done but for the rows
@@ -9549,6 +9702,90 @@ cause it: the moves carry the poses' clock and the move buffer keeps them.
 **Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
 back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
 
+## skylight3: the hole's soft light made cheap; the same on a remote and after a load (branch agent/skylight, 2026-12-13)
+
+The light a roof holed to the sky throws into the room (skylight2 above: `vr_skyholes.cpp`) cost +28..33% of the
+relight's pool time, six to twelve times the uploads and up to +0.6 ms on the main thread's worst frame. Why, measured
+(`vr_light_fixtures` now counts the lines asked about): every relight of every surface in its reach traced every
+luxel's line to it again, the light moved a column or two with every rocket (so nothing could be kept), its strength
+changed with every rocket (so every surface it lights changed, each through a nine-upload fade), it lit the walls over
+the roof through its own hole, and every change of the carved world tried every column of every box again.
+
+- **What a luxel sees of the light is kept from one relight of its surface to the next** (`brushlight::SkySight`,
+  held by `vr_worldrelight.cpp` per surface, handed to `carveDelta` as `had`/`made`; written at the hand-over, the
+  slices stopped). A line clear as compiled is clear for good. One blocked by the compiled world outside every box
+  keeps a witness point: blocked until a box made later takes that point. One whose first solid lies in a box is
+  asked through the carved world and its pieces, and asked so again only when the world's pieces change
+  (`brushes::worldPieceSerial`: the models made of world pieces and their groups, not every loose brush's). Kept also
+  when the surface was asked for again meanwhile and that pass's light is dropped. Dropped when the list of boxes
+  shrinks (a rollback). Tried and thrown out, both because two runs of the same nine rockets ended in different
+  lightmap hashes: keeping "open through a carve" for good, and keeping a piece's hit as a witness (a carve's pieces
+  are in the way only once built, and a piece left without support goes with no box of its own).
+- **The settled world only.** The search for open columns and the light's lines ask about the compiled world, the
+  carved one and its own pieces (`brushes::blocks(..., worldPieces)`), never a loose or built brush: a chunk flying
+  through a column or a line no longer decides anything, on any client. (A loose brush on the floor therefore throws
+  no shadow in the hole's light; it never did in a lamp's.)
+- **Its place stays.** The light stands at the hole's open column nearest the middle of the hole's first box (the
+  first of the list over one of its columns), 2 units under the roof, and moves only when the hole's middle is over
+  96 units from it (then to the column nearest that middle on a 96-unit lattice). Worked out from the list of boxes
+  and the open columns alone, nothing remembered: the same whatever the frames the boxes came in.
+- **Its strength in steps of the open area** (`vr_skyhole_step` 1.5: the nearest power of 1.5 columns; products only),
+  so a rocket that widens the hole a little leaves the light, and every surface it lights, as it is.
+- **Its end from its strength** (`vr_skyhole_least` 2): nothing where it would add under one lightmap unit, eased out
+  from two (`lightValue`); the store's hole ends at 277 units after one rocket, 340 after nine (the reach, 384,
+  still shapes the fade). The relight queues only the surfaces in that and facing it.
+- **Nothing level with the light or over it** (`compiledShare`): it stands for the sky coming down. It lit the walls
+  over the roof through its own hole, each line a trace through the carve.
+- **The search** tries the columns of the boxes the last carve added and those of the older boxes under them (all
+  of them only while there are at most four boxes): 29-32 columns a change after nine rockets (was 90), 0.06-0.11 ms
+  (was 0.15-0.26, growing with every box of the map); nothing at all when no column is new.
+- **Fades by the size of the change** (every relit surface, lamps too: `vr_brush_bake_world_step_light` 4): a step
+  for every four lightmap units, a change under that shown at once, and step 0 (what is shown already) no longer
+  uploaded. One fade a surface as before: the hole's light and the lamps' are one delta, so one fade.
+- **Off** (`vr_skyhole_gain 0`) and a map without sky keys: no search, no slot lit, no line asked; the relight's
+  hashes with it off are next's (155de3ed.., 008f38a3.., 04fea609.. after 1, 5, 9 rockets, as measured on 84f9c50d).
+
+**Cost, the store's roof, 1 / 5 / 9 rockets** (`scratch/sky3_abba.sh`: off, on, on, off; ThinLTO exe, the timing lock
+held; the PC shared with 3-5 other workers' games in every window, so the milliseconds are comparisons within a
+window; traces, uploads and hashes are exact. No `--exclusive` run: the machine was never free.)
+
+| | pool ms (medians) | traces | uploads | main thread's worst frame |
+|---|---|---|---|---|
+| before (84f9c50d), off, 2 runs | 26.9 / 202 / 353 | 16.3k / 138k / 231k | 70 / 727 / 1186 | - |
+| before, on, 2 runs | 33.4 / 264 / 453 (+24% / +30% / +28%) | 23.0k / 202k / 336k (+41% / +45% / +45%) | 870 / 4935 / 7583 | - |
+| now, off, 4 runs | 29.9 / 221 / 382 | 16.4k / 139k / 237k | 32 / 494 / 863 | 0.50 / 0.59 / 1.21 ms |
+| now, on, 4 runs | 29.9 / 214 / 366 (-0% / -3% / -4%: inside the noise) | 22.1k / 151k / 250k (+35% / +9% / +6%) | 533 / 2150 / 2783 | 0.42 / 0.59 / 0.59 ms |
+
+  An earlier window of the same build (2 runs each): pool +2% / +9% / +13%, the worst frame +0.02 / +0.09 / +0.19 ms.
+  So: under the 15% target in both windows; the main thread's addition at or under 0.2 ms, not told from the noise
+  in the second. The first rocket's +35% traces are the 4519 lines asked once (compiled-hull lines, the cheap kind);
+  after nine rockets 6.8k lines were asked for the first time and 23k again through the carve (those whose first
+  solid is in a box: ceiling fittings beside the hole, wall tops inside the blasts' boxes). Uploads with the light
+  on are a third of what they were; with it off 27-54% fewer than before (the fades' steps).
+  **Not measured:** time to shown on its own, the Quest 3, an exclusive window.
+
+**Looks, compared** (lightmap units, the floor: before -> now). Under the hole 20 -> 20 after one rocket, 44 46 51 ->
+44 46 51 after five, 43 45 50 -> 44 46 51 after nine; 540 220: 32 -> 33, 51 -> 49, 54 -> 52; the sun's patch (494
+174): 130 -> 130, 138 -> 137, 145 -> 141. The differences are the area's steps (nine rockets: 27072 square units
+open, 20736 used) and the eased end.
+- *The store's dark corner* (660 340: 52 46 35 as compiled) gets nothing from the hole, before and now: not a matter
+  of gain. The light stands 2 units under the roof, and what hangs from the ceiling beside the hole is in its line
+  to that corner. Standing lower (16-24 units under the roof), or the two or three lights below, would fill it;
+  not changed here (it changes the look he approved).
+- *Two or three lights over a wide hole:* not done. With the sights kept an extra light costs its lines once, so it
+  would be cheap to light; what is open is a split that stays put as the hole grows and is the same on every client.
+
+**The same on a remote and after a load.** `vr_light_fixtures` prints the lights' sign (places, values, ends, whatever
+their slots). `mp_geomodskyhole` (new, `mp_test.py`): a listen host holes the store's roof with four rockets; the
+remote has the same count and sign and the floor under the hole lit as the host's (141 from 38, both).
+`vrdestruct_test.sh`: the holed roof saved and loaded: the same sign, the floor within 2 units. Two runs of the nine
+rockets end in the same hashes (e867a092.., e95d4dc7.., e5ce4077..).
+- *Left open:* a piece that falls for want of support and opens a column outside the last carve's boxes is found
+  after a load (every column tried) but not live until a carve there; with at most four boxes every column is tried.
+
+**Tests:** vrdestruct 54/0 (two new: the load); lightfixtures 11/0; worldrelight 21/0; geomodrender 34/0; geomodsave
+37/0; seat_play 63/0; tunables 39/0, 20/0, 3/0, 15/0; mp_geomodlights 12/0, mp_geomodskyhole 13/0 (mp_netsafe 14/0).
+Tunables (Debug, dev builds): `vr_skyhole_step` 1.5, `vr_skyhole_least` 2, `vr_brush_bake_world_step_light` 4.
 
 ## mantlegear: a flat mantle's planted elbows back on the ledge; which merges broke vr_flatmantle_test (branch agent/mantlegear, 2026-12-13)
 - **The failure** (`flatslide_test.sh` 30/3 on 470febccbe, every run): `vr_flatmantle_test` first person 37/6, third
@@ -9696,6 +9933,90 @@ asked for it. Scripts: `review/floodtime/` (bench.sh, rows.py: the PC; q.sh, q_c
   the "fast" state (frame 1.0 to 1.6 ms). Also not done: e1m1 B against C; 30 craters on the Quest; the Quest before
   the fix (one APK: the fix's; the swap does not exist there); the Quest with the wave mesh on; lava; a remote client's
   or a second seat's cost; flat screen.
+
+## swings2: the straight swings checked for shipping; Add Key at Playhead adds the key where the weapon is (branch agent/swings, 2026-12-13)
+
+Follows "swings" above (brief `brief_swings2.md`). Part A in part; part B not begun (see the end).
+
+**The death knight's overhead, 1.26 / 1.49 units off its plane: the Rig Studio's hold, not the path.** Under the Rig
+Studio's strike timeline the pose sets the act's clock from the playhead (`rigstudio::strikeQuery`), inside the pose.
+`agSwingPrepare` runs before the pose and read the clock as the frame before left it: the playhead plus one frame. So
+for the frame or frames before a key (the playhead within 1/72 s of it) it took the stretch AFTER the key while the
+pose was still before it, and the weapon stood on the key's pose a frame early (the weapon's goal stepped 35 units in
+one step before the death knight's blow, 12-15 in the steps around it). Logged (`SWD|` lines, a temporary print, not
+kept): at playhead 0.4167 s the first server frame sent share 0.80 of wind-up -> blow, the next three share 0.00 of
+blow -> end, the blow's key standing at 0.4295 s. Fixed: under the hold `agSwingPrepare` reads the hold's time. The
+same stretch after: 0.06 (sword). In play the act's clock is one clock (`time - vr_ag_act_at`) for both, by the code;
+that was read, not measured in play. The six subjects run again after it (grunt sword, enforcer sword and axe, knight
+sword, death knight sword and axe; overhead and horizontal) are under 0.6 as sent in every stretch: the worst is the
+death knight's overhead start -> wind-up, 0.57 (sword). The grunt's and the knight's axe were not run again.
+
+**The 19-49 units between the drawn weapon and its goal in the hidden Rig Studio runs: the test's tool, not the game.**
+The path test opened the Pose Studio Data window but left the tool on Rotate. Under any tool but Pose Keys the Rig
+Studio draws its own pose's arm bones (the rest pose: `st.armsLayer`, `rigseq::adjustTargets`: `t.fk`), and the weapon
+rides those hands, wherever the game wants it; only under the Pose Keys tool is the game's own pose drawn
+(`rigseq::setStudio(0, ...)`). So for him: with Pose Keys (O) picked the weapon is drawn at its goal as far as the arms
+reach; with Rotate, Move or IK picked while a strike plays it is not, by design. The test now picks Pose Keys. What is
+left then is the arms' own answer (their reach, their limits, a frame or more behind a fast goal: the test waits four
+frames a step), the drawn hand from its goal at most: grunt sword 2.5 / 2.2 (overhead / horizontal), knight sword 3.4 /
+2.8, enforcer axe 3.0 / 3.4, enforcer sword 2.7 / 7.1, death knight sword 4.8 / 3.7, death knight axe 6.3 / 3.4. The
+death knight's overhead is short of its goal at the stance already (3.7) and at the top of the wind-up (hand at z 56
+for a goal at 59: reach). Not compared with origin/next under Pose Keys; the hit and the parry read the weapon as sent,
+so for those subjects the blow can land up to that far from the drawn blade. Not from this change, not fixed.
+
+**The path test** (`vr_rigstudio_test_swingpath <pose> [log] [bound] [gap]`) now bounds the weapon AS SENT (the
+client's goal for it: 0.75 units off one plane a stretch) and, apart, the drawn hand's distance from its goal (4 units).
+The drawn tip's own distance off the plane is printed (grunt sword at most 0.42, except horizontal end -> stance 1.45:
+the wrist) and no longer fails the test: it is the arms', the same before and after.
+
+**Add Key at Playhead adds the key where the weapon is.** `agpose::addKey` gives the new key the keys' old mix
+(`keyAt`), which between two keys is no longer where the weapon is (4.8 units and 28 degrees off, a sword grunt's
+overhead halfway from wind-up to blow). Now the studio asks a fit (`agpose::SwingFit`), and the server's next pose of
+the subject (`agSwingPrepare` -> `agSwingFitKey`) fits the new key's right place and turn so that the pose at the key's
+own time is the weapon as it was last sent: the pose made with each of the six numbers moved a little (dry runs), six
+equations solved, repeated until within 0.02 units and 0.15 degrees (one step does it: 4.83 units / 27.7 degrees ->
+0.007 / 0.07; a key's written digits allow no nearer). A key that is being previewed has its preview written too. The
+key's other parts (the off hand, the elbows) stay the old mix's. What cannot be exact: the stretch A -> B split at a
+key K on it is two straight ways whose planes for what the hand moves ACROSS the turn differ slightly from the one
+before, and the speed along each is read anew; not measured (the key's own pose is exact, which the test checks).
+`agpose::keyAt` itself is unchanged (the dump, the test's blend samples).
+
+**The swing editor's drawn hand path** (Swing Keys: the yellow curve guard -> chamber -> arc -> end) is the swing's own
+motion under the Pose Keys, which now sets only the speed along the straight way. While the straight way is on it is
+drawn faint, and the hand's way as the game moved it on the last play through is drawn over it (recorded with the tip's
+trail). Before a first play only the faint curve shows. Not covered by a test (no picture taken: the hidden window is
+480 px wide and the panels cover the subject).
+
+**Stale Rig Studio tests.** `vr_rigstudio_test_strikekeys` opens its own sword grunt when the studio is closed and takes
+the Overhead where the Horizontal already has in-between keys (the shipped sword's has seven): 23/0. Not done: `swing`
+opening its own sword grunt, `strike`'s shove length read from `meleetell::shoveTimes`, `stretch`'s 1.000 against 1.002.
+
+**Cost: not timed.** Two more pose runs a frame for a humanoid inside a swing between two keys, as before. No scene
+with 16 swinging was built and no ABBA run made; the PC was busy with this task's own runs. An estimate only, from the
+note in `vr_agpose.cpp` that a pose call cost about 8 us on the PC: 16 swinging x 2 runs is about 0.26 ms a server
+frame there. No cache was added: the two ends are in the world's axes from its origin and follow the humanoid's turn,
+its aim and its fit each frame, so a cache per act would have to be proven the same picture first.
+
+**Part B not begun:** the weapon's jump as an act starts (item 5; `agSwingFromLast` still off), the table of his
+in-between keys (item 6), the sheet with the knights (item 7; `review/swings/swingpath_sheet.png` is the first
+worker's). The checklist line for item 5 is taken out of `cl_lines_swings.txt`.
+
+**Tests** (hidden, muted, low-impact runs: other runs were going), as they came out:
+- `swingpath_test.sh` 3/0 (a sword grunt, an axe enforcer, the old blend failing the bound); `vr_rigstudio_test_strikekeys`
+  23/0 on its own sword grunt (with "the added key fitted to the weapon on its straight way: 1 fit").
+- The path test on other subjects: knight sword 14/0; death knight sword 13/1 and axe 13/1, enforcer sword 12/1: each
+  failure is the drawn hand's distance from its goal (4.85, 6.30, 7.12 against 4), none the plane.
+- flatswing 4/0, flatparry 43/0, flatparry2 64/0, meleetell 4/0, vrmelee 30/0, empty_melee 2/0, rigstudio swing 11/0
+  (a sword grunt).
+- rigstudio strike 17/1 ("the shove's length 0.8420 (want 0.56)": stale, as on next); rigstudio stretch 0/1 on a
+  sword grunt (the brief had 4/2: not looked into).
+- `melee_phase_test.sh`, `melee_arc_test.sh`, `parry_pose_test.sh`: each ended with exit 0 and printed no
+  `N passed, M failed` line that was read: no count, not a pass.
+- The targeted baseline (`run_baseline.py fs6base --groups suite,agrunt,console,scripts --targeted`): 153 cases, 152
+  pass, agrunt_78 fails 33/15 (known). Only 17 of them ran now; the others are its cache's passes from earlier builds
+  of this branch.
+- Not run: parryinterrupt, mp_meleearcs, mp_held, mp_armed, mp melee/blade, relcheck, the full agrunt suite, the
+  grunt's and knight's axe, a real headset, any timing.
 
 ## small1213: four small fixes (branch agent/small1213, 2026-12-13)
 

@@ -262,10 +262,20 @@ QVR_TUNABLE(vr_brush_sync_ms, "0.3") // ... how many milliseconds the main threa
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
+QVR_TUNABLE(vr_skyhole_gain, "3") // skylight: a roof holed to the sky throws a soft light into the room (one light a hole, at its middle under the roof, by the square of the way): its strength, 1 = what the sky's dome and the sun patch's bounce give through a hole of that area (a few units: what light.exe would give), more = brighter than right, as the eye sees a skylit room; 0: none
+QVR_TUNABLE(vr_skyhole_cap, "0.5") // ... never over this share of what the open yard gets from the sky (1: as bright as the yard's shade)
+QVR_TUNABLE(vr_skyhole_reach, "384") // ... nothing from this many units on (faded out towards it)
+QVR_TUNABLE(vr_skyhole_bounce, "0.25") // ... the share of the sun's light ("_sunlight") in it: its patch on the floor thrown back into the room
+QVR_TUNABLE(vr_skyhole_merge, "128") // ... holes whose middles are nearer than this share one light
+QVR_TUNABLE(vr_skyhole_max, "4") // ... at most this many lights a map (the widest holes; up to 6)
+QVR_TUNABLE(vr_skyhole_step, "1.5") // ... its strength follows the open area in steps, each this many times the last (1: every change): a rocket that widens the hole a little leaves the light as it is
+QVR_TUNABLE(vr_skyhole_least, "2") // ... it ends where it would add under this many lightmap units (its reach from its strength, never over the reach above; 0: the reach above always)
+QVR_TUNABLE(vr_skyhole_default, "0") // ... the sky's light in a map that has no "_sunlight"/"_sunlight2" (id's maps), light units; 0: no hole light there
 QVR_TUNABLE(vr_brush_bake_world_faces, "4") // geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)
 QVR_TUNABLE(vr_brush_bake_world_jobs, "16") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
 QVR_TUNABLE(vr_brush_bake_world_fade, "0.2") // ... a relit surface's new light faded in over this many seconds (0: at once)
 QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an upload of its lightmap rectangle)
+QVR_TUNABLE(vr_brush_bake_world_step_light, "4") // ... a step for every this many lightmap units the surface's light changes by, up to the steps above (a change this small is shown at once: one upload)
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve

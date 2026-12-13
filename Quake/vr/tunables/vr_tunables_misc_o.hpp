@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f37940936aae0887")
+#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
 #endif
 
 namespace qvr
@@ -20,12 +20,12 @@ inline constexpr Tunable vr_ogre_friendly_giveup{"vr_ogre_friendly_giveup", "2.5
 inline constexpr Tunable vr_ogre_friendly_step{"vr_ogre_friendly_step", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_ogre_friendly_spread{"vr_ogre_friendly_spread", "4", tunableValue("4")};
 #else
-extern Tunable tunables[3761]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_obs_host = tunables[33];
-inline constexpr Tunable& vr_ogre_friendly_care = tunables[1047];
-inline constexpr Tunable& vr_ogre_friendly_giveup = tunables[1048];
-inline constexpr Tunable& vr_ogre_friendly_step = tunables[1049];
-inline constexpr Tunable& vr_ogre_friendly_spread = tunables[1050];
+inline constexpr Tunable& vr_ogre_friendly_care = tunables[1057];
+inline constexpr Tunable& vr_ogre_friendly_giveup = tunables[1058];
+inline constexpr Tunable& vr_ogre_friendly_step = tunables[1059];
+inline constexpr Tunable& vr_ogre_friendly_spread = tunables[1060];
 #endif
 
 } // namespace qvr
