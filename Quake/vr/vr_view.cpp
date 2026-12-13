@@ -985,11 +985,12 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
     }
     return (hide & 4) &&
            (&ve == &entities().body || &ve == &entities().shoulder || among(entities().plate) ||
-            among(entities().pauldron) || among(entities().pauldronArm) || among(entities().holster) ||
-            among(entities().holsterSlot) || among(entities().holsterButton) || &ve == &entities().pouch ||
-            &ve == &entities().ammoPouch || among(entities().ammoPouchItem) || among(entities().holsterMag) ||
-            among(entities().holsterWell) || among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels) ||
-            among(entities().rvHolsterFrame) || among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
+            among(entities().fuelTank) || among(entities().pauldron) || among(entities().pauldronArm) ||
+            among(entities().holster) || among(entities().holsterSlot) || among(entities().holsterButton) ||
+            &ve == &entities().pouch || &ve == &entities().ammoPouch || among(entities().ammoPouchItem) ||
+            among(entities().holsterMag) || among(entities().holsterWell) || among(entities().holsterSsgFrame) ||
+            among(entities().holsterSsgBarrels) || among(entities().rvHolsterFrame) ||
+            among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
             (&ve >= &entities().rvHolsterShell[0][0] && &ve < &entities().rvHolsterShell[0][0] + HolsterCount * 6));
 }
 
@@ -5732,6 +5733,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(holsterFrontButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldFrontButton, VR_DRAW_LYING),
         QVR_DRAW_RANGE(body, VR_DRAW_BODY), QVR_DRAW_RANGE(plate, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldron, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldronArm, VR_DRAW_BODY), QVR_DRAW_RANGE(shoulder, VR_DRAW_BODY),
         QVR_DRAW_RANGE(gadget, VR_DRAW_WORN), QVR_DRAW_RANGE(gadgetStrap, VR_DRAW_WORN), QVR_DRAW_RANGE(flashlight, VR_DRAW_WORN),
+        QVR_DRAW_RANGE(fuelTank, VR_DRAW_WORN),
         QVR_DRAW_RANGE(pouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouchItem, VR_DRAW_WORN),
         QVR_DRAW_RANGE(prlPair, VR_DRAW_HELD),
         QVR_DRAW_RANGE(mag, VR_DRAW_HELD), QVR_DRAW_RANGE(magOut, VR_DRAW_HELD), QVR_DRAW_RANGE(holsterMag, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldMag, VR_DRAW_LYING),
@@ -7771,7 +7773,12 @@ extern "C" void VR_SetupViewEntities()
     {
         QVR_PROFILE("view cords chains");
         cellcord::setupView(s); // the cell cords, from the laser cannon and the hammers to the pouch (vr_cellcord.cpp)
-        adtank::setupView(s);   // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
+        adtank::TankPose tanks[2]{};
+        adtank::setupView(s, tanks);
+        for (int i = 0; i < 2; i++)
+        {
+            place(entities().fuelTank[i], tanks[i].model, tanks[i].origin, tanks[i].angles, 0, false);
+        }
         magholster::setupView(s); // the magnetic holsters' chains (vr_magholster.cpp)
     }
     // Flatscreen play: the force grab's glow, beam, tendril and trail, as in the headset (vr_fgfx.cpp), from the palms

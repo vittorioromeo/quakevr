@@ -11644,3 +11644,8 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Carved brick faces use world height for the mortar courses, with planar mapping on horizontal caps. Rockets sweep a box two units either side of the centre through solid geometry, including carved lips. Combat hit tolerances stay separate. Player and non-player clearance checks passed. A three-unit gap blocks a rocket and a six-unit gap admits it.
 - A river cavity in a saved destruction yard was wet throughout. The original BSP left 56 of 70 mesh faces without a visibility leaf. Link the flood polygons to the opening at mesh build. On that save, vr_geomodwater_test meshcheck saved passed 8/8 with 70 of 70 linked, 738 wet samples, none uncovered or dry. A separate light seam measured 22.6 against a limit of 16 on both builds.
 - Combined tests included geomodx 26/26, geomodflag 5/5, world traces on two maps, yard 54/54, flat drill 18/18, split gestures 10/10 and multiplayer doors 27/27. The water stress test recorded a 1.952 ms main thread spike during parallel testing and passed 21/21 on rerun.
+
+## flatseven, worn fuel tanks
+
+- Replaced the separately generated player tank and pickup-flight tube with the same alias models worn by enemies and used by loose props. The back tank and the second flying pickup use the worn view entity path, including the body mirror. Model creation, fitting and hose placement share the bottle dimensions.
+- Flat third-person screenshots and flat and mock VR checks using vr_ad_test 79 and 80 confirmed vr_fueltank.mdl#6 and #7. The outlet, clip and inlet offsets were 0.00 units for both guns in both modes.

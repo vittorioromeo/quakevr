@@ -2,8 +2,8 @@
 // burst rifle's variants, vr_adgunart.cpp) held, a small tank on the player's back and a hose from it to the gun, as
 // AD's pyro and fumigator carry theirs (vr_adgun_hose; archive/ROUND22.md, "AD guns as burst rifle variants").
 //
-// The tank stands upright on the middle of the back (carried by the chest, vr_adgun_tank_x/y/z; two such guns: one a
-// hand, side by side, the main hand's on the body's right), in the gun's colour with a hazard band. The hose leaves its
+// The tank stands upright on the middle of the back (carried by the chest, vr_adgun_tank_x/y/z). Carried guns share
+// the last held gun's tank, the same model as a loose or enemy tank. The hose leaves its
 // bottom and runs to the gun's inlet (the fuel canister's back, vr_adgunart.cpp hoseInlet) by the body's side: through
 // a clip at the hip (vr_adgun_hose_route 0) or over the shoulder (1), on the gun's hand's side. It is a chain of points
 // stepped by Verlet (vr_verlet.cpp: falling, held to its length, pushed out of the torso, carried by the body's
@@ -15,15 +15,22 @@
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
 
+struct qmodel_s;
+
 namespace qvr::adtank
 {
 
 void init(); // vr_adgun_hose_info
 
 // Once a frame, as the view is set up (after the weapons are placed): each hand's hose stepped, the tanks placed.
-void setupView(const hands::State& s);
+struct TankPose
+{
+    qmodel_s* model{nullptr};
+    glm::vec3 origin{}, angles{};
+};
+void setupView(const hands::State& s, TankPose (&tanks)[2]); // back and optional second pickup in flight
 
-// The tanks and hoses, in each eye's opaque scene (and their mirror image).
+// The hoses in each eye's opaque scene and their mirror image. The tanks are worn view entities.
 void drawOpaque();
 
 // Once a frame at the end of CL_RelinkEntities (VR_RelinkWornTanks, after the armed monsters' weapons are on their
