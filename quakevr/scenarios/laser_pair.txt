@@ -1,0 +1,8 @@
+title Enforcer rifle and laser cannon in the test hall
+map vrtesthall
+start 0 -288 25 90
+god
+cvar vr_agrunt_dual_chance 0
+spawnarmed monster_vr_enforcer 16 0 310 -100
+spawnarmed monster_vr_enforcer 12 0 310 100
+hint Watch the two Enforcers fire, then disarm each and try its gun. Compare the muzzle sparks, kick and bolt speed of the laser rifle and laser cannon.
