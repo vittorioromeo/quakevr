@@ -39,9 +39,10 @@ struct Stats
     za::U32 flames{0};      // flame burns
     za::U32 uploads{0};     // tiles sent the last frame
     za::U32 uploadsTotal{0};
-    za::U32 hotCells{0}; // drillburn: cells alight now (the fire on their blades: the map's blue)
-    za::U32 hotTotal{0}; // ... since the map's start
-    double  lavaMs{0.0}; // the lava edges' scan
+    za::U32 hotCells{0};   // drillburn: cells alight now (the fire on their blades: the map's blue)
+    za::U32 hotTotal{0};   // ... since the map's start
+    za::U32 hotWaiting{0}; // grassfire: of hotCells, those the fire's front has not reached yet
+    double  lavaMs{0.0};   // the lava edges' scan
 };
 
 // The grass's chunks (vr_grass.cpp): a burn is stored only in a chunk with grass faces.

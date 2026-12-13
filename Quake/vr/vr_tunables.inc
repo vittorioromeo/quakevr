@@ -3836,6 +3836,8 @@ QVR_TUNABLE(vr_grass_cover_lean, "0.25") // grassunder: that line's top this far
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
 QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
 QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)
+QVR_TUNABLE(vr_grass_burn_spread, "130") // units a second: how fast the fire's front crosses a burnt circle from its middle, each cell catching as it comes (0: all of it at once)
+QVR_TUNABLE(vr_grass_burn_time, "3.2") // seconds a cell of grass is alight once the front reaches it: its blades catch and burn down each at its own moment in the first half, their embers die in the rest
 QVR_TUNABLE(vr_grass_burn_lava, "24") // units: grass this near a lava pool's edge is burnt (0 none)
 QVR_TUNABLE(vr_grass_burn_height, "0.4") // a fully burnt blade's height, times its own
 QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass looks (0: its own colour)
