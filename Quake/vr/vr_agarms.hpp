@@ -49,6 +49,7 @@ struct Spec
     bool (*isGun)(const void* row, int v){nullptr}; // its hidden gun's vertices (never an arm's)
     const void* row{nullptr};
     float torsoSides{1.f};  // its torso proxy's sides fitted from this share of the chest from the waist (agbody::of)
+    float torsoWide{0.f};   // ... and at most this wide (units; 0: as fitted)
     float twistShare{0.5f}; // the hand's twist about the forearm the forearm takes (the rest at the wrist)
     float wristMore{0.f};   // degrees its wrist may bend past vr_agarms_wrist_most
     // Its goals retargeted to another body's arms (ArmedRig::armsRef; adrigs2): each weapon hold moved so each arm's
@@ -58,6 +59,8 @@ struct Spec
     float     refLu[2]{0.f, 0.f};
     float     refLf[2]{0.f, 0.f};
 };
+
+inline constexpr int maxTrials = 3; // (rigsolve4: Targets::trials)
 
 // A hand's goal: where its grip frame goes (model space), or a point it reaches for.
 enum class Goal : int
@@ -102,10 +105,19 @@ struct Targets
     // The gun hand's weapon frame kept past its wrist's comfort (the aim before the wrist's most; vr_agrunt_dazzle_aim_wrist):
     // the dazzle shield up, its gun aimed at its target (archive/ROUND26.md "dazzle6"). False: as before.
     bool aimHold{false};
+    // (rigsolve4) The Rig Studio's Use grip N (filled only while it wants notes; the game never): the gun's other
+    // two-handed hotspots (`trialNth`, 1..), each one's grip frame in the right weapon's frame as `secondAt` is, tried
+    // as the second grip is tried: Placed::trial*. `trialOff`: the pose keys' grip offset there, in place of `gripOff`
+    // (a key's offset is its hotspot's own: vr_agoffgrip.hpp).
+    int            trials{0};
+    int            trialNth[maxTrials]{0, 0, 0};
+    rigpose::Rigid trialAt[maxTrials];
+    rigpose::Rigid trialOff[maxTrials];
     // A strike's pose (the server's swing, punch or shove: hitreact's apBody, not a take's bend): its hands' goals are
     // the blow's own path, the one the hit reads, so they are followed as they come: no jump ease is started on
     // them (a blow's start and stop are as sharp as a jump: eased, the drawn blade trailed the hit by up to 20 units;
-    // ROUND28 "swings4"). An ease already under way runs out.
+    // ROUND28 "swings4"). An ease already under way runs out. And the right weapon's turn is kept past the wrist's most
+    // (no turn back towards the forearm: the drawn blade's line is the goal's).
     bool strike{false};
 };
 
@@ -128,22 +140,36 @@ struct Placed
     float reach[2]{0.f, 0.f};
     float limited[2]{0.f, 0.f}; // (rigauto1b: of reach, the wrist brought towards its shoulder's cone, and turned
     float cleared[2]{0.f, 0.f}; // ... out of the torso, units; the rest its arm's length)
+    float tooNear[2]{0.f, 0.f}; // (rigsolve3: of reach, the wrist moved OUT: nearer its shoulder than its elbow
+                                // folds, elbowMost; the AD kinds' forearms are 1.7 times their upper arms)
     float grip2Reach{0.f}; // (rigauto1b: the off hand's try on its second grip: its reach, a share of its arm, and its
     float grip2Bend{0.f};  // ... wrist's bend, degrees; what takes or lets go the grip; 0 none tried)
     bool  grip2Easing{false}; // (rigauto1b: ... held or let go other than it would be now: in its dwell or its ease)
+    bool  grip2Keep{false};   // (rigsolve3: ... the try would keep a grip already held: within its limits and slack)
     bool  grip2Fresh{false};  // (rigsolve: ... the try would take the grip anew: within its limits with none of the
                               // slack a grip already held is kept by; held2 and not this: held by that slack alone)
     // (rigsolve: the off hand's grip frame as asked on its second grip: the hotspot and the pose keys' offset, before
     // the slide back along the gun; `hand[1]` is there unless something held it off. Off: no second grip tried)
     bool           grip2GoalOn{false};
     rigpose::Rigid grip2Goal;
-    float          pushed[2]{0.f, 0.f};
-    float          easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
-    float          wrist[2]{0.f, 0.f};
-    float          poleOff[2]{0.f, 0.f};
-    int            poleWhy[2]{0, 0};
-    int skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
-                            // elbow kept, 2 the retry's taken)
+    // (rigsolve4: Targets::trials, each other hotspot tried from the arm as it stands: would the hand take it anew,
+    // `trialTake`: within its reach once slid back `trialSlid` units along the gun, its wrist within its limit; and the
+    // arm's solve there: its wrist brought in `trialReach` units, the hand turned back `trialWrist` degrees)
+    int   trials{0};
+    int   trialNth[maxTrials]{0, 0, 0};
+    bool  trialTake[maxTrials]{false, false, false};
+    float trialSlid[maxTrials]{0.f, 0.f, 0.f};
+    float trialReach[maxTrials]{0.f, 0.f, 0.f};
+    float trialWrist[maxTrials]{0.f, 0.f, 0.f};
+    float pushed[2]{0.f, 0.f};
+    float easing[2]{0.f, 0.f};   // (the jump ease's share of each hand's place still its old one: 0 none)
+    float rigMoved[2]{0.f, 0.f}; // (how far the authored rig's arms, laid on within its joints' limits, moved each
+                                 // weapon's grip off the solved hand's, units: rig2::liveArmed)
+    float wrist[2]{0.f, 0.f};
+    float poleOff[2]{0.f, 0.f};
+    int   poleWhy[2]{0, 0};
+    int   skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
+                              // elbow kept, 2 the retry's taken)
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
     // are laid on these within its limits: vr_rig2_game.cpp).
@@ -301,7 +327,9 @@ void resetModels();
 // its comparison, by bit: 1 the elbow's place from its samples' parabola alone, 2 the turn out of the torso by its
 // deepest vertex alone, 4 the chest's anchor between the lerp's two poses (not as the body is drawn), 8 the turn out
 // of the torso taken and dropped at once, 16 the waist a pose turns about at its origin, not where it is drawn
-// (meleetell::drawnLag). 0: as shipped.
+// (meleetell::drawnLag), 32 a strike's hands jump-eased and its weapon turned back at the wrist's most
+// (Targets::strike ignored: swingdrawn_test.sh's before, ROUND28 "swings4"), 64 a strike's weapon turned back at
+// the wrist's most alone (its hands not eased: the wrist strips' before, ROUND28 "swings5"). 0: as shipped.
 void              setOldWays(int bits);
 [[nodiscard]] int oldWays();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
@@ -312,8 +340,8 @@ void hashMessage(const void* bytes, int n);
 inline constexpr int stateBytes = 1024;
 int                  saveState(int ent, unsigned char* out);
 void                 loadState(int ent, const unsigned char* in, int len);
-// The studios (rigsolve): `ent`'s second grip, held only by a held grip's slack (Placed::held2 and not grip2Fresh), let
-// go: a key shown and judged as a hand arriving at it holds it, whatever pose it was shown after.
-void secondLetGoSlack(int ent);
+// The studios (rigsolve3): `ent`'s second grip taken as held, its dwell begun: a key arrived at holding, as the
+// game's humanoid comes to it from its Carry or Aim (kept from there if Placed::grip2Keep, else let go again).
+void secondTake(int ent);
 
 } // namespace qvr::agarms

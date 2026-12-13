@@ -818,6 +818,47 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             t.secondAt = composeRigid(rigpose::Rigid{turn, secondPoint},
                                       gripRigidOf(&armedRigs[w.row], slot, aggrip::Second));
             t.second   = true;
+            if (rigstudio::wantsNotes())
+            {
+                // (rigsolve4) The Rig Studio's Use grip N: the gun's other two-handed Grip hotspots, each as the one
+                // above, for agarms to try (Targets::trials).
+                const int  count = za::min(4, view::secondGripCount(gun));
+                glm::vec3  first{0.f};
+                int        type0 = 0, firstSpot = -1;
+                const int  used      = s.gripNth >= 2 && spot >= 0 ? static_cast<int>(s.gripNth) : 1;
+                const bool haveFirst = view::secondGripAt(gun, 1, first, type0, &firstSpot);
+                for (int nth = 1; nth <= count && t.trials < agarms::maxTrials; nth++)
+                {
+                    glm::vec3 at{0.f};
+                    int       typeN = 0, spotN = -1;
+                    if (nth == used || !view::secondGripAt(gun, nth, at, typeN, &spotN) || typeN != 1)
+                    {
+                        continue;
+                    }
+                    glm::quat turnN{1.f, 0.f, 0.f, 0.f};
+                    if (nth >= 2 && haveFirst && firstSpot >= 0 && spotN >= 0)
+                    {
+                        const auto turnOf = [&](int i)
+                        { return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, weapons::hotspot(slot, i).angles}).rot; };
+                        turnN = turnOf(spotN) * glm::inverse(turnOf(firstSpot));
+                    }
+                    // (the pose keys' grip offset on that hotspot, its own: the studio knows the key held)
+                    glm::vec3 offPos{0.f}, offTurn{0.f};
+                    if (!rigstudio::trialGrip(s.ent, slot, nth, offPos, offTurn))
+                    {
+                        continue;
+                    }
+                    const float turnBy   = glm::length(offTurn);
+                    t.trialNth[t.trials] = nth;
+                    t.trialAt[t.trials]  = composeRigid(rigpose::Rigid{turnN, at},
+                                                        gripRigidOf(&armedRigs[w.row], slot, aggrip::Second));
+                    t.trialOff[t.trials] = rigpose::Rigid{turnBy < 1e-4f
+                                                              ? glm::quat{1.f, 0.f, 0.f, 0.f}
+                                                              : glm::angleAxis(glm::radians(turnBy), offTurn / turnBy),
+                                                          offPos};
+                    t.trials++;
+                }
+            }
         }
         else if (type == 2 && (s.keyGun || !lowCarry(t)))
         {
@@ -1088,21 +1129,25 @@ void relinkSkinnedEnd(SkinWork& w)
         a.msgPrev = s.prev.t;
         a.anchor  = s.anchorAt;
         a.chest = w.spec.chest >= 0 ? rigpose::apply(posed[w.spec.chest], rig->bones[w.spec.chest].pivot) : glm::vec3{0.f};
-        a.target = t.weapon[0].pos;
-        a.grip   = placed.weapon[0].pos;
-        a.tip    = placed.weapon[0].pos + placed.weapon[0].rot * glm::vec3{30.f, 0.f, 0.f};
-        a.wrist  = placed.wristAt[0];
-        a.elbow  = placed.elbow[0];
-        a.wristL = placed.wristAt[1];
-        a.why[0] = placed.reach[0];
-        a.why[1] = placed.limited[0];
-        a.why[2] = placed.cleared[0];
-        a.why[3] = placed.pushed[0];
-        a.why[4] = placed.wrist[0];
-        a.why[5] = static_cast<float>(placed.poleWhy[0]);
-        a.why[6] = static_cast<float>(placed.skinRetry[0]);
-        a.why[7] = placed.easing[0];
-        a.prop   = s.prop;
+        a.target    = t.weapon[0].pos;
+        a.targetTip = t.weapon[0].pos + t.weapon[0].rot * glm::vec3{30.f, 0.f, 0.f};
+        a.grip      = placed.weapon[0].pos;
+        a.tip       = placed.weapon[0].pos + placed.weapon[0].rot * glm::vec3{30.f, 0.f, 0.f};
+        a.wrist     = placed.wristAt[0];
+        a.elbow     = placed.elbow[0];
+        a.wristL    = placed.wristAt[1];
+        a.why[0]    = placed.reach[0];
+        a.why[1]    = placed.limited[0];
+        a.why[2]    = placed.cleared[0];
+        a.why[3]    = placed.pushed[0];
+        a.why[4]    = placed.wrist[0];
+        a.why[5]    = static_cast<float>(placed.poleWhy[0]);
+        a.why[6]    = static_cast<float>(placed.skinRetry[0]);
+        a.why[7]    = placed.easing[0];
+        a.why[8]    = placed.retargetMoved;
+        a.why[9]    = placed.held2 ? 1.f + placed.slid : 0.f;
+        a.why[10]   = placed.rigMoved[0];
+        a.prop      = s.prop;
         meleeaudit::arms(a);
     }
 }

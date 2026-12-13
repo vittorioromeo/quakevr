@@ -34,7 +34,9 @@ using namespace qvr;
 namespace
 {
 
-constexpr int   maxModels    = 4;
+// (rigsolve3: 8, was 4: six armed kinds stand in the Rig Studio's grid and on AD's maps, and a fifth model's fit
+// threw the first's away: every solve fitted its model anew)
+constexpr int   maxModels    = 8;
 constexpr float fitShare     = 0.8f; // a radius: this share of its bone's vertices within it along that axis
 constexpr int   maxUppers    = 64;
 constexpr float upperEase    = 0.25f; // seconds the procedural upper body takes to come in or go (a pickup's crouch)
@@ -193,7 +195,19 @@ bool fit(const ragdoll::Rig& rig, int bone, agbody::Proxy& out, float sides = 1.
 namespace qvr::agbody
 {
 
-const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, float sides)
+const Proxies* fitted(const qmodel_t* model)
+{
+    for (const Proxies& m : agbodyState.models)
+    {
+        if (m.model == model && model)
+        {
+            return m.ok ? &m : nullptr;
+        }
+    }
+    return nullptr;
+}
+
+const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, float sides, float wide)
 {
     sides          = za::clamp(sides, 0.2f, 1.f);
     Proxies* again = nullptr;
@@ -201,7 +215,7 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
     {
         if (m.model == model)
         {
-            if (m.sides == sides)
+            if (m.sides == sides && m.wide == wide)
             {
                 return m.ok ? &m : nullptr;
             }
@@ -217,6 +231,7 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
     m       = Proxies{};
     m.model = model;
     m.sides = sides;
+    m.wide  = wide;
     if (chest < 0 || chest >= rig.numBones)
     {
         return nullptr;
@@ -250,7 +265,11 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
     // pack, rigid on the chest) and little torso of its own (the enforcer's lower chest is its spine's and the pack's:
     // its sides were the pack's width, its front under the rifle): the torso's shape from the derived rig's chest, the
     // one tuned for it (same rest mesh), carried by the authored chest.
-    if (rig.authored && m.p[Torso].back.x > 2.f * m.p[Torso].radii.x)
+    // (rigsolve3: not a rig with `wide`: AD's crossbow knight's chest is 5.8 deep behind and 2.7 in front with no
+    // pack on it, and the derived chest's lower 0.4 gave it a front of 4.2, where its chest's front is 3.0 from
+    // the bone, and sides of 6.3 and 7.0, its right shoulder joint 0.2 from the proxy: its weapon arm's skin read
+    // as in the torso on nearly every pose key)
+    if (rig.authored && wide <= 0.f && m.p[Torso].back.x > 2.f * m.p[Torso].radii.x)
     {
         const ragdoll::Rig* d  = ragdoll::derivedRigFor(const_cast<qmodel_t*>(model));
         int                 dc = -1;
@@ -267,6 +286,12 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
             p.bone     = chest;
             m.p[Torso] = p;
         }
+    }
+    if (wide > 0.f)
+    {
+        // (rigsolve3: its own chest's fit, its sides at most `wide`: ArmedRig::torsoWide, AD's crossbow knight)
+        m.p[Torso].radii.y = za::min(m.p[Torso].radii.y, wide);
+        m.p[Torso].back.y  = za::min(m.p[Torso].back.y, wide);
     }
     m.ok = true;
     return &m;
@@ -536,7 +561,9 @@ void print()
                        p.back.x,
                        p.back.y,
                        p.back.z,
-                       i == Torso && m.sides < 1.f ? va(" (sides from its lower %.2f)", static_cast<double>(m.sides)) : "");
+                       i == Torso && m.wide > 0.f    ? va(" (sides at most %.1f)", static_cast<double>(m.wide))
+                       : i == Torso && m.sides < 1.f ? va(" (sides from its lower %.2f)", static_cast<double>(m.sides))
+                                                     : "");
         }
     }
 }
