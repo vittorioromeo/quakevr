@@ -7855,3 +7855,40 @@ Follows "drilldecal s1" (its OPEN point: `drill_test.sh through` not steady, e1m
   (`drill::whyDump`).
 - **For him to decide (not changed):** a full tank is 18 s of drilling, about 18 spheres, 8 metres of tunnel. If the
   drill should bore longer on a tank than the chainsaw cuts, it needs its own fuel use.
+
+### drillfloor f1: the pit (drilldecal s1), what was not checked
+
+- **The moment the hole appears, in a picture** (review/drilldecal/hole_moment_tool.png; top five panels Pit: Size 0.7 as
+  s1 had it, bottom five 1.0; each: the pit at 99% head-on, grazing, the drill's hole bored there with the pit still
+  laid, the pit taken away, grazing). At 0.7 the worn pit is 20 units across and the hole 36: a plain jump from a
+  small bowl to a hole nearly twice as wide. At 1.0 it is 29 across, a wide worn bowl that the hole opens out of; no
+  ring of the mark shows round the hole's mouth in the frame before it is taken away (the hole is a faceted sphere:
+  looked at for that). **The default is now 1.0** (`vr_drill_pit_size`, Tunables: Pit: Size; his to turn back).
+  Made with Debug tools: `vr_decal_carve_test pit 0.99`, then `vr_drill_test pit hole` (the drill's sphere bored where
+  that pit lies) and `vr_drill_test pit end`. A picture through the real drill's eye was tried and is not readable (the
+  mock's eye looks past the bit at a dark wall); the real burst of chips over the hole is not in the picture.
+- **As another player sees it** (mp_drill, 15/0, three checks new): the host A bores an e1m1 wall; on A and on the
+  remote client B (`vr_drill_test pit`): pits were laid on the held spots and went with the wall's face; B's last
+  pit lies inside the mouth of the hole A's became. Measured: B's is 6.3 units straight down the face from A's own
+  (same wall plane): that is where B sees A's copy's bit touch the wall, the avatar's drill, not the pit's code;
+  the hole (radius 18) still takes it. Not looked into further.
+- **Cost, stereo mock** (the dev build, RTX 4090, eyes 1024x1024, his game not running, pcprof.lock held; one process,
+  the drill held on one spot of e1m1's wall, the hold's time stretched so the wall never gives, the pit whole from the
+  first bite and turning (the worst case: its record sent again every frame); segments of 300 frames, pit off / on,
+  orders ABBAABBA and BAABBAAB): mean frame off 1.388 and 1.391 ms, on 1.381 and 1.373 ms: no cost above the noise
+  (segments vary 1.33 to 1.44 ms; under 0.03 ms either way). The first segment before any mark was laid: 1.329 ms
+  against 1.38 to 1.40 with the left mark in view afterwards: at most 0.05 ms for one carved mark, or the run warming.
+- **NOT DONE: cost in flat play.** In my flat scene (the same script under -flatscreenmode, also walking into the
+  wall) no pit was held at any probe (`drill_hold: probe: the pit none`), so its four runs time nothing (CPU busy a
+  frame 1.82 to 1.85 ms in all four; flat's frames are capped at 360 a second, so only the busy time says anything).
+  Why none was held is not found: the drawn bit's line does fall back to the grip's end when flat play lets the bit's
+  back into the wall (vr_drillfx.cpp, the `rear` trace), so the pit should lie. No test proves the pit in flat play
+  with the real drill (the hold test is the mock headset's; s1's flat strip was laid by the debug command). To do
+  next: `drill_test.sh aim` with a pit count (`drillfx::stats().pitFrames`) while it walks into the wall.
+- **Not measured:** an LTO build (the cvar is toggled inside one process of the dev build), the Quest.
+- **Tests** (f0 and f1 together, origin/next 32e6f8ae60 merged): `drill_test.sh through` 20 of 20 runs (walls, a
+  corner, ceilings, e1m1's floor and the yard's); drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through);
+  mp_drill 15/0; mp_geomod 40/0; geomod_test 12/2 (origin/next's two); geomodx 26/0, geomodsave 37/0, geomodphys 25/0,
+  geomoddoors 23/0, geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace
+  2/0, vrdestruct 29/0, carveislands 7/0; relcheck passed. Not run: the tunables and settings-page tests after the
+  default's change (the slider's help text in vr_tunables_rows.inc still says the pit "fits inside the hole").

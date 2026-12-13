@@ -1843,6 +1843,13 @@ long long drillPitsLaid()
     return pitsLaid;
 }
 
+bool carveTestSpot(glm::vec3& centre, glm::vec3& normal)
+{
+    centre = carveTestCentre;
+    normal = carveTestNormal;
+    return glm::dot(carveTestNormal, carveTestNormal) > 0.f;
+}
+
 bool drillPitNow(const int key, float& radius, float& depth, float& spin)
 {
     const Decal* d = pitOf(key);

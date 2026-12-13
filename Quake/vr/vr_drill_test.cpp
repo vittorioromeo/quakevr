@@ -920,6 +920,47 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
+    if (!strcmp(phase, "pit"))
+    {
+        const char* what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        if (!strcmp(what, "hole") || !strcmp(what, "end"))
+        {
+            // drillfloor f1 (the picture of the moment the hole takes the pit's place): `pit hole` bores the
+            // drill's sphere where `vr_decal_carve_test pit <progress>` laid its pit; `pit end` takes that pit
+            // away as the drill does once the wall's face is gone.
+            glm::vec3 centre, normal;
+            if (!decals::carveTestSpot(centre, normal))
+            {
+                Con_Printf("drill_pit: vr_decal_carve_test pit <progress> first\n");
+                return;
+            }
+            if (what[0] == 'e')
+            {
+                decals::drillPitEnd(-9, true);
+                return;
+            }
+            geomod::prepare();
+            const blastcarve::Outcome o = blastcarve::bore(glm::dvec3{centre},
+                                                           glm::dvec3{normal},
+                                                           za::max(1.f, vr_drill_bore_radius.value));
+            Con_Printf("drill_pit: the hole at %.1f %.1f %.1f: %s\n", centre.x, centre.y, centre.z, blastcarve::outcomeName(o));
+            return;
+        }
+        // mp_drill, on the host and on a remote client: the pits the held spots were given here (your own bit's,
+        // another player's copy's), gone with their holes; the last one's place (the same on every client).
+        const drillfx::Stats& f = drillfx::stats();
+        Con_Printf("drill_pit: %d frames, %d left, %d gone, the last at %.1f %.1f %.1f\n",
+                   f.pitFrames,
+                   f.pitLeft,
+                   f.pitGone,
+                   f.pitAt[0],
+                   f.pitAt[1],
+                   f.pitAt[2]);
+        t.check(f.pitFrames > 0, name, "a held spot's pit laid here");
+        t.check(f.pitGone >= 1, name, "a pit gone with the wall's face (the hole in its place)");
+        t.verdict(name);
+        return;
+    }
     if (!strcmp(phase, "spin"))
     {
         // drillfeel: the main hand's spiral bit turning as drawn (vr_drillspin.cpp). `spin reset`: from here; `spin

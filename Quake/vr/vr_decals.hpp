@@ -65,6 +65,9 @@ void drillPitEnd(int key, bool gone);
 [[nodiscard]] long long drillPitsLaid();
 // The held pit of drill `key`: its radius and depth now, in units (false: none).
 [[nodiscard]] bool drillPitNow(int key, float& radius, float& depth, float& spin);
+// vr_decal_carve_test's last marks' place and its surface's normal (false: none laid): `vr_drill_test pit hole`
+// bores the drill's hole there.
+[[nodiscard]] bool carveTestSpot(glm::vec3& centre, glm::vec3& normal);
 
 // A ragdoll's limb's end at `at` this frame (vr_ragdoll.cpp; `key`: its entity's and the limb's): flung fast, a blood
 // trail and drops as a gib's (vr_ragdoll_blood), if it `bleeds` (not an unwounded live one, shoved down: tracked all

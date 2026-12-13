@@ -204,6 +204,10 @@ void holdPit(Grind& s, const Grinder& g, const float dt)
     s.pitNone        = !laid;
     s.pit            = laid;
     counts.pitFrames += laid ? 1 : 0;
+    if (laid)
+    {
+        counts.pitAt[0] = s.holdAt.x, counts.pitAt[1] = s.holdAt.y, counts.pitAt[2] = s.holdAt.z;
+    }
 }
 
 [[nodiscard]] bool fxOn()

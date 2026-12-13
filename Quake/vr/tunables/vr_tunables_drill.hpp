@@ -27,7 +27,7 @@ inline constexpr Tunable vr_drill_hold_wood{"vr_drill_hold_wood", "0.4", tunable
 inline constexpr Tunable vr_drill_hold_stone{"vr_drill_hold_stone", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_drill_hold_metal{"vr_drill_hold_metal", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_drill_hold_tolerance{"vr_drill_hold_tolerance", "3", tunableValue("3")};
-inline constexpr Tunable vr_drill_pit_size{"vr_drill_pit_size", "0.7", tunableValue("0.7")};
+inline constexpr Tunable vr_drill_pit_size{"vr_drill_pit_size", "1", tunableValue("1")};
 inline constexpr Tunable vr_drill_pit_depth{"vr_drill_pit_depth", "4", tunableValue("4")};
 inline constexpr Tunable vr_drill_pit_from{"vr_drill_pit_from", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_drill_pit_spin{"vr_drill_pit_spin", "0.6", tunableValue("0.6")};
