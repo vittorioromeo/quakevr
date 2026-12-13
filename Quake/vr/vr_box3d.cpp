@@ -546,7 +546,13 @@ void destroyBody(Slot& s)
     {
         // A ragdoll's parts (their joints go with them), the hands holding it, and the client's drawing of it.
         RagdollBodies& r = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
-        dropGrabsOf(r.num);
+        // (The players' hand slots let go with the grabs (releaseHandSlots): gibbed in the hand, its entity is its head
+        // gib from here on, no ragdoll, and the slot still holding it read as "handslot: mismatch" until the QC's next
+        // hand frame: a held zombie gibbed, foeshove s0.)
+        if (dropGrabsOf(r.num) > 0 && sv.active && r.num < qcvm->num_edicts)
+        {
+            releaseHandSlots(EDICT_NUM(r.num));
+        }
         ragactive::end(r.active); // (its pin's anchor)
         for (int b = 0; b < r.count; b++)
         {

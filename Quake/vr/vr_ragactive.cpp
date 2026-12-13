@@ -1421,6 +1421,9 @@ struct StaggerWork
 // over (a leg yanked up, both lifted unevenly).
 constexpr float staggerHeldFootUp   = 0.35f;
 constexpr float staggerHeldFootTime = 0.12f;
+// (foeshove s0) Held this firm (Stagger::heldFirm) or firmer, the foot of the leg a hand holds stays planted: the
+// hand can't walk a mini boss's leg off the floor.
+constexpr float staggerFirmFeet = 2.f;
 
 // Its base: its feet where they stand, the one stepping where it goes down.
 void staggerBase(StaggerWork& w, State& s, const Parts& p)
@@ -1719,8 +1722,9 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             const float gap = za::abs(limbEnd(s, p, 2).z - limbEnd(s, p, 3).z);
             footUp          = gap > staggerHeldFootUp * g.height;
         }
-        g.footUpSince   = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
-        const bool tips = tips0 || (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime) ||
+        g.footUpSince = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
+        const bool tips = tips0 ||
+                          (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime * za::max(g.heldFirm, 1.f)) ||
                           (g.grabbed && g.yanked);
         // No floor under it (backpedalled off a ledge, the top of stairs; archive/ROUND22.md, "No backpedalling on
         // air"): the floor under its pelvis vr_ragdoll_active_stagger_drop lower than where it stood, a moment: it goes
@@ -2015,7 +2019,8 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
         }
         // (Not the leg a hand holds (raggrab), nor any while both hands hold its torso: its foot anchored down onto
         // the floor, a leg's yank or a lift could never take it off.)
-        if (leg != g.stepLeg && !(g.grabbed && c.now < g.heldUntil && ((g.heldLegs & (1 << leg)) != 0 || g.heldTorso)))
+        if (leg != g.stepLeg && !(g.grabbed && c.now < g.heldUntil &&
+                                  (((g.heldLegs & (1 << leg)) != 0 && g.heldFirm < staggerFirmFeet) || g.heldTorso)))
         {
             // (Its foot held where it was put down, its level motion worked off, while it is down and its leg reaches
             // it: the pin's carry swings the leg out over it till it steps (staggerReachStep), no glide. Past its
@@ -6325,6 +6330,7 @@ void drivePin(DriveWork& w, State& s, const Parts& p, const Context& c)
             b3Body_SetTargetTransform(s.pin.anchor, b3WorldTransform{b3v(at), toB3(turn)}, za::max(c.dt, 1e-4f), true);
             b3MotorJoint_SetMaxSpringForce(s.pin.joint, pinNow * weight);
             b3MotorJoint_SetMaxSpringTorque(s.pin.joint, pinNow * weight * s.pin.turnShare);
+            b3MotorJoint_SetLinearHertz(s.pin.joint, s.pin.hertz); // (a limb grab's firm stance stiffens it: ragdollLimbHeld)
         }
     }
 }
