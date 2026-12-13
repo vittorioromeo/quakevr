@@ -5,10 +5,10 @@
 //              ...) are too small; a player's box can't pass the first double door. A trigger_counter (count 5) is made
 //              its master's target: what it fires is counted.
 //   key     -- the door *17 given a key (vr_itemId) for a moment: a blast of 500 at it leaves it standing; taken away.
-//   blast   -- a rocket's blast (120) 8 units before the first double door: both leaves off at the frame's end (inert:
+//   blast   -- two blasts (120 each) 8 units before the first double door: both leaves off after the second (inert:
 //              not solid, not drawn, used no more, their sounds stopped), each broken into 6 to 8 pieces (geomoddoors2:
 //              solid Box3D props of their own models) thrown away from the blast, the counter used once (5 -> 4); the
-//              doorway no longer shut by the door; a second blast there does nothing more to the door (the counter
+//              doorway no longer shut by the door; a third blast there does nothing more to the door (the counter
 //              still 4). The pieces watched (geomoddoors: bodies at rest).
 //   rest    -- the pieces at rest (on the ground, Box3D's), inside the map.
 //   block   -- a resting solid piece stops a player's box and a missile's trace (Quake's collision: SOLID_BBOX).
@@ -346,6 +346,9 @@ void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>
     }
     else if (!strcmp(how, "rocket"))
     {
+        // A first hit before the real rocket finishes the moving door.
+        blastAt(spot, 120.f, pl);
+        t.check(stats().silenced == silenced, name, "one hit leaves the moving door on its hinges");
         edict_t* r = geomodx::fireMissile(pl, "W_FireRocket");
         t.check(r != nullptr, name, "a rocket fired");
         if (r)
@@ -428,6 +431,10 @@ void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl
     const char*     m1   = PR_GetString(EDICT_NUM(g.pieces[1])->v.model);
     const int       made = stats().bodies, silenced = stats().silenced;
     blastAt(at, 120.f, pl);
+    t.check(doorsDrawing(m0) && doorsDrawing(m1) && stats().blown == 0 && stats().fired == 0,
+            name,
+            "both leaves still on after one rocket and no target fired");
+    blastAt(at, 120.f, pl);
     t.check(doorsDrawing(m0) == 0 && doorsDrawing(m1) == 0, name, "both leaves off: no door draws them");
     const Bits b0 = bitsOf(atoi(m0 + 1)), b1 = bitsOf(atoi(m1 + 1));
     Con_Printf("geomoddoors: %s in %d pieces (%d solid), %s in %d (%d solid)\n", m0, b0.count, b0.solid, m1, b1.count, b1.solid);
@@ -467,7 +474,7 @@ void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl
     blastAt(at, 120.f, pl);
     t.check(stats().fired == fired && stats().blown == 1 && (!e1m1 || counterCount() == 4.f),
             name,
-            "a second blast there fires nothing more");
+            "a third blast there fires nothing more");
 }
 
 void blockPhase(testkit::Tally& t, const char* name, edict_t* pl)
@@ -1713,7 +1720,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "rocketcheck"))
     {
-        t.check(!groupOf(gs, "*1"), name, "the rocket blew the first double door off its hinges");
+        t.check(!groupOf(gs, "*1"), name, "the second rocket blew the first double door off its hinges");
         t.check(stats().blown >= 1 && stats().bodies >= 12, name, "its leaves broken in pieces");
     }
     else if (!strcmp(phase, "adbreak"))
