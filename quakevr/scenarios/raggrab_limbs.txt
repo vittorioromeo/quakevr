@@ -7,4 +7,7 @@ spawn "Grunt" 70 -40
 spawn "Enforcer" 120 60
 spawn "Knight" 120 -70
 spawn "Death Knight" 200 0
-hint Grab a shooting grunt's arm and yank it: it staggers after your hand and falls if you pull hard. Let go at once: it catches itself and shoots again. Grab a leg (one or both hands) and swing it to throw; two hands on the torso lift it. A knight holds its ground longer than a grunt.
+spawn "Zombie" 200 90
+spawn "Ogre" 260 -90
+spawn "AD Justice Knight" 330 20
+hint Grab a shooting grunt's arm and yank it: it staggers after your hand and falls if you pull hard. Let go at once: it catches itself and shoots again. Grab a leg (one or both hands) and swing it to throw; two hands on the torso lift it. A knight holds its ground longer than a grunt, an ogre longer still; a zombie comes along easily. Hurt ones resist less. The big justice knight (a mini boss) barely moves: your hand slips off it, until it is badly hurt.

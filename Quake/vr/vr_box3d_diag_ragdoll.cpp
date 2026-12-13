@@ -201,6 +201,38 @@ void ragdollList_f()
         int       armSamples = 0;
         const int buriedArms = armsInsideChest(r, armSamples);
         Con_Printf("  arm interiors: %d of %d distal arm points inside chest\n", buriedArms, armSamples);
+        // (How far its joints are pulled apart: a limb drawn stretched is a joint's two ends this far from each other.)
+        float apart   = 0.f;
+        int   apartAt = -1;
+        for (int b = 1; b < r.count; b++)
+        {
+            const b3JointId j = r.joints[static_cast<za::SizeT>(b)];
+            if (partCut(r, b) || B3_IS_NULL(j) || !b3Joint_IsValid(j))
+            {
+                continue;
+            }
+            const float gap = za::abs(b3Joint_GetLinearSeparation(j)) * world->m2u;
+            apartAt         = gap > apart ? b : apartAt;
+            apart           = za::max(apart, gap);
+        }
+        Con_Printf("  joints: at most %.2f units apart (%s)\n", apart, apartAt >= 0 ? r.rig->bones[apartAt].name : "none");
+        // (A standing one's pin: what holds its pelvis in place against a hand's pull, and how far that got it.)
+        const ragactive::Pin& pin = r.active.pin;
+        if (r.active.stagger.on && B3_IS_NON_NULL(pin.joint) && b3Joint_IsValid(pin.joint) &&
+            B3_IS_NON_NULL(pin.anchor) && b3Body_IsValid(pin.anchor))
+        {
+            const glm::vec3 load = glmv(b3Joint_GetConstraintForce(pin.joint));
+            const glm::vec3 off = world->toU(b3Body_GetPosition(r.body[0])) - world->toU(b3Body_GetPosition(pin.anchor));
+            Con_Printf(
+                "  pin: holds with %.0f N (level %.0f) of at most %.2f body weights, its pelvis %.1f units from its anchor "
+                "(level %.1f), led %.1f units\n",
+                glm::length(load),
+                glm::length(glm::vec2{load}),
+                pin.force,
+                glm::length(off),
+                glm::length(glm::vec2{off}),
+                glm::length(r.active.stagger.led) * world->m2u);
+        }
         if (r.active.death.on)
         {
             ragactive::describe(r.active, activeParts(r), r.num, qcvm->time);

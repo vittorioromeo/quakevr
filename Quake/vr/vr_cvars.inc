@@ -4596,6 +4596,12 @@ QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (
 QVR_CVAR(vr_foegrab_slip, "30", CVAR_ARCHIVE | QVR_RULE)        // cm: the hand this far from the point it holds for vr_foegrab_slip_time: it slips
 QVR_CVAR(vr_foegrab_slip_far, "80", CVAR_ARCHIVE | QVR_RULE)    // cm: this far: it slips at once
 QVR_CVAR(vr_foegrab_slip_time, "0.3", CVAR_ARCHIVE | QVR_RULE)  // s: the grace past vr_foegrab_slip (a sharp yank's limb comes back within it)
+// Hurt enemies are easier to control (foelimbs s3; vr_foegrab.cpp limbResist): a limb grab's resistance (its group's
+// Weight, Balance and Recover times it, its Break Free time divided by it) falls with its health and while it is in pain
+// or staggered.
+QVR_CVAR(vr_foegrab_control_hurt, "0.6", CVAR_ARCHIVE | QVR_RULE)       // the share of its resistance a limb-grabbed enemy has lost at no health (in proportion above: 0.3 of it at half health); 0: its health doesn't count
+QVR_CVAR(vr_foegrab_control_pain, "0.5", CVAR_ARCHIVE | QVR_RULE)       // the share it has lost while in its pain animation or just staggered (times the health's); 0: its pain doesn't count
+QVR_CVAR(vr_foegrab_control_pain_time, "0.75", CVAR_ARCHIVE | QVR_RULE) // s: that share fades away over this after its pain animation ends (after a stagger: from then)
 // The neck snap (vr_foegrab.cpp neckCheck, ragdollNeckCheck; QC VR_FoeGrab_NeckSnap): both hands holding a humanoid's head
 // (standing, staggering, knocked down, lifted: alive) twist it round: its neck snaps, it dies, its body limp in your hands.
 QVR_CVAR(vr_foegrab_necksnap, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: the neck snap on
