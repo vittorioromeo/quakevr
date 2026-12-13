@@ -7627,16 +7627,16 @@ def geomodskyhole(s):
     finds the hole and its soft light from his own carved world (vr_skyholes.cpp: nothing of it sent): the same light
     (its place, strength and end: the sign), and the floor under the hole lit as on the host's screen."""
     def first(srv, a, ea):
-        a.cmd("god; notarget; noclip; setpos 600 280 40 -89 0 0")
+        a.cmd("god; notarget; noclip; setpos 600 280 40 0 0 0")
     srv, a, b, ea, eb = join(s, listen=True, level="vrdestruct", first=first)
     a.cmd("god; notarget; noclip; vr_geomod 1; vr_geomod_explosions 1; vr_blastmat 0")
     b.cmd("god; notarget")
     probe = "600 280 3 0 0 1"
     before = light_probe(b, probe)
     for at in ("600 280", "540 280", "660 280", "600 220"):
-        a.cmd("setpos %s 40 -89 0 0" % at)
+        a.cmd("setpos %s 40 0 0 0" % at)
         time.sleep(0.5)
-        a.cmd("vr_geomodx_test blastview")
+        a.cmd("vr_geomodx_test blastview 0 -159")  # (straight up: the harness holds a client's pitch at 70 down)
         ok, line = geomod_verdict(s, a, "vr_geomodx_test settle", "geomodx_settle", timeout=90)
         s.check("the host's rocket at %s carved the roof and settled" % at, ok, line)
     want, got = geomod_synced(s, a, [b])
