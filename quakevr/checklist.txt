@@ -49,6 +49,14 @@ Flat-screen: Rig Studio, Problems: press Go on a row whose off hand is on the gu
 VR: Grab an enforcer, a knight or an ogre by an arm or the belly and just hold it, standing: after a few seconds (sooner for the big ones) it draws its hands back, then shoves you off: both your hands lose it, you slide back half a metre without your view turning, you take no damage, and it fights on {tags:vr,enemies} {test:raggrab_limbs}
 VR: While a held enemy draws its hands back for the shove, let go, or pull it off its feet: no shove lands; one you have pulled to the ground never shoves and stays in your hands {tags:vr,enemies} {test:raggrab_limbs}
 VR: VR Settings > Gameplay > Holding Enemies > "Held Enemies Shove You Off" off: a held enemy breaks free after its time with no shove to see, as before {tags:vr,enemies} {test:raggrab_limbs}
+Flat-screen or VR: Drill wood and stone in the yard. The wear pit grows deeper and each breakthrough makes a material-specific crack and throws chips and dust. {tags:flatscreen,vr,weapons} {test:vrdestruct}
+Flat-screen or VR: Hit an unlocked door directly with two rockets. It should survive the first hit and break on the second. {tags:flatscreen,vr,weapons} {test:vrdestruct}
+Flat-screen: Hold H on a solid piece of a broken door. The hands should find its surface and drag it like a crate. {tags:flatscreen} {test:vrdestruct}
+Flat-screen or VR: Carve the brick building. The exposed brick courses should stay level around the hole. {tags:flatscreen,vr} {test:vrdestruct}
+Flat-screen or VR: Fire a rocket at a hairline gap in a damaged wall. It should hit the edge. {tags:flatscreen,vr,weapons} {test:vrdestruct}
+Flat-screen or VR: Carve the river wall at water level and look into the cavity. Water should extend to the back. {tags:flatscreen,vr} {test:vrdestruct}
+Flat-screen or VR: Look at the flamethrower tank on your back in third person or a mirror. Compare its red bottle and striped band with the loose tank. {tags:flatscreen,vr,weapons} {test:flame_thrower}
+Flat-screen or VR: Check the poison sprayer tank on your back against the green tank carried by the fumigator. {tags:flatscreen,vr,weapons} {test:poison_sprayer}
 
 # Session: VR
 
