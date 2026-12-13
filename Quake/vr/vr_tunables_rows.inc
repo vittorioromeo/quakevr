@@ -45,6 +45,9 @@ QVR_TUNABLE_SLIDER(vr_box3d_substeps, "Box3d Substeps", 0.0f, 8.0f, 0.5f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_box3d_player_push, "Box3d Player Push", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "the players' bodies push props (a capsule each, one way)")
 QVR_TUNABLE_SLIDER(vr_box3d_hand_push_speed, "Box3d Hand Push Speed", 0.0f, 6.0f, 0.5f, "%.1f", 0.0f, 30.0f, "m/s, the most a hand shoves a solid prop at (the rest of its move it passes into it, eased out)")
 QVR_TUNABLE_SLIDER(vr_box3d_player_push_speed, "Box3d Player Push Speed", 0.0f, 5.0f, 0.5f, "%.1f", 0.0f, 25.0f, "m/s, the most a player's body shoves a prop at (the rest of its move it passes into it, eased out)")
+QVR_TUNABLE_SLIDER(vr_box3d_giveway_after, "Door Pieces Give Way After", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 10.0f, "seconds a player's walk is held up by a broken door's solid pieces before his body passes them and they are pushed out of him: a pile in a doorway never keeps him out (0: never, they hold him as a crate does)")
+QVR_TUNABLE_SLIDER(vr_box3d_giveway_speed, "Door Pieces Give Way Under", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... m/s: slower than this at a piece he is held up (a piece he shoves along at a walk is not one he is held by)")
+QVR_TUNABLE_SLIDER(vr_box3d_giveway_pass, "Door Pieces Give Way For", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 10.0f, "... seconds his body then passes the pieces")
 
 QVR_TUNABLE_GROUP("Sound > Other")
 QVR_TUNABLE_TEXT(vr_snd_hrtf_sofa, "Snd Hrtf Sofa", "an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)")

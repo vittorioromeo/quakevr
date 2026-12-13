@@ -844,6 +844,18 @@ struct World
                                 // speed: his level speed; shoveBumped, vr_flat_slide_prop_push)
     };
     za::Vector<Bump> bumps;
+    // A player's walk held up by props that give way (noteHeldUp: a broken door's solid pieces), by his number: how
+    // long so far, where and when he was last looked at, when he last met one, and until when his body passes them
+    // (VR_DragPasses). Times are the server's.
+    struct HeldUp
+    {
+        float     held{0.f};
+        double    passUntil{0.0};
+        double    seen{0.0}, bumpedAt{-1.0};
+        glm::vec3 at{0.f};
+        bool      bumped{false};
+    };
+    za::Vector<HeldUp> heldUp;
     ankerl::unordered_dense::map<PropHullKey, b3HullData*, PropHullKeyHash> propHulls; // nullptr: no hull (a box instead)
     // The hulls of the props made this frame, posted to the pool before syncEntities' loop (prebuildPropHulls; propHull
     // takes each; what is left goes into propHulls at the loop's end).

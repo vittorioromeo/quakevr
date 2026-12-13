@@ -87,9 +87,13 @@ struct Carry
     int       soundDoor{0}; // sound: the door *5's master
     int       pieces[maxPieces]{};
     int       pieceCount{0};
-    int       savedBits{-1};              // frame, count: the pieces before the save
-    float     doorLo{0.f}, doorHi{128.f}; // the broken door's bottom and top (rest: the pieces near its floor)
-    char      leaves[2][16]{};            // its leaves' models (loaded: still off)
+    int       savedBits{-1};                  // frame, count: the pieces before the save
+    float     doorLo{0.f}, doorHi{128.f};     // the broken door's bottom and top (rest: the pieces near its floor)
+    char      leaves[2][16]{};                // its leaves' models (loaded: still off)
+    glm::vec3 doorBoxLo{0.f}, doorBoxHi{0.f}; // blast: the broken door's box, its thin axis (through: its doorway)
+    int       doorThin{0};
+    double    throughAt{0.0}; // through: when the player was stood before the doorway
+    int       player{0};      // as: the player the phases act for (0: the host's own)
 };
 Carry carry; // seat-shared: the self-test's, between its phases
 
@@ -326,6 +330,11 @@ void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>
     out[g->thin]       = spot[g->thin] < mid[g->thin] ? -1.f : 1.f;
     spot[wide]         = (za::max(e->v.absmin[wide], g->lo[wide]) + za::min(e->v.absmax[wide], g->hi[wide])) * 0.5f;
     const int silenced = stats().silenced;
+    int       standing = 0;
+    for (const Group& x : gs)
+    {
+        standing += x.count;
+    }
     if (!strcmp(how, "command"))
     {
         t.check(detach(g->master, spot, 1.f, Why::Command, pl), name, "taken off by the command");
@@ -346,10 +355,44 @@ void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>
     {
         blastAt(spot, 500.f, pl);
     }
-    Con_Printf("geomoddoors: the break stopped the sounds of %d entities (the door has %d leaves)\n",
-               stats().silenced - silenced,
-               g->count);
-    t.check(stats().silenced == silenced + g->count, name, "the server stopped each leaf's sounds");
+    // The 500 blast takes off every door in its reach, not this one alone (doorgrab4: in the destruction yard the
+    // lights room's door too, since that room was built; "the sounds of 3 entities" where the door has 2 leaves): the
+    // sounds stopped are counted against the leaves that came off, and this door must be among them.
+    za::Vector<Group> left;
+    groups(left);
+    int  stand = 0, others = 0;
+    bool mine = false;
+    for (const Group& x : left)
+    {
+        stand += x.count;
+        mine = mine || x.master == g->master;
+    }
+    for (const Group& x : gs)
+    {
+        bool still = x.master == g->master;
+        for (const Group& y : left)
+        {
+            still = still || y.master == x.master;
+        }
+        if (!still)
+        {
+            others++;
+            Con_Printf("geomoddoors: the blast took another door off too (entity %d, %d leaves, %.0f units from it)\n",
+                       x.master,
+                       x.count,
+                       static_cast<double>(glm::distance(glm::clamp(spot, x.lo, x.hi), spot)));
+        }
+    }
+    Con_Printf(
+        "geomoddoors: the break stopped the sounds of %d entities (the door has %d leaves; %d leaves came off, %d "
+        "other doors)\n",
+        stats().silenced - silenced,
+        g->count,
+        standing - stand,
+        others);
+    t.check(!mine && stats().silenced - silenced == standing - stand,
+            name,
+            "the server stopped each leaf's sounds (of every door the break took off)");
 }
 
 [[nodiscard]] edict_t* solidOf(int depth)
@@ -368,8 +411,11 @@ void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>
 // counter (before's) fired once, never again.
 void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl, bool e1m1)
 {
-    carry.doorLo = g.lo.z;
-    carry.doorHi = g.hi.z;
+    carry.doorLo    = g.lo.z;
+    carry.doorHi    = g.hi.z;
+    carry.doorBoxLo = g.lo;
+    carry.doorBoxHi = g.hi;
+    carry.doorThin  = g.thin;
     q_strlcpy(carry.leaves[0], PR_GetString(EDICT_NUM(g.pieces[0])->v.model), sizeof(carry.leaves[0]));
     q_strlcpy(carry.leaves[1], PR_GetString(EDICT_NUM(g.pieces[1])->v.model), sizeof(carry.leaves[1]));
     const glm::vec3 at   = blastSpot(g);
@@ -912,11 +958,24 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                 Con_Printf("geomoddoors: the %s hand reaches %.0f units from the chest\n",
                            hand,
                            static_cast<double>(glm::distance(at, chest)));
-                Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
-                                   hand,
-                                   static_cast<double>(at.x),
-                                   static_cast<double>(at.y),
-                                   static_cast<double>(at.z)));
+                if (pl == progs::localPlayer())
+                {
+                    Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
+                                       hand,
+                                       static_cast<double>(at.x),
+                                       static_cast<double>(at.y),
+                                       static_cast<double>(at.z)));
+                }
+                else
+                {
+                    // (as: a remote player's hand is his own client's: the multiplayer test sends him the line)
+                    Con_Printf("geomoddoors: for player %d: vr_mock_hand_to %s %.2f %.2f %.2f\n",
+                               NUM_FOR_EDICT(pl),
+                               hand,
+                               static_cast<double>(at.x),
+                               static_cast<double>(at.y),
+                               static_cast<double>(at.z));
+                }
             }
         }
     }
@@ -981,6 +1040,12 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                    Cmd_Argc() > 3 ? Cmd_Argv(3) : "");
         if (there)
         {
+            Con_Printf("geomoddoors: the thing is entity %d (%s) at %.1f %.1f %.1f\n",
+                       NUM_FOR_EDICT(held),
+                       PR_GetString(held->v.model),
+                       static_cast<double>(held->v.origin[0]),
+                       static_cast<double>(held->v.origin[1]),
+                       static_cast<double>(held->v.origin[2]));
             const progs::FieldOffsets& f  = progs::fields();
             const glm::vec3            lo = geom::vec(held->v.absmin), hi = geom::vec(held->v.absmax);
             const glm::vec3            m = progs::fieldVec(pl, f.handpos), o = progs::fieldVec(pl, f.offhandpos);
@@ -1049,6 +1114,49 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             carry.bitAt = geom::vec(held->v.origin);
         }
     }
+    else if (!strcmp(phase, "as"))
+    {
+        // as <player's entity>: the phases after this act for that player (a remote one: the multiplayer test's; his
+        // mock hand is his own client's, reach prints its line for him). 0: the host's own again.
+        const int  num = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+        const bool ok  = num == 0 || (num >= 1 && num <= svs.maxclients && svs.clients[num - 1].active);
+        carry.player   = ok ? num : 0;
+        Con_Printf("geomoddoors: the phases act for player %d\n",
+                   carry.player ? carry.player : NUM_FOR_EDICT(progs::localPlayer()));
+        t.check(ok, name, "a player in the game");
+    }
+    else if (!strcmp(phase, "through"))
+    {
+        // through: the player stood 58 units before the low side of the doorway the blown door stood in, facing
+        // through it (the script then walks him). through check: he is out of its far side (his box's back past the
+        // door's far face): its pieces, lying in and past it, did not keep him (noteHeldUp, vr_box3d_standing.cpp).
+        const int       thin = carry.doorThin;
+        const glm::vec3 lo = carry.doorBoxLo, hi = carry.doorBoxHi;
+        const bool      door = hi[thin] > lo[thin];
+        t.check(door, name, "a door was blown (blast)");
+        if (door && Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "check"))
+        {
+            const float past = pl->v.origin[thin] - pl->v.maxs[thin] - hi[thin];
+            Con_Printf("geomoddoors: the player's back is %.0f units past the doorway's far side, %.2f s after he set out\n",
+                       static_cast<double>(past),
+                       qcvm->time - carry.throughAt);
+            t.check(past > 0.f, name, "the player walked through the doorway, out of its far side");
+        }
+        else if (door)
+        {
+            glm::vec3 p = (lo + hi) * 0.5f;
+            p[thin]     = lo[thin] - 58.f;
+            p.z         = lo.z - pl->v.mins[2];
+            vec3_t angles{0.f, thin == 0 ? 0.f : 90.f, 0.f};
+            geom::store(p, pl->v.origin);
+            geom::store(glm::vec3{0.f}, pl->v.velocity);
+            VectorCopy(angles, pl->v.angles);
+            VectorCopy(angles, pl->v.v_angle);
+            pl->v.fixangle = 1.f;
+            SV_LinkEdict(pl, false);
+            carry.throughAt = qcvm->time;
+        }
+    }
     else
     {
         return false;
@@ -1069,7 +1177,7 @@ QVR_DEBUG_CMD void test_f()
                         !strncmp(phase, "loop", 4) || !strcmp(phase, "props") || !strncmp(phase, "hold", 4) ||
                         !strcmp(phase, "face") || !strcmp(phase, "moved") || !strcmp(phase, "reach") ||
                         !strcmp(phase, "took") || !strcmp(phase, "mark") || !strcmp(phase, "went") ||
-                        !strcmp(phase, "pull");
+                        !strcmp(phase, "pull") || !strcmp(phase, "as") || !strcmp(phase, "through");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
@@ -1082,8 +1190,11 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              pl = progs::localPlayer();
-    za::Vector<Group>     gs;
+    // (as: the phases act for another player in the game)
+    edict_t*          pl = carry.player >= 1 && carry.player <= svs.maxclients && svs.clients[carry.player - 1].active
+                               ? EDICT_NUM(carry.player)
+                               : progs::localPlayer();
+    za::Vector<Group> gs;
     groups(gs);
     const Group* a = groupOf(gs, "*1");
     if (grabPhase(t, name, phase, pl))

@@ -753,6 +753,7 @@ void VR_FlatGrenade_FrameSlot ();
 float VR_FlatThrow_Rounds (game::Ent, float);
 void VR_FlatThrow_Set (game::Ent, float);
 float VR_FlatThrow_WindsUp (game::Ent, game::Ent);
+float VR_FlatThrow_Has (game::Ent, game::Ent); // (vr_flatgrenade.cpp, doorgrab4; C++ only, no table line)
 float VR_FlatThrow_WindsUpWeapon (game::Ent, float);
 float VR_FlatThrow_What (game::Ent, float);
 float VR_FlatThrow_Choose (game::Ent);

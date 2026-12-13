@@ -61,11 +61,16 @@ touch() { # <what to face> <label>
 }
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
-$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)echo geomoddoors: touch done;toggleconsole;quit" \
+$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing)|^geomoddoors_took: FAIL|timed out"
 expect_all "$log" geomoddoors_face 8 "touch: a crate, the lightest and heaviest solid piece and a light piece faced (x8)"
 expect_all "$log" geomoddoors_took 24 "touch: each taken by one hand's own touch, kept, let go; then by both hands (took x24)"
+# doorgrab4: the player walks through the blown door's doorway and out of its far side (through, through check): its
+# solid pieces lie in and past it; held up by them he is let by (vr_box3d_giveway_after; vr_box3d_standing.cpp
+# noteHeldUp). In VR by the stick here, after the touch steps; in flat right after the blast, below.
+echo "$log" | grep -aE "^geomoddoors: the player's back"
+expect_all "$log" geomoddoors_through 2 "VR: the player walks through the blown door's doorway, its pieces give way"
 # Flat: a solid piece pushed by walking into it (moved <least units> <in a carrying hand 0|1>), then the real keys: H
 # takes the piece under the crosshair (the game's own line: dragged by its surface with both hands, as a crate; it may
 # be the faced piece's neighbour), a held B throws it. Not checked: how far a drag pulls it (the dragged piece is not
@@ -73,15 +78,28 @@ expect_all "$log" geomoddoors_took 24 "touch: each taken by one hand's own touch
 HD="vr_mock_key h down;wait3;vr_mock_key h up"
 log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "vr_geomod 1;map e1m1;wait15;god;notarget;developer 1;\
 vr_flat_grab_reach 1.25;vr_flat_grab_hold_down 0.18;vr_flat_grab_hold 0;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;\
-vr_waitprint 1200 geomoddoors: bodies at rest;$T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
+vr_waitprint 1200 geomoddoors: bodies at rest;$T through;wait5;+forward;wait300;-forward;wait5;$T through check;wait20;\
+$T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
 $T face heavy 4;wait10;$HD;wait20;+back;wait35;-back;wait10;$HD;wait30;$T face light 4;wait10;$HD;wait20;\
-vr_mock_key b down;wait85;vr_mock_key b up;wait60;echo geomoddoors: flat done;toggleconsole;quit" \
-	-Filter "^geomoddoors|vr_waitprint|^flat (grab|throw)" -QuitOn "geomoddoors: flat done" -Timeout 300 2>&1 | tr -d '\r')
-echo "$log" | grep -aE "^geomoddoors|timed out|vr_waitprint|^flat (grab|throw): [a-z_ ]*vr_door_bit"
-expect_all "$log" geomoddoors_face 3 "flat: a solid piece faced (x3)"
+vr_mock_key b down;wait85;vr_mock_key b up;wait60;echo geomoddoors: flat one hand;\
+$T face heavy 4;wait10;$T take;wait10;$T took 1 the-heaviest-handed-to-one-hand;vr_mock_key b down;wait85;vr_mock_key b up;wait60;$T took 0 thrown;\
+echo geomoddoors: flat done;toggleconsole;quit" \
+	-Filter "^geomoddoors|vr_waitprint|^flat (grab|throw)|^carry: stopped" -QuitOn "geomoddoors: flat done" -Timeout 300 2>&1 | tr -d '\r')
+echo "$log" | grep -aE "^geomoddoors|timed out|vr_waitprint|^flat (grab|throw): [a-z_ ]*vr_door_bit" | uniq -c
+expect_all "$log" geomoddoors_face 4 "flat: a solid piece faced (x4)"
 expect_all "$log" geomoddoors_moved 1 "flat: a piece pushed by walking into it"
 check $(grep -aq "^flat grab: drags vr_door_bit ([0-9]* kg) by its surface" <<<"$log" && echo 1 || echo 0) "flat: H drags a piece by its surface, as a crate"
 check $(grep -aq "^flat throw: vr_door_bit thrown" <<<"$log" && echo 1 || echo 0) "flat: a held B throws the piece"
+expect_all "$log" geomoddoors_through 2 "flat: the player walks through the blown door's doorway, its pieces give way"
+# doorgrab4: a piece in ONE hand thrown with B. The throw's wind-up swings the hand back past the shoulder: a wide piece
+# met the player's body there and the carry let go of it mid wind-up, nothing thrown (geomoddoors_test 35/1 on
+# 05054d2ce6). The heaviest piece handed to the main hand (take) is the likeliest to meet the body (3 frames of
+# "carry: stopped at the body, kept: the flat throw has it" right after the blast; none when it lies otherwise: said,
+# not asserted): the throw keeps it (VR_Carry_Follow) and throws it, never "let go".
+one=$(sed -n '/^geomoddoors: flat one hand/,$p' <<<"$log")
+echo "geomoddoors: flat: the wound-up piece met the body in $(grep -ac "^carry: stopped at the body, kept" <<<"$one") frames (kept each time)"
+check $(grep -aq "^flat throw: vr_door_bit thrown by the main hand" <<<"$one" && ! grep -aq "^carry: stopped at the body, let go" <<<"$one" && echo 1 || echo 0) "flat: B throws a piece held in one hand"
+expect_all "$one" geomoddoors_took 2 "flat: in one hand before the throw, in none after"
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;toggleconsole;quit" \
 	-Filter "^geomoddoors" -QuitOn "geomoddoors_keyreal: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
