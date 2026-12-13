@@ -55,6 +55,7 @@ struct BitStep
 [[nodiscard]] float bitFree(int hand, float handToTip);
 // The local `hand` holds the drill (its model in the hand).
 [[nodiscard]] bool held(int hand);
+[[nodiscard]] bool running(int hand);
 
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats

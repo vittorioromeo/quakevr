@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold|through|flatpit ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|wall|arms|pvp|hold|through|flatpit ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -16,8 +16,10 @@
 # fx (drillfx, all three): the bore's carves burst; vr and flat: the bit held pressed into a wall (metal in vr, stone in
 #      flat) makes its sparks, dust, chips, smoke and glow, shakes, buzzes (vr) or shakes the view (flat), heats the bit
 #      glowing within the budget; then cools.
+# wall (flat drill note, 14 Dec): walk right up to the test hall wall, fire and release without moving.
+#      Compare the idle, transition, running and released poses in scratch/drill_wall.png.
 # aim  (drillflat; -flatscreenmode, e1m1): the drill stood before the wall the crosshair is on -- its bit's line on the
-#      crosshair's point (idle; then walked into the wall with its trigger held: the hole's centre on the crosshair's
+#      crosshair's point (idle off the crosshair, running on it, then walked into the wall with its trigger held: the hole's centre on the crosshair's
 #      ray, the bit heated and glowing, the other hand never off the bar); the view pitched 70 down (the floor at his
 #      feet bored on the crosshair) and 60 up. Shots: scratch/drill_aim.png (idle, boring the wall, the floor, up).
 # arms (drillfeel; -flatscreenmode, e1m1): the view swept from 80 up to 80 down over 3 s, the bit idle and boring, stood
@@ -51,7 +53,7 @@ FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
 BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim arms pvp hold through flatpit}; do
+for mode in ${@:-vr flat save aim wall arms pvp hold through flatpit}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -82,11 +84,21 @@ for mode in ${@:-vr flat save aim arms pvp hold through flatpit}; do
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
 		names="held running face approach pierced bore sound spin fxreset fx fxcool"
 		;;
+	wall)
+		S="${DRILL_PRE:-}sv_random_seed 7;r_fullbright 1;vr_geomod 0;map vrtesthall;wait15;$GIVE;$T held"
+		S="$S;$T flataim at -226.625 550 88.062 88.901 7;wait30;+forward;wait100;-forward;wait45"
+		S="$S;$T flataim reset;wait60;$T flataim idle;screenshot;+attack;wait5;screenshot"
+		S="$S;wait30;$T flataim reset;wait60;$T flataim;screenshot;-attack;wait30;$T flataim reset;wait60;$T flataim idle;screenshot"
+		S="$S;wait5;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
+			-Timeout 120 -Out "drill_wall.png" >"$LOG" 2>&1
+		names="held flataim"
+		;;
 	aim)
 		# (the wall behind the faced one: the crosshair's ray passes over the faced one, a low wall under the eye)
 		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;r_fullbright 1;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held"
-		S="$S;$T face;wait30;$T face;wait20;$T flataim look 0 90;wait30;$T flataim stand 56;wait45;$T flataim reset;wait60;$T flataim;screenshot"
-		S="$S;+attack;wait20;$T fxreset;+forward;wait216;$T fx carved;screenshot;-forward;wait45;$T flataim carved 1.5 ${AIM_HOLE:-4}"
+		S="$S;$T face;wait30;$T face;wait20;$T flataim look 0 90;wait30;$T flataim stand 56;wait45;$T flataim reset;wait60;$T flataim idle;screenshot"
+		S="$S;+attack;wait20;$T flataim reset;wait60;$T flataim;$T fxreset;+forward;wait216;$T fx carved;screenshot;-forward;wait45;$T flataim carved 1.5 ${AIM_HOLE:-4}"
 		S="$S;-attack;wait108;$T fxcool"
 		S="$S;$T flataim look 70;wait45;$T flataim reset;+attack;wait150;$T flataim carved;screenshot;-attack;wait20"
 		S="$S;$T flataim look -60;wait45;$T flataim reset;+attack;wait150;$T flataim;screenshot;-attack;wait20"

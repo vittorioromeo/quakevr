@@ -429,7 +429,7 @@ float bitFree(int hand, float handToTip)
     {
         boreSeen[hand] = now;
     }
-    else if (now < boreSeen[hand] || now - boreSeen[hand] > static_cast<double>(boreLatch))
+    else if (flatplay::active() || now < boreSeen[hand] || now - boreSeen[hand] > static_cast<double>(boreLatch))
     {
         boreSeen[hand] = -1e9; // (a map's or a load's clock gone back: forgotten)
         return 0.f;
@@ -437,6 +437,12 @@ float bitFree(int hand, float handToTip)
     const float bit = za::min(steps[stepCount - 1].to * unitsPerModelUnit(handToTip), handToTip);
     // (drillflat, his flat note 2026-12-12: "Maybe also allow a higher amount of drill penetration".)
     return flatplay::active() ? za::max(bit, za::clamp(vr_drill_flat_penetrate.value, 0.f, 0.95f) * handToTip) : bit;
+}
+
+bool running(int hand)
+{
+    const int flags = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
+    return (flags & flagChain) != 0 && held(hand);
 }
 
 bool held(int hand)
