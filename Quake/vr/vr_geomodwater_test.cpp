@@ -793,20 +793,61 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
+    else if (!strcmp(phase, "bore") && Cmd_Argc() > 8)
+    {
+        // geoflood, `bore x y z nx ny nz radius`: the drill's round hole there (a tunnel: one after another).
+        const glm::dvec3          at{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+        const glm::dvec3          nrm{atof(Cmd_Argv(5)), atof(Cmd_Argv(6)), atof(Cmd_Argv(7))};
+        const blastcarve::Outcome out = blastcarve::bore(at, nrm, atof(Cmd_Argv(8)));
+        blastcarve::flush();
+        t.check(out == blastcarve::Outcome::Queued, name, va("bored (%s)", blastcarve::outcomeName(out)));
+        ts.frames = 0;
+        ts.quiet  = 0;
+        ts.builds = stats().builds;
+        ++ts.carves;
+        t.verdict(name);
+        return;
+    }
+    else if (!strcmp(phase, "edgemore") && Cmd_Argc() > 3)
+    {
+        // geoflood, `edgemore <back> <side>`: another rocket on the floor by the pool's edge `blast <kind> edge` found,
+        // that far back from the rim and along it.
+        glm::dvec3 at = ts.hit - ts.normal * atof(Cmd_Argv(2)) +
+                        glm::dvec3{-ts.normal.y, ts.normal.x, 0.0} * atof(Cmd_Argv(3));
+        at.z          = ts.level - 4.0;
+        while (at.z < ts.level + 64.0 && now(at) == CONTENTS_SOLID)
+        {
+            at.z += 1.0;
+        }
+        const blastcarve::Outcome out = blastAt(at, glm::dvec3{0.0, 0.0, 1.0}, 120.f);
+        t.check(out == blastcarve::Outcome::Queued, name, va("blasted (%s)", blastcarve::outcomeName(out)));
+        ts.frames = 0;
+        ts.quiet  = 0;
+        ts.builds = stats().builds;
+        ++ts.carves;
+        t.verdict(name);
+        return;
+    }
     else if (!strcmp(phase, "wet"))
     {
         // geoflood: once the floods are worked out and risen and nothing more is carved (40 frames the same): every
-        // carved point joined to a liquid under its surface is that liquid.
-        const Stats s  = stats();
+        // carved point joined to a liquid under its surface is that liquid. `wet any`: none joined yet will do (a
+        // crater away from the liquid: dry until a later one joins it); `wet loaded`: after a save's load, the floods
+        // the same (their hash) and no new working out waited for.
+        const bool  any    = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "any");
+        const bool  loaded = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "loaded");
+        const Stats s      = stats();
         ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
         ts.quietBuilds = s.builds;
-        if (waitFor(s.builds > ts.builds && ts.quiet >= 40, 600, phase))
+        if (waitFor((loaded ? s.cells > 0 : s.builds > ts.builds) && ts.quiet >= 40,
+                    600,
+                    va("%s %s", phase, Cmd_Argc() > 2 ? Cmd_Argv(2) : "")))
         {
             return;
         }
         const Wet w = wetOracle(true);
         Con_Printf(
-            "geomodwater: wet carve=%d floods=%d cells=%d polys=%d spills=%d hash=%08x job=%.2fms main=%.3fms; "
+            "geomodwater: wet carve=%d floods=%d cells=%d polys=%d spills=%d hash=%08x job=%.2fms main=%.3fms (gather %.3f); "
             "joined %d (from %d): wet %d dry %d edge %d lips %d",
             ts.carves,
             s.floods,
@@ -816,6 +857,7 @@ QVR_DEBUG_CMD void test_f()
             s.hash,
             s.jobMs,
             s.ms,
+            s.gatherMs,
             w.reached,
             w.seeds,
             w.wet,
@@ -833,9 +875,20 @@ QVR_DEBUG_CMD void test_f()
                        w.dryHi.z);
         }
         Con_Printf("\n");
-        t.check(s.builds > ts.builds, name, "the floods worked out after the carve");
-        t.check(w.reached > 0, name, "carved space joined to the liquid under its surface");
-        t.check(w.dry == 0, name, va("all of it wet (%d of %d dry)", w.dry, w.reached));
+        if (loaded)
+        {
+            t.check(s.hash == ts.hash, name, va("the loaded game's floods the same (%08x, %08x before)", s.hash, ts.hash));
+        }
+        else
+        {
+            t.check(s.builds > ts.builds, name, "the floods worked out after the carve");
+        }
+        t.check(any || w.reached > 0, name, "carved space joined to the liquid under its surface");
+        // (a true lip -- the map's own air met under the surface -- may hold the flood lower: lipcheck's)
+        t.check(w.dry == 0 || w.lips > 0, name, va("all of it wet (%d of %d dry, %d lips)", w.dry, w.reached, w.lips));
+        t.check(any || w.wet > 0, name, "wet where it joined");
+        t.check(s.ms <= 0.5, name, va("the main thread's cost %.3f ms (at most 0.5)", s.ms));
+        ts.hash = s.hash;
     }
     else if (!strcmp(phase, "busy"))
     {
@@ -1283,6 +1336,14 @@ QVR_DEBUG_CMD void test_f()
         placePlayer(player,
                     from + (ts.normal * 160.0 + across) * za::max(static_cast<double>(tr.fraction) * 0.8, 0.25),
                     ts.hit - ts.normal * 16.0 + glm::dvec3{0.0, 0.0, ts.level - ts.hit.z - 40.0});
+    }
+    else if (!strcmp(phase, "viewat") && Cmd_Argc() > 7)
+    {
+        // geoflood, `viewat ex ey ez tx ty tz`: the eye there, looking at the target (the pictures' camera).
+        player->v.movetype = MOVETYPE_NOCLIP;
+        placePlayer(player,
+                    glm::dvec3{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))},
+                    glm::dvec3{atof(Cmd_Argv(5)), atof(Cmd_Argv(6)), atof(Cmd_Argv(7))});
     }
     else
     {

@@ -53,6 +53,7 @@ namespace
 using brushes::detail::Winding;
 
 constexpr double cell        = 8.0;   // the grid's cell (units)
+constexpr double quarter     = 2.0;   // a cell's eight quarters' middles: this far from its own, each way (slivers)
 constexpr double riseSeconds = 0.8;   // a new flood's rise from its lowest cell to the surface
 constexpr double fxEvery     = 0.2;   // its splashes and sloshes at the breach while it rises (seconds apart)
 constexpr int    maxCells    = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
@@ -1073,6 +1074,7 @@ void solve(Job& j)
         int        source = 0;
     };
     za::Vector<Seed> seeds, lids; // (lids: carved cells on a liquid's top, its surface their floor: geomodwater3)
+    za::Vector<Seed> slivers; // (geoflood: cells along a liquid under its surface, carved in part, their middle rock)
     // 1: closed (solid, liquid, sky); 2: flooded (or a flood's, past its lip); 3: the map's own air; 4: a breach
     ankerl::unordered_dense::map<za::U64, za::U8> tested;
     if (!wet.empty())
@@ -1127,12 +1129,27 @@ void solve(Job& j)
                         }
                         ++j.nextTo;
                         const glm::dvec3 m = middleOf(glm::ivec3{x, y, z});
+                        // (geoflood) Its middle in the rock, a part of it carved (one of its eight quarters' middles
+                        // open): a sliver along the liquid, no flooded cell beside it to take it in (contents) -- a dry
+                        // notch at the pool's side, a hole in the surface there. Flooded as the liquid beside it, and
+                        // no way on for the flood (its middle closed: the cells' joins stay the middles').
+                        bool sliver = false;
                         if (!openIn(j, m, CONTENTS_SOLID))
                         {
                             tested[key] = 1;
-                            continue;
+                            for (int q = 0; q < 8 && !sliver; ++q)
+                            {
+                                const glm::dvec3 sub = m + glm::dvec3{(q & 1) ? quarter : -quarter,
+                                                                      (q & 2) ? quarter : -quarter,
+                                                                      (q & 4) ? quarter : -quarter};
+                                sliver               = openIn(j, sub, compiledAt(world, sub));
+                            }
+                            if (!sliver)
+                            {
+                                continue;
+                            }
                         }
-                        ++j.open;
+                        j.open += sliver ? 0 : 1;
                         for (int n = 0; n < 6; ++n)
                         {
                             glm::ivec3 d{x, y, z};
@@ -1162,11 +1179,16 @@ void solve(Job& j)
                             if (m.z >= level)
                             {
                                 ++j.over;
-                                if (n == 5 && z * cell <= level + below)
+                                if (!sliver && n == 5 && z * cell <= level + below)
                                 {
                                     lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src}); // (the liquid under it, its top)
                                 }
                                 continue;
+                            }
+                            if (sliver)
+                            {
+                                slivers.pushBack(Seed{key, glm::ivec3{x, y, z}, src});
+                                break;
                             }
                             tested[key] = 4;
                             ++j.breaches;
@@ -1298,6 +1320,34 @@ void solve(Job& j)
         {
             j.breach.pushBack(k);
         }
+    }
+    // (geoflood) The slivers along a liquid: flooded as it, unless a carved cell beside one is not (dry, or held lower
+    // at a lip: the liquid stops at the breach there, its slivers with it).
+    for (const Seed& s : slivers)
+    {
+        bool held = false;
+        for (int n = 0; n < 6 && !held; ++n)
+        {
+            glm::ivec3 d = s.c;
+            d[n >> 1] += (n & 1) ? -1 : 1;
+            const za::U64 key = keyOf(d.x, d.y, d.z);
+            const auto    it  = tested.find(key);
+            if (it == tested.end() || (it->second != 2 && it->second != 4) || middleOf(d).z >= j.sources[s.source].level)
+            {
+                continue;
+            }
+            const auto fc = j.cells.find(key);
+            held          = fc == j.cells.end() || fc->second.source != s.source;
+        }
+        if (held)
+        {
+            continue;
+        }
+        Cell fc;
+        fc.source      = static_cast<za::U16>(s.source);
+        j.cells[s.key] = fc;
+        j.lo           = glm::min(j.lo, glm::dvec3{s.c} * cell);
+        j.hi           = glm::max(j.hi, (glm::dvec3{s.c} + 1.0) * cell);
     }
     // (geomodwater3) The lids no flood took: the liquid's surface drawn in them, at its top (makeSurfaces).
     for (const Seed& s : lids)
