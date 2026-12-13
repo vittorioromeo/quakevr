@@ -59,6 +59,8 @@ extern "C"
     void VR_UnstickMonster(struct edict_s* ent); // SV_Physics_Step: a monster inside the map, not moving, for a while:
                                                  // to the nearest free spot (vr_unstick_monsters; vr_unstick.cpp)
     int VR_Unstick(struct edict_s* ent); // SV_CheckStuck, found in solid: nonzero if moved to the nearest free spot (vr_unstick; vr_unstick.cpp)
+    // Separate a walking player's velocity from a repeated (or nearly parallel) contact in either slide solver.
+    void VR_NudgeWalkPlane(float* velocity, const float* normal, const float* previous);
     void VR_WalkMoveDebug(
         struct edict_s* ent,
         const char*     what,

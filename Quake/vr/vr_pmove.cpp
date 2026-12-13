@@ -2,6 +2,7 @@
 // / sv_phys.c original line by line, with the move's dt for host_frametime and the Body's hooks for the edicts.
 
 #include "vr_pmove.hpp"
+#include "vr_api_phys.h"
 #include "q_types.h"
 #include "q_limits.h"
 #include "common.h"
@@ -29,6 +30,23 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tan.hpp"
 
+
+// A zero-distance bump on two nearby terrain faces can look like hitting the same plane twice
+// (normals' dot > 0.99). After sliding on the first, the player may still be heading into the
+// second faster than the remaining bumps can nudge them out. On walkable floors remove that
+// inward component before the usual 1 unit/s nudge. No position change or skipped trace.
+extern "C" void VR_NudgeWalkPlane(float* velocity, const float* normal, const float* previous)
+{
+    if (normal[2] > 0.7f && previous[2] > 0.7f)
+    {
+        const float into = DotProduct(velocity, normal);
+        if (into < 0.f)
+        {
+            VectorMA(velocity, -into, normal, velocity);
+        }
+    }
+    VectorAdd(normal, velocity, velocity);
+}
 
 namespace qvr::pmove
 {
@@ -522,7 +540,7 @@ int flyMove(Body& b, float time, trace_t* steptrace, MoveNotes* notes)
         }
         if (i < numplanes)
         {
-            VectorAdd(trace.plane.normal, b.velocity, b.velocity);
+            VR_NudgeWalkPlane(b.velocity, trace.plane.normal, planes[i]);
             continue;
         }
 
