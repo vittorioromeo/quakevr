@@ -1133,9 +1133,10 @@ constexpr float staggerStride = 0.75f; // of a leg's length: a step lands at mos
 constexpr float staggerCatch  = 0.12f; // s: leaning past its limit three times this long, it falls
 constexpr float staggerFar    = 0.1f;  // s: past twice its limit this long, it falls
 constexpr float staggerStepAt = 0.2f; // of a leg's length: a foot this far from its stance under the capture point steps
-constexpr float staggerSag    = 0.55f;     // of its pelvis's height: it gave way
-constexpr float staggerSteady = 12.f;      // deg: leaning less, it is steady
-constexpr float staggerMost   = 1.2f;      // s: vr_ragdoll_active_stagger_settle_time at most
+constexpr float staggerSag     = 0.55f; // of its pelvis's height: it gave way
+constexpr float staggerSteady  = 12.f;  // deg: leaning less, it is steady
+constexpr float staggerOwnLean = 8.f;   // deg: held by a limb, its stance's own lean past this counts for nothing
+constexpr float staggerMost    = 1.2f;  // s: vr_ragdoll_active_stagger_settle_time at most
 constexpr float staggerSettleShare = 0.9f; // of its carry: gone this far, it may recover (vr_ragdoll_active_stagger_settle)
 constexpr float staggerAir = 0.06f;        // s: no floor under it this long (vr_ragdoll_active_stagger_drop), it falls
 constexpr float staggerFloorOverFeet = 12.f; // units: the floor under its pelvis higher than its feet by more than this
@@ -1451,6 +1452,7 @@ void staggerBase(StaggerWork& w, State& s, const Parts& p)
     footZ      = feet > 0 ? footZ : pelvis.z - g.height;
     g.lean     = glm::degrees(za::atan2(glm::length(level(com - support)), za::max(com.z - footZ, 0.05f)));
     g.leanMost = za::max(g.leanMost, g.lean);
+    g.leanOwn  = g.leanOwn < 0.f ? g.lean : g.leanOwn;
 }
 
 // The farthest point on the way from `from` to `to` (level) with the floor still under it, about as high as under
@@ -1525,6 +1527,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             ax.y,
             ax.z);
     }
+    // (foeshove3) Held by a limb, how unsteady it is counts from its own stance's lean (past staggerOwnLean of it): an
+    // armed grunt's hunch reads 15 degrees standing, past staggerSteady from the first frame, so in a still hand it
+    // stepped at any sway (9 steps in 2.4 s), its feet walking out from under a body the hand kept in place, and went
+    // over by itself with its steps used up (measured: 2.4 to 2.7 s, an enforcer's 11 degrees never stepped).
+    const float unsteady = g.grabbed && c.now < g.heldUntil ? g.lean - za::max(g.leanOwn - staggerOwnLean, 0.f) : g.lean;
     if (g.outcome == Outcome::Going)
     {
         // A step: the foot farthest from its stance under its middle's capture point (where its middle comes to rest
@@ -1535,14 +1542,23 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // until it recovered mid-step, a short carry's (a stagger begun again in a loaded game: no push) never falling.)
         const int stepsCap = g.ledge            ? 1000
                              : g.giveAfter >= 0 ? (t > g.time ? g.steps : g.giveAfter)
-                                                : g.stepsMost + (g.lean > staggerSteady ? staggerCatchSteps : 0) +
+                                                : g.stepsMost + (unsteady > staggerSteady ? staggerCatchSteps : 0) +
                                                       (staggerCarrySpeed(g, t) > staggerGaitSpeed ? 1000 : 0);
         if (g.stepLeg < 0 && g.steps < stepsCap)
         {
             const float h = za::max(com.z - footZ, 0.1f);
             // (Sized by the push (staggerbal): its middle's level motion, or its carry's own speed where that is the
             // faster along its way (its pin leads it: a step sized by the body alone fell short and was left behind).)
-            glm::vec3   vel   = level(comVel);
+            glm::vec3 vel = level(comVel);
+            // (foeshove3: held by a limb, its travel is the hand's: its body's own sway counts heldReach of itself,
+            // the holding hands' motion the rest (the hand takes a sway's momentum, and leads it where it goes).
+            // Measured: a grunt in a still hand swayed past staggerGaitSpeed 0.26 s in, walked its carried gait after
+            // every sway, its feet out from under a body the hand kept in place, and was over by itself in 2.5 s with
+            // its steps used up.)
+            if (g.grabbed && c.now < g.heldUntil)
+            {
+                vel = vel * g.heldReach + level(g.handVel) * (1.f - g.heldReach);
+            }
             const float along = glm::dot(vel, g.dir);
             const float carry = staggerCarrySpeed(g, t);
             vel += g.dir * za::max(carry - along, 0.f);
@@ -1557,7 +1573,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                                     : 0.f;
             // (Quicker steps the faster it goes, and the farther it leans: a backpedal's, a catch.)
             const float stepTime = za::clamp(staggerStepTime - 0.02f * glm::length(level(comVel)) -
-                                                 0.004f * za::max(g.lean - staggerSteady, 0.f),
+                                                 0.004f * za::max(unsteady - staggerSteady, 0.f),
                                              staggerStepQuickest,
                                              staggerStepTime);
             // Carried (staggerbal: its pin's carry or its body faster than staggerGaitSpeed): a gait that keeps up with
@@ -1628,10 +1644,23 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 }
                 const float     len    = limbLength(s, p, leg);
                 const float     d      = glm::length(level(g.planted[i] - (then + g.stance[i])));
-                const float     atStep = staggerStepAt * (g.lean > staggerSteady ? 0.6f : 1.f) * len;
+                const float     atStep = staggerStepAt * (unsteady > staggerSteady ? 0.6f : 1.f) * len;
                 const glm::vec3 hip    = worldPoint(p, s.chain[i + 2][0], p.rig->bones[s.chain[i + 2][0]].pivot);
                 const float fromHip = glm::length(level(g.planted[i] - hip)) / za::max(staggerReachStep * len, 1e-3f);
                 need[i]             = za::max(d / za::max(atStep, 1e-3f), fromHip);
+                if (vr_debug_ragdoll.value >= 3.f)
+                {
+                    Con_Printf(
+                        "stagger: %d stepneed %.2f s leg %d: off its stance %.2f, from its hip %.2f (speed %.2f m/s, "
+                        "unsteady %.0f)\n",
+                        c.num,
+                        t,
+                        leg,
+                        d / za::max(atStep, 1e-3f),
+                        fromHip,
+                        glm::length(vel),
+                        unsteady);
+                }
                 // (Its feet farther apart than its spread (stancefix): the one farther from where its middle comes to
                 // rest steps in under it, a sidestep's trailing foot brought in.)
                 if (g.spreadMost > 1e-3f && limbWhole(s, p, 5 - leg))

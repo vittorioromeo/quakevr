@@ -1363,23 +1363,18 @@ bool limbJoin(edict_t* player, Holder& hd, int h)
 // A limb grab let go of by every hand (carryStep): its body's motion decides (box3d ragdollLimbRelease): under
 // vr_foegrab_raggrab_weak m/s it recovers in vr_foegrab_raggrab_quick s; over vr_foegrab_raggrab_topple it goes over;
 // between, a shove's stagger along it. Both speeds times its group's Recover.
-// (`shoved`, foeshove2: it shoved its holder off: a slip's rule, it recovers unless it leans too far.)
+// (`shoved`, foeshove2 and 3: it shoved its holder off: it recovers, its lean then being its push's own.)
 void limbRelease(edict_t* m, const char* why, bool shoved = false)
 {
     const LimbGroup    lg = limbGroupOf(m);
     box3d::LimbRelease p;
-    p.shoved   = shoved;
-    p.weak     = za::max(vr_foegrab_raggrab_weak.value, 0.f) * lg.recover;
-    p.topple   = za::max(vr_foegrab_raggrab_topple.value, 0.f) * lg.recover;
-    p.quick    = za::max(vr_foegrab_raggrab_quick.value, 0.f);
-    p.push     = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
-    p.balance  = lg.balance;
-    p.slipLean = za::clamp(vr_foegrab_slip_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
-    if (shoved)
-    {
-        // (It recovers unless it is too steep to: the lean it would not have shoved from, shoveOffCheck's.)
-        p.slipLean = za::clamp(vr_foegrab_shove_lean.value * vr_foegrab_raggrab_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
-    }
+    p.shoved          = shoved;
+    p.weak            = za::max(vr_foegrab_raggrab_weak.value, 0.f) * lg.recover;
+    p.topple          = za::max(vr_foegrab_raggrab_topple.value, 0.f) * lg.recover;
+    p.quick           = za::max(vr_foegrab_raggrab_quick.value, 0.f);
+    p.push            = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
+    p.balance         = lg.balance;
+    p.slipLean        = za::clamp(vr_foegrab_slip_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
     float     speed   = 0.f;
     const int outcome = box3d::ragdollLimbRelease(m, p, speed);
     if (debug() || vr_knockdown_debug.value != 0.f)
@@ -1387,11 +1382,12 @@ void limbRelease(edict_t* m, const char* why, bool shoved = false)
         const ragactive::State* a = box3d::activeState(NUM_FOR_EDICT(m));
         if (p.slipped || shoved)
         {
-            Con_Printf("foegrab: limb grab %s: %s (%d) leaning %.0f degrees (it catches itself under %.0f)\n",
+            Con_Printf("foegrab: limb grab %s: %s (%d) leaning %.0f degrees (%s %.0f)\n",
                        shoved ? "shoved off" : "slipped",
                        PR_GetString(m->v.classname),
                        NUM_FOR_EDICT(m),
                        p.lean,
+                       shoved ? "its push's own lean: it catches itself; a slip's limit" : "it catches itself under",
                        p.leanMost);
         }
         Con_Printf("foegrab: limb grab over (%s): %s (%d) moving %.2f m/s at %.2f s into its stagger: %s\n",
@@ -1558,12 +1554,12 @@ constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
     return out;
 }
 
-// A hard yank that staggers it: its body moving (level, m/s) as fast as a let-go would send it staggering on
-// (limbRelease's `weak`: vr_foegrab_raggrab_weak times its group's Recover), times vr_foegrab_shove_yank.
-[[nodiscard]] bool shoveOffYanked(edict_t* m, float speed)
+// A hard yank that staggers it: the HAND holding it moving vr_foegrab_shove_yank m/s (box3d LimbStance::hand: its
+// speed evened over a tenth of a second) times its group's Recover. The hand's, not its body's: held still a grunt's
+// body sways at 0.5 to 1.7 m/s by itself and a crossbow knight's at 2.6 (foeshove3, measured), which read as yanks.
+[[nodiscard]] bool shoveOffYanked(edict_t* m, float hand)
 {
-    return speed >= za::max(vr_foegrab_raggrab_weak.value, 0.f) * limbGroupOf(m).recover *
-                        za::max(vr_foegrab_shove_yank.value, 0.1f);
+    return hand >= za::max(vr_foegrab_shove_yank.value, 0.1f) * limbGroupOf(m).recover;
 }
 
 // Player `c`'s limb grab on `m`, standing, this frame (carryStep; vr_foegrab_shoveoff on): leaning past
@@ -1576,34 +1572,59 @@ void shoveOffCheck(int c, edict_t* m)
     {
         return;
     }
-    float lean = 0.f, limit = 0.f, speed = 0.f;
-    if (!box3d::ragdollLimbStance(m, lean, limit, speed))
+    box3d::LimbStance st;
+    if (!box3d::ragdollLimbStance(m, st))
     {
         return;
     }
-    const double time  = qcvm->time;
-    const bool   yank  = shoveOffYanked(m, speed);
-    const bool   leant = yank || lean > za::clamp(vr_foegrab_shove_lean.value, 0.1f, 5.f) * limit;
-    const bool   log   = debug() || vr_knockdown_debug.value != 0.f;
-    if (leant)
+    const float  lean = st.lean, limit = st.limit, speed = st.speed;
+    const double time = qcvm->time;
+    if (debug(2))
+    {
+        Con_Printf("shovetrace: %d %.3f held %.2f lean %.1f of %.1f body %.2f hand %.2f\n",
+                   hd.carried,
+                   time,
+                   time - hd.carriedSince,
+                   lean,
+                   limit,
+                   speed,
+                   st.hand);
+    }
+    // (A yank starts its time again. Too steep, its time runs on and its wind-up waits until it stands straighter: a
+    // lean that lasts takes it over by its stagger's own rule, and then there is no shove.)
+    const bool yank  = shoveOffYanked(m, st.hand);
+    const bool steep = lean > za::clamp(vr_foegrab_shove_lean.value, 0.1f, 5.f) * limit;
+    const bool log   = debug() || vr_knockdown_debug.value != 0.f;
+    if (yank)
     {
         hd.breakAt = time + shoveOffTime(m);
         if (log && !hd.shoveLeant)
         {
             Con_Printf(
-                "foegrab: shove-off: %s (%d) %s (moving %.2f m/s, leaning %.0f of %.0f degrees): its time starts "
-                "again (%.1f s)\n",
+                "foegrab: shove-off: %s (%d) yanked (the hand %.2f m/s, its body %.2f, leaning %.0f of %.0f degrees): "
+                "its time starts again (%.1f s)\n",
                 PR_GetString(m->v.classname),
                 hd.carried,
-                yank ? "yanked" : "too steep",
+                st.hand,
                 speed,
                 lean,
                 limit,
                 hd.breakAt - time);
         }
     }
-    hd.shoveLeant = leant;
-    if (leant || time < hd.breakAt || numShoveOffs >= maxShoveOffs)
+    else if (steep && time >= hd.breakAt && log && !hd.shoveLeant)
+    {
+        Con_Printf(
+            "foegrab: shove-off: %s (%d) too steep (leaning %.0f of %.0f degrees, the hand %.2f m/s): its wind-up "
+            "waits\n",
+            PR_GetString(m->v.classname),
+            hd.carried,
+            lean,
+            limit,
+            st.hand);
+    }
+    hd.shoveLeant = yank || (steep && time >= hd.breakAt);
+    if (yank || steep || time < hd.breakAt || numShoveOffs >= maxShoveOffs)
     {
         return;
     }
@@ -1661,11 +1682,13 @@ void shoveOffCheck(int c, edict_t* m)
     {
         return false;
     }
-    const double time = qcvm->time;
-    const float  s    = static_cast<float>(time - o.from);
-    const bool   log  = debug() || vr_knockdown_debug.value != 0.f;
-    float        lean = 0.f, limit = 0.f, speed = 0.f;
-    if (s < -0.1f || s >= o.t[0] + o.t[1] + o.t[2] + o.t[3] || !box3d::ragdollLimbStance(m, lean, limit, speed))
+    const double      time = qcvm->time;
+    const float       s    = static_cast<float>(time - o.from);
+    const bool        log  = debug() || vr_knockdown_debug.value != 0.f;
+    box3d::LimbStance st;
+    const bool        going = box3d::ragdollLimbStance(m, st);
+    const float       lean = st.lean, limit = st.limit;
+    if (s < -0.1f || s >= o.t[0] + o.t[1] + o.t[2] + o.t[3] || !going)
     {
         if (log && !o.landed)
         {
@@ -1686,8 +1709,8 @@ void shoveOffCheck(int c, edict_t* m)
             held += holds;
             target = target || (holds && c + 1 == o.target);
         }
-        // (Called off in its wind-up by a hard yank; its own lean into the push is no yank.)
-        const bool leant = s < o.t[0] && shoveOffYanked(m, speed);
+        // (Called off in its wind-up by a hard yank of a hand holding it.)
+        const bool leant = s < o.t[0] && shoveOffYanked(m, st.hand);
         if (held == 0 || leant)
         {
             for (int c = 0; c < players; c++)
@@ -1704,7 +1727,7 @@ void shoveOffCheck(int c, edict_t* m)
                            PR_GetString(m->v.classname),
                            o.num,
                            s,
-                           held == 0 ? "let go of" : va("yanked (moving %.2f m/s): its time starts again", speed));
+                           held == 0 ? "let go of" : va("yanked (the hand %.2f m/s): its time starts again", st.hand));
             }
             return false;
         }
@@ -1892,7 +1915,8 @@ void carryStep(int c)
                 const float firm = 1.f + za::max(vr_foegrab_raggrab_firm_gain.value, 0.f) * over * over;
                 // (foeshove2: standing still when its time is up, it shoves you off: shoveOffCheck; down, it stays
                 // held as any knockdown.)
-                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm) && vr_foegrab_shoveoff.value != 0.f)
+                const float reach = za::clamp(vr_foegrab_raggrab_reach.value, 0.f, 1.f);
+                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm, reach) && vr_foegrab_shoveoff.value != 0.f)
                 {
                     shoveOffCheck(c, m);
                 }

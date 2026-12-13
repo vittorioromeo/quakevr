@@ -483,11 +483,12 @@ struct Stagger
     glm::vec3 led{0.f};      // ... and from there, where a blade in it has led it (metres; level)
     float     ledGive{0.f};  // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
     float     lean{0.f}, leanMost{0.f}; // deg: its middle over its feet now, at most
-    float     over{-1.f};               // s after the drive began: leaning past its limit since (-1: not)
-    float     farSince{-1.f};           // ... past twice it since
-    float     sag{1.f};       // its pelvis's height over the floor now over `overFloor`, as it stood (its lowest)
-    float     overFloor{0.f}; // m (0: not yet measured)
-    float     noFloor{-1.f};  // s after the drive began: no floor under its pelvis since (-1: there is)
+    float leanOwn{-1.f};  // deg: as its stagger began (its stance's own: an armed grunt's hunch reads 15); < 0 not yet
+    float over{-1.f};     // s after the drive began: leaning past its limit since (-1: not)
+    float farSince{-1.f}; // ... past twice it since
+    float sag{1.f};       // its pelvis's height over the floor now over `overFloor`, as it stood (its lowest)
+    float overFloor{0.f}; // m (0: not yet measured)
+    float noFloor{-1.f};  // s after the drive began: no floor under its pelvis since (-1: there is)
     // Its feet: each leg's place on the floor (planted), its stance (the foot from the pelvis, level), a step's way.
     za::Array<glm::vec3, 2> planted{}, stance{};
     za::Array<glm::vec3, 2> footAt{};    // where each foot was put down (its planted reach: staggerPlant)
@@ -512,6 +513,13 @@ struct Stagger
     float  footUpSince{-1.f}; // s (its drive's clock): held, one foot lifted off the floor by the hold since (-1 not)
     za::Array<glm::vec3, 2> holdFrom{};       // m: each hand's held part where it was taken (ragdollLimbHeld)
     za::Array<int, 2>       holdPart{-1, -1}; // each hand's held part (-1 none yet)
+    // (foeshove3) The holding hands' own motion (ragdollLimbHeld): where each was last frame and when, and the
+    // fastest one's speed now (m/s).
+    za::Array<glm::vec3, 2> holdAt{};
+    za::Array<glm::vec3, 2> holdVel{}; // m/s, evened (box3d limbHandEven)
+    za::Array<double, 2>    holdSeen{-1.0, -1.0};
+    float                   handSpeed{0.f};
+    glm::vec3               handVel{0.f};     // m/s: the holding hands' evened motion, their mean
     bool                    heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
     bool                    yanked{false};    // held: a leg yanked off its feet: it goes over
     float                   pinFree{-1.f};    // its pin's force before a hold eased it (body weights; < 0 not eased)
@@ -519,6 +527,9 @@ struct Stagger
     // its pin that much stiffer against the hand, a lifted foot that much longer before it has lost its footing, and
     // from staggerFirmFeet on the foot of a held leg stays planted.
     float heldFirm{1.f};
+    // (foeshove3) Held, its steps go after its body's sway this share of a free body's (the hand takes its
+    // momentum: vr_foegrab_raggrab_reach, ragdollLimbHeld).
+    float heldReach{1.f};
     float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
     // (foeshove2) Held, it shoves its holder off (vr_foegrab.cpp shoveOffStep; box3d ragdollLimbShove, renewed each
     // frame: `shoveUntil`): its two hands from a guard before its chest by `shoveHand` (arm 0 the left, 1 the right: x

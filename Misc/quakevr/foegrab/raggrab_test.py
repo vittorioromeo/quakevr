@@ -58,25 +58,29 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            in both his hands, and a replay's stick-driven path drifts 55 units without it: it can't be re-created by
            vr_motion_play. Its numbers are this case's: a downed grunt dragged at a run by the stick, the hands 10-25
            units from it throughout.)
-  shove    (foeshove2: it shoves you off, vr_foegrab_shoveoff) each kind that can be held (grunt, enforcer, knight,
-           death knight, AD's death guard and crossbow knight, zombie, mummy, ogre, mini boss; SKIP where it can't be
-           spawned) taken by the belly and held still (vr_foegrab_raggrab_free 1.5): it winds up ("shove-off: ... winds
+  shove    (foeshove2, foeshove3: it shoves you off, vr_foegrab_shoveoff) each kind that can be held (grunt, enforcer,
+           knight, death knight, AD's death guard and crossbow knight, zombie, mummy, ogre, mini boss; SKIP where it
+           can't be spawned) taken by the belly and held still, EVERY SETTING AT ITS DEFAULT: at its group's time (a
+           grunt's 4 s, a knight's 3.2, a death knight's 2.4, a mini boss's 1.6) it winds up ("shove-off: ... winds
            up": the tell, 0.3 s or more before the push), the push lands, the hand holds nothing, you slid back 10+
            units (the body's slide), it did not fall and is back in its animation. Which arms: the Shove keys for the
-           armed kinds, its own arms for the zombie, mummy, ogre and mini boss.
-  shovetopple (these on an enforcer, which stands held still in the mock's rigid hand, but for this one) a grunt pulled over (the knight case's pull) and held on past its time: no shove, no break-free, still
+           armed kinds, its own arms for the zombie, mummy, ogre and mini boss. (The zombie gives way before its time.)
+  shovehand (foeshove3) a grunt and a crossbow knight held by a hand that moves, at the defaults: a natural hand (3 cm
+           about, 0.3 m/s at most: his hand's own motion standing with a grip) and a struggling one (12 cm to and fro
+           at 1.5 Hz, 1.1 m/s at its peaks): neither is a yank ("yanked" never printed), it shoves at its time, stands
+           (the grunt in the struggling hand goes over at about 3 s instead: toppled by the struggle, no shove).
+  shovetopple a grunt pulled over (the knight case's pull) and held on past its time: no shove, no break-free, still
            held by the hand.
-  shovesteep a grunt held with its lean limit for a shove at a tenth (vr_foegrab_shove_lean 0.1: any lean is too
-           steep): "its time starts again", no wind-up.
-  shoveyank an enforcer held and yanked 0.7 m aside in 0.25 s with the yank's speed at a fifth
-           (vr_foegrab_shove_yank 0.2: the mock's pull moves its body at 0.4 m/s at most, its own sway then counts
-           too): "yanked ... its time starts again" (or a wind-up called off, or the enforcer over); nothing lands
-           within 2.5 s of the take.
+  shovesteep (these on an enforcer, its time at 1.5 s) held with its lean limit for a shove at a tenth
+           (vr_foegrab_shove_lean 0.1: any lean is too steep): "too steep ... its wind-up waits", no wind-up, still held.
+  shoveyank a real yank in its wind-up, at the default speed: the hand 0.6 m aside in 0.2 s (3 m/s): "called off ...
+           yanked (the hand ...)", nothing lands within its time from the yank (or the enforcer is over).
   shoveletgo let go of during the wind-up: called off ("let go of"), no push.
   shovesave saved and loaded during the wind-up: no error, nothing lands after the load, no hand holds it, it stands.
   shoveoff vr_foegrab_shoveoff 0: the old timed break-free ("breaks free after 1.5 s held by a limb"), no wind-up.
 """
 import os
+import math
 import re
 import sys
 
@@ -89,7 +93,7 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["shove", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+CASES = sys.argv[2:] or ["shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
                          "zombieheld", "minithigh", "kindlook"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
@@ -593,7 +597,8 @@ def case_pain():
 
 # (foeshove2) It shoves you off: every kind that can be held: (what to spawn, its class, where its belly is, its Shove keys).
 SHOVERS = {"grunt": ("monster_army", "monster_army", ARM, True), "enforcer": ("monster_enforcer", "monster_enforcer", TORSO, True),
-           "knight": (KNIGHT, "monster_knight", TORSO, None), "deathknight": ("monster_hell_knight", "monster_hell_knight", TORSO, True),
+           "knight": (KNIGHT, "monster_knight", TORSO, None), "armedknight": ("monster_knight", "monster_knight", TORSO, True),
+           "deathknight": ("monster_hell_knight", "monster_hell_knight", TORSO, True),
            "deathguard": ("ad_monster_dguard", "monster_knight", TORSO, True),
            "crossbowknight": ("ad_monster_dcrossbow", "monster_knight", TORSO, True),
            "zombie": (2, "monster_zombie", TORSO, False), "mummy": ("monster_mummy", "monster_mummy", TORSO, False),
@@ -614,10 +619,29 @@ def shove_lines(flat):
 
 
 def shove_play(name, spawn, belly, keys_more=(), extra="", wait=330, free=1.5, end=4.2):
+    """(`free` None: its group's own time, every setting at its default)"""
     keys = [at(0, "main", belly), at(0, "off", REST), (0.3, "cmd +grabmain")] + list(keys_more) + named(end, "end")
     path = motion("raggrab_" + name, keys)
-    return run(name, pre(spawn, extra=f"tune vr_foegrab_raggrab_free {free}" + extra) +
+    tune = (f"tune vr_foegrab_raggrab_free {free}" if free is not None else "") + extra
+    return run(name, pre(spawn, extra=tune.lstrip(";")) +
                f";vr_mock_play {path};wait{wait};-grabmain;wait5;toggleconsole;quit")
+
+
+def shove_verdict(kind, want, keyed, flat, how="held still"):
+    cls, num = taken(flat)
+    wind, land, push, slid = shove_lines(flat)
+    tell = float(wind.group(6)) if wind else 0.0
+    arms = wind.group(7) if wind else "-"
+    fell = bool(re.search(r"stagger: \d+ fell", flat))
+    afoot = "recovers from its stagger" in flat or bool(re.search(r"stagger: \d+ recovered", flat))
+    held = "holds " + want in marks(flat).get("end", "holds " + want)
+    right = keyed is None or arms.startswith("the Shove keys") == keyed  # (None: either, said in the line)
+    yanked = "yanked" in flat
+    verdict(cls == want and wind and land and tell >= 0.3 and push >= 10 and slid >= 10 and not fell and afoot and
+            not held and right and not yanked and not bad(flat),
+            f"{kind} {how}, at the defaults: shoves you off after {wind.group(3) if wind else '-'} s held (the tell {tell:.2f} s, "
+            f"{arms}), lands {bool(land)}, pushed {push:.0f} units, you slid {slid:.1f}, fell {fell}, back in its animation "
+            f"{afoot}, no hand holds it {not held}, read as a yank {yanked}")
 
 
 def case_shove():
@@ -625,33 +649,51 @@ def case_shove():
     for kind, (spawn, want, belly, keyed) in SHOVERS.items():
         if only and kind not in only.split(","):
             continue
-        # (A grunt in the mock's rigid hand never stands still: it sways at 1 to 1.5 m/s, leans 16 to 34 degrees of
-        # its 21 and goes over by itself within 2.7 s, shove or no shove (the `shoveoff` case's own fall at 1.24 s). Its
-        # case with the shove's two gates wide open (yank speed x3, lean x2) and its time at 1 s: its keys' shove,
-        # seen before it falls.)
-        # (AD's crossbow knight the same: 2.5 m/s in the rigid hand, over by itself at 4.3 s.)
-        grunt = kind in ("grunt", "crossbowknight")
-        flat = shove_play("shove_" + kind, spawn, belly, free=1.0 if grunt else 1.5,
-                          extra=";tune vr_foegrab_shove_yank 3;tune vr_foegrab_shove_lean 2" if grunt else "")
+        # (Every setting at its default: its group's own time (the longest a grunt's 4 s: held 6.4 s). Before foeshove3
+        # a grunt in the mock's still hand walked itself over in 1.2 to 2.7 s and a crossbow knight's own sway read as
+        # yanks: their cases ran with both gates open and the time at 1 s.)
+        flat = shove_play("shove_" + kind, spawn, belly, free=None, wait=460, end=6.0)
         cls, num = taken(flat)
         if skipped("shove", kind, cls, flat):
             continue
         wind, land, push, slid = shove_lines(flat)
-        tell = float(wind.group(6)) if wind else 0.0
-        arms = wind.group(7) if wind else "-"
         fell = bool(re.search(r"stagger: \d+ fell", flat))
-        afoot = "recovers from its stagger" in flat or bool(re.search(r"stagger: \d+ recovered", flat))
-        held = "holds " + want in marks(flat).get("end", "holds " + want)
-        right = keyed is None or arms.startswith("the Shove keys") == keyed  # (None: either, said in the line)
         if kind == "zombie" and fell and not wind:
             # (a zombie gives way held or not, its Balance under the give-way's: down before its time, it never shoves)
             verdict(cls == want and not land and not bad(flat), f"zombie held still: gave way before its time (down: no shove) {fell}")
             continue
-        verdict(cls == want and wind and land and tell >= 0.3 and push >= 10 and slid >= 10 and not fell and afoot and
-                not held and right and not bad(flat),
-                f"{kind} held still: shoves you off after {wind.group(3) if wind else '-'} s held (the tell {tell:.2f} s, "
-                f"{arms}), lands {bool(land)}, pushed {push:.0f} units, you slid {slid:.1f}, fell {fell}, back in its animation "
-                f"{afoot}, no hand holds it {not held}")
+        shove_verdict(kind, want, keyed, flat)
+
+
+def case_shovehand():
+    for kind in ("grunt", "crossbowknight"):
+        spawn, want, belly, keyed = SHOVERS[kind]
+        for how in ("natural", "struggling"):
+            keys, t = [], 0.6
+            while t < 6.0:
+                u = t - 0.6
+                k = min(u / 0.5, 1.0)  # (eased in from the still hand that took it)
+                if how == "natural":   # (3 cm about, slow: 0.3 m/s at most)
+                    d = (0.03 * math.sin(2 * math.pi * 0.7 * u), 0.015 * math.sin(2 * math.pi * 1.3 * u + 1.0),
+                         0.025 * math.sin(2 * math.pi * 0.9 * u + 2.0))
+                else:                  # (12 cm to and fro sideways at 1.5 Hz, 8 cm at 1.1 Hz back and forth)
+                    d = (0.12 * math.sin(2 * math.pi * 1.5 * u), 0.0, 0.08 * math.sin(2 * math.pi * 1.1 * u))
+                keys.append(at(t, "main", add(belly, (k * d[0], k * d[1], k * d[2]))))
+                t += 1.0 / 72
+            flat = shove_play(f"shovehand_{kind}_{how}", spawn, belly, keys, free=None, wait=460, end=6.0)
+            cls, num = taken(flat)
+            if skipped("shovehand", kind, cls, flat):
+                continue
+            fell = bool(re.search(r"stagger: \d+ fell", flat))
+            if kind == "grunt" and how == "struggling" and fell:
+                # (The lightest kind: a hand working it 12 cm to and fro uses its steps up and takes it over at about
+                # 3 s, before its 4: toppled by the struggle, which is no yank and no shove.)
+                wind, land, push, slid = shove_lines(flat)
+                verdict(cls == want and not land and "yanked" not in flat and not bad(flat),
+                        f"grunt in a struggling hand, at the defaults: taken over by the struggle before its time (fell {fell}), "
+                        f"no push landed {not land}, read as a yank {'yanked' in flat}")
+                continue
+            shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand")
 
 
 def case_shovetopple():
@@ -670,28 +712,30 @@ def case_shovesteep():
     flat = shove_play("shovesteep", ENFORCER, TORSO, extra=";tune vr_foegrab_shove_lean 0.1")
     cls, num = taken(flat)
     wind, land, push, slid = shove_lines(flat)
-    again = re.search(r"shove-off: \S+ \(\d+\) too steep \(moving [\d.]+ m/s, leaning ([\d.]+) of ([\d.]+) degrees\): its time starts again", flat)
+    again = re.search(r"shove-off: \S+ \(\d+\) too steep \(leaning ([\d.]+) of ([\d.]+) degrees, the hand [\d.]+ m/s\): its wind-up waits", flat)
     held = "holds monster_enforcer" in marks(flat).get("end", "")
     verdict(cls == "monster_enforcer" and again and not wind and not land and held and not bad(flat),
-            f"too steep to push from (any lean, the limit at a tenth): its time starts again {bool(again)} (leaning "
+            f"too steep to push from (any lean, the limit at a tenth): its wind-up waits {bool(again)} (leaning "
             f"{again.group(1) if again else '-'} of {again.group(2) if again else '-'}), a shove begun {bool(wind)}, still held {held}")
 
 
 def case_shoveyank():
-    # (its wind-up begins 1.5 s after the take at about 0.3: at 1.8; the yank at 1.9, in its tell)
-    keys = [at(1.85, "main", TORSO), at(2.1, "main", add(TORSO, (0.7, 0.0, 0.0)))]  # (0.7 m in 0.25 s, held there)
-    # (The mock's pull moves an enforcer's body at 0.4 m/s at most, under the yank's speed (1.7 m/s for it): the rule
-    # shown with that speed at a fifth, vr_foegrab_shove_yank 0.2.)
-    flat = shove_play("shoveyank", ENFORCER, TORSO, keys, extra=";tune vr_foegrab_shove_yank 0.2")
+    # (its wind-up begins 1.5 s after the take at about 0.3: at 1.8; the yank at 1.9, in its tell: the hand 0.6 m aside
+    # in 0.2 s, 3 m/s, held there. The yank's speed at its default: the hand's, evened over a tenth of a second.)
+    keys = [at(1.9, "main", TORSO), at(2.1, "main", add(TORSO, (0.6, 0.0, 0.0)))]
+    flat = shove_play("shoveyank", ENFORCER, TORSO, keys)
     cls, num = taken(flat)
     wind, land, push, slid = shove_lines(flat)
-    off = re.search(r"shove-off: \S+ \(\d+\) called off ([\d.]+) s in: (yanked|it went over)", flat)
-    first = float(land.group(1)) + float(wind.group(3)) if wind and land else 99.0  # (s held as the first landing came)
+    off = re.search(r"shove-off: \S+ \(\d+\) called off ([\d.]+) s in: yanked \(the hand ([\d.]+) m/s\)", flat)
+    winds = [float(x) for x in re.findall(r"winds up after ([\d.]+) s held", flat)]  # (s held as each wind-up began)
     fell = bool(re.search(r"stagger: \d+ fell", flat))
-    again = "its time starts again" in flat
-    verdict(cls == "monster_enforcer" and (off or again) and (fell or first >= 2.5) and not bad(flat),
-            f"yanked: its time starts again {again}, a wind-up called off {off.group(2) if off else '-'} at "
-            f"{off.group(1) if off else '-'} s in, fell {fell}, a push landed {bool(land)}")
+    slipped = "limb grab slipped" in flat or "slips out of hand" in flat
+    # (Called off, its time begun again: its next wind-up, if it is still held and standing, a whole time (1.5 s) on.)
+    later = len(winds) < 2 or winds[1] >= winds[0] + 1.5
+    verdict(cls == "monster_enforcer" and wind and off and later and (len(winds) > 1 or not land) and not bad(flat),
+            f"a real yank in its wind-up (the hand 0.6 m in 0.2 s): called off {bool(off)} at {off.group(1) if off else '-'} s "
+            f"in, the hand {off.group(2) if off else '-'} m/s; its wind-ups began {winds} s held (the next a whole time on "
+            f"{later}), fell {fell}, slipped out of the hand {slipped}")
 
 
 def case_shoveletgo():
@@ -730,7 +774,7 @@ def case_shoveoff():
 
 for c in CASES:
     {"shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
-     "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff,
+     "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
      "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
      "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),
      "minithigh": lambda: by_class("minithigh", "ad_monster_justice", "monster_justice", True, hold=(0.09, 0.78, NEAR), part="thigh"),
