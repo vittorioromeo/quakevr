@@ -1603,6 +1603,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
             }
             g.holdKey[hi]  = key;
             g.holdPart[hi] = -1;
+            g.holdOn[hi]   = -1;
             g.holdSeen[hi] = -1.0;
             g.pulling[hi]  = false;
         }
@@ -1613,6 +1614,10 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         const glm::vec3 arm = holder ? at - glm::vec3{holder->v.origin[0], holder->v.origin[1], holder->v.origin[2]} /
                                                 world->m2u
                                      : at;
+        if (g.holdPart[hi] != h.part || g.holdOn[hi] < 0) // (or just loaded: holdOn is not saved)
+        {
+            g.holdOn[hi] = rp->rig->bones[h.part].joint == ragdoll::Joint::Loose ? looseHolder(*rp->rig, h.part) : h.part;
+        }
         if (g.holdPart[hi] != h.part)
         {
             g.holdPart[hi] = h.part;
@@ -1748,6 +1753,8 @@ bool ragdollLimbShove(edict_t* ent, const LimbShove& s)
     g.shovePitch          = glm::radians(za::clamp(s.pitch, -45.f, 45.f));
     g.shoveWeight         = za::clamp(s.weight, 0.f, 1.f);
     g.shoveStrength       = za::clamp(s.strength, 0.f, 3.f);
+    g.shoveLunge          = za::clamp(s.lunge, -0.6f, 0.8f);
+    g.shoveSink           = za::clamp(s.sink, 0.f, 0.3f);
     return true;
 }
 
