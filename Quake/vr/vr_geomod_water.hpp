@@ -59,9 +59,10 @@ void reupload();
 struct MeshFace
 {
     za::Vector<glm::vec3> poly;
-    const ::texture_s*    tex      = nullptr;
-    int                   contents = 0;
-    int                   rise     = 0;
+    const ::texture_s*    tex         = nullptr;
+    int                   contents    = 0;
+    int                   rise        = 0;
+    int                   openingLeaf = 0; // a PVS leaf for the entire carved opening, even deep in compiled solid
 };
 void                  meshFaces(za::Vector<MeshFace>& out);
 [[nodiscard]] za::U32 meshGeneration();

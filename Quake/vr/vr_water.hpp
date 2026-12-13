@@ -106,6 +106,7 @@ void               syncFloods();
 struct FloodMeshStats
 {
     int faces = 0, verts = 0, stOff = 0, shoreOnFloods = 0, noTex = 0, noTmpl = 0;
+    int noLeaf = 0; // faces invisible in every PVS
     // ... each stale one's middle and, a unit past it, the point under the flood's face (the test asks the carved world
     // whether the wall still stands between them)
     struct Stale

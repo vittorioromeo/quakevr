@@ -407,6 +407,22 @@ bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
 
 } // namespace
 
+int openingLeafAt(const glm::vec3& p)
+{
+    if (openingsFor(hull::carvedWorldModel()))
+    {
+        // openView adds every leaf of an opening when the view sees any one of them.
+        for (const Opening& op : carveVis.openings)
+        {
+            if (!op.leaves.empty() && inOpening(op, p, p, 1.f))
+            {
+                return op.leaves[0] + 1;
+            }
+        }
+    }
+    return 0;
+}
+
 VisStats visStats()
 {
     VisStats s;

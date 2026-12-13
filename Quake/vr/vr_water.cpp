@@ -1440,6 +1440,12 @@ void gatherFloods(MeshBuild& b)
             }
             vec3_t lo = {f.mins[0] - 8.f, f.mins[1] - 8.f, z - 8.f}, hi = {f.maxs[0] + 8.f, f.maxs[1] + 8.f, z + 8.f};
             leavesIn(m->nodes, lo, hi, m, f.leaves);
+            // A face deep inside the old wall can have no nearby leaves, or only an unrelated room's.
+            // Use the opening as well, so the entire sheet is visible through the breach.
+            if (mf.openingLeaf)
+            {
+                f.leaves.pushBack(mf.openingLeaf);
+            }
             b.area += za::fabs(twice) * 0.5;
             f.group = groupFor(b, type, f.normal[2], z, static_cast<int>(faces.size()));
             faces.pushBack(ZA_MOVE(f));
@@ -2144,6 +2150,7 @@ void checkFloods(const MeshBuild& b)
             continue;
         }
         st.faces++;
+        st.noLeaf += f.leaves.empty() ? 1 : 0;
         const SrcFace&    t  = b.faces[static_cast<za::SizeT>(f.tmpl)];
         const mtexinfo_t* ti = b.m->surfaces[t.surf].texinfo;
         const LuxelMap    map(t, b.m->surfaces[t.surf]);

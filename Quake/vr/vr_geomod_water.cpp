@@ -2163,6 +2163,8 @@ void meshFaces(za::Vector<MeshFace>& out)
         f.tex      = state.sources[static_cast<za::SizeT>(r.source)].tex;
         f.contents = state.sources[static_cast<za::SizeT>(r.source)].contents;
         f.rise     = s.rise;
+        // Each surface was clipped to a single carve box. Snapshot its opening before the mesh job runs.
+        f.openingLeaf = geomod::openingLeafAt(f.poly[0]);
         out.pushBack(ZA_MOVE(f));
     }
 }
