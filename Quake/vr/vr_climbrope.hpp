@@ -190,6 +190,9 @@ void setPump(int client, const glm::vec3& accel);
 [[nodiscard]] bool riding(int client, int& ent, glm::vec3& handVel);
 // Server: the ropes cut since the map loaded (a test's count: vr_climbhands_test).
 [[nodiscard]] int cuts();
+// Server, tests: every hanging rope (not strung, loose or ridden) whose top is within `within` units of `at`, level,
+// hung still straight down as made (hangStill), so a case meets it as the first did -> whether there was one.
+[[nodiscard]] bool hangStillNear(const glm::vec3& at, float within);
 // Client: the rope passing within `within` units of `near` -> true, and its point at height `z` (or its bottom end;
 // `bottom`: its lowest point's height, ropes6).
 [[nodiscard]] bool clientRopeAt(const glm::vec3& near, float within, float z, glm::vec3& at, float* bottom = nullptr);

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "11729236de679536")
+#pragma detect_mismatch("qvr_tunables_table", "ff5f1c2ce9105df9")
 #endif
 
 namespace qvr
@@ -121,7 +121,7 @@ inline constexpr Tunable vr_spectator_preview_x{"vr_spectator_preview_x", "0", t
 inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3754]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3758]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[31];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[32];
 inline constexpr Tunable& vr_shadow_precision = tunables[41];

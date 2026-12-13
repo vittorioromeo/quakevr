@@ -50,6 +50,25 @@ void drop(const glm::vec3& org, float size);
 // A bullet's chip on the surface nearest `org` (Hipnotic's bullet hole sprites, VR_BulletHoleSprite).
 void chip(const glm::vec3& org);
 
+// The drill's pit (vr_drillfx.cpp; his words: "a continuously growing and rotating jagged parallax decal to simulate
+// damage over time to the wall being drilled"): a carved mark on the world's face at `where` (normal `normal`), `size`
+// units across and `depth` units deep once whole; `progress` 0..1 how much of that it is now, `spin` its ragged edge's
+// turn in radians. Called each frame the drill `key` (its player and hand) bites that spot: laid at the first call,
+// then only its record changed (no grid made again). Needs the carved marks (vr_decal_carve); none on doors and lifts.
+// False: the spot takes none (the caller does not ask again for it: each try lays a mark on the brush models there).
+bool drillPit(int key, const glm::vec3& where, const glm::vec3& normal, float size, float depth, float progress, float spin);
+// Drill `key` left its spot: its pit stays as it is, a chipped mark as a bullet's (fading with the others); `gone`:
+// taken away (the wall gave there: the hole has its place).
+void drillPitEnd(int key, bool gone);
+// The pits held now, and those laid since start-up (vr_drill_test).
+[[nodiscard]] int       drillPits();
+[[nodiscard]] long long drillPitsLaid();
+// The held pit of drill `key`: its radius and depth now, in units (false: none).
+[[nodiscard]] bool drillPitNow(int key, float& radius, float& depth, float& spin);
+// vr_decal_carve_test's last marks' place and its surface's normal (false: none laid): `vr_drill_test pit hole`
+// bores the drill's hole there.
+[[nodiscard]] bool carveTestSpot(glm::vec3& centre, glm::vec3& normal);
+
 // A ragdoll's limb's end at `at` this frame (vr_ragdoll.cpp; `key`: its entity's and the limb's): flung fast, a blood
 // trail and drops as a gib's (vr_ragdoll_blood), if it `bleeds` (not an unwounded live one, shoved down: tracked all
 // the same).

@@ -50,6 +50,7 @@ namespace
 
 constexpr int   widChainsaw    = 14;    // QC WID_CHAINSAW: the drill is it with ...
 constexpr int   flagDrill      = 1;     // ... QVR_WPNFLAG_USE_SECONDARY_AMMO
+constexpr int   flagEngine     = 4;     // QVR_WPNFLAG_SAW_RUNNING: its engine runs (it has fuel)
 constexpr int   flagChain      = 8;     // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
 constexpr int   flagBore       = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grinds a wall (Quake/game/vr_chainsaw.cpp)
 constexpr int   flagMetal      = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
@@ -94,6 +95,10 @@ struct Bore
     glm::vec3 spot{0.f};
     float     held{0.f};    // seconds on `spot`
     double    heldAt{-1e9}; // the server time it was last on it
+    // vr_debug_chainsaw 2 (and vr_drill_test through): what the bit did this frame, printed when it changes.
+    const char* why{nullptr};
+    int         whyEnt{-1};
+    int         whyFrames{0};
 };
 Bore            bores[maxPlayers][2];     // seat-shared: the server's, per player and hand (0 main, 1 off)
 double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
@@ -122,6 +127,81 @@ struct DrillSeat
 
 constexpr int flatRestFrames = 36; // (Stats: the crosshair's point at rest this many client frames, half a second)
 
+constexpr int whyMost = 48, whyLen = 640;
+char          whyLines[whyMost][whyLen]; // seat-shared: the test's line's last changes (the server's; whyDump)
+int           whyCount = 0;              // seat-shared
+
+// vr_debug_chainsaw 2, and the test's line: what a hand's running bit did this frame (what it rests on, the contact,
+// the hold, the carve under way), a line each time that changes.
+void noteWhy(edict_t* ent, int hand, Bore& b, const char* what, const trace_t* tr)
+{
+    const bool line = counts.lineOn && hand == 0 && ent == progs::localPlayer();
+    if (!line && vr_debug_chainsaw.value < 2.f)
+    {
+        return;
+    }
+    edict_t*  hit = tr ? tr->ent : nullptr;
+    const int num = hit ? static_cast<int>(NUM_FOR_EDICT(hit)) : -1;
+    if (what == b.why && num == b.whyEnt)
+    {
+        b.whyFrames++;
+        return;
+    }
+    const int mi = hit ? static_cast<int>(hit->v.modelindex) : 0;
+    char      on[256];
+    on[0] = 0;
+    if (tr)
+    {
+        q_snprintf(on,
+                   sizeof(on),
+                   "; on ent %d %s solid %d model %s at %.1f %.1f %.1f (normal %.2f %.2f %.2f), frac %.3f%s",
+                   num,
+                   hit ? PR_GetString(hit->v.classname) : "none",
+                   hit ? static_cast<int>(hit->v.solid) : -1,
+                   mi > 0 && mi < MAX_MODELS && sv.models[mi] ? sv.models[mi]->name : "-",
+                   tr->endpos[0],
+                   tr->endpos[1],
+                   tr->endpos[2],
+                   tr->plane.normal[0],
+                   tr->plane.normal[1],
+                   tr->plane.normal[2],
+                   tr->fraction,
+                   tr->startsolid ? " startsolid" : "");
+    }
+    const blastcarve::Stats& cs   = blastcarve::stats();
+    char*                    text = whyLines[whyCount % whyMost];
+    q_snprintf(text,
+               whyLen,
+               "drill_why: %.3f %s: %s (before: %s, %d frames)%s; held %.2f, last carve %.1f %.1f %.1f, carves pending "
+               "%d (step %d), staging %d, cut %d, refused %d\n",
+               qcvm->time,
+               hand == 0 ? "main" : "off",
+               what,
+               b.why ? b.why : "-",
+               b.whyFrames,
+               on,
+               b.held,
+               b.last.x,
+               b.last.y,
+               b.last.z,
+               blastcarve::pending(),
+               blastcarve::pendingStep(),
+               geomod::staging() ? 1 : 0,
+               cs.carved,
+               cs.refused);
+    if (vr_debug_chainsaw.value >= 2.f)
+    {
+        Con_Printf("%s", text); // (said as it happens; the test's line alone: kept, said by whyDump)
+    }
+    else
+    {
+        whyCount++;
+    }
+    b.why       = what;
+    b.whyEnt    = num;
+    b.whyFrames = 1;
+}
+
 // vr_drill_test through: the bit put on the test's line (Stats::lineOn), its tip pressed into what the line meets.
 [[nodiscard]] bool onTestLine(edict_t* ent, glm::vec3& from, glm::vec3& tip)
 {
@@ -149,13 +229,16 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const auto& f    = progs::fields();
     glm::vec3   from = progs::fieldVec(ent, hand == 0 ? f.handpos : f.offhandpos);
     glm::vec3   tip  = progs::fieldVec(ent, hand == 0 ? f.muzzlepos : f.offmuzzlepos);
+    const auto  why  = [&](const char* what, const trace_t* t = nullptr) { noteWhy(ent, hand, b, what, t); };
     if (counts.lineOn && hand == 0 && ent == progs::localPlayer() && !onTestLine(ent, from, tip))
     {
+        why("the test's line ended");
         return;
     }
     const float len = glm::distance(from, tip);
     if (len < 1.f || len > lineMostMetres * units::metresToUnits())
     {
+        why("no bit line");
         return;
     }
     const glm::vec3 dir   = (tip - from) / len;
@@ -176,6 +259,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     }
     if (tr.fraction >= 1.f || tr.allsolid)
     {
+        why("in the air", &tr);
         return; // (in the air, or in its hole short of the walls)
     }
     edict_t*   hit    = tr.ent;
@@ -185,6 +269,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const bool brushy = world || (hit && static_cast<int>(hit->v.solid) == SOLID_BSP);
     if (!brushy)
     {
+        why("a thing, not a wall", &tr);
         return; // (a thing, not a wall: the game's grind)
     }
     const glm::vec3 at     = geom::vec(tr.endpos);
@@ -199,6 +284,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
                        hit ? PR_GetString(hit->v.classname) : "the world",
                        world ? "the destructible world off" : "not the world");
         }
+        why("a brush that takes no hole", &tr);
         return; // (a door, a lift; or the world whole: ground, sparks, no hole)
     }
     if (!b.hasEntry)
@@ -234,14 +320,17 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const double    now    = qcvm->time;
     if (now < b.next || (b.hasLast && glm::distance(centre, b.last) < za::max(0.f, vr_drill_bore_move.value)))
     {
+        why(now < b.next ? "too soon after a carve" : "held where it last carved", &tr);
         return; // (too soon, or held where it last carved)
     }
     if (geomod::staging() || blastcarve::pending() > 0)
     {
+        why("a carve under way", &tr);
         return; // (a carve under way: the next one after it)
     }
     if (b.held < need)
     {
+        why("the hold's time running", &tr);
         return; // (not held on its spot long enough yet: it grinds, the strain rising)
     }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
@@ -249,6 +338,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const blastcarve::Outcome o      = blastcarve::bore(glm::dvec3{centre}, glm::dvec3{normal}, radius);
     const bool                ok     = o == blastcarve::Outcome::Queued;
     (ok ? counts.carves : counts.refused)++;
+    why(ok ? "a sphere queued" : "a sphere refused", &tr);
     b.next = now + za::max(0.f, vr_drill_bore_interval.value);
     if (ok)
     {
@@ -361,6 +451,15 @@ Stats& stats()
     return counts;
 }
 
+void whyDump(const bool say)
+{
+    for (int i = za::max(0, whyCount - whyMost); say && i < whyCount; i++)
+    {
+        Con_Printf("%s", whyLines[i % whyMost]);
+    }
+    whyCount = 0;
+}
+
 void noteGrind(float hurt, bool bled, bool bound)
 {
     counts.grinds++;
@@ -418,6 +517,15 @@ void serverFrame(bool ran)
             if (ran && runs && ent->v.health > 0.f)
             {
                 grind(ent, hand, b, flags);
+            }
+            else
+            {
+                // (drillfloor: a test's stall was this -- the tank run dry under a trigger held 18 s)
+                const char* idle = !ran                 ? "no server frame"
+                                   : runs               ? "dead"
+                                   : (was & flagEngine) ? "the trigger up"
+                                                        : "its engine stopped (the tank empty?)";
+                noteWhy(ent, hand, b, idle, nullptr);
             }
             if (flags != was)
             {

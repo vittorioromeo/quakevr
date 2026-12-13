@@ -1013,19 +1013,23 @@ void drillHold(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& or
     s.rot[h] = a.rot;
     if (vr_debug_chainsaw.value >= 2.f)
     {
-        Con_Printf("drillhold %d: at %.1f/%.1f turn %.1f across %.2f push %.2f/%.2f back %.2f/%.2f most %.1f tip %.2f %s\n",
-                   h,
-                   st().drillDepth[h],
-                   st().drillDepthNeed[h],
-                   glm::degrees(za::acos(za::clamp(glm::dot(a.way, dir), -1.f, 1.f))),
-                   glm::length(a.shift),
-                   st().drillPush[h],
-                   st().drillPushNeed[h],
-                   st().back[h],
-                   st().backNeed[h],
-                   most,
-                   tipTo,
-                   boring ? "spinning" : "idle");
+        Con_Printf(
+            "drillhold %d: at %.1f/%.1f turn %.1f across %.2f push %.2f/%.2f back %.2f/%.2f most %.1f tip %.2f, arms took "
+            "%.2f, left %.2f short %s\n",
+            h,
+            st().drillDepth[h],
+            st().drillDepthNeed[h],
+            glm::degrees(za::acos(za::clamp(glm::dot(a.way, dir), -1.f, 1.f))),
+            glm::length(a.shift),
+            st().drillPush[h],
+            st().drillPushNeed[h],
+            st().back[h],
+            st().backNeed[h],
+            most,
+            tipTo,
+            glm::length(from - (s.pos[h] - moved + a.shift + a.way * st().drillPush[h])),
+            glm::dot(point - (s.pos[h] + muzzle), a.way),
+            boring ? "spinning" : "idle");
     }
 }
 
