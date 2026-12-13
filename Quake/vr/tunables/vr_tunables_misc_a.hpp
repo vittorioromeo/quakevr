@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -93,7 +93,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[17];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[82];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[83];
@@ -150,28 +150,28 @@ inline constexpr Tunable& vr_admelee_heavy_stamina = tunables[931];
 inline constexpr Tunable& vr_admelee_heavy_speed = tunables[932];
 inline constexpr Tunable& vr_agarmor_player_helmet_thick = tunables[1286];
 inline constexpr Tunable& vr_adknight_bolt_scale = tunables[1303];
-inline constexpr Tunable& vr_arena_cards_distance = tunables[1577];
-inline constexpr Tunable& vr_arena_cards_width = tunables[1578];
-inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1638];
-inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1639];
-inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1642];
-inline constexpr Tunable& vr_ad_plasma_push = tunables[1643];
-inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1811];
-inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1812];
-inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1813];
-inline constexpr Tunable& vr_armour_on_drawn = tunables[1817];
-inline constexpr Tunable& vr_armrun_base = tunables[3318];
-inline constexpr Tunable& vr_armrun_sprint = tunables[3319];
-inline constexpr Tunable& vr_armrun_rampup = tunables[3320];
-inline constexpr Tunable& vr_armrun_rampdown = tunables[3321];
-inline constexpr Tunable& vr_armrun_minspeed = tunables[3322];
-inline constexpr Tunable& vr_armrun_minamp = tunables[3323];
-inline constexpr Tunable& vr_armrun_minhz = tunables[3324];
-inline constexpr Tunable& vr_armrun_maxhz = tunables[3325];
-inline constexpr Tunable& vr_armrun_alt = tunables[3326];
-inline constexpr Tunable& vr_armrun_axis = tunables[3327];
-inline constexpr Tunable& vr_armrun_swings = tunables[3328];
-inline constexpr Tunable& vr_armrun_grace = tunables[3329];
+inline constexpr Tunable& vr_arena_cards_distance = tunables[1585];
+inline constexpr Tunable& vr_arena_cards_width = tunables[1586];
+inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1646];
+inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1647];
+inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1650];
+inline constexpr Tunable& vr_ad_plasma_push = tunables[1651];
+inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1819];
+inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1820];
+inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1821];
+inline constexpr Tunable& vr_armour_on_drawn = tunables[1825];
+inline constexpr Tunable& vr_armrun_base = tunables[3326];
+inline constexpr Tunable& vr_armrun_sprint = tunables[3327];
+inline constexpr Tunable& vr_armrun_rampup = tunables[3328];
+inline constexpr Tunable& vr_armrun_rampdown = tunables[3329];
+inline constexpr Tunable& vr_armrun_minspeed = tunables[3330];
+inline constexpr Tunable& vr_armrun_minamp = tunables[3331];
+inline constexpr Tunable& vr_armrun_minhz = tunables[3332];
+inline constexpr Tunable& vr_armrun_maxhz = tunables[3333];
+inline constexpr Tunable& vr_armrun_alt = tunables[3334];
+inline constexpr Tunable& vr_armrun_axis = tunables[3335];
+inline constexpr Tunable& vr_armrun_swings = tunables[3336];
+inline constexpr Tunable& vr_armrun_grace = tunables[3337];
 #endif
 
 } // namespace qvr

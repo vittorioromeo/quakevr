@@ -2024,6 +2024,7 @@ glm::vec3 VR_FoeGrab_LaunchVel (float, float); // (systhrow: yaw, the hands' spe
 float VR_FoeGrab_HandOver (game::Ent, game::Ent, float, float);
 float VR_FoeGrab_Lift (game::Ent, float, float);
 float VR_FoeGrab_BreakFree (game::Ent, float, float);
+float VR_FoeGrab_ShoveKeys (game::Ent);
 glm::vec3 VR_FoeGrab_HeadZone (game::Ent);
 float VR_FoeGrab_HeadLeft (game::Ent);
 void VR_FoeGrab_Crack (game::Ent, game::Ent, float);
@@ -5098,6 +5099,7 @@ void VR_FoeGrab_Throw ();
 void VR_FoeGrab_HandOver ();
 void VR_FoeGrab_Lift ();
 void VR_FoeGrab_BreakFree ();
+void VR_FoeGrab_ShoveKeys ();
 void VR_FoeGrab_HeadZone ();
 void VR_FoeGrab_HeadLeft ();
 void VR_FoeGrab_Crack ();

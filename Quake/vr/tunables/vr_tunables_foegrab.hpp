@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -67,8 +67,16 @@ inline constexpr Tunable vr_foegrab_raggrab_yank{"vr_foegrab_raggrab_yank", "0.2
 inline constexpr Tunable vr_foegrab_raggrab_firm{"vr_foegrab_raggrab_firm", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_foegrab_raggrab_firm_gain{"vr_foegrab_raggrab_firm_gain", "6", tunableValue("6")};
 inline constexpr Tunable vr_foegrab_slip_lean{"vr_foegrab_slip_lean", "0.6", tunableValue("0.6")};
+inline constexpr Tunable vr_foegrab_shove_tell{"vr_foegrab_shove_tell", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_foegrab_shove_push{"vr_foegrab_shove_push", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_foegrab_shove_lean{"vr_foegrab_shove_lean", "1.3", tunableValue("1.3")};
+inline constexpr Tunable vr_foegrab_shove_yank{"vr_foegrab_shove_yank", "1.8", tunableValue("1.8")};
+inline constexpr Tunable vr_foegrab_raggrab_reach{"vr_foegrab_raggrab_reach", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_foegrab_raggrab_pulled{"vr_foegrab_raggrab_pulled", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_foegrab_raggrab_pull{"vr_foegrab_raggrab_pull", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_foegrab_raggrab_pull_speed{"vr_foegrab_raggrab_pull_speed", "1.2", tunableValue("1.2")};
 #else
-extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1306];
 inline constexpr Tunable& vr_foegrab_strength_small = tunables[1307];
 inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1308];
@@ -122,6 +130,14 @@ inline constexpr Tunable& vr_foegrab_raggrab_yank = tunables[1355];
 inline constexpr Tunable& vr_foegrab_raggrab_firm = tunables[1356];
 inline constexpr Tunable& vr_foegrab_raggrab_firm_gain = tunables[1357];
 inline constexpr Tunable& vr_foegrab_slip_lean = tunables[1358];
+inline constexpr Tunable& vr_foegrab_shove_tell = tunables[1359];
+inline constexpr Tunable& vr_foegrab_shove_push = tunables[1360];
+inline constexpr Tunable& vr_foegrab_shove_lean = tunables[1361];
+inline constexpr Tunable& vr_foegrab_shove_yank = tunables[1362];
+inline constexpr Tunable& vr_foegrab_raggrab_reach = tunables[1363];
+inline constexpr Tunable& vr_foegrab_raggrab_pulled = tunables[1364];
+inline constexpr Tunable& vr_foegrab_raggrab_pull = tunables[1365];
+inline constexpr Tunable& vr_foegrab_raggrab_pull_speed = tunables[1366];
 #endif
 
 } // namespace qvr

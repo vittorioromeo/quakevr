@@ -752,7 +752,9 @@ void liveArmed(const entity_t*       e,
     }
     for (int s = 0; s < 2; s++)
     {
-        placed.weapon[s] = compose(corr[s], placed.weapon[s]);
+        const glm::vec3 was = placed.weapon[s].pos;
+        placed.weapon[s]    = compose(corr[s], placed.weapon[s]);
+        placed.rigMoved[s]  = glm::length(placed.weapon[s].pos - was);
     }
     keep(1, num, *a, F, cl.time, recorder.every, &stretches); // (vr_rig2_record armed)
     drawLive(num, rig.model, F, rig.numBones, hiddenOf(rig, pose1, pose2, blend), stretches.n > 0 ? &stretches : nullptr);

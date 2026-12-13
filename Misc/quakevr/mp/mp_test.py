@@ -3711,6 +3711,85 @@ def foehold_gap(srv, num, client):
     return float(m.group(1)) if m else None
 
 
+def foehold_pelvis(srv, num):
+    """The server's vr_ragdoll_list -> where ragdoll `num`'s pelvis is now (units), or None (no such ragdoll)."""
+    since = srv.mark()
+    srv.cmd("vr_ragdoll_list")
+    srv.wait(r"vr_ragdoll_list: \d+ ragdolls", 10, since)
+    m = re.search(r"ragdoll %d \S+: .*? pelvis ([-\d.]+) ([-\d.]+) ([-\d.]+)," % num, " ".join(srv.lines[since:]))
+    return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else None
+
+
+def foeshove(s):
+    """foeshove (foeshove3: a held enemy shoves you off, held by two players; at the default settings): a VR listen host
+    A and a VR client B in vrtesthall. An enforcer before B: B's hand closes on its belly (a limb grab on the server);
+    the host A, beside B, puts his hand on it too. Both hold still: after its time (4 s) it winds up and its push takes
+    it out of every hand of both: each is pushed back, no hand holds it after, it stands (back in its animation). No
+    error at either side."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8")
+    b.cmd("god; notarget")
+    got = foehold_take(s, srv, b, eb, "monster_enforcer", 160, "enforcer")
+    s.check("B's grip on an enforcer's belly is a limb grab on the server", got is not None)
+    if got:
+        num, belly, since = got
+        put_at(srv, a, ea, (belly[0] - 34.0, belly[1] - 30.0, HALL_Z), 90)
+        # (foeshove4: A takes the held body where it is NOW. Held, it sways a few units in B's still hand, and a
+        # second hand takes a ragdoll's part only where it touches one: A's one fixed point 4.8 units beside B's hand
+        # met its shin on one run and nothing on the next ("A None": the test's, not the game's). So places about B's
+        # hand, which holds a part of it, tried in turn until A's grip holds one, as a player reaches again; all well
+        # within its 4 s. (Not its pelvis as the server has it: A's hand moving in there knocked it over, 4 runs of 4.)
+        # And over B's hand, by its upper body, never by a leg: a hand on its shin takes its footing (the leg rules:
+        # raggrab_test leg1, leg2), and it went over at 1.7 s or in its wind-up on 3 runs of 5: a leg taken is let go
+        # of and the next place tried.)
+        gap_a, tries, part_a = None, 0, "-"
+        for dx, dz in ((-2.4, 8.0), (0.0, 8.0), (-2.4, 11.0), (0.0, 11.0), (-4.8, 8.0), (-2.4, 5.5), (0.0, 5.5), (-4.8, 11.0)):
+            tries += 1
+            a.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % (belly[0] + dx, belly[1], belly[2] + dz))
+            mark = srv.mark()
+            srv.cmd("vr_mp_after 0.15 foeshove_hand_a%d" % tries)
+            srv.wait(r"mp_after: .* foeshove_hand_a%d" % tries, 60, mark, "A's hand on it")
+            a.cmd("vr_mock_button main grip 1")
+            mark = srv.mark()
+            srv.cmd("vr_mp_after 0.15 foeshove_grip_a%d" % tries)
+            srv.wait(r"mp_after: .* foeshove_grip_a%d" % tries, 60, mark, "A's grip")
+            gap_a = foehold_gap(srv, num, ea)
+            m = re.search(r"held by client %d's main hand: part \d+ \((\w+)\)" % ea, " ".join(srv.lines[mark:]))
+            part_a = m.group(1) if m else "-"
+            if gap_a is not None and not re.match(r"thigh|shin|foot", part_a):
+                break
+            gap_a = None
+            a.cmd("vr_mock_button main grip 0")
+        print("  (A's grip: %s after %d tries)" % ("holds its " + part_a if gap_a is not None else "NOTHING", tries))
+        gap_b = foehold_gap(srv, num, eb)
+        s.check("both players' hands hold it (A's client %d, B's %d)" % (ea, eb), gap_a is not None and gap_b is not None,
+                "A %s, B %s units from the part" % (gap_a, gap_b))
+        try:
+            _, line = srv.wait(r"shove-off: monster_enforcer \(%d\) lands [\d.]+ s in on (\d+) holder" % num, 60, since, "its push lands")
+            n = int(re.search(r"on (\d+) holder", line).group(1))
+        except StepFailed:
+            n = 0
+        text = " ".join(srv.lines[since:])
+        wind = re.search(r"winds up after ([\d.]+) s held", text)
+        s.check("held still by both it winds up at its time and its push lands on both holders", bool(wind) and n == 2,
+                "winds up after %s s held, %d holders" % (wind.group(1) if wind else "-", n))
+        mark = srv.mark()
+        srv.cmd("vr_mp_after 1.0 foeshove_after")
+        srv.wait(r"mp_after: .* foeshove_after", 60, mark, "after the push")
+        text = " ".join(srv.lines[since:])
+        pushes = len(re.findall(r"breaks free: pushes you back \d+ units", text))
+        s.check("no hand of either holds it after the push, both pushed back",
+                foehold_gap(srv, num, ea) is None and foehold_gap(srv, num, eb) is None and pushes == 2, "%d pushes" % pushes)
+        stands = "recovers from its stagger" in text or bool(re.search(r"stagger: %d recovered" % num, text))
+        s.check("it catches itself (back in its animation), not fallen", stands and not re.search(r"stagger: %d fell" % num, text))
+        a.cmd("vr_mock_button main grip 0")
+        b.cmd("vr_mock_button main grip 0")
+    for inst, name in ((srv, "the host"), (b, "B")):
+        bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
+        s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
+
+
 def foehold(s):
     """foehold (foeshove s0; foelimbs' "multiplayer with a remote holder", not run by its worker): a VR listen host A and
     a VR client B in vrtesthall. A grunt before B: B's hand closes on its belly: the server takes it as a limb grab of
@@ -14244,6 +14323,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             ragsync(s)
         elif test == "mp_foehold":
             foehold(s)
+        elif test == "mp_foeshove":
+            foeshove(s)
         elif test == "mp_loss":
             lossy(s)
         elif test == "mp_predict":
@@ -14524,7 +14605,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodflood", "geomodents", "geomodjoin", "geomodlights", "geomodskyhole", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14599,7 +14680,7 @@ def main_run(args):
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodflood", "geomodents", "geomodjoin", "geomodlights", "geomodskyhole", "ropeanchor", "drill"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

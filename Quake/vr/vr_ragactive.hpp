@@ -79,6 +79,9 @@ enum class Limb : za::U8
     LegR
 };
 inline constexpr int limbCount = 4;
+// The hands that may hold one by a limb at once, each with its own record (two players' both: foeshove4).
+inline constexpr float     heldLegRaise = 0.17f; // of its pelvis's height: a hand on a leg gone this far up lifts it
+inline constexpr za::SizeT heldHands    = 4;
 
 // A ragdoll as the drive sees it (vr_box3d.cpp's RagdollBodies).
 struct Parts
@@ -483,11 +486,12 @@ struct Stagger
     glm::vec3 led{0.f};      // ... and from there, where a blade in it has led it (metres; level)
     float     ledGive{0.f};  // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
     float     lean{0.f}, leanMost{0.f}; // deg: its middle over its feet now, at most
-    float     over{-1.f};               // s after the drive began: leaning past its limit since (-1: not)
-    float     farSince{-1.f};           // ... past twice it since
-    float     sag{1.f};       // its pelvis's height over the floor now over `overFloor`, as it stood (its lowest)
-    float     overFloor{0.f}; // m (0: not yet measured)
-    float     noFloor{-1.f};  // s after the drive began: no floor under its pelvis since (-1: there is)
+    float leanOwn{-1.f};  // deg: as its stagger began (its stance's own: an armed grunt's hunch reads 15); < 0 not yet
+    float over{-1.f};     // s after the drive began: leaning past its limit since (-1: not)
+    float farSince{-1.f}; // ... past twice it since
+    float sag{1.f};       // its pelvis's height over the floor now over `overFloor`, as it stood (its lowest)
+    float overFloor{0.f}; // m (0: not yet measured)
+    float noFloor{-1.f};  // s after the drive began: no floor under its pelvis since (-1: there is)
     // Its feet: each leg's place on the floor (planted), its stance (the foot from the pelvis, level), a step's way.
     za::Array<glm::vec3, 2> planted{}, stance{};
     za::Array<glm::vec3, 2> footAt{};    // where each foot was put down (its planted reach: staggerPlant)
@@ -498,7 +502,11 @@ struct Stagger
     glm::vec3               stepA{0.f}, stepB{0.f};
     int                     steps{0};
     int                     stepsMost{4}; // its backpedal's steps at most (vr_ragdoll_active_stagger_steps)
-    int giveAfter{-1};     // its balance lost (below 0.5): it gives way after this many steps (-1: it means to recover)
+    // (foeshove4) Held by a limb in its place: the steps forgotten since (staggerHeldStepBack) and when the last
+    // was (its drive's clock, < 0 not yet).
+    int   stepsBack{0};
+    float stepBackAt{-1.f};
+    int   giveAfter{-1};   // its balance lost (below 0.5): it gives way after this many steps (-1: it means to recover)
     float recoverAt{-1.f}; // s: recovered then, however it stands (a parry's stagger: its time); -1 by its own steadiness
     bool sure{false};      // never goes over by itself (a parry's on level ground): only no room to stand takes it down
     // A limb grab's (raggrab; vr_foegrab_ragdoll; box3d ragdollLimbGrab): a player's hand took it by a limb, standing.
@@ -509,19 +517,53 @@ struct Stagger
     float  grabForce{0.f}, grabHertz{0.f};
     float  heldLean{1.f};     // held, it goes over at its lean limit times this (a pull unbalances it sooner)
     int    heldLegs{0};       // held by a limb: bit `leg` set, a hand holds that leg (its foot not anchored)
+    int    heldLegsUp{0};     // ... and that hand has gone up from where it took it (it lifts the leg: foeshove5)
     float  footUpSince{-1.f}; // s (its drive's clock): held, one foot lifted off the floor by the hold since (-1 not)
-    za::Array<glm::vec3, 2> holdFrom{};       // m: each hand's held part where it was taken (ragdollLimbHeld)
-    za::Array<int, 2>       holdPart{-1, -1}; // each hand's held part (-1 none yet)
-    bool                    heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
-    bool                    yanked{false};    // held: a leg yanked off its feet: it goes over
-    float                   pinFree{-1.f};    // its pin's force before a hold eased it (body weights; < 0 not eased)
+    // (Each holding hand's record, by its player and hand (holdKey: the player's entity times 2 plus its hand; -1
+    // none): two players may hold it, foeshove4.)
+    za::Array<int, heldHands>       holdKey{-1, -1, -1, -1};
+    za::Array<glm::vec3, heldHands> holdFrom{}; // m: each hand's held part where it was taken (ragdollLimbHeld)
+    za::Array<int, heldHands>       holdPart{-1, -1, -1, -1}; // each hand's held part (-1 none yet)
+    // (foeshove3) The holding hands' own motion (ragdollLimbHeld): where each was last frame and when, and the
+    // fastest one's speed now (m/s).
+    za::Array<glm::vec3, heldHands> holdAt{};
+    za::Array<glm::vec3, heldHands> holdVel{}; // m/s, evened (box3d limbHandEven)
+    za::Array<double, heldHands>    holdSeen{-1.0, -1.0, -1.0, -1.0};
+    // (foeshove4) ...and against its player's own place (the arm's motion: a pull's measure), evened the same.
+    za::Array<glm::vec3, heldHands> armAt{};
+    za::Array<glm::vec3, heldHands> armVel{};
+    float                           handSpeed{0.f};
+    glm::vec3                       handVel{0.f};     // m/s: the holding hands' evened motion, their mean
+    bool                            heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
+    bool  yanked{false}; // held: a leg yanked, or pulled firmly by any part (foeshove4), off its feet: it goes over
+    float pinFree{-1.f}; // its pin's force before a hold eased it (body weights; < 0 not eased)
     // (foeshove s0) Held, how much firmer than a grunt it stands (1: as one; a heavy group's more, ragdollLimbHeld):
     // its pin that much stiffer against the hand, a lifted foot that much longer before it has lost its footing, and
     // from staggerFirmFeet on the foot of a held leg stays planted.
     float heldFirm{1.f};
+    // (foeshove3) Held, its steps go after its body's sway this share of a free body's (the hand takes its
+    // momentum: vr_foegrab_raggrab_reach, ragdollLimbHeld).
+    float heldReach{1.f};
+    bool  heldPulled{false}; // a hand has led it off its place (ragdollLimbHeld's `pulled`): heldReach 1 from then
+    // (foeshove4) A firm pull (ragdollLimbHeld's `pull`): each hand's, going on now (its evened speed past the
+    // pull's), and where the hand was as it began.
+    za::Array<bool, heldHands>      pulling{false, false, false, false};
+    za::Array<glm::vec3, heldHands> pullFrom{};
     float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
-    float pace{1.f};          // its StaggerInfo's (an elite's): its settle time divided by it too
-    bool  ledge{false};       // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
+    // (foeshove2) Held, it shoves its holder off (vr_foegrab.cpp shoveOffStep; box3d ragdollLimbShove, renewed each
+    // frame: `shoveUntil`): its two hands from a guard before its chest by `shoveHand` (arm 0 the left, 1 the right: x
+    // towards `shoveAt`, the holder, level; y to its left; z up; metres, or shares of that arm's length: shoveByArm),
+    // blended over its wheeling by shoveWeight, and its upright turned by the push's yaw and pitch (shoveTurn, set by
+    // staggerArms): the Shove pose keys' hand paths and torso played on the ragdoll's muscles.
+    double                  shoveUntil{-1.0};
+    glm::vec3               shoveAt{0.f}; // m, world
+    za::Array<glm::vec3, 2> shoveHand{};
+    bool                    shoveByArm{false};
+    float                   shoveYaw{0.f}, shovePitch{0.f}; // rad: to its left, forward
+    float                   shoveWeight{0.f}, shoveStrength{1.f};
+    glm::quat               shoveTurn{1.f, 0.f, 0.f, 0.f};
+    float                   pace{1.f}; // its StaggerInfo's (an elite's): its settle time divided by it too
+    bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
     // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).

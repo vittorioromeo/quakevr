@@ -132,7 +132,8 @@ constexpr float jumpEase = 2.f; // vr_agarms_jump_ease: a goal's wrist jumping m
 constexpr float jumpEaseRate  = 100.f; // ... eased into over its size over this (seconds: units / this),
 constexpr float jumpEaseLeast = 0.06f; // ... at least (a kick stays crisp)
 constexpr float jumpEaseMost  = 0.25f; // ... at most
-constexpr float secondDwell   = 0.5f;  // ... nor taken or let go again within this (seconds)
+constexpr float strikeWrist = 1.f; // Targets::strike: the share of the wrist's turn back left out (1: its weapon's turn the goal's)
+constexpr float secondDwell = 0.5f; // ... nor taken or let go again within this (seconds)
 constexpr float secondEase = 0.25f; // ... taken and let go over this (seconds; the hand round the shoulder, not through the body)
 constexpr float reachFar  = 1.6f; // vr_agarms_reach_ease: a weapon lying this many arm's lengths off: the hand hanging,
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
@@ -2523,6 +2524,12 @@ bool solvePrepare(SolveJob& j)
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
     lim.gunSoft   = t.aimHold ? za::clamp(vr_agrunt_dazzle_aim_wrist.value, 0.f, 1.f) : 0.f;
+    if (t.strike && !(oldWaysBits & (32 | 64)))
+    {
+        // (a strike's weapon is the one the hit reads: its turn kept past the wrist's most, the hand bent that far
+        // for the frames it takes; turned back it was drawn up to 50 degrees off the blow, ROUND28 "swings4")
+        lim.gunSoft = za::max(lim.gunSoft, strikeWrist);
+    }
     // (vr_agarms_relax: every joint's range widened by it; dazzle6)
     lim.clavMost  = za::clamp(vr_agarms_clavicle_most.value * lim.relax, 0.f, 60.f);
     lim.limits    = vr_agarms_shoulder_cone.value > 0.f;
@@ -2863,7 +2870,8 @@ void solveCore(SolveJob& j)
                                     (2.f / (dt + lod.relDt));
                 jump              = glm::length(a) * (1.f / 90.f) * (1.f / 90.f);
             }
-            if (jump > jumpEase && !t.strike) // (a strike's goal is the blow itself: Targets::strike)
+            if (jump > jumpEase &&
+                !(t.strike && !(oldWaysBits & 32))) // (a strike's goal is the blow itself: Targets::strike)
             {
                 st->easeFrom[s] = st->drawnRel[s];
                 st->easeT[s]    = 0.f;

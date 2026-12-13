@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -100,7 +100,7 @@ inline constexpr Tunable vr_drillsnd_release{"vr_drillsnd_release", "0.3", tunab
 inline constexpr Tunable vr_drillsnd_start_delay{"vr_drillsnd_start_delay", "5.2", tunableValue("5.2")};
 inline constexpr Tunable vr_drillsnd_attn{"vr_drillsnd_attn", "0.8", tunableValue("0.8")};
 #else
-extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[47];
 inline constexpr Tunable& vr_doom_attenuation = tunables[48];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[49];
@@ -146,46 +146,46 @@ inline constexpr Tunable& vr_deflect_wrist = tunables[1141];
 inline constexpr Tunable& vr_deflect_run = tunables[1142];
 inline constexpr Tunable& vr_deflect_bounce = tunables[1143];
 inline constexpr Tunable& vr_deflect_aim_assist = tunables[1144];
-inline constexpr Tunable& vr_dummy_attack_period = tunables[1467];
-inline constexpr Tunable& vr_dummy_attack_jitter = tunables[1468];
-inline constexpr Tunable& vr_dummy_attack_reach = tunables[1469];
-inline constexpr Tunable& vr_dummy_attack_damage = tunables[1470];
-inline constexpr Tunable& vr_dummy_attack_windup = tunables[1471];
-inline constexpr Tunable& vr_dw_lance_thrust = tunables[1613];
-inline constexpr Tunable& vr_dw_lance_poke = tunables[1614];
-inline constexpr Tunable& vr_dw_lance_head = tunables[1615];
-inline constexpr Tunable& vr_dw_lance_charge = tunables[1616];
-inline constexpr Tunable& vr_dw_lance_charge_fade = tunables[1617];
-inline constexpr Tunable& vr_dw_lance_bolt = tunables[1618];
-inline constexpr Tunable& vr_dw_lance_push = tunables[1619];
-inline constexpr Tunable& vr_dw_lance_hit_sparks = tunables[1620];
-inline constexpr Tunable& vr_dw_lance_hit_smoke = tunables[1621];
-inline constexpr Tunable& vr_dw_lance_embed_length = tunables[1622];
-inline constexpr Tunable& vr_dw_lance_embed_tip = tunables[1623];
-inline constexpr Tunable& vr_dw_lance_embed_speed = tunables[1624];
-inline constexpr Tunable& vr_dw_lance_shake_charge = tunables[1625];
-inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1626];
-inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1627];
-inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1628];
-inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1629];
-inline constexpr Tunable& vr_dither_in_scene = tunables[3143];
-inline constexpr Tunable& vr_drillsnd_volume = tunables[3719];
-inline constexpr Tunable& vr_drillsnd_motor = tunables[3720];
-inline constexpr Tunable& vr_drillsnd_grind = tunables[3721];
-inline constexpr Tunable& vr_drillsnd_duck = tunables[3722];
-inline constexpr Tunable& vr_drillsnd_idle_top = tunables[3723];
-inline constexpr Tunable& vr_drillsnd_run_low = tunables[3724];
-inline constexpr Tunable& vr_drillsnd_strain_pitch = tunables[3725];
-inline constexpr Tunable& vr_drillsnd_strain_bog = tunables[3726];
-inline constexpr Tunable& vr_drillsnd_bog = tunables[3727];
-inline constexpr Tunable& vr_drillsnd_load_depth = tunables[3728];
-inline constexpr Tunable& vr_drillsnd_load_speed = tunables[3729];
-inline constexpr Tunable& vr_drillsnd_spinup = tunables[3730];
-inline constexpr Tunable& vr_drillsnd_spindown = tunables[3731];
-inline constexpr Tunable& vr_drillsnd_attack = tunables[3732];
-inline constexpr Tunable& vr_drillsnd_release = tunables[3733];
-inline constexpr Tunable& vr_drillsnd_start_delay = tunables[3734];
-inline constexpr Tunable& vr_drillsnd_attn = tunables[3735];
+inline constexpr Tunable& vr_dummy_attack_period = tunables[1475];
+inline constexpr Tunable& vr_dummy_attack_jitter = tunables[1476];
+inline constexpr Tunable& vr_dummy_attack_reach = tunables[1477];
+inline constexpr Tunable& vr_dummy_attack_damage = tunables[1478];
+inline constexpr Tunable& vr_dummy_attack_windup = tunables[1479];
+inline constexpr Tunable& vr_dw_lance_thrust = tunables[1621];
+inline constexpr Tunable& vr_dw_lance_poke = tunables[1622];
+inline constexpr Tunable& vr_dw_lance_head = tunables[1623];
+inline constexpr Tunable& vr_dw_lance_charge = tunables[1624];
+inline constexpr Tunable& vr_dw_lance_charge_fade = tunables[1625];
+inline constexpr Tunable& vr_dw_lance_bolt = tunables[1626];
+inline constexpr Tunable& vr_dw_lance_push = tunables[1627];
+inline constexpr Tunable& vr_dw_lance_hit_sparks = tunables[1628];
+inline constexpr Tunable& vr_dw_lance_hit_smoke = tunables[1629];
+inline constexpr Tunable& vr_dw_lance_embed_length = tunables[1630];
+inline constexpr Tunable& vr_dw_lance_embed_tip = tunables[1631];
+inline constexpr Tunable& vr_dw_lance_embed_speed = tunables[1632];
+inline constexpr Tunable& vr_dw_lance_shake_charge = tunables[1633];
+inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1634];
+inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1635];
+inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1636];
+inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1637];
+inline constexpr Tunable& vr_dither_in_scene = tunables[3151];
+inline constexpr Tunable& vr_drillsnd_volume = tunables[3727];
+inline constexpr Tunable& vr_drillsnd_motor = tunables[3728];
+inline constexpr Tunable& vr_drillsnd_grind = tunables[3729];
+inline constexpr Tunable& vr_drillsnd_duck = tunables[3730];
+inline constexpr Tunable& vr_drillsnd_idle_top = tunables[3731];
+inline constexpr Tunable& vr_drillsnd_run_low = tunables[3732];
+inline constexpr Tunable& vr_drillsnd_strain_pitch = tunables[3733];
+inline constexpr Tunable& vr_drillsnd_strain_bog = tunables[3734];
+inline constexpr Tunable& vr_drillsnd_bog = tunables[3735];
+inline constexpr Tunable& vr_drillsnd_load_depth = tunables[3736];
+inline constexpr Tunable& vr_drillsnd_load_speed = tunables[3737];
+inline constexpr Tunable& vr_drillsnd_spinup = tunables[3738];
+inline constexpr Tunable& vr_drillsnd_spindown = tunables[3739];
+inline constexpr Tunable& vr_drillsnd_attack = tunables[3740];
+inline constexpr Tunable& vr_drillsnd_release = tunables[3741];
+inline constexpr Tunable& vr_drillsnd_start_delay = tunables[3742];
+inline constexpr Tunable& vr_drillsnd_attn = tunables[3743];
 #endif
 
 } // namespace qvr

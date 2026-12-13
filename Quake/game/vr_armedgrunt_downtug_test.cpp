@@ -909,7 +909,11 @@ void VR_AGDT_Down ()
 			else
 			{
 				t1 = !tug;
-				if (((tp > 7.0f) && t1) && QCPP_ENOT (E (g_)->vr_ag_prop))
+				// (foeshove5: also with its weapon still in its hand, while the hand holds its body and it is down: a
+				// held enemy that is down doesn't break free on the timer any more ("Held Enemies Shove You Off": only
+				// one that stands shoves), so that hold lasts until the hand opens; origin/next's timer ended it at
+				// 6.2 s, "nothing". Standing and still held at 7 s stays STUCK: its shove is due by then.)
+				if (((tp > 7.0f) && t1) && (QCPP_ENOT (E (g_)->vr_ag_prop) || (hold && E (g_)->vr_knockdown != 0.0f)))
 				{
 					// outcome = "took its body";
 					outcome = qstr::took_its_body.id ();
