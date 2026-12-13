@@ -1917,7 +1917,20 @@ void carryStep(int c)
                 // held as any knockdown.)
                 const float reach  = za::clamp(vr_foegrab_raggrab_reach.value, 0.f, 1.f);
                 const float pulled = za::max(vr_foegrab_raggrab_pulled.value, 0.05f);
-                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm, reach, pulled) && vr_foegrab_shoveoff.value != 0.f)
+                // (foeshove4: a firm pull takes it off its feet at once: the hand's way in one go and its speed, both
+                // times its kind's footing as it is now: its Weight times 0.4 + its Balance, as its lean's rule (a
+                // grunt's 1, an enforcer's 1.2, a mummy's 1.4, a knight's 1.9, a death knight's 2.9, an ogre's 3.5, a
+                // mini boss's 4.8; hurt and in pain: less).)
+                const float           footing = limbGroupOf(m).weight * (0.4f + limbGroupOf(m).balance);
+                const box3d::LimbHold hold{.give      = give,
+                                           .pin       = pin,
+                                           .yank      = yank,
+                                           .firm      = firm,
+                                           .reach     = reach,
+                                           .pulled    = pulled,
+                                           .pull      = za::max(vr_foegrab_raggrab_pull.value, 0.f) * footing,
+                                           .pullSpeed = za::max(vr_foegrab_raggrab_pull_speed.value, 0.f) * footing};
+                if (box3d::ragdollLimbHeld(m, hold) && vr_foegrab_shoveoff.value != 0.f)
                 {
                     shoveOffCheck(c, m);
                 }

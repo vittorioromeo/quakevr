@@ -514,7 +514,15 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
 // as the hand went), a lifted foot that much longer before it goes over, a held leg's foot planted from 2 on.
 // `reach` (0..1; foeshove3): its steps go after its body's sway this share of a free body's (Stagger::heldReach),
 // until a hand holding it has gone `pulled` m from where it took it (led off its place: in full from then).
-bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm, float reach, float pulled);
+// `pull`, `pullSpeed` (foeshove4): a firm pull takes it off its feet at once, by any part: a hand holding it gone
+// `pull` m on in one go (level or down: a lift is none), its evened speed `pullSpeed` m/s or more all that way
+// (pull 0: never). Both by its kind, the caller's: a still, trembling or struggling hand is no pull, a slow lead
+// neither (its steps go after that).
+struct LimbHold
+{
+    float give{0.f}, pin{1.f}, yank{0.25f}, firm{1.f}, reach{1.f}, pulled{0.3f}, pull{0.f}, pullSpeed{1.f};
+};
+bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold);
 // Let go of (every hand): by its body's level speed now (m/s), under `weak` it recovers at once (`quick` s on, back
 // into its animation), from there a shove's stagger along its motion (`push` a fresh shove's per m/s, at `balance`),
 // over `topple` it goes over. The speed out (m/s); 0 not staggering (fallen already), 1 recovers, 2 staggers on, 3

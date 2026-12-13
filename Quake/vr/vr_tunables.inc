@@ -1572,6 +1572,8 @@ QVR_TUNABLE(vr_foegrab_shove_lean, "1.3") // too steep to push from: leaning pas
 QVR_TUNABLE(vr_foegrab_shove_yank, "1.8") // m/s: a hard yank that staggers it: the HAND holding it moving this fast (its speed evened over a tenth of a second: a tremble or a to-and-fro is none), times its group's Recover: no shove, a wind-up is called off, its time starts again
 QVR_TUNABLE(vr_foegrab_raggrab_reach, "0.3") // held by a limb, its steps go after its body's sway this share of what a free body's would (the hand takes its momentum; at 1 a grunt in a still hand stepped after every sway and walked itself over in 2.5 s)
 QVR_TUNABLE(vr_foegrab_raggrab_pulled, "0.3") // m: the hand gone this far from where it took the limb has led it off its place: from then its steps go after its own sway in full again (a pulled grunt walks itself over within about 2 s, as it always did)
+QVR_TUNABLE(vr_foegrab_raggrab_pull, "0.25") // m: a firm pull takes a standing held one off its feet at once: the hand gone this far on in one go (level or down) at vr_foegrab_raggrab_pull_speed or faster, times its kind's footing as it is now (its group's Limb Grab Weight times 0.4 + its Balance: a grunt's 1, an enforcer's 1.2, a knight's 1.9, an ogre's 3.5); 0: never
+QVR_TUNABLE(vr_foegrab_raggrab_pull_speed, "1.2") // m/s: ...and the hand at least this fast all that way (its speed evened over a tenth of a second), times the same footing: a still, trembling or struggling hand and a slow lead are no pull
 
 // Combat > Holding Enemies - Struggle
 QVR_TUNABLE(vr_struggle_pry, "1") // a hold its free hands reach (its head, an arm): they grab at the holding hand and tug (0..2)

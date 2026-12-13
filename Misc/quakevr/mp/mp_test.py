@@ -3607,6 +3607,15 @@ def foehold_gap(srv, num, client):
     return float(m.group(1)) if m else None
 
 
+def foehold_pelvis(srv, num):
+    """The server's vr_ragdoll_list -> where ragdoll `num`'s pelvis is now (units), or None (no such ragdoll)."""
+    since = srv.mark()
+    srv.cmd("vr_ragdoll_list")
+    srv.wait(r"vr_ragdoll_list: \d+ ragdolls", 10, since)
+    m = re.search(r"ragdoll %d \S+: .*? pelvis ([-\d.]+) ([-\d.]+) ([-\d.]+)," % num, " ".join(srv.lines[since:]))
+    return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else None
+
+
 def foeshove(s):
     """foeshove (foeshove3: a held enemy shoves you off, held by two players; at the default settings): a VR listen host
     A and a VR client B in vrtesthall. An enforcer before B: B's hand closes on its belly (a limb grab on the server);
@@ -3622,15 +3631,34 @@ def foeshove(s):
     if got:
         num, belly, since = got
         put_at(srv, a, ea, (belly[0] - 34.0, belly[1] - 30.0, HALL_Z), 90)
-        a.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % (belly[0] - 4.8, belly[1], belly[2]))
-        mark = srv.mark()
-        srv.cmd("vr_mp_after 0.3 foeshove_hand_a")
-        srv.wait(r"mp_after: .* foeshove_hand_a", 60, mark, "A's hand on it")
-        a.cmd("vr_mock_button main grip 1")
-        mark = srv.mark()
-        srv.cmd("vr_mp_after 0.3 foeshove_grip_a")
-        srv.wait(r"mp_after: .* foeshove_grip_a", 60, mark, "A's grip")
-        gap_a, gap_b = foehold_gap(srv, num, ea), foehold_gap(srv, num, eb)
+        # (foeshove4: A takes the held body where it is NOW. Held, it sways a few units in B's still hand, and a
+        # second hand takes a ragdoll's part only where it touches one: A's one fixed point 4.8 units beside B's hand
+        # met its shin on one run and nothing on the next ("A None": the test's, not the game's). So places about B's
+        # hand, which holds a part of it, tried in turn until A's grip holds one, as a player reaches again; all well
+        # within its 4 s. (Not its pelvis as the server has it: A's hand moving in there knocked it over, 4 runs of 4.)
+        # And over B's hand, by its upper body, never by a leg: a hand on its shin takes its footing (the leg rules:
+        # raggrab_test leg1, leg2), and it went over at 1.7 s or in its wind-up on 3 runs of 5: a leg taken is let go
+        # of and the next place tried.)
+        gap_a, tries, part_a = None, 0, "-"
+        for dx, dz in ((-2.4, 8.0), (0.0, 8.0), (-2.4, 11.0), (0.0, 11.0), (-4.8, 8.0), (-2.4, 5.5), (0.0, 5.5), (-4.8, 11.0)):
+            tries += 1
+            a.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % (belly[0] + dx, belly[1], belly[2] + dz))
+            mark = srv.mark()
+            srv.cmd("vr_mp_after 0.15 foeshove_hand_a%d" % tries)
+            srv.wait(r"mp_after: .* foeshove_hand_a%d" % tries, 60, mark, "A's hand on it")
+            a.cmd("vr_mock_button main grip 1")
+            mark = srv.mark()
+            srv.cmd("vr_mp_after 0.15 foeshove_grip_a%d" % tries)
+            srv.wait(r"mp_after: .* foeshove_grip_a%d" % tries, 60, mark, "A's grip")
+            gap_a = foehold_gap(srv, num, ea)
+            m = re.search(r"held by client %d's main hand: part \d+ \((\w+)\)" % ea, " ".join(srv.lines[mark:]))
+            part_a = m.group(1) if m else "-"
+            if gap_a is not None and not re.match(r"thigh|shin|foot", part_a):
+                break
+            gap_a = None
+            a.cmd("vr_mock_button main grip 0")
+        print("  (A's grip: %s after %d tries)" % ("holds its " + part_a if gap_a is not None else "NOTHING", tries))
+        gap_b = foehold_gap(srv, num, eb)
         s.check("both players' hands hold it (A's client %d, B's %d)" % (ea, eb), gap_a is not None and gap_b is not None,
                 "A %s, B %s units from the part" % (gap_a, gap_b))
         try:
