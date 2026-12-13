@@ -14,6 +14,11 @@ public partial class App
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (Core.Reliefs.ReliefWorker.TryRun(e.Args))
+        {
+            Shutdown(0);
+            return;
+        }
         var options = StartupOptions.Parse(e.Args);
         if (options.ReduceMotion)
         {

@@ -138,13 +138,18 @@ public static class ReliefMaker
             WriteProvenance(outDir, provenance);
             return new ReliefSummary(sources.Count, 0, kept, notNeeded, 0, "none needed", clock.Elapsed, false, errors);
         }
+        Report(0.02, "Reliefs: preparing output folder", $"Reliefs: preparing {outDir}");
         Directory.CreateDirectory(outDir);
-        using var models = new Models(forceCpu);
-        Report(0.03, "Reliefs: models loaded", $"Reliefs: PBRify's models on {models.Device}.");
         int made = 0, failed = 0;
         var cancelled = false;
+        double fraction = 0.02;
+        using var models = new ReliefSession((message, warning) =>
+            Report(fraction, $"Reliefs: {message}", $"Reliefs: {message}", warning ? LogLevel.Warning : LogLevel.Info), ct);
         try
         {
+            models.Start(forceCpu);
+            fraction = 0.03;
+            Report(fraction, $"Reliefs: models loaded on {models.Device}");
             for (var i = 0; i < work.Count; ++i)
             {
                 if (ct.IsCancellationRequested)
@@ -164,7 +169,7 @@ public static class ReliefMaker
                     provenance[digest[..32]] = $"{digest[..32]} {outputDigest} 3";
                     ++made;
                 }
-                catch (Exception e) when (e is OnnxRuntimeException or InvalidDataException or IOException or UnauthorizedAccessException)
+                catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
                 {
                     ++failed;
                     errors.Add($"{string.Join(",", s.Names.Order())}: {e.Message}");
@@ -173,8 +178,19 @@ public static class ReliefMaker
                 {
                     WriteProvenance(outDir, provenance);
                 }
-                Report(0.03 + 0.97 * (i + 1) / work.Count, $"Reliefs: {i + 1} of {work.Count} ({models.Device}; Cancel skips the rest)");
+                fraction = 0.03 + 0.97 * (i + 1) / work.Count;
+                Report(fraction, $"Reliefs: {i + 1} of {work.Count} ({models.Device}; Cancel skips the rest)");
             }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            cancelled = true;
+        }
+        catch (ReliefWorkerException e)
+        {
+            failed = work.Count - made;
+            errors.Add(e.Message);
+            Report(fraction, "Reliefs: skipped", $"Reliefs: {e.Message}. Skipping remaining textures.", LogLevel.Warning);
         }
         finally
         {
@@ -487,25 +503,22 @@ public static class ReliefMaker
 
     internal sealed class Models : IDisposable
     {
-        InferenceSession _normal, _height;
-        public string Device { get; private set; }
+        readonly InferenceSession _normal, _height;
 
-        public Models(bool forceCpu)
+        public Models(bool directMl, Action<string> loading)
         {
-            if (!forceCpu)
+            loading("normal");
+            _normal = Load("pbrify_normal", directMl);
+            try
             {
-                try
-                {
-                    (_normal, _height) = (Load("pbrify_normal", true), Load("pbrify_height", true));
-                    Device = "DirectML";
-                    return;
-                }
-                catch (Exception e) when (e is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
-                {
-                }
+                loading("height");
+                _height = Load("pbrify_height", directMl);
             }
-            (_normal, _height) = (Load("pbrify_normal", false), Load("pbrify_height", false));
-            Device = "CPU";
+            catch
+            {
+                _normal.Dispose();
+                throw;
+            }
         }
 
         static InferenceSession Load(string name, bool directMl)
@@ -524,23 +537,8 @@ public static class ReliefMaker
             return new InferenceSession(bytes, options);
         }
 
-        /// <summary>One model over the periodic texture, tile by tile with true wrapped context; centres only survive.
-        /// HWC, clipped to [0, 1]. A DirectML failure falls back to the CPU once, then retries.</summary>
-        public float[] Predict(bool normal, byte[] rgb, int w, int h)
-        {
-            try
-            {
-                return Tiles(normal ? _normal : _height, rgb, w, h);
-            }
-            catch (OnnxRuntimeException) when (Device == "DirectML")
-            {
-                _normal.Dispose();
-                _height.Dispose();
-                (_normal, _height) = (Load("pbrify_normal", false), Load("pbrify_height", false));
-                Device = "CPU (DirectML failed)";
-                return Tiles(normal ? _normal : _height, rgb, w, h);
-            }
-        }
+        public float[] Predict(bool normal, byte[] rgb, int w, int h) =>
+            Tiles(normal ? _normal : _height, rgb, w, h);
 
         static float[] Tiles(InferenceSession session, byte[] rgb, int w, int h)
         {
@@ -600,7 +598,7 @@ public static class ReliefMaker
         }
     }
 
-    internal static (RgbaImage Image, string Digest) Make(Models models, Source s, Source anchor)
+    internal static (RgbaImage Image, string Digest) Make(ReliefSession models, Source s, Source anchor)
     {
         int w = anchor.Width, h = anchor.Height, n = w * h;
         var masked = new bool[n];
@@ -609,8 +607,7 @@ public static class ReliefMaker
             masked[i] = anchor.Holes[i] || anchor.Emission[i];
         }
         var rgb = FillMasked(anchor.Rgba, masked, w, h);
-        var normalPred = models.Predict(true, rgb, w, h);
-        var heightRgb = models.Predict(false, rgb, w, h);
+        var (normalPred, heightRgb) = models.Predict(rgb, w, h);
         var prediction = new float[n];
         for (var i = 0; i < n; ++i)
         {

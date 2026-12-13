@@ -279,7 +279,11 @@ the found copies) are read like the generator reads AD (their paks and loose map
 drawn texture hashed as the engine hashes it, and those without a companion (not stock, `quakevr/textures/pbr/stock.txt`;
 not in quakevr's bundle; not made before) go through PBRify's two CC0 models: `Reliefs/Models/pbrify_normal.onnx` and
 `pbrify_height.onnx` (1.6 MB each, embedded; exported once by `Misc/quakevr/pbr_export_onnx.py`), run by onnxruntime
-with DirectML, the CPU when DirectML is not there or fails. The packing is the generator's (256-pixel tiles with 48
+in a private child process of the same executable. Setup logs the output directory, device, model being loaded and
+elapsed time. Each device has 60 seconds to load both models. Each texture has a separate five-minute limit.
+A DirectML timeout, crash or provider failure stops that worker and retries once on CPU, including the current texture.
+If the CPU worker also fails, Setup warns and skips the remaining reliefs. Cancel during loading skips the retry.
+Only Setup writes files, so completed reliefs survive a worker failure. The packing is the generator's (256-pixel tiles with 48
 pixels of wrapped context, cutout and glow colours filled, calibrated height within 0.5, green orientation, flat holes,
 lighting-only animation frames sharing their first frame's relief). Output: `<install>\reliefs\textures\pbr\<hash>_norm.png`
 and its `provenance.txt` (the engine searches `<last basedir>\reliefs` below every game folder: vr_pbr.cpp,

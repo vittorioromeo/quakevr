@@ -7,6 +7,11 @@ using QuakeVR.Installer.Core.Prerequisites;
 using QuakeVR.Installer.Core.Quest;
 using QuakeVR.Installer.Core.Shortcuts;
 
+if (QuakeVR.Installer.Core.Reliefs.ReliefWorker.TryRun(args))
+{
+    return 0;
+}
+
 // qvr-setup <command> [options]. Never writes the real desktop or Start menu: shortcuts go only into --shortcuts-dir.
 const string Usage = """
     qvr-setup detect [--qvr <dir>] [--epic-manifests <dir>] [--registry-file <json> | --sandbox <dir>]

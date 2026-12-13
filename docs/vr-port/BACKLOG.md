@@ -11,7 +11,6 @@ mock toss keeps the hand's speed; a slow toss may hit the open palm after the 0.
 ## 1. Open bugs and failing tests
 
 - **Projectile checks (punch)**. Investigate agrunt 93 near misses and intermittent forearm odds against current hulls, plus two floor interceptions in shot_shape. Reproduced on 6d0a7a68be. Check agshot output directly because the outer runner reports 0/0.
-- **Beta9 optional reliefs**. Distinguish output directory creation and each DirectML/CPU session in progress logs. Investigate a timeout with CPU retry if model loading hangs. The r2m4 preparation warning is an earlier phase.
 
 Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md sections for older ones):
 - **Lance pull-out flake**: `flatlance_test` section 5 lost the Lance once in 10 flat runs (2026-11-26: the hand empty after a shaft hit on a touching ogre, cause unknown). Lean aim is not wired for Copper, rogue eel/lavaman or AD's own checkattack. ROUND26 "lancepull"; archive/ROUND25.md "lance4", "flatembed".
