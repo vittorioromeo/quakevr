@@ -1,6 +1,7 @@
 // vr_mg3_bn.cpp -- the game code of QuakeC's vr_mg3_bn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -333,7 +334,7 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// setorigin(m, org);
 	bi::setorigin (Ent (m), org);
 	// m.velocity = vec * 600;
-	Ent (m).set (&qfields::velocity, vec * 600.0f);
+	Ent (m).set (&qfields::velocity, vec * projectile::rifleSpeed);
 	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E (m)->velocity));
 	// m.nextthink = time + 5;

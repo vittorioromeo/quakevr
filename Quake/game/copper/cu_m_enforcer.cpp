@@ -1,6 +1,7 @@
 // cu_m_enforcer.cpp -- the game code of QuakeC's copper/cu_m_enforcer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/copper_cu_m_enforcer.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -307,7 +308,7 @@ void cu_enforcer_fire (Ent self)
 		cu_vec = qbi::normalize (cu_vec);
 	}
 	// cu_launch_laser(cu_org, cu_vec * 600);
-	qc::cu_launch_laser (self, cu_org, cu_vec * 600.0f);
+	qc::cu_launch_laser (self, cu_org, cu_vec * projectile::rifleSpeed);
 	// }
 }
 

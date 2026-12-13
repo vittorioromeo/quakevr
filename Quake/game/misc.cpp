@@ -876,7 +876,8 @@ void spikeshooter_use ()
 			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
 		}
 		// newmis = LaunchLaser (self.origin, self.movedir);
-		newmis = qc::LaunchLaser (self, self->origin, self->movedir).ofs ();
+		// Keep trap timing independent of the Enforcer rifle.
+		newmis = qc::LaunchLaser (self, self->origin, self->movedir, 690.0f).ofs ();
 		// newmis.spawnflags = self.spawnflags;
 		Ent (newmis).set (&qfields::spawnflags, self->spawnflags);
 		// };

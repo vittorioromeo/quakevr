@@ -1,6 +1,7 @@
 // ad_mon_centurion.cpp -- the game code of QuakeC's ad/ad_mon_centurion.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_mon_centurion.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -470,7 +471,7 @@ void ad_cent_fire (Ent self)
 	// ad_vec = normalize(ad_vec - self.origin);
 	ad_vec = qbi::normalize (ad_vec - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONCENTURION, ad_SPEED_PLASMA);
-	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONCENTURION, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONCENTURION, projectile::rifleSpeed);
 	// };
 }
 

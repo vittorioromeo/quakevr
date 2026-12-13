@@ -599,9 +599,9 @@ void AD_ShotsTest (float request, Ent p)
 		// bprint(sprintf("adshots-test: speeds player %.0f enemy %.0f\n", playerSpeed, enemySpeed));
 		bi::bprint (bi::sprintf (qstr::adshots_test_speeds_player_0f_enemy, playerSpeed, enemySpeed));
 		// float pmul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-		pmul = G->VR_MELEE_GUN_BUTT_ * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
+		pmul = 1.755f * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
 		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
-		emul = G->VR_MELEE_GUN_BUTT_ * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
+		emul = 1.755f * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
 		// float pok = fabs(playerSpeed - ad_SPEED_PLAYERSG * pmul) <= 10 * pmul + 1;
 		pok = qbi::fabs (playerSpeed - (G->VR_LEAN_RANGE_ * pmul)) <= ((10.0f * pmul) + 1.0f);
 		// float eok = fabs(enemySpeed - (ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT) * emul) <= 10 * emul + 1;

@@ -1,6 +1,7 @@
 // ad_mon_enforcer.cpp -- the game code of QuakeC's ad/ad_mon_enforcer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/ad_mon_enforcer.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -564,7 +565,7 @@ void ad_enforcer_fire (Ent self)
 	// ad_vec = normalize(self.enemy.origin - self.origin);
 	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, ad_SPEED_LASER);
-	qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, projectile::rifleSpeed);
 	// };
 }
 
@@ -1013,7 +1014,7 @@ void ad_eliminator_fire (Ent self)
 	// ad_vec = normalize(self.enemy.origin - self.origin);
 	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONELIMATOR, ad_SPEED_PLASMA);
-	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONELIMATOR, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONELIMATOR, projectile::rifleSpeed);
 	// };
 }
 

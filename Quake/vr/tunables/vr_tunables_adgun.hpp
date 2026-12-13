@@ -40,7 +40,7 @@ inline constexpr Tunable vr_adgun_grenade_ammo{"vr_adgun_grenade_ammo", "6", tun
 inline constexpr Tunable vr_adgun_grenade_refire{"vr_adgun_grenade_refire", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_adgun_plasma_damage{"vr_adgun_plasma_damage", "18", tunableValue("18")};
 inline constexpr Tunable vr_adgun_plasma_splash{"vr_adgun_plasma_splash", "15", tunableValue("15")};
-inline constexpr Tunable vr_adgun_plasma_speed{"vr_adgun_plasma_speed", "900", tunableValue("900")};
+inline constexpr Tunable vr_adgun_plasma_speed{"vr_adgun_plasma_speed", "1080", tunableValue("1080")};
 inline constexpr Tunable vr_adgun_plasma_ammo{"vr_adgun_plasma_ammo", "20", tunableValue("20")};
 inline constexpr Tunable vr_adgun_plasma_refire{"vr_adgun_plasma_refire", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_adgun_defender_damage{"vr_adgun_defender_damage", "4", tunableValue("4")};
@@ -50,7 +50,7 @@ inline constexpr Tunable vr_adgun_defender_ammo{"vr_adgun_defender_ammo", "8", t
 inline constexpr Tunable vr_adgun_defender_refire{"vr_adgun_defender_refire", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_adgun_centurion_damage{"vr_adgun_centurion_damage", "18", tunableValue("18")};
 inline constexpr Tunable vr_adgun_centurion_splash{"vr_adgun_centurion_splash", "15", tunableValue("15")};
-inline constexpr Tunable vr_adgun_centurion_speed{"vr_adgun_centurion_speed", "900", tunableValue("900")};
+inline constexpr Tunable vr_adgun_centurion_speed{"vr_adgun_centurion_speed", "1080", tunableValue("1080")};
 inline constexpr Tunable vr_adgun_centurion_ammo{"vr_adgun_centurion_ammo", "30", tunableValue("30")};
 inline constexpr Tunable vr_adgun_centurion_refire{"vr_adgun_centurion_refire", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_adgun_pyro_damage{"vr_adgun_pyro_damage", "4.5", tunableValue("4.5")};
@@ -65,7 +65,7 @@ inline constexpr Tunable vr_adgun_fumigator_range{"vr_adgun_fumigator_range", "2
 inline constexpr Tunable vr_adgun_fumigator_fuel{"vr_adgun_fumigator_fuel", "100", tunableValue("100")};
 inline constexpr Tunable vr_adgun_fumigator_rate{"vr_adgun_fumigator_rate", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_adgun_crossbow_damage{"vr_adgun_crossbow_damage", "30", tunableValue("30")};
-inline constexpr Tunable vr_adgun_crossbow_speed{"vr_adgun_crossbow_speed", "1208", tunableValue("1208")};
+inline constexpr Tunable vr_adgun_crossbow_speed{"vr_adgun_crossbow_speed", "1449.6", tunableValue("1449.6")};
 inline constexpr Tunable vr_adgun_crossbow_ammo{"vr_adgun_crossbow_ammo", "10", tunableValue("10")};
 inline constexpr Tunable vr_adgun_crossbow_refire{"vr_adgun_crossbow_refire", "1", tunableValue("1")};
 inline constexpr Tunable vr_adgun_stream_alpha{"vr_adgun_stream_alpha", "0.25", tunableValue("0.25")};

@@ -92166,7 +92166,7 @@ static const QCppInitS initstrings[] = {
 	{75436, "nailtest: vr_nail_speed %g, vr_nailpistol_speed %g, vr_nail_scale %g\n"},
 	{75437, "timed out (step %g)"},
 	{75438, "%s: no nail"},
-	{75443, "%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..1.16)"},
+	{75443, "%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.34..1.36)"},
 	{75444, "precise hits (its model): the nails that met the grunt from %g to %g units off its middle (the middle %s; at most %g: its box 16 and the tolerance; Quake's 15-unit missile box would meet to 31)"},
 	{75445, "nailtest: the nails' drawn size (vr_nail_scale %g; 1 before):\n"},
 	{75446, "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"},

@@ -69,7 +69,7 @@ inline constexpr Tunable vr_ad_healthvial_scale{"vr_ad_healthvial_scale", "2.5",
 inline constexpr Tunable vr_admelee_heavy_stamina{"vr_admelee_heavy_stamina", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_admelee_heavy_speed{"vr_admelee_heavy_speed", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_agarmor_player_helmet_thick{"vr_agarmor_player_helmet_thick", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_adknight_bolt_scale{"vr_adknight_bolt_scale", "1.15", tunableValue("1.15")};
+inline constexpr Tunable vr_adknight_bolt_scale{"vr_adknight_bolt_scale", "1.38", tunableValue("1.38")};
 inline constexpr Tunable vr_arena_cards_distance{"vr_arena_cards_distance", "34", tunableValue("34")};
 inline constexpr Tunable vr_arena_cards_width{"vr_arena_cards_width", "32", tunableValue("32")};
 inline constexpr Tunable vr_ad_widowmaker_shot_pellets{"vr_ad_widowmaker_shot_pellets", "8", tunableValue("8")};

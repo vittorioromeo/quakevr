@@ -4551,8 +4551,8 @@ float VR_AD_PelletSpeed (Ent shooter, float speed)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PelletSpeed);
 	float ternary, t0;
-	// speed = speed * VR_AD_SHELL_FASTER;
-	speed = speed * G->VR_MELEE_GUN_BUTT_;
+	// Scale pellets and their tracers together, including speed variation, after either firing path.
+	speed *= 1.3f * 1.35f;
 	// return speed * ((shooter.flags & FL_MONSTER) ? max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed)) : 1);
 	if ((float)((int)E (shooter)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{

@@ -25,9 +25,7 @@ struct qgv_ad_ad_mon_centurion
 	float MOVETYPE_BOUNCE_; // 638
 	int _639[66];
 	float IID_EARTHQUAKE_; // 705
-	int _706[19045];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[5072];
+	int _706[24118];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843

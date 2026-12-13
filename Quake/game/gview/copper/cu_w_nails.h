@@ -22,9 +22,7 @@ struct qgv_copper_cu_w_nails
 	float VR_ATT_DAGGER_; // 618
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	float FL_CLIENT_; // 620
-	int _621[7];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _621[12];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
 	int _635[1];

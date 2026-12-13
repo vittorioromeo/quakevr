@@ -49,9 +49,7 @@ struct qgv_vr_ad_shots_test
 	int _1463[6];
 	float cvarh_vr_ad_pellet_speed; // 1469
 	float cvarh_vr_ad_pellet_spread; // 1470
-	int _1471[2833];
-	float VR_MELEE_GUN_BUTT_; // 4304
-	int _4305[482];
+	int _1471[3316];
 	float VR_LEAN_RANGE_; // 4787
 	int _4788[385];
 	float MIN_CHARMER_DISTANCE_; // 5173

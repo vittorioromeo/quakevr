@@ -1272,22 +1272,22 @@ void VR_NailTest_Frame ()
 				ternary = qbi::cvar_hget (G->cvarh_vr_nail_speed);
 			}
 			want = ternary;
-			// float before = vr_nlt_case == 2 ? 3070 : 2065; // (round 23's; 2026-11-11: 15% more)
+			// Reference flight speeds before the 35% increase.
 			if (G->vr_nlt_case == 2.0f)
 			{
-				ternary_77508 = 3070.0f;
+				ternary_77508 = 3530.0f;
 			}
 			else
 			{
-				ternary_77508 = 2065.0f;
+				ternary_77508 = 2375.0f;
 			}
 			before = ternary_77508;
 			// float r = flown / before;
 			r = flown / before;
-			// VR_Test_Check(fabs(flown - want) <= want * 0.01 && r >= 1.14 && r <= 1.16,
-			t0 = (qbi::fabs (flown - want) <= (want * 0.00999999978f)) && (r >= 1.13999999f);
-			t0 = t0 && (r <= 1.15999997f);
-			// sprintf("%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.14..1.16)", VR_NLT_CaseName(vr_nlt_case),
+			// VR_Test_Check(fabs(flown - want) <= want * 0.01 && r >= 1.34 && r <= 1.36,
+			t0 = (qbi::fabs (flown - want) <= (want * 0.00999999978f)) && (r >= 1.34f);
+			t0 = t0 && (r <= 1.36f);
+			// sprintf("%s: %.0f u/s flown (setting %g; before %g: x%.3f, want x1.34..1.36)", VR_NLT_CaseName(vr_nlt_case),
 			I (OFS_RETURN) = qc::VR_NLT_CaseName (G->vr_nlt_case).id ();
 			// flown, want, before, r));
 			bi::sprintf (qstr::s_0f_u_s_flown_setting, F (OFS_RETURN), flown, want, before, r);
