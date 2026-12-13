@@ -1,0 +1,12 @@
+# vrdestruct: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". small1213: the destruction yard for the checklist lines that name the map (the burnt grass, the drill's wear and the thin plank wall): a rocket launcher in hand, the drills on the yard's bench, the destructible world on. No hint of its own: each line's text is shown. (highlight_destruction is the main menu's tour of the same yard, with its own hint.)
+title The destruction yard: a rocket launcher in hand, the drills on the bench
+map vrdestruct
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_doors 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_insides 1
+give "Rocket Launcher" main
+cmd give r 100
