@@ -132,6 +132,8 @@ constexpr Def defs[] = {
     {"grapple rope", Render, "grapple rope|grapple rope upload|grapple rope draw"}, // vr_rope.cpp: its curve (made with the temp entities), its links bent on the GPU
     {"magholster chains", Render, "magnetic holsters|magnetic holsters tether sim|magnetic holsters build|magnetic holsters draw"}, // vr_magholster.cpp: the chains' simulation (the tether's world traces), their links built and drawn
     {"grass", Render, "grass stream|grass carved|grass frame|grass bends|grass bends: entities|grass bends: bodies|grass bends: map (frameEnd)|grass burns|vr grass|vr grass shadow|vr grass contact"}, // vr_grass.cpp: its chunks streamed and checked against the carves, its bends, its draws
+    {"moss", Render, "moss frame|vr moss"}, // burncost: vr_amb_moss.cpp: its chunks streamed, its burns and cuts, its draws ("vr moss" was in no row's list: its time was "render other"'s)
+    {"cobwebs", Render, "cobwebs frame|vr cobwebs|vr flies"}, // burncost: vr_amb_webs.cpp, vr_amb_flies.cpp: the webs' vertices made for the view, their draw, the flies'
     {"mirror/spectator", Render, "mirror|spectator|window view"},
     {"render other", Render, "screen|3D|eye L|eye R|scene|scene setup|setup view|hidden area"},
     {"map loading", Misc, "map spawn|map load"},

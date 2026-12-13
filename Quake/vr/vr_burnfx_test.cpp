@@ -17,6 +17,12 @@
 
 #include "q_types.h"
 #include "client.h"
+#include "client_seat.h"
+#include "host.h"
+#include "input.h"
+#include "server.h"
+#include "vr_seat.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -26,6 +32,7 @@
 
 #include "vr_amb_moss.hpp"
 #include "vr_amb_webs.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_held.hpp"
@@ -315,7 +322,9 @@ void nextThing()
     if (!t.lain && heldFlame(foot, tip))
     {
         t.lain = true;
-        Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
+        // (burncost: the flat screen lets go with its Drop key, impulse 47; a grip let go is VR's and did nothing
+        // there: the torch stayed in the hand, alight, and "lies alight 9.0 s" failed)
+        Cbuf_AddText(flatplay::active() ? "impulse 47\n" : "-grabright\nvr_mock_button main grip 0\n");
         t.before = stats();
         t.outAt  = -1;
         go(Step::Lying);
@@ -642,16 +651,166 @@ void sceneFrame()
     }
 }
 
+// ---- burncost: vr_burnfx_seats_test: two splitscreen seats see the same fire on the moss and the webs ----
+// Run in a local coop game (maxplayers 2 or more), right before its map command (Misc/quakevr/burn_seats_test.sh: map
+// vrstart, -flatscreenmode). Seat 2 joins by a mock pad; both are put on the mossy ledge of the cost runs
+// (review/burncost/bench.sh), unclipped, looking the same way. Unlit, both views draw the moss and the webs, nothing
+// alight. Then a blast's burn at the moss and every web near set on fire: 20 frames on, both views drew them on that
+// frame, by one clock, the same strands, and the webs' vertices alight in both (ambmoss::seatDraw, ambwebs::seatDraw).
+constexpr const char* SEATS_TEST = "vr_burnfx_seats_test";
+
+enum class SeatStep
+{
+    Off,
+    WaitGame,
+    WaitJoined,
+    Placed,
+    Burning,
+};
+
+struct SeatsTest
+{
+    SeatStep       step{SeatStep::Off};
+    int            frames{0};
+    testkit::Tally tally;
+};
+
+SeatsTest seats; // seat-shared: the test's own state (it watches both seats)
+
+[[nodiscard]] bool seatSignedOn(const int s)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
+}
+
+void seatsCheck(const bool ok, const char* what)
+{
+    if (seats.tally.check(ok, SEATS_TEST, what))
+    {
+        Con_Printf("%s: PASS %s\n", SEATS_TEST, what);
+    }
+}
+
+void seatsGo(const SeatStep s)
+{
+    seats.step   = s;
+    seats.frames = 0;
+}
+
+void seatsEnd()
+{
+    seats.tally.verdict(SEATS_TEST);
+    seats.step = SeatStep::Off;
+}
+
+void seatsFrame()
+{
+    if (seats.step == SeatStep::Off)
+    {
+        return;
+    }
+    if (++seats.frames > 72 * 60)
+    {
+        seatsCheck(false, va("step %d timed out", static_cast<int>(seats.step)));
+        seatsEnd();
+        return;
+    }
+    const SeatDraw m0 = ambmoss::seatDraw(0), m1 = ambmoss::seatDraw(1);
+    const SeatDraw w0 = ambwebs::seatDraw(0), w1 = ambwebs::seatDraw(1);
+    const bool     mossNow = m0.frame >= host_framecount - 1 && m1.frame >= host_framecount - 1;
+    const bool     websNow = w0.frame >= host_framecount - 1 && w1.frame >= host_framecount - 1;
+    switch (seats.step)
+    {
+        case SeatStep::WaitGame:
+            if (!(sv.active && svs.maxclients >= 2 && seatSignedOn(0) && !cls.demoplayback))
+            {
+                return;
+            }
+            IN_MockPad(0, true);
+            seatsCheck(seat::joinPad(0) == 1, "seat 2 joins by a pad");
+            seatsGo(SeatStep::WaitJoined);
+            return;
+        case SeatStep::WaitJoined:
+            if (!seatSignedOn(1) || !seat::plays(1))
+            {
+                return;
+            }
+            Cbuf_AddText(
+                "vr_burnfx_glow 1\nseat 1 god\nseat 2 god\nseat 1 notarget\nseat 2 notarget\n"
+                "seat 1 noclip 1\nseat 2 noclip 1\n"
+                "seat 1 setpos -238 -576 185 0 135 0\nseat 2 setpos -238 -576 185 0 135 0\n");
+            seatsGo(SeatStep::Placed);
+            return;
+        case SeatStep::Placed:
+            if (seats.frames < 90)
+            {
+                return;
+            }
+            seatsCheck(mossNow && m0.drawn > 0 && m1.drawn > 0 && m0.alight == 0,
+                       va("unlit: both seats' views draw the moss, none alight (%d and %d strands, %d alight)",
+                          m0.drawn,
+                          m1.drawn,
+                          m0.alight));
+            seatsCheck(websNow && w0.drawn > 0 && w1.drawn > 0 && w0.alight == 0 && w1.alight == 0,
+                       va("unlit: both draw the webs, none alight (%d and %d vertices; %d and %d alight)",
+                          w0.drawn,
+                          w1.drawn,
+                          w0.alight,
+                          w1.alight));
+            Cbuf_AddText("vr_moss_burn_here 2 40\nvr_amb_webs_burn_nearest all 1500\n");
+            seatsGo(SeatStep::Burning);
+            return;
+        case SeatStep::Burning:
+            if (seats.frames < 20)
+            {
+                return;
+            }
+            seatsCheck(mossNow && m0.alight > 0 && m0.drawn > 0 && m0.drawn == m1.drawn,
+                       va("alight: both views draw the same burning moss on one frame (%d and %d strands drawn, %d alight "
+                          "on the map; frames %d and %d)",
+                          m0.drawn,
+                          m1.drawn,
+                          m0.alight,
+                          m0.frame,
+                          m1.frame));
+            seatsCheck(websNow && w0.alight > 0 && w1.alight > 0 && za::abs(w0.alight - w1.alight) * 10 <= w0.alight,
+                       va("alight: both views draw the webs' fire (%d and %d vertices alight of %d and %d)",
+                          w0.alight,
+                          w1.alight,
+                          w0.drawn,
+                          w1.drawn));
+            seatsCheck(za::abs(m0.clock - m1.clock) <= 0.02f && za::abs(w0.clock - w1.clock) <= 0.02f &&
+                           za::abs(m0.clock - w0.clock) <= 0.02f,
+                       va("by one clock (the moss's %.3f and %.3f, the webs' %.3f and %.3f)",
+                          static_cast<double>(m0.clock),
+                          static_cast<double>(m1.clock),
+                          static_cast<double>(w0.clock),
+                          static_cast<double>(w1.clock)));
+            seatsEnd();
+            return;
+        default:
+            return;
+    }
+}
+
+void seatsTest_f()
+{
+    seats      = SeatsTest{};
+    seats.step = SeatStep::WaitGame;
+}
+
 } // namespace
 
 void testInit()
 {
+    Cmd_AddCommand(SEATS_TEST, seatsTest_f); // (burncost: in a local coop game, before its map: burn_seats_test.sh)
     Cmd_AddCommand("vr_burnfx_scene", scene_f);
     Cmd_AddCommand(TEST, test_f); // vr_burnfx_test [map [x y z]]: the held torch at the moss near there, a web, grass
 }
 
 void testFrame()
 {
+    seatsFrame();
     if (t.step == Step::Off)
     {
         sceneFrame();

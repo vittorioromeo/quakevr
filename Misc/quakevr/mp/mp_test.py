@@ -2595,6 +2595,91 @@ GRASS_CROUCH = 64.0  # units B runs west of GRASS_B before his crouch
 WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; path points crushed as it ended (\d+) of (\d+), 1 s later still bent 0\.25\+: (\d+) \(slide (\S+) s\)"
 
 
+MOSS_RX = (r"vr_moss_fire_info: (\d+) burns kept, (\d+) strands burnt \(sum ([0-9a-f]+)\), (\d+) alight now, "
+           r"the front ([0-9.]+) s from the first to the last")
+WEBS_RX = r"vr_amb_webs_fire_info: (\d+) webs burnt \(sum ([0-9a-f]+)\), (\d+) alight now"
+MOSS_LEDGE = (-238.0, -576.0, 185.0)  # (vrstart's mossy ledge: the cost runs' place, review/burncost/bench.sh)
+MOSS_BLAST = (-266.0, -548.0, 205.0)  # (under its strands: vr_moss_near's nearest hangs at -266 -548, z 227 to 208)
+WEB_BLAST = (-220.0, -232.0, 150.0)  # (a beam gap's web 42 across at -220 -232 155)
+
+
+def mossfire(s):
+    """burncost (2026-12-13): burning moss and cobwebs are each machine's own, as the grass (nothing is sent: a client
+    burns what the explosions it is told of burn; the front's waits are made from places). So the same explosion must
+    burn the same strands and the same webs, from the same points, on every machine: A (headset) and B (flat) on
+    vrstart's mossy ledge, an explosion from the world under the moss, then one at a web (vr_physics_blast), the fire
+    made long (vr_grass_burn_time 20: the moss's and the webs' time too) so both are read while it burns.
+    vr_moss_fire_info, vr_amb_webs_fire_info: the count and the sum of the places, shares and touched points."""
+    srv, a, b, ea, eb = join(s, flat="B", level="vrstart")
+    put_at(srv, a, ea, MOSS_LEDGE, 135)
+    put_at(srv, b, eb, (MOSS_LEDGE[0] + 40.0, MOSS_LEDGE[1] - 40.0, MOSS_LEDGE[2]), 135)
+    for inst in (a, b):
+        inst.cmd("god; vr_burnfx_glow 1; vr_grass_burn_time 20; vr_grass_burn_spread 130; vr_moss 2; vr_amb_webs 2")
+
+    def moss(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_moss_fire_info")
+        _, line = inst.wait(MOSS_RX, 20, since, what)
+        m = re.search(MOSS_RX, line)
+        return {"burns": int(m.group(1)), "burnt": int(m.group(2)), "sum": m.group(3), "alight": int(m.group(4)),
+                "span": float(m.group(5))}
+
+    def webs(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_amb_webs_fire_info")
+        _, line = inst.wait(WEBS_RX, 20, since, what)
+        m = re.search(WEBS_RX, line)
+        return {"burnt": int(m.group(1)), "sum": m.group(2), "alight": int(m.group(3))}
+
+    # (the map's own flames have burnt what hangs over them by now, the same on both: read until two reads agree)
+    was = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):  # (a definite end: 40 reads)
+            now = moss(inst, "%s's moss before" % inst.name)
+            if was[k] is not None and now["burnt"] == was[k]["burnt"]:
+                break
+            was[k] = now
+    wasw = [webs(x, "%s's webs before" % x.name) for x in (a, b)]
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % MOSS_BLAST)
+    got = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):
+            got[k] = moss(inst, "%s's moss after the blast" % inst.name)
+            if got[k]["burnt"] > was[k]["burnt"]:
+                break
+    ga, gb = got
+    print("  moss A: %s (before %s)" % (ga, was[0]))
+    print("  moss B: %s (before %s)" % (gb, was[1]))
+    s.metric("mossfire_strands", ga["burnt"] - was[0]["burnt"])
+    s.check("the explosion burns the moss on both machines (20 strands or more each)",
+            ga["burnt"] - was[0]["burnt"] >= 20 and gb["burnt"] - was[1]["burnt"] >= 20,
+            "A %d strands more (%d), B %d more (%d)" % (ga["burnt"] - was[0]["burnt"], ga["burnt"],
+                                                         gb["burnt"] - was[1]["burnt"], gb["burnt"]))
+    s.check("the same strands, burnt as much, touched at the same points on both (count and sum)",
+            ga["burnt"] == gb["burnt"] and ga["sum"] == gb["sum"],
+            "A %d strands, sum %s; B %d, sum %s" % (ga["burnt"], ga["sum"], gb["burnt"], gb["sum"]))
+    s.check("the fire's front takes as long across them on both, and they are alight on both",
+            abs(ga["span"] - gb["span"]) <= 0.02 and ga["alight"] > 0 and gb["alight"] > 0,
+            "A front %.2f s, %d alight; B front %.2f s, %d alight" % (ga["span"], ga["alight"], gb["span"], gb["alight"]))
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % WEB_BLAST)
+    gotw = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):
+            gotw[k] = webs(inst, "%s's webs after the blast" % inst.name)
+            if gotw[k]["burnt"] > wasw[k]["burnt"]:
+                break
+    wa, wb = gotw
+    print("  webs A: %s (before %s)" % (wa, wasw[0]))
+    print("  webs B: %s (before %s)" % (wb, wasw[1]))
+    s.metric("mossfire_webs", wa["burnt"] - wasw[0]["burnt"])
+    s.check("the explosion at a web sets it on fire on both machines",
+            wa["burnt"] > wasw[0]["burnt"] and wb["burnt"] > wasw[1]["burnt"],
+            "A %d webs (%d before), B %d (%d before)" % (wa["burnt"], wasw[0]["burnt"], wb["burnt"], wasw[1]["burnt"]))
+    s.check("the same webs, their fires begun at the same points on both (count and sum)",
+            wa["burnt"] == wb["burnt"] and wa["sum"] == wb["sum"],
+            "A %d webs, sum %s; B %d, sum %s" % (wa["burnt"], wa["sum"], wb["burnt"], wb["sum"]))
+
+
 FIRE_RX = (r"vr_grass_fire_info: (\d+) blasts caught (\d+) cells \(sum ([0-9a-f]+)\), (\d+) alight now "
            r"\((\d+) wait for the front\), (\d+) cells burnt")
 
@@ -14022,6 +14107,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide_grass(s)
         elif test == "mp_grassfire":
             grassfire(s)
+        elif test == "mp_mossfire":
+            mossfire(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -14229,6 +14316,7 @@ SUITE = [
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
     ("mp_grassfire", ()),
+    ("mp_mossfire", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),

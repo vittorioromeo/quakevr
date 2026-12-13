@@ -20,6 +20,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include "vr_burnfx.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::ambmoss
@@ -45,6 +46,8 @@ void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* f
 // takes: its root and length (false: none); and how burnt the strand at `root` is (0..1).
 [[nodiscard]] bool  pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& root, float& length);
 [[nodiscard]] float strandBurn(const glm::vec3& root);
+// burncost: seat `seat`'s view's last draw (vr_burnfx.hpp SeatDraw).
+[[nodiscard]] burnfx::SeatDraw seatDraw(int seat);
 
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);

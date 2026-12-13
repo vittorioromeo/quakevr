@@ -2473,7 +2473,10 @@ void drawScene(const SceneDraw& d)
 extern "C" void VR_DrawSceneTranslucent()
 {
     using namespace qvr;
-    ambwebs::drawTranslucent(); // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
+    {
+        QVR_PROFILE("cobwebs frame"); // (burncost: the profile's "cobwebs" row: the webs' vertices made, their draw)
+        ambwebs::drawTranslucent();   // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
+    }
     particles::SceneDraw d;
     {
         QVR_GPU_PROFILE("vr particles");
