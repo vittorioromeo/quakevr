@@ -10575,3 +10575,21 @@ the build.** What was found by reading and is ready to apply, untried:
   `vr_foegrab_raggrab_hold` halved tells the hold's pull from the shove's.
 - review/foeshove/shove_grunt.png and shove_knight.png (foeshove3's, 2.1 MB each, in this branch's commits) are over
   the pictures' limit; smaller copies want making before or at shipping (scratch/foeshove5_small.py).
+
+**The last merge (origin/next cd610abccd), the own tests again** (scratch/foeshove5_last.sh; each line as printed):
+
+```
+raggrab: 47 passed, 0 failed
+(raggrab_test shove still pull shovetopple shoveyank knight slip leg1 leg2 lift yank)
+mp foeshove run 1: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 2: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 3: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 4: mp_foeshove: 12 passed, 0 failed (logs: 
+agrunt_21 PASS 7 0
+agrunt_74 PASS 1 0
+tunables_test: 39 passed, 0 failed
+tunables_test: 20 passed, 0 failed
+tunables_test: 3 passed, 0 failed
+tunables_test: 15 passed, 0 failed (stages)
+relcheck: passed (55s: release-check 30s/712 compiles; release-check-tests 25s/712 compiles; QVR_RELEASE, one game file a compile)
+```
