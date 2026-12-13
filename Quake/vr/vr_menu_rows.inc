@@ -11498,6 +11498,10 @@ QVR_CYCLE(vr_coop_markers_icons,
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
 QVR_SLIDER_BYNAME(bgmvolume, "Music Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The music's volume.")
+QVR_TOGGLE_BYNAME(snd_muteonfocusloss,
+                  "Mute Sound When Not Focused",
+                  "On (the default): the game falls silent while another program's window has the focus. Off: its "
+                  "sounds and music play on behind the other window. In VR the sound always plays on.")
 
 // vr_menu_settings.inc: pageVrsScaling
 QVR_SLIDER(vr_render_scale,
@@ -14290,6 +14294,16 @@ QVR_CYCLE(vr_climb_debug,
           {1.f, "Holds"},
           {2.f, "Every Frame"},
           {3.f, "And Shoulders"})
+QVR_CYCLE(vr_climb_debug_drawn,
+          "Climbing Hands in the Level",
+          "After each climb or mantle, a console line a hand: how deep its drawn fist, the weapon in it and its forearm went into the level, "
+          "the drawn hand's largest jump in a frame, and how soon it was back at your own hand (climbdrawn: ...). "
+          "Hands as Before: the same with the hands and weapons no longer rested on the ledge's top while mantling (to compare).",
+          {0.f, "Off"},
+          {1.f, "Each Climb"},
+          {2.f, "Every Frame"},
+          {3.f, "Each Climb, Hands as Before"},
+          {4.f, "Every Frame, Hands as Before"})
 QVR_CYCLE(vr_debug_hands,
           "Hands",
           "Each hand's state: the grip, its weapon, what it carries, the force grab, the flashlight, the hotspot, and "
@@ -17027,11 +17041,14 @@ QVR_TOGGLE(vr_debug_walkmove,
 QVR_CYCLE(vr_debug_sound_log,
           "Log Sounds",
           "Prints each sound the server starts: its entity, channel, sample and volume, and a dropped one's reason "
-          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
-          "a report of a weapon or a monster that makes no sound.",
+          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. Heard "
+          "Too: also each sound this game starts at your ears, its own included (grass, fires, footsteps), with its "
+          "place and loudness. For a report of a weapon or a monster that makes no sound, or of a sound that should "
+          "not be there.",
           {0.f, "Off"},
           {1.f, "All"},
-          {2.f, "Not Yours"})
+          {2.f, "Not Yours"},
+          {3.f, "Heard Too"})
 QVR_CYCLE(vr_debug_headvel,
           "Headbutt Lunge",
           "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "

@@ -216,6 +216,8 @@ Tests:
              shoot_lag: the same with B 150 ms behind each way, give or take 20 (--jitter N: N; mpjitter: the sounds
              of a datagram overtaken on the way still played).
     smoke    (mpfast) the ship-time subset, under a minute: netsafe, coop, shoot, shoot_lag (SMOKE).
+    doorloop (doorloop, not in the suite) a remote client with his sound on: loops started and ended in bursts, and the
+             yard's door taken off while it opens: he plays no loop after (vr_snd_loops client).
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
              teleport, held, ground, campaign, campaign_listen, campfollow, mapcheck, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
              rules, cosmetics, flatbody, loss, predict, predictclimb, lagcomp, cmdguard, disarm, voice, voice with B 50 ms (30 ms
@@ -2591,6 +2593,70 @@ GRASS_LANE = (619.0, -1206.0, -127.0)  # (the lane's start, a player's origin)
 GRASS_B = (571.0, -1206.0, -127.0)
 GRASS_CROUCH = 64.0  # units B runs west of GRASS_B before his crouch
 WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; path points crushed as it ended (\d+) of (\d+), 1 s later still bent 0\.25\+: (\d+) \(slide (\S+) s\)"
+
+
+FIRE_RX = (r"vr_grass_fire_info: (\d+) blasts caught (\d+) cells \(sum ([0-9a-f]+)\), (\d+) alight now "
+           r"\((\d+) wait for the front\), (\d+) cells burnt")
+
+
+def grassfire(s):
+    """grassfire (2026-12-13): burning grass is each machine's own (nothing is sent: a client burns what the explosions
+    it is told of burn), and its fire now crosses the burnt circle cell by cell. So the same explosion must set the same
+    cells alight at the same moments on every machine: A (headset) and B (flat) on e1m3's grassy lane, an explosion from
+    the world between them (vr_physics_blast), the fire made long (vr_grass_burn_time 20 on both) so both are read
+    while it burns. vr_grass_fire_info: the cells caught and the sum of their places and waits."""
+    srv, a, b, ea, eb = join(s, flat="B", level="e1m3")
+    put_at(srv, a, ea, GRASS_LANE, 180)
+    put_at(srv, b, eb, GRASS_B, 180)
+    for inst in (a, b):
+        inst.cmd("god; vr_burnfx_glow 1; vr_grass_burn_time 20; vr_grass_burn_spread 130")
+
+    def info(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_grass_fire_info")
+        _, line = inst.wait(FIRE_RX, 20, since, what)
+        m = re.search(FIRE_RX, line)
+        return {"blasts": int(m.group(1)), "cells": int(m.group(2)), "sum": m.group(3), "alight": int(m.group(4)),
+                "waiting": int(m.group(5)), "burnt": int(m.group(6))}
+
+    was = [info(x, "%s's fires before" % x.name) for x in (a, b)]
+    # (a rocket's on the floor: 8 over it, 100 units west of B, on the lane)
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % (GRASS_B[0] - 100.0, GRASS_B[1], GRASS_B[2] - 16.0))
+    got = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):  # (a definite end: 40 reads)
+            got[k] = info(inst, "%s's fires after the blast" % inst.name)
+            if got[k]["blasts"] > was[k]["blasts"]:
+                break
+    ga, gb = got
+    print("  A: %s" % ga)
+    print("  B: %s" % gb)
+    s.metric("grassfire_cells", ga["cells"])
+    s.check("the explosion burns the grass on both machines (one blast each, 20 cells or more)",
+            ga["blasts"] == was[0]["blasts"] + 1 and gb["blasts"] == was[1]["blasts"] + 1 and ga["cells"] >= 20,
+            "A %d blasts, %d cells; B %d blasts, %d cells" % (ga["blasts"], ga["cells"], gb["blasts"], gb["cells"]))
+    s.check("the same cells catch at the same moments after it on both (cells and the sum of their waits)",
+            ga["cells"] == gb["cells"] and ga["sum"] == gb["sum"] and ga["burnt"] == gb["burnt"],
+            "A %d cells sum %s, %d burnt; B %d cells sum %s, %d burnt"
+            % (ga["cells"], ga["sum"], ga["burnt"], gb["cells"], gb["sum"], gb["burnt"]))
+    s.check("both burn at the same time (every caught cell alight on both while the fire lasts)",
+            ga["alight"] == ga["cells"] and gb["alight"] == gb["cells"],
+            "A %d alight (%d wait for the front), B %d alight (%d wait)"
+            % (ga["alight"], ga["waiting"], gb["alight"], gb["waiting"]))
+    # the fire made short again: out on both, the burn left the same
+    for inst in (a, b):
+        inst.cmd("vr_grass_burn_time 0.2")
+    out = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(60):
+            out[k] = info(inst, "%s's fire going out" % inst.name)
+            if out[k]["alight"] == 0:
+                break
+    s.check("the fire goes out on both, the same grass left burnt",
+            out[0]["alight"] == 0 and out[1]["alight"] == 0 and out[0]["burnt"] == out[1]["burnt"] == ga["burnt"],
+            "A %d alight, %d burnt; B %d alight, %d burnt" % (out[0]["alight"], out[0]["burnt"], out[1]["alight"], out[1]["burnt"]))
+    for inst in (a, b):
+        inst.cmd("vr_grass_burn_time 3.2")
 
 
 def slide_grass(s):
@@ -13763,6 +13829,58 @@ def syncaudit(s, flat):
         f.write("\n".join(rows_out + ["bot    A draws round it: %s" % (seen_bot or "-")]) + "\n")
 
 
+def doorloop(s):
+    """(doorloop, not in the suite) A remote client hears no loop after its end. A listens on the destruction yard, B is
+    a remote client with his sound on (SDL's dummy driver). Loops started and ended in bursts on both players (three
+    taps each in one server frame, eight frames running: `vr_snd_loops load ... send`): B ends with none. Then A walks
+    up to the wooden double door and it is taken off while it opens: B, who played its motor's loop, plays none after."""
+    s.client_sound = True
+
+    def loops(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_snd_loops client")
+        _, line = inst.wait(r"vr_snd_loops: this client plays \d+ loops", 10, since, what)
+        return int(line.split("plays ")[1].split()[0]), line.strip()
+
+    srv, a, b, ea, eb = join(s, listen=True, level="vrdestruct",
+                             srv_first="vr_geomod 1; vr_geomod_explosions 1; vr_geomod_doors 1; vr_debug_sound_log 1",
+                             first=lambda srv_, a_, ea_: a_.cmd("god; setpos 250 300 30 0 0 0"))
+    b.cmd("god; setpos 250 240 30 0 0 0")
+    # (the yard's door opens once by itself as the map starts: shut again by now or soon; its stop's sound said twice)
+    a.quiet(r"sndlog: .* door chan 2 ", 3.5, 40, "the door at rest")
+    n0, l0 = loops(b, "B's loops before")
+    s.check("B plays no loop before", n0 == 0, l0)
+    for i in range(8):
+        since = a.mark()
+        a.cmd("vr_snd_loops load burst%d 2 3 send" % i)
+        a.wait(r"sndloops burst%d: " % i, 10, since, "the burst %d" % i)
+    a.cmd("vr_snd_loops end mp_doorloop_bursts")
+    _, v = a.wait(r"mp_doorloop_bursts: \d+ passed, \d+ failed", 10, what="the bursts' verdict")
+    s.check("eight bursts of loops started and ended (2 players, 3 taps a frame) fit the reliable stream", ", 0 failed" in v, v.strip())
+    time.sleep(1.0 * s.time_scale)
+    n1, l1 = loops(b, "B's loops after the bursts")
+    s.check("B plays no loop after the bursts", n1 == 0, l1)
+
+    since = a.mark()
+    a.cmd("vr_geomoddoors_test loopuse *3")
+    a.wait(r"sndlog: .* door chan 2 doors/hydro1\.wav", 10, since, "the door opening")
+    nb, lb = loops(b, "B's loops as the door opens")
+    since = a.mark()
+    a.cmd("vr_geomoddoors_test loopbreak command 0 opening")
+    _, v = a.wait(r"geomoddoors_loopbreak: \d+ passed, \d+ failed", 10, since, "the door broken")
+    s.check("the door was taken off while it opened", ", 0 failed" in v, v.strip())
+    s.check("B played the door's loop as it opened", nb >= 1 and "hydro1" in lb, lb)
+    time.sleep(1.0 * s.time_scale)
+    n2, l2 = loops(b, "B's loops after the break")
+    s.check("B plays no loop after the door broke", n2 == 0, l2)
+    na, la = loops(a, "A's loops after the break")
+    s.check("the host plays none either", na == 0, la)
+    since = a.mark()
+    a.cmd("vr_snd_loops check mp_after 0; vr_snd_loops end mp_doorloop_server")
+    _, v = a.wait(r"mp_doorloop_server: \d+ passed, \d+ failed", 10, since, "the server's account")
+    s.check("the server counts no loop", ", 0 failed" in v, v.strip())
+
+
 def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     # (testspeed) the games start without the hub (mp_harness: -nostartmap; its clients select Quake's campaign as the
     # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since).
@@ -13776,7 +13894,9 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     s.server_extra = args.server_set.split() if args.server_set else []  # (B13c: e.g. "+vr_net_sendhz 36")
     failure = None
     try:
-        if test == "mp_bandwidth":
+        if test == "mp_doorloop":
+            doorloop(s)
+        elif test == "mp_bandwidth":
             bandwidth(s)
         elif test == "mp_armed":
             armed(s)
@@ -13884,6 +14004,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide(s, flat=False)
         elif test == "mp_slide_grass":
             slide_grass(s)
+        elif test == "mp_grassfire":
+            grassfire(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -14090,6 +14212,7 @@ SUITE = [
     ("mp_sync", ()),
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
+    ("mp_grassfire", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),
@@ -14166,7 +14289,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14240,7 +14363,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+    elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

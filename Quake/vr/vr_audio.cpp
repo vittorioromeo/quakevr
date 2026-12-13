@@ -2410,6 +2410,25 @@ extern "C" void VR_SndStarted(channel_t* ch)
         ch->leftvol       = static_cast<int>(static_cast<float>(ch->leftvol) * boost); // (spatialized already)
         ch->rightvol      = static_cast<int>(static_cast<float>(ch->rightvol) * boost);
     }
+    // Debug > Tests > Log Sounds, "Heard Too" (vr_debug_sound_log 3): each sound this client starts and hears, its own
+    // (grass, fires, footsteps: never the server's) with the server's: what plays where, how loud at the ear.
+    if (ch->sfx && vr_debug_sound_log.value >= 3.f)
+    {
+        const glm::vec3 from{ch->origin[0] - listener_origin[0],
+                             ch->origin[1] - listener_origin[1],
+                             ch->origin[2] - listener_origin[2]};
+        Con_Printf("heardlog: t %.3f ent %d chan %d %s vol %.2f pitch %.2f, %.0f units off (reach %.0f), at the ear %d %d\n",
+                   cl.time,
+                   ch->entnum,
+                   ch->entchannel,
+                   ch->sfx->name,
+                   ch->master_vol / 255.0,
+                   S_CHANPITCH(ch),
+                   glm::length(from),
+                   ch->dist_mult > 0.f ? 1.f / ch->dist_mult : 0.f,
+                   ch->leftvol,
+                   ch->rightvol);
+    }
     if (!live)
     {
         return;

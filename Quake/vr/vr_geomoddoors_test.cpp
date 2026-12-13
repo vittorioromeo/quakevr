@@ -19,6 +19,10 @@
 //   fade    -- (once "debris gone") the debris faded and removed.
 //   sound / soundoff / soundcheck -- the door *5 opened (its movement's sound playing), blown off while it moves: its
 //              sound stops (svc_stopsound) and stays stopped.
+//   loopuse <model> [away] / loopbreak <how> <leaf> <opening|closing> / loopcheck / loopchannels -- (any map, the sound
+//              on: Misc/quakevr/doorloop_test.sh) the player walks up to a door, it is broken while it opens or
+//              shuts (a rocket, a blast, the command), and this client's channels play nothing of it after; a loop
+//              on any of the client's dynamic channels stops with S_StopSound.
 //   frame   -- the door *38's frame carved: its top first (under vr_geomod_door_frame: it stays), then its sides (over:
 //              it falls out at the frame check, in pieces, its counter of fell 1).
 //   loaded  -- after save and load: the first double door and *38 still off (no solid entity draws their models), as
@@ -238,6 +242,104 @@ void blastAt(const glm::vec3& at, float damage, edict_t* pl)
     return false;
 }
 
+// The looping sounds (a sample with a cue point) the client plays on entity `num`.
+[[nodiscard]] int loopsOn(int num)
+{
+    int loops = 0;
+    for (int i = 0; i < total_channels && i < MAX_CHANNELS; i++)
+    {
+        if (snd_channels[i].sfx && snd_channels[i].entnum == num)
+        {
+            const sfxcache_t* const sc = S_LoadSound(snd_channels[i].sfx);
+            loops += sc && sc->loopstart >= 0 ? 1 : 0;
+        }
+    }
+    return loops;
+}
+
+// The player stood `away` units before door `g`'s open face, at its middle: 32 is inside its touch field (it opens as
+// for a player walking up, in the server's frame: a sound started from a console command is lost, the frame's
+// broadcast is cleared before the world runs), 150 is outside (it shuts again after its wait).
+void standBefore(const Group& g, edict_t* pl, float away)
+{
+    const glm::vec3 spot = blastSpot(g), mid = (g.lo + g.hi) * 0.5f;
+    glm::vec3       at = spot;
+    at[g.thin] += spot[g.thin] < mid[g.thin] ? 8.f - away : away - 8.f;
+    at.z = g.lo.z + 25.f;
+    geom::store(at, pl->v.origin);
+    VectorCopy(vec3_origin, pl->v.velocity);
+    SV_LinkEdict(pl, false);
+}
+
+// doorloop: vr_geomoddoors_test loopbreak <how> <leaf> <opening|closing>: the door loopuse opened broken while it moves
+// that way, by a blast before leaf <leaf> (how "blast": a rocket's or a grenade's, T_RadiusDamage's), a real rocket
+// flown into it ("rocket": it bursts a frame or two later) or the command ("command"). Before it: it moves that way,
+// and this client plays its movement's sound on each leaf (the sound on).
+void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>& gs, edict_t* pl)
+{
+    const char* const how     = Cmd_Argc() > 2 ? Cmd_Argv(2) : "blast";
+    const int         leaf    = Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 0;
+    const bool        closing = Cmd_Argc() > 4 && !strcmp(Cmd_Argv(4), "closing");
+    const Group*      g       = nullptr;
+    for (const Group& x : gs)
+    {
+        g = x.master == carry.soundDoor ? &x : g;
+    }
+    t.check(g && leaf >= 0 && leaf < g->count, name, "the door loopuse opened stands");
+    if (!g || leaf < 0 || leaf >= g->count)
+    {
+        return;
+    }
+    int moving = 0, heard = 0;
+    for (int i = 0; i < g->count; i++)
+    {
+        edict_t* const  e    = EDICT_NUM(g->pieces[i]);
+        const int       ofs  = progs::fields().pos2;
+        const glm::vec3 open = ofs >= 0 ? progs::fieldVec(e, ofs) : glm::vec3{0.f};
+        const float     to   = glm::dot(geom::vec(e->v.velocity), open - geom::vec(e->v.origin));
+        moving += glm::length(geom::vec(e->v.velocity)) > 0.f && (to > 0.f) != closing ? 1 : 0;
+        heard += loopsOn(g->pieces[i]) > 0 ? 1 : 0;
+    }
+    Con_Printf("geomoddoors: %s: %d of %d leaves %s, this client plays a loop on %d (sound %s)\n",
+               how,
+               moving,
+               g->count,
+               closing ? "closing" : "opening",
+               heard,
+               shm ? "on" : "off");
+    t.check(moving == g->count, name, closing ? "every leaf is closing" : "every leaf is opening");
+    t.check(!shm || heard == g->count, name, "this client plays each leaf's movement's loop");
+    // (before what of the leaf still shows in its doorway: the rest is in the wall, behind it for a blast)
+    const edict_t* e    = EDICT_NUM(g->pieces[leaf]);
+    const int      wide = 1 - g->thin;
+    glm::vec3      spot = blastSpot(*g), mid = (g->lo + g->hi) * 0.5f;
+    glm::vec3      out{0.f};
+    out[g->thin]       = spot[g->thin] < mid[g->thin] ? -1.f : 1.f;
+    spot[wide]         = (za::max(e->v.absmin[wide], g->lo[wide]) + za::min(e->v.absmax[wide], g->hi[wide])) * 0.5f;
+    const int silenced = stats().silenced;
+    if (!strcmp(how, "command"))
+    {
+        t.check(detach(g->master, spot, 1.f, Why::Command, pl), name, "taken off by the command");
+    }
+    else if (!strcmp(how, "rocket"))
+    {
+        edict_t* r = geomodx::fireMissile(pl, "W_FireRocket");
+        t.check(r != nullptr, name, "a rocket fired");
+        if (r)
+        {
+            geom::store(spot + out * 24.f, r->v.origin);
+            geom::store(-out * 1000.f, r->v.velocity);
+            SV_LinkEdict(r, false);
+        }
+        return;
+    }
+    else
+    {
+        blastAt(spot, 500.f, pl);
+    }
+    t.check(stats().silenced == silenced + g->count, name, "the server stopped each leaf's sounds");
+}
+
 [[nodiscard]] edict_t* solidOf(int depth)
 {
     for (edict_t* e : bitsOf(0, depth).all)
@@ -455,12 +557,14 @@ QVR_DEBUG_CMD void test_f()
     // (any map: keyreal; adbreak and the phases after it, on an Arcane Dimensions map under -game ad -game quakevr)
     const bool anyMap = !strcmp(phase, "keyreal") || !strcmp(phase, "adbreak") || !strcmp(phase, "rest") ||
                         !strcmp(phase, "block") || !strcmp(phase, "rebreak") || !strcmp(phase, "fade") ||
-                        !strcmp(phase, "count") || !strcmp(phase, "loaded") || !strcmp(phase, "bitsound");
+                        !strcmp(phase, "count") || !strcmp(phase, "loaded") || !strcmp(phase, "bitsound") ||
+                        !strncmp(phase, "loop", 4);
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
             "vr_geomoddoors_test before|key|blast|rest|block|rocketbit|rocketbitcheck|rebreak|fade|sound|soundoff|"
-            "soundcheck|frame|loaded|rocket|rocketcheck|keyreal|adbreak <model>|count: a game you host on e1m1 (keyreal, adbreak, "
+            "soundcheck|frame|loaded|rocket|rocketcheck|keyreal|adbreak <model>|count|loopuse <model> [away]|loopbreak "
+            "<rocket|blast|command> <leaf> <opening|closing>|loopcheck|loopchannels: a game you host on e1m1 (the loop phases, keyreal, adbreak, "
             "rest, block, rebreak, fade, count, loaded: any map), vr_geomod 1\n");
         t.check(false, name, "not hosting e1m1");
         t.verdict(name);
@@ -668,6 +772,82 @@ QVR_DEBUG_CMD void test_f()
             quiet = quiet && !playing(carry.pieces[i]);
         }
         t.check(quiet, name, "its sound stays stopped");
+    }
+    else if (!strcmp(phase, "loopuse"))
+    {
+        // doorloop: vr_geomoddoors_test loopuse <model> [away]: the player walks up to that door (it opens), or stands
+        // `away` units before it (150: it shuts again after its wait).
+        const Group* g = groupOf(gs, Cmd_Argc() > 2 ? Cmd_Argv(2) : "");
+        t.check(g && g->stay == Stay::No, name, "the door stands and can come off");
+        carry.soundDoor = carry.pieceCount = 0;
+        if (g)
+        {
+            standBefore(*g, pl, Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : 32.f);
+            carry.soundDoor  = g->master;
+            carry.pieceCount = g->count;
+            for (int i = 0; i < g->count; i++)
+            {
+                carry.pieces[i] = g->pieces[i];
+            }
+        }
+    }
+    else if (!strcmp(phase, "loopbreak"))
+    {
+        loopBreakPhase(t, name, gs, pl);
+    }
+    else if (!strcmp(phase, "loopcheck"))
+    {
+        // ... and after: no door stands there, each leaf inert and silent on this client, whatever it played.
+        bool off = carry.pieceCount > 0;
+        for (const Group& g : gs)
+        {
+            off = off && g.master != carry.soundDoor;
+        }
+        t.check(off, name, "the door is off its hinges");
+        int loops = 0, sounds = 0;
+        for (int i = 0; i < carry.pieceCount; i++)
+        {
+            loops += loopsOn(carry.pieces[i]);
+            sounds += playing(carry.pieces[i]) ? 1 : 0;
+        }
+        Con_Printf("geomoddoors: after the break this client plays %d loops, %d sounds on its leaves\n", loops, sounds);
+        t.check(loops == 0, name, "this client plays no loop on its leaves");
+        t.check(sounds == 0, name, "nor any other sound of theirs");
+    }
+    else if (!strcmp(phase, "loopchannels"))
+    {
+        // doorloop: a loop started on every dynamic channel of this client, each stopped as svc_stopsound stops it:
+        // none plays on (S_StopSound never looked at the last four: a door's loop that had landed there went on).
+        sfx_t* const            sfx = S_PrecacheSound("doors/hydro1.wav");
+        const sfxcache_t* const sc  = sfx ? S_LoadSound(sfx) : nullptr;
+        t.check(!shm || (sc && sc->loopstart >= 0), name, "doors/hydro1.wav loops");
+        if (shm && sc && sc->loopstart >= 0)
+        {
+            constexpr int base = 20000; // (entity numbers no map reaches)
+            for (int i = 0; i < MAX_DYNAMIC_CHANNELS; i++)
+            {
+                S_StartSound(base + i, 2, sfx, pl->v.origin, 1.f, 1.f);
+            }
+            int started = 0, last = 0, left = 0;
+            for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+            {
+                const bool mine = snd_channels[i].sfx == sfx && snd_channels[i].entnum >= base;
+                started += mine ? 1 : 0;
+                last += mine && i >= MAX_DYNAMIC_CHANNELS ? 1 : 0;
+            }
+            for (int i = 0; i < MAX_DYNAMIC_CHANNELS; i++)
+            {
+                S_StopSound(base + i, 2);
+                left += loopsOn(base + i);
+            }
+            Con_Printf("geomoddoors: %d loops started (%d on the last %d channels), %d left after their stops\n",
+                       started,
+                       last,
+                       NUM_AMBIENTS,
+                       left);
+            t.check(started >= MAX_DYNAMIC_CHANNELS - 8 && last > 0, name, "a loop on the dynamic channels, the last ones too");
+            t.check(left == 0, name, "none plays on after its stop");
+        }
     }
     else if (!strcmp(phase, "frame"))
     {

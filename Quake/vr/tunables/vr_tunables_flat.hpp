@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f61344ae8b17dd13")
+#pragma detect_mismatch("qvr_tunables_table", "cc00750f0c8f749e")
 #endif
 
 namespace qvr
@@ -1035,7 +1035,7 @@ inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0", tunab
 inline constexpr Tunable vr_flat_hdr_gamma{"vr_flat_hdr_gamma", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3751]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3755]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1890];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1891];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1892];
@@ -2052,10 +2052,10 @@ inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3200];
 inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3201];
 inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3202];
 inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3203];
-inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3638];
-inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3641];
-inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3642];
-inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3643];
+inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3640];
+inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3643];
+inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3644];
+inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3645];
 #endif
 
 } // namespace qvr

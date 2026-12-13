@@ -13,6 +13,7 @@
 #include "vr_agpose_shared.h"
 
 #include <glm/vec3.hpp>
+#include <glm/ext/quaternion_float.hpp>
 
 namespace qvr::agpose
 {
@@ -436,7 +437,25 @@ void guardUnfold(int code, Key& k);
 // Whether one-handed class code `code` has a key of its own (an archived key, a shipped row of its kind's chain);
 // false: it reads the Melee key.
 [[nodiscard]] bool hasOwnKey(int code);
-[[nodiscard]] Key  value(int code);
+// Whether key `code` is one he changed in his config and that has not shipped yet (rigcopy: the Copy Pose window
+// marks them amber and keeps them unless asked): an archived key that is not the shipped row of that very code. A
+// shipped key is not his to keep: every row would be, and a copy would skip nearly every target.
+[[nodiscard]] bool tuned(int code);
+// Whether key `code` has a shipped row of that very code (not one read from elsewhere: another kind's rows fitted, a
+// gun category's rifle key, the Melee key under Sword, Axe and Hammer). The Copy Pose window marks them quietly: a
+// copy replaces them (one undo step brings them back).
+[[nodiscard]] bool shippedOwn(int code);
+// Key `k` of code `code`, made for kind `from`, by the old fit of kind `to` (Copy to the other kind's: its places
+// scaled by the kinds' fit, the rest as it is): the Copy Pose window's start for a copy between humanoids and the
+// measure it is held against.
+[[nodiscard]] Key fitted(const Key& k, int code, int from, int to);
+// Key `k` with left and right swapped (the hands' places and turns, the elbows' poles, the torso's yaw and roll
+// mirrored in the body's middle plane; the off hand's grip offset, its mode and the key's time as they are).
+[[nodiscard]] Key mirrored(const Key& k);
+// A key's turn (a rotation vector: its axis, its length in degrees) as a rotation, and back (the shorter way round).
+[[nodiscard]] glm::quat turnRotation(const glm::vec3& turn);
+[[nodiscard]] glm::vec3 turnOf(const glm::quat& rotation);
+[[nodiscard]] Key       value(int code);
 // Key `code` as shipped (the archived change and the preview left out; rigqol: the Rig Studio's ghost).
 [[nodiscard]] Key shippedValue(int code);
 
