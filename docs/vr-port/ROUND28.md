@@ -8452,3 +8452,86 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
+
+## rigsolve: the off hand's key never ahead of the hand; a far-off grip offset named, with its Reset (branch agent/rigsolve, 2026-12-13)
+
+brief_rigposes2.md "rigsolve" (s3 of brief_rigposes.md). His words: enforcer, Sprayer, Run: "left hand out of reach",
+"no matter how hard I try the enforcer IK doesn't allow me to position it in the place that I want"; later "the
+off-hand offsets had very weird values, now it works" (119020: Left Grip Place 25.87 -1.55 -4, Turn -20.4 65 -30.8).
+
+- **How such values arise (reproduced, `vr_rigstudio_test_solve`).** A drag of the off hand's grip handle (Pose Keys,
+  "left hand: grip offset"; `posestudio::poseDrag`, PGripL) moved the key by the handle's move from where the hand was
+  DRAWN. A hand held back by its arm's reach (slid back along the gun, `agarms` `slid`) stays put, the handle snaps
+  back to it, and the key keeps the whole drag: three drags of 2 units against the reach took the key from 14 to 20
+  forward, the hand unmoved (slid 3.95 -> 9.95). Far enough and the hand lets go of the gun, its handle is gone, and
+  the Problems row says "out of reach" or "lets go (by design)": the trap he was in. The weapon's own drag never had
+  this (it moves the key from its target, not from where it was drawn). The other suspects were looked at and are not
+  it: Auto-Fix moves a grip back by its measured slide (towards reach, at most 6 rounds, put back when too big); Copy
+  Pose copies the two parts as they are; the fallbacks (`shippedOf`, `fitKey`) and old text (parts missing read as
+  zero) add nothing. Typed values in Pose Studio Data are his own.
+- **The fix.** A drag of the off hand begins with the key that puts its goal on the hand as drawn, and ends there
+  (`vr_posestudio.cpp` `gripAsDrawn`, `offTrack`, `offSettle`; `agarms::Placed::grip2Goal`, the grip frame asked before
+  the slide): what the reach held back is taken off the key and a line says so ("held N back by its arm's reach: its
+  grip offset kept where the hand is (Data: IK Stretch gives the arm more)"). A drag that would make the hand let go
+  keeps the last key it held with. The free off hand's place (Left Place) likewise, by its reach. Both studios (the VR
+  grab goes through the same code). Auto-Fix's own moves are unchanged (`deskBegin(..., asDrawn false)`). A hand in
+  reach: nothing changes (a drag of 2 back moves the key 2.00 back).
+- **Problems: the cause named.** New issue "off-hand offset far off" (`IssueFar`): the keys' grip offset as laid is
+  longer than `vr_rigqol_far_grip` (5.5 u) and the off hand is off its grip or out of reach. It replaces the left
+  hand's "hand out of reach" and the "lets go (by design)" row; always big. The row ends ": Reset" and has a **Reset**
+  button when the key's own offset is the far one (zeroes Left Grip Place and Turn, one undo step; `resetFarGrip`),
+  else "(its stance's key: Carry's or Aim's)". By the place alone: his keys hold with grip turns of 115 to 160
+  degrees, so a large turn proves nothing. Not Auto-Fix's (the hand has let go). The VR Problems page shows the same
+  text (`keyProblems`); it has no Reset.
+- **Use grip N.** A row whose off hand is slid back, off its grip or out of reach while another two-handed hotspot of
+  its weapon is within 0.9 of its arm (as it may stretch) from the shoulder gets **Use grip N**: Go, then the pick for
+  that humanoid and weapon (riggrip's `gripPick`, one undo step). `useGripFor`.
+- **Pose Studio Data.** A part far off is marked under its field, amber, with a **Reset** of that part alone: Left Grip
+  Place over 5.5 u, Left Grip Turn over 100 degrees (`vr_rigqol_far_turn`), Right / Left Place over 30 u
+  (`vr_rigqol_far_place`); `farPartAt`.
+- **VR Problems page: Scan This Humanoid** (the third button; Stop is the fifth, the scan's progress and the rows'
+  count sit in the pager's middle). POSE_PARITY.md updated.
+- **The suspects listed, not changed** (his keys; `poseodd.py`): the enforcer's shared Pickup (Grip Place 14.9), Laser
+  Cannon Aim (9.5), Launcher Carry (10.9) and Aim (8.9), grunt Sprayer Run (5.8); and, not in his list, the
+  enforcer's Launcher keys of pose 20 (three phases: 16.3, 25.9 with a turn of 125, 11.6; the Bayonet Thrust, going
+  by the scan's row names). Of these the scan lists as "far off"
+  only where the hand is also off its grip: Enforcer Shoulder Launcher Aim and its three Bayonet Thrust keys (8.9),
+  Death Knight Laser Cannon Shove wind-up (11.8 as laid). The others hold: the Data window marks them, nothing more.
+- **Scan All, his keys of today** (a copy of his ironwail.cfg's vr_agrunt_poses / _grips / _ik_stretch / _offgrips on
+  this build; 1208 keys measured): 236 keys with problems (big 89: stances 6, strikes 39, rare 44; small 91;
+  cosmetic 56), 76 let go. By cause (a key with two counts twice): reach 175, in the body 36, wrist 22, off its grip
+  26, off-hand offset far off 5. On his keys of 2026-12-12 (ironwail_after_vr.cfg, before his own fix): 243, far off
+  6, the enforcer's Sprayer Run among them ("off-hand offset far off 19.3 u"). Not comparable with s0's 205: the
+  shipped keys and the three one-handed classes changed since; the same scan was NOT run on origin/next, so no
+  before/after by group for this branch beyond the far-off rows (which were reach or let-go rows before).
+- **gocheck on his keys of today:** 236 rows, 232 same, 3 vanished, 1 changed. (1) Death Knight, Two Melee Weapons,
+  Diagonal wind-up: the scan says reach 0.6 u (cosmetic; the threshold is 0.5), the subject 0.00. NOT found why; not
+  looked into beyond that number (a guess, untested: which hand swings differs between the scan's humanoid and the
+  subject). (2) Death Knight Laser Cannon Shove: the scan's far-off row is none on the subject: new with this
+  branch, since a let go was never compared before; the hold has a slack (held a little further than taken), so the
+  verdict depends on the pose it came from. (3) AD Crossbow Knight Fists Run: 0.34 on the subject, over 0.5 in the
+  scan (the run's bob). Changed: Death Knight Sword Overhead (reach in both, a wrist too on the subject). Whether (3)
+  and the changed row are on origin/next too was not checked.
+- **agpose_split** (`vr_agrunt_pose_split_test`) failed 35/14 on next: confirmed, the test's premise. It asked that
+  Sword, Axe and Hammer have no key of their own; 6341bae26d shipped his Sword and Axe rows (grunt, enforcer, knight;
+  the death knight follows the grunt's). Now: a code with no key of its own reads the Melee key bit for bit (key,
+  times, blends); a code with a row is drawn as its row says (`get` gives the row's floats, the game's key is the row
+  with the guard off at Ready); the codes owning a key are exactly those with a row, counted from the shipped table
+  and the archive, not asked of `hasOwnKey`; the edits hold for a class with or without a shipped key (kept as it
+  reads archives nothing; Reset is the key it had; an old Melee Run key moves the classes with no Run key of their
+  own and no other). 49/0, 18 keys of a class's own.
+- **Tests.** `vr_rigstudio_test_solve` (new; Debug > Tests > Rig Studio: Off-Hand Offset Far Off Test; scene
+  `rigstudio_offhand_far`, which shows the far offset by a preview: nothing of his is archived) 7/0. rigstudio_autofix
+  17/0, rigstudio_qol 27/0, rigstudio_grip 8/0, rigstudio posekeys 14/0, offmodes 20/0, rigstudio_grid 13/0,
+  posestudio pages3 26/0 (one new check: the VR Scan This Humanoid button starts a scan of the subject's kind and Stop
+  stops it; a whole VR scan of one kind was not run), agpose_split 49/0.
+- **Open / his call.**
+  1. No limit was loosened and no "loosen for this pose" click was built: the studio now says the reach holds the hand
+     and keeps the key there; the IK Stretch (per humanoid and class) is the existing way to give the arm more.
+  2. The free off hand is taken back only by its reach, not by the body's push.
+  3. The far-off thresholds are tunables (Debug sliders), 5.5 u from his keys: every suspect he named is over it, his
+     tuned grips are under 5.
+  4. Use grip N is offered by distance alone (0.9 of the arm), not by a trial solve; tested on the shotgun grunt only.
+  5. No pictures were made (nothing in review/rigposes/ from this branch).
+  6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
+     hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
