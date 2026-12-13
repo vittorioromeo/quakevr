@@ -5,6 +5,7 @@
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/orig_mon_zombie.h"
+#include "decls/rogue.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_melee.h"
@@ -684,7 +685,7 @@ float VR_Chainsaw_Cut (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Cut);
-	float t4 = F (82633); // (read before written on a path: the VM's slot)
+	float t4 = 0.0f;
 	float from, along, ternary, lying, dmg, alive, m, hurt, decap, bleed, cut, t2, t3;
 	int list, e;
 	glm::vec3 hand, tip, root, mid, gmid, greach, dir, at, v6;
@@ -724,19 +725,12 @@ float VR_Chainsaw_Cut (float xHand)
 		frame.loop ();
 		if (!e)
 			break;
-		// if(e != self && e.takedamage && (!(e.flags & FL_CLIENT) || deathmatch || teamplay || (self.flags & FL_MONSTER)))
+		// if(e != self && e.takedamage)
+		// (drillburn s1: another player is cut in every mode, as a gun's shot and a sword's blow meet him -- co-op and
+		// splitscreen too; whether he is hurt is T_Damage's, the team rules there: teamSpared below. Never the holder.)
 		t3 = E (e)->takedamage;
 		t2 = (e != G->self.ofs ()) && t3;
-		if (QI (t2))
-		{
-			t3 = ((!(float)((int)E (e)->flags & (int)G->FL_CLIENT_)) || G->deathmatch) || G->teamplay;
-			if (!QI (t3))
-			{
-				t4 = (float)((int)E (G->self)->flags & (int)G->FL_MONSTER_);
-			}
-			t3 = t3 || t4;
-		}
-		if (t2 && t3)
+		if (t2)
 		{
 			// float along = hitmodel_segment(e, root, tip, 1, HITCLASS_MELEE);
 			along = bi::hitmodel_segment (Ent (e), root, tip, cutRadius, G->VR_ATT_DAGGER_);
@@ -946,6 +940,14 @@ float VR_Chainsaw_Cut (float xHand)
 			// bleed = VR_AgArmor_HitFx(e, at, '0 0 0', hurt);
 			bleed = qc::VR_AgArmor_HitFx (Ent (e), at, glm::vec3 (0.0f, 0.0f, 0.0f), hurt);
 		}
+		// A teammate the team rules spare (teamplay 1, capture the flag: T_Damage's own check, a gun's and a sword's
+		// too) loses what T_Damage takes from him there (his armour) and nothing else: no blood, no fire, no cut's sound.
+		const bool teamSpared = ((int)E (e)->flags & (int)G->FL_CLIENT_) && ((int)E (G->self)->flags & (int)G->FL_CLIENT_) &&
+		                        qc::TeamHealthDam (Ent (e), G->self, G->self, hurt) == 0.0f;
+		if (teamSpared)
+		{
+			bleed = 0.0f;
+		}
 		// vr_grenshot_saw = TRUE; // (a grenade: the running chain always sets it off, VR_GrenShot_BlowSetsOff)
 		G->vr_grenshot_saw = G->TRUE_;
 		// float cut = decap == 2;
@@ -967,13 +969,13 @@ float VR_Chainsaw_Cut (float xHand)
 			qc::VR_Decap_After (Ent (e));
 		}
 		// if(cut && alive)
-		if (cut && alive)
+		if (cut && alive && !teamSpared)
 		{
 			// VR_QuadSound(self, "the chainsaw cut");
 			qc::VR_QuadSound (G->self, qstr::the_chainsaw_cut);
 		}
 		// if(hurt > 0 && e.takedamage)
-		if ((hurt > 0.0f) && E (e)->takedamage)
+		if ((hurt > 0.0f) && E (e)->takedamage && !teamSpared)
 		{
 			// VR_HotBlade_Struck(self, xHand, e, alive, at, dir); // an incandescent bar sets it on fire (vr_hotblade.qc)
 			qc::VR_HotBlade_Struck (G->self, xHand, Ent (e), alive, at, dir);

@@ -48,6 +48,7 @@
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -111,6 +112,7 @@ constexpr const char* issueUnits[numIssues] = {"u", "u", "deg", "deg", "u", "deg
 // (the elbow's pole: off it by 45-140 degrees on every shipped key, its wrist's or shoulder's cost winning: a hint, not
 // a fault; measured and shown in the readout, never listed)
 constexpr float issueAt[numIssues] = {0.5f, 0.5f, 5.f, 1000.f, 2.f, 3.f, 3.5f};
+constexpr float issueHair          = 0.01f;
 // The issues Auto-Fix moves a key for (the head's and the aim's are hand work)
 constexpr unsigned fixable = IssueReach | IssuePushed | IssueWrist | IssueGrip;
 
@@ -212,6 +214,47 @@ struct GridEnt
     int              kind{-1}, klass{-1}; // as QC tells them (its hold query)
     posestudio::Note note;
     int              noteFrame{-1};
+    glm::vec3        offset{0.f}; // where it stands from the subject's place (its aim target moved as far: rigposes)
+};
+
+// A held key's verdict (rigposes: the scan's and the subject's the same): the measure once it stands still
+// (judgeStable frames alike), else, a pose that never does (the run's bob), the worst over judgeWindow frames (one
+// bob and more).
+constexpr int   judgeStable        = 12;
+constexpr int   dazzleSettleFrames = 96; // a scan's wait for the Dazzle Shield to stand (its rise)
+constexpr int   judgeWindow        = 62;
+constexpr float judgeAlike         = 0.02f;
+struct Judge
+{
+    int      frames{0}, stable{0};
+    unsigned last{0}, acc{0};
+    float    lastW[numIssues]{}, accW[numIssues]{};
+    bool     lastLetGo{false}, accLetGo{false};
+    bool     done{false};
+};
+
+// `vr_rigstudio_qol gocheck`: every listed row opened as Go does, the subject's verdict against the scan's.
+struct GoRow
+{
+    int      kind{0}, klass{0}, pose{0}, phase{0};
+    unsigned flags{0};
+};
+struct GoCheck
+{
+    za::Vector<GoRow> rows;
+    int               i{-1}, wait{0};
+    int               same{0}, vanished{0}, changed{0}, unheld{0};
+    Judge             judge;
+    bool              judging{false};
+};
+
+// `vr_rigstudio_test_grid` (rigposes): every way out of the Compare grid and a scan leaves no humanoid behind.
+struct GridTest
+{
+    int            phase{-1}, wait{0};
+    int            base{0};
+    int            swept{0}; // how many the sweeps removed (sweepStrays)
+    testkit::Tally c;
 };
 
 struct Modal
@@ -293,6 +336,18 @@ struct Qol
     int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
     int scanPoses[agpose::NumPoses]{};
     int scanNp{0};
+    // (rigposes) Scan This Humanoid: the one toolgun kind scanned (-1 every kind); the grid as it was before the scan
+    // (put back when it ends, however it ends); the Compare window seen open (its closing takes the grid away)
+    int      scanKind{-1};
+    int      scanPrevPose{-1}; // the pose held before this key (the Dazzle Shield's fall waited for)
+    bool     gridBefore{false};
+    bool     compareOpen{false};
+    bool     sweepDue{false}; // a save was loaded: its stand-ins swept on the next server frame
+    Judge    judge[gridMax];
+    Judge    liveJudge;
+    int      liveJudgeSince{-1};
+    GoCheck  go;
+    GridTest gt;
     // Jump to: the pose wanted once the subject holds the kind and class
     int                  jumpKind{-1}, jumpClass{-1}, jumpPose{-1}, jumpPhase{0}, jumpWait{0};
     Modal                modal;
@@ -368,12 +423,26 @@ constexpr ClassWeapons classWeapons[] = {
     {agpose::LaserCannon, {12}, 1, false},
     {agpose::Widowmaker, {102}, 1, false},
     {agpose::TwoGuns, {29, 31, 30, 4}, 4, true},
-    {agpose::Melee, {2, 13, 17, 101}, 4, false},
+    {agpose::Sword, {13, 17}, 2, false},       // (rigsplit: the sword, the crowbar)
+    {agpose::Axe, {2, 101}, 2, false},         // (the axe, AD's shadow axe)
+    {agpose::Hammer, {3, 115, 116}, 3, false}, // (Mjolnir, AD's hammer and mace: where its Weapon Hold is one hand)
     {agpose::Melee2, {18, 3, 115, 116, 117}, 5, false},
     {agpose::Saw, {WID_CHAINSAW}, 1, false},
     {agpose::TwoMelee, {2, 13, 17, 101}, 4, true},
     {agpose::Pole, {106}, 1, false}, // (the spear: QC VR_AG_CODE_SPEAR; rigspear)
 };
+
+// Melee weapon `code`'s one-handed class (rigsplit: QC VR_AGP_TellClass on the toolgun's codes: 101 AD's shadow axe,
+// 110 + k AD's melee kinds, its hammer 5, its mace 6, the phantom's sword 7; else the weapon's id): Sword, Axe, Hammer.
+[[nodiscard]] int oneHandedOfCode(int code)
+{
+    const int  wid   = code >= 110 ? WID_SWORD : code == 101 ? WID_AXE : code;
+    const int  kind  = code >= 110 ? code - 110 : 0;
+    const bool heavy = wid == WID_SWORD
+                           ? (kind == 5 || kind == 6 || kind == 7)
+                           : (wid == WID_AXE || wid == WID_MJOLNIR || wid == WID_CHAINSAW || wid == WID_SUPERAXE);
+    return agpose::oneHandedClass(meleetell::weaponClass(heavy, static_cast<float>(wid), static_cast<float>(kind)));
+}
 
 // The class kind `tk` (the spawn list's) holds weapon `code` alone in, as QC's VR_AGK_Class finds it (-1: it does not
 // hold it): a melee weapon a pole weapon by its model's slot (Other Hand Anywhere 3), the chainsaw, or held in one hand
@@ -397,7 +466,7 @@ constexpr ClassWeapons classWeapons[] = {
     {
         return agpose::Pole;
     }
-    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? agpose::Melee2 : agpose::Melee;
+    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
 }
 
 // Weapon `code` held in each hand by kind `tk` makes class `klass` (two guns, or two melee weapons).
@@ -517,7 +586,8 @@ void spawnGrid(int klass)
     for (int tk = 0; tk < toolgun::armed::kindCount() && q.gridCount < gridMax; tk++)
     {
         int c1 = 0, c2 = 0;
-        if ((tk == own && !q.scanning) || !weaponsFor(tk, klass, c1, c2))
+        if ((tk == own && !q.scanning) || (q.scanning && q.scanKind >= 0 && tk != q.scanKind) ||
+            !weaponsFor(tk, klass, c1, c2))
         {
             continue;
         }
@@ -544,6 +614,7 @@ void spawnGrid(int klass)
         g               = GridEnt{};
         g.ent           = NUM_FOR_EDICT(e);
         g.tkind         = tk;
+        g.offset        = at - (st.stage + glm::vec3{0.f, 0.f, 25.f});
     }
     q.gridClass = klass;
     q.gridFor   = own;
@@ -629,7 +700,9 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
     for (int i = 0; i < numIssues; i++)
     {
         const float at = i == 6 ? 6.f - issueAt[6] : issueAt[i];
-        flags |= worst[i] > at ? 1u << i : 0u;
+        // (rigposes: a hair past it is none: a reach brought in to its band's edge sits on the threshold, and
+        // was listed or not by its last digit)
+        flags |= worst[i] > at + issueHair ? 1u << i : 0u;
     }
     return flags;
 }
@@ -1023,15 +1096,82 @@ void describe(const Row& r, char* out, int size)
 }
 
 // The live rows: the subject's key, and each grid humanoid's (settled), as they stand now.
+// One frame's measure given to a verdict under way; true once it is in (`j`'s last or acc: judgeFlags, judgeWorst).
+bool judgeFeed(Judge& j, unsigned f, const float* w, bool letGo)
+{
+    if (j.done)
+    {
+        return true;
+    }
+    bool alike = j.frames > 0 && f == j.last && letGo == j.lastLetGo;
+    for (int k = 0; k < numIssues; k++)
+    {
+        alike      = alike && za::abs(w[k] - j.lastW[k]) < judgeAlike;
+        j.lastW[k] = w[k];
+        j.accW[k]  = za::max(j.accW[k], w[k]);
+    }
+    j.stable    = alike ? j.stable + 1 : 0;
+    j.last      = f;
+    j.lastLetGo = letGo;
+    j.acc |= f;
+    j.accLetGo = j.accLetGo || letGo;
+    j.frames++;
+    if (j.stable >= judgeStable)
+    {
+        j.done = true; // (standing still: as it stands)
+    }
+    else if (j.frames >= judgeWindow)
+    {
+        // (never still: the worst of the window; a hand let go only if it never held)
+        j.done = true;
+        j.last = j.acc;
+        for (int k = 0; k < numIssues; k++)
+        {
+            j.lastW[k] = j.accW[k];
+        }
+        j.lastLetGo = j.accLetGo && j.acc == 0;
+    }
+    return j.done;
+}
+
+// The subject on the window's key and still on it for a verdict: not dragged, no ghost or fix under way, a strike's
+// timeline paused on the picked key (played or scrubbed, the subject is elsewhere in the act: never that key's row).
+[[nodiscard]] bool subjectJudged()
+{
+    const bool onKey = !timedPose(st.pdPose) || (!st.swing.playing && st.swing.parked);
+    return subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames && q.ghost.capture == 0 &&
+           !q.ghost.ab && q.fix.i < 0 && onKey && !st.note.placed.grip2Easing;
+}
+
 void liveProblems()
 {
     float worst[numIssues];
     bool  letGo = false;
-    if (subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames && q.ghost.capture == 0 &&
-        !q.ghost.ab && q.fix.i < 0)
+    if (subjectJudged())
     {
+        // (rigposes: the scan's verdict, by the same rule; begun again when the key, its hold or its values change)
+        if (q.liveJudgeSince != q.holdSince)
+        {
+            q.liveJudge      = Judge{};
+            q.liveJudgeSince = q.holdSince;
+        }
         const unsigned f = rigstudioQolMeasure(st.note, worst, true, &letGo);
-        record(st.subjKind, st.subjClass, st.pdPose, keyPhase(), f, worst, true, letGo);
+        if (judgeFeed(q.liveJudge, f, worst, letGo))
+        {
+            record(st.subjKind,
+                   st.subjClass,
+                   st.pdPose,
+                   keyPhase(),
+                   q.liveJudge.last,
+                   q.liveJudge.lastW,
+                   true,
+                   q.liveJudge.lastLetGo);
+            q.liveJudge = Judge{}; // (the next verdict: an edit shows within a few frames)
+        }
+    }
+    else
+    {
+        q.liveJudge = Judge{};
     }
     if (q.scanning || st.tool != Tool::PoseKeys || host_framecount - q.holdSince <= settleFrames)
     {
@@ -1068,10 +1208,24 @@ void runAfter(za::String& after)
     after = za::String{};
 }
 
-void scanStart(int onlyClass)
+// A scan: every kind's keys (of class `onlyClass`, -1 every class), or with `subjectOnly` the subject's kind alone,
+// every class (Scan This Humanoid: the rows of the other kinds stay).
+void scanStart(int onlyClass, bool subjectOnly = false)
 {
+    const int tk = subjectOnly ? subjectTk() : -1;
+    if (subjectOnly && (tk < 0 || st.subjKind < 0))
+    {
+        say("Scan This Humanoid: the subject is not an armed humanoid (Subject menu)");
+        return;
+    }
+    if (!q.scanning)
+    {
+        q.gridBefore = q.grid;
+    }
     q.grid       = true;
+    q.gridClass  = -1; // (the scan's own grid: the subject's kind in it too, or alone)
     q.scanning   = true;
+    q.scanKind   = tk;
     q.scanOnly   = onlyClass;
     q.scanClassI = 0;
     while (onlyClass >= 0 && q.scanClassI < agpose::numClassOrder && agpose::classOrder[q.scanClassI] != onlyClass)
@@ -1082,16 +1236,53 @@ void scanStart(int onlyClass)
     q.scanPoseI  = -1; // (the class's grid to be spawned first)
     q.scanWait   = 0;
     q.scanCount  = 0;
-    q.rows.clear();
+    if (subjectOnly)
+    {
+        for (za::SizeT i = q.rows.size(); i-- > 0;)
+        {
+            if (q.rows[i].kind == st.subjKind)
+            {
+                q.rows.erase(q.rows.data() + i);
+            }
+        }
+    }
+    else
+    {
+        q.rows.clear();
+    }
     q.ordered = false;
-    say(onlyClass >= 0 ? va("scanning %s's keys for every kind", agpose::classTitle(onlyClass))
-                       : "scanning every kind, class and key");
+    say(subjectOnly      ? va("scanning every class and key of %s", agpose::kindTitle(st.subjKind))
+        : onlyClass >= 0 ? va("scanning %s's keys for every kind", agpose::classTitle(onlyClass))
+                         : "scanning every kind, class and key");
 }
 
-void scanEnd()
+// The scan over, however it ended (done, cancelled, the map gone): its humanoids gone, the Compare grid as it was.
+void scanStop()
 {
-    q.scanning = false;
-    q.holdPose = -1;
+    q.scanning   = false;
+    q.holdPose   = -1;
+    q.scanKind   = -1;
+    q.grid       = q.gridBefore;
+    q.gridBefore = false;
+    q.gridClass  = -1; // (the scan's grid never the Compare window's: spawned again if that is on)
+}
+
+// How far a scan is (0..1): its classes done and the share of this one's poses.
+[[nodiscard]] float scanProgress()
+{
+    const float inClass = q.scanPoseI < 0 || q.scanNp <= 0
+                              ? 0.f
+                              : static_cast<float>(q.scanPoseI) / static_cast<float>(q.scanNp);
+    if (q.scanOnly >= 0)
+    {
+        return za::clamp(inClass, 0.f, 1.f);
+    }
+    return za::clamp((static_cast<float>(q.scanClassI) + inClass) / static_cast<float>(agpose::numClassOrder), 0.f, 1.f);
+}
+
+void scanEnd(bool cancelled = false)
+{
+    scanStop();
     char text[256], key[200];
     for (const Row& r : q.rows)
     {
@@ -1101,8 +1292,8 @@ void scanEnd()
     }
     printSummary("scan");
     const Summary s = summarize();
-    say(va("scan: %d keys measured, %d keys with problems, %d big", q.scanCount, s.keys, s.bigAll));
-    Con_Printf("rigqol scan: %d keys measured, %d with problems\n", q.scanCount, s.keys);
+    say(va("scan%s: %d keys measured, %d keys with problems, %d big", cancelled ? " cancelled" : "", q.scanCount, s.keys, s.bigAll));
+    Con_Printf("rigqol scan%s: %d keys measured, %d with problems\n", cancelled ? " cancelled" : "", q.scanCount, s.keys);
     runAfter(q.afterScan);
 }
 
@@ -1131,12 +1322,18 @@ void scanTick()
             q.holdPose  = q.scanNp > 0 ? q.scanPoses[0] : -1;
             q.holdPhase = 0;
             q.holdSince = host_framecount;
+            for (Judge& j : q.judge)
+            {
+                j = Judge{};
+            }
         }
         return;
     }
     if (q.scanPoseI < q.scanNp)
     {
-        if (++q.scanWait < settleFrames)
+        // (the Dazzle Shield: its rise and the last key's fall given their time)
+        if (++q.scanWait <
+            (q.holdPose == agpose::Dazzle || q.scanPrevPose == agpose::Dazzle ? dazzleSettleFrames : settleFrames))
         {
             return;
         }
@@ -1152,7 +1349,10 @@ void scanTick()
         {
             return;
         }
+        // (rigposes: each humanoid's verdict by the rule the subject's own is given by, liveProblems: Go on a row
+        // shows what the scan listed)
         float worst[numIssues];
+        bool  judged = true;
         for (int i = 0; i < q.gridCount; i++)
         {
             const GridEnt& g = q.g[i];
@@ -1160,6 +1360,25 @@ void scanTick()
             {
                 bool           letGo = false;
                 const unsigned f     = rigstudioQolMeasure(g.note, worst, false, &letGo);
+                judged               = judgeFeed(q.judge[i], f, worst, letGo) && judged;
+            }
+        }
+        if (!judged)
+        {
+            return;
+        }
+        for (int i = 0; i < q.gridCount; i++)
+        {
+            const GridEnt& g = q.g[i];
+            if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && g.klass == klass && g.kind >= 0)
+            {
+                const Judge&   j     = q.judge[i];
+                const bool     letGo = j.lastLetGo;
+                const unsigned f     = j.last;
+                for (int k = 0; k < numIssues; k++)
+                {
+                    worst[k] = j.lastW[k];
+                }
                 record(g.kind, klass, q.holdPose, q.holdPhase, f, worst, false, letGo);
                 q.scanCount += kindTakes(g.kind, q.holdPose) ? 1 : 0;
                 if (q.scanDump)
@@ -1229,9 +1448,14 @@ void scanTick()
             q.scanPoseI++;
             q.scanPhase = 0;
         }
-        q.holdPose  = q.scanPoseI < q.scanNp ? q.scanPoses[q.scanPoseI] : -1;
-        q.holdPhase = q.scanPhase;
-        q.holdSince = host_framecount;
+        q.scanPrevPose = q.holdPose;
+        q.holdPose     = q.scanPoseI < q.scanNp ? q.scanPoses[q.scanPoseI] : -1;
+        q.holdPhase    = q.scanPhase;
+        q.holdSince    = host_framecount;
+        for (Judge& j : q.judge)
+        {
+            j = Judge{};
+        }
         return;
     }
     // (the class done: the next, or the end)
@@ -1374,6 +1598,10 @@ void jumpTick()
         st.pdPose  = q.jumpPose;
         st.pdPhase = q.jumpPhase;
         q.jumpPose = -1;
+        // (rigposes: a strike's timeline paused on that key, as the scan held it: left playing or scrubbed
+        // elsewhere, the subject showed another moment of the act and the row's problem was "gone")
+        strikePark();
+        q.holdSince = host_framecount;
     }
     else if (++q.jumpWait > 600)
     {
@@ -2421,10 +2649,18 @@ void problemsWindow()
         "live; Scan All holds every key on every kind.");
     if (q.scanning)
     {
-        ImGui::Text("scanning %s... (%d keys measured)", agpose::classTitle(agpose::classOrder[q.scanClassI]), q.scanCount);
+        char bar[96];
+        q_snprintf(bar,
+                   sizeof(bar),
+                   "%s%s (%d keys)",
+                   q.scanKind >= 0 ? va("%s: ", toolgun::armed::kindName(q.scanKind)) : "",
+                   agpose::classTitle(agpose::classOrder[q.scanClassI]),
+                   q.scanCount);
+        ImGui::ProgressBar(scanProgress(), ImVec2{360.f, 0.f}, bar);
+        ImGui::SameLine();
         if (ImGui::Button("Stop"))
         {
-            scanEnd();
+            scanEnd(true); // (what it measured so far stays listed; its humanoids go)
         }
     }
     else
@@ -2437,6 +2673,17 @@ void problemsWindow()
         if (ImGui::Button("Scan This Class"))
         {
             scanStart(st.pdClass);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Scan This Humanoid"))
+        {
+            scanStart(-1, true);
+        }
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip(
+                "The subject's kind alone: every weapon class it holds, every pose and phase.\n"
+                "The rows of the other kinds stay as they are.");
         }
         ImGui::SameLine();
         if (ImGui::Button("Clear"))
@@ -2677,17 +2924,32 @@ void compareWindow()
 {
     if (!q.showCompare)
     {
+        // (rigposes: the window closed: its humanoids go with it; a scan under way keeps its own until it ends)
+        if (q.compareOpen)
+        {
+            q.compareOpen = false;
+            if (q.scanning)
+            {
+                q.gridBefore = false;
+            }
+            else
+            {
+                q.grid = false;
+            }
+        }
         return;
     }
+    q.compareOpen = true;
     ImGui::SetNextWindowSize(ImVec2{320.f, 220.f}, ImGuiCond_FirstUseEver);
     if (!ImGui::Begin("Compare", &q.showCompare))
     {
         ImGui::End();
         return;
     }
-    if (ImGui::Checkbox("Every Kind Beside the Subject", &q.grid) && !q.grid)
+    if (ImGui::Checkbox("Every Kind Beside the Subject", &q.grid) && !q.grid && q.scanning)
     {
-        q.scanning = false;
+        scanEnd(true);
+        q.grid = false;
     }
     helpMarker(
         "Every other armed kind stands in a row beside the subject, each holding the Pose Studio Data's class (its most "
@@ -3693,10 +3955,454 @@ void classTest_f()
 
 // vr_rigstudio_qol <scan [class]|autofix|ghost [source]|ab|grid 0|1|ortho 0|1|isolate 0|1|step kind|class|key
 // <dir>|class <n>|nudge x y z|snapshot save|restore <name>|g|r>
+// ---- The studio's stand-ins left behind (rigposes) ----
+
+// A studio's stand-in: a monster the studio holds (its aim target's fields set, never hurt). The subject and the grid's
+// are held by number; any other is a stray: one saved with a game, or left by a studio that lost track of it.
+[[nodiscard]] bool standIn(edict_t* e)
+{
+    const progs::FieldOffsets& f = progs::fields();
+    if (e->free || e->v.takedamage != 0.f || e->v.health <= 0.f ||
+        ZA_STRNCMP(PR_GetString(e->v.classname), "monster_", 8) != 0)
+    {
+        return false;
+    }
+    return glm::length(progs::fieldVec(e, f.vr_rs_aim)) > 0.f || progs::fieldFloatOr(e, f.vr_rs_aimon, 0.f) != 0.f;
+}
+
+[[nodiscard]] bool ownStandIn(int ent)
+{
+    if (ent == st.subject && st.subject > 0)
+    {
+        return true;
+    }
+    for (int i = 0; i < q.gridCount; i++)
+    {
+        if (q.g[i].ent == ent)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// How many stand-ins the map holds (`strays`: those that are neither the subject nor the grid's).
+[[nodiscard]] int countStandIns(int* strays)
+{
+    int n = 0, s = 0;
+    if (sv.active)
+    {
+        const progs::ServerVm vm;
+        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+        {
+            if (standIn(EDICT_NUM(i)))
+            {
+                n++;
+                s += ownStandIn(i) ? 0 : 1;
+            }
+        }
+    }
+    if (strays)
+    {
+        *strays = s;
+    }
+    return n;
+}
+
+// Every stray stand-in removed with what it owns; returns how many.
+int sweepStrays()
+{
+    if (!sv.active)
+    {
+        return 0;
+    }
+    const progs::ServerVm vm;
+    const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
+    int                   n  = 0;
+    for (int i = svs.maxclients + 1; fn && i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (standIn(e) && !ownStandIn(i))
+        {
+            pr_global_struct->time = qcvm->time;
+            pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+            G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+            PR_ExecuteProgram(fn);
+            n++;
+        }
+    }
+    if (n > 0)
+    {
+        Con_Printf("rigstudio: %d humanoid%s left by an earlier studio removed\n", n, n == 1 ? "" : "s");
+    }
+    q.gt.swept += n;
+    return n;
+}
+
+// ---- `vr_rigstudio_qol gocheck` (rigposes): every listed row through Go, the subject's verdict against the scan's ----
+
+// (the aim off target is measured on the subject alone: never part of a scan's row)
+constexpr unsigned goCompared = ~static_cast<unsigned>(IssueAim);
+
+void goCheckStart()
+{
+    GoCheck& g = q.go;
+    g          = GoCheck{};
+    for (const Row& r : q.rows)
+    {
+        for (int h = 0; h < r.numHits; h++)
+        {
+            if (r.hits[h].klass == r.klass && !r.hits[h].live && (r.hits[h].flags & goCompared) != 0)
+            {
+                g.rows.pushBack(GoRow{r.kind, r.klass, r.pose, r.phase, r.hits[h].flags & goCompared});
+            }
+        }
+    }
+    g.i = g.rows.empty() ? -1 : 0;
+    if (g.i < 0)
+    {
+        Con_Printf("rigqol gocheck: 0 rows, 0 same, 0 vanished, 0 changed, 0 never held\n");
+        return;
+    }
+    jumpTo(g.rows[0].kind, g.rows[0].klass, g.rows[0].pose, g.rows[0].phase);
+}
+
+void goCheckTick()
+{
+    GoCheck& g = q.go;
+    if (g.i < 0)
+    {
+        return;
+    }
+    const GoRow& r    = g.rows[static_cast<za::SizeT>(g.i)];
+    bool         next = false;
+    const bool   on   = q.jumpPose < 0 && st.pdKind == r.kind && st.pdClass == r.klass && st.pdPose == r.pose &&
+                        keyPhase() == r.phase && subjectJudged();
+    if (!on)
+    {
+        g.judging = false;
+        if (++g.wait > 1200)
+        {
+            g.unheld++;
+            next = true;
+        }
+    }
+    else
+    {
+        if (!g.judging)
+        {
+            g.judge   = Judge{};
+            g.judging = true;
+        }
+        float          worst[numIssues];
+        bool           letGo = false;
+        const unsigned f     = rigstudioQolMeasure(st.note, worst, true, &letGo);
+        if (judgeFeed(g.judge, f, worst, letGo))
+        {
+            const unsigned now = g.judge.last & goCompared;
+            g.same += now == r.flags ? 1 : 0;
+            g.vanished += now == 0 ? 1 : 0;
+            g.changed += now != 0 && now != r.flags ? 1 : 0;
+            if (now != r.flags)
+            {
+                Con_Printf("rigqol gocheck row: %s %s %s %d: scan %x go %x (reach now %.2f, pushed %.2f)\n",
+                           agpose::kindTitle(r.kind),
+                           agpose::classTitle(r.klass),
+                           agpose::poseName(r.klass, r.pose),
+                           r.phase,
+                           r.flags,
+                           now,
+                           static_cast<double>(g.judge.lastW[0]),
+                           static_cast<double>(g.judge.lastW[1]));
+            }
+            next = true;
+        }
+    }
+    if (!next)
+    {
+        return;
+    }
+    g.wait    = 0;
+    g.judging = false;
+    if (++g.i >= static_cast<int>(g.rows.size()))
+    {
+        Con_Printf("rigqol gocheck: %d rows, %d same, %d vanished, %d changed, %d never held\n",
+                   static_cast<int>(g.rows.size()),
+                   g.same,
+                   g.vanished,
+                   g.changed,
+                   g.unheld);
+        g.i = -1;
+        return;
+    }
+    const GoRow& n = g.rows[static_cast<za::SizeT>(g.i)];
+    jumpTo(n.kind, n.klass, n.pose, n.phase);
+}
+
+// ---- vr_rigstudio_test_grid (rigposes): the Compare grid's and a scan's humanoids gone by every way out ----
+
+void gtCheck(const char* what, bool ok, const char* text)
+{
+    Con_Printf("rigstudio_grid: %s: %s: %s\n", what, text, ok ? "PASS" : "FAIL");
+    q.gt.c.check(ok);
+}
+
+void gtEnd()
+{
+    q.gt.phase = -1;
+    q.gt.c.verdict("rigstudio_grid");
+}
+
+// The grid standing: its humanoids spawned and told (each its note).
+[[nodiscard]] bool gridUp()
+{
+    int fresh = 0;
+    for (int i = 0; i < q.gridCount; i++)
+    {
+        fresh += q.g[i].kind >= 0 && q.g[i].noteFrame >= 0 && host_framecount - q.g[i].noteFrame <= 5 ? 1 : 0;
+    }
+    return q.gridCount > 0 && fresh == q.gridCount;
+}
+
+void gridTestTick()
+{
+    GridTest& t = q.gt;
+    if (t.phase < 0)
+    {
+        return;
+    }
+    const auto timedOut = [&](const char* what)
+    {
+        if (++t.wait > 1500)
+        {
+            gtCheck(what, false, "never happened");
+            gtEnd();
+        }
+    };
+    const auto next = [&]
+    {
+        t.wait = 0;
+        t.phase++;
+    };
+    const auto gone = [&](const char* what)
+    {
+        int       strays = 0;
+        const int n      = countStandIns(&strays);
+        gtCheck(what,
+                n == t.base && strays == 0 && q.gridCount == 0,
+                va("%d stand-ins (%d before), %d strays, grid %d", n, t.base, strays, q.gridCount));
+    };
+    int strays = 0;
+    switch (t.phase)
+    {
+        case 0: // the subject alone
+            if (!st.open || !noteFresh() || st.subjKind < 0)
+            {
+                timedOut("the subject staged");
+                return;
+            }
+            q.grid = false;
+            next();
+            return;
+        case 1:
+            if (q.gridCount > 0)
+            {
+                timedOut("no grid at first");
+                return;
+            }
+            t.base = countStandIns(&strays);
+            gtCheck("the subject alone", t.base == 1 && strays == 0, va("%d stand-ins, %d strays", t.base, strays));
+            scanStart(st.subjClass); // (Scan This Class, run to its end)
+            next();
+            return;
+        case 2:
+            if (q.scanning && !gridUp())
+            {
+                timedOut("the scan's grid");
+                return;
+            }
+            gtCheck("a scan's humanoids stand",
+                    countStandIns(nullptr) > t.base || !q.scanning,
+                    va("%d stand-ins", countStandIns(nullptr)));
+            next();
+            return;
+        case 3:
+            if (q.scanning || q.gridCount > 0)
+            {
+                timedOut("the scan's end");
+                return;
+            }
+            gone("a scan ended: none left");
+            scanStart(-1, true); // (Scan This Humanoid, cancelled)
+            next();
+            return;
+        case 4:
+            if (!gridUp())
+            {
+                timedOut("the humanoid scan's grid");
+                return;
+            }
+            gtCheck("Scan This Humanoid: one of its kind",
+                    q.gridCount == 1 && q.g[0].kind == st.subjKind,
+                    va("%d in the grid, kind %d (the subject's %d)", q.gridCount, q.g[0].kind, st.subjKind));
+            scanEnd(true);
+            next();
+            return;
+        case 5:
+            if (q.gridCount > 0)
+            {
+                timedOut("the cancelled scan's grid gone");
+                return;
+            }
+            gone("a scan cancelled: none left");
+            q.showCompare = true; // (the Compare window's grid, then the window closed)
+            q.compareOpen = true;
+            q.grid        = true;
+            next();
+            return;
+        case 6:
+            if (!gridUp())
+            {
+                timedOut("the Compare grid");
+                return;
+            }
+            gtCheck("the Compare grid stands",
+                    countStandIns(nullptr) == t.base + q.gridCount,
+                    va("%d stand-ins", countStandIns(nullptr)));
+            Cbuf_AddText("save rigstudio_gridtest\n"); // (a save with the grid up: none of it in the save)
+            next();
+            return;
+        case 7:
+            if (++t.wait < 30 || !gridUp())
+            {
+                timedOut("the grid back after the save");
+                return;
+            }
+            gtCheck("the grid stands again after a save",
+                    countStandIns(&strays) == t.base + q.gridCount && strays == 0,
+                    va("%d stand-ins, %d strays", countStandIns(nullptr), strays));
+            q.showCompare = false;
+            compareWindow();
+            next();
+            return;
+        case 8:
+            if (q.gridCount > 0)
+            {
+                timedOut("the closed Compare window's grid gone");
+                return;
+            }
+            gone("the Compare window closed: none left");
+            q.grid = true;
+            next();
+            return;
+        case 9:
+            if (!gridUp())
+            {
+                timedOut("the grid before the load");
+                return;
+            }
+            Cbuf_AddText("load rigstudio_gridtest\n"); // (the save loaded, the studio open: its saved subject a stray)
+            t.swept = 0;
+            next();
+            return;
+        case 10:
+            if (++t.wait < 60 || !noteFresh())
+            {
+                timedOut("the subject staged again after the load");
+                return;
+            }
+            gone("a save loaded: the new subject alone");
+            gtCheck("the save held the old subject only (none of the grid)",
+                    t.swept == 1,
+                    va("%d swept after the load", t.swept));
+            gtCheck("a save loaded: the grid off", !q.grid && !q.scanning, q.grid ? "still on" : "off");
+            q.grid = true;
+            next();
+            return;
+        case 11:
+            if (!gridUp())
+            {
+                timedOut("the grid before the map change");
+                return;
+            }
+            Cbuf_AddText(va("map %s\n", sv.name));
+            next();
+            return;
+        case 12:
+            if (++t.wait < 60 || !noteFresh())
+            {
+                timedOut("the subject staged again after the map change");
+                return;
+            }
+            gone("the map changed: the new subject alone");
+            q.grid = true;
+            next();
+            return;
+        case 13:
+            if (!gridUp())
+            {
+                timedOut("the grid before the studio closes");
+                return;
+            }
+            Cbuf_AddText("vr_rigstudio_close\n");
+            next();
+            return;
+        case 14:
+            if (st.open)
+            {
+                timedOut("the studio closed");
+                return;
+            }
+            t.base = 0;
+            gone("the studio closed: none left");
+            gtEnd();
+            return;
+        default:
+            gtEnd();
+            return;
+    }
+}
+
+void gridTest_f()
+{
+    if (!st.open)
+    {
+        Con_Printf("rigstudio_grid: the studio is not open (vr_rigstudio monster_vr_grunt 4)\n");
+        return;
+    }
+    q.gt       = GridTest{};
+    q.gt.phase = 0;
+}
+
 void qol_f()
 {
     const char* a   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const auto  arg = [](int i) { return Cmd_Argc() > i ? Q_atoi(Cmd_Argv(i)) : 0; };
+    if (!ZA_STRCMP(a, "scankind"))
+    {
+        scanStart(-1, true); // (Scan This Humanoid)
+        return;
+    }
+    if (!ZA_STRCMP(a, "scancancel"))
+    {
+        if (q.scanning)
+        {
+            scanEnd(true);
+        }
+        return;
+    }
+    if (!ZA_STRCMP(a, "gocheck"))
+    {
+        goCheckStart();
+        return;
+    }
+    if (!ZA_STRCMP(a, "standins"))
+    {
+        int       strays = 0;
+        const int n      = countStandIns(&strays);
+        Con_Printf("rigqol standins: %d (%d strays), grid %d\n", n, strays, q.gridCount);
+        return;
+    }
     if (!ZA_STRCMP(a, "scan") || !ZA_STRCMP(a, "scandump"))
     {
         scanStart(Cmd_Argc() > 2 ? arg(2) : -1);
@@ -4224,10 +4930,12 @@ void shotTick()
 
 void qolFrame()
 {
+    gridTestTick(); // (its last step: the studio closed)
     if (!st.open)
     {
         return;
     }
+    goCheckTick();
     shotTick();
     // (the grid's hold follows the window's key while not scanning)
     if (!q.scanning)
@@ -4278,11 +4986,14 @@ void qolServerFrame()
         e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
         e->v.angles[1]                                         = st.stageYaw;
         e->v.takedamage                                        = 0.f;
-        progs::setFieldVec(e, f.vr_rs_aim, st.aim.at);
+        // (rigposes: its own aim target, as far from it as the subject's is from the subject: the same pose judged,
+        // not one turned towards the subject's target from the side)
+        progs::setFieldVec(e, f.vr_rs_aim, st.aim.at + q.g[i].offset);
         progs::setFieldFloat(e, f.vr_rs_aimon, st.aim.on ? 1.f : 0.f);
         if (f.vr_ag_dazzle_hold >= 0)
         {
-            progs::setFieldFloat(e, f.vr_ag_dazzle_hold, !q.scanning && q.holdPose == agpose::Dazzle ? 1.f : 0.f);
+            // (rigposes: a scan's too: its Dazzle Shield rows were the stance's measure under the shield's name)
+            progs::setFieldFloat(e, f.vr_ag_dazzle_hold, q.holdPose == agpose::Dazzle ? 1.f : 0.f);
         }
     }
 }
@@ -4343,7 +5054,9 @@ void qolClose()
     q.ghost.capture    = 0;
     q.ghost.ab         = false;
     q.ghost.previewing = false;
-    q.scanning         = false;
+    scanStop();
+    q.go.i        = -1;
+    q.compareOpen = false;
     if (q.fix.i >= 0 && q.fix.preview)
     {
         Cvar_SetQuick(&vr_agrunt_poses, q.fix.before.cStr()); // (a preview under way: its keys put back)
@@ -4365,10 +5078,54 @@ void qolBeforeLoad()
     }
     q.gridCount = 0;
     q.gridClass = -1;
+    // (rigposes: a map change or a loaded save ends a scan and takes the Compare grid off: never spawned again in
+    // the next map by a flag left on)
+    scanStop();
+    q.grid = false;
+    q.go.i = -1;
+}
+
+void qolBeforeSave()
+{
+    // (rigposes: the grid's humanoids never in a save: gone before it is written, spawned again next frame while the
+    // grid is on; a scan begins its class again)
+    if (q.gridCount > 0)
+    {
+        removeGrid();
+        if (q.scanning)
+        {
+            q.scanPoseI = -1;
+            q.scanWait  = 0;
+        }
+    }
+}
+
+int qolSweep()
+{
+    return sweepStrays();
+}
+
+void qolAfterLoad()
+{
+    q.sweepDue = true;
+}
+
+void qolSweepTick()
+{
+    if (q.gt.phase == 14 && !st.open)
+    {
+        gridTestTick(); // (its last step: the studio closed, whose own frames have stopped)
+    }
+    if (q.sweepDue && sv.active)
+    {
+        q.sweepDue = false;
+        (void)sweepStrays();
+    }
 }
 
 void qolInit()
 {
+    Cmd_AddCommand("vr_rigstudio_test_grid", gridTest_f);
     Cmd_AddCommand("vr_rigstudio_qol", qol_f);
     Cmd_AddCommand("vr_rigstudio_test_qol", rigstudioQolTest_f);
     Cmd_AddCommand("vr_rigstudio_test_autofix", rigstudioAutofixTest_f);

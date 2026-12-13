@@ -20,8 +20,18 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            a limb") and recovers.
   off      vr_foegrab_ragdoll 0: the take is the standing hold (no limb grab line, no stagger).
   save     taken by the arm, saved and loaded mid-grab: no error, it stands again (recovers) after the load.
-
-Prints `raggrab: PASS|FAIL <what>` per case and the verdict line; the logs go to scratch/raggrab_test_<case>.txt.
+  slip     (foelimbs s1: a hold that slips) a knight taken by the belly, then the moving stick held back (you walk away
+           from it): the hand slips off it ("slips out of hand") within 1 s of the gap passing vr_foegrab_slip, never
+           further off than vr_foegrab_slip_far; it recovers and fights on. RAGGRAB_SLIP_OLD=1: the old rule's
+           distances (2.74 m for 0.5 s), to see what he saw.
+  yank     the same knight, the hand yanked 0.5 m away and back within 0.2 s: no slip, still held.
+  slipfar  the hand gone 1.2 m off in one frame: it slips at once.
+  drag     a grunt pulled over by a leg, then dragged with the stick held back for 1.5 s: no slip, still held by the
+           hand, its pelvis 100+ units on.
+           (His note vrtesthall_2026-12-12_23-43-01's take, its 30 s before the note, starts with the grunt already down
+           in both his hands, and a replay's stick-driven path drifts 55 units without it: it can't be re-created by
+           vr_motion_play. Its numbers are this case's: a downed grunt dragged at a run by the stick, the hands 10-25
+           units from it throughout.)
 """
 import os
 import re
@@ -36,7 +46,8 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save"]
+CASES = sys.argv[2:] or ["arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+                         "drag"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
 SCRATCH = os.path.join(TREE, "scratch")
 GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "5"))
@@ -50,7 +61,7 @@ def pre(mon=GRUNT, notarget=True, extra=""):
 
 TALLY = qvrtest.Tally("raggrab")
 verdict = TALLY.check
-FILTER = "foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |MARK|rror|CRASH"
+FILTER = "foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|MARK|rror|CRASH"
 
 NEAR = -1.15
 ARM = (0.2, 0.82, -1.2)     # its left arm (on your right), at its elbow
@@ -247,7 +258,96 @@ def case_save():
             f"saved and loaded mid-grab: taken {cls}, stands again after the load {afoot}")
 
 
+def gaps(flat):
+    """(vr_ragdoll_list's holds: units from the hand) in order."""
+    return [float(x) for x in re.findall(r"held by client \d's \w+ hand: part \d+ \(\w+\), ([-\d.]+) units from the hand", flat)]
+
+
+UNITS_CM = 100.0 / 26.2467  # (a unit in cm at world scale 1)
+SLIP_OLD = "vr_foegrab_slip 274;vr_foegrab_slip_far 274;vr_foegrab_slip_time 0.5"
+
+
+def slipped(flat):
+    m = re.search(r"slips out of hand \d: (\d+) cm off it(, at once)? \(slips past (\d+) cm for ([\d.]+) s, at once past (\d+)\)", flat)
+    return (int(m.group(1)), bool(m.group(2)), int(m.group(3)), int(m.group(5))) if m else None
+
+
+def case_slip():
+    old = os.environ.get("RAGGRAB_SLIP_OLD") == "1"
+    keys = [at(0, "main", TORSO), at(0, "off", REST), (0.3, "cmd +grabmain"), (0.8, "cmd vr_mock_stick off 0 -1")]
+    for i in range(12):
+        keys += status(0.85 + 0.25 * i)
+    keys += [(3.9, "cmd vr_mock_stick off 0 0")]
+    path = motion("raggrab_slip", keys)
+    flat = run("slip", pre(KNIGHT, extra="tune vr_foegrab_raggrab_free 10" + (";" + SLIP_OLD if old else "")) +
+               f";vr_mock_play {path};wait400;-grabmain;wait5;toggleconsole;quit")
+    cls, num = taken(flat)
+    sl = slipped(flat)
+    gp = gaps(flat)
+    most = max(gp or [0.0]) * UNITS_CM
+    over = re.search(r"limb grab over \(slipped\): \S+ \(\d+\) moving [\d.]+ m/s at [\d.]+ s into its stagger: (it recovers|it goes over)", flat)
+    lean = re.search(r"limb grab slipped: \S+ \(\d+\) leaning (\d+) degrees \(it catches itself under (\d+)\)", flat)
+    # (His answer D: it recovers and fights on, unless it leans too far to: then over.)
+    up = over and lean and (("recovers from its stagger" in flat and int(lean.group(1)) <= int(lean.group(2))) if
+                            over.group(1) == "it recovers" else int(lean.group(1)) > int(lean.group(2)))
+    if old:
+        print(f"raggrab: (old rule) taken {cls}: the hand's gap got to {most:.0f} cm; slipped {sl}")
+        verdict(cls and most > 100 and not bad(flat), f"old rule: the hand still held it {most:.0f} cm off (what he saw)")
+        return
+    verdict(cls and sl and sl[0] <= sl[3] + 15 and most <= sl[3] + 15 and over and up and not bad(flat),
+            f"slip: taken {cls}, slipped {sl[0] if sl else '-'} cm off (far {sl[3] if sl else '-'}), the gap seen at most {most:.0f} cm, "
+            f"leaning {lean.group(1) if lean else '-'} deg (catches itself under {lean.group(2) if lean else '-'}): "
+            f"{over.group(1) if over else '-'}, as its lean says {bool(up)}")
+
+
+def case_yank():
+    out = add(TORSO, (0.5, 0.0, 0.0))
+    keys = [at(0, "main", TORSO), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", TORSO), at(0.9, "main", out),
+            at(1.0, "main", TORSO)]
+    keys += status(0.95) + status(1.6)
+    path = motion("raggrab_yank", keys)
+    flat = run("yank", pre(KNIGHT, extra="tune vr_foegrab_raggrab_free 10") + f";vr_mock_play {path};wait200;-grabmain;wait5;"
+               "toggleconsole;quit")
+    cls, num = taken(flat)
+    gp = gaps(flat)
+    verdict(cls and len(gp) == 2 and not slipped(flat) and "slips out" not in flat and not bad(flat),
+            f"sharp yank out and back: taken {cls}, no slip {'slips out' not in flat}, the gap {gp[0] * UNITS_CM if gp else -1:.0f} cm "
+            f"mid-yank, {gp[-1] * UNITS_CM if gp else -1:.0f} cm after, still held {len(gp) == 2}")
+
+
+def case_slipfar():
+    keys = [at(0, "main", TORSO), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", TORSO),
+            at(0.81, "main", add(TORSO, (1.2, 0.0, 0.0)))]
+    keys += status(1.2)
+    path = motion("raggrab_slipfar", keys)
+    flat = run("slipfar", pre(KNIGHT, extra="tune vr_foegrab_raggrab_free 10") + f";vr_mock_play {path};wait200;-grabmain;wait5;"
+               "toggleconsole;quit")
+    cls, num = taken(flat)
+    sl = slipped(flat)
+    verdict(cls and sl and sl[1] and not gaps(flat) and not bad(flat),
+            f"the hand 1.2 m off in a frame: taken {cls}, slipped at once {bool(sl and sl[1])} ({sl[0] if sl else '-'} cm)")
+
+
+def case_drag():
+    yank = (0.0, 0.35, 0.45)
+    keys = [at(0, "main", SHIN), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", SHIN), at(1.0, "main", add(SHIN, yank))]
+    keys += status(1.9) + [(2.0, "cmd vr_mock_stick off 0 -1")]
+    for i in range(6):
+        keys += status(2.2 + 0.25 * i)
+    keys += [(3.5, "cmd vr_mock_stick off 0 0")] + status(3.6)
+    path = motion("raggrab_drag", keys)
+    flat = run("drag", pre(extra="tune vr_foegrab_raggrab_free 10") + f";vr_mock_play {path};wait400;-grabmain;wait5;toggleconsole;quit")
+    cls, num = taken(flat)
+    fell = num and re.search(rf"stagger: {num} fell", flat)
+    pm = pelvis_moves(flat)
+    moved = level(pm[-1], pm[0]) if len(pm) >= 2 else 0.0
+    gp = gaps(flat)
+    verdict(cls and fell and len(gp) == 8 and "slips out" not in flat and moved >= 100 and not bad(flat),
+            f"dragged by a leg with the stick: taken {cls}, fell {bool(fell)}, no slip {'slips out' not in flat}, held at "
+            f"{len(gp)} of 8 looks (the gap at most {max(gp or [0]) * UNITS_CM:.0f} cm), dragged {moved:.0f} units")
+
+
 for c in CASES:
-    {"arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
+    {"slip": case_slip, "yank": case_yank, "slipfar": case_slipfar, "drag": case_drag, "arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
      "knight": case_knight, "free": case_free, "off": case_off, "save": case_save}[c]()
 TALLY.verdict()

@@ -1179,9 +1179,6 @@ QVR_TUNABLE(vr_agrunt_tell_reach_axe, "24") // units ... an axe's head
 QVR_TUNABLE(vr_agrunt_tell_reach_hammer, "44") // units ... a hammer's head
 QVR_TUNABLE(vr_agrunt_tell_chamber, "3") // units the chamber (the wind-up key) is drawn further back (x1.15 for the heavy ones)
 QVR_TUNABLE(vr_agrunt_tell_twist, "1.3") // the wind-up's torso twist times this (its shoulders turned to the chamber's side)
-QVR_TUNABLE(vr_agrunt_tell_guard_sword, "1") // share of a sword's natural guard (its point forward at your chest) over the old upright one
-QVR_TUNABLE(vr_agrunt_tell_guard_axe, "1") // ... an axe's (cocked at its shoulder)
-QVR_TUNABLE(vr_agrunt_tell_guard_hammer, "1") // ... a hammer's (up by its shoulder)
 QVR_TUNABLE(vr_agrunt_tell_stance_yaw, "16") // degrees its torso turns sideways near its enemy (its weapon's shoulder back)
 QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within this of its enemy
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this
@@ -1565,6 +1562,7 @@ QVR_TUNABLE(vr_foegrab_raggrab_topple, "2.5") // m/s: let go of moving faster th
 QVR_TUNABLE(vr_foegrab_raggrab_quick, "0.25") // s: let go of gently, back into its animation this soon
 QVR_TUNABLE(vr_foegrab_raggrab_push, "0.5") // let go of moving, its stagger's push per m/s (a fresh two-hand shove's 1), divided by its group's Weight
 QVR_TUNABLE(vr_foegrab_raggrab_free, "4") // s: held by a limb (standing or down) it breaks free after this, times its group's Break Free
+QVR_TUNABLE(vr_foegrab_slip_lean, "0.6") // a limb grab slipped out of the hands (vr_foegrab_slip): leaning past this share of a stagger's limit (vr_ragdoll_active_stagger_lean), times 0.4 + its group's Balance (at most all), it goes over; under it, it recovers and fights on
 
 // Combat > Holding Enemies - Struggle
 QVR_TUNABLE(vr_struggle_pry, "1") // a hold its free hands reach (its head, an arm): they grab at the holding hand and tug (0..2)
@@ -3950,7 +3948,7 @@ QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "0.8") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
-QVR_TUNABLE(vr_amb_flies_size, "0.5") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_size, "0.3") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
 QVR_TUNABLE(vr_amb_flies_height, "12") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
 QVR_TUNABLE(vr_amb_flies_speed, "0.6") // flies: how fast they buzz about, times

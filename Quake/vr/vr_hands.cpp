@@ -30,6 +30,7 @@
 #include "vr_units.hpp"
 #include "vr_body.hpp"
 #include "vr_bodytrack.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -252,13 +253,29 @@ void resetLean()
     rig().leanSense     = LeanSense{};
 }
 
+// vrfeel (his VR note start_2026-12-12_23-24-21: "the player barely raises their feet and their knees ... baby steps"):
+// the height the eyes would be at with the head level on its neck (metres over the room's floor). The eyes sit ahead of
+// and over the neck's top (vr_body_eye_forward, vr_body_eye_up of the body): a look down swings them forward and down
+// about it, 11 cm at 60 degrees, with nobody bending. The lean sense took the eyes' own height: watching his own legs
+// run, his standing height "settled" 8 cm in a few seconds, the legs were fitted that much shorter (avatar's legFit)
+// while the trunk stayed up on the neck (solveTorso goes by the neck's top), the hips ended a leg's length over the
+// floor and no foot could reach out from under them: the steps shrank to nothing, the feet going up and down on the
+// spot. The standing height, its drop and the lean's cues go by this height: a look is not a crouch nor a lean.
+[[nodiscard]] float levelEyeHeight(const TrackingState& t)
+{
+    const float     scale = units::bodyScale();
+    const glm::vec3 up    = t.head.orientation * glm::vec3{0.f, 1.f, 0.f};
+    const glm::vec3 fwd   = t.head.orientation * glm::vec3{0.f, 0.f, -1.f};
+    return t.head.position.y + (vr_body_eye_up.value * (1.f - up.y) - vr_body_eye_forward.value * fwd.y) * scale;
+}
+
 // How sure the head's offset from the box (`lean`, world units) is a lean, from the tracking this frame (see
 // LeanSense); `step` is the head's horizontal motion this frame (world units, turned and scaled as the lean).
 void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float dt)
 {
     LeanSense&  ls         = rig().leanSense;
     const float calibrated = units::eyeHeight();
-    const float height     = t.head.position.y;
+    const float height     = levelEyeHeight(t);
     // In the room's metres (vr_roomscale_move_mult scales the head's motion in the game, not the body's shape).
     const float     toMetres = 1.f / (m2u * za::max(0.1f, vr_roomscale_move_mult.value));
     const glm::vec2 off      = glm::vec2{rig().lean.x, rig().lean.y} * toMetres;

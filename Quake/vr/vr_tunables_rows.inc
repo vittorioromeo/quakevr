@@ -1172,9 +1172,6 @@ QVR_TUNABLE_SLIDER(vr_agrunt_tell_reach_axe, "Cap: Axe's Reach", 0.0f, 60.0f, 1.
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_reach_hammer, "Cap: Hammer's Reach", 0.0f, 60.0f, 1.0f, "%.0f u", 0.0f, 100.0f, "The same for a hammer's head. (vr_agrunt_tell_reach_hammer).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_chamber, "Wider Chamber", 0.0f, 10.0f, 0.5f, "%.1f u", 0.0f, 30.0f, "Units the drawn-back blade is pulled further back, away from the strike: a wider, plainer wind-up (heavy weapons 1.15 times this). (vr_agrunt_tell_chamber).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_twist, "Wind-Up Twist", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 5.0f, "The torso's and shoulders' turn toward the chamber's side during the wind-up, times this (1: the old twist). (vr_agrunt_tell_twist).")
-QVR_TUNABLE_SLIDER(vr_agrunt_tell_guard_sword, "Guard: Sword", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How much of the sword's natural middle guard, its point forward at your chest, replaces the old upright blade in front of its face. 0: the old guard. (vr_agrunt_tell_guard_sword).")
-QVR_TUNABLE_SLIDER(vr_agrunt_tell_guard_axe, "Guard: Axe", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The same for an axe: cocked at its shoulder. (vr_agrunt_tell_guard_axe).")
-QVR_TUNABLE_SLIDER(vr_agrunt_tell_guard_hammer, "Guard: Hammer", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The same for a hammer or a mace: up by its shoulder, its head over the hand. (vr_agrunt_tell_guard_hammer).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_stance_yaw, "Stance: Sideways Turn", 0.0f, 45.0f, 1.0f, "%.0f deg", 0.0f, 90.0f, "Its combat stance near you: the torso turned sideways this far, the weapon's shoulder back, the other leading (its hips take Hips in the Twist of it). 0: square on. (vr_agrunt_tell_stance_yaw).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_stance_near, "Stance: Full Within", 16.0f, 400.0f, 8.0f, "%.0f u", 0.0f, 2000.0f, "The stance is full within this distance of you (flat, centre to centre). (vr_agrunt_tell_stance_near).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_stance_far, "Stance: None Beyond", 16.0f, 800.0f, 8.0f, "%.0f u", 0.0f, 4000.0f, "... and gone beyond this one. (vr_agrunt_tell_stance_far).")
@@ -1557,6 +1554,7 @@ QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_topple, "Limb Grab Topple Speed", 0.5f, 6.
 QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_quick, "Limb Grab Recover Time", 0.0f, 1.0f, 0.05f, "%.2f s", 0.0f, 3.0f, "Let go of gently, it is back in its animation this soon.")
 QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_push, "Limb Grab Let-Go Push", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 5.0f, "Let go of moving, the stagger's push for each m/s (a two-hand shove's is 1), divided by its group's Weight.")
 QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_free, "Limb Grab Break Free", 0.5f, 15.0f, 0.5f, "%.1f s", 0.1f, 60.0f, "Held by a limb, standing or down, it breaks free after this (times its group's Break Free).")
+QVR_TUNABLE_SLIDER(vr_foegrab_slip_lean, "Slipped: Falls Leaning Past", 0.1f, 1.0f, 0.05f, "%.2f", 0.1f, 1.0f, "A limb grab that slipped out of your hands (Holding Enemies > Held Body Slips Beyond): leaning past this share of a stagger's lean limit it goes over; under it, it catches itself and fights on.")
 
 QVR_TUNABLE_GROUP("Combat > Holding Enemies - Struggle")
 QVR_TUNABLE_SLIDER(vr_struggle_pry, "Pry at Your Hand", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 2.0f, "Held by the head or an arm: its free hands go to the hand holding it and tug at it.")

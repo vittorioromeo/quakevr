@@ -13,11 +13,7 @@ struct qgv_vr_chainsaw
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[2];
-	float deathmatch; // 35
-	int _36[1];
-	float teamplay; // 37
-	int _38[21];
+	int _33[26];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65

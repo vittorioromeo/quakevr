@@ -2,9 +2,10 @@
 # seat_sync_test.sh <agent> [parts...] -- splitsync (docs/vr-port/SPLITSCREEN.md section 39; Quake/vr/vr_seatsync.cpp
 # vr_seat_sync_test): the other players' state as every seat sees it, headless, fast mode, flatscreen, seat 2 joined by a
 # mock pad, maxplayers 4. Parts (default all):
-#   wounds  coop e1m1: the two players hurt each other and a grunt: every seat draws every player's wounds and the grunt's
+#   wounds  coop e1m1: the two players hurt each other (seat 1 aims at seat 2's chest) and a grunt: every seat draws every
+#           player's wounds and the grunt's
 #   armour  coop e1m1: armoured grunts gibbed alive, killed and gibbed as corpses: no seat draws their plates after
-#   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as smoothly as the server's
+#   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as his own body does
 #   armfloat  coop e1m1: armoured grunts killed by a leg popped, knocked down then killed or gibbed, beheaded: no seat draws
 #           their plates on bones other than the ragdoll they are drawn as, for 18 s (armfloat: his "armour floating")
 #   armblast  coop e1m1: seat 1's own rockets and grenades (W_FireRocket, W_FireGrenade) into four armoured grunts until all
