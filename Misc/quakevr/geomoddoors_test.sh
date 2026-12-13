@@ -61,10 +61,23 @@ touch() { # <what to face> <label>
 }
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
-$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
-	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
-echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing)|^geomoddoors_took: FAIL|timed out"
-expect_all "$log" geomoddoors_face 8 "touch: a crate, the lightest and heaviest solid piece and a light piece faced (x8)"
+$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)\
+tune vr_geomod_door_bits_light 2;$T keepmark;vr_waitprint 1200 geomoddoors: debris gone;$T kept;tune_reset vr_geomod_door_bits_light;\
+$T face heavy 4;wait10;$T letby;$T face crate 4;wait10;vr_debug_box3d 1;$T wedged;wait3;vr_debug_box3d 0;$T wedged check;wait30;$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
+	-Filter "^geomoddoors|vr_waitprint|^box3d: \d+ in player" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
+echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing|light piece|[0-9]+ light pieces|piece [0-9]+: before|thing [0-9]+ sunk|the wedged)|^geomoddoors_(took|kept|keepmark|letby|wedged): FAIL|timed out"
+# doorgrab6: by default only vr_geomod_door_bits_light light pieces stay (12; here 2, more than that lie after one
+# more break): the one just let go of and the highest ranked (keepOf: size, a player near, once in a hand) are the
+# ones left once the others fade (keepmark names them, kept finds them). The give-way rule's limits asked of the
+# move's own hook (letby): a piece beside a player is passed only once he is let by, one under his feet never. A
+# solid prop wedged in the level with a player in it is not pushed (wedged: the crate sunk into the floor; the
+# first thing unstickProps says of it).
+expect_all "$log" geomoddoors_keepmark 1 "more light pieces lie than are kept; the one just let go of is not to be picked"
+expect_all "$log" geomoddoors_kept 1 "the light pieces the rule keeps are the ones left, the others faded"
+expect_all "$log" geomoddoors_letby 1 "let by, a player passes the piece beside him; what is under his feet stays solid"
+expect_all "$log" geomoddoors_wedged 2 "a prop sunk into the floor is wedged in the level"
+check $(grep -a -m1 "^box3d: [0-9]* in player 1's body" <<<"$log" | grep -c "wedged in the level, not pushed") "a prop wedged in the level with the player in it is not pushed"
+expect_all "$log" geomoddoors_face 10 "touch: a crate, the lightest and heaviest solid piece and a light piece faced (x8), and for letby and wedged"
 expect_all "$log" geomoddoors_took 24 "touch: each taken by one hand's own touch, kept, let go; then by both hands (took x24)"
 # doorgrab4: the player walks through the blown door's doorway and out of its far side (through, through check): its
 # solid pieces lie in and past it; held up by them he is let by (vr_box3d_giveway_after; vr_box3d_standing.cpp
@@ -80,7 +93,7 @@ log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script
 vr_flat_grab_reach 1.25;vr_flat_grab_hold_down 0.18;vr_flat_grab_hold 0;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T through;wait5;+forward;wait300;-forward;wait5;$T through check;wait20;\
 $T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
-$T face heavy 4;wait10;$HD;wait20;+back;wait35;-back;wait10;$HD;wait30;$T face light 4;wait10;$HD;wait20;\
+$T face heavy 4;wait10;$HD;wait20;$T letby dragged;+back;wait35;-back;wait10;$HD;wait30;$T face light 4;wait10;$HD;wait20;\
 vr_mock_key b down;wait85;vr_mock_key b up;wait60;echo geomoddoors: flat one hand;\
 $T face heavy 4;wait10;$T take;wait10;$T took 1 the-heaviest-handed-to-one-hand;vr_mock_key b down;wait85;vr_mock_key b up;wait60;$T took 0 thrown;\
 echo geomoddoors: flat done;toggleconsole;quit" \
@@ -91,6 +104,7 @@ expect_all "$log" geomoddoors_moved 1 "flat: a piece pushed by walking into it"
 check $(grep -aq "^flat grab: drags vr_door_bit ([0-9]* kg) by its surface" <<<"$log" && echo 1 || echo 0) "flat: H drags a piece by its surface, as a crate"
 check $(grep -aq "^flat throw: vr_door_bit thrown" <<<"$log" && echo 1 || echo 0) "flat: a held B throws the piece"
 expect_all "$log" geomoddoors_through 2 "flat: the player walks through the blown door's doorway, its pieces give way"
+expect_all "$log" geomoddoors_letby 1 "flat: the piece a player drags with H gives way to no other player let by, a piece nobody has does"
 # doorgrab4: a piece in ONE hand thrown with B. The throw's wind-up swings the hand back past the shoulder: a wide piece
 # met the player's body there and the carry let go of it mid wind-up, nothing thrown (geomoddoors_test 35/1 on
 # 05054d2ce6). The heaviest piece handed to the main hand (take) is the likeliest to meet the body (3 frames of

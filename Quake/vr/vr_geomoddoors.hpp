@@ -122,16 +122,31 @@ void watch(bool on);
 // The mass (kg) of piece `ent`: its cell's volume (the fracture's own, so a broken piece's pieces weigh together what
 // it did) in small crates, times its material's and Door Debris Weight. 0: no piece (Box3D's massSetting).
 [[nodiscard]] float bitMass(const edict_t* ent);
+// That volume (units^3). 0: no piece.
+[[nodiscard]] float bitVolume(const edict_t* ent);
+// A light piece's rank for staying when more than vr_geomod_door_bits_light lie about (the highest stay): its size
+// (the cube root of its volume, units), more the nearer a player is (8 units' worth beside him, none at 192 units),
+// and before all others one a hand has had (the last held first). Exempt: in a hand, or let go of in the last 20 s
+// (never picked to fade).
+struct Keep
+{
+    float  score{0.f};
+    float  size{0.f};    // units
+    float  player{1e9f}; // units to the nearest player
+    double held{-1.0};   // when a hand last had it (the server's time; -1: never, or before a load)
+    bool   exempt{false};
+};
+[[nodiscard]] Keep keepOf(const edict_t* ent);
 // geomoddoors2: a broken door's piece ("vr_door_bit", vr_geomoddoors_frac.hpp's model). doorgrab: one of three kinds,
 // by its size (the cube root of its volume) as it is made. Solid (bitSolid; vr_geomod_door_bit_small or bigger, not
 // the last break's): a prop handled as a crate is in every way (the game's VR_DoorBit_Setup: the crate's own set-up),
 // breaking again. Light (bitLight; smaller, or the last break's): as a crate's board or a brick -- picked up, force
-// grabbed, thrown, never in a player's way; they stay, the oldest fading once more than vr_geomod_door_bits_light lie
-// about. Rubble (bitCosmetic; under vr_geomod_door_bit_rubble): seen only, meeting the level alone in Box3D, fading
-// after vr_geomod_door_bit_fade. A piece in a hand never fades, and breaks again in the hand (the hand lets go).
-// The door leaf it is of (its submodel; a whole body: its model index).
-// Box3D's rule: the bodies of one break from different leaves don't meet for wayOutTime (a double door's leaves are
-// made interlocked); a leaf's own pieces always do (they are cut from it: they touch, they don't overlap).
+// grabbed, thrown, never in a player's way; they stay, the lowest ranked (keepOf) fading once more than
+// vr_geomod_door_bits_light lie about. Rubble (bitCosmetic; under vr_geomod_door_bit_rubble): seen only, meeting the
+// level alone in Box3D, fading after vr_geomod_door_bit_fade. A piece in a hand never fades, and breaks again in the
+// hand (the hand lets go). The door leaf it is of (its submodel; a whole body: its model index). Box3D's rule: the
+// bodies of one break from different leaves don't meet for wayOutTime (a double door's leaves are made interlocked); a
+// leaf's own pieces always do (they are cut from it: they touch, they don't overlap).
 [[nodiscard]] bool isBit(const edict_t* ent);
 [[nodiscard]] bool bitSolid(const edict_t* ent);
 [[nodiscard]] bool bitLight(const edict_t* ent);

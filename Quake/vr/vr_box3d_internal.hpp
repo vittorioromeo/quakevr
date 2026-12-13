@@ -1842,7 +1842,9 @@ void              syncPropBlades(float dt);
 float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, float force, float lift, float hertz, float letGo);
 [[nodiscard]] bool propDragOf(int player, int hand, int& num, glm::vec3& at, glm::quat& turn, float& off);
 // Whether player `player` pushes prop or ragdoll `num` with his hands (vr_flat_grab_push): his body's capsule doesn't shove it (preSolve).
-[[nodiscard]] bool  dragsProp(int player, int num);
+[[nodiscard]] bool dragsProp(int player, int num);
+// Whether any player has prop `num` by a hand's hold on it (dragged by its surface with H, or on a blade).
+[[nodiscard]] bool  propInHands(int num);
 [[nodiscard]] float grabReach(int player, int hand);
 inline unsigned     shapeGeneration = 1;
 

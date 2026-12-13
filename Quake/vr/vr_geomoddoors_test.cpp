@@ -47,9 +47,11 @@
 #include "world.h"
 #include "gl_model.h"
 #include "q_sound.h"
+#include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
+#include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
 #include "vr_deform.hpp"
@@ -94,6 +96,9 @@ struct Carry
     int       doorThin{0};
     double    throughAt{0.0}; // through: when the player was stood before the doorway
     int       player{0};      // as: the player the phases act for (0: the host's own)
+    int       keep[64]{};     // keepmark: the light pieces that must stay (kept)
+    int       keepCount{-1};
+    glm::vec3 wedgedPlayer{0.f}, wedgedThing{0.f}; // wedged: where the player and the thing were
 };
 Carry carry; // seat-shared: the self-test's, between its phases
 
@@ -1157,6 +1162,181 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
             carry.throughAt = qcvm->time;
         }
     }
+    else if (!strcmp(phase, "keepmark"))
+    {
+        // keepmark: more light pieces lie about than vr_geomod_door_bits_light keeps: which must stay by the rule
+        // (keepOf: the ones just let go of, then the highest ranks) is noted for `kept`.
+        struct Row
+        {
+            int  num;
+            Keep k;
+        };
+        za::Vector<Row> rows;
+        progs::forEachEdict(1,
+                            [&](edict_t* e)
+        {
+            if (!e->free && bitLight(e) && !holderOf(e) && e->v.ltime <= 0.f)
+            {
+                rows.pushBack(Row{NUM_FOR_EDICT(e), keepOf(e)});
+            }
+        });
+        za::stableSort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+            return a.k.exempt != b.k.exempt ? a.k.exempt : a.k.score > b.k.score;
+        });
+        const int most  = za::max(static_cast<int>(vr_geomod_door_bits_light.value), 0);
+        int       let   = 0;
+        carry.keepCount = 0;
+        for (const Row& r : rows)
+        {
+            const bool stays = r.k.exempt || carry.keepCount < most;
+            let += r.k.exempt ? 1 : 0;
+            Con_Printf("geomoddoors: light piece %d: size %.1f, a player %.0f units off, %s: rank %.1f, %s\n",
+                       r.num,
+                       static_cast<double>(r.k.size),
+                       static_cast<double>(r.k.player),
+                       r.k.exempt       ? "just let go of"
+                       : r.k.held >= 0. ? "once in a hand"
+                                        : "never in a hand",
+                       static_cast<double>(r.k.score),
+                       stays ? "stays" : "goes");
+            if (stays && carry.keepCount < 64)
+            {
+                carry.keep[carry.keepCount++] = r.num;
+            }
+        }
+        Con_Printf("geomoddoors: %d light pieces lie about, %d kept at most: %d stay (%d just let go of)\n",
+                   static_cast<int>(rows.size()),
+                   most,
+                   carry.keepCount,
+                   let);
+        t.check(static_cast<int>(rows.size()) > carry.keepCount && carry.keepCount > 0,
+                name,
+                "more light pieces lie about than are kept");
+        t.check(let > 0 && held && keepOf(held).exempt, name, "the one just let go of is not to be picked");
+    }
+    else if (!strcmp(phase, "kept"))
+    {
+        // kept: after the fade the light pieces lying about are the ones keepmark named, whole
+        int lying = 0, there = 0;
+        progs::forEachEdict(1, [&](edict_t* e) { lying += !e->free && bitLight(e) && !holderOf(e) ? 1 : 0; });
+        for (int i = 0; i < carry.keepCount; i++)
+        {
+            edict_t* e = EDICT_NUM(carry.keep[i]);
+            there += !e->free && bitLight(e) && e->v.ltime <= 0.f && progs::fieldFloatOr(e, progs::fields().alpha, 0.f) == 0.f
+                         ? 1
+                         : 0;
+        }
+        Con_Printf("geomoddoors: %d light pieces lie about, %d of the %d that were to stay\n", lying, there, carry.keepCount);
+        t.check(carry.keepCount > 0 && there == carry.keepCount, name, "every piece the rule keeps is there, whole");
+        t.check(lying == carry.keepCount, name, "the others faded and gone");
+        t.check(held && !held->free && bitLight(held), name, "the one just let go of is there");
+    }
+    else if (!strcmp(phase, "letby"))
+    {
+        // letby: the give-way rule's limits asked of the hook a player's move asks (VR_DragPasses), his pass window
+        // opened by hand. The faced solid piece beside him is passed only once he is let by; with him over it (what
+        // holds him up, whether Quake calls it his ground or not) it stays solid.
+        // letby dragged: the piece he drags with H gives way to no other player let by; another piece does.
+        const int num = NUM_FOR_EDICT(pl);
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "dragged"))
+        {
+            box3d::PropDragHold hold;
+            bool                drags = false;
+            for (int hand = 0; hand < 3 && !drags; hand++)
+            {
+                drags = box3d::propDragHold(num, hand, hold);
+            }
+            t.check(drags && bitSolid(EDICT_NUM(hold.num)), name, "the player drags a door's solid piece with H");
+            if (drags)
+            {
+                const int other = num + 1; // (another player's number; nobody need be there: the rule is asked)
+                edict_t*  free  = nullptr;
+                progs::forEachEdict(1, [&](edict_t* e) {
+                    free = !free && !e->free && bitSolid(e) && NUM_FOR_EDICT(e) != hold.num && !holderOf(e) ? e : free;
+                });
+                box3d::giveWayOpen(other, true);
+                const bool dragged = box3d::givesWayTo(other, hold.num);
+                const bool lying   = free && box3d::givesWayTo(other, NUM_FOR_EDICT(free));
+                box3d::giveWayOpen(other, false);
+                Con_Printf("geomoddoors: another player let by: the dragged piece %d %s, piece %d lying there %s\n",
+                           hold.num,
+                           dragged ? "gives way" : "stays solid",
+                           free ? NUM_FOR_EDICT(free) : 0,
+                           lying ? "gives way" : "stays solid");
+                t.check(!dragged, name, "the piece a player drags gives way to no other player");
+                t.check(lying, name, "a piece nobody has does");
+            }
+        }
+        else
+        {
+            const bool solid = held && !held->free && bitSolid(held);
+            t.check(solid, name, "a faced solid piece");
+            if (solid)
+            {
+                const bool before = VR_DragPasses(pl, held) != 0;
+                box3d::giveWayOpen(num, true);
+                const bool      beside = VR_DragPasses(pl, held) != 0;
+                const glm::vec3 was    = geom::vec(pl->v.origin);
+                const float     flags  = pl->v.flags;
+                const glm::vec3 mid    = middleOf(held);
+                geom::store(glm::vec3{mid.x, mid.y, held->v.absmax[2] - pl->v.mins[2] + 1.f}, pl->v.origin);
+                pl->v.flags     = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+                const bool over = VR_DragPasses(pl, held) != 0;
+                geom::store(glm::vec3{mid.x, mid.y, held->v.absmax[2] - pl->v.mins[2] - 6.f}, pl->v.origin);
+                const bool inTop = VR_DragPasses(pl, held) != 0;
+                geom::store(was, pl->v.origin);
+                pl->v.flags = flags;
+                box3d::giveWayOpen(num, false);
+                Con_Printf("geomoddoors: piece %d: before he is let by %s; let by, beside it %s, over it %s, 6 units into its top %s\n",
+                           NUM_FOR_EDICT(held),
+                           before ? "passed" : "solid",
+                           beside ? "passed" : "solid",
+                           over ? "passed" : "solid",
+                           inTop ? "passed" : "solid");
+                t.check(!before, name, "a piece is solid to a player not let by");
+                t.check(beside, name, "let by, he passes the piece beside him");
+                t.check(!over && !inTop, name, "let by, what is under his feet stays solid");
+            }
+        }
+    }
+    else if (!strcmp(phase, "wedged"))
+    {
+        // wedged: the faced solid prop sunk 6 units into the floor with the player put in it (his box's middle at
+        // its middle); the next frame's unstickProps says what it does with it (vr_debug_box3d 1: the script reads
+        // it). wedged check: both put back.
+        const bool there = held && !held->free && box3d::propMass(held) > 0.f;
+        t.check(there, name, "a faced solid prop");
+        if (there && Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "check"))
+        {
+            Con_Printf("geomoddoors: the wedged thing %d went %.2f units since, %s\n",
+                       NUM_FOR_EDICT(held),
+                       static_cast<double>(
+                           glm::distance(geom::vec(held->v.origin), carry.wedgedThing - glm::vec3{0.f, 0.f, 6.f})),
+                       box3d::propWedged(NUM_FOR_EDICT(held)) ? "wedged still" : "wedged no more");
+            geom::store(carry.wedgedThing, held->v.origin);
+            geom::store(carry.wedgedPlayer, pl->v.origin);
+            VectorCopy(vec3_origin, held->v.velocity);
+            SV_LinkEdict(held, false);
+            SV_LinkEdict(pl, false);
+        }
+        else if (there)
+        {
+            carry.wedgedThing   = geom::vec(held->v.origin);
+            carry.wedgedPlayer  = geom::vec(pl->v.origin);
+            const glm::vec3 mid = middleOf(held);
+            // (his box's middle at its middle: in it from every side, not on its top)
+            geom::store(glm::vec3{mid.x, mid.y, mid.z - 6.f - 0.5f * (pl->v.mins[2] + pl->v.maxs[2])}, pl->v.origin);
+            held->v.origin[2] -= 6.f;
+            VectorCopy(pl->v.origin, pl->v.oldorigin); // (SV_CheckStuck puts a stuck player back where he was)
+            VectorCopy(vec3_origin, pl->v.velocity);
+            SV_LinkEdict(held, false);
+            SV_LinkEdict(pl, false);
+            Con_Printf("geomoddoors: thing %d sunk 6 units into the floor, the player stood in it: %s\n",
+                       NUM_FOR_EDICT(held),
+                       box3d::propWedged(NUM_FOR_EDICT(held)) ? "wedged in the level" : "not wedged");
+            t.check(box3d::propWedged(NUM_FOR_EDICT(held)), name, "sunk into the floor it is wedged in the level");
+        }
+    }
     else
     {
         return false;
@@ -1177,7 +1357,9 @@ QVR_DEBUG_CMD void test_f()
                         !strncmp(phase, "loop", 4) || !strcmp(phase, "props") || !strncmp(phase, "hold", 4) ||
                         !strcmp(phase, "face") || !strcmp(phase, "moved") || !strcmp(phase, "reach") ||
                         !strcmp(phase, "took") || !strcmp(phase, "mark") || !strcmp(phase, "went") ||
-                        !strcmp(phase, "pull") || !strcmp(phase, "as") || !strcmp(phase, "through");
+                        !strcmp(phase, "pull") || !strcmp(phase, "as") || !strcmp(phase, "through") ||
+                        !strcmp(phase, "keepmark") || !strcmp(phase, "kept") || !strcmp(phase, "letby") ||
+                        !strcmp(phase, "wedged");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(

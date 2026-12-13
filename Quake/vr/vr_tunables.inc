@@ -255,7 +255,7 @@ QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds a door's rubble lies be
 QVR_TUNABLE(vr_geomod_door_bit_rubble, "5") // ... a piece smaller than this (the same measure) is rubble: seen only, meeting only the level, fading away (too small to see in a hand)
 QVR_TUNABLE(vr_geomod_door_hollow, "0.25") // doorgrab2: a door is a panel, not a solid block: its pieces (and a whole leaf) weigh this share of a wooden crate of their volume (0.25: the biggest first piece of e1m1's metal door is the big crate's 65 kg, was 270)
 QVR_TUNABLE(vr_geomod_door_bit_kg_max, "100") // ... and no piece weighs more than this many kg (times Door Debris Weight): a giant gate's piece can still be dragged (0: no ceiling)
-QVR_TUNABLE(vr_geomod_door_bits_light, "48") // ... light pieces that may lie about a map at once: past it the oldest not in a hand fade (each is an entity and a Box3D body, asleep at rest)
+QVR_TUNABLE(vr_geomod_door_bits_light, "12") // ... light pieces that may lie about a map at once: past it the smallest no player is near, has had in a hand or just let go of fade (each is an entity, a Box3D body and its own draws)
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)

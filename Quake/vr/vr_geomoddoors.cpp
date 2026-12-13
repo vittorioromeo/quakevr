@@ -17,6 +17,7 @@
 #include "gl_model.h"
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -74,6 +75,12 @@ constexpr int         frameLeast    = 4;      // a group with fewer points solid
 constexpr float       fallSpeed     = 60.f;   // a group falling out: pushed off its frame at this speed (units/s) ...
 constexpr float       fallSpin      = 1.f;    // ... and tipped over at this many radians a second
 constexpr float       boxReach      = 16.f;   // a carved box this near a group's box: its frame is checked
+// The light pieces kept (fadeBits, keepOf): the highest ranks stay.
+constexpr double keepDropped  = 20.0;   // s: one a hand let go of this lately is never picked to fade
+constexpr float  keepNear     = 192.f;  // a player nearer than this counts for a piece ...
+constexpr float  keepNearSize = 8.f;    // ... as this many units of its size, beside it (none at keepNear)
+constexpr float  keepTouched  = 1000.f; // one a hand has had: before any other, the last held first
+constexpr double keepLook     = 0.5;    // s: the next pick when one left too many lying (the ones just let go of)
 
 // The game's functions a door's state is read and left with (looked up once per progs: findFunction scans them all).
 struct Funcs
@@ -88,8 +95,8 @@ struct Funcs
 
 // A piece by how it is handled (kindFor). Solid: as a crate (SOLID_BBOX, vr_rigid 2: carried, dragged, pushed, stood
 // on; it breaks again). Light: as a crate's board or a brick (picked up, force grabbed, thrown; never in a player's
-// way; the oldest fade once more than vr_geomod_door_bits_light lie about). Rubble: seen only (it meets the level
-// alone and fades after vr_geomod_door_bit_fade).
+// way; the lowest ranked fade once more than vr_geomod_door_bits_light lie about: keepOf). Rubble: seen only (it meets
+// the level alone and fades after vr_geomod_door_bit_fade).
 enum class BitKind : int
 {
     Solid,
@@ -137,6 +144,20 @@ struct Warm
     char name[MAX_QPATH]{};
 };
 
+// A light piece a hand has had: when it last did (the server's time). Not saved: after a load none is.
+struct Handled
+{
+    int    num{0};
+    double at{0.0};
+};
+
+// A light piece that may be picked to fade, and its rank.
+struct Pick
+{
+    int   num{0};
+    float score{0.f};
+};
+
 struct State
 {
     const qmodel_t*     world{nullptr}; // the map these are for
@@ -161,6 +182,9 @@ struct State
     double              warmNext{0.0};    // the next look for doors near the players (warmDoors)
     bool                sayReady{false};  // "pieces' models ready" said once the queue empties (watch, warm command)
     za::U32             rng{0x2545f491u}; // the pieces' throws (the server's own: the clients get where they go)
+    za::Vector<Handled> handled;          // the light pieces a hand has had (fadeBits)
+    za::Vector<Pick>    picks;            // fadeBits: reused
+    double              overSince{-1.0};  // since when more light pieces lie about than are kept (-1: no more do)
 };
 State state; // seat-shared: the server's doors
 
@@ -212,6 +236,16 @@ void freeBit(edict_t* e)
         PR_ExecuteProgram(funcs().carryForget);
         pr_global_struct->self = self;
     }
+    const int num = NUM_FOR_EDICT(e);
+    for (za::SizeT i = 0; i < state.handled.size(); i++)
+    {
+        if (state.handled[i].num == num)
+        {
+            state.handled[i] = state.handled.back();
+            state.handled.popBack();
+            break; // (its number is used again)
+        }
+    }
     ED_Free(e);
 }
 
@@ -235,6 +269,8 @@ void syncMap()
         state.warm.clear();
         state.warmedSubs.clear();
         state.warmNext = 0.0;
+        state.handled.clear();
+        state.overSince = -1.0;
     }
     state.time = qcvm->time;
 }
@@ -736,18 +772,75 @@ void rebreak(const Pending& p)
 
 // The small pieces faded (alpha) over fadeTime once their time is up, then gone; the list kept to the live ones. A
 // piece in a hand never fades (one taken as it fades is whole again). The light pieces stay, but once more than
-// vr_geomod_door_bits_light lie about the oldest not in a hand go the same way (the list is in the order made).
+// vr_geomod_door_bits_light have lain about for vr_geomod_door_bit_fade seconds (as long as rubble lies) the lowest
+// ranked (keepOf: the smallest no player is near or has had in a hand) go the same way; never one in a hand, nor one
+// let go of in the last keepDropped seconds (it counts among those kept).
 void fadeBits()
 {
-    const int alpha = fields().alpha;
-    za::SizeT kept  = 0;
-    int       gone = 0, left = 0, light = 0;
+    const int    alpha = fields().alpha;
+    const double now   = qcvm->time;
+    za::SizeT    kept  = 0;
+    int          gone = 0, left = 0, light = 0;
     for (const int num : state.bits)
     {
         edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
-        light += e && !e->free && e->v.ltime <= 0.f && bitLight(e) && !carrier(e) ? 1 : 0;
+        if (!e || e->free || !bitLight(e))
+        {
+            continue;
+        }
+        if (!carrier(e))
+        {
+            light += e->v.ltime <= 0.f ? 1 : 0;
+            continue;
+        }
+        Handled* h = nullptr;
+        for (Handled& o : state.handled)
+        {
+            h = o.num == num ? &o : h;
+        }
+        if (!h)
+        {
+            state.handled.pushBack(Handled{num, now});
+        }
+        else
+        {
+            h->at = now;
+        }
     }
-    int over = light - za::max(static_cast<int>(vr_geomod_door_bits_light.value), 0);
+    const int over = light - za::max(static_cast<int>(vr_geomod_door_bits_light.value), 0);
+    if (over <= 0)
+    {
+        state.overSince = -1.0;
+    }
+    else if (state.overSince < 0.0 || state.overSince > now)
+    {
+        state.overSince = now;
+    }
+    if (over > 0 && now - state.overSince >= static_cast<double>(vr_geomod_door_bit_fade.value))
+    {
+        state.picks.clear();
+        for (const int num : state.bits)
+        {
+            edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+            if (e && !e->free && e->v.ltime <= 0.f && bitLight(e) && !carrier(e))
+            {
+                const Keep k = keepOf(e);
+                if (!k.exempt)
+                {
+                    state.picks.pushBack(Pick{num, k.score});
+                }
+            }
+        }
+        za::stableSort(state.picks.begin(), state.picks.end(), [](const Pick& a, const Pick& b) {
+            return a.score < b.score;
+        });
+        for (za::SizeT i = 0; i < state.picks.size() && static_cast<int>(i) < over; i++)
+        {
+            EDICT_NUM(state.picks[i].num)->v.ltime = static_cast<float>(now);
+        }
+        // (too many still: the ones just let go of; looked at again soon)
+        state.overSince = now - static_cast<double>(vr_geomod_door_bit_fade.value) + keepLook;
+    }
     for (const int num : state.bits)
     {
         edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
@@ -765,11 +858,6 @@ void fadeBits()
                     progs::setFieldFloat(e, alpha, 0.f); // (0 is Quake's opaque)
                 }
             }
-        }
-        else if (over > 0 && e->v.ltime <= 0.f && bitLight(e))
-        {
-            e->v.ltime = static_cast<float>(qcvm->time);
-            over--;
         }
         if (e->v.ltime > 0.f && qcvm->time >= e->v.ltime)
         {
@@ -1438,7 +1526,7 @@ float weight()
     return za::clamp(vr_geomod_door_weight.value, 0.05f, 20.f);
 }
 
-float bitMass(const edict_t* ent)
+float bitVolume(const edict_t* ent)
 {
     if (!isBit(ent))
     {
@@ -1464,6 +1552,43 @@ float bitMass(const edict_t* ent)
         v.volume = volume;
         state.volumes.pushBack(v);
     }
+    return volume;
+}
+
+Keep keepOf(const edict_t* ent)
+{
+    Keep k;
+    if (!isBit(ent))
+    {
+        return k;
+    }
+    k.size = za::cbrt(za::max(bitVolume(ent), 0.f));
+    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    {
+        const edict_t* p = EDICT_NUM(i);
+        if (svs.clients[i - 1].active && !p->free)
+        {
+            k.player = za::min(k.player, glm::distance(geom::vec(p->v.origin), geom::vec(ent->v.origin)));
+        }
+    }
+    const int num = NUM_FOR_EDICT(const_cast<edict_t*>(ent));
+    for (const Handled& h : state.handled)
+    {
+        k.held = h.num == num ? h.at : k.held;
+    }
+    k.exempt = carrier(const_cast<edict_t*>(ent)) != nullptr || (k.held >= 0.0 && qcvm->time - k.held < keepDropped);
+    k.score  = k.size + keepNearSize * za::clamp(1.f - k.player / keepNear, 0.f, 1.f) +
+               (k.held >= 0.0 ? keepTouched + static_cast<float>(k.held) : 0.f);
+    return k;
+}
+
+float bitMass(const edict_t* ent)
+{
+    if (!isBit(ent))
+    {
+        return 0.f;
+    }
+    const float volume = bitVolume(ent);
     // The rule (doorgrab2): a quarter (vr_geomod_door_hollow: a door is a panel, not a solid block) of a wooden crate
     // of its volume, times its material's, never over vr_geomod_door_bit_kg_max (100 kg), times Door Debris Weight.
     char        tex[16];

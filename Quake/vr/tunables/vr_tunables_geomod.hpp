@@ -43,7 +43,7 @@ inline constexpr Tunable vr_geomod_door_bit_fade{"vr_geomod_door_bit_fade", "4",
 inline constexpr Tunable vr_geomod_door_bit_rubble{"vr_geomod_door_bit_rubble", "5", tunableValue("5")};
 inline constexpr Tunable vr_geomod_door_hollow{"vr_geomod_door_hollow", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_geomod_door_bit_kg_max{"vr_geomod_door_bit_kg_max", "100", tunableValue("100")};
-inline constexpr Tunable vr_geomod_door_bits_light{"vr_geomod_door_bits_light", "48", tunableValue("48")};
+inline constexpr Tunable vr_geomod_door_bits_light{"vr_geomod_door_bits_light", "12", tunableValue("12")};
 inline constexpr Tunable vr_geomod_bedrock_texture{"vr_geomod_bedrock_texture", "", tunableValue("")};
 inline constexpr Tunable vr_geomod_insides_force{"vr_geomod_insides_force", "", tunableValue("")};
 inline constexpr Tunable vr_geomod_look_dirt_bright{"vr_geomod_look_dirt_bright", "0.75", tunableValue("0.75")};

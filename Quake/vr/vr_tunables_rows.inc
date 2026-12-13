@@ -258,7 +258,7 @@ QVR_TUNABLE_SLIDER(vr_geomod_door_bit_fade, "Door Rubble Life", 0.0f, 30.0f, 0.5
 QVR_TUNABLE_SLIDER(vr_geomod_door_bit_rubble, "Door Rubble Size", 0.0f, 24.0f, 1.0f, "%.0f", 0.0f, 128.0f, "... a piece smaller than this (the same measure) is rubble: seen only, meeting only the level, fading away (too small to see in a hand)")
 QVR_TUNABLE_SLIDER(vr_geomod_door_hollow, "Door Pieces Hollow Share", 0.05f, 1.0f, 0.05f, "%.2f", 0.01f, 4.0f, "a door is a panel, not a solid block: its pieces (and a whole leaf) weigh this share of a wooden crate of their volume")
 QVR_TUNABLE_SLIDER(vr_geomod_door_bit_kg_max, "Door Piece Heaviest (kg)", 0.0f, 400.0f, 10.0f, "%.0f", 0.0f, 5000.0f, "... and no piece weighs more than this many kg (times Door Debris Weight); 0: no ceiling")
-QVR_TUNABLE_SLIDER(vr_geomod_door_bits_light, "Door Light Pieces Kept", 0.0f, 128.0f, 4.0f, "%.0f", 0.0f, 512.0f, "... light pieces that may lie about a map at once: past it the oldest not in a hand fade (each is an entity and a Box3D body, asleep at rest)")
+QVR_TUNABLE_SLIDER(vr_geomod_door_bits_light, "Door Light Pieces Kept", 0.0f, 128.0f, 4.0f, "%.0f", 0.0f, 512.0f, "... light pieces that may lie about a map at once: past it the smallest no player is near, has had in a hand or just let go of fade (each is an entity, a Box3D body and its own draws)")
 
 QVR_TUNABLE_GROUP("Graphics > Other")
 QVR_TUNABLE_SLIDER(vr_brush_budget_mb, "Brush Budget", 0.0f, 1024.0f, 16.0f, "%.0f MB", 0.0f, 4096.0f, "how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)")
