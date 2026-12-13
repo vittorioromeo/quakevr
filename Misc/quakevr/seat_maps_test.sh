@@ -6,6 +6,7 @@
 # Every freed block is made unreadable (QVR_MEMGUARD: zone.c), so a reset that reads the old world crashes every time (the
 # crash of 2026-12-12). Prints the failures and "seat_maps_test: N passed, M failed" per run, then "seat_maps_test.sh: N
 # passed, M failed"; exits 1 on a failure. A crash, or no verdict, is a failure.
+# SEAT_MAPS_WATER=<n> (watercrash): instead, n level changes per run, each as the water's mesh is made on the pool.
 AGENT=${1:?agent}
 shift
 RUNS=${*:-1 2 4 desk}
@@ -18,6 +19,7 @@ for N in $RUNS; do
     LOG=$S/seat_maps_test_$N.log
     ARGS="-flatscreenmode -noudp"; TEST="$N"
     if [ "$N" = desk ]; then ARGS="-noudp"; TEST="2 desk"; fi
+    if [ -n "$SEAT_MAPS_WATER" ]; then TEST="$TEST water $SEAT_MAPS_WATER"; fi
     # (no -QuitOn: the test quits the game itself after its verdict, the last level change there is)
     bash $KIT/run.sh $AGENT -ExtraArgs "$ARGS" -Timeout 500 \
         -Filter "^seat_maps_test|^seat |Host_Error|SV_Error|Sys_Error|ENGINE CRASH|^Exception|^  #" \

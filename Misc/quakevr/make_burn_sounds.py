@@ -2,8 +2,9 @@
 # make_burn_sounds.py -- the sounds of burning grass, hanging moss and cobwebs (vr_burnfx.cpp; docs/vr-port/ROUND28.md,
 # "burnfx"; his words 2026-12-12: "it would be nice to have like a burning sound"), synthesised from noise (no
 # recordings: nothing to credit), into quakevr/sound/vr/ (22050 Hz, mono, 16-bit PCM):
-#   burn_loop.wav    a small fire in dry stalks, 3 s, looped (a cue point): many tiny ticks and a few snaps over a soft,
-#                    breathing rush of air; the engine sets its volume and rate by how much burns
+#   burn_loop.wav    a small fire in dry stalks, 3 s, looped (a cue point): many cracks of every size (clicks of noise,
+#                    none ringing at a pitch: those sounded like water dripping) over a soft, breathing rush of air;
+#                    the engine sets its volume and rate by how much burns
 #   burn_catch.wav   much of it going up at once: a soft rising whoosh that breaks into crackles, 0.8 s
 # Seeded: the same files every run. The crackles wrap round the loop's end, its noise is made periodic (a spectrum of
 # the loop's own length), so it has no seam. Levels: loudest 50 ms at LOOP_DB / CATCH_DB dBFS.
@@ -18,7 +19,7 @@ import sys
 import numpy as np
 
 RATE = 22050
-LOOP_DB = -17.0
+LOOP_DB = -19.0 # (its RMS as the first loop's, -23 dBFS: vr_burnfx_sound was set by that one)
 CATCH_DB = -15.0
 
 
@@ -50,15 +51,27 @@ def breath(rng, n, harmonics, depth):
     return 1.0 + depth * x / np.max(np.abs(x))
 
 
+def shaped(rng, n, lo, hi):
+    """White noise of n samples between lo and hi Hz, soft edges (a wide band: a colour, never a tone)."""
+    f = np.fft.rfftfreq(n, 1.0 / RATE)
+    mag = 1.0 / (1.0 + (lo / np.maximum(f, 1.0)) ** 2) / (1.0 + (f / hi) ** 2)
+    mag[0] = 0.0
+    x = np.fft.irfft(np.fft.rfft(rng.uniform(-1, 1, n)) * mag, n)
+    return x / max(np.max(np.abs(x)), 1e-9)
+
+
 def tick(rng, big):
-    """One pop: a burst of noise through a short ring, 2..14 ms."""
-    dur = rng.uniform(0.006, 0.014) if big else rng.uniform(0.002, 0.006)
-    n = int(dur * 5 * RATE)
+    """One crack: a click of noise, all its frequencies at once and gone in a millisecond or two; a big one with a soft
+    knock under it. No ringing tone (torchrope t1, his words 2026-12-12: "it sounds more like water dripping": the old
+    ones rang at one pitch of 0.9..5 kHz for several cycles, which is what a drop is; measured, ROUND28 "torchrope")."""
+    n = int((0.030 if big else 0.012) * RATE)
     t = np.arange(n) / RATE
-    f = rng.uniform(900, 2200) if big else rng.uniform(1800, 5200)
-    ring = np.sin(2 * math.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / (dur * 0.5))
-    burst = rng.uniform(-1, 1, n) * np.exp(-t / (dur * 0.25))
-    return 0.6 * ring + 0.7 * burst
+    lo = rng.uniform(500, 1400) if big else rng.uniform(900, 3000)
+    snap = shaped(rng, n, lo, lo * rng.uniform(5.0, 9.0)) * np.exp(-t / (rng.uniform(0.0012, 0.003) if big else rng.uniform(0.0004, 0.0015)))
+    if not big:
+        return snap
+    knock = shaped(rng, n, 90, rng.uniform(350, 700)) * np.exp(-t / rng.uniform(0.004, 0.008)) * np.minimum(t / 0.0006, 1.0)
+    return 0.8 * snap + 0.45 * knock
 
 
 def crackle(rng, n, rate, wrap, density=None):
@@ -72,8 +85,10 @@ def crackle(rng, n, rate, wrap, density=None):
             return out
         if density is not None and rng.random() > density[i]:
             continue
-        big = rng.random() < 0.07
-        x = tick(rng, big) * (rng.uniform(0.5, 1.0) if big else 0.08 + 0.4 * rng.random() ** 3)
+        # (the cracks' sizes run into each other, 0.06 to 1: no few loud ones alone over the rest, which played softly
+        # left about three a second standing out of silence)
+        big = rng.random() < 0.10
+        x = tick(rng, big) * (rng.uniform(0.35, 1.0) if big else 0.06 + 0.6 * rng.random() ** 2)
         idx = np.arange(i, i + len(x))
         if wrap:
             np.add.at(out, idx % n, x)
@@ -94,7 +109,9 @@ def loop(rng):
     n = 3 * RATE
     air = band_noise(rng, n, 180, 900, 4.0) * breath(rng, n, 5, 0.45)
     hiss = band_noise(rng, n, 1500, 5000, 2.0) * breath(rng, n, 7, 0.5)
-    return level(0.30 * air + 0.07 * hiss + 0.85 * crackle(rng, n, 46, True), LOOP_DB)
+    # (more of the air's rush under the cracks than at first, and more cracks: played softly, a tuft's fire is still a
+    # fire's rustle with cracks in it, not a few cracks alone)
+    return level(0.36 * air + 0.09 * hiss + 1.0 * crackle(rng, n, 70, True), LOOP_DB)
 
 
 def catch(rng):

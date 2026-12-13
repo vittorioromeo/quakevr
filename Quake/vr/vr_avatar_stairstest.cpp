@@ -12,6 +12,7 @@
 // passed, M failed".
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
+#include "vr_hand.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

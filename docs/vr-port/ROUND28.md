@@ -8075,6 +8075,100 @@ solve. Candidates since the reference (2026-10-30), all deliberate head and neck
 spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
 b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
 `scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
+
+## watercrash w1: a level change while the water's mesh is made on the pool no longer frees the map under it (branch agent/watercrash, 2026-12-13)
+
+**The crash** (seat_maps_test, twice on 2026-12-12, at a level change): an access violation in `water::makeMesh`
+(`findLeaves`, vr_water.cpp) on a pool thread while the main thread was in `Hunk_FreeToLowMark` under
+`Host_ClearMemory` / `SV_SpawnServer` / `Host_Changelevel_f`. The stack was in the menuvis tree's
+`scratch/s0_seat_maps_test.log`.
+
+**Cause, proven.** The carved world's floods have the whole wave mesh made again on the job pool (geomodwater2:
+`water::syncFloods`, posted from the scene's making whenever the floods' generation changed, which every crater's
+flood solve does). The job reads the world model: its surfaces, planes, textures, leaves and marksurfaces, all on the
+map's hunk. Nothing waited for it when the map went: `dropFloodBuild` ran only from `freeMesh`, which `ensureMesh`
+calls at the next map's first scene, after the hunk was freed. So a level change within the build's few milliseconds
+(a frame or two after a crater's flood settled) freed the map under the job. Every level change frees the hunk on the
+main thread, so the fault needs no second seat; seat_maps_test met it because it changes level right after each carve
+and runs with QVR_MEMGUARD (a freed block unreadable), which turns the stale read into a crash every time it happens.
+
+**Fix (ownership, not timing).** `water::finishLoads()`: the build still on the pool is waited for (run on the
+calling thread if no worker has taken it) and dropped, and the mesh in use is left without a model (a map loaded
+again has the same model address: `ensureMesh` makes it again, `syncFloods` posts nothing for it meanwhile). Called
+from `joinWorldReaders` (vr_progs.cpp), beside the hull's, box3d's, the navmeshes' and geomod's: at
+`VR_OnClearMemory` (every map, changelevel, load, disconnect), `VR_OnShutdownServer` and `VR_OnModelsResetting` (a
+game or campaign switch frees the models without `Host_ClearMemory`).
+
+**Proof.**
+- Forced case: `vr_seat_maps_test` has a ninth way, "changelevel, the water's mesh being made": the test asks for a
+  build (`water::testForceFloodBuild`) whose job sleeps 300 ms before it reads the map, sees it on the pool, changes
+  level. Without the fix: ENGINE CRASH in `makeMesh` on the pool (`placeFaces`), the main thread in `SV_SpawnServer`
+  under `Host_Changelevel_f`: the same fault. With it: passes, and checks that exactly one build was waited for
+  (`water::floodBuildsJoined`).
+- Many loads: `SEAT_MAPS_WATER=50 bash Misc/quakevr/seat_maps_test.sh <tree> 2 3 4 desk` (`vr_seat_maps_test <seats>
+  water <n>`): n level changes, each the frame after a build was posted, its job held 0, 4, .. 28 ms. 200 changes,
+  608 passed, 0 failed; in 128 of the 200 the build was still on the pool as its map went (41, 15, 31, 41): each of
+  those read freed memory before.
+- seat_maps_test.sh (1 2 4 desk): 254 passed, 0 failed (225 before the new way's checks).
+
+**The other pool jobs** (every `jobs::async` holder that can outlive a frame, read for what it shares with the map):
+- grass, moss, sun shafts, texture levels (vr_grass*, vr_amb_moss, vr_amb_shafts, vr_texmips): `parallelFor` only,
+  which returns before its caller does; no job outlives the call.
+- joined before the hunk goes already: the hull's builds, box3d's world mesh, the navmeshes' tiles, geomod's
+  classification (`joinWorldReaders`); the brush light's bake (`brushlight::sync`, there too); geomod's staged crater
+  (`cancelStaged` in its ServerWorld reset); the craters' steps (blastcarve's reset: the queue's Futures wait); the
+  flood solve (geomodwater's reset: `state.done.get()`); the world relight and the ambient grid's relight
+  (`worldrelight::dropAll` at both resets: `sync`, `gridRelightDrop`); the brushes' light layouts (their resets) and
+  groups merged ahead (`aheadWait`); box3d's carve and hull jobs (data moved into the job; the world's destruction
+  waits). Read at their join points, not each traced to every free: seat_maps_test under QVR_MEMGUARD (a carve under
+  way at a change, among its ways) is the running check on them.
+- own copies, no pointer into the map: the models' occlusion bakes (vr_ao: vertices and triangles copied into the
+  job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
+  disk cache's writes, the config save, motion takes, warm-up.
+The water's flood build was the only one with a pointer into the map and no join.
+## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
+
+His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
+not when held. Reproduced, measured, fixed in the sound file.
+
+- **What plays** (new: Debug > Tests > Log Sounds, "Heard Too" = `vr_debug_sound_log 3`: every sound this game starts
+  at your ears, the client's own included, `heardlog:` lines; with `snd_show 2` for what is playing). At his place
+  (vrstart 612 -986, where his entities file has him let torch 37 go), VR and flat alike:
+  - held: only the torch's own `ambience/fire1.wav` (its CHAN_BODY, 0.5, reach 333 units) and the map's wind.
+  - let go on grass: the landing's knock (`vr/phys/wood_m*.wav`), and in the same frame `vr/burn_loop.wav` starts
+    (burnfx's entity -990208, 0.20, pitch 1.10, reach 625): the grass under the flame catches. At the ear, 50 units off:
+    the loop 40-47 of 255 (flat 68-79) beside fire1's 73-81 falling to 38-42 as the torch dies: the grass's loop is as
+    loud as the torch itself. The torch goes out by itself (`vr/torch_out.wav`, 5.6 s after it was let go:
+    `vr_walltorch_die_time` 6 s x its fire), the loop fades 2 s later. That one sound is the whole difference.
+  - bare floor (e1m1's first room): the knock, fire1, torch_out. No burn loop.
+  - under the lookout's moss (vrstart -1153 -225): as on grass (9 cells' worth told; the floor there has grass; whether
+    a strand of moss was among it was not told apart).
+- **Why it sounded like drops** (`Misc/quakevr/burn_sounds_check.py`, numbers not ears; `--pak` adds id's fire1.wav,
+  read in memory). A drop's "plip" is one decaying tone of 1-5 kHz ringing for several cycles; a fire's crack is a click
+  of all frequencies. The first loop's ticks were made as a sine of 0.9-5.2 kHz with a decay (`tick`: "a burst of noise
+  through a short ring"). Per pop over 700 Hz, the share of its energy within a third of an octave and how alike its
+  wave is three periods on: the old loop 68 % and 0.37, 24 drop-like pops in its 3 s (8 a second, tones 926-4867 Hz);
+  id's fire1.wav 37 % and 0.12, none. Played softly (a tuft's fire: level 0.1) the old loop's bed of air sank away and
+  the few loud ticks stood alone: drips.
+- **The new loop** (`make_burn_sounds.py`, still only noise, nothing from id): each crack is a click of wide-band noise
+  gone in 0.4-3 ms, a big one with a soft knock (90-700 Hz noise) under it, no tone; the cracks' sizes run into each
+  other (no few loud ones alone), 70 a second made (it was 46), a little more air under them. Measured: 21 % and 0.04,
+  0 drop-like, 19.7 detected pops a second, RMS -23.0 dBFS as before (so `vr_burnfx_sound` 0.6 holds), crest 17.5 dB.
+  The whoosh (`burn_catch.wav`) uses the same cracks: 0 drop-like (it had 1). **He must judge it by ear**: no one
+  listened (the SILENT rule).
+- **What a lying torch lights now:** the grass in a disc under its flame that grows while it lies still (`hot::Source::
+  grow`, 1 to 2.5 over 8 s), but only while it is alight: a torch let go dies in `vr_walltorch_die_time` (6 s) and then
+  is no hot source. Measured: 9 cells' worth in 5.6 s, then nothing more for the 8 s watched. Not for ever. (A flare
+  lies alight for its own life; regrowth, `vr_grass_burn_regrow`, is off by default: with it on a torch that could not
+  die would keep re-burning what grows back under it.)
+- **Tests:** `vr_burnfx_test` 23/0 in VR and flat (three new checks, step Lying: the torch let go where it burnt the
+  grass is out within the dying time + 1 s, lit under 40 cells, and once it is out nothing more is told and all is
+  silent). In the flat run the test's torch is out of sight 0.2 s after it is let go (you stand in the floor in noclip
+  there), so flat's six seconds are shown by the scripted run above, not by the test. `burn_sounds_check.py` 5/0 (old
+  loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
+- **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
+  reach (625 units, the torch's own 333). The look of burning grass (another worker's).
+
 ## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
 
 His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
@@ -8299,3 +8393,37 @@ RIGSTUDIO.md "Off-Hand Grip"; code `vr_agoffgrip.hpp`.
      hotspot's offset (POSE_PARITY.md: n/a rows).
   5. Melee weapons with two hotspots (the axes, Mjolnir, the chainsaw): the squares are drawn and the pick is stored,
      but their off hand is placed by QuakeC's two-handed pose, not the second grip, so nothing moves.
+
+## torchrope t2: the trunk's snap on a rope was the hips following the rope at once; eased (branch agent/torchrope, 2026-12-13)
+
+Seatsync's leftover: climbing a rope hand over hand, the drawn pelvis went down a unit and was back in two frames at
+each hand change (your own body and every copy of it).
+
+- **Measured play** (`vr_ropetrunk_test [log]`, Debug > Tests "Flat Rope Trunk Test"; -flatscreenmode, map vrropes,
+  seat_sync_test's rope): 160 frames of the climb, each part's height against the player's entity. Before: the pelvis
+  sinks 1.1 units over 14 frames, then +0.56 and +0.55 in two frames, two frames after the lower hand's hold moves up
+  the rope (9 times in 160 frames); the chest +0.19 a frame.
+- **Cause.** Not the arm. On a rope the trunk is turned about the neck so the hips come in to the rope at their own
+  height (`ropeHips`, ropes4), by the whole gap, the same frame. The lower hand holds the rope in towards the body; when
+  it lets go (flat: its hold jumps 28 units up, past the other's) the rope under the upper hand swings back out, 2.9
+  units at the hips' height in two frames (the log's "way in ... measured": 12.93, 14.38, 15.82), and the trunk went
+  with it. The feet round the rope had the same fault and were eased for it (ropes14, `vr_rope_leg_smooth`).
+- **Fix** (`vr_avatar_climb.cpp`): the gap `ropeHips` measures is noted (`Climbing::hipsGapRaw`) and eased once a frame
+  in `updateClimbing` exactly as the feet are (within about `vr_rope_leg_smooth` seconds, 0.25: a time constant of 6
+  frames); the trunk's solve uses the eased one from the next frame on, the first frame's as measured. Per body
+  (`Climbing` goes with each player's copy), in VR too. The hands are not in it: their holds and reach are untouched.
+- **After:** the pelvis at most 0.11 units a frame against the player (0.58 before; 0.68 with `vr_rope_leg_smooth 0`,
+  which is the old behaviour), 0.66 within a hand's cycle (1.61); the chest 0.04 (0.22). A hand that lets go is on its
+  new hold in 6 frames, before and after; a resting wrist moves 1.25 units against its hold. seat_sync_test rope: his own
+  body's most uneven step 0.44 off its mean (0.99; the server's own is 0.30), 2/0.
+- **Left as it is:** the shoulders' middle moves up to 0.47 a frame, 1.0 within a cycle: a shoulder goes down with its
+  stretched lower arm and up with the reach (the arm's solve, "the shoulder reaches first"); the same before and after.
+  Easing it would be easing the arm.
+- **Tests:** `vr_ropetrunk_test` 6/0 (5/1 with the easing off): the pelvis and chest at most 0.25 a frame and 0.8 a cycle
+  against the player, the shoulders 0.6 and 1.2, a hand on its new hold within 8 frames, a resting wrist within 1.5.
+- **The climb's speed, 1.4 to 0.98 units a frame:** `vr_flat_rope_climb_speed` 100 to 70 units a second (70 / 72 =
+  0.97), commit 0cf0d414a2 of 2026-12-01 22:52, "tunables: promote his values (stomp, ropes, kick radius)": his own
+  tuned value made the default. Deliberate; nothing changed.
+- Two files lacked an include their unity group had given them (`vr_climbdrawn.cpp`: vr_api_host.h; `vr_avatar_
+  stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
+- **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
