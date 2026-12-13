@@ -46,6 +46,10 @@ void addToScene();
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.
 [[nodiscard]] int contents(const float* p, int c);
 
+// Server liquidEntry: shorten the segment's first crossing fraction to a nearer flood surface, if any.
+// The compiled BSP cannot see the air and liquid inside a carved solid.
+[[nodiscard]] bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction);
+
 // A saved game's carved world back (vr_geomod.cpp restoreAfterLoad): the next floods worked out are settled (no rise).
 void settleNext();
 // The brush buffers made again (VR_RuntimeBrushesUpload): the surfaces' slots written again.
