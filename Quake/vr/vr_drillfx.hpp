@@ -58,7 +58,7 @@ void endFrame(float dt);
 // gives (a door, the world whole). The effects' amounts and the sound's strain (vr_drillsound.cpp) rise with it.
 [[nodiscard]] float strainOf(int player, int hand);
 // A carve of a drill's hole shown (its sphere: `centre`, `radius`, the wall's `normal` out of it, the wall's
-// `texture`): its burst of dust, chips and chunks. The local game's (vr_blastcarve.cpp) and a remote client's replay
+// `texture`): its break sound and burst. The local game's (vr_blastcarve.cpp) and a remote client's live replay
 // (vr_geomod_net.cpp).
 void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed);
 

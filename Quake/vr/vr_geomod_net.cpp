@@ -806,9 +806,10 @@ struct Replica
 {
     za::U32                    expect{0}; // the next record's number
     bool                       waiting{false};
-    za::U32                    waitSeq{0}; // the record whose pieces it asked for
-    za::Vector<Op>             held;       // records come while it waits (made after the answer)
-    Op                         incoming;   // pieces as they are, coming (Begin .. End)
+    bool                       waitDrill{false}; // play this live bore's break when its replacement pieces arrive
+    za::U32                    waitSeq{0};       // the record whose pieces it asked for
+    za::Vector<Op>             held;             // records come while it waits (made after the answer)
+    Op                         incoming;         // pieces as they are, coming (Begin .. End)
     bool                       receiving{false};
     int                        replayed{0}, mismatches{0}, answers{0}, loaded{0};
     bool                       forceMismatch{false};
@@ -973,11 +974,12 @@ void replay(const Op& op)
         replica.forceMismatch = false;
     }
     ++replica.replayed;
-    if (replica.live)
+    const bool match = ok && sum == op.sum;
+    if (replica.live && (!op.rubble.drill || match))
     {
         throwRubble(op.rubble);
     }
-    if (ok && sum == op.sum)
+    if (match)
     {
         return;
     }
@@ -993,8 +995,9 @@ void replay(const Op& op)
     replica.mismatched    = j.made;
     replica.mismatchedSeq = op.seq;
     undo(j, before);
-    replica.waiting = true;
-    replica.waitSeq = op.seq;
+    replica.waiting   = true;
+    replica.waitDrill = replica.live && op.rubble.on && op.rubble.drill;
+    replica.waitSeq   = op.seq;
     ask(op.seq);
 }
 
@@ -1022,6 +1025,11 @@ void handle(Op&& op)
             return;
         }
         applyAsIs(op);
+        if (replica.waitDrill)
+        {
+            throwRubble(op.rubble);
+            replica.waitDrill = false;
+        }
         ++replica.answers;
         replica.waiting     = false;
         za::Vector<Op> held = static_cast<za::Vector<Op>&&>(replica.held);
@@ -1039,6 +1047,11 @@ void handle(Op&& op)
     }
     if (replica.waiting)
     {
+        // History queued behind a mismatch may only be processed after the live marker.
+        if (!replica.live && op.rubble.drill)
+        {
+            op.rubble.on = false;
+        }
         replica.held.pushBack(static_cast<Op&&>(op));
         return;
     }
