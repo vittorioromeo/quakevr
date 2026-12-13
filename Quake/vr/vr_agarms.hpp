@@ -162,7 +162,7 @@ struct Placed
     float trialReach[maxTrials]{0.f, 0.f, 0.f};
     float trialWrist[maxTrials]{0.f, 0.f, 0.f};
     float pushed[2]{0.f, 0.f};
-    float easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
+    float easing[2]{0.f, 0.f};   // (the jump ease's share of each hand's place still its old one: 0 none)
     float rigMoved[2]{0.f, 0.f}; // (how far the authored rig's arms, laid on within its joints' limits, moved each
                                  // weapon's grip off the solved hand's, units: rig2::liveArmed)
     float wrist[2]{0.f, 0.f};
