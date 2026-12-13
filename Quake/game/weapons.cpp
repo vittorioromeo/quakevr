@@ -553,6 +553,16 @@ void updateAmmoCounter (Ent self, float xHand, float xAid)
 		// return;
 		return;
 	}
+	// A fuel tool (the chainsaw, the drill: one weapon id, 14): its fuel left, as its own frame shows it
+	// (VR_Chainsaw_Frame: ceil of the tank in its clip). No pool feeds it, so this refresh (every pickup's) wrote 0 over
+	// the 100 in hand until the next PlayerPostThink: a pickup made after it (a tossed backpack landing on the player)
+	// showed 0 for a frame (small1213b; vr_scenario runall's SCNCOUNT read it as stale).
+	if (qc::VRGetEntWeapon (self, xHand) == 14.0f)
+	{
+		qc::VRSetAmmoCounter (self, xHand, qbi::ceil (qc::VRGetWeaponClip (self, xHand)));
+		qc::VRSetWeaponClipSize (self, xHand, 0.0f);
+		return;
+	}
 	// if(xAid == AID_NONE)
 	if (xAid == G->cVR_OffHand)
 	{

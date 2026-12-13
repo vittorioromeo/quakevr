@@ -27,7 +27,7 @@ spawn monster_hell_knight 600 -150 0 180
 spawn "Armed Grunt: Sword" 700 150 0 180
 spawn "Armed Grunt: Axe" 700 50 0 180
 spawn monster_knight 700 -50 0 180
-spawn monster_hell_knight 700 -150 0 180
+spawn monster_hell_knight 700 -250 0 180
 spawn "Armed Grunt: Sword" 800 150 0 180
 spawn "Armed Grunt: Axe" 800 50 0 180
 spawn monster_knight 800 -50 0 180

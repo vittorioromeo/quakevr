@@ -3672,30 +3672,47 @@ def rag_stats(errs):
             "rot_mean": sum(re_) / n, "rot_p95": re_[min(n - 1, int(0.95 * n))], "rot_max": re_[-1]}
 
 
+def foehold_where(srv, num, tag):
+    """The server's `edict num` -> its origin, yaw, think and enemy now, in a few words (a lost grip's notes)."""
+    mark = srv.mark()
+    srv.cmd("edict %d; vr_mp_after 0.02 foehold_where_%s" % (num, tag))
+    srv.wait(r"mp_after: .* foehold_where_%s" % tag, 30, mark, "where %d is (%s)" % (num, tag))
+    want = re.compile(r"^(origin|velocity|angles|enemy|goalentity|think|health)\s")
+    return "; ".join(" ".join(l.split()) for l in srv.lines[mark:] if want.match(l))[:300]
+
+
 def foehold_take(s, srv, b, eb, cls, ahead, label):
     """A `cls` spawned `ahead` units before the host, B put 36 units in front of it and his main hand's grip closed on its
     belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
-    was not taken by a limb."""
+    was not taken by a limb (then the run's notes say where the server had it at each step, small1213b: it is the
+    enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
     since = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
     _, line = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "%s spawned (%s)" % (cls, label))
     m = re.search(r"vr_physics_spawn: (\d+) \S+ at (-?\d+) (-?\d+) (-?\d+)", line)
     num, mx, my, mz = int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))
     put_at(srv, b, eb, (mx, my - 36.0, HALL_Z), 90)
+    where = ["B before it: " + foehold_where(srv, num, label + "_put")]
     # (raggrab_test's TORSO seen from a player facing +y: 2.4 units to his right of its middle, 5.8 before it, 3.5 under)
     belly = (mx + 2.4, my - 2.0, mz - 6.5)  # (the fist ends 3.8 before the asked point and 3 over it)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.6 foehold_stand_%s" % label)  # (it lands and stands; B's place is the server's)
     srv.wait(r"mp_after: .* foehold_stand_%s" % label, 60, mark, "%s stands (%s)" % (cls, label))
+    where.append("0.6 s on: " + foehold_where(srv, num, label + "_stood"))
     b.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % belly)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.3 foehold_hand_%s" % label)
     srv.wait(r"mp_after: .* foehold_hand_%s" % label, 60, mark, "B's hand on it (%s)" % label)
+    where.append("B's hand there 0.3 s: " + foehold_where(srv, num, label + "_hand"))
     since = srv.mark()
     b.cmd("vr_mock_button main grip 1")
     try:
         srv.wait(r"limb grab: %s \(%d\) taken by the main hand" % (cls, num), 15, since, "B's limb grab (%s)" % label)
     except StepFailed:
+        where.append("15 s after the grip: " + foehold_where(srv, num, label + "_lost"))
+        s.note("lost grip (%s %d, spawned at %.0f %.0f %.0f, the hand asked to %.1f %.1f %.1f): %s" % (
+            cls, num, mx, my, mz, belly[0], belly[1], belly[2], " || ".join(where)))
+        s.note("lost grip (%s): the server: %s" % (label, " | ".join(l.strip()[:200] for l in srv.lines[since:] if l.startswith("foegrab:"))[:600]))
         return None
     return num, belly, since
 
@@ -3799,6 +3816,12 @@ def foehold(s):
     either side."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    # (small1213b, OPEN: "B's grip on a knight's belly" lost in 14 runs of 28 under load. B's hand is where it was asked
+    # to be on the server; the knight is not: the stealth's Alert walks it off (goalentity stl_marker, knight_walk, yaw
+    # 292-315, towards where the grunt was killed: 9-15 units in the 0.6 s it is given to stand, 20 by the grip), and
+    # it often ends Hostile to B (enemy: player 2) though both players have notarget ON. vr_stealth_noise 0 on the host
+    # did not stop it (5 lost of 12), so it is not a noise it hears; what draws it is not found. foehold_take's notes
+    # give the knight's place at each step of a lost grip.)
     a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8; tune vr_foegrab_raggrab_free 10")
     b.cmd("god; notarget")
     client = eb  # (vr_ragdoll_list's "client N": his entity's number)
@@ -8129,12 +8152,80 @@ def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20, leaves=("*1", "*2")):
     return host, seen, why
 
 
-def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None):
+def geomoddoors_take(s, a, taker, ent, others):
+    """doorgrab4: `taker` (the host A itself, or a remote player: entity `ent`) takes the lightest solid piece of the
+    broken door by his own hand's touch. The host's phases stand him before it and say where his hand goes
+    (vr_geomoddoors_test as, face, reach); his own client's mock hand goes there and grips. The server then has it in
+    his hand (took); every client (`others` and his own) draws it where the server has it, and again once he has
+    lifted it 16 units; then he lets go. Needs the server's grip log (vr_debug_carry 2, developer 1)."""
+    who, remote = taker.name, taker is not a
+
+    def took(hands, note):
+        since = a.mark()
+        ok, line = geomod_verdict(s, a, "vr_geomoddoors_test took %d %s" % (hands, note), "geomoddoors_took")
+        m = None
+        for l in a.lines[since:]:
+            m = re.search(r"geomoddoors: the thing is entity \d+ \((\S+)\) at ([-\d.]+) ([-\d.]+) ([-\d.]+)", l) or m
+        return ok, line, ((m.group(1), tuple(float(m.group(i)) for i in (2, 3, 4))) if m else None)
+
+    def drawn(name, at, tol=12.0, reads=20):
+        """Each client's place of piece `name`, read until all are within `tol` units of `at` -> (places, whether)."""
+        leaf, got = "*%s" % re.search(r"#(\d+)_", name).group(1), {}
+        for _ in range(reads):  # (a definite end)
+            got = {i.name: next((at_ for _, nm, at_ in geomoddoors_seen(s, i, leaf) if nm == name), None)
+                   for i in [taker] + others}
+            if all(at_ and math.dist(at_, at) <= tol for at_ in got.values()):
+                return got, True
+        return got, False
+
+    a.cmd("vr_geomoddoors_test as %d" % (ent if remote else 0))
+    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test face light 6", "geomoddoors_face")
+    s.check("%s is stood before the lightest solid piece" % who, ok, line)
+    taker.cmd("vr_mock_hand_to_absolute 1")
+    if remote:
+        taker.quiet(r"mp_predict_corr: ", 1.0, 20, "%s settled before the piece" % who)
+    since = a.mark()
+    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test reach main 4", "geomoddoors_reach")
+    if remote:  # (the host's own hand: the phase put it there itself)
+        _, l = a.wait(r"geomoddoors: for player %d: vr_mock_hand_to main" % ent, 10, since, "where %s's hand goes" % who)
+        taker.cmd(re.search(r"(vr_mock_hand_to main \S+ \S+ \S+)", l).group(1))
+    taker.cmd("wait; wait; +grabright; vr_mock_button main grip 1")
+    a.wait(r"grip: taken \d+ progs/vr_doorbit", 10, since, "the server's take by %s's hand" % who)
+    ok, line, thing = took(1, "%s-takes-it" % who)
+    s.check("%s takes a piece by his own hand's touch: the server has it in his hand" % who, ok and thing is not None, line)
+    if thing:
+        name, at = thing
+        got, same = drawn(name, at)
+        s.check("every client draws it where the server has it, in %s's hand" % who, same, "server %s; clients %s" % (at, got))
+        taker.cmd("vr_mock_hand_to main by 0 0 16")
+        up, got, same = 0.0, {}, False
+        for _ in range(20):  # (a definite end: the lift reaches the server, then the clients)
+            ok, line, now = took(1, "%s-lifts-it" % who)
+            up = now[1][2] - at[2] if now else 0.0
+            if ok and up >= 8.0:
+                got, same = drawn(name, now[1], reads=5)
+                if same:
+                    break
+        s.check("%s lifts his hand 16 units: the piece rises with it on every client" % who, same and up >= 8.0,
+                "the server's rose %.1f; clients %s" % (up, got))
+    taker.cmd("-grabright; vr_mock_button main grip 0")
+    for _ in range(20):  # (a definite end)
+        ok, line, _now = took(0, "%s-lets-go" % who)
+        if ok:
+            break
+    s.check("%s lets go: no hand has it" % who, ok, line)
+    a.cmd("vr_geomoddoors_test as 0")
+
+
+def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None, a_at=None, grab=False):
     """A listen host A blows `level`'s double door (`leaves`) off with vr_geomoddoors_test's phases (`first`: before
     it, run on the host; `break_phase`); remote B, put at `b_at` in its view, draws the same pieces as the host's own
     client once at rest, never the door's entity. `walk(srv, b, eb)`: B's walk through its doorway after. A second break
-    (rebreak: a piece in 3-4, one of those in debris) and the debris' fade show on B too; a late joiner C draws the
-    pieces left where the host does. Pieces are ordinary entities: no journal record."""
+    (rebreak: a piece in 3-4, the last level's light: they stay, doorgrab) shows on B too, and their fade once more lie
+    about than may; a late joiner C draws the pieces left where the host does. Pieces are ordinary entities: no journal
+    record. `a_at` (doorgrab4): the host stands there, beside B, for the comparisons: from the level's start its own
+    client is sent only the pieces the level lets it see from there (the server's visibility: a piece fallen on B's
+    side of the doorway is not among them), so two clients are compared from the same place."""
     srv, a, b, ea, eb = join(s, listen=True, level=level)
     a.cmd("god; notarget; vr_geomod 1")
     put_at(srv, b, eb, b_at, 0.0)
@@ -8156,6 +8247,10 @@ def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None):
     ok, line = geomod_verdict(s, a, break_phase[0], break_phase[1])
     s.check("the host blows the double door %s off its hinges" % "/".join(leaves), ok, line)
     a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest")
+    if a_at:
+        afar = sum((geomoddoors_seen(s, a, m) for m in leaves), [])
+        put_at(srv, a, ea, a_at, 0.0)
+        s.note("the host's own client drew %d pieces from where it stood (the level's start); now beside B" % len(afar))
     host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
     # (the break phase's second blast may break a piece again: the first break's pieces, whole or broken)
     first_ = {re.search(r"#(\d+)_[0-9a-f]+_(\d+)o(\d+)", nm).groups() for _, nm, _ in host
@@ -8172,23 +8267,48 @@ def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None):
         walk(srv, b, eb)
         put_at(srv, b, eb, b_at, 0.0)
         b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
-    # The second break: a piece in 3-4, one of those in debris (the last level's: not solid, fading).
+    if grab:
+        # doorgrab4: a remote player takes a piece and the host sees it in his hand, and the reverse.
+        srv.cmd("vr_debug_carry 2; developer 1")
+        geomoddoors_take(s, a, b, eb, [a])
+        geomoddoors_take(s, a, a, ea, [b])
+        srv.cmd("vr_debug_carry 0; developer 0")
+        put_at(srv, b, eb, b_at, 0.0)
+        if a_at:
+            put_at(srv, a, ea, a_at, 0.0)
+        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
+    # The second break: a piece in 3-4, one of those again (the last level's: light pieces, taken by a hand, never in
+    # a player's way). doorgrab changed the rule here: they no longer fade after 4 s, they stay; only when more lie
+    # about than vr_geomod_door_bits_light do the oldest fade. So: they stay on B too, then with that most set to 0 on
+    # the host they fade on both (was: "the debris faded" by itself).
     since = a.mark()
+    # (doorgrab6: a dozen stay by default; this test needs every light piece to stay until it fades them)
+    a.cmd("tune vr_geomod_door_bits_light 48")
     ok, line = geomod_verdict(s, a, "vr_geomoddoors_test rebreak", "geomoddoors_rebreak")
-    s.check("the host breaks a piece again, and one of its pieces into debris", ok, line)
+    s.check("the host breaks a piece again, and one of its pieces into light ones", ok, line)
     host, seen_b, why = geomoddoors_same(s, a, b, door, tol=1e9, leaves=leaves)  # (moving: the same pieces, anywhere)
     levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
-    s.check("B draws the second break's and the debris' pieces too", not why and 2 in levels and 3 in levels,
+    s.check("B draws the second break's and the last break's pieces too", not why and 2 in levels and 3 in levels,
             "%s; B's levels %s" % (why, levels))
-    a.wait(r"geomoddoors: debris gone", 60, since, "the debris faded")
     a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest again")
     host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
     levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
-    s.check("the debris gone on B too, the second break's pieces where the host's lie", not why and 3 not in levels
+    s.note("after the second break: host %d pieces, B %d" % (len(host), len(seen_b)))
+    s.check("the last break's light pieces stay, on B where the host's lie", not why and 3 in levels and 2 in levels,
+            "%s; B's levels %s" % (why, levels))
+    since = a.mark()
+    a.cmd("tune vr_geomod_door_bits_light 0")
+    a.wait(r"geomoddoors: debris gone", 60, since, "the light pieces faded (none may lie about)")
+    a.cmd("tune_reset vr_geomod_door_bits_light")
+    host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
+    levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
+    s.check("the light pieces gone on B too, the solid ones where the host's lie", not why and 3 not in levels
             and 2 in levels, "%s; B's levels %s" % (why, levels))
     c = s.client("C").start()
     c.cmd(s.connect_cmd(c))
     c.wait(r"mp_event: .*joined map=%s" % level, 120, what="C joined %s" % level)
+    if a_at:  # (C beside the host and B too: the third player, entity 3; from the start he is sent what shows from there)
+        put_at(srv, c, 3, (a_at[0], a_at[1] - 80.0, a_at[2]), 0.0)
     host, seen_c, why = geomoddoors_same(s, a, c, door, leaves=leaves)
     s.note("late joiner C: host %d pieces, C %d" % (len(host), len(seen_c)))
     s.check("late joiner C draws the same pieces where the host's lie (the door off)", not why, why)
@@ -8200,21 +8320,27 @@ def geomoddoors(s):
     (*1, *2; geomoddoors_door). B walks into its doorway after: the shut door stopped him at x 192."""
 
     def walk(srv, b, eb):
-        # B walks east into the doorway (x 208 .. 256, y 512 .. 640) from before it; its pieces lie in and past the
-        # doorway (solid: they may stop him there).
+        # B walks east through the doorway (x 208 .. 256, y 512 .. 640) from before it and out of its far side (his
+        # box's back past x 256: doorgrab4, was "into it", x 212). Its solid pieces lie in and past the doorway: he
+        # shoves them along as he shoves a crate (they slow him), none holds him.
         put_at(srv, b, eb, (150.0, 576.0, 24.0), 0.0)
         b.cmd("vr_mock_stick off 0 1")
-        got = None
-        for _ in range(60):  # (a definite end: about 60 reports)
+        got, way, t0 = None, [], time.time()
+        for i in range(240):  # (a definite end: about 240 reports)
             got = org_of(status(srv), "mp_client", "slot", eb - 1)
-            if got and got[0] > 212.0:
+            if got and i % 10 == 0:
+                way.append("%.0f,%.0f" % (got[0], got[1]))
+            if got and got[0] > 274.0:
                 break
         b.cmd("vr_mock_stick off 0 0")
-        s.check("B walks into the doorway the door stood in", got is not None and got[0] > 212.0, "B at %s" % got)
+        s.note("B's walk through the doorway: %.1f s, by way of %s" % (time.time() - t0, " ".join(way)))
+        s.check("B walks through the doorway the door stood in, out of its far side", got is not None and got[0] > 274.0,
+                "B at %s" % got)
 
     geomoddoors_door(s, "e1m1", ("*1", "*2"), (120.0, 576.0, 24.0),
                      [("vr_geomoddoors_test before", "geomoddoors_before", "the host's doors as e1m1 has them")],
-                     ("vr_geomoddoors_test blast", "geomoddoors_blast"), walk)
+                     ("vr_geomoddoors_test blast", "geomoddoors_blast"), walk, a_at=(120.0, 616.0, 24.0),
+                     grab=True)
 
 
 def geomoddoors_ad(s):

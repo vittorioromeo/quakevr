@@ -75,11 +75,11 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
         return;
     }
     // geomoddoors: a door blown off its hinges, its brushes' convex pieces (its mover body's: moverHulls), as heavy as
-    // vr_geomod_door_density.
+    // its material makes it (densityOf: geomoddoors::density).
     if (!held && model->type == mod_brush && geomoddoors::isBody(ent))
     {
         b3ShapeDef door                     = shapeDef(num, catProp, propMask);
-        door.density                        = geomoddoors::bodyDensity();
+        door.density                        = densityOf(ent, model);
         door.baseMaterial.restitution       = 0.1f;
         door.baseMaterial.rollingResistance = 0.1f;
         door.enableContactEvents            = true;
@@ -131,11 +131,10 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     {
         def.density *= props::massScale(model); // its estimate's Mass x (Held Object Weights)
     }
-    // geomoddoors2: a broken door's piece, as heavy as its door's material; a small one (cosmetic debris) meets the
-    // level and the movers alone, nothing else meets it.
+    // geomoddoors2: a broken door's piece, as heavy as its door's material (in a hand too); its rubble (cosmetic) meets
+    // the level and the movers alone, nothing else meets it.
     if (!held && geomoddoors::isBit(ent))
     {
-        def.density                        = geomoddoors::bitDensity(ent);
         def.baseMaterial.restitution       = 0.1f;
         def.baseMaterial.rollingResistance = 0.1f;
         def.enableCustomFiltering          = true; // (shouldCollide: not another leaf's pieces of its break, at first)
@@ -338,7 +337,7 @@ struct ShapeInputs
 {
     unsigned weapons{0}, props{0};
     bool     quakevr{false};
-    float    scales[8]{};
+    float    scales[9]{};
     bool     operator==(const ShapeInputs& o) const
     {
         return weapons == o.weapons && props == o.props && quakevr == o.quakevr &&
@@ -369,7 +368,8 @@ void updateShapeGeneration()
                            vr_leg_holster_model_x_offset.value,
                            vr_leg_holster_model_y_offset.value,
                            vr_leg_holster_model_z_offset.value,
-                           headMassSum()}};
+                           headMassSum(),
+                           geomoddoors::weight()}}; // (Door Debris Weight: the pieces lying about weigh by it at once)
     if (!(now == shapeInputs))
     {
         shapeInputs = now;
@@ -493,6 +493,10 @@ void trimPropHulls()
             if (s.massSetting != massSetting(ent, model) || s.massScale != props::massScale(model))
             {
                 return true;
+            }
+            if (s.doorBody && s.doorDensity != densityOf(ent, model))
+            {
+                return true; // (Door Debris Weight moved)
             }
             glm::vec3 lo, hi;
             localBox(ent, model, lo, hi);
@@ -763,6 +767,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.brush       = model && model->type == mod_brush;
     s.doorBody    = kind == Kind::Prop && geomoddoors::isBody(ent); // (a whole door's brush body, or a piece's)
     s.doorLeaf    = s.doorBody ? geomoddoors::leafOf(ent) : 0;
+    s.doorDensity = s.doorBody && model ? densityOf(ent, model) : 0.f;
     s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
     s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
     s.open        = (kind == Kind::Prop || kind == Kind::Held) && model && isGun(ent) ? held::propOpen(ent) : 0.f;

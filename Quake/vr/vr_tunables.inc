@@ -42,6 +42,9 @@ QVR_TUNABLE(vr_box3d_substeps, "4") // Box3D's sub-steps a server frame (1..8)
 QVR_TUNABLE(vr_box3d_player_push, "1") // the players' bodies push props (a capsule each, one way)
 QVR_TUNABLE(vr_box3d_hand_push_speed, "3") // m/s, the most a hand shoves a solid prop at (the rest of its move it passes into it, eased out)
 QVR_TUNABLE(vr_box3d_player_push_speed, "2.5") // m/s, the most a player's body shoves a prop at (the rest of its move it passes into it, eased out)
+QVR_TUNABLE(vr_box3d_giveway_after, "0.35") // doorgrab4: seconds a player's walk is held up by a broken door's solid pieces (stopped at one, getting on slower than vr_box3d_giveway_speed) before his body passes them and they are pushed out of him: a pile in a doorway never keeps him out (0: never, they hold him as a crate does)
+QVR_TUNABLE(vr_box3d_giveway_speed, "0.6") // ... m/s: slower than this at a piece he is held up (a piece he shoves along at a walk is not one he is held by)
+QVR_TUNABLE(vr_box3d_giveway_pass, "0.75") // ... seconds his body then passes the pieces
 
 // Sound > Other
 QVR_TUNABLE(vr_snd_hrtf_sofa, "") // an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)
@@ -240,7 +243,6 @@ QVR_TUNABLE(vr_geomod_lights_reach, "64") // ... a light entity belongs to the l
 QVR_TUNABLE(vr_geomod_lights_broken, "0.5") // ... it goes out once this share of its fixtures' faces is blasted away
 QVR_TUNABLE(vr_geomod_door_throw, "240") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
 QVR_TUNABLE(vr_geomod_door_spin, "2") // ... and turns it over at this many radians a second
-QVR_TUNABLE(vr_geomod_door_density, "500") // ... its pieces' density (kg/m^3) for wood, times its material's (its main texture's: unknown 1.5x, metal 3x, stone 4.4x)
 QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
 QVR_TUNABLE(vr_geomod_door_bits_min, "6") // geomoddoors2: a door's leaf breaks into this many pieces at least as it comes off (Voronoi cells of its own solid: vr_geomoddoors_frac.hpp)
 QVR_TUNABLE(vr_geomod_door_bits_max, "8") // ... and this many at most
@@ -248,8 +250,12 @@ QVR_TUNABLE(vr_geomod_door_rebreak_min, "3") // ... a piece hit hard again break
 QVR_TUNABLE(vr_geomod_door_rebreak_max, "4") // ... and this many at most
 QVR_TUNABLE(vr_geomod_door_levels, "3") // ... breaks in all a door's line of pieces takes (its first, then its pieces' and theirs)
 QVR_TUNABLE(vr_geomod_door_bit_damage, "40") // ... blast damage at a piece's nearest point that breaks it again (times its size over 24 units, 0.5x to 2x)
-QVR_TUNABLE(vr_geomod_door_bit_small, "12") // ... a piece smaller than this (units: the cube root of its volume) is debris: not solid, meeting only the level, fading away
-QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds such debris lies before it fades (over a second) and goes
+QVR_TUNABLE(vr_geomod_door_bit_small, "12") // ... a piece smaller than this (units: the cube root of its volume) is light: picked up, force grabbed and thrown as a crate's board, never in a player's way (at it or bigger: solid, handled as a crate)
+QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds a door's rubble lies before it fades (over a second) and goes
+QVR_TUNABLE(vr_geomod_door_bit_rubble, "5") // ... a piece smaller than this (the same measure) is rubble: seen only, meeting only the level, fading away (too small to see in a hand)
+QVR_TUNABLE(vr_geomod_door_hollow, "0.25") // doorgrab2: a door is a panel, not a solid block: its pieces (and a whole leaf) weigh this share of a wooden crate of their volume (0.25: the biggest first piece of e1m1's metal door is the big crate's 65 kg, was 270)
+QVR_TUNABLE(vr_geomod_door_bit_kg_max, "100") // ... and no piece weighs more than this many kg (times Door Debris Weight): a giant gate's piece can still be dragged (0: no ceiling)
+QVR_TUNABLE(vr_geomod_door_bits_light, "12") // ... light pieces that may lie about a map at once: past it the smallest no player is near, has had in a hand or just let go of fade (each is an entity, a Box3D body and its own draws)
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)

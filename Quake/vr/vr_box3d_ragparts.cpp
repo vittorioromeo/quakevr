@@ -1856,6 +1856,22 @@ void keepStrain(World::PushKeep& k,
 }
 } // namespace
 
+bool propInHands(int num)
+{
+    if (!world)
+    {
+        return false;
+    }
+    for (const World::PropBlade& h : world->propBlades)
+    {
+        if (h.num == num)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool dragsProp(int player, int num)
 {
     if (!world || vr_flat_grab_push.value == 0.f)
@@ -2537,6 +2553,13 @@ bool ragdollReach(int num, const glm::vec3& at)
         Con_Printf("ragdoll: %d: a hand %.1f units from part %d\n", num, distance, part);
     }
     return part >= 0 && distance <= za::max(vr_ragdoll_grab_reach.value, 0.f);
+}
+
+float ragdollGap(int num, const glm::vec3& at)
+{
+    const RagdollBodies* r        = ragdollOf(num);
+    float                distance = 0.f;
+    return r && nearestPart(*r, at, distance) >= 0 ? distance : -1.f;
 }
 
 bool ragdollWeaponHold(int num, int rides, int part, const glm::vec3& grip)

@@ -454,6 +454,7 @@ vr_geomod_rubble|1|World|Crater Rubble|Advanced Settings > World > Crater Rubble
 vr_geomod_rubble_amount|1|World|Rubble Amount|Advanced Settings > World > Rubble Amount
 vr_geomod_insides|1|World|Show Wall Insides|Advanced Settings > World > Show Wall Insides
 vr_geomod_doors|1|World|Doors Can Be Blown Off|Advanced Settings > World > Doors Can Be Blown Off
+vr_geomod_door_weight|1|World|Door Debris Weight|Advanced Settings > World > Door Debris Weight
 vr_geomod_protect|1|World|Protect Progression|Advanced Settings > World > Protect Progression
 vr_geomod_protect_radius|1|World|Protection Radius|Advanced Settings > World > Protection Radius
 vr_geomod_protect_depth|1|World|Surface Layer Depth|Advanced Settings > World > Surface Layer Depth
@@ -1396,6 +1397,9 @@ vr_foegrab_break|1|Holding Enemies|Let Go Beyond|Advanced Settings > Combat > Ho
 vr_foegrab_slip|1|Holding Enemies|Held Body Slips Beyond|Advanced Settings > Combat > Holding Enemies > Held Body Slips Beyond
 vr_foegrab_slip_far|1|Holding Enemies|Slips At Once Beyond|Advanced Settings > Combat > Holding Enemies > Slips At Once Beyond
 vr_foegrab_slip_time|1|Holding Enemies|Slip Grace|Advanced Settings > Combat > Holding Enemies > Slip Grace
+vr_foegrab_control_hurt|1|Holding Enemies|Hurt: Easier to Control|Advanced Settings > Combat > Holding Enemies > Hurt: Easier to Control
+vr_foegrab_control_pain|1|Holding Enemies|In Pain: Easier to Control|Advanced Settings > Combat > Holding Enemies > In Pain: Easier to Control
+vr_foegrab_control_pain_time|1|Holding Enemies|Pain Lasts|Advanced Settings > Combat > Holding Enemies > Pain Lasts
 vr_foegrab_by_mass|1|Holding Enemies|Hold By|Advanced Settings > Combat > Holding Enemies > Hold By
 vr_foegrab_slow|1|Holding Enemies|Slow Down|Advanced Settings > Combat > Holding Enemies > Slow Down
 vr_foegrab_follow|1|Holding Enemies|Follow the Hand|Advanced Settings > Combat > Holding Enemies > Follow the Hand
@@ -2469,6 +2473,7 @@ vr_gunfx_ozone|1|Weapon Effects|Lightning Ozone Haze|Advanced Settings > Weapons
 vr_gunfx_enemies|1|Weapon Effects|Enemies' Gunfire Particles|Advanced Settings > Weapons > Weapon Effects > Enemies' Gunfire Particles
 vr_drill_fx|1|Weapon Effects|Drill Grinding Effects|Advanced Settings > Weapons > Weapon Effects > Drill Grinding Effects
 vr_drill_hold_time|1|Weapon Effects|Drilling Time|Advanced Settings > Weapons > Weapon Effects > Drilling Time
+vr_drill_pit|1|Weapon Effects|Drilling Wear|Advanced Settings > Weapons > Weapon Effects > Drilling Wear
 vr_drill_shake_flat|1|Weapon Effects|Drill View Shake (Flat)|Advanced Settings > Weapons > Weapon Effects > Drill View Shake (Flat)
 vr_tracers|1|Weapon Effects|Bullet Tracers|Advanced Settings > Weapons > Weapon Effects > Bullet Tracers
 vr_tracers_enemies|1|Weapon Effects|Enemies' Tracers|Advanced Settings > Weapons > Weapon Effects > Enemies' Tracers
@@ -3080,7 +3085,6 @@ vr_geomod_lights_reach|2|Tunables|Fixture Light Reach|Advanced Settings > Debug 
 vr_geomod_lights_broken|2|Tunables|Fixture Broken Share|Advanced Settings > Debug > Tunables > Fixture Broken Share
 vr_geomod_door_throw|2|Tunables|Door Throw Speed|Advanced Settings > Debug > Tunables > Door Throw Speed
 vr_geomod_door_spin|2|Tunables|Door Throw Spin|Advanced Settings > Debug > Tunables > Door Throw Spin
-vr_geomod_door_density|2|Tunables|Door Density|Advanced Settings > Debug > Tunables > Door Density
 vr_geomod_door_size_max|2|Tunables|Door Size Max|Advanced Settings > Debug > Tunables > Door Size Max
 vr_geomod_door_bits_min|2|Tunables|Door Pieces Min|Advanced Settings > Debug > Tunables > Door Pieces Min
 vr_geomod_door_bits_max|2|Tunables|Door Pieces Max|Advanced Settings > Debug > Tunables > Door Pieces Max
@@ -3088,8 +3092,10 @@ vr_geomod_door_rebreak_min|2|Tunables|Door Rebreak Pieces Min|Advanced Settings 
 vr_geomod_door_rebreak_max|2|Tunables|Door Rebreak Pieces Max|Advanced Settings > Debug > Tunables > Door Rebreak Pieces Max
 vr_geomod_door_levels|2|Tunables|Door Break Levels|Advanced Settings > Debug > Tunables > Door Break Levels
 vr_geomod_door_bit_damage|2|Tunables|Door Piece Break Damage|Advanced Settings > Debug > Tunables > Door Piece Break Damage
-vr_geomod_door_bit_small|2|Tunables|Door Debris Size|Advanced Settings > Debug > Tunables > Door Debris Size
-vr_geomod_door_bit_fade|2|Tunables|Door Debris Life|Advanced Settings > Debug > Tunables > Door Debris Life
+vr_geomod_door_bit_small|2|Tunables|Door Light Piece Size|Advanced Settings > Debug > Tunables > Door Light Piece Size
+vr_geomod_door_bit_fade|2|Tunables|Door Rubble Life|Advanced Settings > Debug > Tunables > Door Rubble Life
+vr_geomod_door_bit_rubble|2|Tunables|Door Rubble Size|Advanced Settings > Debug > Tunables > Door Rubble Size
+vr_geomod_door_bits_light|2|Tunables|Door Light Pieces Kept|Advanced Settings > Debug > Tunables > Door Light Pieces Kept
 vr_brush_budget_mb|2|Tunables|Brush Budget|Advanced Settings > Debug > Tunables > Brush Budget
 vr_brush_slots_start|2|Tunables|Brush Slots Start|Advanced Settings > Debug > Tunables > Brush Slots Start
 vr_brush_slots_start_carving|2|Tunables|Brush Slots Start (Carving)|Advanced Settings > Debug > Tunables > Brush Slots Start (Carving)
@@ -4251,6 +4257,9 @@ vr_foegrab_raggrab_topple|2|Tunables|Limb Grab Topple Speed|Advanced Settings > 
 vr_foegrab_raggrab_quick|2|Tunables|Limb Grab Recover Time|Advanced Settings > Debug > Tunables > Limb Grab Recover Time
 vr_foegrab_raggrab_push|2|Tunables|Limb Grab Let-Go Push|Advanced Settings > Debug > Tunables > Limb Grab Let-Go Push
 vr_foegrab_raggrab_free|2|Tunables|Limb Grab Break Free|Advanced Settings > Debug > Tunables > Limb Grab Break Free
+vr_foegrab_raggrab_yank|2|Tunables|Limb Grab Leg Yank|Advanced Settings > Debug > Tunables > Limb Grab Leg Yank
+vr_foegrab_raggrab_firm|2|Tunables|Limb Grab Stands Firm From|Advanced Settings > Debug > Tunables > Limb Grab Stands Firm From
+vr_foegrab_raggrab_firm_gain|2|Tunables|Limb Grab Stands Firm By|Advanced Settings > Debug > Tunables > Limb Grab Stands Firm By
 vr_foegrab_slip_lean|2|Tunables|Slipped: Falls Leaning Past|Advanced Settings > Debug > Tunables > Slipped: Falls Leaning Past
 vr_struggle_pry|2|Tunables|Pry at Your Hand|Advanced Settings > Debug > Tunables > Pry at Your Hand
 vr_struggle_crunch|2|Tunables|Crunch Up|Advanced Settings > Debug > Tunables > Crunch Up
@@ -6312,6 +6321,8 @@ vr_grass_cover_lean|2|Tunables|Cover: Splay Room|Advanced Settings > Debug > Tun
 vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
 vr_grass_burn_blast|2|Tunables|Burn: Blast Radius|Advanced Settings > Debug > Tunables > Burn: Blast Radius
 vr_grass_burn_flame|2|Tunables|Burn: Flame Radius|Advanced Settings > Debug > Tunables > Burn: Flame Radius
+vr_grass_burn_spread|2|Tunables|Burn: Fire's Speed|Advanced Settings > Debug > Tunables > Burn: Fire's Speed
+vr_grass_burn_time|2|Tunables|Burn: Fire's Time|Advanced Settings > Debug > Tunables > Burn: Fire's Time
 vr_grass_burn_lava|2|Tunables|Burn: Lava Edge|Advanced Settings > Debug > Tunables > Burn: Lava Edge
 vr_grass_burn_height|2|Tunables|Burn: Height|Advanced Settings > Debug > Tunables > Burn: Height
 vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > Burn: Char
@@ -6554,6 +6565,10 @@ vr_drill_hold_wood|2|Tunables|Hold: Wood|Advanced Settings > Debug > Tunables > 
 vr_drill_hold_stone|2|Tunables|Hold: Stone|Advanced Settings > Debug > Tunables > Hold: Stone
 vr_drill_hold_metal|2|Tunables|Hold: Metal|Advanced Settings > Debug > Tunables > Hold: Metal
 vr_drill_hold_tolerance|2|Tunables|Hold: Wander|Advanced Settings > Debug > Tunables > Hold: Wander
+vr_drill_pit_size|2|Tunables|Pit: Size|Advanced Settings > Debug > Tunables > Pit: Size
+vr_drill_pit_depth|2|Tunables|Pit: Depth|Advanced Settings > Debug > Tunables > Pit: Depth
+vr_drill_pit_from|2|Tunables|Pit: First Bite|Advanced Settings > Debug > Tunables > Pit: First Bite
+vr_drill_pit_spin|2|Tunables|Pit: Turns a Second|Advanced Settings > Debug > Tunables > Pit: Turns a Second
 vr_drill_hold_fx_from|2|Tunables|Hold: Effects at First|Advanced Settings > Debug > Tunables > Hold: Effects at First
 vr_drill_hold_fx_to|2|Tunables|Hold: Effects at the End|Advanced Settings > Debug > Tunables > Hold: Effects at the End
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
@@ -6643,6 +6658,8 @@ vr_climbpush_low|2|Tunables|Push: Lowest Top|Advanced Settings > Debug > Tunable
 vr_climbpush_high|2|Tunables|Push: Highest Top|Advanced Settings > Debug > Tunables > Push: Highest Top
 vr_climbpush_reach|2|Tunables|Push: Weapon Reach|Advanced Settings > Debug > Tunables > Push: Weapon Reach
 vr_climbpush_lift|2|Tunables|Push: Lift Off|Advanced Settings > Debug > Tunables > Push: Lift Off
+vr_climbrest_in|2|Tunables|Resting Hand: In from the Lip|Advanced Settings > Debug > Tunables > Resting Hand: In from the Lip
+vr_climbrest_lift|2|Tunables|Resting Hand: Over the Top|Advanced Settings > Debug > Tunables > Resting Hand: Over the Top
 vr_climbpush_items|2|Tunables|Push: What Hands May Hold|Advanced Settings > Debug > Tunables > Push: What Hands May Hold
 vr_climb_water_leniency|2|Tunables|Water: Extra Grab Reach|Advanced Settings > Debug > Tunables > Water: Extra Grab Reach
 vr_climb_water_min_height|2|Tunables|Water: Lowest Ledge|Advanced Settings > Debug > Tunables > Water: Lowest Ledge
@@ -6854,6 +6871,7 @@ vr_grass_grout_show|2|Debug - Grass|Grout Mask|Advanced Settings > Debug > Grass
 vr_grass_map_show|2|Debug - Grass|Grass: Show the Bend Map|Advanced Settings > Debug > Grass > Grass: Show the Bend Map
 vr_grass_burn_show|2|Debug - Grass|Grass: Show the Burn Map|Advanced Settings > Debug > Grass > Grass: Show the Burn Map
 |2|Debug - Grass|Grass: Burn Here|Advanced Settings > Debug > Grass > Grass: Burn Here
+|2|Debug - Grass|Grass: Fire Info|Advanced Settings > Debug > Grass > Grass: Fire Info
 |2|Debug - Grass|Grass: Burn Test|Advanced Settings > Debug > Grass > Grass: Burn Test
 |2|Debug - Grass|Grass: Cut Here|Advanced Settings > Debug > Grass > Grass: Cut Here
 |2|Debug - Grass|Grass: Cut Test|Advanced Settings > Debug > Grass > Grass: Cut Test
@@ -6892,6 +6910,7 @@ vr_debug_highlights|2|Debug - Logging|Highlights|Advanced Settings > Debug > Log
 vr_debug_embed|2|Debug - Logging|Embedded Blades: Why|Advanced Settings > Debug > Logging > Embedded Blades: Why
 vr_debug_axestick|2|Debug - Logging|Axe Sticks|Advanced Settings > Debug > Logging > Axe Sticks
 vr_climb_debug|2|Debug - Logging|Climbing|Advanced Settings > Debug > Logging > Climbing
+vr_climb_debug_drawn|2|Debug - Logging|Climbing Hands in the Level|Advanced Settings > Debug > Logging > Climbing Hands in the Level
 vr_debug_hands|2|Debug - Logging|Hands|Advanced Settings > Debug > Logging > Hands
 vr_swim_debug|2|Debug - Logging|Swim Strokes|Advanced Settings > Debug > Logging > Swim Strokes
 vr_prone_crawl_debug|2|Debug - Logging|Arm Crawl Pulls|Advanced Settings > Debug > Logging > Arm Crawl Pulls
@@ -7664,6 +7683,7 @@ vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings >
 |2|Debug - Tools|Decal Stress: Stacked Pools|Advanced Settings > Debug > Tools > Decal Stress: Stacked Pools
 |2|Debug - Tools|Carved Marks|Advanced Settings > Debug > Tools > Carved Marks
 |2|Debug - Tools|Carved Marks: 192|Advanced Settings > Debug > Tools > Carved Marks: 192
+|2|Debug - Tools|Drill Pits|Advanced Settings > Debug > Tools > Drill Pits
 |2|Debug - Tools|Melee Marks|Advanced Settings > Debug > Tools > Melee Marks
 |2|Debug - Tools|Melee Marks: 128|Advanced Settings > Debug > Tools > Melee Marks: 128
 |2|Debug - Tools|Carved Marks: Look Grazing|Advanced Settings > Debug > Tools > Carved Marks: Look Grazing
@@ -7853,6 +7873,8 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Settings > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
 |2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Settings > Debug > Tests > Rig Studio: Posing Helpers Test
 |2|Debug - Tests|Rig Studio: Scan and Compare Humanoids Gone Test|Advanced Settings > Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test
+|2|Debug - Tests|Rig Studio: Off-Hand Grip Test|Advanced Settings > Debug > Tests > Rig Studio: Off-Hand Grip Test
+|2|Debug - Tests|Rig Studio: Copy Pose Test|Advanced Settings > Debug > Tests > Rig Studio: Copy Pose Test
 |2|Debug - Tests|Rig Studio: Problems Triage and Auto-Fix Test|Advanced Settings > Debug > Tests > Rig Studio: Problems Triage and Auto-Fix Test
 |2|Debug - Tests|Armed Humanoids: Sword, Axe, Hammer Keys Test|Advanced Settings > Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test
 |2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
@@ -7967,6 +7989,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Legs Every Way Test|Advanced Settings > Debug > Tests > Legs Every Way Test
 |2|Debug - Tests|Legs Stopping Test|Advanced Settings > Debug > Tests > Legs Stopping Test
 |2|Debug - Tests|Flat Walk Feel Test|Advanced Settings > Debug > Tests > Flat Walk Feel Test
+|2|Debug - Tests|Flat Rope Trunk Test|Advanced Settings > Debug > Tests > Flat Rope Trunk Test
 |2|Debug - Tests|Headset Crawl Legs Test|Advanced Settings > Debug > Tests > Headset Crawl Legs Test
 |2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
 |2|Debug - Tests|Crouched Sights Arms Test|Advanced Settings > Debug > Tests > Crouched Sights Arms Test

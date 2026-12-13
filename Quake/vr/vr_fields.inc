@@ -66,6 +66,7 @@ QVR_FIELD(vr_ammo_wid)   // a magazine: the gun it fits (vr_reload.qc; 0 not one
 QVR_FIELD(vr_ammo_count) // and its rounds
 QVR_FIELD(vr_ammo_cap)   // and the rounds it holds full (0: unknown, an older save's)
 QVR_FIELD(carry_player)  // a box or round carried in a hand (vr_carry.qc): who carries it (no loot beam while carried)
+QVR_FIELD(carry_2h)      // ... in both hands (vr_geomoddoors_test: a piece taken with two)
 QVR_FIELD(magboxpos) // the main hand's gun's attached magazine, a box: its middle and half-axes (vr_reload.qc)
 QVR_FIELD(magboxx)
 QVR_FIELD(magboxy)

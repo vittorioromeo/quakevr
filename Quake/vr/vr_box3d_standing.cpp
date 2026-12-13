@@ -31,6 +31,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_slide.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomoddoors.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -271,6 +272,101 @@ void nudgeWalkedRagdolls(float dt)
     }
 }
 
+namespace
+{
+// The solid props that give way to a player they hold up: a broken door's solid pieces (they lie where he must pass:
+// in its doorway). One place to add another kind. Not one a player has (dragged with H or on a blade, by any player:
+// it is his to move, and stays in the way of the others as a crate he drags does).
+[[nodiscard]] bool givesWay(int num)
+{
+    return solidProp(num) && geomoddoors::bitSolid(EDICT_NUM(num)) && !propInHands(num);
+}
+
+// Whether player `num`'s body passes prop `g` now: he was held up by such props (noteHeldUp) and is let by.
+[[nodiscard]] bool letBy(int num, int g)
+{
+    if (num < 1 || num >= static_cast<int>(world->heldUp.size()) || !givesWay(g))
+    {
+        return false;
+    }
+    // (a time past its span: a clock gone back, a loaded game)
+    const double left = world->heldUp[static_cast<za::SizeT>(num)].passUntil - qcvm->time;
+    return left > 0.0 && left <= static_cast<double>(vr_box3d_giveway_pass.value) + 0.01;
+}
+
+// Before the bumps are spent (shoveBumped): a player stopped at props that give way (givesWay) this frame while he
+// gets on slower than vr_box3d_giveway_speed is held up; after vr_box3d_giveway_after seconds of it his body passes
+// them for vr_box3d_giveway_pass seconds (VR_DragPasses) and they are pushed out of him (unstickProps, as a prop
+// toppled onto him is), so a pile of a door's pieces in its doorway never keeps him out. A piece he shoves along at a
+// walk is not one he is held by: it stays a prop he pushes, as a crate. (Measured 2026-12-13, e1m1's first door blown
+// and a remote player walking into its doorway: on origin/next he stood there for good, 3 runs of 3; with the pieces
+// at a panel's weight he got through in 1.2 s, in 5.2 s, and not in 6 s.)
+void noteHeldUp(float dt)
+{
+    const float after = vr_box3d_giveway_after.value;
+    if (after <= 0.f || dt <= 0.f)
+    {
+        world->heldUp.clear();
+        return;
+    }
+    world->heldUp.resize(static_cast<za::SizeT>(svs.maxclients) + 1);
+    for (World::HeldUp& h : world->heldUp)
+    {
+        h.bumped = false;
+    }
+    for (const World::Bump& b : world->bumps)
+    {
+        if (!b.slide && b.player >= 1 && b.player <= svs.maxclients && givesWay(b.num))
+        {
+            world->heldUp[static_cast<za::SizeT>(b.player)].bumped = true;
+        }
+    }
+    constexpr double bumpGap = 0.1;   // s: stopped at one this lately, he is still at it (his moves and the
+                                      // world's steps don't come one for one)
+    constexpr double lookMost = 0.25; // s: a longer time since the last look is a clock that jumped (a load)
+    const double     now      = qcvm->time;
+    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    {
+        World::HeldUp& h = world->heldUp[static_cast<za::SizeT>(i)];
+        if (h.bumped)
+        {
+            h.bumpedAt = now;
+        }
+        const double span = now - h.seen;
+        if (span > 0.0 && span <= 1e-4)
+        {
+            continue; // (the same server frame again)
+        }
+        const glm::vec3 at = vec(EDICT_NUM(i)->v.origin);
+        const float pace = span > 0.0
+                               ? glm::length(glm::vec2{at.x - h.at.x, at.y - h.at.y}) / world->m2u / static_cast<float>(span)
+                               : 0.f; // m/s
+        h.at               = at;
+        h.seen             = now;
+        const double since = now - h.bumpedAt;
+        if (span <= 0.0 || span > lookMost || h.bumpedAt < 0.0 || since < 0.0 || since > bumpGap ||
+            pace >= vr_box3d_giveway_speed.value)
+        {
+            h.held = 0.f;
+            continue;
+        }
+        h.held += static_cast<float>(span);
+        if (h.held >= after)
+        {
+            h.held      = 0.f;
+            h.passUntil = qcvm->time + static_cast<double>(vr_box3d_giveway_pass.value);
+            if (vr_debug_box3d.value)
+            {
+                Con_Printf("box3d: player %d held up by a door's pieces %.2f s: let by for %.2f s\n",
+                           i,
+                           static_cast<double>(after),
+                           static_cast<double>(vr_box3d_giveway_pass.value));
+            }
+        }
+    }
+}
+} // namespace
+
 // Before the step: each solid prop a player walked into this frame (VR_PlayerBumps: Quake's move stopped at its side)
 // is shoved, as Source's player shadow shoves what it walks into: towards his pace (vr_box3d_player_push_speed at full
 // stick) shared by their masses (vr_box3d_player_shove of his vr_box3d_player_mass, and its own: a light box goes at
@@ -278,6 +374,7 @@ void nudgeWalkedRagdolls(float dt)
 // overcome the floor's friction doesn't move). His next move follows it.
 void shoveBumped(float dt)
 {
+    noteHeldUp(dt);
     const float share = vr_box3d_player_shove.value;
     const float mp    = za::max(vr_box3d_player_mass.value, 1.f);
     const float g     = -b3World_GetGravity(world->id).z;
@@ -357,12 +454,33 @@ void shoveBumped(float dt)
 namespace
 {
 [[nodiscard]] bool feetInTop(edict_t* p, edict_t* prop); // (below, with the players' shape against props)
+// A prop wedged in the level (its box still in it 2 units inside its surface: Box3D can't push it out, of the level nor
+// of a player in it). A player in one isn't held (VR_PropLetsOut): it would hold him for good. (The big box toppled
+// onto the player against a wall stayed 9 units in it a time in four, the player under it walking on the spot;
+// archive/ROUND21.md, "Props regressions".)
+[[nodiscard]] bool wedgedInLevel(int num)
+{
+    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
+    {
+        return false;
+    }
+    const Slot& s = world->slots[static_cast<za::SizeT>(num)];
+    glm::vec3   lo, hi;
+    qvr::box3d::ownBox(s, lo, hi);
+    if (B3_IS_NULL(s.body) || hi.x <= lo.x)
+    {
+        return false;
+    }
+    const edict_t* ent = EDICT_NUM(num);
+    return qvr::box3d::boxInLevel(lo, hi, vec(ent->v.origin), turnOf(ent->v.angles, s.brush), 2.f);
+}
 } // namespace
 
 // Before the step: a solid prop in a player's body (toppled onto him, shoved into him; its drawn shape in his box, less
 // a unit), not the one he stands on nor one his feet are a little into the top of, is pushed out of it, away from his
 // middle (never down), at 1 m/s at least; his moves aren't blocked by it meanwhile (VR_PropLetsOut). Source pushes a
-// prop stuck in the player out likewise.
+// prop stuck in the player out likewise. Not one wedged in the level (wedgedInLevel: the push would take it further
+// in; he is let out of it either way).
 void unstickProps()
 {
     if (!vr_box3d_player_unstick.value)
@@ -423,6 +541,16 @@ void unstickProps()
             if (vr_box3d_player_hold.value && feetInTop(player, EDICT_NUM(q.nums[static_cast<za::SizeT>(k)])))
             {
                 continue; // (he is on it: put back on top, SV_CheckStuck)
+            }
+            if (wedgedInLevel(q.nums[static_cast<za::SizeT>(k)]))
+            {
+                if (vr_debug_box3d.value)
+                {
+                    Con_Printf("box3d: %d in player %d's body: wedged in the level, not pushed\n",
+                               q.nums[static_cast<za::SizeT>(k)],
+                               i);
+                }
+                continue;
             }
             const b3BodyId body = world->slots[q.nums[static_cast<za::SizeT>(k)]].body;
             glm::vec3      away = world->toU(b3Body_GetWorldCenter(body)) - middle;
@@ -802,6 +930,22 @@ namespace
     }
     return feetInTop(prop, p->v.origin, mins, maxs, vr_box3d_player_shape.value != 0.f);
 }
+
+// Whether solid prop `prop` is under player p's feet where he is: he is over it or at most a step into its top (the
+// nearest way from it is up, through a face he would stand on). What holds him up, on a pile too: the piece his
+// feet are on and those beside it under him.
+[[nodiscard]] bool holdsUp(edict_t* p, edict_t* prop)
+{
+    vec3_t mins, maxs;
+    if (!VR_HullEntBox(p, p->v.mins, p->v.maxs, mins, maxs))
+    {
+        VectorCopy(p->v.mins, mins);
+        VectorCopy(p->v.maxs, maxs);
+    }
+    glm::dvec3   out{0.0};
+    const double depth = depthIn(prop, p->v.origin, mins, maxs, vr_box3d_player_shape.value != 0.f, out);
+    return out.z > 0.7 && depth <= VR_StepSize(18.f);
+}
 } // namespace
 
 void watchInside()
@@ -1052,27 +1196,6 @@ extern "C" void VR_PlayerBumps(edict_t* ent, edict_t* other, const float* normal
     }
 }
 
-// A prop wedged in the level (its box still in it 2 units inside its surface: Box3D can't push it out, of the level nor
-// of a player in it). A player in one isn't held (VR_PropLetsOut): it would hold him for good. (The big box toppled
-// onto the player against a wall stayed 9 units in it a time in four, the player under it walking on the spot;
-// archive/ROUND21.md, "Props regressions".)
-[[nodiscard]] bool wedgedInLevel(int num)
-{
-    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
-    {
-        return false;
-    }
-    const Slot& s = world->slots[static_cast<za::SizeT>(num)];
-    glm::vec3   lo, hi;
-    qvr::box3d::ownBox(s, lo, hi);
-    if (B3_IS_NULL(s.body) || hi.x <= lo.x)
-    {
-        return false;
-    }
-    const edict_t* ent = EDICT_NUM(num);
-    return qvr::box3d::boxInLevel(lo, hi, vec(ent->v.origin), turnOf(ent->v.angles, s.brush), 2.f);
-}
-
 // SV_ClipToLinks: a player's move that starts inside a solid prop's box (toppled onto him) goes on, out of it; not in
 // the one he stands on (riding it, rideStanding steps him up out of it), nor one his feet are a little into the top of
 // (feetInTop: landed on it, or it rocked up into him; he's held, and SV_CheckStuck puts him back on top); and only a
@@ -1136,16 +1259,54 @@ extern "C" int VR_OwnPropMeets(edict_t* mover, edict_t* touch)
 // SV_ClipToLinks, a body's move: a player's own box passes a prop or a body he drags with H and keeps at the grab's arm
 // (vr_flat_grab_push; dragsProp), as his Box3D capsule does (preSolve). Walking into it pushes it through his hands;
 // met by Quake's hull, his walk stopped at it and never pushed it (realpush, ROUND26 "flatpush"). Let go of, a prop he
-// ends up in lets him out (VR_PropLetsOut).
+// ends up in lets him out (VR_PropLetsOut). doorgrab4: and a broken door's pieces that held his walk up (letBy,
+// noteHeldUp), but what holds him up (the one he stands on and any under his feet: holdsUp, so he doesn't sink into
+// a pile): unstickProps pushes them out of him.
 extern "C" int VR_DragPasses(edict_t* mover, edict_t* touch)
 {
     if (!world || !mover || !touch)
     {
         return 0;
     }
-    const int num = NUM_FOR_EDICT(mover);
-    return num >= 1 && num <= svs.maxclients && dragsProp(num, NUM_FOR_EDICT(touch)) ? 1 : 0;
+    const int num = NUM_FOR_EDICT(mover), g = NUM_FOR_EDICT(touch);
+    if (num < 1 || num > svs.maxclients)
+    {
+        return 0;
+    }
+    if (dragsProp(num, g))
+    {
+        return 1;
+    }
+    const bool on = (static_cast<int>(mover->v.flags) & FL_ONGROUND) && PROG_TO_EDICT(mover->v.groundentity) == touch;
+    return !on && letBy(num, g) && !holdsUp(mover, touch) ? 1 : 0;
 }
+
+namespace qvr::box3d
+{
+void giveWayOpen(int player, bool open)
+{
+    if (!world || player < 1)
+    {
+        return;
+    }
+    if (static_cast<int>(world->heldUp.size()) <= player)
+    {
+        world->heldUp.resize(static_cast<za::SizeT>(player) + 1);
+    }
+    world->heldUp[static_cast<za::SizeT>(player)]
+        .passUntil = open ? qcvm->time + static_cast<double>(vr_box3d_giveway_pass.value) : 0.0;
+}
+
+bool givesWayTo(int player, int num)
+{
+    return world && letBy(player, num);
+}
+
+bool propWedged(int num)
+{
+    return world && solidProp(num) && wedgedInLevel(num);
+}
+} // namespace qvr::box3d
 
 // SV_ClipToLinks: a player's own box (his move's; mins, maxs) against a solid prop meets its drawn box as it is turned,
 // as a round column (boxmins, boxmaxs: his box against entities, vr_hull_ent_width). See propShape.

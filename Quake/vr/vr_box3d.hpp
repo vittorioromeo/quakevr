@@ -108,6 +108,20 @@ bool damp(edict_t* ent, const glm::vec3& relativeTo, float keep, float keepSpin,
 // A prop's mass (kg): the Mass set for its model (Held Object Offsets), else what Box3D makes it (its hull's volume
 // times its density: vr_box3d.cpp). 0 without Box3D's world (no local server) or a model. Also for a prop in a hand.
 [[nodiscard]] float propMass(edict_t* ent);
+// The mass (kg) of the Box3D body of prop `num` as it lies now (0: none, or in a hand): the self-tests' (a body made
+// again when its mass's setting moves).
+[[nodiscard]] float propBodyMass(int num);
+
+// Whether the Box3D body of prop `num` is awake now (doorgrab5: a door's settled pieces must sleep; `vr_geomoddoors`
+// lists the ones that do not).
+[[nodiscard]] bool propAwake(int num);
+// The give-way rule asked directly (the tests; vr_box3d_standing.cpp noteHeldUp): `player`'s pass window opened (for
+// vr_box3d_giveway_pass seconds from now) or shut (a number past the clients': until the next server frame), whether
+// he is let by solid prop `num` now (a broken door's solid piece no player has by a hand's hold), and whether solid
+// prop `num` is wedged in the level (unstickProps doesn't push it).
+void               giveWayOpen(int player, bool open);
+[[nodiscard]] bool givesWayTo(int player, int num);
+[[nodiscard]] bool propWedged(int num);
 
 // (xhairmiss: the flat throw's aim, QC VR_FlatThrow_Aim through the builtin weaponmasscentre) Where the body Box3D makes
 // for alias model `model` thrown as a weapon has its centre of mass: its hull's centroid (the hull of its drawn corners as
@@ -663,6 +677,9 @@ void ragdollBladeWindow(int num, float seconds);
 [[nodiscard]] int ragdollBladeShapes(int num, float& lowest);
 // Whether hand point `at` (units) is within vr_ragdoll_grab_reach of a limb of edict `num`'s ragdoll (a hand touching it).
 [[nodiscard]] bool ragdollReach(int num, const glm::vec3& at);
+// Tests (corpsegrip): how far (units) world point `at` is from the nearest part of edict `num`'s ragdoll, as
+// ragdollReach measures it. -1: no ragdoll.
+[[nodiscard]] float ragdollGap(int num, const glm::vec3& at);
 // Whether a hold on part `part` of edict `num`'s ragdoll is a hold on the weapon riding its part `rides` (QC
 // VR_AG_RagProp) with its grip at `grip`: that part, the part holding it (a loose piece's holder, the gun welded there;
 // else `rides`), that arm's hand or forearm, or the other arm's with its hand on the grip.
