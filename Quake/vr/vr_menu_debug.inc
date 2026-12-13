@@ -3273,6 +3273,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_decal_carve_test: where you look (a wall or the floor), a mark of each weapon carved (Carved Holes and Craters): pellets, nails, super nails, lava nails and a blast's crater."),
         command("Carved Marks: 192", "vr_decal_carve_test 64; wait; vr_decal_carve_test 64; wait; vr_decal_carve_test 64")
             .help("vr_decal_carve_test 64 (three times): 192 pellet, nail and super nail holes in a lattice where you look, for their cost (vr_profile)."),
+        command("Drill Pits", "vr_decal_carve_test pit row")
+            .help("vr_decal_carve_test pit row: where you look, the drill's pit (Drilling Wear) five times in a row, as it is at 0, 25, 50, 75 and 99% of the hold, each turned on from the last."),
         command("Melee Marks", "vr_decal_carve_test melee")
             .help("vr_decal_carve_test melee: where you look, the melee marks (Melee Marks): blunt dents of 10, 20 and 40 damage, a sword's slashes across, slanting and up, an axe's chop and a stab. Try each Carve Style on them."),
         command("Melee Marks: 128", "vr_decal_carve_test melee 64; wait; vr_decal_carve_test melee 64")
