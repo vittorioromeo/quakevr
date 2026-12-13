@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "8d6b120eda4ad2e9")
+#pragma detect_mismatch("qvr_tunables_table", "77d7c3bc216ae93d")
 #endif
 
 namespace qvr
@@ -79,7 +79,7 @@ inline constexpr Tunable vr_nav_job_frames_carve_tile{"vr_nav_job_frames_carve_t
 inline constexpr Tunable vr_nav_build_frames{"vr_nav_build_frames", "18", tunableValue("18")};
 inline constexpr Tunable vr_nav_build_frames_tris{"vr_nav_build_frames_tris", "10000", tunableValue("10000")};
 #else
-extern Tunable tunables[3736]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3744]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_nav_cell = tunables[3047];
 inline constexpr Tunable& vr_nav_cell_height = tunables[3048];
 inline constexpr Tunable& vr_nav_tile = tunables[3049];

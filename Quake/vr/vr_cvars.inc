@@ -2311,6 +2311,10 @@ QVR_CVAR(vr_gunfx_impacts, "1", CVAR_ARCHIVE)          // bullets' and nails' wa
 QVR_CVAR(vr_gunfx_ozone, "1", CVAR_ARCHIVE)            // a faint bluish ozone haze where the thunderbolt's beam plays on a surface
 QVR_CVAR(vr_gunfx_enemies, "1", CVAR_ARCHIVE)          // the monsters' guns too (the grunts', the enforcers', the armed grunts')
 QVR_CVAR(vr_drill_fx, "1", CVAR_ARCHIVE)               // drillfx: the drill grinding a wall: sparks, dust, chips, chunks, smoke and its glow; a carve's burst; its harder shake, the controllers' buzz and the bit heating (vr_drillfx.cpp)
+QVR_CVAR(vr_burnfx_glow, "1", CVAR_ARCHIVE)            // drillburn: burning grass and moss alight: how bright the fire glows on the blades and strands as it takes them (0: none, the grass burnt at once)
+QVR_CVAR(vr_burnfx_smoke, "2", CVAR_ARCHIVE)           // drillburn: burning grass, moss and cobwebs: how much smoke, times (0 none)
+QVR_CVAR(vr_burnfx_smoke_size, "1.6", CVAR_ARCHIVE)    // drillburn: ... how big each puff is, times
+QVR_CVAR(vr_drill_hold_time, "1", CVAR_ARCHIVE)        // drillburn: times how long the drill's bit is held on a spot before the wall gives (dirt 0.3 s, wood 0.4, stone 0.5, metal 0.8: vr_drill_hold_*); 0: at once
 QVR_CVAR(vr_drill_shake_flat, "1", CVAR_ARCHIVE)       // drillfx: flat play: the view shakes a little while your drill grinds a wall (vr_drill_shake_flat_deg; never in a headset)
 QVR_CVAR(vr_debug_gunfx, "0", CVAR_NONE)               // 1: each shot's gunfire particles ("gunfx shot ...", "gunfx port ...") and your barrels' heat ("gunfx heat ..."); 2: also each frame the super shotgun is broken open, its muzzle turned with the barrels ("gunfx ssg open ...")
 QVR_CVAR(vr_debug_mic_level, "0", CVAR_NONE)          // 1: the microphone open, its live level floating low in the view against vr_smoke_blow_threshold
@@ -4527,6 +4531,10 @@ QVR_CVAR(vr_melee_push, "0.5", CVAR_ARCHIVE | QVR_RULE)               // how far
 QVR_CVAR(vr_melee_ragdoll_bounce, "0.2", CVAR_ARCHIVE | QVR_RULE)     // a blow on a ragdoll or a corpse (a weapon's, a hand's body meeting it; a blow's push): the restitution, 0 dead .. 1 elastic; it moves by the weapon's mass and the arm's behind it against its own (vr_box3d_weapon_arm_mass)
 QVR_CVAR(vr_melee_ragdoll_most, "5", CVAR_ARCHIVE | QVR_RULE)         // m/s at most a blow gives the ragdoll's part it strikes (0: no cap)
 QVR_CVAR(vr_melee_push_player, "0.6", CVAR_ARCHIVE | QVR_RULE)        // how far monsters' melee blows push you
+QVR_CVAR(vr_melee_room_enemy, "0", CVAR_ARCHIVE | QVR_OWN)            // the melee practice room's panel (vr_meleeroom.cpp): the enemy its Spawn button makes (the armed humanoids' kind: 0 grunt, 1 enforcer, ...)
+QVR_CVAR(vr_melee_room_weapon, "-1", CVAR_ARCHIVE | QVR_OWN)          // ... and the melee weapon it holds (an armed monster's "weapon" code; -1 its fists; made one that enemy may hold)
+QVR_CVAR(vr_melee_room_random_enemy, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1: a random enemy each time
+QVR_CVAR(vr_melee_room_random_weapon, "0", CVAR_ARCHIVE | QVR_OWN)    // ... 1: a random melee weapon of those that enemy may hold (its fists one of them)
 QVR_CVAR(vr_parry_push_enemy, "0.55", CVAR_ARCHIVE | QVR_RULE)      // how far a parry pushes the attacker back
 QVR_CVAR(vr_parry_push_player, "0.8", CVAR_ARCHIVE | QVR_RULE)        // and you
 QVR_CVAR(vr_enemy_shove, "1", CVAR_ARCHIVE | QVR_RULE)              // grunts, enforcers and vores shove you away when you stand too close (QC vr_enemyshove.qc)

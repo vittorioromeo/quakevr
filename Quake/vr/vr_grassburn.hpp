@@ -39,6 +39,8 @@ struct Stats
     za::U32 flames{0};      // flame burns
     za::U32 uploads{0};     // tiles sent the last frame
     za::U32 uploadsTotal{0};
+    za::U32 hotCells{0}; // drillburn: cells alight now (the fire on their blades: the map's blue)
+    za::U32 hotTotal{0}; // ... since the map's start
     double  lavaMs{0.0}; // the lava edges' scan
 };
 

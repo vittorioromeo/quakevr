@@ -55,6 +55,7 @@
 #include "sys.h"
 #include "world.h"
 
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_api_render.h"
@@ -2950,10 +2951,10 @@ void updateFrameUbo()
                               za::clamp(vr_grass_mottle.value, 0.f, 1.f),
                               za::clamp(vr_grass_speckle.value, 0.f, 1.f),
                               za::clamp(vr_grass_contact.value, 0.f, 1.f)}; // (grassshade: contact shading)
-    ubo.params4   = glm::vec4{za::clamp(vr_grass_crush.value, 0.f, 88.f) * (3.14159265f / 180.f),
-                              za::clamp(vr_grass_bend_root.value, 0.f, 1.f),
-                              0.f,
-                              0.f};
+    ubo.params4 = glm::vec4{za::clamp(vr_grass_crush.value, 0.f, 88.f) * (3.14159265f / 180.f),
+                            za::clamp(vr_grass_bend_root.value, 0.f, 1.f),
+                            za::clamp(vr_burnfx_glow.value, 0.f, 4.f), // (drillburn s3: the fire's glow on burning blades)
+                            0.f};
 
     // The bend map (grassv2): every bender splatted as shapes, what they leave springing back by its own age (no slots:
     // every one near grass in the map's window counts, out to its edge).
