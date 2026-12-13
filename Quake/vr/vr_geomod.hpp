@@ -280,6 +280,8 @@ struct VisStats
     double ms = 0.0;
 };
 [[nodiscard]] VisStats visStats();
+// One non-solid BSP leaf of the opening containing p (1-based, 0 if none). Main thread.
+[[nodiscard]] int openingLeafAt(const glm::vec3& p);
 
 // vr_geomod_test (the self-test), vr_geomod_dump.
 void registerCommands();

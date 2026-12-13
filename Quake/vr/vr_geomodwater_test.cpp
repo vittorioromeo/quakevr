@@ -1382,6 +1382,7 @@ QVR_DEBUG_CMD void test_f()
                    ms.buildMs,
                    ms.swapMs);
         t.check(ms.current && c.verts > 0, name, "the floods' top faces in the mesh");
+        t.check(ms.noLeaf == 0, name, va("every flood face in a PVS (%d of %d without a leaf)", ms.noLeaf, ms.faces));
         if (unlit)
         {
             t.check(c.unlit == c.verts, name, "a liquid with no lightmap: its floods unlit as it is");
