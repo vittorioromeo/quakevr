@@ -8793,3 +8793,70 @@ effect?"
   interleaved): not this change's. There are no multiplayer tests of moss or webs in mp_test.py (none names them).
 - **Not done.** The Quest 3 (quest.lock was free; out of budget: no build, no install, no measurement there). An
   exclusive-slot cost run. A moss or web multiplayer test.
+
+## geoflood: craters cut on from a pool all fill level with it, in any order (branch agent/geoflood, 2026-12-13)
+
+His words (2026-12-13, with a picture of the test hall's pool: the crater at the rim filled, those cut on beyond it dry,
+a hard step between): "after I created the initial hole water did fill it up a bit, but creating subsequent holes didn't
+cause water to flood in ... if I expand the volume where water already existed, I would like the expansion to be flooded
+with water and be level with the existing water."
+
+**Reproduced first** (vrtesthall, the pool's west rim; `scratch/geoflood_repro.sh`: 8 rockets on the floor, at the rim,
+outward, along it, down into the first crater): after the second rocket the FIRST crater's flood shrank from 392 cells
+to 62 and the new crater stayed dry; from the fourth on 740-1013 of 1203-2542 carved points joined to the pool under its
+surface were dry. `scratch/geoflood_hall_ba.png`: before (his picture's look) and after, the same eight craters.
+
+**Causes (both in the lists the working out is given; the working out itself is from scratch each time and was right):**
+
+- **A piece's faces taken from a removed piece.** `gatherPieces` keeps each world piece's planes and bounds by brush id
+  and revision. A brush's id is the first free one (`brushes::create`), and a new brush starts at revision 1: a later
+  carve removes the pieces it cuts and makes new ones, which take the removed pieces' ids at the same revision. The
+  cache handed the new brushes the gone pieces' faces: the earlier crater's cells were "inside a piece" again (its
+  flood dried) and the new crater was "rock" (never flooded). None of the brief's guesses; found with the new `slice`
+  (the hull said open, the lists said "in a piece", over most of the first crater). Now the kept entry is used only
+  when its faces equal the brush's (a compare of a few planes a piece).
+- **A shell of cells round every box.** A crater's box is cut on whole units (a blast on the map's grid: on 4s), which
+  is where the 8-unit cells' middles are. A point on the box's face was in the box (bounds inclusive) and on the face
+  of the one piece inside it, which the seam rule calls open; the brush's rest outside the box is no piece. So every
+  box had a one-cell shell of "open" cells round it, in solid rock: flooded under the surface (the first crater: 392
+  cells for a crater of 62), joining spaces no carve joins and able to meet the map's air under the surface (a false
+  lip). A point on a box's face (within 0.01) is now outside it.
+- **Slivers** (found by the test's own flood fill, one point in one of three orders): a cell along the map's liquid
+  whose middle is rock but a part of it carved had no flooded cell beside it for `contents` to borrow from: a dry
+  notch at the pool's side. Such a cell (one of its eight quarter middles open, next to the liquid under its surface)
+  now floods as that liquid; the flood does not go on through it (the cells join by their middles, as before), and it
+  stays dry beside a carved cell that is dry or held lower (a lip).
+
+**The rule now:** carved space joined to a liquid the map has, under that liquid's surface, is that liquid at that
+level, after every carve, whatever made it and in whatever order (history plays no part: the same carved world gives
+the same floods, so a late joiner, a remote and a loaded game agree by construction). The lip rule is as it was: only
+the map's own air met UNDER the surface is a lip (a crater at the rim opening into the hall's air above the surface
+never was one; the shell could make a false one). **Not changed, his to decide:** a true lip opened later (a tunnel from
+a flooded crater into a lower room) still lowers the whole joined space to the lip's height, so what was wet above it
+dries: a history-free rule cannot both keep the lip test ("nothing over the lip filled" in a tunnel dug through) and
+keep an earlier flood standing; an in-between rule (each cell takes the nearer of breach and lip) would leave the
+pool-side half of such a tunnel full with a water wall mid-tunnel.
+
+**Tools (debug console, the floods' page of commands):** `vr_geomod_water slice <z> <x0> <y0> <x1> <y1>` prints one
+layer of cells, a letter each (`~` the map's liquid, `_` its air, `W` flooded, `w` flooded with its middle solid in the
+hull, `L` a lid, `#` rock, `O` open and dry, `b` carved in the hull but in no box, `p` in no promoted brush, `x` in a
+world piece, `?` open by the lists but solid in the hull); `vr_geomod_water at <x> <y> <z>` gives every test's answer
+for a point. `vr_geomodwater_test carve x y z nx ny nz [damage]`, `bore ... radius`, `edgemore <back> <side>`,
+`viewat`, and `wet [any|loaded]`: an independent flood fill on a 4-unit grid over the boxes, from the map's liquid
+through points solid as compiled and open now; every joined point more than 3 under the surface must be liquid.
+
+**Cost:** main thread per carve 0.012-0.09 ms in these runs (gather is most of it and grows with the pieces, as
+before; the compare adds a few planes a piece), the pool 0.8-3.6 ms on the hall, 9-13 ms on e1m1 with two floods.
+Measured while other work ran on the PC (low-impact runs): no claim beyond "as before".
+
+**Tests (after merging origin/next 96ff86a234):** `geomodwater_test.sh` 19/0: its old phases, e1m1's slime edge cut on
+twice more (`edgemore`, `wet`), and "many craters" on vrtesthall in three orders, `wet` after every carve (8 rockets
+and a 3-bore drill tunnel each: from the rim outward with the save loaded after, hash equal, 12 of 12; toward the rim,
+the first three dry until joined, 11 of 11; two rim craters joined later, 11 of 11); the lip test unchanged (6/0).
+vrdestruct 29/0, geomodx 26/0, geomodsave 37/0, geomodphys 25/0, permdecal pass, doorloop 7/0, water_ui 16/0,
+seat_maps with SEAT_MAPS_WATER=3 44/0, mp_test.py suite mp_geomodwater, mp_geomodjoin, mp_geomodents, mp_geomodlights
+passed. **Not tested:** many craters on a remote client, in splitscreen and on the Quest (one crater each is what the
+mp case covers; the fix is in the lists every side builds the same way); lava; the release-flavour compile check
+(relcheck: this tree has no release-check build trees and C: was nearly full); the drawn surface is judged from the
+pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
+no pixel test; no "before" picture for e1m1.

@@ -31,16 +31,38 @@ T=vr_geomodwater_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
-$T blast slime edge;$T settle;$T meshcheck;\
+$T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;\
 map e2m1;wait15;god;notarget;$T busy;$T blast water floor;$T settle;$T meshcheck;$T floorcheck;\
 map vrgeomodwater;wait15;god;notarget;$T blast water sunk;$T settle;$T meshcheck;$T floorcheck;\
 $T blast water flush;$T settle;$T meshcheck;$T floorcheck;\
 vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in busy blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck; do
+for p in busy blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck edgemore wet; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
+# geoflood (his 2026-12-13 picture: the test hall's pool, the first crater at the rim filled, those cut on beyond it
+# dry): many craters, in three orders -- rockets on the floor at the rim, outward from it, along it, down into the
+# first, and a drill's tunnel off it (r1..r8, d1..d3; `wet` after every one: each carved point joined to the pool
+# under its surface is water; `any`: a crater away from the pool, nothing joined yet). The first order's save loaded:
+# the same floods.
+C="$T carve"; W="$T wet"
+r1="$C 212 -256 0 0 0 1;$W"; r2="$C 180 -256 0 0 0 1;$W"; r3="$C 150 -256 0 0 0 1;$W"; r4="$C 212 -216 0 0 0 1;$W"
+r5="$C 212 -176 0 0 0 1;$W"; r6="$C 196 -256 -30 0 0 1;$W"; r7="$C 120 -256 0 0 0 1;$W"; r8="$C 160 -216 0 0 0 1;$W"
+d1="$T bore 212 -300 -30 0 1 0 14;$W"; d2="$T bore 212 -320 -30 0 1 0 14;$W"; d3="$T bore 212 -340 -30 0 1 0 14;$W"
+many() { # <name> <wet verdicts expected> <steps>
+	local mlog bad n
+	mlog=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map vrtesthall;wait15;god;notarget;$3;echo geoflood: many done;toggleconsole;quit" \
+		-Filter "^geomodwater|^geoflood" -QuitOn "geoflood: many done" -Timeout 300 2>&1 | tr -d '\r')
+	echo "$mlog" | grep -a "FAIL" | cut -c1-200
+	echo "$mlog" | grep -a "^geomodwater: wet carve" | tail -1 | cut -c1-200
+	n=$(grep -aEc "^geomodwater_wet: [0-9]+ passed, 0 failed" <<<"$mlog")
+	bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$mlog")
+	check $([ "$n" = "$2" ] && [ "$bad" = "0" ] && echo 1 || echo 0) "many craters, $1: wet after every carve ($n of $2, $bad verdicts failed)"
+}
+many "from the rim outward, a tunnel, its save loaded" 12 "$r1;$r2;$r3;$r4;$r5;$r6;$r7;$r8;$d1;$d2;$d3;save geoflood_t;wait5;load geoflood_t;wait15;$W loaded"
+many "toward the rim (dry until joined)" 11 "$r7 any;$r3 any;$r2 any;$r1;$r6;$r8;$r5;$r4;$d3;$d2;$d1"
+many "two rim craters joined later" 11 "$r5;$r1;$r8;$r4;$d2;$d1;$d3;$r3;$r7;$r2;$r6"
 # (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)
 bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$log")
 check $([ "$bad" = "0" ] && echo 1 || echo 0) "every phase's verdict 0 failed ($bad not)"
