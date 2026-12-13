@@ -59,7 +59,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 6df507df1be669c3: 769 keys, 71 IK stretch rows
+// pose_golden 12b6393c24d02c33: 788 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -454,6 +454,10 @@ constexpr ShippedRow shipped[] = {
     {22201, {16.99f, 3.14f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pole weapon, Shove, recover
     {22202, {5.71f, 4.42f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // grunt, ?, Idle / Carry
+    {23000, {5.95f, 1.55f, -0.81f, -14.3f, -43.4f, -9.5f, 4.16f, -2.61f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
+    // grunt, ?, Ready
+    {23010, {9.98f, 2.22f, 6.39f, -18.7f, 32.f, -1.6f, 3.45f, -2.35f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Idle
     {100000, {5.48f, 3.86f, 1.68f, 0.f, 0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f, 0.f, -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Guard
@@ -714,6 +718,14 @@ constexpr ShippedRow shipped[] = {
     {122141, {22.39f, 1.28f, 6.16f, -16.6f, -25.f, 4.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 20.7f, 0.f}},
     // enforcer, a pole weapon, Overhead, follow-through
     {122142, {22.42f, 0.49f, 9.54f, -7.8f, -19.9f, -0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, 0.f, 0.f, 0.f, 0.f, 1.4f, 14.2f, 3.5f}},
+    // enforcer, ?, Ready
+    {123010, {11.86f, 1.32f, 0.76f, -9.8f, 31.8f, 24.6f, 2.57f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.12f, 0.18f, 0.12f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, ?, Overhead, wind-up
+    {123140, {-6.54f, -5.2f, 9.64f, 28.4f, -12.2f, -34.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, ?, Overhead, blow
+    {123141, {1.25f, 3.6f, -10.f, -8.8f, -9.3f, -23.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.12f, -1.03f, -0.03f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, ?, Overhead, follow-through
+    {123142, {2.62f, -0.15f, -8.65f, 29.6f, -63.6f, -62.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.94f, -0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the pickup's legs (any weapon)
     {200031, {0.f, 0.f, 6.23f, -15.4f, 1.4f, 0.4f, -3.81f, 0.f, 0.f, 4.08f, 0.02f, -4.81f, -0.57f, -0.43f, 0.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, fists, Dazzle Shield
@@ -882,6 +894,26 @@ constexpr ShippedRow shipped[] = {
     {222140, {-5.16f, -1.04f, 4.18f, 21.3f, 14.2f, 40.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.06f, 1.94f, -0.2f, 0.f, 0.f, 0.f, -30.3f, 0.f, 0.f}},
     // knight, a pole weapon, Overhead, blow
     {222141, {10.05f, 5.81f, 5.57f, -33.6f, 9.3f, -38.3f, -7.86f, -0.81f, 2.54f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 26.6f, 0.f, 0.f}},
+    // knight, ?, Idle / Carry
+    {223000, {5.19f, 7.41f, 0.99f, -46.6f, -68.7f, 6.2f, 4.16f, -2.77f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
+    // knight, ?, Ready
+    {223010, {6.05f, 4.06f, 3.92f, -3.6f, 23.9f, 4.5f, 3.45f, -2.49f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
+    // knight, ?, Overhead, wind-up
+    {223140, {4.72f, -3.58f, 7.02f, 18.4f, 14.2f, -9.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.998f, 1.f, 0.f}},
+    // knight, ?, Overhead, blow
+    {223141, {13.25f, 1.82f, -19.46f, -8.8f, 23.5f, -4.6f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.469f, 1.f, 0.f}},
+    // knight, ?, Overhead, follow-through
+    {223142, {-0.86f, -6.3f, -14.4f, 12.4f, -46.f, -39.6f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f}},
+    // knight, ?, Idle / Carry
+    {224000, {10.32f, 2.32f, 11.54f, -23.8f, -54.1f, -39.7f, 4.16f, -2.77f, -0.17f, 0.f, 0.f, 0.f, -0.2f, 0.38f, -0.05f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
+    // knight, ?, Ready
+    {224010, {9.76f, 4.39f, 12.46f, 25.6f, -9.5f, -5.7f, 3.45f, -2.49f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
+    // knight, ?, Run
+    {224020, {1.29f, 2.82f, 3.8f, 0.5f, 1.6f, 26.9f, -2.7f, 2.62f, 0.77f, 0.f, 0.f, 0.f, -0.89f, 0.19f, -0.41f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, ?, Overhead, wind-up
+    {224140, {5.13f, -6.91f, 5.27f, 19.2f, 13.2f, -15.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.998f, 1.f, 0.f}},
+    // knight, ?, Overhead, blow
+    {224141, {5.4f, -1.3f, -18.01f, -6.3f, 12.3f, 2.2f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.469f, 1.f, 0.f}},
     // death knight, fists, Idle
     {300000, {2.39f, 2.08f, -6.31f, 0.f, 0.f, 0.f, 1.66f, -2.32f, -4.23f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, fists, Guard
@@ -956,18 +988,24 @@ constexpr ShippedRow shipped[] = {
     {302201, {-4.f, 0.f, -1.15f, 0.f, 0.f, 0.f, 14.88f, -4.37f, 13.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -40.2f, 10.f, 0.f}},
     // death knight, a one-handed melee weapon, Shove, recover
     {302202, {-2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.6f, -0.68f, 13.01f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -17.1f, 4.f, 0.f}},
+    // death knight, a two-handed melee weapon, Port Arms
+    {303000, {11.34f, 4.f, 11.32f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a two-handed melee weapon, Ready
+    {303010, {17.88f, 7.77f, 13.62f, 16.4f, 17.3f, 16.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a two-handed melee weapon, Run
+    {303020, {-0.46f, -1.89f, 0.04f, -11.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a chainsaw, Idle / Carry
     {304000, {19.62f, -5.41f, -2.04f, -19.9f, 27.7f, 76.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a chainsaw, Ready
-    {304010, {19.3f, 1.29f, 3.55f, -13.4f, -56.6f, 7.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {304010, {22.89f, 2.29f, 0.85f, -13.4f, -56.6f, 7.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a chainsaw, Run
-    {304020, {1.32f, 1.69f, 7.41f, -18.8f, -76.6f, 15.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {304020, {0.89f, 2.42f, 4.07f, -7.5f, -41.6f, -19.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a chainsaw, Saw Thrust, wind-up
     {304180, {-1.7f, -8.07f, 9.74f, -15.3f, 11.9f, 5.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a chainsaw, Saw Thrust, blow
-    {304181, {7.93f, 0.4f, 0.67f, 1.1f, 18.9f, -6.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.2f, 0.f}},
+    {304181, {1.12f, 0.19f, 0.89f, 1.1f, 18.9f, -6.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.2f, 0.f}},
     // death knight, a chainsaw, Saw Thrust, follow-through
-    {304182, {2.94f, -0.96f, -5.21f, -14.f, 83.5f, -12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.9f, 0.f}},
+    {304182, {0.65f, -0.85f, -5.19f, 27.3f, 80.3f, 27.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.9f, 0.f}},
     // death knight, two melee weapons, Dazzle Shield
     {305050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.8244f, -10.3721f, 2.9597f, 94.0668f, 33.8923f, -60.951f, 0.f, 0.f, 0.f, -0.0282f, -0.0227f, 0.9331f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, two guns, Idle / Carry
@@ -2791,6 +2829,81 @@ bool hasOwnKey(int c)
     agposeParse();
     Key k;
     return archived(c) || shippedOf(c, k);
+}
+
+bool tuned(int c)
+{
+    c = editTarget(c);
+    if (!validCode(c))
+    {
+        return false;
+    }
+    agposeParse();
+    Key mine, row;
+    if (!archivedKey(c, mine))
+    {
+        return false;
+    }
+    if (!shippedRow(c, row))
+    {
+        return true;
+    }
+    for (int p = 0; p < NumParts; p++)
+    {
+        const glm::vec3 d = mine.v[p] - row.v[p];
+        if (glm::dot(d, d) > 1e-6f)
+        {
+            return true;
+        }
+    }
+    return false; // (his key has shipped since: the row is the same)
+}
+
+bool shippedOwn(int c)
+{
+    c = editTarget(c);
+    if (!validCode(c))
+    {
+        return false;
+    }
+    agposeParse();
+    Key k;
+    return shippedRow(c, k);
+}
+
+Key fitted(const Key& k, int c, int from, int to)
+{
+    Key r = k;
+    if (from >= 0 && from < numKinds && to >= 0 && to < numKinds && from != to)
+    {
+        fitKey(r, c, from, to);
+    }
+    return r;
+}
+
+Key mirrored(const Key& k)
+{
+    const auto place = [](const glm::vec3& v) { return glm::vec3{v.x, -v.y, v.z}; };  // (a place, a way)
+    const auto turn  = [](const glm::vec3& v) { return glm::vec3{-v.x, v.y, -v.z}; }; // (a rotation vector)
+    Key        r     = k;
+    r.v[RPos]        = place(k.v[LPos]);
+    r.v[LPos]        = place(k.v[RPos]);
+    r.v[RTurn]       = turn(k.v[LTurn]);
+    r.v[LTurn]       = turn(k.v[RTurn]);
+    r.v[ElbowR]      = place(k.v[ElbowL]);
+    r.v[ElbowL]      = place(k.v[ElbowR]);
+    r.v[Torso]       = glm::vec3{-k.v[Torso].x, k.v[Torso].y, -k.v[Torso].z}; // (yaw, pitch, roll)
+    return r;
+}
+
+glm::quat turnRotation(const glm::vec3& turn)
+{
+    return turnQuat(turn);
+}
+
+glm::vec3 turnOf(const glm::quat& rotation)
+{
+    return turnVec(rotation);
 }
 
 Key shippedValue(int c)

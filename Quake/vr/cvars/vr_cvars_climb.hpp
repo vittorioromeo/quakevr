@@ -46,5 +46,6 @@ extern cvar_t vr_climb_mover_crush;
 extern cvar_t vr_climb_stamina;
 extern cvar_t vr_climb_stamina_slip;
 extern cvar_t vr_climb_debug;
+extern cvar_t vr_climb_debug_drawn;
 
 } // namespace qvr

@@ -153,6 +153,8 @@
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
+#include "vr_modelcollide.hpp"
+#include "vr_view.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climbrope.hpp"
@@ -6727,6 +6729,24 @@ struct Pin
         float     topZ{0.f}; // the ledge's top (the test's elbow check)
         float     flat{0.f}; // (mantle4) an empty hand's palm laid flat on the top (0: gripping the lip, along the arm)
     } plant;
+    // (vrfeel2) A headset's hand resting on a ledge's top (restStep): an armed hand on a hold it pushed down on
+    // (Automatic Mantling), and any hand that held a ledge through the mantle that follows. The ledge (its hold on the
+    // lip and the way out, kept from the last frame it held), the share (0..1, eased), the lift and the way back out
+    // that keep it and what it holds out of the level (eased), and this frame's move of the drawn hand.
+    struct Rest
+    {
+        bool      known{false};
+        glm::vec3 at{0.f}, out{1.f, 0.f, 0.f};
+        float     weight{0.f};
+        float     lift{0.f}, back{0.f};
+        glm::vec3 shift{0.f};
+        double    last{-1.0};
+        // Where the hand's controller was drawn by the last call (drawnHandStep's result) and in which frame, and the
+        // same of the frame before this one (`prevOk`: there was one): the drawn hand's own surface is from it.
+        glm::vec3 drawnAt{0.f}, prevAt{0.f};
+        int       drawnFrame{-1};
+        bool      prevOk{false};
+    } rest;
     // (mantle3) drawnHand's result this frame, for the controller's place and turn it was given: the same asked again
     // (the view's weapon placed in the hand on a flat mantle's ledge before the hand itself, setupWeapon) is the same,
     // the pin not stepped twice.
@@ -6758,6 +6778,17 @@ struct Pins
 [[nodiscard]] Pin* pins()
 {
     return seat::part<Pins>(seat::current(), seat::Part::ClimbPins).hand;
+}
+// (vrfeel2) restPlace's buffer: what the hand holds, its points (the client's frame: the main thread).
+struct RestScratch
+{
+    za::Vector<glm::vec3> points;
+    za::Vector<glm::vec4> surface;
+};
+RestScratch                restScratchBuffer; // seat-shared: a buffer filled and emptied within one call
+[[nodiscard]] RestScratch& restScratch()
+{
+    return restScratchBuffer;
 }
 
 constexpr float pinInTime        = 0.06f; // seconds the drawn hand takes to settle on its hold (or glide to a new one),
@@ -7890,6 +7921,12 @@ namespace qvr::climb
 float drawnHandStep(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift);
 } // namespace qvr::climb
 
+namespace
+{
+// (vrfeel2: defined below, with the rest)
+float restStep(Pin& pin, int hand, int bits, glm::vec3& pos, const glm::vec3& rot);
+} // namespace
+
 float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift)
 {
     lightShift = glm::vec3{0.f};
@@ -7910,11 +7947,196 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
     d.inPos = pos;
     d.inRot = rot;
     d.w     = drawnHandStep(s, hand, handTurn, pos, rot, lightShift);
-    d.pos   = pos;
-    d.rot   = rot;
-    d.light = lightShift;
+    // (vrfeel2) A headset's hand resting on its ledge's top: the last word on its place (a hand easing off its hold on
+    // the lip as the mantle begins is kept out of the ledge on the way, not a share of the way).
+    // (what it holds is drawn by the hand's visual turn, the weight's spring in it: its shape by that)
+    d.w = za::max(d.w, restStep(pins()[hand], hand, cl.stats[protocol::STAT_QVR_CLIMB], pos, s.visualRot[hand]));
+    // (vrfeel2: where its controller is drawn, for the rest's look at the hand's own surface next frame)
+    pins()[hand].rest.drawnAt    = pos;
+    pins()[hand].rest.drawnFrame = host_framecount;
+    d.pos                        = pos;
+    d.rot                        = rot;
+    d.light                      = lightShift;
     return d.w;
 }
+
+namespace
+{
+
+// vrfeel2 (his VR notes vrmantle 2026-12-12 23:27 and 23:28: with Automatic Mantling "the hands and the weapons very
+// easily penetrate the geometry that you're mantling on ... almost my entire arm and almost the entirety of the shotgun
+// is inside the wall"). A weapon's hand on a hold it pushed down on was drawn at its controller (climbmomentum: the
+// stop it had as it took hold, kept; handpose), the weapon as the controller turned: hanging from it for seconds, the
+// hand a little under the top and well in from the lip, the wrist turning the gun down into the block and the forearm
+// coming up to it through the block's corner (his take: the shotgun 34 cm, the fist 9 cm and the forearm 19 cm deep).
+// And once the mantle began, every hand was let go to its controller, which the body carries through the ledge as it
+// goes up and over. Now such a hand rests on the top (display only: the hold, the lift and the mantle are the server's,
+// by the controllers):
+//   - its wrist no further in from the lip than vr_climbrest_in while the shoulder is under the top (the forearm comes
+//     up outside the face), as far in as the controller by the time the shoulder is an upper arm over it;
+//   - lifted on the top there (vr_climbrest_lift over it), and as far again as what it holds needs to lie on the top
+//     (its model's points, turned as the controller has it: the aim is the player's own; never turned for him);
+//   - what is still in the level then (a wall over the top) back out the way the ledge faces.
+// Eased in as it takes hold (pinInTime) and back to the tracked hand once the mantle is over (pinOutTime); the lift and
+// the way back themselves eased (restEase: a point of the weapon coming in over the lip is no pop).
+constexpr float restProbe  = 24.f;  // units: how far over a point the top is looked for, and how far back out a way out
+constexpr float restEase   = 0.03f; // seconds (time constant) the lift and the way back out follow what is needed
+constexpr float restEaseUp = 0.012f; // ... the lift going up
+constexpr float restClear  = 0.4f;   // units what the hand holds is kept off a surface (handpose's gunMargin)
+
+// How far the point `q` has to rise to be `clear` over the level's surface over it (0: nothing over it within
+// restProbe, or all of it solid: no way up).
+[[nodiscard]] float restLiftOf(const glm::vec3& q, float top, float clear)
+{
+    const glm::vec3 from{q.x, q.y, za::max(q.z, top) + restProbe};
+    const glm::vec3 to{q.x, q.y, q.z - clear};
+    const trace_t   tr = worldtrace::world(from, to);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+    {
+        return 0.f;
+    }
+    return za::max(0.f, from.z + (to.z - from.z) * tr.fraction + clear - q.z);
+}
+
+// The drawn hand's place resting on its ledge's top, from its controller's (`pos`, turned `rot`).
+[[nodiscard]] glm::vec3 restPlace(Pin::Rest& r, int hand, const glm::vec3& pos, const glm::vec3& rot, float dt, bool fresh, float pinned)
+{
+    const glm::vec3 in  = qvr::geom::safeNormalize(glm::vec3{-r.out.x, -r.out.y, 0.f}, glm::vec3{1.f, 0.f, 0.f});
+    const float     top = r.at.z;
+    glm::vec3       p   = pos;
+    // The wrist by the lip while the shoulder is under the top.
+    float free = 1.f;
+    {
+        avatar::Shoulder sh;
+        float            upper = 0.f, fore = 0.f;
+        if (avatar::shoulderLastPosed(hand, sh) && avatar::armBones(hand, upper, fore) && upper > 0.f)
+        {
+            const float k = za::clamp((sh.joint.z - top) / upper, 0.f, 1.f);
+            free          = k * k * (3.f - 2.f * k);
+        }
+    }
+    const float near = za::clamp(vr_climbrest_in.value, -8.f, 32.f);
+    if (const float over = glm::dot(p - r.at, in); over > near)
+    {
+        // (not a hand its pin has on the lip, an empty hand's hold: `pinned`, its share; the pin's place is the lip's)
+        p -= in * ((over - near) * (1.f - free) * (1.f - pinned));
+    }
+    // On the top, with what it holds.
+    float                  lift = restLiftOf(p, top, za::clamp(vr_climbrest_lift.value, 0.f, 8.f));
+    za::Vector<glm::vec3>& pts  = restScratch().points;
+    // (Its shape in the hand, turned as the controller is now; a weapon the shape knows nothing of -- the nailgun: its
+    // drawn model is not the held one's -- as it was drawn last frame, from the hand as drawn then.)
+    if (glm::vec3 from{0.f}; !qvr::modelcollide::weaponShape(hand, rot, pts) && armedHand(hand) &&
+                             qvr::modelcollide::drawnWeaponPoints(hand, pts, from))
+    {
+        for (glm::vec3& o : pts)
+        {
+            o -= from;
+        }
+    }
+    for (const glm::vec3& o : pts)
+    {
+        lift = za::max(lift, restLiftOf(p + o, top, restClear));
+    }
+    // And the hand itself: its mesh as last drawn (a closed fist's fingers hang 4 units under its controller's point,
+    // its wrist end is where the forearm meets the lip), from where its controller was drawn then; every third vertex.
+    if (za::Vector<glm::vec4>& surface = restScratch().surface;
+        r.prevOk && qvr::view::drawnHandSurface(hand, surface, nullptr))
+    {
+        for (za::SizeT i = 0; i < surface.size(); i += 3)
+        {
+            lift = za::max(lift, restLiftOf(p + (glm::vec3{surface[i]} - r.prevAt), top, restClear));
+        }
+        surface.clear();
+    }
+    const float follow = fresh ? 1.f : dt > 0.f ? 1.f - za::exp(-dt / restEase) : 0.f;
+    // (up, sooner: a hand still coming down as it takes hold is not left in the top behind the ease)
+    r.lift += (lift - r.lift) * (fresh ? 1.f : lift > r.lift && dt > 0.f ? 1.f - za::exp(-dt / restEaseUp) : follow);
+    // Out of what is over the top: what is still in the level lifted all the way (not as far as the lift has eased:
+    // the way back answered the lift's lag, 8 units out and in again as his wrist turned the gun down).
+    float           back = 0.f;
+    const glm::vec3 lifted{p.x, p.y, p.z + lift};
+    for (const glm::vec3& o : pts)
+    {
+        const glm::vec3 q = lifted + o;
+        if (const trace_t at = worldtrace::world(q, q + glm::vec3{0.f, 0.f, 0.01f}); !at.startsolid && !at.allsolid)
+        {
+            continue;
+        }
+        const glm::vec3 from = q - in * restProbe;
+        if (const trace_t tr = worldtrace::world(from, q); !tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
+        {
+            back = za::max(back, (1.f - tr.fraction) * restProbe + restClear);
+        }
+    }
+    r.back += (back - r.back) * follow;
+    pts.clear();
+    p.z += r.lift;
+    return p - in * r.back;
+}
+
+// The rest's step for `hand` (headset play): the drawn hand's place moved onto its ledge's top; its share (0: not
+// resting, `pos` as it was).
+float restStep(Pin& pin, int hand, int bits, glm::vec3& pos, const glm::vec3& rot)
+{
+    using namespace protocol;
+    Pin::Rest&  r  = pin.rest;
+    const float dt = r.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - r.last, 0.1)) : 0.f;
+    r.last         = vr_gametime;
+    r.shift        = glm::vec3{0.f};
+    if (r.drawnFrame != host_framecount) // (this frame's first call: the last call's place is the frame before's)
+    {
+        r.prevOk = r.drawnFrame == host_framecount - 1;
+        r.prevAt = r.drawnAt;
+    }
+    // (vr_climb_debug_drawn 3: the log with the hands as they were drawn before, at their controllers: its "before")
+    if (flatplay::active() || vr_climb_debug_drawn.value >= 3.f)
+    {
+        r = Pin::Rest{};
+        return 0.f;
+    }
+    const bool holds   = (bits & (1 << hand)) != 0;
+    const bool pushed  = holds && ((bits >> (2 + 6 * hand)) & supportSerialBit) != 0;
+    const bool mantles = (bits & mantleStatBit) != 0;
+    if (pushed || (holds && pin.thickness <= 0.f && pin.weight > 0.f)) // (a ledge's hold: no rope's, no rung's)
+    {
+        const int   first = hand ? STAT_QVR_CLIMBMAINX : STAT_QVR_CLIMBOFFX;
+        const float yaw   = static_cast<float>((bits >> (14 + 8 * hand)) & 255) / yawSteps * glm::two_pi<float>();
+        r.known           = true;
+        r.out             = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f};
+        r.at              = glm::vec3{static_cast<float>(cl.stats[first]),
+                                      static_cast<float>(cl.stats[first + 1]),
+                                      static_cast<float>(cl.stats[first + 2])} /
+                            statScale;
+    }
+    else if (holds || (!mantles && r.weight <= 0.f))
+    {
+        r.known = false;
+    }
+    const bool on    = r.known &&
+                       (pushed || (mantles && !holds)); // (an empty hand pushing too: its fist on the top, not in it)
+    const bool fresh = r.weight <= 0.f;
+    r.weight         = on ? za::min(1.f, r.weight + dt / pinInTime) : za::max(0.f, r.weight - dt / pinOutTime);
+    if (!r.known || (r.weight <= 0.f && !on))
+    {
+        r.weight = r.lift = r.back = 0.f;
+        return 0.f;
+    }
+    // (The way up comes in three times as fast as the way along the top: a hand that took hold already in the top, a
+    // weapon slammed down on it, is out of it in a frame or two; the 8 units to the lip are no pop.)
+    const float w  = r.weight * r.weight * (3.f - 2.f * r.weight);
+    const float up = za::min(1.f, r.weight * 3.f);
+    // (an empty hand taking its hold is its pin's all the way to the lip, at the pin's pace)
+    const float held = holds && !armedHand(hand)
+                           ? 1.f
+                           : pin.weight * pin.weight * (3.f - 2.f * pin.weight) * (pin.plant.on ? pin.plant.keep : 1.f);
+    const glm::vec3 move = restPlace(r, hand, pos, rot, dt, fresh, held) - pos;
+    r.shift              = glm::vec3{move.x * w, move.y * w, move.z * (on ? up * up * (3.f - 2.f * up) : w)};
+    pos += r.shift;
+    return w;
+}
+
+} // namespace
 
 bool qvr::climb::mantleArmedHand(int hand)
 {
@@ -7924,7 +8146,13 @@ bool qvr::climb::mantleArmedHand(int hand)
     }
     const int  bits = cl.stats[protocol::STAT_QVR_CLIMB];
     const Pin& pin  = pins()[hand];
-    return ((bits & (1 << hand)) != 0 && plantMantle(bits) && plantArmedShown()) || (pin.plant.on && pin.weight > 0.f);
+    return ((bits & (1 << hand)) != 0 && plantMantle(bits) && plantArmedShown()) ||
+           (pin.plant.on && pin.weight > 0.f) || pin.rest.weight > 0.f; // (vrfeel2: a headset's, resting on the top)
+}
+
+glm::vec3 qvr::climb::restShift(int hand)
+{
+    return hand == 0 || hand == 1 ? pins()[hand].rest.shift : glm::vec3{0.f};
 }
 
 float qvr::climb::drawnHandStep(const hands::State& s,

@@ -7418,6 +7418,89 @@ wearer is lifted). Two hands: each on its own; the carry ends when the last is o
 - **Tests:** raggrab_test.py 13/0 (new: slip, yank, slipfar, drag); judo_test 16/0; ragimpact_test 38/2 (slam "10 head
   slams" and the corpse's "on its head, then its shin": both hold by the ordinary limb grab, which this does not touch;
   not compared with origin/next). relcheck passed.
+
+**s2, more enemies (zombie, mummy, mini boss, ogre done; fiend, dog, skull wizard NOT done).** groups.txt: Limb Grab on
+for `zombie` (weight 0.8, balance 0.45, recover 0.8, break free 1.5x), `mummy` (1.25, 0.7, 1.25, 1x), `miniboss` (3.5,
+0.98, 3.5, 0.4x), `ogre` (2.6, 0.95, 2.6, 0.6x). A member is taken only if it is an active class (vr_box3d_ragdoll.cpp
+`activeClasses`): by group that is monster_zombie, monster_zombiek, monster_mummy; monster_ogre, monster_ogre_marksman,
+monster_ogre_flak; monster_minotaur, monster_justice, monster_baron, monster_golem, monster_drole, monster_dprince. The
+others of those groups keep the standing hold: monster_szombie; monster_ogre_real, monster_ogre_rocket, monster_hogre,
+monster_hogremac, monster_hogreham, monster_freddie, monster_edie, the fishing ogres; monster_brute. With Limb Grab on
+the old lift, leg pull, throw and manhandle of these groups are the hold's physics (limbGrab runs before manhandle); the
+neck snap works on the held ragdoll as before.
+- **Tested** (raggrab_test, the knight case's firm pull, 0.7 m in 0.4 s at the belly): `zombie` taken, goes over, not
+  killed; `mummy` taken, stands; `ogre` taken, catches itself, recovers on release; `miniboss` (AD's justice knight, by
+  the pelvis) taken, stands, recovers. Their start comes from the same knockdown start as a grunt's (the pose it is
+  drawn in).
+- **Not checked, said plainly:** how they look in the headset (my screenshots from the mock's eyes showed nothing
+  usable: no pictures); zombies' own fall and rise after a hold and that only gibbing kills them (the neck snap's
+  `snapkills` is 1 for zombies in groups.txt, as before); saves and corpses for the new kinds; attacks while held (none
+  exists for any kind: a held stagger does not attack; it belongs with s4); a mini boss held by the pelvis is still led
+  as far as a grunt (27 units: the pelvis hold's known property, "the lead is not the measure"), and held by a thigh at
+  the knight case's height it lost its footing to that pull (a foot lifted). BACKLOG's "zombie arms torn off by a hard
+  yank": not added to BACKLOG.md by me.
+- **For the workers who take fiend, dog, skull wizard (sizes read from the code, nothing tried):** none is in
+  `activeClasses`, so `limbGrab` (vr_foegrab.cpp) stops at `box3d::ragdollCanStagger` (vr_box3d_knockdown.cpp
+  `activeLiving` -> `activeClassOf`). Listing a class there also turns on, game-wide, its active death
+  (vr_box3d_ragdoll.cpp `activeDeath`'s test near line 185, and 846/922 `di.crawler`), its active get-up
+  (vr_box3d_knockdown.cpp ~2181, `blendsUp`), the shove's stagger (every `ragdollstagger` caller) and
+  vr_box3d_api.cpp ~1800: either look at each, or add a grab-only flag to `ActiveClass` (vr_box3d_internal.hpp) read at
+  those about 5 sites. The limb chains come from bone names (vr_ragactive.cpp ~5240: `upperarm_`/`arm_` + `forearm_`/
+  `hand_`, `thigh_` + `shin_`, side by a `_l`/`_r` ending, `sideOf`).
+  - *Fiend, medium:* its rig (vr_ragdoll.cpp `demonSeeds`) has upperarm_l/r, forearm, thigh_l/r, shin: all four chains,
+    a two-legged stagger on its hind legs. Risk: the stagger's lean (its middle over its feet, vr_ragactive.cpp ~1700)
+    is tuned for upright bodies; hunched, it may read past its limit at rest.
+  - *Dog, large:* `dogSeeds` names thigh_bl/thigh_br, upperleg_fl/fr: no chain at all (`sideOf` wants `_l`/`_r`), and
+    the stagger steps with exactly two feet (limbs 2 and 3: `planted`, `stepLeg`, `sole`, `heldLegs`, the support
+    between them). It needs four stepping feet and front-leg chains.
+  - *Skull wizard, medium:* its AD rig (vr_ad_rigs.inc `adSkullwizSeeds`) has one leg bone (the robe): nothing to step
+    on; a legless stagger (carried by its pin, no steps, over by its torso's lean).
+  - No limp "down instead" stand-in (the coordinator's word: a tap-grab would down a fiend).
+
+**s3, hurt enemies are easier to control (done).** What existed: only the manhandle (`vr_foegrab_manhandle_stagger`
+1.5 s, `_health` 0.25: a hand taking a humanoid staggered that recently, or at a quarter of its health, knocks it down
+into the hand as a lifted one), and it never ran for a limb-grab group (limbGrab comes first): a limb grab did not read
+health or pain at all. Now `limbResist` (vr_foegrab.cpp): resistance = (1 - `vr_foegrab_control_hurt` 0.6 x health
+lost) x (1 - `vr_foegrab_control_pain` 0.5 x pain), pain 1 while its pain animation runs (.pain_finished) or from its
+last stagger (.vr_kd_shaken), fading over `vr_foegrab_control_pain_time` 0.75 s. `limbGroupOf` gives its group's
+Weight, Balance and Recover times it and its Break Free time divided by it, so the hold's strength, the stance's give,
+its footing (pin), the lean it goes over at, the let-go's speeds, the slip's lean and the break-free time all follow,
+for every limb-grab group. The strength, lean and break-free time are fixed as it is taken; give, footing and the
+leg yank follow its state each frame. Rows: Holding Enemies > "Hurt Enemies Resist Less" (Hurt: Easier to Control, In
+Pain: Easier to Control, Pain Lasts); cvars, server rules.
+- **A held leg's yank by weight** (new tunable `vr_foegrab_raggrab_yank` 0.25 m, was a constant for every kind): the
+  hand on a standing one's leg takes it off its feet once it has moved 0.25 m times the group's Weight as it is now
+  (0.6-6x): a grunt 25 cm as before, a healthy ogre 65 cm, a healthy mini boss 88 cm (past the slip's 80: it slips
+  first). This changes knights (40 cm) and death knights (55 cm) too.
+- **Table** (computed from groups.txt and the formulas, not measured in play): each cell = hold a hand (x its weight) /
+  lean it goes over at (degrees) / footing (share of its pin) / breaks free after (s) / leg yank (cm). Before s3 every
+  state had the healthy column's values; the kinds marked new had no limb grab.
+
+| enemy | healthy (x1.00) | half health (x0.70) | 20% health (x0.52) | in pain (x0.50) | 20% and in pain (x0.26) |
+|---|---|---|---|---|---|
+| grunt | 1.20 / 21 / 0.39 / 4.0 / 25 | 1.71 / 17 / 0.32 / 5.7 / 18 | 2.31 / 15 / 0.28 / 7.7 / 15 | 2.40 / 15 / 0.28 / 8.0 / 15 | 4.62 / 12 / 0.23 / 15.4 / 15 |
+| enforcer | 1.04 / 22 / 0.40 / 4.0 / 29 | 1.49 / 18 / 0.33 / 5.7 / 20 | 2.01 / 15 / 0.29 / 7.7 / 15 | 2.09 / 15 / 0.29 / 8.0 / 15 | 4.01 / 12 / 0.23 / 15.4 / 15 |
+| zombie (new) | 1.50 / 18 / 0.33 / 6.0 / 20 | 2.14 / 15 / 0.29 / 8.6 / 15 | 2.88 / 13 / 0.26 / 11.5 / 15 | 3.00 / 13 / 0.25 / 12.0 / 15 | 5.77 / 11 / 0.22 / 23.1 / 15 |
+| mummy (new) | 0.96 / 23 / 0.42 / 4.0 / 31 | 1.37 / 19 / 0.35 / 5.7 / 22 | 1.85 / 16 / 0.30 / 7.7 / 16 | 1.92 / 16 / 0.30 / 8.0 / 16 | 3.69 / 12 / 0.24 / 15.4 / 15 |
+| knight | 0.75 / 25 / 0.45 / 3.2 / 40 | 1.07 / 20 / 0.37 / 4.6 / 28 | 1.44 / 17 / 0.32 / 6.2 / 21 | 1.50 / 17 / 0.32 / 6.4 / 20 | 2.88 / 13 / 0.25 / 12.3 / 15 |
+| death knight | 0.55 / 27 / 0.49 / 2.4 / 55 | 0.78 / 22 / 0.40 / 3.4 / 38 | 1.05 / 18 / 0.34 / 4.6 / 29 | 1.09 / 18 / 0.33 / 4.8 / 28 | 2.10 / 13 / 0.26 / 9.2 / 15 |
+| elite knight | 0.50 / 28 / 0.51 / 2.0 / 60 | 0.71 / 22 / 0.41 / 2.9 / 42 | 0.96 / 19 / 0.35 / 3.8 / 31 | 1.00 / 18 / 0.34 / 4.0 / 30 | 1.92 / 14 / 0.26 / 7.7 / 16 |
+| ogre (new) | 0.46 / 28 / 0.51 / 2.4 / 65 | 0.66 / 22 / 0.41 / 3.4 / 45 | 0.89 / 19 / 0.35 / 4.6 / 34 | 0.92 / 18 / 0.34 / 4.8 / 32 | 1.78 / 14 / 0.26 / 9.2 / 17 |
+| mini boss (new) | 0.34 / 29 / 0.52 / 1.6 / 88 | 0.49 / 23 / 0.42 / 2.3 / 61 | 0.66 / 19 / 0.35 / 3.1 / 46 | 0.69 / 19 / 0.35 / 3.2 / 44 | 1.32 / 14 / 0.26 / 6.2 / 23 |
+
+- **Tests:** raggrab_test `hurt`: a knight at a fifth of its health (resistance 0.52) goes over to the pull a healthy
+  one stands (`knight`). Pain is in the formula and the grab's log line ("its resistance R of its group's (health lost
+  H, pain P)") but has no test case of its own.
+
+**s4, it shoves you off: NOT done** (nothing started; goes to a fresh worker). Where it would hook: carryStep's
+Carry::Limb branch (vr_foegrab.cpp; `hd.breakAt` is the break-free clock, `breakFree` + `breakFreeEffects` the push),
+the stagger's arm reach (`ragactive::Reach`, the struggle's pry), agpose `VR_AGK_SHOVE` for the keys.
+
+**Steady failures on origin/next, not this branch's:** `ragimpact_test.py <tree> slam stompwear`: "10 head slams: 8
+head strikes, health -1, headless 0, head worn 35.5" and "corpse (a ragdoll: True): 112 units on its head, then its
+shin: decaps, limb pops (1, 0)": 10/2 in 3 runs on origin/next b6f08094f4 and in 3 runs here, the same lines to the
+digit (fixed frames: not flaky).
+
 ## spawnspread: players arriving where another stands go beside him, side by side (branch agent/spawnspread, 2026-12-12)
 
 His words: "yes, fix it, everyone side by side." Found by splitcrash: three or four seats taken to vrstart by a
@@ -7632,6 +7715,97 @@ other changes are stairs and ramps), not by building that commit. No strip pictu
 sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
 torch's sound) of the brief are not started; what was read for s2 is in the report.
 
+## foeshove s0: foelimbs s2 and s3 checked for shipping; a mini boss stands firm; gibbed in the hand (branch agent/foeshove, 2026-12-13)
+
+brief_foeshove.md, part s0: what foelimbs' worker left unrun and unchecked, and the mini boss's footing. (s1, "it shoves
+you off", has its own section.)
+
+**Proven and fixed: a mini boss was led as far as a grunt.** A held one's pelvis is kept in place by its stagger's pin,
+a spring of 5 Hz on its pelvis part with a cap in body weights. The cap never counted: at 5 Hz the spring gave about
+1 kN a metre for a justice knight (133 kg) and 1.5 for a grunt (`vr_ragdoll_list`'s new `pin:` line: 523 N with its
+pelvis 19.6 units off its anchor), so the 1158 N of a hand's hold took its pelvis wherever the hand went (27 units for
+the hand's 27, the hand never more than 2.5 units off it; a grunt went 19). The group's Weight only lowered the hand's
+force and the `give` of a lead that was never the limit. Now a heavy group stands firm (`ragdollLimbHeld`'s `firm`;
+vr_foegrab.cpp carryStep): past `vr_foegrab_raggrab_firm` (2.2, a death knight's Limb Grab Weight) of its weight as it
+is now, its pin's spring is 1 + `vr_foegrab_raggrab_firm_gain` (6) x the excess squared times stiffer (its rate by the
+root of that, at most 30 Hz), a lifted foot counts as lost footing that many times later, and from 2 on the foot of a
+held leg stays planted. A healthy mini boss (3.5): 11 times: the same pull leads its pelvis 12 units, the hand is 50 cm
+off it by then and slips, it recovers; by its thigh (it lost its footing to that before: a lifted foot): led 5 units,
+slips, stands. An ogre (2.6): twice: led 7 units, slips, recovers. Death knights and lighter: as before (their
+raggrab_test cases unchanged). Hurt and in pain its weight is a grunt's (s3's resistance), and so is its footing.
+
+**Proven and fixed: gibbed in the hand, "handslot: mismatch".** A zombie or a mummy dies only by gibbing; gibbed
+while held, its ragdoll went (destroyBody: the hands' grabs) but the player's hand slot still held the entity, by then
+its head gib, until the QC's next hand frame: the PlayerPreThink before it printed "handslot: mismatch: main hand holds
+monster_zombie, kind 2, its kind 1" to every player, with its gadget notification (raggrab_test `kindkill`,
+`zombieheld`: 3 of 3 before the fix). `destroyBody` now empties the hand slots with the grabs it drops
+(`releaseHandSlots`, the helper the hand-back already used; `dropGrabsOf` says how many it dropped). Any ragdoll
+gibbed in a hand had this, a grunt's too.
+
+**The new kinds, each checked** (raggrab_test.py, new cases; 34 passed, 0 failed with the old ones):
+- `kindsave`: zombie, mummy, ogre, mini boss saved and loaded mid-grab: the stagger begun again, standing again (the
+  zombie gives way, held or not: its balance 0.45 is under the give-way's 0.5: "dragged only"), no hand holds it.
+- `kindkill`: killed in the hand: ogre and mini boss a corpse held on by that hand (Carry "thrown"), lying where let go
+  (an ogre's corpse, 200 kg, drops out of one hand by itself: the hold's slip); zombie and mummy gibbed, nothing held.
+- `zombielife`: pulled over and let go it rises (its get-up, frames 173..162); hurt for 30 it falls its own fall
+  ("falls as a ragdoll (its own fall)"), health 60 -> 60, rises; hurt for 100: gibbed. `zombieheld`: the same while
+  held: 30 keeps it held, 100 gibs it out of the hand.
+- `pain` (s3's pain share had no case): a knight hurt for 10 and taken 0.1 s later: resistance 0.45 (health lost 0.17,
+  pain 1.00): it goes over to the pull a healthy one stands.
+- `kindlook`: held and led 0.3 m aside, three looks each: joints at most 0.17 (zombie), 0.69 (mummy), 0.15 (ogre), 0.09
+  (mini boss) units apart (`vr_ragdoll_list`'s new `joints:` line: the mesh is drawn from the parts, so a stretched
+  limb is a joint pulled apart); taken 0.91 / 1.09 / 1.13 / 2.30 units rms from the animation's pose (the mini boss's
+  16.75 at most is its loose vertices). Pictures (the third-person spectator camera, scratch/foeshove_pics.py):
+  `review/foeshove/held_kinds.png`: each just taken and led aside. The ogre's arms go wide and up as it balances (its
+  stagger's arms), joints together.
+- Said plainly: a recovered stagger's hand-back to the animation blends over 0.2 s from further off for the big ones
+  (grunt 19 units at most, 5.5 mean; mummy 25 / 5.4; ogre 27 / 9.2, 45 / 16 after a slipped hard pull): not judged in
+  the headset.
+
+**Multiplayer, a remote holder** (`mp_test.py foehold`, new; 14 passed): a VR listen host and a VR client B: B's grip on
+a grunt's belly is a limb grab on the server ("held by client 2's main hand", 3.5 units from the hand as the server
+has both), his pull of 0.7 m takes it over, his open hand lets go; on a knight his hand 1.2 m off at once slips (115 cm,
+at once) and the knight recovers.
+
+**What its worker did not run, run here** (this branch with origin/next merged):
+- stagger_test 79 passed, 1 failed: `regrip` stagger_enforcer steady, its off hand 6.9 units off the grip (at most 4).
+  **origin/next's own**: the same line to the digit on origin/next 32e6f8ae60 built in this tree (`stagger_test.sh
+  regrip`: 5/1). "Its run printed nothing" was a run cut off: the batch prints only at its end (76 s to 5 min).
+- ragimpact_test 38/2 (the two known, slam and corpse: origin/next's, foelimbs' section); judo_test 16/0;
+  tunables_test 15/0; settings_page_test 23/0; relcheck passed.
+- The seat suites (18 scripts: seat_bind, _blood, _gesture, _local 206, _look, _maps, _menu, _menupad, _mixed, _opts,
+  _padlabels, _play, _render 371, _split21, _sync, _view, seatviews 207, flatseated): all passed with origin/next's
+  seatsync merged (seat_sync_test 60/0; 54/6 before it: next's own then). seat_maps_test crashed twice at a map's load
+  in `water::makeMesh` (vr_water.cpp:1882, a pool thread: placeFaces / findLeaves) on this branch at origin/next
+  ea559a9b2b and passed 225/0 on origin/next 32e6f8ae60: nothing here touches the water; the report says how it ran
+  after the last merge.
+- mp_test.py: `foehold` 14/0 (above); `ragsync` 10/1 and 9/2, a different turn check each run (a thrown sword's p95
+  3.5 degrees for 3.0; settled bytes), and 10/1 on origin/next 32e6f8ae60 the same way: its own, by the machine's load.
+- vr_ragdoll_list's debug line "no living enemy within 8.0 cm ... the nearest 3174999764433716275929774292992.0 cm":
+  a "none" printed as a number (cosmetic; not touched).
+
+**s1, "it shoves you off": NOT done** (nothing in the code; this worker's budget went to s0). Found for whoever takes
+it:
+- *Where the arms are driven:* vr_ragactive.cpp `staggerArms` sets a staggering one's two arm `Reach` goals each frame
+  (the wheeling; `g.tug`'s branch is the model: both hands to a point, no wheeling). A shove is one more branch: a
+  wind-up (hands drawn back before its chest, its torso's fade up), then a thrust with both goals on the holder's
+  chest, a point box3d hands in each frame (as `ragdollLimbHeld` hands in give, pin, yank, firm).
+- *Its times:* `meleetell::shoveTimes` (0.18 / 0.12 / 0.1 / 0.16 s scaled by the unarmed multipliers and the
+  difficulty's `skillWindup`: the same tell as the armed shove's, 0.42 s to the blow's 0.54 on Normal); the pose keys:
+  `agpose::keyAt(kind, klass, Pose::Shove, times, s)` gives the two hands' targets (RPos, LPos, its body's space) and
+  the torso's turn: read only.
+- *When:* carryStep's Carry::Limb branch (vr_foegrab.cpp), standing only (`limbGrabbed`, not `heldTorso`, the stagger
+  Going): a clock from the take, the time times `limbGroupOf(m).free` (the group's Break Free over its resistance:
+  longer for weak and hurt ones, as the break-free's) and the difficulty's scale; with the switch on it replaces
+  `hd.breakAt` for a standing one (a downed one keeps the timed break-free).
+- *Landing:* a hand (`limbEnd` of chain 0 or 1) within reach of the holder's body during the thrust: `breakFree(c, m)`
+  (its push and sound: `breakFreeEffects`, QC VR_FoeGrab_BreakFree; the usual shove's push is VR_EnemyShove_Push,
+  vr_enemyshove.cpp, with its haptics in VR_EnemyShove_Hit). Not within reach by the thrust's end: missed, the clock
+  starts again.
+- *Kinds without shove keys* (ogre, zombie, mummy, mini boss): the same two-hand thrust from `staggerArms` alone.
+- Tests to write: raggrab_test cases held still (shoved at its time, pushed, the hold broken), stepped aside with the
+  stick (missed, still held), down and lifted (none), the switch off (the old break-free), hurt (later).
+
 ## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
 
 seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the
@@ -7764,6 +7938,395 @@ polished and so that it fits".
   flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
 - **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
 
+## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
+His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
+noise keep playing indefinitely". The door's movement sound (doors/hydro1.wav, CHAN_VOICE) is a looping sample; the
+door coming off already sent svc_stopsound for it, reliably, and it still played on. Three causes, each fixed:
+- **The client (the mechanism proven by a test; the likeliest of what he heard, his own case not replayed):** `S_StopSound` (snd_dma.c) read channels 0 .. MAX_DYNAMIC_CHANNELS-1,
+  but the dynamic channels are NUM_AMBIENTS .. NUM_AMBIENTS+MAX_DYNAMIC_CHANNELS-1 (Quake's own slip): the last four
+  were never looked at. Channels are handed out never-used first, then least recently ended, so after about 128
+  sounds (a rocket in the yard, a door's 14 pieces) any sound lands on one of the four about once in 32. A loop
+  there could not be stopped: it played until the map changed. It now reads every dynamic channel and stops each
+  match. `vr_geomoddoors_test loopchannels` starts a loop on all 128 and stops each: 4 played on before, 0 now.
+- **Remote clients, by order:** a loop's start went in the unreliable broadcast and its stop in the reliable stream.
+  A remote client's broadcast is kept for his send rate's beat (vr_net_sendhz) while the reliable stream goes at once,
+  so a door used and broken in one server frame (a shut door runs its use as it comes off: its targets) could reach
+  him stop first, start after. Every loop's start is now reliable (`VR_SoundLoopNote`, vr_server.cpp), as its end
+  already was: starts, ends and stops share the one ordered stream on every client, the host, a listen server, a
+  dedicated one, a demo (it records that order). A one-shot on an entity silenced the same frame follows the stop too.
+- **The server's account:** the door's stop did not clear the server's list of playing loops (`vr_snd_loops` went on
+  saying 2 after the break). There is one way to silence an entity now, `qvr::server::stopSounds(edict)` (vr_server.cpp:
+  svc_stopsound on channels 0-7, misc/null.wav where that message can't name the channel or the entity, the account
+  cleared); `geomoddoors::leaveInert` and `ED_Free` (`VR_SoundLoopsFreed`: every freed mover, door, plat, train, button,
+  AD's and the expansions', whatever removed it) both go through it.
+- **Not a cause (checked):** nothing starts the sound again after the break (the leaves' think, touch, use and the
+  touch field are dead; the log shows no start); the break sound plays on entity 0; the spatial mixer's voices follow
+  the channels; a start deferred by the mix on the pool is made before a later stop (S_MixJoin runs the queue).
+- **Tests:** `Misc/quakevr/doorloop_test.sh` (new, -Sound): the yard's wooden door, 12 cases, a fresh map each: the
+  player walks up (the door opens by its touch field), or steps back and lets it shut; it is broken 0, 2, 9, 18, 27, 33
+  ticks into the opening and 0, 3, 12, 22, 30, 34 into the closing (its travel is 38), by a real rocket, a blast or
+  the command, at either leaf. Before each break the test checks that both leaves move that way and that this client
+  plays the loop on each; 40 and 190 ticks after: the door off, no loop and no sound of its leaves on the client's
+  channels, no loop in the server's account. `vr_snd_loops client` / `clientcheck` list and check the loops the
+  client really plays. The old sound/soundoff/soundcheck phases of geomoddoors_test never saw the client (they run
+  without sound, and a sound started from a console command is lost: the broadcast is cleared before the world runs).
+- **Left:** the yard's door opens once by itself 1.2 s after the map starts (something touches its field as the map
+  settles: likely the crate beside it); a late joiner hears no loop that started before he joined (as Quake).
+- **Follow-up (every loop's start being reliable, checked):** `Misc/quakevr/sndloops_test.sh` (new, -Sound; `weapons`,
+  `saw`): the chainsaw's loops (the server's: vr/saw_idle.wav, vr/saw_run.wav) through start, trigger held, let go,
+  dropped, the player's death; the drill's (the client's own, vr/drill/*.wav on its own channels, only while its
+  trigger is held: the server counts none) through start, held, let go, dropped, a level change: the client's channels
+  and the server's account agree and end at 0 each time (21 checks). The flames' loops (Arcane Dimensions'
+  traps/flame_loop.wav, a burning tank's) are entities' loops as the armed grunts' chainsaws: ended by what replaces
+  them or by ED_Free (sawloops' cases); no case of their own.
+- **A remote client:** `python Misc/quakevr/mp/mp_test.py doorloop` (new, not in the suite; two processes, B remote
+  through the proxy with his sound on): eight bursts of loops started and ended on both players (3 taps each in one
+  server frame: `vr_snd_loops load <label> <players> <taps> send`), then the yard's door taken off while it opens (B
+  played doors/hydro1.wav on both leaves just before): B ends with 0 loops both times, the server counts none.
+  `vr_snd_loops client|clientcheck|end` work on a remote client now (no server needed).
+- **The reliable bytes:** a tap of a looping weapon's trigger is 34 reliable bytes: its loop's start 17 (new: it was
+  in the broadcast before), its end 17 (reliable before too). 16 players each tapping once in the same server frame:
+  544 bytes; 4 times each: 2176; the frame's reliable buffer and a client's message hold 64000. At 10 taps a second a
+  player: 340 B/s, 170 of them new. A message that would not fit is refused whole by SV_WriteSound (as before).
+- **sawloops (vr_v1116_test 1), this branch against origin/next's engine files, run the same ways:** saw base_plain: 303 s, 5 PASS: TIMEOUT after 300 s| saw base_log: 25 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 108:thrown_weapon/1|sawloops: 9 passed, 1 failed| saw mine_log2: 27 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 120:thrown_weapon/1|sawloops: 9 passed, 1 failed|
+  Neither is this change's: plain it stalls after gibbed_running on both; with vr_debug_sound_log 1 it ends 9 passed, 1 failed on both (shoved_then_killed_after: the thrown chainsaw still idling when the check comes). Left for the chainsaw's owner; sndloops_test.sh runs it only when asked (saw).
+## vrfeel2 s2: a mantling hand and its weapon rest on the ledge's top, outside it (branch agent/vrfeel2, 2026-12-13)
+
+His notes vrmantle_2026-12-12_23-27-49 and _23-28-26 (and the screenshot): automatic mantling with guns in the hands
+"feels really good in terms of functionality, but visually the hands and the weapons very easily penetrate the geometry".
+
+**Cause (reproduced, mock plays and his two takes).** While a hand holds a ledge the hand pose keeps the wall stop it
+had when it took hold (`vr_handpose.cpp`, `climbStop`), and an armed hand that pushes on a top was drawn at its
+controller plus that frozen stop (`drawnHandStep`'s armed case). The controller goes on down and the wrist turns while
+the player hangs, so the gun, the fist and the forearm went into the block; as the mantle starts every hand eased back
+to a controller the body was carrying through the ledge.
+
+**Now ("the rest", `vr_climb.cpp`: `restStep`, `restPlace`, `restLiftOf`).** A display-only move of the drawn hand,
+after `drawnHandStep`; `s.pos`, the wall push, the hold, the lift and the speeds are untouched (function equal). For any
+hand with a push hold, and for a hand that held a ledge through the mantle that follows:
+- the wrist no further in from the lip than `vr_climbrest_in` (0) while the shoulder is under the top; free once the
+  shoulder is an upper arm over it (an empty hand its pin has on the lip keeps the pin's place);
+- lifted `vr_climbrest_lift` (1.5) over the top, and as much more as the weapon's points (`modelcollide::weaponShape`,
+  by the hand's visual turn; a weapon without a held shape, the nailgun, by its points as drawn last frame) and the
+  drawn hand's own surface need; what is still solid at the full lift is moved back out along the ledge's way out;
+- the lift follows in 0.012 s going up, 0.03 s down; on in 0.06 s (its height three times sooner), off in 0.12 s;
+- the turn is never changed: the aim is the player's.
+The weapon follows its drawn hand in the headset too (`vr_view_hands.cpp` `mantleHeld` through `climb::mantleArmedHand`,
+flat play's path); other players see the same (VrDrawnHand is what the client drew); `modelcollide` takes
+`climb::restShift` out of the shape it records, so the rest does not feed itself. **A shot fired while resting** leaves
+from the drawn muzzle (`s.muzzle` is the drawn weapon's anchor) along the controller's unchanged aim. Tested with real shots (`mantledrawn_test.sh fire`, `mantledrawn_shots.py`: the shotgun fired before the hold, hanging with the controller level, and hanging with the wrist turned): the resting shots start 2.0 and 4.1 units over the block's top (outside it), their direction is the controller's to the last digit (the same as with the rest off), they start 4.5 units from where they did before (the drawn muzzle, moved with the hand: the line is parallel to the controller's, that far beside it, not converged on its point), and the level shot's line stays 2.3 units over the top across the block. Picture, before | after (low resolution: his game was running): `scratch/vrfeel2_mantle_before_after.png` (`scratch/vrfeel2_pic.sh`).
+
+**Measuring.** Debug > `vr_climb_debug_drawn` ("Climbing Hands in the Level"; `vr_climbdrawn.cpp`): 1 a line a hand a
+climb (the deepest the drawn fist, weapon and forearm were in the level, a hold's first 5 frames apart as its
+"landing", the largest step in a frame against the controller, seconds back to the tracked hand), 2 a line a frame,
+3 and 4 the same with the rest off (the look before). `Misc/quakevr/climb/mantledrawn_test.sh <agent> [case ...]`
+(plays: `mantledrawn_plays.py`; his takes cut and replayed read-only from quakevr/notes: `mantledrawn_cut.py`,
+`mantledrawn_take.sh`, `mantledrawn_frames.py`; skipped when the notes are not there).
+
+| case (cm in the level, before -> after) | weapon | fist | forearm |
+|---|---|---|---|
+| hang, axe (wid 2) | 12.0 -> 0.0 | 10.1 -> 0.0 | 5.9 -> 0.0 |
+| hang, super shotgun (5) | 8.3 -> 0.0 | 7.2 -> 0.0 | 3.5 -> 0.0 |
+| hang, shotgun (4) / wid 8 / rocket launcher (10) | 10.7 -> 0.3 / 7.5 -> 0.2 / 6.5 -> 0.3 | 9.9, 7.3, 5.1 -> 0.0 | 6.2, 3.6, 1.4 -> 0.0 |
+| hang, sword (13) | 14.0 -> 0.3 | 8.8 -> 0.0 | 4.9 -> 0.0 |
+| push and over, wid 5 / 13 | 4.8, 4.7 -> 0.0 | 1.8, 3.2 -> 0.0 | 0 |
+| both hands, main armed / fists | 7.9 -> 0.0 | 7.9, 7.8 -> under 2 | 6.3 -> 0.0 |
+| waist-high block | 12.8 -> 0.0 | 9.3 -> 0.0 | 0 |
+| his take 23:28 (6 s hang, the screenshot) | settled 26.2 -> 0.0; landing 14.3 -> 4.7 | | |
+| his take 23:27 (two guns, the mantle) | settled 12.2 -> 0.0; landing 9.2 -> 2.0 | | |
+
+Largest step in a frame 1.3 to 3.2 units (the check: 3.5); back at the tracked hand within 0.12 s. The same holds and
+"mantled onto" lines before and after in every case.
+
+**Left as it is / not done.** A gripping hand (grip on an edge) keeps its closed-fingers look round the lip, 3.7 cm in
+its corner (4.0 before): the grip's own pose. The nailgun's (wid 6) first frame of a hold: 7.4 cm (its shape comes
+from last frame's drawing); 0 from the second frame. A hand slammed into a top is in it for its first 3 frames (the
+"landing" numbers above). Thin ledges, fences and sloped tops were not measured (the rest takes the top's height
+under each point by a trace down, so a slope is followed; unproven). s3 (the lying torch's sound) and s4
+(bodytrack_solve_test's reference): see the report; not done.
+
+## vrfeel2 s3, s4: the lying torch's sound and bodytrack_solve's reference, what was found (branch agent/vrfeel2, 2026-12-13)
+
+Neither is fixed; this is what was measured and ruled out, for whoever takes them on.
+
+**s3, the dropped torch that "drips" (his note vrstart_2026-12-12_23-05-26).** Not reproduced headless.
+- What a torch plays: one loop, `ambience/fire1.wav` at 0.5, ATTN_STATIC, on its CHAN_BODY (`VR_WallTorch_Crackle`:
+  taken, relit, a thrown one by `VR_FlameProp_Think`, after a load by `VR_Crackles_AfterLoad`); off is `misc/null.wav`
+  on the same channel. On its wall it is the map's static fire1 at the mount, silenced when the torch leaves.
+- `S_StopSound`'s range fault (doorloop: it reads channels 0..127, the dynamic ones are 4..131) is in this tree too,
+  but the torch's loop is never stopped through it: the null sound replaces it through `SND_PickChannel`, whose range
+  is right. Not the cause. The torch entity is never removed by vr_walltorch's code, so no loop outlives it there.
+- A resting torch's physics sounds (`vr_debug_physsound 1`): the landing's one impact (wood, 5.4 kg, 8.5 m/s), then
+  none in the 8 s after: no tick from a jittering prop, no scrape.
+- The run (`scratch/vrfeel2_torch3.sh`: vrfiringrange's middle torch shot off its wall with `vr_test_walltorch_shot
+  10`, `-Sound` with `SDL_AUDIODRIVER=dummy`, real time, `snd_show 2` counted by entity and sound): while it lay, only
+  the two other wall torches' static crackles were heard at the player; no channel of the torch's own entity. Where it
+  landed was not looked up (the shot sends it at its own wall), so "its own crackle is silent lying" is not proven.
+- In that run burnfx was told of 6 fires (7 puffs, 5 embers; `vr_burnfx_info`): a fallen torch lights growth by it, and
+  then burnfx's synthesised crackle (`vr/burn_loop.wav`) plays there. That is the candidate left for the drip (his
+  torch lay where he had just burnt grass), unconfirmed: nobody listened to the mix. Drillburn's.
+- Not checked: a torch picked up again, put out in water, across a level change.
+
+**s4, bodytrack_solve_test 0/240.** Measured on this branch: worst 3.35 units. Only the head bone moved (`av_top`,
+`vr_avatar.cpp`: `bt.top = b.bones[Head].pos`): 2.75 to 3.35 units in every frame, a steady (0.55 -2.96 -0.34) in the
+dump's axes. The pelvis, both shoulders, elbows and wrists are within 0.4 (one frame's right elbow 0.85); the region
+weights differ by up to 0.18. So a change to where the head sits on the neck moved it, not the arms' or the trunk's
+solve. Candidates since the reference (2026-10-30), all deliberate head and neck work: 79fab6ee65 (the head's turn
+spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
+b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
+`scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
+
+## watercrash w1: a level change while the water's mesh is made on the pool no longer frees the map under it (branch agent/watercrash, 2026-12-13)
+
+**The crash** (seat_maps_test, twice on 2026-12-12, at a level change): an access violation in `water::makeMesh`
+(`findLeaves`, vr_water.cpp) on a pool thread while the main thread was in `Hunk_FreeToLowMark` under
+`Host_ClearMemory` / `SV_SpawnServer` / `Host_Changelevel_f`. The stack was in the menuvis tree's
+`scratch/s0_seat_maps_test.log`.
+
+**Cause, proven.** The carved world's floods have the whole wave mesh made again on the job pool (geomodwater2:
+`water::syncFloods`, posted from the scene's making whenever the floods' generation changed, which every crater's
+flood solve does). The job reads the world model: its surfaces, planes, textures, leaves and marksurfaces, all on the
+map's hunk. Nothing waited for it when the map went: `dropFloodBuild` ran only from `freeMesh`, which `ensureMesh`
+calls at the next map's first scene, after the hunk was freed. So a level change within the build's few milliseconds
+(a frame or two after a crater's flood settled) freed the map under the job. Every level change frees the hunk on the
+main thread, so the fault needs no second seat; seat_maps_test met it because it changes level right after each carve
+and runs with QVR_MEMGUARD (a freed block unreadable), which turns the stale read into a crash every time it happens.
+
+**Fix (ownership, not timing).** `water::finishLoads()`: the build still on the pool is waited for (run on the
+calling thread if no worker has taken it) and dropped, and the mesh in use is left without a model (a map loaded
+again has the same model address: `ensureMesh` makes it again, `syncFloods` posts nothing for it meanwhile). Called
+from `joinWorldReaders` (vr_progs.cpp), beside the hull's, box3d's, the navmeshes' and geomod's: at
+`VR_OnClearMemory` (every map, changelevel, load, disconnect), `VR_OnShutdownServer` and `VR_OnModelsResetting` (a
+game or campaign switch frees the models without `Host_ClearMemory`).
+
+**Proof.**
+- Forced case: `vr_seat_maps_test` has a ninth way, "changelevel, the water's mesh being made": the test asks for a
+  build (`water::testForceFloodBuild`) whose job sleeps 300 ms before it reads the map, sees it on the pool, changes
+  level. Without the fix: ENGINE CRASH in `makeMesh` on the pool (`placeFaces`), the main thread in `SV_SpawnServer`
+  under `Host_Changelevel_f`: the same fault. With it: passes, and checks that exactly one build was waited for
+  (`water::floodBuildsJoined`).
+- Many loads: `SEAT_MAPS_WATER=50 bash Misc/quakevr/seat_maps_test.sh <tree> 2 3 4 desk` (`vr_seat_maps_test <seats>
+  water <n>`): n level changes, each the frame after a build was posted, its job held 0, 4, .. 28 ms. 200 changes,
+  608 passed, 0 failed; in 128 of the 200 the build was still on the pool as its map went (41, 15, 31, 41): each of
+  those read freed memory before.
+- seat_maps_test.sh (1 2 4 desk): 254 passed, 0 failed (225 before the new way's checks).
+
+**The other pool jobs** (every `jobs::async` holder that can outlive a frame, read for what it shares with the map):
+- grass, moss, sun shafts, texture levels (vr_grass*, vr_amb_moss, vr_amb_shafts, vr_texmips): `parallelFor` only,
+  which returns before its caller does; no job outlives the call.
+- joined before the hunk goes already: the hull's builds, box3d's world mesh, the navmeshes' tiles, geomod's
+  classification (`joinWorldReaders`); the brush light's bake (`brushlight::sync`, there too); geomod's staged crater
+  (`cancelStaged` in its ServerWorld reset); the craters' steps (blastcarve's reset: the queue's Futures wait); the
+  flood solve (geomodwater's reset: `state.done.get()`); the world relight and the ambient grid's relight
+  (`worldrelight::dropAll` at both resets: `sync`, `gridRelightDrop`); the brushes' light layouts (their resets) and
+  groups merged ahead (`aheadWait`); box3d's carve and hull jobs (data moved into the job; the world's destruction
+  waits). Read at their join points, not each traced to every free: seat_maps_test under QVR_MEMGUARD (a carve under
+  way at a change, among its ways) is the running check on them.
+- own copies, no pointer into the map: the models' occlusion bakes (vr_ao: vertices and triangles copied into the
+  job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
+  disk cache's writes, the config save, motion takes, warm-up.
+The water's flood build was the only one with a pointer into the map and no join.
+## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
+
+His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
+not when held. Reproduced, measured, fixed in the sound file.
+
+- **What plays** (new: Debug > Tests > Log Sounds, "Heard Too" = `vr_debug_sound_log 3`: every sound this game starts
+  at your ears, the client's own included, `heardlog:` lines; with `snd_show 2` for what is playing). At his place
+  (vrstart 612 -986, where his entities file has him let torch 37 go), VR and flat alike:
+  - held: only the torch's own `ambience/fire1.wav` (its CHAN_BODY, 0.5, reach 333 units) and the map's wind.
+  - let go on grass: the landing's knock (`vr/phys/wood_m*.wav`), and in the same frame `vr/burn_loop.wav` starts
+    (burnfx's entity -990208, 0.20, pitch 1.10, reach 625): the grass under the flame catches. At the ear, 50 units off:
+    the loop 40-47 of 255 (flat 68-79) beside fire1's 73-81 falling to 38-42 as the torch dies: the grass's loop is as
+    loud as the torch itself. The torch goes out by itself (`vr/torch_out.wav`, 5.6 s after it was let go:
+    `vr_walltorch_die_time` 6 s x its fire), the loop fades 2 s later. That one sound is the whole difference.
+  - bare floor (e1m1's first room): the knock, fire1, torch_out. No burn loop.
+  - under the lookout's moss (vrstart -1153 -225): as on grass (9 cells' worth told; the floor there has grass; whether
+    a strand of moss was among it was not told apart).
+- **Why it sounded like drops** (`Misc/quakevr/burn_sounds_check.py`, numbers not ears; `--pak` adds id's fire1.wav,
+  read in memory). A drop's "plip" is one decaying tone of 1-5 kHz ringing for several cycles; a fire's crack is a click
+  of all frequencies. The first loop's ticks were made as a sine of 0.9-5.2 kHz with a decay (`tick`: "a burst of noise
+  through a short ring"). Per pop over 700 Hz, the share of its energy within a third of an octave and how alike its
+  wave is three periods on: the old loop 68 % and 0.37, 24 drop-like pops in its 3 s (8 a second, tones 926-4867 Hz);
+  id's fire1.wav 37 % and 0.12, none. Played softly (a tuft's fire: level 0.1) the old loop's bed of air sank away and
+  the few loud ticks stood alone: drips.
+- **The new loop** (`make_burn_sounds.py`, still only noise, nothing from id): each crack is a click of wide-band noise
+  gone in 0.4-3 ms, a big one with a soft knock (90-700 Hz noise) under it, no tone; the cracks' sizes run into each
+  other (no few loud ones alone), 70 a second made (it was 46), a little more air under them. Measured: 21 % and 0.04,
+  0 drop-like, 19.7 detected pops a second, RMS -23.0 dBFS as before (so `vr_burnfx_sound` 0.6 holds), crest 17.5 dB.
+  The whoosh (`burn_catch.wav`) uses the same cracks: 0 drop-like (it had 1). **He must judge it by ear**: no one
+  listened (the SILENT rule).
+- **What a lying torch lights now:** the grass in a disc under its flame that grows while it lies still (`hot::Source::
+  grow`, 1 to 2.5 over 8 s), but only while it is alight: a torch let go dies in `vr_walltorch_die_time` (6 s) and then
+  is no hot source. Measured: 9 cells' worth in 5.6 s, then nothing more for the 8 s watched. Not for ever. (A flare
+  lies alight for its own life; regrowth, `vr_grass_burn_regrow`, is off by default: with it on a torch that could not
+  die would keep re-burning what grows back under it.)
+- **Tests:** `vr_burnfx_test` 23/0 in VR and flat (three new checks, step Lying: the torch let go where it burnt the
+  grass is out within the dying time + 1 s, lit under 40 cells, and once it is out nothing more is told and all is
+  silent). In the flat run the test's torch is out of sight 0.2 s after it is let go (you stand in the floor in noclip
+  there), so flat's six seconds are shown by the scripted run above, not by the test. `burn_sounds_check.py` 5/0 (old
+  loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
+- **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
+  reach (625 units, the torch's own 333). The look of burning grass (another worker's).
+## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
+
+His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
+same picture at 0.15, 0.5 and 1.0 s). He likes the moss's burn.
+
+- **What it does now.** A burnt circle no longer catches all at once. The fire's front leaves the circle's middle at
+  `vr_grass_burn_spread` (130 units a second: a rocket's 72-unit circle in about 0.6 s) with an uneven edge (lobes 5
+  cells wide, up to 0.22 s ahead or behind, each cell 0.07 s its own). A cell the front has not reached shows its
+  blades as they were. Once reached it is alight for `vr_grass_burn_time` (3.2 s): each blade starts at its own moment
+  in the first 0.6 s and burns down in 1.1 to 1.6 s (the fire's line goes from the tip to the root, the blade shrinking,
+  leaning and charring behind it), then its embers die out one texel at a time until the cell's time is up.
+- **How a blade is drawn** (gl_shaders.h grass, the fragment shader; no CPU cost per blade): the fire's line bright and
+  uneven by texel (yellow at its hottest, orange, deep red as it cools); behind it the char glows on the blade's two
+  edges and its tip, the middle dark; about a fifth of the texels stay as embers. Added light, so it reads the same at
+  night and by day. The old look was one orange added over the whole blade from the vertex shader.
+- **The map** (vr_grassburn.cpp): the burn map's blue is still the cell's fire, 255 while it waits for the front, then
+  254 falling to 0; its alpha, unused before, is 255 on a cell alight. The shader divides blue by alpha, so a blade
+  between a burning cell and an unburnt or burnt-out one follows the burning cell (without it the rim showed half
+  burnt, glowing blades from the first frame, standing still until the front came). The burn itself (the red: what is
+  saved, counted, heard and smoked) is the whole circle's from the first frame, as before.
+- **His three sliders** (Graphics > Ambient: Burning Glow, Burning Smoke, Burning Smoke Size) are untouched and work as
+  before: Glow scales the fire's light, 0 still burns the grass at once with no fire. Two tunables on the grass page:
+  Burn: Fire's Speed (0: the whole circle catches at once) and Burn: Fire's Time.
+- **Multiplayer, splitscreen, saved games.** Nothing is sent, as before: each machine burns what the explosions and
+  flames it sees burn. Nothing in the spread is random (the unevenness is hashed from the cell's place), so the same
+  explosion catches the same cells at the same waits everywhere: `mp_grassfire` (a headset and a flat player, an
+  explosion from the world: 226 cells, the same sum of places and waits on both, both alight together, both out with
+  the same grass burnt). Splitscreen seats share the one burn map. A save made mid-burn (206 of 475 cells still waiting
+  for the front) loads with all 475 burnt and nothing alight: the fire is not saved, as before.
+- **Pictures** (review/grassfire/; `strips.sh <before|after> [variant]`, `pairs.py`): pair_<variant>.png is the old
+  look beside the new at the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s after a 1.5-rocket
+  burn). night (vrstart's lawn), sun (vrdestruct's yard by day), day (vrstart with r_fullbright: the blades stay dark
+  there, it is not daylight), hdr (vr_flat_hdr_force 1), stereo (the mock headset), gles (-glescompat), torch
+  (vr_burnfx_scene grass: a held torch). beside_moss.png: the moss burning beside the grass.
+  - *Is it better?* By day and at night: yes, clearly. It spreads, the blades are lit on their edges over dark char,
+    and the embers stay; the old look was every blade a flat orange leaf for 1.8 s then gone. -glescompat draws the
+    same (0.03% of the strip's pixels differ by more than 8/255 from the desktop path's).
+  - *Where it is not better:* with a held torch the torch's own light on the blades beside it is as bright and as
+    orange as the fire, so in pair_torch.png old and new look alike while the torch is there; only the dark char behind
+    it and the embers tell. Not solved. HDR: the screenshot differs from SDR's in 2% of its pixels and looks the same
+    to me; how the glow sits over paper white on an HDR screen was not looked at (no HDR screen here). Stereo: the mock
+    headset's view from that spot holds only the lawn's near edge, so the strip shows little. There are still no
+    flames over the blades: the fire is light on the blades plus burnfx's smoke and embers, as the moss.
+  - *Beside the moss:* the moss glows along the whole strand and chars from its tip; the grass now has more going on
+    (spread, edges, embers) than the moss. If he wants them alike, the moss could take the same edge glow and embers.
+- **Cost** (RTX 4090, ThinLTO exes of both looks, ABBA, real-time frames, `bench.sh`; a 5.5-rocket burn on vrdestruct's
+  lawn, 6,786 cells; the profile's grass row, ms a frame, lawn alone -> burning; two runs each, so medians of two).
+  The runs had the exclusive slot (no other test game ran); other workers' compiles may have run: the first old
+  stereo run was disturbed (3.1 ms frames).
+  - Flat at 72 fps: GPU old 0.079 -> 0.113, new 0.082 -> 0.080; CPU old 0.186 -> 0.239, new 0.191 -> 0.285 (one new
+    run 0.337 with a 2.9 ms frame, the other 0.233). The whole frame's GPU 0.75 to 0.82 in all eight reports.
+  - Mock headset (both eyes, about 700 fps): GPU old 0.076 -> 0.079, new 0.080 -> 0.086; CPU within the runs' spread
+    (0.11 to 0.19, the first old run disturbed). The whole frame's GPU 1.10 to 1.32 everywhere.
+  - So a field burning costs under 0.01 ms of GPU in stereo over the lawn alone, and 0.05 to 0.1 ms of CPU flat
+    (nothing measurable on the mock headset), old or new. The tile uploads are as before (a burning chunk's 4 KB a frame), for 3.2 s plus the spread instead of 1.8 s.
+  - Not measured: the Quest 3.
+- **Tests:** vr_grass_burn_test gained four checks (every burnt cell alight; the front goes out from the middle: inner
+  third 0.19 s, outer third 0.64 s; halfway some wait and some burn with the burn whole; out after the last wait plus
+  the fire's time; the same blast again the same cell by cell). `vr_grass_fire_info` (Debug > Grass: Fire Info): what
+  explosions set alight this map. `mp_grassfire` (mp_test.py).
+- **On the merged tree (origin/next c4b5ac2709):** vr_grass_burn_test 25/0, vr_burnfx_test 20/0 (VR, flat and -glescompat),
+  vr_moss_test 38/0, vr_amb_webs_test 36/0, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0, tunables_test
+  20/3/15, relcheck passed. mp_slide_grass 8/1 once while relcheck was compiling beside it (the slid path crushed 6 of
+  13 points, 7 wanted), 9/0 run alone. Not run: the full suites, the Quest 3 (quest.lock was held).
+
+## rigcopy: the Rig Studio's Copy Pose window; a copy between humanoids fitted by eye (branch agent/rigcopy, 2026-12-13)
+
+brief_rigposes.md s2, his examples: the Ready pose from axe to hammer on one humanoid; one Ready pose to all one-handed
+melee classes; a pose from one humanoid to another; a whole class, the same pose to all humanoids, only an arm / the
+torso / the off hand, a strike with its times, mirrored. The reference is RIGSTUDIO.md "Copy Pose"; here what was
+decided and measured.
+
+- **One window** (`vr_rigstudio_copy.cpp`; Window > Copy Pose, Copy Pose... in Pose Studio Data): From (what is on
+  screen) -> To (a humanoids x classes grid from `agpose::classOrder`, quick picks All one-handed melee and This class
+  on every humanoid), What (this pose / this key / every pose of the class; parts: right arm, left arm and off hand,
+  torso, strike times, IK stretch; mirrored for Fists, Two Guns, Two Melee), Preview (the source and the targets side
+  by side as the Compare grid stands them, held in the key copied, a table of what is left off), Apply = one undo step
+  (`pushSetUndo`), Discard. Ctrl+C / Ctrl+V on the key on screen (Pose Keys tool).
+- **His keys are never overwritten unasked; "his" = his config only** (the coordinator's call after the first
+  report: with every shipped row counted as his, his own example, the Ready pose to all one-handed melee, skipped
+  nearly every target). `agpose::tuned(code)`: a key archived in `vr_agrunt_poses` that is not the shipped row of that
+  very code (changed in his config, not shipped yet). Such cells are amber; their keys are kept and counted unless
+  Replace the keys I tuned is ticked. A shipped row of the target's own (`agpose::shippedOwn`) gets a small dot in the
+  cell's corner and is replaced on Apply (the one undo step brings it back). Beside Apply the window says it before:
+  "Changes 14 keys, keeps 2 you tuned" (`copyCount`, the same count the job makes). While a preview is up the cells
+  show what the keys were when it started (the preview's own keys are in the cvar then, and would all read as his).
+  Nothing is written before Apply (or a paste); a preview's keys are put back by Discard, closing the window or the
+  studio, a map change (`copyClose`).
+- **The row in view.** The stand-ins stand 46 units apart beside the subject; from the studio's usual view only the
+  nearest two were on screen, one of them behind the window. While they stand the camera frames the whole row from the
+  front in the free part of the screen (`copyFrameRow`: right of the window, left of the side panels), their labels
+  are kept to their place in the row on a dark backing, and his view is put back when they go. The window opens at
+  the left, 640 x 800, opaque: all 15 class columns, the Preview / Apply row, the preview's text and table in sight.
+  Pictures at 1920x1080: `scratch/rigcopy_full_same.png` (Axe Ready to the Sword, the grunt) and
+  `scratch/rigcopy_full_kinds.png` (the rifle's Aim to the five other humanoids).
+- **Same humanoid: the numbers.** Sword / Axe / Hammer Ready is the whole pose since rigsplit, so example 1 and 2 are
+  the same drawn hand and blade. (The grunt holds no hammer in one hand: his column has no Hammer cell; the knights do.)
+- **Between humanoids: by eye, measured on the humanoids themselves** (`copyEyeMeasure`). The key is a change laid on
+  QC's procedural pose, which differs per body, so no formula on the numbers alone keeps the look. The source and the
+  targets are spawned beside the subject (`qolStandIns`: the Compare grid's row made of a list; they go as that grid's
+  do), each key held and settled (24 frames, an easing second grip up to 96), and the target's key corrected from the
+  drawn result, at most 4 rounds: the weapon's turn = the source's drawn turn (model space); the hand's place = the
+  source's drawn hand carried by `copyCarried` (between the shoulders by shoulder width, beyond and forward / up by
+  arm length, measured on the solved arms without their IK stretch); elbows' poles, torso, grip offset, Off Hand, times
+  as numbers. The correction is fed by the drawn hand less what the limits did (reach, the body's push: Auto-Fix's
+  vectors), so a place the target's body cannot take does not wind the key up (the cause of "very weird values" a
+  drag against a limit makes); at the end the key is moved to where the hand is drawn (kept only if the drawn hand
+  stays within 0.5 units). The best key seen is kept if a later round is worse. The engine lays more than the key on a
+  goal (AD's knights: the arm retarget moves the hold; a pushed hand is not rigid with its weapon), which is why the
+  first, direct solve from the targets did not converge and the drawn feedback does.
+- **Not by eye:** Pickup and the Dazzle Shield (numbers: their places are the floor's, the shield's); an off hand on the
+  gun (it follows the gun; its grip offset copied as it is); a hand whose goal differs between the two (one free, one
+  on the gun); the Pickup's legs key (not copied at all).
+- **Measured** (`vr_rigstudio_copy measure <classes>`: every pose of the class copied from each of the 6 humanoids to
+  the 5 others, each result held and measured as drawn against the source's weapon turn and carried hand place; the
+  same for the old fit, `fitKey`'s scale as Copy to the other kind uses; nothing kept). All 30 humanoid pairs:
+
+  | class | keys | by eye: weapon angle mean (most) | hand mean (most) | old fit: weapon angle mean (most) | hand mean (most) |
+  |---|---|---|---|---|---|
+  | Rifle | 270 | 0.29 (15.4) deg | 0.58 (5.5) units | 11.64 (87.5) deg | 5.65 (17.7) units |
+  | Sword | 655 | 0.48 (21.8) deg | 0.40 (7.5) units | 0.66 (20.6) deg | 3.86 (14.3) units |
+  | Fists | 540 | - | 0.62 (5.6) units | - | 2.74 (9.3) units |
+  | all | 1465 | 0.27 (21.8) deg | 0.51 (7.5) units | 2.44 (87.5) deg | 3.78 (17.7) units |
+
+  (One run of `vr_rigstudio_copy measure 1 23 0` on the final code, after the turn fix below and the review's changes:
+  `scratch/rigcopy_measure2.log`. The first report's table was from before the turn fix: its "most" angles were 24.5
+  and 27.8 degrees.)
+
+  The test's one key (the grunt's rifle aimed, to the five others): by eye the weapon within 0.06 degrees, the hand 0.06
+  to 1.3 units (the death knight 4.8: his chest is where the grunt's hand would be); the old fit 0.8 to 7.1 degrees and
+  7.1 to 11.5 units. The keys farthest off by eye (the "most" column) are a wrist at its limit: the turn was fed by
+  the drawn weapon and wound up (24 to 28 degrees then); it is now fed by the goal's own turn, which leaves what the
+  wrist cannot do (15 and 22 degrees at most, on a mean of 0.3 and 0.5). A first
+  `measure` of three classes never ended: a key that never stands still (the run's bob) was put back to its best key
+  again and again; that step now happens once.
+- **The old Copy to the other kind** (`agpose::copyKind`, the VR Pose Studio's button) is untouched: whole kind, the
+  old fit. `agpose::fitted` exposes that fit (the by-eye copy's start, the measure's baseline).
+- **Tests:** `vr_rigstudio_test_copy` 24/0 (Debug > Tests > Rig Studio: Copy Pose Test): Ready from Axe to Sword on the grunt (he
+  holds no hammer in one hand), one undo step, undone; to all one-handed melee; one copy to a target with a config key
+  (the Sword's: kept) and one with only a shipped pose (replaced, Replace not ticked), the count beside Apply before
+  (changes 1, keeps 1), one undo restoring both; Replace overwrites the config key; the row of a preview all on
+  screen, his view back after Discard;
+  only the torso; a strike with its in-between key; mirrored fists; Ctrl+C / Ctrl+V; the rifle's Aim to five humanoids by
+  eye, measured, against the old fit; Discard = the text as before; Apply one undo step; no stand-in left. Your keys
+  are put back at its end. Also on the tree merged with origin/next 32e6f8ae60: rigstudio_qol 27/0, rigstudio_grid 13/0,
+  rigstudio_autofix 17/0, rigstudio_classes 90/0; the pose parity source check (the build). The window as it stands
+  with a preview: the two 1920x1080 pictures named above (the game's window resized by `vid_unlock; vid_width 1920;
+  vid_height 1080; vid_restart` at the start of the run's script; `scratch/rigcopy_shot2.sh`).
+  run_baseline --targeted: see the report (its first call failed on the tree's path; run again by name).
+- **Open / his call.**
+  1. No VR Pose Studio page (POSE_PARITY.md n/a rows, "open work"); the VR button Copy to the other kind still uses
+     the old fit.
+  2. (Settled: config only, see above.) A key of his that has shipped and that he then leaves alone is no longer
+     "his": a copy replaces it like any shipped pose (the dot, the count beside Apply, one undo step).
+  3. Mirrored copies the numbers swapped; on a class whose procedural pose is not symmetric (the fists' guard leads
+     with one hand) it is a draft, not a mirror image.
+  4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
+     units out); a chest depth in the carry would need a measure the rigs do not give yet.
+  5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,

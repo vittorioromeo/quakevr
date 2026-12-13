@@ -118,6 +118,17 @@ struct FloodMeshStats
     bool   current = false;
 };
 [[nodiscard]] FloodMeshStats floodMeshStats();
+// (watercrash) The floods' build still on the pool finished and dropped, and the mesh in use left without a model: the
+// build reads the world model (its faces, its leaves), which is about to be freed (vr_progs.cpp's joinWorldReaders: a
+// level change a few frames after a crater met water freed the map under it, the crash of 2026-12-12 in seat_maps_test).
+void finishLoads();
+// vr_seat_maps_test's: whether a floods' build is on the pool now; a build asked for whatever the floods' state, its
+// job asleep `delayMs` before it reads the map (posted by the first scene with none on the pool: a level change made to
+// meet it), and whether that is still to be posted; the builds finishLoads found unfinished.
+[[nodiscard]] bool floodBuildBusy();
+void               testForceFloodBuild(int delayMs);
+[[nodiscard]] bool floodBuildAsked();
+[[nodiscard]] int  floodBuildsJoined();
 
 // Ripples (vr_water_ripples): a splash `strength` hard (Preset::Splash's count: 4 a shot, 6-15 a hand or a thrown
 // thing, 20-50 a body) at `at` on a liquid's surface, rings of waves spreading from it in the liquid's shading and,

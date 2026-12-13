@@ -369,15 +369,18 @@ void endGrab(int index)
 }
 } // namespace
 
-void dropGrabsOf(int num)
+int dropGrabsOf(int num)
 {
+    int dropped = 0;
     for (int i = static_cast<int>(world->ragdollGrabs.size()) - 1; i >= 0; i--)
     {
         if (world->ragdollGrabs[static_cast<za::SizeT>(i)].num == num)
         {
             endGrab(i);
+            dropped++;
         }
     }
+    return dropped;
 }
 
 // The ragdoll of edict `num`, or null.

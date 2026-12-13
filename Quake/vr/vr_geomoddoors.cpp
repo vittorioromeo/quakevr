@@ -36,6 +36,7 @@
 #include "vr_random.hpp"
 #include "vr_api_progs.h"
 #include "vr_progs.hpp"
+#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_geomoddoors.hpp"
@@ -267,20 +268,11 @@ void runUse(edict_t* e, edict_t* activator)
     pr_global_struct->other = other;
 }
 
-// Every sound of entity `e` stopped (svc_stopsound on each channel, reliable): a door blown off while it moved left its
-// movement's loop (id1's doors/hydro1.wav, its noise2 on CHAN_VOICE) playing for ever, nothing to replace it.
+// Every sound of entity `e` stopped (server::stopSounds: reliable, for every client): a door blown off while it moved
+// left its movement's loop (id1's doors/hydro1.wav, its noise2 on CHAN_VOICE) playing for ever, nothing to replace it.
 void stopSounds(edict_t* e)
 {
-    const int num = NUM_FOR_EDICT(e);
-    for (int ch = 0; ch < 8; ++ch)
-    {
-        if (sv.reliable_datagram.cursize + 3 > sv.reliable_datagram.maxsize)
-        {
-            break;
-        }
-        MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
-        MSG_WriteShort(&sv.reliable_datagram, (num << 3) | ch);
-    }
+    server::stopSounds(e);
     state.stats.silenced++;
 }
 
