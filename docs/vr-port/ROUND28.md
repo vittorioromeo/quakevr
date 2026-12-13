@@ -11676,3 +11676,8 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Limb grabs skip gun shapes and detached parts. Free shoulders and torso turn toward the holder, with close reach tucked and restrained joints left slack. Downed enemies can swivel past their knees, roll and track with steadier wrists.
 - The front of the weapon slides against the body while aiming. Before firing the server tests muzzle, barrel and outgoing center ray against the shooter. The stock can still overlap the shoulder and collision hulls approximate meshes.
 - Try vr_scenario ragclear. Mock VR tests 91, 237, 239, 246, 248, 258, 259 and 264 passed. Grounded aim passed 26 checks across 125 cases, with 117 firing and a 1.01 s median first shot. Seven grip checks and 26 two-player hold and shove checks passed.
+
+## raghand, nail-pistol shove follow-up
+
+- Compact weapons (collision box up to 16 units long) keep the grip solid during active aim. Longer weapons retain the shoulder allowance. Try vr_scenario raghand.
+- Test 237 now probes the skinned hand centre and fitted weapon centre against the torso after shoves. On flatscreen the two back falls went from 2.45 units of pistol penetration and 2.47 hand to 0 and 0.35 respectively. All 33 checks passed in both flatscreen and mock VR, with tracking, firing rate and contact tests passing too.

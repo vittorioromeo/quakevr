@@ -1,0 +1,8 @@
+title Nail pistol after a shove
+map vrtesthall
+start -300 0 25 0
+god
+cvar vr_agrunt_dual_chance 0
+cvar vr_agrunt_ragfire 1
+spawnarmed monster_vr_grunt 29 0 36 0 0 180
+hint Kick or shove the grunt onto its back. Watch the pistol and hand as it rolls to follow you.
