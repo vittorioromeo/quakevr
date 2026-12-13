@@ -85,6 +85,9 @@ struct Stats
     float peakFlat{0.f};       // the most flat play's view shook (degrees)
     float strength{0.f};       // the last grind's strength (the material times the push)
     int   material{-1};        // ... its material (0 metal, 1 stone, 2 wood, 3 dirt)
+    int   pitFrames{0};        // drilldecal s1: frames a spot's pit was laid or grown (decals::drillPit)
+    int   pitGone{0};          // ... pits taken away with the wall's face (the hole in their place)
+    int   pitLeft{0};          // ... pits left as chipped marks (the bit moved off, let up)
     float peakStrain{0.f};     // drillburn: the most a spot was strained (0..1)
     float gainLow{9.f};        // ... the least and the most the effects were scaled by it on a wall that gives
     float gainHigh{0.f};

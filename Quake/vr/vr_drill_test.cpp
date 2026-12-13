@@ -46,6 +46,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_backend.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_decals.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_drillsound.hpp"
@@ -1590,6 +1591,22 @@ QVR_DEBUG_CMD void test_f()
                    f.peakStrain,
                    f.gainLow,
                    f.gainHigh);
+        // drilldecal s1: the spot's pit (decals::drillPit) -- held and growing in `none`, left as a chipped mark in
+        // `lost`, gone with the wall's face in `gave`.
+        float       pitRadius = 0.f, pitDepth = 0.f, pitSpin = 0.f;
+        const bool  pitHeld = decals::drillPitNow(cl.viewentity * 2 + HAND_MAIN, pitRadius, pitDepth, pitSpin);
+        const float pitFull = za::max(1.f, vr_drill_bore_radius.value) * vr_drill_pit_size.value * 0.8f;
+        Con_Printf("drill_hold: %s: the pit %s, radius %.2f of %.2f, %.2f deep, turned %.2f; %d frames, %d left, %d gone, %d held\n",
+                   arg,
+                   pitHeld ? "held" : "none",
+                   pitRadius,
+                   pitFull,
+                   pitDepth,
+                   pitSpin,
+                   f.pitFrames,
+                   f.pitLeft,
+                   f.pitGone,
+                   decals::drillPits());
         if (!strcmp(arg, "reset"))
         {
             dts.holdStats = s;
@@ -1608,11 +1625,24 @@ QVR_DEBUG_CMD void test_f()
         {
             t.check(s.carves == dts.holdStats.carves, name, "no hole yet");
             t.check(f.peakStrain > 0.2f && f.peakStrain < 1.f, name, "the strain rising, not yet full");
+            if (vr_drill_pit.value)
+            {
+                t.check(pitHeld && f.pitFrames > 0, name, "the spot's pit laid");
+                t.check(pitRadius > pitFull * 0.3f && pitRadius < pitFull * 0.98f && pitDepth > 0.5f,
+                        name,
+                        "the pit part grown");
+                t.check(f.pitGone == 0, name, "no pit gone yet");
+            }
         }
         else if (!strcmp(arg, "lost"))
         {
             t.check(s.carves == dts.holdStats.carves, name, "no hole: moved off the spot");
             t.check(s.holdLost > dts.holdStats.holdLost, name, "the spot's progress lost");
+            if (vr_drill_pit.value)
+            {
+                t.check(f.pitLeft >= 1 && f.pitGone == 0, name, "the first spot's pit left as a chipped mark");
+                t.check(pitHeld, name, "the new spot's pit held");
+            }
         }
         else
         {
@@ -1622,6 +1652,10 @@ QVR_DEBUG_CMD void test_f()
             // (the client's strain starts a frame or two after the server's hold: 0.88 at dirt's 0.3 s)
             t.check(f.peakStrain > 0.8f, name, "the strain near full before it gave");
             t.check(f.gainLow < 0.6f && f.gainHigh > 1.2f, name, "the effects built from few to many");
+            if (vr_drill_pit.value)
+            {
+                t.check(f.pitGone >= 1, name, "the pit gone with the wall's face (the hole in its place)");
+            }
         }
     }
     else if (!strcmp(phase, "through"))

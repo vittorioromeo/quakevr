@@ -2314,6 +2314,7 @@ QVR_CVAR(vr_drill_fx, "1", CVAR_ARCHIVE)               // drillfx: the drill gri
 QVR_CVAR(vr_burnfx_glow, "1", CVAR_ARCHIVE)            // drillburn: burning grass and moss alight: how bright the fire glows on the blades and strands as it takes them (0: none, the grass burnt at once)
 QVR_CVAR(vr_burnfx_smoke, "2", CVAR_ARCHIVE)           // drillburn: burning grass, moss and cobwebs: how much smoke, times (0 none)
 QVR_CVAR(vr_burnfx_smoke_size, "1.6", CVAR_ARCHIVE)    // drillburn: ... how big each puff is, times
+QVR_CVAR(vr_drill_pit, "1", CVAR_ARCHIVE)              // drilldecal: the wall wears where the drill's bit is held: a jagged pit that grows and turns until the wall gives (a carved mark: vr_decal_carve); 0: none
 QVR_CVAR(vr_drill_hold_time, "1", CVAR_ARCHIVE)        // drillburn: times how long the drill's bit is held on a spot before the wall gives (dirt 0.3 s, wood 0.4, stone 0.5, metal 0.8: vr_drill_hold_*); 0: at once
 QVR_CVAR(vr_drill_shake_flat, "1", CVAR_ARCHIVE)       // drillfx: flat play: the view shakes a little while your drill grinds a wall (vr_drill_shake_flat_deg; never in a headset)
 QVR_CVAR(vr_debug_gunfx, "0", CVAR_NONE)               // 1: each shot's gunfire particles ("gunfx shot ...", "gunfx port ...") and your barrels' heat ("gunfx heat ..."); 2: also each frame the super shotgun is broken open, its muzzle turned with the barrels ("gunfx ssg open ...")

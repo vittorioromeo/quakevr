@@ -22,6 +22,7 @@
 #include "vr_ambient.hpp"
 #include "vr_backend.hpp"
 #include "vr_blastkinds.hpp"
+#include "vr_decals.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geomod.hpp"
@@ -128,6 +129,11 @@ struct Grind
     glm::vec3 holdAt{0.f};
     float     held{0.f};
     float     strain{0.f};
+    // drilldecal s1: the spot's pit (decals::drillPit): the wall's normal there, whether one is laid, its turn so far
+    glm::vec3 holdNrm{0.f};
+    bool      pit{false};
+    bool      pitNone{false}; // ... the spot took none (not asked again till the spot changes)
+    float     pitSpin{0.f};
 };
 
 struct DrillHands
@@ -147,6 +153,58 @@ Stats                counts;                     // seat-shared: the self-test's
 za::FastNonCryptoRng rng{0x2545F4914F6CDD1Dull}; // seat-shared: visual only
 lightcache_t         lightCache;                 // seat-shared: the grinds' places' light lookups
 za::U32              chunkSeed = 0x9E3779B9u;    // seat-shared: the chunks' tumbles
+
+constexpr float pitAfter = 0.06f; // seconds a spot is held before its pit is laid
+
+// drilldecal s1: the pit's drill, the same in every local view (a player's entity and hand).
+[[nodiscard]] int pitKey(const Grinder& g)
+{
+    return (g.key < 2 ? cl.viewentity : g.player) * 2 + g.hand;
+}
+
+// The bit left its spot (moved off, let up, or the wall gave): its pit stays as a chipped mark, or goes with the wall's
+// face where the hole now is (nothing left within 2 units of the spot along its normal).
+void endPit(Grind& s, const Grinder& g)
+{
+    if (!s.pit)
+    {
+        return;
+    }
+    s.pit              = false;
+    const trace_t face = worldtrace::world(s.holdAt + s.holdNrm * 2.f, s.holdAt - s.holdNrm * 2.f);
+    const bool    gone = !face.startsolid && face.fraction >= 1.f;
+    (gone ? counts.pitGone : counts.pitLeft)++;
+    decals::drillPitEnd(pitKey(g), gone);
+}
+
+// The spot's pit as the hold stands (his words: "a continuously growing and rotating jagged parallax decal ... without
+// actually making the carving until it's time to"): from Pit: First Bite of its size to the whole of it as the strain
+// goes 0 to 1, turning; the whole of it fits the hole's mouth (the bore's radius), so the hole takes its place.
+void holdPit(Grind& s, const Grinder& g, const float dt)
+{
+    if (!vr_drill_pit.value)
+    {
+        endPit(s, g);
+        return;
+    }
+    if (!s.pit && (s.held < pitAfter || s.pitNone))
+    {
+        return; // (a bit sweeping over a wall, a ragged hole's bottom: no trail of specks, no grid made for each)
+    }
+    const float from = za::clamp(vr_drill_pit_from.value, 0.05f, 1.f);
+    s.pitSpin        = glm::mod(s.pitSpin + dt * vr_drill_pit_spin.value * 6.2831853f, 6.2831853f);
+    const bool laid  = decals::drillPit(pitKey(g),
+                                        s.holdAt,
+                                        s.holdNrm,
+                                        2.f * za::max(1.f, vr_drill_bore_radius.value) *
+                                            za::clamp(vr_drill_pit_size.value, 0.1f, 1.f),
+                                        za::max(0.f, vr_drill_pit_depth.value),
+                                        from + (1.f - from) * s.strain,
+                                        s.pitSpin);
+    s.pitNone        = !laid;
+    s.pit            = laid;
+    counts.pitFrames += laid ? 1 : 0;
+}
 
 [[nodiscard]] bool fxOn()
 {
@@ -533,6 +591,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     {
         if (cl.time < s.workTime || cl.time - s.workTime > holdLatch)
         {
+            endPit(s, g);
             s.hasHold = false;
             s.held = s.strain = 0.f;
         }
@@ -603,6 +662,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     const bool  gives = geomod::enabled() && need > 0.f && (tr.startsolid || tr.fraction < 1.f);
     if (!gives)
     {
+        endPit(s, g);
         s.hasHold = false;
         s.held = s.strain = 0.f;
     }
@@ -610,15 +670,22 @@ int grind(const Grinder& g, bool grinding, float dt)
     {
         if (!s.hasHold || glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
         {
+            endPit(s, g);
+            s.pitNone = false;
             s.hasHold = true;
             s.holdAt  = b.at;
+            s.holdNrm = b.nrm;
             s.held    = 0.f;
         }
         else
         {
             s.held += dt;
         }
-        s.strain          = za::clamp(s.held / need, 0.f, 1.f);
+        s.strain = za::clamp(s.held / need, 0.f, 1.f);
+        if (tr.fraction < 1.f && !tr.startsolid)
+        {
+            holdPit(s, g, dt); // (the face met from outside it: its place and normal are the wall's)
+        }
         const float from  = za::max(0.f, vr_drill_hold_fx_from.value);
         gain              = from + (za::max(0.f, vr_drill_hold_fx_to.value) - from) * s.strain;
         counts.peakStrain = za::max(counts.peakStrain, s.strain);

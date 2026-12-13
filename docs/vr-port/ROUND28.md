@@ -7420,3 +7420,52 @@ Follows "drillburn" (above); his words there: "it should make the same amount of
     "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
 - **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
   geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
+
+## drilldecal s1: the wall wears under the drill's bit, a growing, turning pit (branch agent/drilldecal, 2026-12-13)
+
+His idea (drillburn's brief): "a continuously growing and rotating jagged parallax decal to simulate damage over time
+to the wall being drilled without actually making the carving until it's time to".
+
+- **What it is.** While the bit is held on a spot that will give, a carved mark lies there (the bullets' and blasts'
+  path: vr_decals.cpp `drillPit`, the world shader's `CarveAt`): a steep-walled pit with a burr and a dark middle, in the
+  wall's own texture and light, over a scuff. It goes from a quarter of its size and depth at the first bite to the
+  whole as the strain goes 0 to 1 (radius 2.5 to 10 units, depth 1 to 4), its ragged edge turning 0.6 turns a second.
+  Whole, it fits inside the hole's mouth (radius 18). On: Weapons > Weapon Effects > **Drilling Wear** (`vr_drill_pit`);
+  Tunables: Pit: Size, Depth, First Bite, Turns a Second (`vr_drill_pit_*`). It needs Carved Holes and Craters and the
+  drill's effects (`vr_drill_fx`: they build the strain).
+- **The hole takes its place.** When the bit's spot changes or it lets up (vr_drillfx.cpp `endPit`), the spot is looked
+  at: no face left within 2 units of it along its normal, the wall gave: the mark is taken out of the ring (the hole's
+  mouth is wider than the mark, so nothing of it is left to see as the face goes). A face still there: the bit moved
+  off: the mark stays as it was drawn, a chipped mark that fades and bakes flat with the other carved marks.
+- **Every client.** The place and progress are each client's own (`Grind::holdAt`, `strain`, by its drawn bit), for its
+  drill and the other players' copies: nothing is sent. The key is the player's entity and hand, the same in every
+  local view (two splitscreen seats write the same mark).
+- **Cost.** A held pit is one mark in the ring. Laying it and taking it away make the marks' grid again, as a bullet's
+  mark does (once a spot; a spot must be held 0.06 s first, so a bit swept over a wall or rattling on a ragged hole's
+  bottom lays none: the hold test's third case laid 5 in 0.25 s before that). Growing and turning change its record
+  alone: the records' buffer is sent again (96 bytes a mark), no grid (`refreshPits`). The shader's cost is one carved
+  mark's in the cells it reaches. Not measured: frame times (the PC was busy with other workers), the Quest.
+- **Looked at** (review/drilldecal/pit_strips.png: 0, 25, 50, 75, 99% left to right, head-on and at 15 degrees; rows:
+  stone, the shelter's planks, the container's steel, the grass ground, stone without retro textures, stone under
+  -glescompat, stone in flat play with HDR forced): on stone and steel it reads as a pit being bored, deeper and wider
+  each step, lit from the sun's side; the grazing view keeps its depth. On the planks it is small and dark; in grass the
+  blades hide it. Under -glescompat the pit's lit side is brighter than on desktop GL (the same carving code; its light
+  there). Verdict: better than without, left **on**. Not looked at: a headset (the mock's eye only), the turning in
+  motion (stills), the moment of the hole in a picture (the hold test counts it: the pit held and part grown mid-hold,
+  gone with the face when the wall gives, left when the bit moves off).
+  - The whole pit is 20 units across and the hole 36: the hole still arrives as a step, with its burst of debris.
+    Pit: Size 0.9 makes the pit 26 across (its burr then reaches past the mouth for the frame before it goes).
+- **Tools:** Debug: `vr_decal_carve_test pit row` (five pits in a row at 0 to 99% on the surface looked at), `pit
+  <progress> [spin]` (one, changed in place), then `vr_decal_carve_test look head|graze`.
+- **A fault found on the way** (s1's own, fixed): a spot that takes no mark in the ring (`add` laid it on a brush model
+  there, or found no world face) was asked again every frame, each try laying another mark; boring down through
+  e1m1's floor then stopped at the third sphere (`drill_test.sh through`, twice of twice; with Drilling Wear off it
+  passed). `drillPit` now says when a spot takes none and the drill asks once a spot (`Grind::pitNone`): through passes
+  with the pit on. Why the tries held the next carve up was not traced further.
+- **Tests:** drill_test hold with the pit's checks (held and part grown mid-hold: radius 7.6 of 10, 3 deep; left as a
+  mark when the bit moves 8 units off; gone when the wall gives), through 16 verdicts, the other modes; mp_drill 12/0;
+  seat_gesture 24/0 and 10/0; tunables_test, settings_page_test 23/0, menu paths 0 missing, relcheck passed.
+  decal_stack_test failed once in the batch ("older marks gone under newer ones") and passed run alone.
+- **NOT DONE: s2, the grass fire** (a bright uneven front, blades catching and dying each at its moment, glowing edges
+  over a charring blade, embers; pictures by day, night, torch, HDR; a field's cost): not started, the budget went on
+  s0's two faults and s1.
