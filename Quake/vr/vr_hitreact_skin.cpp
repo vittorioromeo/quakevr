@@ -29,6 +29,7 @@
 #include "vr_geom.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_mem.hpp"
+#include "vr_meleeaudit.hpp" // (the arms' motion log: what was drawn, read only)
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_ragdoll.hpp"
@@ -1052,6 +1053,36 @@ void relinkSkinnedEnd(SkinWork& w)
         }
     }
     aggrip::noteSubject(kind, slot, slotL, viewDistance(e));
+    if (meleeaudit::wantsArms() && placed.on[0])
+    {
+        // (the arms' motion log and test, vr_meleeaudit.hpp: what was drawn, read only)
+        meleeaudit::ArmsDrawn a;
+        a.ent     = s.ent;
+        a.frame   = e->frame;
+        a.pose1   = pose1;
+        a.pose2   = pose2;
+        a.blend   = blend;
+        a.origin  = drawnOrigin(e, &a.yawDeg);
+        a.scale   = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
+        a.msgTime = s.cur.t;
+        a.msgPrev = s.prev.t;
+        a.anchor  = s.anchorAt;
+        a.chest = w.spec.chest >= 0 ? rigpose::apply(posed[w.spec.chest], rig->bones[w.spec.chest].pivot) : glm::vec3{0.f};
+        a.target = t.weapon[0].pos;
+        a.grip   = placed.weapon[0].pos;
+        a.tip    = placed.weapon[0].pos + placed.weapon[0].rot * glm::vec3{30.f, 0.f, 0.f};
+        a.wrist  = placed.wristAt[0];
+        a.elbow  = placed.elbow[0];
+        a.wristL = placed.wristAt[1];
+        a.why[0] = placed.reach[0];
+        a.why[1] = placed.limited[0];
+        a.why[2] = placed.cleared[0];
+        a.why[3] = placed.pushed[0];
+        a.why[4] = placed.wrist[0];
+        a.why[5] = static_cast<float>(placed.poleWhy[0]);
+        a.why[6] = static_cast<float>(placed.skinRetry[0]);
+        meleeaudit::arms(a);
+    }
 }
 
 
