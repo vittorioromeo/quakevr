@@ -728,14 +728,13 @@ void next(int p)
             break;
         case LookWait:
         {
-            // The eyes about the neck's top (vr_body_eye_forward ahead of it, vr_body_eye_up over it, the body's scale).
-            const float c = za::cos(glm::radians(lookPitch)), s = za::sin(glm::radians(lookPitch));
-            const float fwd = vr_body_eye_forward.value, up = vr_body_eye_up.value, k = units::bodyScale();
+            // The eyes about the neck's top (lookAboutNeck).
+            const glm::vec2 eyes = lookAboutNeck(lookPitch);
             Cbuf_InsertText(va("-forward\ncl_alwaysrun 0\n%ssetpos %s\nnoclip\nvr_mock_hand head 0 %.4f %.4f %.1f 0 0\n",
                                turnOff(),
                                runAt,
-                               legsCam.headHeight + (up * (c - 1.f) - fwd * s) * k,
-                               -(fwd * (c - 1.f) + up * s) * k,
+                               legsCam.headHeight + eyes.x,
+                               -eyes.y,
                                -lookPitch));
             break;
         }
@@ -1983,6 +1982,13 @@ void terrainIkTest_f()
 }
 
 } // namespace
+
+glm::vec2 lookAboutNeck(const float pitch)
+{
+    const float c = za::cos(glm::radians(pitch)), s = za::sin(glm::radians(pitch));
+    const float fwd = vr_body_eye_forward.value, up = vr_body_eye_up.value, k = units::bodyScale();
+    return {(up * (c - 1.f) - fwd * s) * k, (up * s - fwd * (1.f - c)) * k};
+}
 
 void legsTestFrame(const Body& b, const hands::State& s)
 {

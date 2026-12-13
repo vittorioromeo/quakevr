@@ -10018,3 +10018,49 @@ worker's). The checklist line for item 5 is taken out of `cl_lines_swings.txt`.
 - Not run: parryinterrupt, mp_meleearcs, mp_held, mp_armed, mp melee/blade, relcheck, the full agrunt suite, the
   grunt's and knight's axe, a real headset, any timing.
 
+## small1213: four small fixes (branch agent/small1213, 2026-12-13)
+
+- **The crouch test's pouch (body_crouch_test.sh 17/1 -> 19/0; the game unchanged).** "crouched: looking down 85 deg
+  leaves the ammo pouch where it was" moved 5.0 and 5.6 units against 2.4 and 2.5. Bisected over first-parent merges
+  (10 builds, `scratch/small_bisect.sh`): last good d0fc771faf, first bad 951091922f, legs3's merge (legs5's crouch:
+  the pelvis on a seat at half the leg). The test turned the mock's head in place, the eyes still: the neck's top
+  (0.08 m behind and under the eyes) swings up about them, 0.15 m by the formula; measured, the pelvis went 4.8 units
+  up and 2.9 back and the pouch with it. That is a neck that moved, and hips following it are right. Read from
+  solveTorso, not measured: before legs5 a deep crouch's hips sat on the squat's floor and the trunk's tip took the
+  rise; since legs5 they hang from the neck above that floor. So the test's premise changed, not the game: the look
+  down now goes as a real head does (`lookAboutNeck`, vr_avatar_internal.hpp: the eyes about the neck's top; vrfeel's
+  vr_legs_test formula, now shared), from a level look over the same neck (eyes 26.1 units up) to his replay's eye
+  height (21.6: his 0.61..0.75 m were looking down 63..89 degrees). The pouch moves 0.2 units, the feet 0.0; one new
+  check: never lying down while looking down. Flat play measures its neck with a level look (by the code; no flat
+  crouch-look test was run). **Open:** a real head whose pivot is not the body's neck top (vr_body_eye_forward/up
+  0.08 m) moves the deep crouch's hips by as much as the two differ: no headset run.
+- **The checklist's missing scene (checklist_tests_check 553/1 -> 554/0).** Three lines (the burnt grass in
+  multiplayer, the drill's wear, the thin plank wall) end with `{test:vrdestruct}`, the map's name; five cl_lines
+  files in the kit name it too. New scene `quakevr/scenarios/vrdestruct.txt`: the yard, a rocket launcher in hand,
+  no hint of its own (each line's text shows). The drill is left on the bench: given in hand, `vr_scenario runall`
+  fails the scene on the drill's ammo counter (SCNCOUNT stale: main 100, the pools 0), as `drill_range` does on next
+  (not this branch's: one line for whoever has the drill).
+- **Burning moss from across a room.** From 110 to 200 units a burning strand was a thin dotted line. Far off the
+  strand is now alight along its whole length between the fire's two lines (one orange light, flickering by strand,
+  uneven by fire texel, dying with the embers): the larger of that and the near look's light, by a share that comes
+  in with the distance (per vertex, `out_front.z`). No new pass or texture; a few operations more on burning
+  strands' fragments; on every strand a smoothstep a vertex and one more varying float. Tunables, Graphics > Ambient > Moss: Burn: Far
+  Glow (`vr_moss_fire_far` 1; 0: as it was at any distance), From (`vr_moss_fire_far_start` 60), Full At
+  (`vr_moss_fire_far_full` 120). Cobwebs and grass untouched. Picture: `review/small1213/moss_far_before_after.png`
+  (40, 110, 200 units; night on vrstart, day on vrdestruct; 0.5, 1.0, 1.8 s; `scratch/small_moss_strips.sh`).
+  Orange light per 1000 pixels at 1.0 s: night 110 units 36.0 -> 53.8, night 200 22.7 -> 31.4; by day the sunlit
+  wood dominates the number (110: 125.6 -> 127.2) and the picture shows a small gain only: the yard's few strands
+  are thin at that range, lit or not. At 40 units by day five of six shots are the same to the pixel; the 1.0 s one
+  differs by up to 13 of 255 in 682 pixels, as two runs of the old look do (10 of 255 in 697). The night shots
+  differ run to run before any burn (the torches), so no pixel proof there: the same mean light (76.6, 76.5).
+  **Not measured:** the cost (no timing run), the Quest, the headset's two eyes, -glescompat and HDR.
+- **mp ropeclimb's pelvis check.** The test waited for B's copy of A at climb 0.9 only; it now waits for A's own body
+  too (`mp_ropepose_own` prints its climb: `avatar::ownClimb`) and prints every report's two climbs and pelvises with
+  the check. 8 of 8 (12/0 each). **The flake itself was not reproduced:** in all 8 the first report had both at climb
+  1.00 and the pelvises 0.1 to 0.3 apart (limit 4), so the new wait never held anything back, and no failing log was
+  found. Whether this was its cause is unproven; the next failure's line says which body was off, and one with both
+  at 0.9 is the game's.
+- **Tests:** body_crouch_test.sh 19/0 and 19/0; vr_legs_test 73/0 (its look-down walk uses the shared helper);
+  vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
+  SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
+  suites, scenario_check.sh whole, any Quest or headset run.
