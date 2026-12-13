@@ -512,7 +512,17 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
 // `firm` (1 or more; foeshove s0): how much firmer than a grunt it stands: its pin's spring that many times stiffer
 // (measured: at its 5 Hz a mini boss's pin gave 1 kN a metre, a grunt's 1.5: the 1158 N of a hand led its pelvis as far
 // as the hand went), a lifted foot that much longer before it goes over, a held leg's foot planted from 2 on.
-bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm);
+// `reach` (0..1; foeshove3): its steps go after its body's sway this share of a free body's (Stagger::heldReach),
+// until a hand holding it has gone `pulled` m from where it took it (led off its place: in full from then).
+// `pull`, `pullSpeed` (foeshove4): a firm pull takes it off its feet at once, by any part: a hand holding it gone
+// `pull` m on in one go (level or down: a lift is none), its evened speed `pullSpeed` m/s or more all that way
+// (pull 0: never). Both by its kind, the caller's: a still, trembling or struggling hand is no pull, a slow lead
+// neither (its steps go after that).
+struct LimbHold
+{
+    float give{0.f}, pin{1.f}, yank{0.25f}, firm{1.f}, reach{1.f}, pulled{0.3f}, pull{0.f}, pullSpeed{1.f};
+};
+bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold);
 // Let go of (every hand): by its body's level speed now (m/s), under `weak` it recovers at once (`quick` s on, back
 // into its animation), from there a shove's stagger along its motion (`push` a fresh shove's per m/s, at `balance`),
 // over `topple` it goes over. The speed out (m/s); 0 not staggering (fallen already), 1 recovers, 2 staggers on, 3
@@ -525,8 +535,32 @@ struct LimbRelease
     float weak{1.f}, topple{2.5f}, quick{0.25f}, push{0.5f}, balance{0.5f}, slipLean{0.6f};
     bool  slipped{false};           // out
     float lean{0.f}, leanMost{0.f}; // out: a slip's lean and the most it recovers from (degrees)
+    bool shoved{false}; // in (foeshove2, foeshove3): it shoved its holder off: it recovers (its lean is its push's own)
 };
 int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed);
+// (foeshove2) A limb grab's stagger, going (standing, held or just let go of): how far it leans now, the lean it goes
+// over at while held (degrees), its body's level speed (m/s: its parts' momentum over its mass, as
+// ragdollLimbRelease's) and (foeshove3) the speed of the fastest hand holding it (m/s, the hand's own: a yank is the
+// hand's, not the body's sway under a still one). False: none (down, recovered, no ragdoll).
+struct LimbStance
+{
+    float lean{0.f}, limit{0.f}, speed{0.f}, hand{0.f};
+};
+[[nodiscard]] bool ragdollLimbStance(edict_t* ent, LimbStance& out);
+// (foeshove2) A held one shoving its holder off (vr_foegrab.cpp shoveOffStep, each frame of its shove): its hands from
+// a guard before its chest by `hand` (0 the right hand's, 1 the left's: x towards `at`, level; y to its left; z up;
+// units, or shares of its arm's length: `byArm`), its torso turned `yaw` to its left and pitched `pitch` forward
+// (degrees), all blended over its stagger's arms by `weight`, its arms at `strength` (a reach's, 0..3). `at`: the
+// holder (units). False: no limb grab's stagger going.
+struct LimbShove
+{
+    glm::vec3 at{0.f};
+    glm::vec3 hand[2]{};
+    bool      byArm{false};
+    float     yaw{0.f}, pitch{0.f};
+    float     weight{1.f}, strength{1.5f};
+};
+bool ragdollLimbShove(edict_t* ent, const LimbShove& s);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,
 // `count` of them) slack a moment; its legs keep their tone `legsHold` s (ragactive::beginFall: a leg sweep's). False:
 // no ragdoll.

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -90,7 +90,7 @@ inline constexpr Tunable vr_ragdoll_active_torque_torso{"vr_ragdoll_active_torqu
 inline constexpr Tunable vr_ragdoll_active_torque_arms{"vr_ragdoll_active_torque_arms", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_active_torque_head{"vr_ragdoll_active_torque_head", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragdoll_float_water = tunables[459];
 inline constexpr Tunable& vr_ragdoll_float_slime = tunables[460];
 inline constexpr Tunable& vr_ragdoll_float_lava = tunables[461];
@@ -150,22 +150,22 @@ inline constexpr Tunable& vr_ragdoll_active_getup_pin = tunables[537];
 inline constexpr Tunable& vr_ragdoll_active_getup_blend = tunables[538];
 inline constexpr Tunable& vr_ragdoll_active_getup_pace = tunables[539];
 inline constexpr Tunable& vr_ragdoll_active_stagger_steps = tunables[540];
-inline constexpr Tunable& vr_ragdoll_limits_legs = tunables[1735];
-inline constexpr Tunable& vr_ragdoll_limits_torso = tunables[1736];
-inline constexpr Tunable& vr_ragdoll_limits_arms = tunables[1737];
-inline constexpr Tunable& vr_ragdoll_limits_head = tunables[1738];
-inline constexpr Tunable& vr_ragdoll_active_hertz_legs = tunables[1739];
-inline constexpr Tunable& vr_ragdoll_active_hertz_torso = tunables[1740];
-inline constexpr Tunable& vr_ragdoll_active_hertz_arms = tunables[1741];
-inline constexpr Tunable& vr_ragdoll_active_hertz_head = tunables[1742];
-inline constexpr Tunable& vr_ragdoll_active_damping_legs = tunables[1743];
-inline constexpr Tunable& vr_ragdoll_active_damping_torso = tunables[1744];
-inline constexpr Tunable& vr_ragdoll_active_damping_arms = tunables[1745];
-inline constexpr Tunable& vr_ragdoll_active_damping_head = tunables[1746];
-inline constexpr Tunable& vr_ragdoll_active_torque_legs = tunables[1747];
-inline constexpr Tunable& vr_ragdoll_active_torque_torso = tunables[1748];
-inline constexpr Tunable& vr_ragdoll_active_torque_arms = tunables[1749];
-inline constexpr Tunable& vr_ragdoll_active_torque_head = tunables[1750];
+inline constexpr Tunable& vr_ragdoll_limits_legs = tunables[1743];
+inline constexpr Tunable& vr_ragdoll_limits_torso = tunables[1744];
+inline constexpr Tunable& vr_ragdoll_limits_arms = tunables[1745];
+inline constexpr Tunable& vr_ragdoll_limits_head = tunables[1746];
+inline constexpr Tunable& vr_ragdoll_active_hertz_legs = tunables[1747];
+inline constexpr Tunable& vr_ragdoll_active_hertz_torso = tunables[1748];
+inline constexpr Tunable& vr_ragdoll_active_hertz_arms = tunables[1749];
+inline constexpr Tunable& vr_ragdoll_active_hertz_head = tunables[1750];
+inline constexpr Tunable& vr_ragdoll_active_damping_legs = tunables[1751];
+inline constexpr Tunable& vr_ragdoll_active_damping_torso = tunables[1752];
+inline constexpr Tunable& vr_ragdoll_active_damping_arms = tunables[1753];
+inline constexpr Tunable& vr_ragdoll_active_damping_head = tunables[1754];
+inline constexpr Tunable& vr_ragdoll_active_torque_legs = tunables[1755];
+inline constexpr Tunable& vr_ragdoll_active_torque_torso = tunables[1756];
+inline constexpr Tunable& vr_ragdoll_active_torque_arms = tunables[1757];
+inline constexpr Tunable& vr_ragdoll_active_torque_head = tunables[1758];
 #endif
 
 } // namespace qvr
