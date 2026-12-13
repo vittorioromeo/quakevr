@@ -463,7 +463,7 @@ constexpr ClassWeapons classWeapons[] = {
     }
     if ((f >> 2) != VR_AG_CLASS_MELEE)
     {
-        return agholds::poseClass(za::min(tk, 1), code, nullptr);
+        return agholds::poseClass(tk, code, nullptr); // (the knights: the grunt's, as the game's; riggrip)
     }
     if (code == WID_CHAINSAW)
     {
@@ -473,7 +473,9 @@ constexpr ClassWeapons classWeapons[] = {
     {
         return agpose::Pole;
     }
-    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
+    // (riggrip: the knights hold as the grunt's Weapon Holds say, as in the game (agholds::hands); the enforcer's were
+    // read for them before, so a hammer the grunt's hold made one-handed had no Hammer cell for a knight)
+    return agholds::hands(tk, code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
 }
 
 // Weapon `code` held in each hand by kind `tk` makes class `klass` (two guns, or two melee weapons).

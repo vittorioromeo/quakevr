@@ -1404,7 +1404,7 @@ void drawPoseParts(ImDrawList* dl, const glm::vec2& m, bool overUi)
             dl->AddRectFilled(ImVec2{s.x - 4.f, s.y - 4.f}, ImVec2{s.x + 4.f, s.y + 4.f}, col(c));
         }
         dl->AddRect(ImVec2{s.x - 7.f, s.y - 7.f}, ImVec2{s.x + 7.f, s.y + 7.f}, col(c), 0.f, 1.5f);
-        dl->AddText(ImVec2{s.x + 10.f, s.y + 2.f},
+        dl->AddText(ImVec2{s.x + 10.f, s.y + 2.f - 14.f * static_cast<float>(i)}, // (each its own line)
                     col(c),
                     va("grip %d%s",
                        i + 1,

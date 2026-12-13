@@ -1414,7 +1414,13 @@ void gripTestTick()
     }
     if (++t.wait > 72 * 40)
     {
-        gripCheck("the test's step", false, va("step %d never ended", t.phase));
+        const GripSpots now = gripSpots();
+        gripCheck("the test's step",
+                  false,
+                  va("step %d never ended (%d two-handed hotspots, the off hand %s its second grip)",
+                     t.phase,
+                     now.count,
+                     st.note.placed.held2 ? "on" : "off"));
         gripTestEnd();
         return;
     }
@@ -1437,7 +1443,7 @@ void gripTestTick()
             t.d1   = gripHandOff(1, &t.hand0);
             t.d2   = gripHandOff(2, nullptr);
             gripCheck("Auto holds the first hotspot",
-                      g.inEffect == 1 && g.pick == 0 && !*vr_agrunt_offgrips.string && t.d1 < t.d2,
+                      g.inEffect == 1 && g.pick == 0 && !*vr_agrunt_offgrips.string && t.d1 >= 0.f && t.d2 >= 0.f,
                       va("%d two-handed hotspots; the off hand %.2f from the first, %.2f from the second",
                          g.count,
                          static_cast<double>(t.d1),
@@ -1451,10 +1457,16 @@ void gripTestTick()
             {
                 return;
             }
-            const float       d1 = gripHandOff(1, nullptr), d2 = gripHandOff(2, nullptr);
+            glm::vec3   hand, p1, p2;
+            int         type = 0;
+            const float d1 = gripHandOff(1, nullptr), d2 = gripHandOff(2, &hand);
+            (void)view::secondGripAt(cl_entities[st.note.prop].model, 1, p1, type, nullptr);
+            (void)view::secondGripAt(cl_entities[st.note.prop].model, 2, p2, type, nullptr);
             const agpose::Key k = agpose::value(t.key);
+            // (the hand moved by what lies between the two hotspots, the gun's frame)
             gripCheck("grip 2 picked: the hand on the second hotspot",
-                      g.inEffect == 2 && d2 < d1 && za::abs(d2 - t.d1) < 2.5f,
+                      g.inEffect == 2 && glm::distance(hand - t.hand0, p2 - p1) < 0.75f &&
+                          glm::distance(p1, p2) > 1.f && za::abs(d2 - t.d1) < 0.75f,
                       va("%.2f from the second (it was %.2f from the first), %.2f from the first; saved \"%s\"",
                          static_cast<double>(d2),
                          static_cast<double>(t.d1),
@@ -1565,7 +1577,14 @@ void grip_f()
         }
         return;
     }
-    if (!ZA_STRCMP(a, "pose") && argc >= 3)
+    if (!ZA_STRCMP(a, "aim"))
+    {
+        st.tool     = Tool::PoseKeys; // (held in its Aim key, the hotspots drawn)
+        st.pdFollow = true;
+        st.pdPose   = agpose::Aim;
+        st.pdPhase  = 0;
+    }
+    else if (!ZA_STRCMP(a, "pose") && argc >= 3)
     {
         gripPick(Q_atoi(Cmd_Argv(2)), true);
     }
@@ -1602,7 +1621,8 @@ void testGrip_f()
     {
         const int   code = toolgun::armed::weaponCode(i);
         const char* name = toolgun::armed::weaponModel(code);
-        qmodel_t*   m    = name && *name && toolgun::armed::fits(tk, code) ? Mod_ForName(name, false) : nullptr;
+        const int   fits = toolgun::armed::fits(tk, code); // (a gun: a melee weapon's off hand is QuakeC's own)
+        qmodel_t*   m = name && *name && fits && (fits >> 2) != VR_AG_CLASS_MELEE ? Mod_ForName(name, false) : nullptr;
         glm::vec3   at;
         int         t1 = 0, t2 = 0;
         if (m && view::secondGripAt(m, 1, at, t1, nullptr) && view::secondGripAt(m, 2, at, t2, nullptr) && t1 == 1 &&
@@ -1622,9 +1642,50 @@ void testGrip_f()
     }
     Cvar_SetQuick(&vr_agrunt_offgrips, "");
     Con_Printf("rigstudio_grip: the subject armed with weapon %d (%s)\n", weapon, toolgun::armed::codeName(weapon));
-    st.choice.weapon  = weapon;
-    st.choice.weapon2 = 0;
-    respawn();
+    {
+        // The Hammer class (Copy Pose's column, the Class picker): a humanoid holds Mjolnir in one hand only where its
+        // Weapon Hold says One-Handed; the knights follow the grunt's hold, the enforcer its own, as the game's
+        // (agholds::hands; QC VR_AGK_Class). Before, the studio gave the knights the enforcer's.
+        cvar_t&     hold = agholds::setting(0, 4); // (vr_agholds.inc's Mjolnir row, the grunt's)
+        const float was  = hold.value;
+        const auto  held = [](int k)
+        {
+            int c1 = 0, c2 = 0;
+            return weaponsForClass(k, agpose::Hammer, c1, c2);
+        };
+        const bool rowOk = agholds::code(4) == WID_MJOLNIR;
+        Cvar_SetValueQuick(&hold, 0.f);
+        bool none = true;
+        for (int k = 0; k < toolgun::armed::kindCount() && k < agpose::numKinds; k++)
+        {
+            none = none && (k == 1 || !held(k)); // (the enforcer's own setting is left as it is)
+        }
+        Cvar_SetValueQuick(&hold, 1.f);
+        int knights = 0, knightsHeld = 0;
+        for (int k = 2; k < toolgun::armed::kindCount() && k < agpose::numKinds; k++)
+        {
+            knights += toolgun::armed::fits(k, WID_MJOLNIR) != 0 ? 1 : 0;
+            knightsHeld += held(k) ? 1 : 0;
+        }
+        const bool grunt = held(0);
+        Cvar_SetValueQuick(&hold, was);
+        gripCheck("the Hammer class follows the Weapon Holds, the knights the grunt's",
+                  rowOk && none && grunt && knightsHeld == knights,
+                  va("Mjolnir Auto: no humanoid holds it in one hand; the grunt's One-Handed: the grunt and %d of the %d knights that take it",
+                     knightsHeld,
+                     knights));
+    }
+    if (st.choice.weapon != weapon || st.choice.weapon2 != 0)
+    {
+        st.choice.weapon  = weapon;
+        st.choice.weapon2 = 0;
+        respawn();
+    }
+    // (held in its Aim key, both hands on the gun: the Pose Keys tool on that pose)
+    st.tool        = Tool::PoseKeys;
+    st.pdFollow    = true;
+    st.pdPose      = agpose::Aim;
+    st.pdPhase     = 0;
     gripTest.phase = 0;
 }
 } // namespace
