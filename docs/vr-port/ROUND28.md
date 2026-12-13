@@ -7760,3 +7760,21 @@ door coming off already sent svc_stopsound for it, reliably, and it still played
   without sound, and a sound started from a console command is lost: the broadcast is cleared before the world runs).
 - **Left:** the yard's door opens once by itself 1.2 s after the map starts (something touches its field as the map
   settles: likely the crate beside it); a late joiner hears no loop that started before he joined (as Quake).
+- **Follow-up (every loop's start being reliable, checked):** `Misc/quakevr/sndloops_test.sh` (new, -Sound; `weapons`,
+  `saw`): the chainsaw's loops (the server's: vr/saw_idle.wav, vr/saw_run.wav) through start, trigger held, let go,
+  dropped, the player's death; the drill's (the client's own, vr/drill/*.wav on its own channels, only while its
+  trigger is held: the server counts none) through start, held, let go, dropped, a level change: the client's channels
+  and the server's account agree and end at 0 each time (21 checks). The flames' loops (Arcane Dimensions'
+  traps/flame_loop.wav, a burning tank's) are entities' loops as the armed grunts' chainsaws: ended by what replaces
+  them or by ED_Free (sawloops' cases); no case of their own.
+- **A remote client:** `python Misc/quakevr/mp/mp_test.py doorloop` (new, not in the suite; two processes, B remote
+  through the proxy with his sound on): eight bursts of loops started and ended on both players (3 taps each in one
+  server frame: `vr_snd_loops load <label> <players> <taps> send`), then the yard's door taken off while it opens (B
+  played doors/hydro1.wav on both leaves just before): B ends with 0 loops both times, the server counts none.
+  `vr_snd_loops client|clientcheck|end` work on a remote client now (no server needed).
+- **The reliable bytes:** a tap of a looping weapon's trigger is 34 reliable bytes: its loop's start 17 (new: it was
+  in the broadcast before), its end 17 (reliable before too). 16 players each tapping once in the same server frame:
+  544 bytes; 4 times each: 2176; the frame's reliable buffer and a client's message hold 64000. At 10 taps a second a
+  player: 340 B/s, 170 of them new. A message that would not fit is refused whole by SV_WriteSound (as before).
+- **sawloops (vr_v1116_test 1), this branch against origin/next's engine files, run the same ways:** saw base_plain: 303 s, 5 PASS: TIMEOUT after 300 s| saw base_log: 25 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 108:thrown_weapon/1|sawloops: 9 passed, 1 failed| saw mine_log2: 27 s, 9 PASS: exit=quit-on (the log matched 'sawloops: \d+ passed')|sndloops shoved_then_killed_after: FAIL: 1 loops playing (0 .. 0) 120:thrown_weapon/1|sawloops: 9 passed, 1 failed|
+  Neither is this change's: plain it stalls after gibbed_running on both; with vr_debug_sound_log 1 it ends 9 passed, 1 failed on both (shoved_then_killed_after: the thrown chainsaw still idling when the check comes). Left for the chainsaw's owner; sndloops_test.sh runs it only when asked (saw).
