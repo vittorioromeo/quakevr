@@ -216,6 +216,8 @@ Tests:
              shoot_lag: the same with B 150 ms behind each way, give or take 20 (--jitter N: N; mpjitter: the sounds
              of a datagram overtaken on the way still played).
     smoke    (mpfast) the ship-time subset, under a minute: netsafe, coop, shoot, shoot_lag (SMOKE).
+    doorloop (doorloop, not in the suite) a remote client with his sound on: loops started and ended in bursts, and the
+             yard's door taken off while it opens: he plays no loop after (vr_snd_loops client).
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
              teleport, held, ground, campaign, campaign_listen, campfollow, mapcheck, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
              rules, cosmetics, flatbody, loss, predict, predictclimb, lagcomp, cmdguard, disarm, voice, voice with B 50 ms (30 ms
@@ -13650,6 +13652,58 @@ def syncaudit(s, flat):
         f.write("\n".join(rows_out + ["bot    A draws round it: %s" % (seen_bot or "-")]) + "\n")
 
 
+def doorloop(s):
+    """(doorloop, not in the suite) A remote client hears no loop after its end. A listens on the destruction yard, B is
+    a remote client with his sound on (SDL's dummy driver). Loops started and ended in bursts on both players (three
+    taps each in one server frame, eight frames running: `vr_snd_loops load ... send`): B ends with none. Then A walks
+    up to the wooden double door and it is taken off while it opens: B, who played its motor's loop, plays none after."""
+    s.client_sound = True
+
+    def loops(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_snd_loops client")
+        _, line = inst.wait(r"vr_snd_loops: this client plays \d+ loops", 10, since, what)
+        return int(line.split("plays ")[1].split()[0]), line.strip()
+
+    srv, a, b, ea, eb = join(s, listen=True, level="vrdestruct",
+                             srv_first="vr_geomod 1; vr_geomod_explosions 1; vr_geomod_doors 1; vr_debug_sound_log 1",
+                             first=lambda srv_, a_, ea_: a_.cmd("god; setpos 250 300 30 0 0 0"))
+    b.cmd("god; setpos 250 240 30 0 0 0")
+    # (the yard's door opens once by itself as the map starts: shut again by now or soon; its stop's sound said twice)
+    a.quiet(r"sndlog: .* door chan 2 ", 3.5, 40, "the door at rest")
+    n0, l0 = loops(b, "B's loops before")
+    s.check("B plays no loop before", n0 == 0, l0)
+    for i in range(8):
+        since = a.mark()
+        a.cmd("vr_snd_loops load burst%d 2 3 send" % i)
+        a.wait(r"sndloops burst%d: " % i, 10, since, "the burst %d" % i)
+    a.cmd("vr_snd_loops end mp_doorloop_bursts")
+    _, v = a.wait(r"mp_doorloop_bursts: \d+ passed, \d+ failed", 10, what="the bursts' verdict")
+    s.check("eight bursts of loops started and ended (2 players, 3 taps a frame) fit the reliable stream", ", 0 failed" in v, v.strip())
+    time.sleep(1.0 * s.time_scale)
+    n1, l1 = loops(b, "B's loops after the bursts")
+    s.check("B plays no loop after the bursts", n1 == 0, l1)
+
+    since = a.mark()
+    a.cmd("vr_geomoddoors_test loopuse *3")
+    a.wait(r"sndlog: .* door chan 2 doors/hydro1\.wav", 10, since, "the door opening")
+    nb, lb = loops(b, "B's loops as the door opens")
+    since = a.mark()
+    a.cmd("vr_geomoddoors_test loopbreak command 0 opening")
+    _, v = a.wait(r"geomoddoors_loopbreak: \d+ passed, \d+ failed", 10, since, "the door broken")
+    s.check("the door was taken off while it opened", ", 0 failed" in v, v.strip())
+    s.check("B played the door's loop as it opened", nb >= 1 and "hydro1" in lb, lb)
+    time.sleep(1.0 * s.time_scale)
+    n2, l2 = loops(b, "B's loops after the break")
+    s.check("B plays no loop after the door broke", n2 == 0, l2)
+    na, la = loops(a, "A's loops after the break")
+    s.check("the host plays none either", na == 0, la)
+    since = a.mark()
+    a.cmd("vr_snd_loops check mp_after 0; vr_snd_loops end mp_doorloop_server")
+    _, v = a.wait(r"mp_doorloop_server: \d+ passed, \d+ failed", 10, since, "the server's account")
+    s.check("the server counts no loop", ", 0 failed" in v, v.strip())
+
+
 def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     # (testspeed) the games start without the hub (mp_harness: -nostartmap; its clients select Quake's campaign as the
     # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since).
@@ -13663,7 +13717,9 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     s.server_extra = args.server_set.split() if args.server_set else []  # (B13c: e.g. "+vr_net_sendhz 36")
     failure = None
     try:
-        if test == "mp_bandwidth":
+        if test == "mp_doorloop":
+            doorloop(s)
+        elif test == "mp_bandwidth":
             bandwidth(s)
         elif test == "mp_armed":
             armed(s)
@@ -14051,7 +14107,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14125,7 +14181,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+    elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

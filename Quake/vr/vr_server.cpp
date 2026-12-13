@@ -736,16 +736,13 @@ int clientLoops(za::String& list)
 // vr_snd_loops: the loops playing, by the server's account. `vr_snd_loops check <label> [most] [least]`: PASS when
 // `least` (0) to `most` (0) play (tallied); `vr_snd_loops end <name>`: "<name>: N passed, M failed" (the tests'
 // verdict). `vr_snd_loops client` and `vr_snd_loops clientcheck <label> [most] [least]`: the same of the loops this
-// client plays (its sound on: the tests' -Sound).
+// client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server).
+// `vr_snd_loops load <label> <players> <taps> [send]`: the reliable bytes of that many players each pressing and letting go
+// a looping weapon's trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`:
+// kept, every client reads them: a remote client must end with no loop, mp_test.py doorloop), PASS
+// when they fit the frame's reliable buffer and a client's message.
 void soundLoops_f()
 {
-    if (!sv.active)
-    {
-        Con_Printf("vr_snd_loops: no server\n");
-        return;
-    }
-    qvr::progs::ServerVm serverVm;
-    soundLoopsFor();
     SoundLoops&       s    = soundLoops;
     const char* const what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(what, "end"))
@@ -773,6 +770,68 @@ void soundLoops_f()
                    least,
                    most,
                    heard.cStr());
+        return;
+    }
+    if (!sv.active)
+    {
+        Con_Printf("vr_snd_loops: no server\n");
+        return;
+    }
+    qvr::progs::ServerVm serverVm;
+    soundLoopsFor();
+    if (!ZA_STRCMP(what, "load"))
+    {
+        // (the first entities stand in for players a game of one has no slots for: the message is the same)
+        const int players = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 4, 1, za::min(64, qcvm->num_edicts - 1));
+        const int taps    = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 1, 1, 1000);
+        int       loop = 0, shot = 0;
+        for (int i = 1; i < MAX_SOUNDS && sv.sound_precache[i] && !(loop && shot); i++)
+        {
+            int& which = soundLoops_(i) ? loop : shot;
+            which      = which ? which : i;
+        }
+        sizebuf_t&    rel    = sv.reliable_datagram;
+        const int     before = rel.cursize, unreliable = sv.datagram.cursize;
+        int           starts = 0, ends = 0;
+        constexpr int weaponChannel = 1; // (CHAN_WEAPON: the chainsaw's, the drill's)
+        for (int t = 0; loop && shot && t < taps; t++)
+        {
+            for (int p = 1; p <= players; p++)
+            {
+                int at = rel.cursize;
+                SV_StartSoundPitch(EDICT_NUM(p), weaponChannel, sv.sound_precache[loop], 255, 1.f, 1.f);
+                starts += rel.cursize - at;
+                at = rel.cursize;
+                SV_StartSoundPitch(EDICT_NUM(p), weaponChannel, sv.sound_precache[shot], 255, 1.f, 1.f);
+                ends += rel.cursize - at;
+            }
+        }
+        const int  pairs   = players * taps;
+        const int  bytes   = rel.cursize - before;
+        const int  message = svs.clients[0].message.maxsize;
+        const bool whole = loop && shot && starts > 0 && ends > 0 && rel.cursize <= rel.maxsize - 24; // (none refused)
+        const bool ok    = s.tally.check(whole && sv.datagram.cursize == unreliable && before + bytes <= message);
+        Con_Printf(
+            "sndloops %s: %s: %d players, %d taps each in one frame: %d reliable bytes (a tap %.1f: its loop's "
+            "start %.1f, new; its end %.1f, as before), %d left of the frame's %d, a client's message holds %d; "
+            "at 10 taps a second each: %.0f B/s, %.0f of them new\n",
+            Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+            ok ? "PASS" : "FAIL",
+            players,
+            taps,
+            bytes,
+            static_cast<double>(bytes) / pairs,
+            static_cast<double>(starts) / pairs,
+            static_cast<double>(ends) / pairs,
+            rel.maxsize - rel.cursize,
+            rel.maxsize,
+            message,
+            10.0 * players * bytes / pairs,
+            10.0 * players * starts / pairs);
+        if (Cmd_Argc() <= 5 || ZA_STRCMP(Cmd_Argv(5), "send") != 0)
+        {
+            rel.cursize = before; // (taken back: no client hears it; each loop was ended: the account is as it was)
+        }
         return;
     }
     int        n = 0;
