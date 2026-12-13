@@ -301,6 +301,7 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     s.freeTurn = m.freeTurn;
     s.stretch  = m.stretch;
     s.keyGun   = m.keyGun;
+    s.gripNth  = m.gripNth;
     if (anchored)
     {
         s.left += anchorAt * m.wl;

@@ -591,6 +591,11 @@ struct WeaponHotspot
 // is a handle well ahead of the main one (vr_agarms_cup_handle: the Widowmaker's front handle; type 1), else 2 (a cup
 // under and round the hand on the handle, no point); 0 none (false).
 bool secondGrip(qmodel_t* model, glm::vec3& second, int& type);
+// riggrip: the weapon's `nth` two-handed hotspot (1: secondGrip's, Auto's; each Grip with a zone and each Cup counts,
+// in the hotspots' order), as secondGrip gives the first; `hotspot`: its index (weapons::hotspot). False: it has no
+// such one. secondGripCount: how many it has (0..weapons::maxHotspots). The pick: vr_agoffgrip.hpp.
+bool              secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot);
+[[nodiscard]] int secondGripCount(qmodel_t* model);
 
 // A weapon model's points in its own frame (as a weapon lying about or a monster's held one is drawn off its origin and
 // angles; x forward, y left, z up, units): its muzzle (a blade's tip), its butt (its rearmost along the handle-muzzle

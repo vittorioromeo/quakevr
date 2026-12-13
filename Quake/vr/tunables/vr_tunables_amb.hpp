@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "150ef9891186e14c")
+#pragma detect_mismatch("qvr_tunables_table", "7746654966516cbe")
 #endif
 
 namespace qvr
@@ -133,7 +133,7 @@ inline constexpr Tunable vr_amb_motes_ash_share{"vr_amb_motes_ash_share", "0.45"
 inline constexpr Tunable vr_amb_motes_ash_life{"vr_amb_motes_ash_life", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_motes_distance{"vr_amb_motes_distance", "700", tunableValue("700")};
 #else
-extern Tunable tunables[3756]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3760]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_amb_ember_lava = tunables[3458];
 inline constexpr Tunable& vr_amb_ember_flames = tunables[3459];
 inline constexpr Tunable& vr_amb_ember_bodies = tunables[3460];

@@ -4095,6 +4095,10 @@ QVR_TUNABLE(vr_drill_hold_wood, "0.4") // drillburn: Seconds the bit is held on 
 QVR_TUNABLE(vr_drill_hold_stone, "0.5") // drillburn: Seconds the bit is held on a spot of stone, brick or rock before it gives.
 QVR_TUNABLE(vr_drill_hold_metal, "0.8") // drillburn: Seconds the bit is held on a spot of metal before it gives.
 QVR_TUNABLE(vr_drill_hold_tolerance, "3") // drillburn: Units the bit may wander on the wall and keep its progress (a shaking hand); past it the spot starts over.
+QVR_TUNABLE(vr_drill_pit_size, "1") // drilldecal: The drill's pit's mark across, over the hole's mouth (twice the bore's radius): whole (1), it is as wide as the hole that takes its place (drillfloor: 0.7 before, a step of 20 to 36 units as the hole came).
+QVR_TUNABLE(vr_drill_pit_depth, "4") // drilldecal: The pit's depth in units just before the wall gives (a blast's crater: 4).
+QVR_TUNABLE(vr_drill_pit_from, "0.25") // drilldecal: The part of its size and depth the pit has as the bit first bites.
+QVR_TUNABLE(vr_drill_pit_spin, "0.6") // drilldecal: Turns a second of the pit's ragged edge while the bit is held on it.
 QVR_TUNABLE(vr_drill_hold_fx_from, "0.3") // drillburn: The grinding effects' amount (debris, sparks, shake, buzz) as the bit first bites a spot that will give, times the usual.
 QVR_TUNABLE(vr_drill_hold_fx_to, "1.4") // drillburn: ... just before the spot gives.
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.

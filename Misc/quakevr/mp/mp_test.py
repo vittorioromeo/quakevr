@@ -7428,6 +7428,22 @@ def drill(s):
     b.cmd("vr_drill_test remote")
     _, line = b.wait(r"drill_remote: \d+ frames", 20, since, "B's count of A's boring")
     s.note(line.strip())
+    # drillfloor f1: the wall's wear under A's bit (Drilling Wear, each client's own: nothing sent) as B sees it:
+    # pits laid on A's held spots, gone with the holes, the last one where A's own was.
+    places = []
+    for inst, who in ((a, "A"), (b, "B")):
+        since = inst.mark()
+        ok, line = geomod_verdict(s, inst, "vr_drill_test pit", "drill_pit")
+        _, at = inst.wait(r"drill_pit: \d+ frames", 20, since, "%s's pits" % who)
+        s.check("%s: the wall wore under A's bit (pits laid, gone with the holes)" % who, ok, at.strip())
+        m = re.search(r"the last at (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)", at)
+        places.append([float(x) for x in m.groups()] if m else None)
+    far = (sum((p - q) ** 2 for p, q in zip(places[0], places[1])) ** 0.5
+           if places[0] and places[1] else 1e9)
+    # (measured 6.3 apart, straight down the face: where B sees A's copy's bit, not the pit's code. Inside the hole's mouth,
+    # radius 18: the hole takes its place on B too.)
+    s.check("B's last pit inside the mouth of the hole A's own became (within 18 units)", far <= 18.0, "%.1f units apart: A %s, B %s" % (
+        far, places[0], places[1]))
 def light_probe(inst, probe):
     """`vr_brush_bake_world_info` at the world face `probe` (x y z nx ny nz) on `inst` -> (now, compiled) sums."""
     since = inst.mark()
