@@ -8327,3 +8327,49 @@ decided and measured.
   4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
      units out); a chest depth in the carry would need a measure the rigs do not give yet.
   5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
+
+## foeshove2: a held enemy that still stands shoves you off (branch agent/foeshove2, 2026-12-13)
+
+His words (2026-12-13): "enemies who the player is trying to control but hasn't managed to after some time should shove
+away the player and break the connection if they haven't toppled onto the ground. If we could procedurally reuse the
+shove animation keyframes also while they're in the active ragdoll form that'd be great." On recovery: "Recover unless
+they've already toppled to the ground or are in a very steep angle where recovery is not possible."
+
+**What it does** (`vr_foegrab_shoveoff` 1, a cvar and server rule; VR Settings > Gameplay > Holding Enemies > "Held
+Enemies Shove You Off"). An enemy held by a limb as an active ragdoll (Carry::Limb) and still on its feet when the
+hold's time is up (the time the break-free had: `vr_foegrab_raggrab_free` 4 s times its group's Break Free over its
+resistance: a mini boss 1.6 s, an ogre and a death knight 2.4, a knight 3.2, a grunt 4, a zombie 6; hurt ones later)
+winds up (the tell: the Shove pose's wind-up times `vr_foegrab_shove_tell` 1.25: 0.65 s from its start to the push on
+Normal, by the unarmed and difficulty multipliers as the ordinary shove's), then pushes: every hand of every player
+holding it loses it, each holder slides back `vr_foegrab_shove_push` 0.5 m (QC VR_FoeGrab_BreakFree: the body's
+slide of VR_EnemyShove_Push, the shove's sound and haptics; no damage, the view never turns), and it catches itself
+(limbRelease's slip rule with the shove's own lean: back in its animation `vr_foegrab_raggrab_quick` s on, unless it
+leans past the lean it would not have shoved from: then over along its motion).
+- **No shove:** down (its stagger gone over: with the shove on a downed one has no timed break-free any more, it stays
+  held as any knockdown; off, the old break-free standing or down); too steep (leaning past `vr_foegrab_shove_lean`
+  1.3 times the lean it goes over at); yanked hard (its body moving `vr_foegrab_shove_yank` 1.5 times the speed a
+  let-go sends it staggering on at, `vr_foegrab_raggrab_weak` times its group's Recover). Steep or yanked, its time
+  starts again; a yank or a let-go during the wind-up calls the shove off (nothing lands).
+- **The keys on the ragdoll** (vr_foegrab.cpp `shoveOffPose`, box3d `ragdollLimbShove`, vr_ragactive.cpp
+  `staggerArms`' new branch): QC `VR_FoeGrab_ShoveKeys` (new, vr_foegrab_throw.cpp) says the held one's pose kind and
+  its Shove keys' class as VR_AGK_Keys picks it; `agpose::keyAt(kind, class, Shove, times, s)` (read only) gives each
+  hand's change (RPos, LPos) and the torso's yaw and pitch through the act. Each arm's reach goal is a guard before
+  its chest (0.35 of the arm ahead of the shoulder, 0.15 down, 0.1 inward) plus that change, x towards the holder
+  (level, at most 1.2 rad round from its facing), sideways and up no more than 0.3 of the arm (a key's change is from
+  its stance's hand place, not this guard), never past the arm's reach; its upright is turned by the keys' torso. A
+  key that moves only the right hand (the off hand on its gun) moves the left as the right.
+- **Which kinds have keys:** armed humanoids (`.vr_ag`): grunt, enforcer, knight, death knight, AD's death guard and
+  crossbow knight, as a map spawns them. **A push made from their own arms** (shares of the arm: back 0.3, out 0.62,
+  torso -5 / 12 / 4 degrees): zombie, mummy, ogre, mini boss, and the plain grunt and knight of `vr_test_spawn`.
+- **Two players:** the push takes it from every player whose hand holds its ragdoll, limb grab or not; each is pushed.
+- **Said plainly.** (1) In the mock's rigid hand a grunt never stands still: it sways at 1 to 1.5 m/s, leans 16 to
+  34 degrees of its 21 and goes over by itself in 1.2 to 2.7 s, with the shove off too (raggrab_test `shoveoff`:
+  origin/next's behaviour): its `shove` case runs with both gates wide open and its time at 1 s. Whether a grunt in
+  his real hand stands still enough to shove at the defaults is not known: `vr_foegrab_shove_yank` and
+  `vr_foegrab_shove_lean` are the two numbers to turn. (2) The mock's 0.7 m pull moves an enforcer's body at 0.4 m/s
+  at most, under the yank's 1.7: `shoveyank` shows the rule with the speed at a fifth. (3) A zombie gives way held or
+  not (its Balance under the give-way's), so it is down before its time and never shoves. (4) Armed kinds read 17
+  to 24 degrees of lean standing held (their stance), which is why "too steep" is 1.3 times the limit, not under it.
+  (5) No strip of pictures (s0's picture script is gone and none was written): the shove was judged by its log only,
+  not looked at. (6) No tell sound: the wind-up is seen, not heard.
+- **Tests:** raggrab_test.py 50 passed, 0 failed before the merge but for the two AD knights' cases, fixed since (their class is monster_knight; the crossbow knight with the gates open, as the grunt); after merging origin/next 02c6eace86 its shove cases and four old ones 20 passed, 0 failed: `shove` (grunt, enforcer, death knight, death guard, crossbow knight by their keys; the plain knight, mummy, ogre, mini boss by their own arms; each: the tell 0.65 s, pushed 16 units, slid 14.7, not fallen, back in its animation, no hand holds it; the zombie down before its time), `shovetopple` (a grunt pulled over and held on: no shove, no break-free, still held), `shovesteep`, `shoveyank`, `shoveletgo`, `shovesave` (saved and loaded in the wind-up: nothing lands after the load, it stands, no hand holds it), `shoveoff` (the old break-free at 1.5 s). judo_test 16 passed, 0 failed (before the merge). stagger_test 79 passed, 1 failed (`regrip` stagger_enforcer, 6.9 units: origin/next's own, foeshove s0). **Not proven: held by two players.** mp_test.py foehold 11 passed, 2 failed, twice: its own knight case (the knight had walked 25 cm off B's hand by the grip: "no living enemy within 8.0 cm of its fist", the flake its comment names, no grab made) and a two-holder case added here whose enforcer was not taken either; that case is set aside (scratch/foeshove2_mp_test_twoholders.py), mp_test.py is as origin/next's. Not run: relcheck, ragimpact, vrragtriggers, the seat suites.
