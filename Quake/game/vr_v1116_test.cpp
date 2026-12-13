@@ -171,6 +171,21 @@ Ent VR_V16_Knight (Ent p)
 	return false;
 }
 
+// (seatfails) The chainsaw test's player is in god mode while it runs (below); whether he was before it began, and
+// the flag put back as it was at the test's end (it was left on: every later test in the same game, and the author
+// trying it from the Debug menu, played on unhurt).
+// game state: a running test's (vr_v1116_test 1), not saved
+bool v16SawGodBefore = false;
+
+void VR_V16_SawGodBack (Ent p)
+{
+	QCPP_VM ();
+	if (!v16SawGodBefore)
+	{
+		E (p)->flags = (float)((int)E (p)->flags & ~64); // (FL_GODMODE)
+	}
+}
+
 // vr_v1116_test.qc:58
 void VR_V16_Saw (Ent p)
 {
@@ -187,6 +202,10 @@ void VR_V16_Saw (Ent p)
 	{
 		// (watercrash) the player can't die: the grunt hunts him with its chainsaw, and killed him in about half the
 		// runs (the death menu then stops the clock: the test stalled after its gib case, no verdict)
+		if (G->vr_v16_case == 0.0f)
+		{
+			v16SawGodBefore = ((int)E (p)->flags & 64) != 0; // (seatfails: put back at the test's end)
+		}
 		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_GODMODE)
 		// vr_v16_g = VR_V16_Knight(p);
 		G->vr_v16_g = qc::VR_V16_Knight (p);
@@ -317,6 +336,7 @@ void VR_V16_Saw (Ent p)
 	}
 	// localcmd("vr_snd_loops end sawloops\n");
 	bi::localcmd (qstr::vr_snd_loops_end_sawloops_nl);
+	VR_V16_SawGodBack (p); // (seatfails)
 	// vr_v16_on = 0;
 	G->vr_v16_on = 0.0f;
 	// cvar_set("vr_v1116_test", "0");
@@ -438,6 +458,7 @@ void VR_V1116Test_Frame ()
 		if (G->vr_v16_on == 1.0f)
 		{
 			ternary = qstr::echo_sawloops_fail_timed_out_nl.id ();
+			VR_V16_SawGodBack (Ent (p)); // (seatfails)
 		}
 		else
 		{

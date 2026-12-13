@@ -101,7 +101,7 @@ struct Snapshot
     bool           posesEntry{false}; // ... the whole of vr_agrunt_poses (a Pickup override made or removed, its Reset)
     za::String     posesText;
     bool           setEntry{false}; // ... every key, grip and stretch (a named snapshot restored: rigqol)
-    za::String     gripsText, stretchText;
+    za::String     gripsText, stretchText, offGripText; // (offGripText: riggrip, vr_agrunt_offgrips)
     // The aim target's place (studio-session state, never in a file): its place before
     bool      aimEntry{false};
     glm::vec3 aimAt{0.f};
@@ -532,6 +532,21 @@ void                qolNote(const posestudio::Note& n);                    // ..
 [[nodiscard]] float qolFov(float basefov);
 // Weapons kind `kind` (the spawn list's row) holds in class `klass`: false when it has none (the fists: code -1).
 bool weaponsForClass(int kind, int klass, int& code, int& code2);
+
+// riggrip (vr_rigstudio_aimline.cpp; vr_agoffgrip.hpp): the subject's right weapon's two-handed hotspots as drawn now
+// (world; a Cup's: the handle), the one its off hand holds in the Data window's pose (1..; 1 is Auto's), the weapon's
+// pick (0 Auto) and the pose's own (posed), a pick the weapon no longer has (missing: Auto used).
+struct GripSpots
+{
+    int       count{0}, slot{-1}, inEffect{1}, pick{0}, posePick{0};
+    bool      posed{false}, missing{false}, drawn{false};
+    glm::vec3 at[4]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}};
+    int       type[4]{0, 0, 0, 0};
+};
+[[nodiscard]] GripSpots gripSpots();
+// The pick made (one undo step): `own` false the weapon's (0 Auto), true the pose's own (-1: none again).
+void gripPick(int nth, bool own);
+void gripFrame(); // once a frame the subject is noted: the studios' key space told (agoffgrip::setStudio), the test
 void qolPickClass(int klass); // the Pose Studio Data's Class: the subject given its most common weapon
 void qolPickKind(int kind);   // ... its Kind: the subject made that kind
 void qolClose();

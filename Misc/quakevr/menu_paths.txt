@@ -2473,6 +2473,7 @@ vr_gunfx_ozone|1|Weapon Effects|Lightning Ozone Haze|Advanced Settings > Weapons
 vr_gunfx_enemies|1|Weapon Effects|Enemies' Gunfire Particles|Advanced Settings > Weapons > Weapon Effects > Enemies' Gunfire Particles
 vr_drill_fx|1|Weapon Effects|Drill Grinding Effects|Advanced Settings > Weapons > Weapon Effects > Drill Grinding Effects
 vr_drill_hold_time|1|Weapon Effects|Drilling Time|Advanced Settings > Weapons > Weapon Effects > Drilling Time
+vr_drill_pit|1|Weapon Effects|Drilling Wear|Advanced Settings > Weapons > Weapon Effects > Drilling Wear
 vr_drill_shake_flat|1|Weapon Effects|Drill View Shake (Flat)|Advanced Settings > Weapons > Weapon Effects > Drill View Shake (Flat)
 vr_tracers|1|Weapon Effects|Bullet Tracers|Advanced Settings > Weapons > Weapon Effects > Bullet Tracers
 vr_tracers_enemies|1|Weapon Effects|Enemies' Tracers|Advanced Settings > Weapons > Weapon Effects > Enemies' Tracers
@@ -6564,6 +6565,10 @@ vr_drill_hold_wood|2|Tunables|Hold: Wood|Advanced Settings > Debug > Tunables > 
 vr_drill_hold_stone|2|Tunables|Hold: Stone|Advanced Settings > Debug > Tunables > Hold: Stone
 vr_drill_hold_metal|2|Tunables|Hold: Metal|Advanced Settings > Debug > Tunables > Hold: Metal
 vr_drill_hold_tolerance|2|Tunables|Hold: Wander|Advanced Settings > Debug > Tunables > Hold: Wander
+vr_drill_pit_size|2|Tunables|Pit: Size|Advanced Settings > Debug > Tunables > Pit: Size
+vr_drill_pit_depth|2|Tunables|Pit: Depth|Advanced Settings > Debug > Tunables > Pit: Depth
+vr_drill_pit_from|2|Tunables|Pit: First Bite|Advanced Settings > Debug > Tunables > Pit: First Bite
+vr_drill_pit_spin|2|Tunables|Pit: Turns a Second|Advanced Settings > Debug > Tunables > Pit: Turns a Second
 vr_drill_hold_fx_from|2|Tunables|Hold: Effects at First|Advanced Settings > Debug > Tunables > Hold: Effects at First
 vr_drill_hold_fx_to|2|Tunables|Hold: Effects at the End|Advanced Settings > Debug > Tunables > Hold: Effects at the End
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
@@ -7678,6 +7683,7 @@ vr_permdecal_show|2|Debug - Tools|Show Permanent Decal Pages|Advanced Settings >
 |2|Debug - Tools|Decal Stress: Stacked Pools|Advanced Settings > Debug > Tools > Decal Stress: Stacked Pools
 |2|Debug - Tools|Carved Marks|Advanced Settings > Debug > Tools > Carved Marks
 |2|Debug - Tools|Carved Marks: 192|Advanced Settings > Debug > Tools > Carved Marks: 192
+|2|Debug - Tools|Drill Pits|Advanced Settings > Debug > Tools > Drill Pits
 |2|Debug - Tools|Melee Marks|Advanced Settings > Debug > Tools > Melee Marks
 |2|Debug - Tools|Melee Marks: 128|Advanced Settings > Debug > Tools > Melee Marks: 128
 |2|Debug - Tools|Carved Marks: Look Grazing|Advanced Settings > Debug > Tools > Carved Marks: Look Grazing
@@ -7867,6 +7873,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Settings > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
 |2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Settings > Debug > Tests > Rig Studio: Posing Helpers Test
 |2|Debug - Tests|Rig Studio: Scan and Compare Humanoids Gone Test|Advanced Settings > Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test
+|2|Debug - Tests|Rig Studio: Off-Hand Grip Test|Advanced Settings > Debug > Tests > Rig Studio: Off-Hand Grip Test
 |2|Debug - Tests|Rig Studio: Copy Pose Test|Advanced Settings > Debug > Tests > Rig Studio: Copy Pose Test
 |2|Debug - Tests|Rig Studio: Problems Triage and Auto-Fix Test|Advanced Settings > Debug > Tests > Rig Studio: Problems Triage and Auto-Fix Test
 |2|Debug - Tests|Armed Humanoids: Sword, Axe, Hammer Keys Test|Advanced Settings > Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test

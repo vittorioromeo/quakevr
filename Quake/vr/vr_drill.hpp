@@ -110,6 +110,10 @@ struct Stats
     int   sweepFrames{0}, sweepAt{0};
 };
 [[nodiscard]] Stats& stats();
+// vr_drill_test through: what the bit on the test's line did, a line each change (what it rests on, the contact,
+// the hold, the carve under way), said now (`say`) and forgotten. (vr_debug_chainsaw 2 says any drill's as it
+// happens.)
+void whyDump(bool say);
 // The game's: a drill's bit cut a thing (`hurt` its damage; it bled; it bound the bit).
 void noteGrind(float hurt, bool bled, bool bound);
 
