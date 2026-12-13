@@ -3972,13 +3972,18 @@ namespace
 {
 
 // ---- vr_agrunt_pose_split_test (rigsplit; Debug > Tests: "Armed Humanoids: Sword, Axe, Hammer Keys Test") ----
-// On the keys in effect (his: exec a copy of his vr_agrunt_poses, _grips, _ik_stretch first): Sword, Axe and Hammer read
-// what one-handed Melee read before the split, for every kind, pose and phase: the key the game adds (engineKey; the
-// Melee code's is the old lookup, untouched), the keys' times and blends, the Pickup and Cast overrides, the IK
-// stretch, the poses listed. Then the edits: a Ready key kept as it reads moves nothing; one part edited leaves the
-// rest where it was (within the keys' rounding) and the other classes alone; a class's Ready copied to another class is
-// the same drawn hand and blade; an old Melee key still moves all three; the Melee stretch survives a write. The
-// keys and the stretch are put back as they were. Ends `agpose_split: N passed, M failed`.
+// On the keys in effect (his: exec a copy of his vr_agrunt_poses, _grips, _ik_stretch first), for every kind, pose and
+// phase: a Sword, Axe or Hammer code with no key of its own reads what one-handed Melee read before the split (the key
+// the game adds, engineKey: the Melee code's is the old lookup, untouched; the keys' times and blends), and one with a
+// key of its own (his shipped Sword and Axe rows since 6341bae26d, a kind's followed rows fitted, an archived key) is
+// drawn as that row says: get() gives the row's floats, the game's key is the row with the guard off (its Ready), and
+// the codes that own a key are exactly those with a row (counted from the shipped table and the archive, not asked of
+// hasOwnKey). The Pickup and Cast overrides, the IK stretch, the poses listed. Then the edits: a Ready key kept as it
+// reads moves nothing and archives nothing; one part edited leaves the rest where it was (within the keys' rounding)
+// and the other classes alone; a class's Ready copied to another class is the same drawn hand and blade; Reset is the
+// key as it was; an old Melee key still moves every class that has no key of its own for it, and none that has; the
+// Melee stretch survives a write. The keys and the stretch are put back as they were. Ends
+// `agpose_split: N passed, M failed`.
 [[nodiscard]] bool sameFloats(const agpose::Key& a, const agpose::Key& b)
 {
     for (int i = 0; i < agpose::NumParts; i++)
@@ -4013,6 +4018,20 @@ struct DrawnReady
     return glm::length(turnVec(a * glm::inverse(b)));
 }
 
+// Whether one-handed class code `c` has a row of its own, counted from the tables themselves: an archived key of that
+// code, a shipped row of it, or (a kind that ships another's rows, the Dazzle Shield aside) a row of the followed kind.
+[[nodiscard]] bool splitHasRow(int c)
+{
+    if (archived(c) || shippedRowOf(c) >= 0)
+    {
+        return true;
+    }
+    const int kind = agpose::kindOf(c);
+    const int from = agpose::shippedKind(kind);
+    return from != kind && agpose::poseOf(c) != agpose::Dazzle &&
+           splitHasRow(from * agpose::kindStride + agpose::withinKind(c));
+}
+
 void splitTest_f()
 {
     const char*      name = "agpose_split";
@@ -4020,7 +4039,7 @@ void splitTest_f()
     const za::String savedPoses{vr_agrunt_poses.string};
     const za::String savedStretch{vr_agrunt_ik_stretch.string};
     agpose::clearPreview();
-    int codes = 0, nonZero = 0, archivedMelee = 0;
+    int codes = 0, nonZero = 0, archivedMelee = 0, ownTotal = 0;
     agposeParse();
     for (const Entry& e : agposeState.over)
     {
@@ -4030,25 +4049,57 @@ void splitTest_f()
     {
         for (int klass = agpose::Sword; klass <= agpose::Hammer; klass++)
         {
-            int badKey = 0, badTime = 0, badBlend = 0, own = 0;
+            int badKey = 0, badTime = 0, badBlend = 0, own = 0, badOwn = 0, badRow = 0;
             for (int pose = 0; pose < agpose::NumPoses; pose++)
             {
-                const int phases = agpose::isStrike(pose) ? agpose::maxStrikeKeys : agpose::numPhases;
+                const int phases   = agpose::isStrike(pose) ? agpose::maxStrikeKeys : agpose::numPhases;
+                bool      ownTimes = false; // (a key of its own placed elsewhere in the strike than the Melee key)
                 for (int ph = 0; ph < phases; ph++)
                 {
                     const int n = agpose::code(kind, klass, pose, ph), m = agpose::code(kind, agpose::Melee, pose, ph);
                     agpose::Key kn, km;
                     const bool  hn = agpose::engineKey(n, kn), hm = agpose::engineKey(m, km);
-                    badKey += hn != hm || !sameFloats(kn, km) ? 1 : 0;
-                    own += agpose::hasOwnKey(n) && agpose::editTarget(n) == n ? 1 : 0;
+                    const bool  itsOwn = agpose::hasOwnKey(n) && agpose::editTarget(n) == n;
+                    badOwn += itsOwn != (agpose::editTarget(n) == n && splitHasRow(n)) ? 1 : 0;
                     codes++;
                     nonZero += hm && !same(m, km, agpose::Key{}) ? 1 : 0;
-                    if (agpose::isStrike(pose))
+                    if (!itsOwn)
                     {
-                        badTime += agpose::hasKey(n) != agpose::hasKey(m) || agpose::keyPlace(n) != agpose::keyPlace(m)
-                                       ? 1
-                                       : 0;
+                        // (no key of its own: the Melee key, bit for bit, and its place in the strike)
+                        badKey += hn != hm || !sameFloats(kn, km) ? 1 : 0;
+                        if (agpose::isStrike(pose))
+                        {
+                            badTime += agpose::hasKey(n) != agpose::hasKey(m) || agpose::keyPlace(n) != agpose::keyPlace(m)
+                                           ? 1
+                                           : 0;
+                        }
+                        continue;
                     }
+                    // (a key of its own: drawn as its row says; the game's key is the row, its Ready with the guard off)
+                    own++;
+                    ownTimes = ownTimes ||
+                               (agpose::isStrike(pose) &&
+                                (agpose::hasKey(n) != agpose::hasKey(m) || agpose::keyPlace(n) != agpose::keyPlace(m)));
+                    agpose::Key row, drawn;
+                    const bool  hasRow = archivedKey(n, row) || shippedOf(n, row);
+                    (void)agpose::get(n, drawn);
+                    bool asRow = hasRow && hn && sameFloats(drawn, row);
+                    if (agpose::hasGuardFold(n))
+                    {
+                        const GuardDelta d    = guardDelta(n);
+                        agpose::Key      rest = kn;
+                        rest.v[agpose::RPos]  = row.v[agpose::RPos];
+                        rest.v[agpose::RTurn] = row.v[agpose::RTurn];
+                        asRow = asRow && glm::length(d.at + kn.v[agpose::RPos] - row.v[agpose::RPos]) < 0.001f &&
+                                degreesApart(turnQuat(kn.v[agpose::RTurn]) * d.turn, turnQuat(row.v[agpose::RTurn])) < 0.01f &&
+                                sameFloats(rest, row);
+                    }
+                    else
+                    {
+                        asRow = asRow && sameFloats(kn, row);
+                    }
+                    badRow += asRow ? 0 : 1;
+                    badTime += agpose::isStrike(pose) && !agpose::hasKey(n) ? 1 : 0;
                 }
                 if (agpose::isStrike(pose))
                 {
@@ -4064,7 +4115,13 @@ void splitTest_f()
                         const float            s  = static_cast<float>(i) * 0.025f;
                         const agpose::ActBlend bn = agpose::actBlend(kind, klass, pose, a, s);
                         const agpose::ActBlend bm = agpose::actBlend(kind, agpose::Melee, pose, a, s);
-                        badBlend += bn.a != bm.a || bn.b != bm.b || bn.f != bm.f ? 1 : 0;
+                        // (keys of its own left at the Melee keys' times blend as they did; timed by themselves, only
+                        // a blend of two of its keys is asked)
+                        badBlend += !ownTimes ? (bn.a != bm.a || bn.b != bm.b || bn.f != bm.f ? 1 : 0)
+                                              : (bn.a < -1 || bn.b < -1 || bn.a >= phases || bn.b >= phases ||
+                                                         !(bn.f >= 0.f && bn.f <= 1.f)
+                                                     ? 1
+                                                     : 0);
                     }
                 }
             }
@@ -4080,17 +4137,21 @@ void splitTest_f()
             {
                 poses = pn[i] == pm[i];
             }
-            t.check(badKey == 0 && badTime == 0 && badBlend == 0 && own == 0 && over && poses &&
+            ownTotal += own;
+            t.check(badKey == 0 && badTime == 0 && badBlend == 0 && badOwn == 0 && badRow == 0 && over && poses &&
                         agpose::stretch(kind, klass) == agpose::stretch(kind, agpose::Melee),
                     name,
-                    va("%s, %s: reads what One-Handed Melee read (%d keys, %d times, %d blends differ; %d keys of its own; "
-                       "overrides %s, poses %s, stretch %g against %g)",
+                    va("%s, %s: reads what One-Handed Melee read where it has no key of its own (%d keys, %d times, %d blends "
+                       "differ); its %d own keys are the codes with a row (%d are not) and drawn as the rows say (%d are "
+                       "not); overrides %s, poses %s, stretch %g against %g",
                        agpose::kindTitle(kind),
                        agpose::classTitle(klass),
                        badKey,
                        badTime,
                        badBlend,
                        own,
+                       badOwn,
+                       badRow,
                        over ? "same" : "DIFFER",
                        poses ? "same" : "DIFFER",
                        static_cast<double>(agpose::stretch(kind, klass)),
@@ -4098,11 +4159,12 @@ void splitTest_f()
         }
     }
     Con_Printf(
-        "%s: %d codes compared (6 kinds x Sword, Axe, Hammer x every pose and phase), %d with a key, %d archived "
-        "One-Handed Melee keys in play\n",
+        "%s: %d codes compared (6 kinds x Sword, Axe, Hammer x every pose and phase), %d with a key, %d of them a key of "
+        "the class's own, %d archived One-Handed Melee keys in play\n",
         name,
         codes,
         nonZero,
+        ownTotal,
         archivedMelee);
     // The edits, on every kind's three classes
     for (int kind = 0; kind < agpose::numKinds; kind++)
@@ -4117,13 +4179,19 @@ void splitTest_f()
         (void)agpose::engineKey(melee, rawMelee0);
         (void)agpose::engineKey(sword, rawSword0);
         const DrawnReady before = drawnReady(sword);
-        // (kept as it reads: equal to what it falls back on, so no key of its own, nothing moved)
+        const bool       owned = agpose::hasOwnKey(sword), ownedHammer = agpose::hasOwnKey(hammer);
+        agposeParse();
+        const auto entries = agposeState.over.size();
+        // (kept as it reads: equal to what it is without the edit, so nothing archived, nothing moved)
         agpose::set(sword, agpose::value(sword));
         agpose::Key raw;
         (void)agpose::engineKey(sword, raw);
-        t.check(!agpose::hasOwnKey(sword) && sameFloats(raw, rawSword0),
+        t.check(agpose::hasOwnKey(sword) == owned && sameFloats(raw, rawSword0) &&
+                    (agposeParse(), agposeState.over.size()) == entries,
                 name,
-                va("%s: the Sword's Ready kept as it reads: no key of its own, the same floats", agpose::kindTitle(kind)));
+                va("%s: the Sword's Ready kept as it reads: %s as before, nothing archived, the same floats",
+                   agpose::kindTitle(kind),
+                   owned ? "its own key" : "no key of its own"));
         // (one part edited: the off hand's place; the right hand and the blade stay within the keys' rounding)
         agpose::Key vis = agpose::value(sword);
         vis.v[agpose::LPos].x += 1.f;
@@ -4153,34 +4221,57 @@ void splitTest_f()
                    agpose::kindTitle(kind),
                    static_cast<double>(glm::length(hs.at - after.at)),
                    static_cast<double>(degreesApart(hs.blade, after.blade))));
-        // (reset: back on the Melee key, the same floats)
+        // (reset: the key each had before the edits (the shipped one, else the Melee key), the same floats)
         agpose::resetPose(kind, agpose::Sword, agpose::Aim);
         agpose::resetPose(kind, agpose::Hammer, agpose::Aim);
         (void)agpose::engineKey(sword, raw);
         (void)agpose::engineKey(hammer, h2);
-        t.check(!agpose::hasOwnKey(sword) && sameFloats(raw, rawSword0) && sameFloats(h2, rawHammer0),
+        t.check(agpose::hasOwnKey(sword) == owned && agpose::hasOwnKey(hammer) == ownedHammer &&
+                    sameFloats(raw, rawSword0) && sameFloats(h2, rawHammer0),
                 name,
-                va("%s: Reset: the Sword and the Hammer back on the old key, the same floats", agpose::kindTitle(kind)));
-        // (an old Melee key edited, as an old snapshot loads one: all three follow; then an Axe key of its own)
-        const int   mRun = agpose::code(kind, agpose::Melee, agpose::Run, 0);
-        agpose::Key run  = agpose::value(mRun);
+                va("%s: Reset: the Sword and the Hammer back on the key they had (the Sword's %s), the same floats",
+                   agpose::kindTitle(kind),
+                   owned ? "own shipped key" : "the old Melee key"));
+        // (an old Melee key edited, as an old snapshot loads one: every class with no Run key of its own follows, one
+        // with its own stays; then an Axe key of its own moves only the Axe)
+        const int   mRun   = agpose::code(kind, agpose::Melee, agpose::Run, 0);
+        const int   runs[] = {agpose::code(kind, agpose::Sword, agpose::Run, 0),
+                              agpose::code(kind, agpose::Axe, agpose::Run, 0),
+                              agpose::code(kind, agpose::Hammer, agpose::Run, 0)};
+        agpose::Key was[3];
+        bool        ownRun[3];
+        for (int i = 0; i < 3; i++)
+        {
+            ownRun[i] = agpose::hasOwnKey(runs[i]);
+            (void)agpose::engineKey(runs[i], was[i]);
+        }
+        agpose::Key run = agpose::value(mRun);
         run.v[agpose::RPos].z += 2.f;
         agpose::set(mRun, run);
-        agpose::Key r0, r1, r2, rm;
+        agpose::Key rm, now[3];
         (void)agpose::engineKey(mRun, rm);
-        (void)agpose::engineKey(agpose::code(kind, agpose::Sword, agpose::Run, 0), r0);
-        (void)agpose::engineKey(agpose::code(kind, agpose::Axe, agpose::Run, 0), r1);
-        (void)agpose::engineKey(agpose::code(kind, agpose::Hammer, agpose::Run, 0), r2);
-        const bool  follow = sameFloats(r0, rm) && sameFloats(r1, rm) && sameFloats(r2, rm);
-        agpose::Key axeRun = agpose::value(agpose::code(kind, agpose::Axe, agpose::Run, 0));
+        bool follow   = true;
+        int  followed = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            (void)agpose::engineKey(runs[i], now[i]);
+            follow = follow && sameFloats(now[i], ownRun[i] ? was[i] : rm);
+            followed += ownRun[i] ? 0 : 1;
+        }
+        agpose::Key axeRun = agpose::value(runs[1]);
         axeRun.v[agpose::RPos].y -= 3.f;
-        agpose::set(agpose::code(kind, agpose::Axe, agpose::Run, 0), axeRun);
-        (void)agpose::engineKey(agpose::code(kind, agpose::Sword, agpose::Run, 0), r0);
-        (void)agpose::engineKey(agpose::code(kind, agpose::Axe, agpose::Run, 0), r1);
-        t.check(follow && sameFloats(r0, rm) && za::abs(r1.v[agpose::RPos].y - rm.v[agpose::RPos].y + 3.f) < 0.006f,
+        agpose::set(runs[1], axeRun);
+        agpose::Key r0, r1, r2;
+        (void)agpose::engineKey(runs[0], r0);
+        (void)agpose::engineKey(runs[1], r1);
+        (void)agpose::engineKey(runs[2], r2);
+        t.check(follow && sameFloats(r0, now[0]) && sameFloats(r2, now[2]) && agpose::hasOwnKey(runs[1]) &&
+                    za::abs(r1.v[agpose::RPos].y - now[1].v[agpose::RPos].y + 3.f) < 0.006f,
                 name,
-                va("%s: an old One-Handed Melee Run key moves all three; an Axe key of its own then only the Axe",
-                   agpose::kindTitle(kind)));
+                va("%s: an old One-Handed Melee Run key moves the %d classes with no Run key of their own and no other; an "
+                   "Axe key of its own then only the Axe",
+                   agpose::kindTitle(kind),
+                   followed));
         Cvar_SetQuick(&vr_agrunt_poses, savedPoses.cStr());
     }
     // The IK stretch: an old Melee row read by all three and kept by a write; a class's own

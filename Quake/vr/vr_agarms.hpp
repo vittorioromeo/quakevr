@@ -126,12 +126,18 @@ struct Placed
     float grip2Reach{0.f}; // (rigauto1b: the off hand's try on its second grip: its reach, a share of its arm, and its
     float grip2Bend{0.f};  // ... wrist's bend, degrees; what takes or lets go the grip; 0 none tried)
     bool  grip2Easing{false}; // (rigauto1b: ... held or let go other than it would be now: in its dwell or its ease)
-    float pushed[2]{0.f, 0.f};
-    float wrist[2]{0.f, 0.f};
-    float poleOff[2]{0.f, 0.f};
-    int   poleWhy[2]{0, 0};
-    int   skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
-                              // elbow kept, 2 the retry's taken)
+    bool  grip2Fresh{false};  // (rigsolve: ... the try would take the grip anew: within its limits with none of the
+                              // slack a grip already held is kept by; held2 and not this: held by that slack alone)
+    // (rigsolve: the off hand's grip frame as asked on its second grip: the hotspot and the pose keys' offset, before
+    // the slide back along the gun; `hand[1]` is there unless something held it off. Off: no second grip tried)
+    bool           grip2GoalOn{false};
+    rigpose::Rigid grip2Goal;
+    float          pushed[2]{0.f, 0.f};
+    float          wrist[2]{0.f, 0.f};
+    float          poleOff[2]{0.f, 0.f};
+    int            poleWhy[2]{0, 0};
+    int skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
+                            // elbow kept, 2 the retry's taken)
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
     // are laid on these within its limits: vr_rig2_game.cpp).
@@ -300,5 +306,8 @@ void hashMessage(const void* bytes, int n);
 inline constexpr int stateBytes = 1024;
 int                  saveState(int ent, unsigned char* out);
 void                 loadState(int ent, const unsigned char* in, int len);
+// The studios (rigsolve): `ent`'s second grip, held only by a held grip's slack (Placed::held2 and not grip2Fresh), let
+// go: a key shown and judged as a hand arriving at it holds it, whatever pose it was shown after.
+void secondLetGoSlack(int ent);
 
 } // namespace qvr::agarms
