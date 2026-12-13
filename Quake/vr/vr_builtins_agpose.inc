@@ -1324,7 +1324,8 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     const AgV   right  = agCross(fwR, upR);
     if (k > 0 && kickAt > 0)
     {
-        const float kk = k * k * (agClass(p->v.weapon) == VR_AG_CLASS_EXPLOSIVE ? 1.5f : 1.f);
+        const float kk = agpose::shotKick(static_cast<int>(p->v.weapon), k) *
+                         (agClass(p->v.weapon) == VR_AG_CLASS_EXPLOSIVE ? 1.5f : 1.f);
         gR             = gR - fwR * (3.f * kk) + AgV{0.f, 0.f, 1.f} * kk;
         fwR            = agRotate(fwR, right, 12.f * kk);
         upR            = agRotate(upR, right, 12.f * kk);
@@ -1373,7 +1374,7 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
         if (kl > 0 && AF(pL, vr_ag_kick_at) > 0)
         {
             const AgV   rightL = agCross(fwL, upL);
-            const float kkl    = kl * kl;
+            const float kkl    = agpose::shotKick(static_cast<int>(pL->v.weapon), kl);
             gL                 = gL - fwL * (3.f * kkl) + AgV{0.f, 0.f, 1.f} * kkl;
             fwL                = agRotate(fwL, rightL, 12.f * kkl);
             upL                = agRotate(upL, rightL, 12.f * kkl);

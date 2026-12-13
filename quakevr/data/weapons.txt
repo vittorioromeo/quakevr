@@ -628,8 +628,8 @@ weapon 1
     // nailgun, the super nailgun's on the lava one). In cm, degrees and seconds from the peak since vr_wofs_version 74 (the
     // multipliers of before at Weapon Effects' 1.5 cm and 4 degrees, converted: archive/ROUND23.md, "Recoil in cm, degrees and
     // seconds").
-    fx_kick_cm "10"
-    fx_rise_deg "12" // his value of 2026-10-31, vr_wofs_fx_rise_deg_02 (was 12.08)
+    fx_kick_cm "11"
+    fx_rise_deg "13.2"
     fx_return_s "0.315"
     w_heft "0" // shotgun
     // His blade shapes (Edit Blade Shape; his config of 2026-10-24, vr_wofs_version 59: vr_weapons.cpp takeBladeShapes59).
@@ -1483,8 +1483,8 @@ weapon 9
     w_damp "0.6"
     w_sag "1.25"
     w_roll "1.5"
-    fx_kick_cm "2.66782"
-    fx_rise_deg "3.91388"
+    fx_kick_cm "3.2"
+    fx_rise_deg "4.7"
     w_heft "1" // laser cannon
     // Their one-handed kick (times vr_heavy_recoil_kick, by Heft): the laser cannon's rapid fire half (its kicks add up), the
     // rocket launcher's and the Widowmaker's big single shots more.
@@ -2319,8 +2319,8 @@ weapon 22
     w_mass "6"
     w_com "25"
     w_len "70"
-    fx_kick_cm "2.25"
-    fx_rise_deg "3.75"
+    fx_kick_cm "2.7"
+    fx_rise_deg "4.5"
     fx_flash "1"
     w_heft "0" // enforcer's rifle
     fx_punch "0.640513"
@@ -3274,8 +3274,8 @@ weapon 32
     w_mass "10.65"
     w_com "36"
     w_len "70"
-    fx_kick_cm "5.4"
-    fx_rise_deg "9"
+    fx_kick_cm "6.75"
+    fx_rise_deg "11.25"
     fx_return_s "0.29"
     fx_flash "0"
     stock_pitch "10"
@@ -5655,8 +5655,8 @@ weapon 58
     w_mass "5"
     w_com "35"
     w_len "80"
-    fx_kick_cm "4.5"
-    fx_rise_deg "7.5"
+    fx_kick_cm "5"
+    fx_rise_deg "8.3"
     fx_return_s "0.085"
     fx_flash "1"
     fx_tr_chance "3"

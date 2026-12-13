@@ -3,12 +3,13 @@ class, yours and the monsters': each shot makes the effects its class should (th
 weapons none.
 
     python Misc/quakevr/gunfx_test.py <agent> [--kit C:/OHWorkspace/qvr-kit] [--only player|armed|grunt|enforcer|wisps|tube|impactsnd|slots]
-    python Misc/quakevr/gunfx_test.py <agent> [--kit C:/OHWorkspace/qvr-kit] [--only player|armed|grunt|enforcer|wisps|tube|slots]
+    python Misc/quakevr/gunfx_test.py <agent> [--kit C:/OHWorkspace/qvr-kit] [--only player|armed|ad|grunt|enforcer|wisps|tube|slots]
 
 Runs (the kit's run.sh, fast mode, vr_debug_gunfx 1 printing each shot's "gunfx shot who ... wid ... sparks ..."):
 - player: every weapon id in turn into the main hand (impulse 149, vr_test_give_wid), a trigger pull each; ends on
   its "gunfxtest end" echo;
 - armed: vr_agrunt_test 1 (an armed grunt with every weapon in turn, hunting you); ends on "agtest: every weapon";
+- ad (opt-in): the AD plasma rifles and Defender in your hand and an armed grunt's;
 - grunt, enforcer: one of each (vr_test_spawn 0, 8) hunting you; ends on its first shot's line;
 - wisps: the muzzle wisps (vr_muzzlewisps.cpp) of the shotguns, nailguns, revolver, thunderbolt, none of the rocket
   launcher's;
@@ -42,7 +43,7 @@ ROCKETS = {10, 20}
 FLARE = {30}
 ENERGY = {11, 12, 16, 22, 25}
 EXCLUDED = {1, 2, 3, 13, 14, 17, 18, 19, 24, 26, 27, 28}
-AD = set(range(20, 29))         # the AD guns: your hands' own burst (vr_weaponfx adGunBurst) makes their sparks
+AD = set(range(20, 29))         # your hands also get the AD guns' own burst (vr_weaponfx adGunBurst)
 GUNS = SHOTGUNS | SUPER | REVOLVER | NAILS | LAUNCHERS | ROCKETS | FLARE | ENERGY
 
 # Your weapons fired (the melee weapons left out: a trigger pull fires nothing).
@@ -105,11 +106,14 @@ def judge(s, who, own_hands):
     total = s["sparks"] + s["smoke"] + s["glow"] + s["arcs"] + s["port"] + s["back"] + s["dust"]
     if w in EXCLUDED or w not in GUNS:
         return total == 0, "nothing"
-    ad_own = own_hands and w in AD  # (their sparks, arcs and backblast: adGunBurst's)
+    ad_own = own_hands and w in AD
     if w in ENERGY:
-        return s["smoke"] == 0 and s["sparks"] == 0 and (ad_own or s["arcs"] > 0), "arcs, no smoke"
+        streaks = w in {12, 16, 22, 25}  # lasers and enemy plasma rifles
+        sparks_ok = s["sparks"] >= 3 if streaks else s["sparks"] == 0
+        ok = s["smoke"] == 0 and sparks_ok and (ad_own or s["arcs"] > 0)
+        return ok, "arcs, no smoke" + (", sparks" if streaks else ", no sparks")
     # (a few sparks at least, every shell and nail gun, however fast it fires: the author's 2026-10-30 note)
-    ok = s["smoke"] > 0 and s["glow"] > 0 and (ad_own or s["sparks"] >= 3)
+    ok = s["smoke"] > 0 and s["glow"] > 0 and ((ad_own and w != 23) or s["sparks"] >= 3)
     if w in ROCKETS:
         ok = ok and s["back"] > 0  # (the AD launcher too now: its exhaust's cone)
         if not own_hands:
@@ -471,6 +475,20 @@ def main():
                 found.append(sh)
         judge_all(found, "player", True, [w for w in PLAYER_WIDS if w in GUNS])
         check(4 in ports, "player shotgun: its casing's port puff (gunfx port)")
+    if a.only == "ad":
+        extra = ["-Games", "-game ad -game quakevr", "-ExtraArgs", "-nomapindex -noaddons"]
+        ad_wids = (22, 23, 25)
+        s = setup + ";notarget;vr_weapon_grip_mode 1;vr_test_give_ad 1;vr_mock_hand main 0.15 1.2 -0.45 70 0 0"
+        for w in ad_wids:
+            s += ";vr_test_give_wid %d;impulse 149;wait12;+attack;wait4;-attack;wait60" % w
+        lines = run(a.kit, a.agent, s + ";echo gunfxtest end", "gunfxtest end", 240, extra=extra)
+        check(any("gunfxtest end" in l for l in lines), "AD player: the run reached its end")
+        judge_all(shots(lines), "player", True, ad_wids)
+        s = ("sv_random_seed 1;vr_campaign_native ad;wait30;map vrtesthall;wait30;vr_debug_gunfx 1;"
+             "vr_agrunt_test 12;vr_waitprint 14000 agtest: test 12 over")
+        lines = run(a.kit, a.agent, s, "agtest: test 12 over", 400, extra=extra)
+        check(any("agtest: test 12 over" in l and "0 failed" in l for l in lines), "AD armed grunts: test 12 passed")
+        judge_all(shots(lines), "enemy", False, ad_wids)
     if a.only in ("", "armed"):
         # (wait: a safety net only, the run ends on its quit line)
         lines = run(a.kit, a.agent, setup + ";vr_agrunt_test 1;wait30000", "agtest: every weapon", 400)
