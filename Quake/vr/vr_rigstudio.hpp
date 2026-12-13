@@ -52,7 +52,11 @@ bool pinned(const entity_t* e, const void* aliashdr, short* pose1, short* pose2,
 
 // relinkSkinned (vr_hitreact.cpp): the subject's arms as solved (its IK targets, grips and weapons, shown).
 [[nodiscard]] bool wantsNotes();
-void               note(const posestudio::Note& n);
+// (rigsolve4) Use grip N's trial (vr_hitreact_skin.cpp, agarms::Targets::trials): the grip offset the pose key held by
+// the studio's humanoid `ent` has on its weapon's (`slot`) two-handed hotspot `nth` (the first: the key's own; another:
+// the one kept for it, zero if none). False: not a humanoid of the studio holding a key.
+bool trialGrip(int ent, int slot, int nth, glm::vec3& pos, glm::vec3& turn);
+void note(const posestudio::Note& n);
 // relinkArms (vr_hitreact.cpp), for the subject drawn on the authored rig (Range of Motion: its model swapped
 // to "<model>#rig2"): where its weapon `prop` in hand `side` (0 right, 1 left) goes (model space, `out`): on that rig's
 // hand (the right on its `weapon` bone, the left on `weapon_l` or `hand_l`), the hand's rest grip frame
