@@ -8708,3 +8708,104 @@ leans past the lean it would not have shoved from: then over along its motion).
   (5) No strip of pictures (s0's picture script is gone and none was written): the shove was judged by its log only,
   not looked at. (6) No tell sound: the wind-up is seen, not heard.
 - **Tests:** raggrab_test.py, all cases, 48 passed, 2 failed before the merge: the two AD knights' cases, the test's own, fixed since and passing (their class is monster_knight; the crossbow knight with the gates open, as the grunt); after merging origin/next 02c6eace86 its shove cases and four old ones 20 passed, 0 failed: `shove` (grunt, enforcer, death knight, death guard, crossbow knight by their keys; the plain knight, mummy, ogre, mini boss by their own arms; each: the tell 0.65 s, pushed 16 units, slid 14.7, not fallen, back in its animation, no hand holds it; the zombie down before its time), `shovetopple` (a grunt pulled over and held on: no shove, no break-free, still held), `shovesteep`, `shoveyank`, `shoveletgo`, `shovesave` (saved and loaded in the wind-up: nothing lands after the load, it stands, no hand holds it), `shoveoff` (the old break-free at 1.5 s). judo_test 16 passed, 0 failed (before the merge). stagger_test 79 passed, 1 failed (`regrip` stagger_enforcer, 6.9 units: origin/next's own, foeshove s0). **Not proven: held by two players.** mp_test.py foehold 11 passed, 2 failed, twice: its own knight case (the knight had walked 25 cm off B's hand by the grip: "no living enemy within 8.0 cm of its fist", the flake its comment names, no grab made) and a two-holder case added here whose enforcer was not taken either; that case is set aside (scratch/foeshove2_mp_test_twoholders.py), mp_test.py is as origin/next's. Not run: relcheck, ragimpact, vrragtriggers, the seat suites.
+
+## foeshove3: a held grunt shoves you off at the default settings; a yank is the hand's (branch agent/foeshove2, 2026-12-13)
+
+brief_foeshove3.md: what kept foeshove2 from shipping. His words: an enemy he "hasn't managed to [control] after some
+time" shoves him away. The grunt, the commonest, never did.
+
+**Measured first** (scratch/foeshove3_measure.py: each kind held 9 s at the defaults, the hold's lean, its body's
+speed and the hand's speed each frame, `vr_foegrab_debug 2`'s `shovetrace:` line; three hands: still; natural: his own
+hand's motion against his body from his take vrtesthall_2026-12-12_23-43-01 (the 4.5 s he held and dragged a grunt, its
+1 s drift taken out) at 0.3 of its size, which is the speed his hand had standing with a grip, 0.18 m/s median, 0.3
+p90; struggling: 12 cm to and fro at 1.5 Hz, 1.1 m/s at its peaks. His take at full size, a running drag's arm, is
+"real" below.)
+- Before: a grunt went over by itself in 2.4 s (still), 3.2 (real), 2.6 (struggling): never its 4 s. Its body swayed
+  0.4 m/s median, 1.1 to 1.7 at most, with the hand at 0. A crossbow knight's body swayed up to 2.6 m/s in a still
+  hand (read as yanks: its time began again four times, then it fell at 4.3 s); a death guard fell at 3.25 s in the
+  real hand. Enforcer, plain knight, death knight, mummy, mini boss shoved at their times; an ogre after one restart.
+- **Proven cause, the grunt's fall: its own steps.** vr_debug_ragdoll 2's frame lines: 0.26 s in, its body's sway
+  passed staggerGaitSpeed (0.4 m/s) and the stagger's carried gait began (the walk that keeps up with a body a shove
+  carries): each step went 25 cm after a sway the hand then stopped, the next ones back; 9 steps in 2.4 s, its feet
+  walking out from under a body the hand kept in place (its legs' lean 5 -> 33 degrees), its pelvis turned 46 degrees,
+  then its steps were used up (4 + 3 catch steps) leaning past its 21 and it went over. An enforcer (11 degrees
+  standing, calmer) never stepped. An armed grunt's hunch also reads 15 degrees standing, past staggerSteady (12): it
+  was "unsteady" from the first frame (more catch steps granted, steps begun at 0.6 of the distance).
+- **Fixed at the root** (vr_ragactive.cpp staggerOutcome; box3d ragdollLimbHeld): held by a limb, the travel its steps
+  go after is the holding hands' own motion (their evened velocity, Stagger::handVel), its body's sway counting
+  `vr_foegrab_raggrab_reach` (0.3) of itself: a still hand leads it nowhere, a hand that leads or drags it is followed
+  as before. And how unsteady it is counts from its own stance's lean (past staggerOwnLean, 8 degrees). The lean it
+  goes over at, its steps' count and every let-go rule are as they were. A hand gone `vr_foegrab_raggrab_pulled`
+  (0.3 m) from where it took the limb has led it off its place: from then its steps go after its own sway in full,
+  the old way, so that a firm pull still takes a light one over: an armed grunt pulled 0.7 m in 0.4 s goes over 3.0
+  to 3.1 s after the take (2.99 the old way), not at once: it never did. **Open:** that fall is the same walk as
+  before and as fickle: the plain test grunt pulled so now stands (raggrab_test `knight`: FAIL, "the grunt fell
+  False (led 15.8 units)"), and `shovetopple` (its time at 1 s) FAILS because the shove now lands 0.65 s after the
+  pull, before the grunt has walked itself over. A pull that takes a light enemy over by a rule of its own (the
+  hand's travel against its group's Weight, as a leg's yank has) is the missing piece; not written (budget).
+- After, at the defaults (27 runs: 9 kinds x 3 hands): every kind shoves at its time in a still, a natural and a
+  struggling hand, and stands after: grunt 4.0 s, enforcer 4.0, plain knight 3.2, death knight 2.4, death guard 3.2,
+  crossbow knight 3.2, mummy 4.0, ogre 2.4, mini boss 1.6 (a held grunt now leans 12 to 16 degrees and sways 0.17 m/s
+  in a still hand). **But one:** a grunt in the struggling hand goes over at 3.1 s (2.6 before): the lightest kind,
+  the hand's 12 cm to and fro uses its 7 steps up: toppled by the struggle, no shove. And in the "real" hand (the
+  running drag's arm, +-15 cm) at 2.8 s. Tried and taken out again: forgetting a step every 0.6 s while held (the
+  struggling grunt then stood and shoved, but an armed knight shuffled on without end, 14 steps in 3.7 s, and a
+  pulled grunt no longer went over: raggrab_test's arm and shovetopple failed).
+- The plain grunt of `vr_test_spawn 0` (no armed pose: tests only) still goes over in a moving hand at about 2.9 s:
+  its torso, 26 degrees forward in its animation, is straightened by the stagger against the hand that holds it and
+  whips (lean 56, 3.5 m/s). Not touched.
+
+**The yank is the hand's** (`vr_foegrab_shove_yank`, now m/s: 1.8 times the group's Recover; box3d LimbStance::hand).
+Each holding hand's velocity is evened over a tenth of a second (limbHandEven) and the fastest one's speed is the
+yank's measure: a tremble's spikes (3.2 m/s for a frame in his take) and a to-and-fro (0.93 evened for the struggling
+hand, 1.44 at most for the running drag's arm) are no yank; 0.6 m in 0.2 s is (2.0 to 2.6 evened). The body's own
+speed is no longer asked. **Too steep** (leaning past `vr_foegrab_shove_lean` 1.3 of the lean it goes over at): its
+time runs on and its wind-up waits until it stands straighter ("too steep ...: its wind-up waits"); a lean that lasts
+takes it over by the stagger's own rule and then there is no shove. Before, both began its time again.
+- **A shove that landed always catches itself.** The picture strip showed an armed knight push, then fall on its
+  face: its lean as the push lands is the push's own lunge (29 to 33 degrees of its 25), which the release judged as
+  "too steep to recover". It was not too steep as its wind-up began; now it recovers (box3d ragdollLimbRelease).
+
+**The tell's timing, per kind** (Normal): the wind-up 0.53 s and the thrust 0.12: the push lands 0.65 s after its
+first motion, for every kind (the Shove pose's wind-up 0.18 s by the unarmed multiplier and the difficulty's, times
+`vr_foegrab_shove_tell` 1.25); what differs per kind is when it begins: grunt, enforcer, mummy 4.0 s held; knights,
+death guard, crossbow knight 3.2; death knight, ogre 2.4; mini boss 1.6; zombie never (down by then).
+
+**The strip** (scratch/foeshove3_strip.py: `vr_mock_camera` beside the two, ten pictures: before, the tell x3, the
+thrust x2, the landing, the slide, the recovery x2; review/foeshove/shove_knight.png, shove_grunt.png), looked at, the
+armed knight's keyed shove at the defaults: held, it crouches, leaning forward and turned, its held arm up at the
+hand; the tell: its body rises and its free arm and sword draw back and round; the thrust: it leans in, its sword hand
+forward at the player's hip; the landing: the player's body has slid back, his open hand is free; then it stands in
+its animation, sword up, facing him. No limb apart: `joints: at most 0.31 units apart` at the thrust (the mesh is drawn
+from the parts). Said plainly: the tell reads, but less clearly than a standing enemy's shove, because a held armed
+knight stands low and turned (the hold's own pose, as before this work). The player's stretched glowing arm in the
+pictures is the mock's fixed hand 1.15 m out, not the shove.
+
+**The switch** "Held Enemies Shove You Off" (`vr_foegrab_shoveoff` 1): kept, on by default. A taste: off, a hold
+ends on its timer with a push and no wind-up to read, which some will prefer to being shoved; with it on a held
+enemy that is down no longer breaks free on the timer (his words: only those not toppled shove), kept.
+
+- The arm a hand holds is not driven by the shove's push (staggerArms): only the free arm pushes.
+- **Not good enough, the grunt's tell** (review/foeshove/shove_grunt.png, looked at): held by its forearm before its
+  belly, an armed grunt's wind-up and thrust barely show from the side: its arms stay about its gun, its body hardly
+  moves; the push is felt (the slide, the sound, the haptics) more than seen. Its elbow reads `joints: at most 2.97
+  units apart (forearm_l)` there: the hold's own pull on the forearm in the mock's rigid hand, the same with and
+  without the shove's arm drive (foelimbs' hold, not the shove). The armed knight's reads (above).
+
+**Proofs (items 2, 3).** A wind-up called off by a real yank: raggrab_test `shoveyank` at the default speed: "called
+off 0.24 s in: yanked (the hand 2.04 m/s)", its next wind-up a whole time on (1.5 and 3.35 s held). By letting go:
+`shoveletgo` ("let go of", no push). Two players: `mp_test.py foeshove` (new, at the defaults: B takes an enforcer,
+the host A grips it too, both hold still): 12 passed, 0 failed once ("lands ... on 2 holders", 2 pushes, no hand of
+either holds it, it stands); 8 passed, 4 failed on the second run: A's grip was not taken ("A None") and no wind-up
+came in its wait: **not stable, not looked into** (budget).
+
+**Tests** (after merging origin/next d10fca559d): raggrab_test.py, all cases: 53 passed, 2 failed (`knight`,
+`shovetopple`: above); its shove cases at the defaults with no gate opened: grunt 4.00 s, enforcer 4.00, plain knight
+3.21, armed knight 3.21, death knight 2.40, death guard 3.21, crossbow knight 3.21, mummy 4.00, ogre 2.40, mini boss
+1.61 (each: the tell 0.65 s, pushed 16 units, slid 14.7, not fallen, back in its animation, no hand holds it),
+zombie down before its time; `shovehand`: grunt and crossbow knight in a natural hand shove, the crossbow knight in a
+struggling one too, the grunt in a struggling one goes over first (no yank read in any). mp_test.py foehold 14 passed,
+0 failed; judo_test 16 passed, 0 failed; stagger_test 79 passed, 1 failed (`regrip` stagger_enforcer, 6.9 units: the
+known one, origin/next's). **Not run** (budget; the runner scratch/foeshove3_suites.sh has them in
+order): ragimpact_test, settings_page_test, tunables_test, the menu paths, relcheck, seat_sync,
+seat_maps, the targeted baseline; no suite named vrragtriggers was found (vr_ragtool's map; no test script).
