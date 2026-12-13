@@ -392,3 +392,8 @@ See [the numbered review](REVIEW_NEXT_1212.md) for reproduction steps and recomm
 ## 13. Review of next through ed5882971d
 
 Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes remote drill visibility across two local seats, six simultaneous hands, continuous-carving frame times, a steep/drop spawn map and a hidden-bit replay.
+
+## 14. Destruction yard follow-up
+
+1. In repeated geomoddoors_test.sh runs the layout of scattered fragments varied. The last combined run passed 46/48. A mock VR grip missed a small loose chip and a flat walk did not push a fragment. A previous run also stopped short walking through the pile in VR. The H surface attachment, two full rocket impacts and multiplayer checks passed. Record the actual contact point, nearby pieces, player stance and motion on each step before changing grip or give-way behavior. Keep the existing grip, walk and push assertions.
+2. The saved river cavity has complete water coverage. A separate light check measured a 22.6 seam near (-419, -282) against a limit of 16 on both builds. Inspect the flood light samples independently of visibility.
