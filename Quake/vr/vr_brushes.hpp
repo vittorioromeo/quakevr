@@ -151,6 +151,9 @@ int create(const Brush& b, int wantId = 0, bool hidden = false);
 void show(int id);
 // A count that changes with every brush made, changed (its shape) or removed (a gather's snapshot still current).
 [[nodiscard]] za::U32 editSerial();
+// skylight3: ... with every model made of the carved world's own pieces (geomod::isWorldPiece) or of a group of them:
+// while it stays, what a line met among them holds (blocks' worldPieces).
+[[nodiscard]] za::U32 worldPieceSerial();
 [[nodiscard]] bool    hidden(int id);
 // geomodquest: whether brush `id`'s slot holds its model (a hidden one's light is laid out on the job pool and its slot
 // written over the frames: shown only once ready, so never drawn from nothing); true when nothing is drawn here.
@@ -414,7 +417,9 @@ void facesIn(const glm::vec3&                                                   
              za::FunctionRef<void(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int id)> f);
 // Whether a brush other than `except` is in the way from `a` to `b` (the listen server's brushes where they are made:
 // the bake's shadows).
-[[nodiscard]] bool blocks(const glm::vec3& a, const glm::vec3& b, int except);
+// skylight3: worldPieces: only the carved world's own pieces (geomod::isWorldPiece: what is left of its brushes), no
+// built or loose brush.
+[[nodiscard]] bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces = false);
 // The nearest brush face along the line (the client's entities): where, its normal, how far along (0..1); false: none.
 bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, glm::vec3& normal, float& fraction);
 

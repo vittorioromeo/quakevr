@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ff5f1c2ce9105df9")
+#pragma detect_mismatch("qvr_tunables_table", "ee61747187dda230")
 #endif
 
 namespace qvr
@@ -27,19 +27,19 @@ inline constexpr Tunable vr_nailpistol_mag_eject_speed{"vr_nailpistol_mag_eject_
 inline constexpr Tunable vr_nailpistol_mag_eject_hand{"vr_nailpistol_mag_eject_hand", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_nailpistol_slide_delay{"vr_nailpistol_slide_delay", "0.175", tunableValue("0.175")};
 #else
-extern Tunable tunables[3758]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3768]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_note_replay = tunables[51];
 inline constexpr Tunable& vr_note_replay_seconds = tunables[52];
 inline constexpr Tunable& vr_nailpistol_volume = tunables[78];
 inline constexpr Tunable& vr_nailpistol_smoke = tunables[79];
-inline constexpr Tunable& vr_nailpistol_mag = tunables[1579];
-inline constexpr Tunable& vr_nailpistol_slide_cycle = tunables[1580];
-inline constexpr Tunable& vr_nailpistol_mag_travel = tunables[1581];
-inline constexpr Tunable& vr_nailpistol_mag_seat_time = tunables[1582];
-inline constexpr Tunable& vr_nailpistol_mag_eject_time = tunables[1583];
-inline constexpr Tunable& vr_nailpistol_mag_eject_speed = tunables[1584];
-inline constexpr Tunable& vr_nailpistol_mag_eject_hand = tunables[1585];
-inline constexpr Tunable& vr_nailpistol_slide_delay = tunables[1588];
+inline constexpr Tunable& vr_nailpistol_mag = tunables[1589];
+inline constexpr Tunable& vr_nailpistol_slide_cycle = tunables[1590];
+inline constexpr Tunable& vr_nailpistol_mag_travel = tunables[1591];
+inline constexpr Tunable& vr_nailpistol_mag_seat_time = tunables[1592];
+inline constexpr Tunable& vr_nailpistol_mag_eject_time = tunables[1593];
+inline constexpr Tunable& vr_nailpistol_mag_eject_speed = tunables[1594];
+inline constexpr Tunable& vr_nailpistol_mag_eject_hand = tunables[1595];
+inline constexpr Tunable& vr_nailpistol_slide_delay = tunables[1598];
 #endif
 
 } // namespace qvr
