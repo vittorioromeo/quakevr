@@ -7164,6 +7164,98 @@ melee practice map, are in the sections that follow.)
 - **Left:** `wswamp2_*` (mossy stone blocks) reads as dirt by its name, for carving and so for sound (5 doors); `cop*`
   and `wmet*` have no destruction material (they carve at 1x) but sound metal by touch. Not changed: both would change
   how those walls carve.
+
+## yardmaps s3: the Destruction Yard in Quake's own textures; id's textures filled in by name, none shipped in the map (branch agent/yardmaps, 2026-12-13)
+
+His note vrdestruct_2026-12-12_23-47-09 ("replace most of these textures with the Quake ones that match ... only keep
+the custom textures for specific ones that don't have a Quake equivalent") and his answer A ("we should be looking at a
+way of avoiding this, perhaps by loading the textures by name during map load time").
+
+- **The textures** (make_vrdestruct_map.py's names at its top): 17 of the yard's 21 are id's now, all from the
+  shareware's pak0 (start, e1m1 to e1m6); ours stay for the concrete, the wooden double door and the sky's name.
+
+| was | now | where | breaks as | pieces and rubble sound |
+|---|---|---|---|---|
+| qd_brickred | city2_1 | the store's walls | brick (its name) | brick |
+| qd_stonewall | wiz1_4 | the chapel's walls | stone (its mark) | stone |
+| qd_stonetile | afloor3_1 | the chapel's floor over the cellar | stone (its mark) | stone |
+| qd_stonetrim | church1_2 | its trim and columns | stone (its name) | stone |
+| qd_concrete | kept | the bunker's walls: kept (id has no concrete) | stone (its name) | stone |
+| qd_concretefl | kept | the bunker's floor: kept | stone (its name) | stone |
+| qd_metalpanel | mmetal1_2 | steel panels | metal (its name) | metal |
+| qd_metaltrim | metal5_1 | steel trim, the lamps' cages | metal (its name) | metal |
+| qd_metalcorr | wizmet1_3 | the container's ribbed sides | metal (its name) | metal |
+| qd_metalfloor | metal2_6 | steel floors | metal (its name) | metal |
+| qd_metaldoor | edoor01_1 | the bunker's locked door | metal (its mark) | metal |
+| qd_metallight | light1_5 | the lamps' glass | unknown: 1x craters | metal |
+| qd_woodplank | wood1_1 | the shelter's boards, the bridge | wood (its name) | wood |
+| qd_woodbeam | wizwood1_5 | timbers | wood (its name) | wood |
+| qd_woodshingle | woodflr1_4 | the shelter's roof | wood (its name) | wood |
+| qd_wooddoor | kept | the store's double door: kept (id's wooden doors are arched pictures of a whole doorway, 128 x 192: none fits a 64 x 128 leaf) | wood (its name) | wood |
+| qd_rockcliff | rock1_2 | the cliffs, the outcrop, boulders | rock (its name) | stone |
+| qd_grass | ground1_6 | the ground | dirt (its name) | dirt |
+| qd_dirtpath | ground1_2 | the paths, the stream's banks | dirt (its name) | dirt |
+| *qd_water | *water0 | the stream | - | - |
+| sky_qd | kept | the sky's faces (the sky box qvrday is drawn): kept | - | - |
+
+  Every material's spot still carves with its own inside (vrdestruct_test.sh's table: brick, stone, concrete, metal,
+  wood, rock, dirt), both doors' pieces sound as wood and metal. Three marks in geomod_textures.txt make id's names read
+  right: `wiz1_4` and `afloor3_1` stone, `edoor01_1` metal (these hold in id's maps too: their craters there are
+  stone's and metal's size now, not the unknown's 1x). Grass grows on ground1_6 and ground1_2 as it did on ours.
+- **No pixels of id's in the file.** `Misc/quakevr/maps/bsp_strip_textures.py <map.bsp>` zeroes the pixels of every
+  texture that is not in our own WADs and sets its miptex's offsets to 0: the name and the size stay. Nothing else of
+  the file moves (no new .lit, .lux or vis; the zeroes pack to nothing). The yard's generator runs it after the compile.
+- **The game fills them in** (`Quake/vr/vr_maptex.cpp`, called by Mod_LoadTextures for a miptex whose offset is 0):
+  the name and size are looked up in the maps the game can load (the "maps" list: id1's pak0 and pak1, the rerelease's,
+  a mounted mission pack's or mod's, our own maps that still carry them), one map's texture directory at a time until
+  found, remembered for the session; the pixels are read from that map's file. Not found: a plain two-tone check and
+  one console line a map. `vr_maptex` prints the count. The yard: 17 filled, 0 missing, 8 to 10 ms (47 maps'
+  directories read the first time; a second map of the session finds them known).
+- **What was checked.** The same pictures: the yard from 8 places with the stripped file and with the embedded one
+  differ in 0.030% of the pixels; two runs of the same stripped file differ in 0.024% (flames, grass). Everything
+  after the fill sees the pixels in the model as before: the uploads, fullbrights, replacements by name (HD, PBR:
+  `textures/<name>`), the made normal maps, the rubble's and door pieces' skins (the test's craters, insides and doors
+  pass on the stripped file). Prelit maps keep their .lit. A dedicated server never asks (it uploads nothing). A map's
+  checksum in multiplayer is its file's, the same for everyone; a player whose Quake lacks a texture sees a check
+  where others see the picture, nothing else differs.
+- **Not checked: the Quest 3** (no headset in this task). The code is the same there; a Quest install with only the
+  shareware pak0 has all 17 (the tool's report says where each one is).
+- **The release's shipped cache** (Misc/release/make_shipped_cache.py) is made by running the maps on the release
+  machine: the yard's entries are then made from id's textures there, as vrstart's are today.
+- **Which shipped maps could follow** (the tool's `--dry` report). None today by the mechanical step alone: each uses
+  textures a shareware install does not have, and vrstart and vrtrailer four of Dissolution of Eternity's:
+
+```
+vrstart.bsp: 4 textures of ours kept, 27 of id's
+  in the shareware's pak0 (every install): 11
+  only in the full game's pak1: 12: *04awater1 azfloor1_1 ground1_5 ground1_8 rock3_2 rock3_8 rock5_2 tlight03 wall14_5 wgrass1_1 wizwood1_2 wood1_7
+  only in rogue: 4: cliff2_1 grass1_1 rock5_1 wood1_3
+vrtutorial.bsp: 6 textures of ours kept, 40 of id's
+  in the shareware's pak0 (every install): 28
+  only in the full game's pak1: 11: afloor1_8 city4_2 key01_1 light3_3 metflor2_1 sfloor4_1 sfloor4_4 tech06_1 tech06_2 tech08_2 tech14_1
+  only in hipnotic: 1: tech10_2
+vrcalibration.bsp: 3 textures of ours kept, 13 of id's
+  in the shareware's pak0 (every install): 8
+  only in the full game's pak1: 5: ceil1_1 light3_3 sfloor4_1 tech08_2 tech14_1
+vrteleporters.bsp: 2 textures of ours kept, 10 of id's
+  in the shareware's pak0 (every install): 9
+  only in the full game's pak1: 1: tech06_1
+vrtrailer.bsp: 2 textures of ours kept, 19 of id's
+  in the shareware's pak0 (every install): 6
+  only in the full game's pak1: 9: *04awater1 ground1_5 ground1_8 rock3_2 rock3_8 rock5_2 wall14_5 wgrass1_1 wood1_7
+  only in rogue: 4: cliff2_1 grass1_1 rock5_1 wood1_3
+vrarena.bsp: 2 textures of ours kept, 17 of id's
+  in the shareware's pak0 (every install): 14
+  only in the full game's pak1: 3: ceil1_1 light3_3 tech14_1
+```
+
+  They work on this machine only because vrstart.bsp and vrtrailer.bsp themselves still carry those pictures (the
+  loader reads our own maps too). To convert them, their generators' texture lists must first move to pak0's (a look
+  change, not a mechanical one): BACKLOG.md section 8.
+- **Tests:** `Misc/quakevr/maptex_test.sh` 6/0 (the yard all filled; a stripped copy of vrtrailer with one name no
+  map has: said once, a check drawn, it runs), vrdestruct_test.sh 29/0 (one new check: 17 filled, 0 missing), the
+  compile's hole test 0 of a million rays.
+- **Pictures** (8 places each, one sheet): `review/yardmaps/s3_yard_before.png`, `s3_yard_after.png`.
 ## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
 
 His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for
@@ -7420,6 +7512,157 @@ Follows "drillburn" (above); his words there: "it should make the same amount of
     "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
 - **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
   geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
+## rigsplit: Sword, Axe and Hammer apart; the guard in the Ready key (branch agent/rigsplit, 2026-12-13)
+
+Part s1 of brief_rigposes.md (his words: "what you place is what you get"). Reference: RIGSTUDIO.md, "Sword, Axe,
+Hammer".
+
+- **Three classes.** One-Handed Melee (pose class 2) is now Sword 23, Axe 24, Hammer 25 (`vr_agpose_shared.h`,
+  `agpose::Sword` ...): the class is the weapon's readable-swing class (`meleetell::weaponClass`, the one that already
+  picked its guard, swing keys and times), so pose, guard and swing agree. The game's class (`VR_AGK_Class`, both twins:
+  `vr_builtins_agpose.inc` agkClass, `game/vr_armedgrunt_pose.cpp`) returns 23 + that class for a melee weapon in one
+  hand. **Where each weapon goes** (held in one hand; held in two it is Two-Handed Melee as before, the chainsaw Saw,
+  the spear Pole Weapon):
+  - Sword (every blade that is not heavy): the knight's sword, the crowbar, the daggers, AD's light swords.
+  - Axe (heavy blades): the axe, AD's shadow axe; the super axe and the phantom's sword where a Weapon Hold is one hand.
+  - Hammer (heavy heads): Mjolnir, AD's hammer and mace, where a Weapon Hold is one hand.
+- **Nothing moved: the old keys read on.** Class 2 stays a key class no window lists. A code of Sword, Axe or Hammer
+  with no key of its own (no archived key, no shipped row in its kind's chain) reads the Melee code of the same kind,
+  pose and phase (`agpose::meleeOf`): the shipped rows, his archived keys (47 in his config of 2026-12-13), a
+  snapshot's or preset's, a kind that follows another's rows (the knights' own Melee rows before the grunt's), a
+  strike's in-between keys and times, the Pickup and Cast overrides and their "no override" marks, the Dazzle Shield
+  (one key for every one-handed melee class, as before), the IK stretch (`agpose::stretch`; a Melee row survives a
+  write). An edit makes that one key the class's own; Reset drops it (the Melee key again). No rows were copied.
+- **The guard is in the Ready key.** Before, a one-handed weapon stood at `meleetell::guard(class)` (the Swing Keys'
+  Guard, blended by three Guard sliders at 1) and the Melee class's Ready key was added to that: the key's numbers were
+  not the pose, and one key could not fit three guards. Now `agpose::get` (the studios' numbers, handles, copies, dumps)
+  gives a one-handed class's Ready key with the guard folded in (`agpose::guardFold`): Right Hand Place + the guard's
+  place from the plain ready place (QC VR_AGP_READY, by the kind's base fit scale), Right Hand Turn composed with the
+  turn from the plain ready blade to the guard's. All three classes are measured from that one plain place, so a Ready
+  key copied from one class to another is the same drawn hand and blade (test: 0.00 units, under 0.1 degrees; the
+  rounding of the keys). The game still lays the guard itself and adds the key: its read (`agpose::engineKey`: the
+  agposekey builtin, weapondrawnpose 11-18, the Live mode's sums) takes the guard off a key of the class's own, and
+  hands an unedited class the Melee key untouched, bit for bit. So the swings start and end at the edited Ready as
+  they did at the old one (the Ready key is added through the whole swing, as always), and their arcs, tells, parries
+  and the audit are where they were.
+- **The sliders went**: Guard: Sword / Axe / Hammer (`vr_agrunt_tell_guard_*`, Debug > Tunables; 1 as shipped, not in
+  his config). `meleetell::guard` keeps the same float steps with the share 1.
+- **Proof that every drawn pose is the same** (his config's vr_agrunt_poses, _grips, _ik_stretch, a copy;
+  `sv_random_seed 1`, fixed frames):
+  - `vr_agrunt_pose_split_test` (new; Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test): for 6 kinds x
+    Sword, Axe, Hammer x every pose x every phase (2700 codes, 444 with a key) the key the game adds, the keys' times and
+    blends, the overrides, the poses listed and the IK stretch equal One-Handed Melee's, float for float (the Melee
+    code's lookup is the old one, untouched). Then the edits, per kind: a Ready kept as it reads makes no key; the off
+    hand moved 1 unit leaves the right hand and blade within the keys' rounding and the other two classes and the old
+    key untouched; Sword's Ready copied to Hammer is the same hand and blade; Reset is the old floats; an old Melee
+    key still moves all three, an Axe key of its own only the Axe. 49/0 with his keys, 49/0 with the shipped ones.
+  - Before and after, two builds: test 282's pose digest (`agposerec`: every answer of the pose builtin over a grunt
+    with a shotgun, an axe, a launcher, a nailgun through idle, hunt, blows, pain, pickup, death) `124ea6a28d7e445a`
+    both; the knight's sword swings (`vr_meleeaudit_log`, scene meleeaudit_knight, 864 frames of hand and tip): the
+    same lines. (Without `sv_random_seed 1` neither run repeats, same build or not.)
+- **Both studios.** The flat Rig Studio's Class picker, steps, scans, Compare grid and Problems rows list Sword, Axe,
+  Hammer (`agpose::classOrder`, 15 classes; `classWeapons`: the sword and the crowbar, the axe and the shadow axe,
+  Mjolnir and AD's hammer and mace; a kind that holds none of a class one-handed is skipped as before); an old
+  `class 2` argument gives Sword. The VR Pose Studio takes its class from the subject, so it shows the three too. The
+  IK stretch page (Gameplay) has a row per class. The Swing Keys window still has its Guard dot (see Open).
+- **Open / his call.**
+  1. *Two-Handed Melee and Two Melee Weapons keep the layer*: one class each, standing on the guard of the weapon held
+     (Two Melee always the sword's). Their Ready key is still added to it. Folding it needs Two-Handed Sword / Axe /
+     Hammer classes too (and one fold for Two Melee): not done, the brief named the one-handed class.
+  2. *The Swing Keys' Guard dot* still moves the Ready pose of a class that has no Ready key of its own (as before);
+     once the class has one, the pose stays and the Guard only shifts the swing against it. The clean end would be to
+     drop the Guard dot for one-handed classes once every kind has its own Ready keys.
+  3. *The crowbar is a Sword, the phantom's sword an Axe* (the readable swing's rule: light blade / heavy blade).
+     Moving a weapon to another class would also change its swing timing unless the two are separated.
+- **Tests:** agpose_split 49/0 (his keys and shipped); rigstudio_classes 90/0 (his keys too); rigstudio swing 11/0,
+  qol 27/0, autofix 17/0, posekeys 14/0; vr_agrunt_test 83 (pose categories) 63/0 after its expectations (axe 24,
+  sword and crowbar 23); meleetell_test.sh (selftest, keys, the knight's swings graded, unarmedtell); the pose parity
+  source check (the build); `vr_menu_path_check`: 0 missing; run_baseline --targeted: 161 pass; failing before the
+  split too, on the saved old exe or in other trees' runs: agrunt 78 (dirparry), 84 (shove's length), 276
+  (humscheme), agarmor 5.
+## vrfeel s1: "baby steps" in VR were the legs fitted to a look down, not the sway's share (branch agent/vrfeel, 2026-12-13)
+
+His VR note start_2026-12-12_23-24-21: "the player barely raises their feet and their knees ... It looks like baby
+steps"; he suspected vrbody's Body Lean and Sway in VR had scaled the walk.
+
+**Not the cause.** `walkLegs = b.motionShare * ...` (vr_avatar_legs.cpp) is the walk's share, never times
+`vr_body_motion_vr`: `leanTrunk` stores `share`, not `share * motion`. vrbody halved a headset's lean, hip sway, bob
+and roll only. `vr_legs_test` in the mock, headset against flat, looking ahead: walk ankle rise 0.36 / 0.35 m, swinging
+knee 114 / 118 deg, step 2.25 / 2.32 m; run 0.43 / 0.41 m, 123 / 124 deg (the same before and after this change).
+
+**The cause (reproduced on his own take).** `vr_motion_play` of the note's replay with the new `vr_legs_test watch`:
+- He was watching his own legs: the head pitched 54..63 degrees down. The eyes sit ahead of and over the neck's top
+  (`vr_body_eye_forward`, `vr_body_eye_up`, 0.08 m each), so a look down takes them 11 cm lower with nobody bending
+  (his take: 0.77 -> 0.66 m in the room at 60 degrees).
+- The lean sense (vr_hands.cpp `senseLean`) learnt the standing height from the eyes' own height: it "settled" from
+  1.54 to 1.46 m in a few seconds.
+- `legFit` (vr_avatar.cpp) fits the legs to that height: 0.83 -> 0.77 m. The trunk goes by the neck's top (`solveTorso`),
+  so it stayed up: the hips ended a leg's length over the ankles (over 0.96 of the leg in 70% of the walking frames).
+- `gaitFoot` then lifts a planted foot at once (`hip.z - lock.z > 0.96 leg`) and `keepIn` draws every landing in under
+  the hip: the feet go up and down on the spot. His take: the ankles' greatest gap a swing 0.35 m (median; a level
+  mock walk at that speed 0.89), swinging knee 95 deg, ankle rise 0.26 m.
+- vrbody's part: with the sway at 1 instead of 0.5 the same take gives 0.45 m. The bob it halved was 2 cm of margin on
+  a walk that was already failing; older than vrbody, seen now because the scene asked him to look at his hips.
+
+**The fix.** `levelEyeHeight` (vr_hands.cpp): the height the eyes would have with the head level on its neck, from
+the tracked head's own axes and the body's eye offsets. The lean sense goes by it throughout: the standing height, its
+drop and the lean's cues (a look down no longer reads as 11 cm of a lean's drop either). `solveTorso`'s lean drop takes
+the look's share off the same way. Nothing else reads it: `headHeight`, the crouch ratio and the hull are the eyes' as
+before. No setting.
+
+**Numbers** (his take replayed, before -> after): the ankles' gap 0.35 -> 0.71 m, ankle rise 0.26 -> 0.32 m, swinging
+knee 95 -> 113 deg, hip flexion 47 -> 56 deg, the drawn leg 0.77..0.83 -> 0.86 m steady, hips over 0.96 of the leg 70% ->
+0% of the frames. His level-walk stretches were right before and are unchanged.
+
+**Tests.**
+- `vr_legs_test watch [strip]` ... `vr_legs_test report`: the walk's lines for whatever moves the body (a take's
+  replay, a player in the headset), sampled while it walks, no checks; `strip` adds the `legstrip` rows and a
+  `legswatch` line of the cycle's state every 6 frames. Replaying a voice note's take on its own map: `setpos` to its
+  first `sv_org`, `noclip` (setpos turns it on), his `vr_world_scale`, `vr_height_calibration`, `vr_floor_offset`,
+  `vr_mock_hand head 0 <his head_z_m> 0`, 110 frames (the standing height is learnt from the mock's head before the
+  take; without it the mock's 1.70 m stays for the whole take and the body crouches), then `vr_motion_play <csv> map
+  <map> noplace`.
+- `vr_legs_test` in a headset ends with "walk looking down": the mock's head pitched 60 degrees down and moved about
+  the neck's top as a real head goes (`vr_mock_look` turns it in place, which a real head cannot), stood 6 s, walked:
+  the ankles' reach along the way at least 0.85 of the level walk's, the knee within 15 degrees. 73/0 (60 before);
+  without the fix 71/2 (reach 0.09 m of 0.93, knee 92 of 114).
+
+**Not done.** The comparison with the build before vrbody was made with the sway set to 1 (level floor only: vrbody's
+other changes are stairs and ramps), not by building that commit. No strip picture: `legs_strip.py` draws from the
+sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
+torch's sound) of the brief are not started; what was read for s2 is in the report.
+
+## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
+
+seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the
+test (Quake/vr/vr_seatsync.cpp); no game code changed.
+
+- **wounds, woundmatch: "seat 1's shot hit seat 2".** The shot was fired (`vr_debug_shots 1`: six pellets, "0 on
+  player"; the shells stay 17 either way: the pellets come out of the loaded gun, not the pouch). The test put seat 2
+  112 units ahead of seat 1 and had seat 1 look level. On e1m1 seat 2's floor there is 4 units lower (origins 72.03 and
+  67.94), and a player's box is 26 over his origin: its top, his crown, is at 93.94 and seat 1's eyes are at 94.03. The
+  crosshair's ray went 0.09 units over his head onto the far wall; a flat player's guns point at what the crosshair is
+  on, so the pellets left the hand 4.4 units right of the eye, near level, and passed his ear (a line traced a unit
+  lower meets his box, two lower his model). A player who aims over another's head misses him: right. The test now aims:
+  `lookAtChest` turns seat 1's view onto seat 2's chest (three quarters up his box, 6 degrees down here) when the
+  shotguns come into the hands, 36 frames before the shot. Health 100 -> 64, the 2026-11-30 log's number.
+  Which commit moved the ray by that tenth of a unit was not searched (4300 commits since the last kept passing log,
+  each step a full rebuild).
+- **rope: "seat 2's copy of seat 1 climbs smoothly".** The check sampled each body entity's origin, which is its pelvis
+  bone (avatar::pose), and held the copy's steps to the server's line. The climber's own pelvis doesn't follow that
+  line: flat hand over hand, the lower hand stretches to 14 units under his eyes and takes the trunk a unit down and
+  back with it; when it lets go and reaches up the trunk is back in two frames (every 16 frames at this speed). In
+  seat 1's own body, as he draws it, that is 0.99 off the mean step (0.54 when the test was written, the climb then
+  1.4 units a frame, now 0.98); seat 2's copy has 0.94: the same motion. The copy is now held to his own body's step,
+  frame by frame: at most `ropeStepApart` (0.3) apart; measured 0.18. splitsync's fault (the copy stepping up the rope,
+  0.7 to 3.1 a frame against his own body's even climb) is over 1 by this measure, so the check is the stricter one for
+  what it is about (what the other player sees = what he does).
+- **Left, for the avatar's owner:** the trunk's snap back at each hand change on a rope (about a unit in two frames,
+  flat hand over hand, his own body and every copy of it) is a pose matter in vr_avatar.cpp / vr_avatar_climb.cpp;
+  not touched here.
+- **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
+  rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
+  other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
 
 ## drilldecal s1: the wall wears under the drill's bit, a growing, turning pit (branch agent/drilldecal, 2026-12-13)
 

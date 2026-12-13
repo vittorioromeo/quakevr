@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "fdaba49d12e8a3c0")
+#pragma detect_mismatch("qvr_tunables_table", "6b16ec772414f431")
 #endif
 
 namespace qvr
@@ -121,7 +121,7 @@ inline constexpr Tunable vr_spectator_preview_x{"vr_spectator_preview_x", "0", t
 inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3751]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3748]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[28];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[29];
 inline constexpr Tunable& vr_shadow_precision = tunables[38];
@@ -184,50 +184,50 @@ inline constexpr Tunable& vr_show_controller_off_z = tunables[833];
 inline constexpr Tunable& vr_show_controller_off_pitch = tunables[834];
 inline constexpr Tunable& vr_show_controller_off_yaw = tunables[835];
 inline constexpr Tunable& vr_sight_align_captures = tunables[836];
-inline constexpr Tunable& vr_smoulder_burn_time = tunables[1208];
-inline constexpr Tunable& vr_struggle_pry = tunables[1346];
-inline constexpr Tunable& vr_struggle_crunch = tunables[1347];
-inline constexpr Tunable& vr_struggle_claw = tunables[1348];
-inline constexpr Tunable& vr_struggle_brace = tunables[1349];
-inline constexpr Tunable& vr_struggle_grip_guard = tunables[1350];
-inline constexpr Tunable& vr_struggle_voice = tunables[1351];
-inline constexpr Tunable& vr_struggle_voice_gap = tunables[1352];
-inline constexpr Tunable& vr_shove_speed = tunables[1436];
-inline constexpr Tunable& vr_shove_run_carry = tunables[1439];
-inline constexpr Tunable& vr_stamina_speed_min = tunables[1524];
-inline constexpr Tunable& vr_strike_stamina_punch = tunables[1535];
-inline constexpr Tunable& vr_strike_stamina_cost = tunables[1536];
-inline constexpr Tunable& vr_strike_stamina_cost_2h = tunables[1537];
-inline constexpr Tunable& vr_shove_stamina_cost = tunables[1538];
-inline constexpr Tunable& vr_shove_stamina_cost_2h = tunables[1539];
-inline constexpr Tunable& vr_stamina_exhausted_damage = tunables[1540];
-inline constexpr Tunable& vr_stamina_exhausted_push = tunables[1541];
-inline constexpr Tunable& vr_superaxe_burst_window = tunables[1622];
-inline constexpr Tunable& vr_slime_foam_frequency = tunables[1661];
-inline constexpr Tunable& vr_slime_foam_strength = tunables[1662];
-inline constexpr Tunable& vr_slime_foam_breathe = tunables[1663];
-inline constexpr Tunable& vr_slime_foam_breathe_speed = tunables[1664];
-inline constexpr Tunable& vr_slime_foam_breathe_irregularity = tunables[1665];
-inline constexpr Tunable& vr_slime_foam_red = tunables[1666];
-inline constexpr Tunable& vr_slime_foam_green = tunables[1667];
-inline constexpr Tunable& vr_slime_foam_blue = tunables[1668];
-inline constexpr Tunable& vr_slime_foam_particle_life = tunables[1669];
-inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1670];
-inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1671];
-inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1672];
-inline constexpr Tunable& vr_slime_foam_edge = tunables[1673];
-inline constexpr Tunable& vr_shaft = tunables[3083];
-inline constexpr Tunable& vr_shaft_margin = tunables[3084];
-inline constexpr Tunable& vr_shaft_lift_wait = tunables[3085];
-inline constexpr Tunable& vr_shaft_cost = tunables[3086];
-inline constexpr Tunable& vr_spectator_third_probe = tunables[3594];
-inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3595];
-inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3596];
-inline constexpr Tunable& vr_spectator_third_tilt = tunables[3597];
-inline constexpr Tunable& vr_spectator_preview_width = tunables[3598];
-inline constexpr Tunable& vr_spectator_preview_x = tunables[3599];
-inline constexpr Tunable& vr_spectator_preview_y = tunables[3600];
-inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3601];
+inline constexpr Tunable& vr_smoulder_burn_time = tunables[1205];
+inline constexpr Tunable& vr_struggle_pry = tunables[1343];
+inline constexpr Tunable& vr_struggle_crunch = tunables[1344];
+inline constexpr Tunable& vr_struggle_claw = tunables[1345];
+inline constexpr Tunable& vr_struggle_brace = tunables[1346];
+inline constexpr Tunable& vr_struggle_grip_guard = tunables[1347];
+inline constexpr Tunable& vr_struggle_voice = tunables[1348];
+inline constexpr Tunable& vr_struggle_voice_gap = tunables[1349];
+inline constexpr Tunable& vr_shove_speed = tunables[1433];
+inline constexpr Tunable& vr_shove_run_carry = tunables[1436];
+inline constexpr Tunable& vr_stamina_speed_min = tunables[1521];
+inline constexpr Tunable& vr_strike_stamina_punch = tunables[1532];
+inline constexpr Tunable& vr_strike_stamina_cost = tunables[1533];
+inline constexpr Tunable& vr_strike_stamina_cost_2h = tunables[1534];
+inline constexpr Tunable& vr_shove_stamina_cost = tunables[1535];
+inline constexpr Tunable& vr_shove_stamina_cost_2h = tunables[1536];
+inline constexpr Tunable& vr_stamina_exhausted_damage = tunables[1537];
+inline constexpr Tunable& vr_stamina_exhausted_push = tunables[1538];
+inline constexpr Tunable& vr_superaxe_burst_window = tunables[1619];
+inline constexpr Tunable& vr_slime_foam_frequency = tunables[1658];
+inline constexpr Tunable& vr_slime_foam_strength = tunables[1659];
+inline constexpr Tunable& vr_slime_foam_breathe = tunables[1660];
+inline constexpr Tunable& vr_slime_foam_breathe_speed = tunables[1661];
+inline constexpr Tunable& vr_slime_foam_breathe_irregularity = tunables[1662];
+inline constexpr Tunable& vr_slime_foam_red = tunables[1663];
+inline constexpr Tunable& vr_slime_foam_green = tunables[1664];
+inline constexpr Tunable& vr_slime_foam_blue = tunables[1665];
+inline constexpr Tunable& vr_slime_foam_particle_life = tunables[1666];
+inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1667];
+inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1668];
+inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1669];
+inline constexpr Tunable& vr_slime_foam_edge = tunables[1670];
+inline constexpr Tunable& vr_shaft = tunables[3080];
+inline constexpr Tunable& vr_shaft_margin = tunables[3081];
+inline constexpr Tunable& vr_shaft_lift_wait = tunables[3082];
+inline constexpr Tunable& vr_shaft_cost = tunables[3083];
+inline constexpr Tunable& vr_spectator_third_probe = tunables[3591];
+inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3592];
+inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3593];
+inline constexpr Tunable& vr_spectator_third_tilt = tunables[3594];
+inline constexpr Tunable& vr_spectator_preview_width = tunables[3595];
+inline constexpr Tunable& vr_spectator_preview_x = tunables[3596];
+inline constexpr Tunable& vr_spectator_preview_y = tunables[3597];
+inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3598];
 #endif
 
 } // namespace qvr

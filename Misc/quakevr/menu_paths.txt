@@ -1389,6 +1389,9 @@ vr_foegrab|1|Holding Enemies|Holding Enemies|Advanced Settings > Combat > Holdin
 vr_foegrab_ragdoll|1|Holding Enemies|Grab Limbs as Ragdolls|Advanced Settings > Combat > Holding Enemies > Grab Limbs as Ragdolls
 vr_foegrab_leniency|1|Holding Enemies|Touch Leniency|Advanced Settings > Combat > Holding Enemies > Touch Leniency
 vr_foegrab_break|1|Holding Enemies|Let Go Beyond|Advanced Settings > Combat > Holding Enemies > Let Go Beyond
+vr_foegrab_slip|1|Holding Enemies|Held Body Slips Beyond|Advanced Settings > Combat > Holding Enemies > Held Body Slips Beyond
+vr_foegrab_slip_far|1|Holding Enemies|Slips At Once Beyond|Advanced Settings > Combat > Holding Enemies > Slips At Once Beyond
+vr_foegrab_slip_time|1|Holding Enemies|Slip Grace|Advanced Settings > Combat > Holding Enemies > Slip Grace
 vr_foegrab_by_mass|1|Holding Enemies|Hold By|Advanced Settings > Combat > Holding Enemies > Hold By
 vr_foegrab_slow|1|Holding Enemies|Slow Down|Advanced Settings > Combat > Holding Enemies > Slow Down
 vr_foegrab_follow|1|Holding Enemies|Follow the Hand|Advanced Settings > Combat > Holding Enemies > Follow the Hand
@@ -3062,6 +3065,7 @@ vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tu
 vr_geomod_protect_across|2|Tunables|Protection Through Wall|Advanced Settings > Debug > Tunables > Protection Through Wall
 vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
+vr_geomod_rubble_sound|2|Tunables|Rubble Landing Volume|Advanced Settings > Debug > Tunables > Rubble Landing Volume
 vr_geomod_island_max|2|Tunables|Hanging Piece Max Volume|Advanced Settings > Debug > Tunables > Hanging Piece Max Volume
 vr_geomod_island_small|2|Tunables|Hanging Piece Debris From|Advanced Settings > Debug > Tunables > Hanging Piece Debris From
 vr_geomod_door_damage|2|Tunables|Door Blow-Off Damage|Advanced Settings > Debug > Tunables > Door Blow-Off Damage
@@ -3906,9 +3910,6 @@ vr_agrunt_tell_reach_axe|2|Tunables|Cap: Axe's Reach|Advanced Settings > Debug >
 vr_agrunt_tell_reach_hammer|2|Tunables|Cap: Hammer's Reach|Advanced Settings > Debug > Tunables > Cap: Hammer's Reach
 vr_agrunt_tell_chamber|2|Tunables|Wider Chamber|Advanced Settings > Debug > Tunables > Wider Chamber
 vr_agrunt_tell_twist|2|Tunables|Wind-Up Twist|Advanced Settings > Debug > Tunables > Wind-Up Twist
-vr_agrunt_tell_guard_sword|2|Tunables|Guard: Sword|Advanced Settings > Debug > Tunables > Guard: Sword
-vr_agrunt_tell_guard_axe|2|Tunables|Guard: Axe|Advanced Settings > Debug > Tunables > Guard: Axe
-vr_agrunt_tell_guard_hammer|2|Tunables|Guard: Hammer|Advanced Settings > Debug > Tunables > Guard: Hammer
 vr_agrunt_tell_stance_yaw|2|Tunables|Stance: Sideways Turn|Advanced Settings > Debug > Tunables > Stance: Sideways Turn
 vr_agrunt_tell_stance_near|2|Tunables|Stance: Full Within|Advanced Settings > Debug > Tunables > Stance: Full Within
 vr_agrunt_tell_stance_far|2|Tunables|Stance: None Beyond|Advanced Settings > Debug > Tunables > Stance: None Beyond
@@ -4245,6 +4246,7 @@ vr_foegrab_raggrab_topple|2|Tunables|Limb Grab Topple Speed|Advanced Settings > 
 vr_foegrab_raggrab_quick|2|Tunables|Limb Grab Recover Time|Advanced Settings > Debug > Tunables > Limb Grab Recover Time
 vr_foegrab_raggrab_push|2|Tunables|Limb Grab Let-Go Push|Advanced Settings > Debug > Tunables > Limb Grab Let-Go Push
 vr_foegrab_raggrab_free|2|Tunables|Limb Grab Break Free|Advanced Settings > Debug > Tunables > Limb Grab Break Free
+vr_foegrab_slip_lean|2|Tunables|Slipped: Falls Leaning Past|Advanced Settings > Debug > Tunables > Slipped: Falls Leaning Past
 vr_struggle_pry|2|Tunables|Pry at Your Hand|Advanced Settings > Debug > Tunables > Pry at Your Hand
 vr_struggle_crunch|2|Tunables|Crunch Up|Advanced Settings > Debug > Tunables > Crunch Up
 vr_struggle_claw|2|Tunables|Claw the Floor|Advanced Settings > Debug > Tunables > Claw the Floor
@@ -7837,7 +7839,9 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Armour Studio: Your Clone's Armour Test|Advanced Settings > Debug > Tests > Armour Studio: Your Clone's Armour Test
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Settings > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
 |2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Settings > Debug > Tests > Rig Studio: Posing Helpers Test
+|2|Debug - Tests|Rig Studio: Scan and Compare Humanoids Gone Test|Advanced Settings > Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test
 |2|Debug - Tests|Rig Studio: Problems Triage and Auto-Fix Test|Advanced Settings > Debug > Tests > Rig Studio: Problems Triage and Auto-Fix Test
+|2|Debug - Tests|Armed Humanoids: Sword, Axe, Hammer Keys Test|Advanced Settings > Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test
 |2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Settings > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Settings > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
