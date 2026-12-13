@@ -7805,3 +7805,103 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
 - **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
+
+
+## yardmaps s4: the melee practice room (vrmelee): one enemy at a time, only when the player presses (branch agent/yardmaps, 2026-12-13)
+
+His note vrarena_2026-12-12_21-01-41 (a small bespoke map for the telegraphed melee attacks instead of the arena) and his
+answer F ("let's give full control to the player").
+
+- **The map** `vrmelee` (`Misc/quakevr/make_vrmelee_map.py --compile --check 300000`: 34 brushes, 0 holes): one stone
+  hall, 768 x 1024 x 256 units, a wooden floor, beams and twelve lamps under the ceiling, nothing to trip on, no
+  hazards. Quake's textures only (wiz1_4, church1_2, woodflr1_4, wood1_1, wizwood1_5, metal5_1, light1_5: all in the
+  shareware's pak0), none of their pixels in the .bsp (s3's tool: 7 filled in by name at the load, 0 missing). The
+  player starts at the south end facing the middle (three co-op starts beside it); to his left a rack with every melee
+  weapon (axe, Mjolnir, the knight's and the death knight's swords, the chainsaw, the crowbar, the super axe); to his
+  right the panel on a post; the enemy appears on the spot in the middle (an info_notnull named `vr_melee_spot`).
+  There is no shield for the player in the game: none on the rack.
+- **The panel** (func_vr_worldui, page "Melee Practice": vr_menu_pages.inc pageMeleePractice; Quake/vr/vr_meleeroom.cpp),
+  used as every world panel is (either hand's laser and trigger in a headset, the crosshair and the attack button on a
+  flat screen, a pad's as the menu's):
+  - **Enemy**: a press opens the list of the armed humanoids of this game (here Grunt, Enforcer, Knight, Death Knight,
+    and AD's Death Guard and Crossbow Knight: the toolgun's armed catalogue, toolgun::armed);
+  - **Weapon**: the melee weapons that enemy may hold, its bare fists first (the page is built again when the enemy
+    changes; a weapon the new enemy can't hold becomes its fists);
+  - **Random Enemy**, **Random Weapon**: ticks; a random weapon is always one that enemy may hold (the server draws it
+    from the same list);
+  - **Spawn**: the enemy made on the spot, facing whoever pressed. One at a time: the one before is removed if it
+    still stands (a dead one's body stays until Clear);
+  - **Clear**: the enemy, the bodies and the weapons they dropped removed (vr_scene_clean gibs corpses props);
+  - **Refill Health**: back to 100.
+  The choice is the player's own cvars (`vr_melee_room_enemy`, `_weapon`, `_random_enemy`, `_random_weapon`, saved).
+- **How a press reaches the game**: the buttons send the client command `vr_melee_do spawn <kind> <weapon> | clear |
+  heal` (qvr::client::forwardCommand, the pressing seat's; sv_user.c lets it through, as vr_wheel_pick), so it is the
+  server that makes the enemy, for the player who pressed: a splitscreen seat's and a co-op guest's press are the same
+  command. Not in deathmatch. A guest's machine has no lists (they are the host's game's): his panel says so and his
+  Spawn asks for a random enemy and weapon. The enemy is made by toolgun::armed::spawnAt (the spawn tool's own way: no
+  armour) and removed by the tools' Remove (toolact).
+- **In any map**, from the console: `vr_melee_spawn`, `vr_melee_clear`, `vr_melee_heal` (a map without the spot: 160
+  units in front of the player); `vr_melee_room_info` lists the enemies and their weapons.
+- **The scenario** `highlight_melee` (the main menu's update card "New telegraphed melee attacks" and the checklist's
+  scene) opens vrmelee now: a knight's sword in hand, the hint points at the panel. The arena's waves it used
+  (quakevr/arena_waves/highlight_melee) are no longer read by anything: left in place.
+- **Build note**: the new source file moved the unity groups, and vr_grasshands.cpp used za::sin and za::cos without
+  their headers (it compiled only by another file's includes): two includes added there.
+- **Tests:** `Misc/quakevr/vrmelee_test.sh` 30/0 (flat and headset: textures filled in, the panel there, no monster
+  until a press, the lists, the chosen enemy and weapon made, a second press still one enemy, three random ones valid,
+  Clear, Refill Health after a hurt, the panel's Spawn pressed with the pointer, its Enemy row's list opened and picked
+  from); highlights_test 27/0 (its melee check now: the card opens the room); maptex 6/0; tutorial_start 8/0; menu
+  paths 0 missing.
+- **Not tested:** a second splitscreen seat and a co-op guest pressing the panel (the path is the one client command;
+  no run of it here), and the headset itself (the mock's only).
+- **Not done:** an Elite tick and a difficulty row (the brief's "perhaps"): the armed spawn's public call makes neither
+  (toolgun::armed::spawnAt: no armour, not elite); the game's skill applies as everywhere.
+- **Picture:** `review/yardmaps/s4_vrmelee.png` (from the start; the panel; the rack; the whole room from a corner with
+  a knight made).
+- **After the merge with origin/next ea559a9b2b** (s1 to s3 were in it): vrmelee 30/0, maptex 6/0, vrdestruct 29/0,
+  geomoddoors 23/0, geomodx 26/0, highlights 27/0, flatladder 7/0, tutorial_start 8/0, worldui_panels_test 33/0,
+  menu_flat_panel_test 30/0, settings_page_test 23/0, menu paths 0 missing, relcheck passed. The targeted baseline ran
+  216 cases (the merge's files): the known flakes (agarmor_5, agrunt_71, 78, 276) and three more. ragdoll_stagger 79/1
+  and agrunt_84 15/5 fail the same way on origin/next built in this tree. agrunt_258 (a downed rocket launcher grunt's
+  gun in his body while he falls: 1.66 units, 1.5 allowed) failed twice on the build made during the merge and passes
+  (0.85 units, as origin/next's) on the committed merge built again: the same sources, another build. Not this
+  branch's code (nothing of it runs in that test); it looks like a ragdoll measure that moves with the unity groups
+  (a new source file regroups the engine's compiles: Misc/quakevr/engine_unity.py), not followed further.
+
+## alsonew: the highlights panel's "also in this update" list and FULL PATCH NOTES button (branch agent/alsonew, 2026-12-13)
+
+His ask (2026-12-13): "let's just add some text below and a button that link to the full patch notes ... concise and
+polished and so that it fits".
+
+- **Under the three cards** (`vr_updatepanel.cpp`): a small heading, ALSO IN THIS UPDATE, with a rule to the panel's edge;
+  seven lines, a square bullet each, smaller and fainter than the cards' text (5.5 against 7, white at 0.8); then FULL
+  PATCH NOTES, a button as wide as the cards. Each line is one row: two of his were shortened to fit the panel's 41
+  columns ("Multiplayer: online, splitscreen, VR+flat", "Flatscreen: animated reloads, HDR, DLSS") and one lost its
+  "and" ("Grass, moss, cobwebs, light shafts, dust").
+- **The next version's:** the `also` table beside `cards` (a line a row; the build fails on a line longer than a row),
+  and `notesUrl`, the patch notes' address.
+- **The button** opens https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md, that fixed
+  address, by `menuui::openLink` (vr_menubrand.cpp): the menus' one way to a web page now (the Ko-fi link's and the
+  update notice's, SDL_OpenURL: the desktop's browser, on a Quest the headset's). For three seconds the button says
+  where: "Opened in your browser" on a flat screen and on a Quest, "Opened on your desktop" in a PC's headset
+  (`menuui::linkOpenedText`, the Ko-fi link's words too: on a Quest that one said "on your desktop" before). A second
+  press within a second and a half does nothing. No browser: a box, "The browser could not be opened. The full patch
+  notes are at:" and the address in three rows, with Try Again and Close.
+- **Keys:** Right from a row goes to the nearest button, a card's or the patch notes' (the rows at the bottom of the
+  menu are beside it); Down from the last card reaches it, Up from the first card the X; Enter or A presses; Left, B or
+  Escape gives the selection back. The mouse and the laser press it directly and light it up.
+- **Fit:** the panel is 357 true pixels tall now (258 before). 16:9, 21:9 and the headset's panel: all of it at full
+  size (the room between the status box and the zoom buttons is 405); 16:10: all of it at 0.96 (the width, as before);
+  4:3: left out as before (the logo). Where it is too tall even at 0.7 the list is left out first (the button under the
+  cards), then the button (the cards as before), then the panel. Continue's card, the rows, the logo, the status and
+  version boxes: kept clear of as before, whatever it holds.
+- **Test aids:** `vr_update_highlights squeeze <px>` takes that much off the room under the panel (the test's sweep);
+  `vr_update_highlights` also prints what the panel holds. `vr_menu_link_dryrun 2` makes a link fail as with no browser.
+  A test run never opens a browser (QVR_TEST_HIDDEN): `openLink` prints the address and keeps it (`menuui::lastLink`).
+- **Tests:** `highlights_test.sh` 33/0 (`vr_menu_highlights_test` 46/0 flat and headset: the list's rows and the button
+  inside the panel, the button by mouse or laser, Enter and A, the address asked for, the second press, the box without
+  a browser, and with 4 pixels less room at a time the list gone at 156, the button at 208, then the panel, nothing
+  over anything meanwhile). update_notice 23/0, menu_layout 37/0 and 38/0, menu_flat_panel 30/0, menu paths 0 missing.
+- **Pictures:** review/alsonew: flat_1920x1080, flat_3440x1440, flat_1280x720, flat_hover, flat_pressed,
+  flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
+- **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.

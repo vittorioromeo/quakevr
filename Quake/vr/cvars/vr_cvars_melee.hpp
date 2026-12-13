@@ -44,5 +44,9 @@ extern cvar_t vr_melee_push;
 extern cvar_t vr_melee_ragdoll_bounce;
 extern cvar_t vr_melee_ragdoll_most;
 extern cvar_t vr_melee_push_player;
+extern cvar_t vr_melee_room_enemy;
+extern cvar_t vr_melee_room_weapon;
+extern cvar_t vr_melee_room_random_enemy;
+extern cvar_t vr_melee_room_random_weapon;
 
 } // namespace qvr
