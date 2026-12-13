@@ -120,7 +120,8 @@ for at in "600 280" "540 280" "660 280" "600 220"; do S="$S;setpos $at 40 -89 0 
 S="$S;vr_worldrelight_test same;echo vrdestruct: roof;$P 600 280 3 0 0 1;$P 494 184 3 0 0 1;vr_light_fixtures"
 # (skylight3: saved and loaded: the same hole light found again from the loaded boxes, the floor lit as before)
 S="$S;save qvr_skyhole;load qvr_skyhole;wait30;$T settle;wait40;echo vrdestruct: roof loaded;$P 600 280 3 0 0 1;vr_light_fixtures"
-S="$S;vr_skyhole_gain 0;wait40;$T settle;wait20;echo vrdestruct: roof unlit;$P 600 280 3 0 0 1;vr_light_fixtures;vr_skyhole_gain 3"
+# Change both controls in one frame. The old cache key gain + 3 * cap gave (3, 0.5) and (0, 1.5) the same key.
+S="$S;vr_skyhole_gain 0;vr_skyhole_cap 1.5;wait40;$T settle;wait20;echo vrdestruct: roof unlit;$P 600 280 3 0 0 1;vr_light_fixtures;vr_skyhole_gain 3;vr_skyhole_cap 0.5"
 S="$S;map start;wait30;echo vrdestruct: run over;toggleconsole;quit"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "vrdestruct: run over" -Timeout 240 \
 	-Filter "^vrdestruct|^world relight probe|^worldrelight_same|^sky holes|ENGINE|TIMEOUT|exit=|ouldn't" >>"$LOG" 2>&1

@@ -40,11 +40,10 @@ constexpr double openShare = 0.75;  // an open floor's share of "_sunlight2" (th
 // skylight3: the place and the strength are the same on every client and after a load, whatever the order the carves
 // came in: both are worked out from the list of boxes and the open columns alone, with nothing remembered of where a
 // light stood (the slot it takes is remembered, which no surface's light depends on).
-constexpr int searchAll = 4;        // up to this many boxes every column is tried again at a change; over it, the
-                                    // latest carve's and the older boxes' columns under it
-constexpr double moveFar    = 96.0; // the light leaves its first place when the hole's middle is further off than this
-constexpr double bytes      = 0.5;  // a lightmap byte per light unit (brushlight's rangeScale)
-constexpr double leastReach = 96.0;
+constexpr int searchAll = 4;     // up to this many boxes every column is tried again at a change; over it, the
+                                 // latest carve's and the older boxes' columns under it
+constexpr double moveFar = 96.0; // the light leaves its first place when the hole's middle is further off than this
+constexpr double bytes   = 0.5;  // a lightmap byte per light unit (brushlight's rangeScale)
 
 struct Column
 {
@@ -71,13 +70,22 @@ struct Slot
     int        columns{0};
 };
 
+struct Settings
+{
+    double gain, cap, reach, bounce, merge, deflt;
+    int    most;
+    double step, least;
+
+    bool operator==(const Settings&) const = default;
+};
+
 struct State
 {
     const qmodel_t*                world{nullptr};
     bool                           fresh{true};
     unsigned                       version{0};
     za::U32                        serial{0};
-    double                         settings{-1.0};
+    Settings                       settings{};
     Slot                           slots[slotCount];
     za::Vector<lightfixtures::Off> lit, vacated;
     za::Vector<Column>             known;     // the columns found open so far (sorted)
@@ -111,16 +119,17 @@ struct Footprint
                      static_cast<int>(za::floor(hi.y / grid))};
 }
 
-// The open columns over the carved boxes found (state.known: sorted, each once); true if one is new. A column found
-// open stays open (a carve takes solid away) and is not tried again. skylight3: a change tries the columns of the
-// boxes the last carve added, and those of the older boxes under them (a column is straight: only a box over it can
-// open it); all of them while the boxes are few. (Every one at each change before: in a map carved all over, thousands
-// on the main thread.)
+// The open columns over the carved boxes found (state.known: sorted, each once); true on additions or rollback. A
+// column found open stays open (a carve takes solid away) and is not tried again. skylight3: a change tries the columns
+// of the boxes the last carve added, and those of the older boxes under them (a column is straight: only a box over it
+// can open it); all of them while the boxes are few. (Every one at each change before: in a map carved all over,
+// thousands on the main thread.)
 [[nodiscard]] bool openColumns()
 {
-    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
-    const int                     count = static_cast<int>(boxes.size() / 2);
-    if (count < state.boxes) // (the list made again: a rollback)
+    const za::Vector<glm::dvec3>& boxes      = geomod::boxList();
+    const int                     count      = static_cast<int>(boxes.size() / 2);
+    const bool                    rolledBack = count < state.boxes;
+    if (rolledBack)
     {
         state.known.clear();
         state.boxes = state.latest = 0;
@@ -184,7 +193,7 @@ struct Footprint
     }
     if (fresh.empty())
     {
-        return false;
+        return rolledBack; // Recompute slots even when the last opening disappeared.
     }
     for (const Column& c : state.known)
     {
@@ -371,17 +380,16 @@ bool update(za::Vector<int>& switched)
     {
         return false;
     }
-    const double gain     = za::max(static_cast<double>(vr_skyhole_gain.value), 0.0);
-    const double cap      = za::max(static_cast<double>(vr_skyhole_cap.value), 0.0);
-    const double reach    = za::max(static_cast<double>(vr_skyhole_reach.value), 16.0);
-    const double bounce   = za::max(static_cast<double>(vr_skyhole_bounce.value), 0.0);
-    const double merge    = za::max(static_cast<double>(vr_skyhole_merge.value), 0.0);
-    const double deflt    = za::max(static_cast<double>(vr_skyhole_default.value), 0.0);
-    const int    most     = za::min(za::max(static_cast<int>(vr_skyhole_max.value), 0), slotCount);
-    const double step     = za::max(static_cast<double>(vr_skyhole_step.value), 1.0);
-    const double least    = za::max(static_cast<double>(vr_skyhole_least.value), 0.0);
-    const double settings = gain + cap * 3.0 + reach * 7.0 + bounce * 11.0 + merge * 13.0 + deflt * 17.0 + most * 19.0 +
-                            step * 23.0 + least * 29.0;
+    const double   gain   = za::max(static_cast<double>(vr_skyhole_gain.value), 0.0);
+    const double   cap    = za::max(static_cast<double>(vr_skyhole_cap.value), 0.0);
+    const double   reach  = za::max(static_cast<double>(vr_skyhole_reach.value), 16.0);
+    const double   bounce = za::max(static_cast<double>(vr_skyhole_bounce.value), 0.0);
+    const double   merge  = za::max(static_cast<double>(vr_skyhole_merge.value), 0.0);
+    const double   deflt  = za::max(static_cast<double>(vr_skyhole_default.value), 0.0);
+    const int      most   = za::min(za::max(static_cast<int>(vr_skyhole_max.value), 0), slotCount);
+    const double   step   = za::max(static_cast<double>(vr_skyhole_step.value), 1.0);
+    const double   least  = za::max(static_cast<double>(vr_skyhole_least.value), 0.0);
+    const Settings settings{gain, cap, reach, bounce, merge, deflt, most, step, least};
     const unsigned version = geomod::version();
     const za::U32  serial  = brushes::worldPieceSerial(); // (skylight3: the world's pieces, not every loose brush)
     if (!state.fresh && version == state.version && serial == state.serial && settings == state.settings)
@@ -527,6 +535,8 @@ bool update(za::Vector<int>& switched)
         }
         if (same)
         {
+            // The quantized brightness can stay fixed while the area and diagnostic signature change.
+            state.slots[k].columns = now.columns;
             continue;
         }
         if (was.on && now.on && (glm::length(was.origin - now.origin) > 1.0 || was.end > now.end))
