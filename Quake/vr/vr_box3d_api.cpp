@@ -34,6 +34,7 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomoddoors.hpp"
 // vr_box3d_api.cpp -- the API: loads, pins, tool joints, blasts, pushes, shots and rays, held boxes, ropes and level
 // checks, counts and queries.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
@@ -1014,7 +1015,29 @@ float propMass(edict_t* ent)
     localBox(ent, model, lo, hi);
     const b3HullData* hull = propHull(ent, model, lo, hi);
     const glm::vec3   size = (hi - lo) / world->m2u;
-    return (hull ? hull->volume : size.x * size.y * size.z) * densityOf(ent, model) * props::massScale(model);
+    // (a door's piece: its volume times its door's density alone, addPropShapes)
+    const float scale = geomoddoors::isBody(ent) ? 1.f : props::massScale(model);
+    return (hull ? hull->volume : size.x * size.y * size.z) * densityOf(ent, model) * scale;
+}
+
+float propBodyMass(int num)
+{
+    if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
+    {
+        return 0.f;
+    }
+    const Slot& s = world->slots[num];
+    return s.kind == Kind::Prop && !B3_IS_NULL(s.body) && b3Body_IsValid(s.body) ? b3Body_GetMass(s.body) : 0.f;
+}
+
+bool propAwake(int num)
+{
+    if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
+    {
+        return false;
+    }
+    const Slot& s = world->slots[num];
+    return s.kind == Kind::Prop && !B3_IS_NULL(s.body) && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body);
 }
 
 namespace

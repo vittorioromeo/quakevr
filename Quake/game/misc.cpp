@@ -713,18 +713,9 @@ void VR_Explobox_Setup (Ent self)
 		// return;
 		return;
 	}
-	// self.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	self.set (&qfields::handtouch, G->SUB_Null);
-	// VR_Carry_Setup(self);
-	qc::VR_Carry_Setup (self);
-	// self.movetype = MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	// self.vr_rigid = 2;
-	self.set (&qfields::vr_rigid, 2.0f);
-	// self.carry_solid = SOLID_BBOX;
-	self.set (&qfields::carry_solid, G->VR_ATT_DAGGER_);
-	// self.carry_rigid = 2;
-	self.set (&qfields::carry_rigid, 2.0f);
+	// (handtouch, VR_Carry_Setup, MOVETYPE_TOSS, SOLID_BBOX as it is, vr_rigid 2, carry_solid, carry_rigid: the solid
+	// props' one, vr_crates.cpp)
+	qc::VR_SolidProp_Setup (self);
 	// self.vr_impact = VR_Explobox_Impact;
 	self.set (&qfields::vr_impact, G->VR_Explobox_Impact);
 	// self.velocity = '0 0 0';

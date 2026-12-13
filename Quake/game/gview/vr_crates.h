@@ -41,8 +41,7 @@ struct qgv_vr_crates
 	float FL_FORCEGRABBABLE_; // 632
 	int _633[1];
 	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
+	int _635[3];
 	float MOVETYPE_BOUNCE_; // 638
 	int _639[41];
 	game::Str string_null; // 680
@@ -113,7 +112,8 @@ struct qgv_vr_crates
 	float vr_metal_hits; // 8617
 	float vr_splinters_sent; // 8618
 	float vr_blood_sent; // 8619
-	int _8620[12];
+	int _8620[11];
+	game::Fn VR_SolidProp_Impact; // 8631
 	game::Fn VR_Crate_Impact; // 8632
 	int _8633[1];
 	game::Fn VR_Crate_Pain; // 8634
@@ -127,7 +127,9 @@ struct qgv_vr_crates
 	game::Fn VR_Crate_Break; // 8652
 	int _8653[1981];
 	game::Fn MG_func_explode_die; // 10634
-	int _10635[9512];
+	int _10635[3578];
+	game::Fn forcegrabbable_touch; // 14213
+	int _14214[5933];
 	game::Ent damage_inflictor; // 20147
 	int _20148[5150];
 	float ad_CT_EXPLO_BOX; // 25298

@@ -213,28 +213,11 @@ void VR_Debris_Setup (Ent e, float kind)
 	e.set (&qfields::classname, game::Str (ternary));
 	// e.vr_debris = kind;
 	e.set (&qfields::vr_debris, kind);
-	// e.movetype = MOVETYPE_TOSS;
-	e.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	// e.solid = SOLID_NOT_BUT_TOUCHABLE;
-	e.set (&qfields::solid, G->AID_LAVA_NAILS_);
-	// e.flags = e.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	e.set (&qfields::flags,
-	       (float)((int)(float)((int)E (e)->flags | (int)G->FL_FORCEGRABBABLE_) |
-	               (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	// (MOVETYPE_TOSS, SOLID_NOT_BUT_TOUCHABLE, FL_FORCEGRABBABLE | FL_EASYHANDTOUCH, handtouch, throwhit, owner, a thrown
+	// thing that deals no damage of its own and stays, VR_Carry_Setup: the light props' one, vr_crates.cpp)
+	qc::VR_LightProp_Setup (e);
 	// e.touch = VR_Debris_Touch;
 	e.set (&qfields::touch, G->VR_Debris_Touch);
-	// e.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	e.set (&qfields::handtouch, G->SUB_Null);
-	// e.throwhit = QVR_THROWHIT_HIT;
-	e.set (&qfields::throwhit, G->TRUE_);
-	// e.owner = world;
-	e.set (&qfields::owner, G->world);
-	// SetThrownWeaponDealDamage(e, FALSE);
-	qc::SetThrownWeaponDealDamage (e, G->cVR_OffHand);
-	// SetThrownWeaponDisappearOnHit(e, FALSE);
-	qc::SetThrownWeaponDisappearOnHit (e, G->cVR_OffHand);
-	// VR_Carry_Setup(e); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup (e);
 	// e.vr_impact = VR_Debris_Impact;
 	e.set (&qfields::vr_impact, G->VR_Debris_Impact);
 	// };

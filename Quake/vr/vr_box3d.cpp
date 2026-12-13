@@ -338,6 +338,10 @@ namespace
 // Densities (kg/m^3) of the props' hulls: only their ratios matter (what knocks what how far).
 [[nodiscard]] float densityOf(edict_t* ent, const qmodel_t* model)
 {
+    if (geomoddoors::isBody(ent))
+    {
+        return geomoddoors::density(ent); // a door off its hinges, its pieces: a crate's, by its material (doorgrab)
+    }
     if (model->type == mod_brush)
     {
         return 400.f; // ammo and health boxes: full of shells, nails, cells, medkits
@@ -387,6 +391,11 @@ namespace
     if (const float own = ent && fields().vr_prop_mass >= 0 ? fieldFloat(ent, fields().vr_prop_mass) : 0.f; own > 0.f)
     {
         return own;
+    }
+    // A broken door's piece: its cell's volume in crates, by its material and Door Debris Weight (doorgrab).
+    if (const float bit = ent ? geomoddoors::bitMass(ent) : 0.f; bit > 0.f)
+    {
+        return bit;
     }
     const float prop = propMassSetting(model);
     return prop > 0.f ? prop : weaponMassSetting(ent, model);

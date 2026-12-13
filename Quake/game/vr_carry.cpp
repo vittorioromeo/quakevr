@@ -19,6 +19,7 @@
 #include "decls/weapons.h"
 #include "gview/vr_carry.h"
 #include "../vr/tunables/vr_tunables_misc_p.hpp"
+#include "../console.h"
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -4551,10 +4552,22 @@ float VR_Carry_Follow (Ent box, glm::vec3 target)
 	}
 	if (G->trace_allsolid || t0)
 	{
-		// dprint("carry: stopped at the body, let go\n");
-		bi::dprint (qstr::carry_stopped_at_the_body_let);
-		// return FALSE;
-		return 0.0f;
+		// doorgrab4: flat play's throw (the B key) swings the hand back past the shoulder and forward again: a wide
+		// thing in one hand (a door's panel: 72 units across at 9 kg) met the body there and was let go mid wind-up,
+		// nothing thrown ("the wind-up is over: what it held is gone"). The throw keeps it: out of the body where
+		// carrybody found room, else where it is; it leaves the hand at the throw's own speed.
+		if (qc::VR_FlatThrow_Has (G->self, box) == 0.0f)
+		{
+			// dprint("carry: stopped at the body, let go\n");
+			bi::dprint (qstr::carry_stopped_at_the_body_let);
+			// return FALSE;
+			return 0.0f;
+		}
+		Con_DPrintf ("carry: stopped at the body, kept: the flat throw has it\n");
+		if (G->trace_allsolid != 0.0f)
+		{
+			target = E (box)->origin;
+		}
 	}
 	// vector from = box.origin;
 	from = E (box)->origin;

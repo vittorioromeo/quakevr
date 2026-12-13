@@ -22,9 +22,7 @@ struct qgv_vr_v1116_test
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	int _620[2];
 	float FL_MONSTER_; // 622
-	int _623[1427];
-	float cvarh_vr_chainsaw_drop_run; // 2050
-	int _2051[1659];
+	int _623[3087];
 	float cvarh_vr_v1116_test; // 3710
 	int _3711[35688];
 	game::Ent vr_agt_player; // 39399

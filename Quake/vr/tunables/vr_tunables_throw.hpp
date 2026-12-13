@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "73f8df53bcdeabed")
+#pragma detect_mismatch("qvr_tunables_table", "6acc2cfe1d71f90f")
 #endif
 
 namespace qvr
@@ -76,7 +76,7 @@ inline constexpr Tunable vr_throw_grab_press{"vr_throw_grab_press", "0.7", tunab
 inline constexpr Tunable vr_throw_2h_window{"vr_throw_2h_window", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_throw_2h_damage{"vr_throw_2h_damage", "1.25", tunableValue("1.25")};
 #else
-extern Tunable tunables[3780]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3786]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_throw_peak_span = tunables[14];
 inline constexpr Tunable& vr_throw_ang_threshold = tunables[15];
 inline constexpr Tunable& vr_throw_ang_factor = tunables[16];
@@ -89,55 +89,55 @@ inline constexpr Tunable& vr_throw_weight_influence = tunables[23];
 inline constexpr Tunable& vr_throw_assist_full = tunables[24];
 inline constexpr Tunable& vr_throw_assist_range = tunables[25];
 inline constexpr Tunable& vr_throw_assist_speed = tunables[26];
-inline constexpr Tunable& vr_throw_heavy_from = tunables[364];
-inline constexpr Tunable& vr_throw_heavy_exp = tunables[365];
-inline constexpr Tunable& vr_throw_heavy_max = tunables[366];
-inline constexpr Tunable& vr_throw_kill_push = tunables[420];
-inline constexpr Tunable& vr_throw_window = tunables[552];
-inline constexpr Tunable& vr_throw_lever_arm = tunables[553];
-inline constexpr Tunable& vr_throw_dir_lookback = tunables[554];
-inline constexpr Tunable& vr_throw_slowmo_max_speed = tunables[555];
-inline constexpr Tunable& vr_throw_pitch = tunables[556];
-inline constexpr Tunable& vr_throw_gravity = tunables[557];
-inline constexpr Tunable& vr_throw_gain_max = tunables[558];
-inline constexpr Tunable& vr_throw_max_speed = tunables[559];
-inline constexpr Tunable& vr_throw_mass_light = tunables[560];
-inline constexpr Tunable& vr_throw_mass_exp = tunables[561];
-inline constexpr Tunable& vr_throw_mass_knee = tunables[562];
-inline constexpr Tunable& vr_throw_2h_strength = tunables[563];
-inline constexpr Tunable& vr_throw_2h_heave = tunables[564];
-inline constexpr Tunable& vr_throw_flick_mass = tunables[565];
-inline constexpr Tunable& vr_throw_spin_mass_exp = tunables[566];
-inline constexpr Tunable& vr_throw_hitbox = tunables[567];
-inline constexpr Tunable& vr_throw_hit_min_speed = tunables[568];
-inline constexpr Tunable& vr_throw_hit_top = tunables[573];
-inline constexpr Tunable& vr_throw_hit_ramp = tunables[574];
-inline constexpr Tunable& vr_throw_hit_ramp_floor = tunables[575];
-inline constexpr Tunable& vr_throw_2h_nomelee = tunables[576];
-inline constexpr Tunable& vr_throw_2h_melee_immune = tunables[577];
-inline constexpr Tunable& vr_throw_assist = tunables[588];
-inline constexpr Tunable& vr_throw_assist_cone = tunables[589];
-inline constexpr Tunable& vr_throw_assist_strength = tunables[590];
-inline constexpr Tunable& vr_throw_restitution = tunables[591];
-inline constexpr Tunable& vr_throw_friction = tunables[592];
-inline constexpr Tunable& vr_throw_spin_max = tunables[593];
-inline constexpr Tunable& vr_throw_spin_align = tunables[594];
-inline constexpr Tunable& vr_throw_point_align = tunables[595];
-inline constexpr Tunable& vr_throw_point_time = tunables[596];
-inline constexpr Tunable& vr_throw_point_angle = tunables[597];
-inline constexpr Tunable& vr_throw_point_spin = tunables[598];
-inline constexpr Tunable& vr_throw_point_damp = tunables[599];
-inline constexpr Tunable& vr_throw_point_dagger_align = tunables[600];
-inline constexpr Tunable& vr_throw_point_dagger_time = tunables[601];
-inline constexpr Tunable& vr_throw_point_dagger_angle = tunables[602];
-inline constexpr Tunable& vr_throw_point_dagger_spin = tunables[603];
-inline constexpr Tunable& vr_throw_point_dagger_damp = tunables[604];
-inline constexpr Tunable& vr_throw_point_rev_pole = tunables[605];
-inline constexpr Tunable& vr_throw_point_rev_blade = tunables[606];
-inline constexpr Tunable& vr_throw_self_grace = tunables[612];
-inline constexpr Tunable& vr_throw_grab_press = tunables[613];
-inline constexpr Tunable& vr_throw_2h_window = tunables[614];
-inline constexpr Tunable& vr_throw_2h_damage = tunables[1588];
+inline constexpr Tunable& vr_throw_heavy_from = tunables[370];
+inline constexpr Tunable& vr_throw_heavy_exp = tunables[371];
+inline constexpr Tunable& vr_throw_heavy_max = tunables[372];
+inline constexpr Tunable& vr_throw_kill_push = tunables[426];
+inline constexpr Tunable& vr_throw_window = tunables[558];
+inline constexpr Tunable& vr_throw_lever_arm = tunables[559];
+inline constexpr Tunable& vr_throw_dir_lookback = tunables[560];
+inline constexpr Tunable& vr_throw_slowmo_max_speed = tunables[561];
+inline constexpr Tunable& vr_throw_pitch = tunables[562];
+inline constexpr Tunable& vr_throw_gravity = tunables[563];
+inline constexpr Tunable& vr_throw_gain_max = tunables[564];
+inline constexpr Tunable& vr_throw_max_speed = tunables[565];
+inline constexpr Tunable& vr_throw_mass_light = tunables[566];
+inline constexpr Tunable& vr_throw_mass_exp = tunables[567];
+inline constexpr Tunable& vr_throw_mass_knee = tunables[568];
+inline constexpr Tunable& vr_throw_2h_strength = tunables[569];
+inline constexpr Tunable& vr_throw_2h_heave = tunables[570];
+inline constexpr Tunable& vr_throw_flick_mass = tunables[571];
+inline constexpr Tunable& vr_throw_spin_mass_exp = tunables[572];
+inline constexpr Tunable& vr_throw_hitbox = tunables[573];
+inline constexpr Tunable& vr_throw_hit_min_speed = tunables[574];
+inline constexpr Tunable& vr_throw_hit_top = tunables[579];
+inline constexpr Tunable& vr_throw_hit_ramp = tunables[580];
+inline constexpr Tunable& vr_throw_hit_ramp_floor = tunables[581];
+inline constexpr Tunable& vr_throw_2h_nomelee = tunables[582];
+inline constexpr Tunable& vr_throw_2h_melee_immune = tunables[583];
+inline constexpr Tunable& vr_throw_assist = tunables[594];
+inline constexpr Tunable& vr_throw_assist_cone = tunables[595];
+inline constexpr Tunable& vr_throw_assist_strength = tunables[596];
+inline constexpr Tunable& vr_throw_restitution = tunables[597];
+inline constexpr Tunable& vr_throw_friction = tunables[598];
+inline constexpr Tunable& vr_throw_spin_max = tunables[599];
+inline constexpr Tunable& vr_throw_spin_align = tunables[600];
+inline constexpr Tunable& vr_throw_point_align = tunables[601];
+inline constexpr Tunable& vr_throw_point_time = tunables[602];
+inline constexpr Tunable& vr_throw_point_angle = tunables[603];
+inline constexpr Tunable& vr_throw_point_spin = tunables[604];
+inline constexpr Tunable& vr_throw_point_damp = tunables[605];
+inline constexpr Tunable& vr_throw_point_dagger_align = tunables[606];
+inline constexpr Tunable& vr_throw_point_dagger_time = tunables[607];
+inline constexpr Tunable& vr_throw_point_dagger_angle = tunables[608];
+inline constexpr Tunable& vr_throw_point_dagger_spin = tunables[609];
+inline constexpr Tunable& vr_throw_point_dagger_damp = tunables[610];
+inline constexpr Tunable& vr_throw_point_rev_pole = tunables[611];
+inline constexpr Tunable& vr_throw_point_rev_blade = tunables[612];
+inline constexpr Tunable& vr_throw_self_grace = tunables[618];
+inline constexpr Tunable& vr_throw_grab_press = tunables[619];
+inline constexpr Tunable& vr_throw_2h_window = tunables[620];
+inline constexpr Tunable& vr_throw_2h_damage = tunables[1594];
 #endif
 
 } // namespace qvr

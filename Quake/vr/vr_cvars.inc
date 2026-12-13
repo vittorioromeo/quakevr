@@ -2563,6 +2563,10 @@ QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE | QVR_OWN)
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
 // 0: doors are never blown off. (vr_geomod 2, Extreme: keyed and secret doors too.)
 QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE | QVR_RULE)
+// doorgrab (vr_geomoddoors.hpp): how heavy a broken door's pieces are, times this. At 1 a wooden piece the size of
+// a small crate weighs what the crate does (40 kg), a piece by its volume, metal 2x and stone 2.5x of wood. Live:
+// the pieces lying about weigh by it at once (Box3D's bodies made again). The host's (a rule).
+QVR_CVAR(vr_geomod_door_weight, "1", CVAR_ARCHIVE | QVR_RULE)
 // geomodinsides (vr_geomod.hpp, "The walls' insides"): a crater's own faces show the wall's inside by its material --
 // torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
 // 0: they take the wall's own texture, as before.

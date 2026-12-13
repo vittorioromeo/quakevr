@@ -225,9 +225,10 @@ struct Slot // what one edict is in the world (by its number)
     bool  gib{false};   // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
     bool  soft{false};  // isSoft
     bool  brush{false}; // angles as a brush model's
-    bool  doorBody{false}; // props: a door blown off its hinges (geomoddoors::isBody): its Quake box follows its turn
-    int   doorLeaf{0};     // ... the door leaf it is of (geomoddoors::leafOf: a break's leaves don't meet at first)
-    bool  spins{false};    // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
+    bool  doorBody{false};  // props: a door blown off its hinges (geomoddoors::isBody): its Quake box follows its turn
+    float doorDensity{0.f}; // ... the density it was made with (Door Debris Weight moved: made again)
+    int   doorLeaf{0};      // ... the door leaf it is of (geomoddoors::leafOf: a break's leaves don't meet at first)
+    bool  spins{false};     // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
     const qmodel_t* mag{nullptr}; // props: a gun's seated magazine its body was made with (seatedMagazine; nullptr none)
     int   attach{0};              // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
     float open{0.f}; // props, held props: the degrees its parts were posed open in its body (held::propOpen; propguns)
@@ -843,6 +844,18 @@ struct World
                                 // speed: his level speed; shoveBumped, vr_flat_slide_prop_push)
     };
     za::Vector<Bump> bumps;
+    // A player's walk held up by props that give way (noteHeldUp: a broken door's solid pieces), by his number: how
+    // long so far, where and when he was last looked at, when he last met one, and until when his body passes them
+    // (VR_DragPasses). Times are the server's.
+    struct HeldUp
+    {
+        float     held{0.f};
+        double    passUntil{0.0};
+        double    seen{0.0}, bumpedAt{-1.0};
+        glm::vec3 at{0.f};
+        bool      bumped{false};
+    };
+    za::Vector<HeldUp> heldUp;
     ankerl::unordered_dense::map<PropHullKey, b3HullData*, PropHullKeyHash> propHulls; // nullptr: no hull (a box instead)
     // The hulls of the props made this frame, posted to the pool before syncEntities' loop (prebuildPropHulls; propHull
     // takes each; what is left goes into propHulls at the loop's end).
@@ -1833,7 +1846,9 @@ void              syncPropBlades(float dt);
 float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, float force, float lift, float hertz, float letGo);
 [[nodiscard]] bool propDragOf(int player, int hand, int& num, glm::vec3& at, glm::quat& turn, float& off);
 // Whether player `player` pushes prop or ragdoll `num` with his hands (vr_flat_grab_push): his body's capsule doesn't shove it (preSolve).
-[[nodiscard]] bool  dragsProp(int player, int num);
+[[nodiscard]] bool dragsProp(int player, int num);
+// Whether any player has prop `num` by a hand's hold on it (dragged by its surface with H, or on a blade).
+[[nodiscard]] bool  propInHands(int num);
 [[nodiscard]] float grabReach(int player, int hand);
 inline unsigned     shapeGeneration = 1;
 

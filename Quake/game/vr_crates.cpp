@@ -1040,6 +1040,68 @@ void VR_SolidProp_Impact (float xSpeed)
 	// };
 }
 
+// doorgrab: the one set-up of a solid physics prop (a crate, a barrel, an explosive box, a broken door's solid piece):
+// carried by hand (VR_Carry_Setup; nothing to take by touch), a Box3D body players, monsters and shots meet
+// (vr_rigid 2, SOLID_BBOX: its Quake box kept round it as it turns), solid again once let go (carry_solid,
+// carry_rigid: the torso's collision and the walk's load while carried). C++ only, no table line.
+void VR_SolidProp_Setup (Ent e)
+{
+	QCPP_VM ();
+	constexpr float movetypeToss = 6.0f; // MOVETYPE_TOSS
+	constexpr float solidBbox = 2.0f; // SOLID_BBOX
+	e.set (&qfields::handtouch, G->SUB_Null); // nothing to take (VR_Carry_Setup keeps it as carry_use)
+	qc::VR_Carry_Setup (e);
+	e.set (&qfields::movetype, movetypeToss);
+	e.set (&qfields::solid, solidBbox);
+	e.set (&qfields::vr_rigid, 2.0f);
+	e.set (&qfields::carry_solid, solidBbox);
+	e.set (&qfields::carry_rigid, 2.0f);
+}
+
+// doorgrab: the one set-up of a light physics prop lying about (a crate's board, a rock or brick, a broken door's small
+// piece): taken by a hand's touch, force grabbed, carried, nudged and thrown (VR_Carry_Setup, a Box3D body: vr_rigid 1),
+// never in a player's way (SOLID_NOT_BUT_TOUCHABLE). Its caller sets its touch (forcegrabbable_touch, by its own
+// function: saves name it) and its vr_impact. C++ only, no table line.
+void VR_LightProp_Setup (Ent e)
+{
+	QCPP_VM ();
+	constexpr float movetypeToss = 6.0f; // MOVETYPE_TOSS
+	constexpr float throwhitHit = 1.0f; // QVR_THROWHIT_HIT
+	e.set (&qfields::movetype, movetypeToss);
+	e.set (&qfields::solid, G->AID_LAVA_NAILS_); // SOLID_NOT_BUT_TOUCHABLE
+	// FL_FORCEGRABBABLE | FL_EASYHANDTOUCH
+	e.set (&qfields::flags,
+	       (float)((int)(float)((int)E (e)->flags | (int)G->FL_FORCEGRABBABLE_) |
+	               (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	e.set (&qfields::handtouch, G->SUB_Null); // nothing to take (VR_Carry_Setup keeps it as carry_use)
+	e.set (&qfields::throwhit, throwhitHit);
+	e.set (&qfields::owner, G->world);
+	qc::SetThrownWeaponDealDamage (e, 0.0f);
+	qc::SetThrownWeaponDisappearOnHit (e, 0.0f);
+	qc::VR_Carry_Setup (e); // carried, nudged, thrown; a rigid body (vr_rigid 1)
+}
+
+// doorgrab: a broken door's piece (the engine's vr_geomoddoors.cpp makes it, "vr_door_bit", and asks this once: its
+// model, box and place set, not yet linked). xSolid: a big one, handled as a crate is in every way (one or two hands,
+// dragged, pushed, kicked, stood on, thrown: its hits by its weight, VR_SolidProp_Impact); else a small one, as a
+// crate's board or a brick (picked up, force grabbed, thrown). Its weight is the engine's (its volume, its door's
+// material, Door Debris Weight: box3d's densityOf).
+void VR_DoorBit_Setup (Ent e, float xSolid)
+{
+	QCPP_VM ();
+	if (xSolid != 0.0f)
+	{
+		qc::VR_SolidProp_Setup (e);
+		e.set (&qfields::vr_impact, G->VR_SolidProp_Impact);
+	}
+	else
+	{
+		qc::VR_LightProp_Setup (e);
+		e.set (&qfields::touch, G->forcegrabbable_touch);
+	}
+	bi::setorigin (e, E (e)->origin); // (linked as it is now)
+}
+
 namespace
 {
 // systhrow (sysaudit Props 5): what the overhead slam takes: a crate or barrel as before, or any breakable prop
@@ -1978,28 +2040,11 @@ void VR_CratePiece_Setup (Ent p)
 	p.set (&qfields::classname, qstr::vr_crate_piece);
 	// p.vr_cratekind = 3;
 	p.set (&qfields::vr_cratekind, 3.0f);
-	// p.movetype = MOVETYPE_TOSS;
-	p.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	// p.solid = SOLID_NOT_BUT_TOUCHABLE;
-	p.set (&qfields::solid, G->AID_LAVA_NAILS_);
-	// p.flags = p.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	p.set (&qfields::flags,
-	       (float)((int)(float)((int)E (p)->flags | (int)G->FL_FORCEGRABBABLE_) |
-	               (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	// (MOVETYPE_TOSS, SOLID_NOT_BUT_TOUCHABLE, FL_FORCEGRABBABLE | FL_EASYHANDTOUCH, handtouch, throwhit, owner, a thrown
+	// thing that deals no damage of its own and stays, VR_Carry_Setup: the light props' one)
+	qc::VR_LightProp_Setup (p);
 	// p.touch = VR_CratePiece_Touch;
 	p.set (&qfields::touch, G->VR_CratePiece_Touch);
-	// p.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	p.set (&qfields::handtouch, G->SUB_Null);
-	// p.throwhit = QVR_THROWHIT_HIT;
-	p.set (&qfields::throwhit, G->TRUE_);
-	// p.owner = world;
-	p.set (&qfields::owner, G->world);
-	// SetThrownWeaponDealDamage(p, FALSE);
-	qc::SetThrownWeaponDealDamage (p, G->cVR_OffHand);
-	// SetThrownWeaponDisappearOnHit(p, FALSE);
-	qc::SetThrownWeaponDisappearOnHit (p, G->cVR_OffHand);
-	// VR_Carry_Setup(p); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup (p);
 	// p.vr_impact = VR_CratePiece_Impact;
 	p.set (&qfields::vr_impact, G->VR_CratePiece_Impact);
 	// p.health = 1;
@@ -2583,20 +2628,8 @@ void VR_Crate_Setup (Ent e, float kind)
 	e.set (&qfields::vr_cratekind, kind);
 	// e.vr_blocksight = 1;
 	e.set (&qfields::vr_blocksight, 1.0f);
-	// e.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	e.set (&qfields::handtouch, G->SUB_Null);
-	// VR_Carry_Setup(e);
-	qc::VR_Carry_Setup (e);
-	// e.movetype = MOVETYPE_TOSS;
-	e.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	// e.solid = SOLID_BBOX;
-	e.set (&qfields::solid, G->VR_ATT_DAGGER_);
-	// e.vr_rigid = 2;
-	e.set (&qfields::vr_rigid, 2.0f);
-	// e.carry_solid = SOLID_BBOX;
-	e.set (&qfields::carry_solid, G->VR_ATT_DAGGER_);
-	// e.carry_rigid = 2;
-	e.set (&qfields::carry_rigid, 2.0f);
+	// (handtouch, VR_Carry_Setup, MOVETYPE_TOSS, SOLID_BBOX, vr_rigid 2, carry_solid, carry_rigid: the solid props' one)
+	qc::VR_SolidProp_Setup (e);
 	// e.vr_impact = VR_Crate_Impact;
 	e.set (&qfields::vr_impact, G->VR_Crate_Impact);
 	// e.velocity = '0 0 0';
@@ -2878,6 +2911,12 @@ void VR_SolidProp_Impact ()
 {
 	float* const qg = qcvm->globals;
 	qc::VR_SolidProp_Impact (F (OFS_PARM0));
+	QCPP_DONEG ();
+}
+void VR_DoorBit_Setup ()
+{
+	float* const qg = qcvm->globals;
+	qc::VR_DoorBit_Setup (game::self (), F (OFS_PARM0));
 	QCPP_DONEG ();
 }
 void VR_Crate_SlamFrame ()

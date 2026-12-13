@@ -1856,6 +1856,22 @@ void keepStrain(World::PushKeep& k,
 }
 } // namespace
 
+bool propInHands(int num)
+{
+    if (!world)
+    {
+        return false;
+    }
+    for (const World::PropBlade& h : world->propBlades)
+    {
+        if (h.num == num)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool dragsProp(int player, int num)
 {
     if (!world || vr_flat_grab_push.value == 0.f)
