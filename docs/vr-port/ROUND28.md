@@ -11170,6 +11170,52 @@ brief_rigsolve4.md: rigsolve3 cleared for shipping. His keys only read (a copy o
   studio pose by pose and in a headset; agrunt's 247 cases and run_baseline were not run this pass.
 - Scripts: `scratch/rigsolve4_final.sh` (hashes, shots, suites), `rigsolve4_sheet.py`, `rigsolve3_all.sh d1`.
 
+## small1213b: steady and flaky test failures, each traced to the game or the test (branch agent/small1213b, 2026-12-13)
+
+Six listed; three fixed, one traced and left open, two not started (the budget ended). One commit each.
+
+1. **swingcost_16, "monster_hell_knight placed in a wall (fwd 700, left -150)": the scene's fault.** From the hall's spot
+   (0 -288, facing north) that is (150, 412), inside the third mantle block (x 128..192, y 352..416, top 72 in
+   `make_vrtesthall_map.py`); vr_scenario's placement trace starts 64 up, in the block. Moved to left -250. 28 of 28
+   placed, 0 problems; `vr_swingpath_cost 2160 16` still finds 177 frames with sixteen inside a swing (most 23).
+2. **drill_range, meleeaudit_slash_saw_grunt/knight, "the hands' ammo counters were stale: main 100 (the pools: 0)":
+   the game's fault.** `updateAmmoCounter` (weapons.cpp; every pickup's and give's refresh) knew the enemy guns and the
+   flare gun, not the fuel tools (weapon 14, the chainsaw and the drill): no pool feeds them, so it wrote 0 over the
+   fuel, and only `VR_Chainsaw_Frame` (PlayerPostThink) put ceil(fuel) back. A pickup inside the player's own move was
+   put right the same frame; one made after PostThink (a tossed backpack landing on the player: SV_Impact from the
+   pack's own physics) reads 0 for one frame. That last part is from reading the frame's order, not captured in a run.
+   Now the refresh writes the fuel itself; the check is unchanged and reads OK (main 100 from 100) on all three.
+3. **agrunt_280 corpsegrip, case 3 "nothing taken, not on a limb": the test's fault.** Measured at the grip (seed 1): the
+   hand's point 2.3 units off the nearest limb (the reach is 2), the closed fist 3.4 off, no contact on either of the
+   hand's bodies (the open hand's box, the fist's sphere) in any frame of the reach. The limb, 27 units up on a corpse
+   propped on the gun in its dead hand, moved 2.3 units from under the aim in the reach's last nine frames; the test
+   pressed the grip at its stale aim. The hand never touched the limb. An engine change letting the open hand's
+   contact count as a touch changed nothing (there was no contact) and was taken back out
+   (`scratch/small1213b_openhand.patch`). The test now finds a limb's aim anew and reaches again when no limb is in the
+   hand's reach at the aim (as the loose gun's cases do when the hand stops short); the verdict's rule is as it was;
+   its log gives the point's and the fist's distance from the limb (`box3d::ragdollGap`, a test helper). Seed 1 4/0
+   (before the merge once through the new reach and once without it; after the merge 4/0 without it), seed 3 4/0,
+   seed 2 3/1 on case 6 (the loose gun: the hand 19-22 cm short of its aim three times; the new path not taken there;
+   not compared with next). **Not found: what moved the limb, and why it passed on agent/doorgrab** (not bisected: four
+   merges since, swings-s1, small1213, swings-s2, rigsolve3).
+4. **mp foehold, "B's grip on a knight's belly is a limb grab on the server": traced, OPEN.** 14 lost of 28 runs here
+   (under load). In every lost run the server has B's hand exactly where the test asked (-257.5 -93.8 20.6: the mock's
+   hand is not late and the server's copy of it is right) and says "no living enemy within 8.0 cm of its fist (the
+   nearest 12-46 cm)": the knight is not there. `edict` at each step (now in the run's notes on a lost grip): at
+   -260 -88 standing when B is put before it; 0.6 s on at about -251 -97 in knight_walk with goalentity stl_marker (the
+   stealth's Alert, yaw 292-315, towards where the grunt was killed); 20 units off by the grip; in 3 of 6 lost runs
+   read it is by then knight_run with enemy player 2 (B), though A and B both answered "notarget ON". So no grab is
+   lost in the network or at the reach check. A first reading (the dying grunt's last shots) did not hold: lost and
+   taken runs have them alike, and `vr_stealth_noise 0` on the host still lost 5 of 12 (taken back out). **Not found:
+   what makes the knight Alert, and whether a monster turning Hostile on a notarget player is meant.** Seen once in
+   12: "the knight slipped out of B's hand catches itself, or goes over" failing (its comment names that variance).
+   The mp melee and blade lines (the crowbar's parry, the sword staying with the hand) were not looked at.
+5. rigstudio swing and stretch: not started. 6. ragimpact_test 38/2, ragdoll_ragtest 41/2: not started.
+
+Mistake to avoid: `run.sh` beside `mp_test.py --base bases/<tree>/qbase` shares the base: a corpsegrip run started
+then came up without the mock headset ("failed to start openxr backend") and printed no verdict; alone it passes.
+Scripts (scratch/): `small1213b_280.sh`, `small1213b_foehold_runs.sh`, `small1213b_foehold_tab2.py`.
+
 ## doorgrab6: a dozen light pieces kept by rank, the give-way rule's three gaps closed; drawing the settled pieces together NOT done (branch agent/doorgrab, 2026-12-13)
 
 Follows "doorgrab5" above (brief `brief_doorgrab6.md`). Step 1 (a to d) done; step 2 (the settled pieces drawn as one

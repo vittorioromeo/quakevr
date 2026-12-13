@@ -670,6 +670,9 @@ void ragdollBladeWindow(int num, float seconds);
 [[nodiscard]] int ragdollBladeShapes(int num, float& lowest);
 // Whether hand point `at` (units) is within vr_ragdoll_grab_reach of a limb of edict `num`'s ragdoll (a hand touching it).
 [[nodiscard]] bool ragdollReach(int num, const glm::vec3& at);
+// Tests (corpsegrip): how far (units) world point `at` is from the nearest part of edict `num`'s ragdoll, as
+// ragdollReach measures it. -1: no ragdoll.
+[[nodiscard]] float ragdollGap(int num, const glm::vec3& at);
 // Whether a hold on part `part` of edict `num`'s ragdoll is a hold on the weapon riding its part `rides` (QC
 // VR_AG_RagProp) with its grip at `grip`: that part, the part holding it (a loose piece's holder, the gun welded there;
 // else `rides`), that arm's hand or forearm, or the other arm's with its hand on the grip.

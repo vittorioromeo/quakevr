@@ -3672,30 +3672,47 @@ def rag_stats(errs):
             "rot_mean": sum(re_) / n, "rot_p95": re_[min(n - 1, int(0.95 * n))], "rot_max": re_[-1]}
 
 
+def foehold_where(srv, num, tag):
+    """The server's `edict num` -> its origin, yaw, think and enemy now, in a few words (a lost grip's notes)."""
+    mark = srv.mark()
+    srv.cmd("edict %d; vr_mp_after 0.02 foehold_where_%s" % (num, tag))
+    srv.wait(r"mp_after: .* foehold_where_%s" % tag, 30, mark, "where %d is (%s)" % (num, tag))
+    want = re.compile(r"^(origin|velocity|angles|enemy|goalentity|think|health)\s")
+    return "; ".join(" ".join(l.split()) for l in srv.lines[mark:] if want.match(l))[:300]
+
+
 def foehold_take(s, srv, b, eb, cls, ahead, label):
     """A `cls` spawned `ahead` units before the host, B put 36 units in front of it and his main hand's grip closed on its
     belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
-    was not taken by a limb."""
+    was not taken by a limb (then the run's notes say where the server had it at each step, small1213b: it is the
+    enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
     since = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
     _, line = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "%s spawned (%s)" % (cls, label))
     m = re.search(r"vr_physics_spawn: (\d+) \S+ at (-?\d+) (-?\d+) (-?\d+)", line)
     num, mx, my, mz = int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))
     put_at(srv, b, eb, (mx, my - 36.0, HALL_Z), 90)
+    where = ["B before it: " + foehold_where(srv, num, label + "_put")]
     # (raggrab_test's TORSO seen from a player facing +y: 2.4 units to his right of its middle, 5.8 before it, 3.5 under)
     belly = (mx + 2.4, my - 2.0, mz - 6.5)  # (the fist ends 3.8 before the asked point and 3 over it)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.6 foehold_stand_%s" % label)  # (it lands and stands; B's place is the server's)
     srv.wait(r"mp_after: .* foehold_stand_%s" % label, 60, mark, "%s stands (%s)" % (cls, label))
+    where.append("0.6 s on: " + foehold_where(srv, num, label + "_stood"))
     b.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % belly)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.3 foehold_hand_%s" % label)
     srv.wait(r"mp_after: .* foehold_hand_%s" % label, 60, mark, "B's hand on it (%s)" % label)
+    where.append("B's hand there 0.3 s: " + foehold_where(srv, num, label + "_hand"))
     since = srv.mark()
     b.cmd("vr_mock_button main grip 1")
     try:
         srv.wait(r"limb grab: %s \(%d\) taken by the main hand" % (cls, num), 15, since, "B's limb grab (%s)" % label)
     except StepFailed:
+        where.append("15 s after the grip: " + foehold_where(srv, num, label + "_lost"))
+        s.note("lost grip (%s %d, spawned at %.0f %.0f %.0f, the hand asked to %.1f %.1f %.1f): %s" % (
+            cls, num, mx, my, mz, belly[0], belly[1], belly[2], " || ".join(where)))
+        s.note("lost grip (%s): the server: %s" % (label, " | ".join(l.strip()[:200] for l in srv.lines[since:] if l.startswith("foegrab:"))[:600]))
         return None
     return num, belly, since
 
@@ -3799,6 +3816,12 @@ def foehold(s):
     either side."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    # (small1213b, OPEN: "B's grip on a knight's belly" lost in 14 runs of 28 under load. B's hand is where it was asked
+    # to be on the server; the knight is not: the stealth's Alert walks it off (goalentity stl_marker, knight_walk, yaw
+    # 292-315, towards where the grunt was killed: 9-15 units in the 0.6 s it is given to stand, 20 by the grip), and
+    # it often ends Hostile to B (enemy: player 2) though both players have notarget ON. vr_stealth_noise 0 on the host
+    # did not stop it (5 lost of 12), so it is not a noise it hears; what draws it is not found. foehold_take's notes
+    # give the knight's place at each step of a lost grip.)
     a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8; tune vr_foegrab_raggrab_free 10")
     b.cmd("god; notarget")
     client = eb  # (vr_ragdoll_list's "client N": his entity's number)
