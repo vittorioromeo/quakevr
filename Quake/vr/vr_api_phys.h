@@ -173,12 +173,14 @@ extern "C"
         const float*    vel,
         float speed); // SV_UserFriction's ledge test: nonzero if the floor drops away ahead (vr_hull_edge_probe:
                       // from the narrow box's leading edge; a point in solid has floor)
+    int VR_RocketMoveBox(struct edict_s* ent, const float* mins, const float* maxs, float* boxmins, float* boxmaxs);
     int VR_HullClipBSP(struct edict_s* ent,
                        const float*    start,
                        const float*    boxmins,
                        const float*    boxmaxs,
                        const float*    end,
-                       trace_t* trace); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
+                       trace_t*        trace,
+                       int rocket); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
     // geomoddraw: SV_ClipMoveToEntity for a crater group's entity (its pieces' boxes, not its merged hull): nonzero if
     // it traced
     int VR_HullClipGroup(struct edict_s* ent,
@@ -190,7 +192,7 @@ extern "C"
     // The carved world (Path 3, vr_geomod.cpp): a world trace whose box reaches a promoted box meets the world's
     // brushes less the promoted ones (the promoted runtime brushes meet it as entities): nonzero if it traced
     // (SV_Move's world clip, its zero-length moves too); 0: the compiled hull, as ever. Main thread.
-    int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace);
+    int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace, int rocket);
     // SV_PointContents inside a promoted box: nonzero with *contents set (solid within a promoted piece or what is left
     // of the world's own brushes there, else the leaf's own contents; empty in the crater). Main thread.
     int VR_GeomodPointContents(const float* p, int* contents);

@@ -73,6 +73,7 @@ typedef struct
 	int			hittype;		// QVR: (its type, with the class)
 	const float	*portalturned;	// QVR: with portalplane: the box is turned (SV_MovePortalTurned)
 	qboolean	bspbox;			// QVR: the player's narrower box against BSP models (vr_hull_width; vr/vr_hull.cpp)
+	qboolean	rocket;			// QVR: sweep against solid geometry only, ignoring player clip brushes
 	vec3_t		bspmins, bspmaxs;
 	qboolean	entbox;			// QVR: ... and against other entities' boxes (vr_hull_ent_width)
 	vec3_t		entmins, entmaxs;
@@ -1366,7 +1367,8 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 		VectorCopy (mins, clip.bspmins);
 		VectorCopy (maxs, clip.bspmaxs);
 	}
-	clip.bspbox = portalplane ? true : VR_HullMoveBox (passedict, mins, maxs, clip.bspmins, clip.bspmaxs); // QVR: the player's narrower box
+	clip.rocket = !portalplane && type == MOVE_MISSILE && VR_RocketMoveBox (passedict, mins, maxs, clip.bspmins, clip.bspmaxs);
+	clip.bspbox = portalplane || clip.rocket || VR_HullMoveBox (passedict, mins, maxs, clip.bspmins, clip.bspmaxs);
 	clip.entbox = VR_HullEntBox (passedict, mins, maxs, clip.entmins, clip.entmaxs); // QVR: ... against entities
 	// QVR: a body moving (a box; not a shot, a missile or a precise hit's trace) meets players' narrower boxes
 	clip.bodymove = type != MOVE_MISSILE && !clip.hitgibs && clip.hitmodel < 0 && maxs[0] - mins[0] > 0 && maxs[2] - mins[2] > 0;
@@ -1385,10 +1387,11 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 
 	if (type == MOVE_MISSILE)
 	{
+		const float extent = VR_MissileExtent (15); // QVR: missile tolerance against monsters
 		for (i=0 ; i<3 ; i++)
 		{
-			clip.mins2[i] = -VR_MissileExtent (15); // QVR
-			clip.maxs2[i] = VR_MissileExtent (15); // QVR
+			clip.mins2[i] = -extent; // QVR
+			clip.maxs2[i] = extent; // QVR
 		}
 	}
 	else
@@ -1410,6 +1413,15 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	}
 	else
 		SV_MoveBounds ( start, clip.mins2, clip.maxs2, end, clip.boxmins, clip.boxmaxs );
+	// QVR: a reduced monster tolerance must not cull a brush within the rocket's sweep.
+	if (clip.rocket)
+	{
+		for (i=0 ; i<3 ; i++)
+		{
+			clip.boxmins[i] += q_min (0.f, clip.bspmins[i] - clip.mins2[i]);
+			clip.boxmaxs[i] += q_max (0.f, clip.bspmaxs[i] - clip.maxs2[i]);
+		}
+	}
 	if (clip.hitmodel >= 0) // QVR: precise hits: the tolerance, and a model reaching out of its box (MOVE_HITMODEL_REACH)
 	{
 		for (i=0 ; i<3 ; i++)

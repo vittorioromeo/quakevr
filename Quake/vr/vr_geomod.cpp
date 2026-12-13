@@ -2460,7 +2460,7 @@ void restoreAfterLoad()
 // ---------------------------------------------------------------------------------------------------------------------
 // Collision's bridge (vr_api_phys.h): world.c's world clip and SV_PointContents. Main thread.
 
-extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
+extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace, int rocket)
 {
     using namespace qvr;
     if (geomod::boxCount() == 0)
@@ -2473,7 +2473,7 @@ extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const f
     {
         return 0;
     }
-    const bool clips = mx.x > mn.x || mx.y > mn.y || mx.z > mn.z; // (a body's box meets the clip brushes; a point not)
+    const bool clips = !rocket && (mx.x > mn.x || mx.y > mn.y || mx.z > mn.z);
     return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
 }
 

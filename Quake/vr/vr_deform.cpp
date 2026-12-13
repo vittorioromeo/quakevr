@@ -453,6 +453,13 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
     cf.dist   = d;
     q_strlcpy(cf.texture, tex && tex[0] ? tex : "base", sizeof(cf.texture));
     brushes::defaultAlignment(cf);
+    // Brick courses share the world's height datum even on sloping cuts. Only a
+    // horizontal cap needs the floor projection (Z is constant across it).
+    if (!q_strcasecmp(cf.texture, geomod::insideNames[3]) && cf.vAxis.z == 0.0 && n.x * n.x + n.y * n.y > 1e-10)
+    {
+        cf.uAxis = glm::abs(n.x) >= glm::abs(n.y) ? glm::dvec3{0, 1, 0} : glm::dvec3{1, 0, 0};
+        cf.vAxis = glm::dvec3{0, 0, -1};
+    }
     out.faces.pushBack(cf);
     return out;
 }

@@ -1632,7 +1632,7 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
     }
     trace_t t;
     ZA_MEMSET(&t, 0, sizeof(t));
-    if (!VR_GeomodClipWorld(start, mins, maxs, end, &t))
+    if (!VR_GeomodClipWorld(start, mins, maxs, end, &t, false))
     {
         return false;
     }
