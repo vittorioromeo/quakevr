@@ -989,7 +989,8 @@ void resetFarGrip(int code)
             continue;
         }
         const float d = glm::length(rigpose::apply(P.weapon[0], n.t.secondAt.pos + (at - at0)) - P.shoulder[1]);
-        if (d <= useGripReach * arm && d <= d0 - useGripNearer && d < bestD)
+        // (nearer by useGripNearer, or in the arm's own length where the one in use is past it)
+        if (d <= useGripReach * arm && (d <= d0 - useGripNearer || (d0 > arm && d <= arm)) && d < bestD)
         {
             best  = nth;
             bestD = d;
@@ -4356,8 +4357,9 @@ void autofixTestTick()
             agpose::set(aim, a);
             st.pdPose   = agpose::Aim;
             q.holdSince = host_framecount;
-            t.wait      = settleFrames * 2;
-            t.phase     = 6;
+            // (rigsolve3: the subject arrives at its Aim key: its second grip taken and settled before its row)
+            t.wait  = arriveMost + arriveTake + arriveSettle + settleFrames * 2;
+            t.phase = 6;
             return;
         }
         case 6:
