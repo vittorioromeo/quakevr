@@ -71,6 +71,7 @@
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 #include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_drill.hpp"
 
 namespace qvr::drill
