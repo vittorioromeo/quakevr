@@ -2593,6 +2593,70 @@ GRASS_CROUCH = 64.0  # units B runs west of GRASS_B before his crouch
 WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; path points crushed as it ended (\d+) of (\d+), 1 s later still bent 0\.25\+: (\d+) \(slide (\S+) s\)"
 
 
+FIRE_RX = (r"vr_grass_fire_info: (\d+) blasts caught (\d+) cells \(sum ([0-9a-f]+)\), (\d+) alight now "
+           r"\((\d+) wait for the front\), (\d+) cells burnt")
+
+
+def grassfire(s):
+    """grassfire (2026-12-13): burning grass is each machine's own (nothing is sent: a client burns what the explosions
+    it is told of burn), and its fire now crosses the burnt circle cell by cell. So the same explosion must set the same
+    cells alight at the same moments on every machine: A (headset) and B (flat) on e1m3's grassy lane, an explosion from
+    the world between them (vr_physics_blast), the fire made long (vr_grass_burn_time 20 on both) so both are read
+    while it burns. vr_grass_fire_info: the cells caught and the sum of their places and waits."""
+    srv, a, b, ea, eb = join(s, flat="B", level="e1m3")
+    put_at(srv, a, ea, GRASS_LANE, 180)
+    put_at(srv, b, eb, GRASS_B, 180)
+    for inst in (a, b):
+        inst.cmd("god; vr_burnfx_glow 1; vr_grass_burn_time 20; vr_grass_burn_spread 130")
+
+    def info(inst, what):
+        since = inst.mark()
+        inst.cmd("vr_grass_fire_info")
+        _, line = inst.wait(FIRE_RX, 20, since, what)
+        m = re.search(FIRE_RX, line)
+        return {"blasts": int(m.group(1)), "cells": int(m.group(2)), "sum": m.group(3), "alight": int(m.group(4)),
+                "waiting": int(m.group(5)), "burnt": int(m.group(6))}
+
+    was = [info(x, "%s's fires before" % x.name) for x in (a, b)]
+    # (a rocket's on the floor: 8 over it, 100 units west of B, on the lane)
+    srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % (GRASS_B[0] - 100.0, GRASS_B[1], GRASS_B[2] - 16.0))
+    got = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(40):  # (a definite end: 40 reads)
+            got[k] = info(inst, "%s's fires after the blast" % inst.name)
+            if got[k]["blasts"] > was[k]["blasts"]:
+                break
+    ga, gb = got
+    print("  A: %s" % ga)
+    print("  B: %s" % gb)
+    s.metric("grassfire_cells", ga["cells"])
+    s.check("the explosion burns the grass on both machines (one blast each, 20 cells or more)",
+            ga["blasts"] == was[0]["blasts"] + 1 and gb["blasts"] == was[1]["blasts"] + 1 and ga["cells"] >= 20,
+            "A %d blasts, %d cells; B %d blasts, %d cells" % (ga["blasts"], ga["cells"], gb["blasts"], gb["cells"]))
+    s.check("the same cells catch at the same moments after it on both (cells and the sum of their waits)",
+            ga["cells"] == gb["cells"] and ga["sum"] == gb["sum"] and ga["burnt"] == gb["burnt"],
+            "A %d cells sum %s, %d burnt; B %d cells sum %s, %d burnt"
+            % (ga["cells"], ga["sum"], ga["burnt"], gb["cells"], gb["sum"], gb["burnt"]))
+    s.check("both burn at the same time (every caught cell alight on both while the fire lasts)",
+            ga["alight"] == ga["cells"] and gb["alight"] == gb["cells"],
+            "A %d alight (%d wait for the front), B %d alight (%d wait)"
+            % (ga["alight"], ga["waiting"], gb["alight"], gb["waiting"]))
+    # the fire made short again: out on both, the burn left the same
+    for inst in (a, b):
+        inst.cmd("vr_grass_burn_time 0.2")
+    out = [None, None]
+    for k, inst in enumerate((a, b)):
+        for _ in range(60):
+            out[k] = info(inst, "%s's fire going out" % inst.name)
+            if out[k]["alight"] == 0:
+                break
+    s.check("the fire goes out on both, the same grass left burnt",
+            out[0]["alight"] == 0 and out[1]["alight"] == 0 and out[0]["burnt"] == out[1]["burnt"] == ga["burnt"],
+            "A %d alight, %d burnt; B %d alight, %d burnt" % (out[0]["alight"], out[0]["burnt"], out[1]["alight"], out[1]["burnt"]))
+    for inst in (a, b):
+        inst.cmd("vr_grass_burn_time 3.2")
+
+
 def slide_grass(s):
     """mpslide (2026-12-07, his OK): other players' slides crush the grass as yours does. A remote player's slide (his
     avatar's gear byte, avatarGearSliding, already sent for his slide pose) runs A's own slide crush (vr_grass.cpp's
@@ -13771,6 +13835,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide(s, flat=False)
         elif test == "mp_slide_grass":
             slide_grass(s)
+        elif test == "mp_grassfire":
+            grassfire(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -13975,6 +14041,7 @@ SUITE = [
     ("mp_sync", ()),
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
+    ("mp_grassfire", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),

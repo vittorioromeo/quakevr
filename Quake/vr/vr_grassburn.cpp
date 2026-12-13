@@ -374,7 +374,7 @@ struct Caught
     glm::vec2 sum{0.f};
     bool      any{false};
 };
-[[nodiscard]] Caught burnDisc(const glm::vec2& centre, float radius, float strength, bool fixed);
+[[nodiscard]] Caught burnDisc(const glm::vec2& centre, float radius, float strength, bool fixed, bool counted = false);
 
 // The burn told to the fire's sound and smoke (vr_burnfx.cpp), on the floor at `z`.
 void tell(const Caught& c, const float z)
@@ -564,7 +564,8 @@ void setChunkTest(const ChunkTest test)
 namespace
 {
 
-Caught burnDisc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+// (`counted`: an explosion's, its fire summed for vr_grass_fire_info: every machine sees the same explosions)
+Caught burnDisc(const glm::vec2& centre, const float radius, const float strength, const bool fixed, const bool counted)
 {
     Caught caught;
     if (!burns.chunkTest || radius <= 0.f || strength <= 0.f)
@@ -622,10 +623,18 @@ Caught burnDisc(const glm::vec2& centre, const float radius, const float strengt
                         cell = b;
                         if (!fixed && chunk->heat[i] == 0 && vr_burnfx_glow.value > 0.f && burns.hot.size() < HOT_MOST)
                         {
-                            chunk->heat[i] = 255;
-                            burns.hot.pushBack(HotCell{keyOf(cx, cy),
-                                                       static_cast<za::U32>(i),
-                                                       cl.time + static_cast<double>(frontWait(d, gx, gy))});
+                            chunk->heat[i]   = 255;
+                            const float wait = frontWait(d, gx, gy);
+                            if (counted)
+                            {
+                                za::U64 v = (keyOf(gx, gy) * 0x9E3779B97F4A7C15ull) ^
+                                            static_cast<za::U64>(static_cast<za::I64>(wait * 1000.f + 0.5f));
+                                v *= 1099511628211ull;
+                                burns.stats.fireSum += v ^ (v >> 29);
+                                ++burns.stats.fireCells;
+                            }
+                            burns.hot.pushBack(
+                                HotCell{keyOf(cx, cy), static_cast<za::U32>(i), cl.time + static_cast<double>(wait)});
                             ++burns.stats.hotTotal;
                         }
                         chunk->hasFixed = chunk->hasFixed || fixed;
@@ -666,7 +675,7 @@ bool blast(const glm::vec3& pos, const float scale)
         return false;
     }
     // (disc's own answer, not the dirty list's growth: a chunk already dirty this frame burnt more too; gemrev low)
-    const Caught c = burnDisc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
+    const Caught c = burnDisc(glm::vec2{pos.x, pos.y}, rr, 1.f, false, true);
     tell(c, floorZ);
     burns.stats.blasts += c.any ? 1u : 0u;
     return c.any;
@@ -1497,6 +1506,23 @@ void burnClear_f()
     clear();
 }
 
+// vr_grass_fire_info: the explosions' fires this map (mp_grassfire: the same on every player's machine; a saved game
+// loaded mid-burn: the burn whole, nothing alight).
+void fireInfo_f()
+{
+    const Stats& s = burns.stats;
+    Con_Printf(
+        "vr_grass_fire_info: %u blasts caught %u cells (sum %08x%08x), %u alight now (%u wait for the front), %u "
+        "cells burnt\n",
+        s.blasts,
+        s.fireCells,
+        static_cast<unsigned>(s.fireSum >> 32),
+        static_cast<unsigned>(s.fireSum & 0xffffffffu),
+        s.hotCells,
+        s.hotWaiting,
+        s.burntCells);
+}
+
 } // namespace
 
 int textureDiffers(int& compared)
@@ -1509,6 +1535,7 @@ void init()
     Cmd_AddCommand("vr_grass_burn_test", burnTest_f);   // vr_grass_burn_test [map]
     Cmd_AddCommand("vr_grass_burn_here", burnHere_f);   // vr_grass_burn_here [scale]
     Cmd_AddCommand("vr_grass_burn_clear", burnClear_f); // every burn gone
+    Cmd_AddCommand("vr_grass_fire_info", fireInfo_f);   // the explosions' fires this map, summed
 }
 
 void testFrame()
