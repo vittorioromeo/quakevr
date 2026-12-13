@@ -10229,6 +10229,13 @@ bit 32), `vr_hitreact_skin.cpp` (the flag set; the log's fields), `vr_rig2_game.
 `vr_meleeaudit.cpp/.hpp` (the MJ line: the ease's share, the retarget's move, the second grip, the rig limits, the
 weapon in the world), `vr_menu_debug_tests.inc` (two rows), `swingdrawn.py`, `swingdrawn_test.sh`.
 
+**Tests** (hidden, muted; after the merge of origin/next 94d2f865d2): swingdrawn 5/0; swingpath 3/0; armjitter 4/0;
+meleetell 4/0; vrmelee 30/0; flatparry 43/0; melee_phase 7/0; parryinterrupt 9/0; empty_melee 2/0; parry_pose: its
+9 kinds "ok", none broken (the baseline counts it PASS 0/0); melee_arc: 17 result lines, every blow landed (the
+script gives no verdict; knight 12 of 12 and 14 of 14, death knight 13 of 13); mp meleearcs 9/0, armed 19/0, melee
+37/0, blade 21/0; relcheck passed. Not run: the agrunt suite, rigstudio_* (stretch 0/1 and 4/2 as before: not looked
+into), a remote client's swingdrawn, a real headset, the Quest.
+
 ## small1213: four small fixes (branch agent/small1213, 2026-12-13)
 
 - **The crouch test's pouch (body_crouch_test.sh 17/1 -> 19/0; the game unchanged).** "crouched: looking down 85 deg
