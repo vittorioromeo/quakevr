@@ -9,6 +9,7 @@
 #include "console.h"
 #include "client.h"
 
+#include "vr_api_host.h"
 #include "vr_avatar.hpp"
 #include "vr_climb.hpp"
 #include "vr_hand.hpp"
