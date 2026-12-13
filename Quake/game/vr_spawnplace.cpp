@@ -111,9 +111,9 @@ struct Box
 	}
 	const float deepest = floorZ - stepUp;
 	bi::tracebox (to, lo, hi, glm::vec3 (to.x, to.y, deepest), 1.0f, self);
-	if (G->trace_fraction == 1.0f || G->trace_startsolid || G->trace_allsolid)
+	if (G->trace_fraction == 1.0f || G->trace_startsolid || G->trace_allsolid || G->trace_plane_normal.z <= 0.7f)
 	{
-		return false; // a pit
+		return false; // a pit or a slope too steep to stand on (vr_pmove.cpp)
 	}
 	const glm::vec3 floor = G->trace_endpos;
 	const glm::vec3 at = floor + glm::vec3 (0.0f, 0.0f, 1.0f); // (PutClientInServer puts him 1 over the spot's origin)
@@ -169,7 +169,10 @@ float VR_SpawnPlace_Beside (game::Ent self, game::Ent spot)
 	QCPP_VM ();
 	const glm::vec3 from = spot->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
 	bi::tracebox (from, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, from - glm::vec3 (0.0f, 0.0f, place::floorReach), 1.0f, self);
-	const float floorZ = G->trace_startsolid || G->trace_allsolid ? from.z : G->trace_endpos.z;
+	// Without a floor under the start, the end of the search is no reference for a safe step down.
+	const float floorZ = G->trace_fraction == 1.0f || G->trace_startsolid || G->trace_allsolid
+	                         ? from.z
+	                         : G->trace_endpos.z;
 	bi::makevectors (glm::vec3 (0.0f, spot->angles.y, 0.0f));
 	const glm::vec3 forward = G->v_forward;
 	const glm::vec3 right = G->v_right;
