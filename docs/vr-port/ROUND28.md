@@ -7418,6 +7418,89 @@ wearer is lifted). Two hands: each on its own; the carry ends when the last is o
 - **Tests:** raggrab_test.py 13/0 (new: slip, yank, slipfar, drag); judo_test 16/0; ragimpact_test 38/2 (slam "10 head
   slams" and the corpse's "on its head, then its shin": both hold by the ordinary limb grab, which this does not touch;
   not compared with origin/next). relcheck passed.
+
+**s2, more enemies (zombie, mummy, mini boss, ogre done; fiend, dog, skull wizard NOT done).** groups.txt: Limb Grab on
+for `zombie` (weight 0.8, balance 0.45, recover 0.8, break free 1.5x), `mummy` (1.25, 0.7, 1.25, 1x), `miniboss` (3.5,
+0.98, 3.5, 0.4x), `ogre` (2.6, 0.95, 2.6, 0.6x). A member is taken only if it is an active class (vr_box3d_ragdoll.cpp
+`activeClasses`): by group that is monster_zombie, monster_zombiek, monster_mummy; monster_ogre, monster_ogre_marksman,
+monster_ogre_flak; monster_minotaur, monster_justice, monster_baron, monster_golem, monster_drole, monster_dprince. The
+others of those groups keep the standing hold: monster_szombie; monster_ogre_real, monster_ogre_rocket, monster_hogre,
+monster_hogremac, monster_hogreham, monster_freddie, monster_edie, the fishing ogres; monster_brute. With Limb Grab on
+the old lift, leg pull, throw and manhandle of these groups are the hold's physics (limbGrab runs before manhandle); the
+neck snap works on the held ragdoll as before.
+- **Tested** (raggrab_test, the knight case's firm pull, 0.7 m in 0.4 s at the belly): `zombie` taken, goes over, not
+  killed; `mummy` taken, stands; `ogre` taken, catches itself, recovers on release; `miniboss` (AD's justice knight, by
+  the pelvis) taken, stands, recovers. Their start comes from the same knockdown start as a grunt's (the pose it is
+  drawn in).
+- **Not checked, said plainly:** how they look in the headset (my screenshots from the mock's eyes showed nothing
+  usable: no pictures); zombies' own fall and rise after a hold and that only gibbing kills them (the neck snap's
+  `snapkills` is 1 for zombies in groups.txt, as before); saves and corpses for the new kinds; attacks while held (none
+  exists for any kind: a held stagger does not attack; it belongs with s4); a mini boss held by the pelvis is still led
+  as far as a grunt (27 units: the pelvis hold's known property, "the lead is not the measure"), and held by a thigh at
+  the knight case's height it lost its footing to that pull (a foot lifted). BACKLOG's "zombie arms torn off by a hard
+  yank": not added to BACKLOG.md by me.
+- **For the workers who take fiend, dog, skull wizard (sizes read from the code, nothing tried):** none is in
+  `activeClasses`, so `limbGrab` (vr_foegrab.cpp) stops at `box3d::ragdollCanStagger` (vr_box3d_knockdown.cpp
+  `activeLiving` -> `activeClassOf`). Listing a class there also turns on, game-wide, its active death
+  (vr_box3d_ragdoll.cpp `activeDeath`'s test near line 185, and 846/922 `di.crawler`), its active get-up
+  (vr_box3d_knockdown.cpp ~2181, `blendsUp`), the shove's stagger (every `ragdollstagger` caller) and
+  vr_box3d_api.cpp ~1800: either look at each, or add a grab-only flag to `ActiveClass` (vr_box3d_internal.hpp) read at
+  those about 5 sites. The limb chains come from bone names (vr_ragactive.cpp ~5240: `upperarm_`/`arm_` + `forearm_`/
+  `hand_`, `thigh_` + `shin_`, side by a `_l`/`_r` ending, `sideOf`).
+  - *Fiend, medium:* its rig (vr_ragdoll.cpp `demonSeeds`) has upperarm_l/r, forearm, thigh_l/r, shin: all four chains,
+    a two-legged stagger on its hind legs. Risk: the stagger's lean (its middle over its feet, vr_ragactive.cpp ~1700)
+    is tuned for upright bodies; hunched, it may read past its limit at rest.
+  - *Dog, large:* `dogSeeds` names thigh_bl/thigh_br, upperleg_fl/fr: no chain at all (`sideOf` wants `_l`/`_r`), and
+    the stagger steps with exactly two feet (limbs 2 and 3: `planted`, `stepLeg`, `sole`, `heldLegs`, the support
+    between them). It needs four stepping feet and front-leg chains.
+  - *Skull wizard, medium:* its AD rig (vr_ad_rigs.inc `adSkullwizSeeds`) has one leg bone (the robe): nothing to step
+    on; a legless stagger (carried by its pin, no steps, over by its torso's lean).
+  - No limp "down instead" stand-in (the coordinator's word: a tap-grab would down a fiend).
+
+**s3, hurt enemies are easier to control (done).** What existed: only the manhandle (`vr_foegrab_manhandle_stagger`
+1.5 s, `_health` 0.25: a hand taking a humanoid staggered that recently, or at a quarter of its health, knocks it down
+into the hand as a lifted one), and it never ran for a limb-grab group (limbGrab comes first): a limb grab did not read
+health or pain at all. Now `limbResist` (vr_foegrab.cpp): resistance = (1 - `vr_foegrab_control_hurt` 0.6 x health
+lost) x (1 - `vr_foegrab_control_pain` 0.5 x pain), pain 1 while its pain animation runs (.pain_finished) or from its
+last stagger (.vr_kd_shaken), fading over `vr_foegrab_control_pain_time` 0.75 s. `limbGroupOf` gives its group's
+Weight, Balance and Recover times it and its Break Free time divided by it, so the hold's strength, the stance's give,
+its footing (pin), the lean it goes over at, the let-go's speeds, the slip's lean and the break-free time all follow,
+for every limb-grab group. The strength, lean and break-free time are fixed as it is taken; give, footing and the
+leg yank follow its state each frame. Rows: Holding Enemies > "Hurt Enemies Resist Less" (Hurt: Easier to Control, In
+Pain: Easier to Control, Pain Lasts); cvars, server rules.
+- **A held leg's yank by weight** (new tunable `vr_foegrab_raggrab_yank` 0.25 m, was a constant for every kind): the
+  hand on a standing one's leg takes it off its feet once it has moved 0.25 m times the group's Weight as it is now
+  (0.6-6x): a grunt 25 cm as before, a healthy ogre 65 cm, a healthy mini boss 88 cm (past the slip's 80: it slips
+  first). This changes knights (40 cm) and death knights (55 cm) too.
+- **Table** (computed from groups.txt and the formulas, not measured in play): each cell = hold a hand (x its weight) /
+  lean it goes over at (degrees) / footing (share of its pin) / breaks free after (s) / leg yank (cm). Before s3 every
+  state had the healthy column's values; the kinds marked new had no limb grab.
+
+| enemy | healthy (x1.00) | half health (x0.70) | 20% health (x0.52) | in pain (x0.50) | 20% and in pain (x0.26) |
+|---|---|---|---|---|---|
+| grunt | 1.20 / 21 / 0.39 / 4.0 / 25 | 1.71 / 17 / 0.32 / 5.7 / 18 | 2.31 / 15 / 0.28 / 7.7 / 15 | 2.40 / 15 / 0.28 / 8.0 / 15 | 4.62 / 12 / 0.23 / 15.4 / 15 |
+| enforcer | 1.04 / 22 / 0.40 / 4.0 / 29 | 1.49 / 18 / 0.33 / 5.7 / 20 | 2.01 / 15 / 0.29 / 7.7 / 15 | 2.09 / 15 / 0.29 / 8.0 / 15 | 4.01 / 12 / 0.23 / 15.4 / 15 |
+| zombie (new) | 1.50 / 18 / 0.33 / 6.0 / 20 | 2.14 / 15 / 0.29 / 8.6 / 15 | 2.88 / 13 / 0.26 / 11.5 / 15 | 3.00 / 13 / 0.25 / 12.0 / 15 | 5.77 / 11 / 0.22 / 23.1 / 15 |
+| mummy (new) | 0.96 / 23 / 0.42 / 4.0 / 31 | 1.37 / 19 / 0.35 / 5.7 / 22 | 1.85 / 16 / 0.30 / 7.7 / 16 | 1.92 / 16 / 0.30 / 8.0 / 16 | 3.69 / 12 / 0.24 / 15.4 / 15 |
+| knight | 0.75 / 25 / 0.45 / 3.2 / 40 | 1.07 / 20 / 0.37 / 4.6 / 28 | 1.44 / 17 / 0.32 / 6.2 / 21 | 1.50 / 17 / 0.32 / 6.4 / 20 | 2.88 / 13 / 0.25 / 12.3 / 15 |
+| death knight | 0.55 / 27 / 0.49 / 2.4 / 55 | 0.78 / 22 / 0.40 / 3.4 / 38 | 1.05 / 18 / 0.34 / 4.6 / 29 | 1.09 / 18 / 0.33 / 4.8 / 28 | 2.10 / 13 / 0.26 / 9.2 / 15 |
+| elite knight | 0.50 / 28 / 0.51 / 2.0 / 60 | 0.71 / 22 / 0.41 / 2.9 / 42 | 0.96 / 19 / 0.35 / 3.8 / 31 | 1.00 / 18 / 0.34 / 4.0 / 30 | 1.92 / 14 / 0.26 / 7.7 / 16 |
+| ogre (new) | 0.46 / 28 / 0.51 / 2.4 / 65 | 0.66 / 22 / 0.41 / 3.4 / 45 | 0.89 / 19 / 0.35 / 4.6 / 34 | 0.92 / 18 / 0.34 / 4.8 / 32 | 1.78 / 14 / 0.26 / 9.2 / 17 |
+| mini boss (new) | 0.34 / 29 / 0.52 / 1.6 / 88 | 0.49 / 23 / 0.42 / 2.3 / 61 | 0.66 / 19 / 0.35 / 3.1 / 46 | 0.69 / 19 / 0.35 / 3.2 / 44 | 1.32 / 14 / 0.26 / 6.2 / 23 |
+
+- **Tests:** raggrab_test `hurt`: a knight at a fifth of its health (resistance 0.52) goes over to the pull a healthy
+  one stands (`knight`). Pain is in the formula and the grab's log line ("its resistance R of its group's (health lost
+  H, pain P)") but has no test case of its own.
+
+**s4, it shoves you off: NOT done** (nothing started; goes to a fresh worker). Where it would hook: carryStep's
+Carry::Limb branch (vr_foegrab.cpp; `hd.breakAt` is the break-free clock, `breakFree` + `breakFreeEffects` the push),
+the stagger's arm reach (`ragactive::Reach`, the struggle's pry), agpose `VR_AGK_SHOVE` for the keys.
+
+**Steady failures on origin/next, not this branch's:** `ragimpact_test.py <tree> slam stompwear`: "10 head slams: 8
+head strikes, health -1, headless 0, head worn 35.5" and "corpse (a ragdoll: True): 112 units on its head, then its
+shin: decaps, limb pops (1, 0)": 10/2 in 3 runs on origin/next b6f08094f4 and in 3 runs here, the same lines to the
+digit (fixed frames: not flaky).
+
 ## spawnspread: players arriving where another stands go beside him, side by side (branch agent/spawnspread, 2026-12-12)
 
 His words: "yes, fix it, everyone side by side." Found by splitcrash: three or four seats taken to vrstart by a
@@ -7632,6 +7715,97 @@ other changes are stairs and ramps), not by building that commit. No strip pictu
 sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
 torch's sound) of the brief are not started; what was read for s2 is in the report.
 
+## foeshove s0: foelimbs s2 and s3 checked for shipping; a mini boss stands firm; gibbed in the hand (branch agent/foeshove, 2026-12-13)
+
+brief_foeshove.md, part s0: what foelimbs' worker left unrun and unchecked, and the mini boss's footing. (s1, "it shoves
+you off", has its own section.)
+
+**Proven and fixed: a mini boss was led as far as a grunt.** A held one's pelvis is kept in place by its stagger's pin,
+a spring of 5 Hz on its pelvis part with a cap in body weights. The cap never counted: at 5 Hz the spring gave about
+1 kN a metre for a justice knight (133 kg) and 1.5 for a grunt (`vr_ragdoll_list`'s new `pin:` line: 523 N with its
+pelvis 19.6 units off its anchor), so the 1158 N of a hand's hold took its pelvis wherever the hand went (27 units for
+the hand's 27, the hand never more than 2.5 units off it; a grunt went 19). The group's Weight only lowered the hand's
+force and the `give` of a lead that was never the limit. Now a heavy group stands firm (`ragdollLimbHeld`'s `firm`;
+vr_foegrab.cpp carryStep): past `vr_foegrab_raggrab_firm` (2.2, a death knight's Limb Grab Weight) of its weight as it
+is now, its pin's spring is 1 + `vr_foegrab_raggrab_firm_gain` (6) x the excess squared times stiffer (its rate by the
+root of that, at most 30 Hz), a lifted foot counts as lost footing that many times later, and from 2 on the foot of a
+held leg stays planted. A healthy mini boss (3.5): 11 times: the same pull leads its pelvis 12 units, the hand is 50 cm
+off it by then and slips, it recovers; by its thigh (it lost its footing to that before: a lifted foot): led 5 units,
+slips, stands. An ogre (2.6): twice: led 7 units, slips, recovers. Death knights and lighter: as before (their
+raggrab_test cases unchanged). Hurt and in pain its weight is a grunt's (s3's resistance), and so is its footing.
+
+**Proven and fixed: gibbed in the hand, "handslot: mismatch".** A zombie or a mummy dies only by gibbing; gibbed
+while held, its ragdoll went (destroyBody: the hands' grabs) but the player's hand slot still held the entity, by then
+its head gib, until the QC's next hand frame: the PlayerPreThink before it printed "handslot: mismatch: main hand holds
+monster_zombie, kind 2, its kind 1" to every player, with its gadget notification (raggrab_test `kindkill`,
+`zombieheld`: 3 of 3 before the fix). `destroyBody` now empties the hand slots with the grabs it drops
+(`releaseHandSlots`, the helper the hand-back already used; `dropGrabsOf` says how many it dropped). Any ragdoll
+gibbed in a hand had this, a grunt's too.
+
+**The new kinds, each checked** (raggrab_test.py, new cases; 34 passed, 0 failed with the old ones):
+- `kindsave`: zombie, mummy, ogre, mini boss saved and loaded mid-grab: the stagger begun again, standing again (the
+  zombie gives way, held or not: its balance 0.45 is under the give-way's 0.5: "dragged only"), no hand holds it.
+- `kindkill`: killed in the hand: ogre and mini boss a corpse held on by that hand (Carry "thrown"), lying where let go
+  (an ogre's corpse, 200 kg, drops out of one hand by itself: the hold's slip); zombie and mummy gibbed, nothing held.
+- `zombielife`: pulled over and let go it rises (its get-up, frames 173..162); hurt for 30 it falls its own fall
+  ("falls as a ragdoll (its own fall)"), health 60 -> 60, rises; hurt for 100: gibbed. `zombieheld`: the same while
+  held: 30 keeps it held, 100 gibs it out of the hand.
+- `pain` (s3's pain share had no case): a knight hurt for 10 and taken 0.1 s later: resistance 0.45 (health lost 0.17,
+  pain 1.00): it goes over to the pull a healthy one stands.
+- `kindlook`: held and led 0.3 m aside, three looks each: joints at most 0.17 (zombie), 0.69 (mummy), 0.15 (ogre), 0.09
+  (mini boss) units apart (`vr_ragdoll_list`'s new `joints:` line: the mesh is drawn from the parts, so a stretched
+  limb is a joint pulled apart); taken 0.91 / 1.09 / 1.13 / 2.30 units rms from the animation's pose (the mini boss's
+  16.75 at most is its loose vertices). Pictures (the third-person spectator camera, scratch/foeshove_pics.py):
+  `review/foeshove/held_kinds.png`: each just taken and led aside. The ogre's arms go wide and up as it balances (its
+  stagger's arms), joints together.
+- Said plainly: a recovered stagger's hand-back to the animation blends over 0.2 s from further off for the big ones
+  (grunt 19 units at most, 5.5 mean; mummy 25 / 5.4; ogre 27 / 9.2, 45 / 16 after a slipped hard pull): not judged in
+  the headset.
+
+**Multiplayer, a remote holder** (`mp_test.py foehold`, new; 14 passed): a VR listen host and a VR client B: B's grip on
+a grunt's belly is a limb grab on the server ("held by client 2's main hand", 3.5 units from the hand as the server
+has both), his pull of 0.7 m takes it over, his open hand lets go; on a knight his hand 1.2 m off at once slips (115 cm,
+at once) and the knight recovers.
+
+**What its worker did not run, run here** (this branch with origin/next merged):
+- stagger_test 79 passed, 1 failed: `regrip` stagger_enforcer steady, its off hand 6.9 units off the grip (at most 4).
+  **origin/next's own**: the same line to the digit on origin/next 32e6f8ae60 built in this tree (`stagger_test.sh
+  regrip`: 5/1). "Its run printed nothing" was a run cut off: the batch prints only at its end (76 s to 5 min).
+- ragimpact_test 38/2 (the two known, slam and corpse: origin/next's, foelimbs' section); judo_test 16/0;
+  tunables_test 15/0; settings_page_test 23/0; relcheck passed.
+- The seat suites (18 scripts: seat_bind, _blood, _gesture, _local 206, _look, _maps, _menu, _menupad, _mixed, _opts,
+  _padlabels, _play, _render 371, _split21, _sync, _view, seatviews 207, flatseated): all passed with origin/next's
+  seatsync merged (seat_sync_test 60/0; 54/6 before it: next's own then). seat_maps_test crashed twice at a map's load
+  in `water::makeMesh` (vr_water.cpp:1882, a pool thread: placeFaces / findLeaves) on this branch at origin/next
+  ea559a9b2b and passed 225/0 on origin/next 32e6f8ae60: nothing here touches the water; the report says how it ran
+  after the last merge.
+- mp_test.py: `foehold` 14/0 (above); `ragsync` 10/1 and 9/2, a different turn check each run (a thrown sword's p95
+  3.5 degrees for 3.0; settled bytes), and 10/1 on origin/next 32e6f8ae60 the same way: its own, by the machine's load.
+- vr_ragdoll_list's debug line "no living enemy within 8.0 cm ... the nearest 3174999764433716275929774292992.0 cm":
+  a "none" printed as a number (cosmetic; not touched).
+
+**s1, "it shoves you off": NOT done** (nothing in the code; this worker's budget went to s0). Found for whoever takes
+it:
+- *Where the arms are driven:* vr_ragactive.cpp `staggerArms` sets a staggering one's two arm `Reach` goals each frame
+  (the wheeling; `g.tug`'s branch is the model: both hands to a point, no wheeling). A shove is one more branch: a
+  wind-up (hands drawn back before its chest, its torso's fade up), then a thrust with both goals on the holder's
+  chest, a point box3d hands in each frame (as `ragdollLimbHeld` hands in give, pin, yank, firm).
+- *Its times:* `meleetell::shoveTimes` (0.18 / 0.12 / 0.1 / 0.16 s scaled by the unarmed multipliers and the
+  difficulty's `skillWindup`: the same tell as the armed shove's, 0.42 s to the blow's 0.54 on Normal); the pose keys:
+  `agpose::keyAt(kind, klass, Pose::Shove, times, s)` gives the two hands' targets (RPos, LPos, its body's space) and
+  the torso's turn: read only.
+- *When:* carryStep's Carry::Limb branch (vr_foegrab.cpp), standing only (`limbGrabbed`, not `heldTorso`, the stagger
+  Going): a clock from the take, the time times `limbGroupOf(m).free` (the group's Break Free over its resistance:
+  longer for weak and hurt ones, as the break-free's) and the difficulty's scale; with the switch on it replaces
+  `hd.breakAt` for a standing one (a downed one keeps the timed break-free).
+- *Landing:* a hand (`limbEnd` of chain 0 or 1) within reach of the holder's body during the thrust: `breakFree(c, m)`
+  (its push and sound: `breakFreeEffects`, QC VR_FoeGrab_BreakFree; the usual shove's push is VR_EnemyShove_Push,
+  vr_enemyshove.cpp, with its haptics in VR_EnemyShove_Hit). Not within reach by the thrust's end: missed, the clock
+  starts again.
+- *Kinds without shove keys* (ogre, zombie, mummy, mini boss): the same two-hand thrust from `staggerArms` alone.
+- Tests to write: raggrab_test cases held still (shoved at its time, pushed, the hold broken), stepped aside with the
+  stick (missed, still held), down and lifted (none), the switch off (the old break-free), hurt (later).
+
 ## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
 
 seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the
@@ -7725,6 +7899,44 @@ answer F ("let's give full control to the player").
   (0.85 units, as origin/next's) on the committed merge built again: the same sources, another build. Not this
   branch's code (nothing of it runs in that test); it looks like a ragdoll measure that moves with the unity groups
   (a new source file regroups the engine's compiles: Misc/quakevr/engine_unity.py), not followed further.
+
+## alsonew: the highlights panel's "also in this update" list and FULL PATCH NOTES button (branch agent/alsonew, 2026-12-13)
+
+His ask (2026-12-13): "let's just add some text below and a button that link to the full patch notes ... concise and
+polished and so that it fits".
+
+- **Under the three cards** (`vr_updatepanel.cpp`): a small heading, ALSO IN THIS UPDATE, with a rule to the panel's edge;
+  seven lines, a square bullet each, smaller and fainter than the cards' text (5.5 against 7, white at 0.8); then FULL
+  PATCH NOTES, a button as wide as the cards. Each line is one row: two of his were shortened to fit the panel's 41
+  columns ("Multiplayer: online, splitscreen, VR+flat", "Flatscreen: animated reloads, HDR, DLSS") and one lost its
+  "and" ("Grass, moss, cobwebs, light shafts, dust").
+- **The next version's:** the `also` table beside `cards` (a line a row; the build fails on a line longer than a row),
+  and `notesUrl`, the patch notes' address.
+- **The button** opens https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md, that fixed
+  address, by `menuui::openLink` (vr_menubrand.cpp): the menus' one way to a web page now (the Ko-fi link's and the
+  update notice's, SDL_OpenURL: the desktop's browser, on a Quest the headset's). For three seconds the button says
+  where: "Opened in your browser" on a flat screen and on a Quest, "Opened on your desktop" in a PC's headset
+  (`menuui::linkOpenedText`, the Ko-fi link's words too: on a Quest that one said "on your desktop" before). A second
+  press within a second and a half does nothing. No browser: a box, "The browser could not be opened. The full patch
+  notes are at:" and the address in three rows, with Try Again and Close.
+- **Keys:** Right from a row goes to the nearest button, a card's or the patch notes' (the rows at the bottom of the
+  menu are beside it); Down from the last card reaches it, Up from the first card the X; Enter or A presses; Left, B or
+  Escape gives the selection back. The mouse and the laser press it directly and light it up.
+- **Fit:** the panel is 357 true pixels tall now (258 before). 16:9, 21:9 and the headset's panel: all of it at full
+  size (the room between the status box and the zoom buttons is 405); 16:10: all of it at 0.96 (the width, as before);
+  4:3: left out as before (the logo). Where it is too tall even at 0.7 the list is left out first (the button under the
+  cards), then the button (the cards as before), then the panel. Continue's card, the rows, the logo, the status and
+  version boxes: kept clear of as before, whatever it holds.
+- **Test aids:** `vr_update_highlights squeeze <px>` takes that much off the room under the panel (the test's sweep);
+  `vr_update_highlights` also prints what the panel holds. `vr_menu_link_dryrun 2` makes a link fail as with no browser.
+  A test run never opens a browser (QVR_TEST_HIDDEN): `openLink` prints the address and keeps it (`menuui::lastLink`).
+- **Tests:** `highlights_test.sh` 33/0 (`vr_menu_highlights_test` 46/0 flat and headset: the list's rows and the button
+  inside the panel, the button by mouse or laser, Enter and A, the address asked for, the second press, the box without
+  a browser, and with 4 pixels less room at a time the list gone at 156, the button at 208, then the panel, nothing
+  over anything meanwhile). update_notice 23/0, menu_layout 37/0 and 38/0, menu_flat_panel 30/0, menu paths 0 missing.
+- **Pictures:** review/alsonew: flat_1920x1080, flat_3440x1440, flat_1280x720, flat_hover, flat_pressed,
+  flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
+- **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
 
 ## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
 His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
