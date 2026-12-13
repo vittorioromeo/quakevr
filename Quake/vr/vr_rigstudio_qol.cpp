@@ -366,6 +366,7 @@ struct RigstudioQolTest
     bool           autofix{false}; // vr_rigstudio_test_autofix (rigauto2), else vr_rigstudio_test_qol
     agpose::Key    key1;           // (autofix: a second key's start, the Carry's)
     float          reach0{0.f};    // (autofix: the wrong-way key's reach as listed)
+    int            tries{0};       // (autofix: frames its first row was waited for)
 };
 
 struct Qol
@@ -4361,6 +4362,12 @@ void autofixTestTick()
         case 1:
         {
             const Hit* h = hitOf(0, agpose::Gun, agpose::Aim, 0);
+            // (rigsolve4: waited for, not counted on after a fixed 48 frames: the key's verdict comes once the hands
+            // stand still, later since a moved goal is eased (swings4); at most 300 frames more)
+            if (!(h && h->live && (h->flags & IssueReach)) && t.tries++ < 300)
+            {
+                return;
+            }
             tcheck("the key out of reach listed live, big",
                    h && (h->flags & IssueReach) && h->live && tierOfFlags(h->flags, h->worst, nullptr) == TierBig,
                    va("reach %.2f", static_cast<double>(h ? h->worst[0] : 0.f)));

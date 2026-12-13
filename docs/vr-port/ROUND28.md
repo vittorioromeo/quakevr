@@ -10286,3 +10286,60 @@ not a swing; it failed the same before the merge; not compared on origin/next).
   vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
   SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
   suites, scenario_check.sh whole, any Quest or headset run.
+
+## rigsolve4: Use grip offered by a trial solve; Fix never leaves a key worse; the AD Crossbow Knight looked at in the game (branch agent/rigsolve3, 2026-12-13)
+
+brief_rigsolve4.md: rigsolve3 cleared for shipping. His keys only read (a copy of `qvr-kit/scratch/his_poses_1213.cfg`).
+
+- **Use grip N is offered by a trial solve, not by distance (item 1).** agarms tries each other two-handed hotspot of
+  the gun exactly as it tries the one in use (the slide back along the gun, the reach, the wrist's limit to take it
+  anew), from the arm as it stands, with nothing kept: `agarms::Targets::trials` (filled in vr_hitreact_skin.cpp only
+  while the Rig Studio wants notes: the game never pays for it), the answer in `Placed::trial*`. Offered
+  (`useGripFor`): a hotspot the hand would take and hold with no slide, reach or wrist turn to list. What the distance
+  rule had wrong: a pose key's grip offset belongs to the hotspot it was tuned on (vr_agoffgrip.hpp); on another
+  hotspot the game uses that hotspot's own offset (zero if none). The trial uses it too (`rigstudio::trialGrip`), so
+  the failing test's scene (the key's grip 14 forward on hotspot 1, hotspot 2 untouched) is rightly an offer: the pick
+  puts the hand on hotspot 2 with no slide. `vr_rigstudio_test_solve` keeps its old check unchanged and has three
+  more: the offered pick made (solved, as tried); hotspot 2 given 14 forward of its own (tried: slides 4.68, not
+  offered); that pick made all the same (slides 4.68, as tried). 10 passed, 0 failed (was 6/1).
+  On his keys (`vr_rigstudio_qol usegrip`, now every offering row and class, not one a kind and class): **10 rows
+  offer another hotspot, 11 picks tried, 11 solved, 0 no better** (rigsolve3, by distance: 11 rows, 7 tried, 4 solved,
+  1 better, 2 not). Scan counts as before: 148 keys with problems, 36 too small to see; gocheck 184 rows, 183 same,
+  1 vanished (Enforcer Chainsaw Shove wind-up, still open).
+- **Fix never leaves a key worse (item 3).** Two causes. (a) Auto-Fix measured a key by one frame after a fixed wait,
+  not as its row is measured: Death Knight Sword Overhead wind-up was read while the arms still had the last key's IK
+  stretch, so its 2.8 u of reach was not seen ("in the body 0.8 u, wrist 6.3 deg" instead) and a 1.1 u move the wrong
+  way was called fixed. Now each round's verdict is the row's own (`judgeFeed`: the grip settled, the stretch
+  standing, a strike's timeline parked; `subjectOnKey`, `q.fixJudge`). On his keys that key is now read as out of
+  reach, moved 3.7 u, and its row is gone after. (b) `fixWorse`: a key is put back (hand work) when after the moves an
+  issue is listed that was not before, a listed measure is larger than before (past 0.25 u or 2 degrees), or the off
+  hand let go, whatever the others gained. Fix All Big on the copy, then scanned again: 86 keys: 71 fixed, 1 better,
+  11 hand work (put back), 3 nothing; rows left 80 with problems (16 big, 59 small); 68 rows gone, 0 new, **1 row
+  still worse: Enforcer Chainsaw Shove wind-up** (reach 1.1 u at a moment -> 2.2 u kept out of the torso). Fix did not
+  touch that key (0 rounds, "needs hand work"); it is the row that differs between the scan and Go. Whether the
+  Shove push key's fix (moved 5.5 u) or the row's own instability changed it was NOT found out.
+  Tests in `vr_rigstudio_test_autofix` (20 passed): `fixWorse` on made-up rows (2.8 -> 4.0 u worse; issues gone not
+  worse; one of two larger with the sum better: worse; 4.0 -> 1.1 not; a let go; a new issue); a key 30 forward fixed
+  with every move the wrong way (`Fixer::testWay`): "needs hand work", the key bit for bit as it was. Its first check
+  now waits for the row (a moved goal is eased since swings4: it failed once after that merge on its fixed 48 frames).
+- **Auto-Fix's move for a hand too near its shoulder (item 4, the test only):** `fixMove` tells its moves; on a
+  made-up note a hand 0.8 u too near goes out from the shoulder, one past its arm towards it (in the autofix test).
+- **The AD Crossbow Knight in the game (item 2).** origin/next cd610abccd against the branch with it merged, both built
+  in this tree. Numbers: one scene a kind (six of it: its own weapon, shotgun, Widowmaker, Knight's Sword, chainsaw,
+  fists; fighting the player, god, `sv_random_seed 1`), `vr_agarms_hash` over 700 frames = 4200 arm solves: every
+  weapon, hand, arm bone and elbow place bit for bit, and the ARMPOSE messages. **Grunt, Enforcer, Knight, Death
+  Knight, AD Death Guard: the same hash on next and the branch** (c25590565eba18b7, 4be65b4cdc54fbd1,
+  2b84e06959862d7a, 0cf09bdf64ded6ad, 8dc6e7e12002bf43; messages the same too). **AD Crossbow Knight: different**
+  (c20718f0b2e734bf -> 95b5da89e5f9030b), as meant. (The branch run twice gives the same hash.) Not covered by those
+  scenes: dual weapons, the Dazzle Shield, pickups, a ragdoll's arms.
+  Pictures: `review/rigsolve4/xbow_knight_next_vs_branch.jpg` (193 KB; next above, the branch below, the same frames
+  of the same seeded fight): its crossbow standing, aiming, running, firing; a sword standing, wind-up, blow. By eye:
+  on the branch the crossbow and the sword sit a little nearer the chest and lower (the hand where the key puts it,
+  no longer turned 0.6 to 1.4 u out of the torso); in no tile is a hand off its weapon or the weapon through the
+  chest; the run, the fire and the melee tiles differ by 2.4 to 4.1 grey levels a pixel (2.5 to 5.8% of pixels), the
+  stand and aim by 6.6 and 9.2 (7 to 11%). The tiles are crops of 960x540 screenshots: a hand's fingers on the grip
+  cannot be judged at that size. **The Rig Studio tile shows nothing** (its default tool draws the model unposed by
+  the keys: the two are pixel for pixel alike): the studio pose by pose was NOT looked at.
+- **Not done:** the row that vanishes on Go (item 4, Enforcer Chainsaw Shove wind-up); the Crossbow Knight in the
+  studio pose by pose and in a headset; agrunt's 247 cases and run_baseline were not run this pass.
+- Scripts: `scratch/rigsolve4_final.sh` (hashes, shots, suites), `rigsolve4_sheet.py`, `rigsolve3_all.sh d1`.
