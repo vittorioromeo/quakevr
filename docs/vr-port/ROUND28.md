@@ -9069,3 +9069,79 @@ the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry an
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## geoflood m2: a flooded crater and its pool lit as one surface, no dark line at the old rim (branch agent/geoflood, 2026-12-13)
+
+Second pass of "geoflood m2 (partly done)" above (brief_geoflood2.md). Measured first with a new check,
+`vr_geomodwater_test lightcheck` (`water::floodLightCheck`, main thread: it reads the map's lightmap samples at the
+luxels the wave mesh's vertices read): each flood vertex's light over the pool's own light 24 units in from the nearest
+point of the pool's rim, the most two flood faces differ at a vertex they share, and what the pool's OWN vertices read
+on a rim whose wall is gone. On the hall's eight craters, before this pass: floods 0.87..1.00 of the pool, **a step of
+27 of 255 between two floods**, and the pool's rim luxels where the wall went **0.57 of the pool** (the thin dark line).
+
+**Causes and fixes (vr_water.cpp, the mesh's build on the pool: no light is computed, the vertices read other luxels):**
+
+- **The dark line** is the pool's own lightmap: Quake's luxels sit on a 16 unit grid, the last row lies on the pool's
+  edge, half in the wall: its value is the wall's shadow (0.49..0.58 of the pool in these maps), drawn fading in over
+  the first 16 units. With the wall carved away the pool's own vertices along that stretch of rim now read their
+  lightmap the inset's depth in, as the floods do (`lightPoint`, `LightRim`: the parts of a map's level face's edges no
+  other face of the MAP's continues past, `gone` where a flood's face continues past one now; found in `findRims`'
+  own sampling). A rim whose wall stands keeps its shadow; a vertex along a gone rim moves in from every rim it lies
+  along, so a flood's vertex and the pool's at one place read the same point.
+- **The inset from interior edges.** m2's first pass moved a flood's reading 24 in from every side of its template
+  face's bounds, also from a side where the pool simply goes on in another face. Two floods off two faces of one pool
+  then read points 48 apart at the vertex they shared. Now the inset is taken from the template's compiled rims only.
+- **A narrow face** (the hall's pool is cut by its steps into strips 24 wide): the inset was held to half the face's
+  width, still in the shadow's gradient (the step of 27 was there). Now: the inset, the face's width if it is narrower
+  (its far edge's luxels are lit where the pool goes on), half the width only if the far edge is a rim too (a trough).
+- **A flood across two faces of the pool** took one face's lightmap held at its corner. A flood's polygon is now cut
+  along the lines the pool's lit faces within 192 units end at (16 lines at most), each piece's template the face its
+  middle is nearest. A liquid with no lightmap (id's maps) is never cut and reads nothing: it is drawn unlit, as its pool.
+
+**After:** the hall: floods 1.00..1.00 of the pool, steps 0.0, the pool's rim where the wall went reads 1.00 (the
+lightmap there still 0.58: no longer read). vrgeomodwater's new pools (make_vrgeomodwater_map.py: a trough 40 wide; a
+pool lit by a low light over one end, light 39..103 along it): floods 0.97..1.88 (brighter only at the lit end's corner,
+where the reference is the standing wall's shadow), steps 0.0, rim 0.97. e1m1's slime and e1m7's lava: no lightmap, 71
+and 68 vertices unlit as their pools. **Stereo, gles:** from above with the water opaque and still, the strip from the
+pool over the old rim into the flood reads 252 248 251 252 at the rim (the 248 is the crosshair) where m2's first pass
+read 246 247 243 250 (the picture clips, so the dip shows small); the same strip under
+`QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1` differs by 1 of 255 at most; the mock headset's two eyes (`vr_eyeshot`)
+differ by 1 at most over their middle strip, but that view was not aimed at the flood (`viewat` moves the flat camera
+only): the light is the mesh's, one for both eyes. The hall's water clips to white in these pictures (`gl_overbright 0`
+and `gamma` change nothing on it), which is why the numbers are read from the lightmap and not from pixels.
+`review/geoflood/hall_rim_line_before_after.jpg` (left m2's first pass, right now; his angle, the water as he sees it).
+
+**The carve's relight and liquid faces (asked): it does not reach them, and was not joined.** vr_worldrelight.cpp
+(queueing, line 214) and `brushlight::carveDelta` (vr_brushlight.cpp 2248) both leave out SURF_DRAWTURB; dropping the
+two tests would let lit liquid faces in (their lightmap rectangles are in the same atlas the wave mesh reads). Not
+done, and not measured: the relight adds the map's lights' direct light through the carved world less the same through
+the compiled world, at a luxel point moved into the polygon; the rim luxel's darkness looks like the compiler's
+samples lying in the wall (the row is exactly on the edge), which that difference would not see -- **unproven, no run
+was made with liquid faces in the relight**. The line is gone without it, at no relight cost; light falling through a
+blasted wall onto water is what joining the relight would add, and its cost (a pool's faces are up to 15x15 luxels
+each, every one near a carve) is the thing to measure then. vr_brushlight.cpp is untouched.
+
+**Many craters elsewhere:** `mp_test.py geomodflood` (new, in the suite): a listen host cuts the hall's eight craters,
+`wet` after each; remote B's floods are the host's after 1, 4 and 8 (cells 66, 218, 451, the same hash), a late joiner
+C's too: 19/0. Splitscreen (`seat_join 1`, the hall's eight craters): wet after every carve, lightcheck 5/0, one flood
+of 451 cells; the second seat's own view was not aimed at the pool (not pictured, not swum). Lava once (e1m7, `blast
+lava 2`): the crater is lava, it is drawn in the mesh, he swims and it hurts (blast 4/0, settle 5/0, meshcheck 7/0,
+swimcheck 1/0, hurtcheck 1/0). **A lip opened later** (`scratch/gf2_lipshots.sh`, e1m1, protection off; rule
+unchanged): a crater in the pool's wall under the surface floods (48 cells); bored on through to the lower room, whose
+lip is 97 under the surface and under the tunnel, the whole joined space empties (0 cells, 1 spill): the pool's water
+stands at the tunnel's mouth, the tunnel dry. `review/geoflood/lip_opened_later.jpg`: through the surface before and
+after, and from inside the dry tunnel towards the pool.
+
+**Cost: not measured.** The work added is in the mesh's build on the pool (the rims' sampling looks on past a flood's
+face for one of the map's; a pass over a face's rims per vertex of the faces that have any; the cuts' extra faces: the
+hall's eight craters make 357 flood vertices as before, vrgeomodwater's nine 339 for 317), nothing on the main thread
+but the check itself. lightcheck now prints the mesh's faces and its build and swap times, but the kit's line filter
+cut that tail off in every run made, so no number is claimed; the floods' own job was 1.7-2.6 ms as before.
+
+**Tests (after merging origin/next 5950b077b0):** geomodwater_test.sh 21/0 (lightcheck in it: the hall before the
+save and loaded, vrgeomodwater's pools, e1m1 unlit; one earlier run 20/1 on "the main thread's cost 0.579 ms (at most
+0.5)", a timing check, while other runs were going: not seen again), vrdestruct 29/0, geomodx 26/0, geomodsave 37/0,
+water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_geomodflood 19/0, relcheck passed
+(release-check and release-check-tests). **Not tested:** the Quest; liquid faces in the relight; a lit lava or slime
+pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
+a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.

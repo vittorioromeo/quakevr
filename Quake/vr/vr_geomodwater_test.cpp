@@ -1371,13 +1371,16 @@ QVR_DEBUG_CMD void test_f()
             static_cast<double>(c.lineMin),
             static_cast<double>(c.lineMean),
             static_cast<double>(c.rawMin));
-        Con_Printf("geomodwater: light's most over the pool at (%.0f %.0f), the rim's least at (%.0f %.0f), the seam at (%.0f %.0f)\n",
+        Con_Printf("geomodwater: light's most over the pool at (%.0f %.0f), the rim's least at (%.0f %.0f), the seam at (%.0f %.0f); the mesh: %d faces, built in %.2f ms on the pool, swapped in %.2f ms\n",
                    static_cast<double>(c.ratioMaxAt[0]),
                    static_cast<double>(c.ratioMaxAt[1]),
                    static_cast<double>(c.lineMinAt[0]),
                    static_cast<double>(c.lineMinAt[1]),
                    static_cast<double>(c.seamAt[0]),
-                   static_cast<double>(c.seamAt[1]));
+                   static_cast<double>(c.seamAt[1]),
+                   ms.meshFaces,
+                   ms.buildMs,
+                   ms.swapMs);
         t.check(ms.current && c.verts > 0, name, "the floods' top faces in the mesh");
         if (unlit)
         {
