@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ee61747187dda230")
+#pragma detect_mismatch("qvr_tunables_table", "b2219481a32aed19")
 #endif
 
 namespace qvr
@@ -41,7 +41,7 @@ inline constexpr Tunable vr_ragimpact_stomp_speed{"vr_ragimpact_stomp_speed", "4
 inline constexpr Tunable vr_ragimpact_stomp_heavy{"vr_ragimpact_stomp_heavy", "120", tunableValue("120")};
 inline constexpr Tunable vr_ragimpact_stomp_bounce{"vr_ragimpact_stomp_bounce", "200", tunableValue("200")};
 #else
-extern Tunable tunables[3768]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3771]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragimpact_body = tunables[104];
 inline constexpr Tunable& vr_ragimpact_whip = tunables[105];
 inline constexpr Tunable& vr_ragimpact_held_mass = tunables[106];

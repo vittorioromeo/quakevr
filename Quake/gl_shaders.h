@@ -3068,6 +3068,7 @@ QVR_FIRE_LIGHT_GLSL
 "	vec4 MossParams1; // x: gust speed (the grass's), y: segments, z: push scale, w: pushers\n" \
 "	vec4 MossParams2; // x: dynamic lights, y: brightness, z: texel size (units), w: 1 tinted by kind (Debug)\n" \
 "	vec4 MossParams3; // x: sway scale, y: cl.time (the burns' clock), z: the fire's glow (vr_burnfx_glow), w: the fire's time (s; vr_burnfx.hpp fireTime)\n" \
+"	vec4 MossParams4; // a burning strand far off, its whole length alight: x: from this far (units), y: all in at this far, z: times (0: never)\n" \
 "	vec4 MossPusher[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "];  // a body's upright axis: xy, z its bottom, w its radius\n" \
 "	vec4 MossPusherB[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "]; // x: its top, y: its strength, zw: 0\n" \
 "	vec4 MossDlightPosRad[" QS_STRINGIFY (MOSS_MAX_DLIGHTS) "];\n" \
@@ -3094,7 +3095,7 @@ MOSS_UBO
 "layout(location=1) out vec3 out_viewVec;\n"
 "layout(location=2) out vec4 out_strand; // x: across (units), y: along (units), z: its length, w: its seed\n"
 "layout(location=3) out vec4 out_fire;   // burnall, as the grass's: x: its burn 0..1, y: its embers 1..0, z: the glow (0: not alight), w: across, -1..1\n"
-"layout(location=4) out vec2 out_front;  // the fire's two lines along it (0 root..1 tip): x the one going up, y the one going down\n"
+"layout(location=4) out vec3 out_front;  // the fire's two lines along it (0 root..1 tip): x the one going up, y the one going down; z: the far look's share (0 near)\n"
 "\n"
 QVR_STYLED_LIGHT_GLSL(MossStyledLight, in_styles, MossLightStyles, 0.04)
 "\n"
@@ -3112,7 +3113,7 @@ QVR_FIRE_CLOCK_GLSL
 "		out_viewVec = vec3(0.0);\n"
 "		out_strand = vec4(0.0);\n"
 "		out_fire = vec4(0.0);\n"
-"		out_front = vec2(0.0);\n"
+"		out_front = vec3(0.0);\n"
 "		return;\n"
 "	}\n"
 "	int segs = int(MossParams1.y + 0.5);\n"
@@ -3205,7 +3206,9 @@ QVR_FIRE_CLOCK_GLSL
 "	float passed = age < 0.0 ? 0.0 : smoothstep(-0.12, 0.08, min(t - front.x, front.y - t));\n"
 "	alb = mix(alb, vec3(0.035, 0.03, 0.026), smoothstep(0.15, 0.9, in_state.y) * passed);\n"
 "	out_fire = (age >= 0.0 && fire.x > 0.0 && fire.y > 0.0) ? vec4(fire, min(in_state.y * 2.0, 1.0) * MossParams3.z, side) : vec4(0.0);\n"
-"	out_front = front;\n"
+"	// small1213: far off (MossParams4) the fire's line, edges and embers are a thin dotted line: the strand's whole length\n"
+"	// alight comes in with the distance (the fragment shader), the near look as it was\n"
+"	out_front = vec3(front, smoothstep(MossParams4.x, MossParams4.y, dist) * MossParams4.z);\n"
 "	out_color = alb * light * (0.9 + 0.1 * side) * (0.8 + 0.2 * t);\n"
 "	if (MossParams2.w > 0.5) // (Debug: moss green, roots orange, a falling piece red)\n"
 "		out_color = out_color * 0.3 + (kind < 0.5 ? vec3(0.1, 0.8, 0.1) : kind < 1.5 ? vec3(0.9, 0.45, 0.05) : vec3(1.0, 0.0, 0.0));\n"
@@ -3223,7 +3226,7 @@ MOSS_UBO
 "layout(location=1) in vec3 in_viewVec;\n"
 "layout(location=2) in vec4 in_strand; // x: across (units), y: along (units), z: its length, w: its seed\n"
 "layout(location=3) in vec4 in_fire;   // burnall, as the grass's: x: its burn 0..1, y: its embers 1..0, z: the glow (0: not alight), w: across, -1..1\n"
-"layout(location=4) in vec2 in_front;  // the fire's two lines along it (0 root..1 tip): x the one going up, y the one going down\n"
+"layout(location=4) in vec3 in_front;  // the fire's two lines along it (0 root..1 tip): x the one going up, y the one going down; z: the far look's share (0 near)\n"
 "\n"
 "layout(location=0) out vec4 out_fragcolor;\n"
 "\n"
@@ -3263,7 +3266,20 @@ QVR_FIRE_LIGHT_GLSL
 "		if (abs(in_strand.x) > 0.0001)\n"
 "			across = clamp(across * (fireAt.x + 0.5) * ft / in_strand.x, -1.0, 1.0); // (at the texel's middle)\n"
 "		float flick = 0.7 + 0.3 * sin(MossParams0.x * 23.0 + in_strand.w * 41.0 + fc.y * 2.3);\n"
-"		col += QvrFireLight(min(tq - in_front.x, in_front.y - tq), QvrFireRim(across, tq), in_fire.xy, f1, f2, flick, in_fire.z);\n"
+"		float above = min(tq - in_front.x, in_front.y - tq);\n"
+"		vec3 fireLight = QvrFireLight(above, QvrFireRim(across, tq), in_fire.xy, f1, f2, flick, in_fire.z);\n"
+"		// small1213: seen from far off (in_front.z) the strand alight along its whole length between the fire's two lines\n"
+"		// and a little ahead of them, one orange light flickering by strand, uneven by texel, dying with its embers: from across a room the\n"
+"		// line, the edges and the ember texels are a thin dotted line, and this is what reads (the fire before burnall lit\n"
+"		// the whole strand). The more of the two: near (the share 0) the look is as it was.\n"
+"		if (in_front.z > 0.001)\n"
+"		{\n"
+"			float flickS = 0.75 + 0.25 * sin(MossParams0.x * 23.0 + in_strand.w * 41.0);\n"
+"			float whole = smoothstep(-0.35, 0.05, above) * smoothstep(0.0, 0.06, in_fire.x) * in_fire.y * flickS * (0.7 + 0.6 * f1);\n"
+"			vec3 hot = mix(vec3(1.0, 0.42, 0.06), vec3(1.0, 0.8, 0.34), smoothstep(0.8, 1.2, whole));\n"
+"			fireLight = max(fireLight, hot * (whole * in_fire.z * 1.5 * in_front.z));\n"
+"		}\n"
+"		col += fireLight;\n"
 "	}\n"
 "	col = ApplyFog(col, in_viewVec);\n"
 "	out_fragcolor = vec4(QvrSceneTone(col), 1.0);\n"

@@ -208,7 +208,7 @@ struct Piece
 
 struct alignas(16) Ubo
 {
-    glm::vec4 p0, p1, p2, p3;
+    glm::vec4 p0, p1, p2, p3, p4;
     glm::vec4 pusher[MOSS_PUSHERS];
     glm::vec4 pusherB[MOSS_PUSHERS];
     glm::vec4 dlPos[MOSS_DLIGHTS];
@@ -1776,7 +1776,13 @@ void update()
                        static_cast<float>(cl.time),
                        burnfx::fireGlow(),  // (drillburn s3: the burning strands' glow, times)
                        burnfx::fireTime()}; // (burnall: the grass's fire, its time)
-    int nd = 0;
+    // (small1213: a burning strand far off, its whole length alight: from where, all in where, times)
+    const float farStart = za::max(0.f, vr_moss_fire_far_start.value);
+    u.p4                 = glm::vec4{farStart,
+                                     za::max(farStart + 1.f, vr_moss_fire_far_full.value),
+                                     za::clamp(vr_moss_fire_far.value, 0.f, 4.f),
+                                     0.f};
+    int nd               = 0;
     for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
