@@ -1384,7 +1384,9 @@ struct CrouchStance
 
 struct CrouchTest
 {
-    int    phase{0}; // 0 off; 1 standing, 2 crouched, 3 down to the floor, 4 on the floor, 99 verdict
+    // 0 off; 1 standing, 2 crouched, 6 crouched over the look down's neck, 5 looking down, 3 down to the floor, 4 on
+    // the floor, 99 verdict
+    int    phase{0};
     double phaseAt{0.0};
     int    settle{0};
     int    step{0};
@@ -1597,17 +1599,41 @@ void crouchTestFrame()
                         "crouched: the feet on the floor (%.1f %.1f over it)",
                         c.feetZ[0],
                         c.feetZ[1]);
-                Cbuf_InsertText(va("vr_mock_hand head 0 %g 0 %g 0 0\n", ct.eyes[1], -LOOK_DOWN));
+                // (small1213) The look down as a real head goes: from a level look, the eyes swung forward and down
+                // about the neck's top to the crouch's height (his replay's 0.61..0.75 m are his eyes looking down
+                // 63..89 degrees). So first the level look that neck holds up: the eyes that much higher.
+                Cbuf_InsertText(va("vr_mock_hand head 0 %g 0\n", ct.eyes[1] - lookAboutNeck(LOOK_DOWN).x));
+                ctNext(6);
+            }
+            break;
+        case 6: // crouched, the look level over the neck the look down keeps: the look's reference
+            ct.settle = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
+            if (ct.settle >= 60)
+            {
+                ct.stance[1] = crouchStance();
+                printCrouchStance("crouched before the look down", ct.stance[1]);
+                ct.proneSeen = false;
+                Cbuf_InsertText(
+                    va("vr_mock_hand head 0 %g %g %g 0 0\n", ct.eyes[1], -lookAboutNeck(LOOK_DOWN).y, -LOOK_DOWN));
                 ctNext(5);
             }
             break;
         case 5: // crouched, looking down at the pouch (his note's view: pitch 50): the body and its gear stay
-            ct.settle = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
+            // (small1213: the head about its neck, lookAboutNeck. Turned in place, the eyes still, the neck's top is
+            // swung 6 units up about them: a deep crouch's hips hang from the neck since legs5 -- above the squat's
+            // floor, which had taken that up in the trunk's tip -- and went with it, the pouch 5.0 and 5.6 units. No
+            // head turns so; the hips following a neck that did move are right.)
+            ct.settle    = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
+            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
             if (ct.settle >= 60)
             {
                 const CrouchStance& a = ct.stance[1];
                 const CrouchStance  c = crouchStance();
                 printCrouchStance("crouched looking down", c);
+                ctCheck(!ct.proneSeen,
+                        "crouched looking down (eyes %.1f over the floor, %.1f before the look): never lying down",
+                        c.eye,
+                        a.eye);
                 ctPouchChecks("crouched looking down", c);
                 const float pouchMoved = glm::distance(c.pouchWorld, a.pouchWorld);
                 const float feetMoved  = glm::distance(c.feetWorld, a.feetWorld);

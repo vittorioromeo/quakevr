@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6d16c370fd792c6b")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -35,7 +35,7 @@ inline constexpr Tunable vr_lootbeam_hue_backpacks{"vr_lootbeam_hue_backpacks", 
 inline constexpr Tunable vr_lootbeam_hue_toolgun{"vr_lootbeam_hue_toolgun", "305", tunableValue("305")};
 inline constexpr Tunable vr_lootbeam_toolgun_length{"vr_lootbeam_toolgun_length", "2", tunableValue("2")};
 #else
-extern Tunable tunables[3776]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_lootbeam_mag_min = tunables[1867];
 inline constexpr Tunable& vr_lootbeam_opacity = tunables[1868];
 inline constexpr Tunable& vr_lootbeam_length = tunables[1869];

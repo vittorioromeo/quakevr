@@ -102,6 +102,11 @@ struct Targets
     // The gun hand's weapon frame kept past its wrist's comfort (the aim before the wrist's most; vr_agrunt_dazzle_aim_wrist):
     // the dazzle shield up, its gun aimed at its target (archive/ROUND26.md "dazzle6"). False: as before.
     bool aimHold{false};
+    // A strike's pose (the server's swing, punch or shove: hitreact's apBody, not a take's bend): its hands' goals are
+    // the blow's own path, the one the hit reads, so they are followed as they come: no jump ease is started on
+    // them (a blow's start and stop are as sharp as a jump: eased, the drawn blade trailed the hit by up to 20 units;
+    // ROUND28 "swings4"). An ease already under way runs out.
+    bool strike{false};
 };
 
 // Where the hands put their weapons (model space): drawn there.
@@ -133,6 +138,7 @@ struct Placed
     bool           grip2GoalOn{false};
     rigpose::Rigid grip2Goal;
     float          pushed[2]{0.f, 0.f};
+    float          easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
     float          wrist[2]{0.f, 0.f};
     float          poleOff[2]{0.f, 0.f};
     int            poleWhy[2]{0, 0};

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6d16c370fd792c6b")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -48,7 +48,7 @@ inline constexpr Tunable vr_lava_foam_particle_size{"vr_lava_foam_particle_size"
 inline constexpr Tunable vr_lava_foam_particle_shore{"vr_lava_foam_particle_shore", "0", tunableValue("0")};
 inline constexpr Tunable vr_lava_foam_edge{"vr_lava_foam_edge", "3", tunableValue("3")};
 #else
-extern Tunable tunables[3776]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_liquid_fall_cushion = tunables[328];
 inline constexpr Tunable& vr_lg_water_self_damage = tunables[690];
 inline constexpr Tunable& vr_lg_water_damage = tunables[691];

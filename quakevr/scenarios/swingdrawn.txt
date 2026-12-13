@@ -1,0 +1,9 @@
+# swingdrawn: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "swings3": a death knight with its sword, one with an axe, an enforcer with a sword and one with an axe come at you and swing (god): where the blade is drawn against where the game has it (vr_armjitter_log 1 and Misc/quakevr/meleeaudit/swingdrawn.py measure it).
+title A death knight's sword and axe, an enforcer's sword and axe, swinging at you (god): the blade drawn where it hits
+map vrtesthall
+god
+spawn monster_hell_knight 300 120 0 180
+spawnarmed monster_hell_knight 2 0 300 40
+spawnarmed monster_vr_enforcer 13 0 300 -40
+spawnarmed monster_vr_enforcer 2 0 300 -120
+hint Watch each blade through its swing: it should pass where its hit lands

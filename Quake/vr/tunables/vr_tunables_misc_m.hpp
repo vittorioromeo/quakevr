@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6d16c370fd792c6b")
+#pragma detect_mismatch("qvr_tunables_table", "ebc29f9e4e624574")
 #endif
 
 namespace qvr
@@ -69,7 +69,7 @@ inline constexpr Tunable vr_monster_lean_react{"vr_monster_lean_react", "0.4", t
 inline constexpr Tunable vr_magholster_float_still{"vr_magholster_float_still", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_magholster_float_still_time{"vr_magholster_float_still_time", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3776]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3779]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_melee_carried_blade_stab = tunables[110];
 inline constexpr Tunable& vr_maps_fetch = tunables[151];
 inline constexpr Tunable& vr_model_collide_hands = tunables[639];
@@ -122,8 +122,8 @@ inline constexpr Tunable& vr_menu_native = tunables[3172];
 inline constexpr Tunable& vr_monster_lean = tunables[3212];
 inline constexpr Tunable& vr_monster_lean_spread = tunables[3213];
 inline constexpr Tunable& vr_monster_lean_react = tunables[3214];
-inline constexpr Tunable& vr_magholster_float_still = tunables[3658];
-inline constexpr Tunable& vr_magholster_float_still_time = tunables[3659];
+inline constexpr Tunable& vr_magholster_float_still = tunables[3661];
+inline constexpr Tunable& vr_magholster_float_still_time = tunables[3662];
 #endif
 
 } // namespace qvr

@@ -1213,6 +1213,20 @@ za::Vector<Item> pageDebugTests()
                   "wrist turned out of the torso at once, the hands between two animation frames): the hands and "
                   "blades of running enemies shake. Not kept: the next line or a restart puts the new ways back."),
         command("Running Enemies: Arms as Shipped", "vr_armjitter_old 0"),
+        command("Enemy Swings: Path as Before", "vr_swingpath_old 1")
+            .help("vr_swingpath_old 1: an enemy's sword or axe between two posed keys as it was (the keys' numbers "
+                  "mixed on the swing: a curved, wobbling path) for a comparison. Not kept: back to the straight way "
+                  "with the row below or a restart. ROUND28 swings."),
+        command("Enemy Swings: Path as Shipped", "vr_swingpath_old 0")
+            .help("vr_swingpath_old 0: between two posed keys the weapon turns the shortest way in one plane."),
+        command("Scene: Many Enemies Swinging at the Air", "vr_scenario swingcost_16")
+            .help("Twenty-eight sword and axe carriers (grunts, knights, death knights) swinging at the air, about "
+                  "half of them at any time, for the rows below. ROUND28 swings3."),
+        command("Enemy Swings: Measure the Cost", "vr_swingpath_cost 720 16")
+            .help("vr_swingpath_cost 720 16: over ten seconds, what the server spends posing the armed enemies a "
+                  "frame and, of it, what the straight swing path adds (the two keys' poses for each enemy inside a "
+                  "swing); the frames with sixteen swinging apart. The console prints swingcost: lines; compare "
+                  "with Path as Before."),
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "
