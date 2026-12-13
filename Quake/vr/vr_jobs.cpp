@@ -50,19 +50,45 @@ using MO = za::MemoryOrder;
 
 // What each worker runs now (describeNow): where its job was posted (line > 0) or its parallelFor's site (line 0),
 // and since when. A worker takes its slot with its first job (the pool's workers, and a thread that ran queued jobs
-// while the pool was destroyed); past maxBusy, none.
+// while the pool was destroyed). Return the slot when the thread exits, including on pool replacement.
 constexpr int maxBusy = 64;
 struct Busy
 {
+    za::Atomic<int>         owned{0};
     za::Atomic<const char*> what{nullptr};
     za::Atomic<unsigned>    line{0};
     za::Atomic<za::I64>     since{0};
 };
-Busy                              busy[maxBusy];        // seat-shared: the job pool's (one process)
-za::Atomic<int>                   busySlots{0};         // seat-shared: the job pool's (one process)
-thread_local int                  busySlot = -1;        // seat-shared: the job pool's (a worker thread's)
+Busy busy[maxBusy]; // seat-shared: the job pool's (one process)
+struct BusySlot
+{
+    Busy* slot{nullptr};
+
+    BusySlot()
+    {
+        for (Busy& entry : busy)
+        {
+            int free = 0;
+            if (entry.owned.compareExchangeStrong<MO::Acquire, MO::Relaxed>(free, 1))
+            {
+                slot = &entry;
+                break;
+            }
+        }
+    }
+
+    ~BusySlot()
+    {
+        if (slot)
+        {
+            slot->owned.storeRelease(0);
+        }
+    }
+};
 za::Atomic<za::SizeT>             pendingTasks{0};      // seat-shared: all pools, from post through execution
 za::Atomic<void (*)(const char*)> stallReport{nullptr}; // seat-shared: the job pool's (one process)
+
+thread_local BusySlot worker; // seat-shared: one diagnostic slot per worker thread
 
 // Marks this worker busy with `what` while it lives (then puts back what it was busy with: a nested call's chunk).
 class BusyScope
@@ -70,15 +96,11 @@ class BusyScope
 public:
     BusyScope(const char* what, unsigned line) noexcept
     {
-        if (busySlot < 0)
-        {
-            busySlot = busySlots.fetchAddRelaxed(1);
-        }
-        if (busySlot >= maxBusy)
+        b = worker.slot;
+        if (!b)
         {
             return;
         }
-        b         = &busy[busySlot];
         prevWhat  = b->what.loadRelaxed();
         prevLine  = b->line.loadRelaxed();
         prevSince = b->since.loadRelaxed();
@@ -642,10 +664,9 @@ const char* describeNow(char* out, za::SizeT size) noexcept
         int         count;
         za::I64     longest;
     };
-    Group     groups[maxBusy];
-    int       nGroups = 0, nBusy = 0;
-    const int slots = za::min(busySlots.loadRelaxed(), maxBusy);
-    for (int i = 0; i < slots; i++)
+    Group groups[maxBusy];
+    int   nGroups = 0, nBusy = 0;
+    for (int i = 0; i < maxBusy; i++)
     {
         const char* what = busy[i].what.loadAcquire();
         if (!what)

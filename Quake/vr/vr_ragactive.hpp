@@ -78,11 +78,8 @@ enum class Limb : za::U8
     LegL,
     LegR
 };
-inline constexpr int limbCount = 4;
-// The hands that may hold one by a limb at once, each with its own record (two players' both: foeshove4).
-inline constexpr float     heldLegRaise = 0.17f; // of its pelvis's height: a hand on a leg gone this far up lifts it
-inline constexpr za::SizeT heldHands    = 4;
-
+inline constexpr int   limbCount    = 4;
+inline constexpr float heldLegRaise = 0.17f; // of its pelvis's height: a hand on a leg gone this far up lifts it
 // A ragdoll as the drive sees it (vr_box3d.cpp's RagdollBodies).
 struct Parts
 {
@@ -520,25 +517,11 @@ struct Stagger
     int    heldLegs{0};       // held by a limb: bit `leg` set, a hand holds that leg (its foot not anchored)
     int    heldLegsUp{0};     // ... and that hand has gone up from where it took it (it lifts the leg: foeshove5)
     float  footUpSince{-1.f}; // s (its drive's clock): held, one foot lifted off the floor by the hold since (-1 not)
-    // (Each holding hand's record, by its player and hand (holdKey: the player's entity times 2 plus its hand; -1
-    // none): two players may hold it, foeshove4.)
-    za::Array<int, heldHands>       holdKey{-1, -1, -1, -1};
-    za::Array<glm::vec3, heldHands> holdFrom{}; // m: each hand's held part where it was taken (ragdollLimbHeld)
-    za::Array<int, heldHands>       holdPart{-1, -1, -1, -1}; // each hand's held part (-1 none yet)
-    // (foeshove6) ... and the part that one rides on: a loose piece's (its weapon, welded to the forearm or hand that
-    // holds it), else the part itself: the arm a shove-off leaves out (staggerArms).
-    za::Array<int, heldHands> holdOn{-1, -1, -1, -1};
-    // (foeshove3) The holding hands' own motion (ragdollLimbHeld): where each was last frame and when, and the
-    // fastest one's speed now (m/s).
-    za::Array<glm::vec3, heldHands> holdAt{};
-    za::Array<glm::vec3, heldHands> holdVel{}; // m/s, evened (box3d limbHandEven)
-    za::Array<double, heldHands>    holdSeen{-1.0, -1.0, -1.0, -1.0};
-    // (foeshove4) ...and against its player's own place (the arm's motion: a pull's measure), evened the same.
-    za::Array<glm::vec3, heldHands> armAt{};
-    za::Array<glm::vec3, heldHands> armVel{};
-    float                           handSpeed{0.f};
-    glm::vec3                       handVel{0.f};     // m/s: the holding hands' evened motion, their mean
-    bool                            heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
+    // Arm suppression survives release briefly. Each live grab owns its motion history.
+    za::Array<double, 2> armHeldAt{-1.0, -1.0};
+    float                handSpeed{0.f};
+    glm::vec3            handVel{0.f};     // m/s: the holding hands' evened motion, their mean
+    bool                 heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
     bool  yanked{false}; // held: a leg yanked, or pulled firmly by any part (foeshove4), off its feet: it goes over
     float pinFree{-1.f}; // its pin's force before a hold eased it (body weights; < 0 not eased)
     // (foeshove s0) Held, how much firmer than a grunt it stands (1: as one; a heavy group's more, ragdollLimbHeld):
@@ -548,11 +531,7 @@ struct Stagger
     // (foeshove3) Held, its steps go after its body's sway this share of a free body's (the hand takes its
     // momentum: vr_foegrab_raggrab_reach, ragdollLimbHeld).
     float heldReach{1.f};
-    bool  heldPulled{false}; // a hand has led it off its place (ragdollLimbHeld's `pulled`): heldReach 1 from then
-    // (foeshove4) A firm pull (ragdollLimbHeld's `pull`): each hand's, going on now (its evened speed past the
-    // pull's), and where the hand was as it began.
-    za::Array<bool, heldHands>      pulling{false, false, false, false};
-    za::Array<glm::vec3, heldHands> pullFrom{};
+    bool  heldPulled{false};  // a hand has led it off its place (ragdollLimbHeld's `pulled`): heldReach 1 from then
     float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
     // (foeshove2) Held, it shoves its holder off (vr_foegrab.cpp shoveOffStep; box3d ragdollLimbShove, renewed each
     // frame: `shoveUntil`): its two hands from a guard before its chest by `shoveHand` (arm 0 the left, 1 the right: x

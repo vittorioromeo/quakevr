@@ -831,8 +831,11 @@ void test_f()
             sleepMs(1);
         }
         const bool active = started.loadSeqCst() && !jobs::idleNow();
+        char       snapshot[2048];
+        const bool traced = q_strcasestr(jobs::describeNow(snapshot, sizeof(snapshot)), "vr_jobs_diag.cpp") != nullptr;
         release.storeSeqCst(1);
         const int result = running.get();
+        check(traced, "fitCpus: worker site visible after pool replacements");
         check(active && result == 1 && settle(), "fitCpus: a single running job prevents a pool restart");
     }
     else

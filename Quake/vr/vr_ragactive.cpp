@@ -2075,18 +2075,12 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         if (shoving)
         {
             // (foeshove3: the arm a hand holds doesn't push: the free arm pushes; the held one is let go of by the
-            // push. foeshove6: nor the arm whose gun the hand holds (Stagger::holdOn: the gun's piece rides on that
+            // push. foeshove6: nor the arm whose gun the hand holds (Stagger::armHeldAt: the gun's piece rides on that
             // forearm or hand): pulling its hand in for the wind-up with the gun fast in the grip, it pulled its body
             // towards the holder and kept it from drawing back. The elbow 3 units apart was neither's: an armed
             // grunt's left gun against its own upper arm, box3d gunMeets.)
-            bool heldArm = false;
-            for (za::SizeT hi = 0; hi < heldHands; hi++)
-            {
-                const auto& ch = s.chain[static_cast<za::SizeT>(arm)];
-                heldArm = heldArm ||
-                          (g.holdSeen[hi] >= 0.0 && c.now - g.holdSeen[hi] < 0.2 && g.holdOn[hi] >= 0 &&
-                           (g.holdOn[hi] == ch[0] || g.holdOn[hi] == ch[1] || p.rig->bones[g.holdOn[hi]].parent == ch[1]));
-            }
+            const double lastHeld = g.armHeldAt[static_cast<za::SizeT>(arm)];
+            const bool   heldArm  = lastHeld >= 0.0 && c.now - lastHeld < 0.2;
             if (heldArm)
             {
                 r.weight = 0.f;

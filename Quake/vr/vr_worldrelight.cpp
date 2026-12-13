@@ -732,15 +732,26 @@ void frameBody()
         all.all = true;
         gather(turned ? all : (changed ? state.taken : none), on, state.switched);
     }
+    const auto rebake = [](const auto& light)
+    {
+        const glm::vec3 lo{light.origin - light.reach}, hi{light.origin + light.reach};
+        brushes::rebakeIn(lo, hi);
+        state.rebakeAfter.pushBack(lo);
+        state.rebakeAfter.pushBack(hi);
+    };
+    if (on && !state.switched.empty())
+    {
+        for (const lightfixtures::Off& old : skyholes::vacated())
+        {
+            rebake(old);
+        }
+    }
     for (const int j : state.switched)
     {
         brushlight::LightView l;
         if (brushlight::lightView(j, l))
         {
-            const glm::vec3 lo{l.origin - l.reach}, hi{l.origin + l.reach};
-            brushes::rebakeIn(lo, hi);
-            state.rebakeAfter.pushBack(lo);
-            state.rebakeAfter.pushBack(hi);
+            rebake(l);
         }
     }
     part(1);

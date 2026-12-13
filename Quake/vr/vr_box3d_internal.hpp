@@ -979,6 +979,14 @@ struct World
     };
     struct RagdollGrab
     {
+        struct Motion
+        {
+            int       holdPart{-1}, holdOn{-1};
+            glm::vec3 holdFrom{}, holdAt{}, holdVel{}, armAt{}, armVel{}, pullFrom{};
+            double    holdSeen{-1.0};
+            bool      pulling{false};
+        };
+        Motion    motion{};
         int       player{0};
         int       hand{0}; // QC's: 0 the off hand, 1 the main
         int       num{0};  // the ragdoll's entity

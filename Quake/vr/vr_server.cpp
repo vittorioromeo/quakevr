@@ -661,6 +661,8 @@ void broadcastMark(int at)
 // is full: a big fight's); an entity freed with a loop on it has the loop stopped (VR_SoundLoopsFreed), reliably too.
 struct SoundLoops
 {
+    za::Vector<za::U16> pending;
+    int                 pendingEntities{0};
     za::Vector<za::U16> mask; // per entity number: its channels playing a loop (a bit each, 0 .. SND_MAX_CHANNEL)
     za::Vector<int> stopFrame; // per entity number: host_framecount of its last silence (a sound after it then: reliable)
     za::Vector<signed char> isLoop;         // per sound number: -1 not read yet, 0, 1 (this map's)
@@ -678,6 +680,8 @@ void soundLoopsFor()
         s.world = sv.worldmodel;
         q_strlcpy(s.map, sv.name, sizeof(s.map));
         s.mask.clear();
+        s.pending.clear();
+        s.pendingEntities = 0;
         s.stopFrame.clear();
         s.isLoop.clear();
     }
@@ -685,6 +689,7 @@ void soundLoopsFor()
     if (s.mask.size() < edicts)
     {
         s.mask.resize(edicts, 0);
+        s.pending.resize(edicts, 0);
         s.stopFrame.resize(edicts, -1);
     }
     if (s.isLoop.size() < static_cast<za::SizeT>(MAX_SOUNDS))
@@ -779,17 +784,68 @@ void soundLoops_f()
     }
     qvr::progs::ServerVm serverVm;
     soundLoopsFor();
+    if (!ZA_STRCMP(what, "pressure"))
+    {
+        int loop = 0, shot = 0;
+        for (int i = 1; i < MAX_SOUNDS && sv.sound_precache[i] && !(loop && shot); i++)
+        {
+            (soundLoops_(i) ? loop : shot) = i;
+        }
+        if (!loop || !shot || s.pendingEntities || !qvr::progs::playerEdict())
+        {
+            (void)s.tally.check(false);
+            return;
+        }
+        auto&      rel   = sv.reliable_datagram;
+        const auto saved = rel;
+        const auto mask  = s.mask[1];
+        const auto frame = s.stopFrame[1];
+        byte       bytes[128]{};
+        rel.data    = bytes;
+        rel.maxsize = rel.cursize = sizeof(bytes);
+        s.mask[1]                 = 2;
+        const auto start          = [](int num)
+        { SV_StartSoundPitch(qvr::progs::playerEdict(), 1, sv.sound_precache[num], 255, 1.f, 1.f); };
+        start(shot);
+        const bool owed = s.mask[1] == 2 && s.pending[1] == 2;
+        rel.cursize     = 0;
+        VR_RetrySoundStops();
+        const bool stopped = rel.cursize == 3 && bytes[0] == svc_stopsound && !s.mask[1] && !s.pendingEntities;
+        start(loop);
+        rel.cursize = rel.maxsize;
+        VR_SoundLoopsFreed(qvr::progs::playerEdict());
+        const bool freed = s.pending[1] == 2;
+        rel.cursize      = 0;
+        start(loop);
+        const int written = rel.cursize;
+        VR_RetrySoundStops();
+        const bool reused = written > 0 && rel.cursize == written && s.mask[1] == 2 && !s.pendingEntities;
+        rel               = saved;
+        s.mask[1]         = mask;
+        s.stopFrame[1]    = frame;
+        s.pending[1]      = 0;
+        s.pendingEntities = 0;
+        Con_Printf("sndloops pressure: %s (owed %d stopped %d freed %d reused %d)\n",
+                   s.tally.check(owed && stopped && freed && reused) ? "PASS" : "FAIL",
+                   owed,
+                   stopped,
+                   freed,
+                   reused);
+        return;
+    }
     if (!ZA_STRCMP(what, "load"))
     {
         // (the first entities stand in for players a game of one has no slots for: the message is the same)
         constexpr int maxPlayers = 64;
         const int players = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 4, 1, za::min(maxPlayers, qcvm->num_edicts - 1));
         const bool send = Cmd_Argc() > 5 && !ZA_STRCMP(Cmd_Argv(5), "send");
-        za::U16    saved[maxPlayers];
-        const auto maskBytes = static_cast<za::SizeT>(players) * sizeof(saved[0]);
+        za::U16    saved[maxPlayers], deferred[maxPlayers];
+        const int  pendingBefore = s.pendingEntities;
+        const auto maskBytes     = static_cast<za::SizeT>(players) * sizeof(saved[0]);
         if (!send)
         {
             ZA_MEMCPY(saved, s.mask.data() + 1, maskBytes);
+            ZA_MEMCPY(deferred, s.pending.data() + 1, maskBytes);
         }
         const int taps = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 1, 1, 1000);
         int       loop = 0, shot = 0;
@@ -841,6 +897,8 @@ void soundLoops_f()
             rel.cursize = before;
             // The synthetic stop also cleared any real loop already playing on the channel.
             ZA_MEMCPY(s.mask.data() + 1, saved, maskBytes);
+            ZA_MEMCPY(s.pending.data() + 1, deferred, maskBytes);
+            s.pendingEntities = pendingBefore;
         }
         return;
     }
@@ -880,7 +938,7 @@ void soundLoops_f()
 // its one-shots); else the loops the server started on it alone (ED_Free: nothing sent for an entity that plays none).
 // A loop on a channel svc_stopsound can't name (a hand's, an entity from 8192) is replaced by misc/null.wav. The
 // server's account of its loops is cleared, and a loop started on it later this frame follows the stop.
-void silence(edict_t* ed, bool all, const char* why)
+void silence(edict_t* ed, bool all, const char* why, bool retry = false)
 {
     soundLoopsFor();
     const int   ent = NUM_FOR_EDICT(ed);
@@ -890,7 +948,7 @@ void silence(edict_t* ed, bool all, const char* why)
         return;
     }
     const auto    at   = static_cast<za::SizeT>(ent);
-    const za::U16 mask = s.mask[at];
+    const za::U16 mask = retry ? s.pending[at] : s.mask[at];
     const bool    stop = ent < 8192; // (svc_stopsound: the entity and channel in a short)
     if (!mask && !(all && stop))
     {
@@ -917,24 +975,26 @@ void silence(edict_t* ed, bool all, const char* why)
         {
             continue;
         }
+        bool sent = false;
         if (stop && c < 8)
         {
             if (sv.reliable_datagram.cursize + 3 <= sv.reliable_datagram.maxsize)
             {
                 MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
                 MSG_WriteShort(&sv.reliable_datagram, (ent << 3) | c);
+                sent = true;
             }
         }
         else if (loop && null)
         {
-            SV_WriteSound(&sv.reliable_datagram, ent, c, null, 255, DEFAULT_SOUND_PACKET_ATTENUATION, origin, 1.f);
+            sent = SV_WriteSound(&sv.reliable_datagram, ent, c, null, 255, DEFAULT_SOUND_PACKET_ATTENUATION, origin, 1.f);
         }
         if (loop)
         {
-            VR_SoundLog(ent, c, why, 255, 0);
+            VR_SoundLoopWritten(ent, c, 0, sent);
+            VR_SoundLog(ent, c, why, 255, sent ? 0 : 2);
         }
     }
-    s.mask[at]      = 0;
     s.stopFrame[at] = host_framecount;
 }
 
@@ -958,19 +1018,56 @@ extern "C" int VR_SoundLoopNote(int ent, int channel, int num)
         return 0;
     }
     const auto bit = static_cast<za::U16>(1u << channel);
-    za::U16&   m   = s.mask[static_cast<za::SizeT>(ent)];
-    if (soundLoops_(num))
-    {
-        m = static_cast<za::U16>(m | bit);
-        return 1;
-    }
-    if (!(m & bit))
+    if (!soundLoops_(num) && !(s.mask[static_cast<za::SizeT>(ent)] & bit))
     {
         // (a one-shot on an entity silenced this frame: after the stop too, which, read later, would cut it)
         return s.stopFrame[static_cast<za::SizeT>(ent)] == host_framecount ? 1 : 0;
     }
-    m = static_cast<za::U16>(m & ~bit);
     return 1;
+}
+
+// Only an accepted write changes what clients hear. A newer sound supersedes a
+// deferred stop on its channel, including when the entity number is reused.
+extern "C" void VR_SoundLoopWritten(int ent, int channel, int num, int sent)
+{
+    SoundLoops& s          = soundLoops;
+    const auto  at         = static_cast<za::SizeT>(ent);
+    const auto  bit        = static_cast<za::U16>(1u << channel);
+    const bool  wasPending = s.pending[at] != 0;
+    if (sent)
+    {
+        s.pending[at] &= ~bit;
+        if (num && soundLoops_(num))
+        {
+            s.mask[at] |= bit;
+        }
+        else
+        {
+            s.mask[at] &= ~bit;
+        }
+    }
+    else if (s.mask[at] & bit)
+    {
+        s.pending[at] |= bit;
+    }
+    s.pendingEntities += (s.pending[at] != 0) - wasPending;
+}
+
+extern "C" void VR_RetrySoundStops()
+{
+    SoundLoops& s = soundLoops;
+    if (!s.pendingEntities)
+    {
+        return;
+    }
+    soundLoopsFor();
+    for (za::SizeT i = 1; s.pendingEntities && i < s.pending.size(); i++)
+    {
+        if (s.pending[i])
+        {
+            silence(EDICT_NUM(static_cast<int>(i)), false, "(deferred loop stop)", true);
+        }
+    }
 }
 
 // ED_Free: the loops still playing on it stopped, reliably, whatever freed it.

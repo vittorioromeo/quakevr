@@ -23,6 +23,14 @@
 namespace qvr::drill
 {
 
+// The server and effects use elapsed time even if a hidden bit skipped several frames.
+[[nodiscard]] constexpr bool keepsContact(double gap)
+{
+    return gap >= 0.0 && gap <= 0.25;
+}
+static_assert(keepsContact(0.125) && keepsContact(0.25));
+static_assert(!keepsContact(0.251) && !keepsContact(-0.001));
+
 // One step of the bit, back from the pilot's tip along its axis (the model's units): from `from` to `to`, `radius`.
 struct BitStep
 {

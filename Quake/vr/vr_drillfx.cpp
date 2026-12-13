@@ -26,6 +26,7 @@
 #include "vr_blastkinds.hpp"
 #include "vr_decals.hpp"
 #include "vr_drillfx.hpp"
+#include "vr_drill.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geomod.hpp"
 #include "vr_gunfx.hpp"
@@ -56,9 +57,8 @@ constexpr float     lookupMove     = 6.f;         // ... or once it moved this f
 constexpr double    buzzEvery      = 0.05;        // seconds between the controllers' buzzes
 constexpr float     hotFrom        = 0.3f;        // the bit's heat from which it smokes (as a barrel's: vr_gunfx.cpp)
 constexpr glm::vec3 modelBitRear{0.f, 0.f, -3.f}; // the bit's axis at the rear handle (the hand's end of the drill)
-constexpr int       flagSpin = 8;                 // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
-constexpr double holdLatch = 0.25; // seconds off the wall after which a spot's strain is lost (vr_drill.cpp's the same)
-constexpr double workLatch = 1.0;  // seconds a spinning bit heats on after it last ground (a bore's let-ups)
+constexpr int       flagSpin  = 8;                // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
+constexpr double    workLatch = 1.0; // seconds a spinning bit heats on after it last ground (a bore's let-ups)
 
 // The effects' materials (blastkinds' folded: brick, rock and the unknown grind as stone).
 enum class Mat : int
@@ -644,7 +644,7 @@ int grind(const Grinder& g, bool grinding, float dt)
                           : "no bit",
                 nullptr,
                 0.f);
-        if (cl.time < s.workTime || cl.time - s.workTime > holdLatch)
+        if (!drill::keepsContact(cl.time - s.workTime))
         {
             endPit(s, g);
             s.hasHold = false;
@@ -726,7 +726,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     {
         // A hidden bit gets no grind calls. Check the gap on return too, and count brief breaks as the server does.
         const double gap = cl.time - s.workTime;
-        if (!s.hasHold || gap < 0.0 || gap > holdLatch ||
+        if (!s.hasHold || !drill::keepsContact(gap) ||
             glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
         {
             endPit(s, g);
@@ -814,7 +814,8 @@ void endFrame(float dt)
     }
     const float in = za::max(0.001f, vr_drill_shake_in.value), out = za::max(0.001f, vr_drill_shake_out.value);
     auto&       hands = local().hands;
-    for (int key = 0; key < (first ? maxGrinders : 2); key++)
+    const bool  last  = seat::current().index + 1 == seat::inPlay();
+    for (int key = 0; key < (last ? maxGrinders : 2); key++)
     {
         Grind& s = key < 2 ? hands[key] : remote[key - 2];
         s.ramp   = s.grinding ? za::min(1.f, s.ramp + dt / in) : za::max(0.f, s.ramp - dt / out);
