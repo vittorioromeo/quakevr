@@ -8970,6 +8970,23 @@ no pixel test; no "before" picture for e1m1.
   texture pack's lamp (its glow as a texture of its own: the twin's other branch), a lamp texture with a texture
   tweak, the remains seen on a remote client or after a load (the mp and save suites pass but check lights, not the
   twin), the Quest. Picture: `review/skylight/lightsroom.png` (outside; lit; the strips out; all out).
+### geoflood m2 (partly done): a flood is lit as the pool beside it
+
+The coordinator's review of m1's picture: the filled craters darker than the pool, a straight seam along the old rim.
+**Cause, shown** (`scratch/geoflood_look.sh`: the same eight craters and camera, as it is / `r_wateralpha 1` / foam
+off / waves and refraction off): the flood stayed the darker water with the water opaque, so it is not what shows
+through it (depth, the rock under it), nor foam, waves or the warp: it is its **light**. A flood's faces in the wave
+mesh take a pool face (their template) and its lightmap, the coordinates held at that face's edge (vr_water.cpp, the
+mesh's vertices); the pool's last luxels along its wall are the wall's own shadow (half in the rock), and the whole
+flood was lit by them. Now the lightmap is read `floodLightInset` (24 units, a luxel and a half) inside the template
+face's bounds: the flood is as bright as the pool beside it, in all four pictures.
+`review/geoflood/hall_flood_light_before_after.png` (left m1, right m2).
+
+**Left, not done (the budget's end):** a thin dark line still runs along the old rim: the pool's OWN face keeps its
+shadowed edge luxels there (its lightmap is the map's; whether the carve's relight reaches liquid faces was not looked
+into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
+lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
+`geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
 - **s2. A hole to the sky lights the room: a prototype, measured; over the cost target** (`vr_skyholes.cpp`, new;
   small edits in `vr_brushlight.cpp`, `vr_worldrelight.cpp`, `vr_lightfixtures.cpp`). One soft light a hole:
   - *Found from the carved boxes alone.* Over each box's footprint, every 24 units, the way straight up from just
@@ -9022,3 +9039,378 @@ no pixel test; no "before" picture for e1m1.
     rebake would give (a few units, as the dome measured above).
   - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
     `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
+## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
+
+His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
+as if the hand/arm movement was quantized ... grunts, knights". Part m1 of the brief; m2 (swings bending between keys)
+is not in this section.
+
+**How it was measured.** `vr_armjitter_log 1` writes an `MJ|` line per armed humanoid per drawn frame from where its
+arms are placed (relinkSkinnedEnd): the animation's chest anchor, the chest joint, the weapon's goal, the weapon as
+placed (grip, a point 30 units along it), the right wrist and elbow, the left wrist, all in the humanoid's own space,
+with its drawn origin and yaw, the two poses and the blend drawn, its pose message's time and what held the hand off
+its goal. `Misc/quakevr/meleeaudit/armjitter.py` turns the lines into each point's change of step a frame (the second
+difference, as units at 72 Hz) in its own space and in the world, split by what happened that frame (an animation
+frame began, a pose message arrived, neither), and draws the plots. Scenes `armjitter_run` (sword grunt, knight, axe
+grunt) and `armjitter_kinds` (death knight, enforcer, a grunt as the game arms it, AD's death guard), all running at
+the player from 780-900 units.
+
+**What it was: four causes, in the order of their size (72 fps, own space, before).**
+
+| cause | where | size before |
+|---|---|---|
+| The wrist's turn out of the torso (vr_agarms_arm_clear) taken and dropped at once: the upper arm's skin crosses into the torso between two frames while the arms swing | solveArm / solveArmTurnOut | the knight's hand and sword 0.7-1.1 units in one frame, several times a second; the kinds scene's worst hand 3 units, its tip 13 |
+| The elbow's place picked from 36 samples round its circle and their parabola: where a cost has a corner (the body, a joint limit) the pick moved up to 6 degrees from one frame to the next | solveArmOnce | 0.5-0.7 units of elbow; it fed the turn above and the wrist's limit, so the weapon too |
+| The hands rode the animation's chest vertex between the lerp's two poses, a straight line, while the body is drawn along r_lerpmodels 3's spline | placeArmPose | a change of speed ten times a second: 0.15 rms (grunt) to 0.41 rms, 0.77 most (knight) at each animation frame |
+| The pose message's hand places were coordinates: eighths of a unit | VR_AGP_WriteVec / parseArmPose | a step every frame: 0.085 rms on every armed humanoid, running or not |
+
+Not causes: the jump ease (it did not trigger while running), the pose messages' lerp, the dequantised vertices, the
+entity's yaw. Far off, the arms' level of detail (vr_agarms_lod) solves every third frame or so and carries the last
+solve by the chest between: steps of 0.3 units at 500+ units, under a pixel; left as it is (the runs below set it off
+so every frame is solved as it is near the player). In the world the hands, like the whole body, still change speed
+ten times a second with the monster's own steps (the origin moves in tenths of a second: 0.4-0.6 rms, 2.3 most): that
+is Quake's movement, the same for the body and the legs, and not touched here.
+
+**What changed.**
+- The elbow: after the best of the 36 samples, five steps of a golden-section search between its neighbours and the
+  parabola through the last three (`elbowRefine`). Five more cost evaluations a solve.
+- The turn out of the torso: its axis and place along the arm from every inner vertex within 0.5 units of the deepest,
+  weighed by how near (the deepest alone changed from frame to frame); and the turn changes at most 0.5 radians a
+  second (`clearRate`), in and out, kept per arm (Ent::clearTurn, clearAxis). The hand eases out of the torso over a
+  tenth of a second or two instead of jumping; the skin may be a few tenths of a unit in the torso meanwhile.
+- The anchor is read as the body is drawn (animsmooth::drawnPoints: the spline, the swing, the rebuild), so the hands
+  ride the drawn chest; with another r_lerpmodels it is the two poses' blend as before.
+- The pose message's two hand places are shorts of sixty-fourths of a unit (the same size as a coordinate), in both
+  writers (the game's VR_AGP_PoseQC and the engine's agposesend) and the reader. QVR_NET_VERSION 67: a client and a
+  host must both have it. A demo recorded before it shows armed humanoids' hands eight times too far from the chest.
+- Nothing is filtered: no hand lags its goal, the swings' timing and the weapon's place for hits are the solve's as
+  before (the drawn weapon is what hits).
+
+**Numbers** (own space, change of step a frame in units at 72 Hz, rms / 99 of 100 / most; "before" is
+`vr_armjitter_old 15`, which puts the first three causes back but not the message's eighths, so the true before was a
+little worse: the first run of this task, with them, had the sword grunt's wrist at 0.104 and the knight's at 0.32):
+
+| scene, frames a second | wrist before | wrist after | tip after |
+|---|---|---|---|
+| armjitter_run, 72 | 0.170 / 0.75 / 1.00 | 0.066 / 0.20 / 0.31 | 0.105 / 0.45 / 0.52 |
+| armjitter_kinds, 72 | 0.259 / 1.00 / 2.99 | 0.067 / 0.20 / 0.42 | 0.099 / 0.30 / 0.99 |
+| armjitter_run, 90 | 0.233 / 1.15 / 1.40 | 0.084 / 0.30 / 0.36 | 0.111 / 0.40 / 0.48 |
+| armjitter_run, 250 | 0.651 / 2.30 / 8.81 | 0.138 / 0.45 / 2.31 | (knight 0.236, grunts 0.08-0.17) |
+
+Per humanoid at 72: sword grunt wrist 0.080 -> 0.049 (most 0.34 -> 0.17), knight 0.253 -> 0.091 (most 1.00 -> 0.19),
+axe grunt 0.089 -> 0.052. At 250 frames a second a step reads 12 times larger in these units; the knight still takes
+steps of about 0.2 units there on some frames between two server ticks (before: 0.75): not found yet.
+Plots: `review/meleesmooth/armjitter_72.png` (before above, after below; each curve's step a frame under it).
+
+**Test.** `Misc/quakevr/armjitter_test.sh` (`vr_armjitter_test 3.5` in armjitter_run, vr_agarms_lod 0): the wrist's
+change of step a frame at most 0.10 rms and 0.40 for 99 of 100 frames, the tip's 0.13 and 0.60, neither over 0.9;
+then the same with
+`vr_armjitter_old 15`, which must fail. Debug > Tests has the scene, the before/after switch (a command, not kept),
+the measure and the log.
+
+**Not measured:** turning and stairs on their own, a remote client (the message change is covered by the mp tests
+only), flat against the headset mock (the arms' placing is the same code for both). No clip or frame strip: the plots
+and the numbers only.
+
+**Left.** The axe grunt's tip keeps 0.12 rms beside a wrist at 0.05: its weapon's turn, not its place (not found).
+The knight at 250 frames a second (above). `vr_armjitter_old` is a comparison's aid and can go once he has seen the
+difference.
+
+**agrunt 280 (corpsegrip) fails with this change: 3 passed, 1 failed** ("the grip on a limb beyond its dead hand's
+gun: nothing taken ... not on a limb"), the same every run (sv_random_seed 1). It passes with the old elbow alone
+(`vr_armjitter_old 1`) and with the old anchor alone (`4`), and fails with the old turn-out alone (`2`, `8`): the
+grunt dies in a pose a few tenths of a unit different, its ragdoll comes to rest elsewhere and the test's aim misses
+the limb (the test's own comment: "now and then the corpse settles off the aim before the grip"). Not looked into
+further: the test's aim wants to follow the limb where it lies, or the case judged as the settle-dependent one it is.
+
+**Cost.** Five more cost evaluations a solve on top of 36, one more solve on the frames a turn out is eased back.
+A B B A (vr_agarms_cost, 16 armed death knights standing, every arm solved every frame, 9600 solves a run; the PC
+was busy with other runs, so rough): the old ways 112.4 and 105.7 us a solve, as shipped 128.6 and 114.5: about 9 us or 8-10% more a solve.
+
+## meleesmooth m2 (swings that bend between keys): not done; what was read, and a design (2026-12-13)
+
+Nothing of m2 is in the code. Read, not measured:
+- A strike's keys are blended in the game: VR_AGK_Blend asks agpose::actBlend for the two keys either side of the
+  act's time and the share f, and VR_AGK_Add sums each key's parts times its weight (1 - f, f): places and turns alike,
+  part by part. The engine's pose (vr_builtins_agpose.inc, the `vr_agk_on` block) then adds the summed place to the
+  hand's target, turns the weapon's forward and up by the summed rotation vector, and adds the summed torso turn; all
+  of it on top of the base swing at this time (the swing's own Bezier of the hand and nlerp of the blade, by the
+  act's progress).
+- So drawn(t) = base(t) + mix(key A, key B, f). At a key it is base(t_key) + key: as posed. Between two keys it is
+  [the mix of the two posed poses] + [base(t) - mix(base(t_A), base(t_B))]: the base swing's own bend shows through
+  whatever the keys say, the place goes along a chord while the turn is a mix of two rotation vectors (not the turn
+  from one pose to the other), and f's speed breaks at each key (actBlend maps the act's progress, eased per phase,
+  linearly inside each pair of keys). That is why keys posed in one vertical plane still give a curved path and why
+  in-between keys were needed. The shares of the four (turns' blend, places' blend, the base underneath, the arm
+  solve) were not measured.
+- The Rig Studio's agpose::keyAt (vr_agpose.cpp) blends the keys' numbers the same linear way for its scrubbing and
+  key tests (vr_rigstudio_strike.cpp); its swing trail reads the drawn blade (meleeaudit::blade), so it follows the
+  game by itself.
+
+Design to try (one, by the brief's candidate): at an act, make the two finished poses, base(t_A) + key A and
+base(t_B) + key B (the hand's place on the chest, the weapon's turn, the torso's turn, the poles), and blend those:
+the weapon's turn by slerp (one axis: its tip sweeps a plane), the hand about the shoulder (its direction by slerp,
+its distance by lerp: agarms' blendAbout does this for the off hand), the share f through a monotone spline over the
+keys' (time, progress) pairs so the speed has no break at a key. It needs the swing's base target callable at another
+time with no side effects (it reads time - vr_ag_act_at; the blow and its sounds must not fire twice): the swing's
+"target at s" split out of the pose as a pure function, in both pose paths (the engine's agpose and the game's
+VR_AGP_PoseQC), and keyAt given the same blend. To measure first: log the tip over his overhead and flat swings
+(vr_armjitter_log already writes the placed weapon and its tip in the humanoid's own space each frame, with the act
+flag) and fit the plane between each pair of keys.
+
+His in-between keys (his_poses_1213.cfg, 226 entries): the grunt (kind 0), class Melee (2: one hand, before the
+split), pose 16 (the swing after Diagonal): 4 (phases 3-6); the enforcer (kind 1), class Melee, pose 16: 3 (phases
+3-5). His overhead (pose 14) has only its three named keys. Which become unnecessary is not known until the blend
+changes; none was removed.
+
+Update, after merging origin/next 02c6eace86 (same day): agrunt 280 passes again (the targeted run: only the known 78 and 84 fail), which fits the settle-dependence above: s1's change did not break corpsegrip's logic, it moved where that corpse lies. The armjitter test's numbers after the merge: wrist 0.056-0.063 rms, tip 0.087-0.093; the old ways 0.124-0.127 and 0.138-0.142 (the bounds were set per point for it).
+
+## meleesmooth2 s1: the shake near you was the pose's turn about a waist a step behind; the turn limit settled (branch agent/meleesmooth, 2026-12-13)
+
+**The question on m1's plot** (`review/meleesmooth/armjitter_72.png`: in the "new" rows enemy 79's tip, and 67's, come
+in from far off over 0.4-0.5 s; the "old" rows show neither): it is not the 0.5 rad/s limit on the wrist's turn out of
+the torso. The two halves of that plot were other moments of the run: the new rows begin as the enemies start to run
+(stand to run, the pose's own change), the old rows later. Shown by the same deterministic play logged in both versions
+from the spawn (`sv_random_seed 1`, scene armjitter_run: stand, run in, the player backs off for 3 s, they run on near
+him, the axe grunt swings; 1028 drawn frames a humanoid, the server's play the same on every frame):
+`review/meleesmooth/turnlimit_sameplay.png`. With the limit and with the turn at once (`vr_armjitter_old 8`) the two
+curves are one: in that whole play the turn out of the torso is never taken (0 on every frame, all three), and the start
+from standing at 3.7 s is alike in both. In scene armjitter_kinds the turn is taken on 16 frames of the death knight
+(most 0.70 units of wrist with the limit, 1.21 at once on 10 frames) and 4 of AD's death guard: there the limit did hold
+a hand up to half a unit behind for a few frames.
+
+**The limit changed all the same**, since by its design a turn of 15 degrees took half a second to come or go at a
+change of pose: the turn now changes at most 0.5 rad/s plus what the hand's goal itself turned about the shoulder since
+the last solve (agarms solveArm, Ent::clearDir), and at once on a first solve or after a quarter of a second without
+one. A pose that changes (a swing, a parry, a stagger, a start) is followed at its own speed; only the flicker of a pose
+that holds still or moves slowly is taken out. Kinds scene after: the death knight's turn as at once (1.21 on 10
+frames), the death guard's flicker limited (0.24 against 0.37).
+
+**What that play showed instead: the shake near the player, far larger than anything m1 measured.** m1's test and plots
+measured the first seconds of the run, far off. Within 300 units of their enemy, melee carriers turn their torso into a
+sideways stance (meleetell, `vr_agrunt_tell_stance_*`: up to 16 degrees, plus the Ready key's torso turn), and the
+game's pose turns the hands about the waist with it (VR_AGP_TurnPose, the engine's agTurnPose). The hands' places are
+made where the body is *drawn* (the anchor vertex as the client lerps it: a stepping monster is drawn up to a step and a
+turn behind its origin and angles), but the waist they were turned about was at the origin itself. So the turn's share
+of that lag went into the hands, back and forth with every step: 1.2-1.9 units sideways ten times a second on a grunt
+running near the player, 2.6-3.1 on a knight turning on the spot, and more in a strike, whose torso turn is larger,
+whenever the enemy steps or turns during it. This is very likely the "quantized" hands of his note.
+
+**Fix, at the root, in both writers** (the game's VR_AGP_TorsoNow / VR_AGP_TurnPose and the engine's agTorsoNow /
+agTurnPose): `hitmodel::drawnPlace` gives where and how turned the server's lerp draws an entity;
+`meleetell::turnShift` makes from it how far a point riding the anchor is from the same point on the body as drawn
+(origin lag and yaw lag); the waist is moved by each hand's share of it (the hand's anchor weight: a hand placed on the
+body itself has no lag in it), the shoulders by all of it. The stance's distance is taken from where the body is drawn
+too (`meleetell::drawnLag`: it turned in as a stair, a third of a unit a step). Nothing is filtered.
+
+**Numbers** (change of step a frame, units at 72 Hz, the humanoid's own space; armjitter_run, near the player, 2.5 s,
+316 frames): wrist rms 0.807, 99 of 100 under 2.80, most 3.10 before; 0.053, 0.15, 0.15 after. Tip 0.751 / 2.85 / 3.11
+before; 0.056 / 0.20 / 0.16 after. Far off as m1 left it (wrist 0.054, tip 0.079).
+
+**Test.** `Misc/quakevr/armjitter_test.sh` now measures twice: far off as before (the old ways, `vr_armjitter_old 31`,
+must fail) and near the player (the player backs off as they arrive; `vr_armjitter_old 16`, the waist at the origin,
+must fail the same bound: it does, 6 of 7 checks). `vr_armjitter_old`'s bit 16 is that before; Debug > Tests > "Running
+Enemies: Arms as Before" sets all five.
+
+**Seen in passing, not touched (m2's ground):** the axe grunt's three chained swings in that play have one frame where
+the weapon tip's step changes by 43 units: as a new act begins the weapon turns about 100 degrees in one frame while the hand stays (t 15.23 in that play; 26 units at the first act's start); its tip path over the three acts is
+35 units off one plane at the worst, the same before and after this change (it stands while it swings).
+
+**m2 (swings that bend between keys): not started in this pass.** The design of the section above stands.
+
+**m1's tests for shipping** (commit d5c26cc991, before the last merge; low-impact runs, his game was running): agrunt
+all 247 cases: 239 pass; the known 71, 78, 84, 276 fail; 54 and 258 failed in the batch and pass alone; 264 (ragspring)
+fails as on origin/next (the note above, "fail the same way on origin/next 3ac0833445"); 67 (grabtable: 141 of 164
+weapons taken, wants 90 of 100) fails, also with every switchable change of this branch off (`vr_armjitter_old 31`: 130
+of 160), not compared on origin/next. agrunt 280 (corpsegrip) 4/0. agarmor 1 passes, 5 fails (known). rigstudio_aim,
+_align, _offmodes, _posekeys, _subjects, _typing pass; empty_melee, melee_phase, parryinterrupt, animsmooth, arena_1,
+limb_wear, selfchecks pass. meleetell 4/0 (153 + 7 + 7 + 99), vrmelee 30/0, armjitter 4/0 (again after merging
+origin/next 96ff86a234). Multiplayer: mp_meleearcs 9/0, mp_held 15/0, mp_armed 19/0; mp_melee 29/1 ("B's sword on A:
+the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry and a swing at 30 ms jitter: "damage
+None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
+on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
+the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## burncost: what burning and unlit moss and cobwebs cost, measured; the untested cases tested (branch agent/burncost, 2026-12-13)
+
+The brief: numbers for burnfire's change (96ff86a234: moss and cobwebs burn with the grass's fire) on the PC's mock
+headset and on the Quest 3, the cases burnall left untested, and vr_burnfx_test's flat failure. Code changed only where
+a number or a test asked for it. Scripts: `review/burncost/bench.sh`, `bench_rows.py`; the Quest's are in the tree's
+scratch/ (burncost_q_*.sh, .py; after questfinal's).
+
+- **Why "vr moss" and "vr cobwebs" were in no report.** `vr_profile_report` prints systems, not scopes
+  (`vr_profile_systems.cpp` `defs`: each system lists its scopes), and those two scopes were in no system's list: their
+  time was counted as their parent's, "render other". burnall's filter looked for the scope names, which the report
+  never prints. Now there are two rows, "moss" (`moss frame`: its stream, burns and cuts; `vr moss`: its draws) and
+  "cobwebs" (`cobwebs frame`: the vertices made for the view; `vr cobwebs`, `vr flies`). They are small: on the PC a
+  row under 0.005 ms is left out, and the moss's GPU time is 0.002 ms.
+- **The PC's mock headset, ThinLTO, the exclusive slot, pcprof.lock held.** A = origin/next before burnfire
+  (4aecf8455e, plus the two rows and the two debug arguments the runs use), B = this branch. vrstart's mossy ledge:
+  3900 strands and 7 webs in view; unlit for 3.5 s, then a blast's burn twice as wide (898 strands alight) and every
+  web within 1500 units set on fire (29). Three windows a run: unlit (3 s), the fire's first second, its next two.
+  - *A against A first* (four runs of A): the frame's GPU 2.65 to 2.74 ms in the unlit windows, 2.66 to 2.81 while
+    burning; the moss row 0.018 ms CPU and 0.002 GPU, the cobwebs row 0.026 and 0.001 in every run. Steady to 0.1 ms.
+  - *The swings burnall saw (2.9 to 7.9 ms) are not his game:* with nothing else running the whole frame is in one of
+    two states, held for minutes and changing between runs, the same for A and B. Slow: 4.2 ms a frame, GPU 2.68;
+    fast: 1.6 ms, GPU 1.22. In the slow one the window's swap waits 1.8 ms (0.12 in the fast one) and the last eye's
+    post-process counts 1.04 ms of GPU (0.11). All of A against A was slow; of the 16 A/B runs, 1 to 4 and 12, 13
+    were slow, the rest fast. What switches it was not found (the hidden window's present and the desktop's
+    compositor are the suspects: not proven). The rows of the moss and the webs are the same in both states. The
+    medians below keep the states apart. (Also: a script's `wait` is 1/72 s in real-time runs whatever the frame
+    rate; burnall's bench scaled its waits by the frame time, so its "burn" windows came seconds late.)
+  - *A/B, ABBA four times, 8 runs a side, medians (least..most), ms a frame:*
+
+| window | state | runs A, B | frame GPU A | frame GPU B | CPU busy A | CPU busy B | moss CPU A / B | moss GPU | cobwebs CPU A / B | cobwebs GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| unlit | fast | 4, 6 | 1.292 (1.211..1.314) | 1.216 (1.213..1.591) | 1.526 | 1.537 | 0.017 / 0.015 | 0.002 | 0.025 / 0.026 | 0.001 |
+| unlit | slow | 4, 2 | 2.676 (2.579..2.689) | 2.697 (2.678..2.717) | 2.539 | 2.314 | 0.019 / 0.017 | 0.002 | 0.028 / 0.026 | 0.001 |
+| fire, first second | fast | 4, 5 | 1.282 (1.201..1.304) | 1.210 (1.209..1.221) | 1.454 | 1.453 | 0.015 / 0.015 | 0.002 | 0.023 / 0.027 | 0.001 |
+| fire, first second | slow | 4, 3 | 2.650 (2.618..2.704) | 2.682 (2.670..2.715) | 2.447 | 2.271 | 0.018 / 0.017 | 0.002 | 0.026 / 0.029 | 0.001 |
+| fire, next two | fast | 4, 5 | 1.284 (1.206..1.305) | 1.206 (1.202..1.216) | 1.438 | 1.432 | 0.015 / 0.015 | 0.001 | 0.011 / 0.016 | 0.001 |
+| fire, next two | slow | 4, 3 | 2.585 (2.208..2.702) | 2.675 (2.660..2.792) | 2.476 | 2.294 | 0.019 / 0.017 | 0.002 | 0.014 / 0.018 | 0.001 |
+
+  - *Read:* unlit moss and webs cost the same before and after (the new vertex float and the shader's branch: nothing
+    seen, rows equal to 0.002 ms). Alight: the moss's rows do not move; the webs' CPU is 0.003 to 0.005 ms more (the
+    fire's vertices; and a web now takes about a second to burn away where it took 0.6 s plus a fade, so it is still
+    drawn in the last window). The frame's GPU differs between A and B by less than either's own range, with the sign
+    turning between the two states: no cost shown. Not cross-checked: the moss's 0.002 ms GPU row against a second
+    way of timing it.
+- **The Quest 3** (this branch's release APK at the merge, md5 b2a5cce9; the headset lying still, proximity forced
+  for the session and given back; dynres off and the eyes' scale fixed at 0.6 so the windows compare; the Quest's own
+  Low moss and webs: 9081 strands on vrstart, 23 webs, 8 in view; the same ledge, the view 10 degrees down at yaw
+  135). One build only: no "before burnfire" APK was made, so this is what moss and webs cost there now, unlit and
+  alight, not a before/after.
+  - *Unlit against off* (vr_moss 0, vr_amb_webs 0), interleaved in each launch, 12 windows of 3 s a side, twice (six
+    launches): 72.0 fps and no missed refresh in all. CPU busy 7.39 against 7.30 ms and 7.45 against 7.23: unlit moss
+    and webs cost 0.1 to 0.2 ms of CPU there (the moss row 0.107, the webs' 0.147 against 0.104 with the webs off:
+    the flies stay). The frame's GPU 10.54 (10.14..10.84) against 10.51 (10.28..10.81), and 10.44 against 10.34: not
+    told apart.
+  - *Alight* (1078 strands by a blast three times as wide, 20 webs), three launches: 72.0 fps, no missed refresh. The
+    first second: CPU busy 7.58 (7.36..7.84), the frame's GPU 10.43 (10.03..10.76); the next two: 7.66 (7.60..7.68)
+    and 10.67 (10.67..11.03). So a ceiling of moss and every web near burning at once costs about 0.2 to 0.3 ms of CPU
+    over unlit (the moss row 0.107 -> 0.112, the webs' 0.147 -> 0.151: the rest is the fire's smoke, embers and
+    sound) and at most 0.1 ms of GPU, inside the windows' own ranges.
+  - *A first pass is thrown away:* it took its eyeshots inside the burning windows, and an eyeshot's PNG cost about
+    90 ms (66 fps, 2 missed refreshes, 1.2 ms a frame more in "render other"): the shot's, not the fire's.
+  - *The rows' GPU times mean nothing on the Quest:* 10.2 of the frame's 10.4 ms is in "render other" whatever is
+    drawn (a tiled GPU does the work when the frame is flushed), the moss row says 0.003 ms. Only the frame's total
+    counts there.
+  - *How it looks:* review/burncost/quest_shots.jpg (the left eye: unlit, 0.3 s and 1.6 s into the fire, by night).
+    The fire is there in both eyes: fire-coloured pixels in the eyeshot's left half, left eye 38 unlit -> 271 -> 381,
+    right eye 185 -> 436 -> 406 (the right half holds the yard's own lamps, about 1800 in every shot). From the
+    ledge's distance it is small orange dotted marks along the strands, as burnall said of the moss at room distance.
+  - *Left on the headset:* this branch's APK (next 5950b077b0 plus this branch; 1.2.0-beta9) and its data
+    (quest_data_sync push after the runs: 29 files pushed, all 4825 tracked files equal to the tree, the launches themselves ran on the data that was there before); bc.cfg and the previous shipped cache (his_cache_shipped, about 170 MB) parked in /data/local/tmp/burncost_parked; proximity
+    back to normal (automation_disable); the lock released.
+- **Untested cases, now tests.**
+  - *Burning Glow 0:* `vr_moss_test` (40/0, two new checks: with the glow on a burnt strand is alight; at 0 another
+    strand is charred at once and none is alight) and `vr_amb_webs_test` (38/0, one new: at 0 a web that catches is
+    gone at once).
+  - *Splitscreen:* `vr_burnfx_seats_test` (new; `Misc/quakevr/burn_seats_test.sh`, 6/0): a local coop game on
+    vrstart, seat 2 joined by a pad, both seats on the mossy ledge. Unlit both views draw the moss (3904 strands each)
+    and the webs (1008 vertices each), nothing alight; alight, both views draw the same burning moss on one frame, the
+    webs' vertices alight in both (1008 and 1008), by one clock (the moss's and the webs' cl.time equal in both
+    seats). The moss and the webs record each seat's view's last draw for it (`ambmoss::seatDraw`,
+    `ambwebs::seatDraw`). The two seats stand on one spot: a seat looking from elsewhere is not tested.
+  - *A remote player:* `mp_mossfire` (new, beside mp_grassfire, 11/0; mp_netsafe 14/0): A (headset) and B (flat) at
+    vrstart's spawn, an explosion from the world under the moss by them, then one at a web 110 units north. Both
+    machines burn the same 105 strands, as much, touched at the same points (the count and a sum of places, shares and
+    touched points: `vr_moss_fire_info`), the front takes 0.76 s across them on both, they are alight on both; the
+    same 6 webs burn, their fires begun at the same points (`vr_amb_webs_fire_info`). The players are not moved: a
+    remote player's `setpos` is not taken on vrstart (the harness's put_at never arrives; not looked into). The first
+    version of the test failed twice by its own reads (the "alight" read before the front reached a strand; the webs
+    counted before the moss's blast, which sets a web on fire too): fixed in the test.
+  - *Both eyes alike:* on the Quest's eyeshots, the fire's pixels counted in each eye (the Quest paragraph). Not
+    compared on the PC's mock headset beyond burnall's stereo strips.
+- **vr_burnfx_test flat 22/1 ("a torch let go lies alight 9.0 s"): the test's.** The test let the torch go the
+  headset's way (`-grabright`, the mock grip released). On the flat screen that does nothing: the torch was taken by
+  the test's own grip (`vr_test_walltorch_shot 24`), flat's grab key (impulse 96) says "nothing grabbable" with it in
+  the hand, and it stayed held, alight, until the check gave up at 9 s. A flat player lets go with the Drop key
+  (impulse 47, `VR_Forcegrab_FlatDrop`): the test now does that on the flat screen. Flat 23/0, -glescompat 23/0, VR
+  23/0. The game was right: let go, the torch dies in 6 s on both. (torchrope t1's "23/0 flat" was not checked on
+  its own commit here.)
+- **Debug.** `vr_amb_webs_burn_nearest all [radius]` (Debug > "Cobwebs: Burn All Near"), `vr_moss_fire_info`,
+  `vr_amb_webs_fire_info` (console only: the multiplayer test's readouts).
+- **Not done.** The moss at room distance (thin dotted lines): not looked at, left as it is. The Quest before
+  burnfire (one APK only: with and without moss and webs, and alight, on the build of now). The old test files on
+  the headset under /data/local/tmp are listed, not removed (the workers' rule: nothing is deleted): revquest_parked
+  399 MB, questfinal 202 MB, questfinal_parked 170 MB; left alone as not ours: sq.apk, mbf-agent, q2_shot.png,
+  simpleperf, mbf, sidequest-game-profiles-v1. HDR on an HDR screen.
+- **Tests** (after the merge of origin/next 5950b077b0): vr_burnfx_test 23/0 (VR), 23/0 (flat; -glescompat 23/0 before
+  the merge), vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0, vr_burnfx_seats_test 6/0,
+  mp_mossfire 11/0, mp_grassfire 10/0. Not run: the full suites, relcheck, settings_page_test (one Debug row added).
+## geoflood m2: a flooded crater and its pool lit as one surface, no dark line at the old rim (branch agent/geoflood, 2026-12-13)
+
+Second pass of "geoflood m2 (partly done)" above (brief_geoflood2.md). Measured first with a new check,
+`vr_geomodwater_test lightcheck` (`water::floodLightCheck`, main thread: it reads the map's lightmap samples at the
+luxels the wave mesh's vertices read): each flood vertex's light over the pool's own light 24 units in from the nearest
+point of the pool's rim, the most two flood faces differ at a vertex they share, and what the pool's OWN vertices read
+on a rim whose wall is gone. On the hall's eight craters, before this pass: floods 0.87..1.00 of the pool, **a step of
+27 of 255 between two floods**, and the pool's rim luxels where the wall went **0.57 of the pool** (the thin dark line).
+
+**Causes and fixes (vr_water.cpp, the mesh's build on the pool: no light is computed, the vertices read other luxels):**
+
+- **The dark line** is the pool's own lightmap: Quake's luxels sit on a 16 unit grid, the last row lies on the pool's
+  edge, half in the wall: its value is the wall's shadow (0.49..0.58 of the pool in these maps), drawn fading in over
+  the first 16 units. With the wall carved away the pool's own vertices along that stretch of rim now read their
+  lightmap the inset's depth in, as the floods do (`lightPoint`, `LightRim`: the parts of a map's level face's edges no
+  other face of the MAP's continues past, `gone` where a flood's face continues past one now; found in `findRims`'
+  own sampling). A rim whose wall stands keeps its shadow; a vertex along a gone rim moves in from every rim it lies
+  along, so a flood's vertex and the pool's at one place read the same point.
+- **The inset from interior edges.** m2's first pass moved a flood's reading 24 in from every side of its template
+  face's bounds, also from a side where the pool simply goes on in another face. Two floods off two faces of one pool
+  then read points 48 apart at the vertex they shared. Now the inset is taken from the template's compiled rims only.
+- **A narrow face** (the hall's pool is cut by its steps into strips 24 wide): the inset was held to half the face's
+  width, still in the shadow's gradient (the step of 27 was there). Now: the inset, the face's width if it is narrower
+  (its far edge's luxels are lit where the pool goes on), half the width only if the far edge is a rim too (a trough).
+- **A flood across two faces of the pool** took one face's lightmap held at its corner. A flood's polygon is now cut
+  along the lines the pool's lit faces within 192 units end at (16 lines at most), each piece's template the face its
+  middle is nearest. A liquid with no lightmap (id's maps) is never cut and reads nothing: it is drawn unlit, as its pool.
+
+**After:** the hall: floods 1.00..1.00 of the pool, steps 0.0, the pool's rim where the wall went reads 1.00 (the
+lightmap there still 0.58: no longer read). vrgeomodwater's new pools (make_vrgeomodwater_map.py: a trough 40 wide; a
+pool lit by a low light over one end, light 39..103 along it): floods 0.97..1.88 (brighter only at the lit end's corner,
+where the reference is the standing wall's shadow), steps 0.0, rim 0.97. e1m1's slime and e1m7's lava: no lightmap, 71
+and 68 vertices unlit as their pools. **Stereo, gles:** from above with the water opaque and still, the strip from the
+pool over the old rim into the flood reads 252 248 251 252 at the rim (the 248 is the crosshair) where m2's first pass
+read 246 247 243 250 (the picture clips, so the dip shows small); the same strip under
+`QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1` differs by 1 of 255 at most; the mock headset's two eyes (`vr_eyeshot`)
+differ by 1 at most over their middle strip, but that view was not aimed at the flood (`viewat` moves the flat camera
+only): the light is the mesh's, one for both eyes. The hall's water clips to white in these pictures (`gl_overbright 0`
+and `gamma` change nothing on it), which is why the numbers are read from the lightmap and not from pixels.
+`review/geoflood/hall_rim_line_before_after.jpg` (left m2's first pass, right now; his angle, the water as he sees it).
+
+**The carve's relight and liquid faces (asked): it does not reach them, and was not joined.** vr_worldrelight.cpp
+(queueing, line 214) and `brushlight::carveDelta` (vr_brushlight.cpp 2248) both leave out SURF_DRAWTURB; dropping the
+two tests would let lit liquid faces in (their lightmap rectangles are in the same atlas the wave mesh reads). Not
+done, and not measured: the relight adds the map's lights' direct light through the carved world less the same through
+the compiled world, at a luxel point moved into the polygon; the rim luxel's darkness looks like the compiler's
+samples lying in the wall (the row is exactly on the edge), which that difference would not see -- **unproven, no run
+was made with liquid faces in the relight**. The line is gone without it, at no relight cost; light falling through a
+blasted wall onto water is what joining the relight would add, and its cost (a pool's faces are up to 15x15 luxels
+each, every one near a carve) is the thing to measure then. vr_brushlight.cpp is untouched.
+
+**Many craters elsewhere:** `mp_test.py geomodflood` (new, in the suite): a listen host cuts the hall's eight craters,
+`wet` after each; remote B's floods are the host's after 1, 4 and 8 (cells 66, 218, 451, the same hash), a late joiner
+C's too: 19/0. Splitscreen (`seat_join 1`, the hall's eight craters): wet after every carve, lightcheck 5/0, one flood
+of 451 cells; the second seat's own view was not aimed at the pool (not pictured, not swum). Lava once (e1m7, `blast
+lava 2`): the crater is lava, it is drawn in the mesh, he swims and it hurts (blast 4/0, settle 5/0, meshcheck 7/0,
+swimcheck 1/0, hurtcheck 1/0). **A lip opened later** (`scratch/gf2_lipshots.sh`, e1m1, protection off; rule
+unchanged): a crater in the pool's wall under the surface floods (48 cells); bored on through to the lower room, whose
+lip is 97 under the surface and under the tunnel, the whole joined space empties (0 cells, 1 spill): the pool's water
+stands at the tunnel's mouth, the tunnel dry. `review/geoflood/lip_opened_later.jpg`: through the surface before and
+after, and from inside the dry tunnel towards the pool.
+
+**Cost: not measured.** The work added is in the mesh's build on the pool (the rims' sampling looks on past a flood's
+face for one of the map's; a pass over a face's rims per vertex of the faces that have any; the cuts' extra faces: the
+hall's eight craters make 357 flood vertices as before, vrgeomodwater's nine 339 for 317), nothing on the main thread
+but the check itself. lightcheck now prints the mesh's faces and its build and swap times, but the kit's line filter
+cut that tail off in every run made, so no number is claimed; the floods' own job was 1.7-2.6 ms as before.
+
+**Tests (after merging origin/next 5950b077b0):** geomodwater_test.sh 21/0 (lightcheck in it: the hall before the
+save and loaded, vrgeomodwater's pools, e1m1 unlit; one earlier run 20/1 on "the main thread's cost 0.579 ms (at most
+0.5)", a timing check, while other runs were going: not seen again), vrdestruct 29/0, geomodx 26/0, geomodsave 37/0,
+water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_geomodflood 19/0, relcheck passed
+(release-check and release-check-tests). **Not tested:** the Quest; liquid faces in the relight; a lit lava or slime
+pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
+a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.

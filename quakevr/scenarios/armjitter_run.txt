@@ -1,0 +1,8 @@
+# armjitter_run: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "meleesmooth": armed humanoids with melee weapons running at you from far off, to watch their hands and weapons while they run (vr_armjitter_log 1 logs them, vr_armjitter_test 6 measures them).
+title Sword and axe carriers running at you from far off: their hands and blades while they run (god)
+map vrtesthall
+god
+spawn "Armed Grunt: Sword" 900 60
+spawn monster_knight 900 -60
+spawn "Armed Grunt: Axe" 760 0
+hint Watch the running enemies' hands and blades: they should ride the body smoothly, with no steps or shaking

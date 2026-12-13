@@ -26,6 +26,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_agarms.hpp"
+#include "vr_animsmooth.hpp"
 #include "vr_client.hpp"
 #include "vr_geom.hpp"
 #include "vr_mdldequant.hpp"
@@ -270,8 +271,17 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     s.handTime = cl.time;
     hr         = s.hand;
     // vr_agarms: placed from its chest's anchor as drawn (the server placed them from it as it had it).
-    const bool      anchored = (m.flags & apAnchor) && a->anchor >= 0;
-    const glm::vec3 anchorAt = anchored ? mdldequant::modelVertex(hdr, pose1, pose2, blend, a->anchor) : glm::vec3{0.f};
+    const bool anchored = (m.flags & apAnchor) && a->anchor >= 0;
+    glm::vec3  anchorAt = anchored ? mdldequant::modelVertex(hdr, pose1, pose2, blend, a->anchor) : glm::vec3{0.f};
+    if (glm::vec3 drawn{0.f};
+        anchored && !(agarms::oldWays() & 4) && animsmooth::drawnPoints(e, pose1, pose2, blend, &a->anchor, 1, &drawn))
+    {
+        // (meleesmooth: the anchor as the body is drawn, along r_lerpmodels 3's spline: between the lerp's two poses
+        // the hands went straight from frame to frame, a change of speed ten times a second, beside a chest that
+        // curved)
+        anchorAt = drawn * glm::vec3{hdr->scale[0], hdr->scale[1], hdr->scale[2]} +
+                   glm::vec3{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
+    }
     if (anchored)
     {
         hr = anchorAt;
