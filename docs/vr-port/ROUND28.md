@@ -8135,3 +8135,7 @@ same picture at 0.15, 0.5 and 1.0 s). He likes the moss's burn.
   third 0.19 s, outer third 0.64 s; halfway some wait and some burn with the burn whole; out after the last wait plus
   the fire's time; the same blast again the same cell by cell). `vr_grass_fire_info` (Debug > Grass: Fire Info): what
   explosions set alight this map. `mp_grassfire` (mp_test.py).
+- **On the merged tree (origin/next c4b5ac2709):** vr_grass_burn_test 25/0, vr_burnfx_test 20/0 (VR, flat and -glescompat),
+  vr_moss_test 38/0, vr_amb_webs_test 36/0, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0, tunables_test
+  20/3/15, relcheck passed. mp_slide_grass 8/1 once while relcheck was compiling beside it (the slid path crushed 6 of
+  13 points, 7 wanted), 9/0 run alone. Not run: the full suites, the Quest 3 (quest.lock was held).
