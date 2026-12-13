@@ -3581,6 +3581,11 @@ def foehold(s):
         except StepFailed:
             freed = False
         s.check("B's open hand lets it go", freed and foehold_gap(srv, num, client) is None)
+    # (The grunt, let go of alive, gets up and fights: its noise woke the knight spawned next, which had walked 25 cm
+    # off B's hand by the grip, 1 run in 4. Killed first: the host's nearest live monster.)
+    mark = srv.mark()
+    srv.cmd("vr_test_kill 1; vr_mp_after 1.0 foehold_quiet")
+    srv.wait(r"mp_after: .* foehold_quiet", 60, mark, "the grunt killed")
     got = foehold_take(s, srv, b, eb, "monster_knight", 260, "knight")
     s.check("B's grip on a knight's belly is a limb grab on the server", got is not None)
     if got:
