@@ -259,8 +259,6 @@ QVR_TUNABLE(vr_brush_sync_ms, "0.3") // ... how many milliseconds the main threa
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
-QVR_TUNABLE(vr_brush_bake_sky_suns, "0") // skylight: the sky's soft light ("_sunlight2", "_sunlight3") through a carve: its dome made of about this many suns, as light.exe's -sunsamples (64: the 65 a map is compiled with; 32: 37; 16: 17; 0: no dome light, the default -- at 64 a carve's relight takes 4 to 6 times the pool time for 2 to 13 units of light under a hole of one to nine rockets: ROUND28 "skylight"). Read when a map loads
-QVR_TUNABLE(vr_brush_bake_sky_gain, "1") // ... that light times this (1: what light.exe gives a hole of that shape, a few units under a rocket's hole in a roof; more: brighter than right). Read when a map loads
 QVR_TUNABLE(vr_brush_bake_world_faces, "4") // geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)
 QVR_TUNABLE(vr_brush_bake_world_jobs, "16") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
 QVR_TUNABLE(vr_brush_bake_world_fade, "0.2") // ... a relit surface's new light faded in over this many seconds (0: at once)

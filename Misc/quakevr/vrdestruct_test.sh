@@ -70,8 +70,17 @@ while IFS=';' read -r name pos at; do
 done <<<"$LAMPS"
 a0=$(nowat "lights lit" "-148 184"); a1=$(nowat "lights east strip" "-148 184")
 check $([ $((a0 - a1)) -le 6 ] && [ $((a1 - a0)) -le 6 ] && echo 1 || echo 0) "the lights room: the strips out, the floor under a panel stays as it was ($a0 -> $a1)"
-check $([ "$(nowat "lights panel b" "-148 184")" -ge 3 ] && [ "$(nowat "lights panel b" "-244 184")" -ge 2 ] && echo 1 || echo 0) \
-	"the lights room: all four out, a little light is left ($(nowat "lights panel b" "-148 184") and $(nowat "lights panel b" "-244 184") under the panels)"
+la=$(nowat "lights panel b" "-148 184"); lb=$(nowat "lights panel b" "-244 184")
+check $([ "$la" -ge 18 ] && [ "$la" -le 30 ] && [ "$lb" -ge 18 ] && [ "$lb" -le 30 ] && echo 1 || echo 0) \
+	"the lights room: all four out, enough light is left to find his way (18..30: $la and $lb under the panels)"
+# what is left in place of a blasted lamp doesn't glow (vr_light_fixtures: "N fixtures dark, M faces ... without glow")
+darks() { part "$1" | grep -a -m1 "fixtures dark" | sed -E 's/.* ([0-9]+) fixtures dark, ([0-9]+) faces.*/\'"$2"'/' | grep -E '^[0-9]+$' || echo -1; }
+check $([ "$(darks "lights lit" 1)" -eq 0 ] && [ "$(darks "lights lit" 2)" -eq 0 ] && echo 1 || echo 0) \
+	"the lights room, lit: no fixture dark, every lamp's pieces glow ($(darks "lights lit" 1) dark, $(darks "lights lit" 2) faces without glow)"
+check $([ "$(darks "lights north strip" 1)" -eq 1 ] && echo 1 || echo 0) \
+	"the lights room, the north strip blasted: that fixture alone is dark, the lamps still lit keep their glow ($(darks "lights north strip" 1) dark)"
+check $([ "$(darks "lights panel b" 1)" -eq 4 ] && [ "$(darks "lights panel b" 2)" -ge 1 ] && echo 1 || echo 0) \
+	"the lights room, all four out: what is left of the lamps is drawn without glow ($(darks "lights panel b" 1) dark, $(darks "lights panel b" 2) faces without glow)"
 
 check $(has "$(part 'the yard has')" '"vr_geomod" is "1"') "the scenario turns the destructible world on"
 check $(has "$(part 'the yard has')" "^maptex: maps/vrdestruct.bsp: 1[0-9] textures filled from your Quake maps, 0 not found") \
@@ -103,21 +112,17 @@ check $(has "$(part 'extreme has')" '"vr_geomod" is "2"') "the Extreme scenario 
 check $(has "$(part 'extreme door')" "off: 1 blown") "Extreme: the locked door is blown off"
 check $(has "$(part 'extreme door')" "^geomoddoors_bitsound: 3 passed, 0 failed") "Extreme: the steel door's pieces sound as metal ($(grep -a -m1 'pieces, the last of' <<<"$(part 'extreme door')"))"
 
-# skylight s1: the store's roof holed by four rockets from inside. The sun's patch falls where its slanted line meets
-# the floor; with the sky's dome on (vr_brush_bake_sky_suns 64; off by default: ROUND28 "skylight") the floor under the
-# hole gets the soft light of the suns that see the sky through it.
-S="vr_brush_bake_sky_suns 64;vr_geomod 0;vr_scenario highlight_destruction;wait60;noclip;god"
+# skylight: the store's roof holed by four rockets from inside: the sun's patch falls where its slanted line meets the
+# floor (the sky's dome light was measured and left out: ROUND28 "skylight").
+S="vr_geomod 0;vr_scenario highlight_destruction;wait60;noclip;god"
 for at in "600 280" "540 280" "660 280" "600 220"; do S="$S;setpos $at 40 -89 0 0;wait6;$T blastview;$T settle"; done
-S="$S;vr_worldrelight_test same;echo vrdestruct: roof;$P 600 280 3 0 0 1;$P 494 184 3 0 0 1;vr_brush_lights 600 280 4"
+S="$S;vr_worldrelight_test same;echo vrdestruct: roof;$P 600 280 3 0 0 1;$P 494 184 3 0 0 1"
 S="$S;map start;wait30;echo vrdestruct: run over;toggleconsole;quit"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "vrdestruct: run over" -Timeout 240 \
-	-Filter "^vrdestruct|^world relight probe|sky dome|^worldrelight_same|ENGINE|TIMEOUT|exit=|ouldn't" >>"$LOG" 2>&1
+	-Filter "^vrdestruct|^world relight probe|^worldrelight_same|ENGINE|TIMEOUT|exit=|ouldn't" >>"$LOG" 2>&1
 log=$(tr -d '\r' <"$LOG" | sed '1,/^vrdestruct: run over/d' | sed '1,/^vrdestruct: run over/d')
 check $([ $(($(nowat roof "494 184") - $(wasat roof "494 184"))) -ge 50 ] && echo 1 || echo 0) \
 	"the store's roof holed: the sun's patch on the floor ($(wasat roof "494 184") -> $(nowat roof "494 184"))"
-check $([ $(($(nowat roof "600 280" 3) - $(wasat roof "600 280" 3))) -ge 4 ] && echo 1 || echo 0) \
-	"the store's roof holed, the sky's dome on: its soft light on the floor under the hole (blue $(wasat roof "600 280" 3) -> $(nowat roof "600 280" 3))"
-check $(has "$(part roof)" "sky dome from there: ([3-9]|[1-9][0-9]) of 65 suns") "... where more of the dome's suns see the sky than as compiled ($(grep -a -m1 'sky dome from' <<<"$(part roof)" | cut -c1-90))"
 check $(has "$log" "^worldrelight_same: [0-9]+ passed, 0 failed") "... and every brush's light as a full rebake gives it"
 log=$(tr -d '\r' <"$LOG" | sed '1,/^vrdestruct: run over/d') # (the Extreme run's last check, below, reads its part)
 check $(has "$(part 'after it')" '"vr_geomod" is "0"') "his own setting is back after the Extreme yard"

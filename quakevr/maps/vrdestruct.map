@@ -5394,41 +5394,46 @@
 {
 "classname" "light"
 "origin" "-148 184 92"
-"light" "260"
+"light" "230"
 "_color" "1 0.88 0.68"
 "wait" "2.0"
+"_dirt" "-1"
 }
 // entity 91
 {
 "classname" "light"
 "origin" "-244 184 92"
-"light" "260"
+"light" "230"
 "_color" "1 0.88 0.68"
 "wait" "2.0"
+"_dirt" "-1"
 }
 // entity 92
 {
 "classname" "light"
 "origin" "-200 144 36"
-"light" "200"
+"light" "170"
 "_color" "0.5 0.66 1"
 "wait" "2.5"
+"_dirt" "-1"
 }
 // entity 93
 {
 "classname" "light"
 "origin" "-280 184 36"
-"light" "200"
+"light" "170"
 "_color" "0.5 0.66 1"
 "wait" "2.5"
+"_dirt" "-1"
 }
 // entity 94
 {
 "classname" "light"
-"origin" "-120 228 16"
-"light" "44"
+"origin" "-200 230 40"
+"light" "26"
 "_color" "0.7 0.8 1"
-"wait" "0.25"
+"wait" "0.06"
+"_dirt" "-1"
 }
 // entity 95
 {

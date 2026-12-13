@@ -533,7 +533,7 @@ def lightsroom():
         def glass(n, c, x=x, y=y, half=half, k=k):
             return (LIGHTPANEL, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), -(x - half) / k, (y + half) / k, k, k)
         out.append(box(x - half, y - half, h - 6, x + half, y + half, h, MTRIM, lambda n, c, g=glass: g if n[2] < -0.9 else None))
-        light(x, y, h - 20, 260, LAMPLIGHT, wait=2.0)
+        light(x, y, h - 20, 230, LAMPLIGHT, wait=2.0, _dirt=-1)
     # the wall strips: 40 x 12, 4 out of the wall, their light 12 before them
     z0, z1, k = 30, 42, 0.75
     sx = 200  # on the north wall, between the panels
@@ -541,15 +541,18 @@ def lightsroom():
     def north(n, c):
         return (LIGHTSTRIP, (1.0, 0.0, 0.0), (0.0, 0.0, -1.0), -(sx - 20) / (40 / 64), z1 / k, 40 / 64, k)
     out.append(box(sx - 20, y1 - t - 4, z0, sx + 20, y1 - t, z1, MTRIM, lambda n, c: north if n[1] < -0.9 else None))
-    light(sx, y1 - t - 16, (z0 + z1) / 2, 200, COOL, wait=2.5)
+    light(sx, y1 - t - 16, (z0 + z1) / 2, 170, COOL, wait=2.5, _dirt=-1)
     sy = -184  # on the east wall
 
     def east(n, c):
         return (LIGHTSTRIP, (0.0, 1.0, 0.0), (0.0, 0.0, -1.0), -(sy - 20) / (40 / 64), z1 / k, 40 / 64, k)
     out.append(box(x1 - t - 4, sy - 20, z0, x1 - t, sy + 20, z1, MTRIM, lambda n, c: east if n[0] < -0.9 else None))
-    light(x1 - t - 16, sy, (z0 + z1) / 2, 200, COOL, wait=2.5)
-    # what is left to see by when they are all out: by the door, low, far from every lamp (no lamp owns it)
-    light(x0 + t + 16, y0 + t + 12, 16, 44, "0.7 0.8 1", wait=0.25)
+    light(x1 - t - 16, sy, (z0 + z1) / 2, 170, COOL, wait=2.5, _dirt=-1)
+    # what is left to see by when they are all out (20-25 on the floor and the walls: he must still find his way): one
+    # light no lamp owns, more than 64 units from every lamp, at the middle of the south wall, fading slowly. The room's
+    # lights are compiled without dirt (the compiler's shading of corners): a lamp's light as compiled is then what the
+    # relight takes away when it goes out (with dirt it took more than was there, and the edges went black).
+    light(200, y0 + t + 10, 40, 26, "0.7 0.8 1", wait=0.06, _dirt=-1)
     # its door: one leaf, shut to the day (it casts the compiler's shadow) until he walks up
     lo, hi = (x0 + 2, dy0, 2), (x0 + 14, dy1, dh)
     mw.add({"classname": "func_door", "angle": "270", "speed": "110", "wait": "3", "lip": "6", "sounds": "2", "_shadow": "1"},

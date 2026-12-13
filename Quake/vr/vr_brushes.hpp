@@ -24,6 +24,8 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
+
+#include "vr_lightfixtures.hpp"
 #include "q_defs.h"
 #include "gl_model.h"
 #include "world.h"
@@ -174,8 +176,10 @@ struct TextureTable
     {
         char       name[16]{};
         texture_s* texture{nullptr};
+        texture_s* unlit{nullptr}; // skylight: its twin without the glow (a lamp's, if a fixture is dark: `dark`)
     };
-    za::Vector<Item> items;
+    za::Vector<Item>                items;
+    za::Vector<lightfixtures::Dark> dark; // skylight: the fixtures whose lights are out, as the main thread had them
 };
 void noteTexture(const char* name, TextureTable& t); // (main thread)
 void noteTextures(const Brush& b, TextureTable& t);  // (main thread)
@@ -315,6 +319,11 @@ bool modelOf(int id, qmodel_t*& model, glm::vec3& origin);
 [[nodiscard]] int        textureCount();
 [[nodiscard]] texture_t* textureAt(int i);
 [[nodiscard]] bool       usableTexture(const texture_t* t);
+// skylight: the brushes with a lamp's texture touching lo..hi made again, their textures only (a fixture there went
+// dark or was lit again: vr_lightfixtures.hpp); how many. Main thread.
+int retexture(const glm::vec3& lo, const glm::vec3& hi);
+// ... and the brushes' drawn faces whose texture `wanted` picks (vr_light_fixtures: the ones without glow).
+[[nodiscard]] int facesWith(bool (*wanted)(const texture_s*));
 // The texture new brushes get (the last one chosen, else the map's first wall-like one).
 [[nodiscard]] const char* currentTexture();
 void                      setCurrentTexture(const char* name);
