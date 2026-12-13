@@ -8936,3 +8936,37 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 (relcheck: this tree has no release-check build trees and C: was nearly full); the drawn surface is judged from the
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
+
+## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
+
+- **s1. The sky dome's code is out of the branch** (`vr_brush_bake_sky_suns`, `_gain`, `makeDome`, the nodes, its
+  tests): `vr_brushlight.cpp` and the tunables are origin/next's again. Its patch is kept in the kit
+  (`C:/OHWorkspace/qvr-kit/scratch/skydome_2360d465f9.patch`: the engine file, the two tunables, the test's part; it
+  applies to 2360d465f9's parent state of those files) and its measurements stay in "skylight" above. The sun line's
+  trace skip (`firstBlock`) went with it: no exact hash comparison of the relit world with and without it was made, so
+  by the brief's rule it is not kept; the sun's patch is next's code.
+- **What is left of a blasted lamp no longer glows** (every map). A runtime piece's face lying on a fixture surface
+  all of whose lights are out is drawn with the texture's unlit twin (`lightfixtures::unlitTwin`: the same texels
+  uploaded without the lighting mask, so the lightmap lights all of them; a pack's separate glow texture is left out).
+  The fixture rule decides it (`vr_lightfixtures.cpp`, `update`: a fixture is dark when every light it holds is out),
+  the pieces there are made again, textures only, when a fixture goes dark or comes back (`brushes::retexture`, the
+  Paint path: no new revision, hulls, ledges and light as they were), and pieces made later on the pool take the twin
+  from the job's texture table (`TextureTable::dark`, `Item::unlit`). A lamp only chipped, its light still on, keeps
+  its glow. Derived from the boxes and pieces, as the lights' state is: a load and a remote client do the same.
+  `vr_light_fixtures` prints "N fixtures dark, M faces of the pieces left drawn without glow".
+- **The lights room with all four lamps out: 26 and 30 on the floor under the panels (was 13 and 10), 19-24 by the
+  strips, 25-34 on the walls, 9-15 in the far corners.** Two causes, both in the map (`make_vrdestruct_map.py`):
+  the left-over light was one weak lamp in a corner; and the room's lights were compiled with the compiler's corner
+  shading (-dirt), which the relight does not know, so a lamp going out took more off the edges of the room than it
+  had put there (2-6 left along the walls with the first fill light tried). Now: one light no lamp owns at the
+  middle of the south wall (26, wait 0.06: it fades slowly over the whole room), and the room's five lights carry
+  `_dirt -1`, so what a lamp gave as compiled is what the relight takes away. The lamps are a little weaker for it
+  (panels 230, strips 170): lit, the floor reads 51-63 as before; each lamp's loss is 20-25 on its part.
+- **Tests (s1):** vrdestruct_test 48/0 (the dome's three checks out, four new: the left-over light 18..30, no fixture
+  dark and no face without glow while lit, one fixture dark after the first lamp, four dark and 10 faces without glow
+  after all four); lightfixtures 11/0 (modellight in it); worldrelight 21/0; geomodrender 34/0; geomodsave 37/0;
+  seat_play 63/0; highlights 33/0; mp_geomodlights 12/0 (mp_netsafe 14/0); menu paths 0 missing; relcheck passed;
+  geomod_test 12/2 and geomodsmall 17/1 (both as on next, the brief's known ones). **Not tested:** an external
+  texture pack's lamp (its glow as a texture of its own: the twin's other branch), a lamp texture with a texture
+  tweak, the remains seen on a remote client or after a load (the mp and save suites pass but check lights, not the
+  twin), the Quest. Picture: `review/skylight/lightsroom.png` (outside; lit; the strips out; all out).
