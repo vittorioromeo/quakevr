@@ -146,6 +146,7 @@ struct Pieces
 // as the planes' last bits fell (a saved game's pieces, read back from their text, flooded another way). Within this
 // of a face a point is on it: on two pieces' faces closed, on one's alone open, either way whatever the last bits.
 constexpr double seamSlack = 0.01;
+constexpr double boxFace   = 0.01; // (geoflood) a point this near a box's face or beyond is outside it (listsOf)
 
 constexpr double bucket = 64.0;
 
@@ -397,9 +398,19 @@ void gatherPieces(Pieces& out)
         {
             return;
         }
+        // (geoflood) The kept one is this brush's only with the same faces: a brush's id is the first free one, so a
+        // piece a later carve made takes the id of one it removed, with the same first revision. Taken by id and
+        // revision alone, the new piece was tested with the gone one's faces: the earlier crater's cells "in a piece"
+        // (dry again, most of its flood gone) and rock where the new crater was (never flooded).
         PieceBounds pb;
-        const auto  it = state.pieceBounds.find(b.id);
-        if (it != state.pieceBounds.end() && it->second.rev == b.rev)
+        const auto  it   = state.pieceBounds.find(b.id);
+        bool        same = it != state.pieceBounds.end() && it->second.rev == b.rev &&
+                           it->second.piece->planes.size() == b.faces.size();
+        for (za::SizeT f = 0; same && f < b.faces.size(); ++f)
+        {
+            same = it->second.piece->planes[f] == glm::dvec4{b.faces[f].normal, b.faces[f].dist};
+        }
+        if (same)
         {
             pb = ZA_MOVE(it->second);
         }
@@ -1329,15 +1340,14 @@ void solve(Job& j)
 }
 
 // The job's lists taken from the carved world (main thread) and the job posted.
-void gather(const qmodel_t* world, int boxCount)
+[[nodiscard]] za::UniquePtr<Job> listsOf(const qmodel_t* world, int boxCount)
 {
-    const double       t0 = Sys_DoubleTime();
-    za::UniquePtr<Job> j  = za::makeUnique<Job>();
-    j->world              = world;
-    j->version            = geomod::version();
-    j->serial             = brushes::editSerial();
-    j->boxCount           = boxCount;
-    j->boxes              = geomod::boxList();
+    za::UniquePtr<Job> j = za::makeUnique<Job>();
+    j->world             = world;
+    j->version           = geomod::version();
+    j->serial            = brushes::editSerial();
+    j->boxCount          = boxCount;
+    j->boxes             = geomod::boxList();
     for (za::SizeT k = 0; k + 1 < j->boxes.size(); k += 2)
     {
         Piece b;
@@ -1349,6 +1359,12 @@ void gather(const qmodel_t* world, int boxCount)
     {
         addPiece(j->boxp, &b);
     }
+    // (geoflood) A point on a box's face is not in it: a crater's box is cut on whole units (a blast on the map's
+    // grid: on 4s), where the cells' middles are. On the face a point was in the box and on the face of the one piece
+    // inside it (open: the brush's rest outside the box is no piece), so every box had a shell of "open" cells one
+    // thick round it, in the rock: flooded under the surface (ten times the crater's cells), joining what no carve
+    // joins, a lip wherever it met the map's air.
+    j->boxp.slack = -boxFace;
     // (no box a liquid meets: no flood, nothing more taken; the job finds none)
     bool wet = false;
     for (za::SizeT k = 0; k + 1 < j->boxes.size() && !wet; k += 2)
@@ -1386,11 +1402,18 @@ void gather(const qmodel_t* world, int boxCount)
     {
         j->sources = state.sources;
     }
-    Job* const raw = j.get();
-    state.job      = ZA_MOVE(j);
-    state.done     = jobs::async([raw] { solve(*raw); });
-    state.postedAt = Sys_DoubleTime();
-    state.gatherMs = (Sys_DoubleTime() - t0) * 1000.0;
+    return j;
+}
+
+void gather(const qmodel_t* world, int boxCount)
+{
+    const double       t0  = Sys_DoubleTime();
+    za::UniquePtr<Job> j   = listsOf(world, boxCount);
+    Job* const         raw = j.get();
+    state.job              = ZA_MOVE(j);
+    state.done             = jobs::async([raw] { solve(*raw); });
+    state.postedAt         = Sys_DoubleTime();
+    state.gatherMs         = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 // The job's floods made the world's (main thread): its new cells rise (their rise: their source's lowest cell to its
@@ -2191,8 +2214,122 @@ void why()
     apply(*j);
 }
 
+// (geoflood) `vr_geomod_water slice <z> <x0> <y0> <x1> <y1>`: the cells of one layer (the one holding z) as the floods'
+// working out sees them, a row a y (north first), a letter a cell:
+//   ~ the map's liquid   _ the map's air   W flooded   L a lid   # rock (solid, not carved)
+//   O carved open and dry   b carved in the hull but in no box   p ... in no promoted brush   x in a world piece
+//   ? open by the lists, solid in the hull
+void slice()
+{
+    const qmodel_t* world = hull::carvedWorldModel();
+    if (!world || geomod::boxCount() == 0 || Cmd_Argc() < 7)
+    {
+        Con_Printf("geomodwater_slice: <z> <x0> <y0> <x1> <y1> (a carved world)\n");
+        return;
+    }
+    state.done.wait();
+    za::UniquePtr<Job> j = listsOf(world, geomod::boxCount());
+    bucketAll(j->boxp);
+    bucketAll(j->pieces);
+    bucketAll(j->promo);
+    const glm::ivec3 a = cellOf(glm::dvec3{atof(Cmd_Argv(3)), atof(Cmd_Argv(4)), atof(Cmd_Argv(2))});
+    const glm::ivec3 b = cellOf(glm::dvec3{atof(Cmd_Argv(5)), atof(Cmd_Argv(6)), atof(Cmd_Argv(2))});
+    Con_Printf("geomodwater_slice: z %.0f..%.0f x %.0f..%.0f, y %.0f down to %.0f\n",
+               a.z * cell,
+               (a.z + 1) * cell,
+               a.x * cell,
+               (b.x + 1) * cell,
+               (b.y + 1) * cell,
+               a.y * cell);
+    char line[256];
+    for (int y = b.y; y >= a.y; --y)
+    {
+        int n = 0;
+        for (int x = a.x; x <= b.x && n < 250; ++x)
+        {
+            const glm::dvec3 m        = middleOf(glm::ivec3{x, y, a.z});
+            const int        cc       = compiledAt(world, m);
+            const auto       it       = state.cells.find(keyOf(x, y, a.z));
+            int              hc       = 0;
+            const bool       hullOpen = hull::carvedContents(glm::vec3{m}, hc) && hc == CONTENTS_EMPTY;
+            char             ch       = '#';
+            if (it != state.cells.end())
+            {
+                ch = it->second.lid ? 'L' : hullOpen ? 'W' : 'w'; // (w: flooded, its middle solid in the hull)
+            }
+            else if (worldtrace::isLiquid(cc))
+            {
+                ch = '~';
+            }
+            else if (cc != CONTENTS_SOLID)
+            {
+                ch = '_';
+            }
+            else if (openIn(*j, m, cc))
+            {
+                ch = hullOpen ? 'O' : '?';
+            }
+            else if (hullOpen)
+            {
+                ch = !inPiece(j->boxp, m) ? 'b' : !inPiece(j->promo, m) ? 'p' : 'x';
+            }
+            line[n++] = ch;
+        }
+        line[n] = 0;
+        Con_Printf("geomodwater_slice: %5.0f %s\n", (y + 0.5) * cell, line);
+    }
+}
+
+// (geoflood) `vr_geomod_water at <x> <y> <z>`: what the floods' working out makes of a point, each of its tests.
+void at()
+{
+    const qmodel_t* world = hull::carvedWorldModel();
+    if (!world || geomod::boxCount() == 0 || Cmd_Argc() < 5)
+    {
+        Con_Printf("geomodwater_at: <x> <y> <z> (a carved world)\n");
+        return;
+    }
+    state.done.wait();
+    za::UniquePtr<Job> j = listsOf(world, geomod::boxCount());
+    bucketAll(j->boxp);
+    bucketAll(j->pieces);
+    bucketAll(j->promo);
+    const glm::dvec3 p{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+    const glm::ivec3 c  = cellOf(p);
+    int              hc = 0;
+    const bool       hk = hull::carvedContents(glm::vec3{p}, hc);
+    vec3_t           pf{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+    Con_Printf(
+        "geomodwater_at: (%.1f %.1f %.1f) cell (%d %d %d) compiled=%d hull=%d/%d now=%d box=%d promo=%d piece=%d "
+        "flooded=%d\n",
+        p.x,
+        p.y,
+        p.z,
+        c.x,
+        c.y,
+        c.z,
+        compiledAt(world, p),
+        hk ? 1 : 0,
+        hc,
+        sv.active ? SV_PointContents(pf) : 0,
+        inPiece(j->boxp, p) ? 1 : 0,
+        inPiece(j->promo, p) ? 1 : 0,
+        inPiece(j->pieces, p) ? 1 : 0,
+        state.cells.find(keyOf(c.x, c.y, c.z)) != state.cells.end() ? 1 : 0);
+}
+
 QVR_DEBUG_CMD void water_f()
 {
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "slice"))
+    {
+        slice();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "at"))
+    {
+        at();
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "boxes"))
     {
         dumpBoxes();

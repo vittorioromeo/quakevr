@@ -67,6 +67,7 @@ struct TestState
     int        boxes  = 0;
     int        builds = 0; // the floods worked out before the blast (settle waits for another)
     float      health = 0.f;
+    int        carves = 0, quiet = 0, quietBuilds = 0; // (geoflood, `carve`/`wet`) carves made; frames with nothing new
     // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
     za::Vector<qvr::jobs::Future<void>> busy;
 };
@@ -451,6 +452,172 @@ Census census()
     return c;
 }
 
+// geoflood: the rule's own check, apart from the flood's working out. The carved points (solid as compiled, open now)
+// on a 4 unit grid over the carve's boxes, joined (through their six neighbours) to a liquid the map has and more than
+// `band` under its surface: each must be that liquid now. The map's own air met on the way under the surface is a
+// lip (the flood may stop lower there): counted.
+struct Wet
+{
+    int        seeds = 0, reached = 0, wet = 0, dry = 0, edge = 0, lips = 0;
+    glm::dvec3 dryLo{1e30}, dryHi{-1e30};
+};
+Wet wetOracle(bool print)
+{
+    Wet                           w;
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    if (boxes.size() < 2)
+    {
+        return w;
+    }
+    constexpr double step = 4.0, off = 2.0, band = 3.0, round = 16.0;
+    glm::dvec3       lo{1e30}, hi{-1e30};
+    for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+    {
+        lo = glm::min(lo, boxes[k] - round);
+        hi = glm::max(hi, boxes[k + 1] + round);
+    }
+    const glm::ivec3 a{glm::floor(lo / step)}, b{glm::ceil(hi / step)};
+    const glm::ivec3 dim = b - a + 1;
+    const za::SizeT  n = static_cast<za::SizeT>(dim.x) * static_cast<za::SizeT>(dim.y) * static_cast<za::SizeT>(dim.z);
+    if (n > 40000000)
+    {
+        Con_Printf("geomodwater: wet: the boxes' bounds too large (%d %d %d)\n", dim.x, dim.y, dim.z);
+        return w;
+    }
+    // 0: not looked at; 1: closed; 2: carved open; 3: the map's liquid; 4: the map's air; 5: carved open and reached
+    za::Vector<za::U8> kind;
+    za::Vector<float>  level;
+    kind.resize(n, 0);
+    level.resize(n, 0.f);
+    const auto idx = [&](const glm::ivec3& c)
+    {
+        return (static_cast<za::SizeT>(c.x - a.x) * static_cast<za::SizeT>(dim.y) + static_cast<za::SizeT>(c.y - a.y)) *
+                   static_cast<za::SizeT>(dim.z) +
+               static_cast<za::SizeT>(c.z - a.z);
+    };
+    const auto mid   = [&](const glm::ivec3& c) { return glm::dvec3{c} * step + off; };
+    const auto inBox = [&](const glm::dvec3& q)
+    {
+        for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+        {
+            if (glm::all(glm::greaterThanEqual(q, boxes[k] - round)) &&
+                glm::all(glm::lessThanEqual(q, boxes[k + 1] + round)))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto look = [&](const glm::ivec3& c) -> za::U8
+    {
+        if (glm::any(glm::lessThan(c, a)) || glm::any(glm::greaterThan(c, b)))
+        {
+            return 1;
+        }
+        za::U8& k = kind[idx(c)];
+        if (k == 0)
+        {
+            const glm::dvec3 q = mid(c);
+            if (!inBox(q))
+            {
+                k = 1;
+            }
+            else
+            {
+                const int cc = compiled(q);
+                k            = worldtrace::isLiquid(cc) ? 3
+                               : cc == CONTENTS_EMPTY   ? 4
+                               : cc == CONTENTS_SOLID && now(q) != CONTENTS_SOLID
+                                   ? 2
+                                   : 1;
+            }
+        }
+        return k;
+    };
+    za::Vector<glm::ivec3> queue;
+    for (int x = a.x; x <= b.x; ++x)
+    {
+        for (int y = a.y; y <= b.y; ++y)
+        {
+            for (int z = a.z; z <= b.z; ++z)
+            {
+                const glm::ivec3 c{x, y, z};
+                if (look(c) != 3)
+                {
+                    continue;
+                }
+                const glm::dvec3 q   = mid(c);
+                const int        liq = compiled(q);
+                float            lv  = -1e30f;
+                for (int nb = 0; nb < 6; ++nb)
+                {
+                    glm::ivec3 d = c;
+                    d[nb >> 1] += (nb & 1) ? -1 : 1;
+                    if (look(d) != 2)
+                    {
+                        continue;
+                    }
+                    if (lv < -1e29f)
+                    {
+                        lv = static_cast<float>(levelOver(q, liq));
+                    }
+                    if (mid(d).z >= lv - band)
+                    {
+                        continue;
+                    }
+                    kind[idx(d)]  = 5;
+                    level[idx(d)] = lv;
+                    queue.pushBack(d);
+                    ++w.seeds;
+                }
+            }
+        }
+    }
+    for (za::SizeT qi = 0; qi < queue.size(); ++qi)
+    {
+        const glm::ivec3 c  = queue[qi];
+        const float      lv = level[idx(c)];
+        const glm::dvec3 q  = mid(c);
+        ++w.reached;
+        if (worldtrace::isLiquid(now(q)))
+        {
+            ++w.wet;
+        }
+        else if (onFace(q))
+        {
+            ++w.edge;
+        }
+        else
+        {
+            ++w.dry;
+            w.dryLo = glm::min(w.dryLo, q);
+            w.dryHi = glm::max(w.dryHi, q);
+            if (print && w.dry <= 6)
+            {
+                Con_Printf("geomodwater: wet: dry (%.0f %.0f %.0f) under %.1f\n", q.x, q.y, q.z, static_cast<double>(lv));
+            }
+        }
+        for (int nb = 0; nb < 6; ++nb)
+        {
+            glm::ivec3 d = c;
+            d[nb >> 1] += (nb & 1) ? -1 : 1;
+            if (mid(d).z >= lv - band)
+            {
+                continue;
+            }
+            const za::U8 k = look(d);
+            w.lips += k == 4 ? 1 : 0;
+            if (k == 2)
+            {
+                kind[idx(d)]  = 5;
+                level[idx(d)] = lv;
+                queue.pushBack(d);
+            }
+        }
+    }
+    return w;
+}
+
 void placePlayer(edict_t* player, const glm::dvec3& at, const glm::dvec3& lookAt)
 {
     for (int i = 0; i < 3; ++i)
@@ -609,6 +776,66 @@ QVR_DEBUG_CMD void test_f()
         }
         ts.frames = 0;
         ts.builds = stats().builds;
+    }
+    else if (!strcmp(phase, "carve") && Cmd_Argc() > 7)
+    {
+        // geoflood, `carve x y z nx ny nz [damage]`: a blast at a point of a face whose normal is given (a rocket's
+        // 120 unless said): the many craters' steps, each followed by `wet`.
+        const glm::dvec3          at{atof(Cmd_Argv(2)), atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+        const glm::dvec3          nrm{atof(Cmd_Argv(5)), atof(Cmd_Argv(6)), atof(Cmd_Argv(7))};
+        const float               dmg = Cmd_Argc() > 8 ? static_cast<float>(atof(Cmd_Argv(8))) : 120.f;
+        const blastcarve::Outcome out = blastAt(at, nrm, dmg);
+        t.check(out == blastcarve::Outcome::Queued, name, va("blasted (%s)", blastcarve::outcomeName(out)));
+        ts.frames = 0;
+        ts.quiet  = 0;
+        ts.builds = stats().builds;
+        ++ts.carves;
+        t.verdict(name);
+        return;
+    }
+    else if (!strcmp(phase, "wet"))
+    {
+        // geoflood: once the floods are worked out and risen and nothing more is carved (40 frames the same): every
+        // carved point joined to a liquid under its surface is that liquid.
+        const Stats s  = stats();
+        ts.quiet       = s.builds == ts.quietBuilds && s.rising == 0 && blastcarve::pending() == 0 ? ts.quiet + 1 : 0;
+        ts.quietBuilds = s.builds;
+        if (waitFor(s.builds > ts.builds && ts.quiet >= 40, 600, phase))
+        {
+            return;
+        }
+        const Wet w = wetOracle(true);
+        Con_Printf(
+            "geomodwater: wet carve=%d floods=%d cells=%d polys=%d spills=%d hash=%08x job=%.2fms main=%.3fms; "
+            "joined %d (from %d): wet %d dry %d edge %d lips %d",
+            ts.carves,
+            s.floods,
+            s.cells,
+            s.polys,
+            s.spills,
+            s.hash,
+            s.jobMs,
+            s.ms,
+            w.reached,
+            w.seeds,
+            w.wet,
+            w.dry,
+            w.edge,
+            w.lips);
+        if (w.dry > 0)
+        {
+            Con_Printf(" dry in (%.0f %.0f %.0f)-(%.0f %.0f %.0f)",
+                       w.dryLo.x,
+                       w.dryLo.y,
+                       w.dryLo.z,
+                       w.dryHi.x,
+                       w.dryHi.y,
+                       w.dryHi.z);
+        }
+        Con_Printf("\n");
+        t.check(s.builds > ts.builds, name, "the floods worked out after the carve");
+        t.check(w.reached > 0, name, "carved space joined to the liquid under its surface");
+        t.check(w.dry == 0, name, va("all of it wet (%d of %d dry)", w.dry, w.reached));
     }
     else if (!strcmp(phase, "busy"))
     {
