@@ -11649,3 +11649,18 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 
 - Replaced the separately generated player tank and pickup-flight tube with the same alias models worn by enemies and used by loose props. The back tank and the second flying pickup use the worn view entity path, including the body mirror. Model creation, fitting and hose placement share the bottle dimensions.
 - Flat third-person screenshots and flat and mock VR checks using vr_ad_test 79 and 80 confirmed vr_fueltank.mdl#6 and #7. The outlet, clip and inlet offsets were 0.00 units for both guns in both modes.
+
+## punch, weapon feedback and projectile speeds
+
+- Basic shotgun defaults to six pellets of 5 every 0.625 s. Nominal sustained damage stays 48/s. The double barrel with one shell uses its own damage. Single and paired basic-shotgun enemies take 25% longer per attack frame. Mixed weapons retain their shared animation clock. Reloading, enemy choices and custom damage still affect actual output.
+- Increased drawn kick on the shotgun, Enforcer rifle, laser cannon, AD rocket launcher, Defender and crossbow. Enemy-held weapons get the extra pulse for 80 ms. Added budgeted sparks to both lasers, Defender, AD soldier and Centurion plasma rifles. The separate player plasma gun keeps its effects and speed. New laser_pair checklist scene.
+- AD and Quoth projectile pellets and weapon nails travel 35% faster by default. Both lasers, AD rifle bolts and crossbow bolts travel 20% faster. Traps keep map speeds. The nail pistol has enough headroom for inherited motion.
+- A stronger shotgun report and lighter increases for the double barrel and nailgun use the existing gun sound layers. The Crystal Lance has a new charge loop, 0.08 charge tremble and a matching full discharge. Letting go early fades the loop.
+- Eight consecutive shots at 0.625 s intervals in flat and mock VR. Auto pump 15/15, armed weapons 17/17, AD gun effects 8/8, gun sounds 22/22, flat split gestures 10/10, multiplayer rules 16/16 and shooting 32/32. Both test hall lasers produced six streaks at full budget. Pellets measured 3508 and 3507 units/s for the player in AD and Quoth.
+- Disarm rolls retain the former shotgun weighting. A nail still approaching its closest pass no longer spends its roll early. Seeded checks 52, 53, 54 and 56 passed 11/11 each.
+
+## River impacts, terrain seams and default destruction
+
+- Destructible World starts in Normal with progression protection. Confirmed vr_geomod 1 on a clean run and 5/5 explicit Off and switch checks.
+- Shot traces check propagated water heights up to the nearest stock crossing and verify live contents. No per-cell scan. All 1783 E1M1 probes and 738 river save probes crossed correctly. Actual shots made ripples in flat, split and mock VR and still worked on original water. Flood suite 21/21, multiplayer water 10/10.
+- Walking and prediction remove remaining inward velocity on a repeated contact between nearly parallel walkable planes. At the saved vrstart heading the player went from stopping after 48 units to running 605 or walking 384 in two seconds. terrain_walk_test.py 16/16 in flat and mock VR including walls, ledges, stairs and a ramp. Multiplayer prediction 31/31.
