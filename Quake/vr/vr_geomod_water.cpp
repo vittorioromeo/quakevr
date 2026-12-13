@@ -2,6 +2,7 @@
 
 #include "q_types.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -12,6 +13,7 @@
 #include "console.h"
 #include "progs.h"
 #include "server.h"
+#include "world.h"
 #include "client.h"
 #include "render.h"
 #include "gl_model.h"
