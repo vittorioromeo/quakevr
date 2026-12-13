@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "96932009d3a7e938")
+#pragma detect_mismatch("qvr_tunables_table", "558ac9f35fba829b")
 #endif
 
 namespace qvr
@@ -52,44 +52,44 @@ inline constexpr Tunable vr_walljump_dust_size{"vr_walljump_dust_size", "1", tun
 inline constexpr Tunable vr_walljump_dust_speed{"vr_walljump_dust_speed", "28", tunableValue("28")};
 inline constexpr Tunable vr_walljump_dust_life{"vr_walljump_dust_life", "0.7", tunableValue("0.7")};
 #else
-extern Tunable tunables[3777]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_walljump_window = tunables[3341];
-inline constexpr Tunable& vr_walljump_reach = tunables[3342];
-inline constexpr Tunable& vr_walljump_cooldown = tunables[3343];
-inline constexpr Tunable& vr_walljump_max = tunables[3344];
-inline constexpr Tunable& vr_walljump_same_wall = tunables[3345];
-inline constexpr Tunable& vr_walljump_restitution = tunables[3346];
-inline constexpr Tunable& vr_walljump_keep = tunables[3347];
-inline constexpr Tunable& vr_walljump_min_speed = tunables[3348];
-inline constexpr Tunable& vr_walljump_max_speed = tunables[3349];
-inline constexpr Tunable& vr_walljump_bank = tunables[3350];
-inline constexpr Tunable& vr_walljump_wish = tunables[3351];
-inline constexpr Tunable& vr_walljump_look = tunables[3352];
-inline constexpr Tunable& vr_walljump_min_out = tunables[3353];
-inline constexpr Tunable& vr_walljump_out_speed = tunables[3354];
-inline constexpr Tunable& vr_walljump_ledge = tunables[3355];
-inline constexpr Tunable& vr_walljump_grace = tunables[3356];
-inline constexpr Tunable& vr_walljump_up = tunables[3357];
-inline constexpr Tunable& vr_walljump_stamina = tunables[3358];
-inline constexpr Tunable& vr_walljump_grunt = tunables[3359];
-inline constexpr Tunable& vr_walljump_volume = tunables[3360];
-inline constexpr Tunable& vr_walljump_leg_time = tunables[3361];
-inline constexpr Tunable& vr_walljump_leg_out = tunables[3362];
-inline constexpr Tunable& vr_walljump_leg_height = tunables[3363];
-inline constexpr Tunable& vr_walljump_leg_reach = tunables[3364];
-inline constexpr Tunable& vr_walljump_leg_stretch = tunables[3365];
-inline constexpr Tunable& vr_walljump_leg_gap = tunables[3366];
-inline constexpr Tunable& vr_walljump_entities = tunables[3367];
-inline constexpr Tunable& vr_walljump_prop_mass = tunables[3368];
-inline constexpr Tunable& vr_walljump_prop_size = tunables[3369];
-inline constexpr Tunable& vr_walljump_prop_ledge = tunables[3370];
-inline constexpr Tunable& vr_walljump_enemy_shove = tunables[3371];
-inline constexpr Tunable& vr_walljump_enemy_react = tunables[3372];
-inline constexpr Tunable& vr_walljump_prop_push = tunables[3373];
-inline constexpr Tunable& vr_walljump_dust_count = tunables[3374];
-inline constexpr Tunable& vr_walljump_dust_size = tunables[3375];
-inline constexpr Tunable& vr_walljump_dust_speed = tunables[3376];
-inline constexpr Tunable& vr_walljump_dust_life = tunables[3377];
+extern Tunable tunables[3785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_walljump_window = tunables[3349];
+inline constexpr Tunable& vr_walljump_reach = tunables[3350];
+inline constexpr Tunable& vr_walljump_cooldown = tunables[3351];
+inline constexpr Tunable& vr_walljump_max = tunables[3352];
+inline constexpr Tunable& vr_walljump_same_wall = tunables[3353];
+inline constexpr Tunable& vr_walljump_restitution = tunables[3354];
+inline constexpr Tunable& vr_walljump_keep = tunables[3355];
+inline constexpr Tunable& vr_walljump_min_speed = tunables[3356];
+inline constexpr Tunable& vr_walljump_max_speed = tunables[3357];
+inline constexpr Tunable& vr_walljump_bank = tunables[3358];
+inline constexpr Tunable& vr_walljump_wish = tunables[3359];
+inline constexpr Tunable& vr_walljump_look = tunables[3360];
+inline constexpr Tunable& vr_walljump_min_out = tunables[3361];
+inline constexpr Tunable& vr_walljump_out_speed = tunables[3362];
+inline constexpr Tunable& vr_walljump_ledge = tunables[3363];
+inline constexpr Tunable& vr_walljump_grace = tunables[3364];
+inline constexpr Tunable& vr_walljump_up = tunables[3365];
+inline constexpr Tunable& vr_walljump_stamina = tunables[3366];
+inline constexpr Tunable& vr_walljump_grunt = tunables[3367];
+inline constexpr Tunable& vr_walljump_volume = tunables[3368];
+inline constexpr Tunable& vr_walljump_leg_time = tunables[3369];
+inline constexpr Tunable& vr_walljump_leg_out = tunables[3370];
+inline constexpr Tunable& vr_walljump_leg_height = tunables[3371];
+inline constexpr Tunable& vr_walljump_leg_reach = tunables[3372];
+inline constexpr Tunable& vr_walljump_leg_stretch = tunables[3373];
+inline constexpr Tunable& vr_walljump_leg_gap = tunables[3374];
+inline constexpr Tunable& vr_walljump_entities = tunables[3375];
+inline constexpr Tunable& vr_walljump_prop_mass = tunables[3376];
+inline constexpr Tunable& vr_walljump_prop_size = tunables[3377];
+inline constexpr Tunable& vr_walljump_prop_ledge = tunables[3378];
+inline constexpr Tunable& vr_walljump_enemy_shove = tunables[3379];
+inline constexpr Tunable& vr_walljump_enemy_react = tunables[3380];
+inline constexpr Tunable& vr_walljump_prop_push = tunables[3381];
+inline constexpr Tunable& vr_walljump_dust_count = tunables[3382];
+inline constexpr Tunable& vr_walljump_dust_size = tunables[3383];
+inline constexpr Tunable& vr_walljump_dust_speed = tunables[3384];
+inline constexpr Tunable& vr_walljump_dust_life = tunables[3385];
 #endif
 
 } // namespace qvr

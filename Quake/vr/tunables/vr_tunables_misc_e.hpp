@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "96932009d3a7e938")
+#pragma detect_mismatch("qvr_tunables_table", "558ac9f35fba829b")
 #endif
 
 namespace qvr
@@ -41,7 +41,7 @@ inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1
 inline constexpr Tunable vr_eye_rect_place{"vr_eye_rect_place", "0", tunableValue("0")};
 inline constexpr Tunable vr_eye_targets_split{"vr_eye_targets_split", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3777]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_extmaps_green = tunables[45];
 inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[335];
 inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[1051];
@@ -64,10 +64,10 @@ inline constexpr Tunable& vr_enfrifle_speed = tunables[1307];
 inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1308];
 inline constexpr Tunable& vr_enfrifle_ammo = tunables[1310];
 inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1311];
-inline constexpr Tunable& vr_enfrifle_damage = tunables[1651];
-inline constexpr Tunable& vr_eye_subimage = tunables[3147];
-inline constexpr Tunable& vr_eye_rect_place = tunables[3148];
-inline constexpr Tunable& vr_eye_targets_split = tunables[3150];
+inline constexpr Tunable& vr_enfrifle_damage = tunables[1659];
+inline constexpr Tunable& vr_eye_subimage = tunables[3155];
+inline constexpr Tunable& vr_eye_rect_place = tunables[3156];
+inline constexpr Tunable& vr_eye_targets_split = tunables[3158];
 #endif
 
 } // namespace qvr

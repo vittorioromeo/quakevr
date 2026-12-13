@@ -135,6 +135,7 @@ struct Bindings
         func_t Manhandle{0};
         func_t RagGrab{0}; // (VR_FoeGrab_RagGrab: a limb grab, vr_foegrab.cpp limbGrab)
         func_t BreakFree{0};
+        func_t ShoveKeys{0}; // (VR_FoeGrab_ShoveKeys: a held one's Shove pose keys, vr_foegrab.cpp shoveOffStep)
         func_t NeckSnap{0};
         func_t Lift{0};
         func_t MonsterMass{0};  // VR_Grapple_MonsterMass

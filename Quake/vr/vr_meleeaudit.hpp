@@ -37,12 +37,15 @@ struct ArmsDrawn
     glm::vec3 anchor{0.f};                // the animation's chest anchor vertex (model space)
     glm::vec3 chest{0.f};                 // its chest's joint as posed
     glm::vec3 target{0.f};                // the right weapon's place wanted
+    glm::vec3 targetTip{0.f};             // ... and 30 units along it as wanted
     glm::vec3 grip{0.f}, tip{0.f};        // the right weapon as placed: its grip, 30 units along it
     glm::vec3 wrist{0.f}, elbow{0.f};     // the right arm as solved
     glm::vec3 wristL{0.f};                // the left wrist
     // What held the right hand off its goal (agarms::Placed's): its reach, its shoulder's limit, the torso's clearing,
-    // the body's push, its wrist's turn back, why its elbow left its pole, the skin retry, the jump ease's share left
-    float why[8]{};
+    // the body's push, its wrist's turn back, why its elbow left its pole, the skin retry, the jump ease's share left,
+    // how far the arm retarget moved the hold (units), the off hand on the second grip (1 + its slide back, units),
+    // how far the authored rig's limits moved the weapon off the solved hand (units)
+    float why[11]{};
     int   prop{0}; // its right weapon's entity: arms() adds the weapon as drawn and as the game has it (world)
 };
 [[nodiscard]] bool wantsArms();

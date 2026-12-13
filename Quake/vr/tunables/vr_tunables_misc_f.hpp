@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "96932009d3a7e938")
+#pragma detect_mismatch("qvr_tunables_table", "558ac9f35fba829b")
 #endif
 
 namespace qvr
@@ -98,7 +98,7 @@ inline constexpr Tunable vr_fire_particles_size{"vr_fire_particles_size", "2.5",
 inline constexpr Tunable vr_fire_particles_alpha{"vr_fire_particles_alpha", "1", tunableValue("1")};
 inline constexpr Tunable vr_fire_particles_range{"vr_fire_particles_range", "1216", tunableValue("1216")};
 #else
-extern Tunable tunables[3777]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foveated_inner = tunables[42];
 inline constexpr Tunable& vr_foveated_outer = tunables[43];
 inline constexpr Tunable& vr_flaregun_cooldown = tunables[79];
@@ -160,28 +160,28 @@ inline constexpr Tunable& vr_flail_drag = tunables[1246];
 inline constexpr Tunable& vr_flail_2h = tunables[1247];
 inline constexpr Tunable& vr_flail_rattle = tunables[1248];
 inline constexpr Tunable& vr_flail_inertia = tunables[1249];
-inline constexpr Tunable& vr_fatigue_shake_from = tunables[1546];
-inline constexpr Tunable& vr_fatigue_shake_speed = tunables[1547];
-inline constexpr Tunable& vr_flaregun_speed = tunables[1589];
-inline constexpr Tunable& vr_flaregun_gravity = tunables[1590];
-inline constexpr Tunable& vr_flare_air_pitch = tunables[1591];
-inline constexpr Tunable& vr_flare_lights = tunables[1592];
-inline constexpr Tunable& vr_flare_light = tunables[1593];
-inline constexpr Tunable& vr_flare_sparks = tunables[1594];
-inline constexpr Tunable& vr_footprint_count = tunables[1847];
-inline constexpr Tunable& vr_footprint_size = tunables[1848];
-inline constexpr Tunable& vr_fire_particles_count = tunables[1853];
-inline constexpr Tunable& vr_fire_particles_frequency = tunables[1854];
-inline constexpr Tunable& vr_fire_particles_origin = tunables[1855];
-inline constexpr Tunable& vr_fire_particles_speed_min = tunables[1856];
-inline constexpr Tunable& vr_fire_particles_speed_max = tunables[1857];
-inline constexpr Tunable& vr_fire_particles_up_min = tunables[1858];
-inline constexpr Tunable& vr_fire_particles_up_max = tunables[1859];
-inline constexpr Tunable& vr_fire_particles_life_min = tunables[1860];
-inline constexpr Tunable& vr_fire_particles_life_max = tunables[1861];
-inline constexpr Tunable& vr_fire_particles_size = tunables[1862];
-inline constexpr Tunable& vr_fire_particles_alpha = tunables[1863];
-inline constexpr Tunable& vr_fire_particles_range = tunables[1864];
+inline constexpr Tunable& vr_fatigue_shake_from = tunables[1554];
+inline constexpr Tunable& vr_fatigue_shake_speed = tunables[1555];
+inline constexpr Tunable& vr_flaregun_speed = tunables[1597];
+inline constexpr Tunable& vr_flaregun_gravity = tunables[1598];
+inline constexpr Tunable& vr_flare_air_pitch = tunables[1599];
+inline constexpr Tunable& vr_flare_lights = tunables[1600];
+inline constexpr Tunable& vr_flare_light = tunables[1601];
+inline constexpr Tunable& vr_flare_sparks = tunables[1602];
+inline constexpr Tunable& vr_footprint_count = tunables[1855];
+inline constexpr Tunable& vr_footprint_size = tunables[1856];
+inline constexpr Tunable& vr_fire_particles_count = tunables[1861];
+inline constexpr Tunable& vr_fire_particles_frequency = tunables[1862];
+inline constexpr Tunable& vr_fire_particles_origin = tunables[1863];
+inline constexpr Tunable& vr_fire_particles_speed_min = tunables[1864];
+inline constexpr Tunable& vr_fire_particles_speed_max = tunables[1865];
+inline constexpr Tunable& vr_fire_particles_up_min = tunables[1866];
+inline constexpr Tunable& vr_fire_particles_up_max = tunables[1867];
+inline constexpr Tunable& vr_fire_particles_life_min = tunables[1868];
+inline constexpr Tunable& vr_fire_particles_life_max = tunables[1869];
+inline constexpr Tunable& vr_fire_particles_size = tunables[1870];
+inline constexpr Tunable& vr_fire_particles_alpha = tunables[1871];
+inline constexpr Tunable& vr_fire_particles_range = tunables[1872];
 #endif
 
 } // namespace qvr

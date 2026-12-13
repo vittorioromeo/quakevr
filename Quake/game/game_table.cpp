@@ -25251,6 +25251,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_Run_PromoteCheck", qct::VR_Run_PromoteCheck), // (runpreset2: vr_run_promote_check)
 	{"VR_Fire_SupportGone", &qct::VR_Fire_SupportGone}, // (attachfall: the engine's vr_carvesupport.cpp calls it)
 	{"VR_DoorBit_Setup", &qct::VR_DoorBit_Setup}, // (doorgrab: the engine's vr_geomoddoors.cpp sets a piece up by it)
+	{"VR_FoeGrab_ShoveKeys", &qct::VR_FoeGrab_ShoveKeys}, // (foeshove2: the engine's shoveOffStep asks it)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

@@ -1133,9 +1133,11 @@ constexpr float staggerStride = 0.75f; // of a leg's length: a step lands at mos
 constexpr float staggerCatch  = 0.12f; // s: leaning past its limit three times this long, it falls
 constexpr float staggerFar    = 0.1f;  // s: past twice its limit this long, it falls
 constexpr float staggerStepAt = 0.2f; // of a leg's length: a foot this far from its stance under the capture point steps
-constexpr float staggerSag    = 0.55f;     // of its pelvis's height: it gave way
-constexpr float staggerSteady = 12.f;      // deg: leaning less, it is steady
-constexpr float staggerMost   = 1.2f;      // s: vr_ragdoll_active_stagger_settle_time at most
+constexpr float staggerSag    = 0.55f;      // of its pelvis's height: it gave way
+constexpr float staggerSteady = 12.f;       // deg: leaning less, it is steady
+constexpr float staggerHeldStepBack = 0.6f; // s: held by a limb in its place, a step it took is forgotten each this long
+constexpr float staggerOwnLean = 8.f;       // deg: held by a limb, its stance's own lean past this counts for nothing
+constexpr float staggerMost    = 1.2f;      // s: vr_ragdoll_active_stagger_settle_time at most
 constexpr float staggerSettleShare = 0.9f; // of its carry: gone this far, it may recover (vr_ragdoll_active_stagger_settle)
 constexpr float staggerAir = 0.06f;        // s: no floor under it this long (vr_ragdoll_active_stagger_drop), it falls
 constexpr float staggerFloorOverFeet = 12.f; // units: the floor under its pelvis higher than its feet by more than this
@@ -1421,6 +1423,7 @@ struct StaggerWork
 // over (a leg yanked up, both lifted unevenly).
 constexpr float staggerHeldFootUp   = 0.35f;
 constexpr float staggerHeldFootTime = 0.12f;
+constexpr float staggerHeldLift = 0.5f; // its pelvis raised this share of that foot's height over where it stood: lifted
 // (foeshove s0) Held this firm (Stagger::heldFirm) or firmer, the foot of the leg a hand holds stays planted: the
 // hand can't walk a mini boss's leg off the floor.
 constexpr float staggerFirmFeet = 2.f;
@@ -1451,6 +1454,7 @@ void staggerBase(StaggerWork& w, State& s, const Parts& p)
     footZ      = feet > 0 ? footZ : pelvis.z - g.height;
     g.lean     = glm::degrees(za::atan2(glm::length(level(com - support)), za::max(com.z - footZ, 0.05f)));
     g.leanMost = za::max(g.leanMost, g.lean);
+    g.leanOwn  = g.leanOwn < 0.f ? g.lean : g.leanOwn;
 }
 
 // The farthest point on the way from `from` to `to` (level) with the floor still under it, about as high as under
@@ -1525,6 +1529,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             ax.y,
             ax.z);
     }
+    // (foeshove3) Held by a limb, how unsteady it is counts from its own stance's lean (past staggerOwnLean of it): an
+    // armed grunt's hunch reads 15 degrees standing, past staggerSteady from the first frame, so in a still hand it
+    // stepped at any sway (9 steps in 2.4 s), its feet walking out from under a body the hand kept in place, and went
+    // over by itself with its steps used up (measured: 2.4 to 2.7 s, an enforcer's 11 degrees never stepped).
+    const float unsteady = g.grabbed && c.now < g.heldUntil ? g.lean - za::max(g.leanOwn - staggerOwnLean, 0.f) : g.lean;
     if (g.outcome == Outcome::Going)
     {
         // A step: the foot farthest from its stance under its middle's capture point (where its middle comes to rest
@@ -1535,14 +1544,41 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // until it recovered mid-step, a short carry's (a stagger begun again in a loaded game: no push) never falling.)
         const int stepsCap = g.ledge            ? 1000
                              : g.giveAfter >= 0 ? (t > g.time ? g.steps : g.giveAfter)
-                                                : g.stepsMost + (g.lean > staggerSteady ? staggerCatchSteps : 0) +
+                                                : g.stepsMost + (unsteady > staggerSteady ? staggerCatchSteps : 0) +
                                                       (staggerCarrySpeed(g, t) > staggerGaitSpeed ? 1000 : 0);
-        if (g.stepLeg < 0 && g.steps < stepsCap)
+        // (foeshove4: held by a limb, meaning to stand, in a hand that has not led it off its place, it finds its
+        // feet again: one step taken is forgotten every staggerHeldStepBack s, so its own sway under a still hand and
+        // a hand that jostles it don't use its steps up. Measured at the defaults, 4 runs each: an enforcer in a still
+        // hand was over by itself at 2.4 and 2.9 s in 2 of 4 (its 9 steps taken, sagging), in a hand moving 3 cm in 1
+        // of 4; a grunt in a hand going 12 cm to and fro in 4 of 4 (3.3 s). A firm pull has its own rule (box3d
+        // ragdollLimbHeld's `pull`); a hand that leads it away (heldPulled) takes its steps as before.)
+        if (g.grabbed && c.now < g.heldUntil && g.giveAfter < 0 && !g.heldPulled)
+        {
+            if (g.steps - g.stepsBack <= 0 || g.stepBackAt < 0.f)
+            {
+                g.stepBackAt = t;
+            }
+            else if (t - g.stepBackAt >= staggerHeldStepBack)
+            {
+                g.stepsBack++;
+                g.stepBackAt = t;
+            }
+        }
+        if (g.stepLeg < 0 && g.steps - g.stepsBack < stepsCap)
         {
             const float h = za::max(com.z - footZ, 0.1f);
             // (Sized by the push (staggerbal): its middle's level motion, or its carry's own speed where that is the
             // faster along its way (its pin leads it: a step sized by the body alone fell short and was left behind).)
-            glm::vec3   vel   = level(comVel);
+            glm::vec3 vel = level(comVel);
+            // (foeshove3: held by a limb, its travel is the hand's: its body's own sway counts heldReach of itself,
+            // the holding hands' motion the rest (the hand takes a sway's momentum, and leads it where it goes).
+            // Measured: a grunt in a still hand swayed past staggerGaitSpeed 0.26 s in, walked its carried gait after
+            // every sway, its feet out from under a body the hand kept in place, and was over by itself in 2.5 s with
+            // its steps used up.)
+            if (g.grabbed && c.now < g.heldUntil)
+            {
+                vel = vel * g.heldReach + level(g.handVel) * (1.f - g.heldReach);
+            }
             const float along = glm::dot(vel, g.dir);
             const float carry = staggerCarrySpeed(g, t);
             vel += g.dir * za::max(carry - along, 0.f);
@@ -1557,7 +1593,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                                     : 0.f;
             // (Quicker steps the faster it goes, and the farther it leans: a backpedal's, a catch.)
             const float stepTime = za::clamp(staggerStepTime - 0.02f * glm::length(level(comVel)) -
-                                                 0.004f * za::max(g.lean - staggerSteady, 0.f),
+                                                 0.004f * za::max(unsteady - staggerSteady, 0.f),
                                              staggerStepQuickest,
                                              staggerStepTime);
             // Carried (staggerbal: its pin's carry or its body faster than staggerGaitSpeed): a gait that keeps up with
@@ -1628,10 +1664,23 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 }
                 const float     len    = limbLength(s, p, leg);
                 const float     d      = glm::length(level(g.planted[i] - (then + g.stance[i])));
-                const float     atStep = staggerStepAt * (g.lean > staggerSteady ? 0.6f : 1.f) * len;
+                const float     atStep = staggerStepAt * (unsteady > staggerSteady ? 0.6f : 1.f) * len;
                 const glm::vec3 hip    = worldPoint(p, s.chain[i + 2][0], p.rig->bones[s.chain[i + 2][0]].pivot);
                 const float fromHip = glm::length(level(g.planted[i] - hip)) / za::max(staggerReachStep * len, 1e-3f);
                 need[i]             = za::max(d / za::max(atStep, 1e-3f), fromHip);
+                if (vr_debug_ragdoll.value >= 3.f)
+                {
+                    Con_Printf(
+                        "stagger: %d stepneed %.2f s leg %d: off its stance %.2f, from its hip %.2f (speed %.2f m/s, "
+                        "unsteady %.0f)\n",
+                        c.num,
+                        t,
+                        leg,
+                        d / za::max(atStep, 1e-3f),
+                        fromHip,
+                        glm::length(vel),
+                        unsteady);
+                }
                 // (Its feet farther apart than its spread (stancefix): the one farther from where its middle comes to
                 // rest steps in under it, a sidestep's trailing foot brought in.)
                 if (g.spreadMost > 1e-3f && limbWhole(s, p, 5 - leg))
@@ -1720,12 +1769,43 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         if (g.grabbed && c.now < g.heldUntil && limbWhole(s, p, 2) && limbWhole(s, p, 3))
         {
             const float gap = za::abs(limbEnd(s, p, 2).z - limbEnd(s, p, 3).z);
-            footUp          = gap > staggerHeldFootUp * g.height;
+            // (foeshove4: the higher foot in a step of its own is not lifted by the hold. Held by two players, one
+            // hand on its thigh and one on its pelvis, an enforcer shuffling in place (13 steps) went over at 3.65 s
+            // by this rule with both hands still.)
+            const int high = limbEnd(s, p, 2).z > limbEnd(s, p, 3).z ? 2 : 3;
+            // (foeshove5: and only a foot the hold has lifted: the hand on that leg gone up from where it took it
+            // (heldLegsUp), or its pelvis raised over where it stood (staggerHeldLift). Held by two players, one
+            // still hand on its thigh and one on its pelvis, an enforcer shuffling in place went over at 3.8 s by
+            // this rule, 0.2 s before its shove, the held leg's foot up in its own step's attempt: 3 runs of
+            // mp_test.py foeshove in 16, and 2 in 12 with only the pelvis's rise asked for.)
+            // (Raised: by half that foot's height at least. A hand that took its pelvis 3 cm over where it was holds it
+            // that much up: 1.05 of its height read as a lift and it still went over, 2 runs in 10.)
+            const float raised = pelvis.z - floor - g.overFloor;
+            const bool  lifted = raised > staggerHeldLift * staggerHeldFootUp * g.height;
+            const bool  onLeg  = (g.heldLegsUp & (1 << high)) != 0;
+            footUp             = gap > staggerHeldFootUp * g.height && g.stepLeg != high && (onLeg || lifted);
+            if (footUp && g.footUpSince < 0.f && (vr_debug_ragdoll.value || vr_knockdown_debug.value))
+            {
+                Con_Printf(
+                    "stagger: %d a held foot up at %.2f s: %.1f units over the other, a hand lifts that leg %d, its "
+                    "pelvis raised %.1f units (a lift from %.1f)\n",
+                    c.num,
+                    t,
+                    gap * p.m2u,
+                    onLeg ? 1 : 0,
+                    raised * p.m2u,
+                    staggerHeldLift * staggerHeldFootUp * g.height * p.m2u);
+            }
         }
         g.footUpSince = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
-        const bool tips = tips0 ||
-                          (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime * za::max(g.heldFirm, 1.f)) ||
-                          (g.grabbed && g.yanked);
+        const bool footLost = g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime * za::max(g.heldFirm, 1.f);
+        const bool pulledOff = g.grabbed && g.yanked;
+        // (foeshove4: shoving its holder off (its wind-up and its push), its lean is its push's own and a foot may
+        // leave the floor with its lunge: only a pull or a yank, a sag or no floor takes it over then. Held by two
+        // players an enforcer went over 0.01 s before its push landed, leaning 55 of its 22 degrees: its own lunge
+        // against two hands.)
+        const bool shoving = c.now < g.shoveUntil && g.shoveWeight > 0.f;
+        const bool tips    = pulledOff || (!shoving && (tips0 || footLost));
         // No floor under it (backpedalled off a ledge, the top of stairs; archive/ROUND22.md, "No backpedalling on
         // air"): the floor under its pelvis vr_ragdoll_active_stagger_drop lower than where it stood, a moment: it goes
         // over, sure- footed or not (its pin would carry it on level, its feet stepping on air).
@@ -1759,9 +1839,12 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     "%d steps, moved %.0f units (its middle %.0f along the shove from its feet, %.0f aside)\n",
                     c.num,
                     t,
-                    offEdge ? " (no floor under it)"
-                    : gives ? " (gave way)"
-                            : "",
+                    offEdge              ? " (no floor under it)"
+                    : gives              ? " (gave way)"
+                    : pulledOff          ? " (pulled off its feet)"
+                    : footLost           ? " (a held foot off the floor)"
+                    : g.sag < staggerSag ? " (sagged)"
+                                         : "",
                     g.lean,
                     limit,
                     g.sag * 100.f,
@@ -1837,6 +1920,15 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
     return true;
 }
 
+// (foeshove2) A held one shoving its holder off now (Stagger::shoveUntil, renewed by box3d ragdollLimbShove), and how
+// far round from its facing its push goes at most (rad).
+constexpr float    shoveOffArc   = 1.2f;
+constexpr float    shoveOffAside = 0.3f; // (a hand's change sideways or up at most, of its arm's length)
+[[nodiscard]] bool staggerShoving(const Stagger& g, const Context& c)
+{
+    return g.outcome == Outcome::Going && !g.dying && !g.tug && c.now < g.shoveUntil && g.shoveWeight > 0.f;
+}
+
 // Kept upright (as steady as its balance: the shove's pitch of its pelvis worked off), towards its stance.
 void staggerKeepUpright(StaggerWork& w, State& s, const Parts& p, const Context& c, const ClipPose& pose)
 {
@@ -1846,7 +1938,7 @@ void staggerKeepUpright(StaggerWork& w, State& s, const Parts& p, const Context&
         // (A tug's lean and turn on it: staggerTugSway.)
         turnWhole(p,
                   c,
-                  glm::normalize(g.tugTurn * s.turn * pose.rot[0]),
+                  glm::normalize(g.shoveTurn * g.tugTurn * s.turn * pose.rot[0]), // (a shove-off's too: staggerArms)
                   staggerUpright * (0.5f + 0.5f * g.balance) * s.base,
                   staggerUprightMost,
                   1.f);
@@ -1911,6 +2003,22 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
     glm::vec3&      up    = w.up;
     const glm::vec3 ahead = -g.dir;
     const glm::vec3 left  = s.turn * glm::vec3{0.f, 1.f, 0.f};
+    // (foeshove2: shoving its holder off. The push's way: level, towards the holder, no further round than
+    // shoveOffArc from its facing (its arms don't reach behind it); its upright turned by the keys' torso about it.)
+    const bool shoving = staggerShoving(g, c);
+    glm::vec3  pushWay = s.turn * glm::vec3{1.f, 0.f, 0.f};
+    g.shoveTurn        = glm::quat{1.f, 0.f, 0.f, 0.f};
+    if (shoving)
+    {
+        const glm::vec3 face0 = level(bodyRot(p, 0) * glm::vec3{1.f, 0.f, 0.f});
+        const glm::vec3 face  = glm::length(face0) > 1e-3f ? glm::normalize(face0) : pushWay;
+        const glm::vec3 to0   = level(g.shoveAt - glmv(b3Body_GetPosition(p.body[0])));
+        const glm::vec3 to    = glm::length(to0) > 1e-3f ? glm::normalize(to0) : face;
+        const float     off   = za::atan2(glm::dot(glm::cross(face, to), up), glm::dot(face, to));
+        pushWay               = glm::angleAxis(za::clamp(off, -shoveOffArc, shoveOffArc), up) * face;
+        g.shoveTurn           = glm::angleAxis(g.shoveYaw * g.shoveWeight, up) *
+                                glm::angleAxis(g.shovePitch * g.shoveWeight, glm::cross(up, pushWay));
+    }
     for (int arm = 0; arm < 2; arm++)
     {
         Reach& r = s.reach[static_cast<za::SizeT>(arm)];
@@ -1922,6 +2030,40 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         const int       u        = s.chain[static_cast<za::SizeT>(arm)][0];
         const float     len      = limbLength(s, p, arm);
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
+        if (shoving)
+        {
+            // (foeshove3: the arm a hand holds doesn't push: driven at the push's strength against the hold, a grunt
+            // held by its forearm had its elbow 3 units apart at the thrust. The free arm pushes; the held one is
+            // let go of by the push.)
+            bool heldArm = false;
+            for (za::SizeT hi = 0; hi < heldHands; hi++)
+            {
+                const auto& ch = s.chain[static_cast<za::SizeT>(arm)];
+                heldArm        = heldArm || (g.holdSeen[hi] >= 0.0 && c.now - g.holdSeen[hi] < 0.2 &&
+                                             (g.holdPart[hi] == ch[0] || g.holdPart[hi] == ch[1]));
+            }
+            if (heldArm)
+            {
+                r.weight = 0.f;
+                continue;
+            }
+            // (Each hand from a guard before its chest, low and a little inward, by the key's change there; never
+            // past its arm's reach.)
+            const glm::vec3 side = glm::cross(up, pushWay);
+            // (A key's change is from its stance's hand place, not this guard: sideways and up it counts for no
+            // more than shoveOffAside of the arm, so the push stays a push.)
+            const glm::vec3 d0    = g.shoveHand[static_cast<za::SizeT>(arm)] * (g.shoveByArm ? len : 1.f);
+            const float     aside = shoveOffAside * len;
+            const glm::vec3 d{d0.x, za::clamp(d0.y, -aside, aside), za::clamp(d0.z, -aside, aside)};
+            const glm::vec3 guard = shoulder + pushWay * (0.35f * len) - up * (0.15f * len) +
+                                    side * ((arm == 0 ? -0.1f : 0.1f) * len);
+            const glm::vec3 want  = guard + pushWay * d.x + side * d.y + up * d.z - shoulder;
+            const float     far   = glm::length(want);
+            r.goal                = shoulder + (far > 0.97f * len ? want * (0.97f * len / far) : want);
+            r.weight              = za::clamp(g.shoveWeight, 0.f, 1.f);
+            r.strength            = za::clamp(g.shoveStrength, 0.f, 3.f);
+            continue;
+        }
         if (g.tug)
         {
             // (A tug over its weapon: the arm whose hand holds it pulls it in low before its chest, towards its middle;
@@ -2375,7 +2517,7 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                             ? za::clamp(0.5f * g.lean / limit + 0.6f * (1.f - staggerShare(g, t)), 0.f, 1.f)
                             : 0.f;
     g.unsteady += (want - g.unsteady) * (1.f - za::exp(-c.dt / 0.12f));
-    if (g.tug)
+    if (g.tug || staggerShoving(g, c)) // (foeshove2: shoving its holder off, its arms are the push's: staggerArms)
     {
         // (A tug over its weapon: its arms' balance goals dropped at once, not left to fade over the hold's start: its
         // regrip's carry and grip, or a wheeling arm, pulled the held hand from a player's hold, "torn away" (agrunt 92).)
