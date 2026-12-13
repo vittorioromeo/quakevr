@@ -1915,8 +1915,9 @@ void carryStep(int c)
                 const float firm = 1.f + za::max(vr_foegrab_raggrab_firm_gain.value, 0.f) * over * over;
                 // (foeshove2: standing still when its time is up, it shoves you off: shoveOffCheck; down, it stays
                 // held as any knockdown.)
-                const float reach = za::clamp(vr_foegrab_raggrab_reach.value, 0.f, 1.f);
-                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm, reach) && vr_foegrab_shoveoff.value != 0.f)
+                const float reach  = za::clamp(vr_foegrab_raggrab_reach.value, 0.f, 1.f);
+                const float pulled = za::max(vr_foegrab_raggrab_pulled.value, 0.05f);
+                if (box3d::ragdollLimbHeld(m, give, pin, yank, firm, reach, pulled) && vr_foegrab_shoveoff.value != 0.f)
                 {
                     shoveOffCheck(c, m);
                 }

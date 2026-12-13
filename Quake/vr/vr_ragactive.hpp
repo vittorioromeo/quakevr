@@ -530,6 +530,7 @@ struct Stagger
     // (foeshove3) Held, its steps go after its body's sway this share of a free body's (the hand takes its
     // momentum: vr_foegrab_raggrab_reach, ragdollLimbHeld).
     float heldReach{1.f};
+    bool  heldPulled{false};  // a hand has led it off its place (ragdollLimbHeld's `pulled`): heldReach 1 from then
     float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
     // (foeshove2) Held, it shoves its holder off (vr_foegrab.cpp shoveOffStep; box3d ragdollLimbShove, renewed each
     // frame: `shoveUntil`): its two hands from a guard before its chest by `shoveHand` (arm 0 the left, 1 the right: x

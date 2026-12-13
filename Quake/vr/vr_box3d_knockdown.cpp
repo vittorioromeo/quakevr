@@ -1530,7 +1530,7 @@ constexpr float limbPinHertzMost = 30.f;
 // s: the holding hand's speed is evened over this (a tremble's spikes and a to-and-fro are no yank)
 constexpr float limbHandEven = 0.1f;
 
-bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm, float reach)
+bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm, float reach, float pulled)
 {
     RagdollBodies* rp = limbGrabbed(ent);
     if (!rp)
@@ -1542,7 +1542,7 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm
     g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
     g.heldLegs            = 0;
     g.heldFirm            = za::clamp(firm, 1.f, limbFirmMost);
-    g.heldReach           = za::clamp(reach, 0.f, 1.f);
+    g.heldReach           = g.heldPulled ? 1.f : za::clamp(reach, 0.f, 1.f);
     const int num         = NUM_FOR_EDICT(ent);
     int       torso       = 0; // hands on its pelvis, spine or chest
     g.handSpeed           = 0.f;
@@ -1594,7 +1594,9 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm
         g.holdAt[hi]          = at;
         g.holdSeen[hi]        = qcvm->time;
         const glm::vec3 moved = at - g.holdFrom[hi];
-        g.yanked              = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));
+        // (foeshove3: led off its place by the hand: its steps after its own sway in full from here.)
+        g.heldPulled = g.heldPulled || glm::length(moved) > za::max(pulled, 0.05f);
+        g.yanked     = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));
     }
     g.handVel = hands > 0 ? g.handVel / static_cast<float>(hands) : g.handVel;
     // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of. Both hands on

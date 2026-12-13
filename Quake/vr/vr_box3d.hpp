@@ -512,8 +512,9 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
 // `firm` (1 or more; foeshove s0): how much firmer than a grunt it stands: its pin's spring that many times stiffer
 // (measured: at its 5 Hz a mini boss's pin gave 1 kN a metre, a grunt's 1.5: the 1158 N of a hand led its pelvis as far
 // as the hand went), a lifted foot that much longer before it goes over, a held leg's foot planted from 2 on.
-// `reach` (0..1; foeshove3): its steps go after its body's sway this share of a free body's (Stagger::heldReach).
-bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm, float reach);
+// `reach` (0..1; foeshove3): its steps go after its body's sway this share of a free body's (Stagger::heldReach),
+// until a hand holding it has gone `pulled` m from where it took it (led off its place: in full from then).
+bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm, float reach, float pulled);
 // Let go of (every hand): by its body's level speed now (m/s), under `weak` it recovers at once (`quick` s on, back
 // into its animation), from there a shove's stagger along its motion (`push` a fresh shove's per m/s, at `balance`),
 // over `topple` it goes over. The speed out (m/s); 0 not staggering (fallen already), 1 recovers, 2 staggers on, 3

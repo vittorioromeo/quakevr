@@ -1563,6 +1563,7 @@ QVR_TUNABLE_SLIDER(vr_foegrab_shove_push, "Shove-Off: Pushes You Back", 0.0f, 2.
 QVR_TUNABLE_SLIDER(vr_foegrab_shove_lean, "Shove-Off: Not Leaning Past", 0.5f, 3.0f, 0.05f, "%.2fx", 0.1f, 5.0f, "Too steep to push from: leaning past this many times the lean it goes over at, its wind-up waits until it stands straighter.")
 QVR_TUNABLE_SLIDER(vr_foegrab_shove_yank, "Shove-Off: Yank Speed", 0.25f, 5.0f, 0.05f, "%.2f m/s", 0.1f, 10.0f, "A hard yank that staggers it: your hand moving this fast while it holds the enemy, times its group's Recover. No shove then, a wind-up is called off, and its time starts again. A trembling or struggling hand is no yank.")
 QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_reach, "Held: Steps After Its Sway", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 1.0f, "An enemy held by a limb steps after its body's sway this share of what a free body would. At 1 a grunt held in a still hand walks itself over.")
+QVR_TUNABLE_SLIDER(vr_foegrab_raggrab_pulled, "Held: Pulled Off Its Place", 0.05f, 2.0f, 0.05f, "%.2f m", 0.05f, 5.0f, "Your hand gone this far from where it took the limb has pulled the enemy off its place: from then it steps after its own sway in full and a light one soon goes over.")
 
 QVR_TUNABLE_GROUP("Combat > Holding Enemies - Struggle")
 QVR_TUNABLE_SLIDER(vr_struggle_pry, "Pry at Your Hand", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 2.0f, "Held by the head or an arm: its free hands go to the hand holding it and tug at it.")

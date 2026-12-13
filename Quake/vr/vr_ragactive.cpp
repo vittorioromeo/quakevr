@@ -1978,6 +1978,21 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         if (shoving)
         {
+            // (foeshove3: the arm a hand holds doesn't push: driven at the push's strength against the hold, a grunt
+            // held by its forearm had its elbow 3 units apart at the thrust. The free arm pushes; the held one is
+            // let go of by the push.)
+            bool heldArm = false;
+            for (za::SizeT hi = 0; hi < 2; hi++)
+            {
+                const auto& ch = s.chain[static_cast<za::SizeT>(arm)];
+                heldArm        = heldArm || (g.holdSeen[hi] >= 0.0 && c.now - g.holdSeen[hi] < 0.2 &&
+                                             (g.holdPart[hi] == ch[0] || g.holdPart[hi] == ch[1]));
+            }
+            if (heldArm)
+            {
+                r.weight = 0.f;
+                continue;
+            }
             // (Each hand from a guard before its chest, low and a little inward, by the key's change there; never
             // past its arm's reach.)
             const glm::vec3 side = glm::cross(up, pushWay);
