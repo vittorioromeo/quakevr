@@ -32,6 +32,7 @@ VR: Grab the big justice knight (a mini boss) by the belly or a thigh and pull h
 VR: Hold a zombie by the arm and shoot it to pieces with the other hand: it bursts out of your hand, no "handslot: mismatch" line appears, and the hand is free at once {tags:vr,enemies} {test:raggrab_limbs}
 VR: Kill an ogre or a knight while you hold it by a limb: you are left holding its body, which lies where you drop it; a zombie you held and let go of still gets up, and dies only when gibbed {tags:vr,enemies} {test:raggrab_limbs}
 VR: Push the shotgun down on top of a block, hang from it for a few seconds turning your wrist, then keep pushing and go up and over: the drawn hand, the gun and your forearm stay on top of the block, outside it, the whole way (they used to sink into it), and ease back to your real hand once you stand on it, with no pop. Try the sword, both hands at once, and a bare hand too. {tags:vr,weapons} {test:mantle_room}
+Flat-screen or VR: Blow the Destruction Yard's wooden double door to pieces while it is opening or closing (walk up so it opens, fire a rocket at it mid-move; repeat after START OVER a few times, also after a long noisy fight): its whirring motor sound stops the moment it breaks and never comes back. {tags:vr,flatscreen,weapons} {test:highlight_destruction}
 
 # Session: VR
 
