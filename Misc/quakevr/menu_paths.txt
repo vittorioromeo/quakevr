@@ -210,6 +210,7 @@ language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and 
 vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
 bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
+snd_muteonfocusloss|0|Options - HUD, Haptics and Sound|Mute Sound When Not Focused|Options > HUD, Haptics and Sound > Mute Sound When Not Focused
 vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
 vr_menu_desk_audio|0|Options - HUD, Haptics and Sound|Desk Player Audio Output|Options > HUD, Haptics and Sound > Desk Player Audio Output
 vr_coop_flatseat_audio_level|0|Options - HUD, Haptics and Sound|Desk Player Volume|Options > HUD, Haptics and Sound > Desk Player Volume
@@ -292,6 +293,9 @@ vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display 
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
 vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
 vr_moss|0|Options - Display and Graphics|Hanging Moss|Options > Display and Graphics > Hanging Moss
+vr_burnfx_glow|0|Options - Display and Graphics|Burning Glow|Options > Display and Graphics > Burning Glow
+vr_burnfx_smoke|0|Options - Display and Graphics|Burning Smoke|Options > Display and Graphics > Burning Smoke
+vr_burnfx_smoke_size|0|Options - Display and Graphics|Burning Smoke Size|Options > Display and Graphics > Burning Smoke Size
 vr_amb_embers|0|Options - Display and Graphics|Embers|Options > Display and Graphics > Embers
 vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphics > Steam
 vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
@@ -2464,6 +2468,7 @@ vr_gunfx_impacts|1|Weapon Effects|Impacts by Material|Advanced Settings > Weapon
 vr_gunfx_ozone|1|Weapon Effects|Lightning Ozone Haze|Advanced Settings > Weapons > Weapon Effects > Lightning Ozone Haze
 vr_gunfx_enemies|1|Weapon Effects|Enemies' Gunfire Particles|Advanced Settings > Weapons > Weapon Effects > Enemies' Gunfire Particles
 vr_drill_fx|1|Weapon Effects|Drill Grinding Effects|Advanced Settings > Weapons > Weapon Effects > Drill Grinding Effects
+vr_drill_hold_time|1|Weapon Effects|Drilling Time|Advanced Settings > Weapons > Weapon Effects > Drilling Time
 vr_drill_shake_flat|1|Weapon Effects|Drill View Shake (Flat)|Advanced Settings > Weapons > Weapon Effects > Drill View Shake (Flat)
 vr_tracers|1|Weapon Effects|Bullet Tracers|Advanced Settings > Weapons > Weapon Effects > Bullet Tracers
 vr_tracers_enemies|1|Weapon Effects|Enemies' Tracers|Advanced Settings > Weapons > Weapon Effects > Enemies' Tracers
@@ -6489,7 +6494,6 @@ vr_moss_budget|2|Tunables|Streaming Budget|Advanced Settings > Debug > Tunables 
 vr_moss_chunk_max|2|Tunables|Most a Chunk|Advanced Settings > Debug > Tunables > Most a Chunk
 vr_burnfx_sound|2|Tunables|Fire Volume|Advanced Settings > Debug > Tunables > Fire Volume
 vr_burnfx_full|2|Tunables|Full Fire|Advanced Settings > Debug > Tunables > Full Fire
-vr_burnfx_smoke|2|Tunables|Smoke|Advanced Settings > Debug > Tunables > Smoke
 vr_burnfx_embers|2|Tunables|Embers|Advanced Settings > Debug > Tunables > Embers
 vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
 vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
@@ -6545,6 +6549,13 @@ vr_drill_reach|2|Tunables|Bite Reach|Advanced Settings > Debug > Tunables > Bite
 vr_drill_bore_radius|2|Tunables|Hole Radius|Advanced Settings > Debug > Tunables > Hole Radius
 vr_drill_bore_interval|2|Tunables|Carve Interval|Advanced Settings > Debug > Tunables > Carve Interval
 vr_drill_bore_move|2|Tunables|Carve After Moving|Advanced Settings > Debug > Tunables > Carve After Moving
+vr_drill_hold_dirt|2|Tunables|Hold: Dirt|Advanced Settings > Debug > Tunables > Hold: Dirt
+vr_drill_hold_wood|2|Tunables|Hold: Wood|Advanced Settings > Debug > Tunables > Hold: Wood
+vr_drill_hold_stone|2|Tunables|Hold: Stone|Advanced Settings > Debug > Tunables > Hold: Stone
+vr_drill_hold_metal|2|Tunables|Hold: Metal|Advanced Settings > Debug > Tunables > Hold: Metal
+vr_drill_hold_tolerance|2|Tunables|Hold: Wander|Advanced Settings > Debug > Tunables > Hold: Wander
+vr_drill_hold_fx_from|2|Tunables|Hold: Effects at First|Advanced Settings > Debug > Tunables > Hold: Effects at First
+vr_drill_hold_fx_to|2|Tunables|Hold: Effects at the End|Advanced Settings > Debug > Tunables > Hold: Effects at the End
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
 vr_drill_spin_rate|2|Tunables|Bit Spin Speed|Advanced Settings > Debug > Tunables > Bit Spin Speed
 vr_drill_spin_load|2|Tunables|Bit Spin Under Load|Advanced Settings > Debug > Tunables > Bit Spin Under Load
@@ -6593,6 +6604,8 @@ vr_drillsnd_grind|2|Tunables|Grind|Advanced Settings > Debug > Tunables > Grind
 vr_drillsnd_duck|2|Tunables|Motor Ducked by Grind|Advanced Settings > Debug > Tunables > Motor Ducked by Grind
 vr_drillsnd_idle_top|2|Tunables|Idle Rate at Full Spin|Advanced Settings > Debug > Tunables > Idle Rate at Full Spin
 vr_drillsnd_run_low|2|Tunables|Flat-Out Rate at No Spin|Advanced Settings > Debug > Tunables > Flat-Out Rate at No Spin
+vr_drillsnd_strain_pitch|2|Tunables|Strain: Grind Rises|Advanced Settings > Debug > Tunables > Strain: Grind Rises
+vr_drillsnd_strain_bog|2|Tunables|Strain: Motor Bogs|Advanced Settings > Debug > Tunables > Strain: Motor Bogs
 vr_drillsnd_bog|2|Tunables|Bog at Full Load|Advanced Settings > Debug > Tunables > Bog at Full Load
 vr_drillsnd_load_depth|2|Tunables|Full Load Depth|Advanced Settings > Debug > Tunables > Full Load Depth
 vr_drillsnd_load_speed|2|Tunables|Full Load Push|Advanced Settings > Debug > Tunables > Full Load Push

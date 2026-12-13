@@ -8126,3 +8126,204 @@ game or campaign switch frees the models without `Host_ClearMemory`).
   job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
   disk cache's writes, the config save, motion takes, warm-up.
 The water's flood build was the only one with a pointer into the map and no join.
+## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
+
+His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
+not when held. Reproduced, measured, fixed in the sound file.
+
+- **What plays** (new: Debug > Tests > Log Sounds, "Heard Too" = `vr_debug_sound_log 3`: every sound this game starts
+  at your ears, the client's own included, `heardlog:` lines; with `snd_show 2` for what is playing). At his place
+  (vrstart 612 -986, where his entities file has him let torch 37 go), VR and flat alike:
+  - held: only the torch's own `ambience/fire1.wav` (its CHAN_BODY, 0.5, reach 333 units) and the map's wind.
+  - let go on grass: the landing's knock (`vr/phys/wood_m*.wav`), and in the same frame `vr/burn_loop.wav` starts
+    (burnfx's entity -990208, 0.20, pitch 1.10, reach 625): the grass under the flame catches. At the ear, 50 units off:
+    the loop 40-47 of 255 (flat 68-79) beside fire1's 73-81 falling to 38-42 as the torch dies: the grass's loop is as
+    loud as the torch itself. The torch goes out by itself (`vr/torch_out.wav`, 5.6 s after it was let go:
+    `vr_walltorch_die_time` 6 s x its fire), the loop fades 2 s later. That one sound is the whole difference.
+  - bare floor (e1m1's first room): the knock, fire1, torch_out. No burn loop.
+  - under the lookout's moss (vrstart -1153 -225): as on grass (9 cells' worth told; the floor there has grass; whether
+    a strand of moss was among it was not told apart).
+- **Why it sounded like drops** (`Misc/quakevr/burn_sounds_check.py`, numbers not ears; `--pak` adds id's fire1.wav,
+  read in memory). A drop's "plip" is one decaying tone of 1-5 kHz ringing for several cycles; a fire's crack is a click
+  of all frequencies. The first loop's ticks were made as a sine of 0.9-5.2 kHz with a decay (`tick`: "a burst of noise
+  through a short ring"). Per pop over 700 Hz, the share of its energy within a third of an octave and how alike its
+  wave is three periods on: the old loop 68 % and 0.37, 24 drop-like pops in its 3 s (8 a second, tones 926-4867 Hz);
+  id's fire1.wav 37 % and 0.12, none. Played softly (a tuft's fire: level 0.1) the old loop's bed of air sank away and
+  the few loud ticks stood alone: drips.
+- **The new loop** (`make_burn_sounds.py`, still only noise, nothing from id): each crack is a click of wide-band noise
+  gone in 0.4-3 ms, a big one with a soft knock (90-700 Hz noise) under it, no tone; the cracks' sizes run into each
+  other (no few loud ones alone), 70 a second made (it was 46), a little more air under them. Measured: 21 % and 0.04,
+  0 drop-like, 19.7 detected pops a second, RMS -23.0 dBFS as before (so `vr_burnfx_sound` 0.6 holds), crest 17.5 dB.
+  The whoosh (`burn_catch.wav`) uses the same cracks: 0 drop-like (it had 1). **He must judge it by ear**: no one
+  listened (the SILENT rule).
+- **What a lying torch lights now:** the grass in a disc under its flame that grows while it lies still (`hot::Source::
+  grow`, 1 to 2.5 over 8 s), but only while it is alight: a torch let go dies in `vr_walltorch_die_time` (6 s) and then
+  is no hot source. Measured: 9 cells' worth in 5.6 s, then nothing more for the 8 s watched. Not for ever. (A flare
+  lies alight for its own life; regrowth, `vr_grass_burn_regrow`, is off by default: with it on a torch that could not
+  die would keep re-burning what grows back under it.)
+- **Tests:** `vr_burnfx_test` 23/0 in VR and flat (three new checks, step Lying: the torch let go where it burnt the
+  grass is out within the dying time + 1 s, lit under 40 cells, and once it is out nothing more is told and all is
+  silent). In the flat run the test's torch is out of sight 0.2 s after it is let go (you stand in the floor in noclip
+  there), so flat's six seconds are shown by the scripted run above, not by the test. `burn_sounds_check.py` 5/0 (old
+  loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
+- **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
+  reach (625 units, the torch's own 333). The look of burning grass (another worker's).
+## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
+
+His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
+same picture at 0.15, 0.5 and 1.0 s). He likes the moss's burn.
+
+- **What it does now.** A burnt circle no longer catches all at once. The fire's front leaves the circle's middle at
+  `vr_grass_burn_spread` (130 units a second: a rocket's 72-unit circle in about 0.6 s) with an uneven edge (lobes 5
+  cells wide, up to 0.22 s ahead or behind, each cell 0.07 s its own). A cell the front has not reached shows its
+  blades as they were. Once reached it is alight for `vr_grass_burn_time` (3.2 s): each blade starts at its own moment
+  in the first 0.6 s and burns down in 1.1 to 1.6 s (the fire's line goes from the tip to the root, the blade shrinking,
+  leaning and charring behind it), then its embers die out one texel at a time until the cell's time is up.
+- **How a blade is drawn** (gl_shaders.h grass, the fragment shader; no CPU cost per blade): the fire's line bright and
+  uneven by texel (yellow at its hottest, orange, deep red as it cools); behind it the char glows on the blade's two
+  edges and its tip, the middle dark; about a fifth of the texels stay as embers. Added light, so it reads the same at
+  night and by day. The old look was one orange added over the whole blade from the vertex shader.
+- **The map** (vr_grassburn.cpp): the burn map's blue is still the cell's fire, 255 while it waits for the front, then
+  254 falling to 0; its alpha, unused before, is 255 on a cell alight. The shader divides blue by alpha, so a blade
+  between a burning cell and an unburnt or burnt-out one follows the burning cell (without it the rim showed half
+  burnt, glowing blades from the first frame, standing still until the front came). The burn itself (the red: what is
+  saved, counted, heard and smoked) is the whole circle's from the first frame, as before.
+- **His three sliders** (Graphics > Ambient: Burning Glow, Burning Smoke, Burning Smoke Size) are untouched and work as
+  before: Glow scales the fire's light, 0 still burns the grass at once with no fire. Two tunables on the grass page:
+  Burn: Fire's Speed (0: the whole circle catches at once) and Burn: Fire's Time.
+- **Multiplayer, splitscreen, saved games.** Nothing is sent, as before: each machine burns what the explosions and
+  flames it sees burn. Nothing in the spread is random (the unevenness is hashed from the cell's place), so the same
+  explosion catches the same cells at the same waits everywhere: `mp_grassfire` (a headset and a flat player, an
+  explosion from the world: 226 cells, the same sum of places and waits on both, both alight together, both out with
+  the same grass burnt). Splitscreen seats share the one burn map. A save made mid-burn (206 of 475 cells still waiting
+  for the front) loads with all 475 burnt and nothing alight: the fire is not saved, as before.
+- **Pictures** (review/grassfire/; `strips.sh <before|after> [variant]`, `pairs.py`): pair_<variant>.png is the old
+  look beside the new at the same camera and times (before the burn, 0.15, 0.5, 1.0, 1.8, 3.0 s after a 1.5-rocket
+  burn). night (vrstart's lawn), sun (vrdestruct's yard by day), day (vrstart with r_fullbright: the blades stay dark
+  there, it is not daylight), hdr (vr_flat_hdr_force 1), stereo (the mock headset), gles (-glescompat), torch
+  (vr_burnfx_scene grass: a held torch). beside_moss.png: the moss burning beside the grass.
+  - *Is it better?* By day and at night: yes, clearly. It spreads, the blades are lit on their edges over dark char,
+    and the embers stay; the old look was every blade a flat orange leaf for 1.8 s then gone. -glescompat draws the
+    same (0.03% of the strip's pixels differ by more than 8/255 from the desktop path's).
+  - *Where it is not better:* with a held torch the torch's own light on the blades beside it is as bright and as
+    orange as the fire, so in pair_torch.png old and new look alike while the torch is there; only the dark char behind
+    it and the embers tell. Not solved. HDR: the screenshot differs from SDR's in 2% of its pixels and looks the same
+    to me; how the glow sits over paper white on an HDR screen was not looked at (no HDR screen here). Stereo: the mock
+    headset's view from that spot holds only the lawn's near edge, so the strip shows little. There are still no
+    flames over the blades: the fire is light on the blades plus burnfx's smoke and embers, as the moss.
+  - *Beside the moss:* the moss glows along the whole strand and chars from its tip; the grass now has more going on
+    (spread, edges, embers) than the moss. If he wants them alike, the moss could take the same edge glow and embers.
+- **Cost** (RTX 4090, ThinLTO exes of both looks, ABBA, real-time frames, `bench.sh`; a 5.5-rocket burn on vrdestruct's
+  lawn, 6,786 cells; the profile's grass row, ms a frame, lawn alone -> burning; two runs each, so medians of two).
+  The runs had the exclusive slot (no other test game ran); other workers' compiles may have run: the first old
+  stereo run was disturbed (3.1 ms frames).
+  - Flat at 72 fps: GPU old 0.079 -> 0.113, new 0.082 -> 0.080; CPU old 0.186 -> 0.239, new 0.191 -> 0.285 (one new
+    run 0.337 with a 2.9 ms frame, the other 0.233). The whole frame's GPU 0.75 to 0.82 in all eight reports.
+  - Mock headset (both eyes, about 700 fps): GPU old 0.076 -> 0.079, new 0.080 -> 0.086; CPU within the runs' spread
+    (0.11 to 0.19, the first old run disturbed). The whole frame's GPU 1.10 to 1.32 everywhere.
+  - So a field burning costs under 0.01 ms of GPU in stereo over the lawn alone, and 0.05 to 0.1 ms of CPU flat
+    (nothing measurable on the mock headset), old or new. The tile uploads are as before (a burning chunk's 4 KB a frame), for 3.2 s plus the spread instead of 1.8 s.
+  - Not measured: the Quest 3.
+- **Tests:** vr_grass_burn_test gained four checks (every burnt cell alight; the front goes out from the middle: inner
+  third 0.19 s, outer third 0.64 s; halfway some wait and some burn with the burn whole; out after the last wait plus
+  the fire's time; the same blast again the same cell by cell). `vr_grass_fire_info` (Debug > Grass: Fire Info): what
+  explosions set alight this map. `mp_grassfire` (mp_test.py).
+- **On the merged tree (origin/next c4b5ac2709):** vr_grass_burn_test 25/0, vr_burnfx_test 20/0 (VR, flat and -glescompat),
+  vr_moss_test 38/0, vr_amb_webs_test 36/0, vr_savefx_test 11/0, vr_grass_test 95/0, mp_grassfire 10/0, tunables_test
+  20/3/15, relcheck passed. mp_slide_grass 8/1 once while relcheck was compiling beside it (the slid path crushed 6 of
+  13 points, 7 wanted), 9/0 run alone. Not run: the full suites, the Quest 3 (quest.lock was held).
+
+## rigcopy: the Rig Studio's Copy Pose window; a copy between humanoids fitted by eye (branch agent/rigcopy, 2026-12-13)
+
+brief_rigposes.md s2, his examples: the Ready pose from axe to hammer on one humanoid; one Ready pose to all one-handed
+melee classes; a pose from one humanoid to another; a whole class, the same pose to all humanoids, only an arm / the
+torso / the off hand, a strike with its times, mirrored. The reference is RIGSTUDIO.md "Copy Pose"; here what was
+decided and measured.
+
+- **One window** (`vr_rigstudio_copy.cpp`; Window > Copy Pose, Copy Pose... in Pose Studio Data): From (what is on
+  screen) -> To (a humanoids x classes grid from `agpose::classOrder`, quick picks All one-handed melee and This class
+  on every humanoid), What (this pose / this key / every pose of the class; parts: right arm, left arm and off hand,
+  torso, strike times, IK stretch; mirrored for Fists, Two Guns, Two Melee), Preview (the source and the targets side
+  by side as the Compare grid stands them, held in the key copied, a table of what is left off), Apply = one undo step
+  (`pushSetUndo`), Discard. Ctrl+C / Ctrl+V on the key on screen (Pose Keys tool).
+- **His keys are never overwritten unasked; "his" = his config only** (the coordinator's call after the first
+  report: with every shipped row counted as his, his own example, the Ready pose to all one-handed melee, skipped
+  nearly every target). `agpose::tuned(code)`: a key archived in `vr_agrunt_poses` that is not the shipped row of that
+  very code (changed in his config, not shipped yet). Such cells are amber; their keys are kept and counted unless
+  Replace the keys I tuned is ticked. A shipped row of the target's own (`agpose::shippedOwn`) gets a small dot in the
+  cell's corner and is replaced on Apply (the one undo step brings it back). Beside Apply the window says it before:
+  "Changes 14 keys, keeps 2 you tuned" (`copyCount`, the same count the job makes). While a preview is up the cells
+  show what the keys were when it started (the preview's own keys are in the cvar then, and would all read as his).
+  Nothing is written before Apply (or a paste); a preview's keys are put back by Discard, closing the window or the
+  studio, a map change (`copyClose`).
+- **The row in view.** The stand-ins stand 46 units apart beside the subject; from the studio's usual view only the
+  nearest two were on screen, one of them behind the window. While they stand the camera frames the whole row from the
+  front in the free part of the screen (`copyFrameRow`: right of the window, left of the side panels), their labels
+  are kept to their place in the row on a dark backing, and his view is put back when they go. The window opens at
+  the left, 640 x 800, opaque: all 15 class columns, the Preview / Apply row, the preview's text and table in sight.
+  Pictures at 1920x1080: `scratch/rigcopy_full_same.png` (Axe Ready to the Sword, the grunt) and
+  `scratch/rigcopy_full_kinds.png` (the rifle's Aim to the five other humanoids).
+- **Same humanoid: the numbers.** Sword / Axe / Hammer Ready is the whole pose since rigsplit, so example 1 and 2 are
+  the same drawn hand and blade. (The grunt holds no hammer in one hand: his column has no Hammer cell; the knights do.)
+- **Between humanoids: by eye, measured on the humanoids themselves** (`copyEyeMeasure`). The key is a change laid on
+  QC's procedural pose, which differs per body, so no formula on the numbers alone keeps the look. The source and the
+  targets are spawned beside the subject (`qolStandIns`: the Compare grid's row made of a list; they go as that grid's
+  do), each key held and settled (24 frames, an easing second grip up to 96), and the target's key corrected from the
+  drawn result, at most 4 rounds: the weapon's turn = the source's drawn turn (model space); the hand's place = the
+  source's drawn hand carried by `copyCarried` (between the shoulders by shoulder width, beyond and forward / up by
+  arm length, measured on the solved arms without their IK stretch); elbows' poles, torso, grip offset, Off Hand, times
+  as numbers. The correction is fed by the drawn hand less what the limits did (reach, the body's push: Auto-Fix's
+  vectors), so a place the target's body cannot take does not wind the key up (the cause of "very weird values" a
+  drag against a limit makes); at the end the key is moved to where the hand is drawn (kept only if the drawn hand
+  stays within 0.5 units). The best key seen is kept if a later round is worse. The engine lays more than the key on a
+  goal (AD's knights: the arm retarget moves the hold; a pushed hand is not rigid with its weapon), which is why the
+  first, direct solve from the targets did not converge and the drawn feedback does.
+- **Not by eye:** Pickup and the Dazzle Shield (numbers: their places are the floor's, the shield's); an off hand on the
+  gun (it follows the gun; its grip offset copied as it is); a hand whose goal differs between the two (one free, one
+  on the gun); the Pickup's legs key (not copied at all).
+- **Measured** (`vr_rigstudio_copy measure <classes>`: every pose of the class copied from each of the 6 humanoids to
+  the 5 others, each result held and measured as drawn against the source's weapon turn and carried hand place; the
+  same for the old fit, `fitKey`'s scale as Copy to the other kind uses; nothing kept). All 30 humanoid pairs:
+
+  | class | keys | by eye: weapon angle mean (most) | hand mean (most) | old fit: weapon angle mean (most) | hand mean (most) |
+  |---|---|---|---|---|---|
+  | Rifle | 270 | 0.29 (15.4) deg | 0.58 (5.5) units | 11.64 (87.5) deg | 5.65 (17.7) units |
+  | Sword | 655 | 0.48 (21.8) deg | 0.40 (7.5) units | 0.66 (20.6) deg | 3.86 (14.3) units |
+  | Fists | 540 | - | 0.62 (5.6) units | - | 2.74 (9.3) units |
+  | all | 1465 | 0.27 (21.8) deg | 0.51 (7.5) units | 2.44 (87.5) deg | 3.78 (17.7) units |
+
+  (One run of `vr_rigstudio_copy measure 1 23 0` on the final code, after the turn fix below and the review's changes:
+  `scratch/rigcopy_measure2.log`. The first report's table was from before the turn fix: its "most" angles were 24.5
+  and 27.8 degrees.)
+
+  The test's one key (the grunt's rifle aimed, to the five others): by eye the weapon within 0.06 degrees, the hand 0.06
+  to 1.3 units (the death knight 4.8: his chest is where the grunt's hand would be); the old fit 0.8 to 7.1 degrees and
+  7.1 to 11.5 units. The keys farthest off by eye (the "most" column) are a wrist at its limit: the turn was fed by
+  the drawn weapon and wound up (24 to 28 degrees then); it is now fed by the goal's own turn, which leaves what the
+  wrist cannot do (15 and 22 degrees at most, on a mean of 0.3 and 0.5). A first
+  `measure` of three classes never ended: a key that never stands still (the run's bob) was put back to its best key
+  again and again; that step now happens once.
+- **The old Copy to the other kind** (`agpose::copyKind`, the VR Pose Studio's button) is untouched: whole kind, the
+  old fit. `agpose::fitted` exposes that fit (the by-eye copy's start, the measure's baseline).
+- **Tests:** `vr_rigstudio_test_copy` 24/0 (Debug > Tests > Rig Studio: Copy Pose Test): Ready from Axe to Sword on the grunt (he
+  holds no hammer in one hand), one undo step, undone; to all one-handed melee; one copy to a target with a config key
+  (the Sword's: kept) and one with only a shipped pose (replaced, Replace not ticked), the count beside Apply before
+  (changes 1, keeps 1), one undo restoring both; Replace overwrites the config key; the row of a preview all on
+  screen, his view back after Discard;
+  only the torso; a strike with its in-between key; mirrored fists; Ctrl+C / Ctrl+V; the rifle's Aim to five humanoids by
+  eye, measured, against the old fit; Discard = the text as before; Apply one undo step; no stand-in left. Your keys
+  are put back at its end. Also on the tree merged with origin/next 32e6f8ae60: rigstudio_qol 27/0, rigstudio_grid 13/0,
+  rigstudio_autofix 17/0, rigstudio_classes 90/0; the pose parity source check (the build). The window as it stands
+  with a preview: the two 1920x1080 pictures named above (the game's window resized by `vid_unlock; vid_width 1920;
+  vid_height 1080; vid_restart` at the start of the run's script; `scratch/rigcopy_shot2.sh`).
+  run_baseline --targeted: see the report (its first call failed on the tree's path; run again by name).
+- **Open / his call.**
+  1. No VR Pose Studio page (POSE_PARITY.md n/a rows, "open work"); the VR button Copy to the other kind still uses
+     the old fit.
+  2. (Settled: config only, see above.) A key of his that has shipped and that he then leaves alone is no longer
+     "his": a copy replaces it like any shipped pose (the dot, the count beside Apply, one undo step).
+  3. Mirrored copies the numbers swapped; on a class whose procedural pose is not symmetric (the fists' guard leads
+     with one hand) it is a draft, not a mirror image.
+  4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
+     units out); a chest depth in the carry would need a measure the rigs do not give yet.
+  5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).

@@ -11492,6 +11492,10 @@ QVR_CYCLE(vr_coop_markers_icons,
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
 QVR_SLIDER_BYNAME(bgmvolume, "Music Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The music's volume.")
+QVR_TOGGLE_BYNAME(snd_muteonfocusloss,
+                  "Mute Sound When Not Focused",
+                  "On (the default): the game falls silent while another program's window has the focus. Off: its "
+                  "sounds and music play on behind the other window. In VR the sound always plays on.")
 
 // vr_menu_settings.inc: pageVrsScaling
 QVR_SLIDER(vr_render_scale,
@@ -17031,11 +17035,14 @@ QVR_TOGGLE(vr_debug_walkmove,
 QVR_CYCLE(vr_debug_sound_log,
           "Log Sounds",
           "Prints each sound the server starts: its entity, channel, sample and volume, and a dropped one's reason "
-          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
-          "a report of a weapon or a monster that makes no sound.",
+          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. Heard "
+          "Too: also each sound this game starts at your ears, its own included (grass, fires, footsteps), with its "
+          "place and loudness. For a report of a weapon or a monster that makes no sound, or of a sound that should "
+          "not be there.",
           {0.f, "Off"},
           {1.f, "All"},
-          {2.f, "Not Yours"})
+          {2.f, "Not Yours"},
+          {3.f, "Heard Too"})
 QVR_CYCLE(vr_debug_headvel,
           "Headbutt Lunge",
           "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "
