@@ -462,6 +462,15 @@ void agRow(float k) // VR_AM_Row (filled: at once)
     const AgV sc = AGV(vr_am_fit_scale), sh = AGV(vr_am_fit_shift);
     return {l.x * sc.x + sh.x, l.y * sc.y + sh.y, l.z * sc.z + sh.z};
 }
+// The chest's anchor as the engine's pose last read it off the model's frame (the humanoid's own axes), for a swing's
+// kept ends (agSwingEnds, agSwingSend: a hand rides the anchor's move by its weight, vr_agp_wr).
+struct AgSwingAnchor
+{
+    AgV  at{0.f, 0.f, 0.f};
+    bool set{false}; // (cleared before a pose: QuakeC's own pose does not set it)
+};
+AgSwingAnchor agSwingAnchor; // seat-shared: the server's pose (its VM: the main thread)
+
 void agBody(edict_t* g) // VR_AGP_Body
 {
     agMakeVectors({0.f, g->v.angles[1], 0.f});
@@ -2286,6 +2295,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     }
     agBody(g);
     const AgV handL    = agToLocal(hand - agOrigin(g));
+    agSwingAnchor      = AgSwingAnchor{handL, true}; // (the kept ends ride it: agSwingSend)
     AG(vr_agp_flags)   = 0.f;
     AG(vr_agp_gunpose) = 0.f;
     AG(vr_agpar_mw)    = 0.f;
@@ -2700,33 +2710,54 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
 // the key's, as posed. A swing begun from another pose than its stance (a chained swing: the stance's weapon stood
 // 100 degrees from the last swing's end, taken in one frame) starts from the weapon as it was last sent.
 // Everything after the send reads this one weapon: the clients' arms, the hit, the parry, the trail, the Rig Studio.
+struct AgSwingKept // a stretch's two keys' poses as made when the swing entered it (agSwingEnds)
+{
+    int               ent{0}, prop{0};
+    float             weapon{0.f}, actAt{0.f}, ta{0.f}, tb{0.f}, yaw{0.f}, madeAt{0.f};
+    unsigned          serial{0};
+    agpose::SwingPose a, b;                  // (from its origin, the world's axes, at yaw `yaw`)
+    AgV               anchor{0.f, 0.f, 0.f}; // the chest's anchor then, and how far each end's hand rides it
+    float             wa{1.f}, wb{1.f};
+};
 struct AgSwingMem // an armed humanoid's weapon as last sent, and where its act began from
 {
+    AgSwingKept       kept;
     int               ent{0};
     float             lastAt{-1e9f};   // the time of its last pose
     float             lastActAt{-1.f}; // that pose's act's start (-1: in none)
     agpose::SwingPose last;            // (from its origin, the world's axes)
+    float             lastYaw{0.f};    // (the humanoid's yaw at that pose)
     bool              hasStart{false};
-    float             startActAt{0.f};
+    float             startActAt{0.f}, startYaw{0.f};
     agpose::SwingPose start;
 };
 struct AgSwingRun
 {
-    bool               dry{false}; // a dry run: the send keeps the weapon here and writes nothing
+    bool               dry{false};  // a dry run: the send keeps the weapon here and writes nothing
+    bool               kept{false}; // this pose's humanoid and weapons are in `keep` (agSwingDryAt)
     bool               got{false};
     float              dryAt{0.f}; // the dry run's time into the act
     agpose::SwingPose  shot;
-    bool               have{false}; // this pose: between two keys' poses
+    float              shotW{1.f};  // (the dry run's hand's weight on the anchor)
+    bool               ride{false}; // this pose's a and b are kept ones: moved by the anchor's move since (agSwingSend)
+    bool               check{false};
+    AgV                rideFrom{0.f, 0.f, 0.f};
+    float              rideA{1.f}, rideB{1.f};
+    agpose::SwingPose  madeA, madeB; // (vr_swingpath_cache 2: the two as made this frame)
+    bool               have{false};  // this pose: between two keys' poses
     int                ent{0};
-    agpose::SwingPose  a, b; // the two keys' poses (the share is read between them)
-    agpose::SwingPose  from; // where the way starts (a, or the weapon as the act began)
+    agpose::SwingPose  a, b;         // the two keys' poses (the share is read between them)
+    agpose::SwingPose  from;         // where the way starts (a, or the weapon as the act began)
+    bool               first{false}; // (the act's first stretch: from its start to its first key)
     za::Vector<za::U8> keep[3];
     AgSwingMem         mem[64];
 };
 AgSwingRun agSwingRun; // seat-shared: the server's pose (its VM: the main thread)
 
-// (off: in play the act's first frame was still the stance's weapon, so the weapon flicked there and back; ROUND28 "swings")
-constexpr bool  agSwingFromLast = false; // a new act starts from the weapon as last sent
+// A new act starts from the weapon as it was last sent (ROUND28 "swings3"): the act's own start (its stance as the
+// act poses it) stands up to 100 degrees from the weapon a chained swing left, and was taken in one frame.
+constexpr bool  agSwingFromLast = true;
+constexpr float agSwingStartIn  = 0.03f; // s into its act: a pose this early with no ends made holds the last weapon
 constexpr float agSwingReach    = 30.f; // a point this far along the weapon: its turn's weight beside its hand's travel
 
 [[nodiscard]] agpose::SwingPose agSwingNow(edict_t* g, edict_t* p)
@@ -2744,12 +2775,18 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
     edict_t*     pL      = AFE(g, vr_ag_prop2);
     edict_t*     ents[3] = {g, p, agHas(pL) ? pL : nullptr};
     const size_t size    = static_cast<size_t>(qcvm->edict_size) - offsetof(edict_t, v);
-    for (int i = 0; i < 3; i++)
+    if (!r.kept || agpose::swingCache().mode == 3)
     {
-        if (ents[i])
+        // (once a pose: every dry run puts the three back as they were kept, so the next one starts from the same;
+        // vr_swingpath_cache 3: before every dry run, as it was, for the cost's comparison)
+        r.kept = true;
+        for (int i = 0; i < 3; i++)
         {
-            r.keep[i].resize(size);
-            memcpy(r.keep[i].data(), &ents[i]->v, size);
+            if (ents[i])
+            {
+                r.keep[i].resize(size);
+                memcpy(r.keep[i].data(), &ents[i]->v, size);
+            }
         }
     }
     AF(g, vr_ag_act_at)   = agTime() - s;
@@ -2924,14 +2961,94 @@ void agSwingFitKey(edict_t* g, edict_t* p, float s, const agpose::SwingPose& wan
     fit.fitted++;
 }
 
+// `s` turned about the up axis by `deg` (the humanoid's yaw since the pose was kept).
+[[nodiscard]] agpose::SwingPose agSwingYawed(const agpose::SwingPose& s, float deg)
+{
+    const float rad = deg * (3.14159265f / 180.f), c = za::cos(rad), n = za::sin(rad);
+    const auto  turn = [&](const glm::vec3& v) { return glm::vec3{v.x * c - v.y * n, v.x * n + v.y * c, v.z}; };
+    return agpose::SwingPose{turn(s.pos), turn(s.fw), turn(s.up)};
+}
+
+// The stretch's two keys' poses, at times `ta` and `tb` of the act, into agSwingRun.a and .b. Made once as the swing
+// enters the stretch and kept: a pose at a fixed time of the act changes over the stretch only by the humanoid's yaw
+// and by its chest's anchor moving with its frames (measured: vr_swingpath_cache 2), so later frames turn the kept
+// ones by the yaw since and (agSwingSend, the anchor known by then) move each hand by the anchor's move. They are made
+// again after agpose::SwingCache::keepFor seconds, which bounds what else moved them (the player's place and blade:
+// the turn to him, a parry's meet). The Rig Studio's subject (`held`: its keys move under it) has them made every
+// frame, and so has a humanoid QuakeC poses itself (no anchor read).
+[[nodiscard]] bool agSwingEnds(edict_t* g, edict_t* p, AgSwingMem& m, float ta, float tb, bool held)
+{
+    AgSwingRun&         r   = agSwingRun;
+    agpose::SwingCache& sc  = agpose::swingCache();
+    AgSwingKept&        k   = m.kept;
+    const int           ent = NUM_FOR_EDICT(g), prop = NUM_FOR_EDICT(p);
+    const float         yaw = g->v.angles[1], now = agTime();
+    const unsigned      ser  = agpose::keysSerial();
+    const bool          same = sc.mode != 0 && !held && !rigstudio::active() && k.ent == ent && k.prop == prop &&
+                               k.weapon == p->v.weapon && k.actAt == AF(g, vr_ag_act_at) && k.ta == ta && k.tb == tb &&
+                               k.serial == ser && now >= k.madeAt && now - k.madeAt < sc.keepFor;
+    r.ride                   = false;
+    r.check                  = false;
+    if (same)
+    {
+        // (the same yaw: the kept poses themselves, to the bit)
+        r.a        = yaw == k.yaw ? k.a : agSwingYawed(k.a, yaw - k.yaw);
+        r.b        = yaw == k.yaw ? k.b : agSwingYawed(k.b, yaw - k.yaw);
+        r.ride     = true;
+        r.rideFrom = k.anchor;
+        r.rideA    = k.wa;
+        r.rideB    = k.wb;
+        if (sc.mode == 1)
+        {
+            sc.kept++;
+            return true;
+        }
+    }
+    agSwingAnchor.set = false;
+    agpose::SwingPose a, b;
+    if (!agSwingDryAt(g, p, ta, a))
+    {
+        k.ent = 0;
+        return false;
+    }
+    const float wa = r.shotW;
+    if (!agSwingDryAt(g, p, tb, b))
+    {
+        k.ent = 0;
+        return false;
+    }
+    sc.made++;
+    if (same)
+    {
+        // (mode 2: the kept ones are used, as the game does, and compared in agSwingSend with the two just made)
+        r.check = true;
+        r.madeA = a;
+        r.madeB = b;
+        return true;
+    }
+    k = AgSwingKept{ent, prop, p->v.weapon, AF(g, vr_ag_act_at), ta, tb, yaw, now, ser, a, b, agSwingAnchor.at, wa, r.shotW};
+    k.ent = agSwingAnchor.set ? ent : 0; // (posed by QuakeC: not kept)
+    r.a   = a;
+    r.b   = b;
+    return true;
+}
+
+// Whether humanoid `g`'s weapon `p` is in a swing that goes the straight way (not the chainsaw's, not while it is
+// tugged, down, picking up, or the toolgun's ghost; not with the old blend asked).
+[[nodiscard]] bool agSwingStraight(edict_t* g, edict_t* p)
+{
+    return !agpose::swingOld() && agHas(g) && agHas(p) && AF(g, vr_ag_act) == agSwing && g->v.health > 0 &&
+           !(AF(g, vr_ag_took_at) > 0) && !agHas(AFE(g, vr_ag_tug_pl)) && AF(g, vr_knockdown) == 0.f &&
+           agClass(p->v.weapon) == VR_AG_CLASS_MELEE && p->v.weapon != WID_CHAINSAW && AG(vr_agp_quiet) == 0.f;
+}
+
 // Before the pose: a swing between two keys: their two poses made (agSwingRun.have).
 void agSwingPrepare(edict_t* g, edict_t* p)
 {
     AgSwingRun& r = agSwingRun;
     r.have        = false;
-    if (agpose::swingOld() || !agHas(g) || !agHas(p) || AF(g, vr_ag_act) != agSwing || g->v.health <= 0 ||
-        AF(g, vr_ag_took_at) > 0 || agHas(AFE(g, vr_ag_tug_pl)) || AF(g, vr_knockdown) != 0.f ||
-        agClass(p->v.weapon) != VR_AG_CLASS_MELEE || p->v.weapon == WID_CHAINSAW || AG(vr_agp_quiet) != 0.f)
+    r.kept        = false;
+    if (!agSwingStraight(g, p))
     {
         return;
     }
@@ -2940,22 +3057,16 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     const float actAt = AF(g, vr_ag_act_at);
     const float now   = agTime();
     float       s     = now - actAt;
+    bool        held  = false;
     {
         // (the Rig Studio's strike timeline holds it: its time. The pose sets the act's clock from it, so here that
         // clock is still the frame before's, a frame ahead: the stretch after a key was taken a frame early)
         const glm::vec3 hold = rigstudio::strikeQuery(ent);
         if (hold.z != 0.f)
         {
-            s = hold.y;
+            s    = hold.y;
+            held = true;
         }
-    }
-    if (m.ent == ent && (actAt - m.lastActAt > 0.05f || m.lastActAt - actAt > 0.05f) && now - m.lastAt >= 0.f &&
-        now - m.lastAt < 0.1f && s < 0.1f)
-    {
-        // (a new act: from the weapon as it was last sent)
-        m.hasStart   = true;
-        m.startActAt = actAt;
-        m.start      = m.last;
     }
     agTimes(g);
     agpose::ActTimes at;
@@ -2965,7 +3076,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     at.t[2]         = AG(vr_agp_th);
     at.t[3]         = AG(vr_agp_tr);
     const float len = at.length();
-    if (!(s >= 0.f) || !(s < len)) // (its first frame too: a new act starts from the weapon as it was)
+    if (!(s >= 0.f) || !(s < len))
     {
         return;
     }
@@ -3005,13 +3116,14 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     {
         return;
     }
-    if (!agSwingDryAt(g, p, ta, r.a) || !agSwingDryAt(g, p, tb, r.b))
+    if (!agSwingEnds(g, p, m, ta, tb, held))
     {
         return;
     }
-    r.from = ta <= 0.f && m.ent == ent && m.hasStart && m.startActAt == actAt && agSwingFromLast ? m.start : r.a;
-    r.have = true;
-    r.ent  = ent;
+    r.first = ta <= 0.f && !held;
+    r.from  = r.a;
+    r.have  = true;
+    r.ent   = ent;
 }
 
 // Where the pose is sent. True: a dry run (kept, nothing to write).
@@ -3027,7 +3139,8 @@ bool agSwingSend(edict_t* g, edict_t* p)
         r.got = agHas(p);
         if (r.got)
         {
-            r.shot = agSwingNow(g, p);
+            r.shot  = agSwingNow(g, p);
+            r.shotW = AG(vr_agp_wr);
         }
         return true;
     }
@@ -3038,11 +3151,80 @@ bool agSwingSend(edict_t* g, edict_t* p)
     }
     const int         ent = NUM_FOR_EDICT(g);
     agpose::SwingPose now = agSwingNow(g, p);
-    if (r.have && r.ent == ent)
+    AgSwingMem&       m   = r.mem[ent & 63];
+    if (m.ent != ent)
     {
-        const float             u  = agpose::swingShare(r.a, r.b, now, agSwingReach);
-        const agpose::SwingPose to = agpose::swingAt(r.from, r.b, u);
+        m     = AgSwingMem{};
+        m.ent = ent;
+    }
+    const float time = agTime(), yaw = g->v.angles[1];
+    const float actAt = AF(g, vr_ag_act) != 0.f ? AF(g, vr_ag_act_at) : -1.f;
+    // (a new act: it starts from the weapon as it was last sent. Seen here, not before the pose: an act can begin
+    // inside the pose, after the ends would have been made, and that frame's pose was the act's own start: the
+    // weapon flicked there for a frame. Not the Rig Studio's subject: its playhead shows the act as posed.)
+    const bool swing = agSwingFromLast && agSwingStraight(g, p) && rigstudio::strikeQuery(ent).z == 0.f;
+    if (swing && (actAt - m.lastActAt > 1e-4f || m.lastActAt - actAt > 1e-4f) && time - m.lastAt > 0.f &&
+        time - m.lastAt < 0.1f && time - actAt < 0.1f)
+    {
+        m.hasStart   = true;
+        m.startActAt = actAt;
+        m.startYaw   = m.lastYaw;
+        m.start      = m.last;
+    }
+    const bool fromLast = swing && m.hasStart && m.startActAt == actAt;
+    const bool ends     = r.have && r.ent == ent;
+    if (agpose::swingCache().mode == 9 && swing && time - actAt < 0.06f)
+    {
+        float e[6] = {};
+        agSwingDiff(m.last, now, e);
+        Con_Printf("SWB|%.4f|%d|s %.4f|ends %d first %d fromLast %d|the pose from the last weapon: hand %.2f turn %.1f\n",
+                   static_cast<double>(time),
+                   ent,
+                   static_cast<double>(time - actAt),
+                   ends ? 1 : 0,
+                   r.first ? 1 : 0,
+                   fromLast ? 1 : 0,
+                   static_cast<double>(glm::length(glm::vec3{e[0], e[1], e[2]})),
+                   static_cast<double>(glm::length(glm::vec3{e[3], e[4], e[5]})));
+    }
+    if (ends || (fromLast && time - actAt <= agSwingStartIn))
+    {
         agBody(g);
+        agpose::SwingPose to = now;
+        if (ends)
+        {
+            if (r.ride && agSwingAnchor.set)
+            {
+                // (kept ends: each hand rides the chest's anchor, moved with the body's frames since they were made)
+                const AgV d = agSwingAnchor.at - r.rideFrom;
+                if (!agZero(d))
+                {
+                    r.a.pos += agGlm(agToWorld(d * r.rideA));
+                    r.b.pos += agGlm(agToWorld(d * r.rideB));
+                }
+            }
+            if (r.check)
+            {
+                agpose::SwingCache& sc = agpose::swingCache();
+                float               e[6];
+                for (int i = 0; i < 2; i++)
+                {
+                    agSwingDiff(i == 0 ? r.a : r.b, i == 0 ? r.madeA : r.madeB, e);
+                    sc.maxPos  = za::max(sc.maxPos, glm::length(glm::vec3{e[0], e[1], e[2]}));
+                    sc.maxTurn = za::max(sc.maxTurn, glm::length(glm::vec3{e[3], e[4], e[5]}));
+                }
+                sc.checks++;
+            }
+            // (the act's first stretch: from the weapon the act began with, turned with the humanoid since, to the
+            // first key, as far as the act's own blend has come from its start to that key: the key is met on time)
+            r.from        = r.first && fromLast ? agSwingYawed(m.start, yaw - m.startYaw) : r.a;
+            const float u = agpose::swingShare(r.a, r.b, now, agSwingReach);
+            to            = agpose::swingAt(r.from, r.b, u);
+        }
+        else
+        {
+            to = agSwingYawed(m.start, yaw - m.startYaw); // (the act began inside this pose: the weapon stays a frame)
+        }
         AGSET(vr_agp_v, AGV(vr_agp_v) + agToLocal(agV(to.pos - now.pos)));
         AGSET(vr_agp_fw, agV(to.fw));
         AGSET(vr_agp_up, agV(to.up));
@@ -3055,17 +3237,79 @@ bool agSwingSend(edict_t* g, edict_t* p)
         agSetOrigin(p, agOrigin(g) + agV(to.pos));
         now = to;
     }
-    r.have        = false;
-    AgSwingMem& m = r.mem[ent & 63];
-    if (m.ent != ent)
-    {
-        m     = AgSwingMem{};
-        m.ent = ent;
-    }
+    r.have      = false;
     m.last      = now;
-    m.lastAt    = agTime();
-    m.lastActAt = AF(g, vr_ag_act) != 0.f ? AF(g, vr_ag_act_at) : -1.f;
+    m.lastAt    = time;
+    m.lastYaw   = yaw;
+    m.lastActAt = actAt;
     return false;
+}
+
+// vr_swingpath_cost's meter: one pose of the builtin, begun at `t0`, its two ends made by `t1`, done at `t2` (seconds).
+// A server frame's poses are summed and closed by the next frame's first pose.
+void agSwingCostNote(edict_t* g, edict_t* p, double t0, double t1, double t2)
+{
+    agpose::SwingCost& c = agpose::swingCost();
+    if (const float now = agTime(); now != c.lastTime)
+    {
+        if (c.lastTime >= 0.f && c.frameN > 0)
+        {
+            c.frames++;
+            c.n += c.frameN;
+            c.swings += c.frameSwings;
+            c.pose += c.framePose;
+            c.ends += c.frameEnds;
+            c.most = za::max(c.most, c.frameSwings);
+            if (c.frameSwings == c.want)
+            {
+                c.fullFrames++;
+                c.fullPose += c.framePose;
+                c.fullEnds += c.frameEnds;
+            }
+            if (--c.left <= 0)
+            {
+                const double f = 1000. / za::max(1, c.frames), ff = 1000. / za::max(1, c.fullFrames);
+                Con_Printf(
+                    "swingcost: old %d cache %d: %d frames, %.1f poses a frame, %.2f inside a swing (most %d); the "
+                    "pose builtin %.4f ms a frame, of it the two ends %.4f ms (%.2f us a swinging humanoid)\n",
+                    agpose::swingOld() ? 1 : 0,
+                    agpose::swingCache().mode,
+                    c.frames,
+                    static_cast<double>(c.n) / za::max(1, c.frames),
+                    static_cast<double>(c.swings) / za::max(1, c.frames),
+                    c.most,
+                    c.pose * f,
+                    c.ends * f,
+                    c.ends * 1e6 / za::max(1, c.swings));
+                Con_Printf(
+                    "swingcost: old %d cache %d: frames with %d inside a swing: %d: the pose builtin %.4f ms a frame, "
+                    "of it the two ends %.4f ms\n",
+                    agpose::swingOld() ? 1 : 0,
+                    agpose::swingCache().mode,
+                    c.want,
+                    c.fullFrames,
+                    c.fullPose * ff,
+                    c.fullEnds * ff);
+                Con_Printf("swingcost: done\n");
+                c.left = 0;
+            }
+        }
+        c.lastTime = now;
+        c.frameN = c.frameSwings = 0;
+        c.framePose = c.frameEnds = 0.;
+        if (c.left <= 0)
+        {
+            return;
+        }
+    }
+    c.frameN++;
+    c.framePose += t2 - t0;
+    c.frameEnds += t1 - t0;
+    if (agHas(g) && agHas(p) && AF(g, vr_ag_act) == agSwing && g->v.health > 0 &&
+        agClass(p->v.weapon) == VR_AG_CLASS_MELEE && p->v.weapon != WID_CHAINSAW)
+    {
+        c.frameSwings++;
+    }
 }
 
 // The answer recorded (agposecache: vr_agposerec.hpp; vr_agrunt_test 282), with where the pose came from.
@@ -3102,11 +3346,19 @@ void PF_agpose()
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
+    const bool   timed = agpose::swingCost().left > 0 && agpBound() && !agSwingRun.dry; // (vr_swingpath_cost)
+    const double t0    = timed ? Sys_DoubleTime() : 0.;
     if (agpBound() && !agSwingRun.dry)
     {
         agSwingPrepare(g, p); // (a swing between two keys: their poses, for the weapon's straight way: agSwingSend)
     }
+    const double t1     = timed ? Sys_DoubleTime() : 0.;
+    agSwingAnchor.set   = false;
     G_FLOAT(OFS_RETURN) = agpBound() && agPose(g, p) ? 1.f : 0.f;
+    if (timed)
+    {
+        agSwingCostNote(g, p, t0, t1, Sys_DoubleTime());
+    }
     if (agposerec::on())
     {
         agposeRecord(g, p);

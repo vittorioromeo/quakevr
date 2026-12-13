@@ -556,6 +556,45 @@ void init()
         }
         Con_Printf("vr_swingpath_old %d\n", agpose::swingOld() ? 1 : 0);
     });
+    // vr_swingpath_cost [frames] [n]: what the straight way costs the server: the pose builtin's time a server frame
+    // and, of it, the two ends' (the two keys' poses made for each humanoid inside a swing), over `frames` server
+    // frames (720), the frames with exactly `n` (16) inside a swing apart. Prints `swingcost: ...` lines, the last
+    // `swingcost: done`. Scene swingcost_16; with vr_swingpath_old 1 the ends are not made (ROUND28 "swings3").
+    Cmd_AddCommand("vr_swingpath_cost",
+                   []()
+    {
+        agpose::SwingCost& c = agpose::swingCost();
+        c                    = agpose::SwingCost{};
+        c.left               = Cmd_Argc() >= 2 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 720;
+        c.want               = Cmd_Argc() >= 3 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 16;
+        Con_Printf("vr_swingpath_cost: %d server frames, full at %d inside a swing\n", c.left, c.want);
+    });
+    // vr_swingpath_cache [0|1|2] [seconds]: the two ends of a swing's stretch kept (1, the game), made every frame as
+    // before (0), or made every frame and compared with the kept ones (2); `seconds`: how long they are kept before
+    // they are made again (0.165). Prints the counts and the largest difference seen.
+    Cmd_AddCommand("vr_swingpath_cache",
+                   []()
+    {
+        agpose::SwingCache& c = agpose::swingCache();
+        if (Cmd_Argc() >= 2)
+        {
+            c      = agpose::SwingCache{};
+            c.mode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 3);
+            if (Cmd_Argc() >= 3)
+            {
+                c.keepFor = static_cast<float>(Q_atof(Cmd_Argv(2)));
+            }
+        }
+        Con_Printf(
+            "swingcache: mode %d: %d kept, %d made, %d compared: the hand at most %.5f units off, the weapon's "
+            "turn at most %.4f degrees\n",
+            c.mode,
+            c.kept,
+            c.made,
+            c.checks,
+            static_cast<double>(c.maxPos),
+            static_cast<double>(c.maxTurn));
+    });
 }
 
 bool wantsArms()

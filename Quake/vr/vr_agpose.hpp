@@ -345,6 +345,40 @@ struct SwingPose
 // The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
 [[nodiscard]] bool swingOld();
 void               setSwingOld(bool old);
+// What the straight way costs the server (vr_swingpath_cost; ROUND28 "swings3"): while `left` > 0 the server's pose
+// builtin times itself and what it spends on the two ends (PF_agpose, agSwingCostNote), a server frame at a time;
+// the frames with exactly `want` humanoids inside a swing are summed apart. Printed when `left` runs out.
+struct SwingCost
+{
+    int    left{0};  // server frames still to measure (0: off, nothing timed)
+    int    want{16}; // a "full" frame: this many humanoids inside a swing
+    float  lastTime{-1.f};
+    int    frames{0}, fullFrames{0}, most{0};
+    int    frameN{0}, frameSwings{0};
+    double framePose{0.}, frameEnds{0.};
+    int    n{0}, swings{0};
+    double pose{0.}, ends{0.}, fullPose{0.}, fullEnds{0.};
+};
+[[nodiscard]] SwingCost& swingCost();
+// The two ends kept, a trial (ROUND28 "swings3"; not the game's way: `mode` 0, the two made every frame). `mode` 1: a
+// stretch's two keys' poses are made when the swing enters the stretch and kept; the frames after turn them by the
+// humanoid's yaw since and move them with its chest's anchor instead of making them again, until `keepFor` has passed
+// (agSwingEnds, agSwingSend: vr_builtins_agpose.inc). NOT the same weapon: a key's pose at a fixed time of the act also
+// follows the player's place frame by frame (the stance's and the strike's turn to him: up to 3 units of hand and 12
+// degrees over one stretch, measured), so kept ends lag it and step when made again. `mode` 2: made every frame and
+// compared with the kept ones (vr_swingpath_cache prints the largest difference of the hand's place, in units, and
+// of the weapon's turn, in degrees). `mode` 3: as 0 with the humanoid and its weapons copied before every dry run (as
+// it first was; 0 copies them once a pose), for the cost's comparison.
+struct SwingCache
+{
+    int   mode{0};
+    float keepFor{0.165f}; // s: kept ends are made again after this (12 frames at 72 Hz)
+    int   kept{0}, made{0}, checks{0};
+    float maxPos{0.f}, maxTurn{0.f};
+};
+[[nodiscard]] SwingCache& swingCache();
+// Changes whenever the pose keys or the stretches do (kept poses made from them are stale).
+[[nodiscard]] unsigned keysSerial();
 // Add Key at Playhead on the straight way (the Rig Studio; ROUND28 "swings2"): the key added holds the keys' old mix,
 // which is not where the weapon is between two keys now. Asked here, the server's next pose of humanoid `ent` held on
 // that key fits the key's right place and turn so its pose is the weapon as it was last sent (agSwingFitKey,

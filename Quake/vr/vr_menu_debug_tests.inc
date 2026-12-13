@@ -1219,6 +1219,18 @@ za::Vector<Item> pageDebugTests()
                   "with the row below or a restart. ROUND28 swings."),
         command("Enemy Swings: Path as Shipped", "vr_swingpath_old 0")
             .help("vr_swingpath_old 0: between two posed keys the weapon turns the shortest way in one plane."),
+        command("Scene: Many Enemies Swinging at the Air", "vr_scenario swingcost_16")
+            .help("Twenty-eight sword and axe carriers (grunts, knights, death knights) swinging at the air, about "
+                  "half of them at any time, for the rows below. ROUND28 swings3."),
+        command("Enemy Swings: Make the Key Poses Every Frame", "vr_swingpath_cache 0")
+            .help("vr_swingpath_cache 0: the two key poses a swing goes between made every frame as before, for a "
+                  "cost comparison (1, the game: made once a stretch and kept). Not kept."),
+        command("Enemy Swings: Keep the Key Poses", "vr_swingpath_cache 1"),
+        command("Enemy Swings: Measure the Cost", "vr_swingpath_cost 720 16")
+            .help("vr_swingpath_cost 720 16: over ten seconds, what the server spends posing the armed enemies a "
+                  "frame and, of it, what the straight swing path adds (the two keys' poses for each enemy inside a "
+                  "swing); the frames with sixteen swinging apart. The console prints swingcost: lines; compare "
+                  "with Path as Before."),
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "
