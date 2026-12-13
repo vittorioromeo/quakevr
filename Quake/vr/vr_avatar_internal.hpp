@@ -373,6 +373,12 @@ struct Climbing
     // (ropes14) Each foot's place round the rope (ropeFoot) from its hip, eased (vr_rope_leg_smooth); invalid: taken as is.
     za::Array<glm::vec3, 2> ropeFootRel{};
     za::Array<bool, 2>      ropeFootValid{};
+    // (torchrope t2) The hips' way in to the rope (ropeHips), eased as the feet are: `hipsGapRaw` the gap the trunk's
+    // solve last measured (`hipsGapSeen`: this frame), `hipsGap` the eased one it uses; invalid: taken as is.
+    float hipsGapRaw{0.f};
+    float hipsGap{0.f};
+    bool  hipsGapSeen{false};
+    bool  hipsGapValid{false};
 };
 
 extern Climbing climbing;
@@ -517,6 +523,9 @@ void initLeanTest();
 // flatfeel: vr_flatfeel_test's frame (vr_avatar_feeltest.cpp), from pose() on the local body; its command.
 void feelTestFrame(const hands::State& s);
 void initFeelTest();
+// torchrope t2: vr_ropetrunk_test's frame (vr_avatar_ropetest.cpp), from pose() on the local body; its command.
+void ropeTestFrame(const hands::State& s);
+void initRopeTest();
 // bodysink: vr_body_plank_test's frame (vr_avatar_planktest.cpp), from pose() on the local body; its command.
 void plankTestFrame(const Body& b);
 void initPlankTest();

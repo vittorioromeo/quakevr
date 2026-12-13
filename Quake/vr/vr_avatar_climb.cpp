@@ -408,16 +408,22 @@ float ropeHang()
 
 bool ropeHips(const glm::vec3& pelvis, glm::vec3& in)
 {
-    const Climbing& c = climbing;
-    const float     w = ropeHang();
-    glm::vec3       at{0.f};
+    Climbing&   c = climbing;
+    const float w = ropeHang();
+    glm::vec3   at{0.f};
     if (w <= 0.f || climbrope::clientRopeMonkey(c.holdMid, CLIMB_ROPE_NEAR) ||
         !climbrope::clientRopeAt(c.holdMid, CLIMB_ROPE_NEAR, pelvis.z, at))
     {
         return false; // (ropes7: under a monkey traverse's rope the trunk hangs as it is)
     }
     const glm::vec3 dir = safeNormalize(glm::vec3{c.in.x, c.in.y, 0.f}, glm::vec3{0.f});
-    const float gap = glm::dot(glm::vec3{at.x - pelvis.x, at.y - pelvis.y, 0.f}, dir) - CLIMB_ROPE_BELLY * metresToUnits();
+    const float raw = glm::dot(glm::vec3{at.x - pelvis.x, at.y - pelvis.y, 0.f}, dir) - CLIMB_ROPE_BELLY * metresToUnits();
+    // (torchrope t2: hand over hand, the rope at the hips' height moves a unit or two in two frames each time the lower
+    // hand lets it go, and the trunk went with it at once: a unit's snap. The gap measured here is eased by
+    // updateClimbing, once a frame, as the feet round the rope are; the hands are not in it.)
+    c.hipsGapRaw    = za::max(raw, 0.f);
+    c.hipsGapSeen   = true;
+    const float gap = c.hipsGapValid ? c.hipsGap : raw;
     if (gap <= 0.f || dir == glm::vec3{0.f})
     {
         return false;
@@ -441,6 +447,17 @@ void updateClimbing(const Body& b, float dt, bool legs)
     }
     c.weight  = on ? za::min(1.f, c.weight + dt * 5.f) : steppingOut ? c.weight : za::max(0.f, c.weight - dt * 3.f);
     climbHang = c.weight;
+    // (torchrope t2) The hips' way in to the rope, as the trunk's solve measured it this frame (ropeHips), eased like
+    // the feet round the rope (ropes14: within about vr_rope_leg_smooth seconds); not measured this frame: forgotten.
+    if (c.hipsGapSeen)
+    {
+        const float ease = za::clamp(vr_rope_leg_smooth.value, 0.f, 2.f);
+        c.hipsGap        = !c.hipsGapValid || ease <= 0.f
+                               ? c.hipsGapRaw
+                               : c.hipsGap + (c.hipsGapRaw - c.hipsGap) * (1.f - za::exp(-dt * 3.f / ease));
+    }
+    c.hipsGapValid = c.hipsGapSeen;
+    c.hipsGapSeen  = false;
     if (!on && c.weight <= 0.f)
     {
         for (ClimbFoot& f : c.feet)
