@@ -8075,6 +8075,49 @@ solve. Candidates since the reference (2026-10-30), all deliberate head and neck
 spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
 b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
 `scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
+
+## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
+
+His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
+not when held. Reproduced, measured, fixed in the sound file.
+
+- **What plays** (new: Debug > Tests > Log Sounds, "Heard Too" = `vr_debug_sound_log 3`: every sound this game starts
+  at your ears, the client's own included, `heardlog:` lines; with `snd_show 2` for what is playing). At his place
+  (vrstart 612 -986, where his entities file has him let torch 37 go), VR and flat alike:
+  - held: only the torch's own `ambience/fire1.wav` (its CHAN_BODY, 0.5, reach 333 units) and the map's wind.
+  - let go on grass: the landing's knock (`vr/phys/wood_m*.wav`), and in the same frame `vr/burn_loop.wav` starts
+    (burnfx's entity -990208, 0.20, pitch 1.10, reach 625): the grass under the flame catches. At the ear, 50 units off:
+    the loop 40-47 of 255 (flat 68-79) beside fire1's 73-81 falling to 38-42 as the torch dies: the grass's loop is as
+    loud as the torch itself. The torch goes out by itself (`vr/torch_out.wav`, 5.6 s after it was let go:
+    `vr_walltorch_die_time` 6 s x its fire), the loop fades 2 s later. That one sound is the whole difference.
+  - bare floor (e1m1's first room): the knock, fire1, torch_out. No burn loop.
+  - under the lookout's moss (vrstart -1153 -225): as on grass (9 cells' worth told; the floor there has grass; whether
+    a strand of moss was among it was not told apart).
+- **Why it sounded like drops** (`Misc/quakevr/burn_sounds_check.py`, numbers not ears; `--pak` adds id's fire1.wav,
+  read in memory). A drop's "plip" is one decaying tone of 1-5 kHz ringing for several cycles; a fire's crack is a click
+  of all frequencies. The first loop's ticks were made as a sine of 0.9-5.2 kHz with a decay (`tick`: "a burst of noise
+  through a short ring"). Per pop over 700 Hz, the share of its energy within a third of an octave and how alike its
+  wave is three periods on: the old loop 68 % and 0.37, 24 drop-like pops in its 3 s (8 a second, tones 926-4867 Hz);
+  id's fire1.wav 37 % and 0.12, none. Played softly (a tuft's fire: level 0.1) the old loop's bed of air sank away and
+  the few loud ticks stood alone: drips.
+- **The new loop** (`make_burn_sounds.py`, still only noise, nothing from id): each crack is a click of wide-band noise
+  gone in 0.4-3 ms, a big one with a soft knock (90-700 Hz noise) under it, no tone; the cracks' sizes run into each
+  other (no few loud ones alone), 70 a second made (it was 46), a little more air under them. Measured: 21 % and 0.04,
+  0 drop-like, 19.7 detected pops a second, RMS -23.0 dBFS as before (so `vr_burnfx_sound` 0.6 holds), crest 17.5 dB.
+  The whoosh (`burn_catch.wav`) uses the same cracks: 0 drop-like (it had 1). **He must judge it by ear**: no one
+  listened (the SILENT rule).
+- **What a lying torch lights now:** the grass in a disc under its flame that grows while it lies still (`hot::Source::
+  grow`, 1 to 2.5 over 8 s), but only while it is alight: a torch let go dies in `vr_walltorch_die_time` (6 s) and then
+  is no hot source. Measured: 9 cells' worth in 5.6 s, then nothing more for the 8 s watched. Not for ever. (A flare
+  lies alight for its own life; regrowth, `vr_grass_burn_regrow`, is off by default: with it on a torch that could not
+  die would keep re-burning what grows back under it.)
+- **Tests:** `vr_burnfx_test` 23/0 in VR and flat (three new checks, step Lying: the torch let go where it burnt the
+  grass is out within the dying time + 1 s, lit under 40 cells, and once it is out nothing more is told and all is
+  silent). In the flat run the test's torch is out of sight 0.2 s after it is let go (you stand in the floor in noclip
+  there), so flat's six seconds are shown by the scripted run above, not by the test. `burn_sounds_check.py` 5/0 (old
+  loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
+- **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
+  reach (625 units, the torch's own 333). The look of burning grass (another worker's).
 ## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
 
 His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
