@@ -10282,3 +10282,40 @@ into), a remote client's swingdrawn, a real headset, the Quest.
   vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
   SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
   suites, scenario_check.sh whole, any Quest or headset run.
+
+## swings5: the wrist in a blow looked at; when a blow hurts against where the blade is drawn (branch agent/swings, 2026-12-13)
+
+Follows "swings4" (brief `brief_swings5.md`).
+
+**1. The wrist bent past its most in a strike (swings4's `strikeWrist`): looked at, kept as it is.** Close-ups of the
+hand on the weapon over the frames where the wrist is past its most (100 degrees, `vr_agarms_wrist_most`), the wrist
+turned back as before swings4 against now: `review/swings/wrist_strip_s5.jpg` (the four frames from the worst on; the
+number on each frame is the degrees past). Where it happens in the two plays (scenes swingdrawn, swingdrawn2; 1100
+frames each):
+
+| subject | frames past, at most | what is seen |
+|---|---|---|
+| death knight, its sword | 15 frames, 29 degrees (the follow-through's end, held 0.2 s) | the gauntlet on the hilt the same in both; the blade 29 degrees apart |
+| death knight, axe | 4-5 frames a swing, 39-50 degrees | a fist with the handle square to the forearm (a hammer grip); before, the handle lay along the forearm |
+| axe grunt (bare arm) | 54 frames of a 353-frame chain of swings, 24 degrees | the fist on the handle, nothing folded; the handle more in line with the forearm now |
+| sword grunt | 10 frames, 4 degrees | not shown: too little to see |
+| knight, hammer grunt, enforcer with a sword, with an axe | never | - |
+
+No hand looks broken in them: the hand is a small rigid fist or gauntlet, its turn against the forearm reads as a
+grip, not a fold. What does show is the blade: before, the death knight's axe turned 33 and 64 degrees in two
+frames as the limit bit and let go (the flick); now 20, 9, 4, 3 a frame. So nothing was changed in the arm.
+**Tried and taken out:** the forearm taking up to the whole of the hand's twist while the wrist is past its most (the
+"middle"): 50 -> 44, 29 -> 23, 24 -> 12 degrees past, the blade the same; in the close-ups no difference to see, so
+the excess is mostly the wrist's bend, not its twist, and the change was not worth its risk.
+**Seen, not fixed:** as the death knight's sword act ends (t 7.73 of swingdrawn) the drawn blade turns 93 degrees in
+one frame, with either wrist: the next goal's jump (swings3's ground), not the wrist.
+
+Aids: `vr_swingdrawn_cam <entity> <from> <to> [<distance>]` (the mock's eyes close on that humanoid's right hand over a
+window of the client's clock: the left eye across the plane of the forearm and the weapon wanted, the right eye in
+it; an eyeshot and an `SWC|` line a frame), `vr_armjitter_old 64` (the wrist turned back alone; Debug > Tests >
+"Enemy Blows: Wrist Turned Back as Before"), scene `swingdrawn2` ("Scene: Hands on Blades in the Blow": a knight, a
+sword grunt, an axe grunt, a hammer grunt), `Misc/quakevr/meleeaudit/wriststrip.py` (`windows`: where the wrist is
+past its most in a play's MJ lines and the camera commands; `strip`: the frames cut around the wrist where it is in
+each eyeshot, one way over the other).
+
+Tests after item 1 (hidden, muted): swingdrawn 5/0, armjitter 4/0, swingpath 3/0.

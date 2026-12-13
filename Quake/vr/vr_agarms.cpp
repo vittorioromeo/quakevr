@@ -2508,7 +2508,7 @@ bool solvePrepare(SolveJob& j)
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
     lim.gunSoft   = t.aimHold ? za::clamp(vr_agrunt_dazzle_aim_wrist.value, 0.f, 1.f) : 0.f;
-    if (t.strike && !(oldWaysBits & 32))
+    if (t.strike && !(oldWaysBits & (32 | 64)))
     {
         // (a strike's weapon is the one the hit reads: its turn kept past the wrist's most, the hand bent that far
         // for the frames it takes; turned back it was drawn up to 50 degrees off the blow, ROUND28 "swings4")

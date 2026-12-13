@@ -305,7 +305,8 @@ void resetModels();
 // deepest vertex alone, 4 the chest's anchor between the lerp's two poses (not as the body is drawn), 8 the turn out
 // of the torso taken and dropped at once, 16 the waist a pose turns about at its origin, not where it is drawn
 // (meleetell::drawnLag), 32 a strike's hands jump-eased and its weapon turned back at the wrist's most
-// (Targets::strike ignored: swingdrawn_test.sh's before, ROUND28 "swings4"). 0: as shipped.
+// (Targets::strike ignored: swingdrawn_test.sh's before, ROUND28 "swings4"), 64 a strike's weapon turned back at
+// the wrist's most alone (its hands not eased: the wrist strips' before, ROUND28 "swings5"). 0: as shipped.
 void              setOldWays(int bits);
 [[nodiscard]] int oldWays();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)

@@ -37,6 +37,7 @@ struct ArmsDrawn
     glm::vec3 anchor{0.f};                // the animation's chest anchor vertex (model space)
     glm::vec3 chest{0.f};                 // its chest's joint as posed
     glm::vec3 target{0.f};                // the right weapon's place wanted
+    glm::vec3 targetTip{0.f};             // ... and 30 units along it as wanted
     glm::vec3 grip{0.f}, tip{0.f};        // the right weapon as placed: its grip, 30 units along it
     glm::vec3 wrist{0.f}, elbow{0.f};     // the right arm as solved
     glm::vec3 wristL{0.f};                // the left wrist
