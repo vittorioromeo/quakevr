@@ -10650,3 +10650,95 @@ brief_rigsolve4.md: rigsolve3 cleared for shipping. His keys only read (a copy o
 - **Not done:** the row that vanishes on Go (item 4, Enforcer Chainsaw Shove wind-up); the Crossbow Knight in the
   studio pose by pose and in a headset; agrunt's 247 cases and run_baseline were not run this pass.
 - Scripts: `scratch/rigsolve4_final.sh` (hashes, shots, suites), `rigsolve4_sheet.py`, `rigsolve3_all.sh d1`.
+
+## doorgrab6: a dozen light pieces kept by rank, the give-way rule's three gaps closed; drawing the settled pieces together NOT done (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab5" above (brief `brief_doorgrab6.md`). Step 1 (a to d) done; step 2 (the settled pieces drawn as one
+mesh) NOT begun: where it would go is at the end.
+
+- **A dozen light pieces stay, picked by rank, not by age** (`vr_geomod_door_bits_light` 48 -> 12; `fadeBits`,
+  `keepOf`, vr_geomoddoors.cpp). By doorgrab5's numbers a light piece costs 0.0052 ms CPU and 0.002 ms GPU a frame
+  on the PC, so 12 are about +0.06 ms CPU (worked out from the 48, not measured again). The rule: once more light
+  pieces than that have lain about for `vr_geomod_door_bit_fade` seconds (4: as long as origin/next's debris lies)
+  the lowest ranked fade over a second. A piece's rank is its size (the cube root of its volume, units), plus up to
+  8 units' worth for a player near it (all of it beside him, none at 192 units; any player), and one a hand has had
+  ranks before every other (the last held first). Never picked: a piece in a hand, and one let go of in the last
+  20 s (it counts among the 12). Before, the oldest went at once, whatever they were. What a hand has had is the
+  server's memory only: after a load no piece counts as touched. The slider's text says the rule. Seen in the test
+  (e1m1, the metal door, two more breaks; kept set to 2): 12 light pieces of size 15.8 to 20.8 lay 37 to 136 units
+  from the player; the one just let go of (18.7) and the biggest (20.8, 108 units off: rank 24.3 against 24.2 for
+  an 18.3 one 49 units off) stayed, the ten others faded.
+- **The 38/2 of doorgrab5's last note was not the branch's as committed**: `geomoddoors_test.sh` as committed at
+  f71b6e7da5 (the merged build, no `nomonsters`) ran three times: 40/0, 40/0, 40/0. The run with `nomonsters 1` was
+  not repeated (the script no longer has it), so why that one picked a 35 kg piece that did not break in the hand
+  is not known.
+- **The give-way rule's three gaps** (vr_box3d_standing.cpp; a player held up 0.35 s by a door's solid pieces
+  passes them for 0.75 s: doorgrab4):
+  - *A piece another player has*: `givesWay` is false for a piece any player has by a hand's hold (`propInHands`:
+    dragged with H by its surface, or on a blade; over all players). It no longer counts for holding a player up,
+    and is not passed by a player let by: it is the dragging player's, as a crate he drags (in another player's
+    body it is still pushed out of him, as any solid prop is). The dragger himself still passes it (`dragsProp`).
+  - *On a pile*: a player let by passed every piece but the one Quake called his ground, so walking off it he sank
+    into the piece beside it. Now a piece under his feet stays solid (`holdsUp`: he is over it, or at most a step
+    into its top, the nearest way out of it being up), whether it is his ground or not; he passes only what he
+    meets with his sides.
+  - *A wedged piece*: `unstickProps` pushed any solid prop in a player's body away from his middle; one wedged in
+    the level (`wedgedInLevel`: its box 2 units inside the level's surface) is no longer pushed (the push took it
+    further in). The player is let out of it as before (VR_PropLetsOut). This holds for every solid prop, not only
+    a door's pieces.
+- **A check each** (`vr_geomoddoors_test` keepmark, kept, letby, letby dragged, wedged; in `geomoddoors_test.sh`'s
+  touch run and flat run). `keepmark` names the pieces the rule must keep and `kept` finds exactly those after the
+  fade. `letby` asks the hook a player's move asks (`VR_DragPasses`) with his pass window opened by hand
+  (`box3d::giveWayOpen`): the faced solid piece is solid before, passed beside him, solid with him over it and 6
+  units into its top (his ground flag cleared). `letby dragged` (flat): the piece the player drags with H gives way
+  to no other player's number let by, a piece nobody has does: the rule's function asked for a second player's
+  number, NOT two real players walking. `wedged`: a crate sunk 6 units into the floor with the player put in it:
+  the first thing `unstickProps` says of it is "wedged in the level, not pushed" (`vr_debug_box3d 1`). Not run
+  without the fix to see the push (read in the code). Finding of the test: SV_CheckStuck puts a player back where
+  he was the frame before when a test puts him in a prop; the test sets his old origin too.
+- **Tests (origin/next 8c15fdc45e merged):**
+  geomoddoors_test.sh 46/0 three times on the final commit (40 checks before, 6 new). doorloop 7/0, vrdestruct 54/0,
+  crate_grip 10/0, seat_play 63/0, menu paths 0 missing, relcheck passed, mp_geomoddoors 27/0: each once on the
+  build merged with cd610abccd and once more on the one merged with 8c15fdc45e (origin/next moved meanwhile;
+  ROUND28.md's conflict resolved keeping both sides), both before the last changes to the tests below.
+  tunables_test 15/0. run_baseline --targeted (before the second merge): 188 cases, 183 passed, 5 failed:
+  ragdoll_stagger 79/1 and agrunt_276 (BACKLOG's known ones; 276 passes alone 54/0), agrunt_280 (alone 4/0),
+  agrunt_71 9/1 and agrunt_78 34/14. Those last two fail the same way alone on origin/next 8c15fdc45e built in
+  this tree (9/1 and 34/14, the same eight dirparry lines): not this branch's (doorgrab4 left that open).
+- **The light pieces' count varies from run to run (12, 13, 15, 19 after the test's breaks), which broke two waits**:
+  with 13 the last break's rubble said "debris gone" before the picked pieces had faded and `kept` looked too
+  early (45/1); with 19 the default's dozen let 7 fade and their "debris gone" ended the first run's wait for the
+  fade to 0 (45/1). Now the pick is said too ("light pieces picked to fade: N of M") and both steps wait for it,
+  then for the fade's end; the first VR run and mp geomoddoors set `vr_geomod_door_bits_light 48` until they
+  fade the pieces themselves (the tests that need them all to stay).
+- **OPEN, mp_geomoddoors on the final commit: 17/1, 26/1, 27/0** (after 27/0 three times earlier in the day on this
+  branch's builds). The first: "timed out after 10 s waiting for the server's take by A's hand" (the mock hand's
+  take, before any step this task changed). The second: "B walks through the doorway the door stood in, out of
+  its far side: B at 230 574 27": the remote player was not through. That is the give-way rule's path, which
+  `holdsUp` changes (a let-by player no longer passes a piece whose top is within a step of his feet), so it may
+  be this task's; doorgrab4 measured the same walk on its own build as "through in 1.2 s, in 5.2 s, and not in
+  6 s", so it may as well be the walk's known spread. NOT told apart: not run again on f71b6e7da5, no log read.
+  The single-player walks through the same doorway (VR stick and flat keys, `through`) passed in all 9 runs.
+- **Not run:** the full suites, any headset or Quest run, a timing of the 12 pieces (worked out from doorgrab5's 48),
+  two real players at one pile, the rule on a remote client's own prediction.
+- **Step 2, NOT done: the settled pieces drawn together** (the target: 48 for under 0.05 ms CPU, then the default
+  back to 48). Nothing was written. What was read, for whoever does it:
+  - Each piece is its own brush model (a BSP file built by `frac::buildFile`), so `R_AddBModelPassCalls`
+    (r_world.c) can never join two pieces: it joins only neighbours with the same model into instances, and adds
+    one call a model and texture a pass (the depth pre-pass, the shading, each eye, each shadow map: the 4.2 a
+    piece). With bindless textures the calls are one multi-draw, so on the PC the cost is filling the calls and the
+    instances; under GLES each call is its own draw unless the texture arrays take it.
+  - A lead not followed, the same look by construction: `R_DrawBrushModels_Real` fills every brush entity's
+    instance again in each of its passes (`R_InitBModelInstance`: the matrix twice, its glow, parallax depth,
+    occlusion group, retro numbers, wound and last frame's matrix, one call each). Filled once a frame an entity,
+    or kept while it has not moved, it would cost every brush entity less, not only these. Not profiled.
+  - The pieces' vertices are already in the one brush vertex buffer; what differs a piece is its transform, so
+    one call for many pieces needs their vertices in world space: a merged model.
+  - The machinery for that exists for the carved world: `brushes::merge` and `apply` (vr_brushes_model.cpp: several
+    built brushes into one in-memory model, a slot of r_brush.c's `brush_reserve` at the end of the brush buffers,
+    its lightmap rectangle). A door's settled light pieces would be one such model per door and texture, made on
+    the client from the pieces at rest, the pieces' own entities not drawn while they are in it, made again when one
+    wakes or is taken. Open there: the reserve's models are lit by a lightmap rectangle of their own (how a piece
+    is lit now was not read), so "the same look" has to be shown by pixels; the remake's cost when a piece leaves;
+    a remote client (it sees only that a piece stopped moving). No test needed the 48: the suites' breaks leave 12
+    light pieces at most; doorgrab5's measuring scripts (scratch/dg5_*.sh, not committed) must set it.

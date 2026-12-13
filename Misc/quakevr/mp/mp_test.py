@@ -8180,6 +8180,8 @@ def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None, a_at
     # about than vr_geomod_door_bits_light do the oldest fade. So: they stay on B too, then with that most set to 0 on
     # the host they fade on both (was: "the debris faded" by itself).
     since = a.mark()
+    # (doorgrab6: a dozen stay by default; this test needs every light piece to stay until it fades them)
+    a.cmd("tune vr_geomod_door_bits_light 48")
     ok, line = geomod_verdict(s, a, "vr_geomoddoors_test rebreak", "geomoddoors_rebreak")
     s.check("the host breaks a piece again, and one of its pieces into light ones", ok, line)
     host, seen_b, why = geomoddoors_same(s, a, b, door, tol=1e9, leaves=leaves)  # (moving: the same pieces, anywhere)

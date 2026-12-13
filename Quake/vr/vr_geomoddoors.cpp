@@ -834,9 +834,15 @@ void fadeBits()
         za::stableSort(state.picks.begin(), state.picks.end(), [](const Pick& a, const Pick& b) {
             return a.score < b.score;
         });
+        int picked = 0;
         for (za::SizeT i = 0; i < state.picks.size() && static_cast<int>(i) < over; i++)
         {
             EDICT_NUM(state.picks[i].num)->v.ltime = static_cast<float>(now);
+            picked++;
+        }
+        if (picked > 0 && state.watching)
+        {
+            Con_Printf("geomoddoors: light pieces picked to fade: %d of %d lying about\n", picked, light);
         }
         // (too many still: the ones just let go of; looked at again soon)
         state.overSince = now - static_cast<double>(vr_geomod_door_bit_fade.value) + keepLook;

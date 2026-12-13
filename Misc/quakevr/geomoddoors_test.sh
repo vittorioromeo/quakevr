@@ -18,12 +18,12 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomoddoors_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;tune vr_geomod_door_bits_light 48;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
 $T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
 vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
 $T holdbreak;wait10;-grabright;vr_mock_button main grip 0;wait10;\
-$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$T face bit 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 a-light-piece-by-touch;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
+$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$T face bit 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 a-light-piece-by-touch;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
 tune_reset vr_geomod_door_bits_light;$T props 1;$T sound;wait10;$T soundoff;wait10;\
 $T soundcheck;$T frame;$T holdlight;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
@@ -41,7 +41,8 @@ expect_all() {
 # a hand holds one (took, hold, holding: the heaviest solid piece, the mock hand put on its drawn surface and the grip
 # pressed -- the hand's own touch takes it, VR_Carry_Handtouch, nothing handed over: doorgrab3), it breaks in the hand
 # (holdbreak),
-# a light one never fades in the hand (holdlight, holding, fade with vr_geomod_door_bits_light 0), held through the
+# a light one never fades in the hand (holdlight, holding, fade with vr_geomod_door_bits_light 0; 48 until then, so
+# that the default's dozen takes none of them first: doorgrab6), held through the
 # save (loaded). Dragging, lifting and throwing it against the two crates by the same steps is measured, not asserted
 # here (a piece in the heap may be wedged under its neighbours): Misc/quakevr/doorweigh_table.sh, ROUND28 "doorgrab2".
 expect_all "$log" geomoddoors_props 4 "the pieces weigh by size, material and Door Debris Weight, live (props x4)"
@@ -62,13 +63,14 @@ touch() { # <what to face> <label>
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
 $(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)\
-tune vr_geomod_door_bits_light 2;$T keepmark;vr_waitprint 1200 geomoddoors: debris gone;$T kept;tune_reset vr_geomod_door_bits_light;\
+tune vr_geomod_door_bits_light 2;$T keepmark;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T kept;tune_reset vr_geomod_door_bits_light;\
 $T face heavy 4;wait10;$T letby;$T face crate 4;wait10;vr_debug_box3d 1;$T wedged;wait3;vr_debug_box3d 0;$T wedged check;wait30;$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint|^box3d: \d+ in player" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing|light piece|[0-9]+ light pieces|piece [0-9]+: before|thing [0-9]+ sunk|the wedged)|^geomoddoors_(took|kept|keepmark|letby|wedged): FAIL|timed out"
 # doorgrab6: by default only vr_geomod_door_bits_light light pieces stay (12; here 2, more than that lie after one
 # more break): the one just let go of and the highest ranked (keepOf: size, a player near, once in a hand) are the
-# ones left once the others fade (keepmark names them, kept finds them). The give-way rule's limits asked of the
+# ones left once the others fade (keepmark names them, kept finds them; the wait is for the pick, then for the
+# fade's end: the last break's rubble says "debris gone" too). The give-way rule's limits asked of the
 # move's own hook (letby): a piece beside a player is passed only once he is let by, one under his feet never. A
 # solid prop wedged in the level with a player in it is not pushed (wedged: the crate sunk into the floor; the
 # first thing unstickProps says of it).
