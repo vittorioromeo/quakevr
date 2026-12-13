@@ -534,7 +534,7 @@ void init()
     Cmd_AddCommand("vr_armjitter_log", armLog_f);
     Cmd_AddCommand("vr_armjitter_test", armTest_f);
     // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
-    // 4 the anchor, 8 the turn out's rate; 15 all; 0 as shipped). Not kept: a comparison's aid.
+    // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all; 0 as shipped). Not kept: a comparison's aid.
     Cmd_AddCommand("vr_armjitter_old",
                    []()
     {

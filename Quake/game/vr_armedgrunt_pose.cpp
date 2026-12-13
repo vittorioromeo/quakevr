@@ -3360,7 +3360,9 @@ float VR_AGP_TorsoNow (Ent g_)
 		if (prop && qc::VR_AG_Class (E (prop)->weapon) == 1.0f &&
 		    E (prop)->weapon != 14.0f) // (VR_AG_CLASS_MELEE; not the chainsaw)
 		{
-			const glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
+			// (meleesmooth: its distance from where it is drawn; the engine's agTorsoNow too)
+			const glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_) -
+			                     qc::VR_AGP_ToLocal (qvr::meleetell::drawnLag (PROG_TO_EDICT (g_.ofs ())));
 			stance = qvr::meleetell::stanceYaw (qc::VR_Smooth (E (g_)->vr_agp_rdy),
 			                                    qbi::vlen (glm::vec3 (tl.x, tl.y, 0.0f))) *
 			         qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) * (1.0f - qbi::min_ (1.0f, E (g_)->vr_agk_tugw));
@@ -3615,6 +3617,11 @@ glm::vec3 VR_AGP_TurnPose (Ent g_, glm::vec3 posL, glm::vec3 handL)
 	glm::vec3 piv, o, mv, pr, pl, moved, sh, v0, v1;
 	// vector piv = VR_AM_Fit(g, VR_AGP_WAIST);
 	piv = qc::VR_AM_Fit (g_, G->VR_AGP_WAIST_);
+	// (meleesmooth: the waist where the body is drawn, as posL and handL are; the engine's agTurnPose too)
+	const glm::vec3 shift = qvr::meleetell::turnShift (PROG_TO_EDICT (g_.ofs ()), handL);
+	const glm::vec3 pivR = piv + shift * G->vr_agp_wr;
+	const glm::vec3 pivL = piv + shift * G->vr_agp_wl;
+	piv = piv + shift;
 	// vector o = VR_AM_Fit(g, '0 0 0');
 	o = qc::VR_AM_Fit (g_, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float fr = 1;
@@ -3637,13 +3644,13 @@ glm::vec3 VR_AGP_TurnPose (Ent g_, glm::vec3 posL, glm::vec3 handL)
 	v0 = qc::VR_AM_Fit (g_, G->vr_agp_drawr) - o;
 	pr = posL + (v0 * fr);
 	// pr = piv + VR_AGP_TurnDir(pr - piv);
-	pr = piv + qc::VR_AGP_TurnDir (pr - piv);
+	pr = pivR + qc::VR_AGP_TurnDir (pr - pivR);
 	// vector pl = handL * vr_agp_wl + vr_agp_vl + (VR_AM_Fit(g, vr_agp_drawl) - o) * fl;
 	v0 = (handL * G->vr_agp_wl) + G->vr_agp_vl;
 	v1 = qc::VR_AM_Fit (g_, G->vr_agp_drawl) - o;
 	pl = v0 + (v1 * fl);
 	// pl = piv + VR_AGP_TurnDir(pl - piv);
-	pl = piv + qc::VR_AGP_TurnDir (pl - piv);
+	pl = pivL + qc::VR_AGP_TurnDir (pl - pivL);
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector moved = handL - vr_am_anchor_at;

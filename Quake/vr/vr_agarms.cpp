@@ -242,8 +242,11 @@ struct Ent
     float          retryShare[2]{0.f, 0.f}; // (skinretry2: each arm's skin retry share last solve: eased in and out)
     // (meleesmooth: each wrist's turn out of the torso last solve, radians about this axis on the chest: its change a
     // frame at most clearRate's, solveArmTurnOut)
-    float          clearTurn[2]{0.f, 0.f};
-    glm::vec3      clearAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float     clearTurn[2]{0.f, 0.f};
+    glm::vec3 clearAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // (... and where each hand's goal was from its shoulder then, a direction on the chest: the turn may change by the
+    // goal's own turn about the shoulder on top of clearRate's, so a pose that changes is followed at its own speed)
+    glm::vec3      clearDir[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     rigpose::Rigid left; // the off hand's grip frame wanted, eased (its goal changing)
     bool           haveLeft{false};
     bool           held2{false}; // vr_agarms_second_hold: the second grip held (its hysteresis),
@@ -1309,6 +1312,7 @@ struct ArmOut
     float     retryShare{0.f}; // (skinretry2: the skin retry's share used, eased in and out: solveArm)
     float     clearTurn{0.f};  // (meleesmooth: its wrist's turn out of the torso, radians, and its axis on the chest)
     glm::vec3 clearAxis{0.f};
+    glm::vec3 clearDir{0.f}; // (... its hand's goal from the shoulder, a direction on the chest: solveArm)
 };
 
 // The robust solve's limits each frame (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
@@ -1350,7 +1354,8 @@ struct Limits
     float     clearStep{10.f};
     float     clearLast[2]{0.f, 0.f};
     glm::vec3 clearAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    bool      noPrevCost{false};
+    glm::vec3 clearDir[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (each hand's goal from its shoulder last solve; zero: none)
+    bool noPrevCost{false};
     // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a
     // little bit for every armed humanoid"; archive/ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range
     // (the shoulder's cone and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share
@@ -1865,6 +1870,19 @@ ArmOut solveArmTurnBack(
 // An arm solved (solveArmOnce); vr_agarms_arm_clear: one whose upper arm is still in the torso however its elbow turns
 // (a straight arm by its side, a hand across the chest) has its wrist turned about the shoulder out of it, the hand
 // easing off its goal (its weapon with it), and is solved again.
+ArmOut solveArmClear(const Side&      sd,
+                     int              s,
+                     const glm::vec3& S0,
+                     const glm::quat& cq,
+                     rigpose::Rigid   H,
+                     const glm::vec3* prevElbow,
+                     const glm::vec3& pole,
+                     const Limits&    lim);
+
+// (meleesmooth2) The turn out of the torso changes at most clearRate a second plus what the hand's goal itself turned
+// about the shoulder since the last solve: only the flicker of a pose that holds still or moves slowly is taken out
+// (the deepest skin point changing from frame to frame), a swing, a parry, a stagger or a start from standing takes its
+// turn at the pose's own speed. (With clearRate alone a turn of 15 degrees came in over half a second.)
 ArmOut solveArm(const Side&      sd,
                 int              s,
                 const glm::vec3& S0,
@@ -1873,6 +1891,33 @@ ArmOut solveArm(const Side&      sd,
                 const glm::vec3* prevElbow,
                 const glm::vec3& pole,
                 const Limits&    lim = Limits{})
+{
+    const glm::vec3 to   = glm::inverse(cq) * (H.pos - S0);
+    const float     far  = glm::length(to);
+    const glm::vec3 dir  = far > 1e-3f ? to / far : glm::vec3{0.f};
+    const glm::vec3 last = lim.clearDir[s & 1];
+    Limits          l    = lim;
+    if (far > 1e-3f && glm::dot(last, last) > 0.25f)
+    {
+        l.clearStep += za::acos(za::clamp(glm::dot(dir, last), -1.f, 1.f));
+    }
+    else
+    {
+        l.clearStep = 10.f; // (no goal before: its turn at once)
+    }
+    ArmOut out   = solveArmClear(sd, s, S0, cq, H, prevElbow, pole, l);
+    out.clearDir = dir;
+    return out;
+}
+
+ArmOut solveArmClear(const Side&      sd,
+                     int              s,
+                     const glm::vec3& S0,
+                     const glm::quat& cq,
+                     rigpose::Rigid   H,
+                     const glm::vec3* prevElbow,
+                     const glm::vec3& pole,
+                     const Limits&    lim)
 {
     ArmOut     o    = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, lim);
     const bool in   = o.armIn > armClearSlack && o.armAt >= 0.5f;
@@ -2453,6 +2498,8 @@ bool solvePrepare(SolveJob& j)
     {
         lim.clearLast[s] = st->clearTurn[s];
         lim.clearAxis[s] = st->clearAxis[s];
+        // (its last solve a quarter of a second ago or more, or none: no goal to compare with, the turn at once)
+        lim.clearDir[s] = dt < 0.25f ? st->clearDir[s] : glm::vec3{0.f};
     }
     lim.retryLast[0] = st->retryShare[0];
     lim.retryLast[1] = st->retryShare[1];
@@ -3279,6 +3326,7 @@ void solveCore(SolveJob& j)
         st->retryShare[s]    = arms[s].retryShare;
         st->clearTurn[s]     = arms[s].clearTurn;
         st->clearAxis[s]     = arms[s].clearAxis;
+        st->clearDir[s]      = arms[s].clearDir;
         st->elbow[s]         = eNow;
         st->haveElbow[s]     = true;
         st->drawnRel[s]      = compose(inverse(C), arms[s].H);

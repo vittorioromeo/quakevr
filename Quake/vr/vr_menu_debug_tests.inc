@@ -1200,8 +1200,8 @@ za::Vector<Item> pageDebugTests()
             .help("A sword grunt, a knight and an axe grunt run at you from far off (you take no damage): watch their "
                   "hands and blades while they run (ROUND28 meleesmooth). Scene armjitter_kinds has a death knight, "
                   "an enforcer, a grunt and AD's death guard."),
-        command("Running Enemies: Arms as Before", "vr_armjitter_old 15")
-            .help("vr_armjitter_old 15: the arms' old ways for a comparison (the elbow from its samples alone, the "
+        command("Running Enemies: Arms as Before", "vr_armjitter_old 31")
+            .help("vr_armjitter_old 31: the arms' old ways for a comparison (the elbow from its samples alone, the "
                   "wrist turned out of the torso at once, the hands between two animation frames): the hands and "
                   "blades of running enemies shake. Not kept: the next line or a restart puts the new ways back."),
         command("Running Enemies: Arms as Shipped", "vr_armjitter_old 0"),
