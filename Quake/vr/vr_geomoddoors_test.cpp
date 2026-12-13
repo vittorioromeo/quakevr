@@ -430,7 +430,10 @@ void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl
     const char*     m0   = PR_GetString(EDICT_NUM(g.pieces[0])->v.model);
     const char*     m1   = PR_GetString(EDICT_NUM(g.pieces[1])->v.model);
     const int       made = stats().bodies, silenced = stats().silenced;
-    blastAt(at, 120.f, pl);
+    // Exercise the first hit on the doors alone. Keep the same crater and entity allocation order for the
+    // debris tests. A separate pair of real rockets exercises both full impacts.
+    blast(pl, at, 120.f);
+    serverFrame();
     t.check(doorsDrawing(m0) && doorsDrawing(m1) && stats().blown == 0 && stats().fired == 0,
             name,
             "both leaves still on after one rocket and no target fired");

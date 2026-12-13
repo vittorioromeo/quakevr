@@ -116,9 +116,13 @@ one=$(sed -n '/^geomoddoors: flat one hand/,$p' <<<"$log")
 echo "geomoddoors: flat: the wound-up piece met the body in $(grep -ac "^carry: stopped at the body, kept" <<<"$one") frames (kept each time)"
 check $(grep -aq "^flat throw: vr_door_bit thrown by the main hand" <<<"$one" && ! grep -aq "^carry: stopped at the body, let go" <<<"$one" && echo 1 || echo 0) "flat: B throws a piece held in one hand"
 expect_all "$one" geomoddoors_took 2 "flat: in one hand before the throw, in none after"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;toggleconsole;quit" \
-	-Filter "^geomoddoors" -QuitOn "geomoddoors_keyreal: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;wait5;map e1m1;wait15;god;notarget;$T before;$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;\
+$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;$T rocketcheck;toggleconsole;quit" \
+	-Filter "geomoddoors|vr_waitprint" -QuitOn "geomoddoors_rocketcheck: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
+# Both real rockets travel into the door. The second launch checks that the first left it standing.
+expect_all "$log" geomoddoors_rocket 2 "both rockets launched at a standing door"
+expect_verdict "$log" geomoddoors_rocketcheck "the second direct rocket breaks both panels"
 expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
 # Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
