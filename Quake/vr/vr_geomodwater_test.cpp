@@ -1143,24 +1143,29 @@ QVR_DEBUG_CMD void test_f()
         const auto covered = [&faces](const glm::dvec3& q) { return underFace(faces, q); };
         int        wet = 0, bare = 0, seams = 0;
         // (the flood's own level: its faces' nearest the test's estimate, which is to the unit only)
-        double level = ts.level;
+        // A standalone save has no test blast. Probe the actual flooded area instead of the map origin.
+        const bool   saved      = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "saved") && !faces.empty();
+        const int    liquidKind = saved ? faces[0].contents : ts.kind;
+        const double estimate   = saved ? faces[0].poly[0].z : ts.level;
+        double       level      = faces.empty() ? estimate : faces[0].poly[0].z;
         for (const MeshFace& f : faces)
         {
-            if (za::fabs(f.poly[0].z - ts.level) < za::fabs(level - ts.level) || level == ts.level)
+            if (za::fabs(f.poly[0].z - estimate) < za::fabs(level - estimate))
             {
                 level = f.poly[0].z;
             }
         }
-        Con_Printf("geomodwater: the flood's level %.2f (the test's estimate %.1f)\n", level, ts.level);
+        Con_Printf("geomodwater: the flood's level %.2f (the test's estimate %.1f)\n", level, estimate);
         blastcarve::Plan plan;
-        const glm::dvec3 ctr = blastcarve::lastPlan(plan) ? plan.centre : ts.hit;
-        const double     r   = blastcarve::lastPlan(plan) ? plan.radius : 48.0;
+        const bool       planned = !saved && blastcarve::lastPlan(plan);
+        const glm::dvec3 ctr     = saved ? glm::dvec3{faces[0].poly[0]} : planned ? plan.centre : ts.hit;
+        const double     r       = planned ? plan.radius : 48.0;
         for (double x = -r; x <= r; x += 2.0)
         {
             for (double y = -r; y <= r; y += 2.0)
             {
                 const glm::dvec3 q{ctr.x + x, ctr.y + y, level - 1.5};
-                if (compiled(q) != CONTENTS_SOLID || now(q) != ts.kind ||
+                if (compiled(q) != CONTENTS_SOLID || now(q) != liquidKind ||
                     now(q + glm::dvec3{0.0, 0.0, 3.0}) == CONTENTS_SOLID)
                 {
                     continue;
@@ -1190,12 +1195,13 @@ QVR_DEBUG_CMD void test_f()
         }
         const Census c = census();
         Con_Printf(
-            "geomodwater: mesh faces=%d (left out: %d no texture, %d no template) verts=%d stOff=%d "
+            "geomodwater: mesh faces=%d (left out: %d no texture, %d no template) noLeaf=%d verts=%d stOff=%d "
             "shoreOnFloods=%d staleShore=%d held=%d; carved under "
             "the surface %d wet, %d bare (no surface over), %d dry\n",
             ms.faces,
             ms.noTex,
             ms.noTmpl,
+            ms.noLeaf,
             ms.verts,
             ms.stOff,
             ms.shoreOnFloods,
@@ -1205,6 +1211,7 @@ QVR_DEBUG_CMD void test_f()
             bare,
             c.belowEmpty);
         t.check(ms.current && ms.faces > 0, name, "the wave mesh holds the flood's surface");
+        t.check(ms.noLeaf == 0, name, "every flood face belongs to a visibility leaf");
         t.check(ms.stOff == 0, name, "its texture's coordinates the pool's own (its template's texinfo)");
         // (a flood's face a unit past the map's shore: the wall there is gone, or a sliver of it under a unit thick
         // still stands between the pool and the crater, foam on both its sides)
@@ -1227,7 +1234,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(gone == 0, name, "no shore (foam) left where the wall was");
         t.check(ms.shoreOnFloods > 0, name, "a shore (foam) at the crater's walls");
         t.check(held, name, "the flood's models left out (drawn as the pool's liquid)");
-        t.check((wet > 0 || ts.flush) && bare == 0,
+        t.check((wet > 0 || (!saved && ts.flush)) && bare == 0,
                 name,
                 va("a surface over all the crater's liquid open to the air (%d of %d bare; %d on a zero-width seam)",
                    bare,
@@ -1382,7 +1389,6 @@ QVR_DEBUG_CMD void test_f()
                    ms.buildMs,
                    ms.swapMs);
         t.check(ms.current && c.verts > 0, name, "the floods' top faces in the mesh");
-        t.check(ms.noLeaf == 0, name, va("every flood face in a PVS (%d of %d without a leaf)", ms.noLeaf, ms.faces));
         if (unlit)
         {
             t.check(c.unlit == c.verts, name, "a liquid with no lightmap: its floods unlit as it is");
