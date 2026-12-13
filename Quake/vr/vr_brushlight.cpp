@@ -55,6 +55,7 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 #include <stdio.h>
@@ -94,6 +95,14 @@ struct Light
     int  surface{-1};
 };
 
+// skylight: one sun of the sky's dome (ericw's "_sunlight2", from above; "_sunlight3", from below): the sky's soft
+// light as light.exe makes it, many weak suns all over a hemisphere.
+struct DomeSun
+{
+    glm::dvec3 toSun{0.0, 0.0, 1.0}; // the way to it
+    glm::dvec3 light{0.0};           // light units, a face straight on
+};
+
 struct MapLights
 {
     const qmodel_t*   world{nullptr};
@@ -104,8 +113,61 @@ struct MapLights
     glm::dvec3        sunColour{1.0};
     double            sunAngleScale{0.5};
     glm::dvec3        minlight{0.0}; // light units
+    // skylight: the dome's suns (none: the map has no "_sunlight2"/"_sunlight3", or vr_brush_bake_sky_suns is 0), the
+    // sine of the lowest one's height over the horizon, and whether some shine from above / from below
+    za::Vector<DomeSun> dome;
+    double              domeLowest{1.0};
+    bool                domeUp{false}, domeDown{false};
+    double              domeValue[2]{0.0, 0.0}; // "_sunlight2", "_sunlight3" as the map has them
 };
 MapLights mapLights;
+
+// skylight: the sky dome's suns as ericw-tools' light.exe places them (SetupSkyDome, light/entities.cc): rings of suns
+// at even heights, each ring turned a little on from the last, and one straight up; `samples` its -sunsamples (64 by
+// default: 65 suns), each sun the dome's light over their count. The same suns in the same order on every machine: a
+// carve's light is the same for every client, seat and load.
+void makeDome(MapLights& m, int samples, double upper, const glm::dvec3& upperColour, double lower, const glm::dvec3& lowerColour)
+{
+    m.dome.clear();
+    m.domeUp = m.domeDown = false;
+    m.domeLowest          = 1.0;
+    m.domeValue[0]        = upper;
+    m.domeValue[1]        = lower;
+    if (samples <= 0 || (upper <= 0.0 && lower <= 0.0))
+    {
+        return;
+    }
+    const int iterations     = za::max(static_cast<int>(za::floor(za::sqrt((samples - 1) / 4.0) + 0.5)) + 1, 2);
+    const int elevationSteps = iterations - 1, angleSteps = elevationSteps * 4;
+    const int numSuns = angleSteps * elevationSteps + 1;
+    const double elevationStep = glm::radians(90.0 / (elevationSteps + 1)), angleStep = glm::radians(360.0 / angleSteps);
+    const auto add = [&](const glm::dvec3& up)
+    {
+        if (upper > 0.0)
+        {
+            m.dome.pushBack(DomeSun{up, upperColour * (upper / numSuns)});
+            m.domeUp = true;
+        }
+        if (lower > 0.0)
+        {
+            m.dome.pushBack(DomeSun{glm::dvec3{up.x, up.y, -up.z}, lowerColour * (lower / numSuns)});
+            m.domeDown = true;
+        }
+    };
+    double elevation = elevationStep * 0.5, angle = 0.0;
+    m.domeLowest = za::sin(elevation);
+    for (int i = 0; i < elevationSteps; i++)
+    {
+        for (int k = 0; k < angleSteps; k++)
+        {
+            add(glm::dvec3{-za::cos(angle) * za::cos(elevation), -za::sin(angle) * za::cos(elevation), za::sin(elevation)});
+            angle += angleStep;
+        }
+        elevation += elevationStep;
+        angle += angleStep / elevationSteps;
+    }
+    add(glm::dvec3{0.0, 0.0, 1.0});
+}
 
 [[nodiscard]] const qmodel_t* currentWorld()
 {
@@ -231,8 +293,9 @@ const MapLights& lights()
         double     angle = 40.0, softAngle = 0.0;
         glm::dvec3 mangle{0.0};
         double     sunlight = 0.0, minlight = -1.0, anglescale = -1.0, surfaceOffset = 2.0;
+        double     sunlight2 = 0.0, sunlight3 = 0.0;
         char       surfaceTexture[32] = "";
-        glm::dvec3 sunMangle{0.0, -90.0, 0.0}, sunColour{1.0}, minColour{1.0};
+        glm::dvec3 sunMangle{0.0, -90.0, 0.0}, sunColour{1.0}, minColour{1.0}, sun2Colour{1.0}, sun3Colour{1.0};
         while ((data = COM_Parse(data)) && com_token[0] != '}')
         {
             char key[64];
@@ -327,6 +390,22 @@ const MapLights& lights()
             {
                 sunColour = parseColour(v);
             }
+            else if (!ZA_STRCMP(key, "_sunlight2"))
+            {
+                sunlight2 = atof(v);
+            }
+            else if (!ZA_STRCMP(key, "_sunlight2_color") || !ZA_STRCMP(key, "_sunlight_color2"))
+            {
+                sun2Colour = parseColour(v);
+            }
+            else if (!ZA_STRCMP(key, "_sunlight3"))
+            {
+                sunlight3 = atof(v);
+            }
+            else if (!ZA_STRCMP(key, "_sunlight3_color") || !ZA_STRCMP(key, "_sunlight_color3"))
+            {
+                sun3Colour = parseColour(v);
+            }
             else if (!ZA_STRCMP(key, "_minlight"))
             {
                 minlight = atof(v);
@@ -352,6 +431,9 @@ const MapLights& lights()
                 m.sunDir    = fromMangle(sunMangle);
                 m.sunColour = sunColour;
             }
+            // (vr_brush_bake_sky_gain: 1, the light light.exe gives a hole of that shape; more is brighter than right)
+            const double gain = za::max(static_cast<double>(vr_brush_bake_sky_gain.value), 0.0);
+            makeDome(m, static_cast<int>(vr_brush_bake_sky_suns.value), sunlight2 * gain, sun2Colour, sunlight3 * gain, sun3Colour);
             if (minlight > 0.0)
             {
                 m.minlight = minColour * minlight;
@@ -496,6 +578,44 @@ const MapLights& lights()
         return firstContents(hull, node.children[side ^ 1], mid, p2);
     }
     return num == CONTENTS_SOLID || num == CONTENTS_SKY ? num : CONTENTS_EMPTY;
+}
+
+// skylight: firstContents, and where on the way (its share: f1 at p1, f2 at p2) that solid or sky begins.
+[[nodiscard]] int firstBlock(const hull_t* hull, int num, const glm::dvec3& p1, const glm::dvec3& p2, double f1, double f2, double& at)
+{
+    while (num >= 0)
+    {
+        const mclipnode_t& node  = hull->clipnodes[num];
+        const mplane_t&    plane = hull->planes[node.planenum];
+        const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
+        const double       t1 = glm::dot(n, p1) - plane.dist, t2 = glm::dot(n, p2) - plane.dist;
+        if (t1 >= 0.0 && t2 >= 0.0)
+        {
+            num = node.children[0];
+            continue;
+        }
+        if (t1 < 0.0 && t2 < 0.0)
+        {
+            num = node.children[1];
+            continue;
+        }
+        const int        side  = t1 < 0.0 ? 1 : 0;
+        const double     share = t1 / (t1 - t2);
+        const glm::dvec3 mid   = p1 + (p2 - p1) * share;
+        const double     fm    = f1 + (f2 - f1) * share;
+        const int        c     = firstBlock(hull, node.children[side], p1, mid, f1, fm, at);
+        if (c != CONTENTS_EMPTY)
+        {
+            return c;
+        }
+        return firstBlock(hull, node.children[side ^ 1], mid, p2, fm, f2, at);
+    }
+    if (num == CONTENTS_SOLID || num == CONTENTS_SKY)
+    {
+        at = f1;
+        return num;
+    }
+    return CONTENTS_EMPTY;
 }
 
 // Where p1..p2 first comes into the compiled world's open space (hull 0: an empty leaf), as its share of the way (f1
@@ -2120,15 +2240,17 @@ struct Span
 
 // Whether the segment a..b crosses one of `boxes` (lo, hi pairs) grown by `grow` (slabs); if so, the parts of it inside
 // them, sorted and merged, into `spans`.
-[[nodiscard]] bool crossesBox(const glm::dvec3&             a,
-                              const glm::dvec3&             b,
-                              const za::Vector<glm::dvec3>& boxes,
-                              double                        grow,
-                              za::Vector<Span>&             spans)
+// (skylight: `boxes`, `count` of them: a part of a list, a dome sun's own boxes)
+[[nodiscard]] bool crossesBox(const glm::dvec3& a,
+                              const glm::dvec3& b,
+                              const glm::dvec3* boxes,
+                              za::SizeT         count,
+                              double            grow,
+                              za::Vector<Span>& spans)
 {
     spans.clear();
     const glm::dvec3 d = b - a;
-    for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+    for (za::SizeT i = 0; i + 1 < count; i += 2)
     {
         const glm::dvec3 lo = boxes[i] - grow, hi = boxes[i + 1] + grow;
         double           t0 = 0.0, t1 = 1.0;
@@ -2184,6 +2306,46 @@ struct Span
         spans.resize(n);
     }
     return !spans.empty();
+}
+
+[[nodiscard]] bool crossesBox(const glm::dvec3&             a,
+                              const glm::dvec3&             b,
+                              const za::Vector<glm::dvec3>& boxes,
+                              double                        grow,
+                              za::Vector<Span>&             spans)
+{
+    return crossesBox(a, b, boxes.data(), boxes.size(), grow, spans);
+}
+
+// skylight: whether a line from some point of the box plo..phi along `d` (its whole length) can cross the box lo..hi:
+// the segment from the origin against the box less the points' box (their Minkowski difference; slabs).
+[[nodiscard]] bool sweepMeets(const glm::dvec3& plo,
+                              const glm::dvec3& phi,
+                              const glm::dvec3& d,
+                              const glm::dvec3& lo,
+                              const glm::dvec3& hi)
+{
+    double t0 = 0.0, t1 = 1.0;
+    for (int k = 0; k < 3; k++)
+    {
+        const double a = lo[k] - phi[k], b = hi[k] - plo[k];
+        if (za::abs(d[k]) < 1e-12)
+        {
+            if (a > 0.0 || b < 0.0)
+            {
+                return false;
+            }
+            continue;
+        }
+        const double u = a / d[k], v = b / d[k];
+        t0 = za::max(t0, za::min(u, v));
+        t1 = za::min(t1, za::max(u, v));
+        if (t0 > t1)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // geomodlights2: the first contents light doesn't cross (firstContents) on a..b from `a` to its first box (`spans`:
@@ -2354,7 +2516,81 @@ bool carveDelta(const void*                   surf,
         }
     }
     const za::Vector<glm::dvec3>& crossed = nearBoxes;
-    if (lit.empty() && !sunSlot)
+    // skylight: the dome's suns this surface faces whose lines from it can cross a box (sweepMeets), each with those
+    // boxes -- a luxel's line tests only them, and a surface no box stands over (a floor's crater, a wall's) has none:
+    // the boxes first cut down to those on the dome's side of the surface's box, in front of its plane and no further
+    // off sideways than the lowest sun's line gets by their height.
+    struct DomeWay
+    {
+        int       sun;
+        za::SizeT first, count; // its boxes in domeBoxes
+        double    scale;        // ericw's angle term for this face
+    };
+    // A box further than domeReach along a sun's line is left out: from there it takes up a sun or two of the dome's
+    // 65 at most, under domeLeast (a luxel's dome light changed by less is left as compiled: nothing to see, and a
+    // surface so changed would be uploaded through its fade and the brushes and models by it lit again for it).
+    constexpr double       domeReach = 320.0;
+    constexpr double       domeLeast = 2.5; // lightmap units
+    za::Vector<DomeWay>    domeWays;
+    za::Vector<glm::dvec3> domeBoxes;
+    if (!m.dome.empty() && s.styles[0] == 0)
+    {
+        const double           cotLowest = za::sqrt(za::max(1.0 - m.domeLowest * m.domeLowest, 0.0)) / m.domeLowest;
+        za::Vector<glm::dvec3> over;
+        for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+        {
+            const glm::dvec3 lo = boxes[i] - 1.0, hi = boxes[i + 1] + 1.0;
+            const double     rise = za::max(m.domeUp ? hi.z - plo.z : 0.0, m.domeDown ? phi.z - lo.z : 0.0);
+            if (rise <= 0.0)
+            {
+                continue;
+            }
+            const double gx = za::max(za::max(lo.x - phi.x, plo.x - hi.x), 0.0),
+                         gy = za::max(za::max(lo.y - phi.y, plo.y - hi.y), 0.0);
+            const double gz = za::max(za::max(lo.z - phi.z, plo.z - hi.z), 0.0);
+            if (gx * gx + gy * gy > rise * rise * cotLowest * cotLowest ||
+                gx * gx + gy * gy + gz * gz > domeReach * domeReach)
+            {
+                continue;
+            }
+            // (its corner furthest along the normal: behind the plane, no line from the face meets it)
+            const glm::dvec3 furthest{f.normal.x > 0.0 ? hi.x : lo.x,
+                                      f.normal.y > 0.0 ? hi.y : lo.y,
+                                      f.normal.z > 0.0 ? hi.z : lo.z};
+            if (glm::dot(f.normal, furthest) - f.dist <= 0.0)
+            {
+                continue;
+            }
+            over.pushBack(lo);
+            over.pushBack(hi);
+        }
+        for (za::SizeT k = 0; !over.empty() && k < m.dome.size(); k++)
+        {
+            const DomeSun& d = m.dome[k];
+            const double   c = glm::dot(f.normal, d.toSun);
+            if (c < -0.001) // (light.exe's ANGLE_EPSILON: a face turned from a sun gets none of it)
+            {
+                continue;
+            }
+            const za::SizeT first = domeBoxes.size();
+            for (za::SizeT i = 0; i + 1 < over.size(); i += 2)
+            {
+                if (sweepMeets(plo, phi, d.toSun * domeReach, over[i], over[i + 1]))
+                {
+                    domeBoxes.pushBack(over[i] + 1.0); // (as the list has them: crossesBox grows them again)
+                    domeBoxes.pushBack(over[i + 1] - 1.0);
+                }
+            }
+            if (domeBoxes.size() != first)
+            {
+                domeWays.pushBack(DomeWay{static_cast<int>(k),
+                                          first,
+                                          domeBoxes.size() - first,
+                                          (1.0 - m.sunAngleScale) + m.sunAngleScale * za::max(c, 0.0)});
+            }
+        }
+    }
+    if (lit.empty() && !sunSlot && domeWays.empty())
     {
         row = tmax;
         return true;
@@ -2362,6 +2598,89 @@ bool carveDelta(const void*                   surf,
     const hull_t*    h0 = &w->hulls[0];
     glm::dvec3       way;
     za::Vector<Span> spans; // (a line's parts in the boxes: crossesBox)
+    // The sky along `toSky` from a luxel's point `q`, if its line crosses one of the `count` boxes: seen now and not as
+    // compiled (1), as compiled and not now (-1), the same (0). (the sun's line and each of the dome's)
+    // skylight: the compiled world's line is traced once, to what stops it and where. Stopped by a solid that is still
+    // there (the point half a unit into it: solid in the carved world, or in a piece): stopped now as well, with no
+    // trace of the carved world -- most lines through a box, whose crater is a small part of it. (This takes
+    // firstOutside's place here: a solid outside every box is the compiled one's.) A dome sun seen as compiled is seen
+    // now: a carve takes solid away, and what is left of a wall is no more than the wall (a loose piece's shadow in one
+    // sun of 65 is not looked for; the one sun's is, as before). So a dome sun's compiled line is traced only as far as
+    // it leaves its last box: nothing in the way till there, nothing a carve could have changed -- a face in the open
+    // walks the map's tree to the box, not to the sky's edge.
+    const auto skyChange =
+        [&](const glm::dvec3& q, const glm::dvec3& toSky, const glm::dvec3* lineBoxes, za::SizeT count, bool dome)
+    {
+        const glm::dvec3 farPoint = q + toSky * 16384.0;
+        const double     reach    = dome ? domeReach : 16384.0;
+        if (!crossesBox(q, q + toSky * reach, lineBoxes, count, 1.0, spans))
+        {
+            return 0;
+        }
+        traces++;
+        // (how far the compiled line is traced; `at`: where it is stopped, units from q)
+        const double far = dome && !spans.empty() ? reach * spans.back().t1 : 16384.0;
+        double       at  = far;
+        const int    c   = firstBlock(h0, h0->firstclipnode, q, q + toSky * far, 0.0, far, at);
+        const bool   was = c == CONTENTS_SKY;
+        if ((dome && c != CONTENTS_SOLID) || (c == CONTENTS_SOLID && outsideSkip && inSolid(q + toSky * (at + 0.5), -1)))
+        {
+            return 0;
+        }
+        traces++;
+        const bool now = worldFirst(q, farPoint) == CONTENTS_SKY && !brushes::blocks(glm::vec3{q}, glm::vec3{farPoint}, -1);
+        return was == now ? 0 : now ? 1 : -1;
+    };
+    // skylight: the dome's lines are made at every fourth luxel each way and the surface's last (the nodes), and a
+    // luxel between nodes traces a sun's line only if that sun's changed at one of the nodes round it (or one is in
+    // solid): the sky's light is soft and a rocket's hole 90 units and more across, wider than the nodes are apart, so
+    // the lines that change are found, and the many that don't (a face in the open, a room's far wall) cost a
+    // sixteenth. A node's answers are kept for this call (a slice; the next makes those it needs again).
+    constexpr int domeStride = 4;
+    const int nodesS = (smax - 1 + domeStride - 1) / domeStride + 1, nodesT = (tmax - 1 + domeStride - 1) / domeStride + 1;
+    enum : signed char
+    {
+        NodeUnmade,
+        NodeSame,
+        NodeSeen,   // (the sky seen now, not as compiled)
+        NodeHidden, // (as compiled, not now)
+        NodeSolid   // (no point of its own: the luxels round it make their own lines)
+    };
+    za::Vector<signed char> domeNodes, nodeOpen; // (node, way); (node): 0 not looked at, 1 open, 2 in solid
+    if (!domeWays.empty())
+    {
+        domeNodes.assign(static_cast<za::SizeT>(nodesS * nodesT) * domeWays.size(), NodeUnmade);
+        nodeOpen.assign(static_cast<za::SizeT>(nodesS * nodesT), 0);
+    }
+    bool       aborted  = false;
+    const auto domeNode = [&](int a, int b, za::SizeT wi)
+    {
+        const za::SizeT node = static_cast<za::SizeT>(b * nodesS + a);
+        signed char&    v    = domeNodes[node * domeWays.size() + wi];
+        if (v == NodeUnmade)
+        {
+            const glm::dvec3 q = luxelPoint(j, f, map, za::min(a * domeStride, smax - 1), za::min(b * domeStride, tmax - 1));
+            if (nodeOpen[node] == 0)
+            {
+                nodeOpen[node] = contentsAt(q) == CONTENTS_SOLID ? 2 : 1;
+            }
+            if (nodeOpen[node] == 2)
+            {
+                v = NodeSolid;
+                return v;
+            }
+            const DomeWay& dw     = domeWays[wi];
+            const int      t      = traces;
+            const int      change = skyChange(q,
+                                              m.dome[static_cast<za::SizeT>(dw.sun)].toSun,
+                                              domeBoxes.data() + dw.first,
+                                              dw.count,
+                                              true);
+            v                     = change == 0 ? NodeSame : change > 0 ? NodeSeen : NodeHidden;
+            aborted = aborted || (traces != t && abort()); // (after a line traced: the luxel done again from its start)
+        }
+        return v;
+    };
     // (a luxel at a time from `row`, the luxels' index: a stop waits for one luxel's traces at most)
     for (; row < tmax * smax; row++)
     {
@@ -2421,23 +2740,52 @@ bool carveDelta(const void*                   surf,
             }
             if (sunSlot)
             {
-                const glm::dvec3 farPoint = q + toSun * 16384.0;
-                if (crossesBox(q, farPoint, crossed, 1.0, spans))
+                if (const int change = skyChange(q, toSun, crossed.data(), crossed.size(), false); change != 0)
                 {
-                    traces++;
-                    const bool was = firstContents(h0, h0->firstclipnode, q, farPoint) == CONTENTS_SKY;
-                    const bool skip = !was && outsideSkip && firstOutside(h0, q, farPoint, spans, false) == CONTENTS_SOLID;
-                    traces += skip ? 0 : 1;
-                    const bool now = !skip && worldFirst(q, farPoint) == CONTENTS_SKY &&
-                                     !brushes::blocks(glm::vec3{q}, glm::vec3{farPoint}, -1);
-                    if (was != now)
+                    const double c = glm::dot(f.normal, toSun);
+                    add(0, m.sunColour * (m.sunValue * ((1.0 - m.sunAngleScale) + m.sunAngleScale * c) * rangeScale * change));
+                }
+            }
+            // skylight: the dome's suns the same way, each its small share: a holed roof lets the sky's soft light in
+            // (its nodes: the one it is, the two it lies between on a nodes' row or column, or the four round it)
+            const bool onS = i % domeStride == 0, onT = k % domeStride == 0;
+            const int  a1 = za::min(i / domeStride + 1, nodesS - 1), b1 = za::min(k / domeStride + 1, nodesT - 1);
+            const int  aLo = onS || i != smax - 1 ? i / domeStride : a1, aHi = onS ? aLo : a1;
+            const int  bLo = onT || k != tmax - 1 ? k / domeStride : b1, bHi = onT ? bLo : b1;
+            glm::dvec3 domeSum{0.0};
+            for (za::SizeT wi = 0; wi < domeWays.size(); wi++)
+            {
+                const DomeWay& dw     = domeWays[wi];
+                const DomeSun& d      = m.dome[static_cast<za::SizeT>(dw.sun)];
+                int            change = 0;
+                if (aLo == aHi && bLo == bHi)
+                {
+                    const signed char v = domeNode(aLo, bLo, wi);
+                    change              = v == NodeSeen ? 1 : v == NodeHidden ? -1 : 0;
+                }
+                else
+                {
+                    const bool same = domeNode(aLo, bLo, wi) == NodeSame && domeNode(aHi, bLo, wi) == NodeSame &&
+                                      domeNode(aLo, bHi, wi) == NodeSame && domeNode(aHi, bHi, wi) == NodeSame;
+                    if (!same && !aborted)
                     {
-                        const double c = glm::dot(f.normal, toSun);
-                        add(0,
-                            m.sunColour * (m.sunValue * ((1.0 - m.sunAngleScale) + m.sunAngleScale * c) * rangeScale *
-                                           (now ? 1.0 : -1.0)));
+                        const int t = traces;
+                        change      = skyChange(q, d.toSun, domeBoxes.data() + dw.first, dw.count, true);
+                        aborted     = traces != t && abort();
                     }
                 }
+                if (aborted)
+                {
+                    return false;
+                }
+                if (change != 0)
+                {
+                    domeSum += d.light * (dw.scale * rangeScale * change);
+                }
+            }
+            if (za::max(za::max(za::abs(domeSum.r), za::abs(domeSum.g)), za::abs(domeSum.b)) >= domeLeast)
+            {
+                add(0, domeSum);
             }
             for (int slot = 0; slot < nsty; slot++)
             {
@@ -2853,6 +3201,10 @@ void listLights(const glm::vec3* nearPoint, bool onlyStyled)
                bakes.traces,
                bakes.ms,
                pending());
+    Con_Printf("brush lights: sky dome %d suns (_sunlight2 %.0f, _sunlight3 %.0f)\n",
+               static_cast<int>(m.dome.size()),
+               m.domeValue[0],
+               m.domeValue[1]);
     for (const Light& l : m.lights)
     {
         if (onlyStyled && l.style != 0)
@@ -2887,6 +3239,61 @@ void listLights(const glm::vec3* nearPoint, bool onlyStyled)
                    -m.sunDir.z,
                    worldFirst(p, p - m.sunDir * 16384.0) == CONTENTS_SKY ? "the sky" : "a solid",
                    seen ? sun.x * rangeScale : 0.0);
+    }
+    if (!m.dome.empty() && currentWorld())
+    {
+        // skylight: the dome from there -- how many of its suns' ways meet the sky now, and as the map was compiled;
+        // what a floor there gets of them (lightmap units)
+        const hull_t* h0  = &currentWorld()->hulls[0];
+        int           now = 0, was = 0;
+        glm::dvec3    floorNow{0.0}, floorWas{0.0};
+        for (const DomeSun& d : m.dome)
+        {
+            const glm::dvec3 farPoint = p + d.toSun * 16384.0;
+            const glm::dvec3 share = d.light *
+                                     (((1.0 - m.sunAngleScale) + m.sunAngleScale * za::max(d.toSun.z, 0.0)) * rangeScale);
+            if (firstContents(h0, h0->firstclipnode, p, farPoint) == CONTENTS_SKY)
+            {
+                was++;
+                floorWas += d.toSun.z > 0.0 ? share : glm::dvec3{0.0};
+            }
+            if (worldFirst(p, farPoint) == CONTENTS_SKY && !brushes::blocks(glm::vec3{p}, glm::vec3{farPoint}, -1))
+            {
+                now++;
+                floorNow += d.toSun.z > 0.0 ? share : glm::dvec3{0.0};
+            }
+        }
+        Con_Printf(
+            "  sky dome from there: %d of %d suns' ways meet the sky (%d as compiled); a floor there gets %.1f %.1f "
+            "%.1f of them (%.1f %.1f %.1f as compiled)\n",
+            now,
+            static_cast<int>(m.dome.size()),
+            was,
+            floorNow.x,
+            floorNow.y,
+            floorNow.z,
+            floorWas.x,
+            floorWas.y,
+            floorWas.z);
+        // (the carved boxes the relight tests its lines against: how many, and the nearest one's size)
+        const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+        glm::dvec3                    size{0.0};
+        double                        best = 1e30;
+        for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+        {
+            const double away = glm::length(p - glm::clamp(p, boxes[i], boxes[i + 1]));
+            if (away < best)
+            {
+                best = away;
+                size = boxes[i + 1] - boxes[i];
+            }
+        }
+        Con_Printf("  carved boxes: %d; the nearest %.0f away, %.0f x %.0f x %.0f\n",
+                   static_cast<int>(boxes.size() / 2),
+                   boxes.empty() ? 0.0 : best,
+                   size.x,
+                   size.y,
+                   size.z);
     }
     za::stableSort(order.begin(),
                    order.end(),
