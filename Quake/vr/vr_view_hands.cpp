@@ -6016,7 +6016,8 @@ bool mantleHeld(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 {
     MantleHeld& m = seatView().mantleHeld[hand];
     m.frame       = -1;
-    if (otherSubject || !flatplay::active() || !climb::mantleArmedHand(hand))
+    // (vrfeel2: and a headset's armed hand resting on the top of the ledge it pushed down on, climb's restStep)
+    if (otherSubject || !climb::mantleArmedHand(hand))
     {
         return false;
     }
