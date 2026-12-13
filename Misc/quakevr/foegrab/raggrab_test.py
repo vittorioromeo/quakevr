@@ -388,10 +388,10 @@ def case_slip():
     gp = gaps(flat)
     most = max(gp or [0.0]) * UNITS_CM
     over = re.search(r"limb grab over \(slipped\): \S+ \(\d+\) moving [\d.]+ m/s at [\d.]+ s into its stagger: (it recovers|it goes over)", flat)
-    lean = re.search(r"limb grab slipped: \S+ \(\d+\) leaning (\d+) degrees \(it catches itself under (\d+)\)", flat)
+    lean = re.search(r"limb grab slipped: \S+ \(\d+\) leaning ([\d.]+) degrees \(it catches itself under ([\d.]+)\)", flat)
     # (His answer D: it recovers and fights on, unless it leans too far to: then over.)
-    up = over and lean and (("recovers from its stagger" in flat and int(lean.group(1)) <= int(lean.group(2))) if
-                            over.group(1) == "it recovers" else int(lean.group(1)) > int(lean.group(2)))
+    up = over and lean and (("recovers from its stagger" in flat and float(lean.group(1)) <= float(lean.group(2))) if
+                            over.group(1) == "it recovers" else float(lean.group(1)) > float(lean.group(2)))
     if old:
         print(f"raggrab: (old rule) taken {cls}: the hand's gap got to {most:.0f} cm; slipped {sl}")
         verdict(cls and most > 100 and not bad(flat), f"old rule: the hand still held it {most:.0f} cm off (what he saw)")
