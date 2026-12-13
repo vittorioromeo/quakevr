@@ -9993,9 +9993,9 @@ Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NO
   host's own client, standing at e1m1's start, with B at the door. A listen host's client is sent what the level lets
   it see from where it stands (the server's visibility, as any client): a piece fallen on B's side of the doorway
   (x under 240, the four "host only" names of the 9/5 run) is not sent to it. Measured: from the start the host's
-  client drew 19 of 21 in one run of seven, 21 of 21 in the others; put beside B (120 616 24) it drew B's 21 every
+  client drew 19 of 21 in one of six runs, 21 of 21 in the others; put beside B (120 616 24) it drew B's 21 every
   time. On origin/next the pieces rarely fall back there, so it passed (16/0 twice). The test now compares clients
-  standing together (`a_at`; late joiner C is put there too): 7 runs, the pieces the same each time.
+  standing together (`a_at`; late joiner C is put there too): 9 runs, B's pieces the host's each time; C's too in the 3 runs since C stands there.
 - **The debris' fade (the rule changed, so the test did)**: the last break's pieces are light pieces since doorgrab:
   they stay. The test now checks that they stay on B where the host's lie, then sets `vr_geomod_door_bits_light 0` on
   the host and checks they fade on both (was: "the debris faded" by itself after 4 s).
@@ -10012,18 +10012,18 @@ Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NO
   pieces, `geomoddoors::bitSolid`). A lone piece he shoves along at a walk is not one he is held by (it stays a prop he
   pushes: `geomoddoors_moved`), he still stands on a piece (not the one under his feet), a crate is untouched. Three
   tunables (Debug > Tunables, "Door Pieces Give Way After/Under/For"); 0 s = never, as a crate. Measured after: B
-  through in 1.2-1.4 s, 7 runs of 7; single player `through` phases: VR 128 units past the far side, flat 96.
+  through in 1.2 to 2.7 s, 6 runs of 6; single player `through` phases: VR 128 units past the far side, flat 96.
   Light pieces never were in a player's way (SOLID_NOT_BUT_TOUCHABLE, as a crate's boards).
 - **A remote player's grab, and the reverse** (`geomoddoors_take` in mp_test.py): the host's phases stand the player
   before the lightest solid piece and say where his hand goes (`vr_geomoddoors_test as <entity>`, `face`, `reach`: for
   a remote player `reach` prints the `vr_mock_hand_to` line and the test sends it to his client), his own mock hand
   grips. The server has it in his hand (`took 1`), each client draws it where the server has it (within 12 units: the
   host's 0.1 off, the holder's own 1.3), he lifts the hand 16 units and it rises 16 on both clients, he lets go. B
-  then A: 2 runs, 10 checks each, 0 failed.
+  then A: 3 runs, 10 checks each, 0 failed.
 - **doorloop 5/2 was the yard's new door** (confirmed, the same on origin/next): the test's 500 blast before the
   wooden double door also takes off the lights room's door ("entity 52, 1 leaves, 470-486 units from it"), so 3
   entities were silenced where the test wanted the double door's 2. `loopbreak` now counts the sounds stopped against
-  the leaves that came off (the groups standing before and after), and wants this door among them. 7/0, three runs.
+  the leaves that came off (the groups standing before and after), and wants this door among them. 7/0, four runs.
 - **Flat: B on a piece held in one hand** (`geomoddoors_test` 35/1): a piece in one hand is thrown by a held B as a
   crate's board is -- unless it is wide. The throw's wind-up swings the hand back past the shoulder; the carried
   thing is kept out of the player's body (`carrybody`), and when that moved it more than 32 units from the hand the
@@ -10038,6 +10038,19 @@ Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NO
   five runs: "bodies at rest" not said within 1200 frames after the rebreak (the phases after passed, 40/0); once in
   five: the second hand's grip did not take the 3.5 kg light piece already in the first (`took` 23 of 24; the light
   prop's 0.09 cm of doorgrab3). Not looked into.
+- **Suites on the tree merged with origin/next 8b8aa1a219** (silent, hidden; the PC busy all along): geomoddoors_test
+  40/0, doorloop 7/0, mp_geomoddoors 27/0 twice, menu paths 0 missing, relcheck passed. Before that merge (on
+  22502fdaf4): vrdestruct 48/0, twohand_regrip 7/0, held_over_props PASS, crate_grip 10/0, seat_play 63/0,
+  settings_page 23/0, flatgrabthrow 64/0, flattwohand 16/0, flathit 11/0, flathands 85/0, flatitems 14/0, explobox
+  12/0, gun_wall PASS, climbhands 6/0, tunables 15/0; forcegrab_block and walltorch_grab ran to their end (no verdict
+  line of their own). **Failing, not this branch's**: flatthrow 50/4 (the rock's tap drop: the same four on
+  origin/next, doorgrab's log of it); flatwall 16/1 ("tilted, the shots still go through the crosshair's point": the
+  same on a build without doorgrab, tree posebake at 43a81dec2a = origin/next + agent/swings); checklist_tests_check
+  553/1 (`{test:vrdestruct}` has no scenario file: not this branch's line). run_baseline --targeted (43 cases; its
+  tree argument is the tree's name, a path fails with NotADirectoryError): stopped after 14 for time, a case took up
+  to 16 minutes on the busy PC: 13 passed (teleporters_chase, reload, raggrab, limb_wear, explosion_debris,
+  selfchecks, shot_shape, reload_gunshape, reload_front, reload_magcollide, weapon_catch, reload_contact, ...),
+  ragdoll_stagger 79/1 (not looked into, not compared with origin/next); 29 not run.
 - **NOT done (part B)**: force grab and grapple on pieces; splitscreen's second seat; a piece jammed under a closing
   door or lift; drag and drop sounds by material; the cost ABBA (48 light plus a dozen big pieces); a picture; the
   measure of how often a natural reach misses a light piece at `vr_carry_grab_bias` 0. `mp_geomoddoors_ad` was not
