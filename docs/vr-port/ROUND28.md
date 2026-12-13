@@ -9362,3 +9362,41 @@ water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_
 (release-check and release-check-tests). **Not tested:** the Quest; liquid faces in the relight; a lit lava or slime
 pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
 a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.
+
+## pvphits: a swing that dealt nothing when the frames came unevenly (branch agent/pvphits, 2026-12-13)
+
+`mp_test.py melee` failed 5 runs of 8 and `blade` 3 of 6 on a loaded PC: one sword swing in six between two players
+never landed ("damage None", no dirparry line). It was the game, with a second cause in the test's mock headset.
+
+**The game's (fixed).** The server's trace of a lost swing (`MP_SWING_TRACE=1`: `developer 3`, "melee trace:") shows
+the blade moving on but its speeds zero for four ticks (`vfar 0 0 0 vgrip 0 0 0`), just as it crossed the other player:
+"melee debug: hand 1 slash at the blade: grip 0.0 far 0.0 ... need 4.0". The attacker's own game said why
+(`vr_debug_weight 1`): "weight: main put back in the hand (the hand jumped; 3 cm, 3 deg off; the hand 20.5 m/s)", for
+a hand moving at 5.2 m/s. A weapon put back in the hand is marked a jump in the moves for 50 ms (`weight::dropBits`,
+`VR_HANDJUMP_*`, since dd4eab0846, 2026-10-23: before the multiplayer tests existed, so they were always so), and
+`VR_Melee_Track` takes no speed from a jumped hand.
+- The spring measured the hand's move over the frame's dt (`vr_gametime`), but a frame's poses are sampled a frame
+  earlier (the weight trace: the target's move over the frame before's dt is a steady 4.8-5.3 m/s, over its own
+  0.6-21.8). A late frame followed by a short one (a ratio of 4 at this speed: 9 ms then 2 ms at the tests' 400 fps;
+  on a headset a hitch of 55 ms then a 14 ms frame, or a dropped frame under a faster hand) read as a jump over
+  `jumpSpeed` (20 m/s).
+- `weight::spring` now steps on the poses' own clock (`hands::State::poseTime`, `poseStep`: the wrenches' rule, one
+  helper for both), and `hands::update` sets `poseTime` before the hands are placed (it was set after them, so the
+  spring and the wrenches read the frame before's: the first try, with the clock alone, changed nothing). The same
+  poses again: no step. Single-player too: the same code reads the same flag.
+
+**The test's (fixed in the mock).** With that gone, the swings still lost had "too far behind" at 5.8-8.2 m/s: the
+attacker's game itself stood still 110-160 ms twice within a 300 ms swing (starved by the other games; the server saw
+gaps of 111 and 83 ms between his poses). `vr_mock_play` ran on realtime, so the hand skipped 60-80 cm of the swing.
+The mock headset now has its own clock (`mockNow()`: realtime less the part of each frame over 50 ms) for its plays,
+glides, swings and pose times: a held-up game plays its motion late and whole, as fixed frames already do, and says so
+("vr_mock_play: a frame of 160 ms: the motion played 110 ms late"; mp_test notes it per swing). One swing passed with
+its game held up 12 times (frames up to 309 ms).
+
+**Left as it is:** a real player's own game freezing over 100 ms mid-swing still loses that part of the swing
+(`VR_Melee_Track`: poses over 0.1 s apart are not one motion; the spring's put back past 60 cm). The network does not
+cause it: the moves carry the poses' clock and the move buffer keeps them.
+
+**Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
+back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
+
