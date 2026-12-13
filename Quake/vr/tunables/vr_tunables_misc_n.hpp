@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a1f539f0e2d6d178")
+#pragma detect_mismatch("qvr_tunables_table", "96932009d3a7e938")
 #endif
 
 namespace qvr
@@ -27,7 +27,7 @@ inline constexpr Tunable vr_nailpistol_mag_eject_speed{"vr_nailpistol_mag_eject_
 inline constexpr Tunable vr_nailpistol_mag_eject_hand{"vr_nailpistol_mag_eject_hand", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_nailpistol_slide_delay{"vr_nailpistol_slide_delay", "0.175", tunableValue("0.175")};
 #else
-extern Tunable tunables[3774]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3777]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_note_replay = tunables[54];
 inline constexpr Tunable& vr_note_replay_seconds = tunables[55];
 inline constexpr Tunable& vr_nailpistol_volume = tunables[81];

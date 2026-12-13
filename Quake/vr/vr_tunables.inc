@@ -4039,6 +4039,9 @@ QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this
 QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
 QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
 QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_moss_fire_far, "1") // a burning strand seen from far off: its whole length alight (as the fire before burnall), times; nearer than vr_moss_fire_far_start only the fire's line, glowing edges and embers (0: those at any distance)
+QVR_TUNABLE(vr_moss_fire_far_start, "60") // units from the eye: where the far look begins to come in
+QVR_TUNABLE(vr_moss_fire_far_full, "120") // ... and where it is all in
 QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow round you as you move (the chunks nearest you at once)
 QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
 QVR_TUNABLE(vr_burnfx_sound, "0.6") // burning grass, moss and cobwebs (vr_burnfx.cpp): their crackle and whoosh at a full fire, 0..1 (0 silent)

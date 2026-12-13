@@ -21,6 +21,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -3870,6 +3871,116 @@ ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s)
     }
     b.f = za::clamp(b.f, 0.f, 1.f);
     return b;
+}
+
+namespace
+{
+bool      swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
+SwingFit  swingFitAsked;       // seat-shared: the Rig Studio's one window asks, the server's pose answers
+SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
+
+// `v` turned about the unit axis `n` by `angle` (radians).
+[[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& n, float angle)
+{
+    const float c = za::cos(angle), s = za::sin(angle);
+    return v * c + glm::cross(n, v) * s + n * (glm::dot(n, v) * (1.f - c));
+}
+
+// The plane two directions turn in: its unit normal and the angle between them. False: they do not turn (under a
+// degree), or point opposite ways (no one shortest way).
+[[nodiscard]] bool swingPlane(const glm::vec3& fa, const glm::vec3& fb, glm::vec3& n, float& angle)
+{
+    const glm::vec3 x = glm::cross(fa, fb);
+    const float     s = glm::length(x), c = glm::dot(fa, fb);
+    if (s < 0.0175f)
+    {
+        n     = glm::vec3{0.f, 0.f, 1.f};
+        angle = 0.f;
+        return false;
+    }
+    n     = x / s;
+    angle = za::atan2(s, c);
+    return true;
+}
+} // namespace
+
+bool swingOld()
+{
+    return swingOldWay;
+}
+
+SwingFit& swingFit()
+{
+    return swingFitAsked;
+}
+
+SwingCost& swingCost()
+{
+    return swingCostMeter;
+}
+
+void setSwingOld(bool old)
+{
+    swingOldWay = old;
+}
+
+SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share)
+{
+    const float     u  = za::clamp(share, 0.f, 1.f);
+    const glm::vec3 fa = glm::normalize(a.fw), fb = glm::normalize(b.fw);
+    glm::vec3       n{0.f, 0.f, 1.f};
+    float           angle = 0.f;
+    const bool      turns = swingPlane(fa, fb, n, angle);
+    SwingPose       out;
+    out.fw = turns ? turned(fa, n, angle * u) : glm::normalize(fa + (fb - fa) * u);
+    // (the edge carried by the turn, then rolled about the direction by its share of what is left to b's edge)
+    const glm::vec3 ua   = glm::normalize(a.up - fa * glm::dot(a.up, fa));
+    const glm::vec3 ub   = glm::normalize(b.up - fb * glm::dot(b.up, fb));
+    const glm::vec3 uaAt = turns ? turned(ua, n, angle) : glm::normalize(ua - fb * glm::dot(ua, fb));
+    const float     roll = za::atan2(glm::dot(glm::cross(uaAt, ub), fb), glm::dot(uaAt, ub));
+    const glm::vec3 uu   = turns ? turned(ua, n, angle * u) : glm::normalize(ua - out.fw * glm::dot(ua, out.fw));
+    out.up               = turned(uu, out.fw, roll * u);
+    // (the hand: the same turn about the same axis, as a rigid weapon's; across the plane evenly)
+    const glm::vec3 h      = b.pos - a.pos;
+    const float     across = turns ? glm::dot(h, n) : 0.f;
+    const glm::vec3 in     = h - n * across;
+    const float     half   = za::sin(angle * 0.5f);
+    if (!turns || half < 1e-4f)
+    {
+        out.pos = a.pos + h * u;
+        return out;
+    }
+    // (across the plane by the share of the chord the arc has come: the hand and the tip each stay in one plane, tilted)
+    const float along = 0.5f * (1.f + za::sin((2.f * u - 1.f) * angle * 0.5f) / half);
+    out.pos = a.pos + turned(in, n, -(1.f - u) * angle * 0.5f) * (za::sin(angle * u * 0.5f) / half) + n * (across * along);
+    return out;
+}
+
+float swingShare(const SwingPose& a, const SwingPose& b, const SwingPose& now, float reach)
+{
+    const glm::vec3 fa = glm::normalize(a.fw), fb = glm::normalize(b.fw), fn = glm::normalize(now.fw);
+    glm::vec3       n{0.f, 0.f, 1.f};
+    float           angle  = 0.f;
+    const bool      turns  = swingPlane(fa, fb, n, angle);
+    float           byTurn = 0.f, turnW = 0.f;
+    if (turns)
+    {
+        byTurn = za::clamp(za::atan2(glm::dot(glm::cross(fa, fn), n), glm::dot(fa, fn)) / angle, 0.f, 1.f);
+        turnW  = angle * reach;
+    }
+    const glm::vec3 h      = b.pos - a.pos;
+    const float     travel = glm::length(h);
+    float           byHand = 0.f, handW = 0.f;
+    if (travel > 0.25f)
+    {
+        byHand = za::clamp(glm::dot(now.pos - a.pos, h) / (travel * travel), 0.f, 1.f);
+        handW  = travel;
+    }
+    if (turnW + handW <= 0.f)
+    {
+        return 1.f; // (the two poses one: at it)
+    }
+    return (byTurn * turnW + byHand * handW) / (turnW + handW);
 }
 
 Key keyAt(int kind, int klass, int pose, const ActTimes& a, float s)

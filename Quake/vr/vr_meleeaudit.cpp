@@ -3,6 +3,7 @@
 // humanoids' punches and shoves against the unarmed attacks' phase multipliers, which it sets while it runs.
 
 #include "vr_meleeaudit.hpp"
+#include "vr_agpose.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -544,6 +545,30 @@ void init()
         }
         Con_Printf("vr_armjitter_old %d\n", agarms::oldWays());
     });
+    // vr_swingpath_old 0|1: a swing's weapon between its keys as it was (the keys' numbers mixed on the swing: the
+    // path left the plane of the two posed poses) for a before and after (ROUND28 "swings"). Not kept.
+    Cmd_AddCommand("vr_swingpath_old",
+                   []()
+    {
+        if (Cmd_Argc() >= 2)
+        {
+            agpose::setSwingOld(Q_atoi(Cmd_Argv(1)) != 0);
+        }
+        Con_Printf("vr_swingpath_old %d\n", agpose::swingOld() ? 1 : 0);
+    });
+    // vr_swingpath_cost [frames] [n]: what the straight way costs the server: the pose builtin's time a server frame
+    // and, of it, the two ends' (the two keys' poses made for each humanoid inside a swing), over `frames` server
+    // frames (720), the frames with exactly `n` (16) inside a swing apart. Prints `swingcost: ...` lines, the last
+    // `swingcost: done`. Scene swingcost_16; with vr_swingpath_old 1 the ends are not made (ROUND28 "swings3").
+    Cmd_AddCommand("vr_swingpath_cost",
+                   []()
+    {
+        agpose::SwingCost& c = agpose::swingCost();
+        c                    = agpose::SwingCost{};
+        c.left               = Cmd_Argc() >= 2 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 720;
+        c.want               = Cmd_Argc() >= 3 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 16;
+        Con_Printf("vr_swingpath_cost: %d server frames, full at %d inside a swing\n", c.left, c.want);
+    });
 }
 
 bool wantsArms()
@@ -554,12 +579,30 @@ bool wantsArms()
 void arms(const ArmsDrawn& drawn)
 {
     ArmsDrawn a = drawn;
+    // (the right weapon in the world: its grip and 30 units along it, as drawn and as the game has it this frame)
+    glm::vec3 world[4]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}};
+    bool      haveWorld = false;
     if (sv.active && a.ent > 0 && a.ent < sv.qcvm.num_edicts)
     {
         // (in an act, by the game's own word where this is its server: a strike's keys move the arms on purpose)
         const progs::ServerVm      vm;
         const progs::FieldOffsets& f = progs::fields();
         a.striking                   = f.vr_ag_act >= 0 && progs::fieldFloat(EDICT_NUM(a.ent), f.vr_ag_act) != 0.f;
+        if (a.prop > 0 && a.prop < sv.qcvm.num_edicts && a.prop < cl.num_entities && !EDICT_NUM(a.prop)->free)
+        {
+            const auto along = [](const float* origin, const float* angles, glm::vec3& at, glm::vec3& tip)
+            {
+                vec3_t ang{-angles[0], angles[1], angles[2]}, fw, right, up;
+                AngleVectors(ang, fw, right, up);
+                at  = geom::vec(origin);
+                tip = at + geom::vec(fw) * 30.f;
+            };
+            const edict_t*  p = EDICT_NUM(a.prop);
+            const entity_t& c = cl_entities[a.prop];
+            along(c.origin, c.angles, world[0], world[1]);
+            along(p->v.origin, p->v.angles, world[2], world[3]);
+            haveWorld = true;
+        }
     }
     if (aj.test)
     {
@@ -570,7 +613,7 @@ void arms(const ArmsDrawn& drawn)
         return;
     }
     // (one line, made whole: the console's log takes a line a print)
-    char             line[640];
+    char             line[800];
     int              at       = q_snprintf(line,
                                            sizeof(line),
                                            "MJ|%.5f|%d|%d|%d|%d|%d|%.4f|%d|%.5f|%.5f|%.3f %.3f %.3f %.3f %.3f",
@@ -599,16 +642,26 @@ void arms(const ArmsDrawn& drawn)
                          static_cast<double>(v->y),
                          static_cast<double>(v->z));
     }
-    q_snprintf(line + at,
-               sizeof(line) - static_cast<size_t>(at),
-               "|%.2f %.2f %.2f %.2f %.1f %g %g",
-               static_cast<double>(a.why[0]),
-               static_cast<double>(a.why[1]),
-               static_cast<double>(a.why[2]),
-               static_cast<double>(a.why[3]),
-               static_cast<double>(a.why[4]),
-               static_cast<double>(a.why[5]),
-               static_cast<double>(a.why[6]));
+    at += q_snprintf(line + at,
+                     sizeof(line) - static_cast<size_t>(at),
+                     "|%.2f %.2f %.2f %.2f %.1f %g %g %.3f",
+                     static_cast<double>(a.why[0]),
+                     static_cast<double>(a.why[1]),
+                     static_cast<double>(a.why[2]),
+                     static_cast<double>(a.why[3]),
+                     static_cast<double>(a.why[4]),
+                     static_cast<double>(a.why[5]),
+                     static_cast<double>(a.why[6]),
+                     static_cast<double>(a.why[7]));
+    for (int i = 0; haveWorld && i < 4; i++)
+    {
+        at += q_snprintf(line + at,
+                         sizeof(line) - static_cast<size_t>(at),
+                         "|%.3f %.3f %.3f",
+                         static_cast<double>(world[i].x),
+                         static_cast<double>(world[i].y),
+                         static_cast<double>(world[i].z));
+    }
     Con_Printf("%s\n", line);
 }
 

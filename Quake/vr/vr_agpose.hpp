@@ -325,6 +325,56 @@ struct ActBlend
     float f{0.f};
 };
 [[nodiscard]] ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s);
+// The weapon's straight way between two posed keys (ROUND28 "swings"). A weapon as it is posed: its hand's place, its
+// direction (forward) and its edge (up), in one space. Between two of them the weapon turns the shortest way: its
+// direction along the arc in the plane of the two end directions, its edge rolling evenly about it, the weapon as one
+// rigid thing about one axis, so its hand and its tip go each along an arc in one plane (a straight line where the
+// direction does not turn); what the hand moves across that plane is added by the chord, so each stays in one plane.
+struct SwingPose
+{
+    glm::vec3 pos{0.f};
+    glm::vec3 fw{1.f, 0.f, 0.f};
+    glm::vec3 up{0.f, 0.f, 1.f};
+};
+// The weapon `share` (0..1) of the way from `a` to `b`.
+[[nodiscard]] SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share);
+// How far along that way `now` is (0..1): by its direction's turn and its hand's travel, each by how far it moves the
+// weapon (a point `reach` units along it for the turn). The game asks it of the pose its own blend made, so the speed
+// along the way is the act's own (its phases' easing, the keys' times, the wind-up's hold).
+[[nodiscard]] float swingShare(const SwingPose& a, const SwingPose& b, const SwingPose& now, float reach);
+// The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
+[[nodiscard]] bool swingOld();
+void               setSwingOld(bool old);
+// What the straight way costs the server (vr_swingpath_cost; ROUND28 "swings3"): while `left` > 0 the server's pose
+// builtin times itself and what it spends on the two ends (PF_agpose, agSwingCostNote), a server frame at a time;
+// the frames with exactly `want` humanoids inside a swing are summed apart. Printed when `left` runs out.
+struct SwingCost
+{
+    int    left{0};  // server frames still to measure (0: off, nothing timed)
+    int    want{16}; // a "full" frame: this many humanoids inside a swing
+    float  lastTime{-1.f};
+    int    frames{0}, fullFrames{0}, most{0};
+    int    frameN{0}, frameSwings{0};
+    double framePose{0.}, frameEnds{0.};
+    int    n{0}, swings{0};
+    double pose{0.}, ends{0.}, fullPose{0.}, fullEnds{0.};
+};
+[[nodiscard]] SwingCost& swingCost();
+// Add Key at Playhead on the straight way (the Rig Studio; ROUND28 "swings2"): the key added holds the keys' old mix,
+// which is not where the weapon is between two keys now. Asked here, the server's next pose of humanoid `ent` held on
+// that key fits the key's right place and turn so its pose is the weapon as it was last sent (agSwingFitKey,
+// vr_builtins_agpose.inc): the key is added where the weapon is. `frames`: given up after that many of its poses.
+struct SwingFit
+{
+    int   ent{0};
+    int   code{-1}; // (-1: none asked)
+    int   frames{0};
+    float at{0.f};      // the key's time into the act (s)
+    int   fitted{0};    // how many were fitted (a test's count)
+    float lastOff{0.f}; // the last fit: the weapon's hand from where it was (units), its turn from it (degrees)
+    float lastTurn{0.f};
+};
+[[nodiscard]] SwingFit& swingFit();
 // The keys as the game blends them at time `s` (an in-between key's start: its Time left zero).
 [[nodiscard]] Key keyAt(int kind, int klass, int pose, const ActTimes& a, float s);
 // Key `code`'s place (its Time, else its phase's own) and its time; the Cast's key: past its raise.
