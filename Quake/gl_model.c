@@ -706,7 +706,7 @@ Mod_LoadTextures
 
 static void Mod_LoadTextures (lump_t *l)
 {
-	char		source[MAX_QPATH]; // QVR: the file its textures are read from again (a relit map's copy, not the map's name: VR_ModelFile)
+	char		bspfile[MAX_QPATH]; // QVR: the file its textures are read from again (a relit map's copy, not the map's name: VR_ModelFile)
 	int		i, j, pixels, num, maxanim, altmax;
 	miptex_t	*mt;
 	texture_t	*tx, *tx2;
@@ -747,8 +747,8 @@ static void Mod_LoadTextures (lump_t *l)
 		char (*names)[17] = (char (*)[17]) VR_HeapMalloc (nummiptex * sizeof (*names));
 		const char **namelist = (const char **) VR_HeapMalloc (nummiptex * sizeof (*namelist));
 		int *kinds = (int *) VR_HeapMalloc (nummiptex * sizeof (*kinds));
-		q_strlcpy (source, VR_ModelFile (loadmodel->name), sizeof(source)); // QVR
-	for (i=0 ; i<nummiptex ; i++)
+		q_strlcpy (bspfile, VR_ModelFile (loadmodel->name), sizeof(bspfile)); // QVR
+		for (i=0 ; i<nummiptex ; i++)
 		{
 			int ofs = LittleLong (m->dataofs[i]);
 			names[i][0] = 0;
@@ -831,7 +831,8 @@ static void Mod_LoadTextures (lump_t *l)
 
 		// QVR BEGIN (maptex): no picture in the file, its name and size only (a shipped map built with id's textures:
 		// bsp_strip_textures.py): filled from the player's own Quake maps by name, or a plain check (vr/vr_maptex.cpp)
-		if (loadmodel->bspversion != BSPVERSION_QUAKE64 && mt->offsets[0] == 0)
+		const qboolean stripped = loadmodel->bspversion != BSPVERSION_QUAKE64 && mt->offsets[0] == 0;
+		if (stripped)
 		{
 			if (!isDedicated)
 				VR_MapTexFill (loadmodel->name, tx->name, tx->width, tx->height, (byte *)(tx+1));
@@ -851,6 +852,10 @@ static void Mod_LoadTextures (lump_t *l)
 
 		if (!isDedicated) //no texture uploading for dedicated server
 		{
+			// QVR BEGIN: reload stripped textures from their model-owned pixels. Their BSP contains only zeros.
+			const char *source = stripped ? "" : bspfile;
+			offset = stripped ? (src_offset_t)(tx+1) : (src_offset_t)texels - (src_offset_t)mod_base;
+			// QVR END
 			int tweakscope = TexMgr_SetTweakScope (VR_TexTweakId (tx->name)); // QVR (textweaks): the textures made for it take its look
 			if (tx->type == TEXTYPE_SKY)
 			{
@@ -879,12 +884,11 @@ static void Mod_LoadTextures (lump_t *l)
 					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, fwidth, fheight,
 						fmt, data, filename, 0, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
 				}
-				else //use the texture from the bsp file
+				else // QVR: the BSP texture (source and offset above, including the stripped case)
 				{
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					offset = (src_offset_t)texels - (src_offset_t)mod_base; // QVR: was mt+1 (a Quake 64 map's textures were read again 4 bytes early)
-					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-						SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS); // QVR: source
+					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height, // QVR: source and offset above
+						SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
 				}
 			}
 			else //regular texture
@@ -936,7 +940,6 @@ static void Mod_LoadTextures (lump_t *l)
 					qboolean fullbrights = Mod_CheckFullbrights ((byte *)(tx+1), pixels); // QVR: kept for the external maps
 					int extmaps; MOD_STEP ("texture: external pack's maps found", extmaps = VR_ExtMapsPrepare (loadmodel, tx->name, (byte *)(tx+1), SRC_INDEXED, tx->width, tx->height)); // QVR: before the normal map (vr_pbr asks whether the pack's is complete)
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					offset = (src_offset_t)texels - (src_offset_t)mod_base; // QVR: was mt+1 (a Quake 64 map's textures were read again 4 bytes early)
 					if (fullbrights) // QVR: was Mod_CheckFullbrights ((byte *)(tx+1), pixels): computed above, kept for the external maps
 					{
 						if (tx->type != TEXTYPE_CUTOUT)

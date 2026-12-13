@@ -16,8 +16,8 @@ strip=$(python "$HERE/maps/bsp_strip_textures.py" "$COPY" 2>&1 | tr -d '\r')
 # texture of the copy is renamed to a name no map has.)
 python -c "import sys;p=sys.argv[1];d=bytearray(open(p,'rb').read());i=d.find(b'rock5_1\0');d[i:i+8]=b'mtx_none';open(p,'wb').write(d)" "$COPY"
 log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Timeout 240 \
-	-Script "map vrdestruct;wait30;echo maptex: yard;vr_maptex;map maptex_t;wait30;echo maptex: copy;vr_maptex;echo maptex: run over;toggleconsole;quit" \
-	-QuitOn "maptex: run over" -Filter "^maptex|is in none of your|ENGINE|TIMEOUT|Host_Error" 2>&1 | tr -d '\r')
+	-Script "map vrdestruct;wait30;echo maptex: yard;vr_maptex;vr_textweaks_test;map maptex_t;wait30;echo maptex: copy;vr_maptex;echo maptex: run over;toggleconsole;quit" \
+	-QuitOn "maptex: run over" -Filter "^maptex|^textweaks:|is in none of your|ENGINE|TIMEOUT|Host_Error" 2>&1 | tr -d '\r')
 mv "$COPY" "$ROOT/scratch/maptex_t.bsp"
 has() { grep -qE "$2" <<<"$1" && echo 1 || echo 0; }
 yard=$(sed -n '/^maptex: yard/,/^maptex: copy/p' <<<"$log"); copy=$(sed -n '/^maptex: copy/,$p' <<<"$log")
@@ -29,4 +29,5 @@ check $(has "$copy" "maps/maptex_t.bsp: [1-9][0-9]* textures filled from your Qu
 check $(has "$log" "maps/maptex_t.bsp: the texture .* is in none of your Quake maps") "a missing texture is said on the console"
 check $(( $(grep -c "is in none of your Quake maps" <<<"$log") == 1 )) "... once a map, not once a texture"
 check $(( 1 - $(has "$log" "ENGINE|Host_Error|TIMEOUT") )) "both maps load and run"
+expect_verdict "$yard" "textweaks" "stripped textures survive editing and reloading"
 verdict; exit $fail
