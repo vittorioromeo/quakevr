@@ -1008,7 +1008,7 @@ void ragWeaponMeasure(const ArmPose& s, const entity_t* e)
             posed[b] = rigpose::Rigid{r, t};
         }
     }
-    const agbody::Proxies* px = chest >= 0 ? agbody::of(src, *rig, chest, a->torsoSides) : nullptr;
+    const agbody::Proxies* px = chest >= 0 ? agbody::of(src, *rig, chest, a->torsoSides, a->torsoWide) : nullptr;
     const agbody::Posed    q = px && za::abs(scale - 1.f) < 1e-3f ? agbody::pose(*px, posed, nullptr) : agbody::Posed{};
     for (int side = 0; side < 2; side++)
     {

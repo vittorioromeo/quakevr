@@ -9934,6 +9934,96 @@ asked for it. Scripts: `review/floodtime/` (bench.sh, rows.py: the PC; q.sh, q_c
   the fix (one APK: the fix's; the swap does not exist there); the Quest with the wave mesh on; lava; a remote client's
   or a second seat's cost; flat screen.
 
+## rigsolve3: the Problems list's own wrong causes fixed, biggest first; a row says its cause and its button (branch agent/rigsolve3, 2026-12-13)
+
+brief_rigsolve3.md. His goal: a Problems list of things he can solve. All counts on a copy of his keys
+(`qvr-kit/scratch/his_poses_1213.cfg`, read only; `scratch/rigsolve3_all.sh`: Scan All + gocheck, + usegrip, + Fix
+All Big applied and scanned again). No pose key of his was changed; the AD Crossbow Knight's drawn poses changed (below).
+
+- **Counts, before -> after** (1208 keys measured both times). Keys listed: 241 -> 148 with problems, plus 36 too
+  small to see that are no longer rows (before: 182 big or small + 59 cosmetic; after: 90 big, 58 small + 36). By the
+  window's causes: reach 177 -> 96, in the body 38 -> 20, wrist 23 -> 21, off its grip 26 -> 28, far-off offset 7 -> 7.
+  By what holds the hand (`scratch/rigsolve2_causes.py`, a count per humanoid and class a key is drawn on):
+  | cause | before | after |
+  |---|---|---|
+  | weapon hand turned out of the torso | 70 (AD Crossbow Knight 67) | 3 (AD Crossbow Knight 0) |
+  | off hand past its arm, IK stretch at its most | 72 | 82 |
+  | weapon hand past its arm, IK stretch at its most | 50 | 50 |
+  | "reach with the stretch unused" = a hand too NEAR its shoulder | 26 (AD kinds 25) | 28 (AD kinds 27), now named, Fix moves it out |
+  | off hand turned out of the torso | 13 | 11 |
+  | a hand in the body | 42 (AD Crossbow Knight 12) | 36 (AD Crossbow Knight 7) |
+  | off hand slid back along the gun | 37 | 41 |
+  | wrist at its limit | 24 | 24 |
+  | only at a moment of a moving pose | 4 | 3 |
+  (The off hand's count rose by the rows that were "let go" before: a grip the game keeps is now kept, see below.)
+- **AD Crossbow Knight, 67 rows "out of reach": the torso proxy was wrong for that body.** His authored chest is 5.8
+  deep behind and 2.7 in front, so `agbody::of` gave him the rule written for the enforcer's power pack (the derived
+  rig's chest from its lower 0.4): a front of 4.2 where his chest's front is 3.0 from the bone, and sides of 6.3 and
+  7.0. His right shoulder joint was 0.2 units from the proxy's side with an upper arm 2.6 thick; every other armed rig
+  keeps 2.3 to 8.9 there (the death guard, the same body vertex for vertex, has sides of 3.0 and 4.0). His weapon
+  arm's skin read as in the torso on nearly every key and its wrist was turned out of it, 0.6 to 1.4 u off the key.
+  Now `ArmedRig::torsoWide` (4.0 for him, 0 = as fitted for the others): a rig with it keeps its own chest's fit, its
+  sides at most that. Measured in two steps: the sides capped alone took 67 to 26 (the front still 4.2: the clavicle
+  brings the shoulder 3 u forward when he aims, into it), his own chest's fit the rest. The proxies of the other five
+  rigs are as before (`vr_agarms_info` before and after: only his torso line differs, now radii 2.7 4.0 2.7, back 5.8 4.0 2.7). **This
+  changes what is drawn for the AD Crossbow Knight in the game too**: his weapon hand now goes where the key puts it.
+  `vr_agrunt_ik_debug 6`'s "agarms cleared" line now names the proxy and the place; `vr_agarms_info` lists each upper
+  arm's inner-skin vertices.
+- **"Reach with the stretch unused" (26, AD kinds 4 and 5): not a stretch bug.** `solveArmOnce` also moves a wrist
+  OUT when it is nearer its shoulder than the elbow folds (`elbowMost` 155 degrees). The AD rigs' forearms are 1.7
+  times their upper arms (6.5 and 11.1), so their hands cannot come nearer than 5.9 u to the shoulder (the grunt: 3.5):
+  a guard held close is 0.5 to 2.9 u too near. The row called it "hand out of reach" and Auto-Fix moved a fist or the
+  off hand TOWARDS the shoulder for it. Now `Placed::tooNear`, the row says "too near its shoulder: Fix moves it out",
+  and `fixMove` goes out. Whether the AD rigs' elbows are placed right on AD's meshes was not looked into.
+- **A row says its cause, by how much, and its button** (`reachWhyOf`, `describe`, `solveHint`): "right hand 2.3 u
+  past its arm at full IK stretch: Fix moves the weapon nearer (or raise IK Stretch in Data)", "left hand 1.4 u past
+  its arm at full IK stretch: Use grip 2, or Fix moves its grip nearer", "kept 0.9 u out of the torso", "held 1.1 u
+  back by its shoulder's limit", "0.8 u too near its shoulder: Fix moves it out", "out of reach 0.7 u at a moment of
+  its motion". The VR Problems page shows the same text (`keyProblems`). The body leaning (the key's Torso part) is
+  offered by no button: not built.
+- **Rows too small to see are no rows** (under `vr_rigqol_small_u` 1 u, `vr_rigqol_small_deg` 8 degrees): not counted
+  in the summary or the scan's line, listed only with Cosmetic ticked ("N too small to see (not listed)").
+- **A key is arrived at holding (items 2 and 3).** rigsolve s1 let go of every grip held by the slack alone, so the
+  studio showed a hand off the gun where the game keeps it. Now each humanoid, as it comes to a key (Go, a step, a
+  scan's next key; not an edit of its values, never under a drag), takes a second grip it would keep once held
+  (`agarms::secondTake`, `Placed::grip2Keep`; `arrivals`, `arriveFeed`), is given agarms' dwell and ease, and is judged
+  as it then stands: held if the game would keep it coming from Carry or Aim, let go if the hold fails. The game's
+  solve is unchanged (no drawn pose moved by this). `agarms::secondLetGoSlack` is gone.
+- **gocheck** (a row against the subject on Go): before 241 rows, 238 same, 2 vanished, 1 changed; after 184 rows,
+  183 same, 1 vanished, 0 changed. AD Crossbow Knight Fists Run: gone from both (it was the torso's clearing). AD
+  Crossbow Knight Chainsaw Run: same on both now. **Still different: Enforcer Chainsaw Shove wind-up** (reach and
+  body in the scan, none on the subject). On the scan's humanoid the off hand is held with its wrist bent 128 degrees
+  (past what a held grip keeps) and its elbow still swinging; on the subject it is free at 107 (keepable, not takeable
+  anew). The saw's shake moves the bend across the limits, so the grip seems to be taken and let go again and again
+  on one and not on the other; NOT found why the two differ, and whether the game's enforcer does it was not looked
+  at. The try solved from a neutral arm (agarms) was not tried.
+- **Use grip N, each offering row's button pressed** (`vr_rigstudio_qol usegrip`: Go, the pick, the subject's verdict,
+  the pick put back; one row a kind and class). Offered by distance alone 3 of 8 picks left the hand off the gun or
+  further off, so it is now offered only for a hotspot at least 1 u nearer the shoulder than the one in use
+  (`useGripNearer`), or one within the arm's own length where the one in use is past it. With the first rule alone
+  (the second was added after, for `vr_rigstudio_test_solve`; it does NOT make that test pass: rigstudio_solve stays 6 passed, 1 failed, "another hotspot offered" on its far-off offset, open; on his keys the counts are the same with both rules): 11 rows offer it, 7 tried on 4 weapons (Two-Handed Melee, Widowmaker, Sprayer, Chainsaw):
+  4 solved (Grunt and AD Crossbow Knight Widowmaker Bayonet Thrust, slid 4.3 and 5.1 -> 0; AD Crossbow Knight
+  Two-Handed Melee Pickup; Knight Chainsaw Ready 1.3 -> 0), 1 better (Grunt Two-Handed Melee Pickup 1.65 -> 0.99),
+  **2 not** (Knight Sprayer Bayonet Thrust: lets go; Knight Two-Handed Melee Pickup: let go before and after). The
+  offer is still by distance, not by a trial solve.
+- **Fix All Big on his keys, applied on the copy and scanned again:** 86 keys: 71 fixed, 1 better, 8 need hand work,
+  6 had nothing to fix on the subject. Rows left: 81 with problems (17 big, 59 small; 36 too small to see, 54 let go),
+  67 rows gone, none new. **Two rows are worse after it:** Death Knight Sword Overhead wind-up (2.8 -> 4.0 u past its
+  arm: Auto-Fix saw "in the body" on the subject, moved the hand 1.1 u out and called it fixed; the scan then
+  measures more reach) and Enforcer Chainsaw Shove wind-up (the row above). Auto-Fix now puts a key back, as hand
+  work, when its move brought an issue the key did not have or made the off hand let go: before that the Enforcer's
+  Rifle and Widowmaker Shove push ended "fixed" with an off-hand offset 17.5 u far off.
+- **Also:** `agbody`'s cache of fitted models was 4 wide with six armed kinds in the studio's grid and on AD's maps
+  (a fifth model threw the first's fit away, every solve fitted anew): 8. The Rig Studio's and the bone view's
+  drawn body proxies were fitted with other shares than the solve's (the enforcer's and death knight's 0.6): they now
+  draw the solve's own (`agbody::fitted`).
+- **Tests.** New `vr_rigstudio_test_causes` (Debug > Tests > Rig Studio: Problems by Cause Test): the rows' texts and
+  hints from made-up notes, the count without the rows too small to see. See the report for the suites' counts.
+  **Not tested:** the direction of Auto-Fix's move for a hand too near (only that the 26 rows are named; no test
+  drives one); the arrival's take by a test of its own (the scan and gocheck exercise it); the flat window by eye (no
+  screenshot made); the VR Pose Studio by hand; the Quest; multiplayer; the AD Crossbow Knight's poses in a game by
+  eye.
+
 ## swings2: the straight swings checked for shipping; Add Key at Playhead adds the key where the weapon is (branch agent/swings, 2026-12-13)
 
 Follows "swings" above (brief `brief_swings2.md`). Part A in part; part B not begun (see the end).
@@ -10150,6 +10240,92 @@ above (18.1 at 13.91, 17.3 at 13.92, 16.7 at 15.70; change of step 9.5); rigstud
 armjitter 4/0; vrmelee 30/0; the targeted baseline 138 cases: agrunt_78 34/14 and agrunt_79 37/1 (known) and
 agrunt_280 3/1 ("corpsegrip: the grip on a limb beyond its dead hand's gun: nothing taken": a dead humanoid's gun,
 not a swing; it failed the same before the merge; not compared on origin/next).
+
+## swings4: in a blow the drawn hand keeps up with the weapon the game has; what else holds the drawn blade off it, measured (branch agent/swings, 2026-12-13)
+
+Follows "swings3" (brief `brief_swings4.md`): the blade he sees and the blade that hits him in the same place. Done:
+the lag in the blow (the fault on next) and the blade's turn at the wrist's limit. NOT done: the reach, the authored
+rig's joint limits, and what the world measure below shows (the body's turn and the chest's shift). The brief's
+goal (under 2 units through the blow for every armed humanoid) is NOT met; the numbers are below.
+
+**The lag's cause (proven): the arm solve's jump ease took a blow for a jump.** `vr_agarms.cpp`: a hand goal whose
+second difference on the chest is over 2 units (at 90 Hz) is eased into from where the hand was drawn, over
+0.06-0.25 s (a weapon taken up, a kick, a key's change). The death knight's axe in its blow: the goal's steps a frame
+1.3, 6.1, 8.8, 9.9, 10.6, 11.7, 6.9, 0.4: the start and the stop each started an ease, the hand followed at 5.5-7.8 a
+frame and was 19.9 units behind for 8 frames. The straight way made it worse than the old blend's 8.2 only because
+the hand travels further in the blow. (swings3's "why 4: the elbow's rate" was the elbow's pole reason, there on
+every frame: not the cause.) Now `agarms::Targets::strike` (hitreact's `apBody` without `apFixed`: a swing, a punch,
+a shove; not a take's bend) keeps a NEW ease from starting; one under way runs out. The frame an act ends the flag
+is off and a jump is eased as before.
+
+**The blade turned back at the wrist's limit (in a strike: now kept).** Past the wrist's most the hand and its
+weapon were turned back towards the forearm about the wrist: in the death knight's axe's follow-through the drawn
+blade was 44-50 degrees off the game's for 3-5 frames (22-27 units at 30 along it). In a strike the right weapon's
+turn is now the goal's (`strikeWrist` 1: the same path as the dazzle shield's aim hold, `Limits::gunSoft`); the hand
+bends past its comfort for those frames. None of his keys is at the limit in this play (it was between keys).
+
+**Scene swingdrawn** (Debug > Tests > "Scene: Blades Drawn Where They Hit"; "Enemy Blows: Drawn Hand as Before" =
+`vr_armjitter_old 32`), `vr_armjitter_log 1`, `Misc/quakevr/meleeaudit/swingdrawn.py`. The drawn grip from its goal
+in the enemy's own space (the brief's measure), the most over its acts, units:
+
+| subject | before the swings | next (43a81dec2a) | now | what is left |
+|---|---|---|---|---|
+| death knight, its sword | 4.75 | 4.81 | 4.81 | reach 4.81 (top of the wind-up); rig limits 3.19 |
+| death knight, axe | 8.17 | 19.88 | 4.95 | rig limits 4.70 (the wind-up's rise, 4 frames); reach 2.09 |
+| enforcer, sword | 8.23 | 5.27 | 5.27 | reach 5.36 (9 frames of 10 over 4.7) |
+| enforcer, axe | 5.45 | 6.15 | 5.54 | reach 5.62; rig limits 1.48 |
+
+In the blows alone (the goal moving 3 units a frame or more) the lag (what is neither reach nor rig limits) is
+0.00-0.01 now, 19.60 for the death knight's axe with `vr_armjitter_old 32`.
+
+**What is left, by cause (none fixed):**
+1. **Reach** (4.8-5.6): the server's pose clamps the grip to `0.93 * vr_am_arm + 2.5` from `vr_am_sh_r` + the
+   anchor's move, before the torso's turn (`agBody`); the client's arm brings the WRIST within `0.97 * (upper arm +
+   forearm) * stretch` of the shoulder it draws (the chest as drawn, the clavicle's share). Two different shoulders,
+   two different points of the hand, two different lengths. "One function on both sides" needs the server to know
+   the drawn arm's lengths, shoulder and the grip's place on the hand for the model (the client's skin, made as a
+   model is first drawn): not done; a server that has not drawn the model (a dedicated one) has none of it.
+2. **The authored rig's joint limits** (new, proven: the gap equals the move exactly, frame by frame): after the arm
+   solve, `rig2::liveArmed` lays the arms on the authored rig's bones within their limits and carries the weapon with
+   the hand (`Placed::rigMoved`, the log's `rig limits`): up to 4.7 units for the death knights with the hand close
+   to the chest and the elbow bent hard. Leaving the weapon on its goal would draw it out of the hand.
+3. **In the world** (new: the MJ line ends with the right weapon as drawn and as the game has it; swingdrawn.py
+   compares them at the time drawn). A client draws the world one server frame behind at most (in these fixed-frame
+   runs exactly one: `cl.time` is the last message but one's): against the game's NEWEST weapon the drawn grip is up
+   to 11 units and the blade up to 20 behind in the blow; that is every entity's interpolation, not the arms'. With
+   that delay taken out the drawn grip is still 5.3-6.6 units from the game's weapon on 9 frames of 10 and 7-14 at
+   most, the blade (30 along) 9-34 at most (10-34 before the wrist change: the death knight's axe 21.95 -> 10.17):
+   - the body's turn: a monster's yaw and origin are drawn between its last two (10 Hz) places; the game's weapon is
+     on its newest (the enforcer's axe re-facing at 600 degrees a second, t 12.92: grip 14, blade 34);
+   - the chest's shift: the client moves the targets by the difference between QC's waist and the chest's own joint
+     so the arms ride the drawn chest (`vr_hitreact_skin.cpp`, "the targets moved by the difference"): about 5 units
+     steady in a wind-up's hold (the torso turned most), 0.7 at the blow's end.
+   What reads which: the enemy's weapon line (`VR_AG_WeaponLine`: blade on blade, the parry, the blow on his weapon)
+   already reads the DRAWN weapon where this process draws it (`VR_AG_DrawnFrame`), so on the host those meet what he
+   sees; the prop's own origin and `vr_ag_pfw` (the tell, a remote's server, a dedicated server) are the game's.
+   Whether his body is hit is `VR_AG_BlowLands`' reach and arc at the strike, not the blade's place.
+
+**Not measured:** the grunt, the knight, AD's kinds, hammers, the shotgun's butt, two-handed holds, a remote client
+(the scene has the death knights and enforcers only); hits landed over 100 swings before and after (the hit's rules
+were not changed: the server's pose is as it was); the look of the wrist bent past its most in VR.
+
+**The test:** `Misc/quakevr/swingdrawn_test.sh` (5/0): the four subjects' lag in their blows under 2 units; the same
+play with `vr_armjitter_old 32` must fail for the death knight's axe (19.60). It bounds the LAG, not the whole gap:
+with the brief's bound on the whole gap (2 units) all four fail (4.81, 4.95, 5.27, 5.54). The lag is the gap less
+the reach and the rig limits' move as lengths, so a lag smaller than those in another direction could hide in it.
+
+**Files:** `vr_agarms.hpp/.cpp` (`Targets::strike`, `strikeWrist`, `Placed::easing`, `Placed::rigMoved`, old ways'
+bit 32), `vr_hitreact_skin.cpp` (the flag set; the log's fields), `vr_rig2_game.cpp` (`rigMoved`),
+`vr_meleeaudit.cpp/.hpp` (the MJ line: the ease's share, the retarget's move, the second grip, the rig limits, the
+weapon in the world), `vr_menu_debug_tests.inc` (two rows), `swingdrawn.py`, `swingdrawn_test.sh`.
+
+**Tests** (hidden, muted; after the merge of origin/next 94d2f865d2): swingdrawn 5/0; swingpath 3/0; armjitter 4/0;
+meleetell 4/0; vrmelee 30/0; flatparry 43/0; melee_phase 7/0; parryinterrupt 9/0; empty_melee 2/0; parry_pose: its
+9 kinds "ok", none broken (the baseline counts it PASS 0/0); melee_arc: 17 result lines, every blow landed (the
+script gives no verdict; knight 12 of 12 and 14 of 14, death knight 13 of 13); mp meleearcs 9/0, armed 19/0, melee
+37/0, blade 21/0; relcheck passed. Not run: the agrunt suite, rigstudio_* (stretch 0/1 and 4/2 as before: not looked
+into), a remote client's swingdrawn, a real headset, the Quest.
+
 ## small1213: four small fixes (branch agent/small1213, 2026-12-13)
 
 - **The crouch test's pouch (body_crouch_test.sh 17/1 -> 19/0; the game unchanged).** "crouched: looking down 85 deg
@@ -10593,3 +10769,96 @@ tunables_test: 3 passed, 0 failed
 tunables_test: 15 passed, 0 failed (stages)
 relcheck: passed (55s: release-check 30s/712 compiles; release-check-tests 25s/712 compiles; QVR_RELEASE, one game file a compile)
 ```
+## swings5: the wrist in a blow looked at; when a blow hurts against where the blade is drawn (branch agent/swings, 2026-12-13)
+
+Follows "swings4" (brief `brief_swings5.md`).
+
+**1. The wrist bent past its most in a strike (swings4's `strikeWrist`): looked at, kept as it is.** Close-ups of the
+hand on the weapon over the frames where the wrist is past its most (100 degrees, `vr_agarms_wrist_most`), the wrist
+turned back as before swings4 against now: `review/swings/wrist_strip_s5.jpg` (the four frames from the worst on; the
+number on each frame is the degrees past). Where it happens in the two plays (scenes swingdrawn, swingdrawn2; 1100
+frames each):
+
+| subject | frames past, at most | what is seen |
+|---|---|---|
+| death knight, its sword | 15 frames, 29 degrees (the follow-through's end, held 0.2 s) | the gauntlet on the hilt the same in both; the blade 29 degrees apart |
+| death knight, axe | 4-5 frames a swing, 39-50 degrees | a fist with the handle square to the forearm (a hammer grip); before, the handle lay along the forearm |
+| axe grunt (bare arm) | 54 frames of a 353-frame chain of swings, 24 degrees | the fist on the handle, nothing folded; the handle more in line with the forearm now |
+| sword grunt | 10 frames, 4 degrees | not shown: too little to see |
+| knight, hammer grunt, enforcer with a sword, with an axe | never | - |
+
+No hand looks broken in them: the hand is a small rigid fist or gauntlet, its turn against the forearm reads as a
+grip, not a fold. What does show is the blade: before, the death knight's axe turned 33 and 64 degrees in two
+frames as the limit bit and let go (the flick); now 20, 9, 4, 3 a frame. So nothing was changed in the arm.
+**Tried and taken out:** the forearm taking up to the whole of the hand's twist while the wrist is past its most (the
+"middle"): 50 -> 44, 29 -> 23, 24 -> 12 degrees past, the blade the same; in the close-ups no difference to see, so
+the excess is mostly the wrist's bend, not its twist, and the change was not worth its risk.
+**Seen, not fixed:** as the death knight's sword act ends (t 7.73 of swingdrawn) the drawn blade turns 93 degrees in
+one frame, with either wrist: the next goal's jump (swings3's ground), not the wrist.
+
+Aids: `vr_swingdrawn_cam <entity> <from> <to> [<distance>]` (the mock's eyes close on that humanoid's right hand over a
+window of the client's clock: the left eye across the plane of the forearm and the weapon wanted, the right eye in
+it; an eyeshot and an `SWC|` line a frame), `vr_armjitter_old 64` (the wrist turned back alone; Debug > Tests >
+"Enemy Blows: Wrist Turned Back as Before"), scene `swingdrawn2` ("Scene: Hands on Blades in the Blow": a knight, a
+sword grunt, an axe grunt, a hammer grunt), `Misc/quakevr/meleeaudit/wriststrip.py` (`windows`: where the wrist is
+past its most in a play's MJ lines and the camera commands; `strip`: the frames cut around the wrist where it is in
+each eyeshot, one way over the other).
+
+Tests after item 1 (hidden, muted): swingdrawn 5/0, armjitter 4/0, swingpath 3/0.
+
+## rigsolve4: Use grip offered by a trial solve; Fix never leaves a key worse; the AD Crossbow Knight looked at in the game (branch agent/rigsolve3, 2026-12-13)
+
+brief_rigsolve4.md: rigsolve3 cleared for shipping. His keys only read (a copy of `qvr-kit/scratch/his_poses_1213.cfg`).
+
+- **Use grip N is offered by a trial solve, not by distance (item 1).** agarms tries each other two-handed hotspot of
+  the gun exactly as it tries the one in use (the slide back along the gun, the reach, the wrist's limit to take it
+  anew), from the arm as it stands, with nothing kept: `agarms::Targets::trials` (filled in vr_hitreact_skin.cpp only
+  while the Rig Studio wants notes: the game never pays for it), the answer in `Placed::trial*`. Offered
+  (`useGripFor`): a hotspot the hand would take and hold with no slide, reach or wrist turn to list. What the distance
+  rule had wrong: a pose key's grip offset belongs to the hotspot it was tuned on (vr_agoffgrip.hpp); on another
+  hotspot the game uses that hotspot's own offset (zero if none). The trial uses it too (`rigstudio::trialGrip`), so
+  the failing test's scene (the key's grip 14 forward on hotspot 1, hotspot 2 untouched) is rightly an offer: the pick
+  puts the hand on hotspot 2 with no slide. `vr_rigstudio_test_solve` keeps its old check unchanged and has three
+  more: the offered pick made (solved, as tried); hotspot 2 given 14 forward of its own (tried: slides 4.68, not
+  offered); that pick made all the same (slides 4.68, as tried). 10 passed, 0 failed (was 6/1).
+  On his keys (`vr_rigstudio_qol usegrip`, now every offering row and class, not one a kind and class): **10 rows
+  offer another hotspot, 11 picks tried, 11 solved, 0 no better** (rigsolve3, by distance: 11 rows, 7 tried, 4 solved,
+  1 better, 2 not). Scan counts as before: 148 keys with problems, 36 too small to see; gocheck 184 rows, 183 same,
+  1 vanished (Enforcer Chainsaw Shove wind-up, still open).
+- **Fix never leaves a key worse (item 3).** Two causes. (a) Auto-Fix measured a key by one frame after a fixed wait,
+  not as its row is measured: Death Knight Sword Overhead wind-up was read while the arms still had the last key's IK
+  stretch, so its 2.8 u of reach was not seen ("in the body 0.8 u, wrist 6.3 deg" instead) and a 1.1 u move the wrong
+  way was called fixed. Now each round's verdict is the row's own (`judgeFeed`: the grip settled, the stretch
+  standing, a strike's timeline parked; `subjectOnKey`, `q.fixJudge`). On his keys that key is now read as out of
+  reach, moved 3.7 u, and its row is gone after. (b) `fixWorse`: a key is put back (hand work) when after the moves an
+  issue is listed that was not before, a listed measure is larger than before (past 0.25 u or 2 degrees), or the off
+  hand let go, whatever the others gained. Fix All Big on the copy, then scanned again: 86 keys: 71 fixed, 1 better,
+  11 hand work (put back), 3 nothing; rows left 80 with problems (16 big, 59 small); 68 rows gone, 0 new, **1 row
+  still worse: Enforcer Chainsaw Shove wind-up** (reach 1.1 u at a moment -> 2.2 u kept out of the torso). Fix did not
+  touch that key (0 rounds, "needs hand work"); it is the row that differs between the scan and Go. Whether the
+  Shove push key's fix (moved 5.5 u) or the row's own instability changed it was NOT found out.
+  Tests in `vr_rigstudio_test_autofix` (20 passed): `fixWorse` on made-up rows (2.8 -> 4.0 u worse; issues gone not
+  worse; one of two larger with the sum better: worse; 4.0 -> 1.1 not; a let go; a new issue); a key 30 forward fixed
+  with every move the wrong way (`Fixer::testWay`): "needs hand work", the key bit for bit as it was. Its first check
+  now waits for the row (a moved goal is eased since swings4: it failed once after that merge on its fixed 48 frames).
+- **Auto-Fix's move for a hand too near its shoulder (item 4, the test only):** `fixMove` tells its moves; on a
+  made-up note a hand 0.8 u too near goes out from the shoulder, one past its arm towards it (in the autofix test).
+- **The AD Crossbow Knight in the game (item 2).** origin/next cd610abccd against the branch with it merged, both built
+  in this tree. Numbers: one scene a kind (six of it: its own weapon, shotgun, Widowmaker, Knight's Sword, chainsaw,
+  fists; fighting the player, god, `sv_random_seed 1`), `vr_agarms_hash` over 700 frames = 4200 arm solves: every
+  weapon, hand, arm bone and elbow place bit for bit, and the ARMPOSE messages. **Grunt, Enforcer, Knight, Death
+  Knight, AD Death Guard: the same hash on next and the branch** (c25590565eba18b7, 4be65b4cdc54fbd1,
+  2b84e06959862d7a, 0cf09bdf64ded6ad, 8dc6e7e12002bf43; messages the same too). **AD Crossbow Knight: different**
+  (c20718f0b2e734bf -> 95b5da89e5f9030b), as meant. (The branch run twice gives the same hash.) Not covered by those
+  scenes: dual weapons, the Dazzle Shield, pickups, a ragdoll's arms.
+  Pictures: `review/rigsolve4/xbow_knight_next_vs_branch.jpg` (193 KB; next above, the branch below, the same frames
+  of the same seeded fight): its crossbow standing, aiming, running, firing; a sword standing, wind-up, blow. By eye:
+  on the branch the crossbow and the sword sit a little nearer the chest and lower (the hand where the key puts it,
+  no longer turned 0.6 to 1.4 u out of the torso); in no tile is a hand off its weapon or the weapon through the
+  chest; the run, the fire and the melee tiles differ by 2.4 to 4.1 grey levels a pixel (2.5 to 5.8% of pixels), the
+  stand and aim by 6.6 and 9.2 (7 to 11%). The tiles are crops of 960x540 screenshots: a hand's fingers on the grip
+  cannot be judged at that size. **The Rig Studio tile shows nothing** (its default tool draws the model unposed by
+  the keys: the two are pixel for pixel alike): the studio pose by pose was NOT looked at.
+- **Not done:** the row that vanishes on Go (item 4, Enforcer Chainsaw Shove wind-up); the Crossbow Knight in the
+  studio pose by pose and in a headset; agrunt's 247 cases and run_baseline were not run this pass.
+- Scripts: `scratch/rigsolve4_final.sh` (hashes, shots, suites), `rigsolve4_sheet.py`, `rigsolve3_all.sh d1`.

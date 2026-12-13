@@ -669,12 +669,17 @@ za::Vector<Item> pageDebugTests()
         command("Rig Studio: Copy Pose Test", "vr_rigstudio_test_copy")
             .help("vr_rigstudio_test_copy (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): the Copy Pose window's copies: the Ready pose from Axe to Sword (one undo step; the grunt holds a hammer in two hands unless its Weapon Hold says one), to every one-handed melee class, a tuned key kept unless Replace is ticked, only the torso, a strike with its in-between key, mirrored fists, Ctrl+C and Ctrl+V; then the grunt's aimed rifle to every other humanoid by eye (measured against the old fit), Discard, Apply and undo, no humanoid left behind. Your keys are put back at the end. Ends on 'rigstudio_copy: N passed, M failed'."),
         command("Rig Studio: Problems Triage and Auto-Fix Test", "vr_rigstudio_test_autofix")
-            .help("vr_rigstudio_test_autofix (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): the Problems window's triage (Cast only on the death knight, the shared Pickup and the gun categories on the rifle's key one row each, a small problem hidden, a let go listed apart, the stances first); Auto-Fix of a key 30 forward (in reach in one or two rounds, one undo step) and of the off hand 14 off its grip (by its Grip Place, the gun left where it was; one undo step); Fix All Big in View on two keys: a preview (keys put back), Apply (both fixed, one undo step), Undo. Ends on 'rigstudio_autofix: N passed, M failed'."),
+            .help("vr_rigstudio_test_autofix (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): the Problems window's triage (Cast only on the death knight, the shared Pickup and the gun categories on the rifle's key one row each, a small problem hidden, a let go listed apart, the stances first); Auto-Fix of a key 30 forward (in reach in one or two rounds, one undo step) and of the off hand 14 off its grip (by its Grip Place, the gun left where it was; one undo step); Fix All Big in View on two keys: a preview (keys put back), Apply (both fixed, one undo step), Undo; what counts as worse (a listed measure larger than before, a new issue, a hand let go), a hand too near its shoulder moved out from it, and a fix whose moves go the wrong way put back with the key as it was. Ends on 'rigstudio_autofix: N passed, M failed'."),
         command("Rig Studio: Off-Hand Offset Far Off Test", "vr_rigstudio_test_solve")
             .help("vr_rigstudio_test_solve (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): a grip offset 26 forward "
                   "is listed as 'off-hand offset far off', not as a reach or a let go, and its Reset puts the hand back on its grip in one undo step; "
-                  "another hotspot in reach is offered; three drags of the grip handle against the arm's reach no longer add to the key (the old way "
+                  "another hotspot in reach is offered, by a trial solve, and its pick solves it as tried; a hotspot that would slide as well is "
+                  "not offered (picked all the same, it slides as tried); three drags of the grip handle against the arm's reach no longer add to the key (the old way "
                   "is run first: it adds 24), and a drag in reach moves the key exactly. Ends 'rigstudio_solve: N passed, M failed'."),
+        command("Rig Studio: Problems by Cause Test", "vr_rigstudio_test_causes")
+            .help("vr_rigstudio_test_causes: a Problems row names its reach by its cause (past the arm at full IK stretch, kept out of the torso, "
+                  "held by the shoulder's limit, too near the shoulder, only at a moment of a moving pose) with the button that solves it; "
+                  "rows too small to see are not counted unless Cosmetic is ticked. Ends 'rigstudio_causes: N passed, M failed'."),
         command("Armed Humanoids: Sword, Axe, Hammer Keys Test", "vr_agrunt_pose_split_test")
             .help("vr_agrunt_pose_split_test (any level): on the pose keys in effect, Sword, Axe and Hammer read what One-Handed Melee read before they were "
                   "split wherever they have no key of their own, and a key of their own (a shipped or archived row) is drawn as its row says "
@@ -1227,6 +1232,23 @@ za::Vector<Item> pageDebugTests()
                   "frame and, of it, what the straight swing path adds (the two keys' poses for each enemy inside a "
                   "swing); the frames with sixteen swinging apart. The console prints swingcost: lines; compare "
                   "with Path as Before."),
+        command("Scene: Blades Drawn Where They Hit", "vr_armjitter_old 0;vr_scenario swingdrawn")
+            .help("A death knight with its sword, one with an axe, an enforcer with a sword and one with an axe come "
+                  "at you and swing (you take no damage): each drawn blade should pass where its blow is. With Log "
+                  "Running Enemies' Arms on, Misc/quakevr/meleeaudit/swingdrawn.py measures it. ROUND28 swings4."),
+        command("Enemy Blows: Drawn Hand as Before", "vr_armjitter_old 32")
+            .help("vr_armjitter_old 32: in a blow the drawn hand eased after its goal and the blade turned back at "
+                  "the wrist's limit, as before (the death knight's axe trails its blow by up to 20 units). Not "
+                  "kept: Running Enemies: Arms as Shipped or a restart puts the new way back."),
+        command("Scene: Hands on Blades in the Blow", "vr_armjitter_old 0;vr_scenario swingdrawn2")
+            .help("A knight, a grunt with a sword, one with an axe and one with a hammer come at you and swing (you "
+                  "take no damage): watch each hand through the swing; the wrist should not look broken as the "
+                  "blade follows through. vr_swingdrawn_cam and Misc/quakevr/meleeaudit/wriststrip.py make the "
+                  "close-up strips. ROUND28 swings5."),
+        command("Enemy Blows: Wrist Turned Back as Before", "vr_armjitter_old 64")
+            .help("vr_armjitter_old 64: in a blow the hand and its blade turn back at the wrist's limit, as before "
+                  "(the blade flicks up to 64 degrees in a frame; the drawn hand keeps up as now). Not kept: Running "
+                  "Enemies: Arms as Shipped or a restart puts the new way back."),
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "

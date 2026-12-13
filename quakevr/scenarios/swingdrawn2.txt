@@ -1,0 +1,9 @@
+# swingdrawn2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "swings5": as swingdrawn, with a knight, a grunt with a sword, one with an axe and one with a hammer coming at you and swinging (god): their wrists in the blow (vr_swingdrawn_cam, Misc/quakevr/meleeaudit/wriststrip.py).
+title A knight, a sword grunt, an axe grunt and a hammer grunt swinging at you (god): the hand on the blade through the blow
+map vrtesthall
+god
+spawn monster_knight 300 120 0 180
+spawn "Armed Grunt: Sword" 300 40 0 180
+spawn "Armed Grunt: Axe" 300 -40 0 180
+spawn "Armed Grunt: Hunter Ogre's Hammer" 300 -120 0 180
+hint Watch each hand through its swing: the wrist should not look broken as the blade follows through
