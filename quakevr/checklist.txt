@@ -67,6 +67,7 @@ Flat-screen or VR: Cut into the river bank and shoot the newly flooded surface w
 Flat-screen or VR: Walk and run across the uneven slopes in the hub. Check that you keep moving across shallow seams and stop at steep walls. {tags:flatscreen,vr} {test:hub_start_test}
 Flat-screen or VR: circle a downed grunt. Check that it rolls to aim and holds fire when its own body blocks the barrel. {tags:flatscreen,vr,enemies} {test:ragclear}
 VR: drag the grunt by a leg, an arm and its torso. Check that the grip stays on the limb and it twists to aim at you when free to move. {tags:vr,enemies} {test:ragclear}
+Flat-screen or VR: shove the nail-pistol grunt onto its back. Check that the hand and pistol stay visible as it rolls to aim at you. {tags:flatscreen,vr,enemies} {test:raghand}
 
 # Session: VR
 
