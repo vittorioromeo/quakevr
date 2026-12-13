@@ -2,7 +2,17 @@
 
 The range starts after the last review's cutoff, 7a8bd41912, and includes the changes merged while that review shipped. It covers 556 commits and 840 files. This was a targeted source review with automated checks. The findings below need confirmation or a design decision. File locations refer to the reviewed head under Quake/.
 
-## Follow-up in priority order
+## Follow-up results
+
+1. **Sound loops.** The new pressure test filled the reliable buffer during a replacement and a free. Both now retain the owed stop. The next frame retries it unless a newer successful write has already replaced it. The test checks cancellation on entity reuse.
+2. **Remote drills.** Each seat can supply the remote hand pose. The first valid drill per player and hand wins for that frame. Shared effects finish after the last seat. The combined two-seat plus remote visibility case still needs a dedicated run.
+3. **Skylights.** Runtime brushes now rebake inside vacated bounds as well as current bounds, both immediately and after the world lighting finishes. The previous radius is included whenever the new sphere fails to contain it.
+4. **Grabs.** Four slots could evict active hands. Motion history now belongs to each live grab. Only two arm timestamps remain on the body for the release grace period. A synchronized six-hand session remains untested.
+5. **Carving.** Rebuilds now reuse map-local vectors and label the sorted columns in place. This removes the full column copy and repeated scratch allocation after capacity stabilizes. No measured p99 improvement is claimed.
+6. **Jobs.** Worker threads release their diagnostic slots on exit. The restart test now verifies the running job's source site. The limit remains 64 simultaneous diagnostic sites.
+7. **Edge cases.** Compile-time tests cover missing ground, a solid probe, the slope cutoff, and short, expired and backwards time gaps. Server and effects share the contact rule. A full map fixture and a hidden-bit replay remain open.
+
+## Original findings in priority order
 
 1. **Remote sound loops may survive a full reliable buffer.** In sv_main.c around lines 438 and 456, tracking changes before the sound write can fail. In vr/vr_server.cpp around line 903, silence can skip a stop and still clear its mask. The ordinary load test passed. Fill the reliable buffer, release or free the source, then reuse the entity. Commit state only on successful writes and retry missed stops before reuse so a delayed stop cannot silence a new sound.
 

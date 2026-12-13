@@ -391,4 +391,4 @@ See [the numbered review](REVIEW_NEXT_1212.md) for reproduction steps and recomm
 
 ## 13. Review of next through ed5882971d
 
-See [the seven numbered follow-ups](REVIEW_NEXT_1213.md). Start with reliable sound stops under buffer pressure and remote drill effects visible only to the second seat.
+Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes remote drill visibility across two local seats, six simultaneous hands, continuous-carving frame times, a steep/drop spawn map and a hidden-bit replay.

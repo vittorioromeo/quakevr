@@ -453,7 +453,10 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 	for (i = 0; i < 3; i++)
 		origin[i] = entity->v.origin[i]+0.5*(entity->v.mins[i]+entity->v.maxs[i]);
 	if (reliable)
-		SV_WriteSound (&sv.reliable_datagram, ent, channel, sound_num, volume, attenuation, origin, pitch);
+	{
+		qboolean sent = SV_WriteSound (&sv.reliable_datagram, ent, channel, sound_num, volume, attenuation, origin, pitch);
+		VR_SoundLoopWritten (ent, channel, sound_num, sent);
+	}
 	else if (SV_WriteSound (&sv.datagram, ent, channel, sound_num, volume, attenuation, origin, pitch))
 		VR_BroadcastMessageEnd (); // QVR: a boundary (vr/vr_server.cpp)
 		// QVR END
@@ -723,6 +726,7 @@ SV_ClearDatagram
 void SV_ClearDatagram (void)
 {
 	VR_BroadcastClear (); // QVR: clears it (and its message boundaries)
+	VR_RetrySoundStops ();
 }
 
 /*

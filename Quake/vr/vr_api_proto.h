@@ -328,6 +328,8 @@ extern "C"
     int  VR_SoundLoopNote(int ent,
                           int channel,
                           int num); // SV_StartSoundPitch: 1 sends it reliably (a looping sound's end: vr_server.cpp)
+    void VR_SoundLoopWritten(int ent, int channel, int num, int sent);
+    void VR_RetrySoundStops(void);
     void VR_SoundLoopsFreed(edict_t* ed);           // ED_Free: the loops still playing on it stopped (vr_server.cpp)
     int VR_BroadcastSendable(int before, int room); // SV_SendClientDatagram: how much of sv.datagram fits in a datagram
                                                     // with room bytes left (before: its bytes so far)

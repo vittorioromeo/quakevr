@@ -11630,3 +11630,9 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Compare exact skylight settings and clear stale slots after rollback. Removed an unused constant. Vrdestruct improved from 53/54 to 54/54. Worldrelight and geomodwater passed 21/21 each, multiplayer skylight 13/13.
 - Reject steep or unsupported adjacent co-op spawn candidates and align drill strain effects with server contact timing. Spawn spread passed 98/98, hold 6/6 and drill save coverage 38/38.
 - Combined checks passed for jobs 20/20, seat gestures 10/10, multiplayer door loops 13/13, e1m1 smoke and both release builds. See [review follow-ups](REVIEW_NEXT_1213.md).
+
+## revseven, follow-ups to the review through ed5882971d
+
+- Retry reliable loop stops under buffer pressure and cancel superseded stops. Drive remote drill effects from the first local seat seeing each hand. Store motion with each live ragdoll grab and return diagnostic slots on worker exit.
+- Rebake runtime brushes in vacated skylight bounds, reuse map-local search storage and label columns in place. Added compile-time spawn and contact checks. See [the seven results and remaining validation](REVIEW_NEXT_1213.md).
+- Passed both release configurations, jobs 21/21, sound 24/24 and 10/10 including pressure and reuse, raggrab 33/33, drill 44/44, spawn 98/98, vrdestruct 54/54, worldrelight 21/21, seat gestures 24/24 and 10/10, loopback drill 15/15 and doorloop 13/13.

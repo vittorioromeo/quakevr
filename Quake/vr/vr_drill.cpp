@@ -56,8 +56,7 @@ constexpr int   flagBore       = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grind
 constexpr int   flagMetal      = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
 constexpr int   maxPlayers     = 64;    // the bores kept (players past it grind, never bore)
 constexpr float lineMostMetres = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
-constexpr float holdLatch = 0.25f; // seconds off the wall after which a spot's progress is lost (drillfx's the same)
-constexpr float boreLatch = 0.5f;  // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
+constexpr float boreLatch = 0.5f; // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
@@ -104,6 +103,7 @@ Bore            bores[maxPlayers][2];     // seat-shared: the server's, per play
 double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
 const qmodel_t* drillModel     = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
 Stats           counts;                   // seat-shared: the bores' and grinds' counts (vr_drill_test)
+int             driven[maxPlayers + 1][2]{}; // seat-shared: host frame by remote player and hand
 struct DrillSeat
 {
     double boreSeen[2]{-1e9, -1e9};
@@ -296,10 +296,9 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     // The hold: the wall gives once the bit was held on this spot of its face for its material's time.
     const float need = drillfx::holdSeconds(tex, (flags & flagMetal) != 0);
     if (const float gap = static_cast<float>(qcvm->time - b.heldAt);
-        !b.hasSpot || gap < 0.f || gap > holdLatch ||
-        glm::distance(at, b.spot) > za::max(0.f, vr_drill_hold_tolerance.value))
+        !b.hasSpot || !keepsContact(gap) || glm::distance(at, b.spot) > za::max(0.f, vr_drill_hold_tolerance.value))
     {
-        counts.holdLost += b.hasSpot && gap >= 0.f && gap <= holdLatch && b.held > 0.1f ? 1 : 0;
+        counts.holdLost += b.hasSpot && keepsContact(gap) && b.held > 0.1f ? 1 : 0;
         b.hasSpot = true;
         b.spot    = at;
         b.held    = 0.f;
@@ -635,23 +634,25 @@ void viewFrame()
     }
     // The other players' drills (multiplayer): their copies' bits, their flags as the server sends them (his avatar's
     // guns' looks), so the sparks, dust and chips fly out of the holes they bore here too, and their bits heat.
-    // Each seat runs its own hands. Only the first view drives the shared remote copies and debris.
-    for (int e = 1; seat::current().index == 0 && e <= cl.maxclients && e <= maxPlayers; e++)
+    // The first seat that sees each remote hand drives its shared effects this frame.
+    for (int e = 1; e <= cl.maxclients && e <= maxPlayers; e++)
     {
         const mpavatar::Avatar* av = e != cl.viewentity && seat::localSeatOf(e) < 0 ? mpavatar::of(e) : nullptr;
         for (int h = 0; h < 2; h++)
         {
-            const view::ViewEntity* ve    = av && av->valid ? mpavatar::drawnWeapon(e, h) : nullptr;
-            const int               flags = av ? static_cast<int>(av->look[h].flags) : 0;
-            const bool              bores = (flags & flagDrill) && (flags & flagBore);
-            if (av && av->valid && av->look[h].has(VrGunLook::gunBit) && bores)
+            if (!av || !av->valid || driven[e][h] == host_framecount || !av->look[h].has(VrGunLook::gunBit))
             {
-                counts.remoteBoring++; // (vr_drill_test remote)
+                continue;
             }
+            const view::ViewEntity* ve = mpavatar::drawnWeapon(e, h);
             if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
             {
                 continue;
             }
+            const int  flags = static_cast<int>(av->look[h].flags);
+            const bool bores = (flags & flagDrill) && (flags & flagBore);
+            counts.remoteBoring += bores;
+            driven[e][h] = host_framecount;
             counts.remoteDebris += drillfx::grind(drillfx::Grinder{ve, flags, 2 + e * 2 + h, e, h}, bores, dt);
         }
     }

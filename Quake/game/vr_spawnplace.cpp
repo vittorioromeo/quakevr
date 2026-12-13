@@ -37,6 +37,22 @@ constexpr float step = 48.0f; // between two places (the box is 32 wide: 16 betw
 constexpr int order[] = {0, 1, -1, 2, -2, 3, -3}; // a row's places, and the rows: the nearest first, right before left
 constexpr float stepUp = 18.0f; // a stair's height (the engine's STEPSIZE)
 constexpr float floorReach = 256.0f; // how far under the spot its own floor is looked for
+
+[[nodiscard]] constexpr float referenceFloor (float from, float end, float fraction, bool solid)
+{
+	return solid || fraction == 1.0f ? from : end;
+}
+
+[[nodiscard]] constexpr bool walkable (float fraction, bool solid, float normalZ)
+{
+	return fraction < 1.0f && !solid && normalZ > 0.7f;
+}
+
+// An occupied start over a drop must not admit a neighbour 256 units below it.
+static_assert (referenceFloor (0.f, -floorReach, 1.f, false) - stepUp > -floorReach);
+static_assert (referenceFloor (0.f, -8.f, 0.03125f, false) == -8.f);
+static_assert (!walkable (0.5f, false, 0.7f) && walkable (0.5f, false, 0.71f));
+static_assert (!walkable (1.f, false, 1.f) && !walkable (0.f, true, 1.f));
 constexpr float spawnGap = 8.0f; // a new place's distance from any living player's box
 constexpr float tdeathGap = 1.0f; // a teledeath's box round its owner's (spawn_tdeath)
 constexpr const char* arrivalDeath = "teledeath_arrival";
@@ -111,7 +127,7 @@ struct Box
 	}
 	const float deepest = floorZ - stepUp;
 	bi::tracebox (to, lo, hi, glm::vec3 (to.x, to.y, deepest), 1.0f, self);
-	if (G->trace_fraction == 1.0f || G->trace_startsolid || G->trace_allsolid || G->trace_plane_normal.z <= 0.7f)
+	if (!walkable (G->trace_fraction, G->trace_startsolid || G->trace_allsolid, G->trace_plane_normal.z))
 	{
 		return false; // a pit or a slope too steep to stand on (vr_pmove.cpp)
 	}
@@ -170,9 +186,7 @@ float VR_SpawnPlace_Beside (game::Ent self, game::Ent spot)
 	const glm::vec3 from = spot->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
 	bi::tracebox (from, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, from - glm::vec3 (0.0f, 0.0f, place::floorReach), 1.0f, self);
 	// Without a floor under the start, the end of the search is no reference for a safe step down.
-	const float floorZ = G->trace_fraction == 1.0f || G->trace_startsolid || G->trace_allsolid
-	                         ? from.z
-	                         : G->trace_endpos.z;
+	const float floorZ = place::referenceFloor (from.z, G->trace_endpos.z, G->trace_fraction, G->trace_startsolid || G->trace_allsolid);
 	bi::makevectors (glm::vec3 (0.0f, spot->angles.y, 0.0f));
 	const glm::vec3 forward = G->v_forward;
 	const glm::vec3 right = G->v_right;

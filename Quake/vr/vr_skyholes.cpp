@@ -88,9 +88,13 @@ struct State
     Settings                       settings{};
     Slot                           slots[slotCount];
     za::Vector<lightfixtures::Off> lit, vacated;
-    za::Vector<Column>             known;     // the columns found open so far (sorted)
-    int                            boxes{0};  // the boxes at the last search
-    int                            latest{0}; // ... the first of those the last carve added
+    // Map-local scratch. Repeated cuts keep capacity until the map is cleared.
+    za::Vector<Column> discovered;
+    za::Vector<Hole>   parts, holes;
+    za::Vector<int>    stack, order, into, waiting;
+    za::Vector<Column> known;     // the columns found open so far (sorted)
+    int                boxes{0};  // the boxes at the last search
+    int                latest{0}; // ... the first of those the last carve added
     // (the last search: its time, the columns tried and open, the holes before the merge)
     double ms{0.0}, worstMs{0.0};
     int    tried{0}, open{0}, found{0}, searches{0};
@@ -138,10 +142,11 @@ struct Footprint
     {
         state.latest = state.boxes;
     }
-    state.boxes             = count;
-    const int          from = count <= searchAll ? 0 : state.latest;
-    za::Vector<Column> fresh;
-    const auto         tryAt = [&](int i, int x, int y)
+    state.boxes     = count;
+    const int from  = count <= searchAll ? 0 : state.latest;
+    auto&     fresh = state.discovered;
+    fresh.clear();
+    const auto tryAt = [&](int i, int x, int y)
     {
         if (columnAt(state.known, x, y) >= 0)
         {
@@ -240,11 +245,17 @@ struct Footprint
 // from it, at the column nearest that middle on a coarse lattice.
 void findHoles(za::Vector<Hole>& holes, double merge)
 {
-    za::Vector<Column>            columns = state.known;
-    const za::Vector<glm::dvec3>& boxes   = geomod::boxList();
-    state.open                            = static_cast<int>(columns.size());
-    za::Vector<Hole> parts;
-    za::Vector<int>  stack;
+    auto& columns = state.known;
+    for (Column& column : columns)
+    {
+        column.hole = -1;
+    }
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    state.open                          = static_cast<int>(columns.size());
+    auto& parts                         = state.parts;
+    auto& stack                         = state.stack;
+    parts.clear();
+    stack.clear();
     for (za::SizeT i = 0; i < columns.size(); i++)
     {
         if (columns[i].hole >= 0)
@@ -277,7 +288,8 @@ void findHoles(za::Vector<Hole>& holes, double merge)
     }
     state.found = static_cast<int>(parts.size());
     // (the widest first; of two as wide the one further west, then south: the same order everywhere)
-    za::Vector<int> order;
+    auto& order = state.order;
+    order.clear();
     for (za::SizeT k = 0; k < parts.size(); k++)
     {
         order.pushBack(static_cast<int>(k));
@@ -290,7 +302,7 @@ void findHoles(za::Vector<Hole>& holes, double merge)
         const Hole& hb = parts[static_cast<za::SizeT>(b)];
         return ha.columns != hb.columns ? ha.columns > hb.columns : a < b;
     });
-    za::Vector<int> into; // a part's hole
+    auto& into = state.into; // a part's hole
     into.assign(parts.size(), -1);
     for (const int k : order)
     {
@@ -422,12 +434,13 @@ bool update(za::Vector<int>& switched)
     {
         open = glm::dvec3{0.75, 0.85, 1.0} * deflt;
     }
-    const double     brightest = za::max(za::max(open.r, open.g), open.b);
-    za::Vector<Hole> holes;
-    const double     t0  = Sys_DoubleTime();
-    const bool       lit = gain > 0.0 && brightest > 0.0 && most > 0; // (off, or a map without sky keys: no search)
-    state.tried          = 0;
-    const bool opened    = lit && openColumns();
+    const double brightest = za::max(za::max(open.r, open.g), open.b);
+    auto&        holes     = state.holes;
+    holes.clear();
+    const double t0   = Sys_DoubleTime();
+    const bool   lit  = gain > 0.0 && brightest > 0.0 && most > 0; // (off, or a map without sky keys: no search)
+    state.tried       = 0;
+    const bool opened = lit && openColumns();
     if (lit && !opened && !fresh && !set)
     {
         // (skylight3: no column new and no setting changed: the holes and their lights are as they stand)
@@ -487,7 +500,8 @@ bool update(za::Vector<int>& switched)
         }
         return s;
     };
-    za::Vector<int> waiting;
+    auto& waiting = state.waiting;
+    waiting.clear();
     for (za::SizeT j = 0; j < holes.size() && static_cast<int>(j) < most; j++)
     {
         int at = -1;
@@ -539,7 +553,7 @@ bool update(za::Vector<int>& switched)
             state.slots[k].columns = now.columns;
             continue;
         }
-        if (was.on && now.on && (glm::length(was.origin - now.origin) > 1.0 || was.end > now.end))
+        if (was.on && now.on && glm::length(was.origin - now.origin) + was.end > now.end)
         {
             state.vacated.pushBack(lightfixtures::Off{was.origin, was.end});
         }

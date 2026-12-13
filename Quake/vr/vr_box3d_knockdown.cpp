@@ -1565,12 +1565,14 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
     g.grabHertz           = za::clamp(hertz, 0.5f, 30.f);
     g.heldLean            = za::clamp(lean, 0.2f, 1.f);
     g.yanked              = false;
-    for (za::SizeT i = 0; i < ragactive::heldHands; i++)
+    g.armHeldAt           = {-1.0, -1.0};
+    const int num         = NUM_FOR_EDICT(ent);
+    for (auto& grab : world->ragdollGrabs)
     {
-        g.holdKey[i]  = -1;
-        g.holdPart[i] = -1;
-        g.holdSeen[i] = -1.0;
-        g.pulling[i]  = false;
+        if (grab.num == num)
+        {
+            grab.motion = {};
+        }
     }
     return true;
 }
@@ -1607,7 +1609,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
     int   hands           = 0;
     int   pullHand        = -1; // (foeshove4) the hand whose firm pull takes it over now
     float pullWay = 0.f, pullAt = 0.f;
-    for (const World::RagdollGrab& h : world->ragdollGrabs)
+    for (World::RagdollGrab& h : world->ragdollGrabs)
     {
         if (h.num != num || h.part < 0 || h.part >= rp->count || h.hand < 0 || h.hand > 1)
         {
@@ -1632,64 +1634,51 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         {
             continue;
         }
-        // (foeshove4: this hand's record, by its player and hand: two players' main hands shared one, the one's
-        // place read against the other's each frame: a hand speed out of nothing, more the farther apart they held.
-        // A new hand takes the record unseen the longest.)
-        const int key   = h.player * 2 + h.hand;
-        za::SizeT hi    = 0;
-        bool      known = false;
-        for (za::SizeT i = 0; i < ragactive::heldHands && !known; i++)
-        {
-            known = g.holdKey[i] == key;
-            hi    = known ? i : hi;
-        }
-        if (!known)
-        {
-            for (za::SizeT i = 1; i < ragactive::heldHands; i++)
-            {
-                hi = g.holdSeen[i] < g.holdSeen[hi] ? i : hi;
-            }
-            g.holdKey[hi]  = key;
-            g.holdPart[hi] = -1;
-            g.holdOn[hi]   = -1;
-            g.holdSeen[hi] = -1.0;
-            g.pulling[hi]  = false;
-        }
-        const glm::vec3 at = glmv(b3Body_GetPosition(h.anchor));
+        auto&           motion = h.motion;
+        const glm::vec3 at     = glmv(b3Body_GetPosition(h.anchor));
         // (The hand against its player's own place: the arm's motion, for a pull. Walking off with it is no pull:
         // the hold stretches and slips, as before.)
         const edict_t*  holder = h.player > 0 && h.player < qcvm->num_edicts ? EDICT_NUM(h.player) : nullptr;
         const glm::vec3 arm = holder ? at - glm::vec3{holder->v.origin[0], holder->v.origin[1], holder->v.origin[2]} /
                                                 world->m2u
                                      : at;
-        if (g.holdPart[hi] != h.part || g.holdOn[hi] < 0) // (or just loaded: holdOn is not saved)
+        if (motion.holdPart != h.part || motion.holdOn < 0) // (or just loaded: holdOn is not saved)
         {
-            g.holdOn[hi] = rp->rig->bones[h.part].joint == ragdoll::Joint::Loose ? looseHolder(*rp->rig, h.part) : h.part;
+            motion.holdOn = rp->rig->bones[h.part].joint == ragdoll::Joint::Loose ? looseHolder(*rp->rig, h.part) : h.part;
         }
-        if (g.holdPart[hi] != h.part)
+        if (motion.holdPart != h.part)
         {
-            g.holdPart[hi] = h.part;
-            g.holdFrom[hi] = at;
+            motion.holdPart = h.part;
+            motion.holdFrom = at;
         }
         // (foeshove3: the hand's own speed: a yank is the hand's, not its body's sway under a still one.)
-        const float since = static_cast<float>(qcvm->time - g.holdSeen[hi]);
-        if (g.holdSeen[hi] >= 0.0 && since > 1e-4f && since < 0.2f)
+        // A loose piece rides on the arm that holds it. Keep that arm out of the shove.
+        for (za::SizeT side = 0; side < 2 && motion.holdOn >= 0; side++)
         {
-            g.holdVel[hi] += ((at - g.holdAt[hi]) / since - g.holdVel[hi]) * (1.f - za::exp(-since / limbHandEven));
-            g.armVel[hi] += ((arm - g.armAt[hi]) / since - g.armVel[hi]) * (1.f - za::exp(-since / limbHandEven));
-            g.handSpeed = za::max(g.handSpeed, glm::length(g.holdVel[hi]));
+            const auto& chain = rp->active.chain[side];
+            if (motion.holdOn == chain[0] || motion.holdOn == chain[1] || rp->rig->bones[motion.holdOn].parent == chain[1])
+            {
+                g.armHeldAt[side] = qcvm->time;
+            }
+        }
+        const float since = static_cast<float>(qcvm->time - motion.holdSeen);
+        if (motion.holdSeen >= 0.0 && since > 1e-4f && since < 0.2f)
+        {
+            motion.holdVel += ((at - motion.holdAt) / since - motion.holdVel) * (1.f - za::exp(-since / limbHandEven));
+            motion.armVel += ((arm - motion.armAt) / since - motion.armVel) * (1.f - za::exp(-since / limbHandEven));
+            g.handSpeed = za::max(g.handSpeed, glm::length(motion.holdVel));
         }
         else
         {
-            g.holdVel[hi] = glm::vec3{0.f};
-            g.armVel[hi]  = glm::vec3{0.f};
+            motion.holdVel = glm::vec3{0.f};
+            motion.armVel  = glm::vec3{0.f};
         }
-        g.armAt[hi] = arm;
-        g.handVel += g.holdVel[hi];
+        motion.armAt = arm;
+        g.handVel += motion.holdVel;
         hands++;
-        g.holdAt[hi]          = at;
-        g.holdSeen[hi]        = qcvm->time;
-        const glm::vec3 moved = at - g.holdFrom[hi];
+        motion.holdAt         = at;
+        motion.holdSeen       = qcvm->time;
+        const glm::vec3 moved = at - motion.holdFrom;
         // (foeshove5: the hand on a leg gone up from where it took it, a sixth of its pelvis's height or more: it
         // lifts that leg (ragactive staggerOutcome's "a held foot off the floor"). A still hand on a thigh does not:
         // the foot of that leg up in its own shuffle took an enforcer held by two players over, 2 runs in 12.)
@@ -1702,15 +1691,15 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         // (measured on origin/next: 2.05 s pulled, 2.16 s still). The arm's way in one go (the hand against its
         // player's place), level or down (a lift is none), counted from where its evened speed passed the pull's
         // and only while it stays past it: a tremble, a to-and-fro and a slow lead never add up.)
-        const glm::vec3 vel{g.armVel[hi].x, g.armVel[hi].y, za::min(g.armVel[hi].z, 0.f)};
+        const glm::vec3 vel{motion.armVel.x, motion.armVel.y, za::min(motion.armVel.z, 0.f)};
         if (hold.pull > 0.f && glm::length(vel) >= za::max(hold.pullSpeed, 0.1f))
         {
-            if (!g.pulling[hi])
+            if (!motion.pulling)
             {
-                g.pulling[hi]  = true;
-                g.pullFrom[hi] = arm;
+                motion.pulling  = true;
+                motion.pullFrom = arm;
             }
-            glm::vec3 way = arm - g.pullFrom[hi];
+            glm::vec3 way = arm - motion.pullFrom;
             way.z         = za::min(way.z, 0.f);
             if (glm::length(way) >= hold.pull && pullHand < 0)
             {
@@ -1721,7 +1710,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         }
         else
         {
-            g.pulling[hi] = false;
+            motion.pulling = false;
         }
     }
     // (Held up by both hands at its torso it hangs from them: carried about, not pulled over.)
