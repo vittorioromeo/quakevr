@@ -8625,3 +8625,40 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
+
+## ropeanchor: the blasted rope anchors' test follows vrmantle's new walls (branch agent/ropeanchor, 2026-12-13)
+
+- **r1, the test was stale, the game is fine.** `geomodropes_test.sh`'s vr_rope_anchor_test gave 21/13 on next since
+  50c5846112 (2026-12-12, "vrmantle: Automatic Mantling ..."): that commit grew `maps/vrmantle` southwards for its
+  second row and pools (`make_vrmantle_map.py`: the south wall from y -160 to y -704). The test strung A's far end and
+  B's top 2 units off the old south wall (y -158): on the new map both hung in the air, held by nothing (`held A 1 B 2`),
+  so A's far end let nothing go, B never fell loose and "carved B's top's wall" carved air (0 made); the other ten
+  failures followed. **Proof:** this branch's code on the map as it was at ebb0cb598e (bsp and lit swapped in for one
+  run, put back): 32/0; nothing in the ropes', the carve's or the saves' code is involved, so no bisect build was needed.
+- **Fix (the test only; its checks stay):** A is strung from the west wall to the north wall (-62 100 240 ->
+  100 158 240: the old layout mirrored, the same length), B from the east wall down to block 5's east face
+  (1022 -100 220 -> 898 20 60; open floor under it, as before). Stage 1 first checks that the map has a wall at each of
+  the four anchors (solid within a probe's reach, the point itself free) and ends at once with "the map has a wall at
+  each strung rope's anchor (make_vrmantle_map.py)" if not, so the next change to the map says what broke in one line.
+- **Tests:** geomodropes 2/0 (vr_rope_anchor_test 33/0: VR mock, A's one end let go, B's bottom then top, C, D, saved
+  and loaded with A hanging from one end; ride 6/0, flat); `mp_test.py ropeanchor` 8/0 (the second player has the
+  host's ropes).
+- **r2, climbhands case 3 ("and smoothly: at most 5.50 units a frame (4.0)"): no jump, nothing he sees; the test
+  measured the rope the cases before had left swinging.** Printed a frame at a time, the drawn off hand's step off the
+  main hand is one eased bell over the 13 frames of vr_climb_2h_release_time (0.67, 1.55, 2.65, 3.63, 4.11, 4.00, 3.38,
+  1.58 ...): the hand's top speed on its 20 units from the spear's shaft to the rope, never a frame's pop. Case 3 run
+  alone (a fresh rope): 3.74; after cases 0 and 2 had climbed the same rope and jumped off it: 4.11, and 5.50 before
+  torchrope t2 eased the hips' way in to the rope (read from that change, not measured apart: the trunk, and the spear
+  hand with it, followed the swinging rope at hip height at once; that unit's snap was the visible part, fixed there).
+- **Which commit (bisected by builds over next's first-parent commits, the test alone deciding):** 784f46f9cc, the
+  merge of agent/ropebunch (2026-12-05 18:54; 322f4183ca "ropes keep their spacing like chains, a bend swung clear
+  eased straight"): 3.98 on the commit before it (3976739a2d), 5.50 on it and on every later one tried; 3.88 to 3.98
+  from 2026-12-04 on. It changed how the climbed rope moves after a jump off it, not the hand's ease. (A first guess,
+  the ropephys merge 13684a11ad, was wrong: 3.92 there.)
+- **Fix (the test):** each later rope case hangs its rope still as made before it walks in
+  (`climbrope::hangStillNear`, the tests' `hangStill` for the hanging ropes near a point), so a case measures the same
+  alone or after others: case 3 3.73 in the whole run. The 4.0 limit stays.
+- **Tests (after merging origin/next 2e532c6cb9):** see the report; before the merge: climbhands_test 6/0 (vrropes
+  18/0, vrtesthall 9/0, the axe cases 6/0 each), flatropecut 5/0, ghost_climb 4/0, toolgun_tworope (33/0, flat 10/0,
+  climb 7/0), vrdestruct 29/0, seat_sync 60/0, mp ropes 10/0, ropeclimb 12/0, climb 14/0, ropeanchor 8/0, relcheck
+  passed.
