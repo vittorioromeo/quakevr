@@ -58,6 +58,7 @@ PANEL, MTRIM, CORR, MFLOOR = "mmetal1_2", "metal5_1", "wizmet1_3", "metal2_6"
 PLANK, TIMBER, SHINGLE = "wood1_1", "wizwood1_5", "woodflr1_4"
 ROCK, GRASS, DIRT, LAMP, WATER, SKY = "rock1_2", "ground1_6", "ground1_2", "light1_5", "*water0", "sky_qd"
 WOODDOOR, METALDOOR = "qd_wooddoor", "edoor01_1"
+LIGHTPANEL, LIGHTSTRIP = "qd_lightpanel", "qd_lightstrip"  # (skylight) the lights room's glowing textures: ours
 
 W, S_, N_ = 896, -768, 832      # the yard: x -W..W, y S_..N_
 DEEP = -208                     # the ground's underside
@@ -499,6 +500,63 @@ def bunker():
            "Or try another wall."], dx1 + 76, y0 - 10, 76, 270, "0.36")
 
 
+COOL = "0.5 0.66 1"
+
+
+def lightsroom():
+    """(skylight) The lights room: closed and rather dark, lit by two glowing ceiling panels (warm) and two glowing
+    wall strips (blue), each with a light of its own that reaches only its part of the room: break one and that part
+    goes dark. A weak light no lamp owns is left to see by. Its door looks at the main path, the board beside it.
+
+    A light belongs to the glowing surfaces it faces within 64 units (vr_lightfixtures.cpp) and goes out when half of
+    all their points are gone: so each light is 12-14 units before its own lamp and more than 64 from every other."""
+    out = mw.detail("lightsroom")
+    x0, y0, x1, y1, t, h = 88, -256, 312, -112, 16, 112
+    dy0, dy1, dh = -200, -136, 102
+    c = Tex(CONC)
+    out.append(box(x0, y0, -16, x1, y0 + t, h, c))
+    out.append(box(x0, y1 - t, -16, x1, y1, h, c))
+    out.append(box(x1 - t, y0 + t, -16, x1, y1 - t, h, c))
+    out.append(box(x0, y0 + t, -16, x0 + t, dy0, h, c))
+    out.append(box(x0, dy1, -16, x0 + t, y1 - t, h, c))
+    out.append(box(x0, dy0, dh, x0 + t, dy1, h, c))
+    out.append(box(x0 - 4, y0 - 4, h, x1 + 4, y1 + 4, h + 8, c))                 # the roof: one rocket opens it
+    out.append(box(x0 + t, y0 + t, 0, x1 - t, y1 - t, 2, Tex(CONCFL)))
+    out.append(box(x0, dy0, -8, x0 + t, dy1, 2, Tex(MFLOOR)))
+    for y in (dy0 - 6, dy1):
+        out.append(box(x0 - 3, y, 0, x0, y + 6, dh + 6, Tex(MTRIM)))
+    out.append(box(x0 - 3, dy0, dh, x0, dy1, dh + 6, Tex(MTRIM)))
+    # the ceiling panels: 32 square, 6 down from the ceiling, their light 14 under them
+    for x in (148, 244):
+        y, half, k = -184, 16, 1.0
+
+        def glass(n, c, x=x, y=y, half=half, k=k):
+            return (LIGHTPANEL, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), -(x - half) / k, (y + half) / k, k, k)
+        out.append(box(x - half, y - half, h - 6, x + half, y + half, h, MTRIM, lambda n, c, g=glass: g if n[2] < -0.9 else None))
+        light(x, y, h - 20, 260, LAMPLIGHT, wait=2.0)
+    # the wall strips: 40 x 12, 4 out of the wall, their light 12 before them
+    z0, z1, k = 30, 42, 0.75
+    sx = 200  # on the north wall, between the panels
+
+    def north(n, c):
+        return (LIGHTSTRIP, (1.0, 0.0, 0.0), (0.0, 0.0, -1.0), -(sx - 20) / (40 / 64), z1 / k, 40 / 64, k)
+    out.append(box(sx - 20, y1 - t - 4, z0, sx + 20, y1 - t, z1, MTRIM, lambda n, c: north if n[1] < -0.9 else None))
+    light(sx, y1 - t - 16, (z0 + z1) / 2, 200, COOL, wait=2.5)
+    sy = -184  # on the east wall
+
+    def east(n, c):
+        return (LIGHTSTRIP, (0.0, 1.0, 0.0), (0.0, 0.0, -1.0), -(sy - 20) / (40 / 64), z1 / k, 40 / 64, k)
+    out.append(box(x1 - t - 4, sy - 20, z0, x1 - t, sy + 20, z1, MTRIM, lambda n, c: east if n[0] < -0.9 else None))
+    light(x1 - t - 16, sy, (z0 + z1) / 2, 200, COOL, wait=2.5)
+    # what is left to see by when they are all out: by the door, low, far from every lamp (no lamp owns it)
+    light(x0 + t + 16, y0 + t + 12, 16, 44, "0.7 0.8 1", wait=0.25)
+    # its door: one leaf, shut to the day (it casts the compiler's shadow) until he walks up
+    lo, hi = (x0 + 2, dy0, 2), (x0 + 14, dy1, dh)
+    mw.add({"classname": "func_door", "angle": "270", "speed": "110", "wait": "3", "lip": "6", "sounds": "2", "_shadow": "1"},
+           [box(*lo, *hi, fitted(WOODDOOR, (64, 128), lo, hi))])
+    board(["LIGHTS OUT", "", "Break the lamps", "in here, and watch", "the room go dark."], x0 - 8, -228, 76, 180, "0.32")
+
+
 def container():
     out = mw.detail("container")
     x0, y0, x1, y1, h, t = -112, 584, 80, 680, 92, 8
@@ -633,6 +691,7 @@ def build():
     chapel()
     bridges()
     bunker()
+    lightsroom()  # (no path of its own to its door: a path's slanted sides cut slivers out of the cliffs, --check)
     container()
     outcrop()
     scenery()
