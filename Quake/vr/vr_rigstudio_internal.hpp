@@ -530,15 +530,41 @@ bool                qolHold(int ent, int kind, int klass, glm::vec3& out); // a 
 void                qolNote(const posestudio::Note& n);                    // ... its arms
 [[nodiscard]] float qolCamDist(); // the camera's distance (the ortho view's from far off)
 [[nodiscard]] float qolFov(float basefov);
-void                qolPickClass(int klass); // the Pose Studio Data's Class: the subject given its most common weapon
-void                qolPickKind(int kind);   // ... its Kind: the subject made that kind
-void                qolClose();
-void                qolBeforeLoad();
-void                qolBeforeSave(); // the grid's humanoids gone before a save is written (never in one)
-int                 qolSweep();      // the studio's stand-ins left behind (a save's, a lost one) removed; how many
-void                qolAfterLoad();  // a save loaded: its stand-ins swept on the next server frame
-void                qolSweepTick();
-void                qolInit();
+// Weapons kind `kind` (the spawn list's row) holds in class `klass`: false when it has none (the fists: code -1).
+bool weaponsForClass(int kind, int klass, int& code, int& code2);
+void qolPickClass(int klass); // the Pose Studio Data's Class: the subject given its most common weapon
+void qolPickKind(int kind);   // ... its Kind: the subject made that kind
+void qolClose();
+void qolBeforeLoad();
+void qolBeforeSave(); // the grid's humanoids gone before a save is written (never in one)
+int  qolSweep();      // the studio's stand-ins left behind (a save's, a lost one) removed; how many
+void qolAfterLoad();  // a save loaded: its stand-ins swept on the next server frame
+void qolSweepTick();
+void qolInit();
+// (rigcopy) The Copy Pose window's stand-ins (vr_rigstudio_copy.cpp): humanoids of these kinds and classes beside the
+// subject in place of the Compare window's row, in the list's order (none: `n` 0), held in qolStandInHold's key
+// (`hold`; else the Pose Studio Data's, as Compare's). They go as the Compare grid's do (the studio closed, a map
+// change, a load; never in a save). A scan takes the row while it runs.
+struct StandIn
+{
+    int kind{0}, klass{0};
+};
+inline constexpr int standInMost = 8;
+void                 qolStandIns(const StandIn* list, int n, bool hold);
+void                 qolStandInHold(int pose, int phase);
+// Stand-in `i`'s arms as solved this frame; null until it stands and QC has told its kind and class (the list's).
+[[nodiscard]] const posestudio::Note* qolStandInNote(int i);
+[[nodiscard]] bool                    qolStandInSpawned(int i); // (false: its kind holds no weapon of that class)
+[[nodiscard]] bool                    qolBusy();                // a scan, Auto-Fix or a Go check under way
+[[nodiscard]] int                     qolStandInCount();        // the studio's stand-ins in the map (the tests' count)
+// vr_rigstudio_copy.cpp: the Copy Pose window (rigcopy; RIGSTUDIO.md "Copy Pose")
+void copyWindow();
+void copyMenuItem(); // Window menu
+void copyOpen();     // the window opened, From what is on screen
+bool copyKeys();     // Ctrl+C / Ctrl+V with the Pose Keys tool: the key on screen copied, pasted (true: taken)
+void copyFrame();    // each studio frame: a copy under way
+void copyClose();    // the studio closed, the map gone: a preview put back, nothing left running
+void copyInit();     // its commands
 
 // vr_rigstudio_swing.cpp (ROUND28 "swingstudio"): the readable swing's keys (meleetell: per weapon class and direction
 // the guard, the chamber, the arc and the end) posed on the subject by handles, played OLD / NEW / alternating.

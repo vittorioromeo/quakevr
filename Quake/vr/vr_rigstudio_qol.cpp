@@ -315,6 +315,12 @@ struct Qol
     int     gridCount{0};
     int     holdPose{-1}, holdPhase{0}; // what the grid is held in now
     int     holdSince{0};               // the frame that began
+    // (rigcopy) The Copy Pose window's stand-ins: the grid made of these (kind, class) humanoids instead of the
+    // Compare window's row (g[i] is list[i]'s; one its kind holds no weapon for has no entity), held in listHold's
+    // key (else the window's); gridList: the grid standing now is the list's
+    StandIn list[gridMax];
+    int     listN{0};
+    bool    listDirty{false}, listHold{false}, gridList{false};
     // Problems
     za::Vector<Row> rows;
     za::Vector<int> order; // the rows shown, sorted (rebuilt when a row changes)
@@ -563,6 +569,7 @@ void removeGrid()
     }
     q.gridCount = 0;
     q.gridClass = -1;
+    q.gridList  = false;
 }
 
 // The class the grid holds: a scan's, else the Pose Studio Data's.
@@ -575,14 +582,69 @@ void removeGrid()
     return st.pdClass;
 }
 
+// One of the grid's humanoids spawned beside the subject (place `slot`: 0 the nearest on its right, 1 on its left,
+// 2 the next on its right ...) into `g`; false: not spawned.
+bool gridSpawn(GridEnt& g, int tk, int c1, int c2, int slot)
+{
+    const float     y = st.stageYaw * deg;
+    const glm::vec3 right{za::sin(y), -za::cos(y), 0.f};
+    const float     side = (slot % 2) ? -1.f : 1.f;
+    const glm::vec3 at = st.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) + glm::vec3{0.f, 0.f, 25.f};
+    edict_t* e = box3d::spawnClass(toolgun::armed::kindSpawn(tk),
+                                   at,
+                                   glm::vec3{0.f, st.stageYaw, 0.f},
+                                   nullptr,
+                                   "weapon",
+                                   static_cast<float>(c1),
+                                   false,
+                                   0.f,
+                                   "weapon2",
+                                   static_cast<float>(c2));
+    g          = GridEnt{};
+    if (!e)
+    {
+        return false;
+    }
+    e->v.takedamage = 0.f;
+    g.ent           = NUM_FOR_EDICT(e);
+    g.tkind         = tk;
+    g.offset        = at - (st.stage + glm::vec3{0.f, 0.f, 25.f});
+    return true;
+}
+
+// (rigcopy) The Copy Pose window's stand-ins: each of the list's (kind, class) humanoids, in the list's order.
+void spawnList()
+{
+    removeGrid();
+    toolgun::armed::refresh();
+    int slot = 0;
+    for (int i = 0; i < q.listN; i++)
+    {
+        int       c1 = 0, c2 = 0;
+        const int tk = q.list[i].kind;
+        q.g[i]       = GridEnt{};
+        if (tk >= 0 && tk < toolgun::armed::kindCount() && weaponsFor(tk, q.list[i].klass, c1, c2) &&
+            gridSpawn(q.g[i], tk, c1, c2, slot))
+        {
+            slot++;
+        }
+        q.g[i].tkind = tk;
+    }
+    q.gridCount = q.listN;
+    q.gridClass = -1;
+    q.gridFor   = subjectTk();
+    q.gridList  = true;
+    q.listDirty = false;
+    q.holdSince = host_framecount;
+    Con_Printf("rigstudio qol: %d stand-ins for Copy Pose\n", slot);
+}
+
 void spawnGrid(int klass)
 {
     removeGrid();
     toolgun::armed::refresh();
-    const int       own = subjectTk();
-    const float     y   = st.stageYaw * deg;
-    const glm::vec3 right{za::sin(y), -za::cos(y), 0.f};
-    int             slot = 0;
+    const int own  = subjectTk();
+    int       slot = 0;
     for (int tk = 0; tk < toolgun::armed::kindCount() && q.gridCount < gridMax; tk++)
     {
         int c1 = 0, c2 = 0;
@@ -591,30 +653,11 @@ void spawnGrid(int klass)
         {
             continue;
         }
-        const float     side = (slot % 2) ? -1.f : 1.f;
-        const glm::vec3 at   = st.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) +
-                               glm::vec3{0.f, 0.f, 25.f};
-        slot++;
-        edict_t* e = box3d::spawnClass(toolgun::armed::kindSpawn(tk),
-                                       at,
-                                       glm::vec3{0.f, st.stageYaw, 0.f},
-                                       nullptr,
-                                       "weapon",
-                                       static_cast<float>(c1),
-                                       false,
-                                       0.f,
-                                       "weapon2",
-                                       static_cast<float>(c2));
-        if (!e)
+        if (gridSpawn(q.g[q.gridCount], tk, c1, c2, slot))
         {
-            continue;
+            q.gridCount++;
         }
-        e->v.takedamage = 0.f;
-        GridEnt& g      = q.g[q.gridCount++];
-        g               = GridEnt{};
-        g.ent           = NUM_FOR_EDICT(e);
-        g.tkind         = tk;
-        g.offset        = at - (st.stage + glm::vec3{0.f, 0.f, 25.f});
+        slot++;
     }
     q.gridClass = klass;
     q.gridFor   = own;
@@ -4553,6 +4596,60 @@ bool weaponsForClass(int kind, int klass, int& code, int& code2)
     return weaponsFor(kind, klass, code, code2);
 }
 
+void qolStandIns(const StandIn* list, int n, bool hold)
+{
+    n         = list ? za::clamp(n, 0, standInMost) : 0;
+    bool same = n == q.listN;
+    for (int i = 0; i < n && same; i++)
+    {
+        same = list[i].kind == q.list[i].kind && list[i].klass == q.list[i].klass;
+    }
+    for (int i = 0; i < n; i++)
+    {
+        q.list[i] = list[i];
+    }
+    q.listDirty = q.listDirty || !same;
+    q.listN     = n;
+    q.listHold  = hold && n > 0;
+}
+
+void qolStandInHold(int pose, int phase)
+{
+    if (pose != q.holdPose || phase != q.holdPhase)
+    {
+        q.holdPose  = pose;
+        q.holdPhase = phase;
+        q.holdSince = host_framecount;
+    }
+}
+
+const posestudio::Note* qolStandInNote(int i)
+{
+    if (!q.gridList || q.listDirty || i < 0 || i >= q.gridCount || i >= q.listN)
+    {
+        return nullptr;
+    }
+    const GridEnt& g     = q.g[i];
+    const bool     fresh = g.ent > 0 && g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5;
+    return fresh && g.kind == q.list[i].kind && g.klass == q.list[i].klass ? &g.note : nullptr;
+}
+
+bool qolStandInSpawned(int i)
+{
+    return q.gridList && !q.listDirty && i >= 0 && i < q.gridCount && q.g[i].ent > 0;
+}
+
+bool qolBusy()
+{
+    return q.scanning || q.fix.i >= 0 || q.fix.ready || q.go.i >= 0;
+}
+
+int qolStandInCount()
+{
+    int strays = 0;
+    return countStandIns(&strays);
+}
+
 void qolPickClass(int klass)
 {
     if (!agpose::isClass(klass))
@@ -4592,6 +4689,10 @@ bool qolKeys()
     }
     bool       took = false;
     const bool c = io.KeyCtrl, s = io.KeyShift, a = io.KeyAlt;
+    if (copyKeys())
+    {
+        return true; // (rigcopy: Ctrl+C / Ctrl+V on the pose on screen)
+    }
     if (st.tool == Tool::PoseKeys && st.pdPart >= 0 && !c && !a)
     {
         if (ImGui::IsKeyPressed(ImGuiKey_G, false))
@@ -4739,7 +4840,13 @@ void qolDraw(ImDrawList* dl)
             }
             char text[200];
             describe(r, text, sizeof(text));
-            dl->AddText(ImVec2{s.x - 30.f, s.y}, col(glm::vec4{1.f, 1.f, 1.f, 0.9f}), toolgun::armed::kindName(g.tkind));
+            dl->AddText(ImVec2{s.x - 30.f, s.y},
+                        col(glm::vec4{1.f, 1.f, 1.f, 0.9f}),
+                        q.gridList ? va("%s%s, %s",
+                                        i == 0 && q.listHold ? "from: " : "",
+                                        toolgun::armed::kindName(g.tkind),
+                                        agpose::classTitle(q.list[i].klass))
+                                   : toolgun::armed::kindName(g.tkind));
             if (r.flags)
             {
                 dl->AddText(ImVec2{s.x - 30.f, s.y + 14.f}, col(glm::vec4{1.f, 0.5f, 0.3f, 1.f}), text);
@@ -4805,6 +4912,7 @@ void qolMenuItems()
     ImGui::MenuItem("Ghost", nullptr, &q.showGhost);
     ImGui::MenuItem("Undo History", nullptr, &q.showHistory);
     ImGui::MenuItem("Snapshots", nullptr, &q.showSnaps);
+    copyMenuItem(); // (rigcopy)
 }
 
 void qolViewMenuItems()
@@ -4834,6 +4942,7 @@ void qolWindows()
     ghostWindow();
     historyWindow();
     snapsWindow();
+    copyWindow(); // (rigcopy)
 }
 
 // rigauto1's contact sheets: each queued shot's grid held (its class, pose, phase), settled
@@ -4937,8 +5046,9 @@ void qolFrame()
     }
     goCheckTick();
     shotTick();
-    // (the grid's hold follows the window's key while not scanning)
-    if (!q.scanning)
+    copyFrame(); // (rigcopy: the Copy Pose window's copy under way)
+    // (the grid's hold follows the window's key while not scanning; the Copy Pose window's stand-ins held in its own)
+    if (!q.scanning && !(q.listN > 0 && q.listHold))
     {
         const int pose  = st.tool == Tool::PoseKeys ? st.pdPose : -1;
         const int phase = st.tool == Tool::PoseKeys ? keyPhase() : 0;
@@ -4962,7 +5072,8 @@ void qolFrame()
 
 void qolServerFrame()
 {
-    if (!q.grid)
+    const bool list = q.listN > 0 && !q.scanning; // (rigcopy: the Copy Pose window's stand-ins; a scan's grid first)
+    if (!q.grid && !list)
     {
         if (q.gridCount > 0)
         {
@@ -4970,8 +5081,14 @@ void qolServerFrame()
         }
         return;
     }
-    const int want = gridWant();
-    if (want != q.gridClass || subjectTk() != q.gridFor)
+    if (list)
+    {
+        if (q.listDirty || !q.gridList)
+        {
+            spawnList();
+        }
+    }
+    else if (const int want = gridWant(); want != q.gridClass || subjectTk() != q.gridFor || q.gridList)
     {
         spawnGrid(want);
     }
@@ -5063,6 +5180,8 @@ void qolClose()
     }
     q.fix  = Fixer{};
     q.grid = false;
+    copyClose(); // (rigcopy: a preview put back, its stand-ins' list dropped)
+    q.listN = 0;
     removeGrid();
     q.ortho           = false;
     q.isolate         = false;
@@ -5083,6 +5202,9 @@ void qolBeforeLoad()
     scanStop();
     q.grid = false;
     q.go.i = -1;
+    copyClose(); // (rigcopy)
+    q.listN    = 0;
+    q.gridList = false;
 }
 
 void qolBeforeSave()
@@ -5126,6 +5248,7 @@ void qolSweepTick()
 void qolInit()
 {
     Cmd_AddCommand("vr_rigstudio_test_grid", gridTest_f);
+    copyInit(); // (rigcopy)
     Cmd_AddCommand("vr_rigstudio_qol", qol_f);
     Cmd_AddCommand("vr_rigstudio_test_qol", rigstudioQolTest_f);
     Cmd_AddCommand("vr_rigstudio_test_autofix", rigstudioAutofixTest_f);
