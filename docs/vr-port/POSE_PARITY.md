@@ -294,7 +294,8 @@ Gap ceiling: 0
 | Save Pose | Tools | VR | `Save Pose` the Display page's (Tools) Save Pose (named pose1, pose2 ...) |
 | Scan All | Problems | VR | `Scan All` the Problems page's Scan All (every kind, class and key held beside the subject, settled, measured) |
 | Scan This Class | Problems | VR | `Scan This Class` the Problems page's Scan This Class |
-| Scan This Humanoid | Problems | n/a | flat only (rigposes): the subject's kind alone, every class and key, the other kinds' rows kept; the VR Problems page has Scan All and Scan This Class (its nine slots are full), a third scan there is open work |
+| Scan This Humanoid | Problems | VR | `Scan This Humanoid` (rigsolve) the subject's kind alone, every class and key; in VR the third slot of the Problems page (Stop moved to the fifth, the scan's progress and the rows' count to the middle of the pager) |
+| Use grip %d | Problems | n/a | flat only (rigsolve): a row whose off hand is slid back, off its grip or out of reach while another two-handed hotspot of its weapon is within the arm's reach: goes to the key and picks that hotspot (Off-Hand Grip, one undo step); the VR page has no row to pick a hotspot (see Off-Hand Grip), its row text names the far-off offset all the same |
 | Seconds | Sequence | VR | `Seconds %.2f` the Sequence page's Frames, Seconds (touch: - / + step 0.25 s) |
 | Sel | Tools | VR | `Sel (selected bones)` the Display page's (Tools) Sel (the named pose on the selected bones) |
 | Select | Tools | VR | `Put at Off Hand` the Aim page's Put at Off Hand and Follow: Off Hand (VR: the hand places it, no handle) |

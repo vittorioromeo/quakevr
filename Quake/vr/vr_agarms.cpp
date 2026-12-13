@@ -2805,7 +2805,9 @@ void solveCore(SolveJob& j)
             at.pos += t.gripOff.pos;
             at.rot = glm::normalize(t.gripOff.rot * at.rot);
         }
-        const float    atX = at.pos.x;
+        const float atX = at.pos.x;
+        out.grip2GoalOn = true; // (rigsolve: for the studios' drags, vr_posestudio.cpp gripAsDrawn)
+        out.grip2Goal   = compose(out.weapon[0], at); // (the hand's grip frame, as `hand[1]` is)
         rigpose::Rigid hl;
         float          reach   = 0.f;
         const auto     reachAt = [&](const rigpose::Rigid& a)

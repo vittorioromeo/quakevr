@@ -357,6 +357,15 @@ struct Grab
     int         code{-1};
     agpose::Key key0, keyNow;
     Rigid       part0, ctrl0;
+    // rigsolve: the off hand's drag (PGripL its grip offset, PFreeL the free hand's place). `asDrawn`: it starts from
+    // where the hand is drawn and ends there (fillPoseGrab, offTrack, offSettle). The key and the Targets' offsets as
+    // the pose was laid at the grab; the key that puts the hand's goal where it was last drawn while held off it
+    // (`offTrim`), the last key its second grip held with, whether it has let go since.
+    bool        asDrawn{true};
+    agpose::Key keyLaid0, offTrimKey, offHeldKey;
+    Rigid       gripOff0, freeOff0;
+    bool        offTrim{false}, offHeld{false}, offLetGo{false};
+    float       offBy{0.f};
     glm::vec3   shoulder{0.f}, wrist{0.f}, waist{0.f};
     glm::vec3   torso0{0.f}, pole0{0.f};
     glm::vec3 elbowDir0{0.f}; // an elbow's: its drawn way off its shoulder-to-wrist line at the grab (chest space, unit)
@@ -477,7 +486,8 @@ struct Desk
     int  pose{-1}; // -1: no desk drag's pose asked (ses.pose's)
     Grab g;
 };
-Desk desk;
+Desk       desk;
+za::String deskSaidText; // seat-shared: the flat Rig Studio's last drag's word (deskSaid), one window
 
 // --- frames --------------------------------------------------------------------------------------------------------
 
@@ -1022,23 +1032,180 @@ void dropUnchangedUndo()
 
 // A pose key's grab of part `p` (its key g.code set), held by `c` (world): the key, the part's and the holder's frames
 // and what the drag's mapping (poseDrag) measures from, as the note has them now.
+// ---- rigsolve: the off hand's key never ahead of the hand ----
+// A drag of the off hand's grip offset (or of the free hand) moved its key by the handle's move from where the hand was
+// DRAWN. A hand held off its goal (slid back along the gun at its arm's reach, its wrist brought in) stayed put while
+// the key took the whole drag, and the next drag began at the same drawn hand: every try added to the key (his
+// enforcer's Sprayer Run: Left Grip Place 25.87 forward, the hand "out of reach" whatever he did). Now a drag begins
+// with the key that puts the goal on the drawn hand, and ends so.
+constexpr float offDrawnUnits = 0.25f; // the hand this far from its goal is held off it (less: the solve's own slack)
+constexpr float offDrawnDeg   = 3.f;
+
+// Key `laid` (the one the note's pose was laid with) with the grip offset that puts the off hand's goal on its second
+// grip where the hand is drawn; false: not held there, or drawn on its goal. `by`: how far off it was (units).
+[[nodiscard]] bool gripAsDrawn(const Note& n, const agpose::Key& laid, agpose::Key& out, float& by)
+{
+    const agarms::Placed& P = n.placed;
+    if (!n.t.second || !P.held2 || !P.grip2GoalOn)
+    {
+        return false;
+    }
+    const Rigid& D    = P.hand[1];
+    const Rigid& G    = P.grip2Goal;
+    const float  dPos = glm::length(D.pos - G.pos), dAng = angleDeg(D.rot, G.rot);
+    if (dPos < offDrawnUnits && dAng < offDrawnDeg)
+    {
+        return false;
+    }
+    // (the grip frame on the weapon, agarms' `at`: asked, and the one whose hand frame is the drawn one)
+    Rigid at0 = n.t.secondAt;
+    if (n.t.offKeyed)
+    {
+        at0.pos += n.t.gripOff.pos;
+        at0.rot = glm::normalize(n.t.gripOff.rot * at0.rot);
+    }
+    const Rigid& W   = P.weapon[0];
+    const Rigid  at1 = compose(compose(compose(compose(inverse(W), D), inverse(G)), W), at0);
+    out              = laid;
+    by               = dPos;
+    if (dPos >= offDrawnUnits)
+    {
+        out.v[agpose::GripPos] = laid.v[agpose::GripPos] + (at1.pos - at0.pos);
+    }
+    if (dAng >= offDrawnDeg)
+    {
+        const glm::quat dR      = glm::normalize(at1.rot * glm::inverse(at0.rot));
+        out.v[agpose::GripTurn] = rotVec(dR * rotQuat(laid.v[agpose::GripTurn]));
+        out.v[agpose::GripPos]  = laid.v[agpose::GripPos] + (at1.pos - at0.pos); // (turned about its point: both)
+    }
+    return true;
+}
+
+// The free off hand's drawn place from its goal (model space): its wrist brought in by its arm's reach.
+[[nodiscard]] glm::vec3 freeHeldBack(const Note& n)
+{
+    const agarms::Placed& P   = n.placed;
+    const glm::vec3       out = P.wristAt[1] - P.shoulder[1];
+    return P.reach[1] >= offDrawnUnits && glm::length(out) > 1e-3f ? -glm::normalize(out) * P.reach[1] : glm::vec3{0.f};
+}
+
+// A drag's frame: what the note (laid with an earlier frame's key) says of the hand against its goal.
+void offTrack(Grab& g, const Note& n)
+{
+    if (!g.asDrawn || (g.part != PGripL && g.part != PFreeL))
+    {
+        return;
+    }
+    agpose::Key laid = g.keyNow;
+    if (g.part == PFreeL)
+    {
+        // (the key the note was laid with: the grab's, moved as the Targets' offset moved since)
+        const glm::vec3 moved = n.t.freeOff.pos - g.freeOff0.pos;
+        const glm::vec3 back  = freeHeldBack(n);
+        laid.v[agpose::LPos]  = g.keyLaid0.v[agpose::LPos] + moved;
+        g.offTrim             = glm::length(moved) > 1e-4f && back != glm::vec3{0.f};
+        if (g.offTrim)
+        {
+            g.offTrimKey = laid;
+            g.offTrimKey.v[agpose::LPos] += back;
+            g.offBy = glm::length(back);
+        }
+        return;
+    }
+    const glm::vec3 moved    = n.t.gripOff.pos - g.gripOff0.pos;
+    const glm::quat turned   = glm::normalize(n.t.gripOff.rot * glm::inverse(g.gripOff0.rot));
+    const bool      dragged  = glm::length(moved) > 1e-4f || angleDeg(n.t.gripOff.rot, g.gripOff0.rot) > 0.01f;
+    laid.v[agpose::GripPos]  = g.keyLaid0.v[agpose::GripPos] + moved;
+    laid.v[agpose::GripTurn] = rotVec(turned * rotQuat(g.keyLaid0.v[agpose::GripTurn]));
+    g.offLetGo               = n.t.second && !n.placed.held2 && !n.placed.cupped;
+    agpose::Key k;
+    float       by = 0.f;
+    g.offTrim      = dragged && gripAsDrawn(n, laid, k, by);
+    if (g.offTrim)
+    {
+        g.offTrimKey = k;
+        g.offBy      = by;
+    }
+    if (n.placed.held2)
+    {
+        g.offHeld    = true;
+        g.offHeldKey = g.offTrim ? k : laid;
+    }
+}
+
+// The drag let go: the key taken back to where the hand was drawn. What to tell him ("": nothing held it).
+[[nodiscard]] za::String offSettle(Grab& g)
+{
+    if (!g.asDrawn)
+    {
+        return za::String{};
+    }
+    if (g.part == PFreeL && g.offTrim)
+    {
+        g.keyNow.v[agpose::LPos] = g.offTrimKey.v[agpose::LPos];
+        return za::String{
+            va("the off hand was %.1f past its arm's reach: its place kept where the hand is (Data: IK "
+               "Stretch gives the arm more)",
+               static_cast<double>(g.offBy))};
+    }
+    if (g.part != PGripL)
+    {
+        return za::String{};
+    }
+    if (g.offLetGo && g.offHeld)
+    {
+        g.keyNow.v[agpose::GripPos]  = g.offHeldKey.v[agpose::GripPos];
+        g.keyNow.v[agpose::GripTurn] = g.offHeldKey.v[agpose::GripTurn];
+        return za::String{
+            "the off hand cannot hold the gun there (past its arm's reach, it lets go): its grip kept at "
+            "the last place it held (Data: IK Stretch gives the arm more; Off-Hand Grip: another hotspot)"};
+    }
+    if (g.offTrim)
+    {
+        g.keyNow.v[agpose::GripPos]  = g.offTrimKey.v[agpose::GripPos];
+        g.keyNow.v[agpose::GripTurn] = g.offTrimKey.v[agpose::GripTurn];
+        return za::String{
+            va("the off hand was held %.1f back by its arm's reach: its grip offset kept where the hand is "
+               "(Data: IK Stretch gives the arm more)",
+               static_cast<double>(g.offBy))};
+    }
+    return za::String{};
+}
+
 void fillPoseGrab(Grab& g, const Note& n, int p, const Rigid& c)
 {
     const int side = sideOf(p);
     g.pose         = true;
     g.key0         = agpose::value(g.code);
-    g.keyNow       = g.key0;
-    g.rel          = compose(inverse(c), partFrame(n, p));
-    g.part0        = toModel(n.space, partFrame(n, p));
-    g.ctrl0        = toModel(n.space, c);
-    g.weaponNow    = p == PWeaponL ? n.placed.weapon[1] : n.placed.weapon[0];
-    g.target0      = n.t.weapon[side]; // (a fist's: .pos its point)
-    g.shoulder     = n.placed.shoulder[side];
-    g.wrist        = n.placed.hand[side].pos;
-    g.waist        = waistOf(n);
-    g.torso0       = n.torso;
-    g.pole0        = n.elbowPole[side];
-    g.elbowDir0    = elbowWay(g, g.part0.pos, g.pole0);
+    g.keyLaid0     = g.key0;
+    g.gripOff0     = n.t.gripOff;
+    g.freeOff0     = n.t.freeOff;
+    if (g.asDrawn && p == PGripL)
+    {
+        // (rigsolve: from where the hand is drawn, not from a goal its arm never reached)
+        agpose::Key k;
+        float       by = 0.f;
+        if (gripAsDrawn(n, g.key0, k, by))
+        {
+            g.key0 = k;
+        }
+    }
+    else if (g.asDrawn && p == PFreeL)
+    {
+        g.key0.v[agpose::LPos] += freeHeldBack(n);
+    }
+    g.keyNow    = g.key0;
+    g.rel       = compose(inverse(c), partFrame(n, p));
+    g.part0     = toModel(n.space, partFrame(n, p));
+    g.ctrl0     = toModel(n.space, c);
+    g.weaponNow = p == PWeaponL ? n.placed.weapon[1] : n.placed.weapon[0];
+    g.target0   = n.t.weapon[side]; // (a fist's: .pos its point)
+    g.shoulder  = n.placed.shoulder[side];
+    g.wrist     = n.placed.hand[side].pos;
+    g.waist     = waistOf(n);
+    g.torso0    = n.torso;
+    g.pole0     = n.elbowPole[side];
+    g.elbowDir0 = elbowWay(g, g.part0.pos, g.pole0);
 }
 
 void grab(int hand, int p)
@@ -1274,6 +1441,7 @@ void poseDrag(Grab& g, const Note& n, const Rigid& c, const Rigid& partNow)
             k.v[agpose::GripPos]  = g.key0.v[agpose::GripPos] + glm::inverse(W) * (partNow.pos - g.part0.pos);
             const glm::quat dR    = glm::normalize(partNow.rot * glm::inverse(g.part0.rot));
             k.v[agpose::GripTurn] = rotVec(glm::inverse(W) * dR * W * rotQuat(g.key0.v[agpose::GripTurn]));
+            offTrack(g, n);
             break;
         }
         case PFreeL:
@@ -1282,6 +1450,7 @@ void poseDrag(Grab& g, const Note& n, const Rigid& c, const Rigid& partNow)
             k.v[agpose::LPos]  = g.key0.v[agpose::LPos] + (partNow.pos - g.part0.pos);
             const glm::quat dR = glm::normalize(partNow.rot * glm::inverse(g.part0.rot));
             k.v[agpose::LTurn] = rotVec(dR * rotQuat(g.key0.v[agpose::LTurn]));
+            offTrack(g, n);
             break;
         }
         case PElbowR:
@@ -1508,6 +1677,10 @@ void release()
     if (g.pose)
     {
         agpose::clearPreview();
+        if (const za::String held = offSettle(g); !held.empty())
+        {
+            posestudioSay(held);
+        }
         agpose::set(g.code, g.keyNow);
         const glm::vec3 d     = g.keyNow.v[agpose::RPos] - g.key0.v[agpose::RPos] + g.keyNow.v[agpose::LPos] -
                                 g.key0.v[agpose::LPos];
@@ -3848,7 +4021,7 @@ glm::vec3 deskWaist(const Note& n)
     return toWorld(n.space, waistOf(n));
 }
 
-bool deskBegin(const Note& n, int part, int code, int pose)
+bool deskBegin(const Note& n, int part, int code, int pose, bool asDrawn)
 {
     desk      = Desk{};
     desk.pose = pose;
@@ -3858,11 +4031,12 @@ bool deskBegin(const Note& n, int part, int code, int pose)
         return false;
     }
     Grab g;
-    g.part = part;
-    g.ent  = n.ent;
-    g.kind = n.kind;
-    g.desk = true;
-    g.code = code;
+    g.part    = part;
+    g.ent     = n.ent;
+    g.kind    = n.kind;
+    g.desk    = true;
+    g.code    = code;
+    g.asDrawn = asDrawn;
     if (isLeg(part))
     {
         aglegs::Placed L;
@@ -3898,10 +4072,18 @@ void deskEnd(bool keep)
         agpose::clearPreview();
         if (keep)
         {
+            deskSaidText = offSettle(desk.g);
             agpose::set(desk.g.code, desk.g.keyNow);
         }
     }
     desk = Desk{};
+}
+
+za::String deskSaid()
+{
+    za::String said = deskSaidText;
+    deskSaidText    = za::String{};
+    return said;
 }
 
 } // namespace qvr::posestudio

@@ -658,6 +658,10 @@ void endDrag()
     if (kind == 11 || kind == 12)
     {
         posestudio::deskEnd(true); // (the key kept: vr_agrunt_poses, as the window's edits)
+        if (const za::String held = posestudio::deskSaid(); !held.empty())
+        {
+            say(held.cStr()); // (rigsolve: the off hand's key taken back to where its arm reaches)
+        }
         return;
     }
     if (kind == 13 || kind == 14)

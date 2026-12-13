@@ -90,6 +90,7 @@ struct Grid
     int       holdPose{-1}, holdPhase{0}, holdSince{0};
     // a scan: every kind's keys in a class (or every class) held in turn, settled, measured
     bool            scanning{false};
+    int             scanKind{-1}; // (rigsolve) Scan This Humanoid: the one toolgun kind scanned (-1 every kind)
     int             scanOnly{-1}, scanClassI{0}, scanPoseI{-1}, scanPhase{0}, scanWait{0}, scanCount{0}, scanNp{0};
     int             scanPoses[agpose::NumPoses]{};
     za::Vector<Row> rows;
@@ -237,7 +238,8 @@ void spawnGrid(int klass)
     for (int tk = 0; tk < A::kindCount() && grid.count < gridMax; tk++)
     {
         int c1 = 0, c2 = 0;
-        if ((tk == own && !grid.scanning) || !rigstudio::vrWeaponsFor(tk, klass, c1, c2))
+        if ((tk == own && !grid.scanning) || (grid.scanning && grid.scanKind >= 0 && tk != grid.scanKind) ||
+            !rigstudio::vrWeaponsFor(tk, klass, c1, c2))
         {
             continue;
         }
@@ -310,7 +312,7 @@ void measure(const Note& n, int tk, int klass, int pose, int phase)
     record(r);
 }
 
-void scanStart(int onlyClass)
+void scanStart(int onlyClass, bool subjectOnly = false)
 {
     if (!D::subject())
     {
@@ -318,6 +320,7 @@ void scanStart(int onlyClass)
         return;
     }
     grid.scanning   = true;
+    grid.scanKind   = subjectOnly ? subjectTk() : -1;
     grid.scanOnly   = onlyClass;
     grid.scanClassI = 0;
     while (onlyClass >= 0 && grid.scanClassI < agpose::numClassOrder && agpose::classOrder[grid.scanClassI] != onlyClass)
@@ -332,6 +335,7 @@ void scanStart(int onlyClass)
     grid.rows.clear();
     grid.first = 0;
     D::say(onlyClass >= 0 ? va("scanning %s's keys for every kind", agpose::classTitle(onlyClass))
+           : subjectOnly  ? "scanning this humanoid: every class and key"
                           : "scanning every kind, class and key");
 }
 
@@ -974,20 +978,21 @@ const char* problemsLabel(int slot)
         case 1:
             return "Scan This Class";
         case 2:
-            return "Stop";
+            return "Scan This Humanoid";
         case 3:
             return grid.fixRound >= 0 ? "Fixing..." : "Auto-Fix This Key";
         case 4:
-            return grid.scanning
-                       ? va("scanning %s (%d)", agpose::classTitle(agpose::classOrder[grid.scanClassI]), grid.scanCount)
-                       : va("Rows: %d", static_cast<int>(grid.rows.size()));
+            return "Stop";
         case 5:
             return "Clear";
         case 6:
             return "< Newer";
         case 7:
-            return grid.rows.empty()
-                       ? "-"
+            // (rigsolve: the scan's progress and the rows' count here: slot 2 is Scan This Humanoid, slot 4 Stop)
+            return grid.scanning
+                       ? va("scanning %s (%d)", agpose::classTitle(agpose::classOrder[grid.scanClassI]), grid.scanCount)
+                   : grid.rows.empty()
+                       ? "Rows: 0"
                        : va("%d-%d of %d",
                             grid.first + 1,
                             za::min(grid.first + rowsShown, static_cast<int>(grid.rows.size())),
@@ -1026,6 +1031,9 @@ void problemsPress(int slot)
             }
             break;
         case 2:
+            scanStart(-1, true);
+            break;
+        case 4:
             if (grid.scanning)
             {
                 scanEnd();
@@ -1112,7 +1120,7 @@ bool live(int page, int slot)
             return slot == 11 ? ghost.have : slot == 17 ? onion.on : true;
         case pages::Problems:
             return slot >= 9   ? rowAt((slot - 9) / 3) != nullptr
-                   : slot == 2 ? grid.scanning || grid.fixRound >= 0
+                   : slot == 4 ? grid.scanning || grid.fixRound >= 0
                    : slot == 6 ? grid.first > 0
                    : slot == 8 ? grid.first + rowsShown < static_cast<int>(grid.rows.size())
                                : true;
