@@ -3180,6 +3180,53 @@ void solveCore(SolveJob& j)
                                           natWristFree * (180.f / pi);
         out.grip2Fresh = reach <= lim.second * armLen &&
                          tryL.bend <= lim.wrist + (rig.authored ? authoredWristMore : 0.f) + natWristFree * (180.f / pi);
+        if (t.trials > 0)
+        {
+            // (rigsolve4) The Rig Studio's Use grip N: each other hotspot tried as the one above (the slide in whole
+            // units), nothing kept: no state touched, `hl` as it was.
+            const rigpose::Rigid hlKept = hl;
+            out.trials                  = za::min(t.trials, maxTrials);
+            for (int i = 0; i < out.trials; i++)
+            {
+                rigpose::Rigid a = t.trialAt[i];
+                if (t.offKeyed)
+                {
+                    a.pos += t.trialOff[i].pos;
+                    a.rot = glm::normalize(t.trialOff[i].rot * a.rot);
+                }
+                const float aX = a.pos.x;
+                float       r  = 0.f;
+                for (int step = 0; step < 12; step++)
+                {
+                    r = reachAt(a);
+                    if (r <= okMost || a.pos.x <= 3.f)
+                    {
+                        break;
+                    }
+                    a.pos.x = za::max(3.f, a.pos.x - 1.f);
+                }
+                if (lim.stretchMost > 1.f && a.pos.x < aX && a.pos.x > 3.f && r <= okMost)
+                {
+                    float lo = a.pos.x, hi = za::min(aX, a.pos.x + 1.f); // (as the grip's own slide: lo reaches)
+                    for (int k = 0; k < 7; k++)
+                    {
+                        rigpose::Rigid mid                 = a;
+                        mid.pos.x                          = (lo + hi) * 0.5f;
+                        (reachAt(mid) <= okMost ? lo : hi) = mid.pos.x;
+                    }
+                    a.pos.x = lo;
+                    r       = reachAt(a);
+                }
+                const ArmOut tr   = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
+                out.trialNth[i]   = t.trialNth[i];
+                out.trialSlid[i]  = za::max(0.f, aX - a.pos.x);
+                out.trialTake[i]  = r <= okMost && tr.bend <= lim.wrist + (rig.authored ? authoredWristMore : 0.f) +
+                                                                  natWristFree * (180.f / pi);
+                out.trialReach[i] = tr.miss;
+                out.trialWrist[i] = tr.turned;
+            }
+            hl = hlKept;
+        }
         if (lim.debug >= 4.f)
         {
             Con_Printf("agarms second: reach %.1f of arm %.1f (%.2f), wrist bend %.0f, slid %.1f: %s; key offset %s %.2f %.2f %.2f\n",
