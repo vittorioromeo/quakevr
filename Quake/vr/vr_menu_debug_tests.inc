@@ -1232,6 +1232,23 @@ za::Vector<Item> pageDebugTests()
                   "frame and, of it, what the straight swing path adds (the two keys' poses for each enemy inside a "
                   "swing); the frames with sixteen swinging apart. The console prints swingcost: lines; compare "
                   "with Path as Before."),
+        command("Scene: Blades Drawn Where They Hit", "vr_armjitter_old 0;vr_scenario swingdrawn")
+            .help("A death knight with its sword, one with an axe, an enforcer with a sword and one with an axe come "
+                  "at you and swing (you take no damage): each drawn blade should pass where its blow is. With Log "
+                  "Running Enemies' Arms on, Misc/quakevr/meleeaudit/swingdrawn.py measures it. ROUND28 swings4."),
+        command("Enemy Blows: Drawn Hand as Before", "vr_armjitter_old 32")
+            .help("vr_armjitter_old 32: in a blow the drawn hand eased after its goal and the blade turned back at "
+                  "the wrist's limit, as before (the death knight's axe trails its blow by up to 20 units). Not "
+                  "kept: Running Enemies: Arms as Shipped or a restart puts the new way back."),
+        command("Scene: Hands on Blades in the Blow", "vr_armjitter_old 0;vr_scenario swingdrawn2")
+            .help("A knight, a grunt with a sword, one with an axe and one with a hammer come at you and swing (you "
+                  "take no damage): watch each hand through the swing; the wrist should not look broken as the "
+                  "blade follows through. vr_swingdrawn_cam and Misc/quakevr/meleeaudit/wriststrip.py make the "
+                  "close-up strips. ROUND28 swings5."),
+        command("Enemy Blows: Wrist Turned Back as Before", "vr_armjitter_old 64")
+            .help("vr_armjitter_old 64: in a blow the hand and its blade turn back at the wrist's limit, as before "
+                  "(the blade flicks up to 64 degrees in a frame; the drawn hand keeps up as now). Not kept: Running "
+                  "Enemies: Arms as Shipped or a restart puts the new way back."),
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "

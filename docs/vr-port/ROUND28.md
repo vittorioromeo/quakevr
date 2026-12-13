@@ -10240,6 +10240,92 @@ above (18.1 at 13.91, 17.3 at 13.92, 16.7 at 15.70; change of step 9.5); rigstud
 armjitter 4/0; vrmelee 30/0; the targeted baseline 138 cases: agrunt_78 34/14 and agrunt_79 37/1 (known) and
 agrunt_280 3/1 ("corpsegrip: the grip on a limb beyond its dead hand's gun: nothing taken": a dead humanoid's gun,
 not a swing; it failed the same before the merge; not compared on origin/next).
+
+## swings4: in a blow the drawn hand keeps up with the weapon the game has; what else holds the drawn blade off it, measured (branch agent/swings, 2026-12-13)
+
+Follows "swings3" (brief `brief_swings4.md`): the blade he sees and the blade that hits him in the same place. Done:
+the lag in the blow (the fault on next) and the blade's turn at the wrist's limit. NOT done: the reach, the authored
+rig's joint limits, and what the world measure below shows (the body's turn and the chest's shift). The brief's
+goal (under 2 units through the blow for every armed humanoid) is NOT met; the numbers are below.
+
+**The lag's cause (proven): the arm solve's jump ease took a blow for a jump.** `vr_agarms.cpp`: a hand goal whose
+second difference on the chest is over 2 units (at 90 Hz) is eased into from where the hand was drawn, over
+0.06-0.25 s (a weapon taken up, a kick, a key's change). The death knight's axe in its blow: the goal's steps a frame
+1.3, 6.1, 8.8, 9.9, 10.6, 11.7, 6.9, 0.4: the start and the stop each started an ease, the hand followed at 5.5-7.8 a
+frame and was 19.9 units behind for 8 frames. The straight way made it worse than the old blend's 8.2 only because
+the hand travels further in the blow. (swings3's "why 4: the elbow's rate" was the elbow's pole reason, there on
+every frame: not the cause.) Now `agarms::Targets::strike` (hitreact's `apBody` without `apFixed`: a swing, a punch,
+a shove; not a take's bend) keeps a NEW ease from starting; one under way runs out. The frame an act ends the flag
+is off and a jump is eased as before.
+
+**The blade turned back at the wrist's limit (in a strike: now kept).** Past the wrist's most the hand and its
+weapon were turned back towards the forearm about the wrist: in the death knight's axe's follow-through the drawn
+blade was 44-50 degrees off the game's for 3-5 frames (22-27 units at 30 along it). In a strike the right weapon's
+turn is now the goal's (`strikeWrist` 1: the same path as the dazzle shield's aim hold, `Limits::gunSoft`); the hand
+bends past its comfort for those frames. None of his keys is at the limit in this play (it was between keys).
+
+**Scene swingdrawn** (Debug > Tests > "Scene: Blades Drawn Where They Hit"; "Enemy Blows: Drawn Hand as Before" =
+`vr_armjitter_old 32`), `vr_armjitter_log 1`, `Misc/quakevr/meleeaudit/swingdrawn.py`. The drawn grip from its goal
+in the enemy's own space (the brief's measure), the most over its acts, units:
+
+| subject | before the swings | next (43a81dec2a) | now | what is left |
+|---|---|---|---|---|
+| death knight, its sword | 4.75 | 4.81 | 4.81 | reach 4.81 (top of the wind-up); rig limits 3.19 |
+| death knight, axe | 8.17 | 19.88 | 4.95 | rig limits 4.70 (the wind-up's rise, 4 frames); reach 2.09 |
+| enforcer, sword | 8.23 | 5.27 | 5.27 | reach 5.36 (9 frames of 10 over 4.7) |
+| enforcer, axe | 5.45 | 6.15 | 5.54 | reach 5.62; rig limits 1.48 |
+
+In the blows alone (the goal moving 3 units a frame or more) the lag (what is neither reach nor rig limits) is
+0.00-0.01 now, 19.60 for the death knight's axe with `vr_armjitter_old 32`.
+
+**What is left, by cause (none fixed):**
+1. **Reach** (4.8-5.6): the server's pose clamps the grip to `0.93 * vr_am_arm + 2.5` from `vr_am_sh_r` + the
+   anchor's move, before the torso's turn (`agBody`); the client's arm brings the WRIST within `0.97 * (upper arm +
+   forearm) * stretch` of the shoulder it draws (the chest as drawn, the clavicle's share). Two different shoulders,
+   two different points of the hand, two different lengths. "One function on both sides" needs the server to know
+   the drawn arm's lengths, shoulder and the grip's place on the hand for the model (the client's skin, made as a
+   model is first drawn): not done; a server that has not drawn the model (a dedicated one) has none of it.
+2. **The authored rig's joint limits** (new, proven: the gap equals the move exactly, frame by frame): after the arm
+   solve, `rig2::liveArmed` lays the arms on the authored rig's bones within their limits and carries the weapon with
+   the hand (`Placed::rigMoved`, the log's `rig limits`): up to 4.7 units for the death knights with the hand close
+   to the chest and the elbow bent hard. Leaving the weapon on its goal would draw it out of the hand.
+3. **In the world** (new: the MJ line ends with the right weapon as drawn and as the game has it; swingdrawn.py
+   compares them at the time drawn). A client draws the world one server frame behind at most (in these fixed-frame
+   runs exactly one: `cl.time` is the last message but one's): against the game's NEWEST weapon the drawn grip is up
+   to 11 units and the blade up to 20 behind in the blow; that is every entity's interpolation, not the arms'. With
+   that delay taken out the drawn grip is still 5.3-6.6 units from the game's weapon on 9 frames of 10 and 7-14 at
+   most, the blade (30 along) 9-34 at most (10-34 before the wrist change: the death knight's axe 21.95 -> 10.17):
+   - the body's turn: a monster's yaw and origin are drawn between its last two (10 Hz) places; the game's weapon is
+     on its newest (the enforcer's axe re-facing at 600 degrees a second, t 12.92: grip 14, blade 34);
+   - the chest's shift: the client moves the targets by the difference between QC's waist and the chest's own joint
+     so the arms ride the drawn chest (`vr_hitreact_skin.cpp`, "the targets moved by the difference"): about 5 units
+     steady in a wind-up's hold (the torso turned most), 0.7 at the blow's end.
+   What reads which: the enemy's weapon line (`VR_AG_WeaponLine`: blade on blade, the parry, the blow on his weapon)
+   already reads the DRAWN weapon where this process draws it (`VR_AG_DrawnFrame`), so on the host those meet what he
+   sees; the prop's own origin and `vr_ag_pfw` (the tell, a remote's server, a dedicated server) are the game's.
+   Whether his body is hit is `VR_AG_BlowLands`' reach and arc at the strike, not the blade's place.
+
+**Not measured:** the grunt, the knight, AD's kinds, hammers, the shotgun's butt, two-handed holds, a remote client
+(the scene has the death knights and enforcers only); hits landed over 100 swings before and after (the hit's rules
+were not changed: the server's pose is as it was); the look of the wrist bent past its most in VR.
+
+**The test:** `Misc/quakevr/swingdrawn_test.sh` (5/0): the four subjects' lag in their blows under 2 units; the same
+play with `vr_armjitter_old 32` must fail for the death knight's axe (19.60). It bounds the LAG, not the whole gap:
+with the brief's bound on the whole gap (2 units) all four fail (4.81, 4.95, 5.27, 5.54). The lag is the gap less
+the reach and the rig limits' move as lengths, so a lag smaller than those in another direction could hide in it.
+
+**Files:** `vr_agarms.hpp/.cpp` (`Targets::strike`, `strikeWrist`, `Placed::easing`, `Placed::rigMoved`, old ways'
+bit 32), `vr_hitreact_skin.cpp` (the flag set; the log's fields), `vr_rig2_game.cpp` (`rigMoved`),
+`vr_meleeaudit.cpp/.hpp` (the MJ line: the ease's share, the retarget's move, the second grip, the rig limits, the
+weapon in the world), `vr_menu_debug_tests.inc` (two rows), `swingdrawn.py`, `swingdrawn_test.sh`.
+
+**Tests** (hidden, muted; after the merge of origin/next 94d2f865d2): swingdrawn 5/0; swingpath 3/0; armjitter 4/0;
+meleetell 4/0; vrmelee 30/0; flatparry 43/0; melee_phase 7/0; parryinterrupt 9/0; empty_melee 2/0; parry_pose: its
+9 kinds "ok", none broken (the baseline counts it PASS 0/0); melee_arc: 17 result lines, every blow landed (the
+script gives no verdict; knight 12 of 12 and 14 of 14, death knight 13 of 13); mp meleearcs 9/0, armed 19/0, melee
+37/0, blade 21/0; relcheck passed. Not run: the agrunt suite, rigstudio_* (stretch 0/1 and 4/2 as before: not looked
+into), a remote client's swingdrawn, a real headset, the Quest.
+
 ## small1213: four small fixes (branch agent/small1213, 2026-12-13)
 
 - **The crouch test's pouch (body_crouch_test.sh 17/1 -> 19/0; the game unchanged).** "crouched: looking down 85 deg
@@ -10286,6 +10372,43 @@ not a swing; it failed the same before the merge; not compared on origin/next).
   vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0; checklist_tests_check 554/0; the new scene
   SCNRUN OK; mp ropeclimb 12/0 x 8; run_baseline --targeted 24 cases, 0 failed. Not run: vr_burnfx_test, the full
   suites, scenario_check.sh whole, any Quest or headset run.
+
+## swings5: the wrist in a blow looked at; when a blow hurts against where the blade is drawn (branch agent/swings, 2026-12-13)
+
+Follows "swings4" (brief `brief_swings5.md`).
+
+**1. The wrist bent past its most in a strike (swings4's `strikeWrist`): looked at, kept as it is.** Close-ups of the
+hand on the weapon over the frames where the wrist is past its most (100 degrees, `vr_agarms_wrist_most`), the wrist
+turned back as before swings4 against now: `review/swings/wrist_strip_s5.jpg` (the four frames from the worst on; the
+number on each frame is the degrees past). Where it happens in the two plays (scenes swingdrawn, swingdrawn2; 1100
+frames each):
+
+| subject | frames past, at most | what is seen |
+|---|---|---|
+| death knight, its sword | 15 frames, 29 degrees (the follow-through's end, held 0.2 s) | the gauntlet on the hilt the same in both; the blade 29 degrees apart |
+| death knight, axe | 4-5 frames a swing, 39-50 degrees | a fist with the handle square to the forearm (a hammer grip); before, the handle lay along the forearm |
+| axe grunt (bare arm) | 54 frames of a 353-frame chain of swings, 24 degrees | the fist on the handle, nothing folded; the handle more in line with the forearm now |
+| sword grunt | 10 frames, 4 degrees | not shown: too little to see |
+| knight, hammer grunt, enforcer with a sword, with an axe | never | - |
+
+No hand looks broken in them: the hand is a small rigid fist or gauntlet, its turn against the forearm reads as a
+grip, not a fold. What does show is the blade: before, the death knight's axe turned 33 and 64 degrees in two
+frames as the limit bit and let go (the flick); now 20, 9, 4, 3 a frame. So nothing was changed in the arm.
+**Tried and taken out:** the forearm taking up to the whole of the hand's twist while the wrist is past its most (the
+"middle"): 50 -> 44, 29 -> 23, 24 -> 12 degrees past, the blade the same; in the close-ups no difference to see, so
+the excess is mostly the wrist's bend, not its twist, and the change was not worth its risk.
+**Seen, not fixed:** as the death knight's sword act ends (t 7.73 of swingdrawn) the drawn blade turns 93 degrees in
+one frame, with either wrist: the next goal's jump (swings3's ground), not the wrist.
+
+Aids: `vr_swingdrawn_cam <entity> <from> <to> [<distance>]` (the mock's eyes close on that humanoid's right hand over a
+window of the client's clock: the left eye across the plane of the forearm and the weapon wanted, the right eye in
+it; an eyeshot and an `SWC|` line a frame), `vr_armjitter_old 64` (the wrist turned back alone; Debug > Tests >
+"Enemy Blows: Wrist Turned Back as Before"), scene `swingdrawn2` ("Scene: Hands on Blades in the Blow": a knight, a
+sword grunt, an axe grunt, a hammer grunt), `Misc/quakevr/meleeaudit/wriststrip.py` (`windows`: where the wrist is
+past its most in a play's MJ lines and the camera commands; `strip`: the frames cut around the wrist where it is in
+each eyeshot, one way over the other).
+
+Tests after item 1 (hidden, muted): swingdrawn 5/0, armjitter 4/0, swingpath 3/0.
 
 ## rigsolve4: Use grip offered by a trial solve; Fix never leaves a key worse; the AD Crossbow Knight looked at in the game (branch agent/rigsolve3, 2026-12-13)
 
