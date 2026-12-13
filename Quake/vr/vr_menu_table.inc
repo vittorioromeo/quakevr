@@ -538,6 +538,7 @@ inline constexpr Page pages[] = {
     {"Mantling", pageTutorialMantling, pageClimbing, LevelStandard}, // (vrmantle: the first climbing area's)
     {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
     {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
+    {"Melee Practice", pageMeleePractice, pageMeleeSettings, LevelStandard}, // (yardmaps: the map vrmelee's panel)
     // vrstart's settings pavilion's four panels (vr_menu_settings.inc; hutpanels): shown in the world only.
     {"Moving and Turning", pageStartMoving, pageLocomotionSettings, LevelStandard},
     {"Graphics Quality", pageStartGraphics, pageGraphicsPresets, LevelStandard},
@@ -733,6 +734,7 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
          pageTutorialMantling,
          pageTutorialWeapons,
          pageTutorialFlashlight,
+         pageMeleePractice,
          pageStartMoving,
          pageStartGraphics,
          pageStartImmersion,

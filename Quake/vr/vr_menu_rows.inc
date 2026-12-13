@@ -16486,8 +16486,9 @@ QVR_TOGGLE(vr_ao_cache,
            "vr_ao_cache: the models' occlusion bakes kept on disk, so a later session's loads bake nothing (off: baked at every first load; 2 in the console: baked anyway and compared with the file).")
 QVR_TOGGLE(vr_menu_link_dryrun,
            "Menu Links: Print, Do Not Open",
-           "vr_menu_link_dryrun: the version box's Support on Ko-fi link (bottom right of the menus) prints its address "
-           "in the console instead of opening the desktop's browser (tests).")
+           "vr_menu_link_dryrun: the menus' links (the version box's Support on Ko-fi, bottom right; the update notice; "
+           "the Update highlights panel's FULL PATCH NOTES) print their address in the console instead of opening the "
+           "desktop's browser (tests).")
 QVR_CYCLE(vr_obs_process_check,
           "OBS: Process Check",
           "vr_obs_process_check: On (the default): on this PC the game connects only while OBS's process "

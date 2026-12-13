@@ -1286,7 +1286,7 @@ QVR_CVAR(vr_keyboard_flat_x, "0", CVAR_ARCHIVE) // flat: dragged from its place 
 QVR_CVAR(vr_keyboard_flat_y, "0", CVAR_ARCHIVE) // the height; its bar dragged with the mouse or the pad's cursor)
 QVR_CVAR(vr_menu_status, "1", CVAR_ARCHIVE)            // a status box in the menus' top right corner (vr_menuui.cpp): VR / mock / flat, the runtime, the resolution rendered, the target rate, fps, CPU/GPU ms, RAM/VRAM
 QVR_CVAR(vr_menu_version, "1", CVAR_ARCHIVE)           // the version box (with the Support on Ko-fi link) in the menus' bottom right corner (vr_menubrand.cpp): "Quake VR: UNLEASHED - v0.9", "by Vittorio Romeo"
-QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice: vr_menubrand.cpp) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either)
+QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice, the highlights panel's FULL PATCH NOTES: menuui::openLink) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either); 2: and fail, as with no browser
 // The update notice (vr_update.cpp): the release feed's latest.json read at start-up (at most once an hour: a cached
 // answer in <base>/cache/update_check.txt otherwise), and "Update available: Quake VR: UNLEASHED X.Y.Z" over the
 // version box when it names a newer version than the game's. vr_update_status says what it found.
@@ -4532,6 +4532,10 @@ QVR_CVAR(vr_melee_push, "0.5", CVAR_ARCHIVE | QVR_RULE)               // how far
 QVR_CVAR(vr_melee_ragdoll_bounce, "0.2", CVAR_ARCHIVE | QVR_RULE)     // a blow on a ragdoll or a corpse (a weapon's, a hand's body meeting it; a blow's push): the restitution, 0 dead .. 1 elastic; it moves by the weapon's mass and the arm's behind it against its own (vr_box3d_weapon_arm_mass)
 QVR_CVAR(vr_melee_ragdoll_most, "5", CVAR_ARCHIVE | QVR_RULE)         // m/s at most a blow gives the ragdoll's part it strikes (0: no cap)
 QVR_CVAR(vr_melee_push_player, "0.6", CVAR_ARCHIVE | QVR_RULE)        // how far monsters' melee blows push you
+QVR_CVAR(vr_melee_room_enemy, "0", CVAR_ARCHIVE | QVR_OWN)            // the melee practice room's panel (vr_meleeroom.cpp): the enemy its Spawn button makes (the armed humanoids' kind: 0 grunt, 1 enforcer, ...)
+QVR_CVAR(vr_melee_room_weapon, "-1", CVAR_ARCHIVE | QVR_OWN)          // ... and the melee weapon it holds (an armed monster's "weapon" code; -1 its fists; made one that enemy may hold)
+QVR_CVAR(vr_melee_room_random_enemy, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1: a random enemy each time
+QVR_CVAR(vr_melee_room_random_weapon, "0", CVAR_ARCHIVE | QVR_OWN)    // ... 1: a random melee weapon of those that enemy may hold (its fists one of them)
 QVR_CVAR(vr_parry_push_enemy, "0.55", CVAR_ARCHIVE | QVR_RULE)      // how far a parry pushes the attacker back
 QVR_CVAR(vr_parry_push_player, "0.8", CVAR_ARCHIVE | QVR_RULE)        // and you
 QVR_CVAR(vr_enemy_shove, "1", CVAR_ARCHIVE | QVR_RULE)              // grunts, enforcers and vores shove you away when you stand too close (QC vr_enemyshove.qc)
