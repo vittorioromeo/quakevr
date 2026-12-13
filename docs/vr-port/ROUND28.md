@@ -9070,6 +9070,58 @@ shadowed edge luxels there (its lightmap is the map's; whether the carve's relig
 into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
 lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
 `geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
+- **s2. A hole to the sky lights the room: a prototype, measured; over the cost target** (`vr_skyholes.cpp`, new;
+  small edits in `vr_brushlight.cpp`, `vr_worldrelight.cpp`, `vr_lightfixtures.cpp`). One soft light a hole:
+  - *Found from the carved boxes alone.* Over each box's footprint, every 24 units, the way straight up from just
+    under the box is an open column if it starts in the compiled world's open space, met a solid as compiled and
+    meets the sky now (`brushlight::skyOpened`). Columns side by side are one hole; holes whose middles are within
+    128 units share a light; the widest four are kept (six slots). A column found open is not tried again. Nothing
+    sent or saved: every client, seat and load finds the same holes from the same boxes (a loose piece hanging in a
+    column at the moment of the search is the one thing that could differ: not tested).
+  - *The light:* at the hole's column nearest its middle, 2 units under the roof; its value the open floor's light
+    (0.75 of `_sunlight2` in its colour, plus 0.25 of `_sunlight` in the sun's: the patch's bounce) times the open
+    area over pi d squared, i.e. what a patch of sky that size gives, times `vr_skyhole_gain` (3); never over half
+    the open floor's light (`vr_skyhole_cap`), faded to nothing at 384 units (`vr_skyhole_reach`); the angle term
+    full, so the ceiling it sits in gets nothing. It lives in the map's light list (six slots after the map's own,
+    unused until a roof is holed; no fixture owns them), so the world's relight adds it where its line is clear, the
+    crater pieces' bake and the models' light use it, and `vr_worldrelight_test same` holds with it.
+  - *What it gives* (lightmap units on the floor under the hole; the yard's shade is about 100, its sun 200):
+    the store 14 -> 20 with one rocket, 44-51 with five; the lights room, lit, 65 -> 78 with one, and with five (its
+    lamps gone with the roof) 40 without the hole's light, 78-91 with it, bluish; the bunker 130 -> 131 with one (a
+    rocket opens one column of its thicker roof), 143 with five: its own lamps drown it. The chapel has no roof.
+    Sheet: `review/skylight/skyholes_sheet.jpg` (store, bunker, lights room; each one rocket then five; left without,
+    right with; last: e1m1).
+  - *Id's maps:* none by default (no sun or sky keys). `vr_skyhole_default 200` gives their sky a value, but the one
+    spot tried in e1m1 (the first hall's ceiling, 480 48) opened nothing: over id's rooms is the void, not sky, so a
+    holed ceiling there has no sky to show. The sheet's last picture is that hall, unchanged. No place in an id map
+    where a carve opens a room to its sky was looked for.
+  - **Cost, the store's roof, 1 / 5 / 9 rockets** (A B B A, the hole's light off = the relight as on next, the same
+    build; the shared PC with seven other games running at the start, the usual exe: the `--exclusive` runs never
+    got their turn in 15 minutes and this tree has no ThinLTO build, so no exclusive numbers):
+
+    | | pool ms | traces | uploads | main thread's worst frame |
+    |---|---|---|---|---|
+    | off (A, A) | 27.9, 27.6 / 197, 206 / 345, 358 | 16.4k / 139k / 233k | 70 / 727 / 1186 | 0.38, 0.37 / 0.42, 0.39 / 0.63, 0.45 ms |
+    | on (B, B) | 35.8, 35.0 / 271, 266 / 466, 467 | 23.0k / 200k / 333k | 870 / 4930 / 7578 | 0.43, 0.53 / 0.79, 0.74 / 1.12, 1.18 ms |
+    | more | +28% / +33% / +33% | +41% / +44% / +43% | x12 / x7 / x6 | +0.1 / +0.35 / +0.6 ms |
+
+    **The target was under 15%; it is about twice that.** The search itself is small (0.05-0.2 ms on the main
+    thread when the carved world changes; 90 columns tried after nine rockets). What costs is that every rocket
+    that widens the hole changes the light, and then every surface in its reach is relit again with all of its
+    lights and uploaded through its fade (the uploads: six to twelve times as many surfaces change). Time to shown
+    was not measured on its own: it follows the pool's time (the pool's share of a frame is fixed). Quest: not
+    measured.
+  - *What would bring it under the target (not done):* the light changed only at coarse steps of the hole's area
+    (it changes at every rocket now); a shorter reach (256: about a third of the volume); or the hole's light kept
+    as a layer of its own on a surface, so a change relights that layer alone and not the lamps' and the sun's
+    lines with it. The last is the right one and is a change to the relight's samples, a task of its own.
+  - *Does it look false?* In the lights room it reads as daylight filling a dark room, which is what he asked
+    for. It is a point light, so things in the room throw sharp shadows away from the hole and a wide hole lights
+    as one point at its middle; a hole in a wall to the yard gives nothing (only the way straight up is tried); a
+    crater in open ground gives nothing (its column starts in the ground). The gain of 3 is a choice: 1 is what a
+    rebake would give (a few units, as the dome measured above).
+  - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
+    `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
@@ -9549,6 +9601,90 @@ cause it: the moves carry the poses' clock and the move buffer keeps them.
 **Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
 back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
 
+## skylight3: the hole's soft light made cheap; the same on a remote and after a load (branch agent/skylight, 2026-12-13)
+
+The light a roof holed to the sky throws into the room (skylight2 above: `vr_skyholes.cpp`) cost +28..33% of the
+relight's pool time, six to twelve times the uploads and up to +0.6 ms on the main thread's worst frame. Why, measured
+(`vr_light_fixtures` now counts the lines asked about): every relight of every surface in its reach traced every
+luxel's line to it again, the light moved a column or two with every rocket (so nothing could be kept), its strength
+changed with every rocket (so every surface it lights changed, each through a nine-upload fade), it lit the walls over
+the roof through its own hole, and every change of the carved world tried every column of every box again.
+
+- **What a luxel sees of the light is kept from one relight of its surface to the next** (`brushlight::SkySight`,
+  held by `vr_worldrelight.cpp` per surface, handed to `carveDelta` as `had`/`made`; written at the hand-over, the
+  slices stopped). A line clear as compiled is clear for good. One blocked by the compiled world outside every box
+  keeps a witness point: blocked until a box made later takes that point. One whose first solid lies in a box is
+  asked through the carved world and its pieces, and asked so again only when the world's pieces change
+  (`brushes::worldPieceSerial`: the models made of world pieces and their groups, not every loose brush's). Kept also
+  when the surface was asked for again meanwhile and that pass's light is dropped. Dropped when the list of boxes
+  shrinks (a rollback). Tried and thrown out, both because two runs of the same nine rockets ended in different
+  lightmap hashes: keeping "open through a carve" for good, and keeping a piece's hit as a witness (a carve's pieces
+  are in the way only once built, and a piece left without support goes with no box of its own).
+- **The settled world only.** The search for open columns and the light's lines ask about the compiled world, the
+  carved one and its own pieces (`brushes::blocks(..., worldPieces)`), never a loose or built brush: a chunk flying
+  through a column or a line no longer decides anything, on any client. (A loose brush on the floor therefore throws
+  no shadow in the hole's light; it never did in a lamp's.)
+- **Its place stays.** The light stands at the hole's open column nearest the middle of the hole's first box (the
+  first of the list over one of its columns), 2 units under the roof, and moves only when the hole's middle is over
+  96 units from it (then to the column nearest that middle on a 96-unit lattice). Worked out from the list of boxes
+  and the open columns alone, nothing remembered: the same whatever the frames the boxes came in.
+- **Its strength in steps of the open area** (`vr_skyhole_step` 1.5: the nearest power of 1.5 columns; products only),
+  so a rocket that widens the hole a little leaves the light, and every surface it lights, as it is.
+- **Its end from its strength** (`vr_skyhole_least` 2): nothing where it would add under one lightmap unit, eased out
+  from two (`lightValue`); the store's hole ends at 277 units after one rocket, 340 after nine (the reach, 384,
+  still shapes the fade). The relight queues only the surfaces in that and facing it.
+- **Nothing level with the light or over it** (`compiledShare`): it stands for the sky coming down. It lit the walls
+  over the roof through its own hole, each line a trace through the carve.
+- **The search** tries the columns of the boxes the last carve added and those of the older boxes under them (all
+  of them only while there are at most four boxes): 29-32 columns a change after nine rockets (was 90), 0.06-0.11 ms
+  (was 0.15-0.26, growing with every box of the map); nothing at all when no column is new.
+- **Fades by the size of the change** (every relit surface, lamps too: `vr_brush_bake_world_step_light` 4): a step
+  for every four lightmap units, a change under that shown at once, and step 0 (what is shown already) no longer
+  uploaded. One fade a surface as before: the hole's light and the lamps' are one delta, so one fade.
+- **Off** (`vr_skyhole_gain 0`) and a map without sky keys: no search, no slot lit, no line asked; the relight's
+  hashes with it off are next's (155de3ed.., 008f38a3.., 04fea609.. after 1, 5, 9 rockets, as measured on 84f9c50d).
+
+**Cost, the store's roof, 1 / 5 / 9 rockets** (`scratch/sky3_abba.sh`: off, on, on, off; ThinLTO exe, the timing lock
+held; the PC shared with 3-5 other workers' games in every window, so the milliseconds are comparisons within a
+window; traces, uploads and hashes are exact. No `--exclusive` run: the machine was never free.)
+
+| | pool ms (medians) | traces | uploads | main thread's worst frame |
+|---|---|---|---|---|
+| before (84f9c50d), off, 2 runs | 26.9 / 202 / 353 | 16.3k / 138k / 231k | 70 / 727 / 1186 | - |
+| before, on, 2 runs | 33.4 / 264 / 453 (+24% / +30% / +28%) | 23.0k / 202k / 336k (+41% / +45% / +45%) | 870 / 4935 / 7583 | - |
+| now, off, 4 runs | 29.9 / 221 / 382 | 16.4k / 139k / 237k | 32 / 494 / 863 | 0.50 / 0.59 / 1.21 ms |
+| now, on, 4 runs | 29.9 / 214 / 366 (-0% / -3% / -4%: inside the noise) | 22.1k / 151k / 250k (+35% / +9% / +6%) | 533 / 2150 / 2783 | 0.42 / 0.59 / 0.59 ms |
+
+  An earlier window of the same build (2 runs each): pool +2% / +9% / +13%, the worst frame +0.02 / +0.09 / +0.19 ms.
+  So: under the 15% target in both windows; the main thread's addition at or under 0.2 ms, not told from the noise
+  in the second. The first rocket's +35% traces are the 4519 lines asked once (compiled-hull lines, the cheap kind);
+  after nine rockets 6.8k lines were asked for the first time and 23k again through the carve (those whose first
+  solid is in a box: ceiling fittings beside the hole, wall tops inside the blasts' boxes). Uploads with the light
+  on are a third of what they were; with it off 27-54% fewer than before (the fades' steps).
+  **Not measured:** time to shown on its own, the Quest 3, an exclusive window.
+
+**Looks, compared** (lightmap units, the floor: before -> now). Under the hole 20 -> 20 after one rocket, 44 46 51 ->
+44 46 51 after five, 43 45 50 -> 44 46 51 after nine; 540 220: 32 -> 33, 51 -> 49, 54 -> 52; the sun's patch (494
+174): 130 -> 130, 138 -> 137, 145 -> 141. The differences are the area's steps (nine rockets: 27072 square units
+open, 20736 used) and the eased end.
+- *The store's dark corner* (660 340: 52 46 35 as compiled) gets nothing from the hole, before and now: not a matter
+  of gain. The light stands 2 units under the roof, and what hangs from the ceiling beside the hole is in its line
+  to that corner. Standing lower (16-24 units under the roof), or the two or three lights below, would fill it;
+  not changed here (it changes the look he approved).
+- *Two or three lights over a wide hole:* not done. With the sights kept an extra light costs its lines once, so it
+  would be cheap to light; what is open is a split that stays put as the hole grows and is the same on every client.
+
+**The same on a remote and after a load.** `vr_light_fixtures` prints the lights' sign (places, values, ends, whatever
+their slots). `mp_geomodskyhole` (new, `mp_test.py`): a listen host holes the store's roof with four rockets; the
+remote has the same count and sign and the floor under the hole lit as the host's (141 from 38, both).
+`vrdestruct_test.sh`: the holed roof saved and loaded: the same sign, the floor within 2 units. Two runs of the nine
+rockets end in the same hashes (e867a092.., e95d4dc7.., e5ce4077..).
+- *Left open:* a piece that falls for want of support and opens a column outside the last carve's boxes is found
+  after a load (every column tried) but not live until a carve there; with at most four boxes every column is tried.
+
+**Tests:** vrdestruct 54/0 (two new: the load); lightfixtures 11/0; worldrelight 21/0; geomodrender 34/0; geomodsave
+37/0; seat_play 63/0; tunables 39/0, 20/0, 3/0, 15/0; mp_geomodlights 12/0, mp_geomodskyhole 13/0 (mp_netsafe 14/0).
+Tunables (Debug, dev builds): `vr_skyhole_step` 1.5, `vr_skyhole_least` 2, `vr_brush_bake_world_step_light` 4.
 
 ## mantlegear: a flat mantle's planted elbows back on the ledge; which merges broke vr_flatmantle_test (branch agent/mantlegear, 2026-12-13)
 - **The failure** (`flatslide_test.sh` 30/3 on 470febccbe, every run): `vr_flatmantle_test` first person 37/6, third
@@ -9593,6 +9729,110 @@ back in it: no jump read into the blow)" from the attacker's own log (7 more che
   person's 1.4 to 1.9 gear lag while the lean changes fastest is drawn or only read so by the test (it samples before
   the frame's pose; he looks up 30 degrees or more to mantle, his hips out of view); body_stairs, body_plank,
   flat_bodyview and the other seat suites not run.
+## floodtime: what a crater's flood costs a blast, measured on the PC and the Quest 3; the wave mesh's swap made cheap (branch agent/floodtime, 2026-12-13)
+
+The brief: numbers for the floods' cost a carve (geoflood m1 and m2 claimed none), code changed only where a number
+asked for it. Scripts: `review/floodtime/` (bench.sh, rows.py: the PC; q.sh, q_cfg.py, q_rows.py: the Quest).
+
+- **The readout (new, kept):** `vr_geomod_water cost [clear]` (Debug > "Carved World Floods' Cost"): a row a carve, ms.
+  Main thread: `gather` (the lists taken for the job), `apply` (its result made the world's), `models` (the rising
+  surfaces' models made and uploaded: `makeModels` makes ALL of them again at every carve), `take` (the settled surfaces
+  copied for the wave mesh), `swap` (the wave mesh's buffers), their sum and the most of them in one frame; the pool:
+  `job` (cells, lips, surfaces) and `mesh` (the wave mesh made again: twice a carve by a pool, when the flood is applied
+  and when its rise ends 0.8 s later). A second row: the frames from the carve's first flood step to its last and those
+  with a step (the profiler's history): the worst period, the late ones (over 1.5 display periods), the worst CPU.
+  `vr_geomod_water off|on`: no floods at all (console only, not saved): the same craters dry, a cost run's control.
+- **The PC, mock headset (stereo), ThinLTO, the exclusive slot, pcprof.lock, real-time frames (about 1000 a second).**
+  A = 5950b077b0 (geoflood m1, before m2's lit mesh) with the same readout patched in (branch agent/floodtime-A, never
+  merged), B = origin/next 38d82e23a9 + the readout, C = B + the fix below. The test hall's pool: geomodwater_test's
+  eight craters, then 22 more of a grid (30 craters, one flood of 1665 cells, 110 surface polygons); e1m1's slime: the
+  edge the test finds, then 26 rockets on the floor behind it (27 craters; only the first few reach the slime: 102
+  cells; the rest are dry craters in a world that has a flood). Each carve waited for (`vr_geomodwater_test wet`).
+  ABBA once a map (2 runs a side, 60 and 54 rows a side). Medians (least..most), ms a carve:
+
+| map, carves | exe | main thread | most in one frame | gather | apply | models | take | swap (2 a carve) | pool: job | pool: mesh (2 builds) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| hall 1..8 | A | 1.198 (0.272..2.587) | 0.679 (0.109..1.963) | 0.016 | 0.004 | 0.028 | 0.007 | 1.164 (0.209..2.525) | 0.94 (0.33..2.96) | 0.70 (0.50..0.93) |
+| hall 1..8 | B | 1.174 (0.512..2.192) | 0.726 (0.436..1.701) | 0.017 | 0.005 | 0.027 | 0.007 | 1.128 (0.484..2.133) | 1.10 (0.57..2.24) | 0.77 (0.58..1.08) |
+| hall 9..30 | A | 0.999 (0.235..3.142) | 0.717 (0.103..2.811) | 0.045 (..0.641) | 0.011 | 0.085 (..0.336) | 0.013 | 0.832 (0.062..2.965) | 3.40 (1.92..6.39) | 1.02 (0.61..1.45) |
+| hall 9..30 | B | 0.696 (0.226..2.394) | 0.468 (0.077..2.083) | 0.044 (..0.614) | 0.010 | 0.076 (..0.443) | 0.012 | 0.539 (0.060..2.236) | 3.44 (1.79..4.82) | 1.20 (0.61..1.83) |
+| e1m1 1..8 | A | 0.372 (0.159..1.594) | 0.239 (0.108..0.926) | 0.021 | 0.004 | 0.022 | 0.002 | 0.326 (0.108..1.549) | 1.81 (1.18..2.84) | 1.58 (1.32..3.47) |
+| e1m1 1..8 | B | 0.794 (0.163..2.280) | 0.657 (0.113..1.468) | 0.020 | 0.004 | 0.021 | 0.002 | 0.754 (0.113..2.247) | 1.87 (1.16..2.65) | 1.49 (1.32..3.38) |
+| e1m1 9..27 | A | 0.275 (0.166..1.424) | 0.206 (0.102..1.345) | 0.040 (..0.440) | 0.003 | 0.022 | 0.002 | 0.206 (0.102..1.345) | 1.90 (1.79..2.86) | 1.49 (1.23..1.89) |
+| e1m1 9..27 | B | 0.290 (0.183..2.074) | 0.221 (0.113..2.002) | 0.044 (..0.138) | 0.003 | 0.022 | 0.002 | 0.221 (0.113..2.002) | 1.93 (1.82..2.94) | 1.67 (1.28..2.07) |
+
+  - *Read:* geoflood (m2 against m1) changed nothing on the main thread and 0.1 to 0.2 ms on the pool (the wave mesh's
+    build: the rims' sampling and the cuts). The main thread's cost was the wave mesh's SWAP in both, not the floods'
+    own steps (gather + apply + models + take: 0.05 ms at 8 craters, 0.15 at 30, growing with the pieces and the models;
+    the old test's "main" counted gather + apply only: its 0.579 against 0.5 was most likely one of gather's spikes, seen here up to
+    0.64 once in 60). The swap: 0.1 to 3.0 ms, the same for a mesh of 1222 vertices (49 KB, and about 22 KB of indices).
+  - *The carve itself, for scale* (vr_geomod_perf, the hall, the same runs): the blast's frames' own CPU p99 22 ms,
+    worst 29 to 96: before the fix the flood added about 1 ms to a blast whose own frames take 22.
+  - *The frame's GPU with the floods on screen* (2 s windows, the same view; all runs in the "fast" state of burncost's
+    two): the hall, no crater / 1 / 8 / 30 craters: A 0.757 / 0.778 / 0.876 / 1.027, B 0.804 / 0.825 / 0.918 / 1.070 ms.
+    So 30 flooded craters on screen cost 0.27 ms of GPU over none (the craters' own faces, rubble and light in it), 8
+    cost 0.12; B's 0.045 over A is there with no crater at all (the builds differ by more than the floods: not m2's).
+    e1m1 (the view moves at the first crater, so no "none"): 1 / 8 / 27: A 1.003 / 1.081 / 1.183, B 1.047 / 1.137 / 1.237.
+- **The fix (the only code changed for cost): the wave mesh's swap keeps its buffers.** `putFloodBuild` made two new GL
+  buffers and freed the two old at every swap. The data is tiny; the time is the driver's: `glGenBuffers` returns a
+  value, so the call waits for the driver's own thread to work off what is queued (read from the numbers: the same
+  70 KB costs 0.06 to 3 ms, and nothing when no name is made; not proven with the driver's own tools). Now the mesh has
+  two pairs of buffers (`Mesh::spareVbo/spareIbo`, the second made with the map's mesh at load): a swap gives the spare
+  pair new storage with the data (`glBufferData`: no value back, nothing waited for) and takes it; the pair in use
+  until then is the next swap's (last drawn a rise or a pool job ago). `uploadMesh(b, vbo, ibo)`.
+  - *B against C, the hall, BCCBBCCB (4 runs a side, 120 rows a side):*
+
+| carves | exe | main thread | most in one frame | swap | gather | models |
+|---|---|---|---|---|---|---|
+| 1..8 | B | 0.820 (0.179..2.818) | 0.640 (0.076..2.261) | 0.757 (0.138..2.783) | 0.017 (..0.212) | 0.028 |
+| 1..8 | C | 0.071 (0.029..0.268) | 0.039 (0.012..0.200) | 0.010 (0.008..0.022) | 0.016 (..0.057) | 0.030 (..0.177) |
+| 9..30 | B | 0.912 (0.212..3.710) | 0.678 (0.077..3.161) | 0.771 (0.057..3.619) | 0.050 (..0.993) | 0.073 (..0.547) |
+| 9..30 | C | 0.157 (0.083..2.436) | 0.094 (0.040..2.237) | 0.014 (0.006..0.062) | 0.045 (..2.237) | 0.076 (..0.224) |
+
+    C's one 2.4 ms row is a gather of 2.237 ms (one of 120: the lists' taking was put off by something; B's worst
+    gather 0.993). The frame's GPU at the marks: C 0.771 / 0.782 / 0.886 / 1.034 against B 0.800 / 0.822 / 0.917 /
+    1.070 (C is A's again: no cost, and not claimed as a gain). e1m1 B against C: not run (the bench was stopped at
+    the lock's time; the hall's swap is the same code). During this second bench the Quest's two launches ran (adb and
+    logcat on the PC, a wake key every 3 s): said because the rule asks, the swap's 60-fold drop is not that.
+  - *The same mesh:* B's and C's exes on the hall's eight craters, developer 1: 18 mesh uploads each, every upload's
+    hash (FNV of the vertices, indices, faces' ranges and rims given to GL) equal in order, the floods' hash 88783b60
+    in both; the two pictures differ in 0.09 percent of the pixels by more than 8 of 255 (the waves' phase: the runs'
+    frame counts differ), the floods drawn alike (`scratch/floodtime_same_BC.jpg`, not committed). Not pixel-exact.
+- **The Quest 3** (the fix's release APK, md5 a0753a24, 1.2.0-beta9; lying still, proximity forced for the session
+  and given back; dynres off, the eyes' scale 0.6; the data on the headset was burncost's push: the hall and progs.dat
+  are the same in next). The hall's eight craters, 3 s after each (the blast's own frame in the window), segments with
+  the floods on and off in one launch, the map loaded anew for each (a: on, off, on, off; b: off, on, off, on): 4
+  segments a side. 72.0 fps and no missed refresh before the first blast in all 8.
+  - *Refreshes missed over the eight blasts, a segment:* floods on 17, 39, 34, 28; off 39, 34, 27, 33. Not told
+    apart: the blast itself misses them (its frame 18 ms at the first crater, 61 to 66 at the eighth, with the floods
+    off just the same: "console cmds" 13 to 19 ms -- the test's own blast command -- and "carved world" 8 to 13).
+    A blast misses 2 (1..3) refreshes at the first crater and 6 (2..7) at the eighth, floods on or off.
+  - *The floods' own rows there:* main thread 0.137 ms (0.126..0.158) at the first crater, 0.902 (0.587..2.049) at the
+    eighth: `models` 0.119 -> 0.765 (0.500..1.840), `gather` 0.013 -> 0.124; the pool's job 0.58 -> 2.21 ms. **No wave
+    mesh on the Quest** (`swap` and `mesh` read 0 in every row: the mesh is only made with the swells, ripples, foam or haze on, so the Quest's settings must leave them off; not looked up), so the
+    fix above changes nothing there; the floods are drawn as their models. All of the flood's steps land in the
+    blast's own long frame (the frames with a step: worst period 17.6 ms at the first crater, 62.4 at the eighth).
+  - *The frame with the floods on screen:* CPU busy 6.33 against 6.21 ms and the frame's GPU 7.31 against 6.92 ms after
+    the eighth crater (on against off, medians of 4; before any crater 5.00 against 5.06): the eight flooded craters'
+    water costs about 0.4 ms of GPU there at this view; 72 fps held outside the blasts' frames.
+  - *The picture:* `review/floodtime/quest_hall_8_craters.jpg` (the left eye after the eighth crater, floods on).
+  - *Left on the headset:* the newest pure origin/next's APK installed at the end (the report names it); ft.cfg (51 KB) in the app's
+    quakevr folder and two eyeshots (eyeshots/vrtesthall_000_L/R.png); nothing of ours in /data/local/tmp (the cfg goes
+    there and is moved at once; no data sync was made, so no cache was parked).
+- **Open (measured, not changed):** `makeModels` builds and uploads every flood model again at each carve, also those
+  the wave mesh has drawn for minutes (on the PC) -- 0.03 ms at 8 craters, 0.08 at 30 on the PC, but 0.77 ms (up to
+  1.84) at 8 craters on the Quest, growing with the craters, and each model keeps a runtime brush slot (24 slots for
+  the hall's 30 craters). No missed refresh shows for it at 8 craters (the blast's own frame is 60 ms there), so by
+  the brief's rule it is not changed. The design if it is wanted: keep a model whose rise and polygons are unchanged
+  (a signature per group), build only the new or changed ones; and upload a model only when a view will draw it.
+  `gather` grows too (0.05 ms at 30 craters, spikes to 1 or 2 ms once in 120): the pieces' lists.
+- **Not done:** the brief's point 4 (the PC's stereo frame in one of two states): no run was made for it. One
+  thing these numbers add, unproven: the swap's cost came from a GL call that waits for the driver's thread, which is
+  the kind of setting (the driver's threaded mode) that would change a whole run's frame; all of today's runs were in
+  the "fast" state (frame 1.0 to 1.6 ms). Also not done: e1m1 B against C; 30 craters on the Quest; the Quest before
+  the fix (one APK: the fix's; the swap does not exist there); the Quest with the wave mesh on; lava; a remote client's
+  or a second seat's cost; flat screen.
+
 
 ## foeshove2: a held enemy that still stands shoves you off (branch agent/foeshove2, 2026-12-13)
 

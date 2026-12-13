@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ae915941a60e4d6e")
+#pragma detect_mismatch("qvr_tunables_table", "6d16c370fd792c6b")
 #endif
 
 namespace qvr
@@ -41,33 +41,33 @@ inline constexpr Tunable vr_ragimpact_stomp_speed{"vr_ragimpact_stomp_speed", "4
 inline constexpr Tunable vr_ragimpact_stomp_heavy{"vr_ragimpact_stomp_heavy", "120", tunableValue("120")};
 inline constexpr Tunable vr_ragimpact_stomp_bounce{"vr_ragimpact_stomp_bounce", "200", tunableValue("200")};
 #else
-extern Tunable tunables[3766]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3776]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragimpact_body = tunables[104];
 inline constexpr Tunable& vr_ragimpact_whip = tunables[105];
 inline constexpr Tunable& vr_ragimpact_held_mass = tunables[106];
 inline constexpr Tunable& vr_ragimpact_time = tunables[107];
 inline constexpr Tunable& vr_ragimpact_crush_mass = tunables[108];
-inline constexpr Tunable& vr_ragimpact_damage = tunables[1373];
-inline constexpr Tunable& vr_ragimpact_mult = tunables[1374];
-inline constexpr Tunable& vr_ragimpact_min_speed = tunables[1375];
-inline constexpr Tunable& vr_ragimpact_held_speed = tunables[1376];
-inline constexpr Tunable& vr_ragimpact_dent = tunables[1377];
-inline constexpr Tunable& vr_ragimpact_drag_speed = tunables[1378];
-inline constexpr Tunable& vr_ragimpact_head = tunables[1379];
-inline constexpr Tunable& vr_ragimpact_piece_hp = tunables[1380];
-inline constexpr Tunable& vr_ragimpact_curve = tunables[1381];
-inline constexpr Tunable& vr_ragimpact_curve_ref = tunables[1382];
-inline constexpr Tunable& vr_ragimpact_max = tunables[1383];
-inline constexpr Tunable& vr_ragimpact_limb = tunables[1384];
-inline constexpr Tunable& vr_ragimpact_wear = tunables[1390];
-inline constexpr Tunable& vr_ragimpact_crush = tunables[1391];
-inline constexpr Tunable& vr_ragimpact_crush_wear = tunables[1392];
-inline constexpr Tunable& vr_ragimpact_crush_pop = tunables[1393];
-inline constexpr Tunable& vr_ragimpact_crush_big = tunables[1394];
-inline constexpr Tunable& vr_ragimpact_crush_big_max = tunables[1395];
-inline constexpr Tunable& vr_ragimpact_stomp_speed = tunables[1396];
-inline constexpr Tunable& vr_ragimpact_stomp_heavy = tunables[1397];
-inline constexpr Tunable& vr_ragimpact_stomp_bounce = tunables[1398];
+inline constexpr Tunable& vr_ragimpact_damage = tunables[1383];
+inline constexpr Tunable& vr_ragimpact_mult = tunables[1384];
+inline constexpr Tunable& vr_ragimpact_min_speed = tunables[1385];
+inline constexpr Tunable& vr_ragimpact_held_speed = tunables[1386];
+inline constexpr Tunable& vr_ragimpact_dent = tunables[1387];
+inline constexpr Tunable& vr_ragimpact_drag_speed = tunables[1388];
+inline constexpr Tunable& vr_ragimpact_head = tunables[1389];
+inline constexpr Tunable& vr_ragimpact_piece_hp = tunables[1390];
+inline constexpr Tunable& vr_ragimpact_curve = tunables[1391];
+inline constexpr Tunable& vr_ragimpact_curve_ref = tunables[1392];
+inline constexpr Tunable& vr_ragimpact_max = tunables[1393];
+inline constexpr Tunable& vr_ragimpact_limb = tunables[1394];
+inline constexpr Tunable& vr_ragimpact_wear = tunables[1400];
+inline constexpr Tunable& vr_ragimpact_crush = tunables[1401];
+inline constexpr Tunable& vr_ragimpact_crush_wear = tunables[1402];
+inline constexpr Tunable& vr_ragimpact_crush_pop = tunables[1403];
+inline constexpr Tunable& vr_ragimpact_crush_big = tunables[1404];
+inline constexpr Tunable& vr_ragimpact_crush_big_max = tunables[1405];
+inline constexpr Tunable& vr_ragimpact_stomp_speed = tunables[1406];
+inline constexpr Tunable& vr_ragimpact_stomp_heavy = tunables[1407];
+inline constexpr Tunable& vr_ragimpact_stomp_bounce = tunables[1408];
 #endif
 
 } // namespace qvr

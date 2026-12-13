@@ -16,6 +16,7 @@
 #include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
+#include "vr_skyholes.hpp"
 #include "vr_worldcells.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 
@@ -217,7 +218,7 @@ void attach(const qmodel_t& w)
     {
         brushlight::LightView& l = views[static_cast<za::SizeT>(j)];
         // (attachfall: a torch's or a flame's light is held by what the torch or the flame is mounted on)
-        if (brushlight::lightView(j, l) && !l.generated)
+        if (brushlight::lightView(j, l) && !l.generated && !l.sky)
         {
             state.mount[static_cast<za::SizeT>(j)] = carvesupport::itemAt(l.origin);
         }
@@ -251,7 +252,7 @@ void attach(const qmodel_t& w)
         {
             const brushlight::LightView& l = views[static_cast<za::SizeT>(j)];
             const double                 d = glm::dot(n, l.origin) - dist;
-            if (l.generated || d <= 0.0 || d > reach || glm::length(glm::clamp(l.origin, lo, hi) - l.origin) > reach)
+            if (l.generated || l.sky || d <= 0.0 || d > reach || glm::length(glm::clamp(l.origin, lo, hi) - l.origin) > reach)
             {
                 continue;
             }
@@ -415,7 +416,7 @@ bool update(za::Vector<int>& changed)
         off      = off || (enabled && carvesupport::gone(state.mount[j])); // (its torch fell, its flame went out)
         off      = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
         brushlight::LightView l;
-        if (!brushlight::lightView(static_cast<int>(j), l))
+        if (!brushlight::lightView(static_cast<int>(j), l) || l.sky) // (skylight: a hole's slot: vr_skyholes.cpp's)
         {
             continue;
         }
@@ -552,6 +553,7 @@ void fixtures_f()
     Con_Printf("vr_light_fixtures: %d fixtures dark, %d faces of the pieces left drawn without glow\n",
                static_cast<int>(state.dark.size()),
                brushes::facesWith(&isTwin));
+    skyholes::print();
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {
         brushlight::LightView l;
