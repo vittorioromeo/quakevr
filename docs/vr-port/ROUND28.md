@@ -8118,6 +8118,7 @@ not when held. Reproduced, measured, fixed in the sound file.
   loop: 2 fail). Scripts: `scratch/torchrope_lying.sh <label> <map> "<x y z>" ["vr_enabled 0"]`.
 - **Not changed:** how loud a tuft's fire is beside the torch (burnfx set "a tuft's soft, not lost under the rest"), its
   reach (625 units, the torch's own 333). The look of burning grass (another worker's).
+
 ## grassfire: burning grass reads as a fire passing through (branch agent/grassfire, 2026-12-13)
 
 His note (brief s2): burning grass turned the whole patch one flat orange for 1.8 s (review/grassfire/before_*.png: the
