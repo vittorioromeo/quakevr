@@ -31,6 +31,7 @@
 #include "vr_geomod.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_particles.hpp"
+#include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_rubble.hpp"
 #include "vr_seat.hpp"
@@ -829,12 +830,22 @@ void endFrame(float dt)
 
 void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed)
 {
-    const float amount = za::max(0.f, vr_drill_fx_burst.value);
-    if (!fxOn() || amount <= 0.f || !cl.worldmodel || radius <= 0.f)
+    if (!cl.worldmodel || radius <= 0.f)
     {
         return;
     }
-    const char*     tex    = texture ? texture : "";
+    // A deep crack with a sharper snap over it, distinct from the grind and the small pieces landing.
+    // Once per cut, shared by the seats. Physics sound volume applies even when the visual effects are off.
+    const char* tex      = texture ? texture : "";
+    const auto  material = physsound::materialOfTexture(tex);
+    physsound::localImpact(material, 2, centre, 1.f, 0.75f);
+    physsound::localImpact(material, 1, centre, 0.55f, 1.1f);
+
+    const float amount = za::max(0.f, vr_drill_fx_burst.value);
+    if (!fxOn() || amount <= 0.f)
+    {
+        return;
+    }
     const Mat       m      = matOf(tex, false);
     const Look&     l      = lookOf(m);
     const glm::vec3 n      = glm::length(normal) > 1e-4f ? glm::normalize(normal) : glm::vec3{0.f, 0.f, 1.f};
@@ -862,7 +873,7 @@ void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, cons
     }
     glm::vec3 t1, t2;
     basis(n, t1, t2);
-    const int nChips = take(static_cast<int>(20.f * amount * l.chips + 0.5f), true);
+    const int nChips = take(static_cast<int>(32.f * amount * l.chips + 0.5f), true);
     for (int i = 0; i < nChips; i++)
     {
         particles::GunParticle g;
@@ -898,16 +909,18 @@ void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, cons
     const int       nSmoke      = take(static_cast<int>(3.f * amount + 0.5f), true);
     smoke(b.at, n, smokeColour, nSmoke, radius * 0.4f);
     made += nSparks + nSmoke;
-    const int nChunks = static_cast<int>(5.f * amount * l.chunks + 0.5f);
+    // Throw larger pieces clear of the dust, including slivers of metal when the wall finally gives.
+    const int nChunks = static_cast<int>(9.f * amount * za::max(l.chunks, 0.35f) + 0.5f);
+    const int before  = rubble::thrownCount();
     for (int i = 0; i < nChunks && tex[0]; i++)
     {
         const float     a    = vrand::xorshiftRange(s, 0.f, glm::two_pi<float>());
         const glm::vec3 side = t1 * za::cos(a) + t2 * za::sin(a);
         const glm::vec3 vel  = n * vrand::xorshiftRange(s, 90.f, 220.f) + side * vrand::xorshiftRange(s, 20.f, 110.f) +
                                glm::vec3{0.f, 0.f, vrand::xorshiftRange(s, 30.f, 110.f)};
-        rubble::fling(tex, centre + n * (radius * 0.4f) + side * (radius * 0.3f), vel, vrand::xorshiftRange(s, 0.15f, 0.35f), s);
-        made++;
+        rubble::fling(tex, centre + n * (radius * 0.4f) + side * (radius * 0.3f), vel, vrand::xorshiftRange(s, 0.25f, 0.55f), s);
     }
+    made += rubble::thrownCount() - before;
     counts.bursts++;
     counts.burstMade += made;
 }

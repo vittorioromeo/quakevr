@@ -5,8 +5,8 @@
 #   before  which doors can come off (the first double door and three more; the pillar, the bridge, the lift, the secret
 #           doors, the trap spikes stay); the shut door blocks a player's box; a counter made its target;
 #   key     a door given a key stays under a blast of 500;
-#   blast   a rocket's blast before the first double door: both leaves off, each in 6 to 8 solid pieces thrown away,
-#           their sounds stopped, its target fired once, the door no longer shuts the doorway, a second blast fires
+#   blast   two rocket blasts before the first double door: both leaves off after the second, each in 6 to 8 solid pieces thrown away,
+#           their sounds stopped, its target fired once, the door no longer shuts the doorway, a third blast fires
 #           nothing more;
 #   rest    (once the pieces are at rest) on the ground, inside the map, Box3D's;
 #   block   a piece stops a player's box and a missile's trace; rocketbit(check): a real rocket bursts on it;
@@ -95,7 +95,7 @@ log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script
 vr_flat_grab_reach 1.25;vr_flat_grab_hold_down 0.18;vr_flat_grab_hold 0;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T through;wait5;+forward;wait300;-forward;wait5;$T through check;wait20;\
 $T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
-$T face heavy 4;wait10;$HD;wait20;$T letby dragged;+back;wait35;-back;wait10;$HD;wait30;$T face light 4;wait10;$HD;wait20;\
+vr_geomod_door_weight 0.05;wait5;$T face heavy 4;wait10;$HD;wait20;$T letby dragged;+back;wait35;-back;wait10;$HD;wait30;vr_geomod_door_weight 1;wait5;$T face light 4;wait10;$HD;wait20;\
 vr_mock_key b down;wait85;vr_mock_key b up;wait60;echo geomoddoors: flat one hand;\
 $T face heavy 4;wait10;$T take;wait10;$T took 1 the-heaviest-handed-to-one-hand;vr_mock_key b down;wait85;vr_mock_key b up;wait60;$T took 0 thrown;\
 echo geomoddoors: flat done;toggleconsole;quit" \
@@ -103,7 +103,7 @@ echo geomoddoors: flat done;toggleconsole;quit" \
 echo "$log" | grep -aE "^geomoddoors|timed out|vr_waitprint|^flat (grab|throw): [a-z_ ]*vr_door_bit" | uniq -c
 expect_all "$log" geomoddoors_face 4 "flat: a solid piece faced (x4)"
 expect_all "$log" geomoddoors_moved 1 "flat: a piece pushed by walking into it"
-check $(grep -aq "^flat grab: drags vr_door_bit ([0-9]* kg) by its surface" <<<"$log" && echo 1 || echo 0) "flat: H drags a piece by its surface, as a crate"
+check $(grep -aq "^flat grab: drags vr_door_bit ([0-9] kg) by its surface" <<<"$log" && echo 1 || echo 0) "flat: H drags even a sub-10 kg solid piece by its surface, as a crate"
 check $(grep -aq "^flat throw: vr_door_bit thrown" <<<"$log" && echo 1 || echo 0) "flat: a held B throws the piece"
 expect_all "$log" geomoddoors_through 2 "flat: the player walks through the blown door's doorway, its pieces give way"
 expect_all "$log" geomoddoors_letby 1 "flat: the piece a player drags with H gives way to no other player let by, a piece nobody has does"
@@ -116,9 +116,13 @@ one=$(sed -n '/^geomoddoors: flat one hand/,$p' <<<"$log")
 echo "geomoddoors: flat: the wound-up piece met the body in $(grep -ac "^carry: stopped at the body, kept" <<<"$one") frames (kept each time)"
 check $(grep -aq "^flat throw: vr_door_bit thrown by the main hand" <<<"$one" && ! grep -aq "^carry: stopped at the body, let go" <<<"$one" && echo 1 || echo 0) "flat: B throws a piece held in one hand"
 expect_all "$one" geomoddoors_took 2 "flat: in one hand before the throw, in none after"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;toggleconsole;quit" \
-	-Filter "^geomoddoors" -QuitOn "geomoddoors_keyreal: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;wait5;map e1m1;wait15;god;notarget;$T before;$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;\
+$T rocket;vr_waitprint 300 geomoddoors: blast at;wait10;$T rocketcheck;toggleconsole;quit" \
+	-Filter "geomoddoors|vr_waitprint" -QuitOn "geomoddoors_rocketcheck: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
+# Both real rockets travel into the door. The second launch checks that the first left it standing.
+expect_all "$log" geomoddoors_rocket 2 "both rockets launched at a standing door"
+expect_verdict "$log" geomoddoors_rocketcheck "the second direct rocket breaks both panels"
 expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
 # Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \

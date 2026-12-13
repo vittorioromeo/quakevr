@@ -11636,3 +11636,16 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Retry reliable loop stops under buffer pressure and cancel superseded stops. Drive remote drill effects from the first local seat seeing each hand. Store motion with each live ragdoll grab and return diagnostic slots on worker exit.
 - Rebake runtime brushes in vacated skylight bounds, reuse map-local search storage and label columns in place. Added compile-time spawn and contact checks. See [the seven results and remaining validation](REVIEW_NEXT_1213.md).
 - Passed both release configurations, jobs 21/21, sound 24/24 and 10/10 including pressure and reuse, raggrab 33/33, drill 44/44, spawn 98/98, vrdestruct 54/54, worldrelight 21/21, seat gestures 24/24 and 10/10, loopback drill 15/15 and doorloop 13/13.
+
+## flatseven, destruction yard feedback
+
+- Drill wear depth goes from 4 to 6 units. Material impacts and a heavier burst of dust, chips and fragments fire on a committed cut. A remote replay that needs replacement geometry waits for that geometry. Grinding alone gave zero bursts. Four cuts gave four bursts on desktop, mock VR and a remote client. The forced mismatch test passed 16/16.
+- Unlocked door panels now take 136 to 200 accumulated blast damage by area, with 160 for a 64 by 64 face. H uses the mesh surface for solid door pieces even below the usual drag mass. Small loose chips keep their pickup behavior.
+- Carved brick faces use world height for the mortar courses, with planar mapping on horizontal caps. Rockets sweep a box two units either side of the centre through solid geometry, including carved lips. Combat hit tolerances stay separate. Player and non-player clearance checks passed. A three-unit gap blocks a rocket and a six-unit gap admits it.
+- A river cavity in a saved destruction yard was wet throughout. The original BSP left 56 of 70 mesh faces without a visibility leaf. Link the flood polygons to the opening at mesh build. On that save, vr_geomodwater_test meshcheck saved passed 8/8 with 70 of 70 linked, 738 wet samples, none uncovered or dry. A separate light seam measured 22.6 against a limit of 16 on both builds.
+- Combined tests included geomodx 26/26, geomodflag 5/5, world traces on two maps, yard 54/54, flat drill 18/18, split gestures 10/10 and multiplayer doors 27/27. The water stress test recorded a 1.952 ms main thread spike during parallel testing and passed 21/21 on rerun.
+
+## flatseven, worn fuel tanks
+
+- Replaced the separately generated player tank and pickup-flight tube with the same alias models worn by enemies and used by loose props. The back tank and the second flying pickup use the worn view entity path, including the body mirror. Model creation, fitting and hose placement share the bottle dimensions.
+- Flat third-person screenshots and flat and mock VR checks using vr_ad_test 79 and 80 confirmed vr_fueltank.mdl#6 and #7. The outlet, clip and inlet offsets were 0.00 units for both guns in both modes.

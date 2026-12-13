@@ -1728,10 +1728,7 @@ void writeMdl(const Build& b, const glm::vec3& from, int flags, float sizeField,
     return ok;
 }
 
-// The fuel tank lying about (tankFile): the back tank's bottle (vr_adtank.cpp buildTank's profile, metres: 6 cm round,
-// 27 cm tall, a 3 cm outlet neck under it, a valve on top), upright along +z round its body's middle (the origin).
-constexpr float tankRadiusM = 0.06f, tankHeightM = 0.27f, tankNeckM = 0.03f;
-
+// Loose and worn tanks share one profile, upright along +z around the body's midpoint.
 void makeTank(int variant, Built& out)
 {
     Build b;

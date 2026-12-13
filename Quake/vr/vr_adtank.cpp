@@ -65,18 +65,10 @@ namespace qvr::adtank
 namespace
 {
 
-constexpr int   nodes      = 26;     // the hose's points (tank .. clip .. gun)
-constexpr int   clipNode   = 9;      // the one held at the hip's or shoulder's clip
-constexpr float hoseRadius = 0.011f; // metres
-constexpr float tankRadius = 0.06f, tankHeight = 0.27f;
-const glm::vec3 keyLight = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f});
-const glm::vec3 hazardBand{0.78f, 0.6f, 0.08f};
-
-[[nodiscard]] glm::vec3 tankColour(int variant)
-{
-    return variant == adguns::Pyro ? glm::vec3{0.48f, 0.09f, 0.05f} : glm::vec3{0.15f, 0.34f, 0.08f};
-}
-
+constexpr int           nodes      = 26;     // the hose's points (tank .. clip .. gun)
+constexpr int           clipNode   = 9;      // the one held at the hip's or shoulder's clip
+constexpr float         hoseRadius = 0.011f; // metres
+const glm::vec3         keyLight   = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f});
 [[nodiscard]] glm::vec3 hoseColour(int variant)
 {
     return variant == adguns::Pyro ? glm::vec3{0.16f, 0.10f, 0.09f} : glm::vec3{0.09f, 0.15f, 0.09f};
@@ -131,12 +123,11 @@ int             stubsDrawn = 0; // (vr_adgun_hose_info)
 // one, the last held one's; every gun's hose runs to it), while any is carried.
 struct BackTank
 {
-    int            variant{-1};
-    bool           live{false};
-    glm::vec3      tank{0.f};           // its bottom middle (world)
-    glm::vec3      axis{0.f, 0.f, 1.f}; // its up (upright; another way while it flies there: Flight)
-    gfx::TubeBatch rings, mirror;
-    int            builtFrame{-1};
+    int         variant{-1};
+    bool        live{false};
+    glm::vec3   tank{0.f};           // its bottom middle (world)
+    glm::vec3   axis{0.f, 0.f, 1.f}; // its up (upright; another way while it flies there: Flight)
+    const char* modelName{nullptr};
 };
 BackTank back;
 int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
@@ -161,13 +152,11 @@ struct Flight
     bool on{false};
     bool own{false}; // it is the back tank (none was on the back): the hoses run to it; else one more tank, drawn alone
     int  variant{-1};
-    glm::vec3      from{0.f}, fromAxis{0.f, 0.f, 1.f};
-    double         start{0.0};
-    glm::vec3      tank{0.f}, axis{0.f, 0.f, 1.f}; // where it is now (drawn alone)
-    gfx::TubeBatch rings;
-    int            builtFrame{-1};
-    int            flights{0};    // flights flown (vr_adgun_hose_info)
-    float          firstGap{0.f}; // its first frame: how far from where the tank lay (units: 0 when seamless)
+    glm::vec3 from{0.f}, fromAxis{0.f, 0.f, 1.f};
+    double    start{0.0};
+    glm::vec3 tank{0.f}, axis{0.f, 0.f, 1.f}; // where it is now (drawn alone)
+    int       flights{0};                     // flights flown (vr_adgun_hose_info)
+    float     firstGap{0.f}; // its first frame: how far from where the tank lay (units: 0 when seamless)
 };
 Flight flight;
 
@@ -510,42 +499,6 @@ void hide(Hose& h)
     h.lying        = false;
 }
 
-// The tank's rings: an upright bottle (an outlet's neck under it, domes, a valve on top), its band in the hazard colour
-// (the rings' rust). (Its model lying about, vr_adgunart.cpp makeTank, is turned from the same profile.)
-// `up`: its axis (upright on the back; another way flying there from where it lay: the pickup's flight).
-void buildTank(const glm::vec3& tank, const glm::vec3& up, za::Vector<gfx::TubeRing>& out)
-{
-    out.clear();
-    const float     m2u    = units::metresToUnits();
-    const glm::vec3 side   = glm::cross(bodyFwd, up); // (upright: the body's right)
-    const glm::vec3 across = glm::dot(side, side) > 1e-6f ? glm::normalize(side) : bodyRight;
-    const glm::vec3 light  = coil::lightAt(tank + up * (tankHeight * 0.5f * m2u));
-    // (height from the bottom, radius's share, the band's)
-    constexpr float r = tankRadius;
-    const float     profile[][3] =
-        {{-0.03f, 0.f, 0.f},
-         {-0.03f, 0.016f / r, 0.f},
-         {-0.004f, 0.016f / r, 0.f},
-         {0.f, 0.55f, 0.f},
-         // clang-format off
-        {0.014f, 0.9f, 0.f}, {0.03f, 1.f, 0.f}, {0.11f, 1.f, 0.f}, {0.11f, 1.005f, 1.f}, {0.16f, 1.005f, 1.f}, {0.16f, 1.f, 0.f},
-        {tankHeight - 0.035f, 1.f, 0.f}, {tankHeight - 0.012f, 0.82f, 0.f}, {tankHeight, 0.45f, 0.f}, {tankHeight, 0.2f, 0.f},
-        {tankHeight + 0.022f, 0.2f, 0.f}, {tankHeight + 0.022f, 0.42f, 1.f}, {tankHeight + 0.032f, 0.42f, 1.f},
-        {tankHeight + 0.032f, 0.f, 1.f}};
-    // clang-format on
-    for (const auto& a : profile)
-    {
-        gfx::TubeRing ring{};
-        ring.mid     = glm::vec4{tank + up * (a[0] * m2u), za::max(a[1] * r * m2u, 1e-4f)};
-        ring.across  = glm::vec4{across, 0.f};
-        ring.along   = glm::vec4{up, 0.f};
-        ring.ambient = glm::vec4{light, a[2]};
-        ring.lamp    = glm::vec4{0.f};
-        ring.lampDir = glm::vec4{0.f, 0.f, 1.f, 0.f};
-        out.pushBack(ring);
-    }
-}
-
 // The rings reflected by the body's mirror image.
 void reflect(const za::Vector<gfx::TubeRing>& in, const glm::mat4& mirror, za::Vector<gfx::TubeRing>& out)
 {
@@ -693,7 +646,7 @@ void info_f()
         glm::distance(flight.own ? back.tank : flight.tank,
                       body::chestAnchor(hands::current(),
                                         glm::vec3{vr_adgun_tank_x.value, vr_adgun_tank_y.value, vr_adgun_tank_z.value}) -
-                          glm::vec3{0.f, 0.f, tankHeight * 0.5f * units::metresToUnits()}),
+                          glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * units::metresToUnits()}),
         (flight.own ? back.axis : flight.axis).z,
         flight.flights,
         flight.firstGap,
@@ -715,12 +668,11 @@ void info_f()
                    drawn ? "drawn" : "none",
                    drawn ? static_cast<int>(drawn->hoseRings.count) : 0);
     }
-    Con_Printf("adgun back tank: %s, variant %d, %d hose(s) to it, %d tank rings drawn (%d in the body's mirror image)\n",
+    Con_Printf("adgun back tank: %s, variant %d, %d hose(s) to it, model %s\n",
                back.live ? "on the back" : "none",
                back.variant,
                carriedLive,
-               static_cast<int>(back.rings.count),
-               static_cast<int>(back.mirror.count));
+               back.live && back.modelName ? back.modelName : "none");
     const float m2u = units::metresToUnits();
     for (int i = 0; i < carriedCount; i++)
     {
@@ -851,7 +803,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
     const bool      shoulder = vr_adgun_hose_route.value != 0.f;
     // (each hose's outlet a little apart from the others': not one inside another)
     const float spread = (static_cast<float>(i % 4) - 1.5f) * 0.006f * m2u;
-    h.outlet           = back.tank - back.axis * (0.03f * m2u) + bodyRight * spread;
+    h.outlet           = back.tank - back.axis * (adguns::tankNeckM * m2u) + bodyRight * spread;
     h.clipped          = hand;
     h.clip             = shoulder ? torso + bodyRight * (side * 0.14f * m2u) + worldUp * (0.24f * m2u)
                                   : torso + bodyRight * (side * 0.22f * m2u) - worldUp * (0.3f * m2u);
@@ -1252,13 +1204,13 @@ void setupWorld(const hands::State& s)
             b.right = glm::normalize(glm::vec3{right.x, right.y, 0.f});
             const glm::vec3 o{m.origin[0], m.origin[1], m.origin[2]};
             const glm::vec3 tm{t.ent.origin[0], t.ent.origin[1], t.ent.origin[2]};
-            const float     backFace = glm::dot(tm - o, b.fwd) + (tankRadius * m2u + 0.5f);
+            const float     backFace = glm::dot(tm - o, b.fwd) + (adguns::tankRadiusM * m2u + 0.5f);
             const float     front    = 8.f;
             b.depth                  = za::max((front - backFace) * 0.5f, 4.f) + hoseRadius * m2u;
             b.axis                   = o + b.fwd * ((front + backFace) * 0.5f);
             b.side                   = 9.f + hoseRadius * m2u;
-            b.bottom                 = tm.z - tankHeight * 0.5f * m2u - 4.f;
-            b.top                    = tm.z + tankHeight * 0.5f * m2u + 6.f;
+            b.bottom                 = tm.z - adguns::tankHeightM * 0.5f * m2u - 4.f;
+            b.top                    = tm.z + adguns::tankHeightM * 0.5f * m2u + 6.f;
             stepWorld(*h, pairs[k].gun, pairs[k].tank, pairs[k].rope, g, t, &b);
         }
         else
@@ -1356,8 +1308,8 @@ void updateSeen(const glm::vec3& eye)
         }
         slot->num           = n;
         slot->variant       = variant;
-        slot->bottom        = view::modelPoint(ve, glm::vec3{0.f, 0.f, -tankHeight * 0.5f * m2u});
-        const glm::vec3 top = view::modelPoint(ve, glm::vec3{0.f, 0.f, tankHeight * 0.5f * m2u});
+        slot->bottom        = view::modelPoint(ve, glm::vec3{0.f, 0.f, -adguns::tankHeightM * 0.5f * m2u});
+        const glm::vec3 top = view::modelPoint(ve, glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * m2u});
         slot->axis = glm::distance(top, slot->bottom) > 1e-3f ? glm::normalize(top - slot->bottom) : glm::vec3{0.f, 0.f, 1.f};
         slot->seen = now;
     }
@@ -1690,7 +1642,7 @@ void init()
     Cmd_AddCommand("vr_adgun_hose_info", info_f);
 }
 
-void setupView(const hands::State& s)
+void setupView(const hands::State& s, TankPose (&tanks)[2])
 {
     QVR_PROFILE("ad hoses");
     const double t0     = Sys_DoubleTime();
@@ -1787,7 +1739,7 @@ void setupView(const hands::State& s)
     const glm::vec3 centre = body::chestAnchor(s,
                                                glm::vec3{vr_adgun_tank_x.value, vr_adgun_tank_y.value, vr_adgun_tank_z.value});
     const glm::vec3 torso = centre + bodyFwd * (0.15f * m2u);
-    back.tank             = centre - glm::vec3{0.f, 0.f, tankHeight * 0.5f * m2u};
+    back.tank             = centre - glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * m2u};
     back.axis             = glm::vec3{0.f, 0.f, 1.f};
     glm::vec3 flyAt, flyAxis;
     if (flyNow(back.tank, flyAt, flyAxis))
@@ -1795,6 +1747,22 @@ void setupView(const hands::State& s)
         // (taken just now: flying there from where it lay; the back tank itself, its hoses following, or one more)
         (flight.own ? back.tank : flight.tank) = flyAt;
         (flight.own ? back.axis : flight.axis) = flyAxis;
+    }
+    // Use the prop's exact model, including its painted band and valve. The hose tracks the
+    // bottom of the bottle while the model origin is halfway up its body.
+    const auto pose = [m2u](int variant, const glm::vec3& bottom, const glm::vec3& axis)
+    {
+        const glm::vec3 side    = glm::cross(bodyFwd, axis);
+        const glm::vec3 forward = glm::normalize(glm::cross(axis, glm::dot(side, side) > 1e-6f ? side : bodyRight));
+        const glm::vec3 a       = hands::anglesFromVectors(forward, axis);
+        const char*     name    = variant == adguns::Pyro ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7";
+        return TankPose{view::viewModel(name), bottom + axis * (adguns::tankHeightM * 0.5f * m2u), {-a.x, a.y, a.z}};
+    };
+    tanks[0]       = pose(back.variant, back.tank, back.axis);
+    back.modelName = tanks[0].model ? tanks[0].model->name : nullptr;
+    if (flight.on && !flight.own)
+    {
+        tanks[1] = pose(flight.variant, flight.tank, flight.axis);
     }
     gatherArms();
     const bool armsCollide = vr_adgun_hose_arms.value != 0.f;
@@ -1830,34 +1798,6 @@ void drawOpaque()
     for (Hose& h : stubs)
     {
         drawHose(h, false, mirror);
-    }
-    if (!back.live)
-    {
-        return;
-    }
-    if (back.builtFrame != host_framecount)
-    {
-        back.builtFrame = host_framecount;
-        buildTank(back.tank, back.axis, adtankScratch.rings);
-        back.rings  = gfx::uploadTube(adtankScratch.rings);
-        back.mirror = cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
-                                gfx::uploadTube(adtankScratch.mirrored))
-                             : gfx::TubeBatch{};
-        if (flight.on && !flight.own)
-        {
-            buildTank(flight.tank, flight.axis, adtankScratch.rings);
-            flight.rings = gfx::uploadTube(adtankScratch.rings);
-        }
-    }
-    QVR_GPU_PROFILE("ad hoses draw");
-    gfx::drawTube(back.rings, 14, tankColour(back.variant), keyLight, hazardBand);
-    if (back.mirror.count)
-    {
-        gfx::drawTube(back.mirror, 14, tankColour(back.variant), keyLight, hazardBand);
-    }
-    if (flight.on && !flight.own && flight.rings.count)
-    {
-        gfx::drawTube(flight.rings, 14, tankColour(flight.variant), keyLight, hazardBand); // (one more, flying to join it)
     }
 }
 

@@ -12,6 +12,7 @@
 #include "gview/vr_flatgrab.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_geomoddoors.hpp"
 
 namespace
 {
@@ -792,21 +793,14 @@ float VR_FlatGrab_Drags (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_Drags);
-	float t0;
-	int t1 = I (77501); // (read before written on a path: the VM's slot)
-	// return !isragdoll(e) && e.handtouch == VR_Carry_Handtouch && propvalue(e, "mass") >= max(0, cvar_hget(cvarh_vr_flat_grab_drag_mass));
-	t0 = !bi::isragdoll (e);
-	if (QI (t0))
-	{
-		t1 = QI (E (e)->handtouch == G->VR_Carry_Handtouch);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (bi::propvalue (e, qstr::mass));
-		t1 = QI (QF (t1) >= qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_mass)));
-	}
-	return t0 && QF (t1);
+	if (bi::isragdoll (e) || E (e)->handtouch != G->VR_Carry_Handtouch)
+		return 0.0f;
+
+	// A solid door panel can be broad but thin and light. Keep H on its surface even at low Door Debris Weight.
+	if (qvr::geomoddoors::bitSolid (e.ed ()))
+		return 1.0f;
+
+	return bi::propvalue (e, qstr::mass) >= qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_mass));
 }
 
 // vr_flatgrab.qc:362
