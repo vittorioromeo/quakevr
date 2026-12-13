@@ -20,6 +20,7 @@
 #include "vr_view.hpp"         // (its .inc files)
 #include "vr_flatplay.hpp"
 #include "vr_fontstyle.hpp"
+#include "vr_meleeroom.hpp" // (its .inc files)
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"

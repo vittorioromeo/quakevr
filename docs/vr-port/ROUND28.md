@@ -7204,3 +7204,55 @@ vrarena.bsp: 2 textures of ours kept, 17 of id's
   map has: said once, a check drawn, it runs), vrdestruct_test.sh 29/0 (one new check: 17 filled, 0 missing), the
   compile's hole test 0 of a million rays.
 - **Pictures** (8 places each, one sheet): `review/yardmaps/s3_yard_before.png`, `s3_yard_after.png`.
+
+## yardmaps s4: the melee practice room (vrmelee): one enemy at a time, only when the player presses (branch agent/yardmaps, 2026-12-13)
+
+His note vrarena_2026-12-12_21-01-41 (a small bespoke map for the telegraphed melee attacks instead of the arena) and his
+answer F ("let's give full control to the player").
+
+- **The map** `vrmelee` (`Misc/quakevr/make_vrmelee_map.py --compile --check 300000`: 34 brushes, 0 holes): one stone
+  hall, 768 x 1024 x 256 units, a wooden floor, beams and twelve lamps under the ceiling, nothing to trip on, no
+  hazards. Quake's textures only (wiz1_4, church1_2, woodflr1_4, wood1_1, wizwood1_5, metal5_1, light1_5: all in the
+  shareware's pak0), none of their pixels in the .bsp (s3's tool: 7 filled in by name at the load, 0 missing). The
+  player starts at the south end facing the middle (three co-op starts beside it); to his left a rack with every melee
+  weapon (axe, Mjolnir, the knight's and the death knight's swords, the chainsaw, the crowbar, the super axe); to his
+  right the panel on a post; the enemy appears on the spot in the middle (an info_notnull named `vr_melee_spot`).
+  There is no shield for the player in the game: none on the rack.
+- **The panel** (func_vr_worldui, page "Melee Practice": vr_menu_pages.inc pageMeleePractice; Quake/vr/vr_meleeroom.cpp),
+  used as every world panel is (either hand's laser and trigger in a headset, the crosshair and the attack button on a
+  flat screen, a pad's as the menu's):
+  - **Enemy**: a press opens the list of the armed humanoids of this game (here Grunt, Enforcer, Knight, Death Knight,
+    and AD's Death Guard and Crossbow Knight: the toolgun's armed catalogue, toolgun::armed);
+  - **Weapon**: the melee weapons that enemy may hold, its bare fists first (the page is built again when the enemy
+    changes; a weapon the new enemy can't hold becomes its fists);
+  - **Random Enemy**, **Random Weapon**: ticks; a random weapon is always one that enemy may hold (the server draws it
+    from the same list);
+  - **Spawn**: the enemy made on the spot, facing whoever pressed. One at a time: the one before is removed if it
+    still stands (a dead one's body stays until Clear);
+  - **Clear**: the enemy, the bodies and the weapons they dropped removed (vr_scene_clean gibs corpses props);
+  - **Refill Health**: back to 100.
+  The choice is the player's own cvars (`vr_melee_room_enemy`, `_weapon`, `_random_enemy`, `_random_weapon`, saved).
+- **How a press reaches the game**: the buttons send the client command `vr_melee_do spawn <kind> <weapon> | clear |
+  heal` (qvr::client::forwardCommand, the pressing seat's; sv_user.c lets it through, as vr_wheel_pick), so it is the
+  server that makes the enemy, for the player who pressed: a splitscreen seat's and a co-op guest's press are the same
+  command. Not in deathmatch. A guest's machine has no lists (they are the host's game's): his panel says so and his
+  Spawn asks for a random enemy and weapon. The enemy is made by toolgun::armed::spawnAt (the spawn tool's own way: no
+  armour) and removed by the tools' Remove (toolact).
+- **In any map**, from the console: `vr_melee_spawn`, `vr_melee_clear`, `vr_melee_heal` (a map without the spot: 160
+  units in front of the player); `vr_melee_room_info` lists the enemies and their weapons.
+- **The scenario** `highlight_melee` (the main menu's update card "New telegraphed melee attacks" and the checklist's
+  scene) opens vrmelee now: a knight's sword in hand, the hint points at the panel. The arena's waves it used
+  (quakevr/arena_waves/highlight_melee) are no longer read by anything: left in place.
+- **Build note**: the new source file moved the unity groups, and vr_grasshands.cpp used za::sin and za::cos without
+  their headers (it compiled only by another file's includes): two includes added there.
+- **Tests:** `Misc/quakevr/vrmelee_test.sh` 30/0 (flat and headset: textures filled in, the panel there, no monster
+  until a press, the lists, the chosen enemy and weapon made, a second press still one enemy, three random ones valid,
+  Clear, Refill Health after a hurt, the panel's Spawn pressed with the pointer, its Enemy row's list opened and picked
+  from); highlights_test 27/0 (its melee check now: the card opens the room); maptex 6/0; tutorial_start 8/0; menu
+  paths 0 missing.
+- **Not tested:** a second splitscreen seat and a co-op guest pressing the panel (the path is the one client command;
+  no run of it here), and the headset itself (the mock's only).
+- **Not done:** an Elite tick and a difficulty row (the brief's "perhaps"): the armed spawn's public call makes neither
+  (toolgun::armed::spawnAt: no armour, not elite); the game's skill applies as everywhere.
+- **Picture:** `review/yardmaps/s4_vrmelee.png` (from the start; the panel; the rack; the whole room from a corner with
+  a knight made).

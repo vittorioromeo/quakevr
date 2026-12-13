@@ -4527,6 +4527,10 @@ QVR_CVAR(vr_melee_push, "0.5", CVAR_ARCHIVE | QVR_RULE)               // how far
 QVR_CVAR(vr_melee_ragdoll_bounce, "0.2", CVAR_ARCHIVE | QVR_RULE)     // a blow on a ragdoll or a corpse (a weapon's, a hand's body meeting it; a blow's push): the restitution, 0 dead .. 1 elastic; it moves by the weapon's mass and the arm's behind it against its own (vr_box3d_weapon_arm_mass)
 QVR_CVAR(vr_melee_ragdoll_most, "5", CVAR_ARCHIVE | QVR_RULE)         // m/s at most a blow gives the ragdoll's part it strikes (0: no cap)
 QVR_CVAR(vr_melee_push_player, "0.6", CVAR_ARCHIVE | QVR_RULE)        // how far monsters' melee blows push you
+QVR_CVAR(vr_melee_room_enemy, "0", CVAR_ARCHIVE | QVR_OWN)            // the melee practice room's panel (vr_meleeroom.cpp): the enemy its Spawn button makes (the armed humanoids' kind: 0 grunt, 1 enforcer, ...)
+QVR_CVAR(vr_melee_room_weapon, "-1", CVAR_ARCHIVE | QVR_OWN)          // ... and the melee weapon it holds (an armed monster's "weapon" code; -1 its fists; made one that enemy may hold)
+QVR_CVAR(vr_melee_room_random_enemy, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1: a random enemy each time
+QVR_CVAR(vr_melee_room_random_weapon, "0", CVAR_ARCHIVE | QVR_OWN)    // ... 1: a random melee weapon of those that enemy may hold (its fists one of them)
 QVR_CVAR(vr_parry_push_enemy, "0.55", CVAR_ARCHIVE | QVR_RULE)      // how far a parry pushes the attacker back
 QVR_CVAR(vr_parry_push_player, "0.8", CVAR_ARCHIVE | QVR_RULE)        // and you
 QVR_CVAR(vr_enemy_shove, "1", CVAR_ARCHIVE | QVR_RULE)              // grunts, enforcers and vores shove you away when you stand too close (QC vr_enemyshove.qc)
