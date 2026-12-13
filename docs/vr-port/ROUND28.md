@@ -8452,3 +8452,45 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
+
+## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
+
+Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
+
+- **ao_seat_test 41/2** ("seat N's copy stands on his own floor: lowest shape -0.9, his floor 16.0"). The other seat's
+  body is drawn right, and its shading shapes are where the body is. The test places its players with `setpos`, which
+  turns noclip on and leaves a player hanging where it put him; its spots (480 48 40 and 480 112 40 on e1m1) are 16
+  units over the map's floor there (z 0: a player standing rests at 24). The check took "his floor" to be his box's
+  bottom (origin - 24 = 16). Measured on the spot: box floor 16.00, the ground under the middle and both feet 0.03; the
+  copy's head 64.9, pelvis 31.1, knees 17.9, ankles 5.6 (soles 3.2); calibration received (flat height 1.55 m, world
+  scale 1.2). So the copy squats and reaches for the real floor under a hanging box: its lowest shape (a foot's) at
+  -0.9 is at the real floor, 17 under the box's bottom, not under any floor. Pictures from the other seat:
+  `review/seatfails/copy_hanging_16_over_floor.png` (as the test had them) and `copy_on_floor.png`.
+  - **Since when (bisected):** 9caf94c0c4 (terrainik, 2026-12-07: the feet's ground rays and the pelvis drop) fails
+    41/2 ("lowest -0.3"); its parent 9b51d4e600 passes 43/0 (the legs then hung to the box's bottom: 16.0 / 12.6). The
+    test (aoseat2, 12-02) is older.
+  - **Fix (the test):** after each setpos, `seat N noclip 0`, and every step waits until each seat's player walks and
+    is on the ground (the server's movetype and FL_ONGROUND) for its draws. The check itself is unchanged and now
+    means what it says: "lowest at -3.8, his floor 0.1". 43/0, desk 33/0.
+  - Not changed, for the author: a player flying in noclip within 40 units over a floor is posed as standing on it
+    (the gait's geometry grounding): the body squats to reach it and the flat camera rides down with it (camera 11 over
+    the origin where a standing one is 24.9 over it). Only in noclip.
+- **seat_mixed_test 109/1** ("his own output: his own sound in his output -31 dB, not the headset's -38 dB"). No leak
+  either way and no loudness change: the test measured the step before. It fails only on a fast run (the author's game
+  not running) or in real time; with his game running (an idle-priority run) it passed 110/0 unchanged, the headset's
+  output at -59 to -61 dB. `-RealTime` reproduces it: -37.2 dB.
+  - The test never stopped a test sound before starting the next: the shared step's sound (rightly in the one output,
+    the headset's) played on through the switch to his own output, was stopped in the frame the next sound started,
+    and the 0.3 s measurement began at once. The mix runs on the wall clock (and on its own thread), the game's frames
+    do not, so how much of the last sound and its reverb the next window took in went by the run's pace. Which share
+    was mix already under way and which the reverb was not separated (reverb off, slow run: -68.6 dB against -61.0).
+  - **Fix (the test):** each sound is stopped as soon as it is measured, and the next starts only when both outputs
+    are under -60 dB over 0.1 s of mix (a FAIL after 10 s of mix; the step's frame count is held meanwhile). In real
+    time the same check now reads: his output -31.2 dB, the headset's -117.8 dB. Fixed frames: -31.2 / -200.0.
+  - The first sound step read high for the same reason (the game's own sounds ringing out after `S_StopAllSounds`):
+    "shared: his own sound in the one output" was -25 to -29 dB and is -43.4 dB once the outputs are quiet first.
+  - Since when: not bisected. 110/0 was last noted in ROUND26 (archived 12-07); the mix moved to its own thread on 12-12
+    (mixstall s3/s4), which is the likely change of pace, unproven.
+- **`vr_v1116_test 1`** (watercrash's chainsaw test) set god mode on the player and left it on. It now remembers the
+  flag at its first case and puts it back at its end and at its time-out. Checked both ways (`god` after the verdict:
+  "godmode ON" when it began off, "godmode OFF" when it began on); `sndloops_test.sh <tree> saw` 10/0.
