@@ -8972,3 +8972,16 @@ the weapon tip's step changes by 43 units: as a new act begins the weapon turns 
 35 units off one plane at the worst, the same before and after this change (it stands while it swings).
 
 **m2 (swings that bend between keys): not started in this pass.** The design of the section above stands.
+
+**m1's tests for shipping** (commit d5c26cc991, before the last merge; low-impact runs, his game was running): agrunt
+all 247 cases: 239 pass; the known 71, 78, 84, 276 fail; 54 and 258 failed in the batch and pass alone; 264 (ragspring)
+fails as on origin/next (the note above, "fail the same way on origin/next 3ac0833445"); 67 (grabtable: 141 of 164
+weapons taken, wants 90 of 100) fails, also with every switchable change of this branch off (`vr_armjitter_old 31`: 130
+of 160), not compared on origin/next. agrunt 280 (corpsegrip) 4/0. agarmor 1 passes, 5 fails (known). rigstudio_aim,
+_align, _offmodes, _posekeys, _subjects, _typing pass; empty_melee, melee_phase, parryinterrupt, animsmooth, arena_1,
+limb_wear, selfchecks pass. meleetell 4/0 (153 + 7 + 7 + 99), vrmelee 30/0, armjitter 4/0 (again after merging
+origin/next d10fca559d). Multiplayer: mp_meleearcs 9/0, mp_held 15/0, mp_armed 19/0; mp_melee 29/1 ("B's sword on A:
+the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry and a swing at 30 ms jitter: "damage
+None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
+on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
+the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
