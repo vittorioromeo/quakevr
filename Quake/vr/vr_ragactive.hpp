@@ -515,8 +515,13 @@ struct Stagger
     bool                    heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
     bool                    yanked{false};    // held: a leg yanked off its feet: it goes over
     float                   pinFree{-1.f};    // its pin's force before a hold eased it (body weights; < 0 not eased)
-    float                   pace{1.f};        // its StaggerInfo's (an elite's): its settle time divided by it too
-    bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
+    // (foeshove s0) Held, how much firmer than a grunt it stands (1: as one; a heavy group's more, ragdollLimbHeld):
+    // its pin that much stiffer against the hand, a lifted foot that much longer before it has lost its footing, and
+    // from staggerFirmFeet on the foot of a held leg stays planted.
+    float heldFirm{1.f};
+    float pinHertzFree{-1.f}; // its pin's rate before a hold stiffened it (Hz; < 0 not stiffened)
+    float pace{1.f};          // its StaggerInfo's (an elite's): its settle time divided by it too
+    bool  ledge{false};       // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
     // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).

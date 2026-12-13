@@ -761,16 +761,20 @@ void S_StopSound (int entnum, int entchannel)
 	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	int	i;
 
-	for (i = 0; i < MAX_DYNAMIC_CHANNELS; i++)
+	// QVR BEGIN: every dynamic channel, each match (doorloop). It read 0 .. MAX_DYNAMIC_CHANNELS-1: the ambient
+	// channels, and never the last NUM_AMBIENTS dynamic ones, so a loop that had landed on one of those (the channels
+	// are taken least recently used first: any, after a fight) played on for ever after its stop (a door blown off
+	// while it moved).
+	for (i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
 	{
 		if (snd_channels[i].entnum == entnum
 			&& snd_channels[i].entchannel == entchannel)
 		{
 			snd_channels[i].end = 0;
-			snd_channels[i].sfx = NULL;
-			return;
+			snd_channels[i].sfx = NULL; // QVR: and no return: each match
 		}
 	}
+	// QVR END
 }
 
 void S_StopAllSounds (qboolean clear)

@@ -889,6 +889,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_embed),
         row(opt::vr_debug_axestick),
         row(opt::vr_climb_debug),
+        row(opt::vr_climb_debug_drawn),
         row(opt::vr_debug_hands),
         row(opt::vr_swim_debug),
         row(opt::vr_prone_crawl_debug),
@@ -3195,7 +3196,7 @@ za::Vector<Item> pageDebugTools()
         command("Laser Fingertip Test", "vr_laser_finger_test")
             .help("vr_laser_finger_test (headset, hands drawn): each laser leaves its index fingertip as if fully extended; the triggers squeezed, the finger curls and the origin stays put. Prints \"laser_finger_test: N passed, M failed\"."),
         command("Update Highlights Test", "vr_menu_highlights_test")
-            .help("vr_menu_highlights_test: the main menu's Update highlights panel: its place, the keyboard, a gamepad, the mouse or the laser on it, its X, each card's test scene started (asked first over a game in progress). Starts test maps. Prints \"highlights: N passed, M failed\"."),
+            .help("vr_menu_highlights_test: the main menu's Update highlights panel: its place, the keyboard, a gamepad, the mouse or the laser on it, its X, the list and the FULL PATCH NOTES button under the cards (its address printed, no browser opened; left out in turn with less room), each card's test scene started (asked first over a game in progress). Starts test maps. Prints \"highlights: N passed, M failed\"."),
         command("Show Update Highlights Again", "vr_update_highlights show")
             .help("vr_update_highlights show: the main menu's Update highlights panel back after its X closed it (else it comes back when the game starts again)."),
         command("Menu Layout Test", "vr_menu_layout_test")

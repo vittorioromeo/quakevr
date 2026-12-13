@@ -1132,7 +1132,8 @@ void                    markSlotActive(int num); // slot `num` given a body (its
 // The next slot after `from` that the slot loops visit (World::slotsActive), in edict order; 0 none.
 [[nodiscard]] int nextActiveSlot(int from);
 
-void dropGrabsOf(int num); // (below: "Ragdolls")
+int  dropGrabsOf(int num);           // (below: "Ragdolls")
+void releaseHandSlots(edict_t* ent); // (vr_box3d_knockdown.cpp: the players' hand slots holding `ent` emptied)
 // Whether the ragdoll of `ent` bleeds from its limbs flung fast (ragdoll::publish's `bleeds`): a corpse's always, a live
 // one's (knocked down, staggering, getting up) only for blood drawn since its ragdoll was made at `since` (server time),
 // or just before (bledGrace: a hit that came with the shove): QC .vr_bled_at, a wound that bled, never a shove's. A
@@ -1769,7 +1770,7 @@ void                         blastRagdoll(RagdollBodies& r, const glm::vec3& at,
 [[nodiscard]] b3BodyId       ragdollPartNear(int num, const glm::vec3& at);
 bool                         cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
 bool                         cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch);
-void                         dropGrabsOf(int num);
+int                          dropGrabsOf(int num); // the hands' grabs on ragdoll `num` ended; how many
 [[nodiscard]] RagdollBodies* ragdollOf(int num);
 // The worn backpack (vr_box3d_wornpack.cpp): made on its chest part as the ragdoll is (createRagdoll, after its parts);
 // how far `at` (units) is from it (-1: none on).
