@@ -154,6 +154,12 @@ struct Placed
     // (rigsolve4: Targets::trials, each other hotspot tried from the arm as it stands: would the hand take it anew,
     // `trialTake`: within its reach once slid back `trialSlid` units along the gun, its wrist within its limit; and the
     // arm's solve there: its wrist brought in `trialReach` units, the hand turned back `trialWrist` degrees)
+    int   trials{0};
+    int   trialNth[maxTrials]{0, 0, 0};
+    bool  trialTake[maxTrials]{false, false, false};
+    float trialSlid[maxTrials]{0.f, 0.f, 0.f};
+    float trialReach[maxTrials]{0.f, 0.f, 0.f};
+    float trialWrist[maxTrials]{0.f, 0.f, 0.f};
     float pushed[2]{0.f, 0.f};
     float easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
     float wrist[2]{0.f, 0.f};
