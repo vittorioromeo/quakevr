@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|arms|pvp|hold|through ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -51,7 +51,7 @@ FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
 BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim arms pvp hold}; do
+for mode in ${@:-vr flat save aim arms pvp hold through}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -108,6 +108,22 @@ for mode in ${@:-vr flat save aim arms pvp hold}; do
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
 		grep -a -E "^drill_hold: [a-z]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-200
 		names="face hold"
+		;;
+	through)
+		# drilldecal s0 (the mock headset): the bit put on a line from the eye and bored on along it, its tip pressed 10
+		# units in (the whole bit: the hold lets a hand push it that far before the wall gives), 22 (flat play's share of
+		# the drill let in) or on the face: through
+		# a thick wall, a corner, the ceiling and the floor of e1m1's start, then in the destruction yard a thin wall, a
+		# corner, the roof and the ground. No closed pocket, no gap, the spheres a radius apart (as many a metre as
+		# before the hold), each as wide as the bore's radius, none refused.
+		TH() { echo "$T through start $1 $2;vr_waitprint 900 \"drill_through: the line\";wait40;$T through check $3"; }
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait30"
+		S="$S;$(TH thick 10 5);$(TH corner 22 2);$(TH ceiling 0 1);$(TH floor 22 4);-attack;wait20"
+		S="$S;map vrdestruct;wait15;$GIVE;+attack;wait30"
+		S="$S;$(TH thin 10 1);$(TH corner 0 1);$(TH ceiling 22 1);$(TH floor 10 4);-attack;wait20;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT|vr_waitprint" -Timeout 600 >"$LOG" 2>&1
+		grep -a -E "^drill_through: [a-z0-9]|vr_waitprint: timed" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-260
+		names="through"
 		;;
 	pvp)
 		# drillburn s1 (-flatscreenmode, splitscreen co-op, e1m1): a second seat joins; stood on the bit, the drill's

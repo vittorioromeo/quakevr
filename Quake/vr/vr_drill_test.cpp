@@ -19,6 +19,8 @@
 //   lying    a lying drill (weapon_drill) is named "Drill"
 //   spin     (drillfeel) the spiral bit turning as drawn: `spin reset`, `run`, `bore` (slowed by the wall), `rest`
 //   arms     (drillfeel) flat play's arms as drawn: how far stretched, the hands on their wrists
+//   through  (drilldecal s0) bored on through a thick wall, a thin one, a corner, the floor, the ceiling: no pocket,
+//            no gap, the spheres a radius apart
 
 #include "q_types.h"
 #include <string.h>
@@ -104,6 +106,9 @@ struct DrillTestState
     float     drawnOver{0.f}; // ... the most of its axis in solid (40 model units back to the tip: a graze on the side)
     Stats     foeStats;       // the grinds' counts then
     Stats     holdStats;      // hold: the counts at its reset
+    glm::vec3 throughFrom{0.f}, throughDir{0.f}; // through: the line (the eye, its way)
+    bool      throughDeep{false};                // ... into a thick wall (four spheres in, the wall whole round)
+    int       throughRefused{0};                 // ... the refused spheres at its start
 };
 DrillTestState dts; // seat-shared: the test's state (one local game)
 
@@ -636,6 +641,237 @@ void pvp(testkit::Tally& t, const char* name, edict_t* p, const bool kill)
     {
         other->v.flags = static_cast<float>(flagsWas[1]);
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// drilldecal s0: boring on through what a line from the player's eye meets -- a thick wall, a thin one, a corner, the
+// floor, the ceiling. `through start <kind> [push]`: the line found (walls: the nearest such with room behind it over
+// a fan of level rays; thick: 40 units or more)
+// and the bit put on it (drill::Stats::lineOn), its tip pressed `push` units in; `through check <spheres>` once the
+// drill said "the line's end": no closed pocket (every sphere's centre open, the line clear from the eye into the
+// last), no gap (every ray from the hole stops on something drawn), the spheres a radius apart (as many a metre as a
+// bit pushed in at a hand's pace made before the hold), each as wide as vr_drill_bore_radius.
+struct ThroughHit
+{
+    bool      ok{false};
+    glm::vec3 at{0.f}, n{0.f};
+    float     dist{0.f};
+    float     thick{0.f}; // solid along the line past `at` (128: that or more)
+};
+
+[[nodiscard]] bool solidAt(const glm::vec3& v)
+{
+    vec3_t q{v.x, v.y, v.z};
+    return SV_PointContents(q) == CONTENTS_SOLID;
+}
+
+[[nodiscard]] ThroughHit throughRay(edict_t* p, const glm::vec3& o, const glm::vec3& d)
+{
+    ThroughHit    h;
+    const trace_t tr = worldtrace::serverLine(o, o + d * 1024.f, p, MOVE_NOMONSTERS);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f || (tr.ent && tr.ent != qcvm->edicts))
+    {
+        return h;
+    }
+    h.at = geom::vec(tr.endpos);
+    h.n  = geom::vec(tr.plane.normal);
+    char tex[16];
+    if (!geomod::textureAt(glm::dvec3{h.at}, glm::dvec3{h.n}, tex) || !q_strncasecmp(tex, "sky", 3))
+    {
+        return h;
+    }
+    h.ok    = true;
+    h.dist  = glm::distance(o, h.at);
+    h.thick = 128.f;
+    for (float k = 2.f; k < 128.f; k += 2.f)
+    {
+        if (!solidAt(h.at + d * k))
+        {
+            h.thick = k;
+            break;
+        }
+    }
+    return h;
+}
+
+void throughStart(testkit::Tally& t, const char* name, edict_t* p, const char* kind, const float push)
+{
+    const glm::vec3 o = geom::vec(p->v.origin) + geom::vec(p->v.view_ofs);
+    const float     r = za::max(1.f, vr_drill_bore_radius.value);
+    glm::vec3       d{0.f, 0.f, -1.f};
+    ThroughHit      best;
+    if (!strcmp(kind, "floor") || !strcmp(kind, "ceiling"))
+    {
+        d.z  = kind[0] == 'f' ? -1.f : 1.f;
+        best = throughRay(p, o, d);
+    }
+    else
+    {
+        const bool thick = !strcmp(kind, "thick"), thin = !strcmp(kind, "thin"), corner = !strcmp(kind, "corner");
+        ThroughHit prev;
+        for (int i = 0; i <= 720; i++) // (half degrees)
+        {
+            const float      a = glm::radians(static_cast<float>(i) * 0.5f);
+            const glm::vec3  dir{glm::cos(a), glm::sin(a), 0.f};
+            const ThroughHit h = throughRay(p, o, dir);
+            if (h.ok && (!best.ok || h.dist < best.dist))
+            {
+                const float on = -glm::dot(h.n, dir);
+                // (walls with room behind them: the map's outer shell is bedrock past its 16 units, which never gives)
+                if ((thick && h.thick >= 40.f && h.thick < 128.f && on > 0.94f) ||
+                    (thin && h.thick > 2.f && h.thick <= 24.f && on > 0.9f))
+                {
+                    best = h;
+                    d    = dir;
+                }
+                else if (corner && prev.ok && h.thick < 128.f && prev.thick < 128.f && glm::dot(h.n, prev.n) < 0.3f &&
+                         glm::distance(h.at, prev.at) < 6.f)
+                {
+                    // (two faces meeting between this ray and the last: the line at their edge)
+                    const glm::vec3  edge = glm::normalize((h.at + prev.at) * 0.5f - o);
+                    const ThroughHit e    = throughRay(p, o, edge);
+                    if (e.ok)
+                    {
+                        best = e;
+                        d    = edge;
+                    }
+                }
+            }
+            prev = h;
+        }
+    }
+    Stats& s = stats();
+    s.lineOn = false;
+    if (!t.check(best.ok, name, "a place of that kind in sight"))
+    {
+        return;
+    }
+    dts.throughFrom    = o;
+    dts.throughDir     = d;
+    dts.throughDeep    = best.thick >= 3.5f * r;
+    dts.throughRefused = s.refused;
+    s.centreCount      = 0;
+    s.lineDone         = false;
+    for (int k = 0; k < 3; k++)
+    {
+        s.lineFrom[k] = o[k];
+        s.lineDir[k]  = d[k];
+    }
+    s.linePush = push;
+    // (the line's end: the wall's far side; with no room behind within 128 units, the ground: four spheres in)
+    s.lineMost = best.dist + (best.thick < 128.f ? best.thick : r * 3.5f) + 1.f;
+    s.lineOn   = true;
+    Con_Printf(
+        "drill_through: start %s: the eye %.0f %.0f %.0f, the line %.2f %.2f %.2f meets it %.1f on (normal %.2f "
+        "%.2f %.2f), %s%.0f thick; pushed %.0f in\n",
+        kind,
+        o.x,
+        o.y,
+        o.z,
+        d.x,
+        d.y,
+        d.z,
+        best.dist,
+        best.n.x,
+        best.n.y,
+        best.n.z,
+        best.thick >= 128.f ? "over " : "",
+        best.thick,
+        push);
+}
+
+void throughCheck(testkit::Tally& t, const char* name, edict_t* p, const int want)
+{
+    Stats& s          = stats();
+    s.lineOn          = false;
+    const float     r = za::max(1.f, vr_drill_bore_radius.value);
+    const int       n = s.centreCount;
+    const glm::vec3 o = dts.throughFrom, d = dts.throughDir;
+    const auto      centre = [&](int i) { return geom::vec(s.centres[i]); };
+    t.check(s.lineDone, name, "bored on to the line's end");
+    t.check(n >= want, name, "as many spheres as the wall takes");
+    t.check(s.refused == dts.throughRefused, name, "no sphere refused");
+    if (n < 1)
+    {
+        return;
+    }
+    // The spheres a radius apart; as many a metre as before.
+    float low = 1e9f, high = 0.f, off = 0.f;
+    for (int i = 0; i < n; i++)
+    {
+        const glm::vec3 c = centre(i) - o;
+        off               = za::max(off, glm::length(c - d * glm::dot(c, d)));
+        if (i > 0)
+        {
+            const float gap = glm::distance(centre(i), centre(i - 1));
+            low             = za::min(low, gap);
+            high            = za::max(high, gap);
+        }
+    }
+    const float before = units::metresToUnits() / r;
+    const float now = n > 1 ? static_cast<float>(n - 1) / glm::distance(centre(0), centre(n - 1)) * units::metresToUnits()
+                            : before;
+    t.check(off < 0.5f, name, "every sphere's centre on the bit's line");
+    if (n > 1)
+    {
+        t.check(low > r - 3.f && high < r + 3.f, name, "the spheres a radius apart");
+        t.check(za::abs(now - before) < before * 0.1f, name, "as many spheres a metre as before");
+    }
+    // No closed pocket: each centre open, the line clear from the eye to half a radius past the last one.
+    int closed = 0;
+    for (int i = 0; i < n; i++)
+    {
+        closed += solidAt(centre(i) + d * 1.f) ? 1 : 0;
+    }
+    const trace_t way = worldtrace::serverLine(o, centre(n - 1) + d * (r * 0.5f), p, MOVE_NOMONSTERS);
+    t.check(closed == 0, name, "every sphere's centre open");
+    t.check(!way.startsolid && way.fraction >= 1.f, name, "the bit's line clear from the eye into the last sphere (no pocket)");
+    // The size: 0.75 of the radius off the line everywhere open; in a thick wall 1.4 radii off it still solid.
+    const glm::vec3 u = glm::normalize(
+        glm::cross(d, za::abs(d.z) > 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 0.f, 1.f}));
+    const glm::vec3 v      = glm::cross(d, u);
+    int             narrow = 0, wide = 0;
+    for (int i = 0; i < n; i++)
+    {
+        for (const glm::vec3 side : {u, -u, v, -v})
+        {
+            narrow += solidAt(centre(i) + d * (r * 0.3f) + side * (r * 0.75f)) ? 1 : 0;
+            wide += dts.throughDeep && !solidAt(centre(i) + d * (r * 0.3f) + side * (r * 1.4f)) ? 1 : 0;
+        }
+    }
+    t.check(narrow == 0, name, "each sphere as wide as the bore's radius");
+    // (`wide`: said only -- what is 1.4 radii off the line is the map's: a ceiling's recess, a floor's step)
+    // No gap: what a ray from the hole meets is drawn.
+    int        rays = 0;
+    glm::dvec3 gapAt{0.0};
+    const int  gaps = geomod::craterGaps(glm::dvec3{centre(0) + d * 2.f},
+                                         glm::dvec3{centre(n - 1) + d * (r * 0.5f)},
+                                         p,
+                                         96.0,
+                                         rays,
+                                         gapAt);
+    if (gaps > 0)
+    {
+        Con_Printf("drill_through: the first gap at %.1f %.1f %.1f\n", gapAt.x, gapAt.y, gapAt.z);
+    }
+    t.check(rays > 100 && gaps == 0, name, "every ray from the hole stops on something drawn (no gap)");
+    Con_Printf(
+        "drill_through: %d spheres, %d refused, %.1f..%.1f apart (radius %.0f), %.2f a metre (before %.2f), %.2f off "
+        "the line; %d closed, the line %s; %d narrow, %d wide; %d gaps of %d rays\n",
+        n,
+        s.refused - dts.throughRefused,
+        n > 1 ? low : 0.f,
+        high,
+        r,
+        now,
+        before,
+        off,
+        closed,
+        !way.startsolid && way.fraction >= 1.f ? "clear" : "blocked",
+        narrow,
+        wide,
+        gaps,
+        rays);
 }
 
 QVR_DEBUG_CMD void test_f()
@@ -1386,6 +1622,22 @@ QVR_DEBUG_CMD void test_f()
             // (the client's strain starts a frame or two after the server's hold: 0.88 at dirt's 0.3 s)
             t.check(f.peakStrain > 0.8f, name, "the strain near full before it gave");
             t.check(f.gainLow < 0.6f && f.gainHigh > 1.2f, name, "the effects built from few to many");
+        }
+    }
+    else if (!strcmp(phase, "through"))
+    {
+        const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        if (!strcmp(arg, "start"))
+        {
+            throughStart(t,
+                         name,
+                         p,
+                         Cmd_Argc() > 3 ? Cmd_Argv(3) : "thick",
+                         Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f);
+        }
+        else
+        {
+            throughCheck(t, name, p, Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 1);
         }
     }
     else if (!strcmp(phase, "pvp"))

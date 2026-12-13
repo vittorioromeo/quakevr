@@ -553,7 +553,8 @@ int grind(const Grinder& g, bool grinding, float dt)
     trace_t     tr    = worldtrace::world(root, tip + b.dir * reach);
     float       depth = 0.f; // the tip past the face it met
     // (drillflat: flat play's housing let into the wall behind the bit, drill::bitFree: the face from the grip's end.)
-    if (const glm::vec3 rear = view::modelPoint(*g.ve, modelBitRear); tr.startsolid && !tr.allsolid)
+    // (drilldecal s0: and a thin wall the bit's back has passed right through, as the server: vr_drill.cpp grind.)
+    if (const glm::vec3 rear = view::modelPoint(*g.ve, modelBitRear); (tr.startsolid && !tr.allsolid) || tr.fraction >= 1.f)
     {
         const trace_t far = worldtrace::world(rear, tip + b.dir * reach);
         if (!far.startsolid && far.fraction < 1.f)

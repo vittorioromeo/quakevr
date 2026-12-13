@@ -63,6 +63,15 @@ struct Stats
     int   holdLost{0};     // ... times a spot's progress was lost (the bit moved off it)
     int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
     int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
+    // drilldecal s0 (vr_drill_test through): the spheres' centres since the counts were last cleared (the first ones),
+    // and the test's line: the local player's main bit taken as lying on it from `lineFrom` along `lineDir`, its tip
+    // pressed `linePush` units into what the line meets, while that is nearer than `lineMost`; past it: `lineDone`.
+    static constexpr int maxCentres = 12;
+    int                  centreCount{0};
+    float                centres[maxCentres][3]{};
+    bool                 lineOn{false}, lineDone{false};
+    float                lineFrom[3]{}, lineDir[3]{};
+    float                linePush{0.f}, lineMost{0.f};
     // drillflat (vr_drill_test flataim): flat play's client frames with your drill held and
     // the crosshair's point where it was for half a second (the aim eases onto a new one), how far that point stood
     // off the drawn bit's line in them (units: their mean, the running drill shakes about its pose; flatOff the

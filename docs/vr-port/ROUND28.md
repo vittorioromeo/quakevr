@@ -7380,3 +7380,43 @@ changelevel, and all but one dead on arrival.
   far end, stepped out before the row and looks back at the other three).
 - **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
   left, the fourth before the start (the places two right and two left are over the water).
+
+## drilldecal: the bored spheres a radius apart again, thin walls give in flat play; the suites drillburn left (branch agent/drilldecal, 2026-12-13)
+
+Follows "drillburn" (above); his words there: "it should make the same amount of holes with the same size".
+
+- **s0, drillburn cleared for shipping.** The suites its worker did not run, on drillburn's commit merged with origin/next
+  (fda1ee169c): geomod_test 12/2 (origin/next's two), geomodx 26/0, geomodsave 37/0, geomodphys 25/0, geomoddoors 23/0,
+  geomodprotect 6/0, geomodledge 5/0, geomodvoid 9/0, geomodwater 14/0, geomodents 7/0, geomodtrace 2/0, vrdestruct
+  28/0, carveislands 7/0, mp_geomod 40/0, mp_geomodjoin 21/0, flat vr_burnfx_test 20/0; the seat suites: bind 14/0,
+  blood 18/0, gesture 24/0 and 10/0, local 206/0, look 19/0, maps 225/0, menu 52/0, menupad 14/0, mixed 110/0, opts 45/0,
+  padlabels 4/0, play 63/0, render 371/0, split21 6/0, view 28/0, seatviews 207/0, agarms_seat 4/0; seat_sync 54/6 and
+  ao_seat 41/2 are origin/next's (spawnspread's and this file's line "ao_seat_test's 2 failures": the same cases).
+- **Boring on, checked by a test, found two faults of the hold; both fixed.**
+  - *A third fewer holes a metre.* drillburn put the sphere up to half its radius past the wall's face, as far as the
+    tip was pushed in. A hand pushes the bit its whole length (10.6 units; flat play 22) into the wall while the hold's
+    time runs, so every sphere sat 9 units in: 28 units apart for the radius' 18, 1.11 a metre for 1.75, the necks
+    between them narrower (measured: `vr_drill_test through` on that code). The sphere's centre is now the place on the
+    face the bit's line meets (vr_drill.cpp `grind`): its bottom a radius on, the next sphere there, whatever the push;
+    as a bit pushed in at a hand's pace bored before the hold. 18.1 to 20.5 apart (a hole's bottom is ragged), 1.6 to
+    1.73 a metre.
+  - *A thin wall never gave in flat play.* The bit's line was traced from the bit's back; flat play lets the drill 22
+    units into a wall (`vr_drill_flat_penetrate`), so through a wall thinner than 11 the bit's back came out the far
+    side, the line met nothing, the hold was lost every frame: no hole (the yard's shelter roof, 8 thick). Before the
+    hold the wall gave at first touch, so it never came to that. The line now falls back to the hand's when the bit's
+    back meets nothing (the server's `grind`, and the drawn bit's in vr_drillfx.cpp, which builds the strain).
+- **The test:** `drill_test.sh <agent> through` (`vr_drill_test through start <thick|thin|corner|floor|ceiling> <push>`,
+  `through check <spheres>`): the bit is put on a line from the eye (`drill::Stats::lineOn`: the real trigger, hold and
+  carve; only the hand's place is the test's), its tip pressed 0, 10 or 22 units in, and bored on to the line's end:
+  e1m1's start, a wall 102 thick along the line with a room behind, bored right through (6 spheres), a corner of a
+  wall 38 thick (2), the ceiling (4) and the floor (4), each four spheres in; the
+  destruction yard: the shelter's plank wall 14 thick (1), its corner (1), its roof 8 thick pushed 22 in (1), the ground
+  (4). Each: none refused; every sphere's centre on the line and open; the line clear from the eye into the last sphere
+  (no closed pocket); 0.75 of the radius off the line open at every sphere (the size); the spheres 15 to 21 apart and
+  within a tenth of 1.75 a metre; and no ray of 128 from each of five points down the hole stops within 96 units on
+  something undrawn (no gap: `geomod::craterGaps`, the geomod self-test's backing check; the yard's own cliffs have
+  undrawn slivers far off, not counted). 16 verdicts, all pass.
+  - An outer wall is bedrock past its 16 units: the bit bores the 16 and then grinds for ever on the bedrock, a sphere
+    "queued" there once that cuts nothing (as before the hold). The test's walls are ones with room behind them.
+- **Tests after the two fixes:** drill_test 55/0 (vr, flat, save, aim, arms, pvp, hold, through), mp_drill 12/0,
+  geomod_test 12/2, seat_gesture 24/0 and 10/0, vrdestruct 28/0, relcheck passed.
