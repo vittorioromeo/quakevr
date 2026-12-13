@@ -11547,3 +11547,77 @@ an active class: the hand had the old standing hold.
   show less than the side ones; the first 0.2 s show little, as the grunt's tell (foeshove6); the pull barely moves
   it (the "pulled" picture is nearly the "held" one: that is its weight). Not seen in a headset.
 - **vr_ragdoll_list** prints a ragdoll's `drive:` (none, or the active mode): what the test reads.
+## small1213c: the knight that walked off under notarget, and the blows "lost" between two players (branch agent/small1213c, 2026-12-13)
+
+Follows "small1213b" above. One commit each.
+
+1. **mp foehold, "B's grip on a knight's belly is a limb grab on the server": the test's fault, twice; the game holds
+   notarget.** With `vr_stealth_debug 1` on the host (12 knights, 2 grips lost):
+   - **Why Alert:** in the scan tick it is spawned in (0.2-0.3 s) the knight sees the grunt the test has just killed 70
+     units before it ("alert (kind 15, power 0.80) at -222 -157 11": STL_A_BODY, `VR_Stealth_LookAbout`), 5 of 12, or
+     hears what the corpse lets fall ("kind 2, power 1.14-1.28": a prop's thud, `VR_Stealth_PropNoise`), 2 of 12 (one
+     had both), turns and walks there: 13-18 units by the grip, B in its way ("walk over: 63 to go"). The earlier try
+     with `vr_stealth_noise 0` alone left the body.
+   - **Does stealth ignore notarget: no.** Every path that notices a player asks it: the sight meter (`FindTarget`),
+     a touch and a grab (`VR_Stealth_Spot`), his own steps, blows and shots (`VR_Stealth_Noise`), his lamp's beam, an
+     ally seen fighting him, an ambusher's ear. A body or a dropped thing is not a player: the monster goes to look and
+     comes back. A lost run without a blow shows it whole: Alert, walk, "idle again" 5 s on, no enemy, health 75.
+   - **Why Hostile to B:** B's own hand struck it. The test put the hand on the belly in one frame; where the enemy
+     stood in its way the server read a blow ("melee event: slap, hand 1, slap (hook) with the open hand, 16.3 m/s,
+     monster_knight", then "hostile" in the same tick), 2 knights of 7: once on a knight that had walked under the hand
+     (a lost grip: `knight_run`, enemy player 2, as small1213b read in 3 of 6), once on one standing where it was put
+     (taken, but in pain and at 0.37 of its balance: "leaning 14 (it catches itself under 14): it goes over", the
+     failure seen once in 12 before). A struck monster turns on who struck it whatever his notarget says: `T_Damage`,
+     Quake's rule.
+   - **Fixed in the test** (`foehold`, `foehold_take`): the host has `vr_stealth_corpses 0; vr_stealth_noise 0` (the
+     knight stays where it stands) and `vr_stealth_debug 1`; B's hand is put 12 units short of the belly on his side
+     and glides the rest in 0.3 s (1 m/s: a reach; the whole way glided in 0.2 s, 4.4 m/s, was a slap in 3 of 5); a
+     lost grip's notes list the stealth's lines and B's blows. The slip's line (`limbRelease`) gives the lean and its
+     limit to two decimals and both tests (`foehold`, raggrab_test `slip`) compare those: whole degrees could not tell
+     14.4 from 14.0. No check changed.
+   - Runs: 20 of 20 at 14 passed, 0 failed (0 alerts, 0 blows on the host in all; the PC busy with other workers'
+     builds, not the load small1213b lost 14 of 28 under); before: 14/0, 14/0, 13/1, 14/0 and, waiting 1.4 s instead of
+     0.6, 11/1, 14/0, 14/0. raggrab_test `slip`, `slipfar`: 2 passed, 0 failed.
+   - **For him to decide:** whether monsters should also leave bodies and dropped things alone while every player has
+     notarget on (a mapper flying about). Left as it is: it changes what the cheat means and no player is targeted.
+2. **mp melee/blade, blows lost between two players: the mock's timing (a starved game), not a blow lost by the game;
+   one line not explained.** Read from the lost runs' logs, then made on purpose.
+   - **"the swing lands on him empty-handed: damage None"** (foeshove_mp posebake melee 14): the attacker's game ran
+     11 frames of 63-351 ms on end through the swing (3 to 8 frames a second). The server heard the blow ("melee
+     swish: blow, 1.37 of its landing speed") and made no contact. New test aid `vr_mock_stall <seconds> <ms> ...`
+     (vr_backend_mock.cpp: the game sleeps so many ms in each frame once a played motion is that far in) and
+     `MP_SWING_STALL` in mp_test.py's `swing`: the lost run's frames replayed in every swing of `blade`
+     ("0.40 253 132 183 141 351 225 63 106 110 218 123") lose 5 swings of 9 ("damage None", no dirparry line) and the
+     others read "damage 2.75", strength 4.58: the very numbers of "B's swing at 30 ms jitter lands as without"
+     failing in posebake melee 4. The server's trace (`MP_SWING_TRACE`): six poses for the whole swing, 25 cm and 29
+     degrees apart; the blade touches the other at three of them moving along him ("along -0.14, 0.04, 0.22"; the
+     swing that lands: 0.37) and stands still between them ("grip 0.0 far 0.0": no new pose in those ticks). Held up
+     67 and 101 ms in mid-swing ("0.45 67 101"): 7 swings of 7 land, 21 passed, 0 failed. A real game at 3 to 8
+     frames a second loses the blow too ("pvphits" above, "Left as it is").
+   - **"his sword stays with his hand through the swing"** (docroll blade 5 and foeshove_clear read: both "0.3 cm, 0
+     deg off"; posebake melee 21 and docroll melee 22, the same check, not read): "weight: main put back in the hand
+     (the hand jumped; 0.3 cm, 0 deg off; the hand 112.34 m/s)": a sword at rest in a hand at 112 m/s, right after "a
+     frame of 213 ms", the play already begun. It is the ready pose's own jump: the
+     test puts the hand back at the swing's start with the sword in it (from where the swing before was stopped), a
+     real jump and rightly put back, 0.4 s before the blow; held up, the attacker's game ran the pose, the log's
+     switch and the play in one frame (B.inbox: the three in a row), so the line fell inside the swing's window. Read
+     from the logs; not made on purpose.
+   - **Fixed in the test** (`swing`, `swing_once`): the weight log goes on only once the attacker's game has run the
+     ready pose (it answers an echo sent after it); a swing with a frame over `SWING_STARVED_MS` (120) in it is played
+     again, at most `SWING_TRIES` (3) in all, whatever it dealt, the last one standing, each replay noted. No check
+     changed. Proof the replay hides nothing: every swing's first play starved (`MP_SWING_STALL_FIRST`): 7 played
+     again, 21 passed, 0 failed; every play starved: 16 played again, 15 passed, 7 failed.
+   - **Not explained: "his crowbar held level along its way does not parry it: guard None; dirparry None; damage
+     None"** (foeshove_clear mp_melee): its attacker was held up only 67 and 101 ms, which on purpose lands 7 of 7;
+     the server shows two swishes in that swing (1.55 and 2.31 of the landing speed: a motion begun twice, a speed read
+     over too short a step) and no contact. The server's and the defender's own hold-ups are not logged; not
+     reproduced. **Not looked at: "A's guard parries B's punch"** (the punch's play is not `swing`'s; its run had the
+     2.75 swing above, so the same starved game is likely, not shown).
+3-5. Rig Studio swing/stretch, ragimpact/ragtest/stagger, the Problems row: not started (the budget ended).
+
+Scripts (scratch/): `small1213c_mp.sh` (mp_test.py N times), `small1213c_fps.sh` and `small1213c_first.sh` (blade with
+the attacker's game held up on purpose), `small1213c_swinglog.py` (a server log's melee lines).
+
+## patchnotes: PATCH_NOTES_1.2.md brought up to origin/next f2d6328e29 (branch agent/patchnotes, 2026-12-13)
+
+Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, vr_cvars.inc, menu_paths.txt or the sections above: limb grabs, the firm pull and the shove-off (VR); Automatic Mantling, Climbing Momentum, out of water by the hands, swim gear, Slashes Never Lodge, the teleport ghost; readable enemy swings, their difficulty scaling, straight swings, steady running hands; the drill; burning grass, moss and cobwebs; flat HDR output; Window Frame Rate When Not Focused; the Update highlights panel, Melee Practice, Run Setup (Promote Humanoids, Destruction), the hut panels; Rig Studio and Texture Tweaks for modders; the Experimental section rewritten for the destructible world (craters, drill pits, door debris and Door Debris Weight, floods, sky light and broken lamps, the lights room, protection, Extreme, the Destruction Yard). Network version 56 -> 67. Left out: performance numbers of the carve work (no single player-facing number with its machine), the Quest and the destructible world, limb grabs on a flat screen (not confirmed), tests and tools.

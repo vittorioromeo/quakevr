@@ -1385,7 +1385,8 @@ void limbRelease(edict_t* m, const char* why, bool shoved = false)
         const ragactive::State* a = box3d::activeState(NUM_FOR_EDICT(m));
         if (p.slipped || shoved)
         {
-            Con_Printf("foegrab: limb grab %s: %s (%d) leaning %.0f degrees (%s %.0f)\n",
+            // (two decimals: the tests judge the outcome by these two, and "leaning 14 (under 14): it goes over" read wrong)
+            Con_Printf("foegrab: limb grab %s: %s (%d) leaning %.2f degrees (%s %.2f)\n",
                        shoved ? "shoved off" : "slipped",
                        PR_GetString(m->v.classname),
                        NUM_FOR_EDICT(m),
