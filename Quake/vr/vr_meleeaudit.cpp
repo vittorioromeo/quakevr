@@ -535,7 +535,8 @@ void init()
     Cmd_AddCommand("vr_armjitter_log", armLog_f);
     Cmd_AddCommand("vr_armjitter_test", armTest_f);
     // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
-    // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all; 0 as shipped). Not kept: a comparison's aid.
+    // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all of meleesmooth's; 32 a strike's hands
+    // eased and its wrist turned back as before swings4; 0 as shipped). Not kept: a comparison's aid.
     Cmd_AddCommand("vr_armjitter_old",
                    []()
     {
@@ -644,7 +645,7 @@ void arms(const ArmsDrawn& drawn)
     }
     at += q_snprintf(line + at,
                      sizeof(line) - static_cast<size_t>(at),
-                     "|%.2f %.2f %.2f %.2f %.1f %g %g %.3f",
+                     "|%.2f %.2f %.2f %.2f %.1f %g %g %.3f %.2f %.2f %.2f",
                      static_cast<double>(a.why[0]),
                      static_cast<double>(a.why[1]),
                      static_cast<double>(a.why[2]),
@@ -652,7 +653,10 @@ void arms(const ArmsDrawn& drawn)
                      static_cast<double>(a.why[4]),
                      static_cast<double>(a.why[5]),
                      static_cast<double>(a.why[6]),
-                     static_cast<double>(a.why[7]));
+                     static_cast<double>(a.why[7]),
+                     static_cast<double>(a.why[8]),
+                     static_cast<double>(a.why[9]),
+                     static_cast<double>(a.why[10]));
     for (int i = 0; haveWorld && i < 4; i++)
     {
         at += q_snprintf(line + at,

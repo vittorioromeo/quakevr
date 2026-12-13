@@ -2,7 +2,8 @@
 game has it (ROUND28 "swings3", "swings4"). Reads a play's `MJ|` lines (vr_armjitter_log 1: each drawn frame, each
 armed humanoid: the right weapon's place wanted, `target`, its grip and tip as placed on the solved arm, and what held
 the hand off its goal, `why`: reach, shoulder limit, torso clearing, body push, wrist turned back, elbow, skin retry,
-the jump ease's share left; and, where the play was its own server, the weapon in the world as drawn and as the game
+the jump ease's share left, the arm retarget's move, the off hand on the second grip (1 + its slide back), the
+authored rig's joint limits' move of the weapon off the solved hand; and, where the play was its own server, the weapon in the world as drawn and as the game
 has it that frame: the weapon the hit, the parry and the tell read).
 
 For each humanoid, over its frames inside an act (the 'striking' flag):
@@ -15,15 +16,18 @@ For each humanoid, over its frames inside an act (the 'striking' flag):
   from the frames' own samples at that clock), and from the game's at that moment (the newest: with that delay in).
 So a gap that vanishes against the path is a lag (the arm a frame behind a fast goal: the blade passes the same
 places, later); a gap that stays is the arm's reach or a limit (the blade is drawn in another place).
---bound: a line `swingdrawn: PASS|FAIL <name>: ...` per humanoid (the drawn grip from its goal and, in the world, the
-drawn grip and blade from the game's, all under the bound through its acts) and `swingdrawn: N passed, M failed`.
+- in its blows (the goal moving 3 units a frame or more): the drawn grip from its goal, and of it the LAG: what is
+  neither the arm's reach nor the authored rig's joint limits.
+--bound: a line `swingdrawn check: PASS|FAIL <name>: ...` per humanoid (in its blows the lag under the bound) and
+`swingdrawn: N passed, M failed` (Misc/quakevr/swingdrawn_test.sh).
 """
 import math
 import sys
 
 POINTS = ["anchor", "chest", "target", "grip", "tip", "wrist", "elbow", "wristL"]
-WHY = ["reach", "shoulder", "torso", "body", "wrist back", "elbow", "skin", "ease"]
+WHY = ["reach", "shoulder", "torso", "body", "wrist back", "elbow", "skin", "ease", "retarget", "second grip", "rig limits"]
 WORLD = ["drawnAt", "drawnTip", "gameAt", "gameTip"]
+BLOW = 3.0  # a blow: the hand's goal moving this many units a frame or more (its own space)
 
 
 def vec(s):
@@ -149,14 +153,25 @@ def main():
             print(f"    in the world, drawn from the game's at the time drawn: grip most {sa[-1]:.2f}, 9 of 10 under "
                   f"{p90(sa):.2f}; blade (30 along) most {st[-1]:.2f}, 9 of 10 under {p90(st):.2f} (largest at t "
                   f"{wworst[1]:.2f}); from the game's newest: grip most {max(nat):.2f}, blade most {max(ntip):.2f}")
+        # In its blows (the goal moving BLOW units a frame or more): the drawn grip from its goal, and of that what is
+        # neither the arm's reach (the solver's own `reach`) nor the authored rig's joint limits' move of the weapon
+        # (`rig limits`): both are places the arm cannot go, the same however slowly it is asked; the rest is the lag.
+        held = lambda r: abs(r["why"][0]) + (abs(r["why"][10]) if len(r["why"]) > 10 else 0.0)
+        blow = [i for i in idx if i > 0 and dist(rows[i]["target"], rows[i - 1]["target"]) >= BLOW]
+        bgap = max([dist(rows[i]["grip"], rows[i]["target"]) for i in blow], default=0.0)
+        blag = max([dist(rows[i]["grip"], rows[i]["target"]) - held(rows[i]) for i in blow], default=0.0)
+        breach = max([abs(rows[i]["why"][0]) for i in blow], default=0.0)
+        brig = max([abs(rows[i]["why"][10]) for i in blow if len(rows[i]["why"]) > 10], default=0.0)
+        print(f"    in its blows ({len(blow)} frames, the goal moving {BLOW:g} units a frame or more): drawn grip from its "
+              f"goal most {bgap:.2f}; of it a lag (neither the arm's reach nor the rig's limits) {blag:.2f}; reach most "
+              f"{breach:.2f}, rig limits most {brig:.2f}")
         if bound is not None:
-            most = max([gs[-1]] + ([max(wat), max(wtip)] if wat else []))
-            ok = most < bound
+            ok = len(blow) >= 5 and blag < bound
             passed += ok
             failed += not ok
-            print(f"swingdrawn: {'PASS' if ok else 'FAIL'} {name}: the blade drawn where the game has it through its acts "
-                  f"({len(idx)} frames): most {most:.2f} units (bound {bound:g}); grip from its goal {gs[-1]:.2f}"
-                  + (f", in the world grip {max(wat):.2f}, blade {max(wtip):.2f}" if wat else ", no world places"))
+            print(f"swingdrawn check: {'PASS' if ok else 'FAIL'} {name}: in its blows ({len(blow)} frames) the drawn hand "
+                  f"keeps up with its goal: {blag:.2f} units behind at most (bound {bound:g}; with the arm's reach and the rig's "
+                  f"limits {bgap:.2f})")
     if bound is not None:
         print(f"swingdrawn: {passed} passed, {failed} failed")
 

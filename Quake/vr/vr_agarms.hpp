@@ -105,7 +105,8 @@ struct Targets
     // A strike's pose (the server's swing, punch or shove: hitreact's apBody, not a take's bend): its hands' goals are
     // the blow's own path, the one the hit reads, so they are followed as they come: no jump ease is started on
     // them (a blow's start and stop are as sharp as a jump: eased, the drawn blade trailed the hit by up to 20 units;
-    // ROUND28 "swings4"). An ease already under way runs out.
+    // ROUND28 "swings4"). An ease already under way runs out. And the right weapon's turn is kept past the wrist's most
+    // (no turn back towards the forearm: the drawn blade's line is the goal's).
     bool strike{false};
 };
 
@@ -139,11 +140,13 @@ struct Placed
     rigpose::Rigid grip2Goal;
     float          pushed[2]{0.f, 0.f};
     float          easing[2]{0.f, 0.f}; // (the jump ease's share of each hand's place still its old one: 0 none)
-    float          wrist[2]{0.f, 0.f};
-    float          poleOff[2]{0.f, 0.f};
-    int            poleWhy[2]{0, 0};
-    int skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
-                            // elbow kept, 2 the retry's taken)
+    float rigMoved[2]{0.f, 0.f}; // (how far the authored rig's arms, laid on within its joints' limits, moved each
+                                 // weapon's grip off the solved hand's, units: rig2::liveArmed)
+    float wrist[2]{0.f, 0.f};
+    float poleOff[2]{0.f, 0.f};
+    int   poleWhy[2]{0, 0};
+    int   skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
+                              // elbow kept, 2 the retry's taken)
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
     // are laid on these within its limits: vr_rig2_game.cpp).
@@ -301,7 +304,8 @@ void resetModels();
 // its comparison, by bit: 1 the elbow's place from its samples' parabola alone, 2 the turn out of the torso by its
 // deepest vertex alone, 4 the chest's anchor between the lerp's two poses (not as the body is drawn), 8 the turn out
 // of the torso taken and dropped at once, 16 the waist a pose turns about at its origin, not where it is drawn
-// (meleetell::drawnLag). 0: as shipped.
+// (meleetell::drawnLag), 32 a strike's hands jump-eased and its weapon turned back at the wrist's most
+// (Targets::strike ignored: swingdrawn_test.sh's before, ROUND28 "swings4"). 0: as shipped.
 void              setOldWays(int bits);
 [[nodiscard]] int oldWays();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
