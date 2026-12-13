@@ -375,7 +375,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		time_left -= time_left * trace.fraction;
 
 	// QVR BEGIN: the same plane again, not moved since: as Quake 3's slide move, nudge the velocity out of it (1 unit a second)
-	// and go on; with itself as a crease it stopped dead. Only a solid prop's trace (Quake 3's brush trace,
+	// and go on; with itself as a crease it stopped dead. A solid prop's trace (Quake 3's brush trace,
 	// vr_box3d_player_shape) does this: sliding along its face from DIST_EPSILON off it, ClipVelocity's STOP_EPSILON
 	// leaves the velocity a hair into it, which its trace meets at once (a player sliding down a steep box was stopped
 	// every few frames: archive/ROUND21.md, "Sliding off steep boxes"). Quake's hull traces only meet a plane they cross.
@@ -384,7 +384,10 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 				break;
 		if (i < numplanes)
 		{
-			VectorAdd (trace.plane.normal, ent->v.velocity, ent->v.velocity);
+			if (steptrace) // walking player: adjacent walkable slopes can meet this test too
+				VR_NudgeWalkPlane (ent->v.velocity, trace.plane.normal, planes[i]);
+			else
+				VectorAdd (trace.plane.normal, ent->v.velocity, ent->v.velocity);
 			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 			continue;
 		}
