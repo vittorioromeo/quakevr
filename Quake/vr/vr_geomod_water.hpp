@@ -84,6 +84,22 @@ struct Stats
 };
 [[nodiscard]] Stats stats();
 
+// (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [clear]`): each timed step's ms added to
+// the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool: Job,
+// MeshBuild (a job run by the main thread -- a loaded game's, one no worker took -- still counts as the pool's).
+enum class CostStep : za::U8
+{
+    Gather,    // the lists taken for the job
+    Apply,     // the job's floods made the world's
+    Models,    // the rising surfaces' models made and uploaded
+    MeshTake,  // the settled surfaces copied for the wave mesh's build
+    MeshSwap,  // the wave mesh's new buffers made, the old freed
+    Job,       // the cells, lips and surfaces worked out
+    MeshBuild, // the wave mesh made again
+    Count
+};
+void costAdd(CostStep step, double ms);
+
 void registerCommands(); // vr_geomod_water (the stats and hash), vr_geomodwater_test (vr_geomodwater_test.cpp)
 
 } // namespace qvr::geomodwater
