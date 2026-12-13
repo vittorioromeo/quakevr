@@ -382,7 +382,7 @@ int                   workerThreadIds(za::U32* out, int max) noexcept;
 void                setParallel(bool on) noexcept;
 [[nodiscard]] bool  parallel() noexcept;
 [[nodiscard]] Stats stats() noexcept;
-// The pool now, in one line (vr_jobs_info, the stall line): tasks queued, parallelFor helpers posted and not yet run,
+// The pool now, in one line (vr_jobs_info, the stall line): tasks pending, parallelFor helpers posted and not yet run,
 // and what each busy worker runs (where its job was posted, or its parallelFor's site) and for how long. Returns `out`.
 const char* describeNow(char* out, za::SizeT size) noexcept;
 // Whether no task is queued or running on any pool and no parallelFor is under way on the game's: a look. True on the

@@ -782,8 +782,16 @@ void soundLoops_f()
     if (!ZA_STRCMP(what, "load"))
     {
         // (the first entities stand in for players a game of one has no slots for: the message is the same)
-        const int players = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 4, 1, za::min(64, qcvm->num_edicts - 1));
-        const int taps    = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 1, 1, 1000);
+        constexpr int maxPlayers = 64;
+        const int players = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 4, 1, za::min(maxPlayers, qcvm->num_edicts - 1));
+        const bool send = Cmd_Argc() > 5 && !ZA_STRCMP(Cmd_Argv(5), "send");
+        za::U16    saved[maxPlayers];
+        const auto maskBytes = static_cast<za::SizeT>(players) * sizeof(saved[0]);
+        if (!send)
+        {
+            ZA_MEMCPY(saved, s.mask.data() + 1, maskBytes);
+        }
+        const int taps = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 1, 1, 1000);
         int       loop = 0, shot = 0;
         for (int i = 1; i < MAX_SOUNDS && sv.sound_precache[i] && !(loop && shot); i++)
         {
@@ -828,9 +836,11 @@ void soundLoops_f()
             message,
             10.0 * players * bytes / pairs,
             10.0 * players * starts / pairs);
-        if (Cmd_Argc() <= 5 || ZA_STRCMP(Cmd_Argv(5), "send") != 0)
+        if (!send)
         {
-            rel.cursize = before; // (taken back: no client hears it; each loop was ended: the account is as it was)
+            rel.cursize = before;
+            // The synthetic stop also cleared any real loop already playing on the channel.
+            ZA_MEMCPY(s.mask.data() + 1, saved, maskBytes);
         }
         return;
     }

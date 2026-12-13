@@ -25,6 +25,7 @@ give() { echo "vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait2
 if [[ " $WHAT " == *" weapons "* ]]; then
 	# (vr_chainsaw_drop_run: how long a dropped one's engine runs on: a second here, the waits after a drop past it)
 	S="vr_chainsaw_drop_run 1;$fresh;$(give 0);$L clientcheck saw_started 2 1;$L check saw_started_sv 2 1;+attack;wait40;$L clientcheck saw_held 2 1"
+	S="$S;$L load probe_held 1 1;$L check saw_still_held 2 1"
 	S="$S;-attack;wait40;$L clientcheck saw_letgo 2 1;impulse 47;wait220;$L clientcheck saw_dropped 0;$L check saw_dropped_sv 0"
 	S="$S;$fresh;$(give 1);$L clientcheck drill_started 0;+attack;wait40;$L clientcheck drill_held 2 1"
 	S="$S;-attack;wait40;$L clientcheck drill_letgo 0;impulse 47;wait220;$L clientcheck drill_dropped 0;$L check drill_dropped_sv 0"

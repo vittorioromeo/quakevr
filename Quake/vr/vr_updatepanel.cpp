@@ -183,16 +183,17 @@ struct Layout
 
 struct State
 {
-    bool   closed{false}; // its X pressed: till the game starts again
-    int    frame{-10};    // when the main menu last drew it, or left it out (host_framecount)
-    int    focus{noPart}; // the keys' button
-    int    pending{0};    // the card the question is about (M_Confirm's action takes no argument)
-    bool   installed[cardCount]{};
-    double notesPressed{-100.0}; // when the patch notes' button was pressed (realtime)
-    bool   notesShown{false};    // its page opened then (the button says where)
-    int    notesOpened{0};       // the times it asked for the page
-    float  squeeze{0.f}; // test aid: the room's bottom this much higher (true pixels; vr_update_highlights squeeze)
-    Layout layout;
+    bool       closed{false}; // its X pressed: till the game starts again
+    int        frame{-10};    // when the main menu last drew it, or left it out (host_framecount)
+    int        focus{noPart}; // the keys' button
+    int        pending{0};    // the card the question is about (M_Confirm's action takes no argument)
+    bool       installed[cardCount]{};
+    double     notesPressed{-100.0}; // when the patch notes' button was pressed (realtime)
+    bool       notesShown{false};    // its page opened then (the button says where)
+    int        notesOpened{0};       // the times it asked for the page
+    float      squeeze{0.f}; // test aid: the room's bottom this much higher (true pixels; vr_update_highlights squeeze)
+    Layout     layout;
+    za::String heading; // The version is fixed for the lifetime of the process.
 };
 State state; // seat-shared: the one main menu's (no panel with several seats' menus)
 
@@ -418,15 +419,20 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
 }
 
 // The title: "Update highlights (1.2.0)", the build's version without its prerelease tag.
-[[nodiscard]] za::String title()
+[[nodiscard]] const za::String& title()
 {
+    if (!state.heading.empty())
+    {
+        return state.heading;
+    }
     const char* version = VR_Version();
     int         length  = 0;
     while ((version[length] >= '0' && version[length] <= '9') || version[length] == '.')
     {
         length++;
     }
-    return za::String{va("Update highlights (%.*s)", length, version)};
+    state.heading = va("Update highlights (%.*s)", length, version);
+    return state.heading;
 }
 
 // What the panel as last drawn holds (vr_update_highlights, the test).
@@ -557,9 +563,12 @@ void draw()
     state.frame     = host_framecount;
     state.layout    = makeLayout();
     const Layout& l = state.layout;
+    if (state.focus != noPart && l.button[state.focus].x1 <= l.button[state.focus].x0)
+    {
+        state.focus = noPart; // A resize can hide the focused button without hiding the panel.
+    }
     if (l.leftOut)
     {
-        state.focus = noPart;
         return;
     }
 
@@ -571,7 +580,7 @@ void draw()
     const glm::vec4 back = glm::vec4{glm::vec3{colors::boxFill}, 1.f}; // (solid: the column's edge is behind it)
     drawBox(p, l.panel, 4.f, colors::fill, back);
 
-    const za::String name = title();
+    const za::String& name = title();
     drawText(l.panel.x0 + (panelPad + 3.f) * s,
              l.panel.y0 + header * 0.5f * v,
              headerSize * s,
@@ -1220,6 +1229,14 @@ void test_f()
         for (int i = test.held + 1; i <= held; i++)
         {
             test.lostAt[i] = test.squeeze;
+        }
+        if (held < 2)
+        {
+            state.focus = notesPart;
+        }
+        else if (held == 2 && test.held < 2)
+        {
+            check(!focused(), "the hidden patch notes button releases keyboard focus");
         }
         test.held = held;
         if (held < 3 && test.squeeze < 1000)
