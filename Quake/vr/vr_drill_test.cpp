@@ -107,6 +107,7 @@ struct DrillTestState
     float     drawnPast{0.f};    // ... the farthest past the hole's bottom (that less the hole's depth then)
     float     drawnOver{0.f}; // ... the most of its axis in solid (40 model units back to the tip: a graze on the side)
     Stats     foeStats;       // the grinds' counts then
+    int       fxCarves{0};    // committed cuts at fxreset
     Stats     holdStats;      // hold: the counts at its reset
     glm::vec3 throughFrom{0.f}, throughDir{0.f}; // through: the line (the eye, its way)
     bool      throughDeep{false};                // ... into a thick wall (four spheres in, the wall whole round)
@@ -1011,7 +1012,8 @@ QVR_DEBUG_CMD void test_f()
         drillfx::Stats& f = drillfx::stats();
         if (!strcmp(phase, "fxreset"))
         {
-            f = drillfx::Stats{};
+            dts.fxCarves = blastcarve::stats().carved;
+            f            = drillfx::Stats{};
             t.check(true, name, "the drill's effects' counts reset");
             t.verdict(name);
             return;
@@ -1055,9 +1057,11 @@ QVR_DEBUG_CMD void test_f()
         {
             // (the bore's own run: its carves' bursts; the rest is the held grind's, `fx`)
             t.check(f.bursts > 0 && f.burstMade > 0, name, "each carve burst out of the hole");
+            t.check(f.bursts == blastcarve::stats().carved - dts.fxCarves, name, "one burst per committed bore");
             t.verdict(name);
             return;
         }
+        t.check(f.bursts == 0, name, "grinding alone made no burst");
         if (f.material == 0)
         {
             t.check(f.sparks > f.frames / 4, name, "metal: many sparks");
