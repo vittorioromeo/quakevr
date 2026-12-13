@@ -1563,6 +1563,8 @@ QVR_TUNABLE(vr_foegrab_raggrab_quick, "0.25") // s: let go of gently, back into 
 QVR_TUNABLE(vr_foegrab_raggrab_push, "0.5") // let go of moving, its stagger's push per m/s (a fresh two-hand shove's 1), divided by its group's Weight
 QVR_TUNABLE(vr_foegrab_raggrab_free, "4") // s: held by a limb (standing or down) it breaks free after this, times its group's Break Free
 QVR_TUNABLE(vr_foegrab_raggrab_yank, "0.25") // m: the hand that holds a standing one's leg gone this far from where it took it, times its group's Limb Grab Weight as it is now (hurt and in pain: less; at least 0.6, at most 6), takes it off its feet
+QVR_TUNABLE(vr_foegrab_raggrab_firm, "2.2") // held by a limb, standing: a group heavier than this Limb Grab Weight (as it is now: hurt and in pain it is lighter) stands firm against the hand: its footing stiffer, a held leg not lifted off the floor (a death knight's 2.2: it and lighter ones as before)
+QVR_TUNABLE(vr_foegrab_raggrab_firm_gain, "6") // how much stiffer: 1 + this times the excess weight squared (a healthy mini boss, 3.5: 11 times; an ogre, 2.6: twice)
 QVR_TUNABLE(vr_foegrab_slip_lean, "0.6") // a limb grab slipped out of the hands (vr_foegrab_slip): leaning past this share of a stagger's limit (vr_ragdoll_active_stagger_lean), times 0.4 + its group's Balance (at most all), it goes over; under it, it recovers and fights on
 
 // Combat > Holding Enemies - Struggle

@@ -7531,3 +7531,63 @@ knee 95 -> 113 deg, hip flexion 47 -> 56 deg, the drawn leg 0.77..0.83 -> 0.86 m
 other changes are stairs and ramps), not by building that commit. No strip picture: `legs_strip.py` draws from the
 sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
 torch's sound) of the brief are not started; what was read for s2 is in the report.
+
+## foeshove s0: foelimbs s2 and s3 checked for shipping; a mini boss stands firm; gibbed in the hand (branch agent/foeshove, 2026-12-13)
+
+brief_foeshove.md, part s0: what foelimbs' worker left unrun and unchecked, and the mini boss's footing. (s1, "it shoves
+you off", has its own section.)
+
+**Proven and fixed: a mini boss was led as far as a grunt.** A held one's pelvis is kept in place by its stagger's pin,
+a spring of 5 Hz on its pelvis part with a cap in body weights. The cap never counted: at 5 Hz the spring gave about
+1 kN a metre for a justice knight (133 kg) and 1.5 for a grunt (`vr_ragdoll_list`'s new `pin:` line: 523 N with its
+pelvis 19.6 units off its anchor), so the 1158 N of a hand's hold took its pelvis wherever the hand went (27 units for
+the hand's 27, the hand never more than 2.5 units off it; a grunt went 19). The group's Weight only lowered the hand's
+force and the `give` of a lead that was never the limit. Now a heavy group stands firm (`ragdollLimbHeld`'s `firm`;
+vr_foegrab.cpp carryStep): past `vr_foegrab_raggrab_firm` (2.2, a death knight's Limb Grab Weight) of its weight as it
+is now, its pin's spring is 1 + `vr_foegrab_raggrab_firm_gain` (6) x the excess squared times stiffer (its rate by the
+root of that, at most 30 Hz), a lifted foot counts as lost footing that many times later, and from 2 on the foot of a
+held leg stays planted. A healthy mini boss (3.5): 11 times: the same pull leads its pelvis 12 units, the hand is 50 cm
+off it by then and slips, it recovers; by its thigh (it lost its footing to that before: a lifted foot): led 5 units,
+slips, stands. An ogre (2.6): twice: led 7 units, slips, recovers. Death knights and lighter: as before (their
+raggrab_test cases unchanged). Hurt and in pain its weight is a grunt's (s3's resistance), and so is its footing.
+
+**Proven and fixed: gibbed in the hand, "handslot: mismatch".** A zombie or a mummy dies only by gibbing; gibbed
+while held, its ragdoll went (destroyBody: the hands' grabs) but the player's hand slot still held the entity, by then
+its head gib, until the QC's next hand frame: the PlayerPreThink before it printed "handslot: mismatch: main hand holds
+monster_zombie, kind 2, its kind 1" to every player, with its gadget notification (raggrab_test `kindkill`,
+`zombieheld`: 3 of 3 before the fix). `destroyBody` now empties the hand slots with the grabs it drops
+(`releaseHandSlots`, the helper the hand-back already used; `dropGrabsOf` says how many it dropped). Any ragdoll
+gibbed in a hand had this, a grunt's too.
+
+**The new kinds, each checked** (raggrab_test.py, new cases; 34 passed, 0 failed with the old ones):
+- `kindsave`: zombie, mummy, ogre, mini boss saved and loaded mid-grab: the stagger begun again, standing again (the
+  zombie gives way, held or not: its balance 0.45 is under the give-way's 0.5: "dragged only"), no hand holds it.
+- `kindkill`: killed in the hand: ogre and mini boss a corpse held on by that hand (Carry "thrown"), lying where let go
+  (an ogre's corpse, 200 kg, drops out of one hand by itself: the hold's slip); zombie and mummy gibbed, nothing held.
+- `zombielife`: pulled over and let go it rises (its get-up, frames 173..162); hurt for 30 it falls its own fall
+  ("falls as a ragdoll (its own fall)"), health 60 -> 60, rises; hurt for 100: gibbed. `zombieheld`: the same while
+  held: 30 keeps it held, 100 gibs it out of the hand.
+- `pain` (s3's pain share had no case): a knight hurt for 10 and taken 0.1 s later: resistance 0.45 (health lost 0.17,
+  pain 1.00): it goes over to the pull a healthy one stands.
+- `kindlook`: held and led 0.3 m aside, three looks each: joints at most 0.17 (zombie), 0.69 (mummy), 0.15 (ogre), 0.09
+  (mini boss) units apart (`vr_ragdoll_list`'s new `joints:` line: the mesh is drawn from the parts, so a stretched
+  limb is a joint pulled apart); taken 0.91 / 1.09 / 1.13 / 2.30 units rms from the animation's pose (the mini boss's
+  16.75 at most is its loose vertices). Pictures (the third-person spectator camera, scratch/foeshove_pics.py):
+  `review/foeshove/held_kinds.png`: each just taken and led aside. The ogre's arms go wide and up as it balances (its
+  stagger's arms), joints together.
+- Said plainly: a recovered stagger's hand-back to the animation blends over 0.2 s from further off for the big ones
+  (grunt 19 units at most, 5.5 mean; mummy 25 / 5.4; ogre 27 / 9.2, 45 / 16 after a slipped hard pull): not judged in
+  the headset.
+
+**Multiplayer, a remote holder** (`mp_test.py foehold`, new; 14 passed): a VR listen host and a VR client B: B's grip on
+a grunt's belly is a limb grab on the server ("held by client 2's main hand", 3.5 units from the hand as the server
+has both), his pull of 0.7 m takes it over, his open hand lets go; on a knight his hand 1.2 m off at once slips (115 cm,
+at once) and the knight recovers.
+
+**What its worker did not run, run here** (this branch's build): stagger_test 79 passed, 1 failed (`regrip`
+stagger_enforcer steady: its off hand 6.9 units off the grip, at most 4; "its run printed nothing" was a run cut off
+before the batch printed: it prints only at its end, 76 s); ragimpact_test 38/2 (the two known: slam, corpse);
+tunables_test 15/0; settings_page_test 23/0; judo_test 16/0; the seat suites (18 scripts): all passed but
+seat_maps_test 171/1 (case 2: a crash at e1m1's load in `water::makeMesh` on a pool thread, vr_water.cpp:1883, nothing
+of the limb grabs') and seat_sync_test 54/6 (seat 1's shot at seat 2 not fired, "shells 17 -> 17"; the copy's climb
+step). See the report for which of these origin/next has.

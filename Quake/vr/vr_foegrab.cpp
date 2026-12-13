@@ -1560,7 +1560,13 @@ void carryStep(int c)
                 // healthy ogre's needs 65, a mini boss's more than the hold stretches before it slips.)
                 const float yank = za::max(vr_foegrab_raggrab_yank.value, 0.05f) *
                                    za::clamp(limbGroupOf(m).weight, 0.6f, 6.f);
-                (void)box3d::ragdollLimbHeld(m, give, pin, yank);
+                // (foeshove s0: a heavy group stands firm against the hand: past vr_foegrab_raggrab_firm of Limb Grab
+                // Weight as it is now (a death knight's: lighter ones as before) its pin stiffens by the gain times the
+                // excess squared: a healthy mini boss's 11 times, led a hand's width where a grunt comes along; hurt
+                // and in pain its weight is a grunt's, and so is its footing.)
+                const float over = za::max(limbGroupOf(m).weight - za::max(vr_foegrab_raggrab_firm.value, 0.f), 0.f);
+                const float firm = 1.f + za::max(vr_foegrab_raggrab_firm_gain.value, 0.f) * over * over;
+                (void)box3d::ragdollLimbHeld(m, give, pin, yank, firm);
             }
             break;
         case Carry::Lifted:
