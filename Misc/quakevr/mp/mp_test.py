@@ -2598,21 +2598,19 @@ WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; pa
 MOSS_RX = (r"vr_moss_fire_info: (\d+) burns kept, (\d+) strands burnt \(sum ([0-9a-f]+)\), (\d+) alight now, "
            r"the front ([0-9.]+) s from the first to the last")
 WEBS_RX = r"vr_amb_webs_fire_info: (\d+) webs burnt \(sum ([0-9a-f]+)\), (\d+) alight now"
-MOSS_LEDGE = (-238.0, -576.0, 185.0)  # (vrstart's mossy ledge: the cost runs' place, review/burncost/bench.sh)
-MOSS_BLAST = (-266.0, -548.0, 205.0)  # (under its strands: vr_moss_near's nearest hangs at -266 -548, z 227 to 208)
-WEB_BLAST = (-220.0, -232.0, 150.0)  # (a beam gap's web 42 across at -220 -232 155)
+# (the players stay where vrstart spawns them, -1152 -1310 and -1200 -1310: a remote player's setpos is not taken there)
+MOSS_BLAST = (-1184.0, -1297.0, 10.0)  # (at the strands under the spawn's edge: vr_moss_near's nearest, z 21 to 8)
+WEB_BLAST = (-1200.0, -1201.0, 18.0)  # (a beam gap's web 63 across, 110 units north of the spawn)
 
 
 def mossfire(s):
     """burncost (2026-12-13): burning moss and cobwebs are each machine's own, as the grass (nothing is sent: a client
     burns what the explosions it is told of burn; the front's waits are made from places). So the same explosion must
     burn the same strands and the same webs, from the same points, on every machine: A (headset) and B (flat) on
-    vrstart's mossy ledge, an explosion from the world under the moss, then one at a web (vr_physics_blast), the fire
+    vrstart, where they spawn, an explosion from the world under the moss by them, then one at a web (vr_physics_blast), the fire
     made long (vr_grass_burn_time 20: the moss's and the webs' time too) so both are read while it burns.
     vr_moss_fire_info, vr_amb_webs_fire_info: the count and the sum of the places, shares and touched points."""
     srv, a, b, ea, eb = join(s, flat="B", level="vrstart")
-    put_at(srv, a, ea, MOSS_LEDGE, 135)
-    put_at(srv, b, eb, (MOSS_LEDGE[0] + 40.0, MOSS_LEDGE[1] - 40.0, MOSS_LEDGE[2]), 135)
     for inst in (a, b):
         inst.cmd("god; vr_burnfx_glow 1; vr_grass_burn_time 20; vr_grass_burn_spread 130; vr_moss 2; vr_amb_webs 2")
 
@@ -2639,7 +2637,6 @@ def mossfire(s):
             if was[k] is not None and now["burnt"] == was[k]["burnt"]:
                 break
             was[k] = now
-    wasw = [webs(x, "%s's webs before" % x.name) for x in (a, b)]
     srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % MOSS_BLAST)
     got = [None, None]
     for k, inst in enumerate((a, b)):
@@ -2647,12 +2644,17 @@ def mossfire(s):
             got[k] = moss(inst, "%s's moss after the blast" % inst.name)
             if got[k]["burnt"] > was[k]["burnt"]:
                 break
+    for k, inst in enumerate((a, b)):  # (the front reaches the first strand a moment after the blast)
+        for _ in range(40):
+            if got[k]["alight"] > 0:
+                break
+            got[k] = moss(inst, "%s's moss alight" % inst.name)
     ga, gb = got
     print("  moss A: %s (before %s)" % (ga, was[0]))
     print("  moss B: %s (before %s)" % (gb, was[1]))
     s.metric("mossfire_strands", ga["burnt"] - was[0]["burnt"])
-    s.check("the explosion burns the moss on both machines (20 strands or more each)",
-            ga["burnt"] - was[0]["burnt"] >= 20 and gb["burnt"] - was[1]["burnt"] >= 20,
+    s.check("the explosion burns the moss on both machines (5 strands or more each)",
+            ga["burnt"] - was[0]["burnt"] >= 5 and gb["burnt"] - was[1]["burnt"] >= 5,
             "A %d strands more (%d), B %d more (%d)" % (ga["burnt"] - was[0]["burnt"], ga["burnt"],
                                                          gb["burnt"] - was[1]["burnt"], gb["burnt"]))
     s.check("the same strands, burnt as much, touched at the same points on both (count and sum)",
@@ -2661,6 +2663,8 @@ def mossfire(s):
     s.check("the fire's front takes as long across them on both, and they are alight on both",
             abs(ga["span"] - gb["span"]) <= 0.02 and ga["alight"] > 0 and gb["alight"] > 0,
             "A front %.2f s, %d alight; B front %.2f s, %d alight" % (ga["span"], ga["alight"], gb["span"], gb["alight"]))
+    # (the moss's blast set a web by it on fire too, on both: the webs' count before the web's own blast is read now)
+    wasw = [webs(x, "%s's webs before" % x.name) for x in (a, b)]
     srv.cmd("vr_physics_blast %.0f %.0f %.0f 1" % WEB_BLAST)
     gotw = [None, None]
     for k, inst in enumerate((a, b)):

@@ -9052,3 +9052,112 @@ the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry an
 None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
 on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
 the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).
+
+## burncost: what burning and unlit moss and cobwebs cost, measured; the untested cases tested (branch agent/burncost, 2026-12-13)
+
+The brief: numbers for burnfire's change (96ff86a234: moss and cobwebs burn with the grass's fire) on the PC's mock
+headset and on the Quest 3, the cases burnall left untested, and vr_burnfx_test's flat failure. Code changed only where
+a number or a test asked for it. Scripts: `review/burncost/bench.sh`, `bench_rows.py`; the Quest's are in the tree's
+scratch/ (burncost_q_*.sh, .py; after questfinal's).
+
+- **Why "vr moss" and "vr cobwebs" were in no report.** `vr_profile_report` prints systems, not scopes
+  (`vr_profile_systems.cpp` `defs`: each system lists its scopes), and those two scopes were in no system's list: their
+  time was counted as their parent's, "render other". burnall's filter looked for the scope names, which the report
+  never prints. Now there are two rows, "moss" (`moss frame`: its stream, burns and cuts; `vr moss`: its draws) and
+  "cobwebs" (`cobwebs frame`: the vertices made for the view; `vr cobwebs`, `vr flies`). They are small: on the PC a
+  row under 0.005 ms is left out, and the moss's GPU time is 0.002 ms.
+- **The PC's mock headset, ThinLTO, the exclusive slot, pcprof.lock held.** A = origin/next before burnfire
+  (4aecf8455e, plus the two rows and the two debug arguments the runs use), B = this branch. vrstart's mossy ledge:
+  3900 strands and 7 webs in view; unlit for 3.5 s, then a blast's burn twice as wide (898 strands alight) and every
+  web within 1500 units set on fire (29). Three windows a run: unlit (3 s), the fire's first second, its next two.
+  - *A against A first* (four runs of A): the frame's GPU 2.65 to 2.74 ms in the unlit windows, 2.66 to 2.81 while
+    burning; the moss row 0.018 ms CPU and 0.002 GPU, the cobwebs row 0.026 and 0.001 in every run. Steady to 0.1 ms.
+  - *The swings burnall saw (2.9 to 7.9 ms) are not his game:* with nothing else running the whole frame is in one of
+    two states, held for minutes and changing between runs, the same for A and B. Slow: 4.2 ms a frame, GPU 2.68;
+    fast: 1.6 ms, GPU 1.22. In the slow one the window's swap waits 1.8 ms (0.12 in the fast one) and the last eye's
+    post-process counts 1.04 ms of GPU (0.11). All of A against A was slow; of the 16 A/B runs, 1 to 4 and 12, 13
+    were slow, the rest fast. What switches it was not found (the hidden window's present and the desktop's
+    compositor are the suspects: not proven). The rows of the moss and the webs are the same in both states. The
+    medians below keep the states apart. (Also: a script's `wait` is 1/72 s in real-time runs whatever the frame
+    rate; burnall's bench scaled its waits by the frame time, so its "burn" windows came seconds late.)
+  - *A/B, ABBA four times, 8 runs a side, medians (least..most), ms a frame:*
+
+| window | state | runs A, B | frame GPU A | frame GPU B | CPU busy A | CPU busy B | moss CPU A / B | moss GPU | cobwebs CPU A / B | cobwebs GPU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| unlit | fast | 4, 6 | 1.292 (1.211..1.314) | 1.216 (1.213..1.591) | 1.526 | 1.537 | 0.017 / 0.015 | 0.002 | 0.025 / 0.026 | 0.001 |
+| unlit | slow | 4, 2 | 2.676 (2.579..2.689) | 2.697 (2.678..2.717) | 2.539 | 2.314 | 0.019 / 0.017 | 0.002 | 0.028 / 0.026 | 0.001 |
+| fire, first second | fast | 4, 5 | 1.282 (1.201..1.304) | 1.210 (1.209..1.221) | 1.454 | 1.453 | 0.015 / 0.015 | 0.002 | 0.023 / 0.027 | 0.001 |
+| fire, first second | slow | 4, 3 | 2.650 (2.618..2.704) | 2.682 (2.670..2.715) | 2.447 | 2.271 | 0.018 / 0.017 | 0.002 | 0.026 / 0.029 | 0.001 |
+| fire, next two | fast | 4, 5 | 1.284 (1.206..1.305) | 1.206 (1.202..1.216) | 1.438 | 1.432 | 0.015 / 0.015 | 0.001 | 0.011 / 0.016 | 0.001 |
+| fire, next two | slow | 4, 3 | 2.585 (2.208..2.702) | 2.675 (2.660..2.792) | 2.476 | 2.294 | 0.019 / 0.017 | 0.002 | 0.014 / 0.018 | 0.001 |
+
+  - *Read:* unlit moss and webs cost the same before and after (the new vertex float and the shader's branch: nothing
+    seen, rows equal to 0.002 ms). Alight: the moss's rows do not move; the webs' CPU is 0.003 to 0.005 ms more (the
+    fire's vertices; and a web now takes about a second to burn away where it took 0.6 s plus a fade, so it is still
+    drawn in the last window). The frame's GPU differs between A and B by less than either's own range, with the sign
+    turning between the two states: no cost shown. Not cross-checked: the moss's 0.002 ms GPU row against a second
+    way of timing it.
+- **The Quest 3** (this branch's release APK at the merge, md5 b2a5cce9; the headset lying still, proximity forced
+  for the session and given back; dynres off and the eyes' scale fixed at 0.6 so the windows compare; the Quest's own
+  Low moss and webs: 9081 strands on vrstart, 23 webs, 8 in view; the same ledge, the view 10 degrees down at yaw
+  135). One build only: no "before burnfire" APK was made, so this is what moss and webs cost there now, unlit and
+  alight, not a before/after.
+  - *Unlit against off* (vr_moss 0, vr_amb_webs 0), interleaved in each launch, 12 windows of 3 s a side, twice (six
+    launches): 72.0 fps and no missed refresh in all. CPU busy 7.39 against 7.30 ms and 7.45 against 7.23: unlit moss
+    and webs cost 0.1 to 0.2 ms of CPU there (the moss row 0.107, the webs' 0.147 against 0.104 with the webs off:
+    the flies stay). The frame's GPU 10.54 (10.14..10.84) against 10.51 (10.28..10.81), and 10.44 against 10.34: not
+    told apart.
+  - *Alight* (1078 strands by a blast three times as wide, 20 webs), three launches: 72.0 fps, no missed refresh. The
+    first second: CPU busy 7.58 (7.36..7.84), the frame's GPU 10.43 (10.03..10.76); the next two: 7.66 (7.60..7.68)
+    and 10.67 (10.67..11.03). So a ceiling of moss and every web near burning at once costs about 0.2 to 0.3 ms of CPU
+    over unlit (the moss row 0.107 -> 0.112, the webs' 0.147 -> 0.151: the rest is the fire's smoke, embers and
+    sound) and at most 0.1 ms of GPU, inside the windows' own ranges.
+  - *A first pass is thrown away:* it took its eyeshots inside the burning windows, and an eyeshot's PNG cost about
+    90 ms (66 fps, 2 missed refreshes, 1.2 ms a frame more in "render other"): the shot's, not the fire's.
+  - *The rows' GPU times mean nothing on the Quest:* 10.2 of the frame's 10.4 ms is in "render other" whatever is
+    drawn (a tiled GPU does the work when the frame is flushed), the moss row says 0.003 ms. Only the frame's total
+    counts there.
+  - *How it looks:* review/burncost/quest_shots.jpg (the left eye: unlit, 0.3 s and 1.6 s into the fire, by night).
+    The fire is there in both eyes: fire-coloured pixels in the eyeshot's left half, left eye 38 unlit -> 271 -> 381,
+    right eye 185 -> 436 -> 406 (the right half holds the yard's own lamps, about 1800 in every shot). From the
+    ledge's distance it is small orange dotted marks along the strands, as burnall said of the moss at room distance.
+  - *Left on the headset:* this branch's APK (next 5950b077b0 plus this branch; 1.2.0-beta9) and its data
+    (quest_data_sync push after the runs: 29 files pushed, all 4825 tracked files equal to the tree, the launches themselves ran on the data that was there before); bc.cfg and the previous shipped cache (his_cache_shipped, about 170 MB) parked in /data/local/tmp/burncost_parked; proximity
+    back to normal (automation_disable); the lock released.
+- **Untested cases, now tests.**
+  - *Burning Glow 0:* `vr_moss_test` (40/0, two new checks: with the glow on a burnt strand is alight; at 0 another
+    strand is charred at once and none is alight) and `vr_amb_webs_test` (38/0, one new: at 0 a web that catches is
+    gone at once).
+  - *Splitscreen:* `vr_burnfx_seats_test` (new; `Misc/quakevr/burn_seats_test.sh`, 6/0): a local coop game on
+    vrstart, seat 2 joined by a pad, both seats on the mossy ledge. Unlit both views draw the moss (3904 strands each)
+    and the webs (1008 vertices each), nothing alight; alight, both views draw the same burning moss on one frame, the
+    webs' vertices alight in both (1008 and 1008), by one clock (the moss's and the webs' cl.time equal in both
+    seats). The moss and the webs record each seat's view's last draw for it (`ambmoss::seatDraw`,
+    `ambwebs::seatDraw`). The two seats stand on one spot: a seat looking from elsewhere is not tested.
+  - *A remote player:* `mp_mossfire` (new, beside mp_grassfire, 11/0; mp_netsafe 14/0): A (headset) and B (flat) at
+    vrstart's spawn, an explosion from the world under the moss by them, then one at a web 110 units north. Both
+    machines burn the same 105 strands, as much, touched at the same points (the count and a sum of places, shares and
+    touched points: `vr_moss_fire_info`), the front takes 0.76 s across them on both, they are alight on both; the
+    same 6 webs burn, their fires begun at the same points (`vr_amb_webs_fire_info`). The players are not moved: a
+    remote player's `setpos` is not taken on vrstart (the harness's put_at never arrives; not looked into). The first
+    version of the test failed twice by its own reads (the "alight" read before the front reached a strand; the webs
+    counted before the moss's blast, which sets a web on fire too): fixed in the test.
+  - *Both eyes alike:* on the Quest's eyeshots, the fire's pixels counted in each eye (the Quest paragraph). Not
+    compared on the PC's mock headset beyond burnall's stereo strips.
+- **vr_burnfx_test flat 22/1 ("a torch let go lies alight 9.0 s"): the test's.** The test let the torch go the
+  headset's way (`-grabright`, the mock grip released). On the flat screen that does nothing: the torch was taken by
+  the test's own grip (`vr_test_walltorch_shot 24`), flat's grab key (impulse 96) says "nothing grabbable" with it in
+  the hand, and it stayed held, alight, until the check gave up at 9 s. A flat player lets go with the Drop key
+  (impulse 47, `VR_Forcegrab_FlatDrop`): the test now does that on the flat screen. Flat 23/0, -glescompat 23/0, VR
+  23/0. The game was right: let go, the torch dies in 6 s on both. (torchrope t1's "23/0 flat" was not checked on
+  its own commit here.)
+- **Debug.** `vr_amb_webs_burn_nearest all [radius]` (Debug > "Cobwebs: Burn All Near"), `vr_moss_fire_info`,
+  `vr_amb_webs_fire_info` (console only: the multiplayer test's readouts).
+- **Not done.** The moss at room distance (thin dotted lines): not looked at, left as it is. The Quest before
+  burnfire (one APK only: with and without moss and webs, and alight, on the build of now). The old test files on
+  the headset under /data/local/tmp are listed, not removed (the workers' rule: nothing is deleted): revquest_parked
+  399 MB, questfinal 202 MB, questfinal_parked 170 MB; left alone as not ours: sq.apk, mbf-agent, q2_shot.png,
+  simpleperf, mbf, sidequest-game-profiles-v1. HDR on an HDR screen.
+- **Tests** (after the merge of origin/next 5950b077b0): vr_burnfx_test 23/0 (VR), 23/0 (flat; -glescompat 23/0 before
+  the merge), vr_moss_test 40/0, vr_amb_webs_test 38/0, vr_grass_burn_test 25/0, vr_burnfx_seats_test 6/0,
+  mp_mossfire 11/0, mp_grassfire 10/0. Not run: the full suites, relcheck, settings_page_test (one Debug row added).
