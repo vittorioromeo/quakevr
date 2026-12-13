@@ -32,6 +32,7 @@
 #include "vr_hotsources.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "tunables/vr_tunables_moss.hpp"
 #include "tunables/vr_tunables_amb.hpp"
@@ -51,6 +52,7 @@ constexpr float       LOWER       = 16.f;    // units under its place you take t
 constexpr float       PLACED      = 2.f;     // units: the fire this near where it is wanted is there
 constexpr float       SMALL_PATCH = 4.f;     // the amount a small patch tells (four cells of grass)
 constexpr float       QUIET       = 0.3f;    // the level it may sound at most
+constexpr float       LYING_MOST  = 40.f;    // cells of grass a torch let go may light before it is out (a patch)
 
 constexpr glm::vec3 NEAR_VRSTART{196.f, -409.f, 134.f}; // the moss he held a torch to (note vrstart_2026-12-12_17-02-43)
 
@@ -63,6 +65,7 @@ enum class Step : za::U8
     Goto,  // the fire brought to the thing
     Hold,  // held there
     Cool,  // nothing more to burn there: the fire dies, silent
+    Lying, // the torch let go where it burnt the grass: it lights a patch while it dies, then nothing, silent
     Small, // a small patch told: near silent
     Field, // a field burning at once (a flamethrower's): bounded, its cost
 };
@@ -97,6 +100,9 @@ struct Test
     float          lastTold{0.f}; // the amount told when something last caught, and frames since
     int            since{0};
     int            looked{0}, noAhead{0}, noBody{0}, noWay{0}; // places looked at for a thing, and why not
+    bool           lain{false};                                // the torch was let go (Lying)
+    int            outAt{-1};                                  // the frame of Lying the torch went out at
+    float          toldOut{0.f};                               // the amount told by then
 };
 // seat-shared: one test at a time, the local game's (it loads maps).
 Test t;
@@ -303,6 +309,17 @@ void nextThing()
                    t.noAhead,
                    t.noBody,
                    t.noWay);
+    }
+    // The torch let go where it is (torchrope t1: a torch lying on grass; his note 2026-12-12 23:05)
+    glm::vec3 foot{0.f}, tip{0.f};
+    if (!t.lain && heldFlame(foot, tip))
+    {
+        t.lain = true;
+        Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
+        t.before = stats();
+        t.outAt  = -1;
+        go(Step::Lying);
+        return;
     }
     // A small patch: told, hardly heard
     check(t.done > 0, va("%d of the three burnt by the held torch on this map", t.done));
@@ -778,6 +795,45 @@ void testFrame()
             ++t.thing;
             nextThing();
             return;
+        case Step::Lying:
+        {
+            // A torch let go dies (vr_walltorch_die_time): alight it lights the grass under it, a patch; out, nothing.
+            const float dies  = za::max(vr_walltorch_die_time.value, 0.1f);
+            bool        torch = false;
+            for (const hot::Source& h : hot::sources())
+            {
+                torch = torch || h.kind == hot::Kind::Torch;
+            }
+            if (torch && static_cast<float>(t.frames) < (dies + 3.f) * 72.f)
+            {
+                return;
+            }
+            if (t.outAt < 0)
+            {
+                t.outAt   = t.frames;
+                t.toldOut = s.told;
+            }
+            if ((s.alight > 0 || s.voices > 0) && t.frames - t.outAt < 72 * 4)
+            {
+                return;
+            }
+            check(!torch && static_cast<float>(t.outAt) <= (dies + 1.f) * 72.f,
+                  va("a torch let go lies alight %.1f s, then is out (it dies in %g s at most)",
+                     static_cast<double>(t.outAt) / 72.0,
+                     static_cast<double>(dies)));
+            check(t.toldOut - t.before.told < LYING_MOST,
+                  va("alight, it lit %.1f cells of the grass under it (a patch: under %.0f)",
+                     static_cast<double>(t.toldOut - t.before.told),
+                     static_cast<double>(LYING_MOST)));
+            check(s.told == t.toldOut && s.alight == 0 && s.voices == 0,
+                  va("out, it lights nothing more and all is silent %.1f s later (%.1f told since, %d alight, %d heard)",
+                     static_cast<double>(t.frames - t.outAt) / 72.0,
+                     static_cast<double>(s.told - t.toldOut),
+                     s.alight,
+                     s.voices));
+            nextThing();
+            return;
+        }
         case Step::Small:
             t.peak = za::max(t.peak, s.level);
             if (s.alight > 0 || t.frames < 10)

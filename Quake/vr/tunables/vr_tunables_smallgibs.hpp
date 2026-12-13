@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a9312db38998ffe0")
+#pragma detect_mismatch("qvr_tunables_table", "52f9aefa4d550a26")
 #endif
 
 namespace qvr
@@ -64,7 +64,7 @@ inline constexpr Tunable vr_smallgibs_brains_up{"vr_smallgibs_brains_up", "8.2",
 inline constexpr Tunable vr_smallgibs_brains_gloss{"vr_smallgibs_brains_gloss", "1", tunableValue("1")};
 inline constexpr Tunable vr_smallgibs_brains_jiggle{"vr_smallgibs_brains_jiggle", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3749]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3751]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_smallgibs_brains_jiggle_speed = tunables[65];
 inline constexpr Tunable& vr_smallgibs_min_damage = tunables[1674];
 inline constexpr Tunable& vr_smallgibs_full_damage = tunables[1675];
