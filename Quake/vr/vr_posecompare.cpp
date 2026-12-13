@@ -90,7 +90,7 @@ struct Grid
     int       holdPose{-1}, holdPhase{0}, holdSince{0};
     // a scan: every kind's keys in a class (or every class) held in turn, settled, measured
     bool            scanning{false};
-    int             scanKind{-1}; // (rigsolve) Scan This Humanoid: the one toolgun kind scanned (-1 every kind)
+    bool            scanOwn{false}; // (rigsolve) Scan This Humanoid: the subject's kind alone (spawnGrid knows it)
     int             scanOnly{-1}, scanClassI{0}, scanPoseI{-1}, scanPhase{0}, scanWait{0}, scanCount{0}, scanNp{0};
     int             scanPoses[agpose::NumPoses]{};
     za::Vector<Row> rows;
@@ -238,7 +238,7 @@ void spawnGrid(int klass)
     for (int tk = 0; tk < A::kindCount() && grid.count < gridMax; tk++)
     {
         int c1 = 0, c2 = 0;
-        if ((tk == own && !grid.scanning) || (grid.scanning && grid.scanKind >= 0 && tk != grid.scanKind) ||
+        if ((tk == own && !grid.scanning) || (grid.scanning && grid.scanOwn && tk != own) ||
             !rigstudio::vrWeaponsFor(tk, klass, c1, c2))
         {
             continue;
@@ -320,7 +320,7 @@ void scanStart(int onlyClass, bool subjectOnly = false)
         return;
     }
     grid.scanning   = true;
-    grid.scanKind   = subjectOnly ? subjectTk() : -1;
+    grid.scanOwn    = subjectOnly; // (its kind: the server's side, spawnGrid)
     grid.scanOnly   = onlyClass;
     grid.scanClassI = 0;
     while (onlyClass >= 0 && grid.scanClassI < agpose::numClassOrder && agpose::classOrder[grid.scanClassI] != onlyClass)
@@ -1445,6 +1445,13 @@ void testFrame()
                 char           text[160];
                 const unsigned flags = rigstudio::keyProblems(*n, text, sizeof(text));
                 check((flags & rigstudio::autoFixIssues) == 0, va("Auto-Fix: in reach (%s)", grid.fixReport));
+                // (rigsolve: Scan This Humanoid, the third button: this kind alone; Stop, the fifth)
+                compare::press(pages::Problems, 2);
+                const bool one = grid.scanning && grid.scanOwn && grid.scanOnly < 0;
+                compare::press(pages::Problems, 4);
+                check(one && !grid.scanning && !ZA_STRCMP(compare::label(pages::Problems, 2), "Scan This Humanoid") &&
+                          !ZA_STRCMP(compare::label(pages::Problems, 4), "Stop"),
+                      "Scan This Humanoid: this kind alone, every class; stopped by Stop");
                 compare::press(pages::Problems, 1);
                 check(grid.scanning, "Scan This Class: under way");
                 next(9);

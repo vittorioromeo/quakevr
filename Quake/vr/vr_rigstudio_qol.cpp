@@ -378,7 +378,8 @@ struct Qol
     float            keepWorld{1.f};
     RigstudioQolTest t;
     // (rigsolve) a row's "Use grip N": picked once the subject holds the row's key (Go's jump done), or dropped
-    int pendGrip{0}, pendGripUntil{0};
+    int  pendGrip{0}, pendGripUntil{0};
+    bool pendFar{false}; // (`vr_rigstudio_qol fargrip`, waiting for the subject's key)
 };
 Qol q; // seat-shared: the Rig Studio is one flat-screen window (closed under a headset, never per seat)
 
@@ -739,11 +740,11 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
     if (n.t.second && n.t.offKeyed && (!P.held2 || P.reach[1] > issueAt[0]))
     {
         // (rigsolve: the keys' grip offset far off and the off hand not on its grip, or out of reach: that offset is
-        // the cause, not the arm; the row says so, in place of the left hand's reach and of "lets go by design")
-        const glm::quat& r     = n.t.gripOff.rot;
-        const float      place = glm::length(n.t.gripOff.pos);
-        const float      turn  = 2.f * za::atan2(glm::length(glm::vec3{r.x, r.y, r.z}), za::abs(r.w)) / deg;
-        if (place > vr_rigqol_far_grip.value || turn > vr_rigqol_far_turn.value)
+        // the cause, not the arm; the row says so, in place of the left hand's reach and of "lets go by design".
+        // By its place alone: a large turn (his keys have 115 to 160 degrees on hands that hold) is no proof of a
+        // cause; the Data window marks it all the same)
+        const float place = glm::length(n.t.gripOff.pos);
+        if (place > vr_rigqol_far_grip.value)
         {
             worst[7] = za::max(place, 0.1f);
             worst[0] = P.reach[0];
@@ -788,15 +789,17 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
 {
     agpose::Key k;
     return code >= 0 && agpose::isGunCategory(agpose::classOf(code)) && agpose::poseOf(code) != agpose::Dazzle &&
-           agpose::get(code, k) &&
-           (glm::length(k.v[agpose::GripPos]) > vr_rigqol_far_grip.value ||
-            glm::length(k.v[agpose::GripTurn]) > vr_rigqol_far_turn.value);
+           agpose::get(code, k) && glm::length(k.v[agpose::GripPos]) > vr_rigqol_far_grip.value;
 }
 
 // Key `code`'s grip offset zeroed (its place and turn; the rest of the key kept), one undo step.
 void resetFarGrip(int code)
 {
     agpose::Key k = agpose::value(code);
+    if (agpose::previewing(code))
+    {
+        agpose::clearPreview(); // (the scene's far offset is only shown: `vr_rigstudio_qol fargrip`)
+    }
     pushPoseUndo(code);
     k.v[agpose::GripPos]  = glm::vec3{0.f};
     k.v[agpose::GripTurn] = glm::vec3{0.f};
@@ -4937,6 +4940,13 @@ void qol_f()
         goCheckStart();
         return;
     }
+    if (!ZA_STRCMP(a, "fargrip"))
+    {
+        // (rigsolve's checklist scene: the subject's key shown with the grip offset his enforcer's Sprayer Run had,
+        // once the subject holds its key; previewed only: nothing of his is archived)
+        q.pendFar = true;
+        return;
+    }
     if (!ZA_STRCMP(a, "standins"))
     {
         int       strays = 0;
@@ -5588,6 +5598,15 @@ void qolFrame()
     goCheckTick();
     shotTick();
     solveTestTick();
+    if (q.pendFar && q.jumpPose < 0 && subjectHoldsKey() && noteFresh())
+    {
+        agpose::Key k         = agpose::value(curCode());
+        k.v[agpose::GripPos]  = glm::vec3{25.87f, -1.55f, -4.f};
+        k.v[agpose::GripTurn] = glm::vec3{-20.4f, 65.f, -30.8f};
+        agpose::setPreview(curCode(), k);
+        q.pendFar   = false;
+        q.holdSince = host_framecount;
+    }
     if (q.pendGrip > 0)
     {
         // (rigsolve: the row's Use grip N, once Go has the subject on the row's key)
