@@ -103,7 +103,7 @@ struct CopyItem
         reach{0.f}; // as drawn when done: the weapon off the source's (degrees), the hand off its place (units)
     float       bestErr{0.f};
     agpose::Key bestKey;
-    bool        settled{false}, unsettled{false};
+    bool        settled{false}, unsettled{false}, restored{false};
     agpose::Key keyBefore; // (before its limits' move was laid on)
     float       reachBefore{0.f};
 };
@@ -494,13 +494,14 @@ struct CopyEye
         r.settled.v[pp] = key.v[pp] + lim;
         if (frame)
         {
-            // (a held weapon: turned as the source's is drawn, about the hand)
+            // (a held weapon: its goal turned as the source's weapon is drawn, about the hand; from the goal's own
+            // turn, not the drawn one: a wrist at its limit never winds the turn up)
             const glm::quat wantRot = glm::normalize(ps.weapon[h].rot);
-            const glm::quat dR      = glm::normalize(wantRot * glm::inverse(glm::normalize(pd.weapon[h].rot)));
+            const glm::quat dR      = glm::normalize(wantRot * glm::inverse(glm::normalize(td.weapon[h].rot)));
             const glm::vec3 lever   = pd.weapon[h].pos - pd.hand[h].pos;
             const float     ang     = copyAngleBetween(pd.weapon[h].rot, wantRot);
             r.angle                 = za::max(r.angle, ang);
-            r.err                   = za::max(r.err, ang * 0.1f);
+            r.err                   = za::max(r.err, copyAngleBetween(td.weapon[h].rot, wantRot) * 0.1f);
             r.key.v[pp]             = r.key.v[pp] + (dR * lever - lever);
             r.key.v[pp + 1]         = agpose::turnOf(dR * agpose::turnRotation(key.v[pp + 1]));
         }
@@ -588,10 +589,11 @@ void copySumUp()
     }
     q_snprintf(cpy.report,
                sizeof(cpy.report),
-               "%d keys copied to %d humanoid and class cells, %d of yours kept, %d by numbers (not held)%s",
+               "%d keys copied to %d humanoid and class cells, %d of yours kept%s, %d by numbers (not held)%s",
                copied,
                static_cast<int>(cpy.cells.size()),
                kept,
+               copied == 0 && kept > 0 ? " (tick Replace the keys I tuned to overwrite them)" : "",
                numbers,
                tail);
 }
@@ -967,9 +969,10 @@ void copyJobTick()
             }
             // (corrected as far as it goes: the best key seen kept; a hand its body holds off its goal: the goal
             // moved to where the hand is drawn; measured once more as kept)
-            if (r.err > it.bestErr * 1.05f + copyNearUnits)
+            if (!it.restored && r.err > it.bestErr * 1.05f + copyNearUnits)
             {
                 it.rounds = copyRoundsMost;
+                it.restored = true; // (once: a pose that never stands still, the run's bob, measures a little off each time)
                 agpose::set(it.dst, it.bestKey);
                 again = true;
                 return;
@@ -1199,6 +1202,28 @@ void copyMeasureTick()
                 s.reachMost = za::max(s.reachMost, it.reach);
             }
         }
+        // (each copy's own line: a long measure stopped half way still tells what it held)
+        CopyStats job;
+        for (const CopyItem& it : cpy.items)
+        {
+            if (it.measured)
+            {
+                job.n++;
+                job.angleSum += it.angle;
+                job.reachSum += it.reach;
+                job.angleMost = za::max(job.angleMost, it.angle);
+                job.reachMost = za::max(job.reachMost, it.reach);
+            }
+        }
+        Con_Printf("rigcopy measure job: %s, from %s, %s: %d keys, weapon angle mean %.2f most %.2f deg, hand mean %.2f most %.2f units\n",
+                   cpy.measure % 2 == 0 ? "by eye" : "old fit",
+                   agpose::kindTitle(cpy.fromKind),
+                   agpose::classTitle(cpy.fromClass),
+                   job.n,
+                   static_cast<double>(job.n ? job.angleSum / static_cast<float>(job.n) : 0.f),
+                   static_cast<double>(job.angleMost),
+                   static_cast<double>(job.n ? job.reachSum / static_cast<float>(job.n) : 0.f),
+                   static_cast<double>(job.reachMost));
         copyJobApply(false);
         cpy.measure++;
     }
@@ -1221,7 +1246,8 @@ void copyWindowBody()
         "beside the subject, and the target's key is set so its weapon points as the source's and its hand sits at "
         "the same place from its own shoulders, by its own shoulder width and arm length; a first draft to adjust. "
         "Pickup and the Dazzle Shield are always copied as numbers. Preview shows the result on the targets standing "
-        "side by side; Apply keeps it (one undo step), Discard puts everything back.");
+        "side by side; Apply keeps it (one undo step), Discard puts everything back. With the Pose Keys tool, Ctrl+C "
+        "copies the key on screen and Ctrl+V pastes it on the key on screen.");
     ImGui::BeginDisabled(cpy.follow || busy);
     const int nk = copyKindCount();
     ImGui::SetNextItemWidth(130.f);

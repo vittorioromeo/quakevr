@@ -682,3 +682,51 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
   catalogue the kind holds in that class. Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class
   Picker Test): every kind's every class entry posed in it or said to hold none; ends on `rigstudio_classes: N passed, M
   failed` (rigspear).
+
+## Copy Pose (rigcopy, 2026-12-13)
+
+`vr_rigstudio_copy.cpp`; ROUND28.md "rigcopy". **Window > Copy Pose**, or **Copy Pose...** beside Reset This Pose in
+Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes and other humanoids.
+- **From**: the pose on screen (From what is on screen: the Pose Studio Data's kind, class, pose and key), or picked in
+  the window.
+- **What**: This pose (a strike: its three keys, and with Strike times its in-between keys and every key's place in the
+  act), This key only, Every pose of the class (the poses the target class has too; a key shared by more than the
+  class, the shared Pickup or a Dazzle Shield of classes held alike, is left alone; with IK stretch the class's stretch).
+  **Parts**: Right arm (Right Place and Turn, the right elbow's pole), Left arm, off hand (Left Place and Turn, the left
+  elbow's pole, the grip offset, Off Hand), Torso, Strike times. **Mirrored** (Fists, Two Guns, Two Melee Weapons: left
+  and right swapped, `agpose::mirrored`; ticking the From cell itself mirrors the pose in place).
+- **To**: a grid, a row per humanoid and a column per weapon class (built from `agpose::classOrder`: a new class is a new
+  column). A cell is empty where the humanoid holds no weapon of the class, `-` where the class has no such pose. **All
+  one-handed melee** ticks Sword, Axe and Hammer of the From humanoid, **This class on every humanoid** the From class's
+  column. A cell in **amber** holds keys you tuned (`agpose::tuned`: a key in your config, or a shipped key of that very
+  code; not one read from another kind's rows, a rifle's or the old One-Handed Melee's): they are **kept** unless
+  **Replace the keys I tuned** is ticked (the box counts them).
+- **On the same humanoid** the numbers are copied as they are (Sword, Axe and Hammer's Ready is the whole drawn pose,
+  rigsplit, so it is the same hand and blade). **Between humanoids** the copy is **Fitted by eye** (or Same numbers): the
+  source and the targets stand beside the subject (`qolStandIns`, the Compare grid's row), each key is held on them,
+  settled, and the target's key is corrected from what is drawn, up to four rounds: the weapon turned as the source's
+  (model space, so an aim stays on its line), the hand at the source's place from its shoulders, carried to the target's
+  body (`copyCarried`: between the shoulders by the shoulders' width, past them and forward, up and down by the arm's
+  length), the elbows' poles and the torso's turn as they are. A hand the target's body holds off that place (out of
+  reach, pushed out of its chest) is not chased: the key ends where the hand is drawn (as Auto-Fix moves it), so the copy
+  leaves no hand "in the body". An off hand on the gun follows the gun (its grip offset is copied as numbers). Pickup and
+  the Dazzle Shield are copied as numbers (their places are the floor's and the shield's, not the shoulders').
+- **Preview**: the copy is laid on and the source ("from:") and up to seven targets stand side by side, held in the key
+  copied (arrows: the other keys; Next humanoids: more than seven); a table lists per target the keys copied, kept, and
+  how far the drawn weapon (degrees) and hand (units) are off the source's. **Apply** keeps it as **one undo step**
+  (keys and IK stretch); **Discard**, closing the window or the studio, a map change put everything back. Apply without
+  a preview runs the copy and keeps it.
+- **Ctrl+C / Ctrl+V** with the Pose Keys tool: the key on screen copied; pasted on the key on screen (one undo step):
+  on the same humanoid its numbers as copied, on another humanoid the same pose by eye (from the source as it is now),
+  another pose of another humanoid by its numbers, fitted. The Edit menu's bone clipboard is now named Copy / Paste
+  Bones' Pose.
+- Console: `vr_rigstudio_copy show | from <kind> <class> <pose> [phase] | screen | what <0 key|1 pose|2 class> | parts
+  <1 right + 2 left + 4 torso + 8 times + 16 stretch> | mirror | replace | how <0 eye|1 numbers|2 old fit> | to <kind>
+  <class> [0|1] | to none|onehanded|everykind | preview | apply | discard | copy | paste | debug | measure [classes]`;
+  a copy prints `rigcopy cell:` lines and `rigcopy done:`. `measure` copies every pose of the classes given (the rifle,
+  the pistol, the sword, two-handed melee and the fists by default) from every humanoid to every other, by eye and by
+  the old fit (Copy to the other kind's `fitKey`), holds each result and prints `rigcopy measure:` lines (the weapon's
+  angle and the hand's place off the source's, mean and most), nothing kept.
+- Test: `vr_rigstudio_test_copy` (Debug > Tests > Rig Studio: Copy Pose Test; the studio open on a shotgun grunt, flat
+  screen; ends on `rigstudio_copy: N passed, M failed`; your keys are put back). Scene: `rigstudio_copy_pose`.
+- Not in the VR Pose Studio (POSE_PARITY.md: n/a rows; it keeps Copy to the other kind).

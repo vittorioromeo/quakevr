@@ -1965,6 +1965,8 @@ void helpWindow()
         {"I", "key the selected bones at the frame"},
         {"Space / Left / Right", "play or pause / a frame back / on (an act held: its strike timeline's)"},
         {"Strike timeline", "Pose Studio Data, a strike or the Cast: play, loop, speed, step, scrub; Onion Skin"},
+        {"Ctrl+C / Ctrl+V (Pose Keys)",
+         "copy the key on screen / paste it on the key on screen; Window > Copy Pose for more"},
         {"Tools > Display > IK Ghost", "where the set values put each hand and weapon, before the IK"},
         {"H / Alt+H", "hide the selected bones / show all"},
         {"Weights: click, Shift, Ctrl", "select a vertex, add, remove; drag: a box"},
