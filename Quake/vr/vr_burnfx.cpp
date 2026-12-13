@@ -5,6 +5,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
@@ -21,8 +22,10 @@
 #include "sys.h"
 
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "tunables/vr_tunables_grass.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_geom.hpp"
+#include "vr_hash.hpp"
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
@@ -252,7 +255,64 @@ void reset()
 // seat-shared: a registration, not state.
 mem::Reset burnfxClientStateReset{"burnfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 
+// The front's unevenness at a cell, in seconds (about -1..1 times FRONT_LOBES + FRONT_CELL): value noise 5 cells
+// wide (the lobes) plus the cell's own.
+[[nodiscard]] float frontNoise(const int gx, const int gy)
+{
+    constexpr int LOBE = 5;
+    const int     lx   = static_cast<int>(za::floor(static_cast<float>(gx) / static_cast<float>(LOBE)));
+    const int     ly   = static_cast<int>(za::floor(static_cast<float>(gy) / static_cast<float>(LOBE)));
+    const float   fx   = static_cast<float>(gx - lx * LOBE) / static_cast<float>(LOBE);
+    const float   fy   = static_cast<float>(gy - ly * LOBE) / static_cast<float>(LOBE);
+    const float   sx   = fx * fx * (3.f - 2.f * fx);
+    const float   sy   = fy * fy * (3.f - 2.f * fy);
+    constexpr int SALT = 7919;
+    const float   a    = cellNoise(lx + SALT, ly);
+    const float   b    = cellNoise(lx + 1 + SALT, ly);
+    const float   c    = cellNoise(lx + SALT, ly + 1);
+    const float   d    = cellNoise(lx + 1 + SALT, ly + 1);
+    const float   lobe = (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+    return lobe * 2.f * FRONT_LOBES + cellNoise(gx - SALT, gy + SALT) * 2.f * FRONT_CELL;
+}
+
 } // namespace
+
+float cellNoise(const int gx, const int gy)
+{
+    const za::U32 h = hashU32(static_cast<za::U32>(gx) * 73856093u ^ static_cast<za::U32>(gy) * 19349663u ^ 0x6275726eu);
+    return static_cast<float>(h & 0xffffu) * (1.f / 65535.f) - 0.5f;
+}
+
+bool fireShown()
+{
+    return vr_burnfx_glow.value > 0.f;
+}
+
+float fireGlow()
+{
+    return za::clamp(vr_burnfx_glow.value, 0.f, 4.f);
+}
+
+float fireSpeed()
+{
+    return za::max(vr_grass_burn_spread.value, 0.f);
+}
+
+float fireTime()
+{
+    return za::clamp(vr_grass_burn_time.value, 0.2f, 20.f);
+}
+
+float frontWait(const float d, const int gx, const int gy)
+{
+    const float speed = fireSpeed();
+    if (speed <= 0.f)
+    {
+        return 0.f;
+    }
+    const float t = d / speed;
+    return za::max(t + frontNoise(gx, gy) * za::min(t * 4.f, 1.f), 0.f);
+}
 
 void lit(const glm::vec3& at, const float amount)
 {

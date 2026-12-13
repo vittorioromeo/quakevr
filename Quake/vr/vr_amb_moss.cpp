@@ -95,10 +95,12 @@ constexpr glm::vec3 ROOT_BROWN{0.19f, 0.13f, 0.075f};
 // A strand: 72 bytes, moss_vertex_shader's 5 instanced attributes.
 struct MossInstance
 {
-    glm::vec4 rootLen{0.f};              // xyz root, w length
-    glm::vec4 lightWidth{0.f};           // rgb baked light, w half width
-    glm::vec4 colorSeed{0.f};            // rgb colour, a kind + seed
-    glm::vec4 state{1.f, 0.f, 0.f, 0.f}; // x share left (cut), y burn, z when burnt, w a piece's tilt
+    glm::vec4 rootLen{0.f};    // xyz root, w length
+    glm::vec4 lightWidth{0.f}; // rgb baked light, w half width
+    glm::vec4 colorSeed{0.f};  // rgb colour, a kind + seed
+    // (burnall. z: when the fire's front reaches it, cl.time: ahead of the clock while it waits. w: a hanging strand's:
+    // where the flame touched it, 0 its root..1 its tip; a falling piece's: its tilt)
+    glm::vec4 state{1.f, 0.f, 0.f, 0.f}; // x share left (cut), y burn, z when it catches, w where / tilt
     za::U16   styles[4]{};
 };
 constexpr GLuint ATTRIBS = 5;
@@ -737,7 +739,19 @@ bool applyBurn(MossInstance& s, const Burn& b)
     }
     if (s.state.y < 0.15f)
     {
-        s.state.z = b.time; // (one burning or burnt already goes on from there: its fire isn't begun again)
+        // (one burning or burnt already goes on from there: its fire isn't begun again)
+        // burnall: the grass's fire. The front goes from the flame, strand to strand (burnfx::frontWait, uneven by the
+        // root's 8-unit cell), and on the strand from where the flame touched it. With the glow at 0: charred at once.
+        const glm::vec3 root{s.rootLen};
+        const float     len = za::max(s.rootLen.w * s.state.x, 0.01f);
+        const float     z   = za::clamp(b.pos.z, root.z - len, root.z);
+        const float     d   = glm::length(b.pos - glm::vec3{root.x, root.y, z});
+        s.state.z           = burnfx::fireShown()
+                                  ? b.time + burnfx::frontWait(d,
+                                                               static_cast<int>(za::floor(root.x / 8.f)),
+                                                               static_cast<int>(za::floor(root.y / 8.f)))
+                                  : -100.f;
+        s.state.w           = (root.z - z) / len;
     }
     s.state.y = v;
     return true;
@@ -1758,8 +1772,8 @@ void update()
                        static_cast<float>(state.stats.pushers)};
     u.p3   = glm::vec4{za::clamp(vr_moss_sway.value, 0.f, 10.f),
                        static_cast<float>(cl.time),
-                       za::clamp(vr_burnfx_glow.value, 0.f, 4.f), // (drillburn s3: the burning strands' glow, times)
-                       0.f};
+                       burnfx::fireGlow(),  // (drillburn s3: the burning strands' glow, times)
+                       burnfx::fireTime()}; // (burnall: the grass's fire, its time)
     int nd = 0;
     for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
     {
@@ -2137,7 +2151,8 @@ void burnHere_f()
     vec3_t f, r, u;
     AngleVectors(r_refdef.viewangles, f, r, u);
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const glm::vec3 at = eye + glm::vec3{f[0], f[1], f[2]} * 96.f;
+    // (vr_moss_burn_here [scale 1] [ahead 96]: a blast's burn that far ahead of the view)
+    const glm::vec3 at = eye + glm::vec3{f[0], f[1], f[2]} * (Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 96.f);
     const int n = burnAt(at, za::clamp(vr_moss_burn_blast.value, 0.f, 512.f) * (Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 1.f));
     Con_Printf("vr_moss_burn_here: %d strands burnt\n", n);
 }

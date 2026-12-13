@@ -33,11 +33,14 @@ namespace qvr::ambwebs
 {
 
 // A vertex of the ambient effects' one program (glprogs.ambwebs): world position, atlas uv, colour (rgb lit, a alpha).
+// burnall: and a burning web's fire there: the seconds since the fire's front passed it (under 0: still to come; -1000:
+// nothing burns: a whole web, a cut piece, a fly).
 struct Vertex
 {
     float  pos[3];
     float  uv[2];
     za::U8 rgba[4];
+    float  fire{-1000.f};
 };
 
 void init();     // commands (once at client init)
