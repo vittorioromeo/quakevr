@@ -631,12 +631,16 @@ struct FloodLightVert
 
 struct Mesh
 {
-    const qmodel_t*      model           = nullptr;
-    char                 name[MAX_QPATH] = {};
-    int                  visframe        = 0;   // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
-    float                cell            = 0.f; // vr_water_geo_cell it was cut at
-    bool                 built           = false;
-    GLuint               vbo = 0, ibo = 0;
+    const qmodel_t* model           = nullptr;
+    char            name[MAX_QPATH] = {};
+    int             visframe        = 0;   // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
+    float           cell            = 0.f; // vr_water_geo_cell it was cut at
+    bool            built           = false;
+    GLuint          vbo = 0, ibo = 0;
+    // (floodtime) The pair of buffers not in use: a floods' swap writes the new mesh into it and takes it, the pair in
+    // use until then becomes the spare. No buffer name is made or freed at a swap (making one cost 0.3 to 1.2 ms on
+    // the PC: glGenBuffers gives a value back, so the driver's own thread is waited for).
+    GLuint               spareVbo = 0, spareIbo = 0;
     za::Vector<MeshFace> faces; // by texnum
     za::Vector<int>      leaves;
     // this view's: (first index, count) pairs, a texture's from ranges[texBegin[texnum]] to ranges[texEnd[texnum]]
@@ -1053,7 +1057,15 @@ void freeMesh()
     {
         GL_DeleteBuffer(mesh.ibo);
     }
-    mesh.vbo = mesh.ibo = 0;
+    if (mesh.spareVbo)
+    {
+        GL_DeleteBuffer(mesh.spareVbo);
+    }
+    if (mesh.spareIbo)
+    {
+        GL_DeleteBuffer(mesh.spareIbo);
+    }
+    mesh.vbo = mesh.ibo = mesh.spareVbo = mesh.spareIbo = 0;
     mesh.faces.clear();
     mesh.leaves.clear();
     mesh.lava.clear();
@@ -1959,8 +1971,9 @@ void findLeaves(const MeshBuild& b)
     }
 }
 
-// The mesh's buffers (and, developer 1, its numbers and hash).
-void uploadMesh(const MeshBuild& b)
+// The mesh's buffers (and, developer 1, its numbers and hash). `vbo`, `ibo`: a pair of buffers to take instead of new
+// ones (a floods' swap's spare pair: their storage given anew with the data, their names kept).
+void uploadMesh(const MeshBuild& b, const GLuint vbo = 0, const GLuint ibo = 0)
 {
     Mesh&                                  dst      = *b.out;
     const za::Vector<MeshVert>&            verts    = b.verts;
@@ -1968,17 +1981,32 @@ void uploadMesh(const MeshBuild& b)
     const za::Vector<za::Vector<Segment>>& rims     = b.rims;
     const unsigned                         flatBase = b.flatBase;
     const float                            cell     = b.cell;
-    dst.vbo                                         = GL_CreateBuffer(GL_ARRAY_BUFFER,
-                                                                      GL_STATIC_DRAW,
-                                                                      "vr liquid mesh verts",
-                                                                      verts.size() * sizeof(MeshVert),
-                                                                      verts.data());
-    dst.ibo                                         = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
-                                                                      GL_STATIC_DRAW,
-                                                                      "vr liquid mesh indices",
-                                                                      fullIdx.size() * sizeof(unsigned),
-                                                                      fullIdx.data());
-    za::SizeT rimCount                              = 0;
+    if (vbo && ibo)
+    {
+        GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
+        GL_BufferDataFunc(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(verts.size() * sizeof(MeshVert)), verts.data(), GL_STATIC_DRAW);
+        GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        GL_BufferDataFunc(GL_ELEMENT_ARRAY_BUFFER,
+                          static_cast<GLsizeiptr>(fullIdx.size() * sizeof(unsigned)),
+                          fullIdx.data(),
+                          GL_STATIC_DRAW);
+        dst.vbo = vbo;
+        dst.ibo = ibo;
+    }
+    else
+    {
+        dst.vbo = GL_CreateBuffer(GL_ARRAY_BUFFER,
+                                  GL_STATIC_DRAW,
+                                  "vr liquid mesh verts",
+                                  verts.size() * sizeof(MeshVert),
+                                  verts.data());
+        dst.ibo = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
+                                  GL_STATIC_DRAW,
+                                  "vr liquid mesh indices",
+                                  fullIdx.size() * sizeof(unsigned),
+                                  fullIdx.data());
+    }
+    za::SizeT rimCount = 0;
     for (const auto& r : rims)
     {
         rimCount += r.size();
@@ -2203,6 +2231,9 @@ void buildMesh(qmodel_t* m, float cell)
         return;
     }
     uploadMesh(b);
+    // (floodtime) the floods' swaps' spare pair, made with the map's mesh (empty until the first swap fills it)
+    mesh.spareVbo = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh verts", 0, nullptr);
+    mesh.spareIbo = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh indices", 0, nullptr);
     recordPins(b.verts, b.cell); // the surface's height on the CPU (surfaceRise)
 }
 
@@ -2248,20 +2279,15 @@ void dropFloodBuild()
     return waves || vr_water_foam.value > 0.f || vr_heat_haze.value > 0.f;
 }
 
-// A finished build put in place of the mesh in use: its buffers made, the old ones freed.
+// A finished build put in place of the mesh in use: its data put in the spare pair of buffers, which is taken; the
+// pair in use until now is the next swap's spare (last drawn from a swap ago: the floods' rise or a job between).
 void putFloodBuild(FloodBuild& fb)
 {
     const double t0 = Sys_DoubleTime();
-    uploadMesh(fb.b);
-    if (mesh.vbo)
-    {
-        GL_DeleteBuffer(mesh.vbo);
-    }
-    if (mesh.ibo)
-    {
-        GL_DeleteBuffer(mesh.ibo);
-    }
+    uploadMesh(fb.b, mesh.spareVbo, mesh.spareIbo);
     Mesh& o          = fb.out;
+    mesh.spareVbo    = mesh.vbo;
+    mesh.spareIbo    = mesh.ibo;
     mesh.vbo         = o.vbo;
     mesh.ibo         = o.ibo;
     mesh.faces       = ZA_MOVE(o.faces);
