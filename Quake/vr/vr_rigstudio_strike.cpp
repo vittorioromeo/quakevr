@@ -40,6 +40,7 @@
 #include "host.h"
 #include "vr_agarms.hpp"
 #include "vr_agpose.hpp"
+#include "vr_meleetell.hpp"
 #include "vr_meleeaudit.hpp"
 #include "vr_agoffgrip.hpp"
 #include "vr_posestudio.hpp"
@@ -1882,6 +1883,9 @@ void strikeKeysTestTick()
 // Each stretch where the tip travels must stay within `bound` units of its plane as sent (0.75 if not given), and the
 // drawn hand (the game's own arms: the Pose Keys tool) within `gap` units of its goal (4 if not given). `log`: an
 // `SWP|` line a step (Misc/quakevr/meleeaudit/swingpath.py draws them). Ends `rigstudio swingpath: N passed, M failed`.
+// For each in-between key (a strike's phases 3..9) it also prints how far the straight way would pass from the key's
+// own pose without it (ROUND28 "swings3"): between its two neighbours, and between the named keys either side of it
+// (every in-between key out): the hand's place (units) and the weapon's turn (degrees) where the way comes nearest.
 struct PathTest
 {
     bool                  on{false};
@@ -1899,6 +1903,9 @@ struct PathTest
     za::Vector<glm::vec3> dirs;
     za::Vector<glm::vec3> goalTips; // the weapon's goal (the pose, before the arms place it): its tip, its direction
     za::Vector<glm::vec3> goalDirs;
+    za::Vector<glm::vec3> goalHands; // (its hand and its edge: the in-between keys' report)
+    za::Vector<glm::vec3> goalUps;
+    za::Vector<int>       boundPhase;     // the stretches' ends' key phases (-1: the act's start, its end)
     float                 placedGap{0.f}; // the studio's placed weapon from its goal, at most (units)
     float                 drawnGap{0.f};  // the drawn weapon's hand from the goal's
     bool                  shot{false};    // a screenshot at the first key (log 2)
@@ -2026,21 +2033,27 @@ void swingPathTestTick()
             {
                 const float len = strikeLength();
                 ptest.bounds.pushBack(0.f);
+                ptest.boundPhase.pushBack(-1);
                 for (int k = 0; k < agpose::maxStrikeKeys; k++)
                 {
                     if (s.has[k] && s.keys[k] > 0.f && s.keys[k] < len)
                     {
                         za::SizeT at = ptest.bounds.size();
                         ptest.bounds.pushBack(s.keys[k]);
+                        ptest.boundPhase.pushBack(k);
                         for (; at > 0 && ptest.bounds[at - 1] > ptest.bounds[at]; at--)
                         {
-                            const float v        = ptest.bounds[at - 1];
-                            ptest.bounds[at - 1] = ptest.bounds[at];
-                            ptest.bounds[at]     = v;
+                            const float v            = ptest.bounds[at - 1];
+                            ptest.bounds[at - 1]     = ptest.bounds[at];
+                            ptest.bounds[at]         = v;
+                            const int ph             = ptest.boundPhase[at - 1];
+                            ptest.boundPhase[at - 1] = ptest.boundPhase[at];
+                            ptest.boundPhase[at]     = ph;
                         }
                     }
                 }
                 ptest.bounds.pushBack(len);
+                ptest.boundPhase.pushBack(-1);
                 // (a frame a step, and each key's own time: the stretches' ends read exactly)
                 za::SizeT nb = 1;
                 for (float at = 0.f; at < len; at += frameStep)
@@ -2124,6 +2137,12 @@ void swingPathTestTick()
                 const glm::vec3 gtip = gh + gd * glm::length(tp - h);
                 ptest.goalTips.pushBack(gtip);
                 ptest.goalDirs.pushBack(gd);
+                {
+                    const glm::vec3 guw = glm::vec3{sm * glm::vec4{st.note.t.weapon[0].rot * glm::vec3{0.f, 0.f, 1.f}, 0.f}};
+                    ptest.goalHands.pushBack(gh);
+                    ptest.goalUps.pushBack(
+                        glm::normalize(glm::vec3{guw.x * c + guw.y * sn, -guw.x * sn + guw.y * c, guw.z}));
+                }
                 const glm::vec3 ph = own(glm::vec3{sm * glm::vec4{st.note.placed.weapon[0].pos, 1.f}});
                 ptest.placedGap    = za::max(ptest.placedGap, glm::length(ph - gh));
                 ptest.drawnGap     = za::max(ptest.drawnGap, glm::length(h - gh));
@@ -2255,6 +2274,91 @@ void swingPathTestTick()
                                static_cast<double>(tipOff)));
                 }
             }
+            {
+                // (the in-between keys: the straight way without each, against the key's own pose)
+                const auto poseAt = [&](za::SizeT b, agpose::SwingPose& out)
+                {
+                    for (za::SizeT k = 0; k < ptest.at.size(); k++)
+                    {
+                        if (za::abs(ptest.at[k] - ptest.bounds[b]) <= 1e-4f)
+                        {
+                            out = agpose::SwingPose{ptest.goalHands[k], ptest.goalDirs[k], ptest.goalUps[k]};
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+                const auto frame = [](const agpose::SwingPose& p)
+                {
+                    const glm::vec3 f = glm::normalize(p.fw);
+                    const glm::vec3 u = glm::normalize(p.up - f * glm::dot(p.up, f));
+                    return glm::mat3{f, glm::cross(u, f), u};
+                };
+                const auto passes = [&](za::SizeT a, za::SizeT k, za::SizeT b, float& place, float& turn)
+                {
+                    agpose::SwingPose pa, pk, pb;
+                    if (!poseAt(a, pa) || !poseAt(k, pk) || !poseAt(b, pb))
+                    {
+                        return false;
+                    }
+                    place = 1e9f;
+                    turn  = 0.f;
+                    // (where the way comes nearest: the hand's distance and the turn weighed as the game weighs them,
+                    // a point 30 units along the weapon)
+                    float best = 1e9f;
+                    for (int i = 0; i <= 200; i++)
+                    {
+                        const agpose::SwingPose w = agpose::swingAt(pa, pb, static_cast<float>(i) / 200.f);
+                        const glm::mat3         r = frame(w) * glm::transpose(frame(pk));
+                        const float ang = za::acos(za::clamp((r[0][0] + r[1][1] + r[2][2] - 1.f) * 0.5f, -1.f, 1.f));
+                        const float d   = glm::length(w.pos - pk.pos);
+                        if (d + ang * 30.f < best)
+                        {
+                            best  = d + ang * 30.f;
+                            place = d;
+                            turn  = ang / deg;
+                        }
+                    }
+                    return true;
+                };
+                for (za::SizeT b = 1; b + 1 < ptest.bounds.size(); b++)
+                {
+                    if (ptest.boundPhase[b] < 3)
+                    {
+                        continue;
+                    }
+                    za::SizeT na = b - 1, nb = b + 1;
+                    while (na > 0 && ptest.boundPhase[na] >= 3)
+                    {
+                        na--;
+                    }
+                    while (nb + 1 < ptest.bounds.size() && ptest.boundPhase[nb] >= 3)
+                    {
+                        nb++;
+                    }
+                    float p1 = 0.f, t1 = 0.f, p2 = 0.f, t2 = 0.f;
+                    if (passes(b - 1, b, b + 1, p1, t1) && passes(na, b, nb, p2, t2))
+                    {
+                        Con_Printf(
+                            "rigstudio swingpath: midkey kind %d class %d pose %d phase %d at %.3f s: without it, between "
+                            "its neighbours (%.3f, %.3f s) the way passes %.2f units %.1f deg from it; between the named "
+                            "keys (%.3f, %.3f s) %.2f units %.1f deg\n",
+                            st.pdKind,
+                            st.pdClass,
+                            st.pdPose,
+                            ptest.boundPhase[b],
+                            static_cast<double>(ptest.bounds[b]),
+                            static_cast<double>(ptest.bounds[b - 1]),
+                            static_cast<double>(ptest.bounds[b + 1]),
+                            static_cast<double>(p1),
+                            static_cast<double>(t1),
+                            static_cast<double>(ptest.bounds[na]),
+                            static_cast<double>(ptest.bounds[nb]),
+                            static_cast<double>(p2),
+                            static_cast<double>(t2));
+                    }
+                }
+            }
             t.check(ptest.drawnGap <= ptest.gapBound,
                     name,
                     va("pose %d: the drawn weapon's hand stays within %.1f units of its goal (%.2f at most)",
@@ -2278,6 +2382,9 @@ void swingPathTestTick()
             ptest.dirs.clear();
             ptest.goalTips.clear();
             ptest.goalDirs.clear();
+            ptest.goalHands.clear();
+            ptest.goalUps.clear();
+            ptest.boundPhase.clear();
             ptest.bounds.clear();
             ptest.waited = 0;
             ptest.step   = ptest.second > 0 ? 0 : 99;
@@ -2348,7 +2455,14 @@ void strikeTestTick()
             if (s.timed && s.heldPose == agpose::Shove)
             {
                 const float len = strikeLength();
-                t.check(za::abs(len - 0.56f) < 0.002f, name, va("the shove's length %.4f (want 0.56)", len));
+                // (the shove's own times, VR_AGP_SHOVE_WIND, _PUSH, _RECOVER, _BACK, each by its multiplier as the
+                // game takes them: meleetell::shoveTimes; 0.56 s before the multipliers)
+                float tw = 0.18f, ts = 0.12f, th = 0.1f, tr = 0.16f;
+                meleetell::shoveTimes(tw, ts, th, tr);
+                const float want = tw + ts + th + tr;
+                t.check(za::abs(len - want) < 0.002f,
+                        name,
+                        va("the shove's length %.4f (want %.4f)", static_cast<double>(len), static_cast<double>(want)));
                 t.check(s.keys[0] < s.keys[1] && s.keys[1] < s.keys[2] && s.keys[2] < len,
                         name,
                         va("its keys in order %.3f %.3f %.3f", s.keys[0], s.keys[1], s.keys[2]));

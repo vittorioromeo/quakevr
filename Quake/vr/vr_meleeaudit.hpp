@@ -19,6 +19,9 @@ void init();
 // arms' placing (vr_hitreact_skin.cpp relinkSkinnedEnd) while wantsArms(). Model space is the humanoid's own (x
 // forward, y left, z up; model units); armjitter.py turns it into the world by its drawn origin, yaw and scale.
 // vr_armjitter_log 1: an "MJ|" line per humanoid per drawn frame (Misc/quakevr/meleeaudit/armjitter.py reads them).
+// Where this is its server the line ends with the right weapon in the world: its grip and 30 units along it as drawn
+// (its client entity), then as the game has it this frame (the weapon the hit, the parry and the tell read):
+// Misc/quakevr/meleeaudit/swingdrawn.py and vr_swingdrawn_test compare them (ROUND28 "swings4").
 // vr_armjitter_test <seconds>: the change of step a frame (the second difference, in units at 72 Hz) of the wrist and
 // the weapon's tip in the humanoid's own space while it moves and is not striking; ends `armjitter_test: N passed, M
 // failed`.
@@ -38,8 +41,9 @@ struct ArmsDrawn
     glm::vec3 wrist{0.f}, elbow{0.f};     // the right arm as solved
     glm::vec3 wristL{0.f};                // the left wrist
     // What held the right hand off its goal (agarms::Placed's): its reach, its shoulder's limit, the torso's clearing,
-    // the body's push, its wrist's turn back, why its elbow left its pole, the skin retry
-    float why[7]{};
+    // the body's push, its wrist's turn back, why its elbow left its pole, the skin retry, the jump ease's share left
+    float why[8]{};
+    int   prop{0}; // its right weapon's entity: arms() adds the weapon as drawn and as the game has it (world)
 };
 [[nodiscard]] bool wantsArms();
 void               arms(const ArmsDrawn& a);
