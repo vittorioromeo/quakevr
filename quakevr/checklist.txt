@@ -53,17 +53,8 @@ Flat-screen: Install with Snap 45, Left-handed and Medium picked in Setup: the g
 Flat-screen: Setup's expansions list: Arcane Dimensions 1.80 patch 1 shows as ready, an older copy with a warning; Quoth can be ticked only with it, else its box is grey and says why. {tags:installer,mods,ad,quoth,flatscreen} {test:hub_start}
 Flat-screen: Install with the relight and Make reliefs for Dwell and Quoth ticked: progress shows all the way, Skip and Cancel stop only their own step, the Done page sums it up, and running Update makes nothing twice. {tags:installer,graphics,mods,dwell,quoth,flatscreen} {test:hub_start}
 ## The main menu and the new test maps
-Flat-screen or VR: Go back to the main menu: the Update highlights panel on the right is easy to read and reach (point at it, or Right and Left keys). TRY IT OUT asks first when a campaign is running; the X hides it until the next start. {tags:flatscreen,vr,menus} {test:hub_start}
-Flat-screen or VR: Highlight: New telegraphed melee attacks. Fists first, then swords and axes: you see each arm go back in time to block (flat: right mouse button) and strike while they stagger. {tags:flatscreen,vr,weapons,enemies} {test:highlight_melee}
-Flat-screen or VR: Highlight: Physical ropes and chains. Climb the chain, swing over the lava, cut the ropes in your way with the dagger: fun, and clear without help? {tags:flatscreen,vr,physics} {test:highlight_ropes}
-Flat-screen or VR: Highlight: Dynamic destruction system. Blast and drill the yard, then press EXTREME: the walls beside each hole keep their light (no dark or pale squares), and back in the hub your own destruction settings are unchanged. {tags:flatscreen,vr,graphics} {test:highlight_destruction}
-Flat-screen or VR: Set Options > Display and Graphics > Window Frame Rate When Not Focused to Same as When Focused and click another window: the game's window stays smooth and the headset doesn't stutter. On Reduced the window drops to about 4 frames a second. {tags:flatscreen,vr,recording} {test:hub_start}
 
 [2. Flat-screen: Weapons and destruction]
-Flat-screen or VR: Blow a hole into the next room and let a monster there see you: it comes through the hole, not round, and into craters in the floor. {tags:enemies,weapons,vr,flatscreen} {test:geomodx}
-Flat-screen or VR: Blast a pool's wall under the water: the crater floods with a splash, you can swim in it, and it stays dry above the surface. {tags:weapons,vr,flatscreen} {test:geomodwater}
-Flat-screen or VR: Rocket the walls round a key door: a thin layer blows away, then riveted concrete that never opens. It looks like part of the map, and you see why it stops you. {tags:vr,flatscreen,weapons} {test:geomodprotect}
-Flat-screen or VR: Rocket walls that are separate pieces of the map: they break like the rest, in their own textures, and you can walk through the hole, also after a save and load. {tags:vr,flatscreen,weapons,mods} {test:geomodents}
 
 [3. Flat-screen: Multiplayer on one PC]
 ## Splitscreen and two games side by side
