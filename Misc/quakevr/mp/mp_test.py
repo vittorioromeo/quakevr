@@ -8672,8 +8672,14 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     # on the other, 1 run of 3)
     settled(srv, (ea, ed))
     since = srv.mark()
-    if os.environ.get("MP_SWING_TRACE"):
+    if os.environ.get("MP_SWING_TRACE"):  # (the server's melee trace of each tick: "melee trace:", "melee debug:")
         srv.cmd("developer 3")
+    # (pvphits) His own game's weight spring says when it puts the sword back in his hand ("weight: main put back in
+    # the hand (the hand jumped ...)": the move then says "a jump" for 50 ms and the server takes no speed from the
+    # blade, so a swing crossing the other then dealt nothing: the cause of these swings never landing, 1 in 6 on a
+    # loaded machine, before the spring stepped on the poses' own clock).
+    att.cmd("vr_debug_weight 1")
+    att_since = att.mark()
     play(s, att, "swing", SWING_PLAY)
     got = wait_quietly(srv, r"damage: player [-\d.]+ by a melee blow .*health", 4 if guard == "upright" else 15, since,
                        "%s's swing landing" % att.name)
@@ -8683,7 +8689,16 @@ def swing(s, srv, att, dfd, ea, ed, label, guard, open_dmg=None):
     drp = wait_quietly(srv, r"dirparry: player's blow (parried|lands)[^\n]*", 1 if dmg is not None else 4, since,
                        "the server's directional parry of %s's swing" % att.name)
     grd = wait_quietly(srv, r"parry: player with hand", 0.5, since, "a guard parry")
+    att.cmd("vr_debug_weight 0")
     att.cmd("vr_mock_play")
+    att.mark()
+    played = [l.strip() for l in att.lines[att_since:]]
+    back = [l for l in played if l.startswith("weight: main put back in the hand")]
+    late = [l for l in played if l.startswith("vr_mock_play: a frame of")]
+    if late:  # (his game held up by the machine's load: the mock plays the motion late, whole)
+        s.note("%s: %s's game was held up %d times during the swing (%s)" % (label, att.name, len(late), "; ".join(late[:3])))
+    s.check("%s, %s: his sword stays with his hand through the swing (never put back in it: no jump read into the blow)"
+            % (label, guard or "empty-handed"), not back, "; ".join(back[:2]) or "never put back")
     drp = drp[1].strip() if drp else None
     s.note("%s, %s: damage %s (its strength, the zone's multiplier taken out: %s); %s" % (
         label, guard or "empty-handed", dmg, swing.strength, drp or "no dirparry line"))

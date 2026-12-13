@@ -133,7 +133,18 @@ struct WeightSeat
     Body      bodies[2];
     Wrench    wrenches[2];
     MassCache massCache[2];
+    double    springPoseTime{-1.0}; // the hands::State::poseTime the springs last advanced to (spring)
 };
+
+// The poses' own step since the last frame's (hands::State::poseTime: the tracking's sample times), which the hands'
+// moves are measured over; the frame's `dt` when either time is unknown or they are too far apart. 0: the same poses
+// again. (A pose may be a frame older than the frame's own clock: a hand's move over a late frame, divided by the short
+// frame after it, read as a hand several times as fast.)
+[[nodiscard]] double poseStep(double last, double now, float dt)
+{
+    const double posed = now - last;
+    return last >= 0.0 && now >= 0.0 && posed >= 0.0 && posed < 0.25 ? posed : static_cast<double>(dt);
+}
 [[nodiscard]] WeightSeat& wSeat()
 {
     return seat::part<WeightSeat>(seat::current(), seat::Part::Weight);
@@ -778,12 +789,9 @@ namespace
 // the play space's turn taken out: the stick's turning and walking don't count, nor does the spring's lag).
 void wrenchFrame(int h, const hands::State& s, float turnYaw, const Load& l, float dt)
 {
-    Wrench&      w     = wSeat().wrenches[h];
-    const double posed = s.poseTime - w.poseTime;
-    const double step  = w.poseTime >= 0.0 && s.poseTime >= 0.0 && posed >= 0.0 && posed < 0.25
-                             ? posed
-                             : static_cast<double>(dt);
-    w.poseTime         = s.poseTime;
+    Wrench&      w    = wSeat().wrenches[h];
+    const double step = poseStep(w.poseTime, s.poseTime, dt);
+    w.poseTime        = s.poseTime;
     if (step <= 0.0 && w.count > 0)
     {
         return; // (the same poses again)
@@ -1035,6 +1043,19 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
     QVR_PROFILE("weight");
     const float     m2u  = units::metresToUnits();
     const glm::vec3 base = s.playerOrigin + s.lean;
+    // The springs advance on the poses' own clock, as the wrenches do and as the server's melee measures a blow
+    // (VR_Melee_Track over vr_posetime): the hands moved over the poses' step, not the frame's. On the frame's dt, a
+    // late frame and a short one after it (a loaded machine, a dropped frame) read a swinging hand as jumped (over
+    // jumpSpeed): the weapon put back and marked a jump for jumpLatch, and the server took no speed from the blow
+    // crossing its target then (mp_test.py melee/blade: a sword's swing between players dealt nothing, 1 swing in 6).
+    // The same poses again: no step (the next poses' step covers the time).
+    float posed = dt;
+    if (newFrame)
+    {
+        WeightSeat& seat    = wSeat();
+        posed               = static_cast<float>(za::min(poseStep(seat.springPoseTime, s.poseTime, dt), 0.1));
+        seat.springPoseTime = s.poseTime;
+    }
     for (int h = 0; h < HAND_COUNT; h++)
     {
         Body&           b  = wSeat().bodies[h];
@@ -1062,12 +1083,12 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
             b.targetValid = true;
             continue;
         }
-        if (newFrame && dt > 0.f)
+        if (newFrame && posed > 0.f)
         {
             const float snap = za::max(vr_weight_spring_snap.value * l.tune.snap, 1.f);
             // Put back: left too far behind, or the hand jumped (faster than a hand goes: a teleport, the play space
             // re-based, tracking lost and found; as the melee's VR_MELEE_JUMP).
-            const bool jumped  = b.targetValid && glm::distance(xt, b.xt) > jumpSpeed * dt;
+            const bool jumped  = b.targetValid && glm::distance(xt, b.xt) > jumpSpeed * posed;
             const bool snapped = b.active && (jumped || putBack(b, xt, qt, snap));
             bool       flipped = false; // (left half a turn behind part way through the frame: step)
             const bool other   = b.model != l.model || b.entity != l.entity; // (a weapon changed, a prop taken)
@@ -1076,7 +1097,7 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
                 const float m   = za::max(effectiveMass(l), 0.01f);
                 const float sag = sagShare * za::max(vr_weight_spring_sag.value * l.tune.sag, 0.f) *
                                   (0.35f + 0.65f * za::pow(extension(s, h, b.x, base, turnYaw), 2.f));
-                flipped         = step(b, l, m, b.xt, xt, b.qt, qt, dt, sag);
+                flipped         = step(b, l, m, b.xt, xt, b.qt, qt, posed, sag);
             }
             if (!b.active || !b.targetValid || snapped || flipped || other)
             {
@@ -1107,7 +1128,7 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
                                         : "too far behind",
                                b.off.distance,
                                b.off.angle,
-                               dt > 0.f ? glm::distance(xt, b.xt) / dt : 0.f,
+                               glm::distance(xt, b.xt) / posed,
                                snap);
                 }
             }

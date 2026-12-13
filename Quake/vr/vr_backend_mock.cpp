@@ -295,6 +295,40 @@ za::SizeT            playNextButton = 0;
 double               playStart      = -1.0;
 double               playEnd        = 0.0;
 
+// The mock's own clock: realtime less its frames' stalls (the part of a frame over stallMost). Its scripted motions
+// (vr_mock_play, the glides, the swings) and its poses' times run on it, so a game held up (a starved test under other
+// games: frames of 110-160 ms in the multiplayer tests) plays its motion late, whole, instead of skipping part of it:
+// what vr_fixed_frames gives the fixed-frame tests. A real headset's hand moves on through a stall; these are scripts.
+constexpr double stallMost = 0.05; // seconds (20 frames a second: no test runs slower when it is not held up)
+struct MockClock
+{
+    double lastReal{-1.0}; // realtime at the last frame begun
+    double stalled{0.0};   // seconds taken out so far
+};
+MockClock mockClock; // seat-shared: the one mock headset's clock (as its play: playStart)
+
+[[nodiscard]] double mockNow()
+{
+    return realtime - mockClock.stalled;
+}
+
+// A frame begun: its stall taken out of the mock's clock (said while a motion plays: the tests note it).
+void mockClockFrame()
+{
+    const double step  = mockClock.lastReal >= 0.0 ? realtime - mockClock.lastReal : 0.0;
+    mockClock.lastReal = realtime;
+    if (step > stallMost)
+    {
+        mockClock.stalled += step - stallMost;
+        if (playStart >= 0.0)
+        {
+            Con_Printf("vr_mock_play: a frame of %.0f ms: the motion played %.0f ms late\n",
+                       step * 1000.0,
+                       (step - stallMost) * 1000.0);
+        }
+    }
+}
+
 void mockPlay_f()
 {
     for (auto& keys : playKeys)
@@ -395,7 +429,7 @@ void mockPlay_f()
     {
         za::stableSort(grips.begin(), grips.end(), [](const PlayGrip& l, const PlayGrip& r) { return l.t < r.t; });
     }
-    playStart = realtime;
+    playStart = mockNow();
 }
 
 // The played motion at realtime `now`: poses into mockHandPos/mockHandRot, and each played hand's
@@ -811,7 +845,7 @@ void moveHandTo(int hand, const glm::vec3& target, bool quiet = false)
     }
     if (vr_mock_hand_glide.value > 0.f && hand < HAND_COUNT)
     {
-        handGlide[hand] = {mockHandPos[hand], to, realtime, static_cast<double>(vr_mock_hand_glide.value)};
+        handGlide[hand] = {mockHandPos[hand], to, mockNow(), static_cast<double>(vr_mock_hand_glide.value)};
     }
     else
     {
@@ -2142,6 +2176,7 @@ public:
             endFrame(false); // the previous frame was not rendered (as OpenXR's backend ends it)
         }
         frameBegun = true;
+        mockClockFrame();
         if (vr_mock_refresh.value > 0.f)
         {
             // vr_mock_refresh: a runtime's predicted display period (dynres's budget: the GPU benchmark at 120 Hz)
@@ -2160,19 +2195,19 @@ public:
 
         glm::vec3 playVel[HAND_COUNT + 1], playAngVel[HAND_COUNT + 1];
         bool      played[HAND_COUNT + 1]{};
-        playFrame(realtime, playVel, playAngVel, played);
+        playFrame(mockNow(), playVel, playAngVel, played);
         aimFrame();
         walkFrame();
         followFrame();
 
         tracking       = standingPose();
         tracking.input = mockInput;
-        tracking.time  = realtime;
+        tracking.time  = mockNow();
         for (int h = 0; h < HAND_COUNT; h++)
         {
             if (HandGlide& g = handGlide[h]; g.start >= 0.0)
             {
-                const double t = za::clamp((realtime - g.start) / za::max(g.length, 1e-3), 0.0, 1.0);
+                const double t = za::clamp((mockNow() - g.start) / za::max(g.length, 1e-3), 0.0, 1.0);
                 mockHandPos[h] = glm::mix(g.from, g.to, static_cast<float>(t));
                 if (t >= 1.0)
                 {
@@ -2203,10 +2238,10 @@ public:
             int&    shakeFrame = shake.frame;
             if (host_framecount > shakeFrame + 1)
             {
-                shakeStart = realtime; // the shake's time from when it starts
+                shakeStart = mockNow(); // the shake's time from when it starts
             }
             shakeFrame       = host_framecount;
-            const float t    = static_cast<float>(realtime - shakeStart);
+            const float t    = static_cast<float>(mockNow() - shakeStart);
             const float a    = glm::radians(vr_mock_shake.value);
             const auto  wave = [t](float f1, float f2, float f3, float phase)
             {
@@ -2231,7 +2266,7 @@ public:
             // vr_mock_swing_both: the off hand goes with it rigidly, as it was from the main hand (both hands on one
             // weapon swinging it).
             const Pose before = tracking.hands[HAND_MAIN];
-            swing(tracking.hands[HAND_MAIN], realtime, vr_mock_swing.value);
+            swing(tracking.hands[HAND_MAIN], mockNow(), vr_mock_swing.value);
             if (swingBoth)
             {
                 const Pose&     m    = tracking.hands[HAND_MAIN];
@@ -2249,7 +2284,7 @@ public:
         if (pumping)
         {
             armPump(tracking.hands,
-                    realtime,
+                    mockNow(),
                     vr_mock_armpump.value,
                     vr_mock_armpump_amp.value,
                     vr_mock_armpump_sync.value != 0.f,
@@ -2265,8 +2300,8 @@ public:
             {
                 continue; // exact velocities
             }
-            hand.linearVelocity     = handMotion[h].update(hand.position, realtime);
-            const glm::vec3 turning = handTurn[h].update(hand.orientation, realtime);
+            hand.linearVelocity     = handMotion[h].update(hand.position, mockNow());
+            const glm::vec3 turning = handTurn[h].update(hand.orientation, mockNow());
             hand.angularVelocity    = vr_mock_turn_velocity.value ? turning : glm::vec3{0.f};
             if (const HandGlide& g = handGlide[h]; g.start >= 0.0)
             {
@@ -2312,7 +2347,7 @@ public:
         bodytrack::synthesize(tracking);
 
         // The head likewise (a lunge scripted with vr_mock_hand head).
-        tracking.head.linearVelocity = headMotion.update(tracking.head.position, realtime);
+        tracking.head.linearVelocity = headMotion.update(tracking.head.position, mockNow());
         tracking.head.velocityValid  = true;
         lastHead                     = tracking.head;
 
