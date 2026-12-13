@@ -117,7 +117,12 @@ for mode in ${@:-vr flat save aim arms pvp hold through}; do
 		# corner, the roof and the ground. No closed pocket, no gap, the spheres a radius apart (as many a metre as
 		# before the hold), each as wide as the bore's radius, none refused.
 		TH() { echo "$T through start $1 $2;vr_waitprint 900 \"drill_through: the line\";wait40;$T through check $3"; }
-		S="${DRILL_PRE:-}sv_random_seed 7;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait30"
+		# (drillfloor: no fuel burnt here. A tank of 100 is 18.2 s of trigger, 5.5 a second; e1m1's four cases are 17
+		# spheres on one press, 17.5 to 19 s by how many frames the pool takes over each carve: on a busy PC the tank
+		# ran dry in the floor, the last case, in a third of the runs -- "its engine stopped", no line's end. A stall
+		# says what the bit did: the drill_why lines, drill::whyDump.)
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_geomod 1;vr_geomod_protect 0;vr_chainsaw_fuel_use 0;vr_chainsaw_idle_fuel_use 0"
+		S="$S;map e1m1;wait15;$GIVE;+attack;wait30"
 		S="$S;$(TH thick 10 5);$(TH corner 22 2);$(TH ceiling 0 1);$(TH floor 22 4);-attack;wait20"
 		S="$S;map vrdestruct;wait15;$GIVE;+attack;wait30"
 		S="$S;$(TH thin 10 1);$(TH corner 0 1);$(TH ceiling 22 1);$(TH floor 10 4);-attack;wait20;echo drill: done;toggleconsole;quit"

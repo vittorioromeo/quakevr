@@ -789,7 +789,8 @@ void throughCheck(testkit::Tally& t, const char* name, edict_t* p, const int wan
     const int       n = s.centreCount;
     const glm::vec3 o = dts.throughFrom, d = dts.throughDir;
     const auto      centre = [&](int i) { return geom::vec(s.centres[i]); };
-    t.check(s.lineDone, name, "bored on to the line's end");
+    // (a stall: what the bit did, each change)
+    whyDump(!t.check(s.lineDone, name, "bored on to the line's end") || vr_debug_chainsaw.value != 0.f);
     t.check(n >= want, name, "as many spheres as the wall takes");
     t.check(s.refused == dts.throughRefused, name, "no sphere refused");
     if (n < 1)

@@ -7818,3 +7818,40 @@ polished and so that it fits".
 - **Pictures:** review/alsonew: flat_1920x1080, flat_3440x1440, flat_1280x720, flat_hover, flat_pressed,
   flat_nobrowser, flat_nolist, flat_cards, vr_panel, vr_pressed.
 - **Not tried:** a real browser (the PC's or the Quest's): the tests only record the address.
+
+## drillfloor: the drill's "stall in a floor" was the test's tank run dry; what the bit does, said (branch agent/drilldecal, 2026-12-13)
+
+Follows "drilldecal s1" (its OPEN point: `drill_test.sh through` not steady, e1m1's floor case).
+
+- **The rate, on origin/next itself** (32e6f8ae60, built in this tree, `drill_test.sh through` 12 times): 4 of 12 timed
+  out, each in e1m1's floor case, the other 15 verdicts passed every time. So it was shipped with s0; not this branch's.
+- **The cause, shown, not guessed: the test's fault, not the game's.** The drill is the chainsaw with a flag and burns
+  its fuel: a tank of 100, 5.5 a second with the trigger held (`vr_chainsaw_fuel_use` 5 + `vr_chainsaw_idle_fuel_use`
+  0.5): 18.2 s of boring. The test holds the trigger through e1m1's four cases, 17 spheres on one press: 17.5 to 19 s,
+  by how many frames the job pool takes over each carve (frames are fixed 1/72 s and uncapped, the pool runs on the
+  wall clock: a busy PC gives each carve a few frames more). The floor is the last case: in a third of the runs the
+  tank was empty 4 frames after its last sphere was queued, the engine stopped (as it should for a player: the
+  stall sound, the empty click), the bit no longer ran, nothing looked at the line again: no "the line's end".
+  - The trace of a stalled run (below) against a good one: the same in every line (the bit rests on the world's
+    own brush each frame, `func_qvr_brush` `*qvrgroup/3`, never on a thing; the hold's time runs 51 to 58 frames, a
+    sphere is queued, cut 14 to 17 frames later, the next spot a radius on) up to "its engine stopped" at 20.339 s;
+    the good run's line ended at 19.644 s.
+  - Proof by the tank: fuel use 7 a second for 5 (the tank 13.3 s): the stall comes at 15.49 s, in the ceiling case,
+    in the first run; fuel use 0: none.
+  - The first trace printed as it went and hid the fault (22 runs of 22 passed): a printed line makes its frame
+    longer on the wall clock, the pool's carves took fewer frames, the tank lasted. Kept quiet and said at the end:
+    stalled in the first run.
+  - **No chunk can stop the bit.** The bit's line is traced against brushes only (`MOVE_NOMONSTERS`); a carve's chips,
+    chunks and fallen islands are each client's own debris (rubble, `drillfx::carved`, `throwIslands`), not server
+    things. A foe or a player on the bit is the game's grind as before (nothing changed there).
+- **The fix: the test burns no fuel** (`drill_test.sh through`: `vr_chainsaw_fuel_use 0; vr_chainsaw_idle_fuel_use 0`
+  for its run; its checks, waits and timeout as they were). Nothing in the game changed: a player's drill bores on
+  while its tank lasts.
+- **A tool kept: what the bit did.** `vr_debug_chainsaw 2` says, for any running drill, a `drill_why:` line each time
+  what it does changes: what its line rests on (the entity, its model, the place, the normal), the hold's time, the
+  carve under way (pending, its step, the cuts so far), "too soon after a carve", "held where it last carved", "a
+  thing, not a wall", "the trigger up", "its engine stopped (the tank empty?)". On the test's line the same lines are
+  kept quiet (printing changes the timing) and said by `through check` when the line's end never came
+  (`drill::whyDump`).
+- **For him to decide (not changed):** a full tank is 18 s of drilling, about 18 spheres, 8 metres of tunnel. If the
+  drill should bore longer on a tank than the chainsaw cuts, it needs its own fuel use.
