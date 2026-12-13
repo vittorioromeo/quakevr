@@ -9359,3 +9359,50 @@ water_ui 16/0, seat_maps with SEAT_MAPS_WATER=3 44/0, mp_geomodwater passed, mp_
 (release-check and release-check-tests). **Not tested:** the Quest; liquid faces in the relight; a lit lava or slime
 pool (the kit's wad has one liquid texture, id's maps have no lit liquids: the light path does not look at the kind);
 a lit pool of slanted or many-sided faces (the pieces' cut is along the faces' bounds); the second seat's own view.
+
+## doorgrab3: a hand reaches a door's piece -- the grab by a hand's own touch, proven; what is not cleared (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab2" above. Step 1 of the brief done except force grab and grapple; step 3's suites NOT clean (below);
+steps 4 and 5 not done except the scene.
+
+- **Why no hand took a piece (a game bug, fixed)**: a hand's point is swept from the chest to the controller and
+  stops at what is solid (`vr_handpose.cpp` stopAtWall; the gun's line, lineTraced, the same). It went through
+  "monsters": anything with `takedamage` that is no brush. A crate bleeds (it breaks), so a hand sinks into a crate
+  and its fist meets the crate as drawn (`held::grabTouch`). A door's solid piece is the first solid carried thing
+  that takes no damage: the hand stopped at its **entity box**, the bounds of a panel lying tilted (71 x 74 x 31 units
+  for a 9 kg piece), 4 to 20 units off what is drawn, and the fist never came within the grab's 0 cm. So in the headset
+  no solid piece could be taken by touch. Now the point also goes through a thing a hand carries (`passes`, one helper
+  for both traces; `progs::handCarried` = its `.handtouch` is VR_Carry_Handtouch, the predicate `vr_physics.cpp`'s
+  `carried` now uses too). The fist then meets the piece as it is drawn; its Box3D body does the push and the keep-out.
+  Also covers a crate that takes no damage.
+- **Why the mock hand took nothing in doorgrab2's steps (the test's placement)**: `reach` put the hand 3 units inside
+  the entity box: of a crate turned 120 degrees that is 4 units off the crate (`vr_debug_carry 3` now prints the
+  numbers: "the fist is not near the box it is drawn in (the hand at ..., drawn in ..., turned ...)"). Now `reach` puts
+  each hand on the part of the drawn surface nearest the chest (`held::surfaceDistance`), `inset` units on into it;
+  `face` stands the player on the free side from which that surface is nearest (from the far side of a tilted panel no
+  arm reaches it: the hand stays within 50 units of the chest); the grip is pressed as the hand arrives (2 frames).
+- **Proven by the mock hand's own touch and grip** (`geomoddoors_test.sh`, the touch run, 24 `took` verdicts; no
+  `VR_Carry_Start` in the holding checks any more): a wooden crate (40 kg; also the 65 kg one by hand), the lightest
+  solid piece (9 kg), the heaviest (67 kg), a light piece of the second break (1-6 kg): one hand takes it, keeps it 20
+  frames, lets go; then one hand takes it and the other hand's grip takes it too ("carry: both hands": at today's
+  weights the 67 kg piece too), both let go. `face prop` faces the nearest light prop that is no piece (the yardstick).
+- **A light thing the hand has pushed away** (grip pressed 10 frames after the hand sank in, not as it arrives): the
+  hand's Box3D body shoves a 1-4 kg piece out and it rests 0.09 cm off the fist: not taken at `vr_carry_grab_bias` 0.
+  The same on vrfiringrange's ammo boxes (one of two taken): a light prop's rule, not the pieces'. For him to feel in
+  the headset; `vr_carry_grab_bias` is the knob.
+- **Scene**: `vr_scenario doorgrab` (the destruction yard, before the store's wooden double door, a rocket launcher).
+  The map is drawn turned 180 degrees from make_vrdestruct_map.py's numbers (the door *3/*4 is at 392 272).
+- **Suites on the branch**: geomoddoors_test 36/0; vrdestruct 48/0; crate_grip 10/0; twohand_regrip 7/0;
+  held_over_props PASS; seat_play 63/0; settings_page 23/0. **Not clean**:
+  - doorloop 5/2: its five blast cases stop the sounds of 3 doors where the test expects the double door's 2 (now
+    printed: "the break stopped the sounds of 3 entities"): by the numbers the yard's lights-room door (skylight-s1, on
+    next; 490 units off) comes off in the same 500 blast. Not run on a build of next.
+  - mp_geomoddoors 9/5: the host's own client draws 17 pieces where B draws 21 (four first-break pieces the host does
+    not draw), B does not get through the doorway (stops at 208 552), and "the debris faded" never comes (the light
+    pieces stay since doorgrab: the test needs `vr_geomod_door_bits_light 0` there). Not looked into; not run on next.
+  - checklist_tests_check 539/1: a line's `{test:vrdestruct}` has no scenario file (not this branch's line).
+- **NOT done**: force grab and grapple on pieces; a remote player's grab; splitscreen's second seat taking a piece; a
+  piece jammed under a closing door or lift; drop and drag sounds by material beyond the test's `bitsound`; the wedged
+  33 kg piece; menu paths, relcheck, run_baseline --targeted (its call failed: NotADirectoryError, not looked into);
+  the cost ABBA; a metal and a stone door in the scene (e1m1's first door is metal: scenario geomoddoors); pictures
+  (the VR mock's screenshot shows no hands; the flat run's rocket did not fire).

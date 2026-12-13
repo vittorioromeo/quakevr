@@ -346,6 +346,9 @@ void loopBreakPhase(testkit::Tally& t, const char* name, const za::Vector<Group>
     {
         blastAt(spot, 500.f, pl);
     }
+    Con_Printf("geomoddoors: the break stopped the sounds of %d entities (the door has %d leaves)\n",
+               stats().silenced - silenced,
+               g->count);
     t.check(stats().silenced == silenced + g->count, name, "the server stopped each leaf's sounds");
 }
 

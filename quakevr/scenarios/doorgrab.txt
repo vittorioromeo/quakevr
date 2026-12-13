@@ -1,7 +1,7 @@
 # doorgrab: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". ROUND28 "doorgrab3": the destruction yard's store, before its wooden double door; its pieces are props once it is blown to bits.
 title A broken door's pieces: grab, drag, throw them
 map vrdestruct
-start -250 -272 24 180
+start 250 272 24 0
 god
 notarget
 cvar vr_geomod 1
