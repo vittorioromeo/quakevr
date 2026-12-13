@@ -1642,6 +1642,18 @@ void vertexPoints(edict_t* ent, const int* verts, int n, const glm::vec3& fallba
     }
 }
 
+bool drawnPlace(edict_t* ent, glm::vec3& origin, glm::vec3& angles)
+{
+    Drawn d;
+    if (!drawnOf(ent, d, false))
+    {
+        return false;
+    }
+    origin = d.origin;
+    angles = d.angles;
+    return true;
+}
+
 float drawnScale(edict_t* ent)
 {
     using namespace progs;
