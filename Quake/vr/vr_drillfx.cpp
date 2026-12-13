@@ -724,7 +724,10 @@ int grind(const Grinder& g, bool grinding, float dt)
     }
     else
     {
-        if (!s.hasHold || glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
+        // A hidden bit gets no grind calls. Check the gap on return too, and count brief breaks as the server does.
+        const double gap = cl.time - s.workTime;
+        if (!s.hasHold || gap < 0.0 || gap > holdLatch ||
+            glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
         {
             endPit(s, g);
             s.pitNone = false;
@@ -735,7 +738,7 @@ int grind(const Grinder& g, bool grinding, float dt)
         }
         else
         {
-            s.held += dt;
+            s.held += static_cast<float>(gap);
         }
         s.strain = za::clamp(s.held / need, 0.f, 1.f);
         if (tr.fraction < 1.f && !tr.startsolid)

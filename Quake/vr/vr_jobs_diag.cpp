@@ -813,6 +813,27 @@ void test_f()
               va("fitCpus: a pool sized by name (vr_jobs_threads %d) is left alone (8 looks); 0 again: %d workers",
                  other,
                  jobs::workers()));
+
+        // After repeated pool changes workers can be past the diagnostic slot limit. With just one
+        // running job the queue is empty, but the pool must still be busy.
+        za::Atomic<int> started{0}, release{0};
+        auto            running = jobs::async([&]
+        {
+            started.storeSeqCst(1);
+            while (!release.loadSeqCst())
+            {
+                sleepMs(1);
+            }
+            return 1;
+        });
+        for (int i = 0; i < 500 && !started.loadSeqCst(); i++)
+        {
+            sleepMs(1);
+        }
+        const bool active = started.loadSeqCst() && !jobs::idleNow();
+        release.storeSeqCst(1);
+        const int result = running.get();
+        check(active && result == 1 && settle(), "fitCpus: a single running job prevents a pool restart");
     }
     else
     {

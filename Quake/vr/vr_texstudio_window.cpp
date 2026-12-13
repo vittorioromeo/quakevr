@@ -323,6 +323,15 @@ void apply(const F& change)
     }
 }
 
+// A marks-only edit must leave a hand-edited texture_tweaks.txt alone, including on Undo and Redo.
+void saveLook(const unsigned groups)
+{
+    if ((groups & GroupLook) && textweaks::unsaved() && !textweaks::save())
+    {
+        q_snprintf(win.said, sizeof(win.said), "%s could NOT be written", textweaks::fileName());
+    }
+}
+
 // ... and ends: the look's file written, the edit kept for Undo (one that changed nothing is none).
 void end(const char* what)
 {
@@ -339,10 +348,7 @@ void end(const char* what)
     if (changed)
     {
         q_snprintf(win.said, sizeof(win.said), "%s: %s%s", what, win.name, win.edit.changes.size() > 1 ? " and its family" : "");
-        if (textweaks::unsaved() && !textweaks::save())
-        {
-            q_snprintf(win.said, sizeof(win.said), "%s could NOT be written", textweaks::fileName());
-        }
+        saveLook(win.edit.groups);
         if (win.undo.size() >= undoKept)
         {
             win.undo.erase(win.undo.begin());
@@ -373,9 +379,9 @@ void takeBack(za::Vector<Edit>& from, za::Vector<Edit>& to, const bool before)
     {
         write(c.name, before ? c.before : c.after, e.groups);
     }
-    (void)textweaks::save();
     to.pushBack(e);
     q_snprintf(win.said, sizeof(win.said), "%s: %s", before ? "Undone" : "Done again", e.changes[0].name);
+    saveLook(e.groups);
 }
 
 void paste()
@@ -1488,6 +1494,8 @@ void testFrame()
             const int kind = ambmoss::mossOf(markName(win.testTex, own)).kind;
             if (after(kind == 4 && fileHas(mossTestFile, va("%s never", own)), "Hanging Moss: Never set and written"))
             {
+                char path[MAX_OSPATH];
+                (void)files::writeText(files::quakevrWritePath(textweaks::fileName(), path, sizeof(path)), "// hand edit");
                 click("undo");
             }
             return;
@@ -1498,6 +1506,7 @@ void testFrame()
             if (after(ambmoss::mossOf(markName(win.testTex, own)).kind == 0 && !fileHas(mossTestFile, own),
                       "Hanging Moss: Undo"))
             {
+                t.check(fileHas(textweaks::fileName(), "// hand edit"), testName, "moss undo rewrote the looks file");
                 t.check(clickWall(), testName, "no wall of another texture beside the window");
             }
             return;

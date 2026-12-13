@@ -58,10 +58,10 @@ struct Busy
     za::Atomic<unsigned>    line{0};
     za::Atomic<za::I64>     since{0};
 };
-Busy             busy[maxBusy];       // seat-shared: the job pool's (one process)
-za::Atomic<int>  busySlots{0};        // seat-shared: the job pool's (one process)
-thread_local int busySlot = -1;       // seat-shared: the job pool's (a worker thread's)
-za::Atomic<za::SizeT> queuedTasks{0}; // seat-shared: the job pool's (one process); posted with Pool::post and not started
+Busy                              busy[maxBusy];        // seat-shared: the job pool's (one process)
+za::Atomic<int>                   busySlots{0};         // seat-shared: the job pool's (one process)
+thread_local int                  busySlot = -1;        // seat-shared: the job pool's (a worker thread's)
+za::Atomic<za::SizeT>             pendingTasks{0};      // seat-shared: all pools, from post through execution
 za::Atomic<void (*)(const char*)> stallReport{nullptr}; // seat-shared: the job pool's (one process)
 
 // Marks this worker busy with `what` while it lives (then puts back what it was busy with: a nested call's chunk).
@@ -186,16 +186,16 @@ void Pool::post(detail::JobPtr<detail::Job> job)
 #ifdef QVR_TRACY
     VR_TracyPlot("Job queue entries", tracyQueued.fetchAddRelaxed(1) + 1);
 #endif
-    queuedTasks.fetchAddRelaxed(1u);
+    pendingTasks.fetchAddRelaxed(1u);
     impl->threads->post([job = ZA_MOVE(job)]
     {
         VR_TracyThreadName("Quake VR worker");
 #ifdef QVR_TRACY
         VR_TracyPlot("Job queue entries", tracyQueued.fetchSubRelaxed(1) - 1);
 #endif
-        queuedTasks.fetchSubRelaxed(1u);
         const BusyScope busyNow{job->file, job->line};
         job->claimAndRun();
+        pendingTasks.fetchSubRelease(1u);
         VR_CrtHeapThreadTidy(); // (the worker's own heap, at most once a vr_heap_thread_tidy: vr_crtheap.h)
     });
 }
@@ -578,17 +578,11 @@ void restart(int workers)
 
 bool idleNow() noexcept
 {
-    if (queuedTasks.loadRelaxed() != 0)
+    // BusyScope is diagnostic only. After pool restarts a worker may have no slot, and
+    // a task must stay visible even between leaving the queue and starting its work.
+    if (pendingTasks.loadAcquire() != 0)
     {
         return false;
-    }
-    const int slots = za::min(busySlots.loadRelaxed(), maxBusy);
-    for (int i = 0; i < slots; i++)
-    {
-        if (busy[i].what.loadAcquire())
-        {
-            return false;
-        }
     }
     const Pool* p = pool();
     return !p || (p->helpersQueued() == 0 && p->gatesInUse() == 0);
@@ -676,8 +670,8 @@ const char* describeNow(char* out, za::SizeT size) noexcept
     za::SizeT used = static_cast<za::SizeT>(
         snprintf(out,
                  size,
-                 "pool: %zu tasks and %zu helpers queued, %zu of 64 gates, %d of %d workers busy",
-                 queuedTasks.loadRelaxed(),
+                 "pool: %zu tasks pending and %zu helpers queued, %zu of 64 gates, %d of %d workers busy",
+                 pendingTasks.loadRelaxed(),
                  p ? p->helpersQueued() : 0,
                  p ? p->gatesInUse() : 0,
                  nBusy,

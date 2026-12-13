@@ -218,10 +218,14 @@ void fileTrip(testkit::Tally& t)
         {
             continue;
         }
-        any = any ? any : tx;
-        if (TexMgr_NormalMap(tx->gltexture) != TexMgr_NormalMap(nullptr))
+        const bool bumpy = TexMgr_NormalMap(tx->gltexture) != TexMgr_NormalMap(nullptr);
+        if (bumpy && !tx->gltexture->source_file[0]) // Prefer a stripped texture when the map has one.
         {
             return tx;
+        }
+        if (!any || (bumpy && TexMgr_NormalMap(any->gltexture) == TexMgr_NormalMap(nullptr)))
+        {
+            any = tx;
         }
     }
     return any;
@@ -280,8 +284,7 @@ void textures(testkit::Tally& t)
     Con_Printf("%s: %s (%s%s)\n", testName, name, tx->gltexture->name, bumpy ? ", with a normal map" : "");
 }
 
-// Every texture of the map taken from its BSP: the file and place it would be read from again (vid_restart, gamma, a bake)
-// hold the very texels it was loaded with (a relit map's file is not its name's; a Quake 64 map's texels start later).
+// A reload (vid_restart, gamma, a bake) must find the original texels, in the BSP or the model's filled-in copy.
 void sources(testkit::Tally& t)
 {
     int                wrong = 0, n = 0;
@@ -291,11 +294,19 @@ void sources(testkit::Tally& t)
     {
         const texture_t*   tx = cl.worldmodel->textures[i];
         const gltexture_t* g  = tx ? tx->gltexture : nullptr;
-        if (!g || !g->source_file[0] || !g->source_offset || g->source_format != SRC_INDEXED)
+        if (!g || !g->source_offset || g->source_format != SRC_INDEXED || tx->type == TEXTYPE_SKY)
         {
             continue;
         }
         ++n;
+        if (!g->source_file[0])
+        {
+            if (g->source_offset != reinterpret_cast<src_offset_t>(tx + 1) && wrong++ == 0)
+            {
+                q_snprintf(first, sizeof(first), "%.16s in memory", tx->name);
+            }
+            continue;
+        }
         const za::SizeT size = static_cast<za::SizeT>(tx->width) * static_cast<za::SizeT>(tx->height);
         texels.clear();
         texels.resize(size, static_cast<za::U8>(0));
@@ -313,7 +324,7 @@ void sources(testkit::Tally& t)
         }
     }
     t.check(wrong == 0, testName, va("%d of %d textures would be read again as other bytes (%s)", wrong, n, first));
-    Con_Printf("%s: %d textures' bytes in their file checked\n", testName, n);
+    Con_Printf("%s: %d textures' reload sources checked\n", testName, n);
 }
 
 void test_f()
