@@ -1481,6 +1481,7 @@ struct ShoveOff
     bool      mirror{false};      // the keys move its right hand only (its off hand on its gun): its left as its right
     bool      landed{false};
     glm::vec3 at{0.f}; // where the holder was last (units)
+    float body{1.f};   // its share of the tell's body motion (shoveBodyKeyed: less the further its keys turn its torso)
 };
 constexpr int maxShoveOffs = MAX_SCOREBOARD;
 ShoveOff      shoveOffs[maxShoveOffs]; // seat-shared: the server's (the enemies shoving their holders off)
@@ -1532,6 +1533,11 @@ constexpr float shoveBodySink[3] {0.15f, 0.f, 0.f};
 constexpr float shoveBodyPitchMost = 32.f;
 constexpr float shoveBodySet       = 0.45f;
 constexpr float shoveBodyIn        = 0.7f;
+// (A kind whose keys turn its torso shoveBodyKeyedYaw degrees or more at the push gets shoveBodyKeyed less of it: an
+// armed knight's keys sweep its torso 29 degrees and read by themselves; with all of the body's motion on top it
+// went down on its heels in the wind-up, leaning 42 of its 25 degrees as the push landed.)
+constexpr float shoveBodyKeyed    = 0.6f;
+constexpr float shoveBodyKeyedYaw = 30.f;
 
 // Its hands and torso `s` seconds into its shove (box3d's LimbShove but for `at`).
 [[nodiscard]] box3d::LimbShove shoveOffPose(const ShoveOff& o, float s)
@@ -1558,7 +1564,7 @@ constexpr float shoveBodyIn        = 0.7f;
     const float ub   = xb * (2.f - xb);
     const float from = shoveBodyIn * o.t[0], len = o.t[0] - from + o.t[1];
     const float ui   = len > 1e-3f ? ease((s - from) / len) : (s >= o.t[0] ? 1.f : 0.f);
-    const float body = za::clamp(vr_foegrab_shove_body.value, 0.f, 2.f);
+    const float body = za::clamp(vr_foegrab_shove_body.value, 0.f, 2.f) * o.body;
     const auto path = [&](const float (&k)[3]) { return body * (k[0] * ub + (k[1] - k[0]) * ui + (k[2] - k[1]) * u2); };
     out.lunge       = path(shoveBodyLunge);
     out.sink        = path(shoveBodySink);
@@ -1677,6 +1683,7 @@ void shoveOffCheck(int c, edict_t* m)
             o.kind   = keys / 100;
             o.klass  = keys % 100;
             o.mirror = r && !l;
+            o.body   = 1.f - shoveBodyKeyed * za::clamp(za::abs(k.v[agpose::Torso].x) / shoveBodyKeyedYaw, 0.f, 1.f);
         }
     }
     shoveOffs[numShoveOffs++] = o;

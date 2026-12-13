@@ -1928,7 +1928,8 @@ constexpr float shoveOffSettle = 0.08f; // s: its body's place with the push (St
 // (foeshove6) Shoving, it plants itself: its pin (drivePin) and its upright turn (staggerKeepUpright) this many times
 // firmer more, by the shove's weight. Its pin eased for the hold drew its pelvis back 2.4 of the wind-up's 7.6 units
 // in the first 0.25 s and its torso 4 of 15 degrees: nothing to see until the last 0.2 s before the push.
-constexpr float    shoveOffFirm = 2.f;
+constexpr float    shoveOffFirm     = 2.f;
+constexpr float    shoveOffBackMost = 0.2f; // m: its body drawn back for the wind-up at most (staggerArms)
 [[nodiscard]] bool staggerShoving(const Stagger& g, const Context& c)
 {
     return g.outcome == Outcome::Going && !g.dying && !g.tug && c.now < g.shoveUntil && g.shoveWeight > 0.f;
@@ -2042,7 +2043,10 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
             g.shoveBegan = t;
             g.shoveFrom  = glmv(b3Body_GetPosition(p.body[0])) - g.shoveOffset;
         }
-        g.shoveOffset = (pushWay * g.shoveLunge - up * g.shoveSink) * (g.height * g.shoveWeight);
+        // (Drawn back shoveOffBackMost m at most: a hold slips past 30 cm (ragdoll grabs' slip), and a mini boss by
+        // its own height drew itself 56 cm off the hand: slipped, no shove.)
+        const float along = za::max(g.shoveLunge * g.height, -shoveOffBackMost);
+        g.shoveOffset     = (pushWay * along - up * (g.shoveSink * g.height)) * g.shoveWeight;
     }
     for (int arm = 0; arm < 2; arm++)
     {
