@@ -513,7 +513,8 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // config's Quick Slots (vr_holster_mode 1) became Immersive, the holsters. Since quickslotrm (2026-12-11) the mode and
 // vr_holster_mode are removed (retiredCvars drops an old config's line), so every config loads with the holsters.
 // 230: the new handheld props take slots 72 and 73. Move any models claimed there by an older config.
-constexpr int configVersion = 230;
+// 231: reclaim the two slots if earlier player models still occupy them. Keep custom grips in the alternate slots.
+constexpr int configVersion = 231;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;

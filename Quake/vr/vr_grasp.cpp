@@ -809,7 +809,10 @@ enum class ThumbStyle
 {
     if (i >= aroundTurns)
     {
-        return style == ThumbStyle::Around || style == ThumbStyle::Along; // (ropes13: Along tries every turn)
+        // In the Palm can lift the thumb over a rounded edge to close from outside. Try one
+        // opposition across the range of lifts, keeping the full search for bars.
+        return style == ThumbStyle::Around || style == ThumbStyle::Along ||
+               (style == ThumbStyle::OutsideWide && thumbTurns[i].opposition == 55.f);
     }
     if (i >= wideTurns)
     {
@@ -873,10 +876,14 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
         return thumbTried(i, previous, style) &&
                (along || (i < wideTurns || i >= aroundTurns ? !wide : wide && (!anyUsual || clean(i))));
     };
-    bool outsideMet = false;
+    // A thumb that can wrap round the outside beats one laid open against the side.
+    bool wrapsOutside = false;
+    bool outsideMet   = false;
     for (int i = 0; i < thumbTurnCount && outside(style); i++)
     {
-        outsideMet = outsideMet || (considered(i) && tried[i].met && !tried[i].startsInside && !tucked[i]);
+        const bool met = considered(i) && tried[i].met && !tried[i].startsInside && !tucked[i];
+        outsideMet     = outsideMet || met;
+        wrapsOutside   = wrapsOutside || (met && tried[i].lying < 0.f);
     }
     // (ropes12) Around: the lifted turns whose thumb closes from open (onto the bar, or round it free: a thin rope) are
     // taken over the usual ones (a thumb in the bar open, closed from the fist, lies over the fingers: a fist's thumb).
@@ -900,7 +907,7 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
                                     : valued ? wraps[i] / 180.f
                                              : score(st)) -
                                    cost;
-        if (!st.startsInside && !(outsideMet && (tucked[i] || !st.met)) &&
+        if (!st.startsInside && !(outsideMet && (tucked[i] || !st.met)) && !(wrapsOutside && st.lying >= 0.f) &&
             !(aroundMet && (st.fromClosed || i < aroundTurns)) && value > best)
         {
             best   = value;
@@ -1011,9 +1018,11 @@ void aroundWraps(const handrig::Pose& pose,
 // The rig to the shape's real units, the hand turned by `turn` about the palm's middle, then moved by `move`.
 [[nodiscard]] glm::mat4 handTo(const glm::mat4& rigToReal, const glm::quat& turn, const glm::vec3& move)
 {
-    const glm::vec3 c    = kinematics().palmCentre;
-    const glm::mat4 hand = glm::translate(glm::mat4{1.f}, c) * glm::mat4_cast(turn) *
-                           glm::translate(glm::mat4{1.f}, move - c);
+    const glm::vec3 c = kinematics().palmCentre;
+    // Match placePalm and drawnInRig: rotate about the palm, then translate in rig space.
+    // Rotating the move too put fingertips over a centimetre into props with a tilted grip.
+    const glm::mat4 hand = glm::translate(glm::mat4{1.f}, c + move) * glm::mat4_cast(turn) *
+                           glm::translate(glm::mat4{1.f}, -c);
     return rigToReal * hand;
 }
 
@@ -1588,13 +1597,15 @@ void solve(const handrig::Pose& start,
     // may go. Not when in it.
     if (settings.palmLimit > 0.f && !inside && !settings.searchPlace && !settings.fixedPalm)
     {
-        float y = -settings.palmLimit;
-        target.place(out.palmTurn, up * y);
+        // Approach along the turned palm normal. The renderer and fixed-palm solves both use the resulting rig-space move.
+        const glm::vec3 normal = out.palmTurn * up;
+        float           y      = -settings.palmLimit;
+        target.place(out.palmTurn, normal * y);
         if (palmClearance(target, settings.overlap, settings.thenar) >= -tolerance)
         {
             for (int step = 0; step < 32 && y < settings.palmLimit; step++)
             {
-                target.place(out.palmTurn, up * y);
+                target.place(out.palmTurn, normal * y);
                 const float clear = palmClearance(target, settings.overlap, settings.thenar);
                 if (clear <= 0.05f)
                 {
@@ -1603,7 +1614,7 @@ void solve(const handrig::Pose& start,
                 y = za::fmin(y + clear, settings.palmLimit);
             }
             // Nothing met within reach: where it is (the palm doesn't go looking).
-            out.palm = y < settings.palmLimit ? up * y : glm::vec3{0.f};
+            out.palm = y < settings.palmLimit ? normal * y : glm::vec3{0.f};
         }
     }
 

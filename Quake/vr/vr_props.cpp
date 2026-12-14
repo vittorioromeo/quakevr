@@ -375,7 +375,11 @@ void takeShippedSlots(int fromConfigVersion)
         {
             // Another model's (claimed by the config): before 201 it was kept there, and the shipped model claimed
             // another slot with the keys' defaults. (A slot shipped later moves it at its own version.)
-            if (fromConfigVersion < s.version || fromConfigVersion < squatterMovedVersion)
+            // Some 230 configs still had view models in the dynamite slots, with the stick
+            // and bundle in other slots. Retry just those occupied slots, leaving correctly
+            // assigned slots alone (including deliberate zero values for grip or mass).
+            const bool displaced = fromConfigVersion == 230 && s.version == 230;
+            if (displaced || fromConfigVersion < s.version || fromConfigVersion < squatterMovedVersion)
             {
                 moveSquatter(s);
             }
