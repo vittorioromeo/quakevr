@@ -51,6 +51,7 @@ void roomscaleJump(const hands::State& s);
 
 // svc_quakevr QVR_SVC_HAPTIC (vr_client.cpp dispatches it).
 void parseHaptic();
+void queueHaptic(int hand, float delay, float duration, float frequency, float amplitude);
 // seatlocal: the buzzes the current seat has due (vr_seat_local_test).
 [[nodiscard]] int hapticsPending();
 

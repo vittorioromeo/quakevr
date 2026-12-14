@@ -19,6 +19,10 @@
 #include "vr_hands.hpp"
 
 
+namespace qvr::view
+{
+struct ViewEntity;
+}
 namespace qvr::coil
 {
 class Cord;
@@ -28,12 +32,16 @@ namespace qvr::magholster
 // A deliberate throw moves in world space before reeling back to the moving belt.
 struct Flight
 {
-    glm::vec3 at{}, vel{}, spin{}, offset{};
+    glm::vec3 at{}, vel{}, spin{}, launch{};
     glm::quat rot{1.f, 0.f, 0.f, 0.f}, from{1.f, 0.f, 0.f, 0.f};
     double    last{}, landed{-1}, recall{-1}, released{};
+    unsigned  called{};
     void      release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow);
     bool      step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp);
 };
+bool returningToBelt(float ratio);
+void gearHover(int hand, bool active, bool& previous);
+void highlight(view::ViewEntity& ve, bool hover);
 enum class Gear
 {
     Lamp,

@@ -248,7 +248,10 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     glm::quat q;
     ve.visible = false;
     if (pose(s, p, q))
+    {
         drawOther(p, q, lighter::frame(), ve, lighter::scale());
+        magholster::highlight(ve, lighter::hovered());
+    }
     if (!ve.visible || (lighter::heldHand() < 0 && !lighter::loose()) || vr_lighter_cord.value == 0.f)
     {
         c.cord.hide();

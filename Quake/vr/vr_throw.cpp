@@ -767,26 +767,10 @@ double releaseAt(int hand)
     return released >= 0.0 && latest - released >= -0.05 && latest - released < 0.25 ? released : latest;
 }
 
-namespace
+glm::vec3 capPhysgun(const glm::vec3& vel)
 {
-struct KindLimit
-{
-    float cap;    // top speed (0: none)
-    bool  metres; // `cap` in metres per second (else world units)
-};
-constexpr KindLimit kindLimits[] = {
-    {0.f, false},    // Hand
-    {3.f, true},     // Flashlight
-    {1000.f, false}, // Physgun
-};
-} // namespace
-
-glm::vec3 kindCap(Kind kind, const glm::vec3& vel)
-{
-    const KindLimit& k     = kindLimits[static_cast<int>(kind)];
-    const float      cap   = k.metres ? k.cap * units::metresToUnits() : k.cap;
-    const float      speed = glm::length(vel);
-    return cap > 0.f && speed > cap ? vel * (cap / speed) : vel;
+    const float speed = glm::length(vel);
+    return speed > 1000.f ? vel * (1000.f / speed) : vel;
 }
 
 void pointReset()

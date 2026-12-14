@@ -2161,6 +2161,7 @@ QVR_CVAR(vr_body_pauldron_out, "0.005", CVAR_ARCHIVE)     // and out
 // Belt lighter. Side -1 follows the opposite hip from the flashlight.
 QVR_CVAR(vr_lighter, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_scale, "1", CVAR_ARCHIVE | QVR_OWN) // multiples of authored size, in sixteenths
+QVR_CVAR(vr_lighter_flame_scale, "1.2", CVAR_ARCHIVE | QVR_OWN) // visual scale only, independent of the case and gameplay reach
 QVR_CVAR(vr_lighter_side, "-1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_forward, "0.025", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_out, "-0.05", CVAR_ARCHIVE | QVR_OWN)
@@ -4850,6 +4851,7 @@ QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance'
 // hands that long or is that far from the holster, through walls; a hand closing on it on the way takes it.
 QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE)                  // 0: off (bindings kept, nothing comes back, no chains)
 QVR_CVAR(vr_magholster_button, "0", CVAR_ARCHIVE)           // the bind button: 0 either stick's click, 1 the off hand's stick, 2 the main hand's stick, 3 the lower face button (A, X) of the hand at the holster
+QVR_CVAR(vr_magholster_gear_return_range, "1.5", CVAR_ARCHIVE | QVR_OWN) // belt lamp and lighter, relative to their pickup zones
 QVR_CVAR(vr_magholster_return_time, "3", CVAR_ARCHIVE)      // seconds out of the hands before it comes back (0: never by time)
 QVR_CVAR(vr_magholster_return_distance, "4", CVAR_ARCHIVE)  // metres from its holster before it comes back (0: never by distance)
 QVR_CVAR(vr_magholster_flight_time, "0.4", CVAR_ARCHIVE)    // seconds its flight back takes

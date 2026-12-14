@@ -69,6 +69,7 @@ struct State
     double             swapGrace{-1};
     magholster::Flight flight;
     bool               loose{};
+    bool               hover[2]{};
     int                hand{-1};
     bool               open{}, fire{}, strike{}, armed{};
     bool               consumed[2][2]{};
@@ -81,11 +82,26 @@ State& state()
 {
     return seat::part<State>(seat::current(), seat::Part::Lighter);
 }
+bool usable()
+{
+    return enabled() && cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
+}
 bool empty(int h)
 {
     const int slot = weapons::heldSlot(h);
     return (slot < 0 || slot == weapons::fistSlot()) && held::handEmpty(h) && !flashlight::holds(h);
 }
+bool reachesLoose(const hands::State& game, int hand)
+{
+    const float d = glm::distance(game.pos[hand], state().at) / (0.105f * units::metresToUnits());
+    return d <= 1.f && d <= flashlight::reachRatio(game, hand);
+}
+bool reachesBelt(const hands::State& s, const flashlight::BeltSlot& slot, int hand)
+{
+    const float d = flashlight::beltRatio(slot, s.pos[hand]);
+    return d <= 1.f && d <= flashlight::reachRatio(s, hand);
+}
+
 void home()
 {
     auto& t     = state();
@@ -128,7 +144,7 @@ void takeCommand()
         return;
     }
     const int h = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "main") ? HAND_MAIN : HAND_OFF;
-    if (enabled() && hands::current().valid && cl.stats[STAT_HEALTH] > 0 && empty(h))
+    if (usable() && hands::current().valid && empty(h))
         take(h);
     else
         Con_Printf("Lighter needs an empty hand.\n");
@@ -137,7 +153,11 @@ void info()
 {
     const auto& t = state();
     const auto  p = t.at + t.rot * lighterpose::wickOffset * scale();
-    Con_Printf("lighter loose=%d scale=%.3f\n", t.loose, scale());
+    Con_Printf("lighter loose=%d scale=%.3f hover=%d speed=%.2f\n",
+               t.loose,
+               scale(),
+               hovered(),
+               t.loose ? glm::length(t.flight.vel) / units::metresToUnits() : 0.f);
     Con_Printf("lighter: hand=%d open=%d frame=%d lit=%d wick=%.2f %.2f %.2f\n", t.hand, t.open, frame(), t.fire, p.x, p.y, p.z);
 }
 } // namespace
@@ -156,6 +176,11 @@ bool held(int h)
 float scale()
 {
     return static_cast<int>(za::clamp(vr_lighter_scale.value, 0.5f, 2.f) * 16.f + 0.5f) / 16.f;
+}
+bool hovered()
+{
+    const auto& t = state();
+    return t.hand < 0 && (t.hover[0] || t.hover[1]);
 }
 bool loose()
 {
@@ -236,7 +261,7 @@ void flatSwap()
 }
 void flatKey()
 {
-    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+    if (!usable())
         return;
     if (heldHand() >= 0 || flatChanging())
     {
@@ -258,7 +283,7 @@ void flatFrame()
     auto& trip = t.trip;
     if (trip.hand < 0)
         return;
-    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || vr_gametime < trip.last)
+    if (!usable() || vr_gametime < trip.last)
     {
         home();
         return;
@@ -286,6 +311,7 @@ void flatFrame()
     if (trip.stow)
     {
         const Trip back = trip;
+        S_LocalSound("weapons/holster1.wav");
         home();
         trip = back;
     }
@@ -312,7 +338,11 @@ bool button(int h, bool grip, bool pressed)
         took = false;
         if (grip && held(h))
         {
-            t.flight.release(h, t.at, t.rot, hands::current().valid);
+            const auto&          game = hands::current();
+            flashlight::BeltSlot slot{};
+            const bool           docking = lighterpose::beltSlot(game, slot) &&
+                                           magholster::returningToBelt(flashlight::beltRatio(slot, game.pos[h]));
+            t.flight.release(h, t.at, t.rot, game.valid && !docking);
             if (t.flight.recall >= 0)
             {
                 t.open = t.fire = t.strike = false;
@@ -326,7 +356,7 @@ bool button(int h, bool grip, bool pressed)
     if (took)
         return true;
     const auto& s = hands::current();
-    if (!enabled() || !s.valid || key_dest != key_game || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+    if (!usable() || !s.valid || key_dest != key_game)
         return false;
     if (held(h))
     {
@@ -339,7 +369,8 @@ bool button(int h, bool grip, bool pressed)
     {
         // Gripping the case transfers it. Trigger at the hinged lid operates it.
         const glm::vec3 lid = t.at + t.rot * (t.open ? glm::vec3{0.f, -1.45f, 0.6f} : glm::vec3{0.f, 0.f, 0.9f}) * scale();
-        if (glm::distance(s.pos[h], grip ? t.at : lid) > 0.105f * units::metresToUnits())
+        if (grip && t.loose ? !reachesLoose(s, h)
+                            : glm::distance(s.pos[h], grip ? t.at : lid) > 0.105f * units::metresToUnits())
             return false;
         if (grip)
             take(h);
@@ -353,13 +384,30 @@ bool button(int h, bool grip, bool pressed)
         flashlight::BeltSlot slot{};
         if (!grip || !lighterpose::beltSlot(s, slot))
             return false;
-        const float d = flashlight::beltRatio(slot, s.pos[h]);
-        if (d > 1.f || d > flashlight::reachRatio(s, h))
+        if (!reachesBelt(s, slot, h))
             return false;
         take(h);
     }
     took = true;
     return true;
+}
+// Evaluate both belt items against the same unposed hands and current lamp pose.
+// The grip dispatch tries the lighter first, including ties in overlapping slots.
+void updateHover(const hands::State& game)
+{
+    auto&                t = state();
+    flashlight::BeltSlot slot{};
+    const bool           ready  = t.hand < 0 && key_dest == key_game && game.valid && usable() && !flatplay::active();
+    const bool           onBelt = ready && !t.loose && lighterpose::beltSlot(game, slot);
+    for (int h = 0; h < 2; ++h)
+    {
+        const bool near = t.loose ? ready && reachesLoose(game, h) : onBelt && reachesBelt(game, slot, h);
+        magholster::gearHover(h, near && empty(h), t.hover[h]);
+    }
+}
+bool hovered(int hand)
+{
+    return state().hover[hand];
 }
 void update(const hands::State& s)
 {
@@ -370,8 +418,7 @@ void update(const hands::State& s)
     if (t.loose)
     {
         flashlight::BeltSlot belt{};
-        if (!s.valid || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || !lighterpose::beltSlot(s, belt) ||
-            !t.flight.step(belt.middle, belt.rot, 0.34f * scale(), false))
+        if (!usable() || !lighterpose::beltSlot(s, belt) || !t.flight.step(belt.middle, belt.rot, 0.34f * scale(), false))
         {
             home();
             return;

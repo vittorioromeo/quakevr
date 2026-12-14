@@ -230,7 +230,7 @@ void dragEnd(bool freeze)
     a.num  = d.num;
     a.kind = freeze ? 1 : 0;
     // Let go: with the beam's swing, sampled as a hand's (smoothed as a hand's throw: throwing::pointEstimate).
-    a.a = throwing::kindCap(throwing::Kind::Physgun, throwing::pointEstimate(d.clock).vel);
+    a.a = throwing::capPhysgun(throwing::pointEstimate(d.clock).vel);
     d   = {};
     (void)toolact::submit(a);
 }

@@ -39,7 +39,11 @@
 #include "vr_trace.hpp"
 #include "vr_throw.hpp"
 #include "vr_engine_server.hpp"
-#include "Zancle/Math/Exp.hpp"
+#include "vr_mag_return.hpp"
+#include "vr_weight.hpp"
+#include "vr_input.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
+#include "q_sound.h"
 #include <glm/gtc/quaternion.hpp>
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
@@ -76,9 +80,10 @@ const glm::vec3 down{0.f, 0.f, -1.f};
 // The bind button's presses and releases taken from the game, and what is still to tell the QC.
 struct Input
 {
-    bool stickTaken[2]{};
-    bool faceTaken[2]{};
-    int  pending{0};
+    bool     stickTaken[2]{};
+    bool     faceTaken[2]{};
+    int      pending{0};
+    unsigned recallSerial{};
 };
 // sysaudit2 (Holsters 5): each seat's own (seat::Part::MagHolster): one seat's press or return command was
 // polled by whichever seat came first.
@@ -797,6 +802,7 @@ void info_f()
 void return_f()
 {
     input().pending |= 4;
+    ++input().recallSerial;
 }
 
 } // namespace
@@ -843,24 +849,65 @@ int poll()
     return p;
 }
 
+bool returningToBelt(float ratio)
+{
+    return ratio <= za::clamp(vr_magholster_gear_return_range.value, 1.f, 3.f);
+}
+
+void gearHover(int hand, bool active, bool& previous)
+{
+    // Same preference and pulse envelope as VRHolsterHaptic and VR_Haptic_HolsterHover.
+    if (active && vr_holster_haptics.value == 1.f)
+        qvr::input::queueHaptic(hand, 0.f, 0.1f, 75.f, 0.02f);
+    else if (active && !previous && vr_holster_haptics.value == 2.f)
+    {
+        const float t = za::max(0.05f, vr_holster_haptic_time.value);
+        qvr::input::queueHaptic(hand, 0.f, t * 0.45f, 80.f, 0.65f);
+        qvr::input::queueHaptic(hand, t * 0.4f, t * 0.35f, 80.f, 0.4f);
+        qvr::input::queueHaptic(hand, t * 0.7f, t * 0.3f, 80.f, 0.2f);
+    }
+    previous = active;
+}
+
+void highlight(view::ViewEntity& ve, bool hover)
+{
+    ve.lightMultiply = hover;
+    ve.lightMod      = glm::vec3{hover ? 2.2f : 1.f};
+}
+
+static void reelSound(const glm::vec3& at)
+{
+    const float volume = za::clamp(vr_magholster_zip_volume.value, 0.f, 1.f);
+    if (volume > 0.f)
+    {
+        vec3_t pos{at.x, at.y, at.z};
+        if (auto* sfx = S_PrecacheSound("vr/magholster_zip.wav"))
+            S_StartSound(-0x0F1A55, 0, sfx, pos, volume, 1.f);
+    }
+}
+
 void Flight::release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow)
 {
     *this    = Flight{};
     at       = pos;
     rot      = turn;
+    called   = input().recallSerial;
     released = last = vr_gametime;
     if (allowThrow && hand >= 0)
     {
         const auto motion = throwing::release(1 << hand, throwing::releaseAt(hand));
         if (glm::length(motion.vel) > 0.65f)
         {
-            vel  = throwing::kindCap(throwing::Kind::Flashlight, motion.vel * units::metresToUnits());
-            spin = hands::current().angVel[hand];
+            vel  = weight::throwVelocity(motion.vel, motion.flick, 0.f, 1).vel * units::metresToUnits();
+            spin = weight::throwSpin(motion.angVel, 0.f, 1);
             return;
         }
     }
     recall = last;
+    launch = at;
     from   = rot;
+    if (hand >= 0)
+        reelSound(at);
 }
 
 bool Flight::step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp)
@@ -868,31 +915,37 @@ bool Flight::step(const glm::vec3& mount, const glm::quat& turn, float radius, b
     const double now       = vr_gametime;
     float        dt        = static_cast<float>(za::clamp(now - last, 0., 0.08));
     const float  unitsPerM = units::metresToUnits();
-    const float  dist      = glm::distance(at, mount) / unitsPerM;
-    if (now < last || dist > 12.f)
+    if (now < last)
         return false;
     if (recall < 0)
     {
         const float delay = vr_magholster_return_time.value;
         const float range = vr_magholster_return_distance.value;
-        if ((range > 0.f && dist > range) || (landed >= 0 && delay > 0.f && now - landed >= delay) ||
-            (delay <= 0.f && range <= 0.f && now - released >= 3.0))
+        const float rest  = vr_magholster_land_time.value;
+        const float dist  = glm::distance(at, mount) / unitsPerM;
+        const bool  ready = rest <= 0.f || (landed >= 0 && now - landed >= rest);
+        // Keep a finite leash on purely client-side props even if a map has no floor.
+        if (called != input().recallSerial || dist > 12.f ||
+            (ready && ((range > 0.f && dist >= range) || (delay > 0.f && now - released >= delay))))
         {
             recall = now;
+            launch = at;
             from   = rot;
+            reelSound(at);
         }
     }
     if (recall >= 0)
     {
-        if (last <= recall)
-            offset = at - mount;
-        const float     t     = static_cast<float>(now - recall);
-        constexpr float w     = 14.f;
-        const float     decay = za::exp(-w * t);
-        at                    = mount + (offset + (vel + w * offset) * t) * decay;
-        rot                   = glm::slerp(from, turn, 1.f - (1.f + w * t) * decay);
-        last                  = now;
-        return t < 7.f / w;
+        const float t = static_cast<float>(now - recall) / za::max(0.05f, vr_magholster_flight_time.value);
+        last          = now;
+        if (t >= 1.f)
+        {
+            S_LocalSound("weapons/holster1.wav");
+            return false;
+        }
+        at  = flyPoint(launch, mount, t, unitsPerM);
+        rot = glm::slerp(from, turn, t * t * (3.f - 2.f * t));
+        return true;
     }
     last = now;
     // Keep resting gear in place until the brush supporting it moves or is carved away.

@@ -3021,7 +3021,7 @@ Quake/vr/vr_legsweep.cpp|@sv 6
 Quake/vr/vr_legsweep.cpp|measureCache 1
 Quake/vr/vr_legsweep.cpp|measureScratch 1
 Quake/vr/vr_legsweep.cpp|state 1
-Quake/vr/vr_lighter.cpp|@cl 10
+Quake/vr/vr_lighter.cpp|@cl 3
 Quake/vr/vr_lighter.cpp|@currentCtx 6
 Quake/vr/vr_lighter.cpp|@seat::current 1
 Quake/vr/vr_lighter_fx.cpp|@cl_numvisedicts 1

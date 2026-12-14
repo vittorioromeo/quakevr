@@ -10,6 +10,7 @@ namespace qvr
 
 extern cvar_t vr_magholster;
 extern cvar_t vr_magholster_button;
+extern cvar_t vr_magholster_gear_return_range;
 extern cvar_t vr_magholster_return_time;
 extern cvar_t vr_magholster_return_distance;
 extern cvar_t vr_magholster_flight_time;

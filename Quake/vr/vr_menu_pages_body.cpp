@@ -2,6 +2,7 @@
 // speed); what they share is in vr_menu_internal.hpp.
 
 #include "vr_menu_internal.hpp"
+#include "cvars/vr_cvars_magholster.hpp"
 #include "cvars/vr_cvars_lighter.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvar.h"           // (its .inc files)

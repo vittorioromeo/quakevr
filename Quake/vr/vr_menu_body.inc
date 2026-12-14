@@ -587,9 +587,12 @@ int lighterManual = -1; // seat-shared: invalidates the shared menu page when it
         list{cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}})
                  .help("Grip the lighter to take it. Flick your wrist or press the trigger to flip the lid. Let go to put it away."),
              slider("Lighter Size", vr_lighter_scale, 0.5f, 2.f, 0.0625f, "%.2fx"),
+             slider("Flame Size", vr_lighter_flame_scale, 0.5f, 2.f, 0.05f, "%.2fx"),
              cycle("Side", vr_lighter_side, {{-1.f, "Opposite Flashlight"}, {0.f, "Left"}, {1.f, "Right"}}),
              cycle("Cord", vr_lighter_cord, {{0.f, "None"}, {1.f, "Chain"}, {2.f, "Coil"}}),
              cycle("Wrist Flick", vr_lighter_flick, {{0.f, "Off"}, {1.f, "On"}}),
+             slider("Gear Return Range", vr_magholster_gear_return_range, 1.f, 3.f, 0.1f, "%.1fx")
+                 .help("How close to the belt you can release the lighter or flashlight to stow it, relative to grab range."),
              slider("Grab Range", vr_lighter_grab_range, 0.25f, 4.0f, 0.05f, "%.2f"),
              slider("Flick Speed (deg/s)", vr_lighter_flick_speed, 200.0f, 1400.0f, 25.0f, "%.0f"),
              slider("Belt Forward (m)", vr_lighter_forward, -0.25f, 0.25f, 0.005f, "%.3f"),
@@ -652,6 +655,8 @@ int lighterManual = -1; // seat-shared: invalidates the shared menu page when it
         row(opt::vr_flashlight_flick),
         row(opt::vr_flashlight_flick_speed),
         header("Taking and Clipping On"),
+        slider("Gear Return Range", vr_magholster_gear_return_range, 1.f, 3.f, 0.1f, "%.1fx")
+            .help("How close to the belt you can release the lighter or flashlight to stow it, relative to grab range."),
         row(opt::vr_flashlight_grab_range),
         row(opt::vr_flashlight_head_range),
         row(opt::vr_flashlight_gun_range),

@@ -10,6 +10,7 @@
 #include "gview/vr_magholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_mag_return.hpp"
 #include "../vr/tunables/vr_tunables_misc_m.hpp"
 
 namespace
@@ -613,17 +614,7 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 glm::vec3 VR_MagHolster_FlyPoint (Ent e, glm::vec3 xHome, float t)
 {
 	const FnFrame frame (fnum::VR_MagHolster_FlyPoint);
-	float k, lift, t0, t1;
-	glm::vec3 v0;
-	// float k = t * t * (3 - 2 * t);
-	k = (t * t) * (3.0f - (2.0f * t));
-	// float lift = min(0.5 * VRMetersToUnits(), 0.25 * vlen(xHome - e.vr_mag_from));
-	t0 = 0.5f * qc::VRMetersToUnits ();
-	t1 = 0.25f * qbi::vlen (xHome - E (e)->vr_mag_from);
-	lift = qbi::min_ (t0, t1);
-	// return e.vr_mag_from + (xHome - e.vr_mag_from) * k + '0 0 1' * (4 * t * (1 - t) * lift);
-	v0 = E (e)->vr_mag_from + ((xHome - E (e)->vr_mag_from) * k);
-	return v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (((4.0f * t) * (1.0f - t)) * lift));
+	return qvr::magholster::flyPoint (E (e)->vr_mag_from, xHome, t, qc::VRMetersToUnits ());
 }
 
 // vr_magholster.qc:230
