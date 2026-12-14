@@ -873,6 +873,7 @@ int visorRowsBuilt[2] = {-1, -1}; // seat-shared: the built pages are; vr_flat_v
                   "over him, and an arrow at the edge of your view toward a player out of view. A player in front of you "
                   "but behind a wall: Dimmed Markers, his marker dimmed where he is; Edge Arrow, an arrow at the edge "
                   "as for a player out of view. Off: none."),
+        row(opt::vr_coop_markers_vr_size).vrOnly(),
         row(opt::vr_coop_markers_icons),
         playerColourRow(), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's; colorrow)
         row(opt::vr_player_clothes_colour), // (clothhue: by the colour it dyes them)

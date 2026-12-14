@@ -196,6 +196,7 @@ vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and 
 vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
+vr_coop_markers_vr_size|0|Options - HUD, Haptics and Sound|Player Marker Size|Options > HUD, Haptics and Sound > Player Marker Size
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Colour|Options > HUD, Haptics and Sound > Player Effects Colour
 vr_player_clothes_colour|0|Options - HUD, Haptics and Sound|Clothes in Your Colour|Options > HUD, Haptics and Sound > Clothes in Your Colour

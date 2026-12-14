@@ -11693,3 +11693,10 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Guard tracking damps small hand corrections and keeps the original response for swings of six units or more. The gun guard uses the continuous high-guard blend. Sweeping the vertical direction from 0.3749 to 0.3751 used to move the height by 9.5 units in one tick. Tests 60, 90, 96 and 98 passed.
 - A fuelled chainsaw or drill starts within three valid pulls. First and second pulls can still succeed after priming. Limit the priming sliders and older settings to two misses. Mock cords started both tools on pull three at zero chance and the saw on pull one with no priming and full chance.
 - A pouch-fed pole Lance has no reload mechanism in either hand. A secondary press used to eject a 36-cell magazine. The VR test now enables button ejection and checks both flips, no ejection and 94 cells after firing. Dwell Lance 52/52. The existing flat repeated-thrust test varies between runs, including on the unchanged branch.
+
+## pcbot14, co-op bot disarms, menu laser and markers (2026-12-14)
+
+- A disarmed bot loses the weapon from its selection inventory and matching holster when neither hand still holds that type. Selecting its off-hand weapon moves it into the main hand, and a bot missing its axe can fall back to empty hands. A player's inventory is unchanged.
+- Only local hand draws update the cached index fingertips used by the laser and wrist gadget. The laser test also checks the origin against the controller, independently of the cache.
+- Options > HUD, Haptics and Sound > Player Marker Size controls the headset's arrows, icons, names and distances. The archived vr_coop_markers_vr_size multiplier defaults to 0.70 and ranges from 0.25 to 2.00. Flat markers keep their scale.
+- Mock headset in mp_coop_bot passed 6 laser checks, with each origin 6.42 cm from its hand and no motion during curl. The marker tests passed 47 flat and 21 headset checks. vr_dm_test 1, 10, 11 and 14 passed 23, 5, 4 and 7 checks including the main and off-hand inventory regressions. The calibration map had zero missing menu paths.

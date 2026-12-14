@@ -508,7 +508,8 @@ void vrMarkers()
     const int   n    = collect(v, markers);
     Drawn&      rec  = record(v);
     const float most = za::clamp(vr_coop_markers_vr_dist.value, 0.25f, 20.f) * units::metresToUnits();
-    const float size = za::clamp(vr_coop_markers_size.value, 0.25f, 6.f);
+    const float size = za::clamp(vr_coop_markers_size.value, 0.25f, 6.f) *
+                       za::clamp(vr_coop_markers_vr_size.value, 0.25f, 2.f);
     for (int i = 0; i < n; i++)
     {
         const Marker& m = markers[i];
