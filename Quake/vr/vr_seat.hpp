@@ -82,7 +82,8 @@ class SharedWorld
     mem::Reset reset_;
 
 public:
-    explicit SharedWorld(const char* name) : reset_(name, event, mem::ResetPhase::State, value_)
+    explicit SharedWorld(const char* name) :
+        reset_(name, event, mem::ResetPhase::State, mem::Reset::ClearValue{}, value_)
     {
     }
     [[nodiscard]] T& get()
@@ -99,7 +100,7 @@ public:
 template <class T>
 class DebugOnly
 {
-#ifndef QVR_NO_TESTS
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
     T value_{};
 
 public:

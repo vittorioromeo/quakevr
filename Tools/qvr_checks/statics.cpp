@@ -19,16 +19,8 @@
 //
 // seat_state (the same scanner; docs/vr-port/SPLITSCREEN.md, "The seat_state check"): fails on a new mutable
 // file-scope variable in client-side code (Quake/vr and the engine's own Quake/*.c, *.h, *.cpp; vendored code left
-// out). Splitscreen moves a player's state into his seat (vr_seat.hpp), so a new file-scope variable is either a seat's
-// (a member of a seat struct) or shared by every seat and says so: its declaration's line, or the line above it,
-// holds `seat-shared: <why>`. Today's are listed in Misc/quakevr/seat_state_allowlist.txt (`path|name`), shrinking as
-// each phase moves a group into the seat. Mutable: not constexpr, not const (a pointer: const after its last `*`);
-// cvars (`cvar_t`, the QVR_CVAR tables) are left out (preferences: the per-seat profiles' phase), as are functions,
-// declarations (extern, typedef, using, template) and class members.
-//
-// Usage: qvr_checks seat_state [--accept | --tighten]   (--accept adds every unlisted unmarked one to the allowlist:
-// its first writing, and after a merge brings other branches' new state, each one judged; --tighten drops entries
-// that are gone; a plain run says how many are gone)
+// out). Legacy declarations and ambient reads are frozen in seat_state_legacy.txt. Comments grant no exemptions.
+// New state goes in a seat, PerSeat, DebugOnly or an explicitly reviewed SharedWorld. --tighten only removes debt.
 #include "common.hpp"
 #include "maps.hpp"
 
@@ -381,15 +373,21 @@ struct Found
 struct FileScopeDecl
 {
     za::Vector<za::StringView> toks;
-    int                        firstLine = 0;
-    int                        nameLine  = 0;
-    bool                       marked    = false; // `seat-shared: <why>` on it
-    za::Vector<za::String>     names;             // the mutable variables it defines (mutableNames)
+    int                        nameLine = 0;
+    enum class Storage
+    {
+        Raw,
+        PerSeat,
+        SharedWorld,
+        DebugOnly
+    } storage = Storage::Raw;
+    za::Vector<za::String> names; // the mutable variables it defines (mutableNames)
 };
 
 struct Scan
 {
-    za::Vector<Found>         statics;   // function-local static/thread_local, not constexpr
+    za::Vector<Found>         statics; // function-local static/thread_local, not constexpr
+    Map<za::String, int>      accesses;
     za::Vector<FileScopeDecl> fileScope; // every namespace-scope statement ending in `;` (judged by mutableNames)
 };
 
@@ -433,9 +431,16 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
         {
             if (x == "(")
             {
-                return {}; // a function (or a macro's call: QVR_CVAR(...), a direct-initialised variable: rare)
+                // A literal in the first position is a direct initializer, never a parameter type.
+                if (k > 1 && k + 1 < t.size() && isIdent(last) && last != "alignas" && last != "FUNC_PRINTF" &&
+                    (t[k + 1] == "\"" || t[k + 1] == "'" || t[k + 1] == "true" || t[k + 1] == "false" ||
+                     t[k + 1] == "nullptr" || isDigit(t[k + 1][0])))
+                    names.pushBack(last);
+                else
+                    return {}; // function prototype or macro
+                named = true;
             }
-            if (x == "=" || x == "[" || x == "{")
+            else if (x == "=" || x == "[" || x == "{")
             {
                 if (isIdent(last))
                 {
@@ -502,7 +507,44 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
     return unique;
 }
 
-Scan scan(const fs::path& path)
+// Count ambient access separately per kind and source. Loop keys also include the header, so removing one
+// player loop cannot buy a different one. Ignore strings, comments and formatting as elsewhere in scan().
+void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
+{
+    const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
+    for (za::SizeT i = 0; i < toks.size(); ++i)
+    {
+        const auto t = at(i);
+        if (t == "cl" || t == "cl_entities" || t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" ||
+            t == "cl_visedicts" || t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "("))
+            ++result.accesses[za::String{t}];
+        if ((t == "seat" && at(i + 1) == "::" && at(i + 2) == "current") ||
+            (t == "Dispatch" && at(i + 1) == "::" && at(i + 2) == "view"))
+            ++result.accesses[fmt("{}::{}", t, at(i + 2))];
+        if ((t != "for" && t != "while") || at(i + 1) != "(")
+            continue;
+        int       depth   = 1;
+        bool      players = false;
+        za::SizeT j       = i + 2;
+        for (; j < toks.size() && depth; ++j)
+        {
+            const auto part = at(j);
+            depth += (part == "(") - (part == ")");
+            players |= part == "cl_visedicts" || part == "cl_numvisedicts" ||
+                       (part == "maxclients" && j >= 2 && at(j - 1) == "." && at(j - 2) != "svs" && at(j - 2) != "sv") ||
+                       (part == "num_entities" && j >= 2 && at(j - 2) == "cl");
+        }
+        if (players)
+        {
+            za::String key{"loop:"};
+            for (auto k = i; k < j; ++k)
+                key += at(k);
+            ++result.accesses[key];
+        }
+    }
+}
+
+Scan scan(const fs::path& path, bool seats = false)
 {
     const za::String raw   = readText(path);
     const auto       lines = splitLines(raw);
@@ -513,7 +555,9 @@ Scan scan(const fs::path& path)
     // parenthesis depth it interrupted: an initialiser or a lambda is part of its enclosing statement.
     za::Vector<Frame> stack;
     stack.pushBack({Kind::ns, 0, 0, false});
-    Scan                       result;
+    Scan result;
+    if (seats)
+        seatAccesses(result, toks);
     za::Vector<Found>&         found = result.statics;
     za::SizeT                  start = 0; // the first token of the current statement or declaration
     int                        paren = 0;
@@ -521,8 +565,8 @@ Scan scan(const fs::path& path)
     // A class body just closed at namespace scope: its head (`static struct Foo`) and where the body ended, so that
     // `struct Foo {...} name;` is judged as one statement.
     za::Vector<za::StringView> clsHead;
-    int                        clsLine = 0;
-    za::SizeT                  clsEnd  = static_cast<za::SizeT>(-1);
+
+    za::SizeT clsEnd = static_cast<za::SizeT>(-1);
     for (za::SizeT i = 0; i < toks.size(); ++i)
     {
         const auto t = toks[i].t;
@@ -562,8 +606,8 @@ Scan scan(const fs::path& path)
                         ++k;
                     }
                     clsHead.pushBack("@body");
-                    clsLine = f.start < toks.size() ? toks[f.start].line : 0;
-                    clsEnd  = i;
+
+                    clsEnd = i;
                 }
                 if (f.kind == Kind::init || f.expr)
                 {
@@ -585,12 +629,7 @@ Scan scan(const fs::path& path)
                 const bool    afterClass = clsEnd != static_cast<za::SizeT>(-1) && start == clsEnd + 1;
                 if (afterClass)
                 {
-                    d.toks      = clsHead;
-                    d.firstLine = clsLine;
-                }
-                else
-                {
-                    d.firstLine = start < i ? toks[start].line : toks[i].line;
+                    d.toks = clsHead;
                 }
                 d.nameLine      = toks[i].line;
                 bool beforeInit = true;
@@ -600,12 +639,25 @@ Scan scan(const fs::path& path)
                     beforeInit &= toks[k].t != "=" && toks[k].t != "[" && toks[k].t != "{";
                     d.nameLine = beforeInit ? toks[k].line : d.nameLine; // the name's line: before its initialiser
                 }
-                // `seat-shared: <why>` on the declaration's first line, the name's, the line above the first, or its
-                // last (clang-format leaves a wrapped declaration's trailing comment on its last line)
-                for (const int ln : {d.firstLine - 1, d.firstLine, d.nameLine, toks[i].line})
+                // Only the declared outer type counts. Nested templates and initialisers cannot grant an exemption.
+                const auto& dt  = d.toks;
+                za::SizeT   pos = 0;
+                while (pos < dt.size() && (dt[pos] == "static" || dt[pos] == "inline" || dt[pos] == "constinit"))
+                    ++pos;
+                if (pos < dt.size() && dt[pos] == "::")
+                    ++pos;
+                if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
+                    pos += 2;
+                if (pos + 3 < dt.size() && dt[pos] == "seat" && dt[pos + 1] == "::" && dt[pos + 3] == "<")
                 {
-                    d.marked |= ln >= 1 && static_cast<za::SizeT>(ln) <= lines.size() &&
-                                lines[static_cast<za::SizeT>(ln) - 1].find("seat-shared") != npos;
+                    using Storage   = FileScopeDecl::Storage;
+                    const auto type = dt[pos + 2];
+                    if (type == "PerSeat")
+                        d.storage = Storage::PerSeat;
+                    if (type == "SharedWorld")
+                        d.storage = Storage::SharedWorld;
+                    if (type == "DebugOnly")
+                        d.storage = Storage::DebugOnly;
                 }
                 for (const auto n : mutableNames(d.toks))
                 {
@@ -745,7 +797,7 @@ int checkStatics(const Ctx& ctx, const Args& args, Out& out)
 //  1. An allowlisted (legacy, unmarked) client file-scope variable whose name looks like a player's own state (a hit, a
 //     buzz, a flash, a view effect, his speed or health...) is reviewed one by one:
 //     Misc/quakevr/seat_local_reviewed.txt lists each with its verdict (`path|name  why it is shared`); a new one fails
-//     until it is moved into a seat or reviewed there. (Marked `seat-shared: <why>` ones carry their verdict already.)
+//     until it is moved into a seat or reviewed there.
 //  2. A source that is one for every seat although it reads as "the player's" is read only where it is made into each
 //     seat's (localSources: the file that owns it); anywhere else fails.
 namespace
@@ -849,7 +901,11 @@ int seatLocalReview(const Ctx& ctx, const Set<za::String>& legacy, const za::Vec
 
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
 {
-    const bool accept  = has(args, za::StringView{"--accept"});
+    if (has(args, za::StringView{"--accept"}))
+    {
+        out.line("seat_state: --accept removed, see SPLITSCREEN.md");
+        return 1;
+    }
     const bool tighten = has(args, za::StringView{"--tighten"});
     // The client-side code: Quake/vr (its external/ left out) and the engine's own top-level sources (the vendored
     // ones left out).
@@ -863,116 +919,94 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             files.pushBack(ZA_MOVE(p));
         }
     }
-    const fs::path         listPath = ctx.tree / "Misc" / "quakevr" / "seat_state_allowlist.txt";
-    Set<za::String>        listed;
-    za::Vector<za::String> header; // the allowlist's comment lines, kept as they are
-    const za::String       listText = readText(listPath);
-    for (const auto line : splitLines(listText))
+    const auto                 dir    = ctx.tree / "Misc" / "quakevr";
+    const auto                 frozen = dir / "seat_state_legacy.txt";
+    Set<za::String>            legacy, worlds, kept;
+    Map<za::String, long long> limits;
+    const auto                 baseline = readText(frozen);
+    for (const auto line : splitLines(baseline))
     {
-        const auto l = trim(line);
-        if (startsWith(l, "#"))
-        {
-            header.pushBack(za::String{l});
-        }
-        else if (!l.empty())
-        {
-            listed.insert(za::String{l});
-        }
+        const auto words = splitWords(line);
+        if (words.empty() || startsWith(words[0], "#"))
+            continue;
+        limits[za::String{words[0]}] = words.size() > 1 ? toInt(words[1]) : 1;
     }
-    Set<za::String>        seen;
-    za::Vector<za::String> fresh;
-    int                    marked = 0;
+    const auto allow = readText(dir / "seat_state_allowlist.txt");
+    for (const auto line : splitLines(allow))
+    {
+        const auto words = splitWords(line);
+        if (words.empty() || startsWith(words[0], "#"))
+            continue;
+        if (words.size() < 2)
+        {
+            out.line("seat_state: missing SharedWorld rationale for {}", words[0]);
+            return 1;
+        }
+        worlds.insert(za::String{words[0]});
+    }
+    int problems = 0;
     for (const auto& path : files)
     {
-        const za::String rel = relPosix(path, ctx.tree);
-        for (const auto& d : scan(path).fileScope)
+        const auto           rel    = relPosix(path, ctx.tree);
+        const auto           source = scan(path, startsWith(rel, "Quake/vr/"));
+        Map<za::String, int> counts;
+        for (const auto& d : source.fileScope)
         {
+            using Storage = FileScopeDecl::Storage;
+            if (d.storage == Storage::PerSeat || d.storage == Storage::DebugOnly)
+                continue;
             for (const auto& name : d.names)
             {
-                za::String key = fmt("{}|{}", rel, name);
-                if (d.marked)
+                auto key = fmt("{}|{}", rel, name);
+                if (d.storage == Storage::SharedWorld)
                 {
-                    ++marked;
+                    if (!worlds.contains(key))
+                    {
+                        out.line("{}:{}: review SharedWorld {} in seat_state_allowlist.txt", rel, d.nameLine, key);
+                        ++problems;
+                    }
                     continue;
                 }
-                if (!listed.contains(key))
-                {
-                    fresh.pushBack(fmt("{}:{}: {}", rel, d.nameLine, name));
-                }
-                seen.insert(ZA_MOVE(key));
+                ++counts[key];
             }
         }
-    }
-    za::SizeT gone = 0;
-    for (const auto& k : listed)
-    {
-        gone += seen.contains(k) ? 0 : 1;
-    }
-    if (accept || tighten)
-    {
-        Set<za::String> keep;
-        for (const auto& k : listed)
+        for (const auto& [kind, count] : source.accesses)
+            counts[fmt("{}|@{}", rel, kind)] = count;
+        for (const auto& [key, count] : counts)
         {
-            if (!tighten || seen.contains(k))
+            const auto prior    = fmt("reviewed:{}", key);
+            const bool reviewed = limits.contains(prior);
+            const auto limit    = limits.find(reviewed ? prior : key);
+            if (limit == limits.end() || count > limit->second)
             {
-                keep.insert(k);
+                out.line("{}: {} uses (allowed {}). Use SeatCtx, forEachVisiblePlayer, PerSeat or reviewed SharedWorld.",
+                         key,
+                         count,
+                         limit == limits.end() ? 0 : limit->second);
+                ++problems;
+                continue;
             }
+            kept.insert(fmt("{} {}", reviewed ? prior : key, count));
+            if (!reviewed && key.find("|@") == npos)
+                legacy.insert(key);
         }
-        if (accept)
-        {
-            for (const auto& k : seen)
-            {
-                keep.insert(k);
-            }
-        }
-        za::String text;
-        for (const auto& h : header)
-        {
-            text += h;
-            text += "\n";
-        }
-        for (const auto& k : sortedItems(keep))
-        {
-            text += k;
-            text += "\n";
-        }
-        writeRaw(listPath, text);
-        out.line("seat_state: {} allowlisted ({} added, {} dropped), {} marked seat-shared",
-                 keep.size(),
-                 accept ? fresh.size() : 0,
-                 tighten ? gone : 0,
-                 marked);
-        return 0;
     }
-    for (const auto& f : fresh)
-    {
-        out.raw(f);
-    }
-    if (gone > 0)
-    {
-        out.line("seat_state: {} allowlist entries are gone (moved into a seat?): qvr_checks seat_state --tighten", gone);
-    }
-    if (!fresh.empty())
-    {
-        out.line(
-            "{} new mutable file-scope variable(s) in client-side code: make it a seat's (vr_seat.hpp) or mark it "
-            "`// seat-shared: <why>` (see docs/vr-port/SPLITSCREEN.md, 'The seat_state check')",
-            fresh.size());
+    if (problems)
         return 1;
-    }
-    Set<za::String> legacy; // (the allowlisted ones still there)
-    for (const auto& k : listed)
-    {
-        if (seen.contains(k))
-        {
-            legacy.insert(k);
-        }
-    }
     if (seatLocalReview(ctx, legacy, files, out) > 0)
-    {
         return 1;
+    if (tighten)
+    {
+        za::String content{
+            "# Existing state and ambient access ceilings. Only shrink with qvr_checks seat_state --tighten.\n"};
+        for (const auto& k : sortedItems(kept))
+        {
+            content += k;
+            content += "\n";
+        }
+        writeRaw(frozen, content);
     }
-    out.line("seat_state: {} allowlisted, {} marked seat-shared", listed.size(), marked);
+    out.line("seat_state: {} legacy entries, {} reviewed world values", kept.size(), worlds.size());
     return 0;
 }
 

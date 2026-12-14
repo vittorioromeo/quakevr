@@ -38,7 +38,7 @@ constexpr Check checks[] = {
     // clang-format off
     {"fgd", fgdgen, "runs Misc/trenchbroom/fgdgen.py (Python: skipped without it) with these arguments"},
     {"statics", checkStatics, "no function-local static/thread_local in Quake/vr that is not constexpr [files...]"},
-    {"seat_state", checkSeatState, "no new mutable file-scope state in client-side code (splitscreen) [--accept | --tighten]"},
+    {"seat_state", checkSeatState, "no new mutable file-scope state in client-side code (splitscreen) [--tighten]"},
     {"toolsync", checkToolSync, "the toolgun changes the game only in its tool actions' serve functions (vr_toolact.hpp)"},
     {"pose_sync", checkPoseSync, "the poser draws every body action (kick, sweep, stomp, wall kick) on every body, from the player's own state"},
     {"pose_parity", checkPoseParity, "every flat Rig Studio ImGui feature has a row in docs/vr-port/POSE_PARITY.md (its VR counterpart, n/a, or a gap under the ceiling)"},

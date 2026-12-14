@@ -13,7 +13,7 @@ Misc/release/make_release.ps1 build it the same way.
 ```
 qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, default the current folder)
   statics [files or folders]     no function-local static/thread_local in Quake/vr that is not constexpr
-  seat_state [--accept|--tighten] no new mutable file-scope state in client-side code (splitscreen: docs/vr-port/SPLITSCREEN.md)
+  seat_state [--tighten] no new mutable file-scope state in client-side code (splitscreen: docs/vr-port/SPLITSCREEN.md)
   test_numbers [--list]          the numbered tests' dispatchers (Quake/game's C++) against Quake/game/test_numbers.txt
   canonical [--list FAM | --tighten]   no new copies of the canonical helpers (Misc/quakevr/canonical_allowlist.txt)
   client_prefs                   every QVR_PREF setting (vr_cvars.inc) is sent (vr_clientprefs.cpp prefNames), and back

@@ -83,8 +83,15 @@ void forEachLocalSeat(Fn&& fn)
         if (!net || net->cstatic.signon != SIGNONS || !net->cstate.worldmodel || !net->entities ||
             net->cstate.viewentity <= 0 || net->cstate.viewentity >= net->cstate.num_entities)
             continue;
-        auto&       owner = at(i);
-        const auto& eye   = (&owner == &current() ? r_refdef : owner.refdef).vieworg;
+        auto&      owner  = at(i);
+        const bool active = &owner == &current();
+        if (!active && !owner.refdefSet)
+        {
+            const auto& org = net->entities[net->cstate.viewentity].origin;
+            fn(SeatCtx{owner, *net, {org[0], org[1], org[2] + net->cstate.viewheight}});
+            continue;
+        }
+        const auto& eye = (active ? r_refdef : owner.refdef).vieworg;
         fn(SeatCtx{owner, *net, {eye[0], eye[1], eye[2]}});
     }
 }
