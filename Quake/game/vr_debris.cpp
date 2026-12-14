@@ -223,12 +223,13 @@ static void sampleFlames (const qvr::ServerCtx& ctx)
 	for (const char* name :
 	     {"vr_burn_flame", "vr_flare", "vr_adflame", "vr_tankflame", "fireball", "light_torch_small_walltorch"})
 	{
+		const bool wallTorch = q_strcasecmp (name, "light_torch_small_walltorch") == 0;
 		for (int i = qvr::edictindex::nextClassname (0, name); i > 0; i = qvr::edictindex::nextClassname (i, name))
 		{
 			const Ent src (EDICT_TO_PROG (EDICT_NUM (i)));
 			if (!src->modelindex || src->vr_adgun_poison > 0.f)
 				continue;
-			if (q_strcasecmp (name, "light_torch_small_walltorch") == 0)
+			if (wallTorch)
 			{
 				if (src->wt_state > 0.f && src->wt_fire > 0.f)
 					qvr::burnfx::serverSource (ctx, VR_WallTorch_Head (src), qvr::burnfx::Source::Flame);

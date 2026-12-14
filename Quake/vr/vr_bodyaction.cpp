@@ -1,12 +1,8 @@
 // vr_bodyaction.cpp -- flatanimsync: the body actions as one per-player state (vr_bodyaction.hpp).
 
 #include "vr_bodyaction.hpp"
-#include "q_types.h"
-#include "common.h"
-#include <glm/geometric.hpp>
 #include <glm/common.hpp>
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Round.hpp"
 
 namespace qvr::bodyaction
 {

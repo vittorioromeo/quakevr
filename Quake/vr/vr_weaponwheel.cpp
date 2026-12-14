@@ -274,7 +274,7 @@ void pickHolster(int hand, const Choice& c)
     {
         return;
     }
-    if (flatplay::active() && lighter::held(hand))
+    if (flatplay::active() && lighter::busy(hand))
     {
         if (c.key == -1 || c.key == keyDrop)
         {

@@ -194,7 +194,9 @@ float flatReach(int h)
 }
 void flatStow()
 {
-    auto& t = state();
+    auto& t          = state();
+    t.trip.impulse   = 0;
+    t.trip.wheelHand = -1;
     if (t.trip.stow)
         return;
     if (t.hand < 0)

@@ -544,12 +544,17 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     {
         map.centre  = c;
         map.centred = true;
+        map.frozen  = false;
         clearAll();
         return;
     }
     // Cells entering the window take the texels of those leaving it: emptied (a column or row a texel moved).
     const int dx = c.x - map.centre.x;
     const int dy = c.y - map.centre.y;
+    if (dx != 0 || dy != 0)
+    {
+        map.frozen = false;
+    }
     if (dx > 0)
     {
         clearColumns(map.centre.x + HALF, dx);
