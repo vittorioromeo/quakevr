@@ -66,4 +66,8 @@ inline glm::vec3 instantiateGlm(const glm::vec3& a,
     #include <jni.h>
 #endif
 
-#include "vr_engine.hpp"
+// Sided groups precompile the shared libraries only. Engine headers (world.h
+// in particular) must see the group's own side and explicit include choices.
+#if !defined(QVR_CLIENT_TU) && !defined(QVR_SERVER_TU)
+    #include "vr_engine.hpp"
+#endif
