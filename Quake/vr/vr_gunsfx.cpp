@@ -21,7 +21,6 @@
 #include "q_sound.h"
 #include "client.h"
 #include "gl_model.h"
-#include "world.h"
 #include "vr_sndlayer.hpp"
 #include "vr_geom.hpp"
 #include "vr_hitreact.hpp"
@@ -32,7 +31,7 @@
 #include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_weapons.hpp"
 

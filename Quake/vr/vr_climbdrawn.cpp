@@ -18,7 +18,7 @@
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
 #include "vr_timescale.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "cvars/vr_cvars_climb.hpp"

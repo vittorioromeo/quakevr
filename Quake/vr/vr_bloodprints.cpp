@@ -3,7 +3,7 @@
 #include "vr_bloodprints.hpp"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"

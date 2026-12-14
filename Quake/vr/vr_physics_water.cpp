@@ -5,7 +5,7 @@
 #include "cvar_type.h"
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "cvars/vr_cvars_swim.hpp"
 #include "cvars/vr_cvars_water.hpp"

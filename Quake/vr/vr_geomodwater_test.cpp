@@ -44,7 +44,7 @@
 #include "sys.h"
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_water.hpp"
 
 namespace qvr::geomodwater

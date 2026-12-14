@@ -15,6 +15,7 @@
 #include <glm/vec4.hpp>
 
 #include "client.h"
+#include "cmd.h"
 #include "console.h"
 #include "glquake.h"
 #include "host.h"

@@ -20,7 +20,7 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_render.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_view.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

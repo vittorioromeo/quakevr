@@ -4,7 +4,7 @@
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_modelmetadata.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_geom.hpp"
 #include "vr_lighting.hpp"
 #include "vr_dlightmap.hpp"
@@ -1339,19 +1339,24 @@ constexpr int   shadowFadeExtra    = 2;
     return za::clamp((d - beyond) / (shadowDistanceFade * d), 0.f, 1.f);
 }
 using DlightSlots = za::Array<DlightSlot, MAX_DLIGHTS>;
-// seat-shared: indexed by seat (splitshadow: each seat's own client's lights, chosen and faded by its own passes)
-za::Array<DlightSlots, seat::maxSeats> seatDlightSlots;
+// A new client must not inherit the previous occupant's light selections or fade clock.
+struct ShadowHistory
+{
+    DlightSlots slots{};
+    double      lastTime{};
+};
+seat::PerSeat<ShadowHistory, seat::Lifetime::Client, seat::Replication::Local> shadowHistory{"shadow history"};
 // The current seat's (its pass, its views' VR_DlightShadow).
 [[nodiscard]] DlightSlots& dlightSlotsNow()
 {
-    return seatDlightSlots[seat::current().index];
+    return shadowHistory.get(seat::currentCtx()).slots;
 }
 
 // grassshade2: the dlights whose tiles get the grass this frame (grassShadow): Flashlight (vr_grass_shadows 1) your
 // flashlight's spot tile; All lights (2) that and the vr_grass_shadow_lights other shadowed lights nearest `eye` (by
 // their reach's distance: the light's distance less its radius).
 za::Array<bool, MAX_DLIGHTS> grassLights; // seat-shared: picked and used within one shadow-map pass, as dlightSlotsNow()
-void pickGrassLights(const glm::vec3& eye)
+void pickGrassLights(const SeatCtx& view, const DlightSlots& slots, const glm::vec3& eye)
 {
     const int mode = grass::shadowMode();
     int       order[MAX_DLIGHTS];
@@ -1360,12 +1365,12 @@ void pickGrassLights(const glm::vec3& eye)
     for (int i = 0; i < MAX_DLIGHTS; ++i)
     {
         grassLights[i] = false;
-        if (mode == 0 || !dlightSlotsNow()[i].selected)
+        if (mode == 0 || !slots[i].selected)
         {
             continue;
         }
-        const dlight_t& l = cl_dlights[i];
-        if (dlightSlotsNow()[i].spot && flashlight::ownsLight(l.key))
+        const dlight_t& l = view.lights()[i];
+        if (slots[i].spot && flashlight::ownsLight(l.key))
         {
             grassLights[i] = true;
             continue;
@@ -1395,7 +1400,7 @@ void pickGrassLights(const glm::vec3& eye)
 // flashlight's spot tile, All Lights (2) every shadowed dynamic light's; the ropes near them made
 // (ropeshadow::beginPass). False: no rope near any.
 za::Array<bool, MAX_DLIGHTS> ropeLights; // seat-shared: picked and used within one shadow-map pass, as dlightSlotsNow()
-bool                         pickRopeLights()
+bool                         pickRopeLights(const SeatCtx& view, const DlightSlots& slots)
 {
     const int         mode = ropeshadow::mode();
     ropeshadow::Light picked[MAX_DLIGHTS];
@@ -1403,16 +1408,16 @@ bool                         pickRopeLights()
     for (int i = 0; i < MAX_DLIGHTS; ++i)
     {
         ropeLights[i] = false;
-        if (!dlightSlotsNow()[i].selected)
+        if (!slots[i].selected)
         {
             continue;
         }
-        const dlight_t&    l     = cl_dlights[i];
+        const dlight_t&    l     = view.lights()[i];
         ropeshadow::Light& light = picked[n++];
         light.origin             = glm::vec3{l.origin[0], l.origin[1], l.origin[2]};
         light.radius             = l.radius;
         light.key                = l.key;
-        light.spot               = dlightSlotsNow()[i].spot;
+        light.spot               = slots[i].spot;
         light.flashlight         = light.spot && flashlight::ownsLight(l.key);
         light.ropes              = mode >= 2 || (mode == 1 && light.flashlight);
         ropeLights[i]            = light.ropes;
@@ -1615,7 +1620,7 @@ bool lightVisible(const glm::vec3& p, const byte* vis)
     return (vis[index >> 3] & (1 << (index & 7))) != 0;
 }
 
-void selectDlights(const glm::vec3& eye, float dt)
+void selectDlights(const SeatCtx& view, DlightSlots& slots, const glm::vec3& eye, float dt)
 {
     const int              maxShadowed = static_cast<int>(vr_shadow_dlights.value);
     const float            maxSize     = pow2Floor(za::clamp(vr_shadow_dlight_size.value, 64.f, 2048.f));
@@ -1625,9 +1630,9 @@ void selectDlights(const glm::vec3& eye, float dt)
     fading.clear();
     for (int i = 0; i < MAX_DLIGHTS; i++)
     {
-        const dlight_t& l     = cl_dlights[i];
-        DlightSlot&     slot  = dlightSlotsNow()[i];
-        const bool      alive = l.die >= cl.time && l.radius > 0.f && l.spawn <= cl.time;
+        const dlight_t& l     = view.lights()[i];
+        DlightSlot&     slot  = slots[i];
+        const bool      alive = l.die >= view.client().time && l.radius > 0.f && l.spawn <= view.client().time;
         if (!alive || maxShadowed <= 0 || (slot.seen && slot.key != l.key))
         {
             // Gone (or another light in its place): its shadow goes with it.
@@ -1644,7 +1649,7 @@ void selectDlights(const glm::vec3& eye, float dt)
         const float     dist = glm::distance(p, eye);
         slot.distFade        = distanceFade(dist - l.radius);
         // Muzzle flashes are brief and right by the viewer's gun: last, if at all.
-        const bool muzzle   = l.key == cl.viewentity && l.die - cl.time <= 0.11;
+        const bool muzzle   = l.key == view.client().viewentity && l.die - view.client().time <= 0.11;
         const bool eligible = !(noShadows[i].key == l.key && noShadows[i].die == l.die) && slot.distFade > 0.f &&
                               !(muzzle && !vr_shadow_muzzleflash.value);
         if (!eligible)
@@ -1684,7 +1689,7 @@ void selectDlights(const glm::vec3& eye, float dt)
     // The rest fade out, the brightest few keeping their tiles until faded.
     for (za::SizeT c = static_cast<za::SizeT>(za::max(maxShadowed, 0)); c < candidates.size(); c++)
     {
-        DlightSlot& slot = dlightSlotsNow()[candidates[c].index];
+        DlightSlot& slot = slots[candidates[c].index];
         slot.wanted      = false;
         slot.held        = 0.f;
         if (slot.selected && slot.strength > 0.f)
@@ -1705,7 +1710,7 @@ void selectDlights(const glm::vec3& eye, float dt)
     const float step = dt / shadowFadeTime;
     for (za::SizeT f = 0; f < fading.size(); f++)
     {
-        DlightSlot& slot = dlightSlotsNow()[fading[f].index];
+        DlightSlot& slot = slots[fading[f].index];
         slot.strength    = f < static_cast<za::SizeT>(shadowFadeExtra) ? za::max(0.f, slot.strength - step) : 0.f;
         slot.selected    = slot.strength > 0.f;
     }
@@ -1713,7 +1718,7 @@ void selectDlights(const glm::vec3& eye, float dt)
     for (const Candidate& c : candidates)
     {
         const int   i    = c.index;
-        DlightSlot& slot = dlightSlotsNow()[i];
+        DlightSlot& slot = slots[i];
         // A light that has just appeared (an explosion, a muzzle flash) has its shadow at once; one
         // that was there unshadowed fades its in.
         slot.strength = slot.fresh ? 1.f : za::min(1.f, slot.strength + step);
@@ -1722,7 +1727,7 @@ void selectDlights(const glm::vec3& eye, float dt)
         // DarkPlaces' level of detail: about a texel per unit of radius close by, less farther. A
         // spot light's one tile gets twice a face's size (still a third of a cube's texels, over
         // its narrow cone).
-        const dlight_t& l       = cl_dlights[i];
+        const dlight_t& l       = view.lights()[i];
         const bool      spot    = spotOf(i) != nullptr && spotSpread(*spotOf(i)) < 2.f;
         const float     tileMax = spot ? za::min(2.f * maxSize, 2048.f) : maxSize;
         const float     dist    = glm::distance(geom::vec(l.origin), eye);
@@ -2239,11 +2244,9 @@ int renderedSeat = 0;
 bool renderedCulled = false;
 // seat-shared: the passes so far, every seat's (lighting::shadowPasses)
 int shadowPassCount = 0;
-// seat-shared: indexed by seat, each seat's last pass's game time (splitshadow: its own passes' time step; a later seat
-// read the first's and stepped its fades by 0)
-za::Array<double, seat::maxSeats> lastTime{};
-double                            lastPrint         = 0.0;   // vr_shadow_stats's last print (VR_RenderShadowMaps)
-bool                              clipControlWarned = false; // (shadowsSupported: once)
+
+double lastPrint         = 0.0;   // vr_shadow_stats's last print (VR_RenderShadowMaps)
+bool   clipControlWarned = false; // (shadowsSupported: once)
 
 bool shadowsSupported()
 {
@@ -2528,7 +2531,8 @@ extern "C" void VR_RenderShadowMaps(void)
     // its lights round portals::cameraOrigin, every face drawn). Each seat has its own client's lights and casters.
     // A pass culled to its view (none through a gate came first) is made again, unculled, should one come after.
     const bool portal  = portals::viewing();
-    const int  seatNow = seat::current().index;
+    const auto viewCtx = seat::currentCtx();
+    const int  seatNow = viewCtx.index();
     if (renderedFrame == host_framecount && renderedSeat == seatNow && !(portal && renderedCulled))
     {
         return;
@@ -2540,20 +2544,21 @@ extern "C" void VR_RenderShadowMaps(void)
     ++shadowPassCount;
     QVR_GPU_PROFILE("shadow maps");
     const double cpuStart = Sys_DoubleTime();
-    const float  dt       = static_cast<float>(za::clamp(vr_gametime - lastTime[seatNow], 0.0, 0.1));
-    lastTime[seatNow]     = vr_gametime;
+    auto&        history  = shadowHistory.get(viewCtx);
+    const float  dt       = static_cast<float>(za::clamp(vr_gametime - history.lastTime, 0.0, 0.1));
+    history.lastTime      = vr_gametime;
 
     const glm::vec3 eye = portals::cameraOrigin();
     selectPortalLights(eye);
     // (r_drawworld's cheat-safe test as R_SetupView makes it, after this pass: its flag here was the last view's, false
     // before a session's first view of a world: that frame had no shadows and freed the atlases, the next made them
     // again; deeppc2: the load's prewarm makes them)
-    const bool drawWorld = cl.maxclients != 1 || r_drawworld.value != 0.f;
+    const bool drawWorld = viewCtx.client().maxclients != 1 || r_drawworld.value != 0.f;
     frameEnabled         = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
-                           cl.worldmodel && drawWorld && shadowsSupported() && ensureProgram();
+                           viewCtx.client().worldmodel && drawWorld && shadowsSupported() && ensureProgram();
     if (!frameEnabled)
     {
-        for (DlightSlot& s : dlightSlotsNow())
+        for (DlightSlot& s : history.slots)
         {
             s.selected = false;
         }
@@ -2565,7 +2570,7 @@ extern "C" void VR_RenderShadowMaps(void)
     }
 
     profile::begin("shadow select", false);
-    selectDlights(eye, dt);
+    selectDlights(viewCtx, history.slots, eye, dt);
     selectMapLights(eye, dt, seatNow);
     {
         lighting::MapSlotStats& st = mapStats[seatNow];
@@ -2590,7 +2595,7 @@ extern "C" void VR_RenderShadowMaps(void)
     BrushCandidates& candidates = shadowScratch.brushCandidates;
     candidates.clear();
     if (portalLightCount > 0 ||
-        za::anyOf(dlightSlotsNow().begin(), dlightSlotsNow().end(), [](const DlightSlot& s) { return s.selected; }) ||
+        za::anyOf(history.slots.begin(), history.slots.end(), [](const DlightSlot& s) { return s.selected; }) ||
         za::anyOf(mapSlots.begin(), mapSlots.end(), [&](const MapSlot& s) {
         return s.light >= 0 && (s.shade[seatNow].wanted || s.shade[seatNow].fade > 0.f);
     }))
@@ -2626,7 +2631,7 @@ extern "C" void VR_RenderShadowMaps(void)
     const int            atlasSize = atlasWidth();
     za::Vector<Request>& requests  = shadowScratch.requests;
     requests.clear();
-    for (DlightSlot& slot : dlightSlotsNow())
+    for (DlightSlot& slot : history.slots)
     {
         if (slot.selected)
         {
@@ -2663,7 +2668,7 @@ extern "C" void VR_RenderShadowMaps(void)
     {
         portalLightCount = 0;
     }
-    for (DlightSlot& slot : dlightSlotsNow())
+    for (DlightSlot& slot : history.slots)
     {
         slot.selected = slot.selected && packScale > 0.f;
     }
@@ -2678,7 +2683,7 @@ extern "C" void VR_RenderShadowMaps(void)
         Con_Printf("shadowsel %.3f at %.0f %.0f %.0f: dlights", vr_gametime, eye.x, eye.y, eye.z);
         for (int i = 0; i < MAX_DLIGHTS; i++)
         {
-            const DlightSlot& s = dlightSlotsNow()[i];
+            const DlightSlot& s = history.slots[i];
             if (s.selected)
             {
                 Con_Printf(" %d%c%.2f@%.0f%s", s.key, s.wanted ? '+' : '-', s.strength * s.distFade, s.size, s.spot ? "spot" : "");
@@ -2801,7 +2806,7 @@ extern "C" void VR_RenderShadowMaps(void)
             GL_ClearDepthfFunc(0.f);
             glClear(GL_DEPTH_BUFFER_BIT);
             indices.clear();
-            collectWorld(cl.worldmodel->nodes, l.pos, l.value / l.scale);
+            collectWorld(viewCtx.client().worldmodel->nodes, l.pos, l.value / l.scale);
             const za::SizeT worldCount = indices.size();
             collectGroups(l.pos, l.value / l.scale);
             // All six faces: the cache must not depend on where the viewer looks.
@@ -2823,7 +2828,7 @@ extern "C" void VR_RenderShadowMaps(void)
                         false);
             ZA_MEMCPY(frustum, saved, sizeof(saved));
             s.cached = true;
-            mapStats[seat::current().index].redrawn++;
+            mapStats[seatNow].redrawn++;
         }
         profile::end();
 
@@ -2837,17 +2842,17 @@ extern "C" void VR_RenderShadowMaps(void)
         profile::end();
 
         profile::begin("dlight shadows", true);
-        pickGrassLights(eye);
-        const bool ropesNear = pickRopeLights();
+        pickGrassLights(viewCtx, history.slots, eye);
+        const bool ropesNear = pickRopeLights(viewCtx, history.slots);
         // Dynamic lights: the world, doors and lifts, and models.
         for (int i = 0; i < MAX_DLIGHTS; i++)
         {
-            if (!dlightSlotsNow()[i].selected)
+            if (!history.slots[i].selected)
             {
                 continue;
             }
-            const dlight_t&   l    = cl_dlights[i];
-            const DlightSlot& slot = dlightSlotsNow()[i];
+            const dlight_t&   l    = viewCtx.lights()[i];
+            const DlightSlot& slot = history.slots[i];
             const glm::vec3   p{l.origin[0], l.origin[1], l.origin[2]};
             // A spot light's casters: those round its cone.
             glm::vec3  center = p;
@@ -2878,7 +2883,10 @@ extern "C" void VR_RenderShadowMaps(void)
             collectBrushes(candidates, center, reach, false);
             profile::end();
             profile::begin("dlight alias casters", false);
-            collectAliases(center, reach, l.key > 0 && l.key < cl.num_entities ? l.key : 0, l.key != cl.viewentity);
+            collectAliases(center,
+                           reach,
+                           l.key > 0 && l.key < viewCtx.client().num_entities ? l.key : 0,
+                           l.key != viewCtx.client().viewentity);
             profile::end();
             profile::end();
             renderLight(atlas, p, l.radius, views, numViews, slot.size, worldCount, true, true);
@@ -2962,7 +2970,7 @@ extern "C" void VR_RenderShadowMaps(void)
         {
             lastPrint = vr_gametime;
             int dl = 0, ml = 0;
-            for (const DlightSlot& s : dlightSlotsNow())
+            for (const DlightSlot& s : history.slots)
             {
                 dl += s.selected ? 1 : 0;
             }
@@ -3057,17 +3065,18 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
         out->spot[2]  = spot->dir.z * s;
         out->spot[3]  = spot->cosInner * s;
     }
-    if (frameEnabled && index >= 0 && index < MAX_DLIGHTS && dlightSlotsNow()[index].selected)
+    const DlightSlot* slot = frameEnabled && index >= 0 && index < MAX_DLIGHTS ? &dlightSlotsNow()[index] : nullptr;
+    if (slot && slot->selected)
     {
-        out->shadow[0] = dlightSlotsNow()[index].origin.x;
-        out->shadow[1] = dlightSlotsNow()[index].origin.y;
-        out->shadow[2] = dlightSlotsNow()[index].size;
-        if (dlightSlotsNow()[index].spot && spot)
+        out->shadow[0] = slot->origin.x;
+        out->shadow[1] = slot->origin.y;
+        out->shadow[2] = slot->size;
+        if (slot->spot && spot)
         {
             out->shadow2[0] = spotSpread(*spot); // one tile round its cone
         }
         // The share its shadow lets through (fading in or out; 0 full shadow).
-        out->shadow2[1] = 1.f - za::clamp(dlightSlotsNow()[index].strength * dlightSlotsNow()[index].distFade, 0.f, 1.f);
+        out->shadow2[1] = 1.f - za::clamp(slot->strength * slot->distFade, 0.f, 1.f);
     }
     if (vr_dlight_falloff.value != 0.f && index >= 0 && index < MAX_DLIGHTS)
     {

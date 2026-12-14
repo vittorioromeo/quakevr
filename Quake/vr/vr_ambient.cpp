@@ -37,7 +37,7 @@
 #include "vr_lines.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Find.hpp"

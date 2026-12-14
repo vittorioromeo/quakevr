@@ -111,7 +111,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_proto.h"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 extern "C" cvar_t sv_maxspeed;                              // sv_user.c: the stick's top speed fits it (moveTopSpeed)
 extern "C" cvar_t sv_accelerate, sv_stopspeed, sv_friction; // sv_user.c, sv_phys.c: the stick's least speed (moveMinSpeed)
 
@@ -691,11 +691,11 @@ struct SprintToggle
     bool   moved{false};     // moved across the ground since (only then does stopping end it)
     double stillSince{-1.0}; // realtime the last move ended (-1: moving, or not yet moved)
 };
-// seat-shared: each seat's own, by its index (flatseatleak: the desk seat's speed key and the headset's are two players')
-SprintToggle                sprintToggles[seat::maxSeats];
-[[nodiscard]] SprintToggle& sprintToggle()
+// resetSprintToggle() also clears offline slots on a global input reset.
+seat::PerSeat<SprintToggle, seat::Lifetime::Managed, seat::Replication::Local> sprintToggles;
+[[nodiscard]] SprintToggle&                                                    sprintToggle()
 {
-    return sprintToggles[seat::current().index];
+    return sprintToggles.get(seat::currentCtx());
 }
 
 // Once a move (VR_AdjustMove): moving, whether anything asks to move across the ground (the stick past its deadzone,
@@ -814,8 +814,7 @@ void doubleTapFrame(glm::vec2 moving)
 float lastStickSpeed = 0.f;
 
 // Whether a menu was over the game at the seat's last move (VR_AdjustMove: its opening lets the movement buttons go).
-// seat-shared: each seat's own, by its index (flatseatleak: beside a desk seat key_dest is each seat's own)
-bool menuWasOver[seat::maxSeats]{};
+seat::PerSeat<bool, seat::Lifetime::Client, seat::Replication::Local> menuWasOver{"input menu transition"};
 
 void stickKey(StickKey& k, float value, bool menu)
 {
@@ -3286,7 +3285,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     // player moves with the thumbstick, the flatscreen player is incorrectly moved as well"). His keys and pads only.
     const bool desk     = seat::currentIsDesk();
     const bool menuOver = key_dest == key_menu; // (the seat's own beside a desk seat: Seat::keyDest)
-    bool&      wasOver  = menuWasOver[seat::current().index];
+    bool&      wasOver  = menuWasOver.get(seat::currentCtx());
     if (menuOver && !wasOver)
     {
         CL_ReleaseMoveButtons();
@@ -3482,10 +3481,7 @@ void roomscaleJump(const hands::State& s)
 
 void resetSprintToggle()
 {
-    for (SprintToggle& t : sprintToggles)
-    {
-        t = {};
-    }
+    sprintToggles.forEachStored([](int, SprintToggle& t) { t = {}; });
     doubleTap = {};
 }
 

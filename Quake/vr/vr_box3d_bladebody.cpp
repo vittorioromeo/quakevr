@@ -21,7 +21,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "vr_mem.hpp"
-#include "vr_seat.hpp"
+#include "vr_shared_world.hpp"
 
 
 namespace box3d::detail

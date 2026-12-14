@@ -96,7 +96,7 @@
 #include "vr_admelee.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_geom.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"

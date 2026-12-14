@@ -22,7 +22,7 @@
 #include "world.h"
 #include "host.h"
 #include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_crates.hpp"
 
 #include "vr_box3d.hpp"

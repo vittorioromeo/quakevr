@@ -17,7 +17,7 @@
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_mem.hpp"
-#include "vr_seat.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

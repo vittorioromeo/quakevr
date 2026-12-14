@@ -28,7 +28,7 @@
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"

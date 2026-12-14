@@ -24,7 +24,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_view.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "tunables/vr_tunables_drill.hpp"

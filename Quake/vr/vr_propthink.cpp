@@ -19,7 +19,7 @@
 #include "server.h"
 #include "console.h"
 #include "vr_progs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_api_core.h"
 #include "vr_api_progs.h"
 

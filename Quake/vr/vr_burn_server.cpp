@@ -15,7 +15,7 @@
 #include "tunables/vr_tunables_amb.hpp"
 #include "tunables/vr_tunables_moss.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_seat.hpp"
+#include "vr_shared_world.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include <glm/geometric.hpp>

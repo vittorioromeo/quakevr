@@ -14,7 +14,6 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "world.h"
 #include "host.h"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
@@ -26,7 +25,7 @@
 #include "vr_shadows.hpp"
 #include "vr_profile.hpp"
 #include "vr_seat.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
 

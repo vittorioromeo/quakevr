@@ -25,7 +25,11 @@
 // phase 7 (CL_SeatHeadless: no view, no sound, none of the shared effects).
 // Phase 7: in flatscreen play each seat drawn in its tile; its body (avatar::seatSwitched), climbing pins and plates
 // its own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Local seat storage is client-only"
+#endif
 #pragma once
+#include "vr_replication.hpp"
 
 // includes-5: only the seat's own types (the structs Seat embeds), not client.h / keys.h / render.h and their headers.
 #include "vr_mem_reset.hpp"
@@ -63,15 +67,6 @@ enum class Lifetime
     Managed
 };
 
-// This records intent. Network messages and prediction still need their own implementations.
-enum class Replication
-{
-    Local,
-    Authoritative,
-    Predicted,
-    Replicated
-};
-
 template <class T, Lifetime lifetime, Replication policy>
 class PerSeat;
 
@@ -103,31 +98,6 @@ public:
     {
         for (int i = 0; i < maxSeats; ++i)
             fn(i, entries_[i].value);
-    }
-};
-
-// Small world values with a common lifetime, cleared on every map/load. Use a named
-// mem::Reset instead for ordered teardown or resources requiring custom cleanup.
-template <class T, Replication policy, mem::ResetEvent event = mem::ResetEvent::ServerWorld>
-class SharedWorld
-{
-    static_assert(policy == Replication::Authoritative || policy == Replication::Replicated,
-                  "world state must declare server authority or replication");
-    T          value_{};
-    mem::Reset reset_;
-
-public:
-    explicit SharedWorld(const char* name) :
-        reset_(name, event, mem::ResetPhase::State, mem::Reset::ClearValue{}, value_)
-    {
-    }
-    [[nodiscard]] T& get()
-    {
-        return value_;
-    }
-    [[nodiscard]] const T& get() const
-    {
-        return value_;
     }
 };
 

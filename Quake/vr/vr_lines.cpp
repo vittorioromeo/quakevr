@@ -8,10 +8,9 @@
 #include <glm/mat4x4.hpp>
 #include <glm/geometric.hpp>
 #include "vr_profile.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 
 
@@ -39,11 +38,12 @@ struct SeatLines
     za::Vector<Line>        queue;
     za::Vector<gfx::Vertex> surfaces[2]; // scene, xray
 };
-SeatLines seatLines[seat::maxSeats]; // seat-shared: one a seat, indexed by the seat (cleared together once a frame)
+// clear() empties every slot once per frame, keeping the allocated buffers.
+seat::PerSeat<SeatLines, seat::Lifetime::Managed, seat::Replication::Local> seatLines;
 
 [[nodiscard]] SeatLines& mine()
 {
-    return seatLines[za::clamp(seat::current().index, 0, seat::maxSeats - 1)];
+    return seatLines.get(seat::currentCtx());
 }
 
 // Blended over the scene [0], added onto it [1]; uv -1..1 across the width (and along a point):
@@ -215,12 +215,12 @@ void drawInScene()
 
 void clear()
 {
-    for (SeatLines& l : seatLines)
+    seatLines.forEachStored([](int, SeatLines& l)
     {
         l.queue.clear();
         l.surfaces[0].clear();
         l.surfaces[1].clear();
-    }
+    });
 }
 
 } // namespace qvr::lines

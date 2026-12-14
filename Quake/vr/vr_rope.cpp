@@ -24,7 +24,6 @@
 #include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "world.h"
 #include "gl_texmgr.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
@@ -33,7 +32,7 @@
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_verlet.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"

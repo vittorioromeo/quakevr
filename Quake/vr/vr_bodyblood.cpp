@@ -12,7 +12,6 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "world.h"
 #include "host.h"
 #include "vr_avatar.hpp"
 #include "vr_hands.hpp"
@@ -21,7 +20,7 @@
 #include "vr_goresound.hpp"
 #include "vr_decals.hpp"
 #include "vr_lines.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"

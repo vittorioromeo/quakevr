@@ -13,7 +13,7 @@
 #include "vr_geom.hpp"
 #include "vr_lines.hpp"
 #include "vr_progs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"

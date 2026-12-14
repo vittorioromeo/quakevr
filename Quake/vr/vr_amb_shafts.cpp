@@ -48,7 +48,7 @@
 #include "vr_profile.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 
 namespace qvr::ambshafts

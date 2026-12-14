@@ -15,8 +15,7 @@
 #include "host.h"
 #include "vr_testkit.hpp"
 #include "vr_hands.hpp"
-#include "vr_trace.hpp"
-#include "world.h"
+#include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_body.hpp"
 
 #include "Zancle/Math/Abs.hpp"

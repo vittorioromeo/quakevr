@@ -39,7 +39,7 @@
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_carveislands_test.hpp"
 
 namespace qvr::carveislandstest

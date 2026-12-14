@@ -219,3 +219,52 @@ server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnsp
 server authoritative vr/vr_unstick
 shared replicated vr/vr_move
 shared stateless vr/vr_handfit
+client local vr/vr_adgunart vr/vr_adguns vr/vr_admelee vr/vr_agarmor_bridge vr/vr_agarms vr/vr_agbody
+client local vr/vr_agglitch vr/vr_aglegs vr/vr_aliasprep vr/vr_amb_sunvol vr/vr_anchor vr/vr_animrec_data
+client local vr/vr_animsmooth vr/vr_animsmooth_diag vr/vr_ao vr/vr_ao_cache vr/vr_audio vr/vr_audio_cmds
+client local vr/vr_audio_io vr/vr_audiobench vr/vr_audiocarve vr/vr_audiosim vr/vr_audiotest
+client local vr/vr_audiotest_mix vr/vr_audiotest_out vr/vr_audiotest_own vr/vr_audiotest_room
+client local vr/vr_audiotest_spatial vr/vr_avatar_feeltest vr/vr_avatar_gaittest vr/vr_avatar_leantest
+client local vr/vr_avatar_ropetest vr/vr_backend_openxr vr/vr_backend_openxr_actions
+client local vr/vr_backend_openxr_frame vr/vr_backend_openxr_panel vr/vr_backend_openxr_quest vr/vr_bigfont
+client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_bodytrack_xr vr/vr_brainjiggle
+client local vr/vr_brushbake vr/vr_bttrails vr/vr_carvedecor vr/vr_carveperf vr/vr_checklist vr/vr_cleanskins
+client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_configsave vr/vr_d3dbridge vr/vr_dents
+client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
+client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
+client local vr/vr_fontstyle vr/vr_foveated vr/vr_gadget vr/vr_geomod_draw vr/vr_geomod_rock vr/vr_geomodtex
+client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_gllimits vr/vr_glsafe vr/vr_glutil
+client local vr/vr_gorepresets vr/vr_gpustats vr/vr_grasp vr/vr_handsource vr/vr_headaim vr/vr_hitreact_arms
+client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr_kickcancel
+client local vr/vr_lightfixtures vr/vr_lightstyle vr/vr_lines vr/vr_loading vr/vr_mapindex vr/vr_mapinstall
+client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_menu_pages_gameplay
+client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
+client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload vr/vr_modelmetadata
+client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
+client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
+client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
+client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
+client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game vr/vr_rigdata
+client local vr/vr_rigpose vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
+client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
+client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
+client local vr/vr_slidesound vr/vr_smoulder vr/vr_sndlayer vr/vr_spacewarp vr/vr_startup vr/vr_steamaudio
+client local vr/vr_stereo vr/vr_stereo_single vr/vr_temporal vr/vr_testbatch vr/vr_texstudio_window
+client local vr/vr_text3d vr/vr_textedit vr/vr_textedit_test vr/vr_throw vr/vr_tonemap vr/vr_toolgun_icons
+client local vr/vr_toolgun_panel vr/vr_toolpanel vr/vr_torso vr/vr_update vr/vr_upscale vr/vr_viewtrace
+client local vr/vr_vkeyboard vr/vr_voicenotes vr/vr_vram vr/vr_warmup vr/vr_weapons_test vr/vr_weaponstudio_ui
+client local vr/vr_worldarrays vr/vr_xr_linuxgl vr/vr_xr_runtime vr/vr_xr_stall
+client replicated vr/vr_avatar_motion vr/vr_msgtokens vr/vr_voicechat vr/vr_wounds_net
+server authoritative vr/vr_arenadirector vr/vr_arenawaves vr/vr_blastkinds vr/vr_dazzledata vr/vr_findradius
+server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_geomod_protect vr/vr_moveguard vr/vr_rules
+server authoritative vr/vr_srvrandom vr/vr_voicerelay
+shared replicated vr/vr_bodyaction
+shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_monsterdata
+shared stateless vr/vr_sha256 vr/vr_simd_test
+client local vr/vr_amb_motes vr/vr_amb_shafts vr/vr_ambient vr/vr_avatar_planktest vr/vr_avatar_stairstest
+client local vr/vr_bloodprints vr/vr_bodyblood vr/vr_climbdrawn vr/vr_crosshair vr/vr_drillfx vr/vr_drillsound
+client local vr/vr_dynamite_fx vr/vr_grasssound vr/vr_gunsfx vr/vr_haze vr/vr_modellight vr/vr_rope
+client local vr/vr_shadows vr/vr_shock vr/vr_sightalign vr/vr_water vr/vr_window
+server authoritative vr/vr_box3d vr/vr_carveislands_test vr/vr_crates vr/vr_deform vr/vr_geomodwater_test
+server authoritative vr/vr_ledgeshow vr/vr_nav vr/vr_physics_water vr/vr_propthink
+client local vr/vr_angvel vr/vr_rig2_reach vr/vr_skinedge vr/vr_texmips

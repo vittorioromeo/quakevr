@@ -229,6 +229,10 @@ its network client. Give the registration a stable name. Choose `Lifetime::Manag
 owner handles reset and teardown, including GPU resources. Document that owner. Its `forEachStored`
 includes offline slots for cleanup. Use `forEachLocalSeat` for gameplay.
 
+Include `vr_seat_ctx.hpp` for view code. Server and shared units cannot include local seat
+storage. Server code can include `vr_shared_world.hpp` independently of the client. Include
+`vr_replication.hpp` if only the policy enum is needed.
+
 Declare view state as `Replication::Local`, `Predicted` or `Replicated`. A world value uses
 `seat::SharedWorld<T, seat::Replication::Authoritative>` or `Replication::Replicated`. It resets
 on ServerWorld by default, including load. A single client clearing does not reset a shared world.

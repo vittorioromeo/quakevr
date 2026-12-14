@@ -12,12 +12,11 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include "common.h"
-#include "world.h"
 #include "vr_hands.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_hue.hpp"
 #include "vr_lines.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_weapons.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"

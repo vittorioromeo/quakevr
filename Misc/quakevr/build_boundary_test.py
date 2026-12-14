@@ -42,7 +42,13 @@ def main():
     check(client, seat + "PerSeat<int, Lifetime::Client> s;", "too few template arguments")
     check(client, seat + "PerSeat<int, Lifetime::Managed, Replication::Authoritative> s;",
           "authoritative state belongs to the server")
-    check(client, seat + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
+    for unit in ("vr/vr_server.cpp", "vr/vr_handfit.cpp"):
+        check(unit, '#include "vr_seat.hpp"', "Local seat storage is client-only")
+    for unit in (client, "vr/vr_handfit.cpp"):
+        check(unit, '#include "vr_shared_world.hpp"', "Server world storage is unavailable")
+    world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'
+    check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Authoritative> s{"s"};')
+    check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
     probes = '#include "game_rt.h"\n#include "vr_view_probes.hpp"'
     check("game/vr_carry.cpp", probes, "View probes are only available")
     check("game/vr_propguns_test.cpp", probes)

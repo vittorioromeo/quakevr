@@ -26,7 +26,7 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_brushes.hpp"
 #include "vr_jobs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_progs.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"

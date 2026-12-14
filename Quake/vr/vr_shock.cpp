@@ -46,7 +46,7 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 

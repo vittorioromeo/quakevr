@@ -47,7 +47,7 @@
 #include "vr_glutil.hpp"
 #include "vr_stereo.hpp"
 #include "vr_jobs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Count.hpp"

@@ -19,7 +19,7 @@
 #include "vr_aliasprep.hpp"
 #include "vr_evict.hpp"
 #include "vr_mem.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Algorithm/MaxElement.hpp"
 #include "Zancle/Base/Strcmp.hpp"

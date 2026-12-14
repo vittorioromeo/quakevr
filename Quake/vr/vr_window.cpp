@@ -36,7 +36,7 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "bspfile.h"
 #include "console.h"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
