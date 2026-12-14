@@ -14,6 +14,9 @@
 
 [New: not yet sorted]
 VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}
+VR: Check the lighter opposite the flashlight and adjust it in Holster Setup. Try both hands, a wrist flick, a pinch on the lid, covering the flame, a soft and a strong breath, inversion, the river and releasing it. {tags:vr,physics} {test:highlight_destruction}
+VR: Check palm grip, thumb wrap, finger clipping and fuse motion on the sticks and bundles behind spawn. Check the wall torches at the chapel and store entrances. {tags:vr,physics,weapons} {test:highlight_destruction}
+VR: Brush grass with a hand or prop and stomp it. Watch how it bends outward and recovers after a blast. Check that the dust clears the view. {tags:vr,physics,graphics} {test:highlight_destruction}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
