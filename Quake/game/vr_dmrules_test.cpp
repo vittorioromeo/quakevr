@@ -3230,7 +3230,9 @@ void VR_DMT_Bots (float ask)
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (ow).id ();
 		bi::sprintf (qstr::still_a_pair_in_its_hands, t5, F (OFS_RETURN));
 		qc::VR_Test_Check (two, Str (QI (F (OFS_RETURN))));
-		if (two)
+		// The shotgun variant watches the whole animation after this verdict.
+		// Run the inventory check in the default dual-wield case only.
+		if (two && qbi::cvar_hget (G->cvarh_vr_dm_test_who) != 1.f)
 		{
 			const Ent b (bot);
 			const bool dropped = qc::VR_Player_Disarm (b, G->cVR_OffHand, G->world, 0.0f, {}, 0.0f, Str::engine ("test"));
