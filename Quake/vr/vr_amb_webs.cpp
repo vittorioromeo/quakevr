@@ -3791,7 +3791,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
     {
         const msurface_t* s  = &world->surfaces[leaf->firstmarksurface[i]];
         const texture_t*  tx = textureOf(world, s);
-        if (s->numedges > 64 || !tx || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWBACKGROUND)) ||
+        if (!s->plane || s->numedges > 64 || !tx || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWBACKGROUND)) ||
             tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
             return static_cast<const msurface_t*>(nullptr);
         return s;

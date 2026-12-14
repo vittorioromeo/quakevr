@@ -306,8 +306,9 @@ struct GrassState
     za::U32                    liveBlades{0};  // their blades
     StreamStats                stream;
     bool                       streamAll{false}; // (a build's first frame: every chunk in reach grown at once)
+    int                        streamAllFrame{-1};
     int                        streamFrame{-1};
-    int                        streamSeat{-1};
+    int                        seatStreamFrame[seat::maxSeats]{-1, -1, -1, -1};
     za::U64                    wholeHashAll{0};   // (its chunks' hashes in order: the same grass every run)
     bool                       wholeGrown{false}; // the whole map grown on the CPU (growWhole: the counts below)
     za::U32                    totalInstances{0}; // (the whole map's: growWhole)
@@ -358,7 +359,7 @@ struct GrassState
     int                     slotRefills{0};        // ... filled again for a later view (vr_grass_info)
     int                     slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
     seat::PerSeat<GrassUbo> seatUbo;
-    int                     uboSeat{-1};
+    int                     seatUboFrame[seat::maxSeats]{-1, -1, -1, -1};
     int                     lastSplats{0}; // the bend map's shapes splatted the last frame
     int                     lastActiveImpulses{0};
     int                     lastDrawnChunks{0};
@@ -6914,6 +6915,7 @@ void clientReset()
     state.lastUpdateTime = 0.0;
     state.walkerLeft     = 0.f;
     bendmap::clear(); // (the old map's bends)
+    grasshands::reset();
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -7392,17 +7394,22 @@ void draw()
     const SeatCtx ctx         = seat::currentCtx(portals::cameraOrigin());
     const int     seatIndex   = ctx.index();
     const bool    firstStream = state.streamFrame != host_framecount;
-    if (firstStream || state.streamSeat != seatIndex)
+    if (state.seatStreamFrame[seatIndex] != host_framecount)
     {
-        state.streamFrame = host_framecount;
-        state.streamSeat  = seatIndex;
+        state.streamFrame                = host_framecount;
+        state.seatStreamFrame[seatIndex] = host_framecount;
         QVR_PROFILE("grass stream");
         if (firstStream)
         {
             carveRefresh();
         }
-        streamChunks(ctx, state.streamAll);
-        state.streamAll = false;
+        const bool all = state.streamAll || state.streamAllFrame == host_framecount;
+        if (state.streamAll)
+        {
+            state.streamAll      = false;
+            state.streamAllFrame = host_framecount;
+        }
+        streamChunks(ctx, all);
     }
 
     if (state.liveBlades == 0)
@@ -7416,12 +7423,12 @@ void draw()
     const double t0 = Sys_DoubleTime();
 
     const bool first = state.uboFrame != host_framecount;
-    if (first || state.uboSeat != seatIndex)
+    if (state.seatUboFrame[seatIndex] != host_framecount)
     {
         QVR_PROFILE("grass frame");
-        state.uboSeat       = seatIndex;
-        state.uboFrame      = host_framecount;
-        const double before = state.lastUpdateTime;
+        state.seatUboFrame[seatIndex] = host_framecount;
+        state.uboFrame                = host_framecount;
+        const double before           = state.lastUpdateTime;
         updateFrameUbo(ctx, first);
         if (first)
         {

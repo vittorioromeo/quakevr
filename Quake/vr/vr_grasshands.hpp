@@ -74,4 +74,7 @@ enum class Edge
 // and that point's velocity. False: nothing held (or, Sharp, no blade), too slow, or no fresh pose.
 [[nodiscard]] bool bladeSweep(int hand, float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel, Edge edge = Edge::Sharp);
 
+// Clears cached hand poses across all local seats and remote players (called on ClientState reset).
+void reset();
+
 } // namespace qvr::grass::grasshands
