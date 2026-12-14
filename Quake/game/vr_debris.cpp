@@ -368,8 +368,8 @@ Str VR_Debris_Sound (Ent e)
 float VR_Debris_Is (Ent e)
 {
 	const FnFrame frame (fnum::VR_Debris_Is);
-	// return e.vr_debris > 0;
-	return E (e)->vr_debris > 0.0f;
+	// return e.vr_debris > 0; (dynamite uses 3/4 and has Soft material sounds, not stone/rock)
+	return E (e)->vr_debris > 0.0f && E (e)->vr_debris < 3.0f;
 }
 
 // vr_debris.qc:57

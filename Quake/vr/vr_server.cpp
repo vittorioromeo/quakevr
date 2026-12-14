@@ -1228,6 +1228,8 @@ void qvr::server::scopedEnd(int kind)
     r.openEnt = -1;
 }
 
+void noteBroadcastEntitiesWalked();
+
 // SV_WriteEntitiesToClient: a client's walk of the entities begins; each one in its sight (its PVS) is noted.
 extern "C" void VR_NoteEntitiesBegin()
 {
@@ -1237,6 +1239,7 @@ extern "C" void VR_NoteEntitiesBegin()
     {
         r.seen.resize(static_cast<za::SizeT>(qcvm->max_edicts), 0);
     }
+    noteBroadcastEntitiesWalked();
 }
 
 extern "C" void VR_NoteEntityInSight(int ent)
@@ -1860,11 +1863,15 @@ extern "C" void VR_NoteClientSight(const edict_t* clent, const byte* pvs, const 
     ZA_MEMCPY(s.pvs.data(), pvs, static_cast<za::SizeT>(bytes));
 }
 
+void noteBroadcastEntitiesWalked()
+{
+    broadcastSight.walked = true;
+}
+
 // A remote snapshot reserves only visible events. No state survives VR_NoteClientSight.
 extern "C" int VR_PrepareBroadcast(const edict_t* clent)
 {
-    auto& s  = broadcastSight;
-    s.walked = true;
+    auto& s = broadcastSight;
     if (vr_net_cullbroadcast.value == 0.f || !sv.worldmodel || s.clent != clent || s.time != qcvm->time)
         return sv.datagram.cursize;
     auto& p = filtered;

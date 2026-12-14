@@ -15,7 +15,6 @@ bool  held(int hand);
 int   heldHand();
 bool  enabled();
 int   frame();
-bool  lit();
 float scale();
 bool  loose();
 bool  loosePose(glm::vec3& pos, glm::quat& rot);

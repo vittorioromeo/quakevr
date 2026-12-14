@@ -1588,7 +1588,7 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
             lighterpose::drawOther(at, rot, frame, d.lighter, l.lighterScale());
             if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
                 lighterfx::remote(e,
-                                  at + rot * glm::vec3{0.f, -0.15f, 1.18f} * l.lighterScale(),
+                                  at + rot * lighterpose::wickOffset * l.lighterScale(),
                                   rot * glm::vec3{0.f, 0.f, 1.f},
                                   l.lighterScale());
         }

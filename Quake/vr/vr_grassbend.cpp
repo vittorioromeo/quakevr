@@ -428,9 +428,10 @@ void finalize(Band& band)
         if (ft.hadOld)
         {
             const Decoded& old = ft.old;
-            // A lifted prop should leave its imprint on the ground, not take it up with it.
+            // A lifted prop should leave its imprint on the ground, not take it up with it (only for crushing shapes,
+            // so hand swipes passing above recently stepped-on grass still bend the blades).
             const bool contact = sum.reach < 0.f;
-            if (contact && old.crush > 0.1f && sum.bottomZ > old.bottomZ + 1.f)
+            if (contact && sum.crush > 0.f && old.crush > 0.1f && sum.bottomZ > old.bottomZ + 1.f)
             {
                 continue;
             }
@@ -443,6 +444,10 @@ void finalize(Band& band)
             {
                 continue; // (the old one is stronger: left as it was, ageing on)
             }
+            if (contact && map.inFrame && old.age > 0.f && map.contactResponse <= 0.f)
+            {
+                continue; // (paused / zero dt: leave texels and decay timers untouched)
+            }
             out.push    = takePush ? sum.push : old.push;
             out.crush   = takeCrush ? sum.crush : za::max(old.crush, 0.f);
             out.bottomZ = (!takeCrush && old.crush > 0.f) ? old.bottomZ : sum.bottomZ;
@@ -451,7 +456,7 @@ void finalize(Band& band)
             // A moving foot (or several crossing fingers) may replace an equally strong bend facing another
             // way. Ease toward the new contact over a few frames. Use the actual time since this cell changed:
             // a still circle can skip frames, and must settle completely on its next refresh.
-            if (map.inFrame && old.age > 0.f && (old.age < REFRESH || contact))
+            if (map.inFrame && old.age > 0.f && (old.age < REFRESH || reverse))
             {
                 const float f = old.age * 85.f;
                 // A returning swipe can reach the same blade after several untouched frames.
@@ -1023,7 +1028,9 @@ void frameEnd()
 
 void clear()
 {
-    map.centred = false; // (the next frame empties it all and sends it)
+    map.centred         = false; // (the next frame empties it all and sends it)
+    map.now             = 0.f;
+    map.contactResponse = 0.f;
 }
 
 void verify(const int frames)
@@ -1041,11 +1048,13 @@ void release()
         GL_DeleteNativeTexture(map.tex);
         map.tex = 0;
     }
-    map.texels     = za::Vector<Packed>{};
-    map.upload     = za::Vector<Packed>{};
-    map.shapes     = za::Vector<Shape>{};
-    map.lastShapes = za::Vector<Shape>{};
-    map.inFrame    = false;
+    map.texels          = za::Vector<Packed>{};
+    map.upload          = za::Vector<Packed>{};
+    map.shapes          = za::Vector<Shape>{};
+    map.lastShapes      = za::Vector<Shape>{};
+    map.inFrame         = false;
+    map.now             = 0.f;
+    map.contactResponse = 0.f;
     for (Band& band : map.bands)
     {
         band.frame    = {};

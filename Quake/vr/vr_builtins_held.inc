@@ -1183,8 +1183,8 @@ void PF_agposesend()
     // A negative grunt number marks compact frames. Single player stays bit-identical, and
     // QC's fallback writer (vr_agposesend 0 or a missing global) still sends a positive number.
     static_assert(MAX_EDICTS <= 32768);
-    const bool compact = svs.maxclients > 1;
     const int  grunt   = G_EDICTNUM(OFS_PARM0);
+    const bool compact = svs.maxclients > 1 && grunt > 0;
     agpsShort(static_cast<float>(compact ? -grunt : grunt));
     agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM1)));
     agpsByte(static_cast<float>(sendFl));

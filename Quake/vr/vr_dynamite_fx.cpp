@@ -307,7 +307,11 @@ void bend(Cord& c, float dt)
 
 void setup(Prop& p, const entity_t& e, float dt)
 {
-    Cord&       c     = p.seats[CL_SeatIndex()];
+    Cord& c = p.seats[CL_SeatIndex()];
+    if (c.frame == host_framecount)
+    {
+        return;
+    }
     const float left  = 1.f - (e.qvr_fuse & 127) / 127.f;
     const bool  lit   = (e.qvr_fuse & 128) != 0;
     const float pulse = lit ? 0.9f + 0.14f * za::sin(51.f * static_cast<float>(cl.time) + p.number) : 0.f;

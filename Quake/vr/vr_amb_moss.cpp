@@ -52,6 +52,7 @@
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_physsound.hpp"
 #include "vr_profile.hpp"
 #include "vr_savefx.hpp"
@@ -1660,15 +1661,14 @@ void piecesStep(const float dt)
     state.pieceCount = w;
 }
 
-void handsStep()
+void handsStep(const glm::vec3& camPos)
 {
     const bool cut = vr_moss_cut.value != 0.f;
     for (int h = 0; h < 2; ++h)
     {
-        float           at[HAND_POINTS * 3], rad[HAND_POINTS], vel[HAND_POINTS * 3], ha[3], hb[3];
-        int             slot = -2;
-        const int       n    = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
-        const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        float     at[HAND_POINTS * 3], rad[HAND_POINTS], vel[HAND_POINTS * 3], ha[3], hb[3];
+        int       slot = -2;
+        const int n    = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
         for (int i = 0; i < n; ++i)
         {
             const glm::vec3 p{at[i * 3], at[i * 3 + 1], at[i * 3 + 2]};
@@ -1705,13 +1705,30 @@ void gatherPushers(const glm::vec3& camPos)
         feet               = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
         addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you, glm::vec2{cl.velocity[0], cl.velocity[1]});
     }
-    handsStep();
+    handsStep(camPos);
+    const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+    for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
+    {
+        const entity_t& e = cl_entities[p];
+        if (p == cl.viewentity || e.msgtime != cl.mtime[0] || (!e.model && !mpavatar::of(p)))
+        {
+            continue;
+        }
+        const glm::vec2 velocity{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
+                                 (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
+        addPusher(camPos, e.origin[0], e.origin[1], e.origin[2] - 24.f, e.origin[2] + 32.f, you, velocity);
+    }
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
         if (!e || !e->model || e->model->type == mod_brush || !isBody(e) || (hasPlayer && e == &cl_entities[cl.viewentity]))
         {
             continue;
+        }
+        const int entIdx = (e >= cl_entities && e < cl_entities + cl.num_entities) ? static_cast<int>(e - cl_entities) : 0;
+        if (entIdx >= 1 && entIdx <= cl.maxclients)
+        {
+            continue; // (already added in the player pass above)
         }
         const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
         // (what you hold and wear: your hands' points)
@@ -1721,8 +1738,7 @@ void gatherPushers(const glm::vec3& camPos)
             continue;
         }
         const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-        const float     r     = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
-        const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+        const float     r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
         const glm::vec2 velocity{(e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
                                  (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt};
         addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r, velocity);

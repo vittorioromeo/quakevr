@@ -911,8 +911,11 @@ bool Flight::step(const glm::vec3& mount, const glm::quat& turn, float radius, b
         const float speed = glm::length(spin);
         if (speed > 0.001f)
             rot = glm::normalize(glm::angleAxis(speed * h, spin / speed) * rot);
-        const glm::vec3 target = at + vel * h;
-        const auto      tr     = worldtrace::world(at, target - up * radius);
+        const glm::vec3 target  = at + vel * h;
+        const glm::vec3 stepVec = target - at;
+        const float     stepLen = glm::length(stepVec);
+        const glm::vec3 end     = stepLen > 1e-4f ? target + stepVec * (radius / stepLen) : target - up * radius;
+        const auto      tr      = worldtrace::world(at, end);
         if (tr.startsolid || tr.allsolid)
             return false;
         if (tr.fraction >= 1.f)

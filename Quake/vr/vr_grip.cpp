@@ -817,7 +817,8 @@ glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& curren
     {
         return {};
     }
-    const Settings  s       = settingsOf(prop.slot, hand == 0);
+    const bool      left    = hand == h.hand ? h.left : !h.left;
+    const Settings  s       = settingsOf(prop.slot, left);
     const glm::vec3 size    = prop.hi - prop.lo;
     const float     longest = za::max(size.x, za::max(size.y, size.z));
     const float     cm      = 0.01f * units::metresToUnits();
@@ -826,7 +827,7 @@ glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& curren
     {
         return {};
     }
-    const HandFrame f      = handFrameOf(player, hand, hand == 0);
+    const HandFrame f      = handFrameOf(player, hand, left);
     const glm::vec3 n      = glm::normalize(f.palmNormal);
     const glm::vec3 over   = f.channelPoint - n * glm::dot(f.channelPoint - f.palm, n);
     const glm::vec3 centre = middleOf(prop) + s.com;
@@ -848,7 +849,7 @@ void handOff(int num, edict_t* player, int hand)
     {
         Held& h = it->second;
         h.hand  = hand;
-        h.left  = hand == 0;
+        h.left  = !h.left;
         h.frame = handFrameOf(player, hand, h.left);
     }
 }

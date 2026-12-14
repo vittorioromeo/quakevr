@@ -50,7 +50,6 @@ namespace qvr::lighterpose
 namespace
 {
 constexpr glm::vec3 bottom{0.f, 0.f, -1.3f};
-constexpr glm::vec3 wickPoint{0.f, -0.15f, 1.18f};
 struct Chain
 {
     coil::Cord                cord;
@@ -139,13 +138,6 @@ bool pose(const hands::State& s, glm::vec3& origin, glm::quat& rot)
     return true;
 }
 
-glm::vec3 wick(const hands::State& s)
-{
-    glm::vec3 p;
-    glm::quat q;
-    return pose(s, p, q) ? p + q * wickPoint * lighter::scale() : glm::vec3{0.f};
-}
-
 bool heldPlace(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& angles)
 {
     glm::quat q;
@@ -185,11 +177,6 @@ bool beltSlot(const hands::State& s, flashlight::BeltSlot& out)
     out.lens  = out.middle - out.rot * bottom * lighter::scale();
     out.reach = 0.07f * units::metresToUnits() * za::clamp(vr_lighter_grab_range.value, 0.25f, 4.f);
     return true;
-}
-
-float beltRatio(const flashlight::BeltSlot& slot, const glm::vec3& p)
-{
-    return flashlight::beltRatio(slot, p);
 }
 
 void setBeltTurn(const hands::State& s, const glm::quat& rot)
@@ -246,6 +233,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     if (!ve.visible || (lighter::heldHand() < 0 && !lighter::loose()) || vr_lighter_cord.value == 0.f)
     {
         c.cord.hide();
+        magholster::gearCord(magholster::Gear::Lighter).hide();
         return;
     }
     glm::vec3 belt;
@@ -258,6 +246,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         magholster::gearChain(magholster::Gear::Lighter, s, anchor, tail, lighter::loose());
         return;
     }
+    magholster::gearCord(magholster::Gear::Lighter).hide();
     const glm::vec3 down{0.f, 0.f, -1.f};
     c.cord.update(anchor, turn * down, tail, q * down, coil::coiled());
 }

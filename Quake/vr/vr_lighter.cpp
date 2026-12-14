@@ -119,7 +119,7 @@ void takeCommand()
 void info()
 {
     const auto& t = state();
-    const auto  p = t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f} * scale();
+    const auto  p = t.at + t.rot * lighterpose::wickOffset * scale();
     Con_Printf("lighter loose=%d scale=%.3f\n", t.loose, scale());
     Con_Printf("lighter: hand=%d open=%d frame=%d lit=%d wick=%.2f %.2f %.2f\n", t.hand, t.open, frame(), t.fire, p.x, p.y, p.z);
 }
@@ -152,10 +152,6 @@ bool loosePose(glm::vec3& pos, glm::quat& rot)
     pos = t.at;
     rot = t.rot;
     return true;
-}
-bool lit()
-{
-    return state().fire;
 }
 int frame()
 {
@@ -241,7 +237,7 @@ bool button(int h, bool grip, bool pressed)
         flashlight::BeltSlot slot{};
         if (!grip || !lighterpose::beltSlot(s, slot))
             return false;
-        const float d = lighterpose::beltRatio(slot, s.pos[h]);
+        const float d = flashlight::beltRatio(slot, s.pos[h]);
         if (d > 1.f || d > flashlight::reachRatio(s, h))
             return false;
         take(h);
@@ -302,7 +298,7 @@ void flame()
         return;
     if (t.fire)
     {
-        const auto wick = t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f} * scale();
+        const auto wick = t.at + t.rot * lighterpose::wickOffset * scale();
         t.fire          = lighterfx::update(t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
         if (t.fire && t.strike)
         {
@@ -348,7 +344,7 @@ bool touchesFuse(const glm::vec3& a, const glm::vec3& b)
         if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
             continue;
         glm::vec3  p = l.lighterAt +
-                       (l.lighterRot * glm::vec3{0.f, -0.15f, 1.18f} + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
+                       (l.lighterRot * lighterpose::wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
         const auto d = b - a;
         glm::vec3  q = a + d * za::clamp(glm::dot(p - a, d) / za::max(0.001f, glm::dot(d, d)), 0.f, 1.f);
         if (!(glm::distance(p, q) < 1.45f &&
