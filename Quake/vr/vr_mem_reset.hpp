@@ -33,16 +33,18 @@ class Reset
 {
 public:
     Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept;
+    Reset(const char* system, ResetEvent event, ResetPhase phase, void* owner, void (*clear)(void*)) noexcept :
+        Reset(system, event, phase, nullptr, owner, clear)
+    {
+    }
     // A SharedWorld registration clears its own value without a second file-scope handle.
     struct ClearValue
     {
     };
     template <class T>
     Reset(const char* system, ResetEvent event, ResetPhase phase, ClearValue, T& value) noexcept :
-        Reset(system, event, phase, nullptr)
+        Reset(system, event, phase, nullptr, &value, [](void* owner) { *static_cast<T*>(owner) = T{}; })
     {
-        owner_ = &value;
-        clear_ = [](void* owner) { *static_cast<T*>(owner) = T{}; };
     }
     ~Reset();
     Reset(const Reset&)            = delete;
@@ -75,6 +77,8 @@ public:
     }
 
 private:
+    Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)(), void* owner, void (*clear)(void*)) noexcept;
+
     const char* system_;
     ResetEvent  event_;
     ResetPhase  phase_;

@@ -237,15 +237,17 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Pocket lighter** on the hip opposite the flashlight. Grip the case to take it or pass it between hands.
   Flick your wrist, use the holding trigger or tap the trigger near the lid with your other hand. Opening strikes
-  a miniature torch flame. It lights fuses, grass, hanging moss and webs. It cannot heat metal, ignite enemies
+  a miniature torch flame. It relights torches and lights fuses, grass, hanging moss and webs. It cannot heat metal, ignite enemies
   or crates, or turn nails into lava nails.
 - A swipe or soft breath through the microphone moves the flame. A stronger breath, water, holding it upside down
-  or covering it fully for about a second puts it out. Close and reopen to relight.
+  or covering it fully for about a second puts it out. Bring it closer to your face to blow it out.
+  Close and reopen to relight. On flatscreen a fresh ignition attempt strikes the lighter again.
 - **Magnetic tethers** follow the flashlight and lighter. Throw either to let it land and rest before returning.
+  Both glow and buzz within reach. The return zone is 1.5 times the pickup range by default.
   The lighter can stay lit in flight and closes on the belt. Choose Chain, Coil or None. Use Holster Setup to move
-  the lighter and Flashlight > Lighter to adjust size, wrist flick, hand position, rotation and finger placement.
+  the lighter and Flashlight > Lighter to adjust case and flame size, wrist flick and grip.
 - A small prop passed between hands settles in the receiving palm or stays with its holder if too far away.
-  The thumb follows the drawn grip. Tiny items keep fingertip grips.
+  The thumb wraps up around bulky props. Small prop transfers need finger support. Tiny items keep fingertip grips.
 - **Player Marker Size** under Options > HUD, Haptics and Sound adjusts headset arrows, icons, names and distances.
   Another player’s fingertips no longer move your menu pointer. Invalid shoulder measurements no longer hide the arms.
 
@@ -425,7 +427,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   as one rigid thing, instead of curving and wobbling between them: an overhead blow comes down in one plane.
 - **Steady hands on the run**: the hands and blades of sword and axe grunts, knights, enforcers and AD's death guard
   no longer shake or hop as they run at you.
-- **Held enemies** struggle, shove you off and go down to a firm pull: see VR.
+- **Held enemies** wake when grabbed, turn towards you and grunt as they struggle. Armed enemies
+  can occasionally panic-fire. Their hands and weapons resist sinking into their own bodies during a lift.
 - AD's fishing ogre sits on its ledge again, and AD's ceiling spiders stay on their ceilings.
 - An armed humanoid infected with a dog turns into a living dog when it dies (AD's crossbow knight too), and drops its gun as
   it turns; a knocked-down enemy's gun stays out of its own body.
@@ -449,6 +452,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Jumping off a rope, ladders out of water, mantling after a wall jump, a two-handed weapon's helping hand onto the
   hold and back (**Climbing Needs A Free Hand**, on); the VR Tarzan swing keeps its momentum.
 - **Wall jumps** puff dust and sound; off an enemy it reacts, off a crate it is pushed.
+- Footprints follow your feet when you crouch. Hands and held objects rustle the grass. Only a spear’s
+  tip cuts it, and clippings can fall off ledges onto lower ground.
 - **Slides crush the grass**, yours and other players' in multiplayer, leaving a body-wide trail that stays down.
 
 - Walking and prediction handle shallow seams between sloped brushes more reliably, including the terrain in the hub.

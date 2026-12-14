@@ -11,6 +11,7 @@
 #include "decls/weapons.h"
 #include "gview/vr_walltorch.h"
 #include "game_fields.h"
+#include "../vr/vr_lighter_server.hpp"
 #include "game_ent.h"
 
 namespace
@@ -7792,7 +7793,6 @@ void VR_WallTorch_Think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Think);
-	float t2 = F (80521); // (read before written on a path: the VM's slot)
 	float dt, held, c, t0;
 	int t, ternary, from, t1;
 	glm::vec3 head;
@@ -7826,6 +7826,13 @@ void VR_WallTorch_Think ()
 		// held = pointcontents(head) == CONTENT_LAVA; // (lying in lava, it burns as if held)
 		held = bi::pointcontents (head) == G->CONTENT_LAVA_;
 	}
+	// The first spark starts at 1/16 strength. While the lighter is still touching a
+	// loose torch let it grow, otherwise it repeatedly goes out and plays the strike.
+	const bool relight = qbi::cvar_hget (G->cvarh_vr_walltorch_relight) != 0.f;
+	const bool atLighter = relight && (!held || E (t)->wt_fire <= 0.f || E (t)->wt_dying == 2.f) &&
+	                       qvr::lighter::touchesTorch (qvr::ServerCtx {}, head);
+	if (atLighter)
+		held = 1.f;
 	// if(t.carry_player == world && t.fg_state != 1)
 	t0 = E (t)->carry_player == G->world;
 	if (QI (t0))
@@ -7922,22 +7929,17 @@ s146740:
 	}
 	// VR_Burn_OnYou(t, dt);
 	qc::VR_Burn_OnYou (Ent (t), dt);
-	// if(cvar_hget(cvarh_vr_walltorch_relight) && (t.wt_fire <= 0 || t.wt_dying == 2))
-	t0 = qbi::cvar_hget (G->cvarh_vr_walltorch_relight);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (E (t)->wt_fire <= 0.0f);
-		if (!t1)
-		{
-			t2 = E (t)->wt_dying == 2.0f;
-		}
-		t1 = QI (QF (t1) || t2);
-	}
-	if (t0 && QF (t1))
+	if (relight && (E (t)->wt_fire <= 0.f || E (t)->wt_dying == 2.f))
 	{
 		// string from = VR_WallTorch_FireAt(t, head);
 		from = qc::VR_WallTorch_FireAt (Ent (t), head).id ();
+		// FireAt is also used to heat metal. Only a torch head can use this extra source.
+		if (from == qstr::empty.id () && atLighter)
+		{
+			const float contents = bi::pointcontents (head);
+			if (contents != G->CONTENT_WATER_ && contents != G->CONTENT_SLIME_)
+				from = game::Str::engine ("a lighter").id ();
+		}
 		// if(from != "")
 		if (QI (QCPP_SNE (from, qstr::empty)))
 		{

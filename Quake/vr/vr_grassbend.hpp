@@ -29,12 +29,13 @@ struct Circle
 {
     glm::vec3 bottom{0.f}; // its bottom (a blade whose top is under it is crushed; one far above or below: untouched)
     glm::vec2 vel{0.f};
-    float     pushRadius{0.f};  // 0: no push
-    float     push{1.f};        // its push's strength (radians at full, before vr_grass_bend)
-    float     footprint{0.f};   // 0: crushes nothing
-    float     crush{1.f};       // 0..1
-    float     duration{1.8f};   // seconds its marks take to spring back once it has gone (vr_grass_recover)
-    bool      brushTips{false}; // hand or prop: the blade must reach its bottom
+    float     pushRadius{0.f};    // 0: no push
+    float     push{1.f};          // its push's strength (radians at full, before vr_grass_bend)
+    float     footprint{0.f};     // 0: crushes nothing
+    float     crush{1.f};         // 0..1
+    float     duration{1.8f};     // seconds its marks take to spring back once it has gone (vr_grass_recover)
+    bool      brushTips{false};   // hand or prop: the blade must reach its bottom
+    float     verticalReach{0.f}; // an animation's box can extend below its actual feet
 };
 
 // What a texel says now (its decay applied): the push, the crush (< 0: springing back past upright), the bottom of what
@@ -70,8 +71,8 @@ void splatRing(const glm::vec3& centre, float front, float width, float maxRadiu
 // Uploads what the frame wrote (the texture made on first use).
 void frameEnd();
 
-void clear();   // everything springs up at once (a new map, interaction turned off)
-void release(); // the texture and the CPU copy freed (grass off)
+void clear(int seatIndex); // everything springs up at once (a new map, interaction turned off)
+void release();            // the texture and the CPU copy freed (grass off)
 // vr_grass_bend_verify [frames] (jobpool): the next frames' splats also done as the single pass on one thread first and
 // the bands' map compared with it, texel by texel; "vr_grass_bend_verify: ... PASS|FAIL" after the last.
 void verify(int frames);

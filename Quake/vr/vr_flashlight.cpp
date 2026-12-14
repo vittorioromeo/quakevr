@@ -1647,7 +1647,10 @@ void letGo(const hands::State& s, const Pose& mount, bool thrown = false)
     st().releasedBy = hand;
     st().releasedAt = vr_gametime;
     const Pose from = lampFor(s);
-    st().flight.release(hand, from.pos, from.rot, thrown && s.valid);
+    BeltSlot   belt{};
+    const bool docking = thrown && hand >= 0 && beltSlot(s, belt) &&
+                         magholster::returningToBelt(beltRatio(belt, s.pos[hand]));
+    st().flight.release(hand, from.pos, from.rot, thrown && s.valid && !docking);
     // Far away (a teleport, a respawn): straight home.
     if (glm::distance(from.pos, mount.pos) > 2.5f * units::metresToUnits())
     {
@@ -2329,11 +2332,10 @@ void flashlightPlace(view::ViewEntity& ve, const Pose& p, bool hover)
         e.origin[i] = p.pos[i];
         e.angles[i] = angles[i];
     }
-    ve.mirrored      = false;
-    ve.zeroBlend     = 0.f;
-    ve.visible       = model != nullptr;
-    ve.lightMultiply = hover;
-    ve.lightMod      = glm::vec3{hover ? 2.2f : 1.f};
+    ve.mirrored  = false;
+    ve.zeroBlend = 0.f;
+    ve.visible   = model != nullptr;
+    magholster::highlight(ve, hover);
 }
 
 void toggle_f()
@@ -2843,6 +2845,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         st().drawnAt[0] = st().drawnAt[1] = false;
         cord().hide();
         magholster::gearCord(magholster::Gear::Lamp).hide();
+        lighter::updateHover(game);
         killLights();
         return;
     }
@@ -2961,15 +2964,12 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     // press is (reachesLamp), on the game's hands: a hand drawn at the lamp on the body but tracked inside the torso
     // (vr_body_collide holds the drawn one at its surface) lit it and then couldn't take it (round 21 notes, "lit
     // but not taken": twisting the torso, straightening the arms took the hand out of the torso and it worked again).
+    lighter::updateHover(game);
     bool hover = st().nearGun || st().nearHead;
     for (int hand = 0; hand < 2; hand++)
     {
-        const bool atLamp = key_dest == key_game && reachesLamp(game, hand);
-        if (atLamp && !st().hovered[hand])
-        {
-            haptics::pulse(hand, 0.015f, 0.2f);
-        }
-        st().hovered[hand] = atLamp;
+        const bool atLamp = key_dest == key_game && !lighter::hovered(hand) && reachesLamp(game, hand);
+        magholster::gearHover(hand, atLamp && handEmpty(hand), st().hovered[hand]);
         st().drawnAt[hand] = st().mode != Mode::Held && hand != st().gunHand && handAt(s, hand); // (vr_flashlight_probe)
         hover = hover || atLamp;
     }

@@ -10,6 +10,7 @@ namespace qvr
 
 extern cvar_t vr_lighter;
 extern cvar_t vr_lighter_scale;
+extern cvar_t vr_lighter_flame_scale;
 extern cvar_t vr_lighter_side;
 extern cvar_t vr_lighter_forward;
 extern cvar_t vr_lighter_out;

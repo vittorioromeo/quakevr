@@ -20,6 +20,8 @@
 #include "vr_ragdoll.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
 
 #include "vr_mgroups.hpp"
 #include "vr_ragtool.hpp"
@@ -52,13 +54,13 @@ namespace
 // Why it may not struggle now (null: it may), with `in`'s holds filled in.
 [[nodiscard]] const char* holdsOf(RagdollBodies& r, edict_t* ent, ragactive::StruggleInput& in)
 {
-    in.holds              = 0;
-    const edict_t* player = nullptr;
+    in.holds        = 0;
+    edict_t* player = nullptr;
     for (const World::RagdollGrab& g : world->ragdollGrabs)
     {
         // (The ragdoll tool's virtual hand is the physgun's hold, player 0: a hand of the first player's to the struggle.)
         const bool toolHand = g.player == 0 && ragtool::active() && svs.maxclients >= 1;
-        if (g.num != r.num || (g.player < 1 && !toolHand) || g.player > svs.maxclients || g.part < 0 ||
+        if (g.num != r.num || g.tug || (g.player < 1 && !toolHand) || g.player > svs.maxclients || g.part < 0 ||
             g.part >= r.count || B3_IS_NULL(g.anchor) || !b3Body_IsValid(g.anchor) || B3_IS_NULL(g.joint) ||
             !b3Joint_IsValid(g.joint) || in.holds >= 2)
         {
@@ -89,8 +91,10 @@ namespace
     {
         return "not held";
     }
-    in.feet = glmv(world->toM(vec(player->v.origin) + glm::vec3{0.f, 0.f, player->v.mins[2]}));
-    in.eye  = glmv(world->toM(vec(player->v.origin) + vec(player->v.view_ofs)));
+    in.feet          = glmv(world->toM(vec(player->v.origin) + glm::vec3{0.f, 0.f, player->v.mins[2]}));
+    const auto* move = server::clientMove(player);
+    const auto  eye  = vec(player->v.origin) + vec(player->v.view_ofs);
+    in.eye           = glmv(world->toM(move && glm::distance(move->headPos, eye) < 48.f ? move->headPos : eye));
     (void)ent;
     return nullptr;
 }
@@ -105,6 +109,9 @@ struct VoiceSet
     const char* samples[6];
 };
 constexpr VoiceSet voiceSets[] = {
+    {"monster_ogre", {"ogre/ogpain1.wav", "ogre/ogidle.wav", "ogre/ogidle2.wav"}},
+    {"monster_demon1", {"demon/dpain1.wav", "demon/idle1.wav"}},
+    {"monster_dog", {"dog/dpain1.wav", "dog/idle.wav"}},
     {"monster_army", {"soldier/pain1.wav", "soldier/pain2.wav", "soldier/idle.wav"}},
     {"monster_enforcer", {"enforcer/pain1.wav", "enforcer/pain2.wav", "enforcer/idle1.wav"}},
     {"monster_knight", {"knight/khurt.wav", "knight/idle.wav"}},
@@ -197,7 +204,7 @@ void struggleVoice(edict_t* ent, ragactive::Struggle& g, double now)
     {
         return;
     }
-    const bool burst = now >= g.burstFrom && now < g.burstUntil && g.burstFrom > g.voicedAt && now - g.voicedAt > 0.7;
+    const bool burst = now >= g.burstFrom && now < g.burstUntil && g.burstFrom > g.voicedAt && now - g.voicedAt > 1.65;
     if ((now < g.nextVoice && !burst) || now - g.hitAt < 0.6)
     {
         return;
@@ -205,7 +212,7 @@ void struggleVoice(edict_t* ent, ragactive::Struggle& g, double now)
     za::Array<const char*, mostVoices> samples{};
     int                                idleFrom = 0;
     const int                          n        = voicesOf(ent, samples, idleFrom);
-    const float                        effort   = za::clamp(g.effort, 0.f, 1.f);
+    const float                        effort   = g.on ? za::clamp(g.effort, 0.f, 1.f) : 0.80f;
     const za::U32                      h        = voiceHash(g.seed, static_cast<za::U32>(g.voices) * 7919u + 13u);
     const auto roll = [&](za::U32 k) { return static_cast<float>(voiceHash(h, k) >> 8) / static_cast<float>(1u << 24); };
     g.nextVoice = now + static_cast<double>(za::max(vr_struggle_voice_gap.value, 0.3f) * (0.6f + 0.8f * roll(1u)) /
@@ -260,7 +267,12 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     }
     // Its class's struggle as its monster group sets it (Combat > Monster Groups: Struggle).
     mgroups::StruggleProfile sc{};
-    if (!mgroups::struggleOfClass(PR_GetString(ent->v.classname), sc) || holdsOf(r, ent, in))
+    const char*              classname = PR_GetString(ent->v.classname);
+    const bool               humanoid  = mgroups::struggleOfClass(classname, sc);
+    // These rigs can be held by a limb but have no humanoid struggle profile.
+    const bool other = !ZA_STRCMP(classname, "monster_ogre") || !ZA_STRCMP(classname, "monster_demon1") ||
+                       !ZA_STRCMP(classname, "monster_dog");
+    if ((!humanoid && !other) || holdsOf(r, ent, in))
     {
         return;
     }
@@ -271,12 +283,27 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     // (Not while something else leads its body: a shove's topple, a stagger, a get-up, a climb, a liquid; a throw's
     // fall until a moment after it lands.)
     const ragactive::Liquid liquid = liquidFor(r.num)(glmv(b3Body_GetPosition(r.body[0])));
-    if (r.shove.on || a.stagger.on || a.rise.on || a.climb.on || a.death.on || a.dismember.on ||
+    if (r.shove.on || a.rise.on || a.climb.on || a.death.on || a.dismember.on ||
         (a.on && a.swim.liquid != ragactive::Liquid::None && a.swim.liquid != ragactive::Liquid::Air) ||
         liquid != ragactive::Liquid::None)
     {
         return;
     }
+    // A suspended enemy can remain in the fall drive until released. Its neck and
+    // voice still react while the balance/fall solver owns the rest of the pose.
+    in.react = true;
+    if (a.on && !a.struggle.on)
+    {
+        auto& g = a.struggle;
+        if (g.nextVoice == 0.0)
+        {
+            g.seed      = voiceHash(static_cast<za::U32>(r.num), static_cast<za::U32>(r.born * 72.0));
+            g.nextVoice = qcvm->time + 0.65 + 0.45 * static_cast<double>(g.seed & 255u) / 255.0;
+        }
+        struggleVoice(ent, g, qcvm->time);
+    }
+    if (!humanoid || a.stagger.on)
+        return;
     if (a.on && a.fall.on && (a.fall.landed < 0.f || static_cast<float>(qcvm->time - a.begun) < a.fall.landed + 0.3f))
     {
         return;

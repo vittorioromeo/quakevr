@@ -8,6 +8,7 @@
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassviews.hpp"
+#include "vr_grasssound.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_grassburn.hpp"
@@ -17,6 +18,7 @@
 #include "vr_grassslide_test.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_avatar.hpp"
 #include "vr_slide.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -297,6 +299,14 @@ struct TextureKind
     GroutMask        mask{};
 };
 
+struct GrassView
+{
+    GrassUbo ubo{};
+    int      streamFrame{-1};
+    int      uboFrame{-1};
+    int      shadowPass{-1};
+};
+
 struct GrassState
 {
     int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: the kept chunks')
@@ -304,8 +314,8 @@ struct GrassState
     za::U32                    liveBlades{0};  // their blades
     StreamStats                stream;
     bool                       streamAll{false}; // (a build's first frame: every chunk in reach grown at once)
+    int                        streamAllFrame{-1};
     int                        streamFrame{-1};
-    int                        streamSeat{-1};
     za::U64                    wholeHashAll{0};   // (its chunks' hashes in order: the same grass every run)
     bool                       wholeGrown{false}; // the whole map grown on the CPU (growWhole: the counts below)
     za::U32                    totalInstances{0}; // (the whole map's: growWhole)
@@ -351,19 +361,17 @@ struct GrassState
     glm::vec3 walkerVel{0.f};
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
-    int                     uboFrame{-1};
-    int                     uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
-    int                     slotRefills{0};        // ... filled again for a later view (vr_grass_info)
-    int                     slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
-    seat::PerSeat<GrassUbo> seatUbo;
-    int                     uboSeat{-1};
-    int                     lastSplats{0}; // the bend map's shapes splatted the last frame
-    int                     lastActiveImpulses{0};
-    int                     lastDrawnChunks{0};
-    za::U32                 lastDrawnInstances{0};
-    za::Vector<za::U32>     drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
-    double                  lastDrawMs{0.0};
-    bool                    commandsRegistered{false};
+    int                      uboFrame{-1};
+    int                      slotRefills{0};        // ... filled again for a later view (vr_grass_info)
+    int                      slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
+    seat::PerSeat<GrassView> views;
+    int                      lastSplats{0}; // the bend map's shapes splatted the last frame
+    int                      lastActiveImpulses{0};
+    int                      lastDrawnChunks{0};
+    za::U32                  lastDrawnInstances{0};
+    za::Vector<za::U32>      drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
+    double                   lastDrawMs{0.0};
+    bool                     commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
@@ -379,7 +387,7 @@ GrassState state;
 
 [[nodiscard]] GrassUbo& currentUbo()
 {
-    return state.seatUbo.get(seat::current().index);
+    return state.views.get(seat::current().index).ubo;
 }
 
 // `needle` in `haystack`, case aside (ASCII); false for a null or empty one.
@@ -2841,8 +2849,8 @@ void splatWalker(const glm::vec3& bottom,
     ++n.walkers;
     if (gait == Gait::Footprint)
     {
-        const float foot = za::clamp(halfWidth, 4.f, 40.f) * crushReach;
-        bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, foot, 1.f, dur, true});
+        const float foot = 0.5f * za::clamp(halfWidth, 4.f, 40.f) * crushReach;
+        bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, foot, 1.f, dur, true, halfWidth});
         return;
     }
     bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, 0.f, 0.f, dur});
@@ -2871,7 +2879,37 @@ void splatWalker(const glm::vec3& bottom,
     }
 }
 
-// Your eyes this low over your feet (crouched, lying): your body presses the grass too.
+// Put a player's pads under the drawn soles, even when their head leans away.
+// Hidden rigs, demos and stale poses after a teleport keep the paired stance.
+void splatPlayer(int player, const glm::vec3& feet, const glm::vec2& v, float yaw, float radius, float dur, float crushReach, SplatCount& n)
+{
+    avatar::Skeleton rig;
+    const bool       posed = player == 0 ? avatar::skeleton(rig) : mpavatar::drawnSkeleton(player, rig);
+    glm::vec3        sole[2];
+    bool             usable = posed && rig.legs;
+    for (int i = 0; usable && i < 2; ++i)
+    {
+        // The ankle is a quarter of the sole's length from the heel (bloodprints).
+        sole[i]           = rig.ankle[i] + (rig.toe[i] - rig.ankle[i]) / 3.f;
+        sole[i].z         = rig.ankle[i].z - rig.sole[i];
+        const glm::vec3 d = sole[i] - feet;
+        usable            = glm::dot(d, d) < 48.f * 48.f;
+    }
+    if (!usable)
+    {
+        splatWalker(feet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, radius, dur, crushReach, n);
+        return;
+    }
+    ++n.walkers;
+    const float foot = za::clamp(vr_grass_foot.value, 0.f, 64.f) * crushReach;
+    for (const glm::vec3& at : sole)
+    {
+        const float pressure = 1.f - geom::smoothstep(1.5f, 5.f, at.z - feet.z);
+        bendmap::splatCircle(bendmap::Circle{at, v, radius, 0.8f, foot, pressure, dur, true});
+    }
+}
+
+// Optional torso pressure for players who turn it back on.
 constexpr float BODY_EYE_HEIGHT = 36.f;
 // Lying flat: your body's length on the grass behind your head (units).
 constexpr float BODY_LYING_LENGTH = 56.f;
@@ -2915,7 +2953,7 @@ void fillDlights(GrassUbo& ubo);
 // Use the physical footprint with enough margin for the four-unit bend grid.
 [[nodiscard]] float propRadius(float broad, float footprint)
 {
-    return za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
+    return 0.5f * za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
 }
 
 void updateFrameUbo(const SeatCtx& ctx, const bool first)
@@ -2960,7 +2998,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
     const float     hScale   = za::clamp(vr_grass_height.value, 0.4f, 2.0f);
     const float     spring   = za::clamp(vr_grass_spring.value, 0.f, 1.f);
 
-    GrassUbo& ubo = state.seatUbo.get(ctx);
+    GrassUbo& ubo = state.views.get(ctx).ubo;
     ubo.params0   = glm::vec4{static_cast<float>(now), windStr, maxDist, hScale};
     ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
     ubo.params2   = glm::vec4{0.f,
@@ -3002,7 +3040,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
             return glm::dot(glm::vec2{d}, glm::vec2{d}) <= gather2 && nearGrass(pos, reach);
         };
 
-        // Local player body: its bottom at its feet, two feet; crouched or lying, the body too
+        // Local player feet. Slides always have a trail, torso pressure is opt-in.
         const bool hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
         glm::vec3  playerFeet{0.f};
         if (hasPlayer)
@@ -3014,7 +3052,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
             const float     yaw       = cl.viewangles[YAW];
             if (wanted(playerFeet, za::max(playerRad, PLAYER_FOOTPRINT)))
             {
-                splatWalker(playerFeet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
+                splatPlayer(0, playerFeet, v, yaw, playerRad, dur, crushReach, n);
                 const float eyeUp  = camPos.z - playerFeet.z;
                 const float bodyR  = za::clamp(vr_grass_body.value, 0.f, 64.f) * crushReach;
                 const float slideR = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach;
@@ -3131,9 +3169,9 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
                 }
                 const Gait gait = gaitOf(e->model);
                 // Loose items have no legs outside their model. Drop the monster's extra eight units.
-                const float touch = gait == Gait::Footprint
-                                        ? za::clamp(halfW + 1.f, 3.f, 44.f) * za::clamp(vr_grass_bend_monster.value, 0.f, 6.f)
-                                        : rad;
+                const float touch = gait == Gait::Footprint ? 0.5f * za::clamp(halfW + 1.f, 3.f, 44.f) *
+                                                                  za::clamp(vr_grass_bend_monster.value, 0.f, 6.f)
+                                                            : rad;
                 splatWalker(footPos, v, e->angles[YAW], halfW, gait, touch, dur, crushReach, n);
             }
         }
@@ -3153,7 +3191,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
                 const glm::vec2 v{p.velocity};
                 if (wanted(p.feet, za::max(playerRad, PLAYER_FOOTPRINT)))
                 {
-                    splatWalker(p.feet, v, p.entity.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
+                    splatPlayer(p.entNum, p.feet, v, p.entity.angles[YAW], playerRad, dur, crushReach, n);
                 }
                 if (slideR > 0.f && p.entity.model && p.avatar && p.avatar->sliding &&
                     (p.avatar->moves & mpavatar::avatarOnGround) != 0 &&
@@ -3168,20 +3206,44 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         // each, by its bottom (a crate on the grass crushes it)
         {
             QVR_PROFILE("grass bends: bodies");
+            const float brushSpeed = za::max(vr_grass_sound_hand_speed.value, 1.f);
+            const bool  listen     = first && vr_grass_sound.value != 0.f && vr_grass_sound_others.value != 0.f;
+            float       nearest    = gather2;
+            float       speed2     = 0.f;
+            glm::vec3   brushAt{};
             box3d::forEachNearbyBody(camPos,
                                      gather,
                                      [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
             {
                 radius = propRadius(radius, footprint);
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
-                if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
+                if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 0.6f)))
                 {
                     return;
                 }
                 bendmap::splatCircle(
-                    bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur, true});
+                    bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * 0.5f * crushReach, 1.f, dur, true});
                 ++n.bodies;
+                // Keep one close moving body for the listener. No extra scan of
+                // the physics world and no rustle per limb in a pile.
+                const float speed = glm::dot(vel, vel);
+                if (listen && speed >= brushSpeed * brushSpeed)
+                {
+                    const glm::vec3 d        = bottom - camPos;
+                    const float     distance = glm::dot(d, d);
+                    float           floorZ   = 0.f;
+                    if (distance < nearest && turfBelow(bottom, burnmap::cutSpan(), floorZ))
+                    {
+                        nearest = distance;
+                        speed2  = speed;
+                        brushAt = bottom;
+                    }
+                }
             });
+            if (speed2 > 0.f)
+            {
+                grasssound::brush(0, 0, brushAt, glm::sqrt(speed2), now, dt);
+            }
         }
 
         // Blasts: each one's front as a ring while it goes out (the grass it passed springs back over vr_grass_blast_time)
@@ -3208,14 +3270,14 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         QVR_PROFILE("grass burns");
         if (first)
         {
-            burnmap::frame(camPos, now);
+            burnmap::frame(ctx.index(), camPos, now);
         }
         else
         {
-            burnmap::uploadWindow(camPos);
+            burnmap::uploadWindow(ctx.index(), camPos);
         }
     }
-    ubo.burn0 = burnmap::uniform0();
+    ubo.burn0 = burnmap::uniform0(ctx.index());
     ubo.burn1 = burnmap::uniform1();
 
     fillDlights(ubo);
@@ -3227,7 +3289,6 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
 // client's lights round its camera; the slots of the pass its views sample).
 void fillDlights(GrassUbo& ubo)
 {
-    state.uboShadowPass     = lighting::shadowPasses();
     const glm::vec3 camPos  = portals::cameraOrigin();
     const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
     int             dlCount = 0;
@@ -4517,7 +4578,7 @@ void bendWatchStep()
         }
         // (its push's reach and its crush's, as updateFrameUbo splats it, and a margin)
         const float reach = za::max(propRadius(radius, footprint),
-                                    footprint * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
+                                    footprint * 0.5f * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
                             BENDWATCH_NEAR;
         for (int i = 0; i < w.count; ++i)
         {
@@ -6788,6 +6849,33 @@ void init()
     Cmd_AddCommand("vr_grass_walkaway", walkaway_f);   // vr_grass_walkaway [speed]: a crate's crush walked away from
     Cmd_AddCommand("vr_grass_lift", lift_f);           // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
     Cmd_AddCommand("vr_grass_bendwatch", bendWatch_f); // vr_grass_bendwatch [frames] [radius]: still bodies' blades
+#ifndef __ANDROID__
+    // Read back on request only. Each view's UBO is also the one used by its shadow pass.
+    Cmd_AddCommand("vr_grass_burn_verify",
+                   []
+    {
+        seat::forEachLocalSeat([](const SeatCtx& ctx)
+        {
+            const int i = ctx.index();
+            if (!burnmap::texture(i))
+            {
+                Con_Printf("vr_grass_burn_verify: seat %d has no burn texture\n", i + 1);
+                return;
+            }
+            const glm::vec4& u         = state.views.get(ctx).ubo.burn0;
+            const glm::vec4  window    = burnmap::uniform0(i);
+            int              compared  = 0;
+            const int        different = burnmap::textureDiffers(compared, i);
+            Con_Printf("vr_grass_burn_verify: seat %d window %.0f %.0f, %d populated tiles, %d differ, UBO %s\n",
+                       i + 1,
+                       window.z,
+                       window.w,
+                       compared,
+                       different,
+                       u.z == window.z && u.w == window.w ? "matches" : "MISMATCH");
+        });
+    });
+#endif
     Cmd_AddCommand("vr_grass_bend_verify", [] {         // vr_grass_bend_verify [frames]: the bands against one pass
         const int frames = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 300;
         Con_Printf("vr_grass_bend_verify: the next %d frames' bend map splats checked\n", za::max(frames, 1));
@@ -6853,11 +6941,17 @@ namespace
 // The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
 void clientReset()
 {
-    state.impulseCount   = 0;
-    state.uboFrame       = -1;
-    state.lastUpdateTime = 0.0;
-    state.walkerLeft     = 0.f;
-    bendmap::clear(); // (the old map's bends)
+    const int seatIndex        = seat::current().index;
+    state.views.get(seatIndex) = {};
+    bendmap::clear(seatIndex);
+    if (seatIndex == 0)
+    {
+        grasshands::resetRemote();
+        state.impulseCount   = 0;
+        state.uboFrame       = -1;
+        state.lastUpdateTime = 0.0;
+        state.walkerLeft     = 0.f;
+    }
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -7334,19 +7428,24 @@ void draw()
     }
     ++state.drawCalls;
     const SeatCtx ctx         = seat::currentCtx(portals::cameraOrigin());
-    const int     seatIndex   = ctx.index();
+    GrassView&    seatView    = state.views.get(ctx);
     const bool    firstStream = state.streamFrame != host_framecount;
-    if (firstStream || state.streamSeat != seatIndex)
+    if (seatView.streamFrame != host_framecount)
     {
-        state.streamFrame = host_framecount;
-        state.streamSeat  = seatIndex;
+        state.streamFrame    = host_framecount;
+        seatView.streamFrame = host_framecount;
         QVR_PROFILE("grass stream");
         if (firstStream)
         {
             carveRefresh();
         }
-        streamChunks(ctx, state.streamAll);
-        state.streamAll = false;
+        const bool all = state.streamAll || state.streamAllFrame == host_framecount;
+        if (state.streamAll)
+        {
+            state.streamAll      = false;
+            state.streamAllFrame = host_framecount;
+        }
+        streamChunks(ctx, all);
     }
 
     if (state.liveBlades == 0)
@@ -7360,10 +7459,10 @@ void draw()
     const double t0 = Sys_DoubleTime();
 
     const bool first = state.uboFrame != host_framecount;
-    if (first || state.uboSeat != seatIndex)
+    if (seatView.uboFrame != host_framecount)
     {
         QVR_PROFILE("grass frame");
-        state.uboSeat       = seatIndex;
+        seatView.uboFrame   = host_framecount;
         state.uboFrame      = host_framecount;
         const double before = state.lastUpdateTime;
         updateFrameUbo(ctx, first);
@@ -7376,7 +7475,7 @@ void draw()
             pileStep();
         }
     }
-    else if (state.uboShadowPass != lighting::shadowPasses())
+    else if (seatView.shadowPass != lighting::shadowPasses())
     {
         // another seat's shadow pass since (its lights, its tiles)
         const GrassUbo before = currentUbo();
@@ -7385,8 +7484,9 @@ void draw()
         state.slotRefillsChanged += ZA_MEMCMP(&before, &currentUbo(), sizeof(before)) != 0 ? 1 : 0;
     }
 
-    GLuint  uboBuf = 0;
-    GLbyte* uboOfs = nullptr;
+    seatView.shadowPass = lighting::shadowPasses();
+    GLuint  uboBuf      = 0;
+    GLbyte* uboOfs      = nullptr;
     GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &uboBuf, &uboOfs);
     GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(currentUbo()));
 
@@ -7395,9 +7495,9 @@ void draw()
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
     }
-    if (burnmap::texture() != 0)
+    if (burnmap::texture(ctx.index()) != 0)
     {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx.index())); // (GrassBurnMap)
     }
     if (lighting::shadowAtlasTexture() != 0)
     {
@@ -7702,11 +7802,12 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     {
         // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's
         // grass; uploaded once for the frame's tiles)
-        if (shadowPass.uboFrame != host_framecount || shadowPass.uboSeat != seat::current().index || !shadowPass.uboBuf)
+        const int seatIndex = seat::current().index;
+        if (shadowPass.uboFrame != host_framecount || shadowPass.uboSeat != seatIndex || !shadowPass.uboBuf)
         {
             GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &shadowPass.uboBuf, &shadowPass.uboOfs);
             shadowPass.uboFrame = host_framecount;
-            shadowPass.uboSeat  = seat::current().index;
+            shadowPass.uboSeat  = seatIndex;
         }
         GL_BindBufferRange(GL_UNIFORM_BUFFER,
                            2,
@@ -7720,9 +7821,9 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         {
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
         }
-        if (burnmap::texture() != 0)
+        if (burnmap::texture(shadowPass.uboSeat) != 0)
         {
-            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
+            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(shadowPass.uboSeat)); // (GrassBurnMap)
         }
         GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
     };

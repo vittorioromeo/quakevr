@@ -317,6 +317,9 @@ struct RagdollBodies
     // A living monster knocked down (vr_knockdown; "Knockdowns" below): its loose pieces (a weapon) welded to the part
     // that held them, until it gets up or dies.
     bool knocked{false};
+    // One uninterrupted hold of this living body. Kept across stagger/fall/struggle transitions.
+    bool   manhandled{false}; // real limb hold, excluding tugs and tool holds
+    double nextPanic{-1.0};
     // Its worn backpack (vr_box3d_wornpack.cpp; QC vr_wornpack.qc): a box shape on its chest part (it weighs, collides
     // and is held with it) until the QC tears it off; its place in that part's body, and its half sizes (units).
     b3ShapeId   pack{b3_nullShapeId};

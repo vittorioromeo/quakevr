@@ -3,6 +3,10 @@
 
 #pragma once
 
+#ifdef QVR_CLIENT_TU
+    #error "Server engine functions are unavailable in client code"
+#endif
+
 #include "q_types.h"
 #include "cvar_type.h"
 #include "q_defs.h"
@@ -37,5 +41,4 @@ extern "C"
                                 int          listspace); // world.c: the linked edicts whose boxes touch mins..maxs
     void SV_AreaEdictsUnordered(const float* mins, const float* maxs, edict_t** list, int* listcount, int listspace); // world.c: the same, in no order
     void SV_AreaRadiusCandidates(const float* mins, const float* maxs, edict_t** list, int* listcount, int listspace); // world.c: the same by the boxes as linked (findradius)
-    int SV_HullPointContents(hull_t* hull, int num, vec3_t p); // world.c: the ledge map (vr_ledges.cpp)
 }

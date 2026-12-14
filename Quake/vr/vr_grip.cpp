@@ -804,18 +804,18 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
-glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& current)
+bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift)
 {
     const auto it = heldProps.find(NUM_FOR_EDICT(ent));
     if (it == heldProps.end() || it->second.model != modelOf(ent))
     {
-        return {};
+        return false;
     }
     const Held& h    = it->second;
     const Prop& prop = h.prop;
     if (h.pouch || prop.brush || prop.slot < 0 || props::value(prop.slot, props::Key::FingerManual) >= 0.5f)
     {
-        return {};
+        return false;
     }
     const bool      left    = hand == h.hand ? h.left : !h.left;
     const Settings  s       = settingsOf(prop.slot, left);
@@ -825,7 +825,7 @@ glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& curren
     // Preserve fingertip pinches and a large object's independent grip points.
     if (s.mode != Mode::Palm || longest < 5.f * cm || longest > 20.f * cm)
     {
-        return {};
+        return false;
     }
     const HandFrame f      = handFrameOf(player, hand, left);
     const glm::vec3 n      = glm::normalize(f.palmNormal);
@@ -834,13 +834,10 @@ glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& curren
     const glm::vec3 delta  = current.pos + current.rot * centre - over - s.move;
     const float     depth  = glm::dot(delta, n);
     const float     gap    = depth - reach(prop, current.rot, centre, -n);
-    // The overlap fit already handles a hand against the object. If a thumb alone
-    // caught the edge, draw the palm in along the normal and centre the fingers.
-    if (gap <= cm)
-    {
-        return {};
-    }
-    return delta - n * (depth - gap);
+    // A thumb can catch the side even with zero normal gap. Keep the
+    // tangential offset too, so the fingers can move onto the same face.
+    shift = delta - n * (depth - gap);
+    return true;
 }
 
 void handOff(int num, edict_t* player, int hand)

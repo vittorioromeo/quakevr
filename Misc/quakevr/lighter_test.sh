@@ -5,7 +5,7 @@ source "$(dirname "$0")/qvrtest.sh"
 run_lighter() {
     local script=$1
     shift
-    bash "$KIT/run.sh" "$AGENT" "$@" -Script "developer 1;vr_lighter 1;$script;echo lighter_done" -QuitOn lighter_done -Filter "^lighter:|dynamite: .* lit|flat throw: .* thrown by|flatkeys: held|lighter_done" 2>&1 | tr -d '\r'
+    bash "$KIT/run.sh" "$AGENT" "$@" -Script "developer 1;vr_lighter 1;$script;echo lighter_done" -QuitOn lighter_done -Filter "^flatthrow: fuse contact|^lighter:|^lighter loose=|^walltorch:|dynamite: .* lit|flat throw: .* thrown by|flatkeys: held|lighter_done" 2>&1 | tr -d '\r'
 }
 states() { grep '^lighter: ' <<<"$1" | cut -d' ' -f2-5 | paste -sd '|' -; }
 closed='hand=0 open=0 frame=0 lit=0'
@@ -26,16 +26,29 @@ s=$(states "$(run_lighter "$take;vr_magholster_return_time 0.8;vr_lighter_toggle
 check $([ "$s" = "$closed|hand=-1 open=1 frame=8 lit=1|$belt" ] && echo 1 || echo 0) "throw lit and return closed ($s)"
 s=$(run_lighter "vr_scenario highlight_destruction;wait75;setpos 9 620 27 0 90 0;wait30;vr_lighter_take;vr_lighter_toggle;wait30;vr_lighter_info;vr_mock_hand_to off 11 671 41.5;wait30;vr_lighter_info;wait8")
 check $(grep -q 'vr_dynbundle lit' <<<"$s" && echo 1 || echo 0) "yard fuse catches"
+# Observe the belt hover, throw faster than the former gadget-only cap, and recall in flight.
+s=$(run_lighter "map vrtesthall;wait70;vr_mock_hand_to off lighter;wait6;vr_lighter_info;vr_mock_button off grip 1;wait6;vr_mock_hand off -0.15 1.35 -0.4 0 0 0;wait20;vr_magholster_return_time 0;vr_magholster_return_distance 0;vr_lighter_toggle;wait30;vr_mock_hand_glide 0.13;vr_mock_hand_to off -4 -245 55;wait8;vr_mock_button off grip 0;wait2;vr_lighter_info;wait26;vr_lighter_info;vr_magholster_return;wait35;vr_lighter_info")
+check $(grep -q 'loose=0 .*hover=1' <<<"$s" && awk -F'speed=' '/loose=1/ && $2+0>3 {n++} END {exit n!=2}' <<<"$s" && [[ $(states "$s") == "$belt|hand=-1 open=1 frame=8 lit=1|hand=-1 open=1 frame=8 lit=1|$belt" ]] && echo 1 || echo 0) "belt hover, uncapped light prop throw, manual recall"
+# Let a real loose torch go cold, then keep the flame at its head for more than a second.
+torch="map vrtesthall;wait70;god;vr_walltorch_die_time 0.1;vr_physics_spawn light_torch_small_walltorch 48 0;vr_mock_hand main 0.1 1.25 -0.25 70 0 0;vr_mock_hand off -0.25 0.85 -0.15 0 0 0;wait20;+grabright;vr_mock_button main grip 1;vr_test_walltorch_shot 24;wait30;vr_mock_hand main 0.15 0.75 -0.15 0 0 0;wait20;-grabright;vr_mock_button main grip 0;wait100;vr_lighter_take;vr_lighter_toggle;wait30;vr_mock_hand main 0.3 1.4 -0.3 0 0 0;wait20;vr_walltorch_die_time 6;vr_mock_hand_to off 3 -275 2;wait100"
+for enabled in 0 1; do
+    s=$(run_lighter "vr_walltorch_relight $enabled;$torch")
+    check $([[ $(grep -c '^walltorch: out at' <<<"$s") == 1 && $(grep -c '^walltorch: lit again from a lighter' <<<"$s") == "$enabled" ]] && echo 1 || echo 0) "single torch ignition with relighting $enabled"
+done
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'
 s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;$key;$key" -ExtraArgs -flatscreenmode)")
 check $([ "$s" = "$lit|$belt" ] && echo 1 || echo 0) "flat key ($s)"
 # Real carried entities on the rear bench. Use the regular hand buttons, with
 # the first case held through ignition and the second tapped before winding up.
-yard='vr_scenario highlight_destruction;wait75;impulse 47;wait40'
+yard='vr_flat_grenade_debug 1;vr_scenario highlight_destruction;wait75;impulse 47;wait40'
 grab='wait30;vr_mock_key h down;wait4;vr_mock_key h up;wait50;vr_flatkeys_test 4;wait6'
-s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;+attack;wait55;-attack;wait30" -ExtraArgs -flatscreenmode)
-check $(grep -q 'vr_dynamite lit' <<<"$s" && grep -q 'vr_dynamite thrown by the main hand' <<<"$s" && echo 1 || echo 0) "stick in main hand, hold through ignition and release"
+s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;+attack;wait90;-attack;wait30" -ExtraArgs -flatscreenmode)
+contact_ok() { awk '/^flatthrow: fuse contact/ && $4+0 >= 0.5 && $4+0 < 0.7 {ok=1} END {exit !ok}' <<<"$1"; }
+check $(contact_ok "$s" && grep -q 'vr_dynamite lit' <<<"$s" && grep -q 'vr_dynamite thrown by the main hand' <<<"$s" && echo 1 || echo 0) "stick in main hand, hold through ignition and release"
+# Starting a new interaction with a closed lighter strikes it again without stowing.
+s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;vr_lighter_toggle;wait24;vr_lighter_info;+attack;wait90;-attack;wait30" -ExtraArgs -flatscreenmode)
+check $(grep -q 'hand=0 open=0 frame=0 lit=0' <<<"$s" && grep -q 'vr_dynamite lit' <<<"$s" && echo 1 || echo 0) "flat: fresh ignition attempt re-strikes a closed lighter"
 s=$(run_lighter "$yard;setpos 10 648 25 22 90 0;$grab;impulse 48;wait40;$key;vr_mock_key mouse2 down;wait4;vr_mock_key mouse2 up;wait48;vr_flatkeys_test 4;wait6;vr_mock_key mouse2 down;wait45;vr_mock_key mouse2 up;wait35" -ExtraArgs -flatscreenmode)
-check $(grep -q 'hand=1 open=1 frame=8 lit=1' <<<"$s" && grep -q 'vr_dynbundle lit' <<<"$s" && grep -q 'off vr_dynbundle' <<<"$s" && grep -q 'vr_dynbundle thrown by the off hand' <<<"$s" && echo 1 || echo 0) "main hand lighter, tap to light, hold and release off-hand bundle"
+check $(contact_ok "$s" && grep -q 'hand=1 open=1 frame=8 lit=1' <<<"$s" && grep -q 'vr_dynbundle lit' <<<"$s" && grep -q 'off vr_dynbundle' <<<"$s" && grep -q 'vr_dynbundle thrown by the off hand' <<<"$s" && echo 1 || echo 0) "main hand lighter, tap to light, hold and release off-hand bundle"
 verdict
 exit $fail

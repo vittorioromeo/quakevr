@@ -18,7 +18,6 @@ file(GLOB QVR_SRC CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_LIST_DIR}/*.hpp"
 	"${CMAKE_CURRENT_LIST_DIR}/*.h")
 
-target_sources(ironwail PRIVATE ${QVR_SRC})
 target_include_directories(ironwail PRIVATE
 	"${CMAKE_CURRENT_LIST_DIR}/.."
 	"${CMAKE_CURRENT_LIST_DIR}"
@@ -248,23 +247,83 @@ endif()
 target_sources(ironwail PRIVATE ${QVR_GAME_COMPILED})
 set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 if (QVR_NO_TESTS)
-	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_DEFINITIONS QVR_NO_TESTS)
+	# Use one definition across all C++ consumers and their PCH. A source
+	# definition here would take every VR file out of unity builds.
+	target_compile_definitions(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:QVR_NO_TESTS>")
 	message(STATUS "Quake VR: the game code's release flavour (QVR_NO_TESTS: the tests not built in)")
 endif()
 # Every actual game compilation is server-side, including generated gu_*.cpp and the
 # standalone files. Append after QVR_NO_TESTS so neither definition replaces the other.
 set_property(SOURCE ${QVR_GAME_COMPILED} APPEND PROPERTY COMPILE_DEFINITIONS QVR_SERVER_TU)
 
-# Dedicated and listen servers use the same executable. Protect the server entry points,
-# client views and explicitly sided modules. A mixed bridge (e.g. vr_trace.cpp) must
-# implement both paths. Per-source definitions keep these files out of mixed unity groups
-# below. Skip the common PCH too: it already includes world.h without the client guard.
-foreach(f IN LISTS QVR_SRC IWAIL_SRC)
+# game_unity.py packs *_test.cpp files separately and names each generated
+# source gu_<representative>.cpp, so this matches both forms of the same TU.
+# Even no-tests groups hoist their headers; the declarations themselves
+# are elided by vr_view_probes.hpp when tests are disabled.
+foreach(f IN LISTS QVR_GAME_COMPILED)
+	if (f MATCHES "_test[.]cpp$")
+		set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_DEFINITIONS QVR_GAME_TEST_TU)
+	endif()
+endforeach()
+
+# Keep mixed bridges on ironwail. Dedicated and listen servers use the same
+# executable. Sided VR sources share one PCH and unity planner per side.
+set(QVR_CLIENT_MODULES
+	adcrossbow adweapons animrec autopump barrelmask blade bladeedit blender body bodycal
+	burnfx caldemo cellcord collectfx drawblend drillspin envmap fgfx flataimsens flatattach
+	flatfgrab flathand flathit flatlook flatprocreload flatreload flatsight flatswap flatxhair
+	gearlights grassburn handrig hitreact hitreact_skin holsterzones hotblade lancecharge
+	lighter lighter_fx lighter_pose lighting meleehud modelwatch nailslide players_iter posestudio
+	posing pouchitems reloadstudio render retro revspin rigstudio_aimline selfcollide twohand
+	view_body view_weapon worldui)
+set(QVR_SERVER_MODULES
+	agpose blowline bodycontact box3d_api box3d_corpses box3d_crush box3d_diag_piles
+	box3d_diag_player box3d_flail box3d_ledgebreak box3d_portaltest box3d_presstest
+	box3d_ragparts box3d_standing box3d_struggle box3d_wornpack brushes_diag closequarters
+	edictindex foegrab_diag geomoddoors_test geomodledge_test geomodprotect_test
+	hull_diag hull_holes limbmodel mgroups navshaft restocktest runsetup server spawnspread
+	svtickprof unstick)
+foreach(f IN LISTS QVR_SRC)
 	get_filename_component(name "${f}" NAME)
-	if(name MATCHES "^(sv_.*|world)\\.c$" OR name MATCHES "^vr_(server|.*_server)\\.cpp$")
+	if (name MATCHES "^vr_(.+)[.]cpp$")
+		set(module "${CMAKE_MATCH_1}")
+		if (module MATCHES "_server$" OR module IN_LIST QVR_SERVER_MODULES)
+			list(APPEND QVR_SERVER_SRC "${f}")
+		elseif (module MATCHES "_client$" OR module IN_LIST QVR_CLIENT_MODULES)
+			list(APPEND QVR_CLIENT_SRC "${f}")
+		endif()
+	endif()
+endforeach()
+list(REMOVE_ITEM QVR_SRC ${QVR_CLIENT_SRC} ${QVR_SERVER_SRC})
+target_sources(ironwail PRIVATE ${QVR_SRC})
+
+foreach(side CLIENT SERVER)
+	string(TOLOWER "qvr_${side}" bucket)
+	add_library(${bucket} OBJECT ${QVR_${side}_SRC})
+	# Generator expressions include options and usage requirements added
+	# later in the parent CMakeLists, without linking the executable back.
+	foreach(prop COMPILE_DEFINITIONS COMPILE_OPTIONS INCLUDE_DIRECTORIES)
+		set_property(TARGET ${bucket} PROPERTY ${prop} "$<TARGET_PROPERTY:ironwail,${prop}>")
+	endforeach()
+	target_compile_definitions(${bucket} PRIVATE QVR_${side}_TU)
+	set_target_properties(${bucket} PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+	if (ANDROID)
+		set_target_properties(${bucket} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+	endif()
+	if (QVR_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
+		target_precompile_headers(${bucket} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/vr_pch.hpp")
+	endif()
+	add_dependencies(${bucket} qvr_buildinfo)
+	target_sources(ironwail PRIVATE $<TARGET_OBJECTS:${bucket}>)
+endforeach()
+
+# Keep existing C entry points out of the undifferentiated quakedef.h PCH.
+foreach(f IN LISTS IWAIL_SRC)
+	get_filename_component(name "${f}" NAME)
+	if(name MATCHES "^(sv_.*|world)[.]c$")
 		set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_DEFINITIONS QVR_SERVER_TU)
 		set_property(SOURCE "${f}" PROPERTY SKIP_PRECOMPILE_HEADERS ON)
-	elseif(name MATCHES "^cl_.*\\.c$" OR name MATCHES "^vr_(.*_client|flatsight|flatxhair|players_iter|burnfx|lighter|lighter_fx)\\.cpp$")
+	elseif(name MATCHES "^cl_.*[.]c$")
 		set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_DEFINITIONS QVR_CLIENT_TU)
 		set_property(SOURCE "${f}" PROPERTY SKIP_PRECOMPILE_HEADERS ON)
 	endif()
@@ -546,63 +605,68 @@ if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND NOT CMAKE_VERSION VERSION_LESS 3
 	find_package(Python3 COMPONENTS Interpreter)
 endif()
 if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND Python3_Interpreter_FOUND)
-	set(QVR_EU_DIR "${CMAKE_BINARY_DIR}/engineunity")
-	get_filename_component(QVR_EU_BASE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
-	set(QVR_EU_CANDIDATES ${QVR_SRC} ${IWAIL_SRC})
-	list(FILTER QVR_EU_CANDIDATES INCLUDE REGEX "\\.(c|cpp)$")
-	set(QVR_EU_ITEMS "")
-	set(QVR_EU_FILES "")
-	foreach(f ${QVR_EU_CANDIDATES})
-		set(own "")
-		foreach(p COMPILE_OPTIONS COMPILE_DEFINITIONS COMPILE_FLAGS INCLUDE_DIRECTORIES SKIP_PRECOMPILE_HEADERS SKIP_UNITY_BUILD_INCLUSION)
-			get_source_file_property(v "${f}" ${p})
-			if (v)
-				set(own "${p}")
+	function(qvr_group_engine target suffix)
+		set(QVR_EU_DIR "${CMAKE_BINARY_DIR}/engineunity${suffix}")
+		get_filename_component(QVR_EU_BASE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+		set(QVR_EU_CANDIDATES ${ARGN})
+		list(FILTER QVR_EU_CANDIDATES INCLUDE REGEX "\\.(c|cpp)$")
+		set(QVR_EU_ITEMS "")
+		set(QVR_EU_FILES "")
+		foreach(f ${QVR_EU_CANDIDATES})
+			set(own "")
+			foreach(p COMPILE_OPTIONS COMPILE_DEFINITIONS COMPILE_FLAGS INCLUDE_DIRECTORIES SKIP_PRECOMPILE_HEADERS SKIP_UNITY_BUILD_INCLUSION)
+				get_source_file_property(v "${f}" ${p})
+				if (v)
+					set(own "${p}")
+				endif()
+			endforeach()
+			if (own STREQUAL "")
+				file(RELATIVE_PATH r "${QVR_EU_BASE}" "${f}")
+				string(APPEND QVR_EU_ITEMS "${r}\n")
+				list(APPEND QVR_EU_FILES "${f}")
 			endif()
 		endforeach()
-		if (own STREQUAL "")
-			file(RELATIVE_PATH r "${QVR_EU_BASE}" "${f}")
-			string(APPEND QVR_EU_ITEMS "${r}\n")
-			list(APPEND QVR_EU_FILES "${f}")
+		file(MAKE_DIRECTORY "${QVR_EU_DIR}")
+		file(CONFIGURE OUTPUT "${QVR_EU_DIR}/items.txt" CONTENT "${QVR_EU_ITEMS}" @ONLY)
+		set(QVR_EU_SCRIPT "${QVR_EU_BASE}/Misc/quakevr/engine_unity.py")
+		set(QVR_EU_ARGS "${QVR_UNITY_BATCH}" "${QVR_EU_DIR}/items.txt" "${QVR_EU_DIR}")
+		execute_process(COMMAND "${Python3_EXECUTABLE}" "${QVR_EU_SCRIPT}" ${QVR_EU_ARGS} WORKING_DIRECTORY "${QVR_EU_BASE}"
+			RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+		if (NOT rc EQUAL 0)
+			message(FATAL_ERROR "engine_unity.py failed: ${out}")
 		endif()
-	endforeach()
-	file(MAKE_DIRECTORY "${QVR_EU_DIR}")
-	file(CONFIGURE OUTPUT "${QVR_EU_DIR}/items.txt" CONTENT "${QVR_EU_ITEMS}" @ONLY)
-	set(QVR_EU_SCRIPT "${QVR_EU_BASE}/Misc/quakevr/engine_unity.py")
-	set(QVR_EU_ARGS "${QVR_UNITY_BATCH}" "${QVR_EU_DIR}/items.txt" "${QVR_EU_DIR}")
-	execute_process(COMMAND "${Python3_EXECUTABLE}" "${QVR_EU_SCRIPT}" ${QVR_EU_ARGS} WORKING_DIRECTORY "${QVR_EU_BASE}"
-		RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
-	if (NOT rc EQUAL 0)
-		message(FATAL_ERROR "engine_unity.py failed: ${out}")
-	endif()
-	string(STRIP "${out}" out)
-	message(STATUS "Quake VR: ${out}")
-	file(READ "${QVR_EU_DIR}/groups.txt" QVR_EU_GROUPS_TEXT)
-	file(CONFIGURE OUTPUT "${QVR_EU_DIR}/configured.txt" CONTENT "${QVR_EU_GROUPS_TEXT}" @ONLY)
-	file(STRINGS "${QVR_EU_DIR}/groups.txt" QVR_EU_LINES)
-	foreach(l ${QVR_EU_LINES})
-		string(REPLACE "\t" ";" l "${l}")
-		list(GET l 0 grp)
-		list(GET l 1 it)
-		set_property(SOURCE "${QVR_EU_BASE}/${it}" PROPERTY UNITY_GROUP "${grp}")
-	endforeach()
-	# (the unity files include the sources by paths relative to the repository's root, CMake 4.0 and later: the same
-	# text in every worktree, so ccache shares their compiles)
-	set_target_properties(ironwail PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP UNITY_BUILD_RELOCATABLE ON)
-	# A changed set of groups makes the next build configure again (this file is one of the configuration's inputs).
-	set(QVR_EU_RECONF "${QVR_EU_DIR}/reconfigure.stamp")
-	if (NOT EXISTS "${QVR_EU_RECONF}")
-		file(WRITE "${QVR_EU_RECONF}" "")
-	endif()
-	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_EU_RECONF}" "${QVR_EU_SCRIPT}")
-	add_custom_command(OUTPUT "${QVR_EU_DIR}/groups.stamp"
-		COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DSCRIPT=${QVR_EU_SCRIPT}" "-DBASE=${QVR_EU_BASE}"
-			"-DDIR=${QVR_EU_DIR}" "-DARGS=${QVR_EU_ARGS}" -P "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
-		DEPENDS ${QVR_EU_FILES} "${QVR_EU_SCRIPT}" "${QVR_EU_DIR}/items.txt" "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
-		COMMENT "Quake VR engine unity groups"
-		VERBATIM)
-	add_custom_target(qvr_engine_unity DEPENDS "${QVR_EU_DIR}/groups.stamp")
-	add_dependencies(ironwail qvr_engine_unity)
+		string(STRIP "${out}" out)
+		message(STATUS "Quake VR: ${out}")
+		file(READ "${QVR_EU_DIR}/groups.txt" QVR_EU_GROUPS_TEXT)
+		file(CONFIGURE OUTPUT "${QVR_EU_DIR}/configured.txt" CONTENT "${QVR_EU_GROUPS_TEXT}" @ONLY)
+		file(STRINGS "${QVR_EU_DIR}/groups.txt" QVR_EU_LINES)
+		foreach(l ${QVR_EU_LINES})
+			string(REPLACE "\t" ";" l "${l}")
+			list(GET l 0 grp)
+			list(GET l 1 it)
+			set_property(SOURCE "${QVR_EU_BASE}/${it}" PROPERTY UNITY_GROUP "${grp}")
+		endforeach()
+		# (the unity files include the sources by paths relative to the repository's root, CMake 4.0 and later: the same
+		# text in every worktree, so ccache shares their compiles)
+		set_target_properties(${target} PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP UNITY_BUILD_RELOCATABLE ON)
+		# A changed set of groups makes the next build configure again (this file is one of the configuration's inputs).
+		set(QVR_EU_RECONF "${QVR_EU_DIR}/reconfigure.stamp")
+		if (NOT EXISTS "${QVR_EU_RECONF}")
+			file(WRITE "${QVR_EU_RECONF}" "")
+		endif()
+		set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_EU_RECONF}" "${QVR_EU_SCRIPT}")
+		add_custom_command(OUTPUT "${QVR_EU_DIR}/groups.stamp"
+			COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DSCRIPT=${QVR_EU_SCRIPT}" "-DBASE=${QVR_EU_BASE}"
+				"-DDIR=${QVR_EU_DIR}" "-DARGS=${QVR_EU_ARGS}" -P "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
+			DEPENDS ${QVR_EU_FILES} "${QVR_EU_SCRIPT}" "${QVR_EU_DIR}/items.txt" "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
+			COMMENT "Quake VR engine unity groups"
+			VERBATIM)
+		add_custom_target(qvr_engine_unity${suffix} DEPENDS "${QVR_EU_DIR}/groups.stamp")
+		add_dependencies(${target} qvr_engine_unity${suffix})
+	endfunction()
+	qvr_group_engine(ironwail "" ${QVR_SRC} ${IWAIL_SRC})
+	qvr_group_engine(qvr_client "_client" ${QVR_CLIENT_SRC})
+	qvr_group_engine(qvr_server "_server" ${QVR_SERVER_SRC})
 elseif (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0)
 	message(STATUS "Quake VR: no unity groups for the engine (no Python 3, or CMake older than 3.18): one file a compile")
 endif()

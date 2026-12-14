@@ -432,11 +432,23 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
             if (x == "(")
             {
                 // A literal in the first position is a direct initializer, never a parameter type.
-                if (k > 1 && k + 1 < t.size() && isIdent(last) && last != "alignas" && last != "FUNC_PRINTF" &&
-                    (t[k + 1] == "\"" || t[k + 1] == "'" || t[k + 1] == "true" || t[k + 1] == "false" ||
-                     t[k + 1] == "nullptr" || isDigit(t[k + 1][0])))
+                const auto isDirectInitFirst = [&](za::SizeT p)
+                {
+                    if (p >= t.size())
+                        return false;
+                    const auto v = t[p];
+                    if (v == "\"" || v == "'" || v == "true" || v == "false" || v == "nullptr" || isDigit(v[0]))
+                        return true;
+                    if ((v == "-" || v == "+" || v == ".") && p + 1 < t.size())
+                    {
+                        const auto n = t[p + 1];
+                        return isDigit(n[0]) || (n == "." && p + 2 < t.size() && isDigit(t[p + 2][0]));
+                    }
+                    return false;
+                };
+                if (k > 1 && isIdent(last) && last != "alignas" && last != "FUNC_PRINTF" && isDirectInitFirst(k + 1))
                     names.pushBack(last);
-                else
+                else if (declarator == 0)
                     return {}; // function prototype or macro
                 named = true;
             }
@@ -512,15 +524,50 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
 void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
 {
     const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
+    // A cached player bound still enumerates players. Track direct local
+    // assignments to maxclients (also svs.maxclients in mixed host code)
+    // just within their block. Deliberately avoid arbitrary data flow.
+    struct Bound
+    {
+        za::StringView name;
+        int            scope;
+    };
+    za::Vector<Bound> bounds;
+    int               scope = 0;
     for (za::SizeT i = 0; i < toks.size(); ++i)
     {
-        const auto t = at(i);
-        if (t == "cl" || t == "cl_entities" || t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" ||
-            t == "cl_visedicts" || t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "("))
+        const auto t            = at(i);
+        const bool memberAccess = i > 0 && (at(i - 1) == "." || at(i - 1) == "->");
+        if (!memberAccess &&
+            (t == "cl" || t == "cl_entities" || t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" ||
+             t == "cl_visedicts" || t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
             ++result.accesses[za::String{t}];
         if ((t == "seat" && at(i + 1) == "::" && at(i + 2) == "current") ||
             (t == "Dispatch" && at(i + 1) == "::" && at(i + 2) == "view"))
             ++result.accesses[fmt("{}::{}", t, at(i + 2))];
+        if (t == "{")
+            ++scope;
+        if (t == "}")
+        {
+            --scope;
+            while (!bounds.empty() && bounds.back().scope > scope)
+                bounds.popBack();
+        }
+        if (scope > 0 && !memberAccess && isIdent(t) && at(i + 1) == "=" && at(i + 2) != "=")
+        {
+            const bool limit = (at(i + 3) == "." || at(i + 3) == "->") && at(i + 4) == "maxclients" && at(i + 5) == ";";
+            // Reassignment in the same scope replaces the previous bound.
+            bool replaced = false;
+            for (auto& b : bounds)
+                if (b.name == t && b.scope == scope)
+                {
+                    if (!limit)
+                        b.name = {};
+                    replaced = true;
+                }
+            if (limit && !replaced)
+                bounds.pushBack(Bound{t, scope});
+        }
         if ((t != "for" && t != "while") || at(i + 1) != "(")
             continue;
         int       depth   = 1;
@@ -530,8 +577,12 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
         {
             const auto part = at(j);
             depth += (part == "(") - (part == ")");
+            if (j > 0 && at(j - 1) != "." && at(j - 1) != "->")
+                for (const auto& b : bounds)
+                    players |= b.name == part;
             players |= part == "cl_visedicts" || part == "cl_numvisedicts" ||
-                       (part == "maxclients" && j >= 2 && at(j - 1) == "." && at(j - 2) != "svs" && at(j - 2) != "sv") ||
+                       (part == "maxclients" && j >= 2 && (at(j - 1) == "." || at(j - 1) == "->") &&
+                        at(j - 2) != "svs" && at(j - 2) != "sv") ||
                        (part == "num_entities" && j >= 2 && at(j - 2) == "cl");
         }
         if (players)
@@ -650,14 +701,51 @@ Scan scan(const fs::path& path, bool seats = false)
                     pos += 2;
                 if (pos + 3 < dt.size() && dt[pos] == "seat" && dt[pos + 1] == "::" && dt[pos + 3] == "<")
                 {
-                    using Storage   = FileScopeDecl::Storage;
-                    const auto type = dt[pos + 2];
-                    if (type == "PerSeat")
-                        d.storage = Storage::PerSeat;
-                    if (type == "SharedWorld")
-                        d.storage = Storage::SharedWorld;
-                    if (type == "DebugOnly")
-                        d.storage = Storage::DebugOnly;
+                    // Skip the balanced template argument list and reject pointers/references to wrappers.
+                    int       tdepth = 0;
+                    za::SizeT after  = pos + 3;
+                    for (; after < dt.size(); ++after)
+                    {
+                        if (dt[after] == "<")
+                            ++tdepth;
+                        else if (dt[after] == ">")
+                        {
+                            --tdepth;
+                            if (tdepth == 0)
+                            {
+                                ++after;
+                                break;
+                            }
+                        }
+                    }
+                    bool indirect = (tdepth != 0);
+                    int  ddepth   = 0;
+                    bool inInit   = false;
+                    for (za::SizeT k = after; k < dt.size() && !indirect; ++k)
+                    {
+                        const auto x = dt[k];
+                        if (ddepth == 0 && (x == "=" || x == "{"))
+                            inInit = true;
+                        else if (ddepth == 0 && x == ",")
+                            inInit = false;
+                        else if (ddepth == 0 && !inInit && (x == "*" || x == "&" || x == "&&"))
+                            indirect = true;
+                        if (x == "(" || x == "[" || x == "{")
+                            ++ddepth;
+                        else if (x == ")" || x == "]" || x == "}")
+                            ddepth = ddepth > 0 ? ddepth - 1 : 0;
+                    }
+                    if (!indirect)
+                    {
+                        using Storage   = FileScopeDecl::Storage;
+                        const auto type = dt[pos + 2];
+                        if (type == "PerSeat")
+                            d.storage = Storage::PerSeat;
+                        if (type == "SharedWorld")
+                            d.storage = Storage::SharedWorld;
+                        if (type == "DebugOnly")
+                            d.storage = Storage::DebugOnly;
+                    }
                 }
                 for (const auto n : mutableNames(d.toks))
                 {

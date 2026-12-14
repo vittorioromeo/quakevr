@@ -123,12 +123,15 @@ constexpr float gunCore = 0.35f;
         return false;
     }
     // An armed humanoid's held weapon (its gun shape on its hand: vr_box3d_gunbody.cpp, knocked down or dead and still
-    // holding it) meets its torso, head, legs and upper arms (gunMeets), as a loose piece below, never deep in them already.
+    // holding it) meets its torso, head, legs and upper arms (gunMeets), as a loose piece below.
+    // In a player's grasp a moving limb can carry a refitted box well inside the chest
+    // in one step. Keep that pair so the solver can separate it even from a deep overlap.
     const bool gunA = (b3Shape_GetFilter(a).categoryBits & catGun) != 0,
                gunB = (b3Shape_GetFilter(b).categoryBits & catGun) != 0;
     if (gunA || gunB)
     {
-        return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) && shapeGap(a, b, gunCore) > selfApart;
+        return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) &&
+               (r.manhandled || shapeGap(a, b, gunCore) > selfApart);
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -232,7 +235,8 @@ constexpr float gunCore = 0.35f;
     }
     // Only a long gun has room to shoulder its stock. On a compact gun the rear
     // half is the grip, so yielding there lets the palm fold into the pelvis.
-    if (gun && r.active.on && r.active.aim.on)
+    // Do not give up the entire rear half while the body swings from a hand.
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on)
     {
         const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
@@ -258,8 +262,8 @@ constexpr float gunCore = 0.35f;
     }
     // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
     // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
-    return !r.knocked ||
-           ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) && shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart);
+    return !r.knocked || ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
+                          ((gun && r.manhandled) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
 }
 } // namespace
 

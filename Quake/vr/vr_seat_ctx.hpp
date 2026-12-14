@@ -85,7 +85,9 @@ void forEachLocalSeat(Fn&& fn)
             continue;
         auto&      owner  = at(i);
         const bool active = &owner == &current();
-        if (!active && !owner.refdefSet)
+        // Before the first view switch a split seat can still see the previous
+        // player's r_refdef. Use this player's own eye estimate on either side.
+        if (!owner.refdefSet && (!active || inPlay() > 1))
         {
             const auto& org = net->entities[net->cstate.viewentity].origin;
             fn(SeatCtx{owner, *net, {org[0], org[1], org[2] + net->cstate.viewheight}});

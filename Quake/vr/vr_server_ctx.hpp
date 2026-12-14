@@ -12,13 +12,15 @@ extern "C" void VR_BroadcastClear();
 extern "C" void VR_BroadcastWritten(sizebuf_s*);
 namespace qc
 {
+void VR_WallTorch_Think();
 void VR_Debris_Frame();
-}
+} // namespace qc
 
 namespace qvr
 {
 class ServerCtx final
 {
+    friend void ::qc::VR_WallTorch_Think();
     friend void ::qc::VR_Debris_Frame();
     friend void ::VR_BroadcastClear();
     friend void ::VR_BroadcastWritten(sizebuf_s*);

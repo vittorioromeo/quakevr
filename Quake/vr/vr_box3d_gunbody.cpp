@@ -6,6 +6,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_progs.hpp"
 // vr_box3d_gunbody.cpp -- Gun Collides With Owner (vr_knockdown_gun_collide; his note 2026-12-01: "a knocked down enemy
@@ -526,12 +527,14 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
 // falling torso and legs, and the drawn hand turning off its part remade the shape nearly every step, each new shape's
 // contacts without their last push (agrunt 258: a shotgun 1.7 units into them as it fell, a rocket launcher 2.1). The
 // weight alone left the shotgun at 1.6, the weld alone both; welded from the first push only, the rocket launcher
-// 2-3. While aiming keep its light wrist drive even if the front of the gun touches its owner.
+// 2-3. A downed aiming arm keeps its light wrist drive.
+// A body swung by a player needs the temporary mass until its weapon comes clear again.
 void easeSelfMass(RagdollBodies& r, int side, float dt)
 {
     const za::SizeT i      = static_cast<za::SizeT>(side);
     const float     weight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
-    const bool pushed = !(r.active.on && r.active.aim.on) && r.gunDensity[i] > 0.f && weight > 0.f && gunSelfPushed(r, side);
+    const bool pushed = (r.manhandled || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f && weight > 0.f &&
+                        gunSelfPushed(r, side);
     r.gunUntouched[i] = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
     const float goal  = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
     const float most  = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
@@ -1202,7 +1205,12 @@ namespace
 {
 // How deep (units) a box (world: its middle and turn; half sizes, units) lies in ragdoll `r`'s torso and leg parts'
 // shapes (its gun shapes not): the deepest of 5 x 5 x 5 points through it; `part` the part it is deepest in (-1 none).
-[[nodiscard]] float boxDepth(const RagdollBodies& r, const glm::vec3& mid, const glm::quat& turn, const glm::vec3& half, int& part)
+[[nodiscard]] float boxDepth(const RagdollBodies& r,
+                             const glm::vec3&     mid,
+                             const glm::quat&     turn,
+                             const glm::vec3&     half,
+                             int&                 part,
+                             bool                 head = false)
 {
     float deepest = 0.f;
     part          = -1;
@@ -1211,7 +1219,8 @@ namespace
         const int region = partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose
                                ? VR_REGION_NONE
                                : ragdoll::boneRegion(r.rig->bones[b]);
-        if ((region != VR_REGION_BODY && region != VR_REGION_LEG) || !ZA_STRNCMP(r.rig->bones[b].name, "clavicle", 8))
+        if ((region != VR_REGION_BODY && region != VR_REGION_LEG && !(head && region == VR_REGION_HEAD)) ||
+            !ZA_STRNCMP(r.rig->bones[b].name, "clavicle", 8))
         {
             continue;
         }
@@ -1344,6 +1353,15 @@ float weaponGap(int num, const glm::vec3& at)
     const glm::vec3 lo{wm->mins[0], wm->mins[1], wm->mins[2]}, hi{wm->maxs[0], wm->maxs[1], wm->maxs[2]};
     const glm::vec3 local = glm::inverse(turn) * (at - origin) - (lo + hi) * 0.5f;
     return glm::length(glm::max(glm::abs(local) - (hi - lo) * 0.5f, glm::vec3{0.f}));
+}
+
+bool ragdollPanicDue(int num)
+{
+    RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->manhandled || qcvm->time < r->nextPanic)
+        return false;
+    r->nextPanic = qcvm->time + 3.4 + 0.15 * static_cast<double>((num + static_cast<int>(qcvm->time)) % 9);
+    return true;
 }
 
 edict_t* ragdollHolder(int num)
@@ -1505,6 +1523,22 @@ float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)
         deepest              = za::max(deepest, d);
         if (vr_knockdown_debug.value >= 3.f)
         {
+            // Sample the hand fitted to this step's skeleton. Its network entity can be one
+            // step behind it, and measuring the collision shape alone misses a slipping grip.
+            if (drift >= 0.f)
+            {
+                const auto  centre      = world->toU(b3Body_GetWorldPoint(body, fit.p));
+                const auto  rot         = glm::normalize(fromB3(b3Body_GetRotation(body)) * fromB3(fit.q));
+                int         deepestPart = -1;
+                const float posed       = boxDepth(*r, centre, rot, r->gunHalf[i] * world->m2u, deepestPart, true);
+                Con_Printf("gun pose: %d side %d depth %.3f in %s, collision %.3f drift %.3f\n",
+                           num,
+                           side,
+                           posed,
+                           deepestPart < 0 ? "-" : r->rig->bones[deepestPart].name,
+                           d,
+                           drift);
+            }
             Con_Printf("gunbody: %d's gun shape %d %.2f units in its %s (its entity %.2f; off the drawn hand's %.2f)\n",
                        num,
                        side,

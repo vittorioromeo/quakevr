@@ -5,6 +5,8 @@ headset's hands: a humanoid taken by any limb becomes an active ragdoll held the
 Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster spawned 36 units ahead (vr_test_spawn), the mock hands put on it and
 gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -z forward).
 
+  pose     sample the fitted weapon, gaze, voice and panic fire through two sustained lifts.
+  wake     taking an unaware monster by a limb with notarget on, both AI modes.
   fight    pull an armed grunt over by its leg, with held fire on and off.
   liftgun  lift a grunt by its leg and yank its gun, then lift by the arm, let it shoot and knock the gun loose.
   dog      the dog takes a light one-handed pull by a paw, rear leg, chest and head, and gets up.
@@ -111,7 +113,7 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "pose", "wake", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
                          "zombieheld", "minithigh", "kindlook", "fiend", "liftgun", "dog"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
@@ -134,7 +136,7 @@ TALLY = qvrtest.Tally("raggrab")
 verdict = TALLY.check
 FILTER = ("foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|ragfire:|MARK|rror|CRASH|"
           "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:|drive:|active death|"
-          "yanked out of its hand|body shield|struggle:|disarmed")
+          "yanked out of its hand|body shield|struggle:|disarmed|gun pose:|held reaction:|notarget OFF")
 
 NEAR = -1.15
 ARM = (0.2, 0.82, -1.2)     # its left arm (on your right), at its elbow
@@ -203,6 +205,45 @@ def case_fight():
         shots = held.count("fired as a ragdoll (held)")
         verdict("limb grab:" in held and "fell at" in held and "limb grab over" in flat and
                 not bad(flat) and bool(shots) == bool(enabled), f"held fire {enabled}: {shots} shots during leg hold")
+
+
+def case_pose():
+    # The server entity trails the hand by one step. Measure 125 points through the
+    # weapon in the current fitted pose against its own chest, legs and head.
+    panics = 0
+    for name, grip in (("leg", SHIN), ("arm", (0.39, 0.92, -1.16))):
+        path = motion("raggrab_pose_" + name, [at(0, "main", grip), at(0, "off", REST),
+                      (0.3, "cmd +grabmain"), at(0.8, "main", grip), at(1.15, "main", add(grip, (0, 0.63, 0)))])
+        flat = run("pose_" + name, "sv_random_seed 7;vr_scenario ragclear;wait70;developer 1;vr_foegrab_debug 1;"
+                   "vr_agrunt_debug 2;vr_knockdown_debug 3;vr_struggle_debug 1;vr_foegrab_leniency 8;"
+                   f"vr_agrunt_fall_keep_impact 100;vr_mock_play {path};wait32;" +
+                   "vr_ragdoll_list 1;wait6;" * 40 + "-grabmain;wait10;toggleconsole;quit")
+        held = flat.split("limb grab over", 1)[0]
+        _, ent = taken(held)
+        depth = [float(v) for v in re.findall(rf"gun pose: {ent} side 0 depth ([\d.]+)", held)]
+        looks = [float(v) for v in re.findall(rf"held reaction: {ent} enemy 1 voices \d+ look ([\d.]+)", held)]
+        voices = len(re.findall(rf"struggle: {ent} voice ", held))
+        panic = held.count("held panic shot")
+        panics += panic
+        verdict(not bad(flat) and len(depth) >= 32 and max(depth) < 2.0 and sum(depth)/len(depth) < 0.5,
+                f"{name} lift: {len(depth)} poses, deepest {max(depth, default=-1):.2f} u")
+        verdict(len(looks) >= 32 and max(looks) > 0.8 and 1 <= voices <= 3 and panic <= 1,
+                f"{name} lift: look {max(looks, default=-1):.2f}, cries {voices}, panic shots {panic}")
+    verdict(panics > 0, f"{panics} off-angle shots across the two lifts")
+
+
+def case_wake():
+    for enhanced in (0, 1):
+        path = motion("raggrab_wake", [at(0, "main", SHIN), at(0, "off", REST), (0.3, "cmd +grabmain"),
+                      at(0.8, "main", SHIN), at(1.15, "main", add(SHIN, (0, 0.63, 0)))])
+        flat = run(f"wake{enhanced}", f"vr_ai_enhanced {enhanced};" + pre() +
+                   f";vr_mock_play {path};wait60;vr_ragdoll_list;wait90;vr_ragdoll_list;"
+                   "-grabmain;wait10;notarget;wait10;toggleconsole;quit")
+        _, ent = taken(flat)
+        wakes = flat.count(f"foegrab: waking {ent} on contact with player 1")
+        reactions = flat.count(f"held reaction: {ent} enemy 1 ")
+        verdict(not bad(flat) and wakes == 1 and reactions == 2 and "notarget OFF" in flat,
+                f"AI {enhanced}: {wakes} wakeups, {reactions}/2 samples targeting holder, notarget retained {'notarget OFF' in flat}")
 
 
 def case_liftgun():
@@ -971,7 +1012,7 @@ def case_shoveoff():
 
 
 for c in CASES:
-    {"fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
+    {"pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
      "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
      "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
      "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),

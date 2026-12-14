@@ -1,0 +1,40 @@
+"""Compile positive and negative probes with the actual per-file definitions.
+Run python Misc/quakevr/compile_db.py first (Windows clang-cl, no unity/PCH).
+"""
+import json
+from pathlib import Path
+import subprocess
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    db = json.loads((ROOT / "compile_commands.json").read_text(encoding="utf-8"))
+
+    def check(unit, text, expect=""):
+        entry = next(row for row in db if Path(row["file"]) == ROOT / "Quake" / unit)
+        flags, sep, _ = entry["command"].partition(" /Fo")
+        if not sep or "clang-cl" not in flags.lower():
+            raise SystemExit("Expected clang-cl flags from Misc/quakevr/compile_db.py")
+        result = subprocess.run(flags + " -fsyntax-only /TP -", cwd=entry["directory"], input=text,
+                                capture_output=True, encoding="utf-8", errors="replace")
+        if (expect and (not result.returncode or expect not in result.stderr)) or (not expect and result.returncode):
+            raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
+        print(f"PASS {unit}: {expect or 'control compiled'}")
+
+    client = "vr/vr_lighter.cpp"
+    trace = '#include "vr_trace_client.hpp"\n'
+    check(client, trace + "auto hullQuery = &SV_HullPointContents;")
+    check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
+    check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
+    check(client, '#include "vr_engine_server.hpp"', "Server engine functions are unavailable")
+    check("vr/vr_server.cpp", '#include "vr_trace_client.hpp"', "Client-only header")
+    probes = '#include "game_rt.h"\n#include "vr_view_probes.hpp"'
+    check("game/vr_carry.cpp", probes, "View probes are only available")
+    check("game/vr_propguns_test.cpp", probes)
+    check("game/vr_propguns_test.cpp", "#define QVR_NO_TESTS\n" + probes + "\nauto fn = &qvr::viewprobes::ownGunLook;", "viewprobes")
+
+
+if __name__ == "__main__":
+    main()

@@ -3504,6 +3504,11 @@ void parseHaptic()
     const float frequency = MSG_ReadFloat();
     const float amplitude = MSG_ReadFloat();
 
+    queueHaptic(hand, delay, duration, frequency, amplitude);
+}
+
+void queueHaptic(int hand, float delay, float duration, float frequency, float amplitude)
+{
     // At most 10 s ahead (a NaN or a huge delay would never come due: kept for ever), at most 64 waiting.
     if ((hand == HAND_OFF || hand == HAND_MAIN) && pendingHapticsNow().size() < 64)
     {

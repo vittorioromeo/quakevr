@@ -49,6 +49,7 @@
 #include "vr_lighter_pose.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_flatswap.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
@@ -110,7 +111,7 @@ struct GrenadeState
     // Attack brings the opposite hand to the fuse. The server confirms contact
     // through the normal lit bit before this can become a charged prop throw.
     int       fuseHand{-1}, fuseEntity{};
-    double    fuseUntil{};
+    double    fuseUntil{}, fuseContact{-1.0};
     float     fuseReach{};
     glm::vec3 fuseOffset{};
     bool      fireThrow{};
@@ -249,7 +250,7 @@ void flatgrenadeReport_f()
 void fuseAction(int stat, float dt, int buttons, bool key)
 {
     auto&      g        = gs();
-    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen();
+    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen() && !flatswap::busy();
     const bool throwing = ((stat >> 4) & 3) != 0;
     if (enabled && !key && !throwing && !g.throwKeyDown && g.fuseHand < 0 && heldHand() < 0 && (buttons & ~g.buttonsWas))
     {
@@ -258,24 +259,43 @@ void fuseAction(int stat, float dt, int buttons, bool key)
             if (!(buttons & ~g.buttonsWas & flatplay::attackButtons(h)))
                 continue;
             const int id = fuseIn(h);
-            if (!id || (!(cl_entities[id].qvr_fuse & 128) && !lighter::held(1 - h)))
+            if (!id)
                 continue;
-            g.fuseHand   = h;
-            g.fuseEntity = id;
-            g.fuseOffset = glm::vec3{0.f};
-            g.fuseUntil  = vr_gametime + 0.8;
+            const bool alreadyLit = (cl_entities[id].qvr_fuse & 128) != 0;
+            if (!alreadyLit)
+            {
+                if (!lighter::held(1 - h) || lighter::flatChanging())
+                    continue;
+                lighter::flatStrike();
+            }
+            g.fuseHand    = h;
+            g.fuseEntity  = id;
+            g.fuseOffset  = glm::vec3{0.f};
+            g.fuseContact = -1.0;
+            g.fuseUntil   = alreadyLit ? 0.0 : vr_gametime + 0.8;
             break;
         }
     }
     const int h = g.fuseHand;
     if (h < 0)
         return;
-    const bool held  = enabled && fuseIn(h) == g.fuseEntity;
-    const bool lit   = held && (cl_entities[g.fuseEntity].qvr_fuse & 128);
-    const bool reach = held && !lit && !key && !throwing && lighter::held(1 - h) && !lighter::flatChanging() &&
-                       vr_gametime < g.fuseUntil;
+    const bool held = enabled && fuseIn(h) == g.fuseEntity;
+    const bool lit  = held && (cl_entities[g.fuseEntity].qvr_fuse & 128);
+    // Time the contact from the first fully extended pose. The server may
+    // acknowledge ignition during the approach, before the hands meet.
+    constexpr double dwell      = 0.5;
+    const bool       presenting = g.fuseUntil > 0.0 && held && !key && !throwing && lighter::held(1 - h) &&
+                                  !lighter::flatChanging();
+    const bool       waiting    = g.fuseContact < 0.0 ? vr_gametime < g.fuseUntil : vr_gametime - g.fuseContact < dwell;
+    const bool       reach      = presenting && (waiting || (!lit && vr_gametime < g.fuseUntil));
+    if (!reach && g.fuseUntil > 0.0)
+    {
+        if (vr_flat_grenade_debug.value && g.fuseContact >= 0.0)
+            Con_Printf("flatthrow: fuse contact %.4f s\n", vr_gametime - g.fuseContact);
+        g.fuseUntil = 0.0;
+    }
     step(g.fuseReach, reach, 0.18f, 0.14f, dt);
-    g.fireThrow = lit && (buttons & flatplay::attackButtons(h));
+    g.fireThrow = !reach && lit && (buttons & flatplay::attackButtons(h));
     if (!reach && !g.fireThrow && g.fuseReach <= 0.f)
         g.fuseHand = -1;
 }
@@ -886,6 +906,8 @@ void apply(hands::State& s)
                                            (tip - geom::vec(e.origin));
                 const auto placed = s.pos[hand] + held::axesFromAngles(&s.rot[hand].x, true) * (local + prop * modelTip);
                 g.fuseOffset = placed - lighterpose::flameInHand(s, h);
+                if (g.fuseReach >= 1.f && g.fuseContact < 0.0 && g.fuseUntil > 0.0)
+                    g.fuseContact = vr_gametime;
             }
         }
         const auto sh = flatplay::shoulderOf(s, h);

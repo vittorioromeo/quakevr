@@ -204,7 +204,7 @@ int listGrenades(Choice* out, int max, int gren)
 int listHolsters(int hand, Choice* out, int max)
 {
     const flatholster::HolsterSlot held   = flatholster::handSlot(hand);
-    const bool                     light  = flatplay::active() && lighter::held(hand);
+    const bool                     light  = flatplay::active() && lighter::busy(hand);
     const bool                     weapon = held.name[0] != 0 && !held.carried && !light;
     // (grenhold: a hand grenade in the hand isn't a carried prop: EMPTY HAND puts it back in the pouch, a holster's weapon
     // comes into the hand after it, BACK POUCH swaps its kind; armed, lit all the same: the server's refusal says why.)
@@ -274,7 +274,7 @@ void pickHolster(int hand, const Choice& c)
     {
         return;
     }
-    if (flatplay::active() && lighter::held(hand))
+    if (flatplay::active() && lighter::busy(hand))
     {
         if (c.key == -1 || c.key == keyDrop)
         {

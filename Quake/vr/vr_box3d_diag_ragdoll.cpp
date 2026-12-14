@@ -242,6 +242,12 @@ void ragdollList_f()
         if (Cmd_Argc() > 1)
         {
             describeGuns(r);
+            if (r.knocked && hasGuns(r))
+            {
+                int   guns;
+                float drawn, drift;
+                (void)qvr::box3d::ragdollGunDepth(r.num, guns, drawn, drift);
+            }
             for (int b = 0; b < r.count; b++)
             {
                 if (partCut(r, b))
@@ -302,6 +308,17 @@ void ragdollList_f()
             }
             else if (g.num == r.num)
             {
+                if (r.knocked && r.active.on)
+                {
+                    const auto& gstate = r.active.struggle;
+                    Con_Printf("  held reaction: %d enemy %d voices %d look %.2f yaw %.2f pitch %.2f\n",
+                               r.num,
+                               EDICT_NUM(r.num)->v.enemy ? NUM_FOR_EDICT(PROG_TO_EDICT(EDICT_NUM(r.num)->v.enemy)) : 0,
+                               gstate.voices,
+                               gstate.lookWeight,
+                               gstate.lookYaw,
+                               gstate.lookPitch);
+                }
                 Con_Printf("  held by client %d's %s hand: part %d (%s), %.1f units from the hand\n",
                            g.player,
                            g.hand ? "main" : "off",

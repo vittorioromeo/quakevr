@@ -776,12 +776,13 @@ void bodyTargets(State& s, const Parts& p, const StruggleInput& in, za::U32 held
 // lets its strengths go (stop).
 void lookAtHolder(State& s, const Parts& p, const StruggleInput& in, float since, float dt)
 {
-    Struggle&  g    = s.struggle;
-    const int  head = headPart(p);
-    const bool can  = head >= 0 && jointOk(s, p, head);
-    const float want = can ? za::clamp(vr_struggle_look.value, 0.f, 1.f) * (1.f - g.heldHead) * smooth01(g.effort / 0.25f)
+    Struggle&   g    = s.struggle;
+    const int   head = headPart(p);
+    const bool  can  = head >= 0 && jointOk(s, p, head);
+    const float want = can ? za::clamp(vr_struggle_look.value, 0.f, 1.f) * (1.f - g.heldHead) *
+                                 (g.on ? smooth01(g.effort / 0.25f) : 1.f)
                            : 0.f;
-    ease(g.lookWeight, want, dt, 0.25f);
+    ease(g.lookWeight, want, dt, 0.16f);
     if (!can || g.lookWeight < 0.01f)
     {
         return;
@@ -1088,6 +1089,26 @@ za::U32 struggleSlack(const ragdoll::Rig& rig, int count, za::U32 held, za::U32&
     return out;
 }
 
+// Run after the aim and balance targets so neither overwrites the held creature's gaze.
+void holderLook(State& s, const Parts& p, const Context& c)
+{
+    if (!c.struggle || !c.struggle->react || !p.rig)
+        return;
+    const auto& in   = *c.struggle;
+    const int   head = headPart(p);
+    for (int h = 0; h < in.holds; ++h)
+    {
+        if (in.hold[static_cast<za::SizeT>(h)].part == head)
+        {
+            s.struggle.lookWeight = 0.f;
+            return;
+        }
+    }
+    if (!s.struggle.on)
+        s.struggle.heldHead = 0.f;
+    lookAtHolder(s, p, in, static_cast<float>(c.now - s.begun), c.dt);
+}
+
 void beginStruggle(State& s, const Parts& p, const Context& c)
 {
     if (!p.rig)
@@ -1098,8 +1119,13 @@ void beginStruggle(State& s, const Parts& p, const Context& c)
     // (A struggle again on the same drive: its fatigue carried on, recovered meanwhile.)
     const float tireTime = za::max(vr_struggle_fatigue.value, 1.f);
     const float tired = g.endedAt >= 0.0 ? g.fatigue * za::exp(-static_cast<float>(c.now - g.endedAt) / tireTime) : 0.f;
-    g                 = Struggle{};
-    g.on              = true;
+    const double nextVoice = g.nextVoice, voicedAt = g.voicedAt;
+    const int    voices = g.voices, lastVoice = g.lastVoice;
+    g           = Struggle{};
+    g.voicedAt  = voicedAt;
+    g.voices    = voices;
+    g.lastVoice = lastVoice;
+    g.on        = true;
     if (s.mode != Mode::Swimming) // (lifted: in place of the flail, a swim's)
     {
         setMode(s, Mode::Struggle);
@@ -1118,7 +1144,7 @@ void beginStruggle(State& s, const Parts& p, const Context& c)
     g.phase[3]  = g.phase[2] + pi;
     g.favourite = roll(g.seed, 7u) < 0.5f * var + (1.f - var) ? 1 : 0; // (the right arm, unless its roll says the left)
     g.nextBurst = c.now + 0.5 + 1.5 * static_cast<double>(roll(g.seed, 8u));
-    g.nextVoice = c.now + 0.15 + 0.35 * static_cast<double>(roll(g.seed, 9u)); // (a cry as it is taken)
+    g.nextVoice = za::max(nextVoice, c.now + 0.65 + 0.45 * static_cast<double>(roll(g.seed, 9u))); // (a cry as it is taken)
     // Whatever led it gives way: a fall (landed), the clip (its joints hold their own turns), its muscles' lift.
     s.fall.on    = false;
     s.clip.first = -1;
@@ -1235,7 +1261,6 @@ bool struggleFrame(State& s, const Parts& p, const Context& c, float t)
     armGoals(s, p, *in, g.armsNow, heldLimbsBits);
     legGoals(s, p, g.legsNow, heldLimbsBits);
     bodyTargets(s, p, *in, heldLimbsBits, static_cast<float>(c.now - g.from));
-    lookAtHolder(s, p, *in, static_cast<float>(c.now - g.from), c.dt);
     rollOver(s, p, c);
     crunchPull(s, p, c, heldLimbsBits);
     stayUp(s, p, c);

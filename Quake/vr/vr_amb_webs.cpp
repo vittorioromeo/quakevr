@@ -61,6 +61,7 @@
 #include "vr_seat.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
+#include "vr_visible_movers.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 
 #include <stddef.h>
@@ -339,8 +340,7 @@ struct State
     int                        alightVerts{0};      // vertices in `verts` with fire > -999
     float                      viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
     int                        viewKeyFrame{-1};
-    za::Vector<glm::vec3>      lastPos; // each entity's origin the last frame it was seen
-    za::Vector<int>            lastFrame;
+    VisibleMovers              movers;
     seat::PerSeat<LocalSweeps> local;
     PlayerMotion               remote[MAX_SCOREBOARD + 1]{};
     double                     nextFlames{0.0};
@@ -392,8 +392,7 @@ void clientReset()
     {
         r = Recent{};
     }
-    st.lastPos.clear();
-    st.lastFrame.clear();
+    st.movers.clear();
     st.local = {};
     for (PlayerMotion& p : st.remote)
     {
@@ -784,7 +783,14 @@ void anchorGaps(qmodel_t* map, const Web& w, float& top, float& any)
 }
 
 // The corner at `v` with the faces meeting there: a web of each kind it can take (the first that fits), or none.
-bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count, const za::U32 seed, const float size, Web& out)
+bool webAt(qmodel_t*        map,
+           const glm::vec3& v,
+           const Face*      faces,
+           const int        count,
+           const za::U32    seed,
+           const float      size,
+           Web&             out,
+           bool             serverProbe = false)
 {
     const Face* ceiling = nullptr;
     for (int i = 0; i < count; ++i)
@@ -805,7 +811,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     const float     u3 = hash01(seed ^ 0x2468aceu);
 
     // A corner: a ceiling and two walls, concave (short traces from just inside it hit all three)
-    if (vr_amb_webs_corners.value != 0.f)
+    if (serverProbe || vr_amb_webs_corners.value != 0.f)
     {
         for (int a = 0; a < count; ++a)
         {
@@ -869,7 +875,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     }
 
     // A door frame's top corner: a ceiling (the lintel), a jamb, and the wall's face turning away (convex)
-    if (vr_amb_webs_doors.value != 0.f)
+    if (serverProbe || vr_amb_webs_doors.value != 0.f)
     {
         for (int j = 0; j < count; ++j)
         {
@@ -913,7 +919,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     }
 
     // Between close beams (or a narrow gap under a ceiling): a wall here, another facing it 12..64 units across
-    if (vr_amb_webs_beams.value != 0.f)
+    if (serverProbe || vr_amb_webs_beams.value != 0.f)
     {
         for (int a = 0; a < count; ++a)
         {
@@ -1917,11 +1923,6 @@ void sweep(const Mover& mv, const bool gentle = false)
     }
 }
 
-[[nodiscard]] bool bodyModel(const qmodel_t* m)
-{
-    return m && m->type == mod_alias;
-}
-
 // ---- blades (webcut) ------------------------------------------------------------------------------------------------
 
 // Segment [a, b] clipped to web w's outline (its plane's triangle or quad); false if none of it is inside.
@@ -2262,7 +2263,7 @@ void burnHot(const za::Span<const hot::Source> hots, const bool tick)
 
 // Every seat gets one pass with its own rig. Remote players in two seats' PVS
 // share history by entity number. Never bridge a missing update or a teleport.
-void playerTears(const SeatCtx& ctx)
+void seatTears(const SeatCtx& ctx)
 {
     LocalSweeps& local = st.local.get(ctx);
     if (local.seen == host_framecount || vr_amb_webs_tear.value == 0.f)
@@ -2272,6 +2273,29 @@ void playerTears(const SeatCtx& ctx)
     local.seen = host_framecount;
     bladesFrame(local);
     const float far = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
+    st.movers.visit(ctx,
+                    far,
+                    [](const qmodel_t& model, const glm::vec3& from, const glm::vec3& p, float dist2, float dt)
+    {
+        if (dist2 < 0.25f * 0.25f)
+        {
+            return;
+        }
+        const glm::vec3 mins{model.mins[0], model.mins[1], model.mins[2]};
+        const glm::vec3 maxs{model.maxs[0], model.maxs[1], model.maxs[2]};
+        const float     halfW = za::clamp(za::max(maxs.x - mins.x, maxs.y - mins.y) * 0.5f, 3.f, 32.f);
+        const float     midZ  = (mins.z + maxs.z) * 0.5f;
+        const float     halfH = za::max((maxs.z - mins.z) * 0.5f - halfW, 0.f);
+        const bool      slow  = dist2 < (FAST_MOVER * dt) * (FAST_MOVER * dt);
+        for (const float dz : {midZ - halfH, midZ + halfH})
+        {
+            sweep(Mover{from + glm::vec3{0.f, 0.f, dz}, p + glm::vec3{0.f, 0.f, dz}, halfW}, slow);
+            if (halfH <= 0.f)
+            {
+                break;
+            }
+        }
+    });
     forEachVisiblePlayer(ctx,
                          [&](const PlayerSample& p)
     {
@@ -2316,7 +2340,7 @@ void playerTears(const SeatCtx& ctx)
     });
 }
 
-// One shared step for spring return, non-player movers and flames.
+// One shared step for spring return and flames.
 void tearsAndBurns(const SeatCtx& ctx)
 {
     // (a push let go: the web springs back)
@@ -2330,54 +2354,7 @@ void tearsAndBurns(const SeatCtx& ctx)
     }
     if (vr_amb_webs_tear.value != 0.f)
     {
-        playerTears(ctx);
-        const glm::vec3& view = ctx.eye();
-
-        // What you see moving
-        const float far = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
-        if (st.lastPos.size() < static_cast<za::SizeT>(cl_max_edicts))
-        {
-            st.lastPos.resize(static_cast<za::SizeT>(cl_max_edicts), glm::vec3{0.f});
-            st.lastFrame.resize(static_cast<za::SizeT>(cl_max_edicts), -10);
-        }
-        for (int i = 0; i < cl_numvisedicts; ++i)
-        {
-            const entity_t* e = cl_visedicts[i];
-            if (!e || !bodyModel(e->model) || e < cl_entities || e >= cl_entities + cl_max_edicts)
-            {
-                continue;
-            }
-            const int num = static_cast<int>(e - cl_entities);
-            if ((num >= 1 && num <= ctx.client().maxclients) || num == ctx.viewEntity())
-            {
-                continue; // players were already sampled, including avatars
-            }
-            const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
-            const za::SizeT k     = static_cast<za::SizeT>(num);
-            const bool      known = st.lastFrame[k] == host_framecount - 1;
-            const glm::vec3 from  = st.lastPos[k];
-            st.lastPos[k]         = p;
-            st.lastFrame[k]       = host_framecount;
-            if (!known || glm::length(p - from) < 0.25f || glm::length(p - from) > 300.f || glm::length(p - view) > far)
-            {
-                continue;
-            }
-            const glm::vec3 mins{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
-            const glm::vec3 maxs{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-            const float     halfW = za::clamp(za::max(maxs.x - mins.x, maxs.y - mins.y) * 0.5f, 3.f, 32.f);
-            const float     midZ  = (mins.z + maxs.z) * 0.5f;
-            const float     halfH = za::max((maxs.z - mins.z) * 0.5f - halfW, 0.f);
-            const float     dtE   = static_cast<float>(za::max(cl.time - cl.oldtime, 1e-3));
-            const bool      slow  = glm::length(p - from) / dtE < FAST_MOVER;
-            for (const float dz : {midZ - halfH, midZ + halfH})
-            {
-                sweep(Mover{from + glm::vec3{0.f, 0.f, dz}, p + glm::vec3{0.f, 0.f, dz}, halfW}, slow);
-                if (halfH <= 0.f)
-                {
-                    break;
-                }
-            }
-        }
+        seatTears(ctx);
     }
     // The hot things (vr_hotsources.cpp: a burning body's, a torch's, a fireball, the flamethrower's, a flare, a lava
     // nail): the webs within a third of the burn radius burnt; those still every 0.2 s, those in flight every frame
@@ -2698,7 +2675,7 @@ void frame()
     {
         if (seat::inPlay() > 1 && st.local.get(seat::current().index).seen != host_framecount)
         {
-            playerTears(seat::currentCtx(portals::cameraOrigin()));
+            seatTears(seat::currentCtx(portals::cameraOrigin()));
         }
         return;
     }
@@ -2779,6 +2756,11 @@ void release()
 
 void info_f()
 {
+    seat::forEachLocalSeat([](const SeatCtx& ctx)
+    {
+        const auto& n = st.movers.last(ctx);
+        Con_Printf("web movers seat %d: %d unique, %d already seen, %d moving\n", ctx.index() + 1, n.unique, n.shared, n.moved);
+    });
     Con_Printf(
         "vr_amb_webs: level %d, %u webs (%u corners, %u door frames, %u beam gaps) of %u candidates, hash %016llx, "
         "built in %.2f ms\n",
@@ -3781,8 +3763,6 @@ int burnNear(const glm::vec3& view, const float radius)
 // and light checks as a client. No atlas, global spacing pass, damage or visibility state.
 bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
 {
-    if (!level() || vr_amb_webs_density.value <= 0.f)
-        return false;
     vec3_t         pos{at.x, at.y, at.z};
     const mleaf_t* leaf = Mod_PointInLeaf(pos, world);
     if (!leaf || !leaf->firstmarksurface || !world->surfaces)
@@ -3791,7 +3771,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
     {
         const msurface_t* s  = &world->surfaces[leaf->firstmarksurface[i]];
         const texture_t*  tx = textureOf(world, s);
-        if (s->numedges > 64 || !tx || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWBACKGROUND)) ||
+        if (!s->plane || s->numedges > 64 || !tx || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWBACKGROUND)) ||
             tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
             return static_cast<const msurface_t*>(nullptr);
         return s;
@@ -3801,11 +3781,8 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
         const int edge = world->surfedges[s->firstedge + e];
         return world->vertexes[world->edges[edge > 0 ? edge : -edge].v[edge > 0 ? 0 : 1]].position;
     };
-    const float     size    = za::clamp(vr_amb_webs_size.value, 0.1f, 5.f);
-    const float     density = za::clamp(vr_amb_webs_density.value, 0.f, 10.f) *
-                              (level() == 1   ? 0.45f
-                               : level() == 2 ? 1.f
-                                              : 1.6f);
+    // The medium preset, all three web kinds, regardless of the host's local quality.
+    constexpr float size = 1.f, density = 0.5f, darkness = 0.55f;
     constexpr float chance[]{0.6f, 0.13f, 0.35f};
     int             budget = 16;
     const int       limit  = za::min(leaf->nummarksurfaces, 128);
@@ -3846,7 +3823,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
             const za::U32 seed = mapSeed(world) ^
                                  hashU32(static_cast<za::U32>(key) ^ hashU32(static_cast<za::U32>(key >> 32)));
             Web           w;
-            if (count < 2 || !webAt(world, v, faces, count, seed, size, w) ||
+            if (count < 2 || !webAt(world, v, faces, count, seed, size, w, true) ||
                 glm::distance(nearestOnWeb(w, at), at) > 6.f || glm::distance(nearestOnWeb(w, source), source) > radius)
                 continue;
             const glm::vec3 l   = w.light[0] + w.light[1] + w.light[2] + w.light[3];
@@ -3854,7 +3831,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
             float           age = 0.f;
             for (int k = 0; k < count; ++k)
                 age = za::max(age, textureAge(world, faces[k].surf, false));
-            const float dark = za::clamp(vr_amb_webs_dark.value, 0.f, 4.f) * age;
+            const float dark = darkness * age;
             if (lit <= dark &&
                 hash01(seed ^ 0xc0b3eb5u) < chance[static_cast<int>(w.kind)] * density *
                                                 za::clamp(1.3f - 0.6f * lit / za::max(dark, 1e-3f), 0.5f, 1.3f))

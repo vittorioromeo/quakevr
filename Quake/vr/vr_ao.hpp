@@ -21,6 +21,8 @@
 
 #pragma once
 
+struct entity_s;
+
 // The engine's calls (VR_AliasVertexAO, VR_AliasAO, VR_BrushAOSelf) are declared in vr_api_render.h.
 
 

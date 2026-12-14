@@ -11,6 +11,7 @@
 #include "client.h"
 #include "host.h"
 #include "gl_model.h"
+#include "cvars/vr_cvars_lighter.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_grass.hpp"
@@ -184,14 +185,14 @@ bool covered(const SeatCtx& ctx, int hand, const Test& test, float dt, glm::vec3
     return false;
 }
 
-// Same meter, setting, threshold, hold time and reach as muzzlewisps::blowFrame. A soft breath bends
+// Half the reach but the same meter, setting, threshold and hold time as muzzlewisps::blowFrame. A soft breath bends
 // the flame. To put it out the harder puff must last the hold time, not just peak once.
 bool blownOut(Flame& f, const glm::vec3& at, float dt, glm::vec3& wind)
 {
     glm::vec3 mouth, facing;
     if (vrActive() && vr_smoke_blow.value != 0.f && voicenotes::mouth(mouth, facing))
     {
-        const float reach    = za::clamp(vr_smoke_blow_reach.value, 0.01f, 2.f) * units::metresToUnits();
+        const float reach    = 0.5f * za::clamp(vr_smoke_blow_reach.value, 0.01f, 2.f) * units::metresToUnits();
         const float distance = glm::distance(mouth, at);
         if (distance < 2.f * reach && glm::dot(at - mouth, facing) > 0.f)
         {
@@ -239,7 +240,9 @@ void show(const SeatCtx&   ctx,
     const glm::vec3 bend = glm::vec3(f.lag.x, f.lag.y, za::clamp(f.lag.z, -0.23f, 0.12f)) +
                            glm::vec3{za::sin(t * 19.f), za::sin(t * 27.f), 0.f} * (0.052f + glm::length(wind) * 0.18f);
     const glm::vec3 tip  = wick + (rise + bend) * size;
-    walltorch::miniature(wick, tip, 0.13f * player);
+    // A viewer preference, independent of the network pose, smothering and ignition contacts.
+    const float visual = za::clamp(vr_lighter_flame_scale.value, 0.5f, 2.f);
+    walltorch::miniature(wick, wick + (tip - wick) * visual, 0.13f * player);
     const glm::vec3 centre   = (wick + tip) * 0.5f;
     const float     strength = (0.9f + 0.1f * flutter) * za::min(size, 1.f);
 

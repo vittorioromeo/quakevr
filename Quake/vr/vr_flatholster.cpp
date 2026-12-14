@@ -625,7 +625,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
 // Whether the button does something now (else drawn dim, and a click on it does nothing).
 [[nodiscard]] bool enabled(const Button& b, const Contents& c)
 {
-    const auto handHas = [&c](int h) { return c.hand[h] != WID_FIST || c.carry[h] != 0 || c.lighterHand == h; };
+    const auto handHas = [&c](int h) { return c.hand[h] != WID_FIST || c.carry[h] != 0 || lighter::busy(h); };
     switch (b.act)
     {
         // (A hand grenade isn't a carried prop here, grenhold: the press puts it back in the pouch, the holster's
@@ -641,7 +641,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
         case Act::DropBoth:
             return handHas(0) || handHas(1);
         case Act::Swap:
-            return swapOk(c);
+            return !lighter::flatChanging() && swapOk(c);
         // (A hand grenade: UNLOAD puts it back in the pouch, flatmenu4; armed, the server's refusal says why.)
         case Act::Unload:
             return c.unloadable[b.index] || c.gren[b.index] != 0;
@@ -707,7 +707,7 @@ void sendImpulse(int impulse)
 // asking the server for a weapon in the same hand.
 void trade(int hand, int impulse)
 {
-    if (lighter::held(hand))
+    if (lighter::busy(hand))
     {
         lighter::flatStowThen(impulse);
         return;
@@ -743,13 +743,13 @@ void click()
     {
         trade(b->act == Act::HolsterLeft ? HAND_OFF : HAND_MAIN, impulseOf(*b));
     }
-    else if (b->act == Act::HandDrop && b->index == c.lighterHand)
+    else if (b->act == Act::HandDrop && (b->index == c.lighterHand || lighter::busy(b->index)))
     {
         lighter::flatStow();
     }
     else
     {
-        if (b->act == Act::DropBoth && c.lighterHand >= 0)
+        if (b->act == Act::DropBoth && (c.lighterHand >= 0 || lighter::busy(HAND_OFF) || lighter::busy(HAND_MAIN)))
         {
             lighter::flatStow();
         }

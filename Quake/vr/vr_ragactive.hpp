@@ -827,7 +827,8 @@ struct StruggleHold
 // What the struggle needs of the world each frame (vr_box3d_struggle.cpp fills it in; Context::struggle).
 struct StruggleInput
 {
-    bool want{false}; // held by a player's hand, alive, of a class that struggles, nothing else leading its body
+    bool react{false}; // look and voice also while held in a stagger or a fall
+    bool want{false};  // held by a player's hand, alive, of a class that struggles, nothing else leading its body
     int  holds{0};
     za::Array<StruggleHold, 2> hold{};
     glm::vec3                  eye{0.f}, feet{0.f}; // the holding player's head and feet (world, metres)
@@ -1258,6 +1259,7 @@ void               beginStruggle(State& s, const Parts& p, const Context& c);
 // Each frame while it struggles (drive(), after the swim): the weights, the limbs' reaches, the torso's and head's
 // targets, the channels' strengths. False: it ended (c.struggle stopped wanting it).
 bool struggleFrame(State& s, const Parts& p, const Context& c, float t);
+void holderLook(State& s, const Parts& p, const Context& c);
 // The parts its holds leave slack while it struggles: the held part and what hangs from it (a torso part alone), and
 // the joints above it in its limb at vr_struggle_held_share (`partly`).
 [[nodiscard]] za::U32 struggleSlack(const ragdoll::Rig& rig, int count, za::U32 held, za::U32& partly);
