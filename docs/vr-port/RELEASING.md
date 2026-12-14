@@ -95,8 +95,36 @@ runs a part. Alone: `python Misc\release\run_test_suite.py <agent> --build [--pr
 Two profiles (`-TestProfile`): **full**, every test, for final releases (always: a final release refuses `beta`);
 **beta**, a short smoke set for the betas, the default for an `x.y.z-betaN` version (or `-Beta`): the checklist scenes
 (scenario_check), the engine's self-checks, a level change and its stats, the settings page, the update notice, and a
-handful of core gameplay tests (pickup_mag, reload_eject, throw_spin, mapgun_pickup, grip_state, slopes); about 10 min.
+handful of core gameplay tests (pickup_mag, reload_eject, throw_spin, mapgun_pickup, grip_state, slopes).
+
+With multiple lanes, the beta runner splits the checklist into independent groups. The first group validates
+the whole list. Each group checks its requested scene IDs against the verdicts, including explicit skips.
+A scene which starts a generated scene reports the original file ID. The summary counts each group separately.
+The scenario harness seeds server randomness with 7 for reproducibility. Set `SCENARIO_CHECK_SEED=0` to explore clock-seeded behaviour.
+Use `-TestJobs 1` for a continuous run through all scenes in one process. The full profile always keeps that run.
+
+The release log shows elapsed time at each step. For Android native build timings, the first two columns of
+`build-android-release/.ninja_log` are start and finish in milliseconds. Check the last `libquakevr.so` row
+for the ThinLTO link. Reusing the build directory keeps the linker's `lto-cache` across releases.
 `-TestProfile full` runs everything for a beta too.
+
+### Beta 10 timing baseline
+
+The 14–15 December Windows run took 26m 53s from invoking the script to online verification.
+The phase boundaries below come from the publish log and file timestamps. The scenario and linker
+durations come from the suite summary and Ninja log respectively.
+
+| Stage | Elapsed | Largest costs |
+|---|---:|---|
+| Preconditions, test build and beta suite | 7m 34s | 7m 01s for the scenario run |
+| Windows build, package preparation and self-tests | 4m 46s | 1m 40s for the engine, 1m 23s for installer self-tests, 41s for map caches |
+| Quest build and signing checks | 10m 09s | 8m 34s linking libquakevr.so |
+| Assets, offline install and smoke launch | 3m 03s | 1m 36s in the setup harness, 48s producing assets |
+| Push, publish and online verification | 1m 21s | Includes a fresh download and sandbox install |
+
+For further savings, measure a warm Android link on the same machine before changing compiler settings.
+The next candidate is starting the Quest build alongside Windows packaging after the version commit.
+First isolate any shared generated files, cap concurrent jobs and ensure either failure prevents tagging.
 
 ### If it stops
 

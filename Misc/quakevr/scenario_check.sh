@@ -20,6 +20,11 @@ AGENT=${1:?worktree name}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 SEL=${SCENARIO_CHECK_SELECT:-Nailgun}
 SHARD=${2:-}
+# Keep AI decisions reproducible across lane schedules. In particular pd_jolts
+# can legitimately lose its held item before the three-second pickup assertion.
+# Use SCENARIO_CHECK_SEED=0 to exercise clock-seeded AI outside the release gate.
+SEED=${SCENARIO_CHECK_SEED:-7}
+[[ "$SEED" =~ ^[0-9]+$ ]] || { echo "scenario_check: FAIL invalid seed"; exit 1; }
 MAXCHARS=1000
 MAXIDS=75
 VALIDATE="vr_scenario validate;"
@@ -64,11 +69,19 @@ OUT=""
 VALIDATE_DONE=$VALIDATE
 for IDS in "${RUNS[@]}"; do
     RUNOUT=$(bash $KIT/run.sh $AGENT -ExtraArgs "-loopbackonly" -Games "-game hipnotic -game rogue -game ad -game quakevr" \
-        -Script "vr_toolgun_select $SEL;${VALIDATE}vr_scenario runall quit$IDS" -QuitOn "^SCNRUNSUM" -Timeout 900 \
+        -Script "sv_random_seed $SEED;vr_toolgun_select $SEL;${VALIDATE}vr_scenario runall quit$IDS" -QuitOn "^SCNRUNSUM" -Timeout 900 \
         -Filter "^SCN|not started|vr_scenario: |rror|CRASH|TIMEOUT|exit=" 2>&1 | grep -v "^$")
     # every run must end on its own SCNRUNSUM with 0 failed
     if ! echo "$RUNOUT" | grep -q "^SCNRUNSUM|.*|0 failed"; then RUNOUT="$RUNOUT
 SCNRUNFAIL| a run of$IDS: no SCNRUNSUM with 0 failed"; fi
+    # A truncated command line can otherwise look like a smaller passing suite.
+    # SKIP is a verdict too. Compare the exact multiset, including duplicates.
+    if [ -n "$IDS" ]; then
+        expected=$(printf '%s\n' $IDS | LC_ALL=C sort)
+        actual=$(printf '%s\n' "$RUNOUT" | awk -F'|' '/^SCNRUN\|/ {print $2}' | LC_ALL=C sort)
+        if [ "$expected" != "$actual" ]; then RUNOUT="$RUNOUT
+SCNRUNFAIL| shard $SHARD did not report every requested scene exactly once"; fi
+    fi
     OUT="$OUT$RUNOUT
 "
     if [ -n "$VALIDATE" ]; then VOUT=$RUNOUT; fi

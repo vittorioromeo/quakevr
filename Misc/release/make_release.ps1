@@ -364,7 +364,11 @@ function SupportUrl([string]$key) { $support.url.Replace("{tag}", (SupportTag $k
 $hostedTextures = -not $Textures -and -not $NoTextures
 
 function Say([string]$text) { Write-Host $text }
-function Step([string]$text) { Write-Host ""; Write-Host "==> $text" -ForegroundColor Cyan }
+$releaseClock = [Diagnostics.Stopwatch]::StartNew()
+function Step([string]$text) {
+    Write-Host ""
+    Write-Host ("==> {0} [elapsed {1:hh\:mm\:ss}]" -f $text, $releaseClock.Elapsed) -ForegroundColor Cyan
+}
 function Warn([string]$text) { $warnings.Add($text); Write-Host "warning: $text" -ForegroundColor Yellow }
 # A failed precondition: fatal unless -DryRun (which reports them all) or, for $onlineOnly ones, unless publishing.
 function Problem([string]$text, [switch]$OnlineOnly) {

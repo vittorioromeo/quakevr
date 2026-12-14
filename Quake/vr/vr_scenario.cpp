@@ -183,14 +183,15 @@ struct ScenarioState
     testbatch::CvarSnapshot before; // every setting at its start: a test toggle its commands left changed (SCNLEAK) put back
     za::Vector<za::String> errors; // the last file read's errors ("<line>|<message>")
     za::Vector<za::String> notes;  // the last placing's problems (an entry not available, a spot in a wall)
-    za::Vector<za::String> queue;  // vr_scenario runall's ids still to run
-    za::String             error;  // lastError()
-    za::String             hint;   // the hint shown
-    za::String skipWhy;            // runall: why the current one is skipped (an add-on it needs not here), "" to run it
-    za::Vector<const char*> live;  // while the config is written: each changed setting's own string (put back after)
+    za::String requested;         // A file can start a generated scene (pose_lineup). Report the queued file in SCNRUN.
+    za::Vector<za::String> queue; // vr_scenario runall's ids still to run
+    za::String             error; // lastError()
+    za::String             hint;  // the hint shown
+    za::String skipWhy;           // runall: why the current one is skipped (an add-on it needs not here), "" to run it
+    za::Vector<const char*> live; // while the config is written: each changed setting's own string (put back after)
     auto                    members()
     {
-        return qvr::mem::list(placed, bots, run, lastHint, saved, before, errors, notes, queue, error, hint, skipWhy, live);
+        return qvr::mem::list(placed, bots, run, lastHint, saved, before, errors, notes, requested, queue, error, hint, skipWhy, live);
     }
 };
 mem::Cache<ScenarioState> state{"scenario", mem::Never};
@@ -1356,7 +1357,8 @@ void runNext()
         }
         return;
     }
-    const za::String id = state.queue.front();
+    state.requested      = state.queue.front();
+    const za::String& id = state.requested;
     state.queue.erase(state.queue.begin());
     runAllFrames = 0;
     runAllCount++;
@@ -1773,7 +1775,7 @@ void frame()
             if (runAll)
             {
                 runAllFailed++;
-                Con_Printf("SCNRUN|%s|FAIL|%s\n", state.run.id.cStr(), state.error.cStr());
+                Con_Printf("SCNRUN|%s|FAIL|%s\n", state.requested.cStr(), state.error.cStr());
                 runNext();
             }
             return;
@@ -1788,7 +1790,7 @@ void frame()
                 // waiting for its timeout.)
                 runAllFailed++;
                 Con_Printf("SCNRUN|%s|FAIL|abandoned: %s loaded instead (a Host_Error in the load?)\n",
-                           state.run.id.cStr(),
+                           state.requested.cStr(),
                            sv.name);
                 runNext();
             }
@@ -1825,7 +1827,7 @@ void frame()
     if (runAll && !state.skipWhy.empty())
     {
         runAllSkipped++;
-        Con_Printf("SCNRUN|%s|SKIP|%s\n", state.run.id.cStr(), state.skipWhy.cStr());
+        Con_Printf("SCNRUN|%s|SKIP|%s\n", state.requested.cStr(), state.skipWhy.cStr());
         runNext();
         return;
     }
@@ -1953,7 +1955,7 @@ void frame()
         const bool ok = state.notes.empty() && sv.active; // (a QC error ends the server)
         runAllFailed += ok ? 0 : 1;
         Con_Printf("SCNRUN|%s|%s|%d problems%s%s\n",
-                   state.run.id.cStr(),
+                   state.requested.cStr(),
                    ok ? "OK" : "FAIL",
                    static_cast<int>(state.notes.size()),
                    ok ? "" : "|",

@@ -91,7 +91,7 @@ SUITE = [
 ]
 
 # The profiles (--profile): "full" every test above (final releases); "beta" a short smoke set for the betas
-# (make_release.ps1 -Beta; about 10 min beside the build): the checklist scenes, the engine's self-checks, a level
+# (make_release.ps1 -Beta; parallel checklist shards): the checklist scenes, the engine's self-checks, a level
 # change and its stats, the settings page, the update notice, and a handful of core gameplay tests (a reload, a pickup,
 # a throw, a mapper's gun, a grip, the climb), each under ~2 min alone.
 PROFILES = {
@@ -151,6 +151,8 @@ def main():
         root = os.path.join(qvrtest.TREE, "Misc", "quakevr").replace("\\", "/")
         for name, script, args, timeout, _ in tests:
             keys = ", ".join(sorted(qvrtest.lane_keys(script, root)))
+            if name == "scenario_check" and a.profile == "beta" and a.jobs != 1:
+                keys = "sharded when multiple lanes are available"
             print(f"{name:20} Misc/quakevr/{script}{' ' + ' '.join(args) if args else ''}  (timeout {timeout // 60} min"
                   f"{', known flaky' if name in flaky else ''}{', ' + keys if keys else ''})")
         print(f"{len(tests)} tests (profile {a.profile})")
@@ -181,9 +183,12 @@ def main():
             return 1
         print(f"built ({secs:.0f} s)", flush=True)
 
-    jobs = max(1, min(a.jobs or auto_jobs(), len(tests) or 1))
+    # scenario_check.sh already partitions the sorted scene list into independent
+    # runs. Let the usual scheduler share those runs instead of pinning the entire
+    # checklist to lane zero. One lane retains the single-game endurance run.
+    scenarios = a.profile == "beta" and any(t[0] == "scenario_check" for t in tests)
+    jobs = max(1, min(a.jobs or auto_jobs(), len(tests) + (3 if scenarios else 0)))
     root = f"{tree}/Misc/quakevr"
-    keyed = [(t, qvrtest.lane_keys(t[1], root)) for t in tests]
     if jobs > 1:
         bad = qvrtest.prepare_lanes(a.agent, jobs, log_dir)
         if bad:
@@ -192,6 +197,25 @@ def main():
             jobs = min(bad)
     print(f"{jobs} lane(s) at once (profile {a.profile})", flush=True)
 
+    keyed = []
+    for test in tests:
+        name, script, args, timeout, known_flaky = test
+        keys = qvrtest.lane_keys(script, root)
+        if scenarios and name == "scenario_check" and jobs > 1:
+            # The shared quakevr/scenarios folder is read-only. Shards have
+            # distinct scratch logs and each game uses the invoking lane's base.
+            # Feed the lanes short runs so a slow map cannot strand the other workers.
+            count = sum(filename.endswith(".txt") for filename in os.listdir(os.path.join(tree, "quakevr", "scenarios")))
+            parts = max(1, min(jobs * 3, (count + 59) // 60))
+            print(f"scenario_check: {count} scenes in {parts} shards", flush=True)
+            for i in range(1, parts + 1):
+                part = (f"{name}_{i}of{parts}", script, [f"{i}/{parts}"], timeout, known_flaky)
+                keyed.append((part, keys - {"lane0"}))
+                if name in flaky:
+                    flaky.add(part[0])
+        else:
+            keyed.append((test, keys))
+    tests = [t for t, _ in keyed]
     results = {}
     lock = threading.Lock()
     total_start = time.time()
@@ -238,7 +262,9 @@ def main():
     for t, keys in keyed:
         if "alone" in keys:
             one(t, 0)
-    queue = sorted([(t, k) for t, k in keyed if "alone" not in k], key=lambda tk: -tk[0][3])
+    # Start long scenario runs early. Shorter tests fill the last partial wave.
+    queue = sorted([(t, k) for t, k in keyed if "alone" not in k],
+                   key=lambda tk: (not tk[0][0].startswith("scenario_check_"), -tk[0][3]))
     limits = {"batch": max(1, a.batch_jobs), "tele": 1}
     running = {}
     cond = threading.Condition()
@@ -279,7 +305,11 @@ def main():
     for th in threads:
         th.join()
 
-    results = [results[t[0]] for t in tests if t[0] in results]  # (the suite's order)
+    missing = [t[0] for t in tests if t[0] not in results]
+    if missing:
+        print("No verdict for " + ", ".join(missing))
+        return 1
+    results = [results[t[0]] for t in tests]  # (the suite's order)
     passed = sum(1 for r in results if r[1] == "PASS")
     failed = [r for r in results if r[1] == "FAIL"]
     flaky_failed = [r for r in results if r[1] == "FLAKY"]
