@@ -55,7 +55,7 @@ struct Stats
 
 // Once a frame after the hands are posed (vr_view.cpp, after grasshands::frame): the held blades' sweeps, the flat
 // screen swings, the clippings' fall.
-void frame();
+void frame(bool sharedOnce);
 
 // The blade from `a0`..`b0` (last frame) to `a1`..`b1` (now) moving at `vel`: the grass cells it crossed cut (the
 // cells newly cut). Off (vr_grass, vr_grass_cut): nothing.
