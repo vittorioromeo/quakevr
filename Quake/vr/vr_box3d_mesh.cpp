@@ -1241,18 +1241,21 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 {
     // The thin bevels and bands compete for the hull budget, leaving an asymmetric
     // support polygon. Keep the six outer ends on each flat cap of the bundle.
-    if (const auto* model = modelOf(ent); model && !ZA_STRCMP(model->name, "progs/vr_dynbundle.mdl"))
+    if (const auto* model = modelOf(ent); model && modelmeta::is(model, modelmeta::Id::VrDynbundle))
     {
         points.clear();
+        // As for a mesh's drawn vertices, including non-uniform scaling about a pivot and
+        // Held Object Offsets. The hull cache already keys on these transformed bounds.
+        const auto add = [&](const glm::vec3& point) { points.pushBack(world->toM(held::drawnModelPoint(ent, point))); };
         constexpr float radius = 2.43f; // 1.63 centre spacing plus the outer tube
         constexpr float y      = 0.8660254f * radius;
         for (float z : {-4.5f, 4.5f})
         {
             for (float sign : {-1.f, 1.f})
             {
-                points.pushBack(world->toM(glm::vec3{sign * radius, 0.f, z}));
-                points.pushBack(world->toM(glm::vec3{sign * radius * 0.5f, y, z}));
-                points.pushBack(world->toM(glm::vec3{sign * radius * 0.5f, -y, z}));
+                add(glm::vec3{sign * radius, 0.f, z});
+                add(glm::vec3{sign * radius * 0.5f, y, z});
+                add(glm::vec3{sign * radius * 0.5f, -y, z});
             }
         }
         return true;

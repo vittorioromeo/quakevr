@@ -119,7 +119,7 @@ float carveDamage (Ent e)
 static glm::vec3 tip (Ent e, float remaining)
 {
 	const auto axes = qvr::held::axesFromAngles (&e->angles.x, false);
-	return e->origin + axes * qvr::dynamite::tipLocal (remaining / e->vr_gren_full);
+	return e->origin + axes * qvr::held::drawnModelPoint (e.ed (), qvr::dynamite::tipLocal (remaining / e->vr_gren_full));
 }
 
 static bool wet (int contents)
@@ -234,7 +234,8 @@ static void frame ()
 				explode (e);
 				continue;
 			}
-			if (e->carry_player.ofs ())
+			// A lit charge keeps its igniter even in another player's hand.
+			if (!lit && e->carry_player.ofs ())
 				e.set (&qfields::vr_gren_thrower, e->carry_player);
 			const glm::vec3 end = tip (e, left);
 			const int contents = static_cast<int> (bi::pointcontents (end));
@@ -263,8 +264,10 @@ static void frame ()
 				gathered = true;
 			}
 			const glm::vec3 base = tip (e, 0.f);
-			if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
-			    nearEmber (G->time, e, base, end) || qvr::lighter::touchesFuse (base, end) || qvr::burnfx::touches (end))
+			if (edict_t* lighter = qvr::lighter::touchesFuse (base, end))
+				ignite (e, Ent (EDICT_TO_PROG (lighter)));
+			else if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
+			         nearEmber (G->time, e, base, end) || qvr::burnfx::touches (end))
 				ignite (e, e->carry_player);
 		}
 	}

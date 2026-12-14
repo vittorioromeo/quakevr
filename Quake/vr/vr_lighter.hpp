@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
+struct edict_s;
 namespace qvr
 {
 struct VrMove;
@@ -23,7 +24,10 @@ void  init();
 void  flatKey();
 void  flame();
 void  writeMove(VrMove& move);
-bool  touchesFuse(const glm::vec3& a, const glm::vec3& b);
-void  reset();
-bool  button(int hand, bool grip, bool pressed);
+
+// The player whose lighter reaches this fuse, or null.
+[[nodiscard]] edict_s* touchesFuse(const glm::vec3& a, const glm::vec3& b);
+
+void reset();
+bool button(int hand, bool grip, bool pressed);
 } // namespace qvr::lighter
