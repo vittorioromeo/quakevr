@@ -40,11 +40,12 @@ def main(agent):
             raise SystemExit("Lost two-hand grip during transition")
         for start in (10, 24):
             distance, angle = zip(*(correction(r, start) for r in segment))
+            previous = correction(rows[i-1], start)
             print(f"join {joins} hand {int(start == 10)}: {distance[0]:.2f} -> {distance[-1]:.2f} units, "
                   f"{angle[0]:.1f} -> {angle[-1]:.1f} degrees")
             # No instant correction or one-frame jump delayed until after pickup.
-            for values, tolerance in ((distance, .05), (angle, .25)):
-                if not all(map(math.isfinite, values)) or values[0] > tolerance:
+            for values, before, tolerance in ((distance, previous[0], .05), (angle, previous[1], .25)):
+                if not all(map(math.isfinite, values)) or abs(values[0] - before) > tolerance:
                     raise SystemExit("Wrist jumped on entry")
                 if max(abs(a - b) for a, b in zip(values, values[1:])) > max(values) * .35 + tolerance:
                     raise SystemExit("Wrist jumped during join")

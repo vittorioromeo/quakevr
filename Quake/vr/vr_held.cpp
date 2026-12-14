@@ -3311,6 +3311,17 @@ void bothFrame(const hands::State& s, int ent, double now)
                 at.pos           = -(at.rot * grip::surfacePlace(prop, frame, {-(rot * at.pos), rot}));
             }
         }
+        // Blend from the actual free wrist, which may already be pushed
+        // out of the other hand's prop. Consume that push so the view
+        // doesn't also ease it off independently. Preserve interrupted releases.
+        for (int h = 0; h < 2; ++h)
+        {
+            auto&       start = hs().handEase[h];
+            const float left  = start.since < 0.0 ? 0.f : carryEaseRemaining(now - start.since, handEaseTime);
+            start.offset      = start.offset * left + view::takePropPush(h, e);
+            start.turn        = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, start.turn, left);
+            start.since       = -1.0;
+        }
         both.joinedAt = now;
         last          = object;
         if (vr_debug_carry.value)
@@ -3368,12 +3379,9 @@ void bothFrame(const hands::State& s, int ent, double now)
         drawn = {from + off, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
         if (entering > 0.f)
         {
-            // A quick re-grab can interrupt the previous release.
-            const auto& release = hs().handEase[h];
-            const float left    = release.since < 0.0 ? 0.f : carryEaseRemaining(now - release.since, handEaseTime);
-            const auto  start   = glm::slerp(identity, release.turn, left) * hands[h].rot;
-            drawn.pos           = glm::mix(drawn.pos, hands[h].pos + release.offset * left, entering);
-            drawn.rot           = glm::normalize(glm::slerp(drawn.rot, start, entering));
+            const auto& start = hs().handEase[h];
+            drawn.pos         = glm::mix(drawn.pos, hands[h].pos + start.offset, entering);
+            drawn.rot         = glm::normalize(glm::slerp(drawn.rot, start.turn * hands[h].rot, entering));
         }
     }
 }
@@ -3462,6 +3470,8 @@ void trace(const hands::State& s)
         glm::vec3 pos = s.pos[h], angles = s.rot[h];
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
         held::drawnHand(h, pos, angles);
+        if (!hs().both.ent && hs().holding[1 - h].drawn)
+            pos += view::heldOutOf(h, hs().holding[1 - h].ent);
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
     }
     line += "\n";
