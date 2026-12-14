@@ -1,6 +1,17 @@
 // vr_debris.cpp -- the game code of QuakeC's vr_debris.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "bspfile.h"
+#include "protocol.h"
+#include "vr/vr_held.hpp"
+#include "vr/vr_burnfx.hpp"
+#include "vr/vr_hotsources.hpp"
+#include "vr/vr_edictindex.hpp"
+#include "vr/cvars/vr_cvars_misc_d.hpp"
+#include "vr/vr_dynamite_shape.hpp"
+#include "vr_dynamite.h"
+#include "decls/combat.h"
+#include "decls/frikbot.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_wpnholster.h"
@@ -65,11 +76,208 @@ using game::Str;
 namespace qc
 {
 
+// Toolgun-only charges are ordinary carried objects. Reuse the saved grenade
+// fields but never set vr_grenade (no pin, hand timer or grenade pickup logic).
+namespace dynamite
+{
+constexpr const char* stickModel = "progs/vr_dynamite.mdl";
+constexpr const char* bundleModel = "progs/vr_dynbundle.mdl";
+constexpr const char* stickSound = "vr/dyn_blast.wav";
+constexpr const char* bundleSound = "vr/dyn_heavy.wav";
+constexpr float burning = 1.f, queued = 2.f;
+
+static bool bundle (Ent e)
+{
+	return e->vr_debris == 4.f;
+}
+
+static void setup (Ent e, bool many)
+{
+	const float r = many ? 2.55f : 0.85f;
+	const glm::vec3 extent {r, r, 4.5f};
+	bi::setsize (e, -extent, extent);
+	bi::setorigin (e, e->origin);
+	VR_Debris_Setup (e, many ? 4.f : 3.f);
+	e.set (&qfields::classname, Str::engine (many ? "vr_dynbundle" : "vr_dynamite"));
+	e.set (&qfields::health, 1.f);
+	e.set (&qfields::takedamage, 1.f);
+	e.set (&qfields::vr_shot_radius, r + 1.f);
+	const float duration = za::clamp (many ? qvr::vr_dynamite_bundle_fuse.value : qvr::vr_dynamite_fuse.value, 0.2f, 60.f);
+	e.set (&qfields::vr_gren_full, duration);
+	e.set (&qfields::vr_gren_fuse, duration);
+	e.set (&qfields::skin, 0.f);
+}
+
+float carveDamage (Ent e)
+{
+	const float scale = bundle (e) ? qvr::vr_dynamite_bundle_carve.value : qvr::vr_dynamite_carve.value;
+	return 120.f * za::clamp (scale, 0.f, 5.f);
+}
+
+static glm::vec3 tip (Ent e, float remaining)
+{
+	const auto axes = qvr::held::axesFromAngles (&e->angles.x, false);
+	return e->origin + axes * qvr::dynamite::tipLocal (remaining / e->vr_gren_full);
+}
+
+static bool wet (int contents)
+{
+	return contents == CONTENTS_WATER || contents == CONTENTS_SLIME;
+}
+
+void ignite (Ent e, Ent by)
+{
+	QCPP_VM ();
+	if (e->vr_gren_lit || wet (static_cast<int> (bi::pointcontents (tip (e, e->vr_gren_fuse)))))
+		return;
+	if (by.ofs () && (static_cast<int> (by->flags) & (FL_CLIENT | FL_MONSTER)))
+		e.set (&qfields::vr_gren_thrower, by);
+	e.set (&qfields::vr_gren_lit, burning);
+	e.set (&qfields::vr_gren_fuse, G->time + e->vr_gren_fuse);
+	e.set (&qfields::skin, e->skin + 128.f);
+	if (qbi::cvar_hget (G->cvarh_developer))
+		bi::dprint (
+		    bi::sprintf (Str::engine ("dynamite: %s lit %.3f s left\n"), e->classname.bits (), e->vr_gren_fuse - G->time));
+}
+
+float hit (Ent e, Ent inflictor, Ent by, bool melee)
+{
+	if (e->vr_gren_lit == queued || !e->takedamage)
+		return 0.f;
+	if (inflictor->vr_adgun_poison > 0.f || inflictor->vr_tf_kind == 2.f)
+		return 0.f;
+	const auto heat = qvr::hot::kindOf (inflictor->model.c_str ());
+	if (inflictor->vr_adgun_burn > 0.f || inflictor->vr_tf_kind == 1.f ||
+	    inflictor->classname == Str::engine ("vr_burn") || VR_Burn_IsSource (inflictor) ||
+	    heat == qvr::hot::Kind::Flame || heat == qvr::hot::Kind::Spray || heat == qvr::hot::Kind::Flare)
+	{
+		ignite (e, by);
+		return 1.f;
+	}
+	if (melee)
+		return 0.f;
+	// Defer until the server frame, outside the shot trace / radius chain.
+	// In particular a chain reaction must not recursively overwrite .chain.
+	e.set (&qfields::vr_gren_thrower, by);
+	e.set (&qfields::vr_gren_lit, queued);
+	return 1.f;
+}
+
+static void explode (Ent e)
+{
+	QCPP_VM ();
+	const bool many = bundle (e);
+	const float damage = za::clamp (many ? qvr::vr_dynamite_bundle_damage.value : qvr::vr_dynamite_damage.value, 1.f, 1000.f);
+	const auto at = e->origin;
+	const Ent by = e->vr_gren_thrower;
+	const game::SelfScope asCharge (e);
+	e.set (&qfields::takedamage, 0.f);
+	e.set (&qfields::vr_shot_radius, 0.f);
+	VR_Carry_Forget (e);
+	if (qbi::cvar_hget (G->cvarh_developer))
+		bi::dprint (bi::sprintf (Str::engine ("dynamite: %s burst %.0f at %v\n"), e->classname.bits (), damage, at));
+	T_RadiusDamage (e, by.ofs () && !by.ed ()->free ? by : Ent {}, damage, e);
+	sound (e, 0.f, Str::engine (many ? bundleSound : stickSound), 1.f, 1.f);
+	WriteByte (0.f, svc_temp_entity);
+	WriteByte (0.f, TE_EXPLOSION);
+	bi::WriteVec3 (0.f, at);
+	bi::particle (at, glm::vec3 {0.f, 0.f, 1.f}, 224.f, many ? 96.f : 40.f);
+	bi::remove (e);
+}
+
+// These sources have no map-flame volume. Query the server's class index,
+// including when the charge and the source are outside every player's PVS.
+static bool nearEmber (float now, Ent charge, const glm::vec3& a, const glm::vec3& b)
+{
+	for (const char* name : {"vr_flare", "vr_adflame", "vr_tankflame", "vr_dynamite", "vr_dynbundle"})
+	{
+		for (int i = qvr::edictindex::nextClassname (0, name); i > 0; i = qvr::edictindex::nextClassname (i, name))
+		{
+			const Ent src (EDICT_TO_PROG (EDICT_NUM (i)));
+			if (src == charge || !src->modelindex || src->vr_adgun_poison > 0.f)
+				continue;
+			const auto delta = src->origin - b;
+			if (glm::dot (delta, delta) > 16.f * 16.f)
+				continue;
+			if (src->vr_debris >= 3.f)
+			{
+				if (src->vr_gren_lit == burning && VR_PointSegmentDistance (tip (src, src->vr_gren_fuse - now), a, b) < 1.4f)
+					return true;
+			}
+			else if ((src->vr_adgun_burn > 0.f || VR_Flare_Lit (src) ||
+			          qvr::hot::kindOf (src->model.c_str ()) == qvr::hot::Kind::Flame) &&
+			         VR_PointSegmentDistance (src->origin, a, b) <= 5.f)
+				return true;
+		}
+	}
+	return false;
+}
+
+static void frame ()
+{
+	QCPP_VM ();
+	bool gathered = false;
+	Ent torches {}, fires {};
+	for (const char* name : {"vr_dynamite", "vr_dynbundle"})
+	{
+		for (int i = qvr::edictindex::nextClassname (0, name); i > 0; i = qvr::edictindex::nextClassname (i, name))
+		{
+			const Ent e (EDICT_TO_PROG (EDICT_NUM (i)));
+			if (e->vr_gren_full <= 0.f)
+				continue;
+			const bool lit = e->vr_gren_lit == burning;
+			const float left = lit ? e->vr_gren_fuse - G->time : e->vr_gren_fuse;
+			if (e->vr_gren_lit == queued || left <= 0.f)
+			{
+				explode (e);
+				continue;
+			}
+			if (e->carry_player.ofs ())
+				e.set (&qfields::vr_gren_thrower, e->carry_player);
+			const glm::vec3 end = tip (e, left);
+			const int contents = static_cast<int> (bi::pointcontents (end));
+			if (lit)
+			{
+				const bool out = wet (contents);
+				// One network byte: bit 7 lit, bits 0..6 consumed fraction.
+				const float spent = za::clamp (1.f - left / e->vr_gren_full, 0.f, 1.f);
+				e.set (&qfields::skin, static_cast<float> (static_cast<int> (spent * 127.f)) + (out ? 0.f : 128.f));
+				if (out)
+				{
+					e.set (&qfields::vr_gren_lit, 0.f);
+					e.set (&qfields::vr_gren_fuse, left);
+					VR_Burn_Doused (end, 6.f, e);
+					if (qbi::cvar_hget (G->cvarh_developer))
+						bi::dprint (bi::sprintf (Str::engine ("dynamite: doused %.3f s left\n"), left));
+				}
+				continue;
+			}
+			if (wet (contents))
+				continue;
+			if (!gathered)
+			{
+				torches = VR_Burn_LitTorches ();
+				fires = otherFires (true);
+				gathered = true;
+			}
+			const glm::vec3 base = tip (e, 0.f);
+			if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
+			    nearEmber (G->time, e, base, end) || qvr::burnfx::touches (end))
+				ignite (e, e->carry_player);
+		}
+	}
+}
+} // namespace dynamite
+
 // vr_debris.qc:16
 void VR_Debris_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Precache);
+	bi::precache_model (Str::engine (dynamite::stickModel));
+	bi::precache_model (Str::engine (dynamite::bundleModel));
+	bi::precache_sound (Str::engine (dynamite::stickSound));
+	bi::precache_sound (Str::engine (dynamite::bundleSound));
 	// vr_debris_done = FALSE;
 	G->vr_debris_done = G->cVR_OffHand;
 	// precache_model("progs/vr_rock1.mdl");
@@ -244,6 +452,11 @@ void vr_debris_piece (Ent self)
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
 	bi::setmodel (self, self->model);
+	if (self->model == Str::engine (dynamite::stickModel) || self->model == Str::engine (dynamite::bundleModel))
+	{
+		dynamite::setup (self, self->model == Str::engine (dynamite::bundleModel));
+		return;
+	}
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// setorigin(self, trace_endpos);
@@ -272,6 +485,7 @@ void VR_Debris_Frame ()
 	const FnFrame frame (fnum::VR_Debris_Frame);
 	float n, i, kind;
 	int e;
+	dynamite::frame ();
 	// if(vr_debris_done)
 	if (G->vr_debris_done != 0.0f)
 	{

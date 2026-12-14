@@ -2015,6 +2015,14 @@
   "sha256": "c9986ed3cc2d4177a2d8a3b98fb85fbc3e7da03e2ccaa29c04e8722a10890ca6",
   "by": "make_vrdoll.py"
  },
+ "quakevr/sound/vr/dyn_blast.wav": {
+  "sha256": "ba5e057fa1078db8993444e115b120f4a8f172f0dab7b21ca058a3084eaf4b18",
+  "by": "make_dynamite_sounds.py"
+ },
+ "quakevr/sound/vr/dyn_heavy.wav": {
+  "sha256": "91af944a4745adadff2d8659efcfcecba93d05f7829e70aa14aa848f638325ef",
+  "by": "make_dynamite_sounds.py"
+ },
  "quakevr/sound/vr/flashlight_flip.wav": {
   "sha256": "402b6a7ba5209f2900dd3b8eb14f907cacb5439e1997b914cf349b31ebed7f29",
   "by": "make_flashlight.py"

@@ -103,10 +103,10 @@ constexpr float barTop      = panelHeight - 17.f; // the pages' bottom bar (Pick
 constexpr int   texelsPerPixel = 3;
 constexpr float pad            = 4.f;
 
-constexpr const char* sections[]   = {"Monsters", "Props", "Weapons", "Items", "Fire"}; // (Fire: torches and flames)
-constexpr int         sectionCount = 5;
-constexpr int         gridColumns  = 5;
-constexpr int         gridRows     = 3;
+constexpr const char* sections[] = {"Monsters", "Props", "Weapons", "Items", "Fire", "Explosives"}; // (Fire: torches and flames)
+constexpr int sectionCount = static_cast<int>(sizeof(sections) / sizeof(sections[0]));
+constexpr int gridColumns  = 5;
+constexpr int gridRows     = 3;
 constexpr int maxEntries = 256; // a tab's entries and its groups' empty cells (AD support: every installed spawn entry)
 constexpr int maxPacks   = 16;  // the groups a tab shows (toolgun::spawnablePack)
 // // a section's (the spawn list has fewer)

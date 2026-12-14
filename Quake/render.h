@@ -79,6 +79,7 @@ typedef struct entity_s
 	byte					*colormap;
 	int						effects;		// light, particles, etc
 	int						skinnum;		// for Alias models
+	unsigned short          qvr_fuse; // QVR: dynamite only, decoded from its single-skin model update
 
 	int						firstleaf;		// for sorting static entities
 

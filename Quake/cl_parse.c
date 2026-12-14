@@ -721,6 +721,17 @@ void CL_ParseUpdate (int bits)
 	if (modnum < 0 || modnum >= MAX_MODELS) // QVR: U_MODEL2's high byte past the precache list (a damaged message: mp_fuzz, MP_PLAN B19)
 		Host_Error ("CL_ParseUpdate: bad modnum %d", modnum);
 	model = cl.model_precache[modnum];
+	// QVR BEGIN: single-skin dynamite uses the skin byte for its fuse. Cache
+	// the model check (bit 8) until the entity slot changes models.
+	if (model != ent->model)
+		ent->qvr_fuse = model && (!strcmp(model->name, "progs/vr_dynamite.mdl") ||
+		                           !strcmp(model->name, "progs/vr_dynbundle.mdl")) ? 256 : 0;
+	if (ent->qvr_fuse)
+	{
+		ent->qvr_fuse = 256 | skin;
+		ent->skinnum = 0;
+	}
+	// QVR END
 	if (model != ent->model)
 	{
 		ent->model = model;

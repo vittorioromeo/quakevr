@@ -295,8 +295,7 @@ void frame()
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type != mod_alias || e->alpha == ENTALPHA_ZERO ||
-            (ZA_STRCMP(e->model->name, "progs/vr_dynamite.mdl") && ZA_STRCMP(e->model->name, "progs/vr_dynbundle.mdl")))
+        if (!e || !e->qvr_fuse || !e->model || e->model->type != mod_alias || e->alpha == ENTALPHA_ZERO)
         {
             continue;
         }

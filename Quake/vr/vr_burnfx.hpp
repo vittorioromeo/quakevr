@@ -21,7 +21,9 @@ inline constexpr int FRONTS = 2; // fires heard and smoking at once (the nearest
 
 // Something caught fire at `at`: `amount` in burnt grass cells' worth (8 x 8 units; a moss strand about half, a cobweb
 // about ten). Cheap: a few additions.
-void lit(const glm::vec3& at, float amount);
+// Recent grass, web or moss ignition spots on a listen server.
+[[nodiscard]] bool touches(const glm::vec3& at);
+void               lit(const glm::vec3& at, float amount);
 
 // burnall (his words 2026-12-13: "The new grass burning effects are awesome, can you make the moss and cobweb also use
 // that same effect?"): the one fire's timing, the grass's (vr_grassburn.cpp), the hanging moss's and the cobwebs'. Its
