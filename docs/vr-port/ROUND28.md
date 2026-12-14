@@ -11779,3 +11779,27 @@ Loopback checks passed for co-op, shooting with and without lag, version negotia
 - Automatic palm grips correct marginal transfers within the existing distance limit. The recorded rock case went from thumb-only to five digits with 4.8 cm movement. Tiny pinches and authored handles are unchanged.
 - The six outer ends on both bundle caps define the physical hull. Six upright bundles held zero tilt over three yard samples (previously 5.9 degrees at the first). Thinner, more flexible frayed fuses have a distinct initial sizzle.
 - Mock checks passed for lighter (6), yard (54), netmove (10), netsnap (15), holster sync (16), version (12), fist contact (36), two-handed crate (10), grass (95), bodies (9) and swipes (15). MP smoke passed on rerun after one client exit timeout. The flat slide fixture did not enter a slide on either baseline or final defaults. With the test threshold set to 120 it passed 5/5. Verify feel on headset.
+
+## 2026-12-14 Flatscreen gear and second Neon review (flatlite14)
+
+**Flatscreen.** L draws from the clip with a free hand, including the hand supporting a weapon. The lighter reserves that hand through the transition. A wheel or holster pick waits for it to clear. The hand cards use ordinary carried-model thumbnails. DROP and EMPTY HAND stow the tethered lighter. Swap passes it at hand contact, retaining the flame. A tap brings the two hands together and the existing server flame test decides contact. The replicated fuse bit authorises the familiar prop wind-up. Hold and release works with either hand and both sizes. See FLATPLAY.md for controls.
+
+**Review of 4035d2455c..83f3ff73a8 and the local edits.** Protocol 69 was already current. Imported the 16 modified files as 80dda19259 and checked all 13 claims.
+
+- 1–6. Confirmed the material change only affects sound, transfer uses actual handedness, flight probes in the direction of travel, hidden tethers reset, each seat advances the fuse once and the small torch has a nonparallel basis.
+- 7–8. Kept the pause and stationary-contact changes. The proposed settling guard lost the reverse swipe. Moving brushes now retain easing. Peak step fell from 0.767 to 0.330 radians. Local and remote contacts extend to moss.
+- 9–13. Kept the zero-entity pose guard and visibility tracking at the entity walk. A skipped send frame has no walk. Muzzle lookup is shared per batch but vegetation uses the original gameplay trace. Removed redundant lighter helpers. The claimed toolgun indentation change was absent from the local patch, so the two entries now share a separate group after the pack include.
+
+**Follow-ups.**
+
+1. Server vegetation heat samples at 10 Hz while charges exist, with at most 1,024 sources and local surface checks. A dedicated e1m2 fixture with no clients confirmed contact after 41 events, repeated blasts, expiry, blocked paths and no events without charges. Grass density, web spacing and previously cut vegetation can differ from a client's rendering.
+2. Independent bend windows and hand histories per local view, shared geometry and burns. Visible remote hands push plants. Two views 1,864 units apart matched their reference maps. Two swings counted once each. Loopback contact probe 10/10.
+3. Gear cords respect their own selectors even at zero holster chain opacity.
+4. A gentle VR release closes immediately and reels back. A throw can stay lit until it returns.
+5. The lighter owner gets direct ignition credit, including when somebody else is carrying the prop.
+6. Both flatscreen hand orders and the ordinary throw controls are covered by lighter_test.sh.
+7. Climbing correction skips a loose lighter. Stowed lighters remain local to avoid extra idle network traffic.
+8. Bundle hull and fuse use model transforms and model metadata.
+9. Lighter simulation steps once per seat per frame. Strong spring rebound follows the push. Paused bend maps had zero writes or uploads.
+
+**Checks.** Lighter 8/8, holsters 79/79, wheel 21/21 and pouch 16/16, grab and throw 64/64, network moves 10/10 and snapshots 15/15. MP smoke, holster sync and version passed. Integrated grass hands 14/14, grass burn 25/25, moss 40/40 and webs 38/38. The grass cut test produced the same 19 passes and three failures on unmodified 83f3ff73a8 and the merged build. Screenshots checked for a nail pistol, toolgun, both hand cards, wheel and the two-hand lighting pose. No physical headset test.

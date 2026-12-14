@@ -408,3 +408,8 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 - Record hand anchors, grip slip and balance during the slight-motion hold in raggrab_test.py still. At seed 7 the knight slipped before its shove on both builds. With held fire disabled the grunt and enforcer shove correctly. With shots enabled the enforcer can fall after firing now that it no longer intercepts its own projectile. Compare the same motion with and without hit reactions before adjusting balance.
 - Alongside test 248 above, repeat vr_agrunt_test 264 with the moving crossbow knight. The nine-case batch missed this target on both 637f5cd043 and pcgrab14. Check variability before changing the test or behavior.
+
+## 16. Vegetation checks after flatlite14
+
+- Compare server fire contact with visible grass density, web spacing and previously cut growth on a mixed-settings server. The server samples nearby placement independently of the host camera. It has no history of client-only cuts.
+- The e1m3 grass cut test fails on 83f3ff73a8 and flatlite14 alike. Investigate the 16/16 shot-path cells, zero screen samples and step 16 timeout together before changing the assertions.

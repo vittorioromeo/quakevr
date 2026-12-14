@@ -113,6 +113,7 @@ moved by `fullConfigChanges`, a sparse config never held it); `""` none |
 | `F` | switches the flashlight: the engine's own `vr_flashlight_toggle`; put out, it stays out (a level change and a saved game included) |
 | `9` | dims and lights the gear: the wrist gadget's side button in VR (`vr_gear_lights_toggle`, `vr_gearlights.cpp`: the visor's panels and the guns' ammo screens dimmed to `vr_gear_lights_screen_dim`, their light with them; kept in the config). The key is `vr_flat_key_gearlights` (default `9`, bound to nothing by `default.cfg`; `""` none). Since 2026-11-22 (Hotkeys, below) |
 | `H` | lets go of what a hand holds, the off hand first and the main hand after (his words 2026-11-10: "drops the object held in the non-dominant hand first"; the main hand first until then) (`impulse 47` -> `VR_Forcegrab_FlatDrop`, `QC/vr_wpnforcegrab.qc`): a weapon out of the hand the way the game drops one -- never handed to the other hand on its grip (his words 2026-11-10: the grip hand caught a dropped Enforcer's rifle as a prop) -- a box or a prop carried in it let go at his feet (physics again, free to take again); carried in both hands, one press frees both. The key is `vr_flat_key_drop` (default `h`; `G` until 2026-11-10, then hard-coded: no saved bind to move) |
+| `L` | take and open the belt lighter in a free hand, or stow it (see The belt lighter, below) |
 | `G` | the quick grenade (The quick grenade, below): `vr_flat_key_grenade` (default `g`; `""` none) |
 | `J` | the throw key (The throw key, below): held winds up, let go throws what a hand holds along the crosshair: `vr_flat_key_throw` (default `j`, bound to nothing by `default.cfg`; `""` none) |
 
@@ -1149,6 +1150,18 @@ hand holding anything never takes the other hand's gun's grip: that gun is held 
 was drawn at the game's hand and bobbed, lagged or led as the mouse turned. `vr_flat_fg_report` (Debug > Reports) prints each
 hand's step; `vr_flat_fg_press` presses the key. Test: `vr_flatitems_test 6` (palm first, no double grab); scene
 `flat_force_grab`.
+## The belt lighter
+
+Press **L** with an empty hand. The left hand is preferred. A hand supporting a weapon can let go to take
+the lighter. Press **L** again to return it to the belt. **3** swaps hands, including with a weapon or prop.
+In the holster menu or weapon wheel, **DROP** and **EMPTY HAND** return the tethered lighter to the belt.
+Selecting another item for that hand stows the lighter first.
+
+With a stick or bundle in the opposite hand, tap that hand’s attack button to bring the flame to the fuse.
+The main hand uses the left mouse button and the off hand uses the right. Once lit, hold attack to wind up
+and release to throw. Holding through ignition works too. Lighting uses the same server contact check as VR.
+A failed attempt leaves the prop in hand. The ordinary **B** drop and throw controls still work.
+
 ## The quick grenade
 
 His words (2026-11-10): G is a quick grenade key; not dual wielding, a free hand takes the back pouch's grenade -- an
