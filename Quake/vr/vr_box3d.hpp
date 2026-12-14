@@ -647,7 +647,9 @@ bool ragdollShove(edict_t* ent, const glm::vec3& dir, const RagdollShove& p);
 bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet);
 // Living player holding a limb (if any), and the own-body check for a ragdoll's shot.
 [[nodiscard]] edict_t* ragdollHolder(int num);
-[[nodiscard]] bool     ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end);
+// Consume a rare off-target attempt during a real player's limb hold.
+[[nodiscard]] bool ragdollPanicDue(int num);
+[[nodiscard]] bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end);
 #ifndef QVR_NO_TESTS
 // Test 237: torso depth of the skinned palm and weapon centre, in units (-1 if unavailable).
 void ragdollGripDepth(int num, float& hand, float& gun);

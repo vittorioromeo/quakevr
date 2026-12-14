@@ -393,8 +393,11 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		return;
 	}
 	// if(ang > cvar_hget(cvarh_vr_agrunt_ragfire_cone))
-	t0 = QI (ang > qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone));
-	if (t0)
+	const bool offCone = ang > qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
+	// A rare flinch in a player's hands. The drawn barrel determines its direction.
+	// Keep normal cooldown, reload, muzzle, obstruction and own-body checks.
+	const bool panic = holder && offCone && qvr::box3d::ragdollPanicDue (num) && qc::VR_AG_Class (p->weapon) != 3.f;
+	if (offCone && !panic)
 	{
 		// if(cvar_hget(cvarh_vr_agrunt_debug) >= 2)
 		t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f);
@@ -428,9 +431,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// float steer = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_steer));
 	steer = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_steer));
 	// vector dir = to;
-	dir = to;
+	dir = panic ? fw : to;
 	// if(ang > steer)
-	if (ang > steer)
+	if (!panic && ang > steer)
 	{
 		// k_x = fw_y * to_z - fw_z * to_y; // (fw x to: its turn towards the target)
 		k.x = (fw.y * to.z) - (fw.z * to.y);
@@ -524,6 +527,8 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// if(vr_ag_shots_fired > before)
 	if (G->vr_ag_shots_fired > before)
 	{
+		if (panic && qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.f)
+			Con_Printf ("ragfire: held panic shot %.0f degrees off\n", ang);
 		// g.vr_ag_rf_shots = g.vr_ag_rf_shots + 1;
 		g_.set (&qfields::vr_ag_rf_shots, E (g_)->vr_ag_rf_shots + 1.0f);
 		// vr_ag_rf_fired = vr_ag_rf_fired + 1;

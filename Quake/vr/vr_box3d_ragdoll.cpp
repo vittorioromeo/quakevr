@@ -3015,6 +3015,11 @@ void driveActive(Slot& s, float dt)
     const bool     trace = every > 0 && static_cast<int>(qcvm->time * 72.0 + 0.5) % every == 0;
     // Its struggle in a player's hands (its monster group's Struggle): what holds it, its drive begun (c.struggle below).
     ragactive::StruggleInput struggleIn;
+    // No held-only collision or panic behaviour for a downed actor without a grasp.
+    const bool heldGun = r.knocked && hasGuns(r) && qvr::box3d::ragdollHolder(r.num);
+    if (heldGun && !r.manhandled)
+        r.nextPanic = qcvm->time + 1.55 + 0.09 * static_cast<double>(r.num % 9);
+    r.manhandled = heldGun;
     if (vr_ragdoll_active.value != 0.f)
     {
         livingSwim(r);
