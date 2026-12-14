@@ -40,7 +40,7 @@
 #include "vr_protocol.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_wounds.hpp"
@@ -190,7 +190,7 @@ constexpr float  farAway   = 1536.f; // units: nothing drips this far from the e
 // The liquid at `p` (a func_water's too): water (a current too) or slime; lava as -1; 0 none.
 [[nodiscard]] int liquidAt(const glm::vec3& p)
 {
-    const int c = worldtrace::liquidKind(worldtrace::liquidContents(p, true));
+    const int c = worldtrace::liquidKind(worldtrace::clientLiquidContents(p));
     return c == CONTENTS_WATER ? 1 : c == CONTENTS_SLIME ? 2 : c == CONTENTS_LAVA ? -1 : 0;
 }
 

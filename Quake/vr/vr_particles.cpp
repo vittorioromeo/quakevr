@@ -63,7 +63,7 @@
 #include "vr_profile_systems.hpp"
 #include "vr_retro.hpp"
 #include "vr_stereo.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -502,7 +502,7 @@ void simulate(float dt)
                 plinks.pushBack({p.org.x, p.org.y, p.floor + 0.5f, p.scale, p.color, p.liquid});
             }
         }
-        if (p.waterOnly && !worldtrace::isLiquid(worldtrace::liquidContents(p.org, true)))
+        if (p.waterOnly && !worldtrace::isLiquid(worldtrace::clientLiquidContents(p.org)))
         {
             continue;
         }
@@ -2656,8 +2656,8 @@ extern "C" int VR_EntityTrail(int ent, int type)
         const glm::vec3 from{e.trailorg[0], e.trailorg[1], e.trailorg[2]};
         const glm::vec3 to{e.origin[0], e.origin[1], e.origin[2]};
         electricTrail(from, to);
-        if (qvr::worldtrace::isLiquid(qvr::worldtrace::liquidContents(from, true)) ||
-            qvr::worldtrace::isLiquid(qvr::worldtrace::liquidContents(to, true)))
+        if (qvr::worldtrace::isLiquid(qvr::worldtrace::clientLiquidContents(from)) ||
+            qvr::worldtrace::isLiquid(qvr::worldtrace::clientLiquidContents(to)))
         {
             (void)projectileBubbleTrail(from, to, 5.f, 0.56f, 1.2f);
         }
@@ -2710,8 +2710,8 @@ extern "C" void VR_ProjectileWaterTrail(int ent)
     {
         return;
     }
-    if (worldtrace::isLiquid(worldtrace::liquidContents(from, true)) ||
-        worldtrace::isLiquid(worldtrace::liquidContents(to, true)))
+    if (worldtrace::isLiquid(worldtrace::clientLiquidContents(from)) ||
+        worldtrace::isLiquid(worldtrace::clientLiquidContents(to)))
     {
         (void)projectileBubbleTrail(from, to, spacing, scale, spread);
     }

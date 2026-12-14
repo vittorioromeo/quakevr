@@ -39,7 +39,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
-#include "server.h"
+#include "vr_gravity.hpp"
 #include "sys.h"
 
 namespace qvr::ambfx

@@ -22,7 +22,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_api_runtime.h" // (VR_OnMainThread)
 #include "vr_units.hpp"
 #include "vr_water.hpp"
@@ -277,8 +277,8 @@ void sparkleTrail(const glm::vec3& from, const glm::vec3& to, const glm::vec3& c
 // times a rocket's.
 void rocketTrail(const glm::vec3& from, const glm::vec3& to, int type, float size)
 {
-    const bool under = worldtrace::isLiquid(worldtrace::liquidContents(from, true)) ||
-                       worldtrace::isLiquid(worldtrace::liquidContents(to, true));
+    const bool under = worldtrace::isLiquid(worldtrace::clientLiquidContents(from)) ||
+                       worldtrace::isLiquid(worldtrace::clientLiquidContents(to));
     switch (type & 127)
     {
         case 0: // a rocket, a lava ball: fire, embers and dark smoke (underwater: cavitation bubble wake)
@@ -577,7 +577,7 @@ void teleportSplash(const glm::vec3& org)
 // The client's map's contents at `p`: a liquid's (currents are water), or 0 for anything else.
 [[nodiscard]] int liquidAt(const glm::vec3& p)
 {
-    return worldtrace::liquidKind(worldtrace::liquidContents(p, true));
+    return worldtrace::liquidKind(worldtrace::clientLiquidContents(p));
 }
 
 // The liquid a splash on its surface is in (just under it): CONTENTS_WATER, _SLIME or _LAVA; water
@@ -1829,7 +1829,7 @@ void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength)
 
 int muzzleBubbles(const glm::vec3& org, const glm::vec3& dir, int count, float speed, float spread)
 {
-    if (!vr_particles.value || count <= 0 || !ensureAtlas() || !worldtrace::isLiquid(worldtrace::liquidContents(org, true)))
+    if (!vr_particles.value || count <= 0 || !ensureAtlas() || !worldtrace::isLiquid(worldtrace::clientLiquidContents(org)))
     {
         return 0;
     }
@@ -1885,7 +1885,7 @@ int hitscanBubbleTrail(const glm::vec3& from, const glm::vec3& to, bool multiPel
          dist += step)
     {
         const glm::vec3 at = from + dir * dist;
-        if (!worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        if (!worldtrace::isLiquid(worldtrace::clientLiquidContents(at)))
         {
             continue;
         }
@@ -1935,7 +1935,7 @@ int projectileBubbleTrail(const glm::vec3& from, const glm::vec3& to, float spac
     for (int i = 0; i < n && pool.size() < maxParticles; i++)
     {
         const glm::vec3 at = from + d * vrand::range(rng, 0.f, 1.f);
-        if (!worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        if (!worldtrace::isLiquid(worldtrace::clientLiquidContents(at)))
         {
             continue;
         }

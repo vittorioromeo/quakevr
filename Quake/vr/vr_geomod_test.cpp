@@ -27,6 +27,7 @@
 // vr_geomod_dump: the boxes, the classification's counts, the world pieces.
 
 #include "q_types.h"
+#include "Zancle/Math/Abs.hpp"
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

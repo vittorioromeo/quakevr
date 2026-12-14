@@ -49,7 +49,7 @@
 #include "vr_server.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_progs.hpp"
 #include "vr_tracy.h"
 // vr_box3d_step.cpp -- the step: before it (spin align, lifts, liquids, slides), after it (sounds, falls, impacts,
@@ -640,8 +640,8 @@ void liftAgain()
 // floats more than the head and limbs, so a body floats face down, and an armoured knight less: it sinks), and dragged:
 // its motion and spin damped at the liquid's Drag (vr_ragdoll_drag_*, 1/s) by how deep it is, more the faster it goes
 // (twice at 60 units/s), so a fall into it is braked as it goes in (the splash) and a sink is slow. A knocked-down
-// monster's landing under it is cushioned too (liquidFallShare). The liquid at a point: worldtrace::liquidContents(p,
-// false) (CONTENTS_WATER, _SLIME, _LAVA; else what is there; SV_PointContents: a current is water).
+// monster's landing under it is cushioned too (liquidFallShare). The liquid at a point: worldtrace::serverLiquidContents(p)
+// (CONTENTS_WATER, _SLIME, _LAVA; else what is there; SV_PointContents: a current is water).
 namespace
 {
 // The liquid's Float and Drag (false: not a liquid).
@@ -712,8 +712,8 @@ namespace
         return 0.f;
     }
     float lift = 0.f, drag = 0.f;
-    if (!liquidFeel(worldtrace::liquidContents(glm::vec3{com.x, com.y, lo + 1.f}, false), lift, drag) &&
-        !liquidFeel(worldtrace::liquidContents(com, false), lift, drag))
+    if (!liquidFeel(worldtrace::serverLiquidContents(glm::vec3{com.x, com.y, lo + 1.f}), lift, drag) &&
+        !liquidFeel(worldtrace::serverLiquidContents(com), lift, drag))
     {
         return 0.f;
     }
@@ -766,7 +766,7 @@ void ragdollsInLiquids(float dt)
                             v = world->toU(b3Body_GetLinearVelocity(r.body[0]));
             Con_Printf("ragdoll %d in liquid %d: pelvis z %.1f, %.1f u/s up, %.1f across\n",
                        r.num,
-                       worldtrace::liquidContents(p, false),
+                       worldtrace::serverLiquidContents(p),
                        p.z,
                        v.z,
                        glm::length(glm::vec2{v.x, v.y}));

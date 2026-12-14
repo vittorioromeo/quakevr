@@ -18,7 +18,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 #include "vr_particles_internal.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -304,7 +304,7 @@ void sparks(const glm::vec3& org, int count, int lo, int hi, float scale, double
 
 void gunSmoke(const glm::vec3& org, int count)
 {
-    if (worldtrace::isLiquid(worldtrace::liquidContents(org, true)))
+    if (worldtrace::isLiquid(worldtrace::clientLiquidContents(org)))
     {
         return;
     }

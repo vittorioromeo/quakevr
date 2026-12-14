@@ -29,4 +29,9 @@ namespace qvr::worldtrace
     return SV_PointContents(v);
 }
 
+[[nodiscard]] inline int serverLiquidContents(const glm::vec3& p)
+{
+    vec3_t v{p.x, p.y, p.z};
+    return VR_LiquidContents(sv.worldmodel, v, SV_PointContents(v));
+}
 } // namespace qvr::worldtrace

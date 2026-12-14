@@ -44,7 +44,7 @@
 #include "vr_ragpose.hpp"
 #include "vr_ragtest.hpp"
 #include "vr_tracy.h"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 // vr_box3d_ragdoll.cpp -- ragdolls: made (deaths, active deaths, cuts), driven (shoves, swimming, climbing, active),
 // shocked and written back.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
@@ -2800,7 +2800,7 @@ namespace
 // The liquid at `at` (metres), for a dying body's swim (vr_ragactive.cpp, "Liquids").
 ragactive::Liquid activeLiquidAt(const glm::vec3& at)
 {
-    switch (worldtrace::liquidContents(at * world->m2u, false))
+    switch (worldtrace::serverLiquidContents(at * world->m2u))
     {
         case CONTENTS_WATER:
             return ragactive::Liquid::Water;

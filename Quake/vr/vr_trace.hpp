@@ -9,12 +9,4 @@ namespace qvr::worldtrace
 {
 // Private host path for shotLine, implemented alongside the server's portal crossings.
 [[nodiscard]] za::Optional<ShotStop> hostedShotLine(const glm::vec3& start, const glm::vec3& end, int type);
-
-[[nodiscard]] inline int liquidContents(const glm::vec3& p, bool client)
-{
-    if (client)
-        return clientLiquidContents(p);
-    vec3_t v{p.x, p.y, p.z};
-    return VR_LiquidContents(sv.worldmodel, v, SV_PointContents(v));
-}
 } // namespace qvr::worldtrace

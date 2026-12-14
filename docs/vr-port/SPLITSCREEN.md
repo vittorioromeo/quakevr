@@ -253,6 +253,12 @@ Choose the module's primary policy from `local`, `predicted`, `authoritative`, `
 or `stateless`. These declarations constrain allowed combinations and make intent reviewable.
 They cannot implement network transport or prove that a new field reaches a peer.
 
+Movement prediction and simulation share `vr_pmove.cpp`. It receives world queries through the body callbacks
+and uses the flag constants in `q_edict_flags.h`. Neither engine state header is available there.
+Use `ClientWorld` to clear shared map effects when the primary client resets. A secondary signon must clear
+only that view's `ClientState`. For liquid queries, choose `clientLiquidContents` from `vr_trace_client.hpp`
+or `serverLiquidContents` from `vr_trace_server.hpp`. The compiler rejects the other side's header.
+
 Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
 players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
 for server world queries, with an explicit edict or slot where needed. Keep both sides of any new

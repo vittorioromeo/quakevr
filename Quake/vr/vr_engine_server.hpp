@@ -7,6 +7,7 @@
     #error "Server engine functions are unavailable in client code"
 #endif
 
+#include "vr_gravity.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "q_defs.h"
@@ -18,7 +19,6 @@
 
 extern "C"
 {
-    extern cvar_t sv_gravity;                                  // sv_phys.c
     extern cvar_t sv_maxvelocity;                              // sv_phys.c
     extern cvar_t sv_friction, sv_stopspeed, sv_nostep;        // sv_phys.c (vr_predict.cpp: the walk's rules)
     extern cvar_t sv_edgefriction, sv_accelerate, sv_maxspeed; // sv_user.c

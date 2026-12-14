@@ -36,7 +36,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
-#include "vr_engine_server.hpp"
+#include "vr_gravity.hpp"
 #include "vr_view.hpp"
 #include "vr_anchor.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -54,7 +54,7 @@
 #include "vr_gunfx.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_water.hpp"
 #include "vr_seat.hpp"
@@ -292,7 +292,7 @@ za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // 
 
 [[nodiscard]] bool inLiquid(const glm::vec3& p)
 {
-    return worldtrace::isLiquid(worldtrace::liquidContents(p, true));
+    return worldtrace::isLiquid(worldtrace::clientLiquidContents(p));
 }
 
 [[nodiscard]] const Weapon* weaponFor(const qmodel_t* model)

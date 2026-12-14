@@ -9903,8 +9903,8 @@ def predict_until(s, inst, key, at_least, what, tries=200):
 
 
 def rest_gap(s, srv, b, eb, what, states=36, tries=5):
-    """(mpflakes) B at rest on both sides -> (gap, B's drawn place, the server's): the server's copy of him read until it
-    stood still over `states` of his client's states counted from now (each read; at most `tries`), then his own place.
+    """Return (gap, B's drawn place, the server's) once both positions have
+    stayed still over `states` new snapshots (at most `tries` attempts).
     (The waits were counted from a planned state number: when the polls had overshot it, the reads came at once, the
     server's copy still sliding to his stop a round trip behind his prediction: 1.4-1.9 units off.)"""
     own = org_of(status(b), "mp_player", "self", 1)
@@ -9914,12 +9914,11 @@ def rest_gap(s, srv, b, eb, what, states=36, tries=5):
     for _ in range(tries):
         predict_until(s, b, "states", int(predict_report(b).get("states", 0)) + states, "B at rest (%s)" % what)
         sv2 = org_of(status(srv), "mp_client", "slot", eb - 1)
-        still = bool(sv and sv2) and dist(sv, sv2) < 0.05
-        sv = sv2
-        if still:
-            break
-    own = org_of(status(b), "mp_player", "self", 1)
-    return (dist(own, sv) if own and sv else 99.0), own, sv
+        own2 = org_of(status(b), "mp_player", "self", 1)
+        if sv and sv2 and own and own2 and dist(sv, sv2) < 0.05 and dist(own, own2) < 0.05:
+            return dist(own2, sv2), own2, sv2
+        sv, own = sv2, own2
+    raise StepFailed("B never settled (%s) within %d samples: client %s, server %s" % (what, tries, own, sv))
 
 
 def own_move_frames(s, b, label, go, stop):
@@ -10663,10 +10662,11 @@ def predict(s):
         b.cmd("vr_mock_stick off 0 %s" % ("0.5" if leg % 2 == 0 else "-0.5"))
         states += PREDICT_LEG_STATES
         predict_until(s, b, "states", states, "B's leg %d" % leg)
-    since = b.mark()
     b.cmd("vr_mock_stick off 0 0")
-    b.wait(r"mp_stop: .*self=1", 20, since, "B at rest after his walk")
-    pr = predict_until(s, b, "states", states + 36, "B at rest")
+    # mp_stop is an edge triggered by per-frame displacement. At high FPS
+    # the last edge can precede release. Require stable positions on both peers.
+    gap, own, sv = rest_gap(s, srv, b, eb, "after his walk")
+    pr = predict_report(b)
     s.metric("b_predict", pr)
     s.note("B's prediction: %s" % " ".join("%s=%s" % kv for kv in sorted(pr.items())))
     s.check("B replays the moves the server has not run yet (about a round trip of them)",
@@ -10675,7 +10675,6 @@ def predict(s):
             int(pr.get("flat_n", 0)) >= 50 and float(pr.get("flat_max", 99)) < PREDICT_CORR_MOST,
             "max %s over %s states on flat ground (all states: max %s, mean %s)" % (
                 pr.get("flat_max"), pr.get("flat_n"), pr.get("corr_max"), pr.get("corr_mean")))
-    gap, own, sv = rest_gap(s, srv, b, eb, "after his walk")
     predict_exact_check(s, "(walking on flat ground)", pr, least=50)
     s.check("at rest B stands where the server has him (within 1 unit)", gap <= 1.0,
             "B draws himself at %s, the server has him at %s" % (own, sv))

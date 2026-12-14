@@ -11854,3 +11854,11 @@ Windows beta profile passed. All 540 scenario entries checked with seven missing
 Promoted the audited gameplay and graphics settings, both prop edits, 95 weapon offsets, five lighting and body tunables and 51 Rig Studio entries. Flat bloom is 0.04. Disk hull caching stays enabled. PC grass casts shadows from all shadowed lights by default. Standalone Quest retains its separate Off setting.
 
 Checked all 126 console defaults in a mock run. The grip regressions now use the shipped single-stick setting. The migration test compares the drill grip to a clean load of its slot.
+
+### Seat architecture and release timing (2026-12-15)
+
+Merged the seat architecture after beta 10, keeping the primary world reset separate from each view. Moved another 53 VR modules out of the mixed inventory. The registry now covers 297 client, 78 server and 24 shared VR units plus one explicit bridge and 768 game units. 297 VR units remain in the legacy inventory. Movement prediction builds without either engine state header. Client effects and server physics select their own liquid queries at compile time.
+
+The beta checklist runs on the existing lanes and checks the requested IDs exactly. A generated scene reports the file that launched it. The timed four-lane profile took 3.7 minutes for 536 successful scenes and four content skips, versus 7.3 minutes on the beta 10 release tree with seven content skips. RELEASING.md has the release breakdown. The full profile keeps continuous scenario execution.
+
+Windows development and both release compile checks, Android native build, 30 boundary probes and multiplayer tests passed. The prediction harness now checks both peers for stable positions across snapshots. At high frame rates the last movement notification could precede stick release. The dedicated prediction rerun passed 31 checks.

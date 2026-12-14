@@ -38,7 +38,7 @@
 #include "vr_random.hpp"
 #include "vr_render.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
@@ -884,7 +884,7 @@ int firingBarrel(const Muzzle& m, glm::vec3& at)
 // Whether the muzzle at `at` is submerged in any liquid (water, slime, lava, currents).
 [[nodiscard]] bool muzzleSubmerged(const glm::vec3& at)
 {
-    return worldtrace::isLiquid(worldtrace::liquidContents(at, true));
+    return worldtrace::isLiquid(worldtrace::clientLiquidContents(at));
 }
 
 Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool ports, int slot)
@@ -1081,7 +1081,7 @@ constexpr float kQuenchSeconds = 0.25f;
     {
         return false;
     }
-    const int c = worldtrace::liquidKind(worldtrace::liquidContents(at, true));
+    const int c = worldtrace::liquidKind(worldtrace::clientLiquidContents(at));
     return c == CONTENTS_WATER || c == CONTENTS_SLIME;
 }
 

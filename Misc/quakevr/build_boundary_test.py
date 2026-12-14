@@ -34,6 +34,13 @@ def main():
     check("vr/vr_server.cpp", '#include "client.h"', "client.h is unavailable")
     for header in ("client.h", "server.h"):
         check("vr/vr_handfit.cpp", f'#include "{header}"', header + " is unavailable")
+    for header in ("server.h", "client.h"):
+        check("vr/vr_pmove.cpp", f'#include "{header}"', header + " is unavailable")
+    check("vr/vr_pmove.cpp", '#include "vr_pmove.hpp"\n#include "q_edict_flags.h"\nstatic_assert(FL_ONGROUND == 512);')
+    check("vr/vr_particles.cpp", trace + "auto liquid = &qvr::worldtrace::clientLiquidContents;")
+    check("vr/vr_particles.cpp", '#include "vr_trace_server.hpp"', "Server-only header")
+    check("vr/vr_box3d_step.cpp", '#include "vr_trace_server.hpp"\nauto liquid = &qvr::worldtrace::serverLiquidContents;')
+    check("vr/vr_box3d_step.cpp", trace, "Client-only header")
     seat = '#include "vr_seat_ctx.hpp"\nusing namespace qvr; using namespace qvr::seat;\n'
     storage = seat + "using Store = PerSeat<int, Lifetime::Managed, Replication::Local>;\n"
     check(client, storage + "int f(Store& s, const SeatCtx& v) { return s.get(v); }")

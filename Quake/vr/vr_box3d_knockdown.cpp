@@ -27,7 +27,7 @@
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_geom.hpp"
 // vr_box3d_knockdown.cpp -- knockdowns: recoveries and getting up (the pose fit, the stand spot) and the stagger,
 // topple, shove and get-up API.
@@ -249,11 +249,7 @@ namespace
         vec3_t va{a.x, a.y, a.z}, vb{b.x, b.y, b.z};
         return SV_Move(va, vec3_origin, vec3_origin, vb, MOVE_NOMONSTERS, pass);
     };
-    const auto wetAt = [](const glm::vec3& p)
-    {
-        vec3_t v{p.x, p.y, p.z};
-        return worldtrace::isLiquid(VR_LiquidContents(sv.worldmodel, v, SV_PointContents(v)));
-    };
+    const auto wetAt    = [](const glm::vec3& p) { return worldtrace::isLiquid(worldtrace::serverLiquidContents(p)); };
     const auto boxClear = [&](const glm::vec3& c)
     {
         vec3_t        o{c.x, c.y, c.z};
@@ -626,7 +622,7 @@ void beginLiving(RagdollBodies& r, edict_t* ent)
 // Whether `p` (units) is in water, slime or lava.
 [[nodiscard]] bool liquidAt(const glm::vec3& p)
 {
-    return worldtrace::isLiquid(worldtrace::liquidContents(p, false));
+    return worldtrace::isLiquid(worldtrace::serverLiquidContents(p));
 }
 
 // `ent` going down (its ragdoll made: a stagger gone over, a shove's knockdown, a throw) towards level `dir`: its arms

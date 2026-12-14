@@ -60,7 +60,7 @@
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
 #include "vr_render.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
 #include "vr_twohand.hpp"
@@ -560,7 +560,7 @@ void monsterSmoke(int ent)
     {
         return;
     }
-    if (worldtrace::isLiquid(worldtrace::liquidContents(muzzle, true)))
+    if (worldtrace::isLiquid(worldtrace::clientLiquidContents(muzzle)))
     {
         (void)particles::muzzleBubbles(muzzle, dir, 6, 80.f, 0.45f);
         return;
@@ -1104,7 +1104,7 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
             particles::hotTrail(at, dir * s + jitter(s * spread), c, 1.f, 0.25f + 0.25f * vrand::lcg01(seed), true);
         }
     };
-    const bool muzzleUnder = worldtrace::isLiquid(worldtrace::liquidContents(muzzle, true));
+    const bool muzzleUnder = worldtrace::isLiquid(worldtrace::clientLiquidContents(muzzle));
     switch (feel.burst)
     {
         case adguns::FireFeel::Rocket:
@@ -1143,7 +1143,7 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
     {
         const glm::vec3 at = view::modelPoint(w, feel.exhaust);
         const glm::vec3 back = glm::normalize(view::modelPoint(w, feel.exhaust + feel.exhaustDir) - at + glm::vec3{1e-6f});
-        if (worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        if (worldtrace::isLiquid(worldtrace::clientLiquidContents(at)))
         {
             (void)particles::muzzleBubbles(at, back, 10, 100.f, 0.5f);
         }

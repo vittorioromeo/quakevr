@@ -24,7 +24,7 @@
 #include "vr_profile.hpp"
 #include "vr_ribbons.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_voicenotes.hpp"
 
@@ -132,7 +132,7 @@ mem::Scratch<WispScratch> muzzlewispsScratch{"muzzlewisps"};
 
 [[nodiscard]] bool submerged(const glm::vec3& at)
 {
-    return worldtrace::isLiquid(worldtrace::liquidContents(at, true));
+    return worldtrace::isLiquid(worldtrace::clientLiquidContents(at));
 }
 
 [[nodiscard]] float fadeSeconds()

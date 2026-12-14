@@ -231,24 +231,7 @@ typedef enum
 	DAMAGE_AIM					= 2,
 } etakedamage_t;
 
-// edict->flags
-typedef enum
-{
-	FL_FLY						= 1,
-	FL_SWIM						= 2,
-//	FL_GLIMPSE					= 4,
-	FL_CONVEYOR					= 4,
-	FL_CLIENT					= 8,
-	FL_INWATER					= 16,
-	FL_MONSTER					= 32,
-	FL_GODMODE					= 64,
-	FL_NOTARGET					= 128,
-	FL_ITEM						= 256,
-	FL_ONGROUND					= 512,
-	FL_PARTIALGROUND			= 1024,	// not all corners are valid
-	FL_WATERJUMP				= 2048,	// player jumping out of water
-	FL_JUMPRELEASED				= 4096,	// for jump debouncing
-} eflags_t;
+#include "q_edict_flags.h" // QVR: edict flags shared with client movement prediction
 
 // entity effects
 typedef enum

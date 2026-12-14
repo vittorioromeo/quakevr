@@ -8,7 +8,7 @@
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "server.h"
+#include "q_edict_flags.h"
 #include "console.h"
 #include "world.h"
 #include "vr_slide.hpp"
@@ -913,12 +913,12 @@ void crawlMove(Body& b, const Input& in, const Rules& r, bool onground)
 namespace
 {
 
-[[nodiscard]] glm::vec3 gv(const float* v)
+[[nodiscard]] glm::vec3 loadVec(const float* v)
 {
     return glm::vec3{v[0], v[1], v[2]};
 }
 
-void sv(float* out, const glm::vec3& v)
+void storeVec(float* out, const glm::vec3& v)
 {
     out[0] = v.x;
     out[1] = v.y;
@@ -946,13 +946,13 @@ void sv(float* out, const glm::vec3& v)
         {
             break;
         }
-        pos = gv(tr.endpos);
+        pos = loadVec(tr.endpos);
         if (tr.fraction >= 1.f)
         {
             break;
         }
         const glm::vec3 rest = delta * (1.f - tr.fraction);
-        planes[count++]      = gv(tr.plane.normal);
+        planes[count++]      = loadVec(tr.plane.normal);
         // The rest of the move, off every plane met (along their crease for two); none that turns back.
         delta = glm::vec3{0.f};
         for (int i = 0; i < count; i++)
@@ -989,13 +989,13 @@ void sv(float* out, const glm::vec3& v)
 
 void moveBody(Body& b, const float* targetIn)
 {
-    const glm::vec3 origin = gv(b.origin), target = gv(targetIn);
+    const glm::vec3 origin = loadVec(b.origin), target = loadVec(targetIn);
     trace_t         tr = traceBody(b, origin, target);
     if (tr.allsolid)
     {
         return;
     }
-    glm::vec3 best = gv(tr.endpos);
+    glm::vec3 best = loadVec(tr.endpos);
     if (tr.fraction < 1.f)
     {
         const glm::vec3 vertical{origin.x, origin.y, target.z};
@@ -1007,8 +1007,8 @@ void moveBody(Body& b, const float* targetIn)
             {
                 continue;
             }
-            const trace_t   c   = traceBody(b, gv(a.endpos), target);
-            const glm::vec3 end = c.allsolid ? gv(a.endpos) : gv(c.endpos);
+            const trace_t   c   = traceBody(b, loadVec(a.endpos), target);
+            const glm::vec3 end = c.allsolid ? loadVec(a.endpos) : loadVec(c.endpos);
             if (glm::distance(end, target) < glm::distance(best, target))
             {
                 best = end;
@@ -1020,14 +1020,14 @@ void moveBody(Body& b, const float* targetIn)
             best = slid;
         }
     }
-    sv(b.origin, best);
+    storeVec(b.origin, best);
 }
 
 void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, float dt, HangSums* sums)
 {
     // The pull: each holding hand's motion relative to the body since the last step, the other way, weighted by how
     // far it moved; the holds' own motion carries the body.
-    const glm::vec3 carry = carryIn ? gv(carryIn) : glm::vec3{0.f};
+    const glm::vec3 carry = carryIn ? loadVec(carryIn) : glm::vec3{0.f};
     glm::vec3       pull{0.f};
     float           weights = 0.f, weight[2]{0.f, 0.f}, top = -1e9f;
     int             count = 0;
@@ -1038,7 +1038,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
         {
             continue;
         }
-        const glm::vec3 moved = gv(rel[k]) - gv(g.lastRel);
+        const glm::vec3 moved = loadVec(rel[k]) - loadVec(g.lastRel);
         const float     w     = glm::length(moved);
         if (ZA_ISFINITE(w))
         {
@@ -1055,7 +1055,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
     // What the body owes (earlier pulls it couldn't make) is made up first by a pull the other way; it never moves the
     // body by itself.
     glm::vec3 move3   = pulled;
-    glm::vec3 owedNow = gv(h.owed);
+    glm::vec3 owedNow = loadVec(h.owed);
     if (const float owed = glm::length(owedNow); owed > 1e-6f)
     {
         const glm::vec3 dir = owedNow / owed;
@@ -1066,7 +1066,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
             owedNow -= dir * used;
         }
     }
-    sv(h.owed, owedNow);
+    storeVec(h.owed, owedNow);
     if (h.slipping)
     {
         // No stamina left, slipping: the arms can't pull the body up; it sinks (to straight arms: the server's reach).
@@ -1076,7 +1076,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
 
     // The limits, each stopping the body only from going further past it: the feet no higher than the highest hold
     // (the mantle does that), the body within hangMaxReach (horizontally) of each hold.
-    const glm::vec3 origin  = gv(b.origin);
+    const glm::vec3 origin  = loadVec(b.origin);
     glm::vec3       target  = origin + carry + move3;
     const float     highest = top - h.minsZ + 2.f;
     if (target.z > highest)
@@ -1091,7 +1091,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
             {
                 continue;
             }
-            const glm::vec3 hold = gv(g.hold);
+            const glm::vec3 hold = loadVec(g.hold);
             glm::vec2       fromHold{target.x - hold.x, target.y - hold.y};
             const float     reach = za::max(hangMaxReach, glm::length(glm::vec2{origin.x - hold.x, origin.y - hold.y}));
             if (glm::length(fromHold) > reach)
@@ -1112,7 +1112,7 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
         step *= maxStep / glm::length(step);
     }
     vec3_t to;
-    sv(to, origin + step);
+    storeVec(to, origin + step);
     moveBody(b, to);
     VectorCopy(vec3_origin, b.velocity);
     b.flags &= ~FL_ONGROUND;
@@ -1125,11 +1125,11 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
     {
         if (sums->steps == 0)
         {
-            sv(sums->origin, origin);
+            storeVec(sums->origin, origin);
         }
         sums->steps++;
-        sv(sums->meant, gv(sums->meant) + meant);
-        sv(sums->wanted, gv(sums->wanted) + wanted);
+        storeVec(sums->meant, loadVec(sums->meant) + meant);
+        storeVec(sums->wanted, loadVec(sums->wanted) + wanted);
         sums->weights += weights;
         sums->weight[0] += weight[0];
         sums->weight[1] += weight[1];
@@ -1180,7 +1180,7 @@ namespace
 // over finds anything in the way); a narrow top's middle last.
 [[nodiscard]] bool findMantleLevel(Body& b, const Hang& h, const HangGrip& g, glm::vec3& mid, glm::vec3& to)
 {
-    const glm::vec3 origin = gv(b.origin);
+    const glm::vec3 origin = loadVec(b.origin);
     const float     z      = g.top - h.minsZ + 1.f;
     if (z < origin.z)
     {
@@ -1188,7 +1188,7 @@ namespace
     }
     const glm::vec3 out{g.out[0], g.out[1], 0.f};
     const glm::vec3 along{-out.y, out.x, 0.f};
-    const glm::vec3 lip                = gv(g.hold) + out * ledges::holdInset;
+    const glm::vec3 lip                = loadVec(g.hold) + out * ledges::holdInset;
     constexpr int   sideCount          = static_cast<int>(sizeof(mantleSides) / sizeof(mantleSides[0]));
     int             upState[sideCount] = {}; // 0: not swept yet, 1: clear (to upMid), -1: blocked
     glm::vec3       upMid[sideCount];
@@ -1286,7 +1286,7 @@ namespace
     {
         return false;
     }
-    const glm::vec3 origin = gv(b.origin);
+    const glm::vec3 origin = loadVec(b.origin);
     const float     z      = g.top - h.minsZ + 1.f;
     if (z < origin.z)
     {
@@ -1296,7 +1296,7 @@ namespace
     const float     tanSlope   = za::tan(glm::radians(slope));
     const glm::vec3 out{g.out[0], g.out[1], 0.f};
     const glm::vec3 along{-out.y, out.x, 0.f};
-    const glm::vec3 lip = gv(g.hold) + out * ledges::holdInset;
+    const glm::vec3 lip = loadVec(g.hold) + out * ledges::holdInset;
     for (const float side : mantleSides)
     {
         for (const float k : {20.f, 28.f, 36.f})
@@ -1314,7 +1314,7 @@ namespace
             {
                 continue; // nothing to stand on, or too steep (a wall's edge, a ramp)
             }
-            const glm::vec3 land = gv(down.endpos);
+            const glm::vec3 land = loadVec(down.endpos);
             if (!footing(b, h, land))
             {
                 continue;
@@ -1355,8 +1355,8 @@ bool findMantle(Body& b, const Hang& h, int k, float* mid, float* to)
     {
         return false;
     }
-    sv(mid, m);
-    sv(to, t);
+    storeVec(mid, m);
+    storeVec(to, t);
     return true;
 }
 
@@ -1374,7 +1374,7 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
         h.noRoom = false;
         return false;
     }
-    const glm::vec3 now = gv(b.origin);
+    const glm::vec3 now = loadVec(b.origin);
     for (int k = 0; k < 2; k++)
     {
         HangGrip& g = h.grips[k];
@@ -1400,7 +1400,7 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
             }
         }
         // No room found here lately, the body and the hold where they were: none yet.
-        if (g.missed && g.missAge < mantleRetry && glm::distance(now, gv(g.missOrigin)) <= mantleRetryMove &&
+        if (g.missed && g.missAge < mantleRetry && glm::distance(now, loadVec(g.missOrigin)) <= mantleRetryMove &&
             VectorCompare(g.hold, g.missHold) && g.top == g.missTop)
         {
             noRoom = true;
@@ -1411,7 +1411,7 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
         if (g.missed)
         {
             g.missAge = 0.f;
-            sv(g.missOrigin, now);
+            storeVec(g.missOrigin, now);
             VectorCopy(g.hold, g.missHold);
             g.missTop = g.top;
             noRoom    = true;

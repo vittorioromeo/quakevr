@@ -6,8 +6,7 @@
 #include <stdio.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_axestick.hpp"
-#include "vr_trace.hpp"
-#include "vr_progs.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_caldemo.hpp"

@@ -268,3 +268,16 @@ client local vr/vr_shadows vr/vr_shock vr/vr_sightalign vr/vr_water vr/vr_window
 server authoritative vr/vr_box3d vr/vr_carveislands_test vr/vr_crates vr/vr_deform vr/vr_geomodwater_test
 server authoritative vr/vr_ledgeshow vr/vr_nav vr/vr_physics_water vr/vr_propthink
 client local vr/vr_angvel vr/vr_rig2_reach vr/vr_skinedge vr/vr_texmips
+shared predicted vr/vr_pmove
+client local vr/vr_amb_fx vr/vr_avatar vr/vr_bodyclone vr/vr_gunfx vr/vr_lowceil vr/vr_muzzlewisps
+client local vr/vr_particles vr/vr_particles_blood vr/vr_particles_diag vr/vr_particles_trails vr/vr_presets
+client local vr/vr_propose_defaults vr/vr_shells vr/vr_slipseer vr/vr_still vr/vr_touch vr/vr_voice
+client local vr/vr_weaponfx
+server authoritative vr/vr_box3d_bladebody vr/vr_box3d_carve vr/vr_box3d_climb vr/vr_box3d_contacts
+server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_ragtool vr/vr_box3d_step
+server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
+server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
+server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
+shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agposerec vr/vr_agrigbase
+shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
+shared stateless vr/vr_strings vr/vr_worldcells_test

@@ -62,7 +62,7 @@
 #include "vr_particles.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_twohand.hpp"
 
@@ -322,7 +322,7 @@ void bubblesOff(int h, const glm::vec3& at, float w)
     const float amount  = za::clamp(vr_flat_swim_bubbles.value, 0.f, 5.f);
     const bool  power   = sw().phase >= strokeStart && sw().phase < 0.5f;
     if (amount <= 0.f || dt <= 0.f || !power || !sw().swimming ||
-        !worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        !worldtrace::isLiquid(worldtrace::clientLiquidContents(at)))
     {
         sw().bubbleDue[h] = 0.f;
         return;

@@ -234,6 +234,8 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
 
 ## 9. Refactors (1.1 is out: now due)
 
+- **Seat and network migration** (SPLITSCREEN.md, 2026-12-15). 297 VR units remain in `legacy_mixed.txt`. Split view-only inputs from server state in the physics and avatar bridges, then tackle prediction, world replicas and the remaining per-seat state. Keep testing dedicated clients and listen hosts.
+
 1. Formatting: clang-format (Zancle configs) on first-party code, `// clang-format off/on` round hand-aligned tables,
    then clang-tidy fixes; one commit in `.git-blame-ignore-revs`. Never Ironwail's code. Hold until agent/split is merged (a mass reformat conflicts with it).
 2. One player walk (mpreview B4): `vr_pmove.cpp` copies sv_user.c / sv_phys.c's walk, air, swim, gravity and flyMove
