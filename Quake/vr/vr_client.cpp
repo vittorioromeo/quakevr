@@ -143,6 +143,29 @@
 #include "vr_api_proto.h"
 
 #include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_gear_net.hpp"
+
+namespace qvr::gearNet
+{
+void captureLamp(const SeatCtx& ctx, VrMove& move)
+{
+    // Monster senses still need the flashlight beam in single player.
+    move.lampLit = flashlight::beamNow(move.lampLens, move.lampDir, move.lampRange, move.lampCos);
+    if (ctx.client().maxclients > 1)
+    {
+        flashlight::netLamp(move.lamp);
+        if (move.lamp.flags & VrDrawnLamp::placedBit)
+            move.lamp.origin += view::netDrawnShift(move.origin);
+    }
+}
+
+void captureLighter(const SeatCtx&, VrMove& move)
+{
+    // The local server also needs a lit wick. writeMove handles the loose pose.
+    lighter::writeMove(move);
+}
+} // namespace qvr::gearNet
 
 using namespace qvr;
 using namespace qvr::protocol;
@@ -537,11 +560,11 @@ void setButtons(VrMove& move)
     move.sawCord   = chainsaw::moveBits();
     move.handDrop  = weight::dropBits();
     move.handSynth = handsource::moveBits();
-    if (lighter::held(HAND_OFF) || flashlight::holds(HAND_OFF) || chainsaw::holds(HAND_OFF))
+    if (gearNet::held(HAND_OFF) || chainsaw::holds(HAND_OFF))
     {
         move.buttons |= QVR_BUTTON_OFFHANDBUSY;
     }
-    if (lighter::held(HAND_MAIN) || flashlight::holds(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
+    if (gearNet::held(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
     {
         move.buttons |= QVR_BUTTON_MAINHANDBUSY;
     }
@@ -644,8 +667,7 @@ void poseMove(VrMove& move)
     move.headPos   = hs.head;
     move.poseClock = hs.poseTime >= 0.0 ? poseClockOf(hs.poseTime) : -1.f;
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
-    move.lampLit = flashlight::beamNow(move.lampLens, move.lampDir, move.lampRange, move.lampCos);
-    move.light   = stealth::lightAt(move.origin);
+    move.light = stealth::lightAt(move.origin);
 
     // The server walks the player by this over its frame (units per second).
     if (host_frametime > 0.0)
@@ -671,7 +693,6 @@ void poseMove(VrMove& move)
         // (flatanimsync: his kick, stomp, sweep, wall kick; mpbodysync's red check: none sent under vr_mp_test_noaction)
         move.body.action = vr_mp_test_noaction.value != 0.f ? bodyaction::State{} : bodyaction::local();
         view::netHolsters(move.holsters); // (and his holsters: B6b)
-        flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
         view::netGear(move.gear);         // (and his worn gear: syncfix)
         // (mpsmooth) All drawn last frame, from last frame's origin: moved onto this move's (view::netDrawnShift)
         const glm::vec3 shift = view::netDrawnShift(move.origin);
@@ -684,15 +705,18 @@ void poseMove(VrMove& move)
         {
             move.holsters.origin[i] += move.holsters.valid && (move.holsters.weapons & (1 << i)) ? shift : glm::vec3{0.f};
         }
-        move.lamp.origin += (move.lamp.flags & VrDrawnLamp::placedBit) ? shift : glm::vec3{0.f};
         for (int i = 0; i < VrDrawnGear::count; i++)
         {
             move.gear.origin[i] += (move.gear.shown & (1 << i)) ? shift : glm::vec3{0.f};
         }
     }
 
-    // A held lighter also matters to the local server in a one-player game.
-    lighter::writeMove(move);
+    const auto ctx = seat::currentCtx();
+    for (const auto& entry : gearNet::table)
+    {
+        if (ctx.seat().parts[static_cast<int>(entry.owner)])
+            (flatplay::active() ? entry.flat : entry.vr)(ctx, move);
+    }
     move.headVel = hs.headVel;
     // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not
     // the hands: no move since it was placed.
