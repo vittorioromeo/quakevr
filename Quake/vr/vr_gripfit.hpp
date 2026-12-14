@@ -78,15 +78,6 @@ void                    setPlayerRig(int slot, int hand, const PlayerRig& rig);
 // The hand's points the fit poses (the palm's: 0 when the hand's mesh is not loaded here; vr_mp_prefs's).
 [[nodiscard]] int rigPointCount();
 
-// Compact palm props only. Try the hand as offered, then progressively closer
-// to the grip channel. All translations are in the prop's frame.
-struct Transfer
-{
-    glm::vec3 centre;
-    float     limit;
-    int       fingers{-1}; // -1 without a rig, otherwise non-thumb fingers within reach
-};
-
 // Server side, at a grab: the hand `hand` of player entity `player` (this game's own player's rig as drawn here, another's
 // as his client sent it), taken to the prop's frame by `handToProp` and `handInProp` (p_prop = handToProp * p_hand +
 // handInProp); the prop entity `num` (its Box3D hulls, pushed out to its drawn vertices `drawn`, its frame; nullptr: read
@@ -100,8 +91,7 @@ bool fit(int                          num,
          const glm::vec3&             lo,
          const glm::vec3&             hi,
          const za::Vector<glm::vec3>* drawn,
-         glm::vec3&                   move,
-         Transfer*                    transfer = nullptr);
+         glm::vec3&                   move);
 
 // What the last fit did.
 [[nodiscard]] const Result& last();

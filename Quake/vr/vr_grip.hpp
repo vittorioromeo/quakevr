@@ -132,11 +132,12 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 [[nodiscard]] glm::vec3 serverFromPouch(edict_t* e, const float* handAngles, const glm::vec3& offset, bool front = false);
 // The hand (0 off, 1 main) entity `num` was taken by (serverTake), -1 if none is kept for it.
 [[nodiscard]] int serverHand(int num);
-// A second hand approaching a compact palm prop. In the hand's axes, the shift that
-// brings the grip channel onto its near face, keeping the object's current turn.
+// True for a re-grippable palm or handle prop, excluding manual poses.
+[[nodiscard]] bool freeGrip(const Prop& prop);
+// Wrist translation in hand space for a procedural palm or handle grip.
 [[nodiscard]] bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift);
 // Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
-void handOff(int num, edict_t* player, int hand);
+bool handOff(int num, edict_t* player, int hand, Place& current, const glm::vec3& origin);
 void forget(int num);
 void resetServer();
 
