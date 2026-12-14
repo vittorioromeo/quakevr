@@ -1075,15 +1075,12 @@ void frameEnd()
     map.stats.splatMs = (Sys_DoubleTime() - map.frameStart) * 1000.0;
 }
 
-void clear()
+void clear(int seatIndex)
 {
-    for (int i = 0; i < seat::maxSeats; ++i)
-    {
-        MapState& map       = windows.get(i);
-        map.centred         = false; // (the next frame empties it all and sends it)
-        map.now             = 0.f;
-        map.contactResponse = 0.f;
-    }
+    MapState& map       = windows.get(seatIndex);
+    map.centred         = false; // the next frame empties this view and uploads it
+    map.now             = 0.f;
+    map.contactResponse = 0.f;
 }
 
 void verify(const int frames)

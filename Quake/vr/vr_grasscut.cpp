@@ -9,6 +9,7 @@
 #include "vr_grasshands.hpp"
 #include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
+#include "vr_visible_movers.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -110,8 +111,7 @@ struct CutState
     bool                        soundWanted{false};
     Stats                       stats;
     // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
-    za::Vector<glm::vec3> moverPos;
-    za::Vector<int>       moverFrame;
+    VisibleMovers movers;
 };
 
 // seat-shared: the local player's blades cut the one grass (one per client).
@@ -440,8 +440,7 @@ void clientReset()
     }
     st.time  = -1.0;
     st.stats = Stats{};
-    st.moverPos.clear(); // (gemrev2: the last map's movers; an edict slot used again is no line from there)
-    st.moverFrame.clear();
+    st.movers.clear();
 }
 // seat-shared: a registration, not state.
 mem::Reset cutClientStateReset{"grasscut", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -651,6 +650,21 @@ void frame(const SeatCtx& view, const bool sharedOnce)
             st.stats.cells += static_cast<za::U32>(cells);
         }
     }
+    // A projectile might be visible only to this seat. The shared history
+    // suppresses duplicate shots without advancing clippings more than once.
+    if (vr_grass_cut_shot.value > 0.f)
+    {
+        st.movers.visit(view,
+                        0.f,
+                        [](const qmodel_t&, const glm::vec3& from, const glm::vec3& at, float dist2, float dt)
+        {
+            const float minMove = 400.f * dt;
+            if (dist2 > minMove * minMove)
+            {
+                (void)shotLine(from, at);
+            }
+        });
+    }
     if (!sharedOnce)
     {
         // Refresh the draw list for new clippings without advancing old ones twice.
@@ -660,36 +674,6 @@ void frame(const SeatCtx& view, const bool sharedOnce)
         }
         playSound();
         return;
-    }
-    // Projectiles low through the grass (nails, rockets, grenades, flares; the cobwebs' fast movers, vr_amb_webs.cpp):
-    // their move this frame nicks it as a shot's line does
-    if (vr_grass_cut_shot.value > 0.f)
-    {
-        if (st.moverPos.size() < static_cast<za::SizeT>(cl_max_edicts))
-        {
-            st.moverPos.resize(static_cast<za::SizeT>(cl_max_edicts), glm::vec3{0.f});
-            st.moverFrame.resize(static_cast<za::SizeT>(cl_max_edicts), -10);
-        }
-        const float frameDt = static_cast<float>(za::max(cl.time - cl.oldtime, 1e-3));
-        for (int i = 0; i < cl_numvisedicts; ++i)
-        {
-            const entity_t* e = cl_visedicts[i];
-            if (!e || !e->model || e->model->type != mod_alias || e < cl_entities || e >= cl_entities + cl_max_edicts)
-            {
-                continue;
-            }
-            const za::SizeT k = static_cast<za::SizeT>(e - cl_entities);
-            const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
-            const bool      known = st.moverFrame[k] == host_framecount - 1;
-            const glm::vec3 from  = st.moverPos[k];
-            st.moverPos[k]        = p;
-            st.moverFrame[k]      = host_framecount;
-            const float moved     = glm::length(p - from);
-            if (known && static_cast<int>(k) != cl.viewentity && moved / frameDt > 400.f && moved < 300.f)
-            {
-                (void)shotLine(from, p);
-            }
-        }
     }
     benchStep();
     (void)cells::take(clipCells, clipTaken);
@@ -1203,6 +1187,15 @@ void bench_f()
 
 void info_f()
 {
+    seat::forEachLocalSeat([](const SeatCtx& ctx)
+    {
+        const auto& n = st.movers.last(ctx);
+        Con_Printf("grass cut movers seat %d: %d unique, %d already seen, %d moving\n",
+                   ctx.index() + 1,
+                   n.unique,
+                   n.shared,
+                   n.moved);
+    });
     const Stats& s = st.stats;
     Con_Printf(
         "grass cut: %s; %u cells cut now (%u since the map's start, %u sweeps, %u flat swings); %u clippings (%u "

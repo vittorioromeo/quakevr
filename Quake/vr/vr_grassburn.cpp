@@ -2,6 +2,7 @@
 
 #include "vr_grassburn.hpp"
 #include "vr_grass.hpp"
+#include "vr_seat.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -98,26 +99,33 @@ struct HotCell
     double  at{0.0};
 };
 
-struct BurnState
+// Shared world data, independent toroidal GPU windows. Shadow passes read
+// the previous frame's window and uniform block for the same seat.
+struct BurnWindow
 {
-    za::Vector<HotCell>                                   hot;
-    za::Vector<BurnChunk>                                 chunks;
-    ankerl::unordered_dense::map<za::U64, za::U32>        index; // key -> chunks
-    za::Vector<za::U64>                                   dirty; // chunks changed since the last frame
-    ChunkTest                                             chunkTest{nullptr};
     GLuint                                                tex{0};
     za::Array<Slot, static_cast<za::SizeT>(SLOTS* SLOTS)> slots{};
     glm::ivec2                                            windowMin{0};
     bool                                                  centred{false};
-    const qmodel_t*                                       lavaModel{nullptr}; // the lava edges were scanned on
-    float                                                 lavaRadius{-1.f};
-    double                                                nextFlame{0.0};
-    double                                                nextRegrow{-1.0};
-    double                                                nextCutRegrow{-1.0};
-    float                                                 regrowCarry{0.f}; // (a step's fraction: regrow)
-    float                                                 cutRegrowCarry{0.f};
-    Stats                                                 stats;
-    za::Array<za::U8, CHUNK_CELLS * 4>                    upload{}; // a tile being sent (RGBA: burn, cut, heat, 0)
+};
+
+struct BurnState
+{
+    za::Vector<HotCell>                            hot;
+    za::Vector<BurnChunk>                          chunks;
+    ankerl::unordered_dense::map<za::U64, za::U32> index; // key -> chunks
+    za::Vector<za::U64>                            dirty; // chunks changed since the last frame
+    ChunkTest                                      chunkTest{nullptr};
+    seat::PerSeat<BurnWindow>                      windows;
+    const qmodel_t*                                lavaModel{nullptr}; // the lava edges were scanned on
+    float                                          lavaRadius{-1.f};
+    double                                         nextFlame{0.0};
+    double                                         nextRegrow{-1.0};
+    double                                         nextCutRegrow{-1.0};
+    float                                          regrowCarry{0.f}; // (a step's fraction: regrow)
+    float                                          cutRegrowCarry{0.f};
+    Stats                                          stats;
+    za::Array<za::U8, CHUNK_CELLS * 4>             upload{}; // a tile being sent (RGBA: burn, cut, heat, 0)
 };
 
 // seat-shared: one burn map, the world's (splitscreen seats see the same burnt grass).
@@ -220,32 +228,32 @@ void dropChunk(const za::U32 i)
 
 // ---- the texture ----------------------------------------------------------------------------------------------------
 
-void ensureTexture()
+void ensureTexture(BurnWindow& window)
 {
-    if (burns.tex != 0)
+    if (window.tex != 0)
     {
         return;
     }
     za::Vector<za::U8> zeros;
     zeros.resize(static_cast<za::SizeT>(TEX) * TEX * 4, za::U8{0});
-    glGenTextures(1, &burns.tex);
+    glGenTextures(1, &window.tex);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as sendTile: unit 0 selected)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, TEX, TEX, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    GL_ObjectLabelFunc(GL_TEXTURE, burns.tex, -1, "grass burn map"); // (vr_vram_report)
-    for (Slot& s : burns.slots)
+    GL_ObjectLabelFunc(GL_TEXTURE, window.tex, -1, "grass burn map"); // (vr_vram_report)
+    for (Slot& s : window.slots)
     {
         s = Slot{};
     }
-    burns.centred = false;
+    window.centred = false;
 }
 
 // Slot (sx, sy) sent the chunk `c` (nullptr: zeros).
-void sendTile(const int sx, const int sy, const BurnChunk* c)
+void sendTile(const BurnWindow& window, const int sx, const int sy, const BurnChunk* c)
 {
     for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
     {
@@ -257,25 +265,25 @@ void sendTile(const int sx, const int sy, const BurnChunk* c)
     // (GL_BindNative skips a texture already bound there, unit and all: the null texture first selects unit 0, so the
     // upload never lands on another unit's texture: vr_grassbend.cpp's uploadRect)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
     glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RGBA, GL_UNSIGNED_BYTE, burns.upload.data());
     ++burns.stats.uploads;
     ++burns.stats.uploadsTotal;
 }
 
 // The chunk the window shows in slot (sx, sy) now.
-[[nodiscard]] glm::ivec2 slotChunk(const int sx, const int sy)
+[[nodiscard]] glm::ivec2 slotChunk(const BurnWindow& window, const int sx, const int sy)
 {
-    return glm::ivec2{burns.windowMin.x + ((sx - burns.windowMin.x) & (SLOTS - 1)),
-                      burns.windowMin.y + ((sy - burns.windowMin.y) & (SLOTS - 1))};
+    return glm::ivec2{window.windowMin.x + ((sx - window.windowMin.x) & (SLOTS - 1)),
+                      window.windowMin.y + ((sy - window.windowMin.y) & (SLOTS - 1))};
 }
 
 // Slot (sx, sy) brought up to date: its chunk's burns sent if it shows another one now (or zeros over old burns), or
 // `force`d (its chunk changed).
-void refreshSlot(const int sx, const int sy, const bool force)
+void refreshSlot(BurnWindow& window, const int sx, const int sy, const bool force)
 {
-    Slot&            s   = burns.slots[static_cast<za::SizeT>(sy * SLOTS + sx)];
-    const glm::ivec2 ch  = slotChunk(sx, sy);
+    Slot&            s   = window.slots[static_cast<za::SizeT>(sy * SLOTS + sx)];
+    const glm::ivec2 ch  = slotChunk(window, sx, sy);
     const za::U64    key = keyOf(ch.x, ch.y);
     if (s.shown && s.key == key && !force)
     {
@@ -284,7 +292,7 @@ void refreshSlot(const int sx, const int sy, const bool force)
     const BurnChunk* c = find(key);
     if (c || s.nonZero)
     {
-        sendTile(sx, sy, c);
+        sendTile(window, sx, sy, c);
     }
     s.key     = key;
     s.shown   = true;
@@ -644,9 +652,27 @@ bool flame(const glm::vec3& bottom, const float radius)
     return flameAt(bottom, radius, true);
 }
 
-void frame(const glm::vec3& view, const double now)
+static void releaseWindow(BurnWindow& window)
+{
+    if (window.tex != 0)
+    {
+        GL_DeleteNativeTexture(window.tex);
+        window.tex     = 0;
+        window.centred = false;
+    }
+}
+
+void frame(int seatIndex, const glm::vec3& view, const double now)
 {
     burns.stats.uploads = 0;
+    for (int i = 1; i < seat::maxSeats; ++i)
+    {
+        BurnWindow& other = burns.windows.get(i);
+        if (other.tex && !seat::plays(i))
+        {
+            releaseWindow(other);
+        }
+    }
     if (!wanted())
     {
         return;
@@ -715,10 +741,10 @@ void frame(const glm::vec3& view, const double now)
     burns.hot.resize(lit, HotCell{});
     burns.stats.hotCells   = static_cast<za::U32>(lit);
     burns.stats.hotWaiting = waiting;
-    uploadWindow(view);
+    uploadWindow(seatIndex, view);
 }
 
-void uploadWindow(const glm::vec3& view)
+void uploadWindow(int seatIndex, const glm::vec3& view)
 {
     if (!wanted())
     {
@@ -728,38 +754,48 @@ void uploadWindow(const glm::vec3& view)
     if (!burns.dirty.empty())
     {
         countCells();
-    }
-    if (burns.chunks.empty() && burns.tex == 0)
-    {
+        // Flush each dirty tile to every resident window that contains it,
+        // even if its owner already drew. New windows fill from the CPU map.
+        for (int i = 0; i < seat::maxSeats; ++i)
+        {
+            BurnWindow& window = burns.windows.get(i);
+            if (!window.centred)
+            {
+                continue;
+            }
+            for (const za::U64 key : burns.dirty)
+            {
+                const int cx = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key >> 32)));
+                const int cy = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key & 0xffffffffu)));
+                if (cx >= window.windowMin.x && cx < window.windowMin.x + SLOTS && cy >= window.windowMin.y &&
+                    cy < window.windowMin.y + SLOTS)
+                {
+                    refreshSlot(window, cx & (SLOTS - 1), cy & (SLOTS - 1), true);
+                }
+            }
+        }
         burns.dirty.clear();
+    }
+    BurnWindow& window = burns.windows.get(seatIndex);
+    if (burns.chunks.empty() && window.tex == 0)
+    {
         return; // (nothing burnt yet: no texture)
     }
-    ensureTexture();
+    ensureTexture(window);
     const glm::ivec2 want{static_cast<int>(za::floor(view.x / CHUNK)) - SLOTS / 2,
                           static_cast<int>(za::floor(view.y / CHUNK)) - SLOTS / 2};
-    if (!burns.centred || want != burns.windowMin)
+    if (!window.centred || want != window.windowMin)
     {
-        burns.windowMin = want;
-        burns.centred   = true;
+        window.windowMin = want;
+        window.centred   = true;
         for (int sy = 0; sy < SLOTS; ++sy)
         {
             for (int sx = 0; sx < SLOTS; ++sx)
             {
-                refreshSlot(sx, sy, false);
+                refreshSlot(window, sx, sy, false);
             }
         }
     }
-    for (const za::U64 key : burns.dirty)
-    {
-        const int cx = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key >> 32)));
-        const int cy = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key & 0xffffffffu)));
-        if (cx >= burns.windowMin.x && cx < burns.windowMin.x + SLOTS && cy >= burns.windowMin.y &&
-            cy < burns.windowMin.y + SLOTS)
-        {
-            refreshSlot(cx & (SLOTS - 1), cy & (SLOTS - 1), true);
-        }
-    }
-    burns.dirty.clear();
 }
 
 void clear()
@@ -775,11 +811,15 @@ void clear()
     burns.nextCutRegrow  = -1.0;
     burns.regrowCarry    = 0.f;
     burns.cutRegrowCarry = 0.f;
-    for (Slot& s : burns.slots)
+    for (int i = 0; i < seat::maxSeats; ++i)
     {
-        s.shown = false; // (a slot with old burns sent zeros at the next frame)
+        BurnWindow& window = burns.windows.get(i);
+        window.centred     = false;
+        for (Slot& s : window.slots)
+        {
+            s.shown = false; // old non-zero tiles need clearing on their next use
+        }
     }
-    burns.centred            = false;
     const za::U32 total      = burns.stats.uploadsTotal;
     burns.stats              = Stats{};
     burns.stats.uploadsTotal = total;
@@ -787,30 +827,25 @@ void clear()
 
 void release()
 {
-    if (burns.tex != 0)
+    for (int i = 0; i < seat::maxSeats; ++i)
     {
-        GL_DeleteNativeTexture(burns.tex);
-        burns.tex = 0;
+        releaseWindow(burns.windows.get(i));
     }
-    for (Slot& s : burns.slots)
-    {
-        s = Slot{};
-    }
-    burns.centred = false;
 }
 
-unsigned texture()
+unsigned texture(int seatIndex)
 {
-    return burns.tex;
+    return burns.windows.get(seatIndex).tex;
 }
 
-glm::vec4 uniform0()
+glm::vec4 uniform0(int seatIndex)
 {
-    const bool live = burns.tex != 0 && !burns.chunks.empty();
+    const BurnWindow& window = burns.windows.get(seatIndex);
+    const bool        live   = window.tex != 0 && !burns.chunks.empty();
     return glm::vec4{CELL * static_cast<float>(TEX),
                      live ? (vr_grass_burn_show.value != 0.f ? 2.f : 1.f) : 0.f,
-                     static_cast<float>(burns.windowMin.x),
-                     static_cast<float>(burns.windowMin.y)};
+                     static_cast<float>(window.windowMin.x),
+                     static_cast<float>(window.windowMin.y)};
 }
 
 glm::vec4 uniform1()
@@ -828,8 +863,15 @@ const Stats& stats()
 
 za::U32 bytes()
 {
-    const za::U32 cpu = static_cast<za::U32>(burns.chunks.capacity() * sizeof(BurnChunk) + burns.index.size() * 16u);
-    return cpu + (burns.tex != 0 ? static_cast<za::U32>(TEX * TEX * 2) : 0u);
+    const za::U32 cpu = static_cast<za::U32>(
+        sizeof(burns) + burns.chunks.capacity() * sizeof(BurnChunk) + burns.index.size() * 16u +
+        burns.hot.capacity() * sizeof(HotCell) + burns.dirty.capacity() * sizeof(za::U64));
+    za::U32 gpu = 0;
+    for (int i = 0; i < seat::maxSeats; ++i)
+    {
+        gpu += texture(i) ? static_cast<za::U32>(TEX * TEX * 4) : 0u;
+    }
+    return cpu + gpu;
 }
 
 float read(const glm::vec3& p)
@@ -1212,14 +1254,14 @@ void testFront()
              a.most,
              bound));
     // partway: some cells still wait, some burn, none is over; the burn (what a saved game holds) the same
-    frame(f, cl.time + static_cast<double>(a.most) * 0.5);
+    frame(0, f, cl.time + static_cast<double>(a.most) * 0.5);
     const Stats partway = burns.stats;
     check(speed <= 0.f || (partway.hotCells == a.cells && partway.hotWaiting > 0 &&
                            partway.hotWaiting < partway.hotCells && hash() == whole),
           va("halfway through the front's spread: %u cells wait, %u burn, the burn itself whole",
              partway.hotWaiting,
              partway.hotCells - partway.hotWaiting));
-    frame(f, cl.time + static_cast<double>(a.most + life) + 0.05);
+    frame(0, f, cl.time + static_cast<double>(a.most + life) + 0.05);
     za::U32 warm = 0;
     for (const BurnChunk& c : burns.chunks)
     {
@@ -1250,29 +1292,30 @@ void finish()
 }
 
 // The texture's tiles of the stored chunks in the window against the CPU's (desktop GL: read back).
-[[nodiscard]] int tilesDiffering(int& compared)
+[[nodiscard]] int tilesDiffering(int& compared, int seatIndex = 0)
 {
     compared = 0;
 #ifdef __ANDROID__
     return 0;
 #else
-    if (burns.tex == 0)
+    const BurnWindow& window = burns.windows.get(seatIndex);
+    if (window.tex == 0)
     {
         return -1;
     }
     za::Vector<za::U8> gpu;
-    gpu.resize(static_cast<za::SizeT>(TEX) * TEX * 2, za::U8{0});
+    gpu.resize(static_cast<za::SizeT>(TEX) * TEX * 4, za::U8{0});
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RG, GL_UNSIGNED_BYTE, gpu.data());
+    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, gpu.data());
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     int differing = 0;
     for (int sy = 0; sy < SLOTS; ++sy)
     {
         for (int sx = 0; sx < SLOTS; ++sx)
         {
-            const glm::ivec2 ch = slotChunk(sx, sy);
+            const glm::ivec2 ch = slotChunk(window, sx, sy);
             const BurnChunk* c  = find(keyOf(ch.x, ch.y));
             bool             ok = true;
             for (int y = 0; y < CELLS && ok; ++y)
@@ -1282,8 +1325,9 @@ void finish()
                     const za::SizeT k    = static_cast<za::SizeT>(y * CELLS + x);
                     const za::U8    want = c ? cellValue(*c, k) : za::U8{0};
                     const za::U8    cutW = c ? c->cut[k] : za::U8{0};
-                    const za::SizeT g    = static_cast<za::SizeT>((sy * CELLS + y) * TEX + sx * CELLS + x) * 2;
-                    ok                   = gpu[g] == want && gpu[g + 1] == cutW;
+                    const za::SizeT g    = static_cast<za::SizeT>((sy * CELLS + y) * TEX + sx * CELLS + x) * 4;
+                    ok                   = gpu[g] == want && gpu[g + 1] == cutW && gpu[g + 2] == (c ? c->heat[k] : 0) &&
+                                           gpu[g + 3] == (c && c->heat[k] ? 255 : 0);
                 }
             }
             compared += c ? 1 : 0;
@@ -1415,15 +1459,19 @@ void testBurnt()
     const int before   = tilesDiffering(compared);
     check(before == 0 && compared > 0, va("the texture holds the burns (%d of %d tiles differ)", before, compared));
     const za::U32 sent = burns.stats.uploadsTotal;
-    frame(burnTest.feet + glm::vec3{CHUNK * SLOTS, 0.f, 0.f}, cl.time);
-    frame(burnTest.feet, cl.time);
+    frame(0, burnTest.feet + glm::vec3{CHUNK * SLOTS, 0.f, 0.f}, cl.time);
+    frame(0, burnTest.feet, cl.time);
     const int after = tilesDiffering(compared);
     check(after == 0 && burns.stats.uploadsTotal > sent,
           va("the window away and back: the tiles sent again (%u) and the same (%d differ)",
              burns.stats.uploadsTotal - sent,
              after));
-    check(bytes() < 4u * 1024u * 1024u,
-          va("the burn map's memory %.2f MB (%u chunks)", bytes() / 1048576.0, burns.stats.chunks));
+    // GL_RGBA8 takes four bytes per texel (burn, cut, heat and weight).
+    // Keep the 2 MiB CPU allowance and require just one window in solo play.
+    constexpr za::U32 gpu   = TEX * TEX * 4u;
+    const za::U32     total = bytes();
+    check(texture(0) && total >= gpu && total - gpu < 2u * 1024u * 1024u,
+          va("one burn window and sparse map %.2f MB (%u chunks)", total / 1048576.0, burns.stats.chunks));
 
     // Regrowth on: the burns grow back (the lava edges' stay). (A release build's tunables are fixed: not checked.)
 #ifdef QVR_RELEASE
@@ -1492,9 +1540,9 @@ void fireInfo_f()
 
 } // namespace
 
-int textureDiffers(int& compared)
+int textureDiffers(int& compared, int seatIndex)
 {
-    return tilesDiffering(compared);
+    return tilesDiffering(compared, seatIndex);
 }
 
 void init()

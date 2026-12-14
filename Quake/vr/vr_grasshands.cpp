@@ -1758,11 +1758,12 @@ int handPoints(const int hand, float* at, float* radius, float* vel, const int r
     return n;
 }
 
-void reset()
+void reset(int seatIndex)
 {
-    for (int i = 0; i < seat::maxSeats; ++i)
+    localHands.get(seatIndex) = GrassHands{};
+    if (seatIndex != 0)
     {
-        localHands.get(i) = GrassHands{};
+        return;
     }
     for (GrassHands& rh : remoteHands)
     {

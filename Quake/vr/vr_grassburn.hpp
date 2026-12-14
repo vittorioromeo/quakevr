@@ -4,7 +4,7 @@
 // moved by wind or bending (grass_vertex_shader); it may grow back slowly (vr_grass_burn_regrow, off by default).
 //
 // Stored sparsely: a chunk (256 units, vr_grass.cpp's) only once something burnt grass in it, 32 x 32 cells of 8 units,
-// a byte each (the burns, and apart the lava edges' fixed ones). The shader reads a 1024 x 1024 R8 texture: a window of
+// a byte each (the burns, and apart the lava edges' fixed ones). Each local view samples a lazy 1024 x 1024 RGBA8 window of
 // 32 x 32 chunks round the view, a chunk always in the same 32 x 32 tile (toroidal: a chunk's tile is its key mod 32),
 // so moving sends only the tiles of burnt chunks entering it (or a cleared tile its zeros); filtered (one bilinear read).
 //
@@ -61,15 +61,16 @@ bool disc(const glm::vec2& centre, float radius, float strength, bool fixed);
 
 // Once a frame (the grass's): the flames seen, the lava edges (on a new map), regrowth, the window round `view` and the
 // tiles sent. `now`: cl.time.
-void frame(const glm::vec3& view, double now);
+void frame(int seatIndex, const glm::vec3& view, double now);
 // A later local view: expose the same cuts and burns without advancing fire or regrowth again.
-void uploadWindow(const glm::vec3& view);
+void uploadWindow(int seatIndex, const glm::vec3& view);
 
 void clear();   // every burn gone (a new map)
-void release(); // the texture freed (grass off, video shutdown); the burns kept
+void release(); // all seat textures freed (grass off, video shutdown); the burns kept
 
-[[nodiscard]] unsigned texture(); // GLuint, 0 if none
-[[nodiscard]] glm::vec4 uniform0(); // x: units the texture spans, y: 1 live (2: shown, Debug), zw: the window's first chunk
+[[nodiscard]] unsigned  texture(int seatIndex); // GLuint, 0 if none
+[[nodiscard]] glm::vec4 uniform0(
+    int seatIndex); // x: units the texture spans, y: 1 live (2: shown, Debug), zw: the window's first chunk
 [[nodiscard]] glm::vec4    uniform1(); // x: a burnt blade's height share, y: darkness, z: lean (radians), w: stillness
 [[nodiscard]] const Stats& stats();
 [[nodiscard]] za::U32      bytes();                  // CPU + GPU
@@ -88,7 +89,7 @@ bool cut(const glm::vec2& xy, float height);
 void                clearCuts(); // every cut gone (the burns kept)
 // The texture's tiles of the stored chunks in the window against the CPU's store (desktop GL: read back): the tiles
 // that differ (-1: no texture), `compared` the stored chunks compared.
-[[nodiscard]] int textureDiffers(int& compared);
+[[nodiscard]] int textureDiffers(int& compared, int seatIndex = 0);
 
 void init();      // its commands (vr_grass_burn_test, vr_grass_burn_here, vr_grass_burn_clear)
 void testFrame(); // vr_grass_burn_test's steps, once a host frame
