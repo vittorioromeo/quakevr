@@ -7,6 +7,7 @@
 #include "vr_grassburn.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -94,18 +95,18 @@ struct BladeHistory
 
 struct CutState
 {
-    Clip         clips[MAX_CLIPS];
-    Blade        drawn[MAX_CLIPS];
-    int          count{0};
-    int          spawnsThisFrame{0};
-    BladeHistory blades[seat::maxSeats];
-    double       time{-1.0};     // cl.time of the last frame
-    double       nextSound{0.0}; // realtime
-    sfx_t*       sfx{nullptr};
-    bool         sfxLoaded{false};
-    glm::vec3    soundAt{0.f};
-    bool         soundWanted{false};
-    Stats        stats;
+    Clip                        clips[MAX_CLIPS];
+    Blade                       drawn[MAX_CLIPS];
+    int                         count{0};
+    int                         spawnsThisFrame{0};
+    seat::PerSeat<BladeHistory> blades;
+    double                      time{-1.0};     // cl.time of the last frame
+    double                      nextSound{0.0}; // realtime
+    sfx_t*                      sfx{nullptr};
+    bool                        sfxLoaded{false};
+    glm::vec3                   soundAt{0.f};
+    bool                        soundWanted{false};
+    Stats                       stats;
     // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
     za::Vector<glm::vec3> moverPos;
     za::Vector<int>       moverFrame;
@@ -416,9 +417,9 @@ void clearClips()
 void clientReset()
 {
     clearClips();
-    for (BladeHistory& b : st.blades)
+    for (int i = 0; i < seat::maxSeats; ++i)
     {
-        b = BladeHistory{};
+        st.blades.get(i) = BladeHistory{};
     }
     st.time  = -1.0;
     st.stats = Stats{};
@@ -580,9 +581,9 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     return cells;
 }
 
-void frame(const bool sharedOnce)
+void frame(const SeatCtx& view, const bool sharedOnce)
 {
-    BladeHistory& blade = st.blades[seat::current().index];
+    BladeHistory& blade = st.blades.get(view);
     if (blade.frame != host_framecount - 1)
     {
         blade = BladeHistory{};

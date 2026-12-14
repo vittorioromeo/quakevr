@@ -8,6 +8,8 @@
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassviews.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_burnfx.hpp"
 #include "vr_grasscut.hpp"
@@ -349,19 +351,19 @@ struct GrassState
     glm::vec3 walkerVel{0.f};
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
-    int                 uboFrame{-1};
-    int                 uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
-    int                 slotRefills{0};        // ... filled again for a later view (vr_grass_info)
-    int                 slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
-    GrassUbo            seatUbo[seat::maxSeats]{};
-    int                 uboSeat{-1};
-    int                 lastSplats{0}; // the bend map's shapes splatted the last frame
-    int                 lastActiveImpulses{0};
-    int                 lastDrawnChunks{0};
-    za::U32             lastDrawnInstances{0};
-    za::Vector<za::U32> drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
-    double              lastDrawMs{0.0};
-    bool                commandsRegistered{false};
+    int                     uboFrame{-1};
+    int                     uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
+    int                     slotRefills{0};        // ... filled again for a later view (vr_grass_info)
+    int                     slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
+    seat::PerSeat<GrassUbo> seatUbo;
+    int                     uboSeat{-1};
+    int                     lastSplats{0}; // the bend map's shapes splatted the last frame
+    int                     lastActiveImpulses{0};
+    int                     lastDrawnChunks{0};
+    za::U32                 lastDrawnInstances{0};
+    za::Vector<za::U32>     drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
+    double                  lastDrawMs{0.0};
+    bool                    commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
@@ -377,7 +379,7 @@ GrassState state;
 
 [[nodiscard]] GrassUbo& currentUbo()
 {
-    return state.seatUbo[seat::current().index];
+    return state.seatUbo.get(seat::current().index);
 }
 
 // `needle` in `haystack`, case aside (ASCII); false for a null or empty one.
@@ -2491,13 +2493,15 @@ void carveRefresh()
 // in all directions, a frame's growing kept to STREAM_BUDGET_MS (the chunks within STREAM_NOW of the view at once: a
 // teleport); the chunks past the margin and a chunk more (no grow/free flicker at an edge) freed. `all`: every chunk
 // in reach now (a build's first frame, the tests).
-void streamChunks(const qmodel_t* model, const glm::vec3& view, const bool all)
+void streamChunks(const SeatCtx& ctx, const bool all)
 {
+    const auto*      model   = ctx.client().worldmodel;
+    const auto&      view    = ctx.eye();
     const double     t0      = Sys_DoubleTime();
     const float      maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
     const float      loadR   = maxDist + STREAM_MARGIN;
     const float      freeR   = loadR + CHUNK_SIZE;
-    const OtherViews others;
+    const OtherViews others{ctx};
     int              freed = 0;
     for (za::SizeT i = state.chunks.size(); i-- > 0;)
     {
@@ -2914,7 +2918,7 @@ void fillDlights(GrassUbo& ubo);
     return za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
 }
 
-void updateFrameUbo(const bool first)
+void updateFrameUbo(const SeatCtx& ctx, const bool first)
 {
     const double now = cl.time > 0.0 ? cl.time : realtime;
     float        dt  = static_cast<float>(now - state.lastUpdateTime);
@@ -2947,7 +2951,7 @@ void updateFrameUbo(const bool first)
     {
         dt = 0.f;
     }
-    const glm::vec3 camPos   = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
+    const glm::vec3 camPos   = ctx.eye(); // (a gate's view drawn first: its camera's, seatviews)
     const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       segments = quality + MIN_SEGMENTS; // 2 (Low), 3 (Medium), 4 (High)
@@ -2956,7 +2960,7 @@ void updateFrameUbo(const bool first)
     const float     hScale   = za::clamp(vr_grass_height.value, 0.4f, 2.0f);
     const float     spring   = za::clamp(vr_grass_spring.value, 0.f, 1.f);
 
-    GrassUbo& ubo = currentUbo();
+    GrassUbo& ubo = state.seatUbo.get(ctx);
     ubo.params0   = glm::vec4{static_cast<float>(now), windStr, maxDist, hScale};
     ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
     ubo.params2   = glm::vec4{0.f,
@@ -3044,7 +3048,7 @@ void updateFrameUbo(const bool first)
         }
 
         // Your hands and what they hold (vr_grasshands.cpp): a push round each, a little crush pressed down
-        n.hands = grasshands::splat();
+        n.hands = grasshands::splat(ctx);
 
         // vr_grass_walk's walker: a player's two feet and push crossing the view
         if (state.walkerLeft > 0.f)
@@ -3134,55 +3138,30 @@ void updateFrameUbo(const bool first)
             }
         }
 
-        // The other players (a splitscreen seat's, a client's): each one's feet as yours, by his entity in the last
-        // message. (grassvr: a player drawn as an avatar is not among the visible entities, only his client-made parts
-        // were: they bent the grass at their own heights, and his shoulder joins' box took the crush under him as
-        // under you. vr_grass_bodies_test's other player.)
+        // Bodies and slides share the same PVS pass, including players drawn as avatar parts.
+        if (ctx.client().maxclients > 1)
         {
-            const float msgDt     = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
             const float playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
-            for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
+            const float slideR    = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach;
+            forEachVisiblePlayer(ctx,
+                                 [&](const PlayerSample& p)
             {
-                const entity_t& e = cl_entities[p];
-                if (p == cl.viewentity || e.msgtime != cl.mtime[0] || (!e.model && !mpavatar::of(p)))
+                if (p.entNum == ctx.viewEntity())
                 {
-                    continue;
+                    return;
                 }
-                const glm::vec3 feet{e.origin[0], e.origin[1], e.origin[2] - 24.f};
-                if (!wanted(feet, za::max(playerRad, PLAYER_FOOTPRINT)))
+                const glm::vec2 v{p.velocity};
+                if (wanted(p.feet, za::max(playerRad, PLAYER_FOOTPRINT)))
                 {
-                    continue;
+                    splatWalker(p.feet, v, p.entity.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
                 }
-                const glm::vec2 v{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
-                                  (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
-                splatWalker(feet, v, e.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
-            }
-        }
-
-        // mpslide (2026-12-07): another player sliding on the ground (his avatar's gear byte: the server's slide,
-        // mpavatar::avatarGearSliding) lies on the grass along his way as you do (splatSlide, the same tunables; his
-        // feet's splats are the entities' above). His entity's place now, his speed between its last two updates.
-        if (const float slideR = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach; slideR > 0.f)
-        {
-            const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
-            for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
-            {
-                const mpavatar::Avatar* av = mpavatar::of(p);
-                const entity_t&         e  = cl_entities[p];
-                if (p == cl.viewentity || !av || !av->sliding || (av->moves & mpavatar::avatarOnGround) == 0 ||
-                    !e.model || e.msgtime != cl.mtime[0])
+                if (slideR > 0.f && p.entity.model && p.avatar && p.avatar->sliding &&
+                    (p.avatar->moves & mpavatar::avatarOnGround) != 0 &&
+                    wanted(p.feet, slideR + za::clamp(vr_grass_slide_length.value, 0.f, 160.f)))
                 {
-                    continue;
+                    n.bodies += splatSlide(p.feet, v, p.entity.angles[YAW], slideR, crushReach);
                 }
-                const glm::vec3 feet{e.origin[0], e.origin[1], e.origin[2] - 24.f};
-                if (!wanted(feet, slideR + za::clamp(vr_grass_slide_length.value, 0.f, 160.f)))
-                {
-                    continue;
-                }
-                const glm::vec2 v{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
-                                  (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
-                n.bodies += splatSlide(feet, v, e.angles[YAW], slideR, crushReach);
-            }
+            });
         }
 
         // Box3D physics props, corpses & ragdoll limbs (head, torso, pelvis, thighs...: each its own body): a footprint
@@ -7354,8 +7333,9 @@ void draw()
         buildForWorld(cl.worldmodel);
     }
     ++state.drawCalls;
-    const int  seatIndex   = seat::current().index;
-    const bool firstStream = state.streamFrame != host_framecount;
+    const SeatCtx ctx         = seat::currentCtx(portals::cameraOrigin());
+    const int     seatIndex   = ctx.index();
+    const bool    firstStream = state.streamFrame != host_framecount;
     if (firstStream || state.streamSeat != seatIndex)
     {
         state.streamFrame = host_framecount;
@@ -7365,7 +7345,7 @@ void draw()
         {
             carveRefresh();
         }
-        streamChunks(cl.worldmodel, portals::cameraOrigin(), state.streamAll);
+        streamChunks(ctx, state.streamAll);
         state.streamAll = false;
     }
 
@@ -7386,7 +7366,7 @@ void draw()
         state.uboSeat       = seatIndex;
         state.uboFrame      = host_framecount;
         const double before = state.lastUpdateTime;
-        updateFrameUbo(first);
+        updateFrameUbo(ctx, first);
         if (first)
         {
             traceStep(static_cast<float>(state.lastUpdateTime - before));

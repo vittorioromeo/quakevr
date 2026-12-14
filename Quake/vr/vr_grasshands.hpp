@@ -15,6 +15,10 @@
 #include <glm/vec3.hpp>
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::hands
 {
 struct State;
@@ -30,15 +34,15 @@ namespace qvr::grass::grasshands
 
 // Once a frame per seat (vr_view.cpp, the view's effects), the hands posed: where each hand and what it holds are
 // (`weapon`: the view's two weapon entities), and vr_grass_hand_test's steps.
-void frame(const hands::State& s, const view::ViewEntity weapon[2]);
+void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity weapon[2]);
 
 // From the bend map's frame (vr_grass.cpp updateFrameUbo, between bendmap::frameBegin and frameEnd): the hands' shapes
 // splatted. The number splatted.
-int splat();
+int splat(const SeatCtx& ctx);
 
 // Moss shares the bend points. Other local seats supply their last posed hands;
 // remote players supply their visible avatar's hands and weapons.
-void visitPoints(za::FunctionRef<void(const glm::vec3& at, float radius, const glm::vec3& velocity)> fn);
+void visitPoints(const SeatCtx& ctx, za::FunctionRef<void(const glm::vec3& at, float radius, const glm::vec3& velocity)> fn);
 
 // vr_grass_hand_test, vr_grass_hand_info (once at client init).
 void registerCommands();

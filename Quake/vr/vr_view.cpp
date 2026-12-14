@@ -163,6 +163,8 @@
 #include "vr_mpavatar.hpp"
 #include "vr_caldemo.hpp"
 #include "vr_seat.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_seated.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_deathstudio.hpp"
@@ -8032,7 +8034,8 @@ extern "C" void VR_SetupViewEntities()
     // The screen may be redrawn more than once per frame (a modal dialog); add the entities only once. Splitscreen
     // (split11): once a seat: each seat's pass adds its own hands, weapons and body to its view (seats 2-4 had none
     // drawn); the shared memories' effects below stay once a frame (sharedOnce).
-    int& addedFrame = lastAddedFrame[CL_SeatIndex()];
+    const SeatCtx ctx        = seat::currentCtx(s.head);
+    int&          addedFrame = lastAddedFrame[ctx.index()];
     if (addedFrame == host_framecount)
     {
         return;
@@ -8083,10 +8086,14 @@ extern "C" void VR_SetupViewEntities()
         }
     }
 
+    // A seat always poses its hands and sweeps its own blades. Only the first
+    // advances shared projectiles and clippings, also in stereo and portals.
+    recordPlayerHands(ctx, flatplay::active(), s.valid, s.pos[0], s.pos[1]);
+    ambwebs::requestBlades();
+    grass::grasshands::frame(ctx, s, entities().weapon);
+    grass::cut::frame(ctx, sharedOnce);
     if (!sharedOnce)
     {
-        grass::grasshands::frame(s, entities().weapon);
-        grass::cut::frame(false); // this seat's blades only (clippings and movers already stepped)
         return;
     }
 
@@ -8110,9 +8117,6 @@ extern "C" void VR_SetupViewEntities()
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
-        ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
-        grass::grasshands::frame(s, entities().weapon);
-        grass::cut::frame(true); // shared effects, plus this seat's blades
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.
