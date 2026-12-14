@@ -1003,6 +1003,18 @@
   "by": "flaregun.blend",
   "source": "Misc/quakevr/models_src/flaregun/flaregun.blend"
  },
+ "quakevr/progs/vr_lighter.mdl": {
+  "sha256": "0c2082a8e6ece696b6667d0891133e760cb473d8534eaef40f46157622fce5d9",
+  "by": "models_src/lighter/build_lighter.py"
+ },
+ "quakevr/progs/vr_lighter.mdl_0.png": {
+  "sha256": "410dc49c2fca7b7fb865b4954feec05fcab5fadc616dfb3d08bef462ca846825",
+  "by": "models_src/lighter/build_lighter.py"
+ },
+ "quakevr/progs/vr_lighter.mdl_0_norm.png": {
+  "sha256": "616c97f61dac8fc3dc0e515aa4a0b98d930c9dd57076e4440cf8abbc5a0b63ed",
+  "by": "models_src/lighter/build_lighter.py"
+ },
  "quakevr/progs/vr_mag_light.mdl": {
   "by": "vr_mag_light.blend",
   "source": "Misc/quakevr/src_models/blend/vr_mag_light/vr_mag_light.blend"
