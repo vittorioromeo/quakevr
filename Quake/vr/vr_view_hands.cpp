@@ -2799,7 +2799,12 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
     traceGrasp(hand, rh, ve, motion);
     ve.zeroBlend = 0.f;
     rh.drawn     = ve.visible;
-    noteIndexTip(hand, rh);
+    // solveHands also draws other players here. Only our own fingertips belong in the controller frame
+    // used by the menu laser and the wrist gadget.
+    if (!otherSubject)
+    {
+        noteIndexTip(hand, rh);
+    }
 }
 } // namespace
 

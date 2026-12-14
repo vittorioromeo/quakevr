@@ -11496,6 +11496,14 @@ QVR_CYCLE(vr_coop_markers_hidden,
           "as for a player out of view.",
           {1.f, "Dimmed Marker"},
           {0.f, "Edge Arrow"})
+QVR_SLIDER(vr_coop_markers_vr_size,
+           "Player Marker Size",
+           0.25f,
+           2.f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "Size of the co-op arrows, names, icons and distances in your headset. The original size is 1.00.")
 QVR_CYCLE(vr_coop_markers_icons,
           "Control Scheme Icons",
           "A small icon by each player's name on his marker: a headset for a VR player, a keyboard and mouse, or a "

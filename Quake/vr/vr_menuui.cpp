@@ -3365,11 +3365,15 @@ void laserFingerTest_f()
             const glm::vec3 want   = s.pos[h] + fwd * tip.x + right * (tip.y * out) + up * tip.z;
             const float     dist   = glm::length(o - want) / cm;
             const float     aimDot = glm::dot(d, fwd);
-            const bool      ok     = dist <= 1.5f && aimDot > 0.99f;
-            Con_Printf("%s: hand %d: %.2f cm from the extended fingertip, aim dot %.4f: %s\n",
+            // The expected tip and the laser share a cache. Check the controller too, in case another
+            // player's hand overwrote both while drawing a bot.
+            const float reach = glm::length(o - s.pos[h]) / cm;
+            const bool  ok    = dist <= 1.5f && aimDot > 0.99f && reach < 40.f;
+            Con_Printf("%s: hand %d: %.2f cm from the extended fingertip, %.2f cm from hand, aim dot %.4f: %s\n",
                        name,
                        h,
                        dist,
+                       reach,
                        aimDot,
                        ok ? "ok" : "FAIL");
             t.tally.check(ok);

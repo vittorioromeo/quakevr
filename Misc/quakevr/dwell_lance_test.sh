@@ -40,8 +40,8 @@ check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "pole: the run end
 #    dwellweap2: its grip flipped by
 #    the eject button (B, vr_revgrip.qc VR_RevGrip_HandFrame), reversed then upright again. (B held 10 frames: a 2-frame
 #    press, dwellweap's, never reached a player frame, so it did not flip.)
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait10;god;notarget;developer 1;vr_mock_hand main 0.2 1.3 -0.3 -22 0 0;vr_debug_gunfx 1;vr_ad_test 207;wait60;+attack;wait30;-attack;wait30;+attack;wait90;-attack;wait5;edict 1;vr_debug_gunfx 0;echo dwlance-mark: flips;vr_mock_button main secondary 1;wait10;vr_mock_button main secondary 0;wait30;vr_mock_button main secondary 1;wait10;vr_mock_button main secondary 0;wait30;echo dwlance-test: done" \
-    -QuitOn "dwlance-test: done" -Timeout 300 -Filter "dwlance:|lancecharge:|ammo_cells|revgrip:|rror|exit=" 2>&1 | tr -d '\r')
+log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait10;god;notarget;developer 1;vr_mock_hand main 0.2 1.3 -0.3 -22 0 0;vr_reload_mode 3;vr_reload_eject_button 1;vr_reload_debug 1;vr_debug_gunfx 1;vr_ad_test 207;wait60;+attack;wait30;-attack;wait30;+attack;wait90;-attack;wait5;edict 1;vr_debug_gunfx 0;echo dwlance-mark: flips;vr_mock_button main secondary 1;wait10;vr_mock_button main secondary 0;wait30;vr_mock_button main secondary 1;wait10;vr_mock_button main secondary 0;wait30;echo dwlance-test: done" \
+    -QuitOn "dwlance-test: done" -Timeout 300 -Filter "dwlance:|lancecharge:|ammo_cells|revgrip:|reload: a magazine|rror|exit=" 2>&1 | tr -d '\r')
 echo "$log" | grep -E "dwlance:|lancecharge: (let|fired|bolt)|ammo_cells|revgrip:" | cut -c1-160 | head -9
 check $(grep -q "dwlance: the beam through" <<<"$log" && echo 1 || echo 0) "shot: the beam fired"
 check $(grep -q "dwlance: let go at 0\.[0-9]* (hand 1): no shot" <<<"$log" && grep -q "lancecharge: let go short ent 1 hand 1" <<<"$log" && echo 1 || echo 0) "charge: held 30 frames and let go: no shot (the client fades it out)"
@@ -61,6 +61,9 @@ boltcheck() { # <log> <label> <model regex> <min. units from the muzzle>
     m=$(awk -v b="$b" 'BEGIN { split(b, q, " "); print q[4] + 0 }')
     check $(awk -v d="$d" -v m="$m" -v n="$4" 'BEGIN { print (d + 0 <= 1 && m + 0 >= n) ? 1 : 0 }') "$2: the bolt starts at the middle crystal's tip ($d from the charge as it fired; $m from the muzzle)"
 }
+noeject=1
+grep -q "reload: a magazine .* out of the gun" <<<"$log" && noeject=0
+check "$noeject" "flip: no magazine ejected from the pouch-fed lance"
 boltcheck "$log" "bolt (VR, spear)" "progs/dw_lance.mdl#vr" 2
 check $(grep -qE "ammo_cells +94" <<<"$log" && echo 1 || echo 0) "shot: 6 cells taken from the pouch's 100 (no magazine)"
 check $(grep -q "revgrip: hand 1 flips its grip: reversed" <<<"$log" && echo 1 || echo 0) "flip: B turned the Lance's grip over (head down)"

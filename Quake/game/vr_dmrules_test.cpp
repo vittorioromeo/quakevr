@@ -906,6 +906,10 @@ void VR_DMT_Run (float ask)
 		// vr_dmt_hits0 = vr_pd_hits;
 		G->vr_dmt_hits0 = G->vr_pd_hits;
 		// float across = VR_DMT_ShotAcross(vr_dmt_human, bot);
+		// Test a single copy. VR_DMT_Arm can put a shotgun in the main hand when one is already in the off hand.
+		if (E (bot)->weapon2 == E (bot)->weapon)
+			qc::VRSetHandEmpty (Ent (bot), G->cVR_OffHand);
+		G->vr_dmt_wid = E (bot)->weapon;
 		across = qc::VR_DMT_ShotAcross (G->vr_dmt_human, Ent (bot));
 		// VR_Test_Check(across && vr_pd_hits > vr_dmt_hits0, sprintf("PvP: the human's shot across the bot's %s counts (%g hits)",
 		t0 = across && (G->vr_pd_hits > G->vr_dmt_hits0);
@@ -941,6 +945,10 @@ void VR_DMT_Run (float ask)
 		qc::VR_Test_Check (G->TRUE_, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_pd_sounds > vr_dmt_snd0, "PvP: the disarm sounds (the clang, the sting)");
 		qc::VR_Test_Check (float (G->vr_pd_sounds > G->vr_dmt_snd0), qstr::pvp_the_disarm_sounds_the_clang);
+		const float lost = G->vr_dmt_wid;
+		const bool gone = E (bot)->weapon != lost && E (bot)->weapon2 != lost &&
+		                  !qc::VR_WeaponUtil_EntHasWeapon (Ent (bot), lost);
+		qc::VR_Test_Check (gone, Str::engine ("the bot cannot select the knocked-out weapon again"));
 		// VR_DMT_To(5, 2);
 		qc::VR_DMT_To (5.0f, 2.0f);
 		// return;
@@ -2992,14 +3000,18 @@ void VR_DMT_Bots (float ask)
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_NAILGUN);
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 6.0f);
-		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_SUPER_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 7.0f);
+		// vr_dm_test_who 1 exercises an off-hand shotgun animation with the same targeting and ammunition test.
+		const bool shotgun = qbi::cvar_hget (G->cvarh_vr_dm_test_who) == 1.0f;
+		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, shotgun ? 4.0f : 7.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(vr_dmt_bot, AID_NAILS, 200);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->vr_dmt_bot, G->VR_ATT_DAGGER_, 200.0f);
-		// VRGiveEntWeapon(vr_dmt_bot, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->cVR_OffHand, shotgun ? 4.0f : 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(vr_dmt_bot, cVR_MainHand, WID_NAILGUN, 0, 0);
 		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->TRUE_, 6.0f, 0.0f, 0.0f);
+		{
+			const SelfScope scope {G->vr_dmt_bot};
+			qc::W_SetCurrentAmmo (game::self ());
+		}
 		// makevectors(vr_dmt_human.angles_y * '0 1 0');
 		bi::makevectors (E (G->vr_dmt_human)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 120;
@@ -3218,6 +3230,16 @@ void VR_DMT_Bots (float ask)
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (ow).id ();
 		bi::sprintf (qstr::still_a_pair_in_its_hands, t5, F (OFS_RETURN));
 		qc::VR_Test_Check (two, Str (QI (F (OFS_RETURN))));
+		// The shotgun variant watches the whole animation after this verdict.
+		// Run the inventory check in the default dual-wield case only.
+		if (two && qbi::cvar_hget (G->cvarh_vr_dm_test_who) != 1.f)
+		{
+			const Ent b (bot);
+			const bool dropped = qc::VR_Player_Disarm (b, G->cVR_OffHand, G->world, 0.0f, {}, 0.0f, Str::engine ("test"));
+			qc::VR_Test_Check (dropped && b->weapon == mw && b->weapon2 == 0.0f &&
+			                       !qc::VR_WeaponUtil_EntHasWeapon (b, ow) && qc::VR_WeaponUtil_EntHasWeapon (b, mw),
+			                   Str::engine ("only the disarmed off-hand gun leaves the bot's inventory"));
+		}
 	}
 	// vr_dmt_human.health = 100;
 	G->vr_dmt_human.set (&qfields::health, 100.0f);

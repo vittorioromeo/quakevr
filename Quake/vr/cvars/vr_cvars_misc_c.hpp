@@ -28,6 +28,7 @@ extern cvar_t vr_coop_flatseat;
 extern cvar_t vr_coop_flatseat_audio;
 extern cvar_t vr_coop_flatseat_audio_level;
 extern cvar_t vr_coop_markers_hidden;
+extern cvar_t vr_coop_markers_vr_size;
 extern cvar_t vr_coop_markers_icons;
 extern cvar_t vr_coop_markers_scheme;
 extern cvar_t vr_crosshair;

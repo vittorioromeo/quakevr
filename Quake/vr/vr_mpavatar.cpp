@@ -357,7 +357,7 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
         hands::angleVectors({-wa.x, wa.y, wa.z}, wf, wr, wu); // (alias models' pitch is the other way)
         Con_Printf(
             "mp_gun: ent=%d side=%d bits=%d flags=%d clip=%d rv=%d cyl=%.1f model=%s whole=%d parts=%d ssg=%.1f "
-            "swing=%.1f turn=%.1f shells=%d mag=%d magframe=%d magout=%d well=%d button=%d wfwd=%.3f %.3f %.3f\n",
+            "swing=%.1f turn=%.1f shells=%d mag=%d magframe=%d magout=%d well=%d button=%d wfwd=%.3f %.3f %.3f frame=%d\n",
             e,
             side,
             l.bits,
@@ -379,7 +379,8 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
             vis(p[view::GunParts::Button]),
             static_cast<double>(wf.x),
             static_cast<double>(wf.y),
-            static_cast<double>(wf.z));
+            static_cast<double>(wf.z),
+            d.weapon[side].ent.frame);
     }
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
@@ -825,7 +826,7 @@ void avatars_f()
                     leg                           = chain(legNames, restLeg);
                     arm                           = chain(armNames, restArm);
                 }
-                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.2f\n",
+                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.2f",
                            d.owner,
                            d.doll,
                            parts,
@@ -833,6 +834,7 @@ void avatars_f()
                            leg,
                            arm,
                            restArm);
+                avatar::reportDollCuts(k);
             }
         }
         view::printOwnLooks(cl.viewentity);
@@ -3342,6 +3344,7 @@ void addDolls()
             continue;
         }
         pose.hideHead = ragdoll::headHidden(num);
+        pose.readCuts(num);
         // His copy's avatar: the hands (from the doll's pelvis, as an avatar's from his entity), the chest's yaw.
         const Avatar& known    = copies().avatars[p];
         a.valid                = true;
@@ -3362,6 +3365,18 @@ void addDolls()
         }
         d.doll = num; // (before setup: setupBody reads the body's own plates)
         setup(slot, p, a, origin, &pose);
+        // Keep both wrists through setupBody for the arm solver. Only then drop detached hands and arm gear.
+        for (int side = 0; side < 2; side++)
+        {
+            if (pose.handCut(side))
+            {
+                d.hand[side].visible = false;
+            }
+            if (pose.armCut(side))
+            {
+                d.pauldron[side].visible = d.pauldronArm[side].visible = false;
+            }
+        }
         addDrawn(slot, e);
     }
 }

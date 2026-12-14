@@ -11687,3 +11687,39 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - The idle drill uses normal wall pushback. The spinning bit brings it into line over 125 ms and release reverses the motion. Near the eye the housing tucks low and to the side. The support hand follows the bar through both poses. The headset keeps its original penetration timing.
 - Added drill_test.sh wall for a close approach in vrtesthall and separate idle and running assertions in aim. Across the drill modes 61 checks passed. The two-hand suite passed 16. The wall suite passed 16 of 17, with the same 0.1125-degree shotgun error on unmodified fcd7b270eb.
 - The checklist now starts with VR enemy grabs. There are 56 headset and 34 desktop session items across 13 sections. Retired 46 passes, combined the two melee class checks and added one drill retest. Old wording and disposition are in archive/CHECKLIST_DROPPED_1214.md.
+
+## pcvr14 • Quest PCVR guard, ripcord and Crystal Lance (2026-12-14)
+
+- Guard tracking damps small hand corrections and keeps the original response for swings of six units or more. The gun guard uses the continuous high-guard blend. Sweeping the vertical direction from 0.3749 to 0.3751 used to move the height by 9.5 units in one tick. Tests 60, 90, 96 and 98 passed.
+- A fuelled chainsaw or drill starts within three valid pulls. First and second pulls can still succeed after priming. Limit the priming sliders and older settings to two misses. Mock cords started both tools on pull three at zero chance and the saw on pull one with no priming and full chance.
+- A pouch-fed pole Lance has no reload mechanism in either hand. A secondary press used to eject a 36-cell magazine. The VR test now enables button ejection and checks both flips, no ejection and 94 cells after firing. Dwell Lance 52/52. The existing flat repeated-thrust test varies between runs, including on the unchanged branch.
+
+## pcbot14, co-op bot disarms, menu laser and markers (2026-12-14)
+
+- A disarmed bot loses the weapon from its selection inventory and matching holster when neither hand still holds that type. Selecting its off-hand weapon moves it into the main hand, and a bot missing its axe can fall back to empty hands. A player's inventory is unchanged.
+- Only local hand draws update the cached index fingertips used by the laser and wrist gadget. The laser test also checks the origin against the controller, independently of the cache.
+- Options > HUD, Haptics and Sound > Player Marker Size controls the headset's arrows, icons, names and distances. The archived vr_coop_markers_vr_size multiplier defaults to 0.70 and ranges from 0.25 to 2.00. Flat markers keep their scale.
+- Mock headset in mp_coop_bot passed 6 laser checks, with each origin 6.42 cm from its hand and no motion during curl. The marker tests passed 47 flat and 21 headset checks. vr_dm_test 1, 10, 11 and 14 passed 23, 5, 4 and 7 checks including the main and off-hand inventory regressions. The calibration map had zero missing menu paths.
+
+## Bot firing animations and player corpses (agent/pcbody14, 2026-12-14)
+
+- FrikBot runs the off-hand think before the main hand, even between main-hand thinks. Equipping or putting
+  away the second gun refreshes that hand's model and frame. The old timer left the shotgun on its flash frame.
+  The new mp_dm_dual checklist scene gives a bot a super nailgun alongside its starting shotgun.
+- The replacement avatar for a player_body reads the published ragdoll cuts every frame, including on remote
+  clients. The MD5 skin and shadows collapse missing limbs to the first cut joint, including twist and wrist
+  helpers. Detached hands and arm gear disappear after solving the pose. The shoulder sleeve collapses with
+  the arm. StumpFlesh uses the ragdoll's radius and the avatar's own joint indices. Live avatars are unchanged.
+- vr_mp_avatars reports the drawn gun frame and corpse matrix and stump masks. Misc/quakevr/mp/bot_shot_test.sh
+  uses vr_dm_test_who 1 with vr_dm_test 10 to watch the off-hand shotgun fire and return to idle (1/0).
+  mp_deathbody 42/0 includes a shin and arm cut on a respawned player's old body, checked at both clients.
+  The bot corpse also kept all five stumps after the head and all four limbs came off.
+
+## Direct lifts, armed enemies and Rottweilers (agent/pcgrab14, 2026-12-14)
+
+- A one-handed upward lift can break the enemy's stance at its existing weight-scaled leg yank distance (25 cm for a healthy grunt). Two hands carrying the torso keep their usual lift. A free hand on the held weapon or its wielder's forearm gets the same tug as after a knockdown. Deliberate strikes use the downed threshold while held.
+- During the airborne flail the armed enemy can turn about its spine to aim at the holder. In the 01-55-57 setup the shield trace also counted the shooter's own hand at the muzzle, sending all six pellets back into that hand. A held shooter now stays out of its own body-shield check. A second body can still intercept the shot.
+- Rottweilers use the grab-only active class on the ground. All four paws contribute to the stance and each front paw steps with the opposite rear paw. The dog group has Limb Grab on and Weight 0.75. One hand supplies 1.6 times the dog's weight, versus 0.4 for a fiend. Attacks, leaps, death and normal get-up keep their existing rules.
+- Mock VR with raggrab_test.py liftgun dog fight passed 8/8. The leg hold ended in a successful yank, the arm lift produced two held shots, and front leg, rear leg, chest and head grabs each led to a fall and get-up. Try vr_scenario ragclear and vr_scenario ragdog.
+- The nine-case armed regression batch matched 637f5cd043 at 102 passes and two failures. Test 248 missed the AD crossbow first-shot limit and 264 missed the moving crossbow knight target on both builds.
+- The arm lift also passed a closed-fist disarm at 6.2 m/s. Restoring projectile shielding for comparison showed the enforcer taking its own nails twice. With that fixed, the enforcer in the slight hand motion check can lose balance after firing (3.92 s in, 36 degrees of lean). Player position stayed at (-300 0 24) to the nearest unit in six samples with and without fire. The test now isolates hand wobble from shooting with held fire disabled. The armed knight's grip can still slip in that test, as it did on 637f5cd043.

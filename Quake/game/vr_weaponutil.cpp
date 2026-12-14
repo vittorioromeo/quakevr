@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/dwell.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_util.h"
@@ -3251,6 +3252,10 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ModeOfInst);
+	// The pole lance shares the lightning weapon ID but feeds straight from the
+	// pouch. It has no magazine to eject, pull or knock out in either hand.
+	if (wid == 11.f && inst != G->world && qc::DW_LanceFedFromPouch (inst))
+		return 0.f; // QVR_RELOADMODE_NONE
 	float own, ternary;
 	// float own = -1;
 	own = -1.0f;

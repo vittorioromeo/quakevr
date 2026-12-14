@@ -80,6 +80,7 @@
 #include "vr_mpavatar.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -2615,6 +2616,8 @@ struct Posed
     const entity_t*                   ent{nullptr};
     float                             scale{0.f};
     za::Array<float, JointCount * 12> skin{};
+    za::U32                           stumpMask{0};
+    float                             stumpReach{0.f};
     za::Array<float, JointCount * 12> shadowSkin{}; // skin with the neck and head drawn (the shadow maps': shadowLight)
     glm::vec3                         eyes{0.f};    // the head this frame (world)
     float                             m2w{0.f};     // world units per metre
@@ -3190,6 +3193,85 @@ bool usable(qmodel_t* model)
     return glm::normalize(glm::quat{1.f + d, axis.x, axis.y, axis.z});
 }
 
+// The wrist bends with the forearm, but comes off with the hand (make_vrdoll.py).
+[[nodiscard]] constexpr int cutParent(int j)
+{
+    return j == WristL ? HandL : j == WristR ? HandR : parentOf[j];
+}
+
+void DollPose::readCuts(int num)
+{
+    float               stump[4];
+    const ragdoll::Rig* rig = ragdoll::stumpLook(num, stump);
+    if (!rig)
+    {
+        return;
+    }
+    const auto bits = static_cast<za::U32>(stump[0]);
+    reach           = stump[1];
+    for (int b = 0; b < rig->numBones; b++)
+    {
+        if (!(bits & (1u << b)))
+        {
+            continue;
+        }
+        for (int j = Head; j <= FootR; j++)
+        {
+            const char* name = j == CalfL ? "shin_l" : j == CalfR ? "shin_r" : jointNames[j];
+            if (ZA_STRCMP(name, rig->bones[b].name) == 0)
+            {
+                cut |= 1u << j;
+                break;
+            }
+        }
+    }
+    // Both rigs lack the twist helpers. The legacy player model also lacks separate hands and feet.
+    for (int j = Head; j < JointCount; j++)
+    {
+        if (cut & (1u << cutParent(j)))
+        {
+            cut |= 1u << j;
+        }
+    }
+}
+
+bool DollPose::handCut(int side) const
+{
+    return cut & (1u << (side == 0 ? HandL : HandR));
+}
+
+bool DollPose::armCut(int side) const
+{
+    return cut & (1u << (side == 0 ? UpperArmL : UpperArmR));
+}
+
+void dollStumpLook(const entity_t* e, const aliashdr_t* hdr, float out[4])
+{
+    if (hdr && hdr->numbones == JointCount)
+    {
+        if (const Other* o = otherDrawn(e); o && o->posed.stumpMask)
+        {
+            out[0] = static_cast<float>(o->posed.stumpMask);
+            out[1] = o->posed.stumpReach;
+        }
+    }
+}
+
+void reportDollCuts(int slot)
+{
+    const Posed& p         = othersNow()[slot].posed;
+    za::U32      collapsed = 0;
+    for (int j = 0; j < JointCount; j++)
+    {
+        const auto* m = &p.shadowSkin[j * 12];
+        if (glm::length(glm::vec3{m[0], m[4], m[8]}) < 0.01f)
+        {
+            collapsed |= 1u << j;
+        }
+    }
+    Con_Printf(" collapsed=%u stumps=%u reach=%.2f\n", collapsed, p.stumpMask, p.stumpMask ? p.stumpReach : 0.f);
+}
+
 // A dead player's body (Subject::doll; vr_mpavatar.cpp addDolls): the trunk and head turned as the doll's (each bone's
 // bind turned onto its rig bone's rest direction, then with that bone), from the doll's pelvis, the body's own lengths
 // down from it; the legs reaching the doll's ankles (scaled to the body's legs) and bending to its knees, the feet with
@@ -3433,6 +3515,32 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     }
     const za::Array<int, JointCount>& boneOf = modelInfo->boneOf;
 
+    // Close each cut at the first missing joint. Shrinking each bone around its own pivot
+    // would leave triangles stretched between the severed parts' last physics poses.
+    posed.stumpMask = 0;
+    if (doll && doll->cut)
+    {
+        posed.stumpReach = doll->reach;
+        for (int j = Head; j < JointCount; j++)
+        {
+            if (!(doll->cut & (1u << j)))
+            {
+                continue;
+            }
+            Bone& bone       = b.bones[j];
+            bone.size        = COLLAPSED;
+            const int parent = cutParent(j);
+            if (doll->cut & (1u << parent))
+            {
+                bone.pos = b.bones[parent].pos;
+            }
+            else if (boneOf[j] < 24) // only the cut roots, never the forearm helpers (StumpFlesh)
+            {
+                posed.stumpMask |= 1u << boneOf[j];
+            }
+        }
+    }
+
     const auto skinBone = [&](const Bone& bone, float size, const float* inv, float* out)
     {
         const glm::mat3 r = bone.rot * bone.shape *
@@ -3461,7 +3569,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         skinBone(bone, bone.size, inv, &posed.skin[i * 12]);
         // The shadow maps': the neck and head as the model has them (the eye views collapse them, solveTorso).
         float* shadow = &posed.shadowSkin[i * 12];
-        if ((j == Neck || j == Head) && !(doll && doll->hideHead))
+        if ((j == Neck || j == Head) && !doll)
         {
             skinBone(bone, 1.f, inv, shadow);
         }

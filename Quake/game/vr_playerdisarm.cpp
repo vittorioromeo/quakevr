@@ -484,6 +484,24 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 			ternary = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_weight_drop_velocity));
 		}
 		qc::DropWeaponInHandScaled (game::self (), v, vh, t11, t14, ternary);
+
+		// A bot selects either hand from its item bits, with the melee fallback in the left hip holster.
+		// Dropping clears only the hand. Retire the bot's matching inventory entry before its next selection.
+		if (!v->ishuman && v->weapon != t11 && v->weapon2 != t11)
+		{
+			qc::VR_WeaponUtil_EntDelWeapon (v, t11);
+			for (int slot = 0; slot < 6; ++slot)
+			{
+				const float hs = qc::VR_FlatHolster_Hotspot (slot);
+				if (qc::getHolsterWeapon (v, hs) != t11)
+					continue;
+				qc::setHolsterWeapon (v, hs, 0.0f);
+				qc::setHolsterWeaponModel (v, hs, qc::WeaponIdToModel (0.0f, 0.0f));
+				qc::setHolsterWeaponFlags (v, hs, 0.0f);
+				qc::VRSetEntHolsterWeaponInst (v, hs, G->world);
+				break;
+			}
+		}
 		// self = oldSelf;
 	}
 	// entity w = vr_wpn_dropped;

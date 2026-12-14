@@ -607,8 +607,8 @@ float bot_melee_weapon (Ent self)
 	{
 		return m;
 	}
-	// return WID_AXE;
-	return 2.0f;
+	// A disarmed bot may have lost its axe too.
+	return qc::VR_WeaponUtil_EntHasWeapon (self, widAxe) ? widAxe : 0.0f;
 }
 
 // frikbot/bot_fight.qc:286
@@ -864,7 +864,14 @@ void bot_weapon_switch (Ent self, float brange)
 			// self.weaponflags = 0; // (the dagger's kind not carried onto a gun)
 			self.set (&qfields::weaponflags, 0.0f);
 		}
-		// self.weapon = wid;
+	}
+	// When the off hand holds the chosen weapon, move it now. Otherwise a reach or punch can
+	// postpone bot_offhand_ai and leave a copy in each hand.
+	if (wid != 0.0f && wid == self->weapon2 && wid != self->weapon)
+	{
+		self.set (&qfields::weaponflags, self->weaponflags2);
+		qc::VRMoveEntWeaponInst (self, G->cVR_OffHand, G->TRUE_);
+		qc::VRSetHandEmpty (self, G->cVR_OffHand);
 	}
 	self.set (&qfields::weapon, wid);
 	// W_SetCurrentAmmo();
@@ -2155,6 +2162,7 @@ void bot_offhand_ai ()
 			}
 			// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+			qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 			// return;
 			return;
 		}
@@ -2206,6 +2214,8 @@ void bot_offhand_ai ()
 		{
 			// VRGiveEntWeapon(self, cVR_OffHand, pick, 0, 0);
 			qc::VRGiveEntWeapon (G->self, G->cVR_OffHand, pick, 0.0f, 0.0f);
+			// Publish the new model and reset only this hand's animation, as for a player switching weapons.
+			qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 			// dprint(sprintf("botdual: %s holds its %s beside its %s\n", self.netname, WeaponIdToWeaponName(pick),
 			// WeaponIdToWeaponName(mw)));
 			t13 = QI (qc::WeaponIdToWeaponName (pick).bits ());

@@ -4344,16 +4344,21 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 
 void stumpLook(const entity_t* e, float out[4])
 {
+    const Swapped* s = swappedOf(e);
+    stumpLook(s && e->model == s->skinned ? s->num : -1, out);
+}
+
+const Rig* stumpLook(int num, float out[4])
+{
     out[0] = out[1] = out[2] = out[3] = 0.f;
-    const Swapped* s                  = swappedOf(e);
-    if (!s || e->model != s->skinned || s->num < 0 || s->num >= static_cast<int>(draw.byNum.size()))
+    if (!published(num))
     {
-        return;
+        return nullptr;
     }
-    const Published& p = draw.byNum[static_cast<za::SizeT>(s->num)];
-    if (!p.rig || !p.cut)
+    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    if (!p.cut)
     {
-        return;
+        return nullptr;
     }
     // Each cut bone's thickness at its cut: its rest vertices' mean distance from its axis, over the third of it by its
     // joint (the parent's ring the cone closes; vr_glsl.h StumpFlesh). Their mean, a little past it.
@@ -4390,6 +4395,7 @@ void stumpLook(const entity_t* e, float out[4])
     }
     out[0] = static_cast<float>(bits);
     out[1] = za::max(stumpReach * sum / static_cast<float>(za::max(n, 1)) * p.scale, 0.5f);
+    return p.rig;
 }
 
 bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3& half)

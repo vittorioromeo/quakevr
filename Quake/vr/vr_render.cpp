@@ -962,6 +962,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     bool stepOpen                                                = false;
     instanceStep("inst stump", stepOpen); // ("inst light" in four: questopt5-9)
     ragdoll::stumpLook(e, out->stump);    // a ragdoll's stumps' flesh (the shaders' StumpFlesh)
+    avatar::dollStumpLook(e, hdr, out->stump);
     const bool standard = kind == 1;
     const bool lit      = standard && !r_fullbright_cheatsafe && !r_lightmap_cheatsafe;
     instanceStep("inst light dir", stepOpen);

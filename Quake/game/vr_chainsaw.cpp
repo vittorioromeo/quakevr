@@ -1048,8 +1048,8 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 		lo = qbi::max_ (0.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_min)));
 		// float hi = max(lo, floor(cvar_hget(cvarh_vr_chainsaw_fail_pulls_max)));
 		hi = qbi::max_ (lo, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_max)));
-		// fails = min(lo + floor(random() * (hi - lo + 1)), hi);
-		fails = qbi::min_ (lo + qbi::floor (qbi::random () * ((hi - lo) + 1.0f)), hi);
+		// Older configs allowed up to five forced misses.
+		fails = qbi::min_ (lo + qbi::floor (qbi::random () * ((hi - lo) + 1.0f)), qbi::min_ (hi, 2.f));
 	}
 	// pulls = pulls + 1;
 	pulls = pulls + 1.0f;
@@ -1081,12 +1081,11 @@ void VR_Chainsaw_Frame (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Frame);
-	float t17 = F (77548); // (read before written on a path: the VM's slot)
 	float t36 = F (77567); // (read before written on a path: the VM's slot)
 	float cord, heldBit, ternary, pullBit, ternary_77504, pulled, loop, flags, fuel, running, chan, ternary_77511,
 	    chain, cutting, next, ternary_77515, last, ternary_77517, want, ternary_77519, ternary_77520, playing,
 	    ternary_77522, buzz, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, click,
-	    ternary_77530, t0, t1, t5, t16, t25;
+	    ternary_77530, t0, t1, t5, t25;
 	// float cord = self.sawcord;
 	cord = E (G->self)->sawcord;
 	// float heldBit = xHand == cVR_OffHand ? VR_SAWCORD_MAIN_HOLDS : VR_SAWCORD_OFF_HOLDS;
@@ -1194,17 +1193,14 @@ void VR_Chainsaw_Frame (float xHand)
 			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: no fuel\n", VR_Saw_HandName(xHand)));
 			I (OFS_RETURN) = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_2, F (OFS_RETURN)).bits ())));
-			// else if(!VR_Saw_ForcedFail(xHand) && random() < cvar_hget(cvarh_vr_chainsaw_start_chance))
 		}
 		else
 		{
-			t16 = !qc::VR_Saw_ForcedFail (game::self (), xHand);
-			if (QI (t16))
-			{
-				t17 = qbi::random ();
-				t17 = t17 < qbi::cvar_hget (G->cvarh_vr_chainsaw_start_chance);
-			}
-			if (t16 && t17)
+			// ForcedFail counts valid, fuelled pulls per hand. The third always
+			// catches, including when a custom failure range exceeds two.
+			const bool forced = qc::VR_Saw_ForcedFail (game::self (), xHand) != 0.f;
+			const float pulls = xHand == G->cVR_OffHand ? E (G->self)->vr_saw_pulls2 : E (G->self)->vr_saw_pulls;
+			if (pulls >= 3.f || (!forced && qbi::random () < qbi::cvar_hget (G->cvarh_vr_chainsaw_start_chance)))
 			{
 				// running = TRUE;
 				running = G->TRUE_;
