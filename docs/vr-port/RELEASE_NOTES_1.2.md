@@ -1,68 +1,127 @@
-**Quake VR: UNLEASHED 1.2.0 beta 10**: the tenth preview of the next update. This is a **beta**: expect rough edges. Beta 10 brings **clothes in your own colour**, a **full helmet**, **smoother legs and a leaning body**, **guns that stay in a fallen grunt's hand**, **hip holsters that ride your thighs** on a flat screen, a **Quest 90 Hz preset**, **much faster loads** and, in multiplayer, **other players' voices, force grabs and smoke**. Beta 3 to 9 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 10** (network version 58). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 9 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next (6e743440de), 2026-12-14. Recheck the protocol and any later commits before publication. -->
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
+# Quake VR: UNLEASHED 1.2.0 beta 10
+
+**You can change the shape of a Quake level while you play.** Open the roof in the Destruction Yard’s lights room and daylight reaches the floor. Break through to a river and the tunnel fills with water. Monsters can follow you through the opening.
+
+**Start with Update highlights on the main menu.** Choose **TRY IT OUT** to visit the Destruction Yard, practise against a melee opponent, or try the ropes and chains course. Each scene restores your settings when you leave. The **FULL PATCH NOTES** button opens the [cumulative changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
+
+## Before you update
+
+- **Update everyone together.** Beta 10 uses network version **69**. The host, dedicated server and all players need matching versions.
+- **Destructible World starts on Normal.** This feature is experimental. For intact maps, select **Off** in Advanced Settings > World > Destructible World (Experimental), or choose a mode for one run in Run Setup > World > Destruction. Existing holes in a save still load.
+- **Quest standalone** players on betas 3–9 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
+- Mods that supply their own `progs.dat` remain unsupported. The built-in Arcane Dimensions (AD), Quoth and Dwell campaigns remain available.
+- Please report problems through **Options > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
 
 # New in beta 10
 
-## VR
+## Destruction Yard and destructible maps
 
-- **Clothes in your own colour**: your shirt and trousers take your Player Effects Colour (seams and worn patches kept), on your body, its mirror and your dead body; in team games every player wears his team's colour, and switching team changes it. The Texture Studio has a Player Body page for it.
-- **A full helmet**: the player's helmet is fitted to the shape of your head instead of reading as a circlet.
-- **Shoulders join the torso**: the vest's fabric over each shoulder joins the arms to the body.
-- **Your body leans** into your movement: curves, speeding up and braking (the view never moves).
-- **Legs walk better**: a smoother, athletic gait with no whipping legs, no feet snapping on stairs, no toes in the floor, steps that never cross, and legs that stay planted on slopes and ledges. The crouched head shows again.
-- **Elbows on ladders and rope climbs** catch up smoothly instead of jumping, and the off hand of a two-handed grip blends in from the climb pose.
-- **Revolver spin, refined**: your hand opens round the gun while it spins (index finger stays in the trigger guard), a slow spin goes straight back upright, and flicking the cylinder shut sideways no longer starts a spin. The nail pistol and flare gun spin too.
-- **Grabbing a gun**: with a dead grunt's gun still in its hand you get the gun, not its arm; grip its torso or leg a hand-length away and you get the body. A hand a few centimetres beside a loose gun takes nothing.
-- **Chains and ropes** stay evenly spaced after a hard swing, and a swing into a tower's legs no longer throws you off fast.
-- **Texts show keycaps**: keyboard keys in texts are drawn as keycaps, mouse buttons with their icon.
-- **Tutorial**: boards are bigger and in view when you enter a room; the settings room has key panels with in-game key capture and a Controller Bindings screen.
+- **Try it in the yard.** The shelter has drills and launchers. Turn around at spawn for six single sticks and six bundles of dynamite. Look for four wall torches at the chapel and brick store. Try the cellar, the two bridges over the stream, the steel container, the bunker and the lights room. **START OVER** rebuilds the yard.
+- **Normal protects progression.** Walls around key and secret doors, lifts, trains, buttons and episode gates have a reinforced core. You can chip the surface. **Extreme** removes that protection and lets locked and secret doors break too. Expect shortcuts and possible sequence breaks. Solid rock surrounds the outside of the level.
+- **Material matters.** Blasts expose wood, stone, brick, dirt, concrete and metal inside the wall. Brick courses stay horizontal on sloping cuts. The size of a crater depends on the material and the explosion. Loose chunks fall, and unsupported pieces break away.
+- **Two-handed drill.** Hold the running bit against a surface to grind a pit. Pull away early and the wear stays visible. When the wall gives way, you hear the material break and see a burst of dust and fragments. Keep going to bore a tunnel. Soil gives way faster than metal. Adjust Drilling Time, Drilling Wear and Drill Grinding Effects under Advanced Settings > Weapons > Weapon Effects.
+- **Doors take cumulative damage.** A typical unlocked panel takes about two direct rockets. Size and splash damage matter. Removing the frame can bring the door down too. Grab the pieces in VR or drag them with **H** on a flat screen. Hands attach to the surface. Size and material affect weight, with a separate Door Debris Weight setting.
+- **Flooding.** Connecting a crater to water, slime or lava fills it up to the source level, even if you dug the tunnel first. The surface reaches into deeper cuts and responds to shots with ripples and splashes. You can see water through a hole opened in the floor above it.
+- **Light and sound.** Maps with authored sunlight or skylight, including the yard, can admit daylight through a broken roof. The original Quake maps lack those lighting settings. Destroy a light fixture to darken the room and the people in it. Steam Audio updates paths and reverb when a wall opens.
+- **Things lose their support.** Wall torches fall, ledges and ladders disappear where you cut them away, and unsupported vegetation goes with them. A rope or chain with one anchor left swings from it and stays climbable. Lose both anchors and it drops.
+- **Physics, navigation and saves.** Players, shots, props and ragdolls can pass through openings. Monsters can find new routes. Saves preserve damage and flooding. The host controls destruction and players joining late receive the changed level.
+- Falling rubble and door pieces sound different according to their material.
+- **World settings** let you adjust crater size and roughness, rubble, interior textures, door destruction and progression protection.
 
-## Flat-screen
+## Dynamite, lighter and fire
 
-- **Hip holsters ride your thighs** when you crouch, crouch-walk and run; pouch and chest holsters ride the drawn belt and chest.
-- **The gun follows your eye through a crouch**, and sights stay steady when you crouch; a weapon pulled back from a wall curves round your shoulder.
-- **Walking weapon bob** is adjustable (side, roll and step-synced forward bob), one setting for first and third person.
-- **No glare on the visor**: the reflection streak and glint are gone from the flat visor's glass.
-- **Third-person camera** no longer jumps in flush against a wall or on a ladder.
-- **No footsteps while sliding.**
-- A map change during a procedural reload no longer crashes.
+- **Single sticks and bundles** are throwable props. Find them in the yard or under **Toolgun > Explosives**. A force grab brings them to your palm upright. The default fuse lasts four seconds on a stick and six on a bundle. Bundles make larger holes.
+- **Physical fuses** sag, swing and bend against your fingers and the world. Fire can catch a fuse in your hand or on a loose prop. Listen for the initial sizzle, then follow the glowing tip, sparks, smoke and hiss as the braid shortens. Water puts it out and preserves the remaining length. Shots and nearby explosions can set off an unlit prop too.
+- **Pocket lighter.** In VR, grip it opposite the flashlight. Flick your wrist or press the holding hand’s trigger to flip the lid. With the other hand, press the trigger near the lid to flip it or grip the case to take it. On a flat screen, **L** takes it out and opens it, then puts it away.
+- **The lid strikes the flame.** The little torch casts light and can ignite fuses, grass, hanging moss and cobwebs. It cannot heat blades, change nails, burn crates or hurt enemies. Close and reopen it to relight.
+- **Try a finger swipe or a gentle breath** through the headset microphone. The flame bends. A stronger breath, immersion or about a second of full coverage puts it out. Tilt it far enough and the flame shrinks before going out.
+- **Magnetic chains** follow the flashlight and lighter. Throw either and it can land and rest before retracting. A thrown lighter can stay lit until it returns, when the lid closes. Chain, Coil and None are available. Adjust placement in Holster Setup and size, flick sensitivity, grip and fingers under Flashlight > Lighter.
+- **Vegetation reacts closer to contact.** Feet flatten a smaller patch. Hands, moss and held props respond more smoothly when you reverse direction. Grass bends outwards in a passing blast wave. Ground explosions use hot streaks and a light dust cloud within the existing particle budget.
+- Fire spreads through grass, hanging moss and webs with visible flames and sound. Saved games remember cut and burned vegetation. Sliding leaves a body-wide trail, including for other players.
 
-## Multiplayer and splitscreen
+## Living enemies, melee and ragdolls
 
-- **Other players' voices**: change your Voice (Player Appearance) and the others hear your pain and jump sounds in it.
-- Other players' **force grabs** show their beam in their player colour, **their guns trail smoke** after they stop firing, and a player's **revolver spin** is seen by the others.
-- **Slides crush grass** for every player, local or remote, and leave a body-wide trail that stays down; as a client, crouch-walking no longer shows your own body sliding.
-- **Splitscreen shadows**: each seat gets its own map-light shadows and fades.
-- **Everyone must update to beta 10** (network version 58).
+- **Grab Limbs as Ragdolls** is on by default in VR. Take a living enemy by an arm, leg or torso. It steps and struggles for balance. A sharp pull or lift can take a light enemy off its feet. Use two hands for more control. Weight, injuries and pain affect how much it resists. Try it on a Rottweiler or a fiend as well as humanoids.
+- A standing enemy can pull its arms back and **shove you away**. You slide back without taking damage or having your view turned. A prone enemy cannot shove you off. A grip slips if your hand gets too far away. Tune these behaviours in Advanced Settings > Combat > Holding Enemies.
+- **Armed enemies fight from the floor and while held.** They can roll, twist and aim towards their holder. The gun and hand resist sinking into the chest, hips and legs, and the enemy checks for a clear shot past its own body. Compact pistols received a separate clearance pass.
+- Grabbing the gun in a fallen grunt’s hand takes the gun. Reaching for its body away from the gun takes the body. Loose guns require closer contact. An infected grunt drops its weapon when it turns into a dog.
+- **Read the next swing.** Swords, axes and hammers have distinct windups and a brief pause. The weapon follows a straighter path, with steadier wrists while running and smoother guards. Difficulty changes the warning and recovery time while the strike keeps its speed.
+- **Melee Practice** lets you choose an enemy and weapon or randomise them, then spawn one opponent at a time. The room has a rack of melee weapons.
+- **Hard and Nightmare** can spawn elite armed humanoids by default. Elites reload faster. Map-spawned enemies use the selected difficulty for elite, alternate-ammo and bayonet rolls. **Promote Humanoids** in Run Setup can replace grunts with stronger classes while retaining their weapons.
+- AD’s fishing ogre sits on its ledge, ceiling spiders stay attached, and monsters spend less time shuffling in swamps. The crossbow knight’s armour fits its limbs better.
 
-## Enemies and combat
+## Weapons and sound
 
-- **Armed ragdolls keep their guns**: a knocked-down grunt's gun stays in its hand, rests on the floor, stays outside its chest and legs, and no longer sinks into walls and floors.
-- The crossbow knight's armour is clean (limbs on their own skin, straight ring middles).
-- Arcane Dimensions: a sitting ogre stays seated, and monsters in swampy maps stop shuffling in place.
-- Map lights' shadows of moving things (crates, monsters, items) now fall on models too; hot-weapon smoke is gone underwater and weapons leave bubble trails.
+- **Basic shotgun.** The default cycle goes from 0.5 to 0.625 seconds. Six pellets at five damage each keep the nominal sustained rate at 48 damage per second. It kicks harder and has a stronger report. Enemies using basic shotguns also fire more slowly. The super shotgun and nailgun get fuller sounds.
+- **Projectile speeds.** Weapon nails across campaigns and projectile-based shotgun pellets in AD and Quoth travel 35% faster by default. The Enforcer rifle, laser cannon, AD plasma rifles and crossbow get 20% faster projectiles. Map traps keep their authored speeds. The player’s AD plasma gun is unchanged.
+- Lasers, the Defender shotgun and enemy plasma rifles throw sparks. Both lasers and the enemy AD rocket launcher, Defender and crossbow have stronger recoil. Rockets now need clearance through narrow openings in solid geometry.
+- **Dwell’s Crystal Lance** has a new charge sound, stronger tremble and a matching full release. Cancelling early fades the sound. Flipping the pouch-fed Lance into its pole grip no longer ejects a magazine.
+- A fuelled chainsaw or drill starts within three valid pulls. The drill and multi-grenade launcher have separate grip adjustments.
+- Grabbing a seated magazine is more reliable across frame rates. Chained weapons return from water, slime and lava. A supporting hand cupped under the super shotgun no longer pries it open.
+- Hot weapons leave bubbles underwater. Blade, parry, flashlight, magazine, footstep and gore sounds have been revised. Nail hit checks now wait for the closest pass before resolving a near miss.
 
-## Quest
+## VR movement, hands and appearance
 
-- **Quest 3 (90 Hz)** graphics preset switches the headset to 90 Hz; the 72 Hz preset takes it back.
-- **The first hub load takes about 10 seconds, not 2 minutes**, after Setup's Quest step.
-- **Big fights no longer hitch** (permanent blood decals), and a fight draws about 50 fewer calls per frame.
-- 24 spatial sound voices, 36 Hz torch flicker and dynamic lightmaps, a per-map resolution floor for the hub and a render scale cap for Arcane Dimensions; the single-pass depth is foveated so the runtime's foveation reaches it.
-- Faster texture uploads.
+- **Automatic Mantling** is on by default for held weapons. Press a weapon down onto a chest-high ledge and keep pushing to get over it. The hand, forearm and weapon rest on top. An empty hand still needs a grip by default. Change Only With Weapons, Only in Water, Strictness and Climbing Momentum in Advanced Settings > Movement > Climbing.
+- **Pool exits use your hands.** Grip the edge and pull, press down with a weapon or use a strong downward stroke. Let go partway through a climb and you keep the momentum of the pull. Gear Upright Under Water keeps equipment within reach while the avatar swims.
+- **Teleport** shows a ghost of your landing pose and finds nearby ground with enough room. Aim at a step, a wall’s base, a ledge or a teleporter entrance. The preview respects blocked paths. Fixed weapons disappearing near back-to-back portals.
+- **Body lean and sway** follow turns, acceleration and braking without moving the camera. You can choose how closely holsters and pouches follow the sway. Your feet plant more naturally on ramps, stairs and edges. Looking down no longer shortens the stride. Walking across shallow seams between terrain brushes is less likely to stop you.
+- Elbows move more smoothly on ladders and ropes. The supporting hand blends back to a two-handed grip. Links stay evenly spaced after hard swings, and brushing a support is less likely to launch you away.
+- **Palm grips and handoffs.** Fingers follow the visible palm and the thumb wraps around props. Passing a small rock between hands at the edge of reach seats it in the palm or misses cleanly. Tiny items still allow a fingertip pinch.
+- **Slashes Never Lodge** is on by default in Options > Gameplay to keep a sweeping cut from sticking like a stab.
+- The hand opens around a spinning revolver while the index finger stays in place. Slow spins settle upright and a sideways cylinder flick is less likely to start one. Nail pistols and flare guns can spin too.
+- **Player Effects Colour** dyes the shirt and trousers while retaining seams and wear. You see the colour in the mirror and on your fallen body. Team colours take precedence. The helmet fits around the head, and fabric joins the shoulders to the vest.
+- Extreme shoulder calibration values no longer hide the arms and wrist gadget. Remote hands no longer move your menu pointer. **Options > HUD, Haptics and Sound > Player Marker Size** scales headset markers, names and distances.
 
-## Performance
+## Flat-screen play and graphics
 
-- **Faster loads on every map**: the first frames after a load do their one-off work in the loading screen (first frame 70 to 50 ms), the sun light shafts, grass, moss and texture levels are built on worker threads, and a packed disk cache replaces one file per model.
-- **Fewer frame spikes**: ragdoll piles, heat haze in teleporter views and mid-fight stalls are smoothed out; draw calls are merged where the pixels are the same.
-- A leaner server tick (wall torches, buried-body tests, idle pickups), and an optional **server thread** setting in Debug > Profiling and Memory for a latency feel test.
-- Gore: late limb models land on a fixed time, so the same blood-and-gibs scene always looks the same.
+- **HDR output** defaults to Auto. On supported Windows HDR displays the game can output HDR through the Direct3D 12 bridge, including with DLSS Frame Generation. Set HDR Paper White and HDR Peak Brightness under Options > Display and Graphics.
+- **Hip holsters ride the thighs** through crouching and running. Chest holsters and the pouch follow the body. The sight stays steadier through a crouch and the weapon curves around the shoulder near walls.
+- Adjust sideways movement, roll and forward weapon bob in first and third person. The third-person camera handles walls and ladders more smoothly. The visor loses its glare streaks and sliding no longer plays footsteps.
+- **Reload interruption.** A shot that cancels a procedural reload waits for the weapon to come back on target. Fixed a crash when changing maps during a reload. An idle drill backs away from the wall.
+- Moving objects cast map-light shadows onto models. The flamethrower and poison sprayer tanks use the same models when worn, picked up or lying on the ground.
+- **Window Frame Rate When Not Focused** lets you keep the full rate for streaming and recording. Reduced remains the default. This also applies to the desktop window during VR play.
 
-## Fixes and settings
+## Multiplayer, bots and splitscreen
 
-- **Mutator rows say what they do** (Melee Only, Glass Cannon and the like); the Controller Bindings screen no longer rebuilds itself on a keyboard-only PC.
-- **B hides a filter box's on-screen keyboard first**; the colour pop-up sits where the menu really is; Load Autosave keeps its cursor on a listed row; deleting a bind no longer wipes other pages' keys.
-- Giving ammo updates the hands' counters at once; the sound set had a review pass (blade, flashlight, parry, steps, squishes and gibs re-recorded).
+- **Shared starts.** If the spawn is occupied, the game looks for nearby walkable space. Teammates can pass through each other in narrow passages. Attacks still use their own hit checks.
+- **Other players look and sound more like themselves.** You hear their selected jump and pain voices and see coloured force-grab beams, revolver spins, weapon smoke, thigh holsters, slides and held or thrown lighters. Player corpses show missing limbs and matching shadows.
+- **Smoother remote movement.** Flat-screen movement prediction includes slides. Old arm poses can no longer replace newer ones. Late movement packets can still deliver sounds and effects. Remote sights account for moving geometry and other players.
+- **Less repeated traffic.** Movement, equipment and ragdoll updates use less space. Tracers from a shared muzzle travel together. Busy updates reserve space for voice, persistent marks and other effects.
+- **Combat.** Drill and chainsaw contact respects team damage rules. Melee hits register more consistently. Remote players see drill breakthroughs alongside the matching geometry changes.
+- **Co-op bots** lose access to disarmed weapons, can move the other gun to the main hand and can fall back to empty hands. A second weapon animates independently and no longer stays on its firing frame.
+- **Local multiplayer.** Each view has its own map-light shadows and fades. Teleport previews, drill effects, queued shots and worn fuel tanks stay with the right player. Fixed a crash when changing maps in splitscreen.
+- Fixed connection problems on PCs with virtual network adapters and a reverse DNS delay that could cause a Quest player to time out while joining.
+
+## Quest standalone and performance
+
+- **Quest 3 (90 Hz)** requests 90 Hz from the headset. The 72 Hz preset switches back. These are refresh-rate targets. Large fights and demanding maps can still drop below them.
+- Setup prepares more data before the first hub visit. Texture uploads are faster. Quest uses 24 spatial sound voices, updates torch flicker and dynamic lightmaps at 36 Hz, and applies foveation to the single-pass depth buffer. The hub and AD have separate resolution limits.
+- **Loading.** The game moves first-use work into the loading screen, builds light shafts, vegetation and texture levels on worker threads, and packs cached model data into fewer files.
+- **Frame pacing.** Reduced stalls from permanent blood decals, ragdoll piles, teleporter views, blast sounds, crouching close to walls and the first cut through grass. More of the work for carving, flooding and relighting runs off the main thread.
+- **Rendering and simulation.** The renderer combines compatible draws and repeats less setup for the second eye. Idle pickups, wall torches and buried bodies cost less server time. Grass uploads cover a smaller area during contact.
+
+## Menus, tutorial and tools
+
+- **Tutorial and hub.** Larger boards are easier to see on entry. Lesson 3 teaches jumping, mantling and climbing in that order. The settings room has binding panels and controller setup. Hub panels show controls for the current play mode. Keyboard and mouse prompts have keycaps and icons.
+- **Run Setup** has a roomier Next Run panel and clearer mutator descriptions. The **B** button dismisses a filter keyboard first. Fixed colour popup placement, autosave selection, hidden menu focus and bindings disappearing on other pages.
+- Ammo counters refresh when ammo is given. Voice notes warn about a silent microphone and try other inputs. A headset reminder tells you when Recording Mode hides a message.
+- **Texture Tweaks** on flat screens lets you select a map texture under the crosshair or search thumbnails. Adjust brightness, contrast, saturation, relief, destruction material, grass and moss. Copy, paste or edit a family together. Undo preserves unrelated changes.
+- **Rig Studio** separates sword, axe and hammer poses. Copy a pose, strike or selected body parts between humanoids, choose an off-hand grip and inspect unreachable poses in Problems. Texture Studio adds a Player Body page. Armour Studio supports AD’s Death Guard and Crossbow Knight.
+
+## Windows installer
+
+- **Reliefs starting** now reports the device, model, output folder, elapsed time and any fallback reason. The optional texture step runs in a separate process. If DirectML fails or stalls, Setup retries on the CPU.
+- Each backend has 60 seconds to initialise and five minutes per texture. If the CPU attempt also fails, Setup keeps completed textures, warns and skips the rest. Cancelling skips the retry. This applies to normal installation, Make reliefs only and the command-line installer.
+
+## Known limitations
+
+- Destruction is experimental. Keep a save before exploring shortcuts, especially in Extreme. Progression protection cannot anticipate every custom map. A lighting seam can remain where a newly flooded cavity joins the river.
+- Multiplayer is still in beta. Some routers require port forwarding or a virtual LAN. Custom maps outside Map Library packages must be installed separately. Up to four players can share a flat screen. When hosting in a PC headset, one additional player can use the desktop window for local co-op or deathmatch.
+- Quest standalone testing has focused on Quest 3. The first launch after an update can spend extra time preparing shaders.
+- AD, Quoth and Dwell are experimental. Enemy hand and weapon collision uses approximate shapes, so some overlap can still occur.
 
 # Beta 9 (2026-12-05)
 

@@ -1,10 +1,8 @@
 # Quake VR: UNLEASHED 1.2: patch notes (1.2 — draft)
 
-**1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, archive/PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
-`git log v1.1.0..origin/next`, archive/PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
-release), RELEASE_NOTES_1.2.md (the betas), the ROUND docs up to ROUND28 (brought up to date 2026-12-13) and quakevr/checklist.txt; splitscreen
-from agent/split's SPLITSCREEN.md (it merges into next soon). Defaults are the shipped ones on `next`; personal
-settings never count. Lines I could not confirm as player-visible or default-on are listed in archive/DEVLOG_1_2.md, "Verify".
+**Draft through beta 10, 14 December 2026.** This page covers changes since 1.1.0.
+For the changes since beta 9, see the [beta 10 release notes](RELEASE_NOTES_1.2.md).
+Settings below describe the shipped defaults.
 
 1.2 is the update that takes Quake VR from a solo game to a shared one and onto the headset itself. **Multiplayer is
 back**, rebuilt for VR (co-op and deathmatch, room codes, voice chat, bots with hands), **splitscreen** brings up to
@@ -13,7 +11,7 @@ armour, **elites** hunt harder, armed humanoids shield their eyes from your flas
 Their sword and axe blows now wind up where you can read them, and in the headset you take them by an arm or a leg and
 pull them off their feet. On the flat screen, reloads, melee, throwing, grabbing and gamepads are all rebuilt. Dwell
 and Quoth join Arcane Dimensions as playable campaigns, and an experimental **destructible world** lets rockets and a
-drill open the maps' own walls. Everything from the nine 1.2 betas is included.
+drill open the maps' own walls. Visit the Destruction Yard to try dynamite, wall torches and the pocket lighter.
 
 Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
@@ -53,8 +51,8 @@ old default move to the new one and values you changed stay yours.
   Controller Bindings screen and a real gamepad layout.
 - **Dwell and Quoth (experimental).** Dwell's two episodes and Quoth 2.2's maps play, with Dwell's weapons made for VR
   (the two-handed Crystal Lance, the gauntlet Rotary Shotgun); the installer offers both.
-- **Faster everywhere.** Relighting about twice as fast, loading much quicker (the hub's first load 17 s on a Quest,
-  about 6 s on a PC), a body that draws 62% cheaper, lighter crowds, and a shipped cache of the start maps' collision.
+- **Performance.** Faster relighting, parallel map preparation and cached collision for the starting maps shorten
+  load times. The renderer spends less time on the player’s body and large crowds.
 - **Ambient life.** Grass, hanging moss and roots, cobwebs, flies, embers, drips and rebuilt light shafts with dust
   motes; blades cut them, and fire passes through grass, moss and webs as a fire you see and hear; the damage is kept
   in saved games.
@@ -92,7 +90,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 67).
+  version 69 in the beta 10 draft).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -116,7 +114,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
   head; per-player mute and volume (Options > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
-  its version ("v67") instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
+  its network version instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
   joining; a joining player switches to the server's campaign (or is told why not), and his map file (with its
   permanent entities) is checked against the server's.
 - **Coming and going**: friends join a coop game in progress; a player who leaves or crashes and comes back by the same
@@ -145,6 +143,13 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Hosting on a PC with virtual adapters (WSL, Hyper-V, VMware) now works: no more "Network is unreachable" and no room code
   missing.
 - Voice chat, the force grab, your own slide and muzzle wisps are in step for every player.
+
+- **Network updates** use less space for repeated movement, holsters, gear and ragdoll poses. Shared tracers
+  leave more room for other events. The client reserves room for voice, ignores out-of-date arm poses and predicts
+  flat-screen slides. Remote sights follow moving surfaces and players.
+- **Co-op bots** can switch to their remaining weapon or empty hands after a disarm. Both weapons animate
+  independently. Other players see missing limbs on corpses and the matching shadows.
+- A Quest joining a server no longer waits for a reverse DNS lookup that could take longer than the join timeout.
 
 ## VR
 
@@ -192,14 +197,14 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   and crouch-walking, and no crushed stride looking down in third person.
 - **Grab enemies by the limbs** (Grab Limbs as Ragdolls, on; Advanced Settings > Combat > Holding Enemies, also reached
   from Options > Gameplay > Holding Enemies). Close an empty hand on a living grunt, enforcer, knight, zombie, mummy or
-  ogre, by an arm, a leg or the belly, with one hand or two: it becomes an active ragdoll that fights for its balance
-  in your grip. Pull an arm to unbalance it, drag it by a leg, take its torso in both hands to lift and throw it (into
+  ogre, or try a fiend or Rottweiler. Grab a limb or the torso with one hand or two. The enemy fights for
+  balance in your grip. Pull an arm to unbalance it, drag it by a leg, take its torso in both hands to lift and throw it (into
   a pit, say). Let go gently and it recovers at once; shove or yank as you let go and it staggers or falls. Kill it
   in your hand and you are left holding the body. Zombies are the easiest; knights, death knights and ogres are
   heavier, all of them easier once hurt or in pain; a healthy mini boss barely moves and your hand slips off it.
 - **A firm pull fells a light enemy at once**: one quick pull of about 40 cm takes a grunt off its feet, about 50 cm an
-  enforcer; a knight needs a long, very sharp yank, and the heavier kinds need hurting first. Slow leading and lifting
-  are not pulls.
+  enforcer; a knight needs a long, very sharp yank, and the heavier kinds need hurting first.
+  A direct upward lift can also break the stance. A free hand can tug at an armed enemy’s weapon or forearm.
 - **They shove you off** (Held Enemies Shove You Off, on; the same page). An enemy you hold that is still on its feet
   after a while (a grunt about 4 seconds, a knight about 3, an ogre or a death knight about 2 and a half, a zombie 6;
   hurt ones later) draws its hands back, then shoves: both your hands lose it and you slide back half a metre, with no
@@ -227,6 +232,20 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - A magnetic holster's chained weapon comes home from water, lava and slime; the super shotgun no longer breaks open
   when the hand cupping its grip moves away.
 - Recording Mode left on (it hides the tips, the wrist hologram and the messages) now shows a reminder in the headset.
+
+- **Pocket lighter** on the hip opposite the flashlight. Grip the case to take it or pass it between hands.
+  Flick your wrist, use the holding trigger or tap the trigger near the lid with your other hand. Opening strikes
+  a miniature torch flame. It lights fuses, grass, hanging moss and webs. It cannot heat metal, ignite enemies
+  or crates, or turn nails into lava nails.
+- A swipe or soft breath through the microphone moves the flame. A stronger breath, water, holding it upside down
+  or covering it fully for about a second puts it out. Close and reopen to relight.
+- **Magnetic tethers** follow the flashlight and lighter. Throw either to let it land and rest before returning.
+  The lighter can stay lit in flight and closes on the belt. Choose Chain, Coil or None. Use Holster Setup to move
+  the lighter and Flashlight > Lighter to adjust size, wrist flick, hand position, rotation and finger placement.
+- A small prop passed between hands settles in the receiving palm or stays with its holder if too far away.
+  The thumb follows the drawn grip. Tiny items keep fingertip grips.
+- **Player Marker Size** under Options > HUD, Haptics and Sound adjusts headset arrows, icons, names and distances.
+  Another player’s fingertips no longer move your menu pointer. Invalid shoulder measurements no longer hide the arms.
 
 ## Flat-screen play
 
@@ -289,6 +308,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Window Frame Rate When Not Focused** (Options > Display and Graphics; Reduced by default, or Same as When Focused):
   for streaming or recording the game's window while another program has the focus, in VR too.
 
+- **L** takes out and opens the lighter, then puts it away. Change Lighter Key under Flashlight > Lighter.
+- An idle drill backs away from the wall. A shot interrupting a procedural reload waits until the weapon
+  returns to the crosshair. Changing map during a reload no longer triggers the reported crash.
+
 ## Weapons and reloads
 
 - **Bayonets and attachments**: a socket bayonet (and your dagger, "Daggers as Bayonets") mounts on the shotgun, super
@@ -326,6 +349,23 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   screen it bores at the crosshair.
 - **One way to carry weapons**: the Quick Slots weapon mode is retired; the holsters are the one mode.
 
+- **Dynamite** comes as throwable single sticks and bundles under Toolgun > Explosives and on the rear bench
+  in the Destruction Yard. A force grab seats the prop upright. The braided fuse hangs, bends against your fingers
+  and shortens with an initial sizzle, a hiss, sparks, smoke and a glowing tip. Fire can catch it held or loose.
+  Defaults are four seconds for a stick and six for a bundle. Water puts it out with the remaining length intact.
+  Shots and nearby explosions can also set it off. A bundle opens a larger hole.
+- **Basic shotgun** fires six pellets at five damage each every 0.625 seconds by default, keeping nominal damage
+  at 48 per second. It has more kick and a new report. Basic shotgun enemies fire more slowly too. The double barrel
+  and nailgun also sound stronger.
+- Weapon nails in every campaign and projectile pellets in AD and Quoth move 35% faster. Laser rifle, laser cannon, AD plasma
+  rifle and crossbow shots travel 20% faster. Map traps and the player’s AD plasma gun keep their speeds.
+  Rockets need more clearance through narrow openings.
+- Stronger recoil for the two lasers, AD rocket launcher, Defender and crossbow. The lasers, Defender and enemy
+  plasma rifles throw sparks. The Crystal Lance trembles as it charges, with new charge and release sounds.
+  Flipping a pouch-fed Lance keeps its cells in place.
+- A fuelled chainsaw or drill starts within three valid pulls. The drill and multi-grenade launcher have separate
+  grip adjustments. Flamethrower and poison sprayer tanks match the loose props on players and enemies.
+
 ## Enemies, armed humanoids and ragdolls
 
 - **Armoured beasts** (Combat > Armed Grunts > Armour > Armoured Beasts, on): rottweilers (barding, chanfron, spiked
@@ -340,9 +380,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   spawns on Hard and Nightmare).
 - **Dazzle**: shine the flashlight straight at an armed humanoid's eyes: it puts a forearm across them (every kind, dual
   wielders too) and shoots worse; in multiplayer it follows.
-- **Fire While Down** (on): a humanoid knocked on its back lifts its torso, looks at you and aims its one-handed gun;
-  on its sides it twists its chest and neck to you; on its front only the head lifts. It is driven by goals (the gun
-  above the shoulder in about 0.75 s, torso about 45 degrees, head facing you).
+- **Fire While Down** is on by default. Armed enemies can roll and turn towards you on the ground, or twist to
+  aim at the player holding them. Hands and compact guns resist clipping into the torso, hips and legs. The enemy
+  checks the barrel and shot path for its own body before firing. The shapes are approximate, so some overlap remains.
 - **Ragdolls knock living monsters down only when it convinces**: thrown or swung bodies with small forces no longer floor
   them; a monster shoved into a wall slumps; a shove never makes an enemy bleed from every limb.
 - **The alarm spreads**: a monster you hurt or kill unseen cries out; those within earshot come to look (Stealth AI >
@@ -405,6 +445,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Wall jumps** puff dust and sound; off an enemy it reacts, off a crate it is pushed.
 - **Slides crush the grass**, yours and other players' in multiplayer, leaving a body-wide trail that stays down.
 
+- Walking and prediction handle shallow seams between sloped brushes more reliably, including the terrain in the hub.
+
 ## Gore, effects and sound
 
 - Blood: other players bleed as you do; a hit player's copy carries its wound; **Thinner Blood Nearer** (off) thins
@@ -431,6 +473,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Underwater guns.** No overheated or muzzle smoke under water; shots leave a trail of bubbles instead.
 - **Sound touch-ups.** A recorded push-button for the flashlight, a new clamp attach and magazine insert, deeper footsteps.
 
+- Grass and moss follow changes of direction more smoothly. Hands and props must reach the blades, and feet
+  flatten a smaller patch. Explosions bend the grass outwards in a wave. Ground blasts trade some of the original
+  particles for sparks and drifting dust.
+
 ## Performance
 
 - **Your body draws 62% fewer triangles** (about a quarter less GPU time) in VR and flat, looking the same.
@@ -441,7 +487,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Loading**: a loading panel names each slow step with a bar (flat and VR); the release ships a read-only cache of
   the start maps' collision, light grids and navmeshes (the same files on any PC), collision trees are built after the
   first frame where possible, and Setup builds the rest at install time: the hub's first load on a PC went from 17.4 s
-  to about 6 s, on a Quest 3 to about 17 s (it was over a minute).
+  to about 6 s in testing. Quest 3 load time depends on how much Setup prepared before the first visit.
 - **Relighting about twice as fast** (a shipped build of ericw-tools' `light` with Bounced Light on): e1m1 4 s instead
   of 8, e3m5 8.5 s instead of 21, ad_mountain 50 s instead of 95 to 113, the installer's relight of Quake and the
   mission packs 6 minutes instead of 9, the look unchanged.
@@ -475,7 +521,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   release key (a Quest cannot update from a differently signed build: beta 1 and 2 players uninstall once, saves backed up).
 - The Quest cannot relight maps: Setup copies the maps your PC relit.
 - The room's reverb at half the mix's rate: about 1 ms a frame less in big open maps.
-- The "Quest 3 (90 Hz)" graphics preset now really asks the headset for 90 Hz.
+- The **Quest 3 (90 Hz)** graphics preset requests 90 Hz. The 72 Hz preset switches back. Quest uses 24 spatial
+  voices, 36 Hz torch and dynamic lightmap updates, and foveated depth in single-pass rendering.
 
 ## Graphics
 
@@ -570,6 +617,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Linux**: the Flatpak and tarball build again. The Windows build is CMake + Ninja (`qvr.ps1`), no Visual Studio
   solution; a faster start (DLSS starts in the background, the hub's first frame sooner).
 
+- **Windows Setup** shows the device, model, elapsed time and output folder while making texture reliefs.
+  A DirectML failure, crash or timeout retries on CPU. The limits are 60 seconds for initialisation and five minutes
+  per texture. CPU failure skips the remaining optional reliefs with a warning and keeps completed work.
+  Cancellation skips the retry. Make reliefs only and the command-line installer share the same recovery.
+
 ## Fixes
 
 - Fixed: a crash when a map loaded in VR with a centre message up; frozen grunts at low doorways; arms stuck and guns
@@ -590,7 +642,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Experimental
 
-**Destructible world (Normal by default).** Explosions can reshape Quake�s maps. Change the mode in
+**Destructible world (Normal by default).** Explosions can reshape Quake's maps. Change the mode in
 Advanced Settings > World > Destructible World (Experimental) (Off, Normal, Extreme; `vr_geomod`), or for one run with
 Run Setup > World > Destruction. Off, the walls stay whole as in 1.1 (a saved game's craters still load). The quickest
 way in is the main menu's Update highlights panel: TRY IT OUT on its destruction card opens the **Destruction Yard**,
@@ -600,22 +652,23 @@ with the setting on for that visit only. Expect rough edges.
   them, sized by the kind of explosion and the wall's material: holes you see, shoot and walk through. A crater shows
   what the wall is made of inside (torn steel plates, splintered timber, broken stone or brick, concrete, soil), chunks
   of it fly out and settle, and pieces left hanging in the air fall with it. Crater Size, Crater Roughness, Crater
-  Rubble, Rubble Amount and Show Wall Insides are on the same page.
+  Rubble, Rubble Amount and Show Wall Insides are on the same page. Exposed brick courses stay horizontal.
 - **The drill.** Hold the running drill's bit on a wall: a jagged pit in the wall's own material grows and slowly
   turns under the bit until the wall gives and a hole takes its place; keep going for a tunnel. Pull away half-way
-  and the pit stays as a chipped mark. Soft walls give sooner (dirt 0.3 s, wood 0.4, stone 0.5, metal 0.8). Advanced
+  and the pit stays as a chipped mark. A successful cut adds a material-specific sound and a burst of debris. Soft walls give sooner (dirt 0.3 s, wood 0.4, stone 0.5, metal 0.8). Advanced
   Settings > Weapons > Weapon Effects > Drilling Time, Drilling Wear and Drill Grinding Effects.
-- **Doors.** A rocket or grenade by an unlocked door blows it off its hinges in pieces, and a door whose frame you
-  carve away falls out (Doors Can Be Blown Off; Arcane Dimensions' doors too). **The pieces are props**: grab, drag,
+- **Doors.** Unlocked panels accumulate blast damage. A typical one breaks after about two direct rockets,
+  depending on size. Removing the frame can also bring it down (Doors Can Be Blown Off; Arcane Dimensions' doors too). **The pieces are props**: grab, drag,
   push and throw them as you do crates, in the headset and on a flat screen (H). A wooden piece the size of a small
   crate weighs what the crate does, smaller pieces less, metal and stone doors more; **Door Debris Weight** (0.25x to
   4x) scales them all, the pieces already lying about at once.
 - **Water finds its way in.** Break into a pool and the crater below its surface fills with the pool's own water,
   slime or lava, rising with a splash and a flowing sound. Craters you cut on from a flooded one fill level with it,
   in any order; a dry crater fills once you blast the ground between it and the pool; a tunnel drilled off a flooded
-  crater under the surface fills as you bore. A floor over water blasted open shows the water.
-- **Light follows.** The map's own light is worked out again round a crater and faded in. Blow a roof open to the sky
-  and the sun's patch falls on the floor and a soft bluish daylight fills the room, more of it through a wider hole.
+  crater under the surface fills as you bore. Shots ripple and splash on these new surfaces too.
+  Opening the floor above a pool exposes its surface.
+- **Light follows.** The map's own light is worked out again round a crater and faded in. In a map with sun or sky lighting,
+  opening the roof can cast a patch of sun and let in soft daylight. Stock Quake maps lack these sky settings.
   Shoot out a lamp and its part of the room goes dark, monsters and props standing there with it; its rubble and what
   is left of it on the wall no longer glow. The Destruction Yard's **lights room** (the "LIGHTS OUT" board) is there
   to try both: four lamps to break, then the roof.
@@ -625,7 +678,7 @@ with the setting on for that visit only. Expect rough edges.
   falls into the hole.
 - **The world keeps up.** Props, ragdolls and corpses fall into craters, the flashlight lights them, monsters find
   their way through blasted holes, and sound passes through a blown wall with the opened room's reverb.
-- **You can't break the game.** In Normal, walls by key doors, secret doors, lifts, trains, buttons and the episode
+- **Progression protection.** In Normal, walls by key doors, secret doors, lifts, trains, buttons and the episode
   gates lose only their surface: under it is a reinforced core no blast breaks (Protect Progression, Protection
   Radius). **Extreme** removes it, and locked and secret doors come off too. Digging outward never reaches the void:
   there is rock all around the map.
@@ -634,15 +687,17 @@ with the setting on for that visit only. Expect rough edges.
 - **The Destruction Yard**: a yard by day where each place is one material and asks to be broken its own way: a timber
   shelter with drills, a rocket launcher and a grenade launcher on its bench, a brick store, a stone chapel with a
   cellar under a thin floor, a stream with two bridges, a concrete bunker behind a locked steel door, a steel
-  container, the lights room. START OVER puts everything back.
+  container and the lights room. Behind spawn are six sticks and six bundles of dynamite. Four torches flank
+  the chapel and store entrances. START OVER puts everything back.
 
 Dwell, Quoth and Arcane Dimensions are experimental too (see Mod and tool support).
 
 ## Known issues
 
+- A lighting seam can remain at the edge of a newly flooded cavity in the Destruction Yard.
 - Multiplayer is a beta: little real internet play yet; no relay for routers that room codes can't get through (forward
   UDP 26000 or use a virtual LAN); custom maps that aren't Map Library packages aren't sent to joiners.
 - The Quest version has known limits: big close-up fights with many gibs and the largest maps can dip below 72 frames a
   second; tested on the Quest 3 only (the 3S and 2 are untested); the first start after installing or updating spends about 30 s on the loading panel.
-- Dwell, Quoth and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
-- Splitscreen is flat screen only.
+- Dwell, Quoth, Arcane Dimensions and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
+- Four-way splitscreen requires flat-screen play. A headset player can share the PC with one desktop player.
