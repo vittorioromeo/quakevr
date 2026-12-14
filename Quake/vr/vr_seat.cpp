@@ -1,6 +1,7 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
@@ -59,6 +60,11 @@
 
 
 #include "SDL_gamecontroller.h"
+
+bool qvr::SeatCtx::isRemoteClient() const
+{
+    return !sv.active && net_.cstatic.netcon && !net_.cstatic.demoplayback;
+}
 
 namespace qvr::seat
 {
