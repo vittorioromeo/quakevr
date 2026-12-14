@@ -753,6 +753,8 @@ void resetBodyEquipment()
 {
     return {
         row(opt::vr_flashlight),
+        cycle("Belt Lighter",vr_lighter,{{0.f,"Off"},{1.f,"On"}}),
+        open("Lighter Settings",pageIndex(pageLighter)),
         row(opt::vr_flashlight_side),
     };
 }

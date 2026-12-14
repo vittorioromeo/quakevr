@@ -47,6 +47,7 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDamage();
 [[nodiscard]] za::Vector<Item> pageBloodFeedback();
 [[nodiscard]] za::Vector<Item> pageFingersCollisions();
+[[nodiscard]] za::Vector<Item> pageLighter();
 [[nodiscard]] za::Vector<Item> pageFlashlightLowGrip();
 [[nodiscard]] za::Vector<Item> pageFlashlightOverheadGrip();
 [[nodiscard]] za::Vector<Item> pageFlashlightMounts();
@@ -557,6 +558,7 @@ inline constexpr Page pages[] = {
     {"Tunables - Third Level", pageTunablesAt<3>, pageTunablesAt<2>, LevelDeveloper},
     {"Tunables - Fourth Level", pageTunablesAt<4>, pageTunablesAt<3>, LevelDeveloper},
 #endif
+    {"Lighter", pageLighter, pageFlashlight, LevelStandard},
 };
 inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0]));
 

@@ -142,6 +142,7 @@
 #include "vr_cvars.hpp"
 #include "vr_monstervalues.hpp"
 #include "tunables/vr_tunables_flashlight.hpp"
+#include "cvars/vr_cvars_lighter.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponvalues.hpp"
@@ -3077,7 +3078,9 @@ void applyFolds(int page, za::Vector<Item>& list)
         weaponOffsetsStale = false;
         done[page]         = false;
     }
-    if ((page == pageIndex(pageFlashlightLowGrip) && flashlightPageManual[0] >= 0 &&
+    if ((page == pageIndex(pageLighter) && lighterManual >= 0 &&
+          (vr_lighter_fingers.value >= 0.5f ? 1 : 0) != lighterManual) ||
+        (page == pageIndex(pageFlashlightLowGrip) && flashlightPageManual[0] >= 0 &&
          (vr_flashlight_low_fingers.value >= 0.5f ? 1 : 0) != flashlightPageManual[0]) ||
         (page == pageIndex(pageFlashlightOverheadGrip) && flashlightPageManual[1] >= 0 &&
          (vr_flashlight_high_fingers.value >= 0.5f ? 1 : 0) != flashlightPageManual[1]))

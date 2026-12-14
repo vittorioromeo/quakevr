@@ -546,10 +546,10 @@ struct FlashlightFingerCvars
 
 void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, int& manualAsBuilt)
 {
-    const char* curlHelp = "How far this finger is curled round the torch: 0 open, 1 a fist (the controller's grip still opens it).";
-    const char* fingerHelp = "Closes (+) or opens (-) this finger on top of how it holds the torch (a share of a full curl).";
+    const char* curlHelp = "How far this finger is curled round the grip: 0 open, 1 a fist (the controller's grip still opens it).";
+    const char* fingerHelp = "Closes (+) or opens (-) this finger on top of how it holds the grip (a share of a full curl).";
     list.pushBack(cycle("Fingers", c.fingers, {{0.f, "Automatic"}, {1.f, "Manual"}})
-                      .help("Automatic: the fingers wrap the torch on their own. Manual: they take the curls set below "
+                      .help("Automatic: the fingers wrap the grip on their own. Manual: they take the curls set below "
                             "(no fitting: the hand is where the grip's sliders put it)."));
     manualAsBuilt = c.fingers.value >= 0.5f ? 1 : 0;
     if (manualAsBuilt)
@@ -566,7 +566,7 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
     {
         list.pushBack(
             slider("Overlap", c.overlap, 0.f, 1.f, 0.05f, "%.2f")
-                .help("How far the fingers and palm may sink into the torch: 0 they stop on its surface, 1 a centimetre in."));
+                .help("How far the fingers and palm may sink into the grip: 0 they stop on its surface, 1 a centimetre in."));
     }
     list.pushBackMultiple(slider("Thumb", c.biasThumb, -1.f, 1.f, 0.02f, "%+.2f").help(fingerHelp),
                           slider("Index Finger", c.biasIndex, -1.f, 1.f, 0.02f, "%+.2f").help(fingerHelp),
@@ -580,6 +580,52 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
                           slider("Thumb Z (up)", c.thumbZ, -4.f, 4.f, 0.05f, "%+.2f").extend(-20.f, 20.f));
 }
 
+int lighterManual=-1;
+[[nodiscard]] za::Vector<Item> pageLighter()
+{
+ za::Vector<Item> list{
+        cycle("Belt Lighter",vr_lighter,{{0.f,"Off"},{1.f,"On"}})
+            .help("Grip the lighter to take it. Flick your wrist or press the trigger to flip the lid. Let go to put it away."),
+        cycle("Side",vr_lighter_side,{{-1.f,"Opposite Flashlight"},{0.f,"Left"},{1.f,"Right"}}),
+        cycle("Cord",vr_lighter_cord,{{0.f,"None"},{1.f,"Chain"},{2.f,"Coil"}}),
+        cycle("Wrist Flick",vr_lighter_flick,{{0.f,"Off"},{1.f,"On"}}),
+        slider("Grab Range",vr_lighter_grab_range,0.25f,4.0f,0.05f,"%.2f"),
+        slider("Flick Speed (deg/s)",vr_lighter_flick_speed,200.0f,1400.0f,25.0f,"%.0f"),
+        slider("Belt Forward (m)",vr_lighter_forward,-0.25f,0.25f,0.005f,"%.3f"),
+        slider("Belt Out (m)",vr_lighter_out,-0.25f,0.25f,0.005f,"%.3f"),
+        slider("Belt Up (m)",vr_lighter_up,-0.25f,0.6f,0.005f,"%.3f"),
+        slider("With Armor (m)",vr_lighter_armor_forward,0.0f,0.15f,0.005f,"%.3f"),
+        slider("Belt Tilt",vr_lighter_tilt,-180.0f,180.0f,1.0f,"%.0f"),
+        slider("Belt Yaw",vr_lighter_yaw,-180.0f,180.0f,1.0f,"%.0f"),
+        slider("Belt Roll",vr_lighter_roll,-180.0f,180.0f,1.0f,"%.0f"),
+        slider("Grip Forward (cm)",vr_lighter_hand_x,-12.0f,12.0f,0.1f,"%.2f"),
+        slider("Grip Palm (cm)",vr_lighter_hand_y,-12.0f,12.0f,0.1f,"%.2f"),
+        slider("Grip Up (cm)",vr_lighter_hand_z,-12.0f,12.0f,0.1f,"%.2f"),
+        slider("Grip Pitch",vr_lighter_hand_pitch,-180.0f,180.0f,1.0f,"%.0f"),
+        slider("Grip Yaw",vr_lighter_hand_yaw,-180.0f,180.0f,1.0f,"%.0f"),
+        slider("Grip Roll",vr_lighter_hand_roll,-180.0f,180.0f,1.0f,"%.0f"),
+        header("Fingers")};
+    flashlightFingers(list,
+                      {vr_lighter_fingers,
+                       vr_lighter_overlap,
+                       vr_lighter_curl_thumb,
+                       vr_lighter_thumb_across,
+                       vr_lighter_curl_index,
+                       vr_lighter_curl_middle,
+                       vr_lighter_curl_ring,
+                       vr_lighter_curl_pinky,
+                       vr_lighter_bias_thumb,
+                       vr_lighter_bias_index,
+                       vr_lighter_bias_middle,
+                       vr_lighter_bias_ring,
+                       vr_lighter_bias_pinky,
+                       vr_lighter_thumb_x,
+                       vr_lighter_thumb_y,
+                       vr_lighter_thumb_z},
+                      lighterManual);
+    return list;
+}
+
 // Split from Body: the torch on the chest.
 [[nodiscard]] za::Vector<Item> pageFlashlight()
 {
@@ -590,6 +636,7 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
             .help("The torch turned over in your hand (B or Y): its place, its turn and the fingers on it."),
         open("On a Gun or Head", pageIndex(pageFlashlightMounts))
             .help("Where the torch clips on a gun or on your head, and the zones that clip it on."),
+        open("Lighter",pageIndex(pageLighter)),
         header("Flashlight"),
         open("Chest Flashlight and Side: Body and Display", pageIndex(pageBodyDisplay))
             .help("The chest flashlight on or off and its side are on Body and Display."),
