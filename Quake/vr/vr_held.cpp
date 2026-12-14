@@ -206,18 +206,11 @@ mem::Cache<ModelBoxCache> modelBoxes{"held model boxes", mem::MapChange | mem::G
 
 using Triangle = handfit::Triangle;
 
-// The surface of the model `ent` is drawn with, as triangles in its axes relative to its origin: an
-// alias model's current frame (its first pose), a brush model's faces. False if it has none to give.
-bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
+// Use the same posed triangles for the server and a remote player's joining
+// wrist. Neither side needs the other side's entity or transform state.
+template <class Emit>
+void visitDrawnTriangles(const qmodel_t* model, const DrawnTransform& xf, int frame, Emit emit)
 {
-    using namespace progs;
-    const FieldOffsets&  f = fields();
-    const DrawnTransform xf{model,
-                            fieldVec(ent, f.model_scale),
-                            fieldVec(ent, f.model_scale_origin),
-                            fieldVec(ent, f.model_offset)};
-    out.clear();
-
     if (model->type == mod_brush)
     {
         for (int i = 0; i < model->nummodelsurfaces; i++)
@@ -231,23 +224,22 @@ bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& o
             };
             for (int k = 2; k < surf.numedges; k++)
             {
-                out.pushBack({{vertex(0), vertex(k - 1), vertex(k)}});
+                emit(vertex(0), vertex(k - 1), vertex(k));
             }
         }
-        return !out.empty();
+        return;
     }
 
     if (model->type != mod_alias)
     {
-        return false;
+        return;
     }
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
     if (hdr->poseverttype != aliashdr_t::PV_QUAKE1 || !hdr->vertexes || !hdr->indexes || !hdr->meshdesc ||
         hdr->numframes <= 0)
     {
-        return false;
+        return;
     }
-    const int   frame   = static_cast<int>(ent->v.frame);
     const int   pose    = hdr->frames[frame >= 0 && frame < hdr->numframes ? frame : 0].firstpose;
     const auto* base    = reinterpret_cast<const byte*>(hdr);
     const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
@@ -256,8 +248,23 @@ bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& o
     const auto vertex = [&](int i) { return xf.stored(mdldequant::poseVertex(hdr, pose, mesh[indexes[i]].vertindex)); };
     for (int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
-        out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+        emit(vertex(i), vertex(i + 1), vertex(i + 2));
     }
+}
+
+bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
+{
+    using namespace progs;
+    const FieldOffsets&  f = fields();
+    const DrawnTransform xf{model,
+                            fieldVec(ent, f.model_scale),
+                            fieldVec(ent, f.model_scale_origin),
+                            fieldVec(ent, f.model_offset)};
+    out.clear();
+    visitDrawnTriangles(model,
+                        xf,
+                        static_cast<int>(ent->v.frame),
+                        [&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) { out.pushBack({{a, b, c}}); });
     return !out.empty();
 }
 
@@ -1311,10 +1318,11 @@ struct HeldSeat
     // computed before the entities are relinked (the move is sent first), so on the player's first frame they are
     // still round the world's origin: nothing is taken from them (a place in the hand, a two-handed hold) until the
     // second. (A loaded game's box was held 20 metres off the hand, drawn out of sight, until let go.)
-    int    playerFrames = 0;
-    Held   holding[2]; // [0] off hand, [1] main hand (as hands::State)
-    Easing easing[2];
-    Both   both;
+    int        playerFrames = 0;
+    Held       holding[2]; // [0] off hand, [1] main hand (as hands::State)
+    Easing     easing[2];
+    Both       both;
+    grip::Prop remoteSurface; // reuse the triangle buffer across remote two-hand grabs
     // For the throw (bothHandsThrow): what each hand holds (the carry stats, drawn in the hand or not), and the
     // object's centre from the middle of the hands (metres, world axes), the last frame held in both.
     int         carried[2]{0, 0};
@@ -3272,18 +3280,36 @@ void bothFrame(const hands::State& s, int ent, double now)
         if (!local)
             hs().both.hold = carry2h::record(object, hands);
         // The server already recorded each fitted wrist. On a remote client
-        // estimate the joining wrist from the same local patch of the box.
+        // fit the joining wrist to the visible surface once at pickup.
         auto& both = hs().both;
         for (int h = 0; h < 2; ++h)
             both.contact[h] = carry2h::onGrip(both.hold, {}, h);
-        grip::Prop prop;
-        prop.slot = props::slotForModel(e.model);
-        if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi) && grip::freeGrip(prop))
+        auto& prop = hs().remoteSurface;
+        if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi))
         {
-            auto&      at    = both.contact[joining];
-            const auto rot   = glm::mat3_cast(both.hold.inHand[joining]);
-            const auto frame = grip::handFrame(joining, joining == HAND_OFF, true);
-            at.pos           = -(at.rot * grip::surfacePlace(prop, frame, {-(rot * at.pos), rot}));
+            prop.slot  = props::slotForModel(e.model);
+            prop.brush = brush;
+            if (grip::freeGrip(prop))
+            {
+                const auto*     net = client::entityVr(ent);
+                const glm::vec3 zero{0.f};
+                DrawnTransform xf{e.model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero};
+                xf.size *= ENTSCALE_DECODE(e.scale);
+                prop.vertices.clear();
+                visitDrawnTriangles(e.model,
+                                    xf,
+                                    e.frame,
+                                    [&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c)
+                {
+                    prop.vertices.pushBack(a);
+                    prop.vertices.pushBack(b);
+                    prop.vertices.pushBack(c);
+                });
+                auto&      at    = both.contact[joining];
+                const auto rot   = glm::mat3_cast(both.hold.inHand[joining]);
+                const auto frame = grip::handFrame(joining, joining == HAND_OFF, true);
+                at.pos           = -(at.rot * grip::surfacePlace(prop, frame, {-(rot * at.pos), rot}));
+            }
         }
         both.joinedAt = now;
         last          = object;
