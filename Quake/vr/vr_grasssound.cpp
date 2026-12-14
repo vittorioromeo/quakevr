@@ -134,7 +134,7 @@ struct Counts
 struct GrassSoundState
 {
     Mover             player;
-    Mover             hands[2];
+    Mover             hands[MAX_SCOREBOARD + 1][2];
     za::Vector<Mover> ents;
     bool              lying{false};
     double            lastTime{-1.0};
@@ -317,11 +317,25 @@ void moved(Mover&           m,
            const float      dt,
            const float      reach,
            const float      size,
-           const double     now)
+           const double     now,
+           const bool       loose = false)
 {
-    const bool  hand   = s == Source::Hand;
+    const bool  hand   = s == Source::Hand || loose;
     const float slow   = hand ? vr_grass_sound_hand_speed.value : vr_grass_sound_min_speed.value;
     const float stride = za::max(hand ? vr_grass_sound_hand_stride.value : vr_grass_sound_stride.value, 1.f) * size;
+    // A quick graze can end before a full stride. Start on contact, then
+    // accumulate distance, preserving the speed filter across uneven samples.
+    const bool contact = hand && (!m.has || now - m.msgTime > 0.1);
+    if (hand)
+    {
+        if (contact)
+        {
+            m.walked = m.walkTime = 0.f;
+            m.pace                = speed;
+        }
+        m.has     = true;
+        m.msgTime = now;
+    }
     // Its pace, not one frame's reading, is held against the slowest speed: a frame's speed is the move between two
     // poses over that frame's time, and in real time it reads far off the thing's own (grassflake: a hand swept at 72
     // u/s read 15 to 390 u/s frame to frame; each frame under the slowest speed started the stride again, and the
@@ -341,7 +355,7 @@ void moved(Mover&           m,
     }
     m.walked += speed * dt;
     m.walkTime += dt;
-    if (m.walked < stride || now - m.lastSound < vr_grass_sound_gap.value)
+    if ((!contact && m.walked < stride) || now - m.lastSound < vr_grass_sound_gap.value)
     {
         return;
     }
@@ -406,35 +420,10 @@ void playerFrame(const float dt, const double now)
     {
         st.lying = false;
     }
-    else if (!st.lying && ground && eyeUp < lie)
+    else if (!st.lying && ground && eyeUp < lie && vr_grass_body.value > 0.f)
     {
         st.lying = true;
         landed(m, Source::Player, feet, vr_grass_sound_crush_speed.value * 2.f, 1.f, now);
-    }
-}
-
-// Your hands through the blades: a hand low enough (under the tallest blade's top) moving fast enough.
-void handsFrame(const hands::State& s, const float dt, const double now)
-{
-    if (!s.valid)
-    {
-        return;
-    }
-    const float top = grass::burnmap::cutSpan(); // (the tallest blade's top)
-    for (int h = 0; h < 2; ++h)
-    {
-        Mover&          m = st.hands[h];
-        const glm::vec3 p = s.pos[h];
-        if (!m.has || glm::length(p - m.last) > jumpCut)
-        {
-            m      = Mover{};
-            m.has  = true;
-            m.last = p;
-            continue;
-        }
-        const float speed = glm::length(p - m.last) / dt;
-        m.last            = p;
-        moved(m, Source::Hand, p, speed, dt, top, 1.f, now);
     }
 }
 
@@ -644,6 +633,8 @@ void testDecisions()
 
     const float top   = grass::burnmap::cutSpan();
     const int   swept = simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 120.f, 36, top, 1.f, &hand);
+    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 4.f}, 20.f, 3, top, 1.f, nullptr) == 1,
+          "a brief slow brush through the blades rustles on contact");
     check(swept >= 1,
           va("a hand sweeping through the blades (8 over the floor, 120 u/s): %d rustles, vol %.3f", swept, hand));
     const glm::vec3 over = g + glm::vec3{0.f, 0.f, top + 20.f};
@@ -657,7 +648,7 @@ void testDecisions()
         const int above = simulate(Source::Hand, over, 120.f, 36, top, 1.f, nullptr);
         check(above == 0, va("a hand sweeping over the blades' tops (%.0f over): silent (%d)", top + 20.f, above));
     }
-    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 10.f, 72, top, 1.f, nullptr) == 0,
+    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 0.f, 72, top, 1.f, nullptr) == 0,
           "a hand resting in the blades: silent");
     // (grassflake) The same sweep read unevenly frame to frame, as real time reads it, sounds as the even one does.
     float     evenVol = 0.f, unevenVol = 0.f;
@@ -669,8 +660,9 @@ void testDecisions()
              unevenVol,
              even,
              evenVol));
-    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 30.f, 144, top, 1.f, nullptr, true) == 0,
-          "a hand under the slowest speed (30 u/s, read unevenly: 6 and 42): silent");
+    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, vr_grass_sound_hand_speed.value * 0.75f, 144, top, 1.f, nullptr, true) ==
+              0,
+          "a hand under the configured minimum speed, read unevenly: silent");
 
     const int grunt = simulate(Source::Other, g, 100.f, 72, feetReach + 8.f, 1.f, nullptr);
     check(grunt >= 1, va("a grunt walking through grass (100 u/s): %d rustles", grunt));
@@ -816,13 +808,30 @@ void test_f()
 
 } // namespace
 
-void frame(const hands::State& s)
+// Use the fastest point actually splatted, including a held object's far end.
+// One sound at contact, then a stride between rustles. A second view of a
+// player in this frame sees the same contact without advancing its stride.
+void brush(int player, int hand, const glm::vec3& at, float speed, double now, float dt)
+{
+    const Source source = player ? Source::Hand : Source::Other;
+    if (player < 0 || player > MAX_SCOREBOARD || hand < 0 || hand > 1 || dt <= 0.f || dt > 0.25f || !on())
+    {
+        return;
+    }
+    Mover& m = st.hands[player][hand];
+    if (!m.has || now > m.msgTime)
+    {
+        moved(m, source, at, speed, dt, grass::burnmap::cutSpan(), 1.f, now, player == 0);
+    }
+}
+
+void frame(const hands::State&)
 {
     testFrame();
     if (!on())
     {
-        st.player.has = st.hands[0].has = st.hands[1].has = false;
-        st.lastTime                                       = -1.0;
+        st.player.has = false;
+        st.lastTime   = -1.0;
         return;
     }
     const double now = cl.time;
@@ -833,7 +842,6 @@ void frame(const hands::State& s)
         return; // (paused, or the first frame)
     }
     playerFrame(dt, now);
-    handsFrame(s, dt, now);
     othersFrame(dt, now);
 }
 

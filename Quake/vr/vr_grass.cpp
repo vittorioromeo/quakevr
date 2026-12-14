@@ -8,6 +8,7 @@
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassviews.hpp"
+#include "vr_grasssound.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_grassburn.hpp"
@@ -17,6 +18,7 @@
 #include "vr_grassslide_test.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_avatar.hpp"
 #include "vr_slide.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -2841,8 +2843,8 @@ void splatWalker(const glm::vec3& bottom,
     ++n.walkers;
     if (gait == Gait::Footprint)
     {
-        const float foot = za::clamp(halfWidth, 4.f, 40.f) * crushReach;
-        bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, foot, 1.f, dur, true});
+        const float foot = 0.5f * za::clamp(halfWidth, 4.f, 40.f) * crushReach;
+        bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, foot, 1.f, dur, true, halfWidth});
         return;
     }
     bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, 0.f, 0.f, dur});
@@ -2871,7 +2873,37 @@ void splatWalker(const glm::vec3& bottom,
     }
 }
 
-// Your eyes this low over your feet (crouched, lying): your body presses the grass too.
+// Put a player's pads under the drawn soles, even when their head leans away.
+// Hidden rigs, demos and stale poses after a teleport keep the paired stance.
+void splatPlayer(int player, const glm::vec3& feet, const glm::vec2& v, float yaw, float radius, float dur, float crushReach, SplatCount& n)
+{
+    avatar::Skeleton rig;
+    const bool       posed = player == 0 ? avatar::skeleton(rig) : mpavatar::drawnSkeleton(player, rig);
+    glm::vec3        sole[2];
+    bool             usable = posed && rig.legs;
+    for (int i = 0; usable && i < 2; ++i)
+    {
+        // The ankle is a quarter of the sole's length from the heel (bloodprints).
+        sole[i]           = rig.ankle[i] + (rig.toe[i] - rig.ankle[i]) / 3.f;
+        sole[i].z         = rig.ankle[i].z - rig.sole[i];
+        const glm::vec3 d = sole[i] - feet;
+        usable            = glm::dot(d, d) < 48.f * 48.f;
+    }
+    if (!usable)
+    {
+        splatWalker(feet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, radius, dur, crushReach, n);
+        return;
+    }
+    ++n.walkers;
+    const float foot = za::clamp(vr_grass_foot.value, 0.f, 64.f) * crushReach;
+    for (const glm::vec3& at : sole)
+    {
+        const float pressure = 1.f - geom::smoothstep(1.5f, 5.f, at.z - feet.z);
+        bendmap::splatCircle(bendmap::Circle{at, v, radius, 0.8f, foot, pressure, dur, true});
+    }
+}
+
+// Optional torso pressure for players who turn it back on.
 constexpr float BODY_EYE_HEIGHT = 36.f;
 // Lying flat: your body's length on the grass behind your head (units).
 constexpr float BODY_LYING_LENGTH = 56.f;
@@ -2915,7 +2947,7 @@ void fillDlights(GrassUbo& ubo);
 // Use the physical footprint with enough margin for the four-unit bend grid.
 [[nodiscard]] float propRadius(float broad, float footprint)
 {
-    return za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
+    return 0.5f * za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
 }
 
 void updateFrameUbo(const SeatCtx& ctx, const bool first)
@@ -3002,7 +3034,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
             return glm::dot(glm::vec2{d}, glm::vec2{d}) <= gather2 && nearGrass(pos, reach);
         };
 
-        // Local player body: its bottom at its feet, two feet; crouched or lying, the body too
+        // Local player feet. Slides always have a trail, torso pressure is opt-in.
         const bool hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
         glm::vec3  playerFeet{0.f};
         if (hasPlayer)
@@ -3014,7 +3046,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
             const float     yaw       = cl.viewangles[YAW];
             if (wanted(playerFeet, za::max(playerRad, PLAYER_FOOTPRINT)))
             {
-                splatWalker(playerFeet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
+                splatPlayer(0, playerFeet, v, yaw, playerRad, dur, crushReach, n);
                 const float eyeUp  = camPos.z - playerFeet.z;
                 const float bodyR  = za::clamp(vr_grass_body.value, 0.f, 64.f) * crushReach;
                 const float slideR = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach;
@@ -3131,9 +3163,9 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
                 }
                 const Gait gait = gaitOf(e->model);
                 // Loose items have no legs outside their model. Drop the monster's extra eight units.
-                const float touch = gait == Gait::Footprint
-                                        ? za::clamp(halfW + 1.f, 3.f, 44.f) * za::clamp(vr_grass_bend_monster.value, 0.f, 6.f)
-                                        : rad;
+                const float touch = gait == Gait::Footprint ? 0.5f * za::clamp(halfW + 1.f, 3.f, 44.f) *
+                                                                  za::clamp(vr_grass_bend_monster.value, 0.f, 6.f)
+                                                            : rad;
                 splatWalker(footPos, v, e->angles[YAW], halfW, gait, touch, dur, crushReach, n);
             }
         }
@@ -3153,7 +3185,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
                 const glm::vec2 v{p.velocity};
                 if (wanted(p.feet, za::max(playerRad, PLAYER_FOOTPRINT)))
                 {
-                    splatWalker(p.feet, v, p.entity.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
+                    splatPlayer(p.entNum, p.feet, v, p.entity.angles[YAW], playerRad, dur, crushReach, n);
                 }
                 if (slideR > 0.f && p.entity.model && p.avatar && p.avatar->sliding &&
                     (p.avatar->moves & mpavatar::avatarOnGround) != 0 &&
@@ -3168,20 +3200,44 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         // each, by its bottom (a crate on the grass crushes it)
         {
             QVR_PROFILE("grass bends: bodies");
+            const float brushSpeed = za::max(vr_grass_sound_hand_speed.value, 1.f);
+            const bool  listen     = first && vr_grass_sound.value != 0.f && vr_grass_sound_others.value != 0.f;
+            float       nearest    = gather2;
+            float       speed2     = 0.f;
+            glm::vec3   brushAt{};
             box3d::forEachNearbyBody(camPos,
                                      gather,
                                      [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
             {
                 radius = propRadius(radius, footprint);
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
-                if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
+                if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 0.6f)))
                 {
                     return;
                 }
                 bendmap::splatCircle(
-                    bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur, true});
+                    bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * 0.5f * crushReach, 1.f, dur, true});
                 ++n.bodies;
+                // Keep one close moving body for the listener. No extra scan of
+                // the physics world and no rustle per limb in a pile.
+                const float speed = glm::dot(vel, vel);
+                if (listen && speed >= brushSpeed * brushSpeed)
+                {
+                    const glm::vec3 d        = bottom - camPos;
+                    const float     distance = glm::dot(d, d);
+                    float           floorZ   = 0.f;
+                    if (distance < nearest && turfBelow(bottom, burnmap::cutSpan(), floorZ))
+                    {
+                        nearest = distance;
+                        speed2  = speed;
+                        brushAt = bottom;
+                    }
+                }
             });
+            if (speed2 > 0.f)
+            {
+                grasssound::brush(0, 0, brushAt, glm::sqrt(speed2), now, dt);
+            }
         }
 
         // Blasts: each one's front as a ring while it goes out (the grass it passed springs back over vr_grass_blast_time)
@@ -4517,7 +4573,7 @@ void bendWatchStep()
         }
         // (its push's reach and its crush's, as updateFrameUbo splats it, and a margin)
         const float reach = za::max(propRadius(radius, footprint),
-                                    footprint * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
+                                    footprint * 0.5f * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
                             BENDWATCH_NEAR;
         for (int i = 0; i < w.count; ++i)
         {

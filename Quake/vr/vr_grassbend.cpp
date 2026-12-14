@@ -623,7 +623,7 @@ void drawCircle(MapState& map, Band& band, const Circle& c)
     const float     toVel   = 0.55f * geom::smoothstep(STILL_SPEED, 68.f, vLen);
     // Preserve radial support under a stationary body. Open the soft centre as it sweeps across the grass.
     const float core  = za::max(0.25f, c.pushRadius * (0.76f * toVel));
-    const float reach = (c.brushTips ? -1.f : 1.f) * za::max(c.pushRadius, c.footprint);
+    const float reach = (c.brushTips ? -1.f : 1.f) * za::max(c.verticalReach, za::max(c.pushRadius, c.footprint));
     const int   x0    = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
     const int   x1    = static_cast<int>(za::floor((c.bottom.x + reachXY) / TEXEL));
     const int   y0    = static_cast<int>(za::floor((c.bottom.y - reachXY) / TEXEL));
@@ -996,7 +996,8 @@ void splatCircle(const Circle& c)
                 q(keyVel.x + keyVel.y * 7.f, 1.f) << 48) ^
                (q(c.pushRadius, 16.f) * 0x9E3779B97F4A7C15ull) ^ (q(c.footprint, 16.f) * 0xC2B2AE3D27D4EB4Full) ^
                (q(c.push * 64.f + c.crush * 4096.f, 1.f) * 0x165667B19E3779F9ull) ^
-               (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull) ^ (c.brushTips ? 0xCA51F6730050B413ull : 0ull);
+               (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull) ^ (q(c.verticalReach, 8.f) << 28) ^
+               (c.brushTips ? 0xCA51F6730050B413ull : 0ull);
     s.slot   = static_cast<za::SizeT>((s.key ^ (s.key >> 29) ^ (s.key >> 47)) & (RECENT - 1));
     s.box    = boxOf(c.bottom, reachXY);
     map.shapes.pushBack(s);

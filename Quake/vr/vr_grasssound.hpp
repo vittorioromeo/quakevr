@@ -15,6 +15,7 @@
 //   traffic). Things are the client's entities (their networked moves), you and your hands the client's own.
 // - vr_grass_sound 0: none; the tuning: Debug > Tunables > Sound > Grass; vr_grass_sound_debug 1 prints each one.
 #pragma once
+#include <glm/vec3.hpp>
 
 namespace qvr::hands
 {
@@ -26,6 +27,9 @@ namespace qvr::grasssound
 
 // Once a frame (vr_view.cpp, the view's effects), the hands posed: the rustles and crushes, and vr_grass_sound_test.
 void frame(const hands::State& s);
+
+// One moving bend contact per hand (player 0 for the nearest loose prop).
+void brush(int player, int hand, const glm::vec3& at, float speed, double now, float dt);
 
 // Rustles played so far this map by your hands (`hands`) or your feet (vr_grass_hand_test).
 [[nodiscard]] int rustles(bool hands);

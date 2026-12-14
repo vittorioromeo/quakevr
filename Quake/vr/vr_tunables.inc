@@ -3818,7 +3818,7 @@ QVR_TUNABLE(vr_walljump_dust_life, "0.7") // s: the puff's motes last about this
 QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit
 QVR_TUNABLE(vr_grass_bend, "1") // grass (vr_grass.cpp): how far a thing in the grass bends the blades round it (radians of bend at its middle, before vr_grass_bend_max)
 QVR_TUNABLE(vr_grass_bend_max, "150") // degrees any part of a blade turns at most (pushed, it leans from the root and curves on up); 88 and more: it can lie on the floor, never into it
-QVR_TUNABLE(vr_grass_bend_player, "10") // units: the bend round your own feet (full inside half of it)
+QVR_TUNABLE(vr_grass_bend_player, "8") // units: the bend round your own feet (full inside half of it)
 QVR_TUNABLE(vr_grass_bend_monster, "1.25") // monsters, other players and items lying in the grass: their bend's reach, times their size's (8 units past their box, 14..44)
 QVR_TUNABLE(vr_grass_bend_prop, "1.25") // physics props, corpses and ragdoll limbs: their bend's reach, times their size's
 QVR_TUNABLE(vr_grass_bend_projectile, "20") // units: a rocket, grenade, nail or other shot low over the grass bends this far round it
@@ -3827,8 +3827,8 @@ QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wak
 QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
 QVR_TUNABLE(vr_grass_crush, "75") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
-QVR_TUNABLE(vr_grass_foot, "6") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
-QVR_TUNABLE(vr_grass_body, "10") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
+QVR_TUNABLE(vr_grass_foot, "5") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
+QVR_TUNABLE(vr_grass_body, "0") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
 QVR_TUNABLE(vr_grass_slide_width, "28") // grassslide (his words 2026-12-07: "make player slides crush grass"): units: sliding (flatscreen play's slide, a headset's vr_slide), the band your body crushes along the slide's way, across (times vr_grass_crush_radius); 0: the crouched body's crush as before
 QVR_TUNABLE(vr_grass_slide_length, "48") // units: the body's length on the grass along the slide (legs ahead, the trunk behind: 0.6 of it ahead of your feet, 0.4 behind)
 QVR_TUNABLE(vr_grass_slide_crush, "1") // the slide's crush, 0..1 (1: as flat as under a foot)
@@ -3902,9 +3902,9 @@ QVR_TUNABLE(vr_grass_sound_min_speed, "30") // units/s: anything slower through 
 QVR_TUNABLE(vr_grass_sound_stride, "44") // units moved through grass for one rustle (a step's length; a big monster's, times its size)
 QVR_TUNABLE(vr_grass_sound_gap, "0.15") // s: one thing rustles at most this often
 QVR_TUNABLE(vr_grass_sound_max, "4") // at most this many grass sounds at once (the nearest kept)
-QVR_TUNABLE(vr_grass_sound_hand_vol, "0.1") // a hand's rustle at its full speed (times how much grass is there)
-QVR_TUNABLE(vr_grass_sound_hand_speed, "40") // units/s: a hand slower than this through the blades is silent; at four times this, full
-QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the blades for one rustle
+QVR_TUNABLE(vr_grass_sound_hand_vol, "0.18") // a hand's rustle at its full speed (times how much grass is there)
+QVR_TUNABLE(vr_grass_sound_hand_speed, "10") // units/s: a hand slower than this through the blades is silent; at four times this, full
+QVR_TUNABLE(vr_grass_sound_hand_stride, "10") // units a hand moves through the blades for one rustle
 QVR_TUNABLE(vr_grass_sound_slow_time, "0.1") // s: a thing's speed through the grass is followed over this long before it is held against its slowest speed (grassflake: one frame reading slow, a hand's speed between two poses on an uneven frame, started the stride again and dropped the rustle); 0: each frame's own reading
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
