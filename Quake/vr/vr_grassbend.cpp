@@ -198,7 +198,7 @@ MapState map;
     }
     const float f   = age / dur;
     const float rem = 1.f - f;
-    return rem * rem * (1.f - spring + spring * za::cos(f * 3.14159265f * 2.f * SWINGS));
+    return rem * rem * (1.f + 2.f * f) * (1.f - spring + spring * za::cos(f * 3.14159265f * 2.f * SWINGS));
 }
 
 [[nodiscard]] za::SizeT indexOf(const int cx, const int cy)
@@ -438,6 +438,16 @@ void finalize(Band& band)
             out.bottomZ = (!takeCrush && old.crush > 0.f) ? old.bottomZ : sum.bottomZ;
             out.reach   = takePush ? sum.reach : old.reach;
             out.dur     = sum.dur;
+            // A moving foot (or several crossing fingers) may replace an equally strong bend facing another
+            // way. Ease toward the new contact over a few frames. Use the actual time since this cell changed:
+            // a still circle can skip frames, and must settle completely on its next refresh.
+            if (map.inFrame && old.age > 0.f && old.age < REFRESH)
+            {
+                const float f = old.age * 85.f;
+                const float k = 1.f - 1.f / (1.f + f + 0.5f * f * f);
+                out.push      = old.push + (out.push - old.push) * k;
+                out.crush     = old.crush + (out.crush - old.crush) * k;
+            }
         }
         const Packed& p = map.texels[idx];
         if (p.time != 0)
@@ -562,12 +572,14 @@ void drawCircle(Band& band, const Circle& c)
     const float     reachXY = za::max(c.pushRadius, c.footprint * 1.2f);
     const float     vLen    = glm::length(c.vel);
     const glm::vec2 velDir  = vLen > STILL_SPEED ? c.vel / vLen : glm::vec2{0.f};
-    const float     toVel   = 0.32f * za::min(vLen / 40.f, 1.f);
-    const float     reach   = za::max(c.pushRadius, c.footprint);
-    const int       x0      = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
-    const int       x1      = static_cast<int>(za::floor((c.bottom.x + reachXY) / TEXEL));
-    const int       y0      = static_cast<int>(za::floor((c.bottom.y - reachXY) / TEXEL));
-    const int       y1      = static_cast<int>(za::floor((c.bottom.y + reachXY) / TEXEL));
+    const float     toVel   = 0.55f * geom::smoothstep(STILL_SPEED, 68.f, vLen);
+    // Preserve radial support under a stationary body. Open the soft centre as it sweeps across the grass.
+    const float core  = za::max(0.25f, c.pushRadius * (0.76f * toVel));
+    const float reach = za::max(c.pushRadius, c.footprint);
+    const int   x0    = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
+    const int   x1    = static_cast<int>(za::floor((c.bottom.x + reachXY) / TEXEL));
+    const int   y0    = static_cast<int>(za::floor((c.bottom.y - reachXY) / TEXEL));
+    const int   y1    = static_cast<int>(za::floor((c.bottom.y + reachXY) / TEXEL));
     for (int cy = y0; cy <= y1; ++cy)
     {
         if (!inBand(band, cy))
@@ -587,14 +599,11 @@ void drawCircle(Band& band, const Circle& c)
             if (dist < c.pushRadius)
             {
                 const float falloff = 1.f - geom::smoothstep(c.pushRadius * 0.5f, c.pushRadius, dist);
-                glm::vec2   dir     = dist > 0.01f ? d / dist : velDir;
-                if (vLen > STILL_SPEED)
-                {
-                    const glm::vec2 m = dir + (velDir - dir) * toVel;
-                    const float     l = glm::length(m);
-                    dir               = l > 1e-4f ? m / l : dir;
-                }
-                push = dir * (falloff * c.push);
+                // Keep the side of a sweep pushing outward. Across the centre the radial component
+                // crosses zero continuously and the moving contact combs the grass along its travel.
+                const glm::vec2 radial = d / za::max(dist, core);
+                const glm::vec2 dir    = radial + velDir * (toVel * (1.f - glm::dot(radial, velDir)));
+                push                   = dir * (falloff * c.push / za::max(1.f, glm::length(dir)));
             }
             float crush = 0.f;
             if (c.footprint > 0.f)

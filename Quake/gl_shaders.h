@@ -2670,7 +2670,7 @@ QVR_FIRE_CLOCK_GLSL
 "		return 0.0;\n"
 "	float f = age / dur;\n"
 "	float rem = 1.0 - f;\n"
-"	return rem * rem * (1.0 - spring + spring * cos(f * 9.42477796));\n"
+"	return rem * rem * (1.0 + 2.0 * f) * (1.0 - spring + spring * cos(f * 9.42477796));\n"
 "}\n"
 "\n"
 "void main()\n"
@@ -2832,6 +2832,7 @@ QVR_FIRE_CLOCK_GLSL
 "					vec2 mapMid = (GrassMap0.zw + 0.5) * GrassMap0.x;\n"
 "					float k = GrassDecay(age, dr.x, GrassMap1.z)\n"
 "					        * (1.0 - smoothstep(GrassMap1.x, GrassMap1.y, length(rootPos.xy - mapMid)));\n"
+"					k *= 1.0 - smoothstep(up > 0.0 ? 0.8 * reach : 1.15 * reach, reach * (up > 0.0 ? 1.1 : 1.6), abs(up));\n"
 "					pushXY = unpackSnorm2x16(m.x) * (8.0 * k * bendStrength);\n"
 "					float onTop = 1.0 - smoothstep(H * 0.5, H, -up);\n"
 "					float c = cz.x * k * onTop;\n"
@@ -2855,7 +2856,13 @@ QVR_FIRE_CLOCK_GLSL
 "	float rootShare = GrassParams4.y;\n"
 "	float kOn = (crushAng > 0.0) ? clamp(crushOn, 0.0, 1.0) : 0.0;\n"
 "	float kBack = (crushAng > 0.0) ? crushBack : 0.0;\n"
+"	// Flatten along the push, keeping the tuft's own splay where pushes cancel.\n"
 "	vec2 crushXY = bladeFwd.xy * crushAng;\n"
+"	if (kOn > 0.0)\n"
+"	{\n"
+"		float p = length(pushXY);\n"
+"		crushXY = mix(crushXY, pushXY * (crushAng / max(p, 0.001)), smoothstep(0.0, 0.32, p));\n"
+"	}\n"
 "	float cap = min(max(maxBend, crushAng * kOn), 1.536);\n"
 "	float segLen = H / float(segments);\n"
 "	vec3 spine = vec3(0.0);\n"
@@ -3070,7 +3077,7 @@ QVR_FIRE_LIGHT_GLSL
 "	vec4 MossParams3; // x: sway scale, y: cl.time (the burns' clock), z: the fire's glow (vr_burnfx_glow), w: the fire's time (s; vr_burnfx.hpp fireTime)\n" \
 "	vec4 MossParams4; // a burning strand far off, its whole length alight: x: from this far (units), y: all in at this far, z: times (0: never)\n" \
 "	vec4 MossPusher[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "];  // a body's upright axis: xy, z its bottom, w its radius\n" \
-"	vec4 MossPusherB[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "]; // x: its top, y: its strength, zw: 0\n" \
+"	vec4 MossPusherB[" QS_STRINGIFY (MOSS_MAX_PUSHERS) "]; // x: its top, y: its strength, zw: sweep\n" \
 "	vec4 MossDlightPosRad[" QS_STRINGIFY (MOSS_MAX_DLIGHTS) "];\n" \
 "	vec4 MossDlightColor[" QS_STRINGIFY (MOSS_MAX_DLIGHTS) "];\n" \
 "	vec4 MossDlightSpot[" QS_STRINGIFY (MOSS_MAX_DLIGHTS) "]; // a spot light's cone (gpulight_t spot); zero: a point light\n" \
@@ -3162,18 +3169,21 @@ QVR_FIRE_CLOCK_GLSL
 "			vec4 pa = MossPusher[i];\n"
 "			vec4 pb = MossPusherB[i];\n"
 "			vec3 d = P - vec3(pa.xy, clamp(P.z, pa.z, pb.x));\n"
-"			float dl = length(d);\n"
-"			if (dl < pa.w)\n"
+"			float d2 = dot(d, d);\n"
+"			if (d2 < pa.w * pa.w)\n"
 "			{\n"
-"				float h = length(d.xy);\n"
-"				vec2 dir = h > 0.01 ? d.xy / h : vec2(cos(a), sin(a));\n"
-"				push += dir * ((pa.w - dl) * pb.y);\n"
+"				// Continuous across the axis. The near side parts, the middle follows the sweep.\n"
+"				float f = 1.0 - sqrt(d2) / pa.w;\n"
+"				vec2 dir = d.xy / max(length(d.xy), 0.45 * pa.w) + pb.zw * f;\n"
+"				push += dir * (pa.w * f * smoothstep(0.0, 0.35, f) * pb.y);\n"
 "			}\n"
 "		}\n"
 "		push *= MossParams1.z * smoothstep(0.0, 0.4, t);\n"
+"		// Fingers and props overlap. Limit their sum to the free length of the strand.\n"
+"		float freeLen = max(L * t, 0.001);\n"
 "		float pl = length(push);\n"
-"		P.xy += push;\n"
-"		P.z += min(pl, L * t) * 0.3; // (swung aside: its tip rises a little)\n"
+"		P.xy += push * (freeLen / max(freeLen, pl));\n"
+"		P.z += min(pl, freeLen) * 0.3; // (swung aside: its tip rises a little)\n"
 "	}\n"
 "\n"
 "	// A ribbon facing the eye, tapering: moss in uneven clumps, a root to a point\n"

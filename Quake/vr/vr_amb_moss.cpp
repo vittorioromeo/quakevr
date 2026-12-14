@@ -1380,7 +1380,13 @@ struct Gusts
 // seat-shared: one moss per client.
 Gusts gusts;
 
-void addPusher(const glm::vec3& camPos, const float x, const float y, const float zlo, const float zhi, const float radius)
+void addPusher(const glm::vec3& camPos,
+               const float      x,
+               const float      y,
+               const float      zlo,
+               const float      zhi,
+               const float      radius,
+               const glm::vec2  velocity = glm::vec2{0.f})
 {
     if (radius < 0.5f)
     {
@@ -1393,7 +1399,10 @@ void addPusher(const glm::vec3& camPos, const float x, const float y, const floa
     }
     const glm::vec3 mid{x, y, (zlo + zhi) * 0.5f};
     const glm::vec3 d = mid - camPos;
-    pusherCands.pushBack(PusherCand{glm::vec4{x, y, zlo, radius}, glm::vec4{zhi, 1.f, 0.f, 0.f}, glm::dot(d, d)});
+    // The unused two components carry the contact's direction of travel. Saturate fast motion
+    // and let the bias vanish smoothly at rest. No extra uniforms or per-strand history.
+    const glm::vec2 sweep = velocity * (0.72f / za::sqrt(48.f * 48.f + glm::dot(velocity, velocity)));
+    pusherCands.pushBack(PusherCand{glm::vec4{x, y, zlo, radius}, glm::vec4{zhi, 1.f, sweep}, glm::dot(d, d)});
 }
 
 [[nodiscard]] float floorUnder(const glm::vec3& p)
@@ -1664,7 +1673,7 @@ void handsStep()
         {
             const glm::vec3 p{at[i * 3], at[i * 3 + 1], at[i * 3 + 2]};
             const float     r = rad[i] * za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
-            addPusher(camPos, p.x, p.y, p.z, p.z, r);
+            addPusher(camPos, p.x, p.y, p.z, p.z, r, glm::vec2{vel[i * 3], vel[i * 3 + 1]});
         }
         // (the blade test shared with the grass's cut: vr_grasshands.cpp bladeSweep)
         glm::vec3 a{0.f}, b{0.f}, fastVel{0.f};
@@ -1694,7 +1703,7 @@ void gatherPushers(const glm::vec3& camPos)
     {
         const entity_t& pe = cl_entities[cl.viewentity];
         feet               = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
-        addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you);
+        addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you, glm::vec2{cl.velocity[0], cl.velocity[1]});
     }
     handsStep();
     for (int i = 0; i < cl_numvisedicts; ++i)
@@ -1712,8 +1721,11 @@ void gatherPushers(const glm::vec3& camPos)
             continue;
         }
         const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-        const float r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
-        addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r);
+        const float     r     = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
+        const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+        const glm::vec2 velocity{(e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
+                                 (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt};
+        addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r, velocity);
     }
     for (const glm::vec4& g : gusts.at)
     {
@@ -1726,8 +1738,10 @@ void gatherPushers(const glm::vec3& camPos)
     }
     box3d::forEachNearbyBody(camPos,
                              drawDistance(),
-                             [&](const glm::vec3& pos, float radius, const glm::vec3&, float, float halfHeight)
-    { addPusher(camPos, pos.x, pos.y, pos.z - halfHeight * 0.5f, pos.z + halfHeight * 0.5f, radius + 2.f); });
+                             [&](const glm::vec3& pos, float radius, const glm::vec3& velocity, float, float halfHeight)
+    {
+        addPusher(camPos, pos.x, pos.y, pos.z - halfHeight * 0.5f, pos.z + halfHeight * 0.5f, radius + 2.f, glm::vec2{velocity});
+    });
     za::quickSort(pusherCands.begin(), pusherCands.end(), [](const PusherCand& p, const PusherCand& q) {
         return p.d2 < q.d2;
     });
