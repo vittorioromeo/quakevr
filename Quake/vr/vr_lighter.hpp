@@ -17,6 +17,8 @@ int  frame();
 bool lit();
 void update(const hands::State& s);
 void init();
+void flatKey();
+void flame();
 void writeMove(VrMove& move);
 bool touchesFuse(const glm::vec3& a, const glm::vec3& b);
 void reset();

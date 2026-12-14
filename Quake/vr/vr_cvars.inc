@@ -2172,9 +2172,9 @@ QVR_CVAR(vr_lighter_grab_range, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_cord, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_x, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_y, "0", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_hand_z, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_z, "0.65", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_pitch, "0", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_hand_yaw, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_yaw, "-18", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_roll, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_fingers, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_overlap, "0.35", CVAR_ARCHIVE | QVR_OWN)
@@ -5418,6 +5418,7 @@ QVR_CVAR(vr_flat_toolgun_panel_size, "0.75", CVAR_ARCHIVE) // flatscreen play: t
 QVR_CVAR(vr_flat_toolgun_panel_x, "0.5", CVAR_ARCHIVE)  // flatscreen play: the toolgun panel's middle across the window (0 left .. 1 right; kept on the window)
 QVR_CVAR(vr_flat_toolgun_panel_y, "0.5", CVAR_ARCHIVE)  // flatscreen play: the toolgun panel's middle down the window (0 top .. 1 bottom; kept on the window)
 QVR_CVAR(vr_flat_holsters, "1", CVAR_ARCHIVE | QVR_PREF)           // flatscreen play carries what a headset does: six holsters and two hands, the weapon keys doing nothing (3 swaps the hands), the wheel's button holding the holster menu (vr_flatholster.cpp, QC vr_flatholster.qc); 0: the number keys and the wheel cycle through every weapon collected, as before 2026-11-10
+QVR_CVAR(vr_flat_key_lighter, "l", CVAR_ARCHIVE) // take and open the lighter or put it away
 QVR_CVAR(vr_flat_key_flashlight, "f DPAD_UP", CVAR_ARCHIVE)     // the key that switches the flashlight (vr_flashlight_toggle; vr_flatplay.cpp pollKeysFlat), by its bind name; "" none (menu: Options > Controls, Quake VR (flat screen))
 QVR_CVAR(vr_flat_key_gearlights, "9", CVAR_ARCHIVE)    // the key that dims and lights the gear (vr_gear_lights_toggle: the visor, the guns' ammo screens; the wrist gadget's side button in VR), by its bind name; "" none (9: bound to nothing by default.cfg)
 QVR_CVAR(vr_flat_key_attach, "j LSHOULDER_ALT", CVAR_ARCHIVE)        // weapon attachments (QC vr_attach.qc, impulse 52): the key that puts the attachment the other hand holds (a bayonet) on the gun in one hand, or takes the gun's off into the empty other hand, by its bind name; "" none

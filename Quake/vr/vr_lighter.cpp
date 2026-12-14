@@ -39,6 +39,7 @@
 #include "vr_lighter_fx.hpp"
 #include "vr_api_host.h"
 #include "vr_flatplay.hpp"
+#include "vr_flathand.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
@@ -98,7 +99,7 @@ void take(int h)
     auto& t   = state();
     t.hand    = h;
     t.armed   = false;
-    t.changed = realtime - 0.16;
+    t.changed = realtime - 0.2; // immediate trigger, short settling period for a wrist flick
     t.last    = vr_gametime;
 }
 void takeCommand()
@@ -145,6 +146,23 @@ void reset()
 {
     state() = State{};
     lighterfx::clear();
+}
+void flatKey()
+{
+    if (heldHand() >= 0)
+    {
+        home();
+        return;
+    }
+    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+        return;
+    for (int h : {HAND_OFF, HAND_MAIN})
+        if (flathand::free(h) && empty(h))
+        {
+            take(h);
+            flip();
+            return;
+        }
 }
 void init()
 {
@@ -226,6 +244,12 @@ void update(const hands::State& s)
         t.fire   = true;
         t.strike = false;
     }
+}
+void flame()
+{
+    auto& t = state();
+    if (t.hand < 0)
+        return;
     if (t.fire)
         t.fire = lighterfx::update(t.hand, t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f}, t.rot * glm::vec3{0.f, 0.f, 1.f});
     if (!t.fire)

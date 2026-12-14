@@ -654,8 +654,8 @@ za::Vector<Item> pageDebugGrass()
         toggle("Grass: Print Sound Events", "vr_grass_sound_debug")
             .help("vr_grass_sound_debug: each grass rustle and crush printed to the console (and each one dropped: too "
                   "quiet, too far, too many at once): who made it, where, how much grass, its speed and volume."),
-        command("Grass: Blast Ring", "vr_grass_blast")
-            .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
+        command("Grass: Blast Ring", "vr_grass_blast_ring")
+            .help("vr_grass_blast_ring [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
                   "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),
         command("Grass: Walker Crossing", "vr_grass_walk")
             .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "

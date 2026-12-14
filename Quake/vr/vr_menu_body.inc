@@ -580,7 +580,7 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
                           slider("Thumb Z (up)", c.thumbZ, -4.f, 4.f, 0.05f, "%+.2f").extend(-20.f, 20.f));
 }
 
-int                            lighterManual = -1;
+int lighterManual = -1; // seat-shared: invalidates the shared menu page when its finger mode changes
 [[nodiscard]] za::Vector<Item> pageLighter()
 {
     za::Vector<Item>
@@ -595,7 +595,7 @@ int                            lighterManual = -1;
              slider("Belt Out (m)", vr_lighter_out, -0.25f, 0.25f, 0.005f, "%.3f"),
              slider("Belt Up (m)", vr_lighter_up, -0.25f, 0.6f, 0.005f, "%.3f"),
              slider("With Armor (m)", vr_lighter_armor_forward, 0.0f, 0.15f, 0.005f, "%.3f"),
-             slider("Belt Tilt", vr_lighter_tilt, -180.0f, 180.0f, 1.0f, "%.0f"),
+             slider("Belt Tilt", vr_lighter_tilt, -90.0f, 90.0f, 1.0f, "%.0f"),
              slider("Belt Yaw", vr_lighter_yaw, -180.0f, 180.0f, 1.0f, "%.0f"),
              slider("Belt Roll", vr_lighter_roll, -180.0f, 180.0f, 1.0f, "%.0f"),
              slider("Grip Forward (cm)", vr_lighter_hand_x, -12.0f, 12.0f, 0.1f, "%.2f"),
@@ -604,6 +604,7 @@ int                            lighterManual = -1;
              slider("Grip Pitch", vr_lighter_hand_pitch, -180.0f, 180.0f, 1.0f, "%.0f"),
              slider("Grip Yaw", vr_lighter_hand_yaw, -180.0f, 180.0f, 1.0f, "%.0f"),
              slider("Grip Roll", vr_lighter_hand_roll, -180.0f, 180.0f, 1.0f, "%.0f"),
+             keyRow("Lighter Key", vr_flat_key_lighter).flatOnly(),
              header("Fingers")};
     flashlightFingers(list,
                       {vr_lighter_fingers,

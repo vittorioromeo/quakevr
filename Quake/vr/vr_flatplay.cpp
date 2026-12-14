@@ -97,6 +97,7 @@
 #include "vr_flatmove.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flathand.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_held.hpp"
@@ -374,6 +375,7 @@ SwayProbe swayProbe; // seat-shared: a test's probe (flatsway), filled and print
 struct FlatKeys
 {
     bool   keyCtrl{false}; // a crouch key (vr_flat_key_crouch: C, Left Ctrl; Right Ctrl is Left's key code), last frame
+    bool   keyLighter{};
     bool   keyFlash{false};  // F, last frame
     bool   keyGear{false};   // 9 (vr_flat_key_gearlights), last frame
     bool   keyAttach{false}; // J (vr_flat_key_attach), last frame
@@ -4272,6 +4274,10 @@ void pollKeysFlat()
             Con_Printf("flatplay: crouch key: crouch\n");
         }
     }
+    const bool lightKey = inGame && keyHeld(vr_flat_key_lighter);
+    if (lightKey && !keyState().keyLighter)
+        lighter::flatKey();
+    keyState().keyLighter = lightKey;
     if (flash && !keyState().keyFlash)
     {
         keyState().toggles++;
@@ -6868,6 +6874,11 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         if (swims)
         {
             flatswim::poseHand(s, h, aim, shoulder(s, h) + nudge, armSpan(), dt > 0.0);
+        }
+        if (lighter::held(h))
+        {
+            s.pos[h] = eye + fwd * 16.f + right * (sideOf * 5.5f) - up * 5.f;
+            s.rot[h] = glm::vec3{0.f, aim.y - sideOf * 53.f, 0.f};
         }
         QVR_TRACY_CALL("flat pose: off wall", handOffWall(s, h, shoulder(s, h) + nudge, static_cast<float>(dt)));
     }

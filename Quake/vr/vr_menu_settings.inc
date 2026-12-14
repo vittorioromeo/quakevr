@@ -1478,6 +1478,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
             .extend(-400.f, 400.f)
             .advanced()
             .help("Moves the floor up or down: change it if you feel you are floating or sunk in the floor."),
+        cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}}),
         cycle("Chest Flashlight", vr_flashlight, {{0.f, "Off"}, {1.f, "Immersive"}, {2.f, "Always on Head"}})
             .help("Immersive: a torch on your belt (Flashlight Side): pull the trigger with an open hand at it to switch it on "
                   "or off; press the grip to take it. B or Y clips it on a gun or on your head. Always on Head: no torch on the "

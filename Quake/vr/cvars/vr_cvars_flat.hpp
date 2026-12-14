@@ -116,6 +116,7 @@ extern cvar_t vr_flat_toolgun_panel_size;
 extern cvar_t vr_flat_toolgun_panel_x;
 extern cvar_t vr_flat_toolgun_panel_y;
 extern cvar_t vr_flat_holsters;
+extern cvar_t vr_flat_key_lighter;
 extern cvar_t vr_flat_key_flashlight;
 extern cvar_t vr_flat_key_gearlights;
 extern cvar_t vr_flat_key_attach;

@@ -22,6 +22,7 @@
 #include "vr_fontstyle.hpp"
 #include "vr_meleeroom.hpp" // (its .inc files)
 #include "vr_menu_internal.hpp"
+#include "cvars/vr_cvars_lighter.hpp"
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"
 #include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)

@@ -7499,6 +7499,8 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
+        if (lighter::heldHand() >= 0)
+            lighter::reset();
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();
         seatView().drawnFromValid = false;
@@ -8035,6 +8037,7 @@ extern "C" void VR_SetupViewEntities()
         return;
     }
     addedFrame = host_framecount;
+    lighter::flame();
     qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
     const bool sharedOnce = lastSharedFxFrame != host_framecount;
     lastSharedFxFrame     = host_framecount;

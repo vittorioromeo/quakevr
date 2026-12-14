@@ -884,6 +884,8 @@ void              tunablesShowAll();
 extern int                     armsPageCalibrated;
 extern int                     bodycalSeated;
 extern int                     bodycalVersion;
+extern int                     lighterManual;
+[[nodiscard]] za::Vector<Item> pageLighter();
 extern int                     flashlightPageManual[2];
 [[nodiscard]] za::Vector<Item> pageAdGuns();
 [[nodiscard]] za::Vector<Item> pageArcaneDimensions();
