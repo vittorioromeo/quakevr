@@ -11763,3 +11763,11 @@ The prop solver now uses the same palm transform as the renderer and fits the th
 Grass eases into a change of direction and moss follows sweeps. The blast ring travels out independently of recovery. The strength and radius defaults are 0.4 and 1. The debug command is vr_grass_blast_ring. Ground explosions trade 32 particles for 24 hot streaks and eight soft dust puffs. ThinLTO e1m3 bend map CPU median was 0.030 ms/frame before and 0.030 to 0.032 after. Repeated waves averaged 0.087 to 0.092 ms/frame.
 
 Mock checks passed for lighter_test.sh (4), yard (54), grass (95), grass hand (14), grass burn (25), moss (40), explosion debris (13) and netmove (6). Split-screen seats held separate lighter states. Check the physical grip, mic and remote appearance on hardware.
+
+## mpreview14 — Neon multiplayer review, network version 68
+
+The client and server need the same protocol version. Remote movement now uses body-relative gear and holster deltas and leaves room for voice when cutting repeated moves. Shot tracers sharing a muzzle travel together. The server finishes batches before sizing event spans and budgets snapshot space against visible broadcasts, keeping persistent marks and late events intact. Late arm poses no longer overwrite newer ones. Packed rotations, short fallbacks for large displacements and absolute hand positions keep ragdoll records self-contained. The original game-code arm pose writer still works.
+
+Remote flat players predict movement including slides. The local flat path is unchanged. Several movement values change during play, so they stay in acknowledged snapshots. A stale button reach expires after lost clears. Remote sights can trace the world, moving brushes and other players. Portal crossings still need the host. Flat hip holsters follow the paired thigh motion. The existing 7 cm check measured 8.5 cm on the old branch and 3.8 cm after the fix.
+
+Loopback checks passed for co-op, shooting with and without lag, version negotiation, bandwidth, voice, sliding, prediction, ragdolls, armed humanoids, holsters, jitter and overflow. Both clients decoded six-pellet batches in the shooting tests. Movement and snapshot self-tests passed 10 and 15 checks respectively.
