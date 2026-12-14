@@ -1226,6 +1226,7 @@ struct Both
     carry2h::Frame  hands[2];   // the controllers this frame
     carry2h::Frame  contact[2]; // each drawn wrist relative to the prop, computed once at pickup
     carry2h::Frame  drawn[2];   // each hand drawn on its grip this frame
+    double          joinedAt{}; // start of the visual correction, independent of the physics grips
 };
 
 // Let go of by one hand, or both: a hand drawn off its controller (on its grip) eases back onto it.
@@ -2345,6 +2346,16 @@ constexpr double placeTime = 0.1;
 
 constexpr int handsInWorld = 2;
 
+// Fraction of the old pose still visible. A clock rewind or a zero duration
+// completes the transition immediately, just like the single-hand pickup.
+[[nodiscard]] float carryEaseRemaining(double elapsed, double duration)
+{
+    if (elapsed < 0.0 || elapsed >= duration)
+        return 0.f;
+    const float w = 1.f - static_cast<float>(elapsed / duration);
+    return w * w * (3.f - 2.f * w);
+}
+
 // Let go, it eases back to where the server has it over this long.
 constexpr double easeTime = 0.2;
 
@@ -2753,8 +2764,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
         }
         else
         {
-            float w = 1.f - static_cast<float>(t / hd.fromTime);
-            w       = w * w * (3.f - 2.f * w); // as the hand eases (drawnHand)
+            const float w = carryEaseRemaining(t, hd.fromTime);
             hd.lastPos += hd.fromOffset * w;
             hd.lastRot = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, hd.fromTurn, w)) * hd.lastRot;
         }
@@ -3219,7 +3229,7 @@ void leaveBoth()
 
 // Held in both hands (`ent`, both carry stats): placed by both hands' controllers this frame (vr_carry2h.hpp), and
 // each hand drawn on its grip.
-void bothFrame(const hands::State& s, int ent)
+void bothFrame(const hands::State& s, int ent, double now)
 {
     if (!ent || !s.valid || hs().playerFrames < handsInWorld ||
         !valid(ent, hs().both.ent == ent ? hs().both.model : nullptr))
@@ -3294,8 +3304,8 @@ void bothFrame(const hands::State& s, int ent)
                 at.pos           = target - at.rot * pivot - n * (tilt * pad);
             }
         }
-        hs().handEase[0] = hs().handEase[1] = HandEase{};
-        last                                = object;
+        both.joinedAt = now;
+        last          = object;
         if (vr_debug_carry.value)
         {
             Con_Printf("carry2h: %d in both hands, grips %.1f units apart\n", ent, hs().both.hold.span);
@@ -3322,8 +3332,9 @@ void bothFrame(const hands::State& s, int ent)
 
     // Each hand on its grip, never further than vr_carry_two_hands_drift from its controller (pulled further apart,
     // it leaves the grip), nor turned more than mostHandTurn off it.
-    const float m2u   = units::metresToUnits();
-    const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
+    const float m2u      = units::metresToUnits();
+    const float drift    = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
+    const float entering = carryEaseRemaining(now - hs().both.joinedAt, vr_carry_grab_ease.value);
     for (int h = 0; h < 2; h++)
     {
         const auto&          at     = hs().both.contact[h];
@@ -3341,10 +3352,22 @@ void bothFrame(const hands::State& s, int ent)
         {
             turn = -turn;
         }
-        const float angle  = glm::angle(turn);
-        const float share  = drift <= 0.f ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
-        hs().both.drawn[h] = {from + off,
-                              glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, turn, share) * hands[h].rot)};
+        const float angle = glm::angle(turn);
+        const float share = drift <= 0.f ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
+        // Blend only the visual wrist correction. Tracking stays live and
+        // releasing mid-transition starts from the actual pose drawn here.
+        auto&           drawn = hs().both.drawn[h];
+        const glm::quat identity{1.f, 0.f, 0.f, 0.f};
+        drawn = {from + off, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
+        if (entering > 0.f)
+        {
+            // A quick re-grab can interrupt the previous release.
+            const auto& release = hs().handEase[h];
+            const float left    = release.since < 0.0 ? 0.f : carryEaseRemaining(now - release.since, handEaseTime);
+            const auto  start   = glm::slerp(identity, release.turn, left) * hands[h].rot;
+            drawn.pos           = glm::mix(drawn.pos, hands[h].pos + release.offset * left, entering);
+            drawn.rot           = glm::normalize(glm::slerp(drawn.rot, start, entering));
+        }
     }
 }
 
@@ -3540,13 +3563,9 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         return true;
     }
     const HandEase& he = hs().handEase[hand];
-    const double    t  = cl.time - he.since;
-    if (he.since < 0.0 || t < 0.0 || t >= handEaseTime)
-    {
+    const float     w  = he.since < 0.0 ? 0.f : carryEaseRemaining(cl.time - he.since, handEaseTime);
+    if (w == 0.f)
         return false;
-    }
-    float w = 1.f - static_cast<float>(t / handEaseTime);
-    w       = w * w * (3.f - 2.f * w);
     pos += he.offset * w;
     carry2h::toAngles(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, he.turn, w) * carry2h::fromAngles(&angles[0], true),
                       &angles[0],
@@ -3987,13 +4006,14 @@ extern "C" void VR_RelinkHeld(void)
     }
 
     QVR_PROFILE("held");
-    const hands::State& s            = hands::current();
-    const bool          playerPlaced = cls.signon == SIGNONS && cl.viewentity > 0 && cl.viewentity < cl.num_entities &&
-                                       cl_entities[cl.viewentity].msgtime > 0.0;
-    hs().playerFrames                = playerPlaced ? za::min(hs().playerFrames + 1, handsInWorld) : 0;
-    hs().carried[0]                  = cl.stats[protocol::STAT_QVR_CARRYOFF];
-    hs().carried[1]                  = cl.stats[protocol::STAT_QVR_CARRYMAIN];
-    const int bothEnt                = hs().carried[1] && hs().carried[1] == hs().carried[0] ? hs().carried[1] : 0;
+    const hands::State& s      = hands::current();
+    const auto&         client = cl;
+    const bool playerPlaced = cls.signon == SIGNONS && client.viewentity > 0 &&
+                              client.viewentity < client.num_entities && cl_entities[client.viewentity].msgtime > 0.0;
+    hs().playerFrames       = playerPlaced ? za::min(hs().playerFrames + 1, handsInWorld) : 0;
+    hs().carried[0]         = client.stats[protocol::STAT_QVR_CARRYOFF];
+    hs().carried[1]         = client.stats[protocol::STAT_QVR_CARRYMAIN];
+    const int bothEnt       = hs().carried[1] && hs().carried[1] == hs().carried[0] ? hs().carried[1] : 0;
     if (!vr_carry_local.value)
     {
         reset();
@@ -4010,7 +4030,7 @@ extern "C" void VR_RelinkHeld(void)
         }
         meetFrame(s);
         wallFrame(s);
-        bothFrame(s, bothEnt);
+        bothFrame(s, bothEnt, client.time);
         for (Easing& ea : hs().easing)
         {
             easeFrame(ea);
