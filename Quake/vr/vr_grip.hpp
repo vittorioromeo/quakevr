@@ -132,8 +132,13 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 [[nodiscard]] glm::vec3 serverFromPouch(edict_t* e, const float* handAngles, const glm::vec3& offset, bool front = false);
 // The hand (0 off, 1 main) entity `num` was taken by (serverTake), -1 if none is kept for it.
 [[nodiscard]] int serverHand(int num);
-void              forget(int num);
-void              resetServer();
+// A second hand approaching a compact palm prop. In the hand's axes, the shift that
+// brings the grip channel onto its near face, keeping the object's current turn.
+[[nodiscard]] glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& current);
+// Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
+void handOff(int num, edict_t* player, int hand);
+void forget(int num);
+void resetServer();
 
 // Client side, a listen server: the place in the hand the server has for entity `num` (placed again first if the
 // settings changed). False: none (not held, or a remote server).

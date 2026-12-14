@@ -29,6 +29,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
@@ -286,6 +287,41 @@ static Frame foldedHand(edict_t* player, int hand)
     return {fieldVec(player, progs::handFields(hand).pos), fromAngles(&angles[0], true)};
 }
 
+// Use the same hand for the reach check and the grip record. Start at the drawn hand's
+// keep-out point (a controller may already be inside the prop), then close any gap.
+static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out)
+{
+    const heldpose::Hand* r = heldpose::slotHand(player, hand);
+    out                     = r && r->outOfEnt == NUM_FOR_EDICT(ent) ? r->outOf : glm::vec3{0.f};
+    const glm::quat   inv   = glm::inverse(at.rot);
+    const grip::Place current{inv * (geom::vec(ent->v.origin) - at.pos - out),
+                              glm::mat3_cast(inv * fromAngles(ent->v.angles, brushModel(ent)))};
+    const glm::vec3   shift = grip::palmShift(ent, player, hand, current);
+    const float       need  = glm::length(shift);
+    if (need == 0.f)
+        return true;
+    const float cm = 0.01f * units::metresToUnits();
+    // Keep a share of the drift available for ordinary movement while both hands hold it.
+    // The last two centimetres can usually be closed by the palm's own fit.
+    const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
+    const float fit   = za::fmax(vr_hand_fit_palm.value, 0.f) * cm;
+    const float limit = za::min(drift, 0.6f * drift + fit);
+    const float move  = za::clamp(need - za::min(2.f * cm, fit), 0.f, 0.6f * drift);
+    if (vr_debug_carry.value >= 2.f)
+    {
+        Con_Printf("carry2h: palm transfer hand %d needs %.2f cm (limit %.2f), shift %.2f cm %s\n",
+                   hand,
+                   need / cm,
+                   limit / cm,
+                   move / cm,
+                   need > limit ? "rejected" : "accepted");
+    }
+    if (need > limit)
+        return false;
+    out += at.rot * shift * (move / need);
+    return true;
+}
+
 // The grip fit (vr_gripfit.hpp) of the hand that has just taken hold of what the other holds (the other's was fitted as
 // it took it, or is its grip's own place): its grip on it moved out of it if the hand sinks in too deep (the drawn hand
 // is held on its grip), the line between the grips with it. The hand then holds it from there (its reach, as a hand
@@ -362,15 +398,17 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
             const int first = grip::serverHand(num);
             for (int h = 0; h < 2; h++)
             {
-                const heldpose::Hand* r   = heldpose::slotHand(player, h); // (every player's from his slot: B11a)
-                const glm::vec3       out = h != first && r && r->outOfEnt == num ? r->outOf : glm::vec3{0.f};
+                if (h == first)
+                    continue;
+                glm::vec3 out;
+                (void)secondGrip(ent, player, h, hands[h], out);
                 if (out == glm::vec3{0.f})
                 {
                     continue;
                 }
                 if (vr_debug_carry.value || developer.value)
                 {
-                    Con_Printf("carry2h: %s hand takes it held out of it at its surface, %.1f cm off the controller\n",
+                    Con_Printf("carry2h: %s hand takes it at its surface, %.1f cm off the controller\n",
                                h ? "main" : "off",
                                static_cast<double>(glm::length(out) / units::metresToUnits() * 100.f));
                 }
@@ -958,13 +996,16 @@ bool reaches(edict_t* ent, edict_t* player, int hand)
     // What the other hand holds: a little farther than a thing lying about (vr_carry_two_hands_reach), so that the hand that
     // let go of it grips it again where it is (it was fitted to the fist's drawn shape, about 1 cm off the fist's test).
     const float reach = za::fmax(vr_carry_two_hands_reach.value, 0.f) * 0.01f * units::metresToUnits();
+    if (hand < 0 || hand > 1)
+        return false;
     if (held::grabTouch(ent, player, hand, reach))
     {
-        return true;
+        glm::vec3 out;
+        return secondGrip(ent, player, hand, foldedHand(player, hand), out);
     }
     // Or it is within that reach of where it held the thing when it let go of it (LetGo).
     const auto it = letGo.find(NUM_FOR_EDICT(ent));
-    if (it == letGo.end() || hand < 0 || hand > 1 || !it->second.valid[hand])
+    if (it == letGo.end() || !it->second.valid[hand])
     {
         return false;
     }
@@ -977,7 +1018,8 @@ bool reaches(edict_t* ent, edict_t* player, int hand)
                    off / units::metresToUnits() * 100.f,
                    reach / units::metresToUnits() * 100.f);
     }
-    return off <= reach;
+    glm::vec3 out;
+    return off <= reach && secondGrip(ent, player, hand, foldedHand(player, hand), out);
 }
 
 int detached(edict_t* ent, edict_t* player)
@@ -1073,6 +1115,7 @@ void keep(edict_t* ent, edict_t* player, int hand)
     if (it != holds.end() && pos >= 0 && (hand == 0 || hand == 1))
     {
         // The other hand let go of it: where it held it, for gripping it again there (LetGo, reaches).
+        grip::handOff(num, player, hand);
         LetGo& g          = letGo[num];
         g.grip[1 - hand]  = it->second.grip[1 - hand];
         g.valid[1 - hand] = true;
