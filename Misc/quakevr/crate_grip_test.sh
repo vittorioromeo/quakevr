@@ -15,9 +15,10 @@ LIMIT=${LIMIT:-0.5}
 F='vr_carry2h_grip_test|carry: the other|gripfit: [0-9]|ENGINE CRASH|Host_Error'
 MAIN='0.16 1.25 -0.55 0 0 0'
 AWAY='-0.35 1.05 -0.1 0 0 0'
-SETUP='map vrfiringrange;wait60;god;notarget;developer 1;vr_debug_carry 1;vr_grip_fit_reach 3;vr_carry2h_grip_test start'
+SETUP='developer 1;vr_debug_carry 1;vr_grip_fit_reach 3;vr_carry2h_grip_test start'
 case_() { # <label> <keep-out> <the off hand's way there, a point in the crate's frame> <its point>
-    S="$S;vr_hand_collide_props_keep_out $2;vr_mock_hand off $AWAY;vr_mock_hand main $MAIN;wait10;+grabright;vr_mock_button main grip 1;wait5"
+    # A previous dropped crate can be nearer than the new crate or take the second grip.
+    S="$S;map vrfiringrange;wait60;god;notarget;vr_hand_collide_props_keep_out $2;vr_mock_hand off $AWAY;vr_mock_hand main $MAIN;wait10;+grabright;vr_mock_button main grip 1;wait5"
     S="$S;vr_test_spawn 107;vr_test_spawn_dist 24;vr_test_spawn_hold 1;impulse 241;wait10"
     S="$S;vr_carry2h_grip_test hand off $3;wait3;vr_carry2h_grip_test hand off $4;wait3;+graboff;vr_mock_button off grip 1;wait5;vr_carry2h_grip_test sample;wait80;vr_carry2h_grip_test check $1 $LIMIT 72"
     S="$S;-graboff;vr_mock_button off grip 0;-grabright;vr_mock_button main grip 0;wait30"

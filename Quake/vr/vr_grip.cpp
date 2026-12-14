@@ -28,7 +28,7 @@
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/Macros.hpp"
@@ -581,6 +581,10 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
                      &h.prop.vertices,
                      move))
     {
+        // A broad collision hull can enclose empty space (e.g. behind a
+        // shoulder). Keep the wrist close enough to wrap the drawn surface.
+        if (freeGrip(h.prop))
+            move *= za::min(1.f, 0.025f * units::metresToUnits() / za::max(1e-5f, glm::length(move)));
         p.pos -= p.rot * move;
     }
 }
@@ -589,14 +593,64 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
 
 bool freeGrip(const Prop& prop)
 {
-    if (prop.brush || prop.slot < 0 || props::value(prop.slot, props::Key::FingerManual) >= 0.5f)
+    if (props::value(prop.slot, props::Key::FingerManual) >= 0.5f)
         return false;
-    const auto      mode    = static_cast<Mode>(za::lround(props::value(prop.slot, props::Key::GripMode)));
-    const glm::vec3 size    = prop.hi - prop.lo;
-    const float     longest = za::max(size.x, za::max(size.y, size.z));
-    const float     cm      = 0.01f * units::metresToUnits();
-    // Exclude small pinches and props big enough for independent grip points.
-    return longest >= 5.f * cm && (mode == Mode::Handle || (mode == Mode::Palm && longest <= 30.f * cm));
+    const auto      mode = static_cast<Mode>(za::lround(props::value(prop.slot, props::Key::GripMode)));
+    const glm::vec3 size = prop.hi - prop.lo;
+    const float     span = za::max(size.x, za::max(size.y, size.z)) / units::metresToUnits();
+    // A wide, independently supported load needs the existing two-hand
+    // surface fit. A hand on its far side need not face the other hand.
+    return mode != Mode::Fixed && span >= 0.05f &&
+           (mode != Mode::WhereTaken || za::min(size.x, za::min(size.y, size.z)) < 0.40f * units::metresToUnits());
+}
+
+// Take the surface in front of the curling fingers, keeping the orientation and the point
+// along the prop. Ease a grazing grip just inside the edge to give two fingers purchase.
+// Sample only the local patch: the far end of a tilted stick must not push the hand away.
+glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& taken)
+{
+    const float cm     = 0.01f * units::metresToUnits();
+    const auto  toProp = glm::transpose(taken.rot);
+    const auto  n      = toProp * glm::normalize(frame.palmNormal);
+    const auto  pad    = glm::min((prop.hi - prop.lo) * 0.5f, glm::vec3{1.8f * cm});
+    const auto  cp     = frame.channelPoint;
+    const auto  at     = glm::clamp(toProp * (cp - taken.pos), prop.lo + pad, prop.hi - pad);
+    // Find the palm-facing surface closest to the chosen point. Prefer a nearby face to a
+    // remote protrusion (the wide head of a torch above a hand wrapped around its shaft).
+    glm::vec3   best  = at;
+    float       score = 1e30f;
+    const auto& v     = prop.vertices;
+    if (v.empty())
+    {
+        float distance = 1e30f;
+        for (int i = 0; i < 3; ++i)
+            if (za::fabs(n[i]) > 1e-5f)
+                distance = za::min(distance, (at[i] - (n[i] > 0.f ? prop.lo[i] : prop.hi[i])) / n[i]);
+        best = at - n * distance;
+    }
+    // On a shaft, include the full width of the palm: an adjacent flared
+    // head can cut across several fingers of a tilted hand.
+    float width = 2.f * cm;
+    if (za::lround(props::value(prop.slot, props::Key::GripMode)) == static_cast<int>(Mode::Handle))
+    {
+        const auto axis = handleOf(prop, settingsOf(prop.slot, false)).k;
+        width += 4.f * cm * geom::smoothstep(0.4f, 0.7f, za::fabs(n[axis]));
+    }
+    const auto probe = at - n * za::max(width, 4.f * cm);
+    for (za::SizeT i = 0; i + 2 < v.size(); i += 3)
+    {
+        const auto  q     = geom::closestOnTriangle(probe, v[i], v[i + 1], v[i + 2]);
+        const float depth = glm::dot(q - at, n);
+        const auto  side  = q - at - n * depth;
+        const float cost  = depth + glm::dot(side, side) / width;
+        if (cost < score)
+        {
+            best  = q;
+            score = cost;
+        }
+    }
+    const auto over = cp + frame.palmNormal * glm::dot(frame.palm - cp, frame.palmNormal);
+    return glm::mix(over, frame.palm, 0.18f) + frame.palmNormal * (0.25f * cm) - taken.rot * best;
 }
 
 glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit, bool caught)
@@ -645,6 +699,15 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
             byHandle = true;
         }
     }
+    if (fit && !caught && !flat && freeGrip(h.prop))
+    {
+        const int pos = progs::handFields(hand).pos;
+        if (player && pos >= 0)
+            h.taken.pos = glm::transpose(handAxes) * (geom::vec(e->v.origin) - progs::fieldVec(player, pos));
+        h.taken.pos = surfacePlace(h.prop, h.frame, h.taken);
+        h.kept      = true;
+        h.keptMode  = settingsOf(h.prop.slot, left).mode;
+    }
     placeNow(h);
     const bool fits = fitsMode(static_cast<int>(za::lround(props::value(h.prop.slot, props::Key::GripMode))));
     if (byHandle && fits)
@@ -665,7 +728,10 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
     {
         const auto initial = h.now.pos;
         fitPlace(num, player, hand, h, h.now);
-        h.fit += h.now.pos - initial;
+        if (h.kept)
+            h.taken.pos += h.now.pos - initial;
+        else
+            h.fit += h.now.pos - initial;
     }
     physics::setCarryTurn(e, handAngles, h.now.rot);
     h.lastOffset = toFRU(h.now.pos);
@@ -823,7 +889,7 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
-bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift)
+bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit)
 {
     const auto it = heldProps.find(NUM_FOR_EDICT(ent));
     if (it == heldProps.end() || it->second.model != modelOf(ent))
@@ -835,14 +901,13 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
         return false;
     const bool left  = hand == h.hand ? h.left : !h.left;
     const auto frame = handFrameOf(player, hand, left);
-    const auto p     = place(h.prop, frame, left, current);
-    // Invert the normal pickup transform. Keep the object fixed while
-    // locating the wrist that would hold it in this orientation.
-    shift = current.pos - current.rot * (glm::transpose(p.rot) * p.pos);
+    shift            = current.pos - surfacePlace(h.prop, frame, current);
+    if (fitLimit)
+        *fitLimit = settingsOf(h.prop.slot, left).mode == Mode::Handle ? 0.f : 0.01f * units::metresToUnits();
     return true;
 }
 
-bool handOff(int num, edict_t* player, int hand, Place& current, const glm::vec3& origin)
+bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3& recorded)
 {
     const auto it = heldProps.find(num);
     if (it == heldProps.end())
@@ -857,31 +922,13 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::vec3
     }
     if (h.pouch || !freeGrip(h.prop))
         return false;
-    // The pair can twist relative to the remaining controller. Refit once
-    // using the same placement rules as a direct grab from that direction.
-    // Keep an unchanged original grip (including force-grab orientation).
-    const auto aligned = [](const glm::mat3& a, const glm::mat3& b)
-    {
-        // Quaternion dot is the cosine of half the angle. Allow 15 degrees.
-        return glm::abs(glm::dot(glm::quat_cast(a), glm::quat_cast(b))) > glm::cos(glm::radians(7.5f));
-    };
-    if (!changed && aligned(h.now.rot, current.rot))
+    // Keep the relative pose recorded at pickup. Only refit after twisting the
+    // controller away from that grip, and keep the new orientation in that case.
+    if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(4.f)))
         return false;
-    const auto offered = current.rot;
-    Mode       mode;
-    current = place(h.prop, h.frame, h.left, current, &mode);
-    if (mode == Mode::Palm)
-    {
+    current.pos = surfacePlace(h.prop, h.frame, current);
+    if (settingsOf(h.prop.slot, h.left).mode != Mode::Handle)
         fitPlace(num, player, hand, h, current);
-        // A straight hand-over can keep some of the existing separation
-        // along the palm normal. After a turn the old gap no longer applies.
-        if (aligned(offered, current.rot))
-        {
-            const auto  n     = glm::normalize(h.frame.palmNormal);
-            const float slack = za::max(0.f, vr_hand_fit_palm.value) * 0.005f * units::metresToUnits();
-            current.pos += n * za::clamp(glm::dot(origin - current.pos, n), 0.f, slack);
-        }
-    }
     return true;
 }
 

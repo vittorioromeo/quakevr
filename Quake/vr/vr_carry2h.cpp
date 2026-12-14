@@ -289,7 +289,7 @@ static Frame foldedHand(edict_t* player, int hand)
 
 // Use the same hand for the reach check and the grip record. Start at the drawn hand's
 // keep-out point (a controller may already be inside the prop), then close any gap.
-static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out, bool* alreadyFit = nullptr)
+static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out, float* fitLimit = nullptr)
 {
     const heldpose::Hand* r = heldpose::slotHand(player, hand);
     out                     = r && r->outOfEnt == NUM_FOR_EDICT(ent) ? r->outOf : glm::vec3{0.f};
@@ -297,7 +297,7 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     const grip::Place current{inv * (geom::vec(ent->v.origin) - at.pos - out),
                               glm::mat3_cast(inv * fromAngles(ent->v.angles, brushModel(ent)))};
     glm::vec3         shift;
-    if (!grip::palmShift(ent, player, hand, current, shift))
+    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit))
         return true;
     const float cm    = 0.01f * units::metresToUnits();
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
@@ -305,10 +305,8 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     const float need  = glm::length(shift);
     if (need > drift + fit)
         return false;
-    if (alreadyFit)
-        *alreadyFit = true;
-    if (need > 0.f)
-        out += at.rot * shift * za::min(1.f, drift / need);
+
+    out += at.rot * shift;
     return true;
 }
 
@@ -318,8 +316,10 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
 // held out of it does): a grip moved with the hand left behind put the hands' line off the grips' (a phantom turn, the
 // shorter the line the more) and the grips' middle off the hands' (each hand off its grip by half the move), so the
 // hand that already held it was pulled along.
-static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& object, const Frame hands[2], glm::vec3 reach[2])
+static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& object, const Frame hands[2], glm::vec3 reach[2], float fitLimit)
 {
+    if (fitLimit == 0.f)
+        return;
     const int       num   = NUM_FOR_EDICT(ent);
     const int       first = grip::serverHand(num);
     const int       who   = NUM_FOR_EDICT(player); // (his own hand's rig: gripfit::fit, B3f)
@@ -345,6 +345,8 @@ static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& obje
                          nullptr,
                          move))
         {
+            if (fitLimit > 0.f)
+                move *= za::min(1.f, fitLimit / za::max(1e-5f, glm::length(move)));
             hold.grip[i] += move;
             reach[i] += glm::inverse(hands[i].rot) * (object.rot * move);
             moved = true;
@@ -383,7 +385,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         // (vr_hand_collide_props_keep_out; a listen server's own player, or another as his client drew it last:
         // vr_heldpose.hpp): it takes it there, not where the real hand is in it, and holds it from there (Hold::reach).
         glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-        bool      alreadyFit = false;
+        float     fitLimit = -1.f;
         if (grab)
         {
             const int first = grip::serverHand(num);
@@ -392,7 +394,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                 if (h == first)
                     continue;
                 glm::vec3 out;
-                (void)secondGrip(ent, player, h, hands[h], out, &alreadyFit);
+                (void)secondGrip(ent, player, h, hands[h], out, &fitLimit);
                 if (out == glm::vec3{0.f})
                 {
                     continue;
@@ -409,9 +411,9 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         }
         Hold& hold = holds[num];
         hold       = record({origin, fromAngles(ent->v.angles, brush)}, hands);
-        if (grab && !alreadyFit)
+        if (grab)
         {
-            fitGrip(ent, player, hold, {origin, fromAngles(ent->v.angles, brush)}, hands, reach);
+            fitGrip(ent, player, hold, {origin, fromAngles(ent->v.angles, brush)}, hands, reach, fitLimit);
         }
         hold.reach[0] = reach[0];
         hold.reach[1] = reach[1];
@@ -1118,7 +1120,7 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const auto      rot    = glm::transpose(axes) * object;
         grip::Place     p{-(rot * it->second.grip[hand]), rot};
         glm::vec3       to = fieldVec(player, pos) - object * it->second.grip[hand];
-        if (grip::handOff(num, player, hand, p, glm::transpose(axes) * (geom::vec(ent->v.origin) - fieldVec(player, pos))))
+        if (grip::handOff(num, player, hand, p, glm::mat3_cast(it->second.inHand[hand])))
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;

@@ -2,7 +2,8 @@
 // grip modes, live offsets, palm grip, torch handle").
 //
 // A prop is placed in the hand once, as the hand takes it (QC's carrygrip, vr_carry.qc VR_Carry_Start), by its Grip
-// mode, from where it was when taken:
+// mode, from where it was when taken. A direct VR grab of a freeGrip uses the local surface under the
+// fingers and the rotation as reached. Fixed/manual poses, catches and flat play keep their authored placement:
 // - Where Taken (0): as it was (moved against the curled fingers: vr_held_surface_fit);
 // - Fixed (1): the same place every time: its origin at Grip X/Y/Z, turned by Grip Pitch/Yaw/Roll;
 // - In the Palm (2): a small thing (a rock, a half brick, a grenade) with its middle (its centre of mass) in the middle of
@@ -132,12 +133,15 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 [[nodiscard]] glm::vec3 serverFromPouch(edict_t* e, const float* handAngles, const glm::vec3& offset, bool front = false);
 // The hand (0 off, 1 main) entity `num` was taken by (serverTake), -1 if none is kept for it.
 [[nodiscard]] int serverHand(int num);
-// True for a re-grippable palm or handle prop, excluding manual poses.
+// Procedural grips, excluding manual poses, fixed placements and tiny pinches.
 [[nodiscard]] bool freeGrip(const Prop& prop);
-// Wrist translation in hand space for a procedural palm or handle grip.
-[[nodiscard]] bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift);
+// Origin in the hand for a direct grip, on the local surface under the fingers.
+[[nodiscard]] glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& taken);
+// Wrist translation in hand space for a procedural grip. fitLimit on success is the remaining correction
+// allowed against the collision hull, in world units (zero on a handle, already fitted to its drawn surface).
+[[nodiscard]] bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit);
 // Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
-bool handOff(int num, edict_t* player, int hand, Place& current, const glm::vec3& origin);
+bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3& recorded);
 void forget(int num);
 void resetServer();
 

@@ -1634,6 +1634,17 @@ glm::vec3 handPress(int hand)
     return hand == 0 || hand == 1 ? weaponPressed()[hand] : glm::vec3{0.f};
 }
 
+glm::vec3 takePropPush(int hand, const entity_t& prop)
+{
+    auto& rh = rigHands()[hand];
+    if (rh.propAgainst != &prop)
+        return glm::vec3{0.f};
+    const auto offset = rh.pushed;
+    rh.pushed         = glm::vec3{0.f};
+    rh.propAgainst    = nullptr;
+    return offset;
+}
+
 glm::vec3 heldOutOf(int hand, int ent)
 {
     if ((hand != 0 && hand != 1) || ent <= 0 || ent >= cl_max_edicts || !vr_hand_collide_props_keep_out.value ||

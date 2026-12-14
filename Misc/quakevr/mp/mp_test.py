@@ -60,6 +60,7 @@ Tests:
     schemes  (nameicons) each player's control scheme for his marker's icon (vr_playerscheme.cpp): VR A and flat B each
              have the other's (headset, keyboard and mouse); B's pad stick moved: A has his gamepad, live; the pad gone:
              keyboard and mouse again; A says a gamepad (vr_coop_markers_scheme 3): B has it; back to his headset.
+    propgrip  remote VR brick pickup, second-hand grab and handover on a dedicated server
     grab     the rig up: the server has each player's fists as his client poses them; B's shotgun falls from his
              open hand and he closes it on it: taken, judged by his own fist on the dedicated server.
     guard    (review 2026-11-18 finding 1) a remote player's own values held to a body's bounds (vr_moveguard.hpp): A,
@@ -4494,6 +4495,44 @@ def server_time_past(srv, t, tries=200):
 
 FRAME_SUM_SLACK = 0.7  # a palm frame's 13 values each within the step it is sent again at (0.05), and its 3 decimals
 RIG_SUM_SLACK = 1.4    # the grip fit's hand rig: its 27 values each within that step
+
+
+def propgrip(s):
+    """Use a remote client's posed fingers, not the dedicated server's fist hull."""
+    # vr_rigid_place targets player 1. Start B only after A owns that slot.
+    srv, a, _, ea, _ = join(s, level="vrdestruct", flat="B", first=lambda *_: None)
+    s.check("mock VR client owns the placement slot", ea == 1, str(ea))
+    a.cmd("vr_mock_hand_to_absolute 0; vr_mock_button main grip 0; vr_mock_button off grip 0;"
+          "vr_mock_hand main 0.04 1.30 -0.45 70 0 0; vr_mock_hand off -0.30 1.30 -0.45 70 0 0")
+    sync_wait(srv, .45)
+    # Suspend gravity only during placement. The brick otherwise falls past
+    # the waiting controller before its grip press reaches the server.
+    mark = srv.mark()
+    srv.cmd("sv_gravity 0; vr_rigid_place model:progs/vr_brick1.mdl main -1.4 0 -2.37 0 -90 90 -2.5 0 0")
+    srv.wait(r"vr_rigid_place: \d+ vr_brick at the main hand", 5, mark, "brick placed")
+    a.cmd("+grabright; vr_mock_button main grip 1")
+    sync_wait(srv, .55)
+    srv.cmd("sv_gravity 800")
+
+    def verify(stage, hands):
+        mark = a.mark()
+        a.cmd("vr_grip_contacts")
+        for hand in hands:
+            _, line = a.wait(r"GQA %d progs/vr_brick1\.mdl " % hand, 5, mark, stage)
+            thumb, *fingers, palm = map(float, line.split()[-6:])
+            contacts = sum(gap <= .55 for gap in fingers)
+            supported = (contacts >= 2 or (contacts == 1 and thumb <= .55)) and (thumb <= .55 or palm <= 2.5)
+            s.check("%s hand %d has finger contact and support" % (stage, hand), supported, line)
+
+    verify("pickup", (1,))
+    a.cmd("vr_mock_hand off -0.04 1.32 -0.45 65 25 20")
+    sync_wait(srv, .35)
+    a.cmd("+grableft; vr_mock_button off grip 1")
+    sync_wait(srv, .7)
+    verify("joined", (0, 1))
+    a.cmd("-grabright; vr_mock_button main grip 0; vr_mock_hand main 0.38 1.3 -0.45 70 0 0")
+    sync_wait(srv, .65)
+    verify("handover", (0,))
 
 
 def grab(s):
@@ -14445,6 +14484,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             guard(s)
         elif test == "mp_cmdguard":
             cmdguard(s)
+        elif test == "mp_propgrip":
+            propgrip(s)
         elif test == "mp_grab":
             grab(s)
         elif test == "mp_campfollow":
@@ -14702,6 +14743,7 @@ SUITE = [
     ("mp_prefs", ()),
     ("mp_schemes", ()),
     ("mp_grab", ()),
+    ("mp_propgrip", ()),
     ("mp_guard", ()),
     ("mp_teleport", ()),
     ("mp_teleport_own", ()),
@@ -14811,7 +14853,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
+    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14885,7 +14927,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+    elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

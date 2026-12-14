@@ -217,7 +217,7 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
         h = flatHeight;
     }
     h = za::max(h, minH);
-    if (!burnmap::cut(glm::vec2{p}, h))
+    if (!grass::cutReachesTurf(p, floorZ) || !burnmap::cut(glm::vec2{p}, h))
     {
         return false;
     }
@@ -748,6 +748,7 @@ enum class TestStep : za::U8
     Cut,  // a wide cut at your feet: the grass counted again
     Away, // far off: its grass chunk freed
     Back, // back: grown again, the cut still there
+    Walkway,
 };
 
 struct TestTunable
@@ -755,7 +756,8 @@ struct TestTunable
     const Tunable* tunable;
     const char*    value;
 };
-const TestTunable TEST_TUNABLES[8] = {
+constexpr za::SizeT TEST_TUNABLE_COUNT                = 9;
+const TestTunable   TEST_TUNABLES[TEST_TUNABLE_COUNT] = {
     {&vr_grass_cut, "1"},
     {&vr_grass_cut_speed, "80"},
     {&vr_grass_cut_min, "3"},
@@ -764,8 +766,8 @@ const TestTunable TEST_TUNABLES[8] = {
     {&vr_grass_cut_regrow, "0"},
     {&vr_grass_cut_flat, "1"},
     {&vr_grass_cut_flat_height, "5"},
+    {&vr_grass_cut_shot, "0.5"}, // the partial-cut check needs a fractional share
 };
-constexpr za::SizeT TEST_TUNABLE_COUNT = 8;
 
 struct CutTest
 {
@@ -1117,8 +1119,8 @@ void test_f()
     test.flat       = flatplay::active();
     Cvar_SetQuick(&vr_grass, "1");
     testTunables(true);
-    test.step = TestStep::Load;
-    Cbuf_AddText(va("map %s\n", test.map.cStr()));
+    test.step = TestStep::Walkway;
+    Cbuf_AddText("map vrfiringrange\n");
 }
 
 // vr_grass_cut_here: a blade swept across the grass where you look (the view's ray to the grassy floor, within 400
@@ -1241,16 +1243,37 @@ void testFrame()
     t.fastest         = za::max(t.fastest, st.stats.lastSpeed);
     switch (t.step)
     {
+        case TestStep::Walkway:
         case TestStep::Load:
         {
-            t.settled = (inGame && grass::ready() && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", t.map.cStr())))
-                            ? t.settled + 1
-                            : 0;
+            const char* map = t.step == TestStep::Walkway ? "vrfiringrange" : t.map.cStr();
+            t.settled = inGame && grass::ready() && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", map)) ? t.settled + 1 : 0;
             if (t.settled < TEST_SETTLE)
             {
                 return;
             }
-            if (!grass::landSpot(t.spot))
+            if (t.step == TestStep::Walkway)
+            {
+                // Recorded walkway: metal at z 17 over turf at 12. Sweep just above the metal and down through it.
+                const glm::vec3 a{-102.f, -747.f, 18.f}, b{-70.f, -747.f, 18.f}, d{0.f, 32.f, -8.f};
+                float           floorZ = 0.f;
+                check(grass::turfBelow(a, 8.f, floorZ) && za::fabs(floorZ - 12.f) < 0.5f,
+                      "vrfiringrange: turf in reach below the metal walkway");
+                const za::U64 hash    = burnmap::hash();
+                const auto    spawned = st.stats.spawned;
+                const int     cells   = sweep(a, b, a + d, b + d, d * 10.f);
+                check(cells == 0 && burnmap::hash() == hash && st.stats.spawned == spawned,
+                      va("metal over grass: %d cells cut, %u clippings", cells, st.stats.spawned - spawned));
+                next(TestStep::Load);
+                Cbuf_AddText(va("map %s\n", t.map.cStr()));
+                return;
+            }
+            if (!q_strcasecmp(map, "e1m3"))
+            {
+                // The widest grassy face runs under closed doors. Use the exposed flat patch west of them.
+                t.spot = glm::vec3{-1196.f, -952.f, -32.f};
+            }
+            else if (!grass::landSpot(t.spot))
             {
                 check(false, va("%s: a grassy floor to stand on", t.map.cStr()));
                 finish();
