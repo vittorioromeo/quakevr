@@ -10,4 +10,4 @@ cvar vr_geomod_protect 1
 cvar vr_geomod_insides 1
 give "Rocket Launcher" main
 cmd give r 100
-hint Shoot any wall, the ground or a door, or take a drill from the bench and bore through. Every material has its own inside. START OVER puts everything back.
+hint Dynamite is on the bench behind you. Shoot any wall, the ground or a door, or take a drill from the bench and bore through. Every material has its own inside. START OVER puts everything back.
