@@ -61,6 +61,7 @@ enum class Part
     FlatPlay, // vr_flatplay.cpp: the hands' pose, punches, shove, guard, two-handed stance, the drawn hands' feel, the
               // mode's keys and the crouch and prone eases, the slide's turn, the toolgun's keys
     FlatHolster, // vr_flatholster.cpp: the holster menu
+    AdTank,      // vr_adtank.cpp: the local fuel tank, pickup, hoses and pilot flames
     FlatSight,   // vr_flatsight.cpp: the ironsight, the grips, the weapon at walls; the crosshair's memo
     FlatTp,      // vr_flattp.cpp: the third-person camera
     FlatReload,  // vr_flatreload.cpp: the reload's trips

@@ -4,6 +4,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <StartupObject>QuakeVR.Installer.Program</StartupObject>
     <AssemblyName>QuakeVR-Setup</AssemblyName>
     <RootNamespace>QuakeVR.Installer</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>

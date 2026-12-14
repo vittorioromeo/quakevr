@@ -664,6 +664,7 @@ void init()
     // time, frame, the wrist, grip and elbow in the world, the wrist's turn past its most). Up to 8 windows; alone:
     // none. Misc/quakevr/meleeaudit/wriststrip.py makes the old-against-new strip (ROUND28 "swings5").
     Cmd_AddCommand("vr_swingdrawn_cam", handCam_f);
+#ifndef QVR_NO_TESTS
     // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
     // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all of meleesmooth's; 32 a strike's hands
     // eased and its wrist turned back as before swings4; 64 its wrist turned back alone; 0 as shipped). Not kept: a
@@ -701,6 +702,7 @@ void init()
         c.want               = Cmd_Argc() >= 3 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 16;
         Con_Printf("vr_swingpath_cost: %d server frames, full at %d inside a swing\n", c.left, c.want);
     });
+#endif
 }
 
 bool wantsArms()
@@ -769,37 +771,61 @@ void arms(const ArmsDrawn& drawn)
                                            static_cast<double>(a.yawDeg),
                                            static_cast<double>(a.scale));
     const glm::vec3* points[] = {&a.anchor, &a.chest, &a.target, &a.grip, &a.tip, &a.wrist, &a.elbow, &a.wristL};
+    auto             append   = [&](int n)
+    {
+        if (n < 0 || at < 0)
+        {
+            at = static_cast<int>(sizeof(line));
+            return;
+        }
+        at += n;
+        if (static_cast<size_t>(at) >= sizeof(line))
+        {
+            at = static_cast<int>(sizeof(line)) - 1;
+        }
+    };
+    if (at < 0 || static_cast<size_t>(at) >= sizeof(line))
+    {
+        at = static_cast<int>(sizeof(line)) - 1;
+    }
     for (const glm::vec3* v : points)
     {
-        at += q_snprintf(line + at,
-                         sizeof(line) - static_cast<size_t>(at),
-                         "|%.3f %.3f %.3f",
-                         static_cast<double>(v->x),
-                         static_cast<double>(v->y),
-                         static_cast<double>(v->z));
+        if (static_cast<size_t>(at) + 1 >= sizeof(line))
+        {
+            break;
+        }
+        append(q_snprintf(line + at,
+                          sizeof(line) - static_cast<size_t>(at),
+                          "|%.3f %.3f %.3f",
+                          static_cast<double>(v->x),
+                          static_cast<double>(v->y),
+                          static_cast<double>(v->z)));
     }
-    at += q_snprintf(line + at,
-                     sizeof(line) - static_cast<size_t>(at),
-                     "|%.2f %.2f %.2f %.2f %.1f %g %g %.3f %.2f %.2f %.2f",
-                     static_cast<double>(a.why[0]),
-                     static_cast<double>(a.why[1]),
-                     static_cast<double>(a.why[2]),
-                     static_cast<double>(a.why[3]),
-                     static_cast<double>(a.why[4]),
-                     static_cast<double>(a.why[5]),
-                     static_cast<double>(a.why[6]),
-                     static_cast<double>(a.why[7]),
-                     static_cast<double>(a.why[8]),
-                     static_cast<double>(a.why[9]),
-                     static_cast<double>(a.why[10]));
-    for (int i = 0; haveWorld && i < 4; i++)
+    if (static_cast<size_t>(at) + 1 < sizeof(line))
     {
-        at += q_snprintf(line + at,
-                         sizeof(line) - static_cast<size_t>(at),
-                         "|%.3f %.3f %.3f",
-                         static_cast<double>(world[i].x),
-                         static_cast<double>(world[i].y),
-                         static_cast<double>(world[i].z));
+        append(q_snprintf(line + at,
+                          sizeof(line) - static_cast<size_t>(at),
+                          "|%.2f %.2f %.2f %.2f %.1f %g %g %.3f %.2f %.2f %.2f",
+                          static_cast<double>(a.why[0]),
+                          static_cast<double>(a.why[1]),
+                          static_cast<double>(a.why[2]),
+                          static_cast<double>(a.why[3]),
+                          static_cast<double>(a.why[4]),
+                          static_cast<double>(a.why[5]),
+                          static_cast<double>(a.why[6]),
+                          static_cast<double>(a.why[7]),
+                          static_cast<double>(a.why[8]),
+                          static_cast<double>(a.why[9]),
+                          static_cast<double>(a.why[10])));
+    }
+    for (int i = 0; haveWorld && i < 4 && static_cast<size_t>(at) + 1 < sizeof(line); i++)
+    {
+        append(q_snprintf(line + at,
+                          sizeof(line) - static_cast<size_t>(at),
+                          "|%.3f %.3f %.3f",
+                          static_cast<double>(world[i].x),
+                          static_cast<double>(world[i].y),
+                          static_cast<double>(world[i].z)));
     }
     Con_Printf("%s\n", line);
 }

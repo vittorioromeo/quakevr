@@ -1209,6 +1209,7 @@ za::Vector<Item> pageDebugTests()
                   "humanoid: its act and swing kind, when it began, its blade's hand and tip, the gap to you. "
                   "Misc/quakevr/meleeaudit/swings.py makes the timing table from them."),
         command("Stop Logging Armed Swings", "vr_meleeaudit_log 0;vr_meleeaudit_shots 0"),
+#ifndef QVR_NO_TESTS
         command("Scene: Armed Enemies Running at You", "vr_armjitter_old 0;vr_scenario armjitter_run")
             .help("A sword grunt, a knight and an axe grunt run at you from far off (you take no damage): watch their "
                   "hands and blades while they run (ROUND28 meleesmooth). Scene armjitter_kinds has a death knight, "
@@ -1249,6 +1250,7 @@ za::Vector<Item> pageDebugTests()
             .help("vr_armjitter_old 64: in a blow the hand and its blade turn back at the wrist's limit, as before "
                   "(the blade flicks up to 64 degrees in a frame; the drawn hand keeps up as now). Not kept: Running "
                   "Enemies: Arms as Shipped or a restart puts the new way back."),
+#endif
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "

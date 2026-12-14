@@ -9,6 +9,6 @@ cvar vr_agrunt_freeze 1
 cmd vr_rigstudio monster_vr_grunt 4
 cmd vr_rigstudio_panel posedata 1
 cmd vr_rigstudio_grip aim
-cmd vr_rigstudio_qol fargrip
+cmd vr_rigstudio_qol previewgrip 25.87 -1.55 -4 -20.4 65 -30.8
 cmd vr_rigstudio_qol problems 1
 hint Play with -flatscreenmode. The grunt aims a shotgun; his Aim pose is shown with the Left Grip Place your enforcer's Sprayer Run had (25.87 forward; shown only, nothing saved), so his off hand hangs off the gun. Problems lists the key as "off-hand offset far off ...: Reset" (not "hand out of reach"): press Reset there and the hand is back on the gun. Pose Studio Data marks such a value under its field ("Left Grip Place is far off") with its own Reset. Then drag the left hand's grip dot (Pose Keys tool, "left hand: grip offset") forward along the gun past where the arm reaches, several times: the hand stops at its reach, a line says so, and Left Grip Place stays at the hand instead of growing with every drag. Ctrl+Z undoes each step.

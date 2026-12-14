@@ -151,11 +151,17 @@ constexpr int errTags = 1024;
 // elbow, and the turn out of the torso and the wrist's limit made a unit or two of hand and weapon of it.
 constexpr int elbowRefine = 5;
 constexpr float armInBand = 0.5f; // the turn out of the torso: by its inner skin's vertices within this of the deepest (units)
+#ifndef QVR_NO_TESTS
 int oldWaysBits = 0; // seat-shared: agarms::setOldWays (the arms' motion test's before: every seat's humanoids alike)
+#else
+constexpr int oldWaysBits = 0;
+#endif
+
 // (meleesmooth) The wrist's turn out of the torso (vr_agarms_arm_clear) changes at most this fast (radians a second:
 // a twelve-unit reach's wrist 6 units a second). Its upper arm's skin crossing into the torso between two frames
 // took the hand, and its weapon, 0.7-1.1 units at once, and back as it left: the running knight's shaking hand.
 constexpr float clearRate = 0.5f;
+
 
 struct Side
 {
@@ -3152,28 +3158,39 @@ void solveCore(SolveJob& j)
                 }
             }
         }
-        for (int step = 0; step < 12 && !fast; step++)
+        // A studio trial must solve the same grip as the live uncached path.
+        const auto slideToReach = [&](rigpose::Rigid& grip)
         {
-            reach = reachAt(at);
-            if (reach <= lim.second * armLen || at.pos.x <= 3.f)
+            const float startX   = grip.pos.x;
+            float       distance = 0.f;
+            for (int step = 0; step < 12; step++)
             {
-                break;
+                distance = reachAt(grip);
+                if (distance <= lim.second * armLen || grip.pos.x <= 3.f)
+                {
+                    break;
+                }
+                grip.pos.x = za::max(3.f, grip.pos.x - 1.f);
             }
-            at.pos.x = za::max(3.f, at.pos.x - 1.f);
-        }
-        if (!fast && lim.stretchMost > 1.f && at.pos.x < atX && at.pos.x > 3.f && reach <= lim.second * armLen)
+            if (lim.stretchMost > 1.f && grip.pos.x < startX && grip.pos.x > 3.f && distance <= lim.second * armLen)
+            {
+                // (with the IK stretch: the slide found to a hundredth of a unit, not in whole units: as its stretch
+                // eases in or out the hand glides along the gun, never a unit's jump)
+                float lo = grip.pos.x, hi = za::min(startX, grip.pos.x + 1.f); // (lo reaches, hi doesn't)
+                for (int i = 0; i < 7; i++)
+                {
+                    rigpose::Rigid mid                              = grip;
+                    mid.pos.x                                       = (lo + hi) * 0.5f;
+                    (reachAt(mid) <= lim.second * armLen ? lo : hi) = mid.pos.x;
+                }
+                grip.pos.x = lo;
+                distance   = reachAt(grip);
+            }
+            return distance;
+        };
+        if (!fast)
         {
-            // (with the IK stretch: the slide found to a hundredth of a unit, not in whole units: as its stretch eases
-            // in or out the hand glides along the gun, never a unit's jump)
-            float lo = at.pos.x, hi = za::min(atX, at.pos.x + 1.f); // (lo reaches, hi doesn't)
-            for (int i = 0; i < 7; i++)
-            {
-                rigpose::Rigid mid                              = at;
-                mid.pos.x                                       = (lo + hi) * 0.5f;
-                (reachAt(mid) <= lim.second * armLen ? lo : hi) = mid.pos.x;
-            }
-            at.pos.x = lo;
-            reach    = reachAt(at);
+            reach = slideToReach(at);
         }
         slid              = atX - at.pos.x;
         const ArmOut tryL = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
@@ -3204,29 +3221,8 @@ void solveCore(SolveJob& j)
                     a.pos += t.trialOff[i].pos;
                     a.rot = glm::normalize(t.trialOff[i].rot * a.rot);
                 }
-                const float aX = a.pos.x;
-                float       r  = 0.f;
-                for (int step = 0; step < 12; step++)
-                {
-                    r = reachAt(a);
-                    if (r <= okMost || a.pos.x <= 3.f)
-                    {
-                        break;
-                    }
-                    a.pos.x = za::max(3.f, a.pos.x - 1.f);
-                }
-                if (lim.stretchMost > 1.f && a.pos.x < aX && a.pos.x > 3.f && r <= okMost)
-                {
-                    float lo = a.pos.x, hi = za::min(aX, a.pos.x + 1.f); // (as the grip's own slide: lo reaches)
-                    for (int k = 0; k < 7; k++)
-                    {
-                        rigpose::Rigid mid                 = a;
-                        mid.pos.x                          = (lo + hi) * 0.5f;
-                        (reachAt(mid) <= okMost ? lo : hi) = mid.pos.x;
-                    }
-                    a.pos.x = lo;
-                    r       = reachAt(a);
-                }
+                const float  aX   = a.pos.x;
+                const float  r    = slideToReach(a);
                 const ArmOut tr   = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
                 out.trialNth[i]   = t.trialNth[i];
                 out.trialSlid[i]  = za::max(0.f, aX - a.pos.x);
@@ -4458,6 +4454,7 @@ void qvr::agarms::hashMessage(const void* bytes, int n)
     state.msgN++;
 }
 
+#ifndef QVR_NO_TESTS
 void qvr::agarms::setOldWays(int bits)
 {
     oldWaysBits = bits;
@@ -4467,6 +4464,7 @@ int qvr::agarms::oldWays()
 {
     return oldWaysBits;
 }
+#endif
 
 void qvr::agarms::resetModels()
 {

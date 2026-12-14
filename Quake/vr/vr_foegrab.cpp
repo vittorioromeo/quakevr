@@ -1964,17 +1964,17 @@ void carryStep(int c)
             {
                 // (Standing: its stance follows the hands; fallen, a knockdown held as any, struggling. Its footing by its
                 // Balance, not its Weight: its pin times its mass would cancel the give over it, a knight led as far as a grunt.)
-                const float give = za::max(vr_foegrab_raggrab_give.value, 0.f) / limbGroupOf(m).weight;
-                const float pin = za::clamp(vr_foegrab_raggrab_pin.value * (0.5f + limbGroupOf(m).balance), 0.05f, 1.f);
+                const LimbGroup lg   = limbGroupOf(m);
+                const float     give = za::max(vr_foegrab_raggrab_give.value, 0.f) / lg.weight;
+                const float     pin  = za::clamp(vr_foegrab_raggrab_pin.value * (0.5f + lg.balance), 0.05f, 1.f);
                 // (A leg's yank by its weight as it is now (foelimbs s3): a grunt's leg goes with the hand's 25 cm, a
                 // healthy ogre's needs 65, a mini boss's more than the hold stretches before it slips.)
-                const float yank = za::max(vr_foegrab_raggrab_yank.value, 0.05f) *
-                                   za::clamp(limbGroupOf(m).weight, 0.6f, 6.f);
+                const float yank = za::max(vr_foegrab_raggrab_yank.value, 0.05f) * za::clamp(lg.weight, 0.6f, 6.f);
                 // (foeshove s0: a heavy group stands firm against the hand: past vr_foegrab_raggrab_firm of Limb Grab
                 // Weight as it is now (a death knight's: lighter ones as before) its pin stiffens by the gain times the
                 // excess squared: a healthy mini boss's 11 times, led a hand's width where a grunt comes along; hurt
                 // and in pain its weight is a grunt's, and so is its footing.)
-                const float over = za::max(limbGroupOf(m).weight - za::max(vr_foegrab_raggrab_firm.value, 0.f), 0.f);
+                const float over = za::max(lg.weight - za::max(vr_foegrab_raggrab_firm.value, 0.f), 0.f);
                 const float firm = 1.f + za::max(vr_foegrab_raggrab_firm_gain.value, 0.f) * over * over;
                 // (foeshove2: standing still when its time is up, it shoves you off: shoveOffCheck; down, it stays
                 // held as any knockdown.)
@@ -1984,7 +1984,7 @@ void carryStep(int c)
                 // times its kind's footing as it is now: its Weight times 0.4 + its Balance, as its lean's rule (a
                 // grunt's 1, an enforcer's 1.2, a mummy's 1.4, a knight's 1.9, a death knight's 2.9, an ogre's 3.5, a
                 // mini boss's 4.8; hurt and in pain: less).)
-                const float           footing = limbGroupOf(m).weight * (0.4f + limbGroupOf(m).balance);
+                const float           footing = lg.weight * (0.4f + lg.balance);
                 const box3d::LimbHold hold{.give      = give,
                                            .pin       = pin,
                                            .yank      = yank,

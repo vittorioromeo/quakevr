@@ -11723,3 +11723,27 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Mock VR with raggrab_test.py liftgun dog fight passed 8/8. The leg hold ended in a successful yank, the arm lift produced two held shots, and front leg, rear leg, chest and head grabs each led to a fall and get-up. Try vr_scenario ragclear and vr_scenario ragdog.
 - The nine-case armed regression batch matched 637f5cd043 at 102 passes and two failures. Test 248 missed the AD crossbow first-shot limit and 264 missed the moving crossbow knight target on both builds.
 - The arm lift also passed a closed-fist disarm at 6.2 m/s. Restoring projectile shielding for comparison showed the enforcer taking its own nails twice. With that fixed, the enforcer in the slight hand motion check can lose balance after firing (3.92 s in, 36 degrees of lean). Player position stayed at (-300 0 24) to the nearest unit in six samples with and without fire. The test now isolates hand wobble from shooting with held fire disabled. The armed knight's grip can still slip in that test, as it did on 637f5cd043.
+
+## neon14 — verification of the next review (2026-12-14)
+
+The range 3c7e9b8a97..b207305297 contains 359 commits and 477 changed files. Part 1 has 23 numbered entries despite the heading saying 25. The 27 local files matched the imported patch (40f3b2b612). Source review found the described edits, with a specific exception in #20. The released pit changed one CPU record but refreshPits still sent the whole buffer. It now sends the affected range with gfx::update. A full grid rebuild clears that range.
+
+### Follow-ups
+
+1. **Mantling.** The trace count depends on the mesh, weapon and active hands. Skin only every third vertex and select up to 18 support points from the posed hand by height, ledge depth and the underside of the palm. A 16-cell XY grid failed the empty-fist depth test and was discarded. Use carved-map point contents instead of the tiny vertical trace. The original brush filter rejects start-solid brush hits. The full vertical and back-out sweeps still check movers. No hardware frame-time claim.
+2. **Tanks.** Each seat owns its tank, flight, remembered pickups, hose simulation and render batches, pilot flames, collision measurements and timing. adtank_seats_test.sh joins a pad, gives different variants by seat and checks both twice.
+3. **Comparisons.** Hide legacy arm, swing, cost, climb and copy-measure comparisons in QVR_NO_TESTS builds. Retain the old paths as controls in test builds.
+4. **Floods.** The worker receives a snapshot of the diagnostic flag. For a manual light or mesh check, run vr_geomodwater_test diagnostics 1 before loading the map. geomodwater_test.sh does this automatically. Use vr_geomod_water cost on before the first carve, cost to report, cost off to stop. Legacy cost clear starts a fresh recording.
+5. **Swing poses.** Both dry evaluations share one snapshot and restore after each. Caching by entity and interval across ticks risks stale aim, props, poses and Studio edits. Keep the two endpoint solves until those inputs can be reliably versioned.
+6. **Off hand.** Studio trials use the live slide solver, relative hotspot rotation and second-grip transform. The cached live fast path stays separate.
+7. **Far grip.** The old command was used by rigstudio_offhand_far. Move the six example values into the scene and expose a general previewgrip command. The scene loaded with zero placement errors.
+8. **Copy Pose.** Lock source, targets, bulk selection and options through preview until Apply or Discard.
+9. **Studio tests.** Extract the copy, grid, quality-of-life and strike harnesses to four test includes. They use translation-unit-private state. Separate compilation would require exposing those internals.
+10. **Review archive.** Confirmed 62 additions, 37.2 MiB growth and 204.5 MiB total tracked content at the reviewed head. Parked the stray big_tmp.png outside Git. Existing evidence and history remain intact.
+11. **Other findings.** Centralize the AD pellet multiplier, clear reused door-piece IDs, identify rubble correctly and dispatch relief workers before WPF startup. Zancle ThreadPool.hpp explicitly aborts on enqueue allocation failure and drains accepted tasks on shutdown. No recoverable task rejection exists for a pending-count guard to handle.
+
+### Checks
+
+- Development build, both release checks, checklist 517/517, installer 69/69. The built installer CPU worker returned normal, height, ready over its pipe and exited cleanly.
+- Mock mantle 101/101, with two missing personal replay files skipped. Drill 61/61, swing path 3/3, arm jitter 4/4, Copy Pose 24/24 and Studio QoL 27/27. Tank seats 1/1, split21 6/6, burn seats 6/6, sound loops 2/2 and burn marks 4/4. The burn-mark runner now reads the active lane and stops on its actual completion line.
+- Water 21/21 on rerun after one parallel timing miss (1.201 ms vs 0.5 ms). Door debris 46/48 twice and 46/48 on b207305297. Touch failed throughout. The other failure varied between walking, retention after release and AD blocking. See BACKLOG section 14. No thresholds changed.

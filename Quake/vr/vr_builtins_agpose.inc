@@ -421,10 +421,14 @@ void agMakeVectors(AgV a) // makevectors
     }
     return {pitch, yaw, 0.f};
 }
+bool agSwingIsDry();
 void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 {
     agStore(e->v.origin, o);
-    SV_LinkEdict(e, false);
+    if (!agSwingIsDry())
+    {
+        SV_LinkEdict(e, false);
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2714,19 +2718,44 @@ struct AgSwingMem // an armed humanoid's weapon as last sent, and where its act 
 };
 struct AgSwingRun
 {
-    bool               dry{false}; // a dry run: the send keeps the weapon here and writes nothing
-    bool               got{false};
-    float              dryAt{0.f}; // the dry run's time into the act
-    agpose::SwingPose  shot;
-    bool               have{false}; // this pose: between two keys' poses
-    int                ent{0};
-    agpose::SwingPose  a, b;         // the two keys' poses (the share is read between them)
-    agpose::SwingPose  from;         // where the way starts (a, or the weapon as the act began)
-    bool               first{false}; // (the act's first stretch: from its start to its first key)
-    za::Vector<za::U8> keep[3];
-    AgSwingMem         mem[64];
+    bool                   dry{false}; // a dry run: the send keeps the weapon here and writes nothing
+    bool                   got{false};
+    float                  dryAt{0.f}; // the dry run's time into the act
+    agpose::SwingPose      shot;
+    bool                   have{false}; // this pose: between two keys' poses
+    int                    ent{0};
+    agpose::SwingPose      a, b;         // the two keys' poses (the share is read between them)
+    agpose::SwingPose      from;         // where the way starts (a, or the weapon as the act began)
+    bool                   first{false}; // (the act's first stretch: from its start to its first key)
+    za::Vector<za::U8>     keep[3];
+    const qmodel_t*        world{nullptr};
+    double                 lastTime{0.0};
+    za::Vector<AgSwingMem> mem;
 };
 AgSwingRun agSwingRun; // seat-shared: the server's pose (its VM: the main thread)
+
+bool agSwingIsDry()
+{
+    return agSwingRun.dry;
+}
+
+AgSwingMem& agSwingMemFor(int ent)
+{
+    AgSwingRun& r   = agSwingRun;
+    const float now = agTime();
+    if (r.world != sv.worldmodel || static_cast<double>(now) < r.lastTime - 0.5)
+    {
+        r.mem.clear();
+        r.world = sv.worldmodel;
+    }
+    r.lastTime     = static_cast<double>(now);
+    const auto idx = static_cast<za::SizeT>(ent > 0 ? ent : 0);
+    if (r.mem.size() <= idx)
+    {
+        r.mem.resize(idx + 1, AgSwingMem{});
+    }
+    return r.mem[idx];
+}
 
 // A new act starts from the weapon as it was last sent (ROUND28 "swings3"): the act's own start (its stance as the
 // act poses it) stands up to 100 degrees from the weapon a chained swing left, and was taken in one frame.
@@ -2743,7 +2772,7 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
     return s;
 }
 
-[[nodiscard]] bool agSwingDryAt(edict_t* g, edict_t* p, float s, agpose::SwingPose& out)
+[[nodiscard]] bool agSwingDryAt(edict_t* g, edict_t* p, float s, agpose::SwingPose& out, float end = 0.f, agpose::SwingPose* second = nullptr)
 {
     AgSwingRun&  r       = agSwingRun;
     edict_t*     pL      = AFE(g, vr_ag_prop2);
@@ -2757,27 +2786,36 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
             memcpy(r.keep[i].data(), &ents[i]->v, size);
         }
     }
-    AF(g, vr_ag_act_at)   = agTime() - s;
-    AF(g, vr_ag_act_hit)  = 2.f; // (no blow, no cut)
-    AF(g, vr_ag_act_hitl) = 1.f;
-    AF(g, vr_agk_live)    = 0.f; // (the Rig Studio's live report: the real pose's alone)
-    r.dry                 = true;
-    r.dryAt               = s;
-    r.got                 = false;
-    if (!agPose(g, p))
+    // Both endpoints start from exactly the same live state. Take one snapshot
+    // per pair, restoring it after each evaluation. Aim and pose keys can change
+    // between ticks even when the interval does not.
+    const auto evaluate = [&](float at, agpose::SwingPose& result)
     {
-        agCallGE(agp.fn_VR_AGP_PoseQC, g, p);
-    }
-    r.dry = false;
-    for (int i = 0; i < 3; i++)
-    {
-        if (ents[i])
+        AF(g, vr_ag_act_at)         = agTime() - at;
+        AF(g, vr_ag_act_hit)        = 2.f; // (no blow, no cut)
+        AF(g, vr_ag_act_hitl)       = 1.f;
+        AF(g, vr_agk_live)          = 0.f; // (the Rig Studio's live report: the real pose's alone)
+        const AgGripFrame savedGrip = agGripFrame;
+        r.dry                       = true;
+        r.dryAt                     = at;
+        r.got                       = false;
+        if (!agPose(g, p))
         {
-            memcpy(&ents[i]->v, r.keep[i].data(), size);
+            agCallGE(agp.fn_VR_AGP_PoseQC, g, p);
         }
-    }
-    out = r.shot;
-    return r.got;
+        r.dry       = false;
+        agGripFrame = savedGrip;
+        for (int i = 0; i < 3; i++)
+        {
+            if (ents[i])
+            {
+                memcpy(&ents[i]->v, r.keep[i].data(), size);
+            }
+        }
+        result = r.shot;
+        return r.got;
+    };
+    return evaluate(s, out) && (!second || evaluate(end, *second));
 }
 
 bool agSwingDryTime(float& s)
@@ -2795,8 +2833,13 @@ void agSwingDiff(const agpose::SwingPose& from, const agpose::SwingPose& to, flo
 {
     const auto frame = [](const agpose::SwingPose& s)
     {
-        const glm::vec3 f = glm::normalize(s.fw);
-        const glm::vec3 u = glm::normalize(s.up - f * glm::dot(s.up, f));
+        const float     fl = glm::length(s.fw);
+        const glm::vec3 f  = fl > 1e-5f ? s.fw / fl : glm::vec3{1.f, 0.f, 0.f};
+        const glm::vec3 up = s.up - f * glm::dot(s.up, f);
+        const float     ul = glm::length(up);
+        const glm::vec3 u = ul > 1e-5f ? up / ul
+                                       : (za::fabs(f.z) < 0.9f ? glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, f))
+                                                               : glm::normalize(glm::cross(glm::vec3{1.f, 0.f, 0.f}, f)));
         return glm::mat3{f, glm::cross(u, f), u};
     };
     glm::quat q = glm::quat_cast(frame(to) * glm::transpose(frame(from)));
@@ -2956,7 +2999,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
         return;
     }
     const int   ent   = NUM_FOR_EDICT(g);
-    AgSwingMem& m     = r.mem[ent & 63];
+    AgSwingMem& m     = agSwingMemFor(ent);
     const float actAt = AF(g, vr_ag_act_at);
     const float now   = agTime();
     float       s     = now - actAt;
@@ -3019,7 +3062,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     {
         return;
     }
-    if (!agSwingDryAt(g, p, ta, r.a) || !agSwingDryAt(g, p, tb, r.b))
+    if (!agSwingDryAt(g, p, ta, r.a, tb, &r.b))
     {
         return;
     }
@@ -3053,7 +3096,7 @@ bool agSwingSend(edict_t* g, edict_t* p)
     }
     const int         ent = NUM_FOR_EDICT(g);
     agpose::SwingPose now = agSwingNow(g, p);
-    AgSwingMem&       m   = r.mem[ent & 63];
+    AgSwingMem&       m   = agSwingMemFor(ent);
     if (m.ent != ent)
     {
         m     = AgSwingMem{};
@@ -3210,8 +3253,13 @@ void PF_agpose()
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
+#ifndef QVR_NO_TESTS
     const bool   timed = agpose::swingCost().left > 0 && agpBound() && !agSwingRun.dry; // (vr_swingpath_cost)
     const double t0    = timed ? Sys_DoubleTime() : 0.;
+#else
+    constexpr bool   timed = false;
+    constexpr double t0    = 0.;
+#endif
     if (agpBound() && !agSwingRun.dry)
     {
         agSwingPrepare(g, p); // (a swing between two keys: their poses, for the weapon's straight way: agSwingSend)

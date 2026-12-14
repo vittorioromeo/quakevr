@@ -74,8 +74,17 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
     TimeSpan? loadTimeout = null) : IDisposable
 {
     private Process? worker;
+    private readonly object reportLock = new();
     public string Device { get; private set; } = "CPU";
     private readonly TimeSpan timeout = loadTimeout ?? TimeSpan.FromSeconds(60);
+
+    private void Report(string line, bool warning)
+    {
+        lock (reportLock)
+        {
+            report(line, warning);
+        }
+    }
 
     public void Start(bool forceCpu)
     {
@@ -94,7 +103,7 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
     {
         Stop();
         ct.ThrowIfCancellationRequested();
-        report($"DirectML failed ({error.Message}). Retrying on CPU.", true);
+        Report($"DirectML failed ({error.Message}). Retrying on CPU.", true);
         Device = "CPU";
         Load();
     }
@@ -115,7 +124,7 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
         }
         info.ArgumentList.Add(ReliefWorker.Switch);
         info.ArgumentList.Add(Device);
-        report($"Starting {Device} worker ({timeout.TotalSeconds:0.#} s initialization limit)", false);
+        Report($"Starting {Device} worker ({timeout.TotalSeconds:0.#} s initialization limit)", false);
         try
         {
             worker = Process.Start(info) ?? throw new ReliefWorkerException("Cannot start relief worker");
@@ -137,10 +146,10 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
                 {
                     throw new ReliefWorkerException(status);
                 }
-                report($"Loading {Device} {status} model ({clock.Elapsed.TotalSeconds:0.0} s elapsed)", false);
+                Report($"Loading {Device} {status} model ({clock.Elapsed.TotalSeconds:0.0} s elapsed)", false);
             }
         });
-        report($"{Device} models ready in {clock.Elapsed.TotalSeconds:0.0} s", false);
+        Report($"{Device} models ready in {clock.Elapsed.TotalSeconds:0.0} s", false);
     }
 
     public (float[], float[]) Predict(byte[] rgb, int width, int height)
@@ -198,21 +207,24 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
         }
         catch (IOException ex)
         {
+            Stop();
             throw new ReliefWorkerException($"{Device} worker disconnected: {ex.Message}", ex);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            Stop();
+            _ = task.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            Stop(task);
             throw;
         }
         catch (TimeoutException ex)
         {
-            Stop();
+            _ = task.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            Stop(task);
             throw new ReliefWorkerException($"{Device} timed out after {limit.TotalSeconds:0.#} s", ex);
         }
     }
 
-    private void Stop()
+    private void Stop(Task? pending = null)
     {
         if (worker is not { } child)
         {
@@ -232,31 +244,45 @@ internal sealed class ReliefSession(Action<string, bool> report, CancellationTok
             catch (InvalidOperationException) { } // Exited concurrently.
             catch (Win32Exception e)
             {
-                if (!child.HasExited)
+                bool exited = false;
+                try { exited = child.HasExited; }
+                catch (Exception) { }
+                if (!exited)
                 {
-                    report($"Could not stop {Device} worker: {e.Message}", true);
+                    Report($"Could not stop {Device} worker: {e.Message}", true);
                 }
             }
             finally
             {
-                child.StandardOutput.Dispose();
-                child.StandardInput.Dispose();
+                if (pending is not null)
+                {
+                    try { pending.Wait(500); }
+                    catch (Exception) { }
+                }
+                try { child.StandardOutput.Dispose(); } catch (Exception) { }
+                try { child.StandardInput.Dispose(); } catch (Exception) { }
             }
         }
     }
 
     public void Dispose()
     {
-        if (worker is { } child && !ct.IsCancellationRequested)
+        try
         {
-            // An idle worker exits on EOF, disposing both sessions. Never wait indefinitely for a driver.
-            try
+            if (worker is { } child && !ct.IsCancellationRequested)
             {
-                child.StandardInput.Close();
-                child.WaitForExit(500);
+                // An idle worker exits on EOF, disposing both sessions. Never wait indefinitely for a driver.
+                try
+                {
+                    child.StandardInput.Close();
+                    child.WaitForExit(500);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidOperationException or ObjectDisposedException or Win32Exception) { }
             }
-            catch (IOException) { }
         }
-        Stop();
+        finally
+        {
+            Stop();
+        }
     }
 }

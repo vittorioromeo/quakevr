@@ -216,9 +216,10 @@ int                 dropCount   = 0;  // the blood drops among them
     return d.cell >= firstCell[BloodDrop] && d.cell < firstCell[BloodDrop] + cellCount[BloodDrop];
 }
 
-bool      worldDirty = true;  // decals came or went since the world's shader had them (VR_DecalsFrame)
-bool      pitsDirty  = false; // seat-shared: a drill's pit grew or turned since (its record alone sent again)
-long long pitsLaid   = 0;     // seat-shared: the drills' pits laid since start-up
+bool      worldDirty = true;        // decals came or went since the world's shader had them (VR_DecalsFrame)
+bool      pitsDirty  = false;       // seat-shared: a drill's pit grew or turned since (its record alone sent again)
+za::SizeT pitFirst = 0, pitEnd = 0; // seat-shared: dirty record range, end exclusive
+long long pitsLaid = 0;             // seat-shared: the drills' pits laid since start-up
 
 void popOldest()
 {
@@ -1798,6 +1799,8 @@ bool drillPit(const int        key,
     return true;
 }
 
+void syncWorldDecal(za::SizeT k);
+
 void drillPitEnd(const int key, const bool gone)
 {
     for (za::SizeT k = decals.size(); k-- > 0;)
@@ -1823,7 +1826,7 @@ void drillPitEnd(const int key, const bool gone)
         d.pit      = 0;
         d.pitScale = d.pitDeep = 1.f;
         d.pitSpin              = 0.f;
-        pitsDirty              = true;
+        syncWorldDecal(k);
         return;
     }
 }
@@ -2528,6 +2531,22 @@ void pitRecord(const Decal& d, WorldDecal& w)
     w.carve.y = d.carve.y * d.pitScale;
 }
 
+void dirtyPit(za::SizeT k)
+{
+    pitFirst = pitEnd ? za::min(pitFirst, k) : k;
+    pitEnd   = za::max(pitEnd, k + 1);
+}
+
+void syncWorldDecal(za::SizeT k)
+{
+    if (worldDecals.size() == decals.size() && k < worldDecals.size())
+    {
+        worldDecals[k] = worldRecord(decals[k]);
+        dirtyPit(k);
+        pitsDirty = true;
+    }
+}
+
 // The held pits' records made again and sent, the grid as it is (VR_DecalsFrame: a pit grew or turned).
 void refreshPits()
 {
@@ -2542,9 +2561,17 @@ void refreshPits()
         {
             worldDecals[k] = worldRecord(decals[k]);
             pitRecord(decals[k], worldDecals[k]);
+            dirtyPit(k);
         }
     }
-    gfx::upload(worldDecalBuffer, worldDecals.data(), worldDecals.size() * sizeof(WorldDecal));
+    if (pitEnd && pitEnd <= worldDecals.size())
+    {
+        gfx::update(worldDecalBuffer,
+                    &worldDecals[pitFirst],
+                    pitFirst * sizeof(WorldDecal),
+                    (pitEnd - pitFirst) * sizeof(WorldDecal));
+    }
+    pitEnd = 0;
 }
 
 void buildWorld()
@@ -3433,6 +3460,8 @@ void clear()
     entityDecals.clear();
     dropCount  = 0;
     worldDirty = true;
+    pitsDirty  = false;
+    pitEnd     = 0;
     gibs.clear();
     holes.clear();
     gore::clear();
@@ -3795,6 +3824,7 @@ extern "C" void VR_DecalsFrame(float clock[4])
     {
         worldDirty = false;
         pitsDirty  = false;
+        pitEnd     = 0;
         buildWorld();
     }
     else if (pitsDirty && firstView)

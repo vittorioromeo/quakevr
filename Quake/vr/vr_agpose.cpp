@@ -3875,9 +3875,11 @@ ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s)
 
 namespace
 {
-bool      swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
-SwingFit  swingFitAsked;       // seat-shared: the Rig Studio's one window asks, the server's pose answers
-SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
+#ifndef QVR_NO_TESTS
+bool swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
+#endif
+SwingFit  swingFitAsked;  // seat-shared: the Rig Studio's one window asks, the server's pose answers
+SwingCost swingCostMeter; // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
 
 // `v` turned about the unit axis `n` by `angle` (radians).
 [[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& n, float angle)
@@ -3886,14 +3888,35 @@ SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_c
     return v * c + glm::cross(n, v) * s + n * (glm::dot(n, v) * (1.f - c));
 }
 
-// The plane two directions turn in: its unit normal and the angle between them. False: they do not turn (under a
-// degree), or point opposite ways (no one shortest way).
-[[nodiscard]] bool swingPlane(const glm::vec3& fa, const glm::vec3& fb, glm::vec3& n, float& angle)
+[[nodiscard]] glm::vec3 safeNorm(const glm::vec3& v, const glm::vec3& fallback)
+{
+    const float len = glm::length(v);
+    return len > 1e-5f ? v / len : fallback;
+}
+
+// The plane two directions turn in: its unit normal and the angle between them. False only when they point nearly
+// the same way (under a degree); anti-parallel directions get a deterministic orthogonal axis and pi.
+[[nodiscard]] bool swingPlane(const glm::vec3& fa, const glm::vec3& fb, const glm::vec3& hintUp, glm::vec3& n, float& angle)
 {
     const glm::vec3 x = glm::cross(fa, fb);
     const float     s = glm::length(x), c = glm::dot(fa, fb);
     if (s < 0.0175f)
     {
+        if (c < 0.f)
+        {
+            const glm::vec3 perp = hintUp - fa * glm::dot(hintUp, fa);
+            if (glm::dot(perp, perp) > 1e-6f)
+            {
+                n = safeNorm(perp, {0.f, 0.f, 1.f});
+            }
+            else
+            {
+                const glm::vec3 axis = za::fabs(fa.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+                n                    = safeNorm(glm::cross(fa, axis), {0.f, 0.f, 1.f});
+            }
+            angle = 3.14159265f;
+            return true;
+        }
         n     = glm::vec3{0.f, 0.f, 1.f};
         angle = 0.f;
         return false;
@@ -3904,11 +3927,12 @@ SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_c
 }
 } // namespace
 
+#ifndef QVR_NO_TESTS
 bool swingOld()
 {
     return swingOldWay;
 }
-
+#endif
 SwingFit& swingFit()
 {
     return swingFitAsked;
@@ -3919,26 +3943,28 @@ SwingCost& swingCost()
     return swingCostMeter;
 }
 
+#ifndef QVR_NO_TESTS
 void setSwingOld(bool old)
 {
     swingOldWay = old;
 }
-
+#endif
 SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share)
 {
     const float     u  = za::clamp(share, 0.f, 1.f);
-    const glm::vec3 fa = glm::normalize(a.fw), fb = glm::normalize(b.fw);
+    const glm::vec3 fa = safeNorm(a.fw, {1.f, 0.f, 0.f}), fb = safeNorm(b.fw, fa);
     glm::vec3       n{0.f, 0.f, 1.f};
     float           angle = 0.f;
-    const bool      turns = swingPlane(fa, fb, n, angle);
+    const bool      turns = swingPlane(fa, fb, a.up, n, angle);
     SwingPose       out;
-    out.fw = turns ? turned(fa, n, angle * u) : glm::normalize(fa + (fb - fa) * u);
+    out.fw = turns ? turned(fa, n, angle * u) : safeNorm(fa + (fb - fa) * u, fa);
     // (the edge carried by the turn, then rolled about the direction by its share of what is left to b's edge)
-    const glm::vec3 ua   = glm::normalize(a.up - fa * glm::dot(a.up, fa));
-    const glm::vec3 ub   = glm::normalize(b.up - fb * glm::dot(b.up, fb));
-    const glm::vec3 uaAt = turns ? turned(ua, n, angle) : glm::normalize(ua - fb * glm::dot(ua, fb));
+    const glm::vec3 upFallback = za::fabs(fa.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 ua = safeNorm(a.up - fa * glm::dot(a.up, fa), safeNorm(glm::cross(upFallback, fa), {0.f, 0.f, 1.f}));
+    const glm::vec3 ub   = safeNorm(b.up - fb * glm::dot(b.up, fb), ua);
+    const glm::vec3 uaAt = turns ? turned(ua, n, angle) : safeNorm(ua - fb * glm::dot(ua, fb), ub);
     const float     roll = za::atan2(glm::dot(glm::cross(uaAt, ub), fb), glm::dot(uaAt, ub));
-    const glm::vec3 uu   = turns ? turned(ua, n, angle * u) : glm::normalize(ua - out.fw * glm::dot(ua, out.fw));
+    const glm::vec3 uu   = turns ? turned(ua, n, angle * u) : safeNorm(ua - out.fw * glm::dot(ua, out.fw), ua);
     out.up               = turned(uu, out.fw, roll * u);
     // (the hand: the same turn about the same axis, as a rigid weapon's; across the plane evenly)
     const glm::vec3 h      = b.pos - a.pos;
@@ -3958,10 +3984,10 @@ SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share)
 
 float swingShare(const SwingPose& a, const SwingPose& b, const SwingPose& now, float reach)
 {
-    const glm::vec3 fa = glm::normalize(a.fw), fb = glm::normalize(b.fw), fn = glm::normalize(now.fw);
+    const glm::vec3 fa = safeNorm(a.fw, {1.f, 0.f, 0.f}), fb = safeNorm(b.fw, fa), fn = safeNorm(now.fw, fa);
     glm::vec3       n{0.f, 0.f, 1.f};
     float           angle  = 0.f;
-    const bool      turns  = swingPlane(fa, fb, n, angle);
+    const bool      turns  = swingPlane(fa, fb, a.up, n, angle);
     float           byTurn = 0.f, turnW = 0.f;
     if (turns)
     {

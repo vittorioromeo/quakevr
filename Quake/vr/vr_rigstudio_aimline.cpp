@@ -1383,7 +1383,8 @@ void gripCheck(const char* what, bool ok, const char* text)
     const int prop = st.note.prop;
     glm::vec3 at;
     int       type = 0;
-    if (!gripNoted() || prop <= 0 || !view::secondGripAt(cl_entities[prop].model, nth, at, type, nullptr))
+    if (!gripNoted() || !cl_entities || prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model ||
+        !view::secondGripAt(cl_entities[prop].model, nth, at, type, nullptr))
     {
         return -1.f;
     }

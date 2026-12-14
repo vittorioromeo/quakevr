@@ -46,6 +46,7 @@
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
+#include "vr_seat.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -110,14 +111,10 @@ struct Hose
     int            sides{0};
     int            builtFrame{-1};
 };
-Hose carried[carriedCount];
-Hose worldHoses[worldHoseMax];
 // The hose cut's stubs (setupStubs): a cut gun's and tank's short free end of the hose.
 constexpr int   stubNodes  = 6;
 constexpr int   stubMax    = 8;
 constexpr float stubLength = 0.15f; // metres (some 3-4 of the world hose's links)
-Hose            stubs[stubMax];
-int             stubsDrawn = 0; // (vr_adgun_hose_info)
 
 // The one tank on the back (Vittorio, 2026-10-23: several fuelled guns carried, in the hands or the holsters, share
 // one, the last held one's; every gun's hose runs to it), while any is carried.
@@ -129,9 +126,6 @@ struct BackTank
     glm::vec3   axis{0.f, 0.f, 1.f}; // its up (upright; another way while it flies there: Flight)
     const char* modelName{nullptr};
 };
-BackTank back;
-int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
-int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
 
 // The pickup's flight (Vittorio, 2026-10-23, vrfiringrange_2026-10-23_21-24-32: the tank shouldn't teleport to the
 // back): a gun taken into a hand whose tank lay about (or was on an armed monster's back), the tank flies from where it
@@ -146,7 +140,6 @@ struct SeenTank
     double    seen{-1.0}; // vr_gametime last drawn (-1: none)
 };
 constexpr int seenMax = 16;
-SeenTank      seenTanks[seenMax];
 struct Flight
 {
     bool on{false};
@@ -158,7 +151,6 @@ struct Flight
     int       flights{0};                     // flights flown (vr_adgun_hose_info)
     float     firstGap{0.f}; // its first frame: how far from where the tank lay (units: 0 when seamless)
 };
-Flight flight;
 
 // The armed monsters' back tanks (QC vr_adtankworn.qc; a listen server's), found each frame (relinkWorn): the tank, its
 // gun as held, its wearer (edict numbers).
@@ -171,7 +163,6 @@ Worn          worn[wornMax];
 int           wornCount = 0;
 
 // The body's frame this frame (forward, right; up the world's).
-glm::vec3 bodyFwd{1.f, 0.f, 0.f}, bodyRight{0.f, -1.f, 0.f};
 
 // The pyro's pilot light (Vittorio, 2026-10-18: a small subtle continuous stream, not a modelled flame): each hand's
 // particles owed (fractions carried over frames), the game time it last ran, and the count made (vr_adgun_hose_info).
@@ -181,26 +172,70 @@ struct Pilot
     double time{-1.0};
     int    made{0};
 };
-Pilot pilots[2];
+// The drawn body's arms as capsules (Vittorio, 2026-10-18: the hose went through the arms), from the body as last posed
+// (avatar::skeleton; sized as vr_selfcollide.cpp's: the upper arm, the forearm's thick half and its bracer), the hose's
+// radius added. Each hose segment is kept out of them as the torso keeps its points out (vr_adgun_hose_arms), and how
+// deep the hose lies in them is measured either way (vr_adgun_hose_info).
+struct ArmCapsule
+{
+    glm::vec3 a{0.f}, b{0.f};
+    float     r{0.f};
+};
+constexpr int armCapsuleCount = 6;
+
+// Each hose's depth in the arms after its step (units), its segments in them, the steps measured.
+struct ArmMetric
+{
+    float  worst{0.f}; // this step's deepest segment
+    int    inside{0};  // ... its segments in an arm
+    float  peak{0.f};  // the deepest since vr_adgun_hose_info last printed
+    double sum{0.0};   // ... the steps' worst, summed (the mean)
+    int    steps{0};
+};
+
+// Simulation history and render batches must survive a different seat being drawn.
+struct TankState
+{
+    ArmCapsule armCaps[armCapsuleCount];
+    int        armCapCount = 0;
+    ArmMetric  armMetrics[2];
+    Hose       carried[carriedCount];
+    Hose       worldHoses[worldHoseMax];
+    Hose       stubs[stubMax];
+    int        stubsDrawn = 0; // (vr_adgun_hose_info)
+    BackTank   back;
+    int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
+    int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
+    SeenTank  seenTanks[seenMax];
+    Flight    flight;
+    glm::vec3 bodyFwd{1.f, 0.f, 0.f}, bodyRight{0.f, -1.f, 0.f};
+    Pilot     pilots[2];
+    unsigned  pilotSeed  = 0x9E3779B9u;
+    double    setupCost  = 0.0;
+    double    buildCost  = 0.0; // the rings' (hose, tank, their mirror image's), built once a frame for both eyes
+    int       setupHoses = 0;
+};
+
+TankState& tankState()
+{
+    return seat::part<TankState>(seat::current(), seat::Part::AdTank);
+}
+
 constexpr float pilotRate = 34.f; // particles a second: about 3 in 4 small yellow tongues, the rest blue at the tip; a spark
 
 // Visual randomness (no sequence that matters): 0..1.
-constexpr float     pilotHeight = 3.f;  // units: its flames' height (vr_flamewobble.cpp's reach round them)
-constexpr float     pilotStir   = 40.f; // units/s its flames drift a unit of a stirring hand's lean
-unsigned            pilotSeed   = 0x9E3779B9u;
-[[nodiscard]] float pilotRandom()
-{
-    return vrand::lcg01(pilotSeed);
-}
-
+constexpr float pilotHeight = 3.f;  // units: its flames' height (vr_flamewobble.cpp's reach round them)
+constexpr float pilotStir   = 40.f; // units/s its flames drift a unit of a stirring hand's lean
 // `ve` (the pyro's gun, held in hand `i`) burning its pilot light this frame: small flames off its pilot pipe's tip,
 // drifting forward and up, now and then a spark. None while paused or under water, nor with its fuel gone (Vittorio,
 // 2026-10-18: the empty gun's tell; its clip is its fuel).
 void pilotFlames(int i, const view::ViewEntity* ve)
 {
-    Pilot&    p = pilots[i];
-    glm::vec3 tipModel;
-    const int fuel = cl.stats[i == HAND_MAIN ? protocol::STAT_QVR_WEAPONCLIP : protocol::STAT_QVR_WEAPONCLIP2];
+    auto&      localTank   = tankState();
+    const auto pilotRandom = [&]() { return vrand::lcg01(localTank.pilotSeed); };
+    Pilot&     p           = localTank.pilots[i];
+    glm::vec3  tipModel;
+    const int  fuel = cl.stats[i == HAND_MAIN ? protocol::STAT_QVR_WEAPONCLIP : protocol::STAT_QVR_WEAPONCLIP2];
     if (!ve || !ve->ent.model || !adguns::pilotLight(adguns::variantOf(ve->ent.model->name), tipModel) ||
         !cl.worldmodel || fuel <= 0)
     {
@@ -250,9 +285,6 @@ void pilotFlames(int i, const view::ViewEntity* ve)
 }
 
 // The cost (vr_adgun_hose_info): the last setup's seconds, smoothed.
-double setupCost  = 0.0;
-double buildCost  = 0.0; // the rings' (hose, tank, their mirror image's), built once a frame for both eyes
-int    setupHoses = 0;
 
 struct AdTankScratch
 {
@@ -292,8 +324,8 @@ void pushOutOfTorso(glm::vec3&       p,
                     float            top,
                     float            side,
                     float            depth,
-                    const glm::vec3& fwd   = bodyFwd,
-                    const glm::vec3& right = bodyRight)
+                    const glm::vec3& fwd,
+                    const glm::vec3& right)
 {
     if (p.z < bottom || p.z > top)
     {
@@ -319,33 +351,9 @@ struct WornBody
     float     bottom{0.f}, top{0.f}, side{0.f}, depth{0.f};
 };
 
-// The drawn body's arms as capsules (Vittorio, 2026-10-18: the hose went through the arms), from the body as last posed
-// (avatar::skeleton; sized as vr_selfcollide.cpp's: the upper arm, the forearm's thick half and its bracer), the hose's
-// radius added. Each hose segment is kept out of them as the torso keeps its points out (vr_adgun_hose_arms), and how
-// deep the hose lies in them is measured either way (vr_adgun_hose_info).
-struct ArmCapsule
+void gatherArms(TankState& localTank)
 {
-    glm::vec3 a{0.f}, b{0.f};
-    float     r{0.f};
-};
-constexpr int armCapsuleCount = 6;
-ArmCapsule    armCaps[armCapsuleCount];
-int           armCapCount = 0;
-
-// Each hose's depth in the arms after its step (units), its segments in them, the steps measured.
-struct ArmMetric
-{
-    float  worst{0.f}; // this step's deepest segment
-    int    inside{0};  // ... its segments in an arm
-    float  peak{0.f};  // the deepest since vr_adgun_hose_info last printed
-    double sum{0.0};   // ... the steps' worst, summed (the mean)
-    int    steps{0};
-};
-ArmMetric armMetrics[2];
-
-void gatherArms()
-{
-    armCapCount = 0;
+    localTank.armCapCount = 0;
     avatar::Skeleton sk;
     if (!avatar::skeleton(sk))
     {
@@ -354,10 +362,10 @@ void gatherArms()
     const float k = sk.m2w;
     for (int h = 0; h < 2; h++)
     {
-        const glm::vec3 mid    = glm::mix(sk.elbow[h], sk.wrist[h], 0.45f);
-        armCaps[armCapCount++] = {sk.shoulder[h], sk.elbow[h], (0.056f + hoseRadius) * k};
-        armCaps[armCapCount++] = {sk.elbow[h], mid, (0.05f + hoseRadius) * k};
-        armCaps[armCapCount++] = {mid, sk.wrist[h], (0.036f + hoseRadius) * k};
+        const glm::vec3 mid                        = glm::mix(sk.elbow[h], sk.wrist[h], 0.45f);
+        localTank.armCaps[localTank.armCapCount++] = {sk.shoulder[h], sk.elbow[h], (0.056f + hoseRadius) * k};
+        localTank.armCaps[localTank.armCapCount++] = {sk.elbow[h], mid, (0.05f + hoseRadius) * k};
+        localTank.armCaps[localTank.armCapCount++] = {mid, sk.wrist[h], (0.036f + hoseRadius) * k};
     }
 }
 
@@ -400,7 +408,12 @@ void closestSegments(const glm::vec3& p0, const glm::vec3& p1, const glm::vec3& 
 }
 
 // How deep segment p0-p1 lies in capsule `c` (0: not in it), the way out of it at its deepest and its share there.
-[[nodiscard]] float depthIn(const ArmCapsule& c, const glm::vec3& p0, const glm::vec3& p1, glm::vec3& out, float& s)
+[[nodiscard]] float depthIn(const TankState&  localTank,
+                            const ArmCapsule& c,
+                            const glm::vec3&  p0,
+                            const glm::vec3&  p1,
+                            glm::vec3&        out,
+                            float&            s)
 {
     float t;
     closestSegments(p0, p1, c.a, c.b, s, t);
@@ -411,14 +424,14 @@ void closestSegments(const glm::vec3& p0, const glm::vec3& p1, const glm::vec3& 
     {
         return 0.f;
     }
-    out = dist > 1e-5f ? d / dist : bodyRight;
+    out = dist > 1e-5f ? d / dist : localTank.bodyRight;
     return c.r - dist;
 }
 
 // The hose's points (`pinned` held) pushed out of the arms: each segment in an arm moved out along the way out at its
 // deepest, split between its free ends by their shares (a segment whose held end is in the arm is left: the gun's own
 // hand holds it there).
-void pushOutOfArms(glm::vec3* p, const char* pinned, int n)
+void pushOutOfArms(const TankState& localTank, glm::vec3* p, const char* pinned, int n)
 {
     for (int k = 0; k + 1 < n; k++)
     {
@@ -427,11 +440,11 @@ void pushOutOfArms(glm::vec3* p, const char* pinned, int n)
         {
             continue;
         }
-        for (int c = 0; c < armCapCount; c++)
+        for (int c = 0; c < localTank.armCapCount; c++)
         {
             glm::vec3   out;
             float       s;
-            const float depth = depthIn(armCaps[c], p[k], p[k + 1], out, s);
+            const float depth = depthIn(localTank, localTank.armCaps[c], p[k], p[k + 1], out, s);
             if (depth <= 0.f)
             {
                 continue;
@@ -450,12 +463,12 @@ void pushOutOfArms(glm::vec3* p, const char* pinned, int n)
 }
 
 // The step's depth of the hose in the arms (its segments with a free end).
-void measureArms(int hand, const glm::vec3* p, const char* pinned, int n)
+void measureArms(TankState& localTank, int hand, const glm::vec3* p, const char* pinned, int n)
 {
-    ArmMetric& m = armMetrics[hand];
+    ArmMetric& m = localTank.armMetrics[hand];
     m.worst      = 0.f;
     m.inside     = 0;
-    if (armCapCount == 0)
+    if (localTank.armCapCount == 0)
     {
         return;
     }
@@ -466,11 +479,11 @@ void measureArms(int hand, const glm::vec3* p, const char* pinned, int n)
             continue;
         }
         float deepest = 0.f;
-        for (int c = 0; c < armCapCount; c++)
+        for (int c = 0; c < localTank.armCapCount; c++)
         {
             glm::vec3   out;
             float       s;
-            const float d       = depthIn(armCaps[c], p[k], p[k + 1], out, s);
+            const float d       = depthIn(localTank, localTank.armCaps[c], p[k], p[k + 1], out, s);
             const bool  heldEnd = (pinned[k] && s < 0.2f) || (pinned[k + 1] && s > 0.8f);
             if (!heldEnd)
             {
@@ -570,6 +583,7 @@ void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)
 // torso its worst point lies), the world's tanks, ropes and hoses, and the cost.
 void info_f()
 {
+    auto& localTank = tankState();
     Con_Printf(
         "adgun hose: on %g, route %s, tank at %g %g %g, %.3f ms a frame stepping %d hose(s), %.3f ms building their "
         "rings, %.1f units a metre\n",
@@ -578,15 +592,15 @@ void info_f()
         vr_adgun_tank_x.value,
         vr_adgun_tank_y.value,
         vr_adgun_tank_z.value,
-        setupCost * 1000.0,
-        setupHoses,
-        buildCost * 1000.0,
+        localTank.setupCost * 1000.0,
+        localTank.setupHoses,
+        localTank.buildCost * 1000.0,
         units::metresToUnits());
     Con_Printf("adgun pilot light: %d and %d particles made (main, off hand)\n",
-               pilots[HAND_MAIN].made,
-               pilots[1 - HAND_MAIN].made);
+               localTank.pilots[HAND_MAIN].made,
+               localTank.pilots[1 - HAND_MAIN].made);
     int lyingHoses = 0;
-    for (const Hose& h : worldHoses)
+    for (const Hose& h : localTank.worldHoses)
     {
         lyingHoses += h.live && h.lying ? 1 : 0;
     }
@@ -594,8 +608,8 @@ void info_f()
                vr_adgun_hosecut.value,
                vr_adgun_hosecut_speed.value,
                lyingHoses,
-               stubsDrawn);
-    for (const Hose& h : stubs)
+               localTank.stubsDrawn);
+    for (const Hose& h : localTank.stubs)
     {
         if (h.live && h.p.size() > 0)
         {
@@ -617,10 +631,10 @@ void info_f()
     const float u2cm = 100.f / units::metresToUnits();
     Con_Printf("adgun hose arms: %s, %d arm capsules\n",
                vr_adgun_hose_arms.value != 0.f ? "kept out" : "not collided",
-               armCapCount);
+               localTank.armCapCount);
     for (int i = 0; i < 2; i++)
     {
-        ArmMetric& m = armMetrics[i];
+        ArmMetric& m = localTank.armMetrics[i];
         Con_Printf("adgun hose arms %s: now %.2f cm deep (%d segments in), deepest %.2f cm, mean %.2f cm over %d steps\n",
                    i == HAND_MAIN ? "main" : "off",
                    m.worst * u2cm,
@@ -631,32 +645,32 @@ void info_f()
         m = ArmMetric{};
     }
     int carriedLive = 0;
-    for (const Hose& h : carried)
+    for (const Hose& h : localTank.carried)
     {
         carriedLive += h.live ? 1 : 0;
     }
     Con_Printf(
         "adgun tank flight: %s (%s), variant %d, %.2f s in, at %.1f units from where it lay, %.1f from its place on the "
         "back, its up %.2f; %d flown, the first frame %.2f units from where it lay; worn tanks %d\n",
-        flight.on ? "flying" : "none",
-        flight.own ? "the back tank" : "one more",
-        flight.variant,
-        flight.on ? static_cast<float>(vr_gametime - flight.start) : 0.f,
-        glm::distance(flight.own ? back.tank : flight.tank, flight.from),
-        glm::distance(flight.own ? back.tank : flight.tank,
+        localTank.flight.on ? "flying" : "none",
+        localTank.flight.own ? "the back tank" : "one more",
+        localTank.flight.variant,
+        localTank.flight.on ? static_cast<float>(vr_gametime - localTank.flight.start) : 0.f,
+        glm::distance(localTank.flight.own ? localTank.back.tank : localTank.flight.tank, localTank.flight.from),
+        glm::distance(localTank.flight.own ? localTank.back.tank : localTank.flight.tank,
                       body::chestAnchor(hands::current(),
                                         glm::vec3{vr_adgun_tank_x.value, vr_adgun_tank_y.value, vr_adgun_tank_z.value}) -
                           glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * units::metresToUnits()}),
-        (flight.own ? back.axis : flight.axis).z,
-        flight.flights,
-        flight.firstGap,
+        (localTank.flight.own ? localTank.back.axis : localTank.flight.axis).z,
+        localTank.flight.flights,
+        localTank.flight.firstGap,
         wornCount);
     for (int k = 0; k < wornCount; k++)
     {
         const entity_t& t     = cl_entities[worn[k].tank];
         const entity_t& m     = cl_entities[worn[k].wearer];
         const Hose*     drawn = nullptr;
-        for (const Hose& h : worldHoses)
+        for (const Hose& h : localTank.worldHoses)
         {
             drawn = h.live && h.tank == worn[k].tank ? &h : drawn;
         }
@@ -669,14 +683,14 @@ void info_f()
                    drawn ? static_cast<int>(drawn->hoseRings.count) : 0);
     }
     Con_Printf("adgun back tank: %s, variant %d, %d hose(s) to it, model %s\n",
-               back.live ? "on the back" : "none",
-               back.variant,
+               localTank.back.live ? "on the back" : "none",
+               localTank.back.variant,
                carriedLive,
-               back.live && back.modelName ? back.modelName : "none");
+               localTank.back.live && localTank.back.modelName ? localTank.back.modelName : "none");
     const float m2u = units::metresToUnits();
     for (int i = 0; i < carriedCount; i++)
     {
-        const Hose& h = carried[i];
+        const Hose& h = localTank.carried[i];
         char        where[24];
         if (i < 2)
         {
@@ -738,7 +752,7 @@ void info_f()
         const float apart = seen ? glm::distance(geom::vec(cl_entities[gun].origin), geom::vec(cl_entities[tank].origin))
                                  : -1.f;
         const Hose* drawn = nullptr;
-        for (const Hose& h : worldHoses)
+        for (const Hose& h : localTank.worldHoses)
         {
             if (h.live && h.gun == gun && h.tank == tank)
             {
@@ -769,7 +783,7 @@ void info_f()
             drawn ? static_cast<int>(drawn->hoseRings.count) : 0);
     });
     // The flails' chains lying about (the same world lines: vr_flail_info has their ropes).
-    for (const Hose& h : worldHoses)
+    for (const Hose& h : localTank.worldHoses)
     {
         if (!h.live || h.variant != flailVariant)
         {
@@ -795,18 +809,19 @@ void info_f()
 // `variant`): a hand's through its clip, a holster's straight.
 void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3& torso, bool armsCollide)
 {
-    Hose&           h   = carried[i];
-    const float     m2u = units::metresToUnits();
+    auto&           localTank = tankState();
+    Hose&           h         = localTank.carried[i];
+    const float     m2u       = units::metresToUnits();
     const glm::vec3 worldUp{0.f, 0.f, 1.f};
     const bool      hand     = i < 2;
     const float     side     = i == HAND_MAIN ? 1.f : -1.f; // the body's right for the main hand
     const bool      shoulder = vr_adgun_hose_route.value != 0.f;
     // (each hose's outlet a little apart from the others': not one inside another)
     const float spread = (static_cast<float>(i % 4) - 1.5f) * 0.006f * m2u;
-    h.outlet           = back.tank - back.axis * (adguns::tankNeckM * m2u) + bodyRight * spread;
-    h.clipped          = hand;
-    h.clip             = shoulder ? torso + bodyRight * (side * 0.14f * m2u) + worldUp * (0.24f * m2u)
-                                  : torso + bodyRight * (side * 0.22f * m2u) - worldUp * (0.3f * m2u);
+    h.outlet  = localTank.back.tank - localTank.back.axis * (adguns::tankNeckM * m2u) + localTank.bodyRight * spread;
+    h.clipped = hand;
+    h.clip    = shoulder ? torso + localTank.bodyRight * (side * 0.14f * m2u) + worldUp * (0.24f * m2u)
+                         : torso + localTank.bodyRight * (side * 0.22f * m2u) - worldUp * (0.3f * m2u);
     glm::vec3 inletModel, inletDirModel;
     (void)adguns::hoseInlet(variant, inletModel, inletDirModel);
     h.inlet                  = view::modelPoint(ve, inletModel);
@@ -826,7 +841,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
     };
 
     const bool fresh = !h.live || h.variant != variant || h.p.size() != static_cast<za::SizeT>(nodes) ||
-                       glm::distance(back.tank, h.lastTank) > 1.f * m2u;
+                       glm::distance(localTank.back.tank, h.lastTank) > 1.f * m2u;
     if (fresh)
     {
         // Laid along the way: the tank to the clip, the clip to the gun (a holster's: the tank to the gun), sagging.
@@ -849,7 +864,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
         }
         h.lastDt   = 0.f;
         h.time     = vr_gametime;
-        h.lastTank = back.tank;
+        h.lastTank = localTank.back.tank;
     }
     h.live         = true;
     h.variant      = variant;
@@ -860,7 +875,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
     }
 
     // The body's movement carries the hose along whole (it is all on the body); the gun's own swings it.
-    const glm::vec3 carriedBy = back.tank - h.lastTank;
+    const glm::vec3 carriedBy = localTank.back.tank - h.lastTank;
     for (int k = 1; k < nodes - 1; k++)
     {
         h.p[static_cast<za::SizeT>(k)] += carriedBy;
@@ -881,7 +896,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
     // Leaving the gun along its inlet's way (a stiff stub at each end).
     h.p[static_cast<za::SizeT>(nodes - 2)] = h.inlet + glm::normalize(inletDir + glm::vec3{1e-6f}) * pieceRest(nodes - 2);
     pinned[static_cast<za::SizeT>(nodes - 2)] = 1;
-    h.p[1]                                    = h.outlet - back.axis * pieceRest(0);
+    h.p[1]                                    = h.outlet - localTank.back.axis * pieceRest(0);
     pinned[1]                                 = 1;
     verlet::fall(h.p.data(), h.prev.data(), pinned.data(), static_cast<za::SizeT>(nodes), dt, h.lastDt, 2.5f, 9.81f * m2u);
     za::Vector<float>& rests = adtankScratch.rests;
@@ -902,25 +917,27 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
                                torso.z - 0.55f * m2u,
                                torso.z + 0.22f * m2u,
                                (0.2f + hoseRadius) * m2u,
-                               (0.14f + hoseRadius) * m2u);
+                               (0.14f + hoseRadius) * m2u,
+                               localTank.bodyFwd,
+                               localTank.bodyRight);
             }
         }
         if (armsCollide)
         {
-            pushOutOfArms(h.p.data(), pinned.data(), nodes);
+            pushOutOfArms(localTank, h.p.data(), pinned.data(), nodes);
         }
     }
     if (hand)
     {
-        measureArms(i, h.p.data(), pinned.data(), nodes);
+        measureArms(localTank, i, h.p.data(), pinned.data(), nodes);
     }
     h.lastDt   = dt;
     h.time     = vr_gametime;
-    h.lastTank = back.tank;
+    h.lastTank = localTank.back.tank;
     coil::Style style;
     style.turns      = 0;
     style.wireRadius = hoseRadius;
-    style.albedo     = hoseColour(back.variant);
+    style.albedo     = hoseColour(localTank.back.variant);
     h.cord.shape(h.p.data(), h.p.size(), style);
 }
 
@@ -1100,7 +1117,8 @@ void stepLine(Hose&              h,
 // The world hoses: each rope the server holds (the nearest worldHoseMax within worldReach of the eyes) a hose.
 void setupWorld(const hands::State& s)
 {
-    const glm::vec3 eye = 0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]);
+    auto&           localTank = tankState();
+    const glm::vec3 eye       = 0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]);
     struct Pair
     {
         int   gun, tank;
@@ -1170,7 +1188,7 @@ void setupWorld(const hands::State& s)
         }
         // Its hose of the last frame, else a free one.
         Hose* h = nullptr;
-        for (Hose& x : worldHoses)
+        for (Hose& x : localTank.worldHoses)
         {
             if (x.live && x.gun == pairs[k].gun && x.tank == pairs[k].tank)
             {
@@ -1180,7 +1198,7 @@ void setupWorld(const hands::State& s)
         }
         for (int f = 0; !h && f < worldHoseMax; f++)
         {
-            h = worldHoses[f].live || worldHoses[f].seen == frame ? nullptr : &worldHoses[f];
+            h = localTank.worldHoses[f].live || localTank.worldHoses[f].seen == frame ? nullptr : &localTank.worldHoses[f];
         }
         if (!h)
         {
@@ -1217,9 +1235,9 @@ void setupWorld(const hands::State& s)
         {
             stepWorld(*h, pairs[k].gun, pairs[k].tank, pairs[k].rope, g, t);
         }
-        setupHoses++;
+        localTank.setupHoses++;
     }
-    for (Hose& h : worldHoses)
+    for (Hose& h : localTank.worldHoses)
     {
         if (h.live && h.seen != frame)
         {
@@ -1231,6 +1249,7 @@ void setupWorld(const hands::State& s)
 // A hose's rings built (once a frame) and drawn.
 void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
 {
+    auto& localTank = tankState();
     if (!h.live || !h.cord.visible())
     {
         return;
@@ -1251,11 +1270,11 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
                 r.along.w = totalLen - r.along.w;
             }
         }
-        h.hoseRings  = built ? gfx::uploadTube(adtankScratch.rings) : gfx::TubeBatch{};
-        h.hoseMirror = built && cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
-                                          gfx::uploadTube(adtankScratch.mirrored))
-                                       : gfx::TubeBatch{};
-        buildCost    = buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
+        h.hoseRings         = built ? gfx::uploadTube(adtankScratch.rings) : gfx::TubeBatch{};
+        h.hoseMirror        = built && cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
+                                                 gfx::uploadTube(adtankScratch.mirrored))
+                                              : gfx::TubeBatch{};
+        localTank.buildCost = localTank.buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
     }
     QVR_GPU_PROFILE("ad hoses draw");
     const glm::vec3 albedo = h.cord.albedo();
@@ -1277,8 +1296,9 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
 // (Not one cut free of its gun: no gun taken flies it to the back.)
 void updateSeen(const glm::vec3& eye)
 {
-    const float  m2u = units::metresToUnits();
-    const double now = vr_gametime;
+    auto&        localTank = tankState();
+    const float  m2u       = units::metresToUnits();
+    const double now       = vr_gametime;
     for (int n = 1; n < cl.num_entities; n++)
     {
         const entity_t& e = cl_entities[n];
@@ -1294,11 +1314,11 @@ void updateSeen(const glm::vec3& eye)
             continue;
         }
         SeenTank* slot = nullptr;
-        for (SeenTank& t : seenTanks)
+        for (SeenTank& t : localTank.seenTanks)
         {
             slot = t.num == n ? &t : slot;
         }
-        for (SeenTank& t : seenTanks)
+        for (SeenTank& t : localTank.seenTanks)
         {
             slot = !slot && t.seen < now - 1.0 ? &t : slot; // (a free one: none drawn within the last second)
         }
@@ -1319,11 +1339,12 @@ void updateSeen(const glm::vec3& eye)
 // drawn within the last 0.3 s) flies to the back.
 void startFlight(int variant, const glm::vec3& gunAt)
 {
-    const float  m2u   = units::metresToUnits();
-    const double now   = vr_gametime;
-    SeenTank*    best  = nullptr;
-    float        bestD = 1.6f * m2u;
-    for (SeenTank& t : seenTanks)
+    auto&        localTank = tankState();
+    const float  m2u       = units::metresToUnits();
+    const double now       = vr_gametime;
+    SeenTank*    best      = nullptr;
+    float        bestD     = 1.6f * m2u;
+    for (SeenTank& t : localTank.seenTanks)
     {
         const float d = glm::distance(t.bottom, gunAt);
         if (t.variant == variant && t.seen >= now - 0.3 && d < bestD)
@@ -1336,37 +1357,38 @@ void startFlight(int variant, const glm::vec3& gunAt)
     {
         return;
     }
-    flight.on       = true;
-    flight.own      = !back.live;
-    flight.variant  = variant;
-    flight.from     = best->bottom;
-    flight.fromAxis = best->axis;
-    flight.start    = now;
-    flight.flights++;
-    flight.firstGap = -1.f;
-    best->seen      = -1.0; // (taken: not another hand's too)
+    localTank.flight.on       = true;
+    localTank.flight.own      = !localTank.back.live;
+    localTank.flight.variant  = variant;
+    localTank.flight.from     = best->bottom;
+    localTank.flight.fromAxis = best->axis;
+    localTank.flight.start    = now;
+    localTank.flight.flights++;
+    localTank.flight.firstGap = -1.f;
+    best->seen                = -1.0; // (taken: not another hand's too)
 }
 
 // The flight now, from where the tank was to `target` (the back tank's bottom, upright): its place and its up; false
 // once it has arrived.
 bool flyNow(const glm::vec3& target, glm::vec3& at, glm::vec3& axis)
 {
-    const float dur = vr_adgun_tank_pickup_time.value;
-    const float t   = dur > 0.f ? static_cast<float>(vr_gametime - flight.start) / dur : 1.f;
-    if (!flight.on || t >= 1.f || t < 0.f)
+    auto&       localTank = tankState();
+    const float dur       = vr_adgun_tank_pickup_time.value;
+    const float t         = dur > 0.f ? static_cast<float>(vr_gametime - localTank.flight.start) / dur : 1.f;
+    if (!localTank.flight.on || t >= 1.f || t < 0.f)
     {
-        flight.on = false;
+        localTank.flight.on = false;
         return false;
     }
     const float     m2u = units::metresToUnits();
     const float     e   = t * t * (3.f - 2.f * t);
     const glm::vec3 up{0.f, 0.f, 1.f};
-    at                = glm::mix(flight.from, target, e) + up * (ZA_MATH_SINF(t * 3.14159265f) * 0.1f * m2u);
-    const glm::vec3 a = glm::mix(flight.fromAxis, up, e);
+    at                = glm::mix(localTank.flight.from, target, e) + up * (ZA_MATH_SINF(t * 3.14159265f) * 0.1f * m2u);
+    const glm::vec3 a = glm::mix(localTank.flight.fromAxis, up, e);
     axis              = glm::dot(a, a) > 1e-6f ? glm::normalize(a) : up;
-    if (flight.firstGap < 0.f)
+    if (localTank.flight.firstGap < 0.f)
     {
-        flight.firstGap = glm::distance(at, flight.from);
+        localTank.flight.firstGap = glm::distance(at, localTank.flight.from);
     }
     return true;
 }
@@ -1467,8 +1489,9 @@ void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::ve
 // The cut pieces near the eyes found on the server (a listen server's) and their stubs stepped.
 void setupStubs(const glm::vec3& eye)
 {
-    stubsDrawn    = 0;
-    const int cut = progs::fields().vr_hosecut;
+    auto& localTank      = tankState();
+    localTank.stubsDrawn = 0;
+    const int cut        = progs::fields().vr_hosecut;
     int       nums[stubMax];
     float     dists[stubMax];
     int       count = 0;
@@ -1534,11 +1557,11 @@ void setupStubs(const glm::vec3& eye)
             dir = view::modelPoint(ve, im + idm) - end;
         }
         Hose* h = nullptr;
-        for (Hose& x : stubs)
+        for (Hose& x : localTank.stubs)
         {
             h = !h && x.live && x.gun == nums[k] ? &x : h;
         }
-        for (Hose& x : stubs)
+        for (Hose& x : localTank.stubs)
         {
             h = !h && !x.live && x.seen != frame ? &x : h;
         }
@@ -1548,9 +1571,9 @@ void setupStubs(const glm::vec3& eye)
         }
         h->seen = frame;
         stepStub(*h, nums[k], variant, end, dir);
-        stubsDrawn++;
+        localTank.stubsDrawn++;
     }
-    for (Hose& h : stubs)
+    for (Hose& h : localTank.stubs)
     {
         if (h.live && h.seen != frame)
         {
@@ -1563,9 +1586,10 @@ void setupStubs(const glm::vec3& eye)
 
 int crossHose(int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
-    float best  = radius + hoseRadius * units::metresToUnits();
-    int   found = -2;
-    for (const Hose& h : worldHoses)
+    auto& localTank = tankState();
+    float best      = radius + hoseRadius * units::metresToUnits();
+    int   found     = -2;
+    for (const Hose& h : localTank.worldHoses)
     {
         if (!h.live || !h.lying || h.tank != tank || h.p.size() < 2)
         {
@@ -1644,6 +1668,7 @@ void init()
 
 void setupView(const hands::State& s, TankPose (&tanks)[2])
 {
+    auto& localTank = tankState();
     QVR_PROFILE("ad hoses");
     const double t0     = Sys_DoubleTime();
     const bool   living = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid;
@@ -1651,7 +1676,7 @@ void setupView(const hands::State& s, TankPose (&tanks)[2])
     {
         pilotFlames(h, living ? view::heldWeapon(h) : nullptr);
     }
-    setupHoses = 0;
+    localTank.setupHoses = 0;
     if (s.valid)
     {
         setupWorld(s);
@@ -1675,9 +1700,9 @@ void setupView(const hands::State& s, TankPose (&tanks)[2])
     for (int h = 1; h >= 0; h--)
     {
         const int hand = h == 1 ? 1 - HAND_MAIN : HAND_MAIN; // (the off hand first: the main hand's wins a tie)
-        if (want[hand] >= 0 && lastHeld[hand] != want[hand])
+        if (want[hand] >= 0 && localTank.lastHeld[hand] != want[hand])
         {
-            back.variant = want[hand];
+            localTank.back.variant = want[hand];
         }
     }
     // A gun newly in a hand, not from a holster nor the other hand: taken from where it lay (or from an armed monster):
@@ -1685,14 +1710,14 @@ void setupView(const hands::State& s, TankPose (&tanks)[2])
     for (int hand = 0; hand < 2; hand++)
     {
         const int v = want[hand];
-        if (v < 0 || lastHeld[hand] == v)
+        if (v < 0 || localTank.lastHeld[hand] == v)
         {
             continue;
         }
-        bool moved = lastWant[1 - hand] == v + 1 && want[1 - hand] != v;
+        bool moved = localTank.lastWant[1 - hand] == v + 1 && want[1 - hand] != v;
         for (int i = 2; i < carriedCount; i++)
         {
-            moved = moved || (lastWant[i] == v + 1 && want[i] != v);
+            moved = moved || (localTank.lastWant[i] == v + 1 && want[i] != v);
         }
         if (!moved)
         {
@@ -1701,101 +1726,103 @@ void setupView(const hands::State& s, TankPose (&tanks)[2])
     }
     for (int i = 0; i < carriedCount; i++)
     {
-        lastWant[i] = want[i] + 1;
+        localTank.lastWant[i] = want[i] + 1;
     }
-    lastHeld[0] = want[0];
-    lastHeld[1] = want[1];
-    bool kept   = false;
-    int  first  = -1;
+    localTank.lastHeld[0] = want[0];
+    localTank.lastHeld[1] = want[1];
+    bool kept             = false;
+    int  first            = -1;
     for (int i = 0; i < carriedCount; i++)
     {
-        kept  = kept || (want[i] >= 0 && want[i] == back.variant);
+        kept  = kept || (want[i] >= 0 && want[i] == localTank.back.variant);
         first = first < 0 ? want[i] : first;
     }
     if (!any)
     {
-        for (Hose& h : carried)
+        for (Hose& h : localTank.carried)
         {
             if (h.live)
             {
                 hide(h);
             }
         }
-        back.live         = false;
-        back.variant      = -1;
-        flight.on         = false;
-        const double cost = Sys_DoubleTime() - t0;
-        setupCost         = setupCost * 0.9 + cost * 0.1;
+        localTank.back.live    = false;
+        localTank.back.variant = -1;
+        localTank.flight.on    = false;
+        const double cost      = Sys_DoubleTime() - t0;
+        localTank.setupCost    = localTank.setupCost * 0.9 + cost * 0.1;
         return;
     }
-    back.variant    = kept ? back.variant : first;
-    back.live       = true;
-    const float m2u = units::metresToUnits();
+    localTank.back.variant = kept ? localTank.back.variant : first;
+    localTank.back.live    = true;
+    const float m2u        = units::metresToUnits();
     glm::vec3   fwd, right, up;
     hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
-    bodyFwd   = glm::normalize(glm::vec3{fwd.x, fwd.y, 0.f});
-    bodyRight = glm::normalize(glm::vec3{right.x, right.y, 0.f});
+    localTank.bodyFwd   = glm::normalize(glm::vec3{fwd.x, fwd.y, 0.f});
+    localTank.bodyRight = glm::normalize(glm::vec3{right.x, right.y, 0.f});
     // The tank's middle on the back (carried by the chest), the torso's middle line before it.
     const glm::vec3 centre = body::chestAnchor(s,
                                                glm::vec3{vr_adgun_tank_x.value, vr_adgun_tank_y.value, vr_adgun_tank_z.value});
-    const glm::vec3 torso = centre + bodyFwd * (0.15f * m2u);
-    back.tank             = centre - glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * m2u};
-    back.axis             = glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3 torso = centre + localTank.bodyFwd * (0.15f * m2u);
+    localTank.back.tank   = centre - glm::vec3{0.f, 0.f, adguns::tankHeightM * 0.5f * m2u};
+    localTank.back.axis   = glm::vec3{0.f, 0.f, 1.f};
     glm::vec3 flyAt, flyAxis;
-    if (flyNow(back.tank, flyAt, flyAxis))
+    if (flyNow(localTank.back.tank, flyAt, flyAxis))
     {
         // (taken just now: flying there from where it lay; the back tank itself, its hoses following, or one more)
-        (flight.own ? back.tank : flight.tank) = flyAt;
-        (flight.own ? back.axis : flight.axis) = flyAxis;
+        (localTank.flight.own ? localTank.back.tank : localTank.flight.tank) = flyAt;
+        (localTank.flight.own ? localTank.back.axis : localTank.flight.axis) = flyAxis;
     }
     // Use the prop's exact model, including its painted band and valve. The hose tracks the
     // bottom of the bottle while the model origin is halfway up its body.
-    const auto pose = [m2u](int variant, const glm::vec3& bottom, const glm::vec3& axis)
+    const auto pose = [m2u, &localTank](int variant, const glm::vec3& bottom, const glm::vec3& axis)
     {
-        const glm::vec3 side    = glm::cross(bodyFwd, axis);
-        const glm::vec3 forward = glm::normalize(glm::cross(axis, glm::dot(side, side) > 1e-6f ? side : bodyRight));
-        const glm::vec3 a       = hands::anglesFromVectors(forward, axis);
-        const char*     name    = variant == adguns::Pyro ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7";
+        const glm::vec3 side    = glm::cross(localTank.bodyFwd, axis);
+        const glm::vec3 forward = glm::normalize(
+            glm::cross(axis, glm::dot(side, side) > 1e-6f ? side : localTank.bodyRight));
+        const glm::vec3 a    = hands::anglesFromVectors(forward, axis);
+        const char*     name = variant == adguns::Pyro ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7";
         return TankPose{view::viewModel(name), bottom + axis * (adguns::tankHeightM * 0.5f * m2u), {-a.x, a.y, a.z}};
     };
-    tanks[0]       = pose(back.variant, back.tank, back.axis);
-    back.modelName = tanks[0].model ? tanks[0].model->name : nullptr;
-    if (flight.on && !flight.own)
+    tanks[0]                 = pose(localTank.back.variant, localTank.back.tank, localTank.back.axis);
+    localTank.back.modelName = tanks[0].model ? tanks[0].model->name : nullptr;
+    if (localTank.flight.on && !localTank.flight.own)
     {
-        tanks[1] = pose(flight.variant, flight.tank, flight.axis);
+        tanks[1] = pose(localTank.flight.variant, localTank.flight.tank, localTank.flight.axis);
     }
-    gatherArms();
+    gatherArms(localTank);
     const bool armsCollide = vr_adgun_hose_arms.value != 0.f;
     for (int i = 0; i < carriedCount; i++)
     {
         if (want[i] < 0)
         {
-            if (carried[i].live)
+            if (localTank.carried[i].live)
             {
-                hide(carried[i]);
+                hide(localTank.carried[i]);
             }
             continue;
         }
-        setupHoses++;
+        localTank.setupHoses++;
         stepCarried(i, want[i], *ve[i], torso, armsCollide);
     }
-    const double cost = Sys_DoubleTime() - t0;
-    setupCost         = setupCost * 0.9 + cost * 0.1;
+    const double cost   = Sys_DoubleTime() - t0;
+    localTank.setupCost = localTank.setupCost * 0.9 + cost * 0.1;
 }
 
 void drawOpaque()
 {
+    auto&      localTank = tankState();
     glm::mat4  mirror;
     const bool cloned = bodyclone::mirror(mirror);
-    for (Hose& h : carried)
+    for (Hose& h : localTank.carried)
     {
         drawHose(h, cloned, mirror);
     }
-    for (Hose& h : worldHoses)
+    for (Hose& h : localTank.worldHoses)
     {
         drawHose(h, false, mirror);
     }
-    for (Hose& h : stubs)
+    for (Hose& h : localTank.stubs)
     {
         drawHose(h, false, mirror);
     }

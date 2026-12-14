@@ -118,6 +118,7 @@ struct FloodMeshStats
     double buildMs = 0.0, swapMs = 0.0; // its making (on the pool for a flood's), its buffers and swap (main thread)
     bool   current = false;
 };
+void                         setFloodDiagnostics(bool enabled);
 [[nodiscard]] FloodMeshStats floodMeshStats();
 // (geoflood m2) The floods' light in the mesh in use against the pool's beside them (vr_geomodwater_test lightcheck;
 // main thread: it reads the map's lightmap samples). For each vertex of a flood's top face: the light it reads (its

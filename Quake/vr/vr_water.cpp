@@ -1074,6 +1074,7 @@ void freeMesh()
     mesh.built       = false;
     mesh.floodsTaken = false;
     mesh.floodRises.clear();
+    mesh.floodLight.clear();
     mesh.floodStats = FloodMeshStats{};
 }
 
@@ -1115,10 +1116,11 @@ za::Vector<glvert_t> meshSrc; // seat-shared: the map's (one world, one mesh)
 // buildMesh's state from phase to phase (each phase a function below, in the order buildMesh calls them).
 struct MeshBuild
 {
-    qmodel_t*                         m{nullptr};
-    Mesh*                             out{&mesh};            // where its faces, leaves, lava tops and shore go
-    float                             cell{0.f};             // (grown for big water: gatherFaces)
-    const za::Vector<glvert_t>*       srcp{&meshSrc};        // Ironwail's vertices of the brush models
+    bool                        diagnostics = false; // Captured before dispatch. Never read test state on a worker.
+    qmodel_t*                   m{nullptr};
+    Mesh*                       out{&mesh};                  // where its faces, leaves, lava tops and shore go
+    float                       cell{0.f};                   // (grown for big water: gatherFaces)
+    const za::Vector<glvert_t>* srcp{&meshSrc};              // Ironwail's vertices of the brush models
     za::Vector<geomodwater::MeshFace> floods;                // (geomodwater2) the settled floods' surfaces
     int                               noTex = 0, noTmpl = 0; // ... left out: no texture of theirs, no template
     za::Vector<SrcFace>               faces;                 // the world's liquid faces (then the floods')
@@ -2058,8 +2060,11 @@ void uploadMesh(const MeshBuild& b, const GLuint vbo = 0, const GLuint ibo = 0)
 }
 
 // (geomodwater2) The settled floods' surfaces taken for a build (main thread), with the generation they are.
+bool floodDiagnostics = false; // seat-shared: only vr_geomodwater_test needs per-vertex data
+
 void takeFloods(MeshBuild& b, Mesh& out)
 {
+    b.diagnostics = floodDiagnostics;
     geomodwater::meshFaces(b.floods);
     out.floodGen    = geomodwater::meshGeneration();
     out.floodEpoch  = geomodwater::meshEpoch();
@@ -2211,7 +2216,10 @@ bool makeMesh(MeshBuild& b)
     makeFaces(b);
     placeFaces(b);
     findLeaves(b);
-    checkFloods(b);
+    if (b.diagnostics)
+    {
+        checkFloods(b);
+    }
     b.out->floodStats.meshFaces = static_cast<int>(b.out->faces.size());
     b.out->floodStats.buildMs   = (Sys_DoubleTime() - t0) * 1000.0;
     return true;
@@ -2397,6 +2405,11 @@ bool meshHoldsFloodRise(int rise)
     return mesh.built && mesh.vbo && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
            mesh.floodEpoch == geomodwater::meshEpoch() && rise >= 0 &&
            static_cast<za::SizeT>(rise) < mesh.floodRises.size() && mesh.floodRises[static_cast<za::SizeT>(rise)];
+}
+
+void setFloodDiagnostics(bool enabled)
+{
+    floodDiagnostics = enabled;
 }
 
 FloodMeshStats floodMeshStats()

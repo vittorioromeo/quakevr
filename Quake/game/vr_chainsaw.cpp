@@ -1049,7 +1049,9 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 		// float hi = max(lo, floor(cvar_hget(cvarh_vr_chainsaw_fail_pulls_max)));
 		hi = qbi::max_ (lo, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_max)));
 		// Older configs allowed up to five forced misses.
-		fails = qbi::min_ (lo + qbi::floor (qbi::random () * ((hi - lo) + 1.0f)), qbi::min_ (hi, 2.f));
+		lo = qbi::min_ (lo, 2.0f);
+		hi = qbi::min_ (qbi::max_ (lo, hi), 2.0f);
+		fails = qbi::min_ (lo + qbi::floor (qbi::random () * ((hi - lo) + 1.0f)), hi);
 	}
 	// pulls = pulls + 1;
 	pulls = pulls + 1.0f;

@@ -36,7 +36,7 @@ G=""
 for P in "-412 0 0" "-412 40 0" "-444 140 0" "492 -100 0" "492 -40 0" "492 30 0" "492 100 0" "424 -140 0" "356 60 0"; do
 	G="$G$T carve $P 0 0 1;$T wet;"
 done
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomodwater_test diagnostics 1;vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
 $T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;$T lightcheck unlit;\
@@ -61,7 +61,7 @@ r5="$C 212 -176 0 0 0 1;$W"; r6="$C 196 -256 -30 0 0 1;$W"; r7="$C 120 -256 0 0 
 d1="$T bore 212 -300 -30 0 1 0 14;$W"; d2="$T bore 212 -320 -30 0 1 0 14;$W"; d3="$T bore 212 -340 -30 0 1 0 14;$W"
 many() { # <name> <wet verdicts expected> <steps>
 	local mlog bad n
-	mlog=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map vrtesthall;wait15;god;notarget;$3;echo geoflood: many done;toggleconsole;quit" \
+	mlog=$(bash $KIT/run.sh $AGENT -Script "vr_geomodwater_test diagnostics 1;vr_geomod 1;map vrtesthall;wait15;god;notarget;$3;echo geoflood: many done;toggleconsole;quit" \
 		-Filter "^geomodwater|^geoflood" -QuitOn "geoflood: many done" -Timeout 300 2>&1 | tr -d '\r')
 	echo "$mlog" | grep -a "FAIL" | cut -c1-200
 	echo "$mlog" | grep -a "^geomodwater: wet carve" | tail -1 | cut -c1-200
@@ -80,7 +80,7 @@ many "two rim craters joined later" 11 "$r5;$r1;$r8;$r4;$d2;$d1;$d3;$r3;$r7;$r2;
 bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$log")
 check $([ "$bad" = "0" ] && echo 1 || echo 0) "every phase's verdict 0 failed ($bad not)"
 if [ "$2" = "--shots" ]; then
-	bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "vr_geomod 1;map e1m2;wait15;god;notarget;r_fullbright 1;fov 110;\
+	bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "vr_geomodwater_test diagnostics 1;vr_geomod 1;map e1m2;wait15;god;notarget;r_fullbright 1;fov 110;\
 $T blast water 0;$T view -60 64;wait20;screenshot;$T blast water 1;$T view -60 64;wait14;screenshot;wait90;$T settle;screenshot;\
 toggleconsole;quit" -Out geomodwater_shots.png -Clean -Filter "^geomodwater_settle" -QuitOn "geomodwater_settle: \d+ passed" \
 		-Timeout 200 2>&1 | tr -d '\r' | grep -a "composed\|FAIL"

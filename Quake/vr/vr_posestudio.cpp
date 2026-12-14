@@ -406,15 +406,15 @@ constexpr int CLASS_NOTES = 32;
 // chest bends.
 struct Snap
 {
-    za::String grips, poses, stretch;
+    za::String grips, poses, stretch, offGrips;
     float      bend{0.f}, bendKneel{0.f};
     double     at{0.0}; // (when it was taken: the Helpers page's Undo History; not compared)
     int        rig{0};  // the bone pages' document's undo depth (rigstudio::vrUndoDepth: taken back to it, posepar4)
 
     [[nodiscard]] bool operator==(const Snap& o) const
     {
-        return grips == o.grips && poses == o.poses && stretch == o.stretch && bend == o.bend &&
-               bendKneel == o.bendKneel && rig == o.rig;
+        return grips == o.grips && poses == o.poses && stretch == o.stretch && offGrips == o.offGrips &&
+               bend == o.bend && bendKneel == o.bendKneel && rig == o.rig;
     }
 };
 
@@ -975,6 +975,7 @@ void posestudioSay(const za::String& text)
     return Snap{za::String{vr_agrunt_grips.string},
                 za::String{vr_agrunt_poses.string},
                 za::String{vr_agrunt_ik_stretch.string},
+                za::String{vr_agrunt_offgrips.string},
                 vr_agrunt_take_bend.value,
                 vr_agrunt_take_bend_kneel.value,
                 realtime,
@@ -987,6 +988,7 @@ void applySnap(const Snap& s)
     Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
     Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
     Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+    Cvar_SetQuick(&vr_agrunt_offgrips, s.offGrips.cStr());
     Cvar_SetValueQuick(&vr_agrunt_take_bend, s.bend);
     Cvar_SetValueQuick(&vr_agrunt_take_bend_kneel, s.bendKneel);
 }
@@ -2381,7 +2383,7 @@ void setPage(int p)
 // grips, stretch, tab-separated), read on each change; a VR save is named by its time.
 struct NamedSnap
 {
-    za::String name, poses, grips, stretch;
+    za::String name, poses, grips, stretch, offGrips;
 };
 struct SnapList
 {
@@ -2413,7 +2415,26 @@ void readSnaps()
                          '\t',
                          [&](za::StringView piece)
         {
-            (field == 0 ? s.name : field == 1 ? s.poses : field == 2 ? s.grips : s.stretch) = za::String{piece};
+            if (field == 0)
+            {
+                s.name = za::String{piece};
+            }
+            else if (field == 1)
+            {
+                s.poses = za::String{piece};
+            }
+            else if (field == 2)
+            {
+                s.grips = za::String{piece};
+            }
+            else if (field == 3)
+            {
+                s.stretch = za::String{piece};
+            }
+            else if (field == 4)
+            {
+                s.offGrips = za::String{piece};
+            }
             field++;
         });
         if (field >= 1 && !s.name.empty())
@@ -2428,7 +2449,12 @@ void writeSnaps()
     za::String text;
     for (const NamedSnap& s : snapList.list)
     {
-        text += s.name + "\t" + s.poses + "\t" + s.grips + "\t" + s.stretch + "\n";
+        text += s.name + "\t" + s.poses + "\t" + s.grips + "\t" + s.stretch;
+        if (!s.offGrips.empty())
+        {
+            text += "\t" + s.offGrips;
+        }
+        text += "\n";
     }
     if (!files::writeText(snapsPath(), za::StringView{text.cStr()}))
     {
@@ -2465,7 +2491,8 @@ void saveSnap()
     snapList.list.pushBack(NamedSnap{name,
                                      za::String{vr_agrunt_poses.string},
                                      za::String{vr_agrunt_grips.string},
-                                     za::String{vr_agrunt_ik_stretch.string}});
+                                     za::String{vr_agrunt_ik_stretch.string},
+                                     za::String{vr_agrunt_offgrips.string}});
     snapList.first = 0;
     writeSnaps();
     posestudioSay(va("snapshot \"%s\" saved", name.cStr()));
@@ -2483,6 +2510,7 @@ void restoreSnap(int r)
     Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
     Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
     Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+    Cvar_SetQuick(&vr_agrunt_offgrips, s.offGrips.cStr());
     dropUnchangedUndo();
     posestudioSay(va("snapshot \"%s\" restored (Undo: back)", s.name.cStr()));
 }

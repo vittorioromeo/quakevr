@@ -837,6 +837,10 @@ void soundLoops_f()
     {
         // (the first entities stand in for players a game of one has no slots for: the message is the same)
         constexpr int maxPlayers = 64;
+        if (qcvm->num_edicts <= 1)
+        {
+            return;
+        }
         const int players = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 4, 1, za::min(maxPlayers, qcvm->num_edicts - 1));
         const bool send = Cmd_Argc() > 5 && !ZA_STRCMP(Cmd_Argv(5), "send");
         za::U16    saved[maxPlayers], deferred[maxPlayers];
@@ -991,7 +995,8 @@ void silence(edict_t* ed, bool all, const char* why, bool retry = false)
         }
         if (loop)
         {
-            VR_SoundLoopWritten(ent, c, 0, sent);
+            const bool unsendable = (!stop || c >= 8) && !null;
+            VR_SoundLoopWritten(ent, c, 0, (sent || unsendable) ? 1 : 0);
             VR_SoundLog(ent, c, why, 255, sent ? 0 : 2);
         }
     }
@@ -1046,7 +1051,7 @@ extern "C" void VR_SoundLoopWritten(int ent, int channel, int num, int sent)
             s.mask[at] &= ~bit;
         }
     }
-    else if (s.mask[at] & bit)
+    else if ((!num || !soundLoops_(num)) && (s.mask[at] & bit))
     {
         s.pending[at] |= bit;
     }
@@ -1056,7 +1061,7 @@ extern "C" void VR_SoundLoopWritten(int ent, int channel, int num, int sent)
 extern "C" void VR_RetrySoundStops()
 {
     SoundLoops& s = soundLoops;
-    if (!s.pendingEntities)
+    if (!s.pendingEntities || !sv.active || qcvm != &sv.qcvm)
     {
         return;
     }
