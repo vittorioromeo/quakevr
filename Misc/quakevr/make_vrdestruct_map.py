@@ -40,7 +40,6 @@ from mapgeom import MapWriter, Tex, beam, box, cylinder, hull  # noqa: E402
 
 DEFAULT_TOOLS = "C:/OHWorkspace/ericw-tools-2.0.0-alpha11-win64"
 NAME = "vrdestruct"
-OUT = os.path.join(ROOT, "quakevr", "maps", NAME + ".map")
 # (yardmaps) id's textures from the player's own paks (make_id_wad.py; git-ignored), ours for what id has none of
 WADS = ["quakevr/wads/id_textures.wad", "quakevr/wads/qvr_destruct.wad", "quakevr/wads/quakevr_dev.wad"]
 RND = random.Random(1218)  # the rocks' seed: qbsp drops a sliver of some others' cliffs (--check finds those holes)
@@ -733,10 +732,10 @@ WORLD_KEYS = {
 
 
 # ---- compiling (MAPPING.md's "Full" profile)
-def compile_map(tools, work, fast, check):
+def compile_map(tools, work, fast, check, name, out):
     os.makedirs(work, exist_ok=True)
-    src, bsp = os.path.join(work, NAME + ".map"), os.path.join(work, NAME + ".bsp")
-    shutil.copyfile(OUT, src)
+    src, bsp = os.path.join(work, name + ".map"), os.path.join(work, name + ".bsp")
+    shutil.copyfile(out, src)
     flags = ["-lit", "-lux", "-lightgrid", "-lightgrid_dist"] + (["128"] * 3 if fast else ["64"] * 3)
     if not fast:
         flags = ["-extra4", "-dirt", "-dirtscale", "1.5", "-dirtdepth", "96", "-bounce"] + flags
@@ -753,10 +752,10 @@ def compile_map(tools, work, fast, check):
         if result.returncode:
             sys.exit(1)
     for ext in (".bsp", ".lit", ".lux"):
-        shutil.copyfile(os.path.join(work, NAME + ext), os.path.join(os.path.dirname(OUT), NAME + ext))
+        shutil.copyfile(os.path.join(work, name + ext), os.path.join(os.path.dirname(out), name + ext))
     # (yardmaps) the shipped file carries none of id's pixels: their names and sizes only (the game fills them in)
     if subprocess.run([sys.executable, os.path.join(HERE, "maps", "bsp_strip_textures.py"),
-                       os.path.join(os.path.dirname(OUT), NAME + ".bsp")]).returncode:
+                       os.path.join(os.path.dirname(out), name + ".bsp")]).returncode:
         sys.exit(1)
     with open(bsp, "rb") as f:
         d = f.read()
@@ -768,25 +767,26 @@ def compile_map(tools, work, fast, check):
         subprocess.run([sys.executable, os.path.join(HERE, "maps", "bsp_holes.py"), bsp, "--rays", str(check), "--show", "10"])
 
 
-def main():
+def main(name=NAME, make_scene=build, world_keys=WORLD_KEYS):
+    out = os.path.join(ROOT, "quakevr", "maps", name + ".map")
     ap = argparse.ArgumentParser()
     ap.add_argument("--compile", action="store_true", help="also build the .bsp, .lit and .lux (ericw-tools 2.0)")
     ap.add_argument("--fast", action="store_true", help="while iterating: vis -fast, no bounce, dirt or extra samples")
     ap.add_argument("--check", type=int, default=0, help="rays of the hole test (maps/bsp_holes.py) after it")
     ap.add_argument("--tools", default=DEFAULT_TOOLS)
-    ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), NAME + "_build"), help="the compile's folder")
+    ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), name + "_build"), help="the compile's folder")
     args = ap.parse_args()
     if not os.path.exists(os.path.join(ROOT, WADS[0])):
         sys.exit("no %s: run python Misc/trenchbroom/make_id_wad.py first (id's textures, from your own paks)" % WADS[0])
     if not os.path.exists(os.path.join(ROOT, WADS[1])):
         sys.exit("no %s: run python Misc/quakevr/make_vrdestruct_textures.py first" % WADS[1])
-    build()
-    mw.write(OUT, WORLD_KEYS, "// Game: Quake VR\n// Format: Valve\n"
-             "// Written by Misc/quakevr/make_vrdestruct_map.py: edit that, not this.\n")
+    make_scene()
+    mw.write(out, world_keys, "// Game: Quake VR\n// Format: Valve\n"
+             f"// Written by Misc/quakevr/make_{name}_map.py: edit that, not this.\n")
     brushes = len(mw.world) + sum(len(b) for _, b in mw.entities)
-    print("wrote %s: %d brushes (%d structural), %d entities" % (OUT, brushes, len(mw.world), len(mw.entities)))
+    print("wrote %s: %d brushes (%d structural), %d entities" % (out, brushes, len(mw.world), len(mw.entities)))
     if args.compile:
-        compile_map(args.tools, args.work, args.fast, args.check)
+        compile_map(args.tools, args.work, args.fast, args.check, name, out)
 
 
 if __name__ == "__main__":
