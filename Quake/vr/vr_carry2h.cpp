@@ -289,7 +289,7 @@ static Frame foldedHand(edict_t* player, int hand)
 
 // Use the same hand for the reach check and the grip record. Start at the drawn hand's
 // keep-out point (a controller may already be inside the prop), then close any gap.
-static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out)
+static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out, float* fitLimit = nullptr)
 {
     const heldpose::Hand* r = heldpose::slotHand(player, hand);
     out                     = r && r->outOfEnt == NUM_FOR_EDICT(ent) ? r->outOf : glm::vec3{0.f};
@@ -297,7 +297,7 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     const grip::Place current{inv * (geom::vec(ent->v.origin) - at.pos - out),
                               glm::mat3_cast(inv * fromAngles(ent->v.angles, brushModel(ent)))};
     glm::vec3         shift;
-    if (!grip::palmShift(ent, player, hand, current, shift))
+    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit))
         return true;
     const float cm    = 0.01f * units::metresToUnits();
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
@@ -316,8 +316,10 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
 // held out of it does): a grip moved with the hand left behind put the hands' line off the grips' (a phantom turn, the
 // shorter the line the more) and the grips' middle off the hands' (each hand off its grip by half the move), so the
 // hand that already held it was pulled along.
-static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& object, const Frame hands[2], glm::vec3 reach[2])
+static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& object, const Frame hands[2], glm::vec3 reach[2], float fitLimit)
 {
+    if (fitLimit == 0.f)
+        return;
     const int       num   = NUM_FOR_EDICT(ent);
     const int       first = grip::serverHand(num);
     const int       who   = NUM_FOR_EDICT(player); // (his own hand's rig: gripfit::fit, B3f)
@@ -343,8 +345,8 @@ static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& obje
                          nullptr,
                          move))
         {
-            const float limit = 0.02f * units::metresToUnits();
-            move *= za::min(1.f, limit / za::max(1e-5f, glm::length(move)));
+            if (fitLimit > 0.f)
+                move *= za::min(1.f, fitLimit / za::max(1e-5f, glm::length(move)));
             hold.grip[i] += move;
             reach[i] += glm::inverse(hands[i].rot) * (object.rot * move);
             moved = true;
@@ -383,6 +385,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         // (vr_hand_collide_props_keep_out; a listen server's own player, or another as his client drew it last:
         // vr_heldpose.hpp): it takes it there, not where the real hand is in it, and holds it from there (Hold::reach).
         glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+        float     fitLimit = -1.f;
         if (grab)
         {
             const int first = grip::serverHand(num);
@@ -391,7 +394,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                 if (h == first)
                     continue;
                 glm::vec3 out;
-                (void)secondGrip(ent, player, h, hands[h], out);
+                (void)secondGrip(ent, player, h, hands[h], out, &fitLimit);
                 if (out == glm::vec3{0.f})
                 {
                     continue;
@@ -410,7 +413,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         hold       = record({origin, fromAngles(ent->v.angles, brush)}, hands);
         if (grab)
         {
-            fitGrip(ent, player, hold, {origin, fromAngles(ent->v.angles, brush)}, hands, reach);
+            fitGrip(ent, player, hold, {origin, fromAngles(ent->v.angles, brush)}, hands, reach, fitLimit);
         }
         hold.reach[0] = reach[0];
         hold.reach[1] = reach[1];

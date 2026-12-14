@@ -420,7 +420,7 @@ namespace
 {
 // A finger entirely inside a solid can look clear to the unsigned distance
 // used for curling. Also check that at least two fingers can actually reach it.
-// Run once at rest before caching, never during the ordinary moving solve.
+// Check when the pose first settles inside the resolve tolerance and at rest before caching.
 void seatFingers(const handrig::Pose&   pose,
                  const grasp::Shape&    shape,
                  const glm::mat4&       inRig,
@@ -429,7 +429,7 @@ void seatFingers(const handrig::Pose&   pose,
                  grasp::Solution&       solution)
 {
     const auto centre  = grasp::palmCentre();
-    const auto penalty = [&](const grasp::Solution& s)
+    const auto penalty = [&](const grasp::Solution& s, bool* inside = nullptr)
     {
         auto posed       = pose;
         posed.metacarpal = s.thumbTurn;
@@ -452,8 +452,10 @@ void seatFingers(const handrig::Pose&   pose,
                     nearest = za::min(nearest, d / cm);
             }
             if (f == handrig::Thumb)
-                opposed = nearest < 1.8f;
-            if (nearest < 0.1f)
+                opposed = nearest < 1.65f;
+            if (inside && nearest < 0.f && f != handrig::Thumb)
+                *inside = true;
+            if (nearest < (f == handrig::Thumb ? -0.5f : 0.1f))
                 cost += (f == handrig::Thumb ? 1.f : 3.f) * (1.f - nearest);
             if (f != handrig::Thumb && s.finger[f].met && !s.finger[f].startsInside && nearest < 1.65f)
                 ++contacts;
@@ -465,31 +467,26 @@ void seatFingers(const handrig::Pose&   pose,
             if (!grasp::signedDistance(shape, inRig, centre + s.palm, 2.5f * cm, d, at, n))
                 cost += 4.f;
         }
-        return cost + 4.f * za::max(0, 3 - contacts);
+        return cost + 4.f * za::max(0, (opposed ? 2 : 3) - contacts);
     };
-    float best = penalty(solution);
+    bool  inside = false;
+    float best   = penalty(solution, &inside);
     if (!best)
         return;
-    auto retry          = settings;
-    retry.fixedPalm     = true;
-    const auto original = solution;
-    for (const auto& shift :
-         {glm::vec3{0.f, -2.f, 0.f},
-          glm::vec3{0.f, -3.5f, 0.f},
-          glm::vec3{0.f, 1.f, 0.f},
-          glm::vec3{1.f, 2.5f, 0.f},
-          glm::vec3{0.f, 0.f, 0.f},
-          glm::vec3{-2.f, -2.f, 0.f},
-          glm::vec3{2.f, -2.f, 0.f}})
+    auto retry           = settings;
+    retry.fixedPalm      = true;
+    const auto  original = solution;
+    const float step     = inside ? -2.f : 1.f;
+    for (const auto& shift : {glm::vec3{0.f, step, 0.f},
+                              glm::vec3{0.f, inside ? -3.5f : 2.5f, 0.f},
+                              glm::vec3{0.f, inside ? 1.f : -2.f, 0.f},
+                              glm::vec3{2.f, -2.f, 0.f}})
     {
         retry.palmTurnMove = original.palmTurn;
         retry.palmMove     = original.palm + original.palmTurn * (shift * cm);
-        if (shift == glm::vec3{0.f})
-        {
-            retry.palmTurnMove = glm::quat{1.f, 0.f, 0.f, 0.f};
-            retry.palmMove     = glm::vec3{0.f};
-        }
         retry.palmMove *= za::min(1.f, retry.palmLimit / za::max(1e-5f, glm::length(retry.palmMove)));
+        if (glm::distance(retry.palmMove, original.palm) < 0.2f * cm)
+            continue;
         grasp::Solution next;
         grasp::solve(pose, shape, inRig, retry, nullptr, next);
         const float cost = penalty(next);
@@ -614,7 +611,11 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
         // the solves then started from the one before): solved once more, afresh (round 21, third pass). A warm solve
         // keeps what it can of the one before, so where it rests after depended on how it came there (a foregrip
         // taken ten times: the palm 1.3 units apart); afresh, it is the same grip however it was taken.
-        if (!steady || (g.rested && samePlace(inRig, g.restInRig)))
+        // Joining a second hand can leave a long tail of sub-millimetre
+        // motion. Resolve the contact once as soon as the grip is within
+        // tolerance, then again at its final resting place.
+        if ((!steady && (g.rested || held.weapon || held.manual || held.canonical || !held::heldEntity(hand))) ||
+            (g.rested && samePlace(inRig, g.restInRig)))
         {
             return;
         }
@@ -658,7 +659,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     else
     {
         grasp::solve(rh.pose, *shape, inRig, settings, same ? &g.solution : nullptr, solution);
-        if (!same && steady && !held.weapon && !held.canonical && !held.manual && settings.palmLimit > 0.f &&
+        if (!same && (steady || fresh) && !held.weapon && !held.canonical && !held.manual && settings.palmLimit > 0.f &&
             rigUnit > 0.f && held::heldEntity(hand) > 0)
         {
 #ifndef QVR_NO_TESTS
@@ -673,7 +674,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
                 Con_Printf("grip check %.1f us\n", za::nanosecondsToMicroseconds(za::Clock::nowNanoseconds() - begin));
 #endif
         }
-        if (fresh && !held.weapon)
+        if (fresh && steady && !held.weapon)
         {
             Grasp::RestGrip& r = g.restGrips[g.restGripNext];
             r.model            = held.ent->model;
@@ -689,7 +690,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     za::copy(other, other + handrig::FingerCount * handrig::jointsPerFinger, g.other);
     g.otherInRig = otherInRig;
     g.valid      = true;
-    g.rested     = !same && steady;
+    g.rested     = !same && (steady || fresh);
     g.restInRig  = inRig;
     g.model      = held.ent->model;
     g.frame      = frame;

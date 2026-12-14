@@ -597,7 +597,11 @@ bool freeGrip(const Prop& prop)
         return false;
     const auto      mode = static_cast<Mode>(za::lround(props::value(prop.slot, props::Key::GripMode)));
     const glm::vec3 size = prop.hi - prop.lo;
-    return mode != Mode::Fixed && za::max(size.x, za::max(size.y, size.z)) >= 0.05f * units::metresToUnits();
+    const float     span = za::max(size.x, za::max(size.y, size.z)) / units::metresToUnits();
+    // A wide, independently supported load needs the existing two-hand
+    // surface fit. A hand on its far side need not face the other hand.
+    return mode != Mode::Fixed && span >= 0.05f &&
+           (mode != Mode::WhereTaken || za::min(size.x, za::min(size.y, size.z)) < 0.40f * units::metresToUnits());
 }
 
 // Take the surface in front of the curling fingers, keeping the orientation and the point
@@ -624,12 +628,21 @@ glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& ta
                 distance = za::min(distance, (at[i] - (n[i] > 0.f ? prop.lo[i] : prop.hi[i])) / n[i]);
         best = at - n * distance;
     }
+    // On a shaft, include the full width of the palm: an adjacent flared
+    // head can cut across several fingers of a tilted hand.
+    float width = 2.f * cm;
+    if (za::lround(props::value(prop.slot, props::Key::GripMode)) == static_cast<int>(Mode::Handle))
+    {
+        const auto axis = handleOf(prop, settingsOf(prop.slot, false)).k;
+        width += 4.f * cm * geom::smoothstep(0.4f, 0.7f, za::fabs(n[axis]));
+    }
+    const auto probe = at - n * za::max(width, 4.f * cm);
     for (za::SizeT i = 0; i + 2 < v.size(); i += 3)
     {
-        const auto  q     = geom::closestOnTriangle(at - n * (4.f * cm), v[i], v[i + 1], v[i + 2]);
+        const auto  q     = geom::closestOnTriangle(probe, v[i], v[i + 1], v[i + 2]);
         const float depth = glm::dot(q - at, n);
         const auto  side  = q - at - n * depth;
-        const float cost  = depth + glm::dot(side, side) / (2.f * cm);
+        const float cost  = depth + glm::dot(side, side) / width;
         if (cost < score)
         {
             best  = q;
@@ -637,7 +650,7 @@ glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& ta
         }
     }
     const auto over = cp + frame.palmNormal * glm::dot(frame.palm - cp, frame.palmNormal);
-    return glm::mix(over, frame.palm, 0.22f) + frame.palmNormal * (0.25f * cm) - taken.rot * best;
+    return glm::mix(over, frame.palm, 0.18f) + frame.palmNormal * (0.25f * cm) - taken.rot * best;
 }
 
 glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit, bool caught)
@@ -876,7 +889,7 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
-bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift)
+bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit)
 {
     const auto it = heldProps.find(NUM_FOR_EDICT(ent));
     if (it == heldProps.end() || it->second.model != modelOf(ent))
@@ -889,6 +902,8 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
     const bool left  = hand == h.hand ? h.left : !h.left;
     const auto frame = handFrameOf(player, hand, left);
     shift            = current.pos - surfacePlace(h.prop, frame, current);
+    if (fitLimit)
+        *fitLimit = settingsOf(h.prop.slot, left).mode == Mode::Handle ? 0.f : 0.01f * units::metresToUnits();
     return true;
 }
 
