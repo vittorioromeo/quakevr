@@ -13,13 +13,17 @@ lit='hand=0 open=1 frame=8 lit=1'
 out='hand=0 open=1 frame=8 lit=0'
 belt='hand=-1 open=0 frame=0 lit=0'
 take='map vrtesthall;wait70;vr_mock_hand_to off lighter;wait6;vr_mock_button off grip 1;wait6;vr_lighter_info;vr_mock_hand off -0.15 1.35 -0.4 0 0 0;wait20'
-pinch='vr_mock_hand_to main -4 -277 45;wait6;vr_mock_button main grip 1;wait4;vr_mock_button main grip 0;wait5;vr_mock_hand main 0.3 1.2 -0.3 0 0 0;wait24;vr_lighter_info'
-turn='vr_mock_hand off -0.15 1.35 -0.4 0 0 180;wait30;vr_lighter_info;vr_mock_hand off -0.15 1.35 -0.4 0 0 0;wait30;vr_lighter_info'
+pinch='vr_mock_hand_to main -4 -277 45;wait6;vr_mock_button main trigger 1;wait4;vr_mock_button main trigger 0;wait5;vr_mock_hand main 0.3 1.2 -0.3 0 0 0;wait24;vr_lighter_info'
+turn='vr_mock_hand off -0.15 1.35 -0.4 -90 0 0;wait35;vr_lighter_info;vr_mock_hand off -0.15 1.35 -0.4 0 0 0;wait30;vr_lighter_info'
 letgo='vr_mock_button off grip 0;wait15;vr_lighter_info'
 s=$(states "$(run_lighter "$take;$pinch;$turn;vr_lighter_toggle;wait30;vr_lighter_toggle;wait30;vr_lighter_info;$letgo")")
 check $([ "$s" = "$closed|$lit|$out|$out|$lit|$belt" ] && echo 1 || echo 0) "pinch, invert, stay out, reopen and release ($s)"
 s=$(states "$(run_lighter "$take;vr_mock_turn_velocity 1;vr_mock_hand_turn off 2 0 0;wait45;vr_mock_hand_turn off 48 0 0;wait24;vr_lighter_info;$letgo")")
 check $([ "$s" = "$closed|$lit|$belt" ] && echo 1 || echo 0) "wrist flick ($s)"
+s=$(states "$(run_lighter "$take;vr_lighter_toggle;wait30;vr_mock_hand_to main -4 -277 45;wait6;vr_mock_button main grip 1;wait6;vr_mock_button off grip 0;wait8;vr_lighter_info;vr_mock_button main grip 0;wait30;vr_lighter_info")")
+check $([ "$s" = "$closed|hand=1 open=1 frame=8 lit=1|$belt" ] && echo 1 || echo 0) "transfer lit lighter ($s)"
+s=$(states "$(run_lighter "$take;vr_magholster_return_time 0.8;vr_lighter_toggle;wait30;vr_mock_hand_glide 0.22;vr_mock_hand_to off -4 -250 55;wait10;vr_mock_button off grip 0;wait8;vr_lighter_info;wait300;vr_lighter_info")")
+check $([ "$s" = "$closed|hand=-1 open=1 frame=8 lit=1|$belt" ] && echo 1 || echo 0) "throw lit and return closed ($s)"
 s=$(run_lighter "vr_scenario highlight_destruction;wait75;setpos 9 620 27 0 90 0;wait30;vr_lighter_take;vr_lighter_toggle;wait30;vr_lighter_info;vr_mock_hand_to off 11 671 41.5;wait30;vr_lighter_info;wait8")
 check $(grep -q 'vr_dynbundle lit' <<<"$s" && echo 1 || echo 0) "yard fuse catches"
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'

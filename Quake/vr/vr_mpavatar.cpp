@@ -80,7 +80,6 @@
 #include "vr_disarmviz.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_lighter_pose.hpp"
-#include "vr_held.hpp"
 #include "vr_lighter_fx.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
@@ -1580,16 +1579,18 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
     else
     {
         flashlight::drawOther(e, a.lamp, origin, d.lamp);
-        for (const auto& h : a.hands)
+        const auto& l = a.lamp;
+        if (l.flags & VrDrawnLamp::lighterBit)
         {
-            if (!(h.flags & VrDrawnHand::lighterBit) || !(h.flags & VrDrawnHand::weaponBit))
-                continue;
-            const glm::vec3 at  = origin + h.weaponOrigin;
-            const glm::quat rot = glm::quat_cast(held::axesFromAngles(&h.weaponAngles.x, false));
-            lighterpose::drawOther(at, rot, za::min(8, static_cast<int>(h.weaponFrame)), d.lighter);
-            if (h.weaponSkin && h.weaponFrame >= 5)
-                lighterfx::remote(e, at + rot * glm::vec3{0.f, -0.15f, 1.18f}, rot * glm::vec3{0.f, 0.f, 1.f});
-            break;
+            const auto  at    = origin + l.lighterAt;
+            const auto& rot   = l.lighterRot;
+            const int   frame = za::min(8, l.lid & 15);
+            lighterpose::drawOther(at, rot, frame, d.lighter, l.lighterScale());
+            if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
+                lighterfx::remote(e,
+                                  at + rot * glm::vec3{0.f, -0.15f, 1.18f} * l.lighterScale(),
+                                  rot * glm::vec3{0.f, 0.f, 1.f},
+                                  l.lighterScale());
         }
     }
 }
@@ -2923,6 +2924,11 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
                 bh.angles[i] = slerpAngles(ph.angles[i], bh.angles[i], t);
             }
         }
+    }
+    if (p.lamp.flags & b.lamp.flags & VrDrawnLamp::lighterBit)
+    {
+        b.lamp.lighterAt  = glm::mix(p.lamp.lighterAt, b.lamp.lighterAt, t);
+        b.lamp.lighterRot = glm::slerp(p.lamp.lighterRot, b.lamp.lighterRot, t);
     }
     if ((p.lamp.flags & VrDrawnLamp::placedBit) && (b.lamp.flags & VrDrawnLamp::placedBit)) // (his torch: wpnsync)
     {

@@ -1239,6 +1239,24 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 // The prop's drawn corners (metres), false if it has too few for a hull.
 [[nodiscard]] bool propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points)
 {
+    // The thin bevels and bands compete for the hull budget, leaving an asymmetric
+    // support polygon. Keep the six outer ends on each flat cap of the bundle.
+    if (const auto* model = modelOf(ent); model && !ZA_STRCMP(model->name, "progs/vr_dynbundle.mdl"))
+    {
+        points.clear();
+        constexpr float radius = 2.43f; // 1.63 centre spacing plus the outer tube
+        constexpr float y      = 0.8660254f * radius;
+        for (float z : {-4.5f, 4.5f})
+        {
+            for (float sign : {-1.f, 1.f})
+            {
+                points.pushBack(world->toM(glm::vec3{sign * radius, 0.f, z}));
+                points.pushBack(world->toM(glm::vec3{sign * radius * 0.5f, y, z}));
+                points.pushBack(world->toM(glm::vec3{sign * radius * 0.5f, -y, z}));
+            }
+        }
+        return true;
+    }
     za::Vector<glm::vec3>& vertices = scratch.propVerts;
     if (!held::drawnVertices(ent, vertices) || vertices.size() < 4)
     {

@@ -28,6 +28,7 @@
 #include "host.h"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter.hpp"
+#include "vr_magholster.hpp"
 #include "vr_avatar.hpp"
 #include "vr_coil.hpp"
 #include "vr_flatplay.hpp"
@@ -90,12 +91,12 @@ void mount(const hands::State& s, glm::vec3& origin, glm::quat& rot)
                                    (view::playerArmourShown() ? vr_lighter_armor_forward.value : 0.f),
                                side * (0.09f + vr_lighter_out.value),
                                0.1f + vr_lighter_up.value + vr_body_belt_up.value};
-    const glm::vec3     clip = torso.pelvis.pos + axes * offset * m2w + axes[0] * 0.34f;
+    const glm::vec3     clip = torso.pelvis.pos + axes * offset * m2w + axes[0] * (0.34f * lighter::scale());
     rot                      = glm::normalize(
         glm::quat_cast(axes) * glm::angleAxis(glm::radians(vr_lighter_yaw.value * side), glm::vec3{0.f, 0.f, 1.f}) *
         glm::angleAxis(glm::radians(-za::clamp(vr_lighter_tilt.value, -90.f, 90.f)), glm::vec3{0.f, 1.f, 0.f}) *
         glm::angleAxis(glm::radians(vr_lighter_roll.value * side), glm::vec3{1.f, 0.f, 0.f}));
-    origin = clip - rot * bottom;
+    origin = clip - rot * bottom * lighter::scale();
 }
 
 void inHand(const hands::State& s, int hand, glm::vec3& origin, glm::quat& rot)
@@ -114,7 +115,7 @@ void inHand(const hands::State& s, int hand, glm::vec3& origin, glm::quat& rot)
                          glm::angleAxis(glm::radians(vr_lighter_hand_roll.value * mirror), fwd) * base);
     const glm::vec3 cm{vr_lighter_hand_x.value, mirror * vr_lighter_hand_y.value, vr_lighter_hand_z.value};
     origin = s.pos[hand] + axes * (gripFrame.channelPoint + cm * (0.01f * units::metresToUnits())) +
-             rot * glm::vec3{0.f, 0.f, 0.65f};
+             rot * glm::vec3{0.f, 0.f, 0.65f * lighter::scale()};
 }
 
 glm::vec3 modelAngles(const glm::quat& rot)
@@ -129,6 +130,8 @@ bool pose(const hands::State& s, glm::vec3& origin, glm::quat& rot)
 {
     if (!lighter::enabled() || !s.valid || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
         return false;
+    if (lighter::loosePose(origin, rot))
+        return true;
     if (const int h = lighter::heldHand(); h >= 0)
         inHand(s, h, origin, rot);
     else
@@ -140,7 +143,7 @@ glm::vec3 wick(const hands::State& s)
 {
     glm::vec3 p;
     glm::quat q;
-    return pose(s, p, q) ? p + q * wickPoint : glm::vec3{0.f};
+    return pose(s, p, q) ? p + q * wickPoint * lighter::scale() : glm::vec3{0.f};
 }
 
 bool heldPlace(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& angles)
@@ -178,8 +181,8 @@ bool beltSlot(const hands::State& s, flashlight::BeltSlot& out)
     if (!lighter::enabled() || !s.valid || flatplay::active())
         return false;
     mount(s, out.middle, out.rot);
-    out.tail  = out.middle + out.rot * bottom;
-    out.lens  = out.middle - out.rot * bottom;
+    out.tail  = out.middle + out.rot * bottom * lighter::scale();
+    out.lens  = out.middle - out.rot * bottom * lighter::scale();
     out.reach = 0.07f * units::metresToUnits() * za::clamp(vr_lighter_grab_range.value, 0.25f, 4.f);
     return true;
 }
@@ -205,7 +208,7 @@ void setBeltTurn(const hands::State& s, const glm::quat& rot)
     set(vr_lighter_roll, sideSign() * za::atan2(m[1][2], m[2][2]));
 }
 
-void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::ViewEntity& ve)
+void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::ViewEntity& ve, float scale)
 {
     entity_t& e  = ve.ent;
     e.model      = view::viewModel(modelName);
@@ -215,7 +218,7 @@ void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::V
     e.skinnum              = 0;
     e.colormap             = vid.colormap;
     e.alpha                = ENTALPHA_DEFAULT;
-    e.scale                = ENTSCALE_DEFAULT;
+    e.scale                = static_cast<byte>(ENTSCALE_ENCODE(scale));
     const glm::vec3 angles = modelAngles(rot);
     for (int i = 0; i < 3; i++)
     {
@@ -239,8 +242,8 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     glm::quat q;
     ve.visible = false;
     if (pose(s, p, q))
-        drawOther(p, q, lighter::frame(), ve);
-    if (!ve.visible || lighter::heldHand() < 0 || vr_lighter_cord.value == 0.f)
+        drawOther(p, q, lighter::frame(), ve, lighter::scale());
+    if (!ve.visible || (lighter::heldHand() < 0 && !lighter::loose()) || vr_lighter_cord.value == 0.f)
     {
         c.cord.hide();
         return;
@@ -248,21 +251,15 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     glm::vec3 belt;
     glm::quat turn;
     mount(s, belt, turn);
-    coil::Style style;
-    if (vr_lighter_cord.value == 2.f)
-        style = coil::coiled();
-    else
+    const glm::vec3 anchor = belt + turn * bottom * lighter::scale(), tail = p + q * bottom * lighter::scale();
+    if (vr_lighter_cord.value != 2.f)
     {
-        style.chain      = true;
-        style.length     = 0.243f;
-        style.wireRadius = 0.0015f;
-        style.linkLength = 0.012f;
-        style.linkWidth  = 0.006f;
-        style.albedo     = {0.2f, 0.19f, 0.175f};
-        style.rust       = {0.3f, 0.13f, 0.05f};
+        c.cord.hide();
+        magholster::gearChain(magholster::Gear::Lighter, s, anchor, tail, lighter::loose());
+        return;
     }
     const glm::vec3 down{0.f, 0.f, -1.f};
-    c.cord.update(belt + turn * bottom, turn * down, p + q * bottom, q * down, style);
+    c.cord.update(anchor, turn * down, tail, q * down, coil::coiled());
 }
 
 void drawOpaque()

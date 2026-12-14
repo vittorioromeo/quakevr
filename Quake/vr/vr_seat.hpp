@@ -163,6 +163,7 @@ enum class Part
     Blood, // vr_blood.cpp: the screen's blood: the hits on the seat's own player, his low-health beat
     // sysaudit2:
     HolsterZones, // vr_holsterzones.cpp: the zones as the seat drew them, its hands' picks (hysteresis), drags
+    GearTethers,  // the two retractable belt items
     MagHolster,   // vr_magholster.cpp: the seat's bind button presses and the return command, not yet polled
     // sysseat:
     PouchWobble, // vr_pouchitems.cpp: the rounds' wobble springs in the seat's own ammo pouch

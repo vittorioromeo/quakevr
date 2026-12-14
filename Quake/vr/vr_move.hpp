@@ -47,8 +47,6 @@ struct VrDrawnHand
     // its own (view::solveHands). Written: the place, the turn, the model and the frame (11 B); with weaponBit the
     // weapon's place and turn as the server placed it (12 B more: view::placeHeld, drawn as is; bots3).
     static constexpr za::U8 solveBit = 16;
-    // The lighter uses the existing drawn item transform, frame and skin (flame on/off).
-    static constexpr za::U8 lighterBit = 32;
     static constexpr int    fingers = 5, joints = 3;
     za::U8                  flags{0};
     glm::vec3               handOrigin{0.f};           // world
@@ -142,6 +140,16 @@ void                    writeGunLook(sizebuf_t* buf, const VrGunLook& l);
 // along its +x. Multiplayer only.
 struct VrDrawnLamp
 {
+    // Independent of the hand slots: a thrown lighter can remain out after both hands fill.
+    static constexpr za::U8 lighterBit = 8;
+    static constexpr za::U8 burning = 16, loose = 32, main = 64;
+    za::U8                  lid{}, size16{16};
+    glm::vec3               lighterAt{};
+    glm::quat               lighterRot{1.f, 0.f, 0.f, 0.f};
+    float                   lighterScale() const
+    {
+        return size16 < 8 ? 0.5f : size16 > 32 ? 2.f : size16 / 16.f;
+    }
     static constexpr za::U8 placedBit = 1; // placed (the rest written)
     static constexpr za::U8 shownBit  = 2; // its model drawn (flat-screen play hides it at the eyes)
     static constexpr za::U8 litBit    = 4; // lit (its reach follows)

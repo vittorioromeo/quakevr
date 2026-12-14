@@ -586,6 +586,7 @@ int lighterManual = -1; // seat-shared: invalidates the shared menu page when it
     za::Vector<Item>
         list{cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}})
                  .help("Grip the lighter to take it. Flick your wrist or press the trigger to flip the lid. Let go to put it away."),
+             slider("Lighter Size", vr_lighter_scale, 0.5f, 2.f, 0.0625f, "%.2fx"),
              cycle("Side", vr_lighter_side, {{-1.f, "Opposite Flashlight"}, {0.f, "Left"}, {1.f, "Right"}}),
              cycle("Cord", vr_lighter_cord, {{0.f, "None"}, {1.f, "Chain"}, {2.f, "Coil"}}),
              cycle("Wrist Flick", vr_lighter_flick, {{0.f, "Off"}, {1.f, "On"}}),

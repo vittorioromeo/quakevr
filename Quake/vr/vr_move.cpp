@@ -2,6 +2,7 @@
 // velocities and offsets need more precision than protocol coordinates give.
 
 #include "vr_move.hpp"
+#include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
@@ -200,9 +201,16 @@ VrGunLook readGunLook()
 
 void writeDrawnLamp(sizebuf_t* buf, const VrDrawnLamp& l, const glm::vec3& origin)
 {
-    const za::U8 flags = (l.flags & VrDrawnLamp::placedBit) ? l.flags : 0;
+    const za::U8 flags = (l.flags & VrDrawnLamp::placedBit) ? l.flags : l.flags & VrDrawnLamp::lighterBit;
     MSG_WriteByte(buf, flags);
-    if (!flags)
+    if (flags & VrDrawnLamp::lighterBit)
+    {
+        MSG_WriteByte(buf, l.lid);
+        MSG_WriteByte(buf, l.size16);
+        writeEighths(buf, l.lighterAt, origin);
+        MSG_WriteLong(buf, static_cast<int>(netquat::pack(l.lighterRot)));
+    }
+    if (!(flags & VrDrawnLamp::placedBit))
     {
         return;
     }
@@ -335,9 +343,16 @@ VrDrawnLamp readDrawnLamp(const glm::vec3& origin)
 {
     VrDrawnLamp l;
     l.flags = static_cast<za::U8>(MSG_ReadByte());
+    if (l.flags & VrDrawnLamp::lighterBit)
+    {
+        l.lid        = static_cast<za::U8>(MSG_ReadByte());
+        l.size16     = static_cast<za::U8>(MSG_ReadByte());
+        l.lighterAt  = readEighths(origin);
+        l.lighterRot = netquat::unpack(static_cast<za::U32>(MSG_ReadLong()));
+    }
     if (!(l.flags & VrDrawnLamp::placedBit))
     {
-        l.flags = 0;
+        l.flags &= VrDrawnLamp::lighterBit;
         return l;
     }
     l.origin = readEighths(origin);

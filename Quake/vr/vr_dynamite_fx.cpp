@@ -32,7 +32,7 @@ namespace
 {
 constexpr int   audioBase = -0x120000;
 constexpr int   lightBase = -0x130000;
-constexpr float thickness = 0.175f; // radius in model units
+constexpr float thickness = 0.135f; // radius in model units
 
 struct Cord
 {
@@ -63,6 +63,7 @@ struct State
 {
     za::Vector<Prop> props;
     sfx_t*           loop{nullptr};
+    sfx_t*           ignition{nullptr};
     za::U32          seed{0x64796e61u};
 };
 State state; // seat-shared: one sound and particle stream per network entity, a separate drawn cord for each view
@@ -128,11 +129,25 @@ void hiss(Prop& p, const glm::vec3& at)
     }
 }
 
-void burn(Prop& p, const glm::vec3& tip, float dt, float scale, float pulse)
+void burn(Prop& p, const glm::vec3& tip, float dt, float scale, float pulse, bool caught)
 {
     if (p.emitted == host_framecount)
     {
         return; // split views share both pools
+    }
+    // Play the sharp initial fizz only on a witnessed transition. First sight of an
+    // already lit prop, a late second seat and reacquiring a stolen loop are all silent here.
+    if (caught && p.emitted < host_framecount - 1)
+    {
+        if (!state.ignition)
+        {
+            state.ignition = S_PrecacheSound("vr/nail_sizzle1.wav");
+        }
+        if (state.ignition)
+        {
+            vec3_t pos{tip.x, tip.y, tip.z};
+            S_StartSoundPitch(audioBase - p.number, 2, state.ignition, pos, 0.95f, 1.8f, 0.8f);
+        }
     }
     p.emitted = host_framecount;
     hiss(p, tip);
@@ -248,7 +263,7 @@ void bend(Cord& c, float dt)
 {
     const glm::vec3 end  = c.at(centreline[segments]);
     const glm::vec3 move = end - c.last;
-    const glm::vec3 sag{0.f, 0.f, -0.65f * c.scale};
+    const glm::vec3 sag{0.f, 0.f, -0.8f * c.scale};
     if (c.frame != host_framecount - 1 || glm::dot(move, move) > 400.f)
     {
         c.lag   = sag;
@@ -256,7 +271,7 @@ void bend(Cord& c, float dt)
     }
     else if (dt > 0.f)
     {
-        c.lag -= 0.55f * move;
+        c.lag -= 0.68f * move;
         shape(c);
         glm::vec3 push = brush(c);
         // The floor or wall can stop the free end too. A leaf check first avoids tracing
@@ -273,7 +288,7 @@ void bend(Cord& c, float dt)
         while (dt > 0.f)
         {
             const float h = za::min(dt, 0.008f);
-            c.speed += ((sag - c.lag) * 280.f + push * 1700.f - c.speed * 13.f) * h;
+            c.speed += ((sag - c.lag) * 280.f + push * 1700.f - c.speed * 10.f) * h;
             c.lag += c.speed * h;
             dt -= h;
             const float length = glm::length(c.lag);
@@ -313,20 +328,21 @@ void setup(Prop& p, const entity_t& e, float dt)
     {
         return;
     }
-    c.left     = left;
-    c.pulse    = pulse;
-    c.x        = x;
-    c.y        = y;
-    c.z        = z;
-    c.scale    = scale;
-    c.uploaded = false;
-    c.origin   = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
+    const bool caught = c.frame >= 0 && c.frame == host_framecount - 1 && c.pulse == 0.f;
+    c.left            = left;
+    c.pulse           = pulse;
+    c.x               = x;
+    c.y               = y;
+    c.z               = z;
+    c.scale           = scale;
+    c.uploaded        = false;
+    c.origin = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
     bend(c, dt);
     if (lit)
     {
         const glm::vec3 tip = c.path[c.n];
         emissive::powerupGlowLight(lightBase - p.number, tip, pulse, 28.f * scale, {1.f, 0.10f, 0.018f});
-        burn(p, tip, dt, scale, pulse);
+        burn(p, tip, dt, scale, pulse, caught);
     }
 }
 
@@ -342,7 +358,8 @@ gfx::TubeBatch build(const Cord& c)
     const int       n       = c.n;
     const auto&     path    = c.path;
 
-    gfx::TubeRing rings[segments + 4];
+    constexpr int fibres = 4;
+    gfx::TubeRing rings[segments + 3 + fibres * 4];
     int           count = 0;
     for (int i = 0; i <= n; ++i)
     {
@@ -351,7 +368,8 @@ gfx::TubeBatch build(const Cord& c)
         const glm::vec3 across = glm::normalize(y - along * glm::dot(along, y));
         const float     t      = i == n ? left : static_cast<float>(i) / segments;
         const float     heat   = pulse * za::max(0.f, 1.f - (left - t) * 6.f);
-        rings[count++]         = {{path[i], radius},
+        const float     worn   = za::max(0.f, 1.f - (left - t) * 7.f);
+        rings[count++]         = {{path[i], radius * (1.f - 0.2f * worn)},
                                   {across, 0.f},
                                   {along, t * fuseLength * scale},
                                   {ambient + glm::vec3{5.f, 0.48f, 0.06f} * heat, 0.f},
@@ -360,10 +378,39 @@ gfx::TubeBatch build(const Cord& c)
     }
     // Close the end face with the braid shader's cut-rope disc.
     gfx::TubeRing cap = rings[count - 1];
-    cap.lampDir.w     = 10.f + radius;
+    const float   rim = cap.mid.w;
+    cap.lampDir.w     = 10.f + rim;
     rings[count++]    = cap;
     cap.mid.w         = 0.f;
     rings[count++]    = cap;
+    // The rope shader's loose-fibre rings (kind 2). Start just under the face, splay
+    // unevenly and taper to points. Zero-radius rings join the fibres in a single draw.
+    if (left > 0.f && pulse == 0.f)
+    {
+        const glm::vec3     along{cap.along}, across{cap.across};
+        const glm::vec3     other = glm::cross(along, across);
+        constexpr glm::vec2 offsets[fibres]{{0.91f, 0.42f}, {-0.17f, 0.98f}, {-0.99f, -0.12f}, {0.40f, -0.92f}};
+        constexpr float     lengths[fibres]{2.4f, 1.5f, 2.9f, 2.f};
+        for (int i = 0; i < fibres; ++i)
+        {
+            const glm::vec3 out    = offsets[i].x * across + offsets[i].y * other;
+            const glm::vec3 root   = path[n] + rim * (out * 0.53f - along * 0.18f);
+            const glm::vec3 dir    = glm::normalize(along + out * (0.32f + 0.07f * i));
+            const glm::vec3 tip    = root + dir * (rim * lengths[i]);
+            gfx::TubeRing   strand = cap;
+            strand.lampDir.w       = 2.f;
+            strand.along           = {dir, cap.along.w};
+            strand.across          = {glm::cross(along, out), 0.f};
+            strand.mid             = {root, 0.f};
+            rings[count++]         = strand;
+            strand.mid.w           = rim * 0.30f;
+            rings[count++]         = strand;
+            strand.mid             = {(root + tip) * 0.5f - out * (rim * 0.16f), rim * 0.18f};
+            rings[count++]         = strand;
+            strand.mid             = {tip, 0.f};
+            rings[count++]         = strand;
+        }
+    }
     return gfx::uploadTube({rings, static_cast<za::SizeT>(count)});
 }
 

@@ -7499,7 +7499,7 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
-        if (lighter::heldHand() >= 0)
+        if (lighter::heldHand() >= 0 || lighter::loose())
             lighter::reset();
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();

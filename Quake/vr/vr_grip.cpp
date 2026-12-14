@@ -804,6 +804,55 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
+glm::vec3 palmShift(edict_t* ent, edict_t* player, int hand, const Place& current)
+{
+    const auto it = heldProps.find(NUM_FOR_EDICT(ent));
+    if (it == heldProps.end() || it->second.model != modelOf(ent))
+    {
+        return {};
+    }
+    const Held& h    = it->second;
+    const Prop& prop = h.prop;
+    if (h.pouch || prop.brush || prop.slot < 0 || props::value(prop.slot, props::Key::FingerManual) >= 0.5f)
+    {
+        return {};
+    }
+    const Settings  s       = settingsOf(prop.slot, hand == 0);
+    const glm::vec3 size    = prop.hi - prop.lo;
+    const float     longest = za::max(size.x, za::max(size.y, size.z));
+    const float     cm      = 0.01f * units::metresToUnits();
+    // Preserve fingertip pinches and a large object's independent grip points.
+    if (s.mode != Mode::Palm || longest < 5.f * cm || longest > 20.f * cm)
+    {
+        return {};
+    }
+    const HandFrame f      = handFrameOf(player, hand, hand == 0);
+    const glm::vec3 n      = glm::normalize(f.palmNormal);
+    const glm::vec3 over   = f.channelPoint - n * glm::dot(f.channelPoint - f.palm, n);
+    const glm::vec3 centre = middleOf(prop) + s.com;
+    const glm::vec3 delta  = current.pos + current.rot * centre - over - s.move;
+    const float     depth  = glm::dot(delta, n);
+    const float     gap    = depth - reach(prop, current.rot, centre, -n);
+    // The overlap fit already handles a hand against the object. If a thumb alone
+    // caught the edge, draw the palm in along the normal and centre the fingers.
+    if (gap <= cm)
+    {
+        return {};
+    }
+    return delta - n * (depth - gap);
+}
+
+void handOff(int num, edict_t* player, int hand)
+{
+    if (const auto it = heldProps.find(num); it != heldProps.end() && it->second.hand != hand)
+    {
+        Held& h = it->second;
+        h.hand  = hand;
+        h.left  = hand == 0;
+        h.frame = handFrameOf(player, hand, h.left);
+    }
+}
+
 void forget(int num)
 {
     heldProps.erase(num);

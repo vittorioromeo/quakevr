@@ -14,9 +14,11 @@
 
 [New: not yet sorted]
 VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}
-VR: Check the lighter opposite the flashlight and adjust it in Holster Setup. Try both hands, a wrist flick, a pinch on the lid, covering the flame, a soft and a strong breath, inversion, the river and releasing it. {tags:vr,physics} {test:highlight_destruction}
-VR: Check palm grip, thumb wrap, finger clipping and fuse motion on the sticks and bundles behind spawn. Check the wall torches at the chapel and store entrances. {tags:vr,physics,weapons} {test:highlight_destruction}
-VR: Brush grass with a hand or prop and stomp it. Watch how it bends outward and recovers after a blast. Check that the dust clears the view. {tags:vr,physics,graphics} {test:highlight_destruction}
+VR: Check the lighter opposite the flashlight and adjust it in Holster Setup. Try both hands, a wrist flick, a trigger tap near the lid, a grip transfer, swiping then covering the flame for a second, a soft and a strong breath, inversion, the river and releasing it. {tags:vr,physics} {test:highlight_destruction}
+VR: Check the bundles stand steady behind spawn. Check grip, fuse sag, frayed tips and the initial sizzle on both sizes. Check the wall torches at the chapel and store entrances. {tags:vr,physics,weapons} {test:highlight_destruction}
+VR: Reverse direction quickly while brushing grass. Check a hovering prop leaves it alone until contact, then stomp it. Watch how it bends outward and recovers after a blast. Check that the dust clears the view. {tags:vr,physics,graphics} {test:highlight_destruction}
+VR: Throw the flashlight and the open lighter. Watch each chain follow, settle and retract. Check the lighter snaps shut on the belt. Try the size slider and listen for pickup and ignition. {tags:vr,physics} {test:highlight_destruction}
+VR: Slowly pass a rock from one hand to the other at the edge of reach. Check that the fingers close around it or the grab misses, and tiny objects still pinch. {tags:vr,physics} {test:highlight_destruction}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

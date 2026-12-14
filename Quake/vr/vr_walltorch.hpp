@@ -36,6 +36,9 @@ inline constexpr float stickHeadX = 1.2f;
 // stretched back as it is swung), about its origin in its axes. False: not one of them.
 [[nodiscard]] bool stretch(const entity_t* e, glm::vec3& k);
 
+// The pocket lighter uses only the animated flame. No torch particles or general heat source.
+void miniature(const glm::vec3& wick, const glm::vec3& tip, float phase);
+
 // Server (single player: the client's last frame, QC's torchflametouch): what of you the flame of the torch you hold
 // (client entity `ent`) touches (selfcollide::FlameTouchPart bits, the deepest contact's bit (but the holding hand's)
 // times 256 added; 0: nothing, not held, or neither vr_burn_self nor

@@ -2825,14 +2825,14 @@ void splatWalker(const glm::vec3& bottom,
                  const float      crushReach,
                  SplatCount&      n)
 {
-    bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, 0.f, 0.f, dur});
     ++n.walkers;
     if (gait == Gait::Footprint)
     {
         const float foot = za::clamp(halfWidth, 4.f, 40.f) * crushReach;
-        bendmap::splatCircle(bendmap::Circle{bottom, vel, 0.f, 0.f, foot, 1.f, dur});
+        bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, foot, 1.f, dur, true});
         return;
     }
+    bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, 0.f, 0.f, dur});
     const float foot = za::clamp(vr_grass_foot.value, 0.f, 64.f) * za::clamp(halfWidth / 16.f, 0.6f, 2.5f) * crushReach;
     if (foot <= 0.f)
     {
@@ -2841,7 +2841,8 @@ void splatWalker(const glm::vec3& bottom,
     const float     a = yaw * (3.14159265f / 180.f);
     const glm::vec3 fwd{za::cos(a), za::sin(a), 0.f};
     const glm::vec3 right{fwd.y, -fwd.x, 0.f};
-    const float     spread = halfWidth * 0.4f;
+    // Keep the paired foot pads under the stance even when their radius is small.
+    const float spread = gait == Gait::Biped ? za::min(halfWidth * 0.4f, foot * 0.72f) : halfWidth * 0.4f;
     if (gait == Gait::Biped)
     {
         bendmap::splatCircle(bendmap::Circle{bottom + right * spread, vel, 0.f, 0.f, foot, 1.f, dur});
@@ -2896,6 +2897,13 @@ void fillLightStyles(GrassUbo& ubo)
 
 void pileSplat(); // (vr_grass_test's still pile: below)
 void fillDlights(GrassUbo& ubo);
+
+// Box3D's broad radius includes six extra units (nine on a ragdoll limb).
+// Use the physical footprint with enough margin for the four-unit bend grid.
+[[nodiscard]] float propRadius(float broad, float footprint)
+{
+    return za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
+}
 
 void updateFrameUbo()
 {
@@ -3102,7 +3110,12 @@ void updateFrameUbo()
                     bendmap::splatCircle(bendmap::Circle{footPos, v, rad, 1.f, 0.f, 0.f, dur});
                     continue;
                 }
-                splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
+                const Gait gait = gaitOf(e->model);
+                // Loose items have no legs outside their model. Drop the monster's extra eight units.
+                const float touch = gait == Gait::Footprint
+                                        ? za::clamp(halfW + 1.f, 3.f, 44.f) * za::clamp(vr_grass_bend_monster.value, 0.f, 6.f)
+                                        : rad;
+                splatWalker(footPos, v, e->angles[YAW], halfW, gait, touch, dur, crushReach, n);
             }
         }
 
@@ -3165,13 +3178,14 @@ void updateFrameUbo()
                                      gather,
                                      [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
             {
-                radius *= za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
+                radius = propRadius(radius, footprint);
                 const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
                 if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
                 {
                     return;
                 }
-                bendmap::splatCircle(bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur});
+                bendmap::splatCircle(
+                    bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur, true});
                 ++n.bodies;
             });
         }
@@ -3530,14 +3544,16 @@ struct BladeBend
         return out;
     }
     const float up    = root.z - t.bottomZ;
-    const float reach = za::max(t.reach, 8.f);
-    if (up > reach * 1.1f || up < -reach * 1.6f)
+    const float reach = za::max(za::fabs(t.reach), 8.f);
+    const bool  tips  = t.reach < 0.f && up <= 0.f;
+    const float limit = tips ? height : reach * (up > 0.f ? 1.1f : 1.6f);
+    if (za::fabs(up) >= limit)
     {
         return out;
     }
     const glm::vec2 mid      = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
-    const float     vertical = 1.f - geom::smoothstep(up > 0.f ? 0.8f * reach : 1.15f * reach,
-                                                      reach * (up > 0.f ? 1.1f : 1.6f),
+    const float     vertical = 1.f - geom::smoothstep(tips ? height * 0.65f : (up > 0.f ? 0.8f * reach : 1.15f * reach),
+                                                      limit,
                                                       za::fabs(up));
     const float     fade = vertical * (1.f - geom::smoothstep(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid)));
     out.push             = t.push * (fade * u.params2.z);
@@ -4497,7 +4513,7 @@ void bendWatchStep()
             return;
         }
         // (its push's reach and its crush's, as updateFrameUbo splats it, and a margin)
-        const float reach = za::max(radius * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f),
+        const float reach = za::max(propRadius(radius, footprint),
                                     footprint * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
                             BENDWATCH_NEAR;
         for (int i = 0; i < w.count; ++i)
@@ -4596,17 +4612,18 @@ struct TestTunable
     const Tunable* tunable;
     const char*    value;
 };
-const TestTunable TEST_TUNABLES[8] = {
+const TestTunable TEST_TUNABLES[9] = {
     {&vr_grass_bend, "1.75"},
     {&vr_grass_bend_max, "120"},
     {&vr_grass_bend_player, "36"},
+    {&vr_grass_foot, "9"}, // the reference walker crosses 12 units beside the test blade
     {&vr_grass_spring, "0.25"},
     {&vr_grass_bend_root, "0.45"},
     {&vr_grass_crush, "84"},
     {&vr_grass_grout_density, "0.02"}, // (grassgrout3: start's grout weeds at Low)
     {&vr_grass_grout_auto, "0.55"},
 };
-constexpr za::SizeT TEST_TUNABLE_COUNT = 8;
+constexpr za::SizeT TEST_TUNABLE_COUNT = 9;
 // The test's Grout Weeds level (vr_grass_grout: Low), his put back as it ends.
 constexpr const char* TEST_GROUT_LEVEL = "1";
 
