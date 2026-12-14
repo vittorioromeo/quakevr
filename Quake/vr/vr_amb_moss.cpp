@@ -2962,8 +2962,6 @@ void testFrame()
 // Test the overhead face only, bounding work even on abnormally large custom maps.
 bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
 {
-    if (vr_moss_density.value <= 0.f || vr_moss_chunk_max.value <= 0.f)
-        return false;
     const auto* s = physsound::surfaceOnSegment(world, at, at + glm::vec3{0.f, 0.f, 256.f});
     if (!s || !s->plane || s->numedges > 64 ||
         (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED | SURF_DRAWBACKGROUND)))
@@ -2994,7 +2992,11 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
             continue;
         f.lip[e] = contentsAt(past + n * 1.5f, world) == CONTENTS_EMPTY ? 1.f : 0.5f;
     }
-    ServerProbe              query{world, f, tk, currentShape(), at, source, radius};
+    // Server growth follows the medium preset independent of local rendering,
+    // including the host's streaming budgets and density overrides.
+    constexpr Shape
+        placement{.level = 1, .density = 1.f, .length = 1.f, .spacing = 14.f, .edge = 28.f, .inner = 0.05f, .roots = 1.f};
+    ServerProbe              query{world, f, tk, placement, at, source, radius};
     za::Vector<MossInstance> ignored;
     FacePart                 part;
     part.jTo = 512;
