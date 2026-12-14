@@ -54,6 +54,24 @@ def cases(rounds, seed, selected):
     return cfg
 
 
+def contact_issue(gap, stage):
+    # Allow 5.5 mm for the sparse skin vertices. A wrap can be supported by
+    # the palm instead of the thumb. Keep individual deep vertices visible
+    # for inspection separately from a whole group crossing the mesh.
+    fingers = sum(d <= .55 for d in gap[1:5])
+    if min(gap) > .55:
+        return "floating"
+    if not fingers or (fingers == 1 and gap[0] > .55):
+        return "unsupported"
+    if gap[5] > 2.5 and gap[0] > .55:
+        return "no palm or thumb opposition"
+    if stage != "BOTH" and sum(d < -1.25 for d in gap[1:5]) >= 2:
+        return "multiple fingers inside at rest"
+    if min(gap[:5]) < -1.25:
+        return "depth"
+    return ""
+
+
 def report(log, expected):
     counts = dict.fromkeys(("ONE", "BOTH", "REST", "KEEP"), 0)
     seen, failures, warnings = set(), [], []
@@ -90,22 +108,10 @@ def report(log, expected):
                 if model != expected_model or len(gap) != 6:
                     failures.append((num, stage, h, "unexpected sample", model))
                     continue
-                # Allow 5.5 mm for the sparse skin vertices. A wrap can be
-                # supported by the palm instead of the thumb. Keep individual
-                # deep vertices visible for inspection separately from a whole
-                # group of fingers crossing the mesh.
-                fingers = sum(d <= .55 for d in gap[1:5])
-                reason = ""
-                if min(gap) > .55:
-                    reason = "floating"
-                elif not fingers or (fingers == 1 and gap[0] > .55):
-                    reason = "unsupported"
-                elif gap[5] > 2.5 and gap[0] > .55:
-                    reason = "no palm or thumb opposition"
-                elif stage != "BOTH" and sum(d < -1.25 for d in gap[1:5]) >= 2:
-                    reason = "multiple fingers inside at rest"
-                elif min(gap[:5]) < -1.25:
+                reason = contact_issue(gap, stage)
+                if reason == "depth":
                     warnings.append((num, stage, h, "depth", gap))
+                    continue
                 if reason:
                     failures.append((num, stage, h, reason, gap))
     if seen != expected or not seen:
