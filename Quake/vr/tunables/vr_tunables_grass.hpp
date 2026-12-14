@@ -16,7 +16,7 @@ namespace qvr
 #ifdef QVR_RELEASE
 inline constexpr Tunable vr_grass_bend{"vr_grass_bend", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_bend_max{"vr_grass_bend_max", "150", tunableValue("150")};
-inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "20", tunableValue("20")};
+inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "10", tunableValue("10")};
 inline constexpr Tunable vr_grass_bend_monster{"vr_grass_bend_monster", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_prop{"vr_grass_bend_prop", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_projectile{"vr_grass_bend_projectile", "20", tunableValue("20")};
@@ -25,13 +25,13 @@ inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.1", tunableValue(
 inline constexpr Tunable vr_grass_bend_root{"vr_grass_bend_root", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_grass_crush{"vr_grass_crush", "75", tunableValue("75")};
 inline constexpr Tunable vr_grass_crush_radius{"vr_grass_crush_radius", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_foot{"vr_grass_foot", "9", tunableValue("9")};
+inline constexpr Tunable vr_grass_foot{"vr_grass_foot", "6", tunableValue("6")};
 inline constexpr Tunable vr_grass_body{"vr_grass_body", "10", tunableValue("10")};
 inline constexpr Tunable vr_grass_slide_width{"vr_grass_slide_width", "28", tunableValue("28")};
 inline constexpr Tunable vr_grass_slide_length{"vr_grass_slide_length", "48", tunableValue("48")};
 inline constexpr Tunable vr_grass_slide_crush{"vr_grass_slide_crush", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_slide_recover{"vr_grass_slide_recover", "3", tunableValue("3")};
-inline constexpr Tunable vr_grass_hand_radius{"vr_grass_hand_radius", "5", tunableValue("5")};
+inline constexpr Tunable vr_grass_hand_radius{"vr_grass_hand_radius", "4", tunableValue("4")};
 inline constexpr Tunable vr_grass_hand_held{"vr_grass_hand_held", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_hand_push{"vr_grass_hand_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_hand_crush{"vr_grass_hand_crush", "0.5", tunableValue("0.5")};

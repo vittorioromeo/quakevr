@@ -138,6 +138,7 @@ struct MapState
     glm::ivec2                       centre{0};
     bool                             centred{false};
     float                            now{0.f};
+    float                            contactResponse{0.f};
     za::U32                          nowBits{0};
     float                            spring{0.f}; // (the frame's vr_grass_spring: splats compare with decays by it)
     Stats                            stats;
@@ -409,7 +410,7 @@ void combine(Band&           band,
     // different heights gave whichever came first's)
     s.bottomZ = (crush > s.crush || (crush == s.crush && bottomZ < s.bottomZ)) ? bottomZ : s.bottomZ;
     s.crush   = za::max(s.crush, crush);
-    s.reach   = za::max(s.reach, reach);
+    s.reach   = s.reach < 0.f && reach < 0.f ? za::min(s.reach, reach) : za::max(s.reach, reach);
     s.dur     = za::max(s.dur, dur);
 }
 
@@ -426,9 +427,18 @@ void finalize(Band& band)
         Decoded           out = sum;
         if (ft.hadOld)
         {
-            const Decoded& old       = ft.old;
-            const bool     takePush  = glm::dot(sum.push, sum.push) >= glm::dot(old.push, old.push);
-            const bool     takeCrush = sum.crush >= old.crush;
+            const Decoded& old = ft.old;
+            // A lifted prop should leave its imprint on the ground, not take it up with it.
+            const bool contact = sum.reach < 0.f;
+            if (contact && old.crush > 0.1f && sum.bottomZ > old.bottomZ + 1.f)
+            {
+                continue;
+            }
+            // The strongest bend alone latches a blade to the first stroke until the opposite
+            // stroke overtakes it. Start turning as soon as the contact pushes back.
+            const bool reverse   = contact && glm::dot(sum.push, old.push) < -0.01f;
+            const bool takePush  = reverse || glm::dot(sum.push, sum.push) >= glm::dot(old.push, old.push);
+            const bool takeCrush = sum.crush >= old.crush;
             if (!takePush && !takeCrush)
             {
                 continue; // (the old one is stronger: left as it was, ageing on)
@@ -441,12 +451,14 @@ void finalize(Band& band)
             // A moving foot (or several crossing fingers) may replace an equally strong bend facing another
             // way. Ease toward the new contact over a few frames. Use the actual time since this cell changed:
             // a still circle can skip frames, and must settle completely on its next refresh.
-            if (map.inFrame && old.age > 0.f && old.age < REFRESH)
+            if (map.inFrame && old.age > 0.f && (old.age < REFRESH || contact))
             {
                 const float f = old.age * 85.f;
-                const float k = 1.f - 1.f / (1.f + f + 0.5f * f * f);
-                out.push      = old.push + (out.push - old.push) * k;
-                out.crush     = old.crush + (out.crush - old.crush) * k;
+                // A returning swipe can reach the same blade after several untouched frames.
+                // Integrate this frame of new contact, not the age of the old stroke.
+                const float response = contact ? map.contactResponse : 1.f - 1.f / (1.f + f + 0.5f * f * f);
+                out.push             = old.push + (out.push - old.push) * response;
+                out.crush            = old.crush + (out.crush - old.crush) * response;
             }
         }
         const Packed& p = map.texels[idx];
@@ -489,8 +501,10 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     map.spring  = spring;
     map.stats   = Stats{};
     ensureTexture();
-    map.now     = now;
-    map.nowBits = floatBits(za::max(now, 1e-4f));
+    const float dt      = za::clamp(now - map.now, 0.f, 0.1f);
+    map.contactResponse = dt / (0.030f + dt);
+    map.now             = now;
+    map.nowBits         = floatBits(za::max(now, 1e-4f));
     const glm::ivec2 c{static_cast<int>(za::floor(view.x / TEXEL)), static_cast<int>(za::floor(view.y / TEXEL))};
     if (!map.centred || za::abs(c.x - map.centre.x) >= SIZE || za::abs(c.y - map.centre.y) >= SIZE)
     {
@@ -575,7 +589,7 @@ void drawCircle(Band& band, const Circle& c)
     const float     toVel   = 0.55f * geom::smoothstep(STILL_SPEED, 68.f, vLen);
     // Preserve radial support under a stationary body. Open the soft centre as it sweeps across the grass.
     const float core  = za::max(0.25f, c.pushRadius * (0.76f * toVel));
-    const float reach = za::max(c.pushRadius, c.footprint);
+    const float reach = (c.brushTips ? -1.f : 1.f) * za::max(c.pushRadius, c.footprint);
     const int   x0    = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
     const int   x1    = static_cast<int>(za::floor((c.bottom.x + reachXY) / TEXEL));
     const int   y0    = static_cast<int>(za::floor((c.bottom.y - reachXY) / TEXEL));
@@ -942,7 +956,7 @@ void splatCircle(const Circle& c)
                 q(keyVel.x + keyVel.y * 7.f, 1.f) << 48) ^
                (q(c.pushRadius, 16.f) * 0x9E3779B97F4A7C15ull) ^ (q(c.footprint, 16.f) * 0xC2B2AE3D27D4EB4Full) ^
                (q(c.push * 64.f + c.crush * 4096.f, 1.f) * 0x165667B19E3779F9ull) ^
-               (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull);
+               (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull) ^ (c.brushTips ? 0xCA51F6730050B413ull : 0ull);
     s.slot   = static_cast<za::SizeT>((s.key ^ (s.key >> 29) ^ (s.key >> 47)) & (RECENT - 1));
     s.box    = boxOf(c.bottom, reachXY);
     map.shapes.pushBack(s);
