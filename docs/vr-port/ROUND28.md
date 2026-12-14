@@ -11848,3 +11848,9 @@ ClientWorld runs on the primary map clear. Shared destruction, saved vegetation,
 The lighter validates the wick in move space before translating it. The torch replay follows the new grip landing point. Pickup settling reuses the distance transform and keeps the existing eight-degree threshold. Resting held non-humanoids can vocalize without starting another motor drive. Falling clippings retry below a low ceiling only on a blocked trace.
 
 Windows beta profile passed. All 540 scenario entries checked with seven missing-content skips. Release and release-with-tests builds, two-seat fire and arm poses, map and dedicated resets, lighter, grip pickups and network smoke tests passed.
+
+### Beta 10 defaults (2026-12-14)
+
+Promoted the audited gameplay and graphics settings, both prop edits, 95 weapon offsets, five lighting and body tunables and 51 Rig Studio entries. Flat bloom is 0.04. Disk hull caching stays enabled. PC grass casts shadows from all shadowed lights by default. Standalone Quest retains its separate Off setting.
+
+Checked all 126 console defaults in a mock run. The grip regressions now use the shipped single-stick setting. The migration test compares the drill grip to a clean load of its slot.

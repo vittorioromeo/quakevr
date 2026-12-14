@@ -243,7 +243,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   or covering it fully for about a second puts it out. Bring it closer to your face to blow it out.
   Close and reopen to relight. On flatscreen a fresh ignition attempt strikes the lighter again.
 - **Magnetic tethers** follow the flashlight and lighter. Throw either to let it land and rest before returning.
-  Both glow and buzz within reach. The return zone is 1.5 times the pickup range by default.
+  Both glow and buzz within reach. The return range is twice the pickup range by default.
   The lighter can stay lit in flight and closes on the belt. Choose Chain, Coil or None. Use Holster Setup to move
   the lighter and Flashlight > Lighter to adjust case and flame size, wrist flick and grip.
 - Grab props at different angles and near their ends. The second hand eases into place as you take hold.

@@ -269,9 +269,9 @@ QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Q
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
 QVR_TUNABLE(vr_skyhole_gain, "3") // skylight: a roof holed to the sky throws a soft light into the room (one light a hole, at its middle under the roof, by the square of the way): its strength, 1 = what the sky's dome and the sun patch's bounce give through a hole of that area (a few units: what light.exe would give), more = brighter than right, as the eye sees a skylit room; 0: none
-QVR_TUNABLE(vr_skyhole_cap, "0.5") // ... never over this share of what the open yard gets from the sky (1: as bright as the yard's shade)
-QVR_TUNABLE(vr_skyhole_reach, "384") // ... nothing from this many units on (faded out towards it)
-QVR_TUNABLE(vr_skyhole_bounce, "0.25") // ... the share of the sun's light ("_sunlight") in it: its patch on the floor thrown back into the room
+QVR_TUNABLE(vr_skyhole_cap, "0.75") // ... never over this share of what the open yard gets from the sky (1: as bright as the yard's shade)
+QVR_TUNABLE(vr_skyhole_reach, "512") // ... nothing from this many units on (faded out towards it)
+QVR_TUNABLE(vr_skyhole_bounce, "0.75") // ... the share of the sun's light ("_sunlight") in it: its patch on the floor thrown back into the room
 QVR_TUNABLE(vr_skyhole_merge, "128") // ... holes whose middles are nearer than this share one light
 QVR_TUNABLE(vr_skyhole_max, "4") // ... at most this many lights a map (the widest holes; up to 6)
 QVR_TUNABLE(vr_skyhole_step, "1.5") // ... its strength follows the open area in steps, each this many times the last (1: every change): a rocket that widens the hole a little leaves the light as it is
@@ -4071,7 +4071,7 @@ QVR_TUNABLE(vr_clothes_saturation, "0.4") // x: the clothes' saturation after th
 QVR_TUNABLE(vr_clothes_lightness, "1.25") // x: the clothes' lightness after the shift times this (1: as the shift makes it)
 QVR_TUNABLE(vr_clothes_sat_floor, "0.4") // the texel's saturation lifted to mix(this, 1, its own) before the shift: even the vest's darkest browns read the hue (0: as painted)
 // shoulderjoin: the vest's fabric over each shoulder, joining the arm to the torso (vr_shoulderjoin.cpp; ROUND26.md "shoulderjoin")
-QVR_TUNABLE(vr_body_shoulderjoin_size, "0.95") // x: its girth round the shoulder's ball and where it leaves the torso (1: the ball's own)
+QVR_TUNABLE(vr_body_shoulderjoin_size, "1") // x: its girth round the shoulder's ball and where it leaves the torso (1: the ball's own)
 QVR_TUNABLE(vr_body_shoulderjoin_soft, "1") // x: how softly it bends from the torso to the arm (its curve's tangents, of its length; 0 a straight cut)
 QVR_TUNABLE(vr_body_shoulderjoin_reach, "0.1") // metres down the upper arm it ends (its hem just past)
 QVR_TUNABLE(vr_body_shoulderjoin_rise, "0.015") // metres its dome's end is up the arm above the shoulder joint (the arm's rest direction)
@@ -4091,7 +4091,7 @@ QVR_TUNABLE(vr_body_motion_look_down, "0.25") // flatfeel: the flat-screen body 
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
 // legs: the walk and run cycle (vr_avatar_legs.cpp "The walk and run cycle"; ROUND26.md "legs")
 QVR_TUNABLE(vr_body_gait, "1") // 1 the walk and run cycle with the feet planted where they land, swung in an arc and rolled heel to toe; 0 the old cycle (the feet sliding back under the body)
-QVR_TUNABLE(vr_body_gait_reach, "1.1") // leg lengths the body travels over a planted foot at most (forwards; sideways, backwards and crouched less): kept within physical leg reach so steps stay smooth without mid-stance pops
+QVR_TUNABLE(vr_body_gait_reach, "1.6") // leg lengths the body travels over a planted foot at most (forwards; sideways, backwards and crouched less): kept within physical leg reach so steps stay smooth without mid-stance pops
 QVR_TUNABLE(vr_body_gait_drop, "0.07") // a share of the leg the hips sink at most running, so the planted leg reaches the stance's ends with the knee bent (as a runner's)
 QVR_TUNABLE(vr_body_gait_cadence, "1") // steps a second, times a person's at the speed (walking about 2, running 2.6 to 3.2: legs3; more are taken when the reach needs them)
 QVR_TUNABLE(vr_body_gait_duty_walk, "0.6") // the share of a foot's cycle it stands on the ground walking (a person's: 0.6)

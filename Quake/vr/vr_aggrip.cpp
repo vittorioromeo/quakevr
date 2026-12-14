@@ -59,7 +59,7 @@ constexpr GlobalRow globalDefaults[] = {
     {0, aggrip::Second, -3.21f, -0.55f, -0.56f, -35.4f, 27.2f, -24.5f},
     {1, aggrip::Main, 1.96f, -0.45f, 3.23f, 15.0f, -56.8f, -2.7f},
     {1, aggrip::Off, 0.89f, -0.53f, -2.72f, -11.5f, -87.1f, -153.0f},
-    {1, aggrip::Second, 12.09f, 9.17f, -0.14f, -39.5f, 9.1f, 33.2f},
+    {1, aggrip::Second, -4.05f, -1.20f, -2.45f, 0.0f, 0.0f, 0.0f},
     // (the armed knight (agent/knightpose): his hands' grip frames are turned as his rest pose's sword, so with no Second
     // row his off hand on a gun's second grip was turned 166 degrees off his forearm, never taken (vr_agarms_wrist): the
     // turn that leaves his wrist straight on the shotgun's fore-end in Aim (5 degrees; the grunt's tuned one 32))
