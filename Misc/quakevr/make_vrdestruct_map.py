@@ -128,9 +128,19 @@ def rockets(x, y, z):
     restock("item_rockets", x, y, z)
 
 
-def torch(x, y, z, nx, ny, out):
+def torch(x, y, z, nx, ny, out, *, sconce=False):
     """A wall torch on its bracket; (x, y) on the wall's face, (nx, ny) out of the wall."""
-    out.append(beam((x - nx, y - ny, z - 4), (x + nx * 6, y + ny * 6, z - 4), 3, 3, MTRIM))
+    if sconce:
+        # Outdoor entrances: show a plate sunk into the masonry and a braced arm
+        # wrapping the torch's handle (seven units out, fourteen below the flame).
+        def point(d, dz):
+            return x + nx * d, y + ny * d, z + dz
+
+        out.append(beam(point(-1, -8), point(3, -8), 14, 22, MTRIM))
+        out.append(beam(point(2, -8), point(11, -8), 8, 4, MTRIM))
+        out.append(beam(point(1, -16), point(9, -8), 4, 3, MTRIM))
+    else:
+        out.append(beam((x - nx, y - ny, z - 4), (x + nx * 6, y + ny * 6, z - 4), 3, 3, MTRIM))
     ent("light_torch_small_walltorch", x + nx * 7, y + ny * 7, z, angle=round(math.degrees(math.atan2(ny, nx))),
         light=80, _color=FIRE, wait="1.1")
 
@@ -313,8 +323,6 @@ def shelter():
     for x in range(-50, 51, 20):
         ent("vr_debris_piece", x, -655, 33.25, model="progs/vr_dynamite.mdl", angles="0 90 90")
         ent("vr_debris_piece", x, -670, 37, model="progs/vr_dynbundle.mdl", angle=90)
-    for sx in (-1, 1):
-        torch(sx * x, y1 + 6, 48, 0, 1, out)
     # the stand: two buttons that load the yard again (the scenario does, so its settings always come back after)
     stand = mw.detail("stand")
     sx, sy = 84, -428
@@ -343,7 +351,7 @@ def store():
     dy0, dy1, dh = -336, -208, 128
     b = Tex(BRICK)
     for y in (dy0 - 44, dy1 + 44):
-        torch(x1, y, 48, 1, 0, out)
+        torch(x1, y, 48, 1, 0, out, sconce=True)
     out.append(box(x0, y0, -16, x1, y0 + t, h, b))
     out.append(box(x0, y1 - t, -16, x1, y1, h, b))
     for wy0, wy1 in ((y0 + t, -300), (-244, y1 - t)):  # the west wall, round a window
@@ -401,6 +409,8 @@ def chapel():
     x0, y0, x1, y1, t = *CHAPEL, 16  # (one rocket goes through)
     s = Tex(STONE)
     ax0, ax1, ah = -344, -248, 128  # the west arch (y), the way in
+    for y in (ax0 - 32, ax1 + 32):
+        torch(x0, y, 48, -1, 0, out, sconce=True)
     # walls of uneven height, as a ruin's
     for a, b, z in ((x0, 496, 176), (496, 640, 216), (640, x1, 136)):
         out.append(box(a, y0, -16, b, y0 + t, z, s))
