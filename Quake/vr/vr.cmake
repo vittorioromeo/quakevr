@@ -283,6 +283,9 @@ foreach(side CLIENT SERVER SHARED)
 	foreach(prop COMPILE_DEFINITIONS COMPILE_OPTIONS INCLUDE_DIRECTORIES)
 		set_property(TARGET ${bucket} PROPERTY ${prop} "$<TARGET_PROPERTY:ironwail,${prop}>")
 	endforeach()
+	# Keep imported targets' SYSTEM paths on the object compilations too.
+	# ironwail consumes TARGET_OBJECTS, so this adds no second link step.
+	target_link_libraries(${bucket} PRIVATE "$<TARGET_PROPERTY:ironwail,LINK_LIBRARIES>")
 	target_compile_definitions(${bucket} PRIVATE QVR_${side}_TU)
 	set_target_properties(${bucket} PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 	if (ANDROID)

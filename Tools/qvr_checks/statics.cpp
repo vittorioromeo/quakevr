@@ -525,12 +525,13 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
 {
     const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
     // A cached player bound still enumerates players. Track direct local
-    // assignments to maxclients (also svs.maxclients in mixed host code)
+    // assignments to maxclients, including common clamps and getters,
     // just within their block. Deliberately avoid arbitrary data flow.
     struct Bound
     {
         za::StringView name;
         int            scope;
+        bool           players;
     };
     za::Vector<Bound> bounds;
     int               scope = 0;
@@ -556,20 +557,39 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
             while (!bounds.empty() && bounds.back().scope > scope)
                 bounds.popBack();
         }
-        if (scope > 0 && !memberAccess && isIdent(t) && at(i + 1) == "=" && at(i + 2) != "=")
+        const bool declaration = i && (at(i - 1) == "int" || at(i - 1) == "auto" || at(i - 1) == "unsigned" ||
+                                       at(i - 1) == "SizeT");
+        const bool assign      = at(i + 1) == "=" && at(i + 2) != "=";
+        if (scope > 0 && !memberAccess && isIdent(t) && (assign || (declaration && (at(i + 1) == "{" || at(i + 1) == ";"))))
         {
-            const bool limit = (at(i + 3) == "." || at(i + 3) == "->") && at(i + 4) == "maxclients" && at(i + 5) == ";";
-            // Reassignment in the same scope replaces the previous bound.
-            bool replaced = false;
-            for (auto& b : bounds)
-                if (b.name == t && b.scope == scope)
+            // Match a direct member or a getter, optionally wrapped in min/max/clamp.
+            // Passing maxclients to an unrelated function (e.g. snprintf) is not a bound.
+            bool limit = false;
+            if (at(i + 1) != ";")
+                for (auto k = i + 2; k < toks.size(); ++k)
                 {
-                    if (!limit)
-                        b.name = {};
-                    replaced = true;
+                    const auto token = at(k);
+                    if (token == "maxclients" && (at(k - 1) == "." || at(k - 1) == "->"))
+                    {
+                        limit = at(k + 1) == ";" || at(k + 1) == "}" || at(k + 1) == "," || at(k + 1) == ")";
+                        break;
+                    }
+                    if (token == "(" && at(k + 1) != ")" && at(k - 1) != "min" && at(k - 1) != "max" &&
+                        at(k - 1) != "clamp" && at(k - 1) != "q_min" && at(k - 1) != "q_max")
+                        break;
+                    if (!isIdent(token) && token != "." && token != "->" && token != "::" && token != "(" &&
+                        token != ")" && token != ",")
+                        break;
                 }
-            if (limit && !replaced)
-                bounds.pushBack(Bound{t, scope});
+            // An inner declaration masks the outer name until the block ends.
+            Bound* existing = nullptr;
+            for (auto& b : bounds)
+                if (b.name == t)
+                    existing = &b;
+            if (existing && existing->scope == scope)
+                existing->players = limit;
+            else if (limit || (declaration && existing))
+                bounds.pushBack(Bound{t, scope, limit});
         }
         if ((t != "for" && t != "while") || at(i + 1) != "(")
             continue;
@@ -581,8 +601,12 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
             const auto part = at(j);
             depth += (part == "(") - (part == ")");
             if (j > 0 && at(j - 1) != "." && at(j - 1) != "->")
-                for (const auto& b : bounds)
-                    players |= b.name == part;
+                for (auto k = bounds.size(); k > 0; --k)
+                    if (bounds[k - 1].name == part)
+                    {
+                        players |= bounds[k - 1].players;
+                        break;
+                    }
             players |= part == "cl_visedicts" || part == "cl_numvisedicts" ||
                        (part == "maxclients" && j >= 2 && (at(j - 1) == "." || at(j - 1) == "->") &&
                         at(j - 2) != "svs" && at(j - 2) != "sv") ||

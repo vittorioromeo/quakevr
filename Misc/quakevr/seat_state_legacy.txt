@@ -1716,6 +1716,7 @@ Quake/vr/vr_clientprefs.cpp|@sv 13
 Quake/vr/vr_climb.cpp|@SV_Move 2
 Quake/vr/vr_climb.cpp|@cl 24
 Quake/vr/vr_climb.cpp|@localPlayer 4
+Quake/vr/vr_climb.cpp|@loop:for(inti=0;i<clients;i++) 1
 Quake/vr/vr_climb.cpp|@seat::current 8
 Quake/vr/vr_climb.cpp|@sv 11
 Quake/vr/vr_climb.cpp|climbers 1
@@ -1801,6 +1802,8 @@ Quake/vr/vr_coopmarkers_test.inc|@SV_Move 1
 Quake/vr/vr_coopmarkers_test.inc|@cl 16
 Quake/vr/vr_coopmarkers_test.inc|@seat::at 5
 Quake/vr/vr_coopmarkers_test.inc|@sv 10
+Quake/vr/vr_coopsave.cpp|@loop:for(inti=0;i<slots;i++) 2
+Quake/vr/vr_coopsave.cpp|@loop:for(inti=1;i<slots&&own<0&&*name;i++) 1
 Quake/vr/vr_coopsave.cpp|@sv 6
 Quake/vr/vr_coopsave.cpp|leavers 1
 Quake/vr/vr_coopsave.cpp|load 1
@@ -2396,6 +2399,7 @@ Quake/vr/vr_flycam.cpp|@sv 7
 Quake/vr/vr_flycam.cpp|cam 1
 Quake/vr/vr_flycam.cpp|test 1
 Quake/vr/vr_foegrab.cpp|@cl 4
+Quake/vr/vr_foegrab.cpp|@loop:for(intc=0;c<players;c++) 2
 Quake/vr/vr_foegrab.cpp|@sv 4
 Quake/vr/vr_foegrab.cpp|foegrabScratch 1
 Quake/vr/vr_foegrab.cpp|foes 1
@@ -2529,6 +2533,7 @@ Quake/vr/vr_geomod.cpp|@sv 16
 Quake/vr/vr_geomod_net.cpp|@cl 4
 Quake/vr/vr_geomod_net.cpp|@cl_numvisedicts 4
 Quake/vr/vr_geomod_net.cpp|@cl_visedicts 2
+Quake/vr/vr_geomod_net.cpp|@loop:for(inti=0;i<n;++i) 2
 Quake/vr/vr_geomod_net.cpp|@sv 17
 Quake/vr/vr_geomod_test.cpp|@SV_Move 1
 Quake/vr/vr_geomod_test.cpp|@cl 7
@@ -3018,6 +3023,7 @@ Quake/vr/vr_lagcomp.cpp|@cl_entities 4
 Quake/vr/vr_lagcomp.cpp|@sv 7
 Quake/vr/vr_lancecharge.cpp|@cl 32
 Quake/vr/vr_lancecharge.cpp|@cl_entities 5
+Quake/vr/vr_lancecharge.cpp|@loop:for(intp=1;p<=players;p++) 1
 Quake/vr/vr_lancecharge.cpp|@seat::current 1
 Quake/vr/vr_ledges.cpp|@cl 1
 Quake/vr/vr_ledges.cpp|@r_refdef 1
@@ -3482,8 +3488,10 @@ Quake/vr/vr_mptest.cpp|@cl_entities 14
 Quake/vr/vr_mptest.cpp|@cl_numvisedicts 1
 Quake/vr/vr_mptest.cpp|@cl_visedicts 1
 Quake/vr/vr_mptest.cpp|@localPlayer 1
+Quake/vr/vr_mptest.cpp|@loop:for(inti=0;cl.scores&&i<most;i++) 1
 Quake/vr/vr_mptest.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_mptest.cpp|@loop:for(inti=1;i<=cl.maxclients&&i<cl.num_entities;i++) 1
+Quake/vr/vr_mptest.cpp|@loop:for(inti=1;i<=most;i++) 1
 Quake/vr/vr_mptest.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
 Quake/vr/vr_mptest.cpp|@sv 22
 Quake/vr/vr_msgtokens.cpp|expandedForC 1
@@ -3748,6 +3756,7 @@ Quake/vr/vr_playerhit.cpp|@cl_entities 1
 Quake/vr/vr_playerhit.cpp|@localPlayer 3
 Quake/vr/vr_playerhit.cpp|@sv 6
 Quake/vr/vr_playerhit.cpp|aimTally 1
+Quake/vr/vr_players_iter.cpp|@loop:for(inti=1;i<=last;++i) 1
 Quake/vr/vr_playerscheme.cpp|@sv 1
 Quake/vr/vr_playersteps.cpp|@cl 12
 Quake/vr/vr_playersteps.cpp|@localPlayer 2
@@ -4855,6 +4864,7 @@ Quake/vr/vr_voicenotes.cpp|rate 1
 Quake/vr/vr_voicenotes.cpp|recording 1
 Quake/vr/vr_voicenotes.cpp|samples 1
 Quake/vr/vr_voicenotes.cpp|startTime 1
+Quake/vr/vr_voicerelay.cpp|@loop:for(ints=0;s<slots;s++) 1
 Quake/vr/vr_voicerelay.cpp|@sv 2
 Quake/vr/vr_vram.cpp|@cl 2
 Quake/vr/vr_vram.cpp|gl 1
