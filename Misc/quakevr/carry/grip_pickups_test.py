@@ -12,21 +12,23 @@ from pathlib import Path
 from grip_contacts_test import HANDS, contact_issue
 from grip_gap_test import NO_SHAKE, grip, hand, run, waits
 
-# The firing range has small ammo, both health sizes, mega and three armour
-# skins. The toolgun can also spawn the large ammo. Cells number in reverse.
-RANGE = {f"{kind}{size}": f"maps/b_{kind}{size}.bsp"
-         for kind in ("rock", "shell", "nail", "batt") for size in (0, 1)}
+# Base-game and mission-pack large ammo variants all occur naturally
+# on r1m7. Cells, multi-rockets and plasma number their models in reverse.
+RANGE = {key: f"maps/b_{key}.bsp" for key in ("rock0", "shell0", "nail0", "batt1")}
 RANGE.update({f"bh{n}": f"maps/b_bh{n}.bsp" for n in (10, 25, 100)})
 RANGE.update({key: "progs/armor.mdl" for key in ("armor1", "armor2", "armorInv")})
 RANGE.update({"lava": "maps/b_lnail0.bsp", "multi": "maps/b_mrock1.bsp", "plasma": "maps/b_plas1.bsp"})
+ROGUE = {key: f"maps/b_{key}.bsp" for key in ("rock1", "shell1", "nail1", "batt0")}
+ROGUE.update({"lava-big": "maps/b_lnail1.bsp", "multi-big": "maps/b_mrock0.bsp", "plasma-big": "maps/b_plas0.bsp"})
 YARD = {"stick": "progs/vr_dynamite.mdl", "bundle": "progs/vr_dynbundle.mdl", "torch": "progs/vrtorch.mdl",
         "brick": "progs/vr_brick1.mdl", "half": "progs/vr_brick3.mdl", "stone": "progs/vr_rock2.mdl"}
+MODELS = {**RANGE, **ROGUE, **YARD}
 FILTER = (r"^CASE |^ONE |^BOTH |^REST |^KEEP |^GQA|vr_rigid_place|rror|Unknown command|^exit=|"
-          r"^carry check: (main|off) hand: drawn|^spawntest:|^vr_physics_spawn:")
+          r"^carry check: (main|off) hand: drawn|^vr_physics_spawn:")
 
 
 def trials():
-    for key in RANGE:
+    for key in (*RANGE, *ROGUE):
         if key.startswith("armor"):
             yield key, key, 1, (0, -65, -50), (4, 0, 8)
         else:
@@ -47,28 +49,42 @@ def trials():
     yield "stone-edge", "stone", 0, (20, 45, 70), (1.5, 0, 0)
 
 
-def commands(rows, yard):
+def commands(rows, mapname):
+    yard = mapname == "vrdestruct"
     cfg = ["developer 1", "sv_random_seed 7", "vr_world_scale 1.2", *NO_SHAKE, "vr_burn_self 0", "vr_walltorch_die_time 0.1",
            "vr_walltorch_relight 0", "vr_prop_two_hands_73 1"]
     if yard:
         cfg += ["setpos -10 563 26 0 0 0"]
+    elif mapname == "r1m7":
+        cfg += ["setpos 0 -792 -40 0 0 0"]
     else:
-        cfg += ["setpos 316 -556 56 0 0 0", *waits(10), "vr_toolgun_spawn_test 186 189",
+        cfg += ["setpos 316 -556 56 0 0 0", *waits(10),
                 "vr_physics_spawn item_lava_spikes 90 -45", "vr_physics_spawn item_multi_rockets 90 0",
                 "vr_physics_spawn item_plasma 90 45"]
     cfg += waits(32)
+    torch_taken = False
     for i, (name, key, first, angles, anchor) in enumerate(rows):
         a, b = HANDS[first], HANDS[1-first]
         sign = 1 if first else -1
         x = sign * (.04 if yard else .08)
-        prop = "model:" + (YARD if yard else RANGE)[key]
+        prop = "model:" + MODELS[key]
         if key.startswith("armor"):
             prop = "item_" + key
             # The floating display item auto-rotates with server time. Spawn
             # physical armour for each trial, also safe if the last was worn.
-            cfg += ["vr_item_float_height 0", "vr_physics_spawn " + prop + " 70 -75", *waits(10)]
+            # Edict recycling means the largest ID can be an earlier pickup.
+            cfg += ["vr_item_float_height 0", "vr_physics_spawn " + prop + " 45 0", *waits(10)]
+            prop = "near:" + prop
         if key == "torch":
             prop = "light_torch_small_walltorch"
+            # Taking it off the wall changes its orientation. Replays that
+            # start at the head must also be testing a loose torch.
+            if not torch_taken and name != "torch-handle":
+                cfg += [hand("main", .04), hand("off", -.36), *waits(12),
+                        "vr_rigid_place %s main -1.4 0 -2.37 90 0 0 -10 0 0" % prop,
+                        *grip("main", True), *waits(25), *grip("main", False), *waits(8),
+                        "vr_rigid_place %s -110 490 36" % prop, *waits(6)]
+            torch_taken = True
         place = "vr_rigid_place %s %s -1.4 0 -2.37 %g %g %g %g %g %g" % (prop, a, *angles, *anchor)
         cfg += ["echo CASE " + name, hand(a, x), hand(b, -sign * .36), *waits(12), place,
                 *grip(a, True), *waits(25), "echo ONE", "vr_grip_contacts", "vr_carry_check",
@@ -77,16 +93,18 @@ def commands(rows, yard):
                 *grip(a, False), hand(a, sign * .38), *waits(25), "echo KEEP", "vr_grip_contacts",
                 *grip(b, False), *waits(8)]
         park = (-110 + 30 * (i % 7), 490, 36) if yard else (350, -650 + 18 * (i % 10), 36)
+        if key.startswith("armor"):
+            park = (400, -650 + 18 * (i % 10), 36)
+        if key in ROGUE:
+            park = (60, -835 + 15 * (i % 7), -30)
         cfg += ["vr_rigid_place %s %d %d %d" % (prop, *park), *waits(6)]
     return cfg
 
 
-def execute(agent, rows, yard):
-    mapname = "vrdestruct" if yard else "vrfiringrange"
-    log = run(agent, "grippickups", commands(rows, yard), mapname, FILTER)
+def execute(agent, rows, mapname):
+    log = run(agent, "grippickups", commands(rows, mapname), mapname, FILTER)
     Path("scratch/grippickups_" + mapname + ".log").write_text(log)
     return log
-
 
 
 def dot(a, b):
@@ -131,7 +149,7 @@ def report(log, rows, yard):
     if "exit=0" not in log or "Unknown command" in log or "vr_rigid_place: no such entity" in log:
         failed.append(("mock or placement failed",))
     for name, key, first, angles, anchor in rows:
-        model = (YARD if yard else RANGE)[key]
+        model = MODELS[key]
         segments = re.split(r"(?m)^(?:ONE|BOTH|REST|KEEP)\s*$", cases.get(name, ""))
         if len(segments) != 5:
             failed.append((name, "missing samples"))
@@ -149,9 +167,6 @@ def report(log, rows, yard):
             samples = re.findall(r"^GQA (\d) (\S+) (.*)$", segment, re.M)
             hands = {int(h) for h, _, _ in samples}
             want = {"ONE": {first}, "KEEP": {1-first}}.get(stage, {0, 1})
-            if stage == "BOTH" and hands == {first}:
-                print("miss", name)
-                break
             if hands != want or len(samples) != len(want):
                 failed.append((name, stage, "wrong hands", hands))
             elif stage == "KEEP":
@@ -166,8 +181,6 @@ def report(log, rows, yard):
                     warnings += 1
                 elif issue:
                     failed.append((name, stage, h, issue, gap))
-    if len(joined) < .75*len(rows):
-        failed.append(("too few completed transfers", joined))
     for failure in failed:
         print("FAIL", *failure)
     print("grip pickups", len(rows), "cases", len(joined), "handovers", warnings, "depth warnings", len(failed), "failed")
@@ -180,8 +193,8 @@ if __name__ == "__main__":
     if unknown:
         sys.exit("Unknown cases: " + ", ".join(sorted(unknown)))
     failed = False
-    for yard in (False, True):
-        rows = [r for r in trials() if (r[1] in YARD) == yard and (not selected or r[0] in selected)]
+    for mapname, models in (("vrfiringrange", RANGE), ("vrdestruct", YARD), ("r1m7", ROGUE)):
+        rows = [r for r in trials() if r[1] in models and (not selected or r[0] in selected)]
         if rows:
-            failed |= report(execute(sys.argv[1], rows, yard), rows, yard)
+            failed |= report(execute(sys.argv[1], rows, mapname), rows, mapname == "vrdestruct")
     sys.exit(failed)
