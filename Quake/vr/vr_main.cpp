@@ -299,6 +299,7 @@
 #include "vr_climbdrawn.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_dynamite_fx.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_savefx.hpp"
@@ -3886,6 +3887,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::ambmoss::testFrame();        // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::savefx::testFrame();         // vr_savefx_test's steps (vr_savefx.cpp)
     qvr::burnfx::frame();             // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
+    qvr::dynamite::endFrame();        // retire props gone from every view
     qvr::burnfx::testFrame();         // vr_burnfx_test's steps (vr_burnfx_test.cpp)
     qvr::mapinstall::poll();          // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)

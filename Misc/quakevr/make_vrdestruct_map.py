@@ -308,6 +308,13 @@ def shelter():
     for sx in (-1, 1):  # a lamp over each bench, one light for the boards and the way out
         lamp(sx * 110, (y0 + y1) / 2, eave, out, 230, 10)
     light(0, -530, 100, 230, WARM)
+    # Keep the stock behind spawn, away from stray blasts in the practice area.
+    table(-60, -678, 60, -646, 32, out)
+    for x in range(-50, 51, 20):
+        ent("vr_debris_piece", x, -655, 33.25, model="progs/vr_dynamite.mdl", angles="0 90 90")
+        ent("vr_debris_piece", x, -670, 37, model="progs/vr_dynbundle.mdl", angle=90)
+    for sx in (-1, 1):
+        torch(sx * x, y1 + 6, 48, 0, 1, out)
     # the stand: two buttons that load the yard again (the scenario does, so its settings always come back after)
     stand = mw.detail("stand")
     sx, sy = 84, -428
@@ -335,6 +342,8 @@ def store():
     x0, y0, x1, y1, h, t = -768, -448, -384, -96, 168, 16
     dy0, dy1, dh = -336, -208, 128
     b = Tex(BRICK)
+    for y in (dy0 - 44, dy1 + 44):
+        torch(x1, y, 48, 1, 0, out)
     out.append(box(x0, y0, -16, x1, y0 + t, h, b))
     out.append(box(x0, y1 - t, -16, x1, y1, h, b))
     for wy0, wy1 in ((y0 + t, -300), (-244, y1 - t)):  # the west wall, round a window

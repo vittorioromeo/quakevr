@@ -1702,6 +1702,14 @@ QVR_CVAR(vr_props_version, "50", CVAR_ARCHIVE)           // the held object sett
 // Explosive boxes (misc_explobox, misc_explobox2) as physics props.
 QVR_CVAR(vr_explobox_physics, "1", CVAR_ARCHIVE | QVR_RULE)         // 1: pushed, tipped, carried by hand (never force grabbed); 0: fixed in place (id's)
 QVR_CVAR(vr_explobox_impact, "14", CVAR_ARCHIVE | QVR_RULE)         // m/s: a box hitting something this hard is damaged, more the harder (0: never): dropped from 85 units or more (Quake's gravity); tipped over, its top lands at 11
+// Toolgun dynamite. Server rules, applied to new sticks when they spawn.
+QVR_CVAR(vr_dynamite_fuse, "4", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_dynamite_bundle_fuse, "6", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_dynamite_damage, "150", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_dynamite_bundle_damage, "240", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_dynamite_carve, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_dynamite_bundle_carve, "2.5", CVAR_ARCHIVE | QVR_RULE)
+
 // Rocks and bricks lying about the maps (vr_debris.cpp, QC vr_debris.qc): placed at map load, at the foot of walls.
 QVR_CVAR(vr_debris, "1", CVAR_ARCHIVE | QVR_RULE)                   // 1: rocks and bricks where the textures say (next map; single player); 0: none
 QVR_CVAR(vr_debris_rocks, "1", CVAR_ARCHIVE | QVR_RULE)             // rocks (natural floors, rock and stone walls)

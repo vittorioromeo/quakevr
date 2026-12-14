@@ -149,6 +149,9 @@ QVR_MODEL_ID(AdFlameBig, "progs/misc_flame_big.mdl")
 QVR_MODEL_ID(AdLongTorch, "progs/misc_longtrch.mdl")
 QVR_MODEL_ID(Missile, "progs/missile.mdl") // the rocket in flight, drawn at vr_rocket_scale (vr_props.cpp ownScale)
 
+QVR_MODEL_ID(VrDynamite, "progs/vr_dynamite.mdl")
+QVR_MODEL_ID(VrDynbundle, "progs/vr_dynbundle.mdl")
+
 // clang-format off
 QVR_MODEL_TRAIT(Progs, Prefix, "progs/")
 QVR_MODEL_TRAIT(AmmoBox, Prefix, "maps/b_")

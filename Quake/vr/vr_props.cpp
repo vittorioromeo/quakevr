@@ -236,6 +236,8 @@ constexpr ShippedSlot shippedSlots[] = {
     {202, 61}, // progs/h_hogreham.mdl
     {202, 63}, // progs/h_dguard.mdl
     {202, 70}, // progs/h_hogre.mdl
+    {230, 72}, // progs/vr_dynamite.mdl
+    {230, 73}, // progs/vr_dynbundle.mdl
 };
 
 // configVersion 201: a shipped slot that another model had taken (the slots shipped since 1.0.1 were free before, and a

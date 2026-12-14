@@ -11747,3 +11747,9 @@ The range 3c7e9b8a97..b207305297 contains 359 commits and 477 changed files. Par
 - Development build, both release checks, checklist 517/517, installer 69/69. The built installer CPU worker returned normal, height, ready over its pipe and exited cleanly.
 - Mock mantle 101/101, with two missing personal replay files skipped. Drill 61/61, swing path 3/3, arm jitter 4/4, Copy Pose 24/24 and Studio QoL 27/27. Tank seats 1/1, split21 6/6, burn seats 6/6, sound loops 2/2 and burn marks 4/4. The burn-mark runner now reads the active lane and stops on its actual completion line.
 - Water 21/21 on rerun after one parallel timing miss (1.201 ms vs 0.5 ms). Door debris 46/48 twice and 46/48 on b207305297. Touch failed throughout. The other failure varied between walking, retention after release and AD blocking. See BACKLOG section 14. No thresholds changed.
+
+## dyna14 — Dynamite and the destruction yard
+
+The toolgun's Explosives section offers a single stick and a bundle as throwable props. Their braided fuses shorten with smoke, sparks and sound. Water pauses the burn. Shots and nearby blasts can set them off. The destruction yard stocks six of each on a bench behind spawn and adds wall torches on the shelter and brick store. Both yard scenarios point out the bench.
+
+Mock and flatscreen checks covered grabbing, throwing, burning, immersion, relighting, shots and save/load. The rebuilt yard passed 54 checks and 20,096 hole-test rays. The first bench position interfered with the dirt test, so the stock moved behind spawn.

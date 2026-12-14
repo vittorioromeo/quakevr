@@ -48,6 +48,7 @@
 #include "vr_drawnpose.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_held.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "vr_jobs.hpp"
 #include "vr_lines.hpp"
 #include "vr_modelcollide.hpp"
@@ -3272,13 +3273,23 @@ extern "C" int VR_ShotTargetClip(
         }
     }
 
-    // The cube round its middle, grown by the move's box: the move's origin's path against it (slabs).
+    // Grenades use a cube. The longer charges use the projected bounds
+    // of a capsule around the prop's current axis, also when thrown.
+    glm::vec3   extent{r};
+    const char* name   = PR_GetString(touch->v.classname);
+    const bool  bundle = !ZA_STRCMP(name, "vr_dynbundle");
+    const bool  charge = bundle || !ZA_STRCMP(name, "vr_dynamite");
+    if (charge)
+    {
+        const auto up = qvr::held::axesFromAngles(touch->v.angles, false)[2];
+        extent += glm::abs(up) * (4.5f - (bundle ? 2.55f : 0.85f));
+    }
     float lo[3], hi[3];
     for (int i = 0; i < 3; i++)
     {
-        const float mid = touch->v.origin[i] + 0.5f * (touch->v.mins[i] + touch->v.maxs[i]);
-        lo[i]           = mid - r - maxs[i];
-        hi[i]           = mid + r - mins[i];
+        const float mid = touch->v.origin[i] + (charge ? 0.f : 0.5f * (touch->v.mins[i] + touch->v.maxs[i]));
+        lo[i]           = mid - extent[i] - maxs[i];
+        hi[i]           = mid + extent[i] - mins[i];
     }
     float enter = -1.f, exit = 1.f;
     int   axis = -1;

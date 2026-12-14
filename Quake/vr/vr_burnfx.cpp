@@ -67,6 +67,7 @@ struct Front
     float      caught{0.f}; // told since the last frame (the whoosh)
     float      quiet{0.f};  // s since something last caught
     glm::vec3  spots[SPOTS]{};
+    double     litAt[SPOTS]{};
     int        spotCount{0};
     int        spotNext{0};
     float      puffsOwed{0.f};
@@ -314,6 +315,25 @@ float frontWait(const float d, const int gx, const int gy)
     return za::max(t + frontNoise(gx, gy) * za::min(t * 4.f, 1.f), 0.f);
 }
 
+bool touches(const glm::vec3& at)
+{
+    if (!st.any || !cl.worldmodel)
+        return false;
+    for (const Front& f : st.fronts)
+    {
+        if (f.heat <= OUT)
+            continue;
+        for (int i = 0; i < f.spotCount; ++i)
+        {
+            const double    age   = cl.time - f.litAt[i];
+            const glm::vec3 delta = at - f.spots[i];
+            if (age >= 0. && age < fireTime() && glm::dot(delta, delta) < 36.f)
+                return true;
+        }
+    }
+    return false;
+}
+
 void lit(const glm::vec3& at, const float amount)
 {
     if (amount <= 0.f)
@@ -356,6 +376,7 @@ void lit(const glm::vec3& at, const float amount)
     f.caught += amount;
     f.quiet             = 0.f;
     f.spots[f.spotNext] = at;
+    f.litAt[f.spotNext] = cl.time;
     f.spotNext          = (f.spotNext + 1) % SPOTS;
     f.spotCount         = za::min(f.spotCount + 1, SPOTS);
     st.stats.told += amount;

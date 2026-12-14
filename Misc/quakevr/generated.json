@@ -963,6 +963,30 @@
   "by": "vr_crate2.blend",
   "source": "Misc/quakevr/src_models/blend/vr_crate2/vr_crate2.blend"
  },
+ "quakevr/progs/vr_dynamite.mdl": {
+  "sha256": "a1b8b31a294894d5ef8261be3b11e193204740a6d418df56962cd244f78bc3fb",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
+ "quakevr/progs/vr_dynamite.mdl_0.png": {
+  "sha256": "49503d49fd377a819c7b670b5383a4911ec66a466df185237532c2efd5ab9d7c",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
+ "quakevr/progs/vr_dynamite.mdl_0_norm.png": {
+  "sha256": "3a09b46a93858708970fe0603471ce938655f2e9abd164ade730b483aa62c9d7",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
+ "quakevr/progs/vr_dynbundle.mdl": {
+  "sha256": "45546e5db252cfc26ff65f130bddcdba2af78b5a4332d66b3648c7f562cc5f28",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
+ "quakevr/progs/vr_dynbundle.mdl_0.png": {
+  "sha256": "5bdfe745dceb103714206c2fd7e47b3cbd7ea991a5e0e8c88489d6f83ae64745",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
+ "quakevr/progs/vr_dynbundle.mdl_0_norm.png": {
+  "sha256": "b0a856916877d39b3c31cda3d7ba74de1564b402f812771dbd412be206fbc646",
+  "by": "models_src/dynamite/build_dynamite.py"
+ },
  "quakevr/progs/vr_explosion_debris.mdl": {
   "by": "vr_rock1.blend",
   "source": "Misc/quakevr/src_models/blend/vr_rock1/vr_rock1.blend"
@@ -1990,6 +2014,14 @@
  "quakevr/rigs/vrdoll_lean.rig2.txt": {
   "sha256": "c9986ed3cc2d4177a2d8a3b98fb85fbc3e7da03e2ccaa29c04e8722a10890ca6",
   "by": "make_vrdoll.py"
+ },
+ "quakevr/sound/vr/dyn_blast.wav": {
+  "sha256": "ba5e057fa1078db8993444e115b120f4a8f172f0dab7b21ca058a3084eaf4b18",
+  "by": "make_dynamite_sounds.py"
+ },
+ "quakevr/sound/vr/dyn_heavy.wav": {
+  "sha256": "91af944a4745adadff2d8659efcfcecba93d05f7829e70aa14aa848f638325ef",
+  "by": "make_dynamite_sounds.py"
  },
  "quakevr/sound/vr/flashlight_flip.wav": {
   "sha256": "402b6a7ba5209f2900dd3b8eb14f907cacb5439e1997b914cf349b31ebed7f29",

@@ -656,7 +656,8 @@ Material materialOf(edict_t* ent, const qmodel_t* model)
     {
         return Material::Wood; // (a wall torch; the crates and what they break into: make_crates.py)
     }
-    if (info.has(modelmeta::Trait::ContainsBackpack))
+    if (info.has(modelmeta::Trait::ContainsBackpack) || info.is(modelmeta::Id::VrDynamite) ||
+        info.is(modelmeta::Id::VrDynbundle))
     {
         return Material::Soft;
     }

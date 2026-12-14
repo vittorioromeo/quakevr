@@ -32,6 +32,7 @@
 #include "gview/combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dynamite.h"
 #include "game_consts.h"
 #include "vr_dmgflags.h"
 
@@ -5112,6 +5113,8 @@ float T_DamageImpl (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_DamageImpl);
+	if (targ->vr_debris >= 3.f)
+		return damage > 0.f && targ != inflictor ? dynamite::hit (targ, inflictor, attacker, isVRMelee != 0.f) : 0.f;
 	float t1 = F (78038); // (read before written on a path: the VM's slot)
 	float oldGibSpeed, r;
 	int t0;
@@ -8105,7 +8108,21 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	qc::VR_Stealth_Blast (E (inflictor)->origin, damage);
 	// QVR: the blast carves the world (vr_blastcarve.cpp, vr_geomod_explosions): a rough crater in the wall, floor or
 	// ceiling it went off by (none on doors, lifts or with sky), its rubble thrown out (DEFORMATION.md, Path 3 stage C).
-	qvr::blastcarve::blast (inflictor.ed (), damage, ignore.ed ());
+	if (inflictor->vr_debris >= 3.f)
+	{
+		const auto result = qvr::blastcarve::blast (inflictor.ed (),
+		                                            dynamite::carveDamage (inflictor),
+		                                            ignore.ed (),
+		                                            {qvr::blastcarve::Kind::Rocket});
+		if (qbi::cvar_hget (G->cvarh_developer))
+			bi::dprint (bi::sprintf (Str::engine ("dynamite: carve %s radius %.1f\n"),
+			                         Str::engine (qvr::blastcarve::outcomeName (result)).bits (),
+			                         result == qvr::blastcarve::Outcome::Queued
+			                             ? static_cast<float> (qvr::blastcarve::stats ().lastRadius)
+			                             : 0.f));
+	}
+	else
+		qvr::blastcarve::blast (inflictor.ed (), damage, ignore.ed ());
 	// IsExplosionDamage = 1;
 	G->IsExplosionDamage = 1.0f;
 	// vr_limb_blast_at = inflictor.origin; // VR: the limbs near it may pop (vr_limbs.qc, vr_limbs_blast_chance)

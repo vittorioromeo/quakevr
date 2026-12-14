@@ -833,3 +833,26 @@ prop 71
     // steel: heated in a fire as a blade is (sysbayonet, B Embed 12; on a gun it heats too: its record goes with it)
     heatable "1"
 }
+
+// slot 72: progs/vr_dynamite.mdl (vr_prop_*_73)
+prop 72
+{
+    // A force grab or flat take puts the middle just below the fuse (+Z) through the fist.
+    id "progs/vr_dynamite.mdl"
+    mass "0.25"
+    grip "3"
+    handle_from "-1.5"
+    handle_to "0.5"
+    two_hands "0"
+}
+
+// slot 73: progs/vr_dynbundle.mdl (vr_prop_*_74)
+prop 73
+{
+    // Catch it the same way, with the wider body fitted against the palm and room for the second hand.
+    id "progs/vr_dynbundle.mdl"
+    mass "1.75"
+    grip "2"
+    handle_from "-1.5"
+    handle_to "0.5"
+}

@@ -9,4 +9,4 @@ cvar vr_geomod_doors 1
 cvar vr_geomod_insides 1
 give "Rocket Launcher" main
 cmd give r 100
-hint Nothing is protected now: shoot the locked steel door and its wall. START OVER goes back to the normal yard.
+hint Dynamite is on the bench behind you. Nothing is protected now: shoot the locked steel door and its wall. START OVER goes back to the normal yard.

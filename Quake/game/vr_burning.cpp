@@ -11,6 +11,7 @@
 #include "gview/vr_burning.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dynamite.h"
 #include "vr_dmgflags.h"
 
 namespace
@@ -235,6 +236,8 @@ float VR_Burn_Can (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_Can);
+	if (e->vr_debris >= 3.f)
+		return 1.f;
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(e == world || !e.modelindex || e.vr_gib || VR_Burn_Fireproof(e) || !VR_Mat_Has(e, VR_MATP_FLAMMABLE))
@@ -2257,6 +2260,11 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_Ignite);
+	if (xVictim->vr_debris >= 3.f)
+	{
+		dynamite::ignite (xVictim, xAttacker);
+		return;
+	}
 	float t1 = F (77519); // (read before written on a path: the VM's slot)
 	float t2 = F (83893); // (read before written on a path: the VM's slot)
 	float crate, wood, dead, len, ternary, ternary_77513, fresh, ternary_77516, t0;
@@ -3563,6 +3571,11 @@ Ent VR_Burn_LitTorches ()
 // vr_burning.qc:1499
 Ent VR_Burn_OtherFires ()
 {
+	return dynamite::otherFires (false);
+}
+
+Ent dynamite::otherFires (bool includeBurning)
+{
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_OtherFires);
 	int t1 = I (83922); // (read before written on a path: the VM's slot)
@@ -3602,7 +3615,7 @@ Ent VR_Burn_OtherFires ()
 		t = bi::find (Ent (t), fld::classname, qstr::fireball).ofs ();
 	}
 	// if(cvar_hget(cvarh_vr_burn_nail_burning))
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_burn_nail_burning) != 0.0f);
+	t0 = QI (includeBurning || qbi::cvar_hget (G->cvarh_vr_burn_nail_burning) != 0.0f);
 	if (t0)
 	{
 		// for(t = find(world, classname, "vr_burn"); t; t = find(t, classname, "vr_burn"))
@@ -3702,7 +3715,8 @@ float VR_Burn_NailInFire (float xKind, glm::vec3 o, glm::vec3 a, glm::vec3 b, gl
 }
 
 // vr_burning.qc:1564
-void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 b)
+// Same volume query for a moving nail and a prop's exposed fuse.
+static bool fireAlong (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 b, bool probe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_NailCheck);
@@ -3710,7 +3724,7 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 	int t, v;
 	glm::vec3 fl, mid, o, c, dc, lo, hi;
 	// float reach = max(0, cvar_hget(cvarh_vr_burn_nail_reach));
-	reach = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_burn_nail_reach));
+	reach = probe ? 5.f : qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_burn_nail_reach));
 	// entity t = xTorches;
 	t = xTorches.ofs ();
 	// while(t)
@@ -3726,9 +3740,9 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 		if (QI (t0))
 		{
 			// VR_Burn_NailToLava(n, fl, t);
-			qc::VR_Burn_NailToLava (n, fl, Ent (t));
-			// return;
-			return;
+			if (!probe)
+				qc::VR_Burn_NailToLava (n, fl, Ent (t));
+			return true;
 		}
 		// t = t.burn_tnext;
 		t = E (t)->burn_tnext.ofs ();
@@ -3754,9 +3768,9 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 		if (QI (t0))
 		{
 			// VR_Burn_NailToLava(n, o + (vr_fv_lo + vr_fv_hi) * 0.5, n); // (the fizz on the nail: a static flame has no entity)
-			qc::VR_Burn_NailToLava (n, o + ((G->vr_fv_lo + G->vr_fv_hi) * 0.5f), n);
-			// return;
-			return;
+			if (!probe)
+				qc::VR_Burn_NailToLava (n, o + ((G->vr_fv_lo + G->vr_fv_hi) * 0.5f), n);
+			return true;
 		}
 		// }
 		i = i + 1.0f;
@@ -3794,9 +3808,9 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 			if (!QI (t0))
 				goto s266160;
 			// VR_Burn_NailToLava(n, t.origin + (vr_fv_lo + vr_fv_hi) * 0.5, t);
-			qc::VR_Burn_NailToLava (n, E (t)->origin + ((G->vr_fv_lo + G->vr_fv_hi) * 0.5f), Ent (t));
-			// return;
-			return;
+			if (!probe)
+				qc::VR_Burn_NailToLava (n, E (t)->origin + ((G->vr_fv_lo + G->vr_fv_hi) * 0.5f), Ent (t));
+			return true;
 		}
 		// if(t.classname == "fireball")
 		if (QCPP_SEQ (E (t)->classname, qstr::fireball))
@@ -3806,14 +3820,14 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 			if (!QI (t0))
 				goto s266160;
 			// VR_Burn_NailToLava(n, t.origin, t);
-			qc::VR_Burn_NailToLava (n, E (t)->origin, Ent (t));
-			// return;
-			return;
+			if (!probe)
+				qc::VR_Burn_NailToLava (n, E (t)->origin, Ent (t));
+			return true;
 		}
 		// entity v = t.enemy; // a fire burning v (VR_Burn_OtherFires)
 		v = E (t)->enemy.ofs ();
 		// if(v == n.owner)
-		if (v == E (n)->owner.ofs ())
+		if (!probe && v == E (n)->owner.ofs ())
 		{
 			// continue;
 			// vector c = (v.absmin + v.absmax) * 0.5;
@@ -3853,9 +3867,9 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 				if (QI (t0))
 				{
 					// VR_Burn_NailToLava(n, c, v);
-					qc::VR_Burn_NailToLava (n, c, Ent (v));
-					// return;
-					return;
+					if (!probe)
+						qc::VR_Burn_NailToLava (n, c, Ent (v));
+					return true;
 				}
 				// }
 			}
@@ -3864,9 +3878,19 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 		t = E (t)->burn_fnext.ofs ();
 	}
 	// };
+	return false;
 }
 
-// vr_burning.qc:1641
+bool dynamite::touchesFire (Ent e, Ent torches, Ent fires, glm::vec3 a, glm::vec3 b)
+{
+	return fireAlong (e, torches, fires, a, b, true);
+}
+
+void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 b)
+{
+	fireAlong (n, xTorches, xFires, a, b, false);
+}
+
 void VR_Burn_NailLaunched (Ent n)
 {
 	QCPP_VM ();
