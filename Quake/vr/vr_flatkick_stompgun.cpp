@@ -16,6 +16,7 @@
 // test values for that check alone (sideRows; the pose and the knee's clearance are his rows'). Each wait is a
 // condition; one past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_gun_test: N passed, M failed".
 
+#include "vr_seat.hpp"
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
 #include "cvar_type.h"
@@ -91,25 +92,25 @@ constexpr GunCase gunCases[] = {
 // stompside: the sideways Raise rows the hold's side check reads at test values where his are 0 (the defaults; his own
 // are kept), so the mirroring shows: set for that check alone and put straight back, so the pose drawn (and the knee's
 // clearance) is his rows'. (A release's rows are constants: there the sides are checked by stompSide alone.)
-#ifndef QVR_RELEASE
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
 struct SideRow
 {
     const Tunable& row;
     float          test;
 };
-const SideRow sideRows[] = {{vr_flat_kick_stomp_gun_side_raise, 2.f},
-                            {vr_flat_kick_stomp_gun_yaw_raise, 6.f},
-                            {vr_flat_kick_stomp_gun_roll_raise, 6.f}};
-bool gunRowsSet[3]{false, false, false}; // seat-shared: the test's own, the sideRows it set (put back by restoreRows)
+const SideRow            sideRows[] = {{vr_flat_kick_stomp_gun_side_raise, 2.f},
+                                       {vr_flat_kick_stomp_gun_yaw_raise, 6.f},
+                                       {vr_flat_kick_stomp_gun_roll_raise, 6.f}};
+seat::DebugOnly<bool[3]> gunRowsSet;
 #endif
 
 void setTestRows()
 {
-#ifndef QVR_RELEASE
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
     for (int i = 0; i < 3; i++)
     {
-        gunRowsSet[i] = sideRows[i].row.value == 0.f;
-        if (gunRowsSet[i])
+        gunRowsSet.get()[i] = sideRows[i].row.value == 0.f;
+        if (gunRowsSet.get()[i])
         {
             tunableSet(tunableIndex(sideRows[i].row.name), va("%g", static_cast<double>(sideRows[i].test)));
         }
@@ -119,13 +120,13 @@ void setTestRows()
 
 void restoreRows()
 {
-#ifndef QVR_RELEASE
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
     for (int i = 0; i < 3; i++)
     {
-        if (gunRowsSet[i])
+        if (gunRowsSet.get()[i])
         {
             tunableSet(tunableIndex(sideRows[i].row.name), "0");
-            gunRowsSet[i] = false;
+            gunRowsSet.get()[i] = false;
         }
     }
 #endif

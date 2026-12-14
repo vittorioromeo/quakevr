@@ -210,7 +210,8 @@ za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, in
 {
     if (sv.active)
         return hostedShotLine(start, end, type);
-    if (!cl.worldmodel || cls.demoplayback)
+    const auto ctx = seat::currentCtx();
+    if (!ctx.client().worldmodel || !ctx.isRemoteClient())
         return za::nullOpt;
 
     // The remote view has the BSP, moving brushes and other players' drawn shapes.
@@ -221,7 +222,6 @@ za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, in
     glm::vec3     at       = endPos(tr);
     if ((type & MOVE_NOMONSTERS) == 0 && !tr.startsolid)
     {
-        const auto ctx = seat::currentCtx();
         forEachVisiblePlayer(ctx,
                              [&](const PlayerSample& player)
         {

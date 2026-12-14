@@ -28,6 +28,7 @@ bool  loosePose(glm::vec3& pos, glm::quat& rot);
 void  update(const hands::State& s);
 void  init();
 void  flatKey();
+void  flatStrike();
 bool  busy(int h);
 void  flatStow();
 void  flatSwap();

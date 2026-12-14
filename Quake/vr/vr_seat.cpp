@@ -1,6 +1,7 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "sys.h"
 #include "vr_seat_dispatch.hpp"
 #include "vr_progs.hpp"
 #include "q_types.h"
@@ -68,6 +69,11 @@ bool qvr::SeatCtx::isRemoteClient() const
 
 namespace qvr::seat
 {
+[[noreturn]] void invalidSeatIndex(int index)
+{
+    Sys_Error("Invalid local seat %d (expected 0 to %d)", index, maxSeats - 1);
+}
+
 
 namespace
 {
@@ -205,6 +211,17 @@ void testButtons()
     Seat&     s1       = at(1);
     const int impulse0 = s0.input.impulse;
 
+    PerSeat<int, mem::ResetEvent::ClientState> resetProbe{"seat reset probe"};
+    resetProbe.get(0) = 11;
+    resetProbe.get(1) = 12;
+    {
+        const Scope in1(s1);
+        // Invoke just the probe, never clear a live network client during a test.
+        for (auto* hook = mem::Reset::first(); hook; hook = hook->next())
+            if (!ZA_STRCMP(hook->system(), "seat reset probe"))
+                hook->run();
+    }
+    check(resetProbe.get(0) == 11 && resetProbe.get(1) == 0, "a client reset clears only its seat");
     PerSeat<int> isolated;
     const auto   firstView  = currentCtx();
     isolated.get(firstView) = 17;

@@ -44,6 +44,9 @@ yard='vr_scenario highlight_destruction;wait75;impulse 47;wait40'
 grab='wait30;vr_mock_key h down;wait4;vr_mock_key h up;wait50;vr_flatkeys_test 4;wait6'
 s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;+attack;wait55;-attack;wait30" -ExtraArgs -flatscreenmode)
 check $(grep -q 'vr_dynamite lit' <<<"$s" && grep -q 'vr_dynamite thrown by the main hand' <<<"$s" && echo 1 || echo 0) "stick in main hand, hold through ignition and release"
+# Starting a new interaction with a closed lighter strikes it again without stowing.
+s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;vr_lighter_toggle;wait24;vr_lighter_info;+attack;wait55;-attack;wait30" -ExtraArgs -flatscreenmode)
+check $(grep -q 'hand=0 open=0 frame=0 lit=0' <<<"$s" && grep -q 'vr_dynamite lit' <<<"$s" && echo 1 || echo 0) "flat: fresh ignition attempt re-strikes a closed lighter"
 s=$(run_lighter "$yard;setpos 10 648 25 22 90 0;$grab;impulse 48;wait40;$key;vr_mock_key mouse2 down;wait4;vr_mock_key mouse2 up;wait48;vr_flatkeys_test 4;wait6;vr_mock_key mouse2 down;wait45;vr_mock_key mouse2 up;wait35" -ExtraArgs -flatscreenmode)
 check $(grep -q 'hand=1 open=1 frame=8 lit=1' <<<"$s" && grep -q 'vr_dynbundle lit' <<<"$s" && grep -q 'off vr_dynbundle' <<<"$s" && grep -q 'vr_dynbundle thrown by the off hand' <<<"$s" && echo 1 || echo 0) "main hand lighter, tap to light, hold and release off-hand bundle"
 verdict

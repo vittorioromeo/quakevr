@@ -3429,12 +3429,12 @@ Quake/vr/vr_monsterdata.cpp|keyNames 1
 Quake/vr/vr_monsterdata.cpp|texts 1
 Quake/vr/vr_motion.cpp|@cl 12
 Quake/vr/vr_motion.cpp|@localPlayer 2
-Quake/vr/vr_motion.cpp|@sv 88
+Quake/vr/vr_motion.cpp|@sv 74
 Quake/vr/vr_motion_eval.cpp|@sv 1
 Quake/vr/vr_motion_play.cpp|@SV_Move 1
 Quake/vr/vr_motion_play.cpp|@cl 2
 Quake/vr/vr_motion_play.cpp|@localPlayer 1
-Quake/vr/vr_motion_play.cpp|@sv 24
+Quake/vr/vr_motion_play.cpp|@sv 17
 Quake/vr/vr_motion_review.cpp|@cl 2
 Quake/vr/vr_motion_review.cpp|@localPlayer 1
 Quake/vr/vr_motion_review.cpp|@sv 2
@@ -4647,7 +4647,7 @@ Quake/vr/vr_toolsync_test.cpp|@sv 3
 Quake/vr/vr_torso.cpp|est 1
 Quake/vr/vr_touch.cpp|touchState 1
 Quake/vr/vr_trace.cpp|@SV_Move 1
-Quake/vr/vr_trace.cpp|@cl 27
+Quake/vr/vr_trace.cpp|@cl 26
 Quake/vr/vr_trace.cpp|@cl_entities 3
 Quake/vr/vr_trace.cpp|@currentCtx 1
 Quake/vr/vr_trace.cpp|@localPlayer 2
@@ -5668,7 +5668,6 @@ reviewed:Quake/vr/vr_flatkick_spot.cpp|drawnLines 1
 reviewed:Quake/vr/vr_flatkick_spot.cpp|spt 1
 reviewed:Quake/vr/vr_flatkick_stomp.cpp|stompRep 1
 reviewed:Quake/vr/vr_flatkick_stomp.cpp|stt 1
-reviewed:Quake/vr/vr_flatkick_stompgun.cpp|gunRowsSet 1
 reviewed:Quake/vr/vr_flatkick_stompgun.cpp|gunTst 1
 reviewed:Quake/vr/vr_flatkick_tilt.cpp|tt 1
 reviewed:Quake/vr/vr_flatleanpose.cpp|slideTest 1

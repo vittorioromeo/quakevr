@@ -1742,7 +1742,7 @@ void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avat
         }
         // The climbing correction belongs to the avatar, never to gear resting in the world.
         for (const auto& entry : gearNet::table)
-            if (moved.lamp.lid & entry.detached)
+            if ((moved.lamp.flags & entry.present) && (moved.lamp.lid & entry.detached))
                 (moved.lamp.*entry.position) -= shift;
         setupHands(slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);

@@ -259,8 +259,14 @@ void fuseAction(int stat, float dt, int buttons, bool key)
             if (!(buttons & ~g.buttonsWas & flatplay::attackButtons(h)))
                 continue;
             const int id = fuseIn(h);
-            if (!id || (!(cl_entities[id].qvr_fuse & 128) && !lighter::held(1 - h)))
+            if (!id)
                 continue;
+            if (!(cl_entities[id].qvr_fuse & 128))
+            {
+                if (!lighter::held(1 - h) || lighter::flatChanging())
+                    continue;
+                lighter::flatStrike();
+            }
             g.fuseHand   = h;
             g.fuseEntity = id;
             g.fuseOffset = glm::vec3{0.f};

@@ -18,11 +18,12 @@ struct PosedHands
     bool                   flat{};
     bool                   valid{};
 };
-seat::PerSeat<PosedHands> poses; // seat-shared: one pose per local seat
+seat::PerSeat<PosedHands, mem::ResetEvent::ClientState> poses{"posed hands"};
 
 [[nodiscard]] bool fresh(const PosedHands& p, int entity, const struct qmodel_s* world)
 {
-    return p.valid && p.entity == entity && p.world == world && p.frame >= host_framecount - 1;
+    return p.valid && p.entity == entity && p.world == world && p.frame <= host_framecount &&
+           p.frame >= host_framecount - 1;
 }
 } // namespace
 
@@ -101,7 +102,7 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
                 p.handPos[1]                = local.pos[1];
             }
         }
-        else if (a)
+        if (!p.hasHand[0] && a)
         {
             p.isFlat = a->flat;
             for (int h = 0; h < 2; ++h)

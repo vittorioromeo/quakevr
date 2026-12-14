@@ -261,6 +261,17 @@ void flatSwap()
         t.swapGrace = vr_gametime + 0.35;
     }
 }
+// One strike per deliberate ignition attempt. Use the usual flame checks, so
+// water and full coverage still extinguish it and never trigger a retry loop.
+void flatStrike()
+{
+    auto& t = state();
+    if (flatplay::active() && t.hand >= 0 && !flatChanging() && !t.fire && !t.strike)
+    {
+        t.open   = true;
+        t.strike = true;
+    }
+}
 void flatKey()
 {
     if (!usable())

@@ -33,6 +33,10 @@ class Reset
 {
 public:
     Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept;
+    Reset(const char* system, ResetEvent event, ResetPhase phase, void* owner, void (*clear)(void*)) noexcept :
+        Reset(system, event, phase, nullptr, owner, clear)
+    {
+    }
     // A SharedWorld registration clears its own value without a second file-scope handle.
     struct ClearValue
     {

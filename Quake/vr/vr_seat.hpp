@@ -1,7 +1,7 @@
 // vr_seat.hpp -- splitscreen seats (docs/vr-port/SPLITSCREEN.md, "Design"): one Seat per local player, up to four,
 // owning that player's client state, one struct per subsystem. What a player has his own of moves out of file scope
 // into his seat, a subsystem group a phase; what all players share (models, textures, sound buffers, the server)
-// stays where it is, marked shared (qvr_checks seat_state).
+// follows the checked storage rules in SPLITSCREEN.md section 5.
 //
 // New client entrypoints pass const SeatCtx& (vr_seat_ctx.hpp). PerSeat<T> requires an explicit context or index.
 // The legacy access rule: code reaches a seat's state through the seat it runs for. Where the call depth is shallow the
@@ -53,20 +53,27 @@ static_assert(maxSeats == MAX_SPLITSEATS, "client.h's MAX_SPLITSEATS");
 
 // Plain storage with no dynamic lookup, registration or ambient-seat fallback.
 // Prefer part<T> for large state that must be created lazily and destroyed with its seat.
+[[noreturn]] void invalidSeatIndex(int index);
+
+template <class T, mem::ResetEvent clearOn = mem::ResetEvent::Count>
+class PerSeat;
+
 template <class T>
-class PerSeat
+class PerSeat<T, mem::ResetEvent::Count>
 {
     T entries_[maxSeats]{};
 
 public:
     [[nodiscard]] T& get(int index)
     {
-        ZA_ASSERT(index >= 0 && index < maxSeats);
+        if (static_cast<unsigned>(index) >= maxSeats)
+            invalidSeatIndex(index);
         return entries_[index];
     }
     [[nodiscard]] const T& get(int index) const
     {
-        ZA_ASSERT(index >= 0 && index < maxSeats);
+        if (static_cast<unsigned>(index) >= maxSeats)
+            invalidSeatIndex(index);
         return entries_[index];
     }
     [[nodiscard]] T&       get(const SeatCtx&);
@@ -295,7 +302,23 @@ template <typename T>
     return static_cast<PartOf<T>&>(*slot).value;
 }
 
-Seat&         current();      // the seat the running code is for (seat 0 outside a seat loop)
+Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
+// Opt-in for small state tied to one network client's lifetime. ClientState fires
+// in the clearing seat's scope. Other seats may still be playing the same map.
+template <class T>
+class PerSeat<T, mem::ResetEvent::ClientState> final : public PerSeat<T>
+{
+    mem::Reset reset_;
+
+public:
+    explicit PerSeat(const char* name) :
+        reset_(name, mem::ResetEvent::ClientState, mem::ResetPhase::State, this, [](void* storage) {
+            static_cast<PerSeat*>(storage)->get(current().index) = T{};
+        })
+    {
+    }
+};
+
 Seat&         at(int i);      // seat i, 0..maxSeats-1 (clamped)
 clientseat_t& netOf(Seat& s); // the seat's client (cls, cl, the entity tables): seat 0's the game's, the others made
                               // ready on first use (client.h; phase 5)

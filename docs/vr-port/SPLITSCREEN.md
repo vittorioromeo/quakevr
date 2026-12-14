@@ -223,8 +223,10 @@ For a once-per-world effect, avoid applying the same actor again in another view
 have different semantics. Do not use the render list to enumerate players.
 
 Use a seat member or `part<T>` for state with seat lifetime. `seat::PerSeat<T>` is fixed storage for
-small values that need an explicit context or index. It persists across slot reuse, so invalidate stale
-data when necessary. `seat::DebugOnly<T>` has no value or accessor in release builds. Spell the wrapper
+small values that need an explicit context or index. Prefer the context. Invalid indices stop with a diagnostic
+even in release builds. The default storage persists across slot reuse. For assignable values that should clear
+with their own network client, use `seat::PerSeat<T, mem::ResetEvent::ClientState> poses{"posed hands"}`.
+Only the seat being cleared resets to `T{}`. `seat::DebugOnly<T>` has no value or accessor in release builds. Spell the wrapper
 as `seat::` or `qvr::seat::` at the declaration. `seat::SharedWorld<T>` restores `T{}` through
 `mem::Reset` on ServerWorld (including a loaded game). ClientState is per-seat, so a client clear is
 not a shared map boundary. Use small independent values, a stable registration name and an entry
@@ -232,8 +234,8 @@ not a shared map boundary. Use small independent values, a stable registration n
 
 ### Client, server and network code
 
-Name new sided files `vr_*_client.cpp` or `vr_*_server.cpp` so vr.cmake sets the guard and skips
-the mixed precompiled header. Game units (including generated unity sources) are server-side.
+Name new sided files `vr_*_client.cpp` or `vr_*_server.cpp` so vr.cmake selects a guarded unity group and
+precompiled header. The client and server module lists also classify older filenames. Game units (including generated unity sources) are server-side.
 Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
 players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
 for server world queries, with an explicit edict or slot where needed. Keep both sides of any new
