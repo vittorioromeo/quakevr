@@ -11700,3 +11700,17 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Only local hand draws update the cached index fingertips used by the laser and wrist gadget. The laser test also checks the origin against the controller, independently of the cache.
 - Options > HUD, Haptics and Sound > Player Marker Size controls the headset's arrows, icons, names and distances. The archived vr_coop_markers_vr_size multiplier defaults to 0.70 and ranges from 0.25 to 2.00. Flat markers keep their scale.
 - Mock headset in mp_coop_bot passed 6 laser checks, with each origin 6.42 cm from its hand and no motion during curl. The marker tests passed 47 flat and 21 headset checks. vr_dm_test 1, 10, 11 and 14 passed 23, 5, 4 and 7 checks including the main and off-hand inventory regressions. The calibration map had zero missing menu paths.
+
+## Bot firing animations and player corpses (agent/pcbody14, 2026-12-14)
+
+- FrikBot runs the off-hand think before the main hand, even between main-hand thinks. Equipping or putting
+  away the second gun refreshes that hand's model and frame. The old timer left the shotgun on its flash frame.
+  The new mp_dm_dual checklist scene gives a bot a super nailgun alongside its starting shotgun.
+- The replacement avatar for a player_body reads the published ragdoll cuts every frame, including on remote
+  clients. The MD5 skin and shadows collapse missing limbs to the first cut joint, including twist and wrist
+  helpers. Detached hands and arm gear disappear after solving the pose. The shoulder sleeve collapses with
+  the arm. StumpFlesh uses the ragdoll's radius and the avatar's own joint indices. Live avatars are unchanged.
+- vr_mp_avatars reports the drawn gun frame and corpse matrix and stump masks. Misc/quakevr/mp/bot_shot_test.sh
+  uses vr_dm_test_who 1 with vr_dm_test 10 to watch the off-hand shotgun fire and return to idle (1/0).
+  mp_deathbody 42/0 includes a shin and arm cut on a respawned player's old body, checked at both clients.
+  The bot corpse also kept all five stumps after the head and all four limbs came off.

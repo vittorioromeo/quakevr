@@ -262,6 +262,8 @@ void watchGetup(int num, double from, double until);
 // (bits 0..23, a whole number; 0 none, or not a swapped entity), out[1] how far round their joints the cut's flesh
 // reaches (units: their limbs' thickness at the cut).
 void stumpLook(const entity_t* e, float out[4]);
+// Same data for a replacement avatar, by corpse number. The returned rig names the joints in the mask.
+const Rig* stumpLook(int num, float out[4]);
 
 // A ragdoll's mesh as drawn now, in the world (units): its .mdl vertices skinned to its bodies (rigid: one bone each),
 // and their normals (the rest pose's turned with them) if `normals`. False if edict `num` has no ragdoll published.

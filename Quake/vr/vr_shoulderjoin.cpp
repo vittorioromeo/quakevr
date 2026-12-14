@@ -788,10 +788,20 @@ int bones(const qmodel_t* body, const float* src, int have, float* out, unsigned
         const Side&  s     = info->side[side];
         const float* chest = src + info->chest * 12;
         const float* arm   = src + info->arm[side] * 12;
-        const Ends   rest  = endsOf(s, ((under >> side) & 1u) != 0u);
-        Ends         now   = rest;
-        now.torso          = carried(rest.torso, chest);
-        now.arm            = carried(rest.arm, arm);
+        // A corpse missing this arm has a collapsed upper-arm matrix. Carry every ring with it:
+        // rebuilding the sleeve from the chest's girth would cover the stump with a fresh shoulder.
+        if (glm::length(glm::vec3{arm[1], arm[5], arm[9]}) < 0.01f)
+        {
+            for (int i = 0; i < ringsPerSide; i++)
+            {
+                ZA_MEMCPY(out + (side * ringsPerSide + i) * 12, arm, 12 * sizeof(float));
+            }
+            continue;
+        }
+        const Ends rest = endsOf(s, ((under >> side) & 1u) != 0u);
+        Ends       now  = rest;
+        now.torso       = carried(rest.torso, chest);
+        now.arm         = carried(rest.arm, arm);
         {
             // (the torso's end turned vr_body_shoulderjoin_follow of the way the arm has turned from the chest, round
             // the shoulder as the arm carries it: the dome rides the deltoid, the bend between the ends less)

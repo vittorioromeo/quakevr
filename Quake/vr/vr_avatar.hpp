@@ -24,6 +24,7 @@
 #include "gl_model.h"
 #include "vr_hands.hpp"
 #include "vr_units.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 namespace qvr::seat
@@ -389,13 +390,22 @@ struct DollPose
 {
     glm::vec3 pelvis{0.f}, waist{0.f}, neck{0.f},
         head{0.f}; // the pelvis's middle, the chest's and the head's joints, the head's middle
-    glm::quat pelvisRot{1.f, 0.f, 0.f, 0.f}, chestRot{1.f, 0.f, 0.f, 0.f}, headRot{1.f, 0.f, 0.f, 0.f};
-    glm::vec3 pelvisRest{0.f, 0.f, 1.f}, chestRest{0.f, 0.f, 1.f}, headRest{0.f, 0.f, 1.f};
-    glm::vec3 hip[2]{}, knee[2]{}, ankle[2]{}; // [0] left, [1] right
-    glm::quat shinRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
-    glm::vec3 shinRest[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
-    bool      hideHead{false}; // the death view in its head (Immersive): drawn headless
+    glm::quat          pelvisRot{1.f, 0.f, 0.f, 0.f}, chestRot{1.f, 0.f, 0.f, 0.f}, headRot{1.f, 0.f, 0.f, 0.f};
+    glm::vec3          pelvisRest{0.f, 0.f, 1.f}, chestRest{0.f, 0.f, 1.f}, headRest{0.f, 0.f, 1.f};
+    glm::vec3          hip[2]{}, knee[2]{}, ankle[2]{}; // [0] left, [1] right
+    glm::quat          shinRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
+    glm::vec3          shinRest[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
+    bool               hideHead{false}; // the death view in its head (Immersive): drawn headless
+    za::U32            cut{0};          // severed joints in avatar order, including wrist and forearm helpers
+    float              reach{0.f};
+    void               readCuts(int num);
+    [[nodiscard]] bool handCut(int side) const;
+    [[nodiscard]] bool armCut(int side) const;
 };
+
+// Supply the stump shader data in the replacement avatar's own model bone order.
+void dollStumpLook(const entity_t* e, const aliashdr_t* hdr, float out[4]);
+void reportDollCuts(int slot); // vr_mp_avatars, model bone masks from the actual skin matrices and shader
 
 // Another player's body (MP_PLAN.md, B2d; vr_mpavatar.cpp draws them): posed by pose()'s own code from his avatar (his
 // head, the hands as his client drew them), sized by his calibration, with its own motion (feet, gait, the arms'

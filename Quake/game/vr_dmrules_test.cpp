@@ -3000,14 +3000,18 @@ void VR_DMT_Bots (float ask)
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_NAILGUN);
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 6.0f);
-		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_SUPER_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 7.0f);
+		// vr_dm_test_who 1 exercises an off-hand shotgun animation with the same targeting and ammunition test.
+		const bool shotgun = qbi::cvar_hget (G->cvarh_vr_dm_test_who) == 1.0f;
+		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, shotgun ? 4.0f : 7.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(vr_dmt_bot, AID_NAILS, 200);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->vr_dmt_bot, G->VR_ATT_DAGGER_, 200.0f);
-		// VRGiveEntWeapon(vr_dmt_bot, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->cVR_OffHand, shotgun ? 4.0f : 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(vr_dmt_bot, cVR_MainHand, WID_NAILGUN, 0, 0);
 		qc::VRGiveEntWeapon (G->vr_dmt_bot, G->TRUE_, 6.0f, 0.0f, 0.0f);
+		{
+			const SelfScope scope {G->vr_dmt_bot};
+			qc::W_SetCurrentAmmo (game::self ());
+		}
 		// makevectors(vr_dmt_human.angles_y * '0 1 0');
 		bi::makevectors (E (G->vr_dmt_human)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 120;
