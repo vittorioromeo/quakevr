@@ -18,7 +18,7 @@
 #include "tunables/vr_tunables_amb.hpp"
 #include "tunables/vr_tunables_moss.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_mem.hpp"
+#include "vr_seat.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include <glm/geometric.hpp>
@@ -42,14 +42,8 @@ struct Heat
     double           next{};
     bool             active{}, sample{};
 };
-Heat heat; // seat-shared: authoritative server state
-
-void resetHeat()
-{
-    heat = Heat{};
-}
-// seat-shared: registration for the server world
-mem::Reset heatReset{"vegetation heat", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetHeat};
+// A single authoritative history across seats, cleared on every server world/load.
+seat::SharedWorld<Heat> fireHistory{"vegetation heat"};
 
 bool enabled(const ServerCtx& ctx)
 {
@@ -67,6 +61,7 @@ bool clearPath(glm::vec3 a, glm::vec3 b)
 
 bool serverTick(const ServerCtx& ctx, bool present)
 {
+    Heat& heat  = fireHistory.get();
     heat.active = present;
     if (!present)
     {
@@ -101,6 +96,7 @@ bool serverTick(const ServerCtx& ctx, bool present)
 
 void serverSource(const ServerCtx& ctx, const glm::vec3& pos, Source source)
 {
+    Heat& heat = fireHistory.get();
     if (!heat.active || !enabled(ctx) || (source != Source::Blast && !heat.sample))
         return;
     const double now = ctx.time;
@@ -128,6 +124,7 @@ void serverSource(const ServerCtx& ctx, const glm::vec3& pos, Source source)
 
 bool touches(const ServerCtx& ctx, const glm::vec3& at)
 {
+    const Heat& heat = fireHistory.get();
     if (!heat.sample || heat.areas.empty())
         return false;
     const double now      = ctx.time;

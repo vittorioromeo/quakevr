@@ -7,6 +7,9 @@
 
 namespace qvr::worldtrace
 {
+// Private host path for shotLine, implemented alongside the server's portal crossings.
+[[nodiscard]] za::Optional<ShotStop> hostedShotLine(const glm::vec3& start, const glm::vec3& end, int type);
+
 [[nodiscard]] inline int liquidContents(const glm::vec3& p, bool client)
 {
     if (client)
