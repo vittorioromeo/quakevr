@@ -11803,3 +11803,14 @@ Loopback checks passed for co-op, shooting with and without lag, version negotia
 9. Lighter simulation steps once per seat per frame. Strong spring rebound follows the push. Paused bend maps had zero writes or uploads.
 
 **Checks.** Lighter 8/8, holsters 79/79, wheel 21/21 and pouch 16/16, grab and throw 64/64, network moves 10/10 and snapshots 15/15. MP smoke, holster sync and version passed. Integrated grass hands 14/14, grass burn 25/25, moss 40/40 and webs 38/38. The grass cut test produced the same 19 passes and three failures on unmodified 83f3ff73a8 and the merged build. Screenshots checked for a nail pistol, toolgun, both hand cards, wheel and the two-hand lighting pose. No physical headset test.
+
+### 2026-12-14 — arch14, multiplayer and seat boundaries
+
+- SeatCtx, ServerCtx and iterator-owned player samples. Grass, moss, webs, lighter and remote client aim use explicit view data. Client and server headers enforce sided build rules. See SPLITSCREEN.md section 5 for storage, the seat_state migration baseline and its isolated regression test.
+- Raw and delta move coverage, body light descriptors and remote lighter submission. Network version 70 carries the previously omitted remote pressButton and pressHand. Update peers together.
+- Integrated mock checks passed (80 seat, 9 reset, 12 move, 15 snapshot), as did multiplayer smoke, 16 holster and 12 version checks. Negative compiler probes covered sides and omitted move fields.
+
+### 2026-12-14 — vrreveal, beta 10 recording set
+
+- Run vr_scenario vrreveal for each take. The scenario enables world destruction with 1.5x explosion scale, the lighter and god mode. One stick on the right, a thin brick wall and the announcement in world text. A wide miss can obscure the message.
+- make_vrreveal_map.py shares the yard compiler. Full light, vis and 20,096 hole rays clean. Checked a mock VR pickup and the complete flatscreen reveal with one stick.

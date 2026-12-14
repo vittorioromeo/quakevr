@@ -27,7 +27,6 @@
 #include "host.h"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
-#include "vr_burnfx.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
 #include "vr_magholster.hpp"
@@ -42,7 +41,7 @@
 #include "vr_main.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
-#include "vr_server.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
@@ -96,7 +95,7 @@ void home()
     t.loose     = false;
     t.open = t.fire = t.strike = t.armed = false;
     t.lid                                = 0;
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 void flip()
 {
@@ -178,7 +177,7 @@ int frame()
 void reset()
 {
     state() = State{};
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 bool busy(int h)
 {
@@ -209,7 +208,7 @@ void flatStow()
     t.trip.returning = false;
     t.trip.last      = vr_gametime;
     t.open = t.strike = t.fire = false;
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 void flatStowThen(int impulse)
 {
@@ -317,7 +316,7 @@ bool button(int h, bool grip, bool pressed)
             if (t.flight.recall >= 0)
             {
                 t.open = t.fire = t.strike = false;
-                lighterfx::clear();
+                lighterfx::clear(seat::currentCtx());
             }
             t.hand  = -1;
             t.loose = true;
@@ -422,7 +421,7 @@ void flame()
     if (t.fire)
     {
         const auto wick = t.at + t.rot * lighterpose::wickOffset * scale();
-        t.fire          = lighterfx::update(t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
+        t.fire = lighterfx::update(seat::currentCtx(), t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
         if (t.fire && t.strike)
         {
             vec3_t pos{wick.x, wick.y, wick.z};
@@ -431,7 +430,7 @@ void flame()
         t.strike = false;
     }
     if (!t.fire)
-        lighterfx::clear();
+        lighterfx::clear(seat::currentCtx());
 }
 void writeMove(VrMove& m)
 {
@@ -447,52 +446,5 @@ void writeMove(VrMove& m)
     l.size16     = static_cast<za::U8>(scale() * 16.f);
     l.lighterAt  = t.at + (t.loose ? glm::vec3{0.f} : view::netDrawnShift(m.origin));
     l.lighterRot = t.rot;
-}
-// Only the fuse query accepts this small flame. Never publish it to the general heat-source list.
-static bool serverWick(client_t& c, glm::vec3& p)
-{
-    if (!c.active || !c.spawned || !c.edict || c.edict->v.health <= 0)
-        return false;
-    const auto* m = server::clientMove(c.edict);
-    if (!m)
-        return false;
-    const auto& l = m->lamp;
-    if (!(l.flags & VrDrawnLamp::lighterBit) || !(l.lid & VrDrawnLamp::burning) || (l.lid & 15) < 5 || (l.lid & 15) > 8)
-        return false;
-    const int  hand = (l.lid & VrDrawnLamp::main) ? HAND_MAIN : HAND_OFF;
-    const bool away = (l.lid & VrDrawnLamp::loose) != 0;
-    if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
-        return false;
-    p = l.lighterAt + (l.lighterRot * lighterpose::wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
-    return glm::distance(p, away ? m->origin : m->hands[hand].pos) < (away ? 400.f : 12.f);
-}
-
-void sampleWicks()
-{
-    for (int i = 0; i < svs.maxclients; ++i)
-    {
-        glm::vec3 p;
-        if (serverWick(svs.clients[i], p))
-            burnfx::serverSource(p, burnfx::Source::Lighter);
-    }
-}
-
-edict_t* touchesFuse(const glm::vec3& a, const glm::vec3& b)
-{
-    for (int i = 0; i < svs.maxclients; ++i)
-    {
-        auto&     c = svs.clients[i];
-        glm::vec3 p;
-        if (!serverWick(c, p))
-            continue;
-        const auto d = b - a;
-        glm::vec3  q = a + d * za::clamp(glm::dot(p - a, d) / za::max(0.001f, glm::dot(d, d)), 0.f, 1.f);
-        if (!(glm::distance(p, q) < 1.45f))
-            continue;
-        const auto tr = SV_Move(&p.x, vec3_origin, vec3_origin, &q.x, MOVE_NOMONSTERS, c.edict);
-        if (!tr.startsolid && tr.fraction == 1.f)
-            return c.edict;
-    }
-    return nullptr;
 }
 } // namespace qvr::lighter

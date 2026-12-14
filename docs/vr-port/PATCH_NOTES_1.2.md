@@ -90,7 +90,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 69 in the beta 10 draft).
+  version 70 in the beta 10 draft).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.

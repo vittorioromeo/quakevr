@@ -2,8 +2,7 @@
 // keeps chunks in use by the other seats, even when their views do not overlap.
 #pragma once
 
-#include "vr_seat.hpp"
-#include "client.h"
+#include "vr_seat_ctx.hpp"
 #include <glm/vec3.hpp>
 
 namespace qvr::grass
@@ -13,22 +12,20 @@ struct OtherViews
     glm::vec3 eyes[seat::maxSeats - 1];
     int       count{0};
 
-    OtherViews()
+    explicit OtherViews(const SeatCtx& view)
     {
         if (seat::inPlay() <= 1)
         {
             return;
         }
-        for (int i = 0; i < seat::maxSeats; ++i)
+        seat::forEachLocalSeat([&](const SeatCtx& other)
         {
-            const clientseat_t* c = i != seat::current().index && seat::plays(i) ? seat::netIfMade(i) : nullptr;
-            if (c && c->cstatic.signon == SIGNONS && c->cstate.worldmodel == cl.worldmodel &&
-                c->cstate.viewentity > 0 && c->cstate.viewentity < c->cstate.num_entities)
+            if (other.index() != view.index() && other.client().worldmodel == view.client().worldmodel)
             {
-                const auto& p = c->entities[c->cstate.viewentity].origin;
+                const auto& p = other.entities()[other.viewEntity()].origin;
                 eyes[count++] = glm::vec3{p[0], p[1], p[2]};
             }
-        }
+        });
     }
 
     template <typename Key, typename Distance>

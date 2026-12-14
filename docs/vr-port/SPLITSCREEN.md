@@ -168,7 +168,7 @@ connection, **without** (a1)'s swap registry: a player's state really moves out 
   `CL_SeatInputOf(i)`), the engine's C files staying C.
 - **Shared, explicitly**: the server and progs, models, textures, lightmaps, sound buffers and the mixer, the
   console, cvars (until the profiles' phase), the window and GL context, worker threads and their pools. A shared
-  file-scope variable says so (`// seat-shared: <why>`, the check below).
+  file-scope variable follows the typed storage rules in section 5.
 - **The access rule**: code reaches a seat's state through the seat it runs for. Where the call depth is shallow the
   seat is **passed** (`Seat&`, or a seat index in C); where it is not, the seat loop makes the seat **current** and
   the code reads `seat::current()`. Per subsystem:
@@ -194,17 +194,73 @@ hygiene: the per-player state leaves file scope.
 
 ## 5. The seat_state check
 
-`qvr_checks seat_state` (Tools/qvr_checks/statics.cpp, run by the build with the other checks): a **new mutable
-file-scope variable** in client-side code (`Quake/vr` without `external/`, and the engine's own `Quake/*.c`, `*.h`,
-`*.cpp` without the vendored lodepng, miniz, strlcat, strlcpy) **fails the build** unless it is a seat's (a member of a
-seat struct) or marked `// seat-shared: <why>` on its line or the line above. Today's are in
-`Misc/quakevr/seat_state_allowlist.txt` (`path|name`): **4,128 after phase 1**. Each phase moves its group into the
-seat or marks it shared, then `seat_state --tighten` drops the gone lines: the list only shrinks. Mutable: not
-`constexpr`, not `const` (a pointer only with `const` after its last `*`); cvars (`cvar_t`, `QVR_CVAR`) are left out
-(preferences: the profiles' phase), as are functions, `extern`, `typedef`, `using`, templates and class members.
-Merging next into the branch: `seat_state` lists next's new ones; each is judged (made a seat's, marked shared, or,
-only when it truly is not a player's and the merge is not the place to decide, `--accept`ed with a line in the phase's
-notes).
+### Adding a feature
+
+Pass `const SeatCtx&` into view code. The dispatch layer (`vr_seat_dispatch.hpp`) captures
+`seat::currentCtx()` inside a seat scope. Read `view.client()`, `view.entities()`, `view.seat()`
+and `view.eye()` from the argument. Use `seat::forEachLocalSeat` for a shared effect that must process
+all ready seats. It does **not** switch the active client, so ambient reads can select the wrong player.
+Keep contexts on the stack and avoid retaining references across frames or map loads.
+
+```cpp
+seat::PerSeat<int> touches;
+
+void update(const SeatCtx& view)
+{
+    auto& count = touches.get(view);
+    count = 0;
+    forEachVisiblePlayer(view, [&](const PlayerSample& player)
+    {
+        if (player.hasHand[0] || player.hasHand[1])
+            ++count;
+    });
+}
+```
+
+`vr_players_iter.hpp` covers the viewer and current network slots including other seats, bots and
+avatars whose bodies are drawn separately. Each callback represents one player in **this** view.
+For a once-per-world effect, avoid applying the same actor again in another view. Prop and surface scans
+have different semantics. Do not use the render list to enumerate players.
+
+Use a seat member or `part<T>` for state with seat lifetime. `seat::PerSeat<T>` is fixed storage for
+small values that need an explicit context or index. It persists across slot reuse, so invalidate stale
+data when necessary. `seat::DebugOnly<T>` has no value or accessor in release builds. Spell the wrapper
+as `seat::` or `qvr::seat::` at the declaration. `seat::SharedWorld<T>` restores `T{}` through
+`mem::Reset` on ServerWorld (including a loaded game). ClientState is per-seat, so a client clear is
+not a shared map boundary. Use small independent values, a stable registration name and an entry
+`path|name reason` in `Misc/quakevr/seat_state_allowlist.txt`. That list cannot authorize a raw global.
+
+### Client, server and network code
+
+Name new sided files `vr_*_client.cpp` or `vr_*_server.cpp` so vr.cmake sets the guard and skips
+the mixed precompiled header. Game units (including generated unity sources) are server-side.
+Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
+players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
+for server world queries, with an explicit edict or slot where needed. Keep both sides of any new
+bridge covered by a listen-server and a dedicated-client test.
+
+Extend `vr_move_fields.hpp` and the raw and delta visitors together. The aggregate bindings check member
+count and the compiler checks visited addresses, including nested arrays. Field order, quantisation and
+meaning still require round trips and a compatibility decision. Run `move_fields_test.py` after generating
+the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
+VR and flat capture, hand occupancy, interpolation fields and a remote draw callback. Entity-backed
+props already have their own network identity. Keep them on that path.
+
+### Build gate and migration
+
+`qvr_checks seat_state` runs on the engine and VR client sources. It rejects new mutable file-scope
+variables, including ones annotated `// seat-shared:`. Existing global names and counts are frozen in
+`seat_state_legacy.txt`. The `reviewed:` prefix preserves declarations previously marked shared.
+The earlier local-player review still runs for unmarked names. Entries with `|@` bound ambient reads
+by file and spelling in Quake/vr, including context creation and normalized headers of raw player and
+visible-entity loops. Move reads into the appropriate dispatch or iterator. When relocating an existing
+boundary, review the corresponding baseline diff. Run `qvr_checks seat_state --tighten` after removing
+old uses. There is no bulk acceptance mode.
+
+The token scan excludes constants, cvars, declarations and class members. Macros, aliases, ambiguous
+direct initialization and replacements within an existing count can evade it. Prefer brace initialization.
+Run `python Misc/quakevr/seat_state_test.py <qvr_checks executable>` to exercise the positive and
+negative fixtures without editing the checkout.
 
 ## 6. Phases
 

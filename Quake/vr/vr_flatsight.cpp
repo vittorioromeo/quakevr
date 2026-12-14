@@ -42,14 +42,14 @@
 // stop the drawn gun as they do in a headset (vr_modelcollide.cpp, run by the view whatever the mode).
 //
 // The aim. A gun (one with a sight line, in either hand, ironsight or not) points from its muzzle at what the ray
-// through the middle of the screen hits (aimAtPoint): traced every pose, as the shot's line is (the local server's:
-// vr_trace.hpp), far along the ray if nothing is there. QC's shots leave along the shot's angles on the line through
-// the muzzle (VR_ShotBackPoint, from behind it: what the muzzle stands in is hit too), so they go through the
-// crosshair's point wherever the muzzle stands: offsets, the eye's nudges, near targets. A point nearer than
-// aimMinAhead past the muzzle (a wall in his face, the gun inside a monster's box) is not pointed at: no gun turned
-// back on itself. The muzzle is carried with the hand's turn, not only its move (muzzleNow, notePlaced): the turn moves
-// it, and the shot must leave from where the aim was measured. flatplay::drawnOffset eases the drawn gun onto this
-// turn.
+// through the middle of the screen hits (aimAtPoint): traced every pose, as the shot's line is (vr_trace_client.hpp,
+// including the remote client's map), far along the ray if nothing is there. QC's shots leave along the shot's angles
+// on the line through the muzzle (VR_ShotBackPoint, from behind it: what the muzzle stands in is hit too), so they go
+// through the crosshair's point wherever the muzzle stands: offsets, the eye's nudges, near targets. A point nearer
+// than aimMinAhead past the muzzle (a wall in his face, the gun inside a monster's box) is not pointed at: no gun
+// turned back on itself. The muzzle is carried with the hand's turn, not only its move (muzzleNow, notePlaced): the
+// turn moves it, and the shot must leave from where the aim was measured. flatplay::drawnOffset eases the drawn gun
+// onto this turn.
 //
 // None of it runs outside flatscreen play: every entry point says so, and a headset run is untouched.
 
@@ -110,7 +110,7 @@
 #include "vr_hands.hpp"
 #include "vr_protocol.hpp"
 #include "vr_sightalign.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_tracy.h"
 #include "vr_weapon_ids.h"
 #include "vr_twohand.hpp"

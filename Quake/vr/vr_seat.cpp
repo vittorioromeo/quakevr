@@ -1,6 +1,7 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
@@ -59,6 +60,11 @@
 
 
 #include "SDL_gamecontroller.h"
+
+bool qvr::SeatCtx::isRemoteClient() const
+{
+    return !sv.active && net_.cstatic.netcon && !net_.cstatic.demoplayback;
+}
 
 namespace qvr::seat
 {
@@ -199,10 +205,17 @@ void testButtons()
     Seat&     s1       = at(1);
     const int impulse0 = s0.input.impulse;
 
+    PerSeat<int> isolated;
+    const auto   firstView  = currentCtx();
+    isolated.get(firstView) = 17;
     check(&current() == &s0 && CL_SeatInput() == &s0.input, "seat 0 is current outside a seat loop");
     check(&s0.input != &s1.input && s1.index == 1, "seats 0 and 1 have their own input");
     {
         const Scope in1(s1);
+        const auto  secondView   = currentCtx();
+        isolated.get(secondView) = 23;
+        check(firstView.index() == 0 && secondView.index() == 1 && isolated.get(firstView) == 17 && isolated.get(1) == 23,
+              "PerSeat follows the passed view even in a different scope");
         check(&current() == &s1 && CL_SeatInput() == &s1.input, "a scope makes seat 1 current");
         run("+forward 200");
         run("+attack 201");

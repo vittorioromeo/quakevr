@@ -1,6 +1,7 @@
 // vr_lighter_fx.cpp -- the pocket lighter's flame, a miniature of the wall torch's animated flame.
 
 #include "vr_lighter_fx.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "q_types.h"
 #include "q_limits.h"
@@ -24,7 +25,7 @@
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_geom_closest.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_voicenotes.hpp"
@@ -47,8 +48,8 @@ struct Flame
     float     gust{}, covered{}, inverted{};
     double    nextBurn{};
 };
-// seat-shared: separate view and breath for each seat. Slot 0 local, others the player entity number.
-Flame flames[MAX_SPLITSEATS][MAX_SCOREBOARD + 1];
+// Slot 0 local, others the player entity number.
+seat::PerSeat<Flame[MAX_SCOREBOARD + 1]> flames; // seat-shared: separate flames for each seat
 
 // Previous centres for a swept touch even if the fingers cross the entire flame in one frame.
 // A change of rig resets the history. Coverage uses every sphere regardless of the history limit.
@@ -59,7 +60,7 @@ struct Fingers
     za::SizeT                  count{};
     int                        frame{-1};
 };
-Fingers fingers[MAX_SPLITSEATS][2]; // seat-shared: each seat's two local hands
+seat::PerSeat<Fingers[2]> fingers; // seat-shared: each seat's two local hands
 
 // Centre and the whole rim must be covered together at some height. A graze on one side,
 // or a thin attachment or fuse through the middle, still leaves air around the flame.
@@ -87,9 +88,9 @@ bool covers(const entity_t& e, bool mirrored, const Test& test)
     return hit(glm::vec3{0.f}) && hit(test.x) && hit(-test.x) && hit(test.y) && hit(-test.y);
 }
 
-bool touch(int hand, const Test& test, float dt, glm::vec3& wind)
+bool touch(const SeatCtx& ctx, int hand, const Test& test, float dt, glm::vec3& wind)
 {
-    auto&       history = fingers[CL_SeatIndex()][hand];
+    auto&       history = fingers.get(ctx)[hand];
     const auto& spheres = view::drawnHandSpheres(hand);
     const bool  swept   = history.frame == host_framecount - 1 && history.count == spheres.size() && dt > 0.f;
     history.frame       = host_framecount;
@@ -138,7 +139,7 @@ bool touch(int hand, const Test& test, float dt, glm::vec3& wind)
     return mask[0] == 31 || mask[1] == 31 || mask[2] == 31;
 }
 
-bool covered(int hand, const Test& test, float dt, glm::vec3& wind)
+bool covered(const SeatCtx& ctx, int hand, const Test& test, float dt, glm::vec3& wind)
 {
     bool full = false;
     for (int h = 0; h < 2; ++h)
@@ -148,7 +149,7 @@ bool covered(int hand, const Test& test, float dt, glm::vec3& wind)
             continue;
         }
         const view::ViewEntity* weapon = view::heldWeapon(h);
-        full |= touch(h, test, dt, wind) || (weapon && covers(weapon->ent, weapon->mirrored, test));
+        full |= touch(ctx, h, test, dt, wind) || (weapon && covers(weapon->ent, weapon->mirrored, test));
     }
     if (full)
     {
@@ -214,9 +215,16 @@ float sizeFor(const glm::vec3& up)
     return 0.32f + 0.68f * glm::smoothstep(-0.75f, 0.25f, up.z);
 }
 
-void show(Flame& f, int player, const glm::vec3& wick, const glm::vec3& axis, const glm::vec3& wind, float dt, float size)
+void show(const SeatCtx&   ctx,
+          Flame&           f,
+          int              player,
+          const glm::vec3& wick,
+          const glm::vec3& axis,
+          const glm::vec3& wind,
+          float            dt,
+          float            size)
 {
-    const float     t       = static_cast<float>(cl.time) + 2.71f * player;
+    const float     t       = static_cast<float>(ctx.client().time) + 2.71f * player;
     const float     flutter = za::sin(35.f * t) * 0.6f + za::sin(53.f * t) * 0.4f;
     const glm::vec3 move    = wick - f.wick;
     if (dt > 0.f && glm::length(move) < 12.f)
@@ -238,9 +246,9 @@ void show(Flame& f, int player, const glm::vec3& wick, const glm::vec3& axis, co
     emissive::powerupGlowLight(lightKey - player, centre, strength, 38.f * size, {1.f, 0.53f, 0.18f});
 
     // Only the three kinds of decorative growth. No generic heat event or damage source.
-    if (cl.time >= f.nextBurn)
+    if (ctx.client().time >= f.nextBurn)
     {
-        f.nextBurn = cl.time + 0.05;
+        f.nextBurn = ctx.client().time + 0.05;
         ambmoss::burn(centre, 1.3f * size);
         ambwebs::touchFlame(centre, size);
         // The grass map has eight-unit cells. Avoid its usual torch reach (16 units above the floor).
@@ -254,9 +262,9 @@ void show(Flame& f, int player, const glm::vec3& wick, const glm::vec3& axis, co
 
 } // namespace
 
-void clear()
+void clear(const SeatCtx& ctx)
 {
-    Flame& f = flames[CL_SeatIndex()][0];
+    Flame& f = flames.get(ctx)[0];
     if (f.frame >= 0)
     {
         emissive::powerupGlowLight(lightKey, f.wick, 0.f, 0.f, glm::vec3{0.f});
@@ -264,54 +272,55 @@ void clear()
     }
 }
 
-bool update(int hand, const glm::vec3& wick, const glm::vec3& up, float scale)
+bool update(const SeatCtx& ctx, int hand, const glm::vec3& wick, const glm::vec3& up, float scale)
 {
-    Flame& f = flames[CL_SeatIndex()][0];
+    Flame& f = flames.get(ctx)[0];
     if (f.frame < host_framecount - 1)
     {
         f      = Flame{};
         f.wick = wick;
     }
     const glm::vec3 axis = glm::normalize(vertical + up * 0.22f);
-    const float     dt   = za::clamp(static_cast<float>(cl.time - cl.oldtime), 0.f, 0.05f);
+    const float     dt   = za::clamp(static_cast<float>(ctx.client().time - ctx.client().oldtime), 0.f, 0.05f);
     const float     size = scale * sizeFor(up);
     glm::vec3       breath{0.f}, swipe{0.f};
     // Keep the smothering test the size of the uncovered flame. A shrinking flame would
     // otherwise slip out from under a stationary palm and immediately grow back.
     const Test test{wick + axis * (0.05f * size), axis * size, {0.22f * scale, 0.f, 0.f}, {0.f, 0.22f * scale, 0.f}, scale};
-    const bool full = covered(hand, test, dt, swipe);
+    const bool full = covered(ctx, hand, test, dt, swipe);
     f.covered       = full ? f.covered + dt : za::max(0.f, f.covered - 3.f * dt);
     // Briefly passing through upside-down during a wrist flick is not an inversion.
     f.inverted = up.z < -0.62f ? f.inverted + dt : 0.f;
-    if (f.covered >= 1.f || f.inverted >= 0.22f || worldtrace::isLiquid(worldtrace::liquidContents(wick, true)) ||
+    if (f.covered >= 1.f || f.inverted >= 0.22f || worldtrace::isLiquid(worldtrace::clientLiquidContents(wick)) ||
         blownOut(f, wick + axis * (0.5f * size), dt, breath))
     {
-        clear();
+        clear(ctx);
         return false;
     }
     const float fade = 1.f - 0.94f * glm::smoothstep(0.f, 1.f, f.covered);
-    show(f, 0, wick, axis, swipe + breath, dt, size * fade);
+    show(ctx, f, 0, wick, axis, swipe + breath, dt, size * fade);
     return true;
 }
 
-void remote(int player, const glm::vec3& wick, const glm::vec3& up, float scale)
+void remote(const SeatCtx& ctx, int player, const glm::vec3& wick, const glm::vec3& up, float scale)
 {
     if (player < 1 || player > MAX_SCOREBOARD)
     {
         return;
     }
-    Flame& f = flames[CL_SeatIndex()][player];
+    Flame& f = flames.get(ctx)[player];
     if (f.frame < host_framecount - 1)
     {
         f      = Flame{};
         f.wick = wick;
     }
-    show(f,
+    show(ctx,
+         f,
          player,
          wick,
          glm::normalize(vertical + up * 0.22f),
          glm::vec3{0.f},
-         za::clamp(static_cast<float>(cl.time - cl.oldtime), 0.f, 0.05f),
+         za::clamp(static_cast<float>(ctx.client().time - ctx.client().oldtime), 0.f, 0.05f),
          scale * sizeFor(up));
 }
 

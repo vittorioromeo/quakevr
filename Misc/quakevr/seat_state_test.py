@@ -1,0 +1,46 @@
+"""Exercise the actual build gate on an isolated source tree. Pass the built qvr_checks executable."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def main(checker):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rules = root / "Misc/quakevr"
+        rules.mkdir(parents=True)
+        for name in ("seat_local_reviewed", "seat_state_legacy", "seat_state_allowlist"):
+            (rules / (name + ".txt")).touch()
+        src = root / "Quake/vr/test.cpp"
+        src.parent.mkdir(parents=True)
+
+        def probe(code, error=None, *options):
+            src.write_text(code, encoding="utf-8")
+            run = subprocess.run([checker, "--tree", tmp, "seat_state", *options],
+                                 capture_output=True, text=True)
+            log = run.stdout + run.stderr
+            if (run.returncode == 0) != (error is None) or (error and error not in log):
+                raise RuntimeError(f"{code}: {run.returncode} {log}")
+
+        probe("seat::PerSeat<int> pose; qvr::seat::DebugOnly<int> debug; // cl.maxclients")
+        probe("int pose; // seat-shared: trust me", "|pose")
+        probe("int pose(3);", "|pose")
+        probe("Outer<seat::PerSeat<int>> pose;", "|pose")
+        probe("void f(){ for(int i=1;i<=cl.maxclients;++i) {} }", "@loop:")
+        probe("void f(){ for(int i=1;i<=ctx.client().maxclients;++i) {} }", "@loop:")
+        probe("void f(){ for(int i=0;i<cl_numvisedicts;++i) {} }", "@loop:")
+        probe("void f(){ auto view = seat::currentCtx(); }", "@currentCtx")
+        probe("int raw;", "--accept", "--accept")
+        probe("int raw;", "|raw", "--tighten")
+        world = 'qvr::seat::SharedWorld<int> state{"map"};'
+        probe(world, "review SharedWorld")
+        probe('seat::SharedWorld<int> state("map");', "review SharedWorld")
+        (rules / "seat_state_allowlist.txt").write_text("Quake/vr/test.cpp|state One map\n", encoding="utf-8")
+        probe(world)
+        probe("int state;", "|state")
+        print("seat_state regression checks passed")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

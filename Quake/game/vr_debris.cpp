@@ -4,12 +4,12 @@
 #include "bspfile.h"
 #include "protocol.h"
 #include "vr/vr_held.hpp"
-#include "vr/vr_burnfx.hpp"
+#include "vr/vr_burn_server.hpp"
 #include "vr/vr_hotsources.hpp"
 #include "vr/vr_edictindex.hpp"
 #include "vr/cvars/vr_cvars_misc_d.hpp"
 #include "vr/vr_dynamite_shape.hpp"
-#include "vr/vr_lighter.hpp"
+#include "vr/vr_lighter_server.hpp"
 #include "vr_dynamite.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -217,9 +217,9 @@ static bool nearEmber (float now, Ent charge, const glm::vec3& a, const glm::vec
 
 // Dynamic flames, including those outside all clients' PVS. Map fixtures do not
 // repeatedly ignite the growth already charred around them at map start.
-static void sampleFlames ()
+static void sampleFlames (const qvr::ServerCtx& ctx)
 {
-	qvr::lighter::sampleWicks ();
+	qvr::lighter::sampleWicks (ctx);
 	for (const char* name :
 	     {"vr_burn_flame", "vr_flare", "vr_adflame", "vr_tankflame", "fireball", "light_torch_small_walltorch"})
 	{
@@ -231,22 +231,22 @@ static void sampleFlames ()
 			if (q_strcasecmp (name, "light_torch_small_walltorch") == 0)
 			{
 				if (src->wt_state > 0.f && src->wt_fire > 0.f)
-					qvr::burnfx::serverSource (VR_WallTorch_Head (src), qvr::burnfx::Source::Flame);
+					qvr::burnfx::serverSource (ctx, VR_WallTorch_Head (src), qvr::burnfx::Source::Flame);
 			}
 			else if (src->vr_adgun_burn > 0.f || (src->vr_flare_state > 0.f && VR_Flare_Lit (src)) ||
 			         qvr::hot::kindOf (src->model.c_str ()) == qvr::hot::Kind::Flame)
-				qvr::burnfx::serverSource (src->origin, qvr::burnfx::Source::Flame);
+				qvr::burnfx::serverSource (ctx, src->origin, qvr::burnfx::Source::Flame);
 		}
 	}
 }
 
-static void frame ()
+static void frame (const qvr::ServerCtx& ctx)
 {
 	QCPP_VM ();
 	const bool present = qvr::edictindex::nextClassname (0, "vr_dynamite") > 0 ||
 	                     qvr::edictindex::nextClassname (0, "vr_dynbundle") > 0;
-	if (qvr::burnfx::serverTick (present))
-		sampleFlames ();
+	if (qvr::burnfx::serverTick (ctx, present))
+		sampleFlames (ctx);
 	if (!present)
 		return;
 	bool gathered = false;
@@ -295,10 +295,10 @@ static void frame ()
 				gathered = true;
 			}
 			const glm::vec3 base = tip (e, 0.f);
-			if (edict_t* lighter = qvr::lighter::touchesFuse (base, end))
+			if (edict_t* lighter = qvr::lighter::touchesFuse (ctx, base, end))
 				ignite (e, Ent (EDICT_TO_PROG (lighter)));
 			else if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
-			         nearEmber (G->time, e, base, end) || qvr::burnfx::touches (end))
+			         nearEmber (G->time, e, base, end) || qvr::burnfx::touches (ctx, end))
 				ignite (e, e->carry_player);
 		}
 	}
@@ -521,7 +521,7 @@ void VR_Debris_Frame ()
 	const FnFrame frame (fnum::VR_Debris_Frame);
 	float n, i, kind;
 	int e;
-	dynamite::frame ();
+	dynamite::frame (qvr::ServerCtx {});
 	// if(vr_debris_done)
 	if (G->vr_debris_done != 0.0f)
 	{

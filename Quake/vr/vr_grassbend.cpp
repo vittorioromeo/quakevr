@@ -176,10 +176,10 @@ struct MapState
 
 // One slot per local view. The texture and large buffers are lazy.
 // Pass the map explicitly through the parallel splat: workers never read the active seat.
-MapState                windows[seat::maxSeats]; // seat-shared: one map per seat
+seat::PerSeat<MapState> windows; // seat-shared: one map per seat
 [[nodiscard]] MapState& window()
 {
-    return windows[seat::current().index];
+    return windows.get(seat::current().index);
 }
 
 [[nodiscard]] za::U32 floatBits(const float f)
@@ -518,9 +518,9 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     {
         for (int i = 1; i < seat::maxSeats; ++i)
         {
-            if (windows[i].tex != 0 && !seat::plays(i))
+            if (windows.get(i).tex != 0 && !seat::plays(i))
             {
-                releaseWindow(windows[i]);
+                releaseWindow(windows.get(i));
             }
         }
     }
@@ -1071,8 +1071,9 @@ void frameEnd()
 
 void clear()
 {
-    for (MapState& map : windows)
+    for (int i = 0; i < seat::maxSeats; ++i)
     {
+        MapState& map       = windows.get(i);
         map.centred         = false; // (the next frame empties it all and sends it)
         map.now             = 0.f;
         map.contactResponse = 0.f;
@@ -1122,8 +1123,9 @@ static void releaseWindow(MapState& map)
 
 void release()
 {
-    for (MapState& map : windows)
+    for (int i = 0; i < seat::maxSeats; ++i)
     {
+        MapState& map = windows.get(i);
         releaseWindow(map);
     }
 }

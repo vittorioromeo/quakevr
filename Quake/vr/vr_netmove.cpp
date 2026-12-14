@@ -1,6 +1,7 @@
 // vr_netmove.cpp -- a remote client's moves up as quantized deltas with repeats (vr_netmove.hpp; MP_PLAN.md, B7).
 
 #include "vr_netmove.hpp"
+#include "vr_move_fields.hpp"
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_netsnap.hpp"
@@ -91,6 +92,15 @@ constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
 {
     return yaw == 0.f ? glm::vec2{1.f, 0.f} : glm::vec2{za::cos(glm::radians(yaw)), za::sin(glm::radians(yaw))};
 }
+
+// Quantize hidden placements at their reference frame (no delta). The
+// holsters clear them on decode; absent worn gear retains its old place.
+enum class Placement
+{
+    Drawn,
+    Clear,
+    Keep
+};
 
 // The move's fields in their order, each with its kind: one list for counting, quantizing and dequantizing. Its origin
 // first (the places from it follow).
@@ -195,19 +205,14 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(hs.mirrored);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        glm::vec3 slotAt = hs.valid ? hs.at[i] : o;
-        v.framed(slotAt, o, bodyAxes, drawnScale);
-        v.store(hs.at[i], hs.valid ? slotAt : glm::vec3{0.f});
+        v.framed(hs.at[i], o, bodyAxes, drawnScale, hs.valid ? Placement::Drawn : Placement::Clear);
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
         const bool hasWpn = hs.valid && (hs.weapons & (1 << i)) != 0;
-        glm::vec3  wAt    = hasWpn ? hs.origin[i] : o;
-        glm::vec3  wAng   = hasWpn ? hs.angles[i] : bodyTurn;
-        v.framed(wAt, o, bodyAxes, drawnScale);
-        v.turned(wAng, bodyTurn, gearAngScale);
-        v.store(hs.origin[i], hasWpn ? wAt : glm::vec3{0.f});
-        v.store(hs.angles[i], hasWpn ? wAng : glm::vec3{0.f});
+        const auto place  = hasWpn ? Placement::Drawn : Placement::Clear;
+        v.framed(hs.origin[i], o, bodyAxes, drawnScale, place);
+        v.turned(hs.angles[i], bodyTurn, gearAngScale, place);
     }
     VrDrawnGear& gear = r.gear; // (his worn gear as drawn: the others draw it, syncfix)
     v.integer(gear.shown);
@@ -230,15 +235,9 @@ constexpr void visitMove(WireMove& m, V& v)
         // (a piece not drawn: zeros from its frame, not the world's origin seen from a moving frame -- that changed
         // with every move; read back, it is left as it was)
         const bool shown = (gear.shown & (1 << i)) != 0;
-        glm::vec3  at    = shown ? gear.origin[i] : from;
-        glm::vec3  ang   = shown ? gear.angles[i] : turn;
-        v.framed(at, from, onWrist ? wristAxes : bodyAxes, gearScale);
-        v.turned(ang, turn, gearAngScale);
-        if (shown)
-        {
-            v.store(gear.origin[i], at); // (the dequantizer's: the quantizer only reads the move)
-            v.store(gear.angles[i], ang);
-        }
+        const auto place = shown ? Placement::Drawn : Placement::Keep;
+        v.framed(gear.origin[i], from, onWrist ? wristAxes : bodyAxes, gearScale, place);
+        v.turned(gear.angles[i], turn, gearAngScale, place);
     }
     VrDrawnLamp& lamp = r.lamp; // (his torch as drawn: the others draw and light it, wpnsync)
     v.integer(lamp.flags);
@@ -249,45 +248,52 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(lamp.size16);
     v.abs(lamp.lighterAt, drawnScale);
     v.thumb(lamp.lighterRot, 32767.f);
+    // Flat hand reach is client -> server, independent of the server's target hint.
+    v.integer(r.pressButton);
+    v.integer(r.pressHand);
 }
 
-struct Counter
+struct Counter : movefields::Coverage
 {
     int            n{0};
-    constexpr void real(float&, float)
+    constexpr void real(float& value, float)
     {
+        touch(value);
         n++;
     }
-    constexpr void abs(glm::vec3&, float)
+    constexpr void abs(glm::vec3& value, float)
     {
+        touch(value);
         n += 3;
     }
-    constexpr void rel(glm::vec3&, const glm::vec3&, float)
+    constexpr void rel(glm::vec3& value, const glm::vec3&, float)
     {
+        touch(value);
         n += 3;
     }
     [[nodiscard]] constexpr bool lastAxis() const
     {
         return false;
     }
-    constexpr void framed(glm::vec3&, const glm::vec3&, const glm::vec2&, float)
+    constexpr void framed(glm::vec3& value, const glm::vec3&, const glm::vec2&, float, Placement)
     {
+        touch(value);
         n += 3;
     }
-    constexpr void turned(glm::vec3&, const glm::vec3&, float)
+    constexpr void turned(glm::vec3& value, const glm::vec3&, float, Placement)
     {
+        touch(value);
         n += 3;
-    }
-    constexpr void store(glm::vec3&, const glm::vec3&)
-    {
     }
     template <class T>
-    constexpr void integer(T&)
+    constexpr void integer(T& value)
     {
+        touch(value);
         n++;
     }
-    constexpr void thumb(glm::quat&, float = 127.f)
+    constexpr void thumb(glm::quat& value, float = 127.f)
     {
+        touch(value);
         n += 3;
     }
 };
@@ -296,12 +302,21 @@ struct Counter
 {
     WireMove m;
     Counter  c;
+    movefields::populate(m.vr);
     visitMove(m, c);
-    return c.n;
+    // Ammo counts are supplied by the server to avatars. Never trust a
+    // client's copy of these fields or spend delta bits sending them up.
+    c.touch(m.vr.gear.pouchKind);
+    c.touch(m.vr.gear.pouchCount);
+    c.touch(m.vr.gear.pouchKind2);
+    c.touch(m.vr.gear.pouchCount2);
+    const auto& [time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr] = m;
+    return c.all(time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr) ? c.n : -1;
 }
 
 // The move's values, counted at compile time: a move grown past maxValues would overflow Quant::v (quantize).
 constexpr int valueCount = countValues();
+static_assert(valueCount > 0, "QVR_CLC_MOVES: visitMove missed a WireMove or VrMove field");
 static_assert(valueCount <= maxValues, "a move's values outgrew netmove::maxValues (Quant::v)");
 
 struct Quantizer
@@ -330,23 +345,20 @@ struct Quantizer
     {
         return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
     }
-    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale, Placement place)
     {
-        const glm::vec3 d = x - o;
+        const glm::vec3 d = place == Placement::Drawn ? x - o : glm::vec3{0.f};
         const float     c = axes.x, s = axes.y;
         q.v[i++] = toQuant(d.x * c + d.y * s, scale);
         q.v[i++] = toQuant(d.y * c - d.x * s, scale);
         q.v[i++] = toQuant(d.z, scale);
     }
-    void turned(glm::vec3& a, const glm::vec3& ref, float scale)
+    void turned(glm::vec3& a, const glm::vec3& ref, float scale, Placement place)
     {
         for (int k = 0; k < 3; k++)
         {
-            q.v[i++] = toQuant(a[k] - ref[k], scale);
+            q.v[i++] = place == Placement::Drawn ? toQuant(a[k] - ref[k], scale) : 0;
         }
-    }
-    void store(glm::vec3&, const glm::vec3&)
-    {
     }
     template <class T>
     void integer(T& x)
@@ -391,23 +403,27 @@ struct Dequantizer
     {
         return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
     }
-    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale, Placement place)
     {
         const float c = axes.x, s = axes.y;
         const float fx = static_cast<float>(q.v[i++]) / scale, fy = static_cast<float>(q.v[i++]) / scale;
         const float fz = static_cast<float>(q.v[i++]) / scale;
-        x              = glm::vec3{o.x + fx * c - fy * s, o.y + fx * s + fy * c, o.z + fz};
+        if (place == Placement::Drawn)
+            x = glm::vec3{o.x + fx * c - fy * s, o.y + fx * s + fy * c, o.z + fz};
+        else if (place == Placement::Clear)
+            x = glm::vec3{0.f};
     }
-    void turned(glm::vec3& a, const glm::vec3& ref, float scale)
+    void turned(glm::vec3& a, const glm::vec3& ref, float scale, Placement place)
     {
-        for (int k = 0; k < 3; k++)
+        if (place != Placement::Drawn)
         {
-            a[k] = ref[k] + static_cast<float>(q.v[i++]) / scale;
+            i += 3;
+            if (place == Placement::Clear)
+                a = glm::vec3{0.f};
+            return;
         }
-    }
-    void store(glm::vec3& x, const glm::vec3& value)
-    {
-        x = value;
+        for (int k = 0; k < 3; k++)
+            a[k] = ref[k] + static_cast<float>(q.v[i++]) / scale;
     }
     template <class T>
     void integer(T& x)
@@ -1329,6 +1345,58 @@ void selftest_f()
               glm::distance(h2.origin[0], h.origin[0]) < 0.01f && za::fabs(h2.angles[0].y + 174.f) < 0.01f &&
               glm::distance(gearBack.origin[VrDrawnGear::gadget], gear.origin[VrDrawnGear::gadget]) < 0.11f,
           "avatar holsters across yaw wrap and tilted wrist gear decode in the transmitted frame");
+    // A flat reach while both pieces are out. Server-owned pouch counts
+    // accompany an avatar but never enter the client delta. Each hand, and
+    // then a release, must make it through a nonzero delta base.
+    movefields::populate(move);
+    move.lamp.lighterAt      = move.origin + glm::vec3{3.f, -1.f, 2.f};
+    move.lamp.origin         = move.origin + glm::vec3{5.f, 1.f, 0.f};
+    move.lamp.lid            = VrDrawnLamp::burning | 8;
+    move.lamp.size16         = 20;
+    move.gear.pouchCount     = 12;
+    move.body.action.speed   = 0.5f;
+    move.drawn[0].weaponSkin = 9;
+    move.holsters.model[1]   = 18;
+    move.gear.model[0]       = 13;
+    move.pressButton         = 319;
+    move.pressHand           = 1;
+    sizebuf_t raw{};
+    raw.data    = t.data;
+    raw.maxsize = sizeof(t.data);
+    writeVrMove(&raw, move);
+    net_message = raw;
+    MSG_BeginReading();
+    const auto decoded = readVrMove();
+    const auto matches = [](const VrMove& back)
+    {
+        return back.pressButton == move.pressButton && back.pressHand == move.pressHand &&
+               back.lamp.flags == move.lamp.flags && back.lamp.lid == move.lamp.lid &&
+               back.lamp.size16 == move.lamp.size16 && glm::distance(back.lamp.origin, move.lamp.origin) < 0.12f &&
+               glm::distance(back.lamp.lighterAt, move.lamp.lighterAt) < 0.12f && back.gear.model[0] == 13 &&
+               back.drawn[0].weaponSkin == 9 && back.holsters.model[1] == 18 &&
+               back.body.action.kind == bodyaction::Kick && za::fabs(back.body.action.speed - 0.5f) < 0.005f;
+    };
+    check(decoded && !msg_badread && msg_readcount == raw.cursize && matches(*decoded) && (*decoded).gear.pouchCount == 12,
+          "raw move carries reach, hand, pose, holsters, gear, flashlight and lighter together");
+    bool reached = true;
+    t.base       = {};
+    for (const int hand : {1, 0, -1})
+    {
+        move.pressButton = hand < 0 ? 0 : 319;
+        move.pressHand   = hand;
+        quantize(t.m, t.q);
+        raw.cursize = 0;
+        writeDelta(&raw, t.base, t.q);
+        net_message = raw;
+        MSG_BeginReading();
+        const bool ok = readDelta(t.base, t.read);
+        t.back        = {};
+        dequantize(t.read, t.back);
+        reached = reached && ok && !msg_badread && msg_readcount == raw.cursize && matches(t.back.vr) &&
+                  !t.back.vr.gear.pouchCount;
+        t.base  = t.q;
+    }
+    check(reached, "remote move sends press, hand switch and release; both lights, no server-owned round count");
     bool same      = true;
     int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)

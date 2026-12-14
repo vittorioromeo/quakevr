@@ -46,7 +46,6 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
-#include "vr_playerhit.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
 #include "vr_protocol.hpp"
@@ -1963,45 +1962,13 @@ int crossGates(glm::vec3 s, glm::vec3 e, int type, edict_t* passedict, trace_t& 
 
 } // namespace qvr::portals
 
-// (vr_trace.hpp. QC's own tracelines' crossings, portal_entry and the rest, are left as they were.)
-za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::shotLine(const glm::vec3& start, const glm::vec3& end, int type)
+// Only the listen-server branch uses edict solidity and portal destinations.
+za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::hostedShotLine(const glm::vec3& start, const glm::vec3& end, int type)
 {
     using namespace qvr::portals;
     edict_t* const player = progs::localPlayer();
     if (!player)
-    {
-        if (sv.active || !cl.worldmodel || cls.demoplayback)
-        {
-            return za::nullOpt;
-        }
-        // The remote view has the map, moving brushes and other players' drawn shapes.
-        // Portal destinations and edict solidity are server-only. Testing every visible alias
-        // would also hit pickups, effects and the local player's own held props.
-        const trace_t tr       = world(start, end, true);
-        float         fraction = tr.fraction;
-        glm::vec3     at       = endPos(tr);
-        if ((type & MOVE_NOMONSTERS) == 0 && cl_entities && !tr.startsolid)
-        {
-            for (int num = 1; num <= cl.maxclients && num < cl.num_entities; num++)
-            {
-                if (num == cl.viewentity || cl_entities[num].msgtime != cl.mtime[0])
-                {
-                    continue;
-                }
-                playerhit::Shape shape;
-                float            hit;
-                glm::vec3        point, normal;
-                int              zone;
-                if (playerhit::clientShape(num, shape) &&
-                    playerhit::segment(shape, start, end, 0.f, fraction, hit, point, normal, zone) && hit < fraction)
-                {
-                    fraction = hit;
-                    at       = point;
-                }
-            }
-        }
-        return za::makeOptional(ShotStop{at, at, 0});
-    }
+        return za::nullOpt;
     progs::ServerVm serverVm;
     vec3_t          a{start.x, start.y, start.z}, b{end.x, end.y, end.z};
     trace_t         tr = SV_Move(a, vec3_origin, vec3_origin, b, type, player);

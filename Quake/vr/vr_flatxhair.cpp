@@ -41,7 +41,7 @@
 #include "vr_move.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_units.hpp"
 #include "vr_weaponfx.hpp"

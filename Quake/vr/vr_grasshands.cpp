@@ -14,6 +14,7 @@
 #include "vr_hands.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_seat.hpp"
+#include "vr_players_iter.hpp"
 
 #include "vr_held.hpp"
 #include "vr_render.hpp"
@@ -104,11 +105,11 @@ struct GrassHands
 
 // Each local seat's pose is visible in the other seats too. The remote
 // cache is indexed by the player entity, sampled at most once in a host frame.
-GrassHands                localHands[seat::maxSeats];      // seat-shared: one pose per seat
+seat::PerSeat<GrassHands> localHands;                      // seat-shared: one pose per seat
 GrassHands                remoteHands[MAX_SCOREBOARD + 1]; // seat-shared: one pose per visible remote player
 [[nodiscard]] GrassHands& local()
 {
-    return localHands[seat::current().index];
+    return localHands.get(seat::current().index);
 }
 
 // The thing's length along its box's longest edge, `toWorld` its box's corners: up to `room` points along it.
@@ -1300,14 +1301,14 @@ void info_f()
 
 } // namespace
 
-void frame(const hands::State& s, const view::ViewEntity weapon[2])
+void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity weapon[2])
 {
-    if (seat::current().index == 0)
+    if (ctx.index() == 0)
     {
         testStep();
     }
-    GrassHands&  st  = local();
-    const double now = cl.time;
+    GrassHands&  st  = localHands.get(ctx);
+    const double now = ctx.client().time;
     const float  dt  = static_cast<float>(now - st.time);
     const bool   on  = s.valid && (st.alsoWanted || (vr_grass.value != 0.f && vr_grass_interact.value != 0.f)) &&
                        vr_grass_hand_radius.value > 0.f;
@@ -1346,7 +1347,7 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
         hp.count += n;
         hp.holds = n > 0;
         // Each one's speed from its last place (the same point of the same thing as last frame)
-        const bool timed = st.frame == host_framecount - 1 && st.player == cl.viewentity && dt > 0.f && dt < 0.25f &&
+        const bool timed = st.frame == host_framecount - 1 && st.player == ctx.viewEntity() && dt > 0.f && dt < 0.25f &&
                            was == hp.count;
         for (int i = 0; i < hp.count; ++i)
         {
@@ -1357,37 +1358,34 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
     }
     st.time   = now;
     st.frame  = host_framecount;
-    st.player = cl.viewentity;
+    st.player = ctx.viewEntity();
 }
 
 namespace
 {
 // Only the geometry the remote wearer actually sent. No local inventory lookup,
 // attachment tests or destructive sweeps on behalf of a network copy.
-void sampleRemote(GrassHands& pose, int player, const mpavatar::Avatar& copy)
+void sampleRemote(const SeatCtx& ctx, GrassHands& pose, const RemotePlayerCtx& player)
 {
     if (pose.frame == host_framecount)
     {
         return;
     }
-    const entity_t& e = cl_entities[player];
-    const glm::vec3 from{e.origin[0], e.origin[1], e.origin[2]};
-    const float     dt = static_cast<float>(cl.time - pose.time);
+    const float dt = static_cast<float>(ctx.client().time - pose.time);
     for (int h = 0; h < 2; ++h)
     {
-        HandPoints&      hp     = pose.hand[h];
-        const HandPoints old    = hp;
-        hp                      = HandPoints{};
-        const VrDrawnHand& hand = copy.hands[h];
-        if (!(hand.flags & VrDrawnHand::handBit))
+        HandPoints&      hp  = pose.hand[h];
+        const HandPoints old = hp;
+        hp                   = HandPoints{};
+        if (!player.hasHand[h])
         {
             continue;
         }
         Point& p = hp.pts[hp.count++];
-        p.at     = from + hand.handOrigin;
+        p.at     = player.handPos[h];
         p.radius = za::clamp(vr_grass_hand_radius.value, 0.f, 48.f);
         p.thick  = p.radius * HAND_BOTTOM;
-        if (const view::ViewEntity* weapon = mpavatar::drawnWeapon(player, h))
+        if (const view::ViewEntity* weapon = mpavatar::drawnWeapon(player.entNum, h))
         {
             hp.weaponSlot = weapons::slotForModel(weapon->ent.model);
             hp.count += weaponPoints(*weapon, hp.pts + 1, MAX_POINTS - 1, hp);
@@ -1403,44 +1401,39 @@ void sampleRemote(GrassHands& pose, int player, const mpavatar::Avatar& copy)
         }
     }
     pose.frame = host_framecount;
-    pose.time  = cl.time;
+    pose.time  = ctx.client().time;
 }
 
 template <typename F>
-void forEachPose(F&& fn)
+void forEachPose(const SeatCtx& ctx, F&& fn)
 {
-    fn(local());
-    if (cl.maxclients <= 1 || vr_grass_hand_radius.value <= 0.f)
+    fn(localHands.get(ctx));
+    if (ctx.client().maxclients <= 1 || vr_grass_hand_radius.value <= 0.f)
     {
         return;
     }
-    const bool split = seat::inPlay() > 1;
-    if (split)
+    if (seat::inPlay() > 1)
     {
-        for (int i = 0; i < seat::maxSeats; ++i)
+        seat::forEachLocalSeat([&](const SeatCtx& other)
         {
-            const clientseat_t* c    = i != seat::current().index && seat::plays(i) ? seat::netIfMade(i) : nullptr;
-            GrassHands&         pose = localHands[i];
-            if (c && c->cstatic.signon == SIGNONS && c->cstate.worldmodel == cl.worldmodel &&
-                pose.player == c->cstate.viewentity && pose.frame >= host_framecount - 1)
+            GrassHands& pose = localHands.get(other);
+            if (other.index() != ctx.index() && other.client().worldmodel == ctx.client().worldmodel &&
+                pose.player == other.viewEntity() && pose.frame >= host_framecount - 1)
             {
                 fn(pose);
             }
-        }
+        });
     }
-    for (int p = 1; p <= cl.maxclients && p < cl.num_entities && p <= MAX_SCOREBOARD; ++p)
+    forEachVisiblePlayer(ctx,
+                         [&](const PlayerSample& p)
     {
-        if (p == cl.viewentity || cl_entities[p].msgtime != cl.mtime[0] || (split && seat::seatOfPlayer(p) >= 0))
+        if (p.isRemote() && p.avatar)
         {
-            continue;
-        }
-        if (const mpavatar::Avatar* a = mpavatar::of(p))
-        {
-            GrassHands& pose = remoteHands[p];
-            sampleRemote(pose, p, *a);
+            GrassHands& pose = remoteHands[p.entNum];
+            sampleRemote(ctx, pose, p);
             fn(pose);
         }
-    }
+    });
 }
 
 int splatPose(GrassHands& st)
@@ -1499,12 +1492,13 @@ int splatPose(GrassHands& st)
 }
 } // namespace
 
-int splat()
+int splat(const SeatCtx& ctx)
 {
     int         total = 0;
-    GrassHands& mine  = local();
+    GrassHands& mine  = localHands.get(ctx);
     mine.otherPoints = mine.otherShapes = 0;
-    forEachPose([&](GrassHands& pose)
+    forEachPose(ctx,
+                [&](GrassHands& pose)
     {
         const int shapes = splatPose(pose);
         total += shapes;
@@ -1517,9 +1511,10 @@ int splat()
     return total;
 }
 
-void visitPoints(za::FunctionRef<void(const glm::vec3&, float, const glm::vec3&)> fn)
+void visitPoints(const SeatCtx& ctx, za::FunctionRef<void(const glm::vec3&, float, const glm::vec3&)> fn)
 {
-    forEachPose([&](const GrassHands& pose)
+    forEachPose(ctx,
+                [&](const GrassHands& pose)
     {
         if (pose.frame < host_framecount - 1)
         {

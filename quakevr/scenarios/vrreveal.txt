@@ -1,0 +1,7 @@
+title The Reveal
+map vrreveal
+god
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_explosion_scale 1.5
+cvar vr_lighter 1
