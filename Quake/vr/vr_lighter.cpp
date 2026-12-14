@@ -1,16 +1,13 @@
+// Belt lighter. Each seat owns its lid, ignition and button edges. Only an opening lid can strike.
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
-#include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
-#include <glm/mat4x4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
-#include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_items.h"
 #include "sys.h"
@@ -25,14 +22,9 @@
 #include "render.h"
 #include "q_sound.h"
 #include "client.h"
-#include "modelgen.h"
-#include "gl_model.h"
 #include "world.h"
 #include "keys.h"
 #include "host.h"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/Round.hpp"
-#include "vr_backend.hpp"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
 #include "vr_lighter_pose.hpp"
