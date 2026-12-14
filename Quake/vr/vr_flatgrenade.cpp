@@ -262,6 +262,7 @@ void fuseAction(int stat, float dt, int buttons, bool key)
                 continue;
             g.fuseHand   = h;
             g.fuseEntity = id;
+            g.fuseOffset = glm::vec3{0.f};
             g.fuseUntil  = vr_gametime + 0.8;
             break;
         }
@@ -865,7 +866,7 @@ void apply(hands::State& s)
         glm::vec3 local, other, tip;
         glm::mat3 prop;
         bool      both = false;
-        if (held::placeInHand(hand, local, prop, both, other) == g.fuseEntity && !both)
+        if (fuseIn(hand) == g.fuseEntity && held::placeInHand(hand, local, prop, both, other) == g.fuseEntity && !both)
         {
             glm::vec3 ahead, right, up;
             hands::angleVectors({0.f, s.headAngles.y, 0.f}, ahead, right, up);
@@ -876,9 +877,17 @@ void apply(hands::State& s)
             const auto      target  = s.head + ahead * 16.f + right * (side * 5.f) - up * 6.f;
             blend(s, hand, target, hands::anglesFromVectors(turned[0], turned[2]), k);
             s.pos[hand] += offWall(s, hand, s.pos[hand], flatplay::shoulderOf(s, hand));
+            if (!g.fireThrow && dynamite::referenceTip(g.fuseEntity, tip))
+            {
+                // Relatch the drawn tip to this pose, avoiding a frame of lag while
+                // moving or turning. Keep the model's actual scale and offsets.
+                const auto&     e        = cl_entities[g.fuseEntity];
+                const glm::vec3 modelTip = glm::transpose(held::axesFromAngles(e.angles, false)) *
+                                           (tip - geom::vec(e.origin));
+                const auto placed = s.pos[hand] + held::axesFromAngles(&s.rot[hand].x, true) * (local + prop * modelTip);
+                g.fuseOffset = placed - lighterpose::flameInHand(s, h);
+            }
         }
-        if (!g.fireThrow && fuseIn(hand) == g.fuseEntity && dynamite::referenceTip(g.fuseEntity, tip))
-            g.fuseOffset = tip - lighterpose::flameInHand(s, h);
         const auto sh = flatplay::shoulderOf(s, h);
         s.pos[h] += g.fuseOffset * k;
         s.pos[h] += offWall(s, h, s.pos[h], sh);
@@ -921,6 +930,8 @@ bool busy(int h)
 
 bool swapBlocked()
 {
+    if (gs().fuseHand >= 0)
+        return true;
     // Match VR_FlatGrenade_SwapBusy. A stationary grenade or H-grabbed prop
     // occupies its hand but can switch hands with the lighter.
     for (const int h : {HAND_OFF, HAND_MAIN})

@@ -4906,7 +4906,7 @@ bool oneHandOnly(int h)
 
 bool freeHandBusy(int holding, int helping)
 {
-    return lighter::busy(helping) || punching(helping) || shoving(helping) || flatreload::busy(holding) ||
+    return (!bot && lighter::busy(helping)) || punching(helping) || shoving(helping) || flatreload::busy(holding) ||
            flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
            flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
            flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)

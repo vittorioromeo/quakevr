@@ -589,6 +589,11 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
         return;
     }
     model = m->name;
+    if (cl_entities[c.carry[h]].qvr_fuse)
+    {
+        name = !q_strcasecmp(model, "progs/vr_dynbundle.mdl") ? "dynamite bundle" : "dynamite";
+        return;
+    }
     // The file's own name: no folder, no extension, no "b_" / "vr_", no number at its end.
     const char* base = ZA_STRRCHR(m->name, '/');
     base             = base ? base + 1 : m->name;
