@@ -195,6 +195,8 @@ float flatReach(int h)
 void flatStow()
 {
     auto& t = state();
+    if (t.trip.stow)
+        return;
     if (t.hand < 0)
     {
         if (flatChanging())
@@ -267,7 +269,14 @@ void flatFrame()
     {
         trip.reach -= step;
         if (trip.reach <= 0.f)
+        {
+            // Let the server see a move with this hand free before a wheel pick.
+            if (trip.wheelHand >= 0)
+                client::forwardCommand(va("vr_wheel_pick %d %d", trip.wheelHand, trip.key));
+            else if (trip.impulse)
+                Cbuf_InsertText(va("impulse %d\n", trip.impulse));
             trip = {};
+        }
         return;
     }
     trip.reach = za::clamp(trip.reach + step, 0.f, 1.f);
@@ -279,10 +288,6 @@ void flatFrame()
         const Trip back = trip;
         home();
         trip = back;
-        if (trip.wheelHand >= 0)
-            client::forwardCommand(va("vr_wheel_pick %d %d", trip.wheelHand, trip.key));
-        else if (trip.impulse)
-            Cbuf_InsertText(va("impulse %d\n", trip.impulse));
     }
     else if (empty(trip.hand))
     {
@@ -378,9 +383,10 @@ void update(const hands::State& s)
     {
         if (t.hand < 0)
             return;
-        if (empty(t.hand))
+        const bool clear = empty(t.hand);
+        if (clear)
             t.swapGrace = -1;
-        if ((t.swapGrace < vr_gametime && !empty(t.hand)) || !lighterpose::pose(s, t.at, t.rot))
+        if ((!clear && t.swapGrace < vr_gametime) || !lighterpose::pose(s, t.at, t.rot))
         {
             home();
             return;
