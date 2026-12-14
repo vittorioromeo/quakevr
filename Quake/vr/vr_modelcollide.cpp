@@ -44,6 +44,7 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_grasp.hpp"
 #include "vr_held.hpp"
@@ -899,7 +900,7 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
     {
         return "at a holster, or passing the weapon to the other hand";
     }
-    if (held::heldEntity(hand) || flashlight::holds(hand))
+    if (held::heldEntity(hand) || lighter::held(hand) || flashlight::holds(hand))
     {
         return "holding a thing or the flashlight";
     }
