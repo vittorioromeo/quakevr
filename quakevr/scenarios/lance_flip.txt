@@ -5,5 +5,5 @@ notarget
 cvar vr_dw_lance_pole 1
 cvar vr_reload_mode 3
 cvar vr_reload_eject_button 1
-cmd vr_ad_test 207
+give "Crystal Lance" off
 hint Press B or Y on the hand holding the lance. Flip the grip twice and watch the pouch count.
