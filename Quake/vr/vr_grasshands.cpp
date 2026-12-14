@@ -1436,11 +1436,14 @@ void forEachPose(const SeatCtx& ctx, F&& fn)
     });
 }
 
-int splatPose(GrassHands& st)
+int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordStats)
 {
     if (st.frame < host_framecount - 1)
     {
-        st.hand[0].lastShapes = st.hand[1].lastShapes = st.lastShapes = 0;
+        if (recordStats)
+        {
+            st.hand[0].lastShapes = st.hand[1].lastShapes = st.lastShapes = 0;
+        }
         return 0;
     }
     const float top     = burnmap::cutSpan(); // (the tallest blade's top)
@@ -1453,14 +1456,24 @@ int splatPose(GrassHands& st)
     int         total   = 0;
     for (HandPoints& hp : st.hand)
     {
-        hp.lastShapes = 0;
-        hp.lastCrush  = 0.f;
+        int   shapes = 0;
+        float bestK  = 0.f;
         for (int i = 0; i < hp.count; ++i)
         {
-            const Point& p      = hp.pts[i];
-            const float  bottom = p.at.z - p.thick;
-            float        floorZ = 0.f;
-            if (p.radius <= 0.f || !grass::turfBelow(glm::vec3{p.at.x, p.at.y, bottom}, top + 8.f, floorZ))
+            const Point& p = hp.pts[i];
+            if (p.radius <= 0.f)
+            {
+                continue;
+            }
+            const float dx = p.at.x - eye.x, dy = p.at.y - eye.y;
+            const float rMax = gather + p.radius;
+            if (dx * dx + dy * dy > rMax * rMax)
+            {
+                continue;
+            }
+            const float bottom = p.at.z - p.thick;
+            float       floorZ = 0.f;
+            if (!grass::turfBelow(glm::vec3{p.at.x, p.at.y, bottom}, top + 8.f, floorZ))
             {
                 continue;
             }
@@ -1482,27 +1495,38 @@ int splatPose(GrassHands& st)
                                 k,
                                 dur,
                                 true});
-            ++hp.lastShapes;
-            hp.lastCrush = za::max(hp.lastCrush, foot > 0.f ? k : 0.f);
+            ++shapes;
+            bestK = za::max(bestK, foot > 0.f ? k : 0.f);
         }
-        total += hp.lastShapes;
+        if (recordStats)
+        {
+            hp.lastShapes = shapes;
+            hp.lastCrush  = bestK;
+        }
+        total += shapes;
     }
-    st.lastShapes = total;
+    if (recordStats)
+    {
+        st.lastShapes = total;
+    }
     return total;
 }
 } // namespace
 
 int splat(const SeatCtx& ctx)
 {
-    int         total = 0;
-    GrassHands& mine  = localHands.get(ctx);
+    int             total  = 0;
+    const glm::vec3 eye    = ctx.eye();
+    const float     gather = bendmap::fadeSpan().y;
+    GrassHands&     mine   = localHands.get(ctx);
     mine.otherPoints = mine.otherShapes = 0;
     forEachPose(ctx,
                 [&](GrassHands& pose)
     {
-        const int shapes = splatPose(pose);
+        const bool isMine = &pose == &mine;
+        const int  shapes = splatPose(pose, eye, gather, isMine);
         total += shapes;
-        if (&pose != &mine)
+        if (!isMine)
         {
             mine.otherPoints += pose.hand[0].count + pose.hand[1].count;
             mine.otherShapes += shapes;
@@ -1656,6 +1680,18 @@ int handPoints(const int hand, float* at, float* radius, float* vel, const int r
     }
     weaponSlot = hp.holds ? hp.weaponSlot : -2;
     return n;
+}
+
+void reset()
+{
+    for (int i = 0; i < seat::maxSeats; ++i)
+    {
+        localHands.get(i) = GrassHands{};
+    }
+    for (GrassHands& rh : remoteHands)
+    {
+        rh = GrassHands{};
+    }
 }
 
 } // namespace qvr::grass::grasshands

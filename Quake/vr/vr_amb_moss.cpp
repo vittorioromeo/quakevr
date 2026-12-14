@@ -29,8 +29,6 @@
 #include "client.h"
 #include "progs.h"
 #include "server.h"
-#include "vr_physsound.hpp"
-#include "vr_mem.hpp"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -275,14 +273,15 @@ struct State
     Piece                                                                     pieces[MAX_PIECES];
     int                                                                       pieceCount{0};
     Ubo                                                                       ubo{};
-    int                                                                       streamSeat{-1};
-    seat::PerSeat<int>                                                        cutFrame;
-    int                                                                       streamFrame{-1};
-    double                                                                    lastTime{0.0};
-    za::U32                                                                   liveStrands{0};
-    Stats                                                                     stats;
-    Aim                                                                       aim;
-    bool                                                                      streamAll{false};
+    int                seatStreamFrame[seat::maxSeats]{-1, -1, -1, -1};
+    int                streamAllFrame{-1};
+    seat::PerSeat<int> cutFrame;
+    int                streamFrame{-1};
+    double             lastTime{0.0};
+    za::U32            liveStrands{0};
+    Stats              stats;
+    Aim                aim;
+    bool               streamAll{false};
     // vr_moss_bench and the test's draw probe
     GLuint gpuQuery{0};
     bool   gpuPending{false};
@@ -3302,20 +3301,25 @@ void draw()
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const SeatCtx   ctx   = seat::currentCtx(portals::cameraOrigin());
     const bool      first = state.streamFrame != host_framecount;
-    if (first || state.streamSeat != ctx.index())
+    if (state.seatStreamFrame[ctx.index()] != host_framecount)
     {
-        state.streamFrame = host_framecount;
-        state.streamSeat  = ctx.index();
+        state.streamFrame                  = host_framecount;
+        state.seatStreamFrame[ctx.index()] = host_framecount;
         if (first)
         {
             aimFrame();
             carveRefresh();
         }
+        const bool all = state.streamAll || state.streamAllFrame == host_framecount;
+        if (state.streamAll)
+        {
+            state.streamAll      = false;
+            state.streamAllFrame = host_framecount;
+        }
         {
             QVR_TRACY_SCOPE(tracyStream, "moss stream"); // (profiling builds, perf2)
-            stream(ctx, state.streamAll);                // (a gate's view drawn first: its camera's, seatviews)
+            stream(ctx, all);                            // (a gate's view drawn first: its camera's, seatviews)
         }
-        state.streamAll = false;
         QVR_TRACY_SCOPE(tracyUpdate, "moss update");
         update(ctx, first);
     }

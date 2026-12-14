@@ -11,23 +11,24 @@ namespace
 {
 struct PosedHands
 {
-    glm::vec3 pos[2]{};
-    int       frame{-2};
-    int       entity{};
-    bool      flat{};
-    bool      valid{};
+    glm::vec3              pos[2]{};
+    int                    frame{-2};
+    int                    entity{};
+    const struct qmodel_s* world{};
+    bool                   flat{};
+    bool                   valid{};
 };
 seat::PerSeat<PosedHands> poses; // seat-shared: one pose per local seat
 
-[[nodiscard]] bool fresh(const PosedHands& p, int entity)
+[[nodiscard]] bool fresh(const PosedHands& p, int entity, const struct qmodel_s* world)
 {
-    return p.valid && p.entity == entity && p.frame >= host_framecount - 1;
+    return p.valid && p.entity == entity && p.world == world && p.frame >= host_framecount - 1;
 }
 } // namespace
 
 void recordPlayerHands(const SeatCtx& view, bool flat, bool valid, const glm::vec3& off, const glm::vec3& main)
 {
-    poses.get(view) = PosedHands{{off, main}, host_framecount, view.viewEntity(), flat, valid};
+    poses.get(view) = PosedHands{{off, main}, host_framecount, view.viewEntity(), view.client().worldmodel, flat, valid};
 }
 
 bool localPlayerHands(const SeatCtx& view, glm::vec3 out[2])
@@ -35,7 +36,7 @@ bool localPlayerHands(const SeatCtx& view, glm::vec3 out[2])
     const PosedHands& p = poses.get(view);
     out[0]              = p.pos[0];
     out[1]              = p.pos[1];
-    return fresh(p, view.viewEntity());
+    return fresh(p, view.viewEntity(), view.client().worldmodel);
 }
 
 void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const PlayerSample&)> visit)
@@ -93,7 +94,7 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
         {
             const PosedHands& local = poses.get(p.localSeat);
             p.isFlat                = local.flat;
-            if (fresh(local, i))
+            if (fresh(local, i, client.worldmodel))
             {
                 p.hasHand[0] = p.hasHand[1] = true;
                 p.handPos[0]                = local.pos[0];
@@ -105,7 +106,7 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
             p.isFlat = a->flat;
             for (int h = 0; h < 2; ++h)
             {
-                if (a->hands[h].flags & VrDrawnHand::handBit)
+                if (a->hands[h].flags & (VrDrawnHand::handBit | VrDrawnHand::solveBit))
                 {
                     p.hasHand[h] = true;
                     p.handPos[h] = o + a->hands[h].handOrigin;

@@ -8,7 +8,6 @@
 #include "progs.h"
 #include "gl_model.h"
 #include "world.h"
-#include "vr_engine_server.hpp"
 #include "vr_api_core.h"
 
 namespace qvr::worldtrace

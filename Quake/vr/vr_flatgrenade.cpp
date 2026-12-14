@@ -49,6 +49,7 @@
 #include "vr_lighter_pose.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_flatswap.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
@@ -249,7 +250,7 @@ void flatgrenadeReport_f()
 void fuseAction(int stat, float dt, int buttons, bool key)
 {
     auto&      g        = gs();
-    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen();
+    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen() && !flatswap::busy();
     const bool throwing = ((stat >> 4) & 3) != 0;
     if (enabled && !key && !throwing && !g.throwKeyDown && g.fuseHand < 0 && heldHand() < 0 && (buttons & ~g.buttonsWas))
     {

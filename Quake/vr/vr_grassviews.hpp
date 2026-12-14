@@ -22,8 +22,7 @@ struct OtherViews
         {
             if (other.index() != view.index() && other.client().worldmodel == view.client().worldmodel)
             {
-                const auto& p = other.entities()[other.viewEntity()].origin;
-                eyes[count++] = glm::vec3{p[0], p[1], p[2]};
+                eyes[count++] = other.eye();
             }
         });
     }
