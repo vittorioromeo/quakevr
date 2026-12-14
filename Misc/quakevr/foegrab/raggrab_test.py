@@ -6,6 +6,8 @@ Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster
 gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -z forward).
 
   fight    pull an armed grunt over by its leg, with held fire on and off.
+  liftgun  lift a grunt by its leg and yank its gun, then lift by the arm, let it shoot and knock the gun loose.
+  dog      the dog takes a light one-handed pull by a paw, rear leg, chest and head, and gets up.
   arm      a grunt not notarget (it shoots at you): the main hand on its arm, pulled 0.6 m aside fast and held: it
            becomes an active ragdoll (the limb grab line), staggers and falls ("stagger: N fell").
   weak     taken by the arm and let go at once, unmoved: "it recovers", back into its animation ("recovers from its
@@ -91,7 +93,7 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            again; both hands on its arms: held by 2 hands; killed
            with no hand on it: its death is not an active one ("active death" never printed), as before.
            Its kindlook, kindsave, kindkill and shove (a thrash, 1.2 s held) run with the other kinds' cases.
-  still    (foeshove4) at the defaults a grunt, an enforcer and an armed knight held 3 times each in a still hand and
+  still    (foeshove4) with held fire off, a grunt, an enforcer and an armed knight held 3 times each in a still hand and
            in a slightly moving one (3 cm about): never "pulled off", never over before its time: each shoves at its
            time and stands.
 """
@@ -111,14 +113,14 @@ AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
 CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
-                         "zombieheld", "minithigh", "kindlook", "fiend"]
+                         "zombieheld", "minithigh", "kindlook", "fiend", "liftgun", "dog"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
 SCRATCH = os.path.join(TREE, "scratch")
 GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "5"))
 
 
 FIEND = "monster_demon1"
-DIST = {FIEND: 44}  # (units ahead: a fiend's head is 33 units ahead of its origin)
+DIST = {FIEND: 44, "monster_dog": 42}  # (units ahead: a fiend's head is 33 units ahead of its origin)
 
 
 def pre(mon=GRUNT, notarget=True, extra=""):
@@ -131,7 +133,8 @@ def pre(mon=GRUNT, notarget=True, extra=""):
 TALLY = qvrtest.Tally("raggrab")
 verdict = TALLY.check
 FILTER = ("foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |held by client|ragfire:|MARK|rror|CRASH|"
-          "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:|drive:|active death")
+          "gibbed:|corpse:|test hurt:|handslot:|getup:|vr_ragdoll_list:|joints:|enemy shove:|drive:|active death|"
+          "yanked out of its hand|body shield|struggle:|disarmed")
 
 NEAR = -1.15
 ARM = (0.2, 0.82, -1.2)     # its left arm (on your right), at its elbow
@@ -200,6 +203,48 @@ def case_fight():
         shots = held.count("fired as a ragdoll (held)")
         verdict("limb grab:" in held and "fell at" in held and "limb grab over" in flat and
                 not bad(flat) and bool(shots) == bool(enabled), f"held fire {enabled}: {shots} shots during leg hold")
+
+
+def case_liftgun():
+    for name, grip in (("leg", SHIN), ("arm", (0.39, 0.92, -1.16))):
+        keys = [at(0, "main", grip), at(0, "off", REST), (0.3, "cmd +grabmain"),
+                at(0.8, "main", grip), at(1.15, "main", add(grip, (0, 0.63, 0)))]
+        path = motion("raggrab_liftgun_" + name, keys)
+        yank = ("vr_mock_hand_to off agweaponpalm 0.4;wait3;+graboff;wait15;vr_mock_hand_glide 0.22;"
+                "vr_mock_hand_to off -302 25 46;wait60;-graboff;")
+        # Close the fist well away from the body, then swing through the drawn barrel.
+        strike = ("vr_mock_hand off -0.95 1.15 -0.1;wait10;+graboff;wait40;vr_mock_hand_to off agweaponpalm 0.65 60;"
+                  "wait9;vr_mock_hand_glide 0.12;vr_mock_hand_to off agweaponpalm 0.65 -15;wait40;-graboff;")
+        flat = run("liftgun_" + name, "sv_random_seed 7;vr_scenario ragclear;wait70;developer 1;vr_foegrab_debug 1;"
+                   "vr_knockdown_debug 1;vr_debug_ragdoll 1;vr_agrunt_debug 2;vr_debug_shots 2;vr_foegrab_leniency 8;"
+                   f"vr_mock_play {path};wait200;vr_ragdoll_list;" + (yank if name == "leg" else strike) +
+                   "-grabmain;wait10;toggleconsole;quit")
+        held = flat.split("limb grab over", 1)[0]
+        won = "yanked out of its hand by player (hand 0)" in held
+        struck = "m/s strike on its weapon" in held and "disarmed (" in held
+        shots = held.count("fired as a ragdoll (held)")
+        shield = "monster_army held by player takes it (body shield)" in held
+        # A suspended body flails in the fall drive until it lands. A landed one struggles.
+        active = "drive: falling" in held or "drive: struggle" in held
+        verdict("limb grab:" in held and "fell at" in held and active and not bad(flat) and
+                not shield and (won if name == "leg" else shots > 0 and struck),
+                f"straight lift by {name}: active {active}, {shots} held shots, self-shield {shield}, yanked {won}, struck {struck}")
+
+
+def case_dog():
+    for part, grip in (("lowerleg_fl", (0.23, 0.24, -1.35)), ("thigh_bl", (0.23, 0.24, -1.97)),
+                       ("chest", (0, 0.62, -1.2)), ("head", (0, 0.7, -0.65))):
+        raised = add(grip, (0, 0.65, 0.14))
+        keys = [at(0, "main", grip), at(0, "off", REST), (0.3, "cmd +grabmain"), at(1, "main", grip),
+                at(1.4, "main", raised), at(2.2, "main", raised), (2.3, "cmd -grabmain"), at(2.6, "main", raised)]
+        flat = play("dog_" + part, "monster_dog", keys + status(0.8) + status(2.0), wait=520)
+        taken_part = re.search(r"part \d+ \((\w+)\) held on by hand 1", flat)
+        fell = re.search(r"fell at ([\d.]+) s", flat)
+        up = "monster_dog gets up after" in flat
+        verdict(taken(flat)[0] == "monster_dog" and taken_part and taken_part.group(1) == part and
+                "drive: stagger" in flat and fell and 0.7 < float(fell.group(1)) < 1.4 and
+                "limb grab over (let go)" in flat and up and not bad(flat),
+                f"dog by {part}: held {taken_part.group(1) if taken_part else '-'}, fell {bool(fell)}, up {up}")
 
 
 def case_arm():
@@ -856,13 +901,15 @@ def case_still():
                          0.025 * math.sin(2 * math.pi * 0.9 * u + 2.0))
                     keys.append(at(t, "main", add(belly, (k * d[0], k * d[1], k * d[2]))))
                     t += 1.0 / 72
+                # Isolate balance under 3 cm of hand wobble from aiming, shooting and
+                # hit reactions. Fight and liftgun cover live fire separately.
                 flat = shove_play(f"still_{kind}_{how.split()[0]}_{seed}", spawn, belly, keys, free=None, wait=460, end=6.0,
-                                  extra=f";sv_random_seed {seed}")
+                                  extra=f";sv_random_seed {seed};tune vr_agrunt_ragfire_held 0")
                 cls, num = taken(flat)
                 if skipped("still", kind, cls, flat):
                     continue
                 off = "pulled off its feet" in flat
-                shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand (seed {seed}, pulled off its feet {off})")
+                shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand (held fire off, seed {seed}, pulled off its feet {off})")
                 if off:
                     verdict(False, f"{kind} in a {how} hand (seed {seed}): pulled off its feet by a hand that did not pull")
 
@@ -932,5 +979,5 @@ for c in CASES:
      "kindlook": case_kindlook, "zombie": case_zombie, "ogre": case_ogre, "hurt": case_hurt, "slip": case_slip, "yank": case_yank, "slipfar": case_slipfar, "drag": case_drag, "arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
      "knight": case_knight, "free": case_free, "off": case_off, "save": case_save, "pain": case_pain,
      "kindsave": case_kindsave, "kindkill": case_kindkill, "zombielife": case_zombielife,
-     "zombieheld": case_zombieheld, "fiend": case_fiend}[c]()
+     "zombieheld": case_zombieheld, "fiend": case_fiend, "dog": case_dog, "liftgun": case_liftgun}[c]()
 TALLY.verdict()

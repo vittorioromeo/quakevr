@@ -589,7 +589,8 @@ void aimRoll(State& s, const Parts& p, const Context& c)
             Con_Printf("ragroll: %d none: %s (mode %d)\n", c.num, what, static_cast<int>(s.mode));
         }
     };
-    const bool held = s.struggle.on && c.held != 0;
+    // A lifted enemy can still be in the fall that precedes its struggle.
+    const bool held = c.held != 0 && (s.struggle.on || s.mode == Mode::Falling);
     if (most <= 0.f || !a.on || a.arm < 0 || a.arm > 1 || !p.rig ||
         (!held && (s.struggle.on || (s.mode != Mode::Limp && s.mode != Mode::Falling))))
     {
@@ -1472,7 +1473,7 @@ void staggerBase(StaggerWork& w, State& s, const Parts& p)
     int    feet        = 0;
     float& footZ       = w.footZ;
     footZ              = 1e30f;
-    for (int leg = 2; leg < 4; leg++)
+    for (int leg = s.quadruped ? 0 : 2; leg < 4; leg++)
     {
         if (!limbWhole(s, p, leg))
         {
@@ -2105,6 +2106,22 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
         const int       u        = s.chain[static_cast<za::SizeT>(arm)][0];
         const float     len      = limbLength(s, p, arm);
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
+        if (s.quadruped)
+        {
+            // A dog's forepaws reach for the ground below its shoulders. A hind step
+            // lifts the diagonal forepaw with it. Leave a paw in the player's hand free.
+            const bool held = c.now < g.heldUntil && (g.heldLegs & (1 << arm));
+            r.weight        = held ? 0.f : staggerPlant;
+            r.goal          = shoulder;
+            r.goal.z        = floorAt(c, shoulder, len, shoulder.z - len);
+            if (g.stepLeg == 3 - arm && !held)
+            {
+                const float u = za::clamp(static_cast<float>(c.now - g.stepFrom) / za::max(g.stepTime, 0.05f), 0.f, 1.f);
+                r.goal.z += za::clamp(vr_ragdoll_active_stagger_lift.value, 0.f, 0.6f) * len * za::sin(3.14159265f * u);
+                r.weight = 1.f;
+            }
+            continue;
+        }
         if (shoving)
         {
             // (foeshove3: the arm a hand holds doesn't push: the free arm pushes; the held one is let go of by the
@@ -2888,7 +2905,10 @@ void staggerFrame(State& s, const Parts& p, const Context& c, float t, const Cli
     staggerTugSway(w, c, t);
     staggerKeepUpright(w, s, p, c, pose);
     staggerArms(w, s, p, c, t);
-    staggerBalance(w, s, p, c, t);
+    if (!s.quadruped)
+    {
+        staggerBalance(w, s, p, c, t);
+    }
     staggerFeet(w, s, p, c);
 }
 
@@ -5493,15 +5513,17 @@ void begin(State&           s,
     }
     for (int b = 0; b < p.count; b++)
     {
-        const char* n    = rig.bones[b].name;
-        const int   side = sideOf(n);
+        const char* n     = rig.bones[b].name;
+        const bool  front = ZA_STRNCMP(n, "upperleg_f", 10) == 0;
+        const bool  hind  = ZA_STRNCMP(n, "thigh_b", 7) == 0;
+        const int   side  = front || hind ? (n[ZA_STRLEN(n) - 1] == 'l' ? 0 : 1) : sideOf(n);
         if (side < 0)
         {
             continue;
         }
         const bool arm = ZA_STRNCMP(n, "upperarm_", 9) == 0 || ZA_STRNCMP(n, "arm_", 4) == 0;
         const bool leg = ZA_STRNCMP(n, "thigh_", 6) == 0;
-        if (!arm && !leg)
+        if (!arm && !leg && !front)
         {
             continue;
         }
@@ -5509,10 +5531,12 @@ void begin(State&           s,
         for (int c = 0; c < p.count; c++)
         {
             const char* cn    = rig.bones[c].name;
-            const bool  lower = arm ? (ZA_STRNCMP(cn, "forearm_", 8) == 0 || ZA_STRNCMP(cn, "hand_", 5) == 0)
-                                    : ZA_STRNCMP(cn, "shin_", 5) == 0;
+            const bool  lower = front ? ZA_STRNCMP(cn, "lowerleg_f", 10) == 0
+                                : arm ? (ZA_STRNCMP(cn, "forearm_", 8) == 0 || ZA_STRNCMP(cn, "hand_", 5) == 0)
+                                      : ZA_STRNCMP(cn, "shin_", 5) == 0;
             if (rig.bones[c].parent == b && lower)
             {
+                s.quadruped                              = s.quadruped || front;
                 s.chain[static_cast<za::SizeT>(limb)][0] = static_cast<za::I8>(b);
                 s.chain[static_cast<za::SizeT>(limb)][1] = static_cast<za::I8>(c);
                 break;
@@ -5687,7 +5711,7 @@ void staggerSetDown(State& s, const Parts& p, const StaggerInfo& info)
     const float boxFloor = info.boxFloor;
     const float most     = staggerSetDownMost / p.m2u;
     float       ground   = -1e30f;
-    for (int leg = 2; leg < 4; leg++)
+    for (int leg = s.quadruped ? 0 : 2; leg < 4; leg++)
     {
         if (!limbWhole(s, p, leg))
         {

@@ -4137,8 +4137,10 @@ float VR_BodyShield_Take (Ent xP, glm::vec3 xA, glm::vec3 xB)
 			ternary = held1;
 		}
 		h = ternary;
-		// if(h == world || !isragdoll(h) || !h.takedamage || (i && h == held1))
-		t0 = h == G->world.ofs ();
+		// A held shooter cannot shield its holder from its own shot. The shield
+		// trace starts at the muzzle, often inside the drawn hand. The other
+		// hand can still hold a different body in the way.
+		t0 = h == G->world.ofs () || h == G->self.ofs () || h == E (G->self)->owner.ofs ();
 		if (!QI (t0))
 		{
 			t1 = !bi::isragdoll (Ent (h));

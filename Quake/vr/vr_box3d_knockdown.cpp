@@ -1607,6 +1607,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
     g.handSpeed           = 0.f;
     g.handVel             = glm::vec3{0.f};
     int   hands           = 0;
+    bool  lifting         = false;
     int   pullHand        = -1; // (foeshove4) the hand whose firm pull takes it over now
     float pullWay = 0.f, pullAt = 0.f;
     for (World::RagdollGrab& h : world->ragdollGrabs)
@@ -1622,8 +1623,9 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
             const auto& ch = rp->active.chain[static_cast<za::SizeT>(limb)];
             const bool  on = h.part == ch[0] || h.part == ch[1];
             onLimb         = onLimb || on;
-            onLeg          = onLeg || (on && limb >= 2 && limb < 4);
-            legs |= on && limb >= 2 && limb < 4 ? (1 << limb) : 0;
+            const bool leg = on && (limb >= 2 || rp->active.quadruped);
+            onLeg          = onLeg || leg;
+            legs |= leg ? (1 << limb) : 0;
         }
         g.heldLegs |= legs;
         const bool onTorso = !onLimb && h.part != rp->rig->head;
@@ -1686,6 +1688,9 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         // (foeshove3: led off its place by the hand: its steps after its own sway in full from here.)
         g.heldPulled = g.heldPulled || glm::length(moved) > za::max(pulled, 0.05f);
         g.yanked     = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));
+        // A straight lift never counts as a horizontal pull. Let a light enemy lose
+        // its stance before the pin stretches the hand past its slip distance.
+        lifting = lifting || (moved.z > za::max(yank, 0.05f) && moved.z > ragactive::heldLegRaise * g.height);
         // (foeshove4: a firm pull, by any part. Before, a pull worked only through its body walking out from under
         // itself: a grunt pulled 0.7 m in 0.4 s went over 2 to 3 s later, as late as one held in a still hand
         // (measured on origin/next: 2.05 s pulled, 2.16 s still). The arm's way in one go (the hand against its
@@ -1714,6 +1719,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         }
     }
     // (Held up by both hands at its torso it hangs from them: carried about, not pulled over.)
+    g.yanked = g.yanked || (lifting && torso < 2);
     if (pullHand >= 0 && torso < 2 && !g.yanked)
     {
         g.yanked = true;

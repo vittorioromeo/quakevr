@@ -11714,3 +11714,12 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
   uses vr_dm_test_who 1 with vr_dm_test 10 to watch the off-hand shotgun fire and return to idle (1/0).
   mp_deathbody 42/0 includes a shin and arm cut on a respawned player's old body, checked at both clients.
   The bot corpse also kept all five stumps after the head and all four limbs came off.
+
+## Direct lifts, armed enemies and Rottweilers (agent/pcgrab14, 2026-12-14)
+
+- A one-handed upward lift can break the enemy's stance at its existing weight-scaled leg yank distance (25 cm for a healthy grunt). Two hands carrying the torso keep their usual lift. A free hand on the held weapon or its wielder's forearm gets the same tug as after a knockdown. Deliberate strikes use the downed threshold while held.
+- During the airborne flail the armed enemy can turn about its spine to aim at the holder. In the 01-55-57 setup the shield trace also counted the shooter's own hand at the muzzle, sending all six pellets back into that hand. A held shooter now stays out of its own body-shield check. A second body can still intercept the shot.
+- Rottweilers use the grab-only active class on the ground. All four paws contribute to the stance and each front paw steps with the opposite rear paw. The dog group has Limb Grab on and Weight 0.75. One hand supplies 1.6 times the dog's weight, versus 0.4 for a fiend. Attacks, leaps, death and normal get-up keep their existing rules.
+- Mock VR with raggrab_test.py liftgun dog fight passed 8/8. The leg hold ended in a successful yank, the arm lift produced two held shots, and front leg, rear leg, chest and head grabs each led to a fall and get-up. Try vr_scenario ragclear and vr_scenario ragdog.
+- The nine-case armed regression batch matched 637f5cd043 at 102 passes and two failures. Test 248 missed the AD crossbow first-shot limit and 264 missed the moving crossbow knight target on both builds.
+- The arm lift also passed a closed-fist disarm at 6.2 m/s. Restoring projectile shielding for comparison showed the enforcer taking its own nails twice. With that fixed, the enforcer in the slight hand motion check can lose balance after firing (3.92 s in, 36 degrees of lean). Player position stayed at (-300 0 24) to the nearest unit in six samples with and without fire. The test now isolates hand wobble from shooting with held fire disabled. The armed knight's grip can still slip in that test, as it did on 637f5cd043.

@@ -2594,13 +2594,9 @@ need:
 	need = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing) * scale;
 	// float deliberate = cvar_hget(cvarh_vr_agrunt_disarm_deliberate);
 	deliberate = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_deliberate);
-	// if(g.vr_knockdown == 1 && !g.vr_kd_stagger)
-	t0 = E (g_)->vr_knockdown == 1.0f;
-	if (QI (t0))
-	{
-		t1 = !E (g_)->vr_kd_stagger;
-	}
-	if (t0 && t1)
+	// A direct limb grab can keep its stagger until the body loses its footing.
+	// Use the downed disarm threshold while held, including during that transition.
+	if (E (g_)->vr_knockdown == 1.0f && (!E (g_)->vr_kd_stagger || qc::VR_Knockdown_Held (g_)))
 	{
 		// need = min(need, deliberate ? max(VR_AG_DOWN_SWING, cvar_hget(cvarh_vr_agrunt_down_swing)) : VR_AG_DOWN_SWING);
 		if (deliberate != 0.0f)

@@ -926,6 +926,7 @@ struct State
 {
     bool            on{false};
     Mode            mode{Mode::Limp}; // who leads (only while on)
+    bool            quadruped{false}; // slots 0 and 1 step with the opposite hind paws
     double          begun{0.0};
     const qmodel_t* model{nullptr};
     glm::vec3 origin{0.f}; // world, metres: where the clip's model space is (his entity's origin when it was made)

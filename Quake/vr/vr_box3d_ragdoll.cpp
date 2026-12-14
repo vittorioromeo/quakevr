@@ -142,7 +142,8 @@ constexpr ActiveClass activeClasses[] =
      // Held by a limb only (ActiveClass::grabOnly; foerigs, ROUND28.md): the fiend (demonSeeds: two-bone arms and legs,
      // hunched on its hind legs).
      // Its stance's own lean (hunch): measured held still, 27 degrees.
-     {"monster_demon1", false, false, true, 27.f, true}};
+     {"monster_demon1", false, false, true, 27.f, true},
+     {"monster_dog", false, false, true}};
 
 // A joint's limits' share by its group (vr_ragdoll_limits_legs ...; the ragdoll tool's Joint Groups): times the global
 // one and its class's.
