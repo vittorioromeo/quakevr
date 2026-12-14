@@ -29,6 +29,7 @@
 #include "vr_flatpress.hpp"
 #include "vr_cvars.hpp"
 #include "vr_explosiondebris.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_drill.hpp"
@@ -642,6 +643,8 @@ void noteExplosion(int at)
             p += 2;
         }
     }
+    if (type != TE_TAREXPLOSION)
+        qvr::burnfx::serverSource(org, qvr::burnfx::Source::Blast);
     qvr::explosiondebris::noteBroadcast(org);
 }
 

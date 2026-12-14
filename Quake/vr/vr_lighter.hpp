@@ -33,6 +33,8 @@ float flatReach(int h);
 void  flame();
 void  writeMove(VrMove& move);
 
+void sampleWicks(); // server fire on decorative growth
+
 // The player whose lighter reaches this fuse, or null.
 [[nodiscard]] edict_s* touchesFuse(const glm::vec3& a, const glm::vec3& b);
 
