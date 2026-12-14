@@ -303,6 +303,28 @@ Overlap overlap(const Inputs& in, const glm::vec3& d, float* weights)
     return o;
 }
 
+// The same sampled finger skin used for overlap, but count a finger once
+// if it can meet the hull at ANY curl. The sparse samples need a small
+// allowance between them. The thumb and palm alone never certify a grip.
+int supportingFingers(const Inputs& in, const glm::vec3& shift, float cm)
+{
+    const auto shape    = in.shape();
+    int        contacts = 0;
+    for (int f = handrig::Index; f < fingers; ++f)
+    {
+        const auto& g = in.groups[1 + f];
+        for (int k = 0; k < g.count * samples; ++k)
+        {
+            if (handfit::sunk(shape, glm::vec3{in.points[g.first + k]} + shift, -0.65f * cm) > 0.f)
+            {
+                ++contacts;
+                break;
+            }
+        }
+    }
+    return contacts;
+}
+
 // The fit itself on `in`: the hand's move (the prop's frame), the overlap before and after, the ways tried and measured.
 glm::vec3 run(const Inputs& in, Overlap& before, Overlap& after, int& directions, int& measured)
 {
@@ -557,7 +579,8 @@ bool fit(int                          num,
          const glm::vec3&             lo,
          const glm::vec3&             hi,
          const za::Vector<glm::vec3>* drawn,
-         glm::vec3&                   move)
+         glm::vec3&                   move,
+         Transfer*                    transfer)
 {
     move = glm::vec3{0.f};
     if (!vr_grip_fit.value || (hand != 0 && hand != 1))
@@ -660,7 +683,47 @@ bool fit(int                          num,
     Result& res = lastResult;
     res         = Result{};
     Overlap before, after;
-    move              = run(in, before, after, res.directions, res.measured);
+    move = run(in, before, after, res.directions, res.measured);
+    if (transfer)
+    {
+        // Keep a clean edge grip in place. Otherwise try bringing the palm
+        // across the face in small steps and resolve penetration at each
+        // candidate before judging reach. Limit the final move, not just
+        // the intended shift before the overlap correction.
+        const float     span = glm::length(transfer->centre);
+        const glm::vec3 goal = transfer->centre * za::min(1.f, transfer->limit / za::max(span, 1e-5f));
+        // A broad hull can also touch the backs of the fingers when the
+        // stone lies past their tips. Keep the final point within one
+        // finger pad's width of the grip channel, as well as within drift.
+        const auto count = [&](const glm::vec3& at)
+        {
+            if (glm::length(at) > transfer->limit + 1e-4f || glm::distance(at, transfer->centre) > 2.5f * cm)
+                return 0;
+            return supportingFingers(in, at, cm);
+        };
+        transfer->fingers = count(move);
+        if (transfer->fingers < 2 && span > 0.1f * cm && span <= transfer->limit + 2.5f * cm)
+        {
+            const auto start = in.points;
+            for (float part : {0.5f, 0.75f, 1.f})
+            {
+                const auto offset = goal * part;
+                for (int i = 0; i < in.count; ++i)
+                    in.points[i] = start[i] + glm::vec4{offset, 0.f};
+                Overlap    initial, fitted;
+                const auto candidate = offset + run(in, initial, fitted, res.directions, res.measured);
+                in.points            = start;
+                const int contacts   = count(candidate);
+                if (contacts >= 2)
+                {
+                    transfer->fingers = contacts;
+                    move              = candidate;
+                    after             = fitted;
+                    break;
+                }
+            }
+        }
+    }
     res.ran           = true;
     res.num           = num;
     res.hand          = hand;

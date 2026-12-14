@@ -744,9 +744,8 @@ struct ThumbTurn
     float opposition{}, swing{}, lift{0.f};
 };
 // (Round 21, second pass: no longer 60 degrees across nor 30 up: the skin round the thumb's base stretched thin.)
-// From wideTurns on, the wide ones (Settings::thumbWide): swung far up and away from the index, the thumb opened wide
-// round something thick in the palm (a hand grenade, a brick) whose side its usual turns are all in (NOTES.md
-// vrfiringrange_2026-10-01_12-08-49: "the thumb kind of clips a little bit into it"); tried for In the Palm only.
+// The steep wideTurns poses are reserved for Along. Palm props instead use
+// palmTurns: a moderate swing toward the index plus a lift over the edge.
 // From aroundTurns on (ropes12), the bar's (Settings::thumbAround): opposed 45-65 degrees, which turns the thumb's bend
 // round an axis along a bar lying across the palm in the grip channel (a rope, a pole; the fingers bend round it the
 // other way), and lifted off the palm 10-90 degrees, over the bar's near side (more for a thicker bar: a rope 1.5 units
@@ -763,11 +762,18 @@ constexpr ThumbTurn thumbTurns[] =
     {30.f, -60.f}, {45.f, 0.f, 10.f}, {45.f, 0.f, 20.f}, {45.f, 0.f, 30.f}, {45.f, 0.f, 45.f}, {45.f, 0.f, 60.f},
     {45.f, 0.f, 75.f}, {45.f, 0.f, 90.f}, {55.f, 0.f, 10.f}, {55.f, 0.f, 20.f}, {55.f, 0.f, 30.f}, {55.f, 0.f, 45.f},
     {55.f, 0.f, 60.f}, {55.f, 0.f, 75.f}, {55.f, 0.f, 90.f}, {65.f, 0.f, 10.f}, {65.f, 0.f, 20.f}, {65.f, 0.f, 30.f},
-    {65.f, 0.f, 45.f}, {65.f, 0.f, 60.f}, {65.f, 0.f, 75.f}, {65.f, 0.f, 90.f}};
+    {65.f, 0.f, 45.f}, {65.f, 0.f, 60.f}, {65.f, 0.f, 75.f}, {65.f, 0.f, 90.f},
+    // Palm props: angle up towards the index while opening around the edge.
+    // These replace the large backwards turns; bars retain their own set.
+    {15.f, -25.f, 10.f}, {25.f, -25.f, 15.f}, {35.f, -25.f, 15.f},
+    {15.f, -30.f, 25.f}, {25.f, -20.f, 30.f}, {35.f, -15.f, 30.f},
+    {15.f, -20.f, 40.f}, {25.f, -15.f, 40.f}, {35.f, -10.f, 40.f},
+    {30.f, 0.f, 20.f}};
 // clang-format on
 constexpr int thumbTurnCount = static_cast<int>(sizeof(thumbTurns) / sizeof(thumbTurns[0]));
 constexpr int wideTurns      = 10;
 constexpr int aroundTurns    = 15;
+constexpr int palmTurns      = 36;
 
 [[nodiscard]] glm::quat thumbQuat(const ThumbTurn& t)
 {
@@ -807,16 +813,17 @@ enum class ThumbStyle
 // Whether thumb turn `i` fits the style.
 [[nodiscard]] bool thumbStyle(int i, ThumbStyle style)
 {
+    if (i >= palmTurns)
+        return style == ThumbStyle::OutsideWide;
+    if (i >= wideTurns && outside(style))
+        return false;
     if (i >= aroundTurns)
     {
-        // In the Palm can lift the thumb over a rounded edge to close from outside. Try one
-        // opposition across the range of lifts, keeping the full search for bars.
-        return style == ThumbStyle::Around || style == ThumbStyle::Along ||
-               (style == ThumbStyle::OutsideWide && thumbTurns[i].opposition == 55.f);
+        return style == ThumbStyle::Around || style == ThumbStyle::Along;
     }
     if (i >= wideTurns)
     {
-        return style == ThumbStyle::OutsideWide || style == ThumbStyle::Along;
+        return style == ThumbStyle::Along;
     }
     return outside(style) || style == ThumbStyle::Around || style == ThumbStyle::Along ||
            (style == ThumbStyle::Top ? thumbTurns[i].swing < 0.f : thumbTurns[i].swing >= 0.f);
@@ -841,10 +848,7 @@ enum class ThumbStyle
 }
 
 // `tucked`: Outside (tuckedThumbs), the turns whose thumb ends tucked between the palm and what it holds: taken only if
-// no turn's thumb holds it from outside. OutsideWide: the wide turns (wideTurns on) are taken only when no usual turn
-// holds it cleanly from outside (met, not in it nor tucked, lying along it no deeper than cleanLie) and a wide one
-// does, and then only a clean one: the thumb wraps round the outside, not into it (a grenade's side, a brick's).
-constexpr float cleanLie = 0.1f;  // hand units a thumb lying along it may be in it and still count as clean (~1 mm)
+// no turn's thumb holds it from outside.
 constexpr float alongMet = 0.25f; // (ropes13) Along: a thumb resting on the bar valued this much over one off it
 // (ropes12) Around: `wraps` (aroundWraps) values the lifted turns instead: the furthest round the bar wins.
 void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
@@ -856,26 +860,8 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
                  int&            choice,
                  const float*    wraps = nullptr)
 {
-    const auto clean = [&](int i)
-    { return tried[i].met && !tried[i].startsInside && !tucked[i] && tried[i].lying <= cleanLie; };
-    bool anyUsual = false, usualClean = false, wideClean = false;
-    for (int i = 0; i < thumbTurnCount; i++)
-    {
-        if (thumbTried(i, previous, style))
-        {
-            const bool usual = i < wideTurns || i >= aroundTurns; // (ropes12: the opposed turns are Around's usual ones)
-            anyUsual   = anyUsual || usual;
-            usualClean = usualClean || (usual && clean(i));
-            wideClean  = wideClean || (!usual && clean(i));
-        }
-    }
-    const bool wide       = !anyUsual || (wideClean && !usualClean);
-    const bool along      = style == ThumbStyle::Along && wraps; // (ropes13: every turn of its, valued by alongValues)
-    const auto considered = [&](int i)
-    {
-        return thumbTried(i, previous, style) &&
-               (along || (i < wideTurns || i >= aroundTurns ? !wide : wide && (!anyUsual || clean(i))));
-    };
+    const bool along      = style == ThumbStyle::Along && wraps;
+    const auto considered = [&](int i) { return thumbTried(i, previous, style); };
     // A thumb that can wrap round the outside beats one laid open against the side.
     bool wrapsOutside = false;
     bool outsideMet   = false;
@@ -901,12 +887,15 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
         }
         const ThumbTurn&  t      = thumbTurns[i];
         const FingerStop& st     = tried[i];
-        const bool        valued = wraps && (along || i >= aroundTurns);
+        const bool        valued = wraps && (along || (style == ThumbStyle::Around && i >= aroundTurns));
         const float       cost   = (valued ? 0.0005f : 0.003f) * (t.opposition + za::fabs(t.swing) + t.lift);
-        const float       value  = (along    ? wraps[i] + (st.met ? alongMet : 0.f)
-                                    : valued ? wraps[i] / 180.f
-                                             : score(st)) -
-                                   cost;
+        // For equally good contacts, favour a moderate upward wrap.
+        const float rise  = outside(style) ? za::clamp(-t.swing / 25.f, 0.f, 1.f) * 0.10f : 0.f;
+        const float value = rise +
+                            (along    ? wraps[i] + (st.met ? alongMet : 0.f)
+                             : valued ? wraps[i] / 180.f
+                                      : score(st)) -
+                            cost;
         if (!st.startsInside && !(outsideMet && (tucked[i] || !st.met)) && !(wrapsOutside && st.lying >= 0.f) &&
             !(aroundMet && (st.fromClosed || i < aroundTurns)) && value > best)
         {
@@ -981,7 +970,7 @@ void aroundWraps(const handrig::Pose& pose,
     glm::vec3 m[4];
     fingerPoints(pose, handrig::Middle, middle.stop, m);
     const float sense = followed(m) >= 0.f ? 1.f : -1.f;
-    for (int i = aroundTurns; i < thumbTurnCount; i++)
+    for (int i = aroundTurns; i < palmTurns; i++)
     {
         handrig::Pose turned = pose;
         turned.metacarpal    = thumbQuat(thumbTurns[i]);
