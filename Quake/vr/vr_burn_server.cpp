@@ -12,9 +12,6 @@
 #include "vr_physsound.hpp"
 #include "vr_vegetation_query.hpp"
 #include "vr_grasssurf.hpp"
-#include "cvars/vr_cvars_misc_a.hpp"
-#include "cvars/vr_cvars_misc_g.hpp"
-#include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_amb.hpp"
 #include "tunables/vr_tunables_moss.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -45,13 +42,6 @@ struct Heat
 // A single authoritative history across seats, cleared on every server world/load.
 seat::SharedWorld<Heat> fireHistory{"vegetation heat"};
 
-bool enabled(const ServerCtx& ctx)
-{
-    return ctx.world && fireShown() &&
-           (vr_grass.value > 0.f || (vr_moss.value > 0.f && vr_moss_burn.value > 0.f) ||
-            (vr_amb_webs.value > 0.f && vr_amb_webs_burn.value > 0.f));
-}
-
 bool clearPath(glm::vec3 a, glm::vec3 b)
 {
     const trace_t tr = SV_Move(&a.x, vec3_origin, vec3_origin, &b.x, MOVE_NOMONSTERS, nullptr);
@@ -61,43 +51,34 @@ bool clearPath(glm::vec3 a, glm::vec3 b)
 
 bool serverTick(const ServerCtx& ctx, bool present)
 {
-    Heat& heat  = fireHistory.get();
-    heat.active = present;
-    if (!present)
-    {
-        heat.areas.clear();
-        heat.next   = 0;
-        heat.sample = false;
+    Heat&      heat    = fireHistory.get();
+    const bool changed = heat.active != present;
+    heat.active        = present;
+    heat.sample        = false;
+    // Keep only blast events while there are no fuses. Idle maps have no work,
+    // and the first newly dropped charge gets a check on its very first frame.
+    if (!ctx.world || (!present && heat.areas.empty()) || (!changed && ctx.time < heat.next))
         return false;
-    }
-    const double now = ctx.time;
-    heat.sample      = now >= heat.next;
-    if (!heat.sample)
-        return false;
-    heat.next = now + 0.1;
-    if (!enabled(ctx))
-    {
-        heat.areas.clear();
-        heat.sample = false;
-        return false;
-    }
+    const double now      = ctx.time;
+    heat.next             = now + 0.1;
     const double lifetime = fireTime() + (fireSpeed() > 0.f ? za::min(5.f, 512.f / fireSpeed()) : 0.f) + 0.4;
     for (za::SizeT i = heat.areas.size(); i > 0; --i)
     {
         Area& area = heat.areas[i - 1];
-        if (now - area.last > lifetime)
+        if (now - area.last > lifetime || (!present && area.source != Source::Blast))
         {
             area = heat.areas.back();
             heat.areas.popBack();
         }
     }
-    return true;
+    heat.sample = present;
+    return present;
 }
 
 void serverSource(const ServerCtx& ctx, const glm::vec3& pos, Source source)
 {
     Heat& heat = fireHistory.get();
-    if (!heat.active || !enabled(ctx) || (source != Source::Blast && !heat.sample))
+    if (!ctx.world || (source != Source::Blast && !heat.sample))
         return;
     const double now = ctx.time;
     for (Area& area : heat.areas)
@@ -149,17 +130,17 @@ bool touches(const ServerCtx& ctx, const glm::vec3& at)
     bool  checkedFloor = false;
     for (const Area& area : heat.areas)
     {
-        const float     age   = static_cast<float>(now - area.start);
-        const bool      blast = area.source == Source::Blast;
-        const bool      small = area.source == Source::Lighter;
-        const float     grass = vr_grass.value > 0.f
-                                    ? (small ? za::min(8.f, vr_grass_burn_flame.value)
-                                             : (blast ? vr_grass_burn_blast.value : vr_grass_burn_flame.value))
-                                    : 0.f;
-        const float     moss  = vr_moss.value > 0.f && vr_moss_burn.value > 0.f
+        const float age   = static_cast<float>(now - area.start);
+        const bool  blast = area.source == Source::Blast;
+        const bool  small = area.source == Source::Lighter;
+        // Only fire rules determine reach. A host may hide growth or the glow
+        // completely, and a dedicated server has no local presentation at all.
+        const float     grass = small ? za::min(8.f, vr_grass_burn_flame.value)
+                                      : (blast ? vr_grass_burn_blast.value : vr_grass_burn_flame.value);
+        const float     moss  = vr_moss_burn.value > 0.f
                                     ? (small ? 1.3f : (blast ? vr_moss_burn_blast.value : vr_moss_burn_flame.value))
                                     : 0.f;
-        const float     web   = vr_amb_webs.value > 0.f && vr_amb_webs_burn.value > 0.f
+        const float     web   = vr_amb_webs_burn.value > 0.f
                                     ? (small ? 1.f : vr_amb_webs_burn.value * (blast ? 1.f : 1.f / 3.f))
                                     : 0.f;
         const glm::vec3 delta = at - area.at;

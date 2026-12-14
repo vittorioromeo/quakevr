@@ -784,7 +784,14 @@ void anchorGaps(qmodel_t* map, const Web& w, float& top, float& any)
 }
 
 // The corner at `v` with the faces meeting there: a web of each kind it can take (the first that fits), or none.
-bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count, const za::U32 seed, const float size, Web& out)
+bool webAt(qmodel_t*        map,
+           const glm::vec3& v,
+           const Face*      faces,
+           const int        count,
+           const za::U32    seed,
+           const float      size,
+           Web&             out,
+           bool             serverProbe = false)
 {
     const Face* ceiling = nullptr;
     for (int i = 0; i < count; ++i)
@@ -805,7 +812,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     const float     u3 = hash01(seed ^ 0x2468aceu);
 
     // A corner: a ceiling and two walls, concave (short traces from just inside it hit all three)
-    if (vr_amb_webs_corners.value != 0.f)
+    if (serverProbe || vr_amb_webs_corners.value != 0.f)
     {
         for (int a = 0; a < count; ++a)
         {
@@ -869,7 +876,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     }
 
     // A door frame's top corner: a ceiling (the lintel), a jamb, and the wall's face turning away (convex)
-    if (vr_amb_webs_doors.value != 0.f)
+    if (serverProbe || vr_amb_webs_doors.value != 0.f)
     {
         for (int j = 0; j < count; ++j)
         {
@@ -913,7 +920,7 @@ bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count
     }
 
     // Between close beams (or a narrow gap under a ceiling): a wall here, another facing it 12..64 units across
-    if (vr_amb_webs_beams.value != 0.f)
+    if (serverProbe || vr_amb_webs_beams.value != 0.f)
     {
         for (int a = 0; a < count; ++a)
         {
@@ -3781,8 +3788,6 @@ int burnNear(const glm::vec3& view, const float radius)
 // and light checks as a client. No atlas, global spacing pass, damage or visibility state.
 bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
 {
-    if (!level() || vr_amb_webs_density.value <= 0.f)
-        return false;
     vec3_t         pos{at.x, at.y, at.z};
     const mleaf_t* leaf = Mod_PointInLeaf(pos, world);
     if (!leaf || !leaf->firstmarksurface || !world->surfaces)
@@ -3801,11 +3806,8 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
         const int edge = world->surfedges[s->firstedge + e];
         return world->vertexes[world->edges[edge > 0 ? edge : -edge].v[edge > 0 ? 0 : 1]].position;
     };
-    const float     size    = za::clamp(vr_amb_webs_size.value, 0.1f, 5.f);
-    const float     density = za::clamp(vr_amb_webs_density.value, 0.f, 10.f) *
-                              (level() == 1   ? 0.45f
-                               : level() == 2 ? 1.f
-                                              : 1.6f);
+    // The medium preset, all three web kinds, regardless of the host's local quality.
+    constexpr float size = 1.f, density = 0.5f, darkness = 0.55f;
     constexpr float chance[]{0.6f, 0.13f, 0.35f};
     int             budget = 16;
     const int       limit  = za::min(leaf->nummarksurfaces, 128);
@@ -3846,7 +3848,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
             const za::U32 seed = mapSeed(world) ^
                                  hashU32(static_cast<za::U32>(key) ^ hashU32(static_cast<za::U32>(key >> 32)));
             Web           w;
-            if (count < 2 || !webAt(world, v, faces, count, seed, size, w) ||
+            if (count < 2 || !webAt(world, v, faces, count, seed, size, w, true) ||
                 glm::distance(nearestOnWeb(w, at), at) > 6.f || glm::distance(nearestOnWeb(w, source), source) > radius)
                 continue;
             const glm::vec3 l   = w.light[0] + w.light[1] + w.light[2] + w.light[3];
@@ -3854,7 +3856,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
             float           age = 0.f;
             for (int k = 0; k < count; ++k)
                 age = za::max(age, textureAge(world, faces[k].surf, false));
-            const float dark = za::clamp(vr_amb_webs_dark.value, 0.f, 4.f) * age;
+            const float dark = darkness * age;
             if (lit <= dark &&
                 hash01(seed ^ 0xc0b3eb5u) < chance[static_cast<int>(w.kind)] * density *
                                                 za::clamp(1.3f - 0.6f * lit / za::max(dark, 1e-3f), 0.5f, 1.3f))
