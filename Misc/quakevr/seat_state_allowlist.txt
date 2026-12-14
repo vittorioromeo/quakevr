@@ -1,2 +1,3 @@
 # SharedWorld only. path|name followed by the reason all seats must share this value.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows Server edict windows belong to the shared physics world.
+Quake/vr/vr_burn_server.cpp|fireHistory Server vegetation heat is shared by all players in one world.

@@ -1073,6 +1073,7 @@ Quake/vr/vr_amb_moss.cpp|@cl 48
 Quake/vr/vr_amb_moss.cpp|@cl_entities 10
 Quake/vr/vr_amb_moss.cpp|@cl_numvisedicts 5
 Quake/vr/vr_amb_moss.cpp|@cl_visedicts 2
+Quake/vr/vr_amb_moss.cpp|@currentCtx 2
 Quake/vr/vr_amb_moss.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_amb_moss.cpp|@loop:for(intp=1;p<=cl.maxclients&&p<cl.num_entities;++p) 1
 Quake/vr/vr_amb_moss.cpp|@r_refdef 17
@@ -1085,9 +1086,10 @@ Quake/vr/vr_amb_webs.cpp|@cl 46
 Quake/vr/vr_amb_webs.cpp|@cl_entities 4
 Quake/vr/vr_amb_webs.cpp|@cl_numvisedicts 1
 Quake/vr/vr_amb_webs.cpp|@cl_visedicts 1
+Quake/vr/vr_amb_webs.cpp|@currentCtx 3
 Quake/vr/vr_amb_webs.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_amb_webs.cpp|@r_refdef 22
-Quake/vr/vr_amb_webs.cpp|@seat::current 1
+Quake/vr/vr_amb_webs.cpp|@seat::current 3
 Quake/vr/vr_ambient.cpp|@cl 47
 Quake/vr/vr_ambient.cpp|@cl_entities 1
 Quake/vr/vr_ambient.cpp|@cl_numvisedicts 1
@@ -1642,6 +1644,7 @@ Quake/vr/vr_bullettime.cpp|@sv 4
 Quake/vr/vr_bullettime.cpp|bullettimeScratch 1
 Quake/vr/vr_bullettime.cpp|offSound 1
 Quake/vr/vr_bullettime.cpp|state 1
+Quake/vr/vr_burn_server.cpp|@SV_Move 1
 Quake/vr/vr_burnfx.cpp|@SV_Move 1
 Quake/vr/vr_burnfx.cpp|@cl 6
 Quake/vr/vr_burnfx.cpp|@r_refdef 3
@@ -2665,6 +2668,7 @@ Quake/vr/vr_grass.cpp|@cl 132
 Quake/vr/vr_grass.cpp|@cl_entities 26
 Quake/vr/vr_grass.cpp|@cl_numvisedicts 1
 Quake/vr/vr_grass.cpp|@cl_visedicts 1
+Quake/vr/vr_grass.cpp|@currentCtx 1
 Quake/vr/vr_grass.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_grass.cpp|@loop:for(intp=1;p<=cl.maxclients&&p<cl.num_entities;++p) 2
 Quake/vr/vr_grass.cpp|@r_refdef 18
@@ -2688,6 +2692,7 @@ Quake/vr/vr_grasshands.cpp|@sv 1
 Quake/vr/vr_grassslide_test.cpp|@SV_Move 2
 Quake/vr/vr_grassslide_test.cpp|@cl 36
 Quake/vr/vr_grassslide_test.cpp|@cl_entities 6
+Quake/vr/vr_grassslide_test.cpp|@currentCtx 1
 Quake/vr/vr_grassslide_test.cpp|@localPlayer 2
 Quake/vr/vr_grassslide_test.cpp|@loop:for(intp=1;p<=cl.maxclients;++p) 1
 Quake/vr/vr_grassslide_test.cpp|@r_refdef 3
@@ -3028,6 +3033,7 @@ Quake/vr/vr_legsweep.cpp|measureScratch 1
 Quake/vr/vr_legsweep.cpp|state 1
 Quake/vr/vr_lighter.cpp|@SV_Move 1
 Quake/vr/vr_lighter.cpp|@cl 10
+Quake/vr/vr_lighter.cpp|@currentCtx 6
 Quake/vr/vr_lighter.cpp|@seat::current 1
 Quake/vr/vr_lighter_fx.cpp|@cl 7
 Quake/vr/vr_lighter_fx.cpp|@cl_numvisedicts 1
@@ -3035,6 +3041,7 @@ Quake/vr/vr_lighter_fx.cpp|@cl_visedicts 1
 Quake/vr/vr_lighter_fx.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_lighter_pose.cpp|@cl 2
 Quake/vr/vr_lighter_pose.cpp|@seat::current 1
+Quake/vr/vr_lighter_server.cpp|@SV_Move 1
 Quake/vr/vr_lightfixtures.cpp|@cl 1
 Quake/vr/vr_lightfixtures_test.cpp|@cl 6
 Quake/vr/vr_lightfixtures_test.cpp|@cl_entities 2
@@ -3449,6 +3456,7 @@ Quake/vr/vr_mpavatar.cpp|@cl 66
 Quake/vr/vr_mpavatar.cpp|@cl_entities 13
 Quake/vr/vr_mpavatar.cpp|@cl_numvisedicts 4
 Quake/vr/vr_mpavatar.cpp|@cl_visedicts 5
+Quake/vr/vr_mpavatar.cpp|@currentCtx 1
 Quake/vr/vr_mpavatar.cpp|@loop:for(inte=1;cl.maxclients>1&&e<=MAX_SCOREBOARD&&e<cl.num_entities;e++) 1
 Quake/vr/vr_mpavatar.cpp|@loop:for(intent=1;ent<=za::min(cl.maxclients,MAX_SCOREBOARD);ent++) 1
 Quake/vr/vr_mpavatar.cpp|@loop:for(inti=0;i<cl_numvisedicts&&!replaced;i++) 1
@@ -4252,7 +4260,7 @@ Quake/vr/vr_selfshot.cpp|@cl 1
 Quake/vr/vr_selfshot.cpp|@r_refdef 5
 Quake/vr/vr_selfshot.cpp|@sv 1
 Quake/vr/vr_selfshot.cpp|record 1
-Quake/vr/vr_server.cpp|@sv 134
+Quake/vr/vr_server.cpp|@sv 136
 Quake/vr/vr_server.cpp|avatarStats 1
 Quake/vr/vr_server.cpp|avatarsSent 1
 Quake/vr/vr_server.cpp|broadcastModelCount 1
@@ -4652,15 +4660,18 @@ Quake/vr/vr_toolsync_test.cpp|@sv 3
 Quake/vr/vr_torso.cpp|est 1
 Quake/vr/vr_touch.cpp|touchState 1
 Quake/vr/vr_trace.cpp|@SV_Move 1
-Quake/vr/vr_trace.cpp|@cl 26
+Quake/vr/vr_trace.cpp|@cl 27
 Quake/vr/vr_trace.cpp|@cl_entities 3
+Quake/vr/vr_trace.cpp|@currentCtx 1
 Quake/vr/vr_trace.cpp|@localPlayer 2
 Quake/vr/vr_trace.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
-Quake/vr/vr_trace.cpp|@sv 1
+Quake/vr/vr_trace.cpp|@sv 2
 Quake/vr/vr_trace.cpp|brushList 1
 Quake/vr/vr_trace.hpp|@SV_Move 1
 Quake/vr/vr_trace.hpp|@cl 3
 Quake/vr/vr_trace.hpp|@sv 1
+Quake/vr/vr_trace_client.hpp|@cl 3
+Quake/vr/vr_trace_server.hpp|@SV_Move 1
 Quake/vr/vr_tracy.cpp|@cl 4
 Quake/vr/vr_tracy.cpp|@cl_numvisedicts 1
 Quake/vr/vr_tracy.cpp|@sv 1
@@ -4754,6 +4765,7 @@ Quake/vr/vr_view.cpp|@cl 116
 Quake/vr/vr_view.cpp|@cl_entities 38
 Quake/vr/vr_view.cpp|@cl_numvisedicts 14
 Quake/vr/vr_view.cpp|@cl_visedicts 13
+Quake/vr/vr_view.cpp|@currentCtx 1
 Quake/vr/vr_view.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 5
 Quake/vr/vr_view.cpp|@loop:for(inti=0;num>0&&num<cl_max_edicts&&i<cl_numvisedicts;i++) 1
 Quake/vr/vr_view.cpp|@loop:for(inti=at;i+1<cl_numvisedicts;i++) 1
