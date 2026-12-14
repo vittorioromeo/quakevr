@@ -1,6 +1,7 @@
 // vr_carry.cpp -- the game code of QuakeC's vr_carry.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_foegrab_notice.h"
 #include "decls/vr_carry.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -713,6 +714,9 @@ void VR_Hand_Take (Ent xPlayer, float xHand, Ent xThing)
 	}
 	// VR_Hand_Set(xPlayer, xHand, xThing, kind);
 	qc::VR_Hand_Set (xPlayer, xHand, xThing, kind);
+	// Includes both VR and flat grabs of a monster already on the ground.
+	if (xThing && xThing->vr_knockdown == 1.f && xThing->health > 0.f)
+		qc::noticeHolder (xThing, xPlayer);
 	// };
 }
 

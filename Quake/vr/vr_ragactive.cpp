@@ -6358,6 +6358,7 @@ void driveReaches(DriveWork& w, State& s, const Parts& p, const Context& c)
         aimBody(s, p, s.target, spin);
     }
     goalsSolve(s, p, c, s.target, spin);
+    holderLook(s, p, c);
     w.aimSeconds += Sys_DoubleTime() - a0;
 }
 
@@ -6395,6 +6396,8 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
                 k = za::max(k, r.strength * za::min(1.f, r.weight * 2.f));
             }
         }
+        if (c.struggle && c.struggle->react && !s.struggle.on && rig.head == b)
+            k = za::max(k, s.struggle.lookWeight * za::clamp(vr_struggle_look_strength.value, 0.f, 0.9f));
         const bool goalBone = (s.goals.owned & (1u << b)) != 0u; // (a goal's: raggoals, its strength and drive)
         if (goalBone)
         {
