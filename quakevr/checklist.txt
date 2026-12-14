@@ -22,6 +22,9 @@ VR: Slowly pass a rock from one hand to the other at the edge of reach. Check th
 Flat-screen: Draw the lighter with L beside a nail pistol. Check that the wrist stays relaxed, the fingers hold the case and the other hand keeps the pistol. Try 3, TAB, DROP and EMPTY HAND. {tags:flatscreen,menus,physics} {test:agrunt_emptydrop}
 Flat-screen: At the rear bench, take a stick or bundle and the lighter. Swap hands. Tap attack with the prop hand, then hold and release. Repeat with attack held through ignition. {tags:flatscreen,physics,weapons} {test:highlight_destruction}
 VR: Pass a torch, rock and dynamite bundle between hands at awkward angles. Release either hand and check for floating props, fingers through the mesh or a sudden jump. {tags:vr,physics,body} {test:highlight_destruction}
+VR: Take ammo, armour and health pickups by a corner or a narrow side. Pass them between hands and check that fingers stay on the surface. {tags:vr,physics,body} {test:grip_range}
+VR: Hold a brick by its end and a torch near the top. Try a low or angled grip on a bundle and check that your wrist stays near the spot you chose. {tags:vr,physics,body} {test:highlight_destruction}
+Flat-screen or VR: Sweep the metal floor of the firing range, then the grass next to it. Only exposed grass should scatter clippings. {tags:flatscreen,vr,physics,graphics} {test:grass_sound_firingrange}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

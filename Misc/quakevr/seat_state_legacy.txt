@@ -2761,7 +2761,7 @@ Quake/vr/vr_haze.cpp|program 1
 Quake/vr/vr_haze.cpp|programFailed 1
 Quake/vr/vr_haze.cpp|sizedFor 1
 Quake/vr/vr_headaim.cpp|@cl 4
-Quake/vr/vr_held.cpp|@cl 38
+Quake/vr/vr_held.cpp|@cl 33
 Quake/vr/vr_held.cpp|@cl_entities 27
 Quake/vr/vr_held.cpp|@localPlayer 1
 Quake/vr/vr_held.cpp|@r_refdef 4

@@ -206,18 +206,11 @@ mem::Cache<ModelBoxCache> modelBoxes{"held model boxes", mem::MapChange | mem::G
 
 using Triangle = handfit::Triangle;
 
-// The surface of the model `ent` is drawn with, as triangles in its axes relative to its origin: an
-// alias model's current frame (its first pose), a brush model's faces. False if it has none to give.
-bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
+// Use the same posed triangles for the server and a remote player's joining
+// wrist. Neither side needs the other side's entity or transform state.
+template <class Emit>
+void visitDrawnTriangles(const qmodel_t* model, const DrawnTransform& xf, int frame, Emit emit)
 {
-    using namespace progs;
-    const FieldOffsets&  f = fields();
-    const DrawnTransform xf{model,
-                            fieldVec(ent, f.model_scale),
-                            fieldVec(ent, f.model_scale_origin),
-                            fieldVec(ent, f.model_offset)};
-    out.clear();
-
     if (model->type == mod_brush)
     {
         for (int i = 0; i < model->nummodelsurfaces; i++)
@@ -231,23 +224,22 @@ bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& o
             };
             for (int k = 2; k < surf.numedges; k++)
             {
-                out.pushBack({{vertex(0), vertex(k - 1), vertex(k)}});
+                emit(vertex(0), vertex(k - 1), vertex(k));
             }
         }
-        return !out.empty();
+        return;
     }
 
     if (model->type != mod_alias)
     {
-        return false;
+        return;
     }
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
     if (hdr->poseverttype != aliashdr_t::PV_QUAKE1 || !hdr->vertexes || !hdr->indexes || !hdr->meshdesc ||
         hdr->numframes <= 0)
     {
-        return false;
+        return;
     }
-    const int   frame   = static_cast<int>(ent->v.frame);
     const int   pose    = hdr->frames[frame >= 0 && frame < hdr->numframes ? frame : 0].firstpose;
     const auto* base    = reinterpret_cast<const byte*>(hdr);
     const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
@@ -256,8 +248,23 @@ bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& o
     const auto vertex = [&](int i) { return xf.stored(mdldequant::poseVertex(hdr, pose, mesh[indexes[i]].vertindex)); };
     for (int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
-        out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+        emit(vertex(i), vertex(i + 1), vertex(i + 2));
     }
+}
+
+bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
+{
+    using namespace progs;
+    const FieldOffsets&  f = fields();
+    const DrawnTransform xf{model,
+                            fieldVec(ent, f.model_scale),
+                            fieldVec(ent, f.model_scale_origin),
+                            fieldVec(ent, f.model_offset)};
+    out.clear();
+    visitDrawnTriangles(model,
+                        xf,
+                        static_cast<int>(ent->v.frame),
+                        [&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) { out.pushBack({{a, b, c}}); });
     return !out.empty();
 }
 
@@ -1226,6 +1233,7 @@ struct Both
     carry2h::Frame  hands[2];   // the controllers this frame
     carry2h::Frame  contact[2]; // each drawn wrist relative to the prop, computed once at pickup
     carry2h::Frame  drawn[2];   // each hand drawn on its grip this frame
+    double          joinedAt{}; // start of the visual correction, independent of the physics grips
 };
 
 // Let go of by one hand, or both: a hand drawn off its controller (on its grip) eases back onto it.
@@ -1310,10 +1318,11 @@ struct HeldSeat
     // computed before the entities are relinked (the move is sent first), so on the player's first frame they are
     // still round the world's origin: nothing is taken from them (a place in the hand, a two-handed hold) until the
     // second. (A loaded game's box was held 20 metres off the hand, drawn out of sight, until let go.)
-    int    playerFrames = 0;
-    Held   holding[2]; // [0] off hand, [1] main hand (as hands::State)
-    Easing easing[2];
-    Both   both;
+    int        playerFrames = 0;
+    Held       holding[2]; // [0] off hand, [1] main hand (as hands::State)
+    Easing     easing[2];
+    Both       both;
+    grip::Prop remoteSurface; // reuse the triangle buffer across remote two-hand grabs
     // For the throw (bothHandsThrow): what each hand holds (the carry stats, drawn in the hand or not), and the
     // object's centre from the middle of the hands (metres, world axes), the last frame held in both.
     int         carried[2]{0, 0};
@@ -2345,6 +2354,16 @@ constexpr double placeTime = 0.1;
 
 constexpr int handsInWorld = 2;
 
+// Fraction of the old pose still visible. A clock rewind or a zero duration
+// completes the transition immediately, just like the single-hand pickup.
+[[nodiscard]] float carryEaseRemaining(double elapsed, double duration)
+{
+    if (elapsed < 0.0 || elapsed >= duration)
+        return 0.f;
+    const float w = 1.f - static_cast<float>(elapsed / duration);
+    return w * w * (3.f - 2.f * w);
+}
+
 // Let go, it eases back to where the server has it over this long.
 constexpr double easeTime = 0.2;
 
@@ -2753,8 +2772,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
         }
         else
         {
-            float w = 1.f - static_cast<float>(t / hd.fromTime);
-            w       = w * w * (3.f - 2.f * w); // as the hand eases (drawnHand)
+            const float w = carryEaseRemaining(t, hd.fromTime);
             hd.lastPos += hd.fromOffset * w;
             hd.lastRot = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, hd.fromTurn, w)) * hd.lastRot;
         }
@@ -3219,7 +3237,7 @@ void leaveBoth()
 
 // Held in both hands (`ent`, both carry stats): placed by both hands' controllers this frame (vr_carry2h.hpp), and
 // each hand drawn on its grip.
-void bothFrame(const hands::State& s, int ent)
+void bothFrame(const hands::State& s, int ent, double now)
 {
     if (!ent || !s.valid || hs().playerFrames < handsInWorld ||
         !valid(ent, hs().both.ent == ent ? hs().both.model : nullptr))
@@ -3258,44 +3276,54 @@ void bothFrame(const hands::State& s, int ent)
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
-        if (!progs::edictAt(ent) || !carry2h::serverHold(ent, hs().both.hold))
-        {
+        const bool local = progs::edictAt(ent) && carry2h::serverHold(ent, hs().both.hold);
+        if (!local)
             hs().both.hold = carry2h::record(object, hands);
-        }
-        // A controller can just graze an edge. Keep its physics anchor
-        // for the two-hand motion, and seat the joining fingers as for a
-        // direct pickup. Same calculation for a remote or a local server.
+        // The server already recorded each fitted wrist. On a remote client
+        // fit the joining wrist to the visible surface once at pickup.
         auto& both = hs().both;
         for (int h = 0; h < 2; ++h)
             both.contact[h] = carry2h::onGrip(both.hold, {}, h);
-        grip::Prop prop;
-        prop.slot = props::slotForModel(e.model);
-        if (joining >= 0 && !brush && prop.slot >= 0 && held::drawnBox(ent, prop.lo, prop.hi) && grip::freeGrip(prop))
+        auto& prop = hs().remoteSurface;
+        if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi))
         {
-            auto&      at     = both.contact[joining];
-            const auto rot    = glm::mat3_cast(both.hold.inHand[joining]);
-            const bool left   = joining == HAND_OFF;
-            const auto frame  = grip::handFrame(joining, left, true);
-            const auto p      = grip::place(prop, frame, left, {both.hold.reach[joining] - (rot * at.pos), rot});
-            const auto prior  = at.rot;
-            at.rot            = glm::inverse(glm::quat_cast(p.rot));
-            at.pos            = -(at.rot * p.pos);
-            const float angle = 2.f * glm::acos(glm::min(1.f, glm::abs(glm::dot(prior, at.rot))));
-            if (angle > mostHandTurn)
+            prop.slot  = props::slotForModel(e.model);
+            prop.brush = brush;
+            if (grip::freeGrip(prop))
             {
-                const auto pivot  = frame.channelPoint;
-                const auto target = at.rot * (pivot - p.pos);
-                at.rot            = glm::normalize(glm::slerp(prior, at.rot, mostHandTurn / angle));
-                // Allow for the slope across the finger pads, ignoring
-                // the ends of the model outside the width of the palm.
-                const float pad  = 0.035f * units::metresToUnits();
-                const auto  n    = at.rot * frame.palmNormal;
-                const auto  tilt = glm::length(glm::cross(n, glm::transpose(p.rot) * frame.palmNormal));
-                at.pos           = target - at.rot * pivot - n * (tilt * pad);
+                const auto*     net = client::entityVr(ent);
+                const glm::vec3 zero{0.f};
+                DrawnTransform xf{e.model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero};
+                xf.size *= ENTSCALE_DECODE(e.scale);
+                prop.vertices.clear();
+                visitDrawnTriangles(e.model,
+                                    xf,
+                                    e.frame,
+                                    [&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c)
+                {
+                    prop.vertices.pushBack(a);
+                    prop.vertices.pushBack(b);
+                    prop.vertices.pushBack(c);
+                });
+                auto&      at    = both.contact[joining];
+                const auto rot   = glm::mat3_cast(both.hold.inHand[joining]);
+                const auto frame = grip::handFrame(joining, joining == HAND_OFF, true);
+                at.pos           = -(at.rot * grip::surfacePlace(prop, frame, {-(rot * at.pos), rot}));
             }
         }
-        hs().handEase[0] = hs().handEase[1] = HandEase{};
-        last                                = object;
+        // Blend from the actual free wrist, which may already be pushed
+        // out of the other hand's prop. Consume that push so the view
+        // doesn't also ease it off independently. Preserve interrupted releases.
+        for (int h = 0; h < 2; ++h)
+        {
+            auto&       start = hs().handEase[h];
+            const float left  = start.since < 0.0 ? 0.f : carryEaseRemaining(now - start.since, handEaseTime);
+            start.offset      = start.offset * left + view::takePropPush(h, e);
+            start.turn        = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, start.turn, left);
+            start.since       = -1.0;
+        }
+        both.joinedAt = now;
+        last          = object;
         if (vr_debug_carry.value)
         {
             Con_Printf("carry2h: %d in both hands, grips %.1f units apart\n", ent, hs().both.hold.span);
@@ -3322,8 +3350,9 @@ void bothFrame(const hands::State& s, int ent)
 
     // Each hand on its grip, never further than vr_carry_two_hands_drift from its controller (pulled further apart,
     // it leaves the grip), nor turned more than mostHandTurn off it.
-    const float m2u   = units::metresToUnits();
-    const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
+    const float m2u      = units::metresToUnits();
+    const float drift    = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
+    const float entering = carryEaseRemaining(now - hs().both.joinedAt, vr_carry_grab_ease.value);
     for (int h = 0; h < 2; h++)
     {
         const auto&          at     = hs().both.contact[h];
@@ -3341,10 +3370,19 @@ void bothFrame(const hands::State& s, int ent)
         {
             turn = -turn;
         }
-        const float angle  = glm::angle(turn);
-        const float share  = drift <= 0.f ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
-        hs().both.drawn[h] = {from + off,
-                              glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, turn, share) * hands[h].rot)};
+        const float angle = glm::angle(turn);
+        const float share = drift <= 0.f ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
+        // Blend only the visual wrist correction. Tracking stays live and
+        // releasing mid-transition starts from the actual pose drawn here.
+        auto&           drawn = hs().both.drawn[h];
+        const glm::quat identity{1.f, 0.f, 0.f, 0.f};
+        drawn = {from + off, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
+        if (entering > 0.f)
+        {
+            const auto& start = hs().handEase[h];
+            drawn.pos         = glm::mix(drawn.pos, hands[h].pos + start.offset, entering);
+            drawn.rot         = glm::normalize(glm::slerp(drawn.rot, start.turn * hands[h].rot, entering));
+        }
     }
 }
 
@@ -3432,6 +3470,8 @@ void trace(const hands::State& s)
         glm::vec3 pos = s.pos[h], angles = s.rot[h];
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
         held::drawnHand(h, pos, angles);
+        if (!hs().both.ent && hs().holding[1 - h].drawn)
+            pos += view::heldOutOf(h, hs().holding[1 - h].ent);
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
     }
     line += "\n";
@@ -3540,13 +3580,9 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         return true;
     }
     const HandEase& he = hs().handEase[hand];
-    const double    t  = cl.time - he.since;
-    if (he.since < 0.0 || t < 0.0 || t >= handEaseTime)
-    {
+    const float     w  = he.since < 0.0 ? 0.f : carryEaseRemaining(cl.time - he.since, handEaseTime);
+    if (w == 0.f)
         return false;
-    }
-    float w = 1.f - static_cast<float>(t / handEaseTime);
-    w       = w * w * (3.f - 2.f * w);
     pos += he.offset * w;
     carry2h::toAngles(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, he.turn, w) * carry2h::fromAngles(&angles[0], true),
                       &angles[0],
@@ -3987,13 +4023,14 @@ extern "C" void VR_RelinkHeld(void)
     }
 
     QVR_PROFILE("held");
-    const hands::State& s            = hands::current();
-    const bool          playerPlaced = cls.signon == SIGNONS && cl.viewentity > 0 && cl.viewentity < cl.num_entities &&
-                                       cl_entities[cl.viewentity].msgtime > 0.0;
-    hs().playerFrames                = playerPlaced ? za::min(hs().playerFrames + 1, handsInWorld) : 0;
-    hs().carried[0]                  = cl.stats[protocol::STAT_QVR_CARRYOFF];
-    hs().carried[1]                  = cl.stats[protocol::STAT_QVR_CARRYMAIN];
-    const int bothEnt                = hs().carried[1] && hs().carried[1] == hs().carried[0] ? hs().carried[1] : 0;
+    const hands::State& s      = hands::current();
+    const auto&         client = cl;
+    const bool playerPlaced = cls.signon == SIGNONS && client.viewentity > 0 &&
+                              client.viewentity < client.num_entities && cl_entities[client.viewentity].msgtime > 0.0;
+    hs().playerFrames       = playerPlaced ? za::min(hs().playerFrames + 1, handsInWorld) : 0;
+    hs().carried[0]         = client.stats[protocol::STAT_QVR_CARRYOFF];
+    hs().carried[1]         = client.stats[protocol::STAT_QVR_CARRYMAIN];
+    const int bothEnt       = hs().carried[1] && hs().carried[1] == hs().carried[0] ? hs().carried[1] : 0;
     if (!vr_carry_local.value)
     {
         reset();
@@ -4010,7 +4047,7 @@ extern "C" void VR_RelinkHeld(void)
         }
         meetFrame(s);
         wallFrame(s);
-        bothFrame(s, bothEnt);
+        bothFrame(s, bothEnt, client.time);
         for (Easing& ea : hs().easing)
         {
             easeFrame(ea);

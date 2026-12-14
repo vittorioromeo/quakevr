@@ -809,6 +809,9 @@ struct DrawnWeapon
 // (vr_carry2h.cpp) takes it there, at the surface, not where the real hand is in it.
 [[nodiscard]] glm::vec3 heldOutOf(int hand, int ent);
 
+// On joining a hold, transfer the previous collision offset to the grip transition.
+[[nodiscard]] glm::vec3 takePropPush(int hand, const entity_t& prop);
+
 
 void anchorWhere_f(); // vr_anchor_where
 

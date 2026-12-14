@@ -7147,6 +7147,16 @@ bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
     return found;
 }
 
+bool cutReachesTurf(const glm::vec3& p, const float floorZ)
+{
+    // Match growth's cover test. A sweep can dip through a thin walkway, so test the root
+    // even for samples at or below ground level.
+    const glm::vec3 root{p.x, p.y, floorZ + COVER_START};
+    const glm::vec3 tip{p.x, p.y, za::max(p.z, root.z + 0.5f)};
+    const qmodel_t* model = state.builtModel;
+    return model && !coverLineHits(model, model->hulls[0].firstclipnode, root, tip);
+}
+
 bool chunkLive(const glm::vec3& p)
 {
     return grassIndex.live.find(chunkOf(p.x, p.y)) != grassIndex.live.end();
