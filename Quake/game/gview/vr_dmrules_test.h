@@ -51,7 +51,8 @@ struct qgv_vr_dmrules_test
 	int _1966[274];
 	float cvarh_vr_dm_gibs_max; // 2240
 	float cvarh_vr_dm_test; // 2241
-	int _2242[4];
+	float cvarh_vr_dm_test_who; // 2242
+	int _2243[3];
 	float cvarh_vr_dm_weapons_max; // 2246
 	int _2247[872];
 	float cvarh_vr_player_disarm; // 3119

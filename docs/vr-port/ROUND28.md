@@ -11687,3 +11687,17 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - The idle drill uses normal wall pushback. The spinning bit brings it into line over 125 ms and release reverses the motion. Near the eye the housing tucks low and to the side. The support hand follows the bar through both poses. The headset keeps its original penetration timing.
 - Added drill_test.sh wall for a close approach in vrtesthall and separate idle and running assertions in aim. Across the drill modes 61 checks passed. The two-hand suite passed 16. The wall suite passed 16 of 17, with the same 0.1125-degree shotgun error on unmodified fcd7b270eb.
 - The checklist now starts with VR enemy grabs. There are 56 headset and 34 desktop session items across 13 sections. Retired 46 passes, combined the two melee class checks and added one drill retest. Old wording and disposition are in archive/CHECKLIST_DROPPED_1214.md.
+
+## Bot firing animations and player corpses (agent/pcbody14, 2026-12-14)
+
+- FrikBot runs the off-hand think before the main hand, even between main-hand thinks. Equipping or putting
+  away the second gun refreshes that hand's model and frame. The old timer left the shotgun on its flash frame.
+  The new mp_dm_dual checklist scene gives a bot a super nailgun alongside its starting shotgun.
+- The replacement avatar for a player_body reads the published ragdoll cuts every frame, including on remote
+  clients. The MD5 skin and shadows collapse missing limbs to the first cut joint, including twist and wrist
+  helpers. Detached hands and arm gear disappear after solving the pose. The shoulder sleeve collapses with
+  the arm. StumpFlesh uses the ragdoll's radius and the avatar's own joint indices. Live avatars are unchanged.
+- vr_mp_avatars reports the drawn gun frame and corpse matrix and stump masks. Misc/quakevr/mp/bot_shot_test.sh
+  uses vr_dm_test_who 1 with vr_dm_test 10 to watch the off-hand shotgun fire and return to idle (1/0).
+  mp_deathbody 42/0 includes a shin and arm cut on a respawned player's old body, checked at both clients.
+  The bot corpse also kept all five stumps after the head and all four limbs came off.

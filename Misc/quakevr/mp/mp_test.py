@@ -3421,6 +3421,26 @@ def deathbody(s):
     s.note("builds: A %s, B %s (after %d reports)" % (models[ea], models[eb], n))
     seen_a = deathbody_case(s, srv, a, b, ea, eb, a, ea, models, -0.5, "A")
     s.check("A respawned (his trigger)", respawn_if_dead(srv, a, ea))
+    # Cut the left shin and then the left arm of A's old body. Read the actual MD5 matrices on
+    # the host and the network client, including the extra wrist and twist bones on the arm.
+    def cut_visible(lines, stumps, collapsed, hands):
+        for report in lines:
+            rig = next((l for l in report if l.startswith("mp_doll_rig: ent=%d " % ea)), "")
+            body = next((l for l in report if l.startswith("mp_doll: ent=%d " % ea)), "")
+            m = re.search(r"collapsed=(\d+) stumps=(\d+) reach=([\d.]+)", rig)
+            if not m or int(m[1]) != collapsed or int(m[2]) != stumps or float(m[3]) <= 0 or hands not in body:
+                return False
+        return True
+
+    shin, arm = 1 << 14, 1 << 6
+    leg = shin | (1 << 15)
+    for cmd, roots, gone, hands, name in (
+            (17, shin, leg, "hands=1 1", "shin and foot"),
+            (11, shin | arm, leg | (7 << 6) | (31 << 19), "hands=0 1", "shin, foot and arm")):
+        srv.cmd("vr_test_cut %d" % cmd)
+        what = "A's corpse on both clients after respawn: missing %s, stumps at the cuts" % name
+        _, n = reports_until(s, [a, b], lambda lines: cut_visible(lines, roots, gone, hands), what, 40)
+        s.check(what, True, "after %d reports" % n)
     seen_b = deathbody_case(s, srv, a, b, ea, eb, b, eb, models, 0.6, "B")
     ra, rb = seen_a.get("A", {}).get("rig"), seen_b.get("A", {}).get("rig")
     want = DOLL_TALL / DOLL_SHORT

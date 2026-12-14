@@ -662,35 +662,26 @@ float SV_RunThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SV_RunThink);
-	float thinktime, bkuptime;
-	// thinktime = self.nextthink;
-	thinktime = E (G->self)->nextthink;
-	// bkuptime = time;
-	bkuptime = G->time;
-	// if(thinktime <= 0 || thinktime > (time + real_frametime))
-	if (thinktime <= 0.0f || thinktime > (G->time + G->real_frametime))
+	// Like sv_phys.c SV_RunThink, run the off hand first, even when the main timer is idle.
+	// Otherwise a bot's left shotgun stays on the muzzle flash until its next weapon change.
+	const Ent bot = game::self ();
+	const float now = G->time;
+	const auto run = [&] (bool off)
 	{
-		// return TRUE;
-		return G->TRUE_;
-	}
-	// if(thinktime < time)
-	if (thinktime < G->time)
-	{
-		// thinktime = time;
-		thinktime = G->time;
-	}
-	// self.nextthink = 0;
-	game::self ().set (&qfields::nextthink, 0.0f);
-	// time = thinktime;
-	G->time = thinktime;
-	// other = world;
-	G->other = G->world;
-	// makevectors(self.v_angle); // hack
-	bi::makevectors (E (G->self)->v_angle);
-	// self.think();
-	QCALLD (E (G->self)->think);
-	// time = bkuptime;
-	G->time = bkuptime;
+		const float due = off ? bot->nextthink2 : bot->nextthink;
+		if (due <= 0.0f || due > now + G->real_frametime || (off && !bot->think2))
+			return;
+
+		bot.set (off ? &qfields::nextthink2 : &qfields::nextthink, 0.0f);
+		G->time = due < now ? now : due;
+		G->other = G->world;
+		bi::makevectors (bot->v_angle);
+		QCALLD (off ? bot->think2 : bot->think);
+		G->self = bot;
+		G->time = now;
+	};
+	run (true);
+	run (false);
 	// return TRUE;
 	return G->TRUE_;
 }

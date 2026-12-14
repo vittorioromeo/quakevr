@@ -2155,6 +2155,7 @@ void bot_offhand_ai ()
 			}
 			// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+			qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 			// return;
 			return;
 		}
@@ -2206,6 +2207,8 @@ void bot_offhand_ai ()
 		{
 			// VRGiveEntWeapon(self, cVR_OffHand, pick, 0, 0);
 			qc::VRGiveEntWeapon (G->self, G->cVR_OffHand, pick, 0.0f, 0.0f);
+			// Publish the new model and reset only this hand's animation, as for a player switching weapons.
+			qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 			// dprint(sprintf("botdual: %s holds its %s beside its %s\n", self.netname, WeaponIdToWeaponName(pick),
 			// WeaponIdToWeaponName(mw)));
 			t13 = QI (qc::WeaponIdToWeaponName (pick).bits ());
