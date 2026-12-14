@@ -2862,12 +2862,13 @@ void VR_AGPar_FrameQC (Ent g_)
 		g_.set (&qfields::vr_agpar_tby, Ent (by));
 		// vector tl = VR_AGP_ToLocal(at - g.origin);
 		tl = qc::VR_AGP_ToLocal (at - E (g_)->origin);
-		// g.vr_agpar_t = g.vr_agpar_w > 0.01 ? g.vr_agpar_t + (tl - g.vr_agpar_t) * min(1, frametime * 14) : tl;
+		// Damp small tracking corrections, retaining full response to a swing.
 		if (E (g_)->vr_agpar_w > 0.00999999978f)
 		{
 			v6 = E (g_)->vr_agpar_t;
 			v7 = tl - E (g_)->vr_agpar_t;
-			v7 = v7 * qbi::min_ (1.0f, G->frametime * 14.0f);
+			const float rate = 6.f + 8.f * qc::VR_Smooth (glm::dot (v7, v7) / 36.f);
+			v7 = v7 * qbi::min_ (1.f, G->frametime * rate);
 			ternary_77565 = v6 + v7;
 		}
 		else
@@ -2941,7 +2942,7 @@ void VR_AGPar_Pose (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_Pose);
-	float w, high, cls_, ternary_77528, len, t0, t7;
+	float w, high, cls_, len, t0, t7;
 	glm::vec3 chest, d, mid, up, ternary, across, ternary_77520, a, grip, edge, ternary_77536, ternary_77539, v0;
 	// float w = g.vr_agpar_w;
 	w = E (g_)->vr_agpar_w;
@@ -3020,16 +3021,9 @@ void VR_AGPar_Pose (Ent g_, Ent p)
 		mid = chest + (d * 12.0f);
 		// mid_x = max(mid_x, chest_x + 8);
 		mid.x = qbi::max_ (mid.x, chest.x + 8.0f);
-		// mid_z = min(chest_z + (high > 0.5 ? 14 : -5), max(chest_z - 12, mid_z));
-		if (high > 0.5f)
-		{
-			ternary_77528 = 14.0f;
-		}
-		else
-		{
-			ternary_77528 = -5.0f;
-		}
-		t0 = chest.z + ternary_77528;
+		// Use the same continuous high-guard blend as the barrel. Switching
+		// limits at halfway popped the hands roughly ten units in one tick.
+		t0 = chest.z - 5.f + 19.f * high;
 		mid.z = qbi::min_ (t0, qbi::max_ (chest.z - 12.0f, mid.z));
 	}
 	// float len = min(40, max(8, vlen(weaponmuzzle(p) - p.origin)));

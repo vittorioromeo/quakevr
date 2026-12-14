@@ -11687,3 +11687,9 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - The idle drill uses normal wall pushback. The spinning bit brings it into line over 125 ms and release reverses the motion. Near the eye the housing tucks low and to the side. The support hand follows the bar through both poses. The headset keeps its original penetration timing.
 - Added drill_test.sh wall for a close approach in vrtesthall and separate idle and running assertions in aim. Across the drill modes 61 checks passed. The two-hand suite passed 16. The wall suite passed 16 of 17, with the same 0.1125-degree shotgun error on unmodified fcd7b270eb.
 - The checklist now starts with VR enemy grabs. There are 56 headset and 34 desktop session items across 13 sections. Retired 46 passes, combined the two melee class checks and added one drill retest. Old wording and disposition are in archive/CHECKLIST_DROPPED_1214.md.
+
+## pcvr14 • Quest PCVR guard, ripcord and Crystal Lance (2026-12-14)
+
+- Guard tracking damps small hand corrections and keeps the original response for swings of six units or more. The gun guard uses the continuous high-guard blend. Sweeping the vertical direction from 0.3749 to 0.3751 used to move the height by 9.5 units in one tick. Tests 60, 90, 96 and 98 passed.
+- A fuelled chainsaw or drill starts within three valid pulls. First and second pulls can still succeed after priming. Limit the priming sliders and older settings to two misses. Mock cords started both tools on pull three at zero chance and the saw on pull one with no priming and full chance.
+- A pouch-fed pole Lance has no reload mechanism in either hand. A secondary press used to eject a 36-cell magazine. The VR test now enables button ejection and checks both flips, no ejection and 94 cells after firing. Dwell Lance 52/52. The existing flat repeated-thrust test varies between runs, including on the unchanged branch.
