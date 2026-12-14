@@ -13,18 +13,25 @@
 # Session: VR
 
 [1. VR: Grabbing enemies]
+VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
+VR: Grab the Rottweiler by its front or back legs, head or body. One hand should lift it more easily than a fiend. Let go and watch it get back up. {tags:vr,enemies,physics} {test:ragdog}
 VR: Drag the grunt by a leg, an arm and its torso. Your grip should stay on the part you grabbed as it twists to aim at you. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
 VR: Hold a standing enforcer, knight or ogre by the arm or belly. Larger enemies should shove sooner, free both your hands and push you back about half a metre without damage or a camera turn. {tags:vr,enemies,physics,body} {test:raggrab_limbs}
 VR: Release the enemy during its wind-up, then try pulling it down instead. Both interrupt the shove. A grounded enemy stays in your grip. {tags:vr,enemies,physics,body} {test:raggrab_limbs}
 VR: Turn off VR Settings > Gameplay > Holding Enemies > Held Enemies Shove You Off. Hold an enemy upright until it breaks free. You should feel no shove. {tags:vr,enemies,physics,body,menus} {test:raggrab_limbs}
 
 [2. VR: Movement and combat]
+VR: Move your melee weapon slowly up and down in front of a guarding grunt. Watch for twitching hands or sudden jumps as the guard rises. {tags:vr,enemies,weapons} {test:agrunt_guard}
+VR: Start the fuelled drill with the cord. It should catch within three full pulls. Try the chainsaw too. {tags:vr,weapons} {test:drill_range}
+VR: Flip the Crystal Lance twice with B or Y. Check that the grip changes without a cell dropping or the pouch count changing. {tags:vr,weapons,dwell} {test:lance_flip}
 VR: Disable Advanced Settings > Movement > Climbing > Only With Weapons. Brace an empty palm on the block, then walk past swinging your arms. Compare Strictness 0.5 and 2 for accidental grabs. {tags:vr,body,physics} {test:mantle_room}
 VR: Swim against the pool edge. You should stay in until you pull up, push down with a weapon or make a fast two-handed downstroke. Try the stroke close to the wall too. {tags:vr,body,physics,weapons} {test:start_pool}
 VR: Rocket jump past an ogre with the sword edge out. Speed should make it cut. Walking, running or snap-turning into a grunt may stick the blade but should never sever a limb. {tags:vr,weapons,enemies,physics} {test:agrunt_melee_arcs}
 VR: Play three or four Survival Arena waves. Watch for a hitch at each wave start and note how the pacing feels. {tags:vr,arena,enemies} {test:arena_run}
 
 [3. VR: Bots and wrist display]
+VR: Open the menu beside the co-op bot. Point with each hand and watch the laser start at your fingertip as the bot moves. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
+VR: Check the smaller co-op arrow, name and distance. Adjust Player Marker Size in Options > HUD, Haptics and Sound and check the edge arrow too. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Use the wrist gadget's outer button to open the scoreboard. Check name and colour legibility, descending frag order and your highlighted row. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Duel the sword bot. Can you read each swing in time to parry? {tags:vr,multiplayer,weapons,enemies} {test:mp_dm_melee}
 VR: Grab a bot's gun or sword, then reach just beside it. Only a direct grab should disarm it. {tags:vr,multiplayer,weapons,enemies,physics} {test:mp_dm_disarm}
@@ -122,6 +129,9 @@ Flat-screen or VR: With three or four local players, run changelevel vrstart. Ev
 Flat-screen: Run mp_local.ps1. From the second window watch the first player slide and aim standing, crouched and sliding. Check leg extension, head alignment and face clearance. {tags:flatscreen,multiplayer,body,weapons} {test:mp_coop_guns}
 Flat-screen or VR: In mp_local.ps1, spin the revolver and approach a wall button. Check the other view for the spin, return and button press. {tags:flatscreen,vr,multiplayer,body,weapons} {test:mp_coop_guns}
 ## Teams and bot combat
+Flat-screen or VR: Knock a weapon out of the friendly bot's hand. Check that the dropped weapon stays gone from its kit until it picks one up again. {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_bot}
+Flat-screen or VR: Watch the bot's off-hand shotgun as it fires alongside its other gun. The flash should disappear and the firing animation should finish between shots. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_dual}
+Flat-screen or VR: Cut or pop a limb from a dead player or bot. Check that the body has a bloody stump and the missing limb stays gone after the player respawns. {tags:flatscreen,vr,multiplayer,body,physics} {test:mp_dm_passive}
 Flat-screen or VR: Switch teams in deathmatch. Clothing, markers and effects should immediately match the new team colour. {tags:flatscreen,vr,multiplayer,body,graphics} {test:mp_tdm_clothes}
 Flat-screen or VR: Check wound locations, helmet headshots from each side and clean near misses. Use Advanced Settings > Debug > Views > Lay Bots Down and check the gun points out in front. {tags:flatscreen,vr,multiplayer,body,enemies,weapons} {test:mp_dm_hitzones}
 Flat-screen or VR: Kill the dagger bot and check its drop. Die in armour, respawn and pick up different armour. Your corpse should keep its old plates. {tags:flatscreen,vr,multiplayer,physics,body,weapons,enemies} {test:mp_dm_dagger}
