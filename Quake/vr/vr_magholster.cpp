@@ -37,6 +37,10 @@
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_trace.hpp"
+#include "vr_throw.hpp"
+#include "vr_engine_server.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include <glm/gtc/quaternion.hpp>
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
@@ -620,7 +624,7 @@ void stepTether(Slot& c, float length, const hands::State& s)
     t.lastHome        = c.home;
     t.lastSpaceOrigin = s.spaceOrigin;
     t.lastSpaceYaw    = s.turnYaw;
-    if (vr_magholster_chain_log.value != 0.f)
+    if (c.uid && vr_magholster_chain_log.value != 0.f)
     {
         logSway(c, s);
     }
@@ -839,6 +843,145 @@ int poll()
     return p;
 }
 
+void Flight::release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow)
+{
+    *this    = Flight{};
+    at       = pos;
+    rot      = turn;
+    released = last = vr_gametime;
+    if (allowThrow && hand >= 0)
+    {
+        const auto motion = throwing::release(1 << hand, throwing::releaseAt(hand));
+        if (glm::length(motion.vel) > 0.65f)
+        {
+            vel  = throwing::kindCap(throwing::Kind::Flashlight, motion.vel * units::metresToUnits());
+            spin = hands::current().angVel[hand];
+            return;
+        }
+    }
+    recall = last;
+    from   = rot;
+}
+
+bool Flight::step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp)
+{
+    const double now       = vr_gametime;
+    float        dt        = static_cast<float>(za::clamp(now - last, 0., 0.08));
+    const float  unitsPerM = units::metresToUnits();
+    const float  dist      = glm::distance(at, mount) / unitsPerM;
+    if (now < last || dist > 12.f)
+        return false;
+    if (recall < 0)
+    {
+        const float delay = vr_magholster_return_time.value;
+        const float range = vr_magholster_return_distance.value;
+        if ((range > 0.f && dist > range) || (landed >= 0 && delay > 0.f && now - landed >= delay) ||
+            (delay <= 0.f && range <= 0.f && now - released >= 3.0))
+        {
+            recall = now;
+            from   = rot;
+        }
+    }
+    if (recall >= 0)
+    {
+        if (last <= recall)
+            offset = at - mount;
+        const float     t     = static_cast<float>(now - recall);
+        constexpr float w     = 14.f;
+        const float     decay = za::exp(-w * t);
+        at                    = mount + (offset + (vel + w * offset) * t) * decay;
+        rot                   = glm::slerp(from, turn, 1.f - (1.f + w * t) * decay);
+        last                  = now;
+        return t < 7.f / w;
+    }
+    last = now;
+    // Keep resting gear in place until the brush supporting it moves or is carved away.
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    if (landed >= 0)
+    {
+        if (worldtrace::world(at, at - up * (radius + 0.25f)).fraction < 1.f)
+            return true;
+        landed = -1;
+    }
+    while (dt > 0.f)
+    {
+        const float h = za::min(dt, 1.f / 90.f);
+        dt -= h;
+        vel.z -= 9.81f * unitsPerM * za::clamp(sv_gravity.value / 800.f, 0.f, 4.f) * h;
+        const float speed = glm::length(spin);
+        if (speed > 0.001f)
+            rot = glm::normalize(glm::angleAxis(speed * h, spin / speed) * rot);
+        const glm::vec3 target = at + vel * h;
+        const auto      tr     = worldtrace::world(at, target - up * radius);
+        if (tr.startsolid || tr.allsolid)
+            return false;
+        if (tr.fraction >= 1.f)
+        {
+            at = target;
+            continue;
+        }
+        const glm::vec3 n{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+        at             = glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} + n * (radius + 0.04f);
+        const float vn = glm::dot(vel, n);
+        vel            = (vel - n * vn) * 0.63f - n * za::min(vn, 0.f) * 0.24f;
+        spin *= 0.5f;
+        if (n.z > 0.65f && glm::length(vel) < 9.f)
+        {
+            vel    = glm::vec3{0.f};
+            landed = now;
+            // Lay the broad side on the surface, retaining the throw's heading.
+            const glm::vec3 axis = rot * (lamp ? glm::vec3{0, 0, 1} : glm::vec3{1, 0, 0});
+            rot                  = glm::normalize(glm::quat(axis, glm::dot(axis, n) < 0.f ? -n : n) * rot);
+            break;
+        }
+    }
+    return true;
+}
+
+namespace
+{
+struct GearChain
+{
+    Slot slot;
+    int  updated{-1}, built{-1};
+};
+struct GearChains
+{
+    GearChain items[2];
+};
+GearChain& chain(Gear gear)
+{
+    return seat::part<GearChains>(seat::current(), seat::Part::GearTethers).items[static_cast<int>(gear)];
+}
+void shapeTether(Slot& c, float metres, const hands::State& s)
+{
+    const float m2u    = units::metresToUnits();
+    const float length = metres * (1.f + tetherSlack) + tetherExtra * za::clamp(1.f - metres / tetherTautAt, 0.f, 1.f);
+    // (Its links grow when the most links would not reach as far as they are drawn.)
+    const float       linked = za::min(length, za::max(0.f, vr_magholster_chain_lod.value));
+    const coil::Style style  = chainStyle(length, linked / (mostLinks * 0.016f));
+    QVR_PROFILE("magnetic holsters tether sim");
+    stepTether(c, length * m2u, s);
+    c.cords[Tether].shape(c.sim.p.data(), c.sim.p.size(), style);
+}
+} // namespace
+coil::Cord& gearCord(Gear gear)
+{
+    return chain(gear).slot.cords[Tether];
+}
+void gearChain(Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose)
+{
+    auto& g = chain(gear);
+    if (g.updated == host_framecount)
+        return;
+    g.updated = host_framecount;
+    auto& c   = g.slot;
+    c.where   = loose ? Where::World : Where::Hand;
+    c.home    = home;
+    c.gun     = end;
+    shapeTether(c, glm::distance(home, end) / units::metresToUnits(), s);
+}
+
 void setupView(const hands::State& s)
 {
     QVR_PROFILE("magnetic holsters");
@@ -936,14 +1079,7 @@ void setupView(const hands::State& s)
         const bool  tether = tethers && away;
         if (tether)
         {
-            const float length = metres * (1.f + tetherSlack) +
-                                 tetherExtra * za::clamp(1.f - metres / tetherTautAt, 0.f, 1.f);
-            // (Its links grow when the most links would not reach as far as they are drawn.)
-            const float       linked = za::min(length, za::max(0.f, vr_magholster_chain_lod.value));
-            const coil::Style style  = chainStyle(length, linked / (mostLinks * 0.016f));
-            QVR_PROFILE("magnetic holsters tether sim");
-            stepTether(c, length * m2u, s);
-            c.cords[Tether].shape(c.sim.p.data(), c.sim.p.size(), style);
+            shapeTether(c, metres, s);
         }
         else
         {
@@ -998,9 +1134,9 @@ void drawOpaque()
     {
         return;
     }
-    const bool build = builtFrame != host_framecount;
-    builtFrame       = host_framecount;
-    for (Slot& c : slots)
+    const bool build    = builtFrame != host_framecount;
+    builtFrame          = host_framecount;
+    const auto drawSlot = [alpha](Slot& c, bool rebuild)
     {
         for (int k = 0; k < ChainCount; k++)
         {
@@ -1013,7 +1149,7 @@ void drawOpaque()
                 }
                 continue;
             }
-            if (build)
+            if (rebuild)
             {
                 QVR_PROFILE("magnetic holsters build");
                 const hands::State& s = hands::current();
@@ -1041,6 +1177,17 @@ void drawOpaque()
                 QVR_GPU_PROFILE("magnetic holsters draw");
                 gfx::drawTube(c.tail, coil::Cord::lineSides, cord.albedo(), keyLight, cord.rust(), false, alpha);
             }
+        }
+    };
+    for (Slot& c : slots)
+        drawSlot(c, build);
+    for (auto gear : {Gear::Lamp, Gear::Lighter})
+    {
+        auto& g = chain(gear);
+        if (g.updated == host_framecount)
+        {
+            drawSlot(g.slot, g.built != host_framecount);
+            g.built = host_framecount;
         }
     }
 }

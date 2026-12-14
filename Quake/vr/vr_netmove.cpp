@@ -245,6 +245,10 @@ constexpr void visitMove(WireMove& m, V& v)
     v.rel(lamp.origin, o, drawnScale);
     v.thumb(lamp.rot, 32767.f);
     v.real(lamp.range, 1.f);
+    v.integer(lamp.lid);
+    v.integer(lamp.size16);
+    v.abs(lamp.lighterAt, drawnScale);
+    v.thumb(lamp.lighterRot, 32767.f);
 }
 
 struct Counter

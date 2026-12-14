@@ -29,6 +29,8 @@
 #include "vr_lighter.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
+#include "vr_magholster.hpp"
+#include "vr_backend.hpp"
 #include "vr_api_host.h"
 #include "vr_flatplay.hpp"
 #include "vr_flathand.hpp"
@@ -50,13 +52,15 @@ namespace
 {
 struct State
 {
-    int       hand{-1};
-    bool      open{}, fire{}, strike{}, armed{};
-    bool      consumed[2][2]{};
-    double    changed{-1}, last{-1};
-    float     lid{};
-    glm::vec3 at{};
-    glm::quat rot{1.f, 0.f, 0.f, 0.f};
+    magholster::Flight flight;
+    bool               loose{};
+    int                hand{-1};
+    bool               open{}, fire{}, strike{}, armed{};
+    bool               consumed[2][2]{};
+    double             changed{-1}, last{-1};
+    float              lid{};
+    glm::vec3          at{};
+    glm::quat          rot{1.f, 0.f, 0.f, 0.f};
 };
 State& state()
 {
@@ -71,6 +75,7 @@ void home()
 {
     auto& t = state();
     t.hand  = -1;
+    t.loose = false;
     t.open = t.fire = t.strike = t.armed = false;
     t.lid                                = 0;
     lighterfx::clear();
@@ -82,14 +87,18 @@ void flip()
         return;
     t.open    = !t.open;
     t.changed = realtime;
+    t.armed   = false;
     t.strike  = t.open;
     t.fire    = false;
     S_LocalSound(t.open ? "vr/gadget_click_on.wav" : "vr/gadget_click_off.wav");
 }
 void take(int h)
 {
-    auto& t   = state();
-    t.hand    = h;
+    auto& t = state();
+    t.hand  = h;
+    t.loose = false;
+    S_LocalSound("vr/flashlight_grab.wav");
+    haptics::pulse(h, 0.05f, 0.45f);
     t.armed   = false;
     t.changed = realtime - 0.2; // immediate trigger, short settling period for a wrist flick
     t.last    = vr_gametime;
@@ -110,7 +119,8 @@ void takeCommand()
 void info()
 {
     const auto& t = state();
-    const auto  p = t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f};
+    const auto  p = t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f} * scale();
+    Con_Printf("lighter loose=%d scale=%.3f\n", t.loose, scale());
     Con_Printf("lighter: hand=%d open=%d frame=%d lit=%d wick=%.2f %.2f %.2f\n", t.hand, t.open, frame(), t.fire, p.x, p.y, p.z);
 }
 } // namespace
@@ -125,6 +135,23 @@ int heldHand()
 bool held(int h)
 {
     return h >= 0 && heldHand() == h;
+}
+float scale()
+{
+    return static_cast<int>(za::clamp(vr_lighter_scale.value, 0.5f, 2.f) * 16.f + 0.5f) / 16.f;
+}
+bool loose()
+{
+    return state().loose;
+}
+bool loosePose(glm::vec3& pos, glm::quat& rot)
+{
+    auto& t = state();
+    if (!t.loose)
+        return false;
+    pos = t.at;
+    rot = t.rot;
+    return true;
 }
 bool lit()
 {
@@ -172,7 +199,16 @@ bool button(int h, bool grip, bool pressed)
             return false;
         took = false;
         if (grip && held(h))
-            home();
+        {
+            t.flight.release(h, t.at, t.rot, hands::current().valid);
+            if (t.flight.recall >= 0)
+                home();
+            else
+            {
+                t.hand  = -1;
+                t.loose = true;
+            }
+        }
         return true;
     }
     if (took)
@@ -187,13 +223,18 @@ bool button(int h, bool grip, bool pressed)
     }
     else if (!empty(h))
         return false;
-    else if (t.hand >= 0)
+    else if (t.hand >= 0 || t.loose)
     {
-        // A deliberate pinch at the lid, distinct from simply smothering the flame.
-        const glm::vec3 lid = t.at + t.rot * (t.open ? glm::vec3{0.f, -1.45f, 0.6f} : glm::vec3{0.f, 0.f, 0.9f});
-        if (glm::distance(s.pos[h], lid) > 0.105f * units::metresToUnits())
+        // Gripping the case transfers it. Trigger at the hinged lid operates it.
+        const glm::vec3 lid = t.at + t.rot * (t.open ? glm::vec3{0.f, -1.45f, 0.6f} : glm::vec3{0.f, 0.f, 0.9f}) * scale();
+        if (glm::distance(s.pos[h], grip ? t.at : lid) > 0.105f * units::metresToUnits())
             return false;
-        flip();
+        if (grip)
+            take(h);
+        else if (!t.loose)
+            flip();
+        else
+            return false;
     }
     else
     {
@@ -211,54 +252,82 @@ bool button(int h, bool grip, bool pressed)
 void update(const hands::State& s)
 {
     auto& t = state();
-    if (t.hand < 0)
-        return;
-    if (!empty(t.hand) || !lighterpose::pose(s, t.at, t.rot))
+    if (t.loose)
     {
-        home();
-        return;
+        flashlight::BeltSlot belt{};
+        if (!s.valid || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || !lighterpose::beltSlot(s, belt) ||
+            !t.flight.step(belt.middle, belt.rot, 0.34f * scale(), false))
+        {
+            home();
+            return;
+        }
+        t.at  = t.flight.at;
+        t.rot = t.flight.rot;
+    }
+    else
+    {
+        if (t.hand < 0)
+            return;
+        if (!empty(t.hand) || !lighterpose::pose(s, t.at, t.rot))
+        {
+            home();
+            return;
+        }
     }
     const float dt = static_cast<float>(za::clamp(vr_gametime - t.last, 0., 0.1));
     t.last         = vr_gametime;
-    // Tracked wrist velocity excludes artificial turn. Rearm only after the wrist settles.
-    const float rate  = glm::degrees(glm::length(s.angVel[t.hand]));
-    const float speed = za::max(90.f, vr_lighter_flick_speed.value);
-    if (rate < speed * 0.4f && realtime - t.changed > 0.32)
-        t.armed = true;
-    if (t.armed && rate > speed && vr_lighter_flick.value && key_dest == key_game && !flatplay::active())
+    if (t.hand >= 0)
     {
-        t.armed = false;
-        flip();
+        // Tracked wrist velocity excludes artificial turn. Rearm only after the wrist settles.
+        const float rate  = glm::degrees(glm::length(s.angVel[t.hand]));
+        const float speed = za::max(90.f, vr_lighter_flick_speed.value);
+        if (rate < speed * 0.4f && realtime - t.changed > 0.32)
+            t.armed = true;
+        if (t.armed && rate > speed && vr_lighter_flick.value && key_dest == key_game && !flatplay::active())
+        {
+            t.armed = false;
+            flip();
+        }
     }
     t.lid = za::clamp(t.lid + (t.open ? 1.f : -1.f) * dt / 0.115f, 0.f, 1.f);
     if (t.strike && frame() >= 5)
     {
-        t.fire   = true;
-        t.strike = false;
+        t.fire = true;
     }
 }
 void flame()
 {
     auto& t = state();
-    if (t.hand < 0)
+    if (t.hand < 0 && !t.loose)
         return;
     if (t.fire)
-        t.fire = lighterfx::update(t.hand, t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f}, t.rot * glm::vec3{0.f, 0.f, 1.f});
+    {
+        const auto wick = t.at + t.rot * glm::vec3{0.f, -0.15f, 1.18f} * scale();
+        t.fire          = lighterfx::update(t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
+        if (t.fire && t.strike)
+        {
+            vec3_t pos{wick.x, wick.y, wick.z};
+            S_StartSoundPitch(cl.viewentity, 0, S_PrecacheSound("vr/torch_light.wav"), pos, 0.23f, 1.f, 1.45f);
+        }
+        t.strike = false;
+    }
     if (!t.fire)
         lighterfx::clear();
 }
 void writeMove(VrMove& m)
 {
     const auto& t = state();
-    if (t.hand < 0)
+    if (t.hand < 0 && !t.loose)
         return;
-    auto& h = m.drawn[t.hand];
-    h.flags |= VrDrawnHand::weaponBit | VrDrawnHand::lighterBit;
-    h.weaponModel  = 0;
-    h.weaponSkin   = t.fire ? 1 : 0;
-    h.weaponFrame  = static_cast<za::U8>(frame());
-    h.weaponOrigin = t.at + view::netDrawnShift(m.origin);
-    held::anglesFromAxes(glm::mat3_cast(t.rot), &h.weaponAngles.x, false);
+    auto& l = m.lamp;
+    l.flags |= VrDrawnLamp::lighterBit;
+    l.lid        = static_cast<za::U8>(frame() | (t.fire ? VrDrawnLamp::burning : 0) |
+                                       (t.loose               ? VrDrawnLamp::loose
+                                        : t.hand == HAND_MAIN ? VrDrawnLamp::main
+                                                              : 0));
+    l.size16     = static_cast<za::U8>(scale() * 16.f);
+    l.lighterAt  = t.at + (t.loose ? glm::vec3{0.f} : view::netDrawnShift(m.origin));
+    l.lighterRot = t.rot;
 }
 // Only the fuse query accepts this small flame. Never publish it to the general heat-source list.
 bool touchesFuse(const glm::vec3& a, const glm::vec3& b)
@@ -271,22 +340,23 @@ bool touchesFuse(const glm::vec3& a, const glm::vec3& b)
         const auto* m = server::clientMove(c.edict);
         if (!m)
             continue;
-        for (int j = 0; j < 2; ++j)
-        {
-            const auto& h = m->drawn[j];
-            if (!(h.flags & VrDrawnHand::lighterBit) || !h.weaponSkin || h.weaponFrame < 5 || h.weaponFrame > 8 ||
-                !(m->buttons & (j ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
-                continue;
-            const auto axes = held::axesFromAngles(&h.weaponAngles.x, false);
-            glm::vec3  p    = h.weaponOrigin + axes * glm::vec3{0.f, -0.15f, 1.18f} + glm::vec3{0.f, 0.f, 0.45f};
-            const auto d    = b - a;
-            glm::vec3  q    = a + d * za::clamp(glm::dot(p - a, d) / za::max(0.001f, glm::dot(d, d)), 0.f, 1.f);
-            if (!(glm::distance(p, q) < 1.45f && glm::distance(p, m->hands[j].pos) < 10.f))
-                continue;
-            const auto tr = SV_Move(&p.x, vec3_origin, vec3_origin, &q.x, MOVE_NOMONSTERS, c.edict);
-            if (!tr.startsolid && tr.fraction == 1.f)
-                return true;
-        }
+        const auto& l = m->lamp;
+        if (!(l.flags & VrDrawnLamp::lighterBit) || !(l.lid & VrDrawnLamp::burning) || (l.lid & 15) < 5 || (l.lid & 15) > 8)
+            continue;
+        const int  hand = (l.lid & VrDrawnLamp::main) ? HAND_MAIN : HAND_OFF;
+        const bool away = (l.lid & VrDrawnLamp::loose) != 0;
+        if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
+            continue;
+        glm::vec3  p = l.lighterAt +
+                       (l.lighterRot * glm::vec3{0.f, -0.15f, 1.18f} + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
+        const auto d = b - a;
+        glm::vec3  q = a + d * za::clamp(glm::dot(p - a, d) / za::max(0.001f, glm::dot(d, d)), 0.f, 1.f);
+        if (!(glm::distance(p, q) < 1.45f &&
+              glm::distance(p, away ? m->origin : m->hands[hand].pos) < (away ? 400.f : 12.f)))
+            continue;
+        const auto tr = SV_Move(&p.x, vec3_origin, vec3_origin, &q.x, MOVE_NOMONSTERS, c.edict);
+        if (!tr.startsolid && tr.fraction == 1.f)
+            return true;
     }
     return false;
 }

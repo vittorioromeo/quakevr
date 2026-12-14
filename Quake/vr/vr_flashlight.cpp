@@ -69,7 +69,7 @@
 #include "vr_timescale.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
-#include "vr_throw.hpp"
+#include "vr_magholster.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -442,8 +442,7 @@ constexpr float spillAngle = 45.f;
 const float     spread     = za::tan(glm::radians(outerAngle));
 const float     coreSpread = za::tan(glm::radians(innerAngle));
 
-constexpr float  reach       = 0.09f; // metres from the torch's axis (tail to lens) a hand reaches it at
-constexpr float  returnOmega = 14.f;  // the cord's pull (critically damped; home in about 0.4 s)
+constexpr float  reach    = 0.09f; // metres from the torch's axis (tail to lens) a hand reaches it at
 constexpr float  gunReach = 0.12f; // metres from the other hand's weapon a hand holds it with both at (the intent gate)
 constexpr float  handOverTime = 0.12f; // seconds the torch eases onto the new hand's grip (the fitted hands' own blend)
 constexpr double catchWindow  = 0.4;   // seconds after a release the other hand's catch is still a hand-over
@@ -496,11 +495,7 @@ struct FlashlightState
     glm::vec3 placedPivot{0.f};
     float     placedYaw{0.f};
 
-    // The flight home: the offset from the mount and its velocity at the release, and the turn.
-    double    flightStart{0.0};
-    glm::vec3 flightOffset{0.f};
-    glm::vec3 flightVel{0.f};
-    glm::quat flightRot{1.f, 0.f, 0.f, 0.f};
+    magholster::Flight flight;
 
     // On a gun: the hand holding it and its model (the same gun with its other ammo keeps it), and where on it.
     int             gunHand{-1};
@@ -1232,7 +1227,7 @@ constexpr float  lateLag    = 0.02f; // metres a slowed hand is behind its contr
 // frame: the thumbsticks have moved the body (and the hands) since (round 21, "grabbing on the move").
 [[nodiscard]] Pose lampFor(const hands::State& s)
 {
-    if (!st().placed || !s.valid)
+    if (!st().placed || !s.valid || st().mode == Mode::Returning)
     {
         return st().pose;
     }
@@ -1644,26 +1639,17 @@ void handOver(const hands::State& s, int hand)
     haptics::pulse(hand, 0.05f, 0.45f);
 }
 
-void letGo(const hands::State& s, const Pose& mount)
+void letGo(const hands::State& s, const Pose& mount, bool thrown = false)
 {
-    const int hand    = st().holder;
-    st().mode         = Mode::Returning;
-    st().holder       = -1;
-    st().releasedBy   = hand;
-    st().releasedAt   = vr_gametime;
-    st().flightStart  = vr_gametime;
-    const Pose from   = lampFor(s); // (where it is with the body as it is now: not a frame behind a walking player)
-    st().flightOffset = from.pos - mount.pos;
-    st().flightRot    = from.rot;
-    st().flightVel    = glm::vec3{0.f};
-    if (hand >= 0 && s.valid)
-    {
-        // The hand's throw, smoothed as any (throwing: the peak before the release), the lamp's cap on it.
-        const glm::vec3 v = throwing::release(1 << hand, throwing::releaseAt(hand)).vel;
-        st().flightVel    = throwing::kindCap(throwing::Kind::Flashlight, v * units::metresToUnits());
-    }
+    const int hand  = st().holder;
+    st().mode       = Mode::Returning;
+    st().holder     = -1;
+    st().releasedBy = hand;
+    st().releasedAt = vr_gametime;
+    const Pose from = lampFor(s);
+    st().flight.release(hand, from.pos, from.rot, thrown && s.valid);
     // Far away (a teleport, a respawn): straight home.
-    if (glm::length(st().flightOffset) > 2.5f * units::metresToUnits())
+    if (glm::distance(from.pos, mount.pos) > 2.5f * units::metresToUnits())
     {
         st().mode = Mode::Mounted;
     }
@@ -2120,23 +2106,17 @@ void lightBeam(const Pose& p)
 
 void updateCord(const Pose& mount, const Pose& lamp)
 {
-    coil::Style style;
-    if (vr_flashlight_cord.value == 2.f)
+    if (vr_flashlight_cord.value != 2.f)
     {
-        style = coil::coiled(); // (64 turns of 3.8 mm dark wire, 1.3 cm across relaxed: 0.243 m)
+        cord().hide();
+        magholster::gearChain(magholster::Gear::Lamp,
+                              hands::current(),
+                              modelPointAt(mount, shape().cap),
+                              modelPointAt(lamp, shape().cap),
+                              st().mode == Mode::Returning);
+        return;
     }
-    else
-    {
-        // The chain: a coiled cord's relaxed length; chunky links, each a hexagon of 4 mm square iron bar, 1.6 cm by
-        // 0.8 cm inside, its faces flat-shaded; dull iron rusting.
-        style.length     = 0.243f;
-        style.chain      = true;
-        style.wireRadius = 0.002f;
-        style.linkLength = 0.016f;
-        style.linkWidth  = 0.008f;
-        style.albedo     = glm::vec3{0.2f, 0.19f, 0.175f};
-        style.rust       = glm::vec3{0.3f, 0.13f, 0.05f};
-    }
+    const auto style = coil::coiled();
     cord().update(modelPointAt(mount, shape().cap),
                   glm::normalize(mount.rot * glm::vec3{1.f, 0.f, 0.f}),
                   modelPointAt(lamp, shape().cap),
@@ -2644,14 +2624,16 @@ void probe_f()
 // `sides` quads round it) and a chain's links: what it costs.
 void cordInfo_f()
 {
+    const auto& shown = vr_flashlight_cord.value == 2.f ? cord() : magholster::gearCord(magholster::Gear::Lamp);
+    const int   sides = vr_flashlight_cord.value == 2.f ? seatLamp().cordDraw.sides : 4;
     Con_Printf("flashlight cord: style %d, %s, line %.2f m, %d rings x %d sides (%d triangles), %d links\n",
                static_cast<int>(vr_flashlight_cord.value),
-               cord().visible() ? "drawn" : "not drawn",
-               cord().length(),
-               cord().rings(),
-               seatLamp().cordDraw.sides,
-               za::max(cord().rings() - 1, 0) * seatLamp().cordDraw.sides * 2,
-               cord().links());
+               shown.visible() ? "drawn" : "not drawn",
+               shown.length(),
+               shown.rings(),
+               sides,
+               za::max(shown.rings() - 1, 0) * sides * 2,
+               shown.links());
 }
 
 // vr_flashlight_beam_cost (flashbeam; Debug menu): what shaping the visible beams cost the CPU since the last call
@@ -2859,6 +2841,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         st().hovered[0] = st().hovered[1] = false;
         st().drawnAt[0] = st().drawnAt[1] = false;
         cord().hide();
+        magholster::gearCord(magholster::Gear::Lamp).hide();
         killLights();
         return;
     }
@@ -2962,18 +2945,10 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     }
     else if (st().mode == Mode::Returning)
     {
-        // Critically damped: x(t) = (x0 + (v0 + w x0) t) e^(-w t), relative to the (moving) mount.
-        const float     w     = returnOmega;
-        const float     t     = static_cast<float>(vr_gametime - st().flightStart);
-        const float     decay = za::exp(-w * t);
-        const glm::vec3 x     = (st().flightOffset + (st().flightVel + w * st().flightOffset) * t) * decay;
-        p.pos                 = mount.pos + x;
-        p.rot                 = glm::slerp(st().flightRot, mount.rot, 1.f - (1.f + w * t) * decay);
-        if (t > 7.f / w)
-        {
+        if (st().flight.step(mount.pos, mount.rot, za::max(0.35f, torchThickness() * units::metresToUnits()), true))
+            p = {st().flight.at, st().flight.rot};
+        else
             st().mode = Mode::Mounted;
-            p         = mount;
-        }
     }
     st().pose = p;
     bobTraceSample(p); // (vr_flashlight_bobtrace)
@@ -3051,6 +3026,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     else
     {
         cord().hide();
+        magholster::gearCord(magholster::Gear::Lamp).hide();
     }
 
     if (st().on)
@@ -3200,7 +3176,10 @@ void drawOpaque()
 
 bool cordDrawn()
 {
-    return cord().visible() && flashlightEnabled();
+    return flashlightEnabled() &&
+           (vr_flashlight_cord.value == 2.f
+                ? cord().visible()
+                : vr_flashlight_cord.value != 0.f && magholster::gearCord(magholster::Gear::Lamp).visible());
 }
 
 // The lens lit, in the beam's colour: a disc over it, bright in the middle, added onto the scene (the skin's own
@@ -3389,7 +3368,7 @@ bool button(int hand, Button b, bool pressed)
             }
             else
             {
-                letGo(s, mountPose(s));
+                letGo(s, mountPose(s), true);
             }
         }
         return true;

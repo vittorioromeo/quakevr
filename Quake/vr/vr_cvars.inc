@@ -2160,6 +2160,7 @@ QVR_CVAR(vr_body_pauldron_up, "0", CVAR_ARCHIVE)      // up,
 QVR_CVAR(vr_body_pauldron_out, "0.005", CVAR_ARCHIVE)     // and out
 // Belt lighter. Side -1 follows the opposite hip from the flashlight.
 QVR_CVAR(vr_lighter, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_scale, "1", CVAR_ARCHIVE | QVR_OWN) // multiples of authored size, in sixteenths
 QVR_CVAR(vr_lighter_side, "-1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_forward, "0.025", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_out, "-0.05", CVAR_ARCHIVE | QVR_OWN)
