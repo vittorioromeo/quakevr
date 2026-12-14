@@ -1222,9 +1222,10 @@ struct Both
     int             ent{0};
     const qmodel_t* model{nullptr};
     carry2h::Hold   hold;
-    carry2h::Frame  object;   // drawn this frame
-    carry2h::Frame  hands[2]; // the controllers this frame
-    carry2h::Frame  drawn[2]; // each hand drawn on its grip this frame
+    carry2h::Frame  object;     // drawn this frame
+    carry2h::Frame  hands[2];   // the controllers this frame
+    carry2h::Frame  contact[2]; // each drawn wrist relative to the prop, computed once at pickup
+    carry2h::Frame  drawn[2];   // each hand drawn on its grip this frame
 };
 
 // Let go of by one hand, or both: a hand drawn off its controller (on its grip) eases back onto it.
@@ -3239,12 +3240,14 @@ void bothFrame(const hands::State& s, int ent)
         // The second hand took it: from where it is drawn now, in the hand that held it (its place this frame), or
         // where the server has it.
         carry2h::Frame object{geom::vec(e.msg_origins[0]), carry2h::fromAngles(e.msg_angles[0], brush)};
+        int            joining = -1;
         for (int h = 0; h < 2; h++)
         {
             const Held& hd = hs().holding[h];
             if (hd.ent == ent && hd.placed && hd.model == e.model)
             {
                 const glm::mat3 hand = glm::mat3_cast(hands[h].rot);
+                joining              = 1 - h;
                 object               = {hands[h].pos + hand * hd.pos, glm::normalize(glm::quat_cast(hand * hd.rot))};
                 break;
             }
@@ -3258,6 +3261,38 @@ void bothFrame(const hands::State& s, int ent)
         if (!progs::edictAt(ent) || !carry2h::serverHold(ent, hs().both.hold))
         {
             hs().both.hold = carry2h::record(object, hands);
+        }
+        // A controller can just graze an edge. Keep its physics anchor
+        // for the two-hand motion, and seat the joining fingers as for a
+        // direct pickup. Same calculation for a remote or a local server.
+        auto& both = hs().both;
+        for (int h = 0; h < 2; ++h)
+            both.contact[h] = carry2h::onGrip(both.hold, {}, h);
+        grip::Prop prop;
+        prop.slot = props::slotForModel(e.model);
+        if (joining >= 0 && !brush && prop.slot >= 0 && held::drawnBox(ent, prop.lo, prop.hi) && grip::freeGrip(prop))
+        {
+            auto&      at     = both.contact[joining];
+            const auto rot    = glm::mat3_cast(both.hold.inHand[joining]);
+            const bool left   = joining == HAND_OFF;
+            const auto frame  = grip::handFrame(joining, left, true);
+            const auto p      = grip::place(prop, frame, left, {both.hold.reach[joining] - (rot * at.pos), rot});
+            const auto prior  = at.rot;
+            at.rot            = glm::inverse(glm::quat_cast(p.rot));
+            at.pos            = -(at.rot * p.pos);
+            const float angle = 2.f * glm::acos(glm::min(1.f, glm::abs(glm::dot(prior, at.rot))));
+            if (angle > mostHandTurn)
+            {
+                const auto pivot  = frame.channelPoint;
+                const auto target = at.rot * (pivot - p.pos);
+                at.rot            = glm::normalize(glm::slerp(prior, at.rot, mostHandTurn / angle));
+                // Allow for the slope across the finger pads, ignoring
+                // the ends of the model outside the width of the palm.
+                const float pad  = 0.035f * units::metresToUnits();
+                const auto  n    = at.rot * frame.palmNormal;
+                const auto  tilt = glm::length(glm::cross(n, glm::transpose(p.rot) * frame.palmNormal));
+                at.pos           = target - at.rot * pivot - n * (tilt * pad);
+            }
         }
         hs().handEase[0] = hs().handEase[1] = HandEase{};
         last                                = object;
@@ -3291,7 +3326,9 @@ void bothFrame(const hands::State& s, int ent)
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
     for (int h = 0; h < 2; h++)
     {
-        const carry2h::Frame grip = carry2h::onGrip(hs().both.hold, hs().both.object, h);
+        const auto&          at     = hs().both.contact[h];
+        const auto&          object = hs().both.object;
+        const carry2h::Frame grip{object.pos + object.rot * at.pos, object.rot * at.rot};
         const glm::vec3 from = carry2h::reached(hs().both.hold, hands[h], h).pos; // (a hand held out of it: from its reach)
         glm::vec3   off    = grip.pos - from;
         const float length = glm::length(off);

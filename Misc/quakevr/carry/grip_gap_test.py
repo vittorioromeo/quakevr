@@ -137,13 +137,13 @@ def forcegrab_cfg(tries, agent, name="gripgap_forcegrab"):
             hand("main", 0.10), *waits(20), "vr_mock_play " + path.replace("\\", "/"), *waits(frames)]
 
 
-def run(agent, name, cfg):
+def run(agent, name, cfg, level=None, pattern=None):
     game = os.path.join(KIT, "bases", agent, ("qbase" + (".lane" + os.environ["QVR_LANE"] if os.environ.get("QVR_LANE") else "")), "id1")
     with open(os.path.join(game, name + ".cfg"), "w", newline="\n") as f:
         f.write("\n".join(cfg) + "\n")
-    script = "map %s;wait60;" % (FG_TESTS[name][1] if name in FG_TESTS else "vrfiringrange") + "god;notarget;exec %s.cfg;toggleconsole;quit" % name
+    script = "map %s;wait60;" % (level or (FG_TESTS[name][1] if name in FG_TESTS else "vrfiringrange")) + "god;notarget;exec %s.cfg;toggleconsole;quit" % name
     out = subprocess.run([BASH, KIT + "/run.sh", agent, "-Timeout", "600", "-Script", script, "-Filter",
-                          "STEP|carry check|carry: (one|both|taken)|force grab: caught|grip: caught|rror"],
+                          pattern or "STEP|carry check|carry: (one|both|taken)|force grab: caught|grip: caught|rror"],
                          capture_output=True, text=True).stdout
     return out
 

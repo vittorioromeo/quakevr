@@ -246,8 +246,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Both glow and buzz within reach. The return zone is 1.5 times the pickup range by default.
   The lighter can stay lit in flight and closes on the belt. Choose Chain, Coil or None. Use Holster Setup to move
   the lighter and Flashlight > Lighter to adjust case and flame size, wrist flick and grip.
-- A small prop passed between hands settles in the receiving palm or stays with its holder if too far away.
-  The thumb wraps up around bulky props. Small prop transfers need finger support. Tiny items keep fingertip grips.
+- The receiving hand wraps around a palm prop or handle as it would on pickup. Releasing either hand refits a twisted grip.
+  The thumb wraps up around bulky props. Tiny items keep fingertip grips.
 - **Player Marker Size** under Options > HUD, Haptics and Sound adjusts headset arrows, icons, names and distances.
   Another player’s fingertips no longer move your menu pointer. Invalid shoulder measurements no longer hide the arms.
 

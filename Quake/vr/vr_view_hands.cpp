@@ -57,6 +57,7 @@
 #include "vr_grasp.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
+#include "Zancle/Chrono/Clock.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
@@ -417,6 +418,62 @@ void printGrasp(int hand, const Grasp& g, float rigUnit)
 
 namespace
 {
+// A finger entirely inside a solid can look clear to the unsigned
+// distance used for curling. Check the solved bone centres once at rest,
+// before caching the result. The ordinary moving solve stays unchanged.
+static int crossingFingers(const handrig::Pose&   pose,
+                           const grasp::Shape&    shape,
+                           const glm::mat4&       inRig,
+                           const grasp::Solution& s,
+                           float                  cm)
+{
+    const auto centre = grasp::palmCentre();
+    auto       posed  = pose;
+    posed.metacarpal  = s.thumbTurn;
+    int inside        = 0;
+    for (int f = handrig::Thumb; f < handrig::FingerCount; ++f)
+    {
+        glm::vec3 joints[4];
+        grasp::fingerPoints(posed, f, s.finger[f].stop, joints);
+        for (int j = 0; j < 3; ++j)
+        {
+            const auto p = centre + s.palm + s.palmTurn * ((joints[j] + joints[j + 1]) * 0.5f - centre);
+            glm::vec3  at, n;
+            float      d;
+            if (grasp::signedDistance(shape, inRig, p, 4.f * cm, d, at, n) && d < -0.15f * cm)
+            {
+                ++inside;
+                break;
+            }
+        }
+    }
+    return inside;
+}
+
+void clearCrossings(const handrig::Pose&   pose,
+                    const grasp::Shape&    shape,
+                    const glm::mat4&       inRig,
+                    const grasp::Settings& settings,
+                    float                  cm,
+                    grasp::Solution&       solution)
+{
+    const int bad = crossingFingers(pose, shape, inRig, solution, cm);
+    if (!bad)
+        return;
+    auto retry         = settings;
+    retry.fixedPalm    = true;
+    retry.palmTurnMove = solution.palmTurn;
+    retry.palmMove     = solution.palm - solution.palmTurn * glm::vec3{0.f, 2.f * cm, 0.f};
+    retry.palmMove *= za::min(1.f, retry.palmLimit / za::max(1e-5f, glm::length(retry.palmMove)));
+    grasp::Solution next;
+    grasp::solve(pose, shape, inRig, retry, nullptr, next);
+    int contacts = 0;
+    for (int f = handrig::Index; f < handrig::FingerCount; ++f)
+        contacts += next.finger[f].met && !next.finger[f].startsInside;
+    if (contacts >= 2 && crossingFingers(pose, shape, inRig, next, cm) < bad)
+        solution = next;
+}
+
 // The hand's grasp of `held` (vr_grasp.cpp): solved on the spot, in the frame it is needed, when what it holds, its
 // place in the hand (beyond vr_hand_fit_resolve) or the settings changed; else the last one stands. Tens of
 // microseconds: no thread, the same inputs the same pose.
@@ -572,6 +629,21 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     else
     {
         grasp::solve(rh.pose, *shape, inRig, settings, same ? &g.solution : nullptr, solution);
+        if (!same && steady && !held.weapon && !held.canonical && !held.manual && settings.palmLimit > 0.f &&
+            rigUnit > 0.f && held::heldEntity(hand) > 0)
+        {
+#ifndef QVR_NO_TESTS
+            const auto begin = za::Clock::nowNanoseconds();
+#endif
+            grip::Prop prop;
+            prop.slot = props::slotForModel(held.ent->model);
+            if (prop.slot >= 0 && held::drawnBox(held::heldEntity(hand), prop.lo, prop.hi) && grip::freeGrip(prop))
+                clearCrossings(rh.pose, *shape, inRig, settings, 0.01f * units::metresToUnits() / rigUnit, solution);
+#ifndef QVR_NO_TESTS
+            if (vr_debug_grasp.value)
+                Con_Printf("grip check %.1f us\n", za::nanosecondsToMicroseconds(za::Clock::nowNanoseconds() - begin));
+#endif
+        }
         if (fresh && !held.weapon)
         {
             Grasp::RestGrip& r = g.restGrips[g.restGripNext];

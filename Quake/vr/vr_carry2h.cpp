@@ -299,59 +299,16 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     glm::vec3         shift;
     if (!grip::palmShift(ent, player, hand, current, shift))
         return true;
-    const float need = glm::length(shift);
-    const float cm   = 0.01f * units::metresToUnits();
-    // Keep a share of the drift available for ordinary movement while both hands hold it.
-    // The last two centimetres can usually be closed by the palm's own fit.
-    const float       drift  = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
-    const glm::mat3   toProp = glm::transpose(current.rot);
-    gripfit::Transfer transfer{toProp * shift, 0.85f * drift};
-    glm::vec3         fitted{};
-    gripfit::fit(NUM_FOR_EDICT(ent),
-                 hand,
-                 NUM_FOR_EDICT(player),
-                 true,
-                 toProp,
-                 -(toProp * current.pos),
-                 geom::vec(ent->v.mins),
-                 geom::vec(ent->v.maxs),
-                 nullptr,
-                 fitted,
-                 &transfer);
-    if (transfer.fingers >= 0)
-    {
-        if (vr_debug_carry.value >= 2.f)
-            Con_Printf("carry2h: palm transfer hand %d, %d fingers, shift %.2f/%.2f cm %s\n",
-                       hand,
-                       transfer.fingers,
-                       glm::length(fitted) / cm,
-                       need / cm,
-                       transfer.fingers >= 2 ? "accepted" : "rejected");
-        if (transfer.fingers < 2)
-            return false;
-        if (alreadyFit)
-            *alreadyFit = true;
-        out += at.rot * (current.rot * fitted);
-        return true;
-    }
-    // A player without a measured hand rig still has the geometric fit.
-    if (need <= cm)
-        return true;
+    const float cm    = 0.01f * units::metresToUnits();
+    const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
     const float fit   = za::fmax(vr_hand_fit_palm.value, 0.f) * cm;
-    const float limit = za::min(drift, 0.6f * drift + fit);
-    const float move  = za::clamp(need - za::min(2.f * cm, fit), 0.f, 0.6f * drift);
-    if (vr_debug_carry.value >= 2.f)
-    {
-        Con_Printf("carry2h: palm transfer hand %d needs %.2f cm (limit %.2f), shift %.2f cm %s\n",
-                   hand,
-                   need / cm,
-                   limit / cm,
-                   move / cm,
-                   need > limit ? "rejected" : "accepted");
-    }
-    if (need > limit)
+    const float need  = glm::length(shift);
+    if (need > drift + fit)
         return false;
-    out += at.rot * shift * (move / need);
+    if (alreadyFit)
+        *alreadyFit = true;
+    if (need > 0.f)
+        out += at.rot * shift * za::min(1.f, drift / need);
     return true;
 }
 
@@ -1149,14 +1106,23 @@ void keep(edict_t* ent, edict_t* player, int hand)
     if (it != holds.end() && pos >= 0 && (hand == 0 || hand == 1))
     {
         // The other hand let go of it: where it held it, for gripping it again there (LetGo, reaches).
-        grip::handOff(num, player, hand);
         LetGo& g          = letGo[num];
         g.grip[1 - hand]  = it->second.grip[1 - hand];
         g.valid[1 - hand] = true;
         g.valid[hand]     = false;
         // Moved onto its grip in that hand (else it would stay as far off it as the hand was off its grip: up to the
-        // drift, and the drift plus the detach pulled off), turned as it is. The client takes it there (vr_held.cpp).
-        const glm::vec3 to = fieldVec(player, pos) - fromAngles(ent->v.angles, brushModel(ent)) * it->second.grip[hand];
+        // drift, and the drift plus the detach pulled off). Refit procedural grips here. The client takes it there (vr_held.cpp).
+        const auto      angles = fieldVec(player, progs::handFields(hand).rot);
+        const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
+        const auto      object = held::axesFromAngles(ent->v.angles, brushModel(ent));
+        const auto      rot    = glm::transpose(axes) * object;
+        grip::Place     p{-(rot * it->second.grip[hand]), rot};
+        glm::vec3       to = fieldVec(player, pos) - object * it->second.grip[hand];
+        if (grip::handOff(num, player, hand, p, glm::transpose(axes) * (geom::vec(ent->v.origin) - fieldVec(player, pos))))
+        {
+            held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
+            to = fieldVec(player, pos) + axes * p.pos;
+        }
         for (int i = 0; i < 3; i++)
         {
             ent->v.origin[i] = to[i];

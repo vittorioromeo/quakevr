@@ -2509,7 +2509,74 @@ void flatPoseProbe_f()
         }
     }
 }
+#ifndef QVR_NO_TESTS
+// Sample the rendered skin independently of the fit's sparse hull probes.
+// Distances in cm, thumb through little finger, then the palm side only.
+static void gripContacts_f()
+{
+    const float cm = units::metresToUnits() * 0.01f;
+    for (int h = 0; h < 2; ++h)
+    {
+        const RigHand& rh = rigHands()[h];
+        if (!rh.drawn || !rh.held.ent || !rh.held.ent->model)
+            continue;
+        const auto*           shape = heldShape(rh.held, rh.held.frame >= 0 ? rh.held.frame : rh.held.ent->frame);
+        za::Vector<glm::vec4> points;
+        za::Vector<HandPart>  parts;
+        if (!shape || !drawnHandSurface(h, points, &parts))
+            continue;
+        const auto world = heldToWorld(rh.held);
+        float      gap[6]{6, 6, 6, 6, 6, 6};
+        for (za::SizeT i = 0; i < points.size(); ++i)
+        {
+            int f = 5;
+            if (parts[i] != HandPart::Palm)
+            {
+                if (parts[i] != HandPart::Thumb && parts[i] != HandPart::Fingers && parts[i] != HandPart::Fingertips)
+                    continue;
+                f = handrig::data::joints[mainJoint(handrig::rig().vertices[i])].finger;
+                if (f < 0 || f >= 5)
+                    continue;
+            }
+            float     d;
+            glm::vec3 at, n;
+            if (grasp::signedDistance(*shape, world, glm::vec3{points[i]}, cm * 6.f, d, at, n))
+            {
+                // At corners the nearest triangle may face away from an
+                // outside vertex. A deep interior point must also meet
+                // outward faces in multiple independent directions.
+                if (d < -0.1f * cm)
+                {
+                    const glm::vec3 p{points[i]};
+                    int             exits = 0;
+                    for (int axis = 0; axis < 3; ++axis)
+                    {
+                        bool            entering = false;
+                        glm::vec3       hit;
+                        const glm::vec3 dir = glm::normalize(glm::vec3{world[axis]});
+                        if (grasp::rayHit(*shape, world, p, p + dir * 100.f * cm, hit, n, entering) && !entering)
+                            ++exits;
+                    }
+                    if (exits < 2)
+                        d = -d;
+                }
+                gap[f] = za::min(gap[f], d / cm);
+            }
+        }
+        Con_Printf("GQA %d %s %.2f %.2f %.2f %.2f %.2f %.2f\n",
+                   h,
+                   rh.held.ent->model->name,
+                   gap[0],
+                   gap[1],
+                   gap[2],
+                   gap[3],
+                   gap[4],
+                   gap[5]);
+    }
+}
+#endif
 } // namespace qvr::view
+
 
 void qvr::view::registerDiagCommands()
 {
@@ -2521,6 +2588,9 @@ void qvr::view::registerDiagCommands()
     Cmd_AddCommand("vr_dumpview", dumpView_f);
     Cmd_AddCommand("vr_grasp_dump", graspDump_f);
     Cmd_AddCommand("vr_grasp_bench", graspBench_f);
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_grip_contacts", gripContacts_f);
+#endif
     Cmd_AddCommand("vr_ragdoll_hand_probe", ragdollHandProbe_f);
     Cmd_AddCommand("vr_flat_grab_repose_probe", flatGrabReposeProbe_f); // flat H hands re-posed on what they hold (grabrepose)
     Cmd_AddCommand("vr_hold_arm_probe",
