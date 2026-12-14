@@ -1423,6 +1423,29 @@ void wearHolsters(int slot, const Avatar& a, int player)
     VrDrawnHolsters hs  = a.holsters;
     view::GearDraw  sheaths[VrDrawnGear::count];
     const bool      placed = solveBotGear(d, a.body.yaw, bot, hs, sheaths);
+    // Flat-screen hips ride the thighs (body::onTheThigh). Standing calibration has no
+    // such motion. Recover the shared translation from both sent sheaths in the pelvis
+    // plane, leaving each pair's rotation and side placement on this copy's posed body.
+    constexpr int hips = (1 << body::LeftHip) | (1 << body::RightHip);
+    if (placed && a.flat && !bot && (a.gear.shown & hips) == hips)
+    {
+        const auto      shift  = [&](int i) { return d.placedAt + a.gear.origin[i] - sheaths[i].origin; };
+        const glm::vec3 mean   = (shift(body::LeftHip) + shift(body::RightHip)) * 0.5f;
+        const glm::vec3 side   = d.skeleton.pelvisFrame.rot[1];
+        glm::vec3       travel = mean - side * glm::dot(mean, side);
+        // Only a thigh's swing near the belt. Bound a stale or mismatched pose to 15 body cm.
+        const float reach    = 0.15f * d.skeleton.m2w;
+        const float distance = glm::length(travel);
+        if (distance > reach)
+        {
+            travel *= reach / distance;
+        }
+        for (const int i : {body::LeftHip, body::RightHip})
+        {
+            sheaths[i].origin += travel;
+            hs.origin[i] += travel;
+        }
+    }
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         const int      model = placed && hs.valid && (hs.weapons & (1 << i)) ? hs.model[i] : 0;
