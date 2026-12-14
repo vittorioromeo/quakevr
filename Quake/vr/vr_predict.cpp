@@ -39,6 +39,7 @@
 #include "vr_climb.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_clientprefs.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "vr_server.hpp"
 #include "vr_slide.hpp"
 #include "cvars/vr_cvars_hull.hpp"
@@ -503,8 +504,9 @@ void computeRules(edict_t* ent, pmove::Rules& r)
     r.crawlTop      = r.crawl ? physics::crawlTop(ent) : 0.f;
     r.crawlFriction = vr_prone_crawl_friction.value;
     r.crawlMost     = vr_prone_crawl_max_speed.value;
-    // A headset player's slide (vr_slide, B14): in his moves on the server's numbers (a flatscreen player's is SV_AirMove's).
-    r.slide       = !hull::isFlat(ent) && !hull::isProne(ent);
+    // A remote flat player uses the same move bit for crouch as a headset does for the
+    // slide gesture. Only start slides for him when his own preference enables them.
+    r.slide       = !hull::isProne(ent) && (!hull::isFlat(ent) || clientprefs::of(vr_flat_slide, ent) != 0.f);
     r.slideTuning = slide::tuning();
     r.wallJump    = walljump::tuning(); // (wall jumps: vr_walljump, a server rule; his replay reads the same)
 }
@@ -1419,7 +1421,7 @@ pmove::Input inputOf(const netmove::WireMove& m, float upm)
     in.buttons = m.vr.buttons;
     in.reels   = (m.vr.buttons & protocol::QVR_BUTTON_OFFHANDSECONDARY ? 1 : 0) |
                  (m.vr.buttons & protocol::QVR_BUTTON_MAINHANDSECONDARY ? 2 : 0); // (the grapple's reel, B8j part 4)
-    in.slide   = (m.vr.vrBits0 & protocol::moveSlideBit) != 0; // (vr_slide's gesture: a headset's slide, B14)
+    in.slide   = (m.vr.vrBits0 & protocol::moveSlideBit) != 0;                    // flat crouch uses the same bit
     return in;
 }
 
@@ -1511,8 +1513,9 @@ void parseState()
     // Wall jumps (vr_walljump.hpp; VR_WritePredict's).
     const int       wjBits = MSG_ReadByte();
     walljump::State wj;
-    wj.jumpWas            = (wjBits & 2) != 0;
-    const float wjStamina = (wjBits & 1) ? MSG_ReadFloat() : staminaLeft;
+    wj.jumpWas = (wjBits & 2) != 0;
+    // A slide record already includes the shared stamina pool.
+    const float wjStamina = ((wjBits & 1) && !(slideBits & 32)) ? MSG_ReadFloat() : staminaLeft;
     if (wjBits & 4)
     {
         for (float* f :
@@ -1720,7 +1723,7 @@ void parseState()
     r.waterJumpOut               = (bits & bitWaterJumpOut) != 0;
     r.roomscaleOn                = (bits & bitRoomscale) != 0;
     r.crawl                      = (bits & bitCrawl) != 0;
-    r.slide                      = (slideBits & 16) != 0; // (a headset's slide in his moves: B14)
+    r.slide                      = (slideBits & 16) != 0; // remote flat or headset
     r.slideTuning                = slideTuning;
     r.wallJump                   = walljump::tuning();
     r.wallJump.on                = (wjBits & 1) != 0; // (the server's rule)
@@ -2016,7 +2019,7 @@ extern "C" int VR_PredictThink(edict_t* ent)
     const int slot = static_cast<int>(s - serverSlots);
     // (lying down too, B8g: the lying box is the rules' box, the stick's share of the crawl the moves')
     s->plain = movesOneByOne(slot) && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f &&
-               !hull::isFlat(ent); // (a headset's slide too: his moves', B14)
+               (!hull::isFlat(ent) || remoteMoves(slot)); // leave a local flat player on SV_AirMove
     if (s->plain)
     {
         computeRules(ent, s->rules);
@@ -2625,7 +2628,7 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     const walljump::State& wj      = s.wallJump;
     const bool             wjState = r.wallJump.on && !wj.idle();
     MSG_WriteByte(msg, (r.wallJump.on ? 1 : 0) | (wj.jumpWas ? 2 : 0) | (wjState ? 4 : 0));
-    if (r.wallJump.on)
+    if (r.wallJump.on && !s.slideSeen)
     {
         MSG_WriteFloat(msg, s.staminaLeft);
     }

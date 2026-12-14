@@ -90,6 +90,7 @@ enum SvcQuakeVr : int
     QVR_SVC_HITREACT = 34, // [short entity][coord3 at][char3 dir*127][byte part + 1 (0 unknown)][byte damage][byte share
                            // of its health * 255]: a living monster struck, its hit reaction drawn (QC hitreact; vr_hitreact.cpp)
     QVR_SVC_GORESOUND = 35, // [byte kind][short entity][coord3 at][byte strength * 255]: a gore sound (QC goresound; vr_goresound.cpp)
+    // A negative grunt ID replaces each forward/up pair below with one 32-bit packed turn.
     QVR_SVC_ARMPOSE = 36, // [short grunt][short weapon][byte flags][byte wr * 255][coord3 v][short3 fw, up: body's,
                           // rifle line's * 32000][byte wo * 255][byte wl * 255][coord3 vl]...[flags 4|16 both: the
                           // off-hand block, byte b, short3 x3 each for b & 4 and b & 8, byte stretch for b & 16; b & 32
@@ -137,10 +138,10 @@ enum SvcQuakeVr : int
     QVR_SVC_NAVFOLLOW = 50, // [byte state: 0 off, 1 following, 2 navmesh building, 3 no path][byte flags: 1 partial][short
                             // followed player's entity][byte count] x ([byte link: 0 none, 1 drop, 2 lift, 3 teleporter][coord3
                             // corner]): a player's vr_nav_follow path, sent him when it changes (vr_navfollow.cpp), reliable
-    QVR_SVC_RAGPOSE = 51, // [short entity][byte bodies | 128 the authored rig][long cut bones][byte flags: 1 bleeds][float
-                          // scale][float pose time][long3 the root part's place * 8][6 bytes its turn: smallest three]
-                          // then each other part [short3 from the root * 8][6 bytes its turn]: a ragdoll's parts as the
-                          // server last stepped them (vr_netragdoll.cpp; a snapshot record, ragKey + entity, multiplayer only, ragsync)
+    QVR_SVC_RAGPOSE = 51, // [short entity][byte bodies | 128 authored][byte flags: 1 bleeds, 2/4 hands, 8 cut, 16
+                          // scale] [optional long cut, float scale][long ms][long3 root * 8][packed turn][child mask]
+                          // children: [char3 relative * 3 or short3 relative * 8 for set bits][packed turn]
+                          // then held hand positions (long3 * 8). Turns use vr_netquat.hpp (32 bits).
     QVR_SVC_EJECTOTHER = 52, // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his
                              // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2); an entity past
                              // the players': a heavy revolver not in a hand, its hand byte 0 (propguns2 sendEjectGun)
@@ -204,8 +205,8 @@ enum SvcQuakeVr : int
     QVR_SVC_FLATPRESS = 68, // [short player entity][short button edict, 0 none][lo/hi, 6 floats: the button's box]:
                             // the button the server's flatpress detection has this player's hand reaching for (a
                             // joining client's, its own alone: its client poses its hand towards it, vr_flatpress.cpp;
-                            // a func_button is a brush, never replicated, so the box goes with it), every server frame
-                            // while he plays flatscreen, unreliable
+                            // a func_button is a brush, never replicated, so the box goes with it), while active
+                            // and for three clears afterwards, unreliable
     QVR_SVC_GEOMOD = 69,    // [byte message] then its record: the carved world's edits to make again on a remote client
                          // that asked ("vr_geomod_replica"), or their pieces as they are (vr_geomod_net.cpp: 1 an edit,
                          // its ids and checksum; 2 begin, 3 pieces, 4 end; 5 the history all
@@ -214,6 +215,8 @@ enum SvcQuakeVr : int
                          // sounds, temporary entities, particles) are; first in a remote client's datagram that has any,
                          // before its svc_time. A datagram overtaken on the way is read for that span alone (its state is
                          // older than what came: net_dgrm.c, CL_ParseServerMessage; mpjitter), unreliable
+    QVR_SVC_TRACER_BATCH = 71, // [short entity][byte hand][coord3 from][byte count][count x coord3 to]: batched hitscan
+                               // tracers sharing one muzzle (e.g. shotgun pellets), unreliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

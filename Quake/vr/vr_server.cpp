@@ -486,6 +486,16 @@ struct HeldCounts
 };
 HeldCounts heldCounts;
 
+struct TracerBatch
+{
+    int   ent{0};
+    int   hand{255};
+    float from[3]{};
+    float to[32][3]{};
+    int   count{0};
+};
+TracerBatch tracerBatch{}; // seat-shared: one server datagram before per-client filtering
+
 struct BroadcastRoom
 {
     static constexpr int maxMarks = 1024; // full: every other one is dropped (spread evenly, the last kept)
@@ -546,22 +556,23 @@ struct ScopedRoom
 
 ScopedRoom scopedRoom{};
 
+[[nodiscard]] int coordBytes()
+{
+    byte      bytes[8];
+    sizebuf_t probe{};
+    probe.data    = bytes;
+    probe.maxsize = sizeof(bytes);
+    MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
+    return probe.cursize;
+}
+
 // The length of the temp entity QuakeC began at `at`, as CL_ParseTEnt reads it (0: not one, not known, or its type not
 // written yet).
-[[nodiscard]] int tempEntityLength(int at)
+[[nodiscard]] int tempEntityLength(int at, int coord = coordBytes())
 {
     if (sv.datagram.cursize - at < 2 || sv.datagram.data[at] != svc_temp_entity)
     {
         return 0;
-    }
-    int coord = 0; // a coordinate's bytes in the protocol
-    {
-        byte      bytes[8];
-        sizebuf_t probe{};
-        probe.data    = bytes;
-        probe.maxsize = sizeof(bytes);
-        MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
-        coord = probe.cursize;
     }
     switch (sv.datagram.data[at + 1])
     {
@@ -1114,7 +1125,8 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
 
 extern "C" void VR_BroadcastClear()
 {
-    BroadcastRoom& b = broadcastRoom;
+    tracerBatch.count = 0;
+    BroadcastRoom& b  = broadcastRoom;
     if (qvr::vr_debug_net.value && (b.qcDrops || b.unsent))
     {
         Con_Printf(
@@ -1399,6 +1411,7 @@ void qvr::server::commandBroadcastBegin()
 
 void qvr::server::commandBroadcastEnd()
 {
+    VR_FlushTracers();
     const BroadcastRoom& b    = broadcastRoom;
     const int            used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
     if (sv.datagram.cursize + used <= static_cast<int>(sizeof(b.queued)))
@@ -1536,6 +1549,7 @@ namespace
 
 struct BroadcastSight
 {
+    bool           walked{};
     const edict_t* clent{nullptr}; // the client whose entities were last written this frame (SV_WriteEntitiesToClient)
     double         time{-1.0};
     glm::vec3      eye{0.f};
@@ -1547,16 +1561,6 @@ BroadcastSight broadcastSight{};
 
 constexpr float soundReachScale = 0.5f; // a sound culled only past where it fades out at vr_snd_falloff 0.5
 constexpr float soundMargin     = 64.f; // units more
-
-[[nodiscard]] int coordBytes()
-{
-    byte      bytes[8];
-    sizebuf_t probe{};
-    probe.data    = bytes;
-    probe.maxsize = sizeof(bytes);
-    MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
-    return probe.cursize;
-}
 
 // The coordinates at `p` in sv.datagram, as MSG_ReadCoord reads them in the server's protocol.
 [[nodiscard]] glm::vec3 coordsAt(const byte* p)
@@ -1617,16 +1621,37 @@ constexpr float soundMargin     = 64.f; // units more
     return glm::length(p - broadcastSight.eye) < 1000.f / (attenuation * soundReachScale) + soundMargin;
 }
 
+[[nodiscard]] int shortAt(const byte* p)
+{
+    return static_cast<short>(static_cast<unsigned short>(p[0]) | (static_cast<unsigned short>(p[1]) << 8));
+}
+
+[[nodiscard]] bool entitySeen(int ent)
+{
+    if (ent <= 0)
+    {
+        return true;
+    }
+    const BroadcastSight& s = broadcastSight;
+    if (s.clent && ent == NUM_FOR_EDICT(const_cast<edict_t*>(s.clent)))
+    {
+        return true;
+    }
+    return !s.walked || scopedInSight(scopedRoom, ent);
+}
+
 // The broadcast's message at `at` (before `end`): its length and whether this client sees or hears it. False: not one
 // known (or not whole before `end`).
-[[nodiscard]] bool knownMessage(int at, int end, int& len, bool& seen)
+[[nodiscard]] bool knownMessage(int at, int end, int c, int& len, bool& seen)
 {
     const byte* d = sv.datagram.data;
-    const int   c = coordBytes();
     len           = 0;
     seen          = true;
     switch (d[at])
     {
+        case svc_stopsound: // [short (ent<<3)|chan]: keep (client may still hear loop out of PVS), just know its length
+            len = 3;
+            return at + len <= end;
         case svc_particle: // [coord3][char3][byte count][byte color]
             len = 1 + 3 * c + 5;
             if (at + len > end)
@@ -1635,7 +1660,7 @@ constexpr float soundMargin     = 64.f; // units more
             return true;
         case svc_temp_entity:
         {
-            len = tempEntityLength(at);
+            len = tempEntityLength(at, c);
             if (len <= 0 || at + len > end)
                 return false;
             const byte type = d[at + 1];
@@ -1690,17 +1715,115 @@ constexpr float soundMargin     = 64.f; // units more
                         return false;
                     seen = pointSeen(coordsAt(d + at + 5)) || pointSeen(coordsAt(d + at + 5 + 3 * c));
                     return true;
+                case QVR_SVC_TRACER_BATCH: // [short entity][byte hand][coord3 from][byte count][count x coord3 to]
+                {
+                    const int head = 2 + 2 + 1 + 3 * c + 1;
+                    if (at + head > end)
+                        return false;
+                    const int count = d[at + head - 1];
+                    len             = head + count * 3 * c;
+                    if (at + len > end)
+                        return false;
+                    seen = pointSeen(coordsAt(d + at + 5));
+                    for (int k = 0; k < count && !seen; k++)
+                    {
+                        seen = pointSeen(coordsAt(d + at + head + k * 3 * c));
+                    }
+                    return true;
+                }
                 case QVR_SVC_GORESOUND: // [byte kind][short entity][coord3 at][byte strength]: a sound at ATTN_NORM
                     len = 2 + 1 + 2 + 3 * c + 1;
                     if (at + len > end)
                         return false;
                     seen = soundHeard(coordsAt(d + at + 5), 1.f);
                     return true;
+                case QVR_SVC_WOUND:    // [short entity][coord3 org][char3 dir][byte kind][byte amount][byte extra]
+                case QVR_SVC_HITREACT: // [short entity][coord3 at][char3 dir][byte part][byte damage][byte share]
+                    len = 2 + 2 + 3 * c + 3 + 1 + 1 + 1;
+                    if (at + len > end)
+                        return false;
+                    seen = d[at + 1] == QVR_SVC_WOUND || entitySeen(shortAt(d + at + 2)) ||
+                           pointSeen(coordsAt(d + at + 4));
+                    return true;
+                case QVR_SVC_BLADEWOUND: // [short blade][short body][coord3 at][char3 dir][byte strength]
+                    len = 2 + 2 + 2 + 3 * c + 3 + 1;
+                    if (at + len > end)
+                        return false;
+                    // The blade may come into view still stained.
+                    return true;
+                case QVR_SVC_FIRED: // [short entity][byte hand]
+                    len = 2 + 2 + 1;
+                    if (at + len > end)
+                        return false;
+                    seen = entitySeen(shortAt(d + at + 2));
+                    return true;
+                case QVR_SVC_SHOCK: // [byte kind][coord3 org][short radius][byte duration]
+                    len = 2 + 1 + 3 * c + 2 + 1;
+                    if (at + len > end)
+                        return false;
+                    // A sustained shock may still be active when the client comes into view.
+                    return true;
+                case QVR_SVC_FLOATTEXT: // [coord3 org][byte3 rgb][byte scale][string]
+                {
+                    int p = at + 2 + 3 * c + 4;
+                    if (p >= end)
+                        return false;
+                    while (p < end && d[p] != 0)
+                    {
+                        p++;
+                    }
+                    if (p >= end)
+                        return false;
+                    len  = (p + 1) - at;
+                    seen = pointSeen(coordsAt(d + at + 2));
+                    return true;
+                }
                 default:
                     return false;
             }
         default:
             return false;
+    }
+}
+
+// From the snapshot budget to the write of the same client's datagram. Keep offsets only:
+// the source remains live until every client has been served. A held frame has no entity walk.
+struct BroadcastSlice
+{
+    za::U16 at, len;
+    bool    known;
+};
+static_assert(MAX_DATAGRAM <= 65535);
+struct FilteredBroadcast
+{
+    BroadcastSlice slices[DATAGRAM_MTU];
+    int            count{};
+    int            bytes{};
+    int            culled{};
+    bool           ready{};
+};
+FilteredBroadcast filtered; // seat-shared: scratch for one server snapshot at a time
+
+template <class Visit>
+void visitBroadcast(Visit visit)
+{
+    const auto& b    = broadcastRoom;
+    const int   c    = sv.datagram.cursize ? coordBytes() : 0;
+    int         from = 0;
+    for (int i = 0; i <= b.numMarks; i++)
+    {
+        const int end = i < b.numMarks ? q_min(b.marks[i], sv.datagram.cursize) : sv.datagram.cursize;
+        while (from < end)
+        {
+            int        len   = 0;
+            bool       seen  = true;
+            const bool known = knownMessage(from, end, c, len, seen);
+            if (!known)
+                len = end - from;
+            if (!visit(BroadcastSlice{static_cast<za::U16>(from), static_cast<za::U16>(len), known}, seen))
+                return;
+            from += len;
+        }
     }
 }
 
@@ -1727,12 +1850,44 @@ void broadcastReport_f()
 extern "C" void VR_NoteClientSight(const edict_t* clent, const byte* pvs, const float* eye)
 {
     BroadcastSight& s = broadcastSight;
+    filtered.ready    = false;
+    s.walked          = false;
     s.clent           = clent;
     s.time            = qcvm->time;
     s.eye             = {eye[0], eye[1], eye[2]};
     const int bytes   = (sv.worldmodel->numleafs + 7) >> 3;
     s.pvs.resize(static_cast<za::SizeT>(bytes));
     ZA_MEMCPY(s.pvs.data(), pvs, static_cast<za::SizeT>(bytes));
+}
+
+// A remote snapshot reserves only visible events. No state survives VR_NoteClientSight.
+extern "C" int VR_PrepareBroadcast(const edict_t* clent)
+{
+    auto& s  = broadcastSight;
+    s.walked = true;
+    if (vr_net_cullbroadcast.value == 0.f || !sv.worldmodel || s.clent != clent || s.time != qcvm->time)
+        return sv.datagram.cursize;
+    auto& p = filtered;
+    p.count = p.bytes = p.culled = 0;
+    p.ready                      = true;
+    visitBroadcast([&](BroadcastSlice part, bool seen)
+    {
+        if (!seen)
+            p.culled += part.len;
+        else if (p.count == DATAGRAM_MTU)
+        {
+            // Exceptional flood: fall back to streaming the original data at write time.
+            p.ready = false;
+            return false;
+        }
+        else
+        {
+            p.slices[p.count++] = part;
+            p.bytes += part.len;
+        }
+        return true;
+    });
+    return p.ready ? p.bytes : sv.datagram.cursize;
 }
 
 // SV_SendClientDatagram: the broadcast into this client's datagram (`local`: the loopback client's, all of it).
@@ -1748,39 +1903,30 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
         }
         return;
     }
-    BroadcastRoom& b = broadcastRoom;
-    b.entities       = q_max(b.entities, msg->cursize);
-    int from         = 0;
-    for (int i = 0; i <= b.numMarks; i++)
+    auto& b         = broadcastRoom;
+    b.entities      = q_max(b.entities, msg->cursize);
+    const auto send = [&](BroadcastSlice part, bool seen)
     {
-        const int end = i < b.numMarks ? b.marks[i] : sv.datagram.cursize;
-        // its messages one by one while they are known; from one that is not, the rest to the boundary whole
-        for (int at = from; at < end;)
+        if (!seen)
+            s.culled += part.len;
+        else if (msg->cursize + part.len >= msg->maxsize)
+            b.unsent += part.len;
+        else
         {
-            int        len   = 0;
-            bool       seen  = true;
-            const bool known = knownMessage(at, end, len, seen);
-            if (!known)
-            {
-                len = end - at;
-            }
-            if (!seen)
-            {
-                s.culled += static_cast<za::U64>(len);
-            }
-            else if (msg->cursize + len > msg->maxsize - 1)
-            {
-                b.unsent += len; // (no room: as the whole broadcast's tail had none)
-            }
-            else
-            {
-                SZ_Write(msg, sv.datagram.data + at, len);
-                (known ? s.sent : s.unknown) += static_cast<za::U64>(len);
-            }
-            at += len;
+            SZ_Write(msg, sv.datagram.data + part.at, part.len);
+            (part.known ? s.sent : s.unknown) += part.len;
         }
-        from = q_max(from, end);
+        return true;
+    };
+    if (filtered.ready)
+    {
+        filtered.ready = false;
+        s.culled += filtered.culled;
+        for (int i = 0; i < filtered.count; i++)
+            send(filtered.slices[i], true);
     }
+    else
+        visitBroadcast(send);
 }
 
 // (B13c) vr_net_sendhz: a remote snapshot client's frames without a datagram keep his share of each frame's broadcast
@@ -3393,8 +3539,10 @@ void writeAvatars()
         // which every client draws him at -- not his client's: ropes4, a rider's moved by his rope since his move)
         mpavatar::writeHolds(&tmp, ent, v3(ent->v.origin));
         // (his holstered weapons as he drew them: B6b; a bot's, what it carries, placed by each client: syncfix)
+        const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
+        const float       wroteYaw  = wroteBody.valid ? wroteBody.yaw : 0.f;
         const VrDrawnHolsters botHolsters = bot ? botHolstered(ent) : noHolsters;
-        writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false);
+        writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false, wroteYaw);
         const int gearBits = mpavatar::gearByte(ent);
         MSG_WriteByte(&tmp, gearBits); // (the armour he wears: his pauldrons' colour; his slide, his force grab)
         // (his guns as the server has them, and his torch as he drew it: wpnsync)
@@ -3416,8 +3564,7 @@ void writeAvatars()
             gear.pouchCount2 = static_cast<za::U8>(
                 za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_count2, 0.f)), 0, 255));
         }
-        const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
-        writeDrawnGear(&tmp, gear, origin, wroteBody.valid ? wroteBody.yaw : 0.f, hands);
+        writeDrawnGear(&tmp, gear, origin, wroteYaw, hands);
         mpavatar::writeForceGrab(&tmp, ent, gearBits); // (mpsync: his force grab, the others draw its beams)
 
         if (static_cast<int>(avatarsSent.size()) < svs.maxclients)
@@ -4053,26 +4200,66 @@ void sendFired(edict_t* shooter, int hand)
     VR_BroadcastMessageEnd(); // a boundary
 }
 
-void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[3])
+extern "C" void VR_FlushTracers()
 {
-    // A shotgun's 14 pellets are 14 of these: a full datagram keeps its room for the rest.
-    if (sv.datagram.cursize > MAX_DATAGRAM - 64)
+    TracerBatch& tb = tracerBatch;
+    if (tb.count <= 0)
+    {
+        return;
+    }
+    const int n    = tb.count;
+    tb.count       = 0;
+    const int need = 5 + (n > 1 ? 1 : 0) + (n + 1) * 3 * coordBytes();
+    if (sv.datagram.cursize + need > MAX_DATAGRAM - 32)
     {
         return;
     }
     MSG_WriteByte(&sv.datagram, svc_quakevr);
-    MSG_WriteByte(&sv.datagram, QVR_SVC_TRACER);
-    MSG_WriteShort(&sv.datagram, NUM_FOR_EDICT(shooter));
-    MSG_WriteByte(&sv.datagram, hand == 0 || hand == 1 ? hand : 255); // (HAND_OFF, HAND_MAIN)
+    MSG_WriteByte(&sv.datagram, n > 1 ? QVR_SVC_TRACER_BATCH : QVR_SVC_TRACER);
+    MSG_WriteShort(&sv.datagram, tb.ent);
+    MSG_WriteByte(&sv.datagram, tb.hand);
     for (int i = 0; i < 3; i++)
     {
-        MSG_WriteCoord(&sv.datagram, from[i], sv.protocolflags);
+        MSG_WriteCoord(&sv.datagram, tb.from[i], sv.protocolflags);
     }
-    for (int i = 0; i < 3; i++)
+    if (n > 1)
     {
-        MSG_WriteCoord(&sv.datagram, to[i], sv.protocolflags);
+        MSG_WriteByte(&sv.datagram, n);
+    }
+    for (int k = 0; k < n; k++)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            MSG_WriteCoord(&sv.datagram, tb.to[k][i], sv.protocolflags);
+        }
     }
     VR_BroadcastMessageEnd(); // a boundary
+}
+
+void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[3])
+{
+    const int    ent  = NUM_FOR_EDICT(shooter);
+    const int    h    = hand == 0 || hand == 1 ? hand : 255; // (HAND_OFF, HAND_MAIN)
+    TracerBatch& tb   = tracerBatch;
+    const bool   same = tb.count > 0 && tb.count < 32 && tb.ent == ent && tb.hand == h && tb.from[0] == from[0] &&
+                        tb.from[1] == from[1] && tb.from[2] == from[2];
+    if (!same)
+    {
+        VR_FlushTracers();
+        tb.ent     = ent;
+        tb.hand    = h;
+        tb.from[0] = from[0];
+        tb.from[1] = from[1];
+        tb.from[2] = from[2];
+    }
+    tb.to[tb.count][0] = to[0];
+    tb.to[tb.count][1] = to[1];
+    tb.to[tb.count][2] = to[2];
+    tb.count++;
+    if (tb.count >= 32)
+    {
+        VR_FlushTracers();
+    }
 }
 
 void init()

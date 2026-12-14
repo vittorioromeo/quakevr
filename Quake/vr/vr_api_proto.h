@@ -141,6 +141,8 @@ extern "C"
     void VR_WriteHeldBroadcast(struct sizebuf_s* msg, struct client_s* client);
     int  VR_HeldBroadcastBytes(int slot);
     void VR_ClearHeldBroadcast(int slot); // (a new connection's, a new map's: vr_netsnap.cpp serverReset)
+    void VR_FlushTracers(void);
+    int  VR_PrepareBroadcast(const struct edict_s* clent);
     // (mpjitter) A remote client's datagram with a broadcast (one-shot events) starts with their span (QVR_SVC_EVENTS):
     // SV_SendClientDatagram reserves it first (its offset, -1 none) and sets it after the broadcast is written; a
     // client reads only that span of a datagram overtaken on the way (CL_ParseServerMessage: 1, msg_readcount at its

@@ -1527,7 +1527,8 @@ void serverEnd(sizebuf_t* msg)
 
     // Its budget (B12): the room left after what is written and the broadcast to come (its events before poses, as when
     // the poses came after it; at most half), and under his rate what his bucket holds after them.
-    const int broadcast = za::min(sv.datagram.cursize + VR_HeldBroadcastBytes(bl.slot), room / 2); // (B13c: and held)
+    const int culledNow = bl.client && bl.client->edict ? VR_PrepareBroadcast(bl.client->edict) : sv.datagram.cursize;
+    const int broadcast = za::min(culledNow + VR_HeldBroadcastBytes(bl.slot), room / 2); // (B13c: and held)
     int       budget    = room - broadcast;
     if (bl.rate > 0)
     {
@@ -1568,12 +1569,13 @@ void serverEnd(sizebuf_t* msg)
     bl.cosmetic.clear();
     bl.cosmetic.resize(n, 0);
     const int cosmeticBudget = static_cast<int>(vr_net_cosmetic_bytes.value);
+    const int ownEnt         = bl.client && bl.client->edict ? NUM_FOR_EDICT(bl.client->edict) : 0;
     for (za::SizeT i = 0; i < n; i++)
     {
         const int key  = bl.cur.records[i].key;
         bl.cosmetic[i] = cosmeticBudget > 0 && keyClass(key) == 1 && isCosmetic(key) ? 1 : 0;
         const int wi   = waitIndex(key);
-        bl.prio[i]     = keyClass(key) == 0 || keyClass(key) == 3
+        bl.prio[i]     = keyClass(key) == 0 || keyClass(key) == 3 || key == ownEnt
                              ? ZA_FLOAT_INFINITY
                              : weightOf(key, eye, fwd) * (1.f + (wi >= 0 ? s->waits[static_cast<za::SizeT>(wi)] : 0));
     }

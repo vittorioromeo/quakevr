@@ -43,7 +43,9 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    67 // (67: meleesmooth: an armed humanoid's pose message's hand places in sixty-fourths of a unit (QVR_SVC_ARMPOSE);
+    68 // (68: prediction and wire compaction: body-framed QVR_CLC_MOVES, compact
+       // QVR_SVC_ARMPOSE/RAGPOSE/AVATAR, batched QVR_SVC_TRACER_BATCH;
+       // 67: meleesmooth: an armed humanoid's pose message's hand places in sixty-fourths of a unit (QVR_SVC_ARMPOSE);
        // 66: revseat: vr_teleport_enabled a per-player preference (vr_prefs), vr_teleport_range and vr_drill_sound_old
        // the host's rules; 65: revmp: a geomod record's carved boxes in messages of their own, Msg::Boxes (a much
        // carved save's list was past a whole message: no late joiner got it); 64: carvebits: the islands a geomod

@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_netsnap.hpp"
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -36,6 +37,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -73,6 +75,23 @@ constexpr za::I32 quantMost    = 1 << 30;
                : (r <= -static_cast<float>(quantMost) ? -quantMost : static_cast<za::I32>(r));
 }
 
+// A box's axes before its centre. Derive presence from the same quantized axis at
+// both ends, including an axis so small that it rounds to zero. No extra flag.
+template <class V>
+constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
+{
+    for (int i = 1; i < 4; ++i)
+    {
+        v.abs(box[i], posScale);
+    }
+    v.rel(box[0], v.lastAxis() ? origin : glm::vec3{0.f}, posScale);
+}
+
+[[nodiscard]] constexpr glm::vec2 yawAxes(float yaw)
+{
+    return yaw == 0.f ? glm::vec2{1.f, 0.f} : glm::vec2{za::cos(glm::radians(yaw)), za::sin(glm::radians(yaw))};
+}
+
 // The move's fields in their order, each with its kind: one list for counting, quantizing and dequantizing. Its origin
 // first (the places from it follow).
 template <class V>
@@ -101,7 +120,7 @@ constexpr void visitMove(WireMove& m, V& v)
         v.real(h.velMag, velScale);
         v.abs(h.angVel, velScale);
         v.abs(h.throwFlick, velScale);
-        v.abs(h.throwPos, posScale);
+        v.rel(h.throwPos, o, posScale);
         v.real(h.throwAge, timeScale);
         v.rel(h.tracked, o, posScale);
         v.abs(h.ownVel, velScale);
@@ -126,15 +145,9 @@ constexpr void visitMove(WireMove& m, V& v)
         v.abs(r.loadPortAxis[h], unitScale);
         v.abs(r.loadPortFace[h], unitScale);
         v.abs(r.launchOfs[h], posScale);
-        for (glm::vec3& b : r.magBox[h])
-        {
-            v.abs(b, posScale); // (all zero: none, kept exactly: not from the origin)
-        }
+        visitBox(r.magBox[h], o, v);
     }
-    for (glm::vec3& p : r.ammoPouch)
-    {
-        v.abs(p, posScale);
-    }
+    visitBox(r.ammoPouch, o, v);
     v.integer(r.lampLit);
     v.rel(r.lampLens, o, posScale);
     v.abs(r.lampDir, unitScale);
@@ -174,18 +187,27 @@ constexpr void visitMove(WireMove& m, V& v)
     v.real(b.action.aimRel, 8.f);
     v.abs(b.action.normal, 127.f);
     v.real(b.action.ahead, 8.f);
-    VrDrawnHolsters& hs = r.holsters;
+    const glm::vec3  bodyTurn{0.f, b.valid ? b.yaw : 0.f, 0.f};
+    const glm::vec2  bodyAxes = yawAxes(bodyTurn.y);
+    VrDrawnHolsters& hs       = r.holsters;
     v.integer(hs.valid);
     v.integer(hs.weapons);
     v.integer(hs.mirrored);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        v.rel(hs.at[i], o, drawnScale);
+        glm::vec3 slotAt = hs.valid ? hs.at[i] : o;
+        v.framed(slotAt, o, bodyAxes, drawnScale);
+        v.store(hs.at[i], hs.valid ? slotAt : glm::vec3{0.f});
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
-        v.rel(hs.origin[i], o, drawnScale);
-        v.abs(hs.angles[i], angScale);
+        const bool hasWpn = hs.valid && (hs.weapons & (1 << i)) != 0;
+        glm::vec3  wAt    = hasWpn ? hs.origin[i] : o;
+        glm::vec3  wAng   = hasWpn ? hs.angles[i] : bodyTurn;
+        v.framed(wAt, o, bodyAxes, drawnScale);
+        v.turned(wAng, bodyTurn, gearAngScale);
+        v.store(hs.origin[i], hasWpn ? wAt : glm::vec3{0.f});
+        v.store(hs.angles[i], hasWpn ? wAng : glm::vec3{0.f});
     }
     VrDrawnGear& gear = r.gear; // (his worn gear as drawn: the others draw it, syncfix)
     v.integer(gear.shown);
@@ -195,7 +217,7 @@ constexpr void visitMove(WireMove& m, V& v)
     // turn), the rest from his body (its yaw): unchanged while he walks, turns or swings his arms, so the delta from
     // the acknowledged move stays empty (the move up grew by half under 10% loss sent from his origin).
     const VrDrawnHand& wristHand = r.drawn[gear.wrist ? 1 : 0];
-    const glm::vec3    bodyTurn{0.f, b.yaw, 0.f};
+    const glm::vec2    wristAxes = yawAxes(wristHand.handAngles.y);
     for (int i = 0; i < VrDrawnGear::count; i++)
     {
         v.integer(gear.model[i]);
@@ -210,7 +232,7 @@ constexpr void visitMove(WireMove& m, V& v)
         const bool shown = (gear.shown & (1 << i)) != 0;
         glm::vec3  at    = shown ? gear.origin[i] : from;
         glm::vec3  ang   = shown ? gear.angles[i] : turn;
-        v.framed(at, from, turn[1], gearScale);
+        v.framed(at, from, onWrist ? wristAxes : bodyAxes, gearScale);
         v.turned(ang, turn, gearAngScale);
         if (shown)
         {
@@ -240,7 +262,11 @@ struct Counter
     {
         n += 3;
     }
-    constexpr void framed(glm::vec3&, const glm::vec3&, float, float)
+    [[nodiscard]] constexpr bool lastAxis() const
+    {
+        return false;
+    }
+    constexpr void framed(glm::vec3&, const glm::vec3&, const glm::vec2&, float)
     {
         n += 3;
     }
@@ -296,10 +322,14 @@ struct Quantizer
             q.v[i++] = toQuant(x[k] - o[k], scale);
         }
     }
-    void framed(glm::vec3& x, const glm::vec3& o, float yaw, float scale)
+    [[nodiscard]] bool lastAxis() const
+    {
+        return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
+    }
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
     {
         const glm::vec3 d = x - o;
-        const float     c = za::cos(glm::radians(yaw)), s = za::sin(glm::radians(yaw));
+        const float     c = axes.x, s = axes.y;
         q.v[i++] = toQuant(d.x * c + d.y * s, scale);
         q.v[i++] = toQuant(d.y * c - d.x * s, scale);
         q.v[i++] = toQuant(d.z, scale);
@@ -353,10 +383,13 @@ struct Dequantizer
             x[k] = o[k] + static_cast<float>(q.v[i++]) / scale;
         }
     }
-    // (from `o` in the frame turned by `yaw` degrees: Quantizer::framed's inverse)
-    void framed(glm::vec3& x, const glm::vec3& o, float yaw, float scale)
+    [[nodiscard]] bool lastAxis() const
     {
-        const float c = za::cos(glm::radians(yaw)), s = za::sin(glm::radians(yaw));
+        return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
+    }
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
+    {
+        const float c = axes.x, s = axes.y;
         const float fx = static_cast<float>(q.v[i++]) / scale, fy = static_cast<float>(q.v[i++]) / scale;
         const float fz = static_cast<float>(q.v[i++]) / scale;
         x              = glm::vec3{o.x + fx * c - fy * s, o.y + fx * s + fy * c, o.z + fz};
@@ -462,8 +495,8 @@ SeatNetMove& seatNetMove()
 
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
 // at most a mask byte a group, their top bits and 5 bytes a value (varints); with the header, under moveScratchBytes.
-constexpr int moveBudget     = 1024 - 64; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
-constexpr int moveWholeBytes = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
+constexpr int moveBudget = DATAGRAM_MTU - 128; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
+constexpr int moveWholeBytes   = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
 constexpr int moveHeaderBytes  = 32;
 constexpr int moveScratchBytes = 8192; // (the newest and its repeats, each whole at most)
 static_assert(moveScratchBytes >= moveHeaderBytes + (repeats + 1) * moveWholeBytes, "writeMoves' scratch holds them");
@@ -664,7 +697,7 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     // Wi-Fi stall) the first is written whole, and a VR player's whole move with his repeats outgrew CL_SendMove's
     // 1024 B: "SZ_GetSpace: overflow", his game gone (a Quest's). Now the oldest repeats go first until it fits
     // moveBudget; the newest is always sent (QVR_MOVE_BUFFER holds a whole one).
-    const int          budget    = za::min(buf->maxsize - buf->cursize, moveBudget);
+    const int          budget    = za::min(buf->maxsize, moveBudget) - buf->cursize;
     const Quant* const baseQuant = haveBase ? &c.moves[base % ring] : &zeroQuant;
     sizebuf_t&         out       = moveScratch.buf;
     for (;; first++)
@@ -1236,8 +1269,64 @@ void selftest_f()
     const sizebuf_t savedMsg   = net_message;
     const int       savedCount = msg_readcount;
     const qboolean  savedBad   = msg_badread;
-    bool            same       = true;
-    int             idleBytes = 0, fullBytes = 0;
+    // The box's offset must be interpreted identically on both ends even if its final axis
+    // disappears at wire precision. Test both a real box and an absent one at a large origin.
+    VrMove& move           = t.m.vr;
+    move.hands[0].throwPos = move.origin + glm::vec3{3.f, -8.f, 18.f};
+    move.magBox[0][0]      = move.origin + glm::vec3{7.f, 1.f, 3.f};
+    move.magBox[0][3]      = glm::vec3{0.f, 0.f, 2.f};
+    move.ammoPouch[0]      = move.magBox[0][0];
+    move.ammoPouch[3]      = glm::vec3{0.f, 0.f, 0.001f};
+    move.body.valid        = true;
+    move.body.yaw          = 90.f;
+    VrDrawnHolsters& h     = move.holsters;
+    h.valid                = true;
+    h.weapons              = 1;
+    h.model[0]             = 3;
+    h.angles[0]            = glm::vec3{15.f, 96.f, -31.f};
+    h.origin[0]            = move.origin + glm::vec3{6.f, -2.f, -4.f};
+    for (glm::vec3& point : h.at)
+    {
+        point = h.origin[0];
+    }
+    quantize(t.m, t.q);
+    dequantize(t.q, t.back);
+    quantize(t.back, t.q2);
+    check(ZA_MEMCMP(t.q.v, t.q2.v, sizeof(t.q.v)) == 0 &&
+              glm::distance(move.hands[0].throwPos, t.back.vr.hands[0].throwPos) < 0.02f &&
+              glm::distance(move.magBox[0][0], t.back.vr.magBox[0][0]) < 0.02f &&
+              glm::distance(move.ammoPouch[0], t.back.vr.ammoPouch[0]) < 0.02f &&
+              t.back.vr.magBox[1][0] == glm::vec3{0.f} && glm::distance(h.origin[0], t.back.vr.holsters.origin[0]) < 0.12f &&
+              glm::distance(h.angles[0], t.back.vr.holsters.angles[0]) < 0.08f,
+          "relative throw, box, sub-quantum axis and rotated holster survive a move round trip");
+    // A quarter turn in place must leave the entire avatar holster payload unchanged.
+    sizebuf_t avatar{};
+    avatar.data    = t.data;
+    avatar.maxsize = sizeof(t.data);
+    writeDrawnHolsters(&avatar, h, move.origin, false, 90.f);
+    const int first = avatar.cursize;
+    h.origin[0]     = move.origin + glm::vec3{2.f, 6.f, -4.f};
+    h.angles[0].y += 90.f;
+    writeDrawnHolsters(&avatar, h, move.origin, false, 180.f);
+    check(avatar.cursize == 2 * first && ZA_MEMCMP(avatar.data, avatar.data + first, first) == 0,
+          "turning with the body leaves the avatar holster bytes unchanged");
+    VrDrawnGear& gear = move.gear;
+    gear.shown        = 1 << VrDrawnGear::gadget;
+    const glm::vec3 offset{2.f, 1.f, -3.f};
+    move.drawn[0].handAngles         = glm::vec3{52.f, 28.f, -42.f};
+    gear.origin[VrDrawnGear::gadget] = move.drawn[0].handOrigin + offset;
+    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn);
+    net_message = avatar;
+    MSG_BeginReading();
+    const auto h1       = readDrawnHolsters(move.origin, false, 90.f);
+    const auto h2       = readDrawnHolsters(move.origin, false, -180.f);
+    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn);
+    check(!msg_badread && msg_readcount == avatar.cursize && glm::distance(h1.origin[0], h.at[0]) < 0.01f &&
+              glm::distance(h2.origin[0], h.origin[0]) < 0.01f && za::fabs(h2.angles[0].y + 174.f) < 0.01f &&
+              glm::distance(gearBack.origin[VrDrawnGear::gadget], gear.origin[VrDrawnGear::gadget]) < 0.11f,
+          "avatar holsters across yaw wrap and tilted wrist gear decode in the transmitted frame");
+    bool same      = true;
+    int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)
     {
         fillMove(t.m, 0);
@@ -1280,6 +1369,19 @@ void selftest_f()
         sizes[k]  = buf.cursize;
         counts[k] = buf.cursize > 3 ? buf.data[3] : 0;
     }
+    // An earlier command may already occupy part of the packet. Its bytes count
+    // toward the same limit as the repeats so the voice tail stays available.
+    sizebuf_t prefixed{};
+    prefixed.data    = t.data;
+    prefixed.maxsize = sizeof(t.data);
+    const int prefix = za::max(0, moveBudget - fullBytes - 48);
+    prefixed.cursize = prefix;
+    fillMove(t.m, 108);
+    writeMoves(&prefixed, t.m, true);
+    check(prefixed.cursize > prefix + 3 && prefixed.data[prefix + 3] == 1 && prefixed.cursize <= moveBudget,
+          va("with %d bytes already written, the newest move fits and leaves %d bytes free",
+             prefix,
+             DATAGRAM_MTU - prefixed.cursize));
     seatNetMove().clientState = t.savedClient;
     check(counts[2] >= 1 && counts[2] < 3 && sizes[2] <= fullBytes + 48 && counts[3] == 3,
           va("no base: moves %d, %d, %d, %d in %d, %d, %d, %d bytes (the third's room %d: its repeats cut)",

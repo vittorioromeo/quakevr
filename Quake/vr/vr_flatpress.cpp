@@ -87,10 +87,15 @@ using namespace qvr::flatpress::detail;
 namespace
 {
 
+// A reach is refreshed in every datagram while active. Expire it on the server's clock
+// even if a burst of loss swallowed all the clears or the player changed controls.
+double remoteReachUntil{}; // seat-shared, like rs
+
 // The reach forgotten (its counts kept for vr_flatpress_report) and its hand given back.
 void forgetReach()
 {
-    rs = Reach{.reaches = rs.reaches, .presses = rs.presses, .pressHand = rs.pressHand, .why0 = rs.why0};
+    remoteReachUntil = 0.0;
+    rs               = Reach{.reaches = rs.reaches, .presses = rs.presses, .pressHand = rs.pressHand, .why0 = rs.why0};
     flathand::hold(flathand::User::Button, -1);
 }
 
@@ -556,12 +561,13 @@ void report_f()
 
 // (flatpressmp) Per client slot: the button the server's detection has this flatscreen player's hand reaching for (its
 // edict, 0 none) and how long it has been out of sight (the grace's clock, flathand3's as apply's for the host).
-// serverFrame reads and writes it, VR_WriteFlatPress sends it to him alone (every frame he plays flatscreen, 0 none
-// too, so a reach's end reaches him), serverReset clears it (a new connection).
+// serverFrame updates it. VR_WriteFlatPress sends active reaches, then a short burst of clears.
+// serverReset clears the slot for a new connection.
 struct ServerReach
 {
-    bool      flat{false}; // (his move carries the flatscreen bit: told the button every frame)
+    bool      flat{false}; // his move carries the flatscreen bit
     int       sent{0};
+    int       clearLeft{0}; // unreliable clears left to send after sr.sent returns to 0
     float     lostFor{0.f};
     glm::vec3 lo{0.f}, hi{0.f}; // the button's box, sent to him with the edict (VR_WriteFlatPress): a func_button is
                                 // a brush, never replicated to the client, so the message carries it
@@ -663,7 +669,8 @@ void apply(hands::State& s, const glm::vec3& aim)
             rs.lostFor = 0.f;
         }
     }
-    else if (vr_flat_press.value != 0.f && !sv.active && cls.signon == SIGNONS && !flatswim::swimming() && rs.remoteEnt > 0)
+    else if (vr_flat_press.value != 0.f && !sv.active && cls.signon == SIGNONS && !flatswim::swimming() &&
+             rs.remoteEnt > 0 && cl.mtime[0] <= remoteReachUntil)
     {
         // flatpressmp: a joining client's button is the server's detection (QVR_SVC_FLATPRESS, parseReach). A
         // func_button is a brush: the server never replicates it to the client (only edicts with a modelindex go
@@ -772,7 +779,8 @@ void parseReach()
     // replicates it to the client, so the message carries the box. His apply reads it from here (rs.remoteEnt,
     // rs.remoteLo/Hi) and poses the hand towards it as towards any button.
     MSG_ReadShort(); // (the player's edict: his own, the message written for him alone)
-    rs.remoteEnt = MSG_ReadShort();
+    rs.remoteEnt     = MSG_ReadShort();
+    remoteReachUntil = cl.mtime[0] + 0.5;
     // (the box, one float apiece in the order VR_WriteFlatPress wrote them, lo then hi: a constructor of three
     //  MSG_ReadFloat() calls would leave their order to the compiler)
     rs.remoteLo.x = MSG_ReadFloat();
@@ -798,7 +806,7 @@ void serverFrame()
     // (flatpressmp) Multiplayer only, and only where someone joins: the host's own reach is found in apply (its client
     // is this machine, the buttons read off its server VM); a joining client has no server VM to read the buttons on,
     // so the server finds his reach here and sends it to him alone (QVR_SVC_FLATPRESS, VR_WriteFlatPress). Unreliable,
-    // every frame: a lost one is found again next frame, and a reach's end (0) reaches him too.
+    // refreshed every frame until his reach ends. His client also times out a stale reach.
     if (!sv.active || svs.maxclients <= 1 || !(sv.protocolflags & PRFL_QUAKEVR))
     {
         return;
@@ -963,8 +971,8 @@ bool claims(int playerNum, int buttonNum)
 extern "C" void VR_WriteFlatPress(sizebuf_t* msg, client_t* client)
 {
     // (flatpressmp) QVR_SVC_FLATPRESS, the button this player's hand reaches for, to his own client alone (sv_main.c's
-    // SV_SendClientDatagram): unreliable, every frame he plays flatscreen (a lost one is found again next frame, and a
-    // reach's end -- 0 -- reaches him too). The host's own (loopback: his client is this machine, apply finds his
+    // SV_SendClientDatagram): unreliable while he reaches and for three clears afterwards.
+    // The host's own (loopback: his client is this machine, apply finds his
     // reach) and anyone the server tells nothing of: nothing sent.
     if (!sv.active || !(sv.protocolflags & PRFL_QUAKEVR) || !client)
     {
@@ -975,10 +983,22 @@ extern "C" void VR_WriteFlatPress(sizebuf_t* msg, client_t* client)
     {
         return;
     }
-    const ServerReach& sr = reachStates[slot];
+    ServerReach& sr = reachStates[slot];
+    if (sr.sent != 0)
+    {
+        sr.clearLeft = 3;
+    }
+    else if (sr.clearLeft <= 0)
+    {
+        return; // (idle: no button reached and clears already sent)
+    }
     if (msg->cursize + 30 > msg->maxsize)
     {
         return; // (no room this frame: the next one tells again)
+    }
+    if (sr.sent == 0)
+    {
+        sr.clearLeft--;
     }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_FLATPRESS);

@@ -25,6 +25,7 @@
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_seat.hpp" // (seat-shared arm poses: the seat posing, the seats compared by its test)
 #include "Zancle/Math/Remainder.hpp"
+#include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -1418,17 +1419,29 @@ bool drawnHead(int ent, glm::vec3& head)
 void parseArmPose()
 {
     ArmPoseMsg m;
-    const int  ent     = MSG_ReadShort();
-    m.prop             = MSG_ReadShort();
-    m.flags            = MSG_ReadByte();
-    m.wr               = static_cast<float>(MSG_ReadByte()) / 255.f;
-    const auto readDir = [](glm::vec3& v)
+    const int  wire      = MSG_ReadShort();
+    const int  ent       = wire < 0 ? -wire : wire;
+    m.prop               = MSG_ReadShort();
+    m.flags              = MSG_ReadByte();
+    m.wr                 = static_cast<float>(MSG_ReadByte()) / 255.f;
+    const auto readFrame = [wire](glm::vec3& fw, glm::vec3& up)
     {
-        for (int i = 0; i < 3; i++)
+        if (wire < 0)
         {
-            v[i] = static_cast<float>(MSG_ReadShort()) / 32000.f;
+            const glm::mat3 axes = glm::mat3_cast(netquat::unpack(static_cast<za::U32>(MSG_ReadLong())));
+            fw                   = axes[0];
+            up                   = axes[2];
+            return;
         }
-        v = glm::length(v) > 1e-4f ? glm::normalize(v) : glm::vec3{1.f, 0.f, 0.f};
+        // Single player and the game-code fallback (vr_agposesend 0).
+        for (glm::vec3* v : {&fw, &up})
+        {
+            for (int i = 0; i < 3; ++i)
+            {
+                (*v)[i] = static_cast<float>(MSG_ReadShort()) / 32000.f;
+            }
+            *v = glm::length(*v) > 1e-4f ? glm::normalize(*v) : glm::vec3{1.f, 0.f, 0.f};
+        }
     };
     // (meleesmooth: the hands' places in sixty-fourths of a unit: a coordinate's eighths were a step the hand took
     // every frame, 0.09 units of change of step at 72 Hz)
@@ -1440,18 +1453,15 @@ void parseArmPose()
         }
     };
     readFine(m.v);
-    readDir(m.fwB);
-    readDir(m.upB);
-    readDir(m.fwG);
-    readDir(m.upG);
+    readFrame(m.fwB, m.upB);
+    readFrame(m.fwG, m.upG);
     m.wo = static_cast<float>(MSG_ReadByte()) / 255.f;
     m.wl = static_cast<float>(MSG_ReadByte()) / 255.f;
     readFine(m.vl);
     if (m.flags & apLeftWeapon)
     {
         m.propL = MSG_ReadShort();
-        readDir(m.fwL);
-        readDir(m.upL);
+        readFrame(m.fwL, m.upL);
     }
     if (m.flags & apBody)
     {
@@ -1512,6 +1522,12 @@ void parseArmPose()
             m.gripNth = static_cast<unsigned char>(
                 MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
+    }
+    // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
+    // their bytes on a late datagram but never let them replace a newer pose.
+    if (msg_badread || cl_stalemessage || ent <= 0 || ent >= cl_max_edicts)
+    {
+        return;
     }
     m.t        = cl.mtime[0];
     ArmPose* s = armPoseOf(ent, true);

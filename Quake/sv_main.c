@@ -1637,6 +1637,7 @@ void SV_SendClientMessages (void)
 {
 	int			i;
 
+	VR_FlushTracers (); // QVR: finish the frame before any client reserves its event span
 // update frags, names, etc
 	SV_UpdateToReliableMessages ();
 

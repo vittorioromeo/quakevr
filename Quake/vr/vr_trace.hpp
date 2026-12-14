@@ -45,7 +45,9 @@ namespace qvr::worldtrace
 // from `start` towards `end` (`type` as move's, the local player passed), on through the teleporters it crosses, with
 // vr_portals_walk on. `seen`: where it stops as seen from `start`, on the line at the share of its length it went (past
 // a gate: where the view through the gate shows what it hit; what flatscreen's guns aim at); `at`: where that is in the
-// world (the far room's). Neither crossing a gate: both endPos, as move gives. Nothing when not hosting.
+// world (the far room's). Neither crossing a gate: both endPos, as move gives. On a remote client (not hosting), traces
+// against its map, moving brushes and other players' drawn shapes without crossing gates. The gate links and
+// other entities' solidity are server-only. Nothing without a map or during demo playback.
 struct ShotStop
 {
     glm::vec3 seen{0.f};

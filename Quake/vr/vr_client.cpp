@@ -1681,7 +1681,8 @@ extern "C" int VR_ParseServerMessage(int cmd)
             weaponfx::parseFired();
             break;
         case QVR_SVC_TRACER:
-            weaponfx::parseTracer();
+        case QVR_SVC_TRACER_BATCH:
+            weaponfx::parseTracer(subcmd == QVR_SVC_TRACER_BATCH);
             break;
         case QVR_SVC_RULES:
             serverrules::clientParse();

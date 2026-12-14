@@ -2,6 +2,7 @@
 
 #include "vr_netragdoll.hpp"
 #include "q_types.h"
+#include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -53,71 +54,31 @@ namespace qvr::netrag
 namespace
 {
 
-constexpr float posScale  = 8.f;         // the parts' places: eighths of a unit
-constexpr float quatMost  = 0.70710678f; // the smallest three's range (the largest left out)
-constexpr float quatSteps = 16383.f;     // ... in 15 bits each
-constexpr int   ringLen   = 40;          // poses kept per ragdoll on the client: 0.55 s at 72 Hz, past the
-                                         // interpolation clock's furthest lag (netsnap::interpReach). (mpopen: 24, a
-                                         // third of a second, covered the longest delay but not a hitch's catch-up:
-                                         // the clock before the oldest pose drew the parts held there, 3-4 ticks
-                                         // ahead, mp_ragsync's parts p95 9.3 units in 1 run of 5)
+constexpr float posScale = 8.f; // the parts' places: eighths of a unit
+constexpr int   ringLen  = 40;  // poses kept per ragdoll on the client: 0.55 s at 72 Hz, past the
+                                // interpolation clock's furthest lag (netsnap::interpReach). (mpopen: 24, a
+                                // third of a second, covered the longest delay but not a hitch's catch-up:
+                                // the clock before the oldest pose drew the parts held there, 3-4 ticks
+                                // ahead, mp_ragsync's parts p95 9.3 units in 1 run of 5)
 static_assert(ringLen / 72.0 >= netsnap::interpReach, "the ragdolls' pose ring must outlast the clock's lag");
-constexpr int recordMost = 18 + 18 + 24 + 12 * ragdoll::maxBones; // QVR_SVC_RAGPOSE's bytes at most (24: his hands)
-
-// ---- The message ---------------------------------------------------------------------------------------------------
+static_assert(ragdoll::maxBones <= 24); // three mask bytes at most
+constexpr int maskBytes(int bones)
+{
+    return (bones + 7) / 8;
+}
+// Header (10), optional cut and scale (8), root (16), child mask and at most ten bytes per
+// child, then at most two hands in absolute coordinates.
+constexpr int   recordMost     = 34 + maskBytes(ragdoll::maxBones) + 10 * (ragdoll::maxBones - 1) + 24;
+constexpr float childByteScale = 3.f;
 
 void writeQuat(sizebuf_t* m, const glm::quat& q)
 {
-    const float c[4]{q.w, q.x, q.y, q.z};
-    int         big = 0;
-    for (int i = 1; i < 4; i++)
-    {
-        big = za::fabs(c[i]) > za::fabs(c[big]) ? i : big;
-    }
-    const float sign = c[big] < 0.f ? -1.f : 1.f;
-    za::U64     bits = static_cast<za::U64>(big);
-    int         k    = 0;
-    for (int i = 0; i < 4; i++)
-    {
-        if (i == big)
-        {
-            continue;
-        }
-        const long v = za::clamp(za::lround(c[i] * sign / quatMost * quatSteps), -16383l, 16383l);
-        bits |= (static_cast<za::U64>(v) & 0x7fffu) << (2 + 15 * k);
-        k++;
-    }
-    for (int b = 0; b < 6; b++)
-    {
-        MSG_WriteByte(m, static_cast<int>((bits >> (8 * b)) & 255u));
-    }
+    MSG_WriteLong(m, static_cast<int>(netquat::pack(q)));
 }
 
 [[nodiscard]] glm::quat readQuat()
 {
-    za::U64 bits = 0;
-    for (int b = 0; b < 6; b++)
-    {
-        bits |= static_cast<za::U64>(MSG_ReadByte() & 255) << (8 * b);
-    }
-    const int big = static_cast<int>(bits & 3u);
-    float     c[4]{};
-    float     sum = 0.f;
-    int       k   = 0;
-    for (int i = 0; i < 4; i++)
-    {
-        if (i == big)
-        {
-            continue;
-        }
-        int raw = static_cast<int>((bits >> (2 + 15 * k)) & 0x7fffu);
-        raw     = (raw & 0x4000) ? raw - 0x8000 : raw;
-        c[i]    = static_cast<float>(raw) / quatSteps * quatMost;
-        sum += c[i] * c[i];
-        k++;
-    }
-    c[big] = za::sqrt(sum < 1.f ? 1.f - sum : 0.f);
-    return glm::normalize(glm::quat{c[0], c[1], c[2], c[3]});
+    return netquat::unpack(static_cast<za::U32>(MSG_ReadLong()));
 }
 
 // ---- Server --------------------------------------------------------------------------------------------------------
@@ -448,7 +409,7 @@ void selftest_f()
         const float d              = glm::degrees(2.f * za::acos(za::clamp(za::fabs(glm::dot(q, r)), 0.f, 1.f)));
         worst                      = d > worst ? d : worst;
     }
-    check("200 turns read back within 0.02 degrees", worst < 0.02f, worst);
+    check("200 turns read back within 0.25 degrees", worst < 0.25f, worst);
     tally.verdict("netrag selftest");
 }
 
@@ -477,13 +438,21 @@ bool serverWrite(int num, sizebuf_t* m)
             hand[h] = progs::fieldVec(EDICT_NUM(player), progs::handFields(h).pos);
         }
     }
+    const bool hasCut   = p.cut != 0u;
+    const bool hasScale = p.scale != 1.f;
     MSG_WriteByte(m, protocol::svc_quakevr);
     MSG_WriteByte(m, protocol::QVR_SVC_RAGPOSE);
     MSG_WriteShort(m, num);
     MSG_WriteByte(m, p.bodies | (p.rig->authored ? 128 : 0));
-    MSG_WriteLong(m, static_cast<int>(p.cut));
-    MSG_WriteByte(m, (p.bleeds ? 1 : 0) | heldBy << 1);
-    MSG_WriteFloat(m, p.scale);
+    MSG_WriteByte(m, (p.bleeds ? 1 : 0) | (heldBy << 1) | (hasCut ? 8 : 0) | (hasScale ? 16 : 0));
+    if (hasCut)
+    {
+        MSG_WriteLong(m, static_cast<int>(p.cut));
+    }
+    if (hasScale)
+    {
+        MSG_WriteFloat(m, p.scale);
+    }
     MSG_WriteLong(m, static_cast<int>(za::llround(p.time * 1000.0))); // (ms: a float's would lose them in hours)
     const glm::vec3 root = p.pos[0];
     for (int k = 0; k < 3; k++)
@@ -491,11 +460,37 @@ bool serverWrite(int num, sizebuf_t* m)
         MSG_WriteLong(m, static_cast<int>(za::lround(root[k] * posScale)));
     }
     writeQuat(m, p.rot[0]);
+    za::U32 farMask = 0;
     for (int b = 1; b < p.bodies; b++)
     {
-        for (int k = 0; k < 3; k++)
+        const glm::vec3 d     = p.pos[b] - root;
+        constexpr float limit = 127.f / childByteScale;
+        if (za::fabs(d.x) > limit || za::fabs(d.y) > limit || za::fabs(d.z) > limit)
         {
-            MSG_WriteShort(m, static_cast<int>(za::clamp(za::lround((p.pos[b][k] - root[k]) * posScale), -32767l, 32767l)));
+            farMask |= 1u << b;
+        }
+    }
+    for (int i = 0; i < maskBytes(p.bodies); ++i)
+    {
+        MSG_WriteByte(m, static_cast<int>((farMask >> (i * 8)) & 255u));
+    }
+    for (int b = 1; b < p.bodies; b++)
+    {
+        if (farMask & (1u << b))
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                MSG_WriteShort(m,
+                               static_cast<int>(za::clamp(za::lround((p.pos[b][k] - root[k]) * posScale), -32767l, 32767l)));
+            }
+        }
+        else
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                MSG_WriteChar(m,
+                              static_cast<int>(za::clamp(za::lround((p.pos[b][k] - root[k]) * childByteScale), -127l, 127l)));
+            }
         }
         writeQuat(m, p.rot[b]);
     }
@@ -533,11 +528,11 @@ void clientParse()
     const int nb        = MSG_ReadByte();
     in.bodies           = nb & 63;
     const bool authored = (nb & 128) != 0;
-    in.cut              = static_cast<za::U32>(MSG_ReadLong());
-    const int flags     = MSG_ReadByte();
+    const int  flags    = MSG_ReadByte();
     in.bleeds           = (flags & 1) != 0;
     in.heldBy           = (flags >> 1) & 3;
-    in.scale            = MSG_ReadFloat();
+    in.cut              = (flags & 8) ? static_cast<za::U32>(MSG_ReadLong()) : 0u;
+    in.scale            = (flags & 16) ? MSG_ReadFloat() : 1.f;
     in.time             = static_cast<double>(MSG_ReadLong()) / 1000.0;
     if (in.bodies <= 0 || in.bodies > ragdoll::maxBones)
     {
@@ -549,14 +544,29 @@ void clientParse()
     {
         root[k] = static_cast<float>(MSG_ReadLong()) / posScale;
     }
-    in.pos[0] = root;
-    in.rot[0] = readQuat();
+    in.pos[0]       = root;
+    in.rot[0]       = readQuat();
+    za::U32 farMask = 0;
+    for (int i = 0; i < maskBytes(in.bodies); ++i)
+    {
+        farMask |= static_cast<za::U32>(MSG_ReadByte() & 255) << (i * 8);
+    }
     for (int b = 1; b < in.bodies; b++)
     {
         glm::vec3 d;
-        for (int k = 0; k < 3; k++)
+        if (farMask & (1u << b))
         {
-            d[k] = static_cast<float>(MSG_ReadShort()) / posScale;
+            for (int k = 0; k < 3; k++)
+            {
+                d[k] = static_cast<float>(MSG_ReadShort()) / posScale;
+            }
+        }
+        else
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                d[k] = static_cast<float>(MSG_ReadChar()) / childByteScale;
+            }
         }
         in.pos[static_cast<za::SizeT>(b)] = root + d;
         in.rot[static_cast<za::SizeT>(b)] = readQuat();
