@@ -57,6 +57,7 @@
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_foegrab.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "cvars/vr_cvars_worn.hpp"
 #include "tunables/vr_tunables_foegrab.hpp"
 #include "tunables/vr_tunables_misc_l.hpp"
@@ -1341,6 +1342,17 @@ bool limbJoin(edict_t* player, Holder& hd, int h)
     if (m->free || m->v.health <= 0.f || box3d::ragdollHeld(player, h) == 1)
     {
         return false;
+    }
+    // A second grip normally joins the body immediately, before the game's hand touch.
+    // Leave the weapon and its holding arm to the same tug as on a downed enemy.
+    if (fields().vr_ag_prop >= 0 && fieldInt(m, fields().vr_ag_prop))
+    {
+        const glm::vec3 at   = fieldVec(player, h == 0 ? fields().offhandpos : fields().handpos);
+        const int       part = box3d::ragdollBone(hd.carried, at, za::max(vr_ragdoll_grab_reach.value, 0.f));
+        if (physics::armedWeaponOver(m, player, h, part))
+        {
+            return false;
+        }
     }
     const float share = za::clamp(vr_foegrab_raggrab_hold.value, 0.f, 10.f) / limbGroupOf(m).weight;
     const float hertz = za::clamp(vr_foegrab_raggrab_hertz.value, 0.5f, 30.f);

@@ -1,0 +1,7 @@
+title Rottweiler limb grabs
+map vrtesthall
+start -300 0 25 0
+god
+notarget
+spawn monster_dog 42 0 0 180
+hint Take the dog by a front or back leg, the chest or the head. Lift it in one hand and let go to watch it get up.
