@@ -23,6 +23,7 @@
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_flatlighter.h"
 
 namespace
 {
@@ -1007,6 +1008,12 @@ void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 		ternary_77506 = E (xPlayer)->vr_hold_kind_main;
 	}
 	k = ternary_77506;
+	// The lighter changes hands at contact, before this move's swap impulse.
+	// Keep the incoming hand's carried entity until VR_FlatSwapHands moves
+	// it across, then derive this hand's new reservation there.
+	if (lamp && !foe && (xHand == G->cVR_OffHand ? xPlayer->offhand_held : xPlayer->mainhand_held) &&
+	    qc::flatLighterIn (xPlayer, xHand))
+		return;
 	// if(foe && lamp)
 	if (foe && lamp)
 	{

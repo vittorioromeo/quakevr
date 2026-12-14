@@ -45,6 +45,7 @@
 #include "vr_hands.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_lighter.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
 #include "vr_main.hpp"
@@ -202,8 +203,9 @@ int listGrenades(Choice* out, int max, int gren)
 
 int listHolsters(int hand, Choice* out, int max)
 {
-    const flatholster::HolsterSlot held     = flatholster::handSlot(hand);
-    const bool                     handFull = held.name[0] != 0;
+    const flatholster::HolsterSlot held   = flatholster::handSlot(hand);
+    const bool                     light  = flatplay::active() && lighter::held(hand);
+    const bool                     weapon = held.name[0] != 0 && !held.carried && !light;
     // (grenhold: a hand grenade in the hand isn't a carried prop: EMPTY HAND puts it back in the pouch, a holster's weapon
     // comes into the hand after it, BACK POUCH swaps its kind; armed, lit all the same: the server's refusal says why.)
     const int gren = flatholster::handGrenade(hand);
@@ -214,8 +216,14 @@ int listHolsters(int hand, Choice* out, int max)
         c         = Choice{};
         c.key     = -1;
         copyText(c.title, sizeof(c.title), "EMPTY HAND");
-        copyText(c.name, sizeof(c.name), handFull ? "put away" : gren == 3 ? "armed!" : gren ? "put back" : "");
-        c.usable = handFull || gren != 0;
+        copyText(c.name,
+                 sizeof(c.name),
+                 light       ? "stow lighter"
+                 : weapon    ? "put away"
+                 : gren == 3 ? "armed!"
+                 : gren      ? "put back"
+                             : "");
+        c.usable = light || weapon || gren != 0;
         c.icon   = hand == HAND_MAIN ? gadget::MenuIcon::HandRight : gadget::MenuIcon::HandLeft;
     }
     for (const int i : holsterOrder)
@@ -241,11 +249,7 @@ int listHolsters(int hand, Choice* out, int max)
             c.usable = drop   ? flatholster::canDrop(hand)
                        : flip ? flatholster::canFlip(hand)
                               : flatholster::canUnload(hand);
-            copyText(c.name,
-                     sizeof(c.name),
-                     handFull           ? held.name
-                     : drop && c.usable ? (gren ? "grenade" : "carried")
-                                        : "");
+            copyText(c.name, sizeof(c.name), weapon || (drop && c.usable) ? held.name : "");
             c.icon = drop ? gadget::MenuIcon::Drop : flip ? gadget::MenuIcon::FlipGrip : gadget::MenuIcon::Unload;
             continue;
         }
@@ -259,7 +263,7 @@ int listHolsters(int hand, Choice* out, int max)
         c.reserve  = s.reserve;
         c.attach   = s.attach;
         // An empty holster takes the hand's weapon; a full one gives its own.
-        c.usable = s.name[0] != 0 || handFull;
+        c.usable = s.name[0] != 0 || weapon;
     }
     return n;
 }
@@ -268,6 +272,18 @@ void pickHolster(int hand, const Choice& c)
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS)
     {
+        return;
+    }
+    if (flatplay::active() && lighter::held(hand))
+    {
+        if (c.key == -1 || c.key == keyDrop)
+        {
+            lighter::flatStow();
+        }
+        else if (c.key >= 0 || c.key == keyGrenade || c.key == keyMultiGrenade)
+        {
+            lighter::flatStowThenWheel(hand, c.key);
+        }
         return;
     }
     qvr::client::forwardCommand(va("vr_wheel_pick %d %d", hand, c.key)); // (mpoverflow: held while full)

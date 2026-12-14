@@ -47,6 +47,7 @@
 #include "vr_seat.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
@@ -483,6 +484,10 @@ void probe()
 
 bool press()
 {
+    if (sw().running || lighter::flatChanging())
+    {
+        return true; // Already moving. Don't transfer a hand still reaching for the belt.
+    }
     sw().presses++;
     wt    = Watch{};
     wt.on = true;
@@ -490,27 +495,30 @@ bool press()
     wt.tail              = watchTail;
     wt.widWas[HAND_OFF]  = widIn(HAND_OFF);
     wt.widWas[HAND_MAIN] = widIn(HAND_MAIN);
-    if (vr_flat_swap_anim.value == 0.f)
-    {
-        return false;
-    }
-    if (sw().running)
-    {
-        return true; // (a press while one runs: no second swap, which would swap them back halfway)
-    }
-    const int wo = widIn(HAND_OFF);
-    const int wm = widIn(HAND_MAIN);
-    const int co = carryIn(HAND_OFF);
-    const int cm = carryIn(HAND_MAIN);
+    const int wo         = widIn(HAND_OFF);
+    const int wm         = widIn(HAND_MAIN);
+    const int co         = carryIn(HAND_OFF);
+    const int cm         = carryIn(HAND_MAIN);
     // What a hand carries changes hands too (his words 2026-11-11: "The swap hands key should also seamlessly work when
     // a prop is being held, or any combination of props/weapons"; QC VR_FlatSwapHands), drawn the way two weapons are:
     // the hands meet, swap and go back. One thing held in both hands (a big prop, two limbs of one body) has nothing to
     // change: the game swaps nothing, and nothing is drawn. (vr_flat_swap_things retired 2026-12-08: carried things
     // always change hands.)
-    const bool nothing  = wo == WID_FIST && wm == WID_FIST && co == 0 && cm == 0;
+    const bool light    = lighter::heldHand() >= 0;
+    const bool reload   = flatreload::busy(HAND_OFF) || flatreload::busy(HAND_MAIN);
+    const bool nothing  = wo == WID_FIST && wm == WID_FIST && co == 0 && cm == 0 && !light;
     const bool carrying = co != 0 && co == cm;
-    const bool grenade  = flatgrenade::busy(HAND_OFF) || flatgrenade::busy(HAND_MAIN);
-    if (nothing || carrying || grenade || flatreload::busy(HAND_OFF) || flatreload::busy(HAND_MAIN))
+    const bool grenade = light ? flatgrenade::swapBlocked() : flatgrenade::busy(HAND_OFF) || flatgrenade::busy(HAND_MAIN);
+    if (light && (grenade || reload))
+    {
+        return true;
+    }
+    if (vr_flat_swap_anim.value == 0.f)
+    {
+        lighter::flatSwap();
+        return false;
+    }
+    if (nothing || carrying || grenade || reload)
     {
         Cvar_SetValueQuick(&vr_flat_swap_seen, 0.f);
         if (vr_flat_swap_debug.value)
@@ -538,8 +546,8 @@ bool press()
     // (twohand::helping), and every gun of the second kind went the hands' meeting way: vr_flat_swap_2h_all 0.
     const int  lone      = flatplay::loneWeaponHand();
     const bool freeEmpty = lone >= 0 && !flatplay::holdsThing(1 - lone);
-    sw().twoHand         = lone >= 0 && (vr_flat_swap_2h_all.value != 0.f ? freeEmpty : twohand::helping(1 - lone));
-    sw().holder          = lone >= 0 ? lone : HAND_MAIN;
+    sw().twoHand = lone >= 0 && !light && (vr_flat_swap_2h_all.value != 0.f ? freeEmpty : twohand::helping(1 - lone));
+    sw().holder  = lone >= 0 ? lone : HAND_MAIN;
     Cvar_SetValueQuick(&vr_flat_swap_seen, sw().twoHand ? 2.f : 1.f);
     if (vr_flat_swap_debug.value)
     {
@@ -559,6 +567,7 @@ void frame(bool on)
     {
         if (sw().running && !sw().sent)
         {
+            lighter::flatSwap();
             Cbuf_InsertText("impulse 48\n"); // (the mode ended on the way: the press still swaps)
         }
         reset();
@@ -574,6 +583,7 @@ void frame(bool on)
         sw().sent   = true;
         sw().sentAt = now;
         sw().swaps++;
+        lighter::flatSwap();
         Cbuf_InsertText("impulse 48\n"); // (InsertText: now, not after what is queued; QC VR_FlatSwapHands)
         if (vr_flat_swap_debug.value)
         {

@@ -832,6 +832,22 @@ bool busy(int h)
             gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
 }
 
+bool swapBlocked()
+{
+    // Match VR_FlatGrenade_SwapBusy. A stationary grenade or H-grabbed prop
+    // occupies its hand but can switch hands with the lighter.
+    for (const int h : {HAND_OFF, HAND_MAIN})
+    {
+        const int phase = gs().ph[h];
+        if (phase == phaseFetch || phase == phaseWind || phase == phaseThrown || throwsWith(h) ||
+            (busy(h) && !gs().grabHeld[h] && phase != phaseHeld && phase != phaseArmed))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool letsGo(int holding, int helping)
 {
     return busy(holding) || busy(helping);

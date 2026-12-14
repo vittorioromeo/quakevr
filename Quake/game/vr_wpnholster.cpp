@@ -18,6 +18,7 @@
 #include "gview/vr_wpnholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_flatlighter.h"
 #include "vr_mpwpnhands.h"
 #include "console.h"
 
@@ -3306,6 +3307,10 @@ float VR_FlatSwap_Passable (Ent ent, float xHand)
 		ternary = E (ent)->vr_hold_kind_main;
 	}
 	k = ternary;
+	// VR_HOLD_FLASHLIGHT is also used for the lighter, which the flat client
+	// transfers at contact. Other busy equipment stays non-passable.
+	if (k == G->AID_PLASMA_ && qc::flatLighterIn (ent, xHand))
+		return G->TRUE_;
 	// return k == VR_HOLD_NONE || k == VR_HOLD_PROP || k == VR_HOLD_TORCH || k == VR_HOLD_GRENADE || k == VR_HOLD_RAGDOLL ||
 	t0 = (k == G->cVR_OffHand) || (k == G->TRUE_);
 	t0 = t0 || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -3489,6 +3494,11 @@ void VR_FlatSwapHands (Ent ent)
 	// if(tm != world || to != world)
 	if ((tm != G->world.ofs ()) || (to != G->world.ofs ()))
 	{
+		// Reserve the hand just vacated by a carried item (VR_Hand_DeriveHand).
+		if (tm != G->world.ofs () && qc::flatLighterIn (ent, G->TRUE_))
+			qc::VR_Hand_DeriveHand (ent, G->TRUE_);
+		if (to != G->world.ofs () && qc::flatLighterIn (ent, G->cVR_OffHand))
+			qc::VR_Hand_DeriveHand (ent, G->cVR_OffHand);
 		// VR_FlatGrenade_HandsSwapped(ent); // (a held quick grenade's state goes with it: flatmenu4)
 		qc::VR_FlatGrenade_HandsSwapped (ent);
 		// VR_Carry_Held(ent, cVR_MainHand).classname, to.classname, VR_Carry_Held(ent, cVR_OffHand).classname));
