@@ -524,6 +524,16 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
 void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
 {
     const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
+    // A cached player bound still enumerates players. Track direct local
+    // assignments to maxclients (also svs.maxclients in mixed host code)
+    // just within their block. Deliberately avoid arbitrary data flow.
+    struct Bound
+    {
+        za::StringView name;
+        int            scope;
+    };
+    za::Vector<Bound> bounds;
+    int               scope = 0;
     for (za::SizeT i = 0; i < toks.size(); ++i)
     {
         const auto t            = at(i);
@@ -535,6 +545,29 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
         if ((t == "seat" && at(i + 1) == "::" && at(i + 2) == "current") ||
             (t == "Dispatch" && at(i + 1) == "::" && at(i + 2) == "view"))
             ++result.accesses[fmt("{}::{}", t, at(i + 2))];
+        if (t == "{")
+            ++scope;
+        if (t == "}")
+        {
+            --scope;
+            while (!bounds.empty() && bounds.back().scope > scope)
+                bounds.popBack();
+        }
+        if (scope > 0 && !memberAccess && isIdent(t) && at(i + 1) == "=" && at(i + 2) != "=")
+        {
+            const bool limit = (at(i + 3) == "." || at(i + 3) == "->") && at(i + 4) == "maxclients" && at(i + 5) == ";";
+            // Reassignment in the same scope replaces the previous bound.
+            bool replaced = false;
+            for (auto& b : bounds)
+                if (b.name == t && b.scope == scope)
+                {
+                    if (!limit)
+                        b.name = {};
+                    replaced = true;
+                }
+            if (limit && !replaced)
+                bounds.pushBack(Bound{t, scope});
+        }
         if ((t != "for" && t != "while") || at(i + 1) != "(")
             continue;
         int       depth   = 1;
@@ -544,6 +577,9 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
         {
             const auto part = at(j);
             depth += (part == "(") - (part == ")");
+            if (j > 0 && at(j - 1) != "." && at(j - 1) != "->")
+                for (const auto& b : bounds)
+                    players |= b.name == part;
             players |= part == "cl_visedicts" || part == "cl_numvisedicts" ||
                        (part == "maxclients" && j >= 2 && (at(j - 1) == "." || at(j - 1) == "->") &&
                         at(j - 2) != "svs" && at(j - 2) != "sv") ||
