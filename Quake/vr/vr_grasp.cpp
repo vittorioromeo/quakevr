@@ -929,7 +929,7 @@ void            alongValues(const handrig::Pose& pose,
                             const FingerStop (&thumbs)[thumbTurnCount],
                             float (&out)[thumbTurnCount])
 {
-    for (int i = 0; i < thumbTurnCount; i++)
+    for (int i = 0; i < palmTurns; i++)
     {
         handrig::Pose turned = pose;
         turned.metacarpal    = thumbQuat(thumbTurns[i]);

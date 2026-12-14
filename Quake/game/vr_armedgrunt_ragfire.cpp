@@ -396,7 +396,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	const bool offCone = ang > qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
 	// A rare flinch in a player's hands. The drawn barrel determines its direction.
 	// Keep normal cooldown, reload, muzzle, obstruction and own-body checks.
-	const bool panic = holder && offCone && qvr::box3d::ragdollPanicDue (num) && qc::VR_AG_Class (p->weapon) != 3.f;
+	const bool panic = holder && offCone && qc::VR_AG_Class (p->weapon) != 3.f && qvr::box3d::ragdollPanicDue (num);
 	if (offCone && !panic)
 	{
 		// if(cvar_hget(cvarh_vr_agrunt_debug) >= 2)

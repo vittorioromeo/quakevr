@@ -217,6 +217,10 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
         h = flatHeight;
     }
     h = za::max(h, minH);
+    if (const float cur = burnmap::cutAt(p); cur >= 0.f && cur <= h)
+    {
+        return false;
+    }
     if (!grass::cutReachesTurf(p, floorZ) || !burnmap::cut(glm::vec2{p}, h))
     {
         return false;

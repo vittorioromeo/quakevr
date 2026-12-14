@@ -1636,6 +1636,8 @@ glm::vec3 handPress(int hand)
 
 glm::vec3 takePropPush(int hand, const entity_t& prop)
 {
+    if (hand != 0 && hand != 1)
+        return glm::vec3{0.f};
     auto& rh = rigHands()[hand];
     if (rh.propAgainst != &prop)
         return glm::vec3{0.f};

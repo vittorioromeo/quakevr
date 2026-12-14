@@ -825,7 +825,7 @@ void brush(int player, int hand, const glm::vec3& at, float speed, double now, f
     }
 }
 
-void frame(const hands::State&)
+void frame()
 {
     testFrame();
     if (!on())

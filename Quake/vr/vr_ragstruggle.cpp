@@ -1093,7 +1093,10 @@ za::U32 struggleSlack(const ragdoll::Rig& rig, int count, za::U32 held, za::U32&
 void holderLook(State& s, const Parts& p, const Context& c)
 {
     if (!c.struggle || !c.struggle->react || !p.rig)
+    {
+        s.struggle.lookWeight = 0.f;
         return;
+    }
     const auto& in   = *c.struggle;
     const int   head = headPart(p);
     for (int h = 0; h < in.holds; ++h)

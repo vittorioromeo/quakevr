@@ -297,7 +297,8 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     const grip::Place current{inv * (geom::vec(ent->v.origin) - at.pos - out),
                               glm::mat3_cast(inv * fromAngles(ent->v.angles, brushModel(ent)))};
     glm::vec3         shift;
-    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit))
+    float             limit = -1.f;
+    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit ? &limit : nullptr))
         return true;
     const float cm    = 0.01f * units::metresToUnits();
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
@@ -306,6 +307,8 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     if (need > drift + fit)
         return false;
 
+    if (fitLimit)
+        *fitLimit = limit;
     out += at.rot * shift;
     return true;
 }

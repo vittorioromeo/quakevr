@@ -611,7 +611,8 @@ glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& ta
 {
     const float cm     = 0.01f * units::metresToUnits();
     const auto  toProp = glm::transpose(taken.rot);
-    const auto  n      = toProp * glm::normalize(frame.palmNormal);
+    const auto  palmN  = glm::normalize(frame.palmNormal);
+    const auto  n      = toProp * palmN;
     const auto  pad    = glm::min((prop.hi - prop.lo) * 0.5f, glm::vec3{1.8f * cm});
     const auto  cp     = frame.channelPoint;
     const auto  at     = glm::clamp(toProp * (cp - taken.pos), prop.lo + pad, prop.hi - pad);
@@ -649,8 +650,8 @@ glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& ta
             score = cost;
         }
     }
-    const auto over = cp + frame.palmNormal * glm::dot(frame.palm - cp, frame.palmNormal);
-    return glm::mix(over, frame.palm, 0.18f) + frame.palmNormal * (0.25f * cm) - taken.rot * best;
+    const auto over = cp + palmN * glm::dot(frame.palm - cp, palmN);
+    return glm::mix(over, frame.palm, 0.18f) + palmN * (0.25f * cm) - taken.rot * best;
 }
 
 glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit, bool caught)
