@@ -2708,7 +2708,7 @@ void parse()
             a.holdOut[h]    = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f};
         }
     }
-    a.holsters     = readDrawnHolsters(glm::vec3{0.f}, false); // (offsets from his entity's origin)
+    a.holsters     = readDrawnHolsters(glm::vec3{0.f}, false, a.body.valid ? a.body.yaw : 0.f); // (body-framed offsets)
     const int gear = MSG_ReadByte();
     a.armour       = gear & avatarGearArmour;
     a.sliding      = (gear & avatarGearSliding) != 0;

@@ -1418,17 +1418,35 @@ bool drawnHead(int ent, glm::vec3& head)
 void parseArmPose()
 {
     ArmPoseMsg m;
-    const int  ent     = MSG_ReadShort();
-    m.prop             = MSG_ReadShort();
-    m.flags            = MSG_ReadByte();
-    m.wr               = static_cast<float>(MSG_ReadByte()) / 255.f;
-    const auto readDir = [](glm::vec3& v)
+    const int  ent        = MSG_ReadShort();
+    m.prop                = MSG_ReadShort();
+    m.flags               = MSG_ReadByte();
+    m.wr                  = static_cast<float>(MSG_ReadByte()) / 255.f;
+    const auto readFrame4 = [](glm::vec3& fw, glm::vec3& up)
     {
-        for (int i = 0; i < 3; i++)
+        const auto      bits     = static_cast<za::U32>(MSG_ReadLong());
+        const int       big      = static_cast<int>(bits & 3u);
+        constexpr float invSqrt2 = 0.70710678f;
+        float           c[4]{};
+        float           sum = 0.f;
+        int             k   = 0;
+        for (int i = 0; i < 4; i++)
         {
-            v[i] = static_cast<float>(MSG_ReadShort()) / 32000.f;
+            if (i == big)
+            {
+                continue;
+            }
+            int raw = static_cast<int>((bits >> (2 + 10 * k)) & 0x3ffu);
+            raw     = (raw & 0x200) ? raw - 0x400 : raw;
+            c[i]    = static_cast<float>(raw) / 511.f * invSqrt2;
+            sum += c[i] * c[i];
+            k++;
         }
-        v = glm::length(v) > 1e-4f ? glm::normalize(v) : glm::vec3{1.f, 0.f, 0.f};
+        c[big]        = za::sqrt(sum < 1.f ? 1.f - sum : 0.f);
+        const float w = c[0], x = c[1], y = c[2], z = c[3];
+        // Column 0 (fw) and column 2 (up) of quaternion rotation matrix
+        fw = glm::vec3{1.f - 2.f * (y * y + z * z), 2.f * (x * y + w * z), 2.f * (x * z - w * y)};
+        up = glm::vec3{2.f * (x * z + w * y), 2.f * (y * z - w * x), 1.f - 2.f * (x * x + y * y)};
     };
     // (meleesmooth: the hands' places in sixty-fourths of a unit: a coordinate's eighths were a step the hand took
     // every frame, 0.09 units of change of step at 72 Hz)
@@ -1440,18 +1458,36 @@ void parseArmPose()
         }
     };
     readFine(m.v);
-    readDir(m.fwB);
-    readDir(m.upB);
-    readDir(m.fwG);
-    readDir(m.upG);
-    m.wo = static_cast<float>(MSG_ReadByte()) / 255.f;
-    m.wl = static_cast<float>(MSG_ReadByte()) / 255.f;
-    readFine(m.vl);
+    const int woByte = MSG_ReadByte();
+    const int wlByte = MSG_ReadByte();
+    m.wo             = static_cast<float>(woByte) / 255.f;
+    m.wl             = static_cast<float>(wlByte) / 255.f;
+    if (woByte < 255)
+    {
+        readFrame4(m.fwB, m.upB);
+    }
+    if (woByte > 0)
+    {
+        readFrame4(m.fwG, m.upG);
+    }
+    if (woByte == 255)
+    {
+        m.fwB = m.fwG;
+        m.upB = m.upG;
+    }
+    else if (woByte == 0)
+    {
+        m.fwG = m.fwB;
+        m.upG = m.upB;
+    }
+    if (wlByte > 0)
+    {
+        readFine(m.vl);
+    }
     if (m.flags & apLeftWeapon)
     {
         m.propL = MSG_ReadShort();
-        readDir(m.fwL);
-        readDir(m.upL);
+        readFrame4(m.fwL, m.upL);
     }
     if (m.flags & apBody)
     {
@@ -1466,10 +1502,7 @@ void parseArmPose()
                 (*v)[i] = static_cast<float>(MSG_ReadShort()) / 32000.f;
             }
         }
-        for (int i = 0; i < 3; i++)
-        {
-            m.waist[i] = MSG_ReadCoord(cl.protocolflags);
-        }
+        readFine(m.waist);
         if (m.flags & apFixed)
         {
             const int k = MSG_ReadByte(); // (a take's weight x 127, its left hand's reach 128)

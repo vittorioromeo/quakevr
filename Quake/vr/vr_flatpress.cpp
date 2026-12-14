@@ -562,6 +562,7 @@ struct ServerReach
 {
     bool      flat{false}; // (his move carries the flatscreen bit: told the button every frame)
     int       sent{0};
+    int       clearLeft{0}; // unreliable clears left to send after sr.sent returns to 0
     float     lostFor{0.f};
     glm::vec3 lo{0.f}, hi{0.f}; // the button's box, sent to him with the edict (VR_WriteFlatPress): a func_button is
                                 // a brush, never replicated to the client, so the message carries it
@@ -975,10 +976,22 @@ extern "C" void VR_WriteFlatPress(sizebuf_t* msg, client_t* client)
     {
         return;
     }
-    const ServerReach& sr = reachStates[slot];
+    ServerReach& sr = reachStates[slot];
+    if (sr.sent != 0)
+    {
+        sr.clearLeft = 3;
+    }
+    else if (sr.clearLeft <= 0)
+    {
+        return; // (idle: no button reached and clears already sent)
+    }
     if (msg->cursize + 30 > msg->maxsize)
     {
         return; // (no room this frame: the next one tells again)
+    }
+    if (sr.sent == 0)
+    {
+        sr.clearLeft--;
     }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_FLATPRESS);

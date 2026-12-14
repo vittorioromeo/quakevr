@@ -1025,20 +1025,97 @@ void agpsShort(float v)
     MSG_WriteShort(d, static_cast<int>(v));
     VR_BroadcastWritten(d);
 }
-void agpsVec(const float* v) // (VR_AGP_WriteVec)
+void agpsLong(za::U32 v)
 {
-    for (int i = 0; i < 3; i++)
+    if (agpsScoped)
     {
-        if (agpsScoped)
-        {
-            MSG_WriteCoord(agpsScoped, v[i], sv.protocolflags);
-            continue;
-        }
-        sizebuf_t* d = VR_BroadcastDest(4);
-        MSG_WriteCoord(d, v[i], sv.protocolflags);
-        VR_BroadcastWritten(d);
+        MSG_WriteLong(agpsScoped, static_cast<int>(v));
+    }
+    else
+    {
+        MSG_WriteLong(&sv.datagram, static_cast<int>(v));
     }
 }
+
+za::U32 agpsPackFrame4(const float fwIn[3], const float upIn[3])
+{
+    glm::vec3   f{fwIn[0], fwIn[1], fwIn[2]};
+    const float fl = glm::length(f);
+    f              = fl > 1e-5f ? f / fl : glm::vec3{1.f, 0.f, 0.f};
+    glm::vec3 u{upIn[0], upIn[1], upIn[2]};
+    u                 = u - f * glm::dot(u, f);
+    const float ul    = glm::length(u);
+    u                 = ul > 1e-5f ? u / ul
+                                   : (za::fabs(f.z) < 0.9f ? glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, f))
+                                                           : glm::normalize(glm::cross(glm::vec3{1.f, 0.f, 0.f}, f)));
+    const glm::vec3 l = glm::cross(u, f);
+    // Rotation matrix M = [f, l, u] (columns: x=f, y=l, z=u) -> unit quaternion (w, x, y, z)
+    const float m00 = f.x, m01 = l.x, m02 = u.x;
+    const float m10 = f.y, m11 = l.y, m12 = u.y;
+    const float m20 = f.z, m21 = l.z, m22 = u.z;
+    float       c[4];
+    const float tr = m00 + m11 + m22;
+    if (tr > 0.f)
+    {
+        const float s = 2.f * za::sqrt(tr + 1.f);
+        c[0]          = 0.25f * s;
+        c[1]          = (m21 - m12) / s;
+        c[2]          = (m02 - m20) / s;
+        c[3]          = (m10 - m01) / s;
+    }
+    else if (m00 > m11 && m00 > m22)
+    {
+        const float s = 2.f * za::sqrt(1.f + m00 - m11 - m22);
+        c[0]          = (m21 - m12) / s;
+        c[1]          = 0.25f * s;
+        c[2]          = (m01 + m10) / s;
+        c[3]          = (m02 + m20) / s;
+    }
+    else if (m11 > m22)
+    {
+        const float s = 2.f * za::sqrt(1.f + m11 - m00 - m22);
+        c[0]          = (m02 - m20) / s;
+        c[1]          = (m01 + m10) / s;
+        c[2]          = 0.25f * s;
+        c[3]          = (m12 + m21) / s;
+    }
+    else
+    {
+        const float s = 2.f * za::sqrt(1.f + m22 - m00 - m11);
+        c[0]          = (m10 - m01) / s;
+        c[1]          = (m02 + m20) / s;
+        c[2]          = (m12 + m21) / s;
+        c[3]          = 0.25f * s;
+    }
+    int big = 0;
+    for (int i = 1; i < 4; i++)
+    {
+        big = za::fabs(c[i]) > za::fabs(c[big]) ? i : big;
+    }
+    constexpr float invSqrt2 = 0.70710678f;
+    const float     sign     = c[big] < 0.f ? -1.f : 1.f;
+    za::U32         bits     = static_cast<za::U32>(big);
+    int             k        = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        if (i == big)
+        {
+            continue;
+        }
+        const int v = static_cast<int>(agpsMax(-511.f, agpsMin(511.f, agpsRint(c[i] * sign / invSqrt2 * 511.f))));
+        bits |= (static_cast<za::U32>(v) & 0x3ffu) << (2 + 10 * k);
+        k++;
+    }
+    return bits;
+}
+
+void agpsLocalFrame4(const float* fw, const float* up, const Bindings& b)
+{
+    const float lf[3] = {agpsDot(fw, b.agPose[Bindings::agpF]), -agpsDot(fw, b.agPose[Bindings::agpR]), fw[2]};
+    const float lu[3] = {agpsDot(up, b.agPose[Bindings::agpF]), -agpsDot(up, b.agPose[Bindings::agpR]), up[2]};
+    agpsLong(agpsPackFrame4(lf, lu));
+}
+
 void agpsDir(const float* v) // (VR_AGP_WriteDir)
 {
     for (int i = 0; i < 3; i++)
@@ -1053,12 +1130,6 @@ void agpsShorts(const float* v, float per) // (VR_AGP_WriteShorts)
         agpsShort(agpsRint(agpsMax(-32000, agpsMin(32000, v[i] * per))));
     }
 }
-void agpsLocalDir(const float* w, const Bindings& b) // (VR_AGP_WriteDir(VR_AGP_ToLocal(w)))
-{
-    const float o[3] = {agpsDot(w, b.agPose[Bindings::agpF]), -agpsDot(w, b.agPose[Bindings::agpR]), w[2]};
-    agpsDir(o);
-}
-
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
 bool agSwingSend(edict_t* g, edict_t* p); // (vr_builtins_agpose.inc: a swing's weapon on its straight way; a dry run)
 
@@ -1164,21 +1235,32 @@ void PF_agposesend()
     agpsByte(static_cast<float>(sendFl));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWr))) * 255));
     agpsShorts(glob(Bindings::agpV), 64); // (meleesmooth: sixty-fourths, as QC's)
-    agpsLocalDir(glob(Bindings::agpFw), b);
-    agpsLocalDir(glob(Bindings::agpUp), b);
-    for (const int w : {Bindings::agpFw, Bindings::agpUp})
+    const int woByte = static_cast<int>(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
+    const int wlByte = static_cast<int>(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
+    agpsByte(static_cast<float>(woByte));
+    agpsByte(static_cast<float>(wlByte));
+    if (woByte < 255)
     {
-        const float f[3] = {agpsDot(glob(w), gx), agpsDot(glob(w), gy), agpsDot(glob(w), gz)};
-        agpsDir(f);
+        agpsLocalFrame4(glob(Bindings::agpFw), glob(Bindings::agpUp), b);
     }
-    agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
-    agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
-    agpsShorts(glob(Bindings::agpVl), 64);
+    if (woByte > 0)
+    {
+        const float gf[3] = {agpsDot(glob(Bindings::agpFw), gx),
+                             agpsDot(glob(Bindings::agpFw), gy),
+                             agpsDot(glob(Bindings::agpFw), gz)};
+        const float gu[3] = {agpsDot(glob(Bindings::agpUp), gx),
+                             agpsDot(glob(Bindings::agpUp), gy),
+                             agpsDot(glob(Bindings::agpUp), gz)};
+        agpsLong(agpsPackFrame4(gf, gu));
+    }
+    if (wlByte > 0)
+    {
+        agpsShorts(glob(Bindings::agpVl), 64);
+    }
     if (sendFl & 8) // VR_AGP_LEFTWPN
     {
         agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM2)));
-        agpsLocalDir(glob(Bindings::agpFwl), b);
-        agpsLocalDir(glob(Bindings::agpUpl), b);
+        agpsLocalFrame4(glob(Bindings::agpFwl), glob(Bindings::agpUpl), b);
     }
     if (body)
     {
@@ -1189,7 +1271,7 @@ void PF_agposesend()
         }
         agpsDir(glob(Bindings::agpElr));
         agpsDir(glob(Bindings::agpEll));
-        agpsVec(glob(Bindings::agpWaist));
+        agpsShorts(glob(Bindings::agpWaist), 64);
         if (sendFl & 1) // VR_AGP_FIXED
         {
             agpsByte(static_cast<float>((bytes >> 8) & 255));

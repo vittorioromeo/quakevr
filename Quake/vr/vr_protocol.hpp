@@ -214,6 +214,10 @@ enum SvcQuakeVr : int
                          // sounds, temporary entities, particles) are; first in a remote client's datagram that has any,
                          // before its svc_time. A datagram overtaken on the way is read for that span alone (its state is
                          // older than what came: net_dgrm.c, CL_ParseServerMessage; mpjitter), unreliable
+    QVR_SVC_PREDICT_RULES = 71, // [24 static pmove::Rules + hullWidth floats][10 slide::Tuning floats + byte
+                                // staminaParts]: reliable on connect/change, omitted from per-tick QVR_SVC_PREDICT
+    QVR_SVC_TRACER_BATCH = 72, // [short entity][byte hand][coord3 from][byte count][count x coord3 to]: batched hitscan
+                               // tracers sharing one muzzle (e.g. shotgun pellets), unreliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

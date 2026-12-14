@@ -102,8 +102,8 @@ struct VrDrawnHolsters
 };
 // Written as a byte (valid), then, valid, the points (eighths from `origin`, 36 B) when `points`, the weapons' and the
 // mirrored bytes and 16 B a drawn weapon (model, frame, skin, place, turn).
-void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec3& origin, bool points);
-[[nodiscard]] VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points);
+void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec3& origin, bool points, float bodyYaw = 0.f);
+[[nodiscard]] VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points, float bodyYaw = 0.f);
 
 // A gun's look beyond its model, frame and skin (MP_PLAN.md, "Held weapons' state"): what the server has of it (QC's
 // fields), drawn by the same code for this client's own guns (view::ownGunLook, from the stats) and another player's

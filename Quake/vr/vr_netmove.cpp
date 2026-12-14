@@ -101,7 +101,7 @@ constexpr void visitMove(WireMove& m, V& v)
         v.real(h.velMag, velScale);
         v.abs(h.angVel, velScale);
         v.abs(h.throwFlick, velScale);
-        v.abs(h.throwPos, posScale);
+        v.rel(h.throwPos, o, posScale);
         v.real(h.throwAge, timeScale);
         v.rel(h.tracked, o, posScale);
         v.abs(h.ownVel, velScale);
@@ -126,14 +126,30 @@ constexpr void visitMove(WireMove& m, V& v)
         v.abs(r.loadPortAxis[h], unitScale);
         v.abs(r.loadPortFace[h], unitScale);
         v.abs(r.launchOfs[h], posScale);
-        for (glm::vec3& b : r.magBox[h])
+        for (int i = 1; i < 4; i++)
         {
-            v.abs(b, posScale); // (all zero: none, kept exactly: not from the origin)
+            v.abs(r.magBox[h][i], posScale);
+        }
+        if (r.magBox[h][1] != glm::vec3{0.f})
+        {
+            v.rel(r.magBox[h][0], o, posScale);
+        }
+        else
+        {
+            v.abs(r.magBox[h][0], posScale); // (all zero: none, kept exactly)
         }
     }
-    for (glm::vec3& p : r.ammoPouch)
+    for (int i = 1; i < 4; i++)
     {
-        v.abs(p, posScale);
+        v.abs(r.ammoPouch[i], posScale);
+    }
+    if (r.ammoPouch[1] != glm::vec3{0.f})
+    {
+        v.rel(r.ammoPouch[0], o, posScale);
+    }
+    else
+    {
+        v.abs(r.ammoPouch[0], posScale);
     }
     v.integer(r.lampLit);
     v.rel(r.lampLens, o, posScale);
@@ -174,18 +190,32 @@ constexpr void visitMove(WireMove& m, V& v)
     v.real(b.action.aimRel, 8.f);
     v.abs(b.action.normal, 127.f);
     v.real(b.action.ahead, 8.f);
+    const glm::vec3  bodyTurn{0.f, b.yaw, 0.f};
     VrDrawnHolsters& hs = r.holsters;
     v.integer(hs.valid);
     v.integer(hs.weapons);
     v.integer(hs.mirrored);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        v.rel(hs.at[i], o, drawnScale);
+        glm::vec3 slotAt = hs.valid ? hs.at[i] : o;
+        v.framed(slotAt, o, b.yaw, drawnScale);
+        if (hs.valid)
+        {
+            v.store(hs.at[i], slotAt);
+        }
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
-        v.rel(hs.origin[i], o, drawnScale);
-        v.abs(hs.angles[i], angScale);
+        const bool hasWpn = (hs.weapons & (1 << i)) != 0;
+        glm::vec3  wAt    = hasWpn ? hs.origin[i] : o;
+        glm::vec3  wAng   = hasWpn ? hs.angles[i] : bodyTurn;
+        v.framed(wAt, o, b.yaw, drawnScale);
+        v.turned(wAng, bodyTurn, gearAngScale);
+        if (hasWpn)
+        {
+            v.store(hs.origin[i], wAt);
+            v.store(hs.angles[i], wAng);
+        }
     }
     VrDrawnGear& gear = r.gear; // (his worn gear as drawn: the others draw it, syncfix)
     v.integer(gear.shown);
@@ -195,7 +225,6 @@ constexpr void visitMove(WireMove& m, V& v)
     // turn), the rest from his body (its yaw): unchanged while he walks, turns or swings his arms, so the delta from
     // the acknowledged move stays empty (the move up grew by half under 10% loss sent from his origin).
     const VrDrawnHand& wristHand = r.drawn[gear.wrist ? 1 : 0];
-    const glm::vec3    bodyTurn{0.f, b.yaw, 0.f};
     for (int i = 0; i < VrDrawnGear::count; i++)
     {
         v.integer(gear.model[i]);
@@ -462,8 +491,8 @@ SeatNetMove& seatNetMove()
 
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
 // at most a mask byte a group, their top bits and 5 bytes a value (varints); with the header, under moveScratchBytes.
-constexpr int moveBudget     = 1024 - 64; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
-constexpr int moveWholeBytes = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
+constexpr int moveBudget = DATAGRAM_MTU - 128; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
+constexpr int moveWholeBytes   = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
 constexpr int moveHeaderBytes  = 32;
 constexpr int moveScratchBytes = 8192; // (the newest and its repeats, each whole at most)
 static_assert(moveScratchBytes >= moveHeaderBytes + (repeats + 1) * moveWholeBytes, "writeMoves' scratch holds them");

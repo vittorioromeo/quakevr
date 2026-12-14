@@ -225,6 +225,7 @@ struct GearFrame
 {
     glm::vec3 from;
     glm::vec3 turn;
+    bool      full3d{false};
 };
 
 [[nodiscard]] GearFrame gearFrame(int piece, int wrist, const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands)
@@ -232,20 +233,36 @@ struct GearFrame
     if (piece >= VrDrawnGear::gadget && piece < VrDrawnGear::pouch)
     {
         const VrDrawnHand& h = hands[wrist ? 1 : 0];
-        return GearFrame{h.handOrigin, h.handAngles};
+        return GearFrame{h.handOrigin, h.handAngles, true};
     }
-    return GearFrame{origin, glm::vec3{0.f, bodyYaw, 0.f}};
+    return GearFrame{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
 }
 
 [[nodiscard]] glm::vec3 gearLocal(const glm::vec3& x, const GearFrame& f)
 {
     const glm::vec3 d = x - f.from;
-    const float     c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
+    if (f.full3d)
+    {
+        vec3_t ang{f.turn.x, f.turn.y, f.turn.z}, fwd, right, up;
+        AngleVectors(ang, fwd, right, up);
+        return glm::vec3{d.x * fwd[0] + d.y * fwd[1] + d.z * fwd[2],
+                         -(d.x * right[0] + d.y * right[1] + d.z * right[2]),
+                         d.x * up[0] + d.y * up[1] + d.z * up[2]};
+    }
+    const float c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
     return glm::vec3{d.x * c + d.y * s, d.y * c - d.x * s, d.z};
 }
 
 [[nodiscard]] glm::vec3 gearWorld(const glm::vec3& l, const GearFrame& f)
 {
+    if (f.full3d)
+    {
+        vec3_t ang{f.turn.x, f.turn.y, f.turn.z}, fwd, right, up;
+        AngleVectors(ang, fwd, right, up);
+        return f.from + glm::vec3{fwd[0] * l.x - right[0] * l.y + up[0] * l.z,
+                                  fwd[1] * l.x - right[1] * l.y + up[1] * l.z,
+                                  fwd[2] * l.x - right[2] * l.y + up[2] * l.z};
+    }
     const float c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
     return f.from + glm::vec3{l.x * c - l.y * s, l.x * s + l.y * c, l.z};
 }
@@ -407,7 +424,7 @@ VrBodyPose readBodyPose()
     return p;
 }
 
-void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec3& origin, bool points)
+void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec3& origin, bool points, float bodyYaw)
 {
     MSG_WriteByte(buf, h.valid ? 1 : 0);
     if (!h.valid)
@@ -423,6 +440,7 @@ void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec
     }
     MSG_WriteByte(buf, h.weapons);
     MSG_WriteByte(buf, h.mirrored);
+    const GearFrame f{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         if (h.weapons & (1 << i))
@@ -430,13 +448,21 @@ void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec
             MSG_WriteShort(buf, h.model[i]);
             MSG_WriteByte(buf, h.frame[i]);
             MSG_WriteByte(buf, h.skin[i]);
-            writeEighths(buf, h.origin[i], origin);
-            writeAngles16(buf, h.angles[i]);
+            if (points)
+            {
+                writeEighths(buf, h.origin[i], origin);
+                writeAngles16(buf, h.angles[i]);
+            }
+            else
+            {
+                writeEighths(buf, gearLocal(h.origin[i], f), glm::vec3{0.f});
+                writeAngles16(buf, h.angles[i] - f.turn);
+            }
         }
     }
 }
 
-VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points)
+VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points, float bodyYaw)
 {
     VrDrawnHolsters h;
     h.valid = MSG_ReadByte() == 1;
@@ -453,15 +479,25 @@ VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points)
     }
     h.weapons  = static_cast<za::U8>(MSG_ReadByte());
     h.mirrored = static_cast<za::U8>(MSG_ReadByte());
+    const GearFrame f{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         if (h.weapons & (1 << i))
         {
-            h.model[i]  = static_cast<za::U16>(MSG_ReadShort());
-            h.frame[i]  = static_cast<za::U8>(MSG_ReadByte());
-            h.skin[i]   = static_cast<za::U8>(MSG_ReadByte());
-            h.origin[i] = readEighths(origin);
-            h.angles[i] = readAngles16();
+            h.model[i] = static_cast<za::U16>(MSG_ReadShort());
+            h.frame[i] = static_cast<za::U8>(MSG_ReadByte());
+            h.skin[i]  = static_cast<za::U8>(MSG_ReadByte());
+            if (points)
+            {
+                h.origin[i] = readEighths(origin);
+                h.angles[i] = readAngles16();
+            }
+            else
+            {
+                h.origin[i]       = gearWorld(readEighths(glm::vec3{0.f}), f);
+                const glm::vec3 a = readAngles16() + f.turn;
+                h.angles[i]       = a - 360.f * glm::floor((a + 180.f) / 360.f);
+            }
         }
     }
     return h;

@@ -46,6 +46,7 @@ void botWalk(edict_t* ent, float* obstructed);
 
 // Client.
 void parseState();  // QVR_SVC_PREDICT's body
+void parseRules();  // QVR_SVC_PREDICT_RULES's body (reliable static movement & slide tuning)
 void clientClear(); // a new connection or map
 void init();        // vr_mp_predict_report, vr_mp_predict_probe
 void report();      // "mp_predict: ..." (vr_mp_status, vr_mp_predict_report)
