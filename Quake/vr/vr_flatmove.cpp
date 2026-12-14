@@ -4628,7 +4628,7 @@ struct SeatPadKeys
     bool has{false};
     int  pad[flatKeyMost]{};
 };
-SeatPadKeys seatPadKeys[seat::maxSeats]; // seat-shared: each seat's preferences by seat number (saved; read before a join)
+seat::PerSeat<SeatPadKeys> seatPadKeys;
 
 [[nodiscard]] int flatKeyIndex(const cvar_t& c)
 {
@@ -4646,13 +4646,13 @@ SeatPadKeys seatPadKeys[seat::maxSeats]; // seat-shared: each seat's preferences
 [[nodiscard]] int seatPadOwner()
 {
     const int s = seat::current().index;
-    return s > 0 && s < seat::maxSeats && seatPadKeys[s].has ? s : -1;
+    return s > 0 && s < seat::maxSeats && seatPadKeys.get(s).has ? s : -1;
 }
 
 // Seat s's buttons made its own, from the cvars' (its first edit).
 void seatPadKeysFromCvars(int s)
 {
-    SeatPadKeys& sp = seatPadKeys[s];
+    SeatPadKeys& sp = seatPadKeys.get(s);
     sp.has          = true;
     for (int i = 0; i < flatKeyMost; i++)
     {
@@ -4688,7 +4688,7 @@ int flatKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
             out[m++] = out[i];
         }
     }
-    const int pad = seatPadKeys[s].pad[idx];
+    const int pad = seatPadKeys.get(s).pad[idx];
     if (pad >= 0)
     {
         m        = za::min(m, flatplay::keySlots - 1);
@@ -4919,7 +4919,7 @@ void writeKeys(cvar_t& c, const int* keys, int n)
     const int idx = s > 0 && s < seat::maxSeats ? flatKeyIndex(c) : -1;
     if (idx >= 0)
     {
-        if (!seatPadKeys[s].has)
+        if (!seatPadKeys.get(s).has)
         {
             seatPadKeysFromCvars(s);
         }
@@ -4928,7 +4928,7 @@ void writeKeys(cvar_t& c, const int* keys, int n)
         {
             pad = pad < 0 && flatplay::isPadKey(keys[i]) ? keys[i] : pad;
         }
-        seatPadKeys[s].pad[idx] = pad;
+        seatPadKeys.get(s).pad[idx] = pad;
         return;
     }
     char value[96] = "";
@@ -5012,13 +5012,13 @@ void qvr::flatplay::seatPadKeysClear(int s)
 {
     if (s > 0 && s < seat::maxSeats)
     {
-        seatPadKeys[s] = SeatPadKeys{};
+        seatPadKeys.get(s) = SeatPadKeys{};
     }
 }
 
 bool qvr::flatplay::seatPadKeysOwn(int s)
 {
-    return s > 0 && s < seat::maxSeats && seatPadKeys[s].has;
+    return s > 0 && s < seat::maxSeats && seatPadKeys.get(s).has;
 }
 
 void qvr::flatplay::writeSeatPadKeys(cfgtext_t* f, int s)
@@ -5029,7 +5029,7 @@ void qvr::flatplay::writeSeatPadKeys(cfgtext_t* f, int s)
     }
     for (int i = 0; i < static_cast<int>(za::getArraySize(flatKeyList)) && i < flatKeyMost; i++)
     {
-        const int pad = seatPadKeys[s].pad[i];
+        const int pad = seatPadKeys.get(s).pad[i];
         CfgText_Printf(f, "seat_flatkey %d %s \"%s\"\n", s + 1, flatKeyList[i]->name, pad >= 0 ? Key_KeynumToString(pad) : "");
     }
 }
@@ -5046,12 +5046,12 @@ void qvr::flatplay::seatFlatKey_f()
                    seat::maxSeats);
         return;
     }
-    if (!seatPadKeys[s].has)
+    if (!seatPadKeys.get(s).has)
     {
         seatPadKeysFromCvars(s);
     }
-    const int key           = Cmd_Argc() > 3 && Cmd_Argv(3)[0] ? Key_StringToKeynum(Cmd_Argv(3)) : -1;
-    seatPadKeys[s].pad[idx] = key > 0 && isPadKey(key) ? key : -1;
+    const int key               = Cmd_Argc() > 3 && Cmd_Argv(3)[0] ? Key_StringToKeynum(Cmd_Argv(3)) : -1;
+    seatPadKeys.get(s).pad[idx] = key > 0 && isPadKey(key) ? key : -1;
 }
 
 void qvr::flatplay::fillPadDefaults()

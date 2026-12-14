@@ -1,0 +1,84 @@
+#pragma once
+
+namespace qvr::mem
+{
+// When the resets run (each event's hooks call resetAll; what must come before or after it stays a call there).
+enum class ResetEvent
+{
+    ServerWorld, // the server's world gone (VR_OnClearMemory, VR_OnSpawnServerBeforeLoad: a map, a changelevel, a
+                 // loaded game): what it kept by entity number would name another entity of the next world
+    ClientState, // the client's state cleared (VR_OnClientClearState: CL_ParseServerInfo, and VR_OnClearMemory but on a
+                 // dedicated server: there once for each seat, in its scope): cl_entities and cl.time start over
+    // (VR_OnClearMemory runs both before Host_ClearMemory frees the old world, so a reset may read its models and
+    // edicts; at VR_OnSpawnServerBeforeLoad there is no world, sv and the current cl zeroed. Never run one in between.)
+    Test, // vr_resets test's own registrations alone (made and gone inside the test)
+    Count,
+};
+
+// The order within an event: a reset that reads or changes another's state says so by its phase.
+enum class ResetPhase
+{
+    World,    // the server's Box3D world, destroyed first: whatever holds its ids forgets them after it is gone
+    State,    // a system's own state, which no other reset reads or changes: almost every one
+    Settings, // last: what puts settings back (their change hooks reach other systems, which have forgotten the world)
+};
+
+[[nodiscard]] const char* name(ResetEvent event);
+[[nodiscard]] const char* name(ResetPhase phase);
+
+// A registered reset. Static storage (a file's namespace scope, not const: the list links through it), except the
+// test's own; never copied. The list is kept in order as each is made (event, phase, system's name), so it is the same
+// whichever file's initialiser runs first.
+class Reset
+{
+public:
+    Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept;
+    // A SharedWorld registration clears its own value without a second file-scope handle.
+    template <class T>
+    Reset(const char* system, ResetEvent event, ResetPhase phase, T& value) noexcept :
+        Reset(system, event, phase, nullptr)
+    {
+        owner_ = &value;
+        clear_ = [](void* owner) { *static_cast<T*>(owner) = T{}; };
+    }
+    ~Reset();
+    Reset(const Reset&)            = delete;
+    Reset& operator=(const Reset&) = delete;
+
+    [[nodiscard]] const char* system() const
+    {
+        return system_;
+    }
+    [[nodiscard]] ResetEvent event() const
+    {
+        return event_;
+    }
+    [[nodiscard]] ResetPhase phase() const
+    {
+        return phase_;
+    }
+    void run() const
+    {
+        if (clear_)
+            clear_(owner_);
+        else
+            forget_();
+    }
+
+    [[nodiscard]] static const Reset* first();
+    [[nodiscard]] const Reset*        next() const
+    {
+        return next_;
+    }
+
+private:
+    const char* system_;
+    ResetEvent  event_;
+    ResetPhase  phase_;
+    void (*forget_)();
+    Reset* next_;
+    void*  owner_{};
+    void (*clear_)(void*){};
+};
+
+} // namespace qvr::mem

@@ -1,0 +1,92 @@
+// View capability. Player sampling never switches the active client or allocates a seat.
+#ifdef QVR_SERVER_TU
+    #error "SeatCtx is client-only"
+#endif
+#pragma once
+#include "vr_seat.hpp"
+#include <glm/vec3.hpp>
+#include "client.h"
+
+namespace qvr
+{
+namespace seat
+{
+struct Dispatch;
+template <class Fn>
+void forEachLocalSeat(Fn&& fn);
+} // namespace seat
+
+class SeatCtx final
+{
+    seat::Seat&         seat_;
+    const clientseat_t& net_;
+    glm::vec3           eye_;
+
+    friend struct seat::Dispatch;
+    template <class Fn>
+    friend void seat::forEachLocalSeat(Fn&&);
+    SeatCtx(seat::Seat& owner, const clientseat_t& net, const glm::vec3& eye) : seat_(owner), net_(net), eye_(eye)
+    {
+    }
+
+public:
+    SeatCtx(const SeatCtx&)                             = delete;
+    SeatCtx&                  operator=(const SeatCtx&) = delete;
+    [[nodiscard]] seat::Seat& seat() const
+    {
+        return seat_;
+    }
+    [[nodiscard]] int index() const
+    {
+        return seat_.index;
+    }
+    [[nodiscard]] const client_state_t& client() const
+    {
+        return net_.cstate;
+    }
+    [[nodiscard]] int viewEntity() const
+    {
+        return client().viewentity;
+    }
+    [[nodiscard]] const entity_t* entities() const
+    {
+        return net_.entities;
+    }
+    [[nodiscard]] const glm::vec3& eye() const
+    {
+        return eye_;
+    }
+    [[nodiscard]] bool isRemoteClient() const;
+};
+
+namespace seat
+{
+template <class T>
+T& PerSeat<T>::get(const SeatCtx& ctx)
+{
+    return get(ctx.index());
+}
+template <class T>
+const T& PerSeat<T>::get(const SeatCtx& ctx) const
+{
+    return get(ctx.index());
+}
+
+// Includes the current seat. Skip disconnected, loading and uninitialised slots.
+// Never use ambient client globals in fn: its seat may differ from the current one.
+template <class Fn>
+void forEachLocalSeat(Fn&& fn)
+{
+    for (int i = 0; i < maxSeats; ++i)
+    {
+        const auto* net = plays(i) ? netIfMade(i) : nullptr;
+        if (!net || net->cstatic.signon != SIGNONS || !net->cstate.worldmodel || !net->entities ||
+            net->cstate.viewentity <= 0 || net->cstate.viewentity >= net->cstate.num_entities)
+            continue;
+        auto&       owner = at(i);
+        const auto& eye   = (&owner == &current() ? r_refdef : owner.refdef).vieworg;
+        fn(SeatCtx{owner, *net, {eye[0], eye[1], eye[2]}});
+    }
+}
+} // namespace seat
+} // namespace qvr

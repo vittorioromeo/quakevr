@@ -3,10 +3,11 @@
 // into his seat, a subsystem group a phase; what all players share (models, textures, sound buffers, the server)
 // stays where it is, marked shared (qvr_checks seat_state).
 //
-// The access rule: code reaches a seat's state through the seat it runs for. Where the call depth is shallow the seat
-// is passed down (`Seat&`); where it is not (console commands from binds, the engine's C frame, deep VR code) the seat
-// loop makes the seat current (seat::Scope) and the code reads seat::current(). SPLITSCREEN.md's per-subsystem table
-// says which and why. Until the seat loop (phase 6) there is one seat in play: seat 0, always current.
+// New client entrypoints pass const SeatCtx& (vr_seat_ctx.hpp). PerSeat<T> requires an explicit context or index.
+// The legacy access rule: code reaches a seat's state through the seat it runs for. Where the call depth is shallow the
+// seat is passed down (`Seat&`); where it is not (console commands from binds, the engine's C frame, deep VR code) the
+// seat loop makes the seat current (seat::Scope) and the code reads seat::current(). SPLITSCREEN.md's per-subsystem
+// table says which and why. Until the seat loop (phase 6) there is one seat in play: seat 0, always current.
 //
 // Phase 1: the command buttons and the impulse (seatinput_t, client.h: cl_input.c's in_forward... globals).
 // Phase 2: the keys held, the bindings, the alt modifier and gyro buttons, the mouse's motion (seatkeys_t, keys.h);
@@ -27,21 +28,91 @@
 #pragma once
 
 // includes-5: only the seat's own types (the structs Seat embeds), not client.h / keys.h / render.h and their headers.
+#include "vr_mem_reset.hpp"
 #include "client_seat.h"
 #include "keys_seat.h"
 #include "refdef.h"
 
+#include "Zancle/Base/Assert.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 typedef struct cvar_s       cvar_t;       // cvar.h
 typedef struct entity_s     entity_t;     // render.h
 typedef struct clientseat_s clientseat_t; // client.h
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::seat
 {
 
 inline constexpr int maxSeats = 4;
 static_assert(maxSeats == MAX_SPLITSEATS, "client.h's MAX_SPLITSEATS");
+
+// Plain storage with no dynamic lookup, registration or ambient-seat fallback.
+// Prefer part<T> for large state that must be created lazily and destroyed with its seat.
+template <class T>
+class PerSeat
+{
+    T entries_[maxSeats]{};
+
+public:
+    [[nodiscard]] T& get(int index)
+    {
+        ZA_ASSERT(index >= 0 && index < maxSeats);
+        return entries_[index];
+    }
+    [[nodiscard]] const T& get(int index) const
+    {
+        ZA_ASSERT(index >= 0 && index < maxSeats);
+        return entries_[index];
+    }
+    [[nodiscard]] T&       get(const SeatCtx&);
+    [[nodiscard]] const T& get(const SeatCtx&) const;
+};
+
+// Small world values with a common lifetime, cleared on every map/load. Use a named
+// mem::Reset instead for ordered teardown or resources requiring custom cleanup.
+template <class T, mem::ResetEvent event = mem::ResetEvent::ServerWorld>
+class SharedWorld
+{
+    T          value_{};
+    mem::Reset reset_;
+
+public:
+    explicit SharedWorld(const char* name) : reset_(name, event, mem::ResetPhase::State, value_)
+    {
+    }
+    [[nodiscard]] T& get()
+    {
+        return value_;
+    }
+    [[nodiscard]] const T& get() const
+    {
+        return value_;
+    }
+};
+
+// A production build cannot read or write test state.
+template <class T>
+class DebugOnly
+{
+#ifndef QVR_NO_TESTS
+    T value_{};
+
+public:
+    [[nodiscard]] T& get()
+    {
+        return value_;
+    }
+    [[nodiscard]] const T& get() const
+    {
+        return value_;
+    }
+#endif
+};
 
 // A subsystem's per-seat state whose type only its own file knows (its struct stays private there): the seat owns it,
 // made value-initialised on first use, destroyed with the seat. The file reaches it through part<T>(seat, Part::X),
