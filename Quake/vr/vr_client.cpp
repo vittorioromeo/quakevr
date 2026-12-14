@@ -1560,9 +1560,6 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_PREDICT:
             predict::parseState();
             break; // our state after the newest of our moves the server ran (vr_predict.cpp)
-        case QVR_SVC_PREDICT_RULES:
-            predict::parseRules();
-            break; // static movement & slide tuning for QVR_SVC_PREDICT (reliable, vr_predict.cpp)
         case QVR_SVC_NAVFOLLOW:
             navfollow::parse();
             break; // our vr_nav_follow path (vr_navfollow.cpp)
@@ -1684,10 +1681,8 @@ extern "C" int VR_ParseServerMessage(int cmd)
             weaponfx::parseFired();
             break;
         case QVR_SVC_TRACER:
-            weaponfx::parseTracer();
-            break;
         case QVR_SVC_TRACER_BATCH:
-            weaponfx::parseTracerBatch();
+            weaponfx::parseTracer(subcmd == QVR_SVC_TRACER_BATCH);
             break;
         case QVR_SVC_RULES:
             serverrules::clientParse();

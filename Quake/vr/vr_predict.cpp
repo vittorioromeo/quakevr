@@ -39,9 +39,9 @@
 #include "vr_climb.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_clientprefs.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "vr_server.hpp"
 #include "vr_slide.hpp"
-#include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -161,43 +161,6 @@ constexpr int   chanBody  = 4;     // QC's CHAN_BODY
 }
 
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (one per seat)
-struct StaticPredictRules
-{
-    float         f[24]{}; // 23 static pmove::Rules floats + vr_hull_width
-    slide::Tuning slide{};
-
-    [[nodiscard]] bool operator==(const StaticPredictRules& o) const
-    {
-        return ZA_MEMCMP(f, o.f, sizeof(f)) == 0 && ZA_MEMCMP(&slide, &o.slide, sizeof(slide)) == 0;
-    }
-};
-
-StaticPredictRules packStaticRules(const pmove::Rules& r, float hullWidth)
-{
-    StaticPredictRules out;
-    const float vals[24] = {r.maxspeed, r.stickScale,  r.accelerate,    r.friction,       r.stopspeed,   r.edgefriction,
-                            r.gravity,  r.maxvelocity, r.stepsize,      r.roomscaleScale, r.jumpSpeed,   r.feetZ,
-                            r.waistZ,   r.eyeZ,        r.shallowStick,  r.wadeStick,      r.swimStick,   r.swimMax,
-                            r.glide,    r.swimMost,    r.crawlFriction, r.crawlMost,      r.crouchStick, hullWidth};
-    ZA_MEMCPY(out.f, vals, sizeof(vals));
-    out.slide = r.slideTuning;
-    return out;
-}
-
-void unpackStaticRules(const StaticPredictRules& sr, pmove::Rules& r, float& hullWidth)
-{
-    float* const dst[24] = {&r.maxspeed,      &r.stickScale, &r.accelerate,  &r.friction, &r.stopspeed,
-                            &r.edgefriction,  &r.gravity,    &r.maxvelocity, &r.stepsize, &r.roomscaleScale,
-                            &r.jumpSpeed,     &r.feetZ,      &r.waistZ,      &r.eyeZ,     &r.shallowStick,
-                            &r.wadeStick,     &r.swimStick,  &r.swimMax,     &r.glide,    &r.swimMost,
-                            &r.crawlFriction, &r.crawlMost,  &r.crouchStick, &hullWidth};
-    for (int i = 0; i < 24; i++)
-    {
-        *dst[i] = sr.f[i];
-    }
-    r.slideTuning = sr.slide;
-}
-
 struct ServerSlot
 {
     pmove::Input queue[maxQueued];
@@ -205,16 +168,14 @@ struct ServerSlot
     float        credit{creditMost};
     bool         plain{false};  // this frame's walk runs move by move (VR_PredictThink)
     bool         walked{false}; // ... and it did (VR_PredictPhysics: no hanging, climbing or teleport took the frame)
-    bool         staticRulesSent{false};
-    StaticPredictRules lastStaticRules{};
-    float              botMove[3]{0.f, 0.f, 0.f}; // a bot's stick this frame (botThink: QC's .movevect)
-    pmove::MoveNotes   notes; // the walls and floors this frame's moves met (VR_PredictPhysics: a bot's obstruction)
-    pmove::Rules       rules;
-    vec3_t             groundNormal{0.f, 0.f, 1.f};
-    float              groundAge{1e6f};
-    float              crawl[2]{0.f, 0.f}; // the crawl's own speed after the frame (physics::crawlState's)
-    pmove::Grapple     grapple;        // the grapple's rope in his moves after the frame (B8j part 4; not on: none) ...
-    int                grappleHook{0}; // ... its hook's edict (the reel's ramp goes on while it is the same)
+    float        botMove[3]{0.f, 0.f, 0.f}; // a bot's stick this frame (botThink: QC's .movevect)
+    pmove::MoveNotes notes; // the walls and floors this frame's moves met (VR_PredictPhysics: a bot's obstruction)
+    pmove::Rules     rules;
+    vec3_t           groundNormal{0.f, 0.f, 1.f};
+    float            groundAge{1e6f};
+    float            crawl[2]{0.f, 0.f}; // the crawl's own speed after the frame (physics::crawlState's)
+    pmove::Grapple   grapple;        // the grapple's rope in his moves after the frame (B8j part 4; not on: none) ...
+    int              grappleHook{0}; // ... its hook's edict (the reel's ramp goes on while it is the same)
     bool   slideSeen{false};  // his moves' slide input seen since he joined (B14: the slide's numbers in his state)
     double slideClock{0.0};   // the slide's clock after his last frame's moves (his state's times are against it)
     float  staminaLeft{0.f};  // ... his stamina then (a slide's start in his replay: too tired for its first part)
@@ -543,7 +504,8 @@ void computeRules(edict_t* ent, pmove::Rules& r)
     r.crawlTop      = r.crawl ? physics::crawlTop(ent) : 0.f;
     r.crawlFriction = vr_prone_crawl_friction.value;
     r.crawlMost     = vr_prone_crawl_max_speed.value;
-    // Slide in predicted moves for both VR (vr_slide) and flatscreen (vr_flat_slide).
+    // A remote flat player uses the same move bit for crouch as a headset does for the
+    // slide gesture. Only start slides for him when his own preference enables them.
     r.slide       = !hull::isProne(ent) && (!hull::isFlat(ent) || clientprefs::of(vr_flat_slide, ent) != 0.f);
     r.slideTuning = slide::tuning();
     r.wallJump    = walljump::tuning(); // (wall jumps: vr_walljump, a server rule; his replay reads the same)
@@ -566,14 +528,13 @@ struct Past
 struct ClientPredict
 {
     // The server's newest state (QVR_SVC_PREDICT).
-    bool               have{false};
-    za::U32            seq{0};
-    int                bits{0};
-    vec3_t             origin{}, velocity{}, groundNormal{0.f, 0.f, 1.f};
-    float              groundAge{1e6f};
-    pmove::Rules       rules;
-    StaticPredictRules staticRules{};  // reliable static rules (QVR_SVC_PREDICT_RULES)
-    float              hullWidth{0.f}; // the server's vr_hull_width (0: Quake's hull 1)
+    bool         have{false};
+    za::U32      seq{0};
+    int          bits{0};
+    vec3_t       origin{}, velocity{}, groundNormal{0.f, 0.f, 1.f};
+    float        groundAge{1e6f};
+    pmove::Rules rules;
+    float        hullWidth{0.f}; // the server's vr_hull_width (0: Quake's hull 1)
     struct Mover
     {
         int    num{0};
@@ -1460,7 +1421,7 @@ pmove::Input inputOf(const netmove::WireMove& m, float upm)
     in.buttons = m.vr.buttons;
     in.reels   = (m.vr.buttons & protocol::QVR_BUTTON_OFFHANDSECONDARY ? 1 : 0) |
                  (m.vr.buttons & protocol::QVR_BUTTON_MAINHANDSECONDARY ? 2 : 0); // (the grapple's reel, B8j part 4)
-    in.slide   = (m.vr.vrBits0 & (protocol::moveSlideBit | protocol::moveFlatCrouchBit)) != 0;
+    in.slide   = (m.vr.vrBits0 & protocol::moveSlideBit) != 0;                    // flat crouch uses the same bit
     return in;
 }
 
@@ -1487,34 +1448,6 @@ void serverReset(int slot)
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
         serverSlots[slot] = ServerSlot{};
-    }
-}
-
-void parseRules()
-{
-    StaticPredictRules sr{};
-    for (int i = 0; i < 24; i++)
-    {
-        sr.f[i] = MSG_ReadFloat();
-    }
-    for (float* f :
-         {&sr.slide.least,
-          &sr.slide.top,
-          &sr.slide.boost,
-          &sr.slide.end,
-          &sr.slide.slope,
-          &sr.slide.steer,
-          &sr.slide.friction,
-          &sr.slide.cooldown,
-          &sr.slide.staminaPart,
-          &sr.slide.staminaStep})
-    {
-        *f = MSG_ReadFloat();
-    }
-    sr.slide.staminaParts = MSG_ReadByte();
-    if (!msg_badread)
-    {
-        seatPredict().cp.staticRules = sr;
     }
 }
 
@@ -1549,12 +1482,27 @@ void parseState()
     sl.airborne = (slideBits & 8) != 0;
     // NOLINTNEXTLINE(clang-analyzer-core.uninitialized.Assign): analyzer: an out-parameter the code fills (it does not follow it)
     sl.lastZ                  = o[2];
-    slide::Tuning slideTuning = seatPredict().cp.staticRules.slide;
+    slide::Tuning slideTuning = slide::cvarTuning(); // (none sent yet: his own settings', no stamina)
     float         staminaLeft = 1e9f;
     if (slideBits & 32)
     {
         sl.lastZ    = MSG_ReadFloat();
         staminaLeft = MSG_ReadFloat();
+        for (float* f :
+             {&slideTuning.least,
+              &slideTuning.top,
+              &slideTuning.boost,
+              &slideTuning.end,
+              &slideTuning.slope,
+              &slideTuning.steer,
+              &slideTuning.friction,
+              &slideTuning.cooldown,
+              &slideTuning.staminaPart,
+              &slideTuning.staminaStep})
+        {
+            *f = MSG_ReadFloat();
+        }
+        slideTuning.staminaParts = MSG_ReadByte();
     }
     if (slideBits & 64)
     {
@@ -1565,7 +1513,8 @@ void parseState()
     // Wall jumps (vr_walljump.hpp; VR_WritePredict's).
     const int       wjBits = MSG_ReadByte();
     walljump::State wj;
-    wj.jumpWas            = (wjBits & 2) != 0;
+    wj.jumpWas = (wjBits & 2) != 0;
+    // A slide record already includes the shared stamina pool.
     const float wjStamina = ((wjBits & 1) && !(slideBits & 32)) ? MSG_ReadFloat() : staminaLeft;
     if (wjBits & 4)
     {
@@ -1722,12 +1671,15 @@ void parseState()
         }
     }
     pmove::Rules r;
-    float        width = 0.f;
-    unpackStaticRules(seatPredict().cp.staticRules, r, width);
-    r.boxHeight = MSG_ReadFloat();
-    r.maxsZ     = MSG_ReadFloat();
-    r.crawlTop  = MSG_ReadFloat();
-    r.minsZ     = MSG_ReadFloat();
+    for (float* f :
+         {&r.maxspeed,    &r.stickScale,   &r.accelerate,     &r.friction,  &r.stopspeed, &r.edgefriction, &r.gravity,
+          &r.maxvelocity, &r.stepsize,     &r.roomscaleScale, &r.jumpSpeed, &r.boxHeight, &r.feetZ,        &r.waistZ,
+          &r.eyeZ,        &r.shallowStick, &r.wadeStick,      &r.swimStick, &r.swimMax,   &r.glide,        &r.swimMost,
+          &r.maxsZ,       &r.crawlTop,     &r.crawlFriction,  &r.crawlMost, &r.minsZ,     &r.crouchStick})
+    {
+        *f = MSG_ReadFloat();
+    }
+    const float          width = MSG_ReadFloat();
     ClientPredict::Mover movers[maxMovers];
     const int            sentMovers = MSG_ReadByte(); // (q_min is a macro: read once)
     const int            numMovers  = sentMovers < maxMovers ? sentMovers : maxMovers;
@@ -1771,7 +1723,7 @@ void parseState()
     r.waterJumpOut               = (bits & bitWaterJumpOut) != 0;
     r.roomscaleOn                = (bits & bitRoomscale) != 0;
     r.crawl                      = (bits & bitCrawl) != 0;
-    r.slide                      = (slideBits & 16) != 0; // (a headset's slide in his moves: B14)
+    r.slide                      = (slideBits & 16) != 0; // remote flat or headset
     r.slideTuning                = slideTuning;
     r.wallJump                   = walljump::tuning();
     r.wallJump.on                = (wjBits & 1) != 0; // (the server's rule)
@@ -2066,7 +2018,8 @@ extern "C" int VR_PredictThink(edict_t* ent)
     }
     const int slot = static_cast<int>(s - serverSlots);
     // (lying down too, B8g: the lying box is the rules' box, the stick's share of the crawl the moves')
-    s->plain = movesOneByOne(slot) && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f;
+    s->plain = movesOneByOne(slot) && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f &&
+               (!hull::isFlat(ent) || remoteMoves(slot)); // leave a local flat player on SV_AirMove
     if (s->plain)
     {
         computeRules(ent, s->rules);
@@ -2593,39 +2546,19 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     {
         return;
     }
-    ServerSlot&              s  = serverSlots[slot];
-    const pmove::Rules&      r  = s.rules;
-    const float              hw = vr_hull_width.value > 0.f ? vr_hull_width.value : 0.f;
-    const StaticPredictRules sr = packStaticRules(r, hw);
-    if ((!s.staticRulesSent || !(sr == s.lastStaticRules)) && client->message.cursize + 144 <= client->message.maxsize)
-    {
-        MSG_WriteByte(&client->message, protocol::svc_quakevr);
-        MSG_WriteByte(&client->message, protocol::QVR_SVC_PREDICT_RULES);
-        for (int i = 0; i < 24; i++)
-        {
-            MSG_WriteFloat(&client->message, sr.f[i]);
-        }
-        const slide::Tuning& t = sr.slide;
-        for (const float f :
-             {t.least, t.top, t.boost, t.end, t.slope, t.steer, t.friction, t.cooldown, t.staminaPart, t.staminaStep})
-        {
-            MSG_WriteFloat(&client->message, f);
-        }
-        MSG_WriteByte(&client->message, t.staminaParts);
-        s.staticRulesSent = true;
-        s.lastStaticRules = sr;
-    }
     // The record is written into its own buffer and goes only if all of it fits the datagram (mpreview B1: a fixed
     // reserve was smaller than the record's largest, and a datagram's overflow ends the server). Its size is whatever
     // the fields below add up to, so a field added later can't overflow the datagram either.
     byte      recBuf[4096];
     sizebuf_t rec{};
-    rec.data               = recBuf;
-    rec.maxsize            = sizeof(recBuf);
-    rec.allowoverflow      = true; // (a record past 4 KB: dropped, never written in part)
-    sizebuf_t* const msg   = &rec;
-    const edict_t*   ent   = client->edict;
-    const int        flags = static_cast<int>(ent->v.flags);
+    rec.data                  = recBuf;
+    rec.maxsize               = sizeof(recBuf);
+    rec.allowoverflow         = true; // (a record past 4 KB: dropped, never written in part)
+    sizebuf_t* const    msg   = &rec;
+    const ServerSlot&   s     = serverSlots[slot];
+    const edict_t*      ent   = client->edict;
+    const pmove::Rules& r     = s.rules;
+    const int           flags = static_cast<int>(ent->v.flags);
     const int bits = (s.walked ? bitWalked : 0) | (flags & FL_ONGROUND ? bitOnGround : 0) |
                      (flags & FL_WATERJUMP ? bitWaterJump : 0) | (r.slopeWalk ? bitSlopeWalk : 0) |
                      (r.nostep ? bitNoStep : 0) | (r.waterDrag ? bitWaterDrag : 0) |
@@ -2676,8 +2609,13 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
                       (r.slide ? 16 : 0) | (s.slideSeen ? 32 : 0) | (slideTimes ? 64 : 0) | (s.heldNow ? 128 : 0));
     if (s.slideSeen)
     {
-        MSG_WriteFloat(msg, sl.lastZ);
-        MSG_WriteFloat(msg, s.staminaLeft);
+        const slide::Tuning& t = r.slideTuning;
+        for (const float f :
+             {sl.lastZ, s.staminaLeft, t.least, t.top, t.boost, t.end, t.slope, t.steer, t.friction, t.cooldown, t.staminaPart, t.staminaStep})
+        {
+            MSG_WriteFloat(msg, f);
+        }
+        MSG_WriteByte(msg, t.staminaParts);
     }
     if (slideTimes)
     {
@@ -2828,10 +2766,15 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
             MSG_WriteFloat(msg, f);
         }
     }
-    MSG_WriteFloat(msg, r.boxHeight);
-    MSG_WriteFloat(msg, r.maxsZ);
-    MSG_WriteFloat(msg, r.crawlTop);
-    MSG_WriteFloat(msg, r.minsZ);
+    for (const float f :
+         {r.maxspeed,    r.stickScale,   r.accelerate,     r.friction,  r.stopspeed, r.edgefriction, r.gravity,
+          r.maxvelocity, r.stepsize,     r.roomscaleScale, r.jumpSpeed, r.boxHeight, r.feetZ,        r.waistZ,
+          r.eyeZ,        r.shallowStick, r.wadeStick,      r.swimStick, r.swimMax,   r.glide,        r.swimMost,
+          r.maxsZ,       r.crawlTop,     r.crawlFriction,  r.crawlMost, r.minsZ,     r.crouchStick})
+    {
+        MSG_WriteFloat(msg, f);
+    }
+    MSG_WriteFloat(msg, vr_hull_width.value > 0.f ? vr_hull_width.value : 0.f);
     // The movers near him in motion (B8e): their velocity and the time to their stop (SV_PushMove ends a move at its
     // think: SUB_CalcMove's), so his replay meets a lift or door where it will be, and no further than it goes.
     int nums[maxMovers];

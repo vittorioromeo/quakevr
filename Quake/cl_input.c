@@ -476,7 +476,7 @@ void CL_SendMove (const usercmd_t *cmd)
 		// QVR END
 	}
 
-	buf.maxsize = q_max (buf.cursize, 1024); // QVR: (mpoverflow) the voice's room as before the larger buffer
+	buf.maxsize = q_max (buf.cursize, DATAGRAM_MTU); // QVR: leave voice the rest of the packet after move repeats
 	VR_WriteVoice (&buf); // QVR: voice chat's frames (vr/vr_voicechat.cpp, B10v)
 
 //

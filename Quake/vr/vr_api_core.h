@@ -43,7 +43,7 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    68 // (68: flatscreen prediction + wire protocol compaction: QVR_SVC_PREDICT_RULES, body-framed QVR_CLC_MOVES, compact
+    68 // (68: prediction and wire compaction: body-framed QVR_CLC_MOVES, compact
        // QVR_SVC_ARMPOSE/RAGPOSE/AVATAR, batched QVR_SVC_TRACER_BATCH;
        // 67: meleesmooth: an armed humanoid's pose message's hand places in sixty-fourths of a unit (QVR_SVC_ARMPOSE);
        // 66: revseat: vr_teleport_enabled a per-player preference (vr_prefs), vr_teleport_range and vr_drill_sound_old

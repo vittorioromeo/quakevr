@@ -73,6 +73,23 @@ constexpr za::I32 quantMost    = 1 << 30;
                : (r <= -static_cast<float>(quantMost) ? -quantMost : static_cast<za::I32>(r));
 }
 
+// A box's axes before its centre. Derive presence from the same quantized axis at
+// both ends, including an axis so small that it rounds to zero. No extra flag.
+template <class V>
+constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
+{
+    for (int i = 1; i < 4; ++i)
+    {
+        v.abs(box[i], posScale);
+    }
+    v.rel(box[0], v.lastAxis() ? origin : glm::vec3{0.f}, posScale);
+}
+
+[[nodiscard]] constexpr glm::vec2 yawAxes(float yaw)
+{
+    return yaw == 0.f ? glm::vec2{1.f, 0.f} : glm::vec2{za::cos(glm::radians(yaw)), za::sin(glm::radians(yaw))};
+}
+
 // The move's fields in their order, each with its kind: one list for counting, quantizing and dequantizing. Its origin
 // first (the places from it follow).
 template <class V>
@@ -126,31 +143,9 @@ constexpr void visitMove(WireMove& m, V& v)
         v.abs(r.loadPortAxis[h], unitScale);
         v.abs(r.loadPortFace[h], unitScale);
         v.abs(r.launchOfs[h], posScale);
-        for (int i = 1; i < 4; i++)
-        {
-            v.abs(r.magBox[h][i], posScale);
-        }
-        if (r.magBox[h][1] != glm::vec3{0.f})
-        {
-            v.rel(r.magBox[h][0], o, posScale);
-        }
-        else
-        {
-            v.abs(r.magBox[h][0], posScale); // (all zero: none, kept exactly)
-        }
+        visitBox(r.magBox[h], o, v);
     }
-    for (int i = 1; i < 4; i++)
-    {
-        v.abs(r.ammoPouch[i], posScale);
-    }
-    if (r.ammoPouch[1] != glm::vec3{0.f})
-    {
-        v.rel(r.ammoPouch[0], o, posScale);
-    }
-    else
-    {
-        v.abs(r.ammoPouch[0], posScale);
-    }
+    visitBox(r.ammoPouch, o, v);
     v.integer(r.lampLit);
     v.rel(r.lampLens, o, posScale);
     v.abs(r.lampDir, unitScale);
@@ -190,32 +185,27 @@ constexpr void visitMove(WireMove& m, V& v)
     v.real(b.action.aimRel, 8.f);
     v.abs(b.action.normal, 127.f);
     v.real(b.action.ahead, 8.f);
-    const glm::vec3  bodyTurn{0.f, b.yaw, 0.f};
-    VrDrawnHolsters& hs = r.holsters;
+    const glm::vec3  bodyTurn{0.f, b.valid ? b.yaw : 0.f, 0.f};
+    const glm::vec2  bodyAxes = yawAxes(bodyTurn.y);
+    VrDrawnHolsters& hs       = r.holsters;
     v.integer(hs.valid);
     v.integer(hs.weapons);
     v.integer(hs.mirrored);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         glm::vec3 slotAt = hs.valid ? hs.at[i] : o;
-        v.framed(slotAt, o, b.yaw, drawnScale);
-        if (hs.valid)
-        {
-            v.store(hs.at[i], slotAt);
-        }
+        v.framed(slotAt, o, bodyAxes, drawnScale);
+        v.store(hs.at[i], hs.valid ? slotAt : glm::vec3{0.f});
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
-        const bool hasWpn = (hs.weapons & (1 << i)) != 0;
+        const bool hasWpn = hs.valid && (hs.weapons & (1 << i)) != 0;
         glm::vec3  wAt    = hasWpn ? hs.origin[i] : o;
         glm::vec3  wAng   = hasWpn ? hs.angles[i] : bodyTurn;
-        v.framed(wAt, o, b.yaw, drawnScale);
+        v.framed(wAt, o, bodyAxes, drawnScale);
         v.turned(wAng, bodyTurn, gearAngScale);
-        if (hasWpn)
-        {
-            v.store(hs.origin[i], wAt);
-            v.store(hs.angles[i], wAng);
-        }
+        v.store(hs.origin[i], hasWpn ? wAt : glm::vec3{0.f});
+        v.store(hs.angles[i], hasWpn ? wAng : glm::vec3{0.f});
     }
     VrDrawnGear& gear = r.gear; // (his worn gear as drawn: the others draw it, syncfix)
     v.integer(gear.shown);
@@ -225,6 +215,7 @@ constexpr void visitMove(WireMove& m, V& v)
     // turn), the rest from his body (its yaw): unchanged while he walks, turns or swings his arms, so the delta from
     // the acknowledged move stays empty (the move up grew by half under 10% loss sent from his origin).
     const VrDrawnHand& wristHand = r.drawn[gear.wrist ? 1 : 0];
+    const glm::vec2    wristAxes = yawAxes(wristHand.handAngles.y);
     for (int i = 0; i < VrDrawnGear::count; i++)
     {
         v.integer(gear.model[i]);
@@ -239,7 +230,7 @@ constexpr void visitMove(WireMove& m, V& v)
         const bool shown = (gear.shown & (1 << i)) != 0;
         glm::vec3  at    = shown ? gear.origin[i] : from;
         glm::vec3  ang   = shown ? gear.angles[i] : turn;
-        v.framed(at, from, turn[1], gearScale);
+        v.framed(at, from, onWrist ? wristAxes : bodyAxes, gearScale);
         v.turned(ang, turn, gearAngScale);
         if (shown)
         {
@@ -269,7 +260,11 @@ struct Counter
     {
         n += 3;
     }
-    constexpr void framed(glm::vec3&, const glm::vec3&, float, float)
+    [[nodiscard]] constexpr bool lastAxis() const
+    {
+        return false;
+    }
+    constexpr void framed(glm::vec3&, const glm::vec3&, const glm::vec2&, float)
     {
         n += 3;
     }
@@ -325,10 +320,14 @@ struct Quantizer
             q.v[i++] = toQuant(x[k] - o[k], scale);
         }
     }
-    void framed(glm::vec3& x, const glm::vec3& o, float yaw, float scale)
+    [[nodiscard]] bool lastAxis() const
+    {
+        return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
+    }
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
     {
         const glm::vec3 d = x - o;
-        const float     c = za::cos(glm::radians(yaw)), s = za::sin(glm::radians(yaw));
+        const float     c = axes.x, s = axes.y;
         q.v[i++] = toQuant(d.x * c + d.y * s, scale);
         q.v[i++] = toQuant(d.y * c - d.x * s, scale);
         q.v[i++] = toQuant(d.z, scale);
@@ -382,10 +381,13 @@ struct Dequantizer
             x[k] = o[k] + static_cast<float>(q.v[i++]) / scale;
         }
     }
-    // (from `o` in the frame turned by `yaw` degrees: Quantizer::framed's inverse)
-    void framed(glm::vec3& x, const glm::vec3& o, float yaw, float scale)
+    [[nodiscard]] bool lastAxis() const
     {
-        const float c = za::cos(glm::radians(yaw)), s = za::sin(glm::radians(yaw));
+        return q.v[i - 1] || q.v[i - 2] || q.v[i - 3];
+    }
+    void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale)
+    {
+        const float c = axes.x, s = axes.y;
         const float fx = static_cast<float>(q.v[i++]) / scale, fy = static_cast<float>(q.v[i++]) / scale;
         const float fz = static_cast<float>(q.v[i++]) / scale;
         x              = glm::vec3{o.x + fx * c - fy * s, o.y + fx * s + fy * c, o.z + fz};
@@ -693,7 +695,7 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     // Wi-Fi stall) the first is written whole, and a VR player's whole move with his repeats outgrew CL_SendMove's
     // 1024 B: "SZ_GetSpace: overflow", his game gone (a Quest's). Now the oldest repeats go first until it fits
     // moveBudget; the newest is always sent (QVR_MOVE_BUFFER holds a whole one).
-    const int          budget    = za::min(buf->maxsize - buf->cursize, moveBudget);
+    const int          budget    = za::min(buf->maxsize, moveBudget) - buf->cursize;
     const Quant* const baseQuant = haveBase ? &c.moves[base % ring] : &zeroQuant;
     sizebuf_t&         out       = moveScratch.buf;
     for (;; first++)

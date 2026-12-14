@@ -8,6 +8,7 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "common.h"
+#include "mathlib.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/IsFinite.hpp"
@@ -225,46 +226,47 @@ struct GearFrame
 {
     glm::vec3 from;
     glm::vec3 turn;
-    bool      full3d{false};
+    glm::mat3 basis{1.f}; // forward, left, up
 };
 
-[[nodiscard]] GearFrame gearFrame(int piece, int wrist, const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands)
+[[nodiscard]] GearFrame bodyFrame(const glm::vec3& origin, float yaw)
 {
-    if (piece >= VrDrawnGear::gadget && piece < VrDrawnGear::pouch)
+    const float c = za::cos(glm::radians(yaw)), s = za::sin(glm::radians(yaw));
+    return {origin, {0.f, yaw, 0.f}, {{c, s, 0.f}, {-s, c, 0.f}, {0.f, 0.f, 1.f}}};
+}
+
+// Use only a hand actually sent. The gadget and its straps share one basis, including pitch and roll.
+[[nodiscard]] GearFrame wristFrame(const VrDrawnGear& gear, const VrDrawnHand* hands, const GearFrame& body)
+{
+    constexpr int wristMask = (1 << VrDrawnGear::pouch) - (1 << VrDrawnGear::gadget);
+    if (!(gear.shown & wristMask))
     {
-        const VrDrawnHand& h = hands[wrist ? 1 : 0];
-        return GearFrame{h.handOrigin, h.handAngles, true};
+        return body;
     }
-    return GearFrame{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
+    const VrDrawnHand& h = hands[gear.wrist ? 1 : 0];
+    if (!(h.flags & (VrDrawnHand::handBit | VrDrawnHand::solveBit)))
+    {
+        return body;
+    }
+    vec3_t ang{h.handAngles.x, h.handAngles.y, h.handAngles.z}, fwd, right, up;
+    AngleVectors(ang, fwd, right, up);
+    return {h.handOrigin, h.handAngles, {{fwd[0], fwd[1], fwd[2]}, {-right[0], -right[1], -right[2]}, {up[0], up[1], up[2]}}};
 }
 
 [[nodiscard]] glm::vec3 gearLocal(const glm::vec3& x, const GearFrame& f)
 {
-    const glm::vec3 d = x - f.from;
-    if (f.full3d)
-    {
-        vec3_t ang{f.turn.x, f.turn.y, f.turn.z}, fwd, right, up;
-        AngleVectors(ang, fwd, right, up);
-        return glm::vec3{d.x * fwd[0] + d.y * fwd[1] + d.z * fwd[2],
-                         -(d.x * right[0] + d.y * right[1] + d.z * right[2]),
-                         d.x * up[0] + d.y * up[1] + d.z * up[2]};
-    }
-    const float c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
-    return glm::vec3{d.x * c + d.y * s, d.y * c - d.x * s, d.z};
+    return (x - f.from) * f.basis;
 }
 
 [[nodiscard]] glm::vec3 gearWorld(const glm::vec3& l, const GearFrame& f)
 {
-    if (f.full3d)
-    {
-        vec3_t ang{f.turn.x, f.turn.y, f.turn.z}, fwd, right, up;
-        AngleVectors(ang, fwd, right, up);
-        return f.from + glm::vec3{fwd[0] * l.x - right[0] * l.y + up[0] * l.z,
-                                  fwd[1] * l.x - right[1] * l.y + up[1] * l.z,
-                                  fwd[2] * l.x - right[2] * l.y + up[2] * l.z};
-    }
-    const float c = za::cos(glm::radians(f.turn[1])), s = za::sin(glm::radians(f.turn[1]));
-    return f.from + glm::vec3{l.x * c - l.y * s, l.x * s + l.y * c, l.z};
+    return f.from + f.basis * l;
+}
+
+[[nodiscard]] glm::vec3 readGearAngles(const GearFrame& frame)
+{
+    const glm::vec3 a = readAngles16() + frame.turn;
+    return a - 360.f * glm::floor((a + 180.f) / 360.f);
 }
 } // namespace
 
@@ -273,11 +275,13 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
     MSG_WriteShort(buf, g.shown);
     MSG_WriteShort(buf, g.mirrored);
     MSG_WriteByte(buf, g.wrist);
+    const GearFrame body  = bodyFrame(origin, bodyYaw);
+    const GearFrame wrist = wristFrame(g, hands, body);
     for (int i = 0; i < VrDrawnGear::count; i++)
     {
         if (g.shown & (1 << i))
         {
-            const GearFrame f = gearFrame(i, g.wrist, origin, bodyYaw, hands);
+            const GearFrame& f = i >= VrDrawnGear::gadget && i < VrDrawnGear::pouch ? wrist : body;
             MSG_WriteShort(buf, g.model[i]);
             MSG_WriteByte(buf, g.frame[i]);
             MSG_WriteByte(buf, g.skin[i]);
@@ -298,21 +302,22 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
 VrDrawnGear readDrawnGear(const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands)
 {
     VrDrawnGear g;
-    g.shown    = static_cast<za::U16>(MSG_ReadShort());
-    g.mirrored = static_cast<za::U16>(MSG_ReadShort());
-    g.wrist    = static_cast<za::U8>(MSG_ReadByte() ? 1 : 0);
+    g.shown               = static_cast<za::U16>(MSG_ReadShort());
+    g.mirrored            = static_cast<za::U16>(MSG_ReadShort());
+    g.wrist               = static_cast<za::U8>(MSG_ReadByte() ? 1 : 0);
+    const GearFrame body  = bodyFrame(origin, bodyYaw);
+    const GearFrame wrist = wristFrame(g, hands, body);
     for (int i = 0; i < VrDrawnGear::count; i++)
     {
         if (g.shown & (1 << i))
         {
-            const GearFrame f = gearFrame(i, g.wrist, origin, bodyYaw, hands);
-            g.model[i]        = static_cast<za::U16>(MSG_ReadShort());
-            g.frame[i]        = static_cast<za::U8>(MSG_ReadByte());
-            g.skin[i]         = static_cast<za::U8>(MSG_ReadByte());
-            g.scale[i]        = static_cast<za::U8>(MSG_ReadByte());
-            g.origin[i]       = gearWorld(readEighths(glm::vec3{0.f}), f);
-            const glm::vec3 a = readAngles16() + f.turn; // (in -180..180, as a whole turn read back is)
-            g.angles[i]       = a - 360.f * glm::floor((a + 180.f) / 360.f);
+            const GearFrame& f = i >= VrDrawnGear::gadget && i < VrDrawnGear::pouch ? wrist : body;
+            g.model[i]         = static_cast<za::U16>(MSG_ReadShort());
+            g.frame[i]         = static_cast<za::U8>(MSG_ReadByte());
+            g.skin[i]          = static_cast<za::U8>(MSG_ReadByte());
+            g.scale[i]         = static_cast<za::U8>(MSG_ReadByte());
+            g.origin[i]        = gearWorld(readEighths(glm::vec3{0.f}), f);
+            g.angles[i]        = readGearAngles(f);
         }
     }
     if (g.shown & (1 << VrDrawnGear::ammoPouch))
@@ -440,7 +445,7 @@ void writeDrawnHolsters(sizebuf_t* buf, const VrDrawnHolsters& h, const glm::vec
     }
     MSG_WriteByte(buf, h.weapons);
     MSG_WriteByte(buf, h.mirrored);
-    const GearFrame f{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
+    const GearFrame f = bodyFrame(origin, points ? 0.f : bodyYaw);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         if (h.weapons & (1 << i))
@@ -477,9 +482,9 @@ VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points, float bo
             p = readEighths(origin);
         }
     }
-    h.weapons  = static_cast<za::U8>(MSG_ReadByte());
-    h.mirrored = static_cast<za::U8>(MSG_ReadByte());
-    const GearFrame f{origin, glm::vec3{0.f, bodyYaw, 0.f}, false};
+    h.weapons         = static_cast<za::U8>(MSG_ReadByte());
+    h.mirrored        = static_cast<za::U8>(MSG_ReadByte());
+    const GearFrame f = bodyFrame(origin, points ? 0.f : bodyYaw);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
         if (h.weapons & (1 << i))
@@ -494,9 +499,8 @@ VrDrawnHolsters readDrawnHolsters(const glm::vec3& origin, bool points, float bo
             }
             else
             {
-                h.origin[i]       = gearWorld(readEighths(glm::vec3{0.f}), f);
-                const glm::vec3 a = readAngles16() + f.turn;
-                h.angles[i]       = a - 360.f * glm::floor((a + 180.f) / 360.f);
+                h.origin[i] = gearWorld(readEighths(glm::vec3{0.f}), f);
+                h.angles[i] = readGearAngles(f);
             }
         }
     }

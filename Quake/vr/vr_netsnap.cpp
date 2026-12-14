@@ -1527,7 +1527,7 @@ void serverEnd(sizebuf_t* msg)
 
     // Its budget (B12): the room left after what is written and the broadcast to come (its events before poses, as when
     // the poses came after it; at most half), and under his rate what his bucket holds after them.
-    const int culledNow = bl.client && bl.client->edict ? VR_PreparedBroadcastBytes(bl.client->edict) : sv.datagram.cursize;
+    const int culledNow = bl.client && bl.client->edict ? VR_PrepareBroadcast(bl.client->edict) : sv.datagram.cursize;
     const int broadcast = za::min(culledNow + VR_HeldBroadcastBytes(bl.slot), room / 2); // (B13c: and held)
     int       budget    = room - broadcast;
     if (bl.rate > 0)

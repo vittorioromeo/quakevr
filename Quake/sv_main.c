@@ -1426,10 +1426,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 	SV_WriteEntitiesToClient (client->edict, &msg);
 	VR_ProfileEnd (); // QVR
 	if (snap)
-	{
-		VR_PrepareBroadcast (SV_IsLocalClient (client), client->edict, msg.maxsize);
 		VR_SnapEnd (&msg); // QVR: ... with the avatars it sees, delta-coded against the one it acknowledged
-	}
 
 // copy the server datagram if there is space
 	// QVR BEGIN: the frames' before it he got no datagram (vr_net_sendhz, B13c)
@@ -1640,6 +1637,7 @@ void SV_SendClientMessages (void)
 {
 	int			i;
 
+	VR_FlushTracers (); // QVR: finish the frame before any client reserves its event span
 // update frags, names, etc
 	SV_UpdateToReliableMessages ();
 

@@ -61,6 +61,7 @@
 #include "vr_motion.hpp"
 #include "vr_animrec.hpp"
 #include "vr_mem.hpp"
+#include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>

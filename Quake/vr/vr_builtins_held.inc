@@ -1025,97 +1025,20 @@ void agpsShort(float v)
     MSG_WriteShort(d, static_cast<int>(v));
     VR_BroadcastWritten(d);
 }
-void agpsLong(za::U32 v)
+void agpsVec(const float* v) // (VR_AGP_WriteVec)
 {
-    if (agpsScoped)
+    for (int i = 0; i < 3; i++)
     {
-        MSG_WriteLong(agpsScoped, static_cast<int>(v));
-    }
-    else
-    {
-        MSG_WriteLong(&sv.datagram, static_cast<int>(v));
-    }
-}
-
-za::U32 agpsPackFrame4(const float fwIn[3], const float upIn[3])
-{
-    glm::vec3   f{fwIn[0], fwIn[1], fwIn[2]};
-    const float fl = glm::length(f);
-    f              = fl > 1e-5f ? f / fl : glm::vec3{1.f, 0.f, 0.f};
-    glm::vec3 u{upIn[0], upIn[1], upIn[2]};
-    u                 = u - f * glm::dot(u, f);
-    const float ul    = glm::length(u);
-    u                 = ul > 1e-5f ? u / ul
-                                   : (za::fabs(f.z) < 0.9f ? glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, f))
-                                                           : glm::normalize(glm::cross(glm::vec3{1.f, 0.f, 0.f}, f)));
-    const glm::vec3 l = glm::cross(u, f);
-    // Rotation matrix M = [f, l, u] (columns: x=f, y=l, z=u) -> unit quaternion (w, x, y, z)
-    const float m00 = f.x, m01 = l.x, m02 = u.x;
-    const float m10 = f.y, m11 = l.y, m12 = u.y;
-    const float m20 = f.z, m21 = l.z, m22 = u.z;
-    float       c[4];
-    const float tr = m00 + m11 + m22;
-    if (tr > 0.f)
-    {
-        const float s = 2.f * za::sqrt(tr + 1.f);
-        c[0]          = 0.25f * s;
-        c[1]          = (m21 - m12) / s;
-        c[2]          = (m02 - m20) / s;
-        c[3]          = (m10 - m01) / s;
-    }
-    else if (m00 > m11 && m00 > m22)
-    {
-        const float s = 2.f * za::sqrt(1.f + m00 - m11 - m22);
-        c[0]          = (m21 - m12) / s;
-        c[1]          = 0.25f * s;
-        c[2]          = (m01 + m10) / s;
-        c[3]          = (m02 + m20) / s;
-    }
-    else if (m11 > m22)
-    {
-        const float s = 2.f * za::sqrt(1.f + m11 - m00 - m22);
-        c[0]          = (m02 - m20) / s;
-        c[1]          = (m01 + m10) / s;
-        c[2]          = 0.25f * s;
-        c[3]          = (m12 + m21) / s;
-    }
-    else
-    {
-        const float s = 2.f * za::sqrt(1.f + m22 - m00 - m11);
-        c[0]          = (m10 - m01) / s;
-        c[1]          = (m02 + m20) / s;
-        c[2]          = (m12 + m21) / s;
-        c[3]          = 0.25f * s;
-    }
-    int big = 0;
-    for (int i = 1; i < 4; i++)
-    {
-        big = za::fabs(c[i]) > za::fabs(c[big]) ? i : big;
-    }
-    constexpr float invSqrt2 = 0.70710678f;
-    const float     sign     = c[big] < 0.f ? -1.f : 1.f;
-    za::U32         bits     = static_cast<za::U32>(big);
-    int             k        = 0;
-    for (int i = 0; i < 4; i++)
-    {
-        if (i == big)
+        if (agpsScoped)
         {
+            MSG_WriteCoord(agpsScoped, v[i], sv.protocolflags);
             continue;
         }
-        const int v = static_cast<int>(agpsMax(-511.f, agpsMin(511.f, agpsRint(c[i] * sign / invSqrt2 * 511.f))));
-        bits |= (static_cast<za::U32>(v) & 0x3ffu) << (2 + 10 * k);
-        k++;
+        sizebuf_t* d = VR_BroadcastDest(4);
+        MSG_WriteCoord(d, v[i], sv.protocolflags);
+        VR_BroadcastWritten(d);
     }
-    return bits;
 }
-
-void agpsLocalFrame4(const float* fw, const float* up, const Bindings& b)
-{
-    const float lf[3] = {agpsDot(fw, b.agPose[Bindings::agpF]), -agpsDot(fw, b.agPose[Bindings::agpR]), fw[2]};
-    const float lu[3] = {agpsDot(up, b.agPose[Bindings::agpF]), -agpsDot(up, b.agPose[Bindings::agpR]), up[2]};
-    agpsLong(agpsPackFrame4(lf, lu));
-}
-
 void agpsDir(const float* v) // (VR_AGP_WriteDir)
 {
     for (int i = 0; i < 3; i++)
@@ -1130,11 +1053,38 @@ void agpsShorts(const float* v, float per) // (VR_AGP_WriteShorts)
         agpsShort(agpsRint(agpsMax(-32000, agpsMin(32000, v[i] * per))));
     }
 }
+// Keep both bases, even at the ends of the blend. The renderer interpolates the body and
+// gun orientations independently before mixing them, and always uses the left-hand offset.
+void agpsFrame(const glm::vec3& forward, const glm::vec3& up, bool compact)
+{
+    if (!compact)
+    {
+        agpsDir(&forward.x);
+        agpsDir(&up.x);
+        return;
+    }
+    const float     len  = glm::length(forward);
+    const glm::vec3 f    = len > 1e-5f ? forward / len : glm::vec3{1.f, 0.f, 0.f};
+    glm::vec3       left = glm::cross(up, f);
+    if (glm::dot(left, left) < 1e-10f)
+    {
+        left = glm::cross(za::fabs(f.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}, f);
+    }
+    left                 = glm::normalize(left);
+    const glm::quat q    = glm::quat_cast(glm::mat3{f, left, glm::cross(f, left)});
+    sizebuf_t*      dest = agpsScoped ? agpsScoped : VR_BroadcastDest(4);
+    MSG_WriteLong(dest, static_cast<int>(netquat::pack(q)));
+    if (!agpsScoped)
+    {
+        VR_BroadcastWritten(dest);
+    }
+}
+
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
 bool agSwingSend(edict_t* g, edict_t* p); // (vr_builtins_agpose.inc: a swing's weapon on its straight way; a dry run)
 
 // float(entity g, entity p, entity pL, float fl, float bytes, vector gx, vector gy, vector gz) agposesend: armed humanoid
-// `g`'s pose this server frame (QVR_SVC_ARMPOSE) to MSG_BROADCAST, the bytes QC VR_AGP_Pose's ~50 Write calls made, from
+// `g`'s pose this server frame (QVR_SVC_ARMPOSE) to MSG_BROADCAST, the fields of QC VR_AGP_Pose, from
 // its globals (vr_agp_*, vr_agk_*; vr_agp_waist) and: `p` its weapon (world: reaching, or fists), `pL` its left one, `fl`
 // the flags byte + 256 x the off-hand block's byte + 65536 with the body's block, `bytes` the IK stretch's byte + 256 x
 // the take's, `gx`, `gy`, `gz` the gun's axes. FALSE: not written (vr_agposesend 0, or a global missing): QC writes it.
@@ -1230,37 +1180,31 @@ void PF_agposesend()
     agpsScoped = qvr::server::scopedBegin(G_EDICTNUM(OFS_PARM0));
     agpsByte(39); // svc_quakevr
     agpsByte(36); // QVR_SVC_ARMPOSE
-    agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM0)));
+    // A negative grunt number marks compact frames. Single player stays bit-identical, and
+    // QC's fallback writer (vr_agposesend 0 or a missing global) still sends a positive number.
+    static_assert(MAX_EDICTS <= 32768);
+    const bool compact = svs.maxclients > 1;
+    const int  grunt   = G_EDICTNUM(OFS_PARM0);
+    agpsShort(static_cast<float>(compact ? -grunt : grunt));
     agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM1)));
     agpsByte(static_cast<float>(sendFl));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWr))) * 255));
     agpsShorts(glob(Bindings::agpV), 64); // (meleesmooth: sixty-fourths, as QC's)
-    const int woByte = static_cast<int>(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
-    const int wlByte = static_cast<int>(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
-    agpsByte(static_cast<float>(woByte));
-    agpsByte(static_cast<float>(wlByte));
-    if (woByte < 255)
-    {
-        agpsLocalFrame4(glob(Bindings::agpFw), glob(Bindings::agpUp), b);
-    }
-    if (woByte > 0)
-    {
-        const float gf[3] = {agpsDot(glob(Bindings::agpFw), gx),
-                             agpsDot(glob(Bindings::agpFw), gy),
-                             agpsDot(glob(Bindings::agpFw), gz)};
-        const float gu[3] = {agpsDot(glob(Bindings::agpUp), gx),
-                             agpsDot(glob(Bindings::agpUp), gy),
-                             agpsDot(glob(Bindings::agpUp), gz)};
-        agpsLong(agpsPackFrame4(gf, gu));
-    }
-    if (wlByte > 0)
-    {
-        agpsShorts(glob(Bindings::agpVl), 64);
-    }
+    const auto bodyDir = [&b](const float* w)
+    { return glm::vec3{agpsDot(w, b.agPose[Bindings::agpF]), -agpsDot(w, b.agPose[Bindings::agpR]), w[2]}; };
+    const auto gunDir = [gx, gy, gz](const float* w)
+    { return glm::vec3{agpsDot(w, gx), agpsDot(w, gy), agpsDot(w, gz)}; };
+    const float* fw = glob(Bindings::agpFw);
+    const float* up = glob(Bindings::agpUp);
+    agpsFrame(bodyDir(fw), bodyDir(up), compact);
+    agpsFrame(gunDir(fw), gunDir(up), compact);
+    agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
+    agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
+    agpsShorts(glob(Bindings::agpVl), 64);
     if (sendFl & 8) // VR_AGP_LEFTWPN
     {
         agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM2)));
-        agpsLocalFrame4(glob(Bindings::agpFwl), glob(Bindings::agpUpl), b);
+        agpsFrame(bodyDir(glob(Bindings::agpFwl)), bodyDir(glob(Bindings::agpUpl)), compact);
     }
     if (body)
     {
@@ -1271,7 +1215,7 @@ void PF_agposesend()
         }
         agpsDir(glob(Bindings::agpElr));
         agpsDir(glob(Bindings::agpEll));
-        agpsShorts(glob(Bindings::agpWaist), 64);
+        agpsVec(glob(Bindings::agpWaist));
         if (sendFl & 1) // VR_AGP_FIXED
         {
             agpsByte(static_cast<float>((bytes >> 8) & 255));

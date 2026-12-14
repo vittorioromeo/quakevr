@@ -29,8 +29,7 @@ inline constexpr int maxEnemyFlashes = 8;
 
 // QVR_SVC_FIRED and QVR_SVC_TRACER.
 void parseFired();
-void parseTracer();
-void parseTracerBatch();
+void parseTracer(bool batch);
 
 // The drawn hand `hand`'s recoil this frame (world units and degrees, as painknock::offset), `handAngles` the hand's
 // drawn angles (which way back is, and the gun's own axes: `angles`, added to them, turn the muzzle up and sideways

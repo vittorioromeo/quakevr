@@ -1,7 +1,7 @@
 // vr_predict.hpp -- a remote client's own walk predicted (MP_PLAN.md, B8).
 //
 // Server: a remote client's moves (QVR_CLC_MOVES) are queued as they are read; a server frame whose walk is plain (on
-// foot, not swimming, lying, flat-screen sliding, dead, hanging or climbing) runs them one by one through vr_pmove.cpp,
+// foot, including flat-screen crouch and slide) runs them one by one through vr_pmove.cpp,
 // each for its own frame's time, instead of SV_AirMove and SV_WalkMove once with the newest. His datagram then carries
 // the state after the newest move run and the rules it ran by (QVR_SVC_PREDICT, a snapshot record).
 //
@@ -46,12 +46,11 @@ void botWalk(edict_t* ent, float* obstructed);
 
 // Client.
 void parseState();  // QVR_SVC_PREDICT's body
-void parseRules();  // QVR_SVC_PREDICT_RULES's body (reliable static movement & slide tuning)
 void clientClear(); // a new connection or map
 void init();        // vr_mp_predict_report, vr_mp_predict_probe
 void report();      // "mp_predict: ..." (vr_mp_status, vr_mp_predict_report)
 // (sysprefs, part A Loco 2) A headset's slide as the server last said it in his prediction state (QVR_SVC_PREDICT's
-// slide bits): false when none has come (not connected to another server, flatscreen play, the first moves).
+// slide bits): false when none has come (not connected to another server, the first moves).
 [[nodiscard]] bool ownSlide(bool& on, bool& airborne);
 // (B13) The corrections of half a unit or more since the game started and the sum of their lengths in units (the net
 // HUD's, never reset).

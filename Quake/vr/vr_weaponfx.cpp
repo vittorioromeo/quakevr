@@ -899,40 +899,21 @@ void applyTracer(int ent, int hand, glm::vec3 from, const glm::vec3& to)
     }
 }
 
-void parseTracer()
-{
-    const int ent  = MSG_ReadShort();
-    const int hand = MSG_ReadByte();
-    glm::vec3 from, to;
-    for (int i = 0; i < 3; i++)
-    {
-        from[i] = MSG_ReadCoord(cl.protocolflags);
-    }
-    for (int i = 0; i < 3; i++)
-    {
-        to[i] = MSG_ReadCoord(cl.protocolflags);
-    }
-    applyTracer(ent, hand, from, to);
-}
-
-void parseTracerBatch()
+void parseTracer(bool batch)
 {
     const int ent  = MSG_ReadShort();
     const int hand = MSG_ReadByte();
     glm::vec3 from;
     for (int i = 0; i < 3; i++)
-    {
         from[i] = MSG_ReadCoord(cl.protocolflags);
-    }
-    const int count = MSG_ReadByte();
+    const int count = batch ? MSG_ReadByte() : 1;
     for (int k = 0; k < count && !msg_badread; k++)
     {
         glm::vec3 to;
         for (int i = 0; i < 3; i++)
-        {
             to[i] = MSG_ReadCoord(cl.protocolflags);
-        }
-        applyTracer(ent, hand, from, to);
+        if (!msg_badread)
+            applyTracer(ent, hand, from, to);
     }
 }
 
