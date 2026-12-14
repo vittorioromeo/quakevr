@@ -292,7 +292,8 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     // A suspended enemy can remain in the fall drive until released. Its neck and
     // voice still react while the balance/fall solver owns the rest of the pose.
     in.react = true;
-    if (a.on && !a.struggle.on)
+    // A held non-humanoid may already be at rest. Its voice needs no motor drive.
+    if ((a.on || !humanoid) && !a.struggle.on)
     {
         auto& g = a.struggle;
         if (g.nextVoice == 0.0)

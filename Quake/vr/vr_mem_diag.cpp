@@ -106,7 +106,9 @@ void checkRecorded(const char* scene, const int wantServer, const int wantClient
     {
         ResetEvent event;
         int        want;
-    } events[] = {{ResetEvent::ServerWorld, wantServer}, {ResetEvent::ClientState, wantClient}};
+    } events[] = {{ResetEvent::ServerWorld, wantServer},
+                  {ResetEvent::ClientWorld, wantClient},
+                  {ResetEvent::ClientState, wantClient}};
     for (const auto& [event, want] : events)
     {
         const int n   = runs[static_cast<int>(event)];

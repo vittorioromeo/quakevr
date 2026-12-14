@@ -1888,9 +1888,22 @@ bool signedDistance(const Shape&     shape,
                     glm::vec3&       at,
                     glm::vec3&       normal)
 {
-    Shape::Space&   space       = *shape.space;
-    const glm::mat4 realToWorld = shapeToWorld * glm::inverse(space.rawToReal);
-    const float     scale       = glm::length(glm::vec3{realToWorld[0]});
+    return DistanceQuery{shape, shapeToWorld}.sample(p, reach, distance, at, normal);
+}
+
+DistanceQuery::DistanceQuery(const Shape& model, const glm::mat4& placement) :
+    shape(model),
+    realToWorld(placement * glm::inverse(model.space->rawToReal)),
+    worldToReal(1.f),
+    scale(glm::length(glm::vec3{realToWorld[0]}))
+{
+    if (scale > 1e-6f)
+        worldToReal = glm::inverse(realToWorld);
+}
+
+bool DistanceQuery::sample(const glm::vec3& p, float reach, float& distance, glm::vec3& at, glm::vec3& normal) const
+{
+    Shape::Space& space = *shape.space;
     if (!(scale > 1e-6f))
     {
         return false;
@@ -1899,7 +1912,6 @@ bool signedDistance(const Shape&     shape,
     {
         space.buildGrid(0.8f / scale); // about the hand's cells (a hand unit is about 0.4 world units)
     }
-    const glm::mat4 worldToReal = glm::inverse(realToWorld);
     const glm::vec3 q{worldToReal * glm::vec4{p, 1.f}};
     glm::vec3       closest, n;
     const float     d = space.nearest(q, reach / scale, &closest, &n);

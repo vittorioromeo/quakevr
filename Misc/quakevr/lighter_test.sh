@@ -29,10 +29,11 @@ check $(grep -q 'vr_dynbundle lit' <<<"$s" && echo 1 || echo 0) "yard fuse catch
 # Observe the belt hover, throw faster than the former gadget-only cap, and recall in flight.
 s=$(run_lighter "map vrtesthall;wait70;vr_mock_hand_to off lighter;wait6;vr_lighter_info;vr_mock_button off grip 1;wait6;vr_mock_hand off -0.15 1.35 -0.4 0 0 0;wait20;vr_magholster_return_time 0;vr_magholster_return_distance 0;vr_lighter_toggle;wait30;vr_mock_hand_glide 0.13;vr_mock_hand_to off -4 -245 55;wait8;vr_mock_button off grip 0;wait2;vr_lighter_info;wait26;vr_lighter_info;vr_magholster_return;wait35;vr_lighter_info")
 check $(grep -q 'loose=0 .*hover=1' <<<"$s" && awk -F'speed=' '/loose=1/ && $2+0>3 {n++} END {exit n!=2}' <<<"$s" && [[ $(states "$s") == "$belt|hand=-1 open=1 frame=8 lit=1|hand=-1 open=1 frame=8 lit=1|$belt" ]] && echo 1 || echo 0) "belt hover, uncapped light prop throw, manual recall"
-# Let a real loose torch go cold, then keep the flame at its head for more than a second.
-torch="map vrtesthall;wait70;god;vr_walltorch_die_time 0.1;vr_physics_spawn light_torch_small_walltorch 48 0;vr_mock_hand main 0.1 1.25 -0.25 70 0 0;vr_mock_hand off -0.25 0.85 -0.15 0 0 0;wait20;+grabright;vr_mock_button main grip 1;vr_test_walltorch_shot 24;wait30;vr_mock_hand main 0.15 0.75 -0.15 0 0 0;wait20;-grabright;vr_mock_button main grip 0;wait100;vr_lighter_take;vr_lighter_toggle;wait30;vr_mock_hand main 0.3 1.4 -0.3 0 0 0;wait20;vr_walltorch_die_time 6;vr_mock_hand_to off 3 -275 2;wait100"
+# The current grip drops the torch at (7.3, -284.9, 3.3), facing yaw 78.
+# Put the wick at its head (+1.2 along the shaft) after it goes cold.
+torch="map vrtesthall;wait70;god;vr_walltorch_die_time 0.1;vr_physics_spawn light_torch_small_walltorch 48 0;vr_mock_hand main 0.1 1.25 -0.25 70 0 0;vr_mock_hand off -0.25 0.85 -0.15 0 0 0;wait20;+grabright;vr_mock_button main grip 1;vr_test_walltorch_shot 24;wait30;vr_mock_hand main 0.15 0.75 -0.15 0 0 0;wait20;-grabright;vr_mock_button main grip 0;wait100;vr_lighter_take;vr_lighter_toggle;wait30;vr_mock_hand main 0.3 1.4 -0.3 0 0 0;wait20;vr_walltorch_die_time 6;vr_mock_hand_to off 7 -283 2;wait100"
 for enabled in 0 1; do
-    s=$(run_lighter "vr_walltorch_relight $enabled;$torch")
+    s=$(run_lighter "vr_walltorch_relight $enabled;$torch" | sed '/^lighter_done/,$d')
     check $([[ $(grep -c '^walltorch: out at' <<<"$s") == 1 && $(grep -c '^walltorch: lit again from a lighter' <<<"$s") == "$enabled" ]] && echo 1 || echo 0) "single torch ignition with relighting $enabled"
 done
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'

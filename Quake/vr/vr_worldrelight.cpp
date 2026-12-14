@@ -172,7 +172,7 @@ void dropAll()
 }
 // (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
 mem::Reset serverWorldReset{"world relight", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
-mem::Reset clientStateReset{"world relight", mem::ResetEvent::ClientState, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
+mem::Reset clientStateReset{"world relight", mem::ResetEvent::ClientWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
 
 // The distance from p to the nearest carved box (huge: none).
 [[nodiscard]] double boxDistance(const glm::dvec3& p, const za::Vector<glm::dvec3>& boxes)

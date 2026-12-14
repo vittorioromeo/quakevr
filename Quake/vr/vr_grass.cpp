@@ -6944,15 +6944,16 @@ void clientReset()
     const int seatIndex        = seat::current().index;
     state.views.get(seatIndex) = {};
     bendmap::clear(seatIndex);
-    if (seatIndex == 0)
-    {
-        grasshands::resetRemote();
-        state.impulseCount   = 0;
-        state.uboFrame       = -1;
-        state.lastUpdateTime = 0.0;
-        state.walkerLeft     = 0.f;
-    }
 }
+void worldReset()
+{
+    grasshands::resetRemote();
+    state.impulseCount   = 0;
+    state.uboFrame       = -1;
+    state.lastUpdateTime = 0.0;
+    state.walkerLeft     = 0.f;
+}
+mem::Reset worldResetHook{"grass", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &worldReset}; // seat-shared: registration
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace

@@ -358,7 +358,7 @@ void clearEnts()
         l = Lod{};
     }
 }
-mem::Reset agarmsClientStateReset{"agarms", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
+mem::Reset agarmsClientStateReset{"agarms", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 // vr_agarms_hash: `n` bytes at `p` into hash `h` (FNV-1a).
 void hashBytes(unsigned long long& h, const void* p, int n)

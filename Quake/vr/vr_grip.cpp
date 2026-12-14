@@ -925,7 +925,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
         return false;
     // Keep the relative pose recorded at pickup. Only refit after twisting the
     // controller away from that grip, and keep the new orientation in that case.
-    if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(4.f)))
+    if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(8.f) * 0.5f))
         return false;
     current.pos = surfacePlace(h.prop, h.frame, current);
     if (settingsOf(h.prop.slot, h.left).mode != Mode::Handle)

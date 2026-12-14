@@ -1521,7 +1521,13 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the weapons' effects and tracers.
-mem::Reset weaponfxClientStateReset{"weaponfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset weaponfxClientStateReset{"weaponfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
+// Reset just the signing-on view. The shared effect pools survive a pad joining.
+static mem::Reset weaponfxViewReset{"weaponfx view",
+                                    mem::ResetEvent::ClientState,
+                                    mem::ResetPhase::State,
+                                    [] { fxSeat() = WeaponFxSeat{}; }}; // seat-shared: registration
+
 } // namespace
 
 namespace

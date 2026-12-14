@@ -157,7 +157,7 @@ void clientReset()
     st = GrassSoundState{};
 }
 // seat-shared: a registration, not state.
-mem::Reset clientStateReset{"grasssound", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset clientStateReset{"grasssound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 [[nodiscard]] bool on()
 {

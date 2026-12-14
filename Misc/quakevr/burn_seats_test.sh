@@ -10,9 +10,17 @@ S=$WT/scratch
 mkdir -p "$S"
 LOG=$S/burn_seats_test.log
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "vr_burnfx_seats_test: [0-9]+ passed" -Timeout 300 \
-    -Filter "^vr_burnfx_seats_test|vr_moss_burn_here|vr_amb_webs_burn_nearest|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
-    -Script "deathmatch 0; coop 1; skill 1; maxplayers 4; vr_burnfx_seats_test; map vrstart" > "$LOG" 2>&1
+    -Filter "^reset client(-world)? begin|^vr_burnfx_seats_test|vr_moss_burn_here|vr_amb_webs_burn_nearest|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
+    -Script "vr_resets trace 1; deathmatch 0; coop 1; skill 1; maxplayers 4; vr_burnfx_seats_test; map vrstart" > "$LOG" 2>&1
 grep -a -E "vr_burnfx_seats_test|vr_moss_burn_here|vr_amb_webs_burn_nearest|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" "$LOG"
 V=$(grep -a "vr_burnfx_seats_test: [0-9]* passed" "$LOG" | tail -1)
 [ -n "$V" ] || { echo "vr_burnfx_seats_test: FAIL no verdict (see $LOG)"; exit 1; }
+# Every primary clear runs both events. The joining pad clears only its client.
+clients=$(grep -ac "^reset client begin" "$LOG")
+worlds=$(grep -ac "^reset client-world begin" "$LOG")
+if (( worlds == 0 || clients != worlds + 1 )); then
+    echo "FAIL secondary signon: $clients client clears, $worlds shared world clears"
+    exit 1
+fi
+echo "PASS secondary signon: $clients client clears, $worlds shared world clears"
 echo "$V" | grep -q " 0 failed"

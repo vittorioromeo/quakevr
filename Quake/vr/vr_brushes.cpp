@@ -1872,7 +1872,7 @@ void dropLayoutsReset()
 }
 // (before the worlds go: the job reads the client's world and the map's lights; brushlight's own stop is in the same phase)
 mem::Reset layServerStop{"brush light layouts", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
-mem::Reset layClientStop{"brush light layouts", mem::ResetEvent::ClientState, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
+mem::Reset layClientStop{"brush light layouts", mem::ResetEvent::ClientWorld, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
 
 // Whether the client draws the brushes now (brushes::frame writes their slots): else a wait for them would not end.
 [[nodiscard]] bool drawing()
@@ -5158,7 +5158,7 @@ void resetReplica()
         reset();
     }
 }
-mem::Reset clientStateReset{"brushes replica", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
+mem::Reset clientStateReset{"brushes replica", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
 } // namespace
 
 void edictFreed(int num)

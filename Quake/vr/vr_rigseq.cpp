@@ -759,7 +759,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the sequences drawn (the server tells the new
 // map's).
-mem::Reset rigseqClientStateReset{"rigseq", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset rigseqClientStateReset{"rigseq", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 void serverFrame()

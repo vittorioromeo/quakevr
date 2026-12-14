@@ -5362,6 +5362,7 @@ reviewed:Quake/vr/vr_attach.cpp|sentVisit 1
 reviewed:Quake/vr/vr_audio.cpp|mixLane 1
 reviewed:Quake/vr/vr_audio.cpp|mixTrace 1
 reviewed:Quake/vr/vr_audio_cmds.cpp|precacheTest 1
+reviewed:Quake/vr/vr_autopump.cpp|autopumpViewReset 1
 reviewed:Quake/vr/vr_autopump.cpp|backSound 1
 reviewed:Quake/vr/vr_autopump.cpp|otherStrokes 1
 reviewed:Quake/vr/vr_avatar.cpp|aliasPoseSerials 1
@@ -5840,6 +5841,7 @@ reviewed:Quake/vr/vr_grass.cpp|carvedBack 1
 reviewed:Quake/vr/vr_grass.cpp|carvedDropped 1
 reviewed:Quake/vr/vr_grass.cpp|chunkBlades 1
 reviewed:Quake/vr/vr_grass.cpp|clientStateReset 1
+reviewed:Quake/vr/vr_grass.cpp|worldResetHook 1
 reviewed:Quake/vr/vr_grass.cpp|coveredBlades 1
 reviewed:Quake/vr/vr_grass.cpp|grassIndex 1
 reviewed:Quake/vr/vr_grass.cpp|grassLift 1
@@ -5888,6 +5890,7 @@ reviewed:Quake/vr/vr_gripfit.cpp|inputs 1
 reviewed:Quake/vr/vr_gripfit.cpp|lastResult 1
 reviewed:Quake/vr/vr_gripfit.cpp|playerRigs 1
 reviewed:Quake/vr/vr_gripfit.cpp|rigPoints 1
+reviewed:Quake/vr/vr_gunfx.cpp|gunfxViewReset 1
 reviewed:Quake/vr/vr_gunfx.cpp|otherHeats 1
 reviewed:Quake/vr/vr_handpose.cpp|lineMemos 1
 reviewed:Quake/vr/vr_handreach_test.cpp|test 1
@@ -6416,6 +6419,7 @@ reviewed:Quake/vr/vr_shaderload.cpp|shaderloadScratch 1
 reviewed:Quake/vr/vr_shadows.cpp|builtSeat 1
 reviewed:Quake/vr/vr_shadows.cpp|floorLines 1
 reviewed:Quake/vr/vr_shells.cpp|gunCasings 1
+reviewed:Quake/vr/vr_shells.cpp|shellsViewReset 1
 reviewed:Quake/vr/vr_shoulderjoin.cpp|joins 1
 reviewed:Quake/vr/vr_sights.cpp|appliedLightness 1
 reviewed:Quake/vr/vr_sights.cpp|sightPrefixes 1
@@ -6629,6 +6633,7 @@ reviewed:Quake/vr/vr_water.cpp|uiTest 1
 reviewed:Quake/vr/vr_water.cpp|uiTestWet 1
 reviewed:Quake/vr/vr_water.cpp|viewTest 1
 reviewed:Quake/vr/vr_weaponfx.cpp|lastPelletBurst 1
+reviewed:Quake/vr/vr_weaponfx.cpp|weaponfxViewReset 1
 reviewed:Quake/vr/vr_weapons.cpp|fistCache 1
 reviewed:Quake/vr/vr_weapons.cpp|generation 1
 reviewed:Quake/vr/vr_weapons.cpp|migratedFrom 1
@@ -6671,6 +6676,7 @@ reviewed:Quake/vr/vr_wounds.cpp|otherSeatNow 1
 reviewed:Quake/vr/vr_wounds.cpp|ownDrawnProbe 1
 reviewed:Quake/vr/vr_wounds.cpp|seatHealth 1
 reviewed:Quake/vr/vr_wounds.cpp|sharedMasks 1
+reviewed:Quake/vr/vr_wounds.cpp|woundsViewReset 1
 reviewed:Quake/vr/vr_wounds_diag.cpp|gibRestBase 1
 reviewed:Quake/vr/vr_wounds_internal.hpp|splashesHeld 1
 reviewed:Quake/vr/vr_wounds_net.cpp|queue 1

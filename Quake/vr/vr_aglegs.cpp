@@ -187,7 +187,7 @@ void clearEnts()
         l = Lean{};
     }
 }
-mem::Reset aglegsClientStateReset{"aglegs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
+mem::Reset aglegsClientStateReset{"aglegs", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 [[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
 {

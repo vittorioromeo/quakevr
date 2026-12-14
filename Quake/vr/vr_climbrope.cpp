@@ -9247,7 +9247,7 @@ void clientReset()
 // seat-shared: a reset hook
 mem::Reset serverWorldReset{"climbrope", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &serverReset};
 // seat-shared: a reset hook
-mem::Reset clientStateReset{"climbrope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset clientStateReset{"climbrope", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 // (ropephys2, his VR note 2026-12-04: a loose piece "should [...] use the same pose as when you're climbing it [...]
 // The part of the rope that you grabbed should sit straight in the middle of the hand") A loose rope your own hand

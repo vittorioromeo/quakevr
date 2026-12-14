@@ -327,26 +327,26 @@ struct LocalSweeps
 
 struct State
 {
-    const qmodel_t*            builtModel{nullptr};
-    int                        builtLevel{-1};
-    float                      builtKey{0.f}; // the tunables the placement read (a change rebuilds)
-    za::Vector<Web>            webs;
-    za::U64                    hash{0};
-    Stats                      stats;
-    GLuint                     atlas{0};
-    float                      atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
-    int                        frame{-1};
-    za::Vector<Vertex>         verts;               // this view's
-    int                        alightVerts{0};      // vertices in `verts` with fire > -999
-    float                      viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
-    int                        viewKeyFrame{-1};
-    VisibleMovers              movers;
-    seat::PerSeat<LocalSweeps> local;
-    PlayerMotion               remote[MAX_SCOREBOARD + 1]{};
-    double                     nextFlames{0.0};
-    double                     builtTime{0.0}; // cl.time of the build
-    FrameLight                 lights[WEB_LIGHTS]{};
-    int                        lightCount{0};
+    const qmodel_t*    builtModel{nullptr};
+    int                builtLevel{-1};
+    float              builtKey{0.f}; // the tunables the placement read (a change rebuilds)
+    za::Vector<Web>    webs;
+    za::U64            hash{0};
+    Stats              stats;
+    GLuint             atlas{0};
+    float              atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
+    int                frame{-1};
+    za::Vector<Vertex> verts;               // this view's
+    int                alightVerts{0};      // vertices in `verts` with fire > -999
+    float              viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                viewKeyFrame{-1};
+    VisibleMovers      movers;
+    seat::PerSeat<LocalSweeps, mem::ResetEvent::ClientState> local{"web sweeps"};
+    PlayerMotion                                             remote[MAX_SCOREBOARD + 1]{};
+    double                                                   nextFlames{0.0};
+    double                                                   builtTime{0.0}; // cl.time of the build
+    FrameLight                                               lights[WEB_LIGHTS]{};
+    int                                                      lightCount{0};
     // webcut: the blades' last ends, the loose pieces, the recent tears, the damage kept across rebuilds
     Piece           pieces[MAX_PIECES]{};
     int             pieceCount{0};
@@ -393,7 +393,6 @@ void clientReset()
         r = Recent{};
     }
     st.movers.clear();
-    st.local = {};
     for (PlayerMotion& p : st.remote)
     {
         p = {};
@@ -401,7 +400,7 @@ void clientReset()
     st.nextFlames = 0.0; // (gemrev 5: the last map's cl.time kept the flames off this one's webs that long)
 }
 // seat-shared: a registration, not state.
-mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 [[nodiscard]] int level()
 {

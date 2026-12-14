@@ -11840,3 +11840,11 @@ In Misc/quakevr/carry, grip_pickups_test.py covers 14 ammo models, health, megah
 grip_contacts_test.py with eight rounds each of 1427 and 7419 completed 112 pickups, 97 two-handed holds and 97 handovers with no failed checks. Fifteen randomized approaches missed. Single-digit depth warnings rose to 83 samples from 33 on gripqa14. The deepest thumb reading was 4.48 cm into a rock. Contact distances are estimates from rendered vertices. The tests cannot prove the hand looks natural. A cold contact check cost about 12 microseconds median and 1.1 ms p95 on this machine with other tests running. Inspect those outliers and the remaining clipping in PCVR.
 
 The firing range walkway at (-86, -731) sits above grass. Cuts now check solid cover before changing the cut map. The same sweep went from 38 cut cells to zero. Exposed turf on e1m3 still gave 15 cut cells and eight clippings. The 120-frame grass-cut bench there measured 0.016 ms per sweeping frame.
+
+### Multiplayer reset lifetimes and grip review (Neon 4, 2026-12-14)
+
+ClientWorld runs on the primary map clear. Shared destruction, saved vegetation, debris, animation and effects survive secondary signon. ClientState clears the signing-on view, including its blade and web sweep history. The two-pad fire test checks that the join adds one client reset and no world reset.
+
+The lighter validates the wick in move space before translating it. The torch replay follows the new grip landing point. Pickup settling reuses the distance transform and keeps the existing eight-degree threshold. Resting held non-humanoids can vocalize without starting another motor drive. Falling clippings retry below a low ceiling only on a blocked trace.
+
+Windows beta profile passed. All 540 scenario entries checked with seven missing-content skips. Release and release-with-tests builds, two-seat fire and arm poses, map and dedicated resets, lighter, grip pickups and network smoke tests passed.

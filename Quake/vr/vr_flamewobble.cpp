@@ -520,7 +520,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the flames' springs.
-mem::Reset flamewobbleClientStateReset{"flamewobble", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset flamewobbleClientStateReset{"flamewobble", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

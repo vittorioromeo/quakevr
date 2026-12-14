@@ -80,7 +80,7 @@ void reset()
     state = State{};
 }
 // seat-shared: lifecycle of the shared prop list
-mem::Reset clientReset{"dynamite", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset clientReset{"dynamite", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &reset};
 
 Prop& get(int number)
 {

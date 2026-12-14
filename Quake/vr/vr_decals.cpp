@@ -3471,7 +3471,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the decals, gore and baked marks.
-mem::Reset decalsClientStateReset{"decals", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset decalsClientStateReset{"decals", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 
 // A mark laid on brush `id` (one on several brushes: if its middle is in lo..hi).

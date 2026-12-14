@@ -7,6 +7,7 @@ enum class ResetEvent
 {
     ServerWorld, // the server's world gone (VR_OnClearMemory, VR_OnSpawnServerBeforeLoad: a map, a changelevel, a
                  // loaded game): what it kept by entity number would name another entity of the next world
+    ClientWorld, // seat zero owns the shared map, its replicas and saved effects. Secondary clients can rejoin it.
     ClientState, // the client's state cleared (VR_OnClientClearState: CL_ParseServerInfo, and VR_OnClearMemory but on a
                  // dedicated server: there once for each seat, in its scope): cl_entities and cl.time start over
     // (VR_OnClearMemory runs both before Host_ClearMemory frees the old world, so a reset may read its models and

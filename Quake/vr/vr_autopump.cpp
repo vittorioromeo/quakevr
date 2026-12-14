@@ -346,7 +346,13 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the pump strokes.
-mem::Reset autopumpClientStateReset{"autopump", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset autopumpClientStateReset{"autopump", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
+// Reset just the signing-on view. The shared effect pools survive a pad joining.
+static mem::Reset autopumpViewReset{"autopump view",
+                                    mem::ResetEvent::ClientState,
+                                    mem::ResetPhase::State,
+                                    [] { pumpSeat() = AutoPumpSeat{}; }}; // seat-shared: registration
+
 } // namespace
 
 } // namespace qvr::autopump

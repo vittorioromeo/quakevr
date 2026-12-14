@@ -411,7 +411,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the smouldering bodies.
-mem::Reset smoulderClientStateReset{"smoulder", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset smoulderClientStateReset{"smoulder", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

@@ -325,7 +325,7 @@ void reset()
 }
 mem::Reset serverWorldReset{"geomodwater", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
 mem::Reset clientStateReset{"geomodwater replica",
-                            mem::ResetEvent::ClientState,
+                            mem::ResetEvent::ClientWorld,
                             mem::ResetPhase::State,
                             &reset}; // seat-shared: a registration
 

@@ -232,7 +232,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the fires' emitters.
-mem::Reset fireparticlesClientStateReset{"fireparticles", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset fireparticlesClientStateReset{"fireparticles", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 void registerCommands()
 {
