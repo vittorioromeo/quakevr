@@ -6,6 +6,7 @@
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_seat.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -82,23 +83,29 @@ struct Clip
     float     seed{0.f};
 };
 
-struct CutState
+struct BladeHistory
 {
-    Clip      clips[MAX_CLIPS];
-    Blade     drawn[MAX_CLIPS];
-    int       count{0};
-    int       spawnsThisFrame{0};
     bool      had[2]{false, false}; // a blade swept last frame (its ends below)
     glm::vec3 lastA[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 lastB[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     int       flatCount[2]{-1, -1}; // the flat swing last cut (lastStrike's count)
-    double    time{-1.0};           // cl.time of the last frame
-    double    nextSound{0.0};       // realtime
-    sfx_t*    sfx{nullptr};
-    bool      sfxLoaded{false};
-    glm::vec3 soundAt{0.f};
-    bool      soundWanted{false};
-    Stats     stats;
+    int       frame{-1};
+};
+
+struct CutState
+{
+    Clip         clips[MAX_CLIPS];
+    Blade        drawn[MAX_CLIPS];
+    int          count{0};
+    int          spawnsThisFrame{0};
+    BladeHistory blades[seat::maxSeats];
+    double       time{-1.0};     // cl.time of the last frame
+    double       nextSound{0.0}; // realtime
+    sfx_t*       sfx{nullptr};
+    bool         sfxLoaded{false};
+    glm::vec3    soundAt{0.f};
+    bool         soundWanted{false};
+    Stats        stats;
     // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
     za::Vector<glm::vec3> moverPos;
     za::Vector<int>       moverFrame;
@@ -226,7 +233,7 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
 
 // The flat screen swing of hand `h` (a new blow's strike begun): its path cut (vr_grass_cut_flat 1: the grass under it
 // in front of you too). The cells cut.
-int flatSwing(const int h)
+int flatSwing(BladeHistory& blade, const int h)
 {
     float since = 0.f, mass = 0.f;
     int   count = 0;
@@ -234,11 +241,11 @@ int flatSwing(const int h)
     {
         return 0;
     }
-    if (count == st.flatCount[h] || since < 0.f)
+    if (count == blade.flatCount[h] || since < 0.f)
     {
         return 0;
     }
-    st.flatCount[h] = count;
+    blade.flatCount[h] = count;
     if (since > 0.5f)
     {
         return 0; // (a blow from before: its count first seen now)
@@ -409,10 +416,12 @@ void clearClips()
 void clientReset()
 {
     clearClips();
-    st.had[0] = st.had[1] = false;
-    st.flatCount[0] = st.flatCount[1] = -1;
-    st.time                           = -1.0;
-    st.stats                          = Stats{};
+    for (BladeHistory& b : st.blades)
+    {
+        b = BladeHistory{};
+    }
+    st.time  = -1.0;
+    st.stats = Stats{};
     st.moverPos.clear(); // (gemrev2: the last map's movers; an edict slot used again is no line from there)
     st.moverFrame.clear();
 }
@@ -571,23 +580,33 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     return cells;
 }
 
-void frame()
+void frame(const bool sharedOnce)
 {
-    const double now   = cl.time;
-    const float  dt    = st.time < 0.0 || now < st.time ? 0.f : za::min(static_cast<float>(now - st.time), 0.1f);
-    st.time            = now;
-    st.stats.lastSpeed = 0.f;
+    BladeHistory& blade = st.blades[seat::current().index];
+    if (blade.frame != host_framecount - 1)
+    {
+        blade = BladeHistory{};
+    }
+    blade.frame      = host_framecount;
+    const double now = cl.time;
+    const float  dt  = st.time < 0.0 || now < st.time ? 0.f : za::min(static_cast<float>(now - st.time), 0.1f);
+    if (sharedOnce)
+    {
+        st.time            = now;
+        st.stats.lastSpeed = 0.f;
+        st.spawnsThisFrame = 0;
+    }
     if (!on())
     {
-        st.had[0] = st.had[1] = false;
+        blade.had[0] = blade.had[1] = false;
         if (st.count > 0)
         {
             clearClips();
         }
         return;
     }
-    const double t0    = Sys_DoubleTime();
-    st.spawnsThisFrame = 0;
+    const double t0      = Sys_DoubleTime();
+    const int    spawned = st.spawnsThisFrame;
     for (int h = 0; h < 2; ++h)
     {
         glm::vec3  a{0.f}, b{0.f}, vel{0.f};
@@ -599,17 +618,27 @@ void frame()
             if (speed >= za::clamp(vr_grass_cut_speed.value, 0.f, 2000.f))
             {
                 // (from where it was last frame, held then too; else its place now alone)
-                (void)sweep(st.had[h] ? st.lastA[h] : a, st.had[h] ? st.lastB[h] : b, a, b, vel);
+                (void)sweep(blade.had[h] ? blade.lastA[h] : a, blade.had[h] ? blade.lastB[h] : b, a, b, vel);
             }
         }
-        st.had[h]   = held;
-        st.lastA[h] = a;
-        st.lastB[h] = b;
+        blade.had[h]   = held;
+        blade.lastA[h] = a;
+        blade.lastB[h] = b;
         if (flatplay::active())
         {
-            const int cells = flatSwing(h);
+            const int cells = flatSwing(blade, h);
             st.stats.cells += static_cast<za::U32>(cells);
         }
+    }
+    if (!sharedOnce)
+    {
+        // Refresh the draw list for new clippings without advancing old ones twice.
+        if (st.spawnsThisFrame != spawned)
+        {
+            clipsStep(0.f);
+        }
+        playSound();
+        return;
     }
     // Projectiles low through the grass (nails, rockets, grenades, flares; the cobwebs' fast movers, vr_amb_webs.cpp):
     // their move this frame nicks it as a shot's line does

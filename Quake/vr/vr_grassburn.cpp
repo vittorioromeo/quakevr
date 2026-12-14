@@ -715,11 +715,20 @@ void frame(const glm::vec3& view, const double now)
     burns.hot.resize(lit, HotCell{});
     burns.stats.hotCells   = static_cast<za::U32>(lit);
     burns.stats.hotWaiting = waiting;
+    uploadWindow(view);
+}
+
+void uploadWindow(const glm::vec3& view)
+{
+    if (!wanted())
+    {
+        return;
+    }
+    // A later seat can have cut grass since the first view advanced the fire.
     if (!burns.dirty.empty())
     {
         countCells();
     }
-
     if (burns.chunks.empty() && burns.tex == 0)
     {
         burns.dirty.clear();

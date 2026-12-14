@@ -48,6 +48,7 @@
 #include "vr_files.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_grassviews.hpp"
 #include "vr_grasssurf.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
@@ -78,9 +79,8 @@ constexpr int   MOSS_DLIGHTS  = 8;      // gl_shaders.h MOSS_MAX_DLIGHTS
 constexpr int   MAX_TRIED     = 64;     // burns remembered that reached no strand (a brazier with no moss near)
 constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dropped)
 constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
-constexpr int   HAND_POINTS   = 10;
-constexpr float FLAME_TICK    = 0.1f; // seconds between the flames' burns
-constexpr float FLAME_BODY    = 0.6f; // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
+constexpr float FLAME_TICK    = 0.1f;   // seconds between the flames' burns
+constexpr float FLAME_BODY    = 0.6f;   // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
 burnfx::SeatDraw seatDraws[seat::maxSeats]; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
@@ -268,7 +268,8 @@ struct State
     Piece                                                                     pieces[MAX_PIECES];
     int                                                                       pieceCount{0};
     Ubo                                                                       ubo{};
-    int                                                                       updateFrame{-1};
+    int                                                                       streamSeat{-1};
+    int                                                                       cutFrame[seat::maxSeats]{};
     int                                                                       streamFrame{-1};
     double                                                                    lastTime{0.0};
     za::U32                                                                   liveStrands{0};
@@ -1290,12 +1291,13 @@ void growAtOnce(const za::SizeT count)
 
 void stream(const glm::vec3& view, const bool all)
 {
-    const double t0    = Sys_DoubleTime();
-    const float  loadR = drawDistance() + STREAM_MARGIN;
-    const float  freeR = loadR + CHUNK;
+    const double            t0    = Sys_DoubleTime();
+    const float             loadR = drawDistance() + STREAM_MARGIN;
+    const float             freeR = loadR + CHUNK;
+    const grass::OtherViews others;
     for (za::SizeT i = state.chunks.size(); i-- > 0;)
     {
-        if (chunkDistance(state.chunks[i].key, view) > freeR)
+        if (chunkDistance(state.chunks[i].key, view) > freeR && !others.nearChunk(state.chunks[i].key, freeR, chunkDistance))
         {
             freeChunk(i);
         }
@@ -1663,21 +1665,20 @@ void piecesStep(const float dt)
 
 void handsStep(const glm::vec3& camPos)
 {
-    const bool cut = vr_moss_cut.value != 0.f;
+    const float scale = za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
+    grass::grasshands::visitPoints([&](const glm::vec3& p, float radius, const glm::vec3& velocity)
+    { addPusher(camPos, p.x, p.y, p.z, p.z, radius * scale, glm::vec2{velocity}); });
+    int& cutFrame = state.cutFrame[seat::current().index];
+    if (vr_moss_cut.value == 0.f || cutFrame == host_framecount)
+    {
+        return;
+    }
+    cutFrame = host_framecount;
     for (int h = 0; h < 2; ++h)
     {
-        float     at[HAND_POINTS * 3], rad[HAND_POINTS], vel[HAND_POINTS * 3], ha[3], hb[3];
-        int       slot = -2;
-        const int n    = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
-        for (int i = 0; i < n; ++i)
-        {
-            const glm::vec3 p{at[i * 3], at[i * 3 + 1], at[i * 3 + 2]};
-            const float     r = rad[i] * za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
-            addPusher(camPos, p.x, p.y, p.z, p.z, r, glm::vec2{vel[i * 3], vel[i * 3 + 1]});
-        }
         // (the blade test shared with the grass's cut: vr_grasshands.cpp bladeSweep)
         glm::vec3 a{0.f}, b{0.f}, fastVel{0.f};
-        if (cut && grass::grasshands::bladeSweep(h, vr_moss_cut_speed.value, a, b, fastVel))
+        if (grass::grasshands::bladeSweep(h, vr_moss_cut_speed.value, a, b, fastVel))
         {
             (void)cutAlong(a, b, fastVel);
         }
@@ -1770,7 +1771,7 @@ void gatherPushers(const glm::vec3& camPos)
     state.stats.pushers = static_cast<za::U32>(n);
 }
 
-void update()
+void update(const bool first)
 {
     const double t0  = Sys_DoubleTime();
     const double now = cl.time > 0.0 ? cl.time : realtime;
@@ -1779,11 +1780,14 @@ void update()
     {
         dt = 0.f;
     }
-    state.lastTime = now;
-    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    if (first)
+    {
+        state.lastTime = now;
+    }
+    const glm::vec3 camPos  = portals::cameraOrigin();
     const float     maxDist = drawDistance();
 
-    if (vr_moss_burn.value != 0.f)
+    if (first && vr_moss_burn.value != 0.f)
     {
         if (cl.time < state.nextFlame - 1.0)
         {
@@ -1794,7 +1798,10 @@ void update()
         (void)burnHot(hot::sources(), tick);
     }
     gatherPushers(camPos);
-    piecesStep(dt);
+    if (first)
+    {
+        piecesStep(dt);
+    }
 
     Ubo& u = state.ubo;
     u.p0   = glm::vec4{static_cast<float>(now), za::clamp(vr_grass_wind.value, 0.f, 2.5f), maxDist, maxDist * 0.8f};
@@ -3176,18 +3183,23 @@ void draw()
         indexWorld(cl.worldmodel); // (a setting changed: grown again, the burns kept)
     }
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    if (state.streamFrame != host_framecount)
+    const bool      first = state.streamFrame != host_framecount;
+    if (first || state.streamSeat != seat::current().index)
     {
         state.streamFrame = host_framecount;
-        aimFrame();
+        state.streamSeat  = seat::current().index;
+        if (first)
+        {
+            aimFrame();
+            carveRefresh();
+        }
         {
             QVR_TRACY_SCOPE(tracyStream, "moss stream");      // (profiling builds, perf2)
-            carveRefresh();                                   // (geomodphys: the strands whose ceiling a carve took)
             stream(portals::cameraOrigin(), state.streamAll); // (a gate's view drawn first: its camera's, seatviews)
         }
         state.streamAll = false;
         QVR_TRACY_SCOPE(tracyUpdate, "moss update");
-        update();
+        update(first);
     }
     if (state.liveStrands == 0 && state.pieceCount == 0)
     {

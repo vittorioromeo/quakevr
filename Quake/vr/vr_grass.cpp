@@ -7,6 +7,7 @@
 #include "vr_portals.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_grassviews.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_burnfx.hpp"
 #include "vr_grasscut.hpp"
@@ -221,6 +222,7 @@ struct ShadowPass
     unsigned passes{0}; // since the start
     // (the grass's uniform block, uploaded once a frame for every tile)
     int     uboFrame{-1};
+    int     uboSeat{-1};
     GLuint  uboBuf{0};
     GLbyte* uboOfs{nullptr};
 };
@@ -301,6 +303,7 @@ struct GrassState
     StreamStats                stream;
     bool                       streamAll{false}; // (a build's first frame: every chunk in reach grown at once)
     int                        streamFrame{-1};
+    int                        streamSeat{-1};
     za::U64                    wholeHashAll{0};   // (its chunks' hashes in order: the same grass every run)
     bool                       wholeGrown{false}; // the whole map grown on the CPU (growWhole: the counts below)
     za::U32                    totalInstances{0}; // (the whole map's: growWhole)
@@ -350,7 +353,8 @@ struct GrassState
     int                 uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
     int                 slotRefills{0};        // ... filled again for a later view (vr_grass_info)
     int                 slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
-    GrassUbo            ubo{};
+    GrassUbo            seatUbo[seat::maxSeats]{};
+    int                 uboSeat{-1};
     int                 lastSplats{0}; // the bend map's shapes splatted the last frame
     int                 lastActiveImpulses{0};
     int                 lastDrawnChunks{0};
@@ -370,6 +374,11 @@ struct GrassState
 
 // seat-shared: world grass geometry, GPU VBO, bend trail and combat impulses are shared across splitscreen seats.
 GrassState state;
+
+[[nodiscard]] GrassUbo& currentUbo()
+{
+    return state.seatUbo[seat::current().index];
+}
 
 // `needle` in `haystack`, case aside (ASCII); false for a null or empty one.
 [[nodiscard]] bool containsCI(const char* haystack, const char* needle)
@@ -2486,14 +2495,16 @@ void carveRefresh()
 // in reach now (a build's first frame, the tests).
 void streamChunks(const qmodel_t* model, const glm::vec3& view, const bool all)
 {
-    const double t0      = Sys_DoubleTime();
-    const float  maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
-    const float  loadR   = maxDist + STREAM_MARGIN;
-    const float  freeR   = loadR + CHUNK_SIZE;
-    int          freed   = 0;
+    const double     t0      = Sys_DoubleTime();
+    const float      maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float      loadR   = maxDist + STREAM_MARGIN;
+    const float      freeR   = loadR + CHUNK_SIZE;
+    const OtherViews others;
+    int              freed = 0;
     for (za::SizeT i = state.chunks.size(); i-- > 0;)
     {
-        if (chunkDistance(ChunkKey{state.chunks[i].cx, state.chunks[i].cy}, view) > freeR)
+        const ChunkKey key{state.chunks[i].cx, state.chunks[i].cy};
+        if (chunkDistance(key, view) > freeR && !others.nearChunk(key, freeR, chunkDistance))
         {
             freeChunk(i);
             ++freed;
@@ -2905,7 +2916,7 @@ void fillDlights(GrassUbo& ubo);
     return za::min(broad, za::max(3.f, footprint + 1.f)) * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
 }
 
-void updateFrameUbo()
+void updateFrameUbo(const bool first)
 {
     const double now = cl.time > 0.0 ? cl.time : realtime;
     float        dt  = static_cast<float>(now - state.lastUpdateTime);
@@ -2913,25 +2924,31 @@ void updateFrameUbo()
     {
         dt = 0.016f;
     }
-    state.lastUpdateTime = now;
-
-    // Advance impulses & remove expired ones
-    int writeIdx = 0;
-    for (int i = 0; i < state.impulseCount; ++i)
+    if (first)
     {
-        Impulse& imp = state.impulses[static_cast<za::SizeT>(i)];
-        imp.age += dt;
-        if (imp.age * imp.speed < imp.maxRadius)
-        {
-            if (writeIdx != i)
-            {
-                state.impulses[static_cast<za::SizeT>(writeIdx)] = imp;
-            }
-            ++writeIdx;
-        }
-    }
-    state.impulseCount = writeIdx;
+        state.lastUpdateTime = now;
 
+        // Advance impulses & remove expired ones
+        int writeIdx = 0;
+        for (int i = 0; i < state.impulseCount; ++i)
+        {
+            Impulse& imp = state.impulses[static_cast<za::SizeT>(i)];
+            imp.age += dt;
+            if (imp.age * imp.speed < imp.maxRadius)
+            {
+                if (writeIdx != i)
+                {
+                    state.impulses[static_cast<za::SizeT>(writeIdx)] = imp;
+                }
+                ++writeIdx;
+            }
+        }
+        state.impulseCount = writeIdx;
+    }
+    else
+    {
+        dt = 0.f;
+    }
     const glm::vec3 camPos   = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
@@ -2941,7 +2958,7 @@ void updateFrameUbo()
     const float     hScale   = za::clamp(vr_grass_height.value, 0.4f, 2.0f);
     const float     spring   = za::clamp(vr_grass_spring.value, 0.f, 1.f);
 
-    GrassUbo& ubo = state.ubo;
+    GrassUbo& ubo = currentUbo();
     ubo.params0   = glm::vec4{static_cast<float>(now), windStr, maxDist, hScale};
     ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
     ubo.params2   = glm::vec4{0.f,
@@ -3212,7 +3229,14 @@ void updateFrameUbo()
     // The burn map (grassburn): the flames seen, lava edges, regrowth, its window round you sent
     {
         QVR_PROFILE("grass burns");
-        burnmap::frame(camPos, now);
+        if (first)
+        {
+            burnmap::frame(camPos, now);
+        }
+        else
+        {
+            burnmap::uploadWindow(camPos);
+        }
     }
     ubo.burn0 = burnmap::uniform0();
     ubo.burn1 = burnmap::uniform1();
@@ -3532,7 +3556,7 @@ struct BladeBend
 [[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height)
 {
     // (grass_vertex_shader's bend map read, the same steps)
-    const GrassUbo& u = state.ubo;
+    const GrassUbo& u = currentUbo();
     BladeBend       out;
     if (u.params2.y < 0.5f)
     {
@@ -3610,7 +3634,7 @@ void bladeSpine(const float       height,
 // This frame's spine shape (the uniform block's).
 [[nodiscard]] SpineShape currentShape()
 {
-    return SpineShape{state.ubo.params4.y, state.ubo.params3.z, state.ubo.params4.x};
+    return SpineShape{currentUbo().params4.y, currentUbo().params3.z, currentUbo().params4.x};
 }
 
 // A blade's angle from upright (degrees), root to tip, by this frame's bend at `root` (`height` tall, no lean).
@@ -3619,7 +3643,9 @@ void bladeSpine(const float       height,
     constexpr int   SEGS = MIN_SEGMENTS + 2;
     const BladeBend b    = interactiveBendAt(root, height);
     glm::vec2       rows[SEGS + 1];
-    bladeSpine(height, glm::length(b.push), b.crushOn, b.crushBack, currentShape(), SEGS, rows);
+    // The signed push and the flattened spine both reverse on the spring return.
+    const float push = b.crushBack < 0.f ? -glm::length(b.push) : glm::length(b.push);
+    bladeSpine(height, push, b.crushOn, b.crushBack, currentShape(), SEGS, rows);
     return za::atan2(rows[SEGS].x, rows[SEGS].y) * 57.29578f;
 }
 
@@ -3627,7 +3653,7 @@ void bladeSpine(const float       height,
 // you, and each step from its texel under `at` to the blade's angle there, so a blade that does not bend says why.
 void bendInfoLines(const char* who, const glm::vec3& at)
 {
-    const GrassUbo&      u   = state.ubo;
+    const GrassUbo&      u   = currentUbo();
     const glm::vec2      mid = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
     const bendmap::Texel t   = bendmap::read(at, u.map1.z);
     const BladeBend      b   = interactiveBendAt(at, 16.f);
@@ -3649,7 +3675,7 @@ void bendInfoLines(const char* who, const glm::vec3& at)
         s.crushAngle * 57.29578f,
         s.mostBend * 57.29578f,
         s.rootShare,
-        state.lastSplats,
+        static_cast<int>(bendmap::stats().shapes),
         bendmap::stats().skipped);
     Con_Printf(
         "%s: its texel there: age %.3f s, push %.2f %.2f, crush %.2f, bottom %.1f (the blade's root %.1f over it), "
@@ -4234,7 +4260,7 @@ void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
     if (step > BENDWATCH_MOVED && bendWatch.printLeft > 0)
     {
         --bendWatch.printLeft;
-        const bendmap::Texel  t = bendmap::read(p.root, state.ubo.map1.z);
+        const bendmap::Texel  t = bendmap::read(p.root, currentUbo().map1.z);
         const bendmap::Stats& b = bendmap::stats();
         Con_Printf(
             "vr_grass_bendwatch: frame %d, the blade at %.0f %.0f: %.1f -> %.1f deg; its texel crush %.2f bottom "
@@ -5031,7 +5057,7 @@ void testMapReady()
 // A root inside this frame's bend emitters (a rock, prop or monster on it): not a blade far from every bend.
 [[nodiscard]] bool underEmitter(const glm::vec3& root)
 {
-    return bendmap::read(root, state.ubo.map1.z).age >= 0.f; // (a bend map texel with a mark on it)
+    return bendmap::read(root, currentUbo().map1.z).age >= 0.f; // (a bend map texel with a mark on it)
 }
 
 // The grass blade nearest `p` among the kept ones, and one at least `minDist` away (in the plane) with no bend
@@ -5098,7 +5124,7 @@ void testPlaced()
     {
         const float farBend = interactiveBend(farRoot);
         // (on failure: what its bend map texel holds)
-        const bendmap::Texel ft = bendmap::read(farRoot, state.ubo.map1.z);
+        const bendmap::Texel ft = bendmap::read(farRoot, currentUbo().map1.z);
         testCheck(farBend < 0.05f,
                   va("%s: a blade 200+ away does not (%.2f at %.0f %.0f %.0f; its texel age %.2f crush %.2f)",
                      map,
@@ -7147,7 +7173,7 @@ float bladeLean(const glm::vec3& root)
 
 glm::vec3 bendCentre()
 {
-    const GrassUbo& u = state.ubo;
+    const GrassUbo& u = currentUbo();
     return glm::vec3{(glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x, 0.f};
 }
 
@@ -7330,12 +7356,17 @@ void draw()
         buildForWorld(cl.worldmodel);
     }
     ++state.drawCalls;
-    if (state.streamFrame != host_framecount)
+    const int  seatIndex   = seat::current().index;
+    const bool firstStream = state.streamFrame != host_framecount;
+    if (firstStream || state.streamSeat != seatIndex)
     {
-        // (once a frame, round the first eye's view: a gate's view drawn first, round its camera's, seatviews)
         state.streamFrame = host_framecount;
+        state.streamSeat  = seatIndex;
         QVR_PROFILE("grass stream");
-        carveRefresh(); // (geomodphys: the blades whose floor a carve took, left out)
+        if (firstStream)
+        {
+            carveRefresh();
+        }
         streamChunks(cl.worldmodel, portals::cameraOrigin(), state.streamAll);
         state.streamAll = false;
     }
@@ -7350,31 +7381,36 @@ void draw()
     QVR_GPU_PROFILE("vr grass");
     const double t0 = Sys_DoubleTime();
 
-    if (state.uboFrame != host_framecount)
+    const bool first = state.uboFrame != host_framecount;
+    if (first || state.uboSeat != seatIndex)
     {
         QVR_PROFILE("grass frame");
+        state.uboSeat       = seatIndex;
         state.uboFrame      = host_framecount;
         const double before = state.lastUpdateTime;
-        updateFrameUbo();
-        traceStep(static_cast<float>(state.lastUpdateTime - before));
-        liftStep(static_cast<float>(state.lastUpdateTime - before));
-        walkawayStep(static_cast<float>(state.lastUpdateTime - before));
-        bendWatchStep();
-        pileStep();
+        updateFrameUbo(first);
+        if (first)
+        {
+            traceStep(static_cast<float>(state.lastUpdateTime - before));
+            liftStep(static_cast<float>(state.lastUpdateTime - before));
+            walkawayStep(static_cast<float>(state.lastUpdateTime - before));
+            bendWatchStep();
+            pileStep();
+        }
     }
     else if (state.uboShadowPass != lighting::shadowPasses())
     {
         // another seat's shadow pass since (its lights, its tiles)
-        const GrassUbo before = state.ubo;
-        fillDlights(state.ubo);
+        const GrassUbo before = currentUbo();
+        fillDlights(currentUbo());
         ++state.slotRefills;
-        state.slotRefillsChanged += ZA_MEMCMP(&before, &state.ubo, sizeof(before)) != 0 ? 1 : 0;
+        state.slotRefillsChanged += ZA_MEMCMP(&before, &currentUbo(), sizeof(before)) != 0 ? 1 : 0;
     }
 
     GLuint  uboBuf = 0;
     GLbyte* uboOfs = nullptr;
-    GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
+    GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &uboBuf, &uboOfs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(currentUbo()));
 
     GL_UseProgram(glprogs.grass);
     if (bendmap::texture() != 0)
@@ -7688,16 +7724,17 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     {
         // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's
         // grass; uploaded once for the frame's tiles)
-        if (shadowPass.uboFrame != host_framecount || !shadowPass.uboBuf)
+        if (shadowPass.uboFrame != host_framecount || shadowPass.uboSeat != seat::current().index || !shadowPass.uboBuf)
         {
-            GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &shadowPass.uboBuf, &shadowPass.uboOfs);
+            GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &shadowPass.uboBuf, &shadowPass.uboOfs);
             shadowPass.uboFrame = host_framecount;
+            shadowPass.uboSeat  = seat::current().index;
         }
         GL_BindBufferRange(GL_UNIFORM_BUFFER,
                            2,
                            shadowPass.uboBuf,
                            reinterpret_cast<GLintptr>(shadowPass.uboOfs),
-                           sizeof(state.ubo));
+                           sizeof(currentUbo()));
         GL_UseProgram(glprogs.grass_shadow);
         GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
         GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);

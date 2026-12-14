@@ -8085,7 +8085,9 @@ extern "C" void VR_SetupViewEntities()
 
     if (!sharedOnce)
     {
-        return; // (a later seat this frame: the effects' shared memories already stepped)
+        grass::grasshands::frame(s, entities().weapon);
+        grass::cut::frame(false); // this seat's blades only (clippings and movers already stepped)
+        return;
     }
 
     {
@@ -8109,8 +8111,8 @@ extern "C" void VR_SetupViewEntities()
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
         ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
-        grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp; the webs' blades)
-        grass::cut::frame(); // a blade swept through the grass cuts it, clippings fall (vr_grasscut.cpp)
+        grass::grasshands::frame(s, entities().weapon);
+        grass::cut::frame(true); // shared effects, plus this seat's blades
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.
