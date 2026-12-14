@@ -60,9 +60,8 @@ void touchFlame(const glm::vec3& at, float radius);
 // A hitscan shot's line (a pellet's tracer line, vr_weaponfx.cpp parseTracer; a beam, cl_tent.c CL_ParseBeam): every
 // web it goes through torn there (cutburn). The webs torn.
 int shotLine(const glm::vec3& from, const glm::vec3& to);
-// Once a frame (vr_view.cpp, the hands posed): your hands tear the webs they go through.
-// Called before vr_grasshands.cpp's frame (the blades' points wanted from it).
-void handsFrame(bool valid, const glm::vec3& off, const glm::vec3& main);
+// Request this seat's blade points before grasshands::frame, even when grass is off.
+void requestBlades();
 // webcut: the webs torn, cut or snapped in the last moment (vr_amb_flies.cpp: the flies near one scatter); the count.
 int recentTears(glm::vec3* out, int room);
 // Your hands this frame (vr_amb_flies.cpp: they scatter the flies); false if not posed.

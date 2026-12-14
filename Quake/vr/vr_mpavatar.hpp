@@ -14,11 +14,17 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_move.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::view
 {
 struct SkinLook;
 struct ViewEntity;
 } // namespace qvr::view
+
 namespace qvr::ragdoll
 {
 struct Rig;
@@ -104,6 +110,7 @@ void parse();
 
 // Player entity `ent`'s avatar (1..MAX_SCOREBOARD), or nullptr: none received.
 [[nodiscard]] const Avatar* of(int ent);
+[[nodiscard]] const Avatar* of(const SeatCtx& view, int ent);
 // Player `ent`'s copy's weapon in `hand` as drawn this frame or the last (his shots' casings and flash, syncfix2), or
 // nullptr (no copy drawn, the hand empty).
 [[nodiscard]] const view::ViewEntity* drawnWeapon(int ent, int hand);
