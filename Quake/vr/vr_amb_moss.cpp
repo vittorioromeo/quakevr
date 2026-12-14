@@ -251,6 +251,12 @@ struct Aim
     int  frame{-1};
 };
 
+struct MossView
+{
+    Ubo ubo{};
+    int streamFrame{-1};
+};
+
 struct State
 {
     const qmodel_t*                                                           model{nullptr};
@@ -272,16 +278,15 @@ struct State
     double                                                                    nextFlame{0.0};
     Piece                                                                     pieces[MAX_PIECES];
     int                                                                       pieceCount{0};
-    Ubo                                                                       ubo{};
-    int                seatStreamFrame[seat::maxSeats]{-1, -1, -1, -1};
-    int                streamAllFrame{-1};
-    seat::PerSeat<int> cutFrame;
-    int                streamFrame{-1};
-    double             lastTime{0.0};
-    za::U32            liveStrands{0};
-    Stats              stats;
-    Aim                aim;
-    bool               streamAll{false};
+    seat::PerSeat<MossView>                                                   views;
+    int                                                                       streamAllFrame{-1};
+    seat::PerSeat<int>                                                        cutFrame;
+    int                                                                       streamFrame{-1};
+    double                                                                    lastTime{0.0};
+    za::U32                                                                   liveStrands{0};
+    Stats                                                                     stats;
+    Aim                                                                       aim;
+    bool                                                                      streamAll{false};
     // vr_moss_bench and the test's draw probe
     GLuint gpuQuery{0};
     bool   gpuPending{false};
@@ -1837,8 +1842,8 @@ void gatherPushers(const SeatCtx& ctx)
     const int n = za::min(static_cast<int>(pusherCands.size()), MOSS_PUSHERS);
     for (int i = 0; i < n; ++i)
     {
-        state.ubo.pusher[i]  = pusherCands[static_cast<za::SizeT>(i)].a;
-        state.ubo.pusherB[i] = pusherCands[static_cast<za::SizeT>(i)].b;
+        state.views.get(ctx).ubo.pusher[i]  = pusherCands[static_cast<za::SizeT>(i)].a;
+        state.views.get(ctx).ubo.pusherB[i] = pusherCands[static_cast<za::SizeT>(i)].b;
     }
     state.stats.pushers = static_cast<za::U32>(n);
 }
@@ -1875,7 +1880,7 @@ void update(const SeatCtx& ctx, const bool first)
         piecesStep(dt);
     }
 
-    Ubo& u = state.ubo;
+    Ubo& u = state.views.get(ctx).ubo;
     u.p0   = glm::vec4{static_cast<float>(now), za::clamp(vr_grass_wind.value, 0.f, 2.5f), maxDist, maxDist * 0.8f};
     u.p1   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
                        static_cast<float>(LEVEL_SEGMENTS[levelIndex()]),
@@ -3301,10 +3306,10 @@ void draw()
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const SeatCtx   ctx   = seat::currentCtx(portals::cameraOrigin());
     const bool      first = state.streamFrame != host_framecount;
-    if (state.seatStreamFrame[ctx.index()] != host_framecount)
+    if (state.views.get(ctx).streamFrame != host_framecount)
     {
-        state.streamFrame                  = host_framecount;
-        state.seatStreamFrame[ctx.index()] = host_framecount;
+        state.streamFrame                = host_framecount;
+        state.views.get(ctx).streamFrame = host_framecount;
         if (first)
         {
             aimFrame();
@@ -3361,10 +3366,11 @@ void draw()
         GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.anyQuery);
     }
 
-    GLuint  uboBuf = 0;
-    GLbyte* uboOfs = nullptr;
-    GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
+    GLuint     uboBuf  = 0;
+    GLbyte*    uboOfs  = nullptr;
+    const Ubo& viewUbo = state.views.get(ctx).ubo;
+    GL_Upload(GL_UNIFORM_BUFFER, &viewUbo, sizeof(viewUbo), &uboBuf, &uboOfs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(viewUbo));
     GL_UseProgram(glprogs.moss);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
     const GLsizei verts    = static_cast<GLsizei>((LEVEL_SEGMENTS[levelIndex()] + 1) * 2);

@@ -71,8 +71,8 @@ void splatRing(const glm::vec3& centre, float front, float width, float maxRadiu
 // Uploads what the frame wrote (the texture made on first use).
 void frameEnd();
 
-void clear();   // everything springs up at once (a new map, interaction turned off)
-void release(); // the texture and the CPU copy freed (grass off)
+void clear(int seatIndex); // everything springs up at once (a new map, interaction turned off)
+void release();            // the texture and the CPU copy freed (grass off)
 // vr_grass_bend_verify [frames] (jobpool): the next frames' splats also done as the single pass on one thread first and
 // the bands' map compared with it, texel by texel; "vr_grass_bend_verify: ... PASS|FAIL" after the last.
 void verify(int frames);
