@@ -1,4 +1,4 @@
-<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next (6e743440de), 2026-12-14. Recheck the protocol and any later commits before publication. -->
+<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next through 830876ad72, 2026-12-14. Recheck the protocol and any later commits before publication. -->
 
 # Quake VR: UNLEASHED 1.2.0 beta 10
 
