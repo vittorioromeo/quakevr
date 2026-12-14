@@ -215,9 +215,40 @@ static bool nearEmber (float now, Ent charge, const glm::vec3& a, const glm::vec
 	return false;
 }
 
+// Dynamic flames, including those outside all clients' PVS. Map fixtures do not
+// repeatedly ignite the growth already charred around them at map start.
+static void sampleFlames ()
+{
+	qvr::lighter::sampleWicks ();
+	for (const char* name :
+	     {"vr_burn_flame", "vr_flare", "vr_adflame", "vr_tankflame", "fireball", "light_torch_small_walltorch"})
+	{
+		for (int i = qvr::edictindex::nextClassname (0, name); i > 0; i = qvr::edictindex::nextClassname (i, name))
+		{
+			const Ent src (EDICT_TO_PROG (EDICT_NUM (i)));
+			if (!src->modelindex || src->vr_adgun_poison > 0.f)
+				continue;
+			if (q_strcasecmp (name, "light_torch_small_walltorch") == 0)
+			{
+				if (src->wt_state > 0.f && src->wt_fire > 0.f)
+					qvr::burnfx::serverSource (VR_WallTorch_Head (src), qvr::burnfx::Source::Flame);
+			}
+			else if (src->vr_adgun_burn > 0.f || (src->vr_flare_state > 0.f && VR_Flare_Lit (src)) ||
+			         qvr::hot::kindOf (src->model.c_str ()) == qvr::hot::Kind::Flame)
+				qvr::burnfx::serverSource (src->origin, qvr::burnfx::Source::Flame);
+		}
+	}
+}
+
 static void frame ()
 {
 	QCPP_VM ();
+	const bool present = qvr::edictindex::nextClassname (0, "vr_dynamite") > 0 ||
+	                     qvr::edictindex::nextClassname (0, "vr_dynbundle") > 0;
+	if (qvr::burnfx::serverTick (present))
+		sampleFlames ();
+	if (!present)
+		return;
 	bool gathered = false;
 	Ent torches {}, fires {};
 	for (const char* name : {"vr_dynamite", "vr_dynbundle"})

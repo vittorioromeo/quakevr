@@ -761,9 +761,7 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
             return k.kind == SurfaceKind::LandGrass;
         }
     }
-    const TextureMark* m    = findMark(tx->name);
-    const Mark         mark = m ? m->kind : Mark::Auto;
-    return mark == Mark::Grass || (mark == Mark::Auto && classifyTextureName(tx->name) == SurfaceKind::LandGrass);
+    return surf::turf(tx);
 }
 
 // Samples the surface's underlying 8-bit BSP miptex texel RGB (in 0..1) directly from (texture_t + 1) via d_8to24table.
@@ -7772,6 +7770,13 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
 // ambmoss: the face helpers above, read-only, for the effects grown on other faces (vr_grasssurf.hpp).
 namespace surf
 {
+bool turf(const texture_t* tx)
+{
+    const TextureMark* m    = findMark(tx->name);
+    const Mark         mark = m ? m->kind : Mark::Auto;
+    return mark == Mark::Grass || (mark == Mark::Auto && classifyTextureName(tx->name) == SurfaceKind::LandGrass);
+}
+
 const texture_t* texture(const qmodel_t* model, const msurface_t* s)
 {
     return surfaceTexture(model, s);

@@ -30,8 +30,12 @@
 #include <glm/vec3.hpp>
 #include "vr_burnfx.hpp"
 
+struct qmodel_s;
 namespace qvr::ambwebs
 {
+// Server only: check local placement around a fuse, independent of streamed client effects.
+[[nodiscard]] bool serverContact(qmodel_s* world, const glm::vec3& at, const glm::vec3& source, float reach);
+
 
 // A vertex of the ambient effects' one program (glprogs.ambwebs): world position, atlas uv, colour (rgb lit, a alpha).
 // burnall: and a burning web's fire there: the seconds since the fire's front passed it (under 0: still to come; -1000:

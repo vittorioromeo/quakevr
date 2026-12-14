@@ -27,6 +27,7 @@
 #include "host.h"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
 #include "vr_magholster.hpp"
@@ -326,29 +327,45 @@ void writeMove(VrMove& m)
     l.lighterRot = t.rot;
 }
 // Only the fuse query accepts this small flame. Never publish it to the general heat-source list.
+static bool serverWick(client_t& c, glm::vec3& p)
+{
+    if (!c.active || !c.spawned || !c.edict || c.edict->v.health <= 0)
+        return false;
+    const auto* m = server::clientMove(c.edict);
+    if (!m)
+        return false;
+    const auto& l = m->lamp;
+    if (!(l.flags & VrDrawnLamp::lighterBit) || !(l.lid & VrDrawnLamp::burning) || (l.lid & 15) < 5 || (l.lid & 15) > 8)
+        return false;
+    const int  hand = (l.lid & VrDrawnLamp::main) ? HAND_MAIN : HAND_OFF;
+    const bool away = (l.lid & VrDrawnLamp::loose) != 0;
+    if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
+        return false;
+    p = l.lighterAt + (l.lighterRot * lighterpose::wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
+    return glm::distance(p, away ? m->origin : m->hands[hand].pos) < (away ? 400.f : 12.f);
+}
+
+void sampleWicks()
+{
+    for (int i = 0; i < svs.maxclients; ++i)
+    {
+        glm::vec3 p;
+        if (serverWick(svs.clients[i], p))
+            burnfx::serverSource(p, burnfx::Source::Lighter);
+    }
+}
+
 edict_t* touchesFuse(const glm::vec3& a, const glm::vec3& b)
 {
     for (int i = 0; i < svs.maxclients; ++i)
     {
-        auto& c = svs.clients[i];
-        if (!c.active || !c.spawned || !c.edict || c.edict->v.health <= 0)
+        auto&     c = svs.clients[i];
+        glm::vec3 p;
+        if (!serverWick(c, p))
             continue;
-        const auto* m = server::clientMove(c.edict);
-        if (!m)
-            continue;
-        const auto& l = m->lamp;
-        if (!(l.flags & VrDrawnLamp::lighterBit) || !(l.lid & VrDrawnLamp::burning) || (l.lid & 15) < 5 || (l.lid & 15) > 8)
-            continue;
-        const int  hand = (l.lid & VrDrawnLamp::main) ? HAND_MAIN : HAND_OFF;
-        const bool away = (l.lid & VrDrawnLamp::loose) != 0;
-        if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
-            continue;
-        glm::vec3  p = l.lighterAt +
-                       (l.lighterRot * lighterpose::wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
         const auto d = b - a;
         glm::vec3  q = a + d * za::clamp(glm::dot(p - a, d) / za::max(0.001f, glm::dot(d, d)), 0.f, 1.f);
-        if (!(glm::distance(p, q) < 1.45f &&
-              glm::distance(p, away ? m->origin : m->hands[hand].pos) < (away ? 400.f : 12.f)))
+        if (!(glm::distance(p, q) < 1.45f))
             continue;
         const auto tr = SV_Move(&p.x, vec3_origin, vec3_origin, &q.x, MOVE_NOMONSTERS, c.edict);
         if (!tr.startsolid && tr.fraction == 1.f)

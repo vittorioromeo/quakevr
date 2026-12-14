@@ -27,6 +27,10 @@
 #include "q_stdinc.h"
 #include "q_ctype.h"
 #include "client.h"
+#include "progs.h"
+#include "server.h"
+#include "vr_physsound.hpp"
+#include "vr_mem.hpp"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -54,6 +58,7 @@
 #include "vr_main.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_physsound.hpp"
+#include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
@@ -294,6 +299,15 @@ struct State
 // seat-shared: the moss is the world's (one per client, as the grass).
 State state;
 
+// seat-shared: reusable server polygon storage, holding no client data.
+Face serverFace;
+void resetServerFace()
+{
+    serverFace = Face{};
+}
+// seat-shared: registration for the server world
+mem::Reset serverFaceReset{"moss probe", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetServerFace};
+
 // ---- small helpers ----------------------------------------------------------------------------------------------
 
 [[nodiscard]] float unit(const za::U32 h)
@@ -316,10 +330,10 @@ State state;
     return ChunkKey{static_cast<za::I32>(za::floor(x / CHUNK)), static_cast<za::I32>(za::floor(y / CHUNK))};
 }
 
-[[nodiscard]] int contentsAt(const glm::vec3& p)
+[[nodiscard]] int contentsAt(const glm::vec3& p, const qmodel_t* world = state.model)
 {
     vec3_t         v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, const_cast<qmodel_t*>(state.model));
+    const mleaf_t* leaf = Mod_PointInLeaf(v, const_cast<qmodel_t*>(world));
     return leaf ? leaf->contents : CONTENTS_SOLID;
 }
 
@@ -577,6 +591,48 @@ void releaseAll()
     state.pieceCount = 0;
 }
 
+bool seedFace(Face&             f,
+              const qmodel_t*   model,
+              const msurface_t* s,
+              const texture_t*  tx,
+              int               i,
+              glm::vec3         n,
+              za::U32           mapSeed,
+              za::U32&          planeKey)
+{
+    f.poly.clear();
+    f.surf = i;
+    f.n    = n;
+    grass::surf::polygon(model, s, f.poly);
+    if (f.poly.size() < 3)
+    {
+        return false;
+    }
+    glm::vec3 cr{0.f};
+    for (za::SizeT v = 1; v + 1 < f.poly.size(); ++v)
+    {
+        cr += glm::cross(f.poly[v] - f.poly[0], f.poly[v + 1] - f.poly[0]);
+    }
+    f.area = 0.5f * glm::length(cr);
+    if (f.area < 8.f)
+    {
+        return false;
+    }
+    f.wind = glm::dot(cr, n) >= 0.f ? 1.f : -1.f;
+    f.dist = glm::dot(n, f.poly[0]);
+    f.lo   = glm::vec2{1e30f};
+    f.hi   = glm::vec2{-1e30f};
+    for (const glm::vec3& p : f.poly)
+    {
+        f.lo = glm::min(f.lo, glm::vec2{p});
+        f.hi = glm::max(f.hi, glm::vec2{p});
+    }
+    planeKey = static_cast<za::U32>(s->plane - model->planes) * 2u + ((s->flags & SURF_PLANEBACK) ? 1u : 0u);
+    f.seed   = hashU32(mapSeed ^ static_cast<za::U32>(debris::hashString(tx->name)) ^ hashU32(planeKey + 0x9e3779b9u) ^
+                       hashU32(static_cast<za::U32>(i) * 0x85ebca6bu));
+    return true;
+}
+
 void indexWorld(const qmodel_t* model)
 {
     releaseAll();
@@ -618,38 +674,11 @@ void indexWorld(const qmodel_t* model)
         {
             continue;
         }
-        Face f;
-        f.surf = i;
+        Face    f;
+        za::U32 planeKey;
+        if (!seedFace(f, model, s, tx, i, n, mapSeed, planeKey))
+            continue;
         f.kind = ki;
-        f.n    = n;
-        grass::surf::polygon(model, s, f.poly);
-        if (f.poly.size() < 3)
-        {
-            continue;
-        }
-        glm::vec3 cr{0.f};
-        for (za::SizeT v = 1; v + 1 < f.poly.size(); ++v)
-        {
-            cr += glm::cross(f.poly[v] - f.poly[0], f.poly[v + 1] - f.poly[0]);
-        }
-        f.area = 0.5f * glm::length(cr);
-        if (f.area < 8.f)
-        {
-            continue;
-        }
-        f.wind = glm::dot(cr, n) >= 0.f ? 1.f : -1.f;
-        f.dist = glm::dot(n, f.poly[0]);
-        f.lo   = glm::vec2{1e30f};
-        f.hi   = glm::vec2{-1e30f};
-        for (const glm::vec3& p : f.poly)
-        {
-            f.lo = glm::min(f.lo, glm::vec2{p});
-            f.hi = glm::max(f.hi, glm::vec2{p});
-        }
-        const za::U32 planeKey = static_cast<za::U32>(s->plane - model->planes) * 2u +
-                                 ((s->flags & SURF_PLANEBACK) ? 1u : 0u);
-        f.seed = hashU32(mapSeed ^ static_cast<za::U32>(debris::hashString(tx->name)) ^
-                         hashU32(planeKey + 0x9e3779b9u) ^ hashU32(static_cast<za::U32>(i) * 0x85ebca6bu));
         ++state.kinds[static_cast<za::SizeT>(ki)].faces;
         byPlane[planeKey].pushBack(static_cast<za::U32>(state.faces.size()));
         state.faces.pushBack(static_cast<Face&&>(f));
@@ -760,6 +789,17 @@ bool applyBurn(MossInstance& s, const Burn& b)
     return true;
 }
 
+struct ServerProbe
+{
+    qmodel_t*   world;
+    const Face& face;
+    TextureKind kind;
+    Shape       shape;
+    glm::vec3   at, source;
+    float       radius;
+    bool        found{};
+};
+
 // A clump at `c` on face `f` (its own hash `h`): strands round it, each checked against what is under it.
 void growClump(const Face&               f,
                const int                 fi,
@@ -767,11 +807,14 @@ void growClump(const Face&               f,
                za::U32                   h,
                const za::U32             room,
                za::Vector<MossInstance>& out,
-               za::Vector<int>*          faces)
+               za::Vector<int>*          faces,
+               ServerProbe*              probe)
 {
-    const TextureKind& tk     = state.kinds[static_cast<za::SizeT>(f.kind)];
-    const Shape&       sh     = state.shape;
-    const msurface_t*  s      = &state.model->surfaces[f.surf];
+    const TextureKind& tk     = probe ? probe->kind : state.kinds[static_cast<za::SizeT>(f.kind)];
+    const Shape&       sh     = probe ? probe->shape : state.shape;
+    const qmodel_t*    model  = probe ? probe->world : state.model;
+    const msurface_t*  s      = &model->surfaces[f.surf];
+    auto               empty  = [&](glm::vec3 p) { return contentsAt(p, model) == CONTENTS_EMPTY; };
     const float        roots  = za::clamp(tk.rootShare * za::clamp(sh.roots, 0.f, 10.f), 0.f, 1.f);
     const bool         isRoot = unit(h = hashU32(h + 1u)) < roots;
     const float        lenMul = LEVEL_LENGTH[sh.level] * za::clamp(sh.length, 0.1f, 4.f) * tk.length;
@@ -782,7 +825,8 @@ void growClump(const Face&               f,
         glm::cross(f.n, za::fabs(f.n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f}));
     const glm::vec3 v = glm::cross(f.n, u);
     glm::vec3       texRgb{0.35f, 0.3f, 0.25f};
-    (void)grass::surf::texel(state.model, s, c, texRgb);
+    if (!probe)
+        (void)grass::surf::texel(state.model, s, c, texRgb);
     for (int i = 0; i < count && out.size() < room; ++i)
     {
         h                  = hashU32(h + 0x632be5abu + static_cast<za::U32>(i));
@@ -793,7 +837,7 @@ void growClump(const Face&               f,
         // (on the plane, a hair under it)
         root -= f.n * (glm::dot(f.n, root) - f.dist);
         root += f.n * 0.3f;
-        if (!insidePoly(f, root, 0.5f) || !openAir(root + f.n * 0.7f))
+        if (!insidePoly(f, root, 0.5f) || !empty(root + f.n * 0.7f))
         {
             continue;
         }
@@ -801,13 +845,28 @@ void growClump(const Face&               f,
         float       len = (isRoot ? 14.f + 40.f * r1 * za::sqrt(r1) : 5.f + 22.f * r1 * r1) * lenMul;
         // (shortened to what is under it: a floor, a step, water)
         int tries = 0;
-        while (tries < 3 && (!openAir(root - glm::vec3{0.f, 0.f, len}) || !openAir(root - glm::vec3{0.f, 0.f, len * 0.5f})))
+        while (tries < 3 && (!empty(root - glm::vec3{0.f, 0.f, len}) || !empty(root - glm::vec3{0.f, 0.f, len * 0.5f})))
         {
             len *= 0.5f;
             ++tries;
         }
         if (tries == 3 || len < 2.f)
         {
+            continue;
+        }
+        if (probe)
+        {
+            auto nearStrand = [&](glm::vec3 p, float radius)
+            {
+                glm::vec3 d = p - root;
+                d.z -= za::clamp(d.z, -len, 0.f);
+                return glm::dot(d, d) <= radius * radius;
+            };
+            if (nearStrand(probe->at, 6.f) && nearStrand(probe->source, probe->radius))
+            {
+                probe->found = true;
+                return;
+            }
             continue;
         }
         MossInstance inst;
@@ -855,18 +914,25 @@ void growFacePart(const ChunkKey&           key,
                   const FacePart&           part,
                   const za::U32             room,
                   za::Vector<MossInstance>& out,
-                  za::Vector<int>*          faces)
+                  za::Vector<int>*          faces,
+                  ServerProbe*              probe = nullptr)
 {
-    const Shape& sh = state.shape;
+    const Shape& sh = probe ? probe->shape : state.shape;
     const float  x0 = static_cast<float>(key.cx) * CHUNK, y0 = static_cast<float>(key.cy) * CHUNK;
     const float  density = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f);
     const float  band    = za::clamp(sh.edge, 0.f, 256.f);
-    auto inChunk = [&](const glm::vec3& p) { return p.x >= x0 && p.x < x0 + CHUNK && p.y >= y0 && p.y < y0 + CHUNK; };
-    const Face&        f  = state.faces[fi];
-    const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kind)];
-    const float        d  = density * tk.density;
-    const float        sp = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
-    const za::SizeT    n  = f.poly.size();
+    auto         inChunk = [&](const glm::vec3& p)
+    {
+        if (probe)
+            return glm::distance(glm::vec2{p}, glm::vec2{probe->at}) < 11.f;
+        return p.x >= x0 && p.x < x0 + CHUNK && p.y >= y0 && p.y < y0 + CHUNK;
+    };
+    const Face&        f      = probe ? probe->face : state.faces[fi];
+    const TextureKind& tk     = probe ? probe->kind : state.kinds[static_cast<za::SizeT>(f.kind)];
+    const float        d      = density * tk.density;
+    const float        sp     = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
+    const za::SizeT    n      = f.poly.size();
+    int                budget = 512;
     for (za::SizeT e = part.eFrom; e < za::min(n, part.eTo) && out.size() < room; ++e)
     {
         if (f.lip[e] <= 0.f)
@@ -882,6 +948,8 @@ void growFacePart(const ChunkKey&           key,
         const za::U32   eSeed = hashU32(f.seed ^ static_cast<za::U32>(e * 0x27d4eb2du));
         for (int k = 0; k < steps && out.size() < room; ++k)
         {
+            if (probe && --budget < 0)
+                return;
             za::U32 h = hashU32(eSeed + static_cast<za::U32>(k) * 0x165667b1u);
             // (patchy: runs along the lip with none, a smooth chance along it)
             const float along = (static_cast<float>(k) + unit(h)) * (len / static_cast<float>(steps));
@@ -898,7 +966,9 @@ void growFacePart(const ChunkKey&           key,
             {
                 continue;
             }
-            growClump(f, static_cast<int>(fi), root, h, room, out, faces);
+            growClump(f, static_cast<int>(fi), root, h, room, out, faces, probe);
+            if (probe && probe->found)
+                return;
         }
     }
     // A few across the face, away from its lips
@@ -928,7 +998,9 @@ void growFacePart(const ChunkKey&           key,
         const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
         if (inChunk(root))
         {
-            growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces);
+            growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces, probe);
+            if (probe && probe->found)
+                return;
         }
     }
 }
@@ -2877,6 +2949,50 @@ void shutdown()
 void testFrame()
 {
     testFrame_();
+}
+
+// Server only. Reuse the two scratch arrays, never stream chunks or sample renderer colours.
+// Test the overhead face only, bounding work even on abnormally large custom maps.
+bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
+{
+    if (vr_moss_density.value <= 0.f || vr_moss_chunk_max.value <= 0.f)
+        return false;
+    const auto* s = physsound::surfaceOnSegment(world, at, at + glm::vec3{0.f, 0.f, 256.f});
+    if (!s || !s->plane || s->numedges > 64 ||
+        (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED | SURF_DRAWBACKGROUND)))
+        return false;
+    const glm::vec3 n  = grass::surf::outwardNormal(s);
+    const auto*     tx = grass::surf::texture(world, s);
+    if (n.z > MIN_DOWN || !tx || tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
+        return false;
+    const auto tk = resolveKind(tx);
+    if (!tk.grows)
+        return false;
+    Face&   f = serverFace;
+    za::U32 planeKey;
+    if (!seedFace(f, world, s, tx, static_cast<int>(s - world->surfaces), n, static_cast<za::U32>(debris::hashString(sv.name)), planeKey))
+        return false;
+    const za::SizeT count = f.poly.size();
+    f.lip.resize(count);
+    for (za::SizeT e = 0; e < count; ++e)
+    {
+        const glm::vec3 a = f.poly[e], b = f.poly[(e + 1) % count];
+        const glm::vec3 out = -glm::cross(n, b - a) * f.wind;
+        f.lip[e]            = 0.f;
+        if (glm::length(out) < 1e-4f || glm::length(b - a) < 2.f)
+            continue;
+        const glm::vec3 past  = (a + b) * 0.5f + glm::normalize(out) * 2.f;
+        const auto*     other = physsound::surfaceOnSegment(world, past + n, past - n);
+        if (other && other->plane == s->plane)
+            continue;
+        f.lip[e] = contentsAt(past + n * 1.5f, world) == CONTENTS_EMPTY ? 1.f : 0.5f;
+    }
+    ServerProbe              query{world, f, tk, currentShape(), at, source, radius};
+    za::Vector<MossInstance> ignored;
+    FacePart                 part;
+    part.jTo = 512;
+    growFacePart({}, 0, part, 1, ignored, nullptr, &query);
+    return query.found;
 }
 
 void burn(const glm::vec3& pos, const float radius)
