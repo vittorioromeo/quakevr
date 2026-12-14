@@ -1074,6 +1074,7 @@ void freeMesh()
     mesh.built       = false;
     mesh.floodsTaken = false;
     mesh.floodRises.clear();
+    mesh.floodLight.clear();
     mesh.floodStats = FloodMeshStats{};
 }
 

@@ -318,6 +318,7 @@ struct State
     float                 atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
     int                   frame{-1};
     za::Vector<Vertex>    verts;               // this view's
+    int                   alightVerts{0};      // vertices in `verts` with fire > -999
     float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
     int                   viewKeyFrame{-1};
     za::Vector<glm::vec3> lastPos; // each entity's origin the last frame it was seen
@@ -1778,6 +1779,10 @@ void burn(Web& w, const glm::vec3& from)
     }
     w.burnT  = static_cast<float>(cl.time);
     w.burnAt = nearestOnWeb(w, from);
+    if (!burnfx::fireShown())
+    {
+        w.gone = true;
+    }
     ++st.stats.burnt;
 }
 
@@ -2395,6 +2400,7 @@ void gatherLights()
 void buildVertices(const glm::vec3& view)
 {
     st.verts.clear();
+    st.alightVerts = 0;
     st.stats.drawn = 0;
     gatherLights();
     const float     far    = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
@@ -2598,6 +2604,7 @@ void buildVertices(const glm::vec3& view)
             for (const int k : {k0, k1, k2})
             {
                 const GridPoint& g = grid[k];
+                st.alightVerts += g.fire > -999.f ? 1 : 0;
                 st.verts.pushBack(
                     Vertex{{g.pos.x, g.pos.y, g.pos.z}, {g.u, g.v}, {g.rgba[0], g.rgba[1], g.rgba[2], g.rgba[3]}, g.fire});
             }
@@ -2700,6 +2707,7 @@ void release()
     st.webs.clear();
     st.webs.shrinkToFit();
     st.verts.clear();
+    st.alightVerts = 0;
     st.verts.shrinkToFit();
     scratch.recs.clear();
     scratch.recs.shrinkToFit();
@@ -3604,7 +3612,6 @@ void testFrame()
                     Cvar_SetValueQuick(&vr_burnfx_glow, 0.f);
                     burn(*gw, gw->centre);
                     check(gw->burnT >= 0.f && burntOut(*gw), "Burning Glow 0: a web that catches is gone at once (no fire)");
-                    gw->gone = true; // (the glow on again would find it a moment into its fire)
                     Cvar_SetValueQuick(&vr_burnfx_glow, glow);
                 }
                 else
@@ -3827,18 +3834,11 @@ void drawTranslucent()
     {
         frame();
         viewVertices();
-        {
-            // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-            int alight = 0;
-            for (const Vertex& v : st.verts)
-            {
-                alight += v.fire > -999.f ? 1 : 0;
-            }
-            seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount,
-                                                                static_cast<float>(cl.time),
-                                                                static_cast<int>(st.verts.size()),
-                                                                alight};
-        }
+        // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
+        seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount,
+                                                            static_cast<float>(cl.time),
+                                                            static_cast<int>(st.verts.size()),
+                                                            st.alightVerts};
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");

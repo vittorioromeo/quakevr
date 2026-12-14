@@ -207,7 +207,7 @@ void noteWhy(Grind& s, const Grinder& g, const char* what, const trace_t* tr, co
 
 // The bit left its spot (moved off, let up, or the wall gave): its pit stays as a chipped mark, or goes with the wall's
 // face where the hole now is (nothing left within 2 units of the spot along its normal).
-void endPit(Grind& s, const Grinder& g)
+void endPitKey(Grind& s, int key)
 {
     if (!s.pit)
     {
@@ -217,7 +217,12 @@ void endPit(Grind& s, const Grinder& g)
     const trace_t face = worldtrace::world(s.holdAt + s.holdNrm * 2.f, s.holdAt - s.holdNrm * 2.f);
     const bool    gone = !face.startsolid && face.fraction >= 1.f;
     (gone ? counts.pitGone : counts.pitLeft)++;
-    decals::drillPitEnd(pitKey(g), gone);
+    decals::drillPitEnd(key, gone);
+}
+
+void endPit(Grind& s, const Grinder& g)
+{
+    endPitKey(s, pitKey(g));
 }
 
 // The spot's pit as the hold stands (his words: "a continuously growing and rotating jagged parallax decal ... without
@@ -823,6 +828,13 @@ void endFrame(float dt)
         if (key < 2 && fxOn())
         {
             buzzHands(s, key);
+        }
+        if (!s.grinding && (s.pit || s.hasHold) && !drill::keepsContact(cl.time - s.workTime))
+        {
+            const int pk = key < 2 ? cl.viewentity * 2 + key : key - 2;
+            endPitKey(s, pk);
+            s.hasHold = false;
+            s.held = s.strain = 0.f;
         }
         s.grinding = false;
     }

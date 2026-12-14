@@ -150,7 +150,7 @@ struct CopyChoice
     int      kind{0}, klass{agpose::Gun}, pose{agpose::Carry}, phase{0};
     int      what{WhatPose};
     unsigned parts{PartAll};
-    bool     mirror{false}, replace{false};
+    bool     mirror{false}, replace{false}, grip{false};
     int      how{HowEye};
     bool     to[agpose::numKinds][agpose::NumClasses]{};
 };
@@ -173,7 +173,7 @@ struct CopyState : CopyChoice
     int          infoFrame{-1000};
     // The copy under way: 0 none, 1 running, 2 done and shown (a preview)
     int                  state{0};
-    bool                 applyWhenDone{false}, measureAll{false};
+    bool                 applyWhenDone{false}, measureAll{false}, jobGrip{false};
     int                  fromKind{0}, fromClass{0}; // (the job's source)
     unsigned             jobParts{0};
     za::Vector<CopyItem> items;
@@ -193,7 +193,6 @@ struct CopyState : CopyChoice
     char   report[256]{};
     // Ctrl+C
     bool        haveClip{false};
-    bool        grip{false}; // riggrip: the off-hand grip pick copied too (Apply)
     int         clipCode{-1};
     agpose::Key clipKey;
     // `vr_rigstudio_copy measure`
@@ -774,13 +773,13 @@ void copyJobApply(bool keep)
         pushSetUndo(va("Copy Pose: %d keys", n));
         Cvar_SetQuick(&vr_agrunt_poses, poses.cStr());
         Cvar_SetQuick(&vr_agrunt_ik_stretch, stretch.cStr());
-        if (cpy.grip)
+        if (cpy.jobGrip)
         {
             // (riggrip: the From humanoid's off-hand grip pick for the weapon on screen, to each To humanoid's)
             const GripSpots g = gripSpots();
             for (const CopyCell& c : cpy.cells)
             {
-                if (g.slot >= 0 && cpy.kind == st.subjKind && c.kind != cpy.kind)
+                if (g.slot >= 0 && cpy.fromKind == st.subjKind && c.kind != cpy.fromKind)
                 {
                     agoffgrip::setPick(c.kind, g.slot, g.pick);
                 }
@@ -885,6 +884,7 @@ bool copyJobStart(bool applyWhenDone, bool measureAll)
     cpy.jobParts      = cpy.parts;
     cpy.applyWhenDone = applyWhenDone;
     cpy.measureAll    = measureAll;
+    cpy.jobGrip       = (cpy.what == WhatClass) && cpy.grip;
     za::Vector<int> src;
     copySourceKeys(cpy.kind, cpy.klass, cpy.pose, cpy.phase, cpy.what, cpy.parts, src);
     const int nk = copyKindCount();
@@ -1264,6 +1264,7 @@ bool copyClipPaste()
     cpy.parts             = PartRight | PartLeft | PartTorso;
     cpy.mirror            = false;
     cpy.replace           = true;
+    cpy.grip              = false;
     cpy.how               = HowEye;
     copyClearTo();
     bool ok = false;
@@ -2309,9 +2310,16 @@ void copyWindow()
 {
     if (!cpy.show)
     {
-        if (cpy.wasShown && cpy.state == 2 && cpy.t.phase < 0 && cpy.measure < 0)
+        if (cpy.wasShown && cpy.t.phase < 0 && cpy.measure < 0)
         {
-            copyJobApply(false); // (the window closed on a preview: put back, its humanoids gone)
+            if (cpy.state == 1)
+            {
+                copyJobCancel();
+            }
+            else if (cpy.state == 2)
+            {
+                copyJobApply(false); // (the window closed on a preview: put back, its humanoids gone)
+            }
         }
         cpy.wasShown = false;
         return;

@@ -233,25 +233,29 @@ struct CarveCost
 };
 constexpr za::SizeT   costKept = 256;
 za::Vector<CarveCost> costLog; // seat-shared: a debug readout (the first costKept carves' rows since `cost clear`)
+bool                  costFull = false; // seat-shared: true once costLog reached costKept
 bool floodsOff = false; // seat-shared: a debug switch (`vr_geomod_water off|on`: no floods, a cost run's control)
 
 // A carve's frames that have ended since the last call folded into its row (late: over one and a half display periods,
 // a missed refresh; the mock headset tells no period: 72 Hz's).
 void costFold(CarveCost& c)
 {
-    if (c.first == 0)
+    const unsigned long long next = profile::nextFrameSerial();
+    if (c.first == 0 || next == 0)
     {
         return;
     }
-    const unsigned long long recorded = profile::nextFrameSerial() - 1;
+    const unsigned long long recorded = next - 1;
+    const unsigned long long hist     = static_cast<unsigned long long>(profile::frameHistorySize);
+    const unsigned long long oldest   = recorded >= hist ? recorded - hist + 1 : 0;
+    const unsigned long long end      = za::min(recorded, c.last);
     const double             display  = profile::displayPeriodMs();
     const float              lateMs   = static_cast<float>((display > 0.0 ? display : 1000.0 / 72.0) * 1.5);
-    for (unsigned long long s = za::max(c.folded + 1, c.first); s <= za::min(recorded, c.last); ++s)
+    for (unsigned long long s = za::max(za::max(c.folded + 1, c.first), oldest); s <= end; ++s)
     {
         c.folded = s;
         profile::FrameSample fs;
-        if (recorded - s >= static_cast<unsigned long long>(profile::frameHistorySize) ||
-            !profile::frameSample(static_cast<int>(recorded - s), fs))
+        if (recorded - s >= hist || !profile::frameSample(static_cast<int>(recorded - s), fs))
         {
             continue;
         }
@@ -269,6 +273,10 @@ void costFold(CarveCost& c)
             c.stepCpuWorst    = za::max(c.stepCpuWorst, fs.cpuMs);
             c.stepLate += fs.periodMs > lateMs ? 1 : 0;
         }
+    }
+    if (c.folded < end)
+    {
+        c.folded = end;
     }
 }
 
@@ -2263,12 +2271,25 @@ bool isFloodModel(const qmodel_t* m)
 
 void costAdd(const CostStep step, const double ms)
 {
-    if (costLog.empty() || (step == CostStep::Gather && costLog.size() < costKept))
+    if (step == CostStep::Gather)
     {
+        if (costLog.size() >= costKept)
+        {
+            costFull = true;
+            return;
+        }
         if (!costLog.empty())
         {
             costFold(costLog.back());
         }
+        costLog.emplaceBack();
+    }
+    else if (costFull)
+    {
+        return;
+    }
+    else if (costLog.empty())
+    {
         costLog.emplaceBack();
     }
     CarveCost& c = costLog.back();
@@ -2540,6 +2561,7 @@ void cost()
     if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "clear"))
     {
         costLog.clear();
+        costFull = false;
         return;
     }
     double worstMain = 0.0, worstFrame = 0.0, worstJob = 0.0, worstMesh = 0.0;

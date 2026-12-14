@@ -238,9 +238,10 @@ struct Fixer
 // (rigsolve3) A humanoid's arrival at a key (arrivals): the key, the frame it came to it, its take given.
 struct Arrival
 {
-    int  key{-1}, at{0};
-    int  took{-1}; // the frame its second grip was first taken (-1: not)
-    bool done{true};
+    long long key{-1};
+    int       at{0};
+    int       took{-1}; // the frame its second grip was first taken (-1: not)
+    bool      done{true};
 };
 
 struct GridEnt
@@ -856,7 +857,7 @@ constexpr int arriveSettle = 60; // ... and frames from there to the verdict: ag
                                  // degrees, past what a held grip keeps) has let go again, as it does in the game
 
 // One humanoid's arrival fed the key it is on now (`key` < 0: on none, nothing due).
-void arriveFeed(Arrival& a, int key, const posestudio::Note& n, int ent, bool drag)
+void arriveFeed(Arrival& a, long long key, const posestudio::Note& n, int ent, bool drag)
 {
     if (key != a.key)
     {
@@ -899,9 +900,9 @@ void arriveFeed(Arrival& a, int key, const posestudio::Note& n, int ent, bool dr
     a.done = host_framecount - a.took >= arriveTake + arriveSettle;
 }
 
-[[nodiscard]] int arriveKeyOf(int ent, int kind, int klass, int pose, int phase)
+[[nodiscard]] long long arriveKeyOf(int ent, int kind, int klass, int pose, int phase)
 {
-    return (((ent * 8 + kind) * 64 + klass) * 64 + (pose + 1)) * 8 + phase;
+    return ((((static_cast<long long>(ent) * 8 + kind) * 64 + klass) * 64 + (pose + 1)) * 16) + phase;
 }
 
 void arrivals()
@@ -6631,6 +6632,8 @@ void qolClose()
     removeGrid();
     q.ortho           = false;
     q.isolate         = false;
+    q.pendGrip        = 0;
+    q.pendFar         = false;
     vid.recalc_refdef = 1;
     applyWorld();
 }
@@ -6651,6 +6654,8 @@ void qolBeforeLoad()
     copyClose(); // (rigcopy)
     q.listN    = 0;
     q.gridList = false;
+    q.pendGrip = 0;
+    q.pendFar  = false;
 }
 
 void qolBeforeSave()

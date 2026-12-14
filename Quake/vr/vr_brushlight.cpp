@@ -213,6 +213,10 @@ const MapLights& lights()
     }
     m       = MapLights{};
     m.world = w;
+    for (int i = 0; i < skyAskCounts; i++)
+    {
+        skyAsks[i].store<za::MemoryOrder::Relaxed>(0);
+    }
     if (!w || !w->entities)
     {
         return m;

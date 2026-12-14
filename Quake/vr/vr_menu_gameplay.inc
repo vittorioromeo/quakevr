@@ -9,6 +9,12 @@
 }
 
 // The protection's switch (geomodprotect), greyed in Extreme too (geomodprotect2: nothing is protected there).
+[[nodiscard]] const char* geomodDoorsOffWhy()
+{
+    const char* why = geomodOffWhy();
+    return why ? why : vr_geomod_doors.value == 0.f ? "Turn on Destructible Doors above first." : nullptr;
+}
+
 [[nodiscard]] const char* geomodProtectNoWhy()
 {
     const char* why = geomodOffWhy();
@@ -48,7 +54,7 @@
         row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_insides).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
-        row(opt::vr_geomod_door_weight).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_door_weight).unavailableBecause(geomodDoorsOffWhy()),
         row(opt::vr_geomod_protect).unavailableBecause(geomodProtectNoWhy()),
         row(opt::vr_geomod_protect_radius).unavailableBecause(geomodProtectOffWhy()),
         row(opt::vr_geomod_protect_depth).unavailableBecause(geomodProtectOffWhy()),

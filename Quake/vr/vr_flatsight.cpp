@@ -209,6 +209,7 @@ struct Sight
     glm::vec3 drillAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (drillflat) a held drill's bit's way in its hand's frame
     bool      drillAxisKnown[2]{false, false};              // (forward, right, up), as last drawn (noteDrawn)
     float     drillBlend[2]{};                              // idle wall pose to running bit, advanced once per frame
+    glm::vec3 drillIdleRot[2]{};          // pre-drillHold rotation so drillAimLast doesn't double-blend
     float     drillPushNeed[2]{0.f, 0.f}; // ... pushed out along its line onto the crosshair's point (drillHold): the
     float     drillPush[2]{0.f, 0.f};     // way this pose asks, and eased (frame)
     float     drillDepthNeed[2]{-1.f, -1.f}; // ... how far along the crosshair's ray its point is (-1: no drill
@@ -1020,6 +1021,7 @@ void drillHold(hands::State&    s,
     const float back = handpose::gunBack(h, s.head, from, a.rot, muzzle, -a.way, most, margin);
     st().backNeed[h] = glm::mix(st().backNeed[h], back, weight);
     const glm::vec3 moved = glm::mix(idleMove, from - s.pos[h] - a.way * za::min(st().back[h], most), weight);
+    st().drillIdleRot[h]  = s.rot[h];
     const glm::vec3 rot   = flatplay::blendHandAngles(s.rot[h], a.rot, weight);
     if (st().pinned && h == st().holding)
     {
@@ -1065,7 +1067,7 @@ void drillAimLast(hands::State& s, const glm::vec3& aim)
         if (drillAimed(s, h))
         {
             const auto rot = drillAim(s, h, drillPoint(s, h, aim, org, dir), dir, 180.f).rot;
-            s.rot[h]       = flatplay::blendHandAngles(s.rot[h], rot, geom::smooth01(st().drillBlend[h]));
+            s.rot[h]       = flatplay::blendHandAngles(st().drillIdleRot[h], rot, geom::smooth01(st().drillBlend[h]));
         }
     }
 }

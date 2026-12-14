@@ -1048,7 +1048,7 @@ void handle(Op&& op)
     if (replica.waiting)
     {
         // History queued behind a mismatch may only be processed after the live marker.
-        if (!replica.live && op.rubble.drill)
+        if (!replica.live)
         {
             op.rubble.on = false;
         }

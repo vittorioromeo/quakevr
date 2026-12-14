@@ -533,7 +533,7 @@ constexpr float headsetSlopeGive = 0.1f;
 
 // `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
 // (`walkMotion`: the share of the walk's trunk motion and the lean taken, 0 .. 1: the Follower's gear takes less.)
-void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, float walkMotion = 1.f)
+void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, float walkMotion = 1.f, bool recordRope = false)
 {
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
@@ -749,7 +749,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     }
     // (ropes4) On a climbable rope (updateClimbing's ropeWrap, last frame's): the trunk turned about the neck so the hips
     // come in to the rope under the hands (ropeHips), the legs round it within reach -- not hanging behind as off a ledge.
-    if (glm::vec3 in; crouchPose && detail::ropeHips(top - turn * (top0 - pelvis0), in))
+    if (glm::vec3 in; crouchPose && detail::ropeHips(top - turn * (top0 - pelvis0), in, recordRope))
     {
         const glm::vec3 from = -turn * (top0 - pelvis0);
         const glm::vec3 to   = from + in;
@@ -3356,7 +3356,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     }
     else
     {
-        solveTorso(s, b);
+        solveTorso(s, b, 0.f, true, 1.f, !posingOther());
         debugHead = posingOther() ? debugHead : s.head;
         // (ropefix4: embedReachNow's shoulders from the head given, the view's ride in it, not the mantle's lean.
         // redmantle: but with a first-person mantle's view lean, as keepOnArm's reachHead: this frame's, not a frame late)

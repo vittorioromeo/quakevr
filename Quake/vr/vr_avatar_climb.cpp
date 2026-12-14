@@ -406,7 +406,7 @@ float ropeHang()
     return smooth01(climbing.ropeWrap) * climbing.weight;
 }
 
-bool ropeHips(const glm::vec3& pelvis, glm::vec3& in)
+bool ropeHips(const glm::vec3& pelvis, glm::vec3& in, bool record)
 {
     Climbing&   c = climbing;
     const float w = ropeHang();
@@ -421,8 +421,11 @@ bool ropeHips(const glm::vec3& pelvis, glm::vec3& in)
     // (torchrope t2: hand over hand, the rope at the hips' height moves a unit or two in two frames each time the lower
     // hand lets it go, and the trunk went with it at once: a unit's snap. The gap measured here is eased by
     // updateClimbing, once a frame, as the feet round the rope are; the hands are not in it.)
-    c.hipsGapRaw    = za::max(raw, 0.f);
-    c.hipsGapSeen   = true;
+    if (record)
+    {
+        c.hipsGapRaw  = za::max(raw, 0.f);
+        c.hipsGapSeen = true;
+    }
     const float gap = c.hipsGapValid ? c.hipsGap : raw;
     if (gap <= 0.f || dir == glm::vec3{0.f})
     {

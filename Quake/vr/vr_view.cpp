@@ -1589,8 +1589,12 @@ bool view::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
 
 bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot)
 {
-    second         = glm::vec3{0.f};
-    type           = 0;
+    second = glm::vec3{0.f};
+    type   = 0;
+    if (nth <= 0)
+    {
+        return false;
+    }
     const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
     if (slot < 0 || slot == weapons::fistSlot())
     {
@@ -1639,11 +1643,24 @@ bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, 
 
 int view::secondGripCount(qmodel_t* model)
 {
-    glm::vec3 at;
-    int       type = 0, n = 0;
-    while (n < weapons::maxHotspots && secondGripAt(model, n + 1, at, type, nullptr))
+    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
+    if (slot < 0 || slot == weapons::fistSlot())
     {
-        n++;
+        return 0;
+    }
+    entity_t e{};
+    e.model = model;
+    e.scale = ENTSCALE_DEFAULT;
+    int n   = 0;
+    for (int i = 0; i < weapons::maxHotspots; i++)
+    {
+        const weapons::Hotspot h = weapons::hotspot(slot, i);
+        glm::vec3              a, b;
+        if (h.type == weapons::HotspotType::Cup ||
+            (h.type == weapons::HotspotType::Grip && groundHotspotZone(e, slot, h, a, b)))
+        {
+            n++;
+        }
     }
     return n;
 }

@@ -1370,7 +1370,7 @@ edict_t* ragdollHolder(int num)
 bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end)
 {
     const RagdollBodies* r = ragdollOf(num);
-    if (!r || !r->rig)
+    if (!r || !r->rig || !gun)
     {
         return false;
     }

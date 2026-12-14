@@ -694,7 +694,7 @@ void frame(const glm::vec3& view, const double now)
         const HotCell h    = burns.hot[i];
         BurnChunk*    c    = find(h.key);
         const float   age  = static_cast<float>(now - h.at);
-        const bool    over = !c || age < -WAIT_MOST || age >= burnTime;
+        const bool    over = !c || !burnfx::fireShown() || age < -WAIT_MOST || age >= burnTime;
         if (c)
         {
             const auto v = over        ? za::U8{0}

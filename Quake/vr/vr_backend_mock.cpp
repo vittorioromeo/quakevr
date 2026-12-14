@@ -2669,6 +2669,8 @@ void resetMockState()
     mockCameraPos = glm::vec3{0.f};
     mockCameraRot = glm::quat{1.f, 0.f, 0.f, 0.f};
     eyeCams       = EyeCams{};
+    mockClock     = MockClock{};
+    mockStall     = MockStall{};
     mockResetCount++;
 }
 
