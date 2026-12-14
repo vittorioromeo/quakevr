@@ -7137,8 +7137,8 @@ def shoot(s, lag=0.0, jitter=0.0):
     s.client_sound = True  # (vr_mp_near's sounds: each client's own, through SDL's dummy driver)
     # (nomonsters: e1m1's own monsters left out: its dog ran in among the shots)
     srv, a, b, ea, eb = join(s, flat="AB", lag=lag, jitter=jitter, srv_first="nomonsters 1")
-    a.cmd("name A")
-    b.cmd("name B")
+    a.cmd("name A; vr_debug_weaponfx 1")
+    b.cmd("name B; vr_debug_weaponfx 1")
     srv.cmd("developer 1; vr_debug_shots 1")  # (combat's "damage:" lines (a player's hits), the crate's "crate: breaks at")
     a.cmd("god 1; notarget")
     b.cmd("god 1; notarget")
@@ -7222,6 +7222,13 @@ def shoot(s, lag=0.0, jitter=0.0):
     sync_wait(srv, wait_s)
     seen_by_both(s, a, b, eb, "player", "sound", ("player/death", "player/udeath", "player/gib"), ago)
     srv.cmd("developer 0; vr_debug_shots 0")
+    for client in (a, b):
+        client.mark()
+        batches = [int(m.group(1)) for line in client.lines
+                   if (m := re.search(r"weaponfx batch ent %d hand [01] count (\d+)" % ea, line))]
+        s.check("shotgun pellet batch decoded at " + client.name,
+                bool(batches) and all(2 <= n <= 32 for n in batches), str(batches))
+        client.cmd("vr_debug_weaponfx 0")
     if jitter:
         # (mpjitter) the reordering happened, and B read the events of the datagrams it overtook (QVR_SVC_EVENTS)
         stale = client_stat(b, "stale_events")

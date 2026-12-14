@@ -556,22 +556,23 @@ struct ScopedRoom
 
 ScopedRoom scopedRoom{};
 
+[[nodiscard]] int coordBytes()
+{
+    byte      bytes[8];
+    sizebuf_t probe{};
+    probe.data    = bytes;
+    probe.maxsize = sizeof(bytes);
+    MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
+    return probe.cursize;
+}
+
 // The length of the temp entity QuakeC began at `at`, as CL_ParseTEnt reads it (0: not one, not known, or its type not
 // written yet).
-[[nodiscard]] int tempEntityLength(int at)
+[[nodiscard]] int tempEntityLength(int at, int coord = coordBytes())
 {
     if (sv.datagram.cursize - at < 2 || sv.datagram.data[at] != svc_temp_entity)
     {
         return 0;
-    }
-    int coord = 0; // a coordinate's bytes in the protocol
-    {
-        byte      bytes[8];
-        sizebuf_t probe{};
-        probe.data    = bytes;
-        probe.maxsize = sizeof(bytes);
-        MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
-        coord = probe.cursize;
     }
     switch (sv.datagram.data[at + 1])
     {
@@ -1561,16 +1562,6 @@ BroadcastSight broadcastSight{};
 constexpr float soundReachScale = 0.5f; // a sound culled only past where it fades out at vr_snd_falloff 0.5
 constexpr float soundMargin     = 64.f; // units more
 
-[[nodiscard]] int coordBytes()
-{
-    byte      bytes[8];
-    sizebuf_t probe{};
-    probe.data    = bytes;
-    probe.maxsize = sizeof(bytes);
-    MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
-    return probe.cursize;
-}
-
 // The coordinates at `p` in sv.datagram, as MSG_ReadCoord reads them in the server's protocol.
 [[nodiscard]] glm::vec3 coordsAt(const byte* p)
 {
@@ -1651,10 +1642,9 @@ constexpr float soundMargin     = 64.f; // units more
 
 // The broadcast's message at `at` (before `end`): its length and whether this client sees or hears it. False: not one
 // known (or not whole before `end`).
-[[nodiscard]] bool knownMessage(int at, int end, int& len, bool& seen)
+[[nodiscard]] bool knownMessage(int at, int end, int c, int& len, bool& seen)
 {
     const byte* d = sv.datagram.data;
-    const int   c = coordBytes();
     len           = 0;
     seen          = true;
     switch (d[at])
@@ -1670,7 +1660,7 @@ constexpr float soundMargin     = 64.f; // units more
             return true;
         case svc_temp_entity:
         {
-            len = tempEntityLength(at);
+            len = tempEntityLength(at, c);
             if (len <= 0 || at + len > end)
                 return false;
             const byte type = d[at + 1];
@@ -1818,6 +1808,7 @@ template <class Visit>
 void visitBroadcast(Visit visit)
 {
     const auto& b    = broadcastRoom;
+    const int   c    = sv.datagram.cursize ? coordBytes() : 0;
     int         from = 0;
     for (int i = 0; i <= b.numMarks; i++)
     {
@@ -1826,7 +1817,7 @@ void visitBroadcast(Visit visit)
         {
             int        len   = 0;
             bool       seen  = true;
-            const bool known = knownMessage(from, end, len, seen);
+            const bool known = knownMessage(from, end, c, len, seen);
             if (!known)
                 len = end - from;
             if (!visit(BroadcastSlice{static_cast<za::U16>(from), static_cast<za::U16>(len), known}, seen))

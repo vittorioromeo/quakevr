@@ -1523,7 +1523,9 @@ void parseArmPose()
                 MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
     }
-    if (msg_badread || ent <= 0 || ent >= cl_max_edicts)
+    // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
+    // their bytes on a late datagram but never let them replace a newer pose.
+    if (msg_badread || cl_stalemessage || ent <= 0 || ent >= cl_max_edicts)
     {
         return;
     }

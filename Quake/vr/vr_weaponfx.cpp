@@ -907,6 +907,8 @@ void parseTracer(bool batch)
     for (int i = 0; i < 3; i++)
         from[i] = MSG_ReadCoord(cl.protocolflags);
     const int count = batch ? MSG_ReadByte() : 1;
+    if (batch && vr_debug_weaponfx.value)
+        Con_Printf("weaponfx batch ent %d hand %d count %d\n", ent, hand, count);
     for (int k = 0; k < count && !msg_badread; k++)
     {
         glm::vec3 to;

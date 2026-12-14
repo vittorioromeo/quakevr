@@ -205,8 +205,8 @@ enum SvcQuakeVr : int
     QVR_SVC_FLATPRESS = 68, // [short player entity][short button edict, 0 none][lo/hi, 6 floats: the button's box]:
                             // the button the server's flatpress detection has this player's hand reaching for (a
                             // joining client's, its own alone: its client poses its hand towards it, vr_flatpress.cpp;
-                            // a func_button is a brush, never replicated, so the box goes with it), every server frame
-                            // while he plays flatscreen, unreliable
+                            // a func_button is a brush, never replicated, so the box goes with it), while active
+                            // and for three clears afterwards, unreliable
     QVR_SVC_GEOMOD = 69,    // [byte message] then its record: the carved world's edits to make again on a remote client
                          // that asked ("vr_geomod_replica"), or their pieces as they are (vr_geomod_net.cpp: 1 an edit,
                          // its ids and checksum; 2 begin, 3 pieces, 4 end; 5 the history all

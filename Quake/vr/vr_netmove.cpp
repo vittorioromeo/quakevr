@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_netsnap.hpp"
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -36,6 +37,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -1267,8 +1269,64 @@ void selftest_f()
     const sizebuf_t savedMsg   = net_message;
     const int       savedCount = msg_readcount;
     const qboolean  savedBad   = msg_badread;
-    bool            same       = true;
-    int             idleBytes = 0, fullBytes = 0;
+    // The box's offset must be interpreted identically on both ends even if its final axis
+    // disappears at wire precision. Test both a real box and an absent one at a large origin.
+    VrMove& move           = t.m.vr;
+    move.hands[0].throwPos = move.origin + glm::vec3{3.f, -8.f, 18.f};
+    move.magBox[0][0]      = move.origin + glm::vec3{7.f, 1.f, 3.f};
+    move.magBox[0][3]      = glm::vec3{0.f, 0.f, 2.f};
+    move.ammoPouch[0]      = move.magBox[0][0];
+    move.ammoPouch[3]      = glm::vec3{0.f, 0.f, 0.001f};
+    move.body.valid        = true;
+    move.body.yaw          = 90.f;
+    VrDrawnHolsters& h     = move.holsters;
+    h.valid                = true;
+    h.weapons              = 1;
+    h.model[0]             = 3;
+    h.angles[0]            = glm::vec3{15.f, 96.f, -31.f};
+    h.origin[0]            = move.origin + glm::vec3{6.f, -2.f, -4.f};
+    for (glm::vec3& point : h.at)
+    {
+        point = h.origin[0];
+    }
+    quantize(t.m, t.q);
+    dequantize(t.q, t.back);
+    quantize(t.back, t.q2);
+    check(ZA_MEMCMP(t.q.v, t.q2.v, sizeof(t.q.v)) == 0 &&
+              glm::distance(move.hands[0].throwPos, t.back.vr.hands[0].throwPos) < 0.02f &&
+              glm::distance(move.magBox[0][0], t.back.vr.magBox[0][0]) < 0.02f &&
+              glm::distance(move.ammoPouch[0], t.back.vr.ammoPouch[0]) < 0.02f &&
+              t.back.vr.magBox[1][0] == glm::vec3{0.f} && glm::distance(h.origin[0], t.back.vr.holsters.origin[0]) < 0.12f &&
+              glm::distance(h.angles[0], t.back.vr.holsters.angles[0]) < 0.08f,
+          "relative throw, box, sub-quantum axis and rotated holster survive a move round trip");
+    // A quarter turn in place must leave the entire avatar holster payload unchanged.
+    sizebuf_t avatar{};
+    avatar.data    = t.data;
+    avatar.maxsize = sizeof(t.data);
+    writeDrawnHolsters(&avatar, h, move.origin, false, 90.f);
+    const int first = avatar.cursize;
+    h.origin[0]     = move.origin + glm::vec3{2.f, 6.f, -4.f};
+    h.angles[0].y += 90.f;
+    writeDrawnHolsters(&avatar, h, move.origin, false, 180.f);
+    check(avatar.cursize == 2 * first && ZA_MEMCMP(avatar.data, avatar.data + first, first) == 0,
+          "turning with the body leaves the avatar holster bytes unchanged");
+    VrDrawnGear& gear = move.gear;
+    gear.shown        = 1 << VrDrawnGear::gadget;
+    const glm::vec3 offset{2.f, 1.f, -3.f};
+    move.drawn[0].handAngles         = glm::vec3{52.f, 28.f, -42.f};
+    gear.origin[VrDrawnGear::gadget] = move.drawn[0].handOrigin + offset;
+    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn);
+    net_message = avatar;
+    MSG_BeginReading();
+    const auto h1       = readDrawnHolsters(move.origin, false, 90.f);
+    const auto h2       = readDrawnHolsters(move.origin, false, -180.f);
+    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn);
+    check(!msg_badread && msg_readcount == avatar.cursize && glm::distance(h1.origin[0], h.at[0]) < 0.01f &&
+              glm::distance(h2.origin[0], h.origin[0]) < 0.01f && za::fabs(h2.angles[0].y + 174.f) < 0.01f &&
+              glm::distance(gearBack.origin[VrDrawnGear::gadget], gear.origin[VrDrawnGear::gadget]) < 0.11f,
+          "avatar holsters across yaw wrap and tilted wrist gear decode in the transmitted frame");
+    bool same      = true;
+    int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)
     {
         fillMove(t.m, 0);
@@ -1311,6 +1369,19 @@ void selftest_f()
         sizes[k]  = buf.cursize;
         counts[k] = buf.cursize > 3 ? buf.data[3] : 0;
     }
+    // An earlier command may already occupy part of the packet. Its bytes count
+    // toward the same limit as the repeats so the voice tail stays available.
+    sizebuf_t prefixed{};
+    prefixed.data    = t.data;
+    prefixed.maxsize = sizeof(t.data);
+    const int prefix = za::max(0, moveBudget - fullBytes - 48);
+    prefixed.cursize = prefix;
+    fillMove(t.m, 108);
+    writeMoves(&prefixed, t.m, true);
+    check(prefixed.cursize > prefix + 3 && prefixed.data[prefix + 3] == 1 && prefixed.cursize <= moveBudget,
+          va("with %d bytes already written, the newest move fits and leaves %d bytes free",
+             prefix,
+             DATAGRAM_MTU - prefixed.cursize));
     seatNetMove().clientState = t.savedClient;
     check(counts[2] >= 1 && counts[2] < 3 && sizes[2] <= fullBytes + 48 && counts[3] == 3,
           va("no base: moves %d, %d, %d, %d in %d, %d, %d, %d bytes (the third's room %d: its repeats cut)",

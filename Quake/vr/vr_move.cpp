@@ -3,6 +3,7 @@
 
 #include "vr_move.hpp"
 #include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
