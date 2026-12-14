@@ -98,6 +98,7 @@
 #include "vr_flatfgrab.hpp"
 #include "vr_flathand.hpp"
 #include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_held.hpp"
@@ -994,6 +995,8 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // toolgun or the grapple, not a gun (its trigger fires it).
 [[nodiscard]] bool punchesWith(int h)
 {
+    if (!bot && (lighter::busy(h) || flatgrenade::fuseIn(h)))
+        return false;
     switch (heldWid(h))
     {
         case WID_FIST:
@@ -4002,7 +4005,10 @@ void toolgunKeys()
     const bool key    = down(vr_flat_key_toolgun);
     if (key && !flatTg().key)
     {
-        Cbuf_InsertText("impulse 49\n");
+        if (lighter::busy(HAND_MAIN))
+            lighter::flatStowThen(49);
+        else
+            Cbuf_InsertText("impulse 49\n");
         if (vr_flatplay_debug.value)
         {
             Con_Printf("flatplay: %s: the toolgun\n", vr_flat_key_toolgun.string);
@@ -4195,6 +4201,15 @@ static_assert(za::getArraySize(handKeys) == 6, "a last-frame state for every han
 
 void sendHandKey(const HandKey& k)
 {
+    // Each adjacent pair addresses the off hand, then the main hand.
+    if (lighter::busy(k.impulse & 1))
+    {
+        if (k.impulse == 86 || k.impulse == 87)
+            lighter::flatStowThen(k.impulse);
+        else
+            lighter::flatStow();
+        return;
+    }
     char cmd[32];
     q_snprintf(cmd, sizeof(cmd), "impulse %d\n", k.impulse);
     Cbuf_InsertText(cmd); // (InsertText: asked for now, as the F's and H's)
@@ -4603,7 +4618,8 @@ namespace
 
 bool holdsThing(int h)
 {
-    return h >= 0 && h < HAND_COUNT && (carriedBy(h) != 0 || held::heldEntity(h) != 0 || axestick::handOnBlade(h));
+    return h >= 0 && h < HAND_COUNT &&
+           ((!bot && lighter::busy(h)) || carriedBy(h) != 0 || held::heldEntity(h) != 0 || axestick::handOnBlade(h));
 }
 
 bool propInFist(int h)
@@ -4720,7 +4736,7 @@ FireRoute routeFire(bool lmb, bool rmb)
         // (Nor a gun on its way to the hip and back to reload: vr_flatreload.cpp; the game stops it too.)
         // (Nor what the throw key winds up to throw, or holds ready to while the key is down: vr_flatgrenade.cpp
         // throwsWith, aimsWith; the game refuses it too.)
-        if (r.fire[h] && (flatgrenade::throwsWith(h) || flatgrenade::aimsWith(h) ||
+        if (r.fire[h] && (lighter::busy(h) || flatgrenade::throwsWith(h) || flatgrenade::aimsWith(h) ||
                           (!punchesWith(h) && (flatsight::wallBlocksFire(h) || flatreload::busy(h)))))
         {
             r.fire[h] = false;
@@ -4890,7 +4906,7 @@ bool oneHandOnly(int h)
 
 bool freeHandBusy(int holding, int helping)
 {
-    return punching(helping) || shoving(helping) || flatreload::busy(holding) ||
+    return (!bot && lighter::busy(helping)) || punching(helping) || shoving(helping) || flatreload::busy(holding) ||
            flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
            flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
            flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)
@@ -5454,6 +5470,7 @@ void frame()
     }
     pollKeys();
     pollKeysFlat();
+    lighter::flatFrame();
     flatreload::frame(true); // R, and each hand's trip to the hip as the server says (vr_flatreload.cpp)
     flatattach::frame(true); // J's trip: the free hand to the gun's mount, the impulse on arrival (vr_flatattach.cpp)
     flatprocreload::frame(
@@ -5488,6 +5505,7 @@ void seatFrame()
     flatswap::probe();
     pollKeys();
     pollKeysFlat();
+    lighter::flatFrame();
     flatreload::frame(true);
     flatattach::frame(true);     // split21: the seat's J trip (its own seat::Part::FlatAttach; seat 2's never ran)
     flatprocreload::frame(true); // split21: the seat's procedural reload (seat::Part::FlatProcReload)
@@ -6875,10 +6893,20 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         {
             flatswim::poseHand(s, h, aim, shoulder(s, h) + nudge, armSpan(), dt > 0.0);
         }
-        if (lighter::held(h))
+        if (!bot && lighter::busy(h))
         {
-            s.pos[h] = eye + fwd * 16.f + right * (sideOf * 5.5f) - up * 5.f;
-            s.rot[h] = glm::vec3{0.f, aim.y - sideOf * 53.f, 0.f};
+            if (lighter::held(h))
+            {
+                // A level case and a relaxed wrist, pointing along the forearm.
+                s.pos[h] = eye + fwd * 16.f + right * (sideOf * 6.f) - up * 5.f;
+                s.rot[h] = glm::vec3{-6.f, aim.y - sideOf * 9.f, 0.f};
+            }
+            if (const float reach = lighter::flatReach(h); reach > 0.f)
+            {
+                const glm::vec3 grip = lighterpose::atClip(s, h);
+                s.pos[h] += (grip - s.pos[h]) * reach;
+                s.rot[h] = blendAngles(s.rot[h], glm::vec3{12.f, aim.y - sideOf * 38.f, 0.f}, reach);
+            }
         }
         QVR_TRACY_CALL("flat pose: off wall", handOffWall(s, h, shoulder(s, h) + nudge, static_cast<float>(dt)));
     }

@@ -12,6 +12,8 @@
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
 #include "vr_hands.hpp"
+#include "vr_mpavatar.hpp"
+#include "vr_seat.hpp"
 
 #include "vr_held.hpp"
 #include "vr_render.hpp"
@@ -92,13 +94,22 @@ struct HandPoints
 struct GrassHands
 {
     HandPoints hand[2];
+    int        frame{-2};
+    int        player{0};
     double     time{-1.0}; // cl.time of the points (stale: not splatted)
     int        lastShapes{0};
+    int        otherPoints{0}, otherShapes{0};
     bool       alsoWanted{false}; // (ambmoss: the moss reads the points, the grass off)
 };
 
-// seat-shared: the local player's hands as last posed (one pair of hands per client).
-GrassHands st;
+// Each local seat's pose is visible in the other seats too. The remote
+// cache is indexed by the player entity, sampled at most once in a host frame.
+GrassHands                localHands[seat::maxSeats];      // seat-shared: one pose per seat
+GrassHands                remoteHands[MAX_SCOREBOARD + 1]; // seat-shared: one pose per visible remote player
+[[nodiscard]] GrassHands& local()
+{
+    return localHands[seat::current().index];
+}
 
 // The thing's length along its box's longest edge, `toWorld` its box's corners: up to `room` points along it.
 template <typename ToWorld>
@@ -336,7 +347,7 @@ void handTo(const char* hand, const glm::vec3& p)
 // The far end of the main hand's gun from the hand.
 [[nodiscard]] glm::vec3 gunFarEnd()
 {
-    const HandPoints& h  = st.hand[1];
+    const HandPoints& h  = local().hand[1];
     const glm::vec3   at = h.pts[0].at;
     return glm::length(h.heldA - at) > glm::length(h.heldB - at) ? h.heldA : h.heldB;
 }
@@ -835,7 +846,7 @@ void testStep()
             // The off hand at the sweep's start before the sweep begins: sent again while it is not there (a move is a
             // correction from where the hand was last seen, a frame or two old, and the first went out before you
             // were on the spot).
-            const bool handThere = glm::length(st.hand[0].pts[0].at - sweepAt(0.f)) < 6.f;
+            const bool handThere = glm::length(local().hand[0].pts[0].at - sweepAt(0.f)) < 6.f;
             if (onSpot && test.placedAt != 0 && !handThere && test.frames > test.placedAt + 2 && (test.frames & 3) == 0)
             {
                 handTo("off", sweepAt(0.f));
@@ -976,15 +987,15 @@ void testStep()
                     test.trace[test.traceCount++] = GrassHandTest::
                         Sample{cl.time,
                                sweepAt(za::min(f / static_cast<float>(testMoveFrames), 1.f)),
-                               st.hand[0].pts[0].at,
+                               local().hand[0].pts[0].at,
                                glm::vec3{me.origin[0], me.origin[1], me.origin[2]},
-                               st.hand[0].lastShapes,
-                               freshestBy(st.hand[0].pts[0].at),
+                               local().hand[0].lastShapes,
+                               freshestBy(local().hand[0].pts[0].at),
                                glm::vec2{grass::bendCentre()}};
                 }
                 if (f > 2.f)
                 {
-                    const glm::vec3 at = st.hand[0].pts[0].at;
+                    const glm::vec3 at = local().hand[0].pts[0].at;
                     test.sweepLow      = za::min(test.sweepLow, at.z - floorAt(at));
                     if (glm::length(glm::vec2{at} - glm::vec2{sweepAt(0.25f)}) <=
                         za::clamp(vr_grass_hand_radius.value, 0.f, 48.f))
@@ -1047,7 +1058,7 @@ void testStep()
             {
                 return;
             }
-            const glm::vec3      hand = st.hand[0].pts[0].at;
+            const glm::vec3      hand = local().hand[0].pts[0].at;
             const bendmap::Texel t    = texelAt(glm::vec3{hand.x, hand.y, floorAt(hand)});
             if (handPlaced("an empty hand pressed down on the grass", hand.z - floorAt(hand), -2.f, 6.f))
                 check(t.age >= 0.f && t.crush > 0.3f && t.crush <= vr_grass_hand_crush.value + 0.01f,
@@ -1067,14 +1078,14 @@ void testStep()
             {
                 return;
             }
-            const glm::vec3      hand = st.hand[0].pts[0].at;
+            const glm::vec3      hand = local().hand[0].pts[0].at;
             const bendmap::Texel t    = texelAt(glm::vec3{hand.x, hand.y, floorAt(hand)});
             // (nothing written there since it came: the texel empty, or older than its stay)
             if (handPlaced("a hand over the blades' tops", hand.z - floorAt(hand), burnmap::cutSpan() + 12.f, 1e9f))
-                check(st.hand[0].lastShapes == 0 && (t.age < 0.f || t.age > 0.25f),
+                check(local().hand[0].lastShapes == 0 && (t.age < 0.f || t.age > 0.25f),
                       va("a hand over the blades' tops (%.0f over the floor): bends nothing (%d shapes, the texel's age %.2f s)",
                          hand.z - floorAt(hand),
-                         st.hand[0].lastShapes,
+                         local().hand[0].lastShapes,
                          t.age));
             handTo("main", gunAt(0.f));
             // (the gun held level-ish, pointing away across the drag: its far end well off the hand's own bend)
@@ -1090,7 +1101,7 @@ void testStep()
             {
                 return;
             }
-            const HandPoints& h = st.hand[1];
+            const HandPoints& h = local().hand[1];
             check(h.holds && h.count > 2 && glm::length(h.heldB - h.heldA) > 12.f,
                   va("the main hand's gun (%s, slot %d): %d benders along its %.0f units",
                      h.weaponName,
@@ -1111,12 +1122,12 @@ void testStep()
                 {
                     test.gunMid  = true;
                     test.gunFar  = gunFarEnd();
-                    test.gunHand = st.hand[1].pts[0].at;
+                    test.gunHand = local().hand[1].pts[0].at;
                 }
                 return;
             }
             // Where the gun's far end passed halfway through the drag (well off the hand's own bend), the blades bent.
-            const glm::vec3      hand = st.hand[1].pts[0].at;
+            const glm::vec3      hand = local().hand[1].pts[0].at;
             const glm::vec3      p{test.gunFar.x, test.gunFar.y, floorAt(test.gunFar)};
             const bendmap::Texel t   = texelAt(p);
             const float          off = glm::length(glm::vec2{test.gunFar} - glm::vec2{test.gunHand});
@@ -1263,9 +1274,13 @@ void test_f()
 
 void info_f()
 {
+    if (cl.maxclients > 1)
+    {
+        Con_Printf("grass hands: other players %d points, %d shapes last frame\n", local().otherPoints, local().otherShapes);
+    }
     for (int h = 0; h < 2; ++h)
     {
-        const HandPoints& hp = st.hand[h];
+        const HandPoints& hp = local().hand[h];
         Con_Printf(
             "grass hands: %s hand %d benders (%s; its weapon entity %s, slot %d; hand empty %d), %d shapes last "
             "frame, crush %.2f, at %.0f %.0f %.0f\n",
@@ -1287,7 +1302,11 @@ void info_f()
 
 void frame(const hands::State& s, const view::ViewEntity weapon[2])
 {
-    testStep();
+    if (seat::current().index == 0)
+    {
+        testStep();
+    }
+    GrassHands&  st  = local();
     const double now = cl.time;
     const float  dt  = static_cast<float>(now - st.time);
     const bool   on  = s.valid && (st.alsoWanted || (vr_grass.value != 0.f && vr_grass_interact.value != 0.f)) &&
@@ -1327,7 +1346,8 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
         hp.count += n;
         hp.holds = n > 0;
         // Each one's speed from its last place (the same point of the same thing as last frame)
-        const bool timed = dt > 0.f && dt < 0.25f && was == hp.count;
+        const bool timed = st.frame == host_framecount - 1 && st.player == cl.viewentity && dt > 0.f && dt < 0.25f &&
+                           was == hp.count;
         for (int i = 0; i < hp.count; ++i)
         {
             Point&          q = hp.pts[i];
@@ -1335,12 +1355,97 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
             q.vel             = timed && glm::length(d) < JUMP_CUT ? d / dt : glm::vec3{0.f};
         }
     }
-    st.time = now;
+    st.time   = now;
+    st.frame  = host_framecount;
+    st.player = cl.viewentity;
 }
 
-int splat()
+namespace
 {
-    if (st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
+// Only the geometry the remote wearer actually sent. No local inventory lookup,
+// attachment tests or destructive sweeps on behalf of a network copy.
+void sampleRemote(GrassHands& pose, int player, const mpavatar::Avatar& copy)
+{
+    if (pose.frame == host_framecount)
+    {
+        return;
+    }
+    const entity_t& e = cl_entities[player];
+    const glm::vec3 from{e.origin[0], e.origin[1], e.origin[2]};
+    const float     dt = static_cast<float>(cl.time - pose.time);
+    for (int h = 0; h < 2; ++h)
+    {
+        HandPoints&      hp     = pose.hand[h];
+        const HandPoints old    = hp;
+        hp                      = HandPoints{};
+        const VrDrawnHand& hand = copy.hands[h];
+        if (!(hand.flags & VrDrawnHand::handBit))
+        {
+            continue;
+        }
+        Point& p = hp.pts[hp.count++];
+        p.at     = from + hand.handOrigin;
+        p.radius = za::clamp(vr_grass_hand_radius.value, 0.f, 48.f);
+        p.thick  = p.radius * HAND_BOTTOM;
+        if (const view::ViewEntity* weapon = mpavatar::drawnWeapon(player, h))
+        {
+            hp.weaponSlot = weapons::slotForModel(weapon->ent.model);
+            hp.count += weaponPoints(*weapon, hp.pts + 1, MAX_POINTS - 1, hp);
+        }
+        if (pose.frame == host_framecount - 1 && dt > 0.f && dt < 0.25f)
+        {
+            const int n = old.weaponSlot == hp.weaponSlot && old.count == hp.count ? hp.count : za::min(1, old.count);
+            for (int i = 0; i < n; ++i)
+            {
+                const glm::vec3 d = hp.pts[i].at - old.pts[i].at;
+                hp.pts[i].vel     = glm::dot(d, d) < JUMP_CUT * JUMP_CUT ? d / dt : glm::vec3{0.f};
+            }
+        }
+    }
+    pose.frame = host_framecount;
+    pose.time  = cl.time;
+}
+
+template <typename F>
+void forEachPose(F&& fn)
+{
+    fn(local());
+    if (cl.maxclients <= 1 || vr_grass_hand_radius.value <= 0.f)
+    {
+        return;
+    }
+    const bool split = seat::inPlay() > 1;
+    if (split)
+    {
+        for (int i = 0; i < seat::maxSeats; ++i)
+        {
+            const clientseat_t* c    = i != seat::current().index && seat::plays(i) ? seat::netIfMade(i) : nullptr;
+            GrassHands&         pose = localHands[i];
+            if (c && c->cstatic.signon == SIGNONS && c->cstate.worldmodel == cl.worldmodel &&
+                pose.player == c->cstate.viewentity && pose.frame >= host_framecount - 1)
+            {
+                fn(pose);
+            }
+        }
+    }
+    for (int p = 1; p <= cl.maxclients && p < cl.num_entities && p <= MAX_SCOREBOARD; ++p)
+    {
+        if (p == cl.viewentity || cl_entities[p].msgtime != cl.mtime[0] || (split && seat::seatOfPlayer(p) >= 0))
+        {
+            continue;
+        }
+        if (const mpavatar::Avatar* a = mpavatar::of(p))
+        {
+            GrassHands& pose = remoteHands[p];
+            sampleRemote(pose, p, *a);
+            fn(pose);
+        }
+    }
+}
+
+int splatPose(GrassHands& st)
+{
+    if (st.frame < host_framecount - 1)
     {
         st.hand[0].lastShapes = st.hand[1].lastShapes = st.lastShapes = 0;
         return 0;
@@ -1392,6 +1497,44 @@ int splat()
     st.lastShapes = total;
     return total;
 }
+} // namespace
+
+int splat()
+{
+    int         total = 0;
+    GrassHands& mine  = local();
+    mine.otherPoints = mine.otherShapes = 0;
+    forEachPose([&](GrassHands& pose)
+    {
+        const int shapes = splatPose(pose);
+        total += shapes;
+        if (&pose != &mine)
+        {
+            mine.otherPoints += pose.hand[0].count + pose.hand[1].count;
+            mine.otherShapes += shapes;
+        }
+    });
+    return total;
+}
+
+void visitPoints(za::FunctionRef<void(const glm::vec3&, float, const glm::vec3&)> fn)
+{
+    forEachPose([&](const GrassHands& pose)
+    {
+        if (pose.frame < host_framecount - 1)
+        {
+            return;
+        }
+        for (const HandPoints& hp : pose.hand)
+        {
+            for (int i = 0; i < hp.count; ++i)
+            {
+                const Point& p = hp.pts[i];
+                fn(p.at, p.radius, p.vel);
+            }
+        }
+    });
+}
 
 void registerCommands()
 {
@@ -1401,7 +1544,7 @@ void registerCommands()
 
 void alsoWanted(const bool on)
 {
-    st.alsoWanted = on;
+    local().alsoWanted = on;
 }
 
 bool bluntModel(const char* name)
@@ -1463,6 +1606,7 @@ bool bladeHeld(const int hand, const int slot)
 
 bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel, const Edge edge)
 {
+    const GrassHands& st = local();
     if (hand < 0 || hand > 1 || st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
     {
         return false;
@@ -1493,7 +1637,8 @@ bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b
 
 int handPoints(const int hand, float* at, float* radius, float* vel, const int room, float* heldA, float* heldB, int& weaponSlot)
 {
-    weaponSlot = -2;
+    weaponSlot           = -2;
+    const GrassHands& st = local();
     if (hand < 0 || hand > 1 || st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
     {
         return 0;

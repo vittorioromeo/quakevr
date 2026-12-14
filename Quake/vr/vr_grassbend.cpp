@@ -2,6 +2,7 @@
 
 #include "vr_grassbend.hpp"
 #include "vr_geom.hpp"
+#include "vr_seat.hpp"
 
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -100,6 +101,7 @@ struct FrameTexel
     Decoded old;
     Decoded sum;
     bool    hadOld{false};
+    bool    movingContact{false};
 };
 
 // jobpool (perf2 item 3's design): the texture's rows split in BANDS bands of whole tile rows, splatted on the job pool
@@ -137,6 +139,7 @@ struct MapState
     GLuint                           tex{0};
     glm::ivec2                       centre{0};
     bool                             centred{false};
+    bool                             frozen{false};
     float                            now{0.f};
     float                            contactResponse{0.f};
     za::U32                          nowBits{0};
@@ -171,8 +174,13 @@ struct MapState
     bool                             inFrame{false}; // between frameBegin and frameEnd (else a shape splats at once)
 };
 
-// seat-shared: one map round the drawing view (splitscreen seats share the grass and its bends).
-MapState map;
+// One slot per local view. The texture and large buffers are lazy.
+// Pass the map explicitly through the parallel splat: workers never read the active seat.
+MapState                windows[seat::maxSeats]; // seat-shared: one map per seat
+[[nodiscard]] MapState& window()
+{
+    return windows[seat::current().index];
+}
 
 [[nodiscard]] za::U32 floatBits(const float f)
 {
@@ -207,7 +215,7 @@ MapState map;
     return static_cast<za::SizeT>((cy & MASK) * SIZE + (cx & MASK));
 }
 
-[[nodiscard]] bool inWindow(const int cx, const int cy)
+[[nodiscard]] bool inWindow(MapState& map, const int cx, const int cy)
 {
     return map.centred && cx >= map.centre.x - HALF && cx < map.centre.x + HALF && cy >= map.centre.y - HALF &&
            cy < map.centre.y + HALF;
@@ -215,6 +223,7 @@ MapState map;
 
 void ensureTexture()
 {
+    MapState& map = window();
     if (map.texels.empty())
     {
         map.texels.resize(static_cast<za::SizeT>(SIZE) * SIZE, Packed{});
@@ -237,6 +246,7 @@ void ensureTexture()
 // Texels x0..x0+w-1, y0..y0+h-1 (in the texture, no wrap) sent to the GPU from the CPU copy.
 void uploadRect(const int x0, const int y0, const int w, const int h)
 {
+    MapState& map = window();
     if (map.tex == 0 || w <= 0 || h <= 0)
     {
         return;
@@ -268,6 +278,7 @@ void uploadRect(const int x0, const int y0, const int w, const int h)
 // wrapping round the texture's edge split in two (gemrev perf 1: a jump of n texels was n uploads, one a column).
 void clearColumns(const int cx0, const int n)
 {
+    MapState& map = window();
     for (int i = 0; i < n; ++i)
     {
         const int x = (cx0 + i) & MASK;
@@ -286,6 +297,7 @@ void clearColumns(const int cx0, const int n)
 // The world rows cy0..cy0+n-1 (all columns; n < SIZE), the same.
 void clearRows(const int cy0, const int n)
 {
+    MapState& map = window();
     for (int i = 0; i < n; ++i)
     {
         const int y = (cy0 + i) & MASK;
@@ -303,6 +315,7 @@ void clearRows(const int cy0, const int n)
 
 void clearAll()
 {
+    MapState& map = window();
     for (Packed& p : map.texels)
     {
         p = Packed{};
@@ -321,7 +334,7 @@ void clearAll()
     uploadRect(0, 0, SIZE, SIZE);
 }
 
-[[nodiscard]] Decoded decode(const Packed& p)
+[[nodiscard]] Decoded decode(MapState& map, const Packed& p)
 {
     Decoded d;
     if (p.time == 0)
@@ -343,7 +356,7 @@ void clearAll()
     return d;
 }
 
-void writeTexel(Band& band, const int cx, const int cy, const Decoded& v)
+void writeTexel(MapState& map, Band& band, const int cx, const int cy, const Decoded& v)
 {
     Packed& p  = map.texels[indexOf(cx, cy)];
     p.push     = glm::packSnorm2x16(v.push / PUSH_RANGE);
@@ -366,7 +379,8 @@ void writeTexel(Band& band, const int cx, const int cy, const Decoded& v)
 // value carried over from an earlier frame, two still shapes refreshed together added one of them again at each
 // refresh, the push growing to its most: bendfix, 2026-12-05.)
 // (Into `band`'s list: the texel's row is the band's; frameSlot sized before: resolve.)
-void combine(Band&           band,
+void combine(MapState&       map,
+             Band&           band,
              const int       cx,
              const int       cy,
              const glm::vec2 push,
@@ -374,7 +388,8 @@ void combine(Band&           band,
              const float     bottomZ,
              const float     reach,
              const float     dur,
-             const float     spring)
+             const float     spring,
+             const bool      movingContact = false)
 {
     if (glm::dot(push, push) < 1e-8f && crush <= 0.f)
     {
@@ -384,7 +399,7 @@ void combine(Band&           band,
     const za::U32 slot = map.frameSlot[idx];
     if (slot == 0)
     {
-        const Decoded cur = decode(map.texels[idx]);
+        const Decoded cur = decode(map, map.texels[idx]);
         FrameTexel    ft;
         ft.hadOld = cur.age >= 0.f;
         if (ft.hadOld)
@@ -394,17 +409,20 @@ void combine(Band&           band,
             ft.old.push   = k > 0.f ? cur.push * k : glm::vec2{0.f};
             ft.old.crush  = cur.crush * k;
         }
-        ft.sum.push    = push;
-        ft.sum.crush   = crush;
-        ft.sum.bottomZ = bottomZ;
-        ft.sum.reach   = reach;
-        ft.sum.dur     = dur;
+        ft.movingContact = movingContact;
+        ft.sum.push      = push;
+        ft.sum.crush     = crush;
+        ft.sum.bottomZ   = bottomZ;
+        ft.sum.reach     = reach;
+        ft.sum.dur       = dur;
         band.frame.pushBack(ft);
         band.frameIdx.pushBack(idx);
         map.frameSlot[idx] = static_cast<za::U32>(band.frame.size());
         return;
     }
-    Decoded& s = band.frame[slot - 1].sum;
+    FrameTexel& ft = band.frame[slot - 1];
+    ft.movingContact |= movingContact;
+    Decoded& s = ft.sum;
     s.push += push;
     // (the most crush's bottom; at a tie the lower one, whatever the shapes' order: two limbs fully crushing a texel at
     // different heights gave whichever came first's)
@@ -417,7 +435,7 @@ void combine(Band&           band,
 // The texels the frame's shapes touched, written: each one's sum against what it held before the frame (its decay so
 // far), the stronger of each kept, from now. One that would hold the same as now, written within REFRESH, is left as
 // it is (nothing to send: a still pile splatted again with a neighbour each frame, grassjit).
-void finalize(Band& band)
+void finalize(MapState& map, Band& band)
 {
     for (za::SizeT i = 0; i < band.frame.size(); ++i)
     {
@@ -428,9 +446,10 @@ void finalize(Band& band)
         if (ft.hadOld)
         {
             const Decoded& old = ft.old;
-            // A lifted prop should leave its imprint on the ground, not take it up with it.
+            // A lifted prop should leave its imprint on the ground, not take it up with it (only for crushing shapes,
+            // so hand swipes passing above recently stepped-on grass still bend the blades).
             const bool contact = sum.reach < 0.f;
-            if (contact && old.crush > 0.1f && sum.bottomZ > old.bottomZ + 1.f)
+            if (contact && sum.crush > 0.f && old.crush > 0.1f && sum.bottomZ > old.bottomZ + 1.f)
             {
                 continue;
             }
@@ -451,7 +470,8 @@ void finalize(Band& band)
             // A moving foot (or several crossing fingers) may replace an equally strong bend facing another
             // way. Ease toward the new contact over a few frames. Use the actual time since this cell changed:
             // a still circle can skip frames, and must settle completely on its next refresh.
-            if (map.inFrame && old.age > 0.f && (old.age < REFRESH || contact))
+            // A moving contact can revisit on the same side after REFRESH, before reversing.
+            if (map.inFrame && old.age > 0.f && (old.age < REFRESH || reverse || ft.movingContact))
             {
                 const float f = old.age * 85.f;
                 // A returning swipe can reach the same blade after several untouched frames.
@@ -472,12 +492,12 @@ void finalize(Band& band)
                 continue;
             }
         }
-        writeTexel(band, static_cast<int>(idx % SIZE), static_cast<int>(idx / SIZE), out);
+        writeTexel(map, band, static_cast<int>(idx % SIZE), static_cast<int>(idx / SIZE), out);
     }
 }
 
 // A band's touched texels forgotten (frameSlot back to 0, its lists emptied).
-void forget(Band& band)
+void forget(MapState& map, Band& band)
 {
     for (const za::U32 idx : band.frameIdx)
     {
@@ -489,12 +509,25 @@ void forget(Band& band)
 
 } // namespace
 
+static void releaseWindow(MapState& map);
+
 void frameBegin(const glm::vec3& view, const float now, const float spring)
 {
+    MapState& map = window();
+    if (seat::current().index == 0)
+    {
+        for (int i = 1; i < seat::maxSeats; ++i)
+        {
+            if (windows[i].tex != 0 && !seat::plays(i))
+            {
+                releaseWindow(windows[i]);
+            }
+        }
+    }
     map.frameStart = Sys_DoubleTime();
     for (Band& band : map.bands)
     {
-        forget(band);
+        forget(map, band);
     }
     map.shapes.clear();
     map.inFrame = true;
@@ -502,6 +535,7 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     map.stats   = Stats{};
     ensureTexture();
     const float dt      = za::clamp(now - map.now, 0.f, 0.1f);
+    map.frozen          = map.centred && now == map.now;
     map.contactResponse = dt / (0.030f + dt);
     map.now             = now;
     map.nowBits         = floatBits(za::max(now, 1e-4f));
@@ -544,7 +578,7 @@ namespace
 }
 
 // The cells a shape's texels lie in: marked (`mark`), or whether any is marked.
-bool cellsOf(const glm::ivec4& box, const bool mark)
+bool cellsOf(MapState& map, const glm::ivec4& box, const bool mark)
 {
     const int cx0 = floorDiv(box.x, CELL), cx1 = za::min(floorDiv(box.z, CELL), cx0 + CELLS - 1);
     const int cy0 = floorDiv(box.y, CELL), cy1 = za::min(floorDiv(box.w, CELL), cy0 + CELLS - 1);
@@ -581,7 +615,7 @@ bool cellsOf(const glm::ivec4& box, const bool mark)
     return row >= band.rowLo && row < band.rowHi;
 }
 
-void drawCircle(Band& band, const Circle& c)
+void drawCircle(MapState& map, Band& band, const Circle& c)
 {
     const float     reachXY = za::max(c.pushRadius, c.footprint * 1.2f);
     const float     vLen    = glm::length(c.vel);
@@ -602,7 +636,7 @@ void drawCircle(Band& band, const Circle& c)
         }
         for (int cx = x0; cx <= x1; ++cx)
         {
-            if (!inWindow(cx, cy))
+            if (!inWindow(map, cx, cy))
             {
                 continue;
             }
@@ -624,12 +658,13 @@ void drawCircle(Band& band, const Circle& c)
             {
                 crush = c.crush * (1.f - geom::smoothstep(c.footprint * 0.75f, c.footprint * 1.2f, dist));
             }
-            combine(band, cx, cy, push, crush, c.bottom.z, reach, c.duration, map.spring);
+            combine(map, band, cx, cy, push, crush, c.bottom.z, reach, c.duration, map.spring, c.brushTips && vLen > STILL_SPEED);
         }
     }
 }
 
-void drawRing(Band&            band,
+void drawRing(MapState&        map,
+              Band&            band,
               const glm::vec3& centre,
               const float      front,
               const float      width,
@@ -651,7 +686,7 @@ void drawRing(Band&            band,
         }
         for (int cx = x0; cx <= x1; ++cx)
         {
-            if (!inWindow(cx, cy))
+            if (!inWindow(map, cx, cy))
             {
                 continue;
             }
@@ -669,7 +704,7 @@ void drawRing(Band&            band,
                 continue;
             }
             const glm::vec2 dir = dist > 0.01f ? d / dist : glm::vec2{1.f, 0.f};
-            combine(band, cx, cy, dir * (ring * env * strength * 1.85f), 0.f, centre.z, maxRadius * 0.8f, duration, map.spring);
+            combine(map, band, cx, cy, dir * (ring * env * strength * 1.85f), 0.f, centre.z, maxRadius * 0.8f, duration, map.spring);
         }
     }
 }
@@ -680,23 +715,23 @@ void drawRing(Band&            band,
 // wrote their texels with only some of the limbs: the crush, its bottom and the push changed each frame, the blades
 // under a ragdoll jittering for good.) Its refresh then falls in step with the others'.
 // The recent table's slot holding the shape's key (its two ways), RECENT if neither.
-[[nodiscard]] za::SizeT findRecent(const Shape& s)
+[[nodiscard]] za::SizeT findRecent(MapState& map, const Shape& s)
 {
     const za::SizeT other = s.slot ^ 1u;
     return map.recentKey[s.slot] == s.key ? s.slot : (map.recentKey[other] == s.key ? other : RECENT);
 }
 
 // Whether the shape's key was splatted already this frame.
-[[nodiscard]] bool splatNow(const Shape& s)
+[[nodiscard]] bool splatNow(MapState& map, const Shape& s)
 {
-    const za::SizeT at = findRecent(s);
+    const za::SizeT at = findRecent(map, s);
     return at < RECENT && map.recentTime[at] == map.now;
 }
 
 // The shape splatted now: its key's slot (or the way splatted longer ago) given the time.
-void markRecent(const Shape& s)
+void markRecent(MapState& map, const Shape& s)
 {
-    za::SizeT at = findRecent(s);
+    za::SizeT at = findRecent(map, s);
     if (at == RECENT)
     {
         const za::SizeT other = s.slot ^ 1u;
@@ -721,7 +756,7 @@ jobs::Site bandsSite{"grass bend map bands"}; // seat-shared: the call site's co
 }
 
 // The frame's live shapes over the band's rows, in order, then its texels written.
-void splatBand(Band& band)
+void splatBand(MapState& map, Band& band)
 {
     for (const Shape& s : map.shapes)
     {
@@ -731,18 +766,19 @@ void splatBand(Band& band)
         }
         if (s.ring)
         {
-            drawRing(band, s.centre, s.front, s.width, s.maxRadius, s.strength, s.duration);
+            drawRing(map, band, s.centre, s.front, s.width, s.maxRadius, s.strength, s.duration);
         }
         else
         {
-            drawCircle(band, s.circle);
+            drawCircle(map, band, s.circle);
         }
     }
-    finalize(band);
+    finalize(map, band);
 }
 
 void initBands()
 {
+    MapState& map = window();
     for (int b = 0; b < BANDS; ++b)
     {
         map.bands[static_cast<za::SizeT>(b)].rowLo = b * BAND_ROWS;
@@ -756,13 +792,14 @@ void initBands()
 // texels kept aside and the map put back as it was before it.
 void verifyReference()
 {
+    MapState& map    = window();
     map.verifyBefore = map.texels;
     map.verifyDirty  = map.dirty;
-    splatBand(map.whole);
+    splatBand(map, map.whole);
     map.verifyRef = map.texels;
     map.verifyTexels += map.whole.written;
     map.whole.written = 0;
-    forget(map.whole);
+    forget(map, map.whole);
     map.texels = map.verifyBefore;
     map.dirty  = map.verifyDirty;
 }
@@ -770,7 +807,8 @@ void verifyReference()
 // ... then the bands' texels compared with it; the verdict after the last frame.
 void verifyCompare()
 {
-    za::U32 differ = 0;
+    MapState& map    = window();
+    za::U32   differ = 0;
     for (za::SizeT i = 0; i < map.texels.size(); ++i)
     {
         const Packed& a = map.texels[i];
@@ -794,6 +832,7 @@ void verifyCompare()
 
 void resolve()
 {
+    MapState& map = window();
     if (map.bands[0].rowHi == 0)
     {
         initBands();
@@ -805,17 +844,17 @@ void resolve()
         {
             s.live = true;
         }
-        else if (splatNow(s))
+        else if (splatNow(map, s))
         {
             s.twin = true; // (the same again this frame: once is enough)
         }
         else
         {
-            const za::SizeT at = findRecent(s);
+            const za::SizeT at = findRecent(map, s);
             s.live = !(at < RECENT && map.now - map.recentTime[at] >= 0.f && map.now - map.recentTime[at] < REFRESH);
             if (s.live)
             {
-                markRecent(s);
+                markRecent(map, s);
             }
         }
         live += s.live ? 1 : 0;
@@ -830,7 +869,7 @@ void resolve()
         {
             if (s.live)
             {
-                cellsOf(s.box, true);
+                cellsOf(map, s.box, true);
             }
         }
         // (over and over: one pulled in may overlap another still one)
@@ -840,16 +879,16 @@ void resolve()
             more = false;
             for (Shape& s : map.shapes)
             {
-                if (!s.live && !s.twin && cellsOf(s.box, false))
+                if (!s.live && !s.twin && cellsOf(map, s.box, false))
                 {
-                    if (splatNow(s))
+                    if (splatNow(map, s))
                     {
                         s.twin = true; // (a still one's twin pulled in already)
                         continue;
                     }
                     s.live = true;
-                    markRecent(s);
-                    cellsOf(s.box, true);
+                    markRecent(map, s);
+                    cellsOf(map, s.box, true);
                     ++map.stats.pulled;
                     more = true;
                 }
@@ -902,11 +941,11 @@ void resolve()
     jobs::parallelFor(bandsSite,
                       map.bandsToRun,
                       1,
-                      [](const za::SizeT begin, const za::SizeT end)
+                      [&map](const za::SizeT begin, const za::SizeT end)
     {
         for (za::SizeT i = begin; i < end; ++i)
         {
-            splatBand(map.bands[map.bandOrder[i]]);
+            splatBand(map, map.bands[map.bandOrder[i]]);
         }
     },
                       texels >= SPLIT_TEXELS);
@@ -936,6 +975,7 @@ void resolve()
 
 void splatCircle(const Circle& c)
 {
+    MapState& map = window();
     if (!map.centred)
     {
         return;
@@ -973,6 +1013,7 @@ void splatRing(const glm::vec3& centre,
                const float      strength,
                const float      duration)
 {
+    MapState& map = window();
     if (!map.centred || front - width > maxRadius)
     {
         return;
@@ -996,6 +1037,13 @@ void splatRing(const glm::vec3& centre,
 
 void frameEnd()
 {
+    MapState& map = window();
+    if (map.frozen)
+    {
+        map.inFrame = false;
+        map.shapes.clear();
+        return;
+    }
     resolve();
     map.inFrame = false;
     // Each tile row's runs of written tiles, one upload a run.
@@ -1023,34 +1071,45 @@ void frameEnd()
 
 void clear()
 {
-    map.centred = false; // (the next frame empties it all and sends it)
+    for (MapState& map : windows)
+    {
+        map.centred         = false; // (the next frame empties it all and sends it)
+        map.now             = 0.f;
+        map.contactResponse = 0.f;
+    }
 }
 
 void verify(const int frames)
 {
+    MapState& map    = window();
     map.verifyLeft   = za::max(frames, 1);
     map.verifyFrames = 0;
     map.verifyDiffer = 0;
     map.verifyTexels = 0;
 }
 
-void release()
+static void releaseWindow(MapState& map)
 {
     if (map.tex != 0)
     {
         GL_DeleteNativeTexture(map.tex);
         map.tex = 0;
     }
-    map.texels     = za::Vector<Packed>{};
-    map.upload     = za::Vector<Packed>{};
-    map.shapes     = za::Vector<Shape>{};
-    map.lastShapes = za::Vector<Shape>{};
-    map.inFrame    = false;
+    map.texels          = za::Vector<Packed>{};
+    map.upload          = za::Vector<Packed>{};
+    map.shapes          = za::Vector<Shape>{};
+    map.lastShapes      = za::Vector<Shape>{};
+    map.inFrame         = false;
+    map.now             = 0.f;
+    map.contactResponse = 0.f;
     for (Band& band : map.bands)
     {
         band.frame    = {};
         band.frameIdx = {};
     }
+    map.verifyBefore   = {};
+    map.verifyRef      = {};
+    map.verifyLeft     = 0;
     map.whole.frame    = {};
     map.whole.frameIdx = {};
     map.frameSlot      = {};
@@ -1061,18 +1120,29 @@ void release()
     }
 }
 
+void release()
+{
+    for (MapState& map : windows)
+    {
+        releaseWindow(map);
+    }
+}
+
 unsigned texture()
 {
+    MapState& map = window();
     return map.tex;
 }
 
 bool live()
 {
+    MapState& map = window();
     return map.tex != 0 && map.centred;
 }
 
 glm::vec4 uniform0()
 {
+    MapState& map = window();
     return glm::vec4{TEXEL, static_cast<float>(SIZE), static_cast<float>(map.centre.x), static_cast<float>(map.centre.y)};
 }
 
@@ -1084,15 +1154,17 @@ glm::vec2 fadeSpan()
 
 const Stats& stats()
 {
+    MapState& map = window();
     return map.stats;
 }
 
 za::U32 activeTexels()
 {
-    za::U32 n = 0;
+    MapState& map = window();
+    za::U32   n   = 0;
     for (const Packed& p : map.texels)
     {
-        if (p.time != 0 && decode(p).age >= 0.f)
+        if (p.time != 0 && decode(map, p).age >= 0.f)
         {
             ++n;
         }
@@ -1102,15 +1174,17 @@ za::U32 activeTexels()
 
 za::U32 bytes()
 {
+    MapState&     map = window();
     const za::U32 one = static_cast<za::U32>(SIZE * SIZE * sizeof(Packed));
     return (map.texels.empty() ? 0u : one) + (map.tex != 0 ? one : 0u);
 }
 
 void printShapesOver(const char* who, const glm::vec3& p)
 {
-    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
-    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
-    int       n  = 0;
+    MapState& map = window();
+    const int cx  = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy  = static_cast<int>(za::floor(p.y / TEXEL));
+    int       n   = 0;
     for (const Shape& s : map.lastShapes)
     {
         if (s.ring || cx < s.box.x || cx > s.box.z || cy < s.box.y || cy > s.box.w)
@@ -1144,9 +1218,10 @@ void printShapesOver(const char* who, const glm::vec3& p)
 
 int shapesAt(const glm::vec3& p, const float zReach)
 {
-    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
-    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
-    int       n  = 0;
+    MapState& map = window();
+    const int cx  = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy  = static_cast<int>(za::floor(p.y / TEXEL));
+    int       n   = 0;
     for (const Shape& s : map.lastShapes)
     {
         n += !s.ring && cx >= s.box.x && cx <= s.box.z && cy >= s.box.y && cy <= s.box.w &&
@@ -1159,14 +1234,15 @@ int shapesAt(const glm::vec3& p, const float zReach)
 
 Texel read(const glm::vec3& p, const float spring)
 {
+    MapState& map = window();
     Texel     t;
     const int cx = static_cast<int>(za::floor(p.x / TEXEL));
     const int cy = static_cast<int>(za::floor(p.y / TEXEL));
-    if (map.texels.empty() || !inWindow(cx, cy))
+    if (map.texels.empty() || !inWindow(map, cx, cy))
     {
         return t;
     }
-    const Decoded d = decode(map.texels[indexOf(cx, cy)]);
+    const Decoded d = decode(map, map.texels[indexOf(cx, cy)]);
     if (d.age < 0.f)
     {
         return t;

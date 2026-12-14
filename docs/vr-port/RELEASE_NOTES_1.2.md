@@ -1,4 +1,4 @@
-<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next (6e743440de), 2026-12-14. Recheck the protocol and any later commits before publication. -->
+<!-- DRAFT beta10 | Compared v1.2.0-beta9 (3d50114da0) with next through 830876ad72, 2026-12-14. Recheck the protocol and any later commits before publication. -->
 
 # Quake VR: UNLEASHED 1.2.0 beta 10
 
@@ -26,7 +26,7 @@
 - **Flooding.** Connecting a crater to water, slime or lava fills it up to the source level, even if you dug the tunnel first. The surface reaches into deeper cuts and responds to shots with ripples and splashes. You can see water through a hole opened in the floor above it.
 - **Light and sound.** Maps with authored sunlight or skylight, including the yard, can admit daylight through a broken roof. The original Quake maps lack those lighting settings. Destroy a light fixture to darken the room and the people in it. Steam Audio updates paths and reverb when a wall opens.
 - **Things lose their support.** Wall torches fall, ledges and ladders disappear where you cut them away, and unsupported vegetation goes with them. A rope or chain with one anchor left swings from it and stays climbable. Lose both anchors and it drops.
-- **Physics, navigation and saves.** Players, shots, props and ragdolls can pass through openings. Monsters can find new routes. Saves preserve damage and flooding. The host controls destruction and players joining late receive the changed level.
+- **Physics, navigation and saves.** Players, shots, props and ragdolls can pass through openings. Monsters can find new routes. Saves preserve damage and flooding. The host controls destruction and players joining late receive the changed level. The server also checks nearby vegetation fires for fuse contact outside the host’s view.
 - Falling rubble and door pieces sound different according to their material.
 - **World settings** let you adjust crater size and roughness, rubble, interior textures, door destruction and progression protection.
 
@@ -34,7 +34,8 @@
 
 - **Single sticks and bundles** are throwable props. Find them in the yard or under **Toolgun > Explosives**. A force grab brings them to your palm upright. The default fuse lasts four seconds on a stick and six on a bundle. Bundles make larger holes.
 - **Physical fuses** sag, swing and bend against your fingers and the world. Fire can catch a fuse in your hand or on a loose prop. Listen for the initial sizzle, then follow the glowing tip, sparks, smoke and hiss as the braid shortens. Water puts it out and preserves the remaining length. Shots and nearby explosions can set off an unlit prop too.
-- **Pocket lighter.** In VR, grip it opposite the flashlight. Flick your wrist or press the holding hand’s trigger to flip the lid. With the other hand, press the trigger near the lid to flip it or grip the case to take it. On a flat screen, **L** takes it out and opens it, then puts it away.
+- **Pocket lighter.** In VR, grip it opposite the flashlight. Flick your wrist or press the holding hand’s trigger to flip the lid. With the other hand, press the trigger near the lid to flip it or grip the case to take it. On a flat screen, **L** draws or stows it, **3** swaps hands, and the holster menu and wheel recognise it.
+- **Flatscreen dynamite.** With the lighter in one hand, tap the other hand’s attack button to light the fuse. Hold attack to wind up and release to throw. You can also hold through ignition.
 - **The lid strikes the flame.** The little torch casts light and can ignite fuses, grass, hanging moss and cobwebs. It cannot heat blades, change nails, burn crates or hurt enemies. Close and reopen it to relight.
 - **Try a finger swipe or a gentle breath** through the headset microphone. The flame bends. A stronger breath, immersion or about a second of full coverage puts it out. Tilt it far enough and the flame shrinks before going out.
 - **Magnetic chains** follow the flashlight and lighter. Throw either and it can land and rest before retracting. A thrown lighter can stay lit until it returns, when the lid closes. Chain, Coil and None are available. Adjust placement in Holster Setup and size, flick sensitivity, grip and fingers under Flashlight > Lighter.
@@ -92,7 +93,7 @@
 - **Less repeated traffic.** Movement, equipment and ragdoll updates use less space. Tracers from a shared muzzle travel together. Busy updates reserve space for voice, persistent marks and other effects.
 - **Combat.** Drill and chainsaw contact respects team damage rules. Melee hits register more consistently. Remote players see drill breakthroughs alongside the matching geometry changes.
 - **Co-op bots** lose access to disarmed weapons, can move the other gun to the main hand and can fall back to empty hands. A second weapon animates independently and no longer stays on its firing frame.
-- **Local multiplayer.** Each view has its own map-light shadows and fades. Teleport previews, drill effects, queued shots and worn fuel tanks stay with the right player. Fixed a crash when changing maps in splitscreen.
+- **Local multiplayer.** Each view has its own map-light shadows, fades and grass bending. Other players’ hands move grass and moss. Teleport previews, drill effects, queued shots and worn fuel tanks stay with the right player. Fixed a crash when changing maps in splitscreen.
 - Fixed connection problems on PCs with virtual network adapters and a reverse DNS delay that could cause a Quest player to time out while joining.
 
 ## Quest standalone and performance

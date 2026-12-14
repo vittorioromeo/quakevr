@@ -144,6 +144,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   missing.
 - Voice chat, the force grab, your own slide and muzzle wisps are in step for every player.
 
+- Split views keep independent grass contact around each player. Other players’ hands and held items
+  move grass and moss. The server checks nearby vegetation fires even outside the host’s view.
 - **Network updates** use less space for repeated movement, holsters, gear and ragdoll poses. Shared tracers
   leave more room for other events. The client reserves room for voice, ignores out-of-date arm poses and predicts
   flat-screen slides. Remote sights follow moving surfaces and players.
@@ -308,7 +310,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Window Frame Rate When Not Focused** (Options > Display and Graphics; Reduced by default, or Same as When Focused):
   for streaming or recording the game's window while another program has the focus, in VR too.
 
-- **L** takes out and opens the lighter, then puts it away. Change Lighter Key under Flashlight > Lighter.
+- **L** draws and opens the lighter in a free hand, preferring the left. Press it again to stow.
+  **3** swaps hands. The holster menu and wheel recognise the lighter and return it to the belt when dropped
+  or replaced. Change Lighter Key under Flashlight > Lighter.
+- With dynamite in the other hand, tap that hand’s attack button to bring the lighter to the fuse.
+  Hold attack to wind up and release to throw. Holding through ignition works too.
 - An idle drill backs away from the wall. A shot interrupting a procedural reload waits until the weapon
   returns to the crosshair. Changing map during a reload no longer triggers the reported crash.
 

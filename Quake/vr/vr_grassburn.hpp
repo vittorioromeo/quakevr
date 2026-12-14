@@ -62,6 +62,8 @@ bool disc(const glm::vec2& centre, float radius, float strength, bool fixed);
 // Once a frame (the grass's): the flames seen, the lava edges (on a new map), regrowth, the window round `view` and the
 // tiles sent. `now`: cl.time.
 void frame(const glm::vec3& view, double now);
+// A later local view: expose the same cuts and burns without advancing fire or regrowth again.
+void uploadWindow(const glm::vec3& view);
 
 void clear();   // every burn gone (a new map)
 void release(); // the texture freed (grass off, video shutdown); the burns kept

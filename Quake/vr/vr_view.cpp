@@ -353,8 +353,9 @@ namespace
         const int flatSlot = flatplay::active() ? weapons::heldSlot(hand) : -1;
         // (polepose, his flat note 2026-11-25: and a hand pinned on the other hand's pole weapon, held as a spear:
         // closed round its shaft, not open.)
-        const bool flatGrips = flatplay::active() && ((flatSlot >= 0 && flatSlot != weapons::fistSlot()) ||
-                                                      twohand::drawnHelping(hand) || view::onFlatPole(hand));
+        const bool flatGrips = flatplay::active() &&
+                               (lighter::held(hand) || (flatSlot >= 0 && flatSlot != weapons::fistSlot()) ||
+                                twohand::drawnHelping(hand) || view::onFlatPole(hand));
         // (An empty hand in flatscreen play closes into a fist by its share of the guard, and while it punches:
         // flatplay::fistShare.)
         // (ropes3, his flat note 2026-12-03: "the hand is open, so it's not really closed as a fist anymore") And a
@@ -7499,7 +7500,7 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
-        if (lighter::heldHand() >= 0 || lighter::loose())
+        if (lighter::heldHand() >= 0 || lighter::loose() || lighter::flatChanging())
             lighter::reset();
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();
@@ -8084,7 +8085,9 @@ extern "C" void VR_SetupViewEntities()
 
     if (!sharedOnce)
     {
-        return; // (a later seat this frame: the effects' shared memories already stepped)
+        grass::grasshands::frame(s, entities().weapon);
+        grass::cut::frame(false); // this seat's blades only (clippings and movers already stepped)
+        return;
     }
 
     {
@@ -8108,8 +8111,8 @@ extern "C" void VR_SetupViewEntities()
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
         ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
-        grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp; the webs' blades)
-        grass::cut::frame(); // a blade swept through the grass cuts it, clippings fall (vr_grasscut.cpp)
+        grass::grasshands::frame(s, entities().weapon);
+        grass::cut::frame(true); // shared effects, plus this seat's blades
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.

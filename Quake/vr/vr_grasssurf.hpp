@@ -15,6 +15,8 @@ namespace qvr::grass::surf
 
 // The face's texture (its texinfo's), nullptr if none.
 [[nodiscard]] const texture_s* texture(const qmodel_s* model, const msurface_s* s);
+// Turf by its name and marks, even without a rendered grass map.
+[[nodiscard]] bool turf(const texture_s* tx);
 // Its plane's normal, out of the solid (SURF_PLANEBACK flipped).
 [[nodiscard]] glm::vec3 outwardNormal(const msurface_s* s);
 // Its polygon's corners, in order.

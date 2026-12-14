@@ -78,6 +78,11 @@ bool onGrip(int h)
             flatsight::pinShare(h) > 0.f || flatsight::lookShare(h) > 0.f || view::onFlatPole(h));
 }
 
+bool availableForGear(int h)
+{
+    return empty(h) && !busy(h) && !inMove(h);
+}
+
 bool free(int h)
 {
     if ((h != HAND_OFF && h != HAND_MAIN) || !flatplay::active())

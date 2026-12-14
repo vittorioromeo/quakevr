@@ -2116,6 +2116,7 @@ void updateCord(const Pose& mount, const Pose& lamp)
                               st().mode == Mode::Returning);
         return;
     }
+    magholster::gearCord(magholster::Gear::Lamp).hide();
     const auto style = coil::coiled();
     cord().update(modelPointAt(mount, shape().cap),
                   glm::normalize(mount.rot * glm::vec3{1.f, 0.f, 0.f}),

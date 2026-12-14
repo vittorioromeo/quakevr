@@ -410,7 +410,12 @@ mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetP
 // ---- the world: traces, leaves, textures, lightmaps ----------------------------------------------------------------
 
 // A trace in the world's hull 0 from `from` along `dir` for `len`: true if it hit within it (not starting in a wall).
-bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, float* dist = nullptr, glm::vec3* normal = nullptr)
+bool hitWithin(qmodel_t*        map,
+               const glm::vec3& from,
+               const glm::vec3& dir,
+               const float      len,
+               float*           dist   = nullptr,
+               glm::vec3*       normal = nullptr)
 {
     vec3_t  start{from.x, from.y, from.z};
     vec3_t  end{from.x + dir.x * len, from.y + dir.y * len, from.z + dir.z * len};
@@ -418,7 +423,7 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
     tr.fraction = 1.f;
     tr.allsolid = true;
     VectorCopy(end, tr.endpos);
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, start, end, &tr);
+    SV_RecursiveHullCheck(map->hulls, 0, 0.f, 1.f, start, end, &tr);
     if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
     {
         return false;
@@ -435,16 +440,16 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
 }
 
 // How far a trace goes from `from` along `dir` (len if nothing is in the way).
-[[nodiscard]] float reach(const glm::vec3& from, const glm::vec3& dir, const float len)
+[[nodiscard]] float reach(qmodel_t* map, const glm::vec3& from, const glm::vec3& dir, const float len)
 {
     float d = len;
-    return hitWithin(from, dir, len, &d) ? d : len;
+    return hitWithin(map, from, dir, len, &d) ? d : len;
 }
 
-[[nodiscard]] bool emptyAt(const glm::vec3& p)
+[[nodiscard]] bool emptyAt(qmodel_t* map, const glm::vec3& p)
 {
     vec3_t         v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, cl.worldmodel);
+    const mleaf_t* leaf = Mod_PointInLeaf(v, map);
     return leaf && leaf->contents == CONTENTS_EMPTY;
 }
 
@@ -491,7 +496,7 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
 }
 
 // How readily a texture takes webs: 1 clean metal or tech, 1.5 anything else, 2 old stone, wood, brick, or a dark one.
-[[nodiscard]] float textureAge(const qmodel_t* m, const msurface_t* s)
+[[nodiscard]] float textureAge(const qmodel_t* m, const msurface_t* s, bool palette = true)
 {
     const texture_t* tx = textureOf(m, s);
     if (!tx)
@@ -499,7 +504,7 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
         return 1.5f;
     }
     const char* name = tx->name;
-    if (textureBrightness(m, s) < 0.2f)
+    if (palette && textureBrightness(m, s) < 0.2f)
     {
         return 2.f;
     }
@@ -588,7 +593,7 @@ struct Face
 }
 
 constexpr float LOOSE_GAP = 2.5f; // units: a web's end farther than this from its surface hangs loose
-void            anchorGaps(const Web& w, float& top, float& any);
+void            anchorGaps(qmodel_t* map, const Web& w, float& top, float& any);
 
 [[nodiscard]] float texels()
 {
@@ -687,9 +692,9 @@ void mapUv(Web& w)
     }
 }
 
-bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
+bool finishWeb(qmodel_t* map, Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
 {
-    mapUv(w);
+
     const int corners = w.kind == Kind::Beam ? 4 : 3;
     glm::vec3 c{0.f};
     for (int i = 0; i < corners; ++i)
@@ -713,17 +718,17 @@ bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za:
     sampleLightmap(ceiling, at, w.light, w.styles);
     w.phase = hash01(seed ^ 0x51ed27u) * 6.2831853f;
     // (all of it in the open air: its middle, and each corner a little in from where it is anchored)
-    bool open = emptyAt(w.centre);
+    bool open = emptyAt(map, w.centre);
     for (int i = 0; i < corners && open; ++i)
     {
-        open = emptyAt(w.p[i] + (w.centre - w.p[i]) * 0.15f);
+        open = emptyAt(map, w.p[i] + (w.centre - w.p[i]) * 0.15f);
     }
     // (cutburn: and hung from its surfaces at every end: its top ends under the ceiling, each end on a surface; a web
     // that would hang loose is not placed: the next kind or corner is tried)
     float top = 0.f, any = 0.f;
     if (open)
     {
-        anchorGaps(w, top, any);
+        anchorGaps(map, w, top, any);
     }
     return open && top <= LOOSE_GAP && any <= LOOSE_GAP;
 }
@@ -732,7 +737,7 @@ bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za:
 // side of the wall, but it's not attached to the ceiling, which is sloped"): its top ends' (a corner's two, a door
 // frame's two on the lintel, a gap's two) gap to the ceiling straight over them (`top`, the most), and each anchor's
 // gap to the nearest surface (`any`, the most; a corner's bottom end on the walls' edge). 16: none within 16 units.
-void anchorGaps(const Web& w, float& top, float& any)
+void anchorGaps(qmodel_t* map, const Web& w, float& top, float& any)
 {
     const int corners = w.kind == Kind::Beam ? 4 : 3;
     top               = 0.f;
@@ -742,7 +747,7 @@ void anchorGaps(const Web& w, float& top, float& any)
         const glm::vec3 p = w.p[i];
         if (i < 2)
         {
-            top = za::max(top, reach(p, glm::vec3{0.f, 0.f, 1.f}, 16.f));
+            top = za::max(top, reach(map, p, glm::vec3{0.f, 0.f, 1.f}, 16.f));
         }
         float nearest = 16.f;
         for (int dx = -1; dx <= 1; ++dx)
@@ -756,7 +761,7 @@ void anchorGaps(const Web& w, float& top, float& any)
                     {
                         const glm::vec3 d = glm::normalize(
                             glm::vec3{static_cast<float>(dx), static_cast<float>(dy), static_cast<float>(dz)});
-                        nearest = za::min(nearest, reach(p, d, 16.f));
+                        nearest = za::min(nearest, reach(map, p, d, 16.f));
                     }
                 }
             }
@@ -766,7 +771,7 @@ void anchorGaps(const Web& w, float& top, float& any)
 }
 
 // The corner at `v` with the faces meeting there: a web of each kind it can take (the first that fits), or none.
-bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32 seed, const float size, Web& out)
+bool webAt(qmodel_t* map, const glm::vec3& v, const Face* faces, const int count, const za::U32 seed, const float size, Web& out)
 {
     const Face* ceiling = nullptr;
     for (int i = 0; i < count; ++i)
@@ -800,7 +805,8 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                     continue;
                 }
                 const glm::vec3 p = v + (na + nb + nc) * 3.f;
-                if (!emptyAt(p) || !hitWithin(p, -na, 7.f) || !hitWithin(p, -nb, 7.f) || !hitWithin(p, -nc, 7.f))
+                if (!emptyAt(map, p) || !hitWithin(map, p, -na, 7.f) || !hitWithin(map, p, -nb, 7.f) ||
+                    !hitWithin(map, p, -nc, 7.f))
                 {
                     continue;
                 }
@@ -809,15 +815,15 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 const glm::vec3 da = crease(na, nc, horizontal(nb - na * glm::dot(na, nb)));
                 const glm::vec3 db = crease(nb, nc, horizontal(na - nb * glm::dot(na, nb)));
                 const float     r  = (26.f + 30.f * u1) * size;
-                const float     ra = za::min(r * (0.8f + 0.4f * u2), reach(p, da, r * 1.2f + 4.f) * 0.85f);
-                const float     rb = za::min(r * (0.8f + 0.4f * u3), reach(p, db, r * 1.2f + 4.f) * 0.85f);
-                float           rd = za::min(r * (0.5f + 0.4f * u2 * u3), reach(p, -up, r + 4.f) * 0.8f);
+                const float     ra = za::min(r * (0.8f + 0.4f * u2), reach(map, p, da, r * 1.2f + 4.f) * 0.85f);
+                const float     rb = za::min(r * (0.8f + 0.4f * u3), reach(map, p, db, r * 1.2f + 4.f) * 0.85f);
+                float           rd = za::min(r * (0.5f + 0.4f * u2 * u3), reach(map, p, -up, r + 4.f) * 0.8f);
                 // (cutburn: its bottom end no lower than both walls go on down the corner's edge: a corner over an
                 // opening or a beam's end leaves none to hang from)
                 for (float k = 4.f; k <= rd + 3.f; k += 4.f)
                 {
                     const glm::vec3 q = p - up * k;
-                    if (!hitWithin(q, -na, 6.f) || !hitWithin(q, -nb, 6.f))
+                    if (!hitWithin(map, q, -na, 6.f) || !hitWithin(map, q, -nb, 6.f))
                     {
                         rd = za::min(rd, k - 4.f);
                         break;
@@ -830,8 +836,8 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 // (the walls and the ceiling still there at its far corners)
                 const glm::vec3 pa = p + da * (ra - 3.f);
                 const glm::vec3 pb = p + db * (rb - 3.f);
-                if (!hitWithin(pa, -na, 7.f) || !hitWithin(pa, -nc, 7.f) || !hitWithin(pb, -nb, 7.f) ||
-                    !hitWithin(pb, -nc, 7.f))
+                if (!hitWithin(map, pa, -na, 7.f) || !hitWithin(map, pa, -nc, 7.f) || !hitWithin(map, pb, -nb, 7.f) ||
+                    !hitWithin(map, pb, -nc, 7.f))
                 {
                     continue;
                 }
@@ -841,7 +847,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 out.p[1]          = c + db * rb;
                 out.p[2]          = c - up * rd;
                 out.n             = glm::normalize(na + nb + nc);
-                if (finishWeb(out, ceiling->surf, v, seed))
+                if (finishWeb(map, out, ceiling->surf, v, seed))
                 {
                     return true;
                 }
@@ -867,13 +873,13 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                     continue;
                 }
                 const glm::vec3 p = v + nj * 3.f + nc * 3.f - nf * 3.f; // (in the opening, by its corner)
-                if (!emptyAt(p) || !hitWithin(p, -nj, 6.f) || !hitWithin(p, -nc, 6.f) || hitWithin(p, nf, 12.f) ||
-                    hitWithin(v + nf * 3.f + nj * 3.f + nc * 3.f, -nf, 8.f))
+                if (!emptyAt(map, p) || !hitWithin(map, p, -nj, 6.f) || !hitWithin(map, p, -nc, 6.f) ||
+                    hitWithin(map, p, nf, 12.f) || hitWithin(map, v + nf * 3.f + nj * 3.f + nc * 3.f, -nf, 8.f))
                 {
                     continue;
                 }
-                const float width  = reach(p, nj, 160.f);
-                const float height = reach(p, -up, 200.f);
+                const float width  = reach(map, p, nj, 160.f);
+                const float height = reach(map, p, -up, 200.f);
                 const float r      = za::min((12.f + 16.f * u1) * size, za::min(width * 0.35f, height * 0.3f));
                 if (r < 6.f)
                 {
@@ -885,7 +891,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 out.p[1]          = c + crease(nf, nc, nj) * r; // (along the lintel, sloped or not: cutburn)
                 out.p[2]          = c - up * r * (0.8f + 0.3f * u2);
                 out.n             = nf;
-                if (finishWeb(out, ceiling->surf, v, seed))
+                if (finishWeb(map, out, ceiling->surf, v, seed))
                 {
                     return true;
                 }
@@ -906,7 +912,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             const glm::vec3 p = v + na * 2.f + nc * 2.f;
             float           g = 0.f;
             glm::vec3       hn{0.f};
-            if (!emptyAt(p) || !hitWithin(p, na, 64.f, &g, &hn) || g < 10.f || glm::dot(hn, na) > -0.9f)
+            if (!emptyAt(map, p) || !hitWithin(map, p, na, 64.f, &g, &hn) || g < 10.f || glm::dot(hn, na) > -0.9f)
             {
                 continue;
             }
@@ -915,13 +921,13 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             for (const float k : {6.f, 10.f, 14.f, 18.f, 24.f})
             {
                 const glm::vec3 q = v + na * 2.f + nc * k;
-                if (!emptyAt(q) || !hitWithin(q, -na, 4.f) || !hitWithin(q + na * (g - 2.f), na, 6.f))
+                if (!emptyAt(map, q) || !hitWithin(map, q, -na, 4.f) || !hitWithin(map, q + na * (g - 2.f), na, 6.f))
                 {
                     break;
                 }
                 depth = k;
             }
-            if (depth < 6.f || !hitWithin(v + na * (g * 0.5f + 2.f) + nc * 2.f, -nc, 6.f))
+            if (depth < 6.f || !hitWithin(map, v + na * (g * 0.5f + 2.f) + nc * 2.f, -nc, 6.f))
             {
                 continue;
             }
@@ -936,7 +942,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             out.p[2]                  = out.p[1] - up * h;
             out.p[3]                  = c - up * h;
             out.n                     = horizontal(glm::vec3{-na.y, na.x, 0.f});
-            if (finishWeb(out, ceiling->surf, v, seed))
+            if (finishWeb(map, out, ceiling->surf, v, seed))
             {
                 return true;
             }
@@ -1185,10 +1191,11 @@ void build(const qmodel_t* m)
         const za::U32   seed = seed0 ^ hashU32(static_cast<za::U32>(key) ^ hashU32(static_cast<za::U32>(key >> 32)));
         Web             w;
         const glm::vec3 v{pos[0], pos[1], pos[2]};
-        if (!webAt(v, faces, count, seed, size, w))
+        if (!webAt(cl.worldmodel, v, faces, count, seed, size, w))
         {
             continue;
         }
+        mapUv(w);
         ++st.stats.candidates;
         glm::vec3 l{0.f};
         for (int k = 0; k < 4; ++k)
@@ -2098,7 +2105,7 @@ void spawnPieces(const Web& w, const glm::vec3& a, const glm::vec3& b, const glm
     }
     const glm::vec3 lit = glm::max(bakedLight(w), glm::vec3{LIGHT_FLOOR}) * za::clamp(vr_amb_webs_bright.value, 0.f, 4.f);
     const glm::vec3 down{0.f, 0.f, -1.f};
-    const float     drop = reach((a + b) * 0.5f, down, 1024.f);
+    const float     drop = reach(cl.worldmodel, (a + b) * 0.5f, down, 1024.f);
     for (int i = 0; i < count; ++i)
     {
         if (st.pieceCount >= MAX_PIECES)
@@ -2792,7 +2799,7 @@ void viewOf(const Web& w, glm::vec3& at, glm::vec3& angles)
     // (in the air in front of it, a little under it: noclip floats you there; the origin 22 under the eyes)
     // (as far as the room lets you, in sight of it: a trace from it)
     const glm::vec3 out   = glm::normalize(n * (w.radius + 36.f) - glm::vec3{0.f, 0.f, 12.f});
-    const float     room  = reach(w.centre, out, w.radius + 38.f);
+    const float     room  = reach(cl.worldmodel, w.centre, out, w.radius + 38.f);
     glm::vec3       eye   = w.centre + out * za::max(room - 8.f, 4.f);
     at                    = eye - glm::vec3{0.f, 0.f, 22.f};
     const glm::vec3 d     = w.centre - (at + glm::vec3{0.f, 0.f, 22.f});
@@ -2990,7 +2997,7 @@ int looseWebs(const int print)
     for (const Web& w : st.webs)
     {
         float top = 0.f, any = 0.f;
-        anchorGaps(w, top, any);
+        anchorGaps(cl.worldmodel, w, top, any);
         if (top <= LOOSE_GAP && any <= LOOSE_GAP)
         {
             continue;
@@ -3177,7 +3184,7 @@ void testFrame()
                 int bad = 0;
                 for (const Web& w : st.webs)
                 {
-                    const bool ok = emptyAt(w.centre) && w.radius > 4.f && w.radius < 120.f;
+                    const bool ok = emptyAt(cl.worldmodel, w.centre) && w.radius > 4.f && w.radius < 120.f;
                     if (!ok && bad < 5)
                     {
                         Con_Printf("%s: a %s web at (%.0f %.0f %.0f), radius %.1f, %s\n",
@@ -3187,7 +3194,7 @@ void testFrame()
                                    w.centre.y,
                                    w.centre.z,
                                    w.radius,
-                                   emptyAt(w.centre) ? "in the open" : "in a wall");
+                                   emptyAt(cl.worldmodel, w.centre) ? "in the open" : "in a wall");
                     }
                     bad += ok ? 0 : 1;
                 }
@@ -3724,6 +3731,93 @@ burnfx::SeatDraw seatDraw(const int seat)
 int burnNear(const glm::vec3& view, const float radius)
 {
     return burnAround(view, radius);
+}
+
+// Reconstruct only nearby candidates in the fuse's leaf, using the same seeds, geometry
+// and light checks as a client. No atlas, global spacing pass, damage or visibility state.
+bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
+{
+    if (!level() || vr_amb_webs_density.value <= 0.f)
+        return false;
+    vec3_t         pos{at.x, at.y, at.z};
+    const mleaf_t* leaf = Mod_PointInLeaf(pos, world);
+    if (!leaf || !leaf->firstmarksurface || !world->surfaces)
+        return false;
+    const auto nearFace = [&](int i)
+    {
+        const msurface_t* s  = &world->surfaces[leaf->firstmarksurface[i]];
+        const texture_t*  tx = textureOf(world, s);
+        if (s->numedges > 64 || !tx || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWBACKGROUND)) ||
+            tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
+            return static_cast<const msurface_t*>(nullptr);
+        return s;
+    };
+    const auto vertex = [&](const msurface_t* s, int e)
+    {
+        const int edge = world->surfedges[s->firstedge + e];
+        return world->vertexes[world->edges[edge > 0 ? edge : -edge].v[edge > 0 ? 0 : 1]].position;
+    };
+    const float     size    = za::clamp(vr_amb_webs_size.value, 0.1f, 5.f);
+    const float     density = za::clamp(vr_amb_webs_density.value, 0.f, 10.f) *
+                              (level() == 1   ? 0.45f
+                               : level() == 2 ? 1.f
+                                              : 1.6f);
+    constexpr float chance[]{0.6f, 0.13f, 0.35f};
+    int             budget = 16;
+    const int       limit  = za::min(leaf->nummarksurfaces, 128);
+    for (int i = 0; i < limit; ++i)
+    {
+        const auto* ceiling = nearFace(i);
+        if (!ceiling || surfNormal(ceiling).z >= -0.7f)
+            continue;
+        for (int edge = 0; edge < ceiling->numedges; ++edge)
+        {
+            const float*    p = vertex(ceiling, edge);
+            const glm::vec3 v{p[0], p[1], p[2]};
+            if (v.z < at.z - 6.f || glm::distance(v, at) > 56.f * size + 6.f)
+                continue;
+            if (--budget < 0)
+                return false;
+            const za::U64 key = cornerKey(p);
+            Face          faces[8];
+            int           count = 0;
+            for (int j = 0; j < limit && count < 8; ++j)
+            {
+                const auto* s = nearFace(j);
+                if (!s)
+                    continue;
+                const glm::vec3 n    = surfNormal(s);
+                bool            seen = false;
+                for (int k = 0; k < count; ++k)
+                    seen |= glm::dot(faces[k].n, n) > 0.97f;
+                for (int k = 0; !seen && k < s->numedges; ++k)
+                {
+                    if (cornerKey(vertex(s, k)) == key)
+                    {
+                        faces[count++] = {n, s};
+                        break;
+                    }
+                }
+            }
+            const za::U32 seed = mapSeed(world) ^
+                                 hashU32(static_cast<za::U32>(key) ^ hashU32(static_cast<za::U32>(key >> 32)));
+            Web           w;
+            if (count < 2 || !webAt(world, v, faces, count, seed, size, w) ||
+                glm::distance(nearestOnWeb(w, at), at) > 6.f || glm::distance(nearestOnWeb(w, source), source) > radius)
+                continue;
+            const glm::vec3 l   = w.light[0] + w.light[1] + w.light[2] + w.light[3];
+            const float     lit = za::max(l.x, za::max(l.y, l.z));
+            float           age = 0.f;
+            for (int k = 0; k < count; ++k)
+                age = za::max(age, textureAge(world, faces[k].surf, false));
+            const float dark = za::clamp(vr_amb_webs_dark.value, 0.f, 4.f) * age;
+            if (lit <= dark &&
+                hash01(seed ^ 0xc0b3eb5u) < chance[static_cast<int>(w.kind)] * density *
+                                                za::clamp(1.3f - 0.6f * lit / za::max(dark, 1e-3f), 0.5f, 1.3f))
+                return true;
+        }
+    }
+    return false;
 }
 
 void touchFlame(const glm::vec3& at, float radius)

@@ -119,7 +119,7 @@ float carveDamage (Ent e)
 static glm::vec3 tip (Ent e, float remaining)
 {
 	const auto axes = qvr::held::axesFromAngles (&e->angles.x, false);
-	return e->origin + axes * qvr::dynamite::tipLocal (remaining / e->vr_gren_full);
+	return e->origin + axes * qvr::held::drawnModelPoint (e.ed (), qvr::dynamite::tipLocal (remaining / e->vr_gren_full));
 }
 
 static bool wet (int contents)
@@ -215,9 +215,40 @@ static bool nearEmber (float now, Ent charge, const glm::vec3& a, const glm::vec
 	return false;
 }
 
+// Dynamic flames, including those outside all clients' PVS. Map fixtures do not
+// repeatedly ignite the growth already charred around them at map start.
+static void sampleFlames ()
+{
+	qvr::lighter::sampleWicks ();
+	for (const char* name :
+	     {"vr_burn_flame", "vr_flare", "vr_adflame", "vr_tankflame", "fireball", "light_torch_small_walltorch"})
+	{
+		for (int i = qvr::edictindex::nextClassname (0, name); i > 0; i = qvr::edictindex::nextClassname (i, name))
+		{
+			const Ent src (EDICT_TO_PROG (EDICT_NUM (i)));
+			if (!src->modelindex || src->vr_adgun_poison > 0.f)
+				continue;
+			if (q_strcasecmp (name, "light_torch_small_walltorch") == 0)
+			{
+				if (src->wt_state > 0.f && src->wt_fire > 0.f)
+					qvr::burnfx::serverSource (VR_WallTorch_Head (src), qvr::burnfx::Source::Flame);
+			}
+			else if (src->vr_adgun_burn > 0.f || (src->vr_flare_state > 0.f && VR_Flare_Lit (src)) ||
+			         qvr::hot::kindOf (src->model.c_str ()) == qvr::hot::Kind::Flame)
+				qvr::burnfx::serverSource (src->origin, qvr::burnfx::Source::Flame);
+		}
+	}
+}
+
 static void frame ()
 {
 	QCPP_VM ();
+	const bool present = qvr::edictindex::nextClassname (0, "vr_dynamite") > 0 ||
+	                     qvr::edictindex::nextClassname (0, "vr_dynbundle") > 0;
+	if (qvr::burnfx::serverTick (present))
+		sampleFlames ();
+	if (!present)
+		return;
 	bool gathered = false;
 	Ent torches {}, fires {};
 	for (const char* name : {"vr_dynamite", "vr_dynbundle"})
@@ -234,7 +265,8 @@ static void frame ()
 				explode (e);
 				continue;
 			}
-			if (e->carry_player.ofs ())
+			// A lit charge keeps its igniter even in another player's hand.
+			if (!lit && e->carry_player.ofs ())
 				e.set (&qfields::vr_gren_thrower, e->carry_player);
 			const glm::vec3 end = tip (e, left);
 			const int contents = static_cast<int> (bi::pointcontents (end));
@@ -263,8 +295,10 @@ static void frame ()
 				gathered = true;
 			}
 			const glm::vec3 base = tip (e, 0.f);
-			if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
-			    nearEmber (G->time, e, base, end) || qvr::lighter::touchesFuse (base, end) || qvr::burnfx::touches (end))
+			if (edict_t* lighter = qvr::lighter::touchesFuse (base, end))
+				ignite (e, Ent (EDICT_TO_PROG (lighter)));
+			else if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
+			         nearEmber (G->time, e, base, end) || qvr::burnfx::touches (end))
 				ignite (e, e->carry_player);
 		}
 	}
@@ -368,8 +402,8 @@ Str VR_Debris_Sound (Ent e)
 float VR_Debris_Is (Ent e)
 {
 	const FnFrame frame (fnum::VR_Debris_Is);
-	// return e.vr_debris > 0;
-	return E (e)->vr_debris > 0.0f;
+	// return e.vr_debris > 0; (dynamite uses 3/4 and has Soft material sounds, not stone/rock)
+	return E (e)->vr_debris > 0.0f && E (e)->vr_debris < 3.0f;
 }
 
 // vr_debris.qc:57

@@ -1086,7 +1086,8 @@ void walltorch::miniature(const glm::vec3& wick, const glm::vec3& tip, float pha
     const float     top   = model->maxs[2] > fireBase + 1.f ? model->maxs[2] : fireBase + flameTopDefault;
     const float     scale = height / (top - fireBase);
     const glm::vec3 up    = (tip - wick) / height;
-    const glm::vec3 side  = glm::normalize(glm::cross(up, glm::vec3{1.f, 0.f, 0.f}));
+    const glm::vec3 ref   = za::fabs(up.x) > 0.9f ? glm::vec3{0.f, 1.f, 0.f} : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 side  = glm::normalize(glm::cross(up, ref));
     held::anglesFromAxes(glm::mat3{glm::cross(side, up), side, up}, ent->angles, false);
     geom::store(wick - up * (fireBase * scale), ent->origin);
     ent->model    = model;

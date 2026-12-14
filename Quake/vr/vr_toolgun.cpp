@@ -328,7 +328,9 @@ constexpr Spawnable spawnables[] = {
 #undef QVR_AD_SPAWN_MAP         // AD support
 #undef QVR_AD_GUN               // AD support
 #include "vr_toolgun_packs.inc" // the expansions' entries and id's others (after these: the entries' numbers stay)
-                                    {"Explosives", "Dynamite Stick", "vr_debris_piece", "progs/vr_dynamite.mdl", 4.5f, nullptr, 0.f, 0, true},
+
+    // Keep new props after the packs to preserve existing toolgun indices.
+    {"Explosives", "Dynamite Stick", "vr_debris_piece", "progs/vr_dynamite.mdl", 4.5f, nullptr, 0.f, 0, true},
     {"Explosives", "Dynamite Bundle", "vr_debris_piece", "progs/vr_dynbundle.mdl", 4.5f, nullptr, 0.f, 0, true},
 };
 constexpr int spawnableTotal = static_cast<int>(sizeof(spawnables) / sizeof(spawnables[0]));

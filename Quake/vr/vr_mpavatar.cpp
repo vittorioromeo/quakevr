@@ -1588,7 +1588,7 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
             lighterpose::drawOther(at, rot, frame, d.lighter, l.lighterScale());
             if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
                 lighterfx::remote(e,
-                                  at + rot * glm::vec3{0.f, -0.15f, 1.18f} * l.lighterScale(),
+                                  at + rot * lighterpose::wickOffset * l.lighterScale(),
                                   rot * glm::vec3{0.f, 0.f, 1.f},
                                   l.lighterScale());
         }
@@ -1723,6 +1723,9 @@ void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avat
         {
             at -= shift;
         }
+        // The climbing correction belongs to the avatar, never to gear resting in the world.
+        if (moved.lamp.lid & VrDrawnLamp::loose)
+            moved.lamp.lighterAt -= shift;
         setupHands(slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
         setupBody(slot, e, moved, origin + shift, doll);

@@ -33,17 +33,23 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
+#include "render.h"
 #include "client.h"
 #include "keys.h"
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
+#include "vr_dynamite_fx.hpp"
+#include "vr_flatholster.hpp"
+#include "vr_weaponwheel.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -100,8 +106,16 @@ struct Shares
 struct GrenadeState
 {
     Shares hand[2];
-    int    phase{0};  // the server's, this frame
-    int    hand0{-1}; // its hand (kept after the phase ends, while the hand eases back)
+    bool   dropLight{};
+    // Attack brings the opposite hand to the fuse. The server confirms contact
+    // through the normal lit bit before this can become a charged prop throw.
+    int       fuseHand{-1}, fuseEntity{};
+    double    fuseUntil{};
+    float     fuseReach{};
+    glm::vec3 fuseOffset{};
+    bool      fireThrow{};
+    int       phase{0};  // the server's, this frame
+    int       hand0{-1}; // its hand (kept after the phase ends, while the hand eases back)
     // Each hand's own phase (flatmenu4: a grenade in each hand; QC's slot A in the stat's bits 0-3, slot B in 11-14).
     // `phase` / `hand0` stay slot A's: the throw key's (B) grenade.
     int    ph[2]{0, 0};
@@ -232,11 +246,58 @@ void flatgrenadeReport_f()
     return -1;
 }
 
+void fuseAction(int stat, float dt, int buttons, bool key)
+{
+    auto&      g        = gs();
+    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen();
+    const bool throwing = ((stat >> 4) & 3) != 0;
+    if (enabled && !key && !throwing && !g.throwKeyDown && g.fuseHand < 0 && heldHand() < 0 && (buttons & ~g.buttonsWas))
+    {
+        for (int h : {HAND_MAIN, HAND_OFF})
+        {
+            if (!(buttons & ~g.buttonsWas & flatplay::attackButtons(h)))
+                continue;
+            const int id = fuseIn(h);
+            if (!id || (!(cl_entities[id].qvr_fuse & 128) && !lighter::held(1 - h)))
+                continue;
+            g.fuseHand   = h;
+            g.fuseEntity = id;
+            g.fuseOffset = glm::vec3{0.f};
+            g.fuseUntil  = vr_gametime + 0.8;
+            break;
+        }
+    }
+    const int h = g.fuseHand;
+    if (h < 0)
+        return;
+    const bool held  = enabled && fuseIn(h) == g.fuseEntity;
+    const bool lit   = held && (cl_entities[g.fuseEntity].qvr_fuse & 128);
+    const bool reach = held && !lit && !key && !throwing && lighter::held(1 - h) && !lighter::flatChanging() &&
+                       vr_gametime < g.fuseUntil;
+    step(g.fuseReach, reach, 0.18f, 0.14f, dt);
+    g.fireThrow = lit && (buttons & flatplay::attackButtons(h));
+    if (!reach && !g.fireThrow && g.fuseReach <= 0.f)
+        g.fuseHand = -1;
+}
+
 // The throw / drop key (vr_flat_key_throw, default B): 39 as it goes down, 40 as it comes up, and 40 again while the
 // server still waits or winds up with it up (an impulse lost to another in the same move).
-void throwKey(int stat)
+void throwKey(int stat, float dt)
 {
-    const bool down      = key_dest == key_game && flatplay::keyHeld(vr_flat_key_throw);
+    const int buttons = (client::mainButton() ? 1 : 0) | (client::offhandButton() ? 2 : 0);
+    bool      key     = key_dest == key_game && flatplay::keyHeld(vr_flat_key_throw);
+    const int light   = lighter::heldHand();
+    if (!key)
+        gs().dropLight = false;
+    else if (!gs().dropLight && light >= 0 && !gs().throwKeyDown && !flatplay::holdsThing(1 - light) &&
+             flatplay::heldIn(1 - light) < 0 && heldHand() < 0)
+    {
+        lighter::flatStow();
+        gs().dropLight = true;
+    }
+    key = key && !gs().dropLight;
+    fuseAction(stat, dt, buttons, key);
+    const bool down      = key || gs().fireThrow;
     const int  grenPhase = stat & 7;
     const int  tPhase    = (stat >> 4) & 3;
     const bool serverWinds = tPhase == throwWind || tPhase == throwPending || (gs().throwKeyWound && grenPhase == phaseWind);
@@ -274,9 +335,8 @@ void throwKey(int stat)
     // button while the throw key is being pressed"): a fresh press of that hand's button (flatplay::attackButtons) while B
     // is held sends 41 (QC VR_FlatThrow_Cancel: back to the hold, nothing thrown); the button does nothing till it is let
     // go (swallowedButtons: flatplay::routeFire), and 41 again while the server still winds up (an impulse lost).
-    const int buttons = (client::mainButton() ? 1 : 0) | (client::offhandButton() ? 2 : 0);
-    const int fresh   = buttons & ~gs().buttonsWas;
-    gs().buttonsWas   = buttons;
+    const int fresh = buttons & ~gs().buttonsWas;
+    gs().buttonsWas = buttons;
     gs().swallow &= buttons;
     const int aimer    = aimHand(stat);
     const int cancelBy = aimer >= 0 ? fresh & flatplay::attackButtons(aimer) : 0;
@@ -458,8 +518,8 @@ void frame(bool on)
     gs().keyDown = down;
 
     const int stat = cl.stats[protocol::STAT_QVR_FLATGREN];
-    throwKey(stat); // B: unified throw / drop key
-    pullKey(stat);  // H: Grab / Pull key
+    throwKey(stat, static_cast<float>(dt)); // B: unified throw / drop key
+    pullKey(stat);                          // H: Grab / Pull key
     const int phase = stat & 7;
     if (phase != gs().phase && vr_flat_grenade_debug.value)
     {
@@ -795,8 +855,53 @@ void apply(hands::State& s)
             }
         }
     }
+    auto& g = gs();
+    if (g.fuseHand >= 0 && g.fuseReach > 0.f && lighter::held(1 - g.fuseHand))
+    {
+        const int   hand = g.fuseHand;
+        const int   h    = 1 - hand;
+        const float k    = geom::smooth01(g.fuseReach);
+        // Present the top of the prop towards the other hand. Keep the hands
+        // separated, so the wrist doesn't have to cross through a wide bundle.
+        glm::vec3 local, other, tip;
+        glm::mat3 prop;
+        bool      both = false;
+        if (fuseIn(hand) == g.fuseEntity && held::placeInHand(hand, local, prop, both, other) == g.fuseEntity && !both)
+        {
+            glm::vec3 ahead, right, up;
+            hands::angleVectors({0.f, s.headAngles.y, 0.f}, ahead, right, up);
+            const float     side    = hand == HAND_MAIN ? 1.f : -1.f;
+            const glm::mat3 basis   = held::axesFromAngles(&s.rot[hand].x, true);
+            const glm::vec3 towards = glm::normalize(up * 0.72f - right * (0.69f * side));
+            const glm::mat3 turned  = glm::mat3_cast(glm::quat(glm::normalize(basis * prop[2]), towards)) * basis;
+            const auto      target  = s.head + ahead * 16.f + right * (side * 5.f) - up * 6.f;
+            blend(s, hand, target, hands::anglesFromVectors(turned[0], turned[2]), k);
+            s.pos[hand] += offWall(s, hand, s.pos[hand], flatplay::shoulderOf(s, hand));
+            if (!g.fireThrow && dynamite::referenceTip(g.fuseEntity, tip))
+            {
+                // Relatch the drawn tip to this pose, avoiding a frame of lag while
+                // moving or turning. Keep the model's actual scale and offsets.
+                const auto&     e        = cl_entities[g.fuseEntity];
+                const glm::vec3 modelTip = glm::transpose(held::axesFromAngles(e.angles, false)) *
+                                           (tip - geom::vec(e.origin));
+                const auto placed = s.pos[hand] + held::axesFromAngles(&s.rot[hand].x, true) * (local + prop * modelTip);
+                g.fuseOffset = placed - lighterpose::flameInHand(s, h);
+            }
+        }
+        const auto sh = flatplay::shoulderOf(s, h);
+        s.pos[h] += g.fuseOffset * k;
+        s.pos[h] += offWall(s, h, s.pos[h], sh);
+    }
 }
 
+int fuseIn(int h)
+{
+    if (h < 0 || h >= HAND_COUNT)
+        return 0;
+    const int n  = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+    const int id = n ? n : held::heldEntity(h);
+    return id > 0 && id < cl.num_entities && cl_entities[id].qvr_fuse ? id : 0;
+}
 int heldHand()
 {
     // (Either hand's: with one in each, slot A's hand first, then the main hand's.)
@@ -821,6 +926,24 @@ bool busy(int h)
     return h >= 0 && h < 2 &&
            (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) || gs().grabHeld[h] ||
             gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
+}
+
+bool swapBlocked()
+{
+    if (gs().fuseHand >= 0)
+        return true;
+    // Match VR_FlatGrenade_SwapBusy. A stationary grenade or H-grabbed prop
+    // occupies its hand but can switch hands with the lighter.
+    for (const int h : {HAND_OFF, HAND_MAIN})
+    {
+        const int phase = gs().ph[h];
+        if (phase == phaseFetch || phase == phaseWind || phase == phaseThrown || throwsWith(h) ||
+            (busy(h) && !gs().grabHeld[h] && phase != phaseHeld && phase != phaseArmed))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool letsGo(int holding, int helping)

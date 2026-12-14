@@ -40,6 +40,7 @@
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatswap.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
@@ -220,9 +221,10 @@ struct Contents
 {
     int holster[holsterCount]{};
     int holsterModel[holsterCount]{};
-    int hand[2]{};      // weapon ids, the left (off) and the right (main)
-    int handModel[2]{}; // model indices
-    int carry[2]{};     // the entity each carries (a box, a prop), 0 none
+    int hand[2]{};       // weapon ids, the left (off) and the right (main)
+    int handModel[2]{};  // model indices
+    int lighterHand{-1}; // The belt lighter is client-side. It has no weapon or carry stat.
+    int carry[2]{};      // the entity each carries (a box, a prop), 0 none
     int clip[2]{}; // the live rounds in each hand's gun's clip (the flat HUD's clip: VR_FlatHudClip), 0 none or no clip
     int flags[2]{}; // each hand's weapon's flags (a sword's kind: the dagger)
     int holsterFlags[holsterCount]{};
@@ -241,6 +243,7 @@ struct Contents
         c.holster[i]      = cl.stats[protocol::STAT_QVR_HOLSTERWEAPON0 + i];
         c.holsterModel[i] = cl.stats[protocol::STAT_QVR_HOLSTERWEAPONMODEL0 + i];
     }
+    c.lighterHand  = flatplay::active() ? lighter::heldHand() : -1;
     c.hand[0]      = cl.stats[protocol::STAT_QVR_WEAPON2];
     c.hand[1]      = cl.stats[protocol::STAT_QVR_WEAPON];
     c.handModel[0] = cl.stats[protocol::STAT_QVR_WEAPONMODEL2];
@@ -551,7 +554,7 @@ void layOut()
 [[nodiscard]] bool swapOk(const Contents& c)
 {
     const bool carries = c.carry[0] != 0 || c.carry[1] != 0;
-    const bool any     = c.hand[0] != WID_FIST || c.hand[1] != WID_FIST || carries;
+    const bool any     = c.hand[0] != WID_FIST || c.hand[1] != WID_FIST || carries || c.lighterHand >= 0;
     return any && !(c.carry[0] != 0 && c.carry[0] == c.carry[1]);
 }
 
@@ -562,6 +565,12 @@ void layOut()
 char carriedNames[2][24]{}; // seat-shared: filled and read within one panel's draw, in one seat's pass
 void carriedLook(const Contents& c, int h, const char*& name, const char*& model)
 {
+    if (c.lighterHand == h)
+    {
+        name  = "lighter";
+        model = "progs/vr_lighter.mdl";
+        return;
+    }
     name  = "carried";
     model = "";
     if (c.gren[h] != 0)
@@ -580,6 +589,11 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
         return;
     }
     model = m->name;
+    if (cl_entities[c.carry[h]].qvr_fuse)
+    {
+        name = !q_strcasecmp(model, "progs/vr_dynbundle.mdl") ? "dynamite bundle" : "dynamite";
+        return;
+    }
     // The file's own name: no folder, no extension, no "b_" / "vr_", no number at its end.
     const char* base = ZA_STRRCHR(m->name, '/');
     base             = base ? base + 1 : m->name;
@@ -605,13 +619,13 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
     {
         q_strlcpy(out, "health", sizeof(carriedNames[h])); // (the health boxes: b_bh10, b_bh25, b_bh100)
     }
-    name = out[0] ? out : "carried";
+    name = !q_strcasecmp(out, "dynbundle") ? "dynamite bundle" : out[0] ? out : "carried";
 }
 
 // Whether the button does something now (else drawn dim, and a click on it does nothing).
 [[nodiscard]] bool enabled(const Button& b, const Contents& c)
 {
-    const auto handHas = [&c](int h) { return c.hand[h] != WID_FIST || c.carry[h] != 0; };
+    const auto handHas = [&c](int h) { return c.hand[h] != WID_FIST || c.carry[h] != 0 || c.lighterHand == h; };
     switch (b.act)
     {
         // (A hand grenade isn't a carried prop here, grenhold: the press puts it back in the pouch, the holster's
@@ -689,6 +703,18 @@ void sendImpulse(int impulse)
     Cbuf_InsertText(cmd);
 }
 
+// Clicks and drags into a hand share this path. Stow the belt lighter before
+// asking the server for a weapon in the same hand.
+void trade(int hand, int impulse)
+{
+    if (lighter::held(hand))
+    {
+        lighter::flatStowThen(impulse);
+        return;
+    }
+    sendImpulse(impulse);
+}
+
 // A click where the cursor is: the button's impulse (QC vr_flatholster.qc), as the console's `impulse N` would send it.
 void click()
 {
@@ -713,8 +739,20 @@ void click()
     {
         weaponwheel::pickPouch(b->act == Act::PouchLeft ? HAND_OFF : HAND_MAIN, b->index != 0);
     }
+    else if (b->act == Act::HolsterLeft || b->act == Act::HolsterRight)
+    {
+        trade(b->act == Act::HolsterLeft ? HAND_OFF : HAND_MAIN, impulseOf(*b));
+    }
+    else if (b->act == Act::HandDrop && b->index == c.lighterHand)
+    {
+        lighter::flatStow();
+    }
     else
     {
+        if (b->act == Act::DropBoth && c.lighterHand >= 0)
+        {
+            lighter::flatStow();
+        }
         sendImpulse(impulseOf(*b));
     }
     st().clicks++;
@@ -762,7 +800,8 @@ void click()
     {
         const int h = s - holsterCount;
         // (A carried prop goes nowhere but the other hand: dropValid greys the holsters and the pouch for it.)
-        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0 || (c.carry[h] != 0 && swapOk(c));
+        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0 ||
+               ((c.carry[h] != 0 || c.lighterHand == h) && swapOk(c));
     }
     return c.holster[s] != WID_FIST;
 }
@@ -866,7 +905,14 @@ void endDrag()
     }
     if (impulse)
     {
-        sendImpulse(impulse);
+        if (toHand)
+        {
+            trade(to - holsterCount, impulse);
+        }
+        else
+        {
+            sendImpulse(impulse);
+        }
     }
     st().drops++;
     Con_DPrintf("flat holsters: drag from slot %d to %d (impulse %d)\n", from, to, impulse);
@@ -1106,7 +1152,12 @@ HolsterSlot handSlot(int hand)
     const int   h    = hand == 0 ? 0 : 1;
     out.title        = h == 0 ? "LEFT HAND" : "RIGHT HAND";
     const Contents c = contents();
-    if (c.hand[h] != WID_FIST)
+    if (c.lighterHand == h || (c.hand[h] == WID_FIST && c.carry[h] != 0))
+    {
+        carriedLook(c, h, out.name, out.model);
+        out.carried = c.carry[h] != 0;
+    }
+    else if (c.hand[h] != WID_FIST)
     {
         out.model = modelName(c.handModel[h]);
         out.name  = notectx::weaponName(c.hand[h], c.flags[h], out.model);
@@ -1300,15 +1351,7 @@ void draw()
     {
         gadget::HolsterMenuSlot& s = slots[holsterCount + h];
         s.rect                     = handRect[h];
-        s.title                    = h == 0 ? "LEFT HAND" : "RIGHT HAND";
-        if (c.hand[h] != WID_FIST)
-        {
-            toMenuSlot(s, flatholster::handSlot(h));
-        }
-        else if (c.carry[h] != 0)
-        {
-            carriedLook(c, h, s.name, s.model);
-        }
+        toMenuSlot(s, flatholster::handSlot(h));
         s.hovered = inside(s.rect, st().cursor);
     }
     // The back pouch's two kinds (flatmenu3), the weapon wheel's BACK POUCH as compact slots.
@@ -2611,6 +2654,47 @@ void testStep()
                        va("drag: the health box from the %s hand back to the %s (hand -> hand)",
                           test.propHand ? "left" : "right",
                           test.propHand ? "right" : "left"));
+                next();
+            }
+            break;
+        case 51:
+            if (wait(!flatswap::busy(), "the hands back after the drag"))
+            {
+                Cbuf_AddText(test.propHand ? "vr_lighter_take off\n" : "vr_lighter_take main\n");
+                next();
+            }
+            break;
+        case 52:
+            if (wait(c.lighterHand == 1 - test.propHand && test.frames > 8, "the lighter in the other hand"))
+            {
+                const int         h     = c.lighterHand;
+                const HolsterSlot light = flatholster::handSlot(h);
+                if (test.dphase == 0)
+                {
+                    result(!q_strcasecmp(light.name, "lighter") && toolgun::icons::get(light.model, 0, true) &&
+                               canDrop(h) && !canFlip(h) && !canUnload(h),
+                           "lighter preview and hand actions");
+                }
+                if (dragged(handSlot(h), slotMid(handSlot(test.propHand))))
+                {
+                    next();
+                }
+            }
+            break;
+        case 53:
+            if (wait(!flatswap::busy() && c.lighterHand == test.propHand && c.carry[1 - test.propHand] != 0,
+                     "the lighter and health box traded hands"))
+            {
+                result(test.hoverValid && st().drops == test.dropsWas + 1, "drag: lighter onto a carried prop");
+                press("both drop");
+                next();
+            }
+            break;
+        case 54:
+            if (wait(!lighter::flatChanging() && c.lighterHand < 0 && !c.carry[0] && !c.carry[1],
+                     "the lighter stowed and health box dropped"))
+            {
+                result(!swapOk(c), "DROP BOTH stows the lighter and drops the carried prop");
                 pointAt({256.f, 30.f});
                 st().cmdHeld = false;
                 next();
@@ -2660,9 +2744,11 @@ void dump_f()
     }
     // (named as the menu names them: by kind or by model)
     Con_Printf("  left hand: %s%s, right hand: %s%s\n",
-               notectx::weaponName(c.hand[0], c.flags[0], modelName(c.handModel[0])),
+               c.lighterHand == 0 || c.carry[0] ? flatholster::handSlot(0).name
+                                                : notectx::weaponName(c.hand[0], c.flags[0], modelName(c.handModel[0])),
                c.carry[0] ? " (carries)" : "",
-               notectx::weaponName(c.hand[1], c.flags[1], modelName(c.handModel[1])),
+               c.lighterHand == 1 || c.carry[1] ? flatholster::handSlot(1).name
+                                                : notectx::weaponName(c.hand[1], c.flags[1], modelName(c.handModel[1])),
                c.carry[1] ? " (carries)" : "");
     for (const Button& b : st().buttons)
     {
