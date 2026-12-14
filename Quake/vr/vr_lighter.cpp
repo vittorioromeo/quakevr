@@ -401,7 +401,7 @@ void update(const hands::State& s)
         const float speed = za::max(90.f, vr_lighter_flick_speed.value);
         if (rate < speed * 0.4f && realtime - t.changed > 0.32)
             t.armed = true;
-        if (t.armed && rate > speed && vr_lighter_flick.value && key_dest == key_game && !flatplay::active())
+        if (t.armed && rate > speed && vr_lighter_flick.value && key_dest == key_game)
         {
             t.armed = false;
             flip();

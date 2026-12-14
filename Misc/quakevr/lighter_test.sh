@@ -5,7 +5,7 @@ source "$(dirname "$0")/qvrtest.sh"
 run_lighter() {
     local script=$1
     shift
-    bash "$KIT/run.sh" "$AGENT" "$@" -Script "developer 1;vr_lighter 1;$script;echo lighter_done" -QuitOn lighter_done -Filter "^lighter:|dynamite: .* lit|lighter_done" 2>&1 | tr -d '\r'
+    bash "$KIT/run.sh" "$AGENT" "$@" -Script "developer 1;vr_lighter 1;$script;echo lighter_done" -QuitOn lighter_done -Filter "^lighter:|dynamite: .* lit|flat throw: .* thrown by|flatkeys: held|lighter_done" 2>&1 | tr -d '\r'
 }
 states() { grep '^lighter: ' <<<"$1" | cut -d' ' -f2-5 | paste -sd '|' -; }
 closed='hand=0 open=0 frame=0 lit=0'
@@ -29,5 +29,13 @@ check $(grep -q 'vr_dynbundle lit' <<<"$s" && echo 1 || echo 0) "yard fuse catch
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'
 s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;$key;$key" -ExtraArgs -flatscreenmode)")
 check $([ "$s" = "$lit|$belt" ] && echo 1 || echo 0) "flat key ($s)"
+# Real carried entities on the rear bench. Use the regular hand buttons, with
+# the first case held through ignition and the second tapped before winding up.
+yard='vr_scenario highlight_destruction;wait75;impulse 47;wait40'
+grab='wait30;vr_mock_key h down;wait4;vr_mock_key h up;wait50;vr_flatkeys_test 4;wait6'
+s=$(run_lighter "$yard;setpos 10 642 25 18 90 0;$key;$grab;+attack;wait55;-attack;wait30" -ExtraArgs -flatscreenmode)
+check $(grep -q 'vr_dynamite lit' <<<"$s" && grep -q 'vr_dynamite thrown by the main hand' <<<"$s" && echo 1 || echo 0) "stick in main hand, hold through ignition and release"
+s=$(run_lighter "$yard;setpos 10 648 25 22 90 0;$grab;impulse 48;wait40;$key;vr_mock_key mouse2 down;wait4;vr_mock_key mouse2 up;wait48;vr_flatkeys_test 4;wait6;vr_mock_key mouse2 down;wait45;vr_mock_key mouse2 up;wait35" -ExtraArgs -flatscreenmode)
+check $(grep -q 'hand=1 open=1 frame=8 lit=1' <<<"$s" && grep -q 'vr_dynbundle lit' <<<"$s" && grep -q 'off vr_dynbundle' <<<"$s" && grep -q 'vr_dynbundle thrown by the off hand' <<<"$s" && echo 1 || echo 0) "main hand lighter, tap to light, hold and release off-hand bundle"
 verdict
 exit $fail

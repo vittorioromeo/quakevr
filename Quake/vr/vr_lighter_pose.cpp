@@ -105,13 +105,15 @@ void inHand(const hands::State& s, int hand, glm::vec3& origin, glm::quat& rot)
     const float           mirror = hand == HAND_OFF ? -1.f : 1.f;
     const glm::mat3       axes{fwd, -right, up};
     const grip::HandFrame gripFrame = grip::handFrame(hand, hand == HAND_OFF, true);
-    // Seat the bottom half in the grip channel. The lid clears the index finger and opens forward.
+    // The flat wrist faces forward. Turn the case within the palm so its
+    // open lid clears the player's view of the wick.
     const glm::vec3 z    = glm::normalize(axes * gripFrame.channelDir);
     const glm::vec3 y    = glm::normalize(glm::cross(z, -right));
     const glm::quat base = glm::quat_cast(glm::mat3{glm::cross(y, z), y, z});
-    rot = glm::normalize(glm::angleAxis(glm::radians(vr_lighter_hand_yaw.value * mirror), up) *
-                         glm::angleAxis(glm::radians(vr_lighter_hand_pitch.value), right) *
-                         glm::angleAxis(glm::radians(vr_lighter_hand_roll.value * mirror), fwd) * base);
+    rot                  = glm::normalize(
+        glm::angleAxis(glm::radians((vr_lighter_hand_yaw.value - (flatplay::active() ? 37.f : 0.f)) * mirror), up) *
+        glm::angleAxis(glm::radians(vr_lighter_hand_pitch.value), right) *
+        glm::angleAxis(glm::radians(vr_lighter_hand_roll.value * mirror), fwd) * base);
     const glm::vec3 cm{vr_lighter_hand_x.value, mirror * vr_lighter_hand_y.value, vr_lighter_hand_z.value};
     origin = s.pos[hand] + axes * (gripFrame.channelPoint + cm * (0.01f * units::metresToUnits())) +
              rot * glm::vec3{0.f, 0.f, 0.65f * lighter::scale()};
@@ -145,6 +147,14 @@ glm::vec3 atClip(const hands::State& s, int hand)
     mount(s, clip, turn);
     return clip + turn * glm::vec3{1.1f, 0.f, 0.7f} * lighter::scale() -
            turn * grip::handFrame(hand, hand == HAND_OFF, true).channelPoint;
+}
+
+glm::vec3 flameInHand(const hands::State& s, int hand)
+{
+    glm::vec3 at;
+    glm::quat turn;
+    inHand(s, hand, at, turn);
+    return at + (turn * wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * lighter::scale();
 }
 
 bool heldPlace(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& angles)

@@ -2391,8 +2391,23 @@ void VR_FlatThrow_Press (Ent self)
 		// return;
 		return;
 	}
-	// float h = VR_FlatThrow_Choose();
+	// A lit prop's attack button uses the same wind-up, release, aim
+	// preview and follow-through as B, without B's tap-to-drop delay.
+	bool byAttack = false;
 	h = qc::VR_FlatThrow_Choose (self);
+	for (int side : {1, 0})
+	{
+		if (!(side ? self->button0 : self->button3))
+			continue;
+		const Ent prop = qc::VR_Carry_Held (self, static_cast<float> (side));
+		if (prop != G->world && (prop->vr_debris == 3.f || prop->vr_debris == 4.f) && prop->vr_gren_lit == 1.f &&
+		    qc::VR_FlatThrow_What (self, static_cast<float> (side)) == 2.f)
+		{
+			h = static_cast<float> (side);
+			byAttack = true;
+			break;
+		}
+	}
 	// if(h < 0)
 	if (h < 0.0f)
 	{
@@ -2438,7 +2453,7 @@ void VR_FlatThrow_Press (Ent self)
 	// VR_FlatThrow_Set(VR_FLATTHROW_PENDING);
 	qc::VR_FlatThrow_Set (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(kind != 4 && cvar_hget(cvarh_vr_flat_throw_tap_time) <= 0)
-	if (kind != 4.0f && qbi::cvar_hget (G->cvarh_vr_flat_throw_tap_time) <= 0.0f)
+	if (byAttack || (kind != 4.0f && qbi::cvar_hget (G->cvarh_vr_flat_throw_tap_time) <= 0.0f))
 	{
 		// VR_FlatThrow_BeginWind();
 		qc::VR_FlatThrow_BeginWind (self);
