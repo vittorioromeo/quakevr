@@ -48,6 +48,8 @@
 #include "vr_hue.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter_pose.hpp"
+#include "vr_lighter_fx.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_profile.hpp"
@@ -2440,7 +2442,9 @@ extern "C" void VR_DrawSceneOpaque()
     using namespace qvr;
     using namespace qvr::text3d;
 
-    gadget::drawScreen();     // the wrist gadget's screen (vr_gadget.cpp)
+    gadget::drawScreen(); // the wrist gadget's screen (vr_gadget.cpp)
+    lighterpose::drawOpaque();
+    lighterfx::drawOpaque();
     flashlight::drawOpaque(); // the flashlight's cord (vr_flashlight.cpp)
     chainsaw::drawOpaque();   // the chainsaw's starter cord and its handle in the hand (vr_chainsaw.cpp)
     cellcord::drawOpaque();   // the cell cords (vr_cellcord.cpp)

@@ -18,6 +18,7 @@
 #include "cvars/vr_cvars_player.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_hue.hpp"
@@ -277,7 +278,7 @@ void queue(const hands::State& s, bool flat)
     // round trip).
     for (int hand = 0; hand < 2; hand++)
     {
-        if (flashlight::holds(hand))
+        if (lighter::held(hand) || flashlight::holds(hand))
         {
             targets[hand] = Target{};
         }

@@ -50,6 +50,8 @@
 #include "vr_climbrope.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_gadget.hpp"
 #include "vr_grasp.hpp"
@@ -139,7 +141,7 @@ namespace
     const bool holding = slot >= 0 && slot != weapons::fistSlot() && !twohand::helping(hand);
     // On the held torch, its grip's (vr_flashlight_low_thumb_*, _high_thumb_*).
     flashlight::Fingers torch;
-    const bool          torchHeld = !holding && flashlight::fingers(hand, torch);
+    const bool          torchHeld = !holding && (lighterpose::fingers(hand, torch) || flashlight::fingers(hand, torch));
 
     switch (finger)
     {
@@ -3358,8 +3360,8 @@ void updateFreeSpots(const hands::State& s)
         const int               slot  = weapons::slotForModel(w.ent.model);
         bool                    on    = false;
         if (vr_weapon_grab_anywhere.value && s.valid && held::handEmpty(hand) && !twohand::carrying(hand) &&
-            !flashlight::holds(hand) && w.visible && w.ent.model && w.ent.model->type == mod_alias && slot >= 0 &&
-            slot != weapons::fistSlot() && !isHandModel(w.ent.model))
+            !lighter::held(hand) && !flashlight::holds(hand) && w.visible && w.ent.model &&
+            w.ent.model->type == mod_alias && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(w.ent.model))
         {
             const glm::vec3 at     = s.pos[hand];
             float           handle = glm::distance(at, drawnAs()[other].pos);
@@ -5986,13 +5988,16 @@ void ropeHeld(int hand, Held& held)
             held.palmMost = limbEase()[hand].laid ? layFitMost : -1.f;
         }
     }
-    else if (flashlight::holds(hand) && entities().flashlight.ent.model)
+    else if ((lighter::held(hand) && entities().lighter.ent.model) ||
+             (flashlight::holds(hand) && entities().flashlight.ent.model))
     {
-        // The torch as it is placed this frame (it is set up after the hands).
+        // The lighter or flashlight as placed this frame (both are set up after the hands).
         entity_t(&torch)[2] = placedTorch;
-        torch[hand]         = entities().flashlight.ent;
+        torch[hand]         = lighter::held(hand) ? entities().lighter.ent : entities().flashlight.ent;
+        if (lighter::held(hand))
+            torch[hand].frame = lighter::frame();
         glm::vec3 origin, angles;
-        if (flashlight::heldPlace(s, hand, origin, angles))
+        if (lighterpose::heldPlace(s, hand, origin, angles) || flashlight::heldPlace(s, hand, origin, angles))
         {
             for (int i = 0; i < 3; i++)
             {
@@ -6001,7 +6006,7 @@ void ropeHeld(int hand, Held& held)
             }
             held = {&torch[hand], false, 0};
             // Its grip's fingers (vr_flashlight_low_* or _high_*: Fingers, the curls, Thumb Across, Overlap).
-            if (flashlight::Fingers f; flashlight::fingers(hand, f))
+            if (flashlight::Fingers f; lighterpose::fingers(hand, f) || flashlight::fingers(hand, f))
             {
                 held.overlap = f.overlap * weapons::maxOverlapCm;
                 setManualFingers(held, f.manual, f.curl, f.thumbAcross);
@@ -6273,8 +6278,8 @@ void setupHand(const hands::State& s, int hand)
     // hand (vr_flatprocreload.cpp): empty at the port after a round went in, it pushed the gun ~0.45 units, eased back (prlfix).
     pushOut(hand,
             own && gripBlend <= 0.f && !freeHelp && (slot < 0 || slot == fist) && !held::heldEntity(hand) &&
-                !flashlight::holds(hand) && limbEase()[hand].blend <= 0.f && vh().embedPins[hand].weight <= 0.f &&
-                !flatprocreload::busy(hand),
+                !lighter::held(hand) && !flashlight::holds(hand) && limbEase()[hand].blend <= 0.f &&
+                vh().embedPins[hand].weight <= 0.f && !flatprocreload::busy(hand),
             pos,
             handRot,
             mirrored);

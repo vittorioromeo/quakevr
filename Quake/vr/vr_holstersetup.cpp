@@ -29,12 +29,14 @@
 #include "vr_bodyclone.hpp"
 #include "cvars/vr_cvars_ammo.hpp"
 #include "cvars/vr_cvars_flashlight.hpp"
+#include "cvars/vr_cvars_lighter.hpp"
 #include "cvars/vr_cvars_holster.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_hands.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_lines.hpp"
@@ -130,14 +132,32 @@ cvar_t* const managedCvars[] =
      &vr_flashlight_tilt,
      &vr_flashlight_yaw,
      &vr_flashlight_roll,
-     &vr_flashlight_grab_range};
+     &vr_flashlight_grab_range,
+     &vr_lighter_forward,
+     &vr_lighter_out,
+     &vr_lighter_up,
+     &vr_lighter_tilt,
+     &vr_lighter_yaw,
+     &vr_lighter_roll,
+     &vr_lighter_grab_range};
 constexpr int managedCount = static_cast<int>(sizeof(managedCvars) / sizeof(managedCvars[0]));
 
 // The belt torch (round 26, "flashgrab"): a slot after the zones (flashlight::beltSlot), dragged like them (its
 // vr_flashlight_forward/_out/_up), turned by the holding hand's turn (_tilt/_yaw/_roll), its grab zone sized by both
 // hands or the stick (vr_flashlight_grab_range: the zone, not the model). No seated layout of its own.
-constexpr int   ZoneTorch      = ZoneCount;
-constexpr int   SlotCount      = ZoneCount + 1;
+constexpr int ZoneTorch   = ZoneCount;
+constexpr int ZoneLighter = ZoneCount + 1;
+constexpr int SlotCount   = ZoneCount + 2;
+
+bool isBelt(int zone)
+{
+    return zone == ZoneTorch || zone == ZoneLighter;
+}
+
+bool beltSlotOf(const hands::State& s, int zone, flashlight::BeltSlot& slot)
+{
+    return zone == ZoneLighter ? lighterpose::beltSlot(s, slot) : flashlight::beltSlot(s, slot);
+}
 constexpr float TURN_DEAD_ZONE = 4.f; // degrees the holding hand turns before the torch turns with it
 
 struct Snapshot
@@ -201,7 +221,7 @@ struct Edit
     glm::vec3 lastTick{0.f}; // the reach point at the last haptic tick
     // The torch: the holding hand's turn and the torch's when it took hold, and whether it turns with the hand yet.
     glm::quat handRot0{1.f, 0.f, 0.f, 0.f};
-    glm::quat torchRot0{1.f, 0.f, 0.f, 0.f};
+    glm::quat beltRot0{1.f, 0.f, 0.f, 0.f};
     bool      turning{false};
 };
 
@@ -307,6 +327,8 @@ void holstersetupSay(const za::String& text)
             return "Right Chest";
         case zones::ZoneAmmoPouch:
             return "Ammo Pouch";
+        case ZoneLighter:
+            return "Lighter";
         case ZoneTorch:
             return "Flashlight";
         default:
@@ -316,16 +338,16 @@ void holstersetupSay(const za::String& text)
 
 [[nodiscard]] const char* slotName(int zone)
 {
-    return zone == ZoneTorch ? "torch" : zones::name(zone);
+    return zone == ZoneLighter ? "lighter" : zone == ZoneTorch ? "torch" : zones::name(zone);
 }
 
 // A slot's reach point now (a zone's; the torch's middle).
 [[nodiscard]] bool pivotOf(const hands::State& s, int zone, glm::vec3& out)
 {
-    if (zone == ZoneTorch)
+    if (isBelt(zone))
     {
         flashlight::BeltSlot slot;
-        if (!flashlight::beltSlot(s, slot))
+        if (!beltSlotOf(s, zone, slot))
         {
             return false;
         }
@@ -338,12 +360,12 @@ void holstersetupSay(const za::String& text)
 // A slot's box (a zone's; round the torch's axis, its grab zone's reach about it).
 [[nodiscard]] bool boxOf(const hands::State& s, int zone, zones::Box& out)
 {
-    if (zone != ZoneTorch)
+    if (!isBelt(zone))
     {
         return zones::boxNow(s, zone, out);
     }
     flashlight::BeltSlot slot;
-    if (!flashlight::beltSlot(s, slot))
+    if (!beltSlotOf(s, zone, slot))
     {
         return false;
     }
@@ -352,7 +374,8 @@ void holstersetupSay(const za::String& text)
     out.axis[0]       = m[0];
     out.axis[1]       = m[1];
     out.axis[2]       = m[2];
-    out.half          = glm::vec3{0.5f * glm::distance(slot.tail, slot.lens) + slot.reach, slot.reach, slot.reach};
+    out.half          = glm::vec3{slot.reach};
+    out.half[zone == ZoneLighter ? 2 : 0] += 0.5f * glm::distance(slot.tail, slot.lens);
     return true;
 }
 
@@ -360,7 +383,7 @@ void holstersetupSay(const za::String& text)
 [[nodiscard]] float ratioOf(const hands::State& s, int zone, const zones::Box& b, const glm::vec3& p)
 {
     flashlight::BeltSlot slot;
-    if (zone == ZoneTorch && flashlight::beltSlot(s, slot))
+    if (isBelt(zone) && beltSlotOf(s, zone, slot))
     {
         return flashlight::beltRatio(slot, p);
     }
@@ -370,17 +393,19 @@ void holstersetupSay(const za::String& text)
 // A slot's size: a zone's (its box and model), the torch's grab zone (vr_flashlight_grab_range: the model as it is).
 [[nodiscard]] cvar_t& sizeOf(int zone)
 {
-    return zone == ZoneTorch ? vr_flashlight_grab_range : zones::sizeCvar(zone);
+    return zone == ZoneLighter ? vr_lighter_grab_range
+           : zone == ZoneTorch ? vr_flashlight_grab_range
+                               : zones::sizeCvar(zone);
 }
 
 [[nodiscard]] float sizeMin(int zone)
 {
-    return zone == ZoneTorch ? 0.25f : SETUP_SIZE_MIN;
+    return isBelt(zone) ? 0.25f : SETUP_SIZE_MIN;
 }
 
 [[nodiscard]] float sizeMax(int zone)
 {
-    return zone == ZoneTorch ? 4.f : SETUP_SIZE_MAX;
+    return isBelt(zone) ? 4.f : SETUP_SIZE_MAX;
 }
 
 // A hand's turn in the world (its Quake angles).
@@ -391,9 +416,10 @@ void holstersetupSay(const za::String& text)
     return glm::normalize(glm::quat_cast(glm::mat3{fwd, -right, up}));
 }
 
-[[nodiscard]] Params torchParams()
+[[nodiscard]] Params beltParams(int zone)
 {
-    Params p{{&vr_flashlight_forward, &vr_flashlight_out, &vr_flashlight_up}};
+    Params p  = zone == ZoneLighter ? Params{{&vr_lighter_forward, &vr_lighter_out, &vr_lighter_up}}
+                                    : Params{{&vr_flashlight_forward, &vr_flashlight_out, &vr_flashlight_up}};
     p.round   = 0.0025f; // metres
     p.snap    = 0.01f;
     p.limit   = 1.f;
@@ -461,9 +487,9 @@ void holstersetupSay(const za::String& text)
 [[nodiscard]] Params paramsFor(int zone)
 {
     const bool seated = seated::active();
-    if (zone == ZoneTorch)
+    if (isBelt(zone))
     {
-        return torchParams();
+        return beltParams(zone);
     }
     if (!isHolster(zone))
     {
@@ -562,12 +588,12 @@ void rebase(const hands::State& s)
     e.spread0  = za::max(0.5f, glm::distance(s.pos[HAND_OFF], s.pos[HAND_MAIN]));
     e.size0    = sizeOf(e.zone).value;
     e.live     = e.live && e.hands != 0; // (the dead zone again only for a new hold)
-    // The torch turns with one holding hand: from their turns now.
+    // A belt accessory turns with one holding hand: from their turns now.
     flashlight::BeltSlot slot;
-    if (e.zone == ZoneTorch && (e.hands == 1 || e.hands == 2) && flashlight::beltSlot(s, slot))
+    if (isBelt(e.zone) && (e.hands == 1 || e.hands == 2) && beltSlotOf(s, e.zone, slot))
     {
-        e.handRot0  = handTurn(s, e.hands == 1 ? 0 : 1);
-        e.torchRot0 = slot.rot;
+        e.handRot0 = handTurn(s, e.hands == 1 ? 0 : 1);
+        e.beltRot0 = slot.rot;
     }
 }
 
@@ -648,9 +674,9 @@ void editFrame(const hands::State& s)
         e.live = true;
     }
     const bool both = e.hands == 3;
-    // The torch held in one hand turns as the hand turns (past TURN_DEAD_ZONE degrees), about its middle: it starts to
-    // follow then, so that the middle stays with the hand.
-    if (e.zone == ZoneTorch && !both)
+    // A belt accessory held in one hand turns as the hand turns (past TURN_DEAD_ZONE degrees), about its middle: it
+    // starts to follow then, so that the middle stays with the hand.
+    if (isBelt(e.zone) && !both)
     {
         const glm::quat turn  = handTurn(s, e.hands == 1 ? 0 : 1) * glm::inverse(e.handRot0);
         const float     angle = glm::degrees(2.f * za::acos(za::clamp(za::fabs(turn.w), 0.f, 1.f)));
@@ -661,7 +687,8 @@ void editFrame(const hands::State& s)
         }
         if (e.turning)
         {
-            flashlight::setBeltTurn(s, glm::normalize(turn * e.torchRot0));
+            const auto setTurn = e.zone == ZoneLighter ? lighterpose::setBeltTurn : flashlight::setBeltTurn;
+            setTurn(s, glm::normalize(turn * e.beltRot0));
             e.changed = true;
         }
     }
@@ -757,11 +784,15 @@ void editFrame(const hands::State& s)
     }
 }
 
-// The torch's place, turn and grab zone as shipped.
-void resetTorch()
+// The belt accessory's place, turn and grab zone as shipped.
+void resetBelt(int zone)
 {
-    toDefaults(torchParams());
-    for (cvar_t* c : {&vr_flashlight_tilt, &vr_flashlight_yaw, &vr_flashlight_roll, &vr_flashlight_grab_range})
+    toDefaults(beltParams(zone));
+    const bool lighterSlot = zone == ZoneLighter;
+    for (cvar_t* c : {lighterSlot ? &vr_lighter_tilt : &vr_flashlight_tilt,
+                      lighterSlot ? &vr_lighter_yaw : &vr_flashlight_yaw,
+                      lighterSlot ? &vr_lighter_roll : &vr_flashlight_roll,
+                      &sizeOf(zone)})
     {
         setIfChanged(c, defaultOf(*c));
     }
@@ -776,10 +807,10 @@ void resetZone(int zone)
     }
     pushUndo();
     const bool seated = seated::active();
-    if (zone == ZoneTorch)
+    if (isBelt(zone))
     {
-        resetTorch();
-        holstersetupSay("Flashlight: back to its shipped place, turn and grab zone");
+        resetBelt(zone);
+        holstersetupSay(za::String{label(zone)} + ": back to its shipped place, turn and grab zone");
     }
     else if (!isHolster(zone))
     {
@@ -818,7 +849,8 @@ void resetAll()
         }
         setIfChanged(&zones::sizeCvar(z), 1.f);
     }
-    resetTorch();
+    resetBelt(ZoneTorch);
+    resetBelt(ZoneLighter);
     holstersetupSay(seated ? "every holster and pouch back to its shipped place (seated)"
                            : "every holster and pouch back to its shipped place");
 }
@@ -997,10 +1029,10 @@ void drawZones(const hands::State& s)
         box(b, fill, edge, held || hovered ? 0.2f : 0.12f);
         // Its name over it (the back holsters' too: seen in a mirror), and its size when not 1.
         za::String  text{label(z)};
-        const float size = z == ZoneTorch ? sizeOf(z).value : zones::size(z);
+        const float size = isBelt(z) ? sizeOf(z).value : zones::size(z);
         if (za::fabs(size - 1.f) > 0.01f)
         {
-            text += va(z == ZoneTorch ? " grab %.2fx" : " %.2fx", static_cast<double>(size));
+            text += va(isBelt(z) ? " grab %.2fx" : " %.2fx", static_cast<double>(size));
         }
         text3d::queueOverlay(text, b.centre + b.axis[2] * (b.half.z + 1.2f), angles, 0.05f);
         if (cloned)
@@ -1069,7 +1101,7 @@ void drawPanel(const hands::State& s)
     text += "\ngrip a box: drag it";
     text += "\nboth grips on it: resize it";
     text += "\n(or hold it and push the stick)";
-    text += "\nflashlight: turn your hand to turn it,";
+    text += "\nflashlight or lighter: turn your hand,";
     text += "\nresizing sizes its grab zone";
     text += "\nbutton: touch it, pull the trigger";
     text += "\nB/Y: undo     menu button: done";
@@ -1173,8 +1205,16 @@ void holstersetupReport_f()
                    static_cast<double>(glm::dot(d, fwd)),
                    static_cast<double>(glm::dot(d, right)),
                    static_cast<double>(glm::dot(d, up)),
-                   static_cast<double>(z == ZoneTorch ? sizeOf(z).value : zones::size(z)));
+                   static_cast<double>(isBelt(z) ? sizeOf(z).value : zones::size(z)));
     }
+    Con_Printf("setup lighter settings %.4f %.4f %.4f turn %.1f %.1f %.1f grab %.2f\n",
+               vr_lighter_forward.value,
+               vr_lighter_out.value,
+               vr_lighter_up.value,
+               vr_lighter_tilt.value,
+               vr_lighter_yaw.value,
+               vr_lighter_roll.value,
+               vr_lighter_grab_range.value);
     // The torch's settings (round 26): its place (metres), turn (degrees) and grab zone.
     Con_Printf("setup torch settings %.4f %.4f %.4f turn %.1f %.1f %.1f grab %.2f\n",
                vr_flashlight_forward.value,
