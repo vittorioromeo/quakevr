@@ -59,6 +59,9 @@ struct BareFloorSweep
 // under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
 [[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
 
+// Whether a cut at p can reach that turf without crossing a floor or static brush.
+[[nodiscard]] bool cutReachesTurf(const glm::vec3& p, float floorZ);
+
 // Whether the grass chunk under `p` is grown now (vr_grass_cut_test: streamed away and back).
 [[nodiscard]] bool chunkLive(const glm::vec3& p);
 // geomodphys (vr_carvedecor.hpp): the blades rMin..rMax from `p` of the kept chunks a carved box meets: `all` grown,
