@@ -549,7 +549,8 @@ void frame(bool on)
         {
             a.grabPulse = za::max(0.f, a.grabPulse - t);
         }
-        const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) && !flashlight::holds(h) && !lighter::held(h);
+        const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) &&
+                               !flashlight::holds(h) && !lighter::held(h);
         const bool wantReach = (a.grabPulse > 0.f || searching) && !gs().grabHeld[h];
         const bool wantHold  = gs().grabHeld[h] && gs().grabHoldPose;
         step(a.grabReach, wantReach, grabUp, grabDown, t);

@@ -1561,11 +1561,11 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
         {
             if (!(h.flags & VrDrawnHand::lighterBit) || !(h.flags & VrDrawnHand::weaponBit))
                 continue;
-            const glm::vec3 at = origin + h.weaponOrigin;
-            const glm::quat rot = glm::quat_cast(held::axesFromAngles(&h.weaponAngles.x,false));
-            lighterpose::drawOther(at,rot,za::min(8,static_cast<int>(h.weaponFrame)),d.lighter);
+            const glm::vec3 at  = origin + h.weaponOrigin;
+            const glm::quat rot = glm::quat_cast(held::axesFromAngles(&h.weaponAngles.x, false));
+            lighterpose::drawOther(at, rot, za::min(8, static_cast<int>(h.weaponFrame)), d.lighter);
             if (h.weaponSkin && h.weaponFrame >= 5)
-                lighterfx::remote(e,at + rot * glm::vec3{0.f,-0.15f,1.18f},rot * glm::vec3{0.f,0.f,1.f});
+                lighterfx::remote(e, at + rot * glm::vec3{0.f, -0.15f, 1.18f}, rot * glm::vec3{0.f, 0.f, 1.f});
             break;
         }
     }

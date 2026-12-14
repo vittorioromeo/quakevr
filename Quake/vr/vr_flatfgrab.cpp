@@ -154,7 +154,8 @@ struct GrabState
 [[nodiscard]] bool canTake(int h)
 {
     const Phase p = gs().grab[h].phase;
-    return held::handEmpty(h) && !flashlight::holds(h) && !lighter::held(h) && (p == Phase::Idle || p == Phase::Back) && !flying(h);
+    return held::handEmpty(h) && !flashlight::holds(h) && !lighter::held(h) && (p == Phase::Idle || p == Phase::Back) &&
+           !flying(h);
 }
 
 // Whether `h` is on, or going to, a held gun's two-handed grip (the grip itself, the ironsight's or the stance's).

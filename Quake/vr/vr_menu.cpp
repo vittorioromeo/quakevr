@@ -3078,8 +3078,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         weaponOffsetsStale = false;
         done[page]         = false;
     }
-    if ((page == pageIndex(pageLighter) && lighterManual >= 0 &&
-          (vr_lighter_fingers.value >= 0.5f ? 1 : 0) != lighterManual) ||
+    if ((page == pageIndex(pageLighter) && lighterManual >= 0 && (vr_lighter_fingers.value >= 0.5f ? 1 : 0) != lighterManual) ||
         (page == pageIndex(pageFlashlightLowGrip) && flashlightPageManual[0] >= 0 &&
          (vr_flashlight_low_fingers.value >= 0.5f ? 1 : 0) != flashlightPageManual[0]) ||
         (page == pageIndex(pageFlashlightOverheadGrip) && flashlightPageManual[1] >= 0 &&

@@ -759,8 +759,8 @@ bool grip(int hand, bool pressed)
     // An empty hand at the handle of the chainsaw in the other.
     const int           sawHand = 1 - hand;
     const hands::State& s       = hands::current();
-    if (!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) || lighter::held(hand) ||
-        held::heldEntity(hand) != 0 || cl.stats[STAT_HEALTH] <= 0)
+    if (!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) ||
+        lighter::held(hand) || held::heldEntity(hand) != 0 || cl.stats[STAT_HEALTH] <= 0)
     {
         return false;
     }

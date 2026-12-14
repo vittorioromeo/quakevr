@@ -2485,7 +2485,7 @@ extern "C" void VR_DrawSceneTranslucent()
     }
     {
         QVR_GPU_PROFILE("vr scene effects");
-        text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
+        text3d::drawTranslucent(); // the floating texts, the wrist log (vr_text3d.cpp)
         lighterfx::drawTranslucent();
         flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
         ambshafts::drawTranslucent();   // light shafts, glows, dust motes and the sun volume (vr_amb_shafts.cpp)

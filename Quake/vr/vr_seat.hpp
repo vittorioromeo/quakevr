@@ -122,7 +122,7 @@ enum class Part
     NailSlide,   // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
     DrawBlend,   // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
     // split19: the rest of the hands' and their weapons' drawn state.
-    Lighter, // pocket lighter controls and lid animation
+    Lighter,     // pocket lighter controls and lid animation
     HandPose,    // vr_handpose.cpp: the hands' memories, walls and strikes, the frames' clock
     GunFx,       // vr_gunfx.cpp: the hands' shots due and barrels' heat
     WeaponFx,    // vr_weaponfx.cpp: the hands' kicks, streams and flashes

@@ -493,8 +493,8 @@
 {
     return {
         row(opt::vr_flashlight),
-        cycle("Belt Lighter",vr_lighter,{{0.f,"Off"},{1.f,"On"}}),
-        open("Lighter Settings",pageIndex(pageLighter)),
+        cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}}),
+        open("Lighter Settings", pageIndex(pageLighter)),
         row(opt::vr_flashlight_side).vrOnly(),
         keyRow("Flashlight Key", vr_flat_key_flashlight)
             .flatOnly()
