@@ -403,3 +403,8 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 - Test 248, grounded aim. Investigate run-to-run variation across the 125-case sequence. AD crossbow missed timing on both sides of raghand. Launcher accuracy also missed intermittently in the sequence. Each passed its isolated five cases (vr_agrunt_test_from 50, 70 or 105 and scratch1 5). Check carry-over between cases before changing aim or thresholds.
 
 - Flatwall section b. Aimed shotgun at a wall peaked at 0.1125 degrees off the crosshair in 170 readings, above the 0.1-degree limit. Identical on fcd7b270eb and clnote14. Check the tilted pose and measurement precision.
+
+## 15. Quest PCVR enemy follow-up (14 December)
+
+- Record hand anchors, grip slip and balance during the slight-motion hold in raggrab_test.py still. At seed 7 the knight slipped before its shove on both builds. With held fire disabled the grunt and enforcer shove correctly. With shots enabled the enforcer can fall after firing now that it no longer intercepts its own projectile. Compare the same motion with and without hit reactions before adjusting balance.
+- Alongside test 248 above, repeat vr_agrunt_test 264 with the moving crossbow knight. The nine-case batch missed this target on both 637f5cd043 and pcgrab14. Check variability before changing the test or behavior.
