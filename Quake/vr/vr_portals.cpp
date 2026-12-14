@@ -46,6 +46,7 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
+#include "vr_playerhit.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
 #include "vr_protocol.hpp"
@@ -1969,7 +1970,95 @@ za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::shotLine(const glm::vec
     edict_t* const player = progs::localPlayer();
     if (!player)
     {
-        return za::nullOpt;
+        if (!cl.worldmodel || cls.demoplayback)
+        {
+            return za::nullOpt;
+        }
+        const trace_t tr       = world(start, end, true);
+        float         bestFrac = tr.fraction;
+        glm::vec3     bestEnd  = endPos(tr);
+        if ((type & MOVE_NOMONSTERS) == 0 && cl_entities)
+        {
+            const glm::vec3 dir    = end - start;
+            const auto      boxHit = [&](const glm::vec3& lo, const glm::vec3& hi, float& hitT) -> bool
+            {
+                float tMin = 0.f, tMax = bestFrac;
+                for (int axis = 0; axis < 3; axis++)
+                {
+                    if (za::fabs(dir[axis]) < 1e-6f)
+                    {
+                        if (start[axis] < lo[axis] || start[axis] > hi[axis])
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        const float inv = 1.f / dir[axis];
+                        float       t0  = (lo[axis] - start[axis]) * inv;
+                        float       t1  = (hi[axis] - start[axis]) * inv;
+                        if (t0 > t1)
+                        {
+                            const float tmp = t0;
+                            t0              = t1;
+                            t1              = tmp;
+                        }
+                        tMin = za::max(tMin, t0);
+                        tMax = za::min(tMax, t1);
+                        if (tMin > tMax)
+                        {
+                            return false;
+                        }
+                    }
+                }
+                hitT = tMin;
+                return tMin >= 0.f && tMin < bestFrac;
+            };
+            const int limit = za::min(cl.num_entities, MAX_EDICTS);
+            for (int e = 1; e < limit; e++)
+            {
+                if (e == cl.viewentity)
+                {
+                    continue;
+                }
+                const entity_t& ent = cl_entities[e];
+                if (ent.msgtime != cl.mtime[0])
+                {
+                    continue;
+                }
+                if (e <= cl.maxclients)
+                {
+                    playerhit::Shape shape;
+                    if (playerhit::clientShape(e, shape))
+                    {
+                        float     t = bestFrac;
+                        glm::vec3 pt, nrm;
+                        int       zone = 0;
+                        if (playerhit::segment(shape, start, end, 0.f, bestFrac, t, pt, nrm, zone) && t < bestFrac)
+                        {
+                            bestFrac = t;
+                            bestEnd  = pt;
+                        }
+                        continue;
+                    }
+                }
+                if (!ent.model || ent.model->type != mod_alias)
+                {
+                    continue;
+                }
+                const float     sc = ENTSCALE_DECODE(ent.scale);
+                const glm::vec3 org{ent.origin[0], ent.origin[1], ent.origin[2]};
+                const glm::vec3 lo   = org + glm::vec3{ent.model->mins[0], ent.model->mins[1], ent.model->mins[2]} * sc;
+                const glm::vec3 hi   = org + glm::vec3{ent.model->maxs[0], ent.model->maxs[1], ent.model->maxs[2]} * sc;
+                float           hitT = bestFrac;
+                if (boxHit(lo, hi, hitT))
+                {
+                    bestFrac = hitT;
+                    bestEnd  = start + dir * hitT;
+                }
+            }
+        }
+        return za::makeOptional(ShotStop{bestEnd, bestEnd, 0});
     }
     progs::ServerVm serverVm;
     vec3_t          a{start.x, start.y, start.z}, b{end.x, end.y, end.z};
