@@ -23,13 +23,10 @@
 #include "vr_burnfx.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 
-struct qmodel_s;
+#include "vr_vegetation_query.hpp"
+
 namespace qvr::ambmoss
 {
-// Server only: check local placement around a fuse, independent of streamed client effects.
-[[nodiscard]] bool serverContact(qmodel_s* world, const glm::vec3& at, const glm::vec3& source, float reach);
-
-
 void init();      // its commands (once at client init)
 void shutdown();  // its buffers freed (video shutdown)
 void draw();      // the opaque scene pass (VR_DrawSceneOpaque, after the grass)

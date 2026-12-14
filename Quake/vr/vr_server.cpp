@@ -29,7 +29,7 @@
 #include "vr_flatpress.hpp"
 #include "vr_cvars.hpp"
 #include "vr_explosiondebris.hpp"
-#include "vr_burnfx.hpp"
+#include "vr_burn_server.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_drill.hpp"
@@ -45,7 +45,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_clientprefs.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_server.hpp"
 #include "vr_motion.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -79,7 +79,7 @@
 #include "vr_shock.hpp"
 #include "vr_units.hpp"
 #include "vr_units_bot.hpp"
-#include "vr_view.hpp"
+#include "vr_held_place.hpp"
 #include "vr_portals.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tips.hpp"
@@ -115,6 +115,10 @@ extern "C" cvar_t sv_perf_off; // world.c (questopt5: the speed-ups off by bit, 
 using namespace qvr;
 using namespace qvr::progs;
 using namespace qvr::protocol;
+
+qvr::ServerCtx::ServerCtx() : world{sv.worldmodel}, time{sv.qcvm.time}
+{
+}
 
 namespace
 {
@@ -601,7 +605,7 @@ ScopedRoom scopedRoom{};
 
 // A whole temp entity QuakeC wrote at `at`: an explosion's (TE_EXPLOSION, TE_EXPLOSION2, TE_TAREXPLOSION) launches its
 // chunks at the frame's end (vr_explosiondebris.cpp), where the client draws it.
-void noteExplosion(int at)
+void noteExplosion(const qvr::ServerCtx& ctx, int at)
 {
     const byte type = sv.datagram.data[at + 1];
     if (type != TE_EXPLOSION && type != TE_EXPLOSION2 && type != TE_TAREXPLOSION)
@@ -644,7 +648,7 @@ void noteExplosion(int at)
         }
     }
     if (type != TE_TAREXPLOSION)
-        qvr::burnfx::serverSource(org, qvr::burnfx::Source::Blast);
+        qvr::burnfx::serverSource(ctx, org, qvr::burnfx::Source::Blast);
     qvr::explosiondebris::noteBroadcast(org);
 }
 
@@ -1188,7 +1192,7 @@ extern "C" void VR_BroadcastClear()
         SZ_Write(&sv.datagram, b.queued + from, len);
         if (tempEntityLength(at) == len)
         {
-            noteExplosion(at);
+            noteExplosion(qvr::ServerCtx{}, at);
         }
         broadcastMark(sv.datagram.cursize);
         from = b.queuedEnds[i];
@@ -1496,8 +1500,8 @@ extern "C" void VR_BroadcastWritten(sizebuf_t* dest)
         const int len = tempEntityLength(b.msgAt);
         if (len > 0 && b.qcEnd - b.msgAt == len)
         {
-            noteExplosion(b.msgAt); // (an explosion's chunks: vr_explosiondebris.cpp)
-            broadcastMark(b.qcEnd); // a whole temp entity: the next message begins here
+            noteExplosion(qvr::ServerCtx{}, b.msgAt); // (an explosion's chunks: vr_explosiondebris.cpp)
+            broadcastMark(b.qcEnd);                   // a whole temp entity: the next message begins here
         }
         else if ((len > 0 && b.qcEnd - b.msgAt > len) || (len == 0 && b.qcEnd - b.msgAt >= 2))
         {

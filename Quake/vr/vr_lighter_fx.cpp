@@ -25,7 +25,7 @@
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_geom_closest.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_voicenotes.hpp"
@@ -291,7 +291,7 @@ bool update(const SeatCtx& ctx, int hand, const glm::vec3& wick, const glm::vec3
     f.covered       = full ? f.covered + dt : za::max(0.f, f.covered - 3.f * dt);
     // Briefly passing through upside-down during a wrist flick is not an inversion.
     f.inverted = up.z < -0.62f ? f.inverted + dt : 0.f;
-    if (f.covered >= 1.f || f.inverted >= 0.22f || worldtrace::isLiquid(worldtrace::liquidContents(wick, true)) ||
+    if (f.covered >= 1.f || f.inverted >= 0.22f || worldtrace::isLiquid(worldtrace::clientLiquidContents(wick)) ||
         blownOut(f, wick + axis * (0.5f * size), dt, breath))
     {
         clear(ctx);

@@ -33,9 +33,8 @@
 #include "console.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "../vr/vr_view.hpp"
-
 #ifdef QVR_TESTS
+	#include "../vr/vr_view_probes.hpp"
 
 namespace
 {
@@ -589,7 +588,7 @@ void caseFrame ()
 
 void lookFrame ()
 {
-	const qvr::VrGunLook l = qvr::view::ownGunLook (1);
+	const qvr::VrGunLook l = qvr::viewprobes::ownGunLook (1);
 	const bool ok = (l.flags & noMag) == mt.lookFlags && l.clip == mt.lookClip;
 	if (!ok && ++mt.frames < lookFrames)
 		return;

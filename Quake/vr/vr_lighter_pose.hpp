@@ -1,13 +1,17 @@
 // Both the local and remote models use the same origin and axes. +Z points up, +X out through the logo.
 #pragma once
 
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
+
+#include "vr_lighter_shape.hpp"
 #include "vr_flashlight.hpp"
 
 namespace qvr::lighterpose
 {
 inline constexpr const char* modelName = "progs/vr_lighter.mdl";
 [[nodiscard]] bool           pose(const hands::State& s, glm::vec3& origin, glm::quat& rot);
-inline constexpr glm::vec3   wickOffset{0.f, -0.15f, 1.18f};
 
 [[nodiscard]] glm::vec3 atClip(const hands::State& s, int hand);
 // The flat pose pass precedes s.valid and hand rendering.

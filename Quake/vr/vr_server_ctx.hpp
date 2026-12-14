@@ -1,0 +1,35 @@
+// Borrowed for the duration of one server dispatch. No implicit current player:
+// player-specific work receives its client or edict separately.
+#pragma once
+
+#ifdef QVR_CLIENT_TU
+    #error "Server-only header included by client code"
+#endif
+
+struct qmodel_s;
+struct sizebuf_s;
+extern "C" void VR_BroadcastClear();
+extern "C" void VR_BroadcastWritten(sizebuf_s*);
+namespace qc
+{
+void VR_Debris_Frame();
+}
+
+namespace qvr
+{
+class ServerCtx final
+{
+    friend void ::qc::VR_Debris_Frame();
+    friend void ::VR_BroadcastClear();
+    friend void ::VR_BroadcastWritten(sizebuf_s*);
+
+    ServerCtx();
+
+public:
+    ServerCtx(const ServerCtx&)            = delete;
+    ServerCtx& operator=(const ServerCtx&) = delete;
+
+    qmodel_s* const world;
+    const double    time;
+};
+} // namespace qvr

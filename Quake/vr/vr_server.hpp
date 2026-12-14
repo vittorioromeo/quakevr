@@ -2,6 +2,10 @@
 
 #pragma once
 
+#ifdef QVR_CLIENT_TU
+    #error "Server-only header included by client code"
+#endif
+
 namespace qvr
 {
 struct VrMove;

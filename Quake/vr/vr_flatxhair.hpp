@@ -15,6 +15,10 @@
 
 #pragma once
 
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
+
 #include <glm/vec3.hpp>
 
 namespace qvr
