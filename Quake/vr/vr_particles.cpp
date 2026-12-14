@@ -56,6 +56,7 @@
 #include "vr_text3d.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter_fx.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_lootbeams.hpp"
 #include "vr_muzzlewisps.hpp"
@@ -153,7 +154,7 @@ namespace
 
 void explosion(const glm::vec3& org)
 {
-    make(256,
+    make(240,
          [&](Particle& p, int i)
     {
         p.cell = CellCircle;
@@ -166,7 +167,7 @@ void explosion(const glm::vec3& org)
         p.org   = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
         p.vel   = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
     });
-    make(64,
+    make(48,
          [&](Particle& p, int)
     {
         p.cell = CellSpark;
@@ -178,6 +179,44 @@ void explosion(const glm::vec3& org)
         p.spinBack = rndi(0, 2);
         p.org = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
         p.vel = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
+    });
+    // Spend some of the original sparks on short incandescent streaks, then a soft rolling rim.
+    // The smoke stays low and spreads away from the sight line while the hot core fades.
+    make(24,
+         [&](Particle& p, int)
+    {
+        const auto dir   = glm::normalize(inBox(1.f) + glm::vec3{0.f, 0.f, 0.0001f});
+        p.type           = Custom;
+        p.cell           = CellSpark;
+        p.org            = org + dir * 6.f;
+        p.vel            = dir * vrand::range(rng, 185.f, 330.f);
+        p.acc            = gravity(0.35f);
+        p.drag           = 3.6f;
+        p.streak         = 0.024f;
+        p.scale          = vrand::range(rng, 0.45f, 0.95f);
+        p.additive       = true;
+        p.color          = {1.f, vrand::range(rng, 0.36f, 0.8f), 0.14f, 1.f};
+        const float life = vrand::range(rng, 0.16f, 0.38f);
+        p.fade           = -1.f / life;
+        p.die            = cl.time + life;
+    });
+    make(8,
+         [&](Particle& p, int i)
+    {
+        const float     angle = i * 2.399963f + vrand::range(rng, -0.22f, 0.22f);
+        const glm::vec3 dir{za::cos(angle), za::sin(angle), vrand::range(rng, -0.08f, 0.32f)};
+        p.type  = Custom;
+        p.cell  = CellSmoke;
+        p.org   = org + dir * 9.f;
+        p.vel   = dir * vrand::range(rng, 95.f, 155.f);
+        p.drag  = 2.9f;
+        p.scale = 6.f;
+        p.grow  = vrand::range(rng, 14.f, 22.f);
+        p.spin  = vrand::range(rng, -0.8f, 0.8f);
+        p.color = {0.59f, 0.51f, 0.43f, 0.f};
+        p.ramp  = 0.13f;
+        p.fade  = 1.15f;
+        p.die   = cl.time + vrand::range(rng, 1.3f, 2.1f);
     });
     make(48,
          [&](Particle& p, int)
@@ -2484,7 +2523,8 @@ extern "C" void VR_DrawSceneTranslucent()
     }
     {
         QVR_GPU_PROFILE("vr scene effects");
-        text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
+        text3d::drawTranslucent(); // the floating texts, the wrist log (vr_text3d.cpp)
+        lighterfx::drawTranslucent();
         flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
         ambshafts::drawTranslucent();   // light shafts, glows, dust motes and the sun volume (vr_amb_shafts.cpp)
         weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)

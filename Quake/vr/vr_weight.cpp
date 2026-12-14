@@ -49,6 +49,8 @@
 #include "vr_weight.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
@@ -421,6 +423,13 @@ namespace
             l.twoHanded           = both ? 1.f : 0.f;
             l.tune                = propTuning(slot);
         }
+        return l;
+    }
+    if (lighter::held(h))
+    {
+        l.valid = true;
+        l.model = lighterpose::modelName;
+        rodLoad(l, 0.08f, 0.02f, 0.08f, 0.015f);
         return l;
     }
     if (flashlight::holds(h))
@@ -797,8 +806,9 @@ void wrenchFrame(int h, const hands::State& s, float turnYaw, const Load& l, flo
         return; // (the same poses again)
     }
     w.clock += step;
-    const bool weapon = l.valid && !l.prop && !l.empty && modelmeta::identifyPath(l.model) != modelmeta::Id::Vrflashlight;
-    const float limit = weapon && vrActive() ? wrenchLimit(l.mass, l.twoHanded) : 0.f;
+    const bool  weapon = l.valid && !l.prop && !l.empty && !lighter::held(h) &&
+                         modelmeta::identifyPath(l.model) != modelmeta::Id::Vrflashlight;
+    const float limit  = weapon && vrActive() ? wrenchLimit(l.mass, l.twoHanded) : 0.f;
     if (limit <= 0.f)
     {
         w.count = 0;

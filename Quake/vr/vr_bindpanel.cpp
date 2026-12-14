@@ -69,6 +69,7 @@ const Action actions[] = {
     {"Punch", &vr_flat_key_punch, "", nullptr, true, ""},
     {"Front kick", &vr_flat_key_kick, "", nullptr, true, ""},
     {"Lie down", &vr_flat_key_prone, "", nullptr, true, ""},
+    {"Lighter", &vr_flat_key_lighter, "", nullptr, true, ""},
     {"Flashlight", &vr_flat_key_flashlight, "", nullptr, true, ""},
 };
 static_assert(za::getArraySize(actions) <= maxRows, "maxRows holds them");

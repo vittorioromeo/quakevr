@@ -117,10 +117,12 @@ enum class Part
     AttachKnown, // vr_attach.cpp: which weapon has which attachment, as this seat's client was told
     AttachDrawn, // vr_view.cpp: the hands' attachments as this seat drew them last (view::drawnAttachment)
     // split18: fixes from his splitscreen test.
-    Flashlight, // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
-    NailSlide,  // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
-    DrawBlend,  // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
+    LighterPose, // vr_lighter_pose.cpp: this seat's chain and its draw batch
+    Flashlight,  // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
+    NailSlide,   // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
+    DrawBlend,   // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
     // split19: the rest of the hands' and their weapons' drawn state.
+    Lighter,     // pocket lighter controls and lid animation
     HandPose,    // vr_handpose.cpp: the hands' memories, walls and strikes, the frames' clock
     GunFx,       // vr_gunfx.cpp: the hands' shots due and barrels' heat
     WeaponFx,    // vr_weaponfx.cpp: the hands' kicks, streams and flashes

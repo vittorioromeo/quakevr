@@ -42,6 +42,7 @@
 #include "vr_drawblend.hpp"
 #include "vr_emissive.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
@@ -1406,7 +1407,7 @@ void magazineHand(hands::State& s, int hand, bool carried, bool stuck = false)
     bool      on    = false;
     // (Never a flat-screen hand's: his magazines are drawn and ejected, not held: vr_flatreload.qc.)
     if (s.magBoxValid[hand] && !magSlidingOut(hand) && held::handEmpty(other) && !twohand::carrying(other) &&
-        !flashlight::holds(other) && !flatplay::active())
+        !lighter::held(other) && !flashlight::holds(other) && !flatplay::active())
     {
         // (As tracked: the drawn hand and gun are held out of each other, vr_body_collide.)
         const float d = boxDistance(s.magBox[hand],

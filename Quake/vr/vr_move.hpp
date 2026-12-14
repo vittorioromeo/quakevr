@@ -47,6 +47,8 @@ struct VrDrawnHand
     // its own (view::solveHands). Written: the place, the turn, the model and the frame (11 B); with weaponBit the
     // weapon's place and turn as the server placed it (12 B more: view::placeHeld, drawn as is; bots3).
     static constexpr za::U8 solveBit = 16;
+    // The lighter uses the existing drawn item transform, frame and skin (flame on/off).
+    static constexpr za::U8 lighterBit = 32;
     static constexpr int    fingers = 5, joints = 3;
     za::U8                  flags{0};
     glm::vec3               handOrigin{0.f};           // world

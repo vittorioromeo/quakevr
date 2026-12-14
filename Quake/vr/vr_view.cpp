@@ -73,6 +73,8 @@
 #include "vr_fireparticles.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gearlights.hpp"
@@ -297,7 +299,7 @@ namespace
         return 0.f;
     }
     // The held torch's (its grip's finger tweaks: vr_flashlight_low_bias_*, _high_bias_*).
-    if (flashlight::Fingers torch; !posed && flashlight::fingers(hand, torch))
+    if (flashlight::Fingers torch; !posed && (lighterpose::fingers(hand, torch) || flashlight::fingers(hand, torch)))
     {
         return CLAMP(-1.f, torch.bias[finger - FingerThumb], 1.f);
     }
@@ -398,10 +400,10 @@ namespace
         const HandInput& in = pressOpen > 0.f ? opened : pointShare > 0.f ? pointed : chosen;
         // Holding something (the index finger closes with the grip, the trigger or not): the other hand's weapon, a
         // prop, the torch, a body (an enemy, a limb, a tug's weapon: holdsBody).
-        const bool holdsOther = posingHotspot
-                                    ? !holder
-                                    : (twohand::drawnHelping(hand) && pressOpen < 0.5f) || held::heldEntity(hand) != 0 ||
-                                          flashlight::holds(hand) || holdsBody(hand) || roundShare > 0.f;
+        const bool holdsOther = posingHotspot ? !holder
+                                              : (twohand::drawnHelping(hand) && pressOpen < 0.5f) ||
+                                                    held::heldEntity(hand) != 0 || lighter::held(hand) ||
+                                                    flashlight::holds(hand) || holdsBody(hand) || roundShare > 0.f;
         // (Flatscreen swimming, an empty hand: open for the stroke, its fingers together and the palm cupped, the thumb
         // along the index: vr_flat_swim_cup's curl, its share of the stroke; vr_flatswim.cpp.)
         const float swimOpen = flatplay::active() && !holder && !flatGrips ? flatswim::openShare(hand) : 0.f;
@@ -976,11 +978,12 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
     {
         return true; // (the hands alone: what they hold still drawn)
     }
-    if ((hide & 2) && (among(entities().weapon) || among(entities().weaponMorph) || among(entities().hand) ||
-                       among(entities().button) || among(entities().frontButton) || among(entities().muzzleFlash) ||
-                       &ve == &entities().flashlight || &ve == &entities().sawHandle || among(entities().mag) ||
-                       among(entities().magOut) || among(entities().well) || among(entities().pumpBody) ||
-                       among(entities().pump) || among(entities().ssgFrame) || among(entities().ssgBarrels)))
+    if ((hide & 2) &&
+        (among(entities().weapon) || among(entities().weaponMorph) || among(entities().hand) ||
+         among(entities().button) || among(entities().frontButton) || among(entities().muzzleFlash) ||
+         &ve == &entities().lighter || &ve == &entities().flashlight || &ve == &entities().sawHandle ||
+         among(entities().mag) || among(entities().magOut) || among(entities().well) || among(entities().pumpBody) ||
+         among(entities().pump) || among(entities().ssgFrame) || among(entities().ssgBarrels)))
     {
         return true;
     }
@@ -5751,6 +5754,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(holsterFrontButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldFrontButton, VR_DRAW_LYING),
         QVR_DRAW_RANGE(body, VR_DRAW_BODY), QVR_DRAW_RANGE(plate, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldron, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldronArm, VR_DRAW_BODY), QVR_DRAW_RANGE(shoulder, VR_DRAW_BODY),
         QVR_DRAW_RANGE(gadget, VR_DRAW_WORN), QVR_DRAW_RANGE(gadgetStrap, VR_DRAW_WORN), QVR_DRAW_RANGE(flashlight, VR_DRAW_WORN),
+        QVR_DRAW_RANGE(lighter, VR_DRAW_WORN),
         QVR_DRAW_RANGE(fuelTank, VR_DRAW_WORN),
         QVR_DRAW_RANGE(pouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouchItem, VR_DRAW_WORN),
         QVR_DRAW_RANGE(prlPair, VR_DRAW_HELD),
@@ -7348,6 +7352,11 @@ void drawControllerPreview(const hands::State& s, int hand)
     }
 }
 
+const za::Vector<glm::vec4>& qvr::view::drawnHandSpheres(int hand)
+{
+    return scratch.collideSpheres[hand];
+}
+
 // What vr_body_collide's proxies are made from (vr_selfcollide.hpp): each hand as drawn (the jointed hand's grasp
 // spheres; the six old models' as three spheres along the hand), and the weapon in it.
 [[gnu::noinline]] static selfcollide::Drawn selfCollideDrawn(const hands::State& s)
@@ -7357,7 +7366,6 @@ void drawControllerPreview(const hands::State& s, int hand)
     selfcollide::Drawn     d;
     for (int hand = 0; hand < 2; hand++)
     {
-        spheres[hand].clear();
         const RigHand& rh = rigHands()[hand];
         if (rh.drawn)
         {
@@ -7475,6 +7483,11 @@ extern "C" void VR_SetupViewEntities()
             return;
         }
     }
+    // No stale spheres in a view with no hands, or one skipping selfCollideDrawn (posing).
+    for (auto& spheres : scratch.collideSpheres)
+    {
+        spheres.clear();
+    }
     if (!s.valid || cl.intermission || hands::demoViewOnly()) // (an id demo's view: not the player's models, C4u)
     {
         forEachEntity([](view::ViewEntity& ve) { ve.visible = false; });
@@ -7486,6 +7499,8 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
+        if (lighter::heldHand() >= 0)
+            lighter::reset();
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();
         seatView().drawnFromValid = false;
@@ -7751,6 +7766,8 @@ extern "C" void VR_SetupViewEntities()
     {
         QVR_PROFILE("view gear");
         flashlight::setupView(s, entities().flashlight);
+        lighter::update(s);
+        lighterpose::setupView(s, entities().lighter);
         chainsaw::setupView(s); // the chainsaw's starter cord (vr_chainsaw.cpp)
         drill::viewFrame();     // the drill grinding a wall: its debris (vr_drill.cpp)
         drillsound::frame();    // its motor and its grind (vr_drillsound.cpp)
@@ -8020,6 +8037,7 @@ extern "C" void VR_SetupViewEntities()
         return;
     }
     addedFrame = host_framecount;
+    lighter::flame();
     qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
     const bool sharedOnce = lastSharedFxFrame != host_framecount;
     lastSharedFxFrame     = host_framecount;

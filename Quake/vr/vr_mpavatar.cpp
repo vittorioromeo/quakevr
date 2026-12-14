@@ -79,6 +79,9 @@
 #include "cvars/vr_cvars_weapon.hpp"
 #include "vr_disarmviz.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter_pose.hpp"
+#include "vr_held.hpp"
+#include "vr_lighter_fx.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
 #include "vr_hitmodel.hpp"
@@ -175,7 +178,7 @@ struct Drawn
     // the magazines, the ammo screens; view::drawGunParts), in his hands and holsters; his torch.
     view::GunParts    gun[2];
     view::GunParts    holsterGun[VrDrawnHolsters::count];
-    view::ViewEntity  lamp;
+    view::ViewEntity  lamp, lighter;
     view::PowerupLook powerups;                    // his power-ups' look as drawn (syncfix)
     view::ViewEntity  gear[VrDrawnGear::count];    // his worn gear (syncfix: VrDrawnGear's order)
     view::ViewEntity  pouchItem[pouchitems::most]; // the rounds in his ammo pouch (syncfix2: view::posePouchItems)
@@ -1546,6 +1549,7 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
         }
     }
     drawHolsteredParts(d, a, doll ? 0 : e);
+    d.lighter.visible = false;
     if (doll)
     {
         d.lamp.visible = false; // (a dead body's torch: none; its lights are keyed by player, his living copy's)
@@ -1553,6 +1557,17 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
     else
     {
         flashlight::drawOther(e, a.lamp, origin, d.lamp);
+        for (const auto& h : a.hands)
+        {
+            if (!(h.flags & VrDrawnHand::lighterBit) || !(h.flags & VrDrawnHand::weaponBit))
+                continue;
+            const glm::vec3 at  = origin + h.weaponOrigin;
+            const glm::quat rot = glm::quat_cast(held::axesFromAngles(&h.weaponAngles.x, false));
+            lighterpose::drawOther(at, rot, za::min(8, static_cast<int>(h.weaponFrame)), d.lighter);
+            if (h.weaponSkin && h.weaponFrame >= 5)
+                lighterfx::remote(e, at + rot * glm::vec3{0.f, -0.15f, 1.18f}, rot * glm::vec3{0.f, 0.f, 1.f});
+            break;
+        }
     }
 }
 
@@ -1716,6 +1731,7 @@ void forEachDrawn(Drawn& d, F&& f)
         }
     }
     f(d.lamp);
+    f(d.lighter);
     for (view::ViewEntity& ve : d.gear)
     {
         f(ve);

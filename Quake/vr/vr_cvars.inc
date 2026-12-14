@@ -2158,6 +2158,43 @@ QVR_CVAR(vr_body_pauldron_follow, "0.35", CVAR_ARCHIVE) // how much the cap turn
 QVR_CVAR(vr_body_pauldron_forward, "0", CVAR_ARCHIVE) // metres they sit further forward,
 QVR_CVAR(vr_body_pauldron_up, "0", CVAR_ARCHIVE)      // up,
 QVR_CVAR(vr_body_pauldron_out, "0.005", CVAR_ARCHIVE)     // and out
+// Belt lighter. Side -1 follows the opposite hip from the flashlight.
+QVR_CVAR(vr_lighter, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_side, "-1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_forward, "0.025", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_out, "-0.05", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_up, "0.25", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_tilt, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_yaw, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_roll, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_armor_forward, "0.03", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_grab_range, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_cord, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_x, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_y, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_z, "0.65", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_pitch, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_yaw, "-18", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_hand_roll, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_fingers, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_overlap, "0.35", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_curl_thumb, "0.4", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_curl_index, "0.52", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_curl_middle, "0.78", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_curl_ring, "0.8", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_curl_pinky, "0.93", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_thumb_across, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_thumb, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_index, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_middle, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_ring, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_pinky, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_thumb_x, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_thumb_y, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_thumb_z, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_flick, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_flick_speed, "650", CVAR_ARCHIVE | QVR_OWN)
+
 // The flashlight (vr_flashlight.cpp): stored hanging on the belt, on the left or right hip (vr_flashlight_side) (round 21; on the chest before); trigger at it switches it (a deliberate press: an open, still hand), an empty hand's grip takes it as any holster's would (round 26, "flashgrab": at once, moving or not, or a closed hand arriving; its place, turn and grab zone set in Holster Setup); held near the other hand's gun, B/Y clips it on; held at the head, B/Y clips it on there.
 QVR_CVAR(vr_flashlight, "1", CVAR_ARCHIVE)            // 0: no flashlight; 1 Immersive (on the belt: taken, clipped on a gun or the head); 2 Always on Head (patch 1.0.1: worn at the temple on vr_flashlight_side's side, never on the belt; the trigger at it switches it; on when chosen and at a fresh start)
 QVR_CVAR(vr_flashlight_shadows, "1", CVAR_ARCHIVE)    // its spot light casts shadows (takes one of vr_shadow_dlights: one tile, not six faces)
@@ -5381,6 +5418,7 @@ QVR_CVAR(vr_flat_toolgun_panel_size, "0.75", CVAR_ARCHIVE) // flatscreen play: t
 QVR_CVAR(vr_flat_toolgun_panel_x, "0.5", CVAR_ARCHIVE)  // flatscreen play: the toolgun panel's middle across the window (0 left .. 1 right; kept on the window)
 QVR_CVAR(vr_flat_toolgun_panel_y, "0.5", CVAR_ARCHIVE)  // flatscreen play: the toolgun panel's middle down the window (0 top .. 1 bottom; kept on the window)
 QVR_CVAR(vr_flat_holsters, "1", CVAR_ARCHIVE | QVR_PREF)           // flatscreen play carries what a headset does: six holsters and two hands, the weapon keys doing nothing (3 swaps the hands), the wheel's button holding the holster menu (vr_flatholster.cpp, QC vr_flatholster.qc); 0: the number keys and the wheel cycle through every weapon collected, as before 2026-11-10
+QVR_CVAR(vr_flat_key_lighter, "l", CVAR_ARCHIVE) // take and open the lighter or put it away
 QVR_CVAR(vr_flat_key_flashlight, "f DPAD_UP", CVAR_ARCHIVE)     // the key that switches the flashlight (vr_flashlight_toggle; vr_flatplay.cpp pollKeysFlat), by its bind name; "" none (menu: Options > Controls, Quake VR (flat screen))
 QVR_CVAR(vr_flat_key_gearlights, "9", CVAR_ARCHIVE)    // the key that dims and lights the gear (vr_gear_lights_toggle: the visor, the guns' ammo screens; the wrist gadget's side button in VR), by its bind name; "" none (9: bound to nothing by default.cfg)
 QVR_CVAR(vr_flat_key_attach, "j LSHOULDER_ALT", CVAR_ARCHIVE)        // weapon attachments (QC vr_attach.qc, impulse 52): the key that puts the attachment the other hand holds (a bayonet) on the gun in one hand, or takes the gun's off into the empty other hand, by its bind name; "" none

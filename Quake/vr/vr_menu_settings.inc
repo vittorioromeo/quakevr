@@ -579,6 +579,15 @@ void resetBodyEquipment()
           &vr_body_tweak_shoulders_up,
           &vr_body_torso_back,
           &vr_body_belt_up,
+          &vr_lighter_side,
+          &vr_lighter_forward,
+          &vr_lighter_armor_forward,
+          &vr_lighter_up,
+          &vr_lighter_out,
+          &vr_lighter_tilt,
+          &vr_lighter_yaw,
+          &vr_lighter_roll,
+          &vr_lighter_grab_range,
           &vr_flashlight_forward,
           &vr_flashlight_armor_forward,
           &vr_flashlight_out,
@@ -753,6 +762,8 @@ void resetBodyEquipment()
 {
     return {
         row(opt::vr_flashlight),
+        cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}}),
+        open("Lighter Settings", pageIndex(pageLighter)),
         row(opt::vr_flashlight_side),
     };
 }
@@ -1476,6 +1487,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
             .extend(-400.f, 400.f)
             .advanced()
             .help("Moves the floor up or down: change it if you feel you are floating or sunk in the floor."),
+        cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}}),
         cycle("Chest Flashlight", vr_flashlight, {{0.f, "Off"}, {1.f, "Immersive"}, {2.f, "Always on Head"}})
             .help("Immersive: a torch on your belt (Flashlight Side): pull the trigger with an open hand at it to switch it on "
                   "or off; press the grip to take it. B or Y clips it on a gun or on your head. Always on Head: no torch on the "

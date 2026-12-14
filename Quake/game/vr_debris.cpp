@@ -9,6 +9,7 @@
 #include "vr/vr_edictindex.hpp"
 #include "vr/cvars/vr_cvars_misc_d.hpp"
 #include "vr/vr_dynamite_shape.hpp"
+#include "vr/vr_lighter.hpp"
 #include "vr_dynamite.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -263,7 +264,7 @@ static void frame ()
 			}
 			const glm::vec3 base = tip (e, 0.f);
 			if (contents == CONTENTS_LAVA || touchesFire (e, torches, fires, base, end) ||
-			    nearEmber (G->time, e, base, end) || qvr::burnfx::touches (end))
+			    nearEmber (G->time, e, base, end) || qvr::lighter::touchesFuse (base, end) || qvr::burnfx::touches (end))
 				ignite (e, e->carry_player);
 		}
 	}

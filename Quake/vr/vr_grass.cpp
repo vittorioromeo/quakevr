@@ -260,7 +260,7 @@ struct Impulse
     float     speed{380.f};
     float     ringWidth{48.f};
     float     age{0.f};
-    float     duration{1.4f}; // (seconds: the ring out, then the flattened grass springing back)
+    float     duration{1.4f}; // seconds the flattened grass takes to spring back after the ring passes
 };
 
 // A matched texture's tally for vr_grass_info (the names the scan matched, with their surface and blade counts).
@@ -2913,7 +2913,7 @@ void updateFrameUbo()
     {
         Impulse& imp = state.impulses[static_cast<za::SizeT>(i)];
         imp.age += dt;
-        if (imp.age < imp.duration)
+        if (imp.age * imp.speed < imp.maxRadius)
         {
             if (writeIdx != i)
             {
@@ -3180,8 +3180,9 @@ void updateFrameUbo()
         for (int i = 0; i < state.impulseCount; ++i)
         {
             const Impulse& imp = state.impulses[static_cast<za::SizeT>(i)];
-            const float    env = za::clamp(1.f - imp.age / imp.duration, 0.f, 1.f);
-            bendmap::splatRing(imp.pos, imp.age * imp.speed, imp.ringWidth, imp.maxRadius, imp.strength * env, imp.duration);
+            // The ring already fades by distance. Its travel is independent of recovery time, so even
+            // short-lived marks reach the grass beyond the scorched patch.
+            bendmap::splatRing(imp.pos, imp.age * imp.speed, imp.ringWidth, imp.maxRadius, imp.strength, imp.duration);
             ++n.rings;
         }
         pileSplat(); // (vr_grass_test's still pile)
@@ -3534,8 +3535,11 @@ struct BladeBend
     {
         return out;
     }
-    const glm::vec2 mid  = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
-    const float     fade = 1.f - geom::smoothstep(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid));
+    const glm::vec2 mid      = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
+    const float     vertical = 1.f - geom::smoothstep(up > 0.f ? 0.8f * reach : 1.15f * reach,
+                                                      reach * (up > 0.f ? 1.1f : 1.6f),
+                                                      za::fabs(up));
+    const float     fade = vertical * (1.f - geom::smoothstep(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid)));
     out.push             = t.push * (fade * u.params2.z);
     const float onTop    = 1.f - geom::smoothstep(height * 0.5f, height, -up);
     const float c        = t.crush * fade * onTop;
@@ -6619,8 +6623,8 @@ void probe_f()
     state.probeDraws   = 0;
 }
 
-// vr_grass_blast [radius]: a rocket's blast ring (vr_grass_interact) on the floor 96 ahead of you, to see it flatten
-// the grass (Debug menu).
+// vr_grass_blast_ring [radius]: a rocket's blast ring (vr_grass_interact) on the floor 96 ahead of you, to see it
+// flatten the grass (Debug menu).
 void blast_f()
 {
     if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
@@ -6632,7 +6636,7 @@ void blast_f()
     const float     radius = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 180.f;
     const glm::vec3 at{pe.origin[0] + za::cos(yaw) * 96.f, pe.origin[1] + za::sin(yaw) * 96.f, pe.origin[2] - 24.f};
     addImpulse(at, radius, 1.8f);
-    Con_Printf("vr_grass_blast: a ring of %.0f at (%.0f %.0f %.0f)\n", radius, at.x, at.y, at.z);
+    Con_Printf("vr_grass_blast_ring: a ring of %.0f at (%.0f %.0f %.0f)\n", radius, at.x, at.y, at.z);
 }
 
 // vr_grass_walk [speed]: an unseen walker crosses the grass 80 ahead of you, left to right (160 units at 160 u/s by
@@ -6756,13 +6760,13 @@ void init()
     Cmd_AddCommand("vr_grass_grout_mask", groutMask_f); // vr_grass_grout_mask [texture]: the grout masks as text rows
     Cmd_AddCommand("vr_grass_goto", goto_f);            // vr_grass_goto [land|water]
     Cmd_AddCommand("vr_grass_test", test_f);            // vr_grass_test [grassy map] [map without grass]
-    Cmd_AddCommand("vr_grass_scan", test_f);         // vr_grass_scan <map...>: each map's matched textures and blades
-    Cmd_AddCommand("vr_grass_blast", blast_f);       // vr_grass_blast [radius]: a blast's ring 96 ahead of you
-    Cmd_AddCommand("vr_grass_walk", walk_f);         // vr_grass_walk [speed]: a walker crossing the grass ahead of you
-    Cmd_AddCommand("vr_grass_probe", probe_f);       // vr_grass_probe [draws]: the next draws' GPU counters printed
-    Cmd_AddCommand("vr_grass_trace", trace_f);       // vr_grass_trace [speed] [offset]: a blade's bend each frame
-    Cmd_AddCommand("vr_grass_walkaway", walkaway_f); // vr_grass_walkaway [speed]: a crate's crush walked away from
-    Cmd_AddCommand("vr_grass_lift", lift_f);         // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
+    Cmd_AddCommand("vr_grass_scan", test_f);        // vr_grass_scan <map...>: each map's matched textures and blades
+    Cmd_AddCommand("vr_grass_blast_ring", blast_f); // [radius]: a blast 96 ahead (vr_grass_blast is the strength tunable)
+    Cmd_AddCommand("vr_grass_walk", walk_f);        // vr_grass_walk [speed]: a walker crossing the grass ahead of you
+    Cmd_AddCommand("vr_grass_probe", probe_f);      // vr_grass_probe [draws]: the next draws' GPU counters printed
+    Cmd_AddCommand("vr_grass_trace", trace_f);      // vr_grass_trace [speed] [offset]: a blade's bend each frame
+    Cmd_AddCommand("vr_grass_walkaway", walkaway_f);   // vr_grass_walkaway [speed]: a crate's crush walked away from
+    Cmd_AddCommand("vr_grass_lift", lift_f);           // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
     Cmd_AddCommand("vr_grass_bendwatch", bendWatch_f); // vr_grass_bendwatch [frames] [radius]: still bodies' blades
     Cmd_AddCommand("vr_grass_bend_verify", [] {         // vr_grass_bend_verify [frames]: the bands against one pass
         const int frames = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 300;
@@ -7163,7 +7167,7 @@ void addImpulse(const glm::vec3& pos, float radius, float strength)
     imp.maxRadius = za::clamp(radius * za::clamp(vr_grass_blast_radius.value, 0.1f, 6.f), 24.f, 800.f);
     imp.strength  = za::clamp(strength, 0.1f, 3.f) * za::clamp(vr_grass_blast.value, 0.f, 6.f);
     imp.speed     = za::max(imp.maxRadius * 2.6f, 220.f);
-    imp.ringWidth = za::clamp(imp.maxRadius * 0.35f, 20.f, 96.f);
+    imp.ringWidth = za::clamp(imp.maxRadius * 0.20f, 20.f, 72.f);
     imp.age       = 0.f;
     imp.duration  = za::clamp(vr_grass_blast_time.value, 0.1f, 20.f);
 }

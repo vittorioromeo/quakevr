@@ -36,8 +36,8 @@ inline constexpr Tunable vr_grass_hand_held{"vr_grass_hand_held", "1", tunableVa
 inline constexpr Tunable vr_grass_hand_push{"vr_grass_hand_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_hand_crush{"vr_grass_hand_crush", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_grass_hand_wake{"vr_grass_hand_wake", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_blast{"vr_grass_blast", "0.2", tunableValue("0.2")};
-inline constexpr Tunable vr_grass_blast_radius{"vr_grass_blast_radius", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_grass_blast{"vr_grass_blast", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_grass_blast_radius{"vr_grass_blast_radius", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_blast_time{"vr_grass_blast_time", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_grass_gust{"vr_grass_gust", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_blade_width{"vr_grass_blade_width", "4.75", tunableValue("4.75")};

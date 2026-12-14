@@ -367,6 +367,7 @@ struct Entities
     view::ViewEntity shoulder;                 // the shoulder joins (vr_shoulderjoin.cpp: view::drawBody)
     view::ViewEntity gadget;
     view::ViewEntity gadgetStrap[2]; // round the forearm under its lugs (the elbow's side, the wrist's)
+    view::ViewEntity lighter;        // vr_lighter_pose.cpp
     view::ViewEntity flashlight;     // vr_flashlight.cpp
     view::ViewEntity fuelTank[2];    // back tank and an incoming pickup (vr_adtank.cpp)
     view::ViewEntity pouch;          // the grenade pouch at the small of the back (vr_handgrenade)
@@ -472,6 +473,7 @@ decltype(auto) Entities::members(F&& f)
              shoulder,
              gadget,
              gadgetStrap,
+             lighter,
              flashlight,
              fuelTank,
              pouch,

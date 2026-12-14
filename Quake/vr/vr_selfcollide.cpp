@@ -28,6 +28,8 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_gadget.hpp"
@@ -597,7 +599,8 @@ void addCap(Caps& out, const glm::vec3& a, const glm::vec3& b, float r)
 [[nodiscard]] bool emptyHand(int hand)
 {
     const int slot = weapons::heldSlot(hand);
-    return (slot < 0 || slot == weapons::fistSlot()) && !held::heldEntity(hand) && !flashlight::holds(hand);
+    return (slot < 0 || slot == weapons::fistSlot()) && !held::heldEntity(hand) && !lighter::held(hand) &&
+           !flashlight::holds(hand);
 }
 
 // vr_view.cpp's pushOut: a free hand brushing the other hand's weapon (vr_hand_collide).
@@ -630,7 +633,7 @@ void addCap(Caps& out, const glm::vec3& a, const glm::vec3& b, float r)
             }
         }
         glm::vec3 torch, angles;
-        if (flashlight::holds(k) && flashlight::heldPlace(s, k, torch, angles))
+        if (lighterpose::heldPlace(s, k, torch, angles) || flashlight::heldPlace(s, k, torch, angles))
         {
             w *= smooth(5.f, 10.f, glm::distance(hands::palmPoint(s, j), torch));
         }

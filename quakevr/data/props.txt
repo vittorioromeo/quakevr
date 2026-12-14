@@ -837,10 +837,11 @@ prop 71
 // slot 72: progs/vr_dynamite.mdl (vr_prop_*_73)
 prop 72
 {
-    // A force grab or flat take puts the middle just below the fuse (+Z) through the fist.
+    // In the palm, fitted to the fingers. A force grab or flat take starts it fuse up (+Z).
     id "progs/vr_dynamite.mdl"
     mass "0.25"
-    grip "3"
+    grip "2"
+    overlap "0"
     handle_from "-1.5"
     handle_to "0.5"
     two_hands "0"
@@ -853,6 +854,7 @@ prop 73
     id "progs/vr_dynbundle.mdl"
     mass "1.75"
     grip "2"
+    overlap "0"
     handle_from "-1.5"
     handle_to "0.5"
 }

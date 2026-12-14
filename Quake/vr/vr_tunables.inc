@@ -3838,9 +3838,9 @@ QVR_TUNABLE(vr_grass_hand_held, "1") // what a hand holds (a weapon, a prop, a t
 QVR_TUNABLE(vr_grass_hand_push, "1") // a hand's (and what it holds) push on the blades, times a body's (weaker toward the tips: a hand near the top of the blades only brushes them)
 QVR_TUNABLE(vr_grass_hand_crush, "0.5") // 0..1: a hand (or what it holds) pressed down to the floor crushes the blades under it this much (none from halfway up the shortest blade)
 QVR_TUNABLE(vr_grass_hand_wake, "1") // s: the blades a moving hand went through take this long to stand up again (its wake)
-QVR_TUNABLE(vr_grass_blast, "0.2") // a blast's push on the grass, times its own (rockets, grenades: its strength)
-QVR_TUNABLE(vr_grass_blast_radius, "0.25") // a blast's ring of flattened grass, times its own radius
-QVR_TUNABLE(vr_grass_blast_time, "0.2") // s: the blast's ring goes out and the grass it flattened springs back in this time
+QVR_TUNABLE(vr_grass_blast, "0.4") // a blast's push on the grass, times its own (rockets, grenades: its strength)
+QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
+QVR_TUNABLE(vr_grass_blast_time, "0.2") // s: the grass springs back in this time after a blast passes
 QVR_TUNABLE(vr_grass_gust, "1") // the wind's gusts' speed, times (vr_grass_wind: their strength)
 QVR_TUNABLE(vr_grass_blade_width, "4.75") // units: a blade's width at its widest (each 0.75..1.25 times; pointed tip)
 QVR_TUNABLE(vr_grass_blade_min, "8") // units: the shortest tuft's height (vr_grass_height scales both)

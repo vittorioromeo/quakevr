@@ -43,6 +43,7 @@
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -328,7 +329,7 @@ void pullKey(int stat)
             const float pulse = secs(vr_flat_grab_reach_time);
             for (int h : {HAND_OFF, HAND_MAIN})
             {
-                if (held::handEmpty(h) && !flashlight::holds(h))
+                if (held::handEmpty(h) && !flashlight::holds(h) && !lighter::held(h))
                 {
                     gs().hand[h].grabPulse = pulse;
                 }
@@ -548,7 +549,8 @@ void frame(bool on)
         {
             a.grabPulse = za::max(0.f, a.grabPulse - t);
         }
-        const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) && !flashlight::holds(h);
+        const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) &&
+                               !flashlight::holds(h) && !lighter::held(h);
         const bool wantReach = (a.grabPulse > 0.f || searching) && !gs().grabHeld[h];
         const bool wantHold  = gs().grabHeld[h] && gs().grabHoldPose;
         step(a.grabReach, wantReach, grabUp, grabDown, t);

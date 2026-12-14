@@ -11753,3 +11753,13 @@ The range 3c7e9b8a97..b207305297 contains 359 commits and 477 changed files. Par
 The toolgun's Explosives section offers a single stick and a bundle as throwable props. Their braided fuses shorten with smoke, sparks and sound. Water pauses the burn. Shots and nearby blasts can set them off. The destruction yard stocks six of each on a bench behind spawn and adds wall torches on the shelter and brick store. Both yard scenarios point out the bench.
 
 Mock and flatscreen checks covered grabbing, throwing, burning, immersion, relighting, shots and save/load. The rebuilt yard passed 54 checks and 20,096 hole-test rays. The first bench position interfered with the dirt test, so the stock moved behind spawn.
+
+## lite14 — Belt lighter, PCVR prop feedback and vegetation
+
+The lighter defaults to the hip opposite the flashlight. Move and turn it in Holster Setup and adjust the chain, hand offsets and fingers under Flashlight > Lighter. Grip to take it, flick or pinch the lid with the free hand to toggle it, or use the holding trigger. Let go to stow. Flatscreen L takes and opens it or puts it away. Inversion, immersion, covering it and a strong breath put it out. A slight breath moves the flame. Close and reopen to relight. Only fuses, grass, hanging moss and webs accept this small flame. The held model and lit state use the existing drawn hand fields. Other players see the held item, not the belt chain.
+
+The prop solver now uses the same palm transform as the renderer and fits the thumb around palm grips. Dynamite uses palm grip with zero overlap. Config 231 repairs displaced entries. The braided fuse bends under gravity, motion and finger contact. Four outdoor yard torches sit on braced masonry mounts at the chapel and store.
+
+Grass eases into a change of direction and moss follows sweeps. The blast ring travels out independently of recovery. The strength and radius defaults are 0.4 and 1. The debug command is vr_grass_blast_ring. Ground explosions trade 32 particles for 24 hot streaks and eight soft dust puffs. ThinLTO e1m3 bend map CPU median was 0.030 ms/frame before and 0.030 to 0.032 after. Repeated waves averaged 0.087 to 0.092 ms/frame.
+
+Mock checks passed for lighter_test.sh (4), yard (54), grass (95), grass hand (14), grass burn (25), moss (40), explosion debris (13) and netmove (6). Split-screen seats held separate lighter states. Check the physical grip, mic and remote appearance on hardware.

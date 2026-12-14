@@ -82,6 +82,7 @@
 #include "vr_seated.hpp"
 #include "vr_timescale.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_arenacards.hpp"
@@ -2798,6 +2799,10 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         const auto fb = b.button == &HandInput::trigger ? flashlight::Button::Trigger
                         : b.button == &HandInput::grip  ? flashlight::Button::Grip
                                                         : flashlight::Button::Secondary;
+        if (fb != flashlight::Button::Secondary && lighter::button(h, fb == flashlight::Button::Grip, now))
+        {
+            return;
+        }
         if (flashlight::button(h, fb, now))
         {
             for (int g = 0; g < 2; g++) // (either hand: a release can pass the torch to the other one)

@@ -50,6 +50,7 @@
 #include "vr_held.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter_pose.hpp"
 #include "vr_holstersetup.hpp"
 #include "vr_bladeedit.hpp"
 #include "vr_posestudio.hpp"
@@ -1488,14 +1489,15 @@ void mockHandTo_f()
         moveHandTo(hand, target);
         return;
     }
-    if (hand >= 0 && Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "torch"))
+    const bool lighterSlot = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "lighter");
+    if (hand >= 0 && Cmd_Argc() >= 3 && (lighterSlot || !q_strcasecmp(Cmd_Argv(2), "torch")))
     {
-        // "torch [along left out]": at the belt torch's slot's middle as its settings put it (flashlight::beltSlot),
-        // plus units along its beam, its left and its switch's side (round 26, flash_grab_test.py slot).
+        // "lighter [x y z]" in lighter model axes, or "torch [along left out]": at the belt torch's slot's middle as its
+        // settings put it (flashlight::beltSlot), plus units along its beam, its left and its switch's side (round 26, flash_grab_test.py slot).
         flashlight::BeltSlot slot;
-        if (!flashlight::beltSlot(hands::current(), slot))
+        if (!(lighterSlot ? lighterpose::beltSlot : flashlight::beltSlot)(hands::current(), slot))
         {
-            Con_Printf("vr_mock_hand_to: no belt torch\n");
+            Con_Printf("vr_mock_hand_to: no belt %s\n", Cmd_Argv(2));
             return;
         }
         const glm::vec3 off{Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f,

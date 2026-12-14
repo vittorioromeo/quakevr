@@ -370,6 +370,7 @@
         tallRow(keyRow("Swap Hands", vr_flat_key_swap).flatOnly()),
         tallRow(keyRow("Shove", vr_flat_key_shove).flatOnly()),
         tallRow(keyRow("Punch", vr_flat_key_punch).flatOnly()),
+        tallRow(keyRow("Lighter", vr_flat_key_lighter).flatOnly()),
         tallRow(keyRow("Flashlight", vr_flat_key_flashlight).flatOnly()),
         tallRow(action("Reset These Keys", []() { resetKeyRows(pageTutorialKeysHands()); })
                     .flatOnly()
@@ -493,6 +494,8 @@
 {
     return {
         row(opt::vr_flashlight),
+        cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}}),
+        open("Lighter Settings", pageIndex(pageLighter)),
         row(opt::vr_flashlight_side).vrOnly(),
         keyRow("Flashlight Key", vr_flat_key_flashlight)
             .flatOnly()
