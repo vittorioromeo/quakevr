@@ -126,7 +126,8 @@ void drawLighter(const SeatCtx& ctx, int e, const VrDrawnLamp& l, const glm::vec
     const int   frame = za::min(8, l.lid & 15);
     lighterpose::drawOther(at, rot, frame, ent, l.lighterScale());
     if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
-        lighterfx::remote(ctx, e,
+        lighterfx::remote(ctx,
+                          e,
                           at + rot * lighterpose::wickOffset * l.lighterScale(),
                           rot * glm::vec3{0.f, 0.f, 1.f},
                           l.lighterScale());

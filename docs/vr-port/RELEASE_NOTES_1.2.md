@@ -8,7 +8,7 @@
 
 ## Before you update
 
-- **Update everyone together.** Beta 10 uses network version **69**. The host, dedicated server and all players need matching versions.
+- **Update everyone together.** Beta 10 uses network version **70**. The host, dedicated server and all players need matching versions.
 - **Destructible World starts on Normal.** This feature is experimental. For intact maps, select **Off** in Advanced Settings > World > Destructible World (Experimental), or choose a mode for one run in Run Setup > World > Destruction. Existing holes in a save still load.
 - **Quest standalone** players on betas 3–9 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
 - Mods that supply their own `progs.dat` remain unsupported. The built-in Arcane Dimensions (AD), Quoth and Dwell campaigns remain available.

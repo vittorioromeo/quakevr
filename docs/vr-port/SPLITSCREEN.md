@@ -230,6 +230,22 @@ as `seat::` or `qvr::seat::` at the declaration. `seat::SharedWorld<T>` restores
 not a shared map boundary. Use small independent values, a stable registration name and an entry
 `path|name reason` in `Misc/quakevr/seat_state_allowlist.txt`. That list cannot authorize a raw global.
 
+### Client, server and network code
+
+Name new sided files `vr_*_client.cpp` or `vr_*_server.cpp` so vr.cmake sets the guard and skips
+the mixed precompiled header. Game units (including generated unity sources) are server-side.
+Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
+players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
+for server world queries, with an explicit edict or slot where needed. Keep both sides of any new
+bridge covered by a listen-server and a dedicated-client test.
+
+Extend `vr_move_fields.hpp` and the raw and delta visitors together. The aggregate bindings check member
+count and the compiler checks visited addresses, including nested arrays. Field order, quantisation and
+meaning still require round trips and a compatibility decision. Run `move_fields_test.py` after generating
+the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
+VR and flat capture, hand occupancy, interpolation fields and a remote draw callback. Entity-backed
+props already have their own network identity. Keep them on that path.
+
 ### Build gate and migration
 
 `qvr_checks seat_state` runs on the engine and VR client sources. It rejects new mutable file-scope
