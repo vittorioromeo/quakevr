@@ -12,6 +12,9 @@
 
 # Session: VR
 
+[New: not yet sorted]
+VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}
+
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}
 VR: Grab the Rottweiler by its front or back legs, head or body. One hand should lift it more easily than a fiend. Let go and watch it get back up. {tags:vr,enemies,physics} {test:ragdog}
