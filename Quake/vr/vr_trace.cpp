@@ -5,6 +5,9 @@
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
+#include "vr_playerhit.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/vector_relational.hpp>
@@ -201,6 +204,42 @@ trace_t clientMove(const glm::vec3& start, const glm::vec3& mins, const glm::vec
 const za::Vector<int>& brushModelEntities()
 {
     return brushEntityList();
+}
+
+za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type)
+{
+    if (sv.active)
+        return hostedShotLine(start, end, type);
+    if (!cl.worldmodel || cls.demoplayback)
+        return za::nullOpt;
+
+    // The remote view has the BSP, moving brushes and other players' drawn shapes.
+    // Portal destinations and edict solidity are server-only. Testing every visible alias
+    // would also hit pickups, effects and the local player's held props.
+    const trace_t tr       = world(start, end, true);
+    float         fraction = tr.fraction;
+    glm::vec3     at       = endPos(tr);
+    if ((type & MOVE_NOMONSTERS) == 0 && !tr.startsolid)
+    {
+        const auto ctx = seat::currentCtx();
+        forEachVisiblePlayer(ctx,
+                             [&](const PlayerSample& player)
+        {
+            if (player.entNum == ctx.viewEntity())
+                return;
+            playerhit::Shape shape;
+            float            hit;
+            glm::vec3        point, normal;
+            int              zone;
+            if (playerhit::clientShape(player.entNum, shape) &&
+                playerhit::segment(shape, start, end, 0.f, fraction, hit, point, normal, zone) && hit < fraction)
+            {
+                fraction = hit;
+                at       = point;
+            }
+        });
+    }
+    return za::makeOptional(ShotStop{at, at, 0});
 }
 
 za::Optional<trace_t> move(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
