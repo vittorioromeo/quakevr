@@ -483,6 +483,20 @@ void place_f()
         const int num = Q_atoi(which);
         ent           = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
     }
+#ifndef QVR_NO_TESTS
+    else if (!ZA_STRNCMP(which, "model:", 6))
+    {
+        for (int i = 1; i < qcvm->num_edicts; ++i)
+        {
+            edict_t* e = EDICT_NUM(i);
+            if (!e->free && e->v.model && !ZA_STRCMP(PR_GetString(e->v.model), which + 6))
+            {
+                ent = e;
+                break;
+            }
+        }
+    }
+#endif
     else if (!ZA_STRNCMP(which, "near:", 5))
     {
         // The nearest to the first player of a classname: what a test just let go of, whatever its edict number.
@@ -536,6 +550,12 @@ void place_f()
                 ent->v.angles[i] = arg(6 + i);
             }
         }
+#ifndef QVR_NO_TESTS
+        // Optional model-space anchor to put a long prop's handle at the hand.
+        if (Cmd_Argc() >= 12)
+            geom::store(at - held::axesFromAngles(ent->v.angles, false) * glm::vec3{arg(9), arg(10), arg(11)},
+                        ent->v.origin);
+#endif
         VectorCopy(vec3_origin, ent->v.velocity);
         setFieldVec(ent, f.vr_spin, glm::vec3{0.f});
         SV_LinkEdict(ent, false);
