@@ -109,6 +109,7 @@
 #include "vr_geom.hpp"
 #include "vr_grasp.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 
 namespace qvr::mpavatar
 {
@@ -1587,7 +1588,8 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
             const int   frame = za::min(8, l.lid & 15);
             lighterpose::drawOther(at, rot, frame, d.lighter, l.lighterScale());
             if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
-                lighterfx::remote(e,
+                lighterfx::remote(seat::currentCtx(),
+                                  e,
                                   at + rot * lighterpose::wickOffset * l.lighterScale(),
                                   rot * glm::vec3{0.f, 0.f, 1.f},
                                   l.lighterScale());
@@ -3091,6 +3093,16 @@ bool drawnWeapon(int ent, int side, glm::vec3& butt, glm::vec3& muzzle, glm::vec
     const view::ViewEntity& ve = d.hand[side].visible ? d.hand[side] : d.weapon[side];
     hand                       = glm::vec3{ve.ent.origin[0], ve.ent.origin[1], ve.ent.origin[2]};
     return true;
+}
+
+const Avatar* of(const SeatCtx& view, int ent)
+{
+    if (ent <= 0 || ent > MAX_SCOREBOARD || !view.seat().parts[static_cast<int>(seat::Part::MpAvatars)])
+    {
+        return nullptr;
+    }
+    const auto& a = seat::part<Copies>(view.seat(), seat::Part::MpAvatars).avatars[ent];
+    return a.valid ? &a : nullptr;
 }
 
 const Avatar* of(int ent)

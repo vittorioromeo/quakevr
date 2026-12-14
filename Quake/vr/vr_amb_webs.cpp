@@ -59,6 +59,8 @@
 #include "vr_hotsources.hpp"
 #include "vr_burnfx.hpp"
 #include "vr_seat.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 
 #include <stddef.h>
@@ -69,7 +71,7 @@ namespace
 {
 
 constexpr float TORCH_REACH = 14.f; // units: a web this near a taken torch's flame catches (and half its own size)
-burnfx::SeatDraw seatDraws[seat::maxSeats]; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
+seat::PerSeat<burnfx::SeatDraw> seatDraws; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
@@ -306,39 +308,46 @@ struct Stats
     int     viewsLast{0}; // and the last frame
 };
 
+struct PlayerMotion
+{
+    glm::vec3 body{}, head{}, hands[2]{};
+    bool      hasHand[2]{};
+    int       frame{-10};
+    int       player{};
+};
+
+struct LocalSweeps
+{
+    PlayerMotion motion;
+    int          seen{-10};
+    glm::vec3    bladeA[2]{}, bladeB[2]{};
+    int          bladeAt[2]{-10, -10};
+};
+
 struct State
 {
-    const qmodel_t*       builtModel{nullptr};
-    int                   builtLevel{-1};
-    float                 builtKey{0.f}; // the tunables the placement read (a change rebuilds)
-    za::Vector<Web>       webs;
-    za::U64               hash{0};
-    Stats                 stats;
-    GLuint                atlas{0};
-    float                 atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
-    int                   frame{-1};
-    za::Vector<Vertex>    verts;               // this view's
-    int                   alightVerts{0};      // vertices in `verts` with fire > -999
-    float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
-    int                   viewKeyFrame{-1};
-    za::Vector<glm::vec3> lastPos; // each entity's origin the last frame it was seen
-    za::Vector<int>       lastFrame;
-    glm::vec3             hands[2]{};
-    glm::vec3             lastHands[2]{};
-    bool                  handsValid{false};
-    int                   handsAt{-10}; // the host frame they were posed in
-    bool                  lastHandsValid{false};
-    glm::vec3             lastHead{0.f};
-    glm::vec3             lastBody{0.f};
-    bool                  lastPlayer{false};
-    double                nextFlames{0.0};
-    double                builtTime{0.0}; // cl.time of the build
-    FrameLight            lights[WEB_LIGHTS]{};
-    int                   lightCount{0};
+    const qmodel_t*            builtModel{nullptr};
+    int                        builtLevel{-1};
+    float                      builtKey{0.f}; // the tunables the placement read (a change rebuilds)
+    za::Vector<Web>            webs;
+    za::U64                    hash{0};
+    Stats                      stats;
+    GLuint                     atlas{0};
+    float                      atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
+    int                        frame{-1};
+    za::Vector<Vertex>         verts;               // this view's
+    int                        alightVerts{0};      // vertices in `verts` with fire > -999
+    float                      viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                        viewKeyFrame{-1};
+    za::Vector<glm::vec3>      lastPos; // each entity's origin the last frame it was seen
+    za::Vector<int>            lastFrame;
+    seat::PerSeat<LocalSweeps> local;
+    PlayerMotion               remote[MAX_SCOREBOARD + 1]{};
+    double                     nextFlames{0.0};
+    double                     builtTime{0.0}; // cl.time of the build
+    FrameLight                 lights[WEB_LIGHTS]{};
+    int                        lightCount{0};
     // webcut: the blades' last ends, the loose pieces, the recent tears, the damage kept across rebuilds
-    glm::vec3       bladeA[2]{};
-    glm::vec3       bladeB[2]{};
-    int             bladeAt[2]{-10, -10}; // the host frame of each
     Piece           pieces[MAX_PIECES]{};
     int             pieceCount{0};
     double          piecesTime{0.0};
@@ -385,7 +394,11 @@ void clientReset()
     }
     st.lastPos.clear();
     st.lastFrame.clear();
-    st.lastPlayer = false;
+    st.local = {};
+    for (PlayerMotion& p : st.remote)
+    {
+        p = {};
+    }
     st.nextFlames = 0.0; // (gemrev 5: the last map's cl.time kept the flames off this one's webs that long)
 }
 // seat-shared: a registration, not state.
@@ -2016,11 +2029,11 @@ int bladeSweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, co
 }
 
 // Your hands' blades this frame (VR or the flat screen's melee swing: the hands as drawn, vr_grasshands.cpp's points).
-void bladesFrame()
+void bladesFrame(LocalSweeps& local)
 {
     if (vr_amb_webs_cut.value == 0.f)
     {
-        st.bladeAt[0] = st.bladeAt[1] = -10;
+        local.bladeAt[0] = local.bladeAt[1] = -10;
         return;
     }
     const double t0 = Sys_DoubleTime();
@@ -2032,7 +2045,7 @@ void bladesFrame()
         const int     n    = grass::grasshands::handPoints(h, at, rad, vel, ROOM, ha, hb, slot);
         if (n < 2)
         {
-            st.bladeAt[h] = -10;
+            local.bladeAt[h] = -10;
             continue;
         }
         float     fastest = 0.f;
@@ -2052,14 +2065,14 @@ void bladesFrame()
         st.stats.bladeLen   = glm::length(b - a);
         st.stats.bladeHeld  = grass::grasshands::bladeHeld(h, slot); // (false for slot < 0)
         // (cutburn, his words 2026-12-05: cobwebs are light, "any melee weapon" cuts them: the crowbar, a gun's barrel)
-        if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
-            glm::length(a - st.bladeA[h]) < 24.f) // (a jump: a teleport, a new pose)
+        if (local.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
+            glm::length(a - local.bladeA[h]) < 24.f) // (a jump: a teleport, a new pose)
         {
-            (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
+            (void)bladeSweep(local.bladeA[h], local.bladeB[h], a, b, fastVel);
         }
-        st.bladeA[h]  = a;
-        st.bladeB[h]  = b;
-        st.bladeAt[h] = host_framecount;
+        local.bladeA[h]  = a;
+        local.bladeB[h]  = b;
+        local.bladeAt[h] = host_framecount;
     }
     st.stats.cutMs = st.stats.cutMs * 0.95 + (Sys_DoubleTime() - t0) * 1000.0 * 0.05;
 }
@@ -2247,9 +2260,64 @@ void burnHot(const za::Span<const hot::Source> hots, const bool tick)
     }
 }
 
-// Everything that moved this frame through the webs: you (your body, your head, your hands), what you see moving
-// (monsters, other players, shots, gibs); and the flames near them.
-void tearsAndBurns(const glm::vec3& view)
+// Every seat gets one pass with its own rig. Remote players in two seats' PVS
+// share history by entity number. Never bridge a missing update or a teleport.
+void playerTears(const SeatCtx& ctx)
+{
+    LocalSweeps& local = st.local.get(ctx);
+    if (local.seen == host_framecount || vr_amb_webs_tear.value == 0.f)
+    {
+        return;
+    }
+    local.seen = host_framecount;
+    bladesFrame(local);
+    const float far = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
+    forEachVisiblePlayer(ctx,
+                         [&](const PlayerSample& p)
+    {
+        const bool self = p.entNum == ctx.viewEntity();
+        if (!self && (!p.isRemote() || glm::length(p.origin - ctx.eye()) > far))
+        {
+            return;
+        }
+        PlayerMotion& prev = self ? local.motion : st.remote[p.entNum];
+        if (prev.frame == host_framecount)
+        {
+            return;
+        }
+        if (prev.player == p.entNum && prev.frame == host_framecount - 1 && glm::length(p.origin - prev.body) < 200.f)
+        {
+            for (float dz : {-12.f, 8.f, 26.f})
+            {
+                const glm::vec3 offset{0.f, 0.f, dz};
+                sweep(Mover{prev.body + offset, p.origin + offset, 14.f}, true);
+            }
+            if (glm::length(p.head - prev.head) < 200.f)
+            {
+                sweep(Mover{prev.head, p.head, 6.f}, true);
+            }
+            for (int h = 0; h < 2; ++h)
+            {
+                if (prev.hasHand[h] && p.hasHand[h] && glm::length(p.handPos[h] - prev.hands[h]) < 100.f)
+                {
+                    sweep(Mover{prev.hands[h], p.handPos[h], HAND_RADIUS}, true);
+                }
+            }
+        }
+        prev.player = p.entNum;
+        prev.frame  = host_framecount;
+        prev.body   = p.origin;
+        prev.head   = p.head;
+        for (int h = 0; h < 2; ++h)
+        {
+            prev.hasHand[h] = p.hasHand[h];
+            prev.hands[h]   = p.handPos[h];
+        }
+    });
+}
+
+// One shared step for spring return, non-player movers and flames.
+void tearsAndBurns(const SeatCtx& ctx)
 {
     // (a push let go: the web springs back)
     const float springDt = static_cast<float>(za::clamp(cl.time - cl.oldtime, 0.0, 0.1));
@@ -2262,40 +2330,8 @@ void tearsAndBurns(const glm::vec3& view)
     }
     if (vr_amb_webs_tear.value != 0.f)
     {
-        bladesFrame();
-        // You: your head, and your body's box as three spheres
-        if (cl.viewentity > 0 && cl.viewentity < cl_max_edicts)
-        {
-            const entity_t& me = cl_entities[cl.viewentity];
-            const glm::vec3 body{me.origin[0], me.origin[1], me.origin[2]};
-            if (st.lastPlayer && glm::length(body - st.lastBody) < 200.f)
-            {
-                for (const float dz : {-12.f, 8.f, 26.f})
-                {
-                    sweep(Mover{st.lastBody + glm::vec3{0.f, 0.f, dz}, body + glm::vec3{0.f, 0.f, dz}, 14.f}, true);
-                }
-                sweep(Mover{st.lastHead, view, 6.f}, true);
-            }
-            st.lastBody   = body;
-            st.lastHead   = view;
-            st.lastPlayer = true;
-        }
-        // Your hands (VR, flat: as drawn)
-        st.handsValid = st.handsValid && st.handsAt >= host_framecount - 1;
-        if (st.handsValid && st.lastHandsValid)
-        {
-            for (int h = 0; h < 2; ++h)
-            {
-                if (glm::length(st.hands[h] - st.lastHands[h]) < 100.f)
-                {
-                    sweep(Mover{st.lastHands[h], st.hands[h], HAND_RADIUS}, true);
-                }
-            }
-        }
-        st.lastHands[0]   = st.hands[0];
-        st.lastHands[1]   = st.hands[1];
-        st.lastHandsValid = st.handsValid;
-
+        playerTears(ctx);
+        const glm::vec3& view = ctx.eye();
 
         // What you see moving
         const float far = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
@@ -2311,15 +2347,18 @@ void tearsAndBurns(const glm::vec3& view)
             {
                 continue;
             }
-            const int       num = static_cast<int>(e - cl_entities);
+            const int num = static_cast<int>(e - cl_entities);
+            if ((num >= 1 && num <= ctx.client().maxclients) || num == ctx.viewEntity())
+            {
+                continue; // players were already sampled, including avatars
+            }
             const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
             const za::SizeT k     = static_cast<za::SizeT>(num);
             const bool      known = st.lastFrame[k] == host_framecount - 1;
             const glm::vec3 from  = st.lastPos[k];
             st.lastPos[k]         = p;
             st.lastFrame[k]       = host_framecount;
-            if (num == cl.viewentity || !known || glm::length(p - from) < 0.25f || glm::length(p - from) > 300.f ||
-                glm::length(p - view) > far)
+            if (!known || glm::length(p - from) < 0.25f || glm::length(p - from) > 300.f || glm::length(p - view) > far)
             {
                 continue;
             }
@@ -2657,6 +2696,10 @@ void frame()
 {
     if (st.frame == host_framecount)
     {
+        if (seat::inPlay() > 1 && st.local.get(seat::current().index).seen != host_framecount)
+        {
+            playerTears(seat::currentCtx(portals::cameraOrigin()));
+        }
         return;
     }
     st.frame            = host_framecount;
@@ -2670,7 +2713,7 @@ void frame()
     }
     carveRefresh();
     const glm::vec3 view = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
-    tearsAndBurns(view);
+    tearsAndBurns(seat::currentCtx(view));
     piecesStep();
     st.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
@@ -3139,6 +3182,7 @@ void cellUv(const int cell, const float u, const float v, float out[2])
 
 void testFrame()
 {
+    LocalSweeps& local = st.local.get(seat::current().index);
     if (test.step == Step::Idle)
     {
         return;
@@ -3331,7 +3375,7 @@ void testFrame()
                 // (cutburn2: the teleport is no walk through the webs from this frame on, not only from Cut's first:
                 // the body's sweep from the walk's end to here went through this very web on e1m1 and e4m1, now that
                 // each web lies on its own triangle's plane)
-                st.lastPlayer = false;
+                local.motion = {};
             }
             testGo(test.web >= 0 ? Step::Cut : Step::BurnGo);
             return;
@@ -3340,10 +3384,9 @@ void testFrame()
         {
             if (test.frames < 10)
             {
-                st.lastPlayer     = false; // (the teleport is no walk through the webs: as SwingGo's)
-                st.lastHandsValid = false;
-                st.bladeAt[0]     = -10; // (nor the held gun's settling after it a swing: any weapon cuts a web)
-                st.bladeAt[1]     = -10;
+                local.motion     = {};  // (the teleport is no walk through the webs: as SwingGo's)
+                local.bladeAt[0] = -10; // (nor the held gun's settling after it a swing: any weapon cuts a web)
+                local.bladeAt[1] = -10;
                 return;
             }
             Web&          w      = st.webs[static_cast<za::SizeT>(test.web)];
@@ -3454,8 +3497,7 @@ void testFrame()
             }
             if (test.frames < 60)
             {
-                st.lastPlayer     = false; // (the teleport is no walk through the webs)
-                st.lastHandsValid = false;
+                local.motion = {}; // (the teleport is no walk through the webs)
                 if (!flatplay::active())
                 {
                     Cbuf_AddText(
@@ -3493,8 +3535,10 @@ void testFrame()
         {
             if (test.web >= 0)
             {
-                const Web&      w       = st.webs[static_cast<za::SizeT>(test.web)];
-                const glm::vec3 hand    = st.hands[1];
+                const Web& w = st.webs[static_cast<za::SizeT>(test.web)];
+                glm::vec3  posed[2]{};
+                (void)handPositions(posed);
+                const glm::vec3 hand    = posed[1];
                 bool            anyLine = false;
                 for (int i = 0; i < w.cutCount; ++i)
                 {
@@ -3510,13 +3554,13 @@ void testFrame()
                          static_cast<int>(w.cutCount),
                          w.cutCount > 0 && w.cuts[0].hole ? "a hole" : "a line",
                          weapons::heldModel(1) ? weapons::heldModel(1)->name : "nothing",
-                         st.bladeAt[1] >= host_framecount - 1 ? "seen" : "not seen",
+                         local.bladeAt[1] >= host_framecount - 1 ? "seen" : "not seen",
                          st.stats.bladeSlot,
                          st.stats.bladeHeld ? "a blade" : "no blade",
                          st.stats.bladeLen,
                          st.stats.bladeSpeed,
-                         glm::dot(st.bladeA[1] - w.p[0], w.n),
-                         glm::dot(st.bladeB[1] - w.p[0], w.n),
+                         glm::dot(local.bladeA[1] - w.p[0], w.n),
+                         glm::dot(local.bladeB[1] - w.p[0], w.n),
                          glm::dot(hand - w.p[0], w.n)));
             }
             Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
@@ -3725,7 +3769,7 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
 
 burnfx::SeatDraw seatDraw(const int seat)
 {
-    return seatDraws[za::clamp(seat, 0, seat::maxSeats - 1)];
+    return seatDraws.get(za::clamp(seat, 0, seat::maxSeats - 1));
 }
 
 int burnNear(const glm::vec3& view, const float radius)
@@ -3883,7 +3927,7 @@ int recentTears(glm::vec3* out, const int room)
     return n;
 }
 
-void handsFrame(const bool valid, const glm::vec3& off, const glm::vec3& main)
+void requestBlades()
 {
     // (before vr_grasshands.cpp's frame: the blades' points wanted with the grass and the moss off; the moss's draw
     // sets the flag for itself later in the frame)
@@ -3891,17 +3935,11 @@ void handsFrame(const bool valid, const glm::vec3& off, const glm::vec3& main)
     {
         grass::grasshands::alsoWanted(true);
     }
-    st.handsValid = valid;
-    st.handsAt    = host_framecount;
-    st.hands[0]   = off;
-    st.hands[1]   = main;
 }
 
 bool handPositions(glm::vec3 out[2])
 {
-    out[0] = st.hands[0];
-    out[1] = st.hands[1];
-    return st.handsValid && st.handsAt >= host_framecount - 1;
+    return localPlayerHands(seat::currentCtx(), out);
 }
 
 void drawVertices(const Vertex* v, const int count)
@@ -3946,10 +3984,10 @@ void drawTranslucent()
         frame();
         viewVertices();
         // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-        seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount,
-                                                            static_cast<float>(cl.time),
-                                                            static_cast<int>(st.verts.size()),
-                                                            st.alightVerts};
+        seatDraws.get(seat::current().index) = burnfx::SeatDraw{host_framecount,
+                                                                static_cast<float>(cl.time),
+                                                                static_cast<int>(st.verts.size()),
+                                                                st.alightVerts};
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");

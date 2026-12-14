@@ -53,6 +53,8 @@
 #include "vr_geom_closest.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassviews.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_grasssurf.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
@@ -86,7 +88,7 @@ constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dr
 constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
 constexpr float FLAME_TICK    = 0.1f;   // seconds between the flames' burns
 constexpr float FLAME_BODY    = 0.6f;   // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
-burnfx::SeatDraw seatDraws[seat::maxSeats]; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
+seat::PerSeat<burnfx::SeatDraw> seatDraws; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
 
@@ -274,7 +276,7 @@ struct State
     int                                                                       pieceCount{0};
     Ubo                                                                       ubo{};
     int                                                                       streamSeat{-1};
-    int                                                                       cutFrame[seat::maxSeats]{};
+    seat::PerSeat<int>                                                        cutFrame;
     int                                                                       streamFrame{-1};
     double                                                                    lastTime{0.0};
     za::U32                                                                   liveStrands{0};
@@ -1361,12 +1363,13 @@ void growAtOnce(const za::SizeT count)
     partScratch.strands.clear();
 }
 
-void stream(const glm::vec3& view, const bool all)
+void stream(const SeatCtx& ctx, const bool all)
 {
+    const auto&             view  = ctx.eye();
     const double            t0    = Sys_DoubleTime();
     const float             loadR = drawDistance() + STREAM_MARGIN;
     const float             freeR = loadR + CHUNK;
-    const grass::OtherViews others;
+    const grass::OtherViews others{ctx};
     for (za::SizeT i = state.chunks.size(); i-- > 0;)
     {
         if (chunkDistance(state.chunks[i].key, view) > freeR && !others.nearChunk(state.chunks[i].key, freeR, chunkDistance))
@@ -1735,12 +1738,14 @@ void piecesStep(const float dt)
     state.pieceCount = w;
 }
 
-void handsStep(const glm::vec3& camPos)
+void handsStep(const SeatCtx& ctx)
 {
-    const float scale = za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
-    grass::grasshands::visitPoints([&](const glm::vec3& p, float radius, const glm::vec3& velocity)
-    { addPusher(camPos, p.x, p.y, p.z, p.z, radius * scale, glm::vec2{velocity}); });
-    int& cutFrame = state.cutFrame[seat::current().index];
+    const auto& camPos = ctx.eye();
+    const float scale  = za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
+    grass::grasshands::visitPoints(ctx, [&](const glm::vec3& p, float radius, const glm::vec3& velocity) {
+        addPusher(camPos, p.x, p.y, p.z, p.z, radius * scale, glm::vec2{velocity});
+    });
+    int& cutFrame = state.cutFrame.get(ctx);
     if (vr_moss_cut.value == 0.f || cutFrame == host_framecount)
     {
         return;
@@ -1766,31 +1771,27 @@ void handsStep(const glm::vec3& camPos)
            (e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES);
 }
 
-void gatherPushers(const glm::vec3& camPos)
+void gatherPushers(const SeatCtx& ctx)
 {
     pusherCands.clear();
-    const float you = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
+    const auto& camPos = ctx.eye();
+    const float you    = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
     glm::vec3   feet{0.f};
-    const bool  hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
-    if (hasPlayer)
+    bool        hasPlayer = false;
+    forEachVisiblePlayer(ctx,
+                         [&](const PlayerSample& p)
     {
-        const entity_t& pe = cl_entities[cl.viewentity];
-        feet               = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
-        addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you, glm::vec2{cl.velocity[0], cl.velocity[1]});
-    }
-    handsStep(camPos);
-    const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
-    for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
-    {
-        const entity_t& e = cl_entities[p];
-        if (p == cl.viewentity || e.msgtime != cl.mtime[0] || (!e.model && !mpavatar::of(p)))
+        if (p.entNum == ctx.viewEntity())
         {
-            continue;
+            feet      = p.feet;
+            hasPlayer = true;
+            addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you, glm::vec2{p.velocity});
+            return;
         }
-        const glm::vec2 velocity{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
-                                 (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
-        addPusher(camPos, e.origin[0], e.origin[1], e.origin[2] - 24.f, e.origin[2] + 32.f, you, velocity);
-    }
+        addPusher(camPos, p.origin.x, p.origin.y, p.feet.z, p.origin.z + 32.f, you, glm::vec2{p.velocity});
+    });
+    handsStep(ctx);
+    const float msgDt = za::max(static_cast<float>(ctx.client().mtime[0] - ctx.client().mtime[1]), 0.01f);
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
@@ -1843,7 +1844,7 @@ void gatherPushers(const glm::vec3& camPos)
     state.stats.pushers = static_cast<za::U32>(n);
 }
 
-void update(const bool first)
+void update(const SeatCtx& ctx, const bool first)
 {
     const double t0  = Sys_DoubleTime();
     const double now = cl.time > 0.0 ? cl.time : realtime;
@@ -1856,7 +1857,7 @@ void update(const bool first)
     {
         state.lastTime = now;
     }
-    const glm::vec3 camPos  = portals::cameraOrigin();
+    const glm::vec3 camPos  = ctx.eye();
     const float     maxDist = drawDistance();
 
     if (first && vr_moss_burn.value != 0.f)
@@ -1869,7 +1870,7 @@ void update(const bool first)
         state.nextFlame = tick ? cl.time + FLAME_TICK : state.nextFlame;
         (void)burnHot(hot::sources(), tick);
     }
-    gatherPushers(camPos);
+    gatherPushers(ctx);
     if (first)
     {
         piecesStep(dt);
@@ -2668,7 +2669,7 @@ void testPlaced()
         {
             cl_visedicts[cl_numvisedicts] = e;
             cl_numvisedicts += e ? 1 : 0;
-            gatherPushers(eye);
+            gatherPushers(seat::currentCtx(eye));
             cl_numvisedicts -= e ? 1 : 0;
             return static_cast<int>(pusherCands.size());
         };
@@ -3090,7 +3091,7 @@ bool pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec
 
 burnfx::SeatDraw seatDraw(const int seat)
 {
-    burnfx::SeatDraw d = seatDraws[za::clamp(seat, 0, seat::maxSeats - 1)];
+    burnfx::SeatDraw d = seatDraws.get(za::clamp(seat, 0, seat::maxSeats - 1));
     d.alight           = fireInfo().alight;
     return d;
 }
@@ -3299,23 +3300,24 @@ void draw()
         indexWorld(cl.worldmodel); // (a setting changed: grown again, the burns kept)
     }
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const SeatCtx   ctx   = seat::currentCtx(portals::cameraOrigin());
     const bool      first = state.streamFrame != host_framecount;
-    if (first || state.streamSeat != seat::current().index)
+    if (first || state.streamSeat != ctx.index())
     {
         state.streamFrame = host_framecount;
-        state.streamSeat  = seat::current().index;
+        state.streamSeat  = ctx.index();
         if (first)
         {
             aimFrame();
             carveRefresh();
         }
         {
-            QVR_TRACY_SCOPE(tracyStream, "moss stream");      // (profiling builds, perf2)
-            stream(portals::cameraOrigin(), state.streamAll); // (a gate's view drawn first: its camera's, seatviews)
+            QVR_TRACY_SCOPE(tracyStream, "moss stream"); // (profiling builds, perf2)
+            stream(ctx, state.streamAll);                // (a gate's view drawn first: its camera's, seatviews)
         }
         state.streamAll = false;
         QVR_TRACY_SCOPE(tracyUpdate, "moss update");
-        update(first);
+        update(ctx, first);
     }
     if (state.liveStrands == 0 && state.pieceCount == 0)
     {
@@ -3414,7 +3416,7 @@ void draw()
     state.stats.drawnChunks  = chunks;
     state.stats.drawnStrands = strands;
     // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-    seatDraws[seat::current().index] = burnfx::SeatDraw{host_framecount, static_cast<float>(cl.time), static_cast<int>(strands), 0};
+    seatDraws.get(ctx) = burnfx::SeatDraw{host_framecount, static_cast<float>(cl.time), static_cast<int>(strands), 0};
     state.stats.drawMs = (Sys_DoubleTime() - t1) * 1000.0;
     benchFrame((Sys_DoubleTime() - t0) * 1000.0 - state.stallMs);
     state.stallMs = 0.0;

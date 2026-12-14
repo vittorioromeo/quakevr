@@ -42,6 +42,7 @@
 #include "vr_main.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_server.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -96,7 +97,7 @@ void home()
     t.loose     = false;
     t.open = t.fire = t.strike = t.armed = false;
     t.lid                                = 0;
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 void flip()
 {
@@ -178,7 +179,7 @@ int frame()
 void reset()
 {
     state() = State{};
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 bool busy(int h)
 {
@@ -209,7 +210,7 @@ void flatStow()
     t.trip.returning = false;
     t.trip.last      = vr_gametime;
     t.open = t.strike = t.fire = false;
-    lighterfx::clear();
+    lighterfx::clear(seat::currentCtx());
 }
 void flatStowThen(int impulse)
 {
@@ -317,7 +318,7 @@ bool button(int h, bool grip, bool pressed)
             if (t.flight.recall >= 0)
             {
                 t.open = t.fire = t.strike = false;
-                lighterfx::clear();
+                lighterfx::clear(seat::currentCtx());
             }
             t.hand  = -1;
             t.loose = true;
@@ -422,7 +423,7 @@ void flame()
     if (t.fire)
     {
         const auto wick = t.at + t.rot * lighterpose::wickOffset * scale();
-        t.fire          = lighterfx::update(t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
+        t.fire = lighterfx::update(seat::currentCtx(), t.hand, wick, t.rot * glm::vec3{0.f, 0.f, 1.f}, scale());
         if (t.fire && t.strike)
         {
             vec3_t pos{wick.x, wick.y, wick.z};
@@ -431,7 +432,7 @@ void flame()
         t.strike = false;
     }
     if (!t.fire)
-        lighterfx::clear();
+        lighterfx::clear(seat::currentCtx());
 }
 void writeMove(VrMove& m)
 {

@@ -7,6 +7,8 @@
 #include "vr_box3d.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
 #include "vr_slide.hpp"
@@ -394,22 +396,22 @@ void watchCmd_f()
     }
     if (watch.ent == 0) // (none named: the nearest other player)
     {
-        float best = 1e30f;
-        for (int p = 1; p <= cl.maxclients; ++p)
+        float         best = 1e30f;
+        const SeatCtx ctx  = seat::currentCtx();
+        forEachVisiblePlayer(ctx,
+                             [&](const PlayerSample& p)
         {
-            if (!otherPlayer(p))
+            if (p.entNum == ctx.viewEntity() || !p.entity.model)
             {
-                continue;
+                return;
             }
-            const glm::vec3 d{cl_entities[p].origin[0] - r_refdef.vieworg[0],
-                              cl_entities[p].origin[1] - r_refdef.vieworg[1],
-                              cl_entities[p].origin[2] - r_refdef.vieworg[2]};
+            const glm::vec3 d = p.origin - ctx.eye();
             if (glm::dot(d, d) < best)
             {
                 best      = glm::dot(d, d);
-                watch.ent = p;
+                watch.ent = p.entNum;
             }
-        }
+        });
     }
     if (!otherPlayer(watch.ent))
     {
