@@ -233,7 +233,8 @@ struct CarveCost
 };
 constexpr za::SizeT   costKept = 256;
 za::Vector<CarveCost> costLog; // seat-shared: a debug readout (the first costKept carves' rows since `cost clear`)
-bool                  costFull = false; // seat-shared: true once costLog reached costKept
+bool                  costEnabled = false; // seat-shared: opt in with cost on (legacy benchmarks use cost clear)
+bool                  costFull    = false; // seat-shared: true once costLog reached costKept
 bool floodsOff = false; // seat-shared: a debug switch (`vr_geomod_water off|on`: no floods, a cost run's control)
 
 // A carve's frames that have ended since the last call folded into its row (late: over one and a half display periods,
@@ -2271,6 +2272,10 @@ bool isFloodModel(const qmodel_t* m)
 
 void costAdd(const CostStep step, const double ms)
 {
+    if (!costEnabled)
+    {
+        return;
+    }
     if (step == CostStep::Gather)
     {
         if (costLog.size() >= costKept)
@@ -2555,13 +2560,24 @@ void at()
         state.cells.find(keyOf(c.x, c.y, c.z)) != state.cells.end() ? 1 : 0);
 }
 
-// `vr_geomod_water cost [clear]`: a row a carve (ms), then the most over them.
+// `vr_geomod_water cost [on|off|clear]`: a row a carve (ms), then the most over them.
 void cost()
 {
-    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "clear"))
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "off"))
     {
+        costEnabled = false;
+        return;
+    }
+    if (Cmd_Argc() > 2 && (!q_strcasecmp(Cmd_Argv(2), "clear") || !q_strcasecmp(Cmd_Argv(2), "on")))
+    {
+        costEnabled = true;
         costLog.clear();
         costFull = false;
+        return;
+    }
+    if (!costEnabled && costLog.empty())
+    {
+        Con_Printf("Use vr_geomod_water cost on before carving to record flood costs.\n");
         return;
     }
     double worstMain = 0.0, worstFrame = 0.0, worstJob = 0.0, worstMesh = 0.0;

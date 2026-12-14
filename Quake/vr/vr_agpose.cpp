@@ -3875,9 +3875,11 @@ ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s)
 
 namespace
 {
-bool      swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
-SwingFit  swingFitAsked;       // seat-shared: the Rig Studio's one window asks, the server's pose answers
-SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
+#ifndef QVR_NO_TESTS
+bool swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
+#endif
+SwingFit  swingFitAsked;  // seat-shared: the Rig Studio's one window asks, the server's pose answers
+SwingCost swingCostMeter; // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
 
 // `v` turned about the unit axis `n` by `angle` (radians).
 [[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& n, float angle)
@@ -3925,11 +3927,12 @@ SwingCost swingCostMeter;      // seat-shared: the server's pose (vr_swingpath_c
 }
 } // namespace
 
+#ifndef QVR_NO_TESTS
 bool swingOld()
 {
     return swingOldWay;
 }
-
+#endif
 SwingFit& swingFit()
 {
     return swingFitAsked;
@@ -3940,11 +3943,12 @@ SwingCost& swingCost()
     return swingCostMeter;
 }
 
+#ifndef QVR_NO_TESTS
 void setSwingOld(bool old)
 {
     swingOldWay = old;
 }
-
+#endif
 SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share)
 {
     const float     u  = za::clamp(share, 0.f, 1.f);

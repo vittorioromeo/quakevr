@@ -5,5 +5,6 @@
 namespace qc::projectile
 {
 inline constexpr float nailScale = 1.35f;
+inline constexpr float pelletScale = 1.3f * nailScale;
 inline constexpr float rifleSpeed = 720.0f; // Enforcer lasers and plasma rifles formerly at 600
 } // namespace qc::projectile

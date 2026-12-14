@@ -8041,11 +8041,37 @@ constexpr float restClear  = 0.4f;   // units what the hand holds is kept off a 
     // And the hand itself: its mesh as last drawn (a closed fist's fingers hang 4 units under its controller's point,
     // its wrist end is where the forearm meets the lip), from where its controller was drawn then; every third vertex.
     if (za::Vector<glm::vec4>& surface = restScratch().surface;
-        r.prevOk && qvr::view::drawnHandSurface(hand, surface, nullptr))
+        r.prevOk && qvr::view::drawnHandSurface(hand, surface, nullptr, 3))
     {
-        for (za::SizeT i = 0; i < surface.size(); i += 3)
+        // A ledge's top starts at its lip, not necessarily at the controller.
+        // In each height band keep the point furthest over the lip. Also keep
+        // the lowest point on either side of the palm for sloping tops.
+        const glm::vec2 along{-in.y, in.x};
+        glm::vec3       support[18];
+        float           score[18];
+        unsigned        used = 0;
+        const auto      keep = [&](int i, const glm::vec3& q, float value)
         {
-            lift = za::max(lift, restLiftOf(p + (glm::vec3{surface[i]} - r.prevAt), top, restClear));
+            if (!(used & (1u << i)) || value > score[i])
+            {
+                used |= 1u << i;
+                score[i]   = value;
+                support[i] = q;
+            }
+        };
+        for (const glm::vec4& v : surface)
+        {
+            const glm::vec3 d    = glm::vec3{v} - r.prevAt;
+            const int       band = static_cast<int>(za::clamp(2.f * d.z + 12.f, 0.f, 15.f));
+            keep(band, p + d, glm::dot(d, in));
+            keep(glm::dot(glm::vec2{d}, along) < 0.f ? 16 : 17, p + d, -d.z);
+        }
+        for (int i = 0; i < 18; ++i)
+        {
+            if (used & (1u << i))
+            {
+                lift = za::max(lift, restLiftOf(support[i], top, restClear));
+            }
         }
         surface.clear();
     }
@@ -8059,7 +8085,9 @@ constexpr float restClear  = 0.4f;   // units what the hand holds is kept off a 
     for (const glm::vec3& o : pts)
     {
         const glm::vec3 q = lifted + o;
-        if (const trace_t at = worldtrace::world(q, q + glm::vec3{0.f, 0.f, 0.01f}); !at.startsolid && !at.allsolid)
+        // A world trace ignores brushes containing its start. Test the same map
+        // solid (including carves) directly. The back-out sweep still meets movers.
+        if (worldtrace::clientContents(q) != CONTENTS_SOLID)
         {
             continue;
         }
@@ -8089,8 +8117,12 @@ float restStep(Pin& pin, int hand, int bits, glm::vec3& pos, const glm::vec3& ro
         r.prevOk = r.drawnFrame == host_framecount - 1;
         r.prevAt = r.drawnAt;
     }
+#ifndef QVR_NO_TESTS
     // (vr_climb_debug_drawn 3: the log with the hands as they were drawn before, at their controllers: its "before")
     if (flatplay::active() || vr_climb_debug_drawn.value >= 3.f)
+#else
+    if (flatplay::active())
+#endif
     {
         r = Pin::Rest{};
         return 0.f;

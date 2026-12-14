@@ -89,9 +89,9 @@ struct Stats
 };
 [[nodiscard]] Stats stats();
 
-// (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [clear]`): each timed step's ms added to
-// the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool: Job,
-// MeshBuild (a job run by the main thread -- a loaded game's, one no worker took -- still counts as the pool's).
+// (floodtime) What the floods cost, a carve at a time (`vr_geomod_water cost [on|off|clear]`): each timed step's ms
+// added to the carve under way (Gather begins one). Main thread: Gather, Apply, Models, MeshTake, MeshSwap; the pool:
+// Job, MeshBuild (a job run by the main thread -- a loaded game's, one no worker took -- still counts as the pool's).
 enum class CostStep : za::U8
 {
     Gather,    // the lists taken for the job

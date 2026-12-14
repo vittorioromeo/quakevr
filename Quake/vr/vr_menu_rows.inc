@@ -14315,6 +14315,7 @@ QVR_CYCLE(vr_climb_debug,
           {1.f, "Holds"},
           {2.f, "Every Frame"},
           {3.f, "And Shoulders"})
+#ifndef QVR_NO_TESTS
 QVR_CYCLE(vr_climb_debug_drawn,
           "Climbing Hands in the Level",
           "After each climb or mantle, a console line a hand: how deep its drawn fist, the weapon in it and its forearm went into the level, "
@@ -14325,6 +14326,14 @@ QVR_CYCLE(vr_climb_debug_drawn,
           {2.f, "Every Frame"},
           {3.f, "Each Climb, Hands as Before"},
           {4.f, "Every Frame, Hands as Before"})
+#else
+QVR_CYCLE(vr_climb_debug_drawn,
+          "Climbing Hands in the Level",
+          "Log hand, weapon and forearm penetration during climbing and mantling.",
+          {0.f, "Off"},
+          {1.f, "Each Climb"},
+          {2.f, "Every Frame"})
+#endif
 QVR_CYCLE(vr_debug_hands,
           "Hands",
           "Each hand's state: the grip, its weapon, what it carries, the force grab, the flashlight, the hotspot, and "

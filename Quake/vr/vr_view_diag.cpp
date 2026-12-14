@@ -1549,7 +1549,7 @@ bool drawnGrip(int hand, DrawnGrip& out)
     return true;
 }
 
-bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts)
+bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts, za::SizeT stride)
 {
     out.clear();
     if (parts)
@@ -1565,7 +1565,7 @@ bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>
     {
         // The mesh's vertices as drawn (as the index fingertip: view::drawnIndexTip).
         za::Vector<glm::vec3>& posed = scratch.surfaceVerts;
-        handrig::vertices(rh.posed, posed);
+        handrig::vertices(rh.posed, posed, parts ? 1 : stride);
         for (const glm::vec3& p : posed)
         {
             out.pushBack(glm::vec4{glm::vec3{rh.rigToWorld * glm::vec4{drawnInRig(rh, p), 1.f}}, 0.f});

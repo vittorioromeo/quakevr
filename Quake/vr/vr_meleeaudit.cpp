@@ -664,6 +664,7 @@ void init()
     // time, frame, the wrist, grip and elbow in the world, the wrist's turn past its most). Up to 8 windows; alone:
     // none. Misc/quakevr/meleeaudit/wriststrip.py makes the old-against-new strip (ROUND28 "swings5").
     Cmd_AddCommand("vr_swingdrawn_cam", handCam_f);
+#ifndef QVR_NO_TESTS
     // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
     // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all of meleesmooth's; 32 a strike's hands
     // eased and its wrist turned back as before swings4; 64 its wrist turned back alone; 0 as shipped). Not kept: a
@@ -701,6 +702,7 @@ void init()
         c.want               = Cmd_Argc() >= 3 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 16;
         Con_Printf("vr_swingpath_cost: %d server frames, full at %d inside a swing\n", c.left, c.want);
     });
+#endif
 }
 
 bool wantsArms()

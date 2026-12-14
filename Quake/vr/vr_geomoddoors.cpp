@@ -225,6 +225,19 @@ void runOn(func_t fn, edict_t* e, float a)
 }
 
 // `e` going (broken again, faded): the hands holding it let go first (the game's VR_Carry_Forget), then it is freed.
+void forgetHandled(int num)
+{
+    for (za::SizeT i = 0; i < state.handled.size(); i++)
+    {
+        if (state.handled[i].num == num)
+        {
+            state.handled[i] = state.handled.back();
+            state.handled.popBack();
+            break; // (its number is used again)
+        }
+    }
+}
+
 void freeBit(edict_t* e)
 {
     if (carrier(e) && funcs().carryForget)
@@ -237,15 +250,7 @@ void freeBit(edict_t* e)
         pr_global_struct->self = self;
     }
     const int num = NUM_FOR_EDICT(e);
-    for (za::SizeT i = 0; i < state.handled.size(); i++)
-    {
-        if (state.handled[i].num == num)
-        {
-            state.handled[i] = state.handled.back();
-            state.handled.popBack();
-            break; // (its number is used again)
-        }
-    }
+    forgetHandled(num);
     ED_Free(e);
 }
 
@@ -599,9 +604,10 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     const bool      cosmetic = kind == BitKind::Rubble;
     const glm::mat3 axes     = held::axesFromAngles(&parent.angles[0], false);
     edict_t*        b        = ED_Alloc();
-    b->v.classname           = PR_SetEngineString(bitClass);
-    b->v.model               = PR_SetEngineString(sv.model_precache[index]);
-    b->v.modelindex          = static_cast<float>(index);
+    forgetHandled(NUM_FOR_EDICT(b)); // A script may have removed the former occupant directly.
+    b->v.classname  = PR_SetEngineString(bitClass);
+    b->v.model      = PR_SetEngineString(sv.model_precache[index]);
+    b->v.modelindex = static_cast<float>(index);
     geom::store(parent.origin + axes * (inf.centroid - parent.centroid), b->v.origin);
     geom::store(parent.angles, b->v.angles);
     geom::store(inf.lo - inf.centroid, b->v.mins);
@@ -1777,7 +1783,9 @@ QVR_DEBUG_CMD void doors_f()
         {
             Con_Printf("geomoddoors: piece %d awake: %s, %.1f kg, %.2f units/s, at %.0f %.0f %.0f, %.0f units from the player%s\n",
                        NUM_FOR_EDICT(e),
-                       bitSolid(e) ? "solid" : "light",
+                       bitSolid(e)   ? "solid"
+                       : bitLight(e) ? "light"
+                                     : "rubble",
                        static_cast<double>(bitMass(e)),
                        static_cast<double>(glm::length(geom::vec(e->v.velocity))),
                        static_cast<double>(e->v.origin[0]),

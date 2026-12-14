@@ -2772,7 +2772,7 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
     return s;
 }
 
-[[nodiscard]] bool agSwingDryAt(edict_t* g, edict_t* p, float s, agpose::SwingPose& out)
+[[nodiscard]] bool agSwingDryAt(edict_t* g, edict_t* p, float s, agpose::SwingPose& out, float end = 0.f, agpose::SwingPose* second = nullptr)
 {
     AgSwingRun&  r       = agSwingRun;
     edict_t*     pL      = AFE(g, vr_ag_prop2);
@@ -2786,29 +2786,36 @@ constexpr float agSwingReach    = 30.f; // a point this far along the weapon: it
             memcpy(r.keep[i].data(), &ents[i]->v, size);
         }
     }
-    AF(g, vr_ag_act_at)         = agTime() - s;
-    AF(g, vr_ag_act_hit)        = 2.f; // (no blow, no cut)
-    AF(g, vr_ag_act_hitl)       = 1.f;
-    AF(g, vr_agk_live)          = 0.f; // (the Rig Studio's live report: the real pose's alone)
-    const AgGripFrame savedGrip = agGripFrame;
-    r.dry                       = true;
-    r.dryAt                     = s;
-    r.got                       = false;
-    if (!agPose(g, p))
+    // Both endpoints start from exactly the same live state. Take one snapshot
+    // per pair, restoring it after each evaluation. Aim and pose keys can change
+    // between ticks even when the interval does not.
+    const auto evaluate = [&](float at, agpose::SwingPose& result)
     {
-        agCallGE(agp.fn_VR_AGP_PoseQC, g, p);
-    }
-    r.dry       = false;
-    agGripFrame = savedGrip;
-    for (int i = 0; i < 3; i++)
-    {
-        if (ents[i])
+        AF(g, vr_ag_act_at)         = agTime() - at;
+        AF(g, vr_ag_act_hit)        = 2.f; // (no blow, no cut)
+        AF(g, vr_ag_act_hitl)       = 1.f;
+        AF(g, vr_agk_live)          = 0.f; // (the Rig Studio's live report: the real pose's alone)
+        const AgGripFrame savedGrip = agGripFrame;
+        r.dry                       = true;
+        r.dryAt                     = at;
+        r.got                       = false;
+        if (!agPose(g, p))
         {
-            memcpy(&ents[i]->v, r.keep[i].data(), size);
+            agCallGE(agp.fn_VR_AGP_PoseQC, g, p);
         }
-    }
-    out = r.shot;
-    return r.got;
+        r.dry       = false;
+        agGripFrame = savedGrip;
+        for (int i = 0; i < 3; i++)
+        {
+            if (ents[i])
+            {
+                memcpy(&ents[i]->v, r.keep[i].data(), size);
+            }
+        }
+        result = r.shot;
+        return r.got;
+    };
+    return evaluate(s, out) && (!second || evaluate(end, *second));
 }
 
 bool agSwingDryTime(float& s)
@@ -3055,7 +3062,7 @@ void agSwingPrepare(edict_t* g, edict_t* p)
     {
         return;
     }
-    if (!agSwingDryAt(g, p, ta, r.a) || !agSwingDryAt(g, p, tb, r.b))
+    if (!agSwingDryAt(g, p, ta, r.a, tb, &r.b))
     {
         return;
     }
@@ -3246,8 +3253,13 @@ void PF_agpose()
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
+#ifndef QVR_NO_TESTS
     const bool   timed = agpose::swingCost().left > 0 && agpBound() && !agSwingRun.dry; // (vr_swingpath_cost)
     const double t0    = timed ? Sys_DoubleTime() : 0.;
+#else
+    constexpr bool   timed = false;
+    constexpr double t0    = 0.;
+#endif
     if (agpBound() && !agSwingRun.dry)
     {
         agSwingPrepare(g, p); // (a swing between two keys: their poses, for the weapon's straight way: agSwingSend)

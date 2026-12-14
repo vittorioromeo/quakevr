@@ -795,18 +795,22 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         // sends apLeftFree; its two-handed one apTwo: a weapon with neither cupped.
         // riggrip: the hotspot the server picked (s.gripNth, vr_agoffgrip.hpp; one the weapon lacks here: the first).
         // The hand there is turned as that hotspot's helping hand is against the first's (the grips are the first's).
-        int       type = 0, spot = -1, spot0 = -1;
-        glm::quat turn{1.f, 0.f, 0.f, 0.f};
-        qmodel_t* gun = cl_entities[s.prop].model;
+        int        type = 0, spot = -1, spot0 = -1;
+        glm::quat  turn{1.f, 0.f, 0.f, 0.f};
+        qmodel_t*  gun      = cl_entities[s.prop].model;
+        const auto gripTurn = [&](int selected, int base)
+        {
+            const auto turnOf = [&](int i)
+            { return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, weapons::hotspot(slot, i).angles}).rot; };
+            return turnOf(selected) * glm::inverse(turnOf(base));
+        };
         if (s.gripNth >= 2 && view::secondGripAt(gun, s.gripNth, secondPoint, type, &spot))
         {
             glm::vec3 first;
             int       type0 = 0;
             if (view::secondGripAt(gun, 1, first, type0, &spot0) && spot0 >= 0 && spot >= 0)
             {
-                const auto turnOf = [&](int i)
-                { return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, weapons::hotspot(slot, i).angles}).rot; };
-                turn = turnOf(spot) * glm::inverse(turnOf(spot0));
+                turn = gripTurn(spot, spot0);
             }
         }
         else
@@ -815,8 +819,10 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         }
         if (type == 1)
         {
-            t.secondAt = composeRigid(rigpose::Rigid{turn, secondPoint},
-                                      gripRigidOf(&armedRigs[w.row], slot, aggrip::Second));
+            const auto offset     = gripRigidOf(&armedRigs[w.row], slot, aggrip::Second);
+            const auto secondGrip = [&](const glm::quat& rotation, const glm::vec3& position)
+            { return composeRigid(rigpose::Rigid{rotation, position}, offset); };
+            t.secondAt = secondGrip(turn, secondPoint);
             t.second   = true;
             if (rigstudio::wantsNotes())
             {
@@ -838,9 +844,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
                     glm::quat turnN{1.f, 0.f, 0.f, 0.f};
                     if (nth >= 2 && haveFirst && firstSpot >= 0 && spotN >= 0)
                     {
-                        const auto turnOf = [&](int i)
-                        { return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, weapons::hotspot(slot, i).angles}).rot; };
-                        turnN = turnOf(spotN) * glm::inverse(turnOf(firstSpot));
+                        turnN = gripTurn(spotN, firstSpot);
                     }
                     // (the pose keys' grip offset on that hotspot, its own: the studio knows the key held)
                     glm::vec3 offPos{0.f}, offTurn{0.f};
@@ -850,8 +854,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
                     }
                     const float turnBy   = glm::length(offTurn);
                     t.trialNth[t.trials] = nth;
-                    t.trialAt[t.trials]  = composeRigid(rigpose::Rigid{turnN, at},
-                                                        gripRigidOf(&armedRigs[w.row], slot, aggrip::Second));
+                    t.trialAt[t.trials]  = secondGrip(turnN, at);
                     t.trialOff[t.trials] = rigpose::Rigid{turnBy < 1e-4f
                                                               ? glm::quat{1.f, 0.f, 0.f, 0.f}
                                                               : glm::angleAxis(glm::radians(turnBy), offTurn / turnBy),

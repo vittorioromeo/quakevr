@@ -1,6 +1,7 @@
 // vr_ad_bridge.cpp -- the game code of QuakeC's vr_ad_bridge.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "projectile_speeds.h"
 #include "decls/vr_ad.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -4552,7 +4553,7 @@ float VR_AD_PelletSpeed (Ent shooter, float speed)
 	const FnFrame frame (fnum::VR_AD_PelletSpeed);
 	float ternary, t0;
 	// Scale pellets and their tracers together, including speed variation, after either firing path.
-	speed *= 1.3f * 1.35f;
+	speed *= qc::projectile::pelletScale;
 	// return speed * ((shooter.flags & FL_MONSTER) ? max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed)) : 1);
 	if ((float)((int)E (shooter)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{

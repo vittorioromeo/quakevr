@@ -169,7 +169,7 @@ void fingerSegments(const Pose& p, int finger, const float curls[jointsPerFinger
 [[nodiscard]] float jointRate(int finger, int joint);
 
 // Every vertex of the mesh (rig().vertices) where the pose puts it (the GPU's blend, on the CPU).
-void vertices(const Posed& posed, za::Vector<glm::vec3>& out);
+void vertices(const Posed& posed, za::Vector<glm::vec3>& out, za::SizeT stride = 1);
 
 // The gloves' shells a model was given as it loaded (vr_glove_thickness; vr_handrig.cpp gloveShells), its surfaces
 // after its first: the jointed hand's 2 (fingerless, full), a bare-forearmed body's 1 (the cuff); else 0.

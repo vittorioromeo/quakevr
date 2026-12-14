@@ -343,8 +343,15 @@ struct SwingPose
 // along the way is the act's own (its phases' easing, the keys' times, the wind-up's hold).
 [[nodiscard]] float swingShare(const SwingPose& a, const SwingPose& b, const SwingPose& now, float reach);
 // The old blend for a comparison (vr_swingpath_old; Debug > Tests): the keys' numbers mixed on the swing as it was.
+#ifndef QVR_NO_TESTS
 [[nodiscard]] bool swingOld();
 void               setSwingOld(bool old);
+#else
+[[nodiscard]] constexpr bool swingOld()
+{
+    return false;
+}
+#endif
 // What the straight way costs the server (vr_swingpath_cost; ROUND28 "swings3"): while `left` > 0 the server's pose
 // builtin times itself and what it spends on the two ends (PF_agpose, agSwingCostNote), a server frame at a time;
 // the frames with exactly `want` humanoids inside a swing are summed apart. Printed when `left` runs out.

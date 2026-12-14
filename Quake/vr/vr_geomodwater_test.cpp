@@ -638,6 +638,11 @@ void placePlayer(edict_t* player, const glm::dvec3& at, const glm::dvec3& lookAt
 
 QVR_DEBUG_CMD void test_f()
 {
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "diagnostics"))
+    {
+        water::setFloodDiagnostics(Cmd_Argc() >= 3 && Q_atoi(Cmd_Argv(2)) != 0);
+        return;
+    }
     if (!sv.active || Cmd_Argc() < 2)
     {
         Con_Printf("usage: vr_geomodwater_test <phase> [kind] (a local game)\n");

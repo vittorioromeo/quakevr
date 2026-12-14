@@ -1898,13 +1898,14 @@ void pose(const Pose& p, Posed& out)
     }
 }
 
-void vertices(const Posed& posed, za::Vector<glm::vec3>& out)
+void vertices(const Posed& posed, za::Vector<glm::vec3>& out, za::SizeT stride)
 {
     const Rig& r = current();
-    out.resize(r.vertices.size());
-    for (za::SizeT v = 0; v < r.vertices.size(); v++)
+    stride       = za::max(stride, za::SizeT{1});
+    out.resize(r.vertices.empty() ? 0 : 1 + (r.vertices.size() - 1) / stride);
+    for (za::SizeT v = 0; v < out.size(); v++)
     {
-        out[v] = blend(posed, r.vertices[v]);
+        out[v] = blend(posed, r.vertices[v * stride]);
     }
 }
 

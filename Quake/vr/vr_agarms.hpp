@@ -330,8 +330,15 @@ void resetModels();
 // (meleetell::drawnLag), 32 a strike's hands jump-eased and its weapon turned back at the wrist's most
 // (Targets::strike ignored: swingdrawn_test.sh's before, ROUND28 "swings4"), 64 a strike's weapon turned back at
 // the wrist's most alone (its hands not eased: the wrist strips' before, ROUND28 "swings5"). 0: as shipped.
+#ifndef QVR_NO_TESTS
 void              setOldWays(int bits);
 [[nodiscard]] int oldWays();
+#else
+[[nodiscard]] constexpr int oldWays()
+{
+    return 0;
+}
+#endif
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
 void hashMessage(const void* bytes, int n);
 
