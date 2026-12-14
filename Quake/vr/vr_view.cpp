@@ -353,8 +353,9 @@ namespace
         const int flatSlot = flatplay::active() ? weapons::heldSlot(hand) : -1;
         // (polepose, his flat note 2026-11-25: and a hand pinned on the other hand's pole weapon, held as a spear:
         // closed round its shaft, not open.)
-        const bool flatGrips = flatplay::active() && ((flatSlot >= 0 && flatSlot != weapons::fistSlot()) ||
-                                                      twohand::drawnHelping(hand) || view::onFlatPole(hand));
+        const bool flatGrips = flatplay::active() &&
+                               (lighter::held(hand) || (flatSlot >= 0 && flatSlot != weapons::fistSlot()) ||
+                                twohand::drawnHelping(hand) || view::onFlatPole(hand));
         // (An empty hand in flatscreen play closes into a fist by its share of the guard, and while it punches:
         // flatplay::fistShare.)
         // (ropes3, his flat note 2026-12-03: "the hand is open, so it's not really closed as a fist anymore") And a
@@ -7499,7 +7500,7 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
-        if (lighter::heldHand() >= 0 || lighter::loose())
+        if (lighter::heldHand() >= 0 || lighter::loose() || lighter::flatChanging())
             lighter::reset();
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();

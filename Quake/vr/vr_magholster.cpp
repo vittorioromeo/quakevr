@@ -1132,14 +1132,10 @@ void setupView(const hands::State& s)
 
 void drawOpaque()
 {
-    const float alpha = za::clamp(vr_magholster_chain_alpha.value, 0.f, 1.f);
-    if (alpha <= 0.f)
-    {
-        return;
-    }
-    const bool build    = builtFrame != host_framecount;
+    const float alpha   = za::clamp(vr_magholster_chain_alpha.value, 0.f, 1.f);
+    const bool  build   = builtFrame != host_framecount;
     builtFrame          = host_framecount;
-    const auto drawSlot = [alpha](Slot& c, bool rebuild)
+    const auto drawSlot = [](Slot& c, bool rebuild, float opacity)
     {
         for (int k = 0; k < ChainCount; k++)
         {
@@ -1173,23 +1169,24 @@ void drawOpaque()
             if (c.batch[k].count)
             {
                 QVR_GPU_PROFILE("magnetic holsters draw");
-                gfx::drawTube(c.batch[k], c.sides[k], cord.albedo(), keyLight, cord.rust(), cord.flat(), alpha);
+                gfx::drawTube(c.batch[k], c.sides[k], cord.albedo(), keyLight, cord.rust(), cord.flat(), opacity);
             }
             if (k == Tether && c.tail.count)
             {
                 QVR_GPU_PROFILE("magnetic holsters draw");
-                gfx::drawTube(c.tail, coil::Cord::lineSides, cord.albedo(), keyLight, cord.rust(), false, alpha);
+                gfx::drawTube(c.tail, coil::Cord::lineSides, cord.albedo(), keyLight, cord.rust(), false, opacity);
             }
         }
     };
-    for (Slot& c : slots)
-        drawSlot(c, build);
+    if (alpha > 0.f)
+        for (Slot& c : slots)
+            drawSlot(c, build, alpha);
     for (auto gear : {Gear::Lamp, Gear::Lighter})
     {
         auto& g = chain(gear);
         if (g.updated == host_framecount)
         {
-            drawSlot(g.slot, g.built != host_framecount);
+            drawSlot(g.slot, g.built != host_framecount, 1.f);
             g.built = host_framecount;
         }
     }

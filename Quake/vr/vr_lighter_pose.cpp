@@ -138,6 +138,15 @@ bool pose(const hands::State& s, glm::vec3& origin, glm::quat& rot)
     return true;
 }
 
+glm::vec3 atClip(const hands::State& s, int hand)
+{
+    glm::vec3 clip;
+    glm::quat turn;
+    mount(s, clip, turn);
+    return clip + turn * glm::vec3{1.1f, 0.f, 0.7f} * lighter::scale() -
+           turn * grip::handFrame(hand, hand == HAND_OFF, true).channelPoint;
+}
+
 bool heldPlace(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& angles)
 {
     glm::quat q;

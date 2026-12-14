@@ -835,7 +835,7 @@ void parseFired()
     }
 }
 
-void applyTracer(int ent, int hand, bool own, int slot, const glm::vec3& from, const glm::vec3& to)
+void applyTracer(int ent, int hand, bool own, int slot, const glm::vec3& path, const glm::vec3& from, const glm::vec3& to)
 {
     if (own)
     {
@@ -845,12 +845,12 @@ void applyTracer(int ent, int hand, bool own, int slot, const glm::vec3& from, c
     {
         return; // (splitscreen: another drawn seat's client drew this tracer this frame: the tracers are shared)
     }
-    grass::addImpulse(from, 72.f, 0.75f);
+    grass::addImpulse(path, 72.f, 0.75f);
     grass::addImpulse(to, 44.f, 0.55f);
     // (cutburn: the cobwebs the pellet's line goes through torn; the moss it passes flicked; a few grass blades nicked)
-    (void)ambwebs::shotLine(from, to);
-    (void)ambmoss::shotLine(from, to);
-    (void)grass::cut::shotLine(from, to);
+    (void)ambwebs::shotLine(path, to);
+    (void)ambmoss::shotLine(path, to);
+    (void)grass::cut::shotLine(path, to);
     // Underwater cavitation bubble trail along any submerged portion of the shot (player & enemy, tracer or not).
     (void)particles::hitscanBubbleTrail(from, to, isMultiPelletShot(ent, hand, own));
     bool tracer = tracersOn(slot) && !(hand > 1 && !vr_tracers_enemies.value);
@@ -903,8 +903,9 @@ void parseTracer(bool batch)
     const bool own  = hand <= 1 && ent == cl.viewentity;
     const int  slot = own ? weapons::heldSlot(hand) : -1;
     // A grunt's from its gun's muzzle (the game's from its middle), resolved once per batch.
-    glm::vec3 muzzle, dir;
-    float     gunLength;
+    const glm::vec3 path = from; // vegetation follows the gameplay trace, effects start at the drawn muzzle
+    glm::vec3       muzzle, dir;
+    float           gunLength;
     if (hand > 1 && ent > 0 && ent < cl.num_entities && monsterMuzzle(cl_entities[ent], muzzle, dir, gunLength))
     {
         from = muzzle;
@@ -915,7 +916,7 @@ void parseTracer(bool batch)
         for (int i = 0; i < 3; i++)
             to[i] = MSG_ReadCoord(cl.protocolflags);
         if (!msg_badread)
-            applyTracer(ent, hand, own, slot, from, to);
+            applyTracer(ent, hand, own, slot, path, from, to);
     }
 }
 

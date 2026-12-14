@@ -56,6 +56,8 @@ struct Rules
 // Whether hand `h` is free: nothing in it (no weapon, prop, torch, ledge), on no grip, in no flat move of its own (a punch,
 // a shove, a force grab, a reload trip, the quick grenade, the attach trip, the hands' swap). Outside flat play: false.
 [[nodiscard]] bool free(int h);
+// Personal gear may displace a supporting grip, but never a reach or another object.
+[[nodiscard]] bool availableForGear(int h);
 
 // Whether hand `h` holds nothing (no weapon, prop, torch, ledge): free's half about what is in it, whatever it does
 // (flathand2: the swim strokes' open hands, vr_flatswim.cpp). Also outside flat play.

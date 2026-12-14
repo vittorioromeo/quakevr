@@ -34,6 +34,8 @@
 #include "vr_api_host.h"
 #include "vr_flatplay.hpp"
 #include "vr_flathand.hpp"
+#include "vr_client.hpp"
+#include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
@@ -50,8 +52,21 @@ namespace qvr::lighter
 {
 namespace
 {
+// Both trips use the same reach. At the clip, change ownership once and
+// let the normal hand pose (including a newly selected weapon) take over.
+struct Trip
+{
+    int    hand{-1};
+    bool   stow{}, returning{};
+    float  reach{};
+    double last{};
+    int    impulse{}, wheelHand{-1}, key{};
+};
 struct State
 {
+    Trip               trip;
+    int                updated{-1};
+    double             swapGrace{-1};
     magholster::Flight flight;
     bool               loose{};
     int                hand{-1};
@@ -73,9 +88,11 @@ bool empty(int h)
 }
 void home()
 {
-    auto& t = state();
-    t.hand  = -1;
-    t.loose = false;
+    auto& t     = state();
+    t.hand      = -1;
+    t.trip      = {};
+    t.swapGrace = -1;
+    t.loose     = false;
     t.open = t.fire = t.strike = t.armed = false;
     t.lid                                = 0;
     lighterfx::clear();
@@ -162,22 +179,116 @@ void reset()
     state() = State{};
     lighterfx::clear();
 }
+bool busy(int h)
+{
+    return h >= 0 && (held(h) || state().trip.hand == h);
+}
+bool flatChanging()
+{
+    return state().trip.hand >= 0;
+}
+float flatReach(int h)
+{
+    const Trip& trip = state().trip;
+    return trip.hand == h ? geom::smooth01(trip.reach) : 0.f;
+}
+void flatStow()
+{
+    auto& t = state();
+    if (t.hand < 0)
+    {
+        if (flatChanging())
+            t.trip.returning = true;
+        return;
+    }
+    t.trip.hand      = t.hand;
+    t.trip.stow      = true;
+    t.trip.returning = false;
+    t.trip.last      = vr_gametime;
+    t.open = t.strike = t.fire = false;
+    lighterfx::clear();
+}
+void flatStowThen(int impulse)
+{
+    flatStow();
+    state().trip.impulse   = impulse;
+    state().trip.wheelHand = -1;
+}
+void flatStowThenWheel(int hand, int key)
+{
+    flatStow();
+    auto& trip     = state().trip;
+    trip.impulse   = 0;
+    trip.wheelHand = hand;
+    trip.key       = key;
+}
+void flatSwap()
+{
+    auto& t = state();
+    if (t.hand >= 0 && !t.trip.stow)
+    {
+        t.trip      = {};
+        t.hand      = 1 - t.hand;
+        t.swapGrace = vr_gametime + 0.35;
+    }
+}
 void flatKey()
 {
-    if (heldHand() >= 0)
+    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+        return;
+    if (heldHand() >= 0 || flatChanging())
+    {
+        flatStow();
+        return;
+    }
+    for (int h : {HAND_OFF, HAND_MAIN})
+        if (flathand::availableForGear(h))
+        {
+            state().trip      = {};
+            state().trip.hand = h;
+            state().trip.last = vr_gametime;
+            return;
+        }
+}
+void flatFrame()
+{
+    auto& t    = state();
+    auto& trip = t.trip;
+    if (trip.hand < 0)
+        return;
+    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || vr_gametime < trip.last)
     {
         home();
         return;
     }
-    if (!enabled() || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+    const float step = static_cast<float>((vr_gametime - trip.last) / 0.135);
+    trip.last        = vr_gametime;
+    if (trip.returning)
+    {
+        trip.reach -= step;
+        if (trip.reach <= 0.f)
+            trip = {};
         return;
-    for (int h : {HAND_OFF, HAND_MAIN})
-        if (flathand::free(h) && empty(h))
-        {
-            take(h);
-            flip();
-            return;
-        }
+    }
+    trip.reach = za::clamp(trip.reach + step, 0.f, 1.f);
+    if (trip.reach < 1.f)
+        return;
+    trip.returning = true;
+    if (trip.stow)
+    {
+        const Trip back = trip;
+        home();
+        trip = back;
+        if (trip.wheelHand >= 0)
+            client::forwardCommand(va("vr_wheel_pick %d %d", trip.wheelHand, trip.key));
+        else if (trip.impulse)
+            Cbuf_InsertText(va("impulse %d\n", trip.impulse));
+    }
+    else if (empty(trip.hand))
+    {
+        take(trip.hand);
+        flip();
+    }
 }
 void init()
 {
@@ -198,12 +309,12 @@ bool button(int h, bool grip, bool pressed)
         {
             t.flight.release(h, t.at, t.rot, hands::current().valid);
             if (t.flight.recall >= 0)
-                home();
-            else
             {
-                t.hand  = -1;
-                t.loose = true;
+                t.open = t.fire = t.strike = false;
+                lighterfx::clear();
             }
+            t.hand  = -1;
+            t.loose = true;
         }
         return true;
     }
@@ -248,6 +359,9 @@ bool button(int h, bool grip, bool pressed)
 void update(const hands::State& s)
 {
     auto& t = state();
+    if (t.updated == host_framecount)
+        return;
+    t.updated = host_framecount;
     if (t.loose)
     {
         flashlight::BeltSlot belt{};
@@ -264,7 +378,9 @@ void update(const hands::State& s)
     {
         if (t.hand < 0)
             return;
-        if (!empty(t.hand) || !lighterpose::pose(s, t.at, t.rot))
+        if (empty(t.hand))
+            t.swapGrace = -1;
+        if ((t.swapGrace < vr_gametime && !empty(t.hand)) || !lighterpose::pose(s, t.at, t.rot))
         {
             home();
             return;
@@ -272,7 +388,7 @@ void update(const hands::State& s)
     }
     const float dt = static_cast<float>(za::clamp(vr_gametime - t.last, 0., 0.1));
     t.last         = vr_gametime;
-    if (t.hand >= 0)
+    if (t.hand >= 0 && !flatplay::active())
     {
         // Tracked wrist velocity excludes artificial turn. Rearm only after the wrist settles.
         const float rate  = glm::degrees(glm::length(s.angVel[t.hand]));

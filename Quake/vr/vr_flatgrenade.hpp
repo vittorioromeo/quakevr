@@ -23,6 +23,8 @@ void apply(hands::State& s);
 // The hand holding a grenade now (the server's phase 2..4), -1 none: its fire button is the grenade's
 // (flatplay::routeFire: LMB the main hand, RMB the off hand).
 [[nodiscard]] int heldHand();
+// Carried fuse prop, identified by its replicated fuse state. Zero for any other item.
+[[nodiscard]] int fuseIn(int h);
 
 // Whether either hand holds what Grab / Pull (H) took (a prop, a ragdoll, a gib: the server's report): no shove
 // meanwhile (flatplay::blowBlocked).

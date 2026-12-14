@@ -38,6 +38,7 @@
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
+#include "render.h"
 #include "client.h"
 #include "keys.h"
 #include "vr_hands.hpp"
@@ -797,6 +798,14 @@ void apply(hands::State& s)
     }
 }
 
+int fuseIn(int h)
+{
+    if (h < 0 || h >= HAND_COUNT)
+        return 0;
+    const int n  = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+    const int id = n ? n : held::heldEntity(h);
+    return id > 0 && id < cl.num_entities && cl_entities[id].qvr_fuse ? id : 0;
+}
 int heldHand()
 {
     // (Either hand's: with one in each, slot A's hand first, then the main hand's.)

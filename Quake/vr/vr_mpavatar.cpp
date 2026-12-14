@@ -1723,6 +1723,9 @@ void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avat
         {
             at -= shift;
         }
+        // The climbing correction belongs to the avatar, never to gear resting in the world.
+        if (moved.lamp.lid & VrDrawnLamp::loose)
+            moved.lamp.lighterAt -= shift;
         setupHands(slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
         setupBody(slot, e, moved, origin + shift, doll);
