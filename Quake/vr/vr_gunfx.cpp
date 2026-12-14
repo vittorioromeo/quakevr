@@ -1877,6 +1877,13 @@ float shellTrail()
     return on(vr_gunfx) ? za::max(vr_gunfx_shell_trail.value, 0.f) : 1.f;
 }
 
+
+// Reset just the signing-on view. The shared effect pools survive a pad joining.
+static mem::Reset gunfxViewReset{"gunfx view",
+                                 mem::ResetEvent::ClientState,
+                                 mem::ResetPhase::State,
+                                 [] { fxHands() = GunFxSeat{}; }}; // seat-shared: registration
+
 void clear()
 {
     for (Shooter& s : shooters)

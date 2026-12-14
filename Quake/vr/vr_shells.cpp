@@ -1275,7 +1275,18 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the shells.
-mem::Reset shellsClientStateReset{"shells", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset shellsClientStateReset{"shells", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
+// Reset just the signing-on view. The shared effect pools survive a pad joining.
+static mem::Reset shellsViewReset{"shells view",
+                                  mem::ResetEvent::ClientState,
+                                  mem::ResetPhase::State,
+                                  []
+{
+    for (Track& t : seatTracks())
+        t = Track{};
+    lastFrame[CL_SeatIndex()] = -1;
+}}; // seat-shared: registration
+
 } // namespace
 
 void registerCommands()

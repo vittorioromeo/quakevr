@@ -253,7 +253,7 @@ void reset()
     st.stats      = Stats{};
 }
 // seat-shared: a registration, not state.
-mem::Reset burnfxClientStateReset{"burnfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset burnfxClientStateReset{"burnfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &reset};
 
 // The front's unevenness at a cell, in seconds (about -1..1 times FRONT_LOBES + FRONT_CELL): value noise 5 cells
 // wide (the lobes) plus the cell's own.

@@ -827,7 +827,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the gore's sounds.
-mem::Reset goresoundClientStateReset{"goresound", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset goresoundClientStateReset{"goresound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

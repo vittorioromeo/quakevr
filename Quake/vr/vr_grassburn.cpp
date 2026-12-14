@@ -518,7 +518,7 @@ void clientReset()
     clear();
 }
 // seat-shared: a registration, not state.
-mem::Reset burnClientStateReset{"grassburn", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset burnClientStateReset{"grassburn", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 } // namespace
 

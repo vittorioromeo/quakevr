@@ -21,7 +21,7 @@ def hand_order(i):
 
 
 def cases(rounds, seed, selected):
-    cfg = ["developer 1", "vr_debug_grasp 1", "sv_random_seed 7", "setpos -10 563 26 0 0 0", "vr_prop_two_hands_73 1",
+    cfg = ["developer 1", "vr_debug_grasp 1", "sv_random_seed 7", "setpos -10 563 26 0 0 0",
            "vr_fatigue_shake 0", "vr_fatigue_shake_angle 0", "vr_walltorch_die_time 0.1", "vr_walltorch_relight 0", "vr_burn_self 0", *waits(32)]
     for i in range(rounds * len(PROPS)):
         if selected and i not in selected:

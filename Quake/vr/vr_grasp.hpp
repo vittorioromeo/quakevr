@@ -173,6 +173,19 @@ bool gripChannelFor(const handrig::Pose& pose, float holdRadius, glm::vec3& poin
 // the fingers at their default places, moved as they are.
 void legacyGripChannel(const handrig::Pose& pose, glm::vec3& point, glm::vec3& dir, float& radius);
 
+// Reuse a placement across a batch of point probes. The shape must outlive the query.
+class DistanceQuery
+{
+    const Shape& shape;
+    glm::mat4    realToWorld;
+    glm::mat4    worldToReal;
+    float        scale;
+
+public:
+    DistanceQuery(const Shape& model, const glm::mat4& placement);
+    bool sample(const glm::vec3& p, float reach, float& distance, glm::vec3& at, glm::vec3& normal) const;
+};
+
 // The signed distance (world units) from the world point `p` to `shape`'s surface, if within `reach`: negative inside
 // (the nearest triangle faces away from it); `at` that nearest point and `normal` its triangle's outward normal
 // (world). False if nothing is within `reach`.

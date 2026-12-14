@@ -350,7 +350,7 @@ void onClientClear()
     fx.applyMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 // seat-shared: a registration, not state.
-mem::Reset clientStateReset{"savefx", mem::ResetEvent::ClientState, mem::ResetPhase::Settings, &onClientClear};
+mem::Reset clientStateReset{"savefx", mem::ResetEvent::ClientWorld, mem::ResetPhase::Settings, &onClientClear};
 
 // ---- vr_savefx_test ---------------------------------------------------------------------------------------------------
 

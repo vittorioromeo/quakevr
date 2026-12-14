@@ -61,7 +61,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 12b6393c24d02c33: 788 keys, 71 IK stretch rows
+// pose_golden 9205d804e9de840f: 802 keys, 72 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -69,7 +69,7 @@ constexpr ShippedRow shipped[] = {
     // grunt, fists, Run
     {20, {8.f, 6.13f, 12.68f, 0.f, 0.f, 0.f, 9.f, -8.6f, 11.08f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, the pickup's legs (any weapon)
-    {31, {0.f, 0.f, 6.23f, 0.f, 0.f, 0.f, -3.81f, 0.f, 0.f, 4.08f, 0.02f, -4.81f, -0.57f, -0.41f, 0.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {31, {0.f, 0.f, 6.23f, -10.7f, 0.f, 0.f, -3.81f, 0.f, 0.f, 4.08f, 0.02f, -4.81f, -0.57f, -0.41f, 0.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, fists, Dazzle Shield
     {50, {1.f, 4.95f, 0.f, 27.8f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.48f, 0.f, 0.f, 0.f}},
     // grunt, fists, Jab, wind-up
@@ -113,11 +113,11 @@ constexpr ShippedRow shipped[] = {
     // grunt, a rifle, Shove, wind-up
     {1200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a rifle, Shove, push
-    {1201, {10.f, 0.04f, 1.06f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.23f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {1201, {10.02f, 0.05f, 1.04f, 0.f, 0.f, 77.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.23f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a rifle, Shove, recover
     {1202, {3.f, 0.f, -2.f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a rifle, Bayonet Thrust, draw back
-    {1210, {-11.05f, -3.11f, -6.82f, 0.f, 8.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    {1210, {-9.43f, -3.72f, -6.93f, 0.f, 8.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
     // grunt, a rifle, Bayonet Thrust, extension
     {1211, {17.34f, -1.94f, -3.02f, -0.9f, -8.2f, -12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.f, 15.f, 4.f}},
     // grunt, a rifle, Bayonet Thrust, follow-through
@@ -325,7 +325,7 @@ constexpr ShippedRow shipped[] = {
     // grunt, a chainsaw, Shove, wind-up
     {4200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a chainsaw, Shove, push
-    {4201, {10.f, 0.f, -1.f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {4201, {7.83f, -0.24f, -0.19f, 0.f, 0.f, 55.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a chainsaw, Shove, recover
     {4202, {3.f, 0.f, -2.f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, two melee weapons, Ready
@@ -385,7 +385,7 @@ constexpr ShippedRow shipped[] = {
     // grunt, two guns, Shove, recover
     {6202, {-6.62f, 0.58f, 0.43f, -59.5f, -59.4f, -37.5f, -8.51f, 0.78f, 2.42f, 49.5f, -56.5f, 38.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
     // grunt, every weapon (the shared Pickup), Pickup
-    {7030, {-3.05f, 4.71f, 12.36f, -7.4f, 23.2f, 25.8f, 7.83f, -7.81f, -5.44f, 0.f, 0.f, -0.3f, 0.83f, -0.26f, 0.49f, -0.8f, 0.35f, -0.48f, 9.f, -46.8f, 25.8f}},
+    {7030, {-3.05f, 4.71f, 12.36f, -7.4f, 23.2f, 25.8f, 6.54f, 9.24f, 4.83f, 0.f, 0.f, -0.3f, 0.83f, -0.26f, 0.49f, -0.8f, 0.35f, -0.48f, 9.f, -46.8f, 25.8f}},
     // grunt, every weapon (the shared Pickup), ?
     {7040, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 25.02f, -13.79f, 12.79f, -163.7f, 74.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pistol, Idle / Carry
@@ -402,6 +402,8 @@ constexpr ShippedRow shipped[] = {
     {17201, {-3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.f, -16.28f, 10.39f, 88.5f, -104.7f, 52.f, 0.f, 0.f, 0.f, 0.f, 0.6f, -0.3f, -26.3f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pistol, Shove, recover
     {17202, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 11.99f, -9.73f, 12.95f, 77.f, -124.7f, 25.7f, 0.f, 0.f, 0.f, 0.48f, 0.08f, -0.21f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pistol, Bayonet Thrust, draw back
+    {17210, {-6.85f, -3.79f, -6.89f, -0.8f, 8.1f, 11.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
     // grunt, a shoulder launcher, Idle / Carry
     {18000, {2.45f, 0.f, 0.f, 0.f, 0.f, 12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.57f, -0.72f, -0.4f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
     // grunt, a shoulder launcher, Aim
@@ -410,18 +412,30 @@ constexpr ShippedRow shipped[] = {
     {18020, {4.12f, 0.98f, 0.86f, 0.f, 0.f, 12.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a shoulder launcher, Dazzle Shield
     {18050, {0.81f, -2.53f, -0.94f, 14.5f, -1.9f, -5.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.48f, 0.f, 0.f, 0.f}},
+    // grunt, a shoulder launcher, Shove, push
+    {18201, {8.72f, -1.46f, -0.44f, 7.5f, -9.2f, 69.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.23f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 1.983f, 1.f, 0.f}},
+    // grunt, a shoulder launcher, Bayonet Thrust, extension
+    {18211, {7.03f, -1.91f, -6.87f, 0.9f, -24.9f, -12.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.4f, 19.9f, 5.4f}},
+    // grunt, a shoulder launcher, Bayonet Thrust, follow-through
+    {18212, {10.86f, 0.06f, -8.27f, 2.2f, -26.f, -7.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.9f, 24.f, 5.8f}},
     // grunt, a sprayer, Idle / Carry
     {19000, {6.54f, 3.33f, 0.55f, 8.6f, -2.8f, 26.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.39f, 0.69f, -0.31f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Aim
     {19010, {-1.59f, 3.04f, -3.88f, 0.3f, -1.2f, -1.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.74f, 0.68f, -0.23f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Run
-    {19020, {1.04f, -2.43f, 1.22f, -4.4f, 0.7f, 15.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.11f, -0.09f, 0.f, 0.f, 0.f, 4.39f, -0.27f, 3.82f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {19020, {1.04f, -2.43f, 1.22f, -4.4f, 0.7f, 15.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.11f, -0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Shove, wind-up
     {19200, {-3.78f, 7.37f, 3.59f, 0.f, 0.f, 80.f, -0.96f, -5.5f, 5.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Shove, push
     {19201, {10.06f, 3.91f, 10.53f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Shove, recover
     {19202, {-1.02f, 2.01f, 2.92f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // grunt, a sprayer, Bayonet Thrust, draw back
+    {19210, {-5.58f, -0.58f, -2.19f, -2.1f, 7.9f, 29.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    // grunt, a sprayer, Bayonet Thrust, extension
+    {19211, {2.43f, -1.7f, 10.89f, 0.1f, -18.1f, -12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.7f, 23.f, 6.4f}},
+    // grunt, a sprayer, Bayonet Thrust, follow-through
+    {19212, {5.89f, 0.16f, 10.67f, 1.6f, -17.7f, -7.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.7f, 23.f, 5.5f}},
     // grunt, the laser cannon, Idle / Carry
     {20000, {8.04f, -1.17f, 0.f, 0.f, 0.f, 33.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 87.f, -73.f, -12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, the laser cannon, Aim
@@ -447,19 +461,27 @@ constexpr ShippedRow shipped[] = {
     // grunt, a pole weapon, Overhead, wind-up
     {22140, {-4.78f, 2.37f, 3.11f, -14.5f, 3.f, 0.9f, -2.5f, -2.15f, -0.49f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pole weapon, Overhead, blow
-    {22141, {11.68f, 5.43f, 3.67f, -28.3f, -6.2f, -17.f, 4.53f, -5.84f, -5.72f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.536f, 1.f, 0.f}},
+    {22141, {9.51f, -0.32f, 3.84f, -27.5f, 1.5f, -23.f, 0.85f, -1.77f, -0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 26.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.536f, 1.f, 0.f}},
     // grunt, a pole weapon, Overhead, follow-through
     {22142, {6.51f, 3.27f, 2.77f, -28.8f, -14.7f, -8.8f, 6.99f, -1.26f, -1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pole weapon, Shove, wind-up
     {22200, {3.31f, 7.95f, 7.07f, 62.7f, 18.4f, 80.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pole weapon, Shove, push
-    {22201, {16.99f, 3.14f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {22201, {16.86f, 3.16f, 8.22f, 13.1f, 11.3f, 69.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a pole weapon, Shove, recover
     {22202, {5.71f, 4.42f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, ?, Idle / Carry
     {23000, {5.95f, 1.55f, -0.81f, -14.3f, -43.4f, -9.5f, 4.16f, -2.61f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
     // grunt, ?, Ready
     {23010, {9.98f, 2.22f, 6.39f, -18.7f, 32.f, -1.6f, 3.45f, -2.35f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
+    // grunt, ?, Backhand, blow
+    {23171, {0.74f, -7.29f, -12.78f, 6.8f, 19.6f, 4.4f, 1.35f, 3.85f, -2.93f, 0.f, 0.f, 0.f, -0.16f, -1.1f, -1.05f, 0.f, 0.f, 0.f, -13.1f, 0.f, 0.f}},
+    // grunt, ?, Backhand, follow-through
+    {23172, {-4.91f, -13.7f, -24.91f, 14.8f, 18.5f, 23.6f, 0.f, -4.47f, 3.19f, 0.f, 0.f, 0.f, -0.62f, -0.77f, -0.16f, 0.f, 0.f, 0.f, -12.4f, 0.f, 0.f}},
+    // grunt, ?, Backhand, blow
+    {24171, {0.47f, -7.28f, -13.09f, 6.3f, 7.3f, 5.1f, 1.35f, 3.85f, -2.93f, 0.f, 0.f, 0.f, -0.16f, -1.1f, -1.05f, 0.f, 0.f, 0.f, -7.7f, 0.f, 0.f}},
+    // grunt, ?, Backhand, follow-through
+    {24172, {-4.91f, -13.7f, -24.91f, 14.8f, 18.5f, 23.6f, 0.f, -4.47f, 3.19f, 0.f, 0.f, 0.f, -0.62f, -0.77f, -0.16f, 0.f, 0.f, 0.f, -15.8f, 0.f, 0.f}},
     // enforcer, fists, Idle
     {100000, {5.48f, 3.86f, 1.68f, 0.f, 0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f, 0.f, -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Guard
@@ -497,21 +519,21 @@ constexpr ShippedRow shipped[] = {
     // enforcer, fists, Shove, recover
     {100202, {4.f, 1.35f, 2.2f, 0.f, 0.f, 0.f, 4.f, -1.35f, 2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
     // enforcer, a rifle, Idle / Carry
-    {101000, {7.12f, 0.84f, 0.04f, 0.f, 0.f, -24.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.34f, -0.86f, -0.38f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, -13.36f, -8.05f, -2.98f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {101000, {7.12f, 0.84f, 0.04f, 0.f, 0.f, -24.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.34f, -0.86f, -0.38f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Aim
-    {101010, {18.43f, 6.26f, 6.46f, 3.f, 2.1f, -1.7f, 4.46f, -7.45f, -3.6f, 0.f, 13.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.52f, 0.56f, -0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {101010, {6.17f, 10.87f, 10.68f, 2.9f, 3.3f, -3.3f, 4.46f, -7.45f, -3.6f, 0.f, 13.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.52f, 0.56f, -0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Run
     {101020, {-0.16f, 5.82f, 2.53f, -19.f, 3.7f, 22.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f, 0.39f, 0.f, 0.f, 0.f, -1.f, -1.45f, -0.55f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Dazzle Shield
     {101050, {0.2991f, 6.1593f, -3.2901f, 5.012f, 3.353f, 67.5065f, 6.3809f, -7.6026f, -1.5272f, 15.1489f, -51.7363f, 5.1138f, 0.f, 0.f, 0.f, -0.389f, -0.4828f, 0.1907f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Shove, wind-up
-    {101200, {-13.3f, 8.39f, -0.1f, 0.f, 0.f, 80.f, 5.43f, 2.4f, 11.86f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.34f, -0.24f, -0.31f, 0.f, -5.f, 0.f, -14.98f, -6.f, -0.93f, 0.f, -10.5f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {101200, {-4.16f, -1.21f, 0.34f, 0.f, 0.f, 80.f, 5.43f, 2.4f, 11.86f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.34f, -0.24f, -0.31f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, -10.5f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Shove, push
-    {101201, {10.f, 0.f, -1.1f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -13.55f, -10.78f, -2.28f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {101201, {10.f, 0.f, -1.1f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Shove, recover
-    {101202, {-8.92f, 5.49f, -0.09f, 0.f, 0.f, 69.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, -15.81f, -10.85f, -1.47f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {101202, {3.47f, 1.21f, -0.75f, 0.f, 0.f, 83.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Bayonet Thrust, draw back
-    {101210, {-9.f, 0.f, -3.f, 0.f, -8.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    {101210, {-4.22f, -9.59f, -17.87f, 1.2f, -7.9f, 16.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -22.3f, -7.f, -3.f}},
     // enforcer, a rifle, Bayonet Thrust, extension
     {101211, {18.f, 0.f, -1.f, 0.f, 3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.f, 15.f, 4.f}},
     // enforcer, a rifle, Bayonet Thrust, follow-through
@@ -643,31 +665,33 @@ constexpr ShippedRow shipped[] = {
     // enforcer, every weapon (the shared Pickup), Cast
     {107040, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.91f, -10.9f, 13.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Idle / Carry
-    {117000, {5.49f, 3.17f, -4.49f, 0.f, 0.f, 0.f, 2.06f, -1.69f, -4.34f, 0.f, 0.f, -37.4f, -0.8f, -0.55f, -0.19f, -0.64f, 0.75f, -0.14f, 0.f, 0.f, 0.f}},
+    {117000, {6.15f, 5.6f, -6.14f, 0.f, 0.f, 0.f, 3.07f, -5.78f, -7.17f, 0.f, 0.f, -23.1f, -0.8f, -0.55f, -0.19f, -0.64f, 0.75f, -0.14f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Aim
-    {117010, {9.37f, 5.59f, 6.45f, 3.f, 2.1f, -1.7f, -2.2f, 0.7f, -2.92f, 0.f, 6.6f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f}},
+    {117010, {6.71f, 9.88f, 7.99f, 2.9f, 2.5f, -3.f, -2.2f, 0.7f, -2.92f, 0.f, 6.6f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Run
-    {117020, {-0.25f, 4.12f, -1.55f, -0.3f, 13.f, 2.6f, 0.f, -1.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f, 0.39f, 0.f, 0.f, 0.f, 2.21f, 3.78f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {117020, {-0.25f, 1.07f, -1.55f, -0.3f, 13.f, 2.6f, 0.f, 0.93f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f, 0.39f, 0.f, 0.f, 0.f, 2.21f, 3.78f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a pistol, Dazzle Shield
+    {117050, {0.18f, 1.18f, -3.4f, -19.9f, 9.4f, 32.9f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f, 0.19f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Shove, wind-up
-    {117200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 7.45f, -2.8f, 13.2f, 77.f, -124.9f, 25.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 8.f, -3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {117200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 16.8f, -4.43f, 16.71f, 77.f, -124.9f, 25.9f, 0.f, 0.f, 0.f, 0.09f, -0.14f, 0.68f, 19.9f, -3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Shove, push
     {117201, {-4.98f, -3.92f, -10.81f, 0.1f, 8.5f, 0.5f, 26.37f, -14.32f, 10.9f, 76.6f, -124.9f, 25.6f, 0.f, 0.f, 0.f, 0.f, 0.6f, -0.3f, -38.3f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Shove, recover
     {117202, {-0.72f, 3.f, -7.72f, 0.f, 6.8f, 0.f, 11.78f, -6.37f, 7.58f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.22f, 0.62f, 0.25f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Idle / Carry
-    {118000, {5.08f, 4.17f, -0.69f, -15.1f, -17.2f, 30.2f, 2.f, -6.36f, -5.19f, 0.f, 0.f, 0.f, -1.02f, -0.36f, -1.05f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, 10.74f, 1.67f, 0.28f, -44.3f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {118000, {5.08f, 4.17f, -0.69f, -15.1f, -17.2f, 30.2f, 2.f, -6.36f, -5.19f, 0.f, 0.f, 0.f, -1.02f, -0.36f, -1.05f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Aim
-    {118010, {10.34f, 9.18f, 14.3f, 2.9f, 4.4f, -2.8f, 26.86f, -18.57f, 12.05f, 0.f, 0.f, 0.f, 0.45f, -0.7f, -0.55f, 0.68f, 0.67f, -0.3f, 0.f, 0.f, 0.f, 7.38f, 0.f, 4.9f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {118010, {10.34f, 9.18f, 14.3f, 2.8f, 8.7f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.45f, -0.7f, -0.55f, 0.68f, 0.67f, -0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Run
     {118020, {0.66f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.36f, -0.49f, -1.83f, 0.f, 0.f, 0.f, -0.03f, 0.f, -0.03f, -0.2f, 0.11f, 0.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Dazzle Shield
     {118050, {-2.8f, 2.66f, -5.58f, 5.2f, 2.9f, 56.6f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f, 0.19f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Shove, wind-up
-    {118200, {-10.4f, 0.06f, -3.52f, 0.f, 0.f, 80.f, -21.35f, 12.33f, 2.38f, 0.f, 0.f, 10.8f, -0.41f, 0.11f, -0.35f, -0.19f, -0.13f, -0.38f, 0.f, -5.f, 0.f, -13.06f, -9.04f, -3.59f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {118200, {-10.4f, 0.06f, -3.52f, 0.f, 0.f, 80.f, -21.35f, 12.33f, 2.38f, 0.f, 0.f, 10.8f, -0.41f, 0.11f, -0.35f, -0.19f, -0.13f, -0.38f, 0.f, -5.f, 0.f}},
     // enforcer, a shoulder launcher, Shove, push
-    {118201, {10.f, 0.f, -1.1f, 0.f, 0.f, 85.f, -3.27f, 8.67f, 0.82f, 0.f, 0.f, 0.f, 0.f, 0.58f, -0.89f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -21.42f, -13.82f, -4.76f, 0.f, 125.2f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {118201, {10.f, 0.f, -1.1f, 0.f, 0.f, 85.f, -3.27f, 8.67f, 0.82f, 0.f, 0.f, 0.f, 0.f, 0.58f, -0.89f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f}},
     // enforcer, a shoulder launcher, Shove, recover
-    {118202, {-3.64f, 6.44f, -3.84f, -2.1f, 1.5f, 70.f, -12.19f, 10.15f, -0.44f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.03f, -0.05f, -0.04f, 0.f, 5.f, 0.f, 0.f, -11.55f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {118202, {-3.64f, 6.44f, -3.84f, -2.1f, 1.5f, 70.f, -12.19f, 10.15f, -0.44f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.03f, -0.05f, -0.04f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a shoulder launcher, Bayonet Thrust, draw back
     {118210, {-9.01f, -0.08f, -11.99f, 0.f, -8.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
     // enforcer, a shoulder launcher, Bayonet Thrust, extension
@@ -675,17 +699,21 @@ constexpr ShippedRow shipped[] = {
     // enforcer, a shoulder launcher, Bayonet Thrust, follow-through
     {118212, {28.33f, 0.64f, -14.93f, 0.f, -7.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.9f, 23.8f, 5.7f}},
     // enforcer, a sprayer, Idle / Carry
-    {119000, {3.25f, 7.95f, -1.92f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, -14.43f, -11.98f, -3.66f, 0.f, 0.f, -22.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119000, {5.64f, 3.02f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -22.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Aim
-    {119010, {14.39f, 6.06f, 6.85f, 3.1f, 2.3f, -1.8f, 3.56f, -2.37f, -2.49f, 0.f, 19.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f}},
+    {119010, {5.12f, 8.98f, 0.65f, 3.2f, 0.7f, -1.3f, 3.56f, -2.37f, -2.49f, 0.f, 19.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Run
-    {119020, {5.84f, -0.62f, -0.21f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f, 0.44f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119020, {-0.5f, -0.78f, -0.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f, 0.44f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Shove, wind-up
-    {119200, {-12.14f, 8.37f, -2.61f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -12.65f, -12.12f, -3.11f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119200, {-5.7f, -0.63f, -3.47f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Shove, push
-    {119201, {-3.37f, 5.98f, 2.1f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -12.13f, -11.9f, -0.03f, -56.1f, -0.2f, 0.4f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119201, {7.56f, 0.08f, 5.48f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, -56.1f, -0.2f, 0.4f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Shove, recover
-    {119202, {-8.46f, 5.29f, -1.82f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, -14.29f, -10.21f, -3.23f, 0.f, 77.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119202, {5.74f, 2.27f, 6.23f, -0.8f, -1.4f, 76.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 77.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a sprayer, Bayonet Thrust, extension
+    {119211, {3.4f, 0.06f, 12.56f, -2.7f, -23.9f, -12.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 17.4f, 27.8f, 7.9f}},
+    // enforcer, a sprayer, Bayonet Thrust, follow-through
+    {119212, {3.81f, 0.21f, 8.54f, 2.2f, -21.6f, -9.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 14.1f, 25.6f, 6.2f}},
     // enforcer, the laser cannon, Idle / Carry
     {120000, {8.93f, 0.f, 0.f, -0.4f, -0.2f, 5.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, -13.97f, -6.5f, -0.29f, 0.f, 69.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, the laser cannon, Aim
@@ -2225,20 +2253,21 @@ constexpr StretchRow shippedStretch[] = {
     {0, 5, 1.05f}, // grunt, two melee weapons
     {0, 6, 1.20f}, // grunt, two guns
     {0, 17, 1.15f}, // grunt, a pistol
-    {0, 18, 1.20f}, // grunt, a shoulder launcher
+    {0, 18, 1.30f}, // grunt, a shoulder launcher
     {0, 19, 1.25f}, // grunt, a sprayer
     {0, 20, 1.20f}, // grunt, the laser cannon
     {0, 21, 1.25f}, // grunt, the Widowmaker
-    {0, 22, 1.30f}, // grunt, a pole weapon
+    {0, 22, 1.40f}, // grunt, a pole weapon
+    {0, 24, 1.25f}, // grunt, ?
     {1, 0, 1.15f}, // enforcer, fists
-    {1, 1, 1.30f}, // enforcer, a rifle
+    {1, 1, 1.50f}, // enforcer, a rifle
     {1, 2, 1.15f}, // enforcer, a one-handed melee weapon
     {1, 4, 1.25f}, // enforcer, a chainsaw
     {1, 5, 1.20f}, // enforcer, two melee weapons
     {1, 6, 1.29f}, // enforcer, two guns
-    {1, 17, 1.12f}, // enforcer, a pistol
-    {1, 18, 1.32f}, // enforcer, a shoulder launcher
-    {1, 19, 1.23f}, // enforcer, a sprayer
+    {1, 17, 1.25f}, // enforcer, a pistol
+    {1, 18, 1.35f}, // enforcer, a shoulder launcher
+    {1, 19, 1.50f}, // enforcer, a sprayer
     {1, 20, 1.34f}, // enforcer, the laser cannon
     {1, 21, 1.20f}, // enforcer, the Widowmaker
     {1, 22, 1.50f}, // enforcer, a pole weapon

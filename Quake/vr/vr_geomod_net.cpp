@@ -827,7 +827,7 @@ void resetReplica()
 {
     replica = Replica{};
 }
-mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
+mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
 
 [[nodiscard]] bool isReplica()
 {

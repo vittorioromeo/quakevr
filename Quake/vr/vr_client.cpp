@@ -1354,6 +1354,8 @@ extern "C" void VR_WriteDemoState(sizebuf_t* msg)
 // ResetEvent::ClientState: vr_mem.hpp).
 extern "C" void VR_OnClientClearState()
 {
+    if (CL_SeatIndex() == 0)
+        mem::resetAll(mem::ResetEvent::ClientWorld);
     mem::resetAll(mem::ResetEvent::ClientState);
 }
 

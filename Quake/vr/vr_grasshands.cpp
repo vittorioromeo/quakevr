@@ -1384,7 +1384,8 @@ void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity wea
             if (view::heldWeaponLine(h, handle, tip) && glm::length(tip - handle) > 0.1f)
             {
                 const glm::vec3 d = tip - hp.tip;
-                hp.tipVel = wasSpear && st.frame == host_framecount - 1 && dt > 0.f && dt < 0.25f && glm::length(d) < JUMP_CUT
+                hp.tipVel = wasSpear && st.frame == host_framecount - 1 && st.player == ctx.viewEntity() && dt > 0.f &&
+                                    dt < 0.25f && glm::length(d) < JUMP_CUT
                                 ? d / dt
                                 : glm::vec3{0.f};
                 hp.spear  = true;

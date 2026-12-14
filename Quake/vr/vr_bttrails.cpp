@@ -819,7 +819,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the bullet time trails.
-mem::Reset bttrailsClientStateReset{"bttrails", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset bttrailsClientStateReset{"bttrails", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

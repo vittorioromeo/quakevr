@@ -90,7 +90,7 @@ mem::Reset leafRowsServerReset{"carve openings' leaf rows",
                                mem::ResetPhase::State,
                                &forgetLeafRows}; // seat-shared: the server's world reset
 mem::Reset leafRowsClientReset{"carve openings' leaf rows (client)",
-                               mem::ResetEvent::ClientState,
+                               mem::ResetEvent::ClientWorld,
                                mem::ResetPhase::State,
                                &forgetLeafRows}; // seat-shared: a remote client's replica reset
 

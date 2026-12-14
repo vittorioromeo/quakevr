@@ -16,7 +16,7 @@ namespace qvr
 #ifdef QVR_RELEASE
 inline constexpr Tunable vr_body_arm_soft{"vr_body_arm_soft", "0.05", tunableValue("0.05")};
 inline constexpr Tunable vr_body_crouch_lean_most{"vr_body_crouch_lean_most", "30", tunableValue("30")};
-inline constexpr Tunable vr_body_shoulderjoin_size{"vr_body_shoulderjoin_size", "0.95", tunableValue("0.95")};
+inline constexpr Tunable vr_body_shoulderjoin_size{"vr_body_shoulderjoin_size", "1", tunableValue("1")};
 inline constexpr Tunable vr_body_shoulderjoin_soft{"vr_body_shoulderjoin_soft", "1", tunableValue("1")};
 inline constexpr Tunable vr_body_shoulderjoin_reach{"vr_body_shoulderjoin_reach", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_body_shoulderjoin_rise{"vr_body_shoulderjoin_rise", "0.015", tunableValue("0.015")};
@@ -34,7 +34,7 @@ inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.015", tunab
 inline constexpr Tunable vr_body_motion_look_down{"vr_body_motion_look_down", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.04", tunableValue("0.04")};
 inline constexpr Tunable vr_body_gait{"vr_body_gait", "1", tunableValue("1")};
-inline constexpr Tunable vr_body_gait_reach{"vr_body_gait_reach", "1.1", tunableValue("1.1")};
+inline constexpr Tunable vr_body_gait_reach{"vr_body_gait_reach", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_body_gait_drop{"vr_body_gait_drop", "0.07", tunableValue("0.07")};
 inline constexpr Tunable vr_body_gait_cadence{"vr_body_gait_cadence", "1", tunableValue("1")};
 inline constexpr Tunable vr_body_gait_duty_walk{"vr_body_gait_duty_walk", "0.6", tunableValue("0.6")};

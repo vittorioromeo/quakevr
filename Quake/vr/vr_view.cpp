@@ -8115,7 +8115,7 @@ extern "C" void VR_SetupViewEntities()
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-        grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+        grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
     }
 

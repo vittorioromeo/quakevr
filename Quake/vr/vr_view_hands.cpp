@@ -428,8 +428,9 @@ void seatFingers(const handrig::Pose&   pose,
                  float                  cm,
                  grasp::Solution&       solution)
 {
-    const auto centre  = grasp::palmCentre();
-    const auto penalty = [&](const grasp::Solution& s, bool* inside = nullptr)
+    const auto                 centre = grasp::palmCentre();
+    const grasp::DistanceQuery query{shape, inRig};
+    const auto                 penalty = [&](const grasp::Solution& s, bool* inside = nullptr)
     {
         auto posed       = pose;
         posed.metacarpal = s.thumbTurn;
@@ -448,7 +449,7 @@ void seatFingers(const handrig::Pose&   pose,
                 const auto p = centre + s.palm + s.palmTurn * ((joints[j] + joints[j + 1]) * 0.5f - centre);
                 glm::vec3  at, n;
                 float      d;
-                if (grasp::signedDistance(shape, inRig, p, 4.f * cm, d, at, n))
+                if (query.sample(p, 4.f * cm, d, at, n))
                     nearest = za::min(nearest, d / cm);
             }
             if (f == handrig::Thumb)
@@ -464,7 +465,7 @@ void seatFingers(const handrig::Pose&   pose,
         {
             glm::vec3 at, n;
             float     d;
-            if (!grasp::signedDistance(shape, inRig, centre + s.palm, 2.5f * cm, d, at, n))
+            if (!query.sample(centre + s.palm, 2.5f * cm, d, at, n))
                 cost += 4.f;
         }
         return cost + 4.f * za::max(0, (opposed ? 2 : 3) - contacts);

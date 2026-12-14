@@ -750,7 +750,7 @@ prop 62
 prop 63
 {
     id "progs/h_dguard.mdl"
-    size "0.65"
+    size "0.6"
     mass "-1"
 }
 
@@ -844,7 +844,7 @@ prop 72
     overlap "0"
     handle_from "-1.5"
     handle_to "0.5"
-    two_hands "0"
+    two_hands "1"
 }
 
 // slot 73: progs/vr_dynbundle.mdl (vr_prop_*_74)

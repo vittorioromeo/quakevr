@@ -57,7 +57,7 @@ QVR_CVAR(vr_crouch_sight, "1", CVAR_ARCHIVE | QVR_RULE)          // ... crouched
 QVR_CVAR(vr_crouch_height, "36", CVAR_ARCHIVE | QVR_RULE)         // ... the lowest crouched box's height in units (24 to Quake's 56 less 4): your eyes under it, that box
 QVR_CVAR(vr_crouch_step, "8", CVAR_ARCHIVE | QVR_RULE)            // ... then a box every this many units taller up to 52 (36, 44, 52: your eyes under one, that one; over all, standing); 0: that one crouched height alone
 QVR_CVAR(vr_crouch_speed, "1", CVAR_ARCHIVE | QVR_RULE)           // crouched (your eyes under the tallest crouched box, vr_crouch_height/_step: 52; fully 8 units lower), the stick's most speed is vr_crouch_speed_scale of it (a headset's real crouch: every speed the stick asks, walking too: armsprint3), and always under the stealth AI's footsteps (vr_stealth_run_speed, 90% of it); eased in and out (vr_hull.cpp VR_CrouchSpeedMax); jumps, falls, knockback, movers untouched
-QVR_CVAR(vr_crouch_speed_scale, "0.75", CVAR_ARCHIVE | QVR_RULE)  // ... times the most speed (sv_maxspeed after stamina and carrying) crouched (0.2-1); a headset's real crouch: times the stick's asked speed too (the walk, the arm-swing sprint's base and top), so crouching always slows
+QVR_CVAR(vr_crouch_speed_scale, "0.5", CVAR_ARCHIVE | QVR_RULE)  // ... times the most speed (sv_maxspeed after stamina and carrying) crouched (0.2-1); a headset's real crouch: times the stick's asked speed too (the walk, the arm-swing sprint's base and top), so crouching always slows
 QVR_CVAR(vr_prone, "1", CVAR_ARCHIVE | QVR_RULE)                  // lying down: your eyes under vr_prone_eye over your feet (a headset: lie down for real; flat-screen: vr_flat_key_prone / vr_prone_toggle), your box is vr_prone_height, you crawl at vr_prone_speed_scale, no jumping, the body lies flat behind your head (vr_hull.cpp, vr_avatar_pitch.cpp; ROUND24 "Lying down and crawling"); 0: never
 QVR_CVAR(vr_prone_eye, "18", CVAR_ARCHIVE | QVR_RULE)             // ... lying down when your eyes are under this many units over your feet (8 to the tallest crouched height less 4, 48 at the defaults; until 2026-11-08 the lowest crouched height less 2, and 18; then his 22 until crouchpose, 2026-12-01: a deep crouch (his replay: eyes 21..25) went in and out of lying down, the ammo pouch under the floor and the feet thrown back; 18 is about 0.5 m, between a deep crouch and lying on the floor, 6..15); up again once they are vr_prone_rise_margin over this or the box's top (the higher) and the lowest crouched box fits
 QVR_CVAR(vr_prone_rise_margin, "2", CVAR_ARCHIVE | QVR_RULE)     // ... units your eyes rise over vr_prone_eye (or the lying box's top, the higher) before you get up (2 to 16): a wider gap keeps a high Lying Down Below from flickering
@@ -2000,7 +2000,7 @@ QVR_CVAR(vr_body_blood, "1.25", CVAR_ARCHIVE)            // the wounded arms and
 QVR_CVAR(vr_wounds, "1", CVAR_ARCHIVE)                // blood painted on models where they are hit (vr_wounds.cpp); your body and hands take it instead of the wound skins
 QVR_CVAR(vr_wounds_burns, "1", CVAR_ARCHIVE)          // burns and char painted on models (explosions, fire, lightning, lava, slime), embers while fresh
 QVR_CVAR(vr_wounds_wet, "1", CVAR_ARCHIVE)            // models wet up to where water or slime came, drying (and dripping) in vr_wounds_wet_time
-QVR_CVAR(vr_wounds_wet_coat, "2", CVAR_ARCHIVE)       // ... the wet look's strength (0 none .. 2): a uniform coat, darker and glossy, on what is wet (your weapons too), fading as it dries
+QVR_CVAR(vr_wounds_wet_coat, "1.25", CVAR_ARCHIVE)       // ... the wet look's strength (0 none .. 2): a uniform coat, darker and glossy, on what is wet (your weapons too), fading as it dries
 QVR_CVAR(vr_wounds_wet_time, "15", CVAR_ARCHIVE)      // ... seconds a soaked model takes to dry: the coat full for the first quarter, then fading out
 QVR_CVAR(vr_wounds_pool, "128", CVAR_ARCHIVE)          // how many models keep their wounds at once (256 KB each; the least seen give theirs up)
 QVR_CVAR(vr_wounds_body_res, "1024", CVAR_ARCHIVE) // body-only minimum wound detail; tall arm atlas: 1024 gives 256x1024 (~hand density), 0 opts out
@@ -2160,8 +2160,8 @@ QVR_CVAR(vr_body_pauldron_up, "0", CVAR_ARCHIVE)      // up,
 QVR_CVAR(vr_body_pauldron_out, "0.005", CVAR_ARCHIVE)     // and out
 // Belt lighter. Side -1 follows the opposite hip from the flashlight.
 QVR_CVAR(vr_lighter, "1", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_scale, "1", CVAR_ARCHIVE | QVR_OWN) // multiples of authored size, in sixteenths
-QVR_CVAR(vr_lighter_flame_scale, "1.2", CVAR_ARCHIVE | QVR_OWN) // visual scale only, independent of the case and gameplay reach
+QVR_CVAR(vr_lighter_scale, "1.25", CVAR_ARCHIVE | QVR_OWN) // multiples of authored size, in sixteenths
+QVR_CVAR(vr_lighter_flame_scale, "1.5", CVAR_ARCHIVE | QVR_OWN) // visual scale only, independent of the case and gameplay reach
 QVR_CVAR(vr_lighter_side, "-1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_forward, "0.025", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_out, "-0.05", CVAR_ARCHIVE | QVR_OWN)
@@ -2179,14 +2179,14 @@ QVR_CVAR(vr_lighter_hand_pitch, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_yaw, "-18", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_hand_roll, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_fingers, "0", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_overlap, "0.35", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_overlap, "0.45", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_curl_thumb, "0.4", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_curl_index, "0.52", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_curl_middle, "0.78", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_curl_ring, "0.8", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_curl_pinky, "0.93", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_thumb_across, "1", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_bias_thumb, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_bias_thumb, "-0.54", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_bias_index, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_bias_middle, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_bias_ring, "0", CVAR_ARCHIVE | QVR_OWN)
@@ -2195,7 +2195,7 @@ QVR_CVAR(vr_lighter_thumb_x, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_thumb_y, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_thumb_z, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_flick, "1", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_flick_speed, "650", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_flick_speed, "800", CVAR_ARCHIVE | QVR_OWN)
 
 // The flashlight (vr_flashlight.cpp): stored hanging on the belt, on the left or right hip (vr_flashlight_side) (round 21; on the chest before); trigger at it switches it (a deliberate press: an open, still hand), an empty hand's grip takes it as any holster's would (round 26, "flashgrab": at once, moving or not, or a closed hand arriving; its place, turn and grab zone set in Holster Setup); held near the other hand's gun, B/Y clips it on; held at the head, B/Y clips it on there.
 QVR_CVAR(vr_flashlight, "1", CVAR_ARCHIVE)            // 0: no flashlight; 1 Immersive (on the belt: taken, clipped on a gun or the head); 2 Always on Head (patch 1.0.1: worn at the temple on vr_flashlight_side's side, never on the belt; the trigger at it switches it; on when chosen and at a fresh start)
@@ -2533,7 +2533,7 @@ QVR_CVAR(vr_relight_tool_url, "", CVAR_NONE)         // testing: where vr_religh
 QVR_CVAR(vr_relight_strength, "1.2", CVAR_ARCHIVE)   // all light from textures (lamps, glowing panels, lava), times relight_textures.cfg's strengths (1.2: the author's, 2026-10-06; relight_maps.py's default too)
 QVR_CVAR(vr_relight_lamps, "1", CVAR_ARCHIVE)        // ... the lamps and light panels' (fixtures), times that
 QVR_CVAR(vr_relight_glows, "1", CVAR_ARCHIVE)        // ... glowing buttons, panels, runes and teleporters', times that
-QVR_CVAR(vr_relight_liquids, "1", CVAR_ARCHIVE)      // ... lava's and slime's, times that
+QVR_CVAR(vr_relight_liquids, "0.5", CVAR_ARCHIVE)      // ... lava's and slime's, times that
 QVR_CVAR(vr_relight_maplights, "0.6", CVAR_ARCHIVE)    // the map's own lights (as far, this much brighter)
 QVR_CVAR(vr_relight_sunlight, "0", CVAR_ARCHIVE)     // the map's sunlight and sky light (maps that have them)
 QVR_CVAR(vr_relight_bounce, "1.2", CVAR_ARCHIVE)       // bounced light (light -bounce -bouncescale; 0 none, as relight_maps.py)
@@ -2640,12 +2640,12 @@ QVR_CVAR(vr_blastkind_rocket, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_grenade, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_blastkind_ogre_grenade, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_ogre_grenade, "2.75", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_blastkind_barrel, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_barrel, "1.5", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
 QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
-QVR_CVAR(vr_blastkind_ad_plasma, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
+QVR_CVAR(vr_blastkind_ad_plasma, "3", CVAR_ARCHIVE | QVR_RULE) // AD support
 QVR_CVAR(vr_blastkind_ad_other, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
 QVR_CVAR(vr_blastkind_other, "1", CVAR_ARCHIVE | QVR_RULE)
 // geomodkinds (World > Destructible World > Materials): the wall's material, read off its texture's name
@@ -3054,7 +3054,7 @@ QVR_CVAR(vr_grade, "1", CVAR_ARCHIVE)                 // colour grade (quakevr/g
 QVR_CVAR(vr_grade_strength, "1", CVAR_ARCHIVE)        // how much of the grade (0..1)
 // Flatscreen play's look (vr_flatlook.cpp; archive/ROUND24.md, "Flat-screen look"): the window's 3D view only (not the HUD), never the eyes.
 QVR_CVAR(vr_flat_tonemap, "1", CVAR_ARCHIVE)           // hidden (no menu row since 2026-11-11; console only, a weak-GPU escape): flat-screen tone mapping: the window's scene in floats, its brightest rolled off by the eyes' curve (vr_flat_grade_exposure before it) instead of clipped; 0: Quake's clamp
-QVR_CVAR(vr_flat_bloom, "0.02", CVAR_ARCHIVE)           // flat-screen: glow around lamps, lava and flashes: strength (vr_bloom's threshold, size and weights; 0 off)
+QVR_CVAR(vr_flat_bloom, "0.04", CVAR_ARCHIVE)           // flat-screen: glow around lamps, lava and flashes: strength (vr_bloom's threshold, size and weights; 0 off)
 QVR_CVAR(vr_flat_grade, "1", CVAR_ARCHIVE)             // flat-screen colour grade: how much of it (0 off .. 1)
 QVR_CVAR(vr_flat_grade_exposure, "1.25", CVAR_ARCHIVE) // ... brightness before the curve (1 unchanged)
 QVR_CVAR(vr_flat_grade_contrast, "1.05", CVAR_ARCHIVE) // ... an S curve's slope at mid grey, black and white kept (1 none)
@@ -3165,7 +3165,7 @@ QVR_CVAR(vr_grass, QVR_GRASS_DEFAULT, CVAR_ARCHIVE)          // 3D grass on gras
 #endif
 QVR_CVAR(vr_menu_grass, QVR_MENU_GRASS_DEFAULT, CVAR_NONE)
 #undef QVR_MENU_GRASS_DEFAULT
-QVR_CVAR(vr_grass_density, "1", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
+QVR_CVAR(vr_grass_density, "1.5", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
 QVR_CVAR(vr_grass_quality, "1", CVAR_ARCHIVE)                // blade mesh detail: 0 Low (1-seg tri), 1 Medium (2-seg curved), 2 High (3-seg curved)
 QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass draw distance in Quake units (250..2400; smooth fade over outer 20%)
 QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade height multiplier (0.4..2.0)
@@ -3183,11 +3183,11 @@ QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass so
 QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
-// cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), Flashlight elsewhere.
+// cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), All Lights elsewhere.
 #ifdef __ANDROID__
 #define QVR_GRASS_SHADOWS_DEFAULT "0"
 #else
-#define QVR_GRASS_SHADOWS_DEFAULT "1"
+#define QVR_GRASS_SHADOWS_DEFAULT "2"
 #endif
 QVR_CVAR(vr_grass_shadows, QVR_GRASS_SHADOWS_DEFAULT, CVAR_ARCHIVE) // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights; Off on Quest standalone)
 #undef QVR_GRASS_SHADOWS_DEFAULT
@@ -3778,8 +3778,8 @@ QVR_CVAR(vr_adgun_tank_rope, "0.9", CVAR_ARCHIVE | QVR_RULE) // ... the rope's m
 QVR_CVAR(vr_adgun_tank_worn, "1", CVAR_ARCHIVE | QVR_RULE) // ... armed monsters holding a flamethrower or poison sprayer wear its tank on their back, hosed to it, shootable (QC vr_adtankworn.qc); 0 none
 QVR_CVAR(vr_adgun_tank_worn_side, "7", CVAR_ARCHIVE) // ... that worn tank moved this many units to the wearer's right of its back's middle (beside the worn backpack, the weapon hand's side; 0: in the middle, through the pack)
 QVR_CVAR(vr_adgun_tank_worn_back, "0", CVAR_ARCHIVE) // ... and this many units farther out from the back (in: negative)
-QVR_CVAR(vr_adgun_tank_worn_enforcer_back, "0", CVAR_ARCHIVE | QVR_RULE) // the enforcer's worn tank (its own, in place of the two above: enftank): this many units farther out (in: negative), from its closed back, or from its worn pack's back while it wears one
-QVR_CVAR(vr_adgun_tank_worn_enforcer_side, "4", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_back, "-10", CVAR_ARCHIVE | QVR_RULE) // the enforcer's worn tank (its own, in place of the two above: enftank): this many units farther out (in: negative), from its closed back, or from its worn pack's back while it wears one
+QVR_CVAR(vr_adgun_tank_worn_enforcer_side, "10", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side)
 QVR_CVAR(vr_adgun_tank_worn_enforcer_up, "0", CVAR_ARCHIVE | QVR_RULE) // ... this many units up along its back
 QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
 QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
@@ -4145,10 +4145,10 @@ QVR_CVAR(vr_worn_backpack_dknight_z, "4", CVAR_ARCHIVE | QVR_RULE) // worn backp
 QVR_CVAR(vr_worn_backpack_dknight_pitch, "21", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: tipped (degrees)
 QVR_CVAR(vr_worn_backpack_dknight_yaw, "180", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: turned (degrees)
 QVR_CVAR(vr_worn_backpack_dknight_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: rolled (degrees)
-QVR_CVAR(vr_worn_backpack_enforcer_scale, "1", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its own pack's size (times its model's, as it was cut out of the enforcer's)
-QVR_CVAR(vr_worn_backpack_enforcer_x, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved forward (into the back; out: negative), units
+QVR_CVAR(vr_worn_backpack_enforcer_scale, "0.7", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its own pack's size (times its model's, as it was cut out of the enforcer's)
+QVR_CVAR(vr_worn_backpack_enforcer_x, "2", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved forward (into the back; out: negative), units
 QVR_CVAR(vr_worn_backpack_enforcer_y, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved left, units
-QVR_CVAR(vr_worn_backpack_enforcer_z, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved up, units
+QVR_CVAR(vr_worn_backpack_enforcer_z, "3.25", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved up, units
 QVR_CVAR(vr_worn_backpack_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: tipped (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: turned (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: rolled (degrees)
@@ -4492,7 +4492,7 @@ QVR_CVAR(vr_dummy_type, "0", CVAR_ARCHIVE)              // the enemy the trainin
 QVR_CVAR(vr_dummy_health, "-1", CVAR_ARCHIVE)            // the training dummy's full health (below 1: its enemy's own, a grunt's 30); what its hits take away, shown over it, and what kills it (vr_dummy_gib)
 QVR_CVAR(vr_dummy_anchored, "0", CVAR_ARCHIVE)          // 1: the training dummy is never shoved away, staggered or knocked down (its flinch stays): to record shoves and bashes on it
 QVR_CVAR(vr_dummy_regen, "3", CVAR_ARCHIVE)              // s without a hit after which the training dummy's health fills up again (0: never)
-QVR_CVAR(vr_dummy_healthbar, "1", CVAR_ARCHIVE)          // the training dummy's health shown over it, as a bar and a number, turned to face you (0: its sign only)
+QVR_CVAR(vr_dummy_healthbar, "0", CVAR_ARCHIVE)          // the training dummy's health shown over it, as a bar and a number, turned to face you (0: its sign only)
 QVR_CVAR(vr_leg_holster_model_enabled, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_scale, "0.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_x_offset, "1", CVAR_ARCHIVE)
@@ -4520,7 +4520,7 @@ QVR_CVAR(vr_grapple_drop_grace, "0.12", CVAR_ARCHIVE | QVR_RULE)    // seconds t
 QVR_CVAR(vr_rope_iterations, "16", CVAR_ARCHIVE | QVR_RULE)       // climbable ropes (vr_climbrope.cpp, docs/vr-port/ROPES.md): passes a step pulling each piece back to its length (more: a stiffer, less stretchy rope; 1-64)
 QVR_CVAR(vr_rope_hands, "1", CVAR_ARCHIVE | QVR_RULE)            // the players' hands push the climbable ropes (a sphere round each); 0: they pass through
 QVR_CVAR(vr_rope_shapes, "1", CVAR_ARCHIVE | QVR_RULE)           // (ropepush) everything physical pushes the climbable ropes by its real shape along their pieces: the props (small ones too), what a hand carries, the hands' bodies and the held weapons (their drawn hulls), a fast swing too; 0: as before (bodies' boxes and the hands' spheres at the rope's points only)
-QVR_CVAR(vr_rope_cut_speed, "150", CVAR_ARCHIVE | QVR_RULE)      // (ropecut; always on since ropephys) units/s a bladed weapon's sharp part (the axes, swords, dagger, lance, chainsaw, a bayonet) must cross a rope to cut it there (not chains nor poles): the part still hung stays a rope, the part cut off falls loose; across the rope the blade needs to cut it (a deliberate swing; a slow touch pushes it)
+QVR_CVAR(vr_rope_cut_speed, "300", CVAR_ARCHIVE | QVR_RULE)      // (ropecut; always on since ropephys) units/s a bladed weapon's sharp part (the axes, swords, dagger, lance, chainsaw, a bayonet) must cross a rope to cut it there (not chains nor poles): the part still hung stays a rope, the part cut off falls loose; across the rope the blade needs to cut it (a deliberate swing; a slow touch pushes it)
 QVR_CVAR(vr_rope_cut_climb_angle, "50", CVAR_ARCHIVE | QVR_RULE) // ... degrees from upright a cut rope's piece may lean and still be climbed (a cut rope lying near the floor, or slanting, isn't)
 QVR_CVAR(vr_rope_debug, "0", CVAR_NONE)                         // climbable ropes: print each rope as it is made
 QVR_CVAR(vr_rope_sleep, "1", CVAR_NONE)                         // climbable ropes, chains, poles at rest with no player near and nothing on them sleep (not stepped or sent until something reaches them), and the client builds and draws only those in view; 0: every one stepped, built and drawn every frame (to compare: vr_rope_idle_test)
@@ -4851,7 +4851,7 @@ QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance'
 // hands that long or is that far from the holster, through walls; a hand closing on it on the way takes it.
 QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE)                  // 0: off (bindings kept, nothing comes back, no chains)
 QVR_CVAR(vr_magholster_button, "0", CVAR_ARCHIVE)           // the bind button: 0 either stick's click, 1 the off hand's stick, 2 the main hand's stick, 3 the lower face button (A, X) of the hand at the holster
-QVR_CVAR(vr_magholster_gear_return_range, "1.5", CVAR_ARCHIVE | QVR_OWN) // belt lamp and lighter, relative to their pickup zones
+QVR_CVAR(vr_magholster_gear_return_range, "2", CVAR_ARCHIVE | QVR_OWN) // belt lamp and lighter, relative to their pickup zones
 QVR_CVAR(vr_magholster_return_time, "3", CVAR_ARCHIVE)      // seconds out of the hands before it comes back (0: never by time)
 QVR_CVAR(vr_magholster_return_distance, "4", CVAR_ARCHIVE)  // metres from its holster before it comes back (0: never by distance)
 QVR_CVAR(vr_magholster_flight_time, "0.4", CVAR_ARCHIVE)    // seconds its flight back takes
@@ -5592,11 +5592,11 @@ QVR_CVAR(vr_flat_xhair_reload_alpha, "0.35", CVAR_ARCHIVE) // a gun away on its 
 QVR_CVAR(vr_flat_wall_shot, "1", CVAR_ARCHIVE)           // flatscreen play: 1 a gun a wall turned (vr_flat_wall_tilt, vr_flat_wall_slide) shoots from its muzzle the way it points, and the visor crosshair shows that hit; 0 its shots still go through the crosshair
 QVR_CVAR(vr_flat_viewmodel_z_smooth, "0", CVAR_ARCHIVE) // terrainik5: optional extra flatscreen drawn viewmodel vertical smoothing (seconds to 95% settle; 0 off .. 0.3)
 QVR_CVAR(vr_flat_bob_ik_sync, "1", CVAR_ARCHIVE)      // terrainik5: 1 syncs flatscreen weapon walk bob to the avatar IK gait cycle; 0 legacy independent bob
-QVR_CVAR(vr_flat_bob_side, "0.35", CVAR_ARCHIVE)      // flatbobfix: left-right weapon walk bob multiplier (0..3; 1 = legacy 0.7 u sway)
-QVR_CVAR(vr_flat_bob_up, "1", CVAR_ARCHIVE)           // flatbobfix: vertical weapon walk bob multiplier (0..3; 1 = 0.6 u)
-QVR_CVAR(vr_flat_bob_gun_fwd, "0.35", CVAR_ARCHIVE)   // flatbobfix2: forward/back step-synced weapon walk bob multiplier (0..3; 0 = none, 1 = full 0.6 u)
+QVR_CVAR(vr_flat_bob_side, "0.3", CVAR_ARCHIVE)      // flatbobfix: left-right weapon walk bob multiplier (0..3; 1 = legacy 0.7 u sway)
+QVR_CVAR(vr_flat_bob_up, "0.5", CVAR_ARCHIVE)           // flatbobfix: vertical weapon walk bob multiplier (0..3; 1 = 0.6 u)
+QVR_CVAR(vr_flat_bob_gun_fwd, "0.25", CVAR_ARCHIVE)   // flatbobfix2: forward/back step-synced weapon walk bob multiplier (0..3; 0 = none, 1 = full 0.6 u)
 QVR_CVAR(vr_flat_bob_roll, "0.4", CVAR_ARCHIVE)       // flatbobfix: weapon roll & yaw tilt during walk bob (0..3; 1 = legacy 0.8/0.3 deg)
-QVR_CVAR(vr_flat_bob_2h_side, "0.35", CVAR_ARCHIVE)   // flatbobfix: extra multiplier on side/roll/yaw walk bob when holding a weapon with two hands (0..1)
+QVR_CVAR(vr_flat_bob_2h_side, "0.25", CVAR_ARCHIVE)   // flatbobfix: extra multiplier on side/roll/yaw walk bob when holding a weapon with two hands (0..1)
 QVR_CVAR(vr_flat_bob_tp_scale, "2.2", CVAR_ARCHIVE)   // flatbobfix2: extra multiplier on weapon walk bob in third-person view (0..5)
 
 
@@ -5610,8 +5610,8 @@ QVR_CVAR(vr_knockdown_keep_max, "7", CVAR_ARCHIVE | QVR_RULE)     // seconds: th
 QVR_CVAR(vr_lootbeams, "1", CVAR_ARCHIVE | QVR_RULE)               // on (the categories below choose what has one)
 QVR_CVAR(vr_lootbeam_weapons, "1", CVAR_ARCHIVE)        // weapons lying about: dropped, thrown, a map's (the expansions' and Arcane Dimensions' too)
 QVR_CVAR(vr_lootbeam_mags, "1", CVAR_ARCHIVE)           // magazines dropped, fuller than vr_lootbeam_mag_min
-QVR_CVAR(vr_lootbeam_ammo, "0", CVAR_ARCHIVE)           // ammo boxes
-QVR_CVAR(vr_lootbeam_health, "0", CVAR_ARCHIVE)         // health boxes
+QVR_CVAR(vr_lootbeam_ammo, "1", CVAR_ARCHIVE)           // ammo boxes
+QVR_CVAR(vr_lootbeam_health, "1", CVAR_ARCHIVE)         // health boxes
 QVR_CVAR(vr_lootbeam_armor, "0", CVAR_ARCHIVE)          // armour
 QVR_CVAR(vr_lootbeam_powerups, "0", CVAR_ARCHIVE)       // power-ups (quad, pentagram, ring, suit; the expansions')
 QVR_CVAR(vr_lootbeam_keys, "0", CVAR_ARCHIVE)           // keys and runes

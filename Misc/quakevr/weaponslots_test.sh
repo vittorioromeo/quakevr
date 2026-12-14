@@ -43,7 +43,10 @@ has 20 pitch 5
 has 20 hs2_type 0
 has 60 pitch 5
 has 60 hs2_type 0
-has 60 hs1_x 9.914
+# The migrated drill keeps its own shipped grip even when its default changes.
+GRIP=$(echo "$CLEAN" | awk -F'"' '/^wofs 60 hs1_x / {print $2; exit}')
+[ -n "$GRIP" ] && [ "$GRIP" != 11 ] && echo "$OUT" | grep -aFq "wofs 60 hs1_x \"$GRIP\""
+ok $((1 - $?)) "others: drill retains its shipped grip ($GRIP)"
 
 # mixed: the fault's own case made again (the drill made to inherit the chainsaw by the page's Inherit From, one value
 # its own): the check names it, and still every edit lands where the drill reads it (before, the pages and the posing

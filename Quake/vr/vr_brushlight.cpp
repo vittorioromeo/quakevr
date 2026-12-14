@@ -947,7 +947,7 @@ mem::Reset serverWorldStop{"brush light bake",
                            mem::ResetPhase::World,
                            &syncReset}; // seat-shared: a registration
 mem::Reset clientStateStop{"brush light bake",
-                           mem::ResetEvent::ClientState,
+                           mem::ResetEvent::ClientWorld,
                            mem::ResetPhase::World,
                            &syncReset}; // seat-shared: a registration
 

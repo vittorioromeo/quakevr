@@ -200,7 +200,7 @@ void reset()
     st.time  = -1.0;
 }
 // seat-shared: a registration, not state.
-mem::Reset hotClientStateReset{"hotsources", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset hotClientStateReset{"hotsources", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &reset};
 
 } // namespace
 

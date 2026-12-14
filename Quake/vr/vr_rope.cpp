@@ -838,7 +838,7 @@ void forget()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the ropes drawn.
-mem::Reset ropeClientStateReset{"rope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forget};
+mem::Reset ropeClientStateReset{"rope", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &forget};
 } // namespace
 
 void drawOpaque()

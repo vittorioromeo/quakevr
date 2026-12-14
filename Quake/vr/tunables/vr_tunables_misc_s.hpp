@@ -22,9 +22,9 @@ inline constexpr Tunable vr_shadow_head{"vr_shadow_head", "1", tunableValue("1")
 inline constexpr Tunable vr_spinreload_pitch_speed{"vr_spinreload_pitch_speed", "1100", tunableValue("1100")};
 inline constexpr Tunable vr_spinreload_x_angular_threshold{"vr_spinreload_x_angular_threshold", "6.5", tunableValue("6.5")};
 inline constexpr Tunable vr_skyhole_gain{"vr_skyhole_gain", "3", tunableValue("3")};
-inline constexpr Tunable vr_skyhole_cap{"vr_skyhole_cap", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_skyhole_reach{"vr_skyhole_reach", "384", tunableValue("384")};
-inline constexpr Tunable vr_skyhole_bounce{"vr_skyhole_bounce", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_skyhole_cap{"vr_skyhole_cap", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_skyhole_reach{"vr_skyhole_reach", "512", tunableValue("512")};
+inline constexpr Tunable vr_skyhole_bounce{"vr_skyhole_bounce", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_skyhole_merge{"vr_skyhole_merge", "128", tunableValue("128")};
 inline constexpr Tunable vr_skyhole_max{"vr_skyhole_max", "4", tunableValue("4")};
 inline constexpr Tunable vr_skyhole_step{"vr_skyhole_step", "1.5", tunableValue("1.5")};

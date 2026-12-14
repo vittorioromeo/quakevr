@@ -98,11 +98,11 @@ struct BladeHistory
 
 struct CutState
 {
-    Clip                                                                           clips[MAX_CLIPS];
-    Blade                                                                          drawn[MAX_CLIPS];
-    int                                                                            count{0};
-    int                                                                            spawnsThisFrame{0};
-    seat::PerSeat<BladeHistory, seat::Lifetime::Managed, seat::Replication::Local> blades;
+    Clip                                                                          clips[MAX_CLIPS];
+    Blade                                                                         drawn[MAX_CLIPS];
+    int                                                                           count{0};
+    int                                                                           spawnsThisFrame{0};
+    seat::PerSeat<BladeHistory, seat::Lifetime::Client, seat::Replication::Local> blades{"grass blades"};
     double    time{-1.0};     // cl.time of the last frame
     double    nextSound{0.0}; // realtime
     sfx_t*    sfx{nullptr};
@@ -217,6 +217,10 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
         h = flatHeight;
     }
     h = za::max(h, minH);
+    if (const float cur = burnmap::cutAt(p); cur >= 0.f && cur <= h)
+    {
+        return false;
+    }
     if (!grass::cutReachesTurf(p, floorZ) || !burnmap::cut(glm::vec2{p}, h))
     {
         return false;
@@ -313,8 +317,12 @@ int flatSwing(BladeHistory& blade, const int h)
     {
         return true;
     }
-    const trace_t tr = worldtrace::worldOnly(glm::vec3{at.x, at.y, za::max(at.z, c.bottom.z) + (c.lying < 0.f ? 12.f : 1.f)},
-                                             glm::vec3{at.x, at.y, at.z - HOLE_DEEPEST});
+    const glm::vec3 end{at.x, at.y, at.z - HOLE_DEEPEST};
+    const float     top = za::max(at.z, c.bottom.z);
+    auto            tr  = worldtrace::worldOnly(glm::vec3{at.x, at.y, top + (c.lying < 0.f ? 12.f : 1.f)}, end);
+    // Keep the high start for uphill drift, retry below a low ceiling only when blocked.
+    if (tr.startsolid && c.lying < 0.f)
+        tr = worldtrace::worldOnly(glm::vec3{at.x, at.y, top + 1.f}, end);
     if (tr.startsolid || tr.fraction >= 1.f)
     {
         return false;
@@ -434,13 +442,12 @@ void clearClips()
 void clientReset()
 {
     clearClips();
-    st.blades = {};
-    st.time   = -1.0;
-    st.stats  = Stats{};
+    st.time  = -1.0;
+    st.stats = Stats{};
     st.movers.clear();
 }
 // seat-shared: a registration, not state.
-mem::Reset cutClientStateReset{"grasscut", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset cutClientStateReset{"grasscut", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 // vr_grass_cut_bench [frames]: the cut's own CPU time a frame (frame(): the hands' blades, the clippings, the sweeps),
 // its first half idle (nothing cut), then a blade swept on through the grass where you look, 6 units a frame (a fresh

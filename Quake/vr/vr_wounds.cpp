@@ -4168,7 +4168,20 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the wounds, with the dents.
-mem::Reset woundsClientStateReset{"wounds", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset woundsClientStateReset{"wounds", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
+// Reset just the signing-on view. The shared effect pools survive a pad joining.
+static mem::Reset woundsViewReset{"wounds view",
+                                  mem::ResetEvent::ClientState,
+                                  mem::ResetPhase::State,
+                                  []
+{
+    const int i = CL_SeatIndex();
+    for (CopyWounds& cw : copyWounds[i])
+        cw = CopyWounds{};
+    seatHealth[i] = 0;
+    seatBlood()   = SeatBlood{};
+}}; // seat-shared: registration
+
 } // namespace
 
 int liveCount()

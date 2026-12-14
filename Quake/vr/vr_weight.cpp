@@ -1372,11 +1372,8 @@ float leniency(float mass)
 
 void reset()
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
-    {
-        seat::part<WeightSeat>(seat::at(i), seat::Part::Weight)         = WeightSeat{};
-        seat::part<WeightEaseSeat>(seat::at(i), seat::Part::WeightEase) = WeightEaseSeat{};
-    }
+    wSeat() = WeightSeat{};
+    wEase() = WeightEaseSeat{};
 }
 
 } // namespace qvr::weight

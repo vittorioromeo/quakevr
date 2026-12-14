@@ -2976,18 +2976,8 @@ void spinFrame(view::ViewEntity (&weapons)[2])
 
 void clear()
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
-    {
-        for (Spin& s : seat::part<AdSpinsSeat>(seat::at(i), seat::Part::AdSpins).spins)
-        {
-            s = Spin{};
-        }
-        for (double& t : seat::part<AdMotorSeat>(seat::at(i), seat::Part::AdMotor).motor.lastTime)
-        {
-            t = -1.0;
-        }
-    }
-    spinModel = SpinModel{};
+    spinSeat() = AdSpinsSeat{};
+    spinModel  = SpinModel{};
     for (int hand = 0; hand < 2; hand++)
     {
         motorStop(hand);

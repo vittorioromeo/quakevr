@@ -1011,10 +1011,7 @@ void gunWallDepth_f()
 
 void reset()
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
-    {
-        seat::part<PoseSeat>(seat::at(i), seat::Part::HandPose) = PoseSeat{};
-    }
+    ps() = PoseSeat{};
     weight::reset();
 }
 

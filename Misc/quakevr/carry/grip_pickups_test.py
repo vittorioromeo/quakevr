@@ -52,7 +52,7 @@ def trials():
 def commands(rows, mapname):
     yard = mapname == "vrdestruct"
     cfg = ["developer 1", "sv_random_seed 7", "vr_world_scale 1.2", *NO_SHAKE, "vr_burn_self 0", "vr_walltorch_die_time 0.1",
-           "vr_walltorch_relight 0", "vr_prop_two_hands_73 1"]
+           "vr_walltorch_relight 0"]
     if yard:
         cfg += ["setpos -10 563 26 0 0 0"]
     elif mapname == "r1m7":

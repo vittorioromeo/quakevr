@@ -61,7 +61,7 @@ void forgetArmPoses()
     }
 }
 qvr::mem::Reset armPosesClientStateReset{"hitreact arm poses", // seat-shared: a registration
-                                         qvr::mem::ResetEvent::ClientState,
+                                         qvr::mem::ResetEvent::ClientWorld,
                                          qvr::mem::ResetPhase::State,
                                          &forgetArmPoses};
 

@@ -149,6 +149,8 @@ const char* name(ResetEvent event)
     {
         case ResetEvent::ServerWorld:
             return "server";
+        case ResetEvent::ClientWorld:
+            return "client-world";
         case ResetEvent::ClientState:
             return "client";
         case ResetEvent::Test:

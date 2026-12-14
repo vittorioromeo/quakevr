@@ -132,7 +132,7 @@ void clientReset()
     st.swarms.clear();
 }
 // seat-shared: a registration, not state.
-mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 [[nodiscard]] int level()
 {

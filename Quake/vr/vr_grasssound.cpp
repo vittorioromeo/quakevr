@@ -156,7 +156,7 @@ void clientReset()
     st = GrassSoundState{};
 }
 // seat-shared: a registration, not state.
-mem::Reset clientStateReset{"grasssound", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset clientStateReset{"grasssound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
 [[nodiscard]] bool on()
 {
@@ -824,7 +824,7 @@ void brush(int player, int hand, const glm::vec3& at, float speed, double now, f
     }
 }
 
-void frame(const hands::State&)
+void frame()
 {
     testFrame();
     if (!on())

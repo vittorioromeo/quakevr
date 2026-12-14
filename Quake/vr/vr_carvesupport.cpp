@@ -85,7 +85,7 @@ void drop()
 }
 // (a new world, a client's fresh state: its static entities and sounds are new)
 mem::Reset serverWorldReset{"carve support", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &drop}; // seat-shared: a registration
-mem::Reset clientStateReset{"carve support", mem::ResetEvent::ClientState, mem::ResetPhase::State, &drop}; // seat-shared: a registration
+mem::Reset clientStateReset{"carve support", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &drop}; // seat-shared: a registration
 
 [[nodiscard]] const qmodel_t* currentWorld()
 {

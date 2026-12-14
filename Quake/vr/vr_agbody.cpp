@@ -82,7 +82,7 @@ void clearUppers()
         u = Upper{};
     }
 }
-mem::Reset agbodyClientStateReset{"agbody", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearUppers}; // seat-shared: a registration
+mem::Reset agbodyClientStateReset{"agbody", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clearUppers}; // seat-shared: a registration
 
 [[nodiscard]] rigpose::Rigid composeR(const rigpose::Rigid& a, const rigpose::Rigid& b)
 {

@@ -420,11 +420,8 @@ void frame(view::ViewEntity (&weapons)[2], view::ViewEntity (&bolts)[2])
 
 void clear()
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
-    {
-        seat::part<AdCrossbowSeat>(seat::at(i), seat::Part::AdCrossbow) = AdCrossbowSeat{};
-    }
-    known = Known{};
+    bowSeat() = AdCrossbowSeat{};
+    known     = Known{};
 }
 
 namespace

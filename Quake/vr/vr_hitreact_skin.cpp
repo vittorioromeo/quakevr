@@ -112,7 +112,7 @@ void headClearForget()
 {
     headClear = HeadClear{};
 }
-mem::Reset headClearReset{"dazzle head clearance", mem::ResetEvent::ClientState, mem::ResetPhase::State, &headClearForget}; // seat-shared: a registration
+mem::Reset headClearReset{"dazzle head clearance", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &headClearForget}; // seat-shared: a registration
 
 // A weapon model's surface sampled (its entity's axes, units; held::modelTriangles: as drawn), made once a model.
 struct ClearSamples

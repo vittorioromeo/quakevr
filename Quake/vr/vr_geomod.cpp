@@ -142,7 +142,7 @@ void resetReplica()
         reset();
     }
 }
-mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
+mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
 
 // The world carved: the server's map, or a remote client's own copy of it (hull::carvedWorldModel).
 [[nodiscard]] qmodel_t* world()

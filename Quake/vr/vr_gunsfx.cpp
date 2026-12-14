@@ -698,18 +698,11 @@ void prepare()
 
 void clear()
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
-    {
-        GunSfxState& st = seat::part<GunSfxSeat>(seat::at(i), seat::Part::GunSfx).state;
-        for (Recent& r : st.recent)
-        {
-            r = Recent{};
-        }
-        for (Punch& p : st.punches)
-        {
-            p = Punch{};
-        }
-    }
+    GunSfxState& st = sfxSeat().state;
+    for (Recent& r : st.recent)
+        r = Recent{};
+    for (Punch& p : st.punches)
+        p = Punch{};
 }
 
 namespace
