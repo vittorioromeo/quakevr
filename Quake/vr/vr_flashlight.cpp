@@ -38,6 +38,7 @@
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
 #include "vr_handsource.hpp"
@@ -1346,7 +1347,7 @@ void noteIntent(const hands::State& s)
 // Whether a hand holds nothing: no weapon, and carrying nothing (held::handEmpty's box, gib or torch either).
 [[nodiscard]] bool handEmpty(int hand)
 {
-    return weaponless(hand) && held::handEmpty(hand);
+    return weaponless(hand) && held::handEmpty(hand) && !lighter::held(hand);
 }
 
 // Whether a hand is at the lamp: near its axis, anywhere from the tail to the lens (a long torch is taken by its
@@ -3888,6 +3889,7 @@ extern "C" void VR_OnFreshStart()
         {
             const qvr::seat::Scope scope{qvr::seat::at(i)};
             qvr::flashlight::reset();
+            qvr::lighter::reset();
         }
     }
 }

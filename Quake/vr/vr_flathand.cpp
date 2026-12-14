@@ -5,6 +5,7 @@
 
 #include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
@@ -89,7 +90,7 @@ bool free(int h)
 bool empty(int h)
 {
     return (h == HAND_OFF || h == HAND_MAIN) && held::handEmpty(h) && flatplay::heldIn(h) < 0 &&
-           !flashlight::holds(h) && !flatplay::holdsThing(h);
+           !flashlight::holds(h) && !lighter::held(h) && !flatplay::holdsThing(h);
 }
 
 Why takes(User user, int h, const Rules& rules)

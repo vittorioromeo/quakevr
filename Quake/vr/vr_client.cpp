@@ -59,6 +59,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_agarms.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_flatplay.hpp"
@@ -536,11 +537,11 @@ void setButtons(VrMove& move)
     move.sawCord   = chainsaw::moveBits();
     move.handDrop  = weight::dropBits();
     move.handSynth = handsource::moveBits();
-    if (flashlight::holds(HAND_OFF) || chainsaw::holds(HAND_OFF))
+    if (lighter::held(HAND_OFF) || flashlight::holds(HAND_OFF) || chainsaw::holds(HAND_OFF))
     {
         move.buttons |= QVR_BUTTON_OFFHANDBUSY;
     }
-    if (flashlight::holds(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
+    if (lighter::held(HAND_MAIN) || flashlight::holds(HAND_MAIN) || chainsaw::holds(HAND_MAIN))
     {
         move.buttons |= QVR_BUTTON_MAINHANDBUSY;
     }
@@ -690,6 +691,8 @@ void poseMove(VrMove& move)
         }
     }
 
+    // A held lighter also matters to the local server in a one-player game.
+    lighter::writeMove(move);
     move.headVel = hs.headVel;
     // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not
     // the hands: no move since it was placed.

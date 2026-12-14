@@ -1,4 +1,6 @@
 #pragma once
+#include <glm/vec3.hpp>
+namespace qvr {struct VrMove;}
 namespace qvr::hands {struct State;}
 namespace qvr::lighter {
 bool held(int hand);
@@ -8,6 +10,8 @@ int frame();
 bool lit();
 void update(const hands::State& s);
 void init();
+void writeMove(VrMove& move);
+bool touchesFuse(const glm::vec3& a,const glm::vec3& b);
 void reset();
 bool button(int hand,bool grip,bool pressed);
 }

@@ -237,6 +237,7 @@
 #include "vr_extmaps.hpp"
 #include "vr_pbr.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_flatfeet.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_flathdr.hpp"
@@ -2844,6 +2845,7 @@ extern "C" void VR_Init()
     motion::init();
     animrec::init(); // the animation recorder's commands (vr_animrec.cpp)
     flashlight::init();
+    lighter::init();
     revspin::init(); // vr_revolver_twirl_now, vr_revolver_twirl_test (vr_revspin.cpp)
     gearlights::init();
     chainsaw::init();

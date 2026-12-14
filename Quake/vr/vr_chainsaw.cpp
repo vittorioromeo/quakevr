@@ -40,6 +40,7 @@
 #include "tunables/vr_tunables_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
 #include "vr_gfx.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
@@ -758,7 +759,7 @@ bool grip(int hand, bool pressed)
     // An empty hand at the handle of the chainsaw in the other.
     const int           sawHand = 1 - hand;
     const hands::State& s       = hands::current();
-    if (!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) ||
+    if (!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) || lighter::held(hand) ||
         held::heldEntity(hand) != 0 || cl.stats[STAT_HEALTH] <= 0)
     {
         return false;
