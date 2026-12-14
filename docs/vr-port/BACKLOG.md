@@ -10,7 +10,7 @@ mock toss keeps the hand's speed; a slow toss may hit the open palm after the 0.
 
 ## 1. Open bugs and failing tests
 
-- Check residual single-finger clipping in PCVR after gripqa14. Replay grip_contacts_test.py seeds 1427 and 7419, especially bundle case 1 and rock case 51 (1427). See ROUND28, Procedural hand transfers.
+- Check thumb and single-finger clipping on angled pickups in PCVR. Replay grip_contacts_test.py seeds 1427 and 7419, especially rock 51 and brick 55 (1427). Inspect the cold contact retry cost. See ROUND28, Picking up props by their edges.
 
 - **Projectile checks (punch)**. Investigate agrunt 93 near misses and intermittent forearm odds against current hulls, plus two floor interceptions in shot_shape. Reproduced on 6d0a7a68be. Check agshot output directly because the outer runner reports 0/0.
 

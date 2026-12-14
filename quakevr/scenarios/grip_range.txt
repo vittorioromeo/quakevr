@@ -1,0 +1,5 @@
+title Firing range pickup grips
+map vrfiringrange
+god
+notarget
+hint Grab health, armour and ammo boxes from different sides. Look at the space between the fingertips and the surface as you pass each item to your other hand.
