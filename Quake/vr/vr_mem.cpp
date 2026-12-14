@@ -174,11 +174,19 @@ const char* name(ResetPhase phase)
 }
 
 Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept :
+    Reset(system, event, phase, forget, nullptr, nullptr)
+{
+}
+
+Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)(), void* owner, void (*clear)(void*)) noexcept
+    :
     system_(system),
     event_(event),
     phase_(phase),
     forget_(forget),
-    next_(nullptr)
+    next_(nullptr),
+    owner_(owner),
+    clear_(clear)
 {
     // After every reset whose place is not after this one's (one with the same event, phase and name: vr_resets test
     // fails on it, its place being the initialisers' order).

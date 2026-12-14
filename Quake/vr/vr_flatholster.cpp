@@ -707,7 +707,7 @@ void sendImpulse(int impulse)
 // asking the server for a weapon in the same hand.
 void trade(int hand, int impulse)
 {
-    if (lighter::held(hand))
+    if (lighter::busy(hand))
     {
         lighter::flatStowThen(impulse);
         return;
@@ -743,13 +743,13 @@ void click()
     {
         trade(b->act == Act::HolsterLeft ? HAND_OFF : HAND_MAIN, impulseOf(*b));
     }
-    else if (b->act == Act::HandDrop && b->index == c.lighterHand)
+    else if (b->act == Act::HandDrop && (b->index == c.lighterHand || lighter::busy(b->index)))
     {
         lighter::flatStow();
     }
     else
     {
-        if (b->act == Act::DropBoth && c.lighterHand >= 0)
+        if (b->act == Act::DropBoth && (c.lighterHand >= 0 || lighter::busy(HAND_OFF) || lighter::busy(HAND_MAIN)))
         {
             lighter::flatStow();
         }

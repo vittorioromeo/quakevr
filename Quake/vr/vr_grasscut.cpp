@@ -586,7 +586,7 @@ void frame(const SeatCtx& view, const bool sharedOnce)
     BladeHistory& blade = st.blades.get(view);
     if (blade.frame != host_framecount - 1)
     {
-        blade = BladeHistory{};
+        blade.had[0] = blade.had[1] = false;
     }
     blade.frame      = host_framecount;
     const double now = cl.time;

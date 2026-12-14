@@ -34,6 +34,11 @@ static bool serverWick(client_t& c, glm::vec3& p)
     if (!away && !(m->buttons & (hand ? protocol::QVR_BUTTON_MAINHANDBUSY : protocol::QVR_BUTTON_OFFHANDBUSY)))
         return false;
     p = l.lighterAt + (l.lighterRot * lighterpose::wickOffset + glm::vec3{0.f, 0.f, 0.45f}) * l.lighterScale();
+    if (!away)
+    {
+        const glm::vec3 edictOrg{c.edict->v.origin[0], c.edict->v.origin[1], c.edict->v.origin[2]};
+        p += edictOrg - m->origin;
+    }
     return glm::distance(p, away ? m->origin : m->hands[hand].pos) < (away ? 400.f : 12.f);
 }
 
