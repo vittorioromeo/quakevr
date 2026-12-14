@@ -153,6 +153,7 @@
 #include "vr_fgfx.hpp"
 #include "vr_meleehud.hpp"
 #include "vr_flail.hpp"
+#include "vr_dynamite_fx.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_meleeshow.hpp"
@@ -7485,6 +7486,7 @@ extern "C" void VR_SetupViewEntities()
         }
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
+        qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();
         seatView().drawnFromValid = false;
         return;
@@ -8017,7 +8019,8 @@ extern "C" void VR_SetupViewEntities()
     {
         return;
     }
-    addedFrame            = host_framecount;
+    addedFrame = host_framecount;
+    qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
     const bool sharedOnce = lastSharedFxFrame != host_framecount;
     lastSharedFxFrame     = host_framecount;
 

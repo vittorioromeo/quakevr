@@ -44,6 +44,7 @@
 #include "vr_chainsaw.hpp"
 #include "vr_magholster.hpp"
 #include "vr_flail.hpp"
+#include "vr_dynamite_fx.hpp"
 #include "vr_hue.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_flashlight.hpp"
@@ -2446,6 +2447,7 @@ extern "C" void VR_DrawSceneOpaque()
     adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
     magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
     flail::drawOpaque();      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
+    dynamite::drawOpaque();   // braided cords on carried and thrown props
     rope::drawOpaque();       // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque();  // the climbable ropes and chains (vr_climbrope.cpp)
     ladders::drawOpaque();    // the toolgun's ladders (vr_ladders.cpp)
