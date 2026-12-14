@@ -9,6 +9,7 @@
 #include "vr_geom.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_grasssound.hpp"
+#include "vr_avatar.hpp"
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
 #include "vr_hands.hpp"
@@ -88,6 +89,8 @@ struct HandPoints
     int         weaponSlot{-2}; // its slot (-2: not drawn)
     glm::vec3   heldA{0.f};     // the held thing's length's ends (vr_grass_hand_test)
     glm::vec3   heldB{0.f};
+    bool        spear{false};
+    glm::vec3   tip{}, tipDir{}, tipVel{};
     int         lastShapes{0};  // splatted last frame
     float       lastCrush{0.f}; // the most crush splatted last frame
 };
@@ -203,7 +206,12 @@ int heldPoints(const int num, Point* out, const int room, HandPoints& hp)
     const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
     const glm::mat3 axes    = held::axesFromAngles(e.angles, e.model->type == mod_brush);
     const auto      toWorld = [&](const glm::vec3& p) { return origin + axes * p; };
-    return alongBox(lo, hi, toWorld, out, room, hp);
+    const int       n       = alongBox(lo, hi, toWorld, out, room, hp);
+    for (int i = 0; i < n; ++i)
+    {
+        out[i].radius *= 0.5f; // match the narrow disturbance of a loose prop
+    }
+    return n;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -357,6 +365,18 @@ void handTo(const char* hand, const glm::vec3& p)
 [[nodiscard]] float leanAt(const glm::vec3& p)
 {
     return grass::bladeLean(glm::vec3{p.x, p.y, floorAt(p)});
+}
+
+// A wide stance can leave the texel between the boots untouched. Check
+// the two actual ankle positions independently of the bend map's sole offsets.
+[[nodiscard]] float underFeet(const glm::vec3& fallback)
+{
+    avatar::Skeleton rig;
+    if (avatar::skeleton(rig) && rig.legs)
+    {
+        return za::max(leanAt(rig.ankle[0]), leanAt(rig.ankle[1]));
+    }
+    return leanAt(fallback);
 }
 
 // Blades beside where you stand that neither your feet nor your hands' places reach (the jump's check).
@@ -956,7 +976,7 @@ void testStep()
                          test.gateViews,
                          portals::mapGates()));
             }
-            const float feetLean = leanAt(test.spot);
+            const float feetLean = underFeet(test.spot);
             const float flat     = za::clamp(vr_grass_crush.value, 0.f, 88.f);
             check(feetLean > flat * 0.5f,
                   va("standing on the grass: the blade under your feet drawn crushed (%.0f degrees, Flatness %.0f)",
@@ -1212,7 +1232,7 @@ void testStep()
                 return;
             }
             const entity_t& pe       = cl_entities[cl.viewentity]; // (where you came down)
-            const float     feetLean = leanAt(glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2]});
+            const float     feetLean = underFeet(glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2]});
             const float     flat     = za::clamp(vr_grass_crush.value, 0.f, 88.f);
             // (back on the turf you left: a throw that ended on a ledge, or never came down, is not a landing on grass)
             const float off  = glm::length(glm::vec2{pe.origin[0] - test.spot.x, pe.origin[1] - test.spot.y});
@@ -1282,6 +1302,14 @@ void info_f()
     for (int h = 0; h < 2; ++h)
     {
         const HandPoints& hp = local().hand[h];
+        if (hp.spear)
+        {
+            Con_Printf("grass hands: spear cutting tip %.1f %.1f %.1f, edge 4 units, speed %.1f\n",
+                       hp.tip.x,
+                       hp.tip.y,
+                       hp.tip.z,
+                       glm::length(hp.tipVel));
+        }
         Con_Printf(
             "grass hands: %s hand %d benders (%s; its weapon entity %s, slot %d; hand empty %d), %d shapes last "
             "frame, crush %.2f, at %.0f %.0f %.0f\n",
@@ -1321,8 +1349,10 @@ void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity wea
         {
             old[i] = hp.pts[i];
         }
-        hp.count = 0;
-        hp.holds = false;
+        const bool wasSpear = hp.spear;
+        hp.spear            = false;
+        hp.count            = 0;
+        hp.holds            = false;
         if (!on)
         {
             hp.weaponName = ""; // (vr_grass_hand_info: no weapon of a frame not looked at; gemrev low)
@@ -1346,6 +1376,22 @@ void frame(const SeatCtx& ctx, const hands::State& s, const view::ViewEntity wea
         }
         hp.count += n;
         hp.holds = n > 0;
+        // The spear's drawn point can move rapidly while the gripping hand is still.
+        // Its shaft brushes grass along the whole box but has no cutting edge.
+        if (hp.holds && q_strcasestr(hp.weaponName, "spear"))
+        {
+            glm::vec3 handle, tip;
+            if (view::heldWeaponLine(h, handle, tip) && glm::length(tip - handle) > 0.1f)
+            {
+                const glm::vec3 d = tip - hp.tip;
+                hp.tipVel = wasSpear && st.frame == host_framecount - 1 && dt > 0.f && dt < 0.25f && glm::length(d) < JUMP_CUT
+                                ? d / dt
+                                : glm::vec3{0.f};
+                hp.spear  = true;
+                hp.tip    = tip;
+                hp.tipDir = glm::normalize(tip - handle);
+            }
+        }
         // Each one's speed from its last place (the same point of the same thing as last frame)
         const bool timed = st.frame == host_framecount - 1 && st.player == ctx.viewEntity() && dt > 0.f && dt < 0.25f &&
                            was == hp.count;
@@ -1400,8 +1446,9 @@ void sampleRemote(const SeatCtx& ctx, GrassHands& pose, const RemotePlayerCtx& p
             }
         }
     }
-    pose.frame = host_framecount;
-    pose.time  = ctx.client().time;
+    pose.player = player.entNum;
+    pose.frame  = host_framecount;
+    pose.time   = ctx.client().time;
 }
 
 template <typename F>
@@ -1436,7 +1483,7 @@ void forEachPose(const SeatCtx& ctx, F&& fn)
     });
 }
 
-int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordStats)
+int splatPose(const SeatCtx& ctx, GrassHands& st, float gather, bool recordStats)
 {
     if (st.frame < host_framecount - 1)
     {
@@ -1454,10 +1501,13 @@ int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordSta
     const float crush   = za::clamp(vr_grass_hand_crush.value, 0.f, 1.f);
     const float dur     = za::clamp(vr_grass_hand_wake.value, 0.05f, 20.f);
     int         total   = 0;
-    for (HandPoints& hp : st.hand)
+    for (int h = 0; h < 2; ++h)
     {
-        int   shapes = 0;
-        float bestK  = 0.f;
+        HandPoints& hp     = st.hand[h];
+        float       speed2 = 0.f;
+        glm::vec3   brushAt{};
+        int         shapes = 0;
+        float       bestK  = 0.f;
         for (int i = 0; i < hp.count; ++i)
         {
             const Point& p = hp.pts[i];
@@ -1465,7 +1515,7 @@ int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordSta
             {
                 continue;
             }
-            const float dx = p.at.x - eye.x, dy = p.at.y - eye.y;
+            const float dx = p.at.x - ctx.eye().x, dy = p.at.y - ctx.eye().y;
             const float rMax = gather + p.radius;
             if (dx * dx + dy * dy > rMax * rMax)
             {
@@ -1495,8 +1545,23 @@ int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordSta
                                 k,
                                 dur,
                                 true});
+            const float speed = glm::dot(p.vel, p.vel);
+            if (speed > speed2 && (push > 0.f || k > 0.f))
+            {
+                speed2  = speed;
+                brushAt = glm::vec3{p.at.x, p.at.y, za::max(floorZ, bottom)};
+            }
             ++shapes;
             bestK = za::max(bestK, foot > 0.f ? k : 0.f);
+        }
+        if (speed2 > 0.f && st.frame == host_framecount)
+        {
+            grasssound::brush(st.player,
+                              h,
+                              brushAt,
+                              glm::sqrt(speed2),
+                              ctx.client().time,
+                              static_cast<float>(ctx.client().time - ctx.client().oldtime));
         }
         if (recordStats)
         {
@@ -1515,16 +1580,15 @@ int splatPose(GrassHands& st, const glm::vec3& eye, float gather, bool recordSta
 
 int splat(const SeatCtx& ctx)
 {
-    int             total  = 0;
-    const glm::vec3 eye    = ctx.eye();
-    const float     gather = bendmap::fadeSpan().y;
-    GrassHands&     mine   = localHands.get(ctx);
+    int         total  = 0;
+    const float gather = bendmap::fadeSpan().y;
+    GrassHands& mine   = localHands.get(ctx);
     mine.otherPoints = mine.otherShapes = 0;
     forEachPose(ctx,
                 [&](GrassHands& pose)
     {
         const bool isMine = &pose == &mine;
-        const int  shapes = splatPose(pose, eye, gather, isMine);
+        const int  shapes = splatPose(ctx, pose, gather, isMine);
         total += shapes;
         if (!isMine)
         {
@@ -1581,7 +1645,8 @@ bool bluntModel(const char* name)
 
 bool sharpModel(const char* name)
 {
-    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe", "bayonet"})
+    for (const char* w :
+         {"spear", "axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe", "bayonet"})
     {
         if (q_strcasestr(name, w))
         {
@@ -1634,6 +1699,17 @@ bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b
     if (!hp.holds || hp.count < 2 || hp.weaponSlot < 0)
     {
         return false;
+    }
+    if (edge == Edge::Sharp && q_strcasestr(hp.weaponName, "spear"))
+    {
+        if (!hp.spear || glm::length(hp.tipVel) < minSpeed)
+        {
+            return false;
+        }
+        vel = hp.tipVel;
+        a   = hp.tip - hp.tipDir * 4.f;
+        b   = hp.tip;
+        return true;
     }
     float fastest = 0.f;
     for (int i = 1; i < hp.count; ++i)

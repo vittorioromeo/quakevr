@@ -1,6 +1,7 @@
 // vr_grasscut.cpp -- cutting the grass with a blade (grasscut; vr_grasscut.hpp).
 
 #include "vr_grasscut.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_grass.hpp"
@@ -89,6 +90,7 @@ struct BladeHistory
     bool      had[2]{false, false}; // a blade swept last frame (its ends below)
     glm::vec3 lastA[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 lastB[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    int       slot[2]{-1, -1};
     int       flatCount[2]{-1, -1}; // the flat swing last cut (lastStrike's count)
     int       frame{-1};
 };
@@ -262,7 +264,9 @@ int flatSwing(BladeHistory& blade, const int h)
     }
     const float     span  = burnmap::cutSpan();
     const float     minH  = za::clamp(vr_grass_cut_min.value, 0.f, 64.f);
-    const float     flatH = vr_grass_cut_flat.value != 0.f
+    const qmodel_t* model = weapons::heldModel(h);
+    const bool      spear = model && q_strcasestr(model->name, "spear");
+    const float     flatH = !spear && vr_grass_cut_flat.value != 0.f
                                 ? za::max(za::clamp(vr_grass_cut_flat_height.value, 0.f, 64.f), minH)
                                 : -1.f;
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
@@ -284,6 +288,11 @@ int flatSwing(BladeHistory& blade, const int h)
             {
                 continue; // (only in front of you)
             }
+            if (spear)
+            {
+                cells += cutPoint(p, span, minH, -1.f, v, span + 8.f) ? 1 : 0;
+                continue;
+            }
             for (const float s : {-1.f, 0.f, 1.f})
             {
                 const glm::vec3 q{p.x + side.x * s, p.y + side.y * s, p.z};
@@ -295,29 +304,38 @@ int flatSwing(BladeHistory& blade, const int h)
     return cells;
 }
 
-// carvebits (his note 2026-12-12: the clippings "hover and float above the destroyed geometry"): whether the clipping
-// still has a floor. One whose floor a carve took falls straight down to what is under it now: a line a clipping, and
-// only where its floor went (outside the carved boxes nothing is asked). False: nothing under it.
+// A clipping can drift across a slope or off a ledge. Trace at its landing
+// coordinates once, then again only if a carve takes its support.
 [[nodiscard]] bool floorUnder(Clip& c)
 {
     const glm::vec3 at{c.bottom.x, c.bottom.y, c.floorZ};
-    if (!carvedecor::supportGone(at, glm::vec3{0.f, 0.f, -1.f}))
+    if (c.lying >= 0.f && !carvedecor::supportGone(at, glm::vec3{0.f, 0.f, -1.f}))
     {
         return true;
     }
-    const trace_t tr = worldtrace::worldOnly(glm::vec3{at.x, at.y, za::max(at.z, c.bottom.z) + 1.f},
+    const trace_t tr = worldtrace::worldOnly(glm::vec3{at.x, at.y, za::max(at.z, c.bottom.z) + (c.lying < 0.f ? 12.f : 1.f)},
                                              glm::vec3{at.x, at.y, at.z - HOLE_DEEPEST});
     if (tr.startsolid || tr.fraction >= 1.f)
     {
         return false;
     }
     const float z = tr.endpos[2];
-    if (z < c.floorZ - 0.5f) // (else a floor too thin for the check: it lies there still)
+    // Lay the clipping along the slope rather than horizontally above it.
+    if (tr.plane.normal[2] > 0.1f)
+    {
+        const float uphill = tr.plane.normal[0] * za::cos(c.heading) + tr.plane.normal[1] * za::sin(c.heading);
+        c.tilt             = HALF_PI + za::atan2(uphill, tr.plane.normal[2]);
+    }
+    if (z < c.floorZ - 0.5f)
     {
         c.floorZ = z;
         c.vel    = glm::vec3{0.f, 0.f, za::min(c.vel.z, 0.f)};
         c.lying  = -1.f;
         ++st.stats.refloored;
+    }
+    else if (c.lying < 0.f)
+    {
+        c.floorZ = z;
     }
     return true;
 }
@@ -349,7 +367,6 @@ void clipsStep(const float dt)
             if (c.bottom.z <= c.floorZ + LIE_OVER && c.vel.z <= 0.f)
             {
                 c.bottom.z = c.floorZ + LIE_OVER;
-                c.tilt     = HALF_PI; // (lying on the floor)
                 c.lying    = 0.f;
             }
             else
@@ -614,6 +631,9 @@ void frame(const SeatCtx& view, const bool sharedOnce)
         const bool held = grass::grasshands::bladeSweep(h, 0.f, a, b, vel); // (any speed: the threshold below)
         if (held)
         {
+            const int slot     = weapons::slotForModel(weapons::heldModel(h));
+            blade.had[h]       = blade.had[h] && slot == blade.slot[h];
+            blade.slot[h]      = slot;
             const float speed  = glm::length(vel);
             st.stats.lastSpeed = za::max(st.stats.lastSpeed, speed);
             if (speed >= za::clamp(vr_grass_cut_speed.value, 0.f, 2000.f))
@@ -913,6 +933,22 @@ void testDirect()
     const glm::vec3 f    = test.spot;
     const float     span = burnmap::cutSpan();
     burnmap::clearCuts();
+    clearClips();
+
+    // A clipping drifted off a ledge 12 units above the turf. Its cached
+    // cut height must not stop it from falling all the way to the ground.
+    Clip& drift  = st.clips[0];
+    drift        = Clip{};
+    drift.bottom = f + glm::vec3{0.f, 0.f, 12.f};
+    drift.floorZ = drift.bottom.z;
+    drift.len    = 6.f;
+    st.count     = 1;
+    for (int i = 0; i < 36 && st.count && drift.lying < 0.f; ++i)
+    {
+        clipsStep(1.f / 72.f);
+    }
+    check(st.count == 1 && drift.lying >= 0.f && za::fabs(drift.bottom.z - f.z) < 1.f,
+          va("clipping settles on terrain below a ledge (%.2f units over turf)", drift.bottom.z - f.z));
     clearClips();
 
     // Off: nothing
@@ -1309,6 +1345,7 @@ void testFrame()
                       grass::grasshands::bluntModel("progs/v_hammer.mdl") &&
                       !grass::grasshands::bluntModel("progs/v_axe.mdl") && grass::grasshands::sharpModel("progs/v_axe.mdl") &&
                       grass::grasshands::sharpModel("progs/v_ksword.mdl") &&
+                      grass::grasshands::sharpModel("progs/v_spear.mdl") &&
                       grass::grasshands::sharpModel("progs/bayonet.mdl") &&
                       grass::grasshands::sharpModel("progs/v_chainsaw.mdl"),
                   "blunt: the crowbar, Mjolnir; bladed: the axe, the swords, the bayonet, the chainsaw");
