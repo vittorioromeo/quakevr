@@ -5,11 +5,9 @@
 
 namespace qvr::lighterfx
 {
-// Once per seat after posing the hands. False when the local flame went out.
-[[nodiscard]] bool update(int hand, const glm::vec3& wick, const glm::vec3& up);
+// Once per seat after posing the hands. Hand -1 when loose. False when the local flame went out.
+[[nodiscard]] bool update(int hand, const glm::vec3& wick, const glm::vec3& up, float scale = 1.f);
 void               clear();
 // Another player's lit lighter, once per visible player. Only the owner decides if it goes out.
-void remote(int player, const glm::vec3& wick, const glm::vec3& up);
-void drawOpaque();
-void drawTranslucent();
+void remote(int player, const glm::vec3& wick, const glm::vec3& up, float scale = 1.f);
 } // namespace qvr::lighterfx

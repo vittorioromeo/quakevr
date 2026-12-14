@@ -74,6 +74,7 @@ extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); /
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "vr_api_core.h"
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
 #include "cmd.h"
@@ -1069,6 +1070,35 @@ bool walltorch::flame(int ent, glm::vec3& foot, glm::vec3& tip)
     return true;
 }
 
+void walltorch::miniature(const glm::vec3& wick, const glm::vec3& tip, float phase)
+{
+    qmodel_t*   model  = ::fire();
+    const float height = glm::distance(tip, wick);
+    if (!model || height < 0.001f)
+    {
+        return;
+    }
+    entity_t* ent = CL_NewTempEntity();
+    if (!ent)
+    {
+        return;
+    }
+    const float     top   = model->maxs[2] > fireBase + 1.f ? model->maxs[2] : fireBase + flameTopDefault;
+    const float     scale = height / (top - fireBase);
+    const glm::vec3 up    = (tip - wick) / height;
+    const glm::vec3 side  = glm::normalize(glm::cross(up, glm::vec3{1.f, 0.f, 0.f}));
+    held::anglesFromAxes(glm::mat3{glm::cross(side, up), side, up}, ent->angles, false);
+    geom::store(wick - up * (fireBase * scale), ent->origin);
+    ent->model    = model;
+    ent->syncbase = phase;
+    // The byte scale alone cannot go below 1/16. Use the same exact transform as the full-sized
+    // flames and register the anchor already placed, so hot::sources skips this visual copy too.
+    const int code = za::clamp(static_cast<int>(za::ceil(scale * ENTSCALE_DEFAULT)), 1, 255);
+    ent->scale     = static_cast<byte>(code);
+    stretches.pushBack({ent, glm::vec3{0.78f, 0.78f, 1.f} * (scale * ENTSCALE_DEFAULT / static_cast<float>(code))});
+    anchors.pushBack({ent, 0, wick, wick, scale, true});
+}
+
 bool walltorch::isTakenFlame(const entity_t* e)
 {
     if (!fireModel || !e || e->model != fireModel)
@@ -1145,6 +1175,11 @@ void walltorch::tiltTest()
 
 void walltorch::prepare()
 {
+    if (cl.protocolflags & PRFL_QUAKEVR)
+    {
+        (void)::fire(); // A lighter can be drawn even on a map without torches.
+        return;
+    }
     for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
     {
         const auto& info = modelmeta::get(cl.model_precache[i]);
