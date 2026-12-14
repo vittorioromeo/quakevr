@@ -1,0 +1,88 @@
+// Client-side replication of gear that travels with a player. The existing
+// pose builders own placement (tracked VR or procedural flat hands). Both
+// modes sample their active seat, even for a loopback splitscreen move.
+// A new piece needs an owner, hand reservation, captures for both modes,
+// a pose on the wire and a remote drawer, including its world effects.
+//
+// Entity-backed gear follows the entity instead. Dynamite, bundles, grenades
+// and loose props are edicts with carry state and entity snapshots. Never
+// duplicate those models here. Sheaths, pouch and gadget use VrDrawnGear's
+// indexed worn slots. Weapons use VrDrawnHand / VrGunLook.
+#pragma once
+#include "vr_move.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_flashlight.hpp"
+#include "vr_lighter.hpp"
+
+namespace qvr::gearNet
+{
+using Draw    = void(const SeatCtx&, int, const VrDrawnLamp&, const glm::vec3&, view::ViewEntity&);
+using Capture = void(const SeatCtx&, VrMove&);
+void captureLamp(const SeatCtx&, VrMove&);
+void captureLighter(const SeatCtx&, VrMove&);
+void drawLamp(const SeatCtx&, int, const VrDrawnLamp&, const glm::vec3&, view::ViewEntity&);
+void drawLighter(const SeatCtx&, int, const VrDrawnLamp&, const glm::vec3&, view::ViewEntity&);
+
+struct Entry
+{
+    seat::Part owner;
+    bool (*held)(int);
+    Capture * vr, *flat;
+    Draw*     remote;
+    za::U8    present;
+    glm::vec3 VrDrawnLamp::* position;
+    glm::quat VrDrawnLamp::* rotation;
+    za::U8                   detached; // lid flag for a world-space pose independent of the body
+};
+
+enum Slot
+{
+    Lamp,
+    Lighter,
+    Count
+};
+// The flashlight initializes the shared flags before the lighter adds its
+// independent state. Local capture is identical for both modes today.
+inline constexpr Entry
+    table[Count]{{seat::Part::Flashlight,
+                  flashlight::holds,
+                  captureLamp,
+                  captureLamp,
+                  drawLamp,
+                  VrDrawnLamp::placedBit,
+                  &VrDrawnLamp::origin,
+                  &VrDrawnLamp::rot,
+                  0},
+                 {seat::Part::Lighter,
+                  lighter::held,
+                  captureLighter,
+                  captureLighter,
+                  drawLighter,
+                  VrDrawnLamp::lighterBit,
+                  &VrDrawnLamp::lighterAt,
+                  &VrDrawnLamp::lighterRot,
+                  VrDrawnLamp::loose}};
+
+static_assert(
+    []
+{
+    int flags = 0;
+    for (const Entry& e : table)
+    {
+        if (!e.held || !e.vr || !e.flat || !e.remote || !e.position || !e.rotation || e.owner == seat::Part::Count ||
+            !e.present || (flags & e.present))
+            return false;
+        flags |= e.present;
+    }
+    return true;
+}(),
+    "Replicated gear requires complete, non-overlapping local and remote routes");
+
+inline bool held(int h)
+{
+    for (const Entry& e : table)
+        if (e.held(h))
+            return true;
+    return false;
+}
+} // namespace qvr::gearNet

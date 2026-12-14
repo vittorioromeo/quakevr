@@ -110,6 +110,28 @@
 #include "vr_grasp.hpp"
 #include "vr_seat.hpp"
 #include "vr_seat_dispatch.hpp"
+#include "vr_gear_net.hpp"
+
+namespace qvr::gearNet
+{
+void drawLamp(const SeatCtx&, int e, const VrDrawnLamp& lamp, const glm::vec3& origin, view::ViewEntity& ent)
+{
+    flashlight::drawOther(e, lamp, origin, ent);
+}
+
+void drawLighter(const SeatCtx& ctx, int e, const VrDrawnLamp& l, const glm::vec3& origin, view::ViewEntity& ent)
+{
+    const auto  at    = origin + l.lighterAt;
+    const auto& rot   = l.lighterRot;
+    const int   frame = za::min(8, l.lid & 15);
+    lighterpose::drawOther(at, rot, frame, ent, l.lighterScale());
+    if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
+        lighterfx::remote(ctx, e,
+                          at + rot * lighterpose::wickOffset * l.lighterScale(),
+                          rot * glm::vec3{0.f, 0.f, 1.f},
+                          l.lighterScale());
+}
+} // namespace qvr::gearNet
 
 namespace qvr::mpavatar
 {
@@ -178,7 +200,7 @@ struct Drawn
     // the magazines, the ammo screens; view::drawGunParts), in his hands and holsters; his torch.
     view::GunParts    gun[2];
     view::GunParts    holsterGun[VrDrawnHolsters::count];
-    view::ViewEntity  lamp, lighter;
+    view::ViewEntity  lights[gearNet::Count];
     view::PowerupLook powerups;                    // his power-ups' look as drawn (syncfix)
     view::ViewEntity  gear[VrDrawnGear::count];    // his worn gear (syncfix: VrDrawnGear's order)
     view::ViewEntity  pouchItem[pouchitems::most]; // the rounds in his ammo pouch (syncfix2: view::posePouchItems)
@@ -402,12 +424,19 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
         }
     }
     const VrDrawnLamp& lamp = a.lamp;
-    const glm::vec3    at   = d.placedAt + lamp.origin;
-    const glm::vec3    dir  = lamp.rot * glm::vec3{1.f, 0.f, 0.f};
+    if (lamp.flags & VrDrawnLamp::lighterBit)
+        Con_Printf("mp_lighter: ent=%d shown=%d lit=%d frame=%d size16=%d\n",
+                   e,
+                   vis(d.lights[gearNet::Lighter]),
+                   (lamp.lid & VrDrawnLamp::burning) ? 1 : 0,
+                   lamp.lid & 15,
+                   lamp.size16);
+    const glm::vec3 at  = d.placedAt + lamp.origin;
+    const glm::vec3 dir = lamp.rot * glm::vec3{1.f, 0.f, 0.f};
     Con_Printf("mp_lamp: ent=%d flags=%d shown=%d lit=%d lights=%d beam=%d range=%.0f at=%.1f %.1f %.1f dir=%.3f %.3f %.3f\n",
                e,
                lamp.flags,
-               vis(d.lamp),
+               vis(d.lights[gearNet::Lamp]),
                (lamp.flags & VrDrawnLamp::litBit) ? 1 : 0,
                flashlight::otherLights(e),
                flashlight::otherBeam(e),
@@ -1572,28 +1601,13 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
         }
     }
     drawHolsteredParts(d, a, doll ? 0 : e);
-    d.lighter.visible = false;
-    if (doll)
+    const auto ctx = seat::currentCtx();
+    for (int i = 0; i < gearNet::Count; ++i)
     {
-        d.lamp.visible = false; // (a dead body's torch: none; its lights are keyed by player, his living copy's)
-    }
-    else
-    {
-        flashlight::drawOther(e, a.lamp, origin, d.lamp);
-        const auto& l = a.lamp;
-        if (l.flags & VrDrawnLamp::lighterBit)
-        {
-            const auto  at    = origin + l.lighterAt;
-            const auto& rot   = l.lighterRot;
-            const int   frame = za::min(8, l.lid & 15);
-            lighterpose::drawOther(at, rot, frame, d.lighter, l.lighterScale());
-            if ((l.lid & VrDrawnLamp::burning) && frame >= 5)
-                lighterfx::remote(seat::currentCtx(),
-                                  e,
-                                  at + rot * lighterpose::wickOffset * l.lighterScale(),
-                                  rot * glm::vec3{0.f, 0.f, 1.f},
-                                  l.lighterScale());
-        }
+        const auto& entry   = gearNet::table[i];
+        d.lights[i].visible = false;
+        if (!doll && (a.lamp.flags & entry.present))
+            entry.remote(ctx, e, a.lamp, origin, d.lights[i]);
     }
 }
 
@@ -1726,8 +1740,9 @@ void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avat
             at -= shift;
         }
         // The climbing correction belongs to the avatar, never to gear resting in the world.
-        if (moved.lamp.lid & VrDrawnLamp::loose)
-            moved.lamp.lighterAt -= shift;
+        for (const auto& entry : gearNet::table)
+            if (moved.lamp.lid & entry.detached)
+                (moved.lamp.*entry.position) -= shift;
         setupHands(slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
         setupBody(slot, e, moved, origin + shift, doll);
@@ -1759,8 +1774,8 @@ void forEachDrawn(Drawn& d, F&& f)
             f(ve);
         }
     }
-    f(d.lamp);
-    f(d.lighter);
+    for (auto& light : d.lights)
+        f(light);
     for (view::ViewEntity& ve : d.gear)
     {
         f(ve);
@@ -2930,15 +2945,15 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
             }
         }
     }
-    if (p.lamp.flags & b.lamp.flags & VrDrawnLamp::lighterBit)
+    for (const auto& entry : gearNet::table)
     {
-        b.lamp.lighterAt  = glm::mix(p.lamp.lighterAt, b.lamp.lighterAt, t);
-        b.lamp.lighterRot = glm::slerp(p.lamp.lighterRot, b.lamp.lighterRot, t);
-    }
-    if ((p.lamp.flags & VrDrawnLamp::placedBit) && (b.lamp.flags & VrDrawnLamp::placedBit)) // (his torch: wpnsync)
-    {
-        b.lamp.origin = glm::mix(p.lamp.origin, b.lamp.origin, t);
-        b.lamp.rot    = glm::slerp(p.lamp.rot, b.lamp.rot, t);
+        if (p.lamp.flags & b.lamp.flags & entry.present)
+        {
+            auto& at  = b.lamp.*entry.position;
+            auto& rot = b.lamp.*entry.rotation;
+            at        = glm::mix(p.lamp.*entry.position, at, t);
+            rot       = glm::slerp(p.lamp.*entry.rotation, rot, t);
+        }
     }
     return b;
 }
@@ -3153,7 +3168,8 @@ void addDrawn(int e, const entity_t* replace)
             add(ve);
         }
     }
-    add(d.lamp);
+    for (auto& light : d.lights)
+        add(light);
     for (view::ViewEntity& ve : d.gear)
     {
         add(ve);
@@ -3659,7 +3675,7 @@ const view::ViewEntity* find(const entity_t* e)
     {
         found = in(d.holsterGun[i].part, view::GunParts::Count);
     }
-    found = found ? found : in(&d.lamp, 1);
+    found = found ? found : in(d.lights, gearNet::Count);
     found = found ? found : in(d.pauldron, 2);
     found = found ? found : in(d.pauldronArm, 2);
     found = found ? found : in(d.plate, Drawn::plateCount);
