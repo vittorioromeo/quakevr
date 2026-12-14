@@ -10,7 +10,7 @@ MODES=${BM_MODES:-flat mock}
 CASES=${BM_CASES:-1 2}
 KIT=C:/OHWorkspace/qvr-kit
 HERE=$(dirname "$0")
-SHOTS=$KIT/bases/$AGENT/qbase/quakevr/screenshots
+SHOTS=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots
 MIN_DARK=${MIN_DARK:-60}
 mkdir -p "$OUT"
 pass=0
@@ -22,7 +22,7 @@ for mode in $MODES; do
     for c in $CASES; do
         tag=${mode}_case$c
         bash $KIT/run.sh "$AGENT" "${extra[@]}" -Clean -Out "$OUT/${tag}_composed.png" -Filter "burnmark|permdecals: |Host_Error|SV_Error|ENGINE" -Timeout 180 \
-            -QuitOn "^burnmark: loadeds*$" \
+            -QuitOn "^burnmark: loaded" \
             -Script "vr_test_spawn 5;map vrtesthall;wait30;developer 1;god;notarget;r_drawentities 0;vr_burnmark_test $c" 2>&1 | grep -v "^$\|low-impact\|gadget\|composed" | cut -c1-120 | tail -5
         n=0
         for f in $(ls -tr "$SHOTS"/*.png); do
