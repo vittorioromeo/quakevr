@@ -203,6 +203,7 @@ enum class TestStep : za::U8
     Load,
     Place,
     Sweep,
+    Swipe,
     Press,
     High,
     GunSet,
@@ -219,10 +220,12 @@ constexpr float testPlayerFeet = 24.f;
 
 struct GrassHandTest
 {
-    double wakeLeft{-1.0};   // cl.time as the sweeping hand's bend last reached the wake's blades
-    double moveFrom{0.0};    // cl.time as the sweep or the drag began (moveFrames)
-    float  moveF{0.f};       // the sweep's or the drag's frames so far, at 72 a second (moveFrames)
-    bool   gunMid{false};    // the drag's halfway reading taken
+    double wakeLeft{-1.0}; // cl.time as the sweeping hand's bend last reached the wake's blades
+    double moveFrom{0.0};  // cl.time as the sweep or the drag began (moveFrames)
+    float  moveF{0.f};     // the sweep's or the drag's frames so far, at 72 a second (moveFrames)
+    bool   gunMid{false};  // the drag's halfway reading taken
+    bool   swipe{false};   // vr_grass_hand_test e1m3 swipe: reverse across one blade several times
+    float  swipeMin{0.f}, swipeMax{0.f}, swipeLast{0.f}, swipeStep{0.f};
     int    placedAt{0};      // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
     int    walkAt{0};        // Place: the frame you were set walking (0: not yet)
     bool   noWalk{false};    // walking, you are moved off this spot: the test stays in noclip
@@ -719,7 +722,7 @@ void testStep()
     // frame 2" went out before the server had moved you there, and "40 frames standing" was over before the hand
     // arrived: the sweep then began with the hand up to 48 units off its line). A sweep and a drag move every frame
     // drawn, by the clock (moveFrames).
-    const bool moving = test.step == TestStep::Sweep || test.step == TestStep::Gun;
+    const bool moving = test.step == TestStep::Sweep || test.step == TestStep::Swipe || test.step == TestStep::Gun;
     if (!moving)
     {
         if (cl.time >= test.tickAt && cl.time - test.tickAt < 0.9 / 72.0)
@@ -991,8 +994,48 @@ void testStep()
                 }
                 return;
             }
-            Cvar_SetValueQuick(&vr_mock_hand_to_absolute, test.absoluteWas);
             checkSweep();
+            if (test.swipe)
+            {
+                test.step   = TestStep::Swipe;
+                test.frames = 0;
+                return;
+            }
+            Cvar_SetValueQuick(&vr_mock_hand_to_absolute, test.absoluteWas);
+            handTo("off", pressAt());
+            test.step   = TestStep::Press;
+            test.frames = 0;
+            return;
+        }
+        case TestStep::Swipe:
+        {
+            // A 144 u/s stroke across the centre of one texel, reversing every eight frames.
+            const float f    = moveFrames();
+            glm::vec3   root = sweepAt(0.5f);
+            for (int k = 0; k < 2; ++k)
+            {
+                root[k] = (za::floor(root[k] / bendmap::TEXEL) + 0.5f) * bendmap::TEXEL;
+            }
+            const float phase = f - 16.f * za::floor(f / 16.f);
+            handTo("off", root + glm::vec3{8.f - 2.f * za::fabs(phase - 8.f), 0.f, 0.f});
+            const float bend = texelAt(root).push.x;
+            if (f > 16.f)
+            {
+                test.swipeMin  = za::min(test.swipeMin, bend);
+                test.swipeMax  = za::max(test.swipeMax, bend);
+                test.swipeStep = za::max(test.swipeStep, za::fabs(bend - test.swipeLast));
+            }
+            test.swipeLast = bend;
+            if (f < 64.f)
+            {
+                return;
+            }
+            check(test.swipeMin < -0.1f && test.swipeMax > 0.1f && test.swipeStep < 0.6f,
+                  va("alternating swipes bend both ways smoothly (%.3f to %.3f, largest step %.3f rad)",
+                     test.swipeMin,
+                     test.swipeMax,
+                     test.swipeStep));
+            Cvar_SetValueQuick(&vr_mock_hand_to_absolute, test.absoluteWas);
             handTo("off", pressAt());
             test.step   = TestStep::Press;
             test.frames = 0;
@@ -1199,9 +1242,10 @@ void test_f()
         Con_Printf("vr_grass_hand_test: already running\n");
         return;
     }
-    test      = GrassHandTest{};
-    test.map  = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
-    test.gate = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "gate"); // vr_grass_hand_test <map> gate
+    test       = GrassHandTest{};
+    test.map   = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
+    test.gate  = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "gate"); // vr_grass_hand_test <map> gate
+    test.swipe = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "swipe");
     // (a last word `trace`: every frame of the sweep printed, the asked place against the hand's)
     test.traceAll = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(Cmd_Argc() - 1), "trace");
     if (Cmd_Argc() > 5 && !q_strcasecmp(Cmd_Argv(2), "at")) // vr_grass_hand_test <map> at <x> <y> <z>
@@ -1330,12 +1374,16 @@ int splat()
             const float depth = za::clamp(1.f - over / top, 0.f, 1.f);
             const float k     = crush * (1.f - geom::smoothstep(PRESSED, PRESSED + crushHi, over, 1e-4f));
             const float foot  = k > 0.01f ? p.radius * 0.7f : 0.f;
-            // Its bottom for the map: the map's texel reaches its shape's radius over and under the bottom, so one in
-            // the blades' tops is brought down within that of the floor (its push weaker there: `depth`).
-            const float reach = za::max(p.radius, foot);
-            const float z     = za::clamp(bottom, floorZ, floorZ + reach * 1.4f);
+            // Keep the real bottom: a hand over a short blade can still be below the tallest tuft.
             bendmap::splatCircle(
-                bendmap::Circle{glm::vec3{p.at.x, p.at.y, z}, glm::vec2{p.vel}, p.radius, push * (0.35f + 0.65f * depth), foot, k, dur});
+                bendmap::Circle{glm::vec3{p.at.x, p.at.y, za::max(floorZ, bottom)},
+                                glm::vec2{p.vel},
+                                p.radius,
+                                push * (0.35f + 0.65f * depth),
+                                foot,
+                                k,
+                                dur,
+                                true});
             ++hp.lastShapes;
             hp.lastCrush = za::max(hp.lastCrush, foot > 0.f ? k : 0.f);
         }
