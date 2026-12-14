@@ -1,6 +1,6 @@
 // Client frame/seat entrypoints only. Pass the resulting view down to feature code.
 #ifdef QVR_SERVER_TU
-#error "A server cannot dispatch a client view"
+    #error "A server cannot dispatch a client view"
 #endif
 #pragma once
 #include "vr_seat_ctx.hpp"

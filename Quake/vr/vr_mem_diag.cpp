@@ -17,6 +17,7 @@
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_mem.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -155,6 +156,12 @@ void test()
 
     // The registry: the test's own resets, made out of their order, run in it (phase, then name), each once a run; made
     // here and gone at the scope's end.
+    {
+        seat::SharedWorld<int, ResetEvent::Test> probe{"probe"};
+        probe.get() = 17;
+        resetAll(ResetEvent::Test);
+        check(probe.get() == 0, "SharedWorld clears its value on reset");
+    }
     resetsTest.ran.clear();
     {
         Reset c{"c", ResetEvent::Test, ResetPhase::State, [] { resetsTest.ran.pushBack('c'); }};
