@@ -11687,3 +11687,10 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - The idle drill uses normal wall pushback. The spinning bit brings it into line over 125 ms and release reverses the motion. Near the eye the housing tucks low and to the side. The support hand follows the bar through both poses. The headset keeps its original penetration timing.
 - Added drill_test.sh wall for a close approach in vrtesthall and separate idle and running assertions in aim. Across the drill modes 61 checks passed. The two-hand suite passed 16. The wall suite passed 16 of 17, with the same 0.1125-degree shotgun error on unmodified fcd7b270eb.
 - The checklist now starts with VR enemy grabs. There are 56 headset and 34 desktop session items across 13 sections. Retired 46 passes, combined the two melee class checks and added one drill retest. Old wording and disposition are in archive/CHECKLIST_DROPPED_1214.md.
+
+## pcbot14, co-op bot disarms, menu laser and markers (2026-12-14)
+
+- A disarmed bot loses the weapon from its selection inventory and matching holster when neither hand still holds that type. Selecting its off-hand weapon moves it into the main hand, and a bot missing its axe can fall back to empty hands. A player's inventory is unchanged.
+- Only local hand draws update the cached index fingertips used by the laser and wrist gadget. The laser test also checks the origin against the controller, independently of the cache.
+- Options > HUD, Haptics and Sound > Player Marker Size controls the headset's arrows, icons, names and distances. The archived vr_coop_markers_vr_size multiplier defaults to 0.70 and ranges from 0.25 to 2.00. Flat markers keep their scale.
+- Mock headset in mp_coop_bot passed 6 laser checks, with each origin 6.42 cm from its hand and no motion during curl. The marker tests passed 47 flat and 21 headset checks. vr_dm_test 1, 10, 11 and 14 passed 23, 5, 4 and 7 checks including the main and off-hand inventory regressions. The calibration map had zero missing menu paths.
