@@ -6,6 +6,10 @@
 
 #pragma once
 
+#ifdef QVR_CLIENT_TU
+    #error "Server-only header included by client code"
+#endif
+
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include "q_defs.h"

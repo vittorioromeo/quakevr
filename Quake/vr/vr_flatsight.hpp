@@ -23,11 +23,15 @@
 // its drawnOffset locks the hands onto, so the gun and the crosshair are measured from one place whatever vr_flat_cam_*
 // says about that camera.
 //
-// A client not hosting has no world to trace (vr_trace.hpp): its guns point far along the ray.
+// A remote client traces its own map, moving brushes and drawn players (vr_trace_client.hpp).
 //
 // See vr_flatsight.cpp for how each part is measured.
 
 #pragma once
+
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

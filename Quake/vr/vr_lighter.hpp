@@ -1,7 +1,10 @@
 #pragma once
+
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-struct edict_s;
 namespace qvr
 {
 struct VrMove;
@@ -32,11 +35,6 @@ void  flatFrame();
 float flatReach(int h);
 void  flame();
 void  writeMove(VrMove& move);
-
-void sampleWicks(); // server fire on decorative growth
-
-// The player whose lighter reaches this fuse, or null.
-[[nodiscard]] edict_s* touchesFuse(const glm::vec3& a, const glm::vec3& b);
 
 void reset();
 bool button(int hand, bool grip, bool pressed);

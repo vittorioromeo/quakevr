@@ -32,10 +32,8 @@
 #include "cvar.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/vr_box3d.hpp"
-#include "../vr/vr_shells.hpp"
-#include "../vr/vr_view.hpp"
-
 #ifdef QVR_TESTS
+	#include "../vr/vr_view_probes.hpp"
 
 namespace
 {
@@ -403,7 +401,7 @@ void settleFrame ()
 	if (!still && pg.frames < settleFrames)
 		return;
 	check (still, "the guns' bodies made, lying still");
-	pg.casings0 = qvr::shells::gunCasingsThrown ();
+	pg.casings0 = qvr::viewprobes::gunCasingsThrown ();
 	collide ();
 	hands (Ent (pg.player));
 	pg.frames = 0;
@@ -435,14 +433,14 @@ void drawnFrame ()
 {
 	QCPP_VM ();
 	const glm::vec3 d = bi::weapondrawnpose (Ent (pg.open), 0.0f, 62.0f);
-	const int casings = qvr::shells::gunCasingsThrown () - pg.casings0;
+	const int casings = qvr::viewprobes::gunCasingsThrown () - pg.casings0;
 	const bool drawn = d.z == 1.0f && (int)d.y == pg.live;
 	// propguns3: the bayonet's mount drawn on its point on each gun (the open revolver drawn in its parts), the open super
 	// shotgun's bayonet on its barrels (vr_attach_report's gaps; -2 not drawn)
-	const float gapOpen = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.open).ed ()));
-	const float gapShut = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.shut).ed ()));
-	const float gapSsg = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
-	const float gapBay = qvr::view::drawnAttachGap ("lying", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
+	const float gapOpen = qvr::viewprobes::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.open).ed ()));
+	const float gapShut = qvr::viewprobes::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.shut).ed ()));
+	const float gapSsg = qvr::viewprobes::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
+	const float gapBay = qvr::viewprobes::drawnAttachGap ("lying", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
 	const bool gaps = gapOpen >= 0.0f && gapShut >= 0.0f && gapSsg >= 0.0f && gapBay >= 0.0f;
 	if (!(drawn && casings >= 1 && gaps) && pg.frames < drawnFrames)
 		return;

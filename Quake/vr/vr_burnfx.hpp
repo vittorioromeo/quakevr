@@ -12,6 +12,11 @@
 // is not told, so nothing sounds. Client-side, from what every client sees (as the burns are): nothing is sent.
 #pragma once
 
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
+
+#include "vr_burn_clock.hpp"
 #include <glm/vec3.hpp>
 
 namespace qvr::burnfx
@@ -23,35 +28,8 @@ inline constexpr int FRONTS = 2; // fires heard and smoking at once (the nearest
 // about ten). Cheap: a few additions.
 void lit(const glm::vec3& at, float amount);
 
-// Server only. No sample is taken from client effects or the listener's sound state.
-enum class Source
-{
-    Blast,
-    Flame,
-    Lighter
-};
-[[nodiscard]] bool serverTick(bool present);
-void               serverSource(const glm::vec3& at, Source source);
-[[nodiscard]] bool touches(const glm::vec3& at);
-
-// burnall (his words 2026-12-13: "The new grass burning effects are awesome, can you make the moss and cobweb also use
-// that same effect?"): the one fire's timing, the grass's (vr_grassburn.cpp), the hanging moss's and the cobwebs'. Its
-// look is the shaders' one piece (vr_glsl.h QvrFireClock, QvrFireLight). Nothing in it is random: the same flame burns
-// the same way on every machine.
-inline constexpr float FRONT_LOBES = 0.22f; // seconds the front is ahead or behind, by lobe (5 cells wide)
-inline constexpr float FRONT_CELL  = 0.07f; // ... and by cell
-// (a cobweb, thin and dry, and a hand or two across: a thread is gone in a fifth of a blade's time, and the front
-// crosses it at under half the grass's speed: at the grass's the fire was across the web before its first thread had
-// gone, the whole web orange at once, no front to see)
-inline constexpr float WEB_TIME   = 0.2f;  // a cobweb's thread: this share of fireTime()
-inline constexpr float WEB_SPEED  = 0.45f; // a cobweb's front: this share of fireSpeed()
-inline constexpr float WEB_UNEVEN = 0.11f; // seconds a web's front is uneven by (the web shader's patches and texels)
-
 // A cell's own noise, -0.5..0.5 (the ragged edge of a burn and of a fire's front).
 [[nodiscard]] float cellNoise(int gx, int gy);
-// Whether a fire is shown at all (Graphics > Ambient > Burning Glow over 0; at 0 what burns is burnt at once).
-[[nodiscard]] bool fireShown();
-
 // burncost (vr_burnfx_seats_test): what a splitscreen seat's view last drew of the moss or of the webs, and by which
 // clock: both seats must see the same fire (ambmoss::seatDraw, ambwebs::seatDraw).
 struct SeatDraw
@@ -63,10 +41,6 @@ struct SeatDraw
 };
 // The fire's light, times (the Burning Glow setting, 0..4): the shaders' `glow`.
 [[nodiscard]] float fireGlow();
-// Units a second the fire's front spreads from where it was lit (vr_grass_burn_spread; 0: everything at once).
-[[nodiscard]] float fireSpeed();
-// Seconds a piece (a cell of grass, a strand of moss) is alight once the front has reached it (vr_grass_burn_time).
-[[nodiscard]] float fireTime();
 // When the front reaches a piece `d` units from where the fire was lit, seconds from now (0 or more): d / fireSpeed(),
 // uneven by the piece's 8-unit cell (gx, gy): value noise 5 cells wide (the lobes) plus the cell's own; the unevenness
 // grows in over the first cells (the middle catches at once).

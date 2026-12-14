@@ -82,6 +82,8 @@ void SV_PushGridAllocated (edict_t *ent);	// QVR (sv_phys.c): ED_Alloc: a pusher
 // sets ent->v.absmin and ent->v.absmax
 // if touchtriggers, calls prog functions for the intersected triggers
 
+// QVR: these use the server's live world and VM. Client code uses vr_trace_client.hpp.
+#ifndef QVR_CLIENT_TU
 int SV_PointContents (vec3_t p);
 int SV_TruePointContents (vec3_t p);
 // returns the CONTENTS_* value from the world at the given point.
@@ -110,6 +112,8 @@ trace_t SV_MovePortalHalf (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 trace_t SV_MovePortalTurned (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
 	edict_t *passedict, const float plane[4], const float turned[12]);
 // QVR END
+
+#endif // !QVR_CLIENT_TU
 
 qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace);
 void SV_InitBoxHull (void);						// QVR (ropes8d): the box hull, also on a remote client (vr_climbrope.cpp clientSolidTrace)

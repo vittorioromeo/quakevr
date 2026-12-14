@@ -251,6 +251,25 @@ if (QVR_NO_TESTS)
 	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_DEFINITIONS QVR_NO_TESTS)
 	message(STATUS "Quake VR: the game code's release flavour (QVR_NO_TESTS: the tests not built in)")
 endif()
+# Every actual game compilation is server-side, including generated gu_*.cpp and the
+# standalone files. Append after QVR_NO_TESTS so neither definition replaces the other.
+set_property(SOURCE ${QVR_GAME_COMPILED} APPEND PROPERTY COMPILE_DEFINITIONS QVR_SERVER_TU)
+
+# Dedicated and listen servers use the same executable. Protect the server entry points,
+# client views and explicitly sided modules. A mixed bridge (e.g. vr_trace.cpp) must
+# implement both paths. Per-source definitions keep these files out of mixed unity groups
+# below. Skip the common PCH too: it already includes world.h without the client guard.
+foreach(f IN LISTS QVR_SRC IWAIL_SRC)
+	get_filename_component(name "${f}" NAME)
+	if(name MATCHES "^(sv_.*|world)\\.c$" OR name MATCHES "^vr_(server|.*_server)\\.cpp$")
+		set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_DEFINITIONS QVR_SERVER_TU)
+		set_property(SOURCE "${f}" PROPERTY SKIP_PRECOMPILE_HEADERS ON)
+	elseif(name MATCHES "^cl_.*\\.c$" OR name MATCHES "^vr_(.*_client|flatsight|flatxhair|players_iter|burnfx|lighter|lighter_fx)\\.cpp$")
+		set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_DEFINITIONS QVR_CLIENT_TU)
+		set_property(SOURCE "${f}" PROPERTY SKIP_PRECOMPILE_HEADERS ON)
+	endif()
+endforeach()
+
 # The game code reads and writes the VM's memory as both floats and ints (a field stored as bits, then compared as a
 # float: the VM's own loads and stores): no type-based alias analysis, as clang-cl's default on the PC. (Android's
 # clang assumed an int store could not change a float field: the melee history index read stale after its increment,

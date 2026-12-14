@@ -10,6 +10,9 @@
 #pragma once
 
 #include "vr_client.hpp"
+#ifndef QVR_CLIENT_TU
+    #include "vr_toolgun_server.hpp"
+#endif
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -75,10 +78,6 @@ void registerRopeGhostTest();
 void reset();
 // An entity removed (vr_builtins.cpp onEdictFree): the tools let go of it.
 void forget(int num);
-// sysaudit2: client slot `slot` left the server (VR_ClientReset): what his physgun held let go of (else a prop he held
-// stayed pinned in the air, and a ragdoll on his spring).
-void clientDropped(int slot);
-
 // The hand holding the toolgun (HAND_MAIN first), -1 none (or dead, or no local server).
 [[nodiscard]] int heldHand();
 

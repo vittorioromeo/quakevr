@@ -2,6 +2,10 @@
 
 #pragma once
 
+#ifdef QVR_SERVER_TU
+    #error "Client-only header included by server code"
+#endif
+
 #include "vr_backend.hpp"
 
 #include <glm/vec3.hpp>
