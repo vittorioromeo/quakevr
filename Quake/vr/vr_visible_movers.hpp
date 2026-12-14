@@ -1,6 +1,6 @@
 // Union the non-player movers as each local view is assembled. A second seat
 // can see a different PVS, but an entity shared by two views sweeps only once.
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Visible mover sampling is client-only"
 #endif
 #pragma once
@@ -26,8 +26,8 @@ class VisibleMovers
     {
         int unique{}, shared{}, moved{};
     };
-    seat::PerSeat<Counts> counts;
-    za::Vector<Motion>    history;
+    seat::PerSeat<Counts, seat::Lifetime::Managed, seat::Replication::Local> counts;
+    za::Vector<Motion>                                                       history;
 
 public:
     void clear()
@@ -48,10 +48,9 @@ public:
     {
         auto& n            = counts.get(ctx);
         n                  = {};
-        const auto* net    = seat::netIfMade(ctx.index());
         const auto& client = ctx.client();
         const auto* base   = ctx.entities();
-        if (!net || !base || client.num_entities <= 0 || !net->numvisedicts)
+        if (!base || client.num_entities <= 0 || !ctx.visibleCount())
         {
             return;
         }
@@ -60,9 +59,9 @@ public:
             history.resize(static_cast<za::SizeT>(client.num_entities), Motion{});
         }
         const float dt = static_cast<float>(za::max(client.time - client.oldtime, 1e-3));
-        for (int i = 0; i < net->numvisedicts; ++i)
+        for (int i = 0; i < ctx.visibleCount(); ++i)
         {
-            const entity_t* e = net->visedicts[i];
+            const entity_t* e = ctx.visible(i);
             if (!e || !e->model || e->model->type != mod_alias || e < base || e >= base + client.num_entities)
             {
                 continue;

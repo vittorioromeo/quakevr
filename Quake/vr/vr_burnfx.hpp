@@ -12,7 +12,7 @@
 // is not told, so nothing sounds. Client-side, from what every client sees (as the burns are): nothing is sent.
 #pragma once
 
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Client-only header included by server code"
 #endif
 

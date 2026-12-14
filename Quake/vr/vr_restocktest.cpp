@@ -13,7 +13,10 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "quakedef.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "console.h"
 
 namespace qvr::restocktest
 {

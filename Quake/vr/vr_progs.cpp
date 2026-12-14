@@ -429,6 +429,11 @@ float* clientExtParms(int client)
     return clientExtSpawnParms(client);
 }
 
+int localPlayerSlot()
+{
+    return cls.state == ca_dedicated ? 0 : hostSlot();
+}
+
 int hostSlot()
 {
     if (!sv.active || !svs.clients || cls.state == ca_dedicated)

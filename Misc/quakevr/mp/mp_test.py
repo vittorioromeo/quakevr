@@ -38,6 +38,8 @@ Tests:
              angles within 3 degrees, his weapon; none of himself; A closes his off hand: its finger curls at B within a
              step of the server's, closed; B draws A's jointed hands (and his weapon's model) where A drew them; the
              bytes it costs and the avatars the server sent and skipped as unchanged.
+    seat_matrix         verify view and player ownership with a dedicated server and reversed join order
+    seat_matrix_listen  verify the same ownership on a listen server and its remote client
     avatarcal  each client's avatar calibration (height, arm length, gloves, body...) reaches the other and the server.
     toolsync   (toolsync2) a remote player's toolgun: he spawns, lifts, freezes and removes a crate; A and B see each step
              (rvtool: a 4 s drag with his beam never still drops none of his commands; a tracking dropout keeps the hold)
@@ -1428,6 +1430,17 @@ def drawn_at(lines, ent):
         if m and int(m.group(1)) == ent:
             out[(int(m.group(2)), m.group(3))] = (m.group(4), [float(x) for x in m.group(5).split()])
     return out
+
+
+def seat_matrix(s, listen):
+    """Test the same view API from both sides with opposite client types and slot orders."""
+    _, a, b, ea, eb = join(s, listen=listen, flat="B", a_second=not listen)
+    for client, ent, is_remote in ((a, ea, not listen), (b, eb, True)):
+        start = client.mark()
+        client.cmd("vr_seat_matrix")
+        _, line = client.wait(r"seat_matrix: ", 10, start, "view ownership")
+        expected = "seat_matrix: ok mask=1 views=1 self=1 local=0 remote=1 net=%d" % is_remote
+        s.check("client entity %d sees exactly one remote peer" % ent, expected in line, line)
 
 
 def avatar(s):
@@ -14425,6 +14438,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             pole(s, vr_viewer=test == "mp_pole_vr")
         elif test in ("mp_monkey", "mp_monkey_flat"):
             monkey(s, vr_viewer=test == "mp_monkey")
+        elif test in ("mp_seat_matrix", "mp_seat_matrix_listen"):
+            seat_matrix(s, test.endswith("_listen"))
         elif test == "mp_avatarcal":
             avatarcal(s)
         elif test == "mp_ropes":
@@ -14693,6 +14708,8 @@ SUITE = [
     ("mp_dedicated", ()),
     ("mp_avatar", ()),
     ("mp_avatarcal", ()),
+    ("mp_seat_matrix", ()),
+    ("mp_seat_matrix_listen", ()),
     ("mp_ropes", ()),
     ("mp_toolsync", ()),
     ("mp_ropeclimb", ()),
@@ -14811,7 +14828,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
+    ap.add_argument("test", choices=["seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14885,7 +14902,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+    elif args.test in ("seat_matrix", "seat_matrix_listen", "doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

@@ -2,7 +2,7 @@
 // player-specific work receives its client or edict separately.
 #pragma once
 
-#ifdef QVR_CLIENT_TU
+#if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only header included by client code"
 #endif
 

@@ -32,6 +32,11 @@
 
 #include "vr_vegetation_query.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::ambwebs
 {
 // A vertex of the ambient effects' one program (glprogs.ambwebs): world position, atlas uv, colour (rgb lit, a alpha).
@@ -103,6 +108,6 @@ void                  websNear(const glm::vec3& p, float r, int& all, int& shown
 [[nodiscard]] bool webBurns(const glm::vec3& centre);
 // burncost: seat `seat`'s view's last draw (vr_burnfx.hpp SeatDraw); every whole web within `radius` of `view` set on
 // fire where it is nearest it (the count).
-[[nodiscard]] burnfx::SeatDraw seatDraw(int seat);
+[[nodiscard]] burnfx::SeatDraw seatDraw(const SeatCtx& ctx);
 int                            burnNear(const glm::vec3& view, float radius);
 } // namespace qvr::ambwebs

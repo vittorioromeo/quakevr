@@ -203,7 +203,7 @@ all ready seats. It does **not** switch the active client, so ambient reads can 
 Keep contexts on the stack and avoid retaining references across frames or map loads.
 
 ```cpp
-seat::PerSeat<int> touches;
+seat::PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> touches{"hand counts"};
 
 void update(const SeatCtx& view)
 {
@@ -222,20 +222,33 @@ avatars whose bodies are drawn separately. Each callback represents one player i
 For a once-per-world effect, avoid applying the same actor again in another view. Prop and surface scans
 have different semantics. Do not use the render list to enumerate players.
 
-Use a seat member or `part<T>` for state with seat lifetime. `seat::PerSeat<T>` is fixed storage for
-small values that need an explicit context or index. Prefer the context. Invalid indices stop with a diagnostic
-even in release builds. The default storage persists across slot reuse. For assignable values that should clear
-with their own network client, use `seat::PerSeat<T, mem::ResetEvent::ClientState> poses{"posed hands"}`.
-Only the seat being cleared resets to `T{}`. `seat::DebugOnly<T>` has no value or accessor in release builds. Spell the wrapper
-as `seat::` or `qvr::seat::` at the declaration. `seat::SharedWorld<T>` restores `T{}` through
-`mem::Reset` on ServerWorld (including a loaded game). ClientState is per-seat, so a client clear is
-not a shared map boundary. Use small independent values, a stable registration name and an entry
+Use a seat member or `part<T>` for state owned by the seat itself. For separate fixed storage,
+`PerSeat` requires a lifetime and a network policy. Both const and mutable access require a
+`SeatCtx`. Choose `Lifetime::Client` for small values that reset to `T{}` when that seat clears
+its network client. Give the registration a stable name. Choose `Lifetime::Managed` when the enclosing
+owner handles reset and teardown, including GPU resources. Document that owner. Its `forEachStored`
+includes offline slots for cleanup. Use `forEachLocalSeat` for gameplay.
+
+Declare view state as `Replication::Local`, `Predicted` or `Replicated`. A world value uses
+`seat::SharedWorld<T, seat::Replication::Authoritative>` or `Replication::Replicated`. It resets
+on ServerWorld by default, including load. A single client clearing does not reset a shared world.
+Use small independent values, a stable registration name and an entry
 `path|name reason` in `Misc/quakevr/seat_state_allowlist.txt`. That list cannot authorize a raw global.
+`seat::DebugOnly<T>` has no value or accessor in release builds.
 
 ### Client, server and network code
 
-Name new sided files `vr_*_client.cpp` or `vr_*_server.cpp` so vr.cmake selects a guarded unity group and
-precompiled header. The client and server module lists also classify older filenames. Game units (including generated unity sources) are server-side.
+Declare every new VR or game C++ unit in `Quake/vr/modules.txt`. Paths start at Quake and omit
+the .cpp extension. For example, `client local vr/vr_example_client` or
+`server authoritative game/example`. Game files are always server-side. Shared code compiles
+without client or server state. Use `bridge` only for a reviewed boundary, one module per line
+with a trailing `#` comment explaining the dependency. Move audited entries out of
+`legacy_mixed.txt` as you separate them. Never add a new module to that inventory.
+
+Choose the module's primary policy from `local`, `predicted`, `authoritative`, `replicated`
+or `stateless`. These declarations constrain allowed combinations and make intent reviewable.
+They cannot implement network transport or prove that a new field reaches a peer.
+
 Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
 players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
 for server world queries, with an explicit edict or slot where needed. Keep both sides of any new
@@ -254,7 +267,8 @@ props already have their own network identity. Keep them on that path.
 variables, including ones annotated `// seat-shared:`. Existing global names and counts are frozen in
 `seat_state_legacy.txt`. The `reviewed:` prefix preserves declarations previously marked shared.
 The earlier local-player review still runs for unmarked names. Entries with `|@` bound ambient reads
-by file and spelling in Quake/vr, including context creation and normalized headers of raw player and
+by file and spelling in Quake/vr, including context creation, direct `seat::at` access, offline storage
+visits and normalized headers of raw player and
 visible-entity loops. Move reads into the appropriate dispatch or iterator. When relocating an existing
 boundary, review the corresponding baseline diff. Run `qvr_checks seat_state --tighten` after removing
 old uses. There is no bulk acceptance mode.
@@ -263,6 +277,13 @@ The token scan excludes constants, cvars, declarations and class members. Macros
 direct initialization and replacements within an existing count can evade it. Prefer brace initialization.
 Run `python Misc/quakevr/seat_state_test.py <qvr_checks executable>` to exercise the positive and
 negative fixtures without editing the checkout.
+
+Run `Misc/quakevr/module_policy_test.py` for configure-time fixtures and `build_boundary_test.py`
+after `compile_db.py` for positive and negative C++ probes. Run `seat_matrix_test.sh <agent>`
+for client reset, mock VR, desktop and two-seat views. Run the MP suite with
+`--only mp_seat_matrix,mp_seat_matrix_listen` for the same ownership checks across two processes
+on dedicated and listen servers. These tests cover the view API. Test the actual feature's
+behavior in those modes too.
 
 ## 6. Phases
 

@@ -72,7 +72,8 @@ namespace
 {
 
 constexpr float TORCH_REACH = 14.f; // units: a web this near a taken torch's flame catches (and half its own size)
-seat::PerSeat<burnfx::SeatDraw> seatDraws; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
+seat::PerSeat<burnfx::SeatDraw, seat::Lifetime::Client, seat::Replication::Local> seatDraws{
+    "vr_amb_webs draws"}; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
@@ -327,26 +328,26 @@ struct LocalSweeps
 
 struct State
 {
-    const qmodel_t*            builtModel{nullptr};
-    int                        builtLevel{-1};
-    float                      builtKey{0.f}; // the tunables the placement read (a change rebuilds)
-    za::Vector<Web>            webs;
-    za::U64                    hash{0};
-    Stats                      stats;
-    GLuint                     atlas{0};
-    float                      atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
-    int                        frame{-1};
-    za::Vector<Vertex>         verts;               // this view's
-    int                        alightVerts{0};      // vertices in `verts` with fire > -999
-    float                      viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
-    int                        viewKeyFrame{-1};
-    VisibleMovers              movers;
-    seat::PerSeat<LocalSweeps> local;
-    PlayerMotion               remote[MAX_SCOREBOARD + 1]{};
-    double                     nextFlames{0.0};
-    double                     builtTime{0.0}; // cl.time of the build
-    FrameLight                 lights[WEB_LIGHTS]{};
-    int                        lightCount{0};
+    const qmodel_t*    builtModel{nullptr};
+    int                builtLevel{-1};
+    float              builtKey{0.f}; // the tunables the placement read (a change rebuilds)
+    za::Vector<Web>    webs;
+    za::U64            hash{0};
+    Stats              stats;
+    GLuint             atlas{0};
+    float              atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
+    int                frame{-1};
+    za::Vector<Vertex> verts;               // this view's
+    int                alightVerts{0};      // vertices in `verts` with fire > -999
+    float              viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                viewKeyFrame{-1};
+    VisibleMovers      movers;
+    seat::PerSeat<LocalSweeps, seat::Lifetime::Managed, seat::Replication::Local> local;
+    PlayerMotion                                                                  remote[MAX_SCOREBOARD + 1]{};
+    double                                                                        nextFlames{0.0};
+    double     builtTime{0.0}; // cl.time of the build
+    FrameLight lights[WEB_LIGHTS]{};
+    int        lightCount{0};
     // webcut: the blades' last ends, the loose pieces, the recent tears, the damage kept across rebuilds
     Piece           pieces[MAX_PIECES]{};
     int             pieceCount{0};
@@ -2673,9 +2674,11 @@ void frame()
 {
     if (st.frame == host_framecount)
     {
-        if (seat::inPlay() > 1 && st.local.get(seat::current().index).seen != host_framecount)
+        if (seat::inPlay() > 1)
         {
-            seatTears(seat::currentCtx(portals::cameraOrigin()));
+            const auto viewCtx = seat::currentCtx(portals::cameraOrigin());
+            if (st.local.get(viewCtx).seen != host_framecount)
+                seatTears(viewCtx);
         }
         return;
     }
@@ -3164,7 +3167,7 @@ void cellUv(const int cell, const float u, const float v, float out[2])
 
 void testFrame()
 {
-    LocalSweeps& local = st.local.get(seat::current().index);
+    LocalSweeps& local = st.local.get(seat::currentCtx());
     if (test.step == Step::Idle)
     {
         return;
@@ -3749,9 +3752,9 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     return n;
 }
 
-burnfx::SeatDraw seatDraw(const int seat)
+burnfx::SeatDraw seatDraw(const SeatCtx& ctx)
 {
-    return seatDraws.get(za::clamp(seat, 0, seat::maxSeats - 1));
+    return seatDraws.get(ctx);
 }
 
 int burnNear(const glm::vec3& view, const float radius)
@@ -3961,10 +3964,10 @@ void drawTranslucent()
         frame();
         viewVertices();
         // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-        seatDraws.get(seat::current().index) = burnfx::SeatDraw{host_framecount,
-                                                                static_cast<float>(cl.time),
-                                                                static_cast<int>(st.verts.size()),
-                                                                st.alightVerts};
+        seatDraws.get(seat::currentCtx()) = burnfx::SeatDraw{host_framecount,
+                                                             static_cast<float>(cl.time),
+                                                             static_cast<int>(st.verts.size()),
+                                                             st.alightVerts};
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");

@@ -18,7 +18,7 @@ struct PosedHands
     bool                   flat{};
     bool                   valid{};
 };
-seat::PerSeat<PosedHands, mem::ResetEvent::ClientState> poses{"posed hands"};
+seat::PerSeat<PosedHands, seat::Lifetime::Client, seat::Replication::Local> poses{"posed hands"};
 
 [[nodiscard]] bool fresh(const PosedHands& p, int entity, const struct qmodel_s* world)
 {
@@ -63,13 +63,15 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
     }
     // A seat can be visible as both a network copy and a local rig. Use the
     // receiving view's body and velocity, but the live rig's hand positions.
-    int owner[MAX_SCOREBOARD + 1]{};
+    int               owner[MAX_SCOREBOARD + 1]{};
+    const PosedHands* localPoses[seat::maxSeats]{};
     if (seat::inPlay() > 1)
     {
         seat::forEachLocalSeat([&](const SeatCtx& other)
         {
             if (other.client().worldmodel == client.worldmodel && other.viewEntity() <= MAX_SCOREBOARD)
             {
+                localPoses[other.index()] = &poses.get(other);
                 owner[other.viewEntity()] = other.index() + 1;
             }
         });
@@ -93,7 +95,7 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
         PlayerSample    p{i, owner[i] - 1, e, a, o, o + (a ? a->head : glm::vec3{0.f, 0.f, 22.f}), v};
         if (p.localSeat >= 0)
         {
-            const PosedHands& local = poses.get(p.localSeat);
+            const PosedHands& local = *localPoses[p.localSeat];
             p.isFlat                = local.flat;
             if (fresh(local, i, client.worldmodel))
             {

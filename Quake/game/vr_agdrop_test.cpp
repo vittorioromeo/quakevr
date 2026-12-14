@@ -8,7 +8,6 @@
 //   2 an empty nail pistol put down by the player, a fresh grunt with no nails: taken once, thrown away, not again (10 s)
 // His note (2026-12-04): a grunt that dropped a pistol it had fired dry took it up once more before dropping it again.
 
-#include "quakedef.h"
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"

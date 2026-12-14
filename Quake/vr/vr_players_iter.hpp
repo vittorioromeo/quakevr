@@ -1,6 +1,6 @@
 // The actors visible to a client view. Avatar draws can replace the player
 // entity in cl_visedicts with individual parts, so sample the network slots.
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Player sampling is client-only"
 #endif
 #pragma once
@@ -67,4 +67,7 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
 // Record only already-posed hands. Sampling another seat never updates its rig.
 void recordPlayerHands(const SeatCtx& view, bool flat, bool valid, const glm::vec3& off, const glm::vec3& main);
 [[nodiscard]] bool localPlayerHands(const SeatCtx& view, glm::vec3 out[2]);
+#ifndef QVR_NO_TESTS
+void seatMatrix_f();
+#endif
 } // namespace qvr

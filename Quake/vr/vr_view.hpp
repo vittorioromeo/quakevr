@@ -4,7 +4,7 @@
 
 #pragma once
 
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Client-only header included by server code"
 #endif
 

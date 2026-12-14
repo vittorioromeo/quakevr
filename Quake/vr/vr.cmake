@@ -268,36 +268,14 @@ endforeach()
 
 # Keep mixed bridges on ironwail. Dedicated and listen servers use the same
 # executable. Sided VR sources share one PCH and unity planner per side.
-set(QVR_CLIENT_MODULES
-	adcrossbow adweapons animrec autopump barrelmask blade bladeedit blender body bodycal
-	burnfx caldemo cellcord collectfx drawblend drillspin envmap fgfx flataimsens flatattach
-	flatfgrab flathand flathit flatlook flatprocreload flatreload flatsight flatswap flatxhair
-	gearlights grassburn handrig hitreact hitreact_skin holsterzones hotblade lancecharge
-	lighter lighter_fx lighter_pose lighting meleehud modelwatch nailslide players_iter posestudio
-	posing pouchitems reloadstudio render retro revspin rigstudio_aimline selfcollide twohand
-	view_body view_weapon worldui)
-set(QVR_SERVER_MODULES
-	agpose blowline bodycontact box3d_api box3d_corpses box3d_crush box3d_diag_piles
-	box3d_diag_player box3d_flail box3d_ledgebreak box3d_portaltest box3d_presstest
-	box3d_ragparts box3d_standing box3d_struggle box3d_wornpack brushes_diag closequarters
-	edictindex foegrab_diag geomoddoors_test geomodledge_test geomodprotect_test
-	hull_diag hull_holes limbmodel mgroups navshaft restocktest runsetup server spawnspread
-	svtickprof unstick)
-foreach(f IN LISTS QVR_SRC)
-	get_filename_component(name "${f}" NAME)
-	if (name MATCHES "^vr_(.+)[.]cpp$")
-		set(module "${CMAKE_MATCH_1}")
-		if (module MATCHES "_server$" OR module IN_LIST QVR_SERVER_MODULES)
-			list(APPEND QVR_SERVER_SRC "${f}")
-		elseif (module MATCHES "_client$" OR module IN_LIST QVR_CLIENT_MODULES)
-			list(APPEND QVR_CLIENT_SRC "${f}")
-		endif()
-	endif()
-endforeach()
-list(REMOVE_ITEM QVR_SRC ${QVR_CLIENT_SRC} ${QVR_SERVER_SRC})
+include("${CMAKE_CURRENT_LIST_DIR}/qvr_classify.cmake")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_LIST_DIR}/modules.txt" "${CMAKE_CURRENT_LIST_DIR}/legacy_mixed.txt")
+qvr_classify("${CMAKE_CURRENT_LIST_DIR}/modules.txt" ${QVR_SRC} ${QVR_GAME_SRC})
+list(REMOVE_ITEM QVR_SRC ${QVR_CLIENT_SRC} ${QVR_SERVER_SRC} ${QVR_SHARED_SRC})
 target_sources(ironwail PRIVATE ${QVR_SRC})
 
-foreach(side CLIENT SERVER)
+foreach(side CLIENT SERVER SHARED)
 	string(TOLOWER "qvr_${side}" bucket)
 	add_library(${bucket} OBJECT ${QVR_${side}_SRC})
 	# Generator expressions include options and usage requirements added
@@ -666,6 +644,7 @@ if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND Python3_Interpreter_FOUND)
 	endfunction()
 	qvr_group_engine(ironwail "" ${QVR_SRC} ${IWAIL_SRC})
 	qvr_group_engine(qvr_client "_client" ${QVR_CLIENT_SRC})
+	qvr_group_engine(qvr_shared "_shared" ${QVR_SHARED_SRC})
 	qvr_group_engine(qvr_server "_server" ${QVR_SERVER_SRC})
 elseif (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0)
 	message(STATUS "Quake VR: no unity groups for the engine (no Python 3, or CMake older than 3.18): one file a compile")

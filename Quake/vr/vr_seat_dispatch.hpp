@@ -1,5 +1,5 @@
 // Client frame/seat entrypoints only. Pass the resulting view down to feature code.
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "A server cannot dispatch a client view"
 #endif
 #pragma once

@@ -431,8 +431,7 @@ extern qboolean r_fullbright_cheatsafe, r_lightmap_cheatsafe, r_drawworld_cheats
 extern float	map_wateralpha, map_lavaalpha, map_telealpha, map_slimealpha; //ericw
 extern float	map_fallbackalpha; //spike -- because we might want r_wateralpha to apply to teleporters while water itself wasn't watervised
 
-#define NUMVERTEXNORMALS	162
-extern const float	r_avertexnormals[NUMVERTEXNORMALS][3];
+// QVR: vertex normals live in gl_model.h for use by model builders on both sides.
 
 //johnfitz -- fog functions called from outside gl_fog.c
 void Fog_ParseServerMessage (void);

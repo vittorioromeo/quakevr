@@ -23,6 +23,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _CLIENT_H_
 #define _CLIENT_H_
 
+#if defined(__cplusplus) && (defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU))
+#error "client.h is unavailable on this side of the engine"
+#endif
+
 // QVR BEGIN: includes (the includes rounds: quakedef.h split) and C linkage for the C++ callers
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>

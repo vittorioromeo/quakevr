@@ -10,7 +10,7 @@
 #pragma once
 
 #include "vr_client.hpp"
-#ifndef QVR_CLIENT_TU
+#if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
     #include "vr_toolgun_server.hpp"
 #endif
 #include <glm/vec2.hpp>

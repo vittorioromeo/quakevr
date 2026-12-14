@@ -76,7 +76,8 @@ struct BladeWindow
 constexpr int    bladeWindowSlots = 8;
 constexpr double bladeWindowMost  = 10.0; // s: a window longer than this is a past map's
 // Server edict numbers are meaningful only in their original world.
-qvr::seat::SharedWorld<za::Array<BladeWindow, bladeWindowSlots>> bladeWindows{"bladebody"};
+qvr::seat::SharedWorld<za::Array<BladeWindow, bladeWindowSlots>, qvr::seat::Replication::Authoritative> bladeWindows{
+    "bladebody"};
 
 // Whether edict `num`'s ragdoll may have blade capsules now (vr_embed_blade_collide 0 none, 1 always, 2 in a window).
 [[nodiscard]] bool bladeAllowed(int num)

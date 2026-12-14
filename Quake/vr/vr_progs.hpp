@@ -6,7 +6,7 @@
 
 #pragma once
 
-#ifdef QVR_CLIENT_TU
+#if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only header included by client code"
 #endif
 
@@ -18,7 +18,9 @@
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
+#ifndef QVR_SERVER_TU
+    #include "client.h"
+#endif
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -370,16 +372,18 @@ struct ServerVm
 
 // The local (listen) server's player, its own client's edict (hostSlot); null when not hosting or that client is not in
 // the game. A dedicated server's: client 0's, as before (it has no own client).
+[[nodiscard]] int             localPlayerSlot();
 [[nodiscard]] inline edict_t* localPlayer()
 {
     if (!sv.active || svs.maxclients < 1)
     {
         return nullptr;
     }
-    const int slot = cls.state == ca_dedicated ? 0 : hostSlot();
+    const int slot = localPlayerSlot();
     return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
 }
 
+#ifndef QVR_SERVER_TU
 // The own player as the client-side code asks after him (MP_PLAN.md, B9 review #6): one answer whoever runs him. Edict:
 // this game hosts him (localPlayer); Client: a remote client, what the client has of him (the prediction's ground and
 // water, its own map's brushes to trace against); None: neither (hosting with nobody in slot 0 yet, not connected, no map).
@@ -431,6 +435,8 @@ enum class OwnSource : int
     }
     return false;
 }
+
+#endif
 
 // The local server's first player slot, client 0's edict (edict 1), whether or not a client is in it yet; null when
 // not hosting. After an `if(!sv.active) return;` guard (svs.maxclients is always at least 1) it is the old

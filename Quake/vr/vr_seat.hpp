@@ -3,7 +3,7 @@
 // into his seat, a subsystem group a phase; what all players share (models, textures, sound buffers, the server)
 // follows the checked storage rules in SPLITSCREEN.md section 5.
 //
-// New client entrypoints pass const SeatCtx& (vr_seat_ctx.hpp). PerSeat<T> requires an explicit context or index.
+// New client entrypoints pass const SeatCtx& (vr_seat_ctx.hpp). PerSeat<T> requires a context and an explicit lifetime.
 // The legacy access rule: code reaches a seat's state through the seat it runs for. Where the call depth is shallow the
 // seat is passed down (`Seat&`); where it is not (console commands from binds, the engine's C frame, deep VR code) the
 // seat loop makes the seat current (seat::Scope) and the code reads seat::current(). SPLITSCREEN.md's per-subsystem
@@ -55,36 +55,64 @@ static_assert(maxSeats == MAX_SPLITSEATS, "client.h's MAX_SPLITSEATS");
 // Prefer part<T> for large state that must be created lazily and destroyed with its seat.
 [[noreturn]] void invalidSeatIndex(int index);
 
-template <class T, mem::ResetEvent clearOn = mem::ResetEvent::Count>
+// Client state resets on disconnect/map changes. Managed state belongs to
+// an enclosing cache or resource owner which handles teardown explicitly.
+enum class Lifetime
+{
+    Client,
+    Managed
+};
+
+// This records intent. Network messages and prediction still need their own implementations.
+enum class Replication
+{
+    Local,
+    Authoritative,
+    Predicted,
+    Replicated
+};
+
+template <class T, Lifetime lifetime, Replication policy>
 class PerSeat;
 
-template <class T>
-class PerSeat<T, mem::ResetEvent::Count>
+template <class T, Replication policy>
+class PerSeat<T, Lifetime::Managed, policy>
 {
-    T entries_[maxSeats]{};
+    static_assert(policy == Replication::Local || policy == Replication::Predicted || policy == Replication::Replicated,
+                  "authoritative state belongs to the server");
+    friend class PerSeat<T, Lifetime::Client, policy>;
+    struct Entry
+    {
+        T value{};
+    };
+    Entry      entries_[maxSeats]{};
+    static int checked(int i)
+    {
+        if (static_cast<unsigned>(i) >= maxSeats)
+            invalidSeatIndex(i);
+        return i;
+    }
 
 public:
-    [[nodiscard]] T& get(int index)
-    {
-        if (static_cast<unsigned>(index) >= maxSeats)
-            invalidSeatIndex(index);
-        return entries_[index];
-    }
-    [[nodiscard]] const T& get(int index) const
-    {
-        if (static_cast<unsigned>(index) >= maxSeats)
-            invalidSeatIndex(index);
-        return entries_[index];
-    }
     [[nodiscard]] T&       get(const SeatCtx&);
     [[nodiscard]] const T& get(const SeatCtx&) const;
+
+    // Resource teardown/flush includes slots with no active client.
+    template <class Fn>
+    void forEachStored(Fn&& fn)
+    {
+        for (int i = 0; i < maxSeats; ++i)
+            fn(i, entries_[i].value);
+    }
 };
 
 // Small world values with a common lifetime, cleared on every map/load. Use a named
 // mem::Reset instead for ordered teardown or resources requiring custom cleanup.
-template <class T, mem::ResetEvent event = mem::ResetEvent::ServerWorld>
+template <class T, Replication policy, mem::ResetEvent event = mem::ResetEvent::ServerWorld>
 class SharedWorld
 {
+    static_assert(policy == Replication::Authoritative || policy == Replication::Replicated,
+                  "world state must declare server authority or replication");
     T          value_{};
     mem::Reset reset_;
 
@@ -273,9 +301,17 @@ struct PartOf final : PartBase
     return v;
 }
 
+// Binding files may be read before the corresponding network client exists.
+struct PadBindings
+{
+    static constexpr int capacity = 64;
+    bool                 has{false};
+    int                  pad[capacity]{};
+};
 struct Seat
 {
     int         index = 0;
+    PadBindings flatBindings{};
     seatinput_t input{};            // the +command buttons and the impulse (cl_input.c; C: CL_SeatInput)
     seatkeys_t  keys{};             // the keys held, the bindings, the mouse's motion (keys.c, in_sdl.c; C: Key_Seat)
     seatview_t  view = freshView(); // the view's state and window area (view.c, gl_screen.c; C: V_SeatView)
@@ -303,19 +339,34 @@ template <typename T>
 }
 
 Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
-// Opt-in for small state tied to one network client's lifetime. ClientState fires
-// in the clearing seat's scope. Other seats may still be playing the same map.
-template <class T>
-class PerSeat<T, mem::ResetEvent::ClientState> final : public PerSeat<T>
+// ClientState fires in the clearing seat's scope. Other seats may
+// still be playing. Composition also handles arrays of small values.
+template <class T, Replication policy>
+class PerSeat<T, Lifetime::Client, policy> final
 {
-    mem::Reset reset_;
+    PerSeat<T, Lifetime::Managed, policy> storage_;
+    mem::Reset                            reset_;
 
 public:
     explicit PerSeat(const char* name) :
-        reset_(name, mem::ResetEvent::ClientState, mem::ResetPhase::State, this, [](void* storage) {
-            static_cast<PerSeat*>(storage)->get(current().index) = T{};
-        })
+        reset_(name,
+               mem::ResetEvent::ClientState,
+               mem::ResetPhase::State,
+               this,
+               [](void* storage)
     {
+        auto& data                                   = static_cast<PerSeat*>(storage)->storage_;
+        data.entries_[data.checked(current().index)] = {};
+    })
+    {
+    }
+    [[nodiscard]] T& get(const SeatCtx& ctx)
+    {
+        return storage_.get(ctx);
+    }
+    [[nodiscard]] const T& get(const SeatCtx& ctx) const
+    {
+        return storage_.get(ctx);
     }
 };
 

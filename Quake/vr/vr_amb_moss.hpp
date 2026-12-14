@@ -25,6 +25,11 @@
 
 #include "vr_vegetation_query.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::ambmoss
 {
 void init();      // its commands (once at client init)
@@ -48,7 +53,7 @@ void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* f
 [[nodiscard]] bool  pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& root, float& length);
 [[nodiscard]] float strandBurn(const glm::vec3& root);
 // burncost: seat `seat`'s view's last draw (vr_burnfx.hpp SeatDraw).
-[[nodiscard]] burnfx::SeatDraw seatDraw(int seat);
+[[nodiscard]] burnfx::SeatDraw seatDraw(const SeatCtx& ctx);
 
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);

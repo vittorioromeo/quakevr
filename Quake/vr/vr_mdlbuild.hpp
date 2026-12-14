@@ -5,7 +5,7 @@
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include "q_defs.h"
-#include "glquake.h"
+#include "gl_model.h"
 
 namespace qvr::mdlbuild
 {

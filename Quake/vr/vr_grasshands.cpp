@@ -14,7 +14,7 @@
 #include "vr_progs.hpp"
 #include "vr_hands.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_players_iter.hpp"
 
 #include "vr_held.hpp"
@@ -108,11 +108,11 @@ struct GrassHands
 
 // Each local seat's pose is visible in the other seats too. The remote
 // cache is indexed by the player entity, sampled at most once in a host frame.
-seat::PerSeat<GrassHands, mem::ResetEvent::ClientState> localHands{"grass hands"};
+seat::PerSeat<GrassHands, seat::Lifetime::Client, seat::Replication::Local> localHands{"grass hands"};
 GrassHands                remoteHands[MAX_SCOREBOARD + 1]; // seat-shared: one pose per visible remote player
 [[nodiscard]] GrassHands& local()
 {
-    return localHands.get(seat::current().index);
+    return localHands.get(seat::currentCtx());
 }
 
 // The thing's length along its box's longest edge, `toWorld` its box's corners: up to `room` points along it.

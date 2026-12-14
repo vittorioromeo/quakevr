@@ -1,0 +1,221 @@
+# Side, replication policy, then module paths relative to Quake without .cpp.
+# Bridge entries require one module per line and an inline review rationale.
+# Keep the declaration beside related modules. See docs/vr-port/SPLITSCREEN.md.
+bridge predicted vr/vr_client # Client movement dispatch also runs listen-server traces and netmove.
+client local vr/vr_seat_matrix_client
+client local vr/vr_adcrossbow vr/vr_adweapons vr/vr_amb_webs vr/vr_animrec vr/vr_autopump vr/vr_barrelmask
+client local vr/vr_blade vr/vr_bladeedit vr/vr_blender vr/vr_body vr/vr_bodycal vr/vr_burnfx vr/vr_caldemo
+client local vr/vr_cellcord vr/vr_collectfx vr/vr_drawblend vr/vr_drillspin vr/vr_envmap vr/vr_fgfx
+client local vr/vr_flataimsens vr/vr_flatattach vr/vr_flatfgrab vr/vr_flathand vr/vr_flathit vr/vr_flatlook
+client local vr/vr_flatprocreload vr/vr_flatreload vr/vr_flatsight vr/vr_flatswap vr/vr_flatxhair vr/vr_grass
+client local vr/vr_grassbend vr/vr_grassburn vr/vr_grasscut vr/vr_grassmarks vr/vr_handrig vr/vr_hitreact
+client local vr/vr_hitreact_skin vr/vr_holsterzones vr/vr_hotblade vr/vr_lancecharge vr/vr_lighter
+client local vr/vr_lighter_pose vr/vr_lighting vr/vr_meleehud vr/vr_modelwatch vr/vr_nailslide vr/vr_posestudio
+client local vr/vr_posing vr/vr_pouchitems vr/vr_reloadstudio vr/vr_render vr/vr_retro vr/vr_revspin
+client local vr/vr_rigstudio_aimline vr/vr_selfcollide vr/vr_twohand vr/vr_view_body vr/vr_view_probes_client
+client local vr/vr_view_weapon
+client replicated vr/vr_gearlights vr/vr_lighter_fx vr/vr_players_iter vr/vr_worldui
+server authoritative game/ad/ad_ai_ammoresist game/ad/ad_ai_checkattack game/ad/ad_ai_combat
+server authoritative game/ad/ad_ai_enemytarget game/ad/ad_ai_explosion game/ad/ad_ai_gibs game/ad/ad_ai_hazards
+server authoritative game/ad/ad_ai_minions game/ad/ad_ai_passive game/ad/ad_ai_pathcorner
+server authoritative game/ad/ad_ai_projectiles game/ad/ad_ai_states game/ad/ad_ai_subs game/ad/ad_ai_tether
+server authoritative game/ad/ad_breakable game/ad/ad_chaosmode game/ad/ad_client game/ad/ad_client_advinfo
+server authoritative game/ad/ad_client_camera game/ad/ad_client_cshift game/ad/ad_client_debuff
+server authoritative game/ad/ad_client_evilmode game/ad/ad_client_ghook game/ad/ad_client_info
+server authoritative game/ad/ad_client_mapvar game/ad/ad_client_power game/ad/ad_defs game/ad/ad_estate
+server authoritative game/ad/ad_func game/ad/ad_func_buttons game/ad/ad_func_doors game/ad/ad_func_doorsecret
+server authoritative game/ad/ad_func_insvolume game/ad/ad_func_plats game/ad/ad_func_pswitch
+server authoritative game/ad/ad_func_trains game/ad/ad_globalfog game/ad/ad_hiprot game/ad/ad_hipspawn
+server authoritative game/ad/ad_items game/ad/ad_items_progspn game/ad/ad_lights game/ad/ad_mathlib
+server authoritative game/ad/ad_misc game/ad/ad_misc_camera game/ad/ad_misc_model game/ad/ad_misc_targetdummy
+server authoritative game/ad/ad_misc_textbook game/ad/ad_mon_boil game/ad/ad_mon_bossboglord
+server authoritative game/ad/ad_mon_bosseidolon game/ad/ad_mon_bossfiretop game/ad/ad_mon_bossicegolem
+server authoritative game/ad/ad_mon_bossidchthon game/ad/ad_mon_bossidshub game/ad/ad_mon_bossjudicator
+server authoritative game/ad/ad_mon_bossmammoth game/ad/ad_mon_bossnour game/ad/ad_mon_bossxxchthon
+server authoritative game/ad/ad_mon_bossxxshub game/ad/ad_mon_centurion game/ad/ad_mon_dcrossbow
+server authoritative game/ad/ad_mon_deflector game/ad/ad_mon_demon game/ad/ad_mon_dfury game/ad/ad_mon_dguard
+server authoritative game/ad/ad_mon_dguardquoth game/ad/ad_mon_dknight game/ad/ad_mon_dlord game/ad/ad_mon_dog
+server authoritative game/ad/ad_mon_dprince game/ad/ad_mon_drole game/ad/ad_mon_dsergeant game/ad/ad_mon_eel
+server authoritative game/ad/ad_mon_enforcer game/ad/ad_mon_fish game/ad/ad_mon_floyd game/ad/ad_mon_freddie
+server authoritative game/ad/ad_mon_gargoyle game/ad/ad_mon_gaunt game/ad/ad_mon_golem game/ad/ad_mon_hknight
+server authoritative game/ad/ad_mon_hogre game/ad/ad_mon_hogreham game/ad/ad_mon_hogremac game/ad/ad_mon_invsword
+server authoritative game/ad/ad_mon_jim game/ad/ad_mon_knight game/ad/ad_mon_lostsoul game/ad/ad_mon_minotaur
+server authoritative game/ad/ad_mon_ogre game/ad/ad_mon_ogrextra game/ad/ad_mon_pyro game/ad/ad_mon_scorpion
+server authoritative game/ad/ad_mon_seeker game/ad/ad_mon_sentinel game/ad/ad_mon_shalrath game/ad/ad_mon_shambler
+server authoritative game/ad/ad_mon_skullwiz game/ad/ad_mon_soldier game/ad/ad_mon_spider game/ad/ad_mon_steelclaw
+server authoritative game/ad/ad_mon_swampling game/ad/ad_mon_sweeper game/ad/ad_mon_tarbaby
+server authoritative game/ad/ad_mon_turretbal game/ad/ad_mon_voreling game/ad/ad_mon_wizard game/ad/ad_mon_wraith
+server authoritative game/ad/ad_mon_xmas_elf game/ad/ad_mon_xmas_raindeer game/ad/ad_mon_xmas_santa
+server authoritative game/ad/ad_mon_xmas_snowman game/ad/ad_mon_zombie game/ad/ad_mon_zombiek game/ad/ad_monsters
+server authoritative game/ad/ad_part_emitter game/ad/ad_part_generate game/ad/ad_part_manage game/ad/ad_player
+server authoritative game/ad/ad_pushable game/ad/ad_settings game/ad/ad_sounds game/ad/ad_subs game/ad/ad_subs_soc
+server authoritative game/ad/ad_switchshad game/ad/ad_targets game/ad/ad_traps game/ad/ad_traps_pendulum
+server authoritative game/ad/ad_traps_sawblade game/ad/ad_triggers game/ad/ad_triggers_states game/ad/ad_weapons
+server authoritative game/ad/ad_world game/ai game/builtins game/buttons game/client game/combat game/combat_test
+server authoritative game/copper/cu_ai game/copper/cu_buttons game/copper/cu_client game/copper/cu_combat
+server authoritative game/copper/cu_dev game/copper/cu_doors game/copper/cu_explobox game/copper/cu_fog
+server authoritative game/copper/cu_fx game/copper/cu_impulse game/copper/cu_item_backpack
+server authoritative game/copper/cu_item_health_armor game/copper/cu_item_keys_runes game/copper/cu_item_powerups
+server authoritative game/copper/cu_item_weap_ammo game/copper/cu_items game/copper/cu_lights
+server authoritative game/copper/cu_m_boss game/copper/cu_m_demon game/copper/cu_m_dog game/copper/cu_m_enforcer
+server authoritative game/copper/cu_m_fish game/copper/cu_m_hknight game/copper/cu_m_knight game/copper/cu_m_ogre
+server authoritative game/copper/cu_m_oldone game/copper/cu_m_shalrath game/copper/cu_m_shambler
+server authoritative game/copper/cu_m_soldier game/copper/cu_m_tarbaby game/copper/cu_m_wizard
+server authoritative game/copper/cu_m_zombie game/copper/cu_maths game/copper/cu_meat game/copper/cu_misc
+server authoritative game/copper/cu_monsters game/copper/cu_plats game/copper/cu_player game/copper/cu_projectiles
+server authoritative game/copper/cu_shooters game/copper/cu_sound game/copper/cu_subs game/copper/cu_subs_move
+server authoritative game/copper/cu_subs_tgt game/copper/cu_t_ctrl game/copper/cu_t_level game/copper/cu_t_tele
+server authoritative game/copper/cu_t_void game/copper/cu_triggers game/copper/cu_utility game/copper/cu_w_axe
+server authoritative game/copper/cu_w_lightning game/copper/cu_w_nails game/copper/cu_w_rockets
+server authoritative game/copper/cu_w_shotguns game/copper/cu_walls game/copper/cu_weapons game/copper/cu_world
+server authoritative game/doors game/dwell/dw_bosses game/dwell/dw_common game/dwell/dw_items
+server authoritative game/dwell/dw_monsters game/dwell/dw_test game/fight game/frikbot/bot game/frikbot/bot_ai
+server authoritative game/frikbot/bot_ed game/frikbot/bot_fight game/frikbot/bot_misc game/frikbot/bot_move
+server authoritative game/frikbot/bot_nav game/frikbot/bot_phys game/frikbot/bot_way game/game_defs
+server authoritative game/game_frames game/game_gview_check game/game_table game/hip_brk game/hip_clock
+server authoritative game/hip_clock_test game/hip_count game/hip_decoy game/hip_expl game/hip_holes game/hip_items
+server authoritative game/hip_misc game/hip_mon_arma game/hip_mon_grem game/hip_mon_scrge game/hip_mon_spike
+server authoritative game/hip_part game/hip_push game/hip_quake game/hip_rot game/hip_rubbl game/hip_spawn
+server authoritative game/hip_subs game/hip_train game/hip_trig game/hip_water game/honey_ai game/honey_buttons
+server authoritative game/honey_client game/honey_endcam game/honey_fight game/honey_fog game/honey_items
+server authoritative game/honey_misc game/honey_misc2 game/honey_mon_demon game/honey_mon_dog
+server authoritative game/honey_mon_enforcer game/honey_mon_fish game/honey_mon_hknight game/honey_mon_knight
+server authoritative game/honey_mon_ogre game/honey_mon_shalrath game/honey_mon_shambler game/honey_mon_soldier
+server authoritative game/honey_mon_tarbaby game/honey_mon_wizard game/honey_mon_zombie game/honey_monsters
+server authoritative game/honey_sknight game/honey_sknight_tbl game/honey_subs game/honey_subs2 game/honey_trigger
+server authoritative game/honey_weapons game/items game/misc game/monsters game/orig_mon_boss game/orig_mon_demon
+server authoritative game/orig_mon_dog game/orig_mon_enforcer game/orig_mon_fish game/orig_mon_hknight
+server authoritative game/orig_mon_knight game/orig_mon_ogre game/orig_mon_oldone game/orig_mon_shalrath
+server authoritative game/orig_mon_shambler game/orig_mon_soldier game/orig_mon_tarbaby game/orig_mon_wizard
+server authoritative game/orig_mon_zombie game/plats game/player game/qcconv_test game/rogue_buzzsaw
+server authoritative game/rogue_combat game/rogue_dmatch game/rogue_dragon game/rogue_earthq game/rogue_eel
+server authoritative game/rogue_elevatr game/rogue_ending game/rogue_invis_sw game/rogue_lava_wpn
+server authoritative game/rogue_lavaman game/rogue_lightnin game/rogue_morph game/rogue_motd game/rogue_mult_wpn
+server authoritative game/rogue_mummy game/rogue_new_ai game/rogue_newitems game/rogue_newmisc game/rogue_newplats
+server authoritative game/rogue_pendulum game/rogue_random game/rogue_runes game/rogue_s_wrath game/rogue_shield
+server authoritative game/rogue_sphere game/rogue_teamplay game/rogue_timemach game/rogue_wrath game/subs
+server authoritative game/triggers game/vr_ad_bridge game/vr_ad_bridge_test game/vr_ad_defs game/vr_ad_enemyguns
+server authoritative game/vr_ad_enemyguns_test game/vr_ad_guns_defs game/vr_ad_items game/vr_ad_melee
+server authoritative game/vr_ad_mondefs game/vr_ad_monsters game/vr_ad_monsters_test game/vr_ad_player
+server authoritative game/vr_ad_shots_test game/vr_ad_stealth game/vr_ad_test game/vr_ad_upgrades_test
+server authoritative game/vr_ad_world_test game/vr_adtankworn game/vr_agarmor game/vr_agarmor_fx_test
+server authoritative game/vr_agarmor_shot_test game/vr_agarmor_test game/vr_agdrop_test game/vr_agposecache_test
+server authoritative game/vr_agtune_test game/vr_ai_props game/vr_aihear_test game/vr_aimcone game/vr_aimcone_test
+server authoritative game/vr_airskewer_test game/vr_ammocolor_test game/vr_ammomags_test game/vr_ammosync_test
+server authoritative game/vr_ammoutil game/vr_arena game/vr_arena_banners game/vr_arena_director game/vr_arena_nav
+server authoritative game/vr_arena_perks game/vr_arena_perks_test game/vr_arena_supply game/vr_arena_test
+server authoritative game/vr_armedgrunt game/vr_armedgrunt_adpose_test game/vr_armedgrunt_ai
+server authoritative game/vr_armedgrunt_ai_test game/vr_armedgrunt_altammo game/vr_armedgrunt_altammo_test
+server authoritative game/vr_armedgrunt_ammo_test game/vr_armedgrunt_aware_test game/vr_armedgrunt_bayonet_test
+server authoritative game/vr_armedgrunt_blade_test game/vr_armedgrunt_bugs_test game/vr_armedgrunt_close_test
+server authoritative game/vr_armedgrunt_coopdisarm_test game/vr_armedgrunt_dazzle game/vr_armedgrunt_dazzle_test
+server authoritative game/vr_armedgrunt_deathgun game/vr_armedgrunt_deathgun_test game/vr_armedgrunt_defs
+server authoritative game/vr_armedgrunt_downtug_test game/vr_armedgrunt_dualdisarm_test
+server authoritative game/vr_armedgrunt_expose_test game/vr_armedgrunt_extent_test
+server authoritative game/vr_armedgrunt_ghostgun_test game/vr_armedgrunt_glitch_test game/vr_armedgrunt_grab_test
+server authoritative game/vr_armedgrunt_guard game/vr_armedgrunt_guard_test game/vr_armedgrunt_gunbody_test
+server authoritative game/vr_armedgrunt_gunlag_test game/vr_armedgrunt_impact_test game/vr_armedgrunt_lod_test
+server authoritative game/vr_armedgrunt_muzzle_test game/vr_armedgrunt_parry game/vr_armedgrunt_parry_test
+server authoritative game/vr_armedgrunt_play game/vr_armedgrunt_play_test game/vr_armedgrunt_pose
+server authoritative game/vr_armedgrunt_posecat_test game/vr_armedgrunt_preparry_test
+server authoritative game/vr_armedgrunt_ragaim_test game/vr_armedgrunt_ragfire game/vr_armedgrunt_ragfire_test
+server authoritative game/vr_armedgrunt_raggrab_test game/vr_armedgrunt_ragrate_test
+server authoritative game/vr_armedgrunt_ragspring_test game/vr_armedgrunt_ragweapon_test
+server authoritative game/vr_armedgrunt_range_test game/vr_armedgrunt_reach_test game/vr_armedgrunt_second_test
+server authoritative game/vr_armedgrunt_shot game/vr_armedgrunt_shot_test game/vr_armedgrunt_shove_test
+server authoritative game/vr_armedgrunt_shoveclose_test game/vr_armedgrunt_spear_test
+server authoritative game/vr_armedgrunt_strike_test game/vr_armedgrunt_test game/vr_armedgrunt_tugpunch_test
+server authoritative game/vr_armedgrunt_twohand_test game/vr_armedknight_test game/vr_armedmon game/vr_armedmon_ui
+server authoritative game/vr_armedrepl game/vr_armedrepl_test game/vr_armourstudio game/vr_attach
+server authoritative game/vr_attach_test game/vr_attrs game/vr_attrs_test game/vr_axestick game/vr_axestick_test
+server authoritative game/vr_bayonet game/vr_bayonet3_test game/vr_bayothrow_test game/vr_beastarmour_test
+server authoritative game/vr_blade_test game/vr_bladedrop_test game/vr_bladeprop_test game/vr_blades_test
+server authoritative game/vr_botgrab_test game/vr_botnav_test game/vr_bots_test game/vr_bulletorigin_test
+server authoritative game/vr_burning game/vr_burning_test game/vr_burnmark_test game/vr_carry game/vr_chainsaw
+server authoritative game/vr_cheats game/vr_copper_bridge game/vr_copper_defs game/vr_corpsegun_test
+server authoritative game/vr_crates game/vr_crates_test game/vr_crouch_test game/vr_crowbar game/vr_crucified
+server authoritative game/vr_crucified_test game/vr_crush game/vr_crush_test game/vr_cvars game/vr_cvars_gen
+server authoritative game/vr_dagger_test game/vr_deadanim game/vr_deadleap_test game/vr_deathdoll
+server authoritative game/vr_deathdrop_test game/vr_debris game/vr_decap game/vr_decap_test game/vr_defs
+server authoritative game/vr_dents_test game/vr_dirparry game/vr_dirparry_test game/vr_disarmhull_test
+server authoritative game/vr_disarmhull_view_test game/vr_disarmviz game/vr_disarmviz_test game/vr_dmgcredit
+server authoritative game/vr_dmgcredit_test game/vr_dmloose game/vr_dmrules_test game/vr_drawnpose_test
+server authoritative game/vr_dropcap_test game/vr_dummy game/vr_dummy_test game/vr_dummy_types game/vr_elite3_test
+server authoritative game/vr_elitereload_test game/vr_embed_1108_test game/vr_embed_1108b_test
+server authoritative game/vr_embed_edge_test game/vr_embed_prop_test game/vr_embed_test game/vr_embeddual_test
+server authoritative game/vr_embedfire_test game/vr_embedghost_test game/vr_embedhold game/vr_enemyguns
+server authoritative game/vr_enemyshove game/vr_enemyshove_test game/vr_fields game/vr_flaregun
+server authoritative game/vr_flaregun_test game/vr_flatblood_test game/vr_flatdualreload
+server authoritative game/vr_flatembedwalk_test game/vr_flatgate_test game/vr_flatgrab game/vr_flatgrenade
+server authoritative game/vr_flatholster game/vr_flatitems_test game/vr_flatkeys_test game/vr_flatmove_test
+server authoritative game/vr_flatreload game/vr_flatswap_test game/vr_flatthrust_test game/vr_flipgate_test
+server authoritative game/vr_flipgrip_test game/vr_floataxe_test game/vr_foegrab game/vr_foegrab_throw game/vr_fog
+server authoritative game/vr_footstep_test game/vr_gameutil game/vr_gibprops_test game/vr_grab game/vr_grapple
+server authoritative game/vr_grapple_test game/vr_grenade game/vr_grenfuse_test game/vr_gunlevel_test
+server authoritative game/vr_gunprep game/vr_handgrabutil game/vr_haptics game/vr_highlights game/vr_hitreact
+server authoritative game/vr_hitreact_test game/vr_hitstagger game/vr_hitstagger_test game/vr_holdpoint_test
+server authoritative game/vr_holsterammo_test game/vr_hosterror_test game/vr_hotblade game/vr_hotblade_test
+server authoritative game/vr_humrepl game/vr_humrepl_test game/vr_humscheme_test game/vr_impacts_test
+server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_itemrules_test game/vr_itemutil
+server authoritative game/vr_juice game/vr_kdtrig game/vr_knockdown game/vr_knockdown_test game/vr_leanaim
+server authoritative game/vr_ledgeshove_test game/vr_legsweep game/vr_limbs game/vr_limbs_test
+server authoritative game/vr_limbs_wear_test game/vr_liquids game/vr_load_models_test game/vr_magholster
+server authoritative game/vr_magmom_test game/vr_magslide_test game/vr_material game/vr_melee game/vr_melee_bash
+server authoritative game/vr_melee_params game/vr_melee_sweep_test game/vr_meleearc_test
+server authoritative game/vr_meleeonly_bot_test game/vr_meleeonly_test game/vr_meleerules game/vr_meleerules_test
+server authoritative game/vr_mg3_bestiary_test game/vr_mg3_bn game/vr_mg3_chthon game/vr_mg3_chthon_test
+server authoritative game/vr_mg3_defs game/vr_mg3_demodog game/vr_mg3_ghost game/vr_mg3_infected game/vr_mg3_items
+server authoritative game/vr_mg3_lavaman game/vr_mg3_monsters_test game/vr_mg3_ogre game/vr_mg3_orb
+server authoritative game/vr_mg3_rknight game/vr_mg3_sacrifice game/vr_mg3_shub game/vr_mg3_shub_test
+server authoritative game/vr_mg3_shub_zombie game/vr_mg3_slime game/vr_mg3_supershambler game/vr_mg3_test
+server authoritative game/vr_mg3_triggers game/vr_mg3_upgrades game/vr_mg3_weapons game/vr_mg3_weapons_test
+server authoritative game/vr_mg_activation game/vr_mg_activation_test game/vr_mg_corpses game/vr_mg_defs
+server authoritative game/vr_mg_func_bob game/vr_mg_func_toss game/vr_mg_horde game/vr_mg_horde_test
+server authoritative game/vr_mg_hub game/vr_mg_hub_test game/vr_mg_lights game/vr_mg_model game/vr_mg_particles
+server authoritative game/vr_mg_rope game/vr_mg_rotate game/vr_mg_trigger_test game/vr_mg_triggers
+server authoritative game/vr_mg_world game/vr_mg_world_test game/vr_momentum_test game/vr_monster_kinds
+server authoritative game/vr_monsters_test game/vr_motion game/vr_mount game/vr_mpgame_test
+server authoritative game/vr_mpwpnhands_test game/vr_nail_test game/vr_nailpistol game/vr_nailpistol_test
+server authoritative game/vr_nplava_test game/vr_ogre_friends game/vr_ogre_friends_test game/vr_ownclash
+server authoritative game/vr_ownclash_test game/vr_packutil game/vr_parry_test game/vr_pickup_test
+server authoritative game/vr_pitkill_test game/vr_playerdisarm game/vr_playerdisarm_grab game/vr_playerdisarm_test
+server authoritative game/vr_playerplates game/vr_playerplates_test game/vr_poleembed_test game/vr_poleweapon
+server authoritative game/vr_portal_ai game/vr_portal_ai_test game/vr_pouchkinds_test game/vr_probe
+server authoritative game/vr_projhit_test game/vr_projinherit_test game/vr_propbayonet_test game/vr_propfire
+server authoritative game/vr_propguns_test game/vr_propimpact_test game/vr_quoth game/vr_quoth_test
+server authoritative game/vr_rag1108_test game/vr_ragimpact game/vr_ragimpact_test game/vr_ragknock_test
+server authoritative game/vr_ragsmash_test game/vr_ragthud_test game/vr_reload game/vr_reload_test game/vr_revgrip
+server authoritative game/vr_revgrip_test game/vr_revolver game/vr_revolver_test game/vr_revthrow_test
+server authoritative game/vr_rigseq game/vr_rigseq_test game/vr_ropes game/vr_rules_monsters game/vr_rules_numbers
+server authoritative game/vr_rules_test game/vr_run game/vr_run_allelites game/vr_run_armed_test
+server authoritative game/vr_run_enemycount game/vr_run_enemyrandom game/vr_run_glasscannon game/vr_run_ironman
+server authoritative game/vr_run_meleeonly game/vr_run_pickups game/vr_run_promote game/vr_run_promote_test
+server authoritative game/vr_run_startgun game/vr_run_test game/vr_saveload_test game/vr_scaleutil
+server authoritative game/vr_selfshot game/vr_selfshot_test game/vr_shock game/vr_shock_test
+server authoritative game/vr_shockarcs_test game/vr_skewer game/vr_skewerlist_test game/vr_smallgibs
+server authoritative game/vr_smallgibs_test game/vr_spawnflags game/vr_spawnloop_test game/vr_spawnplace
+server authoritative game/vr_spear_test game/vr_stalepose_test game/vr_status game/vr_stealth game/vr_stealth_test
+server authoritative game/vr_stealth_test2 game/vr_stealth_test3 game/vr_stealth_test4 game/vr_stealth_test5
+server authoritative game/vr_stealth_test6 game/vr_stealth_test7 game/vr_sysaudit_test game/vr_sysauditb2_test
+server authoritative game/vr_sysbayonet_test game/vr_syshands2_test game/vr_syshands_test game/vr_sysitems2_test
+server authoritative game/vr_sysitems_test game/vr_sysitems_vr_test game/vr_sysprefs_test game/vr_systems_test
+server authoritative game/vr_systhrow_test game/vr_sysweap2_test game/vr_sysweap_test game/vr_teeth
+server authoritative game/vr_testutil game/vr_throwdmg_test game/vr_throwgib_test game/vr_throwpoint_test
+server authoritative game/vr_tips game/vr_toolgun game/vr_trailer game/vr_tutorial game/vr_util game/vr_v1116_test
+server authoritative game/vr_vrblade_test game/vr_walltorch game/vr_walltorch_test game/vr_waterzap_test
+server authoritative game/vr_weaponinst game/vr_weaponinst_test game/vr_weaponutil game/vr_wornpack
+server authoritative game/vr_wornpack_test game/vr_wounds game/vr_wpnany_test game/vr_wpnforcegrab
+server authoritative game/vr_wpnholster game/vr_wpnstate_test game/waypoints/map_dm1 game/waypoints/map_dm2
+server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoints/map_dm5 game/waypoints/map_dm6
+server authoritative game/weaponident_test game/weapons game/weapons_test game/world
+server authoritative vr/vr_agpose vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
+server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
+server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_portaltest vr/vr_box3d_presstest vr/vr_box3d_ragparts
+server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
+server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
+server authoritative vr/vr_geomoddoors_test vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
+server authoritative vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
+server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnspread vr/vr_svtickprof
+server authoritative vr/vr_unstick
+shared replicated vr/vr_move
+shared stateless vr/vr_handfit

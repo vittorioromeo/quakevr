@@ -40,7 +40,7 @@ struct Heat
     bool             active{}, sample{};
 };
 // A single authoritative history across seats, cleared on every server world/load.
-seat::SharedWorld<Heat> fireHistory{"vegetation heat"};
+seat::SharedWorld<Heat, seat::Replication::Authoritative> fireHistory{"vegetation heat"};
 
 bool clearPath(glm::vec3 a, glm::vec3 b)
 {

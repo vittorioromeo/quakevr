@@ -271,8 +271,9 @@ void spots_f()
     {
         return;
     }
-    const float m2u = units::metresToUnits();
-    for (const int c : {CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA})
+    const float   m2u = units::metresToUnits();
+    constexpr int liquids[]{CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA};
+    for (const int c : liquids)
     {
         glm::vec3 s;
         float     d;

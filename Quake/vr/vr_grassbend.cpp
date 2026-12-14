@@ -2,7 +2,7 @@
 
 #include "vr_grassbend.hpp"
 #include "vr_geom.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -176,10 +176,10 @@ struct MapState
 
 // One slot per local view. The texture and large buffers are lazy.
 // Pass the map explicitly through the parallel splat: workers never read the active seat.
-seat::PerSeat<MapState> windows; // seat-shared: one map per seat
-[[nodiscard]] MapState& window()
+seat::PerSeat<MapState, seat::Lifetime::Managed, seat::Replication::Local> windows; // seat-shared: one map per seat
+[[nodiscard]] MapState&                                                    window()
 {
-    return windows.get(seat::current().index);
+    return windows.get(seat::currentCtx());
 }
 
 [[nodiscard]] za::U32 floatBits(const float f)
@@ -516,13 +516,11 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     MapState& map = window();
     if (seat::current().index == 0)
     {
-        for (int i = 1; i < seat::maxSeats; ++i)
+        windows.forEachStored([](int i, MapState& other)
         {
-            if (windows.get(i).tex != 0 && !seat::plays(i))
-            {
-                releaseWindow(windows.get(i));
-            }
-        }
+            if (i && other.tex && !seat::plays(i))
+                releaseWindow(other);
+        });
     }
     map.frameStart = Sys_DoubleTime();
     for (Band& band : map.bands)
@@ -1075,9 +1073,9 @@ void frameEnd()
     map.stats.splatMs = (Sys_DoubleTime() - map.frameStart) * 1000.0;
 }
 
-void clear(int seatIndex)
+void clear(const SeatCtx& ctx)
 {
-    MapState& map       = windows.get(seatIndex);
+    MapState& map       = windows.get(ctx);
     map.centred         = false; // the next frame empties this view and uploads it
     map.now             = 0.f;
     map.contactResponse = 0.f;
@@ -1126,11 +1124,7 @@ static void releaseWindow(MapState& map)
 
 void release()
 {
-    for (int i = 0; i < seat::maxSeats; ++i)
-    {
-        MapState& map = windows.get(i);
-        releaseWindow(map);
-    }
+    windows.forEachStored([](int, MapState& map) { releaseWindow(map); });
 }
 
 unsigned texture()

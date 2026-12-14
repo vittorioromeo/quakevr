@@ -542,7 +542,10 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
             (t == "cl" || t == "cl_entities" || t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" ||
              t == "cl_visedicts" || t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
             ++result.accesses[za::String{t}];
-        if ((t == "seat" && at(i + 1) == "::" && at(i + 2) == "current") ||
+        // Offline storage visits are for resource management, never view selection.
+        if (memberAccess && t == "forEachStored")
+            ++result.accesses[za::String{t}];
+        if ((t == "seat" && at(i + 1) == "::" && (at(i + 2) == "current" || at(i + 2) == "at")) ||
             (t == "Dispatch" && at(i + 1) == "::" && at(i + 2) == "view"))
             ++result.accesses[fmt("{}::{}", t, at(i + 2))];
         if (t == "{")

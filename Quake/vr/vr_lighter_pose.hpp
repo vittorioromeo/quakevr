@@ -1,7 +1,7 @@
 // Both the local and remote models use the same origin and axes. +Z points up, +X out through the logo.
 #pragma once
 
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Client-only header included by server code"
 #endif
 

@@ -30,6 +30,19 @@ def main():
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
     check(client, '#include "vr_engine_server.hpp"', "Server engine functions are unavailable")
     check("vr/vr_server.cpp", '#include "vr_trace_client.hpp"', "Client-only header")
+    check(client, '#include "server.h"', "server.h is unavailable")
+    check("vr/vr_server.cpp", '#include "client.h"', "client.h is unavailable")
+    for header in ("client.h", "server.h"):
+        check("vr/vr_handfit.cpp", f'#include "{header}"', header + " is unavailable")
+    seat = '#include "vr_seat_ctx.hpp"\nusing namespace qvr; using namespace qvr::seat;\n'
+    storage = seat + "using Store = PerSeat<int, Lifetime::Managed, Replication::Local>;\n"
+    check(client, storage + "int f(Store& s, const SeatCtx& v) { return s.get(v); }")
+    check(client, storage + "int f(Store& s) { return s.get(0); }", "SeatCtx")
+    check(client, seat + "PerSeat<int> s;", "too few template arguments")
+    check(client, seat + "PerSeat<int, Lifetime::Client> s;", "too few template arguments")
+    check(client, seat + "PerSeat<int, Lifetime::Managed, Replication::Authoritative> s;",
+          "authoritative state belongs to the server")
+    check(client, seat + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
     probes = '#include "game_rt.h"\n#include "vr_view_probes.hpp"'
     check("game/vr_carry.cpp", probes, "View probes are only available")
     check("game/vr_propguns_test.cpp", probes)

@@ -1,5 +1,5 @@
 // View capability. Player sampling never switches the active client or allocates a seat.
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "SeatCtx is client-only"
 #endif
 #pragma once
@@ -52,6 +52,22 @@ public:
     {
         return net_.entities;
     }
+    [[nodiscard]] int visibleCount() const
+    {
+        return net_.numvisedicts;
+    }
+    [[nodiscard]] const entity_t* visible(int i) const
+    {
+        return net_.visedicts[i];
+    }
+    [[nodiscard]] const entity_t* statics() const
+    {
+        return net_.static_entities;
+    }
+    [[nodiscard]] const dlight_t* lights() const
+    {
+        return net_.dlights;
+    }
     [[nodiscard]] const glm::vec3& eye() const
     {
         return eye_;
@@ -61,15 +77,15 @@ public:
 
 namespace seat
 {
-template <class T>
-T& PerSeat<T>::get(const SeatCtx& ctx)
+template <class T, Replication policy>
+T& PerSeat<T, Lifetime::Managed, policy>::get(const SeatCtx& ctx)
 {
-    return get(ctx.index());
+    return entries_[checked(ctx.index())].value;
 }
-template <class T>
-const T& PerSeat<T>::get(const SeatCtx& ctx) const
+template <class T, Replication policy>
+const T& PerSeat<T, Lifetime::Managed, policy>::get(const SeatCtx& ctx) const
 {
-    return get(ctx.index());
+    return entries_[checked(ctx.index())].value;
 }
 
 // Includes the current seat. Skip disconnected, loading and uninitialised slots.

@@ -46,7 +46,7 @@
 #endif
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_hash.hpp"
 
@@ -98,18 +98,18 @@ struct BladeHistory
 
 struct CutState
 {
-    Clip                        clips[MAX_CLIPS];
-    Blade                       drawn[MAX_CLIPS];
-    int                         count{0};
-    int                         spawnsThisFrame{0};
-    seat::PerSeat<BladeHistory> blades;
-    double                      time{-1.0};     // cl.time of the last frame
-    double                      nextSound{0.0}; // realtime
-    sfx_t*                      sfx{nullptr};
-    bool                        sfxLoaded{false};
-    glm::vec3                   soundAt{0.f};
-    bool                        soundWanted{false};
-    Stats                       stats;
+    Clip                                                                           clips[MAX_CLIPS];
+    Blade                                                                          drawn[MAX_CLIPS];
+    int                                                                            count{0};
+    int                                                                            spawnsThisFrame{0};
+    seat::PerSeat<BladeHistory, seat::Lifetime::Managed, seat::Replication::Local> blades;
+    double    time{-1.0};     // cl.time of the last frame
+    double    nextSound{0.0}; // realtime
+    sfx_t*    sfx{nullptr};
+    bool      sfxLoaded{false};
+    glm::vec3 soundAt{0.f};
+    bool      soundWanted{false};
+    Stats     stats;
     // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
     VisibleMovers movers;
 };
@@ -434,12 +434,9 @@ void clearClips()
 void clientReset()
 {
     clearClips();
-    for (int i = 0; i < seat::maxSeats; ++i)
-    {
-        st.blades.get(i) = BladeHistory{};
-    }
-    st.time  = -1.0;
-    st.stats = Stats{};
+    st.blades = {};
+    st.time   = -1.0;
+    st.stats  = Stats{};
     st.movers.clear();
 }
 // seat-shared: a registration, not state.
@@ -605,7 +602,7 @@ void frame(const SeatCtx& view, const bool sharedOnce)
         blade.had[0] = blade.had[1] = false;
     }
     blade.frame      = host_framecount;
-    const double now = cl.time;
+    const double now = view.client().time;
     const float  dt  = st.time < 0.0 || now < st.time ? 0.f : za::min(static_cast<float>(now - st.time), 0.1f);
     if (sharedOnce)
     {

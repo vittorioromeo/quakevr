@@ -83,7 +83,7 @@ void SV_PushGridAllocated (edict_t *ent);	// QVR (sv_phys.c): ED_Alloc: a pusher
 // if touchtriggers, calls prog functions for the intersected triggers
 
 // QVR: these use the server's live world and VM. Client code uses vr_trace_client.hpp.
-#ifndef QVR_CLIENT_TU
+#if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
 int SV_PointContents (vec3_t p);
 int SV_TruePointContents (vec3_t p);
 // returns the CONTENTS_* value from the world at the given point.

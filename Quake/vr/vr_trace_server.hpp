@@ -1,7 +1,7 @@
 // Server VM required. Client views use vr_trace_client.hpp.
 #pragma once
 
-#ifdef QVR_CLIENT_TU
+#if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only header included by client code"
 #endif
 #include "vr_trace_common.hpp"

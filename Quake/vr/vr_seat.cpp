@@ -3,6 +3,7 @@
 #include "vr_seat.hpp"
 #include "sys.h"
 #include "vr_seat_dispatch.hpp"
+#include "vr_players_iter.hpp"
 #include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
@@ -211,27 +212,24 @@ void testButtons()
     Seat&     s1       = at(1);
     const int impulse0 = s0.input.impulse;
 
-    PerSeat<int, mem::ResetEvent::ClientState> resetProbe{"seat reset probe"};
-    resetProbe.get(0) = 11;
-    resetProbe.get(1) = 12;
-    {
-        const Scope in1(s1);
-        // Invoke just the probe, never clear a live network client during a test.
-        for (auto* hook = mem::Reset::first(); hook; hook = hook->next())
-            if (!ZA_STRCMP(hook->system(), "seat reset probe"))
-                hook->run();
-    }
-    check(resetProbe.get(0) == 11 && resetProbe.get(1) == 0, "a client reset clears only its seat");
-    PerSeat<int> isolated;
-    const auto   firstView  = currentCtx();
+    PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> resetProbe{"seat reset probe"};
+    const auto                                                     firstView = currentCtx();
+    resetProbe.get(firstView)                                                = 11;
+    PerSeat<int, Lifetime::Managed, seat::Replication::Local> isolated;
     isolated.get(firstView) = 17;
     check(&current() == &s0 && CL_SeatInput() == &s0.input, "seat 0 is current outside a seat loop");
     check(&s0.input != &s1.input && s1.index == 1, "seats 0 and 1 have their own input");
     {
         const Scope in1(s1);
-        const auto  secondView   = currentCtx();
+        const auto  secondView     = currentCtx();
+        resetProbe.get(secondView) = 12;
+        for (auto* hook = mem::Reset::first(); hook; hook = hook->next())
+            if (!ZA_STRCMP(hook->system(), "seat reset probe"))
+                hook->run();
+        check(resetProbe.get(firstView) == 11 && resetProbe.get(secondView) == 0, "a client reset clears only its seat");
         isolated.get(secondView) = 23;
-        check(firstView.index() == 0 && secondView.index() == 1 && isolated.get(firstView) == 17 && isolated.get(1) == 23,
+        check(firstView.index() == 0 && secondView.index() == 1 && isolated.get(firstView) == 17 &&
+                  isolated.get(secondView) == 23,
               "PerSeat follows the passed view even in a different scope");
         check(&current() == &s1 && CL_SeatInput() == &s1.input, "a scope makes seat 1 current");
         run("+forward 200");
@@ -929,6 +927,9 @@ void registerCommands()
 {
     Cmd_AddCommand("seat", seat_f);
     Cmd_AddCommand("vr_seat_test", seatTest_f);
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_seat_matrix", seatMatrix_f);
+#endif
     Cmd_AddCommand("+seattest", seattestDown_f);
     Cmd_AddCommand("-seattest", seattestUp_f);
     registerBindCommands();

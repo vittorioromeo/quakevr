@@ -20,6 +20,11 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::grass::burnmap
 {
 
@@ -61,16 +66,16 @@ bool disc(const glm::vec2& centre, float radius, float strength, bool fixed);
 
 // Once a frame (the grass's): the flames seen, the lava edges (on a new map), regrowth, the window round `view` and the
 // tiles sent. `now`: cl.time.
-void frame(int seatIndex, const glm::vec3& view, double now);
+void frame(const SeatCtx& ctx, const glm::vec3& view, double now);
 // A later local view: expose the same cuts and burns without advancing fire or regrowth again.
-void uploadWindow(int seatIndex, const glm::vec3& view);
+void uploadWindow(const SeatCtx& ctx, const glm::vec3& view);
 
 void clear();   // every burn gone (a new map)
 void release(); // all seat textures freed (grass off, video shutdown); the burns kept
 
-[[nodiscard]] unsigned  texture(int seatIndex); // GLuint, 0 if none
+[[nodiscard]] unsigned  texture(const SeatCtx& ctx); // GLuint, 0 if none
 [[nodiscard]] glm::vec4 uniform0(
-    int seatIndex); // x: units the texture spans, y: 1 live (2: shown, Debug), zw: the window's first chunk
+    const SeatCtx& ctx); // x: units the texture spans, y: 1 live (2: shown, Debug), zw: the window's first chunk
 [[nodiscard]] glm::vec4    uniform1(); // x: a burnt blade's height share, y: darkness, z: lean (radians), w: stillness
 [[nodiscard]] const Stats& stats();
 [[nodiscard]] za::U32      bytes();                  // CPU + GPU
@@ -89,7 +94,8 @@ bool cut(const glm::vec2& xy, float height);
 void                clearCuts(); // every cut gone (the burns kept)
 // The texture's tiles of the stored chunks in the window against the CPU's store (desktop GL: read back): the tiles
 // that differ (-1: no texture), `compared` the stored chunks compared.
-[[nodiscard]] int textureDiffers(int& compared, int seatIndex = 0);
+[[nodiscard]] int textureDiffers(int& compared);
+[[nodiscard]] int textureDiffers(int& compared, const SeatCtx& ctx);
 
 void init();      // its commands (vr_grass_burn_test, vr_grass_burn_here, vr_grass_burn_clear)
 void testFrame(); // vr_grass_burn_test's steps, once a host frame

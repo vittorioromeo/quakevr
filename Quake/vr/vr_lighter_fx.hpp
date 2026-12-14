@@ -1,5 +1,5 @@
 // vr_lighter_fx.hpp -- the pocket lighter's flame. No entry in the general heat-source list.
-#ifdef QVR_SERVER_TU
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Lighter rendering is client-only"
 #endif
 #pragma once

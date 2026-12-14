@@ -21,7 +21,7 @@
 #include "host.h"
 #include "input.h"
 #include "server.h"
-#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "cmd.h"
 #include "common.h"
@@ -715,10 +715,16 @@ void seatsFrame()
         seatsEnd();
         return;
     }
-    const SeatDraw m0 = ambmoss::seatDraw(0), m1 = ambmoss::seatDraw(1);
-    const SeatDraw w0 = ambwebs::seatDraw(0), w1 = ambwebs::seatDraw(1);
-    const bool     mossNow = m0.frame >= host_framecount - 1 && m1.frame >= host_framecount - 1;
-    const bool     websNow = w0.frame >= host_framecount - 1 && w1.frame >= host_framecount - 1;
+    SeatDraw m0{}, m1{}, w0{}, w1{};
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (ctx.index() > 1)
+            return;
+        (ctx.index() ? m1 : m0) = ambmoss::seatDraw(ctx);
+        (ctx.index() ? w1 : w0) = ambwebs::seatDraw(ctx);
+    });
+    const bool mossNow = m0.frame >= host_framecount - 1 && m1.frame >= host_framecount - 1;
+    const bool websNow = w0.frame >= host_framecount - 1 && w1.frame >= host_framecount - 1;
     switch (seats.step)
     {
         case SeatStep::WaitGame:

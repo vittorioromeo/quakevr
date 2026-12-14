@@ -2,7 +2,7 @@
 
 #include "vr_grassburn.hpp"
 #include "vr_grass.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -116,16 +116,16 @@ struct BurnState
     ankerl::unordered_dense::map<za::U64, za::U32> index; // key -> chunks
     za::Vector<za::U64>                            dirty; // chunks changed since the last frame
     ChunkTest                                      chunkTest{nullptr};
-    seat::PerSeat<BurnWindow>                      windows;
-    const qmodel_t*                                lavaModel{nullptr}; // the lava edges were scanned on
-    float                                          lavaRadius{-1.f};
-    double                                         nextFlame{0.0};
-    double                                         nextRegrow{-1.0};
-    double                                         nextCutRegrow{-1.0};
-    float                                          regrowCarry{0.f}; // (a step's fraction: regrow)
-    float                                          cutRegrowCarry{0.f};
-    Stats                                          stats;
-    za::Array<za::U8, CHUNK_CELLS * 4>             upload{}; // a tile being sent (RGBA: burn, cut, heat, 0)
+    seat::PerSeat<BurnWindow, seat::Lifetime::Managed, seat::Replication::Local> windows;
+    const qmodel_t*                    lavaModel{nullptr}; // the lava edges were scanned on
+    float                              lavaRadius{-1.f};
+    double                             nextFlame{0.0};
+    double                             nextRegrow{-1.0};
+    double                             nextCutRegrow{-1.0};
+    float                              regrowCarry{0.f}; // (a step's fraction: regrow)
+    float                              cutRegrowCarry{0.f};
+    Stats                              stats;
+    za::Array<za::U8, CHUNK_CELLS * 4> upload{}; // a tile being sent (RGBA: burn, cut, heat, 0)
 };
 
 // seat-shared: one burn map, the world's (splitscreen seats see the same burnt grass).
@@ -662,25 +662,24 @@ static void releaseWindow(BurnWindow& window)
     }
 }
 
-void frame(int seatIndex, const glm::vec3& view, const double now)
+void frame(const SeatCtx& ctx, const glm::vec3& view, const double now)
 {
     burns.stats.uploads = 0;
-    for (int i = 1; i < seat::maxSeats; ++i)
+    burns.windows.forEachStored([](int i, BurnWindow& other)
     {
-        BurnWindow& other = burns.windows.get(i);
-        if (other.tex && !seat::plays(i))
+        if (i && other.tex && !seat::plays(i))
         {
             releaseWindow(other);
         }
-    }
+    });
     if (!wanted())
     {
         return;
     }
     const float lavaRadius = za::clamp(vr_grass_burn_lava.value, 0.f, 128.f);
-    if (burns.lavaModel != cl.worldmodel || burns.lavaRadius != lavaRadius)
+    if (burns.lavaModel != ctx.client().worldmodel || burns.lavaRadius != lavaRadius)
     {
-        scanLava(cl.worldmodel, lavaRadius);
+        scanLava(ctx.client().worldmodel, lavaRadius);
     }
     if (now < burns.nextFlame - 1.0)
     {
@@ -741,10 +740,10 @@ void frame(int seatIndex, const glm::vec3& view, const double now)
     burns.hot.resize(lit, HotCell{});
     burns.stats.hotCells   = static_cast<za::U32>(lit);
     burns.stats.hotWaiting = waiting;
-    uploadWindow(seatIndex, view);
+    uploadWindow(ctx, view);
 }
 
-void uploadWindow(int seatIndex, const glm::vec3& view)
+void uploadWindow(const SeatCtx& ctx, const glm::vec3& view)
 {
     if (!wanted())
     {
@@ -756,12 +755,11 @@ void uploadWindow(int seatIndex, const glm::vec3& view)
         countCells();
         // Flush each dirty tile to every resident window that contains it,
         // even if its owner already drew. New windows fill from the CPU map.
-        for (int i = 0; i < seat::maxSeats; ++i)
+        burns.windows.forEachStored([](int, BurnWindow& window)
         {
-            BurnWindow& window = burns.windows.get(i);
             if (!window.centred)
             {
-                continue;
+                return;
             }
             for (const za::U64 key : burns.dirty)
             {
@@ -773,10 +771,10 @@ void uploadWindow(int seatIndex, const glm::vec3& view)
                     refreshSlot(window, cx & (SLOTS - 1), cy & (SLOTS - 1), true);
                 }
             }
-        }
+        });
         burns.dirty.clear();
     }
-    BurnWindow& window = burns.windows.get(seatIndex);
+    BurnWindow& window = burns.windows.get(ctx);
     if (burns.chunks.empty() && window.tex == 0)
     {
         return; // (nothing burnt yet: no texture)
@@ -811,15 +809,14 @@ void clear()
     burns.nextCutRegrow  = -1.0;
     burns.regrowCarry    = 0.f;
     burns.cutRegrowCarry = 0.f;
-    for (int i = 0; i < seat::maxSeats; ++i)
+    burns.windows.forEachStored([](int, BurnWindow& window)
     {
-        BurnWindow& window = burns.windows.get(i);
-        window.centred     = false;
+        window.centred = false;
         for (Slot& s : window.slots)
         {
             s.shown = false; // old non-zero tiles need clearing on their next use
         }
-    }
+    });
     const za::U32 total      = burns.stats.uploadsTotal;
     burns.stats              = Stats{};
     burns.stats.uploadsTotal = total;
@@ -827,20 +824,17 @@ void clear()
 
 void release()
 {
-    for (int i = 0; i < seat::maxSeats; ++i)
-    {
-        releaseWindow(burns.windows.get(i));
-    }
+    burns.windows.forEachStored([](int, BurnWindow& window) { releaseWindow(window); });
 }
 
-unsigned texture(int seatIndex)
+unsigned texture(const SeatCtx& ctx)
 {
-    return burns.windows.get(seatIndex).tex;
+    return burns.windows.get(ctx).tex;
 }
 
-glm::vec4 uniform0(int seatIndex)
+glm::vec4 uniform0(const SeatCtx& ctx)
 {
-    const BurnWindow& window = burns.windows.get(seatIndex);
+    const BurnWindow& window = burns.windows.get(ctx);
     const bool        live   = window.tex != 0 && !burns.chunks.empty();
     return glm::vec4{CELL * static_cast<float>(TEX),
                      live ? (vr_grass_burn_show.value != 0.f ? 2.f : 1.f) : 0.f,
@@ -867,10 +861,11 @@ za::U32 bytes()
         sizeof(burns) + burns.chunks.capacity() * sizeof(BurnChunk) + burns.index.size() * 16u +
         burns.hot.capacity() * sizeof(HotCell) + burns.dirty.capacity() * sizeof(za::U64));
     za::U32 gpu = 0;
-    for (int i = 0; i < seat::maxSeats; ++i)
+    burns.windows.forEachStored([&](int, const BurnWindow& w)
     {
-        gpu += texture(i) ? static_cast<za::U32>(TEX * TEX * 4) : 0u;
-    }
+        if (w.tex)
+            gpu += static_cast<za::U32>(TEX * TEX * 4);
+    });
     return cpu + gpu;
 }
 
@@ -1254,14 +1249,15 @@ void testFront()
              a.most,
              bound));
     // partway: some cells still wait, some burn, none is over; the burn (what a saved game holds) the same
-    frame(0, f, cl.time + static_cast<double>(a.most) * 0.5);
+    const auto ctx = seat::currentCtx();
+    frame(ctx, f, ctx.client().time + static_cast<double>(a.most) * 0.5);
     const Stats partway = burns.stats;
     check(speed <= 0.f || (partway.hotCells == a.cells && partway.hotWaiting > 0 &&
                            partway.hotWaiting < partway.hotCells && hash() == whole),
           va("halfway through the front's spread: %u cells wait, %u burn, the burn itself whole",
              partway.hotWaiting,
              partway.hotCells - partway.hotWaiting));
-    frame(0, f, cl.time + static_cast<double>(a.most + life) + 0.05);
+    frame(ctx, f, ctx.client().time + static_cast<double>(a.most + life) + 0.05);
     za::U32 warm = 0;
     for (const BurnChunk& c : burns.chunks)
     {
@@ -1292,13 +1288,13 @@ void finish()
 }
 
 // The texture's tiles of the stored chunks in the window against the CPU's (desktop GL: read back).
-[[nodiscard]] int tilesDiffering(int& compared, int seatIndex = 0)
+[[nodiscard]] int tilesDiffering(int& compared, const SeatCtx& ctx)
 {
     compared = 0;
 #ifdef __ANDROID__
     return 0;
 #else
-    const BurnWindow& window = burns.windows.get(seatIndex);
+    const BurnWindow& window = burns.windows.get(ctx);
     if (window.tex == 0)
     {
         return -1;
@@ -1455,13 +1451,14 @@ void testPlaced()
 void testBurnt()
 {
     // The window moved off far and back: the burnt tiles sent again, the texture the same as the store.
-    int       compared = 0;
-    const int before   = tilesDiffering(compared);
+    int        compared = 0;
+    const auto ctx      = seat::currentCtx();
+    const int  before   = tilesDiffering(compared, ctx);
     check(before == 0 && compared > 0, va("the texture holds the burns (%d of %d tiles differ)", before, compared));
     const za::U32 sent = burns.stats.uploadsTotal;
-    frame(0, burnTest.feet + glm::vec3{CHUNK * SLOTS, 0.f, 0.f}, cl.time);
-    frame(0, burnTest.feet, cl.time);
-    const int after = tilesDiffering(compared);
+    frame(ctx, burnTest.feet + glm::vec3{CHUNK * SLOTS, 0.f, 0.f}, ctx.client().time);
+    frame(ctx, burnTest.feet, ctx.client().time);
+    const int after = tilesDiffering(compared, ctx);
     check(after == 0 && burns.stats.uploadsTotal > sent,
           va("the window away and back: the tiles sent again (%u) and the same (%d differ)",
              burns.stats.uploadsTotal - sent,
@@ -1470,7 +1467,7 @@ void testBurnt()
     // Keep the 2 MiB CPU allowance and require just one window in solo play.
     constexpr za::U32 gpu   = TEX * TEX * 4u;
     const za::U32     total = bytes();
-    check(texture(0) && total >= gpu && total - gpu < 2u * 1024u * 1024u,
+    check(texture(ctx) && total >= gpu && total - gpu < 2u * 1024u * 1024u,
           va("one burn window and sparse map %.2f MB (%u chunks)", total / 1048576.0, burns.stats.chunks));
 
     // Regrowth on: the burns grow back (the lava edges' stay). (A release build's tunables are fixed: not checked.)
@@ -1480,7 +1477,7 @@ void testBurnt()
 #else
     tunableSet(tunableIndex(vr_grass_burn_regrow.name), va("%g", TEST_REGROW));
 #endif
-    burnTest.regrowFrom = cl.time;
+    burnTest.regrowFrom = ctx.client().time;
     burnTest.step       = TestStep::Regrow;
     burnTest.frames     = 0;
 }
@@ -1540,9 +1537,14 @@ void fireInfo_f()
 
 } // namespace
 
-int textureDiffers(int& compared, int seatIndex)
+int textureDiffers(int& compared)
 {
-    return tilesDiffering(compared, seatIndex);
+    return tilesDiffering(compared, seat::currentCtx());
+}
+
+int textureDiffers(int& compared, const SeatCtx& ctx)
+{
+    return tilesDiffering(compared, ctx);
 }
 
 void init()

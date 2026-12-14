@@ -3,7 +3,7 @@
 
 #pragma once
 
-#ifdef QVR_CLIENT_TU
+#if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server engine functions are unavailable in client code"
 #endif
 

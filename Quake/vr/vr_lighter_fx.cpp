@@ -50,7 +50,8 @@ struct Flame
     double    nextBurn{};
 };
 // Slot 0 local, others the player entity number.
-seat::PerSeat<Flame[MAX_SCOREBOARD + 1]> flames; // seat-shared: separate flames for each seat
+seat::PerSeat<Flame[MAX_SCOREBOARD + 1], seat::Lifetime::Client, seat::Replication::Local> flames{
+    "lighter flames"}; // seat-shared: separate flames for each seat
 
 // Previous centres for a swept touch even if the fingers cross the entire flame in one frame.
 // A change of rig resets the history. Coverage uses every sphere regardless of the history limit.
@@ -61,7 +62,8 @@ struct Fingers
     za::SizeT                  count{};
     int                        frame{-1};
 };
-seat::PerSeat<Fingers[2]> fingers; // seat-shared: each seat's two local hands
+seat::PerSeat<Fingers[2], seat::Lifetime::Client, seat::Replication::Local> fingers{
+    "lighter fingers"}; // seat-shared: each seat's two local hands
 
 // Centre and the whole rim must be covered together at some height. A graze on one side,
 // or a thin attachment or fuse through the middle, still leaves air around the flame.

@@ -86,7 +86,8 @@ constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dr
 constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
 constexpr float FLAME_TICK    = 0.1f;   // seconds between the flames' burns
 constexpr float FLAME_BODY    = 0.6f;   // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
-seat::PerSeat<burnfx::SeatDraw> seatDraws; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
+seat::PerSeat<burnfx::SeatDraw, seat::Lifetime::Client, seat::Replication::Local> seatDraws{
+    "vr_amb_moss draws"}; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
 
@@ -259,34 +260,34 @@ struct MossView
 
 struct State
 {
-    const qmodel_t*                                                           model{nullptr};
-    int                                                                       worldGen{-1};
-    char                                                                      mapName[64]{};
-    Shape                                                                     shape;
-    za::Vector<TextureKind>                                                   kinds;
-    za::Vector<Face>                                                          faces;
-    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash> chunkFaces;
-    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>             live; // state.chunks index
-    za::Vector<Chunk>                                                         chunks;
-    za::Vector<Mark>                                                          marks;
-    bool                                                                      marksLoaded{false};
-    int                                                                       marksGen{0};
-    za::Vector<Burn>                                                          burns;
-    Burn                                                                      tried[MAX_TRIED]{}; // (a ring)
-    int                                                                       triedNext{0};
-    ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash>            cutsKept; // savefx
-    double                                                                    nextFlame{0.0};
-    Piece                                                                     pieces[MAX_PIECES];
-    int                                                                       pieceCount{0};
-    seat::PerSeat<MossView>                                                   views;
-    int                                                                       streamAllFrame{-1};
-    seat::PerSeat<int>                                                        cutFrame;
-    int                                                                       streamFrame{-1};
-    double                                                                    lastTime{0.0};
-    za::U32                                                                   liveStrands{0};
-    Stats                                                                     stats;
-    Aim                                                                       aim;
-    bool                                                                      streamAll{false};
+    const qmodel_t*                                                            model{nullptr};
+    int                                                                        worldGen{-1};
+    char                                                                       mapName[64]{};
+    Shape                                                                      shape;
+    za::Vector<TextureKind>                                                    kinds;
+    za::Vector<Face>                                                           faces;
+    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash>  chunkFaces;
+    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>              live; // state.chunks index
+    za::Vector<Chunk>                                                          chunks;
+    za::Vector<Mark>                                                           marks;
+    bool                                                                       marksLoaded{false};
+    int                                                                        marksGen{0};
+    za::Vector<Burn>                                                           burns;
+    Burn                                                                       tried[MAX_TRIED]{}; // (a ring)
+    int                                                                        triedNext{0};
+    ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash>             cutsKept; // savefx
+    double                                                                     nextFlame{0.0};
+    Piece                                                                      pieces[MAX_PIECES];
+    int                                                                        pieceCount{0};
+    seat::PerSeat<MossView, seat::Lifetime::Managed, seat::Replication::Local> views;
+    int                                                                        streamAllFrame{-1};
+    seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local>      cutFrame;
+    int                                                                        streamFrame{-1};
+    double                                                                     lastTime{0.0};
+    za::U32                                                                    liveStrands{0};
+    Stats                                                                      stats;
+    Aim                                                                        aim;
+    bool                                                                       streamAll{false};
     // vr_moss_bench and the test's draw probe
     GLuint gpuQuery{0};
     bool   gpuPending{false};
@@ -1769,10 +1770,10 @@ void handsStep(const SeatCtx& ctx)
 // Whether `e` is a body: the server's entities and the map's static ones. One the client made to draw a part of one
 // (your VR body's limbs and shoulder joins, a ragdoll's skin) is not: the joins' generated model has a made-up box, 128
 // units each way (as vr_grass.cpp's walkers, grassvr).
-[[nodiscard]] bool isBody(const entity_t* e)
+[[nodiscard]] bool isBody(const SeatCtx& ctx, const entity_t* e)
 {
-    return (e >= cl_entities && e < cl_entities + cl.num_entities) ||
-           (e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES);
+    return (e >= ctx.entities() && e < ctx.entities() + ctx.client().num_entities) ||
+           (e >= ctx.statics() && e < ctx.statics() + MAX_STATIC_ENTITIES);
 }
 
 void gatherPushers(const SeatCtx& ctx)
@@ -1796,15 +1797,18 @@ void gatherPushers(const SeatCtx& ctx)
     });
     handsStep(ctx);
     const float msgDt = za::max(static_cast<float>(ctx.client().mtime[0] - ctx.client().mtime[1]), 0.01f);
-    for (int i = 0; i < cl_numvisedicts; ++i)
+    for (int i = 0; i < ctx.visibleCount(); ++i)
     {
-        const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type == mod_brush || !isBody(e) || (hasPlayer && e == &cl_entities[cl.viewentity]))
+        const entity_t* e = ctx.visible(i);
+        if (!e || !e->model || e->model->type == mod_brush || !isBody(ctx, e) ||
+            (hasPlayer && e == &ctx.entities()[ctx.viewEntity()]))
         {
             continue;
         }
-        const int entIdx = (e >= cl_entities && e < cl_entities + cl.num_entities) ? static_cast<int>(e - cl_entities) : 0;
-        if (entIdx >= 1 && entIdx <= cl.maxclients)
+        const int entIdx = (e >= ctx.entities() && e < ctx.entities() + ctx.client().num_entities)
+                               ? static_cast<int>(e - ctx.entities())
+                               : 0;
+        if (entIdx >= 1 && entIdx <= ctx.client().maxclients)
         {
             continue; // (already added in the player pass above)
         }
@@ -1823,7 +1827,7 @@ void gatherPushers(const SeatCtx& ctx)
     }
     for (const glm::vec4& g : gusts.at)
     {
-        const float age = static_cast<float>(cl.time) - g.w;
+        const float age = static_cast<float>(ctx.client().time) - g.w;
         if (g.w > 0.f && age >= 0.f && age < GUST_LIFE)
         {
             const float r = GUST_RADIUS * (1.f - age / GUST_LIFE) * (you / 16.f);
@@ -1851,7 +1855,7 @@ void gatherPushers(const SeatCtx& ctx)
 void update(const SeatCtx& ctx, const bool first)
 {
     const double t0  = Sys_DoubleTime();
-    const double now = cl.time > 0.0 ? cl.time : realtime;
+    const double now = ctx.client().time > 0.0 ? ctx.client().time : realtime;
     float        dt  = static_cast<float>(now - state.lastTime);
     if (dt < 0.f || dt > 0.25f)
     {
@@ -1866,12 +1870,12 @@ void update(const SeatCtx& ctx, const bool first)
 
     if (first && vr_moss_burn.value != 0.f)
     {
-        if (cl.time < state.nextFlame - 1.0)
+        if (ctx.client().time < state.nextFlame - 1.0)
         {
             state.nextFlame = 0.0;
         }
-        const bool tick = cl.time >= state.nextFlame;
-        state.nextFlame = tick ? cl.time + FLAME_TICK : state.nextFlame;
+        const bool tick = ctx.client().time >= state.nextFlame;
+        state.nextFlame = tick ? ctx.client().time + FLAME_TICK : state.nextFlame;
         (void)burnHot(hot::sources(), tick);
     }
     gatherPushers(ctx);
@@ -1887,7 +1891,7 @@ void update(const SeatCtx& ctx, const bool first)
                        za::clamp(vr_moss_push.value, 0.f, 6.f),
                        static_cast<float>(state.stats.pushers)};
     u.p3   = glm::vec4{za::clamp(vr_moss_sway.value, 0.f, 10.f),
-                       static_cast<float>(cl.time),
+                       static_cast<float>(ctx.client().time),
                        burnfx::fireGlow(),  // (drillburn s3: the burning strands' glow, times)
                        burnfx::fireTime()}; // (burnall: the grass's fire, its time)
     // (small1213: a burning strand far off, its whole length alight: from where, all in where, times)
@@ -1899,8 +1903,8 @@ void update(const SeatCtx& ctx, const bool first)
     int nd               = 0;
     for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
     {
-        const dlight_t& dl = cl_dlights[i];
-        if (dl.die < cl.time || dl.radius <= 1.f)
+        const dlight_t& dl = ctx.lights()[i];
+        if (dl.die < ctx.client().time || dl.radius <= 1.f)
         {
             continue;
         }
@@ -3095,9 +3099,9 @@ bool pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec
     return best < 1e30f;
 }
 
-burnfx::SeatDraw seatDraw(const int seat)
+burnfx::SeatDraw seatDraw(const SeatCtx& ctx)
 {
-    burnfx::SeatDraw d = seatDraws.get(za::clamp(seat, 0, seat::maxSeats - 1));
+    burnfx::SeatDraw d = seatDraws.get(ctx);
     d.alight           = fireInfo().alight;
     return d;
 }
@@ -3428,7 +3432,8 @@ void draw()
     state.stats.drawnChunks  = chunks;
     state.stats.drawnStrands = strands;
     // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-    seatDraws.get(ctx) = burnfx::SeatDraw{host_framecount, static_cast<float>(cl.time), static_cast<int>(strands), 0};
+    seatDraws.get(
+        ctx) = burnfx::SeatDraw{host_framecount, static_cast<float>(ctx.client().time), static_cast<int>(strands), 0};
     state.stats.drawMs = (Sys_DoubleTime() - t1) * 1000.0;
     benchFrame((Sys_DoubleTime() - t0) * 1000.0 - state.stallMs);
     state.stallMs = 0.0;

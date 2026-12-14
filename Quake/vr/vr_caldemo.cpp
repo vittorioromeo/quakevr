@@ -1,6 +1,5 @@
 // vr_caldemo.cpp -- the calibration's demonstration figure: see vr_caldemo.hpp.
 
-#include "quakedef.h"
 #include "vr_caldemo.hpp"
 
 #include <glm/vec3.hpp>

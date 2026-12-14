@@ -361,17 +361,17 @@ struct GrassState
     glm::vec3 walkerVel{0.f};
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
-    int                      uboFrame{-1};
-    int                      slotRefills{0};        // ... filled again for a later view (vr_grass_info)
-    int                      slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
-    seat::PerSeat<GrassView> views;
-    int                      lastSplats{0}; // the bend map's shapes splatted the last frame
-    int                      lastActiveImpulses{0};
-    int                      lastDrawnChunks{0};
-    za::U32                  lastDrawnInstances{0};
-    za::Vector<za::U32>      drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
-    double                   lastDrawMs{0.0};
-    bool                     commandsRegistered{false};
+    int uboFrame{-1};
+    int slotRefills{0};        // ... filled again for a later view (vr_grass_info)
+    int slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
+    seat::PerSeat<GrassView, seat::Lifetime::Managed, seat::Replication::Local> views;
+    int                 lastSplats{0}; // the bend map's shapes splatted the last frame
+    int                 lastActiveImpulses{0};
+    int                 lastDrawnChunks{0};
+    za::U32             lastDrawnInstances{0};
+    za::Vector<za::U32> drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
+    double              lastDrawMs{0.0};
+    bool                commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
@@ -387,7 +387,7 @@ GrassState state;
 
 [[nodiscard]] GrassUbo& currentUbo()
 {
-    return state.views.get(seat::current().index).ubo;
+    return state.views.get(seat::currentCtx()).ubo;
 }
 
 // `needle` in `haystack`, case aside (ASCII); false for a null or empty one.
@@ -2958,7 +2958,7 @@ void fillDlights(GrassUbo& ubo);
 
 void updateFrameUbo(const SeatCtx& ctx, const bool first)
 {
-    const double now = cl.time > 0.0 ? cl.time : realtime;
+    const double now = ctx.client().time > 0.0 ? ctx.client().time : realtime;
     float        dt  = static_cast<float>(now - state.lastUpdateTime);
     if (dt < 0.f || dt > 0.25f)
     {
@@ -3041,15 +3041,15 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         };
 
         // Local player feet. Slides always have a trail, torso pressure is opt-in.
-        const bool hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+        const bool hasPlayer = ctx.viewEntity() > 0 && ctx.viewEntity() < ctx.client().num_entities;
         glm::vec3  playerFeet{0.f};
         if (hasPlayer)
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
+            const entity_t& pe = ctx.entities()[ctx.viewEntity()];
             playerFeet         = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
-            const glm::vec2 v{cl.velocity[0], cl.velocity[1]};
+            const glm::vec2 v{ctx.client().velocity[0], ctx.client().velocity[1]};
             const float     playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
-            const float     yaw       = cl.viewangles[YAW];
+            const float     yaw       = ctx.client().viewangles[YAW];
             if (wanted(playerFeet, za::max(playerRad, PLAYER_FOOTPRINT)))
             {
                 splatPlayer(0, playerFeet, v, yaw, playerRad, dur, crushReach, n);
@@ -3101,10 +3101,10 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         // Visible client entities: monsters, remote players, items, low-flying projectiles (rockets, grenades, nails)
         {
             QVR_PROFILE("grass bends: entities");
-            for (int i = 0; i < cl_numvisedicts; ++i)
+            for (int i = 0; i < ctx.visibleCount(); ++i)
             {
-                const entity_t* e = cl_visedicts[i];
-                if (!e || !e->model || e == &cl_entities[cl.viewentity])
+                const entity_t* e = ctx.visible(i);
+                if (!e || !e->model || e == &ctx.entities()[ctx.viewEntity()])
                 {
                     continue;
                 }
@@ -3119,19 +3119,19 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
                 // it was a walker 128 wide standing 94 units under your feet. Its full crush took every texel round
                 // you for its own height: neither your feet nor your hands bent a blade within 55 units of you, and a
                 // jump crushed the grass round you while that box rose to the floor. vr_grass_test's 6 "known" fails.)
-                if (!(e >= cl_entities && e < cl_entities + cl.num_entities) &&
-                    !(e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES))
+                if (!(e >= ctx.entities() && e < ctx.entities() + ctx.client().num_entities) &&
+                    !(e >= ctx.statics() && e < ctx.statics() + MAX_STATIC_ENTITIES))
                 {
                     continue;
                 }
-                if (e > cl_entities && e <= cl_entities + cl.maxclients)
+                if (e > ctx.entities() && e <= ctx.entities() + ctx.client().maxclients)
                 {
                     continue; // (a player: his feet, in the players' pass below)
                 }
                 const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
                 // (its speed between its last two updates: the same all the way between them; from the lerped origin it
                 // grew from 0 after each update, turning the push 10 times a second)
-                const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+                const float msgDt = za::max(static_cast<float>(ctx.client().mtime[0] - ctx.client().mtime[1]), 0.01f);
                 const glm::vec2 v{
                     (e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
                     (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt,
@@ -3270,14 +3270,14 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         QVR_PROFILE("grass burns");
         if (first)
         {
-            burnmap::frame(ctx.index(), camPos, now);
+            burnmap::frame(ctx, camPos, now);
         }
         else
         {
-            burnmap::uploadWindow(ctx.index(), camPos);
+            burnmap::uploadWindow(ctx, camPos);
         }
     }
-    ubo.burn0 = burnmap::uniform0(ctx.index());
+    ubo.burn0 = burnmap::uniform0(ctx);
     ubo.burn1 = burnmap::uniform1();
 
     fillDlights(ubo);
@@ -6857,15 +6857,15 @@ void init()
         seat::forEachLocalSeat([](const SeatCtx& ctx)
         {
             const int i = ctx.index();
-            if (!burnmap::texture(i))
+            if (!burnmap::texture(ctx))
             {
                 Con_Printf("vr_grass_burn_verify: seat %d has no burn texture\n", i + 1);
                 return;
             }
             const glm::vec4& u         = state.views.get(ctx).ubo.burn0;
-            const glm::vec4  window    = burnmap::uniform0(i);
+            const glm::vec4  window    = burnmap::uniform0(ctx);
             int              compared  = 0;
-            const int        different = burnmap::textureDiffers(compared, i);
+            const int        different = burnmap::textureDiffers(compared, ctx);
             Con_Printf("vr_grass_burn_verify: seat %d window %.0f %.0f, %d populated tiles, %d differ, UBO %s\n",
                        i + 1,
                        window.z,
@@ -6941,10 +6941,10 @@ namespace
 // The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
 void clientReset()
 {
-    const int seatIndex        = seat::current().index;
-    state.views.get(seatIndex) = {};
-    bendmap::clear(seatIndex);
-    if (seatIndex == 0)
+    const auto ctx       = seat::currentCtx();
+    state.views.get(ctx) = {};
+    bendmap::clear(ctx);
+    if (ctx.index() == 0)
     {
         grasshands::resetRemote();
         state.impulseCount   = 0;
@@ -7495,9 +7495,9 @@ void draw()
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
     }
-    if (burnmap::texture(ctx.index()) != 0)
+    if (burnmap::texture(ctx) != 0)
     {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx.index())); // (GrassBurnMap)
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx)); // (GrassBurnMap)
     }
     if (lighting::shadowAtlasTexture() != 0)
     {
@@ -7802,10 +7802,11 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     {
         // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's
         // grass; uploaded once for the frame's tiles)
-        const int seatIndex = seat::current().index;
+        const auto ctx       = seat::currentCtx();
+        const int  seatIndex = ctx.index();
         if (shadowPass.uboFrame != host_framecount || shadowPass.uboSeat != seatIndex || !shadowPass.uboBuf)
         {
-            GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &shadowPass.uboBuf, &shadowPass.uboOfs);
+            GL_Upload(GL_UNIFORM_BUFFER, &state.views.get(ctx).ubo, sizeof(GrassUbo), &shadowPass.uboBuf, &shadowPass.uboOfs);
             shadowPass.uboFrame = host_framecount;
             shadowPass.uboSeat  = seatIndex;
         }
@@ -7821,9 +7822,9 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         {
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
         }
-        if (burnmap::texture(shadowPass.uboSeat) != 0)
+        if (burnmap::texture(ctx) != 0)
         {
-            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(shadowPass.uboSeat)); // (GrassBurnMap)
+            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx)); // (GrassBurnMap)
         }
         GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
     };
