@@ -1080,12 +1080,8 @@ Quake/vr/vr_amb_moss.cpp|@sv 1
 Quake/vr/vr_amb_motes.cpp|@cl 3
 Quake/vr/vr_amb_shafts.cpp|@cl 16
 Quake/vr/vr_amb_sunvol.cpp|@sv 3
-Quake/vr/vr_amb_webs.cpp|@cl 42
-Quake/vr/vr_amb_webs.cpp|@cl_entities 3
-Quake/vr/vr_amb_webs.cpp|@cl_numvisedicts 1
-Quake/vr/vr_amb_webs.cpp|@cl_visedicts 1
+Quake/vr/vr_amb_webs.cpp|@cl 40
 Quake/vr/vr_amb_webs.cpp|@currentCtx 3
-Quake/vr/vr_amb_webs.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_amb_webs.cpp|@r_refdef 22
 Quake/vr/vr_amb_webs.cpp|@seat::current 3
 Quake/vr/vr_ambient.cpp|@cl 47
@@ -2672,11 +2668,8 @@ Quake/vr/vr_grass.cpp|@seat::current 3
 Quake/vr/vr_grassbend.cpp|@seat::current 2
 Quake/vr/vr_grassburn.cpp|@cl 28
 Quake/vr/vr_grassburn.cpp|@cl_entities 2
-Quake/vr/vr_grasscut.cpp|@cl 38
-Quake/vr/vr_grasscut.cpp|@cl_entities 8
-Quake/vr/vr_grasscut.cpp|@cl_numvisedicts 1
-Quake/vr/vr_grasscut.cpp|@cl_visedicts 1
-Quake/vr/vr_grasscut.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
+Quake/vr/vr_grasscut.cpp|@cl 35
+Quake/vr/vr_grasscut.cpp|@cl_entities 5
 Quake/vr/vr_grasscut.cpp|@r_refdef 9
 Quake/vr/vr_grasshands.cpp|@cl 39
 Quake/vr/vr_grasshands.cpp|@cl_entities 7

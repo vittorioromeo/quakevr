@@ -6944,9 +6944,9 @@ void clientReset()
     const int seatIndex        = seat::current().index;
     state.views.get(seatIndex) = {};
     bendmap::clear(seatIndex);
-    grasshands::reset(seatIndex);
     if (seatIndex == 0)
     {
+        grasshands::resetRemote();
         state.impulseCount   = 0;
         state.uboFrame       = -1;
         state.lastUpdateTime = 0.0;

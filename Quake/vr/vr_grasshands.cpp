@@ -108,7 +108,7 @@ struct GrassHands
 
 // Each local seat's pose is visible in the other seats too. The remote
 // cache is indexed by the player entity, sampled at most once in a host frame.
-seat::PerSeat<GrassHands> localHands;                      // seat-shared: one pose per seat
+seat::PerSeat<GrassHands, mem::ResetEvent::ClientState> localHands{"grass hands"};
 GrassHands                remoteHands[MAX_SCOREBOARD + 1]; // seat-shared: one pose per visible remote player
 [[nodiscard]] GrassHands& local()
 {
@@ -1758,13 +1758,8 @@ int handPoints(const int hand, float* at, float* radius, float* vel, const int r
     return n;
 }
 
-void reset(int seatIndex)
+void resetRemote()
 {
-    localHands.get(seatIndex) = GrassHands{};
-    if (seatIndex != 0)
-    {
-        return;
-    }
     for (GrassHands& rh : remoteHands)
     {
         rh = GrassHands{};

@@ -74,7 +74,7 @@ enum class Edge
 // and that point's velocity. False: nothing held (or, Sharp, no blade), too slow, or no fresh pose.
 [[nodiscard]] bool bladeSweep(int hand, float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel, Edge edge = Edge::Sharp);
 
-// Clear just the disconnecting seat. The primary also owns shared remote poses.
-void reset(int seatIndex);
+// Shared remote poses belong to the primary client. Local poses reset with their own seat.
+void resetRemote();
 
 } // namespace qvr::grass::grasshands
