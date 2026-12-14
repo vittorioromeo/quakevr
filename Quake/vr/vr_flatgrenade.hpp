@@ -33,6 +33,8 @@ void apply(hands::State& s);
 // Whether hand `h` is busy with a grenade (on its way to the pouch, holding one, its throw's follow-through): it
 // neither punches nor takes a weapon's grip (vr_flatsight.cpp, vr_twohand.cpp).
 [[nodiscard]] bool busy(int h);
+// A reach or throw in progress, distinct from a steady hold that can be swapped.
+[[nodiscard]] bool swapBlocked();
 
 // Whether the free hand `helping` lets go of a two-handed grip of the weapon `holding` holds: either hand busy (above).
 // The throwing hand's own throw too (his call 2026-11-23): a throw is one-handed, the other hand lets go and takes the

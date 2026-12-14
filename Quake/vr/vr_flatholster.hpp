@@ -35,14 +35,15 @@ struct HolsterSlot
     // Its gun's ammunition (wheelui; the menus' line under the name: gadget::HolsterMenuSlot's): the rounds in its
     // magazine and its size (0: no magazine, or reloading off), its ammo type (QC's AID_*, 0 none) and that ammo's
     // reserve (-1 none), and its attachment (attach::Kind, 0 none).
-    int clip{0};
-    int clipSize{0};
-    int ammoType{0};
-    int reserve{-1};
-    int attach{0};
+    int  clip{0};
+    int  clipSize{0};
+    int  ammoType{0};
+    int  reserve{-1};
+    int  attach{0};
+    bool carried{false}; // A carried entity has a thumbnail too, but cannot go into a weapon holster.
 };
 [[nodiscard]] HolsterSlot holsterSlot(int i);
-// The weapon (and model's file) in hand `hand` (0 the left, the off hand; 1 the right), "" none.
+// The weapon, carried thing or lighter (and model's file) in hand `hand` (0 the left, the off hand; 1 the right), "" none.
 [[nodiscard]] HolsterSlot handSlot(int hand);
 // Hand `hand`'s DROP would drop something (a weapon, a carried prop), its UNLOAD would move rounds back into the reserve
 // (the server's test: STAT_QVR_FLATUNLOADFULL bits 4, 5): this menu's buttons lit, and the weapon wheel's DROP / UNLOAD.
