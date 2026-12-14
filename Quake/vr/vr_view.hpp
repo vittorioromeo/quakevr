@@ -706,6 +706,10 @@ enum class HandPart : unsigned char
 };
 [[nodiscard]] const char* handPartName(HandPart part);
 
+// World centres and radii of the posed palm and fingers after selfCollideDrawn. Valid only for
+// the current seat during view setup. Empty if not posed this frame.
+[[nodiscard]] const za::Vector<glm::vec4>& drawnHandSpheres(int hand);
+
 // The hand `hand` as drawn this frame, as its surface (world; w a radius): the jointed hand's mesh vertices, posed as
 // drawn (w 0), or the old models' three spheres along the hand; with each point's part (`parts`, if given). The wrist
 // gadget's screen tap (its striking volume). False when it isn't drawn.

@@ -7348,6 +7348,11 @@ void drawControllerPreview(const hands::State& s, int hand)
     }
 }
 
+const za::Vector<glm::vec4>& qvr::view::drawnHandSpheres(int hand)
+{
+    return scratch.collideSpheres[hand];
+}
+
 // What vr_body_collide's proxies are made from (vr_selfcollide.hpp): each hand as drawn (the jointed hand's grasp
 // spheres; the six old models' as three spheres along the hand), and the weapon in it.
 [[gnu::noinline]] static selfcollide::Drawn selfCollideDrawn(const hands::State& s)
@@ -7357,7 +7362,6 @@ void drawControllerPreview(const hands::State& s, int hand)
     selfcollide::Drawn     d;
     for (int hand = 0; hand < 2; hand++)
     {
-        spheres[hand].clear();
         const RigHand& rh = rigHands()[hand];
         if (rh.drawn)
         {
@@ -7474,6 +7478,11 @@ extern "C" void VR_SetupViewEntities()
         {
             return;
         }
+    }
+    // No stale spheres in a view with no hands, or one skipping selfCollideDrawn (posing).
+    for (auto& spheres : scratch.collideSpheres)
+    {
+        spheres.clear();
     }
     if (!s.valid || cl.intermission || hands::demoViewOnly()) // (an id demo's view: not the player's models, C4u)
     {

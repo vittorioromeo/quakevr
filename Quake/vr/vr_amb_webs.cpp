@@ -3726,6 +3726,23 @@ int burnNear(const glm::vec3& view, const float radius)
     return burnAround(view, radius);
 }
 
+void touchFlame(const glm::vec3& at, float radius)
+{
+    if (!level() || vr_amb_webs_burn.value <= 0.f)
+    {
+        return;
+    }
+    for (Web& w : st.webs)
+    {
+        if (w.burnT < 0.f && !w.gone && !w.carved && glm::distance(w.centre, at) < w.radius + radius &&
+            glm::distance(nearestOnWeb(w, at), at) < radius)
+        {
+            burn(w, at);
+            burnfx::lit(w.burnAt, w.radius * WEB_FIRE);
+        }
+    }
+}
+
 void hit(const glm::vec3& pos, const float radius, const bool burnIt)
 {
     if (level() == 0 || st.webs.empty())
