@@ -20,6 +20,8 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_render.hpp"
+#include "vr_trace.hpp"
+#include "vr_view.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -34,6 +36,8 @@ constexpr float thickness = 0.175f; // radius in model units
 
 struct Cord
 {
+    int            n{};
+    glm::vec3      path[segments + 1]{};
     int            frame{-1};
     glm::vec3      last{0.f}, lag{0.f}, speed{0.f};
     glm::vec3      origin{0.f}, x{0.f}, y{0.f}, z{0.f};
@@ -176,31 +180,112 @@ void burn(Prop& p, const glm::vec3& tip, float dt, float scale, float pulse)
     }
 }
 
-// One damped spring at the uncut end drives a quadratic bend along the whole cord. A short stump
-// hardly moves. Changing the burnt length itself never kicks the spring.
-void bend(Cord& c, const glm::vec3& end, float dt, float scale)
+// Bend each segment a little more than the previous one, keeping its length even when a finger
+// pushes along it. Each perpendicular correction turns its segment by at most the correction's
+// length in units of arc. The weights sum to left^2, so no point moves more than the lag.
+void shape(Cord& c)
 {
+    c.n            = za::min(segments, static_cast<int>(c.left * segments) + 1);
+    c.path[0]      = c.at(centreline[0]);
+    float previous = 0.f;
+    for (int i = 1; i <= c.n; ++i)
+    {
+        const float     t     = i == c.n ? c.left : static_cast<float>(i) / segments;
+        const glm::vec3 local = (i == c.n ? tipLocal(t) : centreline[i]) - centreline[i - 1];
+        const glm::vec3 rest  = c.x * local.x + c.z * local.z;
+        const float     len   = glm::length(rest);
+        const glm::vec3 along = len > 0.f ? rest / len : c.z / c.scale;
+        const glm::vec3 side  = c.lag - along * glm::dot(c.lag, along);
+        const glm::vec3 bent  = rest + side * (t * t - previous * previous);
+        c.path[i]             = c.path[i - 1] + (len > 0.f ? glm::normalize(bent) * len : glm::vec3{0.f});
+        previous              = t;
+    }
+}
+
+// One impulse for the deepest brush, not one per overlapping finger sphere. The thick end
+// hardly gives. The free end flicks away and carries on swinging as the hand leaves.
+glm::vec3 brush(const Cord& c)
+{
+    float     deepest = 0.f;
+    glm::vec3 push{0.f};
+    for (int hand = 0; hand < 2; ++hand)
+    {
+        for (const glm::vec4& sphere : view::drawnHandSpheres(hand))
+        {
+            const glm::vec3 centre{sphere};
+            const float     contact = sphere.w + thickness * c.scale;
+            const float     reach   = contact + c.left * fuseLength * c.scale;
+            const glm::vec3 root    = centre - c.path[0];
+            if (glm::dot(root, root) > reach * reach)
+            {
+                continue;
+            }
+            for (int i = 1; i <= c.n; ++i)
+            {
+                const glm::vec3 delta = c.path[i] - centre;
+                const float     d2    = glm::dot(delta, delta);
+                if (d2 >= contact * contact)
+                {
+                    continue;
+                }
+                const float d     = glm::length(delta);
+                const float depth = (contact - d) * za::min(c.left, static_cast<float>(i) / segments);
+                if (depth > deepest)
+                {
+                    deepest = depth;
+                    push    = (d > 0.0001f ? delta / d : c.y / c.scale) * depth;
+                }
+            }
+        }
+    }
+    return push;
+}
+
+// The free end's spring follows the uncut tip, so burning down never kicks it. Let gravity
+// pull across the curve even when still. Bound the bend to stay within the server's contact
+// tolerance and keep it from winding up when the player teleports or turns quickly.
+void bend(Cord& c, float dt)
+{
+    const glm::vec3 end  = c.at(centreline[segments]);
     const glm::vec3 move = end - c.last;
+    const glm::vec3 sag{0.f, 0.f, -0.65f * c.scale};
     if (c.frame != host_framecount - 1 || glm::dot(move, move) > 400.f)
     {
-        c.lag = c.speed = glm::vec3{0.f};
+        c.lag   = sag;
+        c.speed = glm::vec3{0.f};
     }
     else if (dt > 0.f)
     {
-        c.lag -= 0.22f * move;
+        c.lag -= 0.55f * move;
+        shape(c);
+        glm::vec3 push = brush(c);
+        // The floor or wall can stop the free end too. A leaf check first avoids tracing
+        // every cord in the open.
+        if (worldtrace::clientSolid(c.path[c.n]))
+        {
+            const auto tr = worldtrace::worldOnly(c.path[0], c.path[c.n]);
+            if (tr.fraction < 1.f && !tr.startsolid)
+            {
+                push += geom::vec(tr.plane.normal) *
+                        (glm::distance(geom::vec(tr.endpos), c.path[c.n]) + thickness * c.scale);
+            }
+        }
         while (dt > 0.f)
         {
             const float h = za::min(dt, 0.008f);
-            c.speed -= (c.lag * 620.f + c.speed * 24.f) * h;
+            c.speed += ((sag - c.lag) * 280.f + push * 1700.f - c.speed * 13.f) * h;
             c.lag += c.speed * h;
             dt -= h;
-        }
-        const float length = glm::length(c.lag);
-        if (length > 0.6f * scale)
-        {
-            c.lag *= 0.6f * scale / length;
+            const float length = glm::length(c.lag);
+            if (length > 0.95f * c.scale)
+            {
+                const glm::vec3 dir = c.lag / length;
+                c.lag               = dir * (0.95f * c.scale);
+                c.speed -= dir * za::max(0.f, glm::dot(dir, c.speed));
+            }
         }
     }
+    shape(c);
     c.frame = host_framecount;
     c.last  = end;
 }
@@ -236,10 +321,10 @@ void setup(Prop& p, const entity_t& e, float dt)
     c.scale    = scale;
     c.uploaded = false;
     c.origin   = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
-    bend(c, c.at(centreline[segments]), dt, scale);
+    bend(c, dt);
     if (lit)
     {
-        const glm::vec3 tip = c.at(tipLocal(left)) + c.lag * (left * left);
+        const glm::vec3 tip = c.path[c.n];
         emissive::powerupGlowLight(lightBase - p.number, tip, pulse, 28.f * scale, {1.f, 0.10f, 0.018f});
         burn(p, tip, dt, scale, pulse);
     }
@@ -254,13 +339,8 @@ gfx::TubeBatch build(const Cord& c)
     const float     radius  = thickness * scale;
     const glm::vec3 ambient = glm::max(coil::lightAt(c.at(centreline[0])), glm::vec3{0.12f});
     const glm::vec3 up      = z / scale;
-    const int       n       = za::min(segments, static_cast<int>(left * segments) + 1);
-    glm::vec3       path[segments + 1];
-    for (int i = 0; i <= n; ++i)
-    {
-        const float t = i == n ? left : static_cast<float>(i) / segments;
-        path[i]       = c.at(i == n ? tipLocal(left) : centreline[i]) + c.lag * (t * t);
-    }
+    const int       n       = c.n;
+    const auto&     path    = c.path;
 
     gfx::TubeRing rings[segments + 4];
     int           count = 0;
