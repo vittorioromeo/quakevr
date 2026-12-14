@@ -305,24 +305,15 @@ void bend(Cord& c, float dt)
     c.last  = end;
 }
 
-void setup(Prop& p, const entity_t& e, float dt)
+bool pose(Cord& c, const entity_t& e)
 {
-    Cord& c = p.seats[CL_SeatIndex()];
-    if (c.frame == host_framecount)
-    {
-        return;
-    }
-    const float left  = 1.f - (e.qvr_fuse & 127) / 127.f;
-    const bool  lit   = (e.qvr_fuse & 128) != 0;
-    const float pulse = lit ? 0.9f + 0.14f * za::sin(51.f * static_cast<float>(cl.time) + p.number) : 0.f;
-
     // drawnEntityMatrix takes raw alias vertices. Undo their packing for the model-space centreline.
     float m[16];
     render::drawnEntityMatrix(e, e.scale ? e.scale : ENTSCALE_DEFAULT, m);
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e.model));
     if (!hdr->scale[0] || !hdr->scale[1] || !hdr->scale[2])
     {
-        return;
+        return false;
     }
     const glm::vec3 x     = geom::vec(m) / hdr->scale[0];
     const glm::vec3 y     = geom::vec(m + 4) / hdr->scale[1];
@@ -330,17 +321,32 @@ void setup(Prop& p, const entity_t& e, float dt)
     const float     scale = glm::length(z);
     if (scale < 0.001f || glm::length(y) < 0.001f || glm::length(x) < 0.001f)
     {
+        return false;
+    }
+    c.x        = x;
+    c.y        = y;
+    c.z        = z;
+    c.scale    = scale;
+    c.uploaded = false;
+    c.origin   = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
+    c.left     = 1.f - (e.qvr_fuse & 127) / 127.f;
+    return true;
+}
+
+void setup(Prop& p, const entity_t& e, float dt)
+{
+    Cord& c = p.seats[CL_SeatIndex()];
+    if (c.frame == host_framecount || !pose(c, e))
+    {
         return;
     }
+    const float scale = c.scale;
+    const bool  lit   = (e.qvr_fuse & 128) != 0;
+    const float pulse = lit ? 0.9f + 0.14f * za::sin(51.f * static_cast<float>(cl.time) + p.number) : 0.f;
+
     const bool caught = c.frame >= 0 && c.frame == host_framecount - 1 && c.pulse == 0.f;
-    c.left            = left;
-    c.pulse           = pulse;
-    c.x               = x;
-    c.y               = y;
-    c.z               = z;
-    c.scale           = scale;
-    c.uploaded        = false;
-    c.origin = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
+
+    c.pulse = pulse;
     bend(c, dt);
     if (lit)
     {
@@ -419,6 +425,18 @@ gfx::TubeBatch build(const Cord& c)
 }
 
 } // namespace
+
+bool referenceTip(int number, glm::vec3& tip)
+{
+    if (number <= 0 || number >= cl.num_entities)
+        return false;
+    const entity_t& e = cl_entities[number];
+    Cord            c;
+    if (!e.qvr_fuse || !e.model || e.model->type != mod_alias || !pose(c, e))
+        return false;
+    tip = c.at(tipLocal(c.left));
+    return true;
+}
 
 void frame()
 {

@@ -442,7 +442,7 @@ void writeMove(VrMove& m)
     l.lighterRot = t.rot;
 }
 // Only the fuse query accepts this small flame. Never publish it to the general heat-source list.
-bool touchesFuse(const glm::vec3& a, const glm::vec3& b)
+edict_t* touchesFuse(const glm::vec3& a, const glm::vec3& b)
 {
     for (int i = 0; i < svs.maxclients; ++i)
     {
@@ -468,8 +468,8 @@ bool touchesFuse(const glm::vec3& a, const glm::vec3& b)
             continue;
         const auto tr = SV_Move(&p.x, vec3_origin, vec3_origin, &q.x, MOVE_NOMONSTERS, c.edict);
         if (!tr.startsolid && tr.fraction == 1.f)
-            return true;
+            return c.edict;
     }
-    return false;
+    return nullptr;
 }
 } // namespace qvr::lighter
