@@ -418,60 +418,89 @@ void printGrasp(int hand, const Grasp& g, float rigUnit)
 
 namespace
 {
-// A finger entirely inside a solid can look clear to the unsigned
-// distance used for curling. Check the solved bone centres once at rest,
-// before caching the result. The ordinary moving solve stays unchanged.
-static int crossingFingers(const handrig::Pose&   pose,
-                           const grasp::Shape&    shape,
-                           const glm::mat4&       inRig,
-                           const grasp::Solution& s,
-                           float                  cm)
+// A finger entirely inside a solid can look clear to the unsigned distance
+// used for curling. Also check that at least two fingers can actually reach it.
+// Run once at rest before caching, never during the ordinary moving solve.
+void seatFingers(const handrig::Pose&   pose,
+                 const grasp::Shape&    shape,
+                 const glm::mat4&       inRig,
+                 const grasp::Settings& settings,
+                 float                  cm,
+                 grasp::Solution&       solution)
 {
-    const auto centre = grasp::palmCentre();
-    auto       posed  = pose;
-    posed.metacarpal  = s.thumbTurn;
-    int inside        = 0;
-    for (int f = handrig::Thumb; f < handrig::FingerCount; ++f)
+    const auto centre  = grasp::palmCentre();
+    const auto penalty = [&](const grasp::Solution& s)
     {
-        glm::vec3 joints[4];
-        grasp::fingerPoints(posed, f, s.finger[f].stop, joints);
-        for (int j = 0; j < 3; ++j)
+        auto posed       = pose;
+        posed.metacarpal = s.thumbTurn;
+        int   contacts   = 0;
+        bool  opposed    = false;
+        float cost       = 0.f;
+        for (int f = handrig::Thumb; f < handrig::FingerCount; ++f)
         {
-            const auto p = centre + s.palm + s.palmTurn * ((joints[j] + joints[j + 1]) * 0.5f - centre);
-            glm::vec3  at, n;
-            float      d;
-            if (grasp::signedDistance(shape, inRig, p, 4.f * cm, d, at, n) && d < -0.15f * cm)
+            glm::vec3 joints[4];
+            float     curl[handrig::jointsPerFinger];
+            grasp::curls(s.finger[f], 3.f, 1.f, curl);
+            grasp::fingerPoints(posed, f, curl, joints);
+            float nearest = 5.f;
+            for (int j = 0; j < 3; ++j)
             {
-                ++inside;
-                break;
+                const auto p = centre + s.palm + s.palmTurn * ((joints[j] + joints[j + 1]) * 0.5f - centre);
+                glm::vec3  at, n;
+                float      d;
+                if (grasp::signedDistance(shape, inRig, p, 4.f * cm, d, at, n))
+                    nearest = za::min(nearest, d / cm);
             }
+            if (f == handrig::Thumb)
+                opposed = nearest < 1.8f;
+            if (nearest < 0.1f)
+                cost += (f == handrig::Thumb ? 1.f : 3.f) * (1.f - nearest);
+            if (f != handrig::Thumb && s.finger[f].met && !s.finger[f].startsInside && nearest < 1.65f)
+                ++contacts;
+        }
+        if (!opposed)
+        {
+            glm::vec3 at, n;
+            float     d;
+            if (!grasp::signedDistance(shape, inRig, centre + s.palm, 2.5f * cm, d, at, n))
+                cost += 4.f;
+        }
+        return cost + 4.f * za::max(0, 3 - contacts);
+    };
+    float best = penalty(solution);
+    if (!best)
+        return;
+    auto retry          = settings;
+    retry.fixedPalm     = true;
+    const auto original = solution;
+    for (const auto& shift :
+         {glm::vec3{0.f, -2.f, 0.f},
+          glm::vec3{0.f, -3.5f, 0.f},
+          glm::vec3{0.f, 1.f, 0.f},
+          glm::vec3{1.f, 2.5f, 0.f},
+          glm::vec3{0.f, 0.f, 0.f},
+          glm::vec3{-2.f, -2.f, 0.f},
+          glm::vec3{2.f, -2.f, 0.f}})
+    {
+        retry.palmTurnMove = original.palmTurn;
+        retry.palmMove     = original.palm + original.palmTurn * (shift * cm);
+        if (shift == glm::vec3{0.f})
+        {
+            retry.palmTurnMove = glm::quat{1.f, 0.f, 0.f, 0.f};
+            retry.palmMove     = glm::vec3{0.f};
+        }
+        retry.palmMove *= za::min(1.f, retry.palmLimit / za::max(1e-5f, glm::length(retry.palmMove)));
+        grasp::Solution next;
+        grasp::solve(pose, shape, inRig, retry, nullptr, next);
+        const float cost = penalty(next);
+        if (cost < best)
+        {
+            best     = cost;
+            solution = next;
+            if (!best)
+                break;
         }
     }
-    return inside;
-}
-
-void clearCrossings(const handrig::Pose&   pose,
-                    const grasp::Shape&    shape,
-                    const glm::mat4&       inRig,
-                    const grasp::Settings& settings,
-                    float                  cm,
-                    grasp::Solution&       solution)
-{
-    const int bad = crossingFingers(pose, shape, inRig, solution, cm);
-    if (!bad)
-        return;
-    auto retry         = settings;
-    retry.fixedPalm    = true;
-    retry.palmTurnMove = solution.palmTurn;
-    retry.palmMove     = solution.palm - solution.palmTurn * glm::vec3{0.f, 2.f * cm, 0.f};
-    retry.palmMove *= za::min(1.f, retry.palmLimit / za::max(1e-5f, glm::length(retry.palmMove)));
-    grasp::Solution next;
-    grasp::solve(pose, shape, inRig, retry, nullptr, next);
-    int contacts = 0;
-    for (int f = handrig::Index; f < handrig::FingerCount; ++f)
-        contacts += next.finger[f].met && !next.finger[f].startsInside;
-    if (contacts >= 2 && crossingFingers(pose, shape, inRig, next, cm) < bad)
-        solution = next;
 }
 
 // The hand's grasp of `held` (vr_grasp.cpp): solved on the spot, in the frame it is needed, when what it holds, its
@@ -637,8 +666,8 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
 #endif
             grip::Prop prop;
             prop.slot = props::slotForModel(held.ent->model);
-            if (prop.slot >= 0 && held::drawnBox(held::heldEntity(hand), prop.lo, prop.hi) && grip::freeGrip(prop))
-                clearCrossings(rh.pose, *shape, inRig, settings, 0.01f * units::metresToUnits() / rigUnit, solution);
+            if (held::drawnBox(held::heldEntity(hand), prop.lo, prop.hi) && grip::freeGrip(prop))
+                seatFingers(rh.pose, *shape, inRig, settings, 0.01f * units::metresToUnits() / rigUnit, solution);
 #ifndef QVR_NO_TESTS
             if (vr_debug_grasp.value)
                 Con_Printf("grip check %.1f us\n", za::nanosecondsToMicroseconds(za::Clock::nowNanoseconds() - begin));

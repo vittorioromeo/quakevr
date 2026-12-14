@@ -3268,41 +3268,22 @@ void bothFrame(const hands::State& s, int ent, double now)
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
-        if (!progs::edictAt(ent) || !carry2h::serverHold(ent, hs().both.hold))
-        {
+        const bool local = progs::edictAt(ent) && carry2h::serverHold(ent, hs().both.hold);
+        if (!local)
             hs().both.hold = carry2h::record(object, hands);
-        }
-        // A controller can just graze an edge. Keep its physics anchor
-        // for the two-hand motion, and seat the joining fingers as for a
-        // direct pickup. Same calculation for a remote or a local server.
+        // The server already recorded each fitted wrist. On a remote client
+        // estimate the joining wrist from the same local patch of the box.
         auto& both = hs().both;
         for (int h = 0; h < 2; ++h)
             both.contact[h] = carry2h::onGrip(both.hold, {}, h);
         grip::Prop prop;
         prop.slot = props::slotForModel(e.model);
-        if (joining >= 0 && !brush && prop.slot >= 0 && held::drawnBox(ent, prop.lo, prop.hi) && grip::freeGrip(prop))
+        if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi) && grip::freeGrip(prop))
         {
-            auto&      at     = both.contact[joining];
-            const auto rot    = glm::mat3_cast(both.hold.inHand[joining]);
-            const bool left   = joining == HAND_OFF;
-            const auto frame  = grip::handFrame(joining, left, true);
-            const auto p      = grip::place(prop, frame, left, {both.hold.reach[joining] - (rot * at.pos), rot});
-            const auto prior  = at.rot;
-            at.rot            = glm::inverse(glm::quat_cast(p.rot));
-            at.pos            = -(at.rot * p.pos);
-            const float angle = 2.f * glm::acos(glm::min(1.f, glm::abs(glm::dot(prior, at.rot))));
-            if (angle > mostHandTurn)
-            {
-                const auto pivot  = frame.channelPoint;
-                const auto target = at.rot * (pivot - p.pos);
-                at.rot            = glm::normalize(glm::slerp(prior, at.rot, mostHandTurn / angle));
-                // Allow for the slope across the finger pads, ignoring
-                // the ends of the model outside the width of the palm.
-                const float pad  = 0.035f * units::metresToUnits();
-                const auto  n    = at.rot * frame.palmNormal;
-                const auto  tilt = glm::length(glm::cross(n, glm::transpose(p.rot) * frame.palmNormal));
-                at.pos           = target - at.rot * pivot - n * (tilt * pad);
-            }
+            auto&      at    = both.contact[joining];
+            const auto rot   = glm::mat3_cast(both.hold.inHand[joining]);
+            const auto frame = grip::handFrame(joining, joining == HAND_OFF, true);
+            at.pos           = -(at.rot * grip::surfacePlace(prop, frame, {-(rot * at.pos), rot}));
         }
         both.joinedAt = now;
         last          = object;
