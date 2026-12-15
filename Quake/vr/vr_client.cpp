@@ -112,7 +112,6 @@
 #include "vr_lowceil.hpp"
 #include "vr_deathview.hpp"
 #include "vr_teleport.hpp"
-#include "vr_testbatch.hpp"
 #include "vr_tips.hpp"
 #include "vr_throw.hpp"
 #include "vr_trace_client.hpp"
@@ -1105,7 +1104,6 @@ void init()
     gunsfx::registerCommands();
     explosiondebris::registerCommands();
     srvrandom::registerCommands();
-    testbatch::registerCommands();
     serverrules::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();

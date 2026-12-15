@@ -35,6 +35,7 @@ extern "C"
 {
     #endif
 
+    void VR_AttachReportView(void); // Before -bugreport or opening the current run log
     void VR_AD_TintBlend(
         float* r,
         float* g,

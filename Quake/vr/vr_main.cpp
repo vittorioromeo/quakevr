@@ -231,6 +231,8 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_local_events.hpp"
+#include "vr_flatsight.hpp"
+#include "vr_report_view.hpp"
 #include "vr_notectx_client.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_voicerelay.hpp"
@@ -2582,14 +2584,40 @@ void debugWindow_f()
                headsetUp() ? "on" : "off",
                S_SoundBlocked());
 }
+
+void appendXRReport(za::String& summary, bool lastRun)
+{
+    if (!lastRun)
+    {
+        const char* status = xrruntime::statusLine();
+        summary += va("OpenXR now: %s\n", status[0] ? status : "the OpenXR backend hasn't started");
+    }
+    summary += va("OpenXR %s\n", xrruntime::layersAndOverlays().cStr());
+}
+
+void reportSaved(const char* shown)
+{
+    SCR_CenterPrintFor(va("Bug report saved:\n%s", shown), 6.f);
+}
+
+void resetTestInput()
+{
+    resetMockState();
+    flatsight::testReset();
+}
 } // namespace
+
+extern "C" void VR_AttachReportView()
+{
+    runlogs::attachReportView({appendXRReport, reportSaved});
+}
 
 extern "C" void VR_Init()
 {
     state = new State{};
     if (!isDedicated)
     {
-        localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun});
+        localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun, resetTestInput, seat::playTestPrint});
         ragdoll::attachLocalView();
     }
 

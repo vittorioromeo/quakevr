@@ -27,9 +27,9 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "vr_display_notice.hpp"
+#include "vr_report_view.hpp"
 #include "vr_runlogs.hpp"
-#include "vr_xr_runtime.hpp"
+#include "vr_xr_log_paths.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memmove.hpp"
@@ -107,16 +107,17 @@ struct ConsoleLog
 
 struct RunlogsState
 {
-    ConsoleLog console;
-    bool       begun = false;
-    char       dir[1024]{}; // <game folder>/logs/<stamp> ("" without one)
-    char       stamp[nameSize]{};
-    time_t     began     = 0;
-    FILE*      xr        = nullptr; // openxr_debug.log, opened at the first message
-    bool       xrOpened  = false;
-    unsigned   xrTotal   = 0;
-    unsigned   xrWritten = 0;
-    IdCount    xrIds[idSlots]{};
+    ConsoleLog          console;
+    runlogs::ReportView report{};
+    bool                begun = false;
+    char                dir[1024]{}; // <game folder>/logs/<stamp> ("" without one)
+    char                stamp[nameSize]{};
+    time_t              began     = 0;
+    FILE*               xr        = nullptr; // openxr_debug.log, opened at the first message
+    bool                xrOpened  = false;
+    unsigned            xrTotal   = 0;
+    unsigned            xrWritten = 0;
+    IdCount             xrIds[idSlots]{};
 #ifdef _WIN32
     SRWLOCK lock = SRWLOCK_INIT; // the messenger is called from the runtime's threads too
 #else
@@ -875,12 +876,8 @@ bool makeReport(bool lastRun, char* out, za::SizeT outSize)
     summary += va("Build: %s\n", VR_BuildInfo());
     summary += va("%s: %s\n", osLabel, osVersion());
     summary += va("Game folder: %s\n", com_gamedir);
-    if (!lastRun)
-    {
-        const char* status = xrruntime::statusLine();
-        summary += va("OpenXR now: %s\n", status[0] ? status : "the OpenXR backend hasn't started");
-    }
-    summary += va("OpenXR %s\n", xrruntime::layersAndOverlays().cStr());
+    if (logs.report.appendXR)
+        logs.report.appendXR(summary, lastRun);
 
     // The newest runs (this one, or the last), oldest of them first.
     char parent[1100];
@@ -988,7 +985,8 @@ void bugreport_f()
         "Bug report saved: %s\n",
         shown);
     Con_Printf("Attach it to your bug report, with what you were doing (it has this run's and the last run's logs).\n");
-    SCR_CenterPrintFor(va("Bug report saved:\n%s", shown), 6.f);
+    if (logs.report.saved)
+        logs.report.saved(shown);
     openFolder(path, true);
 }
 
@@ -1091,6 +1089,11 @@ void runlogsStatus_f()
 
 namespace qvr::runlogs
 {
+void attachReportView(ReportView view)
+{
+    logs.report = view;
+}
+
 
 const char* dir()
 {
@@ -1421,4 +1424,14 @@ extern "C" void LOG_Close()
         close(c.run);
     c.debug = c.run = -1;
     SDL_AtomicUnlock(&c.lock);
+}
+
+const char* qvr::xrruntime::logPath()
+{
+    return va("%s/qvr_openxr.txt", com_gamedir);
+}
+
+const char* qvr::xrruntime::loaderOutputPath()
+{
+    return va("%s/qvr_openxr_loader.txt", com_gamedir);
 }

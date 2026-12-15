@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "vr_xr_log_paths.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -59,7 +60,7 @@ void setOutcome(const Plan& plan, int started);
 // restart; each line written at once, so a crash loses none): the command line, XR_RUNTIME_JSON as the game started,
 // vr_xr_runtime_explain's report, each attempt (XR_RUNTIME_JSON set, the runtime the loader loaded, the call that
 // failed), the outcome, the stops.
-[[nodiscard]] const char* logPath();
+// See vr_xr_log_paths.hpp.
 
 // A start begins: the log's header and vr_xr_runtime_explain's report.
 void beginLog();
@@ -99,9 +100,8 @@ void loaderDebug();
 // (loaderOutputPath; its first line names `call`), rewritten each call and kept: a crash or a hang inside the call (the
 // game killed) leaves what was caught so far, which the run's incident copies, a bug report and diagnostics mode take
 // (vr_runlogs.cpp, sources). Meanwhile the terminal's own stdout and stderr: VR_TerminalFd.
-void        captureLoaderOutput(const char* call);
-void        endLoaderOutput(const char* call, bool failed);
-const char* loaderOutputPath();
+void captureLoaderOutput(const char* call);
+void endLoaderOutput(const char* call, bool failed);
 
 // xrCreateInstance failed with XR_ERROR_RUNTIME_UNAVAILABLE: what to try, for the attempt's runtime (SteamVR on Linux:
 // start it first, the Flatpak's /dev/shm, the logs to read, the other runtimes).

@@ -19,6 +19,18 @@ void testRun(const char* scenario)
     if (const auto* view = observers.get())
         view->testRun(scenario);
 }
+
+void testReset()
+{
+    if (const auto* view = observers.get())
+        view->testReset();
+}
+
+void testPrint(const char* text)
+{
+    if (const auto* view = observers.get())
+        view->testPrint(text);
+}
 } // namespace qvr::localEvents
 
 extern "C" void VR_PrepareSetting(cvar_s* var)
