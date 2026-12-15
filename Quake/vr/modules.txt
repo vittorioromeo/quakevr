@@ -423,3 +423,7 @@ client local vr/vr_toolsync_test
 server authoritative vr/vr_toolsync_server_test
 client local vr/vr_meleeshow
 server authoritative vr/vr_meleeshow_server
+server authoritative vr/vr_disarmhull
+client local vr/vr_disarmviz
+client local vr/vr_disarmhull_client
+server authoritative vr/vr_disarmviz_server

@@ -536,16 +536,22 @@ void printAvatar(int e, const Avatar& a, bool hands)
     }
     {
         // (bots4) His Show Disarm Volumes and Show Hit Zones as drawn here (a host's from its QC, a client's rebuilt):
-        // how many, the first grab capsule's ends, the head zone's centre (mp_test.py debugviz).
-        int        volumes = 0, zoneCount = 0;
-        glm::vec3  grabA{0.f}, grabB{0.f}, head{0.f};
-        const bool shownV = disarmviz::playerShown(e, volumes, grabA, grabB);
-        const bool shownZ = hitmodel::playerZonesDrawn(e, zoneCount, head);
+        // Include each hand so dual wielders can be checked against both drawn weapons.
+        disarmviz::Shown shown{};
+        int              zoneCount = 0;
+        glm::vec3        head{0.f};
+        const bool       shownV = disarmviz::playerShown(e, shown);
+        const bool       shownZ = hitmodel::playerZonesDrawn(e, zoneCount, head);
         if (shownV || shownZ)
         {
-            Con_Printf("mp_debugviz: ent=%d volumes=%d zones=%d", e, shownV ? volumes : 0, shownZ ? zoneCount : 0);
-            printVec("grab0", grabA);
-            printVec("grab1", grabB);
+            Con_Printf("mp_debugviz: ent=%d volumes=%d zones=%d grabs=%d", e, shown.count, shownZ ? zoneCount : 0, shown.grabs);
+            printVec("grab0", shown.a[0]);
+            printVec("grab1", shown.b[0]);
+            if (shown.grabs > 1)
+            {
+                printVec("grab2", shown.a[1]);
+                printVec("grab3", shown.b[1]);
+            }
             printVec("head", head);
             Con_Printf("\n");
         }

@@ -168,8 +168,13 @@ void VR_BG_Hold ()
 		// return;
 		return;
 	}
-	// VR_DMT_Arm(v);
-	qc::VR_DMT_Arm (Ent (v));
+	// The bot can choose an empty hand again each tick. When the fixture arms
+	// it after bot_setvrfields, refresh both the model and its measured endpoint.
+	if (E (v)->weapon == 0.0f)
+	{
+		qc::VR_DMT_ArmWith (Ent (v), 4.0f);
+		Ent (v).set (&qfields::muzzlepos, bi::weapondrawnpose (Ent (v), G->TRUE_, 53.0f));
+	}
 	// v.attack_finished = time + 1;
 	Ent (v).set (&qfields::attack_finished, G->time + 1.0f);
 	// v.button0 = 0;
@@ -252,9 +257,11 @@ void VR_BG_Grab (float ask)
 		away = qbi::normalize (at - (E (v)->origin + (E (v)->view_ofs * 0.600000024f)));
 		// him.handpos = at + away;
 		Ent (him).set (&qfields::handpos, at + away);
-		// him.handvel = away * (cvar_hget(cvarh_vr_player_disarm_pull) + 1); // (m/s: the hand's pull, his body still)
+		// Supply the same relative pull against a moving hand and a supported or heavy weapon.
+		// The separate sysweap checks cover the hold factor itself.
+		const float factor = qc::VR_PD_HoldFactor (Ent (v), G->TRUE_);
 		t2 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f;
-		v0 = away * t2;
+		v0 = E (v)->handvel + away * (t2 / factor);
 		Ent (him).set (&qfields::handvel, v0);
 		// VR_PDG_Hold(him);
 		qc::VR_PDG_Hold (Ent (him));

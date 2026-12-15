@@ -12054,3 +12054,9 @@ Windows dev and release with and without tests, native Android, boundary checks,
 Enemy trail subscriptions clear on connection replacement, the server frame owns outgoing samples and each seat owns its trails and request flag. A local hand trail routes through the originating player's socket.
 
 Windows dev, release with and without tests, native Android, boundary checks, 84 seat checks and multiplayer melee (37) and arcs (9) passed. Both debug-view harnesses also compared a bot's first grab capsule (off hand) to its second weapon (main hand), reproduced on before46.
+
+### Disarm geometry and local overlays (2026-12-15)
+
+Server hull checks consume rendered model samples by entity number. Each connection owns its hover and fist data, each seat reports both drawn hands, and map changes clear shape history. The multiplayer checks had compared the first grab (an axe) to the second weapon. They now check both in side order at the same tolerances. When the fixture arms an empty bot it also updates the model and endpoint. The transfer test supplies a relative pull against the actual grip, including the supported axe. Both transfers measured 2.50 m/s.
+
+Windows development and both release variants, Android native, 106 boundary probes, 84 seat checks and three seat modes passed (one initial timeout). Hull 274, overlay 5, systems 12, dedicated overlay 9, listen overlay 8, bot grab 9, melee 38 and melee arcs 9 passed.

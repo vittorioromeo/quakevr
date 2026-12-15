@@ -11493,7 +11493,7 @@ def botgrab(s):
     it: nothing (18). The bot's weapon is placed by the server (view::placeHeld) and drawn there by every client."""
     srv = s.server(dedicated=True)
     srv.start()
-    srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
+    srv.cmd("developer 1; coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
         DM_TIMELIMIT, DM_MAP))
     srv.wait(r"mp_server: map=%s" % DM_MAP, 120, what="the server on %s" % DM_MAP)
     a = s.client("A").start()
@@ -11928,16 +11928,18 @@ def debugviz_case(s, srv, a, who, ent, label, host):
     (la,), _ = got
     srv.cmd("vr_dm_test 0")  # (the hold let go: the next case's vr_dm_test 16 picks its victim afresh)
     v = pick([la], "mp_debugviz: ent=%d " % ent)[-1]
-    w = pick([la], "mp_drawnwpn: ent=%d side=1 " % ent)[-1]
+    weapons = pick([la], "mp_drawnwpn: ent=%d " % ent)
     av = pick([la], "mp_avatar: ent=%d " % ent)[-1]
-    # (the grab capsule's line against the drawn weapon's butt and muzzle: a client's is the drawn line itself; a host's
-    # the server's (VR_Parry_WeaponLine: the butt and the melee's far end), within a few units of it)
-    off = max(math.dist(v["grab0"], w["butt"]), math.dist(v["grab1"], w["muzzle"]))
-    most = 0.5 if not host else DEBUGVIZ_HOST_OFF
-    s.check("%s: A draws his disarm volumes along the weapon he draws (%s)" % (label, "the host's" if host else
-            "a client's rebuild"), v["volumes"][0] >= 2 and off <= most,
-            "volumes %d, grab line %s..%s, drawn %s..%s, %.1f units off (at most %g)" % (
-                v["volumes"][0], v["grab0"], v["grab1"], w["butt"], w["muzzle"], off, most))
+    # Both producers enumerate hands in side order, skipping empty hands.
+    # A bot can carry an axe in addition to the shotgun.
+    most = DEBUGVIZ_HOST_OFF if host else 0.5
+    grabs = int(v["grabs"][0])
+    errors = [max(math.dist(v["grab%d" % (2 * i)], w["butt"]),
+                  math.dist(v["grab%d" % (2 * i + 1)], w["muzzle"]))
+              for i, w in enumerate(weapons[:grabs])]
+    s.check("%s: A draws disarm volumes along every weapon (%s)" % (label, "host" if host else "client"),
+            v["volumes"][0] >= 2 and grabs == len(weapons) and max(errors) <= most,
+            "%d grab lines, %d weapons, errors %s (at most %g)" % (grabs, len(weapons), errors, most))
     head_off = math.dist(v["head"], av["head"])
     # (hitzones) His body's shape as shots meet it (vr_playerhit.cpp): the head, the torso, two capsules an arm and a leg;
     # laid on his drawn skeleton, the feet too (playerhitpose: 12)

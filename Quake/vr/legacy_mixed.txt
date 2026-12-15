@@ -24,8 +24,6 @@ vr/vr_deathstudio
 vr/vr_deathview
 vr/vr_decals
 vr/vr_dirparryviz
-vr/vr_disarmhull
-vr/vr_disarmviz
 vr/vr_drill
 vr/vr_drill_test
 vr/vr_drips

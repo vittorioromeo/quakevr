@@ -18,3 +18,5 @@ Quake/vr/vr_tips_server.cpp|serverTips Map-authored tips entries last until serv
 Quake/vr/vr_worldtext_server.cpp|serverTexts Map-authored worldtext entries last until server world teardown.
 Quake/vr/vr_meleeshow_server.cpp|frames Arc records belong to one authoritative server frame and clear on map reset.
 Quake/vr/vr_meleeshow_server.cpp|subscriptions Requests belong to their connection and clear before its slot is reused.
+Quake/vr/vr_disarmviz_server.cpp|frames QC disarm shapes belong to the server map.
+Quake/vr/vr_disarmviz_server.cpp|poses Hover and fist measurements clear on slot reuse.
