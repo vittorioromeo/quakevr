@@ -15,7 +15,7 @@ struct Hooks
     void (*restoreVisuals)();
     void (*saveVisuals)(const char** decals, const char** wet, const char** fx);
     void (*notice)(const char*);
-    int (*compareModels)(const char* const* names, int count, bool verbose);
+    void (*compareModels)(const char* const* names, int count, bool verbose, const char* summary);
 };
 void        attach(const Hooks& hooks);
 void        attachLocalView();

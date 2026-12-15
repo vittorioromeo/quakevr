@@ -82,7 +82,7 @@ void clearClients()
         }
     }
 }
-int compareModels(const char* const* names, int models, bool verbose)
+void compareModels(const char* const* names, int models, bool verbose, const char* summary)
 {
     int clientWrong = -1; // (no client)
     if (cls.state == ca_connected && cls.signon == SIGNONS)
@@ -101,7 +101,7 @@ int compareModels(const char* const* names, int models, bool verbose)
             }
         }
     }
-    return clientWrong;
+    Con_Printf("%s; client: %d wrong\n", summary, clientWrong);
 }
 } // namespace
 

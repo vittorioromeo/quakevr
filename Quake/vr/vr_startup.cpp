@@ -592,9 +592,10 @@ extern "C" void VR_TimeFrameEnd(int signedOn, int idle, int signon)
             view->end();
         qvr::startlog::loadEnd(now, false, workLine(timings.load).cStr());
         if (view)
+        {
             view->stopProfiler();
-        if (view)
             view->finishPrefetch();
+        }
         VR_FileCacheEnable(0);
         VR_CrtHeapLoadHold(0, 0); // (nothing now: VR_SignonPrewarm let it go; a load without signon 3's prewarm here)
         const double ms = (timings.load.last - timings.load.start) * 1000.0 -

@@ -1060,14 +1060,12 @@ void qvr::progs::modelCheck_f()
             }
         }
     }
-    const auto* view        = localWorld.get();
-    const int   clientWrong = view ? view->compareModels(sv.model_precache, models, verbose) : -1;
-    Con_Printf("vr_model_check: %d models (list %08x), %d entities: %d wrong; client: %d wrong\n",
-               models,
-               hash,
-               checked,
-               wrong,
-               clientWrong);
+    char summary[160];
+    q_snprintf(summary, sizeof(summary), "vr_model_check: %d models (list %08x), %d entities: %d wrong", models, hash, checked, wrong);
+    if (const auto* view = localWorld.get())
+        view->compareModels(sv.model_precache, models, verbose, summary);
+    else
+        Con_Printf("%s; client: -1 wrong\n", summary);
 }
 
 extern "C" void VR_OnSpawnServerAfterLoad()
