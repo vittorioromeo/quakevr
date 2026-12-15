@@ -2620,12 +2620,9 @@ Quake/vr/vr_grasscut.cpp|@r_refdef 9
 Quake/vr/vr_grasshands.cpp|@cl 39
 Quake/vr/vr_grasshands.cpp|@cl_entities 7
 Quake/vr/vr_grasshands.cpp|@currentCtx 1
-Quake/vr/vr_grassslide_test.cpp|@SV_Move 2
-Quake/vr/vr_grassslide_test.cpp|@cl 35
+Quake/vr/vr_grassslide_test.cpp|@cl 34
 Quake/vr/vr_grassslide_test.cpp|@cl_entities 3
-Quake/vr/vr_grassslide_test.cpp|@currentCtx 1
-Quake/vr/vr_grassslide_test.cpp|@localPlayer 2
-Quake/vr/vr_grassslide_test.cpp|@sv 3
+Quake/vr/vr_grassslide_test.cpp|@currentCtx 3
 Quake/vr/vr_grasssound.cpp|@cl 24
 Quake/vr/vr_grasssound.cpp|@cl_entities 5
 Quake/vr/vr_grasssound.cpp|@loop:for(intnum=1;num<cl.num_entities;++num) 1

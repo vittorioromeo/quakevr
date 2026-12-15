@@ -176,6 +176,7 @@ Sweep sweep(int seat, const float* from, const float* to, bool movers)
     const auto tr = SV_Move(a, pl->v.mins, pl->v.maxs, b, movers ? MOVE_NORMAL : MOVE_NOMONSTERS, pl);
     return {tr.fraction,
             tr.endpos[2],
+            tr.plane.normal[2],
             bool(tr.startsolid || tr.allsolid),
             tr.ent && tr.ent != EDICT_NUM(0) && static_cast<int>(tr.ent->v.movetype) == MOVETYPE_PUSH};
 }

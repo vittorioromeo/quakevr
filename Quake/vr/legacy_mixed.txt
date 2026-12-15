@@ -34,7 +34,6 @@ vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_flycam
 vr/vr_goresound
-vr/vr_grassslide_test
 vr/vr_hitmodel
 vr/vr_hitmodel_diag
 vr/vr_humlook

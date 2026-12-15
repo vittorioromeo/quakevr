@@ -36,7 +36,7 @@ Target target(int num);
 void   lean(int seat, glm::vec3 r, glm::vec3 f, float full, float headZ, bool& hit, bool& missStraight);
 struct Sweep
 {
-    float fraction{}, z{};
+    float fraction{}, z{}, normalZ{};
     bool  solid{}, mover{};
 };
 Sweep sweep(int seat, const float* from, const float* to, bool movers = false);

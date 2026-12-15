@@ -1,6 +1,12 @@
 // vr_grassslide_test.cpp -- vr_grass_slide_test (grassslide, 2026-12-07): a flatscreen slide across grass leaves the
 // bend map crushed along its path, about the body's width (vr_grass.cpp splatSlide). See vr_grassslide_test.hpp.
 
+#include "q_defs.h"
+#include "common.h"
+#include "vr_local_motion.hpp"
+#include "vr_flatmove_hosted.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_grassslide_hosted.hpp"
 #include "vr_grassslide_test.hpp"
 
 #include "vr_grass.hpp"
@@ -9,8 +15,6 @@
 #include "vr_mpavatar.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
-#include "vr_progs.hpp"
-#include "vr_server.hpp"
 #include "vr_slide.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
@@ -36,10 +40,6 @@
 #include "client.h"
 #include "cmd.h"
 #include "console.h"
-#include "progs.h"
-#include "quakedef.h"
-#include "server.h"
-#include "world.h"
 
 namespace qvr::grass::slidetest
 {
@@ -138,7 +138,7 @@ int laneCrushed(const float from, const float to, int* total, const float least 
 }
 
 // From `from` (the player's origin), the longest grassy lane clear for his box along `yaw`.
-float laneLength(edict_t* pl, const glm::vec3& from, const float yaw)
+float laneLength(const flatmove::probe::Player& pl, const glm::vec3& from, const float yaw)
 {
     const float     a = yaw * (3.14159265f / 180.f);
     const glm::vec3 d{za::cos(a), za::sin(a), 0.f};
@@ -148,8 +148,8 @@ float laneLength(edict_t* pl, const glm::vec3& from, const float yaw)
         const glm::vec3 to = from + d * (LANE_STEP * static_cast<float>(i));
         vec3_t          f{from.x, from.y, from.z};
         vec3_t          t{to.x, to.y, to.z};
-        if (SV_Move(f, pl->v.mins, pl->v.maxs, t, MOVE_NOMONSTERS, pl).fraction < 1.f ||
-            densityAt(to + glm::vec3{0.f, 0.f, pl->v.mins[2] + 1.f}, 8.f) < 0.3f)
+        if (flatmove::probe::sweep(pl.seat, f, t).fraction < 1.f ||
+            densityAt(to + glm::vec3{0.f, 0.f, pl.mins[2] + 1.f}, 8.f) < 0.3f)
         {
             break;
         }
@@ -263,7 +263,7 @@ void finish()
 
 void testCmd_f()
 {
-    if (!sv.active || cls.state != ca_connected)
+    if (!svstatus::local().active || cls.state != ca_connected)
     {
         Con_Printf("%s: a game you host first (flatscreen play: -flatscreenmode; grass on)\n", NAME);
         testkit::verdict(NAME, 0, 1);
@@ -564,15 +564,6 @@ void next(const Step s)
     bt.frames = 0;
 }
 
-[[nodiscard]] glm::vec3 originOf(const edict_t* e)
-{
-    return glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-}
-
-[[nodiscard]] glm::vec3 bottomOf(const edict_t* e)
-{
-    return originOf(e) + glm::vec3{0.f, 0.f, e->v.mins[2]};
-}
 
 // The grassy floor under `p` (within 40 units under it).
 [[nodiscard]] bool turfAt(const glm::vec3& p, float& z)
@@ -632,55 +623,15 @@ void findPlaces()
 }
 
 // vr_physics_spawn's line for `classname` at a place: its distance ahead of the player and to his left.
-void spawnAt(const char* classname, const edict_t* pl, const glm::vec3& at)
+void spawnAt(const char* classname, const fixture::Body& pl, const glm::vec3& at)
 {
-    const float     yaw = glm::radians(pl->v.angles[1]);
+    const float     yaw = glm::radians(pl.yaw);
     const glm::vec2 fwd{za::cos(yaw), za::sin(yaw)};
     const glm::vec2 right{za::sin(yaw), -za::cos(yaw)};
-    const glm::vec2 d = glm::vec2{at} - glm::vec2{originOf(pl)};
+    const glm::vec2 d = glm::vec2{at} - glm::vec2{pl.origin};
     Cbuf_AddText(va("vr_physics_spawn %s %.1f %.1f\n", classname, glm::dot(d, fwd), -glm::dot(d, right)));
 }
 
-// The edict of `classname` nearest `to` (`alive`: with health left), not `except`; nullptr: none.
-[[nodiscard]] edict_t* nearestOf(const char* classname, const glm::vec3& to, const bool alive, const edict_t* except = nullptr)
-{
-    edict_t* best  = nullptr;
-    float    bestD = 1e30f;
-    progs::forEachEdict(1,
-                        [&](edict_t* e)
-    {
-        if (e == except || ZA_STRCMP(PR_GetString(e->v.classname), classname) != 0 || (alive && e->v.health <= 0.f))
-        {
-            return;
-        }
-        const float d = glm::length(originOf(e) - to);
-        if (d < bestD)
-        {
-            bestD = d;
-            best  = e;
-        }
-    });
-    return best;
-}
-
-// QC's T_Damage on `e` from the world (as vr_hurt's on a player).
-void damage(edict_t* e, const float amount)
-{
-    const func_t fn = progs::findFunction("T_Damage");
-    if (!fn)
-    {
-        return;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(e);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(qcvm->edicts);
-    G_INT(OFS_PARM2)       = EDICT_TO_PROG(qcvm->edicts);
-    G_FLOAT(OFS_PARM3)     = amount;
-    server::commandBroadcastBegin();
-    PR_ExecuteProgram(fn);
-    server::commandBroadcastEnd();
-}
 
 // A body on the grass: shapes at its bottom in the last frame's bend map, and the blade drawn under it bent.
 void checkBody(const char* what, const glm::vec3& bottom, const float zReach = 24.f)
@@ -717,12 +668,13 @@ void frame()
         finish();
         return;
     }
-    if (cls.signon != SIGNONS || !cl.worldmodel || !sv.active || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    if (cls.signon != SIGNONS || !cl.worldmodel || !svstatus::local().active || cl.viewentity <= 0 ||
+        cl.viewentity >= cl.num_entities)
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto ctx = seat::currentCtx({});
+    const auto pl  = fixture::body(localmotion::activeEntity(ctx.index()));
     if (!pl)
     {
         return;
@@ -741,7 +693,7 @@ void frame()
         }
         case Step::Place:
         {
-            if (bt.frames < 24 || glm::length(glm::vec2{originOf(pl)} - glm::vec2{bt.spot}) > 8.f)
+            if (bt.frames < 24 || glm::length(glm::vec2{pl.origin} - glm::vec2{bt.spot}) > 8.f)
             {
                 return;
             }
@@ -755,20 +707,8 @@ void frame()
             spawnAt("monster_army", pl, bt.places[0]);
             spawnAt("vr_crate", pl, bt.places[1]);
             // Another player of this game (a splitscreen seat, a client), stood on the grass by you.
-            for (int i = 0; i < svs.maxclients && bt.other == 0 && bt.placeCount > 3; ++i)
-            {
-                edict_t* e = EDICT_NUM(i + 1);
-                if (!svs.clients[i].active || e == pl || e->free)
-                {
-                    continue;
-                }
-                e->v.origin[0]   = bt.places[3].x;
-                e->v.origin[1]   = bt.places[3].y;
-                e->v.origin[2]   = bt.places[3].z + FEET + 1.f;
-                e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
-                SV_LinkEdict(e, false);
-                bt.other = i + 1;
-            }
+            if (bt.placeCount > 3)
+                bt.other = fixture::placeOther(pl.num, bt.places[3] + glm::vec3{0.f, 0.f, FEET + 1.f});
             next(Step::Settle);
             return;
         }
@@ -778,21 +718,21 @@ void frame()
             {
                 return;
             }
-            edict_t* grunt = nearestOf("monster_army", bt.places[0], true);
-            edict_t* crate = nearestOf("vr_crate", bt.places[1], false);
+            const auto grunt = fixture::nearest("monster_army", bt.places[0], true);
+            const auto crate = fixture::nearest("vr_crate", bt.places[1], false);
             check(grunt && crate, "a grunt and a crate spawned by you");
             if (!grunt || !crate)
             {
                 finish();
                 return;
             }
-            bt.grunt = NUM_FOR_EDICT(grunt);
-            bt.crate = NUM_FOR_EDICT(crate);
-            checkBody("a monster standing on the grass", bottomOf(grunt), MODEL_BOX);
-            checkBody("a prop resting on the grass", bottomOf(crate));
+            bt.grunt = grunt.num;
+            bt.crate = crate.num;
+            checkBody("a monster standing on the grass", grunt.bottom, MODEL_BOX);
+            checkBody("a prop resting on the grass", crate.bottom);
             if (bt.other != 0)
             {
-                checkBody("another player standing on the grass", bottomOf(EDICT_NUM(bt.other)));
+                checkBody("another player standing on the grass", fixture::body(bt.other).bottom);
             }
             else
             {
@@ -800,7 +740,7 @@ void frame()
                            NAME,
                            bt.placeCount > 3 ? "this game has one player" : "no fourth place of level grass by the spot");
             }
-            bt.crateFrom = originOf(crate);
+            bt.crateFrom = crate.origin;
             bt.crateTop  = bt.crateFrom.z;
             // (thrown up and a little towards you: it comes down on the grass between its place and yours)
             const glm::vec2 home = glm::vec2{bt.spot} - glm::vec2{bt.crateFrom};
@@ -810,21 +750,21 @@ void frame()
         }
         case Step::Thrown:
         {
-            edict_t* crate = EDICT_NUM(bt.crate);
-            const float speed = glm::length(glm::vec3{crate->v.velocity[0], crate->v.velocity[1], crate->v.velocity[2]});
-            bt.crateTop = za::max(bt.crateTop, crate->v.origin[2]);
-            bt.still    = bt.frames > 60 && speed < 2.f ? bt.still + 1 : 0;
+            const auto  crate = fixture::body(bt.crate);
+            const float speed = glm::length(glm::vec3{crate.velocity[0], crate.velocity[1], crate.velocity[2]});
+            bt.crateTop       = za::max(bt.crateTop, crate.origin[2]);
+            bt.still          = bt.frames > 60 && speed < 2.f ? bt.still + 1 : 0;
             if (bt.still < 30 && bt.frames < 700)
             {
                 return;
             }
-            const float moved = glm::length(originOf(crate) - bt.crateFrom);
+            const float moved = glm::length(crate.origin - bt.crateFrom);
             check(bt.crateTop - bt.crateFrom.z > 16.f && moved > 8.f,
                   va("the crate thrown: %.0f units up, it came down %.0f units away", bt.crateTop - bt.crateFrom.z, moved));
-            checkBody("a thrown prop where it came down", bottomOf(crate));
-            edict_t* grunt = EDICT_NUM(bt.grunt);
-            bt.gruntAt     = originOf(grunt);
-            damage(grunt, 45.f);
+            checkBody("a thrown prop where it came down", crate.bottom);
+            const auto grunt = fixture::body(bt.grunt);
+            bt.gruntAt       = grunt.origin;
+            fixture::damage(grunt.num, 45.f);
             next(Step::Ragdoll);
             return;
         }
@@ -835,7 +775,7 @@ void frame()
                 return;
             }
             // Its ragdoll's limbs (physics bodies), where there is one; else its corpse (the server's entity).
-            const glm::vec3 crateAt = originOf(EDICT_NUM(bt.crate));
+            const glm::vec3 crateAt = fixture::body(bt.crate).origin;
             int             limbs = 0, shapes = 0;
             float           lean = 0.f;
             box3d::forEachNearbyBody(bt.gruntAt,
@@ -864,7 +804,7 @@ void frame()
             else
             {
                 checkBody("the monster killed, its corpse on the grass (no ragdoll's bodies there)",
-                          bottomOf(EDICT_NUM(bt.grunt)));
+                          fixture::body(bt.grunt).bottom);
             }
             spawnAt("monster_army", pl, bt.places[2]);
             next(Step::GibSpawn);
@@ -876,16 +816,16 @@ void frame()
             {
                 return;
             }
-            edict_t* second = nearestOf("monster_army", bt.places[2], true, EDICT_NUM(bt.grunt));
-            check(second != nullptr, "a second grunt spawned by you");
+            const auto second = fixture::nearest("monster_army", bt.places[2], true, bt.grunt);
+            check(static_cast<bool>(second), "a second grunt spawned by you");
             if (!second)
             {
                 finish();
                 return;
             }
-            bt.second   = NUM_FOR_EDICT(second);
-            bt.secondAt = originOf(second);
-            damage(second, 500.f);
+            bt.second   = second.num;
+            bt.secondAt = second.origin;
+            fixture::damage(second.num, 500.f);
             next(Step::Gibs);
             return;
         }
@@ -896,24 +836,20 @@ void frame()
                 return;
             }
             // Its gibs come to rest: the server's entities with a gib's model (a gib, a head) lying on the grass.
-            int   gibs = 0, bent = 0;
-            float most = 0.f;
-            progs::forEachEdict(svs.maxclients + 1,
-                                [&](edict_t* e)
+            int                   gibs = 0, bent = 0;
+            float                 most = 0.f;
+            za::Vector<glm::vec3> points;
+            fixture::gibs(bt.secondAt, points);
+            for (const auto& b : points)
             {
-                const char* m = PR_GetString(e->v.model);
-                float       z = 0.f;
-                if ((!ZA_STRSTR(m, "gib") && !ZA_STRSTR(m, "progs/h_")) ||
-                    glm::length(originOf(e) - bt.secondAt) > 400.f || !turfAt(bottomOf(e), z))
-                {
-                    return;
-                }
-                const glm::vec3 b    = bottomOf(e);
-                const float     lean = leanUnder(b, z);
+                float z = 0.f;
+                if (!turfAt(b, z))
+                    continue;
+                const float lean = leanUnder(b, z);
                 ++gibs;
                 bent += bendmap::shapesAt(glm::vec3{b.x, b.y, z}, 24.f) > 0 && lean > 5.f ? 1 : 0;
                 most = za::max(most, lean);
-            });
+            }
             check(gibs > 0 && bent > 0,
                   va("a monster gibbed: %d of its %d gibs lying on the grass have a bend under them (the most bent blade %.0f "
                      "degrees from upright)",
@@ -939,7 +875,7 @@ void cmd_f()
     bt.map = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "vrstart"};
     next(Step::Load);
     // (a game already on that map is kept: its other players, a splitscreen seat's, stay in it)
-    if (sv.active && cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", bt.map.cStr())))
+    if (svstatus::local().active && cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", bt.map.cStr())))
     {
         Cbuf_AddText("vr_grass 1\n");
         return;
@@ -959,17 +895,16 @@ void frame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = flatmove::probe::sample(seat::currentCtx({}).index());
     if (!pl || !cl.worldmodel)
     {
         return;
     }
     ++test.frames;
-    const glm::vec3 origin{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
-    const glm::vec3 feet = origin + glm::vec3{0.f, 0.f, pl->v.mins[2]};
-    const glm::vec2 vel{pl->v.velocity[0], pl->v.velocity[1]};
-    const bool      ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const glm::vec3 origin{pl.origin[0], pl.origin[1], pl.origin[2]};
+    const glm::vec3 feet = origin + glm::vec3{0.f, 0.f, pl.mins[2]};
+    const glm::vec2 vel{pl.velocity[0], pl.velocity[1]};
+    const bool      ground = pl.ground;
     const float     along  = glm::dot(glm::vec2{origin - test.start}, test.dir);
     if (test.frames > 72 * 12)
     {
@@ -997,15 +932,15 @@ void frame()
                     {
                         const glm::vec3 top = origin +
                                               glm::vec3{64.f * static_cast<float>(gx), 64.f * static_cast<float>(gy), 48.f};
-                        vec3_t        f{top.x, top.y, top.z};
-                        vec3_t        t{top.x, top.y, top.z - 144.f};
-                        const trace_t down = SV_Move(f, pl->v.mins, pl->v.maxs, t, MOVE_NOMONSTERS, pl);
-                        if (down.startsolid || down.allsolid || down.fraction >= 1.f || down.plane.normal[2] < 0.9f)
+                        vec3_t     f{top.x, top.y, top.z};
+                        vec3_t     t{top.x, top.y, top.z - 144.f};
+                        const auto down = flatmove::probe::sweep(pl.seat, f, t);
+                        if (down.solid || down.fraction >= 1.f || down.normalZ < 0.9f)
                         {
                             continue;
                         }
-                        const glm::vec3 at{down.endpos[0], down.endpos[1], down.endpos[2] + 0.5f};
-                        if (densityAt(at + glm::vec3{0.f, 0.f, pl->v.mins[2] + 1.f}, 8.f) < 0.3f)
+                        const glm::vec3 at{top.x, top.y, down.z + 0.5f};
+                        if (densityAt(at + glm::vec3{0.f, 0.f, pl.mins[2] + 1.f}, 8.f) < 0.3f)
                         {
                             continue;
                         }
@@ -1033,12 +968,8 @@ void frame()
                     return;
                 }
                 // (placed, not setpos: it turns noclip on)
-                pl->v.origin[0]   = best.x;
-                pl->v.origin[1]   = best.y;
-                pl->v.origin[2]   = best.z;
-                pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-                SV_LinkEdict(pl, false);
-                test.start         = best + glm::vec3{0.f, 0.f, pl->v.mins[2]};
+                flatmove::probe::place(pl.seat, best);
+                test.start         = best + glm::vec3{0.f, 0.f, pl.mins[2]};
                 cl.viewangles[YAW] = test.yaw;
                 next(5);
             }
@@ -1076,7 +1007,7 @@ void frame()
         {
             cl.viewangles[YAW] = test.yaw;
             record(feet, vel);
-            const bool on = slide::state(cl.viewentity).on;
+            const bool on = pl.slide.on;
             if (ground && (on || !test.slide) && test.frames > 2)
             {
                 sample(test.sliding);

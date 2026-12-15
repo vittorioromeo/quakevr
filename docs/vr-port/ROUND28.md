@@ -12076,3 +12076,7 @@ One shared slide integrator. Server input and motion clear on slot reuse and map
 ### Hosted locomotion tests and lean geometry (2026-12-15)
 
 Server traces, lean collision, positioning, rope setup and test observations run on the server. Client controls and visual checks consume samples from the requested seat. Both lookout runs initially exposed an implicit VM assumption in ghostPlaced. Scope the VM at the layout trace entry. The 7 ladder/rope cases including both lookouts, 6 climbing-hand groups, 10 movement groups and 85 seat checks passed. Flat slide/lean passed 33/33 standalone after initial mantle timeouts under parallel load. Windows development, both release variants and Android native built.
+
+### Grass slide and body fixtures (2026-12-15)
+
+The grass tests read body samples and issue explicit placement and damage requests. The server owns the edicts, hull sweeps and VM. The client checks the rendered bend map. All 5 lane checks, 9 body checks, multiplayer VR and flat slide runs and the seat matrix passed.
