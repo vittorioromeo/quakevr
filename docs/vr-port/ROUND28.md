@@ -12431,3 +12431,11 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 Campaign identity, autosave names, AD file checks and installed map selection now use shared filesystem state. Download workers still publish only finished indices. The server reads a package's mod from its installed metadata when the browser index is absent. Older readers ignore the optional single-tab line. Older installs without it still rely on index or map detection until the registry is rewritten with an index available.
 
 The download fixture reproduced vanilla rules for a Copper package before the fix and selects Copper after. Dedicated campaign, follow, download, rules and flow passed 76 checks. Installer self-tests passed 69, model slots 12 and death/load 28. Both release variants, Android native, dedicated, module boundaries and 306 independent source compiles passed.
+
+### 2026-12-15 - Host commands, player calibration and avatar ownership
+
+Hosts register server commands without client initialization. The harness keeps one input stream across changes of level and resets timed waypoints with their world. Loopback hands, body calibration and holsters go into their connection before simulation, including on join. Solo play skips multiplayer holster calculations. Remote commands and local measurements update the same record. Reliable broadcasts keep their cadence independently of local simulation. No wire format changes.
+
+The decoder retains the validated colour translation index. Avatar drawing and remote ragdoll decoding check it against the receiving seat in constant time. The shared field table keeps all 87 calibration fields in wire order and samples the arm settings once per calibration.
+
+The seat matrix caught a dedicated movement command missing at first. With registration restored, both slot orders and complete calibration comparisons pass on dedicated and listen hosts. Seat rendering 371, synchronization 60, seat views 28, seat reset 89, death bodies 42 and ragdoll sync 11 passed. Mock multiplayer also covered preferences, held poses, holsters, lockstep and campaign loads. Android native and 319 individual source compiles passed. Physical headset feel remains unmeasured.
