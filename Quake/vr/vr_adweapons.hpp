@@ -16,7 +16,10 @@
 
 #include "q_types.h"
 #include "q_defs.h"
-#include "vr_view.hpp"
+namespace qvr::view
+{
+struct ViewEntity;
+}
 
 namespace qvr::adweapons
 {

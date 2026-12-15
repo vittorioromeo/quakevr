@@ -1,8 +1,6 @@
 # Shrink only. Move each audited module to modules.txt.
-vr/vr_ad
 vr/vr_adtank
 vr/vr_agarmor
-vr/vr_agshotmeasure
 vr/vr_ao_seat_test
 vr/vr_armourstudio
 vr/vr_attach
@@ -32,7 +30,6 @@ vr/vr_drill
 vr/vr_drill_test
 vr/vr_drips
 vr/vr_explosiondebris
-vr/vr_fatigue
 vr/vr_flashlight
 vr/vr_flatkick
 vr/vr_flatlegsweep
@@ -71,7 +68,6 @@ vr/vr_physics
 vr/vr_playerhit
 vr/vr_playersteps
 vr/vr_portals
-vr/vr_portals_gates
 vr/vr_posepages
 vr/vr_ragtest
 vr/vr_ragtool

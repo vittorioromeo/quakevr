@@ -1,5 +1,6 @@
 // vr_hands.cpp -- see vr_hands.hpp.
 
+#include "vr_seat_ctx.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_revspin.hpp"
 #include "q_types.h"
@@ -1110,12 +1111,18 @@ glm::quat aimedController(const glm::quat& controller, int hand)
     return withHandOffsets(controller, hand);
 }
 
-void portalCrossing(float yawDegrees)
+void portalCrossing(int index, float yawDegrees)
 {
-    rig().portalJumpPending = true;
-    rig().portalJumpYaw     = yawDegrees;
-    rig().portalAngleTaken  = false;
-    rig().portalJumpTime    = cl.time;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (ctx.index() != index)
+            return;
+        auto& r             = seat::part<Rig>(ctx.seat(), seat::Part::Hands);
+        r.portalJumpPending = true;
+        r.portalJumpYaw     = yawDegrees;
+        r.portalAngleTaken  = false;
+        r.portalJumpTime    = ctx.client().time;
+    });
 }
 
 bool portalAnglePending(float& yawDegrees)

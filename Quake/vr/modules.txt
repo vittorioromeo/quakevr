@@ -413,3 +413,5 @@ server authoritative vr/vr_geomod_water_server
 server authoritative vr/vr_brushes
 client local vr/vr_brush_view
 server authoritative vr/vr_geomod_test
+server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_gates
+client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client

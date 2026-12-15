@@ -19,7 +19,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
@@ -36,7 +35,7 @@
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_portals_internal.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -395,12 +394,9 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
                 to.y,
                 to.z);
 
-    // This machine's player (single player, a listen server's host): its client turns the play space by the gate's yaw
-    // and keeps the head's lean and the stairs' easing through the jump, so that the view goes on as it was.
-    if (cls.state == ca_connected && svs.maxclients >= 1 && ent == svs.clients[0].edict)
-    {
-        hands::portalCrossing(sd.yaw);
-    }
+    // Carry only the crossing player's local rig. A remote player has no seat here.
+    if (const int seat = progs::loopbackSeat(ent); seat >= 0)
+        hands::portalCrossing(seat, sd.yaw);
 
     // What Quake's teleport does besides moving him (QuakeC: its targets, what the hands carry).
     portalCrossed(ent, sd, trig, from, returnSide);

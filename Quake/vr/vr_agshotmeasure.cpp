@@ -3,18 +3,18 @@
 // fire it, from the same moment: the drawn turn (raw, past the 30-degree cap too), the muzzle's shift, both lines' miss
 // of the target, whether each would reach it (its box, the world between), and each line's angle off the gun as drawn.
 
+#include "glm/vec2.hpp"
+#include "vr_agshot_view.hpp"
 #include "vr_agshotmeasure.hpp"
 
 #include "q_defs.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "world.h"
 #include "cmd.h"
 #include "console.h"
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
-#include "vr_hitreact.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -263,26 +263,18 @@ void note(const Shot& s)
     const int      mi      = static_cast<int>(shooter->v.modelindex);
     copyName(r.rig, mi > 0 && mi < MAX_MODELS ? sv.model_precache[mi] : nullptr);
     copyName(r.weapon, PR_GetString(s.prop->v.netname));
-    r.wid           = static_cast<int>(s.prop->v.weapon);
-    r.converged     = s.converged;
-    r.turnedActual  = s.turned;
-    const int num   = NUM_FOR_EDICT(shooter);
-    bool      moved = false;
-    if (num > 0 && num < cl.num_entities)
-    {
-        const entity_t& ce = cl_entities[num];
-        // (stepped in the last 0.25 s: a monster's steps come a think apart, 0.1 s; the client's move lerp keeps the last)
-        moved = glm::length(geom::vec(ce.msg_origins[0]) - geom::vec(ce.msg_origins[1])) > 0.5f ||
-                (glm::length(geom::vec(ce.currentorigin) - geom::vec(ce.previousorigin)) > 1.f &&
-                 cl.time - ce.movelerpstart < 0.25);
-    }
-    r.stance = s.ragdoll ? Ragdoll : s.fallen ? Fallen : moved ? Moving : Standing;
+    r.wid             = static_cast<int>(s.prop->v.weapon);
+    r.converged       = s.converged;
+    r.turnedActual    = s.turned;
+    const int  num    = NUM_FOR_EDICT(shooter);
+    const auto sample = sv.active ? observed(num, NUM_FOR_EDICT(s.prop)) : Observation{};
+    const bool moved  = sample.moved;
+    r.stance          = s.ragdoll ? Ragdoll : s.fallen ? Fallen : moved ? Moving : Standing;
 
     // the drawn turn as VR_AG_DrawnMuzzle reads it (weapondrawnpose 21 / 22), uncapped
-    glm::vec3  turn{0.f}, off{0.f};
-    const bool local   = sv.active && cls.state == ca_connected;
-    r.drawn            = local && hitreact::drawnWeaponTurn(NUM_FOR_EDICT(s.prop), turn, off) &&
-                         (glm::length(turn) > 0.f || glm::length(off) > 0.f);
+    const auto& turn   = sample.turn;
+    const auto& off    = sample.offset;
+    r.drawn            = sample.rotated;
     const float ang    = glm::length(turn);
     r.turn             = r.drawn ? ang : -1.f;
     r.applies          = r.drawn && !s.ragdoll && ang > 0.01f && ang < 30.f;
@@ -308,8 +300,8 @@ void note(const Shot& s)
     const int active = s.turned ? 1 : 0;
     r.predErr        = za::max(degreesApart(d[active], s.dir), glm::length(o[active] - s.m) > 0.5f ? 99.f : 0.f);
 
-    glm::vec3  fw{0.f}, dat{0.f}, dup{0.f};
-    const bool hasFw = local && hitreact::drawnWeapon(NUM_FOR_EDICT(s.prop), dat, fw, dup);
+    const auto& fw    = sample.forward;
+    const bool  hasFw = sample.drawn;
     if (enemy)
     {
         const glm::vec3 lo = geom::vec(enemy->v.absmin), hi = geom::vec(enemy->v.absmax), c = (lo + hi) * 0.5f;

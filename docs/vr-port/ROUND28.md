@@ -12036,3 +12036,9 @@ One shared solver and map lifetime for water surfaces. The client owns mesh uplo
 Clients resolve drawn groups, cull them, and visit matching pieces for face and trace queries. The runtime registry no longer reads client entities or repeats lookups. The renderer and batch builder use one indirect command layout. The visibility test checks the actual view and message through client observations.
 
 Windows dev and release with and without tests, native Android, strict upstream markers and 106 boundary probes passed. Six multiplayer geometry cases passed 125 checks. Save 37, trace 2 and reserve growth 27 passed (growth after one image mismatch). The older executable reproduced both missing outer-wall checks and the five-of-six style carves.
+
+### Carry the right seat through gates, separate tremor and Arcane Dimensions tints (2026-12-15)
+
+Portal crossing now updates the rig and clock of the actual local player, including secondary seats. Client-lifetime per-seat values keep tint easing and hand tremor independent. The humanoid shot diagnostic reads a presentation sample, leaving gameplay computations on the server.
+
+Windows dev and both release variants, native Android, 106 probes and 84 seat checks passed. Flat gates 5, turned exits 2 and multiplayer teleport 10 + 9 passed. The mock reported a steady tremor at 10% stamina and its decay after recovery, and read the map-default tint and fog.
