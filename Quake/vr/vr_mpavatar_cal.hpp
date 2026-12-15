@@ -1,5 +1,15 @@
 #pragma once
-#include "vr_mpavatar.hpp"
+#include "vr_avatar_calibration.hpp"
+#include <glm/fwd.hpp>
+namespace qvr
+{
+struct VrDrawnHand;
+namespace ragdoll
+{
+struct Rig;
+}
+} // namespace qvr
+
 namespace qvr::mpavatar::calibration
 {
 // "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
@@ -9,16 +19,23 @@ constexpr int calHeight = 0, calArm = 2, calScale = 3, calBody = 12, calBuild = 
               calFlatHeight = 30, calPauldronStyle = 31, calPauldronSize = 32, calPauldronFollow = 33,
               calPauldronOffset = 34;
 
+struct Field
+{
+    const char* name;
+    float       scale;
+    int         lo, hi;
+};
+extern const Field  calFields[numCalFields];
 int                 clampValue(int, int);
-Calibration         localSettings();
-bool                localSeated();
-bool                localFlat();
-int                 defaultBuild();
+void                publishLocal(int slot);
+constexpr int       defaultBodyBuild = 1;
+void                accept(int slot, const Calibration& value, bool flat, float relayInterval);
 void                print(const char*, int, const Calibration&);
 void                printVec(const char*, const glm::vec3&);
 void                printCurls(const char*, const VrDrawnHand&);
 void                printHosted();
 void                printSlots();
 void                avatarcal_f();
+bool                isDollRig(const ragdoll::Rig* rig);
 const ragdoll::Rig* fitRig(const ragdoll::Rig*, const Calibration*, float, int);
 } // namespace qvr::mpavatar::calibration

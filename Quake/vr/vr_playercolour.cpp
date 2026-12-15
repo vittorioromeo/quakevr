@@ -3,6 +3,7 @@
 
 #include "vr_seat_ctx.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_colour_owner.hpp"
 #include "cvar_type.h"
 #include "client_seat.h"
 
@@ -267,12 +268,10 @@ bool clothesRows(const entity_t* e, float rows[4][4])
     {
         slot = look.slot;
     }
-    else if (!ZA_STRCMP(e->model->name, "progs/player.mdl") && cl.scores)
+    else if (!ZA_STRCMP(e->model->name, "progs/player.mdl"))
     {
-        for (int k = 0; k < cl.maxclients && k < MAX_SCOREBOARD && slot == -2; k++)
-        {
-            slot = e->colormap == cl.scores[k].translations ? k : -2;
-        }
+        if (const int entity = ownerEntity(cl, *e))
+            slot = entity - 1;
     }
     if (slot == -2)
     {
@@ -426,4 +425,12 @@ extern "C" int VR_PlayerTeamRow(void)
         return -1;
     }
     return cl.scores[slot].colors & 15;
+}
+
+int qvr::playercolour::ownerEntity(const client_state_t& client, const entity_t& body)
+{
+    const int player = body.qvr_colour_player;
+    if (!client.scores || player <= 0 || player > client.maxclients || player > MAX_SCOREBOARD)
+        return 0;
+    return body.colormap == client.scores[player - 1].translations ? player : 0;
 }

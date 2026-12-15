@@ -2,6 +2,7 @@
 
 #include "vr_netrag_wire.hpp"
 #include "vr_svstatus.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_netragdoll.hpp"
 #include "q_types.h"
 #include "vr_netquat.hpp"
@@ -312,7 +313,7 @@ void selftest_f()
 
 // ---- Client --------------------------------------------------------------------------------------------------------
 
-void clientParse()
+void clientParse(const SeatCtx& ctx)
 {
     Sample    in;
     const int num       = MSG_ReadShort();
@@ -374,9 +375,9 @@ void clientParse()
         return; // (a listen host draws its own server's: never a record's)
     }
     seatNetRagdoll().clientRags.parsed++;
-    qmodel_t*           model = cl_entities[num].model;
+    qmodel_t*           model = ctx.entities()[num].model;
     const ragdoll::Rig* rig   = model ? (authored ? ragdoll::rigFor(model) : ragdoll::derivedRigFor(model)) : nullptr;
-    rig                       = authored ? mpavatar::clientDollRig(rig, &cl_entities[num], in.scale)
+    rig                       = authored ? mpavatar::clientDollRig(ctx, rig, ctx.entities()[num], in.scale)
                                          : rig; // (a dead player's doll: his proportions, as the server's)
     if (!rig || rig->authored != authored || in.bodies > rig->numBones)
     {

@@ -22,6 +22,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
+#include "host.h"
 #include "console.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -51,6 +52,9 @@ struct Slot
 {
     Calibration value;
     bool        has{};
+    bool        localFlat{};
+    bool        dirty{};
+    double      nextRelay{};
 };
 seat::PerConnection<Slot, seat::Replication::Replicated> received{"mpavatar.calibration"};
 void                                                     printHosted()
@@ -113,11 +117,11 @@ void                                                     printHosted()
     return sv.active && svs.maxclients > 1 && (sv.protocolflags & PRFL_QUAKEVR) != 0; // (vr_api.h)
 }
 
-void writeCal(sizebuf_t* msg, int slot)
+bool writeCal(sizebuf_t* msg, int slot)
 {
     if (msg->cursize + 4 + numCalFields * 2 > msg->maxsize)
     {
-        return; // (a full reliable buffer: the next change or spawn sends it)
+        return false; // A local publisher retries next tick.
     }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_AVATARCAL);
@@ -130,6 +134,7 @@ void writeCal(sizebuf_t* msg, int slot)
             MSG_WriteShort(msg, v);
         }
     }
+    return true;
 }
 void printSlots()
 {
@@ -142,6 +147,27 @@ void printSlots()
                 print("mp_avatar_cal_sv", slot + 1, received.get(slot).value);
             }
         }
+    }
+}
+
+// Both transports supply the same bounded calibration. Flat mode is known locally
+// before the first move. Remote players supply that bit through their move.
+void accept(int slot, const Calibration& c, bool localFlat, float relayInterval)
+{
+    auto& player     = received.get(slot);
+    player.localFlat = localFlat;
+    if (!player.has || !(player.value == c))
+    {
+        player.value = c;
+        player.has   = true;
+        player.dirty = serverSendsCal();
+    }
+    // Local simulation sees this tick's values. Only the reliable broadcast is paced.
+    // Remote senders already apply their interval before sending a command.
+    if (player.dirty && realtime >= player.nextRelay && writeCal(&sv.reliable_datagram, slot))
+    {
+        player.dirty     = false;
+        player.nextRelay = realtime + static_cast<double>(za::max(relayInterval, 0.f));
     }
 }
 
@@ -163,16 +189,7 @@ void avatarcal_f()
     {
         c.v[i] = clampValue(i, Q_atoi(Cmd_Argv(2 + i)));
     }
-    if (received.get(slot).has && received.get(slot).value == c)
-    {
-        return;
-    }
-    received.get(slot).value = c;
-    received.get(slot).has   = true;
-    if (serverSendsCal())
-    {
-        writeCal(&sv.reliable_datagram, slot);
-    }
+    accept(slot, c, false, 0.f);
 }
 
 } // namespace calibration
@@ -195,9 +212,7 @@ bool serverSeated(int slot)
     if (slot < 0 || slot >= MAX_SCOREBOARD)
         return false;
     const auto& player = received.get(slot);
-    if (player.has)
-        return player.value.v[calSitting] != 0;
-    return svs.maxclients <= 1 && localSeated();
+    return player.has && player.value.v[calSitting] != 0;
 }
 
 bool serverBody(int slot, int& build, float& scale)
@@ -206,14 +221,13 @@ bool serverBody(int slot, int& build, float& scale)
     {
         return false;
     }
-    // (single player: no calibration is sent, your own settings are the server's)
-    const bool        own = svs.maxclients <= 1;
-    const Calibration c   = own ? localSettings() : received.get(slot).value;
-    if (!own && !received.get(slot).has)
+    const auto& player = received.get(slot);
+    const auto& c      = player.value;
+    if (!player.has)
     {
         // (none came: a bot, or a client that sends none -- the default build at the default player's height and world
         // scale, as setupBody draws one: units::botEyeUnits)
-        build = defaultBuild();
+        build = defaultBodyBuild;
         scale = units::defaultWorldScale();
         return true;
     }
@@ -224,7 +238,7 @@ bool serverBody(int slot, int& build, float& scale)
     build = za::clamp(c.v[calBuild], 0, 3);
     // (the body's size as setupBody draws it: his world scale's units a metre, his eyes' height over the model's; a
     // flat-screen player's his flat body height, as his living avatar is drawn: the server knows him flat from his moves)
-    const bool flat = (own && localFlat()) || (sv.active && slot < svs.maxclients && hull::isFlat(EDICT_NUM(slot + 1)));
+    const bool flat   = player.localFlat || (sv.active && slot < svs.maxclients && hull::isFlat(EDICT_NUM(slot + 1)));
     const int  height = c.v[flat ? calFlatHeight : calHeight];
     scale = (static_cast<float>(c.v[calScale]) / 1000.f) * (static_cast<float>(height) / 1000.f) / units::modelEyeHeight;
     scale = za::clamp(scale, 0.5f, 2.f);
@@ -235,12 +249,7 @@ const ragdoll::Rig* serverDollRig(const ragdoll::Rig* rig, int owner, float scal
 {
     if (!rig || owner < 1 || owner > MAX_SCOREBOARD)
         return rig;
-    const int slot = owner - 1;
-    if (svs.maxclients <= 1)
-    {
-        const auto own = localSettings();
-        return fitRig(rig, &own, scale, owner);
-    }
+    const int   slot = owner - 1;
     const auto& data = received.get(slot);
     return fitRig(rig, data.has ? &data.value : nullptr, scale, owner);
 }

@@ -1438,10 +1438,10 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         {
             writeVrMove(buf, buildMove(ctx));
         }
-        mpavatar::sendCalibration(); // (multiplayer: this player's calibration, when it changed; reliable)
-        clientprefs::send(ctx);      // (and his per-player preferences)
-        playercolour::send(ctx);     // (and his hue, his colours made from it: splitmenu2)
-        playerscheme::send(ctx);     // (and his control scheme, for his marker's icon: nameicons)
+        mpavatar::sendCalibration(ctx); // (multiplayer: this player's calibration, when it changed; reliable)
+        clientprefs::send(ctx);         // (and his per-player preferences)
+        playercolour::send(ctx);        // (and his hue, his colours made from it: splitmenu2)
+        playerscheme::send(ctx);        // (and his control scheme, for his marker's icon: nameicons)
     }
 }
 
@@ -1687,7 +1687,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             rigseq::parseMessage();
             break;
         case QVR_SVC_RAGPOSE:
-            netrag::clientParse();
+            netrag::clientParse(moveSeat());
             break;
         case QVR_SVC_ARMOR:
             agarmor::parseEvent();

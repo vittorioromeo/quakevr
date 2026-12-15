@@ -278,17 +278,18 @@ void send(const SeatCtx& ctx)
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
 }
 
-void serverReset(int slot)
+void joined(int local, int slot)
 {
-    if (slot < 0 || slot >= MAX_SCOREBOARD)
-        return;
-    const int local = seat::localSeatOf(slot + 1);
-    if (local < 0)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || local < 0 || local >= seat::maxSeats)
         return;
     const seat::Scope scope{seat::at(local)};
     heldpose::sendLocalOnJoin(slot);
-    publishOwn(0);
-    publishOwn(1);
+    for (int hand = 0; hand < 2; ++hand)
+    {
+        held::setPlayerFist(slot, hand, held::fist(hand));
+        grip::setPlayerFrame(slot, hand, grip::ownFrame(hand));
+        gripfit::setPlayerRig(slot, hand, gripfit::ownRig(hand));
+    }
 #ifndef QVR_NO_TESTS
     Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n",
                 local,
@@ -301,17 +302,6 @@ void serverReset(int slot)
 int ownSlot()
 {
     return seat::serverSlot(CL_SeatIndex()); // (the loopback client's slot: 0, VR_CoopPickSlot; -1 on a dedicated server)
-}
-
-void publishOwn(int hand)
-{
-    const int slot = ownSlot();
-    if (slot >= 0 && (hand == 0 || hand == 1))
-    {
-        held::setPlayerFist(slot, hand, held::fist(hand));
-        grip::setPlayerFrame(slot, hand, grip::ownFrame(hand));
-        gripfit::setPlayerRig(slot, hand, gripfit::ownRig(hand));
-    }
 }
 
 void init()

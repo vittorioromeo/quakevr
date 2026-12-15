@@ -7,6 +7,7 @@
 #include "vr_api_proto.h"
 #include "gl_model.h"
 #include "vr_clientworld.hpp"
+#include "vr_clientprefs.hpp"
 #include "vr_display_notice.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_water.hpp"
@@ -95,7 +96,8 @@ void compareModels(const char* const* names, int models, bool verbose, const cha
 
 void attachLocalView()
 {
-    attach({brushlight::sync,
+    attach({clientprefs::joined,
+            brushlight::sync,
             water::finishLoads,
             clearClients,
             beforeSpawn,

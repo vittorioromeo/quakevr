@@ -1,8 +1,11 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
 #include "vr_mpavatar_cal.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_players_iter.hpp"
+#include "vr_colour_owner.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
@@ -136,25 +139,7 @@ void drawLighter(const SeatCtx& ctx, int e, const VrDrawnLamp& l, const glm::vec
 namespace qvr::mpavatar
 {
 using namespace calibration;
-void calibration::printVec(const char* name, const glm::vec3& v)
-{
-    Con_Printf(" %s=%.1f %.1f %.1f", name, v.x, v.y, v.z);
-}
-
-void calibration::printCurls(const char* name, const VrDrawnHand& h)
-{
-    Con_Printf(" %s=", name);
-    for (const auto& finger : h.curl)
-    {
-        for (const float c : finger)
-        {
-            Con_Printf("%.3f ", c);
-        }
-    }
-    Con_Printf("%.3f %.3f %.3f", h.thumb.x, h.thumb.y, h.thumb.z);
-}
-
-
+static_assert(view::BodyDraw{}.build == defaultBodyBuild);
 namespace
 {
 
@@ -1461,7 +1446,7 @@ void wearHolsters(int slot, const Avatar& a, int player)
 }
 
 // setup's hands, weapons, gear and torch (his body after, once his held hands are pinned: ropePinHands).
-void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
+void setupHands(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
 {
     Drawn& d   = copies().drawn.of[slot];
     d.frame    = host_framecount;
@@ -1549,8 +1534,8 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
     view::drawHands(in, out);
     // His guns as the server has them, drawn by the routines that draw yours (wpnsync): each hand's (its ammo screen within
     // the reach a lying gun's shows at), each holstered one's (his reload mode's bits: either hand's look carries them).
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const float     reach = za::max(vr_weapon_world_attach_range.value, 0.f);
+    const glm::vec3& eye   = ctx.eye();
+    const float      reach = za::max(vr_weapon_world_attach_range.value, 0.f);
     for (int side = 0; side < 2; side++)
     {
         view::ViewEntity& w = d.weapon[side];
@@ -1563,7 +1548,6 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
         }
     }
     drawHolsteredParts(d, a, doll ? 0 : e);
-    const auto ctx = seat::currentCtx();
     for (int i = 0; i < gearNet::Count; ++i)
     {
         const auto& entry   = gearNet::table[i];
@@ -1680,15 +1664,15 @@ void ropePinHands(Drawn& d, const Avatar& a, const glm::vec3& origin, const glm:
 // messages). `doll`: his dead body's pose (addDolls), the hands at its wrists. Drawn in `slot` (his own, e; a dead
 // body's: a doll slot, firstDollSlot on, whose keyed effects -- lights, glows -- are not his: a doll has none). On a
 // rope, moved onto the server's holds (ropeShift, ropePinHands).
-void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll = nullptr)
+void setup(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll = nullptr)
 {
-    Drawn&      d         = copies().drawn.of[slot];
-    const float dt        = d.pinTime >= 0.0 ? static_cast<float>(za::clamp(cl.time - d.pinTime, 0.0, 0.1)) : 0.f;
-    d.pinTime             = cl.time;
+    Drawn&      d  = copies().drawn.of[slot];
+    const float dt = d.pinTime >= 0.0 ? static_cast<float>(za::clamp(ctx.client().time - d.pinTime, 0.0, 0.1)) : 0.f;
+    d.pinTime      = ctx.client().time;
     const glm::vec3 shift = ropeShift(d, a, origin, dt, doll != nullptr);
     if (shift == glm::vec3{0.f})
     {
-        setupHands(slot, e, a, origin, doll);
+        setupHands(ctx, slot, e, a, origin, doll);
         ropePinHands(d, a, origin, shift, dt);
         setupBody(slot, e, a, origin, doll);
         wearHolsters(slot, a, doll ? 0 : e);
@@ -1705,7 +1689,7 @@ void setup(int slot, int e, const Avatar& a, const glm::vec3& origin, const avat
         for (const auto& entry : gearNet::table)
             if ((moved.lamp.flags & entry.present) && (moved.lamp.lid & entry.detached))
                 (moved.lamp.*entry.position) -= shift;
-        setupHands(slot, e, moved, origin + shift, doll);
+        setupHands(ctx, slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
         setupBody(slot, e, moved, origin + shift, doll);
         wearHolsters(slot, moved, doll ? 0 : e);
@@ -1831,91 +1815,6 @@ void drawPowerups(int slot, int powerups)
     }
     return nullptr;
 }
-
-// The calibration's fields (vr_mpavatar.hpp, Calibration): each from its cvar, times `scale`, rounded, clamped to
-// [lo, hi] (on both sides: what a client sends and what the server keeps are the same numbers).
-struct CalField
-{
-    const char*   name{};
-    const cvar_t* var{}; // (null: get's)
-    float         scale{};
-    int           lo{};
-    int           hi{};
-    float (*get)(){nullptr};
-};
-const CalField calFields[numCalFields] = {
-    {"height", &vr_height_calibration, 1000.f, 500, 2500}, // mm (the eyes' standing height, calibrated)
-    {"seated", &vr_seated_height, 1000.f, 0, 2500},        // mm (0: not measured)
-    {"arm", &vr_body_arm_length, 1000.f, 250, 2000},       // thousandths of the proportions of his height
-    {"scale", &vr_world_scale, 1000.f, 250, 4000},         // thousandths: how big he is in the world
-    {"hand", &vr_handedness, 1.f, 0, 2},                   // 1 right-handed, 2 left-handed, 0 custom
-    {"gadget", &vr_gadget_arm, 1.f, 0, 1},                 // the wrist gadget's arm: 0 left, 1 right
-    {"gloves", &vr_gloves, 1.f, 0, 2},                     // 0 none, 1 fingerless, 2 full
-    {"hue", &vr_glove_hue, 1.f, 0, 360},                   // degrees
-    {"sat", &vr_glove_saturation, 255.f, 0, 255},
-    {"light", &vr_glove_lightness, 255.f, 0, 255},
-    {"nails", &vr_nails, 1.f, 0, 1},
-    {"tone", &vr_skin_tone, 100.f, -100, 100},
-    {"body", nullptr, 1.f, 0, 3, [] { return static_cast<float>(body::mode()); }}, // (flat: full body)
-    {"build", &vr_body_build, 1.f, 0, 3},
-    {"bracers", &vr_body_bracers, 1.f, 0, 1},
-    {"pauldrons", &vr_body_pauldrons, 1.f, 0, 1},
-    // His arms as his body poses them (Body Calibration's measurements with his tweaks: bodycal::ownArms; MP_PLAN B3c).
-    {"upper", nullptr, 10.f, 0, 600, [] { return bodycal::ownArms().measuredCm[0]; }}, // mm (0: not measured)
-    {"fore", nullptr, 10.f, 0, 600, [] { return bodycal::ownArms().measuredCm[1]; }},
-    {"tupper", nullptr, 10.f, -500, 500, [] { return bodycal::ownArms().tweakCm[0]; }}, // mm
-    {"tfore", nullptr, 10.f, -500, 500, [] { return bodycal::ownArms().tweakCm[1]; }},
-    {"sback", nullptr, 1000.f, -500, 500, [] { return bodycal::ownArms().shoulderOffset.x; }}, // mm from the model's
-    {"sup", nullptr, 1000.f, -500, 500, [] { return bodycal::ownArms().shoulderOffset.y; }},
-    {"sout", nullptr, 1000.f, -500, 500, [] { return bodycal::ownArms().shoulderOffset.z; }},
-    {"srise", nullptr, 10.f, -1800, 1800, [] { return bodycal::ownArms().rise; }}, // tenths of a degree
-    {"sswing", nullptr, 10.f, -1800, 1800, [] { return bodycal::ownArms().swing; }},
-    // His painted nails' colour (B6).
-    {"nhue", &vr_nail_hue, 1.f, 0, 360},
-    {"nsat", &vr_nail_saturation, 255.f, 0, 255},
-    {"nlight", &vr_nail_lightness, 255.f, 0, 255},
-    {"ngloss", &vr_nail_gloss, 255.f, 0, 255},
-    // Seated play (his body posed as his own seated: no leg fit), a flat-screen player's body height, his pauldrons (B6b).
-    {"sitting", nullptr, 1.f, 0, 1, [] { return seated::active() ? 1.f : 0.f; }},
-    {"flatheight", &vr_flat_body_height, 1000.f, 1000, 2200}, // mm
-    {"pstyle", &vr_body_pauldron_style, 1.f, 0, 2},
-    {"psize", &vr_body_pauldron_size, 100.f, 25, 400}, // hundredths
-    {"pfollow", &vr_body_pauldron_follow, 255.f, 0, 255},
-    {"pfwd", &vr_body_pauldron_forward, 1000.f, -500, 500}, // thousandths
-    {"pout", &vr_body_pauldron_out, 1000.f, -500, 500},
-    {"pup", &vr_body_pauldron_up, 1000.f, -500, 500},
-    // (holstersync; his words 2026-11-23: "Other players' holster placement should be synced in multiplayer, they should
-    // not all share the host's preferences") His holsters where his own placement puts them on his standing body
-    // (body::standingHolsters: his offsets, Hotspots trims, body, build, height and seated layout all in it), filled by
-    // fillOwnHolsters: "hk" 1 known (0: none yet, his copy wears the defaults), each holster's place in the frame of the
-    // part that carries it (mm of the body), then the four on the body's plates (out, up: thousandths; clearance mm).
-    {"hk", nullptr, 1.f, 0, 1},
-#define QVR_CAL_AT(h)                                                                         \
-    {"at" #h "x", nullptr, 1000.f, -2000, 2000}, {"at" #h "y", nullptr, 1000.f, -2000, 2000}, \
-        {"at" #h "z", nullptr, 1000.f, -2000, 2000}
-#define QVR_CAL_PLATE(h)                                                                          \
-    {"po" #h "x", nullptr, 1000.f, -1000, 1000}, {"po" #h "y", nullptr, 1000.f, -1000, 1000},     \
-        {"po" #h "z", nullptr, 1000.f, -1000, 1000}, {"pu" #h "x", nullptr, 1000.f, -1000, 1000}, \
-        {"pu" #h "y", nullptr, 1000.f, -1000, 1000}, {"pu" #h "z", nullptr, 1000.f, -1000, 1000}, \
-        {"pc" #h, nullptr, 1000.f, -1000, 1000}
-    QVR_CAL_AT(0),
-    QVR_CAL_AT(1),
-    QVR_CAL_AT(2),
-    QVR_CAL_AT(3),
-    QVR_CAL_AT(4),
-    QVR_CAL_AT(5),
-    QVR_CAL_PLATE(2),
-    QVR_CAL_PLATE(3),
-    QVR_CAL_PLATE(4),
-    QVR_CAL_PLATE(5),
-#undef QVR_CAL_AT
-#undef QVR_CAL_PLATE
-    // (mpsync, his item 11: a voice change was only this client's, and played every player's pain with it) His voice.
-    {"voice", &vr_voice, 1.f, 0, 1},
-    {"sway", &vr_body_motion_vr, 100.f, 0, 100}, // hundredths (vrbody)
-    {"hsway", &vr_body_holster_sway, 100.f, 0, 100},
-};
-
 
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
@@ -2124,14 +2023,9 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     }
 }
 
-[[nodiscard]] int calClamp(int field, int v)
-{
-    return za::clamp(v, calFields[field].lo, calFields[field].hi);
-}
-
 [[nodiscard]] int calValue(int field, float value)
 {
-    return calClamp(field, static_cast<int>(za::lround(value * calFields[field].scale)));
+    return clampValue(field, static_cast<int>(za::lround(value * calFields[field].scale)));
 }
 
 // Your holsters into `c` (holstersync): where your own placement puts them on your standing body (none: "hk" 0).
@@ -2160,15 +2054,24 @@ void fillOwnHolsters(Calibration& c)
     }
 }
 
-[[nodiscard]] Calibration ownCalibration()
+[[nodiscard]] Calibration ownCalibration(bool full = true)
 {
+    const auto  arms     = bodycal::ownArms();
+    const float values[] = {
+#define QVR_CAL(name, scale, lo, hi, input) static_cast<float>(input)
+#include "vr_avatar_fields.inc"
+#undef QVR_CAL
+    };
+    static_assert(countof(values) == numCalFields);
     Calibration c;
-    for (int i = 0; i < numCalFields; i++)
+    for (int i = 0; i < calHolsterKnown; ++i)
+        c.v[i] = calValue(i, values[i]);
+    if (full)
     {
-        const float value = calFields[i].var ? calFields[i].var->value : calFields[i].get ? calFields[i].get() : 0.f;
-        c.v[i]            = calValue(i, value);
+        fillOwnHolsters(c);
+        for (int i = calHolsterEnd; i < numCalFields; ++i)
+            c.v[i] = calValue(i, values[i]);
     }
-    fillOwnHolsters(c);
     return c;
 }
 
@@ -2309,17 +2212,6 @@ void holsterCheck_f()
     Con_Printf("\n");
 }
 
-void printCal(const char* what, int ent, const Calibration& c)
-{
-    Con_Printf("%s: ent=%d", what, ent);
-    for (int i = 0; i < numCalFields; i++)
-    {
-        Con_Printf(" %s=%d", calFields[i].name, c.v[i]);
-    }
-    Con_Printf("\n");
-}
-
-
 // vr_mp_avatars' calibrations: the other players' as this client has them ("mp_avatar_cal:"), its own now
 // ("mp_avatar_cal_own:") and, hosting, the server's per client ("mp_avatar_cal_sv:").
 void printCalibrations()
@@ -2330,52 +2222,21 @@ void printCalibrations()
         {
             if (copies().cal.has[e])
             {
-                printCal("mp_avatar_cal", e, copies().cal.of[e]);
+                calibration::print("mp_avatar_cal", e, copies().cal.of[e]);
             }
         }
-        printCal("mp_avatar_cal_own", cl.viewentity, ownCalibration());
+        calibration::print("mp_avatar_cal_own", cl.viewentity, ownCalibration());
     }
     calibration::printSlots();
 }
 
 } // namespace
 
-int calibration::clampValue(int field, int v)
+void calibration::publishLocal(int slot)
 {
-    return calClamp(field, v);
+    // Solo simulation uses only body dimensions. Local holsters are already in the pose.
+    accept(slot, ownCalibration(!svstatus::local().singlePlayer()), flatplay::active(), vr_net_avatarcal_interval.value);
 }
-Calibration calibration::localSettings()
-{
-    return ownCalibration();
-}
-bool calibration::localSeated()
-{
-    return seated::active();
-}
-bool calibration::localFlat()
-{
-    return flatplay::active();
-}
-int calibration::defaultBuild()
-{
-    return view::BodyDraw{}.build;
-}
-void calibration::print(const char* label, int e, const Calibration& c)
-{
-    printCal(label, e, c);
-}
-bool Calibration::operator==(const Calibration& o) const
-{
-    for (int i = 0; i < numCalFields; i++)
-    {
-        if (v[i] != o.v[i])
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 const Calibration* calibrationOf(int ent)
 {
     return ent > 0 && ent <= MAX_SCOREBOARD && copies().cal.has[ent] ? &copies().cal.of[ent] : nullptr;
@@ -2395,100 +2256,24 @@ int voiceOf(int ent)
 }
 
 
-namespace
+const ragdoll::Rig* clientDollRig(const SeatCtx& ctx, const ragdoll::Rig* rig, const entity_t& body, float scale)
 {
-
-// Calibration `c`'s (null: none came, a bot's: the default body's) arms and shoulders on the doll rig `rig` (its rest
-// units at size `scale` are world units): his upper arm's and forearm's drawn lengths over the rig's (setupBody's
-// Subject, avatar::armBoneLength: measured, else the model's times his arm length, his tweaks on top), his shoulders'
-// offset (metres of the model at his scale, as solveArm's clavicle: back, up, out) in its rest units.
-[[nodiscard]] ragdoll::Proportions dollProportions(const Calibration* c, const ragdoll::Rig& rig, float scale)
-{
-    ragdoll::Proportions p;
-    int                  upper = -1, fore = -1;
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        upper = ZA_STRCMP(rig.bones[b].name, "upperarm_l") == 0 ? b : upper;
-        fore  = ZA_STRCMP(rig.bones[b].name, "forearm_l") == 0 ? b : fore;
-    }
-    if (upper < 0 || fore < 0 || scale <= 0.f)
-    {
-        return p;
-    }
-    const float worldScale = c ? static_cast<float>(c->v[calScale]) / 1000.f : units::defaultWorldScale();
-    const float cm         = units::perMetre * worldScale * 0.01f;
-    const float armLength  = c ? static_cast<float>(c->v[calArm]) / 1000.f : 1.f;
-    const int   bones[2]   = {upper, fore};
-    float       ratio[2];
-    for (int k = 0; k < 2; k++)
-    {
-        const ragdoll::Bone& bone     = rig.bones[bones[k]];
-        const float          modelLen = glm::distance(bone.pivot, bone.end) * scale;
-        const float          measured = c ? static_cast<float>(c->v[calUpper + k]) / 10.f : 0.f;
-        const float          tweak    = c ? static_cast<float>(c->v[calTweakUpper + k]) / 10.f : 0.f;
-        ratio[k] = modelLen > 1e-3f ? avatar::armBoneLength(modelLen, armLength, measured, tweak, cm) / modelLen : 1.f;
-    }
-    p.upper            = ratio[0];
-    p.fore             = ratio[1];
-    const glm::vec3 so = c ? glm::vec3{static_cast<float>(c->v[calShoulders]),
-                                       static_cast<float>(c->v[calShoulders + 1]),
-                                       static_cast<float>(c->v[calShoulders + 2])} /
-                                 1000.f
-                           : bodycal::defaultArms().shoulderOffset;
-    p.shoulder         = glm::vec3{-so.x, so.y, so.z} * units::perMetre; // (back -> forward)
-    return p;
+    const int p = isDollRig(rig) ? playercolour::ownerEntity(ctx.client(), body) : 0;
+    return p > 0 ? calibration::fitRig(rig, calOf(p), scale, 0) : rig;
 }
 
-[[nodiscard]] bool isDollRig(const ragdoll::Rig* rig)
+void sendCalibration(const SeatCtx& ctx)
 {
-    return rig && rig->model && ZA_STRNCMP(rig->model->name, "progs/vrdoll", 12) == 0;
-}
-
-} // namespace
-
-const ragdoll::Rig* calibration::fitRig(const ragdoll::Rig* rig, const Calibration* c, float scale, int owner)
-{
-    if (!isDollRig(rig))
-        return rig;
-    const auto          p   = dollProportions(c, *rig, scale);
-    const ragdoll::Rig* out = ragdoll::proportioned(rig, p);
-    Con_DPrintf("dollrig: owner %d, %s, scale %.3f: upper arm x%.3f, forearm x%.3f, shoulders %.2f %.2f %.2f%s\n",
-                owner,
-                rig->model->name,
-                scale,
-                p.upper,
-                p.fore,
-                p.shoulder.x,
-                p.shoulder.y,
-                p.shoulder.z,
-                out == rig ? " (the model's own)" : "");
-    return out;
-}
-
-
-const ragdoll::Rig* clientDollRig(const ragdoll::Rig* rig, const entity_t* e, float scale)
-{
-    if (!isDollRig(rig) || !e)
-    {
-        return rig;
-    }
-    int p = 0;
-    for (int k = 0; k < cl.maxclients && k < MAX_SCOREBOARD && !p; k++)
-    {
-        p = e->colormap == cl.scores[k].translations ? k + 1 : 0;
-    }
-    return p > 0 ? ragdoll::proportioned(rig, dollProportions(calOf(p), *rig, scale)) : rig;
-}
-
-void sendCalibration()
-{
-    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || cl.maxclients <= 1)
+    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || ctx.client().maxclients <= 1 ||
+        seat::serverSlot(ctx.index()) >= 0)
     {
         return;
     }
-    const Calibration c    = ownCalibration();
-    Copies&           mine = copies(); // (the seat's own: each seat's client sends its player's)
-    if (mine.sent && (c == mine.lastSent || realtime < mine.nextSend))
+    Copies& mine = copies(); // (the seat's own: each seat's client sends its player's)
+    if (mine.sent && realtime < mine.nextSend)
+        return;
+    const Calibration c = ownCalibration();
+    if (mine.sent && c == mine.lastSent)
     {
         return;
     }
@@ -2518,7 +2303,7 @@ void parseCalibration()
     {
         for (int i = 0; i < numCalFields; i++)
         {
-            c.v[i] = calClamp(i, MSG_ReadShort()); // (mpfix C4: the server's rule, here too: a 0 scale divided)
+            c.v[i] = clampValue(i, MSG_ReadShort()); // (mpfix C4: the server's rule, here too: a 0 scale divided)
         }
     }
     const int ent = slot + 1;
@@ -3158,35 +2943,31 @@ void assignDollSlots(DollBody* bodies, int count)
     }
 }
 
-void addDolls()
+void addDolls(const SeatCtx& ctx)
 {
     if (vr_mp_body.value == 0.f)
     {
         return;
     }
-    DollBody        bodies[mostDollBodies];
-    int             count = 0;
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const int       listed = cl_numvisedicts; // (the copies' own entities are added after them)
+    DollBody         bodies[mostDollBodies];
+    int              count  = 0;
+    const glm::vec3& eye    = ctx.eye();
+    const int        listed = ctx.visibleCount(); // (the copies' own entities are added after them)
     for (int i = 0; i < listed && count < mostDollBodies; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if (e < cl_entities || e >= cl_entities + cl.num_entities || !e->model)
+        if (e < ctx.entities() || e >= ctx.entities() + ctx.client().num_entities || !e->model)
         {
             continue;
         }
-        const int       num    = static_cast<int>(e - cl_entities);
+        const int       num    = static_cast<int>(e - ctx.entities());
         const qmodel_t* source = ragdoll::sourceModel(e); // (a ragdoll drawn with its skinned copy: its .mdl)
         qmodel_t*       model  = const_cast<qmodel_t*>(source ? source : e->model);
         if (ZA_STRCMP(model->name, "progs/player.mdl") != 0 && ZA_STRNCMP(model->name, "progs/vrdoll", 12) != 0)
         {
             continue; // (id's ranger, or his avatar's own ragdoll: avatardoll's progs/vrdoll*.mdl)
         }
-        int p = 0;
-        for (int k = 0; k < cl.maxclients && k < MAX_SCOREBOARD && !p; k++)
-        {
-            p = e->colormap == cl.scores[k].translations ? k + 1 : 0;
-        }
+        const int p = playercolour::ownerEntity(ctx.client(), *e);
         if (p <= 0 || p == num)
         {
             continue; // (not a player's colours, or his own entity)
@@ -3223,7 +3004,7 @@ void addDolls()
         // His copy's avatar: the hands (from the doll's pelvis, as an avatar's from his entity), the chest's yaw.
         const Avatar& known    = copies().avatars[p];
         a.valid                = true;
-        a.flat                 = known.valid ? known.flat : p == cl.viewentity && flatplay::active();
+        a.flat                 = known.valid ? known.flat : p == ctx.viewEntity() && flatplay::active();
         a.body.valid           = true;
         const glm::vec3 fwd    = glm::mat3_cast(pose.chestRot) * glm::vec3{1.f, 0.f, 0.f};
         a.body.yaw             = glm::degrees(za::atan2(fwd.y, fwd.x));
@@ -3239,7 +3020,7 @@ void addDolls()
             d.morph.resync = true;
         }
         d.doll = num; // (before setup: setupBody reads the body's own plates)
-        setup(slot, p, a, origin, &pose);
+        setup(ctx, slot, p, a, origin, &pose);
         // Keep both wrists through setupBody for the arm solver. Only then drop detached hands and arm gear.
         for (int side = 0; side < 2; side++)
         {
@@ -3256,44 +3037,45 @@ void addDolls()
     }
 }
 
-void addEntities()
+void addEntities(const SeatCtx& ctx)
 {
     if (copies().drawn.addedFrame == host_framecount)
     {
         return; // (the screen drawn again in a frame: added once)
     }
     copies().drawn.addedFrame = host_framecount;
-    if (cls.state != ca_connected || cl.intermission || vr_mp_avatar_draw.value == 0.f)
+    if (cls.state != ca_connected || ctx.client().intermission || vr_mp_avatar_draw.value == 0.f)
     {
         return;
     }
     copies().cal.own = ownCalibration(); // (your dead body's: addDolls)
-    for (int e = 1; cl.maxclients > 1 && e <= MAX_SCOREBOARD && e < cl.num_entities; e++)
+    if (ctx.client().maxclients > 1)
     {
-        const Avatar& a = copies().avatars[e];
-        // (his entity in the last message: in sight, alive or not; a stale avatar is not drawn)
-        if (!a.valid || e == cl.viewentity || realtime - a.received > staleAfter || !cl_entities[e].model ||
-            cl_entities[e].msgtime != cl.mtime[0])
+        forEachVisiblePlayer(ctx,
+                             [&](const PlayerSample& player)
         {
-            continue;
-        }
-        Drawn& d = copies().drawn.of[e];
-        if (d.frame < 0 || host_framecount - d.frame > freshAfterFrames)
-        {
-            d.morph.resync = true; // (his copy first drawn, or again: his plates as they are, no morph)
-        }
-        glm::vec3 origin, angles;
-        render::drawnPlace(cl_entities[e], origin, angles);
-        const bool drawnBefore = d.frame >= 0 && host_framecount - d.frame <= 1;
-        d.doll                 = 0;
-        setup(e, e, smoothedOf(e, drawnBefore), origin);
-        // (the server's time it shows: blendedOf's -- the interpolation's, the lerp's, or the last message as it came)
-        d.posedAt = vr_mp_avatar_lerp.value == 0.f
-                        ? a.msgTime
-                        : za::min(netsnap::interpActive() ? netsnap::interpTime() : cl.time, a.msgTime);
-        addDrawn(e, &cl_entities[e]); // (in his player model's place: it would stand round the body)
+            if (!player.avatar || !player.entity.model || realtime - player.avatar->received > staleAfter)
+                return;
+            const int     e = player.entNum;
+            const Avatar& a = *player.avatar;
+            Drawn&        d = copies().drawn.of[e];
+            if (d.frame < 0 || host_framecount - d.frame > freshAfterFrames)
+            {
+                d.morph.resync = true; // (his copy first drawn, or again: his plates as they are, no morph)
+            }
+            glm::vec3 origin, angles;
+            render::drawnPlace(player.entity, origin, angles);
+            const bool drawnBefore = d.frame >= 0 && host_framecount - d.frame <= 1;
+            d.doll                 = 0;
+            setup(ctx, e, e, smoothedOf(e, drawnBefore), origin);
+            // (the server's time it shows: blendedOf's -- the interpolation's, the lerp's, or the last message as it came)
+            d.posedAt = vr_mp_avatar_lerp.value == 0.f
+                            ? a.msgTime
+                            : za::min(netsnap::interpActive() ? netsnap::interpTime() : ctx.client().time, a.msgTime);
+            addDrawn(e, &player.entity);
+        });
     }
-    addDolls();
+    addDolls(ctx);
     // Their skin masks (a skin tone, gloves, nails: their own look, view::lookOf) found now, outside the draw loops.
     entity_t* shown[avatar::otherKeys * 3];
     int       count = 0;
@@ -3595,7 +3377,7 @@ bool ownCalibrationIs(const Calibration& c)
 
 extern "C" void VR_AddMpAvatars(void)
 {
-    qvr::mpavatar::addEntities();
+    qvr::mpavatar::addEntities(qvr::seat::currentCtx());
     qvr::caldemo::addEntities();       // (the calibration's demonstration figure: vr_caldemo.cpp)
     qvr::humlook::studioAddEntities(); // (the Texture Studio's lineup of player bodies: vr_humstudio.cpp)
 }

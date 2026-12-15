@@ -265,7 +265,7 @@ int grabSpot(edict_t* player, int hand, const edict_t* weapon)
 int reverseGrip(edict_t* player, int hand, const edict_t* weapon, float& cosine)
 {
     cosine         = 1.f;
-    const int slot = player ? playerSlot(player) : clientprefs::ownSlot();
+    const int slot = player ? playerSlot(player) : -1;
     if (!weapon || (hand != 0 && hand != 1) || slot < 0 || slot >= MAX_SCOREBOARD)
     {
         return -1;
@@ -278,10 +278,6 @@ int reverseGrip(edict_t* player, int hand, const edict_t* weapon, float& cosine)
         // The hand's own turn and vr_revgrip as the view measuring it had them this frame (this game's own player).
         const Hand& h = poses.get(slot).hands[hand];
         return view::reverseGripChoiceAt(model, v.origin, v.angles, hand, h.gripRot, h.gripMayReverse, cosine);
-    }
-    if (!player)
-    {
-        return -1;
     }
     // His move's hand (the angles his client drew it at), his own vr_revgrip, his flat-screen play.
     const progs::HandFields& f       = progs::handFields(hand);

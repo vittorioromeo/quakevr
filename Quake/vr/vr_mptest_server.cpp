@@ -38,6 +38,7 @@
 #include "vr_playercolour.hpp"
 #include "vr_playerscheme.hpp"
 #include "vr_moveguard.hpp"
+#include "vr_predict_internal.hpp"
 #include "vr_server.hpp"
 #include "Zancle/Base/Memchr.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -202,6 +203,7 @@ void dedicatedMark()
 extern "C" void VR_MpTestInit(void)
 {
     qvr::mptest::initInbox();
+    qvr::predict::initMoveTrace();
     Cmd_AddCommand("vr_mp_after", after_f);
     if (isDedicated)
     {

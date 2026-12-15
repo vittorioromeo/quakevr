@@ -27,7 +27,8 @@
 
 #include "vr_api_host.h"
 #include "vr_body.hpp"
-#include "vr_clientprefs.hpp"
+#include "vr_mpavatar_cal.hpp"
+#include "vr_api_proto.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
@@ -267,6 +268,7 @@ void measureLocal(int own)
     }
 
     acceptLocal(own, pose);
+    mpavatar::calibration::publishLocal(own);
 }
 } // namespace
 void publishOwn()
@@ -287,7 +289,7 @@ void sendLocalOnJoin(int slot)
 }
 void send(const SeatCtx& ctx)
 {
-    if (clientprefs::ownSlot() >= 0)
+    if (seat::serverSlot(ctx.index()) >= 0)
     {
         return; // (hosting: publishOwn puts this game's own into its slot)
     }
@@ -374,3 +376,8 @@ void init()
     Cmd_AddCommand("vr_mp_drawn", mpDrawn_f);
 }
 } // namespace qvr::heldpose
+
+extern "C" void VR_PublishLocalPoses()
+{
+    qvr::heldpose::publishOwn();
+}

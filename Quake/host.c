@@ -1034,6 +1034,15 @@ void Host_GetConsoleCommands (void)
 // QVR END
 #include "vr/iw/host_autosavenow.c" // QVR: vr_autosave_now, the debug menu's autosave (moved out as it was)
 
+// QVR BEGIN: submit all local poses in this tick, before simulation reads any player.
+static void Host_BeginSimulation (void)
+{
+	if (Host_HasClient ())
+		VR_PublishLocalPoses ();
+	VR_ServerFrameBegin ();
+}
+// QVR END
+
 /*
 ==================
 Host_ServerFrame
@@ -1058,7 +1067,7 @@ void Host_ServerFrame (void)
 	SV_CheckForNewClients ();
 	VR_LockstepFrameBegin (); // QVR: the harness's lockstep: whether the world steps this frame (vr_mptest.cpp, B14b)
 
-	SVPROF (SVP_FRAMEBEGIN, VR_ServerFrameBegin ()); // QVR: this game's own player's view state into his slot (MP_PLAN B11a)
+	SVPROF (SVP_FRAMEBEGIN, Host_BeginSimulation ()); // QVR: include synchronous loopback input
 
 // read client messages
 	// QVR BEGIN: profile

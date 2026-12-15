@@ -5,6 +5,7 @@ namespace qvr::clientworld
 // Synchronous host lifecycle hooks. These do not own any server or client objects.
 struct Hooks
 {
+    void (*joined)(int localSeat, int slot);
     void (*finishLighting)();
     void (*finishWater)();
     void (*clearClients)();
@@ -19,5 +20,6 @@ struct Hooks
 };
 void        attach(const Hooks& hooks);
 void        attachLocalView();
+void        joined(int localSeat, int slot);
 const char* takeLoadNotice();
 } // namespace qvr::clientworld

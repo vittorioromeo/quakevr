@@ -448,8 +448,8 @@ void PF_weapondrawnpose()
     }
     if (what == 43)
     {
-        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how
-        // player `p`'s `hand` (QC's; without `p` this listen server's own) takes the loose weapon `w` now: '<1
+        // weapondrawnpose(w, hand, 43, p): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how
+        // player `p`'s `hand` (QC's) takes the loose weapon `w` now: '<1
         // reversed, 0 upright> <1 it may be held reversed, else 0> <the cosine of its blade's way and the thumb's
         // side's>' (view::reverseGripChoice; another player's by his move's hand and his own vr_revgrip:
         // heldpose::reverseGrip, B3f).

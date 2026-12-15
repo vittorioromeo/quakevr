@@ -8,6 +8,7 @@
 #include "vr_axestick.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
+#include "vr_arm_dimensions.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_bodyaction_view.hpp"
 #include "vr_caldemo.hpp"
@@ -2987,11 +2988,6 @@ void armBones(float& upper, float& fore)
 {
     upper = boneLength(UpperArmL, ForearmL);
     fore  = boneLength(ForearmL, HandL);
-}
-
-float armBoneLength(float modelLen, float armLength, float measuredCm, float tweakCm, float cm)
-{
-    return za::max(5.f * cm, (measuredCm > 0.f ? measuredCm * cm : modelLen * CLAMP(0.5f, armLength, 2.f)) + tweakCm * cm);
 }
 
 Frame uprightChest(const hands::State& s, float yaw, float eyeHeight)
