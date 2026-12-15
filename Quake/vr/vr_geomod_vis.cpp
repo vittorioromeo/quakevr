@@ -21,8 +21,8 @@
 #include "common.h"
 #include "mathlib.h"
 #include "sys.h"
-#include "progs.h"
-#include "server.h"
+#include "host.h"
+#include "console.h"
 #include "gl_model.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -474,35 +474,19 @@ extern "C" const byte* VR_GeomodViewVis(const byte* vis, const float* org, const
     return openView(in, out, glm::vec3{org[0], org[1], org[2]}) ? out : vis;
 }
 
-// SV_WriteEntitiesToClient: an entity the PVS `pvs` left out sent all the same. A world piece goes to the clients
-// wherever it stands: a piece behind a wall (its leaves the next room's) or wholly inside the compiled world's solid
-// (no leaf at all) was never sent -- the crater's back was missing and the far rooms showed through it (geomodB). The
-// model's name gives the brush (no search: this runs for every entity the PVS left out, each frame). An entity with no
-// leaf in an opening the view sees (a monster or item in a crater) goes too.
-extern "C" int VR_GeomodSendPastPVS(edict_t* ent, const byte* pvs)
+namespace qvr::geomod
 {
-    using namespace qvr;
-    if (geomod::boxCount() == 0 || !ent || !ent->v.model)
-    {
-        return 0;
-    }
-    const brushes::Brush* b = brushes::find(brushes::ofModel(PR_GetString(ent->v.model)));
-    if (b && geomod::isWorldPiece(b->group))
-    {
-        return 1;
-    }
-    if (ent->num_leafs != 0 || !pvs || !geomod::openingsFor(sv.worldmodel))
-    {
-        return 0;
-    }
-    const glm::vec3 lo{ent->v.absmin[0], ent->v.absmin[1], ent->v.absmin[2]};
-    const glm::vec3 hi{ent->v.absmax[0], ent->v.absmax[1], ent->v.absmax[2]};
+bool visibleInOpening(const qmodel_t* world, const byte* pvs, const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (!openingsFor(world))
+        return false;
     for (const geomod::Opening& op : geomod::carveVis.openings)
     {
         if (geomod::inOpening(op, lo, hi, 1.f) && geomod::seesOpening(op, pvs))
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+} // namespace qvr::geomod

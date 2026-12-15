@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -13,7 +14,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Algorithm/Erase.hpp"
@@ -360,7 +360,7 @@ void updateShapeGeneration()
 {
     const ShapeInputs now{weapons::settingsGeneration(),
                           props::settingsGeneration(),
-                          (cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR)),
+                          mapresources::vrModels(),
                           {vr_world_scale.value,
                            vr_gunmodelscale.value,
                            vr_gunmodely.value,

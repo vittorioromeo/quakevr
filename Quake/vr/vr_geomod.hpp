@@ -30,6 +30,10 @@ struct edict_s;   // (progs.h)
 
 namespace qvr::geomod
 {
+[[nodiscard]] bool visibleInOpening(const struct qmodel_s* world,
+                                    const unsigned char*   pvs,
+                                    const glm::vec3&       lo,
+                                    const glm::vec3&       hi);
 
 // The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, bedrock (the void: left whole by
 // every carve, drawn darker), and the reinforced core (geomodprotect, "Protected progression" below: left whole, lit as

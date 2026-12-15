@@ -1544,8 +1544,7 @@ Quake/vr/vr_box3d_presstest.cpp|@SV_Move 1
 Quake/vr/vr_box3d_presstest.cpp|@sv 1
 Quake/vr/vr_box3d_presstest.cpp|press 1
 Quake/vr/vr_box3d_props.cpp|@SV_Move 2
-Quake/vr/vr_box3d_props.cpp|@cl 1
-Quake/vr/vr_box3d_props.cpp|@sv 6
+Quake/vr/vr_box3d_props.cpp|@sv 4
 Quake/vr/vr_box3d_props.cpp|poleLinesNow 1
 Quake/vr/vr_box3d_props.cpp|shapeInputs 1
 Quake/vr/vr_box3d_ragdoll.cpp|@cl 1
@@ -1582,14 +1581,12 @@ Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes.cpp|serverWorldReset 1
 Quake/vr/vr_brushes.cpp|textureCache 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
-Quake/vr/vr_brushes_model.cpp|@cl 3
-Quake/vr/vr_brushes_model.cpp|@sv 6
 Quake/vr/vr_brushes_model.cpp|emptyBuilt 1
 Quake/vr/vr_brushes_model.cpp|emptyClipnode 1
 Quake/vr/vr_brushes_model.cpp|emptyPlane 1
 Quake/vr/vr_brushes_text.cpp|@sv 6
-Quake/vr/vr_brushlight.cpp|@cl 3
-Quake/vr/vr_brushlight.cpp|@sv 7
+Quake/vr/vr_brushlight.cpp|@cl 2
+Quake/vr/vr_brushlight.cpp|@sv 5
 Quake/vr/vr_brushlight.cpp|bakes 1
 Quake/vr/vr_brushlight.cpp|mapLights 1
 Quake/vr/vr_bttrails.cpp|@cl 7
@@ -2522,7 +2519,7 @@ Quake/vr/vr_geomod_test.cpp|@SV_Move 1
 Quake/vr/vr_geomod_test.cpp|@cl 7
 Quake/vr/vr_geomod_test.cpp|@cl_entities 4
 Quake/vr/vr_geomod_test.cpp|@sv 19
-Quake/vr/vr_geomod_vis.cpp|@sv 1
+Quake/vr/vr_geomod_vis_server.cpp|@sv 1
 Quake/vr/vr_geomod_water.cpp|@cl_numvisedicts 2
 Quake/vr/vr_geomod_water.cpp|@cl_visedicts 1
 Quake/vr/vr_geomod_water.cpp|@sv 7
@@ -2531,8 +2528,6 @@ Quake/vr/vr_geomoddoors.cpp|@cl_entities 2
 Quake/vr/vr_geomoddoors.cpp|@localPlayer 2
 Quake/vr/vr_geomoddoors.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_geomoddoors.cpp|@sv 23
-Quake/vr/vr_geomoddoors_frac.cpp|@cl 3
-Quake/vr/vr_geomoddoors_frac.cpp|@sv 3
 Quake/vr/vr_geomoddoors_test.cpp|@SV_Move 3
 Quake/vr/vr_geomoddoors_test.cpp|@localPlayer 4
 Quake/vr/vr_geomoddoors_test.cpp|@sv 5
@@ -2860,8 +2855,7 @@ Quake/vr/vr_hotsources.cpp|@cl_numvisedicts 1
 Quake/vr/vr_hotsources.cpp|@cl_visedicts 1
 Quake/vr/vr_hotsources.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 1
 Quake/vr/vr_hull.cpp|@SV_Move 5
-Quake/vr/vr_hull.cpp|@cl 2
-Quake/vr/vr_hull.cpp|@sv 107
+Quake/vr/vr_hull.cpp|@sv 105
 Quake/vr/vr_hull.cpp|background 1
 Quake/vr/vr_hull.cpp|buildGate 1
 Quake/vr/vr_hull.cpp|classCache 1
@@ -3159,6 +3153,7 @@ Quake/vr/vr_main.cpp|statusSample 1
 Quake/vr/vr_main.cpp|unpacedSwap 1
 Quake/vr/vr_main.cpp|windowFocusCache 1
 Quake/vr/vr_main.cpp|worldGen 1
+Quake/vr/vr_map_resources_server.cpp|@sv 6
 Quake/vr/vr_mapcheck.cpp|@cl 2
 Quake/vr/vr_mapcheck.cpp|@sv 9
 Quake/vr/vr_mapindex.cpp|acceptHeader 1
@@ -3913,8 +3908,6 @@ Quake/vr/vr_progs.cpp|sv_bindings 1
 Quake/vr/vr_progs.hpp|@cl 4
 Quake/vr/vr_progs.hpp|@localPlayer 5
 Quake/vr/vr_progs.hpp|@sv 14
-Quake/vr/vr_props.cpp|@cl 1
-Quake/vr/vr_props.cpp|@sv 2
 Quake/vr/vr_props.cpp|generation 1
 Quake/vr/vr_props.cpp|keyDefaultValues 1
 Quake/vr/vr_props.cpp|modelSlotCache 1
@@ -4072,8 +4065,7 @@ Quake/vr/vr_rig2_reach.cpp|@sv 32
 Quake/vr/vr_rigdata.cpp|regState 1
 Quake/vr/vr_rigdata.cpp|registry 1
 Quake/vr/vr_rigid.cpp|@SV_Move 1
-Quake/vr/vr_rigid.cpp|@cl 1
-Quake/vr/vr_rigid.cpp|@sv 7
+Quake/vr/vr_rigid.cpp|@sv 5
 Quake/vr/vr_rigid.cpp|carried 1
 Quake/vr/vr_rigid.cpp|freePlaces 1
 Quake/vr/vr_rigid.cpp|placeCommandRegistered 1
@@ -4902,8 +4894,7 @@ Quake/vr/vr_weaponfx.cpp|seed 1
 Quake/vr/vr_weaponfx.cpp|tracers 1
 Quake/vr/vr_weaponfx.cpp|weaponfxClientStateReset 1
 Quake/vr/vr_weaponfx.cpp|weaponfxScratch 1
-Quake/vr/vr_weapons.cpp|@cl 4
-Quake/vr/vr_weapons.cpp|@sv 4
+Quake/vr/vr_weapons_client.cpp|@currentCtx 1
 Quake/vr/vr_weaponstudio.cpp|@r_refdef 17
 Quake/vr/vr_weaponstudio.cpp|@seat::current 1
 Quake/vr/vr_weaponstudio.cpp|@sv 3
@@ -4936,10 +4927,7 @@ Quake/vr/vr_window.cpp|filter 1
 Quake/vr/vr_window.cpp|widest 1
 Quake/vr/vr_worldarrays.cpp|@cl 1
 Quake/vr/vr_worldarrays.cpp|st 1
-Quake/vr/vr_worldcells.cpp|@cl 1
-Quake/vr/vr_worldcells.cpp|@sv 3
-Quake/vr/vr_worldrelight.cpp|@cl 3
-Quake/vr/vr_worldrelight.cpp|@sv 2
+Quake/vr/vr_worldrelight.cpp|@cl 2
 Quake/vr/vr_worldrelight_test.cpp|@localPlayer 1
 Quake/vr/vr_worldrelight_test.cpp|@sv 1
 Quake/vr/vr_worldtext.cpp|@cl 12

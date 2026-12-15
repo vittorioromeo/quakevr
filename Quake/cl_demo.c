@@ -147,6 +147,7 @@ void CL_StopPlayback (void)
 	cls.demofilestart = 0;
 	cls.demofilename[0] = '\0';
 	cls.state = ca_disconnected;
+	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: the playback world is no longer connected
 
 	VEC_CLEAR (demo_rewind.frames);
 	VEC_CLEAR (demo_rewind.frame_events);

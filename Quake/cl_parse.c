@@ -392,6 +392,7 @@ static void CL_ParseServerInfoRun (void)
 		}
 	}
 	else cl.protocolflags = 0;
+	VR_ReplicaMap (CL_SeatIndex (), NULL, cl.protocolflags, 0); // QVR: protocol known before loading model shapes
 
 // parse maxclients
 	cl.maxclients = MSG_ReadByte ();
@@ -474,6 +475,7 @@ static void CL_ParseServerInfoRun (void)
 		VR_StepProgress ("model %d of %d: %s", i, nummodels - 1, model_precache[i]); // QVR
 		VR_LoadCount (i - 1, nummodels - 1); // QVR: the loading panel's (flatloadbar)
 		cl.model_precache[i] = Mod_ForName (model_precache[i], false);
+		if (i == 1) VR_ReplicaMap (CL_SeatIndex (), cl.model_precache[i], cl.protocolflags, 0); // QVR: inline models need the map
 		if (cl.model_precache[i] == NULL)
 		{
 			Host_Error ("Model %s not found", model_precache[i]);
@@ -496,6 +498,7 @@ static void CL_ParseServerInfoRun (void)
 
 // local state
 	cl_entities[0].model = cl.worldmodel = cl.model_precache[1];
+	VR_ReplicaMap (CL_SeatIndex (), cl.worldmodel, cl.protocolflags, 1); // QVR: world resources ready
 
 	// QVR BEGIN: startup timing; splitscreen: the shared renderer's map is seat 0's to set up
 	VR_StepBegin ("client: R_NewMap"); // QVR

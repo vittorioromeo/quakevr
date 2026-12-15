@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_rigid.cpp -- what the rigid bodies (entities whose QC sets .vr_rigid: thrown weapons, ammo and health
 // boxes, backpacks, armour, gibs, heads) need around Box3D (vr_box3d.cpp), which moves them:
 // - VR_RigidToss, SV_Physics_Toss's hook: items and rigid bodies are kept in the world (keepInWorld), the water
@@ -34,7 +35,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "vr_grip.hpp"
@@ -161,7 +161,7 @@ mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::Ga
         key{modelOf(ent),
             props::settingsGeneration(),
             weapons::settingsGeneration(),
-            bool((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))),
+            mapresources::vrModels(),
             {ent->v.mins[0],
              ent->v.mins[1],
              ent->v.mins[2],

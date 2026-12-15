@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_worldrelight.cpp -- the world's own light round a carve made again in the game (vr_worldrelight.hpp).
 
 #include "vr_worldrelight.hpp"
@@ -11,7 +12,6 @@
 #include "bspfile.h"
 #include "render.h"
 #include "client.h"
-#include "server.h"
 #include "gl_model.h"
 #include "host.h"
 #include "vr_api_render.h"
@@ -681,7 +681,7 @@ void frameBody()
         dropAll();
         state.world = w;
     }
-    if (!w || !w->lightdata || cls.state != ca_connected || (sv.active && sv.worldmodel != cl.worldmodel))
+    if (!w || !w->lightdata || cls.state != ca_connected || mapresources::world() != w)
     {
         (void)cells::take(carveCells, state.taken);
         return;

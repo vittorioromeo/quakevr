@@ -11898,3 +11898,9 @@ Server simulation, client replay and shared movement input now compile separatel
 Verlet collision requires an explicit trace callback. Rendered ropes, hoses and tethers use the client brush trace. Climbable ropes use the server trace. The Box3D overlay receives the view entity explicitly. The practice room panel and server now have separate owners. Its enemy and random selection counter reset together on a world change. Tool catalogue declarations no longer need the full UI for pose comparisons.
 
 Windows dev and release builds, Android native, 65 boundary probes, both practice room modes, split tank hoses, three rope plays and flat rope cuts passed. 217 mixed units remain.
+
+### Separate map resources from player views (2026-12-15)
+
+The primary connection publishes model flags, the early precache and the ready map. Server spawn uses its own flags. Disconnect, demo stop and world teardown clear the replica. Carved visibility is shared, with server-only entity selection. The held-model query now belongs to the client and voice notes inspect the selected server player.
+
+Windows dev and both release checks, Android native, 75 boundary probes, 254 seat-map checks, world cells, relighting, traces, signon and all ten selected multiplayer scenarios passed. The door suite passed 47/48. VR traversal failed twice then passed unchanged. The earlier binary also missed the Quoth pose pin by 3.66 units with both spawned enemies matching the reference exactly.

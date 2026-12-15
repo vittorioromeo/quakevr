@@ -21,7 +21,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
+#include "vr_map_resources.hpp"
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
@@ -1981,15 +1981,6 @@ int leafAt(const Brushes& b, const glm::dvec3& p, int& contents)
 }
 
 } // namespace
-
-qmodel_t* carvedWorldModel()
-{
-    if (sv.active)
-    {
-        return sv.worldmodel;
-    }
-    return cls.state == ca_connected && cl.worldmodel ? cl.worldmodel : nullptr;
-}
 
 int worldSolidCount()
 {
@@ -7291,8 +7282,8 @@ int playerBoxFits(qmodel_t* world, const glm::vec3& start, const glm::vec3& end)
 
 bool clientPlayerTrace(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace)
 {
-    if ((width <= 0.f && height <= 0.f) || progs::ownSource() != progs::OwnSource::Client || !world || !model ||
-        model->type != mod_brush || model->numnodes <= 0)
+    if ((width <= 0.f && height <= 0.f) || !mapresources::isReplica(world) || !model || model->type != mod_brush ||
+        model->numnodes <= 0)
     {
         return false; // (a server here keeps its own map's brushes: only a remote client's own player is predicted)
     }

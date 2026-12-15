@@ -71,6 +71,15 @@ def main():
     check("vr/vr_verlet.cpp", '#include "vr_trace_server.hpp"', "Server-only header")
     check("vr/vr_meleeroom.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_meleeroom_server.cpp", '#include "client.h"', "client.h is unavailable")
+    for unit in ("vr/vr_hull.cpp", "vr/vr_map_resources_server.cpp", "vr/vr_geomod_vis_server.cpp"):
+        check(unit, '#include "client.h"', "client.h is unavailable")
+    for unit in ("vr/vr_geomod_vis.cpp", "vr/vr_worldcells.cpp"):
+        check(unit, '#include "server.h"', "server.h is unavailable")
+        check(unit, '#include "client.h"', "client.h is unavailable")
+    held = '#include "vr_weapons.hpp"\nauto held = &qvr::weapons::heldModel;'
+    check("vr/vr_weapons_client.cpp", held)
+    check("vr/vr_weapons.cpp", held, "heldModel")
+    check("vr/vr_hull.cpp", held, "heldModel")
     for pose in ("roll", "situp", "lieback"):
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")

@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_brushlight.cpp -- the runtime brushes' light (vr_brushlight.hpp): the faces' lightmaps laid out in their brush's
 // rectangle, the flat light, and the bake from the map's lights (Quake's and ericw-tools' light formulas, traced).
 
@@ -16,7 +17,6 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "bspfile.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -32,7 +32,6 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
 #include "vr_jobs.hpp"   // (the bake on the pool)
@@ -120,7 +119,7 @@ za::Atomic<int> skyAsks[skyAskCounts]; // seat-shared: counts (skyAsked), the on
 
 [[nodiscard]] const qmodel_t* currentWorld()
 {
-    return sv.active ? sv.worldmodel : cl.worldmodel; // (a remote client: its own map, the carved world's replica)
+    return mapresources::world(); // (a remote client: its own map, the carved world's replica)
 }
 
 // The client's world (the lightmaps, the render BSP) the bake's jobs read (modellight2): taken as they are posted

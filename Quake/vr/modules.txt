@@ -314,3 +314,10 @@ server authoritative vr/vr_weight_diag
 shared stateless vr/vr_verlet
 client local vr/vr_meleeroom
 server authoritative vr/vr_meleeroom_server
+server authoritative vr/vr_box3d_props vr/vr_geomod_vis_server vr/vr_hull vr/vr_rigid
+shared replicated vr/vr_brushes_model vr/vr_geomoddoors_frac vr/vr_worldcells
+shared stateless vr/vr_props vr/vr_weapons
+client local vr/vr_brushlight vr/vr_worldrelight
+server authoritative vr/vr_map_resources_server
+client local vr/vr_weapons_client
+shared replicated vr/vr_geomod_vis

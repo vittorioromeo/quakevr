@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_geomoddoors_frac.cpp -- a door's pieces when it breaks (geomoddoors2): see vr_geomoddoors_frac.hpp.
 
 #include "q_types.h"
@@ -10,8 +11,6 @@
 #include "mathlib.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "client.h"
-#include "server.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -347,10 +346,7 @@ bool sitesFor(const Region& r, za::U32 s, int n, za::Vector<glm::dvec3>& sites)
 // The door model a recipe is of: its submodel *sub of the map loaded here.
 [[nodiscard]] const qmodel_t* doorModel(int sub)
 {
-    // (a client joining: its precache list read in order, the world first, cl.worldmodel set once all are loaded)
-    const qmodel_t* world = sv.active && sv.worldmodel ? sv.worldmodel
-                            : cl.worldmodel            ? cl.worldmodel
-                                                       : cl.model_precache[1];
+    const qmodel_t* world = mapresources::precache();
     if (!world || sub <= 0 || sub >= world->numsubmodels)
     {
         return nullptr;

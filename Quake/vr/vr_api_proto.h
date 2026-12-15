@@ -305,6 +305,8 @@ extern "C"
         void); // CL_ReadFromServer, after the temp entities: torches and flames flicker a small light onto the room (vr_torch_lights)
     void VR_FlameLights(void); // CL_ReadFromServer, after VR_TorchLights: the flamethrowers' streams light the room, a
                                // few smoothed lights from their flames (vr_flame_lights)
+    // Seat zero loads the shared scene. Secondary signons and disconnects cannot replace it.
+    void VR_ReplicaMap(int seat, struct qmodel_s* world, unsigned flags, int ready);
     void VR_OnClientClearState(void); // CL_ParseServerInfo, after CL_ClearState
     void VR_FlatPortalAngle(const float* before,
                             float* angles); // svc_setangle: a flat-screen walk through a teleporter: the view goes on as it was

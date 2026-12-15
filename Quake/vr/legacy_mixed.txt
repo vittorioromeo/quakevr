@@ -27,11 +27,8 @@ vr/vr_bloodstream
 vr/vr_box3d_diag
 vr/vr_box3d_diag_ragdoll
 vr/vr_box3d_gunbody
-vr/vr_box3d_props
 vr/vr_box3d_ragdoll
 vr/vr_brushes
-vr/vr_brushes_model
-vr/vr_brushlight
 vr/vr_builtins
 vr/vr_bullettime
 vr/vr_carry2h
@@ -91,10 +88,8 @@ vr/vr_gameplaypresets
 vr/vr_geomod
 vr/vr_geomod_net
 vr/vr_geomod_test
-vr/vr_geomod_vis
 vr/vr_geomod_water
 vr/vr_geomoddoors
-vr/vr_geomoddoors_frac
 vr/vr_geomodents_test
 vr/vr_geomodphys_test
 vr/vr_geomodtrace_test
@@ -111,7 +106,6 @@ vr/vr_held
 vr/vr_heldpose
 vr/vr_hitmodel
 vr/vr_hitmodel_diag
-vr/vr_hull
 vr/vr_humlook
 vr/vr_humstudio
 vr/vr_impacts
@@ -156,13 +150,11 @@ vr/vr_posepages
 vr/vr_prepare
 vr/vr_progs
 vr/vr_proneroll
-vr/vr_props
 vr/vr_pushfloat_test
 vr/vr_ragdoll
 vr/vr_ragtest
 vr/vr_ragtool
 vr/vr_relight
-vr/vr_rigid
 vr/vr_rigseq
 vr/vr_rigstudio
 vr/vr_rigstudio_qol
@@ -207,12 +199,9 @@ vr/vr_visor
 vr/vr_walljump
 vr/vr_walltorch
 vr/vr_waveeditor
-vr/vr_weapons
 vr/vr_weaponstudio
 vr/vr_weaponwheel
 vr/vr_weight
-vr/vr_worldcells
-vr/vr_worldrelight
 vr/vr_worldtext
 vr/vr_wounds
 vr/vr_wounds_diag

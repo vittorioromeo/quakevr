@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_brushes_model.cpp -- the brush model (vr_brushes.cpp): polygons from a brush's planes, and the Quake brush model
 // made from them (planes, hulls 0/1/2 as chains, edges, textures, surfaces, nodes) and set on a qmodel_t.
 
@@ -8,8 +9,6 @@
 #include <glm/geometric.hpp>
 #include "common.h"
 #include "bspfile.h"
-#include "server.h"
-#include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -199,7 +198,7 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
 // The usable texture named so in the world (null: none).
 [[nodiscard]] texture_t* worldTexture(const char* name)
 {
-    const qmodel_t* w = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    const qmodel_t* w = mapresources::brushWorld();
     if (!w || !w->textures)
     {
         return nullptr;
@@ -365,7 +364,7 @@ void buildHulls(BrushBuild& bb, Built& out)
     }
     za::Vector<glm::dvec4> pushed[3];
     pushed[0]             = faces;
-    const qmodel_t* world = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    const qmodel_t* world = mapresources::brushWorld();
     for (int h = 1; h <= 2; h++)
     {
         glm::dvec3 cmins{h == 1 ? -16.0 : -32.0, h == 1 ? -16.0 : -32.0, -24.0};
@@ -977,7 +976,7 @@ mplane_t    emptyPlane{{0.f, 0.f, 1.f}, 0.f, PLANE_Z, 0, {0, 0}};
 // The qmodel_t made to show `b` (null: empty). Its slot's fields (texofs, firstcmd, vbo_firstvert) are the upload's.
 void apply(qmodel_t* mod, Built* b, int sortId)
 {
-    const qmodel_t* world = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    const qmodel_t* world = mapresources::brushWorld();
     mod->needload         = false;
     mod->type             = mod_brush;
     mod->numframes        = 2;

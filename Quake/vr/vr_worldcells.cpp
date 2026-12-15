@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_worldcells.cpp -- see vr_worldcells.hpp.
 
 #include "q_types.h"
@@ -7,8 +8,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "server.h"
-#include "client.h"
 #include "gl_model.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -31,15 +30,6 @@ DynIndex    brushes;          // seat-shared: the runtime brushes (one registry)
 DynIndex    boxes;            // seat-shared: the carved boxes (the server's world)
 Subscriber* subscribers{};    // seat-shared: constant-initialised list head (the subscribers' constructors add to it)
 za::U32     changeSerial = 0; // seat-shared: every change counted
-
-[[nodiscard]] const void* currentWorld()
-{
-    if (sv.active && sv.worldmodel)
-    {
-        return sv.worldmodel;
-    }
-    return cl.worldmodel;
-}
 
 void markAll()
 {
@@ -125,7 +115,7 @@ za::U32 cellCount()
 
 void ensureGrid()
 {
-    const void* w = currentWorld();
+    const void* w = mapresources::world();
     if (theGrid.world != w)
     {
         makeGrid(w);

@@ -127,6 +127,7 @@ void CL_FreeState(void)
 	for (i = 0; i < MAX_CL_STATS; i++)
 		VR_HeapFree (cl.statss[i]); // QVR: was free (counted: vr_alloccount)
 	PR_ClearProgs (&cl.qcvm);
+	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: release the shared world before freeing its models
 	memset (&cl, 0, sizeof(cl));
 }
 
@@ -248,6 +249,7 @@ void CL_Disconnect (void)
 	cl.intermission = 0;
 	cl.sendprespawn = false;
 	CL_ClearSignons ();
+	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: the old map is no longer connected
 	VR_ServerRulesLeft (); // QVR: a remote server's rules no longer govern: the player's own back
 
 	V_ResetEffects ();

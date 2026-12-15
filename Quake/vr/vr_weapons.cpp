@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_weapons.cpp -- see vr_weapons.hpp.
 
 #include "cvar_type.h"
@@ -18,9 +19,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"
@@ -2382,17 +2381,6 @@ const char* keyName(Key key)
     return k >= 0 && k < numKeys ? keyNames[k] : "";
 }
 
-qmodel_t* heldModel(int hand)
-{
-    const int index = hand == 1 ? cl.stats[STAT_WEAPON] : cl.stats[protocol::STAT_QVR_WEAPONMODEL2];
-    return index > 0 && index < MAX_MODELS ? cl.model_precache[index] : nullptr;
-}
-
-int heldSlot(int hand)
-{
-    return slotForModel(heldModel(hand));
-}
-
 int fistSlot()
 {
     if (fistCache != -2)
@@ -2626,14 +2614,7 @@ void onChanged(cvar_t* var)
 
 ModelTransform modelTransform(const qmodel_t* model)
 {
-    // Quake VR's protocol: the client's, or the local server's. The server's physics shapes (vr_box3d.cpp's hulls,
-    // vr_rigid.cpp's boxes, vr_held.cpp's drawn surfaces) are made from these too, and a map's first frames run before
-    // the client has connected (cl.protocolflags then still the last map's, or none): its thrown weapons' hulls were
-    // made at the models' own size, three times the drawn guns', and kept. The map's spawn functions run earlier still,
-    // before sv.active, with the server's QC running (qcvm its): an AD or Quoth soldier made an armed humanoid there
-    // measured its gun at that size and kept it, its arms on a gun three times too long (quothpose, archive/ROUND26.md).
-    const bool serverQc = sv.active || (sv.state == ss_loading && qcvm == &sv.qcvm);
-    const bool quakevr  = (cl.protocolflags & PRFL_QUAKEVR) || (serverQc && (sv.protocolflags & PRFL_QUAKEVR));
+    const bool quakevr = mapresources::vrModels();
     if (!model || model->type != mod_alias || !quakevr)
     {
         return ModelTransform{};

@@ -1,3 +1,4 @@
+#include "vr_map_resources.hpp"
 // vr_props.cpp -- see vr_props.hpp.
 
 #include "cvar_type.h"
@@ -8,9 +9,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "host.h"
 #include "vr_box3d.hpp"
@@ -615,8 +614,7 @@ float size(int slot)
 
 float drawnSize(const qmodel_t* model)
 {
-    if (!model || (model->type != mod_alias && model->type != mod_brush) ||
-        !((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))))
+    if (!model || (model->type != mod_alias && model->type != mod_brush) || !mapresources::vrModels())
     {
         return 1.f;
     }

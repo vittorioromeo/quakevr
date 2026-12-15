@@ -62,9 +62,12 @@ bool                           setStandIn(cvar_t* var, const char* value);
 // or dropped weapon: the force grab pulls it by the handle).
 [[nodiscard]] bool heldAtOrigin(const qmodel_t* model);
 
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 // The weapon model a hand holds (0 off hand, 1 main hand), from the VR stats, and its slot.
 [[nodiscard]] qmodel_t* heldModel(int hand);
 [[nodiscard]] int       heldSlot(int hand);
+
+#endif
 
 [[nodiscard]] float value(int slot, Key key);
 

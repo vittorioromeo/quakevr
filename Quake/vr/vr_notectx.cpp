@@ -206,23 +206,24 @@ double     lastTestAt = -1.0;
 // A hand's lines: "main hand: ...", "main held: ...", ...
 void describeHand(za::String& out, edict_t* player, int hand)
 {
-    const auto&     f     = progs::fields();
-    const bool      main  = hand == HAND_MAIN;
-    const char*     h     = main ? "main" : "off";
-    const int       wid   = static_cast<int>(main ? player->v.weapon : progs::fieldFloatOr(player, f.weapon2, 0.f));
-    const int       flags = static_cast<int>(progs::fieldFloatOr(player, main ? f.weaponflags : f.weaponflags2, 0.f));
-    const float     clipSize = progs::fieldFloatOr(player, main ? f.weaponclipsize : f.weaponclipsize2, 0.f);
-    const float     ammo     = main ? player->v.currentammo : progs::fieldFloatOr(player, f.currentammo2, 0.f);
-    const float     counter  = progs::fieldFloatOr(player, main ? f.ammocounter : f.ammocounter2, 0.f);
-    const int       instOfs  = main ? f.weaponinst : f.weaponinst2;
-    edict_t*        inst     = instOfs >= 0 ? entityOf(progs::fieldInt(player, instOfs)) : nullptr;
-    const qmodel_t* model    = weapons::heldModel(hand);
+    const auto& f        = progs::fields();
+    const bool  main     = hand == HAND_MAIN;
+    const char* h        = main ? "main" : "off";
+    const int   wid      = static_cast<int>(main ? player->v.weapon : progs::fieldFloatOr(player, f.weapon2, 0.f));
+    const int   flags    = static_cast<int>(progs::fieldFloatOr(player, main ? f.weaponflags : f.weaponflags2, 0.f));
+    const float clipSize = progs::fieldFloatOr(player, main ? f.weaponclipsize : f.weaponclipsize2, 0.f);
+    const float ammo     = main ? player->v.currentammo : progs::fieldFloatOr(player, f.currentammo2, 0.f);
+    const float counter  = progs::fieldFloatOr(player, main ? f.ammocounter : f.ammocounter2, 0.f);
+    const int   instOfs  = main ? f.weaponinst : f.weaponinst2;
+    edict_t*    inst     = instOfs >= 0 ? entityOf(progs::fieldInt(player, instOfs)) : nullptr;
+    const char* model    = main ? PR_GetString(player->v.weaponmodel)
+                                : (f.weaponmodel2 >= 0 ? PR_GetString(progs::fieldInt(player, f.weaponmodel2)) : "");
     out += va("%s hand: weapon %d %s, model %s, offsets slot %d, flags %d",
               h,
               wid,
               weaponName(wid),
-              model ? model->name : "-",
-              weapons::heldSlot(hand),
+              model && *model ? model : "-",
+              model && *model ? weapons::slotForName(model) : -1,
               flags);
     if (inst)
     {
