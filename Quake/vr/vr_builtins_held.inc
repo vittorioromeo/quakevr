@@ -635,10 +635,8 @@ void PF_weapondrawnpose()
         // weapondrawnpose(player, hand, 40): this listen server's own `hand` (QC's) as drawn against the models
         // (vr_modelcollide.cpp) as '<the live monster it went into (Through; 0 none)> <how far it is drawn from where
         // it is tracked (units)> 0'. QC vr_wornpack_test 4.
-        const bool local = sv.active && cls.state == ca_connected && hand >= 0 && hand <= 1;
-        progs::returnVec({local ? static_cast<float>(modelcollide::throughBody(hand)) : 0.f,
-                          local ? glm::length(modelcollide::drawnOffset(hand)) : 0.f,
-                          0.f});
+        const auto contact = modelcollide::contactFor(player, hand);
+        progs::returnVec({static_cast<float>(contact.entity), glm::length(contact.offset), 0.f});
         return;
     }
     if (what == 37 || what == 38 || what == 41 || what == 42)

@@ -48,7 +48,6 @@ vr/vr_flatpress_test
 vr/vr_flatsweep
 vr/vr_flattp
 vr/vr_flycam
-vr/vr_foegrab
 vr/vr_footsteps
 vr/vr_geomod_test
 vr/vr_geomod_water
@@ -71,7 +70,6 @@ vr/vr_lootbeams
 vr/vr_main
 vr/vr_meleeaudit
 vr/vr_meleeshow
-vr/vr_modelcollide
 vr/vr_motion
 vr/vr_motion_play
 vr/vr_motion_review

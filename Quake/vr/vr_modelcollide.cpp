@@ -1,5 +1,9 @@
 // vr_modelcollide.cpp -- see vr_modelcollide.hpp.
 
+#include "vr_hand_seat_test.hpp"
+#include "vr_modelcollide_hosted.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_climb.hpp"
 #include "q_types.h"
@@ -21,7 +25,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -50,7 +53,6 @@
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
 #include "vr_twohand.hpp"
@@ -93,8 +95,7 @@ constexpr float margin        = 0.3f;   // units the weapon is held off the surf
 constexpr int   rounds        = 3;      // tests: the first, and again from the push (a curved surface)
 constexpr float easeIn        = 0.012f; // seconds (time constants): pushed out at once, nearly
 constexpr float easeOut       = 0.06f;  // and let back in more slowly (no snapping when the contact ends)
-constexpr float restGrace  = 0.25f; // seconds a thing that lay on the hand still doesn't push it (a bounce on the palm)
-constexpr float fastObject = 150.f; // units a second: a thing moving faster (thrown, flying) is not in the way
+constexpr float restGrace = 0.25f; // seconds a thing that lay on the hand still doesn't push it (a bounce on the palm)
 
 // ----------------------------------------------------------------------------
 // The models' triangles: an alias model's as indices into a pose's vertices (the renderer's order: the same for every
@@ -467,12 +468,6 @@ const za::Vector<glm::vec3>& vertsOf(Posed& p)
 // that is drawn with a model and lies still (items and their boxes, gibs, heads, backpacks, weapons lying round), not
 // what flies (missiles, thrown things) nor the level's own brush entities (doors, lifts: the walls' collision).
 
-enum class ModelcollideKind
-{
-    None,
-    Monster,
-    Object
-};
 
 [[nodiscard]] bool smallBrush(const qmodel_t* m)
 {
@@ -486,16 +481,54 @@ enum class ModelcollideKind
     return true;
 }
 
+struct Recorded
+{
+    bool            valid{false};
+    const qmodel_t* model{nullptr};
+    int             frame{0};
+    glm::mat4       toHand{1.f}; // the model's raw coordinates to the hand's frame
+    glm::mat4 shapeToHand{1.f}; // ... as last recorded with no wall turning the drawn gun (weaponShape: the pose's gun)
+    const qmodel_t*       shapeModel{nullptr};
+    int                   shapeFrame{0};
+    glm::vec3             handPos{0.f}, handRot{0.f}; // that frame: the hand as drawn (drawnWeaponPoints)
+    za::Vector<glm::vec3> prop; // the prop held in the hand alone: its points (propSamples) in the hand's frame
+};
+struct Through
+{
+    int       num{0};  // the monster (0: none)
+    glm::vec3 at{0.f}; // the face it went in by: a point on it and its outward normal, in the monster's frame (yaw)
+    glm::vec3 n{0.f};
+};
+struct Motion
+{
+    za::Vector<double> restSeen; // by entity: vr_gametime it last lay on a hand
+    Recorded           recorded[2];
+    Through            through[2];
+    glm::vec3          lastGrip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each hand's tracked grip as last tested
+    bool               lastGripValid[2]{false, false};
+    float     phaseLeft[2]{0.f, 0.f};   // s it still passes through (vr_melee_phase_time, from when it last went fast)
+    float     releaseLeft[2]{0.f, 0.f}; // s it is still eased out slowly
+    bool      phasing[2]{false, false};
+    glm::vec3 drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 pressed[2]{glm::vec3{0.f},
+                         glm::vec3{0.f}}; // a weapon pressed against the prop in the other hand (held::drawnPush)
+    int       appliedFrame = -1;
+    double    lastTime     = -1.0;
+};
+seat::PerSeat<Motion, seat::Lifetime::Managed, seat::Replication::Local> motions{};
+Motion&                                                                  motion()
+{
+    return motions.get(seat::currentCtx({}));
+}
 // A loose prop lying on `hand` (held up by the hand's body in the physics: box3d::restsOnHand), or a moment ago: it
 // doesn't push the hand from under it (the palm stays under what it holds up; the physics keeps them apart).
-za::Vector<double> restSeen; // by entity: vr_gametime it last lay on a hand
-[[nodiscard]] bool restsOn(int num, int hand)
+[[nodiscard]] bool restsOn(Motion& history, int num, int hand)
 {
-    if (restSeen.size() <= static_cast<za::SizeT>(num))
+    if (history.restSeen.size() <= static_cast<za::SizeT>(num))
     {
-        restSeen.resize(static_cast<za::SizeT>(num) + 1, -1.0);
+        history.restSeen.resize(static_cast<za::SizeT>(num) + 1, -1.0);
     }
-    double& seen = restSeen[static_cast<za::SizeT>(num)];
+    double& seen = history.restSeen[static_cast<za::SizeT>(num)];
     if (box3d::restsOnHand(num, cl.viewentity, hand))
     {
         seen = vr_gametime;
@@ -507,34 +540,10 @@ za::Vector<double> restSeen; // by entity: vr_gametime it last lay on a hand
 // While hosting (the server's entities: its flags say what a thing is); else by the model.
 [[nodiscard]] ModelcollideKind kindOf(int num, const entity_t& e, bool hosting)
 {
-    if (hosting && num < qcvm->num_edicts)
-    {
-        edict_t* ed = EDICT_NUM(num);
-        if (ed->free)
-        {
-            return ModelcollideKind::None;
-        }
-        // On a blade (QC vr_skewer.qc): it rides it, in nothing's way, its own blade's least of all.
-        if (const int on = progs::fields().vr_skewer_p; on >= 0 && progs::fieldInt(ed, on) != 0)
-        {
-            return ModelcollideKind::None;
-        }
-        const int flags = static_cast<int>(ed->v.flags);
-        if (flags & (FL_MONSTER | FL_CLIENT))
-        {
-            return ModelcollideKind::Monster;
-        }
-        const int movetype = static_cast<int>(ed->v.movetype);
-        if (movetype == MOVETYPE_FLYMISSILE || movetype == MOVETYPE_NOCLIP || VectorLength(ed->v.velocity) > fastObject)
-        {
-            return ModelcollideKind::None;
-        }
-        if (e.model->type == mod_brush && (static_cast<int>(ed->v.solid) == SOLID_BSP || !smallBrush(e.model)))
-        {
-            return ModelcollideKind::None;
-        }
-        return ModelcollideKind::Object;
-    }
+    ModelcollideKind kind;
+    const bool       brush = e.model->type == mod_brush;
+    if (hosting && hostedKind(num, brush, brush && smallBrush(e.model), kind))
+        return kind;
     if (e.model->type == mod_brush)
     {
         return smallBrush(e.model) ? ModelcollideKind::Object : ModelcollideKind::None;
@@ -551,19 +560,6 @@ za::Vector<double> restSeen; // by entity: vr_gametime it last lay on a hand
 // The weapons: each hand's as it was drawn last frame (its model's pose, where it is in the hand), and the vertices its
 // rays go to (per model and pose: farthest-point samples, the model's raw coordinates).
 
-struct Recorded
-{
-    bool            valid{false};
-    const qmodel_t* model{nullptr};
-    int             frame{0};
-    glm::mat4       toHand{1.f}; // the model's raw coordinates to the hand's frame
-    glm::mat4 shapeToHand{1.f}; // ... as last recorded with no wall turning the drawn gun (weaponShape: the pose's gun)
-    const qmodel_t*       shapeModel{nullptr};
-    int                   shapeFrame{0};
-    glm::vec3             handPos{0.f}, handRot{0.f}; // that frame: the hand as drawn (drawnWeaponPoints)
-    za::Vector<glm::vec3> prop; // the prop held in the hand alone: its points (propSamples) in the hand's frame
-};
-Recorded recorded[2];
 
 struct SampleKey
 {
@@ -855,7 +851,8 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
 // Why `hand` is not tested this frame (nullptr: it is), against what vr_model_collide says (1 monsters, 2 objects too).
 [[nodiscard]] const char* notTested(const hands::State& s, int hand)
 {
-    const Recorded& r = recorded[hand];
+    auto&           history = motion();
+    const Recorded& r       = history.recorded[hand];
     if (!vr_model_collide.value)
     {
         return "vr_model_collide 0";
@@ -904,11 +901,12 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
     {
         return "holding a thing or the flashlight";
     }
-    if (box3d::RagdollHold limb; sv.active && box3d::ragdollHold(cl.viewentity, hand, limb))
+    const int viewer = cl.viewentity;
+    if (box3d::RagdollHold limb; svstatus::local().active && box3d::ragdollHold(viewer, hand, limb))
     {
         return "holding a ragdoll's limb (drawn on it: vr_view.cpp limbDrawnHand)";
     }
-    if (box3d::PropDragHold drag; sv.active && box3d::propDragHold(cl.viewentity, hand, drag))
+    if (box3d::PropDragHold drag; svstatus::local().active && box3d::propDragHold(viewer, hand, drag))
     {
         return "dragging a big prop by its surface (drawn on it: vr_view_hands.cpp limbHold)";
     }
@@ -974,25 +972,7 @@ const za::Vector<glm::vec3>* propSamples(int num)
 // before), or the monster dies. Its grabs take hold where it is drawn (vr_foegrab.cpp: not the backpack behind it).
 constexpr float throughReach = 16.f; // units off the body's drawn box a hand gone into it must get to be free of it
 constexpr float throughMost  = 40.f; // units: the most such a hand is drawn held out by
-struct Through
-{
-    int       num{0};  // the monster (0: none)
-    glm::vec3 at{0.f}; // the face it went in by: a point on it and its outward normal, in the monster's frame (yaw)
-    glm::vec3 n{0.f};
-};
-Through   through[2];
-glm::vec3 lastGrip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each hand's tracked grip as last tested
-bool      lastGripValid[2]{false, false};
 
-[[nodiscard]] bool liveMonster(int num)
-{
-    if (num <= 0 || num >= qcvm->num_edicts)
-    {
-        return false;
-    }
-    const edict_t* ed = EDICT_NUM(num);
-    return !ed->free && (static_cast<int>(ed->v.flags) & FL_MONSTER) && ed->v.health > 0.f;
-}
 
 [[nodiscard]] glm::mat3 yawTurn(const entity_t& e)
 {
@@ -1007,8 +987,9 @@ bool      lastGripValid[2]{false, false};
 // about still do.
 Result test(const hands::State& s, int hand, bool phase)
 {
+    auto&                        history = motion();
     Result                       result;
-    const Recorded&              r = recorded[hand];
+    const Recorded&              r = history.recorded[hand];
     glm::vec3                    propOffset{0.f};
     const int                    prop    = held::heldAlone(hand, &propOffset);
     const za::Vector<glm::vec3>* samples = prop ? propSamples(prop) : samplesOf(r.model, r.frame);
@@ -1048,10 +1029,10 @@ Result test(const hands::State& s, int hand, bool phase)
         hi = glm::max(hi, glm::max(ray.a, ray.b));
     }
     // (The grip's way since the last test: into a live monster's body? Not a jump: a teleport, a hand taken back.)
-    const bool      path = lastGripValid[hand] && glm::distance(lastGrip[hand], grip) < throughMost && !phase;
-    const glm::vec3 from = lastGrip[hand];
-    lastGrip[hand]       = grip;
-    lastGripValid[hand]  = true;
+    const bool path = history.lastGripValid[hand] && glm::distance(history.lastGrip[hand], grip) < throughMost && !phase;
+    const glm::vec3 from        = history.lastGrip[hand];
+    history.lastGrip[hand]      = grip;
+    history.lastGripValid[hand] = true;
     if (path)
     {
         lo = glm::min(lo, from);
@@ -1059,14 +1040,9 @@ Result test(const hands::State& s, int hand, bool phase)
     }
 
     // The entities whose boxes (all their frames', turned) are near the weapon's, pushed as far as it may be.
-    const bool hosting = sv.active && svs.maxclients >= 1;
-    qcvm_t*    oldvm   = nullptr;
-    if (hosting)
-    {
-        PR_PushQCVM(&sv.qcvm, &oldvm);
-    }
-    const int mode  = static_cast<int>(vr_model_collide.value);
-    const int heldA = held::heldEntity(0), heldB = held::heldEntity(1);
+    const bool hosting = svstatus::local().active;
+    const int  mode    = static_cast<int>(vr_model_collide.value);
+    const int  heldA = held::heldEntity(0), heldB = held::heldEntity(1);
     // (A ragdoll a hand holds by a limb, or a big prop it drags by its surface: the hands and the weapons pass into it,
     // as into a carried thing.)
     box3d::RagdollHold  limbA, limbB;
@@ -1116,7 +1092,7 @@ Result test(const hands::State& s, int hand, bool phase)
         {
             continue;
         }
-        if (kind == ModelcollideKind::Object && hosting && vr_model_collide_rest.value && restsOn(num, hand))
+        if (kind == ModelcollideKind::Object && hosting && vr_model_collide_rest.value && restsOn(history, num, hand))
         {
             continue;
         }
@@ -1134,11 +1110,13 @@ Result test(const hands::State& s, int hand, bool phase)
     }
     // A hand gone into a live body (Through): still in it? (Out in front of the face it went in by, clear of the body's
     // drawn box, or the body no more: free of it.)
-    Through& th = through[hand];
+    Through& th = history.through[hand];
+    if (th.num >= cl.num_entities)
+        th = {};
     if (th.num > 0)
     {
-        const entity_t& e = cl_entities[th.num];
-        const Posed* tp = hosting && liveMonster(th.num) && th.num < cl.num_entities && e.model ? posed(th.num, e) : nullptr;
+        const entity_t& e  = cl_entities[th.num];
+        const Posed*    tp = hosting && liveMonster(th.num) && e.model ? posed(th.num, e) : nullptr;
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         const glm::mat3 turn    = yawTurn(e);
         const bool      inFront = glm::dot(grip - (origin + turn * th.at), turn * th.n) > 0.f;
@@ -1159,10 +1137,6 @@ Result test(const hands::State& s, int hand, bool phase)
         {
             live.pushBack(num);
         }
-    }
-    if (hosting)
-    {
-        PR_PopQCVM(oldvm);
     }
     result.stats.models = static_cast<int>(nearby.size());
     if (nearby.empty())
@@ -1299,11 +1273,8 @@ Result test(const hands::State& s, int hand, bool phase)
 // vr_melee_phase_time after it slowed, passes through the monsters (test's `phase`), its push let go at once (easeIn);
 // when it ends in one, it is eased back out (releaseEase), not snapped out (easeIn) in a frame: until the push is
 // reached (or releaseTime, at most).
-constexpr float releaseEase = 0.06f;    // s (time constant): pushed back out of a monster after a swing went into it,
-constexpr float releaseTime = 0.5f;     // at most this long after the phasing ended
-float           phaseLeft[2]{0.f, 0.f}; // s it still passes through (vr_melee_phase_time, from when it last went fast)
-float           releaseLeft[2]{0.f, 0.f}; // s it is still eased out slowly
-bool            phasing[2]{false, false};
+constexpr float releaseEase = 0.06f; // s (time constant): pushed back out of a monster after a swing went into it,
+constexpr float releaseTime = 0.5f;  // at most this long after the phasing ended
 
 // The melee weapons' models (QC WeaponIdToModel: the axe, Mjolnir and MG3's Super Axe, the knights' swords, the
 // chainsaw, the crowbar, the dagger, the spear): they always phase; a gun or a held prop also needs vr_melee_phase_hold.
@@ -1353,53 +1324,51 @@ constexpr const char* meleeModels[]{"progs/v_axe.mdl",
 // Once a frame (beginView), before the test: whether `hand` passes through the monsters this frame.
 void updatePhase(const hands::State& s, int hand, float dt)
 {
-    const bool  was   = phasing[hand];
-    const bool  on    = s.valid && phaseable(hand);
-    const float speed = s.valid ? glm::length(s.vel[hand]) : 0.f;
-    const bool  fast  = on && speed >= za::fmax(vr_melee_phase_speed.value, 0.1f);
+    auto&       history = motion();
+    const bool  was     = history.phasing[hand];
+    const bool  on      = s.valid && phaseable(hand);
+    const float speed   = s.valid ? glm::length(s.vel[hand]) : 0.f;
+    const bool  fast    = on && speed >= za::fmax(vr_melee_phase_speed.value, 0.1f);
     if (!on)
     {
-        phaseLeft[hand] = 0.f;
+        history.phaseLeft[hand] = 0.f;
     }
     else if (fast)
     {
-        phaseLeft[hand] = za::fmax(vr_melee_phase_time.value, 0.f);
+        history.phaseLeft[hand] = za::fmax(vr_melee_phase_time.value, 0.f);
     }
     else
     {
-        phaseLeft[hand] = za::fmax(phaseLeft[hand] - dt, 0.f);
+        history.phaseLeft[hand] = za::fmax(history.phaseLeft[hand] - dt, 0.f);
     }
-    phasing[hand] = on && (fast || phaseLeft[hand] > 0.f);
-    if (phasing[hand])
+    history.phasing[hand] = on && (fast || history.phaseLeft[hand] > 0.f);
+    if (history.phasing[hand])
     {
-        releaseLeft[hand] = 0.f;
+        history.releaseLeft[hand] = 0.f;
     }
     else if (was)
     {
-        releaseLeft[hand] = releaseTime;
+        history.releaseLeft[hand] = releaseTime;
     }
     else
     {
-        releaseLeft[hand] = za::fmax(releaseLeft[hand] - dt, 0.f);
+        history.releaseLeft[hand] = za::fmax(history.releaseLeft[hand] - dt, 0.f);
     }
-    if (vr_debug_model_collide.value >= 1.f && was != phasing[hand])
+    if (vr_debug_model_collide.value >= 1.f && was != history.phasing[hand])
     {
         Con_Printf("melee phase %s: %s at t %.3f, %.2f m/s\n",
                    hand == HAND_MAIN ? "main" : "off",
-                   phasing[hand] ? "on" : "off",
+                   history.phasing[hand] ? "on" : "off",
                    cl.time,
                    speed);
     }
 }
 
-glm::vec3 drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-glm::vec3 pressed[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // a weapon pressed against the prop in the other hand (held::drawnPush)
-int    appliedFrame = -1;
-double lastTime     = -1.0;
 
 void drawDebug(const hands::State& s, int hand, const Result& res)
 {
-    const Recorded&              r       = recorded[hand];
+    auto&                        history = motion();
+    const Recorded&              r       = history.recorded[hand];
     const za::Vector<glm::vec3>* samples = samplesOf(r.model, r.frame);
     if (!samples)
     {
@@ -1414,9 +1383,9 @@ void drawDebug(const hands::State& s, int hand, const Result& res)
     {
         const glm::vec3 w{toWorld * glm::vec4{v, 1.f}};
         lines::line(grip, w, 0.08f, tracked, tracked);
-        lines::line(grip + drawn[hand], w + drawn[hand], 0.12f, shown, shown);
+        lines::line(grip + history.drawn[hand], w + history.drawn[hand], 0.12f, shown, shown);
     }
-    lines::line(grip, grip + drawn[hand], 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 1.f, 0.f, 1.f});
+    lines::line(grip, grip + history.drawn[hand], 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 1.f, 0.f, 1.f});
 }
 
 } // namespace
@@ -1427,12 +1396,7 @@ int strikeTarget(int hand, const glm::vec3& lo, const glm::vec3& hi)
     {
         return 0;
     }
-    const bool hosting = sv.active && svs.maxclients >= 1;
-    qcvm_t*    oldvm   = nullptr;
-    if (hosting)
-    {
-        PR_PushQCVM(&sv.qcvm, &oldvm);
-    }
+    const bool hosting = svstatus::local().active;
     const int  heldA = held::heldEntity(0), heldB = held::heldEntity(1);
     const auto apart = [&](const glm::vec3& a, const glm::vec3& b)
     { return b.x < lo.x || b.y < lo.y || b.z < lo.z || a.x > hi.x || a.y > hi.y || a.z > hi.z; };
@@ -1462,21 +1426,19 @@ int strikeTarget(int hand, const glm::vec3& lo, const glm::vec3& hi)
             found = num;
         }
     }
-    if (hosting)
-    {
-        PR_PopQCVM(oldvm);
-    }
     return found;
 }
 
 void beginView(hands::State& s)
 {
-    const bool again = appliedFrame == host_framecount;
+    auto&      history = motion();
+    const bool again   = history.appliedFrame == host_framecount;
     if (!again)
     {
-        appliedFrame   = host_framecount;
-        const float dt = lastTime >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - lastTime, 0.0, 0.1)) : 0.f;
-        lastTime       = vr_gametime;
+        history.appliedFrame = host_framecount;
+        const float dt = history.lastTime >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - history.lastTime, 0.0, 0.1))
+                                                 : 0.f;
+        history.lastTime = vr_gametime;
         for (int hand = 0; hand < 2; hand++)
         {
             Result res;
@@ -1484,30 +1446,30 @@ void beginView(hands::State& s)
             if (tested(s, hand))
             {
                 QVR_PROFILE("model collide");
-                res = test(s, hand, phasing[hand]);
+                res = test(s, hand, history.phasing[hand]);
             }
             else
             {
-                through[hand]       = Through{};
-                lastGripValid[hand] = false;
+                history.through[hand]       = Through{};
+                history.lastGripValid[hand] = false;
             }
             const glm::vec3 target = res.given;
             // Out at once (nearly), back in more slowly; a swing that passed into a monster, out of it smoothly.
             // Phasing: the push let go at once.
-            const bool  deeper = glm::dot(target - drawn[hand], target) > 0.f;
-            const float tau    = phasing[hand] ? easeIn
-                                 : deeper      ? (releaseLeft[hand] > 0.f ? releaseEase : easeIn)
-                                               : easeOut;
+            const bool  deeper = glm::dot(target - history.drawn[hand], target) > 0.f;
+            const float tau    = history.phasing[hand] ? easeIn
+                                 : deeper              ? (history.releaseLeft[hand] > 0.f ? releaseEase : easeIn)
+                                                       : easeOut;
             if (!deeper && glm::length(target) > 0.f)
             {
-                releaseLeft[hand] = 0.f; // out where it is pushed to: as any contact from here
+                history.releaseLeft[hand] = 0.f; // out where it is pushed to: as any contact from here
             }
-            drawn[hand] += (target - drawn[hand]) * (dt > 0.f ? 1.f - za::exp(-dt / tau) : 1.f);
-            if (glm::length(drawn[hand]) < 1e-3f && glm::length(target) == 0.f)
+            history.drawn[hand] += (target - history.drawn[hand]) * (dt > 0.f ? 1.f - za::exp(-dt / tau) : 1.f);
+            if (glm::length(history.drawn[hand]) < 1e-3f && glm::length(target) == 0.f)
             {
-                drawn[hand] = glm::vec3{0.f};
+                history.drawn[hand] = glm::vec3{0.f};
             }
-            if (vr_debug_model_collide.value >= 1.f && (res.blocked || glm::length(drawn[hand]) > 0.f))
+            if (vr_debug_model_collide.value >= 1.f && (res.blocked || glm::length(history.drawn[hand]) > 0.f))
             {
                 const Stats& st = res.stats;
                 Con_Printf(
@@ -1520,50 +1482,51 @@ void beginView(hands::State& s)
                     res.push.y,
                     res.push.z,
                     glm::length(res.given),
-                    glm::length(drawn[hand]),
-                    drawn[hand].x,
-                    drawn[hand].y,
-                    drawn[hand].z,
+                    glm::length(history.drawn[hand]),
+                    history.drawn[hand].x,
+                    history.drawn[hand].y,
+                    history.drawn[hand].z,
                     st.entity,
                     st.models,
                     st.triangles,
                     st.rays,
                     st.rounds,
                     st.planes,
-                    phasing[hand] ? "; phasing" : (releaseLeft[hand] > 0.f ? "; released" : ""));
+                    history.phasing[hand] ? "; phasing" : (history.releaseLeft[hand] > 0.f ? "; released" : ""));
             }
             if (vr_debug_model_collide.value >= 2.f && tested(s, hand) && !held::heldAlone(hand))
             {
                 drawDebug(s, hand, res);
             }
-            pressed[hand] = held::drawnPush(hand) + view::handPress(hand);
-            if (vr_debug_model_collide.value >= 1.f && glm::length(pressed[hand]) > 0.f)
+            history.pressed[hand] = held::drawnPush(hand) + view::handPress(hand);
+            if (vr_debug_model_collide.value >= 1.f && glm::length(history.pressed[hand]) > 0.f)
             {
                 Con_Printf("model collide %s: pressed by the prop in the other hand %.2f (%.2f %.2f %.2f)\n",
                            hand == HAND_MAIN ? "main" : "off",
-                           glm::length(pressed[hand]),
-                           pressed[hand].x,
-                           pressed[hand].y,
-                           pressed[hand].z);
+                           glm::length(history.pressed[hand]),
+                           history.pressed[hand].x,
+                           history.pressed[hand].y,
+                           history.pressed[hand].z);
             }
         }
     }
     for (int hand = 0; hand < 2; hand++)
     {
-        s.pos[hand] += drawn[hand] + pressed[hand];
+        s.pos[hand] += history.drawn[hand] + history.pressed[hand];
         // (A prop held in it, moved with it: out of the models, and pressed back by the other, empty hand,
         // view::handPress; drawnPush is a weapon hand's only.)
-        held::viewPush(hand, drawn[hand] + pressed[hand]);
+        held::viewPush(hand, history.drawn[hand] + history.pressed[hand]);
     }
 }
 
 void endView(hands::State& s, const entity_s* const weapon[2], const bool mirrored[2])
 {
+    auto& history = motion();
     for (int hand = 0; hand < 2; hand++)
     {
         // The weapon as drawn, in the frame of the hand as drawn (a gun carried off its handle too: in the frame of the
         // hand carrying it, as it is carried; the walls hold it out, vr_handpose.cpp, though the models don't: notTested).
-        Recorded&       r = recorded[hand];
+        Recorded&       r = history.recorded[hand];
         const entity_t* e = weapon[hand];
         r.valid           = e && e->model && quakeAlias(e->model);
         if (r.valid)
@@ -1606,7 +1569,7 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
         }
 
         // What the game reads: as tracked.
-        const glm::vec3 moved = drawn[hand] + pressed[hand];
+        const glm::vec3 moved = history.drawn[hand] + history.pressed[hand];
         s.pos[hand] -= moved;
         if (s.muzzleValid[hand])
         {
@@ -1625,8 +1588,9 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
 
 bool weaponShape(int hand, const glm::vec3& rot, za::Vector<glm::vec3>& out)
 {
+    auto& history = motion();
     out.clear();
-    const Recorded& r    = recorded[hand];
+    const Recorded& r    = history.recorded[hand];
     const glm::mat4 turn = handFrame(glm::vec3{0.f}, rot);
     if (r.valid && r.model == weapons::heldModel(hand))
     {
@@ -1651,8 +1615,9 @@ bool weaponShape(int hand, const glm::vec3& rot, za::Vector<glm::vec3>& out)
 
 bool drawnWeaponPoints(int hand, za::Vector<glm::vec3>& out, glm::vec3& from)
 {
+    auto& history = motion();
     out.clear();
-    const Recorded&              r       = recorded[hand];
+    const Recorded&              r       = history.recorded[hand];
     const za::Vector<glm::vec3>* samples = r.valid ? samplesOf(r.model, r.frame) : nullptr;
     if (!samples)
     {
@@ -1692,13 +1657,38 @@ bool drawnTriangles(const entity_t& e, int num, za::Vector<glm::vec3>& out)
 
 glm::vec3 drawnOffset(int hand)
 {
-    return hand == 0 || hand == 1 ? drawn[hand] + pressed[hand] : glm::vec3{0.f};
+    auto& history = motion();
+    return hand == 0 || hand == 1 ? history.drawn[hand] + history.pressed[hand] : glm::vec3{0.f};
 }
 
-int throughBody(int hand)
+Contact localContact(int seat, int hand)
 {
-    return hand == 0 || hand == 1 ? through[hand].num : 0;
+    Contact result;
+    if (seat >= 0 && hand >= 0 && hand <= 1)
+        seat::forEachLocalSeat([&](const SeatCtx& ctx)
+        {
+            if (ctx.index() == seat)
+            {
+                const auto& m = motions.get(ctx);
+                result        = {m.through[hand].num, m.drawn[hand] + m.pressed[hand]};
+            }
+        });
+    return result;
 }
+#ifndef QVR_NO_TESTS
+bool checkSeatMotion(const SeatCtx& first, const SeatCtx& second)
+{
+    auto&      a    = motions.get(first);
+    auto&      b    = motions.get(second);
+    const auto oldA = a.drawn[1], oldB = b.drawn[1];
+    a.drawn[1]    = {1.f, 2.f, 3.f};
+    b.drawn[1]    = {4.f, 5.f, 6.f};
+    const bool ok = &a != &b && drawnOffset(1) == b.drawn[1] + b.pressed[1] && a.drawn[1].x == 1.f;
+    a.drawn[1]    = oldA;
+    b.drawn[1]    = oldB;
+    return ok;
+}
+#endif
 
 void forget(const qmodel_s* model)
 {
@@ -1711,14 +1701,15 @@ void forget(const qmodel_s* model)
 
 void reset()
 {
+    auto& history = motion();
     for (int hand = 0; hand < 2; hand++)
     {
-        drawn[hand] = pressed[hand] = glm::vec3{0.f};
-        phaseLeft[hand] = releaseLeft[hand] = 0.f;
-        phasing[hand]                       = false;
-        recorded[hand]                      = Recorded{};
-        through[hand]                       = Through{};
-        lastGripValid[hand]                 = false;
+        history.drawn[hand] = history.pressed[hand] = glm::vec3{0.f};
+        history.phaseLeft[hand] = history.releaseLeft[hand] = 0.f;
+        history.phasing[hand]                               = false;
+        history.recorded[hand]                              = Recorded{};
+        history.through[hand]                               = Through{};
+        history.lastGripValid[hand]                         = false;
     }
     posedCache.clear();
     // The models' triangles and samples too, made again as needed: a brush submodel's slot and name (*N) are the next
@@ -1726,9 +1717,9 @@ void reset()
     // indices past the new ones' end).
     modelTris.clear();
     samplesCache.clear();
-    restSeen.clear();
-    appliedFrame = -1;
-    lastTime     = -1.0;
+    history.restSeen.clear();
+    history.appliedFrame = -1;
+    history.lastTime     = -1.0;
 }
 
 namespace
@@ -1740,7 +1731,8 @@ mem::Reset modelcollideClientStateReset{"modelcollide", mem::ResetEvent::ClientS
 
 void bench_f()
 {
-    const hands::State& s = hands::current();
+    auto&               history = motion();
+    const hands::State& s       = hands::current();
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "probe"))
     {
         // vr_model_collide_bench probe: a ray from the head along the view (200 units) against every model near it:
@@ -1836,10 +1828,10 @@ void bench_f()
                            p.hi.z);
             }
         }
-        if (const za::Vector<glm::vec3>* samples = samplesOf(recorded[hand].model, recorded[hand].frame))
+        if (const za::Vector<glm::vec3>* samples = samplesOf(history.recorded[hand].model, history.recorded[hand].frame))
         {
             // The weapon's reach: its farthest sample from the hand, and the muzzle.
-            const glm::mat4 toWorld = handFrame(s.pos[hand], s.visualRot[hand]) * recorded[hand].toHand;
+            const glm::mat4 toWorld = handFrame(s.pos[hand], s.visualRot[hand]) * history.recorded[hand].toHand;
             float           reach   = 0.f;
             glm::vec3       tip{0.f};
             for (const glm::vec3& v : *samples)
@@ -1865,7 +1857,7 @@ void bench_f()
             "vr_model_collide_bench: %s hand, %s, %d times: min %.1f us, median %.1f, 99%% %.1f, max %.1f; %d models "
             "near, %d triangles, %d rays, %d rounds, %d planes; push %.2f units\n",
             name,
-            recorded[hand].model ? recorded[hand].model->name : "?",
+            history.recorded[hand].model ? history.recorded[hand].model->name : "?",
             n,
             us.front(),
             us[us.size() / 2],

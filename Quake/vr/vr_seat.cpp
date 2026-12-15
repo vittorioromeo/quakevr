@@ -1,5 +1,6 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
+#include "vr_hand_seat_test.hpp"
 #include "vr_seat.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
@@ -221,7 +222,11 @@ void testButtons()
     check(&s0.input != &s1.input && s1.index == 1, "seats 0 and 1 have their own input");
     {
         const Scope in1(s1);
-        const auto  secondView     = currentCtx();
+        const auto  secondView = currentCtx();
+#ifndef QVR_NO_TESTS
+        check(modelcollide::checkSeatMotion(firstView, secondView), "each view has its own hand collision offset");
+        check(foegrab::checkSeatPins(firstView, secondView), "each view has its own enemy grab pins");
+#endif
         resetProbe.get(secondView) = 12;
         for (auto* hook = mem::Reset::first(); hook; hook = hook->next())
             if (!ZA_STRCMP(hook->system(), "seat reset probe"))

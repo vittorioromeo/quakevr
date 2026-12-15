@@ -17,7 +17,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -50,7 +49,7 @@
 #include "vr_foegrab_internal.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_mem.hpp"
-#include "vr_modelcollide.hpp"
+#include "vr_modelcollide_hosted.hpp"
 #include "vr_progs.hpp"
 #include "vr_physics.hpp"
 #include "vr_ragactive.hpp"
@@ -74,16 +73,13 @@ namespace
 constexpr int    grabBit[2]     = {1 << 1, 1 << 3};   // QVR_VRBITS0_*HAND_GRABBING
 constexpr int    prevGrabBit[2] = {1 << 2, 1 << 4};   // QVR_VRBITS0_*HAND_PREVGRABBING
 constexpr int    climbingBit[2] = {1 << 15, 1 << 16}; // QVR_VRBITS0_*HAND_CLIMBING (vr_climb.cpp, this frame)
-constexpr float  statScale      = 8.f;                // the spots in the stats: eighths of a unit
 constexpr double lateGrab       = 0.2; // s: a grip pressed this long before the fist touches the enemy still takes hold
 constexpr float palmRadiusCm = 3.5f; // the palm's sphere (alone where the fist isn't known: another player's, a dedicated server)
 constexpr float  maxInsideCm = 25.f; // a fist's sphere at most this deep in the model holds (at the surface nearest it)
 constexpr float  searchReach = 96.f; // units a model is found out of its box (hitmodel's VR_HITMODEL_REACH)
-constexpr float  teleportStep = 64.f;  // units: a held enemy moved further in a frame (teleported) is let go
-constexpr float  pinInTime    = 0.05f; // s: the drawn hand settles on the spot
-constexpr float  pinOutTime   = 0.12f; // and goes back to the tracked hand after letting go
-constexpr double breakGrace   = 0.25;  // s: a hand pulled past vr_foegrab_break lets go after this long past it,
-constexpr float  breakFar     = 2.f;   // or at once this many times as far
+constexpr float  teleportStep = 64.f; // units: a held enemy moved further in a frame (teleported) is let go
+constexpr double breakGrace   = 0.25; // s: a hand pulled past vr_foegrab_break lets go after this long past it,
+constexpr float  breakFar     = 2.f;  // or at once this many times as far
 constexpr float packBreakFar = 4.f; // (a hold on a worn backpack: only this many times as far; its tug tears it off first)
 constexpr float animTime       = 0.12f; // s: the held spot eases to where the model's animation has it
 constexpr float animMaxCm      = 20.f;  // and is at most this far from where the body alone (origin, yaw) carries it
@@ -616,19 +612,15 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     }
     glm::vec3              palm = palmOf(player, move, h);
     za::Vector<glm::vec4>& fist = foegrabScratch.fist;
-    fist.clear();
-    const bool local = NUM_FOR_EDICT(player) == 1 && cls.state != ca_dedicated;
-    if (local)
-    {
-        held::fistInWorld(h, move.hands[h].pos, move.hands[h].rot, fist);
-    }
+    held::fistInWorld(player, h, move.hands[h].pos, move.hands[h].rot, fist);
     // (A hand gone into a live monster's body, drawn held out of it by the face it went in by: it takes hold where it
     // is drawn, not through the body (his note 2026-11-01 18:55: the backpack taken through a grunt facing him).)
-    glm::vec3 through{0.f}; // (the tracked palm is here from where the hold is taken: a hold's slack, Hold::slack)
-    const int intoBody = local ? modelcollide::throughBody(h) : 0;
+    glm::vec3  through{0.f}; // (the tracked palm is here from where the hold is taken: a hold's slack, Hold::slack)
+    const auto contact  = modelcollide::contactFor(player, h);
+    const int  intoBody = contact.entity;
     if (const int in = intoBody; in > 0)
     {
-        const glm::vec3 out = modelcollide::drawnOffset(h);
+        const glm::vec3 out = contact.offset;
         through             = out;
         palm += out;
         for (glm::vec4& s : fist)
@@ -4306,44 +4298,6 @@ int qvr::foegrab::heldBy(const edict_t* player, int hand)
 {
     const Holder* hd = player && hand >= 0 && hand <= 1 ? holderOf(const_cast<edict_t*>(player)) : nullptr;
     return hd && hd->holds[hand].active ? hd->holds[hand].ent : 0;
-}
-
-bool qvr::foegrab::holding(int hand)
-{
-    return hand >= 0 && hand <= 1 && (cl.stats[protocol::STAT_QVR_FOEGRAB] & (1 << hand)) != 0;
-}
-
-float qvr::foegrab::drawnHand(const hands::State& s, int hand, glm::vec3& pos, const glm::vec3& rot)
-{
-    using namespace protocol;
-    if (hand < 0 || hand > 1)
-    {
-        return 0.f;
-    }
-    Pin&        pin = pins[hand];
-    const float dt  = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
-    pin.last        = vr_gametime;
-    if (holding(hand))
-    {
-        const int first = hand ? STAT_QVR_FOEGRABMAINX : STAT_QVR_FOEGRABOFFX;
-        pin.at          = glm::vec3{static_cast<float>(cl.stats[first]),
-                                    static_cast<float>(cl.stats[first + 1]),
-                                    static_cast<float>(cl.stats[first + 2])} /
-                          statScale;
-        pin.weight      = za::min(1.f, pin.weight + dt / pinInTime);
-    }
-    else
-    {
-        pin.weight = za::max(0.f, pin.weight - dt / pinOutTime);
-    }
-    if (pin.weight <= 0.f)
-    {
-        return 0.f;
-    }
-    const float     w    = pin.weight * pin.weight * (3.f - 2.f * pin.weight);
-    const glm::vec3 palm = s.palmValid[hand] ? hands::redirect(s.palmLocal[hand], rot) : glm::vec3{0.f};
-    pos                  = glm::mix(pos, pin.at - palm, w);
-    return w;
 }
 
 bool qvr::foegrab::headZoneCentre(edict_t* m, glm::vec3& centre)

@@ -12010,3 +12010,7 @@ The host reads and accepts offers, while the panel handles placement and input. 
 ### Separate replicated world text and tips (2026-12-15)
 
 Server world storage owns the map-authored boards and tips. Signon and mid-map demo recording share the message writers. Tip history, token expansion and rendering remain with the client. Windows dev, release checks, Android native and boundary checks passed. Arena boards 46/46, tutorial key tips 8 VR and 5 flat, icon checks 6/6, dedicated and listen seats and reconnect passed.
+
+### Isolate hand collision history and enemy grips (2026-12-15)
+
+Each seat owns its last grips, offsets, through-body contacts, phasing, rest times and recorded shapes. Check stale contact indices before reading the view entity. Enemy grabs use the server's measured fist for that connection and only the corresponding local view's contact correction. Keep the fallback palm for clients without a measurement. The seat test exercises independent hand offsets and pins. Windows dev and release checks, native Android and boundary probes passed. Seat 83/83, backpack 4/4, mock limb grabs 7/7, remote enemy holds 14/14 and shoves 12/12 passed along with prop grip, grab, and dedicated and listen seats.

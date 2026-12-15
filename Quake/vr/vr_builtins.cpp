@@ -3,6 +3,7 @@
 // The QC declares these as `= #0`; after Ironwail's own by-name binding they are still
 // unbound, so they are given numbers from a private range here and bound by name.
 
+#include "vr_modelcollide_hosted.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_arenadirector.hpp"

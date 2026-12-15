@@ -605,19 +605,7 @@ void foegrabDiagStatus_f()
             box3d::ragdollHandReach(player, 0),
             box3d::ragdollHandReach(player, 1));
     }
-    // The client's drawn hands (the stats as the view last put them on their spots).
-    for (int h = 0; h < 2; h++)
-    {
-        if (pins[h].weight > 0.f)
-        {
-            Con_Printf("foegrab status: drawn %s hand %.2f on its spot (%.1f %.1f %.1f)\n",
-                       handName(h),
-                       pins[h].weight,
-                       pins[h].at.x,
-                       pins[h].at.y,
-                       pins[h].at.z);
-        }
-    }
+    qvr::foegrab::printPins();
 }
 
 // Each server frame, after the checks: a measured hold's end (neckDiagEnd); with the diagnostic on and no hands

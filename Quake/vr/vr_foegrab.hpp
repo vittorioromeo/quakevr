@@ -48,7 +48,9 @@ struct State;
 namespace qvr::foegrab
 {
 
-void init(); // registers vr_foegrab_status, vr_foegrab_walk_test
+inline constexpr float statScale = 8.f; // the spots in the stats: eighths of a unit
+void                   printPins();
+void                   init(); // registers vr_foegrab_status, vr_foegrab_walk_test
 
 // Server: every hold forgotten (a map loaded, a saved game loaded: their entities are another world's).
 void reset();

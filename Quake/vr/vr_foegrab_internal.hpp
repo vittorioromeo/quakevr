@@ -179,14 +179,6 @@ struct WalkTest
 };
 inline WalkTest walkTest;
 
-// Client: the drawn hands' pins.
-struct Pin
-{
-    float     weight{0.f};
-    glm::vec3 at{0.f};
-    double    last{-1.0};
-};
-inline Pin pins[2];
 using geom::vec;
 [[nodiscard]] glm::vec3   forwardFlat(edict_t* player);
 [[nodiscard]] const char* handName(int h);
