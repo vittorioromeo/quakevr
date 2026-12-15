@@ -184,6 +184,11 @@ def main():
     process = '#include "vr_process.hpp"\nstruct Timer { int ticks{}; }; qvr::mem::Process<Timer> timer;\n'
     for unit in (client, "vr/vr_server.cpp"):
         check(unit, process, "Process services belong to shared process modules")
+    device = '#include "vr_device.hpp"\nstruct GPU {}; qvr::mem::Device<GPU> gpu;\n'
+    for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
+        check(unit, device, "Device resources belong to a client module")
+    check(client, device)
+    check(client, device + "auto second = gpu;", "deleted")
     check("vr/vr_startup.cpp", process)
     check("vr/vr_startup.cpp", process + "auto second = timer;", "deleted")
     world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'

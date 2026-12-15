@@ -102,6 +102,13 @@ def main(checker):
         inventory.write_text("", encoding="utf-8")
         probe("seat::PerConnection<int, Policy>* state;", "|state")
         probe("int state;", "|state")
+        device = "qvr::mem::Device<GPU> state;"
+        probe(device, "requires a client module")
+        registry.write_text("client local vr/test\n", encoding="utf-8")
+        probe(device, "review Device")
+        inventory.write_text("Quake/vr/test.cpp|state Device GPU cache\n", encoding="utf-8")
+        probe(device)
+        probe("mem::Device<GPU>* state;", "|state")
         print("seat_state regression checks passed")
 
 

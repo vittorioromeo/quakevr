@@ -2034,9 +2034,6 @@ Quake/vr/vr_diskcache.cpp|playing 1
 Quake/vr/vr_diskcache.cpp|prepareLocks 1
 Quake/vr/vr_diskcache.cpp|prepared 1
 Quake/vr/vr_diskcache.cpp|preparedLock 1
-Quake/vr/vr_diskcache.cpp|progCache 1
-Quake/vr/vr_diskcache.cpp|progWriteFailed 1
-Quake/vr/vr_diskcache.cpp|progWriting 1
 Quake/vr/vr_diskcache.cpp|writes 1
 Quake/vr/vr_dlightmap.cpp|@cl 17
 Quake/vr/vr_dlightmap.cpp|@cl_numvisedicts 2
