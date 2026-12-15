@@ -26,13 +26,10 @@ vr/vr_legsweep
 vr/vr_lootbeams
 vr/vr_main
 vr/vr_meleeaudit
-vr/vr_motion
-vr/vr_motion_play
 vr/vr_mpavatar
 vr/vr_mptest
 vr/vr_navfollow
 vr/vr_physics
-vr/vr_playerhit
 vr/vr_portals
 vr/vr_ragtool
 vr/vr_selfshot

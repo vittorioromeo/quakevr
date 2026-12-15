@@ -12146,3 +12146,9 @@ Windows dev and release checks, Android native, boundary probes, seat matrix and
 Moved cord controls to each seat and kept the campaign hint in server save state. Split torch restoration, close-up staging, motion review targeting and held-model observations from client presentation. The review ghost follows its initiating seat. 42 mixed units remain.
 
 Windows dev and release checks, Android native, boundary probes, 85 seat checks and three views passed. Verified lighter and flame tests, the hint across save/load and map transition, close-up staging and motion CSV capture. The review queue was empty in the smoke run, so it did not demonstrate ghost playback.
+
+### Separate motion capture, playback and player body geometry (2026-12-15)
+
+Server capture samples the selected local player and streams nearby entities into the recorder. Playback requests placement and equipment through the hosted stage. Both sides use one geometry implementation for player shapes and segment checks, with skeleton observations on the client.
+
+Windows dev, both release checks, Android native, boundary and seat checks passed. The same 203-frame mock recording replayed against a dummy with identical hand deltas across the playback split. Motion headers and 20/20 aim checks passed. All twelve body zones matched for the player and bot on both hosts. One listen bot disarm check missed on the first run and passed unchanged on repeat. The lying trunk pose check failed identically on the older ddc1aa9832 executable (44/45 on each).

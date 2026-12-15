@@ -1,6 +1,8 @@
 // vr_motion.cpp -- the motion recorder: see vr_motion.hpp and docs/vr-port/MOTIONS.md. Recording, the
 // take file, the server's samples and the QC's events; playback is vr_motion_play.cpp.
 
+#include "vr_seat_observations.hpp"
+#include "vr_motion_capture.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -32,9 +34,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "keys.h"
@@ -49,7 +48,6 @@
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_recbutton.hpp"
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
@@ -758,36 +756,6 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
                               : "");
 }
 
-// A prop (not a weapon) carried in the hand (the player's mainhand_held / offhand_held): "model (classname)", else "".
-[[nodiscard]] za::String heldProp(int hand)
-{
-    // (No server, or one loading a map (sv.active false over SV_SpawnServer), or its player not in yet: nothing.)
-    if (!sv.active || svs.maxclients < 1 || !svs.clients || !svs.clients[0].active || !sv.qcvm.progs ||
-        !sv.qcvm.edicts || sv.qcvm.edict_size <= 0 || sv.qcvm.num_edicts < 2)
-    {
-        return {};
-    }
-    // A take also ends from a console command (vr_motion_stop) or the host frame's end, where no VM (or the
-    // client's) is current: read the server's.
-    qcvm_t* oldVm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldVm);
-    za::String     out;
-    const int      ofs    = progs::handFields(hand == HAND_MAIN).held;
-    edict_t* const player = progs::localPlayer();
-    const int      num    = ofs >= 0 && !player->free ? progs::fieldInt(player, ofs) : 0;
-    // (An edict reference in range and on an edict's start; one freed since is skipped below.)
-    if (num > 0 && num % qcvm->edict_size == 0 && num / qcvm->edict_size < qcvm->num_edicts)
-    {
-        edict_t*  ent   = PROG_TO_EDICT(num);
-        const int index = static_cast<int>(ent->v.modelindex);
-        if (!ent->free && index > 0 && index < MAX_MODELS && sv.models[index])
-        {
-            out = va("%s (%s)", sv.models[index]->name, PR_GetString(ent->v.classname));
-        }
-    }
-    PR_PopQCVM(oldVm);
-    return out;
-}
 
 // " name=value" (no space first in an empty line), the value's spaces made `_` if `underscores`: appended in place (a
 // header's settings are thousands: no temporary strings, the voice note's replay builds one as the note starts).
@@ -1159,8 +1127,6 @@ za::Optional<ServerSample> latest; // the last server frame's sample (each row m
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 za::U32 latestFrame = 0; // its number (Row::svFrame)
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
-ServerSample* sampling = nullptr; // the sample VR_Motion_Sample is filling
-// seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 bool tickThisFrame = false;
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 double tickDt = 0.0;
@@ -1169,23 +1135,6 @@ za::Vector<Event> frameEvents;
 
 bool armedOrRecording();
 
-// The nearest live monster to `from` (FL_MONSTER, the training dummy too), or null.
-[[nodiscard]] edict_t* nearestMonster(const glm::vec3& from)
-{
-    return progs::nearestBy(1,
-                            4096.f,
-                            [&](const edict_t* e)
-    {
-        if (!(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f || static_cast<int>(e->v.solid) == SOLID_NOT)
-        {
-            return 4096.f;
-        }
-        const glm::vec3 mid{e->v.origin[0] + (e->v.mins[0] + e->v.maxs[0]) * 0.5f,
-                            e->v.origin[1] + (e->v.mins[1] + e->v.maxs[1]) * 0.5f,
-                            e->v.origin[2] + (e->v.mins[2] + e->v.maxs[2]) * 0.5f};
-        return glm::distance(mid, from);
-    });
-}
 
 // ----------------------------------------------------------------------------
 // Recording
@@ -1451,8 +1400,8 @@ void finishTake()
     info.origin0      = first->origin;
     info.t0           = first->realtime;
     info.take         = takeNumber;
-    info.heldMain     = heldProp(HAND_MAIN);
-    info.heldOff      = heldProp(HAND_OFF);
+    info.heldMain     = heldProp(seatobs::commandSeat(), HAND_MAIN);
+    info.heldOff      = heldProp(seatobs::commandSeat(), HAND_OFF);
 
     // Written in the background; never lost quietly: if it can't go into motions/, it goes into the
     // game folder, and failing that stays in memory (vr_motion_save_unsaved tries again), with a warning
@@ -1604,9 +1553,7 @@ void pollSaves(bool wait)
 // rows (no QC sample: its cost) and of the nearby entities (entityStep apart), saved beside a note as a take
 // ----------------------------------------------------------------------------
 
-constexpr double entityStep   = 0.1;    // the nearby entities' snapshots: 10 a second
-constexpr float  entityRadius = 1024.f; // within this many units of the player (about 31 m at vr_world_scale 1.25)
-constexpr int    entityMost   = 32;     // at most so many a snapshot (the nearest)
+constexpr double entityStep = 0.1; // the nearby entities' snapshots: 10 a second
 
 // A ring of items kept for `window` seconds: the oldest overwritten once it is older than that, else one more added.
 template <typename T>
@@ -1658,26 +1605,6 @@ void straighten(za::Vector<T>& items, za::SizeT oldest, double from, TimeOf&& ti
     items.erase(items.begin(), items.begin() + static_cast<za::PtrDiffT>(drop));
 }
 
-// An entity near the player in a snapshot (POD: the ring is overwritten in place).
-struct EntitySnap
-{
-    double    realtime{0.0};
-    double    svTime{0.0};
-    int       ent{0};
-    char      classname[32]{};
-    char      think[32]{}; // its think function: the monster's animation state (army_run3, ogre_smash5, ...)
-    char      model[48]{};
-    glm::vec3 origin{0.f}, angles{0.f}, velocity{0.f};
-    float     health{0.f};
-    int       frame{0};
-    int       flags{0};
-    int       enemy{0};       // its enemy's entity number (0: none)
-    float     knockdown{0.f}; // vr_knockdown (1: a ragdoll while alive), vr_corpse, vr_foegrab_hold
-    float     corpse{0.f};
-    float     held{0.f};
-    float     armour{0.f}; // the player's
-    float     extra{0.f};  // an armed grunt's weapon id (vr_ag_wid; -1 its fists), the player's ammo (currentammo)
-};
 
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 TimeRing<Row> replayRows;
@@ -1696,10 +1623,6 @@ int replayRowCount = 0;
 double replayEntCost = 0.0;
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 int replayEntCount = 0;
-// seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
-int replayAgFieldWid = -2; // vr_ag_wid's offset (-1: none; -2: not looked up since the progs loaded)
-// seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
-const void* replayAgProgs = nullptr;
 
 [[nodiscard]] bool replayWanted()
 {
@@ -1740,96 +1663,6 @@ void replayPush(Row&& r)
     replayRows.push(ZA_MOVE(r), replayWindow(), [](const Row& t) { return t.realtime; });
 }
 
-void copyName(char* out, za::SizeT size, const char* s)
-{
-    q_strlcpy(out, s ? s : "", size);
-}
-
-// The server's entities near the player, every entityStep (the server frame's end; its VM current).
-void sampleEntities(edict_t* player)
-{
-    if (realtime < replayEntsNext || cls.signon != SIGNONS)
-    {
-        return;
-    }
-    replayEntsNext = realtime + entityStep;
-    if (replayAgProgs != qcvm->progs)
-    {
-        replayAgProgs    = qcvm->progs;
-        replayAgFieldWid = progs::fields().vr_ag_wid;
-    }
-    const glm::vec3 from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    const auto&     f        = progs::fields();
-    const int       heldMain = f.mainhand_held >= 0 ? progs::fieldInt(player, f.mainhand_held) : 0;
-    const int       heldOff  = f.offhand_held >= 0 ? progs::fieldInt(player, f.offhand_held) : 0;
-
-    // The nearest monsters (alive or not), the held things, and the player.
-    za::InPlaceVector<za::Pair<float, int>, entityMost> closeBy;
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free)
-        {
-            continue;
-        }
-        const int  prog    = EDICT_TO_PROG(e);
-        const bool monster = (static_cast<int>(e->v.flags) & FL_MONSTER) != 0;
-        const bool held    = prog == heldMain || prog == heldOff;
-        if (!monster && !held && e != player)
-        {
-            continue;
-        }
-        const float d = e == player || held ? 0.f : glm::distance(from, geom::vec(e->v.origin));
-        if (d > entityRadius)
-        {
-            continue;
-        }
-        if (closeBy.size() == entityMost)
-        {
-            za::SizeT worst = 0;
-            for (za::SizeT k = 1; k < closeBy.size(); k++)
-            {
-                worst = closeBy[k].first > closeBy[worst].first ? k : worst;
-            }
-            if (closeBy[worst].first <= d)
-            {
-                continue;
-            }
-            closeBy[worst] = {d, i};
-            continue;
-        }
-        closeBy.pushBack({d, i});
-    }
-    const double window = replayWindow();
-    for (const auto& [d, i] : closeBy)
-    {
-        edict_t*   e = EDICT_NUM(i);
-        EntitySnap s;
-        s.realtime = realtime;
-        s.svTime   = qcvm->time;
-        s.ent      = i;
-        copyName(s.classname, sizeof(s.classname), PR_GetString(e->v.classname));
-        const int think = static_cast<int>(e->v.think);
-        copyName(s.think,
-                 sizeof(s.think),
-                 think > 0 && think < qcvm->progs->numfunctions ? PR_GetString(qcvm->functions[think].s_name) : "");
-        const int model = static_cast<int>(e->v.modelindex);
-        copyName(s.model, sizeof(s.model), model > 0 && model < MAX_MODELS && sv.models[model] ? sv.models[model]->name : "");
-        s.origin    = {e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        s.angles    = {e->v.angles[0], e->v.angles[1], e->v.angles[2]};
-        s.velocity  = {e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]};
-        s.health    = e->v.health;
-        s.frame     = static_cast<int>(e->v.frame);
-        s.flags     = static_cast<int>(e->v.flags);
-        s.enemy     = e->v.enemy ? NUM_FOR_EDICT(PROG_TO_EDICT(e->v.enemy)) : 0;
-        s.knockdown = progs::fieldFloatOr(e, f.vr_knockdown, 0.f);
-        s.corpse    = progs::fieldFloatOr(e, f.vr_corpse, 0.f);
-        s.held      = progs::fieldFloatOr(e, f.vr_foegrab_hold, 0.f);
-        s.armour    = e == player ? e->v.armorvalue : 0.f;
-        s.extra     = e == player ? e->v.currentammo : progs::fieldFloatOr(e, replayAgFieldWid, 0.f);
-        replayEnts.push(ZA_MOVE(s), window, [](const EntitySnap& x) { return x.realtime; });
-    }
-}
 
 bool writeEntities(const za::String& path, double t0, const za::Vector<EntitySnap>& ents)
 {
@@ -2039,7 +1872,6 @@ void categoryChanged(cvar_t* /* var */)
 
 void initPlayback(); // vr_motion_play.cpp
 void playAfterTracking(TrackingState& tracking, FrameState& frame);
-void playServerSample(edict_t*& target);
 void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt);
 void playServerFrame();
 bool playWantsSamples();
@@ -2116,8 +1948,8 @@ bool saveReplay(const za::String& takePath, const za::String& entsPath, za::Stri
     info.yaw0         = first->headAngles.y;
     info.origin0      = first->origin;
     info.t0           = first->realtime;
-    info.heldMain     = heldProp(HAND_MAIN);
-    info.heldOff      = heldProp(HAND_OFF);
+    info.heldMain     = heldProp(seatobs::commandSeat(), HAND_MAIN);
+    info.heldOff      = heldProp(seatobs::commandSeat(), HAND_OFF);
     // The header's settings lines (thousands of settings, a few ms to write) made on the pool from a copy.
     za::String   header   = takeHeaderOf(info, first, 0, count, 0, dummyAttacks, nullptr);
     SettingsSnap settings = snapSettings();
@@ -2254,57 +2086,26 @@ void serverFrame()
         latest.reset();
         return;
     }
-    if (!sv.active || !svs.clients[0].active || !progs::bindings().isVrProgs)
+    const double sampleStart = Sys_DoubleTime();
+    const bool   replay      = replayWanted();
+    const bool   entities    = replay && realtime >= replayEntsNext && cls.signon == SIGNONS;
+    const double window      = entities ? replayWindow() : 0.;
+    ServerSample s;
+    if (!capture(seatobs::commandSeat(), qcWanted, entities, s, [window](EntitySnap& snap) {
+        replayEnts.push(ZA_MOVE(snap), window, [](const EntitySnap& x) { return x.realtime; });
+    }))
     {
+        latest.reset();
         return;
     }
-
-    const double sampleStart = Sys_DoubleTime();
-    edict_t*     player      = progs::localPlayer();
-    ServerSample s;
-    s.time     = qcvm->time;
-    s.player   = true;
-    s.origin   = {player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    s.velocity = {player->v.velocity[0], player->v.velocity[1], player->v.velocity[2]};
-    s.onGround = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
-
-    edict_t* target = nearestMonster(s.origin);
-    playServerSample(target); // a playback's target, while it plays
-    if (target)
-    {
-        s.monster       = true;
-        s.monEnt        = NUM_FOR_EDICT(target);
-        s.monClass      = progs::targetClass(target); // ("vr_dummy": the training dummy, whatever its enemy)
-        s.monOrigin     = {target->v.origin[0], target->v.origin[1], target->v.origin[2]};
-        s.monMins       = {target->v.mins[0], target->v.mins[1], target->v.mins[2]};
-        s.monMaxs       = {target->v.maxs[0], target->v.maxs[1], target->v.maxs[2]};
-        s.monAngles     = {target->v.angles[0], target->v.angles[1], target->v.angles[2]};
-        s.monTargetname = PR_GetString(target->v.targetname);
-        s.monHealth     = target->v.health;
-    }
-
-    // (The instant replay alone: no QC sample, the striking points and parry state only the evaluation reads.)
-    if (const func_t fn = progs::bindings().Motion_Sample; fn && qcWanted)
-    {
-        sampling                = &s;
-        s.qc                    = true;
-        pr_global_struct->time  = qcvm->time;
-        pr_global_struct->self  = EDICT_TO_PROG(player);
-        pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-        G_INT(OFS_PARM0)        = target ? EDICT_TO_PROG(target) : 0; // (world)
-        PR_ExecuteProgram(fn);
-        sampling = nullptr;
-    }
+    if (entities)
+        replayEntsNext = realtime + entityStep;
     latest.emplace(ZA_MOVE(s));
     latestFrame++;
-    if (replayWanted())
+    if (replay && !qcWanted)
     {
-        sampleEntities(player);
-        if (!qcWanted) // (the sample and the snapshot, the replay's alone)
-        {
-            replayEntCost += Sys_DoubleTime() - sampleStart;
-            replayEntCount++;
-        }
+        replayEntCost += Sys_DoubleTime() - sampleStart;
+        replayEntCount++;
     }
 }
 
@@ -2434,56 +2235,13 @@ void frame()
     text3d::queueOverlay(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, rec == Rec::Off ? 0.05f : 0.07f);
 }
 
-void qcEvent(const char* kind, const char* sub, int hand, float value, const float* at, edict_t* targ, const char* detail)
+bool wantsEvents()
 {
-    if (!armedOrRecording() && !playing() && !replayWanted())
-    {
-        return;
-    }
-    Event e;
-    e.kind  = kind ? kind : "";
-    e.sub   = sub ? sub : "";
-    e.hand  = hand;
-    e.value = value;
-    e.hasAt = at && (at[0] != 0.f || at[1] != 0.f || at[2] != 0.f);
-    if (e.hasAt)
-    {
-        e.at = {at[0], at[1], at[2]};
-    }
-    e.target = targ && NUM_FOR_EDICT(targ) != 0 ? PR_GetString(targ->v.classname) : "";
-    e.detail = detail ? detail : "";
+    return armedOrRecording() || playing() || replayWanted();
+}
+void recordEvent(Event&& e)
+{
     frameEvents.pushBack(ZA_MOVE(e));
-}
-
-void qcPoint(int hand, const float* at, const char* name)
-{
-    if (sampling && (hand == HAND_OFF || hand == HAND_MAIN))
-    {
-        if (sampling->points[hand].size() == ServerSample::maxPoints)
-        {
-            Con_Warning("VR_Motion_Sample: more than %d points for hand %d (ServerSample::maxPoints): \"%s\" left out\n",
-                        static_cast<int>(ServerSample::maxPoints),
-                        hand,
-                        name ? name : "");
-            return;
-        }
-        sampling->points[hand].pushBack({{at[0], at[1], at[2]}, name ? name : ""});
-    }
-}
-
-void qcValue(const char* key, const float* value)
-{
-    if (sampling && key)
-    {
-        if (sampling->values.size() == ServerSample::maxValues)
-        {
-            Con_Warning("VR_Motion_Sample: more than %d values (ServerSample::maxValues): \"%s\" left out\n",
-                        static_cast<int>(ServerSample::maxValues),
-                        key);
-            return;
-        }
-        sampling->values.emplaceBack(key, geom::vec(value));
-    }
 }
 
 namespace

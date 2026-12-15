@@ -11,7 +11,10 @@
 // vr_motion_eval (vr_motion_eval.cpp) plays many takes, each in the map loaded afresh, and checks each one's
 // events against quakevr/motions/expect.cfg; what the two files share is vr_motion_play_internal.hpp.
 
-#include "vr_api_progs.h"
+#include "vr_motion_capture.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_motion_stage.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
@@ -39,18 +42,13 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "world.h"
 #include "host.h"
 #include "vr_backend.hpp"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
 #include "vr_twohand.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
@@ -75,7 +73,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_srvrandom.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -521,37 +518,6 @@ cvars::Snapshot savedSettings; // the values before a playback
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 za::String setupFoegrab; // vr_foegrab's value, held off during the setup (startPlayback); "" when not
 
-// The training dummies as the take's enemy now (QC VR_Dummy_RetypeAll: vr_dummy_type, just applied), before the take
-// is placed against one: each stands as a new entity (its box and origin its enemy's).
-void retypeDummies()
-{
-    const func_t fn = progs::bindings().Dummy_RetypeAll;
-    if (!fn || !sv.active)
-    {
-        return;
-    }
-    qcvm_t* const old = qcvm;
-    if (old != &sv.qcvm)
-    {
-        if (old)
-        {
-            PR_SwitchQCVM(nullptr);
-        }
-        PR_SwitchQCVM(&sv.qcvm);
-    }
-    pr_global_struct->time  = qcvm->time;
-    pr_global_struct->self  = EDICT_TO_PROG(qcvm->edicts);
-    pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-    PR_ExecuteProgram(fn);
-    if (old != &sv.qcvm)
-    {
-        PR_SwitchQCVM(nullptr);
-        if (old)
-        {
-            PR_SwitchQCVM(old);
-        }
-    }
-}
 
 void applySettings(const Take& take, bool melee)
 {
@@ -905,74 +871,29 @@ void (*onDone)(const Report&) = nullptr; // the evaluation's
 namespace
 {
 
-[[nodiscard]] edict_t* findTarget(const za::String& wanted, const za::String& recordedClass, const glm::vec3& from)
-{
-    if (!wanted.empty() && wanted[0] == '#')
-    {
-        const int n = atoi(wanted.cStr() + 1);
-        if (n > 0 && n < qcvm->num_edicts && !EDICT_NUM(n)->free)
-        {
-            return EDICT_NUM(n);
-        }
-        return nullptr;
-    }
-    const auto nearestOf = [&](const za::String& className) -> edict_t*
-    {
-        edict_t* best     = nullptr;
-        float    bestDist = 1e9f;
-        progs::forEachEdict(1,
-                            [&](edict_t* e)
-        {
-            if (className != progs::targetClass(e))
-            {
-                return;
-            }
-            const float d = glm::distance(geom::vec(e->v.origin), from);
-            if (d < bestDist)
-            {
-                bestDist = d;
-                best     = e;
-            }
-        });
-        return best;
-    };
-    if (!wanted.empty())
-    {
-        return nearestOf(wanted);
-    }
-    if (!recordedClass.empty())
-    {
-        if (edict_t* e = nearestOf(recordedClass))
-        {
-            return e;
-        }
-    }
-    return nearestOf("vr_dummy");
-}
-
 // Works out where the player goes (server side, the first setup frame): the take's offset from its
 // monster, turned into this world.
-void workOutPlacement(edict_t* player)
+void workOutPlacement(int seat)
 {
-    const Frame&    f0 = take.frames.front();
-    const glm::vec3 here{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    edict_t* target    = opts.atSet ? nullptr : findTarget(opts.target, f0.hasMon ? f0.monClass : za::String{}, here);
-    targetEnt          = target ? NUM_FOR_EDICT(target) : 0;
-    report.targetClass = target ? progs::targetClass(target) : "";
-    report.targetName  = target ? PR_GetString(target->v.classname) : "";
+    const Frame& f0    = take.frames.front();
+    const auto   scene = stage::subject(seat, opts.atSet, opts.target, f0.hasMon ? f0.monClass : za::String{});
+    const auto   here  = scene.here;
+    targetEnt          = scene.ent;
+    report.targetClass = scene.targetClass;
+    report.targetName  = scene.targetName;
     placed             = true;
-    if ((!target && !opts.atSet) || !opts.place)
+    if ((!targetEnt && !opts.atSet) || !opts.place)
     {
         delta       = opts.yawSet ? opts.yaw - take.yaw0 : 0.f;
         placeOrigin = here;
-        if (!target)
+        if (!targetEnt)
         {
             report.warnings += "no target in this map; ";
         }
         return;
     }
-    const glm::vec3 tOrigin = opts.atSet ? opts.at : geom::vec(target->v.origin);
-    const float     tYaw    = opts.atSet ? opts.atYaw : target->v.angles[1];
+    const glm::vec3 tOrigin = opts.atSet ? opts.at : scene.origin;
+    const float     tYaw    = opts.atSet ? opts.atYaw : scene.yaw;
 
     if (!opts.atSet && f0.hasMon && f0.hasMonW && f0.hasOrg && !opts.yawSet && f0.monClass == report.targetClass)
     {
@@ -1018,87 +939,6 @@ void workOutPlacement(edict_t* player)
                 delta);
 }
 
-void placePlayer(edict_t* player)
-{
-    // Where its box is free: a take recorded in noclip (setpos) may have the feet a little in the floor
-    // (the server would put the player back where it was), or a step may be higher here.
-    glm::vec3  at   = placeOrigin;
-    bool       free = false;
-    const auto fits = [&](const glm::vec3& p)
-    {
-        vec3_t o{p.x, p.y, p.z};
-        return !SV_Move(o, player->v.mins, player->v.maxs, o, MOVE_NORMAL, player).startsolid;
-    };
-    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
-    for (float up = 0.f; up <= 18.f && !free; up += 0.25f)
-    {
-        if (fits(placeOrigin + glm::vec3{0.f, 0.f, up}))
-        {
-            free = true;
-            at.z = placeOrigin.z + up;
-            if (up > 0.f)
-            {
-                report.warnings += va("placed %.2f units higher (the take's spot is in the floor here); ", up);
-            }
-        }
-    }
-    // Into the target (a take recorded in noclip, or a synthetic take against a box turned another way):
-    // stepped back from it until the boxes are apart (from a point given, `at`: from a wall there, as one stands).
-    if (!free && (targetEnt > 0 || opts.atSet))
-    {
-        const glm::vec3 t = opts.atSet
-                                ? opts.at
-                                : glm::vec3{EDICT_NUM(targetEnt)->v.origin[0], EDICT_NUM(targetEnt)->v.origin[1], 0.f};
-        glm::vec3       away{placeOrigin.x - t.x, placeOrigin.y - t.y, 0.f};
-        away = glm::length(away) > 0.01f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
-        // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
-        for (float back = 0.5f; back <= 32.f && !free; back += 0.5f)
-        {
-            // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
-            for (float up = 0.f; up <= 2.f && !free; up += 0.25f)
-            {
-                const glm::vec3 p = placeOrigin + away * back + glm::vec3{0.f, 0.f, up};
-                if (fits(p))
-                {
-                    free = true;
-                    at   = p;
-                    report.warnings += va("placed %.1f units further from the target (the boxes overlapped); ", back);
-                }
-            }
-        }
-    }
-    if (!free && report.warnings.find("overlaps") == za::StringView::nPos)
-    {
-        report.warnings += "the player's box overlaps something where the take has it (recorded in noclip?); ";
-    }
-    placeOrigin         = at;
-    player->v.origin[0] = placeOrigin.x;
-    player->v.origin[1] = placeOrigin.y;
-    player->v.origin[2] = placeOrigin.z;
-    VectorCopy(player->v.origin, player->v.oldorigin); // (else a stuck check puts it back where it was)
-    player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
-    SV_LinkEdict(player, false);
-}
-
-void equip(edict_t* player)
-{
-    const func_t fn = progs::bindings().Motion_Equip;
-    if (!fn || !take.hasWeapons)
-    {
-        return;
-    }
-    const Frame& f0 = take.frames.front();
-    for (const int h : {HAND_MAIN, HAND_OFF})
-    {
-        pr_global_struct->time  = qcvm->time;
-        pr_global_struct->self  = EDICT_TO_PROG(player);
-        pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-        G_FLOAT(OFS_PARM0)      = static_cast<float>(h);
-        G_FLOAT(OFS_PARM1)      = static_cast<float>(h == HAND_MAIN && opts.weapon >= 0 ? opts.weapon : f0.wid[h]);
-        G_FLOAT(OFS_PARM2)      = static_cast<float>(f0.wflags[h]);
-        PR_ExecuteProgram(fn);
-    }
-}
 
 // A take recorded with the training dummy's attacks on (QC vr_dummy.qc): its target does each of the take's
 // "strike" events (a wind-up, a blow and its damage, a miss; QC VR_Dummy_Replay) in the server frame that plays the
@@ -1124,9 +964,7 @@ void doStrikes(za::SizeT upTo)
             {
                 continue;
             }
-            const func_t fn     = progs::bindings().Dummy_Replay;
-            edict_t*     target = targetEnt > 0 && targetEnt < qcvm->num_edicts ? EDICT_NUM(targetEnt) : nullptr;
-            if (!fn || !target || target->free || !progs::isTrainingDummy(target))
+            if (!stage::strike(targetEnt, what, e.value))
             {
                 if (report.warnings.find("dummy's strikes") == za::StringView::nPos)
                 {
@@ -1134,12 +972,6 @@ void doStrikes(za::SizeT upTo)
                 }
                 continue;
             }
-            pr_global_struct->time  = qcvm->time;
-            pr_global_struct->self  = EDICT_TO_PROG(target);
-            pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-            G_FLOAT(OFS_PARM0)      = what;
-            G_FLOAT(OFS_PARM1)      = e.value;
-            PR_ExecuteProgram(fn);
             strikesDone++;
         }
     }
@@ -1385,7 +1217,7 @@ void stopPlayback(const char* why)
         Con_Printf("vr_motion_play: plays in the mock headset only (vr_backend mock)\n");
         return false;
     }
-    if (!sv.active || !svs.clients[0].active || !progs::bindings().isVrProgs || !hands::current().valid)
+    if (!stage::ready(seatobs::commandSeat()) || !hands::current().valid)
     {
         Con_Printf("vr_motion_play: load a map first (map vrmelee-recording)\n");
         return false;
@@ -1456,7 +1288,7 @@ void stopPlayback(const char* why)
         setupFoegrab = vr_foegrab.string;
         Cvar_SetQuick(&vr_foegrab, "0");
     }
-    retypeDummies();
+    stage::retypeDummies();
     // Nothing left from what played before (the last take's head is not a step into this one): a take plays the same
     // after any other, or alone (vr_motion_eval's shards).
     hands::resetForPlayback();
@@ -1476,7 +1308,7 @@ void stopPlayback(const char* why)
     targetEnt     = 0;
     replayRows.clear();
     srand(1); // (the engine's rand() and QC's random(): the same draws every time)
-    qvr::srvrandom::seedNow(1u);
+    stage::resetRandom();
     return true;
 }
 
@@ -1575,10 +1407,10 @@ void play_f()
     {
         mapGiven = mapGiven || !q_strcasecmp(Cmd_Argv(i), "map");
     }
-    const bool     keepMap = sv.active && !mapGiven && (!o.place || !o.target.empty());
+    const bool     keepMap = svstatus::local().active && !mapGiven && (!o.place || !o.target.empty());
     const Backend* be      = backend();
     if (be && ZA_STRCMP(be->name(), "mock") == 0 && !keepMap &&
-        (!sv.active || q_strcasecmp(cl.mapname, playMap.cStr()) != 0))
+        (!svstatus::local().active || q_strcasecmp(cl.mapname, playMap.cStr()) != 0))
     {
         if (!COM_FileExists(va("maps/%s.bsp", playMap.cStr()), nullptr))
         {
@@ -1722,26 +1554,9 @@ bool gameClockFixed()
 int serverFrameOverride(double& frametime)
 {
     // (Before this host frame's server frame: the dummy's strikes in the take's frame it plays.)
-    if (state == State::Play && take.dummyAttacks && sv.active)
+    if (state == State::Play && take.dummyAttacks && svstatus::local().active)
     {
-        qcvm_t* const old = qcvm;
-        if (old != &sv.qcvm)
-        {
-            if (old)
-            {
-                PR_SwitchQCVM(nullptr);
-            }
-            PR_SwitchQCVM(&sv.qcvm);
-        }
         doStrikes(cur);
-        if (old != &sv.qcvm)
-        {
-            PR_SwitchQCVM(nullptr);
-            if (old)
-            {
-                PR_SwitchQCVM(old);
-            }
-        }
     }
 
     if (state == State::Idle && !fixedLoading && vr_fixed_frames.value != 0.f &&
@@ -1817,27 +1632,33 @@ void playAfterTracking(TrackingState& tracking, FrameState& frame)
 
 void playServerFrame()
 {
-    if (state != State::Setup || !sv.active || !svs.clients[0].active)
-    {
+    if (state != State::Setup)
         return;
-    }
-    edict_t* player = progs::localPlayer();
+    const int seat = seatobs::commandSeat();
+    if (!stage::ready(seat))
+        return;
+    const auto place = [&](const glm::vec3* velocity)
+    { stage::place(seat, placeOrigin, targetEnt, opts.atSet ? &opts.at : nullptr, report.warnings, velocity); };
     if (!placed)
     {
-        workOutPlacement(player);
+        workOutPlacement(seat);
     }
     if (placeRequest)
     {
         placeRequest = false;
         if (opts.place)
         {
-            placePlayer(player);
+            place(nullptr);
         }
     }
     if (equipRequest)
     {
         equipRequest = false;
-        equip(player);
+        if (take.hasWeapons)
+        {
+            const auto& f0 = take.frames.front();
+            stage::equip(seat, f0.wid, f0.wflags, opts.weapon);
+        }
     }
     if (launchRequest)
     {
@@ -1845,21 +1666,14 @@ void playServerFrame()
         launchRequest = false;
         if (opts.place)
         {
-            placePlayer(player);
-            player->v.velocity[0] = placeVelocity.x;
-            player->v.velocity[1] = placeVelocity.y;
-            player->v.velocity[2] = placeVelocity.z;
-            VR_FindRadius_MayMove(player); // (findradiusmoving's movers)
+            place(&placeVelocity);
         }
     }
 }
 
-void playServerSample(edict_t*& target)
+int playbackTarget()
 {
-    if (state != State::Idle && targetEnt > 0 && targetEnt < qcvm->num_edicts && !EDICT_NUM(targetEnt)->free)
-    {
-        target = EDICT_NUM(targetEnt);
-    }
+    return state != State::Idle ? targetEnt : 0;
 }
 
 void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
@@ -1921,7 +1735,7 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
         case State::Play:
         case State::Post:
         {
-            if (!sv.active || !hands::current().valid)
+            if (!svstatus::local().active || !hands::current().valid)
             {
                 stopPlayback("the game ended");
                 return;

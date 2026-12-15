@@ -3319,13 +3319,13 @@ Quake/vr/vr_monsterdata.cpp|defaults 1
 Quake/vr/vr_monsterdata.cpp|keyNames 1
 Quake/vr/vr_monsterdata.cpp|texts 1
 Quake/vr/vr_motion.cpp|@cl 12
-Quake/vr/vr_motion.cpp|@localPlayer 2
-Quake/vr/vr_motion.cpp|@sv 74
-Quake/vr/vr_motion_play.cpp|@SV_Move 1
+Quake/vr/vr_motion.cpp|@sv 63
+Quake/vr/vr_motion_capture.cpp|@sv 9
 Quake/vr/vr_motion_play.cpp|@cl 2
-Quake/vr/vr_motion_play.cpp|@localPlayer 1
-Quake/vr/vr_motion_play.cpp|@sv 17
+Quake/vr/vr_motion_play.cpp|@sv 4
 Quake/vr/vr_motion_review.cpp|@cl 2
+Quake/vr/vr_motion_stage.cpp|@SV_Move 1
+Quake/vr/vr_motion_stage.cpp|@sv 1
 Quake/vr/vr_motion_take.hpp|@sv 1
 Quake/vr/vr_moveguard.cpp|slots 1
 Quake/vr/vr_mpavatar.cpp|@cl 66
@@ -3607,11 +3607,11 @@ Quake/vr/vr_playergore.cpp|skinScratch 1
 Quake/vr/vr_playergore.cpp|test 1
 Quake/vr/vr_playergore.cpp|testChance 1
 Quake/vr/vr_playerhit.cpp|@SV_Move 5
-Quake/vr/vr_playerhit.cpp|@cl 2
-Quake/vr/vr_playerhit.cpp|@cl_entities 1
 Quake/vr/vr_playerhit.cpp|@localPlayer 3
 Quake/vr/vr_playerhit.cpp|@sv 6
 Quake/vr/vr_playerhit.cpp|aimTally 1
+Quake/vr/vr_playerhit_view.cpp|@cl 2
+Quake/vr/vr_playerhit_view.cpp|@cl_entities 1
 Quake/vr/vr_players_iter.cpp|@loop:for(inti=1;i<=last;++i) 1
 Quake/vr/vr_playerscheme_server.cpp|@sv 1
 Quake/vr/vr_playersteps.cpp|@currentCtx 4
@@ -5914,8 +5914,6 @@ reviewed:Quake/vr/vr_motion.cpp|preroll 1
 reviewed:Quake/vr/vr_motion.cpp|rawTracking 1
 reviewed:Quake/vr/vr_motion.cpp|readouts 1
 reviewed:Quake/vr/vr_motion.cpp|rec 1
-reviewed:Quake/vr/vr_motion.cpp|replayAgFieldWid 1
-reviewed:Quake/vr/vr_motion.cpp|replayAgProgs 1
 reviewed:Quake/vr/vr_motion.cpp|replayEntCost 1
 reviewed:Quake/vr/vr_motion.cpp|replayEntCount 1
 reviewed:Quake/vr/vr_motion.cpp|replayEnts 1
@@ -5925,7 +5923,6 @@ reviewed:Quake/vr/vr_motion.cpp|replayRowCost 1
 reviewed:Quake/vr/vr_motion.cpp|replayRowCount 1
 reviewed:Quake/vr/vr_motion.cpp|replayRows 1
 reviewed:Quake/vr/vr_motion.cpp|rows 1
-reviewed:Quake/vr/vr_motion.cpp|sampling 1
 reviewed:Quake/vr/vr_motion.cpp|savedThisSession 1
 reviewed:Quake/vr/vr_motion.cpp|stopTime 1
 reviewed:Quake/vr/vr_motion.cpp|takeCounts 1
@@ -5937,6 +5934,7 @@ reviewed:Quake/vr/vr_motion.cpp|taken 1
 reviewed:Quake/vr/vr_motion.cpp|tickDt 1
 reviewed:Quake/vr/vr_motion.cpp|tickThisFrame 1
 reviewed:Quake/vr/vr_motion.cpp|unsaved 1
+reviewed:Quake/vr/vr_motion_capture.cpp|sampling 1
 reviewed:Quake/vr/vr_motion_child.cpp|exitCode 1
 reviewed:Quake/vr/vr_motion_child.cpp|process 1
 reviewed:Quake/vr/vr_motion_eval.cpp|evalFileOpts 1

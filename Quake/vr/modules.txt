@@ -487,3 +487,10 @@ client local vr/vr_chainsaw vr/vr_closeup_diag vr/vr_walltorch
 server authoritative vr/vr_chainsaw_save vr/vr_walltorch_server vr/vr_closeup_server
 client local vr/vr_motion_review vr/vr_view_diag
 server authoritative vr/vr_motion_target vr/vr_view_observations
+client local vr/vr_motion
+server authoritative vr/vr_motion_capture
+client local vr/vr_motion_play
+server authoritative vr/vr_motion_stage
+server authoritative vr/vr_playerhit
+client local vr/vr_playerhit_view
+shared stateless vr/vr_playerhit_geometry
