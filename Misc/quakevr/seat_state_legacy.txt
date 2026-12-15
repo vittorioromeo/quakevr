@@ -3516,9 +3516,8 @@ Quake/vr/vr_navshaft.cpp|@sv 13
 Quake/vr/vr_nethud.cpp|@cl 1
 Quake/vr/vr_nethud.cpp|@seat::current 1
 Quake/vr/vr_netlookup.cpp|lookups 1
-Quake/vr/vr_netmove.cpp|@cl 1
-Quake/vr/vr_netmove.cpp|@seat::current 1
-Quake/vr/vr_netmove.cpp|@sv 5
+Quake/vr/vr_netmove.cpp|@sv 4
+Quake/vr/vr_netmove_client.cpp|@currentCtx 1
 Quake/vr/vr_netragdoll.cpp|@cl 8
 Quake/vr/vr_netragdoll.cpp|@cl_entities 5
 Quake/vr/vr_netragdoll.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities;num++) 1
@@ -6222,10 +6221,8 @@ reviewed:Quake/vr/vr_navshaft.cpp|crush 1
 reviewed:Quake/vr/vr_navshaft.cpp|mapShafts 1
 reviewed:Quake/vr/vr_netmove.cpp|applying 1
 reviewed:Quake/vr/vr_netmove.cpp|moveLogQuant 1
-reviewed:Quake/vr/vr_netmove.cpp|moveScratch 1
-reviewed:Quake/vr/vr_netmove.cpp|netmoveClientStateReset 1
-reviewed:Quake/vr/vr_netmove.cpp|selftestScratch 1
 reviewed:Quake/vr/vr_netmove.cpp|serverSlots 1
+reviewed:Quake/vr/vr_netmove_client.cpp|netmoveClientStateReset 1
 reviewed:Quake/vr/vr_netragdoll.cpp|bodyLog 1
 reviewed:Quake/vr/vr_netragdoll.cpp|serverScratch 1
 reviewed:Quake/vr/vr_netsnap.cpp|building 1

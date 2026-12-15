@@ -11372,7 +11372,7 @@ def lock_compare(s, h1, h2, steps):
 def lock_moves_diff(s, h1, h2):
     """(B14e) Each player's moves the same in both runs (every value the world got, by number from his first; the
     lockstep's inputs: a client's view a function of its moves). Where they differ, the first few moves noted with the
-    values' indices (vr_netmove.cpp visitMove's order) and both runs' values."""
+    values' indices (vr_netmove_codec.cpp visitMove's order) and both runs' values."""
     m1, m2 = h1["moves"], h2["moves"]
     for slot in sorted(set(k[0] for k in m1) | set(k[0] for k in m2)):
         r1 = set(k[1] for k in m1 if k[0] == slot)

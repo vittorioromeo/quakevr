@@ -1,7 +1,7 @@
 // vr_netsnap.cpp -- snapshots down, acknowledged and delta-coded, and the entities' interpolation buffer
 // (vr_netsnap.hpp; MP_PLAN.md, B7b).
 
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_server.hpp"
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"

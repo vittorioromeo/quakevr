@@ -9,7 +9,7 @@
 // they come up (QVR_CLC_VOICE), passed on to every other client in his datagram (QVR_SVC_VOICE) under his voice budget.
 
 #include "vr_voicechat.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_server.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
 #include "vr_api_core.h"

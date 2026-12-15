@@ -300,3 +300,6 @@ client local vr/vr_burnfx_test vr/vr_ctrlicons vr/vr_deskaudio vr/vr_floorcal vr
 client local vr/vr_holstersetup vr/vr_magholster vr/vr_menupause vr/vr_motion_eval vr/vr_poserec
 client local vr/vr_shaderload vr/vr_shoulderjoin vr/vr_splitjoin vr/vr_takes
 client replicated vr/vr_nethud vr/vr_savefx
+server authoritative vr/vr_netmove
+client predicted vr/vr_netmove_client
+shared stateless vr/vr_netmove_codec

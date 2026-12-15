@@ -33,7 +33,6 @@
 
 #include "q_defs.h"
 #include "common.h"
-#include "server.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -135,42 +134,6 @@ inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an av
            : key < ragKey       ? 4
                                 : 5;
 }
-
-// Server (sv_main.c through vr_api.h). begin: whether this datagram's records go into a snapshot (a remote client that
-// sends QVR_CLC_MOVES, vr_net_snapshots on); then take() cuts each record off the end of `msg`; end() writes the snapshot.
-[[nodiscard]] bool serverBegin(client_t* client);
-// (B13c) vr_net_sendhz: whether a remote snapshot client gets his datagram this server frame (on his beat), else held.
-[[nodiscard]] bool serverSendsNow(client_t* client);
-// (ragsync2) The player entity of the client whose snapshot is being made (0: none): his own hands' holds in it.
-[[nodiscard]] int serverPlayer();
-// (review 2026-11-18, finding 12) What a remote client may be sent a second, B/s (0: no cap): his vr_net_rate under the
-// server's vr_net_rate_max (his 0: the server's). The snapshot's bucket and the voice relay's share of it.
-[[nodiscard]] int clientRate(const client_t* client);
-void              serverTake(sizebuf_t* msg, int at, int key);
-void              serverRecord(int key, const za::U8* data, int len);
-void              serverEnd(sizebuf_t* msg);
-void serverCharge(int bytes);          // the datagram whose snapshot serverEnd wrote: its size, off his rate's bucket
-void serverAck(int slot, za::U32 seq); // QVR_CLC_MOVES's acknowledgement
-void serverReset(int slot, bool keepCounts = false); // a new connection's (or, counts kept, a new map's spawn)
-// (B13c) What his client drew a record from: the server times of his kept snapshots made at or before `upTo` that
-// carried record `key` new or changed (his interpolation buffer took a place from each), newest first, at most `most`,
-// back to one without the record (out of his sight: his buffer starts again after it) -> their count; `oldest`: the
-// oldest time walked (-1: no snapshots kept, NetQuake's datagrams); `sightBegan`: the walk ended at one without it.
-int serverSentTimes(int slot, int key, double upTo, double* out, int most, double& oldest, bool& sightBegan);
-struct ServerCounts
-{
-    int       sent{0}, full{0}, delta{0}, cut{0};
-    int       rate{0};       // his rate (B/s; 0 none)
-    long long waited{0};     // changed records that waited (his rate, or a full datagram)
-    int       waitFrames{0}; // snapshots in which any waited
-    long long bytes{0};
-    long long cosmeticBytes{0};  // (B12c) the cosmetic fragments' entries' bytes ...
-    long long cosmeticWaited{0}; // ... and their changed records that waited for their budget (or his rate)
-    long long ragHeld{0};        // (ragsync) ragdolls' changed records held by vr_net_ragdoll_bytes
-    long long ragWaited{0};      // (ragsync2) ragdolls' records that waited (held, or no room left by the others)
-    za::U32   seq{0}, acked{0};
-};
-[[nodiscard]] ServerCounts serverCounts(int slot);
 
 // Client. ack: the newest snapshot read (QVR_CLC_MOVES), 0 none. parse: QVR_SVC_SNAPSHOT's body (its records parsed).
 [[nodiscard]] za::U32 clientAck();

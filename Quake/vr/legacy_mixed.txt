@@ -145,7 +145,6 @@ vr/vr_mpavatar
 vr/vr_mpdownload
 vr/vr_mptest
 vr/vr_navfollow
-vr/vr_netmove
 vr/vr_netragdoll
 vr/vr_netsnap
 vr/vr_permanent

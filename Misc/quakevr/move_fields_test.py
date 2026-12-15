@@ -29,7 +29,7 @@ def main():
             raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
-    raw, delta = "vr_move.cpp", "vr_netmove.cpp"
+    raw, delta = "vr_move.cpp", "vr_netmove_codec.cpp"
     for unit in (raw, delta):
         check(unit, source(unit))
     for member in ("int pressHand{-1};", "size16{16};"):

@@ -30,7 +30,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_server.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"

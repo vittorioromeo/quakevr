@@ -8,7 +8,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_navfollow.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_client.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_netragdoll.hpp"

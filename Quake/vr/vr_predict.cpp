@@ -26,6 +26,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_netmove_server.hpp"
+#include "vr_netmove_client.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"

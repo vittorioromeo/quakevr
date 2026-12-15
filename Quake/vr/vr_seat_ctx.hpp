@@ -72,6 +72,10 @@ public:
     {
         return eye_;
     }
+    [[nodiscard]] bool connected() const
+    {
+        return net_.cstatic.state == ca_connected && net_.cstatic.netcon;
+    }
     [[nodiscard]] bool isRemoteClient() const;
 };
 

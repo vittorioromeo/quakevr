@@ -60,26 +60,4 @@ void              dequantize(const Quant& q, WireMove& m);
 void               writeDelta(sizebuf_t* buf, const Quant& base, const Quant& q);
 [[nodiscard]] bool readDelta(const Quant& base, Quant& q);
 
-// Client: whether this connection sends QVR_CLC_MOVES (a remote Quake VR server); then CL_SendMove calls writeMoves
-// instead of writing clc_move. `record`: this move is sent (not one of the two dumped after a signon, not a demo's).
-[[nodiscard]] bool clientUses();
-void               writeMoves(sizebuf_t* buf, const WireMove& m, bool record);
-// QVR_SVC_MOVEACK's body; a new connection's or map's state (VR_OnClientClearState).
-void parseAck();
-void clientClear();
-// (B13) The moves' acknowledgements' round trip in seconds, smoothed (0: none yet on this connection); `newest`: the last.
-[[nodiscard]] double clientRoundTrip(double* newest = nullptr);
-// The newest move sent (0: none yet) and a sent move by number, as the server reads it (false: gone from the ring).
-[[nodiscard]] za::U32 clientNewest();
-[[nodiscard]] bool    clientMoveAt(za::U32 seq, WireMove& m);
-// The moves sent on this connection the server has not acknowledged (the harness's lockstep: vr_mp_lockstep_ahead).
-[[nodiscard]] za::U32 clientPending();
-[[nodiscard]] za::U32 clientSent();      // the moves sent since clientClear
-[[nodiscard]] int     clientPeakBytes(); // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
-
-// vr_netmove_selftest (the codec: values, round trips, deltas read back, an idle move's bytes; ends "netmove selftest:
-// N passed, M failed").
-void selftest_f();
-void init();
-
 } // namespace qvr::netmove

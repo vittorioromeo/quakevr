@@ -11874,3 +11874,9 @@ Windows dev and both release checks passed. Quest native compiled. The 40 build 
 Moved 65 units out of the mixed inventory. Shared platform services now compile without server and client state. Client UI, presentation and test commands use read-only host status for local map, clock, capacity and pause checks. Pose Studio asks the server for positions and a count instead of entering its VM. Movement and prediction server declarations have separate headers.
 
 Windows dev, both release configurations and Android native built. 49 boundary checks passed. 227 mixed units remain.
+
+### Movement packets (2026-12-15)
+
+The move codec builds shared, with separate server receive and client send units. The send scratch belongs to its connection's seat. Client resets still preserve the sequence number. The compile probes now reject wrong-side APIs and exercise omitted move fields against the extracted codec.
+
+The 65-unit batch passed all 20 beta groups (536 scenes run, four skipped). Windows dev and release builds and 53 boundary probes passed after the move split. Multiplayer passed the seat, overflow, movement, prediction and HUD checks. The simulated loss upload budget varied on both sides of the change, including a failure with the pre-split executable. The wire constants, quantization, delta operations and server receive loop were compared to the prior source. No thresholds changed.

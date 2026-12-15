@@ -106,7 +106,7 @@
 #include "vr_api_content.h"
 #include "vr_netmove_server.hpp"
 #include "vr_predict_server.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_server.hpp"
 #include "vr_netragdoll.hpp"
 
 
