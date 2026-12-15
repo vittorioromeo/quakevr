@@ -17,7 +17,7 @@ void spotPrint(const char* from, DebugLook input);
 void aimHeights(DebugLook input);
 // vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
 void spotTestInit();
-void spotTestFrame(TestView input, bool kicking, int& drawnLines);
+void spotTestFrame(const TestView& input, int& drawnLines);
 
 struct Marker
 {

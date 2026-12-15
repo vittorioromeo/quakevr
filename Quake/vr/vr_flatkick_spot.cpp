@@ -21,7 +21,7 @@
 // grunt there and still, the kick running, the game's blow counted, the kick over); a wait past giveUp frames is a FAIL
 // "timed out". Ends "flat_kick_spot_test: N passed, M failed".
 
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_flat.hpp"
@@ -310,7 +310,7 @@ void finish()
     t.on = false;
 }
 
-[[nodiscard]] bool stepTest(TestView input, SpotTest& t, bool kicking, int& drawnLines)
+[[nodiscard]] bool stepTest(const TestView& input, SpotTest& t, int& drawnLines)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -371,7 +371,7 @@ void finish()
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
             }
-            if (!input.grounded || kicking)
+            if (!input.grounded || input.kick.running)
             {
                 t.frames = 2;
             }
@@ -385,7 +385,7 @@ void finish()
             }
             break;
         case Stage::Kick:
-            if (kicking)
+            if (input.kick.running)
             {
                 t.stage  = Stage::Run;
                 t.frames = 0;
@@ -416,7 +416,7 @@ void finish()
             {
                 t.last = spot(p, t.yaw, 0.f);
             }
-            if (c.ran && !kicking)
+            if (c.ran && !input.kick.running)
             {
                 if (++t.kick >= 2)
                 {
@@ -783,14 +783,14 @@ void spotTestInit()
     Cmd_AddCommand("vr_flat_kick_spot_test", spotTest_f); // Debug > Tests (kickspot)
 }
 
-void spotTestFrame(TestView input, bool kicking, int& drawnLines)
+void spotTestFrame(const TestView& input, int& drawnLines)
 {
     SpotTest& t = spt;
     if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 10 || stepTest(input, t, kicking, drawnLines))
+    if (++t.total > giveUp * 10 || stepTest(input, t, drawnLines))
     {
         if (t.total > giveUp * 10)
         {

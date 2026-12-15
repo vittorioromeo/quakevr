@@ -18,7 +18,7 @@
 // kick running, the game's blow counted, the kick over); a wait past giveUp frames is a FAIL "timed out". Ends
 // "flat_kick_jump_test: N passed, M failed".
 
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include "cvar_type.h"
@@ -98,6 +98,7 @@ struct Blow
 
 struct JumpTest
 {
+    int            seat{-1};
     bool           on{false};
     bool           shots{false};
     Stage          stage{Stage::Wait};
@@ -197,7 +198,7 @@ constexpr int firstShot = 3;
 }
 
 // kicks: the hit kick's grunt put onto the held foot (its box's middle just past the foot's full extension, still).
-[[nodiscard]] bool moveGruntOntoFoot(TestView input, const JumpTest& t)
+[[nodiscard]] bool moveGruntOntoFoot(const TestView& input, const JumpTest& t)
 {
     if (!sv.active)
     {
@@ -409,20 +410,20 @@ void finish()
 }
 
 // The shots' kicks (2: from his side, 3: in his eyes) through flatkick::shotTime.
-void takeShots(JumpTest& t, float since)
+void takeShots(const TestView& input, JumpTest& t, float since)
 {
     if (t.kick < firstShot)
     {
         return;
     }
-    while (t.shot < shotCount && since >= shotTime(t.shot))
+    while (t.shot < shotCount && since >= pose::shotTime(input.kick, t.shot))
     {
         Cbuf_AddText("screenshot\n");
         t.shot++;
     }
 }
 
-[[nodiscard]] bool stepTest(TestView input, JumpTest& t)
+[[nodiscard]] bool stepTest(const TestView& input, JumpTest& t)
 {
     t.frames++;
     const bool jumpKick = t.kick >= 1;
@@ -457,7 +458,7 @@ void takeShots(JumpTest& t, float since)
             {
                 t.grunt = findGrunt();
             }
-            if (!input.grounded || busy() || (t.kick == hitKick && t.grunt == 0))
+            if (!input.grounded || input.kick.running || (t.kick == hitKick && t.grunt == 0))
             {
                 t.frames = 2; // (still landing, the last kick still going, or the grunt not there yet: wait on)
             }
@@ -488,11 +489,11 @@ void takeShots(JumpTest& t, float since)
             }
             break;
         case Stage::Kick:
-            if (busy())
+            if (input.kick.running)
             {
                 if (t.kick <= hitKick)
                 {
-                    t.blows[t.kick].drawnJump = jumping();
+                    t.blows[t.kick].drawnJump = input.kick.jump;
                 }
                 t.stage  = Stage::Run;
                 t.frames = 0;
@@ -505,11 +506,11 @@ void takeShots(JumpTest& t, float since)
         case Stage::Run:
         {
             Posed       p;
-            const bool  seen = posed(p);
-            const auto& h    = jumpHold();
+            const bool  seen = pose::legPose(input.kick, p);
+            const auto& h    = input.kick.hold;
             if (seen)
             {
-                takeShots(t, p.since);
+                takeShots(input, t, p.since);
                 const int i = static_cast<int>(p.since * 72.f + 0.5f);
                 if (t.kick < 2 && i >= 0 && i < sampleCount)
                 {
@@ -542,7 +543,7 @@ void takeShots(JumpTest& t, float since)
                 t.gruntMoved = moveGruntOntoFoot(input, t);
             }
             const GameReport& r = gameReport();
-            if (!busy() && r.kicks != t.kicksWas)
+            if (!input.kick.running && r.kicks != t.kicksWas)
             {
                 if (t.kick <= hitKick)
                 {
@@ -586,7 +587,10 @@ void takeShots(JumpTest& t, float since)
 
 void jumpTest_f()
 {
-    jt       = JumpTest{};
+    jt      = JumpTest{};
+    jt.seat = Cmd_LocalSeat();
+    if (jt.seat < 0)
+        return;
     jt.on    = true;
     jt.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     neutralJumpRows();
@@ -600,10 +604,10 @@ void jumpTestInit()
     Cmd_AddCommand("vr_flat_kick_jump_test", jumpTest_f);
 }
 
-void jumpTestFrame(TestView input)
+void jumpTestFrame(const TestView& input)
 {
     JumpTest& t = jt;
-    if (!t.on || !sv.active || !input.signedOn)
+    if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }

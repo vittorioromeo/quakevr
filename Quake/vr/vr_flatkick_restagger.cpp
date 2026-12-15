@@ -15,8 +15,7 @@
 // Each wait is a condition (the grunt there, the shove counted, its stagger seen); a wait past giveUp frames is a FAIL
 // "timed out". Ends "flat_restagger_test: N passed, M failed".
 
-#include "vr_flatkick.hpp"
-#include "vr_flatplay.hpp"
+#include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -73,6 +72,7 @@ enum class Stage
 
 struct RestaggerTest
 {
+    int            seat{-1};
     bool           on{false};
     Stage          stage{Stage::Wait};
     int            trial{0};
@@ -144,20 +144,20 @@ void check(bool ok, const char* what)
     return glm::length(glm::vec2{a.x - b.x, a.y - b.y});
 }
 
-[[nodiscard]] bool shoveFree()
+[[nodiscard]] bool shoveFree(const TestView& input)
 {
-    return !busy() && !flatplay::shoving(0) && !flatplay::shoving(1);
+    return !input.kick.running && !input.view.shoving();
 }
 
 // The shove asked once, again only if it did not take; true once the game counted it.
-[[nodiscard]] bool shoveLanded(RestaggerTest& t)
+[[nodiscard]] bool shoveLanded(const TestView& input, RestaggerTest& t)
 {
     t.blowFrames++;
     if (gameReport().shoves != t.countWas)
     {
         return true;
     }
-    if (t.blowFrames == 1 || !(flatplay::shoving(0) || flatplay::shoving(1)))
+    if (t.blowFrames == 1 || !input.view.shoving())
     {
         Cbuf_AddText("vr_flat_shove_now\n");
         t.blowFrames = 1;
@@ -210,7 +210,7 @@ void next(RestaggerTest& t)
     t.frames = 0;
 }
 
-[[nodiscard]] bool step(TestView input, RestaggerTest& t)
+[[nodiscard]] bool step(const TestView& input, RestaggerTest& t)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -272,7 +272,7 @@ void next(RestaggerTest& t)
             }
             break;
         case Stage::Settle:
-            if (g && t.frames >= 10 && shoveFree())
+            if (g && t.frames >= 10 && shoveFree(input))
             {
                 t.from      = geom::vec(g->v.origin);
                 t.travelMax = 0.f;
@@ -299,7 +299,7 @@ void next(RestaggerTest& t)
             }
             break;
         case Stage::Blow:
-            if (shoveLanded(t))
+            if (shoveLanded(input, t))
             {
                 t.stage  = twice(t.trial) ? Stage::Stagger : Stage::Watch;
                 t.frames = 0;
@@ -313,7 +313,7 @@ void next(RestaggerTest& t)
         case Stage::Stagger:
         {
             const bool staggering = g && fieldOf(g, "vr_knockdown") == 1.f && fieldOf(g, "vr_kd_stagger") != 0.f;
-            if (staggering && t.frames >= staggerFrames && shoveFree())
+            if (staggering && t.frames >= staggerFrames && shoveFree(input))
             {
                 // (Him moved behind it along his look, againGap from its middle: the shove's sweep reaches it.)
                 const float     y = glm::radians(input.yaw);
@@ -358,7 +358,7 @@ void next(RestaggerTest& t)
             break;
         }
         case Stage::Again:
-            if (shoveLanded(t))
+            if (shoveLanded(input, t))
             {
                 const bool restaggered = gameReport().restaggers != t.restaggersWas;
                 const bool over        = gameReport().restaggerTopples != t.topplesWas;
@@ -412,7 +412,10 @@ void next(RestaggerTest& t)
 
 void restaggerTest_f()
 {
-    rt             = RestaggerTest{};
+    rt      = RestaggerTest{};
+    rt.seat = Cmd_LocalSeat();
+    if (rt.seat < 0)
+        return;
     rt.on          = true;
     rt.chanceWas   = vr_knockdown_chance.value;
     rt.surpriseWas = vr_knockdown_surprise.value;
@@ -427,10 +430,10 @@ void restaggerTestInit()
     Cmd_AddCommand("vr_flat_restagger_test", restaggerTest_f); // Debug > Tests (stagger2)
 }
 
-void restaggerTestFrame(TestView input)
+void restaggerTestFrame(const TestView& input)
 {
     RestaggerTest& t = rt;
-    if (!t.on)
+    if (!t.on || t.seat != input.seat)
     {
         return;
     }

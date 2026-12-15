@@ -64,12 +64,12 @@
 namespace qvr::flatkick
 {
 using namespace pose;
-const Kick& pose::drawn(int seatNo)
+namespace
+{
+const Kick& drawn(int seatNo)
 {
     return seat::part<Kick>(seat::at(seatNo), seat::Part::FlatKick);
 }
-namespace
-{
 
 // The kicking leg's chain is solved this share short of straight (its length times its stretch): the knee keeps a
 // little bend, on its own side, and never pops through.
@@ -693,11 +693,6 @@ VrKick sampleKick(int seat)
     return kickInput(drawn(seat));
 }
 
-const JumpHold& jumpHold()
-{
-    return seatKick().hold;
-}
-
 void press(const char* from)
 {
     Kick& k = st();
@@ -784,7 +779,19 @@ void spotDraw()
 }
 void frame(bool on)
 {
-    TestView testView{CL_SeatIndex(), cls.signon == SIGNONS, cl.onground != 0, cl.viewangles[YAW], cl.viewangles[PITCH]};
+    Kick& k = seatKick();
+
+    static constexpr TestProbes probes{[] { return flatplay::shoving(HAND_MAIN) || flatplay::shoving(HAND_OFF); },
+                                       flatplay::crouchHeld,
+                                       flatplay::crouchRatio,
+                                       flatplay::proneRatio,
+                                       [] { return flatplay::blowBlocked(false) != nullptr; },
+                                       flatplay::tiredSpeed,
+                                       torsoTwist,
+                                       handsShift};
+
+    const TestView
+        testView{probes, k, CL_SeatIndex(), cls.signon == SIGNONS, cl.onground != 0, cl.viewangles[YAW], cl.viewangles[PITCH]};
     testFrame(testView);
     aimTestFrame();
     hitTestFrame(testView);
@@ -793,16 +800,15 @@ void frame(bool on)
     tiltTestFrame(testView);
     stompTestFrame(testView);
     stompGunTestFrame();
-    spotTestFrame(testView, seatKick().running, seatKick().markerLines);
+    spotTestFrame(testView, k.markerLines);
     restaggerTestFrame(testView);
     vrTestFrame();
-    Kick& k = st();
     if (!on)
     {
         k.running = false;
         return;
     }
-    testShots(testView.seat);
+    testShots(testView);
     if (!k.running)
     {
         return;
@@ -1418,38 +1424,12 @@ void footPosed(int side, const glm::vec3& toe, const glm::mat3& shin, const glm:
 
 int stompStage()
 {
-    const Kick& k = st();
-    if (!k.running || !k.stomp)
-    {
-        return 0;
-    }
-    const Times w = times();
-    const float t = static_cast<float>(vr_gametime - k.at);
-    return t < w.chamber ? 1 : t < w.extendStart() ? 2 : t < w.impact() ? 3 : t < w.recoverStart() ? 4 : 5;
-}
-
-StompTimes stompTimes()
-{
-    const Kick& k = st();
-    const Times w = timing(k.speed, true);
-    return {w.chamber, w.top, w.extend, w.hold, w.recover};
+    return stageAt(st(), vr_gametime);
 }
 
 const StompFoot& stompFoot()
 {
     return st().foot;
-}
-
-float shotTime(int i)
-{
-    const Times w             = times();
-    const float at[shotCount] = {w.chamber * 0.5f,
-                                 w.extendStart(),
-                                 w.extendStart() + w.extend * 0.5f,
-                                 w.impact(),
-                                 w.retractStart() + w.retract * 0.5f,
-                                 w.recoverStart() + w.recover * 0.5f};
-    return at[za::clamp(i, 0, shotCount - 1)];
 }
 
 bool stomping()
@@ -1466,13 +1446,7 @@ bool jumping()
 
 bool posed(Posed& out)
 {
-    const Kick& k = st();
-    if (!k.running || !k.posedSeen)
-    {
-        return false;
-    }
-    out = k.posedLeg;
-    return true;
+    return legPose(st(), out);
 }
 
 float torsoLean()
@@ -1504,14 +1478,5 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift)
     shift += -fwd * (follow * back + p.j * za::clamp(vr_flat_kick_cam_impact_back.value, -16.f, 16.f)) -
              kickUp * (follow * down);
 }
-
-bool extension(float& yaw, float& pitch)
-{
-    const Kick& k = st();
-    yaw           = k.footYaw;
-    pitch         = k.footPitch;
-    return k.extended;
-}
-
 
 } // namespace qvr::flatkick

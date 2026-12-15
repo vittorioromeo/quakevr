@@ -24,7 +24,8 @@
 // Each wait is a condition (the grunt there, down or dead and still, the kick running, the game's blow counted, the kick
 // over); a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_test: N passed, M failed".
 
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
+#include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -173,6 +174,7 @@ struct Phases
 
 struct StompTest
 {
+    int            seat{-1};
     bool           on{false};
     bool           shots{false};
     Phases         ph;
@@ -291,10 +293,10 @@ void checkThreshold()
     check(!stompWanted(350.f) && stompWanted(360.f - 280.f), "a pitch sent as 0..360 is read as -180..180 (350: 10 up)");
 }
 
-void checkPhases();
-void checkAim(TestView input, const Result& d);
+void checkPhases(const TestView& input);
+void checkAim(const TestView& input, const Result& d);
 
-void finish(TestView input)
+void finish(const TestView& input)
 {
     StompTest&  t                = stt;
     const char* names[kindCount] = {"downed grunt", "standing grunt", "corpse", "level kick", "corpse's limb"};
@@ -385,17 +387,17 @@ void finish(TestView input)
               za::abs(c.asked - c.punch * stompDmg * c.quad * (c.limbPiece >= 0 ? c.limbMul : 1.f)) < slack,
           "the limb multiplier is a corpse's limb's only (not a living body's, not a corpse's torso)");
     checkAim(input, d);
-    checkPhases();
+    checkPhases(input);
     t.tally.verdict("flat_kick_stomp_test");
     t.on = false;
 }
 
 // stomp2: one frame of the downed grunt's stomp (`counted`: the game's stomp counted by now).
-void samplePhases(StompTest& t, bool counted)
+void samplePhases(const TestView& input, StompTest& t, bool counted)
 {
     Phases&          ph = t.ph;
-    const int        s  = stompStage();
-    const StompFoot& f  = stompFoot();
+    const int        s  = pose::stageAt(input.kick, vr_gametime);
+    const StompFoot& f  = input.kick.foot;
     if (s > 0)
     {
         if (s < ph.last || s > ph.last + 1)
@@ -417,8 +419,8 @@ void samplePhases(StompTest& t, bool counted)
             ph.footSeen = true;
             ph.lastFoot = f.at;
         }
-        ph.twistMax  = za::max(ph.twistMax, torsoTwist());
-        ph.twistLast = torsoTwist();
+        ph.twistLast = input.view.torsoTwist();
+        ph.twistMax  = za::max(ph.twistMax, ph.twistLast);
         ph.count[s]++;
         ph.last = s;
         if (s == 2 && f.drawn)
@@ -435,7 +437,8 @@ void samplePhases(StompTest& t, bool counted)
             ph.foot = f;
         }
         Posed ps;
-        while (t.shots && ph.shot < shotCount && posed(ps) && ps.since >= shotTime(ph.shot))
+        while (t.shots && ph.shot < shotCount && pose::legPose(input.kick, ps) &&
+               ps.since >= pose::shotTime(input.kick, ph.shot))
         {
             Cbuf_AddText("screenshot\n");
             ph.shot++;
@@ -445,7 +448,7 @@ void samplePhases(StompTest& t, bool counted)
     if (s > 0 || ph.wasRunning)
     {
         float     step = 0.f;
-        glm::vec3 now[2]{handsShift(HAND_MAIN), handsShift(HAND_OFF)};
+        glm::vec3 now[2]{input.view.handsShift(HAND_MAIN), input.view.handsShift(HAND_OFF)};
         for (int h = 0; h < 2; h++)
         {
             step        = za::max(step, ph.handsSeen ? glm::distance(now[h], ph.hands[h]) : 0.f);
@@ -471,10 +474,11 @@ void samplePhases(StompTest& t, bool counted)
 }
 
 // stomp2's checks on the downed grunt's stomp.
-void checkPhases()
+void checkPhases(const TestView& input)
 {
     const Phases&    ph    = stt.ph;
-    const StompTimes w     = stompTimes();
+    const auto       times = pose::timing(input.kick.speed, true);
+    const StompTimes w{times.chamber, times.top, times.extend, times.hold, times.recover};
     const StompFoot& f     = ph.foot;
     const float      fps   = 72.f;
     const auto       spent = [&](int a, int b)
@@ -560,7 +564,7 @@ void checkPhases()
 
 // stomp3: the stomp's target leans towards the crosshair: stompAhead against its formula; the game's spot and the drawn
 // foot's the same.
-void checkAim(TestView input, const Result& d)
+void checkAim(const TestView& input, const Result& d)
 {
     const progs::ServerVm vm;
     const edict_t*        p = progs::loopbackPlayer(input.seat);
@@ -593,7 +597,7 @@ void checkAim(TestView input, const Result& d)
           "the game's stomp and the drawn foot aim at the same spot");
 }
 
-[[nodiscard]] bool stepTest(TestView input, StompTest& t)
+[[nodiscard]] bool stepTest(const TestView& input, StompTest& t)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -744,7 +748,7 @@ void checkAim(TestView input, const Result& d)
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n"); // (stomp2's strip: from his side)
                 }
             }
-            if (!input.grounded || busy())
+            if (!input.grounded || input.kick.running)
             {
                 t.frames = 2;
             }
@@ -760,9 +764,9 @@ void checkAim(TestView input, const Result& d)
             }
             break;
         case Stage::Kick:
-            if (busy())
+            if (input.kick.running)
             {
-                t.results[t.kick].stomp = stomping();
+                t.results[t.kick].stomp = input.kick.stomp;
                 t.stage                 = Stage::Run;
                 t.frames                = 0;
             }
@@ -777,9 +781,9 @@ void checkAim(TestView input, const Result& d)
             const int          kicks = gameReport().kicks - t.kicksWas;
             if (kind == FlatkickStompKind::Down)
             {
-                samplePhases(t, sr.stomps != t.before.stomps);
+                samplePhases(input, t, sr.stomps != t.before.stomps);
             }
-            if (!busy() && (sr.stomps != t.before.stomps || kicks > 0))
+            if (!input.kick.running && (sr.stomps != t.before.stomps || kicks > 0))
             {
                 Result& r = t.results[t.kick];
                 r.stomps  = sr.stomps - t.before.stomps;
@@ -832,7 +836,7 @@ void checkAim(TestView input, const Result& d)
                  static_cast<int>(t.stage),
                  t.grunt,
                  t.spawned ? 1 : 0,
-                 busy() ? 1 : 0));
+                 input.kick.running ? 1 : 0));
         return true;
     }
     return false;
@@ -840,7 +844,10 @@ void checkAim(TestView input, const Result& d)
 
 void stompTest_f()
 {
-    stt       = StompTest{};
+    stt      = StompTest{};
+    stt.seat = Cmd_LocalSeat();
+    if (stt.seat < 0)
+        return;
     stt.on    = true;
     stt.shots = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
     Con_Printf("flat_kick_stomp_test: started\n");
@@ -917,10 +924,10 @@ void stompTestInit()
     Cmd_AddCommand("vr_flat_kick_stomp_test", stompTest_f); // Debug > Tests (kickstomp)
 }
 
-void stompTestFrame(TestView input)
+void stompTestFrame(const TestView& input)
 {
     StompTest& t = stt;
-    if (!t.on || !sv.active || !input.signedOn)
+    if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }

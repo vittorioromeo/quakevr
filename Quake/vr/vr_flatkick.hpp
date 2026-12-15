@@ -26,27 +26,19 @@ struct State;
 namespace qvr::flatkick
 {
 [[nodiscard]] VrKick sampleKick(int seat);
-// One dispatch only. The tests steer the requesting view while inspecting its server player.
-struct TestView
-{
-    int    seat;
-    bool   signedOn, grounded;
-    float& yaw;
-    float& pitch;
-};
-
+struct TestView;
 
 // vr_flat_kick_now, vr_flat_kick_test, vr_flat_kick_aim_test, vr_flat_kick_report (Debug).
 void init();
 // jumpkick: vr_flat_kick_jump_test (vr_flatkick_jump.cpp): its command; its step once a frame (from frame()).
 void jumpTestInit();
-void jumpTestFrame(TestView input);
+void jumpTestFrame(const TestView& input);
 // kickmelee: vr_flat_kick_disarm_test (vr_flatkick_disarm.cpp): its command; its step once a frame (from frame()).
 void disarmTestInit();
-void disarmTestFrame(TestView input);
+void disarmTestFrame(const TestView& input);
 // kickaim: vr_flat_kick_tilt_test (vr_flatkick_tilt.cpp): its command; its step once a frame (from frame()).
 void tiltTestInit();
-void tiltTestFrame(TestView input);
+void tiltTestFrame(const TestView& input);
 
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
@@ -77,6 +69,7 @@ void apply(hands::State& s);
 
 // Whether a kick runs now (from the chamber to the foot back down).
 [[nodiscard]] bool busy();
+[[nodiscard]] bool jumping();
 
 // The drawn body's kicking leg (vr_avatar_legs.cpp solveLeg, the local player's own body only): `side` 0 the body's
 // left, 1 its right; `hip` the thigh's top, `thigh`/`shin` the bones' lengths. The leg goes out along the view's level
@@ -105,10 +98,7 @@ void footPosed(int side, const glm::vec3& toe, const glm::mat3& shin, const glm:
 // The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the
 // hand-off), halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
 inline constexpr int shotCount = 6;
-[[nodiscard]] float  shotTime(int i);
 
-// jumpkick: the running kick was pressed in the air (its own tunables and the game's Jumping multipliers).
-[[nodiscard]] bool jumping();
 // kicks (vr_flat_kick_jump_hold): a jumping kick's leg held out through the air, the running (or last) kick's.
 struct JumpHold
 {
@@ -124,7 +114,6 @@ struct JumpHold
     float  endHeight{-1.f}; // jumpkick2: units from his feet down to the ground as it ended (-1 none within 512)
     float  endFall{0.f};    // ... his fall's speed then (units/s, + down)
 };
-[[nodiscard]] const JumpHold& jumpHold();
 // jumpkick (vr_flat_kick_jump_test): the kicking leg as last posed, off its hip (the knee, the ankle), its kick's time
 // (seconds from the press) and the leg's chamber share then; false before any frame of the running kick.
 struct Posed
@@ -200,9 +189,6 @@ struct Tilt
 // client of another server's drawn kick (no server VM here), the server's rule with nothing in front.
 [[nodiscard]] float ownAim(float originZ, float pitch);
 
-// kickaim: the drawn kick's hip-to-foot line at full extension (its level yaw off the view's, + to his left; its pitch,
-// degrees down +); false before it got there.
-[[nodiscard]] bool extension(float& yaw, float& pitch);
 
 // The game's last kick (vr_melee_bash.cpp VR_FlatKick, and the two-handed shove's for comparison): what the tests read.
 struct GameReport
@@ -319,7 +305,7 @@ void setGameKicking(bool on, bool jump = false);
 void               setGameFlatBlow(bool on);
 // kickmomentum: vr_flat_kick_hit_test's running blows land as if he ran into the enemy this fast (units/s along the
 // blow, the game's running carry; the shove's vr_test_shove_run alike); 0 while no such blow (his own velocity).
-[[nodiscard]] float testRunSpeed();
+[[nodiscard]] float testRunSpeed(const edict_s* player);
 
 // kickmelee (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as
 // other melee attacks such as punches"): while VR_FlatKick_Weapons asks an armed enemy whether the kick struck its
@@ -428,7 +414,6 @@ struct StompTimes
 {
     float raise{0.f}, hold{0.f}, stomp{0.f}, settle{0.f}, recover{0.f};
 };
-[[nodiscard]] StompTimes stompTimes();
 // The stomping foot: at the contact (the first frame of the settle, the game's stomp sent then) and as last drawn.
 struct StompFoot
 {
@@ -480,7 +465,7 @@ struct StompReport
 [[nodiscard]] StompReport& stompReport();
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
 void stompTestInit();
-void stompTestFrame(TestView input);
+void stompTestFrame(const TestView& input);
 
 // kickspot (his words 2026-12-01, words_1201flat3 item 6: "add a debug option to see where the front kick would hit (like a
 // 3D spot)? The target location feels a bit off on enemies, I would like to see it and be able to tweak it";
@@ -517,6 +502,6 @@ struct Spot
 void spotDraw();
 // vr_flat_restagger_test (vr_flatkick_restagger.cpp; stagger2): its command; its step once a frame (from frame()).
 void restaggerTestInit();
-void restaggerTestFrame(TestView input);
+void restaggerTestFrame(const TestView& input);
 
 } // namespace qvr::flatkick
