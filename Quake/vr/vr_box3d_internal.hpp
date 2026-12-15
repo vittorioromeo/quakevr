@@ -292,7 +292,8 @@ struct RagdollBodies
     struct Written
     {
         bool      valid{false};
-        int       count{0}, heldBy{0};
+        int       count{0};
+        bool      held{false};
         za::U32   cut{0};
         float     frame{0.f};
         bool      bleeds{false};

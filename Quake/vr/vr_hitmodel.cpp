@@ -53,7 +53,9 @@
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_mem.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
+#include "vr_ragdoll_skin.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "vr_region_shared.h"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
@@ -378,6 +380,7 @@ mem::Scratch<RagdollScratch> ragdollScratch{"hit model ragdolls"};
 // blows share it; archive/PERF_1102.md, "Follow-up: a triangle hierarchy").
 struct SkinTree
 {
+    bool                   ragdollPose{};
     int                    num{0};
     za::U32                build{0};
     const Mesh*            mesh{nullptr};
@@ -387,16 +390,95 @@ struct SkinTree
 {
     return mem::heldBytes(x.nodes);
 }
+struct SkinMemo
+{
+    int                                     num{0};
+    const ragdoll::Rig*                     rig{nullptr};
+    const qmodel_t*                         model{nullptr};
+    int                                     numVerts{0}, bodies{0};
+    za::U32                                 cut{0};
+    float                                   scale{0.f};
+    za::Array<glm::quat, ragdoll::maxBones> rot{};
+    za::Array<glm::vec3, ragdoll::maxBones> pos{};
+    za::U32                                 build{0};
+    za::Vector<glm::vec3>                   verts, nors;
+    [[nodiscard]] bool                      same(const ragdoll::NetPose& p) const
+    {
+        // (bit for bit: a value that only compares equal, -0 and 0, is made again)
+        return rig == p.rig && model == p.rig->model && numVerts == p.rig->numVerts && bodies == p.bodies &&
+               cut == p.cut && !ZA_MEMCMP(&scale, &p.scale, sizeof(scale)) &&
+               !ZA_MEMCMP(rot.data(), p.rot, sizeof(glm::quat) * static_cast<za::SizeT>(p.bodies)) &&
+               !ZA_MEMCMP(pos.data(), p.pos, sizeof(glm::vec3) * static_cast<za::SizeT>(p.bodies));
+    }
+};
+[[nodiscard]] za::SizeT heldBytes(const SkinMemo& x) // (vr_mem.hpp)
+{
+    return mem::heldBytes(x.verts) + mem::heldBytes(x.nors);
+}
 struct SkinTrees
 {
+    za::Vector<SkinMemo> memos;
+    za::U32              serial{};
     za::Vector<SkinTree> trees; // (one an entity: its last)
     auto                 members()
     {
-        return mem::list(trees);
+        return mem::list(trees, memos, serial);
     }
 };
-mem::Cache<SkinTrees> skinTrees{"hit model skinned bounds", mem::MapChange | mem::ModelReload};
+mem::Cache<SkinTrees> skinTrees{"hit model skinned bounds", mem::MapChange | mem::ModelReload | mem::GameDirChange};
 constexpr za::SizeT   maxSkinTrees = 256; // (past it: all begun again)
+
+bool ragdollView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
+{
+    ragdoll::NetPose p;
+    if (!ragdoll::server::serverPose(num, p))
+        return false;
+    za::Vector<SkinMemo>& memos = skinTrees.memos;
+    SkinMemo*             m     = nullptr;
+    for (SkinMemo& x : memos)
+    {
+        if (x.num == num)
+        {
+            m = &x;
+            break;
+        }
+    }
+    if (!m || !m->same(p))
+    {
+        if (!m)
+        {
+            if (memos.size() >= maxSkinTrees)
+            {
+                memos.clear(); // (entities gone: begun again)
+            }
+            memos.pushBack(SkinMemo{});
+            m      = &memos.back();
+            m->num = num;
+        }
+        if (!ragdoll::skin(p, m->verts, &m->nors))
+        {
+            m->rig = nullptr; // (never the same as a ragdoll's)
+            return false;
+        }
+        m->rig       = p.rig;
+        m->model     = p.rig->model;
+        m->numVerts  = p.rig->numVerts;
+        m->bodies    = p.bodies;
+        m->cut       = p.cut;
+        m->scale     = p.scale;
+        const auto n = static_cast<za::SizeT>(p.bodies);
+        ZA_MEMCPY(m->rot.data(), p.rot, sizeof(glm::quat) * n);
+        ZA_MEMCPY(m->pos.data(), p.pos, sizeof(glm::vec3) * n);
+        if (++skinTrees.serial == 0)
+            ++skinTrees.serial;
+        m->build = skinTrees.serial;
+    }
+    pos   = m->verts.data();
+    nor   = m->nors.data();
+    count = za::min(m->verts.size(), m->nors.size());
+    build = m->build;
+    return true;
+}
 
 // The model's hierarchy refit to skinned vertices `pos` and normals `nor` (children after their parent: from the end).
 void refit(const Mesh& m, const glm::vec3* pos, const glm::vec3* nor, za::Vector<SkinBounds>& out)
@@ -450,7 +532,7 @@ void refit(const Mesh& m, const glm::vec3* pos, const glm::vec3* nor, za::Vector
             break;
         }
     }
-    if (t && t->build == d.build && t->mesh == d.mesh)
+    if (t && t->build == d.build && t->ragdollPose == d.ragdollPose && t->mesh == d.mesh)
     {
         return t->nodes.data();
     }
@@ -464,8 +546,9 @@ void refit(const Mesh& m, const glm::vec3* pos, const glm::vec3* nor, za::Vector
         t      = &trees.back();
         t->num = d.num;
     }
-    t->build = d.build;
-    t->mesh  = d.mesh;
+    t->ragdollPose = d.ragdollPose;
+    t->build       = d.build;
+    t->mesh        = d.mesh;
     refit(*d.mesh, d.skinned, d.skinnedN, t->nodes);
     return t->nodes.data();
 }
@@ -792,10 +875,11 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
     d.b           = d.origin + d.R * d.l;
     d.invNetScale = glm::vec3{1.f} / glm::max(glm::abs(ns), glm::vec3{1e-3f});
     d.num         = num;
+    d.ragdollPose = false;
     d.build       = 0u;
     // A ragdoll: its mesh as its parts carry it (the triangles tested one by one: the hierarchy's bounds are its
     // frames').
-    // (Both kept while unchanged, not copied: ragdoll::skinnedView, drawnpose::armedMeshView. The same vertices as made
+    // (Both kept while unchanged, not copied: ragdollView, drawnpose::armedMeshView. The same vertices as made
     // afresh, bit for bit; `build` names the making, so the hierarchy refit to it is kept too: skinBoundsOf.)
     QVR_TRACY_SCOPE(zoneSkinnedOf, "hit model: skinned/armed");
     const glm::vec3* skinPos   = nullptr;
@@ -804,7 +888,7 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
     za::U32          skinBuild = 0u;
     if (vr_hitmodel_skin_keep.value == 0.f)
     {
-        if (ragdoll::skinnedVertices(NUM_FOR_EDICT(ent), ragdollScratch.pos, &ragdollScratch.nor) &&
+        if (ragdoll::server::skinnedVertices(NUM_FOR_EDICT(ent), ragdollScratch.pos, &ragdollScratch.nor) &&
             ragdollScratch.pos.size() >= static_cast<za::SizeT>(d.mesh->numverts))
         {
             d.skinned  = ragdollScratch.pos.data();
@@ -821,14 +905,15 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
             d.blend    = 0.f;
         }
     }
-    else if (ragdoll::skinnedView(NUM_FOR_EDICT(ent), skinPos, skinNor, skinCount, skinBuild) &&
+    else if (ragdollView(NUM_FOR_EDICT(ent), skinPos, skinNor, skinCount, skinBuild) &&
              skinCount >= static_cast<za::SizeT>(d.mesh->numverts))
     {
-        d.skinned  = skinPos;
-        d.skinnedN = skinNor;
-        d.build    = skinBuild;
-        d.pose2    = d.pose1;
-        d.blend    = 0.f;
+        d.skinned     = skinPos;
+        d.skinnedN    = skinNor;
+        d.ragdollPose = true;
+        d.build       = skinBuild;
+        d.pose2       = d.pose1;
+        d.blend       = 0.f;
     }
     // An armed humanoid alive: its body as drawn on the authored rig (drawnpose::armedMesh: its posed arms, its takes,
     // its hit reactions), not its animation frame: a shot at its drawn arm meets that arm (archive/ROUND23.md, "Armed

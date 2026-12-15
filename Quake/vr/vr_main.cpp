@@ -2582,6 +2582,8 @@ void debugWindow_f()
 extern "C" void VR_Init()
 {
     state = new State{};
+    if (!isDedicated)
+        ragdoll::attachLocalView();
 
     VR_TimeInit();        // vr_startup_times, vr_walltime
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report

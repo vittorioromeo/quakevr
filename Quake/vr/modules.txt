@@ -245,8 +245,8 @@ client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps v
 client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
-client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game vr/vr_rigdata
-shared stateless vr/vr_rigpose vr/vr_rig2_pose
+client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game
+shared stateless vr/vr_rigpose vr/vr_rig2_pose vr/vr_rigpaths vr/vr_rig2_files
 client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
 client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
@@ -407,9 +407,9 @@ client local vr/vr_foegrab_client
 client local vr/vr_armrun vr/vr_flatfeet vr/vr_flatholster vr/vr_flatleanpose vr/vr_flattp
 server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
-server authoritative vr/vr_netragdoll_server
+server authoritative vr/vr_netragdoll_server vr/vr_ragdoll_server
 client local vr/vr_ragdoll
-shared stateless vr/vr_ragdoll_pose vr/vr_hand_angles vr/vr_weight_physics
+shared stateless vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client

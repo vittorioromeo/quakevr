@@ -44,7 +44,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_physsound.hpp"
 #include "vr_progs.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
@@ -508,7 +508,7 @@ bool analyse(ModelSteps& m, qmodel_t* model)
 {
     return e->v.health > 0.f && (static_cast<int>(e->v.flags) & FL_ONGROUND) &&
            static_cast<int>(e->v.movetype) == MOVETYPE_STEP && e->v.watertype >= CONTENTS_EMPTY &&
-           static_cast<int>(e->v.solid) != SOLID_NOT && !ragdoll::published(num);
+           static_cast<int>(e->v.solid) != SOLID_NOT && !ragdoll::server::published(num);
 }
 
 // The sound's way from the server: a take of its kind's sole, never the last one, at the foot.

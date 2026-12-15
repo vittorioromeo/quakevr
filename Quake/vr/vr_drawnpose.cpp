@@ -121,7 +121,7 @@ mem::Scratch<UnkeyedMesh> unkeyedMesh{"drawn pose unkeyed mesh"};
                                  za::U32&                      build);
 } // namespace
 
-za::U32 newBuild()
+static za::U32 newBuild()
 {
     lastBuild = lastBuild + 1u == 0u ? 1u : lastBuild + 1u;
     return lastBuild;

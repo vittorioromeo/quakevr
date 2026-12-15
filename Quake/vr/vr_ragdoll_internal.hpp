@@ -60,9 +60,8 @@ struct Published
     za::Array<glm::quat, maxBones> prevRot{};
     za::Array<glm::vec3, maxBones> prevPos{};
     double                         time{0.0}, prevTime{0.0};
-    bool   still{false};  // republished (box3d: asleep): the step before is the same pose (copied once)
-    double poseTime{0.0}; // the server's: its last publish's time (serverPose: a republish keeps it)
-    bool   net{false};    // a remote server's (publishNet): drawn at netDraw.clock, not cl.time
+    bool still{false}; // republished (box3d: asleep): the step before is the same pose (copied once)
+    bool net{false};   // a remote server's (publishNet): drawn at netDraw.clock, not cl.time
     // The local seats' hands on its limbs at each step (bit 0 the off hand, 1 the main; their places as the client
     // had them then: vr_ragdoll_held_local).
     int                                      heldBy{0}, prevHeldBy{0};
@@ -128,7 +127,6 @@ inline mem::Cache<DrawState>              draw{"ragdolls drawn", mem::MapChange}
     return draw.swapped[CL_SeatIndex()];
 }
 
-inline constexpr float deg = 0.017453292f;
 
 void drawnPose(int num);
 void recordMotion(); // vr_drawn_motion_test's frame (vr_ragdoll_diag.cpp)

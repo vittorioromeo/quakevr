@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # make_beastarmour.py -- the armour of the beasts (archive/ROUND26.md, "beastarmour"; Quake/vr/vr_beastarmour.cpp): rigid plates
 # for the rottweiler, the ogre, the scrag and the fiend (the shambler's path: one more table below), each piece a model of
-# its own (quakevr/progs/vrbarmor_<kind>_<slot>.mdl) riding one bone of the monster's derived rig (vr_ragdoll.cpp's seed
+# its own (quakevr/progs/vrbarmor_<kind>_<slot>.mdl) riding one bone of the monster's derived rig (vr_ragdoll_rigs.cpp's seed
 # tables), and quakevr/data/beastarmour.txt, the engine's list of them (which bone, where its middle is in the rest pose).
 #
 # The pieces are the armed humanoids' slots (vr_agarmor.hpp Piece: 0 the cuirass, 1 the helmet, 2/3, 4/5, 6/7, 8/9 the
@@ -242,8 +242,8 @@ TILES = {"plain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "panel": [20, 21, 22], "vent":
 
 
 def read_seeds():
-    """Every seed table of vr_ragdoll.cpp: name -> [(bone, parent, centre, pivot, end)]."""
-    text = open(os.path.join(ROOT, "Quake", "vr", "vr_ragdoll.cpp")).read()
+    """Every seed table of vr_ragdoll_rigs.cpp: name -> [(bone, parent, centre, pivot, end)]."""
+    text = open(os.path.join(ROOT, "Quake", "vr", "vr_ragdoll_rigs.cpp")).read()
     num = r"(-?[\d.]+)f?"
     vec = r"\{\s*%s,\s*%s,\s*%s\s*\}" % (num, num, num)
     out = {}

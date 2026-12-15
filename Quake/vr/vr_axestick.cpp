@@ -78,7 +78,7 @@
 #include "vr_profile.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 #include "vr_protocol.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -2561,7 +2561,7 @@ void calcStats(edict_t* player, int* statsi)
                 {
                     const edict_t* host = PROG_TO_EDICT(fieldInt(const_cast<edict_t*>(w), f.vr_stick_ent));
                     inRagdoll           = host != qcvm->edicts && !host->free &&
-                                          ragdoll::published(NUM_FOR_EDICT(const_cast<edict_t*>(host)));
+                                          ragdoll::server::published(NUM_FOR_EDICT(const_cast<edict_t*>(host)));
                 }
                 stat = NUM_FOR_EDICT(const_cast<edict_t*>(w)) * 8 + (inRagdoll ? 4 : 0) + ((flags & 8192) ? 2 : 0) +
                        ((handle & (1 << h)) ? 1 : 0);

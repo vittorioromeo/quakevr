@@ -20,7 +20,7 @@
 // seat_state (the same scanner; docs/vr-port/SPLITSCREEN.md, "The seat_state check"): fails on a new mutable
 // file-scope variable in client-side code (Quake/vr and the engine's own Quake/*.c, *.h, *.cpp; vendored code left
 // out). Legacy declarations and ambient reads are frozen in seat_state_legacy.txt. Comments grant no exemptions.
-// New state goes in a seat, PerSeat, DebugOnly or an explicitly reviewed SharedWorld. --tighten only removes debt.
+// Shared state requires a classified type and a review in seat_state_allowlist.txt. --tighten only removes debt.
 #include "common.hpp"
 #include "maps.hpp"
 
@@ -380,6 +380,9 @@ struct FileScopeDecl
         PerSeat,
         PerConnection,
         SharedWorld,
+        AssetCache,
+        JobSite,
+        LocalSink,
         DebugOnly
     } storage = Storage::Raw;
     za::Vector<za::String> names; // the mutable variables it defines (mutableNames)
@@ -834,7 +837,8 @@ Scan scan(const fs::path& path, bool seats = false)
                     ++pos;
                 if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
                     pos += 2;
-                if (pos + 3 < dt.size() && dt[pos] == "seat" && dt[pos + 1] == "::" && dt[pos + 3] == "<")
+                if (pos + 3 < dt.size() && dt[pos + 1] == "::" && dt[pos + 3] == "<" &&
+                    (dt[pos] == "seat" || (dt[pos] == "mem" && dt[pos + 2] == "AssetCache")))
                 {
                     // Skip the balanced template argument list and reject pointers/references to wrappers.
                     int       tdepth = 0;
@@ -874,10 +878,14 @@ Scan scan(const fs::path& path, bool seats = false)
                     {
                         using Storage   = FileScopeDecl::Storage;
                         const auto type = dt[pos + 2];
+                        if (dt[pos] == "mem")
+                            d.storage = Storage::AssetCache;
                         if (type == "PerSeat")
                             d.storage = Storage::PerSeat;
                         if (type == "PerConnection")
                             d.storage = Storage::PerConnection;
+                        if (type == "LocalSink")
+                            d.storage = Storage::LocalSink;
                         if (type == "SharedWorld")
                             d.storage = Storage::SharedWorld;
                         if (type == "DebugOnly")
@@ -892,6 +900,11 @@ Scan scan(const fs::path& path, bool seats = false)
                         found.pushBack({d.nameLine, za::String{n}});
                     d.names.pushBack(za::String{n}); // judged here: the tokens view this function's text
                 }
+                // A direct jobs::Site owns atomic worker counters only. Require a reviewed name,
+                // just like assets. Pointers, references and nested types remain ordinary state.
+                if (pos + 4 < dt.size() && dt[pos] == "jobs" && dt[pos + 1] == "::" && dt[pos + 2] == "Site" &&
+                    d.names.size() == 1 && dt[pos + 3] == d.names[0] && dt[pos + 4] == "{")
+                    d.storage = FileScopeDecl::Storage::JobSite;
                 d.toks.clear();
                 result.fileScope.pushBack(ZA_MOVE(d));
             }
@@ -1148,11 +1161,12 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             files.pushBack(ZA_MOVE(p));
         }
     }
-    const auto                 dir    = ctx.tree / "Misc" / "quakevr";
-    const auto                 frozen = dir / "seat_state_legacy.txt";
-    Set<za::String>            legacy, worlds, kept;
-    Map<za::String, long long> limits;
-    const auto                 baseline = readText(frozen);
+    const auto                  dir    = ctx.tree / "Misc" / "quakevr";
+    const auto                  frozen = dir / "seat_state_legacy.txt";
+    Set<za::String>             legacy, kept;
+    Map<za::String, za::String> reviews;
+    Map<za::String, long long>  limits;
+    const auto                  baseline = readText(frozen);
     for (const auto line : splitLines(baseline))
     {
         const auto words = splitWords(line);
@@ -1166,14 +1180,15 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         const auto words = splitWords(line);
         if (words.empty() || startsWith(words[0], "#"))
             continue;
-        if (words.size() < 2)
+        if (words.size() < 3 || reviews.contains(za::String{words[0]}))
         {
-            out.line("seat_state: missing SharedWorld rationale for {}", words[0]);
+            out.line("seat_state: expected one storage type and rationale for {}", words[0]);
             return 1;
         }
-        worlds.insert(za::String{words[0]});
+        reviews[za::String{words[0]}] = za::String{words[1]};
     }
-    int problems = 0;
+    const auto reviewedCount = reviews.size();
+    int        problems      = 0;
     for (const auto& path : files)
     {
         const auto           rel    = relPosix(path, ctx.tree);
@@ -1187,17 +1202,22 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             for (const auto& name : d.names)
             {
                 auto key = fmt("{}|{}", rel, name);
-                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection)
+                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
+                    d.storage == Storage::AssetCache || d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
                 {
-                    if (!worlds.contains(key))
+                    const char* kind   = d.storage == Storage::LocalSink     ? "LocalSink"
+                                         : d.storage == Storage::JobSite     ? "jobs::Site"
+                                         : d.storage == Storage::AssetCache  ? "AssetCache"
+                                         : d.storage == Storage::SharedWorld ? "SharedWorld"
+                                                                             : "PerConnection";
+                    const auto  review = reviews.find(key);
+                    if (review == reviews.end() || review->second != kind)
                     {
-                        out.line("{}:{}: review {} {} in seat_state_allowlist.txt",
-                                 rel,
-                                 d.nameLine,
-                                 d.storage == Storage::SharedWorld ? "SharedWorld" : "PerConnection",
-                                 key);
+                        out.line("{}:{}: review {} {} in seat_state_allowlist.txt", rel, d.nameLine, kind, key);
                         ++problems;
                     }
+                    else
+                        reviews.erase(key);
                     continue;
                 }
                 ++counts[key];
@@ -1224,6 +1244,11 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                 legacy.insert(key);
         }
     }
+    for (const auto& [key, kind] : reviews)
+    {
+        out.line("seat_state: unused {} review for {}", kind, key);
+        ++problems;
+    }
     if (problems)
         return 1;
     if (seatLocalReview(ctx, legacy, files, out) > 0)
@@ -1239,7 +1264,7 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         }
         writeRaw(frozen, content);
     }
-    out.line("seat_state: {} legacy entries, {} reviewed world values", kept.size(), worlds.size());
+    out.line("seat_state: {} legacy entries, {} reviewed shared values", kept.size(), reviewedCount);
     return 0;
 }
 

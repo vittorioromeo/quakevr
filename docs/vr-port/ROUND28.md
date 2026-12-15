@@ -12352,3 +12352,17 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - Moved installation selection and mounted folder matching into shared file access. Server progs and the disk cache no longer query client campaign state. Removed three compiled dependencies, leaving 621 server to client, 43 shared to client and 71 shared to server.
 - Dedicated co-op with a second empty quakevr folder passed 12 checks, campaign follow passed 15, and all 117 independent source checks passed. Both release checks, development, dedicated and Android native builds passed.
+
+### Shared skeletons and animation data, 15 December 2026
+
+- Separated authored file parsing, frame-derived skeletons and animation tracks from client rendering. Kept rig data across map changes and invalidated it with the game directory. The armour generator reads the moved tables (20 seed sets, 251 bones).
+- Classified five asset caches and 57 worker counters. Each review names the storage type. Removed a stale catalogue permission that still counts against the legacy inventory. State checks reject raw, stale, duplicate or wrong-type reviews. 6,738 legacy entries, 97 classified values and 725 cross-side imports remain.
+- 69 models rigged, 3 absent, 0 failed. Both hull runs passed 7/7 around a reload and map change. Rig sharing passed 11/11. Dedicated, body and co-op passed 36/36. Body sync passed twice after one wall jump measured 6.6 units of separation against the unchanged limit of 6.
+- Development, dedicated, both release checks, Android native, 121 independent source checks and scanner regressions passed locally.
+
+### Authoritative ragdoll snapshots and collision meshes, 15 December 2026
+
+- Server snapshots, footsteps and collision now read a dense table of active poses indexed by entity. Sleeping bodies retain their last real pose timestamp for delta compression. A grip by any player keeps the pose current. Hand-follow adjustments stay in the local view, notified synchronously from the same simulation step. Dedicated servers bind no listener.
+- Hit tests and drawing share one skinning function. The collision cache uses its own build serial and distinguishes ragdoll poses from animated meshes. The server checks disarm contact against the simulation pose, so rendering and interpolation cannot decide it.
+- Added negative compilation probes for cross-side pose access and Windows CI checks for actual seat-state declarations and scanner regressions. The prior dedicated workflow succeeded on GitHub (dd843405ce).
+- Dedicated beast armour and disarm passed 57 checks. Listen tests for held and shoved enemies, avatar deaths and synchronization passed 79. The last ragdoll sync run measured p95 0.23 units and 0.15 degrees, zero bytes in two settled seconds. Split rendering passed 371 checks and synchronization 60 both before and after the remote grip sleep correction. Windows development, dedicated, both release checks, Android native, boundary probes and scanner regressions passed. The object inventory has 605 server to client, 41 shared to client and 71 shared to server dependencies.

@@ -22,7 +22,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_api_content.h"
 #include "vr_files.hpp"
-#include "vr_mem.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"
@@ -73,27 +73,22 @@ struct Entry
 struct Registry
 {
     za::Vector<Entry> entries;
+    bool              animation{false}; // any model with override tracks or sequences
     auto              members()
     {
-        return mem::list(entries);
+        return mem::list(entries, animation);
     }
 };
-mem::Cache<Registry> registry{"rig data", mem::GameDirChange};
-// Whether any entry has tracks or sequences (the game's layer: rigseq.cpp).
-struct RegistryState
-{
-    bool animation{false};
-};
-RegistryState regState;
+mem::AssetCache<Registry> registry{"rig data"};
 
 void recount()
 {
-    regState.animation = false;
+    registry.animation = false;
     for (const Entry& e : registry.entries)
     {
         if (e.data && (!e.data->overrides.empty() || !e.data->seqs.empty() || !e.data->poses.empty()))
         {
-            regState.animation = regState.animation || !e.data->overrides.empty() || !e.data->seqs.empty();
+            registry.animation = registry.animation || !e.data->overrides.empty() || !e.data->seqs.empty();
         }
     }
 }
@@ -112,24 +107,6 @@ void vec3(za::String& out, const glm::vec3& v)
     num(out, v.x);
     num(out, v.y);
     num(out, v.z);
-}
-
-// A name for the files: letters, digits, '_', '-', '.' (anything else '_'); "" -> "unnamed".
-void cleanName(const char* in, char* out, int size)
-{
-    int n = 0;
-    for (const char* p = in; *p && n < size - 1; p++)
-    {
-        const char c  = *p;
-        const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
-                        c == '-' || c == '.';
-        out[n++]      = ok ? c : '_';
-    }
-    out[n] = 0;
-    if (n == 0)
-    {
-        q_strlcpy(out, "unnamed", static_cast<za::SizeT>(size));
-    }
 }
 
 // A line's words (whitespace separated), up to 24.
@@ -805,37 +782,6 @@ float seconds(const Sequence& s)
     return static_cast<float>(za::max(s.length, 1)) / za::max(s.fps, 0.01f);
 }
 
-void baseName(const char* model, char* out, int size)
-{
-    const char* slash = ZA_STRRCHR(model, '/');
-    const char* b     = slash ? slash + 1 : model;
-    char        tmp[64];
-    q_strlcpy(tmp, b, sizeof(tmp));
-    char* dot = ZA_STRRCHR(tmp, '.');
-    if (dot)
-    {
-        *dot = 0;
-    }
-    cleanName(tmp, out, size);
-}
-
-void rootDir(char* out, int size)
-{
-    // (Quake VR's folder, also under a mod: "-game quakevr -game <mod>", ROUND26 "nogamedir")
-    char game[MAX_OSPATH];
-    VR_QuakeVRGameDir(game, sizeof(game));
-    if (vr_rigdata_dir.string[0])
-    {
-        char clean[64];
-        cleanName(vr_rigdata_dir.string, clean, sizeof(clean));
-        q_snprintf(out, static_cast<za::SizeT>(size), "%s/%s", game, clean);
-    }
-    else
-    {
-        q_snprintf(out, static_cast<za::SizeT>(size), "%s", game);
-    }
-}
-
 void rigPath(const char* base, char* out, int size, bool authored)
 {
     char root[MAX_OSPATH];
@@ -1505,13 +1451,13 @@ void reload(const qmodel_t* model)
 
 bool anyAnimation()
 {
-    return regState.animation;
+    return registry.animation;
 }
 
 void newMap()
 {
     registry.entries.clear();
-    regState.animation = false;
+    registry.animation = false;
 }
 
 bool applyToRig(qmodel_t* model, const aliashdr_t* hdr, ragdoll::Rig& rig)

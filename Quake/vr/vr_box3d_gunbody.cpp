@@ -1,3 +1,4 @@
+#include "vr_ragdoll_server.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -1439,7 +1440,7 @@ void ragdollGripDepth(int num, float& hand, float& gun)
     b3Transform                  fit;
     edict_t*                     ent = EDICT_NUM(num);
     if (!qvr::agarms::handSkin(modelOf(ent), 0, verts, rest, frame) || !verts || !verts->size() ||
-        !ragdoll::skinnedVertices(num, skin) || !fittedBox(*r, ent, 0, fit))
+        !ragdoll::server::skinnedVertices(num, skin) || !fittedBox(*r, ent, 0, fit))
     {
         return;
     }

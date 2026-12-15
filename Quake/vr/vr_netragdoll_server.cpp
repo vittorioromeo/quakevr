@@ -1,3 +1,4 @@
+#include "vr_ragdoll_server.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_netrag_wire.hpp"
 #include "vr_netsnap_server.hpp"
@@ -31,7 +32,7 @@ void logServer(int seat, float radius, double& lastClock)
             continue;
         }
         ragdoll::NetPose p;
-        const bool       rag = ragdoll::serverPose(num, p);
+        const bool       rag = ragdoll::server::serverPose(num, p);
         Con_Printf("mp_bl: side=sv t=%.4f n=%d m=%s o=%.2f,%.2f,%.2f a=%.2f,%.2f,%.2f rag=%d\n",
                    t,
                    num,
@@ -56,7 +57,7 @@ void logServer(int seat, float radius, double& lastClock)
 bool serverWrite(int num, sizebuf_t* m)
 {
     ragdoll::NetPose p;
-    if (!ragdoll::serverPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
+    if (!ragdoll::server::serverPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
     {
         return false;
     }
@@ -142,7 +143,7 @@ bool serverWrite(int num, sizebuf_t* m)
 
 void serverRecord(int num)
 {
-    if (vr_net_ragdolls.value == 0.f || !ragdoll::published(num))
+    if (vr_net_ragdolls.value == 0.f || !ragdoll::server::published(num))
     {
         return;
     }

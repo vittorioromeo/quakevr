@@ -18,6 +18,19 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 Misc/quakevr/architecture_limits.py "$BASE"
+  seat-state:
+    name: Seat state and scanner regression tests
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the source checker
+        run: python Misc/quakevr/qvr_paths.py checks --build
+      - name: Validate state ownership and local player access
+        run: build/qvr_checks/qvr_checks.exe seat_state
+      - name: Exercise allowed and forbidden declarations
+        run: python Misc/quakevr/seat_state_test.py build/qvr_checks/qvr_checks.exe
   dedicated:
     name: Dedicated server build
     runs-on: windows-2025
