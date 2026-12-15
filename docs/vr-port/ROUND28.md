@@ -11984,3 +11984,9 @@ Resolve live edicts on the server and validate entity numbers against the client
 ### Store measured hands per connection (2026-12-15)
 
 The local palm and rig share the seat's grip state. Server grip and fit code use one resettable connection record for palm frames, rigs, fist samples and grab count. Separate the shared default pose and pass drawn hand samples to the server overlap diagnostic. Windows dev, release with and without tests, native Android and boundary checks passed. Seat matrix, crate grips and loopback preferences, prop grip, grabs, held objects, reconnect and listen seats passed. The old twohand_regrip_test measured identical results on batch23 and this build (1 pass, 6 failures).
+
+### Separate held geometry, authoritative contacts and local presentation (2026-12-15)
+
+One transform and triangle traversal for both sides. Share model boxes and articulation. The server owns contact queries, physical placement and the held snapshot writer. Hosted queries take the seat and read its loopback player. The client owns the smoothing, view probes and carry gaps. No protocol change.
+
+Windows dev and release checks, Android native, boundary tests, seven loopback cases (87 checks), crate grips, gap and join tests passed. Flat grab and throw passed 64/64 on rerun after two ogre checks failed. The earlier batch23 build also sometimes missed the dead ogre. Both builds measured 2.51 cm of torch motion walking over boxes, with no wall pushes or physical offset.

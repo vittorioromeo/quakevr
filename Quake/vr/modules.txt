@@ -381,3 +381,6 @@ server authoritative vr/vr_drawnpose_server
 server authoritative vr/vr_grip vr/vr_gripfit
 client local vr/vr_grip_client
 shared stateless vr/vr_grip_default
+client local vr/vr_held
+server authoritative vr/vr_held_server
+shared stateless vr/vr_held_model vr/vr_model_parts

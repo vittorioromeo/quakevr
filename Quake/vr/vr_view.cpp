@@ -1,5 +1,6 @@
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
 
+#include "vr_model_articulation.hpp"
 #include <stddef.h>
 #include "q_types.h"
 #include "client_seat.h"
@@ -679,45 +680,28 @@ constexpr const char* pumpBodyModelName = "progs/vr_pumpbody_on_v_shot.mdl";
 // the gun is and the barrels turned down about the hinge by vr_reload_ssg_open_angle, dropping open and snapping shut
 // over a few frames (ssgStep: smooth at any frame rate); the barrels' skin shows its loaded chambers (0, 1, 2). Closed,
 // the gun is drawn as itself. Its load point turns with the barrels (setupWeapon), as its casings do (vr_shells.cpp).
-constexpr const char* ssgFrameModel   = "progs/vr_ssg_frame_on_v_shot2.mdl";
-constexpr const char* ssgBarrelsModel = "progs/vr_ssg_barrels_on_v_shot2.mdl";
-constexpr glm::vec3   ssgHinge{12.6f, 0.f, 3.2f}; // the hinge pin, under the barrels at the receiver's front
-constexpr int         weaponFlagSsgOpen = 32;     // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc)
-constexpr float       ssgOpenSpeed      = 450.f;  // degrees a second the barrels drop open,
-constexpr float       ssgCloseSpeed     = 900.f;  // and snap shut
-double                worldSsgPrinted   = -1.0;   // (setupWorldSsgs' debug print: once a second)
-double                worldMagPrinted = -1.0; // (setupMagazines' debug print of a lying gun's magazine: once a second)
+constexpr int   weaponFlagSsgOpen = 32;    // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc)
+constexpr float ssgOpenSpeed      = 450.f; // degrees a second the barrels drop open,
+constexpr float ssgCloseSpeed     = 900.f; // and snap shut
+double          worldSsgPrinted   = -1.0;  // (setupWorldSsgs' debug print: once a second)
+double          worldMagPrinted   = -1.0;  // (setupMagazines' debug print of a lying gun's magazine: once a second)
 double worldScreenPrinted = -1.0; // (setupWorldWeapons' debug print of a lying gun's ammo screen: once a second)
 
 // The heavy revolver (QC vr_revolver.qc; Misc/quakevr/models_src/revolver/README.md: the parts, their origins): drawn in
 // the hands in its parts (setupRevolverParts): the frame with the hammer and trigger (frames 0 rest, 1 cocked, 2 the
 // trigger pulled: the gun's own), the crane about its pivot (+x), the cylinder on it (spun about its +x), a shell in each
 // loaded chamber (skins 1 a live blue slug, 3 a spent one). Elsewhere (holstered, lying, a grunt's) as v_revolver.mdl.
-constexpr const char* rvFrameModel = "progs/v_revolver_frame.mdl";
-constexpr const char* rvCraneModel = "progs/v_revolver_crane.mdl";
-constexpr const char* rvCylModel   = "progs/v_revolver_cyl.mdl";
-constexpr const char* rvShellModel = "progs/v_revolver_shell.mdl";
-constexpr glm::vec3   rvPivot{8.214f, 0.7f, 2.558f};    // the crane's pivot, in the Body's frame
-constexpr glm::vec3 rvCylInCrane{-4.45f, -0.7f, 3.05f}; // the cylinder's origin (its back face's middle) in the crane's
-constexpr float     rvSwingOut       = 95.f;   // degrees the crane swings out (the README's swing: -95 about +x)
-constexpr float     rvChamberPitch   = 1.45f;  // the chambers' radius about the cylinder's axis
-constexpr float     rvShellProud     = -0.1f;  // a chambered shell's rim back from the cylinder's face
-constexpr float     rvSwingOutSpeed  = 700.f;  // degrees a second it swings out,
-constexpr float     rvSwingHomeSpeed = 900.f;  // and home
-constexpr float     rvTurnSpeed      = 1440.f; // degrees a second at least the cylinder is drawn turning (a shot's 60)
-constexpr int       rvOpenBit        = 4096;   // QC .vr_rv_hud: swung out,
-constexpr int       rvRodBit         = 8192;   // its ejector rod pushed,
-constexpr int       rvHeldBit        = 131072; // a revolver in that hand
-double              rvPrinted        = -1.0;   // (setupRevolverParts' debug print: once a second)
+constexpr const char* rvShellModel     = "progs/v_revolver_shell.mdl";
+constexpr float       rvChamberPitch   = 1.45f; // the chambers' radius about the cylinder's axis
+constexpr float       rvShellProud     = -0.1f; // a chambered shell's rim back from the cylinder's face
+constexpr float       rvSwingOutSpeed  = 700.f; // degrees a second it swings out,
+constexpr float       rvSwingHomeSpeed = 900.f; // and home
+constexpr float       rvTurnSpeed = 1440.f;     // degrees a second at least the cylinder is drawn turning (a shot's 60)
+constexpr int         rvOpenBit   = 4096;       // QC .vr_rv_hud: swung out,
+constexpr int         rvRodBit    = 8192;       // its ejector rod pushed,
+constexpr int         rvHeldBit   = 131072;     // a revolver in that hand
+double                rvPrinted   = -1.0;       // (setupRevolverParts' debug print: once a second)
 
-// A point (or a direction) turned `deg` degrees about +x (+y towards +z).
-[[nodiscard]] glm::vec3 rvTurnX(const glm::vec3& p, float deg)
-{
-    const float a = glm::radians(deg);
-    const float c = za::cos(a);
-    const float s = za::sin(a);
-    return {p.x, p.y * c - p.z * s, p.y * s + p.z * c};
-}
 
 // Chamber `i`'s axis off the cylinder's (rvChamberPitch round it, `back` along it from the back face), the cylinder
 // turned `turn` (the crane's swing and its own: setupRevolverParts). QC's VR_Revolver_ChamberFor counts them alike.
@@ -762,16 +746,6 @@ double              rvPrinted        = -1.0;   // (setupRevolverParts' debug pri
                : 0.f;
 }
 
-// A point (or a direction) of the super shotgun's model turned down `deg` degrees about its hinge, as its barrels are.
-[[nodiscard]] glm::vec3 ssgTurn(const glm::vec3& p, float deg, bool point = true)
-{
-    const float     a = glm::radians(deg);
-    const float     c = za::cos(a);
-    const float     s = za::sin(a);
-    const glm::vec3 d = point ? p - ssgHinge : p;
-    const glm::vec3 r{d.x * c + d.z * s, d.y, -d.x * s + d.z * c};
-    return point ? ssgHinge + r : r;
-}
 } // namespace
 
 glm::vec3 revolverCraneTurn(const glm::vec3& p, float swing)
@@ -5554,51 +5528,6 @@ bool modelLoadPort(const qmodel_t* model, float ssgOpen, glm::vec3& at, glm::vec
         return true;
     }
     return false;
-}
-
-float gunOpenAngle(const qmodel_t* gun)
-{
-    if (!gun || gun->type != mod_alias)
-    {
-        return 0.f;
-    }
-    if (modelmeta::is(gun, modelmeta::Id::VShot2))
-    {
-        return CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f); // (setupWorldSsgs' and the hands' angle)
-    }
-    return modelmeta::is(gun, modelmeta::Id::VRevolver) ? rvSwingOut : 0.f;
-}
-
-int gunParts(const qmodel_t* gun, float open, GunPart (&out)[maxGunParts])
-{
-    if (!gun || gun->type != mod_alias || open <= 0.f)
-    {
-        return 0;
-    }
-    // (As drawn: ssgTurn's turn about the hinge; setRevolverPart's, a part's origin at its point turned about +x.)
-    const auto aboutX = [](float deg)
-    {
-        const float a = glm::radians(deg);
-        return glm::mat3{{1.f, 0.f, 0.f}, {0.f, za::cos(a), za::sin(a)}, {0.f, -za::sin(a), za::cos(a)}};
-    };
-    if (modelmeta::is(gun, modelmeta::Id::VShot2))
-    {
-        const glm::mat3 turn{ssgTurn({1.f, 0.f, 0.f}, open, false),
-                             ssgTurn({0.f, 1.f, 0.f}, open, false),
-                             ssgTurn({0.f, 0.f, 1.f}, open, false)};
-        out[0] = GunPart{ssgFrameModel, glm::mat3{1.f}, glm::vec3{0.f}, false};
-        out[1] = GunPart{ssgBarrelsModel, turn, ssgHinge - turn * ssgHinge, true};
-        return 2;
-    }
-    if (modelmeta::is(gun, modelmeta::Id::VRevolver))
-    {
-        const float swing = -open; // (setupRevolverParts' roll)
-        out[0]            = GunPart{rvFrameModel, glm::mat3{1.f}, glm::vec3{0.f}, false};
-        out[1]            = GunPart{rvCraneModel, aboutX(swing), rvPivot, false};
-        out[2]            = GunPart{rvCylModel, aboutX(swing), rvPivot + rvTurnX(rvCylInCrane, swing), false};
-        return 3;
-    }
-    return 0;
 }
 
 bool weaponButtonHandTarget(int hand, float angle, float azimuth, float units, glm::vec3& out)
