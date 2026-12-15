@@ -4,7 +4,6 @@
 #include "zone.h"
 #include "gl_model.h"
 #include "vr_magmount.hpp"
-#include "vr_main.hpp"
 #include "vr_weaponvalues.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
@@ -82,12 +81,12 @@ constexpr MagMount magMounts[] = {
     return nullptr;
 }
 
-qmodel_t* loadedModel(ViewModelEntry& e, const char* name)
+qmodel_t* loadedModel(ViewModelEntry& e, const char* name, int generation)
 {
     if (e.name == name)
     {
         qmodel_t* m = e.model;
-        if (!m && e.generation == worldGeneration())
+        if (!m && e.generation == generation)
         {
             return nullptr;
         }
@@ -97,7 +96,7 @@ qmodel_t* loadedModel(ViewModelEntry& e, const char* name)
         }
     }
     qmodel_t* m = Mod_ForName(name, false);
-    e           = {name, m, worldGeneration()};
+    e           = {name, m, generation};
     return m;
 }
 } // namespace qvr

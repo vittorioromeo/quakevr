@@ -245,7 +245,10 @@ void reset()
     state.job.reset();
     state.promo.clear();
     state.spills.clear();
-    dropModels(state);
+    if (state.releaseModels)
+        state.releaseModels();
+    state.releaseModels = nullptr;
+    state.modelCount    = 0;
     state.cells.clear();
     state.sources.clear();
     state.rises.clear();
@@ -1613,7 +1616,7 @@ void updateFloods(bool carving)
     const int boxes = floodsOff ? 0 : geomod::boxCount();
     if (boxes == 0)
     {
-        if (state.world != world || !state.cells.empty() || !state.models.empty())
+        if (state.world != world || !state.cells.empty() || state.modelCount != 0)
         {
             reset();
             state.world = world;
@@ -1903,7 +1906,7 @@ void costAdd(const CostStep step, const double ms)
 Stats stats()
 {
     Stats s  = state.st;
-    s.models = static_cast<int>(state.models.size());
+    s.models = state.modelCount;
     s.spills = static_cast<int>(state.spills.size());
     s.lip    = state.spills.empty() ? 0.0 : state.spills.back().level;
     s.rising = 0;

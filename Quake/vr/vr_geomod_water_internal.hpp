@@ -2,9 +2,7 @@
 #include "vr_geomod_water.hpp"
 #include "vr_brushes_internal.hpp"
 #include "bspfile.h"
-#include "render.h"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Vocabulary/UniquePtr.hpp"
 namespace qvr::geomodwater
 {
 using brushes::detail::Winding;
@@ -27,18 +25,6 @@ struct Rise
     bool       settled = false;
     double     fxNext  = 0.0;
     int        fxCount = 0;
-};
-
-// A surface's model: the polygons of one rise, both ways up, in one runtime brush slot.
-struct FloodModel
-{
-    brushes::detail::Built built;
-    qmodel_t               mod{};
-    entity_t               ent{};
-    int                    slot = -1;
-    int                    rise = 0;
-    za::U32                epoch{0};
-    bool                   uploaded{false};
 };
 
 struct Surface
@@ -65,17 +51,17 @@ struct Surface
 
 struct Scene
 {
-    za::Vector<Source>                    sources;
-    za::Vector<Rise>                      rises;
-    za::Vector<Surface>                   surfaces;
-    za::Vector<za::UniquePtr<FloodModel>> models;
-    za::Vector<unsigned>                  flatLight; // a slot's lightmap: the light straight on
-    bool                                  modelsStale = false;
+    za::Vector<Source>  sources;
+    za::Vector<Rise>    rises;
+    za::Vector<Surface> surfaces;
+    // A view which uploads surfaces supplies cleanup for the same map-reset point.
+    void (*releaseModels)() = nullptr;
+    int  modelCount         = 0;
+    bool modelsStale        = false;
 };
 
 // The solved surfaces and their disposable render slots share a map lifetime.
 Scene& scene();
-void   dropModels(Scene& state);
 void   updateFloods(bool carving);
 void   advanceFloods();
 void   spill(const glm::vec3& at, const glm::vec3& direction, bool sound);

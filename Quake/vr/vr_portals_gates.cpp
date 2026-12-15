@@ -33,7 +33,7 @@
 #include "vr_api_proto.h"
 #include "vr_protocol.hpp"
 #include "Zancle/Math/Remainder.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_move.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
@@ -80,10 +80,10 @@ ClientState& crossingState(edict_t* ent)
         monsters.resize(static_cast<za::SizeT>(za::max(num + 1, qcvm->num_edicts)));
     }
     ClientState& state = num > svs.maxclients ? monsters[static_cast<za::SizeT>(num)] : clients.get(num - 1);
-    if (state.generation != worldGeneration())
+    if (state.generation != mem::serverWorldGeneration())
     {
         state            = {};
-        state.generation = worldGeneration();
+        state.generation = mem::serverWorldGeneration();
     }
     return state;
 }
@@ -642,7 +642,7 @@ extern "C" void VR_WritePortalTurn(sizebuf_t* msg, edict_t* ent)
     if (!cs.turnPending)
         return;
     cs.turnPending = false;
-    if (cs.generation != worldGeneration() || !ent->v.fixangle)
+    if (cs.generation != mem::serverWorldGeneration() || !ent->v.fixangle)
         return;
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_PORTALTURN);
@@ -1117,7 +1117,7 @@ void placeWalker(edict_t* ent, const glm::vec3& at)
 {
     ClientState& cs = crossingState(ent);
     cs              = ClientState{};
-    cs.generation   = worldGeneration(); // (else the next look takes it for a new world's and forgets its last torso)
+    cs.generation = mem::serverWorldGeneration(); // (else the next look takes it for a new world's and forgets its last torso)
     setVec(ent->v.origin, at);
     setVec(ent->v.oldorigin, at);
     VectorCopy(vec3_origin, ent->v.velocity);

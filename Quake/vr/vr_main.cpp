@@ -213,6 +213,7 @@
 #include "vr_bindsetup.hpp"
 #include "vr_fontstyle.hpp"
 #include "vr_bodycal.hpp"
+#include "vr_bodyclone.hpp"
 #include "vr_setup.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_caldemo.hpp"
@@ -2621,7 +2622,15 @@ extern "C" void VR_Init()
     state = new State{};
     if (!isDedicated)
     {
-        localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun, resetTestInput, seat::playTestPrint});
+        localEvents::attach(
+            {seat::lookOwn,
+             notectx::settingChanged,
+             notectx::testRun,
+             resetTestInput,
+             seat::playTestPrint,
+             bodycal::migrate,
+             gfxpresets::firstStartForGpu,
+             bodycal::endPreview});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }
@@ -2636,6 +2645,11 @@ extern "C" void VR_Init()
     if (!isDedicated)
         imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     registerCvars();
+    if (!isDedicated)
+    {
+        Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
+        registerConfigDiag();
+    }
     if (VR_Unattended())
     {
         // (deepquest2) An unmanned run (the Quest's perf and test scripts: nobody wears the headset) draws a worn

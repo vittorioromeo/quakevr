@@ -31,6 +31,24 @@ void testPrint(const char* text)
     if (const auto* view = observers.get())
         view->testPrint(text);
 }
+
+void migrateCalibration()
+{
+    if (const auto* view = observers.get())
+        view->migrateCalibration();
+}
+
+void firstStartForGpu()
+{
+    if (const auto* view = observers.get())
+        view->firstStartForGpu();
+}
+
+void endCalibrationPreview()
+{
+    if (const auto* view = observers.get())
+        view->endCalibrationPreview();
+}
 } // namespace qvr::localEvents
 
 extern "C" void VR_PrepareSetting(cvar_s* var)

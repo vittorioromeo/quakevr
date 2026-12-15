@@ -4,6 +4,7 @@
 #include "sys.h"
 #include "q_limits.h"
 #include "vr_mem.hpp"
+#include "vr_process.hpp"
 
 #include "console.h"
 
@@ -28,13 +29,14 @@ constinit Registration* head = nullptr;
 constinit Reset* resetHead = nullptr;
 
 // vr_resets' watch on resetAll (main thread): each reset printed as it runs, and kept until vr_resets takes them.
-struct ResetWatch
+struct ResetState
 {
+    int                   serverGeneration{};
     bool                  trace{false};
     bool                  record{false};
     za::Vector<ResetCall> calls;
 };
-ResetWatch resetWatch;
+mem::Process<ResetState> resets;
 
 // Whether `a`'s place in the list is before `b`'s.
 [[nodiscard]] bool before(const Reset& a, const Reset& b)
@@ -224,7 +226,7 @@ const Reset* Reset::first()
 
 static void dispatchResets(ResetEvent event, int slot)
 {
-    ResetWatch& w = resetWatch;
+    ResetState& w = resets;
     if (w.trace)
     {
         Con_Printf("reset %s begin\n", name(event));
@@ -251,11 +253,18 @@ static void dispatchResets(ResetEvent event, int slot)
     }
 }
 
+int serverWorldGeneration()
+{
+    return resets.serverGeneration;
+}
+
 void resetAll(ResetEvent event)
 {
     if (event == ResetEvent::ServerConnection)
         Sys_Error("A connection reset needs a server slot");
     dispatchResets(event, -1);
+    if (event == ResetEvent::ServerWorld)
+        resets.serverGeneration = resets.serverGeneration == 0x7fffffff ? 1 : resets.serverGeneration + 1;
 }
 void resetConnection(int slot)
 {
@@ -275,18 +284,18 @@ int resetCount(ResetEvent event)
 
 void traceResets(bool on)
 {
-    resetWatch.trace = on;
+    resets.trace = on;
 }
 
 void recordResets(bool on)
 {
-    resetWatch.record = on;
+    resets.record = on;
 }
 
 za::Vector<ResetCall> takeRecordedResets()
 {
-    za::Vector<ResetCall> taken = ZA_MOVE(resetWatch.calls);
-    resetWatch.calls.clear();
+    za::Vector<ResetCall> taken = ZA_MOVE(resets.calls);
+    resets.calls.clear();
     return taken;
 }
 

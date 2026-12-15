@@ -1460,7 +1460,7 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body)
 const qmodel_t* magazineModelOf(const qmodel_t* gun)
 {
     const MagMount* mount = magMountFor(gun);
-    return mount ? loadedModel(world->magazines[mount - magMounts], mount->model) : nullptr;
+    return mount ? loadedModel(world->magazines[mount - magMounts], mount->model, world->generation) : nullptr;
 }
 
 // The magazine seated in the gun `ent` lying about (drawn by the client: immersive reloading, its magazine in, not

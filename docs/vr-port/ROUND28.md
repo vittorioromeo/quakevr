@@ -12458,3 +12458,9 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 - Shared preset rules and tables keep all 183 rows unchanged. Client modules retain menus, GPU detection and the headset's standalone budgets. The GL binary cache belongs to the device. Device storage requires a client module and an ownership review.
 - Crash reports work before the renderer is attached. An intentional Sys_Error in the mock retained safe mode and the last GL steps in the report.
 - Passing checks include 60 studio, 171 preset and run setup, 14 program cache, 14 GL startup, 78 multiplayer and 337 independent source compiles. Windows dedicated, both release configurations and Android native built. No headset run.
+
+### Server world resets, configuration and flood surfaces (2026-12-15)
+
+- Config and tunable writes run independently of interactive calibration and preview hooks. Shared BSPX reads serve both ledges and relighting. The renderer owns flood geometry slots and releases them synchronously at reset.
+- Server physics, portals and shape caches use the completed server world reset generation. The dedicated same-map regression measured (0,0) twice before the fix and (2,2) then (4,4) after. Rendering keeps its own generation. No extra frame or network round trip.
+- Passed 40 reset checks, dedicated reload 12, portal turn 9, deathbody 42, flood and ledge checks, both release compile configurations and the state and boundary checks. The climbing prediction fixture still falls short of its 8-unit threshold as on the earlier baseline. Two ragdoll runs passed movement and pose checks but still sent about 2 KB over the final two seconds (tracked in BACKLOG).

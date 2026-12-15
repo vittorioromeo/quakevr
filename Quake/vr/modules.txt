@@ -228,7 +228,7 @@ client local vr/vr_avatar_ropetest vr/vr_backend_openxr vr/vr_backend_openxr_act
 client local vr/vr_backend_openxr_frame vr/vr_backend_openxr_panel vr/vr_backend_openxr_quest vr/vr_bigfont
 client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_bodytrack_xr vr/vr_brainjiggle
 client local vr/vr_brushbake vr/vr_bttrails vr/vr_carvedecor vr/vr_checklist vr/vr_cleanskins
-client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_configsave vr/vr_d3dbridge vr/vr_dents
+client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
 client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
 client local vr/vr_fontstyle vr/vr_foveated vr/vr_gadget vr/vr_geomod_draw vr/vr_geomod_rock vr/vr_geomodtex
@@ -276,7 +276,7 @@ shared predicted vr/vr_pmove
 client local vr/vr_amb_fx vr/vr_avatar vr/vr_bodyclone vr/vr_gunfx vr/vr_lowceil vr/vr_muzzlewisps
 client local vr/vr_particles vr/vr_particles_blood vr/vr_particles_diag vr/vr_particles_trails
 shared stateless vr/vr_presets
-shared process vr/vr_crash vr/vr_preset_tables
+shared process vr/vr_mem vr/vr_configsave vr/vr_cvars vr/vr_crash vr/vr_preset_tables
 client local vr/vr_propose_defaults vr/vr_shells vr/vr_slipseer vr/vr_still vr/vr_touch vr/vr_voice
 client local vr/vr_weaponfx
 server authoritative vr/vr_box3d_bladebody vr/vr_box3d_carve vr/vr_box3d_climb vr/vr_box3d_contacts
@@ -293,11 +293,11 @@ server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount
-shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_cvars vr/vr_diagnostics
+shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_diagnostics
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
-shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
+shared stateless vr/vr_jobs_engine vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
 shared process vr/vr_runlogs
-shared stateless vr/vr_save_context
+shared stateless vr/vr_save_context vr/vr_bspx
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle

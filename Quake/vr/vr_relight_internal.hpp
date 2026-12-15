@@ -7,7 +7,7 @@
 // that owns them.
 
 #include "q_types.h"
-#include "vr_bytes.hpp"
+#include "vr_bspx.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight.hpp"
 #include "vr_relight_maps.hpp"
@@ -117,50 +117,9 @@ struct V3
 // ---------------------------------------------------------------------------------------------------------------------
 // The .bsp.
 
-struct Bsp : bytes::View
-{
-    [[nodiscard]] double f32(za::SizeT at) const
-    {
-        return static_cast<double>(View::f32(at));
-    }
-    [[nodiscard]] int lumpOffset(int index) const
-    {
-        return i32(4 + static_cast<za::SizeT>(index) * 8);
-    }
-    [[nodiscard]] int lumpLength(int index) const
-    {
-        return i32(8 + static_cast<za::SizeT>(index) * 8);
-    }
-    // A Quake .bsp whose 15 lumps all lie in the file.
-    [[nodiscard]] bool valid() const
-    {
-        if (size < 124 || !(i32(0) == 29 || !ZA_MEMCMP(data, "BSP2", 4) || !ZA_MEMCMP(data, "2PSB", 4)))
-        {
-            return false;
-        }
-        for (int i = 0; i < 15; i++)
-        {
-            const int o = lumpOffset(i), l = lumpLength(i);
-            if (o < 0 || l < 0 || static_cast<za::SizeT>(o) + static_cast<za::SizeT>(l) > size)
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-    [[nodiscard]] bool bsp29() const
-    {
-        return i32(0) == 29;
-    }
-};
-
-// The .bsp's BSPX lumps (vis_maps.bspx_lumps): engines look for them right after the last of the 15 lumps.
-struct BspxLump
-{
-    char name[24]{};
-    int  offset{0};
-    int  length{0};
-};
+using bspx::Bsp;
+using bspx::BspxLump;
+using bspx::bspxLumps;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Entities: their text's blocks and keys, read as relight_maps.py's regular expressions read them.
@@ -355,8 +314,7 @@ namespace qvr::relight::detail
 [[nodiscard]] Measured cachedGlowImage(const char* map, const char* name);
 
 // vr_relight_bsp.cpp
-[[nodiscard]] za::String           entitiesText(const Bsp& b);
-[[nodiscard]] za::Vector<BspxLump> bspxLumps(const Bsp& b);
+[[nodiscard]] za::String entitiesText(const Bsp& b);
 [[nodiscard]] za::Vector<unsigned char> withEntities(const Bsp& b, za::StringView entities, const vis::Patch* patch = nullptr);
 [[nodiscard]] za::Vector<Key>            keysOf(za::StringView text);
 [[nodiscard]] const za::String*          keyValue(const za::Vector<Key>& keys, const char* name);

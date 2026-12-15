@@ -976,7 +976,7 @@ qmodel_t* view::viewModel(const char* name)
     {
         pick = &entries[slot ^ 1]; // (found in the other way, or that way still free)
     }
-    return loadedModel(*pick, name);
+    return loadedModel(*pick, name, worldGeneration());
 }
 
 namespace view_detail

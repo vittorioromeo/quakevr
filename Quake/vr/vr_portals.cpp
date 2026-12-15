@@ -42,7 +42,7 @@
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
 #include "vr_progs.hpp"
@@ -270,7 +270,7 @@ void build()
     sides.clear();
     exits.clear();
     builtFor        = sv.worldmodel;
-    builtGeneration = worldGeneration();
+    builtGeneration = mem::serverWorldGeneration();
     builtPairExits  = vr_teleporter_pair_exits.value;
     builds          = builds + 1 ? builds + 1 : 1; // (never 0: gatesStamp's "no gates")
     qmodel_t* m     = sv.worldmodel;
@@ -392,7 +392,8 @@ void build()
 
 [[nodiscard]] bool current()
 {
-    if (builtFor != sv.worldmodel || builtGeneration != worldGeneration() || builtPairExits != vr_teleporter_pair_exits.value)
+    if (builtFor != sv.worldmodel || builtGeneration != mem::serverWorldGeneration() ||
+        builtPairExits != vr_teleporter_pair_exits.value)
     {
         return false;
     }

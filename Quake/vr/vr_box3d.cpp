@@ -23,7 +23,7 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
@@ -703,7 +703,7 @@ void buildWorld()
 {
     world              = za::makeUnique<World>();
     world->map         = sv.worldmodel;
-    world->generation  = worldGeneration();
+    world->generation  = mem::serverWorldGeneration();
     world->m2u         = units::metresToUnits();
     world->gravity     = sv_gravity.value;
     world->friction    = za::max(vr_throw_friction.value, 0.f);

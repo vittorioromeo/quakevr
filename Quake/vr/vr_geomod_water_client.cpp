@@ -1,4 +1,7 @@
 #include "vr_geomod_water_internal.hpp"
+#include "vr_device.hpp"
+#include "render.h"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "client.h"
 #include "glquake.h"
 #include "host.h"
@@ -12,9 +15,29 @@
 #include <glm/common.hpp>
 namespace qvr::geomodwater
 {
-void dropModels(Scene& state)
+namespace
 {
-    for (const za::UniquePtr<FloodModel>& m : state.models)
+// A surface's model: the polygons of one rise, both ways up, in one runtime brush slot.
+struct FloodModel
+{
+    brushes::detail::Built built;
+    qmodel_t               mod{};
+    entity_t               ent{};
+    int                    slot = -1;
+    int                    rise = 0;
+    za::U32                epoch{0};
+    bool                   uploaded{false};
+};
+
+struct FloodRender
+{
+    za::Vector<za::UniquePtr<FloodModel>> models;
+    za::Vector<unsigned>                  flatLight;
+};
+mem::Device<FloodRender> floodRender;
+void                     dropModels()
+{
+    for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         if (m->slot >= 0 && m->epoch == brushes::slotEpoch())
         {
@@ -22,11 +45,9 @@ void dropModels(Scene& state)
             brushes::freeRenderSlot(m->slot);
         }
     }
-    state.models.clear();
+    floodRender.models.clear();
 }
 
-namespace
-{
 // The surfaces' models.
 
 void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const Source& src, int index)
@@ -156,7 +177,7 @@ void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const So
     }
 }
 
-void upload(FloodModel& fm, Scene& state)
+void upload(FloodModel& fm)
 {
     const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
     if (fm.slot < 0 || fm.slot >= r->slots || !r->lmxy)
@@ -211,12 +232,12 @@ void upload(FloodModel& fm, Scene& state)
                          static_cast<int>(indexes.size()),
                          cmds.data(),
                          static_cast<int>(cmds.size()));
-    if (state.flatLight.size() != static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
+    if (floodRender.flatLight.size() != static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
     {
-        state.flatLight.clear();
-        state.flatLight.resize(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), 0xff808080u);
+        floodRender.flatLight.clear();
+        floodRender.flatLight.resize(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), 0xff808080u);
     }
-    R_RuntimeBrushLightmap(fm.slot, state.flatLight.data(), nullptr);
+    R_RuntimeBrushLightmap(fm.slot, floodRender.flatLight.data(), nullptr);
     fm.mod.firstcmd = r->firstcmd + fm.slot * QVR_BRUSH_SLOT_CMDS;
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)
     {
@@ -228,8 +249,10 @@ void upload(FloodModel& fm, Scene& state)
 // The models made again from the surfaces (a rise's polygons in slots of up to a slot's vertices and indices).
 void makeModels(Scene& state)
 {
-    dropModels(state);
-    state.modelsStale = false;
+    dropModels();
+    state.releaseModels = dropModels;
+    state.modelCount    = 0;
+    state.modelsStale   = false;
     za::Vector<za::Vector<const Surface*>> groups;
     za::Vector<int>                        groupRise;
     za::Vector<int>                        verts, indexes;
@@ -275,8 +298,9 @@ void makeModels(Scene& state)
         fm->epoch                    = brushes::slotEpoch();
         fm->rise                     = groupRise[k];
         fillModel(*fm, groups[k], src, static_cast<int>(k));
-        upload(*fm, state);
-        state.models.pushBack(ZA_MOVE(fm));
+        upload(*fm);
+        floodRender.models.pushBack(ZA_MOVE(fm));
+        ++state.modelCount;
     }
 }
 
@@ -289,12 +313,12 @@ void addToScene()
     }
     water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
     Scene& state = scene();
-    if (state.models.empty() && state.surfaces.empty())
+    if (floodRender.models.empty() && state.surfaces.empty())
     {
         return;
     }
     bool stale = state.modelsStale;
-    for (const za::UniquePtr<FloodModel>& m : state.models)
+    for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         stale |= m->epoch != brushes::slotEpoch();
     }
@@ -305,11 +329,11 @@ void addToScene()
         costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
     }
     const double now = realtime;
-    for (const za::UniquePtr<FloodModel>& m : state.models)
+    for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         if (!m->uploaded)
         {
-            upload(*m, state);
+            upload(*m);
         }
         if (!m->uploaded || cl_numvisedicts >= MAX_VISEDICTS)
         {
@@ -337,7 +361,7 @@ void addToScene()
 
 void reupload()
 {
-    for (const za::UniquePtr<FloodModel>& m : scene().models)
+    for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         m->uploaded = false;
         for (int i = 0; i <= TEXTYPE_COUNT; ++i)
@@ -349,7 +373,7 @@ void reupload()
 
 bool isFloodModel(const qmodel_t* m)
 {
-    for (const za::UniquePtr<FloodModel>& fm : scene().models)
+    for (const za::UniquePtr<FloodModel>& fm : floodRender.models)
     {
         if (&fm->mod == m)
         {

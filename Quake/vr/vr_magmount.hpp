@@ -40,5 +40,5 @@ struct ViewModelEntry
     qmodel_s*   model;
     int         generation;
 };
-[[nodiscard]] qmodel_s* loadedModel(ViewModelEntry& e, const char* name);
+[[nodiscard]] qmodel_s* loadedModel(ViewModelEntry& e, const char* name, int generation);
 } // namespace qvr

@@ -3,6 +3,10 @@
 
 namespace qvr::mem
 {
+// Changes only at a server-world boundary, even when a map reuses the same model.
+// A renderer starting, reconnecting or reloading never advances this counter.
+[[nodiscard]] int serverWorldGeneration();
+
 // Construct directly in the existing, complete object's storage. No T-sized stack temporary.
 template <class T>
 void reconstruct(T& value)
