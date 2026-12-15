@@ -61,3 +61,6 @@ Windows/VisualStudio/*.vcxproj.user
 vrkeyboard_history.txt
 # third-party debug symbols are never committed (docs/vr-port/archive/REPO_CLEANUP.md)
 Windows/**/*.pdb
+
+# Local menu profile
+/quakevr/menu_shortcuts.txt

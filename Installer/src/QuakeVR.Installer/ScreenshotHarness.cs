@@ -230,31 +230,29 @@ static class ScreenshotHarness
             await Save(offlineView, Path.Combine(dir, "4b-install-no-release-online.png"));
         }
 
-        // Started again after the install: the Welcome page offers the update and the removal (only after a real install:
-        // the made-up record leaves no install behind to find).
-        if (installed)
+        // Exercise the existing-install controls even on an offline run without a package.
         {
-            var again = new MainViewModel(new WindowsSystemProbe(), options);
+            var target = installed ? options.Target! : Path.Combine(dir, "maintenance-fixture");
+            if (!installed)
+            {
+                Directory.CreateDirectory(Path.Combine(target, "quakevr"));
+                new InstallRecord { Version = "1.2.0-beta11", QuakeDir = target }.Save(target);
+                File.WriteAllText(Path.Combine(target, "quakevr", "quick.sav"), "sample progress");
+                Backup.Create(target, "restore", "1.2.0-beta11", DateTimeOffset.Now).Copy("quakevr/quick.sav", "saves");
+            }
+            var again = new MainViewModel(new WindowsSystemProbe(), installed ? options :
+                new StartupOptions { Offline = true, Target = target, Silent = true, Screenshots = dir });
             var againView = new ShellView { DataContext = again };
             await Save(againView, Path.Combine(dir, "1b-welcome-installed.png"));
             report.AppendLine($"update screen: {again.ExistingTitle} / {again.ExistingText} / button {again.NextText}");
-            // Start clean ticked: Install again from scratch opens with its three choices ticked, and the footer's button
-            // installs again.
-            again.StartClean = true;
-            await Save(againView, Path.Combine(dir, "1f-welcome-install-again.png"));
-            report.AppendLine($"update screen, start clean: settings {again.ResetSettings}, saves {again.RemoveSaves}, personal {again.RemovePersonal}, " +
-                              $"shown {again.ShowReinstall} / button {again.NextText} / {again.FooterHint}");
-            var cleanOk = again.ResetSettings && again.RemoveSaves && again.RemovePersonal && again.ShowReinstall && again.ReinstallChosen &&
-                          again.NextText == "Install again…";
-            again.StartClean = false;
-            report.AppendLine($"update screen, start clean unticked: settings {again.ResetSettings}, saves {again.RemoveSaves}, personal {again.RemovePersonal} / button {again.NextText}");
-            if (!cleanOk || again.ResetSettings || again.RemoveSaves || again.RemovePersonal || again.ReinstallChosen || again.NextText == "Install again…")
-            {
-                report.AppendLine("start clean check FAILED");
-                await File.WriteAllTextAsync(Path.Combine(dir, "report.txt"), report.ToString());
-                Console.Error.WriteLine("start clean check FAILED: Start clean must tick all three choices and make the footer's button Install again, and unticked none");
-                return 1;
-            }
+            again.ToggleReinstallCommand.Execute(null);
+            if (!again.ReinstallChosen || again.RemoveSaves || again.RemoveMaps || again.ResetSettings || again.RemovePersonal)
+                throw new InvalidOperationException("Reinstall should preserve every category by default.");
+            await Save(againView, Path.Combine(dir, "1b-reinstall.png"));
+            again.RemoveMaps = true;
+            if (again.RemoveSaves) throw new InvalidOperationException("Maps and saves must be independent.");
+            again.ToggleReinstallCommand.Execute(null);
+            if (again.RemoveMaps || again.ReinstallChosen) throw new InvalidOperationException("Stale reinstall selection.");
         }
 
         // High scaling: the Welcome page at 150% (the sidebar's logos, crisp), and the Statement page in the window a

@@ -446,6 +446,40 @@ void searchNoteRecent(int entry)
             byCvar = true;
         }
     }
+    // A synonym beats a partial or help match, but never the exact label.
+    if (byPath && !e.lowCvar.empty())
+    {
+        static constexpr struct
+        {
+            const char* alias;
+            const char* setting;
+            float       score{1.42f};
+        } aliases[] = {{"brightness", "gamma"},
+                       {"brightness", "vr_gamma"},
+                       {"smooth turning", "vr_menu_turning"},
+                       {"continuous turning", "vr_menu_turning"},
+                       {"continuous turning", "vr_snap_turn"},
+                       {"turn speed", "vr_turn_speed"},
+                       {"resolution", "vr_render_scale"},
+                       {"resolution", "vr_flat_render_scale"},
+                       {"resolution", "vr_flat_upscale", 1.36f},
+                       {"grass", "vr_menu_grass"},
+                       {"vegetation", "vr_menu_grass"},
+                       {"vegetation", "vr_grass_quality"},
+                       {"destruction", "vr_geomod"},
+                       {"destructible walls", "vr_geomod"},
+                       {"geomodding", "vr_geomod"},
+                       {"sound", "volume"},
+                       {"music", "bgmvolume"},
+                       {"turning speed", "vr_turn_speed"},
+                       {"field of view", "fov"},
+                       {"snap turning", "vr_menu_turning"}};
+        for (const auto& a : aliases)
+            if (phrase == a.alias && e.lowCvar == a.setting)
+                total = za::fmax(total, a.score);
+    }
+    if (e.lowLabel == phrase)
+        total = za::fmax(total, 2.f);
     if (total <= 0.f)
     {
         return 0.f;
@@ -489,7 +523,7 @@ bool walkPageTree(PageTree& t, double until = 0.0)
     for (int q = 0; q < t.queued; q++)
     {
         const int p = t.queue[q];
-        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged) || shortcutList(p))
         {
             continue;
         }
@@ -557,7 +591,7 @@ void buildSearchIndex()
     for (int q = 0; q < queued; q++)
     {
         const int p = queue[q];
-        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged) || shortcutList(p))
         {
             continue;
         }
@@ -733,27 +767,12 @@ void openEntry(int entry)
         target = tunablesSearchTarget(target, cvar); // its submenu (any other: every row shown)
     }
 #endif
-    // Back from the result's page goes up its place in the tree (its natural parent), not to Search: Search left off
-    // the stack, the pages above the result put on it (the VR Settings too for one of theirs; not above the Advanced
-    // VR Options), then whatever Search was opened from.
+    // Keep the search, selection and scroll on the stack, even for a result on the caller's page.
     navSyncTop();
-    if (navTop() == ui().page)
-    {
-        ui().nav.count--;
-    }
-    za::Vector<int> chain;
-    for (int p = target; static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
-    {
-        chain.pushBack(p);
-        if (p == PageMain || treeRoot(p))
-        {
-            break;
-        }
-    }
-    for (const int p : za::reversed(chain))
-    {
-        navPush(p);
-    }
+    if (navTop() == pageIndex(pageSearch) && ui().nav.count < NavStack::capacity)
+        ui().nav.places[ui().nav.count++] = target;
+    else
+        navPush(target);
     showPage(target);
     if (!isPage)
     {
@@ -791,7 +810,7 @@ void openEntry(int entry)
             }
         }
     }
-    Con_DPrintf("menu search: \"%s\" opens %s%s%s (Back: up the tree)\n",
+    Con_DPrintf("menu search: \"%s\" opens %s%s%s (Back: results)\n",
                 search.query.cStr(),
                 pages[target].title,
                 isPage ? "" : " on ",
@@ -1111,17 +1130,18 @@ void drawSearch()
         {
             p.rounded(x0 - 2.f, s.right, y + 7.5f, 8.5f * s.k, 2.f, colors::listHover);
         }
-        char name[64];
-        q_snprintf(name, sizeof(name), "%s%s", e.label.cStr(), e.isPage ? " >" : "");
+        char name[160];
+        q_snprintf(name,
+                   sizeof(name),
+                   "%s%s%s",
+                   e.label.cStr(),
+                   e.isPage ? " >"
+                   : e.cvar ? "   "
+                            : "",
+                   e.cvar ? e.cvar->string : "");
         const float nameSize = za::fmax(5.f, za::fmin(8.f, width / q_max(static_cast<float>(strlen(name)), 1.f)));
         searchText(x0, y + (8.f - nameSize), nameSize, width, name, true);
-        za::StringView       path{e.path};
-        const za::StringView root{"Options > "};
-        if (path.startsWith(root) && path.size() > root.size())
-        {
-            path.removePrefix(root.size());
-        }
-        za::String where{path};
+        za::String where{e.path};
         if (search.results[r].byCvar)
         {
             where += va(": %s", e.lowCvar.cStr()); // (the end kept when cut: the name found)
@@ -1155,6 +1175,18 @@ void drawSearch()
         searchText(s.right - 5.f * static_cast<float>(strlen(more)), s.resultsTop - 7.f, 5.f, width, more, false);
     }
 
+    const int selected = search.hoverResult >= 0 ? search.hoverResult : search.focusResult;
+    if (selected >= 0 && selected < n)
+    {
+        const auto& e = search.index[search.results[selected].entry];
+        drawHelp(va("%s%s%s%s%s",
+                    e.path.cStr(),
+                    e.path.empty() ? "" : " > ",
+                    e.label.cStr(),
+                    e.cvar ? " = " : "",
+                    e.cvar ? e.cvar->string : ""));
+        return;
+    }
     drawHelp(
         search.focusFilter >= 0 || search.hoverFilter >= 0
             ? "Show: Both lists the menus' settings and the tunables; Cvars only the settings (their actions and "
@@ -1165,7 +1197,7 @@ void drawSearch()
         : n == 0 || (search.focusResult < 0 && search.hoverResult < 0)
             ? "Type with the floating keyboard under the panel (or a keyboard); the results update as you go. Pick one "
               "to open its page on it; Back returns here."
-            : "A result above Menu Detail (in brackets) raises it to show its page. Back: where Search was opened.");
+            : "A result above Menu Detail (in brackets) raises it to show its page. Back returns to these results.");
 }
 
 // ----------------------------------------------------------------------------

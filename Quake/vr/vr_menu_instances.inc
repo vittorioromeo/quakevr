@@ -777,6 +777,11 @@ void qvr::menu::jumpToAdvanced()
     openFromAnywhere(PageAdvanced); // (Back: where it was pressed)
 }
 
+void qvr::menu::editedSetting(const char* name)
+{
+    menu_detail::rememberShortcut(menu_detail::menuPages.edits, name, 30);
+}
+
 void qvr::menu::openSearch()
 {
     openSearchPage();
@@ -3611,19 +3616,25 @@ void qvr::menu::searchFilterTest_f()
         check(search.filter == SearchTunables && allOf(true) &&
                   static_cast<int>(search.results.size()) == t.counts[SearchTunables],
               "the mouse's click on Tunables: the tunables' results at once");
+        if (!menuui::inHeadset())
+        {
+            Cbuf_AddText(va("wait\nvr_mock_mouse %s click\nwait\nvr_menu_search_filter_test pointer\n", spot(SearchCvars)));
+            return;
+        }
         Cbuf_AddText(
             va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
-               "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_menu_search_filter_test laser\n",
+               "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_menu_search_filter_test pointer\n",
                spot(SearchCvars)));
         return;
     }
-    if (!strcmp(phase, "laser"))
+    if (!strcmp(phase, "pointer"))
     {
         check(search.filter == SearchCvars && allOf(false) &&
                   static_cast<int>(search.results.size()) == t.counts[SearchCvars],
-              "the laser's trigger on Cvars: the settings' results");
-        check(search.hoverFilter == SearchCvars, "the laser over Cvars lights it");
-        Cbuf_AddText("vr_mock_laser off\n");
+              "selecting Cvars with the active pointer shows settings results");
+        check(search.hoverFilter == SearchCvars, "the pointer over Cvars lights it");
+        if (menuui::inHeadset())
+            Cbuf_AddText("vr_mock_laser off\n");
         // The sticks: up from the first result onto the row (its first button), across twice, A; down again.
         search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
         search.focusRecent = search.focusFilter = -1;

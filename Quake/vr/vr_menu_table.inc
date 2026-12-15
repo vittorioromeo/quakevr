@@ -81,6 +81,10 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageHitbox();
 [[nodiscard]] za::Vector<Item> pageMonsterHitbox();
 [[nodiscard]] za::Vector<Item> pageChanged();
+[[nodiscard]] za::Vector<Item> pageShortcuts();
+[[nodiscard]] za::Vector<Item> pageFavorites();
+[[nodiscard]] za::Vector<Item> pageRecentSettings();
+[[nodiscard]] za::Vector<Item> pageRecentPages();
 [[nodiscard]] za::Vector<Item> pageSearch();
 [[nodiscard]] za::Vector<Item> pageConsole();
 [[nodiscard]] za::Vector<Item> pageMaps();
@@ -559,6 +563,11 @@ inline constexpr Page pages[] = {
     {"Tunables - Fourth Level", pageTunablesAt<4>, pageTunablesAt<3>, LevelDeveloper},
 #endif
     {"Lighter", pageLighter, pageFlashlight, LevelStandard},
+
+    {"Settings Shortcuts", pageShortcuts, pageMain, LevelStandard},
+    {"Favorites", pageFavorites, pageShortcuts, LevelStandard},
+    {"Recently Changed", pageRecentSettings, pageShortcuts, LevelStandard},
+    {"Recently Visited", pageRecentPages, pageShortcuts, LevelStandard},
 };
 inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0]));
 

@@ -12465,6 +12465,12 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 - Server physics, portals and shape caches use the completed server world reset generation. The dedicated same-map regression measured (0,0) twice before the fix and (2,2) then (4,4) after. Rendering keeps its own generation. No extra frame or network round trip.
 - Passed 40 reset checks, dedicated reload 12, portal turn 9, deathbody 42, flood and ledge checks, both release compile configurations and the state and boundary checks. The climbing prediction fixture still falls short of its 8-unit threshold as on the earlier baseline. Two ragdoll runs passed movement and pose checks but still sent about 2 KB over the final two seconds (tracked in BACKLOG).
 
+## 15 December 2026 - Player data and settings discovery
+
+- Reinstall preserves personal data by default. Separate save and map choices, review, extra confirmation for saves, verified category recovery and optional previous-install import. See INSTALLER.md.
+- Options and Advanced Settings link to Settings Shortcuts. Pin a cvar row with its star, Insert or LB+X. Use the changed mark or Delete to restore defaults. Recent edits and visits use a local menu profile. Ctrl+F opens Search, aliases supplement literal matches, and Back returns to the results.
+- The [hierarchy audit](MENU_HIERARCHY_PROPOSAL.md) proposes future moves for approval. Existing page locations stay in place.
+
 ### Dedicated wall materials and brush models (2026-12-15)
 
 - The dedicated e1m1 host saw 0 eligible textures and picked base while its client saw 65 and picked tech08_1. Brush eligibility now checks the BSP name, dimensions and type independently of a GPU upload. The host now loads destruction marks and wall interiors before spawning entities. The same test catches adoor01_2 previously coming back unknown, now wood with qvrinwood inside. Remote replicas load their own rules, local views reuse the server's.

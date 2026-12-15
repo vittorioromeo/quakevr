@@ -43,11 +43,11 @@ const string Usage = """
                        kept; files you changed are backed up first; HD textures only when the pack changed; the relight
                        only when its inputs changed. --dry-run prints the plan (from --feed: the file plan needs the
                        package, unless it is in --downloads already). Shortcuts are kept unless --shortcuts-dir)
-    qvr-setup reinstall [--target <dir> | --sandbox <dir>] [--reset-settings] [--remove-saves] [--remove-personal]
+    qvr-setup reinstall [--target <dir> | --sandbox <dir>] [--reset-settings] [--remove-saves] [--remove-maps] [--remove-personal]
                       [--clean] [--dry-run] (install's options)
-                      (install again from scratch: the chosen files (settings: configs, retro overrides, body calibration;
-                       saves and the Map Library's installed maps; personal: screenshots, voice notes, recordings, logs,
-                       tips seen, checklist ticks, maps and mods added by hand; --clean: all three, a new install's start
+                      (reinstall: only the chosen files (settings: configs, retro overrides, body calibration;
+                       --remove-saves for saved games, --remove-maps for downloaded maps; personal: screenshots, voice notes, recordings, logs,
+                       tips seen, checklist ticks, maps and mods added by hand; --clean: all four, a new install's start
                        but for the relit maps and caches) are moved into <install>\backups\<date> reinstall, checked,
                        then the full install runs; --dry-run lists them)
     qvr-setup prepare [--target <dir> | --sandbox <dir>] [--quake <dir>] [--relight] [--no-relight] [--no-hulls]
@@ -416,7 +416,7 @@ async Task<int> ReinstallCommand()
     var clean = Flag("clean");
     var choice = new ReinstallOptions
     {
-        ResetSettings = clean || Flag("reset-settings"), RemoveSaves = clean || Flag("remove-saves"),
+        ResetSettings = clean || Flag("reset-settings"), RemoveSaves = clean || Flag("remove-saves"), RemoveMaps = clean || Flag("remove-maps"),
         RemovePersonal = clean || Flag("remove-personal"),
     };
     Console.Write(Reinstaller.Format(Reinstaller.Plan(install.Dir, choice), choice));
