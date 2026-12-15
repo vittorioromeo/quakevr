@@ -3,8 +3,9 @@
 // vr_menu_pages_body.cpp; physics: vr_menu_pages_physics.cpp.
 
 #include "vr_menu_internal.hpp"
-#include "common.h"          // (its .inc files)
-#include "cvar.h"            // (its .inc files)
+#include "common.h" // (its .inc files)
+#include "cvar.h"   // (its .inc files)
+#include "vr_agholds.hpp"
 #include "vr_aggrip.hpp"     // (its .inc files)
 #include "vr_geomod.hpp"     // (its .inc files)
 #include "vr_agpose.hpp"     // (its .inc files)

@@ -138,7 +138,7 @@
 #include "vr_gadget.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_admelee.hpp"
-#include "vr_aggrip.hpp"
+#include "vr_agholds.hpp"
 #include "vr_agoffgrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_agposerec.hpp"

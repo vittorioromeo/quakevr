@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agholds.hpp"
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
