@@ -15,6 +15,12 @@
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="{Binding DoneSubtitle}" />
                 </StackPanel>
             </DockPanel>
+            <TextBlock Text="{Binding DataResult}" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,8" />
+            <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasBackups, Converter={StaticResource BoolToVis}}">
+                <Button Content="Restore Backup…" Command="{Binding RestoreCommand}" Style="{StaticResource GhostButton}" />
+                <Button Content="Open Backup Folder" Command="{Binding OpenBackupCommand}" Style="{StaticResource LinkButton}" Margin="12,0" Visibility="{Binding HasBackups, Converter={StaticResource BoolToVis}}" />
+            </WrapPanel>
+
 
             <!-- This PC's Play buttons: not after a Quest-only run (its staging folder is not a PC install). -->
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0" Visibility="{Binding TargetPc, Converter={StaticResource BoolToVis}}">

@@ -216,9 +216,6 @@ public sealed partial class MainViewModel : ObservableObject
     bool _showReinstall;
     bool _resetSettings;
     bool _removeSaves;
-    int _settingsFiles;
-    int _savesFiles;
-    int _personalFiles;
     bool _removePersonal;
     InstallMode _runMode;
     ReleaseFeed? _feed;
@@ -278,7 +275,7 @@ public sealed partial class MainViewModel : ObservableObject
         RetryFeedCommand = new RelayCommand(() => _ = CheckFeedAsync(), () => !HasLocalPackage && _feedState != FeedState.Checking);
         PickPackageAndInstallCommand = new RelayCommand(() =>
         {
-            if (BrowsePackage())
+            if (BrowsePackage() && ReviewInstall(NextText, true))
             {
                 _ = InstallAsync();
             }
@@ -338,10 +335,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string NextText => Page switch
     {
-        Page.Welcome => _existing is null ? "Get started" : ReinstallChosen ? "Install again…" : !QuickUpdate ? "Update…" :
+        Page.Welcome => _existing is null ? "Get started" : ReinstallChosen ? "Reinstall…" : !QuickUpdate ? "Update…" :
                         OfferedMode == InstallMode.Repair ? "Repair" : "Update",
         Page.Statement => "Continue",
-        Page.Options => Reinstall ? "Install again" : _existing is null ? "Install" : "Update",
+        Page.Options => Reinstall ? "Reinstall" : _existing is null ? "Install" : "Update",
         Page.Done => "Next",
         Page.Support => "Finish",
         _ => "Next",
@@ -350,7 +347,7 @@ public sealed partial class MainViewModel : ObservableObject
     public string FooterHint => Page switch
     {
         Page.Welcome => _existing is null ? "Nothing is changed until you press Install." :
-                        ReinstallChosen ? "Nothing is changed until you press Install again: what you ticked is moved into a backup first." :
+                        ReinstallChosen ? "Review your choices before installing. Unchecked categories stay in place." :
                         $"Nothing is changed until you press {(OfferedMode == InstallMode.Repair ? "Repair" : "Update")}. Your settings, saves and maps are kept.",
         Page.Statement => "Nothing to answer: press Continue to go on.",
         Page.Detect => "Your Quake files are only read, never changed.",
@@ -393,6 +390,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (page == Page.Welcome)
         {
+            ShowReinstall = false;
             Reinstall = false; // back on the Update screen: its own button updates
             if (_reliefsOnlyRun)
             {
@@ -432,7 +430,7 @@ public sealed partial class MainViewModel : ObservableObject
                 }
                 else if (_existing is not null && QuickUpdate)
                 {
-                    _ = UpdateAsync(); // the Update screen's one button: straight to the update (or repair)
+                    if (ReviewInstall(NextText, false)) _ = UpdateAsync(); // the Update screen's one button: straight to the update (or repair)
                 }
                 else
                 {
@@ -448,7 +446,7 @@ public sealed partial class MainViewModel : ObservableObject
                 ValidateInstallDir();
                 break;
             case Page.Options:
-                _ = InstallAsync();
+                if (ReviewInstall(NextText, true)) _ = InstallAsync();
                 break;
             case Page.Settings:
                 SaveSettings();
@@ -543,8 +541,15 @@ public sealed partial class MainViewModel : ObservableObject
     // ---- Welcome: an existing install ----------------------------------------------------------------------------
 
     // The Update screen: "Quake VR: UNLEASHED 0.9.0 is installed", Update to the newer package (or Repair with the same
-    // or an older one) with the one primary button, Install again from scratch (two choices, a backup first), Remove.
+    // or an older one) with the one primary button, Reinstall (two choices, a backup first), Remove.
 
+    public bool CanRepair => OfferedMode == InstallMode.Repair && QuickUpdate && PackageReady;
+    public bool CanUpdate => OfferedMode == InstallMode.Update && QuickUpdate && PackageReady;
+    public ICommand MaintainCommand => new RelayCommand(() =>
+    {
+        ShowReinstall = false;
+        Next();
+    }, () => !Installing);
     public bool HasExisting => _existing is not null;
     /// <summary>The package's version: the local package's, else the release list's (null until it is known).</summary>
     string? TargetVersion => HasLocalPackage ? _packageVersion : FeedAvailable ? _feed?.Version : null;
@@ -580,7 +585,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public string ExistingDetail => _existing is not { } e ? "" :
-        $"In {InstallDir}. Your settings, saves, screenshots, voice notes, installed maps and relit maps are kept." +
+        $"In {InstallDir}. Update and Repair keep your settings, saves and downloaded maps." +
         (QuickUpdate ? "" : $" Its Quake folder ({e.QuakeDir}) is no longer there: Update asks where Quake is.");
 
     /// <summary>The update could not find a release online: offer a local package and Try again.</summary>
@@ -599,9 +604,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool HasOtherInstalls => OtherInstallsText is not null;
 
-    /// <summary>"Install again from scratch" is open on the Update screen.</summary>
-    public bool ShowReinstall { get => _showReinstall; private set { if (Set(ref _showReinstall, value)) { RaiseReinstallChoice(); } } }
-    /// <summary>The wizard runs as "Install again from scratch" (the Update screen's secondary choice).</summary>
+    /// <summary>"Reinstall" is open on the Update screen.</summary>
+    public bool ShowReinstall { get => _showReinstall; private set { if (Set(ref _showReinstall, value)) { ClearChoices(); RaiseReinstallChoice(); } } }
+    /// <summary>The wizard runs as "Reinstall" (the Update screen's secondary choice).</summary>
     public bool Reinstall
     {
         get => _reinstall;
@@ -618,34 +623,14 @@ public sealed partial class MainViewModel : ObservableObject
     public bool RemoveSaves { get => _removeSaves; set { if (Set(ref _removeSaves, value)) { RaiseReinstallChoice(); } } }
     public bool RemovePersonal { get => _removePersonal; set { if (Set(ref _removePersonal, value)) { RaiseReinstallChoice(); } } }
 
-    /// <summary>The Update screen's "Start clean": all three ticked (and the choices shown); unticked, none.</summary>
-    public bool StartClean
-    {
-        get => _resetSettings && _removeSaves && _removePersonal;
-        set
-        {
-            ResetSettings = RemoveSaves = RemovePersonal = value;
-            if (value)
-            {
-                ShowReinstall = true;
-            }
-        }
-    }
-
-    /// <summary>Something to reset or remove is ticked on the Update screen: its footer button installs again from scratch.</summary>
-    public bool ReinstallChosen => _existing is not null && ShowReinstall && (_resetSettings || _removeSaves || _removePersonal);
+    public bool ReinstallChosen => HasExisting && ShowReinstall;
 
     void RaiseReinstallChoice()
     {
-        Raise(nameof(StartClean), nameof(ReinstallChosen), nameof(NextText), nameof(FooterHint));
+        Raise(nameof(ReinstallChosen), nameof(NextText), nameof(FooterHint));
         CommandManager.InvalidateRequerySuggested();
     }
 
-    static string Files(int n) => $"{n} file{(n == 1 ? "" : "s")}";
-    public string ReinstallSettingsText => $"Reset settings: configs, retro overrides, body calibration ({Files(_settingsFiles)})";
-    public string ReinstallSavesText => $"Remove saves and the Map Library's installed maps ({Files(_savesFiles)})";
-    public string ReinstallPersonalText => $"Remove screenshots, voice notes and your other files: recordings, logs, tips seen, checklist ticks, " +
-                                          $"maps and mods you added ({Files(_personalFiles)})";
     public string BackupText => $"Whatever is reset or removed is moved first into a dated backup folder, {Path.Combine(InstallDir, UserData.BackupsFolder)}: " +
                                 "nothing of yours is deleted. Relit maps and caches always stay.";
 
@@ -659,27 +644,29 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _existing = null;
         }
-        _settingsFiles = _savesFiles = _personalFiles = 0;
-        if (_existing is not null)
+        if (HasExisting) _previousInstall = InstallDir;
+        _totals.Clear();
+        _counts.Clear();
+        if (HasExisting)
         {
             try
             {
-                var mine = UserData.Find(InstallDir, _existing);
-                _settingsFiles = mine.Count(f => f.Kind == UserDataKind.Settings);
-                _savesFiles = mine.Count(f => f.Kind is UserDataKind.Saves or UserDataKind.Maps);
-                _personalFiles = mine.Count(f => f.Kind == UserDataKind.Personal);
+                var files = UserData.Find(InstallDir, _existing);
+                foreach (var k in Categories)
+                {
+                    var group = files.Where(f => f.Kind == k).ToList();
+                    _counts[k] = group.Count;
+                    _totals[k] = CountText(group.Count, group.Sum(f => new FileInfo(PathUtil.SafeCombine(InstallDir, f.Path)).Length));
+                }
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // Counts only.
-            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _totals.Clear(); _counts.Clear(); }
         }
         RaiseExisting();
     }
 
     void RaiseExisting()
     {
-        Raise(nameof(HasExisting), nameof(ShowAddAd), nameof(ShowAddDlss), nameof(ExistingTitle), nameof(ExistingText), nameof(ExistingDetail), nameof(OfferedMode), nameof(QuickUpdate),
+        Raise(nameof(CanUpdate), nameof(CanRepair), nameof(CanRecover), nameof(HasBackups), nameof(ReinstallMapsText), nameof(HasExisting), nameof(ShowAddAd), nameof(ShowAddDlss), nameof(ExistingTitle), nameof(ExistingText), nameof(ExistingDetail), nameof(OfferedMode), nameof(QuickUpdate),
             nameof(ExistingNeedsPackage), nameof(OtherInstallsText), nameof(HasOtherInstalls), nameof(ReinstallSettingsText), nameof(ReinstallSavesText),
             nameof(ReinstallPersonalText), nameof(ReinstallChosen), nameof(BackupText), nameof(NextText), nameof(FooterHint), nameof(InstallTitle));
         FindReliefTargets();
@@ -695,9 +682,9 @@ public sealed partial class MainViewModel : ObservableObject
         {
             return;
         }
-        if (!File.Exists(Path.Combine(dialog.FolderName, InstallRecord.FileName)))
+        if (!File.Exists(Path.Combine(dialog.FolderName, InstallRecord.FileName)) && !Directory.Exists(Path.Combine(dialog.FolderName, UserData.BackupsFolder)))
         {
-            MessageBox.Show($"No {ProductName} install was found in {dialog.FolderName} (it has no {InstallRecord.FileName}).", ProductName,
+            MessageBox.Show($"No {ProductName} install was found in {dialog.FolderName} (no {InstallRecord.FileName} or backups folder).", ProductName,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -862,7 +849,7 @@ public sealed partial class MainViewModel : ObservableObject
                     AddLog(p.Level, p.Log);
                 }
             });
-            Record = await new InstallEngine().InstallAsync(plan, progress, ct);
+            await InstallWithDataAsync(plan, progress, ct);
             if (TargetPc)
             {
                 await EnsureVcRuntimeAsync(http, ct);
@@ -1170,6 +1157,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Set(ref _installDir, value))
             {
+                ClearChoices();
                 ValidateInstallDir();
                 LoadExisting();
             }
@@ -1645,7 +1633,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             UiSounds.Play(Sfx.InstallStart);
             // Over an existing install through the wizard (its Quake folder moved): an update, keeping what is unchanged;
-            // "Install again from scratch": a full install, after the chosen files went into the backup.
+            // "Reinstall": a full install, after the chosen files went into the backup.
             var mode = _existing is null || Reinstall ? InstallMode.Install : InstallMode.Update;
             var keepHd = false;
             if (mode == InstallMode.Update && HdTextures && _options.Textures is null)
@@ -1706,13 +1694,13 @@ public sealed partial class MainViewModel : ObservableObject
                     AddLog(p.Level, p.Log);
                 }
             });
-            // Install again from scratch: the player's chosen files go into a checked, dated backup before anything else.
+            // Reinstall: the player's chosen files go into a checked, dated backup before anything else.
             Backup? backup = null;
             if (mode == InstallMode.Install && Reinstall && _existing is not null)
             {
-                var choice = new ReinstallOptions { ResetSettings = ResetSettings, RemoveSaves = RemoveSaves, RemovePersonal = RemovePersonal };
+                var choice = Choices;
                 var dir = InstallDir;
-                backup = await Task.Run(() => Reinstaller.Prepare(dir, choice, DateTimeOffset.Now, progress), ct);
+                backup = await Task.Run(() => Reinstaller.Prepare(dir, choice, DateTimeOffset.Now, progress, _counts), ct);
                 if (backup is null)
                 {
                     AddLog(LogLevel.Info, "Installing again: nothing of yours to reset or remove.");
@@ -1743,7 +1731,7 @@ public sealed partial class MainViewModel : ObservableObject
                     StartMenuDir = _options.ShortcutsDir is { } sm ? Path.Combine(sm, "Programs") : _probe.GetFolder(KnownFolder.StartMenuPrograms),
                 },
             };
-            Record = await new InstallEngine().InstallAsync(plan, progress, ct);
+            await InstallWithDataAsync(plan, progress, ct);
             if (TargetPc)
             {
                 await EnsureVcRuntimeAsync(http, ct);
