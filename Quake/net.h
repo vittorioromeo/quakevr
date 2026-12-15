@@ -31,8 +31,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_NET_H
 #define _QUAKE_NET_H
 
-#include "common.h" // QVR: (includes rounds) the header self-contained
+// QVR BEGIN: standalone network declarations
+#include "common.h"
 #include "cvar.h"
+#include "q_limits.h"
+// QVR END
 
 
 #define	NET_NAMELEN		64
@@ -74,7 +77,16 @@ const char	*NET_PortCheckText (qboolean brief); // "Port 26000: reachable"; brie
 struct qsocket_s	*NET_CheckNewConnections (void);
 // returns a new connection number if there is one pending, else -1
 
-struct qsocket_s	*NET_Connect (const char *host);
+// QVR BEGIN: caller-owned for one synchronous connect, never retained by the transport
+typedef struct
+{
+	int seat;
+	char name[MAX_SCOREBOARDNAME];
+	void (*progress) (void);
+	char reason[256];
+} net_connect_t;
+struct qsocket_s	*NET_Connect (const char *host, net_connect_t *request);
+// QVR END
 // called by client to connect to a host.  Returns -1 if not able to
 
 double NET_QSocketGetTime (const struct qsocket_s *sock);

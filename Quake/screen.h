@@ -95,7 +95,7 @@ typedef enum {
 	CANVAS_BOTTOMLEFT,
 	CANVAS_BOTTOMRIGHT,
 	CANVAS_TOPRIGHT,
-	CANVAS_CSQC,
+	// QVR: no client VM canvas
 	CANVAS_INVALID = -1
 } canvastype;
 

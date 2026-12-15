@@ -135,6 +135,9 @@ elseif (PC_MAD_FOUND)
     list(REMOVE_ITEM IWAIL_SRC ${CMAKE_CURRENT_SOURCE_DIR}/Quake/snd_mpg123.c)
 endif()
 
+include(Quake/vr/qvr_classify.cmake)
+qvr_partition_engine("${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/engine_modules.txt" ${IWAIL_SRC})
+
 if (ANDROID) # QVR: a library SDL2's Java activity loads (libquakevr.so)
 	add_library(ironwail SHARED ${IWAIL_SRC})
 	qvr_android_target()

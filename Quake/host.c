@@ -857,7 +857,7 @@ void Host_ClearMemory (void)
 	Mod_ClearAll ();
 	Sky_ClearAll();
 	PR_ClearProgs(&sv.qcvm);
-	PR_ClearProgs(&cl.qcvm);
+	// QVR: no client VM
 /* host_hunklevel MUST be set at this point */
 	Hunk_ClearKeep (); // QVR: the models kept on the hunk go with it (Hunk_KeepLoaded)
 	Hunk_FreeToLowMark (host_hunklevel);

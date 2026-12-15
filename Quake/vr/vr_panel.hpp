@@ -61,7 +61,7 @@ void unplaceMenu();
 void centerShow(const char* text, float alpha);
 void centerStatus();
 
-// The HUD is Quake's status bar on a hand (vr_hud_mode 0, or dead: body::gearHiddenForDeath), not a CSQC HUD.
+// The HUD is Quake's status bar on a hand (vr_hud_mode 0, or dead: body::gearHiddenForDeath).
 [[nodiscard]] bool statusBarOnHand();
 
 } // namespace qvr::panel

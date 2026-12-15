@@ -246,12 +246,9 @@ typedef enum
 
 //============================================================================
 
-extern	cvar_t	teamplay;
-extern	cvar_t	skill;
-extern	cvar_t	deathmatch;
-extern	cvar_t	coop;
-extern	cvar_t	fraglimit;
-extern	cvar_t	timelimit;
+// QVR BEGIN: shared game setup declarations
+#include "vr/vr_game_settings.h"
+// QVR END
 extern	cvar_t	sv_perf_off; // QVR (questopt5): the server's speed-ups off by bit, for A/B (world.c)
 
 extern	server_static_t	svs;				// persistant server info

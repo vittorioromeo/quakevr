@@ -106,45 +106,11 @@ typedef struct prhashtable_s
 
 struct pr_extfuncs_s
 {
-/*ssqc*/
-#define QCEXTFUNCS_SV \
-	QCEXTFUNC(SV_ParseClientCommand,	"void(string cmd)")		\
-/*csqc*/
-#define QCEXTFUNCS_CS \
-	QCEXTFUNC(CSQC_Init,				"void(float apilevel, string enginename, float engineversion)")	\
-	QCEXTFUNC(CSQC_Shutdown,			"void()")	\
-	QCEXTFUNC(CSQC_DrawHud,				"void(vector virtsize, float showscores)")							/*simple: for the simple(+limited) hud-only csqc interface.*/	\
-	QCEXTFUNC(CSQC_DrawScores,			"void(vector virtsize, float showscores)")							/*simple: (optional) for the simple hud-only csqc interface.*/		\
-
-#define QCEXTFUNC(n,t) func_t n;
-	QCEXTFUNCS_SV
-	QCEXTFUNCS_CS
-#undef QCEXTFUNC
+	func_t SV_ParseClientCommand; // QVR: server VM only
 };
 extern	cvar_t	pr_checkextension;	//if 0, extensions are disabled (unless they'd be fatal, but they're still spammy)
 	
-struct pr_extglobals_s
-{
-#define QCEXTGLOBALS_CSQC \
-	QCEXTGLOBAL_FLOAT(cltime)\
-	QCEXTGLOBAL_FLOAT(clframetime)\
-	QCEXTGLOBAL_FLOAT(maxclients)\
-	QCEXTGLOBAL_FLOAT(intermission)\
-	QCEXTGLOBAL_FLOAT(intermission_time)\
-	QCEXTGLOBAL_FLOAT(player_localnum)\
-	QCEXTGLOBAL_FLOAT(player_localentnum)\
-	QCEXTGLOBAL_VECTOR(view_angles)\
-	QCEXTGLOBAL_FLOAT(clientcommandframe)\
-	QCEXTGLOBAL_FLOAT(servercommandframe)\
-	//end
-#define QCEXTGLOBAL_FLOAT(n) float *n;
-#define QCEXTGLOBAL_INT(n) int *n;
-#define QCEXTGLOBAL_VECTOR(n) float *n;
-	QCEXTGLOBALS_CSQC
-#undef QCEXTGLOBAL_FLOAT
-#undef QCEXTGLOBAL_INT
-#undef QCEXTGLOBAL_VECTOR
-};
+// QVR: removed unused CSQC extension globals
 
 struct pr_extfields_s
 {	//various fields that might be wanted by the engine. -1 == invalid
@@ -237,7 +203,7 @@ typedef struct qcvm_s
 	unsigned short	crc;
 
 	struct pr_extfuncs_s extfuncs;
-	struct pr_extglobals_s extglobals;
+	// QVR: server VM only
 	struct pr_extfields_s extfields;
 
 	qcextension_t	builtin_ext[MAX_BUILTINS];
@@ -332,7 +298,7 @@ void PR_EnableExtensions (void);
 void PR_AutoCvarChanged (cvar_t *var);					//updates the autocvar_ globals when their cvar is changed
 int PR_FindExtensionByName (const char *name);			//returns known extension index, or 0 for unrecognized extensions
 
-void PR_ReloadPics (qboolean purge);					//for gamedir or video changes
+// QVR: no client VM pictures
 
 const char *PR_GetString (int num);
 int PR_SetEngineString (const char *s);
@@ -395,7 +361,7 @@ typedef struct builtindef_s
 {
 	const char		*name;
 	builtin_t		ssqcfunc;
-	builtin_t		csqcfunc;
+	// QVR: no client callback
 	int				number;
 	qcextension_t	ext;
 } builtindef_t;

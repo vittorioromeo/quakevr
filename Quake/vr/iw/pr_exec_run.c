@@ -124,8 +124,9 @@ static void PR_ExecuteProgramRun (func_t fnum)
 void PR_ExecuteProgram (func_t fnum)
 {
 	VR_TRACY_SCOPE("QC VM");
-	VR_TracyText(qcvm == &sv.qcvm ? "server QC VM" : "client QC VM");
-	const qboolean outer_sv = qcvm->depth == 0 && qcvm == &sv.qcvm;
+	VR_TracyText("server QC VM");
+	const qcvm_t *const vm = qcvm;
+	const qboolean outer_sv = vm->depth == 0;
 	if (outer_sv) // QVR: QuakeC is between broadcast messages (a full sv.datagram drops whole ones)
 		VR_BroadcastQCRun ();
 	if ((vr_profile_on || vr_perf_recording) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
@@ -138,6 +139,6 @@ void PR_ExecuteProgram (func_t fnum)
 	}
 	else
 		PR_ExecuteProgramRun (fnum);
-	if (outer_sv && sv.qcvm.watchpending) // QVR: the edict index reads the edicts of OP_ADDRESSes never stored into
+	if (outer_sv && vm->watchpending) // QVR: the edict index reads the edicts of OP_ADDRESSes never stored into
 		VR_EdictIndex_TopLevelDone ();
 }

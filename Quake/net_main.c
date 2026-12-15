@@ -29,7 +29,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
+#include "host.h"
+#include "client_seat.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api_host.h"
 #include "cvar_type.h"
@@ -594,7 +595,7 @@ static qboolean NET_HostIsNumericAddress (const char *host)
 }
 // QVR END
 
-qsocket_t *NET_Connect (const char *host)
+qsocket_t *NET_Connect (const char *host, net_connect_t *request) // QVR: caller context
 {
 	qsocket_t		*ret;
 	int				n;
@@ -660,7 +661,7 @@ JustDoIt:
 	{
 		if (net_drivers[net_driverlevel].initialized == false)
 			continue;
-		ret = dfunc.Connect (host);
+		ret = dfunc.Connect (host, request); // QVR: caller context
 		if (ret)
 			return ret;
 	}
@@ -982,9 +983,9 @@ void NET_Init (void)
 	net_hostport = DEFAULTnet_hostport;
 
 	net_numsockets = svs.maxclientslimit;
-	if (cls.state != ca_dedicated)
+	if (!isDedicated) // QVR: host mode
 		net_numsockets += MAX_SPLITSEATS; // QVR: splitscreen: each local seat's client side of its loopback pair (was 1: seat 0's; seats 3-4 found none)
-	if (COM_CheckParm("-listen") || cls.state == ca_dedicated)
+	if (COM_CheckParm("-listen") || isDedicated) // QVR: host mode
 		listening = true;
 
 	SetNetTime();
@@ -1023,7 +1024,7 @@ void NET_Init (void)
 	/* Loop_Init() returns -1 for dedicated server case,
 	 * therefore the i == 0 check is correct */
 	if (i == 0
-			&& cls.state == ca_dedicated
+			&& isDedicated // QVR: host mode
 	   )
 	{
 		Sys_Error("Network not available!");

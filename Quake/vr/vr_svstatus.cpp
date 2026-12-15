@@ -18,6 +18,7 @@
 #include "server.h"
 #include "console.h"
 #include "vr_svstatus.hpp"
+#include "vr_host_status.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 
@@ -28,7 +29,8 @@ namespace qvr::svstatus
 EdictCounts countEdicts()
 {
     EdictCounts e;
-    if (!sv.active || !sv.qcvm.progs)
+    const auto& server = sv;
+    if (!server.active || !server.qcvm.progs)
     {
         return e;
     }
@@ -41,8 +43,8 @@ EdictCounts countEdicts()
         e.inUse++;
         const char*     classname  = PR_GetString(ent->v.classname);
         const int       modelindex = static_cast<int>(ent->v.modelindex);
-        const qmodel_t* model      = modelindex > 0 && modelindex < MAX_MODELS ? sv.models[modelindex] : nullptr;
-        const char*     modelPath  = modelindex > 0 && modelindex < MAX_MODELS ? sv.model_precache[modelindex] : "";
+        const qmodel_t* model      = modelindex > 0 && modelindex < MAX_MODELS ? server.models[modelindex] : nullptr;
+        const char*     modelPath  = modelindex > 0 && modelindex < MAX_MODELS ? server.model_precache[modelindex] : "";
         const auto      info       = model ? modelmeta::get(model) : modelmeta::describePath(modelPath);
         if (!ZA_STRNCMP(classname, "monster_", 8))
         {
@@ -230,4 +232,55 @@ extern "C" void VR_ServerStatusFrame(void)
         st.next = realtime + every;
     }
     st.players = players;
+}
+
+extern "C" int VR_HostCapacity(void)
+{
+    return svs.maxclients;
+}
+
+extern "C" int VR_HostCapacityLimit(void)
+{
+    return svs.maxclientslimit;
+}
+
+extern "C" const char* VR_HostMapName(void)
+{
+    return svstatus::local().mapName;
+}
+
+extern "C" int VR_HostHasSave(void)
+{
+    return sv.lastsave[0] != 0;
+}
+
+extern "C" int VR_DeathMenuState(int seatIndex, vr_death_state_t* out)
+{
+    const auto status = svstatus::local();
+    if (!status.singlePlayer() || !svs.clients)
+        return 0;
+    const auto* player = progs::loopbackPlayer(seatIndex);
+    if (!player)
+        return 0;
+    *out = {status.mapTime, player->v.health > 0.f, sv.autoloading != 0};
+    return 1;
+}
+
+extern "C" int VR_DeathMenuHold(int hold)
+{
+    PR_SetServerGlobalFloat("vr_death_menu_hold", hold ? 1.f : 0.f);
+    if (!hold || !PR_ServerGlobalFloat("vr_death_menu_asked"))
+        return 0;
+    PR_SetServerGlobalFloat("vr_death_menu_asked", 0.f);
+    return 1;
+}
+
+extern "C" int VR_DeathMenuRespawn(void)
+{
+    return PR_SetServerGlobalFloat("vr_death_menu_respawn", 1.f);
+}
+
+extern "C" int VR_DeathMenuRestartQueued(void)
+{
+    return PR_ServerGlobalFloat("vr_restart_queued") != 0.f;
 }

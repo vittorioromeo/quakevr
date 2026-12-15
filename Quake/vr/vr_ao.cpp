@@ -960,7 +960,7 @@ void binTiles(AoSeat& as)
         float proj[16], view[16], viewProj[16];
         VR_StereoSingleEyeMatrices(1, proj, view);
         ZA_MEMCPY(viewProj, proj, sizeof(viewProj));
-        MatrixMultiply(viewProj, view);
+        MatrixMultiply(viewProj, view, use_simd);
         binTiles(as, viewProj);
     }
 }

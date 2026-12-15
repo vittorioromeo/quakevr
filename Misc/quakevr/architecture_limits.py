@@ -18,8 +18,17 @@ def limits(text, symbols):
     return result
 
 
+def mixed(text):
+    return {name for row in text.splitlines() if row.split()[:1] == ["mixed"] for name in row.split()[1:]}
+
+
 def main(base):
     bad = []
+    registry = "Quake/vr/engine_modules.txt"
+    previous = subprocess.run(["git", "show", f"{base}:{registry}"], cwd=ROOT, capture_output=True, encoding="utf-8")
+    if previous.returncode == 0:
+        current = mixed((ROOT / registry).read_text(encoding="utf-8"))
+        bad.extend("New mixed C source: " + name for name in sorted(current - mixed(previous.stdout)))
     for name in ("seat_state_legacy.txt", "boundary_symbols.txt"):
         path = "Misc/quakevr/" + name
         before = subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=ROOT, encoding="utf-8")

@@ -102,6 +102,7 @@ void M_Keys_EachAction (void (*add) (const char *command, const char *name));
 
 extern enum m_state_e m_state;
 extern enum m_state_e m_return_state;
+void M_ConnectResult (qboolean connected, const char *reason); // QVR: client connection completion
 
 // QVR BEGIN: OK runs the action. Cancel or timeout returns to the previous menu. Zero disables the timeout.
 void M_Confirm (const char *text, float timeout, void (*action) (void));

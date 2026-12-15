@@ -551,7 +551,7 @@ void Draw_NewGame (void)
 	Draw_LoadPics ();
 	SCR_LoadPics ();
 	Sbar_LoadPics ();
-	PR_ReloadPics (false);
+	// QVR: no client VM pictures
 }
 
 /*
@@ -1419,10 +1419,7 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		s = CLAMP (1.0f, scr_infoscale.value, s);
 		Draw_Transform (320, 200, s, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
 		break;
-	case CANVAS_CSQC:
-		s = CLAMP (1.0f, scr_sbarscale.value, vid.guiwidth / 320.0f);
-		Draw_Transform (vid.guiwidth/s, vid.guiheight/s, s, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
-		break;
+	// QVR: no client VM canvas
 	case CANVAS_SBAR:
 		if (hudstyle == HUD_QUAKEWORLD)	// qw hud could cut off if too short
 			s = CLAMP (1.0f, scr_sbarscale.value, (float)vid.guiheight / 240.0f);

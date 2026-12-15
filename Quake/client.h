@@ -36,7 +36,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "common.h"
 #include "protocol.h"
-#include "progs.h"
 #include "vid.h"
 #include "render.h"
 #include "q_sound.h"
@@ -270,7 +269,7 @@ typedef struct
 
 	char		stuffcmdbuf[1024];	//comment-extensions are a thing with certain servers, make sure we can handle them properly without further hacks/breakages. there's also some server->client only console commands that we might as well try to handle a bit better, like reconnect
 
-	qcvm_t		qcvm;	//for csqc.
+	// QVR: no unused client VM per seat
 
 	float		zoom;
 	float		zoomdir;

@@ -30,12 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
-#include "screen.h"
-#include "client.h"
-#include "vr/vr_textedit.h"
-#include "keys.h"
-#include "input.h"
-#include "menu.h"
+#include "host.h"
 #include "filelist.h"
 #include "q_sdl.h"
 #include "q_stdinc.h"
@@ -84,8 +79,13 @@ static struct
 
 static int myDriverLevel;
 
-extern qboolean m_return_onerror;
-extern char m_return_reason[256]; // QVR: (netmismatch) 32 before: a refusal's whole reason
+// QVR BEGIN: report progress synchronously to the initiator
+static void ConnectProgress (const net_connect_t *request)
+{
+	if (request->progress)
+		request->progress ();
+}
+// QVR END
 
 #include "vr/iw/net_dgrm_rooms.c" // QVR: the random source, the shared server socket and its queues, the room service and the NAT simulator (DgrmRandom, ReadShared, Room*, NatShim) (moved out as it was)
 
@@ -1610,7 +1610,7 @@ void Datagram_SearchForHosts (qboolean xmit)
 
 
 // QVR BEGIN: a connect request (CCREQ_CONNECT; `cookie`: the server's for this address, mpfix A1, 0 none yet)
-static void SendConnectRequest (sys_socket_t sock, struct qsockaddr *to, unsigned int firstOut, unsigned int cookie)
+static void SendConnectRequest (sys_socket_t sock, struct qsockaddr *to, unsigned int firstOut, unsigned int cookie, const char *playerName)
 {
 	SZ_Clear(&net_message);
 	// save space for the header, filled in later
@@ -1621,7 +1621,7 @@ static void SendConnectRequest (sys_socket_t sock, struct qsockaddr *to, unsigne
 	// QVR: Quake VR's network version (vr/vr_api.h; vr_net_test_version N: another, the harness's reject test)
 	MSG_WriteString(&net_message, "QVR");
 	MSG_WriteLong(&net_message, (int) Cvar_VariableValue ("vr_net_test_version") ? (int) Cvar_VariableValue ("vr_net_test_version") : QVR_NET_VERSION);
-	MSG_WriteString(&net_message, cl_name.string); // QVR: a loaded coop game gives him his saved slot by it
+	MSG_WriteString(&net_message, playerName); // QVR: a loaded coop game gives him his saved slot by it
 	MSG_WriteString(&net_message, Cvar_VariableString ("vr_mp_clientkey")); // QVR: (B25) this game's, for "back from a crash"
 	MSG_WriteLong(&net_message, (int) firstOut); // QVR: (review finding 2) its channels' first sequence (39)
 	if (cookie) // QVR: (mpfix A1) the server's cookie for this address (40)
@@ -1631,7 +1631,7 @@ static void SendConnectRequest (sys_socket_t sock, struct qsockaddr *to, unsigne
 	SZ_Clear(&net_message);
 }
 
-static qsocket_t *_Datagram_Connect (const char *host, int port)
+static qsocket_t *_Datagram_Connect (const char *host, int port, net_connect_t *request)
 {
 	struct qsockaddr sendaddr;
 	struct qsockaddr readaddr;
@@ -1668,7 +1668,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 
 	// QVR: (B23) the room's host asked of the service from this socket: its outside address and port for it is the one
 	// the host punches towards while the connect requests below punch his router
-	if (byRoom && !RoomJoin (newsock, host + 1, &sendaddr))
+	if (byRoom && !RoomJoin (newsock, host + 1, &sendaddr, request))
 		goto ErrorReturn; // (RoomJoin's reason given)
 
 	// connect to the host
@@ -1677,13 +1677,13 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 
 	// send the connection request
 	Con_Printf("trying...\n");
-	SCR_UpdateScreen ();
+	ConnectProgress (request);
 	start_time = net_time;
 	ClientKeyMade ();
 
 	for (reps = 0; reps < tries; reps++)
 	{
-		SendConnectRequest (newsock, &sendaddr, firstOut, cookie);
+		SendConnectRequest (newsock, &sendaddr, firstOut, cookie, request->name);
 		do
 		{
 			ret = dfunc.Read (newsock, net_message.data, net_message.maxsize, &readaddr);
@@ -1696,7 +1696,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 					Con_Printf("wrong reply address\n");
 					Con_Printf("Expected: %s | %s\n", dfunc.AddrToString (&sendaddr), StrAddr(&sendaddr));
 					Con_Printf("Received: %s | %s\n", dfunc.AddrToString (&readaddr), StrAddr(&readaddr));
-					SCR_UpdateScreen ();
+					ConnectProgress (request);
 					ret = 0;
 					continue;
 				}
@@ -1734,7 +1734,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 					MSG_ReadByte();
 					cookie = (unsigned int) MSG_ReadLong();
 					challenges++;
-					SendConnectRequest (newsock, &sendaddr, firstOut, cookie);
+					SendConnectRequest (newsock, &sendaddr, firstOut, cookie, request->name);
 					ret = 0;
 					continue;
 				}
@@ -1750,7 +1750,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 		if (!byRoom || reps % 4 == 3)
 		{
 			Con_Printf("still trying...\n");
-			SCR_UpdateScreen ();
+			ConnectProgress (request);
 		}
 		start_time = SetNetTime();
 	}
@@ -1762,7 +1762,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 		Con_Printf ("No answer from the room's host at %s: his router or yours doesn't allow a direct link. The host "
 			"can forward his game's UDP port (26000 unless he set another) to his PC and be joined by his IP address, or "
 			"you both use a virtual LAN.\n", dfunc.AddrToString (&sendaddr));
-		q_strlcpy (m_return_reason, "No direct link to the host", sizeof (m_return_reason));
+		q_strlcpy (request->reason, "No direct link to the host", sizeof (request->reason));
 		goto ErrorReturn;
 	}
 
@@ -1770,7 +1770,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 	{
 		reason = "No Response";
 		Con_Printf("%s\n", reason);
-		Q_strcpy(m_return_reason, reason);
+		Q_strcpy(request->reason, reason);
 		goto ErrorReturn;
 	}
 
@@ -1778,7 +1778,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 	{
 		reason = "Network Error";
 		Con_Printf("%s\n", reason);
-		Q_strcpy(m_return_reason, reason);
+		Q_strcpy(request->reason, reason);
 		goto ErrorReturn;
 	}
 
@@ -1796,7 +1796,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 		}
 		if (!net_connectrefusal[0])
 			q_strlcpy(net_connectrefusal, "Refused", sizeof(net_connectrefusal));
-		q_strlcpy(m_return_reason, NET_ConnectRefusal(), sizeof(m_return_reason));
+		q_strlcpy(request->reason, NET_ConnectRefusal(), sizeof(request->reason));
 		goto ErrorReturn;
 	}
 
@@ -1823,7 +1823,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 	{
 		reason = "Bad Response";
 		Con_Printf("%s\n", reason);
-		Q_strcpy(m_return_reason, reason);
+		Q_strcpy(request->reason, reason);
 		goto ErrorReturn;
 	}
 
@@ -1840,29 +1840,21 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 	{
 		reason = "Connect to Game failed";
 		Con_Printf("%s\n", reason);
-		Q_strcpy(m_return_reason, reason);
+		Q_strcpy(request->reason, reason);
 		goto ErrorReturn;
 	}
 
-	m_return_onerror = false;
 	return sock;
 
 ErrorReturn:
 	NET_FreeQSocket(sock);
 ErrorReturn2:
 	dfunc.Close_Socket(newsock);
-	if (m_return_onerror)
-	{
-		IN_DeactivateForMenu();
-		key_dest = key_menu;
-		m_state = m_return_state;
-		m_return_onerror = false;
-	}
 	return NULL;
 }
 // QVR END
 
-qsocket_t *Datagram_Connect (const char *host)
+qsocket_t *Datagram_Connect (const char *host, net_connect_t *request) // QVR: caller context
 {
 	qsocket_t *ret = NULL;
 	int port; // QVR: (review A8) Strip_Port's port
@@ -1872,7 +1864,7 @@ qsocket_t *Datagram_Connect (const char *host)
 	{
 		if (net_landrivers[net_landriverlevel].initialized)
 		{
-			if ((ret = _Datagram_Connect (host, port)) != NULL) // QVR: (review A8) the port given
+			if ((ret = _Datagram_Connect (host, port, request)) != NULL) // QVR: (review A8) the port given
 				break;
 		}
 	}

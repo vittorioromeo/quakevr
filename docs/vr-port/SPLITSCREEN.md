@@ -306,7 +306,10 @@ Run `python Misc/quakevr/seat_state_test.py <qvr_checks executable>` to exercise
 negative fixtures without editing the checkout.
 
 Run `Misc/quakevr/module_policy_test.py` for configure-time fixtures and `build_boundary_test.py`
-after `compile_db.py` for positive and negative C++ probes. Run `seat_matrix_test.sh <agent>`
+after `compile_db.py` for positive and negative C and C++ probes.
+Declare native C units in Quake/vr/engine_modules.txt. The build groups them by side even in unity
+builds. Only the remaining mixed host files use the combined quakedef.h precompiled header.
+The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
 for client reset, mock VR, desktop and two-seat views. Run the MP suite with
 `--only mp_seat_matrix,mp_seat_matrix_listen` for the same ownership checks across two processes
 on dedicated and listen servers. These tests cover the view API. Test the actual feature's

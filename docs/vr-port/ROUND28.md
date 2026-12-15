@@ -12373,3 +12373,21 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Introduced forward declarations for model, entity, alias header and skeleton types. All 168 affected sources compiled independently. Five probes now compile pose interfaces without renderer headers. The host clock and asset caches have explicit process ownership in the module registry. CI checks the module policy.
 - Applied slow motion at the same host-frame point. A dedicated host uses realtime and samples no local input for the clock. Pose Studio requests the walk adjustment at pause and resume. Headset controller lag follows its owner and clears when the backend stops.
 - Menu pause passed 8/8, weapon wheel 26/26, mixed headset and desktop seats 110/110, flat bullet time and all four meter cases passed. Live editor walk rate reported 1, 10000 and 1 through pause and resume. Dedicated, co-op, lockstep and body passed 56 checks. Windows development, dedicated, both release checks, Android native, boundary and policy checks passed. The import inventory is 599 server to client, 39 shared to client and 71 shared to server. 6,733 legacy entries remain.
+
+### 2026-12-15 - Native engine boundaries and local connections
+
+- Native C joins the side-specific builds. The engine registry covers platform variants and
+  leaves twelve mixed units. CI tests missing, duplicate and wrong-side declarations and
+  stops the mixed list growing. The VR symbol inventory still measures the C++ targets only.
+- The death menu resolves the initiating local player. Local and remote connects pass seat,
+  player name, progress and errors synchronously. The driver no longer manipulates the menu.
+  No protocol, packet timing or input buffering changes.
+- Preserved map name and spawn parameters before nested disconnect commands. Fixed the
+  incoming debug-link scan using an entity number as a field index.
+- Removed the dormant client QuakeC VM from every seat and its unused drawing, picture,
+  console and HUD hooks. All 139 built-in definitions retain their server mapping and order.
+  No change to the supported server game image.
+- Windows regular and dedicated builds, both release checks, 559 standalone compilations,
+  compiler and scanner checks. Campaign death/load 28, split mixed 110, pad menus 14,
+  seat menus 52, split rendering 371, visor 37, save/load 30, AD world interactions passed.
+  Android native build and 77 dedicated multiplayer checks passed.
