@@ -12256,3 +12256,7 @@ Server hit checks and the map's published armour state are separate from per-sea
 ### Multiplayer avatar calibration (2026-12-15)
 
 Store each view's received and own calibration with its avatar copies. The server keeps incoming settings per connection, announces a departure before the slot resets, and owns outgoing gear, movement, hand holds and force grabs. The packet format is unchanged. Avatar 18/18, calibration 10/10, body 13/13, holsters 16/16, sync 12/12, death body 42/42, seat matrix and 106 boundary probes passed along with Windows and Android builds.
+
+### Kick pose and hosted contacts (2026-12-15)
+
+The local animation samples an explicit seat's hosted contact and ground queries. The server resolves the drawn path through the player's loopback seat and uses the existing estimate for remote players. The two gameplay fixtures follow their command seat. Flatscreen kick 17/17, aim 4/4 and hit 31/31, matrix, Windows and Android passed.
