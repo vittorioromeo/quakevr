@@ -12026,3 +12026,7 @@ Windows dev, both release checks, Android native and 106 boundary probes passed.
 Server physics tags a local grab through the player's socket. Each holding seat contributes a separate hand sample and the pose cache keys the drawn frame by seat. The network stays at two hand bits per recipient. The server encoder and client parser share format constants and quaternion helpers. Tracy observes server counts through status. The flatscreen sweep uses its seat's hull and level.
 
 Windows dev and release with and without tests, native Android, Tracy syntax, 106 probes, 84 seat checks including two seats holding the same body, 7 mock grabs, remote grab 14 and shove 12, both seat matrices, grab, prop grip and 11 rag sync checks passed. Initial shove slipped, three rag sync runs missed the settled traffic target, unchanged reruns passed. The wider beta suite before this batch passed all 20 groups.
+
+### Separate the flood solver from client drawing and server effects (2026-12-15)
+
+One shared solver and map lifetime for water surfaces. The client owns mesh upload and submission. The server produces splash and flow events and supplies the collision query for crossings. Windows dev, both release checks, native Android and 106 boundary probes passed. MP water 10, flood 19 and late join 21 passed. All sampled crossings hit. The local stress run varied on worker readiness and individual carve timing, with each check passing on at least one run.

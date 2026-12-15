@@ -1,0 +1,362 @@
+#include "vr_geomod_water_internal.hpp"
+#include "client.h"
+#include "glquake.h"
+#include "host.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "vr_svstatus.hpp"
+#include "vr_water.hpp"
+#include "vr_api_render.h"
+#include "Zancle/Container/InPlaceVector.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include <glm/common.hpp>
+namespace qvr::geomodwater
+{
+void dropModels(Scene& state)
+{
+    for (const za::UniquePtr<FloodModel>& m : state.models)
+    {
+        if (m->slot >= 0 && m->epoch == brushes::slotEpoch())
+        {
+            R_RuntimeBrushUpload(m->slot, nullptr, 0, nullptr, 0, nullptr, 0);
+            brushes::freeRenderSlot(m->slot);
+        }
+    }
+    state.models.clear();
+}
+
+namespace
+{
+// The surfaces' models.
+
+void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const Source& src, int index)
+{
+    using brushes::detail::Built;
+    Built& b            = fm.built;
+    b                   = Built{};
+    b.leafs[0].contents = CONTENTS_EMPTY;
+    b.leafs[1].contents = CONTENTS_EMPTY;
+    const double level  = src.level;
+    mplane_t     plane{};
+    plane.normal[2] = 1.f;
+    plane.dist      = static_cast<float>(level);
+    plane.type      = PLANE_Z;
+    b.planes.pushBack(plane);
+    mtexinfo_t ti{};
+    for (int a = 0; a < 2; ++a)
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            ti.vecs[a][i] = src.vecs[a][i];
+        }
+    }
+    ti.texnum = 0;
+    ti.flags  = TEX_SPECIAL;
+    b.texinfo.pushBack(ti);
+    b.textures.pushBack(src.tex);
+    b.used.pushBack(0);
+    const int type = src.tex ? src.tex->type : TEXTYPE_WATER;
+    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+    {
+        b.texofs[i] = i > type ? 1 : 0;
+    }
+    const int liquidFlag = src.contents == CONTENTS_SLIME  ? SURF_DRAWSLIME
+                           : src.contents == CONTENTS_LAVA ? SURF_DRAWLAVA
+                                                           : SURF_DRAWWATER;
+    glm::vec3 lo{1e30f}, hi{-1e30f};
+    b.edges.pushBack(medge_t{}); // (edge 0 unused: Quake's signed surfedges)
+    for (const Surface* s : polys)
+    {
+        for (int side = 0; side < 2; ++side)
+        {
+            const int n     = static_cast<int>(s->w.size());
+            const int first = static_cast<int>(b.surfedges.size());
+            const int vbase = static_cast<int>(b.vertexes.size());
+            for (int i = 0; i < n; ++i)
+            {
+                const glm::dvec3& p = s->w[static_cast<za::SizeT>(side == 0 ? i : n - 1 - i)];
+                mvertex_t         v{};
+                v.position[0] = static_cast<float>(p.x);
+                v.position[1] = static_cast<float>(p.y);
+                v.position[2] = static_cast<float>(p.z);
+                b.vertexes.pushBack(v);
+                lo = glm::min(lo, glm::vec3{p});
+                hi = glm::max(hi, glm::vec3{p});
+            }
+            for (int i = 0; i < n; ++i)
+            {
+                medge_t e{};
+                e.v[0] = static_cast<unsigned>(vbase + i);
+                e.v[1] = static_cast<unsigned>(vbase + (i + 1) % n);
+                b.surfedges.pushBack(static_cast<int>(b.edges.size()));
+                b.edges.pushBack(e);
+            }
+            msurface_t sf{};
+            sf.plane              = nullptr; // (set below: the planes' storage settled)
+            sf.flags              = SURF_DRAWTURB | liquidFlag | (side ? SURF_PLANEBACK : 0);
+            sf.firstedge          = first;
+            sf.numedges           = static_cast<short>(n);
+            sf.vbo_firstvert      = -1;
+            sf.lightmaptexturenum = -1;
+            sf.styles[0]          = 0;
+            for (int i = 1; i < MAXLIGHTMAPS; ++i)
+            {
+                sf.styles[i] = 255;
+            }
+            b.surfaces.pushBack(sf);
+        }
+    }
+    b.nodes.resize(b.surfaces.size());
+    for (za::SizeT k = 0; k < b.surfaces.size(); ++k)
+    {
+        msurface_t& sf = b.surfaces[k];
+        sf.plane       = &b.planes[0];
+        sf.texinfo     = &b.texinfo[0];
+        for (int i = 0; i < 3; ++i)
+        {
+            sf.mins[i] = lo[i];
+            sf.maxs[i] = hi[i];
+        }
+        mnode_t& nd     = b.nodes[k];
+        nd              = mnode_t{};
+        nd.plane        = &b.planes[0];
+        nd.firstsurface = static_cast<unsigned>(k);
+        nd.numsurfaces  = 1;
+        for (int i = 0; i < 3; ++i)
+        {
+            nd.minmaxs[i]     = lo[i];
+            nd.minmaxs[3 + i] = hi[i];
+        }
+    }
+    for (za::SizeT k = 0; k < b.nodes.size(); ++k)
+    {
+        mnode_t& nd    = b.nodes[k];
+        nd.children[0] = k + 1 < b.nodes.size() ? &b.nodes[k + 1] : reinterpret_cast<mnode_t*>(&b.leafs[1]);
+        nd.children[1] = reinterpret_cast<mnode_t*>(&b.leafs[1]);
+        if (k + 1 < b.nodes.size())
+        {
+            b.nodes[k + 1].parent = &nd;
+        }
+    }
+    for (mleaf_t& l : b.leafs)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            l.minmaxs[i]     = lo[i];
+            l.minmaxs[3 + i] = hi[i];
+        }
+    }
+    b.mins = lo - 1.f;
+    b.maxs = hi + 1.f;
+    q_snprintf(fm.mod.name, sizeof(fm.mod.name), "*qvrflood/%d", index);
+    brushes::detail::apply(&fm.mod, &b, 0x4000 + index);
+    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+    {
+        fm.mod.texofs[i] = 0; // (drawn once its slot is written)
+    }
+}
+
+void upload(FloodModel& fm, Scene& state)
+{
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    if (fm.slot < 0 || fm.slot >= r->slots || !r->lmxy)
+    {
+        return;
+    }
+    brushes::detail::Built&                             b          = fm.built;
+    const int                                           firstVert  = r->firstvert + fm.slot * QVR_BRUSH_SLOT_VERTS;
+    const int                                           firstIndex = r->firstindex + fm.slot * QVR_BRUSH_SLOT_INDEXES;
+    za::InPlaceVector<glvert_t, QVR_BRUSH_SLOT_VERTS>   verts;
+    za::InPlaceVector<unsigned, QVR_BRUSH_SLOT_INDEXES> indexes;
+    za::InPlaceVector<bmodel_draw_indirect_t, QVR_BRUSH_SLOT_CMDS> cmds;
+    const float lu = (static_cast<float>(r->lmxy[fm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
+    const float            lv = (static_cast<float>(r->lmxy[fm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
+                                static_cast<float>(r->lmheight);
+    bmodel_draw_indirect_t cmd{};
+    cmd.firstIndex    = static_cast<GLuint>(firstIndex);
+    cmd.instanceCount = 1;
+    for (msurface_t& s : b.surfaces)
+    {
+        s.vbo_firstvert = firstVert + static_cast<int>(verts.size());
+        for (int i = 0; i < s.numedges; ++i)
+        {
+            const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
+            const float* v  = b.vertexes[b.edges[static_cast<za::SizeT>(se)].v[0]].position;
+            glvert_t     gv{};
+            VectorCopy(v, gv.pos);
+            // (geomodwater2) a liquid's as the map's own (r_brush.c: a warped face's coordinates repeat every 128
+            // units, without the texinfo's offset): the same scale and alignment as the pool's
+            gv.st[0]  = DotProduct(v, s.texinfo->vecs[0]) / 128.f;
+            gv.st[1]  = DotProduct(v, s.texinfo->vecs[1]) / 128.f;
+            gv.st[2]  = lu;
+            gv.st[3]  = lv;
+            gv.lmofs  = 0.f;
+            gv.styles = 0xffffff00u;
+            VectorCopy(v, gv.centre);
+            verts.pushBack(gv);
+        }
+        for (int i = 2; i < s.numedges; ++i)
+        {
+            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert));
+            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i - 1));
+            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i));
+        }
+    }
+    cmd.count = static_cast<GLuint>(indexes.size());
+    cmds.pushBack(cmd);
+    R_RuntimeBrushUpload(fm.slot,
+                         verts.data(),
+                         static_cast<int>(verts.size()),
+                         indexes.data(),
+                         static_cast<int>(indexes.size()),
+                         cmds.data(),
+                         static_cast<int>(cmds.size()));
+    if (state.flatLight.size() != static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
+    {
+        state.flatLight.clear();
+        state.flatLight.resize(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), 0xff808080u);
+    }
+    R_RuntimeBrushLightmap(fm.slot, state.flatLight.data(), nullptr);
+    fm.mod.firstcmd = r->firstcmd + fm.slot * QVR_BRUSH_SLOT_CMDS;
+    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+    {
+        fm.mod.texofs[i] = b.texofs[i];
+    }
+    fm.uploaded = true;
+}
+
+// The models made again from the surfaces (a rise's polygons in slots of up to a slot's vertices and indices).
+void makeModels(Scene& state)
+{
+    dropModels(state);
+    state.modelsStale = false;
+    za::Vector<za::Vector<const Surface*>> groups;
+    za::Vector<int>                        groupRise;
+    za::Vector<int>                        verts, indexes;
+    for (const Surface& s : state.surfaces)
+    {
+        const int n  = static_cast<int>(s.w.size());
+        const int nv = 2 * n, ni = 2 * (n - 2) * 3;
+        int       g = -1;
+        for (za::SizeT k = 0; k < groups.size(); ++k)
+        {
+            if (groupRise[k] == s.rise && verts[k] + nv <= QVR_BRUSH_SLOT_VERTS && indexes[k] + ni <= QVR_BRUSH_SLOT_INDEXES)
+            {
+                g = static_cast<int>(k);
+            }
+        }
+        if (g < 0)
+        {
+            groups.emplaceBack();
+            groupRise.pushBack(s.rise);
+            verts.pushBack(0);
+            indexes.pushBack(0);
+            g = static_cast<int>(groups.size()) - 1;
+        }
+        groups[static_cast<za::SizeT>(g)].pushBack(&s);
+        verts[static_cast<za::SizeT>(g)] += nv;
+        indexes[static_cast<za::SizeT>(g)] += ni;
+    }
+    for (za::SizeT k = 0; k < groups.size(); ++k)
+    {
+        const Rise&   r   = state.rises[static_cast<za::SizeT>(groupRise[k])];
+        const Source& src = state.sources[static_cast<za::SizeT>(r.source)];
+        if (!src.tex)
+        {
+            continue;
+        }
+        const int slot = brushes::takeRenderSlot();
+        if (slot < 0)
+        {
+            break; // (the map's runtime brush room taken: the rest not drawn)
+        }
+        za::UniquePtr<FloodModel> fm = za::makeUnique<FloodModel>();
+        fm->slot                     = slot;
+        fm->epoch                    = brushes::slotEpoch();
+        fm->rise                     = groupRise[k];
+        fillModel(*fm, groups[k], src, static_cast<int>(k));
+        upload(*fm, state);
+        state.models.pushBack(ZA_MOVE(fm));
+    }
+}
+
+} // namespace
+void addToScene()
+{
+    if (!svstatus::local().active)
+    {
+        updateFloods(false);
+    }
+    water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
+    Scene& state = scene();
+    if (state.models.empty() && state.surfaces.empty())
+    {
+        return;
+    }
+    bool stale = state.modelsStale;
+    for (const za::UniquePtr<FloodModel>& m : state.models)
+    {
+        stale |= m->epoch != brushes::slotEpoch();
+    }
+    if (stale)
+    {
+        const double t0 = Sys_DoubleTime();
+        makeModels(state);
+        costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
+    }
+    const double now = realtime;
+    for (const za::UniquePtr<FloodModel>& m : state.models)
+    {
+        if (!m->uploaded)
+        {
+            upload(*m, state);
+        }
+        if (!m->uploaded || cl_numvisedicts >= MAX_VISEDICTS)
+        {
+            continue;
+        }
+        const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
+        if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
+        {
+            continue; // (drawn as the map's own liquid: the wave mesh's faces)
+        }
+        entity_t& e = m->ent;
+        e.model     = &m->mod;
+        e.colormap  = vid.colormap;
+        e.alpha     = ENTALPHA_DEFAULT;
+        e.scale     = ENTSCALE_DEFAULT;
+        for (int i = 0; i < 3; ++i)
+        {
+            e.origin[i] = 0.f;
+            e.angles[i] = 0.f;
+        }
+        e.origin[2]                     = static_cast<float>(riseHeight(r, now) - r.level);
+        cl_visedicts[cl_numvisedicts++] = &e;
+    }
+}
+
+void reupload()
+{
+    for (const za::UniquePtr<FloodModel>& m : scene().models)
+    {
+        m->uploaded = false;
+        for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+        {
+            m->mod.texofs[i] = 0;
+        }
+    }
+}
+
+bool isFloodModel(const qmodel_t* m)
+{
+    for (const za::UniquePtr<FloodModel>& fm : scene().models)
+    {
+        if (&fm->mod == m)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace qvr::geomodwater

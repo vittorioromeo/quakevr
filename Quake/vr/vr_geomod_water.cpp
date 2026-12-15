@@ -1,5 +1,7 @@
 // vr_geomod_water.cpp -- the carved world's floods; see vr_geomod_water.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_geomod_water_internal.hpp"
 #include "q_types.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,12 +14,9 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "server.h"
 #include "world.h"
-#include "client.h"
 #include "render.h"
 #include "gl_model.h"
-#include "glquake.h"
 #include "host.h"
 #include "strl_fn.h"
 #include "sys.h"
@@ -32,7 +31,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_api_render.h"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
@@ -40,12 +38,9 @@
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
-#include "vr_physics.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
-#include "vr_water.hpp"
+#include "vr_trace_common.hpp"
 #include "vr_geomod_water.hpp"
 
 namespace qvr::geomodwater
@@ -55,33 +50,13 @@ namespace
 
 using brushes::detail::Winding;
 
-constexpr double cell        = 8.0;   // the grid's cell (units)
-constexpr double quarter     = 2.0;   // a cell's eight quarters' middles: this far from its own, each way (slivers)
-constexpr double riseSeconds = 0.8;   // a new flood's rise from its lowest cell to the surface
-constexpr double fxEvery     = 0.2;   // its splashes and sloshes at the breach while it rises (seconds apart)
-constexpr int    maxCells    = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
-constexpr double below       = 0.05;  // the surface's outline taken this far under it
-constexpr double jobWaitMax  = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
+constexpr double cell    = 8.0; // the grid's cell (units)
+constexpr double quarter = 2.0; // a cell's eight quarters' middles: this far from its own, each way (slivers)
 
-// A liquid met: its kind, surface height and look (one a kind and height: two pools at one height share it).
-struct Source
-{
-    int        contents = CONTENTS_WATER;
-    double     level    = 0.0;
-    texture_t* tex      = nullptr;
-    float      vecs[2][4]{};
-};
-
-// The flood's part a working out added: it rises from zStart (its lowest cell's bottom) to the level.
-struct Rise
-{
-    double     t0 = 0.0, zStart = 0.0, level = 0.0;
-    glm::dvec3 breach{0.0}; // its cells' middle that met the liquid, at the surface
-    int        source  = 0;
-    bool       settled = false;
-    double     fxNext  = 0.0;
-    int        fxCount = 0;
-};
+constexpr double fxEvery    = 0.2;   // its splashes and sloshes at the breach while it rises (seconds apart)
+constexpr int    maxCells   = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
+constexpr double below      = 0.05;  // the surface's outline taken this far under it
+constexpr double jobWaitMax = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
 
 // A flood's spill over its lip onto the map's own air (the level held there): splashes and sloshes for a while.
 struct SpillFx
@@ -100,18 +75,6 @@ struct Cell
     bool lid = false;
 };
 
-// A surface's model: the polygons of one rise, both ways up, in one runtime brush slot.
-struct FloodModel
-{
-    brushes::detail::Built built;
-    qmodel_t               mod{};
-    entity_t               ent{};
-    int                    slot = -1;
-    int                    rise = 0;
-    za::U32                epoch{0};
-    bool                   uploaded{false};
-};
-
 // A world piece (a promoted brush's part, vr_geomod.cpp) as the cells' test meets it.
 struct Piece
 {
@@ -124,13 +87,6 @@ struct PieceBounds
     za::U32              rev = 0;
     bool                 ok  = false;
     za::UniquePtr<Piece> piece; // (its address kept: a job's lists point at it)
-};
-
-struct Surface
-{
-    Winding w;
-    int     rise = 0;
-    za::U64 key  = 0; // the flooded cell under it (its rise's, once applied)
 };
 
 // Convex volumes bucketed on a 64-unit grid for the cells' tests (world pieces, promoted brushes, boxes).
@@ -189,7 +145,7 @@ struct Job
     int wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
 };
 
-struct State
+struct State : Scene
 {
     const qmodel_t*                                world   = nullptr;
     unsigned                                       version = 0;
@@ -197,14 +153,8 @@ struct State
     int                                            boxes   = 0;
     ankerl::unordered_dense::map<za::U64, Cell>    cells;
     glm::dvec3                                     lo{0.0}, hi{0.0}; // the flooded cells' bounds
-    za::Vector<Source>                             sources;
-    za::Vector<Rise>                               rises;
-    za::Vector<Surface>                            surfaces;
-    za::Vector<za::UniquePtr<FloodModel>>          models;
     ankerl::unordered_dense::map<int, PieceBounds> pieceBounds; // a world piece's bounds by its id (its revision's)
-    za::Vector<unsigned>                           flatLight;   // a slot's lightmap: the light straight on
-    bool                                           modelsStale = false;
-    bool                                           settle      = false;
+    bool                                           settle = false;
     Stats                                          st;
     ankerl::unordered_dense::map<int, za::UniquePtr<Piece>> promo; // a promoted brush's planes and bounds (by its index)
     za::Vector<SpillFx> spills;
@@ -286,19 +236,6 @@ void costFold(CarveCost& c)
     return s != CostStep::Job && s != CostStep::MeshBuild;
 }
 
-void dropModels()
-{
-    for (const za::UniquePtr<FloodModel>& m : state.models)
-    {
-        if (m->slot >= 0 && m->epoch == brushes::slotEpoch())
-        {
-            R_RuntimeBrushUpload(m->slot, nullptr, 0, nullptr, 0, nullptr, 0);
-            brushes::freeRenderSlot(m->slot);
-        }
-    }
-    state.models.clear();
-}
-
 void reset()
 {
     if (state.done.valid())
@@ -308,7 +245,7 @@ void reset()
     state.job.reset();
     state.promo.clear();
     state.spills.clear();
-    dropModels();
+    dropModels(state);
     state.cells.clear();
     state.sources.clear();
     state.rises.clear();
@@ -736,21 +673,6 @@ void lookOf(const qmodel_t* world, const glm::dvec3& p, Source& s)
     }
     j.sources.pushBack(s);
     return static_cast<int>(j.sources.size()) - 1;
-}
-
-[[nodiscard]] bool riseDone(const Rise& r, double now)
-{
-    return r.settled || now - r.t0 >= riseSeconds;
-}
-
-[[nodiscard]] double riseHeight(const Rise& r, double now)
-{
-    if (r.settled)
-    {
-        return r.level;
-    }
-    const double f = za::clamp((now - r.t0) / riseSeconds, 0.0, 1.0);
-    return r.zStart + (r.level - r.zStart) * f * f * (3.0 - 2.0 * f);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1657,9 +1579,11 @@ void apply(Job& j)
     costAdd(CostStep::Job, j.ms);
 }
 
+} // namespace
+
 // The floods worked out again when the carved world changed (not while a promote is under way: its pieces hidden), on
 // the job pool: applied a frame or more later (at once for a loaded game's: `settle`).
-void update()
+void updateFloods(bool carving)
 {
     const qmodel_t* world = hull::carvedWorldModel();
     if (state.job)
@@ -1697,7 +1621,7 @@ void update()
     {
         return;
     }
-    if (geomod::staging() || (sv.active && blastcarve::pending() > 0))
+    if (geomod::staging() || carving)
     {
         return; // (a crater's steps under way: worked out once, when its last is made)
     }
@@ -1710,272 +1634,12 @@ void update()
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// The surfaces' models.
-
-void fillModel(FloodModel& fm, const za::Vector<const Surface*>& polys, const Source& src, int index)
+Scene& scene()
 {
-    using brushes::detail::Built;
-    Built& b            = fm.built;
-    b                   = Built{};
-    b.leafs[0].contents = CONTENTS_EMPTY;
-    b.leafs[1].contents = CONTENTS_EMPTY;
-    const double level  = src.level;
-    mplane_t     plane{};
-    plane.normal[2] = 1.f;
-    plane.dist      = static_cast<float>(level);
-    plane.type      = PLANE_Z;
-    b.planes.pushBack(plane);
-    mtexinfo_t ti{};
-    for (int a = 0; a < 2; ++a)
-    {
-        for (int i = 0; i < 4; ++i)
-        {
-            ti.vecs[a][i] = src.vecs[a][i];
-        }
-    }
-    ti.texnum = 0;
-    ti.flags  = TEX_SPECIAL;
-    b.texinfo.pushBack(ti);
-    b.textures.pushBack(src.tex);
-    b.used.pushBack(0);
-    const int type = src.tex ? src.tex->type : TEXTYPE_WATER;
-    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
-    {
-        b.texofs[i] = i > type ? 1 : 0;
-    }
-    const int liquidFlag = src.contents == CONTENTS_SLIME  ? SURF_DRAWSLIME
-                           : src.contents == CONTENTS_LAVA ? SURF_DRAWLAVA
-                                                           : SURF_DRAWWATER;
-    glm::vec3 lo{1e30f}, hi{-1e30f};
-    b.edges.pushBack(medge_t{}); // (edge 0 unused: Quake's signed surfedges)
-    for (const Surface* s : polys)
-    {
-        for (int side = 0; side < 2; ++side)
-        {
-            const int n     = static_cast<int>(s->w.size());
-            const int first = static_cast<int>(b.surfedges.size());
-            const int vbase = static_cast<int>(b.vertexes.size());
-            for (int i = 0; i < n; ++i)
-            {
-                const glm::dvec3& p = s->w[static_cast<za::SizeT>(side == 0 ? i : n - 1 - i)];
-                mvertex_t         v{};
-                v.position[0] = static_cast<float>(p.x);
-                v.position[1] = static_cast<float>(p.y);
-                v.position[2] = static_cast<float>(p.z);
-                b.vertexes.pushBack(v);
-                lo = glm::min(lo, glm::vec3{p});
-                hi = glm::max(hi, glm::vec3{p});
-            }
-            for (int i = 0; i < n; ++i)
-            {
-                medge_t e{};
-                e.v[0] = static_cast<unsigned>(vbase + i);
-                e.v[1] = static_cast<unsigned>(vbase + (i + 1) % n);
-                b.surfedges.pushBack(static_cast<int>(b.edges.size()));
-                b.edges.pushBack(e);
-            }
-            msurface_t sf{};
-            sf.plane              = nullptr; // (set below: the planes' storage settled)
-            sf.flags              = SURF_DRAWTURB | liquidFlag | (side ? SURF_PLANEBACK : 0);
-            sf.firstedge          = first;
-            sf.numedges           = static_cast<short>(n);
-            sf.vbo_firstvert      = -1;
-            sf.lightmaptexturenum = -1;
-            sf.styles[0]          = 0;
-            for (int i = 1; i < MAXLIGHTMAPS; ++i)
-            {
-                sf.styles[i] = 255;
-            }
-            b.surfaces.pushBack(sf);
-        }
-    }
-    b.nodes.resize(b.surfaces.size());
-    for (za::SizeT k = 0; k < b.surfaces.size(); ++k)
-    {
-        msurface_t& sf = b.surfaces[k];
-        sf.plane       = &b.planes[0];
-        sf.texinfo     = &b.texinfo[0];
-        for (int i = 0; i < 3; ++i)
-        {
-            sf.mins[i] = lo[i];
-            sf.maxs[i] = hi[i];
-        }
-        mnode_t& nd     = b.nodes[k];
-        nd              = mnode_t{};
-        nd.plane        = &b.planes[0];
-        nd.firstsurface = static_cast<unsigned>(k);
-        nd.numsurfaces  = 1;
-        for (int i = 0; i < 3; ++i)
-        {
-            nd.minmaxs[i]     = lo[i];
-            nd.minmaxs[3 + i] = hi[i];
-        }
-    }
-    for (za::SizeT k = 0; k < b.nodes.size(); ++k)
-    {
-        mnode_t& nd    = b.nodes[k];
-        nd.children[0] = k + 1 < b.nodes.size() ? &b.nodes[k + 1] : reinterpret_cast<mnode_t*>(&b.leafs[1]);
-        nd.children[1] = reinterpret_cast<mnode_t*>(&b.leafs[1]);
-        if (k + 1 < b.nodes.size())
-        {
-            b.nodes[k + 1].parent = &nd;
-        }
-    }
-    for (mleaf_t& l : b.leafs)
-    {
-        for (int i = 0; i < 3; ++i)
-        {
-            l.minmaxs[i]     = lo[i];
-            l.minmaxs[3 + i] = hi[i];
-        }
-    }
-    b.mins = lo - 1.f;
-    b.maxs = hi + 1.f;
-    q_snprintf(fm.mod.name, sizeof(fm.mod.name), "*qvrflood/%d", index);
-    brushes::detail::apply(&fm.mod, &b, 0x4000 + index);
-    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
-    {
-        fm.mod.texofs[i] = 0; // (drawn once its slot is written)
-    }
+    return state;
 }
-
-void upload(FloodModel& fm)
+void advanceFloods()
 {
-    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
-    if (fm.slot < 0 || fm.slot >= r->slots || !r->lmxy)
-    {
-        return;
-    }
-    brushes::detail::Built&                             b          = fm.built;
-    const int                                           firstVert  = r->firstvert + fm.slot * QVR_BRUSH_SLOT_VERTS;
-    const int                                           firstIndex = r->firstindex + fm.slot * QVR_BRUSH_SLOT_INDEXES;
-    za::InPlaceVector<glvert_t, QVR_BRUSH_SLOT_VERTS>   verts;
-    za::InPlaceVector<unsigned, QVR_BRUSH_SLOT_INDEXES> indexes;
-    za::InPlaceVector<bmodel_draw_indirect_t, QVR_BRUSH_SLOT_CMDS> cmds;
-    const float lu = (static_cast<float>(r->lmxy[fm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
-    const float            lv = (static_cast<float>(r->lmxy[fm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
-                                static_cast<float>(r->lmheight);
-    bmodel_draw_indirect_t cmd{};
-    cmd.firstIndex    = static_cast<GLuint>(firstIndex);
-    cmd.instanceCount = 1;
-    for (msurface_t& s : b.surfaces)
-    {
-        s.vbo_firstvert = firstVert + static_cast<int>(verts.size());
-        for (int i = 0; i < s.numedges; ++i)
-        {
-            const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-            const float* v  = b.vertexes[b.edges[static_cast<za::SizeT>(se)].v[0]].position;
-            glvert_t     gv{};
-            VectorCopy(v, gv.pos);
-            // (geomodwater2) a liquid's as the map's own (r_brush.c: a warped face's coordinates repeat every 128
-            // units, without the texinfo's offset): the same scale and alignment as the pool's
-            gv.st[0]  = DotProduct(v, s.texinfo->vecs[0]) / 128.f;
-            gv.st[1]  = DotProduct(v, s.texinfo->vecs[1]) / 128.f;
-            gv.st[2]  = lu;
-            gv.st[3]  = lv;
-            gv.lmofs  = 0.f;
-            gv.styles = 0xffffff00u;
-            VectorCopy(v, gv.centre);
-            verts.pushBack(gv);
-        }
-        for (int i = 2; i < s.numedges; ++i)
-        {
-            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert));
-            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i - 1));
-            indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i));
-        }
-    }
-    cmd.count = static_cast<GLuint>(indexes.size());
-    cmds.pushBack(cmd);
-    R_RuntimeBrushUpload(fm.slot,
-                         verts.data(),
-                         static_cast<int>(verts.size()),
-                         indexes.data(),
-                         static_cast<int>(indexes.size()),
-                         cmds.data(),
-                         static_cast<int>(cmds.size()));
-    if (state.flatLight.size() != static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
-    {
-        state.flatLight.clear();
-        state.flatLight.resize(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), 0xff808080u);
-    }
-    R_RuntimeBrushLightmap(fm.slot, state.flatLight.data(), nullptr);
-    fm.mod.firstcmd = r->firstcmd + fm.slot * QVR_BRUSH_SLOT_CMDS;
-    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
-    {
-        fm.mod.texofs[i] = b.texofs[i];
-    }
-    fm.uploaded = true;
-}
-
-// The models made again from the surfaces (a rise's polygons in slots of up to a slot's vertices and indices).
-void makeModels()
-{
-    dropModels();
-    state.modelsStale = false;
-    za::Vector<za::Vector<const Surface*>> groups;
-    za::Vector<int>                        groupRise;
-    za::Vector<int>                        verts, indexes;
-    for (const Surface& s : state.surfaces)
-    {
-        const int n  = static_cast<int>(s.w.size());
-        const int nv = 2 * n, ni = 2 * (n - 2) * 3;
-        int       g = -1;
-        for (za::SizeT k = 0; k < groups.size(); ++k)
-        {
-            if (groupRise[k] == s.rise && verts[k] + nv <= QVR_BRUSH_SLOT_VERTS && indexes[k] + ni <= QVR_BRUSH_SLOT_INDEXES)
-            {
-                g = static_cast<int>(k);
-            }
-        }
-        if (g < 0)
-        {
-            groups.emplaceBack();
-            groupRise.pushBack(s.rise);
-            verts.pushBack(0);
-            indexes.pushBack(0);
-            g = static_cast<int>(groups.size()) - 1;
-        }
-        groups[static_cast<za::SizeT>(g)].pushBack(&s);
-        verts[static_cast<za::SizeT>(g)] += nv;
-        indexes[static_cast<za::SizeT>(g)] += ni;
-    }
-    for (za::SizeT k = 0; k < groups.size(); ++k)
-    {
-        const Rise&   r   = state.rises[static_cast<za::SizeT>(groupRise[k])];
-        const Source& src = state.sources[static_cast<za::SizeT>(r.source)];
-        if (!src.tex)
-        {
-            continue;
-        }
-        const int slot = brushes::takeRenderSlot();
-        if (slot < 0)
-        {
-            break; // (the map's runtime brush room taken: the rest not drawn)
-        }
-        za::UniquePtr<FloodModel> fm = za::makeUnique<FloodModel>();
-        fm->slot                     = slot;
-        fm->epoch                    = brushes::slotEpoch();
-        fm->rise                     = groupRise[k];
-        fillModel(*fm, groups[k], src, static_cast<int>(k));
-        upload(*fm);
-        state.models.pushBack(ZA_MOVE(fm));
-    }
-    state.st.models = static_cast<int>(state.models.size());
-}
-
-} // namespace
-
-// ---------------------------------------------------------------------------------------------------------------------
-
-void serverFrame()
-{
-    if (!sv.active)
-    {
-        return;
-    }
-    update();
     const double now    = realtime;
     int          rising = 0;
     for (SpillFx& f : state.spills)
@@ -1984,16 +1648,7 @@ void serverFrame()
         {
             // A spill over a lip: the liquid falling out of the crater, sloshing.
             f.next = now + fxEvery;
-            const progs::ServerVm vm;
-            const glm::vec3       at{f.at};
-            physics::waterSplash(at,
-                                 glm::normalize(glm::vec3{f.dir} * 0.5f + glm::vec3{0.f, 0.f, -1.f}),
-                                 6.f,
-                                 physics::SplashSound::None);
-            if ((f.count++ & 1) == 0)
-            {
-                physics::flowSound(at, 0.6f);
-            }
+            spill(glm::vec3{f.at}, glm::vec3{f.dir}, (f.count++ & 1) == 0);
         }
     }
     for (Rise& r : state.rises)
@@ -2013,73 +1668,10 @@ void serverFrame()
             continue;
         }
         r.fxNext = now + fxEvery;
-        const progs::ServerVm vm;
-        const glm::vec3       at{r.breach};
-        // The breach: one big splash, then the water's sloshing while it pours in.
-        physics::waterSplash(at,
-                             glm::vec3{0.f, 0.f, -1.f},
-                             r.fxCount == 0 ? 30.f : 10.f,
-                             r.fxCount == 0 ? physics::SplashSound::Thing : physics::SplashSound::None);
-        if (r.fxCount > 0)
-        {
-            physics::flowSound(at, 0.8f);
-        }
+        breach(glm::vec3{r.breach}, r.fxCount == 0);
         ++r.fxCount;
     }
     state.st.rising = rising;
-}
-
-void addToScene()
-{
-    if (!sv.active)
-    {
-        update();
-    }
-    water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
-    if (state.cells.empty() && state.models.empty())
-    {
-        return;
-    }
-    bool stale = state.modelsStale;
-    for (const za::UniquePtr<FloodModel>& m : state.models)
-    {
-        stale |= m->epoch != brushes::slotEpoch();
-    }
-    if (stale)
-    {
-        const double t0 = Sys_DoubleTime();
-        makeModels();
-        costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
-    }
-    const double now = realtime;
-    for (const za::UniquePtr<FloodModel>& m : state.models)
-    {
-        if (!m->uploaded)
-        {
-            upload(*m);
-        }
-        if (!m->uploaded || cl_numvisedicts >= MAX_VISEDICTS)
-        {
-            continue;
-        }
-        const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
-        if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
-        {
-            continue; // (drawn as the map's own liquid: the wave mesh's faces)
-        }
-        entity_t& e = m->ent;
-        e.model     = &m->mod;
-        e.colormap  = vid.colormap;
-        e.alpha     = ENTALPHA_DEFAULT;
-        e.scale     = ENTSCALE_DEFAULT;
-        for (int i = 0; i < 3; ++i)
-        {
-            e.origin[i] = 0.f;
-            e.angles[i] = 0.f;
-        }
-        e.origin[2]                     = static_cast<float>(riseHeight(r, now) - r.level);
-        cl_visedicts[cl_numvisedicts++] = &e;
-    }
 }
 
 int contents(const float* p, int c)
@@ -2131,9 +1723,13 @@ int contents(const float* p, int c)
     return q.z < riseHeight(r, realtime) ? state.sources[hit->source].contents : c;
 }
 
-bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction)
+bool crossing(const qmodel_t*   world,
+              const glm::dvec3& from,
+              const glm::dvec3& delta,
+              double&           fraction,
+              int (*contentsAt)(const glm::vec3&))
 {
-    if (state.cells.empty() || delta.z == 0.0 || state.world != sv.worldmodel)
+    if (state.cells.empty() || delta.z == 0.0 || state.world != world)
     {
         return false;
     }
@@ -2169,8 +1765,7 @@ bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fr
         // both sides against the live world so neither a roof nor the wall beside it makes a splash.
         const glm::dvec3 dz{0.0, 0.0, below};
         if ((compiledAt(state.world, p - dz) == CONTENTS_SOLID || compiledAt(state.world, p + dz) == CONTENTS_SOLID) &&
-            worldtrace::isLiquid(worldtrace::contents(glm::vec3{p - dz})) &&
-            worldtrace::contents(glm::vec3{p + dz}) == CONTENTS_EMPTY)
+            worldtrace::isLiquid(contentsAt(glm::vec3{p - dz})) && contentsAt(glm::vec3{p + dz}) == CONTENTS_EMPTY)
         {
             fraction = t;
             found    = true;
@@ -2193,18 +1788,6 @@ bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fr
 void settleNext()
 {
     state.settle = true;
-}
-
-void reupload()
-{
-    for (const za::UniquePtr<FloodModel>& m : state.models)
-    {
-        m->uploaded = false;
-        for (int i = 0; i <= TEXTYPE_COUNT; ++i)
-        {
-            m->mod.texofs[i] = 0;
-        }
-    }
 }
 
 void meshFaces(za::Vector<MeshFace>& out)
@@ -2256,18 +1839,6 @@ za::U32 meshGeneration()
 za::U32 meshEpoch()
 {
     return state.meshEpoch;
-}
-
-bool isFloodModel(const qmodel_t* m)
-{
-    for (const za::UniquePtr<FloodModel>& fm : state.models)
-    {
-        if (&fm->mod == m)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 void costAdd(const CostStep step, const double ms)
@@ -2416,7 +1987,7 @@ void why()
         blastcarve::pendingStep(),
         state.job ? 1 : 0,
         state.job && state.done.ready() ? 1 : 0,
-        sv.active ? 1 : 0,
+        svstatus::local().active ? 1 : 0,
         state.st.builds);
     if (!world || geomod::boxCount() == 0)
     {
@@ -2553,7 +2124,7 @@ void at()
         compiledAt(world, p),
         hk ? 1 : 0,
         hc,
-        sv.active ? SV_PointContents(pf) : 0,
+        hostedContents(pf),
         inPiece(j->boxp, p) ? 1 : 0,
         inPiece(j->promo, p) ? 1 : 0,
         inPiece(j->pieces, p) ? 1 : 0,
@@ -2667,12 +2238,12 @@ QVR_DEBUG_CMD void water_f()
         why();
         return;
     }
-    update();
+    updateFloods(svstatus::local().active && blastcarve::pending() > 0);
     const Stats s = stats();
     Con_Printf(
         "geomodwater: side=%s floods=%d cells=%d polys=%d models=%d rising=%d builds=%d ms=%.2f job=%.2f "
         "spills=%d hash=%08x\n",
-        sv.active ? "server" : "replica",
+        svstatus::local().active ? "server" : "replica",
         s.floods,
         s.cells,
         s.polys,
