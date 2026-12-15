@@ -12182,3 +12182,9 @@ Windows dev, both release checks, Android native, boundary probes, 86 seat check
 Track both hands of each connected human on the server, including dedicated play. Measure neutral model geometry separately and cache it by model. Keep monster cooldowns shared. Split the flat sweep clock and arc from drawing and contacts, with each player's contacts and diagnostics reset on map and connection changes. The test samples its requesting seat.
 
 The weapon measurement table matched before and after. Flat sweep 27/27, seat 86 plus matrix, multiplayer melee 37, held 15 and foehold 14 passed. Windows development and both release checks, boundary probes and Android native built.
+
+### Setup buttons and held mass (2026-12-15)
+
+Pass map button rest bounds, clearance and labels to the setup view. Keep the cached edict scan on the server. Query hosted prop mass by checked entity and model and skewer loads by seat instead of the view entity. Remote play keeps its estimated mass.
+
+Setup button 5/5, holster 13/13, crate grip 10/10 and seat 86 plus matrix passed. Windows development, both release checks and Android native built.

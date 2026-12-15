@@ -20,12 +20,12 @@
 // 0.3 of gravity's pull (times vr_weight_spring_sag), 35% of it with the hand at the shoulder, all of it at arm's length.
 // Each of these settings is also times the thing's own (Load::tune: Weapon Weights, Held Object Weights).
 
+#include "vr_seat_observations.hpp"
+#include "vr_weight_hosted.hpp"
 #include "vr_hand.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_seat.hpp"
 #include "vr_weight_internal.hpp"
-#include "vr_box3d.hpp"
-#include "vr_progs.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -40,8 +40,6 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "common.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -220,33 +218,8 @@ namespace
     {
         return c.mass;
     }
-    c = {ent, model, setting, generation, 0.f};
-    if (sv.active && ent < sv.qcvm.num_edicts)
-    {
-        qcvm_t* const old = qcvm;
-        if (old != &sv.qcvm)
-        {
-            if (old)
-            {
-                PR_SwitchQCVM(nullptr);
-            }
-            PR_SwitchQCVM(&sv.qcvm);
-        }
-        edict_t* e = EDICT_NUM(ent);
-        if (sv.models[static_cast<int>(e->v.modelindex)] == nullptr ||
-            ZA_STRCMP(sv.models[static_cast<int>(e->v.modelindex)]->name, model->name) == 0)
-        {
-            c.mass = box3d::propMass(e);
-        }
-        if (old != &sv.qcvm)
-        {
-            PR_SwitchQCVM(nullptr);
-            if (old)
-            {
-                PR_SwitchQCVM(old);
-            }
-        }
-    }
+    c      = {ent, model, setting, generation, 0.f};
+    c.mass = hostedMass(ent, model->name);
     if (c.mass <= 0.f)
     {
         c.mass = props::estimateMass(model, boxSize);
@@ -346,40 +319,6 @@ namespace
     return l;
 }
 
-// The gibs skewered on the blade in hand `h` (QC vr_skewer.qc; a listen server's own player entity, as propMass: a
-// client of another server feels none): kg, kg m and kg m^2 about the grip.
-[[nodiscard]] glm::vec3 skeweredGibs(int h)
-{
-    glm::vec3 out{0.f};
-    if (!sv.active || cl.viewentity <= 0 || cl.viewentity >= sv.qcvm.num_edicts)
-    {
-        return out;
-    }
-    qcvm_t* const old = qcvm;
-    if (old != &sv.qcvm)
-    {
-        if (old)
-        {
-            PR_SwitchQCVM(nullptr);
-        }
-        PR_SwitchQCVM(&sv.qcvm);
-    }
-    const int field = h == HAND_MAIN ? progs::fields().vr_skewer_load_main : progs::fields().vr_skewer_load_off;
-    if (field >= 0)
-    {
-        out = progs::fieldVec(EDICT_NUM(cl.viewentity), field);
-    }
-    if (old != &sv.qcvm)
-    {
-        PR_SwitchQCVM(nullptr);
-        if (old)
-        {
-            PR_SwitchQCVM(old);
-        }
-    }
-    return out;
-}
-
 // What hand `h` holds. With the hands (`s`), a two-handed hold's pivot: between the two grips (a box held by its sides,
 // a gun by its handle and foregrip), where the thing turns about, so its weight's pull and its inertia are about there.
 [[nodiscard]] Load computeLoad(int h, const hands::State* s)
@@ -461,7 +400,7 @@ namespace
             weapons::value(slot, weapons::Key::Balance) * 0.01f,
             za::max(weapons::value(slot, weapons::Key::Span), 1.f) * 0.01f);
     // Gibs on its blade: the sum of the masses, the balance point moved to them, each one's turn about the grip.
-    if (const glm::vec3 gibs = skeweredGibs(h); gibs.x > 0.f)
+    if (const glm::vec3 gibs = skeweredGibs(seatobs::commandSeat(), h); gibs.x > 0.f)
     {
         l.com.x = (mass * l.com.x + gibs.y) / (mass + gibs.x);
         l.mass  = mass + gibs.x;

@@ -1,5 +1,7 @@
 // vr_setup.cpp -- see vr_setup.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_setup_hosted.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_menuui.hpp"
@@ -23,8 +25,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -41,7 +41,6 @@
 #include "vr_mem.hpp"
 #include "vr_menu.hpp"
 #include "vr_panel.hpp"
-#include "vr_progs.hpp"
 #include "vr_still.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
@@ -199,102 +198,29 @@ void option_f()
     saveConfigNow();
 }
 
-// The edicts whose targetname starts "vr_" (the setting, campaign and Continue buttons drawOptionScreens labels),
-// listed again every half second or when the map or the edict count changes: every frame's walk of every edict's
-// targetname cost 0.1-0.2 ms a frame in Arcane Dimensions' big maps (4000 edicts, thousands of targetnames). A button
-// given such a name later shows its screen within half a second.
-struct OptionScreenList
-{
-    const qmodel_t* world{nullptr};
-    int             numEdicts{-1};
-    double          nextScan{0.0};
-    za::Vector<int> nums;
-};
-OptionScreenList optionScreens;
-
-[[nodiscard]] bool vrTargetName(const edict_t* e)
-{
-    if (e->free || !e->v.targetname)
-    {
-        return false;
-    }
-    const char* t = PR_GetString(e->v.targetname);
-    return (t[0] == 'v' || t[0] == 'V') && (t[1] == 'r' || t[1] == 'R') && t[2] == '_';
-}
-
-void listOptionScreens()
-{
-    OptionScreenList& l = optionScreens;
-    if (l.world == sv.worldmodel && l.numEdicts == qcvm->num_edicts && realtime < l.nextScan)
-    {
-        return;
-    }
-    l.world     = sv.worldmodel;
-    l.numEdicts = qcvm->num_edicts;
-    l.nextScan  = realtime + 0.5;
-    l.nums.clear();
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        if (vrTargetName(EDICT_NUM(i)))
-        {
-            l.nums.pushBack(i);
-        }
-    }
-}
-
 // The value screen above each of the map's setting buttons (the server's edicts: a local game).
 void drawOptionScreens()
 {
     greyedScreensDrawn = 0;
-    if (!sv.active || !sv.worldmodel || cls.state != ca_connected || (!vrActive() && !flatplay::active()))
+    if (cls.state != ca_connected || (!vrActive() && !flatplay::active()))
     {
         return;
     }
-    const bool    flat          = flatplay::active();
-    int           greyedScreens = 0;
-    qcvm_t* const old           = qcvm;
-    if (old != &sv.qcvm)
-    {
-        if (old)
-        {
-            PR_SwitchQCVM(nullptr);
-        }
-        PR_SwitchQCVM(&sv.qcvm);
-    }
+    const bool            flat         = flatplay::active();
     constexpr const char* prefix       = "vr_setup_option ";
     const za::SizeT       prefixLength = ZA_STRLEN(prefix);
-    // The button's label board's top over its top (QC buttons.qc), when it has one: a screen goes above it, 2 clear of
-    // it (its half height: 0.3's characters, vr_text3d.cpp's screens), or at least `least` over the button's top.
-    const int  labelTopField = qvr::progs::fields().vr_button_label_top;
-    const auto overTop       = [&](edict_t* e, float least)
+
+    struct Draw
     {
-        const eval_t* const v          = labelTopField >= 0 ? GetEdictFieldValue(e, labelTopField) : nullptr;
-        constexpr float     screenHalf = 2.4f * 0.5f + 2.4f * 0.375f + 2.4f * 0.3f;
-        return v ? za::max(least, v->_float + 2.f + screenHalf) : least;
+        bool flat;
+        int  greyed;
     };
-    // A button's box where it rests (the author, 2026-10-09: the screens rode the press into the wall): its box now,
-    // less how far it has moved from its rest place (QC's pos1, where func_button starts: its origin then).
-    const int  pos1Field = qvr::progs::fields().pos1;
-    const auto restBox   = [&](edict_t* e, glm::vec3& lo, glm::vec3& hi)
+    Draw draw{flat, 0};
+    visitButtons(&draw,
+                 [](void* context, const Button& button)
     {
-        glm::vec3           moved{0.f};
-        const eval_t* const p = pos1Field >= 0 ? GetEdictFieldValue(e, pos1Field) : nullptr;
-        if (p && !ZA_STRCMP(PR_GetString(e->v.classname), "func_button"))
-        {
-            moved = geom::vec(e->v.origin) - geom::vec(p->vector);
-        }
-        lo = geom::vec(e->v.absmin) - moved;
-        hi = geom::vec(e->v.absmax) - moved;
-    };
-    listOptionScreens();
-    for (const int i : optionScreens.nums)
-    {
-        edict_t* e = i < qcvm->num_edicts ? EDICT_NUM(i) : nullptr;
-        if (!e || !vrTargetName(e)) // (freed, or named otherwise, since the list was made)
-        {
-            continue;
-        }
-        const char* target = PR_GetString(e->v.targetname);
+        auto& state                                  = *static_cast<Draw*>(context);
+        const auto& [target, lo, hi, dir, clearance] = button;
         // A hub's campaign buttons ("vr_activestartpaknameidx <n>; ..."): "SELECTED" over the one chosen (the portal
         // takes you to its start)
         constexpr const char* campaignPrefix = "vr_activestartpaknameidx ";
@@ -303,12 +229,10 @@ void drawOptionScreens()
         {
             if (Q_atoi(target + campaignLength) == static_cast<int>(qvr::vr_activestartpaknameidx.value))
             {
-                glm::vec3 lo, hi;
-                restBox(e, lo, hi);
-                const glm::vec3 dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
+
                 // (in front of the button: a lectern's cap may overhang it)
-                const glm::vec3 at3 = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 14.f)} -
-                                      dir * 8.f;
+                const glm::vec3 at3 = 0.5f * (lo + hi) +
+                                      glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 14.f)} - dir * 8.f;
                 text3d::queue("SELECTED",
                               at3,
                               glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
@@ -316,7 +240,7 @@ void drawOptionScreens()
                               0.3f,
                               true);
             }
-            continue;
+            return;
         }
         // The hub's Continue button ("vr_continue"; QC keeps it only when there is a save to continue): its save, the
         // map, the campaign and when, on a screen above its label (vr_continue.cpp).
@@ -324,22 +248,21 @@ void drawOptionScreens()
         {
             char title[96], detail[96];
             VR_ContinueDescribe(title, sizeof(title), detail, sizeof(detail));
-            glm::vec3 lo, hi;
-            restBox(e, lo, hi);
-            const glm::vec3 dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
+
             // (above the lectern's cap: the button is 18 below its top)
-            const glm::vec3 at3 = 0.5f * (lo + hi) + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 24.f)} + dir * 2.f;
+            const glm::vec3 at3 = 0.5f * (lo + hi) +
+                                  glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 24.f)} + dir * 2.f;
             text3d::queue(va("%s\n%s", title, detail),
                           at3,
                           glm::vec3{0.f, glm::degrees(za::atan2(dir.y, dir.x)), 0.f},
                           text3d::Align::Centre,
                           0.3f,
                           true);
-            continue;
+            return;
         }
         if (q_strncasecmp(target, prefix, prefixLength))
         {
-            continue;
+            return;
         }
         char key[32];
         q_strlcpy(key, target + prefixLength, sizeof(key));
@@ -348,34 +271,24 @@ void drawOptionScreens()
         const cvar_t* var            = o ? Cvar_FindVar(o->cvar) : nullptr;
         if (!var)
         {
-            continue;
+            return;
         }
         syncOption(*o);
         const int at = currentPreset(*o, *var);
         // (A headset-only setting in flatscreen play: greyed, its button does nothing: option_f.)
-        const bool  greyed = flat && o->vrOnly;
+        const bool  greyed = state.flat && o->vrOnly;
         const char* text   = greyed ? "VR only" : at >= 0 ? o->presets[at].name : va("custom: %s", var->string);
         // Above the button at rest, just off the panel it is set in (it is pushed along movedir, into the panel): still
         // while it is pressed.
-        glm::vec3 lo, hi;
-        restBox(e, lo, hi);
-        const glm::vec3     dir{e->v.movedir[0], e->v.movedir[1], e->v.movedir[2]};
-        const glm::vec3     centre = 0.5f * (lo + hi);
-        const glm::vec3     at3    = centre + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + overTop(e, 9.f)} + dir * 2.f;
-        const float         yaw    = glm::degrees(za::atan2(dir.y, dir.x));
+
+        const glm::vec3 centre = 0.5f * (lo + hi);
+        const glm::vec3 at3 = centre + glm::vec3{0.f, 0.f, 0.5f * (hi.z - lo.z) + za::max(clearance, 9.f)} + dir * 2.f;
+        const float     yaw = glm::degrees(za::atan2(dir.y, dir.x));
         constexpr glm::vec3 grey{0.4f, 0.4f, 0.4f};
         text3d::queue(text, at3, glm::vec3{0.f, yaw, 0.f}, text3d::Align::Centre, 0.3f, true, greyed ? &grey : nullptr);
-        greyedScreens += greyed ? 1 : 0;
-    }
-    greyedScreensDrawn = greyedScreens;
-    if (old != &sv.qcvm)
-    {
-        PR_SwitchQCVM(nullptr);
-        if (old)
-        {
-            PR_SwitchQCVM(old);
-        }
-    }
+        state.greyed += greyed ? 1 : 0;
+    });
+    greyedScreensDrawn = draw.greyed;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -504,7 +417,7 @@ void enter(Step step)
 // The calibration room is loaded (a local game in it).
 [[nodiscard]] bool inRoom()
 {
-    return sv.active && !q_strcasecmp(sv.name, roomMap);
+    return svstatus::local().onMap(roomMap);
 }
 
 void stop(const char* why)
@@ -593,7 +506,7 @@ void startHolsterSetup()
 // ends when it opens (flowFrame's Done step).
 void askHolsterSetup()
 {
-    if (!sv.active || svs.maxclients != 1 || cls.demoplayback)
+    if (!svstatus::local().singlePlayer() || cls.demoplayback)
     {
         return;
     }
@@ -778,8 +691,8 @@ void heightFrame(double now, za::String& text)
 
 void flowFrame()
 {
-    if (flow.pending && sv.active && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
-        !q_strcasecmp(sv.name, roomMap))
+    if (flow.pending && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
+        svstatus::local().onMap(roomMap))
     {
         flow.pending   = false;
         flow.roomWorld = worldGeneration();
@@ -991,7 +904,7 @@ void setup_f()
 {
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "here"))
     {
-        if (cls.state != ca_connected || !sv.active)
+        if (cls.state != ca_connected || !svstatus::local().active)
         {
             Con_Printf("vr_setup here: in a game\n");
             return;
@@ -1060,7 +973,7 @@ void stop_f()
 void calroom_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if (cls.state != ca_connected || !sv.active || !vrActive())
+    if (cls.state != ca_connected || !svstatus::local().active || !vrActive())
     {
         Con_Printf("vr_calroom: in a game, with the headset\n");
         return;
@@ -1268,7 +1181,7 @@ void frame()
     // game running or in the vrstart hub (where VR starts), as the main menu's VR Calibration row; only once. (Started
     // with VR on, vr_startgame goes to the calibration room at once: vr_main.cpp.)
     if (vr_setup_pending.value != 0.f && vrActive() && tracking().head.valid &&
-        (!sv.active || !ZA_STRCMP(sv.name, VR_HubMap())) && !running() && !flow.pending)
+        (!svstatus::local().active || svstatus::local().onMap(VR_HubMap())) && !running() && !flow.pending)
     {
         Cvar_SetValueQuick(&vr_setup_pending, 0.f);
         Con_Printf("VR: a first start: VR Calibration (the main menu's first row runs it again)\n");

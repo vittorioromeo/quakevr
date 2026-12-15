@@ -18,8 +18,6 @@ vr/vr_mptest
 vr/vr_physics
 vr/vr_portals
 vr/vr_ragtool
-vr/vr_setup
 vr/vr_toolgun
 vr/vr_view_hands
 vr/vr_walljump
-vr/vr_weight
