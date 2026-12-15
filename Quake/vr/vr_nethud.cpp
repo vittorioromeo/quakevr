@@ -20,7 +20,7 @@
 #include "common.h"
 #include "net.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "screen.h"
 #include "client.h"
@@ -78,13 +78,13 @@ void printReport();
 
 [[nodiscard]] bool remote()
 {
-    return cls.state == ca_connected && cls.netcon && !sv.active && !cls.demoplayback;
+    return cls.state == ca_connected && cls.netcon && !qvr::svstatus::local().active && !cls.demoplayback;
 }
 
 // (the port check) hosting a multiplayer game here: the HUD's line is his game port's reachability (net_dgrm.c)
 [[nodiscard]] bool hosting()
 {
-    return sv.active && svs.maxclients > 1 && cls.state != ca_dedicated;
+    return qvr::svstatus::local().supports(2) && cls.state != ca_dedicated;
 }
 
 void take(Sample& s)

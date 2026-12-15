@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_shaderload.cpp -- the loading panel while the engine's shaders are queued (gl_shaders.c GL_CreateShadersAsync,
 // QUEST_OPTIMISATIONS.md 6zi): each frame the set pumped (GL_ShadersPump: a few milliseconds of submits, the driver's
 // threads polled), then "Compiling shaders: N / M" with a progress bar drawn on the CPU into a small image (the console
@@ -15,7 +16,6 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
-#include "server.h"
 #include "console.h"
 #include "wad.h"
 #include "client.h"
@@ -698,7 +698,7 @@ void pump()
     }
     const BarStage*   stage = nullptr;
     const StageWords* words = shownStage(stage);
-    const char*       map   = sv.name[0] ? sv.name : cl.mapname[0] ? cl.mapname : "the map";
+    const char*       map   = qvr::svstatus::local().mapOr(cl.mapname[0] ? cl.mapname : "the map");
     char              heading[64], detail[96], footer[64];
     double            share;
     if (words && words->unit && stage->total > 0)
@@ -837,7 +837,7 @@ void end()
         Con_SafePrintf(
             "loading panel: %s's load, %.1f s: %d frames (%d in the headset), %.1f ms drawing them (%.1f in the "
             "window's swaps), the longest gap %.2f s (ending in \"%s\")%s\n",
-            sv.name[0] ? sv.name : cl.mapname,
+            qvr::svstatus::local().mapOr(cl.mapname),
             seconds,
             bar.frames,
             bar.panelFrames,

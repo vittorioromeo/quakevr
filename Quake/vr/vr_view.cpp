@@ -22,7 +22,7 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "protocol.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -110,7 +110,7 @@
 #include "vr_stereo.hpp"
 #include "vr_text3d.hpp"
 #include "vr_touch.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -7523,7 +7523,7 @@ extern "C" void VR_SetupViewEntities()
     {
         // Held back on a prop they press into that has nowhere to go (vr_box3d_press_back): drawn where the physics has
         // the hands' bodies (your own, hosting), before the models' push (which then finds them out already).
-        if (sv.active && s.valid)
+        if (qvr::svstatus::local().active && s.valid)
         {
             for (int hand = 0; hand < 2; hand++)
             {

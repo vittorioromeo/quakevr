@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_motion_eval.cpp -- the motion recorder's evaluation (vr_motion.hpp, docs/vr-port/MOTIONS.md), moved out of
 // vr_motion_play.cpp (the playback; what the two share is vr_motion_play_internal.hpp).
 //
@@ -16,7 +17,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "vr_backend.hpp"
@@ -678,7 +678,7 @@ void evalFrame()
             evalWait = 0;
             return;
         }
-        if (!sv.active || cls.signon != SIGNONS || !hands::current().valid)
+        if (!qvr::svstatus::local().active || cls.signon != SIGNONS || !hands::current().valid)
         {
             evalWait = 0;
             return;

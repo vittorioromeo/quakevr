@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_savefx.cpp -- the grass's burns and cuts, the moss's burns and cuts and the cobwebs' damage in saved games
 // (vr_savefx.hpp; ROUND26 "savefx").
 
@@ -19,7 +20,6 @@
 #include "console.h"
 #include "host.h"
 #include "progs.h"
-#include "server.h"
 #include "sys.h"
 
 #include "vr_amb_moss.hpp"
@@ -334,10 +334,11 @@ void onClientClear()
         drop();
         return;
     }
-    fx.phase           = Phase::Armed;
-    const double t0    = Sys_DoubleTime();
-    const char*  at    = sv.active ? sv.name : "";
-    float        shift = 0.f;
+    fx.phase                = Phase::Armed;
+    const double t0         = Sys_DoubleTime();
+    const auto   hostStatus = qvr::svstatus::local();
+    const char*  at         = hostStatus.active ? hostStatus.mapName : "";
+    float        shift      = 0.f;
     if (Reader r = take(Section::Grass, at, shift); r.ok && !grass::burnmap::loadFx(r))
     {
         Con_Printf("savefx: the saved game's grass burns and cuts are cut short: not kept\n");
@@ -707,7 +708,8 @@ void onLoadGame()
         return;
     }
     fx.phase = Phase::Confirmed;
-    fx.shift = static_cast<float>(sv.qcvm.time) - fx.saveTime; // (the loaded game's clock is the save's: about 0)
+    fx.shift = static_cast<float>(qvr::svstatus::local().mapTime) -
+               fx.saveTime; // (the loaded game's clock is the save's: about 0)
     ++fx.loads;
 }
 

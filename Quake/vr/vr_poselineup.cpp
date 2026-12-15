@@ -7,12 +7,12 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "strl_fn.h"
 #include "vr_agpose.hpp"
 #include "pr_comp.h"
 #include "progs.h"
-#include "vr_progs.hpp"
+#include "vr_poselineup_probe.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
@@ -118,7 +118,7 @@ za::String sceneFor(int kind)
 // Debug page's last, kind 0 at first). Without a game running the map is loaded first (the kinds come from its progs).
 void lineup_f()
 {
-    if (!sv.active)
+    if (!qvr::svstatus::local().active)
     {
         Cbuf_InsertText(va("map %s\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nvr_pose_lineup %s\n",
                            lineupMap,
@@ -162,8 +162,7 @@ void lineupCheck_f()
         return;
     }
     toolgun::armed::refresh();
-    const progs::ServerVm vm; // (qcvm: the server's)
-    const int             kind = Cmd_Argc() >= 3 ? findKind(Cmd_Argv(2)) : -1;
+    const int kind = Cmd_Argc() >= 3 ? findKind(Cmd_Argv(2)) : -1;
     if (Cmd_Argc() < 3 || kind < 0)
     {
         Con_Printf("vr_pose_lineup_check mark|verify|verdict <kind>\n");
@@ -175,30 +174,12 @@ void lineupCheck_f()
     const char* spawn = toolgun::armed::kindModel(kind);
     int         found = 0, moved = 0;
     glm::vec3   now[24];
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        const edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.model), spawn) != 0 || found >= 24)
-        {
-            continue;
-        }
-        now[found] = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        found++;
-    }
-    // The weapons held: QC's vr_ag_weapon entities, owned by one of these humanoids (the models were compared to find them).
-    int weaponsHeld = 0, weaponsWanted = 0;
+    int         weaponsHeld = 0;
+    found                   = observeLineup(spawn, now, weaponsHeld);
+    int weaponsWanted       = 0;
     for (int m = 0; m < n; m++)
     {
         weaponsWanted += (line[m].code != -1 ? 1 : 0) + (line[m].code2 != 0 ? 1 : 0);
-    }
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        const edict_t* e = EDICT_NUM(i);
-        if (!e->free && ZA_STRCMP(PR_GetString(e->v.classname), "vr_ag_weapon") == 0)
-        {
-            const edict_t* o = PROG_TO_EDICT(e->v.owner);
-            weaponsHeld += static_cast<int>(o != qcvm->edicts && !o->free && !ZA_STRCMP(PR_GetString(o->v.model), spawn));
-        }
     }
     if (!verify)
     {

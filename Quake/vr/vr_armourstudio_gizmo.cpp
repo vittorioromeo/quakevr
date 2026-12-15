@@ -23,7 +23,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "client.h"
 #include "vr_files.hpp"
@@ -550,7 +550,7 @@ void startTest()
         test.tally.verdict(testName);
         return;
     }
-    if (!sv.active)
+    if (!qvr::svstatus::local().active)
     {
         Con_Printf("%s: a map first\n", testName);
         return;

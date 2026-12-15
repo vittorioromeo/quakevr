@@ -18,7 +18,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "glquake.h"
 #include "host.h"
@@ -1099,7 +1099,7 @@ void frameEnd(za::I64           now,
 
     int n[CountCount]{counts.traces, counts.hullChecks, counts.drawCalls, counts.aliasDrawn, 0, 0, 0, 0, 0};
     box3d::profileCounts(n[Box3dBodies], n[Box3dAwake], n[Box3dContacts]);
-    n[Edicts] = sv.active ? dev_stats.edicts : 0;
+    n[Edicts] = qvr::svstatus::local().active ? dev_stats.edicts : 0;
     // The main thread's C++ allocations since the last frame's end (vr_alloccount.cpp); none counted for the first
     // frame collected (its delta would span the frames before).
     const za::U64 allocationsNow = alloccount::thisThread();

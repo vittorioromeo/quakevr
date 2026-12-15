@@ -16,7 +16,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "cvars/vr_cvars_misc_t.hpp"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "vr_ambient.hpp"
 #include "vr_api_render.h"
 #include "vr_debris.hpp"
@@ -219,7 +219,8 @@ int copiesTexels(const char* model, void*)
     geomoddoors::frac::Recipe r;
     if (geomoddoors::frac::parse(model, r)) // (any of its textures may be the one: all of this map's)
     {
-        return r.seed == geomoddoors::frac::seedFor(sv.active ? sv.name : cl.mapname, r.sub) ? 1 : 2;
+        const auto hostStatus = qvr::svstatus::local();
+        return r.seed == geomoddoors::frac::seedFor(hostStatus.active ? hostStatus.mapName : cl.mapname, r.sub) ? 1 : 2;
     }
     return 0;
 }

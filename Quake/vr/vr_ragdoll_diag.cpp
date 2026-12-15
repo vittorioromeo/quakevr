@@ -6,7 +6,7 @@
 #include <glm/geometric.hpp>
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -225,7 +225,7 @@ void recordMotion()
 
 void motionTest_f()
 {
-    if (Cmd_Argc() < 2 || !sv.active)
+    if (Cmd_Argc() < 2 || !qvr::svstatus::local().active)
     {
         Con_Printf("usage: vr_drawn_motion_test <frames> [<entity> | nearest | held] (a listen server)\n");
         return;

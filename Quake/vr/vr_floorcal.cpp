@@ -1,6 +1,7 @@
+#include "host.h"
+#include "vr_svstatus.hpp"
 // vr_floorcal.cpp -- see vr_floorcal.hpp.
 
-#include "quakedef.h"
 #include "vr_floorcal.hpp"
 #include "vr_caldemo.hpp"
 #include "cvar_type.h"
@@ -15,7 +16,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "server.h"
 #include "keys.h"
 #include "vr_backend.hpp"
 #include "vr_config.hpp"
@@ -785,7 +785,7 @@ void testFrame()
                               za::fabs(vr_floor_offset.value - T.wasOffset) <= 0.001f,
                           testName,
                           "B/Y: not skipped, or the Floor Offset changed");
-            next(sv.active && !q_strcasecmp(sv.name, "vrcalibration") ? 7 : 99);
+            next(qvr::svstatus::local().onMap("vrcalibration") ? 7 : 99);
             return;
         case 7: // VR Calibration: its first step
             if (f == 0)
@@ -856,7 +856,7 @@ void testFrame()
 
 void test_f()
 {
-    if (!vrActive() || cls.state != ca_connected || !sv.active)
+    if (!vrActive() || cls.state != ca_connected || !qvr::svstatus::local().active)
     {
         Con_Printf("vr_floorcal_test: in a game with the mock headset (vr_backend mock)\n");
         return;

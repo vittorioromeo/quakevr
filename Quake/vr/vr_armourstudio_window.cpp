@@ -24,7 +24,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "keys.h"
 #include "input.h"
@@ -939,7 +939,7 @@ void startTest()
         win.tally.verdict(testName);
         return;
     }
-    if (!sv.active)
+    if (!qvr::svstatus::local().active)
     {
         Con_Printf("%s: a map first\n", testName);
         return;

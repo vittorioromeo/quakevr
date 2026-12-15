@@ -1,6 +1,6 @@
 // vr_netmove.cpp -- a remote client's moves up as quantized deltas with repeats (vr_netmove.hpp; MP_PLAN.md, B7).
 
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_move_fields.hpp"
 #include "q_types.h"
 #include "vr_seat.hpp"

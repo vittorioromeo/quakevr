@@ -29,7 +29,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "render.h"
 #include "console.h"
 #include "world.h"
@@ -42,7 +41,7 @@
 #include "vr_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_geomodsmall_test.hpp"
 
 namespace qvr::geomodsmall

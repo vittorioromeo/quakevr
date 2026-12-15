@@ -41,7 +41,7 @@
 #include "cvar.h"
 #include "net.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "screen.h"
 #include "draw.h"
@@ -54,7 +54,6 @@
 #include "vr_api_host.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "vr_progs.hpp"
 
 #include "SDL_gamecontroller.h"
 
@@ -68,7 +67,7 @@ JoinScreen screen; // seat-shared: the join screen (one screen: seat 1's menu) a
 
 [[nodiscard]] bool localMpGame()
 {
-    return sv.active && svs.maxclients > 1 && !cls.demoplayback;
+    return qvr::svstatus::local().supports(2) && !cls.demoplayback;
 }
 
 [[nodiscard]] int rows()
@@ -329,7 +328,7 @@ void startNow()
     IN_Activate();
     key_dest = key_game;
     m_state  = m_none;
-    if (sv.active)
+    if (qvr::svstatus::local().active)
     {
         Cbuf_AddText("disconnect\n");
     }
@@ -348,7 +347,7 @@ extern "C" void M_Splitscreen_StartNow()
 
 void splitjoinStart()
 {
-    if (sv.active)
+    if (qvr::svstatus::local().active)
     {
         M_Confirm("End this game and start a new one\nwith these seats?", "Start", "Cancel", 0.f, M_Splitscreen_StartNow);
         return;
@@ -741,7 +740,7 @@ extern "C" void M_Menu_Splitscreen_f()
     key_dest     = key_menu;
     m_state      = m_splitscreen;
     m_entersound = true;
-    screen.skill = CLAMP(0, static_cast<int>(skill.value + 0.5f), 3);
+    screen.skill = CLAMP(0, static_cast<int>(Cvar_VariableValue("skill") + 0.5f), 3);
     if (screen.cursor >= rows())
     {
         screen.cursor = RowMode;
@@ -995,7 +994,7 @@ extern "C" void M_Splitscreen_Draw()
         const SplitBox& pics = splitLay.choice[RowLayout][0];
         splitDrawLabel(RowLayout, "Layout", pics.y0, pics.y1 - pics.y0);
         splitDrawLayouts();
-        splitDrawButton(RowStart, sv.active ? "Start a New Game" : "Start Game");
+        splitDrawButton(RowStart, qvr::svstatus::local().active ? "Start a New Game" : "Start Game");
         if (localMpGame())
         {
             splitDrawButton(RowBack, "Back to the Game");

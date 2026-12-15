@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_highlights.cpp -- see vr_highlights.hpp.
 
 #include "vr_highlights.hpp"
@@ -9,7 +10,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -122,12 +122,14 @@ ClockHistory clockHistory;
 
 [[nodiscard]] double gameTime()
 {
-    return sv.active ? sv.qcvm.time : cl.time;
+    const auto hostStatus = qvr::svstatus::local();
+    return hostStatus.active ? hostStatus.mapTime : cl.time;
 }
 
 [[nodiscard]] const char* mapName()
 {
-    return sv.active ? sv.name : (cl.mapname[0] ? cl.mapname : "");
+    const auto hostStatus = qvr::svstatus::local();
+    return hostStatus.active ? hostStatus.mapName : (cl.mapname[0] ? cl.mapname : "");
 }
 
 // Realtime when the game's clock read `game` (now's when it is later than the history's last, or none fits).

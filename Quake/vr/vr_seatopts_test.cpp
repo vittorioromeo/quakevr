@@ -19,7 +19,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "screen.h"
 #include "client.h"
@@ -160,7 +160,7 @@ void optsStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !joined(0))
+            if (!qvr::svstatus::local().active || !joined(0))
             {
                 return;
             }

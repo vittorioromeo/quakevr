@@ -12,7 +12,7 @@
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
+#include "vr_svstatus.hpp"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 
@@ -20,6 +20,17 @@
 
 namespace qvr::svstatus
 {
+bool Status::onMap(const char* name) const
+{
+    return active && !q_strcasecmp(mapName, name);
+}
+
+Status local()
+{
+    const auto& server = sv;
+    return {server.active != 0, server.active && server.paused, svs.maxclients, server.qcvm.time, server.name};
+}
+
 
 namespace
 {
@@ -97,7 +108,7 @@ void print()
 
 void now_f()
 {
-    if (!sv.active)
+    if (!local().active)
     {
         Con_Printf("vr_sv_status_now: no server running\n");
         return;
@@ -134,7 +145,7 @@ extern "C" void VR_ServerStatusInit(void)
 extern "C" void VR_ServerStatusFrame(void)
 {
     svstatus::SvstatusState& st = svstatus::state;
-    if (cls.state != ca_dedicated || !sv.active)
+    if (!isDedicated || !svstatus::local().active)
     {
         st.players = -1;
         return;

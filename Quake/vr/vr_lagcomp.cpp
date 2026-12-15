@@ -26,7 +26,7 @@
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_hitmodel_internal.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_progs.hpp"
 

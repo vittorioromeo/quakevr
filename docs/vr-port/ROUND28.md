@@ -11868,3 +11868,9 @@ Windows development and both release compile checks, Android native build, 30 bo
 Box3D hands and mesh now compile as server code. Physics and rendering share immutable magazine mount definitions and model validation, with independent caches owned by the physics world and the view. The roll, lie-back and sit-up commands compile as clients and request a read-only stance snapshot using the invoking seat's loopback slot. Five legacy global access allowances were removed. The mixed inventory is down to 292.
 
 Windows dev and both release checks passed. Quest native compiled. The 40 build boundary probes include 10 new checks. Mock avatar commands passed 159 checks, magazine collision passed 11, and the seat matrix covered reset, headset, desktop and split views.
+
+### Host status and module ownership (2026-12-15)
+
+Moved 65 units out of the mixed inventory. Shared platform services now compile without server and client state. Client UI, presentation and test commands use read-only host status for local map, clock, capacity and pause checks. Pose Studio asks the server for positions and a count instead of entering its VM. Movement and prediction server declarations have separate headers.
+
+Windows dev, both release configurations and Android native built. 49 boundary checks passed. 227 mixed units remain.

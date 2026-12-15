@@ -104,8 +104,8 @@
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
-#include "vr_netmove.hpp"
-#include "vr_predict.hpp"
+#include "vr_netmove_server.hpp"
+#include "vr_predict_server.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_netragdoll.hpp"
 

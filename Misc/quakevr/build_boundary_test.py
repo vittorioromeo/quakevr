@@ -46,6 +46,15 @@ def main():
         check(unit, '#include "vr_view.hpp"', "Client-only header")
     for header in ("server.h", "client.h"):
         check("vr/vr_magmount.cpp", f'#include "{header}"', header + " is unavailable")
+    check("vr/vr_view.cpp", '#include "vr_svstatus.hpp"\nauto status = &qvr::svstatus::local;')
+    check("vr/vr_view.cpp", '#include "server.h"', "server.h is unavailable")
+    check("vr/vr_svstatus.cpp", '#include "client.h"', "client.h is unavailable")
+    check("vr/vr_nethud.cpp", '#include "vr_netmove_server.hpp"', "Server-only movement API")
+    check("vr/vr_nethud.cpp", '#include "vr_predict_server.hpp"', "Server-only prediction API")
+    check("vr/vr_poselineup.cpp", '#include "vr_progs.hpp"', "Server-only header")
+    check("vr/vr_poselineup_server.cpp", '#include "vr_view.hpp"', "Client-only header")
+    for header in ("server.h", "client.h"):
+        check("vr/vr_jobs.cpp", f'#include "{header}"', header + " is unavailable")
     for pose in ("roll", "situp", "lieback"):
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")

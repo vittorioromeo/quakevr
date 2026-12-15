@@ -37,7 +37,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -215,8 +215,9 @@ void flatgrenadeReport_f()
                gs().pullPresses);
     // (A big prop dragged by its surface, a listen server's: each hand's prop and how far its held point is from the hand.)
     box3d::PropDragHold d[2];
-    const bool          dragOff  = sv.active && box3d::propDragHold(cl.viewentity, HAND_OFF, d[HAND_OFF]);
-    const bool          dragMain = sv.active && box3d::propDragHold(cl.viewentity, HAND_MAIN, d[HAND_MAIN]);
+    const auto          hostStatus = qvr::svstatus::local();
+    const bool          dragOff    = hostStatus.active && box3d::propDragHold(cl.viewentity, HAND_OFF, d[HAND_OFF]);
+    const bool          dragMain   = hostStatus.active && box3d::propDragHold(cl.viewentity, HAND_MAIN, d[HAND_MAIN]);
     if (dragOff || dragMain)
     {
         Con_Printf("flatgrab: drags off %d (%.1f u off the hand) main %d (%.1f u off the hand)\n",

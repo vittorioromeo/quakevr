@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_magholster.cpp -- see vr_magholster.hpp.
 
 #include "vr_magholster.hpp"
@@ -13,7 +14,6 @@
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -36,9 +36,9 @@
 #include "vr_menu.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_throw.hpp"
-#include "vr_engine_server.hpp"
+#include "vr_gravity.hpp"
 #include "vr_mag_return.hpp"
 #include "vr_weight.hpp"
 #include "vr_input.hpp"
@@ -205,8 +205,8 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 
 [[nodiscard]] bool inGame()
 {
-    return vr_magholster.value != 0.f && sv.active && cls.state == ca_connected && cls.signon == SIGNONS &&
-           !cl.intermission && cl.stats[STAT_HEALTH] > 0;
+    return vr_magholster.value != 0.f && qvr::svstatus::local().active && cls.state == ca_connected &&
+           cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] > 0;
 }
 
 // Whether `hand`'s press of the stick (else the lower face button) is the bind button's, at a holster that has a

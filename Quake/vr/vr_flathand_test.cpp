@@ -17,7 +17,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "client.h"
 #include "vr_flatfgrab.hpp"
@@ -367,7 +367,7 @@ void test_f()
 {
     ht      = HandTest{};
     ht.step = 0;
-    Con_Printf("%s: started (%s)\n", testName, sv.name);
+    Con_Printf("%s: started (%s)\n", testName, qvr::svstatus::local().mapName);
 }
 
 void report_f()
@@ -406,7 +406,7 @@ void init()
 
 void testFrame()
 {
-    if (ht.step < 0 || !sv.active || cls.signon != SIGNONS)
+    if (ht.step < 0 || !qvr::svstatus::local().active || cls.signon != SIGNONS)
     {
         return;
     }

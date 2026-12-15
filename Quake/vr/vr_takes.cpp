@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_takes.cpp -- takes and clips for trailers (vr_takes.hpp; docs/vr-port/TRAILER.md, "Takes and clips").
 //
 // OBS's recording state comes as events (RecordStateChanged, ReplayBufferSaved: vr_obs.cpp passes them on), so a take
@@ -20,7 +21,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "keys.h"
@@ -1244,7 +1244,7 @@ void endSession()
 
 void setup_f()
 {
-    if (!sv.active || cl.intermission)
+    if (!qvr::svstatus::local().active || cl.intermission)
     {
         Con_Printf("vr_take_setup: not in a game (a snapshot is a savegame)\n");
         return;
@@ -1287,7 +1287,7 @@ void retake_f()
 
 void retakeFrame()
 {
-    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && sv.active;
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && qvr::svstatus::local().active;
     switch (retake.stage)
     {
         case 1:
@@ -1546,7 +1546,7 @@ void testStep()
             }
             check(last->number == 4 && there(4, "unrated"),
                   va("a new session's take goes on from the files: t04 (t%02d)", last->number));
-            if (!check(sv.active, "a map runs (the retake's snapshot is a savegame)"))
+            if (!check(qvr::svstatus::local().active, "a map runs (the retake's snapshot is a savegame)"))
             {
                 testEnd();
                 break;
@@ -1568,7 +1568,7 @@ void testStep()
                 test.step--;
                 break;
             }
-            check(retakesStarted == test.retakes + 1 && sv.active && cls.signon == SIGNONS,
+            check(retakesStarted == test.retakes + 1 && qvr::svstatus::local().active && cls.signon == SIGNONS,
                   "retake: the snapshot loaded, then a take started by itself");
             act(Pending::Take);
             break;

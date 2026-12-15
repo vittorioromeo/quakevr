@@ -26,7 +26,6 @@
 #include "cvar.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "console.h"
 #include "host.h"
 #include "world.h"
@@ -43,7 +42,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_worldrelight.hpp"
 

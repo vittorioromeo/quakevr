@@ -1,3 +1,5 @@
+#include "vr_svstatus.hpp"
+#include <cstdlib>
 // vr_burnfx_test.cpp -- vr_burnfx_test [map]: a lit torch HELD in the hand (VR's or the flat screen's) brought to hanging
 // moss, a cobweb and grass: each burns, sounds and smokes, then falls silent (vr_burnfx.hpp). His VR note 2026-12-12
 // 17:02: "the moss doesn't seem to react if I'm holding a torch in my hand and putting the fire on the moss".
@@ -20,7 +22,6 @@
 #include "client_seat.h"
 #include "host.h"
 #include "input.h"
-#include "server.h"
 #include "vr_seat_ctx.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "cmd.h"
@@ -728,7 +729,7 @@ void seatsFrame()
     switch (seats.step)
     {
         case SeatStep::WaitGame:
-            if (!(sv.active && svs.maxclients >= 2 && seatSignedOn(0) && !cls.demoplayback))
+            if (!(qvr::svstatus::local().supports(2) && seatSignedOn(0) && !cls.demoplayback))
             {
                 return;
             }

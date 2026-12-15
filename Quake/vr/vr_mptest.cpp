@@ -54,7 +54,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodyaction.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_progs.hpp"

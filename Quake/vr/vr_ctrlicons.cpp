@@ -1,6 +1,11 @@
+#include "keys.h"
+#include "q_defs.h"
+#include "common.h"
+#include "cmd.h"
+#include "client.h"
+#include "host.h"
 // vr_ctrlicons.cpp -- control icons in texts: see vr_ctrlicons.hpp.
 
-#include "quakedef.h"
 #include "vr_ctrlicons.hpp"
 
 #include "cmd.h"

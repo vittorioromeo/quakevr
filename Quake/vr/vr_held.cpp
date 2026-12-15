@@ -63,7 +63,7 @@
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"

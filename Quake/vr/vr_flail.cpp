@@ -7,7 +7,7 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "protocol.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "vid.h"
 #include "render.h"
@@ -97,7 +97,7 @@ void frame(const hands::State& s)
         Hand&      hand = flailState.hands[h];
         glm::vec3  pos, anchor;
         glm::quat  rot;
-        const bool held = sv.active && box3d::flailHead(cl.viewentity, h, pos, rot, anchor);
+        const bool held = qvr::svstatus::local().active && box3d::flailHead(cl.viewentity, h, pos, rot, anchor);
         // (Its model looked up only with a head: none asked for without AD's data.)
         qmodel_t* model = held ? view::viewModel(admelee::flailHeadModel) : nullptr;
         if (!model)

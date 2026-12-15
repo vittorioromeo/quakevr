@@ -24,7 +24,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -1086,7 +1086,7 @@ void setOpen(bool open)
 // Whether Quake runs (Doom runs with it): no menu, no console, the runtime's menu not up, not paused.
 [[nodiscard]] bool quakeRunning()
 {
-    return key_dest == key_game && !runtimeMenuPaused() && !(sv.active && sv.paused) && !cl.paused;
+    return key_dest == key_game && !runtimeMenuPaused() && !(qvr::svstatus::local().paused) && !cl.paused;
 }
 
 // The screen Doom is on now (the panel, or the gadget's), and whether the viewer looks at it, raised and facing.

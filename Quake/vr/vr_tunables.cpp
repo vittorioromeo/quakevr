@@ -38,6 +38,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_client.h"
+#include "Zancle/Base/Macros.hpp"
 #include "vr_configsave.hpp"
 
 namespace qvr

@@ -1,6 +1,6 @@
+#include "vr_svstatus.hpp"
 // vr_poserec.cpp -- see vr_poserec.hpp.
 
-#include "quakedef.h"
 #include "vr_poserec.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -13,7 +13,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "server.h"
 #include "keys.h"
 #include "sys.h"
 #include "vr_backend.hpp"
@@ -414,7 +413,9 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(!q_strcasecmp(sv.name, roomMap), testName, va("in %s, not the calibration room", sv.name));
+            T.tally.check(qvr::svstatus::local().onMap(roomMap),
+                          testName,
+                          va("in %s, not the calibration room", qvr::svstatus::local().mapName));
             T.phase  = 1;
             T.frames = 0;
             return;
@@ -480,7 +481,7 @@ void poserec_f()
     order           = back ? Order{fullCount, poseCount - fullCount} : Order{};
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "here"))
     {
-        if (cls.state != ca_connected || !sv.active)
+        if (cls.state != ca_connected || !qvr::svstatus::local().active)
         {
             Con_Printf("vr_poserec here: in a game\n");
             return;
@@ -552,8 +553,8 @@ bool button(int hand, posing::Button b, bool down)
 void frame()
 {
     testFrame();
-    if (ses.pending && sv.active && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
-        !q_strcasecmp(sv.name, roomMap))
+    if (ses.pending && qvr::svstatus::local().active && cls.state == ca_connected && cls.signon == SIGNONS &&
+        cl.worldmodel && !q_strcasecmp(qvr::svstatus::local().mapName, roomMap))
     {
         begin();
     }

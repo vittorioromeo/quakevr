@@ -80,7 +80,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_api_runtime.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_visor.hpp"
@@ -561,7 +561,7 @@ void intermissionTestEnd()
 
 void intermissionTest_f()
 {
-    if (!sv.active || cls.state != ca_connected)
+    if (!qvr::svstatus::local().active || cls.state != ca_connected)
     {
         Con_Printf("%s: FAIL no game running (map e1m1 first)\n", intermissionTestName);
         intermissionTest = IntermissionTest{};

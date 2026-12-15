@@ -11,7 +11,7 @@
 #include "vr_climb.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_moveguard.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"

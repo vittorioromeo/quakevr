@@ -5,7 +5,7 @@
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_mpavatar.hpp"
 #include <glm/vec3.hpp>
 #include "q_limits.h"

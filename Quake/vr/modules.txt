@@ -285,3 +285,18 @@ server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount
+shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/vr_cvars vr/vr_diagnostics
+shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
+shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
+shared stateless vr/vr_runlogs vr/vr_sleep vr/vr_startlog vr/vr_tunables vr/vr_zancle
+client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
+client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems
+client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
+client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
+server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx vr/vr_rigstudio_swing vr/vr_svstatus
+server authoritative vr/vr_worldrelight_test
+server authoritative vr/vr_poselineup_server
+client local vr/vr_burnfx_test vr/vr_ctrlicons vr/vr_deskaudio vr/vr_floorcal vr/vr_gore vr/vr_highlights
+client local vr/vr_holstersetup vr/vr_magholster vr/vr_menupause vr/vr_motion_eval vr/vr_poserec
+client local vr/vr_shaderload vr/vr_shoulderjoin vr/vr_splitjoin vr/vr_takes
+client replicated vr/vr_nethud vr/vr_savefx

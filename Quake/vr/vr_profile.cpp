@@ -18,7 +18,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "vid.h"
 #include "client.h"
@@ -1682,13 +1682,14 @@ extern "C" void VR_ProfileFrame()
     vr_profcounts                = vr_profcounts_t{};
     vr_profile_inqc = 0; // (a Host_Error's jump out of a timed PR_ExecuteProgram: onHostError cleared it already)
 
+    const auto hostStatus = qvr::svstatus::local();
     if (cl.mapname[0])
     {
         mapName = cl.mapname;
     }
-    else if (cls.state == ca_dedicated && sv.active)
+    else if (cls.state == ca_dedicated && hostStatus.active)
     {
-        mapName = sv.name; // (B13: a dedicated server's)
+        mapName = hostStatus.mapName; // (B13: a dedicated server's)
     }
 
     if (active)

@@ -1,3 +1,10 @@
+#include "keys.h"
+#include "vr_svstatus.hpp"
+#include "q_defs.h"
+#include "common.h"
+#include "cmd.h"
+#include "client.h"
+#include "host.h"
 // vr_menupause.cpp -- vr_menupause_test (menupause, his notes 2026-12-03: "if I swing a melee weapon and I pause while
 // the swing is active by opening the menu, the swing will continue in the background"; "if the player was swimming, the
 // hands will continue swimming in the background of the menu, and I will hear swimming sounds"). Flat-screen play
@@ -18,7 +25,6 @@
 #include "vr_testkit.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include <glm/geometric.hpp>
-#include "quakedef.h"
 
 namespace qvr::menupause
 {
@@ -183,7 +189,7 @@ void step()
 
 void menupauseTest_f()
 {
-    if (!sv.active || svs.maxclients > 1 || !flatplay::active() || cls.signon != SIGNONS)
+    if (!qvr::svstatus::local().singlePlayer() || !flatplay::active() || cls.signon != SIGNONS)
     {
         Con_Printf(
             "%s: FAIL usage: vr_menupause_test in a single player game, -flatscreenmode, map vrtesthall, the axe "

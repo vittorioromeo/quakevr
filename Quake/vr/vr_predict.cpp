@@ -1,6 +1,6 @@
 // vr_predict.cpp -- a remote client's own walk predicted (vr_predict.hpp; MP_PLAN.md, B8).
 
-#include "vr_predict.hpp"
+#include "vr_predict_server.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -25,7 +25,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_netmove.hpp"
+#include "vr_netmove_server.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"

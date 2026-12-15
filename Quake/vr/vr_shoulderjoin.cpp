@@ -1,3 +1,9 @@
+#include "vr_testkit.hpp"
+#include "q_defs.h"
+#include "common.h"
+#include "cmd.h"
+#include "client.h"
+#include "host.h"
 // vr_shoulderjoin.cpp -- the player body's shoulder joins (vr_shoulderjoin.hpp; archive/ROUND26.md, "shoulderjoin").
 //
 // Each side a tube of rings: its first inside the torso by the shoulder (carried by the chest), its last but one round
@@ -13,7 +19,6 @@
 #include "q_types.h"
 #include "vr_shoulderjoin.hpp"
 
-#include "quakedef.h"
 #include "gl_model.h"
 #include "glquake.h"
 #include "gl_texmgr.h"

@@ -23,7 +23,7 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -217,7 +217,7 @@ void stepFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!sv.active || !signedOn(0) || drawn() < 30)
+            if (!qvr::svstatus::local().active || !signedOn(0) || drawn() < 30)
             {
                 return;
             }

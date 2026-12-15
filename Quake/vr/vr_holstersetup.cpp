@@ -1,3 +1,4 @@
+#include "vr_svstatus.hpp"
 // vr_holstersetup.cpp -- see vr_holstersetup.hpp.
 
 #include "vr_holstersetup.hpp"
@@ -17,7 +18,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -1132,7 +1132,7 @@ void placePanel(const hands::State& s)
 
 [[nodiscard]] bool single()
 {
-    return sv.active && svs.maxclients == 1 && !cls.demoplayback;
+    return qvr::svstatus::local().singlePlayer() && !cls.demoplayback;
 }
 
 // vr_holstersetup: enters it (from the console: no page reopened).

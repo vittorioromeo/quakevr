@@ -10,7 +10,7 @@
 #include "vr_progs.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_playerhit.hpp"
-#include "vr_predict.hpp"
+#include "vr_predict_server.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_brushes.hpp"
 #include "vr_ladders.hpp"

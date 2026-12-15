@@ -24,7 +24,7 @@
 #include "console.h"
 #include "client.h"
 #include "input.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "vr_lighting.hpp"
 #include "vr_testkit.hpp"
 
@@ -145,7 +145,7 @@ void testFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!(sv.active && svs.maxclients >= seats && signedOn(0) && !cls.demoplayback))
+            if (!(qvr::svstatus::local().supports(seats) && signedOn(0) && !cls.demoplayback))
             {
                 return;
             }

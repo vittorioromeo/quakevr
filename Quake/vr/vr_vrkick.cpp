@@ -31,7 +31,7 @@
 #include "console.h"
 #include "client.h"
 #include "keys.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "vr_bindsetup.hpp"
 #include "vr_client.hpp"
 #include "vr_hand.hpp"
@@ -453,7 +453,7 @@ bool vrStickUp(float x, float y, bool allowed)
 
 void vrTestFrame()
 {
-    if (vt.on && sv.active && cls.signon == SIGNONS)
+    if (vt.on && qvr::svstatus::local().active && cls.signon == SIGNONS)
     {
         vrStep();
     }

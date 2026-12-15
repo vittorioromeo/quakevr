@@ -23,7 +23,7 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr_svstatus.hpp"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -235,7 +235,7 @@ void testFrame_()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!sv.active || svs.maxclients < test.seats || !signedOn(0) || cls.demoplayback)
+            if (!qvr::svstatus::local().supports(test.seats) || !signedOn(0) || cls.demoplayback)
             {
                 return;
             }
