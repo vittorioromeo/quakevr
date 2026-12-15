@@ -12,8 +12,8 @@ extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
 #include "vr_weaponvalues.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
-#include "vr_bodycal.hpp"
-#include "vr_bodyclone.hpp"
+#include "vr_local_events.hpp"
+#include "vr_process.hpp"
 #include "q_version.h"
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "sys.h"
@@ -708,7 +708,7 @@ struct ConfigTrack
     // Save Default's job does a frame or two later, the settings perhaps changed since: vr_configsave.cpp)
     za::Vector<WrittenValue> writtenHere;
 };
-ConfigTrack configTrack;
+mem::Process<ConfigTrack> configTrack;
 
 // Sparse configs (configVersion 218): the Quake VR settings (vr_*, the weapons' and props' slot tables too) are written
 // only when changed from their defaults, after a "vr_config_defaults" line that sets the others to theirs. A line in
@@ -973,13 +973,13 @@ void migrateConfig_f()
 // change.
 void migrateConfig()
 {
-    bodycal::migrate(); // round 21's arm settings, whatever the version (they are moved, not changed in place)
+    localEvents::migrateCalibration(); // round 21's arm settings, whatever the version (they are moved, not changed in place)
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "new"))
     {
         Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
         Cvar_SetValueQuick(&vr_setup_pending, 1.f); // a first start: VR Calibration once the headset is on (vr_setup.cpp)
         weapons::markCurrent();                     // and the weapons' settings are this version's
-        gfxpresets::firstStartForGpu();             // an integrated / handheld GPU: lighter settings (ROUND26 "allyx")
+        localEvents::firstStartForGpu();            // an integrated / handheld GPU: lighter settings (ROUND26 "allyx")
         return;
     }
     const int from = static_cast<int>(vr_cfg_version.value);
@@ -1401,11 +1401,9 @@ void registerCvars()
     Cvar_RegisterVariable(&vr_backend);
     Cmd_AddCommand("vr_migrate_config", migrateConfig_f);
     Cmd_AddCommand("vr_installer_settings", installerSettings_f);
-    Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
     Cmd_AddCommand("vr_default", default_f);
     Cmd_AddCommand("vr_savedefaults", saveDefaults_f);
     Cmd_AddCommand("vr_config_defaults", configDefaults_f);
-    registerConfigDiag(); // vr_config_test (vr_config_diag.cpp)
 }
 
 } // namespace qvr
@@ -1898,7 +1896,7 @@ extern "C" int VR_RetiredCvar(const char* name)
 extern "C" void VR_ConfigMergeOthers(const char* path)
 {
     using namespace qvr;
-    bodycal::endPreview(); // a previewed calibration is not what is set (the page shows it again the next frame)
+    localEvents::endCalibrationPreview(); // a previewed calibration is not what is set (the page shows it again the next frame)
     if (!configTrack.on || configTrack.gamedir != com_gamedir)
     {
         return;

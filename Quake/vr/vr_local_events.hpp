@@ -10,9 +10,15 @@ struct Observers
     void (*testRun)(const char*);
     void (*testReset)();
     void (*testPrint)(const char*);
+    void (*migrateCalibration)();
+    void (*firstStartForGpu)();
+    void (*endCalibrationPreview)();
 };
 void attach(const Observers& observers);
 void testRun(const char* scenario);
 void testReset();
 void testPrint(const char* text);
+void migrateCalibration();
+void firstStartForGpu();
+void endCalibrationPreview();
 } // namespace qvr::localEvents

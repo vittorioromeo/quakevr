@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "vr_configsave.hpp"
+#include "vr_api_config.h"
 
 namespace qvr::proposedefaults
 {
@@ -186,6 +187,7 @@ void savedToDisk(bool ok)
 // the main thread; configsave::saveSoon), the line saying so once it is done.
 void saveSettings()
 {
+    finish(); // Complete the previous review before gathering the next batch.
     configsave::saveSoon(savedToDisk);
 }
 
@@ -386,3 +388,12 @@ void init()
 }
 
 } // namespace qvr::proposedefaults
+
+extern "C" void VR_ConfigSaveWait(int review)
+{
+    if (review)
+    {
+        qvr::proposedefaults::finish(); // (a review file still to write: vr_propose_defaults)
+    }
+    qvr::configsave::wait();
+}

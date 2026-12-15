@@ -9,9 +9,9 @@
 #include "sys.h"
 #include "host.h"
 #include "cfgtext.h"
-#include "vr_api_client.h"
+#include "vr_api_config.h"
 #include "vr_jobs.hpp"
-#include "vr_propose_defaults.hpp"
+#include "vr_process.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 // The config's text in memory (cfgtext.h): one at a time (Host_WriteConfigurationToFile isn't re-entered).
@@ -25,7 +25,7 @@ namespace qvr::configsave
 namespace
 {
 
-cfgtext_s configText; // seat-shared: the one config the game writes
+mem::Process<cfgtext_s> configText; // seat-shared: the one config the game writes
 
 // A Save Default under way: its files gathered (saveSoon), then written on its job.
 struct Saving
@@ -36,7 +36,7 @@ struct Saving
     void (*done)(bool ok){nullptr};
     bool gatheredOk{true}; // Host_WriteConfiguration's own answer (-noconfigwrite, not loaded: false)
 };
-Saving saving; // seat-shared: the one config the game writes
+mem::Process<Saving> saving; // seat-shared: the one config the game writes
 
 // The disk's part (any thread: no console, no game state).
 [[nodiscard]] Outcome perform(const File& f)
@@ -137,7 +137,7 @@ bool write(File f)
 
 void saveSoon(void (*done)(bool ok))
 {
-    VR_ConfigSaveWait(1); // (a save under way, and a review file still to write, finished first)
+    wait(); // finish any earlier batch before reusing its file list
     saving.gathering  = true;
     saving.gatheredOk = Host_WriteConfiguration() != 0; // (its files queued: write)
     saving.gathering  = false;
@@ -217,13 +217,4 @@ extern "C" int VR_ConfigFileWrite(cfgtext_t* text, const char* name, const char*
     f.count  = mainconfig ? 1 : 0;
     f.report = reportConfig;
     return write(ZA_MOVE(f)) ? 1 : 0;
-}
-
-extern "C" void VR_ConfigSaveWait(int review)
-{
-    if (review)
-    {
-        qvr::proposedefaults::finish(); // (a review file still to write: vr_propose_defaults)
-    }
-    qvr::configsave::wait();
 }

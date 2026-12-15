@@ -1881,7 +1881,6 @@ Quake/vr/vr_crtheap_info.c|qvrTidyLast 1
 Quake/vr/vr_crtheap_info.c|qvrTidyMs 1
 Quake/vr/vr_crtheap_info.c|qvrTidyUs 1
 Quake/vr/vr_cvars.cpp|configMenuWasOpen 1
-Quake/vr/vr_cvars.cpp|configTrack 1
 Quake/vr/vr_cvars.cpp|engineDefaults 1
 Quake/vr/vr_cvars.cpp|kindRowsBuilt 1
 Quake/vr/vr_cvars.cpp|kindRowsWith 1
@@ -5489,8 +5488,6 @@ reviewed:Quake/vr/vr_climbrope_view.cpp|scratch 1
 reviewed:Quake/vr/vr_climbrope_view.cpp|sinkParts 1
 reviewed:Quake/vr/vr_climbrope_view.cpp|sinkVerts 1
 reviewed:Quake/vr/vr_closeup_diag.cpp|coverage 1
-reviewed:Quake/vr/vr_configsave.cpp|configText 1
-reviewed:Quake/vr/vr_configsave.cpp|saving 1
 reviewed:Quake/vr/vr_continue.cpp|missingNames 1
 reviewed:Quake/vr/vr_continue.cpp|missingNew 1
 reviewed:Quake/vr/vr_coopmarkers.cpp|drawn 1

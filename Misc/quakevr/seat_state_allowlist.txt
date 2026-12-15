@@ -131,3 +131,6 @@ Quake/vr/vr_campaign_load.cpp|hubSelection SharedWorld The server rate-limits re
 Quake/vr/vr_preset_tables.cpp|presets Process Graphics, gameplay and gore choices follow process cvars and the mounted settings directory across all seats and worlds.
 Quake/vr/vr_program_cache.cpp|progCache Device GL program binaries and their outstanding write belong to one rendering device for all local views.
 Quake/vr/vr_crash.cpp|graphicsReport Process A crash handler on any thread can read the renderer diagnostics table after graphics startup.
+Quake/vr/vr_configsave.cpp|configText Process A single host config is serialized on the main thread for all seats before the writer takes its text.
+Quake/vr/vr_configsave.cpp|saving Process The asynchronous batch serializes the host config and tunables writes across game directory changes.
+Quake/vr/vr_cvars.cpp|configTrack Process One shared config file tracks edits to the mounted game directory across maps and connections.
