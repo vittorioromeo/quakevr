@@ -11980,3 +11980,7 @@ Server code owns the player clock, physics time, meter fields and earned credit.
 ### Separate drawn poses, local test views and server placement (2026-12-15)
 
 Resolve live edicts on the server and validate entity numbers against the client before looking up bones or mesh data. Moss placement receives the server map seed through ServerCtx. Isolate the spawn catalogue and server spawn entry, pass the initiating seat to the teleport test, and use that player's health in the gore test. The carry and ragdoll diagnostics now read or adjust a specific test view. Windows dev, release with and without tests, native Android and boundary checks passed. Mock checks passed for teleport (32), gore (8), moss (40), rope ghosts (46), limb grabs (10) and crate grips (10).
+
+### Store measured hands per connection (2026-12-15)
+
+The local palm and rig share the seat's grip state. Server grip and fit code use one resettable connection record for palm frames, rigs, fist samples and grab count. Separate the shared default pose and pass drawn hand samples to the server overlap diagnostic. Windows dev, release with and without tests, native Android and boundary checks passed. Seat matrix, crate grips and loopback preferences, prop grip, grabs, held objects, reconnect and listen seats passed. The old twohand_regrip_test measured identical results on batch23 and this build (1 pass, 6 failures).

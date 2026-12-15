@@ -1,5 +1,7 @@
 // vr_grip.cpp -- see vr_grip.hpp.
 
+#include "vr_grip_measure.hpp"
+#include "vr_connection.hpp"
 #include "vr_grip.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -16,8 +18,6 @@
 #include "console.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_seat.hpp"
-#include "vr_clientprefs.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_reload.hpp"
@@ -48,41 +48,14 @@ namespace qvr::grip
 namespace
 {
 
-// A seat's hands' frames as its client measured them (phase 4b)
-struct GripSeat
+struct MeasuredHands
 {
-    HandFrame frames[2];
+    HandFrame             frames[2]{};
+    gripfit::PlayerRig    rigs[2]{};
+    za::Vector<glm::vec4> fists[2];
+    int                   grabs{};
 };
-
-// splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Grip)
-[[nodiscard]] GripSeat& gs()
-{
-    return seat::part<GripSeat>(seat::current(), seat::Part::Grip);
-}
-
-// seat-shared: the server's, each player slot's
-HandFrame playerFrames[MAX_SCOREBOARD][2]; // server: each client slot's, as his client measured them (setPlayerFrame)
-
-// The default hand's frame (the right hand; the left mirrored), for a hand not measured: the jointed hand at the
-// shipped settings (vr_world_scale 1.25, vr_gunmodelscale 0.7, the shipped hand calibration), measured with
-// vr_grip_frame (2026-09-29; the same at any hand pose: it is in the hand's frame).
-HandFrame defaultFrame(bool left)
-{
-    HandFrame f;
-    f.palm          = {-3.54f, -0.05f, -2.08f};
-    f.palmNormal    = {0.f, 1.f, 0.f};
-    f.channelPoint  = {-1.17f, 0.03f, -1.98f};
-    f.channelDir    = glm::normalize(glm::vec3{0.06f, 0.1f, 0.99f});
-    f.channelRadius = 0.28f;
-    if (left)
-    {
-        f.palm.y         = -f.palm.y;
-        f.palmNormal.y   = -f.palmNormal.y;
-        f.channelPoint.y = -f.channelPoint.y;
-        f.channelDir.y   = -f.channelDir.y;
-    }
-    return f;
-}
+seat::PerConnection<MeasuredHands, seat::Replication::Replicated> playerHands{"grip measurements"};
 
 // The settings of a slot that place it.
 struct Settings
@@ -284,53 +257,22 @@ Place handlePlace(const Prop& prop, const Settings& s, const HandFrame& frame, c
 
 } // namespace
 
-void setHandFrame(int hand, const HandFrame& f)
-{
-    if (hand == 0 || hand == 1)
-    {
-        gs().frames[hand] = f;
-        if (const int own = clientprefs::ownSlot(); own >= 0)
-        {
-            setPlayerFrame(own, hand, f); // (hosting: into its own player's slot, as a remote player's message does)
-        }
-    }
-}
-
-HandFrame ownFrame(int hand)
-{
-    return hand == 0 || hand == 1 ? gs().frames[hand] : HandFrame{};
-}
-
-HandFrame handFrame(int hand, bool left, bool local)
-{
-    if (local && (hand == 0 || hand == 1) && gs().frames[hand].measured)
-    {
-        return gs().frames[hand];
-    }
-    return defaultFrame(left);
-}
-
 HandFrame handFrameOf(const edict_t* player, int hand, bool left)
 {
-    if (!player || (hand != 0 && hand != 1) || !sv.qcvm.edicts)
+    const int slot = progs::clientSlot(player);
+    if (slot >= 0 && (hand == 0 || hand == 1))
     {
-        return defaultFrame(left);
-    }
-    // (every player's from his slot, this game's own too: clientprefs::ownSlot)
-    const int slot = static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size) - 1;
-    if (slot >= 0 && slot < svs.maxclients && slot < MAX_SCOREBOARD && playerFrames[slot][hand].measured)
-    {
-        return playerFrames[slot][hand];
+        const auto& frame = playerHands.get(slot).frames[hand];
+        if (frame.measured)
+            return frame;
     }
     return defaultFrame(left);
 }
 
-void setPlayerFrame(int slot, int hand, const HandFrame& f)
+void setPlayerFrame(int slot, int hand, const HandFrame& frame)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1))
-    {
-        playerFrames[slot][hand] = f;
-    }
+        playerHands.get(slot).frames[hand] = frame;
 }
 
 Place palmPlace(const Prop& prop, const glm::vec3& centre, const HandFrame& frame, const Place& taken)
@@ -1015,3 +957,45 @@ bool serverTakeFrame(int num, HandFrame& out)
 }
 
 } // namespace qvr::grip
+
+namespace qvr::gripfit
+{
+void setPlayerRig(int slot, int hand, const PlayerRig& rig)
+{
+    if (slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1))
+    {
+        grip::playerHands.get(slot).rigs[hand] = rig;
+    }
+}
+
+PlayerRig playerRig(int slot, int hand)
+{
+    return slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1)
+               ? grip::playerHands.get(slot).rigs[hand]
+               : PlayerRig{};
+}
+
+} // namespace qvr::gripfit
+
+namespace qvr::held
+{
+const za::Vector<glm::vec4>  empty;
+const za::Vector<glm::vec4>& fistOf(const edict_t* player, int hand)
+{
+    const int slot = progs::clientSlot(player);
+    return slot >= 0 && (hand == 0 || hand == 1) ? grip::playerHands.get(slot).fists[hand] : empty;
+}
+void setPlayerFist(int slot, int hand, const za::Vector<glm::vec4>& spheres)
+{
+    if (slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1))
+        grip::playerHands.get(slot).fists[hand] = spheres;
+}
+int playerFistGrabs(int slot)
+{
+    return slot >= 0 && slot < MAX_SCOREBOARD ? grip::playerHands.get(slot).grabs : 0;
+}
+void countFistGrab(int slot)
+{
+    ++grip::playerHands.get(slot).grabs;
+}
+} // namespace qvr::held

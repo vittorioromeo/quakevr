@@ -67,6 +67,7 @@ struct HandFrame
 
 // Client side, every frame: `hand`'s (0 off, 1 main) frame, measured (or not: `f.measured` false). Hosting, it goes
 // into its own player's slot too (setPlayerFrame, clientprefs::ownSlot). ownFrame: the last one set.
+[[nodiscard]] HandFrame defaultFrame(bool left);
 void                    setHandFrame(int hand, const HandFrame& f);
 [[nodiscard]] HandFrame ownFrame(int hand);
 // The local player's measured frame of `hand`, or the default hand's (mirrored for the off hand when `left`).

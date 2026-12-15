@@ -2662,9 +2662,8 @@ Quake/vr/vr_grasssound.cpp|@cl 24
 Quake/vr/vr_grasssound.cpp|@cl_entities 5
 Quake/vr/vr_grasssound.cpp|@loop:for(intnum=1;num<cl.num_entities;++num) 1
 Quake/vr/vr_grasssound.cpp|@r_refdef 4
-Quake/vr/vr_grip.cpp|@seat::current 1
-Quake/vr/vr_grip.cpp|@sv 5
-Quake/vr/vr_gripfit.cpp|@seat::current 1
+Quake/vr/vr_grip.cpp|@sv 2
+Quake/vr/vr_grip_client.cpp|@seat::current 1
 Quake/vr/vr_gripfit.cpp|@sv 9
 Quake/vr/vr_gunfx.cpp|@cl 29
 Quake/vr/vr_gunfx.cpp|@cl_entities 1
@@ -2721,7 +2720,7 @@ Quake/vr/vr_held.cpp|@cl_entities 27
 Quake/vr/vr_held.cpp|@localPlayer 1
 Quake/vr/vr_held.cpp|@r_refdef 4
 Quake/vr/vr_held.cpp|@seat::current 1
-Quake/vr/vr_held.cpp|@sv 30
+Quake/vr/vr_held.cpp|@sv 28
 Quake/vr/vr_heldpose.cpp|@cl 3
 Quake/vr/vr_heldpose.cpp|@cl_entities 5
 Quake/vr/vr_heldpose.cpp|@cl_numvisedicts 1
@@ -5819,11 +5818,9 @@ reviewed:Quake/vr/vr_grasssound.cpp|sounds 1
 reviewed:Quake/vr/vr_grasssound.cpp|st 1
 reviewed:Quake/vr/vr_grasssound.cpp|test 1
 reviewed:Quake/vr/vr_grip.cpp|heldProps 1
-reviewed:Quake/vr/vr_grip.cpp|playerFrames 1
 reviewed:Quake/vr/vr_gripfit.cpp|gripfitScratch 1
 reviewed:Quake/vr/vr_gripfit.cpp|inputs 1
 reviewed:Quake/vr/vr_gripfit.cpp|lastResult 1
-reviewed:Quake/vr/vr_gripfit.cpp|playerRigs 1
 reviewed:Quake/vr/vr_gripfit.cpp|rigPoints 1
 reviewed:Quake/vr/vr_gunfx.cpp|gunfxViewReset 1
 reviewed:Quake/vr/vr_gunfx.cpp|otherHeats 1
@@ -5840,8 +5837,6 @@ reviewed:Quake/vr/vr_held.cpp|drawnMeshes 1
 reviewed:Quake/vr/vr_held.cpp|heldClientStateReset 1
 reviewed:Quake/vr/vr_held.cpp|heldScratch 1
 reviewed:Quake/vr/vr_held.cpp|modelBoxes 1
-reviewed:Quake/vr/vr_held.cpp|playerFistGrabCount 1
-reviewed:Quake/vr/vr_held.cpp|playerFists 1
 reviewed:Quake/vr/vr_hitmodel.cpp|playerZonesShown 1
 reviewed:Quake/vr/vr_hitmodel.cpp|pointsCheck 1
 reviewed:Quake/vr/vr_hitmodel.cpp|shapes 1

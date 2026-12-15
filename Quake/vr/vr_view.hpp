@@ -8,6 +8,7 @@
     #error "Client-only header included by server code"
 #endif
 
+#include "vr_hand_part.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -695,17 +696,6 @@ bool weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, gl
 // may come more than once). The screen tap's striking volume. False if it holds none (or it has no shape).
 [[nodiscard]] bool heldPropSurface(int hand, za::Vector<glm::vec3>& out);
 
-// The parts of a drawn hand (drawnHandSurface): what struck the gadget's screen, in the tap's messages.
-enum class HandPart : unsigned char
-{
-    Hand, // the old models' hand (three spheres along it)
-    Palm,
-    Back, // the back of the hand
-    Knuckles,
-    Fingers,
-    Fingertips,
-    Thumb
-};
 [[nodiscard]] const char* handPartName(HandPart part);
 
 // World centres and radii of the posed palm and fingers after selfCollideDrawn. Valid only for

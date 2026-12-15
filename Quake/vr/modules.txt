@@ -378,3 +378,6 @@ client local vr/vr_amb_moss vr/vr_drawnpose vr/vr_playergore
 server authoritative vr/vr_box3d_diag_ragdoll vr/vr_carry2h vr/vr_teleport_snaptest
 server authoritative vr/vr_toolgun_ropeghost_test
 server authoritative vr/vr_drawnpose_server
+server authoritative vr/vr_grip vr/vr_gripfit
+client local vr/vr_grip_client
+shared stateless vr/vr_grip_default

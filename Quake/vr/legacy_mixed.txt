@@ -62,8 +62,6 @@ vr/vr_geomod_test
 vr/vr_geomod_water
 vr/vr_goresound
 vr/vr_grassslide_test
-vr/vr_grip
-vr/vr_gripfit
 vr/vr_held
 vr/vr_hitmodel
 vr/vr_hitmodel_diag

@@ -1,5 +1,6 @@
 // vr_gripfit.cpp -- the grip fit: the prop moved out of the drawn hand once per grab (vr_gripfit.hpp).
 
+#include "vr_grip_measure.hpp"
 #include "vr_gripfit.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -16,9 +17,7 @@
 #include "console.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_seat.hpp"
 #include "vr_box3d.hpp"
-#include "vr_clientprefs.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
@@ -26,7 +25,6 @@
 #include "vr_handrig.hpp"
 #include "vr_held.hpp"
 #include "vr_units.hpp"
-#include "vr_view.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -79,21 +77,6 @@ struct HandRig
     handrig::Pose pose;
 };
 
-// A seat's hands' rig frames, kept every frame (phase 4b)
-struct GripFitSeat
-{
-    HandRig handRigs[2];
-};
-
-// splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::GripFit)
-[[nodiscard]] GripFitSeat& gf()
-{
-    return seat::part<GripFitSeat>(seat::current(), seat::Part::GripFit);
-}
-
-// seat-shared: the server's, each player slot's
-PlayerRig playerRigs[MAX_SCOREBOARD][2]; // server: each other player's, as his client sent them (B3f)
-
 // What a fit works on (filled at each grab; kept for vr_grip_fit_last's bench): the hand's points in the prop's frame,
 // w how deep each may press in (handfit's probes: group 0 the palm's, group 1 + f finger f's at each curl, from
 // groups[1 + f].first + s * groups[1 + f].count) and the shape's faces.
@@ -126,11 +109,9 @@ Result lastResult;
 // first); and the fit's drawn vertices when it reads them itself.
 struct Scratch
 {
-    za::Vector<glm::vec4>      hand;
-    za::Vector<view::HandPart> parts;
-    za::Vector<glm::vec3>      prop;
-    za::Vector<glm::vec3>      fitProp;
-    Inputs                     shape;
+    za::Vector<glm::vec3> prop;
+    za::Vector<glm::vec3> fitProp;
+    Inputs                shape;
 };
 // seat-shared: scratch, used within one call
 Scratch gripfitScratch;
@@ -488,56 +469,6 @@ bool makeShape(int num, const glm::vec3& lo, const glm::vec3& hi, const za::Vect
 
 } // namespace
 
-void setHandRig(int hand, const glm::mat4* rigToHand, const handrig::Pose& pose)
-{
-    if (hand != 0 && hand != 1)
-    {
-        return;
-    }
-    HandRig& h = gf().handRigs[hand];
-    h.valid    = rigToHand != nullptr;
-    if (h.valid)
-    {
-        h.rigToHand = *rigToHand;
-        (void)rigPointsNow(); // (made with the rig, not at a grab)
-        h.pose = pose;
-    }
-    if (const int own = clientprefs::ownSlot(); own >= 0)
-    {
-        setPlayerRig(own, hand, ownRig(hand)); // (hosting: into its own player's slot, as a remote player's message does)
-    }
-}
-
-static_assert(rigFingers == handrig::FingerCount);
-
-PlayerRig ownRig(int hand)
-{
-    PlayerRig out;
-    if ((hand == 0 || hand == 1) && gf().handRigs[hand].valid)
-    {
-        out.valid     = true;
-        out.rigToHand = gf().handRigs[hand].rigToHand;
-        for (int f = 0; f < rigFingers; f++)
-        {
-            out.shift[f] = gf().handRigs[hand].pose.shift[f];
-        }
-    }
-    return out;
-}
-
-void setPlayerRig(int slot, int hand, const PlayerRig& rig)
-{
-    if (slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1))
-    {
-        playerRigs[slot][hand] = rig;
-    }
-}
-
-PlayerRig playerRig(int slot, int hand)
-{
-    return slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1) ? playerRigs[slot][hand] : PlayerRig{};
-}
-
 int rigPointCount()
 {
     return static_cast<int>(rigPointsNow().body.size());
@@ -566,26 +497,19 @@ bool fit(int                          num,
     }
     // The player's rig as his client measured it, from his slot: a remote player's sent (B3f), this game's own put
     // there directly (setHandRig, B9). (Only the fingers' shifts of its pose matter here: the curls are the fit's.)
-    HandRig        other;
-    const HandRig* rig = nullptr;
-    if (player >= 1 && player <= svs.maxclients && player <= MAX_SCOREBOARD && playerRigs[player - 1][hand].valid)
-    {
-        const PlayerRig& p = playerRigs[player - 1][hand];
-        other.valid        = true;
-        other.rigToHand    = p.rigToHand;
-        for (int f = 0; f < rigFingers; f++)
-        {
-            other.pose.shift[f] = p.shift[f];
-        }
-        rig = &other;
-    }
-    if (!rig)
-    {
+    if (player < 1 || player > svs.maxclients)
         return false;
-    }
+    const PlayerRig p = playerRig(player - 1, hand);
+    if (!p.valid)
+        return false;
+    HandRig other;
+    other.valid     = true;
+    other.rigToHand = p.rigToHand;
+    for (int f = 0; f < rigFingers; ++f)
+        other.pose.shift[f] = p.shift[f];
     const za::I64    t0 = za::Clock::nowNanoseconds();
     const RigPoints& r  = rigPointsNow();
-    const HandRig&   h  = *rig;
+    const HandRig&   h  = other;
     if (r.body.empty() || r.length <= 0.f)
     {
         return false;
@@ -775,10 +699,9 @@ void last_f()
                runs);
 }
 
-bool drawnOverlap(int hand, DrawnOverlap& out)
+bool measureOverlap(int num, const za::Vector<glm::vec4>& points, const za::Vector<view::HandPart>& parts, DrawnOverlap& out)
 {
-    out           = DrawnOverlap{};
-    const int num = held::heldEntity(hand);
+    out = DrawnOverlap{};
     if (!sv.active || num <= 0 || num >= sv.qcvm.num_edicts)
     {
         return false;
@@ -789,8 +712,7 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
     bool            hull  = false;
     float           grown = 0.f;
     const bool      drawn = held::drawnVertices(e, d.prop);
-    if (!makeShape(num, lo, hi, drawn ? &d.prop : nullptr, d.shape, hull, grown) || !hull ||
-        !view::drawnHandSurface(hand, d.hand, &d.parts))
+    if (!makeShape(num, lo, hi, drawn ? &d.prop : nullptr, d.shape, hull, grown) || !hull)
     {
         return false;
     }
@@ -800,10 +722,10 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
     const glm::vec3       origin{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
     const float           cm = 0.01f * units::metresToUnits();
     out.num                  = num;
-    for (za::SizeT i = 0; i < d.hand.size(); i++)
+    for (za::SizeT i = 0; i < points.size(); i++)
     {
-        const float          depth = handfit::sunk(d.shape.shape(), toProp * (glm::vec3{d.hand[i]} - origin), 0.f) / cm;
-        const view::HandPart part  = i < d.parts.size() ? d.parts[i] : view::HandPart::Hand;
+        const float          depth = handfit::sunk(d.shape.shape(), toProp * (glm::vec3{points[i]} - origin), 0.f) / cm;
+        const view::HandPart part  = i < parts.size() ? parts[i] : view::HandPart::Hand;
         const bool           finger = part == view::HandPart::Fingers || part == view::HandPart::Fingertips ||
                                       part == view::HandPart::Thumb;
         DrawnOverlap::Part&  p      = finger ? out.fingers : out.body;
@@ -819,11 +741,11 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
         lastResult.num == num) // (a frame check: the drawn hand's middle against the fit's)
     {
         glm::vec3 drawnMid{0.f}, fitMid{0.f};
-        for (const glm::vec4& w : d.hand)
+        for (const glm::vec4& w : points)
         {
             drawnMid += toProp * (glm::vec3{w} - origin);
         }
-        drawnMid /= static_cast<float>(za::max(static_cast<int>(d.hand.size()), 1));
+        drawnMid /= static_cast<float>(za::max(static_cast<int>(points.size()), 1));
         for (int i = 0; i < inputs.body().count; i++)
         {
             fitMid += glm::vec3{inputs.points[i]} + lastResult.move;
@@ -838,27 +760,6 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
                    fitMid.z);
     }
     return true;
-}
-
-void drawn_f()
-{
-    for (int hand = 1; hand >= 0; hand--)
-    {
-        DrawnOverlap o;
-        if (!drawnOverlap(hand, o))
-        {
-            continue;
-        }
-        const auto line = [](const char* what, const DrawnOverlap::Part& p)
-        {
-            Con_Printf("  %s: %d of %d points in, deepest %.2f cm, total %.1f cm\n", what, p.inside, p.points, p.deepest, p.sum);
-        };
-        Con_Printf("vr_grip_fit_drawn: %s hand, entity %d, the drawn hand in its shape (hulls out to the model):\n",
-                   hand ? "main" : "off",
-                   o.num);
-        line("hand (palm, back, knuckles)", o.body);
-        line("fingers and thumb", o.fingers);
-    }
 }
 
 } // namespace qvr::gripfit

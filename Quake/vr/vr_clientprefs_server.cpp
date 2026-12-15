@@ -394,12 +394,6 @@ void serverReset(int slot)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        held::setPlayerFist(slot, 0, {});
-        held::setPlayerFist(slot, 1, {});
-        grip::setPlayerFrame(slot, 0, {});
-        grip::setPlayerFrame(slot, 1, {});
-        gripfit::setPlayerRig(slot, 0, {});
-        gripfit::setPlayerRig(slot, 1, {});
         if (slot == ownSlot())
         {
             heldpose::sendLocalOnJoin(slot);

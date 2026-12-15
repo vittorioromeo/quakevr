@@ -1,5 +1,6 @@
 // vr_held.cpp -- see vr_held.hpp.
 
+#include "vr_grip_measure.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 #include "q_types.h"
@@ -1350,11 +1351,7 @@ struct HeldSeat
 }
 
 const za::Vector<glm::vec4> noFist; // (fist: a hand that is neither)
-// The server's: each client slot's fists as his client sent them (setPlayerFist), and the grabs they judged.
-// seat-shared: the server's, each player slot's
-za::Vector<glm::vec4> playerFists[MAX_SCOREBOARD][2];
-// seat-shared: the server's, each player slot's
-int playerFistGrabCount[MAX_SCOREBOARD]{};
+
 
 // A sphere round all of `spheres`: its middle, and its radius.
 float bounds(const za::Vector<glm::vec4>& spheres, glm::vec3& centre)
@@ -1746,34 +1743,6 @@ const za::Vector<glm::vec4>& fist(int hand)
     return hand == 0 || hand == 1 ? hs().fists[hand] : noFist;
 }
 
-const za::Vector<glm::vec4>& fistOf(const edict_t* player, int hand)
-{
-    if ((hand != 0 && hand != 1) || !player)
-    {
-        return noFist;
-    }
-    // (every player's from his slot, this game's own too: clientprefs::ownSlot)
-    const int slot = static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size) - 1;
-    return slot >= 0 && slot < svs.maxclients && slot < MAX_SCOREBOARD ? playerFists[slot][hand] : noFist;
-}
-
-void setPlayerFist(int slot, int hand, const za::Vector<glm::vec4>& spheres)
-{
-    if (slot >= 0 && slot < MAX_SCOREBOARD && (hand == 0 || hand == 1))
-    {
-        playerFists[slot][hand] = spheres;
-        if (spheres.empty() && hand == 0)
-        {
-            playerFistGrabCount[slot] = 0; // (a new player in the slot)
-        }
-    }
-}
-
-int playerFistGrabs(int slot)
-{
-    return slot >= 0 && slot < MAX_SCOREBOARD ? playerFistGrabCount[slot] : 0;
-}
-
 void fistInWorld(const edict_t* player, int hand, const glm::vec3& pos, const glm::vec3& angles, za::Vector<glm::vec4>& out)
 {
     out.clear();
@@ -2040,7 +2009,7 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
         const int slot = static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size) - 1;
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
-            playerFistGrabCount[slot]++; // (a remote player's fist on a thing, his own fist's: vr_mp_prefs)
+            countFistGrab(slot); // (a remote player's fist on a thing, his own fist's: vr_mp_prefs)
         }
     }
     if (debug)

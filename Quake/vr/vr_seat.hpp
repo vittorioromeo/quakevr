@@ -153,8 +153,7 @@ enum class Part
     ViewHands,  // vr_view_hands.cpp: the drawn hands on an embedded blade, a skewered gib, a long gun's hotspot
     ViewWeapon, // vr_view_weapon.cpp: the drawn weapons' reverse grips
     Throw,      // vr_throw.cpp: the hands' motion histories, the physgun's point, the grips' clicks
-    Grip,       // vr_grip.cpp: the hands' frames as the client measured them
-    GripFit,    // vr_gripfit.cpp: the hands' rig frames
+    Grip,       // vr_grip_client.cpp: the hands' frames and rigs as the client measured them
     HandSource, // vr_handsource.cpp: each hand's source this frame (tracked, flat, ...)
 
     Toolgun,        // vr_toolgun.cpp: the toolgun's state
