@@ -150,6 +150,12 @@ void splitLayOutOnce(const bool compact)
     const float boxH = static_cast<float>(rowStep - 3);
     for (int r = RowMode; r <= RowLayout; r++)
     {
+        if (VR_IsActive() && r == RowLayout)
+        {
+            splitLay.row[r]     = {};
+            splitLay.choices[r] = 0;
+            continue;
+        }
         const float h       = r == RowLayout ? static_cast<float>(picH + 9) : boxH;
         splitLay.row[r]     = SplitBox{16.f, y, splitValueX1 + 4.f, y + h};
         splitLay.choices[r] = 0;
@@ -332,7 +338,11 @@ void startNow()
     {
         Cbuf_AddText("disconnect\n");
     }
-    Cbuf_AddText(va("maxplayers %d\n", maxSeats));
+    if (VR_IsActive())
+    {
+        Cbuf_AddText("vr_coop_flatseat 1\n");
+    }
+    Cbuf_AddText(va("maxplayers %d\n", VR_IsActive() ? 2 : maxSeats));
     Cbuf_AddText(va("deathmatch %d\ncoop %d\n", screen.dm ? 1 : 0, screen.dm ? 0 : 1));
     Cbuf_AddText(va("skill %d\n", screen.skill));
     Cbuf_AddText("campaign 0\n");
@@ -349,7 +359,7 @@ void splitjoinStart()
 {
     if (qvr::svstatus::local().active)
     {
-        M_Confirm("End this game and start a new one\nwith these seats?", "Start", "Cancel", 0.f, M_Splitscreen_StartNow);
+        M_Confirm("End this game and start a new one\nwith these seats?", 0.f, M_Splitscreen_StartNow);
         return;
     }
     startNow();
@@ -439,7 +449,10 @@ void activate()
 
 void move(const int dir)
 {
-    screen.cursor = (screen.cursor + dir + rows()) % rows();
+    do
+    {
+        screen.cursor = (screen.cursor + dir + rows()) % rows();
+    } while (VR_IsActive() && screen.cursor == RowLayout);
     sound("misc/menu1.wav");
 }
 
@@ -492,7 +505,7 @@ void padPress(const int k, const int key)
             change(1);
             return;
         case PadY:
-            screen.showButtons = !screen.showButtons;
+            screen.showButtons = !VR_IsActive() && !screen.showButtons;
             return;
         default:
             return;
@@ -663,7 +676,7 @@ void splitHitAt(const float x, const float y, int& row, int& choice)
     }
     for (int r = 0; r < rows(); r++)
     {
-        if (splitLay.row[r].has(x, y))
+        if ((!VR_IsActive() || r != RowLayout) && splitLay.row[r].has(x, y))
         {
             row = r;
             for (int i = 0; i < splitLay.choices[r]; i++)
@@ -731,7 +744,7 @@ extern "C" qboolean M_Splitscreen_OwnsPads()
     {
         screen.picking = false; // (the list left some other way: the menu closed)
     }
-    return M_Splitscreen_Open() || screen.picking;
+    return !VR_IsActive() && (M_Splitscreen_Open() || screen.picking);
 }
 
 extern "C" void M_Menu_Splitscreen_f()
@@ -741,7 +754,11 @@ extern "C" void M_Menu_Splitscreen_f()
     m_state      = m_splitscreen;
     m_entersound = true;
     screen.skill = CLAMP(0, static_cast<int>(Cvar_VariableValue("skill") + 0.5f), 3);
-    if (screen.cursor >= rows())
+    if (VR_IsActive())
+    {
+        screen.showButtons = false;
+    }
+    if (screen.cursor >= rows() || (VR_IsActive() && screen.cursor == RowLayout))
     {
         screen.cursor = RowMode;
     }
@@ -928,7 +945,7 @@ extern "C" void M_Splitscreen_Key(const int key)
             return;
         case K_TAB:
         case K_YBUTTON:
-            screen.showButtons = !screen.showButtons;
+            screen.showButtons = !VR_IsActive() && !screen.showButtons;
             return;
         default:
             return;
@@ -955,17 +972,27 @@ extern "C" void M_Splitscreen_Draw()
     splitLayOut();
     // Players: seat 1 the keyboard and mouse, the others the controllers that joined (or how to join); their tiles
     VR_MenuDrawSectionHeader(160, splitLay.playersY + splitLay.hdr - 8, "Players");
-    for (int s = 0; s < maxSeats; s++)
+    if (VR_IsActive())
     {
-        splitDrawCard(s);
+        const int y = splitLay.playersY + splitLay.hdr + 5;
+        M_PrintWhite(24, y, "Player 1   VR headset");
+        M_PrintWhite(24, y + 12, "Player 2   Desktop window");
+        M_Print(24, y + 26, "Use the keyboard and mouse or a pad");
+        M_Print(24, y + 36, "on the desktop to play together.");
     }
-    const int n = inPlay();
-    splitDrawTiles(splitLay.picture, static_cast<int>(Cvar_VariableValue("scr_splitlayout")), n, true);
-    splitPrintCentred((splitLay.picture.x0 + splitLay.picture.x1) * 0.5f,
-                      static_cast<float>(splitLay.pictureLabelY),
-                      va("%d seat%s", n, n == 1 ? "" : "s"),
-                      false);
-
+    else
+    {
+        for (int s = 0; s < maxSeats; s++)
+        {
+            splitDrawCard(s);
+        }
+        const int n = inPlay();
+        splitDrawTiles(splitLay.picture, static_cast<int>(Cvar_VariableValue("scr_splitlayout")), n, true);
+        splitPrintCentred((splitLay.picture.x0 + splitLay.picture.x1) * 0.5f,
+                          static_cast<float>(splitLay.pictureLabelY),
+                          va("%d seat%s", n, n == 1 ? "" : "s"),
+                          false);
+    }
     if (screen.showButtons) // split11: a controller seat's layout in the game (split21 labels: seat::padRows, what each
     {                       // button does for a seat joining now; its seat menu's Controls page shows the seat's own)
         VR_MenuDrawSectionHeader(160, splitLay.gameY + splitLay.hdr - 8, "A Controller in the Game");
@@ -991,9 +1018,12 @@ extern "C" void M_Splitscreen_Draw()
         const SplitBox& skill = splitLay.row[RowSkill];
         splitDrawLabel(RowSkill, "Skill", skill.y0, skill.y1 - skill.y0);
         splitDrawChoices(RowSkill, skillNames, CLAMP(0, screen.skill, 3));
-        const SplitBox& pics = splitLay.choice[RowLayout][0];
-        splitDrawLabel(RowLayout, "Layout", pics.y0, pics.y1 - pics.y0);
-        splitDrawLayouts();
+        if (!VR_IsActive())
+        {
+            const SplitBox& pics = splitLay.choice[RowLayout][0];
+            splitDrawLabel(RowLayout, "Layout", pics.y0, pics.y1 - pics.y0);
+            splitDrawLayouts();
+        }
         splitDrawButton(RowStart, qvr::svstatus::local().active ? "Start a New Game" : "Start Game");
         if (localMpGame())
         {
@@ -1001,6 +1031,10 @@ extern "C" void M_Splitscreen_Draw()
         }
     }
 
+    if (VR_IsActive())
+    {
+        return;
+    }
     constexpr const char* hints[3] = {
         "Pads: A joins, B leaves, Start plays",
         "Map: Enter, A or click: every map",

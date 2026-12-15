@@ -244,6 +244,9 @@ extern "C"
         float* w,
         float* h); // Draw_GetCanvasTransform CANVAS_CONSOLE, VID_RecalcConsoleSize, Con_HeightFraction: nonzero in the
                    // headset, the menus' central zone (320 x vr_menu_height, rows spaced out) in canvas units
+    int   VR_MenuPreview(void);
+    float VR_MenuPreviewShift(float scale);
+    int   VR_MenuSideFocus(void);
     int VR_MenuCanvas(float* scalex,
                       float* scaley); // Draw_GetCanvasTransform, CANVAS_MENU: nonzero to use these scales (the VR menu
                                       // style: y scaled more to space the rows out, characters and pictures keeping their size)

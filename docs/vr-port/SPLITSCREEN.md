@@ -2113,6 +2113,8 @@ each seat draws the other player's and the bot's zones, not its own; screenshot 
 
 ## 44. Mixed VR + flat seats (mixedseats, from 2026-11-30): seat 1 in the headset, a flat player on the desktop window
 
+In the PC headset, open **Multiplayer > VR and flatscreen**, choose the mode, map and difficulty, then select **Start Game**. This starts a two-player local game with the desktop player enabled. The desktop uses the keyboard and mouse or a controller. The headset keeps the VR controllers. In flatscreen mode the same menu position opens **Splitscreen**.
+
 His words (2026-11-30): "Would it be possible to play the game in local multiplayer both on PCVR and PC flatscreen by
 leveraging the splitscreen/multiplayer work we have done?" Of (1) two processes or (2) one process with a VR seat and a
 flat seat: "Let's go straight with option 2 tonight." This is section 6's phase 14 item ("a VR host with flat seats",

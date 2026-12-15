@@ -17,6 +17,7 @@ namespace qvr::updatepanel
 
 // The panel over the main menu (vr_menuui.cpp's VR_MenuDrawOverlay, after the corner's buttons).
 void draw();
+void reopen();
 
 // Whether a spot of the menu (menu x, y) is on the panel (the menu's rows left alone), or on one of its buttons.
 [[nodiscard]] bool at(float x, float y);
