@@ -12002,3 +12002,7 @@ The scenario runner receives signon state, the view owns hints and panel selecti
 ### Separate rig sequence playback and the arena catalogue (2026-12-15)
 
 Server sequences and VM bindings now expire with the server world. The client clears its studio subject and playback on world change. Debug commands resolve the issuing seat by its loopback connection and exclude player slots when finding a nearby monster. The wave editor gets the catalogue and playback status from the host. Windows dev, release checks, native Android and boundary checks passed. Wave editor 28/28, taunt 4/4. The playback report showed the sequence fading out, then zero sequences on either side after changing maps.
+
+### Separate arena offers and replicated highlights (2026-12-15)
+
+The host reads and accepts offers, while the panel handles placement and input. Keep the published highlight list in the server world. A join snapshot reads that list without advancing the broadcast state for existing clients. Build the next list during the update, preserving unsent changes for retry and removing a full entity walk. Windows dev, release checks, native Android and boundary checks passed. Arena 16 passed 9/9 with both the index and full scan. Perks 2 passed 22/22 and the card panel passed 13/13 with its own queued mock input.

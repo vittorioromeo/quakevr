@@ -12,6 +12,7 @@
 // _CardBit, _Name, _What, _Model, _Colour, _CardTitle, _PoolSize; VR_ARK_CardsSeen is said every frame the panel can
 // be shown (a game with no headset shows nothing: the QC withdraws such an offer); VR_ARK_CardPick(i) is the choice.
 
+#include "vr_arenacards_hosted.hpp"
 #include "vr_arenacards.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -27,7 +28,6 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "keys.h"
@@ -37,7 +37,6 @@
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
 #include "vr_menuui.hpp"
-#include "vr_progs.hpp"
 #include "vr_renderdoc.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_toolgun_icons.hpp"
@@ -61,15 +60,15 @@ using namespace qvr;
 namespace
 {
 
-constexpr float  panelWidth     = 320.f; // its virtual pixels
-constexpr float  panelHeight    = 200.f;
-constexpr int    texelsPerPixel = 4;
-constexpr int    maxCards       = 8;    // the QC's pool (ARK_POOL_N)
-constexpr double armSeconds     = 0.5;  // a trigger held as the cards come up is not a pick: presses count after this
-constexpr double awaySeconds    = 1.0;  // looked away from the panel this long: it comes back in front of the head
-constexpr float  awayCos        = 0.5f; // looked away: the panel more than 60 degrees off the view's middle
-constexpr float  awayFar        = 3.f;  // or further than this many times its distance (walked off)
-constexpr float  dropBelowEyes  = 0.1f; // its middle below the eyes, as a share of its distance
+constexpr float panelWidth     = 320.f; // its virtual pixels
+constexpr float panelHeight    = 200.f;
+constexpr int   texelsPerPixel = 4;
+using namespace qvr::arenacards;
+constexpr double armSeconds    = 0.5;  // a trigger held as the cards come up is not a pick: presses count after this
+constexpr double awaySeconds   = 1.0;  // looked away from the panel this long: it comes back in front of the head
+constexpr float  awayCos       = 0.5f; // looked away: the panel more than 60 degrees off the view's middle
+constexpr float  awayFar       = 3.f;  // or further than this many times its distance (walked off)
+constexpr float  dropBelowEyes = 0.1f; // its middle below the eyes, as a share of its distance
 
 // The panel image's drawing (vr_toolpanel.hpp).
 using toolpanel::fill;
@@ -77,25 +76,9 @@ using toolpanel::Rect;
 using toolpanel::text;
 using toolpanel::textFit;
 
-struct Card
-{
-    int       bit{0};
-    char      name[32]{};
-    char      what[96]{};
-    char      model[64]{};
-    glm::vec3 colour{0.5f};
-};
-
 // The panel's state (the main thread: the input, the host frame, the 2D pass, the eyes).
-struct CardsState
+struct CardsState : Offer
 {
-    int  serial{0}; // the QC's offer shown (0: none)
-    int  count{0};
-    Card cards[maxCards];
-    char title[48]{};
-    int  held{0}; // the perks the run holds, and the pool's size (the footer)
-    int  pool{maxCards};
-
     // Where it is in the world: its middle, unit right and up (facing the head it was placed for).
     bool      placed{false};
     glm::vec3 centre{0.f}, right{0.f, -1.f, 0.f}, up{0.f, 0.f, 1.f};
@@ -121,14 +104,12 @@ CardsState cs;
 // ---------------------------------------------------------------------------------------------------------------------
 // The QC's offer.
 
-void clearOffer()
+void resetPanel()
 {
     if (cs.serial != 0)
     {
         Con_DPrintf("arena cards: closed\n");
     }
-    cs.serial      = 0;
-    cs.count       = 0;
     cs.placed      = false;
     cs.inGame      = false;
     cs.awaySince   = -1.0;
@@ -140,9 +121,16 @@ void clearOffer()
     }
 }
 
+void clearOffer()
+{
+    resetPanel();
+    cs.serial = 0;
+    cs.count  = 0;
+}
+
 [[nodiscard]] bool gameUp()
 {
-    return sv.active && svs.maxclients == 1 && sv.qcvm.progs && cls.state == ca_connected && cls.signon == SIGNONS;
+    return canOffer() && cls.state == ca_connected && cls.signon == SIGNONS;
 }
 
 // The offer asked of the QC (a new one read in full), a pick passed on, and the panel's word that it shows them.
@@ -153,48 +141,26 @@ void poll()
         clearOffer();
         return;
     }
-    const progs::ServerVm vm;
-    if (cs.pickPending >= 0 && cs.serial != 0)
+    const int pick     = cs.pickPending;
+    cs.pickPending     = -1;
+    bool      accepted = false;
+    const int serial   = pollOffer(cs, pick, vrActive(), accepted);
+    if (accepted)
     {
-        const int pick = cs.pickPending;
-        cs.pickPending = -1;
-        if (progs::qcFloat(progs::bindings().arenaCards.CardPick, static_cast<float>(pick)) != 0.f)
-        {
-            Con_DPrintf("arena cards: card %d picked (%s)\n", pick + 1, cs.cards[pick].name);
-            qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
-        }
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
     }
-    cs.pickPending = -1;
-
-    const int serial = static_cast<int>(progs::qcFloat(progs::bindings().arenaCards.CardSerial));
-    if (serial <= 0)
+    if (!serial)
     {
         clearOffer();
         return;
     }
     if (serial != cs.serial)
     {
-        clearOffer();
-        cs.serial = serial;
-        cs.count  = za::clamp(static_cast<int>(progs::qcFloat(progs::bindings().arenaCards.CardCount)), 0, maxCards);
-        for (int i = 0; i < cs.count; i++)
-        {
-            Card& c = cs.cards[i];
-            c.bit   = static_cast<int>(progs::qcFloat(progs::bindings().arenaCards.CardBit, static_cast<float>(i)));
-            progs::qcText(c.name, sizeof(c.name), progs::bindings().arenaCards.Name, static_cast<float>(c.bit));
-            progs::qcText(c.what, sizeof(c.what), progs::bindings().arenaCards.What, static_cast<float>(c.bit));
-            progs::qcText(c.model, sizeof(c.model), progs::bindings().arenaCards.Model, static_cast<float>(c.bit));
-            c.colour = progs::qcVec(progs::bindings().arenaCards.Colour, static_cast<float>(c.bit), glm::vec3{0.5f});
-        }
-        progs::qcText(cs.title, sizeof(cs.title), progs::bindings().arenaCards.CardTitle);
-        cs.pool    = za::max(1, static_cast<int>(progs::qcFloat(progs::bindings().arenaCards.PoolSize)));
+        resetPanel();
+        cs.serial  = serial;
         cs.shownAt = cl.time;
         Con_DPrintf("arena cards: offer %d, %d cards\n", serial, cs.count);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Talk);
-    }
-    if (vrActive())
-    {
-        cs.held = static_cast<int>(progs::qcFloat(progs::bindings().arenaCards.CardsSeen));
     }
 }
 
@@ -493,8 +459,7 @@ void offer_f()
         Con_Printf("vr_arena_cards_offer: no game running\n");
         return;
     }
-    const progs::ServerVm vm;
-    if (!progs::callQc(progs::bindings().arenaCards.DebugOffer))
+    if (!debugOffer())
     {
         Con_Printf("vr_arena_cards_offer: these progs have no Survival Arena perks\n");
     }

@@ -10,15 +10,12 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
-#include "vr_edictindex.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 
 #include "Zancle/Container/Vector.hpp"
@@ -39,99 +36,16 @@ constexpr float pulseHz    = 0.8f;
 constexpr float fadeIn     = 96.f;
 constexpr int   maxShown   = 64; // the foes outlined in one view at most (a wave's last few: a handful)
 
-za::Vector<unsigned char> sent;   // the server's: per entity, what the clients were last told
-za::Vector<int> kept, visit;      // seat-shared: the server's (serverFrame: the entities last sent 1; those it visits)
 za::Vector<unsigned char> marked; // the client's: per entity, marked by the server
 int                       numMarked = 0;
 entity_t*                 shown[maxShown];           // this view's outlined foes (VR_DrawArenaXray)
 int                       lastLog[3] = {-1, -1, -1}; // the developer line's last numbers: marked, in the view, outlined
-
-[[nodiscard]] unsigned char stateOf(edict_t* e)
-{
-    const int ofs = progs::fields().vr_xray;
-    return !e->free && ofs >= 0 && progs::fieldFloat(e, ofs) > 0.f && e->v.health > 0.f ? 1 : 0;
-}
-
-void writeState(sizebuf_t* msg, int num, unsigned char on)
-{
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_XRAY);
-    MSG_WriteShort(msg, num);
-    MSG_WriteByte(msg, on);
-}
 
 [[nodiscard]] bool markedOn(int num)
 {
     return num >= 0 && num < static_cast<int>(marked.size()) && marked[static_cast<za::SizeT>(num)] != 0;
 }
 } // namespace
-
-void serverFrame()
-{
-    if (!sv.active || progs::fields().vr_xray < 0)
-    {
-        return;
-    }
-    const int n = sv.qcvm.num_edicts;
-    if (static_cast<int>(sent.size()) < n)
-    {
-        sent.resize(static_cast<za::SizeT>(n), 0);
-    }
-    const auto check = [n](int i)
-    {
-        const unsigned char now = i < n ? stateOf(EDICT_NUM(i)) : 0;
-        unsigned char&      was = sent[static_cast<za::SizeT>(i)];
-        if (now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
-        {
-            writeState(&sv.reliable_datagram, i, now);
-            was = now;
-        }
-    };
-    if (static_cast<int>(sv_perf_off.value) & 4096)
-    {
-        for (int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
-        {
-            check(i);
-        }
-        return;
-    }
-    // (questopt5-17: only the edicts whose state can be 1 (.vr_xray not 0: the edict index's) or was last sent 1, in
-    // the same order; the walk of every edict was 0.1 ms a server tick on the PC in ad_sepulcher, no arena)
-    kept.clear();
-    for (za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
-    {
-        if (sent[i])
-        {
-            kept.pushBack(static_cast<int>(i));
-        }
-    }
-    const int field = progs::fields().vr_xray;
-    edictindex::nonzeroOrKept(svs.maxclients, &field, 1, kept, visit);
-    for (const int i : visit)
-    {
-        check(i);
-    }
-}
-
-void serverWriteAll(sizebuf_t* msg)
-{
-    sent.clear();
-    if (!sv.active || progs::fields().vr_xray < 0)
-    {
-        return;
-    }
-    writeState(msg, -1, 0);
-    sent.resize(static_cast<za::SizeT>(sv.qcvm.num_edicts), 0);
-    for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
-    {
-        const unsigned char now         = stateOf(EDICT_NUM(i));
-        sent[static_cast<za::SizeT>(i)] = now;
-        if (now && msg->cursize + 8 < msg->maxsize)
-        {
-            writeState(msg, i, now);
-        }
-    }
-}
 
 void parseEvent()
 {
@@ -154,11 +68,6 @@ void parseEvent()
 
 } // namespace qvr::arenaxray
 
-// sv_main.c SV_WriteEntitiesToClient: a marked foe goes to the clients wherever it stands (its outline is the point).
-extern "C" int VR_SV_SendPastPVS(edict_t* ent)
-{
-    return ent && qvr::arenaxray::stateOf(ent) != 0 ? 1 : 0;
-}
 
 // R_DrawAliasModel_Real's outline pass: the glow a marked foe is drawn with (the alias shader's coded rim, a power-up
 // glow's code: -2 - 2 x colour - strength), pulsing, faded in past the distance.

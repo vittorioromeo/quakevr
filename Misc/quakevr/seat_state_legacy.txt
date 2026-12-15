@@ -1181,8 +1181,8 @@ Quake/vr/vr_ao_seat_test.cpp|@r_refdef 8
 Quake/vr/vr_ao_seat_test.cpp|@seat::at 4
 Quake/vr/vr_ao_seat_test.cpp|@sv 2
 Quake/vr/vr_arenacards.cpp|@cl 6
-Quake/vr/vr_arenacards.cpp|@sv 2
 Quake/vr/vr_arenacards.cpp|cs 1
+Quake/vr/vr_arenacards_server.cpp|@sv 2
 Quake/vr/vr_arenadirector.cpp|@sv 5
 Quake/vr/vr_arenadirector.cpp|combos 1
 Quake/vr/vr_arenadirector.cpp|data 1
@@ -1197,11 +1197,10 @@ Quake/vr/vr_arenaxray.cpp|@cl_numvisedicts 1
 Quake/vr/vr_arenaxray.cpp|@cl_visedicts 1
 Quake/vr/vr_arenaxray.cpp|@loop:for(inti=0;i<cl_numvisedicts&&n<maxShown;i++) 1
 Quake/vr/vr_arenaxray.cpp|@r_refdef 2
-Quake/vr/vr_arenaxray.cpp|@sv 8
 Quake/vr/vr_arenaxray.cpp|lastLog 1
 Quake/vr/vr_arenaxray.cpp|numMarked 1
-Quake/vr/vr_arenaxray.cpp|sent 1
 Quake/vr/vr_arenaxray.cpp|shown 1
+Quake/vr/vr_arenaxray_server.cpp|@sv 6
 Quake/vr/vr_armourdata.cpp|fileTime 1
 Quake/vr/vr_armourdata.cpp|gen 1
 Quake/vr/vr_armourdata.cpp|lastLook 1
@@ -5269,7 +5268,6 @@ reviewed:Quake/vr/vr_animsmooth_internal.hpp|capture 1
 reviewed:Quake/vr/vr_ao.cpp|gatherSite 1
 reviewed:Quake/vr/vr_ao_seat_test.cpp|test 1
 reviewed:Quake/vr/vr_arenaxray.cpp|marked 1
-reviewed:Quake/vr/vr_arenaxray.cpp|visit 1
 reviewed:Quake/vr/vr_armourstudio.cpp|bt 1
 reviewed:Quake/vr/vr_armourstudio.cpp|spawnTest 1
 reviewed:Quake/vr/vr_armourstudio_gizmo.cpp|gz 1

@@ -392,3 +392,5 @@ client local vr/vr_magholster_test_client vr/vr_scenario_view
 server authoritative vr/vr_rigstudio_hosted
 client local vr/vr_rigseq vr/vr_waveeditor
 server authoritative vr/vr_rigseq_server vr/vr_wave_catalog
+client local vr/vr_arenacards vr/vr_arenaxray
+server authoritative vr/vr_arenacards_server vr/vr_arenaxray_server
