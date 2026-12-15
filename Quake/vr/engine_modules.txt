@@ -1,5 +1,5 @@
 # Quake/*.c except the unused lodepng. Platform variants are listed together.
-client console net_loop bgmusic cd_null chase cl_demo cl_input cl_main cl_parse cl_tent in_sdl keys menu sbar view
+client cl_host console net_loop bgmusic cd_null chase cl_demo cl_input cl_main cl_parse cl_tent in_sdl keys menu sbar view
 client image gl_rmain gl_rmisc gl_screen gl_draw gl_fog gl_mesh gl_refrag gl_rlight gl_shaders gl_sky gl_texmgr gl_vidsdl gl_warp
 client r_alias r_brush r_part r_sprite r_world
 client snd_codec snd_dma snd_flac snd_mem snd_mikmod snd_mix snd_modplug snd_mp3 snd_mp3tag snd_mpg123 snd_opus snd_sdl snd_umx snd_vorbis snd_wave snd_xmp

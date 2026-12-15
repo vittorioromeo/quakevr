@@ -834,9 +834,6 @@ Quake/vr/iw/host_autosave.c|@sv 18
 Quake/vr/iw/host_autosavenow.c|@cl 1
 Quake/vr/iw/host_autosavenow.c|@cls 1
 Quake/vr/iw/host_autosavenow.c|@sv 11
-Quake/vr/iw/host_clearseats.c|@cl_entities 1
-Quake/vr/iw/host_clearseats.c|@cl_numvisedicts 1
-Quake/vr/iw/host_clearseats.c|@cls 1
 Quake/vr/iw/host_tick.c|@cls 1
 Quake/vr/iw/host_tick.c|@sv 5
 Quake/vr/iw/host_tick.c|tickstats 1

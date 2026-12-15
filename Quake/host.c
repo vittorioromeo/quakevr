@@ -260,19 +260,17 @@ void Host_EndGame (const char *message, ...)
 
 	PR_SwitchQCVM(NULL);
 	VR_OnHostError (); // QVR: what the longjmp would leave open put back (vr/vr_hosterror.cpp)
-	CL_SeatSet (0); // QVR: splitscreen: the game's end is seat 0's (the other seats let go: CL_SeatFrame)
-
+	// QVR BEGIN: only a local client has seats, demos and a display to restore.
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->selectSeat (0);
 	if (sv.active)
 		Host_ShutdownServer (false);
-
-	if (cls.state == ca_dedicated)
-		Sys_Error ("Host_EndGame: %s\n",string);	// dedicated servers exit
-
-	NET_RestoreMessage (); // QVR: (as Host_Error)
-	if (cls.demonum != -1 && cls.demoloop)
-		CL_NextDemo ();
-	else
-		CL_Disconnect ();
+	if (!local)
+		Sys_Error ("Host_EndGame: %s\n", string);
+	NET_RestoreMessage ();
+	local->endGame (false);
+	// QVR END
 
 	Temp_FreeToMark (0); // QVR: (as Host_Error)
 	longjmp (host_abortserver, 1);
@@ -297,9 +295,14 @@ void Host_ReportError (const char *error, ...)
 
 	PR_SwitchQCVM(NULL);
 	VR_OnHostError (); // QVR: what the longjmp would leave open put back (vr/vr_hosterror.cpp)
-	CL_SeatSet (0); // QVR: splitscreen: the error ends seat 0's game (the other seats let go: CL_SeatFrame)
-
-	SCR_EndLoadingPlaque ();		// reenable screen updates
+	// QVR BEGIN: an error can interrupt any seat.
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+	{
+		local->selectSeat (0);
+		local->endLoading ();
+	}
+	// QVR END
 
 	va_start (argptr,error);
 	q_vsnprintf (string, sizeof(string), error, argptr);
@@ -318,13 +321,12 @@ void Host_ReportError (const char *error, ...)
 	if (sv.active)
 		Host_ShutdownServer (false);
 
-	if (cls.state == ca_dedicated)
-		Sys_Error ("Host_Error: %s\n",string);	// dedicated servers exit
-
-	NET_RestoreMessage (); // QVR: a parse that pointed net_message elsewhere (a snapshot's record) erred: its own again
-	CL_Disconnect ();
-	cls.demonum = -1;
-	cl.intermission = 0; //johnfitz -- for errors during intermissions (changelevel with no map found, etc.)
+	// QVR BEGIN: dedicated hosts exit without touching a view.
+	if (!local)
+		Sys_Error ("Host_Error: %s\n", string);
+	NET_RestoreMessage ();
+	local->endGame (true);
+	// QVR END
 
 	inerror = false;
 
@@ -419,75 +421,13 @@ void Host_Callback_Notify (cvar_t *var)
 		SV_BroadcastPrintf ("\"%s\" changed to \"%s\"\n", var->name, var->string);
 }
 
-/*
-===============
-Host_WriteConfigurationToFile
-
-Writes key bindings and archived cvars to specified file
-QVR: true when written (false: not written, the old file kept)
-===============
-*/
-// QVR BEGIN: splitscreen (splitmenu, item 11): written as seat 1 always, whose cvars the config's are...
-static qboolean Host_WriteConfigurationAsSeat1 (const char *name);
-
-// QVR: splitscreen (splitmenu, item 11): written as seat 1 always, whose cvars the config's are (a seat 2-4's own look,
-// vr_seatlook.cpp, is in the cvars only while that seat is current; its own lines follow its seat_bind lines)
+// QVR BEGIN: configuration files describe the local client, even while hosting.
 qboolean Host_WriteConfigurationToFile (const char *name)
 {
-	VR_ConfigSaveWait (1); // QVR: a Save Default's write still under way finished first (vr/vr_configsave.cpp)
-	const int was = CL_SeatSet (0);
-	const qboolean ok = Host_WriteConfigurationAsSeat1 (name);
-	CL_SeatSet (was);
-	return ok;
+	const host_local_t *local = Host_LocalClient ();
+	return local && local->writeConfig (name);
 }
-
-static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 // QVR END
-{
-	cfgtext_t	*f; // QVR: the config's text, built in memory (cfgtext.h), then written (VR_ConfigFileWrite)
-
-// dedicated servers initialize the host but don't parse and set the
-// config.cfg cvars
-	if (host_initialized && !isDedicated && !host_parms->errstate)
-	{
-		char fullname[MAX_OSPATH];
-		const qboolean mainconfig = !strcmp (name, CONFIG_NAME); // QVR: merged with another copy's changes
-		q_snprintf (fullname, sizeof (fullname), "%s/%s", com_gamedir, name);
-		// QVR BEGIN: another copy's changes merged; the text built in memory
-		if (mainconfig)
-			VR_ConfigMergeOthers (fullname);
-		f = VR_CfgTextNew (); // QVR: the text in memory, written whole by VR_ConfigFileWrite
-		// QVR END
-
-		//VID_SyncCvars (); //johnfitz -- write actual current mode to config file, in case cvars were messed with
-
-		Key_WriteBindings (f);
-		VR_MenuSavePositions (); // QVR: the VR pages' selections and scrolls, into their cvar
-		VR_ScenarioConfigWrite (1); // QVR: a test scene's settings written as they were before it (vr/vr_scenario.cpp)
-		VR_ServerRulesConfigWrite (1); // QVR: a remote server's rules written as the player's own (vr/vr_serverrules.cpp)
-		Cvar_WriteVariables (f);
-		// QVR BEGIN: the settings as written (a test scene's still swapped in), for VR_ConfigWritten
-		if (mainconfig)
-			VR_ConfigNoteWrite (); // QVR: the settings as written (a test scene's still swapped in), for VR_ConfigWritten
-		VR_ServerRulesConfigWrite (0);
-		VR_ScenarioConfigWrite (0);
-		// QVR END
-
-		//johnfitz -- extra commands to preserve state
-		CfgText_Printf (f, "vid_restart\n"); // QVR: into the text
-		if (CL_SeatInputOf (0)->mlook.state & 1) CfgText_Printf (f, "+mlook\n"); // QVR: seat 0's (the config is the first player's)
-		//johnfitz
-
-		// QVR BEGIN: written to a temporary file, then replacing the config in one step (a full disk, a failed write or
-		// a crash while writing never leaves a half-written config): here, or on a job during a Save Default
-		// (VR_ConfigFileWrite: "Wrote <name>." or why not, once written; vr/vr_configsave.cpp)
-		if (mainconfig)
-			VR_ConfigNoteLive (); // the settings as they are now, for VR_ConfigWritten once the file is in place
-		return VR_ConfigFileWrite (f, name, fullname, mainconfig) != 0; // QVR: the caller told of a failed write
-		// QVR END
-	}
-	return false; // QVR: the caller told of a failed write
-}
 
 /*
 =======================
@@ -579,7 +519,10 @@ config not loaded, or a write failed; each prints why but -noconfigwrite).
 */
 qboolean Host_WriteConfiguration (void) // QVR: whether the config was written
 {
-	VR_ConfigSaveWait (1); // QVR: a Save Default still under way finished first (quit, a game change: vr/vr_configsave.cpp)
+	const host_local_t *local = Host_LocalClient (); // QVR BEGIN: finish outstanding local writes before checking flags
+	if (local)
+		local->waitConfig (1);
+	// QVR END
 	// QVR BEGIN: a second copy of the game (the motion review's re-evaluation) leaves the config alone. -evalcopy implies
 	// -noconfigwrite: the copy is started with -evalcopy, so it never writes a config of its own (the line naming the
 	// implication is printed once, COM_CheckParmImplied).
@@ -837,7 +780,7 @@ void Host_ShutdownServer(qboolean crash)
 }
 
 
-#include "vr/iw/host_clearseats.c" // QVR: splitscreen: the other seats' clients forgotten with the old world (moved out as it was)
+// QVR: all local clients are cleared together in cl_host.c.
 
 /*
 ================
@@ -850,34 +793,28 @@ not reinitialize anything.
 void Host_ClearMemory (void)
 {
 	VR_OnClearMemory (); // QVR: the VR state of the old world (entity numbers and pointers) forgotten, before the hunk goes
-	R_ClearBoundingBoxes ();
-// QVR: was CSQC_Shutdown run here (Quake VR runs no CSQC)
+	const host_local_t *local = Host_LocalClient (); // QVR BEGIN: only a local view owns bounding boxes and sky
+	if (local)
+		local->clearBoxes ();
+	// QVR END
 
 	Con_DPrintf ("Clearing memory\n");
 	if (!VR_MapModelsCheck ()) // QVR: the item boxes kept across maps (Host_KeepMapModels) stay, else go with the rest
 		host_hunklevel = host_hunklevel_base;
 	Mod_ClearAll ();
-	Sky_ClearAll();
+	if (local) // QVR: only a local view owns sky textures
+		local->clearSky ();
 	PR_ClearProgs(&sv.qcvm);
 	// QVR: no client VM
 /* host_hunklevel MUST be set at this point */
 	Hunk_ClearKeep (); // QVR: the models kept on the hunk go with it (Hunk_KeepLoaded)
 	Hunk_FreeToLowMark (host_hunklevel);
-	// QVR BEGIN: cl_entities was on the map's hunk (CL_ClearState): gone with it, so nothing writes it before the next map's
-	// (CL_ForgetModels at a campaign switch wrote freed blocks: the hunk's blocks are the heap's since nohunk)
-	cl_entities = NULL; // as at start-up, before any map
-	cl_numvisedicts = 0; // (pointers into them)
-	// QVR: the view's leaf was the old world's, freed with it: cleared now as R_NewMap does later, since a console print
-	// while the next map loads redraws the screen (the headset's centre popup read its contents: the crash of 11-22)
-	r_viewleaf = NULL;
-	cl_max_edicts = 0;
-	Temp_FreeToMark (0); // QVR: the temporary stack (zone.h; empty unless an error unwound past a free)
-	// QVR END
-	cls.signon = 0; // not CL_ClearSignons()
+	// QVR BEGIN: invalidate all allocated seats before another screen update can see the freed hunk.
+	Temp_FreeToMark (0);
 	memset (&sv, 0, sizeof(sv));
-
-	CL_FreeState ();
-	Host_ClearOtherSeats (); // QVR: splitscreen: the other seats too
+	if (local)
+		local->clearSeats ();
+	// QVR END
 }
 
 #include "vr/iw/host_keepmapmodels.c" // QVR: the item boxes' brush models kept over map changes (moved out as it was)
@@ -1503,7 +1440,8 @@ void _Host_Frame (double time)
 	// QVR BEGIN: (an error may have left a seat's client frame: seat 0 current again)
 	{
 		VR_TracyAbort();
-		CL_SeatSet (0); // QVR: (an error may have left a seat's client frame: seat 0 current again)
+		if (Host_LocalClient ()) // QVR: restore the primary seat after a longjmp
+			Host_LocalClient ()->selectSeat (0);
 		cbuf_executing = 0; // QVR: a Host_Error out of a command left Cbuf_Execute's depth up (cmd.c)
 	// QVR END
 		return;			// something bad happened, or the server disconnected
@@ -2087,8 +2025,9 @@ void Host_Shutdown(void)
 // QVR BEGIN: process policy for the server without exposing local client state.
 void VR_HostClearPrints (void)
 {
-	for (int i = 0; i < MAX_SPLITSEATS; ++i)
-		SCR_SeatHudOf (i)->centertime_off = 0;
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->clearPrints ();
 }
 int VR_HostAllowsInput (int multiplayer)
 {
@@ -2108,9 +2047,7 @@ const host_local_t *Host_LocalClient (void)
 #ifdef QVR_DEDICATED
 	return NULL;
 #else
-	static const host_local_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand,
-		Con_PresentLine, Con_PresentLink};
-	return isDedicated ? NULL : &seats;
+	return isDedicated ? NULL : &cl_host;
 #endif
 }
 // QVR END
@@ -2122,9 +2059,9 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 		CL_Disconnect ();
 	Host_ShutdownServer(true);
 
-	if (!isDedicated)
+	if (Host_LocalClient ())
 	{
-		VR_ConfigSaveWait (0); // finish writes in the directory they started in
+		Host_LocalClient ()->waitConfig (0); // finish writes in the directory they started in
 		if (!vrCampaign)
 			Host_WriteConfiguration ();
 	}
