@@ -1,17 +1,5 @@
 #pragma once
-#include "Zancle/Math/Sin.hpp"
-#include "tunables/vr_tunables_flat.hpp"
 #include "vr_flatkick.hpp"
-#include "cvars/vr_cvars_flat.hpp"
-#include "cvars/vr_cvars_misc_f.hpp"
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
-#include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtc/constants.hpp>
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::flatkick::pose
@@ -62,26 +50,7 @@ struct Times
     }
 };
 
-[[nodiscard]] inline Times timing(float speed, bool stomp = false)
-{
-    const float k = 1.f / (za::clamp(vr_flat_kick_anim_speed.value, 0.25f, 4.f) * za::clamp(speed, 0.1f, 1.f));
-    if (stomp)
-    {
-        return {za::clamp(vr_flat_kick_stomp_raise_time.value, 0.02f, 1.f) * k,
-                za::clamp(vr_flat_kick_stomp_time.value, 0.02f, 1.f) * k,
-                za::clamp(vr_flat_kick_stomp_settle.value, 0.f, 1.f) * k,
-                0.f,
-                za::clamp(vr_flat_kick_stomp_recover_time.value, 0.02f, 1.f) * k,
-                0.f,
-                za::clamp(vr_flat_kick_stomp_hold_time.value, 0.f, 1.f) * k};
-    }
-    return {za::clamp(vr_flat_kick_chamber_time.value, 0.02f, 1.f) * k,
-            za::clamp(vr_flat_kick_extend_time.value, 0.02f, 1.f) * k,
-            za::clamp(vr_flat_kick_hold_time.value, 0.f, 1.f) * k,
-            za::clamp(vr_flat_kick_retract_time.value, 0.02f, 1.f) * k,
-            za::clamp(vr_flat_kick_recover_time.value, 0.02f, 1.f) * k,
-            za::clamp(vr_flat_kick_handoff.value, 0.f, 0.8f)};
-}
+[[nodiscard]] Times timing(float speed, bool stomp = false);
 
 // A seat's kick (seat::Part::FlatKick).
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (a few per game)
@@ -142,12 +111,8 @@ struct Kick
     glm::vec3 groundN{0.f, 0.f, 1.f};
     StompFoot foot;
 };
-[[nodiscard]] inline glm::vec3 levelFwdOf(float yawDeg)
-{
-    const float y = glm::radians(yawDeg);
-    return {za::cos(y), za::sin(y), 0.f};
-}
-constexpr int testGiveUp = 900;
+[[nodiscard]] glm::vec3 levelFwdOf(float yawDeg);
+constexpr int           testGiveUp = 900;
 
 const Kick& drawn(int seat);
 void        sampleAim(int seat, float yaw, float pitch, Kick& k);

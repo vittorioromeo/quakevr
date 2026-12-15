@@ -7,7 +7,9 @@
 #include <time.h>
 #include "q_stdinc.h"
 #include "sys.h"
+#include "strl_fn.h"
 #include "common.h"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -655,3 +657,31 @@ za::String reliefsDir()
 }
 
 } // namespace qvr::files
+
+namespace
+{
+char* lastSeparator(char* s)
+{
+    char* slash     = ZA_STRRCHR(s, '/');
+    char* backslash = ZA_STRRCHR(s, '\\');
+    return !slash || (backslash && backslash > slash) ? backslash : slash;
+}
+
+} // namespace
+
+// The game folder's name of a search path: its last component, or the folder a pak is in.
+extern "C" void VR_GameFolderName(const char* path, char* out, za::SizeT size)
+{
+    char dir[MAX_OSPATH];
+    q_strlcpy(dir, path, sizeof(dir));
+    const char* ext = COM_FileGetExtension(dir);
+    if (!q_strcasecmp(ext, "pak") || !q_strcasecmp(ext, "pk3") || !q_strcasecmp(ext, "zip"))
+    {
+        if (char* cut = lastSeparator(dir))
+        {
+            *cut = '\0';
+        }
+    }
+    const char* sep = lastSeparator(dir);
+    q_strlcpy(out, sep ? sep + 1 : dir, size);
+}

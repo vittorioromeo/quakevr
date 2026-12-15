@@ -11,9 +11,7 @@ server -> client ?activeSeat@local@toolgun@qvr@@YAHXZ
 server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?afterLoad@rigstudio@qvr@@YAXXZ
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
-server -> client ?aimMax@flatkick@qvr@@YAMXZ
 server -> client ?aimTarget@pages@posestudio@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?aimTilt@flatkick@qvr@@YA?AUTilt@12@MMM@Z
 server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
 server -> client ?anyAnimation@rigdata@qvr@@YA_NXZ
@@ -521,7 +519,6 @@ server -> client ?stepsOf@detail@flatpress@qvr@@YA?AUElbowSteps@avatar@3@H@Z
 server -> client ?stompFoot@flatkick@qvr@@YAAEBUStompFoot@12@XZ
 server -> client ?stompStage@flatkick@qvr@@YAHXZ
 server -> client ?stompTimes@flatkick@qvr@@YA?AUStompTimes@12@XZ
-server -> client ?stompWanted@flatkick@qvr@@YA_NM@Z
 server -> client ?stomping@flatkick@qvr@@YA_NXZ
 server -> client ?strikeQuery@rigstudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
 server -> client ?strikeSetTime@detail@rigstudio@qvr@@YAXM@Z
@@ -554,7 +551,6 @@ server -> client ?tg@local@toolgun@qvr@@YAAEAUToolgunState@123@XZ
 server -> client ?throwAim@localeffects@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?throwIslands@carveview@qvr@@YAXAEAV?$Vector@UIslandBit@carveview@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@I@Z
 server -> client ?thrownCount@rubble@qvr@@YAHXZ
-server -> client ?tiltedZ@flatkick@qvr@@YAMMMMM@Z
 server -> client ?tintInfo@ad@qvr@@YAXXZ
 server -> client ?tipOf@admelee@qvr@@YA_NPEBDAEAU?$vec@$02M$0A@@glm@@1@Z
 server -> client ?tiredSpeed@flatplay@qvr@@YAMXZ
@@ -610,7 +606,6 @@ server -> client VR_CampaignInstalled
 server -> client VR_ClientReliableStats
 server -> client VR_GameDataMissingNotice
 server -> client VR_GameDirectoryRoot
-server -> client VR_GameFolderName
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapGameFolder
@@ -677,7 +672,6 @@ shared -> client VR_GLSafeDescribe
 shared -> client VR_GLSafeMode
 shared -> client VR_GLStartupCrashed
 shared -> client VR_GameDirectoryRoot
-shared -> client VR_GameFolderName
 shared -> client VR_TimeAdd
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
