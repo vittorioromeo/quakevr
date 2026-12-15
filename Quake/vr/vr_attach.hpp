@@ -17,6 +17,10 @@
 
 namespace qvr::attach
 {
+// (wpnany: the kind's top bit says the attached weapon's record id follows: a dagger on a gun keeps its blood, as every
+// state its record has, drawn on its attachment by that id; an older message has no such bit)
+constexpr int attachUidBit = 0x80;
+
 
 enum Kind : int
 {

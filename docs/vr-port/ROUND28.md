@@ -12158,3 +12158,9 @@ Windows dev, both release checks, Android native, boundary and seat checks passe
 The server provides standing mesh triangles, body shapes and hit records to the renderer. The client owns a painter and sample report per seat and supplies the drawn comparison poses. Lag-compensation diagnostics now read the command seat's entity and clock.
 
 Windows dev, release checks, Android native, boundary and seat checks passed. The beast fixture checked 30,916 samples from 16 models with no mismatches and captured 99 smooth ogre frames. Aim 20/20, dedicated debug views 9/9. Lag compensation passed 17/17 on repeat after a 24.76 unit outlier on the first held sample. The listen bot disarm timing issue recurred, all twelve zones for both players still matched.
+
+### Move input sampling, body views, attachments and loot beams behind side checks (2026-12-15)
+
+Stick movement and tests use the actual seat's hosted motion. Split death body lookup, the headset owner's drawn capsules, shared intersection geometry and attachment updates. Attachment broadcast state now resets per map. Each local view tracks its own loot, fade history and frame, with reusable vertex scratch. Added a seat regression.
+
+Windows dev and release checks, Android native, boundary probes, 86 seat checks and three views passed. Stick curve 115, noclip 7, teleport 14, aimed 34 and ordinary 1 passed. Multiplayer attachment, death body and death look passed. The loot fixture drew 16 beams, including a toolgun and three emptied weapons.

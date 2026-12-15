@@ -46,6 +46,7 @@ using Capsules = za::InPlaceVector<Capsule, 7>;
 
 // As drawn now (view::woundTargets), and the head round the eyes (the view's place and angles: PartHead).
 [[nodiscard]] Capsules current();
+bool                   headsetOwner(int seat, int entity);
 
 struct Hit
 {

@@ -498,3 +498,11 @@ server authoritative vr/vr_hitmodel vr/vr_hitmodel_diag
 client local vr/vr_hitmodel_view
 server authoritative vr/vr_lagcomp
 client local vr/vr_lagcomp_client
+client local vr/vr_input
+client local vr/vr_attach vr/vr_deathview
+server authoritative vr/vr_selfshot
+client local vr/vr_selfshot_view
+server authoritative vr/vr_attach_server vr/vr_deathview_server
+shared stateless vr/vr_selfshot_geometry
+client local vr/vr_lootbeams
+server authoritative vr/vr_lootbeams_server

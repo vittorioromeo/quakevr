@@ -41,6 +41,11 @@ int activeEntity(int seat)
 {
     return progs::clientSlot(progs::loopbackPlayer(seat)) + 1;
 }
+float shoveSpeed(int seat)
+{
+    auto* player = progs::loopbackPlayer(seat);
+    return player ? progs::fieldFloatOr(player, progs::fields().vr_eshove_speed, 0.f) : 0.f;
+}
 Sample hosted(int seat)
 {
     const auto* player = progs::loopbackPlayer(seat);
@@ -55,6 +60,7 @@ Sample hosted(int seat)
             (static_cast<int>(v.flags) & FL_ONGROUND) != 0,
             v.health > 0.f,
             static_cast<int>(v.movetype) == MOVETYPE_NOCLIP,
-            true};
+            true,
+            static_cast<int>(v.movetype) == MOVETYPE_WALK};
 }
 } // namespace qvr::localmotion

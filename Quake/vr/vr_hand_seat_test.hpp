@@ -3,6 +3,10 @@
 namespace qvr
 {
 class SeatCtx;
+namespace lootbeams
+{
+bool checkSeats(const SeatCtx& a, const SeatCtx& b);
+}
 namespace playersteps
 {
 bool checkSeatSteps(const SeatCtx& first, const SeatCtx& second);

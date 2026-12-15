@@ -16,6 +16,7 @@
 
 namespace qvr::deathview
 {
+int dollOf(int player, bool* hidden = nullptr);
 
 // The view of eye `eye` (applyEyeView: `origin` and `angles` from the tracked eye, changed in place while the
 // Immersive view holds). Once a frame its state is worked out (the first eye's call).

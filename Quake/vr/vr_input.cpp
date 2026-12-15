@@ -12,6 +12,9 @@
 // only scrolls a page with a scrollbar or is DPAD UP/DOWN (never left/right: it doesn't change
 // settings); the menu button closes the menu from any page.
 
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_local_motion.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -45,11 +48,8 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "world.h"
 #include "keys.h"
 #include "menu.h"
 #include "host.h"
@@ -73,7 +73,6 @@
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_posing.hpp"
-#include "vr_progs.hpp"
 #include "vr_teleport.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
@@ -873,13 +872,8 @@ void turn(float x)
 // more), the seat's player's on this machine's server (a coop guest's own slide is the host's to read: none here).
 [[nodiscard]] float shoveSlide()
 {
-    edict_t* player = qvr::progs::seatPlayer();
-    if (player == nullptr)
-    {
-        return 0.f;
-    }
-    const float speed = qvr::progs::fieldFloatOr(player, qvr::progs::fields().vr_eshove_speed, 0.f);
-    return za::min(1.f, za::max(0.f, speed / 320.f));
+    const auto speed = localmotion::shoveSpeed(seat::currentCtx({}).index());
+    return za::clamp(speed / 320.f, 0.f, 1.f);
 }
 
 // Once a frame, after the sticks: the comfort vignette's target (moving: the stick's push, or an enemy's shove sliding
@@ -1251,15 +1245,13 @@ void stickCheck(bool ok, const char* what)
     return least + ((c.run ? stickTestRun : stickTestWalk) - least) * za::pow(m, c.curve);
 }
 
-[[nodiscard]] edict_t* stickPlayer()
+[[nodiscard]] localmotion::Sample stickPlayer()
 {
-    return qvr::progs::localPlayer();
+    return localmotion::hosted(seatobs::commandSeat());
 }
-
-[[nodiscard]] float stickPlayerSpeed()
+[[nodiscard]] float stickPlayerSpeed(const localmotion::Sample& p)
 {
-    const edict_t* p = stickPlayer();
-    return p ? za::sqrt(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1]) : 0.f;
+    return glm::length(glm::vec2{p.velocity.x, p.velocity.y});
 }
 
 void stickTestRestore()
@@ -1287,10 +1279,8 @@ void stickTestFinish()
     stickTest.active = false;
     stickTest.stick  = glm::vec2{0.f};
     stickTestRestore();
-    if (edict_t* p = stickPlayer(); p && stickTest.index > 0)
-    {
-        p->v.movetype = static_cast<float>(MOVETYPE_WALK); // (out of the noclip cases)
-    }
+    if (stickTest.index > 0)
+        seatobs::setNoclip(seatobs::commandSeat(), false);
     qvr::testkit::verdict(stickTest.run == 100 ? "stick line test"
                           : stickTest.run >= 0 ? "stick run test"
                                                : "stick curve test",
@@ -1408,16 +1398,9 @@ void stickTestSetCase()
     const float rad = c.angle * (3.14159265f / 180.f);
     t.stick         = {c.push * glm::sin(rad), c.push * glm::cos(rad)};
     t.frames        = 0;
-    if (edict_t* p = stickPlayer())
-    {
-        // (swimming: under the test hall's pool's water, its middle)
-        const glm::vec3 at = c.where == 1 ? glm::vec3{384.f, -256.f, -64.f} : t.start;
-        p->v.movetype      = static_cast<float>(c.where == 2 ? MOVETYPE_NOCLIP : MOVETYPE_WALK);
-        VectorCopy(at, p->v.origin);
-        VectorCopy(vec3_origin, p->v.velocity);
-        progs::ServerVm serverVm; // (the input's frame: the client's VM, or none, is in)
-        SV_LinkEdict(p, false);
-    }
+    const int seat  = seatobs::commandSeat();
+    seatobs::setNoclip(seat, c.where == 2);
+    seatobs::place(seat, c.where == 1 ? glm::vec3{384.f, -256.f, -64.f} : t.start, true);
 }
 
 // The settings both stick tests measure against (saved, put back by stickTestRestore).
@@ -1468,8 +1451,8 @@ void stickTest_f()
 
     stickTable();
     const bool table = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "table");
-    edict_t*   p     = stickPlayer();
-    if (table || !p || !vrActive())
+    const auto p     = stickPlayer();
+    if (table || !p.valid || !vrActive())
     {
         if (!table)
         {
@@ -1486,12 +1469,10 @@ void stickTest_f()
     }
     else
     {
-        t.start = {p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+        t.start = {p.origin[0], p.origin[1], p.origin[2]};
     }
-    if (p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
-    {
-        p->v.movetype = static_cast<float>(MOVETYPE_WALK);
-    }
+    if (p.noclip)
+        seatobs::walk(seatobs::commandSeat());
     t.active = true;
     t.index  = 0;
     stickTestSetCase();
@@ -1546,7 +1527,7 @@ constexpr int stickRunThumbCount = static_cast<int>(sizeof(stickRunThumb) / size
     return {len * glm::sin(a), len * glm::cos(a)};
 }
 
-void stickRunPlace(edict_t* p, bool still);
+void stickRunPlace(const localmotion::Sample& p, bool still);
 
 // The sweep: the angles (degrees clockwise from straight ahead), the lengths and the head's pitches.
 constexpr float stickSweepAngles[] =
@@ -1572,7 +1553,7 @@ constexpr float stickSweepSpeedMost   = 0.015f;
 }
 
 // Each frame of the sweep (the head's pitch by vr_mock_look: a real head's stays its own; level or not, it must not matter).
-void stickSweepTick(edict_t* p)
+void stickSweepTick(const localmotion::Sample& p)
 {
     StickTest&  t         = stickTest;
     const int   perLength = stickSweepAngleCount;
@@ -1602,9 +1583,9 @@ void stickSweepTick(edict_t* p)
         return;
     }
     // The heading against the head's yaw now; the speed against what the push asks (running, from the least speed).
-    const float speed       = stickPlayerSpeed();
+    const float speed       = stickPlayerSpeed(p);
     const float heading     = geom::yawDelta(hands::current().headAngles.y,
-                                             glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])));
+                                             glm::degrees(za::atan2(p.velocity[1], p.velocity[0])));
     const float err         = za::fabs(geom::yawDelta(heading, stickSweepWanted(angle)));
     const float least       = 1.1f * sv_stopspeed.value * sv_friction.value / sv_accelerate.value;
     const float m           = CLAMP(0.f, (length - 0.1f) / stickTestFull, 1.f);
@@ -1661,8 +1642,8 @@ void stickLine_f()
                                     : "usage: vr_stick_line_test x y z <length>\n");
         return;
     }
-    edict_t* p = stickPlayer();
-    if (!p || !vrActive())
+    const auto p = stickPlayer();
+    if (!p.valid || !vrActive())
     {
         Con_Printf("stick line: no player in VR (a map, in VR)\n");
         return;
@@ -1685,11 +1666,11 @@ void stickLine_f()
     stickRunPlace(p, true);
 }
 
-void stickLineTick(edict_t* p)
+void stickLineTick(const localmotion::Sample& p)
 {
     StickTest&  t     = stickTest;
-    const float speed = stickPlayerSpeed();
-    const float z     = p->v.origin[2];
+    const float speed = stickPlayerSpeed(p);
+    const float z     = p.origin[2];
     ++t.runFrames;
     if (t.runReachedAt < 0)
     {
@@ -1704,11 +1685,11 @@ void stickLineTick(edict_t* p)
             ++t.failed;
             stickTestFinish();
         }
-        t.drawnLast = glm::vec3{p->v.origin[0], p->v.origin[1], z};
+        t.drawnLast = glm::vec3{p.origin[0], p.origin[1], z};
         return;
     }
-    const float dx      = p->v.origin[0] - t.start.x;
-    const float dy      = p->v.origin[1] - t.start.y;
+    const float dx      = p.origin[0] - t.start.x;
+    const float dy      = p.origin[1] - t.start.y;
     const float gone    = za::sqrt(dx * dx + dy * dy);
     const bool  blocked = speed < stickTestRun * 0.5f; // (a wall: stopped; a seam's catch would show in the dip first)
     if (!blocked)
@@ -1722,24 +1703,24 @@ void stickLineTick(edict_t* p)
         t.lineZLow  = za::min(t.lineZLow, z);
         t.lineZHigh = za::max(t.lineZHigh, z);
         t.lineZStep = za::max(t.lineZStep, za::fabs(z - t.drawnLast.z));
-        t.lineAir += (static_cast<int>(p->v.flags) & FL_ONGROUND) ? 0 : 1;
+        t.lineAir += p.onGround ? 0 : 1;
         // (Where it strays from the speed asked: the first few frames' places, to look at.)
         if (za::fabs(speed / stickTestRun - 1.f) > stickRunDip * 0.5f && t.lineStrays++ < stickLineStrayLines)
         {
             Con_Printf("stick line: frame %d at %.1f %.1f %.2f (%.0f units): speed %.1f, velocity %.1f %.1f %.1f, %s\n",
                        t.runFrames,
-                       p->v.origin[0],
-                       p->v.origin[1],
+                       p.origin[0],
+                       p.origin[1],
                        z,
                        gone,
                        speed,
-                       p->v.velocity[0],
-                       p->v.velocity[1],
-                       p->v.velocity[2],
-                       (static_cast<int>(p->v.flags) & FL_ONGROUND) ? "on the ground" : "in the air");
+                       p.velocity[0],
+                       p.velocity[1],
+                       p.velocity[2],
+                       p.onGround ? "on the ground" : "in the air");
         }
     }
-    t.drawnLast = glm::vec3{p->v.origin[0], p->v.origin[1], z};
+    t.drawnLast = glm::vec3{p.origin[0], p.origin[1], z};
     if (!blocked && gone < t.lineLength)
     {
         return;
@@ -1750,8 +1731,8 @@ void stickLineTick(edict_t* p)
         "frames in the air %d\n",
         gone,
         blocked ? " (blocked)" : "",
-        p->v.origin[0],
-        p->v.origin[1],
+        p.origin[0],
+        p.origin[1],
         t.runLow,
         t.runTop,
         100.f * dip,
@@ -1770,17 +1751,12 @@ void stickLineTick(edict_t* p)
     stickTestFinish();
 }
 
-void stickRunPlace(edict_t* p, bool still)
+void stickRunPlace(const localmotion::Sample& p, bool still)
 {
-    p->v.origin[0] = stickTest.start.x;
-    p->v.origin[1] = stickTest.start.y;
-    if (still)
-    {
-        p->v.origin[2] = stickTest.start.z;
-        VectorCopy(vec3_origin, p->v.velocity);
-    }
-    progs::ServerVm serverVm; // (the input's frame: the client's VM, or none, is in)
-    SV_LinkEdict(p, false);
+    auto start = stickTest.start;
+    if (!still)
+        start.z = p.origin.z;
+    seatobs::place(seatobs::commandSeat(), start, still);
 }
 
 void stickRunStart(int r)
@@ -1798,7 +1774,7 @@ void stickRunStart(int r)
     t.drawnMost                 = 0.f;
     t.drawnSkip                 = stickDrawnSkip;
     t.stick                     = stickRunPush(r, 0);
-    if (edict_t* p = stickPlayer())
+    if (const auto p = stickPlayer(); p.valid)
     {
         stickRunPlace(p, true);
     }
@@ -1811,8 +1787,8 @@ void stickRun_f()
         Con_Printf("stick run: a stick test is already running\n");
         return;
     }
-    edict_t* p = stickPlayer();
-    if (!p || !vrActive())
+    const auto p = stickPlayer();
+    if (!p.valid || !vrActive())
     {
         Con_Printf("stick run: no player in VR (a map, in VR)\n");
         return;
@@ -1829,11 +1805,9 @@ void stickRun_f()
     t.start = argc >= 4 ? glm::vec3{static_cast<float>(atof(Cmd_Argv(1))),
                                     static_cast<float>(atof(Cmd_Argv(2))),
                                     static_cast<float>(atof(Cmd_Argv(3)))}
-                        : glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-    if (p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
-    {
-        p->v.movetype = static_cast<float>(MOVETYPE_WALK);
-    }
+                        : glm::vec3{p.origin[0], p.origin[1], p.origin[2]};
+    if (p.noclip)
+        seatobs::walk(seatobs::commandSeat());
     Con_Printf("stick run: vr_deadzone_outer %g, vr_move_snap %g, vr_move_hold %g, vr_display_clock %g, from %.0f %.0f %.0f\n",
                vr_deadzone_outer.value,
                vr_move_snap.value,
@@ -1848,10 +1822,9 @@ void stickRun_f()
 
 // Each frame of a run: the push, the room, then full speed reached and the least and most since; after 720 frames its
 // line and checks, then the next run.
-void stickRunTick()
+void stickRunTick(const localmotion::Sample& p)
 {
     StickTest& t = stickTest;
-    edict_t*   p = stickPlayer();
     if (t.run == stickLineRun)
     {
         stickLineTick(p);
@@ -1862,11 +1835,11 @@ void stickRunTick()
         stickSweepTick(p);
         return;
     }
-    const float speed = stickPlayerSpeed();
+    const float speed = stickPlayerSpeed(p);
     ++t.runFrames;
     t.stick        = stickRunPush(t.run, t.runFrames);
-    const float dx = p->v.origin[0] - t.start.x;
-    const float dy = p->v.origin[1] - t.start.y;
+    const float dx = p.origin[0] - t.start.x;
+    const float dy = p.origin[1] - t.start.y;
     if (dx * dx + dy * dy > stickRunRoom * stickRunRoom)
     {
         stickRunPlace(p, false);
@@ -1986,7 +1959,8 @@ void stickTestTick()
     {
         return;
     }
-    if (!stickPlayer())
+    const auto p = stickPlayer();
+    if (!p.valid)
     {
         Con_Printf("stick curve: FAIL the player is gone\n");
         ++t.failed;
@@ -1995,10 +1969,10 @@ void stickTestTick()
     }
     if (t.run >= 0)
     {
-        stickRunTick();
+        stickRunTick(p);
         return;
     }
-    const float speed                     = stickPlayerSpeed();
+    const float speed                     = stickPlayerSpeed(p);
     const float before                    = t.history[t.frames % stickSettleSpan];
     t.history[t.frames % stickSettleSpan] = speed;
     ++t.frames;
@@ -2078,12 +2052,12 @@ void stickDebug(glm::vec2 raw)
     {
         return;
     }
-    stickDebugFrames     = 0;
-    const edict_t* p     = stickPlayer();
-    const float    speed = stickPlayerSpeed();
-    const float heading = p && speed > 1.f ? geom::yawDelta(hands::current().headAngles.y,
-                                                            glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])))
-                                           : 0.f;
+    stickDebugFrames    = 0;
+    const auto  p       = stickPlayer();
+    const float speed   = stickPlayerSpeed(p);
+    const float heading = p.valid && speed > 1.f ? geom::yawDelta(hands::current().headAngles.y,
+                                                                  glm::degrees(za::atan2(p.velocity[1], p.velocity[0])))
+                                                 : 0.f;
     Con_Printf(
         "stick: push %.2f at %.1f deg -> %.3f, asked %.0f (top %.0f walk, %.0f run), moved %.0f, heading %.1f deg "
         "off the head's\n",
@@ -2149,10 +2123,7 @@ void noclipFlyFinish()
     NoclipFlyTest& t = noclipFlyTest;
     t.active         = false;
     Cvar_SetValueQuick(&vr_movement_mode, t.mode);
-    if (edict_t* p = stickPlayer())
-    {
-        p->v.movetype = static_cast<float>(MOVETYPE_WALK);
-    }
+    seatobs::setNoclip(seatobs::commandSeat(), false);
     noclip_anglehack = false;
     t.tally.verdict("noclip fly test");
 }
@@ -2173,8 +2144,8 @@ void noclipFlyLookAt(float pitch)
 
 void noclipFly_f()
 {
-    edict_t* p = stickPlayer();
-    if (!p || !sv.active)
+    const auto p = stickPlayer();
+    if (!p.valid)
     {
         Con_Printf("vr_noclip_fly_test: needs a map (a listen server)\n");
         return;
@@ -2182,7 +2153,7 @@ void noclipFly_f()
     NoclipFlyTest& t = noclipFlyTest;
     t                = {};
     t.active         = true;
-    t.start          = {p->v.origin[0], p->v.origin[1], p->v.origin[2] + 64.f};
+    t.start          = {p.origin[0], p.origin[1], p.origin[2] + 64.f};
     t.yaw            = hands::current().valid ? hands::current().headAngles.y : cl.viewangles[YAW];
     t.mode           = vr_movement_mode.value;
     Con_Printf("noclip fly test: %d cases from %.0f %.0f %.0f%s\n",
@@ -2201,8 +2172,8 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     {
         return;
     }
-    edict_t* p = stickPlayer();
-    if (!p)
+    const auto p = stickPlayer();
+    if (!p.valid)
     {
         t.tally.check(false, "noclip fly test", "the player is gone");
         noclipFlyFinish();
@@ -2221,7 +2192,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     const int            f = t.frames++;
     if (f == 0)
     {
-        p->v.movetype    = static_cast<float>(MOVETYPE_NOCLIP);
+        seatobs::setNoclip(seatobs::commandSeat(), true);
         noclip_anglehack = true;
         Cvar_SetValueQuick(&vr_movement_mode, c.input == 4 ? 0.f : 1.f);
         noclipFlyLookAt(c.pitch);
@@ -2232,11 +2203,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     }
     if (f < noclipFlyLook)
     {
-        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): start is a vec3 (3 floats)
-        VectorCopy(&t.start[0], p->v.origin);
-        p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
-        progs::ServerVm serverVm; // (the client's move: the client's VM, or none, is in)
-        SV_LinkEdict(p, false);
+        seatobs::place(seatobs::commandSeat(), t.start, true);
         moveAxes = glm::vec2{0.f};
         return;
     }
@@ -2259,7 +2226,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     const int pushed = f - noclipFlyLook;
     if (pushed == noclipFlySkip)
     {
-        t.from = {p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+        t.from = {p.origin[0], p.origin[1], p.origin[2]};
         // What it should climb at: the look's (keys, the head), level (a strafe), straight up (the up key), the hand's.
         const hands::State& s       = hands::current();
         const glm::vec3     handFwd = hands::forward(s.rot[hands::moveHand()]);
@@ -2272,7 +2239,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     {
         return;
     }
-    const glm::vec3 to{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    const glm::vec3 to{p.origin[0], p.origin[1], p.origin[2]};
     const glm::vec3 d     = to - t.from;
     const float     level = za::sqrt(d.x * d.x + d.y * d.y);
     const float     moved = glm::length(d);
@@ -2870,12 +2837,11 @@ void teleportStickOff()
 
 // The turning stick `st` of hand `hand` in the game (TeleportStick): true while it is the teleport's (no turning, no
 // +moveup, no walking).
-[[nodiscard]] bool teleportStick(glm::vec2 st, int hand)
+[[nodiscard]] bool teleportStick(glm::vec2 st, int hand, const localmotion::Sample& motion)
 {
     TeleportStick& t = teleStick;
     t.ran            = true;
-    const edict_t* p = progs::localPlayer(); // (the aim's sweep needs this machine's server)
-    if (!teleport::stickMode() || !p || p->v.waterlevel >= 2.f)
+    if (!teleport::stickMode() || !motion.valid || motion.waterLevel >= 2)
     {
         teleportStickOff();
         t.ran = true;
@@ -3048,12 +3014,11 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         {
             turning.y = 0.f;
         }
-        // (Smooth + Teleport: the turning stick aiming is no +moveup or +movedown, no turn and no walk.)
-        const bool aims = teleportStick(turning, 1 - hands::moveHand());
+        const auto motion = localmotion::hosted(seat::currentCtx({}).index());
+        const bool aims   = teleportStick(turning, 1 - hands::moveHand(), motion);
         // (vr_slide: the turning stick pulled straight down slides, and is then no +movedown and no turn: only on foot
         // out of the water, where +movedown does nothing -- swimming or flying it is +movedown as ever.)
-        const edict_t* p      = progs::localPlayer();
-        const bool     onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
+        const bool onFoot = !motion.valid || (motion.walking && motion.waterLevel < 2);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
         // (vrkick2, vr_stick_up: the turning stick flicked straight up on foot kicks (1; 0 nothing, the default since
         // noreloadbtn), and is then no +moveup: on foot out of the water it does nothing -- swimming or flying it is +moveup.)
@@ -3248,7 +3213,7 @@ namespace
 // noclip_anglehack, set by the noclip and setpos commands (a remote server's noclip flies level, up by the old upmove).
 bool noclipFlies()
 {
-    return noclip_anglehack && sv.active && (qvr::vrActive() || qvr::flatplay::active());
+    return noclip_anglehack && svstatus::local().active && (qvr::vrActive() || qvr::flatplay::active());
 }
 
 // The push `fwd`, `side` (any length: the speed is in them) along `steer`'s yaw and pitch, into the head's level frame.

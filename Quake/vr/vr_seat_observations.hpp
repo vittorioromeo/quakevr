@@ -42,6 +42,7 @@ void  protect(int seat);
 void  place(int seat, glm::vec3 pos, bool stop);
 void  setShoulder(int seat, float weapon, float flags, float* previous = nullptr);
 int   moveType(int seat);
+void  setNoclip(int seat, bool enabled);
 void  walk(int seat);
 bool  onRungs(int seat);
 bool  teleport(int seat, glm::vec3& target);

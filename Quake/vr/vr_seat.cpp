@@ -224,6 +224,7 @@ void testButtons()
         const Scope in1(s1);
         const auto  secondView = currentCtx();
 #ifndef QVR_NO_TESTS
+        check(lootbeams::checkSeats(firstView, secondView), "each view builds and tracks its own loot beams");
         check(playersteps::checkSeatSteps(firstView, secondView),
               "a local touchdown only suppresses that seat’s duplicate step");
         check(modelcollide::checkSeatMotion(firstView, secondView), "each view has its own hand collision offset");

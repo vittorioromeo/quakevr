@@ -119,6 +119,11 @@ int moveType(int seat)
     const auto* p = progs::loopbackPlayer(seat);
     return p ? static_cast<int>(p->v.movetype) : -1;
 }
+void setNoclip(int seat, bool enabled)
+{
+    if (auto* p = progs::loopbackPlayer(seat))
+        p->v.movetype = static_cast<float>(enabled ? MOVETYPE_NOCLIP : MOVETYPE_WALK);
+}
 void walk(int seat)
 {
     if (auto* p = progs::loopbackPlayer(seat); p && static_cast<int>(p->v.movetype) == static_cast<int>(MOVETYPE_NOCLIP))

@@ -1,8 +1,10 @@
 // vr_lootbeams.cpp -- see vr_lootbeams.hpp.
 
+#include "vr_hand_seat_test.hpp"
+#include "vr_lootbeams_hosted.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_lootbeams.hpp"
 #include "cvar_type.h"
-#include "vr_box3d.hpp"
 #include "vr_client.hpp"
 #include "vr_color.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
@@ -16,9 +18,6 @@
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "cmd.h"
-#include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -32,9 +31,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_toolgun.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
@@ -101,7 +98,7 @@ struct Track
 {
     const qmodel_t* model{nullptr};
     glm::vec3       anchor{0.f};  // where it last came to (it moved: farther than moveSlack from here)
-    double          movedAt{0.0}; // when (cl.time)
+    double          movedAt{0.0}; // when (ctx.client().time)
     double          seen{-1.0};   // when last seen
     float           alpha{0.f};   // its beam's fade (0..1)
 };
@@ -124,12 +121,10 @@ struct Beam
 
 struct LootBeamScratch
 {
-    za::Vector<Track>       tracks;    // by entity number
-    za::Vector<Beam>        beams;     // this frame's (update)
     za::Vector<gfx::Vertex> triangles; // a view's (drawTranslucent)
     auto                    members()
     {
-        return mem::list(tracks, beams, triangles);
+        return mem::list(triangles);
     }
 };
 mem::Scratch<LootBeamScratch> lootbeamsScratch{"lootbeams"};
@@ -148,12 +143,14 @@ struct Counts
 
 struct LootbeamsState
 {
-    int    builtFrame{-1};  // host_framecount of the last update
-    double lastTime{-1.0};  // its cl.time
-    double printedAt{-1.0}; // vr_lootbeam_debug's last line (realtime)
-    Counts counts;
+    int               builtFrame{-1};  // host_framecount of the last update
+    double            lastTime{-1.0};  // its ctx.client().time
+    double            printedAt{-1.0}; // vr_lootbeam_debug's last line (realtime)
+    Counts            counts;
+    za::Vector<Track> tracks; // by entity number
+    za::Vector<Beam>  beams;  // this frame's (update)
 };
-LootbeamsState state;
+seat::PerSeat<LootbeamsState, seat::Lifetime::Client, seat::Replication::Local> perView{"loot beams"};
 
 [[nodiscard]] bool nameHasAny(const char* name, const char* const* parts, int count)
 {
@@ -255,40 +252,40 @@ void lootbeamsPlace(const entity_t& e, int num, Beam& b)
 }
 
 // Once a frame: the things to pick up in view, whether each rests (its fade).
-void update()
+void update(const SeatCtx& ctx, LootbeamsState& state)
 {
-    LootBeamScratch& s = lootbeamsScratch;
+    auto& s = state;
     s.beams.clear();
     state.counts     = Counts{};
-    const double now = cl.time;
+    const double now = ctx.client().time;
     if (now < state.lastTime)
     {
         s.tracks.clear(); // a new map, a loaded game
     }
     const float dt = static_cast<float>(za::clamp(now - za::max(state.lastTime, 0.0), 0.0, 0.1));
     state.lastTime = now;
-    if (vr_lootbeams.value == 0.f || cls.state != ca_connected || cl_max_edicts <= 0)
+    if (vr_lootbeams.value == 0.f || !ctx.hasWorld() || !ctx.entities() || ctx.client().num_entities <= 0)
     {
         return;
     }
     QVR_PROFILE("loot beams");
-    if (static_cast<int>(s.tracks.size()) < cl_max_edicts)
+    if (static_cast<int>(s.tracks.size()) < ctx.client().num_entities)
     {
-        s.tracks.resize(static_cast<za::SizeT>(cl_max_edicts));
+        s.tracks.resize(static_cast<za::SizeT>(ctx.client().num_entities));
     }
     const float settle     = za::max(vr_lootbeam_settle.value, 0.f);
     const float fadeIn     = za::max(vr_lootbeam_fade_in.value, 0.01f);
     const float magMin     = za::max(vr_lootbeam_mag_min.value, 0.f);
     const float saturation = za::clamp(vr_lootbeam_saturation.value, 0.f, 1.f);
-    for (int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < ctx.visibleCount(); i++)
     {
-        const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e < cl_entities || e >= cl_entities + cl_max_edicts)
+        const entity_t* e = ctx.visible(i);
+        if (!e || !e->model || e < ctx.entities() || e >= ctx.entities() + ctx.client().num_entities)
         {
             continue;
         }
-        const int num = static_cast<int>(e - cl_entities);
-        if (num <= cl.maxclients || num == cl.viewentity || view::find(e))
+        const int num = static_cast<int>(e - ctx.entities());
+        if (num <= ctx.client().maxclients || num == ctx.client().viewentity || view::find(e))
         {
             continue; // a player, or drawn by the view (in a hand, a holster)
         }
@@ -342,8 +339,9 @@ void update()
         Beam b{};
         b.toolgun = c == Category::Weapons && ZA_STRSTR(e->model->name, toolgunModel) != nullptr;
         // A reloadable gun with its magazine empty (or out): its own hue, so it is known to need ammo before it is grabbed.
-        b.emptyGun = !b.toolgun && c == Category::Weapons && net && !net->depleted && net->clipSize > 0 && net->clip <= 0 &&
-                     cl.stats[protocol::STAT_QVR_RELOADMODE] != 0 && vr_lootbeam_hue_weapons_empty.value >= 0.f;
+        b.emptyGun      = !b.toolgun && c == Category::Weapons && net && !net->depleted && net->clipSize > 0 &&
+                          net->clip <= 0 && ctx.client().stats[protocol::STAT_QVR_RELOADMODE] != 0 &&
+                          vr_lootbeam_hue_weapons_empty.value >= 0.f;
         const float hue = (b.toolgun    ? &vr_lootbeam_hue_toolgun
                            : b.emptyGun ? &vr_lootbeam_hue_weapons_empty
                                         : categoryHue[static_cast<int>(c)])
@@ -501,19 +499,17 @@ void appendDebug(za::Vector<gfx::Vertex>& out, const Beam& b, const glm::vec3& e
 // vr_lootbeams_report: this frame's beams (entity, category, model, fade, where) and the counts.
 void lootbeamsReport_f()
 {
-    const LootBeamScratch& s = lootbeamsScratch;
+    const auto  ctx   = seat::currentCtx({});
+    const auto& state = perView.get(ctx);
+    const auto& s     = state;
     for (const Beam& b : s.beams)
     {
-        const entity_t&         e   = cl_entities[b.num];
+        if (!ctx.entities() || b.num <= 0 || b.num >= ctx.client().num_entities)
+            continue;
+        const entity_t&         e   = ctx.entities()[b.num];
         const client::EntityVr* net = client::entityVr(b.num);
         // (A local game's edict: who carries it, as the server sees it.)
-        int carrier = -1;
-        if (sv.active && b.num < sv.qcvm.num_edicts && progs::fields().carry_player >= 0)
-        {
-            progs::ServerVm vm;
-            carrier = progs::fieldInt(EDICT_NUM(b.num), progs::fields().carry_player);
-            carrier = carrier > 0 ? NUM_FOR_EDICT(PROG_TO_EDICT(carrier)) : 0;
-        }
+        const int carrier = carrierOf(b.num);
         Con_Printf("lootbeam %d %s %s fade %.2f at %.0f %.0f %.0f (server's byte %d, carried by %d)",
                    b.num,
                    categoryNames[static_cast<int>(b.category)],
@@ -562,183 +558,39 @@ void lootbeamsReport_f()
         n.toolguns,
         n.emptyGuns);
 }
-
-// What vr_lootbeam_test lays out, in turn: weapon props, magazines (full, nearly empty), boxes, armour, a power-up.
-struct TestThing
-{
-    const char* classname; // nullptr: a magazine (QC VR_Reload_MakeRound)
-    const char* key;
-    float       value; // the key's (a magazine: its rounds of the nailgun's 24)
-    float       lift;
-};
-constexpr TestThing testThings[] = {
-    {"func_weapon_grabbable", "weapon", 4.f, 8.f}, // shotgun
-    {nullptr, nullptr, 24.f, 4.f},                 // a full nailgun magazine
-    {"func_weapon_grabbable", "weapon", 6.f, 8.f}, // nailgun
-    {"item_shells", nullptr, 0.f, 0.f},
-    {"func_weapon_grabbable", "weapon", 10.f, 8.f}, // rocket launcher
-    {nullptr, nullptr, 2.f, 4.f},                   // a nearly empty one (no beam at vr_lootbeam_mag_min 0.25)
-    {"item_health", nullptr, 0.f, 0.f},
-    {"func_weapon_grabbable", "weapon", 7.f, 8.f}, // super nailgun
-    {"item_armor1", nullptr, 0.f, 0.f},
-    {"func_weapon_grabbable", "weapon", 11.f, 8.f}, // thunderbolt
-    {"item_artifact_super_damage", nullptr, 0.f, 24.f},
-    {"func_weapon_grabbable", "weapon", 5.f, 8.f}, // super shotgun
-};
-
-// vr_lootbeam_test [count] [gibs]: `count` things to pick up (12) laid out in rows ahead of the player, 40 units apart,
-// in turn weapon props, nailgun magazines (full, nearly empty), ammo, health, armour, quad damage; with `gibs` (0..),
-// that many gibs thrown among them (the look among the gore; the cost with Performance Profile); with `toolgun` (1), a
-// toolgun too, nearer (its own hue and taller beam).
-void lootbeamsTest_f()
-{
-    if (!sv.active || svs.maxclients < 1)
-    {
-        Con_Printf("vr_lootbeam_test: no game running\n");
-        return;
-    }
-    const int count = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 12, 1, 256);
-    const int gibs  = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0, 0, 256);
-    glm::vec3 feet{0.f};
-    float     yaw = 0.f;
-    {
-        progs::ServerVm vm;
-        edict_t*        player = progs::playerEdict();
-        feet = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.mins[2]};
-        yaw  = player->v.angles[1];
-    }
-    const float     a = glm::radians(yaw);
-    const glm::vec3 fwd{za::cos(a), za::sin(a), 0.f};
-    const glm::vec3 side{-fwd.y, fwd.x, 0.f};
-    constexpr int   perRow  = 8;
-    constexpr float spacing = 40.f;
-    int             made = 0, mags = 0;
-    for (int i = 0; i < count; i++)
-    {
-        const TestThing& thing = testThings[i % static_cast<int>(sizeof(testThings) / sizeof(testThings[0]))];
-        const int        row   = i / perRow;
-        const int        col   = i % perRow;
-        const glm::vec3  at    = feet + fwd * (96.f + spacing * static_cast<float>(row)) +
-                                 side * (spacing * (static_cast<float>(col) - (perRow - 1) * 0.5f)) +
-                                 glm::vec3{0.f, 0.f, thing.lift + 1.f};
-        const glm::vec3  angles{0.f, yaw + 180.f + 37.f * static_cast<float>(i), 0.f};
-        if (thing.classname)
-        {
-            made += box3d::spawnClass(thing.classname, at, angles, nullptr, thing.key, thing.value) != nullptr;
-            continue;
-        }
-        progs::ServerVm vm;
-        const func_t    fn = progs::findFunction("VR_Reload_MakeRound");
-        if (fn > 0)
-        {
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-            G_FLOAT(OFS_PARM0)     = static_cast<float>(WID_NAILGUN);
-            G_FLOAT(OFS_PARM1)     = 2.f; // AID_NAILS
-            G_FLOAT(OFS_PARM2)     = thing.value;
-            progs::setVecParm(OFS_PARM3, at);
-            progs::setVecParm(OFS_PARM4, {0.f, angles.y, 90.f});
-            PR_ExecuteProgram(static_cast<func_t>(fn));
-            made += PROG_TO_EDICT(G_INT(OFS_RETURN)) != qcvm->edicts;
-            mags++;
-        }
-    }
-    int thrown = 0;
-    if (gibs > 0)
-    {
-        progs::ServerVm vm;
-        const func_t    fn   = progs::findFunction("ThrowGib");
-        edict_t*        from = fn > 0 ? ED_Alloc() : nullptr;
-        if (from)
-        {
-            const char* const gibModels[] = {"progs/gib1.mdl", "progs/gib2.mdl", "progs/gib3.mdl"};
-            for (int g = 0; g < gibs; g++)
-            {
-                const int       row = g % za::max(1, (count + perRow - 1) / perRow);
-                const glm::vec3 at  = feet + fwd * (96.f + spacing * static_cast<float>(row)) +
-                                      side * (spacing * (static_cast<float>(g % perRow) - (perRow - 1) * 0.5f + 0.5f)) +
-                                      glm::vec3{0.f, 0.f, 16.f};
-                geom::store(at, from->v.origin);
-                pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(from);
-                G_INT(OFS_PARM0)       = PR_SetEngineString(gibModels[g % 3]);
-                G_FLOAT(OFS_PARM1)     = -20.f;
-                PR_ExecuteProgram(static_cast<func_t>(fn));
-                thrown++;
-            }
-            ED_Free(from);
-        }
-    }
-    // A toolgun among them (its own hue and a beam twice as high), nearer than the rows.
-    const bool toolgunToo  = Cmd_Argc() > 3 && Q_atoi(Cmd_Argv(3)) != 0;
-    const bool toolgunMade = toolgunToo &&
-                             box3d::spawnClass("func_weapon_grabbable",
-                                               feet + fwd * 64.f + glm::vec3{0.f, 0.f, 9.f},
-                                               glm::vec3{0.f, yaw + 90.f, 0.f},
-                                               nullptr,
-                                               "weapon",
-                                               static_cast<float>(toolgun::weaponId)) != nullptr;
-    Con_Printf("lootbeam test: %d of %d made (%d magazines), %d gibs thrown%s\n",
-               made,
-               count,
-               mags,
-               thrown,
-               toolgunToo ? (toolgunMade ? ", a toolgun" : ", no toolgun") : "");
-}
-
-// vr_lootbeam_empty_test: every other weapon lying about (a weapon prop with a magazine, not in a hand) has its
-// magazine emptied, to see the empty weapons' beams (vr_lootbeam_hue_weapons_empty) beside the loaded ones'.
-void emptyTest_f()
-{
-    if (!sv.active || progs::fields().weaponinst < 0 || progs::fields().wi_clip < 0)
-    {
-        Con_Printf("vr_lootbeam_empty_test: no game running\n");
-        return;
-    }
-    int seen = 0, emptied = 0;
-    {
-        progs::ServerVm vm;
-        progs::forEachEdict(svs.maxclients + 1,
-                            [&](edict_t* ent)
-        {
-            const int instProg = progs::fieldInt(ent, progs::fields().weaponinst);
-            if (instProg <= 0)
-            {
-                return;
-            }
-            edict_t* const inst = PROG_TO_EDICT(instProg);
-            if (inst == qcvm->edicts || inst->free || progs::fieldFloat(inst, progs::fields().wi_clip) <= 0.f)
-            {
-                return;
-            }
-            if (seen++ % 2 == 0)
-            {
-                progs::setFieldFloat(inst, progs::fields().wi_clip, 0.f);
-                emptied++;
-            }
-        });
-    }
-    Con_Printf("lootbeam empty test: %d of %d loaded weapons emptied\n", emptied, seen);
-}
-
 } // namespace
 
+#ifndef QVR_NO_TESTS
+bool checkSeats(const SeatCtx& a, const SeatCtx& b)
+{
+    auto&     first  = perView.get(a);
+    auto&     second = perView.get(b);
+    const int old    = first.builtFrame;
+    const int other  = second.builtFrame;
+    first.builtFrame = other == 0 ? 1 : 0;
+    const bool separate = second.builtFrame == other && &first.beams != &second.beams && &first.tracks != &second.tracks;
+    first.builtFrame = old;
+    return separate;
+}
+#endif
 void init()
 {
     Cmd_AddCommand("vr_lootbeams_report", lootbeamsReport_f);
-    Cmd_AddCommand("vr_lootbeam_test", lootbeamsTest_f);
-    Cmd_AddCommand("vr_lootbeam_empty_test", emptyTest_f);
+    initTests();
 }
 
 void drawTranslucent()
 {
-    if (state.builtFrame != host_framecount)
+    if (portals::viewing())
+        return;
+    const auto ctx = seat::currentCtx({});
+    auto&      s   = perView.get(ctx);
+    if (s.builtFrame != host_framecount)
     {
-        state.builtFrame = host_framecount;
-        update();
+        s.builtFrame = host_framecount;
+        update(ctx, s);
     }
-    LootBeamScratch& s = lootbeamsScratch;
-    if (s.beams.empty() || vr_lootbeams.value == 0.f || portals::viewing())
+    if (s.beams.empty() || vr_lootbeams.value == 0.f)
     {
         return;
     }
@@ -753,7 +605,7 @@ void drawTranslucent()
     {
         return;
     }
-    za::Vector<gfx::Vertex>& out = s.triangles;
+    za::Vector<gfx::Vertex>& out = lootbeamsScratch.triangles;
     out.clear();
     out.reserve(s.beams.size() * 42);
     for (const Beam& b : s.beams)
