@@ -2,7 +2,7 @@
 
 // vr_slottable.hpp -- the data tables (design review 3): per-slot values (`Slots` slots, each with the same `Keys` keys)
 // read from a data file, with no cvars: the weapons' (quakevr/data/weapons.txt, vr_weapons.cpp), the props'
-// (quakevr/data/props.txt, vr_props.cpp) and the monster groups' (quakevr/data/groups.txt, vr_mgroups.cpp).
+// (quakevr/data/props.txt, vr_props.cpp) and the monster groups' (quakevr/data/groups.txt, vr_mgroup_data.cpp).
 // docs/vr-port/CODE_STYLE.md, "Canonical helpers".
 
 #include "cvar_type.h"

@@ -442,7 +442,6 @@ shared -> server ?dropCarvedParts@hull@qvr@@YAXXZ
 shared -> server ?dropShippedEqual@agpose@qvr@@YAHXZ
 shared -> server ?editSerial@brushes@qvr@@YAIXZ
 shared -> server ?find@brushes@qvr@@YAPEBUBrush@12@H@Z
-shared -> server ?findStandIn@mgroups@qvr@@YAPEAUcvar_s@@PEBD@Z
 shared -> server ?forEach@brushes@qvr@@YAXV?$FunctionRef@$$A6AXAEBUBrush@brushes@qvr@@@Z@za@@@Z
 shared -> server ?headPropMass@box3d@qvr@@YAMPEBD@Z
 shared -> server ?hostedContents@geomodwater@qvr@@YAHPEAM@Z
@@ -451,7 +450,6 @@ shared -> server ?kindName@agpose@qvr@@YAPEBDH@Z
 shared -> server ?kindTitle@agpose@qvr@@YAPEBDH@Z
 shared -> server ?materialOf@blastcarve@qvr@@YA?AW4Material@12@PEBD@Z
 shared -> server ?migrateCategories@agpose@qvr@@YAHPEAH@Z
-shared -> server ?migrateStruggleClasses@mgroups@qvr@@YAXPEBD@Z
 shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@@Z
 shared -> server ?pending@blastcarve@qvr@@YAHXZ
 shared -> server ?pendingStep@blastcarve@qvr@@YAHXZ
@@ -462,12 +460,10 @@ shared -> server ?registerTestCommands@geomodwater@qvr@@YAXXZ
 shared -> server ?relative@moveguard@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBU34@0M@Z
 shared -> server ?remove@brushes@qvr@@YA_NH@Z
 shared -> server ?setBoxes@geomod@qvr@@YAXAEBV?$Vector@U?$vec@$02N$0A@@glm@@@za@@@Z
-shared -> server ?setStandIn@mgroups@qvr@@YA_NPEAUcvar_s@@PEBD@Z
 shared -> server ?shippedKind@agpose@qvr@@YAHH@Z
 shared -> server ?speed@moveguard@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBU34@@Z
 shared -> server ?spill@geomodwater@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0_N@Z
 shared -> server ?staging@geomod@qvr@@YA_NXZ
-shared -> server ?standIns@mgroups@qvr@@YA?AU?$Span@Ucvar_s@@@za@@XZ
 shared -> server ?textureAt@brushes@qvr@@YAPEAUtexture_s@@H@Z
 shared -> server ?textureCount@brushes@qvr@@YAHXZ
 shared -> server ?usableTexture@brushes@qvr@@YA_NPEBUtexture_s@@@Z

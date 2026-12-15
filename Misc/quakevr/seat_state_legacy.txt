@@ -3324,12 +3324,6 @@ Quake/vr/vr_menuui.cpp|statusBox 1
 Quake/vr/vr_menuui.cpp|toolbars 1
 Quake/vr/vr_mgroups.cpp|@qcvm 1
 Quake/vr/vr_mgroups.cpp|@sv 2
-Quake/vr/vr_mgroups.cpp|healthExampleText 1
-Quake/vr/vr_mgroups.cpp|memberText 1
-Quake/vr/vr_mgroups.cpp|memberTextMade 1
-Quake/vr/vr_mgroups.cpp|struggleText 1
-Quake/vr/vr_mgroups.cpp|struggleTextMade 1
-Quake/vr/vr_mgroups.cpp|values 1
 Quake/vr/vr_model_observations.cpp|@currentCtx 3
 Quake/vr/vr_modelcollide.cpp|@cl 23
 Quake/vr/vr_modelcollide.cpp|@cl_entities 10
