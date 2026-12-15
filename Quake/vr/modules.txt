@@ -565,3 +565,5 @@ client predicted vr/vr_toolgun_view
 shared stateless vr/vr_toolgun_geometry
 server authoritative vr/vr_climb
 client predicted vr/vr_climb_view
+server authoritative vr/vr_climbrope
+client replicated vr/vr_climbrope_view

@@ -41,7 +41,7 @@ enum class SlamStep
     Settle,
 };
 
-struct SlamTest
+struct SlamTest : Slam
 {
     SlamStep  step{SlamStep::Off};
     za::U32   rng{1u};
@@ -60,17 +60,13 @@ struct SlamTest
     bool      rope{false};        // (ropebunch) vr_rope_slam_test: vrstart's tower rope, not the chain
     glm::vec3 dir{0.f, 1.f, 0.f}; // the way he runs at it (level, unit)
                                   // his body's fastest while held
-    glm::vec3 target{0.f};
-    glm::vec3 lastOrigin{0.f};
-    float     ySeen{-1e9f};               // the farthest ahead he got
-    float     pushBack{0.f}, pushAt{0.f}; // his fastest back off the wall (after the farthest), and when
-    float     shortest{1e9f}, heldShortest{1e9f}, settleShortest{1e9f}, settleLongest{0.f}, jostle{0.f};
-    float     shortestAt{0.f};
-    int       shortestPiece{-1};
-    // (chainbunch3) As the client draws it while watched: its links' middles one to the next over their pitch (a chain),
-    // and each piece's drawn material (the links' or braid's rest coordinate, braidNodes) over its drawn length.
-    float          drawnLinkLo{1e9f}, drawnLinkHi{0.f}, drawnShareLo{1e9f}, drawnShareHi{0.f};
-    int            drawnFrames{0};
+    glm::vec3      target{0.f};
+    glm::vec3      lastOrigin{0.f};
+    float          ySeen{-1e9f};               // the farthest ahead he got
+    float          pushBack{0.f}, pushAt{0.f}; // his fastest back off the wall (after the farthest), and when
+    float          shortest{1e9f}, heldShortest{1e9f}, settleShortest{1e9f}, settleLongest{0.f}, jostle{0.f};
+    float          shortestAt{0.f};
+    int            shortestPiece{-1};
     char           staminaWas[32]{};
     testkit::Tally tally;
 };
@@ -122,71 +118,6 @@ void slamMeasure(SlamTest& t, const Rope& r, bool held)
 }
 
 // (chainbunch3, his VR note 2026-12-05 18:53: "the chain links still bunch together" with every server-side test
-// passing) Rope `ent` as the client draws it this frame (drawOpaque's build: shownOf, smoothInto, braidNodes,
-// Cord::build): the drawn links' middles one to the next over the link pitch (a chain only) and each piece's drawn
-// length over the rest coordinate the drawing gives it (its links or braid squeezed: under 1). False: not drawn.
-bool slamSampleDrawn(SlamTest& t, int ent)
-{
-    const auto it = clientRopes.find(ent);
-    if (it == clientRopes.end() || it->second.p.size() < 2 || it->second.modelled)
-    {
-        return false;
-    }
-    ClientRope&                  c = it->second;
-    const za::Vector<glm::vec3>& q = shownOf(c);
-    za::Vector<glm::vec3>        sm;
-    za::Vector<float>            along;
-    za::Vector<gfx::TubeRing>    rings;
-    smoothInto(q, sm);
-    braidNodes(c, q, along);
-    constexpr int cuts = 4; // (smoothInto's)
-    for (za::SizeT j = 0; j + 1 < q.size() && (j + 1) * cuts < along.size(); j++)
-    {
-        const float mat   = along[(j + 1) * cuts] - along[j * cuts];
-        const float share = glm::distance(q[j], q[j + 1]) / za::max(mat, 1e-3f);
-        t.drawnShareLo    = za::min(t.drawnShareLo, share);
-        t.drawnShareHi    = za::max(t.drawnShareHi, share);
-    }
-    if (c.chain)
-    {
-        const coil::Style st = styleOf(c);
-        coil::Cord        cord;
-        cord.shape(sm.data(), sm.size(), st);
-        cord.alongNodes(along.data(), along.size());
-        int sides = 0;
-        if (!cord.build(vecOf(r_refdef.vieworg), rings, sides))
-        {
-            return false;
-        }
-        constexpr int ringsPerLink = 9; // (wallTestSampleLinks')
-        const int     nLinks       = cord.links();
-        const float   pitch        = st.linkLength * units::metresToUnits();
-        if (nLinks < 2 || rings.size() != static_cast<za::SizeT>(nLinks * ringsPerLink) || pitch <= 0.f)
-        {
-            return false;
-        }
-        const auto mid = [&rings](int k)
-        {
-            const za::SizeT b = static_cast<za::SizeT>(k * ringsPerLink);
-            return 0.5f * (glm::vec3{rings[b + 2].mid} + glm::vec3{rings[b + 5].mid});
-        };
-        // (the links over the rope's drawn length only: the last ones may hang past its end, extrapolated)
-        float arc = 0.f;
-        for (za::SizeT j = 0; j + 1 < q.size(); j++)
-        {
-            arc += glm::distance(q[j], q[j + 1]);
-        }
-        for (int k = 0; k + 1 < nLinks && (static_cast<float>(k) + 1.5f) * pitch < arc; k++)
-        {
-            const float gap = glm::distance(mid(k), mid(k + 1)) / pitch;
-            t.drawnLinkLo   = za::min(t.drawnLinkLo, gap);
-            t.drawnLinkHi   = za::max(t.drawnLinkHi, gap);
-        }
-    }
-    t.drawnFrames++;
-    return true;
-}
-
 void slamFrame()
 {
     SlamTest& t  = slamTest;
@@ -348,8 +279,7 @@ void slamFrame()
             pl->v.velocity[1]   = run.y;
             pl->v.velocity[2]   = 0.f;
             pl->v.flags         = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-            cl.viewangles[0]    = -20.f;
-            cl.viewangles[1]    = glm::degrees(za::atan2(t.dir.y, t.dir.x));
+            observation::steer(-20.f, glm::degrees(za::atan2(t.dir.y, t.dir.x)));
             SV_LinkEdict(pl, false);
             t.lastOrigin = vecOf(pl->v.origin);
             if (++t.placeFrames % 4 == 2)

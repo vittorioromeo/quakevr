@@ -12272,3 +12272,7 @@ The client handles input, frame actions, ghost drawing, replica picking and drag
 ### Climbing poses (2026-12-15)
 
 Climb stats, shared hand timing and grip direction stay in one place. Hold search uses the supplied movement callbacks on replay. The hand pose and replica traces are client-side, and probe commands resolve the issuing seat. Climb hands, simulated rope, chain and pole grips (35 checks), mantle, multiplayer climb 14/14, seat matrix, both Windows releases, dev and Android native passed. The network pull-height timing check varied from 6.75 to 10.02 with the same binary and failed at 7.00 on the exact pre-split build too. All 30 prediction checks passed on rerun without edits.
+
+### Rope replication, rendering and physics (2026-12-15)
+
+The final mixed implementation now has separate server physics and client rendering, prediction and observation code. Both sides use the same pole boxes and cut-face math. Each seat owns its tool preview. Rope checks passed 16/16, cut 27/27 and touch 26/26, plus network ropes, climbing, poles, monkey bars and anchors. Fixed the pole harness to exclude the initial teleport and measure prediction misses. The old counter included exact matches. All 15 checks passed twice on each side of the change, with no error on the measured walks. Windows, Android, seat matrix and 106 boundary probes passed.

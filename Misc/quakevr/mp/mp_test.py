@@ -2042,7 +2042,11 @@ def pole(s, vr_viewer=False):
             b.cmd("vr_mp_predict_report")
             _, l = b.wait(r"mp_predict: ", 10, since, "B's prediction report")
             return fields(l)
-        was = pred()
+        # Exclude put_at's teleport. corr_n counts every compared state, even exact matches.
+        b.quiet(r"mp_predict_corr: ", 0.5, 10, "B settled after placement")
+        since = b.mark()
+        b.cmd("vr_mp_predict_report reset")
+        b.wait(r"mp_predict: ", 10, since, "B reset prediction after teleport")
         b.cmd("+forward")
         pushed = 0
         for _ in range(120):  # (until he has pushed against it for 10 reads: his box stops 8.5 units off the pole)
@@ -2053,13 +2057,14 @@ def pole(s, vr_viewer=False):
         b.cmd("-forward")
         now = pred()
         bat = org_of(status(srv), "mp_client", "slot", eb - 1)
-        dn = int(now["corr_n"]) - int(was["corr_n"])
+        samples, misses = int(now["exact_n"]), int(now["exact_miss"])
         # (ropes8e) stopped by its box on the server: his box against entities (8 half) off its face (1.5), not through
         # (ropes8d had him at y -474: passSolids took his touching box as in one, ROUND25 ropes8e)
         s.check("B walking into the pole (not taking it) is stopped by its box: the server has him at %s (the pole at y "
                 "-450, his box's face 9.5 off it)" % (bat,), bool(bat) and -444.0 <= bat[1] <= -438.0)
-        s.check("B's walk at the pole predicted as the server ran it: prediction on=%s, %d corrections more (2 at most), "
-                "the most %s" % (now["on"], dn, now["corr_max"]), now["on"] == "1" and dn <= 2)
+        s.check("B's walk at the pole predicted as the server ran it: prediction on=%s, %d misses in %d comparisons "
+                "(2 misses at most), largest correction %s" % (now["on"], misses, samples, now["corr_max"]),
+                now["on"] == "1" and samples > 0 and misses <= 2 and float(now["corr_max"]) < 1.0)
         srv.cmd("vr_flat_rope 1")
         b.cmd("vr_flat_rope 1")
         put_at(srv, b, eb, POLE_B_AT, 270)

@@ -35,11 +35,11 @@ struct TouchTest
     // (ropehand) Per phase as lag: the most the drawn carried point was off the axis the fingers wrapped (units), the
     // most a frame moved a finger's joint curl (index to little), the thumb's curl (curl frames) and its base turn
     // (degrees), over the frames measured in a row (gripWas: the frame before's grip).
-    float           gripOff[4]{}, fingerJump[4]{}, thumbCurlJump[4]{}, thumbTurnJump[4]{};
-    view::DrawnGrip gripWas;
-    int             gripWasFrame{-1};
-    int             flips[4]{}; // the frames the piece's way through the fist turned round
-    float           wayWas{0.f};
+    float     gripOff[4]{}, fingerJump[4]{}, thumbCurlJump[4]{}, thumbTurnJump[4]{};
+    DrawnGrip gripWas;
+    int       gripWasFrame{-1};
+    int       flips[4]{}; // the frames the piece's way through the fist turned round
+    float     wayWas{0.f};
     // (ropecut) Lifted and held: the most its first pieces bent off the fist's channel (degrees) and hung under the
     // fist (units); the most the drawn curve's first step out of the fist was off the drawn channel (degrees)
     float bendMost{0.f}, dropMost{0.f}, fistOff{0.f};
@@ -141,18 +141,6 @@ void touchTestBox(const glm::vec3& c, const glm::vec3& half, const glm::vec3& ve
         *rest = sum;
     }
     return len;
-}
-
-// The loose piece's braid length as the client draws it (braidNodes' last place); -1: not on the client.
-[[nodiscard]] float touchTestBraid(int num)
-{
-    auto it = clientRopes.find(num);
-    if (it == clientRopes.end() || it->second.p.size() < 2)
-    {
-        return -1.f;
-    }
-    braidNodes(it->second, it->second.p, scratch.braid);
-    return scratch.braid.empty() ? -1.f : scratch.braid.back();
 }
 
 void touchTestFrame()
@@ -483,7 +471,7 @@ void touchTestFrame()
             if (t.frames == 16 + touchHold)
             {
                 glm::vec3  centre, dir;
-                const bool drawn   = view::drawnGripChannel(1, centre, dir);
+                const bool drawn   = observation::channel(1, centre, dir);
                 const bool carried = lr->carryClient >= 0 && lr->carryHand == 1 && lr->carryPoint >= 0;
                 t.tally.check(carried,
                               touchTestName,
@@ -523,9 +511,9 @@ void touchTestFrame()
                     // rope (ropeWraps, thumbHolds: the climbing plays' checks). (ropecut: the drawn curve's steps either
                     // side of the carried point against the drawn channel; the points either side now hang off it)
                     const za::SizeT              cp  = static_cast<za::SizeT>(lr->carryPoint);
-                    auto                         cit = clientRopes.find(t.loose);
-                    const za::Vector<glm::vec3>& sm  = cit != clientRopes.end() ? cit->second.builtSmooth : lr->p;
-                    const za::SizeT              at  = cit != clientRopes.end() ? cp * 4 : cp;
+                    auto                         cit = replica(t.loose);
+                    const za::Vector<glm::vec3>& sm  = cit != nullptr ? cit->builtSmooth : lr->p;
+                    const za::SizeT              at  = cit != nullptr ? cp * 4 : cp;
                     const glm::vec3 way = at < sm.size() ? sm[at + 1 < sm.size() ? at + 1 : at] - sm[at > 0 ? at - 1 : at]
                                                          : glm::vec3{0.f};
                     const float slant = glm::length(way) > 1e-3f
@@ -625,15 +613,15 @@ void touchTestFrame()
                               : t.frames > turnFrom + 8 && t.frames <= turnTo ? 2
                               : t.frames > snapAt && t.frames <= snapTo       ? 3
                                                                               : -1;
-            auto      it    = clientRopes.find(t.loose);
+            auto      it    = replica(t.loose);
             glm::vec3 centre, dir;
-            if (phase >= 0 && it != clientRopes.end() && view::drawnGripChannel(1, centre, dir))
+            if (phase >= 0 && it != nullptr && observation::channel(1, centre, dir))
             {
                 // The client's points as built for drawing last frame against the server's of the tick whose hand was
                 // where the drawn fist is (the piece where the server had it when its hand was there): the points 3
                 // to 6 either side of the carried one (the nearer ones are laid along the fist's channel). Drawn a
                 // tick behind or ahead of the fist, they are off by the tick's move.
-                const za::Vector<glm::vec3>& q = it->second.builtCarried;
+                const za::Vector<glm::vec3>& q = it->builtCarried;
                 const za::SizeT              k = static_cast<za::SizeT>(lr->carryPoint);
                 // The server's tick whose carried point was nearest the drawn fist (this one or the last two)
                 const za::Vector<glm::vec3>* match = nullptr;
@@ -646,7 +634,7 @@ void touchTestFrame()
                         match = s;
                     }
                 }
-                if (match && k < q.size() && it->second.builtTime == cl.time) // (built for the fist read)
+                if (match && k < q.size() && it->builtTime == viewTime()) // (built for the fist read)
                 {
                     float shape = 0.f;
                     for (int o = -6; o <= 6; o++)
@@ -664,8 +652,8 @@ void touchTestFrame()
                     t.matchOff[phase] = za::max(t.matchOff[phase], near);
                 }
                 // (ropehand) The rope through what the fingers wrap, and the grip steady frame to frame
-                view::DrawnGrip g;
-                if (k < q.size() && it->second.builtTime == cl.time && view::drawnGrip(1, g) && g.held)
+                DrawnGrip g;
+                if (k < q.size() && it->builtTime == viewTime() && observation::grip(1, g) && g.held)
                 {
                     const glm::vec3 d = q[k] - g.heldAt;
                     t.gripOff[phase]  = za::max(t.gripOff[phase], glm::length(d - g.heldUp * glm::dot(d, g.heldUp)));
@@ -807,11 +795,11 @@ void touchTestFrame()
                         t.dropMost       = za::max(t.dropMost, lr->p[k].z - lr->p[j].z);
                     }
                 }
-                auto      it = clientRopes.find(t.loose);
+                auto      it = replica(t.loose);
                 glm::vec3 centre, dir;
-                if (it != clientRopes.end() && it->second.builtTime == cl.time && view::drawnGripChannel(1, centre, dir))
+                if (it != nullptr && it->builtTime == viewTime() && observation::channel(1, centre, dir))
                 {
-                    const za::Vector<glm::vec3>& sm = it->second.builtSmooth;
+                    const za::Vector<glm::vec3>& sm = it->builtSmooth;
                     const za::SizeT              at = k * 4;
                     for (int side = -1; side <= 1; side += 2)
                     {

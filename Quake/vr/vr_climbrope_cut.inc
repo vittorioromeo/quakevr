@@ -908,13 +908,13 @@ void cutTestFrame()
             break;
         case 14: // ... and the client draws it so, its cut end with it
         {
-            const auto  c      = clientRopes.find(t.lower);
-            const bool  has    = c != clientRopes.end() && c->second.p.size() > 1;
-            const float spread = has ? glm::distance(c->second.p.front(), c->second.p.back()) : 0.f;
-            if (has && c->second.face[0] != glm::vec3{0.f} && spread > 0.f)
+            const auto  c      = replica(t.lower);
+            const bool  has    = c != nullptr && c->p.size() > 1;
+            const float spread = has ? glm::distance(c->p.front(), c->p.back()) : 0.f;
+            if (has && c->face[0] != glm::vec3{0.f} && spread > 0.f)
             {
                 const Rope* lower = ropeOf(t.lower);
-                t.tally.check(lower && spread > 0.5f * lower->params.length && c->second.face[1] == glm::vec3{0.f},
+                t.tally.check(lower && spread > 0.5f * lower->params.length && c->face[1] == glm::vec3{0.f},
                               cutTestName,
                               va("loaded: the client draws the loose part spread out (%.0f), its cut end with its face, "
                                  "%d frames after",
@@ -953,7 +953,7 @@ void cutTestFrame()
                 }
                 else
                 {
-                    t.shotAt += eyeAt - vecOf(r_refdef.vieworg);
+                    t.shotAt += eyeAt - observation::eye();
                 }
                 Cbuf_AddText(
                     va("setpos %.1f %.1f %.1f 0 %.1f 0\nvr_mock_look %.1f 0\n", t.shotAt.x, t.shotAt.y, t.shotAt.z, face, look));
@@ -968,29 +968,29 @@ void cutTestFrame()
                     end.x,
                     end.y,
                     end.z,
-                    glm::distance(eyeAt, vecOf(r_refdef.vieworg)),
-                    r_refdef.viewangles[0],
-                    r_refdef.viewangles[1],
+                    glm::distance(eyeAt, observation::eye()),
+                    observation::angles()[0],
+                    observation::angles()[1],
                     look,
                     face);
-                const auto drawn = clientRopes.find(t.stage == 12 ? t.upper : t.lower);
-                const bool has   = drawn != clientRopes.end() && drawn->second.p.size() > 1;
+                const auto drawn = replica(t.stage == 12 ? t.upper : t.lower);
+                const bool has   = drawn != nullptr && drawn->p.size() > 1;
                 Con_Printf(
                     "%s: the client's: %d points from %.0f %.0f %.0f to %.0f %.0f %.0f, %d rings built frame %d "
                     "(now %d), %d drawn %d culled\n",
                     cutTestName,
-                    has ? static_cast<int>(drawn->second.p.size()) : 0,
-                    has ? drawn->second.p[0].x : 0.f,
-                    has ? drawn->second.p[0].y : 0.f,
-                    has ? drawn->second.p[0].z : 0.f,
-                    has ? drawn->second.p.back().x : 0.f,
-                    has ? drawn->second.p.back().y : 0.f,
-                    has ? drawn->second.p.back().z : 0.f,
-                    has ? static_cast<int>(drawn->second.batch.count) : 0,
-                    has ? drawn->second.builtFrame : 0,
+                    has ? static_cast<int>(drawn->p.size()) : 0,
+                    has ? drawn->p[0].x : 0.f,
+                    has ? drawn->p[0].y : 0.f,
+                    has ? drawn->p[0].z : 0.f,
+                    has ? drawn->p.back().x : 0.f,
+                    has ? drawn->p.back().y : 0.f,
+                    has ? drawn->p.back().z : 0.f,
+                    has ? static_cast<int>(batchCount(t.stage == 12 ? t.upper : t.lower)) : 0,
+                    has ? drawn->builtFrame : 0,
                     host_framecount,
-                    drawStats.drawn,
-                    drawStats.culled);
+                    frameStats().drawn,
+                    frameStats().culled);
                 Cbuf_AddText("screenshot\n");
             }
             if (t.frames == cutSettle * 2 + 16)
@@ -1347,9 +1347,8 @@ void tarzanCarryTestFrame()
         pl->v.velocity[1] = 0.f;
         pl->v.velocity[2] = 0.f;
         pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-        cl.viewangles[0]  = pitch;
-        cl.viewangles[1]  = yaw;
-        cl.viewangles[2]  = 0.f;
+        observation::steer(pitch, yaw);
+        observation::levelRoll();
         SV_LinkEdict(pl, false);
     };
     switch (t.stage)
@@ -1389,8 +1388,7 @@ void tarzanCarryTestFrame()
             t.frames = 0;
             return;
         case 2: // grab Beat 4 Tarzan rope
-            cl.viewangles[0] = -20.f;
-            cl.viewangles[1] = 90.f;
+            observation::steer(-20.f, 90.f);
             if (climbing)
             {
                 Con_Printf("%s: tarzan: grabbed Beat 4 rope at y=%.1f z=%.1f\n",
@@ -1410,8 +1408,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 3: // monkey-traverse forward along Beat 4 rope, then swing dagger to cut it while climbing
-            cl.viewangles[0] = t.sawCut ? -30.f : 0.f;
-            cl.viewangles[1] = 90.f;
+            observation::steer(t.sawCut ? -30.f : 0.f, 90.f);
             if (t.frames == 45)
             {
                 sendNow("-forward\n");
@@ -1526,8 +1523,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 5: // grab Beat 5 monkey bar
-            cl.viewangles[0] = -20.f;
-            cl.viewangles[1] = 90.f;
+            observation::steer(-20.f, 90.f);
             if (climbing)
             {
                 Con_Printf("%s: tarzan: grabbed Beat 5 monkey bar at (%.1f %.1f %.1f)\n",
@@ -1547,8 +1543,7 @@ void tarzanCarryTestFrame()
             }
             return;
         case 6: // hold Beat 5 monkey bar, verify no cut rope is carried or near hands
-            cl.viewangles[0] = 0.f;
-            cl.viewangles[1] = 90.f;
+            observation::steer(0.f, 90.f);
             if (t.frames == 20)
             {
                 int             carriedCount = 0;
@@ -1744,9 +1739,8 @@ void tarzanSwingTestFrame()
             pl->v.origin[1] = swingTakeY;
             pl->v.origin[2] = z;
             VectorCopy(vec3_origin, pl->v.velocity);
-            pl->v.flags      = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
-            cl.viewangles[0] = -20.f;
-            cl.viewangles[1] = 90.f;
+            pl->v.flags = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+            observation::steer(-20.f, 90.f);
             SV_LinkEdict(pl, false);
             if (!flat && t.frames % 4 == 2)
             {

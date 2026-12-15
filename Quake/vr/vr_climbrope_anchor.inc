@@ -603,8 +603,7 @@ void anchorTestFrame()
             break;
         }
         case 21: // settled: forward into it
-            cl.viewangles[PITCH] = 0.f;
-            cl.viewangles[YAW]   = 0.f;
+            observation::steer(0.f, 0.f);
             if (t.frames == 72)
             {
                 Cbuf_AddText("+forward\n");
@@ -613,9 +612,9 @@ void anchorTestFrame()
             break;
         case 22: // climbing it: forward let go
         {
-            cl.viewangles[YAW] = 0.f;
-            edict_t* pl        = firstPlayer();
-            bool     climbing  = false;
+            observation::steerYaw(0.f);
+            edict_t* pl       = firstPlayer();
+            bool     climbing = false;
             if (pl)
             {
                 (void)climb::flatRopes(pl, climbing);
@@ -634,7 +633,7 @@ void anchorTestFrame()
             break;
         }
         case 23: // hanging on it: its floor anchor carved
-            cl.viewangles[YAW] = 0.f;
+            observation::steerYaw(0.f);
             if (t.frames < 60)
             {
                 break;
@@ -652,9 +651,9 @@ void anchorTestFrame()
             break;
         case 24: // he swings with it towards under its top
         {
-            cl.viewangles[YAW] = 0.f;
-            edict_t* pl        = firstPlayer();
-            bool     climbing  = false;
+            observation::steerYaw(0.f);
+            edict_t* pl       = firstPlayer();
+            bool     climbing = false;
             if (pl)
             {
                 (void)climb::flatRopes(pl, climbing);
