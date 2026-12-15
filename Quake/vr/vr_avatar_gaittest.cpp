@@ -328,6 +328,9 @@ void walkChecks(const char* name, const Body& b)
 
 void gtFrame(const Body& b, const hands::State& st)
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyPitch   = motionState.bodyPitch;
+    auto& gait        = motionState.gait;
     if (gt.phase == Off)
     {
         return;

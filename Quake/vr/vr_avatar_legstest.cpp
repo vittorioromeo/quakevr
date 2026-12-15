@@ -313,7 +313,8 @@ void ltCheck(bool ok, const char* fmt, ...)
 // Where the foot of `side` is in its stance (0 landing .. 1 toe-off), or -1 swinging.
 [[nodiscard]] float stanceShare(int side)
 {
-    const WalkState w = walkState();
+    auto&           gait = qvr::avatar::detail::activeMotion().gait;
+    const WalkState w    = walkState();
     if (!w.planted[side])
     {
         return -1.f;
@@ -325,6 +326,7 @@ void ltCheck(bool ok, const char* fmt, ...)
 
 void sample(const Body& b, float dt)
 {
+    auto&           gait  = qvr::avatar::detail::activeMotion().gait;
     Acc&            a     = lt.a;
     const float     k     = za::max(b.m2w, 1e-3f);
     const glm::vec3 v     = velocity();
@@ -500,6 +502,7 @@ void sample(const Body& b, float dt)
 
 void report(const char* name, bool checkSlide, float slideMost, float wholeMost = 20.f)
 {
+    auto&       gait    = qvr::avatar::detail::activeMotion().gait;
     const Acc&  a       = lt.a;
     const float mid     = a.midGround > 1e-3 ? static_cast<float>(100.0 * a.midSlide / a.midGround) : 0.f;
     const float all     = a.allGround > 1e-3 ? static_cast<float>(100.0 * a.allSlide / a.allGround) : 0.f;
@@ -559,6 +562,7 @@ void report(const char* name, bool checkSlide, float slideMost, float wholeMost 
 // with no turn), crouched the knees ahead and the feet under the body, running the hips' bounce small.
 void reportJoints(const char* name, bool straight, bool crouch, bool running)
 {
+    auto&       gait   = qvr::avatar::detail::activeMotion().gait;
     const Acc&  a      = lt.a;
     const float flight = a.n ? static_cast<float>(a.flight) / a.n : 0.f;
     const float bounce = a.pelvisHi - a.pelvisLo;
@@ -682,6 +686,7 @@ void nextDir()
 
 void next(int p)
 {
+    auto& gait  = qvr::avatar::detail::activeMotion().gait;
     lt.phase    = p;
     lt.phaseAt  = vr_gametime;
     lt.settle   = 0;
@@ -798,6 +803,7 @@ void next(int p)
 // Walking steadily (settled), then sampled for sampleFrames.
 [[nodiscard]] bool steady()
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     if (lt.settle < settleFrames)
     {
         lt.settle = gait.amount > 0.95f && (lt.old || gait.legs > 0.f) ? lt.settle + 1 : 0;
@@ -817,6 +823,9 @@ void clearField()
 
 void frame(const Body& b)
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& footSteps   = motionState.footSteps;
+    auto& gait        = motionState.gait;
     if (lt.phase == Off)
     {
         return;
@@ -1229,6 +1238,7 @@ void frame(const Body& b)
 
 void test_f()
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     // (vrfeel) `vr_legs_test watch [strip]`: the body sampled as it walks, whatever moves it (vr_motion_play of one
     // of his takes, a player in the headset), until `vr_legs_test report`: the same lines, named watch, no checks.
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "report"))
@@ -1577,6 +1587,7 @@ void terrainIkStage(int st)
 
 void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     a.n++;
     if (cl.onground)
     {
@@ -1656,6 +1667,7 @@ void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
 
 void terrainIkTestFrame(const Body& b, const hands::State& s)
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     if (tit.stage == 0)
     {
         return;

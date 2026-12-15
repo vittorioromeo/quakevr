@@ -4,7 +4,6 @@
 // Namespace avatar::detail: the skeleton's types and constants and the legs' and climbing's state (once vr_avatar.cpp's
 // anonymous namespace), and the functions each file calls in another.
 #include "vr_avatar.hpp"
-#include "vr_bodyaction_view.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
@@ -131,23 +130,15 @@ const Bind&             bind();
     const glm::vec3& fallbackPole,
     glm::vec3&       bend);
 
-// Climbing's weight (Climbing::weight, 0 .. 1), for solveTorso: the lean taken out while climbing.
-extern float climbHang;
-
 // ---- Whose body is posed (MP_PLAN.md, B2d) ----
 // pose() poses the local player's body; poseOther() another player's, from his avatar, by the same code: that body's
-// own motion (its feet, gait, arms' easing: Motion and vr_avatar.cpp's Other) swapped in for the frame, and what pose()
-// reads of the local player (his settings, the client's velocity, flat-screen play, body tracking, the blades his hands
-// are on) read from `subject` (vr_avatar.hpp) instead. Null: the local player (every read exactly as before).
-struct PosedSubject
+// own motion (its feet, gait, arms' easing: Motion and vr_avatar.cpp's BodyState) selected for the frame, and what
+// pose() reads of the local player (his settings, the client's velocity, flat-screen play, body tracking, the blades
+// his hands are on) read from `subject` (vr_avatar.hpp) instead. Null: the local player (every read exactly as before).
+[[nodiscard]] const Subject* activeSubject();
+[[nodiscard]] inline bool    posingOther()
 {
-    const Subject&    who;
-    bodyaction::Actor actor;
-};
-extern const PosedSubject* subject;
-[[nodiscard]] inline bool  posingOther()
-{
-    return subject != nullptr;
+    return activeSubject() != nullptr;
 }
 // units::metresToUnits(), units::eyeHeight(), units::bodyScale() of the body being posed.
 [[nodiscard]] float metresToUnits();
@@ -158,7 +149,8 @@ extern const PosedSubject* subject;
 // The posed body's seated play (seated::active(); another player's: his calibration's, Subject::seated: B6b).
 [[nodiscard]] inline bool posedSeated()
 {
-    return subject ? subject->who.seated : seated::active();
+    const auto* subject = qvr::avatar::detail::activeSubject();
+    return subject ? subject->seated : seated::active();
 }
 // The posed body's velocity (world units a second), and whether it stands on the ground (cl.velocity, cl.onground).
 [[nodiscard]] glm::vec3 velocity();
@@ -282,10 +274,6 @@ struct Stance
     float              yawRate{0.f}; // degrees per second the body turns, smoothed (snap turns left out)
 };
 
-extern Gait     gait;
-extern unsigned footSteps[2];
-extern Water    water;
-extern Stance   stance;
 
 [[nodiscard]] float legsDeltaTime();
 void                updateWater(const Body& b, const hands::State& s, float dt);
@@ -316,7 +304,6 @@ struct BodyLean
     bool      primed{false};
     bool      wayKnown{false}; // moving fast enough last frame for its way to count (a turn is from one known way)
 };
-extern BodyLean bodyLean;
 
 // Once a frame for the body being posed, after updateGait: the lean's target from its movement, sprung.
 void updateLean(const Body& b, float dt);
@@ -387,7 +374,6 @@ struct Climbing
     bool  hipsGapValid{false};
 };
 
-extern Climbing climbing;
 
 [[nodiscard]] float toeLength(int side);
 // (legs2) Where the drawn foot ends, shares of the ankle to the toe point (Bind::toe) along the floor: its toes' tips
@@ -463,7 +449,6 @@ struct BodyPitch
     unsigned updates{0};      // frames updated (the body posed) since the last reset
 };
 
-extern BodyPitch bodyPitch;
 // Swimming's target (the self-test feeds it directly).
 struct SwimPitchIn
 {
@@ -544,8 +529,7 @@ void initPlankTest();
 void stairsTestFrame(const Body& b, const hands::State& s, const HandPose handPoses[2]);
 void initStairsTest();
 
-// The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
-// being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).
+// One body's motion history, kept in its owning view.
 struct Motion
 {
     Gait      gait;
@@ -558,6 +542,6 @@ struct Motion
     BodyPitch bodyPitch;
     BodyLean  bodyLean;
 };
-void swapMotion(Motion& m);
+[[nodiscard]] Motion& activeMotion();
 
 } // namespace qvr::avatar::detail

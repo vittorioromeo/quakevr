@@ -373,6 +373,10 @@ void finish()
 
 void ltFrame(const Body& b, const hands::State& st)
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyLean    = motionState.bodyLean;
+    auto& footSteps   = motionState.footSteps;
+    auto& gait        = motionState.gait;
     if (lt.phase == Idle || lt.phase == Done || lt.hostFrame == host_framecount)
     {
         return;

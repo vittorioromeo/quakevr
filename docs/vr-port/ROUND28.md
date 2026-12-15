@@ -12296,3 +12296,10 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Moved hand angles, springs, throw calculations, both rig pose implementations, model metadata and rope length serialization into shared modules. The rope and model metadata checks now run in the beta self-checks. The owned expansion fixture checks the full identity and pack-relative traits independently.
 - Windows development object inventory fell from 827 to 773 imports across sides. Use boundary_symbols.py --tighten after a complete non-LTO development build to retire entries. Seat inventory fell from 6835 to 6826.
 - Passed seat matrix and 89 seat checks, 16 ceiling checks, 64 grab/throw checks, 15 spin checks, 16 rope format checks, both live rig motion samples and the expanded self-checks. See BACKLOG.md for the matching pre-existing mesh sweep failures. No headset timing measurement.
+
+## 15 December 2026 - avatar state and rope motion
+
+- Body action sampling and the actor being posed belong to the client. The movement format remains shared. Added negative compiler checks for the view header.
+- Each seat now owns live pose data for itself and the bodies it sees. The poser writes directly into the selected body, avoiding copies of the skeleton, matrices, arm and leg histories at each seat switch and remote pose. Wrist easing is an argument and tool-camera and arm diagnostics follow the view.
+- The other player's torso solve skipped recording the rope gap. The hips snapped when the hands changed grips. Each main solve now records its own sample. Auxiliary queries still only read it. The largest frame difference in the two-seat test fell from 0.72 to 0.24 units with the existing 0.30 limit.
+- Passed 89 seat checks, the four-seat join matrix, 60 sync checks and 371 split rendering checks. Windows release builds passed with and without game tests.

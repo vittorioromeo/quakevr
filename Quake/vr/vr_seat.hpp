@@ -23,7 +23,7 @@
 // Phase 6: the seats in play (a bit each; seats 1-3 joined by a pad), each with its own loopback connection and server
 // slot; the host frame runs each playing seat's client frame with it current (host.c). Seats 1-3 run headless until
 // phase 7 (CL_SeatHeadless: no view, no sound, none of the shared effects).
-// Phase 7: in flatscreen play each seat drawn in its tile; its body (avatar::seatSwitched), climbing pins and plates
+// Phase 7: in flatscreen play each seat drawn in its tile; its own body, climbing pins and plates
 // its own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
 #if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
     #error "Local seat storage is client-only"
@@ -182,7 +182,7 @@ enum class Part
     PredictTotals,  // vr_predict_client.cpp: the prediction's correction totals
     VoiceListen,    // vr_voicechat.cpp: what the client told the server it hears
     // Phase 7: what each seat draws of its own.
-    AvatarSelf, // vr_avatar.cpp: your body while another seat is current (its pose, eases, gait: avatar::seatSwitched)
+    AvatarSelf,   // vr_avatar.cpp: this view's own body and temporary pose selection
     AvatarOthers, // vr_avatar.cpp: the other players' and dolls' bodies as this seat's client poses them
     ViewPlates,   // vr_view_body.cpp: your armour plates' morphs
     ClimbPins,    // vr_climb.cpp: each hand's drawn place eased onto its hold

@@ -125,7 +125,6 @@ void makeCurrent(Seat& s)
 {
     if (seats.cur != &s)
     {
-        avatar::seatSwitched(*seats.cur, s);
         selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has
         // its own back (a seat never drawn yet takes the one there is)
@@ -543,15 +542,14 @@ void testViewHud()
     s1.hud  = hud1;
 }
 
-// Every part of seat `s` from `first` on is unmade, except the parked ones: any switch to and from a seat parks its
-// body (avatar::seatSwitched) and its hands' self-collision (selfcollide::seatSwitched, splitfix3 efae42a298).
+// Only self-collision still parks data on every switch.
 bool noneMadeFrom(Seat& s, const Part first)
 {
     bool none = true;
     for (int p = static_cast<int>(first); p < static_cast<int>(Part::Count); ++p)
     {
         const Part part = static_cast<Part>(p);
-        const bool made = s.parts[p].get() != nullptr && part != Part::AvatarSelf && part != Part::SelfCollide;
+        const bool made = s.parts[p].get() != nullptr && part != Part::SelfCollide;
         if (made)
         {
             Con_Printf("seat_test: seat %d has part %d (vr_seat.hpp's Part) made\n", s.index + 1, p);

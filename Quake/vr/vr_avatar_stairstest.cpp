@@ -140,6 +140,7 @@ void place()
 
 void measure(const Body& b, const hands::State& s, const HandPose handPoses[2], Worst& w)
 {
+    auto&       gait = qvr::avatar::detail::activeMotion().gait;
     const Bind& bd   = bind();
     const float drop = terrainDropZ();
     // The eye the body is seen from: a headset's is the tracked head; the flat view rides down with the body.
@@ -284,6 +285,7 @@ void verdicts()
 
 void stFrame(const Body& b, const hands::State& s, const HandPose handPoses[2])
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     if (st.line < 0 || st.hostFrame == host_framecount)
     {
         return;

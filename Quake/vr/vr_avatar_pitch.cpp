@@ -67,7 +67,6 @@ namespace qvr::avatar
 namespace detail
 {
 
-BodyPitch bodyPitch;
 // A critically damped spring towards `target` (the exact step: no overshoot, any dt): `angle` and its `rate` both
 // continuous, so a target that jumps (under water, out again, a ledge come close) starts and stops the turn smoothly.
 // `easeTime`: seconds to cover 95% of a step.
@@ -219,7 +218,8 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 
 void bodyPitch_f()
 {
-    const BodyPitch& p = bodyPitch;
+    auto&            bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const BodyPitch& p         = bodyPitch;
     Con_Printf(
         "body_pitch: angle %.2f target %.2f rate %.2f source %s waterlevel %d ground %d ledge %.1f frames %u "
         "lying %.2f\n",
@@ -441,7 +441,8 @@ namespace detail
 
 glm::mat3 bodyPitchTurn(const Body& b, float share)
 {
-    const float angle = bodyPitch.angle * share;
+    auto&       bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const float angle     = bodyPitch.angle * share;
     if (angle == 0.f)
     {
         return glm::mat3{1.f};
@@ -451,6 +452,7 @@ glm::mat3 bodyPitchTurn(const Body& b, float share)
 
 glm::mat3 bodyLeanRollTurn(const Body& b)
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     // (+ right: about the forward, a positive turn takes the left side up and the right side down.)
     const float roll = flatmove::proneLeanRoll() * bodyPitch.lying;
     if (roll == 0.f)
@@ -495,7 +497,11 @@ glm::vec3 backNeckShift(const glm::vec3& hf, const glm::vec3& hu, float rise, fl
 
 void updateBodyPitch(const hands::State& s, float dt)
 {
-    BodyPitch& p = bodyPitch;
+    auto&       motionState = qvr::avatar::detail::activeMotion();
+    auto&       bodyPitch   = motionState.bodyPitch;
+    auto&       climbing    = motionState.climbing;
+    const auto* subject     = qvr::avatar::detail::activeSubject();
+    BodyPitch&  p           = bodyPitch;
     p.updates++;
     // Fully under water: Quake's own waterlevel (the eyes under) and ground, from the server's player; a client of
     // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has
@@ -503,8 +509,8 @@ void updateBodyPitch(const hands::State& s, float dt)
     const auto pl = posingOther() ? localmotion::Sample{} : localmotion::hosted(CL_SeatIndex());
     if (posingOther())
     {
-        p.waterlevel = subject->who.waterlevel;
-        p.onGround   = subject->who.onGround;
+        p.waterlevel = subject->waterlevel;
+        p.onGround   = subject->onGround;
     }
     else if (pl.valid)
     {
@@ -535,7 +541,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Lying down (vr_prone): the server's word for the local player (vr_hull.cpp: his eyes under vr_prone_eye, his box
     // low); a client of another server: his eyes that low over the floor. Swimming wins (lying down needs a floor).
     // Another player's: the server's word (his lying box), his eyes over his box's feet (his entity's origin, 24 over them).
-    const int served = posingOther() ? (subject->who.lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
+    const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
     // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height
     // his head's headHeight is measured from.)
     const float eyeOverFloor = localFlat() || posingOther() ? s.head.z - (s.playerOrigin.z - 24.f)
@@ -625,7 +631,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // floor in front (solveLeg), only the trunk held up. Another player's body: the server's word on his slide
     // (Subject::sliding, his avatar's gear byte), the same pose. (Before mpslide, 2026-11-20, never: his copy stayed
     // crouched while his own client showed the slide.)
-    const bool slid = posingOther()        ? subject->who.sliding
+    const bool slid = posingOther()        ? subject->sliding
                       : flatplay::active() ? flatmove::slidePose()
                                            : slide::headsetPose();
     if (slid && !swimming && !lying)
@@ -680,8 +686,10 @@ void updateBodyPitch(const hands::State& s, float dt)
 // (The slide's lean back is a negative angle; lying down's and swimming's are positive and stay.)
 SlideOff::SlideOff(bool want)
 {
-    using detail::bodyPitch;
-    on = want && bodyPitch.slidingFrom > 0.f;
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyPitch   = motionState.bodyPitch;
+    auto& gait        = motionState.gait;
+    on                = want && bodyPitch.slidingFrom > 0.f;
     if (!on)
     {
         return;
@@ -692,34 +700,39 @@ SlideOff::SlideOff(bool want)
     bodyPitch.angle   = za::max(bodyPitch.angle, 0.f);
     // (flatslidefix: and still, as crouched at the same eye: the run's gait still on through the slide (gait.amount),
     // the trunk's walk motion (tpbody, gaitTrunk) put back into this unslid body moved the slide's guns 1.4 units)
-    gaitAmount          = detail::gait.amount;
-    detail::gait.amount = 0.f;
+    gaitAmount  = gait.amount;
+    gait.amount = 0.f;
 }
 
 void SlideOff::end()
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyPitch   = motionState.bodyPitch;
+    auto& gait        = motionState.gait;
     if (on)
     {
-        detail::bodyPitch.sliding = sliding;
-        detail::bodyPitch.angle   = angle;
-        detail::gait.amount       = gaitAmount;
-        on                        = false;
+        bodyPitch.sliding = sliding;
+        bodyPitch.angle   = angle;
+        gait.amount       = gaitAmount;
+        on                = false;
     }
 }
 
 bool slideIn()
 {
-    return detail::bodyPitch.slidingFrom > 0.f;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    return bodyPitch.slidingFrom > 0.f;
 }
 
 float ownPitchAngle()
 {
-    return detail::bodyPitch.angle;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    return bodyPitch.angle;
 }
 
 float gearSwimUntilt()
 {
-    using detail::bodyPitch;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (vr_gear_swim_upright.value == 0.f || posingOther() || localFlat() || bodyPitch.angle <= 0.f)
     {
         return 0.f;
@@ -729,7 +742,7 @@ float gearSwimUntilt()
 
 float gearSwimLegsOff()
 {
-    using detail::bodyPitch;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (vr_gear_swim_upright.value == 0.f || posingOther() || localFlat())
     {
         return 0.f;
@@ -749,36 +762,38 @@ void gearUprightEase(float& share, float& rate, bool on, float dt)
 
 SwimTiltProbe::SwimTiltProbe(float angle, float upright)
 {
-    detail::BodyPitch& p = detail::bodyPitch;
-    saved[0]             = p.angle;
-    saved[1]             = p.rate;
-    saved[2]             = p.swimFrom;
-    saved[3]             = p.gearUpright;
-    saved[4]             = p.gearUprightRate;
-    saved[5]             = p.lying;
-    saved[6]             = p.sliding;
-    source               = static_cast<int>(p.source);
-    p.angle              = angle;
-    p.rate               = 0.f;
-    p.swimFrom           = 1.f;
-    p.gearUpright        = upright;
-    p.gearUprightRate    = 0.f;
-    p.lying              = 0.f;
-    p.sliding            = 0.f;
-    p.source             = detail::PitchSource::Swim;
+    auto&              bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    detail::BodyPitch& p         = bodyPitch;
+    saved[0]                     = p.angle;
+    saved[1]                     = p.rate;
+    saved[2]                     = p.swimFrom;
+    saved[3]                     = p.gearUpright;
+    saved[4]                     = p.gearUprightRate;
+    saved[5]                     = p.lying;
+    saved[6]                     = p.sliding;
+    source                       = static_cast<int>(p.source);
+    p.angle                      = angle;
+    p.rate                       = 0.f;
+    p.swimFrom                   = 1.f;
+    p.gearUpright                = upright;
+    p.gearUprightRate            = 0.f;
+    p.lying                      = 0.f;
+    p.sliding                    = 0.f;
+    p.source                     = detail::PitchSource::Swim;
 }
 
 SwimTiltProbe::~SwimTiltProbe()
 {
-    detail::BodyPitch& p = detail::bodyPitch;
-    p.angle              = saved[0];
-    p.rate               = saved[1];
-    p.swimFrom           = saved[2];
-    p.gearUpright        = saved[3];
-    p.gearUprightRate    = saved[4];
-    p.lying              = saved[5];
-    p.sliding            = saved[6];
-    p.source             = static_cast<detail::PitchSource>(source);
+    auto&              bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    detail::BodyPitch& p         = bodyPitch;
+    p.angle                      = saved[0];
+    p.rate                       = saved[1];
+    p.swimFrom                   = saved[2];
+    p.gearUpright                = saved[3];
+    p.gearUprightRate            = saved[4];
+    p.lying                      = saved[5];
+    p.sliding                    = saved[6];
+    p.source                     = static_cast<detail::PitchSource>(source);
 }
 
 } // namespace qvr::avatar

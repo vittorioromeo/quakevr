@@ -225,6 +225,7 @@ void verdicts()
 
 void ptFrame(const Body& b)
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     if (pt.group < 0 || pt.hostFrame == host_framecount)
     {
         return;

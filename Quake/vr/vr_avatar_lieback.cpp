@@ -181,7 +181,8 @@ void gearChecks(const Body& b, const hands::State& s, const char* name)
 
 void frame(const Body& b, const hands::State& s)
 {
-    Game& g = game;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    Game& g         = game;
     g.frames++;
     if (++g.total > 72 * 80)
     {

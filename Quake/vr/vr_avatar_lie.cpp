@@ -302,6 +302,7 @@ void next(int phase)
 
 void testFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (test.phase == 0)
     {
         return;
@@ -647,6 +648,7 @@ void testFrame()
 
 void report_f()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (probe.frames == 0)
     {
         probe.armed = true;
@@ -773,6 +775,7 @@ void sbCheck(bool ok, const char* fmt, ...)
 
 void slideBackFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (sb.phase == 0)
     {
         return;
@@ -1377,7 +1380,8 @@ CrouchTest ct; // seat-shared: a test's own (one at a time, the local body)
 
 [[nodiscard]] CrouchStance crouchStance()
 {
-    const Body&     b = probe.body;
+    auto&           bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const Body&     b         = probe.body;
     CrouchStance    c;
     const float     floorZ = floorUnder(glm::vec3{cl_entities[cl.viewentity].origin[0],
                                                   cl_entities[cl.viewentity].origin[1],
@@ -1504,6 +1508,7 @@ void ctPouchChecks(const char* name, const CrouchStance& c, bool lying = false)
 
 void crouchTestFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (ct.phase == 0)
     {
         return;
