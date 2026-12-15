@@ -44,7 +44,7 @@
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
 #include "Zancle/Base/IsFinite.hpp"
-#include "vr_voicechat.hpp"
+#include "vr_voicerelay.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_toolgun_server.hpp"
 #include "vr_motion.hpp"

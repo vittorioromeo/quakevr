@@ -382,7 +382,6 @@ server -> client ?ragdollWeaponStep@hitreact@qvr@@YA_NHPEBUqmodel_s@@0HMAEAURigi
 server -> client ?reachErr@agarms@qvr@@YA_NHAEAM00PEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?reachView@portals@qvr@@YAXXZ
 server -> client ?reacting@modelobs@qvr@@YA_NH@Z
-server -> client ?readFrame@voicechat@qvr@@YA_NAEAUFrame@12@@Z
 server -> client ?readSaveLines@drips@qvr@@YAXPEBD@Z
 server -> client ?readSaveLines@permdecals@qvr@@YAXPEBD@Z
 server -> client ?readSaveLines@savefx@qvr@@YAXPEBD@Z
@@ -594,7 +593,6 @@ server -> client ?wearerBackCut@detail@agarmor@qvr@@YAMPEBDH@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?worldGeneration@qvr@@YAHXZ
 server -> client ?worstSince@carveperf@qvr@@YAN_KPEAUFrame@12@@Z
-server -> client ?writeFrame@voicechat@qvr@@YAXPEAUsizebuf_s@@AEBUFrame@12@@Z
 server -> client ?yaw@observation@climbrope@qvr@@YAMXZ
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ActiveCampaign

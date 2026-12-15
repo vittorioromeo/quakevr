@@ -12319,3 +12319,8 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Kick timing, camera tilt and reach rules are shared by prediction and authority. Search path folder identification no longer pulls in client startup. Kick checks passed 17/17 and flat leg sync passed 9/9.
 - Network version 72. A seamless portal sends its relative turn immediately before the existing angle change in the same datagram. The receiving seat applies it to its latest view. Pending turns clear on disconnect and world change. No extra frame, round trip or ordinary movement bytes. A crossing adds six bytes. Use matching clients and servers.
 - New mp_portal_turn passed 9/9 on a dedicated host. Player two kept 12 degrees pitch and exited facing 45 degrees. Only that player received the turn. Local turned exits passed 2/2, version checks 12/12, coop 12/12 and bandwidth 10/10. Independent source checks 95/95, Windows development, both release checks, Android native and boundary probes passed.
+
+### Voice relay boundary (2026-12-15)
+
+- The client and relay share one voice frame reader and writer. The server owns both message entry points. Server and shared source files cannot include microphone or playback APIs. The client API no longer includes the engine networking headers.
+- Voice self-test 24/24, multiplayer voice 27/27, 101 independent compilations, boundary probes, Windows development, both release checks and Android native passed. The dedicated link experiment no longer needs any of the four client voice symbols.

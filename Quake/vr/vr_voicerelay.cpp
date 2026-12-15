@@ -8,7 +8,9 @@
 // vr_voicerelay.cpp -- voice chat's server side (vr_voicechat.hpp; MP_PLAN.md, B10v): each speaker's frames kept as
 // they come up (QVR_CLC_VOICE), passed on to every other client in his datagram (QVR_SVC_VOICE) under his voice budget.
 
-#include "vr_voicechat.hpp"
+#include "vr_voicerelay.hpp"
+#include "vr_api_proto.h"
+#include "vr_voice_wire.hpp"
 #include "vr_netsnap_server.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
@@ -580,3 +582,13 @@ void serverInit()
 }
 
 } // namespace qvr::voicechat
+
+extern "C" int VR_ReadVoice(struct client_s* client)
+{
+    return qvr::voicechat::serverRead(client) ? 1 : 0;
+}
+
+extern "C" void VR_WriteVoiceTo(sizebuf_t* msg, struct client_s* client)
+{
+    qvr::voicechat::serverWrite(msg, client);
+}

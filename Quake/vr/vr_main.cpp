@@ -230,6 +230,7 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_voicerelay.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_detail.hpp"
 #include "vr_worldarrays.hpp"
@@ -2773,6 +2774,7 @@ extern "C" void VR_Init()
     inputlag::registerCommands();
     voicenotes::init();
     voicechat::init();
+    voicechat::serverInit();
     muzzlewisps::init();
     highlights::init();
     lootbeams::init();
