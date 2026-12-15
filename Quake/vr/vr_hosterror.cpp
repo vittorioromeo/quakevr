@@ -23,7 +23,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
+#include "host.h"
 #include "vr_profile.h"
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_debug.hpp"
@@ -76,7 +76,7 @@ void check(bool ok, const char* what)
 void arm()
 {
     test = HosterrorTest{};
-    if (cls.state == ca_dedicated || !sv.active || svs.maxclients != 1)
+    if (isDedicated || !sv.active || svs.maxclients != 1)
     {
         check(false, "needs a single-player game with a client (a dedicated server exits on a Host_Error)");
         test.tally.verdict(testName);

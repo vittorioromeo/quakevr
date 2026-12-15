@@ -65,6 +65,13 @@ struct ShotStop
                             int              skipA         = 0,
                             int              skipB         = 0,
                             int*             hitEntity     = nullptr);
+
+// Two-point callback for shared simulation (client BSP and brush entities).
+[[nodiscard]] inline trace_t clientLine(const glm::vec3& a, const glm::vec3& b)
+{
+    return world(a, b);
+}
+
 // world() in its two parts (questopt5-7: a caller keeps the world's part, which never changes for the same line): the
 // world's geometry alone, then `tr` (that part's) cut short by the moving brush models as world() does.
 // world(s, e) == withBrushEntities(worldOnly(s, e), s, e).

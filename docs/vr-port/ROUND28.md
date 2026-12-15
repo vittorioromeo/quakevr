@@ -11892,3 +11892,9 @@ Dev, both release checks, Android native, 57 boundary checks, 12 movement and 15
 Server simulation, client replay and shared movement input now compile separately. Client replay resolves its own seat once at entry and passes that state into mover and collision queries. The trace diagnostic keeps its selected sequence but the active flag and side belong to the body being stepped.
 
 61 boundary checks passed. Both multiplayer seat configurations, swimming, prediction, slides and lockstep passed. The climbing test initially measured a 6.84 unit rise against 8 required. An unchanged isolated rerun measured 10.02 and passed all 30 checks. 224 mixed modules remain.
+
+### Rope collision and practice room (2026-12-15)
+
+Verlet collision requires an explicit trace callback. Rendered ropes, hoses and tethers use the client brush trace. Climbable ropes use the server trace. The Box3D overlay receives the view entity explicitly. The practice room panel and server now have separate owners. Its enemy and random selection counter reset together on a world change. Tool catalogue declarations no longer need the full UI for pose comparisons.
+
+Windows dev and release builds, Android native, 65 boundary probes, both practice room modes, split tank hoses, three rope plays and flat rope cuts passed. 217 mixed units remain.

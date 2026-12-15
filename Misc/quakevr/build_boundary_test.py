@@ -67,6 +67,10 @@ def main():
     check("vr/vr_predict_client.cpp", '#include "vr_predict_server.hpp"', "Server-only prediction API")
     for header in ("server.h", "client.h"):
         check("vr/vr_predict_input.cpp", f'#include "{header}"', header + " is unavailable")
+    check("vr/vr_verlet.cpp", trace, "Client-only header")
+    check("vr/vr_verlet.cpp", '#include "vr_trace_server.hpp"', "Server-only header")
+    check("vr/vr_meleeroom.cpp", '#include "server.h"', "server.h is unavailable")
+    check("vr/vr_meleeroom_server.cpp", '#include "client.h"', "client.h is unavailable")
     for pose in ("roll", "situp", "lieback"):
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")

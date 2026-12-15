@@ -11,7 +11,6 @@
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "vr_fatigue.hpp"
-#include "vr_flashlight.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_meleehud.hpp"

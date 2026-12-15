@@ -2303,7 +2303,9 @@ void step(Rope& r, float dt)
     {
         r.p[0] = r.anchor;
     }
-    verlet::collide(r.p.data(), r.prev.data(), r.from.data(), r.pinned.data(), n, pr.thickness * 0.5f, 0.6f, nullptr, nullptr, true);
+    verlet::collide([](const glm::vec3& a, const glm::vec3& b) {
+        return worldtrace::serverLine(a, b, nullptr);
+    }, r.p.data(), r.prev.data(), r.from.data(), r.pinned.data(), n, pr.thickness * 0.5f, 0.6f);
     if (useAnchor)
     {
         r.p[0] = r.top;

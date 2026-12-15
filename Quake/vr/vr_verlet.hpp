@@ -1,6 +1,6 @@
 // vr_verlet.hpp -- a chain of points (a rope, a chain) stepped by Verlet integration, held to its pieces' lengths and
 // kept out of the world: the grappling hook's drawn rope (vr_rope.cpp stepChain) and the magnetic holsters' tether
-// (vr_magholster.cpp). Client-side, world units. The points are given with last step's (`prev`: their velocity) and
+// (vr_magholster.cpp). World units. The points are given with last step's (`prev`: their velocity) and
 // which are pinned (moved by the caller only).
 
 #pragma once
@@ -11,8 +11,10 @@
 #include "Zancle/Container/Vector.hpp"
 
 
+struct trace_t;
 namespace qvr::verlet
 {
+using TraceLine = trace_t (*)(const glm::vec3&, const glm::vec3&);
 
 // The free points moved on by their velocity (kept by the step's length over the last one's, `drag` of it lost to the
 // air a second) and fallen by `gravity` (units/s/s) over `dt` seconds.
@@ -42,18 +44,17 @@ void limitPieces(glm::vec3*   p,
 // its move slid along it; its speed into it gone, `slide` of its speed along it kept; held `rad` units off a floor it
 // lies on), then each piece (one through the world: its free ends pushed out past where it met it). `traces`, when
 // given, counts the traces made. `touching`, when given (n of them), is set to 1 for each point left lying on or
-// stopped by the world, 0 for the rest. `serverWorld`: traced through the local server's world (SV_Move: the level,
-// doors and lifts) rather than the client's: the climbable ropes (vr_climbrope.cpp), the server's own.
-void collide(glm::vec3*       p,
+// stopped by the world, 0 for the rest. The caller supplies the trace for its own world.
+void collide(TraceLine        traceLine,
+             glm::vec3*       p,
              glm::vec3*       prev,
              const glm::vec3* from,
              const char*      pinned,
              za::SizeT        n,
              float            rad,
              float            slide,
-             int*             traces      = nullptr,
-             char*            touching    = nullptr,
-             bool             serverWorld = false);
+             int*             traces   = nullptr,
+             char*            touching = nullptr);
 
 // The polyline `pts[0 .. count - 1]` as `n` + 1 points evenly along it (its ends kept), appended to `out`.
 void resample(const glm::vec3* pts, int count, int n, za::Vector<glm::vec3>& out);

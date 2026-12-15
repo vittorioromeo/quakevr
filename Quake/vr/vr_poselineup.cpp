@@ -18,7 +18,7 @@
 #include "vr_testkit.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_armed.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/MinMax.hpp"

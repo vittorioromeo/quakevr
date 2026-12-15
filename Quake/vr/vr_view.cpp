@@ -7374,6 +7374,7 @@ hands::State unposedHands; // (VR_SetupViewEntities: the game's hands, put back 
 extern "C" void VR_SetupViewEntities()
 {
     QVR_PROFILE("view entities");
+    const int viewer = cl.viewentity;
     if (flatplay::active() && !stereo::isRenderingEye())
     {
         // Flatscreen: the hands made again from the view drawn now (the origin the client has just moved the player to),
@@ -7527,7 +7528,7 @@ extern "C" void VR_SetupViewEntities()
         {
             for (int hand = 0; hand < 2; hand++)
             {
-                pressPos[hand] = box3d::pressOffset(cl.viewentity, hand);
+                pressPos[hand] = box3d::pressOffset(viewer, hand);
                 s.pos[hand] += pressPos[hand];
             }
         }
@@ -7605,7 +7606,7 @@ extern "C" void VR_SetupViewEntities()
         held::drawCarryProbes();
         if (vr_debug_physics_shapes.value)
         {
-            box3d::debugDraw();
+            box3d::debugDraw(viewer);
         }
         else
         {

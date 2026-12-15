@@ -1100,7 +1100,8 @@ void stepLine(Hose&              h,
         }
         verlet::holdLengths(h.p.data(), pinned.data(), static_cast<za::SizeT>(worldNodes), rests.data(), 8, 1.f);
     }
-    verlet::collide(h.p.data(),
+    verlet::collide(worldtrace::clientLine,
+                    h.p.data(),
                     h.prev.data(),
                     h.from.data(),
                     pinned.data(),
@@ -1468,7 +1469,8 @@ void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::ve
     rests.clear();
     rests.resize(static_cast<za::SizeT>(stubNodes - 1), rest);
     verlet::holdLengths(h.p.data(), pinned.data(), static_cast<za::SizeT>(stubNodes), rests.data(), 20, 1.f);
-    verlet::collide(h.p.data(),
+    verlet::collide(worldtrace::clientLine,
+                    h.p.data(),
                     h.prev.data(),
                     h.from.data(),
                     pinned.data(),

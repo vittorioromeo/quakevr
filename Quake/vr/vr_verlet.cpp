@@ -8,7 +8,7 @@
 #include "world.h"
 #include "Zancle/Base/SizeT.hpp"
 
-#include "vr_trace.hpp"
+#include "vr_trace_common.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -120,7 +120,8 @@ void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n,
     }
 }
 
-void collide(glm::vec3*       p,
+void collide(TraceLine        traceLine,
+             glm::vec3*       p,
              glm::vec3*       prev,
              const glm::vec3* from,
              const char*      pinned,
@@ -128,8 +129,7 @@ void collide(glm::vec3*       p,
              float            rad,
              float            slide,
              int*             traces,
-             char*            touching,
-             bool             serverWorld)
+             char*            touching)
 {
     int        count = 0;
     const auto touch = [&](za::SizeT i)
@@ -149,7 +149,7 @@ void collide(glm::vec3*       p,
     const auto trace = [&](const glm::vec3& a, const glm::vec3& b)
     {
         count++;
-        return serverWorld ? worldtrace::serverLine(a, b, nullptr) : worldtrace::world(a, b);
+        return traceLine(a, b);
     };
     // A point at `pos` on a face (its normal `nrm`) held `rad` clear of it, if that way is clear.
     const auto pushOut = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3

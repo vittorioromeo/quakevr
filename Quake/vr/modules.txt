@@ -309,3 +309,8 @@ shared stateless vr/vr_netsnap_codec
 server authoritative vr/vr_predict
 client predicted vr/vr_predict_client
 shared predicted vr/vr_predict_input
+server authoritative vr/vr_box3d_debugdraw vr/vr_hosterror vr/vr_mdldequant vr/vr_posecompare
+server authoritative vr/vr_weight_diag
+shared stateless vr/vr_verlet
+client local vr/vr_meleeroom
+server authoritative vr/vr_meleeroom_server

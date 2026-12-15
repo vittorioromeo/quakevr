@@ -609,7 +609,8 @@ void stepTether(Slot& c, float length, const hands::State& s)
     }
     if (vr_magholster_chain_collide.value != 0.f)
     {
-        verlet::collide(t.p.data(),
+        verlet::collide(worldtrace::clientLine,
+                        t.p.data(),
                         t.prev.data(),
                         from.data(),
                         pinned.data(),

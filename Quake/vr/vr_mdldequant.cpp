@@ -49,7 +49,6 @@
 #include "console.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "glquake.h"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"

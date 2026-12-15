@@ -13,7 +13,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_testkit.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_armed.hpp"
 
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "q_defs.h"
@@ -24,7 +24,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "host.h"
 
 #include "Zancle/Base/Strcmp.hpp"

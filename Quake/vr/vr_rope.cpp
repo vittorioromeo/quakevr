@@ -576,7 +576,7 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
     // it; its speed into it gone, some of its speed along it kept), then each piece (one through the world: its free
     // ends pushed out past where it met it).
     const float rad = za::clamp(vr_grapple_rope_radius.value, 0.1f, 8.f);
-    verlet::collide(ch.p.data(), ch.prev.data(), from.data(), pinned.data(), ch.p.size(), rad, chainSlide);
+    verlet::collide(worldtrace::clientLine, ch.p.data(), ch.prev.data(), from.data(), pinned.data(), ch.p.size(), rad, chainSlide);
 
     // As drawn: a piece still through the world goes round what it meets (a point off each side's first hit), so the
     // rope is never drawn through it; the chain itself gets out over the next frames.

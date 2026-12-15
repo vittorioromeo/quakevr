@@ -4,7 +4,6 @@
 #include <glm/gtc/constants.hpp>
 #include "q_defs.h"
 #include "server.h"
-#include "client.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -139,7 +138,7 @@ bool ragdollPartDraw(int num, int bone, const glm::vec4& colour, float width)
     return count > 0;
 }
 
-void debugDraw()
+void debugDraw(int viewer)
 {
     if (!world || !sv.active)
     {
@@ -157,7 +156,7 @@ void debugDraw()
         }
         const bool awake  = b3Body_IsAwake(s.body);
         glm::vec4  colour = shapeColour(s, awake);
-        if (s.kind == Kind::Player && num == cl.viewentity)
+        if (s.kind == Kind::Player && num == viewer)
         {
             colour.a *= 0.4f; // your own, round you: faint
         }
