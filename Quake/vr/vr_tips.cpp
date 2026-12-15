@@ -1,11 +1,11 @@
 // vr_tips.cpp -- see vr_tips.hpp.
 
+#include "vr_signs_wire.hpp"
 #include "vr_tips.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_api_phys.h" // (VR_ClientCarvedLine)
 #include "vr_cvars.hpp"
-#include "vr_debris.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/exponential.hpp>
@@ -14,7 +14,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -50,6 +49,7 @@ using namespace qvr::protocol;
 
 namespace qvr::tips
 {
+using namespace qvr::signs;
 namespace
 {
 
@@ -72,11 +72,6 @@ constexpr Tip tips[] = {
 };
 constexpr int tipCount = static_cast<int>(sizeof(tips) / sizeof(tips[0]));
 
-constexpr int maxMapTips = 64; // func_vr_tip's in one map
-
-// The server's list, made by the vr_tip_* builtins while the map spawns (the main thread, the QC VM), and the
-// client's mirror of it (the client thread): the map's tips, after the built-in ones.
-za::Vector<MapTip> serverTips;
 za::Vector<MapTip> mapTips;
 
 struct TipsScratch
@@ -622,62 +617,6 @@ void drawShowing()
 // ----------------------------------------------------------------------------
 // The server's list, and the client's mirror (vr_worldtext.cpp's pattern)
 
-[[nodiscard]] MapTip& serverTip(int handle)
-{
-    if (handle < 0 || handle >= static_cast<int>(serverTips.size()))
-    {
-        PR_RunError("invalid tip handle %d", handle);
-    }
-
-    return serverTips[static_cast<za::SizeT>(handle)];
-}
-
-// Changes made while the map is loading are not broadcast: spawning clients get the full list from serverWriteAll.
-[[nodiscard]] sizebuf_t* broadcast()
-{
-    return sv.state == ss_active ? &sv.reliable_datagram : nullptr;
-}
-
-void beginMessage(sizebuf_t* msg, int subcmd, int handle)
-{
-    MSG_WriteByte(msg, svc_quakevr);
-    MSG_WriteByte(msg, subcmd);
-    MSG_WriteShort(msg, handle);
-}
-
-void writeTip(sizebuf_t* msg, int handle, const MapTip& mt, unsigned int protocolflags)
-{
-    beginMessage(msg, QVR_SVC_TIP_NAME, handle);
-    MSG_WriteString(msg, mt.name.cStr());
-    beginMessage(msg, QVR_SVC_TIP_TEXT, handle);
-    MSG_WriteString(msg, mt.text.cStr());
-    beginMessage(msg, QVR_SVC_TIP_POS, handle);
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteCoord(msg, mt.pos[i], protocolflags);
-    }
-    beginMessage(msg, QVR_SVC_TIP_ENT, handle);
-    MSG_WriteShort(msg, mt.ent);
-    beginMessage(msg, QVR_SVC_TIP_DISTANCE, handle);
-    MSG_WriteFloat(msg, mt.distance);
-    beginMessage(msg, QVR_SVC_TIP_SIZE, handle);
-    MSG_WriteFloat(msg, mt.size);
-    beginMessage(msg, QVR_SVC_TIP_DELAY, handle);
-    MSG_WriteFloat(msg, mt.delay);
-    beginMessage(msg, QVR_SVC_TIP_FLAGS, handle);
-    MSG_WriteByte(msg, mt.flags);
-}
-
-// The whole list: for a spawning client (the server's), or a demo recorded in the middle of a map (the client's mirror).
-void writeAll(sizebuf_t* msg, const za::Vector<MapTip>& list, unsigned int protocolflags)
-{
-    for (int handle = 0; handle < static_cast<int>(list.size()); handle++)
-    {
-        beginMessage(msg, QVR_SVC_TIP_MAKE, handle);
-        writeTip(msg, handle, list[static_cast<za::SizeT>(handle)], protocolflags);
-    }
-}
-
 [[nodiscard]] MapTip& clientTip(int handle)
 {
     if (handle < 0 || handle >= maxMapTips)
@@ -693,37 +632,11 @@ void writeAll(sizebuf_t* msg, const za::Vector<MapTip>& list, unsigned int proto
     return mapTips[static_cast<za::SizeT>(handle)];
 }
 
-// The map's worldspawn "_vr_tips_repeat": every tip in it repeats (a tutorial map). Read here, as QC never sees a key
-// that starts with '_'.
-[[nodiscard]] int mapFlags()
-{
-    return debris::worldspawnValue("_vr_tips_repeat", 0.f) > 0.f ? Repeat : 0;
-}
-
 } // namespace
-
-void serverReset()
+void clearLocalHistory(const char* mapName)
 {
-    serverTips.clear();
-}
-
-namespace
-{
-// Forgotten with the server's world (vr_mem.hpp's resets): the tips the server sent.
-mem::Reset serverWorldReset{"tips", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &serverReset};
-} // namespace
-
-void serverMapStarted(bool fromSave)
-{
-    // The worldspawn's "_vr_tips_reset_on_start" 1 (vrtutorial): a play of the map from its start shows every tip of
-    // it again (each once in that play); a saved game of it keeps the tips its play has shown. Read here, as QC never
-    // sees a key that starts with '_'.
-    if (fromSave || !sv.name[0] || debris::worldspawnValue("_vr_tips_reset_on_start", 0.f) <= 0.f)
-    {
-        return;
-    }
     loadSeen();
-    const za::String       prefix = za::String{sv.name}; // (the key's map is cl.mapname, the same name: seenKeyOf)
+    const za::String       prefix = za::String{mapName}; // (the key's map is cl.mapname, the same name: seenKeyOf)
     const za::SizeT        before = seenList.keys.size();
     za::Vector<za::String> kept;
     for (const za::String& key : seenList.keys)
@@ -743,144 +656,8 @@ void serverMapStarted(bool fromSave)
     seenList.keys = ZA_MOVE(kept);
     saveSeen();
     Con_DPrintf("VR: %s's tips will show again (%d forgotten: _vr_tips_reset_on_start)\n",
-                sv.name,
+                mapName,
                 static_cast<int>(before - seenList.keys.size()));
-}
-
-int serverMake()
-{
-    if (serverTips.size() >= static_cast<za::SizeT>(maxMapTips))
-    {
-        PR_RunError("too many map tips (max %d)", maxMapTips);
-    }
-
-    serverTips.emplaceBack();
-    const int handle        = static_cast<int>(serverTips.size() - 1);
-    serverTips.back().flags = mapFlags();
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_MAKE, handle);
-        beginMessage(msg, QVR_SVC_TIP_FLAGS, handle);
-        MSG_WriteByte(msg, serverTips.back().flags);
-    }
-    return handle;
-}
-
-void serverSetName(int handle, const char* name)
-{
-    MapTip& mt = serverTip(handle);
-    mt.name    = name;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_NAME, handle);
-        MSG_WriteString(msg, mt.name.cStr());
-    }
-}
-
-void serverSetText(int handle, const char* text)
-{
-    MapTip& mt = serverTip(handle);
-    mt.text    = text;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_TEXT, handle);
-        MSG_WriteString(msg, mt.text.cStr());
-    }
-}
-
-void serverSetPos(int handle, const glm::vec3& pos)
-{
-    MapTip& mt = serverTip(handle);
-    mt.pos     = pos;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_POS, handle);
-        for (int i = 0; i < 3; i++)
-        {
-            MSG_WriteCoord(msg, mt.pos[i], sv.protocolflags);
-        }
-    }
-}
-
-void serverSetEntity(int handle, int ent, const char* classname)
-{
-    MapTip& mt     = serverTip(handle);
-    mt.ent         = ent;
-    mt.followClass = ent >= 0 && classname ? classname : "";
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_ENT, handle);
-        MSG_WriteShort(msg, mt.ent);
-    }
-}
-
-void serverSetDistance(int handle, float distance)
-{
-    MapTip& mt  = serverTip(handle);
-    mt.distance = distance;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_DISTANCE, handle);
-        MSG_WriteFloat(msg, mt.distance);
-    }
-}
-
-void serverSetSize(int handle, float size)
-{
-    MapTip& mt = serverTip(handle);
-    mt.size    = size;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_SIZE, handle);
-        MSG_WriteFloat(msg, mt.size);
-    }
-}
-
-void serverSetDelay(int handle, float delay)
-{
-    MapTip& mt = serverTip(handle);
-    mt.delay   = delay;
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_DELAY, handle);
-        MSG_WriteFloat(msg, mt.delay);
-    }
-}
-
-void serverSetFlags(int handle, int flags)
-{
-    MapTip& mt = serverTip(handle);
-    mt.flags   = flags | mapFlags();
-    if (sizebuf_t* msg = broadcast())
-    {
-        beginMessage(msg, QVR_SVC_TIP_FLAGS, handle);
-        MSG_WriteByte(msg, mt.flags);
-    }
-}
-
-void serverFrame()
-{
-    for (int handle = 0; handle < static_cast<int>(serverTips.size()); handle++)
-    {
-        const MapTip& mt = serverTips[static_cast<za::SizeT>(handle)];
-        if (mt.ent < 0)
-        {
-            continue;
-        }
-        // Freed, or another entity in its slot (a loaded game; a slot freed in the map's first seconds is taken at
-        // once): the tip would follow whatever takes it next.
-        const edict_t* ed = mt.ent < qcvm->num_edicts ? EDICT_NUM(mt.ent) : nullptr;
-        if (ed && !ed->free && mt.followClass == PR_GetString(ed->v.classname))
-        {
-            continue;
-        }
-        serverSetEntity(handle, goneEntity, nullptr);
-    }
-}
-
-void serverWriteAll(sizebuf_t* msg)
-{
-    writeAll(msg, serverTips, sv.protocolflags);
 }
 
 void clientWriteAll(sizebuf_t* msg)

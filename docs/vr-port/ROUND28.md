@@ -12006,3 +12006,7 @@ Server sequences and VM bindings now expire with the server world. The client cl
 ### Separate arena offers and replicated highlights (2026-12-15)
 
 The host reads and accepts offers, while the panel handles placement and input. Keep the published highlight list in the server world. A join snapshot reads that list without advancing the broadcast state for existing clients. Build the next list during the update, preserving unsent changes for retry and removing a full entity walk. Windows dev, release checks, native Android and boundary checks passed. Arena 16 passed 9/9 with both the index and full scan. Perks 2 passed 22/22 and the card panel passed 13/13 with its own queued mock input.
+
+### Separate replicated world text and tips (2026-12-15)
+
+Server world storage owns the map-authored boards and tips. Signon and mid-map demo recording share the message writers. Tip history, token expansion and rendering remain with the client. Windows dev, release checks, Android native and boundary checks passed. Arena boards 46/46, tutorial key tips 8 VR and 5 flat, icon checks 6/6, dedicated and listen seats and reconnect passed.

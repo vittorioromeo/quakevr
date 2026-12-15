@@ -14,3 +14,5 @@ Quake/vr/vr_mapcheck_server.cpp|cache All joining clients compare the same serve
 Quake/vr/vr_grip.cpp|playerHands Measured palms, rigs, fist spheres and grab count belong to one connected player.
 Quake/vr/vr_rigseq_server.cpp|serverPlays Active sequences and VM field bindings expire with the server map.
 Quake/vr/vr_arenaxray_server.cpp|marks Reliable arena marks and sparse update lists last for one server world.
+Quake/vr/vr_tips_server.cpp|serverTips Map-authored tips entries last until server world teardown.
+Quake/vr/vr_worldtext_server.cpp|serverTexts Map-authored worldtext entries last until server world teardown.

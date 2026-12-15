@@ -58,7 +58,6 @@ struct FloatText
 inline constexpr double floatTextLife = 1.5;
 
 // Server side (called by the builtins with the QC VM current).
-void              serverReset();
 [[nodiscard]] int serverMake();
 void              serverSetText(int handle, const char* text);
 void              serverSetPos(int handle, const glm::vec3& pos);

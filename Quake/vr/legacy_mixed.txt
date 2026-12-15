@@ -95,7 +95,6 @@ vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
 vr/vr_stealth
-vr/vr_tips
 vr/vr_toolact
 vr/vr_toolgun
 vr/vr_toolgun_brush
@@ -108,6 +107,5 @@ vr/vr_walltorch
 vr/vr_weaponstudio
 vr/vr_weaponwheel
 vr/vr_weight
-vr/vr_worldtext
 vr/vr_wounds
 vr/vr_wounds_diag
