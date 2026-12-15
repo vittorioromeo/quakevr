@@ -3,7 +3,7 @@
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
-// Read at each map's load (geomod::prepareRock) and by vr_geomod_tex_reload; written by the Texture Tweaks window
+// Read at each map's load (geomod::loadMaterials) and by vr_geomod_tex_reload; written by the Texture Tweaks window
 // (vr_texstudio) and vr_geomod_tex. A change takes at the next carve.
 //
 // Multiplayer: the file ships with the game, so host and clients read the same marks. A crater's size is the host's

@@ -873,6 +873,7 @@ extern "C" void VR_OnSpawnServerBeforeLoad()
     resetServerWorld();
     if (const auto* view = localWorld.get())
         view->beforeSpawn();
+    qvr::geomod::loadMaterials();
     qvr::rules::beforeLoad(); // vr_ruleset for this map, before anything of it spawns (and QC's hook reads it)
     qvr::ad::beforeLoad();    // (AD's row of it: vr_ad_rules)
     VR_EdictIndex_Reset();    // (the edicts cleared)

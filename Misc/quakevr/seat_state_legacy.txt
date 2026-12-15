@@ -5686,8 +5686,6 @@ reviewed:Quake/vr/vr_geomod_draw.cpp|warmWorld 1
 reviewed:Quake/vr/vr_geomod_net.cpp|clientStateReset 1
 reviewed:Quake/vr/vr_geomod_net.cpp|replica 1
 reviewed:Quake/vr/vr_geomod_net.cpp|xplatWaits 1
-reviewed:Quake/vr/vr_geomod_rock.cpp|insideRules 1
-reviewed:Quake/vr/vr_geomod_rock.cpp|made 1
 reviewed:Quake/vr/vr_geomod_sender.cpp|lastCut 1
 reviewed:Quake/vr/vr_geomod_sender.cpp|server 1
 reviewed:Quake/vr/vr_geomod_sender.cpp|serverWorldReset 1
@@ -5724,7 +5722,6 @@ reviewed:Quake/vr/vr_geomodsmall_test.cpp|settleTries 1
 reviewed:Quake/vr/vr_geomodsmall_test.cpp|spikesWere 1
 reviewed:Quake/vr/vr_geomodsmall_test.cpp|spot 1
 reviewed:Quake/vr/vr_geomodsmall_test.cpp|wasSolid 1
-reviewed:Quake/vr/vr_geomodtex.cpp|table 1
 reviewed:Quake/vr/vr_geomodwater_test.cpp|busyStop 1
 reviewed:Quake/vr/vr_geomodwater_test.cpp|ts 1
 reviewed:Quake/vr/vr_geomodx_test.cpp|brushesBefore 1

@@ -9,6 +9,10 @@
 
 #include "progs.h"
 
+namespace qvr::geomodtex
+{
+struct Marks;
+}
 namespace qvr::blastcarve
 {
 
@@ -55,6 +59,7 @@ enum class Material : int
 // The material a texture is: its destruction mark's (texmarksmat, vr_geomodtex.hpp: the Texture Tweaks window) if
 // it has one, else namedMaterial's.
 [[nodiscard]] Material materialOf(const char* texture);
+[[nodiscard]] Material materialOf(const char* texture, const geomodtex::Marks& marks);
 // ... its name matched against the patterns (an animation's "+0" or "-0" prefix skipped).
 [[nodiscard]] Material namedMaterial(const char* texture);
 

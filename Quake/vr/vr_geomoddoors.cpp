@@ -1630,7 +1630,8 @@ bool bodyTexture(const edict_t* ent, char (&out)[16])
 
 float textureDensity(const char* texture)
 {
-    return materialDensity(blastcarve::materialOf(texture)) * za::max(geomodtex::marksOf(texture).weight, 0.05f);
+    const auto marks = geomodtex::marksOf(texture);
+    return materialDensity(blastcarve::materialOf(texture, marks)) * za::max(marks.weight, 0.05f);
 }
 
 int leafOf(const edict_t* ent)
