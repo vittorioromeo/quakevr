@@ -208,22 +208,11 @@ void PF_playerstepsilent()
 void PF_mapflametouch()
 {
     G_FLOAT(OFS_RETURN) = 0.f;
-    if (NUM_FOR_EDICT(G_EDICT(OFS_PARM0)) != cl.viewentity || cls.state != ca_connected)
-    {
-        return;
-    }
-    selfcollide::keepShapes();
-    if (G_FLOAT(OFS_PARM3) < 0.f)
-    {
-        return; // request shapes between the QC contact polls, even when the body solve is off
-    }
-    const float* a      = G_VECTOR(OFS_PARM1);
-    const float* b      = G_VECTOR(OFS_PARM2);
-    const auto   t      = selfcollide::flameTouch(geom::vec(a),
-                                                  geom::vec(b),
-                                                  za::max(0.f, G_FLOAT(OFS_PARM3)),
-                                                  -1,
-                                                  static_cast<unsigned>(G_FLOAT(OFS_PARM4)) & 63);
+    const auto t        = localeffects::mapTouch(progs::loopbackSeat(G_EDICT(OFS_PARM0)),
+                                                 geom::vec(G_VECTOR(OFS_PARM1)),
+                                                 geom::vec(G_VECTOR(OFS_PARM2)),
+                                                 G_FLOAT(OFS_PARM3),
+                                                 static_cast<unsigned>(G_FLOAT(OFS_PARM4)) & 63);
     G_FLOAT(OFS_RETURN) = static_cast<float>(t.parts | (t.deepest << 8));
     if (t.parts)
     {

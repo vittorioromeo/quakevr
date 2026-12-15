@@ -32,11 +32,10 @@ void PF_motionvalue()
 // VR_Anim_Event), the local player's alone, kept only while a recording runs.
 void PF_animevent()
 {
-    if (G_EDICT(OFS_PARM0) != progs::localPlayer())
-    {
-        return;
-    }
-    animrec::event(G_STRING(OFS_PARM1), static_cast<int>(G_FLOAT(OFS_PARM2)), G_STRING(OFS_PARM3));
+    localeffects::animation(progs::loopbackSeat(G_EDICT(OFS_PARM0)),
+                            G_STRING(OFS_PARM1),
+                            static_cast<int>(G_FLOAT(OFS_PARM2)),
+                            G_STRING(OFS_PARM3));
 }
 
 // Round 21: the weapons' hotspots (where the other hand may hold them; vr_weapons.hpp), as the local player's view
@@ -246,18 +245,7 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     {
         return;
     }
-    entity_t ent{};
-    ent.model = model;
-    VectorCopy(e->v.origin, ent.origin);
-    VectorCopy(e->v.angles, ent.angles);
-    const glm::vec3 muzzle = view::anchorPosition(ent,
-                                                  false,
-                                                  1.f,
-                                                  weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-                                                  weapons::vec(slot,
-                                                               weapons::Key::MuzzleOffsetX,
-                                                               weapons::Key::MuzzleOffsetY,
-                                                               weapons::Key::MuzzleOffsetZ));
+    const auto muzzle = localeffects::muzzle(model, slot, geom::vec(e->v.origin), geom::vec(e->v.angles));
     for (int i = 0; i < 3; i++)
     {
         r[i] = muzzle[i];
@@ -349,7 +337,7 @@ void PF_weapondrawnpose()
         // own view): its drawn forward's turn off the server's (world; the axis times degrees); 22 its drawn origin less
         // the server's. '0 0 0' (both): not drawn lately (a dedicated server, out of view). vr_agrunt_shot_drawn.
         glm::vec3  turn{0.f}, off{0.f};
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !hitreact::drawnWeaponTurn(NUM_FOR_EDICT(player), turn, off))
         {
             turn = off = glm::vec3{0.f};
@@ -367,7 +355,7 @@ void PF_weapondrawnpose()
         // server's own view, alive or on its ragdoll's hand: hitreact::drawnWeapon): its origin, its forward, its up
         // (world); '0 0 0' (all): not drawn lately. QC VR_AG_DrawnFrame: the disarm volumes, a ragdoll's weapon.
         glm::vec3  at{0.f}, fw{0.f}, up{0.f};
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !hitreact::drawnWeapon(NUM_FOR_EDICT(player), at, fw, up))
         {
             at = fw = up = glm::vec3{0.f};
@@ -396,7 +384,7 @@ void PF_weapondrawnpose()
         // (this listen server's own view: hitreact::drawnArm): its shoulder, its elbow, its hand's grip (world); '0 0
         // 0' (all): not drawn lately. QC test 232: the shielding forearm before its eyes.
         glm::vec3  sh{0.f}, el{0.f}, hd{0.f};
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !hitreact::drawnArm(NUM_FOR_EDICT(player), hand, sh, el, hd))
         {
             sh = el = hd = glm::vec3{0.f};
@@ -410,7 +398,7 @@ void PF_weapondrawnpose()
         // listen server's own view: hitreact::drawnHead); '0 0 0' not drawn lately. QC test 232: the shield's hand not
         // over its head in a crouch (dazzleup).
         glm::vec3  head{0.f};
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !hitreact::drawnHead(NUM_FOR_EDICT(player), head))
         {
             head = glm::vec3{0.f};
@@ -418,69 +406,13 @@ void PF_weapondrawnpose()
         progs::returnVec(head);
         return;
     }
-    if (what == 60)
+    // Embedded revolver, world revolver, blade grip pin or holster diagnostics.
+    if (what == 60 || what == 62 || what == 63 || what == 64)
     {
-        // weapondrawnpose(p, hand, 60) (embedghost): the local player's `hand` as this listen server's own view drew it: '<its
-        // stuck heavy revolver's crane swing, degrees, drawn in its parts where it is (0 none)> <the entity it is drawn for
-        // (0 none)> <1 if the hand itself draws a gun>'; '-1 -1 -1' not drawn here. QC vr_embedghost_test.
-        float      swing = 0.f;
-        int        ent   = 0;
-        bool       gun   = false;
-        const bool local = sv.active && cls.state == ca_connected;
-        if (!local || !view::embeddedRevolverProbe(hand, swing, ent, gun))
-        {
-            progs::returnVec(glm::vec3{-1.f});
-            return;
-        }
-        progs::returnVec(glm::vec3{swing, static_cast<float>(ent), gun ? 1.f : 0.f});
-        return;
-    }
-    if (what == 64)
-    {
-        // weapondrawnpose(p, slot, 64) (wpnstate3, QC vr_wpnstate_test): the heavy revolver in the local player's holster
-        // `slot` (QC's holster index) as this listen server's view drew it (setupHolsterRevolvers): '<its crane's swing,
-        // degrees> <the shells drawn in it> 1' swung out, '0 0 0' not drawn so (shut, or no revolver); '-1 -1 -1' no view.
-        const bool local  = sv.active && cls.state == ca_connected;
-        float      swing  = 0.f;
-        int        shells = 0;
-        if (!local)
-        {
-            progs::returnVec(glm::vec3{-1.f});
-            return;
-        }
-        const bool drawn = view::holsterRevolverProbe(static_cast<int>(G_FLOAT(OFS_PARM1)), swing, shells);
-        progs::returnVec(drawn ? glm::vec3{swing, static_cast<float>(shells), 1.f} : glm::vec3{0.f});
-        return;
-    }
-    if (what == 62 || what == 63)
-    {
-        // wpnstate (QC vr_wpnstate_test), the local player's view of this listen server, '-1 -1 -1' not drawn here.
-        // weapondrawnpose(e, 0, 62): the heavy revolver `e` drawn swung out not in a hand (setupWorldRevolvers): '<its
-        // crane's swing, degrees> <the shells drawn in it> 1', '0 0 0' not drawn so.
-        // weapondrawnpose(p, hand, 63): `hand`'s hold on a blade in a body as drawn (embedPinStep): '<on it> <by its
-        // handle> <its grip hotspot; -1 by its handle or where the hand held it>'.
-        const bool local = sv.active && cls.state == ca_connected;
-        if (!local)
-        {
-            progs::returnVec(glm::vec3{-1.f});
-            return;
-        }
-        if (what == 62)
-        {
-            float      swing  = 0.f;
-            int        shells = 0;
-            const bool drawn  = view::worldRevolverProbe(NUM_FOR_EDICT(player), swing, shells);
-            progs::returnVec(drawn ? glm::vec3{swing, static_cast<float>(shells), 1.f} : glm::vec3{0.f});
-            return;
-        }
-        bool on = false, byHandle = false;
-        int  spot = -1;
-        if (!view::embedPinProbe(hand, on, byHandle, spot))
-        {
-            progs::returnVec(glm::vec3{-1.f});
-            return;
-        }
-        progs::returnVec(glm::vec3{on ? 1.f : 0.f, byHandle ? 1.f : 0.f, static_cast<float>(spot)});
+        const int seat = what == 62 ? progs::loopbackSeat(PROG_TO_EDICT(pr_global_struct->self))
+                                    : progs::loopbackSeat(player);
+        progs::returnVec(
+            localeffects::revolver(seat, what, NUM_FOR_EDICT(player), what == 64 ? static_cast<int>(G_FLOAT(OFS_PARM1)) : hand));
         return;
     }
     if (what == 36)
@@ -506,7 +438,7 @@ void PF_weapondrawnpose()
         // now (ragdoll::drawnTugStretch: vr_agrunt_tug_ik_stretch on the physical tug's drawn pose) as '<factor> <the held
         // point's distance from your hand> <the same without the stretch>' (units); '0 0 0' no ragdoll. QC test 19.
         float      k = 0.f, gap = 0.f, gap0 = 0.f;
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !ragdoll::drawnTugStretch(NUM_FOR_EDICT(player), hand, k, gap, gap0))
         {
             k = gap = gap0 = 0.f;
@@ -561,13 +493,12 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(w, hand, 48): where the point of a hand taking the loose weapon `w` reversed is (tests; the
         // grabs' handle: view::looseReversedHandPoint); '0 0 0' none.
-        const int index = static_cast<int>(player->v.modelindex);
-        entity_t  ent{};
-        ent.model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-        VectorCopy(player->v.origin, ent.origin);
-        VectorCopy(player->v.angles, ent.angles);
-        glm::vec3 point{0.f};
-        progs::returnVec(view::looseReversedHandPoint(ent, point) ? point : glm::vec3{0.f});
+        const int   index = static_cast<int>(player->v.modelindex);
+        const auto* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+        glm::vec3   point{};
+        progs::returnVec(modelgrip::reversed(model, geom::vec(player->v.origin), geom::vec(player->v.angles), point)
+                             ? point
+                             : glm::vec3{});
         return;
     }
     if (what == 49 || what == 50)
@@ -679,7 +610,7 @@ void PF_weapondrawnpose()
         // drawn lately (agarms::drawnHandFromHead; QC test 90, the fists' guard as the Pose Studio shows it).
         glm::vec3  rel{0.f};
         int        frame = -1;
-        const bool local = sv.active && cls.state == ca_connected;
+        const bool local = sv.active && localeffects::connected();
         if (!local || !agarms::drawnHandFromHead(NUM_FOR_EDICT(player), hand, rel, frame) || host_framecount - frame > 2)
         {
             rel = glm::vec3{0.f};
@@ -778,14 +709,14 @@ void PF_weapondrawnpose()
     }
     if (what >= 8 && what <= 10)
     {
-        // The weapon model `player` (a weapon entity) is drawn with, in its own frame (view::weaponLocalGeometry): 8
-        // its muzzle (a blade's tip), 9 its butt, 10 its second grip (z +1000: a Cup's, no point); '0 0 0' none.
+        // The weapon model `player` (a weapon entity) is drawn with, in its own frame (modelgrip::weaponLocalGeometry):
+        // 8 its muzzle (a blade's tip), 9 its butt, 10 its second grip (z +1000: a Cup's, no point); '0 0 0' none.
         const int index = static_cast<int>(player->v.modelindex);
         qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
         glm::vec3 muzzle{0.f}, butt{0.f}, second{0.f};
         int       type = 0;
         glm::vec3 out{0.f};
-        if (view::weaponLocalGeometry(model, muzzle, butt, second, type))
+        if (modelgrip::weaponLocalGeometry(model, muzzle, butt, second, type))
         {
             out = what == 8 ? muzzle : what == 9 ? butt : (type == 2 ? glm::vec3{0.f, 0.f, 1000.f} : second);
         }
@@ -948,7 +879,7 @@ void PF_agkeytime()
 void PF_agdrawnframe()
 {
     glm::vec3  at{0.f}, fw{0.f}, up{0.f};
-    const bool local = sv.active && cls.state == ca_connected;
+    const bool local = sv.active && localeffects::connected();
     const bool drawn = local && hitreact::drawnWeapon(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), at, fw, up) &&
                        fw != glm::vec3{0.f};
     if (drawn)
@@ -1364,10 +1295,7 @@ void PF_meleeshowfoe()
 void PF_flatthrowaim()
 {
     edict_t* p = G_EDICT(OFS_PARM0);
-    if (sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
-    {
-        flatxhair::noteThrowAim(static_cast<int>(G_FLOAT(OFS_PARM1)), geom::vec(G_VECTOR(OFS_PARM2)));
-    }
+    localeffects::throwAim(progs::loopbackSeat(p), static_cast<int>(G_FLOAT(OFS_PARM1)), geom::vec(G_VECTOR(OFS_PARM2)));
 }
 
 // (xhairmiss) vector(entity player, float hand) flatthrowfrom: while that hand winds up a flat throw, how far it will
@@ -1375,12 +1303,8 @@ void PF_flatthrowaim()
 // server's own player only ('0 0 0' otherwise: the aim from the hand where it is, as before).
 void PF_flatthrowfrom()
 {
-    edict_t*  p = G_EDICT(OFS_PARM0);
-    glm::vec3 shift{0.f};
-    if (sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
-    {
-        shift = flatgrenade::releaseShift(static_cast<int>(G_FLOAT(OFS_PARM1)));
-    }
+    edict_t*   p     = G_EDICT(OFS_PARM0);
+    const auto shift = localeffects::releaseShift(progs::loopbackSeat(p), static_cast<int>(G_FLOAT(OFS_PARM1)));
     geom::store(shift, G_VECTOR(OFS_RETURN));
 }
 

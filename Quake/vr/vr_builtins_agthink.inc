@@ -78,7 +78,7 @@ AgtBind agt; // seat-shared: the server VM's bindings ((the server's VM: the mai
         }                                                          \
         if (!v)                                                    \
         {                                                          \
-            v = dedicatedClientCvar(#n);                           \
+            v = localeffects::dedicatedClientCvar(#n);             \
         }                                                          \
         if (!v)                                                    \
         {                                                          \

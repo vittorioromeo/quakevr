@@ -12230,3 +12230,9 @@ Elite fade 17, replacement 83 plus AD 5, multiplayer elite, seats 87 plus matrix
 Gather worn attachments and nearby cut endpoints on the server. Relink them against the drawing seat's bodies and keep each seat's attachment list with its simulation. Match local hose probes to their player. Remote probes still rely on a listen server with a drawn hose.
 
 The two-seat tank test and seat matrix passed. The old tank_hose_cut scene is absent, so ran the underlying AD test commands. One lying hose became two stubs, with one cut and zero refusals. Windows and Android builds passed.
+
+### VM observations and multiplayer harness (2026-12-15)
+
+Bind animation events, flat throw effects, flame shape contacts and held diagnostics to the subject's loopback seat. Extract model-only queries and dedicated client cvar defaults. Move server lockstep, network counters and edict reporting out of the harness client. Validate the weapon record offset before reading the clip.
+
+Dedicated 11, held 15, lockstep 20, animator 3, seats 87 plus matrix, release and Android builds passed. Previous eaa9212f70 and new binaries failed the same checks for the quick rock drop (4), off-grip pickups and sword (3) and detach flame (1).

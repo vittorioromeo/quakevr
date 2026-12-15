@@ -1,3 +1,5 @@
+#include "vr_svstatus.hpp"
+#include "vr_mptest_hosted.hpp"
 // vr_mptest.cpp -- the multiplayer test aids (docs/vr-port/MP_PLAN.md, "Test harness"; Misc/quakevr/mp/mp_harness.py).
 //
 // - `-cmdinbox <file>` (command line): every host frame, the lines appended to that file since the last frame are run as
@@ -35,8 +37,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "progdefs.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -54,21 +54,16 @@
 #include "vr_mpavatar.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodyaction.hpp"
-#include "vr_netmove_server.hpp"
 #include "vr_netmove_client.hpp"
 #include "vr_predict_client.hpp"
-#include "vr_netsnap_server.hpp"
 #include "vr_netsnap_client.hpp"
-#include "vr_progs.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_playerscheme.hpp"
-#include "vr_moveguard.hpp"
 #include "vr_nethud.hpp"
 #include "vr_serverbrowser.hpp"
-#include "vr_server.hpp"
 #include "vr_teleport.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_view.hpp"
 #include "vr_lagcomp.hpp"
 #include "vr_wounds.hpp"
@@ -115,19 +110,9 @@ Watched watched[watchedMost];
 // seat-shared: the MP tests' own
 bool joined = false; // signed on to a map (the last frame)
 
-// The harness's lockstep (vr_mp_lockstep, MP_PLAN B14b). Server: whether this frame steps the world, the steps since
-// the map's load (its clock going back: a new map), the step whose hold was printed. Client: frames that waited.
-struct Lockstep
-{
-    bool      stepping{true};
-    za::U64   step{0};
-    double    lastTime{0.0};
-    za::U64   heldPrinted{~0ull};
-    long long waits{0};
-    bool greeted[MAX_SCOREBOARD]{}; // (B14e) the server: sent his one datagram since he came in (the next at a step)
-};
-// seat-shared: the MP tests' own
-Lockstep lockstep;
+
+// Counts the frames this test client waited for a step.
+long long clientWaits = 0;
 
 // (B11) The game's score as this client last printed it: each scoreboard slot's name and frags ("mp_frags"), the
 // intermission and its own health ("mp_event: intermission", "died", "respawned").
@@ -393,13 +378,13 @@ After after;
 
 void after_f()
 {
-    if (Cmd_Argc() < 3 || !sv.active)
+    if (Cmd_Argc() < 3 || !qvr::svstatus::local().active)
     {
         Con_Printf("vr_mp_after <seconds> <label>: a server's\n");
         return;
     }
     after.pending = true;
-    after.at      = sv.qcvm.time + Q_atof(Cmd_Argv(1));
+    after.at      = qvr::svstatus::local().mapTime + Q_atof(Cmd_Argv(1));
     q_strlcpy(after.label, Cmd_Argv(2), sizeof(after.label));
 }
 
@@ -568,8 +553,8 @@ void mptestStatus_f()
         "menu=%d kills=%d stale_events=%d\n",
         wallMs(),
         isDedicated ? 1 : 0,
-        sv.active ? 1 : 0,
-        sv.active ? svs.maxclients : 0,
+        qvr::svstatus::local().active ? 1 : 0,
+        qvr::svstatus::local().active ? qvr::svstatus::local().capacity : 0,
         signedOn() ? 1 : 0,
         signedOn() ? cl.mapname : "-",
         signedOn() ? cl.viewentity : 0,
@@ -591,120 +576,8 @@ void mptestStatus_f()
                qvr::netsnap::interpDelayMs(),
                qvr::netsnap::interpHolds());
     qvr::predict::report(); // (B8: our own walk predicted)
-    if (sv.active)
-    {
-        int spawned = 0;
-        for (int i = 0; i < svs.maxclients; i++)
-        {
-            const client_t& c = svs.clients[i];
-            if (!c.active)
-            {
-                continue;
-            }
-            spawned += c.spawned ? 1 : 0;
-            const float* o = c.edict ? c.edict->v.origin : vec3_origin;
-            // (inv: his health, armour, items, shells, nails, rockets, cells and weapon: the coop campaign's checks, B4)
-            const entvars_t* v = c.edict ? &c.edict->v : nullptr;
-            // (moves: how the server has him move, as his avatar tells the others: mpavatar::movesByte, B5b; merged: his
-            // moves that came in a frame with one of his already, server::mergedMoves, B5d)
-            // (run, lost, recovered, undecodable, bytes: a remote client's QVR_CLC_MOVES as the server read them, B7)
-            const qvr::netmove::ServerCounts nm = qvr::netmove::serverCounts(i);
-            // (B19: the move buffer's ticks running one, more, none; the moves left waiting after them, summed)
-            Con_Printf(
-                "mp_netmoves: slot=%d run=%d lost=%d recovered=%d undecodable=%d bytes=%lld tick_one=%d tick_more=%d "
-                "tick_none=%d wait_sum=%lld tick_gap=%d depth=%d depth_max=%d spread_max=%d\n",
-                i,
-                nm.run,
-                nm.lost,
-                nm.recovered,
-                nm.undecodable,
-                nm.bytes,
-                nm.ticksOne,
-                nm.ticksMore,
-                nm.ticksNone,
-                nm.waitSum,
-                nm.ticksGap,
-                nm.depth,
-                nm.depthMax,
-                nm.spreadMax); // (B20: the gap waits, the depth)
-            // (sent, full, delta, cut, bytes: his snapshots, whole or against the one he acknowledged; B7b)
-            const qvr::netsnap::ServerCounts ns = qvr::netsnap::serverCounts(i);
-            // (B12: his rate, the changed records that waited for it and the snapshots with any)
-            // (B12c: the cosmetic fragments' entries' bytes and their records that waited for their budget)
-            Con_Printf(
-                "mp_netsnap: slot=%d sent=%d full=%d delta=%d cut=%d bytes=%lld seq=%u acked=%u rate=%d waited=%lld "
-                "waitframes=%d cosmetic=%lld cwaited=%lld rwaited=%lld\n",
-                i,
-                ns.sent,
-                ns.full,
-                ns.delta,
-                ns.cut,
-                ns.bytes,
-                ns.seq,
-                ns.acked,
-                ns.rate,
-                ns.waited,
-                ns.waitFrames,
-                ns.cosmeticBytes,
-                ns.cosmeticWaited,
-                ns.ragWaited); // (ragsync2: the ragdolls' records among them)
-            // (then his main hand's gun's magazine: its weapon record's .wi_clip; B8h, rounds loaded by hand)
-            const qvr::progs::FieldOffsets& pf   = qvr::progs::fields();
-            int                             clip = 0;
-            if (c.edict && pf.weaponinst >= 0 && pf.wi_clip >= 0)
-            {
-                const int ref = qvr::progs::fieldInt(c.edict, pf.weaponinst);
-                edict_t* inst = ref > 0 ? reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + ref) : nullptr;
-                clip = inst && !inst->free ? static_cast<int>(qvr::progs::fieldFloatOr(inst, pf.wi_clip, 0.f)) : 0;
-            }
-            Con_Printf(
-                "mp_client: slot=%d name=\"%s\" spawned=%d org=%.1f %.1f %.1f inv=%d,%d,%d,%d,%d,%d,%d,%d,%d moves=%d "
-                "merged=%d\n",
-                i,
-                c.name,
-                c.spawned ? 1 : 0,
-                o[0],
-                o[1],
-                o[2],
-                v ? static_cast<int>(v->health) : 0,
-                v ? static_cast<int>(v->armorvalue) : 0,
-                v ? static_cast<int>(v->items) : 0,
-                v ? static_cast<int>(v->ammo_shells) : 0,
-                v ? static_cast<int>(v->ammo_nails) : 0,
-                v ? static_cast<int>(v->ammo_rockets) : 0,
-                v ? static_cast<int>(v->ammo_cells) : 0,
-                v ? static_cast<int>(v->weapon) : 0,
-                clip,
-                c.edict ? qvr::mpavatar::movesByte(c.edict, false) : 0,
-                qvr::server::mergedMoves(i));
-            // (his own values held to a body's bounds, MP_DESIGN P2-6: vr_moveguard.hpp; an honest player's all 0)
-            const qvr::moveguard::Counts g = qvr::moveguard::counts(i);
-            Con_Printf("mp_guard: slot=%d moves=%d places=%d speeds=%d walks=%d fists=%d spots=%d rewinds=%d\n",
-                       i,
-                       g.moves,
-                       g.places,
-                       g.speeds,
-                       g.walks,
-                       g.fists,
-                       g.spots,
-                       g.rewinds);
-            // (his string commands' budget, VR_ClientCommandBudget: an honest player's dropped 0)
-            const qvr::server::CommandCounts cc = qvr::server::commandCounts(i);
-            Con_Printf("mp_cmds: slot=%d used=%d dropped=%d least=%d\n", i, cc.used, cc.dropped, cc.least);
-        }
-        // (own: this game's own player's entity, progs::localPlayer, 0 none; ownslot: clientprefs::ownSlot, -1 none:
-        // the host's own client in slot 0 whatever a loaded coop save holds, REVIEW_MP_2026-11-18 finding 3)
-        const edict_t* own = qvr::progs::localPlayer();
-        Con_Printf("mp_server: map=%s spawned=%d time=%.3f own=%d ownslot=%d\n",
-                   sv.name,
-                   spawned,
-                   sv.qcvm.time,
-                   own ? static_cast<int>(
-                             (reinterpret_cast<const byte*>(own) - reinterpret_cast<const byte*>(sv.qcvm.edicts)) /
-                             sv.qcvm.edict_size)
-                       : 0,
-                   qvr::clientprefs::ownSlot()); // (time: the game's clock)
-    }
+
+    qvr::mptest::serverStatus();
     if (!signedOn())
     {
         return;
@@ -727,7 +600,7 @@ void mptestStatus_f()
         if (tr)
         {
             Con_Printf("mp_trace: hosted=%d frac=%.3f floor=%.1f normal=%.2f\n",
-                       sv.active ? 1 : 0,
+                       qvr::svstatus::local().active ? 1 : 0,
                        tr->fraction,
                        tr->endpos[2],
                        tr->plane.normal[2]);
@@ -823,89 +696,6 @@ void clip_f()
                cl.stats[qvr::protocol::STAT_QVR_WEAPONCLIP]);
 }
 
-// (B13) vr_mp_edicts: the server's edicts in use and the most common classnames ("mp_edicts: used=N of M top: class=n
-// ..."): what piles up in a long game (mp_soak).
-void edicts_f()
-{
-    if (!sv.active)
-    {
-        return;
-    }
-    const qvr::progs::ServerVm vm;
-    constexpr int              maxKinds = 256;
-    struct Kind
-    {
-        const char* name;
-        int         n;
-    };
-    za::Vector<Kind> kinds;
-    int              used = 0, gibs = 0;
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free)
-        {
-            continue;
-        }
-        used++;
-        gibs += qvr::progs::fieldFloatOr(e, qvr::progs::fields().vr_gib, 0.f) != 0.f ? 1 : 0; // (B13b: deathmatch's cap)
-        const char* name = PR_GetString(e->v.classname);
-        Kind*       k    = nullptr;
-        for (Kind& c : kinds)
-        {
-            if (!ZA_STRCMP(c.name, name))
-            {
-                k = &c;
-                break;
-            }
-        }
-        if (k)
-        {
-            k->n++;
-        }
-        else if (static_cast<int>(kinds.size()) < maxKinds)
-        {
-            kinds.pushBack(Kind{name, 1});
-        }
-    }
-    Con_Printf("mp_edicts: used=%d of %d gibs=%d top:", used, qcvm->max_edicts, gibs);
-    for (int shown = 0; shown < 12; shown++)
-    {
-        Kind* best = nullptr;
-        for (Kind& c : kinds)
-        {
-            if (c.n > 0 && (!best || c.n > best->n))
-            {
-                best = &c;
-            }
-        }
-        if (!best)
-        {
-            break;
-        }
-        Con_Printf(" %s=%d", best->name[0] ? best->name : "(none)", best->n);
-        best->n = -best->n;
-    }
-    Con_Printf("\n");
-    int bodies = 0, awake = 0, contacts = 0;
-    qvr::box3d::profileCounts(bodies, awake, contacts);
-    qvr::box3d::AwakeKinds k;
-    qvr::box3d::profileAwakeKinds(k);
-    Con_Printf(
-        "mp_box3d: bodies=%d awake=%d contacts=%d ragdolls_living=%d ragdolls_dead=%d rag_living_awake=%d "
-        "rag_dead_awake=%d gibs_awake=%d props_awake=%d other_awake=%d\n",
-        bodies,
-        awake,
-        contacts,
-        k.ragdollsLiving,
-        k.ragdollsDead,
-        k.ragLivingAwake,
-        k.ragDeadAwake,
-        k.gibsAwake,
-        k.propsAwake,
-        k.otherAwake);
-    qvr::box3d::printMemory("mp_box3dmem"); // (B21: the soak's Box3D memory)
-}
 
 // vr_mp_near <ent> [radius] [seconds] (Debug > Reports > Network: Drawn Near a Player; MP_PLAN.md, "Sync audit
 // 2026-11-21"): what this client draws, lights and hears round player entity `ent` (0: its own), for a scenario to
@@ -1004,37 +794,12 @@ void near_f()
     Con_Printf("mp_near: done\n");
 }
 
-// The lockstep's players: the clients in the game that send moves (a bot has no connection; a listen host's own client
-// sends none: the lockstep is a dedicated server's).
-[[nodiscard]] bool lockstepPlayer(const client_t& c)
-{
-    return c.active && c.spawned && c.netconnection;
-}
-
 // vr_mp_lockstep_status: a server's step, whether it holds, each player's newest move run and whether his next is read;
 // a client's moves ahead of the server's acknowledgement and whether its frames wait.
 void lockstepStatus_f()
 {
-    if (sv.active)
-    {
-        int in = 0;
-        for (int i = 0; i < svs.maxclients; i++)
-        {
-            if (lockstepPlayer(svs.clients[i]))
-            {
-                in++;
-                Con_Printf("mp_lockstep_slot: slot=%d last=%u next=%d\n",
-                           i,
-                           qvr::netmove::serverLast(i),
-                           qvr::netmove::serverHasNext(i) ? 1 : 0);
-            }
-        }
-        Con_Printf("mp_lockstep: step=%llu held=%d in=%d time=%.4f\n",
-                   static_cast<unsigned long long>(lockstep.step),
-                   lockstep.stepping ? 0 : 1,
-                   in,
-                   sv.qcvm.time);
-    }
+
+    qvr::mptest::lockstepStatus();
     if (qvr::netmove::clientUses())
     {
         const za::U32 pending = qvr::netmove::clientPending();
@@ -1043,78 +808,11 @@ void lockstepStatus_f()
                    qvr::netmove::clientNewest(),
                    pending,
                    ahead >= 1.f && pending >= static_cast<za::U32>(ahead) ? 1 : 0,
-                   lockstep.waits);
+                   clientWaits);
     }
 }
 
 } // namespace
-
-extern "C" void VR_LockstepFrameBegin(void)
-{
-    Lockstep& l    = lockstep;
-    const int want = static_cast<int>(qvr::vr_mp_lockstep.value);
-    l.stepping     = true;
-    if (want <= 0 || !sv.active)
-    {
-        return;
-    }
-    if (sv.qcvm.time < l.lastTime)
-    {
-        l.step        = 0; // (a new map)
-        l.heldPrinted = ~0ull;
-    }
-    l.lastTime = sv.qcvm.time;
-    int  in    = 0;
-    bool ready = true;
-    for (int i = 0; i < svs.maxclients; i++)
-    {
-        client_t& c = svs.clients[i];
-        if (i < MAX_SCOREBOARD && !(c.active && c.spawned))
-        {
-            l.greeted[i] = false;
-        }
-        if (lockstepPlayer(c))
-        {
-            in++;
-            // (B14e) his next move read, and every reliable message sent him acknowledged: a step's reliable messages
-            // go right after its datagram, so he reads them before the next step's, every run
-            ready = ready && qvr::netmove::serverHasNext(i) && c.message.cursize == 0 &&
-                    VR_ReliableBacklogBytes(i) == 0 && NET_CanSendMessage(c.netconnection);
-        }
-    }
-    const za::U64 until = static_cast<za::U64>(q_max(qvr::vr_mp_lockstep_until.value, 0.f));
-    if (in >= want && until != 0 && l.step >= until)
-    {
-        l.stepping = false;
-        if (l.heldPrinted != l.step)
-        {
-            l.heldPrinted = l.step;
-            Con_Printf("mp_lockstep: held step=%llu time=%.4f\n", static_cast<unsigned long long>(l.step), sv.qcvm.time);
-        }
-        return;
-    }
-    l.stepping = in >= want && ready;
-    l.step += l.stepping ? 1 : 0;
-}
-
-extern "C" int VR_LockstepHolds(void)
-{
-    return qvr::vr_mp_lockstep.value >= 1.f && sv.active && !lockstep.stepping ? 1 : 0;
-}
-
-extern "C" int VR_LockstepSkipsDatagram(int slot)
-{
-    if (lockstep.stepping || slot < 0 || slot >= MAX_SCOREBOARD || !lockstepPlayer(svs.clients[slot]))
-    {
-        return 0;
-    }
-    if (!lockstep.greeted[slot])
-    {
-        lockstep.greeted[slot] = true; // (his first: its entities end his signon)
-        return 0;
-    }
-    return 1;
-}
 
 namespace
 {
@@ -1148,7 +846,7 @@ extern "C" int VR_LockstepWaits(void)
     }
     // (B14e) also until it is in the game: the frames from its start to its first move, as many as the machine's speed
     // made them, moved its hands' and body's eased states (the throw's, the ammo pouch's) apart between runs
-    lockstep.waits++;
+    clientWaits++;
     za::ThisThread::sleepFor(za::microseconds(200)); // (the server's step and its acknowledgement are a round trip away)
     return 1;
 }
@@ -1162,8 +860,9 @@ extern "C" void VR_MpTestInit(void)
         inbox.on = true; // (from its start: the harness makes it empty before the game starts, then writes at once)
     }
     Cmd_AddCommand("vr_mp_mark", mark_f);
-    Cmd_AddCommand("vr_mp_after", after_f);   // (B13)
-    Cmd_AddCommand("vr_mp_edicts", edicts_f); // (B13)
+    Cmd_AddCommand("vr_mp_after", after_f); // (B13)
+
+    qvr::mptest::initServer();
     Cmd_AddCommand("vr_mp_status", mptestStatus_f);
     Cmd_AddCommand("vr_mp_clip", clip_f);   // (ammosync2)
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
@@ -1174,14 +873,12 @@ extern "C" void VR_MpTestInit(void)
     qvr::netmove::init();                 // vr_netmove_selftest
     qvr::predict::init();                 // vr_mp_predict_report, vr_mp_predict_probe
     qvr::netsnap::initClient();
-    qvr::netsnap::init(); // vr_netsnap_selftest
     qvr::lagcomp::init(); // vr_mp_shoot, the "vr_lagcomp_shot" client command
     // (vr_goto_exit, vr_hurt: vr_cheats.cpp, their bots' and attackers' parts for the harness there)
     qvr::mpavatar::init();     // vr_mp_avatars
     qvr::clientprefs::init();  // vr_mp_prefs, the "vr_prefs" client command
     qvr::playercolour::init(); // the "vr_hue" client command (splitmenu2)
     qvr::playerscheme::init(); // the "vr_scheme" client command (nameicons)
-    qvr::moveguard::init();    // vr_moveguard_selftest
     qvr::browser::init();      // (B13) vr_mp_browse, vr_mp_favourite
     qvr::nethud::init();       // (B13) vr_net_hud_report
 }
@@ -1208,10 +905,10 @@ extern "C" void VR_MpTestFrame(void)
     {
         pollInbox();
     }
-    if (after.pending && sv.active && sv.qcvm.time >= after.at)
+    if (after.pending && qvr::svstatus::local().active && qvr::svstatus::local().mapTime >= after.at)
     {
         after.pending = false;
-        Con_Printf("mp_after: t=%lld %s sv_time=%.3f\n", wallMs(), after.label, sv.qcvm.time);
+        Con_Printf("mp_after: t=%lld %s sv_time=%.3f\n", wallMs(), after.label, qvr::svstatus::local().mapTime);
     }
     if (!isDedicated)
     {

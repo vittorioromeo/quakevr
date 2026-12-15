@@ -3,6 +3,10 @@
 // The QC declares these as `= #0`; after Ironwail's own by-name binding they are still
 // unbound, so they are given numbers from a private range here and bound by name.
 
+#include "vr_grip_geometry.hpp"
+#include "vr_weapon_geometry.hpp"
+#include "vr_held_place.hpp"
+#include "vr_local_effects.hpp"
 #include "vr_modelcollide_hosted.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -35,7 +39,7 @@
 #include "vr_axestick.hpp"
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_server.hpp"
 #include "vr_permanent.hpp"
 #include "vr_carry2h.hpp"
 #include "vr_clientprefs.hpp"
@@ -60,7 +64,6 @@
 #include "vr_selfshot.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_motion.hpp"
-#include "vr_animrec.hpp"
 #include "vr_mem.hpp"
 #include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
@@ -88,10 +91,8 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
-#include "glquake.h"
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_tunables_api.hpp"
@@ -135,7 +136,6 @@
 #include "vr_tips.hpp"
 #include "vr_gadget.hpp"
 #include "vr_worldtext.hpp"
-#include "vr_view.hpp"
 #include "vr_admelee.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agoffgrip.hpp"
@@ -148,8 +148,6 @@
 #include "vr_blade.hpp"
 #include "vr_lagcomp.hpp"
 #include "vr_meleeshow.hpp"
-#include "vr_flatxhair.hpp"
-#include "vr_flatgrenade.hpp"
 #include "vr_weapons.hpp"
 #include "vr_weight.hpp"
 #include "vr_walltorch.hpp"
@@ -168,7 +166,6 @@
 #include "vr_api_content.h"
 #include "pr_bicore.h" // (qcidiom11: the PFC_* value cores of tracebox, makeforward, isragdoll)
 
-extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 
 // The game's inline cvar_hget (game_rt.h qbi::cvar_hget): each handle's cvar value when it is no per-player preference
 // (read straight), else null (cvarHGet's per-player read); kept in step with the handles below.
@@ -635,26 +632,6 @@ void cvarHandlesClear()
     return cvarHandles[i];
 }
 
-// The client's own cvars the QC reads, which a dedicated server (no renderer, no view) never registers: registered
-// there at their defaults when the QC asks for them, so that its QC reads Quake's defaults (and its tests do not count
-// them as unknown names: MP B11 part 2). Elsewhere: none.
-[[nodiscard]] const cvar_t* dedicatedClientCvar(const char* name)
-{
-    if (cls.state != ca_dedicated)
-    {
-        return nullptr;
-    }
-    for (cvar_t* v : {&r_wateralpha, &v_iyaw_level, &v_iroll_level, &v_ipitch_level})
-    {
-        if (q_strcasecmp(v->name, name) == 0)
-        {
-            Cvar_RegisterVariable(v);
-            return v;
-        }
-    }
-    return nullptr;
-}
-
 void PF_cvar_hmake()
 {
     const char*   name = G_STRING(OFS_PARM0);
@@ -665,7 +642,7 @@ void PF_cvar_hmake()
     }
     if (!var)
     {
-        var = dedicatedClientCvar(name);
+        var = localeffects::dedicatedClientCvar(name);
     }
     if (!var)
     {

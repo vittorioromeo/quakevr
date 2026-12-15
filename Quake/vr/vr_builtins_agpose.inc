@@ -259,7 +259,7 @@ AgpBind agp; // (the server's VM: the main thread)
         }                                                          \
         if (!v)                                                    \
         {                                                          \
-            v = dedicatedClientCvar(#n);                           \
+            v = localeffects::dedicatedClientCvar(#n);             \
         }                                                          \
         if (!v)                                                    \
         {                                                          \

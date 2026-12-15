@@ -540,3 +540,7 @@ client local vr/vr_humlook
 server replicated vr/vr_humlook_server
 client local vr/vr_adtank
 server authoritative vr/vr_adtank_server
+server authoritative vr/vr_builtins
+client local vr/vr_builtins_client
+client local vr/vr_mptest
+server authoritative vr/vr_mptest_server

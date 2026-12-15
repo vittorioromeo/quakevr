@@ -8,6 +8,7 @@
     #error "Client-only header included by server code"
 #endif
 
+#include "vr_weapon_geometry.hpp"
 #include "vr_grip_geometry.hpp"
 #include "vr_model_parts.hpp"
 #include "vr_hand_part.hpp"
@@ -276,25 +277,6 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // vr_reload_mag_<kind>_x/y/z, and its radius in `radius`; a shell's middle, radius -1), as drawn. False: it holds none.
 [[nodiscard]] bool heldRoundRef(int hand, glm::vec3& out, float* radius = nullptr);
 
-// wpnany: the box of the magazine seated in weapon model `model` lying at `origin`, `angles` (a prop, a gun stuck in a
-// body: not in a hand), as a held gun's (hands::State::magBox): box[0] its middle, box[1..3] its half axes (the first
-// along its well). False: the model takes no magazine. The server's knock-out of a lying gun's magazine (QC
-// weapondrawnpose 65..68, VR_Reload_FreeHitFrame).
-[[nodiscard]] bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3 (&box)[4]);
-// The load port of weapon `model` lying at `origin`, `angles` (its first frame; `open` its super shotgun's break or
-// heavy revolver's crane swing, degrees): its place, its axis (in), its face (world). False: the model has none. The
-// server's rounds into a lying shotgun or revolver (QC weapondrawnpose 66, reloadFreeRound).
-[[nodiscard]] bool lyingLoadPort(
-    qmodel_t*        model,
-    const glm::vec3& origin,
-    const glm::vec3& angles,
-    float            open,
-    glm::vec3&       at,
-    glm::vec3&       axis,
-    glm::vec3&       face);
-
-// The point `p` of weapon `model` (its model's space) lying at `origin`, `angles`, in the world (lyingLoadPort's frame).
-[[nodiscard]] glm::vec3 lyingModelPoint(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, const glm::vec3& p);
 
 // wpnany: the attachments drawn now (the hands' guns', the holsters', the lying guns'), at most `max`: each one's entity
 // in `out` and its gun's record id in `gunUid` (vr_wounds.cpp: a dagger on a gun shows its own blood). Their count.
@@ -355,11 +337,6 @@ bool worldRevolverChamber(int ent, int chamber, float back, ViewEntity& gun, flo
 // ("rail_world", "lying", "rail_hand_main"...) of entity `ent`: units off its point on the gun as drawn; -2 not drawn.
 [[nodiscard]] float drawnAttachGap(const char* where, int ent);
 
-// A gun model's loading port in its model space (frame 0; +x forward, +y left, +z up), moved by its Load Point offsets:
-// its point, the way a round goes in (a unit vector) and its opening's outward way (one), the super shotgun's turned
-// down with its barrels `ssgOpen` degrees. False if the model has none. Static data and settings only: the held guns'
-// ports (setupWeapon) and the guns lying about (QC loadportof, the server's).
-[[nodiscard]] bool modelLoadPort(const qmodel_t* model, float ssgOpen, glm::vec3& at, glm::vec3& axis, glm::vec3& face);
 
 // The gun drawn in `hand` this frame (its model's space: as its frames' vertices; none: false): a point of it in the
 // world, a world point in it, and its turn (forward, left, up: its angles', not mirrored). Immersive reloading's shells
@@ -407,9 +384,6 @@ bool placeRail(ViewEntity& out, const ViewEntity& gun, int kind, int ssgHand, fl
 [[nodiscard]] bool attachSpot(int hand, int kind, glm::vec3& mount, glm::vec3& tip);
 // The model origin of the weapon drawn in your `hand` (a held dagger's: its attachment mount), in the world.
 [[nodiscard]] bool drawnWeaponOrigin(int hand, glm::vec3& out);
-// The turn of a weapon's model from the hand holding it (its Weapon Offsets Pitch, Yaw, Roll; unmirrored) as axes
-// (forward, left, up): a point in the gun's axes as the hand's (the server's attachment points: QC attachinfo).
-[[nodiscard]] glm::mat3 weaponTurnInHand(int slot);
 // A mount's turn (pitch up, yaw left, roll: the hands' order) as the model's axes (forward, left, up).
 [[nodiscard]] glm::mat3 mountBasis(const glm::vec3& angles);
 
@@ -558,15 +532,6 @@ bool drawnHandDiag(int hand, DrawnHandDiag& out);
 // `p` on the weapon in `hand`; false when the hand holds none.
 [[nodiscard]] bool hotspotAt(int hand, const glm::vec3& p, glm::vec3& out);
 
-// Hotspot `index` of the weapon in `hand` as drawn this frame: its type (weapons::HotspotType, 0 none), where (a grip's
-// point, a blade grip's middle), its bias, and a blade's share of the way from the hand to the tip.
-struct WeaponHotspot
-{
-    int       type{0};
-    glm::vec3 pos{0.f};
-    float     bias{0.f};
-    float     share{0.f};
-};
 [[nodiscard]] WeaponHotspot weaponHotspot(int hand, int index);
 
 // Hotspot `index` of the weapon lying about as client entity `entity` (vr_weapon_grab_hotspots: taken by it): a grip's
@@ -577,8 +542,7 @@ using modelgrip::secondGrip;
 // riggrip: the weapon's `nth` two-handed hotspot (1: secondGrip's, Auto's; each Grip with a zone and each Cup counts,
 // in the hotspots' order), as secondGrip gives the first; `hotspot`: its index (weapons::hotspot). False: it has no
 // such one. secondGripCount: how many it has (0..weapons::maxHotspots). The pick: vr_agoffgrip.hpp.
-bool              secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot);
-[[nodiscard]] int secondGripCount(qmodel_t* model);
+bool secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot);
 
 using modelgrip::weaponLocalGeometry;
 
@@ -628,12 +592,6 @@ using modelgrip::weaponLocalGeometry;
 [[nodiscard]] bool looseReversedHandPoint(const entity_t& e, glm::vec3& point);
 // The same for the weapon `hand` carries off its handle as drawn now (twohand's HS_CARRIED_GRIP: taken back either way).
 [[nodiscard]] bool carriedReversedHandPoint(int hand, glm::vec3& point);
-// A weapon of `slot` leaving a player's hand (`mirrored`: his off hand) held with `flip` of the reverse grip
-// (leavingFlip: as his view drew it; a drop, a throw: QC weapondrawnpose 49, 50): the angles (a view's, as MakeThrown
-// takes them, the pitch negated) that the weapon lying about keeps the way it is drawn by (the reverse grip's and
-// weapon's angle offsets baked in: weaponTurn), and the move of its origin from the hand's point (reverseShift).
-// `handRot` and nothing for a weapon held upright.
-[[nodiscard]] glm::vec3 leavingTurn(int slot, bool mirrored, float flip, const glm::vec3& handRot, glm::vec3& shift);
 // The reverse grip's share the weapon in the local player's `hand` is drawn with (0 upright; a carried one's: 0).
 [[nodiscard]] float leavingFlip(int hand);
 // The local player's held reversed weapon's drawn angles (a view's: pitch negated for MakeThrown), matching how it is

@@ -8,6 +8,7 @@
 struct edict_s;
 namespace qvr::toolgun
 {
+void forget(int num);
 // Entity `num` (a ladder's rail or rung: the ladder) moved to `to` turned to `yaw` and let go of frozen, as the physgun
 // moves one and lets go (its dragEnd: a permanent one's entry follows it); false if there is no such entity. Tests.
 bool physgunMove(int num, const glm::vec3& to, float yaw);
