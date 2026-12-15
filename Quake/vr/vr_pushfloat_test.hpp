@@ -4,6 +4,6 @@
 
 namespace qvr::pushfloat
 {
-void init();      // the command
-void testFrame(); // its steps, once a host frame
+void init();                             // the command
+void testFrame(const char* clientWorld); // its steps, once a host frame
 } // namespace qvr::pushfloat

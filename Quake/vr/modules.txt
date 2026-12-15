@@ -371,3 +371,6 @@ server authoritative vr/vr_mapcheck_server
 shared stateless vr/vr_mapcheck_files
 client local vr/vr_relight
 server authoritative vr/vr_relight_server
+client local vr/vr_bullettime vr/vr_timescale
+server authoritative vr/vr_dazzletest vr/vr_pushfloat_test
+server authoritative vr/vr_timescale_server vr/vr_bullettime_server

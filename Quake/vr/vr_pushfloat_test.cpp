@@ -11,7 +11,6 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "server.h"
 #include "progs.h"
 #include "gl_model.h"
@@ -110,7 +109,7 @@ void init()
     Cmd_AddCommand("vr_push_float_test", test_f);
 }
 
-void testFrame()
+void testFrame(const char* clientWorld)
 {
     if (test.step == Step::Idle)
     {
@@ -123,7 +122,7 @@ void testFrame()
         finish();
         return;
     }
-    if (!sv.active || cls.signon != SIGNONS || !cl.worldmodel || q_strcasecmp(cl.worldmodel->name, "maps/e1m4.bsp"))
+    if (!sv.active || !clientWorld || q_strcasecmp(clientWorld, "maps/e1m4.bsp"))
     {
         return;
     }

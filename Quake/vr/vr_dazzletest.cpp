@@ -26,7 +26,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
@@ -469,9 +468,9 @@ void removeSubject()
 
 // Each frame while a test runs: the subject asked for there (a new one when it changes, or a new map), facing you, held
 // at full dazzle, its gun aimed at your eyes when asked.
-void keepSubject()
+void keepSubject(bool signedOn)
 {
-    const bool ready = sv.active && cls.signon == SIGNONS && progs::localPlayer() != nullptr;
+    const bool ready = sv.active && signedOn && progs::localPlayer() != nullptr;
     if (!ready)
     {
         sub.num      = 0;
@@ -1790,13 +1789,13 @@ void init()
     Cmd_AddCommand("vr_rigstudio_test_dazzlesweep", sweep_f);
 }
 
-void frame()
+void frame(bool signedOn)
 {
     if (test.step == 0 && !sweep.on)
     {
         return;
     }
-    keepSubject();
+    keepSubject(signedOn);
     testFrame();
     sweepFrame();
 }

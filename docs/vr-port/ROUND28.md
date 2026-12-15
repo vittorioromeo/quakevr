@@ -11972,3 +11972,7 @@ Windows dev and release variants, Android native, boundary probes and 59 of 60 l
 Server code owns tutorial slot changes, host save details, Classic QC checks, precaching, limits and relight save requests. Shared deterministic file hashes feed server replies and client comparisons. A secondary seat signing on no longer resets the primary connection's outstanding map check.
 
 Windows dev, release variants, Android native, boundary probes, campaign and map check multiplayer cases, rules, tutorial start 8, save/load 30, gameplay presets 31 and Classic round trip 5 passed. The hidden Classic run needs its initial resolution set to its actual 960 by 540. The preparation smoke check precached 43 models and 110 limb models.
+
+### Separate the player clock and bullet time from local presentation (2026-12-15)
+
+Server code owns the player clock, physics time, meter fields and earned credit. Local input and effects stay client-side. The slow-motion probe resolves its requesting seat on a hosted game. Push-float and Dazzle tests receive readiness from the client dispatcher. Windows dev, release with and without tests and Android native built. Boundary probes, bullet-time earning, flatscreen rendering and menu checks passed, as did push-float (5) and Dazzle (38).

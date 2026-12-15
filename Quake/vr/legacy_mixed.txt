@@ -22,7 +22,6 @@ vr/vr_box3d_gunbody
 vr/vr_box3d_ragdoll
 vr/vr_brushes
 vr/vr_builtins
-vr/vr_bullettime
 vr/vr_carry2h
 vr/vr_chainsaw
 vr/vr_cheats
@@ -31,7 +30,6 @@ vr/vr_climbhands_test
 vr/vr_climbrope
 vr/vr_closeup_diag
 vr/vr_coopmarkers
-vr/vr_dazzletest
 vr/vr_deathstudio
 vr/vr_deathview
 vr/vr_decals
@@ -105,7 +103,6 @@ vr/vr_playersteps
 vr/vr_portals
 vr/vr_portals_gates
 vr/vr_posepages
-vr/vr_pushfloat_test
 vr/vr_ragdoll
 vr/vr_ragtest
 vr/vr_ragtool
@@ -120,7 +117,6 @@ vr/vr_slide
 vr/vr_stealth
 vr/vr_teleport_snaptest
 vr/vr_textweaks_test
-vr/vr_timescale
 vr/vr_tips
 vr/vr_toolact
 vr/vr_toolgun

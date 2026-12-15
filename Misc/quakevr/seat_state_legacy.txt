@@ -1620,10 +1620,10 @@ Quake/vr/vr_builtins_nav.inc|@SV_Move 1
 Quake/vr/vr_builtins_nav.inc|navWalk 1
 Quake/vr/vr_builtins_ragdoll.inc|wornPackRead 1
 Quake/vr/vr_bullettime.cpp|@cl 4
-Quake/vr/vr_bullettime.cpp|@sv 4
 Quake/vr/vr_bullettime.cpp|bullettimeScratch 1
 Quake/vr/vr_bullettime.cpp|offSound 1
 Quake/vr/vr_bullettime.cpp|state 1
+Quake/vr/vr_bullettime_server.cpp|@sv 1
 Quake/vr/vr_burn_server.cpp|@SV_Move 1
 Quake/vr/vr_burnfx.cpp|@cl 6
 Quake/vr/vr_burnfx.cpp|@r_refdef 3
@@ -3106,7 +3106,7 @@ Quake/vr/vr_magholster.cpp|slots 1
 Quake/vr/vr_magholster.cpp|worldGun 1
 Quake/vr/vr_magholster_test.cpp|@cl 5
 Quake/vr/vr_magholster_test.cpp|@sv 19
-Quake/vr/vr_main.cpp|@cl 17
+Quake/vr/vr_main.cpp|@cl 19
 Quake/vr/vr_main.cpp|@cl_entities 1
 Quake/vr/vr_main.cpp|@cl_numvisedicts 1
 Quake/vr/vr_main.cpp|@seat::at 2
@@ -3891,7 +3891,6 @@ Quake/vr/vr_props.cpp|slotCache 1
 Quake/vr/vr_props.cpp|slotOwn 1
 Quake/vr/vr_props.cpp|slots 1
 Quake/vr/vr_propthink.cpp|@sv 4
-Quake/vr/vr_pushfloat_test.cpp|@cl 2
 Quake/vr/vr_pushfloat_test.cpp|@sv 3
 Quake/vr/vr_qccpp.cpp|@sv 6
 Quake/vr/vr_quoth.cpp|versionWarned 1
@@ -4521,11 +4520,10 @@ Quake/vr/vr_textweaks_test.cpp|@cl 13
 Quake/vr/vr_textweaks_test.cpp|@sv 4
 Quake/vr/vr_throw.cpp|@seat::current 1
 Quake/vr/vr_timescale.cpp|@cl 6
-Quake/vr/vr_timescale.cpp|@sv 8
-Quake/vr/vr_timescale.cpp|playerTime 1
 Quake/vr/vr_timescale.cpp|scaleClock 1
 Quake/vr/vr_timescale.cpp|slowHands 1
 Quake/vr/vr_timescale.cpp|vr_gametime 1
+Quake/vr/vr_timescale_server.cpp|playerTime 1
 Quake/vr/vr_tips.cpp|@cl 14
 Quake/vr/vr_tips.cpp|@cl_entities 1
 Quake/vr/vr_tips.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 2

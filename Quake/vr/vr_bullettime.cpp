@@ -1,5 +1,7 @@
 // vr_bullettime.cpp -- see vr_bullettime.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_bullettime_hosted.hpp"
 #include "vr_bullettime.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -18,8 +20,6 @@
 #include "q_items.h"
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "q_sound.h"
@@ -36,7 +36,6 @@
 #include "vr_highlights.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_twohand.hpp"
 #include "vr_timescale.hpp"
 #include "vr_units.hpp"
@@ -195,57 +194,34 @@ void cutOffSound(double seconds)
 // full, a new game's and an old save's), so a save keeps it and the next level gets it (parm74); a value there the
 // engine didn't write (a load, a level's start) is taken as the meter. The damage arrives in .vr_bullettime_earned,
 // taken each frame (in both modes: over time it is dropped).
-[[nodiscard]] edict_t* meterPlayer()
-{
-    return svs.maxclients == 1 ? progs::playerEdict() : nullptr;
-}
-
 void readMeter()
 {
-    edict_t*  player = meterPlayer();
-    const int ofs    = progs::fields().vr_bullettime_spent;
-    if (player && ofs >= 0)
+    float spent;
+    if (readSpent(spent) && spent != state.written)
     {
-        const float spent = progs::fieldFloat(player, ofs);
-        if (spent != state.written)
-        {
-            state.level   = za::clamp(1.f - spent, 0.f, 1.f);
-            state.written = spent;
-        }
+        state.level   = za::clamp(1.f - spent, 0.f, 1.f);
+        state.written = spent;
     }
 }
-
 void writeMeter()
 {
-    edict_t*  player = meterPlayer();
-    const int ofs    = progs::fields().vr_bullettime_spent;
-    if (player && ofs >= 0)
-    {
-        state.written                  = 1.f - state.level;
-        progs::fieldFloat(player, ofs) = state.written;
-    }
+    const float spent = 1.f - state.level;
+    if (writeSpent(spent))
+        state.written = spent;
 }
-
 // The damage that fills the meter from empty: vr_bullettime_earn_damage (Normal's) times the game's skill's multiplier
 // (vr_bullettime_earn_skill0..3: Easy fills sooner, Hard and Nightmare later).
 [[nodiscard]] float earnDamage()
 {
     const cvar_t* const perSkill[] =
         {&vr_bullettime_earn_skill0, &vr_bullettime_earn_skill1, &vr_bullettime_earn_skill2, &vr_bullettime_earn_skill3};
-    const int level = za::clamp(static_cast<int>(skill.value + 0.5f), 0, 3);
+    const int level = za::clamp(static_cast<int>(skillLevel() + 0.5f), 0, 3);
     return za::max(1.f, vr_bullettime_earn_damage.value * za::max(0.01f, perSkill[level]->value));
 }
 
 void earn()
 {
-    edict_t*  player = meterPlayer();
-    const int ofs    = progs::fields().vr_bullettime_earned;
-    if (!player || ofs < 0)
-    {
-        return;
-    }
-    const float damage             = progs::fieldFloat(player, ofs);
-    progs::fieldFloat(player, ofs) = 0.f;
+    const float damage = takeEarned();
     if (damage <= 0.f || !earnedMode())
     {
         return;
@@ -270,7 +246,7 @@ void earn()
 
 [[nodiscard]] bool inGame()
 {
-    return vr_bullettime_enabled.value != 0.f && sv.active && svs.maxclients == 1 && cls.state == ca_connected &&
+    return vr_bullettime_enabled.value != 0.f && svstatus::local().singlePlayer() && cls.state == ca_connected &&
            cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] > 0;
 }
 
@@ -462,9 +438,9 @@ constexpr float    calmTime = 0.3f; // s
 [[nodiscard]] bool calm(const hands::State& s, int hand, const Screen& z, char* why, int whyLen)
 {
     const double now = realtime;
-    if (edict_t* player = progs::playerEdict())
+    float        blow;
+    if (lastBlow(blow))
     {
-        const float blow = progs::fieldFloatOr(player, progs::fields().vr_blow_time, 0.f);
         if (blow != state.blowField)
         {
             state.blowField = blow;
@@ -473,14 +449,8 @@ constexpr float    calmTime = 0.3f; // s
         // (Both hands on an enemy or a ragdoll: fighting, pushing, shoving it, the gadget knocked in the scuffle.)
         // (The client's frame: the server's VM pushed for its ragdoll holds.)
         bool held[2] = {foegrab::holding(0), foegrab::holding(1)};
-        if (vr_bullettime_tap_both_held.value != 0.f && (!held[0] || !held[1]) && sv.qcvm.edicts)
-        {
-            progs::ServerVm serverVm;
-            for (int h = 0; h < 2; h++)
-            {
-                held[h] = held[h] || box3d::ragdollHeld(player, h) > 0;
-            }
-        }
+        if (vr_bullettime_tap_both_held.value != 0.f && (!held[0] || !held[1]))
+            includeRagdollHolds(held);
         const bool both = vr_bullettime_tap_both_held.value != 0.f && held[0] && held[1];
         if (both != state.bothHeld && vr_debug_bullettime.value)
         {
@@ -772,9 +742,9 @@ void meter_f()
     Con_Printf("bullet time meter: %.3f (%s, %s, cooldown %.1f s; fills %s)\n",
                state.level,
                state.active ? "running" : "off",
-               meterPlayer() && progs::fields().vr_bullettime_spent >= 0 ? "kept" : "not kept",
+               keepsMeter() ? "kept" : "not kept",
                state.cooldown,
-               earnedMode() ? va("by %g damage dealt (skill %d)", earnDamage(), static_cast<int>(skill.value + 0.5f))
+               earnedMode() ? va("by %g damage dealt (skill %d)", earnDamage(), static_cast<int>(skillLevel() + 0.5f))
                             : va("over %g s", za::max(0.1f, vr_bullettime_recharge.value)));
 }
 
@@ -875,7 +845,7 @@ void advance(double dt)
 {
     const float fadeTime = 0.25f;
     fadeOffSound();
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         state = BullettimeState{};
         return;
@@ -1109,7 +1079,7 @@ bool sandevistan()
 Meter meter()
 {
     Meter m;
-    m.enabled = vr_bullettime_enabled.value != 0.f && sv.active && svs.maxclients == 1;
+    m.enabled = vr_bullettime_enabled.value != 0.f && svstatus::local().singlePlayer();
     m.active  = state.active;
     m.cooling = !state.active && state.cooldown > 0.f;
     m.ready   = !state.active && !m.cooling && state.level >= za::clamp(vr_bullettime_min.value, 0.01f, 1.f);

@@ -10,8 +10,8 @@
 namespace qvr::dazzletest
 {
 
-void init();     // the commands: vr_rigstudio_test_dazzle, vr_rigstudio_test_dazzlesweep
-void frame();    // vr_main's client frame: a running test's step (nothing otherwise)
-void shutdown(); // a running test stopped (its subject removed, the keys and settings put back)
+void init();               // the commands: vr_rigstudio_test_dazzle, vr_rigstudio_test_dazzlesweep
+void frame(bool signedOn); // vr_main's client frame: a running test's step (nothing otherwise)
+void shutdown();           // a running test stopped (its subject removed, the keys and settings put back)
 
 } // namespace qvr::dazzletest
