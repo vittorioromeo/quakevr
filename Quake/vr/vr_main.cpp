@@ -2348,7 +2348,7 @@ static void testConfirmYes()
 
 static void testConfirm_f()
 {
-    M_Confirm("A test question: point the laser at\na button and pull the trigger.", "OK", "Cancel", 0.f, testConfirmYes);
+    M_Confirm("A test question: point the laser at\na button and pull the trigger.", 0.f, testConfirmYes);
 }
 
 namespace

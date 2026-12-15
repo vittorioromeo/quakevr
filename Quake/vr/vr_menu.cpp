@@ -114,6 +114,7 @@
 #include "vr_weapons.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
+#include "vr_api_render.h"
 #include "vr_msgtokens.hpp"
 #include "vr_ctrlicons.hpp"
 #include "vr_textedit.hpp"  // (textedit: the text fields' one editor)
@@ -759,8 +760,6 @@ void selectCampaignRow(int index)
     } // (the Run Setup screen first)
     experimentalCampaign = index;
     M_Confirm(va("%s mode is still\nexperimental and might have bugs.", VR_CampaignTitle(index)),
-              "Continue",
-              "Back",
               0.f,
               startExperimentalCampaign);
 }
@@ -789,7 +788,7 @@ void startArenaMode()
 }
 void selectArenaRow(int)
 {
-    M_Confirm("Arena Mode is still\nexperimental and might have bugs.\nIt never autosaves.", "Continue", "Back", 0.f, startArenaMode);
+    M_Confirm("Arena Mode is still\nexperimental and might have bugs.\nIt never autosaves.", 0.f, startArenaMode);
 }
 
 // A campaign row's Continue (under it, when the campaign has an autosave; vr_continue.cpp, "Continue on the launch
@@ -9222,7 +9221,7 @@ extern "C" void VR_Menu_Draw()
     }
 
     // While the sticks' selection is on the corner's buttons, no row is selected (nor its help shown).
-    const bool rowSelected = !menuui::toolbarFocused();
+    const bool rowSelected = !VR_MenuSideFocus();
     // Smooth scrolling (scrollLag): while the rows slide, those coming in drawn too, the list's part clipped.
     const int lag   = scrollLag(list, scroll);
     int       first = scroll, end = q_min(n, scroll + rows);
@@ -9376,7 +9375,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     {
         return;
     }
-    if (filterKey(key))
+    if (filterKey(key) || (key == K_MOUSE1 && VR_MenuSideFocus()))
     {
         return; // (the filter panel's: vr_menu_filter.inc)
     }
@@ -9692,7 +9691,7 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         return;
     }
 
-    if (filterMouse(cx, cy))
+    if (filterMouse(cx, cy) || VR_MenuSideFocus())
     {
         return; // (over the filter panel: its part lit, the rows left alone)
     }

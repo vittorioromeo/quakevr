@@ -5,7 +5,7 @@
 /* CONFIRMATION DIALOG */ // QVR
 
 // QVR: a question over the menu it came from (VR Calibration, the tutorial, the hub, a new game, Reset to Defaults,
-// Quit in the headset), with a button for each answer: the action's (left) and Cancel (right), pointed at with the laser
+// Quit), with a button for each answer: the action's (left) and Cancel (right), pointed at with the laser
 // and the trigger in the headset, clicked with the mouse on a flat screen; or the keys: y, n; Escape, B (no); the
 // arrows choose the button Enter or A answers with (the action's at first). In place of SCR_ModalMessage's loop, whose
 // frames had no host frame (the game stood still under it: NOTES.md vrstart_2026-10-09_18-21-02): the game goes on.
@@ -15,7 +15,6 @@ static struct
 {
 	enum m_state_e		prevstate;		// the menu under it (m_none: opened in game: back to the game)
 	char				text[320];
-	char				label[2][24];	// the buttons': 0 the action's, 1 Cancel
 	m_confirm_action_t	action;			// for the action's button
 	double				deadline;		// realtime it answers Cancel by itself (0: never)
 	int					cursor;			// the button Enter takes
@@ -63,14 +62,17 @@ typedef struct
 	int bx[2], bw, bcols;	// the buttons' left edges, width, and characters inside
 } confirmlayout_t;
 
-void M_Confirm (const char *text, const char *yes, const char *no, float timeout, m_confirm_action_t action)
+static const char *M_Confirm_Label (int button)
+{
+	return button == CONFIRM_YES ? "OK" : "Cancel";
+}
+
+void M_Confirm (const char *text, float timeout, m_confirm_action_t action)
 {
 	if (m_state == m_confirm)
 		return;
 	confirmdlg.prevstate = key_dest == key_menu ? m_state : m_none;
 	q_strlcpy (confirmdlg.text, text, sizeof (confirmdlg.text));
-	q_strlcpy (confirmdlg.label[CONFIRM_YES], yes, sizeof (confirmdlg.label[CONFIRM_YES]));
-	q_strlcpy (confirmdlg.label[CONFIRM_NO], no, sizeof (confirmdlg.label[CONFIRM_NO]));
 	confirmdlg.action = action;
 	confirmdlg.deadline = timeout > 0.f ? realtime + timeout : 0.0;
 	confirmdlg.cursor = CONFIRM_YES;
@@ -110,7 +112,7 @@ static void M_Confirm_Layout (confirmlayout_t *l)
 	}
 	l->bcols = 0;
 	for (i = 0; i < 2; i++)
-		l->bcols = q_max (l->bcols, (int) strlen (confirmdlg.label[i]) + 2);
+		l->bcols = q_max (l->bcols, (int) strlen (M_Confirm_Label (i)) + 2);
 	l->bcols = (l->bcols + 1) & ~1; // (M_DrawTextBox's width: even)
 	l->bw = l->bcols * 8 + 16;
 	inner = q_max (cols * 8, 2 * l->bw + 16);
@@ -210,7 +212,7 @@ static void M_Confirm_Draw (void)
 	}
 	for (i = 0; i < 2; i++)
 	{
-		const char *label = confirmdlg.label[i];
+		const char *label = M_Confirm_Label (i);
 		const int selected = i == confirmdlg.cursor;
 		const int tx = l.bx[i] + (l.bw - (int) strlen (label) * 8) / 2;
 		if (!VR_MenuDrawButton (l.bx[i], l.bx[i] + l.bw, l.rowy, selected))

@@ -1405,6 +1405,7 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		if (VR_MenuCanvas (&s, &s2)) // QVR: the menu in the headset, filling its panel, rows spaced out
 		{
 			Draw_Transform2 (320, 200, s, s2, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
+			transform->offset[0] -= VR_MenuPreviewShift (transform->scale[0]); // QVR: same transform for drawing and pointing
 			break;
 		}
 		// QVR: room for a fifth more each way round the 320x200 menu (the VR pages use it: menuui::menuHeight 240)

@@ -721,7 +721,7 @@ enum Tool
 // Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR
 // Settings merged into it), Advanced Settings, Play Custom Map and Download Maps, Graphics' Relighting, Debug's
 // Checklist. (The checklist's count after its label: "Checklist 99" at most; the column as wide as the widest,
-// "Advanced Settings".)
+// "Play Custom Map".)
 constexpr const char*
     toolLabels[ToolCount]{"Back to game",
                           "Quicksave",
@@ -729,7 +729,7 @@ constexpr const char*
                           "Search",
                           "Console",
                           "Options",
-                          "Advanced Settings",
+                          "Adv. Settings",
                           "Download Maps",
                           "Play Custom Map",
                           "Relighting",
@@ -1027,6 +1027,11 @@ QuickSaveSeen quickSaveSeen;
 // Where the column goes: across, menu pixels; up and down, from the canvas's top in true pixels
 // (menu pixels as wide as they are across: `k` menu rows' pixels each, the canvas's row spacing). The same on a flat
 // screen (the VR menu layout's panel; flatclassic: Quake's own menus and their row of icons are gone).
+constexpr int         eyeButton   = 3;
+constexpr int         newsButton  = 4;
+constexpr int         zoomButtons = 5;
+constexpr const char* audioVars[] = {"volume", "bgmvolume"};
+
 struct ToolbarLayout
 {
     static constexpr float corner = 4.f; // true pixels from the panel's edges
@@ -1050,6 +1055,35 @@ struct ToolbarLayout
     float limit{0.f}; // the nearest the column may come to the menu (menu::contentLeft, less columnGap)
     float zoomRight{0.f}, zoomMid{0.f}; // the column's zoom buttons: their right end (menu x) and middle (menu y)
     bool  labels{false};
+    float audioStep{};
+    float audioX(int i) const
+    {
+        return x1 + gap + (i + 0.5f) * audioStep;
+    }
+    float audioTop() const
+    {
+        return top + (corner + 7.f) / k;
+    }
+    float audioEnd() const
+    {
+        return yc(ToolAdvanced) - (bh() + gap + 16.f) / k;
+    }
+    int audioAt(float x, float y) const
+    {
+        if (audioStep < 12.f || y < top + corner / k || y > audioEnd() + 7.f / k)
+            return -1;
+        for (int i = 0; i < 2; ++i)
+            if (za::fabs(x - audioX(i)) < audioStep * 0.5f)
+                return i;
+        return -1;
+    }
+    void adjustAudio(int i, float y) const
+    {
+        const float frac  = CLAMP(0.f, (audioEnd() - y) / (audioEnd() - audioTop()), 1.f);
+        const float value = za::lround(frac * 100.f) * 0.01f;
+        if (za::fabs(Cvar_VariableValue(audioVars[i]) - value) > .00001f)
+            Cvar_SetValue(audioVars[i], value);
+    }
 
     // Half a button's height (true pixels), and a button's middle (menu y).
     [[nodiscard]] float bh() const
@@ -1092,7 +1126,7 @@ struct ToolbarLayout
     // The third button, "RESET" (the shipped size, the flat panel's middle too): wide enough for its label.
     [[nodiscard]] float zoomWidth(int button) const
     {
-        return button == 2 ? 8.f * 5.f + 6.f : zoomSide();
+        return button == newsButton ? 100.f : button == 2 ? 8.f * 5.f + 6.f : zoomSide();
     }
     [[nodiscard]] float zoomGap() const
     {
@@ -1100,12 +1134,16 @@ struct ToolbarLayout
     }
     [[nodiscard]] float zoomsWidth() const
     {
-        return 2.f * (zoomSide() + zoomGap()) + zoomWidth(2);
+        return menuui::zoomButtonsWidth;
     }
     [[nodiscard]] float zoomX0(int button) const
     {
         const float first = zoomRight - zoomsWidth();
-        return first + static_cast<float>(button) * (zoomSide() + zoomGap());
+        if (button == newsButton)
+            return first;
+        if (button == eyeButton)
+            return zoomRight - zoomSide();
+        return first + zoomWidth(newsButton) + zoomGap() + static_cast<float>(button) * (zoomSide() + zoomGap());
     }
     // Their top edge (menu y).
     [[nodiscard]] float zoomTop() const
@@ -1115,6 +1153,8 @@ struct ToolbarLayout
     // What a click on one takes: half the gap round it.
     [[nodiscard]] bool zoomHit(int button, float x, float y) const
     {
+        if (VR_MenuPreview() && button != eyeButton)
+            return false;
         const float g    = zoomGap() * 0.5f;
         const float half = (zoomHalf() + g) / k;
         return x >= zoomX0(button) - g && x <= zoomX0(button) + zoomWidth(button) + g && y >= zoomYc() - half &&
@@ -1128,7 +1168,7 @@ struct ToolbarLayout
     }
     [[nodiscard]] float right() const
     {
-        return bx1(lastTool());
+        return audioStep >= 12.f ? x1 + gap + 2.f * audioStep : bx1(lastTool());
     }
 
     // What a click on `tool` takes: as far as the panel's edges, split halfway between buttons.
@@ -1144,7 +1184,7 @@ struct ToolbarLayout
 constexpr int columnInset = 8; // Ironwail's lists this far inside the content column's edges (menu x: VR_MenuBounds)
 
 static_assert(2.f * ToolbarLayout::half == menuui::zoomButtonsHeight, "vr_menuui.hpp");
-static_assert(2.f * (2.f * ToolbarLayout::half + ToolbarLayout::gap) + 8.f * 5.f + 6.f == menuui::zoomButtonsWidth,
+static_assert(3.f * 2.f * ToolbarLayout::half + 4.f * ToolbarLayout::gap + 46.f + 100.f == menuui::zoomButtonsWidth,
               "vr_menuui.hpp");
 
 // From the menu canvas's transform (as the menus lay out, and whether or not it is the one set).
@@ -1198,13 +1238,27 @@ static_assert(2.f * (2.f * ToolbarLayout::half + ToolbarLayout::gap) + 8.f * 5.f
         l.x0 = l.left + ToolbarLayout::corner;
         l.x1 = l.x0 + ToolbarLayout::iconColumnButton;
     }
+    if (VR_MenuPreview())
+    {
+        l.zoomRight = za::fmin(right - ToolbarLayout::corner,
+                               160.f + CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f + ToolbarLayout::gap +
+                                   l.zoomSide());
+        l.zoomMid   = l.bottom - (ToolbarLayout::corner + l.zoomHalf()) / l.k;
+    }
+    else
+    {
+        l.audioStep = za::fmin(20.f, (l.limit - l.x1 - ToolbarLayout::gap) * 0.5f);
+    }
     return l;
 }
 
 struct Toolbar
 {
-    int       menu{m_none};            // the menu it was last drawn over (m_none: not drawn)
-    int       hovered{-1};             // the button under the laser
+    int       menu{m_none}; // the menu it was last drawn over (m_none: not drawn)
+    int       hovered{-1};  // the button under the laser
+    int       drawnFrame{-10};
+    bool      preview{};
+    int       audioDrag{-1};
     int       zoomHovered{-1};         // the zoom button under it (0 "-", 1 "+", 2 "RESET")
     int       focused{-1};             // the button the sticks selected (-1: the menu has the selection)
     bool      bannerHovered{false};    // the spectator camera's switch under the laser
@@ -1291,7 +1345,7 @@ struct FlatMouse
 FlatMouse flatMouse;
 
 // The zoom button at a spot of the menu (0 "-", 1 "+", 2 "RESET"; -1: none).
-constexpr int     zoomButtons = 3;
+
 [[nodiscard]] int zoomAt(float x, float y)
 {
     if (tb().menu != m_state)
@@ -1312,7 +1366,7 @@ constexpr int     zoomButtons = 3;
 // The button at a spot of the menu (-1: none; the zoom buttons come first, the row's last icon's click reaching them).
 [[nodiscard]] int toolAt(float x, float y)
 {
-    if (tb().menu != m_state || zoomAt(x, y) >= 0)
+    if (VR_MenuPreview() || tb().menu != m_state || zoomAt(x, y) >= 0)
     {
         return -1;
     }
@@ -2599,6 +2653,12 @@ void layoutChecks(const char* stage)
     Draw_GetTransformBounds(&tr, &left, &top, &right, &bottom);
     const float k = l.k;
 
+    layoutCheck(l.labels && za::fabs(l.x1 - l.x0 - (2.f * l.pad + l.icon + l.labelGap + 15.f * 8.f)) < eps,
+                va("%s: shortcuts sized to Play Custom Map", stage));
+    layoutCheck(l.audioAt(l.audioX(0), l.audioTop()) == 0 && l.audioAt(l.audioX(1), l.audioEnd()) == 1 &&
+                    l.audioX(1) + l.audioStep * .5f <= l.limit + eps && l.audioEnd() > l.audioTop(),
+                va("%s: separate sound and music tracks clear the content", stage));
+
     // 5: the sidebar in the panel's left edge.
     layoutCheck(za::fabs(l.x0 - (left + ToolbarLayout::corner)) < eps,
                 va("%s: the sidebar at the panel's left edge (x %.1f, edge %.1f)", stage, l.x0, left));
@@ -2620,8 +2680,7 @@ void layoutChecks(const char* stage)
     // 2: the zoom buttons over the version box, right-aligned with it, as far above it as it is from the corner.
     float       vx0, vy0, vx1, vy1;
     const bool  version = menuui::versionBoxRect(vx0, vy0, vx1, vy1);
-    const float zx0 = l.zoomX0(0), zx1 = l.zoomX0(2) + l.zoomWidth(2), zy0 = l.zoomTop(),
-                zy1 = l.zoomYc() + l.zoomHalf() / k;
+    const float zx0 = l.zoomX0(newsButton), zx1 = l.zoomRight, zy0 = l.zoomTop(), zy1 = l.zoomYc() + l.zoomHalf() / k;
     layoutCheck(za::fabs(zx1 - (right - ToolbarLayout::corner)) < eps,
                 va("%s: the zoom buttons' right end at the version box's (%.1f, %.1f)", stage, zx1, right - ToolbarLayout::corner));
     layoutCheck(version && za::fabs(zy1 - (vy0 - ToolbarLayout::corner / k)) < 0.5f &&
@@ -2964,7 +3023,8 @@ void layoutTest_f()
     // most.) (Options with the OBS mock: until its button shows.)
     const bool crumbed = !q_strcasecmp(stage, "crumbed");
     const bool obsPage = !q_strcasecmp(stage, "page");
-    if ((tb().menu != m_state || (obsPage && toolHidden(ToolObs))) && ++layoutWaits < 120)
+    if ((tb().menu != m_state || host_framecount - tb().drawnFrame > 2 || (obsPage && toolHidden(ToolObs))) &&
+        ++layoutWaits < 120)
     {
         Cbuf_AddText(va("wait\nvr_menu_layout_test %s\n", stage));
         return;
@@ -3780,6 +3840,20 @@ void mockMouse_f()
         }
         next = 2;
     }
+    else if (Cmd_Argc() >= 3 && (!q_strcasecmp(Cmd_Argv(1), "sound") || !q_strcasecmp(Cmd_Argv(1), "music")))
+    {
+        const ToolbarLayout l = toolbarLayout();
+        const int           i = !q_strcasecmp(Cmd_Argv(1), "music");
+        spot                  = {l.audioX(i), l.audioEnd() - (l.audioEnd() - l.audioTop()) * Q_atof(Cmd_Argv(2))};
+        next                  = 3;
+    }
+    else if (Cmd_Argc() >= 2 && (!q_strcasecmp(Cmd_Argv(1), "eye") || !q_strcasecmp(Cmd_Argv(1), "news")))
+    {
+        const ToolbarLayout l = toolbarLayout();
+        const int           z = !q_strcasecmp(Cmd_Argv(1), "eye") ? eyeButton : newsButton;
+        spot                  = {l.zoomX0(z) + l.zoomWidth(z) * .5f, l.zoomYc()};
+        next                  = 2;
+    }
     else if (Cmd_Argc() >= 2 && (!q_strcasecmp(Cmd_Argv(1), "zoomin") || !q_strcasecmp(Cmd_Argv(1), "zoomout") ||
                                  !q_strcasecmp(Cmd_Argv(1), "zoomreset")))
     {
@@ -3803,7 +3877,7 @@ void mockMouse_f()
     if (next == 0)
     {
         Con_Printf(
-            "vr_mock_mouse <x> <y> | back | quicksave | quickload | main | search | console | settings | advanced | levels | maps | relighting | "
+            "vr_mock_mouse <x> <y> | eye | news | sound <fraction> | music <fraction> | back | quicksave | quickload | main | search | console | settings | advanced | levels | maps | relighting | "
             "obs | recording | toolgun | savedefaults | checklist | zoomin | zoomout | zoomreset | kofi | update | yes | no [click]: the desktop mouse on that spot of the menu (yes, no: a "
             "confirmation dialog's buttons), clicked with click. vr_mock_mouse window <x> <y> | by <dx> <dy> | corner <tl | tr | bl | br> | press | release | wheel <up | down>: "
             "the window's mouse (window pixels; a corner of the flat screen's VR menu panel), its left button, its wheel\n");
@@ -3980,6 +4054,8 @@ float toolbarTop()
 
 bool toolbarBeside()
 {
+    if (VR_MenuPreview())
+        return true;
     if (!toolbarShown())
     {
         return false;
@@ -3990,7 +4066,7 @@ bool toolbarBeside()
 
 float statusBottom(float contentRight)
 {
-    if (statusBox.lines <= 0) // (none drawn: vr_menu_status 0 and the window focused)
+    if (VR_MenuPreview() || statusBox.lines <= 0) // (none drawn: vr_menu_status 0 and the window focused)
     {
         return -1e9f;
     }
@@ -4523,6 +4599,19 @@ void drawLaser(const glm::vec3& start, const glm::vec3& end, bool onPanel, bool 
 // Engine hooks
 // ----------------------------------------------------------------------------
 
+extern "C" int VR_MenuPreview()
+{
+    return key_dest == key_menu && menuui::active() && tb().preview;
+}
+
+extern "C" float VR_MenuPreviewShift(float scale)
+{
+    if (!VR_MenuPreview())
+        return 0.f;
+    const float half = CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f;
+    return za::fmax(0.f, 1.f - (half + ToolbarLayout::corner) * scale);
+}
+
 extern "C" int VR_MenuCanvas(float* scalex, float* scaley)
 {
     if (!menuui::active())
@@ -4585,7 +4674,7 @@ extern "C" int VR_MenuFlatMouse(int screenx, int screeny)
         f.moves++;
         return 1;
     }
-    f.corner = flatCornerAt(f.mouse);
+    f.corner = VR_MenuPreview() ? -1 : flatCornerAt(f.mouse);
     showFlatCursor(f.corner >= 0);
     return 0;
 }
@@ -4599,7 +4688,7 @@ extern "C" void VR_MenuDrawFlatPanel()
         f.corner   = flatCornerAt(f.mouse);
         showFlatCursor(f.corner >= 0 && menuui::flatPanel());
     }
-    if (!menuui::flatPanel() || glcanvas.type != CANVAS_MENU)
+    if ((!menuui::flatPanel() && !VR_MenuPreview()) || glcanvas.type != CANVAS_MENU)
     {
         return;
     }
@@ -4609,6 +4698,8 @@ extern "C" void VR_MenuDrawFlatPanel()
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float left, top, right, bottom;
     Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    if (VR_MenuPreview() && !menuui::contentColumn(left, right, top, bottom))
+        return;
     p.rect(left, right, (top + bottom) * 0.5f, (bottom - top) * p.k * 0.5f, {0.035f, 0.028f, 0.022f, 0.88f});
 }
 
@@ -4841,7 +4932,7 @@ extern "C" int VR_MenuDrawTextBox(int x, int y, int width, int lines)
 // at all (the sticks' selection is on the corner's buttons).
 extern "C" int VR_MenuDrawHighlight(int cx, int cy)
 {
-    if (menuui::toolbarFocused())
+    if (VR_MenuSideFocus())
     {
         return 1;
     }
@@ -4857,7 +4948,7 @@ extern "C" int VR_MenuDrawHighlight(int cx, int cy)
 // his item 30).
 extern "C" int VR_MenuDrawHighlightTo(int cx, int cy, float right)
 {
-    if (menuui::toolbarFocused())
+    if (VR_MenuSideFocus())
     {
         return 1;
     }
@@ -4921,7 +5012,7 @@ void qvr::menuui::paintButton(float x0, float x1, float yc, float half, bool lit
 
 bool qvr::menuui::rowHighlight(float x0, float x1, float yc, float half)
 {
-    if (menuui::toolbarFocused() || !styled())
+    if (VR_MenuSideFocus() || !styled())
     {
         return false;
     }
@@ -5071,7 +5162,7 @@ extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, c
 // a soft bar behind it, x0..x1 round yc (menu y), `half` true pixels each way, fading out at its edges (a glow).
 extern "C" void VR_MenuDrawBigHighlight(float x0, float x1, float yc, float half)
 {
-    if (menuui::toolbarFocused() || updatepanel::focused() || !styled())
+    if (VR_MenuSideFocus() || !styled())
     {
         return;
     }
@@ -5513,6 +5604,52 @@ extern "C" void VR_MenuDrawStatus()
 // The corner's buttons (over every menu, not while a key is being bound): their labels where they fit
 // left of the menu (toolbarLayout), else only their icons. In the headset and on a flat screen (VR off), where the
 // desktop mouse lights them up.
+static void drawAudio(const Painter& p, const ToolbarLayout& l)
+{
+    Toolbar& t = tb();
+    if (!Key_Seat()->down[K_MOUSE1] || m_state == m_confirm || l.audioStep < 12.f || VR_MenuPreview())
+        t.audioDrag = -1;
+    if (l.audioStep < 12.f || VR_MenuPreview())
+        return;
+    if (t.audioDrag >= 0 && menuui::pointerOn(false))
+        l.adjustAudio(t.audioDrag, m_mousey);
+    const int hover = t.audioDrag >= 0 ? t.audioDrag : menuui::pointerOn(true) ? l.audioAt(m_mousex, m_mousey) : -1;
+    for (int i = 0; i < 2; ++i)
+    {
+        const float x = l.audioX(i), top = l.audioTop(), end = l.audioEnd();
+        const float thumb = end - CLAMP(0.f, Cvar_VariableValue(audioVars[i]), 1.f) * (end - top);
+        const float y     = end + 14.f / p.k;
+        const auto  ink   = hover == i ? colors::thumb : colors::fill;
+        p.rounded(x - l.audioStep * .44f,
+                  x + l.audioStep * .44f,
+                  (top + y) * .5f,
+                  (y - top) * p.k * .5f + 7.f,
+                  3.f,
+                  hover == i ? colors::buttonHover : colors::boxFill);
+        p.rect(x - 1.5f, x + 1.5f, (top + end) * .5f, (end - top) * .5f * p.k, colors::track);
+        p.rect(x - 1.5f, x + 1.5f, (thumb + end) * .5f, (end - thumb) * .5f * p.k, ink);
+        p.disc(x, thumb, 4.7f, colors::thumb);
+        p.disc(x, thumb, 3.4f, colors::fill);
+        if (i == 0)
+        {
+            p.rect(x - 5, x - 2, y, 1.8f, ink);
+            p.rect(x - 2, x - 1, y, 3.f, ink);
+            p.rect(x - 1, x + 1, y, 4.5f, ink);
+            p.rect(x + 2, x + 3, y, 1.6f, ink);
+            p.rect(x + 4, x + 5, y, 3.f, ink);
+        }
+        else
+        {
+            p.band(x - 3, x + 4, y, -5, -3, ink);
+            for (float dx : {-3.f, 3.f})
+            {
+                p.band(x + dx, x + dx + 1.5f, y, -4, 3, ink);
+                p.disc(x + dx - 1.f, y + 3.f / p.k, 2.f, ink);
+            }
+        }
+    }
+}
+
 extern "C" void VR_MenuDrawOverlay()
 {
     warmSaveDefaults(); // (Save Default armed: the pages its second press walks)
@@ -5555,85 +5692,97 @@ extern "C" void VR_MenuDrawOverlay()
             }
         }
     }
-    checklist::refresh(); // (the file looked at once a second)
-    char      checklistLabel[16];
-    const int open = checklist::openCount();
-    if (open > 0)
+    drawAudio(p, l);
+    if (!VR_MenuPreview())
     {
-        q_snprintf(checklistLabel, sizeof(checklistLabel), "Checklist %d", q_min(open, 99));
-    }
-    else
-    {
-        q_strlcpy(checklistLabel, "Checklist", sizeof(checklistLabel));
-    }
-    for (int t = 0; t < toolsShown(); t++)
-    {
-        if (toolHidden(t))
+        checklist::refresh(); // (the file looked at once a second)
+        char      checklistLabel[16];
+        const int open = checklist::openCount();
+        if (open > 0)
         {
-            continue;
+            q_snprintf(checklistLabel, sizeof(checklistLabel), "Checklist %d", q_min(open, 99));
         }
-        const bool  enabled  = !toolUnavailable(t);
-        const bool  selected = tb().hovered == t || (menuui::toolbarFocused() && tb().focused == t);
-        const bool  hot      = enabled && selected;
-        const float yc       = l.yc(t);
-        const float x0 = l.bx0(t), x1 = l.bx1(t);
-        p.rounded(x0, x1, yc, l.bh(), 3.f, selected ? colors::highlightEdge : colors::boxBorder);
-        p.rounded(x0 + 1.f, x1 - 1.f, yc, l.bh() - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-
-        const glm::vec4 ink = (hot ? colors::thumb : colors::fill) * (enabled ? 1.f : 0.4f);
-        const float     ix  = x0 + ToolbarLayout::pad;
-        drawToolIcon(p, t, ix, yc, ink);
-
-        if (t == ToolObs)
+        else
         {
-            // OBS: its state after "OBS:" white (the label tan), its light at the button's right end (over the icon's
-            // corner without labels).
-            const qvr::obs::Banner o = qvr::obs::banner();
+            q_strlcpy(checklistLabel, "Checklist", sizeof(checklistLabel));
+        }
+        for (int t = 0; t < toolsShown(); t++)
+        {
+            if (toolHidden(t))
+            {
+                continue;
+            }
+            const bool  enabled  = !toolUnavailable(t);
+            const bool  selected = tb().hovered == t || (menuui::toolbarFocused() && tb().focused == t);
+            const bool  hot      = enabled && selected;
+            const float yc       = l.yc(t);
+            const float x0 = l.bx0(t), x1 = l.bx1(t);
+            p.rounded(x0, x1, yc, l.bh(), 3.f, selected ? colors::highlightEdge : colors::boxBorder);
+            p.rounded(x0 + 1.f, x1 - 1.f, yc, l.bh() - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
+
+            const glm::vec4 ink = (hot ? colors::thumb : colors::fill) * (enabled ? 1.f : 0.4f);
+            const float     ix  = x0 + ToolbarLayout::pad;
+            drawToolIcon(p, t, ix, yc, ink);
+
+            if (t == ToolObs)
+            {
+                // OBS: its state after "OBS:" white (the label tan), its light at the button's right end (over the
+                // icon's corner without labels).
+                const qvr::obs::Banner o = qvr::obs::banner();
+                if (l.labels)
+                {
+                    float       x     = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
+                    const char* state = ZA_STRCHR(o.text, ':');
+                    for (const char* c = o.text; *c; c++, x += 8.f)
+                    {
+                        Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
+                    }
+                }
+                const float lx = l.labels ? x1 - ToolbarLayout::pad - obsLightRadius : ix + ToolbarLayout::icon;
+                const float ly = l.labels ? yc : yc - 3.f / p.k;
+                p.disc(lx, ly, obsLightRadius + 0.75f, colors::boxFill);
+                p.disc(lx, ly, obsLightRadius, obsLight(o));
+                continue;
+            }
             if (l.labels)
             {
-                float       x     = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
-                const char* state = ZA_STRCHR(o.text, ':');
-                for (const char* c = o.text; *c; c++, x += 8.f)
+                float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
+                GL_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
+                for (const char* c = t == ToolChecklist ? checklistLabel : toolLabel(t); *c; c++, x += 8.f)
                 {
-                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
+                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot ? *c : (*c | 128));
                 }
+                GL_PopCanvasColor();
             }
-            const float lx = l.labels ? x1 - ToolbarLayout::pad - obsLightRadius : ix + ToolbarLayout::icon;
-            const float ly = l.labels ? yc : yc - 3.f / p.k;
-            p.disc(lx, ly, obsLightRadius + 0.75f, colors::boxFill);
-            p.disc(lx, ly, obsLightRadius, obsLight(o));
-            continue;
-        }
-        if (l.labels)
-        {
-            float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
-            GL_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
-            for (const char* c = t == ToolChecklist ? checklistLabel : toolLabel(t); *c; c++, x += 8.f)
-            {
-                Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot ? *c : (*c | 128));
-            }
-            GL_PopCanvasColor();
         }
     }
-
     // The zoom buttons at the list's end: "-" and "+", small squares (the menu panel zoomed out and in: zoomMenu), and
     // RESET (back to the shipped size, and the flat panel's place).
     for (int z = 0; z < zoomButtons; z++)
     {
+        if (VR_MenuPreview() && z != eyeButton)
+            continue;
         const bool  hot = tb().zoomHovered == z;
         const float x0 = l.zoomX0(z), x1 = x0 + l.zoomWidth(z), yc = l.zoomYc();
         p.rounded(x0, x1, yc, l.bh(), 3.f, hot ? colors::highlightEdge : colors::boxBorder);
         p.rounded(x0 + 1.f, x1 - 1.f, yc, l.bh() - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
         const glm::vec4 ink = hot ? colors::thumb : colors::fill;
-        if (z == 2)
+        if (z == eyeButton)
         {
-            GL_PushCanvasColor(1.f, 1.f, 1.f, 1.f);
-            float x = x0 + (x1 - x0 - 8.f * 5.f) * 0.5f;
-            for (const char* c = "RESET"; *c; c++, x += 8.f)
-            {
-                Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot ? *c : (*c | 128));
-            }
-            GL_PopCanvasColor();
+            const float cx = (x0 + x1) * .5f;
+            for (int i = -7; i <= 7; ++i)
+                p.rect(cx + i - .5f, cx + i + .5f, yc, 5.f - 0.085f * i * i, ink);
+            p.disc(cx, yc, 3.8f, colors::track);
+            p.disc(cx, yc, VR_MenuPreview() ? 2.6f : 1.6f, ink);
+            continue;
+        }
+        if (z == 2 || z == newsButton)
+        {
+            const char* label = z == 2 ? "RESET" : "Update Highlights";
+            const float size  = z == 2 ? 8.f : 5.5f;
+            float       x     = x0 + (x1 - x0 - size * static_cast<float>(ZA_STRLEN(label))) * .5f;
+            for (; *label; ++label, x += size)
+                Draw_CharacterEx(x, yc - size * .5f, size, size, hot ? *label : (*label | 128));
             continue;
         }
         const float cx = (x0 + x1) * 0.5f, arm = l.bh() * 0.5f, bar = za::fmax(0.75f, l.bh() * 0.1f);
@@ -5644,65 +5793,76 @@ extern "C" void VR_MenuDrawOverlay()
         }
     }
 
-    tb().menu = m_state;
+    tb().menu       = m_state;
+    tb().drawnFrame = host_framecount;
 
-    // The spectator camera's switch (the headset's menus: the window's view is the headset's mirror), bottom left.
-    // (The flat screen's VR layout: the row above it a row lower; no switch, no preview.)
-    if (menuui::active())
+    if (!VR_MenuPreview())
     {
-        BannerLayout top{};
-        if (menuui::inHeadset())
+        // The spectator camera's switch (the headset's menus: the window's view is the headset's mirror), bottom left.
+        // (The flat screen's VR layout: the row above it a row lower; no switch, no preview.)
+        if (menuui::active())
         {
-            const BannerLayout b   = bannerLayout(l);
-            const bool         hot = tb().bannerHovered;
-            const bool         on  = spectatorOn();
-            p.rounded(b.x0, b.x1, b.yc, ToolbarLayout::half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-            p.rounded(b.x0 + 1.f, b.x1 - 1.f, b.yc, ToolbarLayout::half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-            p.disc(b.x0 + bannerLightX, b.yc, 2.5f, on ? colors::recording : colors::boxBorder); // as a camera's recording light
-            float       x     = b.x0 + bannerTextX;
-            const char* state = ZA_STRCHR(b.text, ':');
-            for (const char* c = b.text; *c; c++, x += 8.f)
+            BannerLayout top{};
+            if (menuui::inHeadset())
             {
-                // The label in the menus' tan, On or Off white (all white under the laser).
-                Draw_CharacterEx(x, b.yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
+                const BannerLayout b   = bannerLayout(l);
+                const bool         hot = tb().bannerHovered;
+                const bool         on  = spectatorOn();
+                p.rounded(b.x0, b.x1, b.yc, ToolbarLayout::half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
+                p.rounded(b.x0 + 1.f, b.x1 - 1.f, b.yc, ToolbarLayout::half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
+                p.disc(b.x0 + bannerLightX,
+                       b.yc,
+                       2.5f,
+                       on ? colors::recording : colors::boxBorder); // as a camera's recording light
+                float       x     = b.x0 + bannerTextX;
+                const char* state = ZA_STRCHR(b.text, ':');
+                for (const char* c = b.text; *c; c++, x += 8.f)
+                {
+                    // The label in the menus' tan, On or Off white (all white under the laser).
+                    Draw_CharacterEx(x, b.yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
+                }
+                top = b;
             }
-            top = b;
-        }
-        else
-        {
-            // The flat screen's: lit under the desktop mouse (the headset's laser lights them: pointTo).
-            // (Not under the bindings panel's Setup Bindings, should they ever meet: panelfix.)
-            const bool on         = menuui::pointerOn(true) && !bindPanelButtonAt(m_mousex, m_mousey);
-            tb().renderdocHovered = on && renderdocAt(m_mousex, m_mousey);
-        }
-
-        // The RenderDoc button above it (Developer, RenderDoc attached): a capture of the next frame. The spectator
-        // camera's preview goes above them all.
-        if (renderdocShown())
-        {
-            const BannerLayout db    = renderdocBannerLayout(l);
-            const bool         dbHot = tb().renderdocHovered;
-            p.rounded(db.x0, db.x1, db.yc, ToolbarLayout::half, 3.f, dbHot ? colors::highlightEdge : colors::boxBorder);
-            p.rounded(db.x0 + 1.f, db.x1 - 1.f, db.yc, ToolbarLayout::half - 1.f, 2.f, dbHot ? colors::buttonHover : colors::boxFill);
-            p.disc(db.x0 + bannerLightX, db.yc, 2.5f, dbHot ? colors::thumb : colors::fill);
-            float dx = db.x0 + renderdocTextX;
-            for (const char* c = db.text; *c; c++, dx += 8.f)
+            else
             {
-                Draw_CharacterEx(dx, db.yc - 4.f, 8.f, 8.f, dbHot ? *c : (*c | 128));
+                // The flat screen's: lit under the desktop mouse (the headset's laser lights them: pointTo).
+                // (Not under the bindings panel's Setup Bindings, should they ever meet: panelfix.)
+                const bool on         = menuui::pointerOn(true) && !bindPanelButtonAt(m_mousex, m_mousey);
+                tb().renderdocHovered = on && renderdocAt(m_mousex, m_mousey);
             }
-            top.yc = db.yc;
+
+            // The RenderDoc button above it (Developer, RenderDoc attached): a capture of the next frame. The spectator
+            // camera's preview goes above them all.
+            if (renderdocShown())
+            {
+                const BannerLayout db    = renderdocBannerLayout(l);
+                const bool         dbHot = tb().renderdocHovered;
+                p.rounded(db.x0, db.x1, db.yc, ToolbarLayout::half, 3.f, dbHot ? colors::highlightEdge : colors::boxBorder);
+                p.rounded(db.x0 + 1.f,
+                          db.x1 - 1.f,
+                          db.yc,
+                          ToolbarLayout::half - 1.f,
+                          2.f,
+                          dbHot ? colors::buttonHover : colors::boxFill);
+                p.disc(db.x0 + bannerLightX, db.yc, 2.5f, dbHot ? colors::thumb : colors::fill);
+                float dx = db.x0 + renderdocTextX;
+                for (const char* c = db.text; *c; c++, dx += 8.f)
+                {
+                    Draw_CharacterEx(dx, db.yc - 4.f, 8.f, 8.f, dbHot ? *c : (*c | 128));
+                }
+                top.yc = db.yc;
+            }
+            previewTop = top;
         }
-        previewTop = top;
-    }
 
-    drawBindPanel(p, l);
-    updatepanel::draw(); // (the main menu's Update highlights)
-    // The spectator camera's preview and its quick buttons: beside the reminder just drawn (on the first panel only).
-    if (menuui::active() && menuui::inHeadset() && menu::currentInstance() == 0)
-    {
-        placePreview(p, l, previewTop);
+        drawBindPanel(p, l);
+        updatepanel::draw(); // (the main menu's Update highlights)
+        // The spectator camera's preview and its quick buttons: beside the reminder just drawn (on the first panel only).
+        if (menuui::active() && menuui::inHeadset() && menu::currentInstance() == 0)
+        {
+            placePreview(p, l, previewTop);
+        }
     }
-
     // On the runtime's panel (no world to draw the laser in), where the laser points: a dot in its hue.
     if (const Hit& hit = hits[pointingHand]; hit.valid && hit.onRuntimePanel)
     {
@@ -5716,6 +5876,11 @@ extern "C" void VR_MenuDrawOverlay()
 // other end), A or Enter presses, B gives it back; a click of either stick takes it (or gives it back).
 extern "C" int VR_MenuKey(int key, int repeat)
 {
+    if (!menuui::inHeadset() && (key == K_UPARROW || key == K_DOWNARROW || key == K_LEFTARROW || key == K_RIGHTARROW))
+    {
+        flatMouse.moved = false;
+        flatMouse.seen  = {m_mousex, m_mousey};
+    }
     if (key == K_MOUSE1 && !repeat && !M_WaitingForKeyBinding() && vkeyboard::mouseClick())
     {
         return 1; // (the flat floating keyboard's: a key, its minimize toggle, its bar dragged; kbmin)
@@ -5734,7 +5899,8 @@ extern "C" int VR_MenuKey(int key, int repeat)
     }
     // The flat screen's VR layout: a press on a corner of its panel takes hold of it (it follows the mouse while held:
     // VR_MenuFlatMouse); the wheel while held resizes it round the mouse.
-    if (FlatPanel& f = flatPanelState; menuui::flatPanel() && !M_WaitingForKeyBinding() && ui_mouse.value)
+    if (FlatPanel& f = flatPanelState;
+        !VR_MenuPreview() && menuui::flatPanel() && !M_WaitingForKeyBinding() && ui_mouse.value)
     {
         if (key == K_MOUSE1 && !repeat && (f.corner = flatCornerAt(f.mouse)) >= 0)
         {
@@ -5753,7 +5919,7 @@ extern "C" int VR_MenuKey(int key, int repeat)
             return 1;
         }
     }
-    if (key == K_MOUSE1 && !repeat && !M_WaitingForKeyBinding() && menuui::versionLinkPress())
+    if (key == K_MOUSE1 && !repeat && !M_WaitingForKeyBinding() && !VR_MenuPreview() && menuui::versionLinkPress())
     {
         tb().focused = -1;
         haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
@@ -5764,14 +5930,48 @@ extern "C" int VR_MenuKey(int key, int repeat)
         tb().focused = -1;
         return 0;
     }
+    if (key == K_MOUSE1 && !repeat && menuui::pointerOn(false))
+    {
+        tb().audioDrag            = -1;
+        const ToolbarLayout l     = toolbarLayout();
+        const int           audio = l.audioAt(m_mousex, m_mousey);
+        if (audio >= 0)
+        {
+            tb().focused   = -1;
+            tb().audioDrag = audio;
+            l.adjustAudio(audio, m_mousey);
+            return 1;
+        }
+        const int z = zoomAt(m_mousex, m_mousey);
+        if (z == eyeButton || z == newsButton)
+        {
+            tb().focused = -1;
+            updatepanel::unfocus();
+            if (z == eyeButton)
+            {
+                tb().preview = !tb().preview;
+                tb().hovered = tb().zoomHovered = -1;
+                if (tb().preview && menu::currentInstance() == 0)
+                    previewPlace.placed = -10;
+            }
+            else
+            {
+                if (m_state != m_main)
+                    M_Menu_Main_f();
+                updatepanel::reopen();
+            }
+            menuui::uiSound(menuui::UiSound::Adjust);
+            return 1;
+        }
+    }
     // The main menu's Update highlights panel: a press on it, or its keys while it has the selection.
-    if (key == K_MOUSE1 && !repeat && updatepanel::press())
+    if (!VR_MenuPreview() && key == K_MOUSE1 && !repeat && updatepanel::press())
     {
         tb().focused = -1;
         haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
         return 1;
     }
-    if (!menuui::toolbarFocused() && updatepanel::key(key, repeat != 0))
+    if (!VR_MenuPreview() && !menuui::toolbarFocused() && updatepanel::key(key, repeat != 0))
     {
         return 1;
     }
@@ -5790,6 +5990,8 @@ extern "C" int VR_MenuKey(int key, int repeat)
         }
     }
 
+    if (VR_MenuPreview())
+        return key == K_MOUSE1 && VR_MenuMouseOnButtons(m_mousex, m_mousey);
     if (key == K_MOUSE1 && !repeat && bindPanelButtonAt(m_mousex, m_mousey))
     {
         tb().focused = -1;
@@ -5835,7 +6037,7 @@ extern "C" int VR_MenuKey(int key, int repeat)
         if (t < 0)
         {
             tb().focused = -1;
-            return 0;
+            return VR_MenuMouseOnButtons(m_mousex, m_mousey);
         }
         menuui::useTool(t, pointingHand);
         return 1;
@@ -5986,8 +6188,29 @@ void qvr::menuui::openMenu(int state)
 // player game). Once: the next time, the main menu again unless it closed that way again.
 extern "C" int VR_MenuMouseOnButtons(float x, float y)
 {
-    return (menuui::toolbarShown() && (toolAt(x, y) >= 0 || crumbAt(crumbLayout(), x, y) >= 0)) ||
-           updatepanel::at(x, y) || menuui::versionLinkAt(x, y);
+    if (!menuui::toolbarShown())
+        return 0;
+    float left, right, top, bottom;
+    if (menuui::contentColumn(left, right, top, bottom) &&
+        (x < left || ((VR_MenuPreview() || m_state == m_main) && x > right) || y < top || y > bottom))
+        return 1;
+    if (zoomAt(x, y) >= 0 || crumbAt(crumbLayout(), x, y) >= 0)
+        return 1;
+    if (!VR_MenuPreview() && (tb().audioDrag >= 0 || toolbarLayout().audioAt(x, y) >= 0 || toolAt(x, y) >= 0 ||
+                              updatepanel::at(x, y) || menuui::versionLinkAt(x, y) || bindPanelButtonAt(x, y) ||
+                              renderdocAt(x, y) || bannerAt(x, y) || specButtonAt(x, y) >= 0))
+        return 1;
+    return 0;
+}
+
+extern "C" int VR_MenuSideFocus()
+{
+    float left, right, top, bottom;
+    if (m_state != m_confirm && menuui::pointerOn(true) && menuui::contentColumn(left, right, top, bottom) &&
+        m_mousex > right)
+        return 1;
+    return m_state != m_confirm && (menuui::toolbarFocused() || updatepanel::focused() ||
+                                    (menuui::pointerOn(true) && VR_MenuMouseOnButtons(m_mousex, m_mousey)));
 }
 
 extern "C" int VR_MenuReopen()
