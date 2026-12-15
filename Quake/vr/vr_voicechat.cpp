@@ -29,6 +29,8 @@
 // the server's relay: vr_voicerelay.cpp).
 
 #include "vr_voicechat.hpp"
+#include "vr_voice_wire.hpp"
+#include "vr_voicerelay.hpp"
 #include "vr_voicenotes.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -2820,7 +2822,6 @@ void init()
     Cmd_AddCommand("vr_voicechat_selftest", selftest_f);
     Cmd_AddCommand("vr_voicechat_mic_check", micCheck_f);
     Cmd_AddCommand("vr_voicechat_quality_check", qualityCheck_f);
-    serverInit();
 }
 
 void shutdown()
@@ -2976,31 +2977,6 @@ bool deviceBusy()
     return deviceJobsBusy();
 }
 
-void writeFrame(sizebuf_t* msg, const Frame& f)
-{
-    MSG_WriteShort(msg, f.seq);
-    MSG_WriteByte(msg, f.flags);
-    MSG_WriteByte(msg, f.len);
-    SZ_Write(msg, f.data, f.len);
-}
-
-bool readFrame(Frame& f)
-{
-    f.seq         = static_cast<za::U16>(MSG_ReadShort());
-    f.flags       = static_cast<za::U8>(MSG_ReadByte());
-    const int len = MSG_ReadByte();
-    f.len         = static_cast<za::U8>(za::clamp(len, 0, maxFrameBytes));
-    for (int k = 0; k < len; k++)
-    {
-        const int b = MSG_ReadByte();
-        if (k < maxFrameBytes)
-        {
-            f.data[k] = static_cast<za::U8>(b);
-        }
-    }
-    return !msg_badread && len >= 0 && len <= maxFrameBytes;
-}
-
 } // namespace qvr::voicechat
 
 // S_LoadSound's in-memory sounds (VR_SndMemory): a speaker's looping ring, silent, 16-bit at the mix's rate.
@@ -3053,14 +3029,4 @@ extern "C" int VR_VoicechatChannel(const channel_t* ch)
 extern "C" void VR_WriteVoice(sizebuf_t* buf)
 {
     qvr::voicechat::writeClient(buf);
-}
-
-extern "C" int VR_ReadVoice(struct client_s* client)
-{
-    return qvr::voicechat::serverRead(client) ? 1 : 0;
-}
-
-extern "C" void VR_WriteVoiceTo(sizebuf_t* msg, struct client_s* client)
-{
-    qvr::voicechat::serverWrite(msg, client);
 }

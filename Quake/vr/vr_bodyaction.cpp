@@ -1,17 +1,11 @@
 // vr_bodyaction.cpp -- flatanimsync: the body actions as one per-player state (vr_bodyaction.hpp).
 
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include <glm/common.hpp>
 #include "Zancle/Math/Clamp.hpp"
 
 namespace qvr::bodyaction
 {
-namespace
-{
-const Actor* other = nullptr; // seat-shared: the other body avatar::poseOther poses now (set and cleared round it)
-
-} // namespace
-
 State local()
 {
     State s;
@@ -20,16 +14,6 @@ State local()
         return s;
     }
     return State{};
-}
-
-const Actor* posingOther()
-{
-    return other;
-}
-
-void setPosingOther(const Actor* a)
-{
-    other = a;
 }
 
 State blend(const State& p, const State& a, float t)

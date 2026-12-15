@@ -16,16 +16,27 @@ struct Effects
     float     dustWall{-1.f}; // ... its distance to the wall's face (a trace's; -1: none found)
 };
 
+// Observations requested only during hosted tests, on the seat running the command.
+struct FootProbe
+{
+    bool  drawn{};
+    bool  hit{};
+    float gap{};
+};
+
 struct TestView
 {
     int            seat;
     bool           signedOn;
     double         elapsed;
     const Effects& effects;
+    float (*progress)();
+    FootProbe (*foot)(const glm::vec3& hip, const glm::vec3& normal);
+    bool (*height)(int entity, float& z);
 };
-float legProgress();
-bool  footGap(const glm::vec3& hip, const glm::vec3& normal, const glm::vec3& target, float& gap);
-bool  drawnHeight(int entity, float& z);
-void  hostedTests(const TestView&);
-int   commandSeat();
+void hostedTests(const TestView&);
+void startWallTest(int seat);
+void startEntityTest(int seat);
+void startRestTest(int seat);
+void reactTestStart(int seat, bool props);
 } // namespace qvr::walljump

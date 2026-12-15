@@ -1712,10 +1712,9 @@ void cameraInput()
     if (key_dest != key_game || io.WantTextInput || io.KeyCtrl)
         return;
 
-    seat::forEachLocalSeat([&io](const SeatCtx& ctx)
+    seat::withLocalSeat(st.ownerSeat,
+                        [&io](const SeatCtx& ctx)
     {
-        if (ctx.index() != st.ownerSeat)
-            return;
         const auto down = [](const ImGuiKey key, const kbutton_t& button)
         { return ImGui::IsKeyDown(key) || (button.state & 1) != 0; };
         const seatinput_t& in = ctx.mutableSeat().input;

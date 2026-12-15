@@ -40,7 +40,7 @@
 // does not cross; the whole collision box must fit the aperture. A frame or sill stops him as any wall does; a
 // raised opening requires a jump into it. His trigger touched
 // and active, kept where he is, how he moves and where he looks relative to the gate (turned and shifted by the side's
-// own mapping, the view's: it does not jump). This machine's player's client is told
+// own mapping, the view's: it does not jump). The crossing player's client is told
 // (hands::portalCrossing): the play space turns by the gate's yaw itself, the head's lean and the stairs' easing are kept
 // through the jump. What flies (missiles, grenades, gibs, thrown props: Box3D takes the move up) as its frame's path
 // crosses the plane; traces with MOVE_PORTALS (the guns' pellets, the lightning) go on from the far side (portal_entry,

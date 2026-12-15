@@ -4,6 +4,7 @@
 #include "vr_svstatus.hpp"
 
 #include "vr_climbrope.hpp"
+#include "vr_climbrope_wire.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -1265,39 +1266,13 @@ void parseCarry()
 
 void parseRest()
 {
-    const int num   = MSG_ReadShort();
-    const int count = MSG_ReadByte();
-    if (count < 0) // (a message cut short)
-    {
+    const int   num = MSG_ReadShort();
+    const auto  it  = clientRopes.find(num);
+    ClientRope* c   = it != clientRopes.end() ? &it->second : nullptr;
+    if (!readRest(c ? &c->rest : nullptr, c ? c->p.size() : 0) || !c)
         return;
-    }
-    const int   read  = count == 0 ? 1 : count;
-    float       first = 0.f;
-    const auto  it    = clientRopes.find(num);
-    ClientRope* c     = it != clientRopes.end() ? &it->second : nullptr;
-    if (c)
-    {
-        c->rest.clear();
-    }
-    for (int j = 0; j < read; j++)
-    {
-        const float v = MSG_ReadFloat();
-        first         = j == 0 ? v : first;
-        if (c && count > 0)
-        {
-            c->rest.pushBack(v);
-        }
-    }
-    if (!c)
-    {
-        return; // (a rope not sent)
-    }
     c->restPoints = c->p.size();
-    if (count == 0 && c->p.size() >= 2)
-    {
-        c->rest.assign(c->p.size() - 1, first); // (every piece the same)
-    }
-    c->shownTime = -1.0;
+    c->shownTime  = -1.0;
 }
 
 bool carriedLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness)

@@ -12295,3 +12295,49 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Narrower shortcuts, independent audio sliders, one hover target and an Update Highlights shortcut. Quit uses the shared OK and Cancel dialog. A secondary player can still leave independently.
 - The eye hides side widgets and shifts the content column left with its input transform. Toggle again to restore. The headset's Multiplayer > VR and flatscreen shares the local game setup and starts the desktop seat on confirmation.
 - Checked menu screenshots, audio readback, mixed join from the menu, split play, main menu, layout, highlights and filter tests on Windows using flatscreen and the mock headset. Physical headset feel remains on the checklist.
+
+## 15 December 2026 - explicit seat dispatch and shared pose calculations
+
+- Stance and ceiling checks resolve a specific loopback. Missing seats no longer inherit the first player's stance. Low ceiling and teleport fades belong to the receiving view. Targeted actions sample one seat synchronously, with the same readiness and first-view checks as iteration.
+- Moved hand angles, springs, throw calculations, both rig pose implementations, model metadata and rope length serialization into shared modules. The rope and model metadata checks now run in the beta self-checks. The owned expansion fixture checks the full identity and pack-relative traits independently.
+- Windows development object inventory fell from 827 to 773 imports across sides. Use boundary_symbols.py --tighten after a complete non-LTO development build to retire entries. Seat inventory fell from 6835 to 6826.
+- Passed seat matrix and 89 seat checks, 16 ceiling checks, 64 grab/throw checks, 15 spin checks, 16 rope format checks, both live rig motion samples and the expanded self-checks. See BACKLOG.md for the matching pre-existing mesh sweep failures. No headset timing measurement.
+
+## 15 December 2026 - avatar state and rope motion
+
+- Body action sampling and the actor being posed belong to the client. The movement format remains shared. Added negative compiler checks for the view header.
+- Each seat now owns live pose data for itself and the bodies it sees. The poser writes directly into the selected body, avoiding copies of the skeleton, matrices, arm and leg histories at each seat switch and remote pose. Wrist easing is an argument and tool-camera and arm diagnostics follow the view.
+- The other player's torso solve skipped recording the rope gap. The hips snapped when the hands changed grips. Each main solve now records its own sample. Auxiliary queries still only read it. The largest frame difference in the two-seat test fell from 0.72 to 0.24 units with the existing 0.30 limit.
+- Passed 89 seat checks, the four-seat join matrix, 60 sync checks and 371 split rendering checks. Windows release builds passed with and without game tests.
+
+### Remote avatar timing and wall jump presentation (2026-12-15)
+
+- Remote gait samples the same entity segment as the rendered player. A held pose or a displacement beyond the stance reset distance no longer starts a run. Pose history spans the same 40 samples as body positions, allocated once per interpolated peer. Local play keeps the direct path and adds no buffering.
+- The wall jump pose eases off the last reachable point as the player travels away from the wall. The trace count, physics and input timing are unchanged. Four dedicated body sync runs passed all four wall jumps (3.1 to 4.5 units worst error within the 6 unit limit). One kick still missed the limit. Local two-seat leg checks passed 9/9.
+
+### Shared model settings (2026-12-15)
+
+- Both sides use the same mounting transforms, hand-angle conversions, anchor text parser and slot matching. Attachment headers forward declare the three engine types. Client replication, rendering and model export remain separate.
+- Removed ten cross-side references. Checked 90 translation units independently, Windows development, both release checks, Android native, boundary probes, local leg sync and the inventory ceilings. The development inventory has 636 server-to-client, 45 shared-to-client and 71 shared-to-server symbols.
+
+### Shared kick rules and per-player portal turns (2026-12-15)
+
+- Kick timing, camera tilt and reach rules are shared by prediction and authority. Search path folder identification no longer pulls in client startup. Kick checks passed 17/17 and flat leg sync passed 9/9.
+- Network version 72. A seamless portal sends its relative turn immediately before the existing angle change in the same datagram. The receiving seat applies it to its latest view. Pending turns clear on disconnect and world change. No extra frame, round trip or ordinary movement bytes. A crossing adds six bytes. Use matching clients and servers.
+- New mp_portal_turn passed 9/9 on a dedicated host. Player two kept 12 degrees pitch and exited facing 45 degrees. Only that player received the turn. Local turned exits passed 2/2, version checks 12/12, coop 12/12 and bandwidth 10/10. Independent source checks 95/95, Windows development, both release checks, Android native and boundary probes passed.
+
+### Voice relay boundary (2026-12-15)
+
+- The client and relay share one voice frame reader and writer. The server owns both message entry points. Server and shared source files cannot include microphone or playback APIs. The client API no longer includes the engine networking headers.
+- Voice self-test 24/24, multiplayer voice 27/27, 101 independent compilations, boundary probes, Windows development, both release checks and Android native passed. The dedicated link experiment no longer needs any of the four client voice symbols.
+
+### Wall jump diagnostics (2026-12-15)
+
+- The seat running the test supplies its leg pose and height checks to the hosted test. The server no longer looks up the current seat or calls the renderer for them. Removed five server dependencies.
+- Passed 81 wall jump, 12 entity, 102 reaction, 14 prop and 16 resting checks. Both Windows release builds, Android and independent source compile checks passed.
+
+### Kick input on the player move (2026-12-15)
+
+- Protocol 73 carries the hip and extended foot relative to the player. Both move codecs cover the new fields. The game uses the move belonging to that player. The local hold check takes the current input before submission, without a frame of delay. A new kick clears the previous path. Missing or invalid input uses the box estimate. Guest poses must reach forward within bounds and the server still checks airborne status.
+- Move round trips 12/12, movement validation 20/20, basic kick 17/17, hits 32/32, stomps 31/31, local leg sync 9/9. Network body sync, guard, bandwidth, lockstep, join version and portal turn checks passed during development. Windows development, both release checks, Android native, boundary probes and 105 independent compilations passed.
+- The two old failing kick checks reproduced on origin/next fcc959a4ad with the same commands and mock. See BACKLOG.md. No headset timing measurement.

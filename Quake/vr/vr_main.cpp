@@ -230,6 +230,7 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_voicerelay.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_detail.hpp"
 #include "vr_worldarrays.hpp"
@@ -1681,7 +1682,8 @@ void memLogFrame()
     {
         return;
     }
-    if (cls.state != ca_connected || cls.signon != SIGNONS || !cl.worldmodel)
+    const auto* world = cl.worldmodel;
+    if (cls.state != ca_connected || cls.signon != SIGNONS || !world)
     {
         // Loading: the map that follows is a new one, even the same map again (a save loaded, a
         // restart: the same model, which Ironwail keeps).
@@ -1689,9 +1691,9 @@ void memLogFrame()
         return;
     }
     // A new map: a row 5 seconds in (its textures made, the first frames' hitches past).
-    if (cl.worldmodel != memLog.lastWorld)
+    if (world != memLog.lastWorld)
     {
-        memLog.lastWorld  = cl.worldmodel;
+        memLog.lastWorld  = world;
         memLog.worldSince = realtime;
         return;
     }
@@ -2772,6 +2774,7 @@ extern "C" void VR_Init()
     inputlag::registerCommands();
     voicenotes::init();
     voicechat::init();
+    voicechat::serverInit();
     muzzlewisps::init();
     highlights::init();
     lootbeams::init();
@@ -2852,7 +2855,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_grip_fit_drawn", gripfit::drawn_f);
     Cmd_AddCommand("vr_hand_reload", handrig::reload_f);
     Cmd_AddCommand("vr_hand_rig_info", handrig::info_f);
-    Cmd_AddCommand("vr_modelmetadata_test", modelmeta::test_f);
+    Cmd_AddCommand("vr_modelmetadata_test", [] { modelmeta::test(cl.model_precache, MAX_MODELS); });
     Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
     Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
     Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);

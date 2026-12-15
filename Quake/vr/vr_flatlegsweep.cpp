@@ -26,7 +26,7 @@
 #include "client.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_climb.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatmove.hpp"

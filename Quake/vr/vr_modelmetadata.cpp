@@ -10,7 +10,6 @@
 #include "common.h"
 #include "zone.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -652,7 +651,7 @@ void changed(const qmodel_t* model)
     }
 }
 
-void test_f()
+void test(const qmodel_s* const* precache, int count)
 {
     int        checks = 0, models = 0;
     const auto require = [&](bool ok, const char* what)
@@ -677,18 +676,22 @@ void test_f()
         {
             require(info.is(static_cast<Id>(i)) == !ZA_STRCMP(fixture.name, paths[i]), "exact identity");
         }
-        // Independent legacy operations, evaluated directly against the original model name.
+        // Identity retains the full path. The owned MG3 fixtures inherit the traits of their
+        // pack-relative paths. Keep the expected prefix independent of packPathOf.
+        constexpr char prefix[] = "owned/mg3/";
+        const char*    relative = ZA_STRNCMP(fixture.name, prefix, sizeof(prefix) - 1) == 0
+                                      ? fixture.name + sizeof(prefix) - 1
+                                      : fixture.name;
         for (int i = 0; i < static_cast<int>(Trait::Count); i++)
         {
             const Rule&     rule = rules[i];
-            const za::SizeT n = ZA_STRLEN(fixture.name), len = ZA_STRLEN(rule.text);
-            const bool expected = rule.match == Match::ExactInsensitive ? q_strcasecmp(fixture.name, rule.text) == 0
-                                  : rule.match == Match::Contains       ? ZA_STRSTR(fixture.name, rule.text) != nullptr
-                                  : rule.match == Match::Suffix
-                                      ? n >= len && ZA_STRCMP(fixture.name + n - len, rule.text) == 0
+            const za::SizeT n = ZA_STRLEN(relative), len = ZA_STRLEN(rule.text);
+            const bool expected = rule.match == Match::ExactInsensitive ? q_strcasecmp(relative, rule.text) == 0
+                                  : rule.match == Match::Contains       ? ZA_STRSTR(relative, rule.text) != nullptr
+                                  : rule.match == Match::Suffix ? n >= len && ZA_STRCMP(relative + n - len, rule.text) == 0
                                   : rule.match == Match::PrefixInsensitive
-                                      ? q_strncasecmp(fixture.name, rule.text, len) == 0
-                                      : ZA_STRNCMP(rule.match == Match::FilePrefix ? fileOf(fixture.name) : fixture.name,
+                                      ? q_strncasecmp(relative, rule.text, len) == 0
+                                      : ZA_STRNCMP(rule.match == Match::FilePrefix ? fileOf(relative) : relative,
                                                    rule.text,
                                                    len) == 0;
             require(info.has(static_cast<Trait>(i)) == expected,
@@ -819,9 +822,9 @@ void test_f()
         require(bodyParts(model, parts) == makeBodyParts(model, expected) && !ZA_MEMCMP(parts, expected, sizeof(parts)),
                 "loaded body masks");
     };
-    for (int i = 0; i < MAX_MODELS; i++)
+    for (int i = 0; i < count; i++)
     {
-        checkModel(cl.model_precache[i]);
+        checkModel(precache[i]);
     }
     Con_Printf("modelmetadata: PASS checks=%d loaded=%d\n", checks, models);
 }

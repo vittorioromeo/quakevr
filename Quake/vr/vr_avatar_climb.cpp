@@ -60,7 +60,6 @@ namespace
 namespace detail
 {
 
-Climbing climbing;
 
 } // namespace detail
 
@@ -93,14 +92,16 @@ struct FootHit
 // own box); none without one (a client of another server has no world to trace: another's feet hang, as yours do).
 [[nodiscard]] FootHit footTrace(const glm::vec3& a, const glm::vec3& z)
 {
-    FootHit    h;
-    const auto hit = worldtrace::hostedMove(CL_SeatIndex(),
-                                            a,
-                                            glm::vec3{0.f},
-                                            glm::vec3{0.f},
-                                            z,
-                                            MOVE_NOMONSTERS,
-                                            posingOther() ? subject->player : 0);
+    auto&       climbing = qvr::avatar::detail::activeMotion().climbing;
+    const auto* subject  = qvr::avatar::detail::activeSubject();
+    FootHit     h;
+    const auto  hit = worldtrace::hostedMove(CL_SeatIndex(),
+                                             a,
+                                             glm::vec3{0.f},
+                                             glm::vec3{0.f},
+                                             z,
+                                             MOVE_NOMONSTERS,
+                                             posingOther() ? subject->player : 0);
     if (!hit)
         return h;
     climbing.traces++;
@@ -159,6 +160,7 @@ namespace detail
 // The foot of `side`'s side (outward from the body, flat) while climbing.
 [[nodiscard]] glm::vec3 climbOutward(int side)
 {
+    auto&           climbing = qvr::avatar::detail::activeMotion().climbing;
     const glm::vec3 across{-climbing.in.y, climbing.in.x, 0.f}; // left of the way in
     return side == 0 ? across : -across;
 }
@@ -176,17 +178,18 @@ namespace
 // else the face. The toes kept out of the face; out of reach or inside something: none.
 [[nodiscard]] bool findFoothold(const Body& b, int side, const glm::vec3& hip, glm::vec3& at, int& kind, glm::vec3& fwd)
 {
-    const Climbing& c     = climbing;
-    const float     u     = b.m2w;
-    const float     leg   = legLength(side) * b.legM2w;
-    const float     reach = CLAMP(0.5f, vr_body_climb_feet_reach.value, 1.2f);
-    const bool      up    = c.rise > 0.08f;
-    const float     zTop  = hip.z - 0.25f * leg;
-    const float     zPref = hip.z - (up ? 0.5f : 0.6f) * leg * za::min(1.f, reach);
-    const float     zBot  = hip.z - 0.92f * leg * reach;
-    const float     toe   = toeLength(side) * u;
-    const float     ankle = ankleHeight(side) * u;
-    const glm::vec3 col   = glm::vec3{hip.x, hip.y, 0.f} + climbOutward(side) * (0.05f * u);
+    auto&           climbing = qvr::avatar::detail::activeMotion().climbing;
+    const Climbing& c        = climbing;
+    const float     u        = b.m2w;
+    const float     leg      = legLength(side) * b.legM2w;
+    const float     reach    = CLAMP(0.5f, vr_body_climb_feet_reach.value, 1.2f);
+    const bool      up       = c.rise > 0.08f;
+    const float     zTop     = hip.z - 0.25f * leg;
+    const float     zPref    = hip.z - (up ? 0.5f : 0.6f) * leg * za::min(1.f, reach);
+    const float     zBot     = hip.z - 0.92f * leg * reach;
+    const float     toe      = toeLength(side) * u;
+    const float     ankle    = ankleHeight(side) * u;
+    const glm::vec3 col      = glm::vec3{hip.x, hip.y, 0.f} + climbOutward(side) * (0.05f * u);
     const glm::vec3 p0{col.x, col.y, zPref};
     const float     range = 1.f * u;
 
@@ -301,8 +304,9 @@ namespace
 // Whether the player climbs (a hand on a hold): the holds' middle and the way into their face.
 [[nodiscard]] bool climbHolds(const Body& b, glm::vec3& mid, glm::vec3& in)
 {
-    int       n = 0;
-    glm::vec3 sumAt{0.f}, sumOut{0.f};
+    const auto* subject = qvr::avatar::detail::activeSubject();
+    int         n       = 0;
+    glm::vec3   sumAt{0.f}, sumOut{0.f};
     for (int hand = 0; hand < 2; hand++)
     {
         glm::vec3  at, out;
@@ -332,9 +336,10 @@ namespace
 // and trailing the body's motion.
 [[nodiscard]] glm::vec3 hangingFoot(const Body& b, int side, const glm::vec3& hip)
 {
-    const float u     = b.m2w;
-    const float leg   = legLength(side) * b.legM2w;
-    const float swing = za::sin(climbing.sway + (side == 0 ? 0.f : 2.1f));
+    auto&       climbing = qvr::avatar::detail::activeMotion().climbing;
+    const float u        = b.m2w;
+    const float leg      = legLength(side) * b.legM2w;
+    const float swing    = za::sin(climbing.sway + (side == 0 ? 0.f : 2.1f));
     return hip - UP * (0.92f * leg) + climbing.in * ((0.1f + 0.04f * swing) * u) + climbOutward(side) * (0.03f * u) -
            climbing.lag;
 }
@@ -347,8 +352,9 @@ namespace
 // CLIMB_ROPE_LEG_FULL, eased between.
 [[nodiscard]] glm::vec3 ropeFoot(const Body& b, int side, const glm::vec3& hip, const glm::vec3& hanging)
 {
-    const float u   = b.m2w;
-    const float leg = legLength(side) * b.legM2w;
+    auto&       climbing = qvr::avatar::detail::activeMotion().climbing;
+    const float u        = b.m2w;
+    const float leg      = legLength(side) * b.legM2w;
     glm::vec3   lowest{0.f};
     float       bottom = 0.f;
     if (climbrope::clientRopeMonkey(climbing.holdMid, CLIMB_ROPE_NEAR) ||
@@ -403,12 +409,13 @@ namespace detail
 
 float ropeHang()
 {
+    auto& climbing = qvr::avatar::detail::activeMotion().climbing;
     return smooth01(climbing.ropeWrap) * climbing.weight;
 }
 
 bool ropeHips(const glm::vec3& pelvis, glm::vec3& in, bool record)
 {
-    Climbing&   c = climbing;
+    Climbing&   c = qvr::avatar::detail::activeMotion().climbing;
     const float w = ropeHang();
     glm::vec3   at{0.f};
     if (w <= 0.f || climbrope::clientRopeMonkey(c.holdMid, CLIMB_ROPE_NEAR) ||
@@ -437,6 +444,9 @@ bool ropeHips(const glm::vec3& pelvis, glm::vec3& in, bool record)
 
 void updateClimbing(const Body& b, float dt, bool legs)
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& climbHang   = motionState.climbHang;
+    auto& climbing    = motionState.climbing;
     QVR_PROFILE("avatar climb feet");
     Climbing& c = climbing;
     c.traces    = 0;
@@ -711,6 +721,7 @@ void updateClimbing(const Body& b, float dt, bool legs)
 // hold's number, where the drawn ankle is and whether the ankle or the toes are inside something.
 void logClimbing(const Body& b)
 {
+    auto& climbing = qvr::avatar::detail::activeMotion().climbing;
     if (vr_debug_climb_feet.value < 2.f || climbing.weight <= 0.f)
     {
         return;

@@ -30,7 +30,7 @@ void onSpawnServerAfterLoad();
 // The latest VR move of the client `player` is (its head, hands, muzzles, VR bits, teleport and
 // room-scale moves), or nullptr for a client that sent none. Whatever the progs: the engine's own
 // VR physics work from these, not from QC fields.
-[[nodiscard]] const VrMove* clientMove(struct edict_s* player);
+[[nodiscard]] const VrMove* clientMove(const struct edict_s* player);
 // Holster `slot` (body::Holster's order) of the client `player` as his client drew it, carried with his entity since
 // (MP_PLAN.md, B6b: QC's holsterpos for a remote player). False: none sent.
 [[nodiscard]] bool holsterPoint(struct edict_s* player, int slot, glm::vec3& out);

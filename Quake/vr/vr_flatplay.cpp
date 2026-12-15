@@ -3907,7 +3907,7 @@ void pollKeys()
 // vent's ceiling (no cap while the crouch key holds him down), where the teleporter over the vent is.
 void getUp(const char* why)
 {
-    if (!qvr::hull::localRiseFits())
+    if (!qvr::hull::localRiseFits(CL_SeatIndex()))
     {
         keyState().riseWanted = true;
         if (vr_flatplay_debug.value)
@@ -4359,7 +4359,7 @@ void pollKeysFlat()
     }
     keyState().crouchWas = crouchNow;
     // A get-up that waited for room: up as soon as the lowest crouched box fits (crawled out of the vent).
-    if (keyState().prone && keyState().riseWanted && qvr::hull::localRiseFits())
+    if (keyState().prone && keyState().riseWanted && qvr::hull::localRiseFits(CL_SeatIndex()))
     {
         getUp("room to get up");
     }
@@ -4402,7 +4402,7 @@ void pollKeysFlat()
     else if (water && keyState().prone)
     {
         getUp("under water");
-        if (qvr::hull::localProne() == 0)
+        if (qvr::hull::localProne(CL_SeatIndex()) == 0)
         {
             keyState().prone      = false;
             keyState().riseWanted = false;
@@ -4421,7 +4421,7 @@ void pollKeysFlat()
     // mins z -24). Only a box the world keeps him in caps him: while the key holds him down the box is the lowest one
     // over his own lowered eyes, its cap always under them, and capping by it dragged the view down in steps of a box
     // (8 units a frame: the crouch looked instant). localEyeCap says nothing then (-1).
-    const float cap  = qvr::hull::localEyeCap();
+    const float cap  = qvr::hull::localEyeCap(CL_SeatIndex());
     const float down = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
     if (cap >= 0.f && down > 0.f)
     {
@@ -8098,7 +8098,7 @@ void traceCrouch(float eyeZ)
                eyeStep,
                traceHandZ,
                handStep,
-               qvr::hull::localEyeCap());
+               qvr::hull::localEyeCap(CL_SeatIndex()));
     if (--t.left > 0)
     {
         return;

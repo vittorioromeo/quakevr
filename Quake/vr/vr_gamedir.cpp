@@ -39,7 +39,6 @@
 #include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strchr.hpp"
-#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_engine_console.hpp"
 #include "vr_alloccount.h"
@@ -956,30 +955,6 @@ void reportPackStatus()
     return false;
 }
 
-char* lastSeparator(char* s)
-{
-    char* slash     = ZA_STRRCHR(s, '/');
-    char* backslash = ZA_STRRCHR(s, '\\');
-    return slash > backslash ? slash : backslash;
-}
-
-// The game folder's name of a search path: its last component, or the folder a pak is in.
-void gameFolderName(const char* path, char* out, za::SizeT size)
-{
-    char dir[MAX_OSPATH];
-    q_strlcpy(dir, path, sizeof(dir));
-    const char* ext = COM_FileGetExtension(dir);
-    if (!q_strcasecmp(ext, "pak") || !q_strcasecmp(ext, "pk3") || !q_strcasecmp(ext, "zip"))
-    {
-        if (char* cut = lastSeparator(dir))
-        {
-            *cut = '\0';
-        }
-    }
-    const char* sep = lastSeparator(dir);
-    q_strlcpy(out, sep ? sep + 1 : dir, size);
-}
-
 } // namespace
 
 // VR_LoadOwnedLocalization's store/rerelease roots, found once (they do not change while the game runs).
@@ -1516,11 +1491,6 @@ extern "C" int VR_SelectCampaignNoMapNative(int index)
                ? 1
                : 0;
 }
-extern "C" void VR_GameFolderName(const char* path, char* out, za::SizeT size)
-{
-    gameFolderName(path, out, size);
-}
-
 // Multiplayer (mpcampaign; vr_mpdownload.cpp): a remote client plays the campaign of the server it joins (QVR_SVC_CAMPAIGN,
 // before each svc_serverinfo), made the active one as the selector makes it (no map started), and its own campaign
 // comes back once it left. Before, a client kept its own: one on Dissolution joining a Quake coop server read rogue's
@@ -1749,7 +1719,7 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
                         (ZA_STRNCMP(filename, "maps/end.", 9) == 0 || ZA_STRNCMP(filename, "maps/hub.", 9) == 0 ||
                          ZA_STRNCMP(filename, "maps/dm1.", 9) == 0));
     char       name[MAX_OSPATH];
-    gameFolderName(path, name, sizeof(name));
+    VR_GameFolderName(path, name, sizeof(name));
     const int i = campaignIndex(name);
     if (i < 0)
     {
@@ -1833,7 +1803,7 @@ extern "C" const char* VR_ModelFile(const char* name)
     }
 
     char game[MAX_OSPATH];
-    gameFolderName(folder, game, sizeof(game));
+    VR_GameFolderName(folder, game, sizeof(game));
     char (&relit)[MAX_QPATH * 2] = relitPath;
     // Relit in the game (vr_relight.cpp: relit_custom/<game>/maps/), over relight_maps.py's.
     q_snprintf(relit, sizeof(relit), "relit_custom/%s/%s", game, name);
@@ -1854,7 +1824,7 @@ extern "C" int VR_MapGameFolder(const char* name, char* out, za::SizeT size)
     {
         return 0;
     }
-    gameFolderName(com_filesource, out, size);
+    VR_GameFolderName(com_filesource, out, size);
     return out[0] != 0;
 }
 
@@ -1994,7 +1964,7 @@ extern "C" int VR_CanLoadCampaignMap(const char* map)
     char source[MAX_OSPATH] = {};
     if (COM_FileExists(va("maps/%s.bsp", map), nullptr))
     {
-        gameFolderName(com_filesource, source, sizeof(source));
+        VR_GameFolderName(com_filesource, source, sizeof(source));
     }
     Cvar_SetROM("vr_honey_context", !q_strcasecmp(source, "honey") ? "1" : "0");
     return 1;
@@ -2038,7 +2008,7 @@ extern "C" int VR_CanLoadSaveMap(const char* map, const char* text)
     char source[MAX_OSPATH] = {};
     if (COM_FileExists(va("maps/%s.bsp", map), nullptr))
     {
-        gameFolderName(com_filesource, source, sizeof(source));
+        VR_GameFolderName(com_filesource, source, sizeof(source));
     }
     Cvar_SetROM("vr_honey_context", !q_strcasecmp(source, "honey") ? "1" : "0");
     spawnSaveCampaign = saved;
@@ -2108,7 +2078,7 @@ extern "C" void VR_CheckSpawnCampaignMap(const char* map)
     char source[MAX_OSPATH] = {};
     if (COM_FileExists(va("maps/%s.bsp", map), nullptr))
     {
-        gameFolderName(com_filesource, source, sizeof(source));
+        VR_GameFolderName(com_filesource, source, sizeof(source));
     }
     Cvar_SetROM("vr_honey_context", !q_strcasecmp(source, "honey") ? "1" : "0");
 }
@@ -2373,7 +2343,7 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     char source[MAX_OSPATH] = {};
     if (COM_FileExists(va("maps/%s.bsp", map), nullptr))
     {
-        gameFolderName(com_filesource, source, sizeof(source));
+        VR_GameFolderName(com_filesource, source, sizeof(source));
     }
     Cvar_SetROM("vr_honey_context", !q_strcasecmp(source, "honey") ? "1" : "0");
     return 1;

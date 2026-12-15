@@ -21,11 +21,6 @@ namespace qvr::comfortfade
 namespace
 {
 
-double fadeStart{0.0}; // realtime it began (the eyes: wall-clock time) (black),
-double fadeEnd{0.0};   // ... and when it is gone
-float  holdShare{0.f}; // a held darkness (0..1: hold), set each frame by its owner (vr_lowceil.cpp)
-bool   shown{false};   // the black was set last frame (its share taken off at once when nothing asks for it)
-
 void fade_f()
 {
     const float seconds = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : vr_comfort_teleport_fade.value;
@@ -34,10 +29,11 @@ void fade_f()
 
 void info_f()
 {
+    const auto& fade = V_SeatView()->comfort;
     Con_Printf("comfortfade: real time %.2f fade %.2f..%.2f bonus %.0f%% (%d %d %d) blend alpha %.2f\n",
                realtime,
-               fadeStart,
-               fadeEnd,
+               fade.fadeStart,
+               fade.fadeEnd,
                cl.cshifts[CSHIFT_BONUS].percent,
                cl.cshifts[CSHIFT_BONUS].destcolor[0],
                cl.cshifts[CSHIFT_BONUS].destcolor[1],
@@ -53,40 +49,37 @@ void start(const float seconds)
     {
         return;
     }
-    fadeStart = realtime;
-    fadeEnd   = realtime + za::min(seconds, 5.f);
-    Con_DPrintf("comfortfade: from black over %.2f s\n", fadeEnd - fadeStart);
+    auto& fade     = V_SeatView()->comfort;
+    fade.fadeStart = realtime;
+    fade.fadeEnd   = realtime + za::min(seconds, 5.f);
+    Con_DPrintf("comfortfade: from black over %.2f s\n", fade.fadeEnd - fade.fadeStart);
 }
 
-void hold(const float share)
-{
-    holdShare = za::clamp(share, 0.f, 1.f);
-}
-
-void frame()
+void frame(seatcomfort_t& fade, float holdShare)
 {
     cshift_t& shift = cl.cshifts[CSHIFT_BONUS];
     float     k     = 0.f;
-    if (fadeEnd > 0.0 && (realtime >= fadeEnd || realtime < fadeStart)) // (over; or the clock went back)
+    if (fade.fadeEnd > 0.0 && (realtime >= fade.fadeEnd || realtime < fade.fadeStart)) // (over; or the clock went back)
     {
-        fadeStart = 0.0;
-        fadeEnd   = 0.0;
+        fade.fadeStart = 0.0;
+        fade.fadeEnd   = 0.0;
     }
-    else if (fadeEnd > 0.0)
+    else if (fade.fadeEnd > 0.0)
     {
-        k = static_cast<float>(za::clamp((fadeEnd - realtime) / za::max(0.01, fadeEnd - fadeStart), 0.0, 1.0));
+        k = static_cast<float>(
+            za::clamp((fade.fadeEnd - realtime) / za::max(0.01, fade.fadeEnd - fade.fadeStart), 0.0, 1.0));
     }
     k = za::max(k, holdShare); // (the darker of the timed fade's and the held one)
     if (k <= 0.f)
     {
-        if (shown)
+        if (fade.shown)
         {
             shift.percent = 0.f; // (the black's last share gone at once, not left to the bonus flash's slow decay)
-            shown         = false;
+            fade.shown    = false;
         }
         return;
     }
-    shown              = true;
+    fade.shown         = true;
     shift.destcolor[0] = 0;
     shift.destcolor[1] = 0;
     shift.destcolor[2] = 0;
@@ -95,9 +88,7 @@ void frame()
 
 void clear()
 {
-    fadeStart = 0.0;
-    fadeEnd   = 0.0;
-    holdShare = 0.f;
+    V_SeatView()->comfort = {};
 }
 
 namespace

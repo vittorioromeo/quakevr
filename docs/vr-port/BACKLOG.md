@@ -434,7 +434,10 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 See [the findings and evidence](ARCHITECTURE_REVIEW.md).
 
-- Reduce the 827 Windows cross-side imports before attempting a standalone server link. Shrink the state inventory as modules change. The scanner still misses arbitrary macros and field additions, and cannot prove replication.
+- Reduce the remaining Windows cross-side imports and verify a standalone server link. Shrink the state inventory as modules change. The scanner still misses arbitrary macros and field additions, and cannot prove replication.
 - Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
 - Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.
-- Retain the existing limits for mp_loss (12384 vs 12288 B/s), mp_bodysync (6.4 vs 6.0 units) and seat_sync_test rope motion (0.72 vs 0.30 units on the second view, reproduced before and after the patch). Investigate timing and interpolation independently.
+- Retain the existing limits for mp_loss (12384 vs 12288 B/s) and mp_bodysync. After aligning avatar histories, one of four dedicated repeats still had a 5.3 unit initial stance offset and 6.3 vs 6.0 units on the kick. Stomps and wall jumps passed all four. Investigate initial placement across interpolated teleports.
+
+- Grunt mesh asset validation, 15 December 2026. On e1m1 after 30 frames, vr_rig2_check reports 22 passes and 13 failures for progs/vrgrunt.mdl. Same six single joints, six pairs and random poses on the pre-migration Windows release-check-tests binary and the shared pose code. Inspect the offending vertices with the detailed sweep before changing model weights. The live motion test passed for both soldiers over 60 frames.
+- Flatscreen kick regressions to investigate on vrtesthall with god and notarget enabled. The jump easing check measures 5.05 units against 4.0, and the disarm fixture times out waiting for the moving pose on kick 6 or 7. Both reproduced on fcc959a4ad (5.05 and kick 6, stage 2, motion 4.126 per frame). Keep thresholds unchanged.

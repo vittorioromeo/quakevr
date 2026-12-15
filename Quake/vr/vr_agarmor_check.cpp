@@ -2032,6 +2032,15 @@ void popReport_f()
     popLiveCount = 0;
 }
 
+void registerChecks()
+{
+    Cmd_AddCommand("vr_agarmor_check", check_f);
+    Cmd_AddCommand("vr_agarmor_look_check", lookCheck_f);
+    Cmd_AddCommand("vr_agarmor_pop_check", popCheck_f);
+    Cmd_AddCommand("vr_agarmor_pop_sample", popSample_f);
+    Cmd_AddCommand("vr_agarmor_pop_report", popReport_f);
+}
+
 } // namespace detail
 
 } // namespace qvr::agarmor

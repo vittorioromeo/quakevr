@@ -31,6 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=ROOT / "build/win-release")
     parser.add_argument("--nm", default=shutil.which("llvm-nm"))
+    parser.add_argument("--tighten", action="store_true", help="Remove obsolete entries after a complete development build")
     args = parser.parse_args()
     ninja = (args.build / "build.ninja").read_text(encoding="utf-8").replace("\\", "/")
     nm = args.nm
@@ -53,6 +54,16 @@ def main():
         print(name)
     if actual - allowed:
         raise SystemExit(f"{len(actual - allowed)} new dependencies")
+    if args.tighten:
+        if args.build.resolve() != (ROOT / "build/win-release").resolve() or "QVR_NO_TESTS:BOOL=OFF" not in (
+                args.build / "CMakeCache.txt").read_text(encoding="utf-8"):
+            raise SystemExit("Tighten only against the Windows development build with tests")
+        if "QVR_LTO:BOOL=OFF" not in (args.build / "CMakeCache.txt").read_text(encoding="utf-8"):
+            raise SystemExit("Tighten only against the non-LTO build")
+        if not actual:
+            raise SystemExit("Empty inventory, check the build graph")
+        baseline.write_bytes("".join(name + "\n" for name in sorted(actual)).encode("utf-8"))
+        print("Removed", len(allowed - actual), "obsolete dependencies")
     print("PASS", {edge: len(names) for edge, names in edges.items()})
 
 

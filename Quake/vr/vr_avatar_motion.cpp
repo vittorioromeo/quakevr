@@ -47,7 +47,6 @@
 namespace qvr::avatar::detail
 {
 
-BodyLean bodyLean; // seat-shared: the posed body's, swapped per seat and per other body with the rest of its Motion (swapMotion)
 
 namespace
 {
@@ -79,7 +78,10 @@ bool motionOn()
 
 void updateLean(const Body& b, float dt)
 {
-    BodyLean& L = bodyLean;
+    auto&     motionState = qvr::avatar::detail::activeMotion();
+    auto&     bodyLean    = motionState.bodyLean;
+    auto&     gait        = motionState.gait;
+    BodyLean& L           = bodyLean;
     if (!motionOn())
     {
         L = BodyLean{};
@@ -170,6 +172,7 @@ float lookDownSway()
 
 float headsetMotion(bool flatBody)
 {
+    const auto* subject = qvr::avatar::detail::activeSubject();
     return flatBody ? 1.f : za::clamp(posingOther() ? subject->motionVr : vr_body_motion_vr.value, 0.f, 1.f);
 }
 
@@ -180,8 +183,11 @@ float holsterFollow()
 
 void leanTrunk(Body& b, const glm::vec3& top, float share, float motion)
 {
-    b.leanTilt    = glm::vec3{0.f};
-    b.motionShare = 0.f;
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyLean    = motionState.bodyLean;
+    auto& gait        = motionState.gait;
+    b.leanTilt        = glm::vec3{0.f};
+    b.motionShare     = 0.f;
     if (share < 1e-3f)
     {
         return;
@@ -242,6 +248,7 @@ void leanTrunk(Body& b, const glm::vec3& top, float share, float motion)
 
 glm::vec3 leanFeet(const Body& b)
 {
+    auto&       gait  = qvr::avatar::detail::activeMotion().gait;
     const float angle = glm::length(b.leanTilt);
     if (angle < 1e-5f)
     {
@@ -254,6 +261,7 @@ glm::vec3 leanFeet(const Body& b)
 
 float walkKnee()
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     return motionOn() ? za::clamp(vr_body_motion_knee.value, 0.f, 0.12f) * gait.amount * (0.5f + 0.5f * gait.run) : 0.f;
 }
 

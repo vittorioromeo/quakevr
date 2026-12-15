@@ -214,6 +214,7 @@ Game game; // seat-shared: a test's own (one at a time, the local body)
 
 void print(const char* name, const Measure& m, const hands::State& s)
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     Con_Printf(
         "%s: %s: trunk %.1f deg over the floor; over the floor (units): pelvis %.1f chest %.1f hips %.1f knees %.1f "
         "feet %.1f; legs' steepest %.1f deg; head pitch %.1f, eye %.1f over the floor; body pitch %.1f, roll %.1f; neck "
@@ -450,7 +451,8 @@ void legsChecks(const Measure& m, const char* name)
 
 void frame(const Body& b, const hands::State& s)
 {
-    Game& g = game;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    Game& g         = game;
     g.frames++;
     if (++g.total > 72 * 200)
     {
@@ -595,7 +597,8 @@ void frame(const Body& b, const hands::State& s)
 // body's pitch and its target, the drawn roll and the back's share, the neck's bend); "watch: done" after watchLeft.
 void watchFrame(const Body& b, const hands::State& s)
 {
-    Game& g = game;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    Game& g         = game;
     if (g.total++ % g.watchEvery == 0)
     {
         const float floor = floorUnder(s.playerOrigin);

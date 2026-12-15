@@ -1111,18 +1111,13 @@ glm::quat aimedController(const glm::quat& controller, int hand)
     return withHandOffsets(controller, hand);
 }
 
-void portalCrossing(int index, float yawDegrees)
+void portalCrossing(const SeatCtx& ctx, float yawDegrees)
 {
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
-    {
-        if (ctx.index() != index)
-            return;
-        auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
-        r.portalJumpPending = true;
-        r.portalJumpYaw     = yawDegrees;
-        r.portalAngleTaken  = false;
-        r.portalJumpTime    = ctx.client().time;
-    });
+    auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
+    r.portalJumpPending = true;
+    r.portalJumpYaw     = yawDegrees;
+    r.portalAngleTaken  = false;
+    r.portalJumpTime    = ctx.client().time;
 }
 
 bool portalAnglePending(float& yawDegrees)
@@ -1304,42 +1299,6 @@ glm::vec3 bodyAnchor(const State& s, const glm::vec3& offsets)
     return origin + right * offsets.y + fwd * offsets.x + up * units::eyeHeight() * offsets.z;
 }
 
-glm::vec3 forward(const glm::vec3& angles)
-{
-    glm::vec3 fwd, right, up;
-    angleVectors(angles, fwd, right, up);
-    return fwd;
-}
-
-void angleVectors(const glm::vec3& angles, glm::vec3& fwd, glm::vec3& right, glm::vec3& up)
-{
-    vec3_t in{angles.x, angles.y, angles.z}, f, r, u;
-    AngleVectors(in, f, r, u);
-    fwd   = {f[0], f[1], f[2]};
-    right = {r[0], r[1], r[2]};
-    up    = {u[0], u[1], u[2]};
-}
-
-glm::vec3 anglesFromVectors(const glm::vec3& fwd, const glm::vec3& up)
-{
-    const float pitch = glm::degrees(za::asin(CLAMP(-1.f, -fwd.z, 1.f)));
-    const float yaw   = glm::degrees(za::atan2(fwd.y, fwd.x));
-
-    glm::vec3 f0, r0, u0;
-    angleVectors({pitch, yaw, 0.f}, f0, r0, u0);
-    const float roll = glm::degrees(za::atan2(glm::dot(up, r0), glm::dot(up, u0)));
-
-    return {pitch, yaw, roll};
-}
-
-glm::vec3 rotateYaw(const glm::vec3& v, float degrees)
-{
-    const float r = glm::radians(degrees);
-    const float c = za::cos(r);
-    const float s = za::sin(r);
-    return {v.x * c - v.y * s, v.x * s + v.y * c, v.z};
-}
-
 glm::vec3 calibrationOffset(int hand)
 {
     return hand >= 0 && hand < 2 ? rig().calibratedOffset[hand] : glm::vec3{0.f};
@@ -1353,21 +1312,6 @@ glm::vec3 carriedSincePlaced(const State& s, int h, const glm::vec3& placed)
 glm::vec3 palmPoint(const State& s, int hand)
 {
     return s.palmValid[hand] ? s.pos[hand] + redirect(s.palmLocal[hand], s.rot[hand]) : s.pos[hand];
-}
-
-glm::vec3 redirect(const glm::vec3& v, const glm::vec3& angles)
-{
-    glm::vec3 fwd, right, up;
-    angleVectors(angles, fwd, right, up);
-    return fwd * v.x + right * v.y + up * v.z;
-}
-
-// Quake angles' axes (forward, left, up).
-glm::mat3 basisOf(const glm::vec3& angles)
-{
-    glm::vec3 f, r, u;
-    angleVectors(angles, f, r, u);
-    return glm::mat3{f, -r, u};
 }
 
 namespace

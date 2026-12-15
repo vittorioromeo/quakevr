@@ -302,6 +302,7 @@ void next(int phase)
 
 void testFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (test.phase == 0)
     {
         return;
@@ -421,7 +422,7 @@ void testFrame()
             }
             break;
         case 3: // up again
-            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne() != 1)
+            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne(CL_SeatIndex()) != 1)
             {
                 Cbuf_InsertText("+forward\n");
                 next(4);
@@ -647,6 +648,7 @@ void testFrame()
 
 void report_f()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (probe.frames == 0)
     {
         probe.armed = true;
@@ -658,7 +660,7 @@ void report_f()
                bodyPitch.lying,
                bodyPitch.sliding,
                bodyPitch.angle,
-               hull::localProne(),
+               hull::localProne(CL_SeatIndex()),
                flatmove::sliding() ? 1 : 0);
     Con_Printf("body_lie: target %.1f source %d lyingFrom %.2f lyingAngle %.1f ease %.2f rate %.2f updates %u\n",
                bodyPitch.target,
@@ -773,6 +775,7 @@ void sbCheck(bool ok, const char* fmt, ...)
 
 void slideBackFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (sb.phase == 0)
     {
         return;
@@ -1377,7 +1380,8 @@ CrouchTest ct; // seat-shared: a test's own (one at a time, the local body)
 
 [[nodiscard]] CrouchStance crouchStance()
 {
-    const Body&     b = probe.body;
+    auto&           bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const Body&     b         = probe.body;
     CrouchStance    c;
     const float     floorZ = floorUnder(glm::vec3{cl_entities[cl.viewentity].origin[0],
                                                   cl_entities[cl.viewentity].origin[1],
@@ -1504,6 +1508,7 @@ void ctPouchChecks(const char* name, const CrouchStance& c, bool lying = false)
 
 void crouchTestFrame()
 {
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     if (ct.phase == 0)
     {
         return;
@@ -1521,7 +1526,7 @@ void crouchTestFrame()
                 hands::current().crouchRatio,
                 bodyPitch.lying,
                 bodyPitch.angle,
-                hull::localProne());
+                hull::localProne(CL_SeatIndex()));
         ctNext(99);
     }
     const float k = probe.body.m2w;
@@ -1544,7 +1549,7 @@ void crouchTestFrame()
                 break;
             }
             ct.lyingMost = za::max(ct.lyingMost, bodyPitch.lying);
-            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
+            ct.proneSeen = ct.proneSeen || hull::localProne(CL_SeatIndex()) == 1;
             ct.pouchDrift = za::max(ct.pouchDrift, glm::distance(body::ammoPouchPosition(hands::current()), ct.pouchFirst));
             if (++ct.settle >= 60 + CROUCH_HOLD)
             {
@@ -1598,7 +1603,7 @@ void crouchTestFrame()
             // floor, which had taken that up in the trunk's tip -- and went with it, the pouch 5.0 and 5.6 units. No
             // head turns so; the hips following a neck that did move are right.)
             ct.settle    = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
-            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
+            ct.proneSeen = ct.proneSeen || hull::localProne(CL_SeatIndex()) == 1;
             if (ct.settle >= 60)
             {
                 const CrouchStance& a = ct.stance[1];
@@ -1668,7 +1673,7 @@ void crouchTestFrame()
                     c.crouch,
                     c.lying,
                     bodyPitch.angle,
-                    hull::localProne(),
+                    hull::localProne(CL_SeatIndex()),
                     c.pelvis.x,
                     c.pelvis.z,
                     c.feet.x,

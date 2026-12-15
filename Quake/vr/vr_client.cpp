@@ -63,6 +63,7 @@
 #include "vr_gunfx.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_flatplay.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
@@ -95,6 +96,7 @@
 #include "vr_modelcollide.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_move.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"
@@ -673,6 +675,7 @@ void poseMove(VrMove& move)
     move.poseClock = hs.poseTime >= 0.0 ? poseClockOf(hs.poseTime) : -1.f;
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.light = stealth::lightAt(move.origin);
+    move.kick  = flatkick::sampleKick(ctx.index());
 
     // The server walks the player by this over its frame (units per second).
     if (host_frametime > 0.0)
@@ -1606,6 +1609,16 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MOVEACK:
             netmove::parseAck();
             break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_PORTALTURN:
+        {
+            const float turn = MSG_ReadFloat();
+            if (msg_badread || !(turn >= -180.f && turn <= 180.f) || msg_readcount >= net_message.cursize ||
+                net_message.data[msg_readcount] != svc_setangle)
+                Host_Error("svc_quakevr: invalid portal turn");
+            hands::portalCrossing(moveSeat(), turn);
+            Con_DPrintf("VR portal: received turn %.2f\n", turn);
+            break;
+        }
         case QVR_SVC_FLATPRESS:
             flatpress::parseReach();
             break; // (flatpressmp) the button the server's detection has our hand reaching for (vr_flatpress.cpp)

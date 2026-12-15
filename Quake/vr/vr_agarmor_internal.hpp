@@ -336,15 +336,12 @@ void bridgeStatsAdd(double seconds, int joints);
 // line a joint a frame (its furthest vertex move and its rows', its rings' and its rows' turn, the curve's numbers).
 void bridgeTrace(const Shell& s, int ent, const char* model, int pieces, const float* bones, int have);
 
-// vr_agarmor_check.cpp: the vr_agarmor_check command.
-void check_f();
-void lookCheck_f(); // vr_agarmor_look_check: the plates' generator and paint
-void popCheck_f();  // vr_agarmor_pop_check [model]: the body against the plates, by region, pose and pieces worn
-void popSample_f(); // vr_agarmor_pop_sample: the armoured bodies as drawn now, added to the sums
-void popReport_f(); // vr_agarmor_pop_report: the sums, and started again
-
+#if defined(QVR_CLIENT_TU)
+// Mesh checks and live samples need a rendered view.
+void registerChecks();
 // vr_agarmor.cpp: the armoured bodies drawn this frame, for the sampler.
 [[nodiscard]] int          wornCount();
 [[nodiscard]] const Shell* wornAt(int k, int& entnum);
 
+#endif
 } // namespace qvr::agarmor::detail

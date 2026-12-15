@@ -729,30 +729,6 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     return out;
 }
 
-bool slotNames(const char* id, const char* name)
-{
-    // Our burst rifle's variants: "<base>#adv<digits>" names each variant listed ("#adv" alone: all of them).
-    if (const char* v = ZA_STRSTR(name, variantSuffix))
-    {
-        const char*     own = ZA_STRSTR(id, variantSuffix);
-        const za::SizeT n   = static_cast<za::SizeT>(v - name) + ZA_STRLEN(variantSuffix);
-        if (!own || static_cast<za::SizeT>(own - id) + ZA_STRLEN(variantSuffix) != n || ZA_STRNCMP(id, name, n) != 0)
-        {
-            return false;
-        }
-        const char  digit  = name[n];
-        const char* listed = id + n;
-        return digit >= '0' && digit <= '9' && name[n + 1] == 0 && (!listed[0] || ZA_STRCHR(listed, digit) != nullptr);
-    }
-    const char* gun = ZA_STRSTR(name, suffix);
-    if (!gun)
-    {
-        return false;
-    }
-    const za::SizeT n = static_cast<za::SizeT>(gun - name) + ZA_STRLEN(suffix);
-    return ZA_STRLEN(id) == n && !ZA_STRNCMP(id, name, n);
-}
-
 void info_f()
 {
     static constexpr const char* names[] = {"progs/mon_soldier.mdl#gun4",

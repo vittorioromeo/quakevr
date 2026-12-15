@@ -238,13 +238,16 @@ client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr
 client local vr/vr_lightfixtures vr/vr_lightstyle vr/vr_lines vr/vr_loading vr/vr_mapindex vr/vr_mapinstall
 client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_menu_pages_gameplay
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
-client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload vr/vr_modelmetadata
+client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload
+# Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
+shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text
 client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
 client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game vr/vr_rigdata
-client local vr/vr_rigpose vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
+shared stateless vr/vr_rigpose vr/vr_rig2_pose
+client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
 client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
 client local vr/vr_slidesound vr/vr_smoulder vr/vr_sndlayer vr/vr_spacewarp vr/vr_startup vr/vr_steamaudio
@@ -257,7 +260,7 @@ client replicated vr/vr_avatar_motion vr/vr_msgtokens vr/vr_voicechat vr/vr_woun
 server authoritative vr/vr_arenadirector vr/vr_arenawaves vr/vr_blastkinds vr/vr_dazzledata vr/vr_findradius
 server authoritative vr/vr_fistcontact_test vr/vr_gameplay vr/vr_geomod_protect vr/vr_moveguard vr/vr_rules
 server authoritative vr/vr_srvrandom vr/vr_voicerelay
-shared replicated vr/vr_bodyaction
+client replicated vr/vr_bodyaction
 shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_monsterdata
 shared stateless vr/vr_sha256 vr/vr_simd_test
 client local vr/vr_amb_motes vr/vr_amb_shafts vr/vr_ambient vr/vr_avatar_planktest vr/vr_avatar_stairstest
@@ -277,7 +280,8 @@ server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_rag
 server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
-shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
+client local vr/vr_agarmor_check
+shared stateless vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
 server authoritative vr/vr_agposerec
 shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
 shared stateless vr/vr_strings vr/vr_worldcells_test
@@ -302,7 +306,7 @@ client local vr/vr_shaderload vr/vr_shoulderjoin vr/vr_splitjoin vr/vr_takes
 client replicated vr/vr_nethud vr/vr_savefx
 server authoritative vr/vr_netmove
 client predicted vr/vr_netmove_client
-shared stateless vr/vr_netmove_codec
+shared stateless vr/vr_netmove_codec vr/vr_voice_wire
 server authoritative vr/vr_netsnap
 client replicated vr/vr_netsnap_client
 shared stateless vr/vr_netsnap_codec
@@ -347,7 +351,7 @@ client replicated vr/vr_serverrules
 server authoritative vr/vr_serverrules_server
 client local vr/vr_heldpose
 server authoritative vr/vr_heldpose_server
-shared replicated vr/vr_heldpose_wire
+shared replicated vr/vr_heldpose_wire vr/vr_climbrope_wire
 client local vr/vr_playercolour vr/vr_playerscheme vr/vr_updatepanel
 server authoritative vr/vr_playercolour_server vr/vr_playerscheme_server
 shared replicated vr/vr_playercolour_wire
@@ -405,6 +409,7 @@ server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
 server authoritative vr/vr_netragdoll_server
 client local vr/vr_ragdoll
+shared stateless vr/vr_ragdoll_pose vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client
@@ -555,6 +560,7 @@ shared stateless vr/vr_agarmor_plate
 client replicated vr/vr_mpavatar
 server authoritative vr/vr_mpavatar_server
 client predicted vr/vr_flatkick
+shared stateless vr/vr_flatkick_pose
 server authoritative vr/vr_flatkick_server
 server authoritative vr/vr_walljump
 client replicated vr/vr_walljump_view

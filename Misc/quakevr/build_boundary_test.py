@@ -132,6 +132,10 @@ def main():
           "authoritative state belongs to the server")
     for unit in ("vr/vr_server.cpp", "vr/vr_handfit.cpp"):
         check(unit, '#include "vr_seat.hpp"', "Local seat storage is client-only")
+        check(unit, '#include "vr_bodyaction.hpp"\nqvr::bodyaction::State action;')
+        check(unit, '#include "vr_bodyaction_view.hpp"', "Body action views are client-only")
+        check(unit, '#include "vr_voice_wire.hpp"\nqvr::voicechat::Frame voice;')
+        check(unit, '#include "vr_voicechat.hpp"', "Voice capture and playback belong to the client")
     for unit in (client, "vr/vr_handfit.cpp"):
         check(unit, '#include "vr_shared_world.hpp"', "Server world storage is unavailable")
     world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'

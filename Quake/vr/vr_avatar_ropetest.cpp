@@ -202,6 +202,7 @@ void verdicts()
 
 void rtFrame(const hands::State& st)
 {
+    auto& climbing = qvr::avatar::detail::activeMotion().climbing;
     if (rt.stage == 0 || rt.hostFrame == host_framecount)
     {
         return;

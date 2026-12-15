@@ -531,6 +531,12 @@ struct Raw
         gear(m.gear, origin, m.body.valid ? m.body.yaw : 0.f, m.drawn);
         word(m.pressButton);
         word(m.pressHand);
+        byteValue(m.kick.flags);
+        if (m.kick.flags & VrKick::posed)
+        {
+            vector(m.kick.hip);
+            vector(m.kick.foot);
+        }
     }
 };
 static_assert(

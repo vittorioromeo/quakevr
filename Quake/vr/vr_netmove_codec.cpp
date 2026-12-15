@@ -236,6 +236,9 @@ constexpr void visitMove(WireMove& m, V& v)
     // Flat hand reach is client -> server, independent of the server's target hint.
     v.integer(r.pressButton);
     v.integer(r.pressHand);
+    v.integer(r.kick.flags);
+    v.abs(r.kick.hip, drawnScale);
+    v.abs(r.kick.foot, drawnScale);
 }
 
 struct Counter : movefields::Coverage

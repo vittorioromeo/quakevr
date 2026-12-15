@@ -713,9 +713,7 @@ void recordDrawnWeapon(const hands::State& s, int hand)
 // A turn given as the hands' angles (hands::angleVectors: the columns forward, left, up), and back.
 [[nodiscard]] glm::mat3 anglesBasis(const glm::vec3& a)
 {
-    glm::vec3 f, r, u;
-    hands::angleVectors(a, f, r, u);
-    return glm::mat3{f, -r, u};
+    return hands::basisOf(a);
 }
 [[nodiscard]] glm::vec3 basisAngles(const glm::mat3& b)
 {

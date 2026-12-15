@@ -70,6 +70,26 @@ bool checkMapReset();
 
 #include "SDL_gamecontroller.h"
 
+const clientseat_t* qvr::SeatCtx::sample(const seat::Seat& owner, const refdef_t* activeView, glm::vec3& eye)
+{
+    const auto* net = seat::netIfMade(owner.index);
+    if (!net || net->cstatic.signon != SIGNONS || !net->cstate.worldmodel || !net->entities ||
+        net->cstate.viewentity <= 0 || net->cstate.viewentity >= net->cstate.num_entities)
+        return nullptr;
+    // Before the first view switch a split seat can still see the previous player's view.
+    if (!owner.refdefSet && (!activeView || seat::inPlay() > 1))
+    {
+        const auto& org = net->entities[net->cstate.viewentity].origin;
+        eye             = {org[0], org[1], org[2] + net->cstate.viewheight};
+    }
+    else
+    {
+        const auto& org = (activeView ? *activeView : owner.refdef).vieworg;
+        eye             = {org[0], org[1], org[2]};
+    }
+    return net;
+}
+
 bool qvr::SeatCtx::isRemoteClient() const
 {
     return !svstatus::local().active && net_.cstatic.netcon && !net_.cstatic.demoplayback;
@@ -105,7 +125,6 @@ void makeCurrent(Seat& s)
 {
     if (seats.cur != &s)
     {
-        avatar::seatSwitched(*seats.cur, s);
         selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has
         // its own back (a seat never drawn yet takes the one there is)
@@ -470,6 +489,9 @@ void testViewHud()
         run("+showscores");
         check(s1.hud.showscores && !s0.hud.showscores, "+showscores in seat 1: seat 1's scores shown, seat 0's not");
         run("-showscores");
+        run("vr_comfort_fade 2");
+        check(s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart == 2.0 && s0.view.comfort.fadeEnd == view0.comfort.fadeEnd,
+              "a scripted teleport darkens only the receiving seat");
         run("v_cshift 10 20 30 40");
         check(s1.view.contents.destcolor[1] == 20 && s1.view.contents.percent == 40 &&
                   s0.view.contents.destcolor[1] == view0.contents.destcolor[1] &&
@@ -520,15 +542,14 @@ void testViewHud()
     s1.hud  = hud1;
 }
 
-// Every part of seat `s` from `first` on is unmade, except the parked ones: any switch to and from a seat parks its
-// body (avatar::seatSwitched) and its hands' self-collision (selfcollide::seatSwitched, splitfix3 efae42a298).
+// Only self-collision still parks data on every switch.
 bool noneMadeFrom(Seat& s, const Part first)
 {
     bool none = true;
     for (int p = static_cast<int>(first); p < static_cast<int>(Part::Count); ++p)
     {
         const Part part = static_cast<Part>(p);
-        const bool made = s.parts[p].get() != nullptr && part != Part::AvatarSelf && part != Part::SelfCollide;
+        const bool made = s.parts[p].get() != nullptr && part != Part::SelfCollide;
         if (made)
         {
             Con_Printf("seat_test: seat %d has part %d (vr_seat.hpp's Part) made\n", s.index + 1, p);

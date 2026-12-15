@@ -1305,22 +1305,10 @@ Quake/vr/vr_avatar.cpp|@cl_entities 1
 Quake/vr/vr_avatar.cpp|@r_refdef 2
 Quake/vr/vr_avatar.cpp|@seat::at 2
 Quake/vr/vr_avatar.cpp|@seat::current 2
-Quake/vr/vr_avatar.cpp|armEase 1
-Quake/vr/vr_avatar.cpp|bareArms 1
-Quake/vr/vr_avatar.cpp|climbHang 1
-Quake/vr/vr_avatar.cpp|costTrace 1
-Quake/vr/vr_avatar.cpp|debugFrame 1
-Quake/vr/vr_avatar.cpp|debugHead 1
-Quake/vr/vr_avatar.cpp|easeWrists 1
-Quake/vr/vr_avatar.cpp|forearms 1
 Quake/vr/vr_avatar.cpp|infos 1
-Quake/vr/vr_avatar.cpp|posed 1
 Quake/vr/vr_avatar.cpp|posedMeshScratch 1
-Quake/vr/vr_avatar.cpp|posedSkeleton 1
-Quake/vr/vr_avatar.cpp|subject 1
 Quake/vr/vr_avatar.cpp|traces 1
 Quake/vr/vr_avatar_climb.cpp|@cl 1
-Quake/vr/vr_avatar_climb.cpp|climbing 1
 Quake/vr/vr_avatar_feeltest.cpp|@cl 3
 Quake/vr/vr_avatar_feeltest.cpp|@cl_entities 1
 Quake/vr/vr_avatar_feeltest.cpp|@r_refdef 6
@@ -1329,11 +1317,6 @@ Quake/vr/vr_avatar_hosted.cpp|@sv 4
 Quake/vr/vr_avatar_leantest.cpp|@cl 2
 Quake/vr/vr_avatar_leantest.cpp|@r_refdef 2
 Quake/vr/vr_avatar_legs.cpp|@cl 7
-Quake/vr/vr_avatar_legs.cpp|footSteps 1
-Quake/vr/vr_avatar_legs.cpp|gait 1
-Quake/vr/vr_avatar_legs.cpp|legsPosedAt 1
-Quake/vr/vr_avatar_legs.cpp|stance 1
-Quake/vr/vr_avatar_legs.cpp|water 1
 Quake/vr/vr_avatar_legstest.cpp|@cl 12
 Quake/vr/vr_avatar_legstest.cpp|@cl_entities 2
 Quake/vr/vr_avatar_legstest.cpp|@cls 1
@@ -1348,7 +1331,6 @@ Quake/vr/vr_avatar_lieback.cpp|@cls 1
 Quake/vr/vr_avatar_motion.cpp|@cl 1
 Quake/vr/vr_avatar_pitch.cpp|@cl 3
 Quake/vr/vr_avatar_pitch.cpp|@r_refdef 3
-Quake/vr/vr_avatar_pitch.cpp|bodyPitch 1
 Quake/vr/vr_avatar_planktest.cpp|@cl 2
 Quake/vr/vr_avatar_probe_server.cpp|@sv 1
 Quake/vr/vr_avatar_roll.cpp|@cls 1
@@ -1860,10 +1842,6 @@ Quake/vr/vr_collectfx.cpp|collectfxClientStateReset 1
 Quake/vr/vr_collectfx.cpp|items 1
 Quake/vr/vr_comfortfade.cpp|@cl 5
 Quake/vr/vr_comfortfade.cpp|comfortfadeClientStateReset 1
-Quake/vr/vr_comfortfade.cpp|fadeEnd 1
-Quake/vr/vr_comfortfade.cpp|fadeStart 1
-Quake/vr/vr_comfortfade.cpp|holdShare 1
-Quake/vr/vr_comfortfade.cpp|shown 1
 Quake/vr/vr_config_diag.cpp|configTest 1
 Quake/vr/vr_continue.cpp|@cl 2
 Quake/vr/vr_continue.cpp|autosaveCount 1
@@ -3250,9 +3228,6 @@ Quake/vr/vr_lootbeams.cpp|@currentCtx 2
 Quake/vr/vr_lootbeams.cpp|lootbeamsScratch 1
 Quake/vr/vr_lootbeams_server.cpp|@qcvm 4
 Quake/vr/vr_lootbeams_server.cpp|@sv 3
-Quake/vr/vr_lowceil.cpp|lowceilClientStateReset 1
-Quake/vr/vr_lowceil.cpp|messageShown 1
-Quake/vr/vr_lowceil.cpp|share 1
 Quake/vr/vr_magholster.cpp|@cl 13
 Quake/vr/vr_magholster.cpp|@cl_entities 2
 Quake/vr/vr_magholster.cpp|@cls 2
@@ -3267,7 +3242,7 @@ Quake/vr/vr_magholster.cpp|worldGun 1
 Quake/vr/vr_magholster_test.cpp|@sv 19
 Quake/vr/vr_magholster_test_client.cpp|@cl 1
 Quake/vr/vr_magholster_test_client.cpp|@cls 1
-Quake/vr/vr_main.cpp|@cl 19
+Quake/vr/vr_main.cpp|@cl 18
 Quake/vr/vr_main.cpp|@cl_entities 1
 Quake/vr/vr_main.cpp|@cl_numvisedicts 1
 Quake/vr/vr_main.cpp|@cls 20
@@ -3556,7 +3531,6 @@ Quake/vr/vr_modelload.cpp|md5islands_h 1
 Quake/vr/vr_modelload.cpp|md5islands_surf 1
 Quake/vr/vr_modelload.cpp|numskinnormalmaps 1
 Quake/vr/vr_modelload.cpp|skinnormalmaps 1
-Quake/vr/vr_modelmetadata.cpp|@cl 1
 Quake/vr/vr_modelmetadata.cpp|cache 1
 Quake/vr/vr_modelmetadata.hpp|Category 1
 Quake/vr/vr_modelwatch.cpp|watch 1
@@ -3580,8 +3554,8 @@ Quake/vr/vr_motion_stage.cpp|@qcvm 10
 Quake/vr/vr_motion_stage.cpp|@sv 1
 Quake/vr/vr_motion_take.hpp|@sv 1
 Quake/vr/vr_moveguard.cpp|slots 1
-Quake/vr/vr_mpavatar.cpp|@cl 66
-Quake/vr/vr_mpavatar.cpp|@cl_entities 13
+Quake/vr/vr_mpavatar.cpp|@cl 64
+Quake/vr/vr_mpavatar.cpp|@cl_entities 12
 Quake/vr/vr_mpavatar.cpp|@cl_numvisedicts 4
 Quake/vr/vr_mpavatar.cpp|@cl_visedicts 5
 Quake/vr/vr_mpavatar.cpp|@cls 10
@@ -3917,7 +3891,6 @@ Quake/vr/vr_portals_gates.cpp|@SV_Move 6
 Quake/vr/vr_portals_gates.cpp|@playerEdict 2
 Quake/vr/vr_portals_gates.cpp|@qcvm 21
 Quake/vr/vr_portals_gates.cpp|@sv 9
-Quake/vr/vr_portals_gates.cpp|clients 1
 Quake/vr/vr_portals_gates.cpp|monsterCarries 1
 Quake/vr/vr_portals_gates.cpp|monsterTeleports 1
 Quake/vr/vr_portals_gates.cpp|monsters 1
@@ -5159,8 +5132,7 @@ Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2
 Quake/vr/vr_weight.cpp|traceFile 1
-Quake/vr/vr_weight_diag.cpp|@qcvm 1
-Quake/vr/vr_weight_diag.cpp|@sv 6
+Quake/vr/vr_weight_diag.cpp|@sv 3
 Quake/vr/vr_weight_server.cpp|@sv 2
 Quake/vr/vr_window.cpp|camera 1
 Quake/vr/vr_window.cpp|currentEye 1
@@ -5591,10 +5563,7 @@ reviewed:Quake/vr/vr_autopump.cpp|autopumpViewReset 1
 reviewed:Quake/vr/vr_autopump.cpp|backSound 1
 reviewed:Quake/vr/vr_autopump.cpp|otherStrokes 1
 reviewed:Quake/vr/vr_avatar.cpp|aliasPoseSerials 1
-reviewed:Quake/vr/vr_avatar.cpp|elbowWatch 1
-reviewed:Quake/vr/vr_avatar.cpp|lastNeckBend 1
 reviewed:Quake/vr/vr_avatar.cpp|leantState 1
-reviewed:Quake/vr/vr_avatar.cpp|toolCameraFrame 1
 reviewed:Quake/vr/vr_avatar_feeltest.cpp|ft 1
 reviewed:Quake/vr/vr_avatar_gaittest.cpp|gt 1
 reviewed:Quake/vr/vr_avatar_leantest.cpp|lt 1
@@ -5608,7 +5577,6 @@ reviewed:Quake/vr/vr_avatar_lie.cpp|ct 1
 reviewed:Quake/vr/vr_avatar_lieback.cpp|game 1
 reviewed:Quake/vr/vr_avatar_lieback.cpp|tally 1
 reviewed:Quake/vr/vr_avatar_lieback.cpp|what 1
-reviewed:Quake/vr/vr_avatar_motion.cpp|bodyLean 1
 reviewed:Quake/vr/vr_avatar_planktest.cpp|pt 1
 reviewed:Quake/vr/vr_avatar_roll.cpp|game 1
 reviewed:Quake/vr/vr_avatar_roll.cpp|tally 1
@@ -5644,7 +5612,6 @@ reviewed:Quake/vr/vr_blastcarve.cpp|settleSite 1
 reviewed:Quake/vr/vr_blastcarve.cpp|state 1
 reviewed:Quake/vr/vr_body.cpp|gearAnchorTest 1
 reviewed:Quake/vr/vr_body.cpp|legsMoveOff 1
-reviewed:Quake/vr/vr_bodyaction.cpp|other 1
 reviewed:Quake/vr/vr_bodycal.cpp|warnedShoulders 1
 reviewed:Quake/vr/vr_box3d_api.cpp|weaponCentreMemo 1
 reviewed:Quake/vr/vr_box3d_carve.cpp|carveSite 1

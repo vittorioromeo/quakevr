@@ -15,7 +15,7 @@
 #include "client.h"
 #include "world.h"
 #include "progs.h"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include <Zancle/Base/Strcmp.hpp>
@@ -133,21 +133,24 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
 
 
 } // namespace
-bool footGap(const glm::vec3& hip, const glm::vec3& normal, const glm::vec3& target, float& gap)
+namespace
 {
-    const trace_t tr = worldtrace::world(hip, hip - normal * 64.f);
-    if (tr.fraction >= 1.f)
-        return false;
-    gap = glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr));
-    return true;
-}
-float legProgress()
+FootProbe probeFoot(const glm::vec3& hip, const glm::vec3& normal)
 {
-    return legShare();
-}
-int commandSeat()
-{
-    return CL_SeatIndex();
+    constexpr float thigh = 18.f, shin = 18.f;
+    for (int side = 0; side < 2; ++side)
+    {
+        glm::vec3 target  = hip - glm::vec3{0.f, 0.f, thigh + shin};
+        glm::vec3 knee    = -normal;
+        float     stretch = 1.f;
+        if (!leg(side, hip, thigh, shin, target, knee, stretch))
+            continue;
+        const trace_t tr = worldtrace::world(hip, hip - normal * 64.f);
+        if (tr.fraction >= 1.f)
+            return {true, false, 0.f};
+        return {true, true, glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr))};
+    }
+    return {};
 }
 bool drawnHeight(int entity, float& z)
 {
@@ -159,6 +162,18 @@ bool drawnHeight(int entity, float& z)
     z = drawn.origin[2];
     return true;
 }
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_walljump_test", []() { startWallTest(CL_SeatIndex()); });               // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", []() { startEntityTest(CL_SeatIndex()); });         // Debug > Tests
+    Cmd_AddCommand("vr_walljump_rest_test", []() { startRestTest(CL_SeatIndex()); });          // Debug > Tests
+    Cmd_AddCommand("vr_walljump_react_test", []() { reactTestStart(CL_SeatIndex(), false); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_prop_test", []() { reactTestStart(CL_SeatIndex(), true); });   // Debug > Tests
+}
+
+
 void parseKick()
 {
     const float     x = static_cast<float>(MSG_ReadChar()) / 127.f;
@@ -208,11 +223,17 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     float           lengthen = 1.f;
     if (wayLen > 1e-3f)
     {
-        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen * most + gap + 2.f) / wayLen));
+        // Past full stretch the foot used to snap back a whole stride on the first missed trace.
+        // Follow the same ray a little farther and ease off the last reachable point as the hip retreats.
+        const float   limit   = wayLen * most + gap + 2.f;
+        const float   release = wayLen * 0.6f;
+        const trace_t tr      = worldtrace::world(hip, hip + way * ((limit + release) / wayLen));
         if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
         {
-            foot     = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
-            lengthen = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
+            const float     beyond = za::max(0.f, tr.fraction * (limit + release) - limit);
+            const glm::vec3 wall   = worldtrace::endPos(tr) - way * (beyond / wayLen) + worldtrace::normal(tr) * gap;
+            foot                   = glm::mix(wall, foot, smooth(beyond / release));
+            lengthen               = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
         }
     }
     target                = target + (foot - target) * w;
@@ -406,6 +427,6 @@ void testFrame()
     dustFrame(); // (walljumpdust: the puffs waiting for their foot; not a test's, but the frame's hook here)
 
     const auto& kick = seatKick();
-    hostedTests({CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects});
+    hostedTests({CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects, legShare, probeFoot, drawnHeight});
 }
 } // namespace qvr::walljump

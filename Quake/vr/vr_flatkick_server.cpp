@@ -1,5 +1,7 @@
 #include "vr_flatkick_pose.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
 #include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
@@ -26,7 +28,6 @@
 #include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
@@ -1468,9 +1469,21 @@ constexpr float holdPadUp = 4.f;
     return true;
 }
 
+void resolveFootPath(const edict_t* p, float yaw, float aimZ, const VrKick* kick, glm::vec3& from, glm::vec3& to)
+{
+    if (kick && (kick->flags & VrKick::posed))
+    {
+        const glm::vec3 origin = geom::vec(p->v.origin);
+        from                   = origin + kick->hip;
+        to                     = origin + kick->foot;
+    }
+    else
+        footPathEstimate(p, yaw, aimZ, from, to);
+}
+
 // kicks: what a held jumping kick's foot meets now (the local server's): a living monster or a damageable box on the
 // foot's path (footPath: the drawn hip to the full extension), its edict number; 0 none (or no server here).
-[[nodiscard]] int holdMeets(int seat, float yaw, float aimRel)
+[[nodiscard]] int holdMeets(int seat, float yaw, float aimRel, const VrKick& kick)
 {
     if (!sv.active)
     {
@@ -1483,7 +1496,8 @@ constexpr float holdPadUp = 4.f;
         return 0;
     }
     glm::vec3 from, to;
-    footPath(p, yaw, p->v.origin[2] + aimRel, from, to);
+    // A local preview runs before submitting this move. Use its current sample immediately.
+    resolveFootPath(p, yaw, p->v.origin[2] + aimRel, &kick, from, to);
     const float     foot = za::max(0.f, vr_flat_kick_foot_radius.value);
     const glm::vec3 pad{foot + holdPad, foot + holdPad, foot + holdPadUp};
     for (int i = 1; i < qcvm->num_edicts; i++)
@@ -1651,11 +1665,8 @@ void setGameKicking(bool on, bool jump)
 
 bool jumpKick(const edict_s* player)
 {
-    const int local = progs::loopbackSeat(player);
-    if (const Kick* k = local >= 0 ? &drawn(local) : nullptr; k && k->running)
-    {
-        return k->jump;
-    }
+    if (const VrMove* m = server::clientMove(player); m && (m->kick.flags & VrKick::active))
+        return (m->kick.flags & VrKick::jump) != 0;
     return player && !(static_cast<int>(player->v.flags) & FL_ONGROUND);
 }
 
@@ -1753,15 +1764,8 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
 
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)
 {
-    const glm::vec3 org   = geom::vec(player->v.origin);
-    const int       local = progs::loopbackSeat(player);
-    if (const Kick* k = local >= 0 ? &drawn(local) : nullptr; k && k->pathSeen)
-    {
-        from = org + k->hipOff;
-        to   = org + k->extOff;
-        return;
-    }
-    footPathEstimate(player, yaw, aimZ, from, to); // (not drawn here, a remote client's)
+    const VrMove* move = server::clientMove(player);
+    resolveFootPath(player, yaw, aimZ, move ? &move->kick : nullptr, from, to);
 }
 
 void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)

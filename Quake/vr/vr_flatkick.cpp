@@ -5,6 +5,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_flatkick_pose.hpp"
+#include "vr_move.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_api_host.h"
 #include "q_limits.h"
@@ -32,7 +33,7 @@
 #include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
@@ -596,6 +597,21 @@ void sendBlow(Kick& k, float t)
     }
 }
 
+[[nodiscard]] VrKick kickInput(const Kick& k)
+{
+    if (!k.running || k.stomp)
+        return {};
+    VrKick out;
+    out.flags = VrKick::active | (k.jump ? VrKick::jump : 0);
+    if (k.pathSeen)
+    {
+        out.flags |= VrKick::posed;
+        out.hip  = k.hipOff;
+        out.foot = k.extOff;
+    }
+    return out;
+}
+
 // kicks: a jumping kick at or past its full extension, its leg held out (vr_flat_kick_jump_hold): true while it holds
 // (its clock kept at the impact). Ends on the foot meeting something (the blow sent then), the ground within the
 // retract height (vr_flat_kick_jump_retract_height), the hold's cap; the kick then plays on from its retraction (then the recovery).
@@ -608,7 +624,7 @@ void sendBlow(Kick& k, float t)
     {
         end = 4;
     }
-    else if ((met = holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel)) != 0)
+    else if ((met = holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel, kickInput(k))) != 0)
     {
         end = 1;
     }
@@ -666,6 +682,11 @@ void sendBlow(Kick& k, float t)
 
 } // namespace
 
+VrKick sampleKick(int seat)
+{
+    return kickInput(drawn(seat));
+}
+
 const JumpHold& jumpHold()
 {
     return seatKick().hold;
@@ -716,6 +737,7 @@ void press(const char* from)
     k.kneeRise           = 0.f;
     k.bendMin            = 1e9f;
     k.stretchMax         = 0.f;
+    k.pathSeen           = false;
     k.footSeen           = false;
     k.extended           = false;
     k.posedSeen          = false;
@@ -1416,12 +1438,6 @@ float shotTime(int i)
     return at[za::clamp(i, 0, shotCount - 1)];
 }
 
-bool stompWanted(float pitch)
-{
-    return za::clamp(vr_flat_kick_stomp_pitch.value, 0.f, 90.f) < 90.f &&
-           geom::yawDelta(pitch, 0.f) >= za::clamp(vr_flat_kick_stomp_pitch.value, 0.f, 90.f);
-}
-
 bool stomping()
 {
     const Kick& k = st();
@@ -1474,52 +1490,6 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift)
     shift += -fwd * (follow * back + p.j * za::clamp(vr_flat_kick_cam_impact_back.value, -16.f, 16.f)) -
              kickUp * (follow * down);
 }
-
-Tilt aimTilt(float frontYaw, float camYaw, float camPitch)
-{
-    const float share = za::clamp(vr_flat_kick_tilt_share.value, 0.f, 1.f);
-    const float down  = za::clamp(vr_flat_kick_tilt_down.value, 0.f, 60.f);
-    const float up    = za::clamp(vr_flat_kick_tilt_up.value, 0.f, 60.f);
-    const float side  = za::clamp(vr_flat_kick_tilt_yaw.value, 0.f, 60.f);
-    // (mpgame: looking up, its own share: 1 follows the camera, the height capped by Aim: Highest, tiltedZ.)
-    const float pitch   = geom::yawDelta(camPitch, 0.f);
-    const float upShare = za::clamp(vr_flat_kick_tilt_up_share.value, 0.f, 1.f);
-    Tilt        t;
-    t.pitch = za::clamp((pitch < 0.f ? upShare : share) * pitch, -up, down);
-    t.yaw   = za::clamp(share * geom::yawDelta(camYaw, frontYaw), -side, side);
-    return t;
-}
-
-float aimMax()
-{
-    return za::clamp(vr_flat_kick_aim_max.value, aimLowest, 80.f);
-}
-
-float tiltedZ(float levelZ, float originZ, float bottom, float tiltPitch)
-{
-    if (tiltPitch == 0.f)
-    {
-        return levelZ;
-    }
-    // (The foot's line from the hip, pathReach long, to the level aim plus vr_flat_kick_aim_up, turned by the tilt.)
-    const float hip    = originZ - pathHipUnder;
-    const float up     = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
-    const float dz     = za::clamp(levelZ + up - hip, -0.6f * pathReach, 0.9f * pathReach);
-    const float turned = pathReach * za::sin(za::asin(dz / pathReach) - glm::radians(tiltPitch));
-    return za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up, bottom + aimFloor, bottom + aimMax());
-}
-
-float ownAim(float originZ, float pitch)
-{
-    // (His standing box, -24..26 (client.cpp PutClientInServer), as the server links it: a unit grown each way.)
-    const float bottom = originZ - 25.f;
-    const float top    = originZ + 27.f;
-    const float level  = za::clamp(bottom + (top - bottom) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f),
-                                   bottom + aimLowest,
-                                   bottom + aimMax());
-    return tiltedZ(level, originZ, bottom, aimTilt(0.f, 0.f, pitch).pitch);
-}
-
 
 bool extension(float& yaw, float& pitch)
 {

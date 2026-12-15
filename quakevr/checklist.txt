@@ -13,6 +13,7 @@
 # Session: VR
 
 [New: not yet sorted]
+VR: Lean as you walk through the turning gate. Try it locally and on a remote server. The turn should preserve your lean without a second snap. {tags:vr,multiplayer,body} {test:portal_turn}
 Flat-screen or VR: Adjust sound and music beside the shortcuts, close and reopen Update Highlights, then cancel Quit. Only the pointed control should light up. {tags:vr,flatscreen,menus,audio} {test:hub_start}
 Flat-screen or VR: In Display and Graphics press the eye, adjust gamma while watching the world on the right, then press the eye again to restore the sidebars. {tags:vr,flatscreen,menus,graphics} {test:hub_start}
 VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}

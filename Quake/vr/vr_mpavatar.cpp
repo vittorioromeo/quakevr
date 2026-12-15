@@ -86,6 +86,7 @@
 #include "vr_hitmodel.hpp"
 #include "vr_hull.hpp"
 #include "vr_move.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_netsnap_client.hpp"
 #include "vr_protocol.hpp"
 #include "vr_render.hpp"
@@ -179,15 +180,13 @@ void                     holstersFromCal(const int* v, body::StandingHolsters& o
 // The one before each (its msgTime: the last message it held at): drawn between the two in step with his entity's lerp
 // (vr_mp_avatar_lerp, blendedOf; MP_PLAN.md, B7).
 // The last ones each, by their messages' times: drawn at the interpolation buffer's time (vr_netsnap.cpp; B7b).
-constexpr int avatarHistoryLen = 8;
+constexpr int avatarHistoryLen = netsnap::entityHistoryLen;
 struct AvatarHistory
 {
-    Avatar of[avatarHistoryLen];
-    int    n{0}, head{0};
-
-    AvatarHistory(); // (out of line, not inlined: buildtu)
+    za::Vector<Avatar> of;
+    int                n{0}, head{0};
 };
-[[gnu::noinline]] AvatarHistory::AvatarHistory() = default;
+
 
 void printCalibrations(); // (vr_mp_avatars: the calibrations, below)
 
@@ -1997,16 +1996,9 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
             who.metresToUnits = units::perMetre * units::defaultWorldScale();
         }
     }
-    // His velocity from his entity's last two messages; on the ground unless rising or falling fast (the client is not
-    // told; a walk down stairs stays on its feet).
-    const entity_t& ent = cl_entities[e];
-    const double    dt  = cl.mtime[0] - cl.mtime[1];
-    const glm::vec3 moved{ent.msg_origins[0][0] - ent.msg_origins[1][0],
-                          ent.msg_origins[0][1] - ent.msg_origins[1][1],
-                          ent.msg_origins[0][2] - ent.msg_origins[1][2]};
-    who.velocity = !doll && dt > 1e-4 && dt < 0.5 && glm::length(moved) < 64.f
-                       ? moved / static_cast<float>(dt)
-                       : glm::vec3{0.f};
+    // A displacement large enough to reset stance is not a running stride.
+    const float stride = avatar::stanceResetMetres * who.metresToUnits * who.eyeHeight / units::modelEyeHeight;
+    who.velocity       = doll ? glm::vec3{0.f} : netsnap::entityVelocity(e, stride);
     // (B5b: on the ground, lying down and in the water as the server has him -- his body lying, swimming as he does)
     who.onGround   = (a.moves & avatarOnGround) != 0;
     who.lying      = (a.moves & avatarLying) != 0;
@@ -2596,21 +2588,32 @@ void parse()
     {
         // The one it replaces held until the message before this one (an unchanged avatar is not sent: its keyframe):
         // drawn from it to this one as his entity is lerped from that message to this.
-        Avatar& was                           = copies().avatars[ent];
-        copies().previousAvatars[ent]         = was;
-        copies().previousAvatars[ent].msgTime = za::max(was.msgTime, cl.mtime[1]);
-        copies().previousAvatars[ent].valid   = was.valid && was.msgTime < a.msgTime;
-        was                                   = a;
-        // The interpolation buffer's history (B7b: a snapshot has every avatar in sight); not in the message before
-        // (out of sight): it starts again.
-        AvatarHistory& h = copies().avatarHistories[ent];
-        if (h.n > 0 && h.of[(h.head + avatarHistoryLen - 1) % avatarHistoryLen].msgTime != cl.mtime[1])
+        auto&   view     = copies();
+        Avatar& was      = view.avatars[ent];
+        Avatar& previous = view.previousAvatars[ent];
+        previous         = was;
+        previous.msgTime = za::max(was.msgTime, cl.mtime[1]);
+        previous.valid   = was.valid && was.msgTime < a.msgTime;
+        was              = a;
+
+        // Only allocate a ring for actual interpolated peers. Local seats just need the pair above.
+        AvatarHistory& h = view.avatarHistories[ent];
+        if (!netsnap::interpActive())
+        {
+            h.n = 0;
+            return;
+        }
+        if (h.of.empty())
+            h.of.resize(avatarHistoryLen);
+        // A snapshot has every avatar in sight. Start again after an absence.
+        if (h.n > 0 &&
+            h.of[static_cast<za::SizeT>((h.head + avatarHistoryLen - 1) % avatarHistoryLen)].msgTime != cl.mtime[1])
         {
             h.n = 0;
         }
-        h.of[h.head] = a;
-        h.head       = (h.head + 1) % avatarHistoryLen;
-        h.n          = za::min(h.n + 1, avatarHistoryLen);
+        h.of[static_cast<za::SizeT>(h.head)] = a;
+        h.head                               = (h.head + 1) % avatarHistoryLen;
+        h.n                                  = za::min(h.n + 1, avatarHistoryLen);
     }
 }
 
@@ -2678,7 +2681,7 @@ void blendHand(VrDrawnHand& h, const VrDrawnHand& p, float t)
         const Avatar*        older = nullptr;
         for (int k = 0; k < h.n; k++)
         {
-            const Avatar& s = h.of[(h.head - 1 - k + 2 * avatarHistoryLen) % avatarHistoryLen];
+            const Avatar& s = h.of[static_cast<za::SizeT>((h.head - 1 - k + 2 * avatarHistoryLen) % avatarHistoryLen)];
             if (s.msgTime <= rt)
             {
                 older = &s;

@@ -64,7 +64,10 @@ struct ClientState
     int       generation  = -1;
     int       leavingSide = -1; // until the trailing half has cleared the destination plane
     glm::vec3 lastTorso{0.f};   // a monster's torso at its last look (VR_PortalMonsterCross: which way it went)
-    bool      torsoKnown = false;
+    bool      torsoKnown  = false;
+    bool      turnPending = false;
+    float     turnYaw     = 0.f; // including a straight crossing (zero turn still preserves lean)
+
     // A monster touching a trigger whose opening its box doesn't fit (VR_PortalHandles): which, since when it made no
     // headway into the gate, how near its plane it got (vr_portals_monster_giveup); givingUp while Quake's teleport
     // is run for it.

@@ -33,7 +33,6 @@
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_body.hpp"
 
-#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -61,39 +60,16 @@ namespace qvr::avatar
 
 using namespace detail;
 
-namespace
-{
-
-// The legs' clock: seconds since they were last posed (0 the first time, and for a second pose in
-// the same frame).
-double legsPosedAt = -1.0; // legsDeltaTime's last call (vr_gametime; -1: never)
-
-} // namespace
-
 namespace detail
 {
 
 [[nodiscard]] float legsDeltaTime()
 {
-    double&      lastTime = legsPosedAt;
+    double&      lastTime = qvr::avatar::detail::activeMotion().legsPosedAt;
     const double now      = vr_gametime;
     const float  dt       = lastTime >= 0.0 ? static_cast<float>(CLAMP(0.0, now - lastTime, 0.1)) : 0.f;
     lastTime              = now;
     return dt;
-}
-
-void swapMotion(Motion& m)
-{
-    za::genericSwap(gait, m.gait);
-    za::genericSwap(footSteps[0], m.footSteps[0]);
-    za::genericSwap(footSteps[1], m.footSteps[1]);
-    za::genericSwap(water, m.water);
-    za::genericSwap(stance, m.stance);
-    za::genericSwap(legsPosedAt, m.legsPosedAt);
-    za::genericSwap(climbing, m.climbing);
-    za::genericSwap(climbHang, m.climbHang);
-    za::genericSwap(bodyPitch, m.bodyPitch);
-    za::genericSwap(bodyLean, m.bodyLean);
 }
 
 } // namespace detail
@@ -118,7 +94,6 @@ namespace
 namespace detail
 {
 
-Gait gait;
 
 } // namespace detail
 
@@ -132,7 +107,6 @@ namespace
 namespace detail
 {
 
-unsigned footSteps[2]{0u, 0u};
 
 } // namespace detail
 
@@ -161,7 +135,6 @@ constexpr float SLOWEST_STEPS = 0.45f;
 namespace detail
 {
 
-Water water;
 
 } // namespace detail
 
@@ -207,6 +180,7 @@ namespace detail
 
 void updateWater(const Body& b, const hands::State& s, float dt)
 {
+    auto&       water    = qvr::avatar::detail::activeMotion().water;
     const float head     = (s.head.z - b.floorZ) / b.m2w;
     const float surface  = waterSurface(b, head);
     const bool  under    = surface >= head;
@@ -244,6 +218,7 @@ namespace
 // stride behind at an even pace; in the second it swings forward again, lifted.
 [[nodiscard]] glm::vec3 gaitOffset(const Body& b, int side)
 {
+    auto&       gait  = qvr::avatar::detail::activeMotion().gait;
     const float u     = za::fmod(gait.phase / glm::two_pi<float>() + (side == 0 ? 0.f : 0.5f), 1.f);
     float       along = 0.5f - 2.f * u;
     float       lift  = 0.f;
@@ -282,6 +257,8 @@ using geom::smooth01;
 // into the slide's pose (a client of another server; the pose's ease out). No touchdowns then (no footprints, no steps).
 [[nodiscard]] bool slidingNow()
 {
+    auto&       bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const auto* subject   = qvr::avatar::detail::activeSubject();
     if (bodyPitch.sliding > 0.5f)
     {
         return true;
@@ -327,10 +304,13 @@ constexpr float backReach = 0.96f;
 
 [[nodiscard]] float gaitCycle(const Body& b, float speed, float wade, float dt)
 {
-    const float leg      = legMetres(b);
-    const float from     = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
-    const bool  starting = gait.legs <= 0.f;
-    const float ease     = starting ? 1.f : 1.f - za::exp(-6.f * dt);
+    auto&       motionState = qvr::avatar::detail::activeMotion();
+    auto&       bodyLean    = motionState.bodyLean;
+    auto&       gait        = motionState.gait;
+    const float leg         = legMetres(b);
+    const float from        = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
+    const bool  starting    = gait.legs <= 0.f;
+    const float ease        = starting ? 1.f : 1.f - za::exp(-6.f * dt);
     // (legs3) The way in the legs' frame: turned towards a diagonal, the rest of it sideways or back (quickly: a run
     // turned into a strafe reaches across as a strafe within a few steps). (gaitfix: always smoothed, never 1-frame snap)
     const float turnEase = 1.f - za::exp(-14.f * dt);
@@ -438,6 +418,7 @@ constexpr float backReach = 0.96f;
 // it takes to cover the ground. (gemrev4: only for the old cycle, no longer worked out every frame for the new one's)
 [[nodiscard]] float oldStepRate(const Body& b, float speed, float wade)
 {
+    auto&       gait    = qvr::avatar::detail::activeMotion().gait;
     const float fullRun = RUN_UNITS / b.m2w;
     const float even    = 0.7f + 0.3f * za::min(1.f, speed / fullRun);
     const float person  = (speed / personStep(speed)) / (fullRun / personStep(fullRun));
@@ -520,7 +501,8 @@ constexpr float headsetToeSlack = 0.75f;
 
 [[nodiscard]] GroundHit sampleFootGround(const Body& b, const glm::vec2& xy, float hipZ, float refZ)
 {
-    const GroundHit hit = sampleGround(xy, za::max(hipZ, refZ + 28.f), refZ - 48.f, 0.40f, refZ);
+    auto&           gait = qvr::avatar::detail::activeMotion().gait;
+    const GroundHit hit  = sampleGround(xy, za::max(hipZ, refZ + 28.f), refZ - 48.f, 0.40f, refZ);
     if (!hit.valid)
     {
         return {};
@@ -540,8 +522,15 @@ namespace detail
 
 void updateGait(const Body& b, const glm::vec3& stand, float dt)
 {
-    gait.dt                = dt;
-    const glm::vec3 moving = velocity();
+    auto&       motionState = qvr::avatar::detail::activeMotion();
+    auto&       bodyPitch   = motionState.bodyPitch;
+    auto&       climbing    = motionState.climbing;
+    auto&       footSteps   = motionState.footSteps;
+    auto&       gait        = motionState.gait;
+    const auto* subject     = qvr::avatar::detail::activeSubject();
+    auto&       water       = motionState.water;
+    gait.dt                 = dt;
+    const glm::vec3 moving  = velocity();
     const glm::vec3 vel{moving.x, moving.y, 0.f};
     const float     velLen   = glm::length(vel);
     const float     rawSpeed = velLen / b.m2w; // metres per second, of the body
@@ -867,11 +856,13 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
 
 [[nodiscard]] static bool posedFlat()
 {
+    const auto* subject = qvr::avatar::detail::activeSubject();
     return posingOther() ? subject->flat : localFlat();
 }
 
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     share *= gait.amount;
     // (bodylean: with vr_body_motion every body's trunk moves with the walk, a headset's too, unless it is off: 0)
     if (share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody || motionOn()))
@@ -915,12 +906,16 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
 
 float trunkPhase()
 {
+    auto& gait = qvr::avatar::detail::activeMotion().gait;
     // The left foot stands from the phase's 0 to `duty` of its cycle: its mid-stance at half that, moved to a quarter.
     return newGait() ? gait.phase + glm::pi<float>() * (0.5f - za::clamp(gait.duty, 0.1f, 0.9f)) : gait.phase;
 }
 
 float crawlShare()
 {
+    auto& motionState = qvr::avatar::detail::activeMotion();
+    auto& bodyPitch   = motionState.bodyPitch;
+    auto& gait        = motionState.gait;
     return gaitModeOn(vr_flat_crawl.value, posedFlat()) ? gait.crawl * bodyPitch.lying : 0.f;
 }
 
@@ -941,7 +936,6 @@ namespace
 namespace detail
 {
 
-Stance stance;
 
 } // namespace detail
 
@@ -1022,16 +1016,19 @@ using geom::yawDelta;
 // and run cycle"). `footZ`: the ankle's height with the foot flat on the body's floor.
 [[nodiscard]] glm::vec3 gaitFoot(const Body& b, const glm::vec3& stand, int side, float footZ, const glm::vec3& hip, float& yaw)
 {
-    Gait::Foot&     g       = gait.feet[side];
-    const float     d       = za::clamp(gait.duty, 0.1f, 0.9f);
-    const float     shift   = side == 0 ? 0.f : 0.5f;
-    const float     u       = za::fmod(gait.phase / glm::two_pi<float>() + shift, 1.f);
-    const float     was     = za::fmod(gait.prevPhase / glm::two_pi<float>() + shift, 1.f);
-    const float     bodyYaw = glm::degrees(za::atan2(b.fwd.y, b.fwd.x));
-    const glm::vec2 home    = homeOf(b, stand, side);
-    const int       thigh   = side == 0 ? ThighL : ThighR;
-    const float     leg     = (boneLength(thigh, thigh + 1) + boneLength(thigh + 1, thigh + 2)) * b.legM2w;
-    const float     run     = gait.runShare;
+    auto&           motionState = qvr::avatar::detail::activeMotion();
+    auto&           gait        = motionState.gait;
+    auto&           water       = motionState.water;
+    Gait::Foot&     g           = gait.feet[side];
+    const float     d           = za::clamp(gait.duty, 0.1f, 0.9f);
+    const float     shift       = side == 0 ? 0.f : 0.5f;
+    const float     u           = za::fmod(gait.phase / glm::two_pi<float>() + shift, 1.f);
+    const float     was         = za::fmod(gait.prevPhase / glm::two_pi<float>() + shift, 1.f);
+    const float     bodyYaw     = glm::degrees(za::atan2(b.fwd.y, b.fwd.x));
+    const glm::vec2 home        = homeOf(b, stand, side);
+    const int       thigh       = side == 0 ? ThighL : ThighR;
+    const float     leg         = (boneLength(thigh, thigh + 1) + boneLength(thigh + 1, thigh + 2)) * b.legM2w;
+    const float     run         = gait.runShare;
     // (legs3) The legs' frame, turned towards a diagonal's way (Gait::hipTurn); the way across it and back along it.
     const float     legYaw  = bodyYaw + gait.hipTurn;
     const glm::vec3 legLeft = yawForward(legYaw + 90.f);
@@ -1430,7 +1427,12 @@ namespace detail
 
 void updateStance(const Body& b, const glm::vec3& stand, float dt)
 {
-    const float bodyYaw = glm::degrees(za::atan2(b.fwd.y, b.fwd.x));
+    auto&       motionState = qvr::avatar::detail::activeMotion();
+    auto&       bodyPitch   = motionState.bodyPitch;
+    auto&       footSteps   = motionState.footSteps;
+    auto&       gait        = motionState.gait;
+    auto&       stance      = motionState.stance;
+    const float bodyYaw     = glm::degrees(za::atan2(b.fwd.y, b.fwd.x));
     if (dt > 0.f)
     {
         const float change = za::abs(yawDelta(bodyYaw, stance.lastYaw));
@@ -1449,7 +1451,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     bool reset = !stance.valid;
     for (int side = 0; side < 2; side++)
     {
-        reset = reset || glm::distance(stance.feet[side].pos, home[side]) > 1.2f * b.m2w;
+        reset = reset || glm::distance(stance.feet[side].pos, home[side]) > stanceResetMetres * b.m2w;
     }
     if (reset)
     {
@@ -1611,6 +1613,9 @@ namespace
 // each kick, more treading water.
 [[nodiscard]] glm::vec3 swimFoot(const Body& b, int side, const glm::vec3& hip, float reach)
 {
+    auto&           motionState = qvr::avatar::detail::activeMotion();
+    auto&           bodyPitch   = motionState.bodyPitch;
+    auto&           water       = motionState.water;
     const glm::vec3 across{water.dir.x, water.dir.y, 0.f}; // the stick's share, sideways of the body's up
     const float     len       = glm::length(across);
     const float     backwards = len > 1e-3f ? za::max(0.f, -glm::dot(across, b.fwd) / len) : 0.f;
@@ -1708,10 +1713,16 @@ namespace detail
 // they belong, no step, walk or water), for what the thigh carries (ThighMotion).
 void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still)
 {
-    const Bind& bd    = bind();
-    const int   thigh = side == 0 ? ThighL : ThighR;
-    const int   calf  = thigh + 1;
-    const int   foot  = thigh + 2;
+    auto&       motionState = qvr::avatar::detail::activeMotion();
+    auto&       bodyPitch   = motionState.bodyPitch;
+    auto&       climbing    = motionState.climbing;
+    auto&       gait        = motionState.gait;
+    auto&       stance      = motionState.stance;
+    auto&       water       = motionState.water;
+    const Bind& bd          = bind();
+    const int   thigh       = side == 0 ? ThighL : ThighR;
+    const int   calf        = thigh + 1;
+    const int   foot        = thigh + 2;
 
     Bone& t = b.bones[thigh];
     t       = Bone{};
@@ -2188,6 +2199,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
 
 WalkState walkState()
 {
+    auto&     motionState = qvr::avatar::detail::activeMotion();
+    auto&     climbing    = motionState.climbing;
+    auto&     gait        = motionState.gait;
+    auto&     water       = motionState.water;
     WalkState w;
     w.onFeet      = gait.air < 0.5f && water.swim < 0.5f && climbing.weight < 0.5f;
     w.walking     = gait.amount > 0.5f;

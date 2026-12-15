@@ -19,7 +19,7 @@
 
 #include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_box3d.hpp"
 #include "common.h"
 #include "net.h"

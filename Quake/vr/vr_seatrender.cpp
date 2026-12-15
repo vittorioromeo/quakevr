@@ -382,7 +382,7 @@ void checkViews()
 }
 
 // Each seat's drawn body (vr_body_mode: the flat body) is its own: posed at its own player (the nearest seat player to
-// the posed head), kept apart from the others' (avatar::seatSwitched).
+// the posed head), kept apart from the others'.
 void checkBodies()
 {
     const int n = renderTest.seats;

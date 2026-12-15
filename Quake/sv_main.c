@@ -1226,6 +1226,8 @@ void SV_WriteClientdataToMessage (edict_t *ent, sizebuf_t *msg)
 	SV_SetIdealPitch ();		// how much to look up / down ideally
 
 // a fixangle might get lost in a dropped packet.  Oh well.
+	if (sv.protocolflags & PRFL_QUAKEVR)
+		VR_WritePortalTurn (msg, ent); // QVR: gate rotation travels with this player's view change
 	if ( ent->v.fixangle )
 	{
 		MSG_WriteByte (msg, svc_setangle);

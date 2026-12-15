@@ -296,7 +296,8 @@ void finish(const char* why)
 
 void settledChecks(const Body& b, const hands::State& s, const GamePose& p)
 {
-    const proneroll::Filter& f = proneroll::now();
+    auto&                    bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    const proneroll::Filter& f         = proneroll::now();
     check(off(f.roll, p.expect) < 12.f && f.side == p.side && f.confidence > 0.5f,
           "%s: the estimate %.1f (%.0f), %s, confidence %.2f",
           p.name,
@@ -332,7 +333,8 @@ void settledChecks(const Body& b, const hands::State& s, const GamePose& p)
 
 void rollFrame(const Body& b, const hands::State& s)
 {
-    Game& g = game;
+    auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
+    Game& g         = game;
     g.frames++;
     g.total++;
     if (g.total > 72 * 90)
