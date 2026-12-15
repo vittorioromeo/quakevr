@@ -11,7 +11,12 @@ def limits(text, symbols):
     for line in text.splitlines():
         if line.startswith("#") or not line.strip():
             continue
-        key, value = (line, 1) if symbols else line.rsplit(" ", 1)
+        if symbols:
+            # Interactive-only imports are a narrower allowance. They may never return on dedicated.
+            key = line.removeprefix("interactive ")
+            value = 1 if key != line else 2
+        else:
+            key, value = line.rsplit(" ", 1)
         if key in result or int(value) <= 0:
             raise ValueError(f"Invalid ceiling for {key}")
         result[key] = int(value)

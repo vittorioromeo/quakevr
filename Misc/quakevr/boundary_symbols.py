@@ -49,21 +49,30 @@ def main():
              "shared -> server": (shared_calls & server) - shared - client}
     actual = {f"{edge} {name}" for edge, names in edges.items() for name in names}
     baseline = Path(__file__).with_name("boundary_symbols.txt")
-    allowed = set(baseline.read_text().splitlines()) if baseline.exists() else set()
+    cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
+    dedicated = "QVR_DEDICATED:BOOL=ON" in cache
+    rows = baseline.read_text().splitlines() if baseline.exists() else []
+    common = {row for row in rows if not row.startswith("interactive ")}
+    interactive = {row.removeprefix("interactive ") for row in rows} - common
+    allowed = common if dedicated else common | interactive
     for name in sorted(actual - allowed):
         print(name)
     if actual - allowed:
         raise SystemExit(f"{len(actual - allowed)} new dependencies")
     if args.tighten:
-        if args.build.resolve() != (ROOT / "build/win-release").resolve() or "QVR_NO_TESTS:BOOL=OFF" not in (
-                args.build / "CMakeCache.txt").read_text(encoding="utf-8"):
-            raise SystemExit("Tighten only against the Windows development build with tests")
-        if "QVR_LTO:BOOL=OFF" not in (args.build / "CMakeCache.txt").read_text(encoding="utf-8"):
-            raise SystemExit("Tighten only against the non-LTO build")
-        if not actual:
-            raise SystemExit("Empty inventory, check the build graph")
-        baseline.write_bytes("".join(name + "\n" for name in sorted(actual)).encode("utf-8"))
-        print("Removed", len(allowed - actual), "obsolete dependencies")
+        if not dedicated and args.build.resolve() != (ROOT / "build/win-release").resolve():
+            raise SystemExit("Tighten against the Windows development or dedicated build")
+        if "QVR_NO_TESTS:BOOL=OFF" not in cache or "QVR_LTO:BOOL=OFF" not in cache or not actual:
+            raise SystemExit("Tighten only against a complete non-LTO build with tests")
+        if dedicated:
+            # Preserve the interactive inventory until it is independently rebuilt.
+            interactive |= common - actual
+        else:
+            interactive &= actual
+        remaining = actual - interactive
+        print(f"Removed {len(allowed - actual)} obsolete dependencies from this configuration")
+        kept = sorted(remaining) + ["interactive " + name for name in sorted(interactive)]
+        baseline.write_bytes("".join(name + "\n" for name in kept).encode("utf-8"))
     print("PASS", {edge: len(names) for edge, names in edges.items()})
 
 

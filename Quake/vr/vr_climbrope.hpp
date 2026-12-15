@@ -69,7 +69,6 @@ void shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocit
 // (the navmesh's obstacles, vr_nav.cpp).
 [[nodiscard]] bool solidBox(int num, glm::vec3& lo, glm::vec3& hi);
 
-// Whether `classname` is a rope's (vr_rope, vr_chain) or a climbing pole's (vr_pole, ropes7: a static rope).
 // (sysprefs2, A Loco 9) Entity `e` has the climbing capability (its vr_climbable, set at spawn; a save from before it:
 // isRopeClass). The server's VM current.
 [[nodiscard]] bool climbable(edict_t* e);
@@ -115,9 +114,6 @@ void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const Spa
 // (`yaw`: the ghost's, degrees; it faces the player, so the rope is strung away from him.)
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw);
 
-// (tworope, his ask 2026-12-01) The toolgun's two-point tiles (Spawn > Props > Ropes: Two-Point Rope, Two-Point Pole).
-// An end of a rope or a pole strung from the surface point `at` (its way out `normal`, unit): out of it by half the
-// spawn panel's thickness and a unit, so its end is not in the wall.
 // Server: the toolgun just made rope entity `e` (a rope or a pole): its settings from the spawn panel's (as
 // toolgunPlaced), strung from `a` to `b` (the higher its top), a rope vr_rope_spawn_slack longer than the line (0:
 // taut), a pole rigid between them.

@@ -1000,14 +1000,11 @@ bool slamSampleDrawn(Slam& t, int ent)
 
 void printReplicas()
 {
-    if (!isDedicated)
+    const auto& g = seatRope().preview;
+    if (g.frame >= 0 && host_framecount - g.frame <= 1 && g.rope.p.size() >= 2)
     {
-        const auto& g = seatRope().preview;
-        if (g.frame >= 0 && host_framecount - g.frame <= 1 && g.rope.p.size() >= 2)
-        {
-            const auto& top = g.rope.p.front();
-            Con_Printf("rope_preview: thick=%.2f top=%.1f,%.1f,%.1f\n", g.rope.thickness, top.x, top.y, top.z);
-        }
+        const auto& top = g.rope.p.front();
+        Con_Printf("rope_preview: thick=%.2f top=%.1f,%.1f,%.1f\n", g.rope.thickness, top.x, top.y, top.z);
     }
     for (const auto& kv : clientRopes)
     {
