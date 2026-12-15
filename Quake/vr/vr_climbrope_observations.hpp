@@ -87,5 +87,4 @@ glm::vec3        angles();
 void             steer(float pitch, float yaw);
 void             steerYaw(float);
 void             levelRoll();
-float            showGhost(const za::Vector<glm::vec3>&, float, bool, bool, bool);
 } // namespace qvr::climbrope::observation

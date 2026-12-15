@@ -1076,7 +1076,7 @@ glm::vec3 jointNormal(const Aim& a)
 
     return normal;
 }
-void spawnStep(bool fire)
+void spawnStep(bool fire, climbrope::Preview& preview)
 {
     const progs::ServerVm vm;
     const auto&           a = tg().aim;
@@ -1093,10 +1093,12 @@ void spawnStep(bool fire)
     }
     if (tg().sel.valid && tg().sel.twoPoint)
     {
-        twoPointFrame(fire); // (tworope: no ghost; its two points and the line between, vr_toolgun_tworope.inc)
+        twoPointFrame(fire, preview); // (tworope: no ghost; its two points and the line between, vr_toolgun_tworope.inc)
         return;
     }
     updateGhost();
+    if (tg().ghost && climbrope::isRopeClass(tg().sel.classname))
+        preview = {tg().sel.classname, tg().ghostOrigin, {}, tg().ghostAngles.y};
     if (fire)
     {
         spawnHere();

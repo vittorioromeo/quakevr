@@ -41,18 +41,17 @@ constexpr float twoPointLongest  = 2048.f; // a rope's length at most (climbrope
 }
 
 // The preview from end `a` to end `b`: (toolpreview) the rope or pole as it will be made, its thickness and length
-// (climbrope::ghostStrung: a pole straight, a rope sagging, a curve as long as the rope: vr_rope_spawn_slack longer
-// than the line); a red line when it doesn't fit.
-void twoPointPreview(const glm::vec3& a, const glm::vec3& b, bool pole)
+// (climbrope::placement::preview: a pole straight, a rope sagging, a curve as long as the rope: vr_rope_spawn_slack
+// longer than the line); a red line when it doesn't fit.
+void twoPointPreview(climbrope::Preview& preview, const glm::vec3& a, const glm::vec3& b, bool pole)
 {
-    if (!twoPointFits(a, b, pole) || !sv.active)
+    if (!twoPointFits(a, b, pole))
     {
         const glm::vec4 red{1.f, 0.25f, 0.2f, 1.f};
         lines::sceneLine(a, b, 1.5f, red, red);
         return;
     }
-    const progs::ServerVm vm;
-    (void)climbrope::ghostStrung(tg().sel.classname, a, b);
+    preview = {tg().sel.classname, a, b, 0.f, true};
 }
 
 // The test's (vr_toolgun_tworope_test) record of the last one strung: its entity.
@@ -97,7 +96,7 @@ void twoPointPlace(const glm::vec3& at, const glm::vec3& normal)
 
 // The spawn tool's frame with a two-point tile chosen (no ghost): the aimed point lit, the first end and the line to
 // the aim drawn, the trigger taking the first end then the second.
-void twoPointFrame(bool fire)
+void twoPointFrame(bool fire, climbrope::Preview& preview)
 {
     glm::vec3       at{0.f}, normal{0.f};
     const bool      aimed = twoPointAim(tg().aim, at, normal);
@@ -112,7 +111,8 @@ void twoPointFrame(bool fire)
         lines::glowPoint(tg().twoAt, 1.2f, mark);
         if (aimed)
         {
-            twoPointPreview(climbrope::strungEnd(tg().twoAt, tg().twoNormal, pole),
+            twoPointPreview(preview,
+                            climbrope::strungEnd(tg().twoAt, tg().twoNormal, pole),
                             climbrope::strungEnd(at, normal, pole),
                             pole);
         }

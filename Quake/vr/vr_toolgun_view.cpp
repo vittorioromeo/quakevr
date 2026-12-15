@@ -1,6 +1,5 @@
 
 #include "vr_seat_ctx.hpp"
-#include "vr_svstatus.hpp"
 #include "vr_toolgun_local.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
@@ -107,14 +106,18 @@ struct SeatGhosts : Ghosts
     client::EntityVr transform;
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
+[[nodiscard]] seat::Seat& toolSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] ToolgunState& tg()
 {
-    return seat::part<ToolgunState>(seat::current(), seat::Part::Toolgun);
+    return seat::part<ToolgunState>(toolSeat(), seat::Part::Toolgun);
 }
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ToolgunGhosts)
 [[nodiscard]] SeatGhosts& seatGhosts()
 {
-    return seat::part<SeatGhosts>(seat::current(), seat::Part::ToolgunGhosts);
+    return seat::part<SeatGhosts>(toolSeat(), seat::Part::ToolgunGhosts);
 }
 // (toolsync) Seat 1's tool and joint are the cvars (the config's, the menus', the tests'); another seat's its own.
 Ghosts& gh()
@@ -123,7 +126,7 @@ Ghosts& gh()
 }
 [[nodiscard]] bool firstSeat()
 {
-    return seat::current().index == 0;
+    return toolSeat().index == 0;
 }
 
 [[nodiscard]] Tool currentTool()
@@ -587,9 +590,9 @@ void tempEntities()
     tg().ghostEnt      = nullptr;
     tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
     if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
-        (climbrope::isRopeClass(tg().sel.classname) && svstatus::local().active))
+        climbrope::isRopeClass(tg().sel.classname))
     {
-        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost; a rope's too: climbrope::ghostPlaced)
+        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost; a rope's too: climbrope::presentPreview)
     }
     // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
     // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
@@ -909,8 +912,13 @@ void frame(const hands::State& s)
     switch (tool)
     {
         case Tool::Spawn:
-            spawnStep(fire);
+        {
+            climbrope::Preview preview;
+            spawnStep(fire, preview);
+            if (preview.classname)
+                climbrope::presentPreview(toolSeat(), preview);
             break;
+        }
         case Tool::Remove:
             tg().glowNum = a.target;
             tg().glow    = 2.9f; // (red)

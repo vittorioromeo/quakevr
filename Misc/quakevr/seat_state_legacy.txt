@@ -4744,14 +4744,14 @@ Quake/vr/vr_toolgun_panel.cpp|@seat::current 1
 Quake/vr/vr_toolgun_physgun.inc|@qcvm 10
 Quake/vr/vr_toolgun_physgun.inc|@sv 8
 Quake/vr/vr_toolgun_pick.inc|@qcvm 6
-Quake/vr/vr_toolgun_pick.inc|@sv 4
+Quake/vr/vr_toolgun_pick.inc|@sv 3
 Quake/vr/vr_toolgun_ropeghost_test.cpp|@sv 2
-Quake/vr/vr_toolgun_tworope.inc|@sv 6
+Quake/vr/vr_toolgun_tworope.inc|@sv 5
 Quake/vr/vr_toolgun_view.cpp|@cl 28
 Quake/vr/vr_toolgun_view.cpp|@cl_entities 14
 Quake/vr/vr_toolgun_view.cpp|@cls 2
 Quake/vr/vr_toolgun_view.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
-Quake/vr/vr_toolgun_view.cpp|@seat::current 3
+Quake/vr/vr_toolgun_view.cpp|@seat::current 1
 Quake/vr/vr_toolgun_view.cpp|toolSeatReset 1
 Quake/vr/vr_toolsync_server_test.cpp|@qcvm 4
 Quake/vr/vr_toolsync_server_test.cpp|@sv 1

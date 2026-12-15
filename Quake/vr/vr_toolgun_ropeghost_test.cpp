@@ -1,6 +1,6 @@
 // vr_toolgun_ropeghost_test.cpp -- (toolpreview, his ask 2026-12-03 item 7: "the toolgun preview for
 // ropes/chains/poles/etc actually showed the length and thickness properly") The spawn tool's ghost of a rope, a chain
-// or a pole (climbrope::ghostPlaced, ghostStrung) against the rope then made there (toolgun::spawnEntryAt, as the spawn
+// or a pole (climbrope::placement::preview) against the rope then made there (toolgun::spawnEntryAt, as the spawn
 // tool makes one; climbrope::toolgunStrung for the two-point tiles).
 //
 // vr_toolgun_ropeghost_test (map vrropes: floor z 0, ceiling 480): each case's Rope Settings set (vr_rope_spawn_*), its
@@ -148,10 +148,10 @@ void start()
         {
             continue;
         }
-        constexpr float yaw = 180.f; // (the ghost facing -x: a strung rope goes +x, away from the player)
-        s.ghost[i]          = c.twoPoint ? climbrope::ghostStrung(c.classname, c.at, c.b)
-                                         : climbrope::ghostPlaced(c.classname, c.at, yaw);
-        edict_t* e          = spawnEntryAt(entry, c.at, yaw);
+        constexpr float       yaw = 180.f; // (the ghost facing -x: a strung rope goes +x, away from the player)
+        za::Vector<glm::vec3> points;
+        s.ghost[i] = climbrope::placement::preview({c.classname, c.at, c.b, yaw, c.twoPoint}, climbrope::placementTrace, points);
+        edict_t* e = spawnEntryAt(entry, c.at, yaw);
         if (e && c.twoPoint)
         {
             climbrope::toolgunStrung(e, c.at, c.b); // (twoPointPlace's)

@@ -454,7 +454,6 @@ server -> client ?shoulder@avatar@qvr@@YA_NHAEAUShoulder@12@@Z
 server -> client ?shoulderShift@bodycal@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?shoving@flatplay@qvr@@YA_NH@Z
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
-server -> client ?showGhost@observation@climbrope@qvr@@YAMAEBV?$Vector@U?$vec@$02M$0A@@glm@@@za@@M_N11@Z
 server -> client ?showHint@scenario@qvr@@YAXAEBVString@za@@M_N@Z
 server -> client ?shown@panel@toolgun@qvr@@YA_NXZ
 server -> client ?signedOn@local@toolgun@qvr@@YA_NXZ
