@@ -1,3 +1,5 @@
+#include "vr_seat_dispatch.hpp"
+#include "vr_flashlight_save.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -19,7 +21,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"
@@ -67,8 +68,7 @@
 #include "vr_seat.hpp"
 #include "vr_protocol.hpp"
 #include "vr_timescale.hpp"
-#include "vr_progs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_magholster.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -684,9 +684,13 @@ struct SeatLamp
     OtherBeam       others[maxOtherBeams];
 };
 
+[[nodiscard]] SeatLamp& seatLamp(seat::Seat& owner)
+{
+    return seat::part<SeatLamp>(owner, seat::Part::Flashlight);
+}
 [[nodiscard]] SeatLamp& seatLamp()
 {
-    return seat::part<SeatLamp>(seat::current(), seat::Part::Flashlight);
+    return seatLamp(seat::currentCtx({}).seat());
 }
 [[nodiscard]] FlashlightState& st()
 {
@@ -3621,57 +3625,48 @@ void reset()
 
 void saveState()
 {
-    if (!sv.active || svs.maxclients != 1 || st().restorePending || cl.intermission)
-    {
+    const auto  ctx  = seat::currentCtx({});
+    const auto& lamp = seatLamp(ctx.seat()).st;
+    if (lamp.restorePending || ctx.client().intermission)
         return;
-    }
-    progs::ServerVm serverVm;
-    eval_t*         field = GetEdictFieldValueByName(progs::playerEdict(), "vr_flashlight_state");
-    if (field)
-    {
-        const Mode     mode   = st().mode == Mode::Returning ? Mode::Mounted : st().mode;
-        const unsigned packed = unsigned(st().on) | (unsigned(mode) << 1) | (unsigned(st().holder + 1) << 4) |
-                                (unsigned(st().gunHand + 1) << 6) | (unsigned(st().headSide > 0.f) << 8) |
-                                (unsigned(st().overhead[0]) << 9) | (unsigned(st().overhead[1]) << 10) |
-                                (unsigned(za::clamp(st().gunSlot + 1, 0, 255)) << 11);
-        field->_float         = static_cast<float>(packed);
-    }
+    const Mode     mode   = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
+    const unsigned packed = unsigned(lamp.on) | (unsigned(mode) << 1) | (unsigned(lamp.holder + 1) << 4) |
+                            (unsigned(lamp.gunHand + 1) << 6) | (unsigned(lamp.headSide > 0.f) << 8) |
+                            (unsigned(lamp.overhead[0]) << 9) | (unsigned(lamp.overhead[1]) << 10) |
+                            (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
+    saveLamp(ctx.index(), packed);
 }
 
 void restoreState()
 {
-    if (!sv.active || svs.maxclients != 1)
-    {
+    const auto ctx = seat::currentCtx({});
+    unsigned   packed{};
+    if (!loadLamp(ctx.index(), packed))
         return;
-    }
-    qcvm_t* previous;
-    PR_PushQCVM(&sv.qcvm, &previous);
-    const eval_t*  field  = GetEdictFieldValueByName(progs::playerEdict(), "vr_flashlight_state");
-    const unsigned packed = field ? static_cast<unsigned>(za::clamp(field->_float, 0.f, 524287.f)) : 0;
-    PR_PopQCVM(previous);
+    auto&          lamp = seatLamp(ctx.seat()).st;
     const unsigned mode = (packed >> 1) & 7;
-    st().on             = (packed & 1) != 0;
-    st().mode           = mode <= unsigned(Mode::OnHead) ? Mode(mode) : Mode::Mounted;
-    st().holder         = za::clamp(int((packed >> 4) & 3) - 1, -1, 1);
-    st().gunHand        = za::clamp(int((packed >> 6) & 3) - 1, -1, 1);
-    st().headSide       = (packed & 256) ? 1.f : -1.f;
-    st().overhead[0]    = (packed & 512) != 0;
-    st().overhead[1]    = (packed & 1024) != 0;
-    st().gunSlot        = int((packed >> 11) & 255) - 1;
+    lamp.on             = (packed & 1) != 0;
+    lamp.mode           = mode <= unsigned(Mode::OnHead) ? Mode(mode) : Mode::Mounted;
+    lamp.holder         = za::clamp(int((packed >> 4) & 3) - 1, -1, 1);
+    lamp.gunHand        = za::clamp(int((packed >> 6) & 3) - 1, -1, 1);
+    lamp.headSide       = (packed & 256) ? 1.f : -1.f;
+    lamp.overhead[0]    = (packed & 512) != 0;
+    lamp.overhead[1]    = (packed & 1024) != 0;
+    lamp.gunSlot        = int((packed >> 11) & 255) - 1;
     // Flatscreen play (-flatscreenmode) excepted: F switches the torch there (vr_flatplay.cpp reads the key and sends
     // the engine's own vr_flashlight_toggle), and the state saved each frame carries his choice over a level change: a
     // torch put out with F stays out. A new game has nothing saved yet: out, and F lights it (2026-11-13; lit before).
-    if (headMode() && st().mode != Mode::OnHead && !flatplay::active())
+    if (headMode() && lamp.mode != Mode::OnHead && !flatplay::active())
     {
-        st().on = true; // Always on Head, a save made in another mode (or a new game's empty state): worn at once, on
+        lamp.on = true; // Always on Head, a save made in another mode (or a new game's empty state): worn at once, on
     }
-    st().swallowed[0][static_cast<int>(Button::Grip)] = st().mode == Mode::Held && st().holder == 0;
-    st().swallowed[1][static_cast<int>(Button::Grip)] = st().mode == Mode::Held && st().holder == 1;
-    st().gunModel                                     = nullptr;
-    st().placed                                       = false;
-    st().clipPending                                  = false;
-    st().clipAt = st().flipAt[0] = st().flipAt[1] = -10.0;
-    Con_DPrintf("flashlight: restored state %u (mode %u, on %d)\n", packed, unsigned(st().mode), st().on);
+    lamp.swallowed[0][static_cast<int>(Button::Grip)] = lamp.mode == Mode::Held && lamp.holder == 0;
+    lamp.swallowed[1][static_cast<int>(Button::Grip)] = lamp.mode == Mode::Held && lamp.holder == 1;
+    lamp.gunModel                                     = nullptr;
+    lamp.placed                                       = false;
+    lamp.clipPending                                  = false;
+    lamp.clipAt = lamp.flipAt[0] = lamp.flipAt[1] = -10.0;
+    Con_DPrintf("flashlight: restored state %u (mode %u, on %d)\n", packed, unsigned(lamp.mode), lamp.on);
 }
 
 void onGameDirChanged()

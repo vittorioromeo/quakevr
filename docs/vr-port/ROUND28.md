@@ -12116,3 +12116,9 @@ The parry overlay measured 1130 frames. Multiplayer melee passed. Both agrunt 78
 Ladder brush creation shares geometry with the client renderer. Placement previews belong to their seat and the tube batch is reused within that seat's frame. Permanent placement and load tests use the opening seat and its mapped player. Label projection and visibility checks use client data only.
 
 Windows dev and release checks, Android native, boundary probes, 85 seat checks plus three layouts passed. Wood and metal ladders passed all four cases (20 checks), visibility 5/5, permanent entities 73/73 and first-frame visibility after reload 19/19.
+
+### Isolate stealth lighting, lift diagnostics and flashlight persistence (2026-12-15)
+
+Each seat owns its light trace, sampled light, drawn movement and lift history. The VM supplies rider and meter observations. Flashlight save/load resolves the single-player campaign field through the seat's loopback player.
+
+Stealth save/load, opaque and transparent sight traces, drawn dog motion, 24 lift checks and six networked light/lamp checks passed. The flat lamp survived both reload and changelevel. Beam bob 6/6 and dead gear passed. Windows dev, release checks, Android native, boundary probes and seat matrix passed.

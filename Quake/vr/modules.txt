@@ -467,3 +467,7 @@ server authoritative vr/vr_ladders
 client local vr/vr_ladders_client
 server authoritative vr/vr_permanent
 client local vr/vr_permanent_client
+client local vr/vr_stealth
+server authoritative vr/vr_stealth_server
+client local vr/vr_flashlight
+server authoritative vr/vr_flashlight_save
