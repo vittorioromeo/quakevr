@@ -68,6 +68,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "steam.h"
 #include <setjmp.h>
 #include "vr/vr_tracy.h"
+#include "vr/vr_fixedclock.h"
 #include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
@@ -208,9 +209,15 @@ Max_Fps_f -- ericw
 // with a headset up the server keeps its fixed 72 Hz tick whatever host_maxfps says (before, a limit of 72 or less ran
 // a server frame with each of the headset's frames, at its rate); host_maxfps's own value is kept for flat play.
 // Checked each frame (_Host_Frame): a headset session starting or ending mid-game changes it.
+static qboolean Host_HasClient (void);
+static double Host_StartFixedClock (void)
+{
+	return Host_HasClient () ? VR_FixedClockStarts () : VR_StartFixedClock ();
+}
+
 static void Host_SetNetInterval (void)
 {
-	host_netinterval = (VR_HeadsetUp () || host_maxfps.value > 72 || host_maxfps.value <= 0) ? 1.0/72 : 0;
+	host_netinterval = ((Host_HasClient () && VR_HeadsetUp ()) || host_maxfps.value > 72 || host_maxfps.value <= 0) ? 1.0/72 : 0;
 }
 // QVR END
 
@@ -936,6 +943,8 @@ Host_GetFrameInterval
 double Host_GetFrameInterval (void)
 {
 	// QVR BEGIN: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
+	if (!Host_HasClient ())
+		return host_maxfps.value ? 1.0 / CLAMP (10.f, host_maxfps.value, 1000.f) : 0.0;
 	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
 		return 0.0;
 
@@ -946,7 +955,7 @@ double Host_GetFrameInterval (void)
 	if ((host_maxfps.value || cls.state == ca_disconnected) && !cls.timedemo)
 	{
 		float maxfps;
-		if (cls.state == ca_disconnected && !VR_HeadsetUp ()) // QVR: the runtime paces a headset
+		if (cls.state == ca_disconnected) // QVR: the runtime paces a headset
 		{
 			maxfps = vid.refreshrate ? vid.refreshrate : 60.f;
 			if (host_maxfps.value)
@@ -984,7 +993,7 @@ static void Host_AdvanceTime (double dt)
 	//johnfitz
 	else if (host_framerate.value > 0)
 		host_frametime = host_framerate.value;
-	else if (host_maxfps.value || VR_HeadsetUp ())// don't allow really long or short frames // QVR: vrfps: in VR whatever host_maxfps says
+	else if (host_maxfps.value || (Host_HasClient () && VR_HeadsetUp ()))// don't allow really long or short frames // QVR: vrfps: in VR whatever host_maxfps says
 		host_frametime = CLAMP (0.0001, host_frametime, 0.1); //johnfitz -- use CLAMP
 // QVR BEGIN: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 
@@ -1461,8 +1470,8 @@ void _Host_Frame (double time)
 		return;
 	}
 
-	time = VR_HostFrameTime (time); // QVR: a motion take playing back: its recorded frame times
-	if (VR_FixedClockStarts () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
+	time = Host_HasClient () ? VR_HostFrameTime (time) : VR_FixedFrameTime (time); // QVR: a motion take playing back: its recorded frame times
+	if (Host_StartFixedClock () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
 		Host_FixedClockStart (&accumtime, 0.0);
 	// QVR END
 
@@ -1527,7 +1536,7 @@ void _Host_Frame (double time)
 	VR_ProfileEnd (); // QVR
 	if (host_framecount == 0) VR_TimeMark ("first frame: configs, autoexec"); // QVR
 	{
-		const double fixeddt = VR_FixedClockStarts (); // QVR: a test's autoexec turned fixed frames on just now (frame 0)
+		const double fixeddt = Host_StartFixedClock (); // QVR: a test's autoexec turned fixed frames on just now (frame 0)
 		if (fixeddt > 0.0)
 			Host_FixedClockStart (&accumtime, fixeddt);
 	}
@@ -1555,7 +1564,7 @@ void _Host_Frame (double time)
 	//Run the server+networking (client->server->client), at a different rate from everyt
 	// QVR BEGIN: a motion take playing back runs its recorded server frames
 	double vrframetime; // QVR: a motion take playing back runs its recorded server frames
-	int vrserver = VR_ServerFrameOverride (&vrframetime);
+	int vrserver = Host_HasClient () ? VR_ServerFrameOverride (&vrframetime) : VR_FixedServerFrame (&vrframetime);
 	int ticks = 0, tick; // QVR: the server's ticks this frame (host_fixedtick: as many as the time built up holds)
 	double ticklen = 0.0;
 	if (vrserver >= 0) // QVR: a motion take's recorded server frames (VR_ServerFrameOverride)
@@ -1723,8 +1732,13 @@ void _Host_Frame (double time)
 		}
 	}
 
-	// QVR BEGIN: the motion recorder's row
-	VR_TRACY_DETAIL (1, "frame: end", VR_HostFrameEnd ()); // QVR: the motion recorder's row
+	// QVR BEGIN: motion recording belongs to the interactive view. Every host finishes allocation sampling.
+	if (Host_HasClient ())
+	{
+		VR_TRACY_DETAIL (1, "frame: end", VR_HostFrameEnd ());
+	}
+	else
+		VR_AllocationFrameEnd ();
 	// QVR: start-up and load timing. A dedicated server has no signon of its own: its load ends at its first frame with
 	// the map running (MP_PLAN B26: was never, its load window open for the whole game: the file cache and the heap's
 	// load hold kept, the start-up trace's "still in map load" every 2 s)
@@ -1960,14 +1974,16 @@ void Host_Shutdown(void)
 	isdown = true;
 	// QVR BEGIN: quit timing (vr_startup_times; from the quit command if it began there)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times; from the quit command if it began there)
-	VR_GLStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
+	if (Host_HasClient ())
+		VR_GLStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
 	VR_DiagnosticsEnd (0); // QVR: diagnostics mode: the summaries, the logs copied, the folder shown (vr/vr_diagnostics.cpp)
 	VR_TimeQuitMark ("logs ended (GL start-up, OpenXR, diagnostics)"); // QVR
 	// QVR END
 
 // keep Con_Printf from trying to update the screen
-	scr_disabled_for_loading = true;
+	if (Host_HasClient ()) // QVR: a dedicated server has no screen
+		scr_disabled_for_loading = true;
 
 	Steam_Shutdown ();
 

@@ -294,7 +294,7 @@ shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
 shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
 shared process vr/vr_runlogs
-shared process vr/vr_startup vr/vr_startlog
+shared process vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems

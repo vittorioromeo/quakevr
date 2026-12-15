@@ -628,7 +628,7 @@ void registerCommands()
     Cvar_SetCallback(&vr_heap_thread_tidy, [](cvar_t* var) { jobs::setHeapTidy(static_cast<int>(var->value)); });
 }
 
-void frameEnd()
+extern "C" void VR_AllocationFrameEnd()
 {
     if (framesLeft <= 0)
         return;

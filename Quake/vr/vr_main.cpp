@@ -219,6 +219,7 @@
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_alloccount.hpp"
+#include "vr_alloccount.h"
 #include "vr_ao.hpp"
 #include "vr_profile.hpp"
 #include "vr_portals.hpp"
@@ -3871,11 +3872,6 @@ bool mapIndexStarted = false; // (VR_HostFrameEnd: the map index's fetch started
 
 extern "C" void VR_HostFrameEnd()
 {
-    if (cls.state == ca_dedicated)
-    {
-        allocsites::frameEnd();
-        return;
-    }
     fpscapTestFrame(); // vr_fpscap_test's headset part: a second of frames for each rate, limit and vsync (vrfps)
     // The external map index, fetched on a thread of its own (vr_mapindex.cpp): started after the first frame's
     // commands, so that the config's vr_maps_fetch and vr_maps_index_url are read (not on a dedicated server).
@@ -3933,7 +3929,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::warmup::frame();
     qvr::motion::hostFrameEnd();
     qvr::animrec::hostFrameEnd(); // the animation recorder's frame, its countdown, its preview's clock
-    qvr::allocsites::frameEnd();
+    VR_AllocationFrameEnd();
     qvr::inputlag::frameEnd(); // vr_inputlag_test
 }
 
