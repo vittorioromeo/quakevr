@@ -22,6 +22,8 @@
 #include "q_defs.h"
 #include "Zancle/Base/IntTypes.hpp"
 
+struct texture_s;
+
 namespace qvr::geomoddoors::frac
 {
 
@@ -71,7 +73,8 @@ bool mainTextureOf(int sub, char (&out)[16]);
 [[nodiscard]] int countFor(const Recipe& parent, int lo, int hi);
 
 // Mod_LoadModel (VR_DerivedModelFile): a piece's model file made from its name; null if it is not one or is empty.
-[[nodiscard]] byte* derivedFile(const char* name, unsigned int* path_id);
+using Palette = bool(const texture_s*, za::U8*);
+[[nodiscard]] byte* derivedFile(const char* name, unsigned int* path_id, Palette& palette);
 // Whether `name` is a piece's model (made in memory: no file of it or of its skin anywhere).
 [[nodiscard]] bool isModel(const char* name);
 

@@ -63,7 +63,6 @@ server -> client ?crouchRatio@flatplay@qvr@@YAMXZ
 server -> client ?current@hands@qvr@@YAAEAUState@12@XZ
 server -> client ?current@selfshot@qvr@@YA?AV?$InPlaceVector@UCapsule@selfshot@qvr@@$06@za@@XZ
 server -> client ?currentTool@local@toolgun@qvr@@YA?AW4Tool@23@XZ
-server -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
 server -> client ?debrisModel@layout@beastarmour@qvr@@YAPEBDAEAUBeastarmourKind@123@H@Z
 server -> client ?debugLook@flatkick@qvr@@YA?AUDebugLook@12@XZ
 server -> client ?debugViewInGame@qvr@@YA_NXZ
@@ -193,7 +192,6 @@ server -> client ?lightCount@brushlight@qvr@@YAHXZ
 server -> client ?lightInfo@brushlight@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@AEANAEAH@Z
 server -> client ?lightOutAt@carvesupport@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?lightShareAt@brushlight@qvr@@YANHAEBU?$vec@$02N$0A@@glm@@0@Z
-server -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
 server -> client ?lightView@brushlight@qvr@@YA_NHAEAULightView@12@@Z
 server -> client ?lightViews_f@portals@qvr@@YAXXZ
 server -> client ?line@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$03M$0A@@4@1@Z
@@ -408,7 +406,6 @@ server -> client ?trySync@brushlight@qvr@@YA_NXZ
 server -> client ?turf@surf@grass@qvr@@YA_NPEBUtexture_s@@@Z
 server -> client ?tweakTurn@detail@agarmor@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@MMM@Z
 server -> client ?undo@detail@rigstudio@qvr@@YAXXZ
-server -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
 server -> client ?validateSelection@scenario@qvr@@YAHP6AHPEBD@Z@Z
 server -> client ?variantOf@adguns@qvr@@YAHPEBD@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
@@ -445,18 +442,11 @@ server -> client vr_profcounts
 server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
-shared -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
 shared -> client ?end@profile@qvr@@YAXXZ
-shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
-shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1@Z
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
-shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z
 shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
-shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
-shared -> client ?texture@ladders@qvr@@YAPEAUtexture_s@@PEBD@Z
-shared -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z

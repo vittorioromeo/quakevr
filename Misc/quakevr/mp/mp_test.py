@@ -1445,6 +1445,16 @@ def dedicated(s):
     srv.cmd("status")
     _, row = srv.wait(r"^#1\s+A\s+.* \d+ ms", 10, since, "status's row for A")
     s.check("status gives each player's ping", True, row.strip())
+
+    def materials(peer):
+        since = peer.mark()
+        peer.cmd("vr_brush_textures summary")
+        _, line = peer.wait(r"brush textures: ", 10, since, "e1m1 brush materials")
+        return re.search(r"brush textures: (\d+) \(current (.*)\)", line).groups()
+
+    server, client = materials(srv), materials(a)
+    s.check("the dedicated server and client see the same usable wall materials and default",
+            int(server[0]) > 0 and server == client, f"server {server}, client {client}")
     since = a.mark()
     a.cmd("pause")
     _, refused = a.wait(r"Pause not allowed", 10, since, "A's pause refused")

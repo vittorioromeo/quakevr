@@ -22,8 +22,7 @@
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
-#include "vr_geomod.hpp"
-#include "vr_ladders.hpp"
+#include "vr_brush_materials.hpp"
 #include "vr_lightfixtures.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -211,11 +210,8 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
             return t;
         }
     }
-    if (texture_t* rock = geomod::rockTexture(name))
-    {
-        return rock; // (the carved world's bedrock: vr_geomod_rock.cpp)
-    }
-    return ladders::texture(name); // (the toolgun ladders' own, not the map's: vr_ladders.cpp)
+    const auto* view = materialView();
+    return view ? view->generated(name) : nullptr;
 }
 
 // The bevels a box swept against a convex brush needs (Quake 2's qbsp, AddBrushBevels), appended to `planes` (its
@@ -448,6 +444,8 @@ void buildEdges(BrushBuild& bb, Built& out)
 // The textures (the world's; a name it lacks: its first usable one), the used ones by their type.
 bool buildTextures(const BrushBuild& bb, Built& out)
 {
+    const auto*            view     = bb.table ? nullptr : materialView();
+    const auto*            dark     = bb.table ? &bb.table->dark : view ? &view->dark() : nullptr;
     const Brush*           b        = bb.b;
     const glm::dvec3&      origin   = bb.origin;
     const za::Vector<int>& faceOf   = bb.faceOf;
@@ -487,8 +485,7 @@ bool buildTextures(const BrushBuild& bb, Built& out)
         }
         // skylight: what is left of a lamp whose lights are out (its face on a dark fixture's surface): the texture's
         // twin without the glow
-        const za::Vector<lightfixtures::Dark>& dark = bb.table ? bb.table->dark : lightfixtures::dark();
-        if (t && !dark.empty() && lightfixtures::lightTexture(f.texture))
+        if (t && dark && !dark->empty() && lightfixtures::lightTexture(f.texture))
         {
             const Winding& poly = bb.polys[static_cast<za::SizeT>(faceOf[k])];
             glm::dvec3     middle{0.0};
@@ -496,14 +493,10 @@ bool buildTextures(const BrushBuild& bb, Built& out)
             {
                 middle += p / static_cast<double>(poly.size());
             }
-            if (!poly.empty() && lightfixtures::onDark(dark, middle, f.normal))
+            if (!poly.empty() && lightfixtures::onDark(*dark, middle, f.normal))
             {
-                texture_t* twin = unlit;
-                if (!bb.table)
-                {
-                    twin = lightfixtures::unlitTwin(t);
-                }
-                t = twin ? twin : t;
+                texture_t* twin = view ? view->unlit(t) : unlit;
+                t               = twin ? twin : t;
             }
         }
         int index = -1;

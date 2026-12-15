@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "vr_rubble.hpp"
 #include "vr_geomoddoors_frac.hpp"
+#include "vr_textweaks.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -543,7 +544,7 @@ extern "C" byte* VR_DerivedModelFile(const char* name, unsigned int* path_id)
     {
         return chunk;
     } // (a crater's rubble: vr_rubble.cpp)
-    if (byte* bit = geomoddoors::frac::derivedFile(name, path_id))
+    if (byte* bit = geomoddoors::frac::derivedFile(name, path_id, textweaks::paletteOf))
     {
         return bit;
     } // (a broken door's piece: vr_geomoddoors_frac.cpp)

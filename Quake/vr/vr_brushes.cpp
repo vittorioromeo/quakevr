@@ -35,6 +35,7 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_alloccount.h"
 #include "vr_brushes.hpp"
+#include "vr_brush_materials.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
@@ -2442,7 +2443,7 @@ void texture_f()
     {
         return;
     }
-    if (!worldTexture(Cmd_Argv(2)) || !usableTexture(worldTexture(Cmd_Argv(2))))
+    if (!usableTexture(worldTexture(Cmd_Argv(2))))
     {
         Con_Printf("brush: the map has no texture %s a brush can have\n", Cmd_Argv(2));
         return;
@@ -2951,6 +2952,10 @@ void ent_f()
 void textures_f()
 {
     Con_Printf("brush textures: %d (current %s)\n", textureCount(), currentTexture());
+    if (!q_strcasecmp(Cmd_Argv(1), "summary"))
+    {
+        return;
+    }
     for (int i = 0; i < textureCount(); i++)
     {
         const texture_t* t = textureAt(i);
@@ -3624,10 +3629,12 @@ void noteTexture(const char* name, TextureTable& t)
         q_strlcpy(it.name, name, sizeof(it.name));
         it.texture = tex;
         // skylight: a lamp's texture while some fixture is dark: its twin, and the dark fixtures for the job
-        if (!lightfixtures::dark().empty() && lightfixtures::lightTexture(name))
+        const auto* view = materialView();
+        if (view && lightfixtures::lightTexture(name) && !view->dark().empty())
         {
-            it.unlit = lightfixtures::unlitTwin(tex);
-            t.dark   = lightfixtures::dark();
+            it.unlit = view->unlit(tex);
+            if (t.dark.empty())
+                t.dark = view->dark();
         }
         t.items.pushBack(it);
     }
@@ -4541,7 +4548,8 @@ void restoreAfterLoad()
 
 bool usableTexture(const texture_t* t)
 {
-    if (!t || !t->name[0] || !t->gltexture)
+    // Dedicated hosts have the same BSP material metadata, without a GPU upload.
+    if (!t || !t->name[0] || !t->width || !t->height)
     {
         return false;
     }
