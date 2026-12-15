@@ -1,6 +1,10 @@
 // vr_permanent.cpp -- permanent entities (vr_permanent.hpp; docs/vr-port/TOOLGUN.md, "Permanent entities"): the
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
+#include "vr_toolgun_catalog.hpp"
+#include "vr_toolgun_server.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_permanent_labels.hpp"
 #include "vr_permanent.hpp"
 #include <stdio.h>
 
@@ -12,11 +16,7 @@
 #include "pr_comp.h"
 #include "server.h"
 #include "console.h"
-#include "draw.h"
-#include "vid.h"
 #include "render.h"
-#include "client.h"
-#include "glquake.h"
 #include "host.h"
 #include "vr_api_host.h"
 #include "vr_api_progs.h"
@@ -31,14 +31,11 @@
 #include "vr_box3d.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_files.hpp"
-#include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_ladders.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_text3d.hpp"
-#include "vr_toolgun.hpp"
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -120,7 +117,6 @@ struct Staged
 };
 Staged     staged;     // seat-shared: the server's load (one server)
 za::String savedLines; // seat-shared: saveLines' text (valid until its next call)
-int labelsQueued = 0; // seat-shared: a debug readout (the headset's labels queued last frame: vr_toolgun_permanent_list)
 
 // A permanent entity the physgun let go of (moved): its entry rewritten where it comes to rest (a frozen one at once; a
 // dropped prop where it lands).
@@ -498,30 +494,6 @@ void keepFields(Entry& en, const edict_t* e, const char* classname)
     return top - glm::vec3{0.f, 0.f, progs::fieldFloatOr(e, f.rope_length, 0.f) * 0.5f};
 }
 
-// Each permanent entity's label point and entry, the toolgun in a hand (the listen server's edicts).
-template <typename F>
-void forEachLabel(F&& f)
-{
-    if (!sv.active || !permanentState.valid || permanentState.live.empty() || toolgun::heldHand() < 0)
-    {
-        return;
-    }
-    const progs::ServerVm vm;
-    for (const Live& l : permanentState.live)
-    {
-        if (l.num <= 0 || l.num >= qcvm->num_edicts)
-        {
-            continue;
-        }
-        edict_t* e = EDICT_NUM(l.num);
-        if (!e->free)
-        {
-            f(labelPoint(e), l.id);
-        }
-    }
-}
-
-constexpr glm::vec3 labelTint{1.f, 0.82f, 0.3f};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The test: vr_toolgun_permanent_test (docs/vr-port/TOOLGUN.md, "Permanent entities"): a rope, a prop and an item made
@@ -531,6 +503,7 @@ constexpr glm::vec3 labelTint{1.f, 0.82f, 0.3f};
 
 struct PermanentTest
 {
+    int            seat{};
     bool           running{false};
     testkit::Tally tally;
     int            waits{0};
@@ -567,7 +540,7 @@ void testCheck(bool ok, const char* what)
 // One made `ahead` units in front of the player, `side` across, as the spawn tool makes it with Permanent on; an item
 // that fell out of the level there (its box in a wall: e1m1's start is a narrow hall) tried 32 units further on.
 // `check` the test's tally.
-void testMake(const char* classname, const char* label, float ahead, float side, void (*check)(bool, const char*) = testCheck)
+void testMake(int seat, const char* classname, const char* label, float ahead, float side, void (*check)(bool, const char*) = testCheck)
 {
     const int i = entryNamed(classname, label);
     edict_t*  e = nullptr;
@@ -577,7 +550,7 @@ void testMake(const char* classname, const char* label, float ahead, float side,
         float     yaw = 0.f;
         {
             const progs::ServerVm vm;
-            const edict_t*        player = progs::playerEdict();
+            const edict_t*        player = progs::loopbackPlayer(seat);
             yaw                          = player->v.angles[1];
             const float r                = glm::radians(yaw);
             feet = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.mins[2]} +
@@ -661,9 +634,11 @@ void testCount(const char* stage, int expected)
     }
 }
 
-[[nodiscard]] bool testReady()
+[[nodiscard]] bool testReady(int seat)
 {
-    return sv.active && svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned && cls.signon == SIGNONS;
+    const int slot = seat::serverSlot(seat);
+    return slot >= 0 && svs.clients[slot].active && svs.clients[slot].spawned && svs.clients[slot].edict &&
+           seatobs::signedOn(seat);
 }
 
 // (bugsweep) The tests' folder set and the map loaded from it: the file's path is the map load's (locate), so a map
@@ -686,6 +661,7 @@ void permanentTest_f()
             return;
         }
         test         = PermanentTest{};
+        test.seat    = seatobs::commandSeat();
         test.running = true;
         if (!testFolderLoaded())
         {
@@ -731,7 +707,7 @@ void permanentTest_f()
         return;
     }
     // Every step waits for the map's player to be in (a counted wait: one frame each, up to testWaitLimit).
-    if (ZA_STRCMP(step, "done") != 0 && !testReady())
+    if (ZA_STRCMP(step, "done") != 0 && !testReady(test.seat))
     {
         if (++test.waits > testWaitLimit)
         {
@@ -745,12 +721,12 @@ void permanentTest_f()
     test.waits = 0;
     if (!ZA_STRCMP(step, "make"))
     {
-        testMake("vr_rope", nullptr, 112.f, 0.f);
-        testMake("vr_crate", "Wooden Crate", 96.f, 64.f);
-        testMake("item_armor1", nullptr, 96.f, 0.f);
-        testMake("vr_ladder", nullptr, 128.f, -64.f); // (ladders: standing, wood)
+        testMake(test.seat, "vr_rope", nullptr, 112.f, 0.f);
+        testMake(test.seat, "vr_crate", "Wooden Crate", 96.f, 64.f);
+        testMake(test.seat, "item_armor1", nullptr, 96.f, 0.f);
+        testMake(test.seat, "vr_ladder", nullptr, 128.f, -64.f); // (ladders: standing, wood)
         // (enfpack2) The Items tab's enforcer pack, with its own model.
-        testMake("item_vr_enfpack", nullptr, 160.f, 32.f); // (clear of the coop starts)
+        testMake(test.seat, "item_vr_enfpack", nullptr, 160.f, 32.f); // (clear of the coop starts)
         const progs::ServerVm vm;
         int                   packs = 0;
         for (int n = 1; n < qcvm->num_edicts; n++)
@@ -792,7 +768,7 @@ void permanentTest_f()
                 yaw                     = e->v.angles[1] + 30.f;
                 // (Away from the player, else across, else towards him: the first way with 80 units clear at 16 up, so
                 // the coop server's second player does not shove it off its place.)
-                const edict_t* player = progs::playerEdict();
+                const edict_t* player = progs::loopbackPlayer(test.seat);
                 glm::vec3      away{from.x - player->v.origin[0], from.y - player->v.origin[1], 0.f};
                 away = glm::length(away) > 1.f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
                 const glm::vec3 ways[4] = {away, glm::vec3{-away.y, away.x, 0.f}, glm::vec3{away.y, -away.x, 0.f}, -away};
@@ -850,7 +826,7 @@ void permanentTest_f()
     }
     if (!ZA_STRCMP(step, "add"))
     {
-        testMake("item_armor2", nullptr, 64.f, 0.f);
+        testMake(test.seat, "item_armor2", nullptr, 64.f, 0.f);
         return;
     }
     if (!ZA_STRCMP(step, "remove"))
@@ -901,6 +877,7 @@ struct LoadSeen
 
 struct LoadTest
 {
+    int                  seat{};
     bool                 running{false};
     testkit::Tally       tally;
     char                 stage[16]{};    // the load watched ("" none)
@@ -984,7 +961,9 @@ void loadDrawCheck()
     {
         return;
     }
-    if (cls.signon != SIGNONS || !sv.active)
+    if (seatobs::commandSeat() != loadTest.seat)
+        return;
+    if (!seatobs::signedOn(loadTest.seat) || !sv.active)
     {
         loadTest.lastFrame = host_framecount;
         loadTest.early++; // (the world drawn before its entities came in)
@@ -1022,20 +1001,9 @@ void loadDrawCheck()
             drawn = ladders::drawnNear(at, 1.f) > 0 &&
                     ladders::brushCount(s.num) == ladders::brushesWanted(ladders::paramsOf(const_cast<edict_t*>(e)));
         }
-        else if (climbrope::isRopeClass(classname))
-        {
-            glm::vec3 top{0.f};
-            drawn = climbrope::clientPoints(s.num, top) >= 2 && glm::length(top - at) < 16.f;
-        }
-        else if (s.num < cl_max_edicts)
-        {
-            const entity_t* ce = &cl_entities[s.num];
-            for (int i = 0; i < cl_numvisedicts && !drawn; i++)
-            {
-                drawn = cl_visedicts[i] == ce && ce->model &&
-                        glm::length(glm::vec3{ce->origin[0], ce->origin[1], ce->origin[2]} - at) < 4.f;
-            }
-        }
+
+        else
+            drawn = drawnAt(s.num, at, climbrope::isRopeClass(classname));
         if (drawn)
         {
             s.frame = loadTest.frames;
@@ -1059,6 +1027,7 @@ void loadTest_f()
             return;
         }
         loadTest         = LoadTest{};
+        loadTest.seat    = seatobs::commandSeat();
         loadTest.running = true;
         if (!testFolderLoaded())
         {
@@ -1083,7 +1052,7 @@ void loadTest_f()
     }
     if (!ZA_STRCMP(step, "make"))
     {
-        if (!testReady())
+        if (!testReady(loadTest.seat))
         {
             if (++loadTest.waits > testWaitLimit)
             {
@@ -1094,10 +1063,10 @@ void loadTest_f()
             return;
         }
         loadTest.waits = 0;
-        testMake("vr_rope", nullptr, 112.f, 0.f, loadCheck);
-        testMake("vr_crate", "Wooden Crate", 96.f, 64.f, loadCheck);
-        testMake("item_armor1", nullptr, 96.f, 0.f, loadCheck);
-        testMake("vr_ladder", nullptr, 128.f, -64.f, loadCheck);
+        testMake(loadTest.seat, "vr_rope", nullptr, 112.f, 0.f, loadCheck);
+        testMake(loadTest.seat, "vr_crate", "Wooden Crate", 96.f, 64.f, loadCheck);
+        testMake(loadTest.seat, "item_armor1", nullptr, 96.f, 0.f, loadCheck);
+        testMake(loadTest.seat, "vr_ladder", nullptr, 128.f, -64.f, loadCheck);
         return;
     }
     if (!ZA_STRCMP(step, "watch"))
@@ -1133,7 +1102,7 @@ void list_f()
                permanentState.next,
                static_cast<int>(permanentState.live.size()),
                permanentState.known,
-               labelsQueued,
+               labelCount(),
                vr_toolgun_permanent_load.value ? "" : " (not loaded: vr_toolgun_permanent_load 0)");
     for (const Entry& en : permanentState.entries)
     {
@@ -1232,6 +1201,27 @@ void settleFrame()
 
 } // namespace
 
+// Each permanent entity's label point and entry, the toolgun in a hand (the listen server's edicts).
+void visitLabels(za::FunctionRef<void(const glm::vec3&, int)> f)
+{
+    if (!sv.active || !permanentState.valid || permanentState.live.empty())
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    for (const Live& l : permanentState.live)
+    {
+        if (l.num <= 0 || l.num >= qcvm->num_edicts)
+        {
+            continue;
+        }
+        edict_t* e = EDICT_NUM(l.num);
+        if (!e->free)
+        {
+            f(labelPoint(e), l.id);
+        }
+    }
+}
 void drawCheck()
 {
     loadDrawCheck();
@@ -1454,73 +1444,6 @@ void restoreAfterLoad()
     }
 }
 
-void labels(const hands::State& s)
-{
-    if (!s.valid || !VR_IsActive() || flatplay::active())
-    {
-        return;
-    }
-    labelsQueued = 0;
-    forEachLabel([&s](const glm::vec3& p, int id)
-    {
-        labelsQueued++;
-        const glm::vec3 to   = p - s.head;
-        const float     dist = za::max(glm::length(to), 1.f);
-        const glm::vec3 facing{glm::degrees(-za::asin(za::clamp(to.z / dist, -1.f, 1.f))),
-                               glm::degrees(za::atan2(to.y, to.x)),
-                               0.f};
-        const float     scale = za::clamp(dist * 0.0035f, 0.08f, 4.f); // (about the same size in view near or far)
-        text3d::queueOverlay(va("permanent %d", id), p, facing, scale, {}, 0.45f, &labelTint);
-    });
-}
-
-void drawFlat()
-{
-    if (VR_IsActive() && !flatplay::active())
-    {
-        return;
-    }
-    glm::vec3       fwd, right, up;
-    const glm::vec3 org{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    hands::angleVectors(glm::vec3{r_refdef.viewangles[0], r_refdef.viewangles[1], r_refdef.viewangles[2]}, fwd, right, up);
-    const float tanX = za::tan(glm::radians(za::clamp(r_refdef.fov_x, 1.f, 179.f) * 0.5f));
-    const float tanY = za::tan(glm::radians(za::clamp(r_refdef.fov_y, 1.f, 179.f) * 0.5f));
-    // The view's rectangle in the canvas (the gui's pixels; r_refdef.vrect is in GL pixels), as the coop markers'.
-    const float kx = static_cast<float>(vid.guiwidth) / static_cast<float>(za::max(1, glwidth));
-    const float ky = static_cast<float>(vid.guiheight) / static_cast<float>(za::max(1, glheight));
-    const float x0 = r_refdef.vrect.x * kx, y0 = r_refdef.vrect.y * ky;
-    const float hw = r_refdef.vrect.width * kx * 0.5f, hh = r_refdef.vrect.height * ky * 0.5f;
-    const float cs     = 8.f * za::max(1.f, za::floor(hh * 4.f / 540.f) * 0.5f);
-    bool        canvas = false;
-    forEachLabel([&](const glm::vec3& p, int id)
-    {
-        const glm::vec3 d     = p - org;
-        const float     depth = glm::dot(d, fwd);
-        if (depth < 4.f)
-        {
-            return;
-        }
-        const glm::vec2 n{glm::dot(d, right) / (depth * tanX), glm::dot(d, up) / (depth * tanY)};
-        if (n.x < -1.f || n.x > 1.f || n.y < -1.f || n.y > 1.f)
-        {
-            return;
-        }
-        if (!canvas)
-        {
-            GL_SetCanvas(CANVAS_DEFAULT);
-            canvas = true;
-        }
-        const char* text = va("permanent %d", id);
-        const float w    = static_cast<float>(ZA_STRLEN(text)) * cs;
-        const float x = x0 + hw + n.x * hw - w * 0.5f, y = y0 + hh - n.y * hh - cs;
-        const float black[3]{0.f, 0.f, 0.f};
-        Draw_FillEx(x - 2.f, y - 2.f, w + 4.f, cs + 4.f, black, 0.4f);
-        GL_PushCanvasColor(labelTint.r, labelTint.g, labelTint.b, 1.f);
-        Draw_StringEx(x, y, cs, text);
-        GL_PopCanvasColor();
-    });
-}
-
 void registerCommands()
 {
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
@@ -1543,12 +1466,6 @@ void companionPath(const char* map, char* out, int size)
 extern "C" void VR_Permanent_SpawnMap(void)
 {
     qvr::permanent::spawnMap();
-}
-
-// gl_screen.c, the seat's 2D pass with the coop markers (flat screen): the labels.
-extern "C" void VR_PermanentLabelsDraw(void)
-{
-    qvr::permanent::drawFlat();
 }
 
 // SaveData_Fill: the save's "// qvrperm" lines ("" none; valid until the next).

@@ -120,9 +120,6 @@ void tempEntities();
 // The pack an entry comes from: its group on the panel ("" id's and Quake VR's own, "AD", "SoA", "DoE", "MG3", ...).
 [[nodiscard]] const char* spawnablePack(int i);
 [[nodiscard]] int         spawnableDebugChoice(int i); // AD support
-// Entity `num` (a ladder's rail or rung: the ladder) moved to `to` turned to `yaw` and let go of frozen, as the physgun
-// moves one and lets go (its dragEnd: a permanent one's entry follows it); false if there is no such entity. Tests.
-bool physgunMove(int num, const glm::vec3& to, float yaw);
 // Whether the spawn tool's choice is a beast's (the rottweiler, ogre, scrag, fiend: vr_beastarmour.cpp), which wears
 // the Monsters page's armour (vr_toolgun_beast_armor, _pieces) as it spawns.
 [[nodiscard]] bool beastChosen();

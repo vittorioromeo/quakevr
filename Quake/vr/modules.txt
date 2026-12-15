@@ -463,3 +463,7 @@ server authoritative vr/vr_dirparryviz_server
 shared replicated vr/vr_ledges
 server authoritative vr/vr_ledge_debug_server
 client local vr/vr_ledge_debug
+server authoritative vr/vr_ladders
+client local vr/vr_ladders_client
+server authoritative vr/vr_permanent
+client local vr/vr_permanent_client

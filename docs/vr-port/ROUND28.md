@@ -12110,3 +12110,9 @@ Windows dev, both release checks, Android native, boundary probes, 85 seat check
 Server debug calls pass geometry and verdicts by value. Each local seat compares its own drawn matrices and owns its readings. Ledge detection uses the published map. The overlay collects mover transforms and prop edges separately and reuses its query buffers.
 
 The parry overlay measured 1130 frames. Multiplayer melee passed. Both agrunt 78 comparison logs matched the pre-split logs exactly, including failures tracked in BACKLOG. Flat ladder 7/7 and carved ledge 5/5 passed. The vrclimb hash remained 8654ec17 across a rebuild. Seat matrix, Windows dev and release checks, boundary probes and Android native passed.
+
+### Separate ladder previews and permanent labels from hosted entities (2026-12-15)
+
+Ladder brush creation shares geometry with the client renderer. Placement previews belong to their seat and the tube batch is reused within that seat's frame. Permanent placement and load tests use the opening seat and its mapped player. Label projection and visibility checks use client data only.
+
+Windows dev and release checks, Android native, boundary probes, 85 seat checks plus three layouts passed. Wood and metal ladders passed all four cases (20 checks), visibility 5/5, permanent entities 73/73 and first-frame visibility after reload 19/19.

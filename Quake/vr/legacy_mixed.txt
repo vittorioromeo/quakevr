@@ -34,7 +34,6 @@ vr/vr_humlook
 vr/vr_humstudio
 vr/vr_input
 vr/vr_inputlag
-vr/vr_ladders
 vr/vr_lagcomp
 vr/vr_legsweep
 vr/vr_lootbeams
@@ -46,7 +45,6 @@ vr/vr_motion_review
 vr/vr_mpavatar
 vr/vr_mptest
 vr/vr_navfollow
-vr/vr_permanent
 vr/vr_physics
 vr/vr_playerhit
 vr/vr_portals

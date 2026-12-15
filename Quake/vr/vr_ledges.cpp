@@ -838,7 +838,8 @@ void printStats(const char* when)
 
 void ledges_f()
 {
-    if (const auto* w = worldModel(); !w)
+    const auto* w = worldModel();
+    if (!w)
     {
         Con_Printf("vr_ledges: no map\n");
         return;
@@ -847,8 +848,8 @@ void ledges_f()
     {
         resetCache();
     }
-    (void)of(worldModel());
-    for (int i = 1; i < worldModel()->numsubmodels; i++)
+    (void)of(w);
+    for (int i = 1; i < w->numsubmodels; i++)
     {
         (void)of(Mod_ForName(va("*%d", i), false));
     }
