@@ -114,12 +114,10 @@ void tempEntities();
 // ("Monsters", "Props", ...), its model and skin (the thumbnail's); the entry chosen (-1: nothing, or one picked from
 // the world).
 [[nodiscard]] const char* spawnableLabel(int i);
-[[nodiscard]] const char* spawnableModel(int i);
 [[nodiscard]] int         spawnableSkin(int i);
 [[nodiscard]] bool        spawnableAD(int i); // AD support
 // The pack an entry comes from: its group on the panel ("" id's and Quake VR's own, "AD", "SoA", "DoE", "MG3", ...).
-[[nodiscard]] const char* spawnablePack(int i);
-[[nodiscard]] int         spawnableDebugChoice(int i); // AD support
+[[nodiscard]] int spawnableDebugChoice(int i); // AD support
 // Whether the spawn tool's choice is a beast's (the rottweiler, ogre, scrag, fiend: vr_beastarmour.cpp), which wears
 // the Monsters page's armour (vr_toolgun_beast_armor, _pieces) as it spawns.
 [[nodiscard]] bool beastChosen();

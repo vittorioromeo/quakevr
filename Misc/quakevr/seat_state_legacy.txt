@@ -3817,10 +3817,10 @@ Quake/vr/vr_ragtest.cpp|@SV_Move 1
 Quake/vr/vr_ragtest.cpp|@sv 21
 Quake/vr/vr_ragtest.cpp|tests 1
 Quake/vr/vr_ragtool.cpp|@SV_Move 2
-Quake/vr/vr_ragtool.cpp|@cl 3
-Quake/vr/vr_ragtool.cpp|@r_refdef 1
-Quake/vr/vr_ragtool.cpp|@sv 14
+Quake/vr/vr_ragtool.cpp|@sv 12
 Quake/vr/vr_ragtool.cpp|tool 1
+Quake/vr/vr_ragtool_client.cpp|@cl 3
+Quake/vr/vr_ragtool_client.cpp|@r_refdef 1
 Quake/vr/vr_rangerhead.cpp|placed 1
 Quake/vr/vr_rangerhead.cpp|ranger 1
 Quake/vr/vr_relight.cpp|@cl 5
@@ -6082,7 +6082,7 @@ reviewed:Quake/vr/vr_qccpp.cpp|qccpp 1
 reviewed:Quake/vr/vr_qccpp.cpp|qcpp_builtins 1
 reviewed:Quake/vr/vr_ragdoll.cpp|proportionedRigs 1
 reviewed:Quake/vr/vr_raggoals.cpp|aimStats 1
-reviewed:Quake/vr/vr_ragtool.cpp|flatLines 1
+reviewed:Quake/vr/vr_ragtool_client.cpp|flatLines 1
 reviewed:Quake/vr/vr_reflex.cpp|rx 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|mt 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|pt 1

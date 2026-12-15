@@ -1,3 +1,6 @@
+#include "vr_lines.hpp"
+#include "vr_ragtool_session.hpp"
+#include "vr_seat_observations.hpp"
 // vr_ragtool.cpp -- the ragdoll tool: see vr_ragtool.hpp and docs/vr-port/RAGTOOL.md.
 //
 // Adding a behaviour: a row in `behaviours` (its steps: the game's own calls, at times from the run's start). Adding a
@@ -5,11 +8,9 @@
 // the console lists and the presets follow.
 
 #include "vr_ragtool.hpp"
-#include "vr_avatar.hpp"
 #include "vr_deathstudio.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
-#include "keys_seat.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
@@ -25,30 +26,21 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
-#include "keys.h"
-#include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 
 #include "vr_box3d.hpp"
-#include "vr_dirparryviz.hpp"
-#include "vr_disarmviz.hpp"
-#include "vr_flatkick.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_tunables_api.hpp"
-#include "vr_lines.hpp"
-#include "vr_main.hpp"
-#include "vr_meleeshow.hpp"
-#include "vr_menu.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_catalog.hpp"
+#include "vr_toolgun_server.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -57,7 +49,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api_client.h"
 
 #include <stdio.h>
 
@@ -458,7 +449,7 @@ struct Tool
     bool      paused{false};
     int       steps{0}; // frames to run while paused
     bool      holding{false};
-    int       player{0}; // (systool) the acting player's entity: the seat's who ran vr_ragtool (0: the seat's now)
+    int       seat{}; // local seat which opened the shared workbench
     glm::vec3 hand{0.f}, handGoal{0.f};
     bool      timescaleSet{false};
     bool      flagsSet{false};
@@ -472,40 +463,19 @@ struct Tool
 };
 Tool tool;
 
-// The frames VR_RagtoolOverlay drew the debug lines over the flat view, and of them those with an armed humanoid's swing
-// (Show Melee Arcs: meleeshow::foeDrawnFrames went on since the last): vr_flat_debug_lines_probe, flatdebuglines_test.sh.
-struct FlatLines
-{
-    int frames{0};
-    int swingFrames{0};
-    int foeSeen{0};
-};
-FlatLines flatLines; // seat-shared: a test's probe (vr_flat_debug_lines_probe)
-
-void flatLinesProbe_f()
-{
-    Con_Printf("flatdebuglines: frames %d swing %d\n", flatLines.frames, flatLines.swingFrames);
-}
-
 [[nodiscard]] bool inGame()
 {
-    return sv.active && svs.maxclients >= 1 && cls.state == ca_connected && cls.signon == SIGNONS;
+    return seatobs::signedOn(tool.seat) && progs::loopbackPlayer(tool.seat);
 }
 
 static_assert(physics::springHolder >= MAX_SCOREBOARD, "the ragdoll tool's spring holder is no client slot's");
 
 // (systool, sysaudit Toolgun 13) The acting player: the seat's who started the tool (before: always player 1).
 [[nodiscard]] edict_t* player()
-{
-    edict_t* const p = tool.player > 0 ? progs::edictAt(tool.player) : nullptr;
-    if (p)
-    {
-        return p;
-    }
-    edict_t* const own = progs::seatPlayer();
-    return own ? own : EDICT_NUM(1);
-}
 
+{
+    return progs::loopbackPlayer(tool.seat);
+}
 [[nodiscard]] edict_t* subjectEnt()
 {
     if (tool.subject <= 0 || tool.subject >= sv.qcvm.num_edicts)
@@ -547,7 +517,7 @@ void listModels()
 
 [[nodiscard]] const char* modelName(int row)
 {
-    return row >= 0 && row < tool.modelCount ? toolgun::spawnableLabel(tool.models[static_cast<za::SizeT>(row)]) : "?";
+    return row >= 0 && row < tool.modelCount ? toolgun::spawnableName(tool.models[static_cast<za::SizeT>(row)]) : "?";
 }
 
 [[nodiscard]] int behaviourRow()
@@ -969,14 +939,8 @@ void start_f()
 {
     tool.on          = true;
     tool.flagStarted = true;
-    tool.player      = 0;
-    for (int i = 0; sv.active && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].edict && svs.clients[i].edict == progs::seatPlayer())
-        {
-            tool.player = i + 1; // (client i's entity)
-        }
-    }
+
+    tool.seat = seatobs::commandSeat();
     listModels();
     const bool here = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "here");
     if (here && inGame())
@@ -1027,7 +991,7 @@ void models_f()
         const int e = tool.models[static_cast<za::SizeT>(i)];
         Con_Printf("  %d: %s (%s, %s%s)\n",
                    i,
-                   toolgun::spawnableLabel(e),
+                   toolgun::spawnableName(e),
                    toolgun::spawnableClass(e),
                    toolgun::spawnableModel(e),
                    *toolgun::spawnablePack(e) ? va(", %s", toolgun::spawnablePack(e)) : "");
@@ -1164,30 +1128,6 @@ void ragtoolStatus_f()
     }
 }
 
-// The camera: the player's view angles (the mouse) turned about the subject, vr_ragtool_cam_dist off.
-void cameraView(float* origin, float* angles)
-{
-    glm::vec3 focus{0.f};
-    bool      got = false;
-    {
-        const progs::ServerVm vm;
-        got = physics::focus(tool.subject, focus);
-    }
-    if (!got)
-    {
-        focus = tool.stage + glm::vec3{0.f, 0.f, 24.f};
-    }
-    const glm::vec3 a{cl.viewangles[0], cl.viewangles[1], 0.f};
-    vec3_t          fwd, right, up, av{a.x, a.y, a.z};
-    AngleVectors(av, fwd, right, up);
-    const float dist  = za::clamp(vr_ragtool_cam_dist.value, 16.f, 2000.f);
-    const float shift = za::clamp(vr_ragtool_cam_shift.value, -1.f, 1.f) * dist;
-    for (int i = 0; i < 3; i++)
-    {
-        origin[i] = focus[i] - fwd[i] * dist - right[i] * shift;
-        angles[i] = a[i];
-    }
-}
 } // namespace
 
 namespace qvr::ragtool
@@ -1206,7 +1146,7 @@ void init()
 {
     tool.flag = COM_CheckParm("-ragtool") != 0;
     Cmd_AddCommand("vr_ragtool", start_f);
-    Cmd_AddCommand("vr_flat_debug_lines_probe", flatLinesProbe_f); // the debug lines' frames over the flat view (tests)
+    registerOverlay();
     Cmd_AddCommand("vr_ragtool_exit", exit_f);
     Cmd_AddCommand("vr_ragtool_models", models_f);
     Cmd_AddCommand("vr_ragtool_behaviours", behaviours_f);
@@ -1277,7 +1217,7 @@ void serverFrame()
     stepRun();
 }
 
-void draw()
+void showSubject(float scale)
 {
     if (!tool.on || !inGame())
     {
@@ -1289,7 +1229,7 @@ void draw()
     show.targets  = vr_ragtool_show_targets.value != 0.f;
     show.contacts = vr_ragtool_show_contacts.value != 0.f;
     show.balance  = vr_ragtool_show_balance.value != 0.f;
-    show.scale    = vrActive() ? 1.f : za::clamp(vr_ragtool_cam_dist.value / 40.f, 1.f, 12.f); // (flat: about 2 pixels)
+    show.scale    = scale;
     {
         const progs::ServerVm vm;
         physics::draw(tool.subject, show);
@@ -1302,6 +1242,53 @@ void draw()
     }
 }
 
+
+bool owns(int seat)
+{
+    return tool.on && tool.seat == seat;
+}
+bool cameraFocus(int seat, glm::vec3& focus)
+{
+    if (!owns(seat) || !inGame())
+        return false;
+    // (The speed, each frame: host_timescale while the tool runs.)
+    const float speed = za::clamp(vr_ragtool_speed.value, 0.02f, 4.f);
+    if (speed != 1.f || tool.timescaleSet)
+    {
+        if (Cvar_VariableValue("host_timescale") != (speed == 1.f ? 0.f : speed))
+        {
+            Cvar_SetValue("host_timescale", speed == 1.f ? 0.f : speed);
+        }
+        tool.timescaleSet = speed != 1.f;
+    }
+    bool got = false;
+    {
+        const progs::ServerVm vm;
+        got = physics::focus(tool.subject, focus);
+    }
+    if (!got)
+    {
+        focus = tool.stage + glm::vec3{0.f, 0.f, 24.f};
+    }
+
+    return true;
+}
+void moveGoal(const glm::vec3& delta)
+{
+    tool.handGoal += delta;
+}
+void cycleBehaviour()
+{
+    Cvar_SetValueQuick(&vr_ragtool_behaviour, static_cast<float>((behaviourRow() + 1) % behaviourTotal));
+
+    Con_Printf("ragtool: behaviour %s\n", behaviours[behaviourRow()].label);
+}
+void cycleModel()
+{
+    listModels();
+    Cvar_SetValueQuick(&vr_ragtool_model, static_cast<float>((modelRow() + 1) % za::max(tool.modelCount, 1)));
+    Cbuf_AddText("vr_ragtool_spawn\n");
+}
 int modelCount()
 {
     return tool.listed ? tool.modelCount : 0;
@@ -1354,51 +1341,6 @@ const char* statusLine()
 }
 } // namespace qvr::ragtool
 
-// ---- The engine's hooks (vr_api.h) ----
-
-// V_CalcRefdef: the tool's camera over the player's view (nonzero: it was set).
-extern "C" int VR_RagtoolView(float* origin, float* angles)
-{
-    if (!tool.on || !inGame())
-    {
-        return 0;
-    }
-    // (The speed, each frame: host_timescale while the tool runs.)
-    const float speed = za::clamp(vr_ragtool_speed.value, 0.02f, 4.f);
-    if (speed != 1.f || tool.timescaleSet)
-    {
-        if (Cvar_VariableValue("host_timescale") != (speed == 1.f ? 0.f : speed))
-        {
-            Cvar_SetValue("host_timescale", speed == 1.f ? 0.f : speed);
-        }
-        tool.timescaleSet = speed != 1.f;
-    }
-    cameraView(origin, angles);
-    qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
-    return 1;
-}
-
-// V_RenderView: the queued debug lines (the subject's overlay, and any other debug draw's) over the flat view, x-ray,
-// as a headset's eye draws them in its UI pass (vr_stereo.cpp drawUi).
-extern "C" void VR_RagtoolOverlay(void)
-{
-    // (Show Disarm Volumes', Show Directional Parry's lines too; and Show Melee Arcs', Show Aim Cones' and Show Melee
-    // Blades': queued by the view in flatscreen play as in a headset's, drawn by none, his report 2026-11-25.)
-    const bool debugLines = tool.on || qvr::deathstudio::linesOn() || disarmviz::on() || dirparryviz::on() ||
-                            vr_enemy_melee_arc_show.value != 0.f || vr_enemy_aim_show.value != 0.f ||
-                            vr_debug_melee_blades.value != 0.f ||
-                            flatkick::spotShown(); // (kickspot: Show Front Kick Spot's)
-    if (!debugLines || vrActive())
-    {
-        return;
-    }
-    lines::drawInEye(vec(r_refdef.vieworg));
-    flatLines.frames++;
-    const int foe = meleeshow::foeDrawnFrames();
-    flatLines.swingFrames += foe != flatLines.foeSeen ? 1 : 0;
-    flatLines.foeSeen = foe;
-}
-
 // Host_ServerFrame: nonzero while the tool holds the game still (paused, no step left to run).
 extern "C" int VR_RagtoolHolds(void)
 {
@@ -1417,99 +1359,6 @@ extern "C" int VR_RagtoolHolds(void)
     }
     return 1;
 }
-
-// Key_Event in the game: the tool's keys (nonzero: taken).
-extern "C" int VR_RagtoolKey(int key, int down)
-{
-    if (!tool.on || key_dest != key_game)
-    {
-        return 0;
-    }
-    const auto press = [&](void (*fn)())
-    {
-        if (down)
-        {
-            fn();
-        }
-        return 1;
-    };
-    const auto handBy = [&](float dx, float dy, float dz)
-    {
-        if (down)
-        {
-            vec3_t fwd, right, up, av{0.f, cl.viewangles[1], 0.f};
-            AngleVectors(av, fwd, right, up);
-            tool.handGoal += glm::vec3{fwd[0], fwd[1], 0.f} * dy + glm::vec3{right[0], right[1], 0.f} * dx +
-                             glm::vec3{0.f, 0.f, dz};
-        }
-        return 1;
-    };
-    constexpr float handStep = 6.f;
-    switch (key)
-    {
-        case K_TAB:
-            return press([] { menu::jumpToRagtool(); });
-        case K_SPACE:
-            return press([] { Cbuf_AddText("vr_ragtool_play\n"); });
-        case 'p':
-            return press([] { Cbuf_AddText("vr_ragtool_pause\n"); });
-        case '.':
-            return press([] { Cbuf_AddText("vr_ragtool_step\n"); });
-        case '[':
-            return press([] { Cvar_SetValueQuick(&vr_ragtool_speed, za::max(vr_ragtool_speed.value / 1.5f, 0.05f)); });
-        case ']':
-            return press([] { Cvar_SetValueQuick(&vr_ragtool_speed, za::min(vr_ragtool_speed.value * 1.5f, 2.f)); });
-        case 'r':
-            return press([] { Cbuf_AddText("vr_ragtool_spawn\n"); });
-        case 'b':
-            return press([]
-            {
-                Cvar_SetValueQuick(&vr_ragtool_behaviour, static_cast<float>((behaviourRow() + 1) % behaviourTotal));
-                Con_Printf("ragtool: behaviour %s\n", behaviours[behaviourRow()].label);
-            });
-        case 'm':
-            return press([]
-            {
-                listModels();
-                Cvar_SetValueQuick(&vr_ragtool_model, static_cast<float>((modelRow() + 1) % za::max(tool.modelCount, 1)));
-                Cbuf_AddText("vr_ragtool_spawn\n");
-            });
-        case 'h':
-            return press([]
-            {
-                Cvar_SetValueQuick(&vr_ragtool_hold,
-                                   static_cast<float>((static_cast<int>(vr_ragtool_hold.value) + 1) %
-                                                      static_cast<int>(physics::Hold::Count)));
-                Con_Printf("ragtool: hold %s\n",
-                           physics::holdName(static_cast<physics::Hold>(static_cast<int>(vr_ragtool_hold.value))));
-            });
-        case 'g':
-            return press([] { Cbuf_AddText("vr_ragtool_grab\n"); });
-        case 'l':
-            return press([] { Cvar_SetValueQuick(&vr_ragtool_loop, vr_ragtool_loop.value != 0.f ? 0.f : 1.f); });
-        case K_MWHEELUP:
-            return press([]
-            { Cvar_SetValueQuick(&vr_ragtool_cam_dist, za::max(vr_ragtool_cam_dist.value * 0.9f, 24.f)); });
-        case K_MWHEELDOWN:
-            return press([]
-            { Cvar_SetValueQuick(&vr_ragtool_cam_dist, za::min(vr_ragtool_cam_dist.value * 1.1f, 1500.f)); });
-        case K_UPARROW:
-            return handBy(0.f, handStep, 0.f);
-        case K_DOWNARROW:
-            return handBy(0.f, -handStep, 0.f);
-        case K_LEFTARROW:
-            return handBy(-handStep, 0.f, 0.f);
-        case K_RIGHTARROW:
-            return handBy(handStep, 0.f, 0.f);
-        case K_PGUP:
-            return handBy(0.f, 0.f, handStep);
-        case K_PGDN:
-            return handBy(0.f, 0.f, -handStep);
-        default:
-            return 0;
-    }
-}
-
 void qvr::ragtool::clientFrame()
 {
     if (tool.flag && !tool.flagStarted)

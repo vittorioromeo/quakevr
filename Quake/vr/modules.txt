@@ -525,3 +525,5 @@ server authoritative vr/vr_flatlegsweep_server
 shared stateless vr/vr_flatlegsweep_arc
 client local vr/vr_setup vr/vr_weight
 server authoritative vr/vr_weight_server vr/vr_setup_server
+server authoritative vr/vr_ragtool
+client local vr/vr_ragtool_client

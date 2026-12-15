@@ -22,4 +22,6 @@ int               toolOps(int tool, toolact::Op* out, int max);
 [[nodiscard]] const char* spawnableClass(int i); // AD support
 [[nodiscard]] int         spawnableCount();
 [[nodiscard]] const char* spawnableName(int i);
+[[nodiscard]] const char* spawnableModel(int i);
+[[nodiscard]] const char* spawnablePack(int i);
 } // namespace qvr::toolgun

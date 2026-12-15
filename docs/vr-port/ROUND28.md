@@ -12188,3 +12188,9 @@ The weapon measurement table matched before and after. Flat sweep 27/27, seat 86
 Pass map button rest bounds, clearance and labels to the setup view. Keep the cached edict scan on the server. Query hosted prop mass by checked entity and model and skewer loads by seat instead of the view entity. Remote play keeps its estimated mass.
 
 Setup button 5/5, holster 13/13, crate grip 10/10 and seat 86 plus matrix passed. Windows development, both release checks and Android native built.
+
+### Ragdoll workbench ownership (2026-12-15)
+
+Bind the simulation to the starting seat through the loopback connection, without falling back to player one. Move keys, orbit camera and overlay to the client and expose the model and pack catalogue independently of the current selection.
+
+Started, spawned a grunt, played, queried and exited in the flatscreen mock. Flat debug lines 4/4, seat 86 plus matrix, release builds and Android native passed.
