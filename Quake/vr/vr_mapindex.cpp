@@ -79,10 +79,6 @@ constexpr int  listLimit    = 20;              // maps_list's default
 constexpr char cacheMagic[] = "#quakevr-mapindex-3";
 const char* acceptHeader = "Accept: application/json"; // (file-scope, not a function-local static: download_t.headers wants a const char**)
 
-// The live index, counted by vr_memstats (mem::Never: only the fetch thread's handoff replaces it). Main thread.
-mem::Cache<Index> indexSet{"map index", mem::Never};
-za::U32           indexGeneration = 0; // generation(): poll() replaced indexSet this many times
-
 // The handoff: the fetch thread fills it, poll() takes it on the main thread (the console is never written from the
 // fetch thread, as host_cmd.c's Modlist_DownloadJSON does with Host_InvokeOnMainThread).
 za::AtomicMutex      handoff;
@@ -103,57 +99,6 @@ za::String lastStatus;
 za::Vector<za::String> pendingLog;
 za::String             progress;
 za::String             busyText; // the request going out now, for the library's status line (busyLine; "" : none yet)
-
-// Slipseer's entries (vr_slipseer.cpp; their own arena), and how much of indexSet is Quaddicted's: Slipseer's follow
-// it, rebased (appendSlipseer). Main thread.
-Index     slipseerPart;
-za::SizeT ownEntries = 0;
-za::SizeT ownText    = 0;
-
-template <typename F>
-void forEachText(Entry& e, F&& f)
-{
-    for (Text* t :
-         {&e.sha256,
-          &e.title,
-          &e.author,
-          &e.date,
-          &e.startmap,
-          &e.extract,
-          &e.urls,
-          &e.types,
-          &e.modes,
-          &e.sizes,
-          &e.themes,
-          &e.description,
-          &e.page,
-          &e.shot,
-          &e.needs})
-    {
-        f(*t);
-    }
-}
-
-// indexSet cut back to Quaddicted's entries, then Slipseer's appended (their texts moved past Quaddicted's arena).
-void appendSlipseer()
-{
-    Index& idx = indexSet;
-    idx.entries.resize(ownEntries);
-    idx.text.resize(ownText);
-    const za::U32 base = static_cast<za::U32>(ownText);
-    idx.text.reserveMore(slipseerPart.text.size());
-    for (const char c : slipseerPart.text)
-    {
-        idx.text.pushBack(c);
-    }
-    for (const Entry& from : slipseerPart.entries)
-    {
-        Entry e  = from;
-        e.source = Source::Slipseer;
-        forEachText(e, [&](Text& t) { t.off += base; });
-        idx.entries.pushBack(e);
-    }
-}
 
 void note(const char* fmt, ...)
 {
@@ -1111,17 +1056,17 @@ void list_f()
     Con_Printf("maps_list (%s): %d of %d packages\n",
                filters,
                static_cast<int>(out.size()),
-               static_cast<int>(indexSet.entries.size()));
+               static_cast<int>(index().entries.size()));
     Con_Printf("%-10s %-9s %-6s %8s %-42s %-22s %-10s\n", "date", "type", "size", "MB", "title", "author", "sha256");
     for (const Entry* e : out)
     {
         char date[40], type[24], size[16], title[88], author[48], sha[16];
-        q_strlcpy(date, joinParts(indexSet, e->date, ",").cStr(), sizeof(date));
-        q_strlcpy(type, joinParts(indexSet, e->types, ",").cStr(), sizeof(type));
-        q_strlcpy(size, joinParts(indexSet, e->sizes, ",").cStr(), sizeof(size));
-        q_strlcpy(title, indexSet.field(e->title), sizeof(title));
-        q_strlcpy(author, joinParts(indexSet, e->author, ",").cStr(), sizeof(author));
-        q_strlcpy(sha, indexSet.field(e->sha256), sizeof(sha));
+        q_strlcpy(date, joinParts(index(), e->date, ",").cStr(), sizeof(date));
+        q_strlcpy(type, joinParts(index(), e->types, ",").cStr(), sizeof(type));
+        q_strlcpy(size, joinParts(index(), e->sizes, ",").cStr(), sizeof(size));
+        q_strlcpy(title, index().field(e->title), sizeof(title));
+        q_strlcpy(author, joinParts(index(), e->author, ",").cStr(), sizeof(author));
+        q_strlcpy(sha, index().field(e->sha256), sizeof(sha));
         Con_Printf("%-10s %-9s %-6s %8.1f %-42s %-22s %-10s%s\n",
                    date,
                    type,
@@ -1147,24 +1092,24 @@ void info_f()
         Con_Printf("maps_info: no package matches \"%s\" (maps_list finds their sha256s)\n", Cmd_Argv(1));
         return;
     }
-    Con_Printf("maps_info %s\n", indexSet.field(e->sha256));
-    Con_Printf("  title       %s\n", indexSet.field(e->title));
-    Con_Printf("  author      %s\n", joinParts(indexSet, e->author, ", ").cStr());
-    Con_Printf("  released    %s\n", joinParts(indexSet, e->date, ", ").cStr());
-    Con_Printf("  type        %s\n", joinParts(indexSet, e->types, ", ").cStr());
-    Con_Printf("  game_mode   %s\n", joinParts(indexSet, e->modes, ", ").cStr());
-    Con_Printf("  map_size    %s\n", joinParts(indexSet, e->sizes, ", ").cStr());
-    Con_Printf("  theme       %s\n", joinParts(indexSet, e->themes, ", ").cStr());
+    Con_Printf("maps_info %s\n", index().field(e->sha256));
+    Con_Printf("  title       %s\n", index().field(e->title));
+    Con_Printf("  author      %s\n", joinParts(index(), e->author, ", ").cStr());
+    Con_Printf("  released    %s\n", joinParts(index(), e->date, ", ").cStr());
+    Con_Printf("  type        %s\n", joinParts(index(), e->types, ", ").cStr());
+    Con_Printf("  game_mode   %s\n", joinParts(index(), e->modes, ", ").cStr());
+    Con_Printf("  map_size    %s\n", joinParts(index(), e->sizes, ", ").cStr());
+    Con_Printf("  theme       %s\n", joinParts(index(), e->themes, ", ").cStr());
     Con_Printf("  bytes       %llu\n", static_cast<unsigned long long>(e->bytes));
-    Con_Printf("  startmap    %s\n", indexSet.field(e->startmap));
-    Con_Printf("  extract     %s\n", indexSet.field(e->extract));
+    Con_Printf("  startmap    %s\n", index().field(e->startmap));
+    Con_Printf("  extract     %s\n", index().field(e->extract));
     Con_Printf("  files       %d\n", e->files);
     Con_Printf("  rating      users %.2f, Quaddicted %d (0: none)\n",
                static_cast<double>(e->userRating) / 100.0,
                static_cast<int>(e->rating));
     Con_Printf("  progs.dat   %s\n", e->hasProgs ? "yes (vr_maps_allow_progs)" : "no");
-    Con_Printf("  description %s\n", indexSet.field(e->description));
-    Con_Printf("  download    %s\n", joinParts(indexSet, e->urls, "\n              ").cStr());
+    Con_Printf("  description %s\n", index().field(e->description));
+    Con_Printf("  download    %s\n", joinParts(index(), e->urls, "\n              ").cStr());
 }
 
 void countField(const Index& idx, ankerl::unordered_dense::map<za::String, int>& counts, const Text& field)
@@ -1179,7 +1124,7 @@ void countField(const Index& idx, ankerl::unordered_dense::map<za::String, int>&
 
 void stats_f()
 {
-    const Index& idx = indexSet;
+    const Index& idx = index();
     Con_Printf("map index: %d packages%s\n",
                static_cast<int>(idx.entries.size()),
                idx.entries.empty() ? " (none: nothing has been fetched in this session)" : "");
@@ -1346,38 +1291,13 @@ void poll()
     }
     if (taken)
     {
-        static_cast<Index&>(indexSet) = ZA_MOVE(*taken); // (the registered set holds the live index: vr_memstats)
-        ownEntries                    = indexSet.entries.size();
-        ownText                       = indexSet.text.size();
-        appendSlipseer();
-        indexGeneration++;
+        publish(ZA_MOVE(*taken));
     }
     lastStatus = status;
     if (status.size())
     {
         Con_SafePrintf("%s\n", status.cStr());
     }
-}
-
-const Index& index()
-{
-    return indexSet;
-}
-
-bool validSha(za::StringView sha)
-{
-    if (sha.size() != 64)
-    {
-        return false;
-    }
-    for (const char c : sha)
-    {
-        if (!isxdigit(static_cast<unsigned char>(c)))
-        {
-            return false;
-        }
-    }
-    return true;
 }
 
 bool parseCacheText(Index& idx, const za::String& text, const za::String& url)
@@ -1446,11 +1366,6 @@ za::String quaddictedShotUrl(za::StringView sha, const za::String& zipName)
            "/" + low + "/" + id + ".jpg";
 }
 
-za::U32 generation()
-{
-    return indexGeneration;
-}
-
 za::String busyLine()
 {
     if (!running.loadSeqCst())
@@ -1489,8 +1404,9 @@ void search(const Query& q, za::Vector<const Entry*>& out)
     za::Vector<za::String> words;
     splitWords(q.text, words);
 
+    const Index&             idx = index();
     za::Vector<const Entry*> all;
-    for (const Entry& e : indexSet.entries)
+    for (const Entry& e : idx.entries)
     {
         if (e.hasProgs && !q.allowProgs)
         {
@@ -1504,16 +1420,15 @@ void search(const Query& q, za::Vector<const Entry*>& out)
         {
             continue;
         }
-        if (!hasValue(indexSet, e.types, q.type.cStr()) || !hasValue(indexSet, e.modes, q.gameMode.cStr()) ||
-            !hasValue(indexSet, e.sizes, q.mapSize.cStr()))
+        if (!hasValue(idx, e.types, q.type.cStr()) || !hasValue(idx, e.modes, q.gameMode.cStr()) ||
+            !hasValue(idx, e.sizes, q.mapSize.cStr()))
         {
             continue;
         }
         bool matches = true;
         for (const za::String& word : words)
         {
-            if (!containsFolded(indexSet.field(e.title), word.cStr()) &&
-                !containsFolded(indexSet.field(e.author), word.cStr()))
+            if (!containsFolded(idx.field(e.title), word.cStr()) && !containsFolded(idx.field(e.author), word.cStr()))
             {
                 matches = false;
                 break;
@@ -1525,7 +1440,7 @@ void search(const Query& q, za::Vector<const Entry*>& out)
         }
     }
 
-    za::stableSort(all.begin(), all.end(), ByQuery{indexSet, q.sort, q.newestFirst});
+    za::stableSort(all.begin(), all.end(), ByQuery{idx, q.sort, q.newestFirst});
 
     const za::SizeT n = q.limit > 0 ? za::min(static_cast<za::SizeT>(q.limit), all.size()) : all.size();
     out.reserve(n);
@@ -1533,38 +1448,6 @@ void search(const Query& q, za::Vector<const Entry*>& out)
     {
         out.pushBack(all[i]);
     }
-}
-
-void setSlipseer(Index&& part)
-{
-    slipseerPart = ZA_MOVE(part);
-    appendSlipseer();
-    indexGeneration++;
-}
-
-int countFrom(Source s)
-{
-    int n = 0;
-    for (const Entry& e : indexSet.entries)
-    {
-        n += e.source == s ? 1 : 0;
-    }
-    return n;
-}
-
-const Entry* find(const za::String& shaPrefix)
-{
-    const Entry* found   = nullptr;
-    int          matches = 0;
-    for (const Entry& e : indexSet.entries)
-    {
-        if (!q_strncasecmp(indexSet.field(e.sha256), shaPrefix.cStr(), shaPrefix.size()))
-        {
-            found = &e;
-            matches++;
-        }
-    }
-    return matches == 1 ? found : nullptr;
 }
 
 void registerCommands()

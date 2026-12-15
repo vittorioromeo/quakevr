@@ -194,13 +194,13 @@ var tests = new List<(string Name, Action Body)>
         File.WriteAllText(Path.Combine(corrupt, "hipnotic", "pak0.pak"), "PACK garbage");
         Eq(PackStatus.Incomplete, PackInspector.Inspect("hipnotic", PackLists.Resources("hipnotic"), [corrupt]).Status, "corrupt pak");
     }),
-    ("expansions: readiness matches the engine (campaigns[].nativeReady, soloOnly() in Quake/vr/vr_gamedir.cpp)", () =>
+    ("expansions: readiness matches the engine (campaigns[].nativeReady, soloOnly() in Quake/vr/vr_campaign_registry.cpp)", () =>
     {
-        using var stream = typeof(Program).Assembly.GetManifestResourceStream("vr_gamedir.cpp");
-        True(stream is not null, "vr_gamedir.cpp embedded");
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("vr_campaign_registry.cpp");
+        True(stream is not null, "vr_campaign_registry.cpp embedded");
         var source = new StreamReader(stream!).ReadToEnd();
-        var table = System.Text.RegularExpressions.Regex.Match(source, @"Campaign campaigns\[\] = \{(.*?)\n\};", System.Text.RegularExpressions.RegexOptions.Singleline);
-        True(table.Success, "campaigns[] found in vr_gamedir.cpp");
+        var table = System.Text.RegularExpressions.Regex.Match(source, @"Campaign campaigns\[count\] = \{(.*?)\n\s*\};", System.Text.RegularExpressions.RegexOptions.Singleline);
+        True(table.Success, "campaigns[] found in vr_campaign_registry.cpp");
         var rows = System.Text.RegularExpressions.Regex.Matches(table.Groups[1].Value, @"\{""(\w+)"",\s*""([^""]*)"",\s*""\w+"",\s*(\d+),\s*(true|false),")
             .Select(m => (Folder: m.Groups[1].Value, Title: m.Groups[2].Value, Index: int.Parse(m.Groups[3].Value), Ready: m.Groups[4].Value == "true"))
             .ToList();
@@ -221,9 +221,11 @@ var tests = new List<(string Name, Action Body)>
         }
         // The experimental campaign: the engine's qvr::ad::campaignIndex row, not nativeReady, labelled "experimental".
         var adIndex = System.Text.RegularExpressions.Regex.Match(source, @"static_assert\(qvr::ad::campaignIndex == (\d+)");
-        True(adIndex.Success, "static_assert(qvr::ad::campaignIndex == N) found in vr_gamedir.cpp");
+        True(adIndex.Success, "static_assert(qvr::ad::campaignIndex == N) found in vr_campaign_registry.cpp");
         // (Since the third-party rows, a row's checks.experimental flag gives the label: AD's row sets it.)
-        True(source.Contains("c.checks.experimental ? \"experimental\""), "the engine labels a row with checks.experimental \"experimental\"");
+        using var labels = typeof(Program).Assembly.GetManifestResourceStream("vr_gamedir.cpp");
+        True(labels is not null, "vr_gamedir.cpp embedded");
+        True(new StreamReader(labels!).ReadToEnd().Contains("c.checks.experimental ? \"experimental\""), "the engine labels a row with checks.experimental \"experimental\"");
         foreach (var c in ExpansionDetector.Campaigns)
         {
             var row = rows.Single(r => r.Folder == c.Folder);

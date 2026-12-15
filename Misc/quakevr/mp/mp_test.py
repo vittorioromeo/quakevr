@@ -6666,7 +6666,7 @@ def dl_package(s, port):
         sha = hashlib.sha256(f.read()).hexdigest()
     # sha title author date types modes sizes themes bytes startmap extract progs urls description files rating userRating
     line = "\t".join([sha, DL_TITLE, "Quake VR test", "2026-11-14", "map", "coop", "small", "",
-                      str(os.path.getsize(zpath)), DL_MAP, "{base}/", "0", "http://127.0.0.1:%d/qvrmpdl.zip" % port,
+                      str(os.path.getsize(zpath)), DL_MAP, "{base}/copper/", "0", "http://127.0.0.1:%d/qvrmpdl.zip" % port,
                       "mp_download's package", "1", "0", "0"])
     users = {}
     for who in ("server", "B"):
@@ -6705,6 +6705,12 @@ def download(s):
         srv.start()
         srv.cmd("coop 1; deathmatch 0; skill 1; map %s; vr_mp_status" % DL_MAP)
         srv.wait(r"mp_server: map=%s" % DL_MAP, 120, what="the server on the package's map")
+        # The BSP itself has no mod signals. A dedicated host has no browser index.
+        since = srv.mark()
+        srv.cmd("vr_ruleset_info")
+        _, rules = srv.wait(r"Ruleset: .*", 15, since, "the host's package rules")
+        s.check("the installed package selects Copper without a live index",
+                "Ruleset: Copper" in rules and "the package's mod" in rules, rules.strip())
 
         a.cmd(s.connect_cmd(a))
         _, why = a.wait(r"mp_package: .*installed", 60, what="A told the server's package")

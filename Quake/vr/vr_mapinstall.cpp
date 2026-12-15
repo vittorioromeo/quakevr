@@ -13,6 +13,7 @@
 // on the search path only while the package is played (mountActive, from vr_gamedir.cpp).
 
 #include "vr_mapinstall.hpp"
+#include "vr_package_registry.hpp"
 #include <stdio.h>
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "sys.h"
@@ -67,65 +68,19 @@ namespace qvr::mapinstall
 namespace
 {
 
-constexpr char registryMagic[]       = "#quakevr-maps-installed-2"; // paths in the package's own folder
-constexpr char registryMagicMerged[] = "#quakevr-maps-installed-1"; // paths in the game dir (moved at load, once)
-constexpr char fieldSep              = '\t';
-constexpr int  downloadShare         = 90; // the download's part of the job's percent; the unpacking's is the rest
+constexpr int downloadShare = 90; // the download's part of the job's percent; the unpacking's is the rest
 
 // The live job (what the last one reported, and the one running now). Main thread only.
 mem::Cache<Job> current{"map install job", mem::Never};
 
-// What is installed, as maps_installed.txt holds it. Main thread only.
-struct Registry
-{
-    za::Vector<InstalledFile> files;
-    za::Vector<Installed>     packages;
-    auto                      members()
-    {
-        return mem::list(files, packages);
-    }
-};
-mem::Cache<Registry> registry{"map install registry", mem::Never};
-bool                 registryLoaded = false;
-// The mapindex::generation() the packages' titles were read from: the registry is read at start-up, before any index
-// has arrived, and its titles (the sha's start until then) are read again when one does (poll()).
-za::U32 titlesGeneration = 0;
-
-// The paths, set at start() (com_basedirs' last: the user's game dir, as vr_mapindex.cpp's cache path).
-za::String gameDirName; // com_gamedir when first asked: where the old layout (registryMagicMerged) put the files
 za::String cacheDirName;
-za::String registryPath;
-// The same as a reference (addonsRoot), built on first use once the base dirs are known: file scope, not hidden in
-// the function (docs/vr-port/CODE_STYLE.md, 'Scratch buffers and caches').
-za::String addonsRootName;
 
-// The map packages' own folders: <user base dir>/qvr_addons/<the sha256's first 16>/, each laid out as a game dir
-// (maps/, gfx/, sound/, ...). Never on the search path but the active one's (mountActive): one package's files never
-// meet another's, nor the stock game's when it is played, and Quake VR's own always come first.
-[[nodiscard]] const za::String& addonsRoot()
-{
-    if (addonsRootName.empty() && com_numbasedirs > 0)
-    {
-        addonsRootName = za::String{com_basedirs[com_numbasedirs - 1]} + "/qvr_addons";
-    }
-    return addonsRootName;
-}
-
-[[nodiscard]] za::String addonDir(const za::String& sha)
-{
-    return addonsRoot() + "/" + za::String{za::StringView{sha}.substrByPosLen(0, za::min(sha.size(), za::SizeT{16}))};
-}
-
-// The package whose folder is mounted (main thread; "" : none, the stock game's folders alone), and the one Play just
-// asked for (its `map` command keeps it whatever the stock game has of the same name).
-za::String activeSha;
+// The package Play just asked for (its `map` command keeps it whatever the stock game has of the same name).
 za::String playPending;
 // Why the last Play could not start its package (the page shows it under the package; "" : it started).
 za::String       playProblemSha;
 za::String       playProblemText;
 const za::String noPlayProblem;
-bool             baseOnly = false; // VR_SkipSearchPath: the packages' folders skipped (the stock game asked alone)
-
 // The handoff (vr_mapindex.cpp's shape): the thread fills `pending`, poll() takes it.
 za::AtomicMutex    handoff;
 za::UniquePtr<Job> pending;
@@ -215,153 +170,6 @@ Request request;
 
 // ---------------------------------------------------------------- the installed list
 
-bool writeRegistry();
-void rebuildPackages();
-void migrateMerged();
-bool safePath(const char* name, za::String& out);
-
-void loadRegistry()
-{
-    registryLoaded = true;
-    registry.files.clear();
-    registry.packages.clear();
-    za::String text;
-    if (!files::readText(registryPath.cStr(), text))
-    {
-        return;
-    }
-    int  line   = 0;
-    bool merged = false; // the old layout: every package's files in the game dir itself
-    bool known  = false;
-    files::forLines(text,
-                    [&](za::StringView l)
-    {
-        if (line++ == 0)
-        {
-            merged = l == za::StringView{registryMagicMerged};
-            known  = merged || l == za::StringView{registryMagic};
-            return;
-        }
-        if (!known || l.empty())
-        {
-            return;
-        }
-        // sha \t bytes \t path (the path last: it may hold anything but a tab)
-        const za::SizeT a = l.findFirstOf(fieldSep);
-        if (a == za::StringView::nPos)
-        {
-            return;
-        }
-        const za::SizeT b = l.findFirstOf(fieldSep, a + 1);
-        if (b == za::StringView::nPos)
-        {
-            return;
-        }
-        InstalledFile f;
-        f.sha   = za::String{l.substrByPosLen(0, a)};
-        f.bytes = static_cast<za::U64>(strtoull(za::String{l.substrByPosLen(a + 1, b - a - 1)}.cStr(), nullptr, 10));
-        f.path  = za::String{l.substrByPosLen(b + 1, l.size() - b - 1)};
-        // (a line edited by hand, or damaged, is dropped: the sha names a folder uninstall removes, the path a file)
-        za::String checked;
-        if (mapindex::validSha(f.sha) && safePath(f.path.cStr(), checked) && checked == f.path)
-        {
-            registry.files.pushBack(ZA_MOVE(f));
-        }
-    });
-    if (merged)
-    {
-        migrateMerged();
-    }
-    rebuildPackages();
-}
-
-// The old layout (every package's files written into the game dir itself, where they could meet each other's and
-// override the stock game's for every map) moved to the packages' own folders, once: each file the list names is
-// moved to the same path in its package's folder; one no longer there is dropped from the list.
-void migrateMerged()
-{
-    int                       moved = 0, missing = 0;
-    za::Vector<InstalledFile> kept;
-    for (InstalledFile& f : registry.files)
-    {
-        const za::String from = gameDirName + "/" + f.path;
-        const za::String to   = addonDir(f.sha) + "/" + f.path;
-        if (!files::isFile(from.cStr()))
-        {
-            missing++;
-            continue;
-        }
-        files::createDirectories(za::String{files::parentPath(to)}.cStr());
-        if (files::rename(from.cStr(), to.cStr()))
-        {
-            moved++;
-            kept.pushBack(ZA_MOVE(f));
-        }
-        else
-        {
-            Con_Printf("maps: could not move %s to %s\n", from.cStr(), to.cStr());
-        }
-    }
-    registry.files = ZA_MOVE(kept);
-    writeRegistry();
-    VR_FileCacheForget();
-    Con_Printf("maps: the installed maps moved to their own folders in %s (%d file(s); %d were gone already)\n",
-               addonsRoot().cStr(),
-               moved,
-               missing);
-}
-
-void rebuildPackages()
-{
-    titlesGeneration = mapindex::generation();
-    registry.packages.clear();
-    for (const InstalledFile& f : registry.files)
-    {
-        Installed* p = nullptr;
-        for (Installed& c : registry.packages)
-        {
-            if (c.sha == f.sha)
-            {
-                p = &c;
-                break;
-            }
-        }
-        if (!p)
-        {
-            registry.packages.emplaceBack();
-            p      = &registry.packages.back();
-            p->sha = f.sha;
-            if (const mapindex::Entry* e = mapindex::find(f.sha))
-            {
-                p->title = za::String{mapindex::index().field(e->title)};
-            }
-            else
-            {
-                p->title = za::String{za::StringView{f.sha}.substrByPosLen(0, 12)}; // (a package the index no longer has)
-            }
-        }
-        p->bytes += f.bytes;
-        p->files++;
-    }
-}
-
-bool writeRegistry()
-{
-    za::String out;
-    out += registryMagic;
-    out += "\n";
-    for (const InstalledFile& f : registry.files)
-    {
-        out += f.sha;
-        out += fieldSep;
-        out += za::toString(static_cast<unsigned long long>(f.bytes));
-        out += fieldSep;
-        out += f.path;
-        out += "\n";
-    }
-    return files::writeText(registryPath.cStr(), out);
-}
-
 // ---------------------------------------------------------------- the paths a zip entry may be written to
 
 // A path's last segment.
@@ -378,86 +186,6 @@ bool endsFolded(const za::String& s, const char* suffix)
     return s.size() >= n && !q_strcasecmp(s.cStr() + (s.size() - n), suffix);
 }
 
-// A path segment every file system writes as named: no separator, drive colon or character Windows refuses
-// (<>:"|?*, a control character), no trailing dot or space (Windows drops them: "maps/.. /x" made a folder ".. " that
-// Explorer cannot remove, "x. " was written as "x" and recorded as "x. "), and no device name (CON, NUL, AUX.txt, COM1:
-// a file Windows does not write, or one that cannot be removed again).
-[[nodiscard]] bool portableSegment(const za::String& part)
-{
-    for (const char c : part)
-    {
-        if (static_cast<unsigned char>(c) < ' ' || ZA_STRCHR("<>:\"|?*\\", c))
-        {
-            return false;
-        }
-    }
-    const char last = part.back();
-    if (last == '.' || last == ' ')
-    {
-        return false;
-    }
-    const za::SizeT              dot  = part.findFirstOf('.');
-    const za::String             stem = dot == za::StringView::nPos ? part : za::String{part.substrByPosLen(0, dot)};
-    static constexpr const char* devices[] = {"con", "prn", "aux", "nul", "conin$", "conout$"};
-    for (const char* d : devices)
-    {
-        if (!q_strcasecmp(stem.cStr(), d))
-        {
-            return false;
-        }
-    }
-    const bool numbered = stem.size() == 4 &&
-                          (!q_strncasecmp(stem.cStr(), "com", 3) || !q_strncasecmp(stem.cStr(), "lpt", 3)) &&
-                          stem[3] >= '0' && stem[3] <= '9';
-    return !numbered;
-}
-
-// A zip entry's name as a path inside the game dir (false: it does not belong here). `..`, an absolute path, a drive
-// letter, a Windows separator and an empty segment are all refused, so that nothing written here can leave the game dir.
-bool safePath(const char* name, za::String& out)
-{
-    out.clear();
-    if (!name || !*name || name[0] == '/' || name[0] == '\\')
-    {
-        return false;
-    }
-    const za::SizeT n = static_cast<za::SizeT>(ZA_STRLEN(name));
-    if (n > 512)
-    {
-        return false;
-    }
-    za::Vector<za::String> segments;
-    za::SizeT              i = 0;
-    while (i < n)
-    {
-        za::SizeT j = i;
-        while (j < n && name[j] != '/')
-        {
-            j++;
-        }
-        const za::String part{name + i, j - i};
-        if (part.empty() || part == "." || part == ".." || !portableSegment(part))
-        {
-            return false;
-        }
-        segments.pushBack(part);
-        i = j + 1;
-    }
-    if (segments.empty())
-    {
-        return false;
-    }
-    for (za::SizeT s = 0; s < segments.size(); s++)
-    {
-        if (s)
-        {
-            out += "/";
-        }
-        out += segments[s];
-    }
-    return true;
-}
-
 // A file that is not part of the package (a macOS archive's resource fork, its folder metadata).
 [[nodiscard]] bool skippedFile(const za::String& path)
 {
@@ -468,35 +196,6 @@ bool safePath(const char* name, za::String& out)
     }
     return lower.startsWith("__macosx/") || lower.contains("/__macosx/") || lower.endsWith(".ds_store") ||
            lower.endsWith("/thumbs.db");
-}
-
-// A folder a game dir holds its assets in: a zip's path starting with one is laid out from a game dir already.
-[[nodiscard]] bool assetFolder(const za::String& first)
-{
-    static constexpr const char* names[] =
-        {"maps",
-         "gfx",
-         "sound",
-         "progs",
-         "textures",
-         "music",
-         "env",
-         "lits",
-         "locs",
-         "particles",
-         "scripts",
-         "shaders",
-         "sprites",
-         "skins",
-         "models"};
-    for (const char* n : names)
-    {
-        if (!q_strcasecmp(first.cStr(), n))
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 [[nodiscard]] za::String firstSegment(const za::String& p)
@@ -1591,16 +1290,11 @@ int run()
 
 void ensureStarted()
 {
-    if (gameDirName.size() || com_numbasedirs <= 0)
+    if (cacheDirName.empty() && com_numbasedirs > 0)
     {
-        return; // (already set, or the game dirs are not known yet)
+        cacheDirName = files::baseCacheDir() + "/maps";
     }
-    // The cache and the installed list stay with the map index's cache, in the user's base dir (as qvr_addons/ does),
-    // which does not change when the game dir does. The game dir is only where the old layout's files are moved from.
-    gameDirName  = com_gamedir;
-    cacheDirName = files::baseCacheDir() + "/maps";
-    registryPath = files::baseCacheDir() + "/maps_installed.txt";
-    loadRegistry();
+    ensureRegistry();
 }
 
 } // namespace
@@ -1611,6 +1305,7 @@ void start()
 {
     ensureStarted();
 }
+
 
 namespace
 {
@@ -1656,10 +1351,7 @@ void finish()
 void poll()
 {
     trimCacheIfCapChanged(); // (the download cache: the first frame, and a changed cap)
-    if (registryLoaded && titlesGeneration != mapindex::generation())
-    {
-        rebuildPackages(); // (the index arrived, or changed: the installed packages' titles from it)
-    }
+    refreshTitles();
     if (!pendingReady.loadSeqCst())
     {
         // The running job, as its thread last said (the page shows `current` live), and the watchdog.
@@ -1717,7 +1409,7 @@ void takeFinished()
         for (const InstalledFile& f : j.wrote)
         {
             bool recorded = false;
-            for (const InstalledFile& r : registry.files)
+            for (const InstalledFile& r : installedFiles())
             {
                 recorded = recorded || (r.sha == f.sha && r.path == f.path);
             }
@@ -1740,28 +1432,7 @@ void takeFinished()
     }
     if (j.wrote.size())
     {
-        for (const InstalledFile& f : j.wrote)
-        {
-            bool listed = false; // (a package installed again: its files listed once)
-            for (InstalledFile& r : registry.files)
-            {
-                if (r.sha == f.sha && r.path == f.path)
-                {
-                    r.bytes = f.bytes;
-                    listed  = true;
-                    break;
-                }
-            }
-            if (!listed)
-            {
-                registry.files.pushBack(f);
-            }
-        }
-        rebuildPackages();
-        if (!writeRegistry())
-        {
-            Con_DPrintf("map install: could not write %s\n", registryPath.cStr());
-        }
+        recordFiles(j.wrote);
         // Installing writes files and reports them; it never starts a map. Playing is its own action (play(),
         // maps_play, the page's Play button), so a package can be got ready without leaving the current map.
     }
@@ -1834,7 +1505,7 @@ bool begin(const mapindex::Entry* entry, bool install, za::String* why)
     {
         return refuse(statusLine() + " - one job at a time (maps_cancel, or Cancel on the page, stops it)");
     }
-    if (!gameDirName.size())
+    if (cacheDirName.empty())
     {
         return refuse("the game dir is not known yet");
     }
@@ -1975,13 +1646,13 @@ za::String statusLine()
     {
         q_snprintf(line, sizeof(line), "Idle. Last: %s - %s", j.title.cStr(), j.message.cStr());
     }
-    else if (activeSha.size())
+    else if (active().size())
     {
-        const mapindex::Entry* e = mapindex::find(activeSha);
+        const mapindex::Entry* e = mapindex::find(active());
         q_snprintf(line,
                    sizeof(line),
                    "Idle. Playing from %s's folder",
-                   e ? mapindex::index().field(e->title) : activeSha.cStr());
+                   e ? mapindex::index().field(e->title) : active().cStr());
     }
     else if (j.phase == Phase::Failed)
     {
@@ -1992,33 +1663,6 @@ za::String statusLine()
         q_snprintf(line, sizeof(line), "Idle: nothing being downloaded");
     }
     return za::String{line};
-}
-
-bool installed(const za::String& sha)
-{
-    ensureStarted();
-    if (!registryLoaded)
-    {
-        loadRegistry();
-    }
-    for (const InstalledFile& f : registry.files)
-    {
-        if (f.sha == sha)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-const za::Vector<Installed>& installedList()
-{
-    ensureStarted();
-    if (!registryLoaded)
-    {
-        loadRegistry();
-    }
-    return registry.packages;
 }
 
 bool uninstall(const za::String& sha)
@@ -2033,27 +1677,11 @@ bool uninstall(const za::String& sha)
         Con_Printf("maps: %s is being installed again; cancel that first (maps_cancel).\n", sha.cStr());
         return false;
     }
-    if (activeSha == sha)
+    if (active() == sha)
     {
         activate(za::String{}); // (its folder off the search path before it goes)
     }
-    int                       removed = 0;
-    za::Vector<InstalledFile> keep;
-    for (const InstalledFile& f : registry.files)
-    {
-        if (f.sha == sha)
-        {
-            removed++;
-        }
-        else
-        {
-            keep.pushBack(f);
-        }
-    }
-    files::removeAll(addonDir(sha).cStr()); // (the package's own folder: nothing in it is another's)
-    registry.files = ZA_MOVE(keep);
-    rebuildPackages();
-    writeRegistry();
+    const int removed = removePackage(sha);
     VR_FileCacheForget(); // (a map removed: the listings forget it too)
     Con_SafePrintf("maps: removed %d file(s) (%s).\n", removed, addonDir(sha).cStr());
     return true;
@@ -2072,7 +1700,6 @@ namespace
     return s;
 }
 
-[[nodiscard]] bool packageHas(const za::String& sha, const char* map);
 
 // Play's failure, said in the console and kept for the page.
 bool playFailed(const za::String& sha, const za::String& text)
@@ -2093,11 +1720,8 @@ za::String packageFolder(const za::String& sha)
 void packageMaps(const za::String& sha, za::Vector<za::String>& out)
 {
     out.clear();
-    if (!registryLoaded)
-    {
-        loadRegistry();
-    }
-    for (const InstalledFile& f : registry.files)
+    start();
+    for (const InstalledFile& f : installedFiles())
     {
         // "maps/<name>.bsp" (a subfolder's too: `map sub/name` loads it), as installed (lower case).
         if (f.sha == sha && f.path.size() > 9 && !q_strncasecmp(f.path.cStr(), "maps/", 5) && endsFolded(f.path, ".bsp"))
@@ -2154,60 +1778,6 @@ za::String startMap(const za::String& sha, za::String* why, int* mapCount)
 const za::String& playProblem(const za::String& sha)
 {
     return sha == playProblemSha ? playProblemText : noPlayProblem;
-}
-
-za::String madeFor(const mapindex::Entry& e)
-{
-    // install.extract's game folder ("{base}/ad/"), else a mod's tag (a package laid out from the base dir).
-    const char* extract = mapindex::index().field(e.extract);
-    if (!q_strncasecmp(extract, "{base}", 6))
-    {
-        extract += 6;
-    }
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): it starts with "{base}" (6 chars)
-    while (*extract == '/' || *extract == '\\')
-    {
-        extract++;
-    }
-    za::String folder;
-    while (*extract && *extract != '/' && *extract != '\\')
-    {
-        folder += static_cast<char>(tolower(static_cast<unsigned char>(*extract++)));
-    }
-    if (!*extract)
-    {
-        folder = za::String{}; // ("{base}/maps": no game folder named)
-    }
-    bool adTag = false, quothTag = false;
-    mapindex::forParts(mapindex::index().field(e.themes),
-                       [&](const za::String& tag)
-    {
-        adTag    = adTag || tag == "arcane_dimensions";
-        quothTag = quothTag || tag == "quoth";
-    });
-    // The stock game's and the mission packs' (Quake VR runs those), and no folder at all, need nothing else.
-    if (folder.empty() || assetFolder(folder) || folder == "id1" || folder == "hipnotic" || folder == "rogue" ||
-        folder == "quakevr")
-    {
-        folder = adTag ? za::String{"ad"} : quothTag ? za::String{"quoth"} : za::String{};
-    }
-    if (folder == "ad")
-    {
-        return za::String{"Arcane Dimensions"};
-    }
-    if (folder == "quoth")
-    {
-        return za::String{"Quoth"};
-    }
-    if (folder == "copper")
-    {
-        return za::String{"Copper"};
-    }
-    if (folder == "dwell")
-    {
-        return za::String{"Dwell"}; // (Copper's code with Dwell's own: vr_rules.cpp plays both by Copper's rules)
-    }
-    return folder;
 }
 
 bool mapHasSkillSelect(const char* map, const za::String& sha)
@@ -2313,14 +1883,10 @@ bool play(const za::String& sha, const char* map, int skill)
 
 // ---------------------------------------------------------------- the active package
 
-const za::String& active()
-{
-    return activeSha;
-}
 
 bool activate(const za::String& sha)
 {
-    if (sha == activeSha)
+    if (sha == active())
     {
         return true;
     }
@@ -2334,7 +1900,7 @@ bool activate(const za::String& sha)
         Con_Printf("maps: %s is missing; install the package again.\n", addonDir(sha).cStr());
         return false;
     }
-    activeSha = sha;
+    setActive(sha);
     // The game folders rebuilt with it (mountActive, from vr_gamedir.cpp's hook), and every cache of models, sounds,
     // textures and file listings emptied: one package's files never outlive it into another's maps or the stock game.
     VR_ReloadVRGameKeepCampaign();
@@ -2355,68 +1921,19 @@ bool activate(const za::String& sha)
 
 void mountActive()
 {
-    if (activeSha.empty())
+    if (active().empty())
     {
         return;
     }
-    const za::String dir = addonDir(activeSha);
+    const za::String dir = addonDir(active());
     if (!files::isDirectory(dir.cStr()))
     {
         Con_Printf("maps: %s is missing: no map package mounted\n", dir.cStr());
-        activeSha = za::String{};
+        setActive({});
         return;
     }
     COM_AddAddonPath(dir.cStr());
 }
-
-bool skipSearchPath(const char* path)
-{
-    const za::String& root = addonsRoot();
-    return baseOnly && root.size() && !q_strncasecmp(path, root.cStr(), root.size());
-}
-
-namespace
-{
-
-// A package's folder has this map (its BSP under the lower-case name it was installed with).
-[[nodiscard]] bool packageHas(const za::String& sha, const char* map)
-{
-    za::String lower{map};
-    for (za::SizeT i = 0; i < lower.size(); i++)
-    {
-        lower[i] = static_cast<char>(tolower(static_cast<unsigned char>(lower[i])));
-    }
-    return files::isFile((addonDir(sha) + "/maps/" + lower + ".bsp").cStr());
-}
-
-// Which package a map is played from: none when the stock game (Quake VR, id1, the packs) has it; else the active
-// package if it has it, else the installed one that has it (the last installed first).
-[[nodiscard]] za::String packageForMap(const char* map)
-{
-    baseOnly         = true;
-    const bool stock = COM_FileExists(va("maps/%s.bsp", map), nullptr);
-    baseOnly         = false;
-    VR_FileCacheSearchChanged(); // (a miss of the stock game alone is no miss of all the folders)
-    if (stock)
-    {
-        return za::String{};
-    }
-    if (activeSha.size() && packageHas(activeSha, map))
-    {
-        return activeSha;
-    }
-    const za::Vector<Installed>& list = installedList();
-    for (za::SizeT i = list.size(); i-- > 0;)
-    {
-        if (packageHas(list[i].sha, map))
-        {
-            return list[i].sha;
-        }
-    }
-    return za::String{};
-}
-
-} // namespace
 
 // ---------------------------------------------------------------- the console
 
@@ -2471,11 +1988,11 @@ void cancel_f()
 void status_f()
 {
     Con_Printf("maps: %s\n", statusLine().cStr());
-    const mapindex::Entry* e = activeSha.size() ? mapindex::find(activeSha) : nullptr;
+    const mapindex::Entry* e = active().size() ? mapindex::find(active()) : nullptr;
     Con_Printf("maps: mounted: %s\n",
-               activeSha.empty() ? "none (the stock game)"
-               : e               ? mapindex::index().field(e->title)
-                                 : activeSha.cStr());
+               active().empty() ? "none (the stock game)"
+               : e              ? mapindex::index().field(e->title)
+                                : active().cStr());
 }
 
 void get_f()
@@ -2575,11 +2092,10 @@ void installed_f()
     {
         Con_SafePrintf("  %s  %8s  %d file(s)  %s\n", p.title.cStr(), formatBytes(p.bytes).cStr(), p.files, p.sha.cStr());
         // What Play starts (and its other maps), and the mod it was made for: as the Map Library's detail says.
-        za::String             why;
-        int                    count = 0;
-        const za::String       start = startMap(p.sha, &why, &count);
-        const mapindex::Entry* e     = mapindex::find(p.sha);
-        const za::String       mod   = e ? madeFor(*e) : za::String{};
+        za::String        why;
+        int               count = 0;
+        const za::String  start = startMap(p.sha, &why, &count);
+        const za::String& mod   = p.mod;
         Con_SafePrintf("    %s%s%s%s%s\n",
                        start.size() ? "starts " : "cannot be played: ",
                        start.size() ? start.cStr() : why.cStr(),
@@ -2640,16 +2156,10 @@ void registerCommands()
     Cmd_AddCommand("vr_sha256_test", sha256::selfTest_f);
 }
 
-za::String packageFor(const char* map)
-{
-    ensureStarted();
-    return packageForMap(map);
-}
-
 bool playPendingFor(const char* map)
 {
     // Play's `map`: the package it mounted is kept for it (the next `map` is decided by the stock game again).
-    const bool keep = playPending.size() && playPending == activeSha && packageHas(activeSha, map);
+    const bool keep = playPending.size() && playPending == active() && packageHas(active(), map);
     playPending     = za::String{};
     return keep;
 }

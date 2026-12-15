@@ -4,7 +4,7 @@
 #include "vr_api_host.h"
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
-#include "vr_mapinstall.hpp"
+#include "vr_active_package.hpp"
 #include "vr_protocol.hpp"
 using namespace qvr;
 

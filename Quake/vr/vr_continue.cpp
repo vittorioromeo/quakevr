@@ -393,39 +393,6 @@ const char* contextTitle(const SaveContext& ctx)
     return VR_CampaignTitle(ctx.campaign);
 }
 
-// A map's name as part of a file name: letters, digits, '_', '-' and '.' kept, anything else '_'.
-void safeName(const char* in, char* out, za::SizeT size)
-{
-    za::SizeT i = 0;
-    for (; in[i] && i + 1 < size; ++i)
-    {
-        const char c    = in[i];
-        const bool keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
-                          c == '-' || c == '.';
-        out[i]          = keep ? c : '_';
-    }
-    out[i] = 0;
-}
-
-// The autosave of `map` played in `campaign`, from the map package `sha` ("": none).
-void autosaveName(const char* map, int campaign, const char* sha, char* out, za::SizeT size)
-{
-    char safe[MAX_QPATH];
-    safeName(map, safe, sizeof(safe));
-    if (sha[0])
-    {
-        q_snprintf(out, size, "autosave/%.16s~%s", sha, safe);
-    }
-    else if (campaign <= 0)
-    {
-        q_snprintf(out, size, "autosave/%s", map);
-    } // (Ironwail's own name, unchanged)
-    else
-    {
-        q_snprintf(out, size, "autosave/%s~%s", VR_CampaignFolder(campaign), safe);
-    }
-}
-
 // contgame's autosaves (1.0.1 before this): autosave/<campaign folder>/<map>.sav moved to autosave/<folder>~<map>.sav,
 // with the <save>.addon beside it. Once, at start-up; the emptied folder removed.
 void migrateFolderAutosaves()
@@ -1303,18 +1270,6 @@ extern "C" void VR_AutosaveLoad(int i)
     }
     Con_Printf("Load Autosave: %s\n", autosaves[i].relname);
     Cbuf_InsertText(va("load \"%s\"\n", autosaves[i].relname)); // (next, before any command queued)
-}
-
-extern "C" void VR_AutosaveName(const char* map, char* out, za::SizeT size)
-{
-    autosaveName(map, VR_ActiveCampaign(), qvr::mapinstall::active().cStr(), out, size);
-}
-
-// None on Quake VR's own maps ("vr..."): the hub, the tutorial, and the arena (Select Campaign's Arena Mode never
-// autosaves, and an old autosave of vrarena is never offered as a Continue: inspect's check).
-extern "C" int VR_AutosaveAllowed(const char* map)
-{
-    return q_strncasecmp(map, "vr", 2) != 0;
 }
 
 extern "C" void VR_SaveContext(char* out, za::SizeT size)
