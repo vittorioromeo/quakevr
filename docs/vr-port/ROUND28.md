@@ -12324,3 +12324,8 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - The client and relay share one voice frame reader and writer. The server owns both message entry points. Server and shared source files cannot include microphone or playback APIs. The client API no longer includes the engine networking headers.
 - Voice self-test 24/24, multiplayer voice 27/27, 101 independent compilations, boundary probes, Windows development, both release checks and Android native passed. The dedicated link experiment no longer needs any of the four client voice symbols.
+
+### Wall jump diagnostics (2026-12-15)
+
+- The seat running the test supplies its leg pose and height checks to the hosted test. The server no longer looks up the current seat or calls the renderer for them. Removed five server dependencies.
+- Passed 81 wall jump, 12 entity, 102 reaction, 14 prop and 16 resting checks. Both Windows release builds, Android and independent source compile checks passed.

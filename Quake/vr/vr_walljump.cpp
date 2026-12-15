@@ -843,33 +843,14 @@ void finish()
 // (Upright; walljump3) The drawn kicking foot at the kick's height out (the leg's own solve, walljump::leg, from his
 // waist where he kicked off): on the wall's face, vr_walljump_leg_gap off it (a little more for the kick's ease), never
 // behind it.
-void footCheck()
+void footCheck(const TestView& view)
 {
-    const Kick&     k     = report.last;
-    const glm::vec3 hip   = k.at;
-    constexpr float thigh = 18.f, shin = 18.f; // (a body's legs, about)
-    glm::vec3       target{0.f};
-    int             side = -1;
-    for (int s = 0; s < 2 && side < 0; s++)
-    {
-        target            = hip - glm::vec3{0.f, 0.f, thigh + shin};
-        glm::vec3 kneeDir = -k.normal;
-        float     stretch = 1.f;
-        if (leg(s, hip, thigh, shin, target, kneeDir, stretch))
-        {
-            side = s;
-        }
-    }
-    if (!check(side >= 0, va("upright: the kicking leg drawn (%.2f of the kick)", legProgress())))
-    {
+    const FootProbe foot = view.foot(report.last.at, report.last.normal);
+    if (!check(foot.drawn, va("upright: the kicking leg drawn (%.2f of the kick)", view.progress())) ||
+        !check(foot.hit, "upright: the wall behind the foot"))
         return;
-    }
-    float off{};
-    if (!check(footGap(hip, k.normal, target, off), "upright: the wall behind the foot"))
-    {
-        return;
-    }
 
+    const float off = foot.gap;
     const float gap = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
     check(off >= -0.01f && off <= gap + 2.f,
           va("upright: the foot planted on the wall (%.2f off it; %.1f allowed, never behind)", off, gap + 2.f));
@@ -930,7 +911,7 @@ void caseOver(edict_t* p, Case c)
 }
 
 // One frame of the test; true: done.
-[[nodiscard]] bool stepTest(edict_t* p)
+[[nodiscard]] bool stepTest(edict_t* p, const TestView& view)
 {
     WalljumpTest& t = test;
     t.frames++;
@@ -1057,13 +1038,13 @@ void caseOver(edict_t* p, Case c)
             }
             // (Upright: on, to the kick's foot out at the wall: footCheck)
             if ((t.kicked && test.effects.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6 &&
-                 (c != Case::Upright || legProgress() >= 0.98f ||
+                 (c != Case::Upright || view.progress() >= 0.98f ||
                   test.elapsed > static_cast<double>(vr_walljump_leg_time.value))) ||
                 (!t.kicked && t.frames > t.pressFrame + 6 && (static_cast<int>(p->v.flags) & FL_ONGROUND)))
             {
                 if (c == Case::Upright && t.kicked)
                 {
-                    footCheck();
+                    footCheck(view);
                 }
                 caseOver(p, c);
             }
@@ -1086,17 +1067,17 @@ void caseOver(edict_t* p, Case c)
     return false;
 }
 
-QVR_DEBUG_CMD void walljumpTest_f()
+} // namespace
+
+void startWallTest(int seat)
 {
     test          = WalljumpTest{};
     test.on       = true;
-    test.seat     = commandSeat();
+    test.seat     = seat;
     test.dustsWas = -1;
     test.wallWas  = vr_walljump.value;
     Con_Printf("walljump_test: started\n");
 }
-
-} // namespace
 
 bool kicksOff(edict_t* e)
 {
@@ -1660,16 +1641,16 @@ void entFinish()
     }
 }
 
-void walljumpEntTest_f()
+void startEntityTest(int seat)
 {
     const progs::ServerVm vm;
-    if (!sv.active || !testPlayer(commandSeat()))
+    if (!sv.active || !testPlayer(seat))
     {
         Con_Printf("walljump_ent_test: FAIL no game (map vrtesthall; god; notarget; vr_walljump_ent_test)\n");
         return;
     }
     entTest              = EntTest{};
-    entTest.seat         = commandSeat();
+    entTest.seat         = seat;
     entTest.on           = true;
     entTest.ledgeWas     = vr_walljump_ledge.value;
     entTest.propLedgeWas = vr_walljump_prop_ledge.value;
@@ -2235,17 +2216,17 @@ void flightDebug(const edict_t* p, const edict_t* m)
     }
 }
 
-void reactTestStart(bool props)
+void reactTestStart(int seat, bool props)
 {
     const char*           name = props ? "walljump_prop_test" : "walljump_react_test";
     const progs::ServerVm vm;
-    if (!sv.active || !testPlayer(commandSeat()))
+    if (!sv.active || !testPlayer(seat))
     {
         Con_Printf("%s: FAIL no game (map vrtesthall; god; notarget; vr_%s)\n", name, name);
         return;
     }
     reactTest       = ReactTest{};
-    reactTest.seat  = commandSeat();
+    reactTest.seat  = seat;
     reactTest.on    = true;
     reactTest.props = props;
     // (vr_walljump_react_test [first case] [last case]: a few cases, 0-based, monster by monster, way by way)
@@ -2253,16 +2234,6 @@ void reactTestStart(bool props)
     reactTest.lastCase = !props && Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), reactTest.kase, reactCases - 1)
                                                   : (Cmd_Argc() > 1 && !props ? reactTest.kase : reactCases - 1);
     Con_Printf("%s: started\n", name);
-}
-
-void walljumpReactTest_f()
-{
-    reactTestStart(false);
-}
-
-void walljumpPropTest_f()
-{
-    reactTestStart(true);
 }
 
 // ---- vr_walljump_rest_test (impacts, his words 2026-12-04: "some of the crates were floating before settling down,
@@ -2294,7 +2265,7 @@ struct RestTest
 RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's level)
 
 // One frame; true: the test ended.
-[[nodiscard]] bool restStep()
+[[nodiscard]] bool restStep(const TestView& view)
 {
     RestTest& t = restTest;
     if (!scenario::current()[0] && !scenario::active())
@@ -2339,7 +2310,7 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
         // (What he saw: the client's drawn place, once it draws it.)
 
         float z;
-        if (drawnHeight(t.num[k], z))
+        if (view.height(t.num[k], z))
             t.drawn[k] = za::max(t.drawn[k], z);
     }
     if (t.frames < restFrames)
@@ -2383,30 +2354,20 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
     return true;
 }
 
-void walljumpRestTest_f()
+void startRestTest(int seat)
 {
     restTest      = RestTest{};
-    restTest.seat = commandSeat();
+    restTest.seat = seat;
     restTest.on   = true;
     Con_Printf("walljump_rest_test: started (waiting for a scene)\n");
 }
-
-void init()
-{
-    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);            // Debug > Tests
-    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f);     // Debug > Tests
-    Cmd_AddCommand("vr_walljump_rest_test", walljumpRestTest_f);   // Debug > Tests
-    Cmd_AddCommand("vr_walljump_react_test", walljumpReactTest_f); // Debug > Tests
-    Cmd_AddCommand("vr_walljump_prop_test", walljumpPropTest_f);   // Debug > Tests
-}
-
 
 void hostedTests(const TestView& input)
 {
     if (restTest.on && restTest.seat == input.seat && sv.active && input.signedOn)
     {
         progs::ServerVm serverVm;
-        if (restStep())
+        if (restStep(input))
         {
             restTest.tally.verdict("walljump_rest_test");
             restTest.on = false;
@@ -2452,7 +2413,7 @@ void hostedTests(const TestView& input)
     {
         return;
     }
-    if (++test.total > giveUp * 12 || stepTest(p))
+    if (++test.total > giveUp * 12 || stepTest(p, input))
     {
         if (test.total > giveUp * 12)
         {

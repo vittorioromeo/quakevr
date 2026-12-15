@@ -133,21 +133,24 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
 
 
 } // namespace
-bool footGap(const glm::vec3& hip, const glm::vec3& normal, const glm::vec3& target, float& gap)
+namespace
 {
-    const trace_t tr = worldtrace::world(hip, hip - normal * 64.f);
-    if (tr.fraction >= 1.f)
-        return false;
-    gap = glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr));
-    return true;
-}
-float legProgress()
+FootProbe probeFoot(const glm::vec3& hip, const glm::vec3& normal)
 {
-    return legShare();
-}
-int commandSeat()
-{
-    return CL_SeatIndex();
+    constexpr float thigh = 18.f, shin = 18.f;
+    for (int side = 0; side < 2; ++side)
+    {
+        glm::vec3 target  = hip - glm::vec3{0.f, 0.f, thigh + shin};
+        glm::vec3 knee    = -normal;
+        float     stretch = 1.f;
+        if (!leg(side, hip, thigh, shin, target, knee, stretch))
+            continue;
+        const trace_t tr = worldtrace::world(hip, hip - normal * 64.f);
+        if (tr.fraction >= 1.f)
+            return {true, false, 0.f};
+        return {true, true, glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr))};
+    }
+    return {};
 }
 bool drawnHeight(int entity, float& z)
 {
@@ -159,6 +162,18 @@ bool drawnHeight(int entity, float& z)
     z = drawn.origin[2];
     return true;
 }
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_walljump_test", []() { startWallTest(CL_SeatIndex()); });               // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", []() { startEntityTest(CL_SeatIndex()); });         // Debug > Tests
+    Cmd_AddCommand("vr_walljump_rest_test", []() { startRestTest(CL_SeatIndex()); });          // Debug > Tests
+    Cmd_AddCommand("vr_walljump_react_test", []() { reactTestStart(CL_SeatIndex(), false); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_prop_test", []() { reactTestStart(CL_SeatIndex(), true); });   // Debug > Tests
+}
+
+
 void parseKick()
 {
     const float     x = static_cast<float>(MSG_ReadChar()) / 127.f;
@@ -412,6 +427,6 @@ void testFrame()
     dustFrame(); // (walljumpdust: the puffs waiting for their foot; not a test's, but the frame's hook here)
 
     const auto& kick = seatKick();
-    hostedTests({CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects});
+    hostedTests({CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects, legShare, probeFoot, drawnHeight});
 }
 } // namespace qvr::walljump

@@ -74,7 +74,6 @@ server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12
 server -> client ?climbBits@ladders@qvr@@YAHH@Z
 server -> client ?climbBits@observation@climbrope@qvr@@YAHXZ
 server -> client ?commandSeat@seatobs@qvr@@YAHXZ
-server -> client ?commandSeat@walljump@qvr@@YAHXZ
 server -> client ?compareModels@clientworld@qvr@@YAHPEBQEBDH_N@Z
 server -> client ?compareWorld@brushlight@qvr@@YAXAEBUFace@12@AEBUMap@12@PEBI2AEAUWorldDiff@12@@Z
 server -> client ?connected@disarmview@qvr@@YA_NXZ
@@ -121,7 +120,6 @@ server -> client ?drawnDiffers@brushlight@qvr@@YA_NAEBV?$Vector@UMap@brushlight@
 server -> client ?drawnHandFromHead@agarms@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@AEAH@Z
 server -> client ?drawnHandTurn@hitreact@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@@Z
 server -> client ?drawnHead@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?drawnHeight@walljump@qvr@@YA_NHAEAM@Z
 server -> client ?drawnPalm@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPoints@animsmooth@qvr@@YA_NPEBUentity_s@@HHMPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPose@axestick@qvr@@YA?AW4Placement@12@HHPEBUqmodel_s@@AEAUPose@12@@Z
@@ -171,7 +169,6 @@ server -> client ?floodLightCheck@water@qvr@@YA?AUFloodLightCheck@12@XZ
 server -> client ?floodMeshStats@water@qvr@@YA?AUFloodMeshStats@12@XZ
 server -> client ?foeDrawnFrames@meleeshow@qvr@@YAHXZ
 server -> client ?foeDrawnSegments@meleeshow@qvr@@YAHXZ
-server -> client ?footGap@walljump@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@00AEAM@Z
 server -> client ?forearmFrame@avatar@qvr@@YA_NHMAEAUForearmFrame@12@@Z
 server -> client ?forget@modelcollide@qvr@@YAXPEBUqmodel_s@@@Z
 server -> client ?forgetLocal@local@toolgun@qvr@@YAXH@Z
@@ -258,8 +255,6 @@ server -> client ?lastHovered@checklist@qvr@@YA_NAEAVString@za@@0AEAHAEAN@Z
 server -> client ?lateCounts@brushlight@qvr@@YAXAEAH0@Z
 server -> client ?layout@brushlight@qvr@@YAXAEBV?$Vector@UFace@brushlight@qvr@@@za@@AEAV?$Vector@UMap@brushlight@qvr@@@4@@Z
 server -> client ?leavingTurn@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@H_NMAEBU34@AEAU34@@Z
-server -> client ?leg@walljump@qvr@@YA_NHAEBU?$vec@$02M$0A@@glm@@MMAEAU34@1AEAM@Z
-server -> client ?legProgress@walljump@qvr@@YAMXZ
 server -> client ?levelRoll@observation@climbrope@qvr@@YAXXZ
 server -> client ?lightAt@carveview@qvr@@YAHPEBUqmodel_s@@PEAM@Z
 server -> client ?lightCount@brushlight@qvr@@YAHXZ
