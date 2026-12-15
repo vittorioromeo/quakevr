@@ -330,6 +330,17 @@ void Host_ReportError (const char *error, ...)
 	longjmp (host_abortserver, 1);
 }
 
+// QVR BEGIN: a dedicated build has no local client. Listen servers still run the client in the same frame.
+static qboolean Host_HasClient (void)
+{
+#ifdef QVR_DEDICATED
+	return false;
+#else
+	return !isDedicated;
+#endif
+}
+// QVR END
+
 /*
 ================
 Host_FindMaxClients
@@ -342,10 +353,10 @@ void	Host_FindMaxClients (void)
 	svs.maxclients = 1;
 
 	i = COM_CheckParm ("-dedicated");
-	if (i)
+	if (i || !Host_HasClient ()) // QVR: the dedicated executable also accepts no switch
 	{
 		cls.state = ca_dedicated;
-		if (i != (com_argc - 1))
+		if (i && i != (com_argc - 1)) // QVR: no explicit count defaults to eight
 		{
 			svs.maxclients = Q_atoi (com_argv[i+1]);
 		}
@@ -1497,7 +1508,7 @@ void _Host_Frame (double time)
 	// QVR: a client of the harness's lockstep server its moves ahead (vr_mp_lockstep_ahead, B14b): the frame reads the
 	// inbox, the commands and the server's messages, and nothing else: no time passes, no move is made. (B14e) Also until
 	// it is in the game; it reads up to the message its next move waits for, no further (CL_ReadLockstep)
-	if (VR_LockstepWaits ())
+	if (Host_HasClient () && VR_LockstepWaits ())
 	{
 		VR_MpTestFrame ();
 		Cbuf_Execute ();
@@ -1514,7 +1525,7 @@ void _Host_Frame (double time)
 
 	// QVR BEGIN: while the queued shaders compile (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
-	shaderwait = GL_ShadersPending ();
+	shaderwait = Host_HasClient () && GL_ShadersPending ();
 	if (!shaderwait)
 	{
 	// QVR END
@@ -1530,29 +1541,34 @@ void _Host_Frame (double time)
 // run async procs
 	VR_TRACY_DETAIL (1, "frame: async drain", AsyncQueue_Drain (&async_queue)); // QVR: (profiling builds: a zone)
 
-	VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
-
-// get new key events
-	VR_ProfileBegin ("input"); // QVR: profile
-	Key_UpdateForDest ();
-	IN_UpdateInputMode ();
-	Sys_SendKeyEvents ();
-
-// allow mice or other external controllers to add commands
-	IN_Commands ();
-	// QVR BEGIN: Reflex: the input sample
-	VR_ReflexMark (6); // QVR: Reflex: the input sample
-	VR_ProfileEnd (); // QVR
-	VR_BeginFrame (); // QVR
-	if (shaderwait) // QVR: the queued shaders: the loading panel's frame alone until done, then this frame's time after all
+	// QVR BEGIN: only a local client samples devices and waits on shaders.
+	if (Host_HasClient ())
 	{
-		if (VR_ShadersLoadingFrame ())
-			return;
-		rand ();
-		accumtime += host_netinterval?CLAMP(0.0, time, 0.2):0.0;
-		Host_AdvanceTime (time);
+		VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
+
+	// get new key events
+		VR_ProfileBegin ("input"); // QVR: profile
+		Key_UpdateForDest ();
+		IN_UpdateInputMode ();
+		Sys_SendKeyEvents ();
+
+	// allow mice or other external controllers to add commands
+		IN_Commands ();
+		// QVR BEGIN: Reflex: the input sample
+		VR_ReflexMark (6); // QVR: Reflex: the input sample
+		VR_ProfileEnd (); // QVR
+		VR_BeginFrame (); // QVR
+		if (shaderwait) // QVR: the queued shaders: the loading panel's frame alone until done, then this frame's time after all
+		{
+			if (VR_ShadersLoadingFrame ())
+				return;
+			rand ();
+			accumtime += host_netinterval?CLAMP(0.0, time, 0.2):0.0;
+			Host_AdvanceTime (time);
+		}
+		if (host_framecount == 0) VR_TimeMark ("first frame: input, VR backend start"); // QVR
+		// QVR END
 	}
-	if (host_framecount == 0) VR_TimeMark ("first frame: input, VR backend start"); // QVR
 	// QVR END
 
 //check the stdin for commands (dedicated servers)
@@ -1576,17 +1592,22 @@ void _Host_Frame (double time)
 
 	NET_Poll();
 
-	CL_SeatFrame (); // QVR: splitscreen: seats joining the local game connect, seats out of it let go (vr/vr_seatplay.cpp)
-	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop (Host_NextSeat)
+	// QVR BEGIN: gather input from local seats only.
+	if (Host_HasClient ())
 	{
-		// QVR BEGIN: splitscreen: each seat its prespawn and move gathered (the seat loop)
-		CL_SeatSet (seat);
-		Host_SendPrespawn ();
-		CL_AccumulateCmd ();
-		pendingcmds[seat] = cl.pendingcmd;
-		// QVR END
+		CL_SeatFrame (); // QVR: splitscreen: seats joining the local game connect, seats out of it let go (vr/vr_seatplay.cpp)
+		for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop (Host_NextSeat)
+		{
+			// QVR BEGIN: splitscreen: each seat its prespawn and move gathered (the seat loop)
+			CL_SeatSet (seat);
+			Host_SendPrespawn ();
+			CL_AccumulateCmd ();
+			pendingcmds[seat] = cl.pendingcmd;
+			// QVR END
+		}
+		CL_SeatSet (0); // QVR: splitscreen: seat 0 current again
 	}
-	CL_SeatSet (0); // QVR: splitscreen: seat 0 current again
+	// QVR END
 
 	//Run the server+networking (client->server->client), at a different rate from everyt
 	// QVR BEGIN: a motion take playing back runs its recorded server frames
@@ -1634,17 +1655,23 @@ void _Host_Frame (double time)
 		// QVR BEGIN: slow motion: the server's frames (as many, each shorter)
 		if ((vrserver >= 0 || host_netinterval) && VR_TimeScale () != 1.0)
 			host_frametime *= VR_TimeScale (); // QVR: slow motion: the server's frames (as many, each shorter)
-		VR_ProfileBegin ("client send"); // QVR: profile
-		for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
+		// QVR BEGIN: a dedicated server receives moves from the network.
+		if (Host_HasClient ())
 		{
-			CL_SeatSet (seat);
-			if (tick > 0)
-				cl.pendingcmd = pendingcmds[seat]; // QVR: a frame's later ticks move as its first (the sticks' and mice's moves)
-			CL_SendCmd ();
+			VR_ProfileBegin ("client send"); // QVR: profile
+			for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
+			{
+				CL_SeatSet (seat);
+				if (tick > 0)
+					cl.pendingcmd = pendingcmds[seat]; // QVR: a frame's later ticks move as its first (the sticks' and mice's moves)
+				CL_SendCmd ();
+			}
+			CL_SeatSet (0);
+			VR_ProfileEnd (); // QVR
+			// QVR END
 		}
-		CL_SeatSet (0);
-		VR_ProfileEnd (); // QVR
 		// QVR END
+
 		if (sv.active)
 		{
 			PR_SwitchQCVM(&sv.qcvm);
@@ -1660,55 +1687,63 @@ void _Host_Frame (double time)
 		ranserver = true;
 	}
 
-// fetch results from server
-	// QVR BEGIN: profile
-	VR_ProfileBegin ("client read"); // QVR: profile
-	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
+	// QVR BEGIN: read, render and mix only for local views.
+	if (Host_HasClient ())
 	{
-		CL_SeatSet (seat);
-		if (cls.state == ca_connected)
-			CL_ReadFromServer ();
+	// fetch results from server
+		// QVR BEGIN: profile
+		VR_ProfileBegin ("client read"); // QVR: profile
+		for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
+		{
+			CL_SeatSet (seat);
+			if (cls.state == ca_connected)
+				CL_ReadFromServer ();
+		}
+		CL_SeatSet (0);
+		VR_ProfileEnd (); // QVR
+		// QVR END
+
+	// update video
+		if (host_speeds.value)
+			time2 = Sys_DoubleTime ();
+
+		// QVR BEGIN: the frame's sounds started: their mix on the thread pool while the screen updates...
+		S_MixKick (false); // QVR: the frame's sounds started: their mix on the thread pool while the screen updates (R_RenderScene's
+		              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
+		VR_ProfileBegin ("screen"); // QVR: profile
+		VR_ReflexMark (1); // QVR: Reflex: the simulation's end
+		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
+		// QVR END
+		SCR_UpdateScreen ();
+		VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
+		VR_ProfileEnd (); // QVR
+
+		VR_ProfileBegin ("run particles"); // QVR: profile
+		CL_RunParticles (); //johnfitz -- seperated from rendering
+		VR_ProfileEnd (); // QVR
+
+		if (host_speeds.value)
+			time3 = Sys_DoubleTime ();
+
+	// update audio
+		VR_ProfileBegin ("sound"); // QVR: profile
+		BGM_Update();	// adds music raw samples and/or advances midi driver
+		if (cls.signon == SIGNONS)
+		{
+			S_Update (r_origin, vpn, vright, vup);
+			CL_DecayLights ();
+		}
+		else
+			S_Update (vec3_origin, vec3_origin, vec3_origin, vec3_origin);
+
+		CDAudio_Update();
+		// QVR BEGIN: leave no screen or sound time on a dedicated host.
+		VR_ProfileEnd ();
+		UpdateWindowTitle();
 	}
-	CL_SeatSet (0);
-	VR_ProfileEnd (); // QVR
+	else if (host_speeds.value)
+		time2 = time3 = Sys_DoubleTime ();
 	// QVR END
-
-// update video
-	if (host_speeds.value)
-		time2 = Sys_DoubleTime ();
-
-	// QVR BEGIN: the frame's sounds started: their mix on the thread pool while the screen updates...
-	S_MixKick (false); // QVR: the frame's sounds started: their mix on the thread pool while the screen updates (R_RenderScene's
-	              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
-	VR_ProfileBegin ("screen"); // QVR: profile
-	VR_ReflexMark (1); // QVR: Reflex: the simulation's end
-	VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
-	// QVR END
-	SCR_UpdateScreen ();
-	VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
-	VR_ProfileEnd (); // QVR
-
-	VR_ProfileBegin ("run particles"); // QVR: profile
-	CL_RunParticles (); //johnfitz -- seperated from rendering
-	VR_ProfileEnd (); // QVR
-
-	if (host_speeds.value)
-		time3 = Sys_DoubleTime ();
-
-// update audio
-	VR_ProfileBegin ("sound"); // QVR: profile
-	BGM_Update();	// adds music raw samples and/or advances midi driver
-	if (cls.signon == SIGNONS)
-	{
-		S_Update (r_origin, vpn, vright, vup);
-		CL_DecayLights ();
-	}
-	else
-		S_Update (vec3_origin, vec3_origin, vec3_origin, vec3_origin);
-
-	CDAudio_Update();
-	VR_ProfileEnd (); // QVR
-	UpdateWindowTitle();
 
 	if (host_speeds.value)
 	{
@@ -1824,7 +1859,7 @@ void Host_Init (void)
 	W_LoadWadFile (); //johnfitz -- filename is now hard-coded for honesty
 	VR_TimeMark ("cvars, commands, gfx.wad"); // QVR
 	VR_StepBegin ("console, progs, models, net, server init"); // QVR
-	if (cls.state != ca_dedicated)
+	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		Key_Init ();
 		Con_Init ();
@@ -1845,7 +1880,7 @@ void Host_Init (void)
 	// QVR END
 	Con_Printf ("Exe: " __TIME__ " " __DATE__ " (%s %d-bit)\n", SDL_GetPlatform (), (int)sizeof(void*)*8);
 
-	if (cls.state != ca_dedicated)
+	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		VR_StepBegin ("colormap, view, menu init"); // QVR
 		host_colormap = (byte *)COM_LoadHunkFile ("gfx/colormap.lmp", NULL);
@@ -1912,7 +1947,7 @@ void Host_Init (void)
 		Cvar_SetValueQuick (&map_checks, 1.f);
 	}
 
-	if (cls.state != ca_dedicated)
+	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		// 2026 update compat: enable scr_usekfont (for word wrapping) in case mg3 is used with original id1 data.
 		Cvar_SetValueQuick (&scr_usekfont, mg3 ? 1.0f : 0.0f);
@@ -2003,7 +2038,7 @@ void Host_Shutdown(void)
 	NET_Shutdown ();
 	VR_TimeQuitMark ("downloads stopped, network"); // QVR
 
-	if (cls.state != ca_dedicated)
+	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		if (con_initialized)
 			History_Shutdown ();

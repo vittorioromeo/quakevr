@@ -1,0 +1,25 @@
+# Dedicated host on Windows
+
+Use the [Windows build tools](BUILD_SPEED.md) from the repository root.
+
+~~~powershell
+cmake --preset dedicated
+cmake --build --preset dedicated --parallel 4
+build/win-dedicated/qvr-dedicated.exe --version
+~~~
+
+The version check runs without game data. For a game, point the host at the installation containing id1 and quakevr.
+
+~~~powershell
+build/win-dedicated/qvr-dedicated.exe -basedir C:/Games/Quake -game quakevr -dedicated 4 +map e1m1
+~~~
+
+Omit both -dedicated and the count to use eight slots. The ordinary executable still accepts -dedicated. Both hosts use the same server ticks. A listen host continues to gather local input, send moves, run the simulation and consume the resulting state in the original frame order.
+
+To test a separate host with regular clients, use the [multiplayer harness](../../Misc/quakevr/mp/mp_test.py) with its usual game data and client options.
+
+~~~powershell
+py -3 Misc/quakevr/mp/mp_test.py --server-exe build/win-dedicated/qvr-dedicated.exe coop
+~~~
+
+The dedicated preset skips OpenXR, the wrist game, DLSS and optional playback codecs. It still links client and renderer objects and imports system OpenGL. The architecture workflow builds and starts the executable on Windows and checks compiled dependencies against the current inventory. A fully isolated server link remains open.

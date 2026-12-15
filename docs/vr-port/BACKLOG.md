@@ -434,7 +434,7 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 See [the findings and evidence](ARCHITECTURE_REVIEW.md).
 
-- Reduce the remaining Windows cross-side imports and verify a standalone server link. Shrink the state inventory as modules change. The scanner still misses arbitrary macros and field additions, and cannot prove replication.
+- Remove the remaining Windows cross-side imports and require the [dedicated host](DEDICATED.md) to link without client or renderer objects. Its current CI build still imports system OpenGL. Shrink the state inventory as modules change. The scanner still misses arbitrary macros and field additions, and cannot prove replication.
 - Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
 - Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.
 - Retain the existing limits for mp_loss (12384 vs 12288 B/s) and mp_bodysync. After aligning avatar histories, one of four dedicated repeats still had a 5.3 unit initial stance offset and 6.3 vs 6.0 units on the kick. Stomps and wall jumps passed all four. Investigate initial placement across interpolated teleports.

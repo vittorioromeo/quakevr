@@ -69,6 +69,11 @@ if (WIN32)
 	list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/Windows/cmake-modules)
 endif()
 
+option(QVR_DEDICATED "Build the dedicated host without the interactive frame loop" OFF)
+if (ANDROID AND QVR_DEDICATED)
+	message(FATAL_ERROR "The dedicated host is a desktop executable")
+endif()
+
 if (ANDROID) # QVR: the Quest's build (Android/android.cmake: SDL2 from source, GLES, WAV and Ogg (stb_vorbis) music, no curl yet)
 	include(${CMAKE_CURRENT_SOURCE_DIR}/Android/android.cmake)
 else()
@@ -79,7 +84,7 @@ find_package(CURL)
 find_package(PkgConfig)
 endif()
 
-if (PKG_CONFIG_FOUND AND NOT ANDROID)
+if (PKG_CONFIG_FOUND AND NOT ANDROID AND NOT QVR_DEDICATED)
     pkg_check_modules(PC_MPG123 IMPORTED_TARGET libmpg123)
     pkg_check_modules(PC_MAD IMPORTED_TARGET mad)
     pkg_check_modules(PC_OPUSFILE IMPORTED_TARGET opusfile)
@@ -91,7 +96,7 @@ if (PKG_CONFIG_FOUND AND NOT ANDROID)
     pkg_check_modules(PC_XMP IMPORTED_TARGET libxmp)
 endif()
 
-if (WIN32)
+if (WIN32 AND NOT QVR_DEDICATED)
 	find_package(BundledCODECS)
 	if (QVR_WINCLANG) # QVR: the codecs the Windows build uses (mpg123, not libmad; libxmp, not MikMod or ModPlug)
 		foreach(qvr_codec MAD MIKMOD MODPLUG)
@@ -135,6 +140,11 @@ if (ANDROID) # QVR: a library SDL2's Java activity loads (libquakevr.so)
 	qvr_android_target()
 else()
 add_executable(ironwail ${IWAIL_SRC})
+if (QVR_DEDICATED)
+    set_target_properties(ironwail PROPERTIES OUTPUT_NAME qvr-dedicated)
+    # Share the game and simulation objects with regular builds.
+    set_property(SOURCE Quake/main_sdl.c Quake/host.c APPEND PROPERTY COMPILE_DEFINITIONS QVR_DEDICATED)
+endif()
 endif()
 include(Quake/vr/vr.cmake) # QVR
 if (UNIX)
@@ -184,6 +194,7 @@ if (ENABLE_USERDIRS)
 	target_compile_definitions(ironwail PRIVATE DO_USERDIRS=1)
 endif()
 
+if (NOT QVR_DEDICATED)
 if (PC_MPG123_FOUND)
 	target_compile_definitions(ironwail PRIVATE USE_CODEC_MP3)
     target_link_libraries(ironwail PUBLIC PkgConfig::PC_MPG123)
@@ -230,31 +241,35 @@ endif()
 if (PC_MIKMOD_FOUND OR PC_MODPLUG_FOUND OR PC_XMP_FOUND)
     target_compile_definitions(ironwail PRIVATE USE_CODEC_UMX)
 endif()
+endif() # optional playback codecs
 
 if (QVR_WINCLANG)
 	# QVR: the run-time DLLs next to the exe (codecs, SDL2, curl, zlib, Steam Audio; OpenXR's loader: vr.cmake) and the
 	# engine's ironwail.pak (the release package ships it beside the exe): only those that changed, when the exe is linked.
-	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
-		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll"
-		"${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
+	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
+		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll")
 	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
-	# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
-	# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this
-	# machine (QVR_DLSS_SDK: the cache or the environment; else C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Never
-	# shipped: Windows/package-quakevr.ps1 leaves nvngx_* out (Setup's optional "NVIDIA DLSS" component downloads it).
-	if (NOT QVR_DLSS_SDK AND DEFINED ENV{QVR_DLSS_SDK})
-		set(QVR_DLSS_SDK "$ENV{QVR_DLSS_SDK}")
-	endif()
-	if (NOT QVR_DLSS_SDK AND EXISTS "C:/OHWorkspace/tools/DLSS/lib/Windows_x86_64/rel")
-		set(QVR_DLSS_SDK "C:/OHWorkspace/tools/DLSS")
-	endif()
-	set(QVR_DLSS_SDK "${QVR_DLSS_SDK}" CACHE PATH "The NVIDIA DLSS SDK (its lib/Windows_x86_64/rel DLLs are copied beside the exe for development runs; empty: none)")
-	file(GLOB QVR_DLSS_RUNTIME "${QVR_DLSS_SDK}/lib/Windows_x86_64/rel/nvngx_dlss*.dll")
-	if (QVR_DLSS_SDK AND QVR_DLSS_RUNTIME)
-		list(APPEND QVR_RUNTIME_DLLS ${QVR_DLSS_RUNTIME})
-		message(STATUS "Quake VR: DLSS runtime from ${QVR_DLSS_SDK} (development runs only; never packaged)")
-	else()
-		message(STATUS "Quake VR: no DLSS SDK (QVR_DLSS_SDK): DLSS needs nvngx_dlss.dll beside the exe")
+	if (NOT QVR_DEDICATED)
+		file(GLOB QVR_CODEC_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll")
+		list(APPEND QVR_RUNTIME_DLLS ${QVR_CODEC_DLLS} "${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
+		# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
+		# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this
+		# machine (QVR_DLSS_SDK: the cache or the environment; else C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Never
+		# shipped: Windows/package-quakevr.ps1 leaves nvngx_* out (Setup's optional "NVIDIA DLSS" component downloads it).
+		if (NOT QVR_DLSS_SDK AND DEFINED ENV{QVR_DLSS_SDK})
+			set(QVR_DLSS_SDK "$ENV{QVR_DLSS_SDK}")
+		endif()
+		if (NOT QVR_DLSS_SDK AND EXISTS "C:/OHWorkspace/tools/DLSS/lib/Windows_x86_64/rel")
+			set(QVR_DLSS_SDK "C:/OHWorkspace/tools/DLSS")
+		endif()
+		set(QVR_DLSS_SDK "${QVR_DLSS_SDK}" CACHE PATH "The NVIDIA DLSS SDK (its lib/Windows_x86_64/rel DLLs are copied beside the exe for development runs; empty: none)")
+		file(GLOB QVR_DLSS_RUNTIME "${QVR_DLSS_SDK}/lib/Windows_x86_64/rel/nvngx_dlss*.dll")
+		if (QVR_DLSS_SDK AND QVR_DLSS_RUNTIME)
+			list(APPEND QVR_RUNTIME_DLLS ${QVR_DLSS_RUNTIME})
+			message(STATUS "Quake VR: DLSS runtime from ${QVR_DLSS_SDK} (development runs only; never packaged)")
+		else()
+			message(STATUS "Quake VR: no DLSS SDK (QVR_DLSS_SDK): DLSS needs nvngx_dlss.dll beside the exe")
+		endif()
 	endif()
 	add_custom_command(TARGET ironwail POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${QVR_RUNTIME_DLLS} $<TARGET_FILE_DIR:ironwail>

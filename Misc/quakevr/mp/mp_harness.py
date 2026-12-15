@@ -261,7 +261,7 @@ class Instance:
         self.part = ""
 
     def args(self):
-        a = [self.s.exe, "-basedir", self.s.base] + self.s.games + [
+        a = [self.s.server_exe if self.dedicated else self.s.exe, "-basedir", self.s.base] + self.s.games + [
             "-condebug", "-condebugfile", self.log, "-cmdinbox", self.inbox,
             "-foreignconfigs", "-noconfigwrite", "-noaddons", "-nomic",
             "-nostartmap"]
@@ -447,8 +447,9 @@ class Instance:
 
 
 class Session:
-    def __init__(self, exe, base, out, test, port=27500, time_scale=1.0):
+    def __init__(self, exe, base, out, test, port=27500, time_scale=1.0, server_exe=None):
         self.exe = os.path.abspath(exe)
+        self.server_exe = os.path.abspath(server_exe) if server_exe else self.exe
         self.base = os.path.abspath(base)
         self.test = test
         self.out = os.path.abspath(os.path.join(out, "%s_%s" % (test, time.strftime("%Y%m%d_%H%M%S"))))
