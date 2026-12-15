@@ -11960,3 +11960,9 @@ Windows dev and release with and without tests, Android native and 106 boundary 
 Client join logic reads local server availability and capacity. Server code counts available slots, resolves player identity and supplies copied observations for the desktop and headset. Tests still verify scoped tool selection, reconnect inventory and obituaries.
 
 Windows dev, both release variants, Android native, boundary probes, 110 mixed headset, 28 view, 63 play, 115 join checks and the seat matrix passed.
+
+### Separate the seat synchronization suite (2026-12-15)
+
+Keep simulation and VM reads on the server. Pass player snapshots and batches of debris positions to the client for comparison with each rendered view. Reuse shared signon, identity and damage helpers.
+
+Windows dev and release variants, Android native, boundary probes and 59 of 60 local sync checks passed. The rope smoothness check failed identically with the older batch23 executable.

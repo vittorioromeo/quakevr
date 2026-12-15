@@ -11,6 +11,9 @@
 //   flatlegs  (flatanimsync) seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of him moves the leg as his own
 // Verdict "seat_sync_test: N passed, M failed".
 
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seatsync_hosted.hpp"
 #include "q_types.h"
 #include "vr_seat.hpp"
 
@@ -22,8 +25,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -31,8 +32,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_progs.hpp"
-#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 #include "vr_wounds.hpp"
@@ -57,6 +56,11 @@ namespace qvr::seat
 {
 namespace
 {
+using namespace qvr::seatsync;
+int entOf(int seat)
+{
+    return seatobs::identity(seat).entity;
+}
 enum class Mode
 {
     Wounds,
@@ -127,36 +131,6 @@ void finish()
     syncTest.tally.verdict("seat_sync_test");
 }
 
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
-[[nodiscard]] int seatsyncSlotOf(const int s)
-{
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-[[nodiscard]] edict_t* playerOf(const int s)
-{
-    const int slot = seatsyncSlotOf(s);
-    return slot >= 0 ? svs.clients[slot].edict : nullptr;
-}
-
-[[nodiscard]] int entOf(const int s)
-{
-    const edict_t*        e = playerOf(s);
-    const progs::ServerVm vm;
-    return e ? NUM_FOR_EDICT(const_cast<edict_t*>(e)) : 0;
-}
 
 // Seat `s`'s drawn copy of player `ent` (its body, hands), or its own body and hands when `ent` is its own player.
 bool targetsIn(const int s, const int ent, entity_t* out[3])
@@ -190,116 +164,37 @@ bool targetsIn(const int s, const int ent, entity_t* out[3])
     return num > 0 && num < cl.num_entities && wounds::shownMask(&cl_entities[num]) >= 0;
 }
 
-// QC's T_Damage of `target` by `attacker` (vr_hurt's way: its wound and gore broadcast).
-void damage(edict_t* target, edict_t* attacker, const float amount)
-{
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("T_Damage");
-    if (!fn || !target || !attacker)
-    {
-        return;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(target);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(target);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(attacker);
-    G_INT(OFS_PARM2)       = EDICT_TO_PROG(attacker);
-    G_FLOAT(OFS_PARM3)     = amount;
-    server::commandBroadcastBegin();
-    PR_ExecuteProgram(fn);
-    server::commandBroadcastEnd();
-}
-
-// QC's VR_Decap_Arm on `num`: this frame's blow at its head beheads it (a sword's swing).
-void armDecap(const int num)
-{
-    const progs::ServerVm vm;
-    edict_t*              e  = num > 0 && sv.active && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
-    const func_t          fn = progs::findFunction("VR_Decap_Arm");
-    edict_t*              by = playerOf(0);
-    if (!fn || !e || !by)
-    {
-        return;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(by);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(by);
-    for (int k = 0; k < 3; k++)
-    {
-        G_VECTOR(OFS_PARM2)[k] = e->v.origin[k] + (k == 2 ? e->v.maxs[2] - 4.f : 0.f);
-        G_VECTOR(OFS_PARM3)[k] = k == 0 ? 300.f : 0.f;
-    }
-    G_FLOAT(OFS_PARM4) = 1.f; // (QVR_DECAP_SWING)
-    PR_ExecuteProgram(fn);
-}
-
-// A grunt spawned `ahead` units in front of seat 1's player, `side` units to his right, facing him.
-int spawnGrunt(const float ahead, const float side)
-{
-    const edict_t* p = playerOf(0);
-    if (!p)
-    {
-        return 0;
-    }
-    const progs::ServerVm vm;
-    const float           yaw = glm::radians(p->v.angles[1]);
-    const glm::vec3       fwd{za::cos(yaw), za::sin(yaw), 0.f}, right{za::sin(yaw), -za::cos(yaw), 0.f};
-    const glm::vec3       at = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]} + fwd * ahead + right * side;
-    edict_t*              e  = box3d::spawnClass("monster_army", at, glm::vec3{0.f, p->v.angles[1] + 180.f, 0.f});
-    return e ? NUM_FOR_EDICT(const_cast<edict_t*>(e)) : 0;
-}
-
-[[nodiscard]] edict_t* serverEnt(const int num)
-{
-    const progs::ServerVm vm;
-    return sv.active && num > 0 && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
-}
-
-// A grunt gibbed (its edict freed, or its model no longer the grunt's: its head) or still alive.
-[[nodiscard]] bool gibbed(const int num)
-{
-    const edict_t*        e = serverEnt(num);
-    const progs::ServerVm vm;
-    return !e || e->free || !ZA_STRSTR(PR_GetString(e->v.model), "grunt");
-}
-
-[[nodiscard]] bool alive(const int num)
-{
-    const edict_t* e = serverEnt(num);
-    return e && !e->free && e->v.health > 0.f;
-}
 
 // The places: seat 2 put `ahead` units in front of seat 1, facing him (wounds, armour: both see the grunts and each other).
 void faceEachOther(const float ahead)
 {
-    const edict_t* p = playerOf(0);
+    const auto p = seatobs::player(0);
     if (!p)
     {
         return;
     }
-    const float yaw = glm::radians(p->v.angles[1]);
+    const float yaw = glm::radians(p.angles[1]);
     Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                    p->v.origin[0] + za::cos(yaw) * ahead,
-                    p->v.origin[1] + za::sin(yaw) * ahead,
-                    p->v.origin[2],
-                    p->v.angles[1] + 180.f));
+                    p.origin[0] + za::cos(yaw) * ahead,
+                    p.origin[1] + za::sin(yaw) * ahead,
+                    p.origin[2],
+                    p.angles[1] + 180.f));
 }
 
 // Seat `s` looks at player `target`'s chest (three quarters up his box) from his own eyes. (seatsync: on e1m1 seat 2
 // stands 4 units lower than seat 1, 112 units off: seat 1's level look went 0.09 units over the top of his box, so the
 // crosshair was on the wall behind him and the shotgun's pellets, sent at what the crosshair is on, passed his ear.)
-void lookAtChest(const int s, const edict_t* target)
+void lookAtChest(const int s, const seatobs::Player& target)
 {
-    const edict_t* p = playerOf(s);
+    const auto p = seatobs::player(s);
     if (!p || !target)
     {
         return;
     }
-    const glm::vec3 eye{p->v.origin[0], p->v.origin[1], p->v.origin[2] + p->v.view_ofs[2]};
-    const glm::vec3 chest{target->v.origin[0],
-                          target->v.origin[1],
-                          target->v.origin[2] + glm::mix(target->v.mins[2], target->v.maxs[2], 0.75f)};
+    const glm::vec3 eye{p.origin[0], p.origin[1], p.origin[2] + p.view_ofs[2]};
+    const glm::vec3 chest{target.origin[0],
+                          target.origin[1],
+                          target.origin[2] + glm::mix(target.mins[2], target.maxs[2], 0.75f)};
     const glm::vec3 d = chest - eye;
     const Scope     in(at(s));
     cl.viewangles[PITCH] = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y}))); // (Quake's: down is positive)
@@ -403,7 +298,7 @@ void woundsStage()
                 return;
             }
             Cbuf_AddText("vr_flat_holsters 0; seat 1 impulse 154\n"); // (the shotguns into the hands: split21_test's way)
-            lookAtChest(0, playerOf(1)); // (seat 2 has stood on his floor since stage 2: aimed at, not looked level at)
+            lookAtChest(0, seatobs::player(1)); // (seat 2 has stood on his floor since stage 2: aimed at, not looked level at)
             next();
             return;
         }
@@ -412,25 +307,28 @@ void woundsStage()
             {
                 return;
             }
-            // PvP (his item 10): seat 1 shoots seat 2 (a real shot at his chest: the pellets' wounds) ...
-            t.health = playerOf(1) ? playerOf(1)->v.health : 0.f;
-            t.shells = playerOf(0) ? playerOf(0)->v.ammo_shells : 0.f;
-            if (const edict_t* a = playerOf(0); a && playerOf(1))
             {
-                Con_Printf("seat_sync_test: seat 1 at %.0f %.0f %.0f looking %.0f %.0f, weapon %.0f; seat 2 at %.0f %.0f %.0f\n",
-                           a->v.origin[0],
-                           a->v.origin[1],
-                           a->v.origin[2],
-                           a->v.v_angle[0],
-                           a->v.v_angle[1],
-                           a->v.weapon,
-                           playerOf(1)->v.origin[0],
-                           playerOf(1)->v.origin[1],
-                           playerOf(1)->v.origin[2]);
+                const auto a = seatobs::player(0), b = seatobs::player(1);
+                // PvP (his item 10): seat 1 shoots seat 2 (a real shot at his chest: the pellets' wounds) ...
+                t.health = b ? b.health : 0.f;
+                t.shells = a ? a.ammo_shells : 0.f;
+                if (a && b)
+                {
+                    Con_Printf("seat_sync_test: seat 1 at %.0f %.0f %.0f looking %.0f %.0f, weapon %.0f; seat 2 at %.0f %.0f %.0f\n",
+                               a.origin[0],
+                               a.origin[1],
+                               a.origin[2],
+                               a.v_angle[0],
+                               a.v_angle[1],
+                               a.weapon,
+                               b.origin[0],
+                               b.origin[1],
+                               b.origin[2]);
+                }
+                Cbuf_AddText("seat 1 +attack\n");
+                next();
+                return;
             }
-            Cbuf_AddText("seat 1 +attack\n");
-            next();
-            return;
         case 5:
             if (t.frames < 6)
             {
@@ -438,7 +336,7 @@ void woundsStage()
             }
             Cbuf_AddText("seat 1 -attack\n");
             // ... seat 2 strikes seat 1 (a player's blow), and a grunt is struck
-            damage(playerOf(0), playerOf(1), 8.f);
+            seatobs::damageEntity(entOf(0), 1, 8.f);
             t.grunt[0] = spawnGrunt(56.f, 40.f);
             check(t.grunt[0] > 0, "a grunt spawned beside them");
             next();
@@ -448,7 +346,7 @@ void woundsStage()
             {
                 return;
             }
-            damage(serverEnt(t.grunt[0]), playerOf(0), 6.f);
+            seatobs::damageEntity(t.grunt[0], 0, 6.f);
             next();
             return;
         case 7:
@@ -456,12 +354,15 @@ void woundsStage()
             {
                 return;
             }
-            check(playerOf(1) && playerOf(1)->v.health < t.health,
-                  va("seat 1's shot hit seat 2 (health %.0f -> %.0f; seat 1's shells %.0f -> %.0f)",
-                     static_cast<double>(t.health),
-                     static_cast<double>(playerOf(1) ? playerOf(1)->v.health : 0.f),
-                     static_cast<double>(t.shells),
-                     static_cast<double>(playerOf(0) ? playerOf(0)->v.ammo_shells : 0.f)));
+            {
+                const auto a = seatobs::player(0), b = seatobs::player(1);
+                check(b && b.health < t.health,
+                      va("seat 1's shot hit seat 2 (health %.0f -> %.0f; seat 1's shells %.0f -> %.0f)",
+                         static_cast<double>(t.health),
+                         static_cast<double>(b ? b.health : 0.f),
+                         static_cast<double>(t.shells),
+                         static_cast<double>(a ? a.ammo_shells : 0.f)));
+            }
             check(woundedIn(0, ea), "seat 1 draws its own body wounded");
             check(woundedIn(0, eb), "seat 1 draws seat 2's player wounded (its copy of him)");
             check(woundedIn(1, eb), "seat 2 draws its own body wounded");
@@ -495,17 +396,17 @@ void armourStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way: both see them)
+            const float yaw = glm::radians(p.angles[1]); // (seat 2 behind seat 1, looking the same way: both see them)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] - za::cos(yaw) * 48.f,
-                            p->v.origin[1] - za::sin(yaw) * 48.f,
-                            p->v.origin[2],
-                            p->v.angles[1]));
+                            p.origin[0] - za::cos(yaw) * 48.f,
+                            p.origin[1] - za::sin(yaw) * 48.f,
+                            p.origin[2],
+                            p.angles[1]));
             for (int i = 0; i < 4; i++)
             {
                 t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
@@ -546,13 +447,13 @@ void armourStage()
                 next();
                 return;
             }
-            damage(done0 ? nullptr : serverEnt(t.grunt[0]), playerOf(0), 300.f);
-            damage(dead1 ? nullptr : serverEnt(t.grunt[1]), playerOf(0), 30.f);
-            damage(dead2 ? nullptr : serverEnt(t.grunt[2]), playerOf(0), 30.f);
+            seatobs::damageEntity(done0 ? 0 : t.grunt[0], 0, 300.f);
+            seatobs::damageEntity(dead1 ? 0 : t.grunt[1], 0, 30.f);
+            seatobs::damageEntity(dead2 ? 0 : t.grunt[2], 0, 30.f);
             if (!dead3)
             {
                 armDecap(t.grunt[3]);
-                damage(serverEnt(t.grunt[3]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -563,7 +464,7 @@ void armourStage()
             }
             if (!gibbed(t.grunt[1]))
             {
-                damage(serverEnt(t.grunt[1]), playerOf(0), 300.f); // the corpse gibbed
+                seatobs::damageEntity(t.grunt[1], 0, 300.f); // the corpse gibbed
                 return;
             }
             next();
@@ -585,18 +486,16 @@ void armourStage()
                                   i == 0 ? "alive" : "its corpse",
                                   left)))
                     {
-                        edict_t*                   e = serverEnt(t.grunt[i]);
-                        const progs::ServerVm      vm;
-                        const progs::FieldOffsets& f = progs::fields();
-                        const Scope                in(at(s));
-                        const entity_t&            ce = cl_entities[t.grunt[i]];
+                        const auto      e = info(t.grunt[i]);
+                        const Scope     in(at(s));
+                        const entity_t& ce = cl_entities[t.grunt[i]];
                         Con_Printf("seat_sync_test: grunt %d (entity %d): server %s model %s type %.0f mask %.0f; seat %d draws %s\n",
                                    i + 1,
                                    t.grunt[i],
-                                   e && !e->free ? PR_GetString(e->v.classname) : "(free)",
-                                   e && !e->free ? PR_GetString(e->v.model) : "-",
-                                   e && f.vr_ar_type >= 0 ? progs::fieldFloat(e, f.vr_ar_type) : -1.f,
-                                   e && f.vr_ar_mask >= 0 ? progs::fieldFloat(e, f.vr_ar_mask) : -1.f,
+                                   e.name,
+                                   e.model,
+                                   e.type,
+                                   e.mask,
                                    s + 1,
                                    ce.model ? ce.model->name : "-");
                     }
@@ -639,61 +538,6 @@ void armourStage()
 }
 
 // ---- armfloat (his item 1: the whole suit standing where it died, the body lying) ------------------------------------
-// QC function `name`(e, by, at, vel, f4, f5) with `self` seat 1's player: its float result (0 none).
-float callQc(const char* name, const int num, const glm::vec3& at, const glm::vec3& vel, const float f4, const float f5)
-{
-    const progs::ServerVm vm;
-    edict_t*              e  = num > 0 && sv.active && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
-    edict_t*              by = playerOf(0);
-    const func_t          fn = progs::findFunction(name);
-    if (!fn || !e || e->free || !by)
-    {
-        return 0.f;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(by);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(by);
-    for (int k = 0; k < 3; k++)
-    {
-        G_VECTOR(OFS_PARM2)[k] = at[k];
-        G_VECTOR(OFS_PARM3)[k] = vel[k];
-    }
-    G_FLOAT(OFS_PARM4) = f4;
-    G_FLOAT(OFS_PARM5) = f5;
-    PR_ExecuteProgram(fn);
-    return G_FLOAT(OFS_RETURN);
-}
-
-// VR_Limb_Arm on a leg of grunt `num` (a point at its thigh, by VR_Limb_At), a revolver slug's pop: this frame's lethal
-// hit pops it off. False: no limb there.
-bool armLimb(const int num)
-{
-    edict_t*              e = serverEnt(num);
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("VR_Limb_At");
-    if (!e || e->free || !fn)
-    {
-        return false;
-    }
-    for (const float side : {6.f, -6.f, 0.f})
-    {
-        const glm::vec3 p{e->v.origin[0], e->v.origin[1] + side, e->v.origin[2] - 10.f};
-        pr_global_struct->time = qcvm->time;
-        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        for (int k = 0; k < 3; k++)
-        {
-            G_VECTOR(OFS_PARM1)[k] = p[k];
-        }
-        PR_ExecuteProgram(fn);
-        const float joint = G_FLOAT(OFS_RETURN);
-        if (joint >= 0.f)
-        {
-            return callQc("VR_Limb_Arm", num, p, glm::vec3{300.f, 0.f, 0.f}, 12.f /* QVR_DECAP_REVOLVER */, joint) != 0.f;
-        }
-    }
-    return false;
-}
 
 // The grunts: 0 a leg popped by its killing shot (alive), 1 knocked down (an active ragdoll) then killed, 2 knocked
 // down then gibbed, 3 beheaded alive. After: no seat draws plates on a body that is a ragdoll with other bones than its
@@ -709,17 +553,17 @@ void armFloatStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way)
+            const float yaw = glm::radians(p.angles[1]); // (seat 2 behind seat 1, looking the same way)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] - za::cos(yaw) * 48.f,
-                            p->v.origin[1] - za::sin(yaw) * 48.f,
-                            p->v.origin[2],
-                            p->v.angles[1]));
+                            p.origin[0] - za::cos(yaw) * 48.f,
+                            p.origin[1] - za::sin(yaw) * 48.f,
+                            p.origin[2],
+                            p.angles[1]));
             for (int i = 0; i < 4; i++)
             {
                 t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
@@ -740,8 +584,8 @@ void armFloatStage()
             {
                 return;
             }
-            callQc("VR_Knockdown_Start", t.grunt[1], glm::vec3{0.f}, glm::vec3{0.f}, 0.f, 0.f);
-            callQc("VR_Knockdown_Start", t.grunt[2], glm::vec3{0.f}, glm::vec3{0.f}, 0.f, 0.f);
+            knockdown(t.grunt[1]);
+            knockdown(t.grunt[2]);
             next();
             return;
         }
@@ -760,14 +604,14 @@ void armFloatStage()
             if (!d0)
             {
                 (void)armLimb(t.grunt[0]);
-                damage(serverEnt(t.grunt[0]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[0], 0, 30.f);
             }
-            damage(d1 ? nullptr : serverEnt(t.grunt[1]), playerOf(0), 30.f);
-            damage(d2 ? nullptr : serverEnt(t.grunt[2]), playerOf(0), 300.f);
+            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, 30.f);
+            seatobs::damageEntity(d2 ? 0 : t.grunt[2], 0, 300.f);
             if (!d3)
             {
                 armDecap(t.grunt[3]);
-                damage(serverEnt(t.grunt[3]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -781,16 +625,15 @@ void armFloatStage()
                 {
                     continue;
                 }
-                t.lastFlags[i]          = flags;
-                const edict_t*        e = serverEnt(t.grunt[i]);
-                const progs::ServerVm vm;
+                t.lastFlags[i] = flags;
+                const auto e   = info(t.grunt[i]);
                 Con_Printf(
                     "seat_sync_test: frame %d grunt %d: server health %.0f model %s; seat 1 flags %d pieces %d, seat 2 flags %d "
                     "pieces %d\n",
                     t.frames,
                     i + 1,
-                    e && !e->free ? e->v.health : 0.f,
-                    e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                    e.health,
+                    e.model,
                     agarmor::drawnFlags(0, t.grunt[i]),
                     agarmor::drawnPieces(0, t.grunt[i]),
                     agarmor::drawnFlags(1, t.grunt[i]),
@@ -869,15 +712,15 @@ void ropeStage()
             {
                 return;
             }
-            t.startZ = playerOf(0) ? playerOf(0)->v.origin[2] : 0.f;
+            t.startZ = seatobs::player(0).origin[2];
             Cbuf_AddText("seat 1 +forward; seat 1 +lookup\n");
             next();
             return;
         case 5:
         {
             // (on the rope and climbing: the server has him 24 units up; then the samples)
-            const edict_t* p = playerOf(0);
-            if (!p || p->v.origin[2] - t.startZ < 24.f)
+            const auto p = seatobs::player(0);
+            if (!p || p.origin[2] - t.startZ < 24.f)
             {
                 return;
             }
@@ -889,7 +732,7 @@ void ropeStage()
             }
             t.copyZ[t.samples]   = copy[0]->origin[2];
             t.ownZ[t.samples]    = own[0]->origin[2];
-            t.serverZ[t.samples] = p->v.origin[2];
+            t.serverZ[t.samples] = p.origin[2];
             if (++t.samples < ropeSamples)
             {
                 return;
@@ -955,34 +798,6 @@ void ropeStage()
     }
 }
 
-// ---- armblast (armfloat, the coordinator's lead 1): seat 1's real rockets at armoured grunts
-// --------------------------- Seat 1's main hand fires `fnName` (W_FireRocket, W_FireGrenade: the weapon's own missile,
-// its touch and blast), as its trigger would.
-void fireFrom(const char* fnName)
-{
-    edict_t*              p = playerOf(0);
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction(fnName);
-    if (!fn || !p)
-    {
-        return;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(p);
-    G_FLOAT(OFS_PARM0)     = 1.f; // (HAND_MAIN)
-    server::commandBroadcastBegin();
-    PR_ExecuteProgram(fn);
-    server::commandBroadcastEnd();
-}
-
-// The server's armour mask on `num` (0 none, or freed).
-[[nodiscard]] int serverMask(const int num)
-{
-    edict_t*                   e = serverEnt(num);
-    const progs::ServerVm      vm;
-    const progs::FieldOffsets& f = progs::fields();
-    return e && !e->free && f.vr_ar_mask >= 0 ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : 0;
-}
 
 // Each frame: pieces a seat draws that the server no longer has on it (stale), or on a ragdolled body with other bones.
 void watchPlates(const int count)
@@ -998,16 +813,15 @@ void watchPlates(const int count)
             const int flags = agarmor::drawnFlags(s, t.grunt[i]);
             if (bad && !t.pieces[i])
             {
-                const edict_t*        e = serverEnt(t.grunt[i]);
-                const progs::ServerVm vm;
+                const auto e = info(t.grunt[i]);
                 Con_Printf("seat_sync_test: seat %d draws grunt %d's plates %d wrongly (server mask %d, flags %d, health %.0f, model %s; frame %d)\n",
                            s + 1,
                            i + 1,
                            bad,
                            mask,
                            flags,
-                           e && !e->free ? e->v.health : 0.f,
-                           e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                           e.health,
+                           e.model,
                            t.frames);
             }
             t.pieces[i] |= bad;
@@ -1027,17 +841,17 @@ void armBlastStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way)
+            const float yaw = glm::radians(p.angles[1]); // (seat 2 behind seat 1, looking the same way)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] - za::cos(yaw) * 48.f,
-                            p->v.origin[1] - za::sin(yaw) * 48.f,
-                            p->v.origin[2],
-                            p->v.angles[1]));
+                            p.origin[0] - za::cos(yaw) * 48.f,
+                            p.origin[1] - za::sin(yaw) * 48.f,
+                            p.origin[2],
+                            p.angles[1]));
             // (one in the rocket's way, two beside it in its splash, one further off beside the way)
             const float ahead[n] = {170.f, 150.f, 150.f, 260.f}, side[n] = {0.f, 44.f, -44.f, 60.f};
             for (int i = 0; i < n; i++)
@@ -1060,10 +874,8 @@ void armBlastStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
-            Con_Printf("seat_sync_test: seat 1's weapon %.0f, rockets %.0f\n",
-                       p ? p->v.weapon : -1.f,
-                       p ? p->v.ammo_rockets : -1.f);
+            const auto p = seatobs::player(0);
+            Con_Printf("seat_sync_test: seat 1's weapon %.0f, rockets %.0f\n", p ? p.weapon : -1.f, p ? p.ammo_rockets : -1.f);
             next();
             return;
         }
@@ -1080,21 +892,20 @@ void armBlastStage()
             {
                 // (the launcher's own missile from seat 1's hand: its flight, touch, blast and gibbing the game's; the
                 // flat trigger's reload and draw left out)
-                fireFrom(t.frames % 48 == 1 ? "W_FireRocket" : "W_FireGrenade");
+                fireFrom(t.frames % 48 == 1);
             }
             if (t.frames == 900)
             {
                 for (int i = 0; i < n; i++)
                 {
-                    const edict_t*        e = serverEnt(t.grunt[i]);
-                    const progs::ServerVm vm;
+                    const auto e = info(t.grunt[i]);
                     Con_Printf(
                         "seat_sync_test: grunt %d after the rockets (left %.0f): health %.0f model %s mask %d; seat 1 flags %d pieces %d, "
                         "seat 2 flags %d pieces %d\n",
                         i + 1,
-                        playerOf(0) ? playerOf(0)->v.ammo_rockets : -1.f,
-                        e && !e->free ? e->v.health : 0.f,
-                        e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                        seatobs::player(0) ? seatobs::player(0).ammo_rockets : -1.f,
+                        e.health,
+                        e.model,
                         serverMask(t.grunt[i]),
                         agarmor::drawnFlags(0, t.grunt[i]),
                         agarmor::drawnPieces(0, t.grunt[i]),
@@ -1141,7 +952,7 @@ struct DebrisSeen
     float     seatOff = 0.f; // the furthest a seat drew it from the server's place (after its first 0.2 s)
     bool      gone    = false;
 };
-constexpr int maxDebrisSeen = 96;
+
 struct DebrisWatch
 {
     DebrisSeen seen[maxDebrisSeen];
@@ -1149,54 +960,51 @@ struct DebrisWatch
     int        frame = 0;
 } debrisWatch; // seat-shared: the test's own state
 
-[[nodiscard]] bool isDebris(edict_t* e)
-{
-    const progs::ServerVm vm;
-    return e && !e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "vr_ar_debris");
-}
-
 // Each frame: every vr_ar_debris prop: where it was made, how far it went, and how far each seat draws it from there.
 void watchDebris()
 {
     DebrisWatch& w = debrisWatch;
     w.frame++;
-    for (DebrisSeen& d : w.seen)
+    Debris frame[maxDebrisSeen];
+    int    cursor = 1;
+    for (int k = 0; k < w.count; ++k)
+        w.seen[k].gone = true;
+    while (const int count = debris(cursor, frame))
     {
-        d.gone = d.num > 0 && !isDebris(serverEnt(d.num));
-    }
-    for (int num = 1; sv.active && num < sv.qcvm.num_edicts; num++)
-    {
-        edict_t* e = serverEnt(num);
-        if (!isDebris(e))
+        for (int k = 0; k < count; ++k)
         {
-            continue;
-        }
-        const glm::vec3 pos{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        DebrisSeen*     d = nullptr;
-        for (int i = 0; i < w.count; i++)
-        {
-            d = w.seen[i].num == num && !w.seen[i].gone ? &w.seen[i] : d;
-        }
-        if (!d)
-        {
-            if (w.count >= maxDebrisSeen)
+            const int   num = frame[k].entity;
+            const auto& pos = frame[k].origin;
+            DebrisSeen* d   = nullptr;
+            for (int i = 0; i < w.count; i++)
             {
-                continue;
+                d = w.seen[i].num == num ? &w.seen[i] : d;
             }
-            d       = &w.seen[w.count++];
-            *d      = DebrisSeen{};
-            d->num  = num;
-            d->born = w.frame;
-            d->from = pos;
+            if (!d)
+            {
+                if (w.count >= maxDebrisSeen)
+                {
+                    continue;
+                }
+                d       = &w.seen[w.count++];
+                *d      = DebrisSeen{};
+                d->num  = num;
+                d->born = w.frame;
+                d->from = pos;
+            }
+            d->gone  = false;
+            d->moved = za::max(d->moved, glm::distance(pos, d->from));
+            for (int s = 0; s < 2 && w.frame - d->born > 14; s++)
+            {
+                const Scope     in(at(s));
+                const entity_t* c = num < cl.num_entities ? &cl_entities[num] : nullptr;
+                const float off = c && c->model ? glm::distance(glm::vec3{c->origin[0], c->origin[1], c->origin[2]}, pos)
+                                                : 1e9f;
+                d->seatOff = za::max(d->seatOff, off);
+            }
         }
-        d->moved = za::max(d->moved, glm::distance(pos, d->from));
-        for (int s = 0; s < 2 && w.frame - d->born > 14; s++)
-        {
-            const Scope     in(at(s));
-            const entity_t* c = num < cl.num_entities ? &cl_entities[num] : nullptr;
-            const float off = c && c->model ? glm::distance(glm::vec3{c->origin[0], c->origin[1], c->origin[2]}, pos) : 1e9f;
-            d->seatOff = za::max(d->seatOff, off);
-        }
+        if (count < maxDebrisSeen)
+            break;
     }
 }
 
@@ -1212,17 +1020,17 @@ void armDebrisStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way)
+            const float yaw = glm::radians(p.angles[1]); // (seat 2 behind seat 1, looking the same way)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] - za::cos(yaw) * 48.f,
-                            p->v.origin[1] - za::sin(yaw) * 48.f,
-                            p->v.origin[2],
-                            p->v.angles[1]));
+                            p.origin[0] - za::cos(yaw) * 48.f,
+                            p.origin[1] - za::sin(yaw) * 48.f,
+                            p.origin[2],
+                            p.angles[1]));
             for (int i = 0; i < n; i++)
             {
                 t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f,
@@ -1259,19 +1067,17 @@ void armDebrisStage()
                 next();
                 return;
             }
-            damage(d0 ? nullptr : serverEnt(t.grunt[0]), playerOf(0), 300.f);
-            damage(d1 ? nullptr : serverEnt(t.grunt[1]),
-                   playerOf(0),
-                   alive(t.grunt[1]) ? 30.f : (t.frames > 36 ? 300.f : 0.f));
+            seatobs::damageEntity(d0 ? 0 : t.grunt[0], 0, 300.f);
+            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, alive(t.grunt[1]) ? 30.f : (t.frames > 36 ? 300.f : 0.f));
             if (!d2)
             {
                 (void)armLimb(t.grunt[2]);
-                damage(serverEnt(t.grunt[2]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[2], 0, 30.f);
             }
             if (!d3)
             {
                 armDecap(t.grunt[3]);
-                damage(serverEnt(t.grunt[3]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[3], 0, 30.f);
             }
             return;
         }
@@ -1287,7 +1093,8 @@ void armDebrisStage()
             for (int i = 0; i < w.count; i++)
             {
                 const DebrisSeen& d = w.seen[i];
-                const edict_t*    e = d.gone ? nullptr : serverEnt(d.num);
+                glm::vec3         now{};
+                const bool        e = !d.gone && debrisAt(d.num, now);
                 Con_Printf(
                     "seat_sync_test: debris %d (entity %d, seen from frame %d): made at %.0f %.0f %.0f, moved %.1f at most, "
                     "seats off it by %.1f at most%s\n",
@@ -1299,7 +1106,7 @@ void armDebrisStage()
                     d.from.z,
                     d.moved,
                     d.seatOff,
-                    e ? va("; now %.0f %.0f %.0f", e->v.origin[0], e->v.origin[1], e->v.origin[2]) : " (gone)");
+                    e ? va("; now %.0f %.0f %.0f", now.x, now.y, now.z) : " (gone)");
                 still += d.moved < 4.f ? 1 : 0;
                 offSeat += d.seatOff > 8.f ? 1 : 0;
             }
@@ -1341,17 +1148,17 @@ void armSeatStage()
             {
                 return;
             }
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking back)
+            const float yaw = glm::radians(p.angles[1]); // (seat 2 behind seat 1, looking back)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] - za::cos(yaw) * 48.f,
-                            p->v.origin[1] - za::sin(yaw) * 48.f,
-                            p->v.origin[2],
-                            p->v.angles[1] + 180.f));
+                            p.origin[0] - za::cos(yaw) * 48.f,
+                            p.origin[1] - za::sin(yaw) * 48.f,
+                            p.origin[2],
+                            p.angles[1] + 180.f));
             for (int i = 0; i < n; i++)
             {
                 t.grunt[i] = spawnGrunt(160.f, -32.f + 64.f * static_cast<float>(i));
@@ -1391,9 +1198,9 @@ void armSeatStage()
             if (!d0)
             {
                 (void)armLimb(t.grunt[0]);
-                damage(serverEnt(t.grunt[0]), playerOf(0), 30.f);
+                seatobs::damageEntity(t.grunt[0], 0, 30.f);
             }
-            damage(d1 ? nullptr : serverEnt(t.grunt[1]), playerOf(0), 300.f);
+            seatobs::damageEntity(d1 ? 0 : t.grunt[1], 0, 300.f);
             return;
         }
         case 5:
@@ -1434,9 +1241,9 @@ void armSeatStage()
 // a second: a rocket leaves (its rockets go down). Seat 1 (the keyboard's), then seat 2 (the pad's).
 void seatFireStage()
 {
-    SyncTest& t = syncTest;
-    const int s = t.stage < 6 ? 0 : 1; // (stages 2-5 seat 1, 6-9 seat 2)
-    edict_t*  p = playerOf(s);
+    SyncTest&  t = syncTest;
+    const int  s = t.stage < 6 ? 0 : 1; // (stages 2-5 seat 1, 6-9 seat 2)
+    const auto p = seatobs::player(s);
     switch (t.stage)
     {
         case 2:
@@ -1460,10 +1267,10 @@ void seatFireStage()
             {
                 return;
             }
-            t.shells = p ? p->v.ammo_rockets : 0.f;
+            t.shells = p ? p.ammo_rockets : 0.f;
             Con_Printf("seat_sync_test: seat %d's weapon %.0f, rockets %.0f before +attack\n",
                        s + 1,
-                       p ? p->v.weapon : -1.f,
+                       p ? p.weapon : -1.f,
                        t.shells);
             Cbuf_AddText(va("seat %d +attack\n", s + 1));
             next();
@@ -1472,15 +1279,8 @@ void seatFireStage()
         case 8:
         {
             // (a rocket of his in flight: the launcher fired; at most 5 s, the reload's trip first)
-            for (int num = 1; p && sv.active && num < sv.qcvm.num_edicts && t.samples == 0; num++)
-            {
-                edict_t*              m = serverEnt(num);
-                const progs::ServerVm vm;
-                t.samples = m && !m->free && m->v.owner == EDICT_TO_PROG(p) &&
-                                    !ZA_STRCMP(PR_GetString(m->v.classname), "missile")
-                                ? num
-                                : 0;
-            }
+            if (!t.samples)
+                t.samples = missile(s);
             if (t.frames < 360 && t.samples == 0)
             {
                 return;
@@ -1488,7 +1288,7 @@ void seatFireStage()
             Cbuf_AddText(va("seat %d -attack\n", s + 1));
             Con_Printf("seat_sync_test: seat %d's rockets %.0f after %d frames of +attack (rocket entity %d)\n",
                        s + 1,
-                       p ? p->v.ammo_rockets : -1.f,
+                       p ? p.ammo_rockets : -1.f,
                        t.frames,
                        t.samples);
             check(t.samples > 0,
@@ -1514,19 +1314,6 @@ void seatFireStage()
 }
 
 // ---- zones (splitfix3, his item 6) ------------------------------------------------------------------------------------
-// The bot's player slot entity (impulse 100's: a player edict no client has), 0 none.
-[[nodiscard]] int botEnt()
-{
-    const progs::ServerVm vm; // (isBot reads the server's edicts)
-    for (int slot = 0; sv.active && slot < svs.maxclients; slot++)
-    {
-        if (server::isBot(slot))
-        {
-            return slot + 1;
-        }
-    }
-    return 0;
-}
 
 // The zones seat `s`'s pass drew on player `ent` last frame (hitmodel::playerZonesDrawn, each seat's), 0 none.
 [[nodiscard]] int zonesIn(const int s, const int ent)
@@ -1707,19 +1494,19 @@ void legsStage()
         case 2:
         {
             // From rest: seat 2 64 units ahead of seat 1, facing him, looking `pitch` down (noclip off: on his feet).
-            const edict_t* p = playerOf(0);
+            const auto p = seatobs::player(0);
             if (!p)
             {
                 return;
             }
-            const float yaw = glm::radians(p->v.angles[1]);
+            const float yaw = glm::radians(p.angles[1]);
             Cbuf_AddText(la.setup);
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f %.1f %.1f 0; seat 2 noclip\n",
-                            p->v.origin[0] + za::cos(yaw) * 64.f,
-                            p->v.origin[1] + za::sin(yaw) * 64.f,
-                            p->v.origin[2],
+                            p.origin[0] + za::cos(yaw) * 64.f,
+                            p.origin[1] + za::sin(yaw) * 64.f,
+                            p.origin[2],
                             la.pitch,
-                            p->v.angles[1] + 180.f));
+                            p.angles[1] + 180.f));
             next();
             return;
         }
@@ -1823,7 +1610,7 @@ void syncStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0) || t.frames < 36)
+            if (!svstatus::local().active || !seatobs::signedOn(0) || t.frames < 36)
             {
                 return;
             }
@@ -1833,7 +1620,7 @@ void syncStage()
             next();
             return;
         case 1:
-            if (!signedOn(1) || t.frames < 36)
+            if (!seatobs::signedOn(1) || t.frames < 36)
             {
                 return;
             }

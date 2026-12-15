@@ -264,6 +264,12 @@ void buzz(int seat)
     if (auto* p = progs::loopbackPlayer(seat))
         server::sendHaptic(p, HAND_MAIN, 30.f, 0.1f, 160.f, 0.5f);
 }
+void damageEntity(int num, int attacker, float amount)
+{
+    const progs::ServerVm vm;
+    if (num > 0 && num < qcvm->num_edicts)
+        damage(EDICT_NUM(num), progs::loopbackPlayer(attacker), amount);
+}
 void hit(int seat, int attacker)
 {
     if (auto* p = progs::loopbackPlayer(seat))
@@ -291,13 +297,18 @@ Player player(int seat)
         VectorCopy(v.origin, out.origin);
         VectorCopy(v.velocity, out.velocity);
         VectorCopy(v.mins, out.mins);
-        out.health      = v.health;
-        out.ammo_nails  = v.ammo_nails;
-        out.ammo_shells = v.ammo_shells;
-        out.items       = v.items;
-        out.weapon      = v.weapon;
-        out.god         = (static_cast<int>(v.flags) & FL_GODMODE) != 0;
-        out.present     = true;
+        VectorCopy(v.maxs, out.maxs);
+        VectorCopy(v.angles, out.angles);
+        VectorCopy(v.view_ofs, out.view_ofs);
+        VectorCopy(v.v_angle, out.v_angle);
+        out.ammo_rockets = v.ammo_rockets;
+        out.health       = v.health;
+        out.ammo_nails   = v.ammo_nails;
+        out.ammo_shells  = v.ammo_shells;
+        out.items        = v.items;
+        out.weapon       = v.weapon;
+        out.god          = (static_cast<int>(v.flags) & FL_GODMODE) != 0;
+        out.present      = true;
     }
     return out;
 }

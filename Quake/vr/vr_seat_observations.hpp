@@ -32,6 +32,7 @@ int   spawned(Spawn* out);
 void  knock(int seat);
 void  buzz(int seat);
 void  hit(int seat, int attacker);
+void  damageEntity(int num, int attacker, float amount);
 void  setSpeed(int seat, float speed);
 bool  boreBy(int seat);
 void  protect(int seat);
@@ -42,7 +43,7 @@ int   findGrunt();
 void  gibGrunt(int grunt);
 struct Player
 {
-    float    origin[3]{}, velocity[3]{}, mins[3]{};
+    float    origin[3]{}, velocity[3]{}, mins[3]{}, maxs[3]{}, angles[3]{}, view_ofs[3]{}, v_angle[3]{}, ammo_rockets{};
     float    health{}, ammo_nails{}, ammo_shells{}, items{}, weapon{};
     bool     god{}, present{};
     explicit operator bool() const

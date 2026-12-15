@@ -362,3 +362,5 @@ client local vr/vr_seatlocal
 client local vr/vr_seatplay vr/vr_seatview
 client local vr/vr_seatmixed_test
 server authoritative vr/vr_seat_mixed_server
+client local vr/vr_seatsync
+server authoritative vr/vr_seatsync_server

@@ -121,7 +121,6 @@ vr/vr_rigstudio
 vr/vr_rigstudio_qol
 vr/vr_rigstudio_strike
 vr/vr_scenario
-vr/vr_seatsync
 vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
