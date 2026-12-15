@@ -7,7 +7,6 @@ vr/vr_attach
 vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
-vr/vr_bench
 vr/vr_blood
 vr/vr_bloodstream
 vr/vr_box3d_diag
@@ -58,7 +57,6 @@ vr/vr_permanent
 vr/vr_physics
 vr/vr_playerhit
 vr/vr_portals
-vr/vr_posepages
 vr/vr_ragtool
 vr/vr_rigstudio
 vr/vr_rigstudio_qol

@@ -439,3 +439,7 @@ server authoritative vr/vr_flatmove_server
 client local vr/vr_climbhands_test vr/vr_lookout_test
 client local vr/vr_grassslide_test
 server authoritative vr/vr_grassslide_server_test
+client local vr/vr_bench
+server authoritative vr/vr_bench_server
+client local vr/vr_posepages
+server authoritative vr/vr_pose_subject

@@ -12080,3 +12080,7 @@ Server traces, lean collision, positioning, rope setup and test observations run
 ### Grass slide and body fixtures (2026-12-15)
 
 The grass tests read body samples and issue explicit placement and damage requests. The server owns the edicts, hull sweeps and VM. The client checks the rendered bend map. All 5 lane checks, 9 body checks, multiplayer VR and flat slide runs and the seat matrix passed.
+
+### Pose Studio and benchmark boundaries (2026-12-15)
+
+Pose Studio sends subject choices and aim updates to the server and uses the requesting loopback player for respawns. Benchmark UI and capture keep client counters, while the server counts entities, hashes game state and traces ticks. Pose Studio pages 33/33, a 20-frame capture with 30 tick records and state hash, 85 seat checks plus all views, 106 compile probes and Windows and Android native builds passed.

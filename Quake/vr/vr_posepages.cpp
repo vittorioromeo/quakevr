@@ -2,18 +2,19 @@
 // Studio's Subject menu, its aim target with Align to Target and the Dazzle Shield's Live, a strike's key times and
 // in-between keys, and the posing helpers' Problems and Undo History, as panel buttons.
 
+#include "vr_seat_dispatch.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_pose_subject.hpp"
 #include "q_types.h"
 #include "vr_posepages.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agpose.hpp"
-#include "vr_box3d.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
-#include "vr_progs.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_testkit.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_armed.hpp"
 
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "q_defs.h"
@@ -23,7 +24,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"
@@ -87,25 +87,15 @@ constexpr const char* armourNames[4]  = {"None", "Green", "Yellow", "Red"};
 constexpr const char* pieceNames[agarmor::NumPieces] =
     {"Cuirass", "Helmet", "Pauldron L", "Pauldron R", "Bracer L", "Bracer R", "Thigh L", "Thigh R", "Shin L", "Shin R"};
 
-struct Choice
-{
-    int  from{0};       // the entity it was read from (0: none yet)
-    bool edited{false}; // kind or weapons changed since (Respawn makes them)
-    int  kind{-1};      // toolgun::armed's
-    int  weapon{-1}, weapon2{0};
-    int  bayonet{0}; // 0 as spawned, 1 on (where one fits), 2 off: kept on the subject each frame
-    int  armour{0}, pieces{agarmor::allPieces};
-    int  piece{0}; // the piece < Piece > picks
-    int  respawns{0};
-};
+
 Choice choice; // seat-shared: the Subject page's
 
 // --- Aim (Tools > Aim Target, Align to Target, the Dazzle Shield's Live and Subject Aims) ---------------------------
 
-constexpr float       aimAhead    = 200.f; // units: the default target ahead of the subject (the Rig Studio's aimAhead)
-constexpr float       aimHeight   = 12.f;  // ... above its origin (its chest: the guns' height)
-constexpr float       aimSteps[3] = {1.f, 5.f, 25.f};
-constexpr float       dazzlePeriod   = 3.f; // s: the Dazzle Shield's Live rise and fall (the Rig Studio's)
+constexpr float aimAhead  = 200.f; // units: the default target ahead of the subject (the Rig Studio's aimAhead)
+constexpr float aimHeight = 12.f;  // ... above its origin (its chest: the guns' height)
+
+constexpr float       aimSteps[3]    = {1.f, 5.f, 25.f};
 constexpr const char* followNames[3] = {"Follow: Nothing", "Follow: Off Hand", "Follow: Head"};
 
 struct AimState
@@ -157,15 +147,6 @@ HelperState helper; // seat-shared
 
 // --- the subject ---------------------------------------------------------------------------------------------------
 
-[[nodiscard]] edict_t* subjectEdict(int ent)
-{
-    if (!sv.active || ent <= svs.maxclients || ent >= qcvm->num_edicts)
-    {
-        return nullptr;
-    }
-    edict_t* e = EDICT_NUM(ent);
-    return e->free ? nullptr : e;
-}
 
 // The weapons kind `kind` holds in its right hand (Fists first) or, beside `right`, its left (None first).
 int weaponList(int kind, int hand, int right, int* out, int most)
@@ -192,47 +173,7 @@ int weaponList(int kind, int hand, int right, int* out, int most)
 void seedChoice(int ent)
 {
     A::refresh();
-    const progs::ServerVm vm;
-    edict_t*              e = subjectEdict(ent);
-    if (!e)
-    {
-        return;
-    }
-    choice = Choice{ent, false, -1, -1, 0, choice.bayonet, 0, agarmor::allPieces, choice.piece, choice.respawns};
-    const char* model = PR_GetString(e->v.model);
-    for (int k = 0; k < A::kindCount(); k++)
-    {
-        choice.kind = !ZA_STRCMP(model, A::kindModel(k)) ? k : choice.kind; // (its model: QC renames the class)
-    }
-    // (its weapons: the right's code as QC kept it; the left's found by its model among the codes that pair with it)
-    const progs::FieldOffsets& f = progs::fields();
-    choice.weapon                = static_cast<int>(progs::fieldFloatOr(e, f.vr_ag_code, e->v.weapon));
-    choice.weapon                = choice.weapon == 0 ? -1 : choice.weapon;
-    choice.weapon2               = 0;
-    const int prop2              = f.vr_ag_prop2 >= 0 ? progs::fieldInt(e, f.vr_ag_prop2) : 0;
-    if (prop2 && choice.kind >= 0)
-    {
-        const char* m2 = PR_GetString(PROG_TO_EDICT(prop2)->v.model);
-        for (int i = 0; i < A::weaponCount() && choice.weapon2 == 0; i++)
-        {
-            const int c = A::weaponCode(i);
-            if (A::fits(choice.kind, c) && A::pairs(choice.kind, choice.weapon, c) && !ZA_STRCMP(m2, A::weaponModel(c)))
-            {
-                choice.weapon2 = c;
-            }
-        }
-    }
-    choice.armour    = za::clamp(static_cast<int>(progs::fieldFloatOr(e, progs::fields().vr_ar_type, 0.f)), 0, 3);
-    const int pieces = agarmor::entityPieces(ent) & agarmor::allPieces;
-    choice.pieces    = choice.armour > 0 ? pieces : agarmor::allPieces;
-    Con_Printf("posestudio: subject %d: %s (%s, %s; kinds %d), weapons %d %d\n",
-               ent,
-               choice.kind >= 0 ? A::kindName(choice.kind) : "no armed kind",
-               PR_GetString(e->v.classname),
-               model,
-               A::kindCount(),
-               choice.weapon,
-               choice.weapon2);
+    hosted::seed(ent, choice);
 }
 
 void respawn();
@@ -287,54 +228,28 @@ void stepWeapon(int hand, int by)
 void applyArmour()
 {
     const Note* n = D::subject();
-    if (!n || !sv.active)
+    if (!n || !svstatus::local().active)
     {
         return;
     }
-    const progs::ServerVm vm;
-    (void)agarmor::give(n->ent, choice.armour, choice.armour > 0 ? choice.pieces : 0);
+    hosted::armour(n->ent, choice);
 }
 
 // The subject made again where it stands, as the page's choice (the old one gone with what it owns).
 void respawn()
 {
     const Note* n = D::subject();
-    if (!n || !sv.active || choice.kind < 0)
+    if (!n || !svstatus::local().active || choice.kind < 0)
     {
         D::say("Respawn: walk up to an armed humanoid first");
         return;
     }
-    const progs::ServerVm vm;
-    edict_t*              e  = subjectEdict(n->ent);
-    const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-    if (!e || !fn || !progs::playerEdict())
+    const int num = hosted::replace(seat::currentCtx({}).index(), n->ent, choice);
+    if (num <= 0)
     {
-        D::say("Respawn: not here");
+        D::say(num < 0 ? "Respawn: not here" : va("%s could not be spawned here", A::kindSpawn(choice.kind)));
         return;
     }
-    const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-    const glm::vec3 angles{0.f, e->v.angles[1], 0.f};
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    PR_ExecuteProgram(fn); // (it and everything it owns: its weapons, their records, a worn tank)
-    edict_t* made = box3d::spawnClass(A::kindSpawn(choice.kind),
-                                      at,
-                                      angles,
-                                      nullptr,
-                                      "weapon",
-                                      static_cast<float>(choice.weapon),
-                                      false,
-                                      0.f,
-                                      "weapon2",
-                                      static_cast<float>(choice.weapon2));
-    if (!made)
-    {
-        D::say(va("%s could not be spawned here", A::kindSpawn(choice.kind)));
-        return;
-    }
-    const int num = NUM_FOR_EDICT(made);
-    (void)agarmor::give(num, choice.armour, choice.armour > 0 ? choice.pieces : 0);
     choice.from   = num;
     choice.edited = false;
     choice.respawns++;
@@ -1218,19 +1133,7 @@ void stop()
     bones::stop();
     rigstudio::vrAlignCancel();
     aim.aligning = false;
-    if (sv.active && (aim.aimedEnt || aim.dazzleEnt))
-    {
-        const progs::ServerVm      vm;
-        const progs::FieldOffsets& f = progs::fields();
-        if (edict_t* e = subjectEdict(aim.aimedEnt); e && f.vr_rs_aimon >= 0)
-        {
-            progs::setFieldFloat(e, f.vr_rs_aimon, 0.f);
-        }
-        if (edict_t* e = subjectEdict(aim.dazzleEnt); e && f.vr_ag_dazzle_hold >= 0)
-        {
-            progs::setFieldFloat(e, f.vr_ag_dazzle_hold, 0.f);
-        }
-    }
+    hosted::stop(aim.aimedEnt, aim.dazzleEnt);
     aim.aimedEnt  = 0;
     aim.dazzleEnt = 0;
     choice.edited = false;
@@ -1238,46 +1141,13 @@ void stop()
 
 void qcHold(int ent, bool subject)
 {
-    const progs::FieldOffsets& f = progs::fields();
-    edict_t*                   e = subjectEdict(ent);
-    if (!e)
-    {
-        return;
-    }
-    // Where it aims (QC .vr_rs_aim, .vr_rs_aimon: as the Rig Studio's subject): the subject while Aim is on
-    const bool aimed = subject && aim.on;
-    if (f.vr_rs_aim >= 0 && f.vr_rs_aimon >= 0 && (aimed || ent == aim.aimedEnt))
-    {
-        if (aimed && aim.aimedEnt != 0 && aim.aimedEnt != ent)
-        {
-            if (edict_t* old = subjectEdict(aim.aimedEnt))
-            {
-                progs::setFieldFloat(old, f.vr_rs_aimon, 0.f);
-            }
-        }
-        progs::setFieldVec(e, f.vr_rs_aim, aim.at);
-        progs::setFieldFloat(e, f.vr_rs_aimon, aimed ? 1.f : 0.f);
-        aim.aimedEnt = aimed ? ent : 0;
-    }
-    // The Dazzle Shield's Live: the subject in the Dazzle pose shielding, rising and falling (QC .vr_ag_dazzle_hold)
-    const bool dazzle = subject && aim.dazzleLive && D::pose() == agpose::Dazzle;
-    if (f.vr_ag_dazzle_hold >= 0 && (dazzle || ent == aim.dazzleEnt))
-    {
-        float hold = 0.f;
-        if (dazzle)
-        {
-            const double t  = sv.qcvm.time / static_cast<double>(dazzlePeriod);
-            const float  ph = static_cast<float>(t - static_cast<double>(static_cast<long long>(t)));
-            hold            = za::max(0.001f, 1.f - za::fabs(2.f * ph - 1.f));
-        }
-        progs::setFieldFloat(e, f.vr_ag_dazzle_hold, hold);
-        aim.dazzleEnt = dazzle ? ent : 0;
-    }
-    // The bayonet (Subject > Bayonet) kept on the subject's one gun
-    if (subject && choice.bayonet != 0)
-    {
-        rigstudio::keepBayonet(e, choice.bayonet);
-    }
+    hosted::hold(ent,
+                 subject && aim.on,
+                 subject && aim.dazzleLive && D::pose() == agpose::Dazzle,
+                 aim.at,
+                 subject ? choice.bayonet : 0,
+                 aim.aimedEnt,
+                 aim.dazzleEnt);
 }
 
 // vr_posestudio_test_pages2 (the studio on, a shotgun grunt within reach: quakevr/scenarios/posestudio_pages.txt): the
@@ -1372,10 +1242,8 @@ void testFrame()
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
                 {
-                    const progs::ServerVm vm;
-                    edict_t*              e = subjectEdict(n->ent);
-                    test.oldEnt             = n->ent;
-                    test.oldAt = e ? glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]} : glm::vec3{0.f};
+                    test.oldEnt = n->ent;
+                    test.oldAt  = hosted::sample(n->ent).origin;
                 }
                 const int respawns = choice.respawns;
                 press(Subject, 5); // (Right >: made at once, as the flat studio's Subject menu)
@@ -1393,14 +1261,11 @@ void testFrame()
         case 1: // the respawn: a new subject where the old one stood, with the weapon chosen
             if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
             {
-                const progs::ServerVm vm;
-                edict_t*              e = subjectEdict(n->ent);
-                const bool at = e &&
-                                glm::distance(glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]}, test.oldAt) < 2.f;
-                check(subjectEdict(test.oldEnt) == nullptr || subjectEdict(test.oldEnt) != e, "Respawn: the old one gone");
+                const auto e  = hosted::sample(n->ent);
+                const bool at = e.valid && glm::distance(e.origin, test.oldAt) < 2.f;
+                check(!hosted::sample(test.oldEnt).valid, "Respawn: the old one gone");
                 check(at, "Respawn: the new one where it stood");
-                check(e && static_cast<int>(progs::fieldFloatOr(e, progs::fields().vr_ag_code, 0.f)) == test.wantWeapon,
-                      "Respawn: holding the weapon chosen");
+                check(e.valid && e.weapon == test.wantWeapon, "Respawn: holding the weapon chosen");
                 check(agarmor::entityPieces(n->ent) == 1, "Respawn: wearing the armour chosen");
                 check(!choice.edited && choice.from == n->ent, "Respawn: the page on the new subject");
                 // < Right: the shotgun again (a gun: Align below), made at once
@@ -1419,10 +1284,8 @@ void testFrame()
         case 6: // the shotgun grunt made again; Aim (on by default, as the flat studio's), the Aim pose, then Align
             if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
             {
-                const progs::ServerVm vm;
-                edict_t*              e = subjectEdict(n->ent);
-                check(e && static_cast<int>(progs::fieldFloatOr(e, progs::fields().vr_ag_code, 0.f)) == 4,
-                      "< Right: the new subject holds the shotgun");
+                const auto e = hosted::sample(n->ent);
+                check(e.valid && e.weapon == 4, "< Right: the new subject holds the shotgun");
                 D::setPage(PageExtra + Aim);
                 check(aim.on && aim.placed && aim.placedFor == n->ent, "Aim: On by default (the target ahead)");
                 press(Aim, 2);
@@ -1441,10 +1304,8 @@ void testFrame()
             const int code = alignCode();
             if (n && test.wait > 72 && rigstudio::vrAimError(0, yaw, pitch))
             {
-                const progs::ServerVm vm;
-                edict_t*              e = subjectEdict(n->ent);
-                check(e && progs::fields().vr_rs_aimon >= 0 && progs::fieldFloat(e, progs::fields().vr_rs_aimon) != 0.f,
-                      "Aim: the subject's aim fields set");
+                const auto e = hosted::sample(n->ent);
+                check(e.valid && e.aiming, "Aim: the subject's aim fields set");
                 test.keyWas  = agpose::value(code);
                 test.undoWas = D::undoDepth();
                 aim.at += glm::vec3{0.f, 0.f, 20.f}; // (the target raised: the key must turn up)
