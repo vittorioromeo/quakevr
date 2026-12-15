@@ -7,10 +7,9 @@
 // (QVR_SVC_WEAPONATTACH by the weapon's id; another player's guns: their VrGunLook's), and where an attachment is drawn on
 // a weapon entity (view::placeAttachment, vr_view.cpp: held, holstered, lying, another player's).
 
-#include "q_defs.h"
-#include "common.h"
-#include "progs.h"
-#include "gl_model.h"
+struct qmodel_s;
+struct edict_s;
+struct sizebuf_s;
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -48,7 +47,7 @@ struct KindInfo
 };
 
 // wpnany: the kind whose own model `model` is (a loose bayonet's progs/bayonet.mdl), None: none.
-[[nodiscard]] int kindOfModel(const qmodel_t* model);
+[[nodiscard]] int kindOfModel(const qmodel_s* model);
 
 // The kind's data (null: none or unknown).
 [[nodiscard]] const KindInfo* info(int kind);
@@ -101,9 +100,9 @@ struct Mount
 // at the gun's mount (mountValues). `model`: the gun's (a weapon slot's, or a map pickup's: pickupRails in
 // vr_attach.cpp, the view gun's mount mapped onto the pickup). False if no bayonet fits it (or vr_attach_mount_show 0).
 constexpr const char* railModel = "progs/bayonet_mount.mdl";
-[[nodiscard]] bool    railMount(const qmodel_t* model, Mount& out);
+[[nodiscard]] bool    railMount(const qmodel_s* model, Mount& out);
 // The weapon slot whose bayonet mount the gun drawn with `model` takes (its own, or a pickup's gun's); -1 none.
-[[nodiscard]] int railSlot(const qmodel_t* model);
+[[nodiscard]] int railSlot(const qmodel_s* model);
 // A mount of `kind` made before its frame (its angles turned its model's own axes) as the frame's angles and place: the
 // same blade, its guard rolled level, its tip kept (vr_wofs_version 80). `size`: the mount's scale times the
 // attachment's own (Mount::scale * Mount::own).
@@ -113,7 +112,7 @@ void convertOldMount(int kind, glm::vec3& pos, glm::vec3& angles, float size);
 // attachment `kind` on the gun drawn with `model`, from the gun's drawn muzzle (view::weaponLocalGeometry), in the
 // gun's axes as drawn (frame 0, unturned: x forward, y left, z up; the whole model transform in it, its Offset too).
 // False if it doesn't fit.
-[[nodiscard]] bool fromMuzzle(qmodel_t* model, int kind, int what, glm::vec3& out);
+[[nodiscard]] bool fromMuzzle(qmodel_s* model, int kind, int what, glm::vec3& out);
 
 // Client: the attachment the weapon with id `uid` has (QVR_SVC_WEAPONATTACH), None if not known.
 [[nodiscard]] int kindOfUid(int uid);
@@ -126,9 +125,9 @@ void              registerCommands(); // vr_attach_mdl_dump
 
 // Server: the attachment of the weapon record `rec` (QC vr_weaponinst.qc), and of the record `ent`'s field `refOfs`
 // refers to (a hand's .weaponinst, a holster's, a prop's).
-[[nodiscard]] int kindOfRecord(edict_t* rec);
-[[nodiscard]] int kindOfRef(edict_t* ent, int refOfs);
+[[nodiscard]] int kindOfRecord(edict_s* rec);
+[[nodiscard]] int kindOfRef(edict_s* ent, int refOfs);
 void              serverFrame();                  // the records whose attachment changed, to every client (reliable)
-void              serverWriteAll(sizebuf_t* msg); // with the spawn state: every record's that has one
+void              serverWriteAll(sizebuf_s* msg); // with the spawn state: every record's that has one
 
 } // namespace qvr::attach

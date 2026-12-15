@@ -8,7 +8,9 @@
 #include "vr_weapons.hpp"
 #include "vr_adguns.hpp"
 #include "vr_gunvariants.hpp"
-#include "vr_anchor.hpp"
+#include "vr_anchor_text.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -24,7 +26,7 @@
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_slottable.hpp"
-#include "vr_hands.hpp"
+#include "vr_hand_angles.hpp"
 #include "vr_attach.hpp"
 #include "vr_protocol.hpp"
 
@@ -207,10 +209,31 @@ void onIdChanged(cvar_t* /* var */)
 void onChanged(cvar_t* var);
 
 // Whether a slot's ID names the model `name`: the same name, or (AD support) an AD soldier's gun's base name, whatever
-// its skin (adguns::slotNames): one gun, one slot.
+// its skin: one gun, one slot.
 [[nodiscard]] bool namesModel(const char* id, const char* name)
 {
-    return !ZA_STRCMP(id, name) || adguns::slotNames(id, name); // AD support (vr_adguns.cpp)
+    if (!ZA_STRCMP(id, name))
+        return true;
+    // Our burst rifle's variants: "<base>#adv<digits>" names each variant listed ("#adv" alone: all of them).
+    if (const char* v = ZA_STRSTR(name, adguns::variantSuffix))
+    {
+        const char*     own = ZA_STRSTR(id, adguns::variantSuffix);
+        const za::SizeT n   = static_cast<za::SizeT>(v - name) + ZA_STRLEN(adguns::variantSuffix);
+        if (!own || static_cast<za::SizeT>(own - id) + ZA_STRLEN(adguns::variantSuffix) != n || ZA_STRNCMP(id, name, n) != 0)
+        {
+            return false;
+        }
+        const char  digit  = name[n];
+        const char* listed = id + n;
+        return digit >= '0' && digit <= '9' && name[n + 1] == 0 && (!listed[0] || ZA_STRCHR(listed, digit) != nullptr);
+    }
+    const char* gun = ZA_STRSTR(name, adguns::suffix);
+    if (!gun)
+    {
+        return false;
+    }
+    const za::SizeT n = static_cast<za::SizeT>(gun - name) + ZA_STRLEN(adguns::suffix);
+    return ZA_STRLEN(id) == n && !ZA_STRNCMP(id, name, n);
 }
 
 } // namespace

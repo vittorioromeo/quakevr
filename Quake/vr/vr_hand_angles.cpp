@@ -1,5 +1,8 @@
 // Quake angle conversions used by both motion simulation and the view.
-#include "vr_hands.hpp"
+#include "vr_hand_angles.hpp"
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 #include "mathlib.h"
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -46,4 +49,19 @@ glm::vec3 rotateYaw(const glm::vec3& v, float degrees)
     const float s = za::sin(r);
     return {v.x * c - v.y * s, v.x * s + v.y * c, v.z};
 }
+glm::vec3 redirect(const glm::vec3& v, const glm::vec3& angles)
+{
+    glm::vec3 fwd, right, up;
+    angleVectors(angles, fwd, right, up);
+    return fwd * v.x + right * v.y + up * v.z;
+}
+
+// Quake angles' axes (forward, left, up).
+glm::mat3 basisOf(const glm::vec3& angles)
+{
+    glm::vec3 f, r, u;
+    angleVectors(angles, f, r, u);
+    return glm::mat3{f, -r, u};
+}
+
 } // namespace qvr::hands

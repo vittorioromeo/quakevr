@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "vr_anchor_text.hpp"
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "render.h"
@@ -45,8 +46,6 @@ struct DrawnPoses
 // weapons' screens, ~10 ms in the frame a gun first lay near you: archive/ROUND22.md "Frame spikes").
 void prepare(const qmodel_t* model, const char* anchor);
 
-// Whether `text` is an anchor (three numbers).
-[[nodiscard]] bool isAnchor(const char* text);
 
 // The same for the model's vertex `vertex` (its file's order): not an attachment (the melee HUD's embers, off a random
 // vertex).

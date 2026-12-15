@@ -230,7 +230,6 @@ server -> client ?hostedLight@stealth@qvr@@YAMPEBUqmodel_s@@AEBU?$vec@$02M$0A@@g
 server -> client ?hovering@cut@grass@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEAH11@Z
 server -> client ?idle@worldrelight@qvr@@YA_NXZ
 server -> client ?index@mapindex@qvr@@YAAEBUIndex@12@XZ
-server -> client ?info@attach@qvr@@YAPEBUKindInfo@12@H@Z
 server -> client ?init@netrag@qvr@@YAXXZ
 server -> client ?initClient@lagcomp@qvr@@YAXXZ
 server -> client ?initClient@navfollow@qvr@@YAXXZ
@@ -253,7 +252,6 @@ server -> client ?kindModel@beastarmour@qvr@@YAPEBDH@Z
 server -> client ?kindNamed@beastarmour@qvr@@YA_NPEBD@Z
 server -> client ?kindOf@layout@beastarmour@qvr@@YAPEAUBeastarmourKind@123@PEBD@Z
 server -> client ?kindOfModel@admelee@qvr@@YAHPEBD@Z
-server -> client ?kindOfModel@attach@qvr@@YAHPEBUqmodel_s@@@Z
 server -> client ?knownWearer@detail@agarmor@qvr@@YA_NPEBD@Z
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
@@ -310,7 +308,6 @@ server -> client ?modelProfile@legsweep@qvr@@YAXPEAUqmodel_s@@AEAUMeasure@12@@Z
 server -> client ?modelStatus@brushview@qvr@@YAPEBDHPEBUqmodel_s@@@Z
 server -> client ?monkeyHands@observation@climbrope@qvr@@YAHAEAM00@Z
 server -> client ?motionTest_f@ragdoll@qvr@@YAXXZ
-server -> client ?mount@attach@qvr@@YA?AUMount@12@HH@Z
 server -> client ?movingCount@rubble@qvr@@YAHXZ
 server -> client ?muzzle@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_s@@HAEBU34@1@Z
 server -> client ?near@carveobs@qvr@@YAXW4Kind@12@AEBU?$vec@$02M$0A@@glm@@MAEAH2PEAU45@@Z
@@ -325,7 +322,6 @@ server -> client ?of@rigdata@qvr@@YAPEBUModelData@12@PEBUqmodel_s@@@Z
 server -> client ?oldWays@agarms@qvr@@YAHXZ
 server -> client ?on@dirparryviz@qvr@@YA_NXZ
 server -> client ?on@disarmviz@qvr@@YA_NXZ
-server -> client ?onGun@attach@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUMount@12@AEBU34@@Z
 server -> client ?onHostError@profile@qvr@@YAHXZ
 server -> client ?onLoadGame@drips@qvr@@YAXXZ
 server -> client ?onLoadGame@savefx@qvr@@YAXXZ
@@ -395,7 +391,6 @@ server -> client ?readSaveLines@permdecals@qvr@@YAXPEBD@Z
 server -> client ?readSaveLines@savefx@qvr@@YAXPEBD@Z
 server -> client ?received@carveobs@qvr@@YA_NH@Z
 server -> client ?recordEvent@motion@qvr@@YAX$$QEAUEvent@12@@Z
-server -> client ?redirect@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBU34@0@Z
 server -> client ?refresh@checklist@qvr@@YAX_N@Z
 server -> client ?registerClientCommands@geomoddoors@qvr@@YAXXZ
 server -> client ?registerOverlay@ragtool@qvr@@YAXXZ
@@ -640,9 +635,6 @@ server -> client vr_profcounts
 server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
-shared -> client ?composeMountDefaults@attach@qvr@@YAXAEBUMountValues@12@AEAU312@@Z
-shared -> client ?convertOldMount@attach@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0M@Z
-shared -> client ?convertToMountOffsets@attach@qvr@@YAXAEAUMountValues@12@00@Z
 shared -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
 shared -> client ?displayPeriodMs@profile@qvr@@YANXZ
 shared -> client ?dropModels@geomodwater@qvr@@YAXAEAUScene@12@@Z
@@ -651,7 +643,6 @@ shared -> client ?endPreview@bodycal@qvr@@YAXXZ
 shared -> client ?firstStartForGpu@gfxpresets@qvr@@YAXXZ
 shared -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 shared -> client ?info_f@bodyclone@qvr@@YAXXZ
-shared -> client ?isAnchor@anchor@qvr@@YA_NPEBD@Z
 shared -> client ?layersAndOverlays@xrruntime@qvr@@YA?AVString@za@@XZ
 shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
 shared -> client ?logPath@xrruntime@qvr@@YAPEBDXZ
@@ -672,7 +663,6 @@ shared -> client ?restVertices@anchor@qvr@@YA_NPEBDAEAV?$Vector@U?$vec@$02M$0A@@
 shared -> client ?rigForName@rig2@qvr@@YAPEAURig@12@PEBD@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
-shared -> client ?slotNames@adguns@qvr@@YA_NPEBD0@Z
 shared -> client ?statusLine@xrruntime@qvr@@YAPEBDXZ
 shared -> client ?stepBegin@loadbar@qvr@@YAXPEBD@Z
 shared -> client ?stepEnd@loadbar@qvr@@YAXXZ

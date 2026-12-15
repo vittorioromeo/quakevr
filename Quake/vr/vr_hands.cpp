@@ -1318,21 +1318,6 @@ glm::vec3 palmPoint(const State& s, int hand)
     return s.palmValid[hand] ? s.pos[hand] + redirect(s.palmLocal[hand], s.rot[hand]) : s.pos[hand];
 }
 
-glm::vec3 redirect(const glm::vec3& v, const glm::vec3& angles)
-{
-    glm::vec3 fwd, right, up;
-    angleVectors(angles, fwd, right, up);
-    return fwd * v.x + right * v.y + up * v.z;
-}
-
-// Quake angles' axes (forward, left, up).
-glm::mat3 basisOf(const glm::vec3& angles)
-{
-    glm::vec3 f, r, u;
-    angleVectors(angles, f, r, u);
-    return glm::mat3{f, -r, u};
-}
-
 namespace
 {
 

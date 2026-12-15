@@ -12308,3 +12308,8 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - Remote gait samples the same entity segment as the rendered player. A held pose or a displacement beyond the stance reset distance no longer starts a run. Pose history spans the same 40 samples as body positions, allocated once per interpolated peer. Local play keeps the direct path and adds no buffering.
 - The wall jump pose eases off the last reachable point as the player travels away from the wall. The trace count, physics and input timing are unchanged. Four dedicated body sync runs passed all four wall jumps (3.1 to 4.5 units worst error within the 6 unit limit). One kick still missed the limit. Local two-seat leg checks passed 9/9.
+
+### Shared model settings (2026-12-15)
+
+- Both sides use the same mounting transforms, hand-angle conversions, anchor text parser and slot matching. Attachment headers forward declare the three engine types. Client replication, rendering and model export remain separate.
+- Removed ten cross-side references. Checked 90 translation units independently, Windows development, both release checks, Android native, boundary probes, local leg sync and the inventory ceilings. The development inventory has 636 server-to-client, 45 shared-to-client and 71 shared-to-server symbols.
