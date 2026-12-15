@@ -2585,7 +2585,7 @@ void info_f()
     Con_Printf("rope_info: done\n");
 }
 
-// vr_rope_spawn [chain] [length] [strung]: a rope (1: a chain) hung 96 units ahead of the first player, as the toolgun
+// vr_rope_spawn [chain] [length] [strung]: a rope (1: a chain) hung 96 units ahead of the caller, as the toolgun
 // hangs one (from the ceiling above, or its length up), with the spawn panel's other settings (a test aid; the MP
 // test's). (twochain) `strung`: strung across instead, 96 units each side of that point and 96 up, as the toolgun's
 // two-point tiles string one (toolgunStrung; the length unused).
@@ -2597,11 +2597,7 @@ void spawn_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = nullptr;
-    for (int c = 0; c < svs.maxclients && !player; c++)
-    {
-        player = svs.clients[c].active ? svs.clients[c].edict : nullptr;
-    }
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         Con_Printf("vr_rope_spawn: no player\n");

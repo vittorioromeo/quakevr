@@ -385,6 +385,9 @@ struct ServerVm
     const int slot = seat::serverSlot(seatIndex);
     return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
 }
+// Placement commands use their issuing seat. The dedicated console targets the first connected player.
+[[nodiscard]] edict_t* placementPlayer(int localSeat);
+
 // The local (listen) server's player, its own client's edict (hostSlot); null when not hosting or that client is not in
 // the game. A dedicated server's: client 0's, as before (it has no own client).
 [[nodiscard]] int             localPlayerSlot();

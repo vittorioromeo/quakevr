@@ -1607,7 +1607,6 @@ Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushbake.cpp|@cl 2
 Quake/vr/vr_brushbake.cpp|baked 1
-Quake/vr/vr_brushes.cpp|@playerEdict 1
 Quake/vr/vr_brushes.cpp|@qcvm 3
 Quake/vr/vr_brushes.cpp|@sv 47
 Quake/vr/vr_brushes.cpp|adoptEdict 1
@@ -1617,7 +1616,6 @@ Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes.cpp|serverWorldReset 1
 Quake/vr/vr_brushes.cpp|textureCache 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
-Quake/vr/vr_brushes_diag.cpp|@playerEdict 1
 Quake/vr/vr_brushes_model.cpp|emptyBuilt 1
 Quake/vr/vr_brushes_model.cpp|emptyClipnode 1
 Quake/vr/vr_brushes_model.cpp|emptyPlane 1

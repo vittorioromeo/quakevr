@@ -74,7 +74,7 @@ TrenchBroom: `Misc/trenchbroom/entities.fgd` (merged into the generated `quakevr
 **Rope Settings (length, thickness, ...)** opens the settings page for the next one made: Length, Thickness, Pieces
 (0: auto), Mass (0: auto), Stiffness, Damping, Pin the Bottom (the `vr_rope_spawn_*` cvars, each player's own); Back.
 The trigger hangs it from the ceiling above where the ghost stands (aim at the floor under a ceiling), or its length up
-where there is no ceiling within reach; the ghost is a single link. A scenario's or the Rag Tool's spawn
+where there is no ceiling within reach. Each seat previews the shape against its local copy of the world, including on a remote server. A scenario's or the Rag Tool's spawn
 (`toolgun::spawnEntryAt`) hangs it the same way.
 
 The rope follows its entity: moved by a map's mover or the physgun, its top goes with it.
@@ -325,7 +325,7 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
 
 - `vr_rope_info`: the server's ropes (`rope_sv:` lines: entity, points, style, bottom, speed, settings) and the client's
   copies (`rope_cl:`), then `rope_info: done`. Debug > Tests > Climbable Ropes > Print the Climbable Ropes.
-- `vr_rope_spawn [chain] [length]`: one hung 96 units ahead of the first player (a test aid, the MP test's).
+- `vr_rope_spawn [chain] [length]`: one hung 96 units ahead of the invoking seat (first active player for a dedicated console).
 - `vr_rope_push <x> <y> <z>`: every rope's free points given that speed (units/s).
 - `vr_rope_climb_test <play>` / `vr_rope_climb_check <what> [<n>]`: the climbing test (below). Debug > Tests > Climbable
   Ropes > Hang a Rope Ahead / Hang a Chain Ahead (`vr_rope_spawn`): one to climb anywhere.
