@@ -2455,6 +2455,7 @@ extern "C" void VR_ClientLoadedBits(client_t* client)
 extern "C" void VR_ClientReset(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
+    mpavatar::serverReset(clientNum); // (his avatar calibration gone; the clients told)
     qvr::mem::resetConnection(clientNum);
     if (clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()))
     {
@@ -2477,7 +2478,6 @@ extern "C" void VR_ClientReset(client_t* client)
     moveguard::serverReset(clientNum);   // (his values held, his room-scale budget)
     predict::serverReset(clientNum);     // (his queued moves and their clock, B8)
     netsnap::serverReset(clientNum);     // (and his snapshots: the next whole until he acknowledges one, B7b)
-    mpavatar::serverReset(clientNum);    // (his avatar calibration gone; the clients told)
     voicechat::serverReset(clientNum);   // (his voice frames and budget, B10v)
     clientprefs::serverReset(clientNum); // (and his preferences: the server's until the next player's come)
     toolgun::clientDropped(clientNum);   // (what his physgun held let go of: sysaudit2)

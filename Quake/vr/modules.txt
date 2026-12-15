@@ -553,3 +553,5 @@ server authoritative vr/vr_beastarmour_server
 client local vr/vr_agarmor
 server replicated vr/vr_agarmor_server
 shared stateless vr/vr_agarmor_plate
+client replicated vr/vr_mpavatar
+server authoritative vr/vr_mpavatar_server

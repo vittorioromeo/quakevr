@@ -32,4 +32,5 @@ Quake/vr/vr_legsweep.cpp|sweeps A monster cooldown and fall trace belong to the 
 Quake/vr/vr_flatlegsweep_server.cpp|sweepers Each connection owns its sweep contacts and reports until disconnect or map change.
 Quake/vr/vr_flatpress_server.cpp|reachStates Remote button bounds and clears belong to each connection and map.
 Quake/vr/vr_humlook_server.cpp|published One reliable broadcast baseline for all clients in this world.
+Quake/vr/vr_mpavatar_server.cpp|received Calibration for each connected player, replicated to observers.
 Quake/vr/vr_agarmor_server.cpp|published Reliable armour state shared by active clients and join snapshots for this map.

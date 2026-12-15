@@ -12252,3 +12252,7 @@ Beast fit 101, multiplayer listen 19, dedicated 17, full seat matrix and platfor
 ### Armour replica and plate geometry (2026-12-15)
 
 Server hit checks and the map's published armour state are separate from per-seat rendering. A joining client gets the published set without resetting pending changes for everyone. Plate splitting and frame construction share geometry code. Windows development and both release checks, Android native, 106 boundary probes, 87 seat checks and the seat matrix passed. Armour gear 2/2, model and silhouette checks 9/9 (pixel reader pointed at lane 1), beast fit 101/101, multiplayer listen 19/19 and dedicated 17/17.
+
+### Multiplayer avatar calibration (2026-12-15)
+
+Store each view's received and own calibration with its avatar copies. The server keeps incoming settings per connection, announces a departure before the slot resets, and owns outgoing gear, movement, hand holds and force grabs. The packet format is unchanged. Avatar 18/18, calibration 10/10, body 13/13, holsters 16/16, sync 12/12, death body 42/42, seat matrix and 106 boundary probes passed along with Windows and Android builds.

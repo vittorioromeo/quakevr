@@ -1,5 +1,6 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
+#include "vr_mpavatar_cal.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
 #include "q_types.h"
@@ -23,7 +24,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -87,11 +87,9 @@
 #include "vr_hull.hpp"
 #include "vr_move.hpp"
 #include "vr_netsnap_client.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_render.hpp"
 #include "vr_seated.hpp"
-#include "vr_server.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_muzzlewisps.hpp"
@@ -136,6 +134,25 @@ void drawLighter(const SeatCtx& ctx, int e, const VrDrawnLamp& l, const glm::vec
 
 namespace qvr::mpavatar
 {
+using namespace calibration;
+void calibration::printVec(const char* name, const glm::vec3& v)
+{
+    Con_Printf(" %s=%.1f %.1f %.1f", name, v.x, v.y, v.z);
+}
+
+void calibration::printCurls(const char* name, const VrDrawnHand& h)
+{
+    Con_Printf(" %s=", name);
+    for (const auto& finger : h.curl)
+    {
+        for (const float c : finger)
+        {
+            Con_Printf("%.3f ", c);
+        }
+    }
+    Con_Printf("%.3f %.3f %.3f", h.thumb.x, h.thumb.y, h.thumb.z);
+}
+
 
 namespace
 {
@@ -256,6 +273,13 @@ struct DrawnAll
 constexpr int firstDollSlot = avatar::firstDollSlot;
 // Splitscreen (split11): each seat's client reads the other players' avatars (its own player's skipped) and draws
 // them in its own pass, so each seat has its own copies, their histories and what it drew of them; one seat: seat 0's.
+struct CalState
+{
+    Calibration of[MAX_SCOREBOARD + 1]; // the client's: by player entity
+    bool        has[MAX_SCOREBOARD + 1]{};
+    Calibration own; // this client's own, as its settings are now (addEntities: your dead body drawn as yours)
+};
+
 struct Copies
 {
     Avatar        avatars[MAX_SCOREBOARD + 1]; // by player entity (0 unused)
@@ -268,6 +292,7 @@ struct Copies
     // splitview (his item 5, 2026-11-28): this seat's own calibration as last sent up (sendCalibration): each seat's
     // client sends its own. Seat-shared, seat 1's sending stopped seat 2's: the server never had his, and the others
     // drew him at the defaults (no flat body height: another height, his feet off the floor).
+    CalState    cal;
     Calibration lastSent;
     bool        sent{false};
     double      nextSend{0.0};
@@ -320,23 +345,6 @@ glm::vec3 entityOrigin(int ent)
                : glm::vec3{0.f};
 }
 
-void printVec(const char* name, const glm::vec3& v)
-{
-    Con_Printf(" %s=%.1f %.1f %.1f", name, v.x, v.y, v.z);
-}
-
-void printCurls(const char* name, const VrDrawnHand& h)
-{
-    Con_Printf(" %s=", name);
-    for (const auto& finger : h.curl)
-    {
-        for (const float c : finger)
-        {
-            Con_Printf("%.3f ", c);
-        }
-    }
-    Con_Printf("%.3f %.3f %.3f", h.thumb.x, h.thumb.y, h.thumb.z);
-}
 
 // A posed body's joints (the harness's mp_body): its scale (world units a metre), the head it was posed under and its
 // head bone, the pelvis, the wrists (per hand), the ankles (per side). No newline.
@@ -932,59 +940,7 @@ void avatars_f()
                    static_cast<double>(dir.y),
                    static_cast<double>(dir.z));
     }
-    if (sv.active)
-    {
-        PR_SwitchQCVM(&sv.qcvm); // (server::clientMove: the edicts' numbers)
-        for (int i = 0; i < svs.maxclients; i++)
-        {
-            const client_t& c = svs.clients[i];
-            const VrMove*   m = c.active && c.spawned && c.edict ? server::clientMove(c.edict) : nullptr;
-            if (!m)
-            {
-                continue;
-            }
-            // (as the avatar places them: the drawn hands from the origin his client drew them at, on his entity now)
-            const glm::vec3 origin{c.edict->v.origin[0], c.edict->v.origin[1], c.edict->v.origin[2]};
-            Con_Printf("mp_avatar_sv: ent=%d", i + 1);
-            printVec("head", m->headPos);
-            printVec("hand0", origin + m->drawn[0].handOrigin - m->origin);
-            printVec("hand1", origin + m->drawn[1].handOrigin - m->origin);
-            printVec("rot1", m->drawn[1].handAngles);
-            VrDrawnHand q[2] = {m->drawn[0], m->drawn[1]};
-            for (VrDrawnHand& h : q)
-            {
-                for (auto& finger : h.curl)
-                {
-                    for (float& cv : finger)
-                    {
-                        cv = quantizedCurl(cv); // (as sent)
-                    }
-                }
-            }
-            printCurls("curl0", q[0]);
-            printCurls("curl1", q[1]);
-            Con_Printf(" flags=%d %d wmdl=%d %d wpn=%d %d\n",
-                       m->drawn[0].flags,
-                       m->drawn[1].flags,
-                       m->drawn[0].weaponModel,
-                       m->drawn[1].weaponModel,
-                       static_cast<int>(c.edict->v.weapon),
-                       static_cast<int>(progs::fieldFloatOr(c.edict, progs::fields().weapon2, 0.f)));
-            // (QC's holsterpos for him: B6b)
-            for (int slot = 0; slot < VrDrawnHolsters::count; slot++)
-            {
-                if (glm::vec3 at; server::holsterPoint(c.edict, slot, at))
-                {
-                    Con_Printf("mp_holster_sv: ent=%d slot=%d at=%.2f %.2f %.2f\n", i + 1, slot, at.x, at.y, at.z);
-                }
-            }
-        }
-        int       sent = 0, skipped = 0;
-        long long bytes = 0;
-        server::avatarCounts(sent, skipped, bytes);
-        Con_Printf("mp_avatar_sent: sent=%d skipped=%d bytes=%lld\n", sent, skipped, bytes);
-        PR_SwitchQCVM(nullptr);
-    }
+    calibration::printHosted();
     printCalibrations();
     playercolour::report(); // (fxhsl: the players' colours as this client has them)
     Con_Printf("mp_avatars: done\n");
@@ -1960,8 +1916,7 @@ const CalField calFields[numCalFields] = {
     {"sway", &vr_body_motion_vr, 100.f, 0, 100}, // hundredths (vrbody)
     {"hsway", &vr_body_holster_sway, 100.f, 0, 100},
 };
-// "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
-constexpr int calCommandVersion = 7;
+
 
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
@@ -1971,34 +1926,21 @@ constexpr int defaultHolsterCal[holsterCalCount] =
      1,   737,  676, 1000, 0,    -1,   264,  344,  -524, 779,  939, 191, -286, 134, // the uppers'
      344, 524,  779, 939,  -191, -286, 134};
 
-struct CalState
-{
-    Calibration of[MAX_SCOREBOARD + 1]; // the client's: by player entity
-    bool        has[MAX_SCOREBOARD + 1]{};
-    Calibration slot[MAX_SCOREBOARD]; // the server's: by client slot
-    bool        slotHas[MAX_SCOREBOARD]{};
-    Calibration own; // this client's own, as its settings are now (addEntities: your dead body drawn as yours)
-};
-// seat-shared: other players' copies, by player (the effects: phase 7)
-CalState cal;
 
 // Player entity `e`'s calibration as this client has it: yours your own settings', another's as he sent it (null: none).
 [[nodiscard]] const Calibration* calOf(int e)
 {
     if (e > 0 && e == cl.viewentity)
     {
-        return &cal.own;
+        return &copies().cal.own;
     }
-    return e > 0 && e <= MAX_SCOREBOARD && cal.has[e] ? &cal.of[e] : nullptr;
+    return e > 0 && e <= MAX_SCOREBOARD && copies().cal.has[e] ? &copies().cal.of[e] : nullptr;
 }
 
 // calFields' places (setupBody).
 constexpr int calGloves = 6, calGloveHue = 7, calGloveSat = 8, calGloveLight = 9, calNails = 10, calTone = 11,
               calNailHue = 25, calNailSat = 26, calNailLight = 27, calNailGloss = 28;
-constexpr int calHeight = 0, calArm = 2, calScale = 3, calBody = 12, calBuild = 13, calBracers = 14, calPauldrons = 15,
-              calUpper = 16, calTweakUpper = 18, calShoulders = 20, calRise = 23, calSwing = 24, calSitting = 29,
-              calFlatHeight = 30, calPauldronStyle = 31, calPauldronSize = 32, calPauldronFollow = 33,
-              calPauldronOffset = 34;
+
 
 // Avatar `e`'s body (vr_mp_body; MP_PLAN.md, B2d): posed by the code that poses your own (avatar::poseOther), from his
 // head, his drawn hands (their wrists, as your own body's arms take yours) and how his client poses his body (a.body),
@@ -2313,28 +2255,28 @@ HolsterCheckSaved holsterCheckSaved;
 void holsterCheck_f()
 {
     Calibration        c;
-    HolsterCheckSaved& sv = holsterCheckSaved;
-    sv.vars.clear();
-    sv.text.clear();
+    HolsterCheckSaved& saved = holsterCheckSaved;
+    saved.vars.clear();
+    saved.text.clear();
     for (cvar_t* v = Cvar_FindVarAfter("", CVAR_ARCHIVE); v; v = Cvar_FindVarAfter(v->name, CVAR_ARCHIVE))
     {
         if (!Q_strncmp(v->name, "vr_", 3) && v->default_string && Q_strcmp(v->string, v->default_string))
         {
-            sv.vars.pushBack(v);
+            saved.vars.pushBack(v);
             for (const char* p = v->string; *p; p++)
             {
-                sv.text.pushBack(*p);
+                saved.text.pushBack(*p);
             }
-            sv.text.pushBack(0);
+            saved.text.pushBack(0);
         }
     }
-    for (cvar_t* v : sv.vars)
+    for (cvar_t* v : saved.vars)
     {
         Cvar_SetQuick(v, v->default_string);
     }
     fillOwnHolsters(c);
-    const char* at = sv.text.data();
-    for (cvar_t* v : sv.vars)
+    const char* at = saved.text.data();
+    for (cvar_t* v : saved.vars)
     {
         Cvar_SetQuick(v, at);
         at += Q_strlen(at) + 1;
@@ -2385,29 +2327,6 @@ void printCal(const char* what, int ent, const Calibration& c)
     Con_Printf("\n");
 }
 
-[[nodiscard]] bool serverSendsCal()
-{
-    return sv.active && svs.maxclients > 1 && (sv.protocolflags & PRFL_QUAKEVR) != 0; // (vr_api.h)
-}
-
-void writeCal(sizebuf_t* msg, int slot)
-{
-    if (msg->cursize + 4 + numCalFields * 2 > msg->maxsize)
-    {
-        return; // (a full reliable buffer: the next change or spawn sends it)
-    }
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_AVATARCAL);
-    MSG_WriteByte(msg, slot);
-    MSG_WriteByte(msg, cal.slotHas[slot] ? 1 : 0);
-    if (cal.slotHas[slot])
-    {
-        for (const int v : cal.slot[slot].v)
-        {
-            MSG_WriteShort(msg, v);
-        }
-    }
-}
 
 // vr_mp_avatars' calibrations: the other players' as this client has them ("mp_avatar_cal:"), its own now
 // ("mp_avatar_cal_own:") and, hosting, the server's per client ("mp_avatar_cal_sv:").
@@ -2417,57 +2336,38 @@ void printCalibrations()
     {
         for (int e = 1; e <= MAX_SCOREBOARD; e++)
         {
-            if (cal.has[e])
+            if (copies().cal.has[e])
             {
-                printCal("mp_avatar_cal", e, cal.of[e]);
+                printCal("mp_avatar_cal", e, copies().cal.of[e]);
             }
         }
         printCal("mp_avatar_cal_own", cl.viewentity, ownCalibration());
     }
-    if (sv.active)
-    {
-        for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
-        {
-            if (cal.slotHas[slot])
-            {
-                printCal("mp_avatar_cal_sv", slot + 1, cal.slot[slot]);
-            }
-        }
-    }
-}
-
-// "vr_avatarcal <version> <field>...": a client's calibration (sendCalibration), kept for his slot and, changed, passed
-// on to every client.
-void avatarcal_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client)
-    {
-        return;
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot < 0 || slot >= MAX_SCOREBOARD || Cmd_Argc() != 2 + numCalFields || Q_atoi(Cmd_Argv(1)) != calCommandVersion)
-    {
-        return;
-    }
-    Calibration c;
-    for (int i = 0; i < numCalFields; i++)
-    {
-        c.v[i] = calClamp(i, Q_atoi(Cmd_Argv(2 + i)));
-    }
-    if (cal.slotHas[slot] && cal.slot[slot] == c)
-    {
-        return;
-    }
-    cal.slot[slot]    = c;
-    cal.slotHas[slot] = true;
-    if (serverSendsCal())
-    {
-        writeCal(&sv.reliable_datagram, slot);
-    }
+    calibration::printSlots();
 }
 
 } // namespace
 
+int calibration::clampValue(int field, int v)
+{
+    return calClamp(field, v);
+}
+Calibration calibration::localSettings()
+{
+    return ownCalibration();
+}
+bool calibration::localFlat()
+{
+    return flatplay::active();
+}
+int calibration::defaultBuild()
+{
+    return view::BodyDraw{}.build;
+}
+void calibration::print(const char* label, int e, const Calibration& c)
+{
+    printCal(label, e, c);
+}
 bool Calibration::operator==(const Calibration& o) const
 {
     for (int i = 0; i < numCalFields; i++)
@@ -2482,7 +2382,7 @@ bool Calibration::operator==(const Calibration& o) const
 
 const Calibration* calibrationOf(int ent)
 {
-    return ent > 0 && ent <= MAX_SCOREBOARD && cal.has[ent] ? &cal.of[ent] : nullptr;
+    return ent > 0 && ent <= MAX_SCOREBOARD && copies().cal.has[ent] ? &copies().cal.of[ent] : nullptr;
 }
 
 int voiceOf(int ent)
@@ -2495,52 +2395,9 @@ int voiceOf(int ent)
     {
         return vr_voice.value >= 0.5f ? 1 : 0; // (yours, as set now; single player: the only player)
     }
-    return cal.has[ent] ? cal.of[ent].v[calVoice] : -1;
+    return copies().cal.has[ent] ? copies().cal.of[ent].v[calVoice] : -1;
 }
 
-bool serverWorldScale(int slot, float& scale)
-{
-    constexpr int scaleField = 3; // (calFields' "scale": thousandths)
-    static_assert(scaleField < numCalFields);
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !cal.slotHas[slot] || calFields[scaleField].var != &vr_world_scale)
-    {
-        return false;
-    }
-    scale = static_cast<float>(cal.slot[slot].v[scaleField]) / calFields[scaleField].scale;
-    return true;
-}
-
-bool serverBody(int slot, int& build, float& scale)
-{
-    if (slot < 0 || slot >= MAX_SCOREBOARD || vr_mp_body.value == 0.f)
-    {
-        return false;
-    }
-    // (single player: no calibration is sent, your own settings are the server's)
-    const bool        own = svs.maxclients <= 1;
-    const Calibration c   = own ? ownCalibration() : cal.slot[slot];
-    if (!own && !cal.slotHas[slot])
-    {
-        // (none came: a bot, or a client that sends none -- the default build at the default player's height and world
-        // scale, as setupBody draws one: units::botEyeUnits)
-        build = view::BodyDraw{}.build;
-        scale = units::defaultWorldScale();
-        return true;
-    }
-    if (c.v[calBody] == 0)
-    {
-        return false; // (his body off: id's ranger, as his living copy is his player model)
-    }
-    build = za::clamp(c.v[calBuild], 0, 3);
-    // (the body's size as setupBody draws it: his world scale's units a metre, his eyes' height over the model's; a
-    // flat-screen player's his flat body height, as his living avatar is drawn: the server knows him flat from his moves)
-    const bool flat   = (own && flatplay::active()) ||
-                        (sv.active && slot < svs.maxclients && hull::isFlat(EDICT_NUM(slot + 1)));
-    const int  height = c.v[flat ? calFlatHeight : calHeight];
-    scale = (static_cast<float>(c.v[calScale]) / 1000.f) * (static_cast<float>(height) / 1000.f) / units::modelEyeHeight;
-    scale = za::clamp(scale, 0.5f, 2.f);
-    return true;
-}
 
 namespace
 {
@@ -2593,18 +2450,12 @@ namespace
 
 } // namespace
 
-const ragdoll::Rig* serverDollRig(const ragdoll::Rig* rig, int owner, float scale)
+const ragdoll::Rig* calibration::fitRig(const ragdoll::Rig* rig, const Calibration* c, float scale, int owner)
 {
-    if (!isDollRig(rig) || owner < 1 || owner > MAX_SCOREBOARD)
-    {
+    if (!isDollRig(rig))
         return rig;
-    }
-    // (as serverBody: single player your own settings, a client his calibration, none (a bot) the default body)
-    const int                  slot = owner - 1;
-    const bool                 own  = svs.maxclients <= 1;
-    const Calibration          c    = own ? ownCalibration() : cal.slot[slot];
-    const ragdoll::Proportions p    = dollProportions(own || cal.slotHas[slot] ? &c : nullptr, *rig, scale);
-    const ragdoll::Rig*        out  = ragdoll::proportioned(rig, p);
+    const auto          p   = dollProportions(c, *rig, scale);
+    const ragdoll::Rig* out = ragdoll::proportioned(rig, p);
     Con_DPrintf("dollrig: owner %d, %s, scale %.3f: upper arm x%.3f, forearm x%.3f, shoulders %.2f %.2f %.2f%s\n",
                 owner,
                 rig->model->name,
@@ -2617,6 +2468,7 @@ const ragdoll::Rig* serverDollRig(const ragdoll::Rig* rig, int owner, float scal
                 out == rig ? " (the model's own)" : "");
     return out;
 }
+
 
 const ragdoll::Rig* clientDollRig(const ragdoll::Rig* rig, const entity_t* e, float scale)
 {
@@ -2676,78 +2528,11 @@ void parseCalibration()
     const int ent = slot + 1;
     if (ent > 0 && ent <= MAX_SCOREBOARD)
     {
-        cal.of[ent]  = c;
-        cal.has[ent] = has;
+        copies().cal.of[ent]  = c;
+        copies().cal.has[ent] = has;
     }
 }
 
-void serverReset(int slot)
-{
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !cal.slotHas[slot])
-    {
-        return;
-    }
-    cal.slotHas[slot] = false;
-    if (serverSendsCal())
-    {
-        writeCal(&sv.reliable_datagram, slot); // (none now: the clients forget his)
-    }
-}
-
-void serverWriteAll(sizebuf_t* msg)
-{
-    if (!serverSendsCal())
-    {
-        return;
-    }
-    for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
-    {
-        if (cal.slotHas[slot])
-        {
-            writeCal(msg, slot);
-        }
-    }
-}
-
-int movesByte(const edict_t* ent, bool flat)
-{
-    // (the server's VM: the hull's per-client boxes are numbered by its edicts -- a console command's report runs outside it)
-    const progs::ServerVm vm;
-    const int             water = CLAMP(0, static_cast<int>(ent->v.waterlevel), 3);
-    int      bits = (flat ? avatarFlat : 0) | (hull::isCrouched(ent) ? avatarCrouched : 0) |
-                    (hull::isProne(ent) ? avatarLying : 0) |
-                    ((static_cast<int>(ent->v.flags) & FL_ONGROUND) ? avatarOnGround : 0) | (water << avatarWaterShift);
-    edict_t* e    = const_cast<edict_t*>(ent); // (climb's server calls take the edict as the VM's)
-    for (int h = 0; h < 2; h++)
-    {
-        glm::vec3 at, out;
-        if (climb::serverHold(e, h, at, out))
-        {
-            bits |= h ? avatarHoldMain : avatarHoldOff;
-        }
-    }
-    return bits;
-}
-
-void writeHolds(sizebuf_t* msg, const edict_t* ent, const glm::vec3& origin)
-{
-    const progs::ServerVm vm;
-    edict_t*              e = const_cast<edict_t*>(ent);
-    for (int h = 0; h < 2; h++)
-    {
-        glm::vec3 at, out;
-        if (climb::serverHold(e, h, at, out))
-        {
-            const glm::vec3 v = at - origin;
-            for (int i = 0; i < 3; i++)
-            {
-                MSG_WriteShort(msg, static_cast<int>(za::clamp(za::round(v[i] * 8.f), -32767.f, 32767.f)));
-            }
-            const float yaw = za::atan2(out.y, out.x) / glm::two_pi<float>() * 256.f;
-            MSG_WriteByte(msg, static_cast<int>(za::lround(yaw)) & 255);
-        }
-    }
-}
 
 void parse()
 {
@@ -3475,7 +3260,7 @@ void addEntities()
     {
         return;
     }
-    cal.own = ownCalibration(); // (your dead body's: addDolls)
+    copies().cal.own = ownCalibration(); // (your dead body's: addDolls)
     for (int e = 1; cl.maxclients > 1 && e <= MAX_SCOREBOARD && e < cl.num_entities; e++)
     {
         const Avatar& a = copies().avatars[e];
@@ -3691,32 +3476,6 @@ const view::ViewEntity* find(const entity_t* e)
     return found ? found : in(&d.body, 1);
 }
 
-int gearByte(const edict_t* ent)
-{
-    const int             items  = static_cast<int>(ent->v.items);
-    const int             armour = ent->v.armorvalue <= 0.f ? 0
-                                   : (items & IT_ARMOR3)    ? 3
-                                   : (items & IT_ARMOR2)    ? 2
-                                   : (items & IT_ARMOR1)    ? 1
-                                                            : 0;
-    const progs::ServerVm vm; // (slide's slot is by the server's edicts)
-    const int powerups = ((items & IT_QUAD) ? avatarGearQuad : 0) | ((items & IT_INVULNERABILITY) ? avatarGearPent : 0) |
-                         ((items & IT_INVISIBILITY) ? avatarGearRing : 0) | ((items & IT_SUIT) ? avatarGearSuit : 0);
-    // (mpsync: his force grab follows the record when either hand has one: writeForceGrab)
-    edict_t* const e         = const_cast<edict_t*>(ent);
-    const bool     forceGrab = server::forceGrabState(e, 0) != 0 || server::forceGrabState(e, 1) != 0;
-    return armour | powerups | (slide::onServer(ent) ? avatarGearSliding : 0) | (forceGrab ? avatarGearForceGrab : 0);
-}
-
-void writeForceGrab(sizebuf_t* msg, const edict_t* ent, int gear)
-{
-    if (gear & avatarGearForceGrab)
-    {
-        edict_t* const e = const_cast<edict_t*>(ent);
-        MSG_WriteLong(msg, server::forceGrabState(e, 0));
-        MSG_WriteLong(msg, server::forceGrabState(e, 1));
-    }
-}
 
 void clear()
 {
@@ -3736,7 +3495,7 @@ void clear()
     {
         h.n = 0;
     }
-    for (bool& h : cal.has)
+    for (bool& h : copies().cal.has)
     {
         h = false; // (the server sends them all at the spawn)
     }
@@ -3796,7 +3555,7 @@ void init()
     Cmd_AddCommand("vr_mp_gearcheck", gearcheck_f);              // (mpbothands)
     Cmd_AddCommand("vr_mp_holster_defaults", holsterDefaults_f); // (holstersync)
     Cmd_AddCommand("vr_mp_holster_check", holsterCheck_f);       // (holsterbake)
-    Cmd_AddCommand_ClientCommand("vr_avatarcal", avatarcal_f);
+    Cmd_AddCommand_ClientCommand("vr_avatarcal", calibration::avatarcal_f);
 }
 
 int gearSeen(int ent, int piece)

@@ -3309,8 +3309,8 @@ Quake/vr/vr_mpavatar.cpp|@loop:for(intk=0;k<cl.maxclients&&k<MAX_SCOREBOARD&&!p;
 Quake/vr/vr_mpavatar.cpp|@r_refdef 6
 Quake/vr/vr_mpavatar.cpp|@seat::at 1
 Quake/vr/vr_mpavatar.cpp|@seat::current 3
-Quake/vr/vr_mpavatar.cpp|@sv 18
 Quake/vr/vr_mpavatar.cpp|holsterCheckSaved 1
+Quake/vr/vr_mpavatar_server.cpp|@sv 8
 Quake/vr/vr_mpdownload.cpp|autoInstalls 1
 Quake/vr/vr_mpdownload.cpp|joiningAgain 1
 Quake/vr/vr_mpdownload.cpp|lastAddress 1
@@ -5954,7 +5954,6 @@ reviewed:Quake/vr/vr_motion_review.cpp|shownFilter 1
 reviewed:Quake/vr/vr_motion_review.cpp|statuses 1
 reviewed:Quake/vr/vr_motion_review.cpp|suspectList 1
 reviewed:Quake/vr/vr_motion_review.cpp|takes 1
-reviewed:Quake/vr/vr_mpavatar.cpp|cal 1
 reviewed:Quake/vr/vr_mpavatar.cpp|heardAction 1
 reviewed:Quake/vr/vr_mpavatar.cpp|mpavatarClientStateReset 1
 reviewed:Quake/vr/vr_mpdownload.cpp|campaignRejoinedFor 1
