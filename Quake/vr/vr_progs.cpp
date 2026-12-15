@@ -98,6 +98,14 @@
 
 namespace qvr::progs
 {
+int loopbackSeat(const edict_t* player)
+{
+    const int slot = clientSlot(player);
+    if (slot < 0 || !svs.clients[slot].netconnection)
+        return -1;
+    return NET_QSocketLocalSeat(svs.clients[slot].netconnection);
+}
+
 namespace
 {
 

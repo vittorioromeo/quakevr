@@ -1,3 +1,5 @@
+#include "host.h"
+#include "vr_climb.hpp"
 #include "console.h"
 #include "vr_weapon_ids.h"
 #include "Zancle/Math/MinMax.hpp"
@@ -82,6 +84,58 @@ Spawn spawn(int s)
     if (!p)
         return {};
     return {p->v.health, p->v.deadflag, geom::vec(p->v.origin)};
+}
+void place(int seat, glm::vec3 pos, bool stop)
+{
+    if (auto* p = progs::loopbackPlayer(seat))
+    {
+        progs::ServerVm vm;
+        for (int i = 0; i < 3; i++)
+        {
+            p->v.origin[i] = pos[i];
+            if (stop)
+                p->v.velocity[i] = 0.f;
+        }
+        SV_LinkEdict(p, false);
+    }
+}
+void setShoulder(int seat, float weapon, float flags, float* previous)
+{
+    if (auto* p = progs::loopbackPlayer(seat))
+    {
+        progs::ServerVm vm;
+        const auto&     f = progs::fields();
+        if (previous)
+        {
+            previous[0] = progs::fieldFloatOr(p, f.holsterweapon0, 0.f);
+            previous[1] = progs::fieldFloatOr(p, f.holsterweaponflags0, 0.f);
+        }
+        progs::setFieldFloat(p, f.holsterweapon0, weapon);
+        progs::setFieldFloat(p, f.holsterweaponflags0, flags);
+    }
+}
+int moveType(int seat)
+{
+    const auto* p = progs::loopbackPlayer(seat);
+    return p ? static_cast<int>(p->v.movetype) : -1;
+}
+void walk(int seat)
+{
+    if (auto* p = progs::loopbackPlayer(seat); p && static_cast<int>(p->v.movetype) == static_cast<int>(MOVETYPE_NOCLIP))
+    {
+        p->v.movetype    = static_cast<float>(MOVETYPE_WALK);
+        noclip_anglehack = false;
+    }
+}
+bool onRungs(int seat)
+{
+    bool climbing = false;
+    if (auto* p = progs::loopbackPlayer(seat))
+    {
+        progs::ServerVm vm;
+        (void)climb::flatLadders(p, climbing);
+    }
+    return climbing;
 }
 void protect(int s)
 {

@@ -21,6 +21,9 @@
 // (limits()); "make this not detect grips, only actual gunfire ... add an option" (vrtesthall_2026-12-03_00-54-25): the
 // trigger no longer pauses it; a real shot does (fired, QVR_SVC_FIRED), and only with vr_armrun_firestop (off).
 
+#include "vr_seat_observations.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_armrun_hosted.hpp"
 #include "vr_armrun.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
@@ -32,7 +35,6 @@
 #include "vr_foegrab.hpp"
 #include "vr_twohand.hpp"
 #include "vr_setup.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -65,7 +67,6 @@
 #include "keys.h"
 #include "host.h"
 #include "progs.h"
-#include "server.h"
 #include "world.h"
 
 namespace qvr::armrun
@@ -113,6 +114,7 @@ struct Judged
 
 struct Detector
 {
+    int         owner{-1};
     Pump        pump;
     float       anti{0.f};     // the averaged squares of the hands' opposite motion (half their difference), (m/s)^2
     float       together{0.f}; // and of their common motion (half their sum)
@@ -788,10 +790,10 @@ void testStartPhase(int phase)
 }
 
 // The test's start, once a player is in the game in a headset.
-void testBegin(edict_t* p)
+void testBegin(const localmotion::Sample& p)
 {
     ArmrunTest& t = test;
-    t.start       = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    t.start       = p.origin;
     Cvar_SetValueQuick(&vr_armrun, 1.f);
     Cvar_SetValueQuick(&cl_alwaysrun, 0.f);
     Cbuf_AddText("vr_mock_stick off 0 1\n");
@@ -829,20 +831,16 @@ void armrunTest_f()
 
 void testKeepInRoom()
 {
-    edict_t* p = progs::localPlayer();
-    if (!p)
+    const auto p = localmotion::hosted(CL_SeatIndex());
+    if (!p.valid)
     {
         return;
     }
-    const float dx = p->v.origin[0] - test.start.x;
-    const float dy = p->v.origin[1] - test.start.y;
+    const float dx = p.origin[0] - test.start.x;
+    const float dy = p.origin[1] - test.start.y;
     if (dx * dx + dy * dy > testRoom * testRoom)
     {
-        p->v.origin[0] = test.start.x;
-        p->v.origin[1] = test.start.y;
-        p->v.origin[2] = test.start.z;
-        progs::ServerVm serverVm;
-        SV_LinkEdict(p, false);
+        seatobs::place(CL_SeatIndex(), test.start, false);
     }
 }
 
@@ -863,8 +861,8 @@ void testTick()
     ArmrunTest& t = test;
     if (t.phase == -2)
     {
-        edict_t* p = progs::localPlayer();
-        if (p && vrActive() && cls.signon == SIGNONS && hands::current().valid)
+        const auto p = localmotion::hosted(CL_SeatIndex());
+        if (p.valid && vrActive() && cls.signon == SIGNONS && hands::current().valid)
         {
             testBegin(p);
         }
@@ -875,7 +873,7 @@ void testTick()
         }
         return;
     }
-    if (!progs::localPlayer() || !vrActive())
+    if (!localmotion::hosted(CL_SeatIndex()).valid || !vrActive())
     {
         testCheck(false, "the map or the headset went away");
         testEnd();
@@ -1100,7 +1098,7 @@ void testTick()
             }
             if (t.stage == 2 && ran == t.stageAt)
             {
-                t.runningAtBlow  = runningArms(progs::localPlayer());
+                t.runningAtBlow  = hosted::runningArms(CL_SeatIndex());
                 t.swishes        = d.swishes;
                 t.swishesRunning = d.swishesRunning;
                 if (c.then == 3)
@@ -1143,10 +1141,10 @@ void testTick()
             // The server's ground speed over the last half second of 2.5 s (the crouch eased in, a sprint reached):
             // standing, the stick's asked speed; crouched for real, that times vr_crouch_speed_scale, never over 90%
             // of the stealth AI's footsteps (the run's cap, the scale of sv_maxspeed, is the asked run's times it).
-            const edict_t* p = progs::localPlayer();
-            if (ran >= 2 * testFps && p)
+            const auto p = localmotion::hosted(CL_SeatIndex());
+            if (ran >= 2 * testFps && p.valid)
             {
-                t.speedSum += za::sqrt(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1]);
+                t.speedSum += za::sqrt(p.velocity[0] * p.velocity[0] + p.velocity[1] * p.velocity[1]);
                 t.askedSum += speed;
                 ++t.speedFrames;
             }
@@ -1190,6 +1188,13 @@ bool on()
 void step(bool live)
 {
     Detector& d = detector;
+    if (flatplay::active() && d.owner != CL_SeatIndex())
+        return;
+    if (d.owner != CL_SeatIndex())
+    {
+        d       = Detector{};
+        d.owner = CL_SeatIndex();
+    }
     const float dt = d.lastRealtime < 0.0 ? 0.f : za::min(0.1f, za::max(0.f, static_cast<float>(realtime - d.lastRealtime)));
     d.lastRealtime = realtime;
     if (!on())
@@ -1238,10 +1243,10 @@ void noteSpeed(float speed)
     detector.speed = speed;
 }
 
-bool runningArms(const edict_t* player)
+bool hosted::runningArms(int seat)
 {
     const Detector& d = detector;
-    if (!player || player != progs::localPlayer() || !on() || d.speed <= 0.f || d.busy)
+    if (seat < 0 || seat != d.owner || vr_armrun.value == 0.f || !vrActive() || d.speed <= 0.f || d.busy)
     {
         return false;
     }
@@ -1250,24 +1255,24 @@ bool runningArms(const edict_t* player)
            d.alternation >= limits().alt || mirroredNow(d);
 }
 
-bool armsInTurn(const edict_t* player)
+bool hosted::armsInTurn(int seat)
 {
-    return runningArms(player) && mirroredNow(detector);
+    return runningArms(seat) && mirroredNow(detector);
 }
 
-void noteSwish(const edict_t* player)
+void hosted::noteSwish(int seat)
 {
-    if (player && player == progs::localPlayer())
+    if (seat >= 0 && seat == detector.owner)
     {
         ++detector.swishes;
         Con_DPrintf("armrun: a melee sound: running arms %d, in turn %d, hands %.2f %.2f m/s, cos %.2f\n",
-                    runningArms(player) ? 1 : 0,
-                    armsInTurn(player) ? 1 : 0,
+                    runningArms(seat) ? 1 : 0,
+                    armsInTurn(seat) ? 1 : 0,
                     static_cast<double>(glm::length(detector.rel[0])),
                     static_cast<double>(glm::length(detector.rel[1])),
                     static_cast<double>(glm::dot(detector.rel[0], detector.rel[1]) /
                                         za::max(1e-4f, glm::length(detector.rel[0]) * glm::length(detector.rel[1]))));
-        if (runningArms(player))
+        if (runningArms(seat))
         {
             ++detector.swishesRunning;
         }

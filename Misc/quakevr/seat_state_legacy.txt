@@ -1218,7 +1218,6 @@ Quake/vr/vr_armourstudio.cpp|testVerts 1
 Quake/vr/vr_armourstudio_gizmo.cpp|@cl 3
 Quake/vr/vr_armourstudio_window.cpp|win 1
 Quake/vr/vr_armrun.cpp|@cl 6
-Quake/vr/vr_armrun.cpp|@localPlayer 7
 Quake/vr/vr_attach.cpp|@seat::current 1
 Quake/vr/vr_attach.cpp|@sv 7
 Quake/vr/vr_audio.cpp|@cl 19
@@ -2235,11 +2234,10 @@ Quake/vr/vr_flataimsens.cpp|@r_refdef 5
 Quake/vr/vr_flatattach.cpp|@cl 5
 Quake/vr/vr_flatattach.cpp|@cl_entities 3
 Quake/vr/vr_flatattach.cpp|@seat::current 1
-Quake/vr/vr_flatfeet.cpp|@cl 12
+Quake/vr/vr_flatfeet.cpp|@cl 8
 Quake/vr/vr_flatfeet.cpp|@loop:for(intp=1;p<=cl.maxclients&&p<MAX_SCOREBOARD+1;p++) 1
 Quake/vr/vr_flatfeet.cpp|@r_refdef 12
 Quake/vr/vr_flatfeet.cpp|@seat::at 2
-Quake/vr/vr_flatfeet.cpp|@sv 3
 Quake/vr/vr_flatfgrab.cpp|@cl 9
 Quake/vr/vr_flatfgrab.cpp|@cl_entities 6
 Quake/vr/vr_flatfgrab.cpp|@loop:for(inti=1;i<cl.num_entities&&t.torch==0;i++) 1
@@ -2255,7 +2253,6 @@ Quake/vr/vr_flathit.cpp|@r_refdef 2
 Quake/vr/vr_flathit.cpp|@seat::current 1
 Quake/vr/vr_flatholster.cpp|@cl 76
 Quake/vr/vr_flatholster.cpp|@cl_entities 2
-Quake/vr/vr_flatholster.cpp|@localPlayer 2
 Quake/vr/vr_flatholster.cpp|@loop:for(inti=0;i<cl.maxclients&&n<MAX_SCOREBOARD;i++) 1
 Quake/vr/vr_flatholster.cpp|@seat::current 5
 Quake/vr/vr_flathud.cpp|@cl 16
@@ -2277,8 +2274,6 @@ Quake/vr/vr_flatkick_stompgun.cpp|@cl 9
 Quake/vr/vr_flatkick_tilt.cpp|@sv 1
 Quake/vr/vr_flatleanpose.cpp|@cl 22
 Quake/vr/vr_flatleanpose.cpp|@cl_entities 2
-Quake/vr/vr_flatleanpose.cpp|@localPlayer 1
-Quake/vr/vr_flatleanpose.cpp|@sv 2
 Quake/vr/vr_flatlegsweep.cpp|@cl 5
 Quake/vr/vr_flatlegsweep.cpp|@cl_entities 1
 Quake/vr/vr_flatlegsweep.cpp|@localPlayer 1
@@ -2331,7 +2326,6 @@ Quake/vr/vr_flattp.cpp|@cl 42
 Quake/vr/vr_flattp.cpp|@cl_entities 6
 Quake/vr/vr_flattp.cpp|@r_refdef 7
 Quake/vr/vr_flattp.cpp|@seat::current 1
-Quake/vr/vr_flattp.cpp|@sv 5
 Quake/vr/vr_flatxhair.cpp|@cl 9
 Quake/vr/vr_flatxhair.cpp|@seat::current 1
 Quake/vr/vr_flick.cpp|@cl 29

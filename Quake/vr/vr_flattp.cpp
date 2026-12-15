@@ -18,6 +18,9 @@
 // dead (impulse 195, vr_flat_tp_death 1) the camera stays out on the ragdoll's head, no first-person death view, no
 // dead roll. `vr_flat_tp_test shots` takes a screenshot in the open, against the wall, in each aim, turned and dead.
 
+#include "vr_local_motion.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_flattp.hpp"
 #include "vr_hand.hpp"
 
@@ -33,7 +36,6 @@
 #include "bspfile.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "client.h"
@@ -41,7 +43,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
-#include "vr_climb.hpp"
 #include "vr_deathview.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -49,10 +50,9 @@
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
-#include "vr_progs.hpp"
 #include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -410,7 +410,7 @@ void nextPhase(int phase)
                o[1],
                o[2],
                cl.viewangles[YAW],
-               sv.active && sv_player ? static_cast<int>(sv_player->v.movetype) : -1);
+               seatobs::moveType(CL_SeatIndex()));
     test.phase   = phase;
     test.phaseAt = vr_gametime;
     test.frames  = 0;
@@ -489,11 +489,7 @@ void shot()
 // setpos leaves him in noclip: the test walks into the walls for real.
 void walkMode()
 {
-    if (sv.active && sv_player && static_cast<int>(sv_player->v.movetype) == static_cast<int>(MOVETYPE_NOCLIP))
-    {
-        sv_player->v.movetype = static_cast<float>(MOVETYPE_WALK);
-        noclip_anglehack      = false;
-    }
+    seatobs::walk(CL_SeatIndex());
 }
 
 void face(float pitch, float yaw)
@@ -571,7 +567,7 @@ void checkAim(const char* when)
 [[nodiscard]] bool inGame()
 {
     return cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel != nullptr && cl_entities != nullptr &&
-           sv.active && sv_player != nullptr;
+           localmotion::activeEntity(CL_SeatIndex()) > 0;
 }
 
 // A scene (vr_scenario, e.g. flat_tp_camera) asked for and its map not yet in or its things not yet placed.
@@ -609,10 +605,10 @@ void readyFrame()
         t.steady = 0;
         return;
     }
-    sv_player->v.flags = static_cast<float>(static_cast<int>(sv_player->v.flags) | FL_GODMODE | FL_NOTARGET);
-    const bool still   = (static_cast<int>(sv_player->v.flags) & FL_ONGROUND) != 0 &&
-                         glm::length(geom::vec(sv_player->v.velocity)) < 1.f;
-    t.steady           = still ? t.steady + 1 : 0;
+    seatobs::protect(CL_SeatIndex());
+    const auto sample = localmotion::hosted(CL_SeatIndex());
+    const bool still  = sample.onGround && glm::length(sample.velocity) < 1.f;
+    t.steady          = still ? t.steady + 1 : 0;
     if (t.steady < settleFrames)
     {
         return; // (settled first: a scene's own gun, its `cmd impulse 154`, is in hand by then)
@@ -979,7 +975,7 @@ void flattpTest_f()
     test       = FlattpTest{};
     test.shots = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
     // (Nothing in and nothing coming: a map loading, or a scene's, is waited for, getting ready.)
-    if (!sv.active && cls.state != ca_connected && !sceneLoading())
+    if (!svstatus::local().active && cls.state != ca_connected && !sceneLoading())
     {
         Con_Printf("flattp: no game: loading %s\n", testMap);
         Cbuf_InsertText(va("map %s\n", testMap)); // (ahead of what a script still has waiting)
@@ -1070,10 +1066,7 @@ void wallNote(const char* fmt, float a, float b)
 
 [[nodiscard]] bool onRungs()
 {
-    progs::ServerVm vm; // (the climber is found by its edict's number: the server's VM)
-    bool            climbing = false;
-    (void)climb::flatLadders(sv_player, climbing);
-    return climbing;
+    return seatobs::onRungs(CL_SeatIndex());
 }
 
 void wallStart(int index)
@@ -1219,13 +1212,14 @@ void wallTestFrame()
             }
             return;
         }
-        sv_player->v.flags = static_cast<float>(static_cast<int>(sv_player->v.flags) | FL_GODMODE | FL_NOTARGET);
+        seatobs::protect(CL_SeatIndex());
         Cbuf_InsertText("vr_flat_tp 1\n");
         wallStart(0);
         return;
     }
     const WallCase& c      = wallCases[t.index];
-    const glm::vec3 origin = geom::vec(sv_player->v.origin);
+    const auto      sample = localmotion::hosted(CL_SeatIndex());
+    const glm::vec3 origin = sample.origin;
     switch (t.step)
     {
         case WallStep::Placed: // walking into it (setpos leaves noclip: walked for real)
@@ -1244,7 +1238,7 @@ void wallTestFrame()
                 }
                 break;
             }
-            t.steady = !moved && t.frames > 4 && (static_cast<int>(sv_player->v.flags) & FL_ONGROUND) != 0 ? t.steady + 1 : 0;
+            t.steady = !moved && t.frames > 4 && sample.onGround ? t.steady + 1 : 0;
             if (t.steady >= settleFrames)
             {
                 Cbuf_InsertText("-forward\n-back\n"); // (standing there: the look turns, he doesn't walk off)
@@ -1347,7 +1341,7 @@ void flattpWallTest_f()
     }
     wallTest       = WallTest{};
     wallTest.tpWas = vr_flat_tp.value;
-    if (!sv.active && cls.state != ca_connected && !sceneLoading())
+    if (!svstatus::local().active && cls.state != ca_connected && !sceneLoading())
     {
         Cbuf_InsertText(va("map %s\n", wallMap));
         wallTest.mapAsked = true;

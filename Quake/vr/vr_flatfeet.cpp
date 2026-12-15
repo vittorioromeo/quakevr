@@ -7,6 +7,8 @@
 // vr_feet_floor (Debug menu, Avatar): this seat's drawn feet over the floor under them, in units (below 0: sunk in it):
 // your own body's lowest foot vertex (the posed mesh, skinned as drawn) and each other player's body's sole (its ankle
 // less the ankle's height over the sole, as posed), each against a trace down under it.
+#include "vr_svstatus.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_flatfeet.hpp"
 #include <stddef.h>
 
@@ -18,7 +20,6 @@
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "world.h"
@@ -27,7 +28,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
@@ -155,16 +156,13 @@ namespace
 // eye height, each over its box's feet (the server's box: a local game). False: not in a local flat-screen game.
 [[nodiscard]] bool eyeHeights(float& view, float& head, float& body)
 {
-    if (!flatplay::active() || !sv.active || cl.viewentity < 1 || cl.viewentity > svs.maxclients ||
-        !svs.clients[cl.viewentity - 1].edict)
-    {
+    const auto sample = localmotion::hosted(CL_SeatIndex());
+    if (!flatplay::active() || !sample.valid)
         return false;
-    }
-    const edict_t* p    = svs.clients[cl.viewentity - 1].edict;
-    const float    feet = p->v.origin[2] + p->v.mins[2];
-    view                = flatplay::lastViewOrigin().z - feet;
-    head                = hands::current().head.z - feet;
-    body                = units::eyeHeight() * units::metresToUnits();
+    const float feet = sample.origin.z + sample.mins.z;
+    view             = flatplay::lastViewOrigin().z - feet;
+    head             = hands::current().head.z - feet;
+    body             = units::eyeHeight() * units::metresToUnits();
     return true;
 }
 
@@ -392,10 +390,9 @@ void sample(const int s)
         test.other[s].add(gap(f));
     }
     // deskcam: this seat's view (as just drawn) and posed head over its box's feet (the server's box: a local game)
-    if (sv.active && playerOf(s) > 0 && playerOf(s) <= svs.maxclients && svs.clients[playerOf(s) - 1].edict)
+    if (const auto sample = localmotion::hosted(s); sample.valid)
     {
-        const edict_t* p    = svs.clients[playerOf(s) - 1].edict;
-        const float    feet = p->v.origin[2] + p->v.mins[2];
+        const float feet = sample.origin.z + sample.mins.z;
         test.view[s].add(r_refdef.vieworg[2] - feet);
         test.head[s].add(hands::current().head.z - feet);
         test.bodyEye[s] = units::eyeHeight() * units::metresToUnits();
@@ -502,7 +499,7 @@ void testFrameOn()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!(sv.active && svs.maxclients >= 2 && signedOn(0) && !cls.demoplayback))
+            if (!(svstatus::local().supports(2) && signedOn(0) && !cls.demoplayback))
             {
                 return;
             }

@@ -372,6 +372,9 @@ struct ServerVm
     return clientSlotOfNum(static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size));
 }
 
+// Reverse mapping. Remote clients and non-player entities have no local seat.
+[[nodiscard]] int loopbackSeat(const edict_t* player);
+
 // Only the specified local seat. A disconnected seat never inherits the host player.
 [[nodiscard]] inline edict_t* loopbackPlayer(int seatIndex)
 {

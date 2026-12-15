@@ -5,7 +5,6 @@ vr/vr_agarmor
 vr/vr_agshotmeasure
 vr/vr_ao_seat_test
 vr/vr_armourstudio
-vr/vr_armrun
 vr/vr_attach
 vr/vr_axestick
 vr/vr_backend_mock
@@ -37,16 +36,12 @@ vr/vr_drips
 vr/vr_explosiondebris
 vr/vr_fatigue
 vr/vr_flashlight
-vr/vr_flatfeet
-vr/vr_flatholster
 vr/vr_flatkick
-vr/vr_flatleanpose
 vr/vr_flatlegsweep
 vr/vr_flatmove
 vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_flatsweep
-vr/vr_flattp
 vr/vr_flycam
 vr/vr_footsteps
 vr/vr_geomod_test

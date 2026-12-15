@@ -1,5 +1,6 @@
 // vr_flatholster.cpp -- see vr_flatholster.hpp.
 
+#include "vr_seat_observations.hpp"
 #include "vr_flatholster.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -27,7 +28,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "sbar.h"
@@ -46,7 +46,6 @@
 #include "vr_gfx.hpp"
 #include "vr_notectx.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_timescale.hpp"
@@ -1290,7 +1289,7 @@ void makeLevelBar()
         addBarItem("KILLS", v);
         q_snprintf(v, sizeof(v), "%d/%d", cl.stats[STAT_SECRETS], cl.stats[STAT_TOTALSECRETS]);
         addBarItem("SECRETS", v);
-        q_snprintf(v, sizeof(v), "%d", static_cast<int>(skill.value + 0.5f));
+        q_snprintf(v, sizeof(v), "%d", static_cast<int>(Cvar_VariableValue("skill") + 0.5f));
         addBarItem("SKILL", v);
     }
     const int secs = za::max(static_cast<int>(cl.time), 0);
@@ -1600,7 +1599,6 @@ struct FlatholsterTest
     int            shells{0};         // the shells before the right hand's UNLOAD
     int            clip{0};           // ... and the shotgun's clip
     int            sub{0};            // a step's own stages (the greyed UNLOAD's)
-    int            daggerSlot{-1};    // the holster a dagger was put in (its stat slot), and what it held before
     float          slotWas[2]{};      // (its weapon id and flags)
     int            dphase{0};         // a drag's stage (dragged())
     int            dragSeen{-1};      // the slot the drag picked up (st().dragFrom after the press)
@@ -1999,16 +1997,7 @@ void testStep()
                     result(st().clicks == was, "FLIP GRIP greyed (does nothing) with a gun");
                     // A dagger in a holster (his note 2026-11-13: still "sword" there): the left shoulder's, stat slot 0,
                     // whose drawn holster index is another (the hips' first): its slot's label must read its own flags.
-                    const progs::ServerVm vm;
-                    if (edict_t* pl = progs::localPlayer())
-                    {
-                        const auto& f   = progs::fields();
-                        test.daggerSlot = 0;
-                        test.slotWas[0] = progs::fieldFloatOr(pl, f.holsterweapon0, 0.f);
-                        test.slotWas[1] = progs::fieldFloatOr(pl, f.holsterweaponflags0, 0.f);
-                        progs::setFieldFloat(pl, f.holsterweapon0, static_cast<float>(WID_SWORD));
-                        progs::setFieldFloat(pl, f.holsterweaponflags0, 3072.f); // (kind 12: the dagger)
-                    }
+                    seatobs::setShoulder(CL_SeatIndex(), static_cast<float>(WID_SWORD), 3072.f, test.slotWas);
                     test.sub    = 5;
                     test.frames = 0;
                 }
@@ -2023,13 +2012,7 @@ void testStep()
                                "a holstered dagger's slot reads '%s' (the hands' 'sword' fix, now the holsters')",
                                holsterSlotName(c, 0));
                     result(!ZA_STRCMP(holsterSlotName(c, 0), "dagger"), line);
-                    const progs::ServerVm vm;
-                    if (edict_t* pl = progs::localPlayer())
-                    {
-                        const auto& f = progs::fields();
-                        progs::setFieldFloat(pl, f.holsterweapon0, test.slotWas[0]);
-                        progs::setFieldFloat(pl, f.holsterweaponflags0, test.slotWas[1]);
-                    }
+                    seatobs::setShoulder(CL_SeatIndex(), test.slotWas[0], test.slotWas[1]);
                     test.sub    = 6;
                     test.frames = 0;
                 }

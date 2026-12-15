@@ -1,5 +1,7 @@
 // vr_flatleanpose.cpp -- vr_flatleanpose_test [main:off ...] (vr_flatleanpose.hpp): the guns' poses leaning, flat-screen.
 
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_flatleanpose.hpp"
 #include "vr_hand.hpp"
 
@@ -12,7 +14,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -21,10 +22,9 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hands.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -464,7 +464,7 @@ void frameTest()
 
 void flatleanposeTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatleanpose_test: flat-screen play (-flatscreenmode) in a game you host, standing in the open\n");
         return;
@@ -711,18 +711,8 @@ void slideJudge(const int (&p)[2])
 
 void slidePlace()
 {
-    SlideTest&      t = slideTest;
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
-    if (!pl)
-    {
-        return;
-    }
-    pl->v.origin[0]   = t.start.x;
-    pl->v.origin[1]   = t.start.y;
-    pl->v.origin[2]   = t.start.z;
-    pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-    SV_LinkEdict(pl, false);
+    SlideTest& t = slideTest;
+    seatobs::place(CL_SeatIndex(), t.start, true);
 }
 
 void slideFrameTest()
@@ -894,7 +884,7 @@ void slideFrameTest()
 
 void slideTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf(
             "vr_flatslidepose_test [x y z yaw] [main:off ...]: flat-screen play (-flatscreenmode) in a game you host, room to slide ahead\n");

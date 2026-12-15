@@ -12014,3 +12014,9 @@ Server world storage owns the map-authored boards and tips. Signon and mid-map d
 ### Isolate hand collision history and enemy grips (2026-12-15)
 
 Each seat owns its last grips, offsets, through-body contacts, phasing, rest times and recorded shapes. Check stale contact indices before reading the view entity. Enemy grabs use the server's measured fist for that connection and only the corresponding local view's contact correction. Keep the fallback palm for clients without a measurement. The seat test exercises independent hand offsets and pins. Windows dev and release checks, native Android and boundary probes passed. Seat 83/83, backpack 4/4, mock limb grabs 7/7, remote enemy holds 14/14 and shoves 12/12 passed along with prop grip, grab, and dedicated and listen seats.
+
+### Separate arm running and flatscreen movement checks (2026-12-15)
+
+The headset detector records its seat. Server melee events resolve their player through the actual local socket, as hand contacts do. Third-person climbing, walk-mode changes, slide placement, holster and foot checks use the requesting seat instead of the last server player. Five more client units enforced.
+
+Windows dev, both release checks, Android native and 106 boundary probes passed. Seat 83, arm running 60, camera 13 + 3, feet 16, eyes 3, slide/lean 33 and holsters 79 passed. The crouched walking body-view check still saw the trunk in 71/144 frames, matching the earlier batch 23 executable exactly.

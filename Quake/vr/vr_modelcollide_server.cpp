@@ -1,4 +1,3 @@
-#include "net.h"
 #include "vr_modelcollide_hosted.hpp"
 #include "vr_progs.hpp"
 #include "mathlib.h"
@@ -42,10 +41,10 @@ bool hostedKind(int num, bool brush, bool small, ModelcollideKind& out)
 }
 Contact contactFor(const edict_t* player, int hand)
 {
-    const int slot = progs::clientSlot(player);
-    if (slot < 0 || !svs.clients[slot].netconnection)
+    const int seat = progs::loopbackSeat(player);
+    if (seat < 0)
         return {};
-    return localContact(NET_QSocketLocalSeat(svs.clients[slot].netconnection), hand);
+    return localContact(seat, hand);
 }
 bool liveMonster(int num)
 {
