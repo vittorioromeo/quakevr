@@ -31,3 +31,4 @@ Quake/vr/vr_legsweep.cpp|histories Each connection owns both hand histories unti
 Quake/vr/vr_legsweep.cpp|sweeps A monster cooldown and fall trace belong to the same world for all attackers.
 Quake/vr/vr_flatlegsweep_server.cpp|sweepers Each connection owns its sweep contacts and reports until disconnect or map change.
 Quake/vr/vr_flatpress_server.cpp|reachStates Remote button bounds and clears belong to each connection and map.
+Quake/vr/vr_humlook_server.cpp|published One reliable broadcast baseline for all clients in this world.

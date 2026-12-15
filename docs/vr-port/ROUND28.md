@@ -12218,3 +12218,9 @@ Flat grab/throw 64, crate grip 10, foehold 14 and seats passed. Repose 13/16, co
 Each desktop seat gets its own hand users, regrip clocks, button reach and network timeout. Match the crosshair to that seat's loopback player, and keep remote detections and clear bursts per connection. Share face and angle math. Sample the starting seat for the three test paths. Gate contact checks on hand buttons before looking through local reaches.
 
 Flat button 31, headset 2, range 21, strafe 11, seat 87 including a new isolation check and the full matrix passed, plus all builds and boundary checks.
+
+### Replicated humanoid appearance (2026-12-15)
+
+Send joining players the last published set of looks without overwriting pending changes for everyone else. Retain the sorted active set during the existing sparse pass. Keep received looks, elite fade timestamps and drawn markers with each seat. Resolve the inspection target from its command seat.
+
+Elite fade 17, replacement 83 plus AD 5, multiplayer elite, seats 87 plus matrix and all builds passed.

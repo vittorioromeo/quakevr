@@ -1,3 +1,7 @@
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_humlook_hosted.hpp"
 // vr_humlook.cpp -- see vr_humlook.hpp.
 
 #include "vr_humlook.hpp"
@@ -17,8 +21,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -33,10 +35,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_glutil.hpp"
-#include "vr_edictindex.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_elite.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
@@ -165,14 +164,6 @@ int bufferUsed = 0;
 // seat-shared: scratch text
 char pathText[MAX_OSPATH];
 
-// seat-shared: the server's, per entity
-za::Vector<unsigned short> sent; // the server's: per entity, what the clients were last told
-za::Vector<int>            sentKept,
-    sentVisit; // seat-shared: the server's (serverFrame: the entities last told other than 0; those it visits)
-// seat-shared: the looks drawn, by entity: the client world's effects (phase 7)
-za::Vector<unsigned short> looks; // the client's: per entity, its look from the server
-// seat-shared: with looks (phase 7)
-int numLooks = 0;
 // The client's: per entity, its elite marker as last drawn (eliteGlow with its light): the light it was drawn in and
 // its strength's share by it (vr_humlook_info prints them; the tests' dark-against-lit check).
 struct DrawnMarker
@@ -180,18 +171,30 @@ struct DrawnMarker
     float level{-1.f}; // (-1: not drawn with a light yet)
     float share{1.f};
 };
-za::Vector<DrawnMarker> drawnMarkers; // seat-shared: per entity, the world's light it is drawn in (as looks)
 // The client's: per entity, when its look's deadBit arrived (client time; its elite effects fade from then: eliteFade).
 struct Death
 {
     bool   dead{false};
     double at{0.0}; // (cl.time it arrived; a large negative: dead on arrival, faded already)
 };
-za::Vector<Death> deaths; // seat-shared: per entity (as looks)
+
+struct Appearance
+{
+    za::Vector<unsigned short> looks;
+    za::Vector<DrawnMarker>    drawnMarkers;
+    za::Vector<Death>          deaths;
+    int                        numLooks{};
+};
+seat::PerSeat<Appearance, seat::Lifetime::Client, seat::Replication::Replicated> perView{"humanoid appearances"};
+Appearance&                                                                      appearance()
+{
+    return perView.get(seat::currentCtx({}));
+}
 
 // vr_humlook_fadetest's state (the client frame steps it: testFrame).
 struct FadeTest
 {
+    int            seat{};
     int            step{0};               // 0 idle, 1 waiting for three elites, 2 settling, 3 killed: sampling, 4 done
     int            elites[3]{};           // the bodies: [0] killed, [1] overkilled, [2] left alive
     double         t0{0.0};               // the client time of the step's start
@@ -772,45 +775,6 @@ void build(Skin& s, za::Vector<za::U32>& words)
     return s.first;
 }
 
-[[nodiscard]] int ownLook(edict_t* e, int ofs)
-{
-    return e->free ? 0 : za::clamp(static_cast<int>(progs::fieldFloat(e, ofs)), 0, 65535);
-}
-
-// Its look: its own (.vr_hum_look), or a worn backpack's, its wearer's body's with partPack (whenever the pack was
-// made: a refit, a deferred spawn). The server's VM current.
-[[nodiscard]] unsigned short stateOf(edict_t* e)
-{
-    const progs::FieldOffsets& f = progs::fields();
-    if (e->free || f.vr_hum_look < 0)
-    {
-        return 0;
-    }
-    int      look = ownLook(e, f.vr_hum_look) & ~deadBit;
-    edict_t* body = e; // (whose life the dead bit tells: its own, a worn pack's wearer's)
-    if (look == 0 && f.vr_wp_wearer >= 0 && f.vr_wp_state >= 0 && progs::fieldFloat(e, f.vr_wp_state) > 0.f)
-    {
-        const int w        = progs::fieldInt(e, f.vr_wp_wearer);
-        body               = w > 0 ? PROG_TO_EDICT(w) : nullptr;
-        const int bodyLook = body ? ownLook(body, f.vr_hum_look) & ~deadBit : 0;
-        look               = bodyLook > 0 && !(bodyLook & partPack) ? bodyLook + partPack : 0;
-    }
-    // An elite dead (his note 2026-11-30: its glow and marker fade out once it dies): the client fades them (eliteFade).
-    if ((look & eliteBit) && body && !body->free && (body->v.health <= 0.f || body->v.deadflag != 0.f))
-    {
-        look |= deadBit;
-    }
-    return static_cast<unsigned short>(look);
-}
-
-void writeState(sizebuf_t* msg, int num, unsigned short look)
-{
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_HUMLOOK);
-    MSG_WriteShort(msg, num);
-    MSG_WriteShort(msg, look);
-}
-
 void describe(int look)
 {
     const int  part  = (look & partPack) ? 1 : 0;
@@ -848,6 +812,7 @@ void describe(int look)
 // vr_humlook_info [entity]: the table, the client's looks, and the server's armed humanoid nearest you (or that one).
 void info_f()
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ensureLoaded();
     int elites = 0; // (the client's elites' bodies: the MP test reads it)
     for (const unsigned short l : looks)
@@ -913,41 +878,12 @@ void info_f()
                    count[1],
                    count[2]);
     }
-    if (!sv.active || progs::fields().vr_hum_look < 0)
-    {
+
+    HostedLook result;
+    if (!hostedLook(seatobs::commandSeat(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
         return;
-    }
-    const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    int                   best   = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1;
-    if (best < 0 && player)
-    {
-        float bestD = 1e30f;
-        for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
-        {
-            edict_t* e = EDICT_NUM(i);
-            if (stateOf(e) == 0 || (stateOf(e) & partPack))
-            {
-                continue;
-            }
-            vec3_t d;
-            VectorSubtract(e->v.origin, player->v.origin, d);
-            const float dist = VectorLength(d);
-            if (dist < bestD)
-            {
-                bestD = dist;
-                best  = i;
-            }
-        }
-    }
-    edict_t* e = progs::edictAt(best);
-    if (!e)
-    {
-        Con_Printf("  no armed humanoid with a look\n");
-        return;
-    }
-    Con_Printf("  entity %d (%s), the client's look %d:\n", best, PR_GetString(e->v.classname), lookOf(best));
-    describe(stateOf(e));
+    Con_Printf("  entity %d (%s), the client's look %d:\n", result.num, result.name, lookOf(result.num));
+    describe(result.look);
 }
 
 // The shader's HumDye (vr_glsl_alias.h) on the CPU: `c` dyed by the row `col` (rgb, strength) at light/tint `lt`.
@@ -1102,6 +1038,7 @@ Scheme schemeOfDye(const double before[3], const double after[3], double sat[2])
 // failure); vr_test_humlook_scheme its failures (vr_humscheme_test.cpp, vr_agrunt_test 276). archive/ROUND26.md, "nailgrey".
 void schemeTest_f()
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ensureLoaded();
     const int      want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
     testkit::Tally tally;
@@ -1171,6 +1108,7 @@ void schemeTest_f()
 // archive/ROUND26.md, "elitedye".
 void dyeTest_f()
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ensureLoaded();
     const int      want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
     testkit::Tally tally;
@@ -1229,8 +1167,9 @@ void dyeTest_f()
 // elites drawn. Ends on `humlook glowtest: P passed, F failed` (vr_test_humlook_glow: its failures; test 234 reads it).
 void glowTest_f()
 {
-    const int      want       = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
-    const int      wantPlates = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
+    const int      want                           = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
+    const int      wantPlates                     = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
     testkit::Tally tally;
     int            bodies[2] = {}, plates[2] = {}; // (ordinary, elite)
     float          shareSum = 0.f, levelSum = 0.f; // (the elite bodies' marker as last drawn: its share by their light)
@@ -1345,35 +1284,10 @@ void glowTest_f()
     return pulse > 0.01f ? za::max(g[0], za::max(g[1], g[2])) / pulse : 0.f;
 }
 
-// Server: T_Damage on entity `num` from the world until it is dead (its armour may take the first hits), and `after`
-// more hits on its corpse (an overkill); its health.
-float hurtToDeath(int num, float damage, int after)
-{
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("T_Damage");
-    if (!fn || num <= 0 || num >= qcvm->num_edicts)
-    {
-        return 1.f;
-    }
-    edict_t* e = EDICT_NUM(num);
-    for (int i = 0; i < 20 && !e->free && (e->v.health > 0.f || after-- > 0); i++)
-    {
-        pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(e);
-        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        G_INT(OFS_PARM1)       = EDICT_TO_PROG(qcvm->edicts);
-        G_INT(OFS_PARM2)       = EDICT_TO_PROG(qcvm->edicts);
-        G_FLOAT(OFS_PARM3)     = damage > 0.f ? damage : e->v.health + 5.f;
-        server::commandBroadcastBegin();
-        PR_ExecuteProgram(fn);
-        server::commandBroadcastEnd();
-    }
-    return e->free ? 0.f : e->v.health;
-}
-
 void fadeTest_f()
 {
     fadeTest      = FadeTest{}; // (a game loading is waited for: `vr_scenario elite_marker;vr_humlook_fadetest`)
+    fadeTest.seat = seatobs::commandSeat();
     fadeTest.step = 1;
     Con_Printf("humlook fadetest: waiting for three living elites on the client (vr_elite_death_fade %g s)\n",
                vr_elite_death_fade.value);
@@ -1512,6 +1426,7 @@ int keyOf(int look)
 
 int lookOf(int num)
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     return num >= 0 && num < static_cast<int>(looks.size()) ? looks[static_cast<za::SizeT>(num)] : 0;
 }
 
@@ -1699,85 +1614,16 @@ bool saveMasks()
     return files::writeBytes(writePath(masksName()), out.cStr(), out.size()); // (LF, as shipped)
 }
 
-void serverFrame()
-{
-    if (!sv.active || progs::fields().vr_hum_look < 0)
-    {
-        return;
-    }
-    const progs::ServerVm vm; // (a pack's wearer: PROG_TO_EDICT)
-    const int             n = sv.qcvm.num_edicts;
-    if (static_cast<int>(sent.size()) < n)
-    {
-        sent.resize(static_cast<za::SizeT>(n), 0);
-    }
-    const auto check = [n](int i)
-    {
-        const unsigned short now = i < n ? stateOf(EDICT_NUM(i)) : 0;
-        unsigned short&      was = sent[static_cast<za::SizeT>(i)];
-        if (now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
-        {
-            writeState(&sv.reliable_datagram, i, now);
-            was = now;
-        }
-    };
-    if (static_cast<int>(sv_perf_off.value) & 4096)
-    {
-        for (int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
-        {
-            check(i);
-        }
-        return;
-    }
-    // (questopt5-17: only the edicts whose state can be other than 0 or was last sent other than 0, in the same order:
-    // stateOf is 0 unless its .vr_hum_look is not 0 or it is a pack (.vr_wp_state not 0: the edict index's); the walk
-    // of every edict was 0.16 ms a server tick on the PC in ad_sepulcher)
-    sentKept.clear();
-    for (za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
-    {
-        if (sent[i])
-        {
-            sentKept.pushBack(static_cast<int>(i));
-        }
-    }
-    const progs::FieldOffsets& f          = progs::fields();
-    const int                  fieldsOf[] = {f.vr_hum_look, f.vr_wp_state};
-    edictindex::nonzeroOrKept(svs.maxclients, fieldsOf, 2, sentKept, sentVisit);
-    for (const int i : sentVisit)
-    {
-        check(i);
-    }
-}
-
-void serverWriteAll(sizebuf_t* msg)
-{
-    sent.clear();
-    if (!sv.active || progs::fields().vr_hum_look < 0)
-    {
-        return;
-    }
-    writeState(msg, -1, 0);
-    const progs::ServerVm vm;
-    sent.resize(static_cast<za::SizeT>(sv.qcvm.num_edicts), 0);
-    for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
-    {
-        const unsigned short now        = stateOf(EDICT_NUM(i));
-        sent[static_cast<za::SizeT>(i)] = now;
-        if (now && msg->cursize + 8 < msg->maxsize)
-        {
-            writeState(msg, i, now);
-        }
-    }
-}
-
 void parseEvent()
 {
-    const int            num  = MSG_ReadShort();
-    const unsigned short look = static_cast<unsigned short>(MSG_ReadShort() & 0xffff);
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
+    const int            num                      = MSG_ReadShort();
+    const unsigned short look                     = static_cast<unsigned short>(MSG_ReadShort() & 0xffff);
     if (num < 0)
     {
         looks.clear();
         deaths.clear();
+        drawnMarkers.clear();
         numLooks = 0;
     }
     else
@@ -1795,7 +1641,7 @@ void parseEvent()
         const bool dead = (look & deadBit) != 0;
         if (dead && !d.dead)
         {
-            d.at = cls.signon == SIGNONS ? cl.time : -1.0e9;
+            d.at = cls.signon == SIGNONS ? seat::currentCtx({}).client().time : -1.0e9;
         }
         d.dead = dead;
     }
@@ -1805,58 +1651,9 @@ void parseEvent()
     }
 }
 
-// vr_attr_set <attribute> <0|1> [entity]: an enemy attribute (QC vr_attrs.qc's table: infected, elite, or its bit)
-// given or taken on that entity, or on the monster nearest the first player (Debug > Tools > Enemy Attributes).
-namespace
-{
-void attrSet_f()
-{
-    if (Cmd_Argc() < 3)
-    {
-        Con_Printf(
-            "vr_attr_set <attribute> <0|1> [entity]: infected, elite (QC vr_attrs.qc), on the nearest monster or that one\n");
-        return;
-    }
-    if (!sv.active)
-    {
-        Con_Printf("vr_attr_set: no game running here\n");
-        return;
-    }
-    const progs::ServerVm vm;
-    const func_t          count = progs::findFunction("VR_Attr_UiCount"), name = progs::findFunction("VR_Attr_UiName"),
-                          cmd = progs::findFunction("VR_Attr_Cmd");
-    if (!count || !name || !cmd)
-    {
-        Con_Printf("vr_attr_set: not in this game's QC\n");
-        return;
-    }
-    int       bit = 0;
-    const int n   = static_cast<int>(progs::qcFloat(count));
-    for (int i = 0; i < n && i < 16 && !bit; i++)
-    {
-        char text[32];
-        progs::qcText(text, sizeof(text), name, static_cast<float>(i));
-        bit = !q_strcasecmp(text, Cmd_Argv(1)) ? 1 << i : 0;
-    }
-    bit = bit ? bit : atoi(Cmd_Argv(1));
-    if (bit <= 0)
-    {
-        Con_Printf("vr_attr_set: no attribute \"%s\"\n", Cmd_Argv(1));
-        return;
-    }
-    edict_t* e             = Cmd_Argc() > 3 ? progs::edictAt(atoi(Cmd_Argv(3))) : nullptr;
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
-    G_FLOAT(OFS_PARM0)     = static_cast<float>(bit);
-    G_FLOAT(OFS_PARM1)     = atof(Cmd_Argv(2)) != 0.0 ? 1.f : 0.f;
-    G_INT(OFS_PARM2)       = e ? EDICT_TO_PROG(e) : 0;
-    PR_ExecuteProgram(cmd);
-}
-} // namespace
-
 void registerCommands()
 {
-    Cmd_AddCommand("vr_attr_set", attrSet_f);
+    registerAttributes();
     Cmd_AddCommand("vr_humlook_reload",
                    []
     {
@@ -2031,6 +1828,7 @@ bool playerMaskStats(const int  skin,
 
 void instanceRows(const entity_t* e, float rows[4][4])
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ZA_MEMSET(rows, 0, sizeof(float) * 16);
     if (vr_humlook.value == 0.f || numLooks <= 0 || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
     {
@@ -2113,6 +1911,7 @@ bool isElite(int num)
 
 float eliteFade(int num)
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     if (num < 0 || num >= static_cast<int>(deaths.size()) || !deaths[static_cast<za::SizeT>(num)].dead)
     {
         return 1.f;
@@ -2162,6 +1961,7 @@ namespace
 
 void eliteGlow(const entity_t* e, float out[4], const float* light)
 {
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ZA_MEMSET(out, 0, sizeof(float) * 4);
     if (vr_elite_glow.value <= 0.f || vr_elite_glow_on.value == 0.f || !cl_entities || !e)
     {
@@ -2237,14 +2037,15 @@ float eliteGlowRim(const float glow[4])
 
 void testFrame()
 {
-    FadeTest& t = fadeTest;
-    if (t.step == 0)
+    auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
+    FadeTest& t                                   = fadeTest;
+    if (t.step == 0 || t.seat != seatobs::commandSeat())
     {
         return;
     }
     constexpr const char* name = "humlook fadetest";
     t.frames++;
-    const bool playing = sv.active && cl_entities && cls.signon == SIGNONS;
+    const bool playing = svstatus::local().active && cl_entities && cls.signon == SIGNONS;
     if (t.step == 1 && !playing && t.frames <= 72 * 15)
     {
         return; // (its game still loading)
@@ -2262,7 +2063,7 @@ void testFrame()
     if (t.step == 1) // three living elite bodies on the client (the ordinary armed ones made elite once)
     {
         int found = 0, ordinary[3] = {}, ordinaries = 0;
-        for (int i = svs.maxclients + 1; i < static_cast<int>(looks.size()) && i < cl_max_edicts; i++)
+        for (int i = svstatus::local().capacity + 1; i < static_cast<int>(looks.size()) && i < cl_max_edicts; i++)
         {
             const int look = looks[static_cast<za::SizeT>(i)];
             if (look <= 0 || (look & partPack) || (look & deadBit) || !cl_entities[i].model)
