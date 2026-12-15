@@ -503,8 +503,8 @@ void updateBodyPitch(const hands::State& s, float dt)
     const auto pl = posingOther() ? localmotion::Sample{} : localmotion::hosted(CL_SeatIndex());
     if (posingOther())
     {
-        p.waterlevel = subject->waterlevel;
-        p.onGround   = subject->onGround;
+        p.waterlevel = subject->who.waterlevel;
+        p.onGround   = subject->who.onGround;
     }
     else if (pl.valid)
     {
@@ -535,7 +535,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Lying down (vr_prone): the server's word for the local player (vr_hull.cpp: his eyes under vr_prone_eye, his box
     // low); a client of another server: his eyes that low over the floor. Swimming wins (lying down needs a floor).
     // Another player's: the server's word (his lying box), his eyes over his box's feet (his entity's origin, 24 over them).
-    const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
+    const int served = posingOther() ? (subject->who.lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
     // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height
     // his head's headHeight is measured from.)
     const float eyeOverFloor = localFlat() || posingOther() ? s.head.z - (s.playerOrigin.z - 24.f)
@@ -625,7 +625,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // floor in front (solveLeg), only the trunk held up. Another player's body: the server's word on his slide
     // (Subject::sliding, his avatar's gear byte), the same pose. (Before mpslide, 2026-11-20, never: his copy stayed
     // crouched while his own client showed the slide.)
-    const bool slid = posingOther()        ? subject->sliding
+    const bool slid = posingOther()        ? subject->who.sliding
                       : flatplay::active() ? flatmove::slidePose()
                                            : slide::headsetPose();
     if (slid && !swimming && !lying)

@@ -86,6 +86,7 @@
 #include "vr_hitmodel.hpp"
 #include "vr_hull.hpp"
 #include "vr_move.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_netsnap_client.hpp"
 #include "vr_protocol.hpp"
 #include "vr_render.hpp"

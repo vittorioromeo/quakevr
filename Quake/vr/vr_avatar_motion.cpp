@@ -170,7 +170,7 @@ float lookDownSway()
 
 float headsetMotion(bool flatBody)
 {
-    return flatBody ? 1.f : za::clamp(posingOther() ? subject->motionVr : vr_body_motion_vr.value, 0.f, 1.f);
+    return flatBody ? 1.f : za::clamp(posingOther() ? subject->who.motionVr : vr_body_motion_vr.value, 0.f, 1.f);
 }
 
 float holsterFollow()

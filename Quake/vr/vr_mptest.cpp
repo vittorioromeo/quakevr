@@ -53,7 +53,7 @@
 #include "vr_geom.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_avatar.hpp"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_netmove_client.hpp"
 #include "vr_predict_client.hpp"
 #include "vr_netsnap_client.hpp"

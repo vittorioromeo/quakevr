@@ -639,9 +639,6 @@ server -> client vr_perf_recording
 server -> client vr_profcounts
 server -> client vr_profile_fine
 server -> client vr_profile_on
-shared -> client ?action@flatkick@qvr@@YA_NAEAUState@bodyaction@2@@Z
-shared -> client ?action@flatlegsweep@qvr@@YA_NAEAUState@bodyaction@2@@Z
-shared -> client ?action@walljump@qvr@@YA_NAEAUState@bodyaction@2@@Z
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 shared -> client ?buildShell@detail@agarmor@qvr@@YA_NPEAUqmodel_s@@AEAUShell@123@@Z
 shared -> client ?composeMountDefaults@attach@qvr@@YAXAEBUMountValues@12@AEAU312@@Z

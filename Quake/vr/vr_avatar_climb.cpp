@@ -100,7 +100,7 @@ struct FootHit
                                             glm::vec3{0.f},
                                             z,
                                             MOVE_NOMONSTERS,
-                                            posingOther() ? subject->player : 0);
+                                            posingOther() ? subject->who.player : 0);
     if (!hit)
         return h;
     climbing.traces++;
@@ -306,11 +306,11 @@ namespace
     for (int hand = 0; hand < 2; hand++)
     {
         glm::vec3  at, out;
-        const bool held = posingOther() ? subject->holds[hand] : climb::heldAt(hand, at, out);
+        const bool held = posingOther() ? subject->who.holds[hand] : climb::heldAt(hand, at, out);
         if (posingOther() && held)
         {
-            at  = subject->holdAt[hand];
-            out = subject->holdOut[hand];
+            at  = subject->who.holdAt[hand];
+            out = subject->who.holdOut[hand];
         }
         if (held)
         {

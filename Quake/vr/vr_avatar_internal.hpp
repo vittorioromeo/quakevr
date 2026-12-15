@@ -4,6 +4,7 @@
 // Namespace avatar::detail: the skeleton's types and constants and the legs' and climbing's state (once vr_avatar.cpp's
 // anonymous namespace), and the functions each file calls in another.
 #include "vr_avatar.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
@@ -138,8 +139,13 @@ extern float climbHang;
 // own motion (its feet, gait, arms' easing: Motion and vr_avatar.cpp's Other) swapped in for the frame, and what pose()
 // reads of the local player (his settings, the client's velocity, flat-screen play, body tracking, the blades his hands
 // are on) read from `subject` (vr_avatar.hpp) instead. Null: the local player (every read exactly as before).
-extern const Subject*     subject;
-[[nodiscard]] inline bool posingOther()
+struct PosedSubject
+{
+    const Subject&    who;
+    bodyaction::Actor actor;
+};
+extern const PosedSubject* subject;
+[[nodiscard]] inline bool  posingOther()
 {
     return subject != nullptr;
 }
@@ -152,7 +158,7 @@ extern const Subject*     subject;
 // The posed body's seated play (seated::active(); another player's: his calibration's, Subject::seated: B6b).
 [[nodiscard]] inline bool posedSeated()
 {
-    return subject ? subject->seated : seated::active();
+    return subject ? subject->who.seated : seated::active();
 }
 // The posed body's velocity (world units a second), and whether it stands on the ground (cl.velocity, cl.onground).
 [[nodiscard]] glm::vec3 velocity();

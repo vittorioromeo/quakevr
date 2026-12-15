@@ -285,21 +285,21 @@ namespace detail
 // Climbing's weight (Climbing::weight, 0 .. 1), for solveTorso: the lean taken out while climbing.
 float climbHang = 0.f;
 
-const Subject* subject = nullptr;
+const PosedSubject* subject = nullptr;
 
 float metresToUnits()
 {
-    return subject ? subject->metresToUnits : units::metresToUnits();
+    return subject ? subject->who.metresToUnits : units::metresToUnits();
 }
 
 float eyeHeight()
 {
-    return subject ? subject->eyeHeight : units::eyeHeight();
+    return subject ? subject->who.eyeHeight : units::eyeHeight();
 }
 
 float bodyScale()
 {
-    return subject ? subject->eyeHeight / units::modelEyeHeight : units::bodyScale();
+    return subject ? subject->who.eyeHeight / units::modelEyeHeight : units::bodyScale();
 }
 
 bool localFlat()
@@ -309,17 +309,17 @@ bool localFlat()
 
 glm::vec3 velocity()
 {
-    return subject ? subject->velocity : glm::vec3{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
+    return subject ? subject->who.velocity : glm::vec3{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
 }
 
 bool onGround()
 {
-    return subject ? subject->onGround : cl.onground;
+    return subject ? subject->who.onGround : cl.onground;
 }
 
 bodycal::Arms arms()
 {
-    return subject ? subject->arms : bodycal::ownArms();
+    return subject ? subject->who.arms : bodycal::ownArms();
 }
 
 // World position of `joint` from its posed parent.
@@ -383,8 +383,8 @@ struct GunSight
 {
     if (posingOther())
     {
-        out = GunSight{subject->sightRear, subject->sightFront, subject->sightHand};
-        return subject->sight;
+        out = GunSight{subject->who.sightRear, subject->who.sightFront, subject->who.sightHand};
+        return subject->who.sight;
     }
     if (!localSeenFromOutside())
     {
@@ -548,7 +548,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // Quake's 46: his client lifts his view, his posed head and the head his moves send, so another's copy comes lifted
     // too), the floor its head gives is its box's already: nothing raised, the legs full length. (Another's lift is
     // taken as this client's setting gives it: the same in one process, splitscreen and the desk seat.)
-    const bool  flatBody  = posingOther() ? subject->flat : localFlat();
+    const bool  flatBody  = posingOther() ? subject->who.flat : localFlat();
     const float m2uFloor  = detail::metresToUnits();
     const float floorLift = flatBody && s.standingHeight > 0.f
                                 ? za::clamp(s.standingHeight * m2uFloor - (DEFAULT_VIEWHEIGHT + flatBoxFeet) -
@@ -583,7 +583,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // the sights, on the stock (seenAds). (vr_flat_seen_ads 0: none of it, the body as the eye view poses it)
     const bool  seenOn    = vr_flat_seen_ads.value != 0.f;
     const float seen      = seenOn && localSeenFromOutside() ? 1.f : 0.f;
-    const bool  flatOther = seenOn && posingOther() && subject->flat;
+    const bool  flatOther = seenOn && posingOther() && subject->who.flat;
     glm::vec3   eyeAt     = s.head + (flatOther ? flatplay::seenEyeShift(s.headAngles) : glm::vec3{0.f});
     if (!posingOther() && localFlat())
     {
@@ -1447,7 +1447,7 @@ struct ArmLengths
 };
 [[nodiscard]] ArmLengths armLengths(float m2w)
 {
-    const float length = subject ? subject->armLength : vr_body_arm_length.value;
+    const float length = subject ? subject->who.armLength : vr_body_arm_length.value;
     const float cm     = detail::metresToUnits() * 0.01f;
     ArmLengths  r;
     // (another player's: his measurements and tweaks, from his calibration: MP_PLAN B3c)
@@ -1865,8 +1865,8 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     const glm::vec3     restShoulder = c.pos + rest * (localOffset(upper) * b.m2w);
     const bodycal::Arms arms         = detail::arms();
     // (calibux2: the demonstration figure's exact arm turns its clavicle as a straight arm along its upper arm would)
-    const bool      exact    = posingOther() && subject->exactArms;
-    const glm::vec3 upperWay = exact ? safeNormalize(subject->upperWay[side], -UP) : glm::vec3{0.f};
+    const bool      exact    = posingOther() && subject->who.exactArms;
+    const glm::vec3 upperWay = exact ? safeNormalize(subject->who.upperWay[side], -UP) : glm::vec3{0.f};
     c.rot                    = clavicleTurn(exact ? upperWay * armLen : wrist - restShoulder,
                                             lateral,
                                             chestUp,
@@ -3348,7 +3348,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     const ModelInfo*    known = infoOf(model);
     bareArms                  = known && known->bare;
     glm::mat3       still[2];
-    const DollPose* doll = posingOther() ? subject->doll : nullptr;
+    const DollPose* doll = posingOther() ? subject->who.doll : nullptr;
     if (doll)
     {
         solveDoll(b, *doll, handPoses, still);
@@ -3429,9 +3429,9 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         posed.palm[0] = palmOf(handPoses[0]);
         posed.palm[1] = palmOf(handPoses[1]);
         k.gearSteady  = false;
-        if (posingOther() && !doll && !subject->flat && subject->holsterSway < 0.999f)
+        if (posingOther() && !doll && !subject->who.flat && subject->who.holsterSway < 0.999f)
         {
-            const Torso gear = torso(s, true, za::clamp(subject->holsterSway, 0.f, 1.f));
+            const Torso gear = torso(s, true, za::clamp(subject->who.holsterSway, 0.f, 1.f));
             k.pelvisSteady   = gear.pelvis;
             k.chestSteady    = gear.chest;
             k.gearHand[0]    = posed.palm[0];
@@ -3642,13 +3642,11 @@ glm::vec3 poseOther(int                 player,
         o = Other{}; // (out of sight a while, or another player in the slot: his feet placed afresh)
     }
     swapOther(o);
-    subject = &who;
-    // (flatanimsync: his body action posed by the actions' own code, from his avatar: what they read of a body his)
-    const bodyaction::Actor actor{who.action, s.headAngles[YAW], who.onGround, s.playerOrigin, who.player};
-    bodyaction::setPosingOther(&actor);
+    // Pose and body actions must always refer to the same player.
+    const PosedSubject posed{who, {who.action, s.headAngles[YAW], who.onGround, s.playerOrigin, who.player}};
+    subject                = &posed;
     const glm::vec3 origin = pose(s, model, ent, handPoses, true); // (seen from outside: always with legs)
-    bodyaction::setPosingOther(nullptr);
-    subject = nullptr;
+    subject                = nullptr;
     swapOther(o);
     o.frame   = host_framecount;
     o.posedAt = realtime;
@@ -4183,6 +4181,12 @@ float modelScale(const entity_t* e)
 }
 
 } // namespace qvr::avatar
+
+const qvr::bodyaction::Actor* qvr::bodyaction::posingOther()
+{
+    const auto* posed = avatar::detail::subject;
+    return posed ? &posed->actor : nullptr;
+}
 
 namespace qvr::avatar
 {

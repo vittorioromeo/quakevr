@@ -286,7 +286,7 @@ using geom::smooth01;
     {
         return true;
     }
-    const int ent = subject ? subject->player : cl.viewentity;
+    const int ent = subject ? subject->who.player : cl.viewentity;
     return avatarhost::sliding(ent);
 }
 
@@ -562,7 +562,7 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     // (bodysink: standing still in a headset cl.onground is 0 -- the box is moved under the head, not walked -- so the
     // offset never applied and the floor's 2 units over the plane read as a drop: the pelvis 3.5 under the box's,
     // the knees bent, on any level floor; the gait's own grounded state from the last frame counts too)
-    const bool  flatBody  = posingOther() ? subject->flat : localFlat();
+    const bool  flatBody  = posingOther() ? subject->who.flat : localFlat();
     const float wantVrOff = (!flatBody && (physGround || gait.ikGrounded) && centerHit.valid &&
                              centerHit.normal.z > 0.96f && za::abs(b.footFloorZ - centerHit.z) < 4.f)
                                 ? za::clamp(b.footFloorZ - centerHit.z, -2.0f, 2.0f)
@@ -867,7 +867,7 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
 
 [[nodiscard]] static bool posedFlat()
 {
-    return posingOther() ? subject->flat : localFlat();
+    return posingOther() ? subject->who.flat : localFlat();
 }
 
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)

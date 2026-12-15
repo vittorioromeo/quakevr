@@ -95,6 +95,7 @@
 #include "vr_modelcollide.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_move.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"

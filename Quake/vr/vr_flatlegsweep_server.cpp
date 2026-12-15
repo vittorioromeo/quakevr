@@ -20,7 +20,6 @@
 #include "server.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_geom.hpp"

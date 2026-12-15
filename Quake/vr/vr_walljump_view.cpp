@@ -15,7 +15,7 @@
 #include "client.h"
 #include "world.h"
 #include "progs.h"
-#include "vr_bodyaction.hpp"
+#include "vr_bodyaction_view.hpp"
 #include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include <Zancle/Base/Strcmp.hpp>

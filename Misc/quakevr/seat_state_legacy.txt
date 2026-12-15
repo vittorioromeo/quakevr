@@ -5635,7 +5635,6 @@ reviewed:Quake/vr/vr_blastcarve.cpp|settleSite 1
 reviewed:Quake/vr/vr_blastcarve.cpp|state 1
 reviewed:Quake/vr/vr_body.cpp|gearAnchorTest 1
 reviewed:Quake/vr/vr_body.cpp|legsMoveOff 1
-reviewed:Quake/vr/vr_bodyaction.cpp|other 1
 reviewed:Quake/vr/vr_bodycal.cpp|warnedShoulders 1
 reviewed:Quake/vr/vr_box3d_api.cpp|weaponCentreMemo 1
 reviewed:Quake/vr/vr_box3d_carve.cpp|carveSite 1

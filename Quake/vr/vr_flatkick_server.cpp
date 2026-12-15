@@ -26,7 +26,6 @@
 #include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
