@@ -216,6 +216,7 @@ enum Joint : int
 inline constexpr int bridgeCols      = 6; // a ring's corners: the limbs' grids' columns
 inline constexpr int bridgeMostFolds = 4; // (the rings within one entity's 256 bones: 4 joints x 9 rings x 7)
 inline constexpr int bridgeMostRings = 9;
+inline constexpr int ringVerts       = bridgeCols + 1; // (a ring's corners and its seam's copy)
 inline constexpr int bridgeMostVerts = NumJoints * bridgeMostRings * (bridgeCols + 1);
 inline constexpr int bridgeMostUnder = 96; // the skin's vertices between the rows a joint keeps under its leather
 
@@ -315,17 +316,20 @@ void pieceAxes(const rig2::Rig& rig, int piece, glm::vec3& origin, glm::vec3& up
 void bridgeRest(Shell& s);
 // Joint j's vertices posed by `bones` (its rings in order, bridgeCols + 1 a ring), the ends on the plates worn (else
 // the skin). False: not drawn (a bone missing). `diag` optional.
-bool evalBridge(const Shell& s,
-                int          j,
-                const float* bones,
-                int          have,
-                bool         upperWorn,
-                bool         lowerWorn,
-                glm::vec3*   outP,
-                glm::vec3*   outN,
-                BridgeDiag*  diag);
+bool                evalBridge(const Shell& s,
+                               int          j,
+                               const float* bones,
+                               int          have,
+                               bool         upperWorn,
+                               bool         lowerWorn,
+                               glm::vec3*   outP,
+                               glm::vec3*   outN,
+                               BridgeDiag*  diag,
+                               bool         everyPass = false);
+[[nodiscard]] float polygonReach(const glm::vec2* corner, const glm::vec2& dir, int& edge, float& along);
 // Every bridge vertex's bone (a matrix each, 12 floats) for the pieces worn: a joint with neither part worn, or leather
 // off, collapsed. Returns the count (s.bridgeVerts).
+int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out, int& joints, bool everyPass);
 int bridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out);
 // "<model>#bridge": the bridge model of a shell (its skins vragarmor.mdl's `skins`).
 bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* skins);

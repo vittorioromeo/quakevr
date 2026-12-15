@@ -572,7 +572,7 @@ client local vr/vr_beastarmour
 server authoritative vr/vr_beastarmour_server
 client local vr/vr_agarmor
 server replicated vr/vr_agarmor_server
-shared stateless vr/vr_agarmor_plate
+shared stateless vr/vr_agarmor_plate vr/vr_agarmor_joint
 shared replicated vr/vr_mpavatar_wire
 shared process vr/vr_avatar_rig
 client replicated vr/vr_mpavatar
