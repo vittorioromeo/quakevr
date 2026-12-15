@@ -1,0 +1,6 @@
+title Turning gateway
+map vrteleporters
+start -2304 368 24 180
+god
+notarget
+hint Walk forward through the gate while leaning. Keep looking down the corridor as you turn.
