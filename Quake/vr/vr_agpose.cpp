@@ -2267,7 +2267,7 @@ constexpr StretchRow shippedStretch[] = {
     {0, 20, 1.20f}, // grunt, the laser cannon
     {0, 21, 1.25f}, // grunt, the Widowmaker
     {0, 22, 1.40f}, // grunt, a pole weapon
-    {0, 24, 1.25f}, // grunt, ?
+    {0, 24, 1.25f}, // grunt, a one-handed axe
     {1, 0, 1.15f}, // enforcer, fists
     {1, 1, 1.50f}, // enforcer, a rifle
     {1, 2, 1.15f}, // enforcer, a one-handed melee weapon
@@ -4186,6 +4186,7 @@ void splitTest_f()
     const za::String savedPoses{vr_agrunt_poses.string};
     const za::String savedStretch{vr_agrunt_ik_stretch.string};
     agpose::clearPreview();
+    Cvar_SetQuick(&vr_agrunt_ik_stretch, ""); // Compare against the shipped rows without local edits.
     int codes = 0, nonZero = 0, archivedMelee = 0, ownTotal = 0;
     agposeParse();
     for (const Entry& e : agposeState.over)
@@ -4286,7 +4287,7 @@ void splitTest_f()
             }
             ownTotal += own;
             t.check(badKey == 0 && badTime == 0 && badBlend == 0 && badOwn == 0 && badRow == 0 && over && poses &&
-                        agpose::stretch(kind, klass) == agpose::stretch(kind, agpose::Melee),
+                        agpose::stretch(kind, klass) == agpose::shippedStretch(kind, klass),
                     name,
                     va("%s, %s: reads what One-Handed Melee read where it has no key of its own (%d keys, %d times, %d blends "
                        "differ); its %d own keys are the codes with a row (%d are not) and drawn as the rows say (%d are "
@@ -4302,7 +4303,7 @@ void splitTest_f()
                        over ? "same" : "DIFFER",
                        poses ? "same" : "DIFFER",
                        static_cast<double>(agpose::stretch(kind, klass)),
-                       static_cast<double>(agpose::stretch(kind, agpose::Melee))));
+                       static_cast<double>(agpose::shippedStretch(kind, klass))));
         }
     }
     Con_Printf(
@@ -4421,15 +4422,18 @@ void splitTest_f()
                    followed));
         Cvar_SetQuick(&vr_agrunt_poses, savedPoses.cStr());
     }
-    // The IK stretch: an old Melee row read by all three and kept by a write; a class's own
+    // A legacy Melee edit reaches only classes without a shipped stretch. A class edit takes priority over both.
     Cvar_SetQuick(&vr_agrunt_ik_stretch, "0 2 1.4;");
-    const bool all = agpose::stretch(0, agpose::Sword) == 1.4f && agpose::stretch(0, agpose::Axe) == 1.4f &&
-                     agpose::stretch(0, agpose::Hammer) == 1.4f;
+    const auto legacy    = [](int klass) { return shippedStretchRow(0, klass) ? shippedStretchOf(0, klass) : 1.4f; };
+    const bool inherited = agpose::stretch(0, agpose::Sword) == legacy(agpose::Sword) &&
+                           agpose::stretch(0, agpose::Hammer) == legacy(agpose::Hammer) &&
+                           agpose::stretch(0, agpose::Axe) == legacy(agpose::Axe);
     agpose::setStretch(0, agpose::Axe, 1.33f);
-    t.check(all && agpose::stretch(0, agpose::Axe) == 1.33f && agpose::stretch(0, agpose::Sword) == 1.4f &&
-                agpose::stretch(0, agpose::Melee) == 1.4f,
+    t.check(inherited && agpose::stretch(0, agpose::Axe) == 1.33f &&
+                agpose::stretch(0, agpose::Sword) == legacy(agpose::Sword) &&
+                agpose::stretch(0, agpose::Hammer) == legacy(agpose::Hammer) && agpose::stretch(0, agpose::Melee) == 1.4f,
             name,
-            va("the IK stretch: an old One-Handed Melee row read by all three, kept by a write (%s), the Axe's own beside it",
+            va("IK stretch keeps the legacy fallback and class defaults, then applies the Axe edit (%s)",
                vr_agrunt_ik_stretch.string));
     Cvar_SetQuick(&vr_agrunt_ik_stretch, savedStretch.cStr());
     Cvar_SetQuick(&vr_agrunt_poses, savedPoses.cStr());

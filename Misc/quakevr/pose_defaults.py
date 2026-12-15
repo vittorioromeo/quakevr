@@ -38,7 +38,8 @@ TURN_PARTS = (1, 3, 6, 8)  # RTurn, LTurn, Torso, GripTurn: degrees (a tenth); t
 # (agpose::Class: 1 the rifle, the gun categories from 17; 10..16 never a class: an old-format enforcer code's digits)
 CLASSES = {0: "fists", 1: "a rifle", 2: "a one-handed melee weapon", 3: "a two-handed melee weapon", 4: "a chainsaw",
            5: "two melee weapons", 6: "two guns", 17: "a pistol", 18: "a shoulder launcher", 19: "a sprayer",
-           20: "the laser cannon", 21: "the Widowmaker", 22: "a pole weapon", 7: "every weapon (the shared Pickup)"}
+           20: "the laser cannon", 21: "the Widowmaker", 22: "a pole weapon", 23: "a one-handed sword",
+           24: "a one-handed axe", 25: "a one-handed hammer", 7: "every weapon (the shared Pickup)"}
 # The Pickup (agent/sharedpickup; vr_agpose.hpp): class 7 each kind's shared key; a class's own Pickup row (phase 0) an
 # override, kept even all zero; its phase 2 row (all zero) a "no override" mark: archived, it drops the class's override
 # row, and ships only for a kind that follows another (SHIPPED_FROM) where that kind ships an override.
