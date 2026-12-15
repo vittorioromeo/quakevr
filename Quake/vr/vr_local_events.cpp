@@ -44,6 +44,12 @@ void firstStartForGpu()
         view->firstStartForGpu();
 }
 
+void armourChanged()
+{
+    if (const auto* view = observers.get())
+        view->armourChanged();
+}
+
 void endCalibrationPreview()
 {
     if (const auto* view = observers.get())

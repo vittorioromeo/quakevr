@@ -176,7 +176,6 @@ server -> client ?kindModel@beastarmour@qvr@@YAPEBDH@Z
 server -> client ?kindNamed@beastarmour@qvr@@YA_NPEBD@Z
 server -> client ?kindOf@layout@beastarmour@qvr@@YAPEAUBeastarmourKind@123@PEBD@Z
 server -> client ?kindOfModel@admelee@qvr@@YAHPEBD@Z
-server -> client ?knownWearer@detail@agarmor@qvr@@YA_NPEBD@Z
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
 server -> client ?landSpot@grass@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
@@ -396,7 +395,6 @@ server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
 server -> client ?trySync@brushlight@qvr@@YA_NXZ
 server -> client ?turf@surf@grass@qvr@@YA_NPEBUtexture_s@@@Z
-server -> client ?tweakTurn@detail@agarmor@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@MMM@Z
 server -> client ?undo@detail@rigstudio@qvr@@YAXXZ
 server -> client ?validateSelection@scenario@qvr@@YAHP6AHPEBD@Z@Z
 server -> client ?variantOf@adguns@qvr@@YAHPEBD@Z
@@ -412,7 +410,6 @@ server -> client ?watchEntity@detail@hitmodel@qvr@@YAXH@Z
 server -> client ?watchGetup@ragdoll@qvr@@YAXHNN@Z
 server -> client ?weaponLocalGeometry@modelgrip@qvr@@YA_NPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@11AEAH@Z
 server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
-server -> client ?wearerBackCut@detail@agarmor@qvr@@YAMPEBDH@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ClientReliableStats
@@ -435,10 +432,8 @@ server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 shared -> client ?end@profile@qvr@@YAXXZ
-shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
-shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z
@@ -473,7 +468,6 @@ shared -> server ?migrateStruggleClasses@mgroups@qvr@@YAXPEBD@Z
 shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@@Z
 shared -> server ?pending@blastcarve@qvr@@YAHXZ
 shared -> server ?pendingStep@blastcarve@qvr@@YAHXZ
-shared -> server ?poseVertex@mdldequant@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEBXHH@Z
 shared -> server ?precache@mapresources@qvr@@YAPEBUqmodel_s@@XZ
 shared -> server ?prepare@mdldequant@qvr@@YAXPEBUqmodel_s@@@Z
 shared -> server ?promotedList@geomod@qvr@@YAAEBV?$Vector@H@za@@XZ

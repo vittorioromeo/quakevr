@@ -2631,7 +2631,8 @@ extern "C" void VR_Init()
              seat::playTestPrint,
              bodycal::migrate,
              gfxpresets::firstStartForGpu,
-             bodycal::endPreview});
+             bodycal::endPreview,
+             agarmor::invalidateModels});
         brushes::attachMaterials({[](const char* name) -> texture_s*
         {
             if (auto* rock = geomod::rockTexture(name))

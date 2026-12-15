@@ -140,11 +140,8 @@ void benchPose();
 [[nodiscard]] qmodel_t* playerArmorModel(qmodel_t* body);
 // That model's bone slots: each one's bone (the body model's bone order) and piece. False: no shell yet.
 [[nodiscard]] bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, const int*& slotPiece);
-// Its joints' leather (archive/ROUND24.md, "Leather bridge at elbows and knees"): the model ("<body>#bridge";
-// null: none), and its bones for `pieces` worn from the body's `bones` (`have` of them; made once a frame): the count.
+// Joint leather for local and replicated bodies. With no destination, query the number of matrices.
 [[nodiscard]] qmodel_t* playerBridgeModel(qmodel_t* body);
-int playerBridgePoses(const qmodel_t* body, int pieces, const float* bones, int have, const float** out);
-// Another player's (MP_PLAN B6c): the same, made into `out` (playerBridgeMostBones * 12 floats) at each call, not kept.
 int                  playerBridgePosesInto(const qmodel_t* body, int pieces, const float* bones, int have, float* out);
 inline constexpr int playerPlatesMostBones = 128; // the armour model's bones at most (vr_agarmor_internal's maxSlots)
 inline constexpr int playerBridgeMostBones = 4 * 9 * 7; // the joints' leather's (bridgeMostVerts)
@@ -161,6 +158,7 @@ bool give(int num, int type, int pieces);
 // The tweaks changed: each shell made so far whose tweaks are not what it was made with made again, and the armour
 // models with it (made again when next drawn).
 void overridesChanged();
+void invalidateModels(); // local model cache after shell changes
 // The studio's subject (entity `ent`, 0 none): its body drawn `bodyAlpha` see-through (1 as it is), its pieces `pieces` (a
 // mask of Piece bits, 0 none) outlined as vr_agarmor_debug draws them (their sleeves alone if `sleeve`, else their plates).
 void studioView(int ent, float bodyAlpha, int pieces, bool sleeve);

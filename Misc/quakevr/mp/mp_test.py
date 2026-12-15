@@ -6197,6 +6197,9 @@ def beastmp(s, listen=True):
                 "seen" % (v.name, said2["ogre"]["pieces"], said2["ogre"]["mask"], said2["scrag"]["pieces"], said2["scrag"]["mask"]),
                 broken_all(beasts, debris, said2), "ogre %s; scrag %s; debris %d" % (o, c, debris))
 
+    # Keep the death snapshot stable while both clients sample it. A falling prop can otherwise
+    # break another plate after the server prints the mask, even with both clients in sync.
+    srv.cmd("vr_prop_impact_damage 0")
     said3 = beastmp_said(srv, a, 27)
     def settled(beasts, debris, said):
         return drawn_all(beasts, debris, said) and all(beasts[m]["body"] in ("server-body", "client-ragdoll")

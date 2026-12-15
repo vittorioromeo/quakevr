@@ -303,6 +303,14 @@ struct Seat
     za::UniquePtr<PartBase> parts[static_cast<int>(Part::Count)]; // the VR files' own (part<T>)
 };
 
+// Reset and inspection paths must not allocate a part for an unused seat.
+template <typename T>
+[[nodiscard]] T* partIfMade(Seat& s, const Part p)
+{
+    auto& slot = s.parts[static_cast<int>(p)];
+    return slot ? &static_cast<PartOf<T>&>(*slot).value : nullptr;
+}
+
 template <typename T>
 [[nodiscard]] T& part(Seat& s, const Part p)
 {

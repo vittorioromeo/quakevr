@@ -171,15 +171,19 @@ struct PlayerPlates : view::PlateMorphs
     int fromEyes{0}, withHead{0}, fromEyesLast{0},
         withHeadLast{0}; // the pieces the views drew this frame, the last (the tests)
     int clone{0},
-        cloneLast{0};    // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
-    int bridgePieces{0}; // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
+        cloneLast{0}; // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
+    int   bridgePieces{0}; // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
+    float plateBones[plateEntities][agarmor::playerPlatesMostBones * 12]{};
+    // Eyes, mirrors and shadows share the limb pose of this body for the frame.
+    int             jointFrame{-1}, jointPieces{}, jointCount{};
+    const qmodel_t* jointModel{};
+    float           jointBones[agarmor::playerBridgeMostBones * 12]{};
 };
 // Splitscreen (phase 7): each seat's own.
 [[nodiscard]] PlayerPlates& ownPlates()
 {
     return seat::part<PlayerPlates>(seat::current(), seat::Part::ViewPlates);
 }
-float platesBones[plateEntities][128 * 12]{}; // (agarmor's maxSlots)
 
 void beginPlateMorph(view::PlateMorphs& p, int pieces, int type, bool in, double now)
 {
@@ -657,13 +661,20 @@ int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
     {
         // The joints' leather: from the body's bones as the views draw it (the limbs are the same in every pass)
         const entity_t& body = entities().body.ent;
+        PlayerPlates&   p    = ownPlates();
         if (!matrices)
+            return agarmor::playerBridgePosesInto(body.model, p.bridgePieces, nullptr, 0, nullptr);
+        if (p.jointFrame != host_framecount || p.jointPieces != p.bridgePieces || p.jointModel != body.model)
         {
-            return agarmor::playerBridgePoses(body.model, ownPlates().bridgePieces, nullptr, 0, nullptr);
+            const float* src  = nullptr;
+            const int    have = VR_AliasBonePoses(&body, &src);
+            p.jointCount      = agarmor::playerBridgePosesInto(body.model, p.bridgePieces, src, have, p.jointBones);
+            p.jointFrame      = host_framecount;
+            p.jointPieces     = p.bridgePieces;
+            p.jointModel      = body.model;
         }
-        const float* src  = nullptr;
-        const int    have = VR_AliasBonePoses(&body, &src);
-        return agarmor::playerBridgePoses(body.model, ownPlates().bridgePieces, src, have, matrices);
+        *matrices = p.jointCount ? p.jointBones : nullptr;
+        return p.jointCount;
     }
     int index = -1;
     for (int i = 0; i < plateEntities; i++)
@@ -718,7 +729,7 @@ int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
         }
         (pass == PlatePass::Clone ? p.clone : head ? p.withHead : p.fromEyes) |= pieces;
     }
-    float* out = platesBones[index];
+    float* out = p.plateBones[index];
     view_detail::fillPlateSlots(numSlots, slotBone, slotPiece, src, have, pieces, out);
     *matrices = out;
     return numSlots;
@@ -883,7 +894,7 @@ int otherPlateBonePoses(const entity_t& body, bool bridge, int pieces, float* ou
     {
         if (!matrices)
         {
-            return agarmor::playerBridgePoses(body.model, pieces, nullptr, 0, nullptr);
+            return agarmor::playerBridgePosesInto(body.model, pieces, nullptr, 0, nullptr);
         }
         const float* src  = nullptr;
         const int    have = VR_AliasBonePoses(&body, &src);
@@ -936,7 +947,11 @@ void platesResync()
 {
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's: the level is theirs too)
     {
-        seat::part<PlayerPlates>(seat::at(i), seat::Part::ViewPlates).resync = true;
+        if (auto* plates = seat::partIfMade<PlayerPlates>(seat::at(i), seat::Part::ViewPlates))
+        {
+            plates->resync     = true;
+            plates->jointFrame = -1;
+        }
     }
 }
 
@@ -1020,6 +1035,20 @@ void platesModelCheck_f()
     {
         c.verdict("ppmodel");
         c.reset();
+        return;
+    }
+    if (!ZA_STRCMP(Cmd_Argv(1), "buffers"))
+    {
+        const float* plate = nullptr;
+        const float* joint = nullptr;
+        const int    slots = plateBonePoses(&entities().plate[0].ent, &plate, PlatePass::View);
+        const int    verts = plateBonePoses(&entities().plate[plateBridge].ent, &joint, PlatePass::View);
+        c.check(slots > 0 && verts > 0 && plate && joint && ownPlates().bridgePieces != 0);
+        Con_Printf("ppmodel buffers %d %d %p %p\n",
+                   host_framecount,
+                   ownPlates().bridgePieces,
+                   static_cast<const void*>(plate),
+                   static_cast<const void*>(joint));
         return;
     }
     // The settled plates drawn, as the armour made for the body drawn ("<body>#armor"), the body the build's own.
