@@ -12268,3 +12268,7 @@ Bounce math compiles without either side. The client stores pending dust, plante
 ### Toolgun views and actions (2026-12-15)
 
 The client handles input, frame actions, ghost drawing, replica picking and drag controls. The server serves requests and checks hosted entities. Both traces use the same brush and ray geometry. Armed preview state lives with the seat, a forgotten entity clears other local seats' stale holds, and picking resolves the player once per ray. Split tools 30/30, network tools 22/22, panel and two-point ropes 33/33 in each mode passed twice, alongside seat, Windows, Android and boundary checks.
+
+### Climbing poses (2026-12-15)
+
+Climb stats, shared hand timing and grip direction stay in one place. Hold search uses the supplied movement callbacks on replay. The hand pose and replica traces are client-side, and probe commands resolve the issuing seat. Climb hands, simulated rope, chain and pole grips (35 checks), mantle, multiplayer climb 14/14, seat matrix, both Windows releases, dev and Android native passed. The network pull-height timing check varied from 6.75 to 10.02 with the same binary and failed at 7.00 on the exact pre-split build too. All 30 prediction checks passed on rerun without edits.

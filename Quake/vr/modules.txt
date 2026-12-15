@@ -563,3 +563,5 @@ shared stateless vr/vr_walljump_move
 server authoritative vr/vr_toolgun
 client predicted vr/vr_toolgun_view
 shared stateless vr/vr_toolgun_geometry
+server authoritative vr/vr_climb
+client predicted vr/vr_climb_view

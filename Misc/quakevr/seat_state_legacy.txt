@@ -1673,15 +1673,14 @@ Quake/vr/vr_clientprefs.cpp|@cl 3
 Quake/vr/vr_clientprefs.cpp|@currentCtx 1
 Quake/vr/vr_clientprefs_server.cpp|@sv 11
 Quake/vr/vr_climb.cpp|@SV_Move 2
-Quake/vr/vr_climb.cpp|@cl 24
-Quake/vr/vr_climb.cpp|@localPlayer 4
 Quake/vr/vr_climb.cpp|@loop:for(inti=0;i<clients;i++) 1
-Quake/vr/vr_climb.cpp|@seat::current 8
 Quake/vr/vr_climb.cpp|@sv 11
 Quake/vr/vr_climb.cpp|climbers 1
 Quake/vr/vr_climb.cpp|scratch 1
 Quake/vr/vr_climb.cpp|serverWorldReset 1
 Quake/vr/vr_climb.cpp|traceCount 1
+Quake/vr/vr_climb_view.cpp|@cl 24
+Quake/vr/vr_climb_view.cpp|@seat::current 8
 Quake/vr/vr_climbdrawn.cpp|@cl 1
 Quake/vr/vr_climbhands_test.cpp|@cl 13
 Quake/vr/vr_climbhands_test.cpp|@currentCtx 2
@@ -5280,7 +5279,7 @@ reviewed:Quake/vr/vr_client.cpp|puffState 1
 reviewed:Quake/vr/vr_client.cpp|ropeStart 1
 reviewed:Quake/vr/vr_client.cpp|staleEventSpans 1
 reviewed:Quake/vr/vr_client.cpp|testSprite 1
-reviewed:Quake/vr/vr_climb.cpp|restScratchBuffer 1
+reviewed:Quake/vr/vr_climb_view.cpp|restScratchBuffer 1
 reviewed:Quake/vr/vr_climbdrawn.cpp|watch 1
 reviewed:Quake/vr/vr_climbhands_test.cpp|st 1
 reviewed:Quake/vr/vr_climbrope.cpp|anchorsToSurvey 1

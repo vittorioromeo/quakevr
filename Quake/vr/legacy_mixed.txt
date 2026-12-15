@@ -1,3 +1,2 @@
 # Shrink only. Move each audited module to modules.txt.
-vr/vr_climb
 vr/vr_climbrope
