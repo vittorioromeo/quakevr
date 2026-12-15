@@ -519,7 +519,6 @@ server -> client VR_QuakeVRMounted
 server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
 server -> client VR_SkipSearchPath
-server -> client VR_TimeAdd
 server -> client vr_perf_recording
 server -> client vr_profcounts
 server -> client vr_profile_fine
@@ -547,8 +546,6 @@ shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
-shared -> client ?stepBegin@loadbar@qvr@@YAXPEBD@Z
-shared -> client ?stepEnd@loadbar@qvr@@YAXXZ
 shared -> client ?texture@ladders@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
 shared -> client ?worldGeneration@qvr@@YAHXZ
@@ -559,7 +556,6 @@ shared -> client VR_GLRecentSteps
 shared -> client VR_GLSafeDescribe
 shared -> client VR_GLSafeMode
 shared -> client VR_GLStartupCrashed
-shared -> client VR_TimeAdd
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z

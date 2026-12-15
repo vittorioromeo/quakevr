@@ -2608,8 +2608,9 @@ void resetTestInput()
 }
 } // namespace
 
-extern "C" void VR_AttachReportView()
+extern "C" void VR_AttachHostView()
 {
+    bench::attachLoadView();
     runlogs::attachReportView({appendXRReport, reportSaved});
 }
 
@@ -2630,7 +2631,8 @@ extern "C" void VR_Init()
     VR_DiagnosticsInit(); // vr_diagnostics_status
     VR_LogsInit();        // bugreport, vr_logs_status
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
-    imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
+    if (!isDedicated)
+        imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     registerCvars();
     if (VR_Unattended())
     {

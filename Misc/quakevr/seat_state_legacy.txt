@@ -4540,8 +4540,6 @@ Quake/vr/vr_srvrandom.cpp|seededByClock 1
 Quake/vr/vr_srvrandom.cpp|streams 1
 Quake/vr/vr_startlog.cpp|shared 1
 Quake/vr/vr_startlog.cpp|trace 1
-Quake/vr/vr_startup.cpp|@cl 1
-Quake/vr/vr_startup.cpp|@cls 1
 Quake/vr/vr_startup.cpp|command 1
 Quake/vr/vr_startup.cpp|lastCpu 1
 Quake/vr/vr_startup.cpp|lastQuit 1

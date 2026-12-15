@@ -14,6 +14,7 @@
 // in the start-up, on to the first map's first frame. vr_startup_log 0: no console lines (the file still written).
 
 #include "vr_startlog.hpp"
+#include "vr_load_events.hpp"
 #include "cvar_type.h"
 
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -578,7 +579,8 @@ void quit()
 
 extern "C" void VR_StepBegin(const char* step)
 {
-    qvr::loadbar::stepBegin(step);
+    if (const auto* view = qvr::timing::view())
+        view->stepBegin(step);
     if (qvr::startlog::trace.phase != qvr::startlog::Phase::Off && qvr::startlog::onMain())
     {
         qvr::startlog::beginStep(step);
@@ -595,7 +597,8 @@ extern "C" void VR_StartupLogOpen(void)
 
 extern "C" void VR_StepEnd(void)
 {
-    qvr::loadbar::stepEnd();
+    if (const auto* view = qvr::timing::view())
+        view->stepEnd();
     if (qvr::startlog::trace.phase != qvr::startlog::Phase::Off && qvr::startlog::onMain())
     {
         qvr::startlog::endStep("");

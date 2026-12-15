@@ -1790,8 +1790,10 @@ void _Host_Frame (double time)
 	// QVR: start-up and load timing. A dedicated server has no signon of its own: its load ends at its first frame with
 	// the map running (MP_PLAN B26: was never, its load window open for the whole game: the file cache and the heap's
 	// load hold kept, the start-up trace's "still in map load" every 2 s)
-	VR_TimeFrameEnd (cls.signon == SIGNONS || (cls.state == ca_dedicated && sv.active),
-		cls.state != ca_connected && !sv.active);
+	if (Host_HasClient ())
+		VR_TimeFrameEnd (cls.signon == SIGNONS, cls.state != ca_connected && !sv.active, cls.signon);
+	else
+		VR_TimeFrameEnd (sv.active, !sv.active, 0);
 	// QVR END
 	host_framecount++;
 	VR_TRACY_DETAIL (1, "frame: profile end", VR_ProfileFrameEnd ()); // QVR
@@ -1842,6 +1844,13 @@ Host_Init
 void Host_Init (void)
 {
 	// QVR: no big block for the hunk any more (-heapsize, -minmemory: ignored): the hunk is the heap (archive/ROUND25.md, "nohunk")
+	// QVR BEGIN: attach local progress and diagnostics before the first load stage.
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		VR_AttachHostView ();
+#endif
+	VR_TimeMark ("SDL, heap");
+	// QVR END
 	VR_StepBegin ("filesystem (paks, game dirs)"); // QVR: the start-up trace (vr_startlog.cpp; this stage's VR_TimeMark ends it)
 	Memory_Init ();
 	AsyncQueue_Init (&async_queue, 1024);
@@ -1855,10 +1864,6 @@ void Host_Init (void)
 	// QVR BEGIN: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_SetCrashDir (com_gamedir); // QVR: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_StartupLogOpen (); // QVR: the start-up trace's file, quakevr/startup.log (vr_startlog.cpp)
-#ifndef QVR_DEDICATED
-	if (Host_HasClient ())
-		VR_AttachReportView ();
-#endif
 	VR_LogsBegin (); // QVR: every run's logs in <game folder>/logs/<date>_<time>; -bugreport makes the report and exits (vr/vr_runlogs.cpp)
 	VR_DiagnosticsBegin (); // QVR: -diagnostics: everything in <game folder>/diagnostics/<date>_<time> (vr/vr_diagnostics.cpp)
 	VR_TimeMark ("filesystem (paks, game dirs)"); // QVR

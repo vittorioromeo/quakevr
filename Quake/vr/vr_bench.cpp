@@ -2,6 +2,10 @@
 
 #include "vr_bench_hosted.hpp"
 #include "vr_bench.hpp"
+#include "vr_startlog.hpp"
+#include "vr_load_events.hpp"
+#include "vr_api_fs.h"
+#include "vr_api_runtime.h"
 #include "cvar_type.h"
 #include "vr_tracy.h"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -52,6 +56,11 @@ bool recording = false;
 
 namespace
 {
+const char* captureMapName()
+{
+    return cl.mapname;
+}
+
 
 // An external CPU profiler's collection (VTune started with -start-paused): resumed and paused through the ITT
 // collector the profiler loads into the game (its path in INTEL_LIBITTNOTIFY64; it exports __itt_resume and
@@ -611,7 +620,7 @@ void begin_f()
         c.name += ok ? ch : '_';
     }
     VR_TracyText(c.name.cStr());
-    c.map           = cl.mapname;
+    c.map           = captureMapName();
     c.targetFrames  = 0;
     c.targetSeconds = 0.0;
     if (Cmd_Argc() > 2)
@@ -815,14 +824,13 @@ void gpuFrame(const double (&phaseMs)[profile::PhaseCount])
     c.gpuFrames++;
 }
 
-void loadDone(const char*      what,
-              const char*      map,
-              double           totalMs,
-              int              frames,
-              const LoadStage* stages,
-              int              stageCount,
-              const LoadStage* work,
-              int              workCount)
+namespace
+{
+void loadDone(const char*                     what,
+              double                          totalMs,
+              int                             frames,
+              const za::Vector<timing::Mark>& stages,
+              const za::Vector<timing::Work>& work)
 {
     if (!recording)
     {
@@ -831,29 +839,39 @@ void loadDone(const char*      what,
     Capture&   c = capture;
     LoadRecord r;
     r.what           = what;
-    r.map            = map;
+    r.map            = captureMapName();
     r.totalMs        = totalMs;
     r.framesToSignon = frames;
     r.frame          = c.frames; // (the frame ending now: bench::frame records it next, at this index)
-    r.stages.reserve(static_cast<za::SizeT>(stageCount));
-    for (int i = 0; i < stageCount; i++)
-    {
-        r.stages.pushBack({stages[i].name, stages[i].ms, stages[i].count});
-    }
-    r.work.reserve(static_cast<za::SizeT>(workCount));
-    for (int i = 0; i < workCount; i++)
-    {
-        r.work.pushBack({work[i].name, work[i].ms, work[i].count});
-    }
+    r.stages.reserve(stages.size());
+    for (const auto& stage : stages)
+        r.stages.pushBack({stage.name.cStr(), stage.ms, 1});
+    r.work.reserve(work.size());
+    for (const auto& sum : work)
+        r.work.pushBack({sum.what.cStr(), sum.ms, sum.count});
     c.loads.pushBack(static_cast<LoadRecord&&>(r));
 }
 
-void loadCommand()
+void loadMark(const char* stage)
+{
+    VR_GLStep("done: %s", stage);
+    loadbar::mark(stage);
+}
+
+void loadWork(const char* what, double seconds)
+{
+    if (vr_perf_recording)
+        VR_PerfEvent(VR_PERF_WORK, seconds * 1000.0, what);
+}
+
+void loadCommand(const char* what)
 {
     if (vr_bench_profiler.value == 2.f)
     {
         collect(true, "a map load's command");
     }
+    if (vr_perf_recording)
+        VR_PerfEvent(VR_PERF_MAP, 0.0, what);
 }
 
 void loadEnded()
@@ -862,6 +880,23 @@ void loadEnded()
     {
         collect(false, "the load's first frame drawn");
     }
+}
+
+} // namespace
+
+void attachLoadView()
+{
+    timing::attach(
+        {loadbar::stepBegin,
+         loadbar::stepEnd,
+         loadMark,
+         loadWork,
+         loadbar::begin,
+         loadCommand,
+         loadbar::end,
+         loadEnded,
+         VR_ImagePrefetchEnd,
+         loadDone});
 }
 
 namespace
