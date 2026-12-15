@@ -773,7 +773,7 @@ placed muzzle, kept in the hand's own frame: `notePlaced`, `keepMuzzle`; `hands:
 `vr_flat_aim_point 0` puts the old aim back, along the view. Three limits: a point nearer than 12 units past the muzzle (a wall
 in his face, the gun inside a monster's box) is not pointed at, so no gun turns back on itself: the shot goes along the ray from
 where the muzzle stands; a shot from inside a knight at 24 units is a shot from wherever the muzzle stands in him, and may
-pass him; and a client not hosting has no world to trace (`vr_trace.hpp`), so its guns point far along the ray and a co-op client
+pass him; and a client not hosting has no world to trace (`vr_trace_client.hpp`), so its guns point far along the ray and a co-op client
 keeps the muzzle's offset at near targets. Hand and Weapon Together (`whole_*`) corrects a controller's hold and does not apply
 here (it moved and turned the hand after the shot was solved: 1.2 degrees off, on the shotgun).
 

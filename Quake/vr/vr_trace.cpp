@@ -1,4 +1,4 @@
-// vr_trace.cpp -- see vr_trace.hpp.
+// vr_trace.cpp -- see vr_trace_client.hpp.
 
 #include "q_types.h"
 #include "vr_client.hpp"

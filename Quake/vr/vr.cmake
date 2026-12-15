@@ -266,13 +266,17 @@ foreach(f IN LISTS QVR_GAME_COMPILED)
 	endif()
 endforeach()
 
-# Keep mixed bridges on ironwail. Dedicated and listen servers use the same
-# executable. Sided VR sources share one PCH and unity planner per side.
+# VR translation units compile in a side-specific target, including unity and PCH builds.
 include("${CMAKE_CURRENT_LIST_DIR}/qvr_classify.cmake")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_LIST_DIR}/modules.txt" "${CMAKE_CURRENT_LIST_DIR}/legacy_mixed.txt")
+    "${CMAKE_CURRENT_LIST_DIR}/modules.txt")
 qvr_classify("${CMAKE_CURRENT_LIST_DIR}/modules.txt" ${QVR_SRC} ${QVR_GAME_SRC})
 list(REMOVE_ITEM QVR_SRC ${QVR_CLIENT_SRC} ${QVR_SERVER_SRC} ${QVR_SHARED_SRC})
+foreach(f IN LISTS QVR_SRC)
+    if(NOT f MATCHES "[.](h|hpp)$")
+        message(FATAL_ERROR "VR source outside classified targets: ${f}")
+    endif()
+endforeach()
 target_sources(ironwail PRIVATE ${QVR_SRC})
 
 foreach(side CLIENT SERVER SHARED)

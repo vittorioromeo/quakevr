@@ -1,5 +1,4 @@
 # Side, replication policy, then module paths relative to Quake without .cpp.
-# Bridge entries require one module per line and an inline review rationale.
 # Keep the declaration beside related modules. See docs/vr-port/SPLITSCREEN.md.
 client predicted vr/vr_client
 client local vr/vr_seat_matrix_client

@@ -251,9 +251,11 @@ preference history belongs to `PerSeat`, even on a listen server.
 Declare every new VR or game C++ unit in `Quake/vr/modules.txt`. Paths start at Quake and omit
 the .cpp extension. For example, `client local vr/vr_example_client` or
 `server authoritative game/example`. Game files are always server-side. Shared code compiles
-without client or server state. Use `bridge` only for a reviewed boundary, one module per line
-with a trailing `#` comment explaining the dependency. Move audited entries out of
-`legacy_mixed.txt` as you separate them. Never add a new module to that inventory.
+without client or server state. Only `client`, `server` and `shared` are accepted. CMake rejects a missing,
+stale or duplicate entry and any VR source left outside those targets. Split features that span
+the network into separate units. Put wire formats, constants and calculations in neutral headers or
+shared units. Pass a seat or server slot explicitly when matching a view to a hosted player.
+A remote client may have no local server, and a dedicated server has no local view.
 
 Choose the module's primary policy from `local`, `predicted`, `authoritative`, `replicated`
 or `stateless`. These declarations constrain allowed combinations and make intent reviewable.
@@ -265,10 +267,10 @@ Use `ClientWorld` to clear shared map effects when the primary client resets. A 
 only that view's `ClientState`. For liquid queries, choose `clientLiquidContents` from `vr_trace_client.hpp`
 or `serverLiquidContents` from `vr_trace_server.hpp`. The compiler rejects the other side's header.
 
-Use `vr_trace_client.hpp` for client queries. The mixed shotLine bridge uses the receiving view's
+Use `vr_trace_client.hpp` for client queries. The client shotLine query uses the receiving view's
 players on remote clients. Gate traversal remains host-only. A server dispatcher passes `const ServerCtx&`
-for server world queries, with an explicit edict or slot where needed. Keep both sides of any new
-bridge covered by a listen-server and a dedicated-client test.
+for server world queries, with an explicit edict or slot where needed. Exercise both sides of each new
+interaction in a listen-server and a dedicated-client test.
 
 Extend `vr_move_fields.hpp` and the raw and delta visitors together. The aggregate bindings check member
 count and the compiler checks visited addresses, including nested arrays. Field order, quantisation and

@@ -19,10 +19,14 @@ qvr_classify("{root.as_posix()}/modules.txt" "/Quake/vr/vr_probe.cpp"
 if(NOT "/Quake/vr/vr_probe_client.cpp" IN_LIST QVR_CLIENT_SRC)
     message(FATAL_ERROR "client missing from bucket")
 endif()
+set(sided ${{QVR_CLIENT_SRC}} ${{QVR_SERVER_SRC}} ${{QVR_SHARED_SRC}})
+list(LENGTH sided count)
+if(NOT count EQUAL 2 OR NOT "/Quake/vr/vr_probe.cpp" IN_LIST sided)
+    message(FATAL_ERROR "VR sources must each have one compilation target")
+endif()
 """, encoding="utf-8")
 
-        def check(row, expected="", legacy="", client="client local", game="server authoritative"):
-            (root / "legacy_mixed.txt").write_text(legacy, encoding="utf-8")
+        def check(row, expected="", client="client local", game="server authoritative"):
             (root / "modules.txt").write_text(
                 f"{client} vr/vr_probe_client\n{game} game/ad/probe\n{row}\n", encoding="utf-8")
             run = subprocess.run([cmake, "-P", script], capture_output=True, text=True)
@@ -30,19 +34,20 @@ endif()
                 raise RuntimeError(f"{row}: expected {expected or 'success'}\n{run.stderr}")
 
         check("shared stateless vr/vr_probe")
-        check("bridge replicated vr/vr_probe # exchanges snapshots")
-        check("", legacy="vr/vr_probe")
+        check("client replicated vr/vr_probe")
+        check("server authoritative vr/vr_probe")
+        check("shared local vr/vr_probe", "Invalid replication policy")
+        check("bridge replicated vr/vr_probe # exchanges snapshots", "Unknown module side")
         check("", "Declare side")
         check("client vr/vr_probe", "Expected side")
         check("mixed local vr/vr_probe", "Unknown module side")
-        check("bridge predicted vr/vr_probe", "Bridge needs")
+        check("bridge predicted vr/vr_probe", "Unknown module side")
         check("server local vr/vr_probe", "Invalid replication policy")
         check("client authoritative vr/vr_probe", "Invalid replication policy")
         check("client local vr/vr_probe vr/missing", "Stale module")
         check("client local vr/vr_probe vr/vr_probe", "Duplicate module")
         check("", "Expected client module", client="shared stateless")
         check("", "Expected server module", game="client local")
-        check("shared replicated vr/vr_probe", "Duplicate or stale legacy", legacy="vr/vr_probe")
     print("Module policy checks passed")
 
 

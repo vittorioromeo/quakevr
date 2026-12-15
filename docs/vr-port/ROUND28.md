@@ -12276,3 +12276,9 @@ Climb stats, shared hand timing and grip direction stay in one place. Hold searc
 ### Rope replication, rendering and physics (2026-12-15)
 
 The final mixed implementation now has separate server physics and client rendering, prediction and observation code. Both sides use the same pole boxes and cut-face math. Each seat owns its tool preview. Rope checks passed 16/16, cut 27/27 and touch 26/26, plus network ropes, climbing, poles, monkey bars and anchors. Fixed the pole harness to exclude the initial teleport and measure prediction misses. The old counter included exact matches. All 15 checks passed twice on each side of the change, with no error on the measured walks. Windows, Android, seat matrix and 106 boundary probes passed.
+
+### All mixed VR units migrated (2026-12-15)
+
+CMake now requires client, server or shared compilation for every registered unit. Removed the legacy inventory, the bridge option and the mixed trace header. The standalone boundary test compares the actual compiler flags to each of 1,624 declarations (521 client, 258 server and 77 shared VR units plus 768 server game units). No protocol change is required for this split. The checks enforce compilation boundaries. They do not prove that a new gameplay field is replicated or a caller selected the right seat.
+
+Windows dev, both release-check builds, Android native, module policy, seat-state regressions, movement-field tests and all 107 boundary checks passed. The beta suite passed all 20 groups with 4 content-dependent scenario skips. See BACKLOG.md for the separate known failures and timing-sensitive tests. Physical headset validation remains outstanding.

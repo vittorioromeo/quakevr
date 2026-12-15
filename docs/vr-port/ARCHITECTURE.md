@@ -120,7 +120,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 | `vec3_t` <-> `glm::vec3` (g) | `geom::vec`, `geom::store` | vr_geom.hpp |
 | normalise, wrap angles, yaw, smoothstep, ease, segment/triangle distance (g) | `geom::safeNormalize`, `wrap180`, `yawDelta`, `yawOf`, `smooth01`, `smoothstep`, `approachExp`, `closestOnSegment`, `segmentDistance`, `closestOnTriangle`, `quakeFromTracking` | vr_geom.hpp |
 | angles <-> axes, forward vectors | `held::axesFromAngles` / `anglesFromAxes`; `hands::angleVectors`, `anglesFromVectors` | vr_held.hpp, vr_hands.hpp |
-| world traces, contents, liquids | `worldtrace::serverLine`, `move`, `contents`, `clientContents`, `isLiquid` | vr_trace.hpp |
+| world traces, contents, liquids | `worldtrace::serverLine`, `move`, `contents`, `clientContents`, `isLiquid` | vr_trace_client.hpp / vr_trace_server.hpp |
 | what is near a place in the map; the carved world's changes | `cells::forEachIn` / `listIn` on `cells::brushIndex()` (runtime brushes), `boxIndex()` (carved boxes) or a static `cells::Index`; a `cells::Subscriber` to rebuild only the changed cells (no per-module change watch) | vr_worldcells.hpp, DEFORMATION.md "World cells" |
 | the server's VM for a scope (g) | `progs::ServerVm vm;` | vr_progs.hpp |
 | the player's edict (g) | `progs::localPlayer()` / `progs::playerEdict()` | vr_progs.hpp |
@@ -148,7 +148,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 - **Reuse first.** Look the need up in section 5 and CODE_STYLE.md before writing a helper. A file's own wrapper is
   fine only when it bakes in that site's rule, and its body then calls the canonical one.
 - **A new general helper** goes into the canonical header of its family (math: vr_geom.hpp; engine access:
-  vr_progs.hpp / vr_trace.hpp; strings: vr_strings.hpp; game code: Quake/game/vr_util.cpp), with a line in CODE_STYLE.md's tables,
+  vr_progs.hpp / vr_trace_client.hpp / vr_trace_server.hpp; strings: vr_strings.hpp; game code: Quake/game/vr_util.cpp), with a line in CODE_STYLE.md's tables,
   and (when copies are likely) a family in `qvr_checks canonical`.
 - **A feature** goes in its area's files (section 2). A new module: `vr_<name>.cpp/.hpp` in `qvr::<name>`; its
   diagnostics in `vr_<name>_diag.cpp`; a file nearing 3000 lines is split by its clusters (SOURCE_MAP.md's pattern).

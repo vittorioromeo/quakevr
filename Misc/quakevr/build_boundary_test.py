@@ -2,6 +2,7 @@
 Run python Misc/quakevr/compile_db.py first (Windows clang-cl, no unity/PCH).
 """
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -11,6 +12,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     db = json.loads((ROOT / "compile_commands.json").read_text(encoding="utf-8"))
+
+    # Compare real standalone compiler flags with every declaration. Catch a
+    # missing object target or an accidental second side even for leaf units.
+    declared = {}
+    for line in (ROOT / "Quake/vr/modules.txt").read_text(encoding="utf-8").splitlines():
+        fields = line.partition("#")[0].split()
+        if fields:
+            for name in fields[2:]:
+                declared[ROOT / "Quake" / (name + ".cpp")] = fields[0].upper()
+    seen = set()
+    for entry in db:
+        path = Path(entry["file"])
+        if path not in declared:
+            continue
+        flags = re.findall(r"-DQVR_(CLIENT|SERVER|SHARED)_TU\b", entry["command"])
+        if flags != [declared[path]]:
+            raise SystemExit(f"{path}: expected {declared[path]}, found {flags}")
+        seen.add(path)
+    if not seen or seen != declared.keys():
+        raise SystemExit(f"Missing compilation units: {sorted(declared.keys() - seen)}")
+    print(f"PASS {len(seen)} modules have the declared side")
 
     def check(unit, text, expect=""):
         entry = next(row for row in db if Path(row["file"]) == ROOT / "Quake" / unit)
