@@ -12335,3 +12335,9 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - The seat running the test supplies its leg pose and height checks to the hosted test. The server no longer looks up the current seat or calls the renderer for them. Removed five server dependencies.
 - Passed 81 wall jump, 12 entity, 102 reaction, 14 prop and 16 resting checks. Both Windows release builds, Android and independent source compile checks passed.
+
+### Kick input on the player move (2026-12-15)
+
+- Protocol 73 carries the hip and extended foot relative to the player. Both move codecs cover the new fields. The game uses the move belonging to that player. The local hold check takes the current input before submission, without a frame of delay. A new kick clears the previous path. Missing or invalid input uses the box estimate. Guest poses must reach forward within bounds and the server still checks airborne status.
+- Move round trips 12/12, movement validation 20/20, basic kick 17/17, hits 32/32, stomps 31/31, local leg sync 9/9. Network body sync, guard, bandwidth, lockstep, join version and portal turn checks passed during development. Windows development, both release checks, Android native, boundary probes and 105 independent compilations passed.
+- The two old failing kick checks reproduced on origin/next fcc959a4ad with the same commands and mock. See BACKLOG.md. No headset timing measurement.
