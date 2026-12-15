@@ -1,13 +1,15 @@
 // vr_slide.cpp -- the slide, flatscreen and headset play's one (vr_slide.hpp; docs/vr-port/FLATPLAY.md, "Sliding";
 // archive/ROUND25.md, "Sliding in VR").
 
+#include "vr_local_motion.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_slide_hosted.hpp"
 #include "vr_slide.hpp"
-#include "vr_clientprefs.hpp"
 #include "vr_predict_client.hpp"
 #include "q_types.h"
 
 #include "vr_api_host.h"
-#include "vr_api_phys.h"
 #include "vr_avatar.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -22,18 +24,12 @@
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "world.h"
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_geom.hpp"
-#include "vr_hull.hpp"
-#include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_testkit.hpp"
@@ -58,18 +54,6 @@ namespace qvr::slide
 namespace
 {
 
-constexpr float steerBack = 0.35f; // radians (20 degrees) round straight back where the move keys don't steer a slide
-
-// ------------------------------------------------------------------------------------------------------------- server
-
-struct ServerState
-{
-    Slide slide[slots];
-    bool  headsetHeld[slots]{}; // a headset client's slide input, its last move (setHeadsetInput)
-};
-
-ServerState server; // seat-shared: the server's (each player's slot)
-
 // The turning stick's gesture (stickGesture): armed back in the middle, held while pulled down.
 struct Gesture
 {
@@ -77,7 +61,6 @@ struct Gesture
     bool held{false};
 };
 
-Gesture gesture; // seat-shared: the headset's turning stick (one headset, one VR player)
 
 // The headset's view drop in a slide (vr_slide_camera; viewDrop): this machine's player, eased.
 struct ViewDrop
@@ -91,175 +74,32 @@ struct ViewDrop
     float  dropMax{0.f};   // the most `drop` reached since viewDropMaxReset (the tests)
 };
 
-ViewDrop slideView; // seat-shared: the headset's view (one headset, one VR player)
 
-// Seconds after a headset player's slide ends that his eyes, let down by the view drop and coming back up, do not lay him
-// down (vr_hull.cpp): the slide's eyes are 22 at the defaults (vr_prone_eye's own height until crouchpose; now 4 over its 18).
-constexpr double riseGrace = 0.5;
-
-// The input `ent` slides by: a flatscreen player's crouch key, a headset player's stick gesture.
-[[nodiscard]] bool inputHeld(const edict_t* ent, int num)
+// A headset's slide legs (vr_slide_legs): the step's state and its clock (vr_gametime; the hands are placed more than
+// once a frame, the easing steps once).
+struct HeadsetLegs
 {
-    return hull::isFlat(ent) ? hull::flatCrouchHeld(ent) : num >= 0 && server.headsetHeld[num];
+    LegsTurn turn;
+    double   lastTime{-1e9};
+    float    off{0.f};
+};
+
+
+struct Presentation
+{
+    Gesture     stick;
+    ViewDrop    drop;
+    HeadsetLegs legs;
+};
+seat::PerSeat<Presentation, seat::Lifetime::Client, seat::Replication::Local> localViews{"slide presentation"};
+const SeatCtx                                                                 currentView()
+{
+    return seat::currentCtx({});
 }
-
-// Whether `ent`'s way of playing slides at all: flatscreen, vr_flat_slide; a headset, its move's bit (sent only with
-// vr_slide on: the server never reads the client's own setting).
-[[nodiscard]] bool enabledFor(const edict_t* ent)
+Presentation& presentation()
 {
-    return hull::isFlat(ent) ? clientprefs::of(vr_flat_slide, ent) != 0.f : true; // (his own: sysprefs)
+    return localViews.get(currentView());
 }
-
-} // namespace
-
-bool floorNeeded(const Slide& s, bool enabled, bool held)
-{
-    return (enabled && held) || s.on;
-}
-
-bool move(Slide& s, const MoveIn& in, const Tuning& t, const float* wishdir, float wishspeed, float* velocity)
-{
-    const bool   held    = in.held;
-    const bool   pressed = held && !s.held;
-    const double now     = in.now;
-    // On the ground: Quake's flag, or the floor right under him and not going up (moving fast, the flag is off every
-    // other move: the walk's clip down to the floor sets it only on the moves that meet it).
-    // A jump: going up with the jump key held since it (QC PlayerJump clears FL_JUMPRELEASED until the key is let go).
-    // Going up alone is no jump: up a ramp or a step at a slide's speed the floor's clip gives him more than jumpedUp.
-    const bool      jumped = velocity[2] > jumpedUp && in.jumpHeld;
-    const glm::vec3 normal = in.floorFound ? in.normal : glm::vec3{0.f, 0.f, 1.f};
-    const bool      ground = in.onground || (in.floorFound && !jumped);
-    const bool      landed = ground && !s.grounded;
-    s.held                 = held;
-    s.grounded             = ground;
-    const float zWas       = s.lastZ;
-    s.lastZ                = in.originZ;
-    const glm::vec2 vel{velocity[0], velocity[1]};
-    const float     speed = glm::length(vel);
-
-    if (!in.enabled || !held || in.waterLevel >= 2 || !in.walking)
-    {
-        s.endWhy = s.on ? (!held                ? "the key let go"
-                           : !in.enabled        ? "prone"
-                           : in.waterLevel >= 2 ? "water"
-                                                : "not a walk")
-                        : s.endWhy;
-        endSlide(s, now, t.cooldown);
-        return false;
-    }
-    if (s.on && !ground)
-    {
-        if (jumped && !s.airborne)
-        {
-            s.jumpEnds++;
-            s.endWhy = "a jump";
-            endSlide(s, now, t.cooldown); // a jump: Quake's air move keeps the speed
-        }
-        else
-        {
-            s.airborne = true; // off a ledge: on again when he lands
-            s.airSteps++;
-        }
-        return false;
-    }
-    if (s.on && s.airborne && ground)
-    {
-        s.airborne = false;
-    }
-    if (!s.on)
-    {
-        if (!ground || (!pressed && !landed) || speed < za::max(t.least, 1.f) ||
-            now < s.cooldownUntil) // (>= 1: the boost divides by it)
-        {
-            if (pressed && vr_flatplay_debug.value)
-            {
-                Con_Printf("slide: none on the press: ground %d, speed %.0f (least %.0f), cooldown %.2f s left\n",
-                           ground ? 1 : 0,
-                           speed,
-                           t.least,
-                           za::max(0.0, s.cooldownUntil - now));
-            }
-            return false;
-        }
-        // Too tired for its first part: no slide, a plain crouch (the decision of 2026-11-10: not a weaker slide; the
-        // tired run is slower already, vr_stamina_speed).
-        if (t.staminaPart > 0.f && in.staminaLeft + 1e-3f < t.staminaPart)
-        {
-            s.tiredRefusals++;
-            if (vr_flatplay_debug.value)
-            {
-                Con_Printf("slide: none: %.1f stamina left, its first part is %.1f\n", in.staminaLeft, t.staminaPart);
-            }
-            return false;
-        }
-        if (vr_flatplay_debug.value)
-        {
-            Con_Printf("slide: on at %.0f u/s (least %.0f)\n", speed, t.least);
-        }
-        s.on = true;
-        s.starts++;
-        s.groundSteps = s.airSteps = 0;
-        s.startSpeed               = speed;
-        s.startedAt                = now;
-        s.partsPaid                = 0;
-        s.staminaPaid              = 0.f; // (its first part: the caller's payParts, at once)
-        const float boosted        = za::max(speed, za::min(speed + t.boost, t.top));
-        velocity[0] *= boosted / speed;
-        velocity[1] *= boosted / speed;
-        return true;
-    }
-    const glm::vec2 wish = wishspeed > 1.f ? glm::vec2{wishdir[0], wishdir[1]} : glm::vec2{0.f};
-    s.groundSteps++;
-    // Up a step (the last move rose on a level floor: a ramp's rise is its slope's): the speed a ramp as steep would
-    // have taken over the step's length, vr_flat_slide_slope * rise / speed. Stairs slow it as a ramp does.
-    glm::vec2   stepped = vel;
-    const float rise    = in.originZ - zWas;
-    if (rise > 1.f && rise < 24.f && glm::length(glm::vec2{normal.x, normal.y}) <= 0.02f && speed > 1.f)
-    {
-        const float loss = t.slope * rise / za::max(speed, 100.f);
-        stepped *= za::max(0.f, speed - loss) / speed;
-    }
-    const SlideStep st = slideStep(stepped, normal, wish, in.dt, t);
-    velocity[0]        = st.vel.x;
-    velocity[1]        = st.vel.y;
-    if (st.ended)
-    {
-        s.endWhy = "slowed";
-        endSlide(s, now, t.cooldown); // into the crouch (flatscreen, the key held) or his own height (a headset): the walk's friction from the next move
-    }
-    return true;
-}
-
-bool stepsUp(const Slide& s)
-{
-    return s.on && !s.airborne && s.grounded;
-}
-
-namespace
-{
-
-// SV_AirMove's slide (VR_SlideMove): `ent`'s move as the shared one sees it.
-int slideMove(edict_t* ent, Slide& s, const Tuning& t, double now, int onground, const float* wishdir, float wishspeed, float* velocity)
-{
-    const int num = clientSlot(ent);
-    MoveIn    in;
-    in.held       = inputHeld(ent, num);
-    in.enabled    = enabledFor(ent) && !hull::isProne(ent);
-    in.waterLevel = static_cast<int>(ent->v.waterlevel);
-    in.walking    = static_cast<int>(ent->v.movetype) == MOVETYPE_WALK;
-    in.onground   = onground != 0;
-    in.jumpHeld   = ent->v.button2 != 0.f || !(static_cast<int>(ent->v.flags) & FL_JUMPRELEASED);
-    if (floorNeeded(s, in.enabled, in.held))
-    {
-        in.normal = floorNormal(ent, in.floorFound);
-    }
-    in.originZ     = ent->v.origin[2];
-    in.dt          = static_cast<float>(host_frametime);
-    in.now         = now;
-    in.staminaLeft = t.staminaPart > 0.f ? progs::staminaLeft(ent) : 0.f;
-    return move(s, in, t, wishdir, wishspeed, velocity) ? 1 : 0;
-}
-
 // ---------------------------------------------------------------------------------------------------------------- tests
 
 // vr_slide_test (a headset, the mock's sticks; vr_slide is set by the test and put back): on vrtesthall's long stretch
@@ -350,7 +190,7 @@ void check(bool ok, const char* what)
 // The legs' way 0.5 s into a slide with the head turned (Case::look): the hips to the ankles (both sides' middles) seen
 // from above, against the slide's way (its speed) and the tracked body's yaw. vr_slide_legs 1: the slide's way (the
 // flat slide's turn: the body turned under vr_flat_slide_legs_twist off it); 0: the body's. The body turned 15 or more.
-void checkLegs(const Case& c, const edict_t* pl)
+void checkLegs(const Case& c, const Sample& pl)
 {
     avatar::Skeleton k;
     char             line[256];
@@ -362,7 +202,7 @@ void checkLegs(const Case& c, const edict_t* pl)
     }
     const glm::vec3 d       = 0.5f * (k.ankle[0] + k.ankle[1]) - 0.5f * (k.hip[0] + k.hip[1]);
     const float     legs    = geom::yawOf(glm::vec3{d.x, d.y, 0.f});
-    const float     way     = geom::yawOf(glm::vec3{pl->v.velocity[0], pl->v.velocity[1], 0.f});
+    const float     way     = geom::yawOf(glm::vec3{pl.velocity[0], pl.velocity[1], 0.f});
     const float     body    = hands::current().bodyYaw;
     const float     offWay  = geom::yawDelta(legs, way);
     const float     offBody = geom::yawDelta(legs, body);
@@ -391,16 +231,16 @@ void slidePlace()
 }
 
 // The drawn view's eyes over `pl`'s box's floor.
-[[nodiscard]] float viewEye(const edict_t* pl)
+[[nodiscard]] float viewEye(const Sample& pl)
 {
     const hands::State& s = hands::current();
-    return 0.5f * (s.eyeOrigin[0].z + s.eyeOrigin[1].z) - (pl->v.origin[2] + pl->v.mins[2]);
+    return 0.5f * (s.eyeOrigin[0].z + s.eyeOrigin[1].z) - (pl.origin[2] + pl.mins[2]);
 }
 
 // One line of the body as last posed (the tests: the flat slide's and the headset's compared, vrslide_test.sh): the
 // head's height over the box's floor, then each hip, knee and ankle (the body's left, then its right) forward of the
 // head along the view's yaw, to its left, and over the floor.
-void printPose(const char* tag, const edict_t* pl)
+void printPose(const char* tag, const Sample& pl)
 {
     avatar::Skeleton k;
     if (!avatar::skeleton(k) || !k.legs)
@@ -408,7 +248,7 @@ void printPose(const char* tag, const edict_t* pl)
         Con_Printf("%s: no body posed\n", tag);
         return;
     }
-    const float         floorZ = pl->v.origin[2] + pl->v.mins[2];
+    const float         floorZ = pl.origin[2] + pl.mins[2];
     const float         yaw    = glm::radians(hands::current().headAngles.y);
     const glm::vec2     fwd{za::cos(yaw), za::sin(yaw)};
     const glm::vec2     left{-fwd.y, fwd.x};
@@ -446,21 +286,20 @@ void printPose(const char* tag, const edict_t* pl)
 void testFrame()
 {
     VrTest& t = vrTest;
-    if (t.phase == 0 || !sv.active)
+    if (t.phase == 0 || !svstatus::local().active)
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
-    if (!pl)
+    const Sample pl = hosted(currentView().index());
+    if (!pl.valid)
     {
         return;
     }
-    const double now     = qcvm->time;
+    const double now     = svstatus::local().mapTime;
     const double inPhase = now - t.phaseAt;
-    const Slide& s       = state(1);
-    const float  speed   = za::sqrt(pl->v.velocity[0] * pl->v.velocity[0] + pl->v.velocity[1] * pl->v.velocity[1]);
-    const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const Slide& s       = pl.slide;
+    const float  speed   = za::sqrt(pl.velocity[0] * pl.velocity[0] + pl.velocity[1] * pl.velocity[1]);
+    const bool   ground  = pl.ground;
     const auto   next    = [&](int phase)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
@@ -493,7 +332,7 @@ void testFrame()
                 t.startSpeed = speed;
                 t.peak       = 0.f;
                 t.slideAt = t.endAt = -1.0;
-                t.from              = glm::vec3{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+                t.from              = glm::vec3{pl.origin[0], pl.origin[1], pl.origin[2]};
                 t.crouchedAll       = true;
                 t.downKey           = false;
                 t.eye0 = t.eyeMin = t.eyeMax = viewEye(pl);
@@ -535,7 +374,7 @@ void testFrame()
             }
             if (s.on && !s.airborne && t.slideAt >= 0.0 && now - t.slideAt > 0.05)
             {
-                t.crouchedAll = t.crouchedAll && hull::isCrouched(pl);
+                t.crouchedAll = t.crouchedAll && pl.crouched;
             }
             const float way = t.eye0 - slideEye(); // the view drop's whole way down
             if (t.slideAt >= 0.0)
@@ -633,7 +472,7 @@ void testFrame()
                 const float     friction = za::max(1.f, vr_flat_slide_friction.value);
                 const float     endSpeed = za::clamp(vr_flat_slide_end.value, 0.f, 300.f);
                 const float     want     = (t.peak - endSpeed) / friction;
-                const glm::vec3 at{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+                const glm::vec3 at{pl.origin[0], pl.origin[1], pl.origin[2]};
                 const float     dist = glm::length(glm::vec2{at - t.from});
                 q_snprintf(line,
                            sizeof(line),
@@ -685,7 +524,7 @@ void testFrame()
             {
                 t.upAt = now;
             }
-            if (!hull::isCrouched(pl) && (c.camera == 0 || viewDropNow() == 0.f))
+            if (!pl.crouched && (c.camera == 0 || viewDropNow() == 0.f))
             {
                 q_snprintf(line, sizeof(line), "%s: up again after it (%.2f s)", c.name, inPhase);
                 check(true, line);
@@ -778,21 +617,20 @@ PoseTest poseTest; // seat-shared: a test's own (one at a time)
 
 void poseTest_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("flatslide_pose: a game you host, flatscreen play\n");
         return;
     }
-    poseTest       = PoseTest{};
-    poseTest.phase = 1;
-    progs::ServerVm vm;
-    poseTest.phaseAt = qcvm->time;
+    poseTest         = PoseTest{};
+    poseTest.phase   = 1;
+    poseTest.phaseAt = svstatus::local().mapTime;
     Cbuf_InsertText("setpos 0 -380 25 0 90 0\nnoclip 0\n"); // (setpos leaves him noclipping)
 }
 
 void vrTest_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("vr_slide_test: a headset (the mock's) in a game you host\n");
         return;
@@ -804,169 +642,13 @@ void vrTest_f()
     vrTest.legsWas   = vr_slide_legs.value;
     vrTest.steerWas  = vr_flat_slide_steer.value;
     vrTest.phase     = 1;
-    progs::ServerVm vm;
-    vrTest.phaseAt = qcvm->time;
+    vrTest.phaseAt   = svstatus::local().mapTime;
     Cbuf_InsertText("vr_slide 0\n");
     slidePlace();
 }
 
 } // namespace
 
-Slide& state(int num)
-{
-    return server.slide[num >= 0 && num < slots ? num : 0];
-}
-
-void resetServer()
-{
-    server = ServerState{};
-}
-
-namespace
-{
-// Forgotten with the server's world (vr_mem.hpp's resets): by client number, a slide held through a load or a restart
-// doesn't carry on.
-mem::Reset serverWorldReset{"slide",
-                            mem::ResetEvent::ServerWorld,
-                            mem::ResetPhase::State,
-                            &resetServer}; // seat-shared: the server's reset hook
-} // namespace
-
-int clientSlot(const edict_t* ent)
-{
-    if (!sv.active || !ent || ent->free)
-    {
-        return -1;
-    }
-    const int num = NUM_FOR_EDICT(const_cast<edict_t*>(ent));
-    return num >= 1 && num <= svs.maxclients && num < slots ? num : -1;
-}
-
-bool slideOn()
-{
-    return vr_flat_slide.value != 0.f;
-}
-
-glm::vec3 floorNormal(edict_t* ent, bool& found)
-{
-    found = false;
-    vec3_t start, end;
-    VectorCopy(ent->v.origin, start);
-    VectorCopy(ent->v.origin, end);
-    end[2] -= 4.f;
-    const trace_t tr = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
-    if (tr.fraction < 1.f && !tr.startsolid && tr.plane.normal[2] > 0.5f)
-    {
-        found = true;
-        return glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
-    }
-    return glm::vec3{0.f, 0.f, 1.f};
-}
-
-// The slide's stamina (his note 2026-11-10: "1/3 as soon as the slide starts, 1/3 0.2s later, 1/3 0.4s later. This is
-// to prevent slides that get accidentally interrupted by small geometry from costing too much"): the same pool as
-// parries, shoves and the shoulder charge (the visor's STAM: QC VR_Stamina_Effort), only while that pool is used
-// (VR_Stamina_On). A part's cost, 0 when the slide is free.
-int slideStaminaParts()
-{
-    return static_cast<int>(za::clamp(vr_flat_slide_stamina_parts.value, 1.f, 6.f));
-}
-
-float slideStaminaPart()
-{
-    const float cost = za::clamp(vr_flat_slide_stamina.value, 0.f, 100.f);
-    return cost > 0.f && progs::staminaOn() ? cost / static_cast<float>(slideStaminaParts()) : 0.f;
-}
-
-void paySlideStamina(edict_t* ent, Slide& s, double now)
-{
-    payParts(s,
-             now,
-             tuning(),
-             [&](float part)
-    {
-        const float share = progs::staminaEffort(ent, part, "a slide");
-        if (vr_flatplay_debug.value)
-        {
-            Con_Printf("flatmove: slide stamina part %d of %d: %.1f (%.1f in all, %.1f left)\n",
-                       s.partsPaid + 1,
-                       slideStaminaParts(),
-                       part * share,
-                       s.staminaPaid + part * share,
-                       progs::staminaLeft(ent));
-        }
-        return share;
-    });
-}
-
-Tuning cvarTuning()
-{
-    Tuning t;
-    t.least        = za::clamp(vr_flat_slide_min.value, 0.f, 400.f);
-    t.top          = za::clamp(vr_flat_slide_max.value, 200.f, 1000.f);
-    t.boost        = za::clamp(vr_flat_slide_boost.value, 0.f, 200.f);
-    t.end          = za::clamp(vr_flat_slide_end.value, 0.f, 300.f);
-    t.slope        = za::clamp(vr_flat_slide_slope.value, 0.f, 2000.f);
-    t.steer        = za::clamp(vr_flat_slide_steer.value, 0.f, 180.f);
-    t.friction     = za::clamp(vr_flat_slide_friction.value, 0.f, 1000.f);
-    t.cooldown     = za::clamp(vr_flat_slide_cooldown.value, 0.f, 3.f);
-    t.staminaPart  = 0.f; // (tuning(): the server's stamina pool)
-    t.staminaStep  = za::clamp(vr_flat_slide_stamina_step.value, 0.f, 1.f);
-    t.staminaParts = slideStaminaParts();
-    return t;
-}
-
-Tuning tuning()
-{
-    Tuning t      = cvarTuning();
-    t.staminaPart = slideStaminaPart();
-    return t;
-}
-
-void endSlide(Slide& s, double now, float cooldown)
-{
-    if (s.on)
-    {
-        s.cooldownUntil = now + cooldown;
-        s.endedAt       = now;
-    }
-    s.on       = false;
-    s.airborne = false;
-}
-
-void endSlide(Slide& s, double now)
-{
-    endSlide(s, now, tuning().cooldown);
-}
-
-void setHeadsetInput(const edict_t* ent, bool held)
-{
-    const int num = clientSlot(ent);
-    if (num >= 0)
-    {
-        // (Only the frame's input: the slide's own `held`, a press's edge, is each move's, slide::move's. Cleared here
-        // on a move not held, a remote client's resent older move -- read before his frame's moves ran -- made the next
-        // held move a press his own replay never saw: a slide on the server alone, B14.)
-        server.headsetHeld[num] = held;
-    }
-}
-
-bool onServer(const edict_t* ent)
-{
-    const int num = clientSlot(ent);
-    return num >= 0 && enabledFor(ent) && server.slide[num].on;
-}
-
-bool headsetOnServer(const edict_t* ent)
-{
-    return !hull::isFlat(ent) && onServer(ent);
-}
-
-float slideEye()
-{
-    // (Quake's standing eyes: its view height 22 over the box's middle, 24 over its feet.)
-    return 46.f - za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) - za::clamp(vr_flat_slide_drop.value, 0.f, 14.f);
-}
 
 namespace
 {
@@ -974,11 +656,9 @@ namespace
 // headset on another's server had no slide drop or pose) the server's last word in his prediction state.
 [[nodiscard]] bool ownSlide(bool& on, bool& airborne)
 {
-    if (sv.active && svs.maxclients >= 1)
+    if (svstatus::local().active)
     {
-        on       = state(cl.viewentity).on; // (mpsync: this seat's player, not client 1's: a splitscreen seat's own)
-        airborne = state(cl.viewentity).airborne;
-        return true;
+        return hostedFlags(currentView().index(), on, airborne);
     }
     return predict::ownSlide(on, airborne);
 }
@@ -1065,19 +745,11 @@ float legsTurnStep(LegsTurn& t, bool slide, bool legs, float slideView, float re
     return want + lag;
 }
 
-// A headset's slide legs (vr_slide_legs): the step's state and its clock (vr_gametime; the hands are placed more than
-// once a frame, the easing steps once).
-struct HeadsetLegs
-{
-    LegsTurn turn;
-    double   lastTime{-1e9};
-    float    off{0.f};
-};
-HeadsetLegs headsetLegsState; // seat-shared: the headset wearer's legs (one headset, one VR player)
 
 void headsetLegs(float bodyYaw)
 {
-    HeadsetLegs& h   = headsetLegsState;
+    const auto   ctx = currentView();
+    HeadsetLegs& h   = localViews.get(ctx).legs;
     const double dt  = h.lastTime > -1e8 ? za::clamp(vr_gametime - h.lastTime, 0.0, 0.1) : 0.0;
     h.lastTime       = vr_gametime;
     const float hips = legsTurnStep(h.turn,
@@ -1085,54 +757,36 @@ void headsetLegs(float bodyYaw)
                                     vr_slide_legs.value != 0.f,
                                     bodyYaw,
                                     0.f,
-                                    glm::vec2{cl.velocity[0], cl.velocity[1]},
+                                    glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]},
                                     dt);
     h.off            = geom::yawDelta(hips, bodyYaw);
 }
 
 float headsetLegsOff()
 {
-    return headsetLegsState.off;
+    return presentation().legs.off;
 }
 
 float headsetLegsTwist()
 {
-    return headsetLegsState.turn.twist;
+    return presentation().legs.turn.twist;
 }
 
-bool headsetRising(const edict_t* ent)
-{
-    const int num = clientSlot(ent);
-    if (num < 0 || hull::isFlat(ent))
-    {
-        return false;
-    }
-    const Slide& s = server.slide[num];
-    if (s.on || s.endedAt < 0.0)
-    {
-        return false;
-    }
-    progs::ServerVm vm;
-    const double    now = qcvm->time;
-    return now >= s.endedAt && now - s.endedAt < riseGrace;
-}
 
 float viewDrop(float eyeOverOrigin)
 {
-    ViewDrop&      v       = slideView;
-    const edict_t* pl      = sv.active ? progs::localPlayer() : nullptr;
-    bool           slideOn = false, airborne = false;
-    // (a client of another server: his slide from his prediction state, his health from his stats, his box's floor
-    // Quake's player's, 24 under the origin)
-    const bool alive = pl ? pl->v.health > 0.f : !sv.active && cl.stats[STAT_HEALTH] > 0;
-    const bool on    = vr_slide.value != 0.f && vr_slide_camera.value != 0.f && (pl != nullptr || !sv.active) &&
-                       ownSlide(slideOn, airborne) && slideOn && alive;
+    const auto ctx     = currentView();
+    ViewDrop&  v       = localViews.get(ctx).drop;
+    const auto pl      = localmotion::hosted(ctx.index());
+    bool       slideOn = false, airborne = false;
+    const bool alive = pl.valid ? pl.alive : ctx.client().stats[STAT_HEALTH] > 0;
+    const bool on    = vr_slide.value && vr_slide_camera.value && alive && ownSlide(slideOn, airborne) && slideOn;
     // The real eyes over the box's floor as the slide starts: the drop takes them to slideEye from there, so the head's
     // own moves since stay one to one (an eye already under it: no drop). (Over the client's own origin, the one the
     // view stands on: the server's moves a unit up into the crouched box a frame before the client's does.)
     if (on && v.eye < 0.f)
     {
-        v.eye = eyeOverOrigin - (pl ? pl->v.mins[2] : -24.f);
+        v.eye = eyeOverOrigin - (pl.valid ? pl.mins[2] : -24.f);
     }
     else if (!on)
     {
@@ -1146,7 +800,7 @@ float viewDrop(float eyeOverOrigin)
     // Stepped once a frame (the hands are placed more than once a frame: dt 0 then).
     const double now = vr_gametime;
     double       dt  = v.lastTime >= 0.0 ? now - v.lastTime : 0.0;
-    if (dt < 0.0 || (!sv.active && cls.state != ca_connected))
+    if (dt < 0.0 || (!svstatus::local().active && cls.state != ca_connected))
     {
         v.drop = v.rate = 0.f; // (a new map, a new game: the clock went back)
         dt              = 0.0;
@@ -1167,81 +821,35 @@ float viewDrop(float eyeOverOrigin)
 
 float viewDropMax()
 {
-    return slideView.dropMax;
+    return presentation().drop.dropMax;
 }
 
 void viewDropMaxReset()
 {
-    slideView.dropMax = 0.f;
+    presentation().drop.dropMax = 0.f;
 }
 
 bool viewDropMoving()
 {
-    return za::abs(slideView.drop - slideView.want) > 0.05f;
+    const auto& v = presentation().drop;
+    return za::abs(v.drop - v.want) > 0.05f;
 }
 
 float viewDropNow()
 {
-    return slideView.drop;
+    return presentation().drop.drop;
 }
 
 float viewDropShare()
 {
-    return slideView.full > 0.01f ? za::clamp(slideView.drop / slideView.full, 0.f, 1.f) : 0.f;
+    const auto& v = presentation().drop;
+    return v.full > 0.01f ? za::clamp(v.drop / v.full, 0.f, 1.f) : 0.f;
 }
 
-SlideStep slideStep(const glm::vec2& vel, const glm::vec3& normal, const glm::vec2& wish, float dt)
-{
-    return slideStep(vel, normal, wish, dt, tuning());
-}
-
-SlideStep slideStep(const glm::vec2& vel, const glm::vec3& normal, const glm::vec2& wish, float dt, const Tuning& t)
-{
-    SlideStep out{vel, false};
-    // Down the slope: the floor's normal leans toward the way down; its level part is the slope's sine.
-    const glm::vec2 down{normal.x, normal.y};
-    const float     sine = glm::length(down);
-    if (sine > 0.02f)
-    {
-        out.vel += down * (t.slope * dt);
-    }
-    float speed = glm::length(out.vel);
-    // The move keys turn it a little.
-    const float steer = glm::radians(t.steer) * dt;
-    if (steer > 0.f && speed > 1.f && glm::length(wish) > 0.1f)
-    {
-        const float have = za::atan2(out.vel.y, out.vel.x);
-        float       want = za::atan2(wish.y, wish.x) - have;
-        while (want > glm::pi<float>())
-        {
-            want -= 2.f * glm::pi<float>();
-        }
-        while (want < -glm::pi<float>())
-        {
-            want += 2.f * glm::pi<float>();
-        }
-        // Toward any way but straight back: A or D alone ask for 90 degrees off the view, and the slide's way is seldom
-        // the view's (he turned the mouse, or it already curved), so a side key often asked a little behind it and
-        // the old "only ahead of it" turned nothing. A key held straight back (within steerBack of it) is no brake
-        // and no turn round.
-        if (za::abs(want) < glm::pi<float>() - steerBack)
-        {
-            const float turn = have + za::clamp(want, -steer, steer);
-            out.vel          = glm::vec2{za::cos(turn), za::sin(turn)} * speed;
-        }
-    }
-    const float friction = t.friction;
-    const float top      = t.top;
-    const float newSpeed = za::min(za::max(0.f, speed - friction * dt), top);
-    out.vel              = speed > 1e-3f ? out.vel * (newSpeed / speed) : glm::vec2{0.f};
-    speed                = newSpeed;
-    out.ended            = speed < t.end;
-    return out;
-}
 
 bool stickGesture(const glm::vec2& st, bool allowed)
 {
-    Gesture&    g   = gesture;
+    Gesture&    g   = presentation().stick;
     const float len = glm::length(st);
     if (len < 0.3f)
     {
@@ -1277,7 +885,7 @@ bool stickGesture(const glm::vec2& st, bool allowed)
 
 bool gestureHeld()
 {
-    return gesture.held;
+    return presentation().stick.held;
 }
 
 void init()
@@ -1289,20 +897,19 @@ void init()
 void poseTestFrame()
 {
     PoseTest& t = poseTest;
-    if (t.phase == 0 || !sv.active)
+    if (t.phase == 0 || !svstatus::local().active)
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
-    if (!pl)
+    const Sample pl = hosted(currentView().index());
+    if (!pl.valid)
     {
         return;
     }
-    const double now    = qcvm->time;
-    const Slide& s      = state(1);
-    const float  speed  = za::sqrt(pl->v.velocity[0] * pl->v.velocity[0] + pl->v.velocity[1] * pl->v.velocity[1]);
-    const bool   ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const double now    = svstatus::local().mapTime;
+    const Slide& s      = pl.slide;
+    const float  speed  = za::sqrt(pl.velocity[0] * pl.velocity[0] + pl.velocity[1] * pl.velocity[1]);
+    const bool   ground = pl.ground;
     if (now - t.phaseAt > 6.0)
     {
         Con_Printf("flatslide_pose: timed out (step %d: speed %.0f, sliding %d, starts %d, refused %d, ended: %s)\n",
@@ -1344,39 +951,3 @@ void frame()
 }
 
 } // namespace qvr::slide
-
-using namespace qvr;
-
-extern "C" int VR_SlideMove(edict_t* ent, int onground, const float* wishdir, float wishspeed, float* velocity)
-{
-    const int num = slide::clientSlot(ent);
-    if (num < 0)
-    {
-        return 0;
-    }
-    slide::Slide& s   = slide::state(num);
-    const double  now = qcvm->time;
-    if (now < s.lastTime)
-    {
-        s = slide::Slide{}; // a new map (the clock starts again)
-    }
-    s.lastTime              = now;
-    const slide::Tuning t   = slide::tuning();
-    const int           out = slide::slideMove(ent, s, t, now, onground, wishdir, wishspeed, velocity);
-    // The stamina's later parts as they fall due (in the air too: the same slide), and QC's word of the slide on the
-    // ground (.vr_sliding: its charge into a monster, vr_kdtrig.qc VR_KdTrig_SlideCharge).
-    slide::paySlideStamina(ent, s, now);
-    progs::setFieldFloat(ent, progs::fields().vr_sliding, s.on && !s.airborne ? 1.f : 0.f);
-    return out;
-}
-
-extern "C" int VR_SlideStepUp(edict_t* ent)
-{
-    const int num = slide::clientSlot(ent);
-    if (num < 0)
-    {
-        return 0;
-    }
-    const slide::Slide& s = slide::state(num);
-    return slide::stepsUp(s) ? 1 : 0;
-}

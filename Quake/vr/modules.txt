@@ -431,3 +431,6 @@ server authoritative vr/vr_footsteps vr/vr_lightfixtures_test vr/vr_ragtest
 client local vr/vr_model_observations
 client local vr/vr_playersteps
 server authoritative vr/vr_playersteps_server
+client local vr/vr_slide
+server authoritative vr/vr_slide_server
+shared stateless vr/vr_slide_move

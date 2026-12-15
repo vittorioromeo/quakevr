@@ -12068,3 +12068,7 @@ Footstep timing, reaction checks and model lighting use bounded render queries w
 ### Local touchdown history (2026-12-15)
 
 The server suppresses dry steps during swimming, crawling and sliding. Resolve the matching loopback connection before consulting local animation. Keep each seat’s gait, duplicate suppression, crawl timing and measurements independent and ignore timestamps after a clock rewind. Added a seat regression for duplicate suppression and rewind. 85 seat checks plus mock, desktop and split views, both crawl and VR slide cases and 33 flat slide checks passed. Windows and Android native builds passed.
+
+### Slide state and replay (2026-12-15)
+
+One shared slide integrator. Server input and motion clear on slot reuse and map changes. Gesture, leg turn and camera spring belong to the rendering seat. Hosted views and movement probes resolve the seat’s own loopback slot instead of assuming player one. Both VR slide cases, 33 flat checks, multiplayer VR and flat slide and prediction with lag and loss passed, as did the seat matrix and Windows and Android native builds.

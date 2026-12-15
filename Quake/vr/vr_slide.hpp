@@ -82,7 +82,7 @@ void setHeadsetInput(const edict_t* ent, bool held);
 // drops): the box a headset player's slide is given is the one these eyes get, the flat slide's.
 [[nodiscard]] float slideEye();
 
-// The local player (this machine's server, client 1) sliding on the ground with a headset (vr_slide): the comfort
+// The local seat (hosted or predicted) sliding on the ground with a headset (vr_slide): the comfort
 // vignette, the slide's sound; and the slide's pose wanted (off a ledge mid-slide too) with vr_slide_body.
 [[nodiscard]] bool headsetSliding();
 [[nodiscard]] bool headsetPose();

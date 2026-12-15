@@ -68,7 +68,6 @@ vr/vr_rigstudio
 vr/vr_rigstudio_qol
 vr/vr_selfshot
 vr/vr_setup
-vr/vr_slide
 vr/vr_stealth
 vr/vr_toolgun
 vr/vr_view_diag
