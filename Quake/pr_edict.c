@@ -57,7 +57,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar_type.h"
 // QVR END
 
-extern edict_t **bbox_linked;
+// QVR: no renderer dependencies in the server command
 
 const int type_size[NUM_TYPE_SIZES] = {
 	1,					// ev_void
@@ -1111,27 +1111,7 @@ static void ED_PrintEdict_f (void)
 	PR_PopQCVM(oldqcvm);
 }
 
-/*
-=============
-ED_PrintEdict_Completion_f -- tab completion for the edict command
-=============
-*/
-static void ED_PrintEdict_Completion_f (const char *partial)
-{
-	qcvm_t	*oldqcvm;
-	int		i;
-
-	if (!sv.active || Cmd_Argc () > 2 || VEC_SIZE (bbox_linked) == 0)
-		return;
-
-	PR_PushQCVM (&sv.qcvm, &oldqcvm);
-	for (i = 0; i < (int) VEC_SIZE (bbox_linked); i++)
-	{
-		edict_t *ed = bbox_linked[i];
-		Con_AddToTabList (va ("%d", NUM_FOR_EDICT (ed)), partial, PR_GetString (ed->v.classname));
-	}
-	PR_PopQCVM (oldqcvm);
-}
+// QVR: edict tab completion registered by R_Init
 
 /*
 =============
@@ -2655,11 +2635,7 @@ PR_Init
 */
 void PR_Init (void)
 {
-	cmd_function_t *cmd;
-
-	cmd = Cmd_AddCommand ("edict", ED_PrintEdict_f);
-	if (cmd)
-		cmd->completion = ED_PrintEdict_Completion_f;
+	Cmd_AddCommand ("edict", ED_PrintEdict_f); // QVR: completion installed by the renderer
 	Cmd_AddCommand ("edicts", ED_PrintEdicts);
 	Cmd_AddCommand ("edictcount", ED_Count);
 	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: archive/ROUND25.md "norealloc"

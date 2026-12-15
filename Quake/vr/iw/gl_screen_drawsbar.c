@@ -147,7 +147,7 @@ static void SCR_DrawGapTile (void)
 	GL_Set2D ();
 	GL_SetCanvas (CANVAS_DEFAULT);
 	Draw_Fill (0, 0, vid.width, vid.height, 0, 1.f);
-	if (sv.active && svs.maxclients > 3)
+	if (VR_HostsWorld () && VR_HostCapacity () > 3)
 	{
 		GL_SetCanvas (CANVAS_MENU);
 		Draw_String (160 - 4 * (int) strlen (line), 96, line);

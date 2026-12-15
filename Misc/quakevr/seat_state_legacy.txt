@@ -159,7 +159,6 @@ Quake/gl_rlight.c|r_lightbuffer 1
 Quake/gl_rlight.c|stereo_clusters_serial 1
 Quake/gl_rlight.c|stereo_numlights 1
 Quake/gl_rmain.c|bbox_edicts 1
-Quake/gl_rmain.c|bbox_linked 1
 Quake/gl_rmain.c|cl_modtype_ofs 1
 Quake/gl_rmain.c|cl_sorted_visedicts 1
 Quake/gl_rmain.c|d_lightstylevalue 1
@@ -796,7 +795,7 @@ Quake/vr/iw/gl_rmain_zoned.c|r_zoned_world 1
 Quake/vr/iw/gl_screen_drawsbar.c|@cl 3
 Quake/vr/iw/gl_screen_drawsbar.c|@cls 2
 Quake/vr/iw/gl_screen_drawsbar.c|@r_refdef 2
-Quake/vr/iw/gl_screen_drawsbar.c|@sv 8
+Quake/vr/iw/gl_screen_drawsbar.c|@sv 7
 Quake/vr/iw/gl_screen_drawsbar.c|scr_seatscopes 1
 Quake/vr/iw/gl_screen_seattiles.c|@r_refdef 1
 Quake/vr/iw/gl_screen_seattiles.c|@sv 4
