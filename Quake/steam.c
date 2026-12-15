@@ -25,7 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "image.h"
+#include "image_pixels.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_error.h"
 #include "SDL_messagebox.h"

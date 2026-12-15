@@ -16,6 +16,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/StringView.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight_internal.hpp"

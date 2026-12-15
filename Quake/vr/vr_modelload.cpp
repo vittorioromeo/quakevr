@@ -21,6 +21,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_rubble.hpp"           // (geomodperf2: its models, made in memory)
 #include "vr_geomoddoors_frac.hpp" // (geomoddoors2: a door's pieces, made in memory)

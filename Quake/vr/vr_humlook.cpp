@@ -32,6 +32,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "zone.h"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_glutil.hpp"

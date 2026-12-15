@@ -23,6 +23,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "host.h"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_jobs.hpp"

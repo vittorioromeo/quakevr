@@ -20,6 +20,7 @@
 #include "vr_ambient.hpp"
 #include "vr_api_render.h"
 #include "vr_debris.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_geomoddoors_frac.hpp"

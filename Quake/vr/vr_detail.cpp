@@ -18,6 +18,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "image.h"
 #include "vr_engine_render.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"

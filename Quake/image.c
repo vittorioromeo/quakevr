@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <stdio.h>
 #include <string.h>
 #include "image.h"
+#include "image_pixels.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"
@@ -477,23 +478,8 @@ static byte *Image_LoadLMP (FILE *f, int *width, int *height)
 //
 //==============================================================================
 
-byte* Image_CopyFlipped (const void *src, int width, int height, int bpp)
-{
-	int			y, rowsize;
-	const byte	*data = (const byte *)src;
-	byte		*flipped;
-
-	rowsize = width * (bpp / 8);
-	flipped = (byte *) VR_HeapMalloc(height * rowsize); // QVR: the counted heap (vr_alloccount.h)
-	if (!flipped)
-		return NULL;
-
-	for (y=0; y<height; y++)
-	{
-		memcpy(&flipped[y * rowsize], &data[(height - 1 - y) * rowsize], rowsize);
-	}
-	return flipped;
-}
+// QVR BEGIN: Image_CopyFlipped is shared with Steam in image_pixels.c
+// QVR END
 
 /*
 ============

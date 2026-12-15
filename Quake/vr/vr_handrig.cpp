@@ -14,6 +14,7 @@
 #include "console.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_alloccount.h"

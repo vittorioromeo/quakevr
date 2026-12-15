@@ -17,6 +17,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tanh.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"

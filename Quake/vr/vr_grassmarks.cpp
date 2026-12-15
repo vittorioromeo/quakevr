@@ -19,6 +19,7 @@
 #include "zone.h"
 
 #include "cvars/vr_cvars_misc_g.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_pbr.hpp"

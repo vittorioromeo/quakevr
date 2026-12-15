@@ -35,6 +35,7 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmod.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_debug.hpp"

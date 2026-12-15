@@ -33,7 +33,6 @@
 #include "render.h"
 #include "gl_model.h"
 #include "world.h"
-#include "image.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
