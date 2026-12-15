@@ -12084,3 +12084,7 @@ The grass tests read body samples and issue explicit placement and damage reques
 ### Pose Studio and benchmark boundaries (2026-12-15)
 
 Pose Studio sends subject choices and aim updates to the server and uses the requesting loopback player for respawns. Benchmark UI and capture keep client counters, while the server counts entities, hashes game state and traces ticks. Pose Studio pages 33/33, a 20-frame capture with 30 tick records and state hash, 85 seat checks plus all views, 106 compile probes and Windows and Android native builds passed.
+
+### Death Studio (2026-12-15)
+
+The window owns its camera, transport and presentation. The server advances a scene against the opening seat’s player and returns the sampled history. Request ImGui before the first tool test frame, fixing a first-open failure reproduced on the earlier binary. The fresh-window test passed 26/26, with seat, Windows and Android native checks passing.

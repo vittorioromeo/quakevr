@@ -443,3 +443,5 @@ client local vr/vr_bench
 server authoritative vr/vr_bench_server
 client local vr/vr_posepages
 server authoritative vr/vr_pose_subject
+client local vr/vr_deathstudio
+server authoritative vr/vr_deathstudio_server

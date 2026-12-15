@@ -18,7 +18,6 @@ vr/vr_climb
 vr/vr_climbrope
 vr/vr_closeup_diag
 vr/vr_coopmarkers
-vr/vr_deathstudio
 vr/vr_deathview
 vr/vr_decals
 vr/vr_dirparryviz
