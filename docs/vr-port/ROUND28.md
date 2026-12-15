@@ -11976,3 +11976,7 @@ Windows dev, release variants, Android native, boundary probes, campaign and map
 ### Separate the player clock and bullet time from local presentation (2026-12-15)
 
 Server code owns the player clock, physics time, meter fields and earned credit. Local input and effects stay client-side. The slow-motion probe resolves its requesting seat on a hosted game. Push-float and Dazzle tests receive readiness from the client dispatcher. Windows dev, release with and without tests and Android native built. Boundary probes, bullet-time earning, flatscreen rendering and menu checks passed, as did push-float (5) and Dazzle (38).
+
+### Separate drawn poses, local test views and server placement (2026-12-15)
+
+Resolve live edicts on the server and validate entity numbers against the client before looking up bones or mesh data. Moss placement receives the server map seed through ServerCtx. Isolate the spawn catalogue and server spawn entry, pass the initiating seat to the teleport test, and use that player's health in the gore test. The carry and ragdoll diagnostics now read or adjust a specific test view. Windows dev, release with and without tests, native Android and boundary checks passed. Mock checks passed for teleport (32), gore (8), moss (40), rope ghosts (46), limb grabs (10) and crate grips (10).

@@ -3,7 +3,6 @@ vr/vr_ad
 vr/vr_adtank
 vr/vr_agarmor
 vr/vr_agshotmeasure
-vr/vr_amb_moss
 vr/vr_ao_seat_test
 vr/vr_arenacards
 vr/vr_arenaxray
@@ -17,12 +16,10 @@ vr/vr_bench
 vr/vr_blood
 vr/vr_bloodstream
 vr/vr_box3d_diag
-vr/vr_box3d_diag_ragdoll
 vr/vr_box3d_gunbody
 vr/vr_box3d_ragdoll
 vr/vr_brushes
 vr/vr_builtins
-vr/vr_carry2h
 vr/vr_chainsaw
 vr/vr_cheats
 vr/vr_climb
@@ -36,7 +33,6 @@ vr/vr_decals
 vr/vr_dirparryviz
 vr/vr_disarmhull
 vr/vr_disarmviz
-vr/vr_drawnpose
 vr/vr_drill
 vr/vr_drill_test
 vr/vr_drips
@@ -97,7 +93,6 @@ vr/vr_navfollow
 vr/vr_netragdoll
 vr/vr_permanent
 vr/vr_physics
-vr/vr_playergore
 vr/vr_playerhit
 vr/vr_playersteps
 vr/vr_portals
@@ -115,13 +110,11 @@ vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
 vr/vr_stealth
-vr/vr_teleport_snaptest
 vr/vr_textweaks_test
 vr/vr_tips
 vr/vr_toolact
 vr/vr_toolgun
 vr/vr_toolgun_brush
-vr/vr_toolgun_ropeghost_test
 vr/vr_toolsync_test
 vr/vr_tracy
 vr/vr_view_diag

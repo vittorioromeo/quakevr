@@ -1,5 +1,6 @@
 // vr_carry2h.cpp -- see vr_carry2h.hpp.
 
+#include "vr_seat_observations.hpp"
 #include "vr_carry2h.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -18,7 +19,6 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
@@ -789,10 +789,10 @@ void loadTest_f()
                            boxHi);
             const Frame object{geom::vec(ent->v.origin), fromAngles(ent->v.angles, brushModel(ent))};
             physical = za::max(physical, glm::length(separation(boxLo, boxHi, object, bodyLo, bodyHi)));
-            if (num < cl.num_entities && cl_entities[num].model == sv.models[index])
+            vec3_t pos, angles;
+            if (seatobs::drawnPose(seatobs::commandSeat(), num, sv.models[index], pos, angles))
             {
-                const entity_t& e = cl_entities[num];
-                const Frame     local{geom::vec(e.origin), fromAngles(e.angles, brushModel(ent))};
+                const Frame local{geom::vec(pos), fromAngles(angles, brushModel(ent))};
                 drawn = za::max(drawn, glm::length(separation(boxLo, boxHi, local, bodyLo, bodyHi)));
             }
         }

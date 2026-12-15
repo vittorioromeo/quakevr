@@ -170,7 +170,7 @@ bool touches(const ServerCtx& ctx, const glm::vec3& at)
         if (age >= delay / WEB_SPEED && age < delay / WEB_SPEED + duration * WEB_TIME)
             webs.consider(area, web, distance);
     }
-    return (clumps.area && ambmoss::serverContact(ctx.world, at, clumps.area->at, clumps.reach)) ||
+    return (clumps.area && ambmoss::serverContact(ctx.world, ctx.mapName, at, clumps.area->at, clumps.reach)) ||
            (webs.area && ambwebs::serverContact(ctx.world, at, webs.area->at, webs.reach));
 }
 

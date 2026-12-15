@@ -815,7 +815,7 @@ bool update(const hands::State& s, glm::vec3& target)
         {
             bothTick();
         }
-        snapTestTick();
+        snapTestTick(CL_SeatIndex(), vrActive());
         if (showFrames > 0 && s.valid)
         {
             showFrames--;

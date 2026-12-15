@@ -11,6 +11,7 @@
 // (make()'s), top, pinned end and look (chain, pole, metal) the made rope's, and its drawn points as long as the rope.
 // The settings are put back. Verdict: "vr_toolgun_ropeghost_test: N passed, M failed".
 
+#include "vr_toolgun_catalog.hpp"
 #include "q_defs.h"
 #include "cmd.h"
 #include "cvar.h"
@@ -19,7 +20,7 @@
 #include "progs.h"
 #include "vr_climbrope.hpp"
 #include "vr_progs.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_server.hpp"
 #include "vr_toolact.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_rope.hpp"

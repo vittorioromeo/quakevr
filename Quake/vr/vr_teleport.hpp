@@ -62,6 +62,6 @@ void showForTest(const Aim& aim, int frames);
 
 // vr_teleport_snaptest.cpp: vr_teleport_snap_test's command registered, and its step each move (update).
 void snapTestInit();
-void snapTestTick();
+void snapTestTick(int seat, bool active);
 
 } // namespace qvr::teleport

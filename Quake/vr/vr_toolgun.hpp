@@ -8,6 +8,7 @@
 // the player holding it.
 
 #pragma once
+#include "vr_toolgun_catalog.hpp"
 #include "vr_toolgun_armed.hpp"
 
 #include "vr_client.hpp"
@@ -118,9 +119,7 @@ void tempEntities();
 // The spawn list (the panel's grid): each entry's name (`spawnableLabel`: marked "> " when chosen), its section
 // ("Monsters", "Props", ...), its model and skin (the thumbnail's); the entry chosen (-1: nothing, or one picked from
 // the world).
-[[nodiscard]] int         spawnableCount();
 [[nodiscard]] const char* spawnableLabel(int i);
-[[nodiscard]] const char* spawnableName(int i);
 [[nodiscard]] const char* spawnableSection(int i);
 [[nodiscard]] const char* spawnableModel(int i);
 [[nodiscard]] int         spawnableSkin(int i);
@@ -133,13 +132,6 @@ void tempEntities();
 [[nodiscard]] const char* spawnablePack(int i);
 [[nodiscard]] int         spawnableDebugChoice(int i); // AD support
 [[nodiscard]] const char* spawnableClass(int i);       // AD support
-// The spawn list's entry `i` made standing at `feet` (units) turned to `yaw` (degrees), as the spawn tool makes it (the
-// ragdoll tool's subject: vr_ragtool.cpp); null if it is not available or could not be made. `permanent`: also kept in
-// the map's companion file, as the spawn tool keeps it with its Permanent switch on (vr_permanent.cpp; its test's).
-// `asMap`: made as a map makes it, not as the tool does: a Grunt, Enforcer or Knight its armed replacement by the
-// settings (vr_agrunt_repl, vr_agknight), as before toolsync (a scene's `spawn`, vr_scenario.cpp); a caller's
-// progs::ToolSpawn still holds it plain.
-edict_t* spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent = false, bool asMap = false);
 // Entity `num` (a ladder's rail or rung: the ladder) moved to `to` turned to `yaw` and let go of frozen, as the physgun
 // moves one and lets go (its dragEnd: a permanent one's entry follows it); false if there is no such entity. Tests.
 bool physgunMove(int num, const glm::vec3& to, float yaw);

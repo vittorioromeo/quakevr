@@ -28,7 +28,6 @@
 #include "q_ctype.h"
 #include "client.h"
 #include "progs.h"
-#include "server.h"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -2969,7 +2968,7 @@ void testFrame()
 
 // Server only. Reuse the two scratch arrays, never stream chunks or sample renderer colours.
 // Test the overhead face only, bounding work even on abnormally large custom maps.
-bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source, float radius)
+bool serverContact(qmodel_t* world, const char* mapName, const glm::vec3& at, const glm::vec3& source, float radius)
 {
     const auto* s = physsound::surfaceOnSegment(world, at, at + glm::vec3{0.f, 0.f, 256.f});
     if (!s || !s->plane || s->numedges > 64 ||
@@ -2984,7 +2983,7 @@ bool serverContact(qmodel_t* world, const glm::vec3& at, const glm::vec3& source
         return false;
     Face&   f = serverFace;
     za::U32 planeKey;
-    if (!seedFace(f, world, s, tx, static_cast<int>(s - world->surfaces), n, static_cast<za::U32>(debris::hashString(sv.name)), planeKey))
+    if (!seedFace(f, world, s, tx, static_cast<int>(s - world->surfaces), n, static_cast<za::U32>(debris::hashString(mapName)), planeKey))
         return false;
     const za::SizeT count = f.poly.size();
     f.lip.resize(count);

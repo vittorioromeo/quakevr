@@ -13,6 +13,7 @@
 // "shots": each landing drawn (the ghost, tinted) for a moment from the case's start, facing it, and a screenshot.
 // Ends "teleport snap: N passed, M failed".
 
+#include "vr_trace_hosted.hpp"
 #include "vr_teleport.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -25,10 +26,9 @@
 #include "server.h"
 #include "world.h"
 #include "strl_fn.h"
-#include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "tunables/vr_tunables_misc_t.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -67,6 +67,7 @@ struct Shot
 
 struct SnapTest
 {
+    int            seat{-1};
     bool           active{false};
     bool           shots{false};
     int            phase{0};
@@ -99,8 +100,8 @@ void check(bool ok, const char* what)
 {
     glm::vec3 lo, hi;
     playerBox(lo, hi);
-    const auto fit   = worldtrace::move(o, lo, hi, o, MOVE_NOMONSTERS);
-    const auto under = worldtrace::move(o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS);
+    const auto fit   = worldtrace::hostedMove(snap.seat, o, lo, hi, o, MOVE_NOMONSTERS, 0);
+    const auto under = worldtrace::hostedMove(snap.seat, o, lo, hi, o - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS, 0);
     return fit && !fit->startsolid && under && under->fraction < 1.f && under->plane.normal[2] >= 0.7f;
 }
 
@@ -164,7 +165,7 @@ Aim aimAt(const char* what, const glm::vec3& start, const glm::vec3& end)
 {
     glm::vec3 lo, hi;
     playerBox(lo, hi);
-    const auto tr = worldtrace::move(a, lo, hi, b, MOVE_NOMONSTERS);
+    const auto tr = worldtrace::hostedMove(snap.seat, a, lo, hi, b, MOVE_NOMONSTERS, 0);
     return tr && !tr->startsolid && tr->fraction >= 1.f;
 }
 
@@ -207,7 +208,8 @@ void brushHoles()
           va("past the wall's open end: lands beyond the wall (%s, y %.0f)", kind(a.landing), a.spot.y));
     const bool gate = passes({-276.f, 200.f, z0}, {-276.f, 330.f, z0});
     check(!gate, "the bar gate's gaps are narrower than his box");
-    for (const float x : {-276.f, -308.f})
+    constexpr float positions[]{-276.f, -308.f};
+    for (const float x : positions)
     {
         a = aimAt("the bar gate", {x, 100.f, z0}, {x, 400.f, 10.f});
         check(a.landing == Landing::None || a.spot.y < 256.f,
@@ -249,7 +251,8 @@ void gates()
         const glm::vec3 c = (mn + mx) * 0.5f;
         for (int axis = 0; axis < 2 && !(through && into); axis++)
         {
-            for (const float sign : {1.f, -1.f})
+            constexpr float signs[]{1.f, -1.f};
+            for (const float sign : signs)
             {
                 if (mx[1 - axis] - mn[1 - axis] < 40.f)
                 {
@@ -262,7 +265,7 @@ void gates()
                 {
                     const glm::vec3 p = c + d * out;
                     const glm::vec3 at{p.x, p.y, mn.z - lo.z + 18.f};
-                    const auto      tr = worldtrace::move(at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS);
+                    const auto tr = worldtrace::hostedMove(snap.seat, at, lo, hi, at - glm::vec3{0.f, 0.f, 64.f}, MOVE_NOMONSTERS, 0);
                     if (!tr || tr->startsolid || tr->fraction >= 1.f || tr->plane.normal[2] < 0.75f)
                     {
                         return za::nullOpt;
@@ -361,13 +364,17 @@ void snapTestInit()
     Cmd_AddCommand("vr_teleport_snap_test", test_f);
 }
 
-void snapTestTick()
+void snapTestTick(int seat, bool active)
 {
     if (!snap.active)
     {
         return;
     }
-    edict_t* p = progs::localPlayer();
+    if (snap.seat < 0)
+        snap.seat = seat;
+    if (snap.seat != seat)
+        return;
+    edict_t* p = progs::loopbackPlayer(seat);
     if (++snap.frames > giveUpFrames)
     {
         check(false, va("timed out (phase %d, item %d)", snap.phase, snap.item));
@@ -382,7 +389,7 @@ void snapTestTick()
     switch (snap.phase)
     {
         case 0: // in the game, on the ground: the aims
-            if (snap.frames < 10 || !vrActive() || !(static_cast<int>(p->v.flags) & FL_ONGROUND))
+            if (snap.frames < 10 || !active || !(static_cast<int>(p->v.flags) & FL_ONGROUND))
             {
                 return;
             }

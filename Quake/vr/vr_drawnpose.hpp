@@ -29,6 +29,7 @@ enum class Source : int
 // Entity `ent`'s rig bone `bone` as drawn now: a rest point p (its model's rest space, units) is drawn in the world at
 // out.pos + out.rot * (scale * p). The bone's index is its rig's (the authored rig's are its ragdoll's parts too).
 // Main thread; a listen server's own view (the client's drawing of the last frame or this one).
+[[nodiscard]] Source bone(int num, int bone, rigpose::Rigid& out, float& scale);
 [[nodiscard]] Source bone(edict_s* ent, int bone, rigpose::Rigid& out, float& scale);
 
 // Armed humanoid `ent` (hitreact::armsWanted: its arms posed on its weapons) alive on the authored rig as drawn lately: its
@@ -43,6 +44,7 @@ enum class Source : int
 [[nodiscard]] bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build = nullptr);
 // The same with its normals, not copied (hitmodel: a frame's traces ask for the same body hundreds of times,
 // archive/PERF_1102.md): `pos` and `nor` (`count` of each) are good until the next armedMesh or armedMeshView call.
+[[nodiscard]] bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 [[nodiscard]] bool armedMeshView(edict_s* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 
 // A new making's number for what is kept by armedMesh's `build` (the ragdolls' skinned vertices, ragdoll::skinnedView,

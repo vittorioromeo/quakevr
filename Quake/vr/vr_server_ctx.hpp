@@ -31,7 +31,8 @@ public:
     ServerCtx(const ServerCtx&)            = delete;
     ServerCtx& operator=(const ServerCtx&) = delete;
 
-    qmodel_s* const world;
-    const double    time;
+    qmodel_s* const   world;
+    const char* const mapName;
+    const double      time;
 };
 } // namespace qvr

@@ -1,6 +1,5 @@
 #include "q_types.h"
 #include "progs.h"
-#include "server.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
@@ -37,15 +36,9 @@ namespace qvr::drawnpose
 namespace
 {
 
-// `ent`'s client entity number on this listen server's own view; 0 none.
-[[nodiscard]] int viewNum(edict_t* ent)
+[[nodiscard]] bool visibleEntity(int num)
 {
-    if (!ent || ent->free || !sv.active || cls.state != ca_connected || !cl_entities)
-    {
-        return 0;
-    }
-    const int num = NUM_FOR_EDICT(ent);
-    return num > 0 && num < cl.num_entities ? num : 0;
+    return cls.state == ca_connected && cl_entities && num > 0 && num < cl.num_entities;
 }
 
 // Where client entity `num` alive on the authored rig is drawn: its model space (the bones', the skinned copy's) to the
@@ -134,10 +127,9 @@ za::U32 newBuild()
     return lastBuild;
 }
 
-Source bone(edict_t* ent, int b, rigpose::Rigid& out, float& scale)
+Source bone(int num, int b, rigpose::Rigid& out, float& scale)
 {
-    const int num = viewNum(ent);
-    if (num <= 0 || b < 0)
+    if (!visibleEntity(num) || b < 0)
     {
         return Source::None;
     }
@@ -163,11 +155,6 @@ Source bone(edict_t* ent, int b, rigpose::Rigid& out, float& scale)
     return Source::Live;
 }
 
-bool armedMesh(edict_t* ent, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)
-{
-    return armedMesh(viewNum(ent), out, normals, build);
-}
-
 bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)
 {
     const za::Vector<glm::vec3>* pos  = nullptr;
@@ -190,11 +177,11 @@ bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* norma
     return true;
 }
 
-bool armedMeshView(edict_t* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
+bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
 {
     const za::Vector<glm::vec3>* p = nullptr;
     const za::Vector<glm::vec3>* n = nullptr;
-    if (!armedVertices(viewNum(ent), true, p, n, build))
+    if (!armedVertices(num, true, p, n, build))
     {
         return false;
     }
@@ -213,9 +200,10 @@ bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, con
     // (its own .mdl: while a frame draws it, between rig2::swapModels and restoreModels, cl_entities[num].model is its
     // skinned copy, armsWanted on which says no: Show Disarm Volumes drew its hand's hull from its animation frame
     // then, archive/ROUND23.md "The cyan hand hull off")
-    const qmodel_t* own = num > 0 ? rig2::sourceModel(&cl_entities[num]) : nullptr;
-    if (num <= 0 || ragdoll::published(num) ||
-        !hitreact::armsWantedAs(&cl_entities[num], own ? own : cl_entities[num].model))
+    if (!visibleEntity(num))
+        return false;
+    const qmodel_t* own = rig2::sourceModel(&cl_entities[num]);
+    if (ragdoll::published(num) || !hitreact::armsWantedAs(&cl_entities[num], own ? own : cl_entities[num].model))
     {
         return false;
     }

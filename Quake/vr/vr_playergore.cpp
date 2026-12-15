@@ -1,5 +1,6 @@
 // vr_playergore.cpp -- see vr_playergore.hpp.
 
+#include "vr_seat_observations.hpp"
 #include "vr_playergore.hpp"
 
 #include "vr_avatar.hpp"
@@ -23,7 +24,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -36,7 +36,6 @@
 #include "vr_gore.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_particles.hpp"
-#include "vr_progs.hpp"
 #include "vr_random.hpp"
 #include "vr_seat.hpp"
 #include "vr_selfshot.hpp"
@@ -477,14 +476,7 @@ void testStep()
                 return;
             }
             // Hurt to 40 (the server's health): your wounds drip, as a wounded enemy's.
-            if (sv.active)
-            {
-                const progs::ServerVm vm;
-                if (edict_t* me = progs::playerEdict())
-                {
-                    me->v.health = 40.f;
-                }
-            }
+            seatobs::setHealth(CL_SeatIndex(), 40.f);
             test.phase = 5;
             return;
         }

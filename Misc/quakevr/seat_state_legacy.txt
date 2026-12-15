@@ -1076,7 +1076,6 @@ Quake/vr/vr_amb_moss.cpp|@cl_numvisedicts 4
 Quake/vr/vr_amb_moss.cpp|@cl_visedicts 1
 Quake/vr/vr_amb_moss.cpp|@currentCtx 2
 Quake/vr/vr_amb_moss.cpp|@r_refdef 17
-Quake/vr/vr_amb_moss.cpp|@sv 1
 Quake/vr/vr_amb_motes.cpp|@cl 3
 Quake/vr/vr_amb_shafts.cpp|@cl 16
 Quake/vr/vr_amb_sunvol.cpp|@sv 3
@@ -1499,7 +1498,6 @@ Quake/vr/vr_box3d_diag_piles.cpp|@sv 8
 Quake/vr/vr_box3d_diag_player.cpp|@SV_Move 4
 Quake/vr/vr_box3d_diag_player.cpp|@sv 7
 Quake/vr/vr_box3d_diag_player.cpp|wiggleCheck 1
-Quake/vr/vr_box3d_diag_ragdoll.cpp|@cl 3
 Quake/vr/vr_box3d_diag_ragdoll.cpp|@localPlayer 1
 Quake/vr/vr_box3d_diag_ragdoll.cpp|@sv 10
 Quake/vr/vr_box3d_flail.cpp|@SV_Move 3
@@ -1633,8 +1631,6 @@ Quake/vr/vr_burnfx_test.cpp|@r_refdef 3
 Quake/vr/vr_caldemo.cpp|@cl 5
 Quake/vr/vr_caldemo.cpp|@cl_numvisedicts 2
 Quake/vr/vr_caldemo.cpp|@cl_visedicts 1
-Quake/vr/vr_carry2h.cpp|@cl 1
-Quake/vr/vr_carry2h.cpp|@cl_entities 2
 Quake/vr/vr_carry2h.cpp|@localPlayer 4
 Quake/vr/vr_carry2h.cpp|@sv 13
 Quake/vr/vr_carry2h.cpp|dragTally 1
@@ -2041,7 +2037,7 @@ Quake/vr/vr_drawblend.cpp|@seat::at 1
 Quake/vr/vr_drawblend.cpp|@seat::current 1
 Quake/vr/vr_drawnpose.cpp|@cl 1
 Quake/vr/vr_drawnpose.cpp|@cl_entities 6
-Quake/vr/vr_drawnpose.cpp|@sv 1
+Quake/vr/vr_drawnpose_server.cpp|@sv 1
 Quake/vr/vr_drill.cpp|@cl 12
 Quake/vr/vr_drill.cpp|@localPlayer 2
 Quake/vr/vr_drill.cpp|@loop:for(inte=1;e<=cl.maxclients&&e<=maxPlayers;e++) 1
@@ -3683,7 +3679,6 @@ Quake/vr/vr_playergore.cpp|@cl_entities 1
 Quake/vr/vr_playergore.cpp|@r_refdef 14
 Quake/vr/vr_playergore.cpp|@seat::at 3
 Quake/vr/vr_playergore.cpp|@seat::current 2
-Quake/vr/vr_playergore.cpp|@sv 1
 Quake/vr/vr_playergore.cpp|counters 1
 Quake/vr/vr_playergore.cpp|lastWorld 1
 Quake/vr/vr_playergore.cpp|rng 1
@@ -4194,7 +4189,7 @@ Quake/vr/vr_selfshot.cpp|@cl 1
 Quake/vr/vr_selfshot.cpp|@r_refdef 5
 Quake/vr/vr_selfshot.cpp|@sv 1
 Quake/vr/vr_selfshot.cpp|record 1
-Quake/vr/vr_server.cpp|@sv 136
+Quake/vr/vr_server.cpp|@sv 137
 Quake/vr/vr_server.cpp|avatarStats 1
 Quake/vr/vr_server.cpp|avatarsSent 1
 Quake/vr/vr_server.cpp|broadcastModelCount 1
@@ -4467,7 +4462,6 @@ Quake/vr/vr_takes.cpp|wasReady 1
 Quake/vr/vr_teleport.cpp|@currentCtx 1
 Quake/vr/vr_teleport.cpp|@seat::current 4
 Quake/vr/vr_teleport.cpp|both 1
-Quake/vr/vr_teleport_snaptest.cpp|@localPlayer 1
 Quake/vr/vr_teleport_snaptest.cpp|@sv 2
 Quake/vr/vr_temporal.cpp|@cl 2
 Quake/vr/vr_temporal.cpp|@cl_entities 1

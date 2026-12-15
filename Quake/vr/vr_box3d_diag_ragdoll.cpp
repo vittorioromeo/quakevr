@@ -2,6 +2,7 @@
 // environment-hit and blast tests, a prop dropped on a corpse. Moved out of vr_box3d_diag.cpp; what they share with
 // it is vr_box3d_diag_internal.hpp.
 
+#include "vr_seat_observations.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -16,7 +17,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -442,9 +442,7 @@ void ragdollAim_f()
     }
     const glm::vec3 d     = bestAt - eye;
     const float     level = za::sqrt(d.x * d.x + d.y * d.y);
-    cl.viewangles[YAW]    = za::atan2(d.y, d.x) / geom::deg;
-    cl.viewangles[PITCH]  = -za::atan2(d.z, za::max(level, 1e-3f)) / geom::deg;
-    cl.viewangles[ROLL]   = 0.f;
+    seatobs::aim(seatobs::commandSeat(), za::atan2(d.y, d.x) / geom::deg, -za::atan2(d.z, za::max(level, 1e-3f)) / geom::deg);
     // (What the crosshair meets first: another part lying over the one aimed at, sometimes.)
     b3Vec3      hit;
     const float len   = glm::length(d);

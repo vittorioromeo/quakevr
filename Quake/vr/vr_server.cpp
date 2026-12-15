@@ -116,7 +116,7 @@ using namespace qvr;
 using namespace qvr::progs;
 using namespace qvr::protocol;
 
-qvr::ServerCtx::ServerCtx() : world{sv.worldmodel}, time{sv.qcvm.time}
+qvr::ServerCtx::ServerCtx() : world{sv.worldmodel}, mapName{sv.name}, time{sv.qcvm.time}
 {
 }
 
