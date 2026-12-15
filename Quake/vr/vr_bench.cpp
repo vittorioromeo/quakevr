@@ -54,14 +54,14 @@ namespace qvr::bench
 
 bool recording = false;
 
-namespace
-{
 const char* captureMapName()
 {
     return cl.mapname;
 }
 
 
+namespace
+{
 // An external CPU profiler's collection (VTune started with -start-paused): resumed and paused through the ITT
 // collector the profiler loads into the game (its path in INTEL_LIBITTNOTIFY64; it exports __itt_resume and
 // __itt_pause). Without it, nothing happens. Nothing linked, no SDK needed.

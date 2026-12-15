@@ -408,6 +408,7 @@ struct State
     za::UniquePtr<qvr::Backend> backend;
     qvr::TrackingState          tracking;
     qvr::timescale::HandFilter  slowHands;
+    qvr::profile::PanelAnchor   profilerPanel;
     qvr::FrameState             frame;
     bool                        restartRequested{false};
     // Started before the configs for the shader compile's loading panel (startForLoading): the configs' vr_enabled 1
@@ -3040,6 +3041,8 @@ extern "C" void VR_Init()
     timescale::init();       // vr_slowmo
     Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); }); // gl_rmisc.c: the liquids' alphas again
     envmap::init();                                                                 // vr_envmap_dump
+    if (!isDedicated)
+        profile::initView();
     profile::init();
     doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
@@ -3295,7 +3298,7 @@ extern "C" void VR_BeginFrame()
         configFrame(key_dest == key_menu || key_dest == key_console); // the config saved as the menu closes, if a
                                                                       // setting changed (the preview taken off above)
         memLogFrame();
-        profile::overlay(); // the profiler's panel (vr_profile_overlay)
+        profile::overlay(state->profilerPanel); // the profiler's panel (vr_profile_overlay)
     }
     {
         QVR_TRACY_SCOPE(zoneInputAndGadgets, "frame setup: input and gadgets"); // (profiling builds only)

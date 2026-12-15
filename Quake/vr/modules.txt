@@ -207,7 +207,7 @@ server authoritative game/vr_wornpack_test game/vr_wounds game/vr_wpnany_test ga
 server authoritative game/vr_wpnholster game/vr_wpnstate_test game/waypoints/map_dm1 game/waypoints/map_dm2
 server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoints/map_dm5 game/waypoints/map_dm6
 server authoritative game/weaponident_test game/weapons game/weapons_test game/world
-server authoritative vr/vr_agpose vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
+server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_portaltest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
@@ -288,7 +288,7 @@ server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view
 server authoritative vr/vr_agholds
-shared process vr/vr_aggrip
+shared process vr/vr_aggrip vr/vr_mgroup_data
 shared stateless vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared process vr/vr_armourdata
@@ -307,7 +307,9 @@ shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
-client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems
+client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
+shared process vr/vr_profile_systems vr/vr_profile
+server authoritative vr/vr_profile_server
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
 client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
 server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx_server vr/vr_rigstudio_swing vr/vr_svstatus
@@ -370,7 +372,8 @@ client local vr/vr_playercolour vr/vr_playerscheme vr/vr_updatepanel
 server authoritative vr/vr_playercolour_server vr/vr_playerscheme_server
 shared replicated vr/vr_playercolour_wire
 client local vr/vr_poselive
-server authoritative vr/vr_meleetell
+server authoritative vr/vr_meleetell vr/vr_agpose_server
+shared process vr/vr_melee_motion vr/vr_agpose
 client local vr/vr_avatar_climb vr/vr_avatar_legs vr/vr_avatar_legstest vr/vr_avatar_lie vr/vr_avatar_pitch
 server authoritative vr/vr_avatar_hosted
 client local vr/vr_seatblood_test vr/vr_seatgesture_test vr/vr_seatmaps_test vr/vr_splitjoin_test
