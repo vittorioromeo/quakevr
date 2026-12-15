@@ -12290,6 +12290,12 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Protocol 71 carries fuel and poison tank links, length and broken ends. Both dedicated late-join tests passed 12/12. Older clients need matching servers. No beta release changed.
 - Passed Windows development and both release validation builds, Android native compilation, 79 individual compile checks, boundary checks, four-seat joins, wound and portal tests, and targeted network scenarios. See BACKLOG.md for the existing sync and bandwidth failures. No headset or sanitizer validation.
 
+## 15 December 2026 - Menu shortcuts, graphics preview and mixed play
+
+- Narrower shortcuts, independent audio sliders, one hover target and an Update Highlights shortcut. Quit uses the shared OK and Cancel dialog. A secondary player can still leave independently.
+- The eye hides side widgets and shifts the content column left with its input transform. Toggle again to restore. The headset's Multiplayer > VR and flatscreen shares the local game setup and starts the desktop seat on confirmation.
+- Checked menu screenshots, audio readback, mixed join from the menu, split play, main menu, layout, highlights and filter tests on Windows using flatscreen and the mock headset. Physical headset feel remains on the checklist.
+
 ## 15 December 2026 - explicit seat dispatch and shared pose calculations
 
 - Stance and ceiling checks resolve a specific loopback. Missing seats no longer inherit the first player's stance. Low ceiling and teleport fades belong to the receiving view. Targeted actions sample one seat synchronously, with the same readiness and first-view checks as iteration.

@@ -46,7 +46,7 @@ enum
 	MAIN_MP_JOIN, // QVR: Multiplayer's rows (M_MultiPlayer_Key's, as they were)
 	MAIN_MP_NEWGAME,
 	MAIN_MP_SETUP,
-	MAIN_MP_SPLITSCREEN, // QVR: flatscreen only (M_Splitscreen_Shown)
+	MAIN_MP_SPLITSCREEN, // QVR: local multiplayer
 	MAIN_HDR_SETTINGS,
 	MAIN_OPTIONS,
 	MAIN_VRADVANCED, // QVR: Advanced Settings (as the corner's button of that name)
@@ -82,6 +82,11 @@ static const char *const m_main_labels[MAIN_ITEMS] =
 	"SETTINGS & CUSTOM CONTENT", "Options", "Advanced Settings", "Download Maps", "Play Custom Map",
 	"Quit",
 };
+
+static const char *M_Main_Label (int item)
+{
+	return item == MAIN_MP_SPLITSCREEN && VR_IsActive () ? "VR and flatscreen" : m_main_labels[item];
+}
 
 // QVR: a header's height (its caret and letters 8 tall, 2 down; its rule 12 down) and a row's letters'.
 #define MAIN_HEADER_HEIGHT 16
@@ -119,7 +124,7 @@ static int m_main_scroll; // QVR: seat-shared: the one main menu's
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
 {
-	return m_main_labels[m_main_cursor];
+	return M_Main_Label (m_main_cursor);
 }
 
 static qboolean M_Main_IsHeader (int item)
@@ -154,7 +159,7 @@ static qboolean M_Main_Offered (int item)
 	case MAIN_VRCALIBRATION: // QVR: only with the headset on (none on a flat screen: his words 2026-11-30)
 		return VR_IsActive ();
 	case MAIN_MP_SPLITSCREEN: // QVR: splitscreen phase 10 (flatscreen)
-		return M_Splitscreen_Shown ();
+		return true;
 	default:
 		return true;
 	}
@@ -206,7 +211,7 @@ static void M_Main_StepFolds (qboolean snap)
 // vr_menu_instances.inc); a folded section's rows still named.
 const char *M_Main_ShownRow (int item)
 {
-	return item >= 0 && item < MAIN_ITEMS && M_Main_Offered (item) ? m_main_labels[item] : NULL;
+	return item >= 0 && item < MAIN_ITEMS && M_Main_Offered (item) ? M_Main_Label (item) : NULL;
 }
 
 // QVR: the main menu's top (menu y: the flat banner's; the rows start MAIN_TITLE_SPACE below), as M_Main_Layout last
@@ -468,16 +473,16 @@ static float m_main_widest; // QVR: seat-shared: as m_main_shift
 static float M_Main_Width (int item, qboolean text)
 {
 	if (M_Main_IsHeader (item))
-		return 8.f * (float) strlen (m_main_labels[item]) - 8.f;
+		return 8.f * (float) strlen (M_Main_Label (item)) - 8.f;
 	if (text)
-		return 1.f + VR_BigFont_WidthScaled (1.f, m_main_labels[item]);
+		return 1.f + VR_BigFont_WidthScaled (1.f, M_Main_Label (item));
 	if (item == MAIN_QUIT || item == MAIN_OPTIONS)
-		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (m_main_labels[item]) + 2);
+		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (M_Main_Label (item)) + 2);
 	if (item >= MAIN_SP_NEWGAME && item <= MAIN_SP_SAVE)
 		return (float) Draw_CachePic ("gfx/sp_menu.lmp")->width;
 	if (item >= MAIN_MP_JOIN && item <= MAIN_MP_SETUP)
 		return (float) Draw_CachePic ("gfx/mp_menu.lmp")->width;
-	return (float) (16 * (int) strlen (m_main_labels[item]) + 2);
+	return (float) (16 * (int) strlen (M_Main_Label (item)) + 2);
 }
 
 // QVR (mainmenu3, his item 5): the selected row's highlight from x0 to x1 (menu x), the rows from x: from the cursor's
@@ -552,7 +557,7 @@ static void M_Main_DrawHeader (int item, int x, int y, float right, qboolean sel
 		GL_PushCanvasColor (1.f, 0.92f, 0.90f, 1.f);
 	else
 		GL_PushCanvasColor (m_main_header_text[0], m_main_header_text[1], m_main_header_text[2], 1.f);
-	M_PrintWhite (x - 6, y + 2, m_main_labels[item]);
+	M_PrintWhite (x - 6, y + 2, M_Main_Label (item));
 	GL_PopCanvasColor ();
 	Draw_FillEx ((float) (x - 6), (float) y + 12.f, right - (float) (x - 6), 1.f, m_main_red, 0.95f);
 }
@@ -564,7 +569,7 @@ static float M_Main_DrawRow (int item, int x, int y, qboolean text)
 	qpic_t *p;
 
 	if (text)
-		return x + 1.f + VR_BigFont_DrawScaled (x + 1, y, 1.f, m_main_labels[item]);
+		return x + 1.f + VR_BigFont_DrawScaled (x + 1, y, 1.f, M_Main_Label (item));
 	switch (item)
 	{
 	case MAIN_OPTIONS:
@@ -591,8 +596,8 @@ static float M_Main_DrawRow (int item, int x, int y, qboolean text)
 		{
 			char upper[32];
 			int i;
-			for (i = 0; m_main_labels[item][i] && i < (int) sizeof (upper) - 1; i++)
-				upper[i] = m_main_labels[item][i] >= 'a' && m_main_labels[item][i] <= 'z' ? (char) (m_main_labels[item][i] - 'a' + 'A') : m_main_labels[item][i];
+			for (i = 0; M_Main_Label (item)[i] && i < (int) sizeof (upper) - 1; i++)
+				upper[i] = M_Main_Label (item)[i] >= 'a' && M_Main_Label (item)[i] <= 'z' ? (char) (M_Main_Label (item)[i] - 'a' + 'A') : M_Main_Label (item)[i];
 			upper[i] = 0;
 			M_PrintEx (x + 2, y + 1, 16, upper);
 		}
@@ -660,7 +665,7 @@ void M_Main_Draw (void)
 	// else the picture's rows, the others in the mods' fallback row's letters.
 	text = true;
 	for (i = 0; i < MAIN_ITEMS; i++)
-		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
+		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (M_Main_Label (i)))
 			text = false;
 
 	m_main_text = text;
@@ -734,7 +739,7 @@ void M_Main_Draw (void)
 			continue;
 		if (M_Main_IsHeader (i))
 		{
-			M_Main_DrawHeader (i, x, y, ruleRight, i == m_main_cursor);
+			M_Main_DrawHeader (i, x, y, ruleRight, i == m_main_cursor && !VR_MenuSideFocus ());
 			m_main_row_right[i] = ruleRight;
 		}
 		else
@@ -749,7 +754,7 @@ void M_Main_Draw (void)
 			M_Main_FoldClipEnd (left, right, viewTop, scrolls);
 	}
 
-	if (M_Main_Shown (m_main_cursor) && !M_Main_IsHeader (m_main_cursor))
+	if (!VR_MenuSideFocus () && M_Main_Shown (m_main_cursor) && !M_Main_IsHeader (m_main_cursor))
 	{
 		float clipTop;
 		const int clip = M_Main_FoldClipBegin (m_main_cursor, left, right, viewTop, viewBottom, &clipTop); // QVR (menufix1205)
@@ -1008,8 +1013,7 @@ void M_Main_Key (int key)
 			{
 				char title[96], detail[96];
 				VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
-				M_Confirm (va ("Continue from your last save?\n\nThe game in progress ends: you go to\n%s\n%s.", title, detail),
-					"Continue", "Cancel", 0.f, M_Main_Continue);
+				M_Confirm (va ("Continue from your last save?\n\nThe game in progress ends: you go to\n%s\n%s.", title, detail), 0.f, M_Main_Continue);
 			}
 			else
 				M_Main_Continue ();
@@ -1022,15 +1026,13 @@ void M_Main_Key (int key)
 		case MAIN_VRCALIBRATION: // QVR: the calibration room (vr_setup)
 			M_Confirm (sv.active
 				? "Start VR Calibration?\n\nThe game in progress ends: you go\nto the calibration room, and the\ncalibration starts by itself."
-				: "Start VR Calibration?\n\nYou go to the calibration room, and\nthe calibration starts by itself:\nyour height, then your body.",
-				"Start", "Cancel", 0.f, M_Main_StartCalibration);
+				: "Start VR Calibration?\n\nYou go to the calibration room, and\nthe calibration starts by itself:\nyour height, then your body.", 0.f, M_Main_StartCalibration);
 			break;
 
 		case MAIN_VRTUTORIAL: // QVR: the tutorial, as the Play page's Tutorial (VR_StartTutorial)
 			M_Confirm (sv.active
 				? "Start the VR Tutorial?\n\nThe game in progress ends: you go\nto the tutorial's first lesson."
-				: "Start the VR Tutorial?\n\nLessons on playing Quake in VR,\none after another.",
-				"Start", "Cancel", 0.f, M_Main_StartTutorial);
+				: "Start the VR Tutorial?\n\nLessons on playing Quake in VR,\none after another.", 0.f, M_Main_StartTutorial);
 			break;
 
 		case MAIN_VRHUB: // QVR: the hub, as the Play page's VR Hub (VR_StartHub)
@@ -1040,8 +1042,7 @@ void M_Main_Key (int key)
 			m_main_opened.lasery = m_mousey;
 			M_Confirm (sv.active
 				? "Go to the VR Hub?\n\nThe game in progress ends: you go\nto the hub, where Quake VR starts."
-				: "Go to the VR Hub?\n\nWhere Quake VR starts.",
-				"Go", "Cancel", 0.f, M_Main_StartHub);
+				: "Go to the VR Hub?\n\nWhere Quake VR starts.", 0.f, M_Main_StartHub);
 			break;
 
 		case MAIN_CAMPAIGNS: // QVR: the official campaigns' page; Back from it to this menu
@@ -1152,7 +1153,7 @@ static void M_Main_TestClips (void)
 		if (m_main_clip_top[i] < (float) (M_Main_ItemTop (m_main_headers[m_main_section[i]]) + 13))
 		{
 			m_main_test.clipBad++;
-			Con_Printf ("main_menu_sections: \"%s\" clipped from %.1f, its header's rule at %d\n", m_main_labels[i],
+			Con_Printf ("main_menu_sections: \"%s\" clipped from %.1f, its header's rule at %d\n", M_Main_Label (i),
 				m_main_clip_top[i], M_Main_ItemTop (m_main_headers[m_main_section[i]]) + 12);
 		}
 	}
@@ -1180,7 +1181,7 @@ static float M_Main_TestMiddle (int item)
 
 // QVR: the mockup's order: each section's header, then its rows (those offered everywhere)
 static const int m_main_test_order[] = {MAIN_HDR_FIRST, MAIN_VRTUTORIAL, MAIN_VRHUB, MAIN_HDR_SINGLE, MAIN_CAMPAIGNS,
-	MAIN_SP_NEWGAME, MAIN_SP_LOAD, MAIN_SP_SAVE, MAIN_HDR_MULTI, MAIN_MP_JOIN, MAIN_MP_NEWGAME, MAIN_MP_SETUP,
+	MAIN_SP_NEWGAME, MAIN_SP_LOAD, MAIN_SP_SAVE, MAIN_HDR_MULTI, MAIN_MP_JOIN, MAIN_MP_NEWGAME, MAIN_MP_SETUP, MAIN_MP_SPLITSCREEN,
 	MAIN_HDR_SETTINGS, MAIN_OPTIONS, MAIN_VRADVANCED, MAIN_MAPLIBRARY, MAIN_PLAYCUSTOM, MAIN_QUIT};
 
 static void M_Main_TestOpen (void)
@@ -1201,7 +1202,7 @@ static void M_Main_TestOpen (void)
 		shown++;
 		ordered = ordered && m_main_lay.y[i] > prevY;
 		prevY = m_main_lay.y[i];
-		Con_Printf ("main_menu_sections: %s \"%s\" at %d\n", M_Main_IsHeader (i) ? "header" : "row", m_main_labels[i],
+		Con_Printf ("main_menu_sections: %s \"%s\" at %d\n", M_Main_IsHeader (i) ? "header" : "row", M_Main_Label (i),
 			m_main_lay.y[i]);
 	}
 	M_Main_Check (ordered, "every section and row of the mockup offered, in its order, top to bottom");
@@ -1215,8 +1216,8 @@ static void M_Main_TestOpen (void)
 	// mainmenu3: every row in the big letters (his item 1: New Game's N and Join a Game's J were missing, every row fell
 	// back); Quit Settings & Custom Content's last (item 2); each row's highlight covers its letters as drawn (item 5)
 	for (i = 0; i < MAIN_ITEMS; i++)
-		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
-			Con_Printf ("main_menu_sections: \"%s\" not in the big letters\n", m_main_labels[i]);
+		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (M_Main_Label (i)))
+			Con_Printf ("main_menu_sections: \"%s\" not in the big letters\n", M_Main_Label (i));
 	M_Main_Check (m_main_text, "every row drawn in the big letters (none in the pictures or the console's letters)");
 	M_Main_Check (m_main_section[MAIN_QUIT] == MAIN_SECT_SETTINGS && m_main_lay.y[MAIN_QUIT] > m_main_lay.y[MAIN_PLAYCUSTOM] &&
 		m_main_lay.y[MAIN_QUIT] - m_main_lay.y[MAIN_PLAYCUSTOM] <= step + gap / 2,
@@ -1233,7 +1234,7 @@ static void M_Main_TestOpen (void)
 			if (x0 > (float) (72 + m_main_shift - 18) || x1 < m_main_text_right[i] + 2.f)
 			{
 				short_++;
-				Con_Printf ("main_menu_sections: \"%s\" highlight %.0f..%.0f, its letters to %.0f\n", m_main_labels[i], x0, x1,
+				Con_Printf ("main_menu_sections: \"%s\" highlight %.0f..%.0f, its letters to %.0f\n", M_Main_Label (i), x0, x1,
 					m_main_text_right[i]);
 			}
 		}
@@ -1255,7 +1256,7 @@ static void M_Main_TestOpen (void)
 		m_main_cursor == MAIN_HDR_SINGLE && !M_Main_Shown (MAIN_SP_LOAD), "Enter on Singleplayer's header folds it (vr_menu_main_collapsed 4)");
 	M_Keydown (K_DOWNARROW, false);
 	M_Main_Check (m_main_cursor == MAIN_HDR_MULTI, va ("Down from it to Multiplayer's header, past its rows (on \"%s\")",
-		m_main_labels[m_main_cursor]));
+		M_Main_Label (m_main_cursor)));
 	M_Keydown (K_UPARROW, false);
 	M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, "Up back to it");
 	M_Keydown (K_ENTER, false);
@@ -1288,7 +1289,7 @@ static void M_Main_TestOpen (void)
 	// the mouse: onto First Steps' header (the laser's spot the same), a click folds it, another opens it
 	M_Main_Place (MAIN_CAMPAIGNS);
 	M_Main_Mousemove (160.f, M_Main_TestMiddle (MAIN_HDR_FIRST));
-	M_Main_Check (m_main_cursor == MAIN_HDR_FIRST, va ("the mouse over First Steps' header selects it (on \"%s\")", m_main_labels[m_main_cursor]));
+	M_Main_Check (m_main_cursor == MAIN_HDR_FIRST, va ("the mouse over First Steps' header selects it (on \"%s\")", M_Main_Label (m_main_cursor)));
 	M_Keydown (K_MOUSE1, false);
 	M_Main_Check (M_Main_Folded (MAIN_SECT_FIRST) && !M_Main_Shown (MAIN_VRHUB), "a click on it folds First Steps");
 	M_Main_Mousemove (160.f, M_Main_TestMiddle (MAIN_HDR_FIRST));
@@ -1318,7 +1319,7 @@ static void M_Main_TestOpen (void)
 	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
 	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design: vr_menu_flat_esc_game)
 	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\"; menu %d, key_dest %d)",
-		m_main_labels[m_main_cursor], (int) m_state, (int) key_dest));
+		M_Main_Label (m_main_cursor), (int) m_state, (int) key_dest));
 
 	// Single Player's Load from its row (menu_load, queued), Back next phase
 	M_Main_Place (MAIN_SP_LOAD);
@@ -1348,7 +1349,7 @@ static void M_Main_Test_f (void)
 		M_Main_Check (m_state == m_load, va ("Load's row opens Single Player's Load (menu %d, key_dest %d)", (int) m_state, (int) key_dest));
 		M_Keydown (K_BBUTTON, false); // (Back: see Setup's)
 		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
-			m_main_labels[m_main_cursor]));
+			M_Main_Label (m_main_cursor)));
 		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, animated as drawn)
 		m_main_test.foldStart = realtime;
 		m_main_test.foldFrames = 0;
@@ -1389,7 +1390,7 @@ static void M_Main_Test_f (void)
 		M_Main_Check (m_main_row_bottom[MAIN_HDR_SINGLE] > -1e8f && m_main_row_bottom[MAIN_HDR_MULTI] > -1e8f &&
 			m_main_row_bottom[MAIN_SP_LOAD] < -1e8f && m_main_row_bottom[MAIN_MP_JOIN] < -1e8f,
 			"folded: their headers drawn, their rows not");
-		M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, va ("folded: the cursor from Load to its header (on \"%s\")", m_main_labels[m_main_cursor]));
+		M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, va ("folded: the cursor from Load to its header (on \"%s\")", M_Main_Label (m_main_cursor)));
 		// mainmenu3: the folds kept: the menu closed and opened again shows them folded at once (no fold to watch)
 		key_dest = key_game;
 		m_state = m_none;
@@ -1417,7 +1418,7 @@ static void M_Main_Test_f (void)
 		M_Main_Check (M_Main_Folding (MAIN_SECT_SINGLE) && !M_Main_Folded (MAIN_SECT_SINGLE), "opening: Singleplayer opening, animated");
 		M_Keydown (K_DOWNARROW, false);
 		M_Main_Check (m_main_cursor == MAIN_CAMPAIGNS, va ("opening: Down from its header onto Select Campaign (on \"%s\")",
-			m_main_labels[m_main_cursor]));
+			M_Main_Label (m_main_cursor)));
 		Cbuf_AddText ("wait\nvr_menu_main_test opening\n");
 		return;
 	}

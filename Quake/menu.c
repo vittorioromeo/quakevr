@@ -1338,7 +1338,7 @@ void M_SinglePlayer_Key (int key)
 		case 0:
 			// QVR BEGIN: New Game asked over the menu (M_Confirm), started by M_SinglePlayer_NewGame
 			if (sv.active) // QVR: asked over the menu (M_Confirm)
-				M_Confirm ("Are you sure you want to\nstart a new game?", "New Game", "Cancel", 0.f, M_SinglePlayer_NewGame);
+				M_Confirm ("Are you sure you want to\nstart a new game?", 0.f, M_SinglePlayer_NewGame);
 			else
 				M_SinglePlayer_NewGame ();
 			// QVR END
@@ -2312,7 +2312,7 @@ void M_Skill_Mousemove (float cx, float cy)
 /* MULTIPLAYER MENU */
 
 int	m_multiplayer_cursor;
-#define	MULTIPLAYER_ITEMS	(M_Splitscreen_Shown () ? 4 : 3) // QVR: splitscreen phase 10: the Splitscreen row (flatscreen)
+#define	MULTIPLAYER_ITEMS	4 // QVR: splitscreen phase 10: the Splitscreen row (flatscreen)
 
 
 void M_Menu_MultiPlayer_f (void)
@@ -4972,7 +4972,7 @@ void M_Options_Key (int k)
 			Cbuf_AddText ("bugreport\n");
 			break;
 		case OPT_DEFAULTS: // QVR: asked over the menu (M_Confirm), Cancel by itself after 15 seconds as before
-			M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
+			M_Confirm ("This will reset all controls\nand stored cvars. Continue?", 15.f, M_Options_ResetDefaults);
 			break;
 		case OPT_VIDEO:
 			M_Menu_Video_f ();
@@ -5845,7 +5845,7 @@ void M_ChooseQuitMessage (void)
 	msgNumber = (cl_confirmquit.value >= 2.f) ? (int)(realtime*(5.0*1.61803399))&7 : 8;
 }
 
-// QVR BEGIN: Quit confirmed in the headset's dialog.
+// QVR BEGIN: Quit uses the same dialog on desktop and in VR.
 static void M_Quit_Confirmed (void)
 {
 	IN_DeactivateForConsole();
@@ -5872,10 +5872,10 @@ void M_Menu_Quit_f (void)
 	if (CL_SeatIndex () != 0 && VR_SeatMenusOn ()) // QVR: splitopts
 	{
 		m_leaveseat = CL_SeatIndex ();
-		M_Confirm (va ("Leave the game, player %d?\nThe others play on.", m_leaveseat + 1), "Leave", "Cancel", 0.f, M_LeaveSeat_Confirmed);
+		M_Confirm (va ("Leave the game, player %d?\nThe others play on.", m_leaveseat + 1), 0.f, M_LeaveSeat_Confirmed);
 		return;
 	}
-	if (VR_IsActive () && cl_confirmquit.value) // QVR: in the headset, its message with two buttons (M_Confirm)
+	if (cl_confirmquit.value) // QVR: shared confirmation for desktop and headset
 	{
 		const char*const *msg;
 		char text[160];
@@ -5892,7 +5892,7 @@ void M_Menu_Quit_f (void)
 				q_strlcat (text, "\n", sizeof (text));
 			q_strlcat (text, msg[i], sizeof (text));
 		}
-		M_Confirm (text, "Quit", "Cancel", 0.f, M_Quit_Confirmed);
+		M_Confirm (text, 0.f, M_Quit_Confirmed);
 		return;
 	}
 	// QVR END
@@ -7008,7 +7008,8 @@ void M_Draw (void)
 		return;
 	was = VR_MenuDrawSelect ();
 	M_DrawPanel ();
-	VR_MenuDrawFlatFrame (); // QVR: the flat screen's VR menu panel's frame and corner handles, on the window (out of its viewport)
+	if (!VR_MenuPreview ())
+		VR_MenuDrawFlatFrame (); // QVR: the flat screen's VR menu panel's frame and corner handles, on the window (out of its viewport)
 	if (VR_MenuDrawRestore (was))
 		M_RefreshBounds ();
 }
@@ -7054,7 +7055,7 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 	M_UpdateBounds ();
 	recolor = M_BeginMenuLook (); // QVR
 
-	if (!m_recursiveDraw)
+	if (!m_recursiveDraw && !VR_MenuPreview ()) // QVR: preview leaves the world undimmed
 	{
 		//johnfitz -- fade even if console fills screen
 		if (M_GetBaseState (m_state) == m_options)
@@ -7071,8 +7072,11 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 	// QVR BEGIN: the VR menu style's panel, column, banner and version label
 	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background
 	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)
-	VR_MenuDrawBannerColumn (); // QVR: the VR menu style's banner, under the corner's buttons
-	VR_MenuDrawVersion (); // QVR: the version label in the bottom right corner (under the page: what opens over it hides it)
+	if (!VR_MenuPreview ())
+	{
+		VR_MenuDrawBannerColumn ();
+		VR_MenuDrawVersion ();
+	}
 	// QVR END
 
 	switch (M_GetBaseState (m_state))
@@ -7181,7 +7185,8 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 
 	// QVR BEGIN: the VR menu's overlay and status; the menus' look off
 	VR_MenuDrawOverlay (); // QVR: the "Back to game" button
-	VR_MenuDrawStatus (); // QVR: the status box (vr_menu_status)
+	if (!VR_MenuPreview ())
+		VR_MenuDrawStatus (); // QVR: the status box (vr_menu_status)
 	M_EndMenuLook (recolor); // QVR
 	// QVR END
 

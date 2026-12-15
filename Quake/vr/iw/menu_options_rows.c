@@ -156,7 +156,7 @@ void M_Options_Enter (int id)
 	case OPT_CONSOLE:		m_state = m_none; Con_ToggleConsole_f (); break;
 	case OPT_BUGREPORT:		Cbuf_AddText ("bugreport\n"); break;
 	case OPT_DEFAULTS:
-		M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
+		M_Confirm ("This will reset all controls\nand stored cvars. Continue?", 15.f, M_Options_ResetDefaults);
 		break;
 	case OPT_VIDEO:			M_Menu_Video_f (); break;
 	case OPT_GAMEPAD:		M_Menu_Gamepad_f (); break;

@@ -519,7 +519,7 @@ void askHolsterSetup()
     }
     text += "\nSet up your holsters now?\nDrag and drop them on your body.";
     Con_Printf("VR Calibration: asking to set up the holsters\n");
-    M_Confirm(text.cStr(), "Set Up Holsters", "Not Now", 0.f, startHolsterSetup);
+    M_Confirm(text.cStr(), 0.f, startHolsterSetup);
 }
 
 void finish()

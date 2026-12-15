@@ -13,6 +13,8 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen or VR: Adjust sound and music beside the shortcuts, close and reopen Update Highlights, then cancel Quit. Only the pointed control should light up. {tags:vr,flatscreen,menus,audio} {test:hub_start}
+Flat-screen or VR: In Display and Graphics press the eye, adjust gamma while watching the world on the right, then press the eye again to restore the sidebars. {tags:vr,flatscreen,menus,graphics} {test:hub_start}
 VR: In the destruction yard, turn around and check that the six sticks and six bundles rest on the bench. Check the grip and fuse animation on both sizes and the wall torches at the shelter and brick store. {tags:vr,physics,weapons} {test:highlight_destruction}
 VR: Check the lighter opposite the flashlight and adjust it in Holster Setup. Try both hands, a wrist flick, a trigger tap near the lid, a grip transfer, swiping then covering the flame for a second, a soft and a strong breath, inversion, the river and releasing it. {tags:vr,physics} {test:highlight_destruction}
 VR: Check the bundles stand steady behind spawn. Check grip, fuse sag, frayed tips and the initial sizzle on both sizes. Check the wall torches at the chapel and store entrances. {tags:vr,physics,weapons} {test:highlight_destruction}
@@ -69,6 +71,7 @@ VR: Let a friend take a loaded gun from your holster. Disable Players Take from 
 VR: Let a friend slap your open super shotgun shut. Load a shotgun and an open heavy revolver on the floor and compare the loaded rounds on both screens. {tags:vr,multiplayer,weapons} {test:mp_coop_guns}
 
 [5. VR: Headset and desktop on one PC]
+VR: In Multiplayer choose VR and flatscreen, then Start Game. Check that the second player joins on the desktop without using the console. {tags:vr,flatscreen,multiplayer,splitscreen,menus} {test:hub_start}
 VR: Walk, turn, jump, crouch and wave while a friend plays at the desk. Check that controls and views stay independent and the headset stays smooth. {tags:vr,multiplayer,splitscreen,flatscreen,body} {test:mp_coop_flatseat}
 VR: Take damage in each seat separately. Only the injured player should flinch or feel a buzz. Check blood on the desk player's gear and independent pouch movement. {tags:vr,multiplayer,splitscreen,flatscreen,body,graphics} {test:mp_coop_flatseat}
 VR: Listen for doubled audio. In Options > HUD, Haptics and Sound, set Desk Player Volume to 0, then try Desk Player Audio Output on separate speakers. {tags:vr,multiplayer,splitscreen,flatscreen,audio,menus} {test:mp_coop_flatseat}

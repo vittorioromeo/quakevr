@@ -587,7 +587,7 @@ void filterPlaceParts(FilterLayout& f, float cr, bool buttons)
 {
     FilterLayout f;
     float        cx0, cx1, cy0, cy1;
-    if (!menuui::contentColumn(cx0, cx1, cy0, cy1))
+    if (VR_MenuPreview() || !menuui::contentColumn(cx0, cx1, cy0, cy1))
     {
         return f;
     }

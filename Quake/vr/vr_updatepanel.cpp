@@ -26,6 +26,7 @@
 #include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_menuui.hpp"
+#include "vr_api_render.h"
 #include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
 
@@ -234,7 +235,8 @@ State state; // seat-shared: the one main menu's (no panel with several seats' m
 // Whether the panel stands over the menu now (drawn this frame or the last).
 [[nodiscard]] bool shown()
 {
-    return !state.layout.leftOut && key_dest == key_menu && m_state == m_main && host_framecount - state.frame <= 2;
+    return !VR_MenuPreview() && !state.layout.leftOut && key_dest == key_menu && m_state == m_main &&
+           host_framecount - state.frame <= 2;
 }
 
 [[nodiscard]] Layout makeLayout()
@@ -505,8 +507,6 @@ void openNotes()
     if (!state.notesShown)
     {
         M_Confirm(va("The browser could not be opened.\nThe full patch notes are at:\n\n%s", notesAddressRows().cStr()),
-                  "Try Again",
-                  "Close",
                   0.f,
                   openNotes);
     }
@@ -535,8 +535,6 @@ void activate(int part)
     if (gameInProgress())
     {
         M_Confirm(va("%s:\ntry it out?\n\nThe game in progress ends: you go\nto a test map.", cards[part].title),
-                  "Try It",
-                  "Cancel",
                   0.f,
                   startPending);
         return;
@@ -784,6 +782,13 @@ bool spot(const char* name, float& x, float& y)
         Con_Printf("highlights: %s is not shown\n", name);
     }
     return true;
+}
+
+void reopen()
+{
+    state.closed = false;
+    state.frame  = -10;
+    unfocus();
 }
 
 void command_f()
