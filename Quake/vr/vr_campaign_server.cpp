@@ -1,3 +1,8 @@
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_files.hpp"
+#include "vr_save_context.hpp"
+#include "vr_active_package.hpp"
+#include "vr_runsetup.hpp"
 #include "vr_progs.hpp"
 #include "common.h"
 #include "console.h"
@@ -13,12 +18,6 @@ namespace qvr::campaign
 bool loadNeedsDisconnect()
 {
     return svs.maxclients != 1 || coop.value != 0.f || deathmatch.value != 0.f;
-}
-SaveOwner saveOwner()
-{
-    // Quake writes the host's character into the save summary, independent of the menu's seat.
-    const auto* host = progs::playerBySlot(0);
-    return host ? SaveOwner{static_cast<int>(host->v.health), static_cast<int>(host->v.armorvalue)} : SaveOwner{};
 }
 } // namespace qvr::campaign
 // Host_Map_f, the old server shut down (no game runs): the tutorial is always a single-player game of Quake's campaign,
@@ -64,5 +63,100 @@ extern "C" void VR_TutorialSinglePlayer(const char* map)
     if (qvr::vr_activestartpaknameidx.value != 0.f)
     {
         Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, 0);
+    }
+}
+
+extern "C" void VR_SaveContext(char* out, za::SizeT size, const char* title, double mapTime)
+{
+    const za::String& sha = qvr::mapinstall::active();
+    char              packageTitle[64];
+    qvr::saves::packageTitleNow(sha.cStr(), packageTitle, sizeof(packageTitle));
+    char mapTitle[64];
+    q_strlcpy(mapTitle, title, sizeof(mapTitle));
+    for (char* p = mapTitle; *p; ++p)
+    {
+        if (*p == '\n' || *p == '\r')
+        {
+            *p = ' ';
+        }
+    }
+    for (char* p = packageTitle; *p; ++p)
+    {
+        if (*p == '\n' || *p == '\r')
+        {
+            *p = ' ';
+        }
+    }
+    // (the player's health, armor and time into the level: the Load Autosave menu's second line)
+    // Quake records the host character regardless of which local seat opened the menu.
+    const auto* host = qvr::progs::playerBySlot(0);
+    q_snprintf(out,
+               size,
+               "// qvr_campaign %d\n// qvr_package%s%s\n// qvr_package_title%s%s\n// qvr_map_title %s\n// qvr_player %d %d %.1f\n",
+               VR_ActiveCampaign(),
+               sha.size() ? " " : "",
+               sha.cStr(),
+               packageTitle[0] ? " " : "",
+               packageTitle,
+               mapTitle,
+               host ? static_cast<int>(host->v.health) : 0,
+               host ? static_cast<int>(host->v.armorvalue) : 0,
+               mapTime);
+    q_strlcat(out, qvr::runsetup::saveLine(), size); // the run's choices (// qvr_run: vr_runsetup.cpp, read on its load)
+}
+
+extern "C" void VR_AutosaveRotate(const char* path)
+{
+    const int slots = za::max(1, za::min(9, static_cast<int>(qvr::vr_autosave_slots.value)));
+    char      base[MAX_OSPATH];
+    COM_StripExtension(path, base, sizeof(base));
+    const auto slotPath = [&base](int k) -> za::String
+    {
+        char out[MAX_OSPATH];
+        if (k == 1)
+        {
+            q_snprintf(out, sizeof(out), "%s.sav", base);
+        }
+        else
+        {
+            q_snprintf(out, sizeof(out), "%s@%d.sav", base, k);
+        }
+        return za::String{out};
+    };
+    // The oldest kept replaced, those past the slots too (vr_autosave_slots lowered); then each one a slot older (the
+    // <save>.addon with it; the file's time kept: the newest is still Continue's).
+    for (int k = 9; k >= za::max(2, slots); --k)
+    {
+        const za::String old = slotPath(k);
+        if (qvr::files::exists(old.cStr()))
+        {
+            qvr::files::remove(old.cStr());
+        }
+        if (qvr::files::exists((old + ".addon").cStr()))
+        {
+            qvr::files::remove((old + ".addon").cStr());
+        }
+    }
+    for (int k = slots - 1; k >= 1; --k)
+    {
+        const za::String from = slotPath(k);
+        if (!qvr::files::exists(from.cStr()))
+        {
+            continue;
+        }
+        const za::String to = slotPath(k + 1);
+        if (!qvr::files::rename(from.cStr(), to.cStr()))
+        {
+            Con_Printf("Autosave: %s could not be moved to %s\n", from.cStr(), to.cStr());
+            continue;
+        }
+        if (qvr::files::exists((to + ".addon").cStr()))
+        {
+            qvr::files::remove((to + ".addon").cStr());
+        }
+        if (qvr::files::exists((from + ".addon").cStr()))
+        {
+            (void)qvr::files::rename((from + ".addon").cStr(), (to + ".addon").cStr());
+        }
     }
 }

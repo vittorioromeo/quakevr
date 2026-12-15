@@ -2431,47 +2431,7 @@ static SDL_mutex		*save_mutex;
 static SDL_cond			*save_finished_condition;
 static SDL_cond			*save_pending_condition;
 
-/*
-===============
-Host_SavegameComment
-
-Writes a SAVEGAME_COMMENT_LENGTH character comment describing the current
-===============
-*/
-void Host_SavegameComment (char text[SAVEGAME_COMMENT_LENGTH + 1])
-{
-	int		i;
-	char	*levelname;
-	char	kills[20];
-	char	*p;
-
-	for (i = 0; i < SAVEGAME_COMMENT_LENGTH; i++)
-		text[i] = ' ';
-	text[SAVEGAME_COMMENT_LENGTH] = '\0';
-
-	levelname = cl.levelname[0] ? cl.levelname : cl.mapname;
-
-	i = (int) strlen(levelname);
-	if (i > 22) i = 22;
-	memcpy (text, levelname, (size_t)i);
-
-// Remove CR/LFs from level name to avoid broken saves, e.g. with autumn_sp map:
-// https://celephais.net/board/view_thread.php?id=60452&start=3666
-	while ((p = strchr(text, '\n')) != NULL)
-		*p = ' ';
-	while ((p = strchr(text, '\r')) != NULL)
-		*p = ' ';
-
-	sprintf (kills,"kills:%3i/%3i", cl.stats[STAT_MONSTERS], cl.stats[STAT_TOTALMONSTERS]);
-	memcpy (text+22, kills, strlen(kills));
-
-// convert space to _ to make stdio happy
-	for (i = 0; i < SAVEGAME_COMMENT_LENGTH; i++)
-	{
-		if (text[i] == ' ')
-			text[i] = '_';
-	}
-}
+// QVR: SaveData_Fill builds the comment from the authoritative world and counters.
 
 static void Host_InvalidateSave (const char *relname)
 {

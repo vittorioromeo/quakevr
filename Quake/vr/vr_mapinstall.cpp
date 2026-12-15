@@ -75,8 +75,6 @@ mem::Cache<Job> current{"map install job", mem::Never};
 
 za::String cacheDirName;
 
-// The package Play just asked for (its `map` command keeps it whatever the stock game has of the same name).
-za::String playPending;
 // Why the last Play could not start its package (the page shows it under the package; "" : it started).
 za::String       playProblemSha;
 za::String       playProblemText;
@@ -1712,10 +1710,6 @@ bool playFailed(const za::String& sha, const za::String& text)
 
 } // namespace
 
-za::String packageFolder(const za::String& sha)
-{
-    return addonDir(sha);
-}
 
 void packageMaps(const za::String& sha, za::Vector<za::String>& out)
 {
@@ -1870,7 +1864,7 @@ bool play(const za::String& sha, const char* map, int skill)
     }
     playProblemSha  = za::String{};
     playProblemText = za::String{};
-    playPending     = sha;
+    keepForNextMap(sha);
     if (skill >= 0 && skill <= 3)
     {
         Cvar_SetValue("skill", static_cast<float>(skill));
@@ -1878,44 +1872,6 @@ bool play(const za::String& sha, const char* map, int skill)
     // Cbuf_InsertText, not AddText: this runs next. AddText would put it after the commands already queued (a test
     // script's `screenshot; quit` would be run first, and the map never started).
     Cbuf_InsertText((za::String{"map "} + name + "\n").cStr());
-    return true;
-}
-
-// ---------------------------------------------------------------- the active package
-
-
-bool activate(const za::String& sha)
-{
-    if (sha == active())
-    {
-        return true;
-    }
-    if (!VR_QuakeVRMounted())
-    {
-        Con_Printf("maps: the map packages are played in Quake VR's own game (quakevr) only.\n");
-        return false;
-    }
-    if (sha.size() && !files::isDirectory(addonDir(sha).cStr()))
-    {
-        Con_Printf("maps: %s is missing; install the package again.\n", addonDir(sha).cStr());
-        return false;
-    }
-    setActive(sha);
-    // The game folders rebuilt with it (mountActive, from vr_gamedir.cpp's hook), and every cache of models, sounds,
-    // textures and file listings emptied: one package's files never outlive it into another's maps or the stock game.
-    VR_ReloadVRGameKeepCampaign();
-    VR_FileCacheForget();
-    if (sha.size())
-    {
-        const mapindex::Entry* e = mapindex::find(sha);
-        Con_Printf("maps: playing from %s's folder (%s)\n",
-                   e ? mapindex::index().field(e->title) : sha.cStr(),
-                   addonDir(sha).cStr());
-    }
-    else
-    {
-        Con_Printf("maps: no map package mounted (the stock game's folders)\n");
-    }
     return true;
 }
 
@@ -2140,52 +2096,11 @@ void registerCommands()
     Cmd_AddCommand("vr_sha256_test", sha256::selfTest_f);
 }
 
-bool playPendingFor(const char* map)
-{
-    // Play's `map`: the package it mounted is kept for it (the next `map` is decided by the stock game again).
-    const bool keep = playPending.size() && playPending == active() && packageHas(active(), map);
-    playPending     = za::String{};
-    return keep;
-}
-
 } // namespace qvr::mapinstall
 
 // ---------------------------------------------------------------- the engine's hooks
 
 using namespace qvr;
-
-// `map X` (the console, the menus, Play): the map's package mounted, or none when the stock game has the map (New
-// Game's `map start` is Quake's own, whatever package was played last). Play's own `map` keeps its package.
-extern "C" int VR_AddonForMapCommand(const char* map)
-{
-    if (!map || !*map || !VR_QuakeVRMounted())
-    {
-        return 1;
-    }
-    if (mapinstall::playPendingFor(map))
-    {
-        return 1;
-    }
-    return mapinstall::activate(mapinstall::packageFor(map)) ? 1 : 0;
-}
-
-// `load`: the package the save was made in (its `// qvr_package` line, else the <save>.addon beside an older save:
-// VR_SavePackage), mounted before the load; none when it was made in none. VR_SavePackageReady refused the load
-// already when that package is not installed. A save that doesn't say (before both): the package its map is in.
-extern "C" void VR_AddonForSave(const char* text, const char* savepath, const char* map)
-{
-    if (!VR_QuakeVRMounted())
-    {
-        return;
-    }
-    char sha[72];
-    if (VR_SavePackage(text, savepath, sha, sizeof(sha)))
-    {
-        mapinstall::activate(za::String{sha});
-        return;
-    }
-    mapinstall::activate(mapinstall::packageFor(map));
-}
 
 // A map spawned: the crash report's context (vr_crash.cpp), so that a crash in a map package's map names it.
 extern "C" void VR_NoteMapSpawn(const char* map)
@@ -2204,19 +2119,4 @@ extern "C" void VR_NoteMapSpawn(const char* map)
     }
     VR_SetCrashContext(line.cStr());
     VR_GLMapSpawned(map); // the GL start-up's end (vr_glsafe.cpp)
-}
-
-// `save`: the package mounted now, noted beside the save (removed when there is none).
-extern "C" void VR_AddonOnSave(const char* savepath)
-{
-    const za::String  note = za::String{savepath} + ".addon";
-    const za::String& sha  = mapinstall::active();
-    if (sha.size())
-    {
-        (void)files::writeText(note.cStr(), za::StringView{sha});
-    }
-    else if (files::exists(note.cStr()))
-    {
-        files::remove(note.cStr());
-    }
 }

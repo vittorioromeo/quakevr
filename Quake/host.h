@@ -108,7 +108,7 @@ extern "C"
     void Host_Resetdemos(void);
     void Host_ReloadGame(const char* paths, qboolean vrCampaign); // QVR: validated game directories
 
-    void     Host_SavegameComment(char text[SAVEGAME_COMMENT_LENGTH + 1]);
+    // QVR: save comments are internal to pr_edict.c.
     void     Host_WaitForSaveThread(void);
     void     Host_ShutdownSave(void);
     qboolean Host_IsSaving(void);

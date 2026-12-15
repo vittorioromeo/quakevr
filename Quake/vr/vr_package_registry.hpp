@@ -6,6 +6,7 @@ namespace qvr::mapinstall
 {
 struct InstalledFile;
 // Main-thread installer interface. Readers use installedList() and packageFor().
+void                             keepForNextMap(const za::String& sha);
 void                             ensureRegistry();
 void                             refreshTitles();
 const za::Vector<InstalledFile>& installedFiles();

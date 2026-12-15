@@ -2896,15 +2896,25 @@ void SaveData_Fill (savedata_t *save)
 {
 	int i, ofs, size;
 
-	Host_SavegameComment (save->comment);
-
+	// QVR BEGIN: dedicated hosts have no client stats. Snapshot the current VM before asynchronous save I/O.
+	const char *title = PR_GetString (qcvm->edicts->v.message);
+	char kills[SAVEGAME_COMMENT_LENGTH - 22 + 1];
 	q_strlcpy (save->mapname, sv.name, sizeof (save->mapname));
+	if (!title || !*title)
+		title = save->mapname;
+	q_snprintf (kills, sizeof (kills), "kills:%3i/%3i", (int)pr_global_struct->killed_monsters,
+		(int)pr_global_struct->total_monsters);
+	q_snprintf (save->comment, sizeof (save->comment), "%-22.22s%-17s", title, kills);
+	for (i = 0; i < SAVEGAME_COMMENT_LENGTH; ++i)
+		if (save->comment[i] == ' ' || save->comment[i] == '\r' || save->comment[i] == '\n')
+			save->comment[i] = '_';
+	// QVR END
 	for (i = 0; i < NUM_SPAWN_PARMS; i++)
 		save->spawn_parms[i] = svs.clients->spawn_parms[i];
 	save->skill = current_skill;
 	save->time = qcvm->time;
 	// QVR BEGIN: the campaign, the map package, the titles
-	VR_SaveContext (save->vrcontext, sizeof (save->vrcontext)); // QVR: the campaign, the map package, the titles
+	VR_SaveContext (save->vrcontext, sizeof (save->vrcontext), title, save->time); // QVR: the campaign, the map package, the titles
 	VR_SaveVisualLines (&save->vrdecals, &save->vrwet, &save->vrfx); // QVR: null on dedicated hosts
 	save->vrbrushes = VR_SaveBrushLines (); // QVR: the runtime brushes (vr/vr_brushes.cpp)
 	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)

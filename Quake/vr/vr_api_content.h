@@ -277,8 +277,10 @@ extern "C"
     // vr_continue_rows_test's fixture: `save` copied to `copy` as a map package `sha`'s autosave (that package taken as
     // installed); save NULL: `copy` removed and the package forgotten. 1: done.
     int  VR_LaunchContinueTestFixture(const char* save, const char* copy, const char* sha);
-    void VR_SaveContext(char*  out,
-                        size_t size); // SaveData_Fill: the save's context lines (// qvr_campaign, qvr_package, ...)
+    void VR_SaveContext(char*       out,
+                        size_t      size,
+                        const char* title,
+                        double mapTime); // SaveData_Fill: the save's context lines (// qvr_campaign, qvr_package, ...)
     int  VR_SavePackage(const char* text,
                         const char* savepath,
                         char*       sha,

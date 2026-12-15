@@ -1,3 +1,5 @@
+#include "vr_runsetup.hpp"
+#include "vr_save_context.hpp"
 // vr_continue.cpp -- the saves: Continue, the autosaves' names, what each save was played as (1.0.1: a player's "the
 // game doesn't seem to save its progress; after a restart there is no 'continue'"; then the author's one-folder
 // design).
@@ -36,7 +38,6 @@
 // Start is a new run. (The old skill menu's Resume row is gone: menu.c.)
 
 #include "vr_campaign_hosted.hpp"
-#include "vr_svstatus.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -47,8 +48,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"
-#include "screen.h"
-#include "client.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcspn.hpp"
@@ -56,7 +55,6 @@
 #include "vr_files.hpp"
 #include "vr_mapindex.hpp"
 #include "vr_mapinstall.hpp"
-#include "vr_runsetup.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -75,17 +73,12 @@
 namespace
 {
 
-// What a save was played as (its context lines, else what an older save has), and its titles.
-struct SaveContext
-{
-    char map[MAX_QPATH]{};
-    int  campaign{-1};        // -1: the save doesn't say
-    bool packageKnown{false}; // the save says which map package (none included)
-    char package[72]{};       // its sha256 ("": none)
-    char packageTitle[64]{};  // its title; none known: "map package <id>" (packageName: the id alone)
-    char packageId[9]{};      // its sha256's first 8 characters, for a sentence that says "the map package" already
-    char mapTitle[64]{};      // the level's title ("The Gateway"); the map's name when it has none
-};
+using qvr::saves::contextLine;
+using qvr::saves::packageName;
+using qvr::saves::packageTitleNow;
+using qvr::saves::readContext;
+using qvr::saves::SaveContext;
+using qvr::saves::saveLine;
 
 // What Continue offers (the main thread: the menus, the hub's spawn, vr_continue).
 struct ContinueSave
@@ -236,152 +229,6 @@ bool readSaveHead(const char* path, za::Vector<char>& text)
             return true;
         }
     }
-}
-
-// Line `n` (0: the version) of a save, into `out`.
-void saveLine(const char* text, int n, char* out, za::SizeT size)
-{
-    const char* p = text;
-    for (int i = 0; i < n && p; ++i)
-    {
-        p = ZA_STRCHR(p, '\n');
-        if (p)
-        {
-            ++p;
-        }
-    }
-    out[0] = 0;
-    if (!p)
-    {
-        return;
-    }
-    const za::SizeT len = ZA_STRCSPN(p, "\r\n");
-    q_strlcpy(out, p, za::min(size, len + 1));
-}
-
-// A context line's value ("// <key> <value>": "" when nothing follows the key); false when the save has no such line.
-bool contextLine(const char* text, const char* key, char* out, za::SizeT size)
-{
-    char needle[64];
-    q_snprintf(needle, sizeof(needle), "\n// %s", key);
-    const za::SizeT n = ZA_STRLEN(needle);
-    for (const char* p = ZA_STRSTR(text, needle); p; p = ZA_STRSTR(p + 1, needle))
-    {
-        const char* v = p + n;
-        if (*v != ' ' && *v != '\r' && *v != '\n' && *v != 0)
-        {
-            continue;
-        } // (another key that starts the same)
-        if (*v == ' ')
-        {
-            ++v;
-        }
-        const za::SizeT len = ZA_STRCSPN(v, "\r\n");
-        q_strlcpy(out, v, za::min(size, len + 1));
-        for (za::SizeT e = ZA_STRLEN(out); e > 0 && out[e - 1] == ' '; --e)
-        {
-            out[e - 1] = 0;
-        }
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
-// A map package's title as the map index has it now ("" when the index doesn't know it).
-void packageTitleNow(const char* sha, char* out, za::SizeT size)
-{
-    out[0] = 0;
-    if (!sha[0])
-    {
-        return;
-    }
-    const qvr::mapindex::Entry* e = qvr::mapindex::find(za::String{sha});
-    if (e)
-    {
-        q_strlcpy(out, qvr::mapindex::index().field(e->title), size);
-    }
-}
-
-// What a save says it was played as, from its text (and its path: the <save>.addon of a save older than the package
-// line). A save older than the campaign line needs its globals in `text` for its campaign.
-void readContext(const char* text, const char* path, SaveContext& ctx)
-{
-    ctx = SaveContext{};
-    saveLine(text, 19, ctx.map, sizeof(ctx.map)); // (after the version, the comment, 16 spawn parms and the skill)
-    char line[128];
-    if (contextLine(text, "qvr_campaign", line, sizeof(line)))
-    {
-        ctx.campaign = Q_atoi(line);
-    }
-    else if (const char* g = ZA_STRSTR(text, "\"vr_save_campaign\""))
-    {
-        g += ZA_STRLEN("\"vr_save_campaign\"");
-        while (*g == ' ' || *g == '\t' || *g == '"')
-        {
-            ++g;
-        }
-        if (*g >= '0' && *g <= '9')
-        {
-            ctx.campaign = Q_atoi(g);
-        }
-    }
-    if (contextLine(text, "qvr_package", ctx.package, sizeof(ctx.package)))
-    {
-        ctx.packageKnown = true;
-    }
-    else if (path)
-    {
-        za::String sha;
-        if (qvr::files::readText((za::String{path} + ".addon").cStr(), sha))
-        {
-            while (sha.size() && (sha.back() == '\n' || sha.back() == '\r' || sha.back() == ' '))
-            {
-                sha.popBack();
-            }
-            q_strlcpy(ctx.package, sha.cStr(), sizeof(ctx.package));
-            ctx.packageKnown = true;
-        }
-    }
-    if (ctx.package[0])
-    {
-        packageTitleNow(ctx.package, ctx.packageTitle, sizeof(ctx.packageTitle));
-        if (!ctx.packageTitle[0])
-        {
-            contextLine(text, "qvr_package_title", ctx.packageTitle, sizeof(ctx.packageTitle));
-        }
-        q_snprintf(ctx.packageId, sizeof(ctx.packageId), "%.8s", ctx.package);
-        if (!ctx.packageTitle[0])
-        {
-            q_snprintf(ctx.packageTitle, sizeof(ctx.packageTitle), "map package %s", ctx.packageId);
-        }
-    }
-    if (!contextLine(text, "qvr_map_title", ctx.mapTitle, sizeof(ctx.mapTitle)) || !ctx.mapTitle[0])
-    {
-        // The comment's first 22 characters ('_' for ' ': Host_SavegameComment), the level's title cut short.
-        saveLine(text, 1, line, sizeof(line));
-        line[za::min<za::SizeT>(22, sizeof(line) - 1)] = 0;
-        for (char* p = line; *p; ++p)
-        {
-            if (*p == '_')
-            {
-                *p = ' ';
-            }
-        }
-        for (za::SizeT n = ZA_STRLEN(line); n > 0 && line[n - 1] == ' '; --n)
-        {
-            line[n - 1] = 0;
-        }
-        q_strlcpy(ctx.mapTitle, line[0] ? line : ctx.map, sizeof(ctx.mapTitle));
-    }
-}
-
-// What a save was played as, for the player: its map package's title, else its campaign's.
-// Its map package named after "the map package" in a sentence: its title, else its id (not "the map package map
-// package <id>").
-const char* packageName(const SaveContext& ctx)
-{
-    return ZA_STRNCMP(ctx.packageTitle, "map package ", 12) ? ctx.packageTitle : ctx.packageId;
 }
 
 const char* contextTitle(const SaveContext& ctx)
@@ -1138,62 +985,6 @@ extern "C" int VR_LaunchContinueLoad(int campaign, const char* sha)
     return 1;
 }
 
-extern "C" void VR_AutosaveRotate(const char* path)
-{
-    const int slots = za::max(1, za::min(9, static_cast<int>(qvr::vr_autosave_slots.value)));
-    char      base[MAX_OSPATH];
-    COM_StripExtension(path, base, sizeof(base));
-    const auto slotPath = [&base](int k) -> za::String
-    {
-        char out[MAX_OSPATH];
-        if (k == 1)
-        {
-            q_snprintf(out, sizeof(out), "%s.sav", base);
-        }
-        else
-        {
-            q_snprintf(out, sizeof(out), "%s@%d.sav", base, k);
-        }
-        return za::String{out};
-    };
-    // The oldest kept replaced, those past the slots too (vr_autosave_slots lowered); then each one a slot older (the
-    // <save>.addon with it; the file's time kept: the newest is still Continue's).
-    for (int k = 9; k >= za::max(2, slots); --k)
-    {
-        const za::String old = slotPath(k);
-        if (qvr::files::exists(old.cStr()))
-        {
-            qvr::files::remove(old.cStr());
-        }
-        if (qvr::files::exists((old + ".addon").cStr()))
-        {
-            qvr::files::remove((old + ".addon").cStr());
-        }
-    }
-    for (int k = slots - 1; k >= 1; --k)
-    {
-        const za::String from = slotPath(k);
-        if (!qvr::files::exists(from.cStr()))
-        {
-            continue;
-        }
-        const za::String to = slotPath(k + 1);
-        if (!qvr::files::rename(from.cStr(), to.cStr()))
-        {
-            Con_Printf("Autosave: %s could not be moved to %s\n", from.cStr(), to.cStr());
-            continue;
-        }
-        if (qvr::files::exists((to + ".addon").cStr()))
-        {
-            qvr::files::remove((to + ".addon").cStr());
-        }
-        if (qvr::files::exists((from + ".addon").cStr()))
-        {
-            (void)qvr::files::rename((from + ".addon").cStr(), (to + ".addon").cStr());
-        }
-    }
-}
-
 extern "C" int VR_AutosaveAny(void)
 {
     char dir[MAX_OSPATH];
@@ -1270,74 +1061,6 @@ extern "C" void VR_AutosaveLoad(int i)
     }
     Con_Printf("Load Autosave: %s\n", autosaves[i].relname);
     Cbuf_InsertText(va("load \"%s\"\n", autosaves[i].relname)); // (next, before any command queued)
-}
-
-extern "C" void VR_SaveContext(char* out, za::SizeT size)
-{
-    const za::String& sha = qvr::mapinstall::active();
-    char              packageTitle[64];
-    packageTitleNow(sha.cStr(), packageTitle, sizeof(packageTitle));
-    char mapTitle[64];
-    q_strlcpy(mapTitle, cl.levelname[0] ? cl.levelname : qvr::svstatus::local().mapName, sizeof(mapTitle));
-    for (char* p = mapTitle; *p; ++p)
-    {
-        if (*p == '\n' || *p == '\r')
-        {
-            *p = ' ';
-        }
-    }
-    for (char* p = packageTitle; *p; ++p)
-    {
-        if (*p == '\n' || *p == '\r')
-        {
-            *p = ' ';
-        }
-    }
-    // (the player's health, armor and time into the level: the Load Autosave menu's second line)
-    const auto player = qvr::campaign::saveOwner();
-    q_snprintf(out,
-               size,
-               "// qvr_campaign %d\n// qvr_package%s%s\n// qvr_package_title%s%s\n// qvr_map_title %s\n// qvr_player %d %d %.1f\n",
-               VR_ActiveCampaign(),
-               sha.size() ? " " : "",
-               sha.cStr(),
-               packageTitle[0] ? " " : "",
-               packageTitle,
-               mapTitle,
-               player.health,
-               player.armor,
-               qvr::svstatus::local().mapTime);
-    q_strlcat(out, qvr::runsetup::saveLine(), size); // the run's choices (// qvr_run: vr_runsetup.cpp, read on its load)
-}
-
-extern "C" int VR_SavePackage(const char* text, const char* savepath, char* sha, za::SizeT size)
-{
-    SaveContext ctx;
-    readContext(text, savepath, ctx);
-    q_strlcpy(sha, ctx.package, size);
-    return ctx.packageKnown ? 1 : 0;
-}
-
-extern "C" int VR_SavePackageReady(const char* text, const char* savepath)
-{
-    SaveContext ctx;
-    readContext(text, savepath, ctx);
-    if (!ctx.package[0])
-    {
-        return 1;
-    }
-    if (qvr::mapinstall::installed(za::String{ctx.package}) &&
-        qvr::files::isDirectory(qvr::mapinstall::packageFolder(za::String{ctx.package}).cStr()))
-    {
-        return 1;
-    }
-    Con_Printf(
-        "Saves: this save was made in the map package %s (%.16s), which is not installed: not loaded. Install it "
-        "again from the main menu's Download Maps to load it.\n",
-        packageName(ctx),
-        ctx.package);
-    SCR_CenterPrint(va("This save needs the map package\n%s\nwhich is not installed: not loaded", packageName(ctx)));
-    return 0;
 }
 
 extern "C" int VR_SaveMenuLabel(const char* path, char* out, za::SizeT size)

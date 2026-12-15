@@ -1,3 +1,5 @@
+#include "vr_api_content.h"
+#include "vr_mapindex.hpp"
 // Installed package metadata and filesystem selection. No network or UI dependencies.
 #include "vr_mapinstall.hpp"
 #include "vr_package_registry.hpp"
@@ -16,6 +18,11 @@
 
 namespace qvr::mapinstall
 {
+za::String packageFolder(const za::String& sha)
+{
+    return addonDir(sha);
+}
+
 namespace
 {
 constexpr char registryMagic[]       = "#quakevr-maps-installed-2"; // paths in the package's own folder
@@ -46,7 +53,9 @@ struct Packages
     // the function (docs/vr-port/CODE_STYLE.md, 'Scratch buffers and caches').
     za::String addonsRootName;
 
-    bool baseOnly = false; // VR_SkipSearchPath: the packages' folders skipped (the stock game asked alone)
+    // The package Play just asked for (its `map` command keeps it whatever the stock game has of the same name).
+    za::String playPending;
+    bool       baseOnly = false; // VR_SkipSearchPath: the packages' folders skipped (the stock game asked alone)
 };
 mem::Process<Packages> packages;
 } // namespace
@@ -595,4 +604,103 @@ int removePackage(const za::String& sha)
     return removed;
 }
 
+// ---------------------------------------------------------------- the active package
+
+
+bool activate(const za::String& sha)
+{
+    if (sha == active())
+    {
+        return true;
+    }
+    if (!VR_QuakeVRMounted())
+    {
+        Con_Printf("maps: the map packages are played in Quake VR's own game (quakevr) only.\n");
+        return false;
+    }
+    if (sha.size() && !files::isDirectory(addonDir(sha).cStr()))
+    {
+        Con_Printf("maps: %s is missing; install the package again.\n", addonDir(sha).cStr());
+        return false;
+    }
+    setActive(sha);
+    // The game folders rebuilt with it (mountActive, from vr_gamedir.cpp's hook), and every cache of models, sounds,
+    // textures and file listings emptied: one package's files never outlive it into another's maps or the stock game.
+    VR_ReloadVRGameKeepCampaign();
+    VR_FileCacheForget();
+    if (sha.size())
+    {
+        const mapindex::Entry* e = mapindex::find(sha);
+        Con_Printf("maps: playing from %s's folder (%s)\n",
+                   e ? mapindex::index().field(e->title) : sha.cStr(),
+                   addonDir(sha).cStr());
+    }
+    else
+    {
+        Con_Printf("maps: no map package mounted (the stock game's folders)\n");
+    }
+    return true;
+}
+
+void keepForNextMap(const za::String& sha)
+{
+    packages.playPending = sha;
+}
+
+static bool playPendingFor(const char* map)
+{
+    // Play's `map`: the package it mounted is kept for it (the next `map` is decided by the stock game again).
+    const bool keep      = packages.playPending.size() && packages.playPending == active() && packageHas(active(), map);
+    packages.playPending = za::String{};
+    return keep;
+}
+
 } // namespace qvr::mapinstall
+
+// `map X` (the console, the menus, Play): the map's package mounted, or none when the stock game has the map (New
+// Game's `map start` is Quake's own, whatever package was played last). Play's own `map` keeps its package.
+extern "C" int VR_AddonForMapCommand(const char* map)
+{
+    if (!map || !*map || !VR_QuakeVRMounted())
+    {
+        return 1;
+    }
+    if (qvr::mapinstall::playPendingFor(map))
+    {
+        return 1;
+    }
+    return qvr::mapinstall::activate(qvr::mapinstall::packageFor(map)) ? 1 : 0;
+}
+
+// `load`: the package the save was made in (its `// qvr_package` line, else the <save>.addon beside an older save:
+// VR_SavePackage), mounted before the load; none when it was made in none. VR_SavePackageReady refused the load
+// already when that package is not installed. A save that doesn't say (before both): the package its map is in.
+extern "C" void VR_AddonForSave(const char* text, const char* savepath, const char* map)
+{
+    if (!VR_QuakeVRMounted())
+    {
+        return;
+    }
+    char sha[72];
+    if (VR_SavePackage(text, savepath, sha, sizeof(sha)))
+    {
+        qvr::mapinstall::activate(za::String{sha});
+        return;
+    }
+    qvr::mapinstall::activate(qvr::mapinstall::packageFor(map));
+}
+
+// `save`: the package mounted now, noted beside the save (removed when there is none).
+extern "C" void VR_AddonOnSave(const char* savepath)
+{
+    const za::String  note = za::String{savepath} + ".addon";
+    const za::String& sha  = qvr::mapinstall::active();
+    if (sha.size())
+    {
+        (void)qvr::files::writeText(note.cStr(), za::StringView{sha});
+    }
+    else if (qvr::files::exists(note.cStr()))
+    {
+        qvr::files::remove(note.cStr());
+    }
+}
