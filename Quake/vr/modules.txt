@@ -518,3 +518,8 @@ client local vr/vr_drill_view
 server authoritative vr/vr_drill_server
 server authoritative vr/vr_drill_test
 client local vr/vr_drill_test_view
+server authoritative vr/vr_legsweep
+client local vr/vr_legsweep_profile
+client local vr/vr_flatlegsweep
+server authoritative vr/vr_flatlegsweep_server
+shared stateless vr/vr_flatlegsweep_arc

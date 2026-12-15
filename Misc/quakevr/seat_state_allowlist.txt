@@ -27,3 +27,6 @@ Quake/vr/vr_attach_server.cpp|broadcast Attachment change tracking belongs to on
 Quake/vr/vr_navfollow.cpp|routes Bot plans and outbound paths belong to this server world.
 Quake/vr/vr_navfollow.cpp|readers Navigation requests clear on slot reuse and server map changes.
 Quake/vr/vr_drill_server.cpp|bores Contact and progress clear with the player slot and map.
+Quake/vr/vr_legsweep.cpp|histories Each connection owns both hand histories until disconnect or map change.
+Quake/vr/vr_legsweep.cpp|sweeps A monster cooldown and fall trace belong to the same world for all attackers.
+Quake/vr/vr_flatlegsweep_server.cpp|sweepers Each connection owns its sweep contacts and reports until disconnect or map change.

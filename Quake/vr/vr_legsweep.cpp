@@ -25,6 +25,11 @@
 // mass over vr_legsweep_heavy). Then foegrab::sweepDown knocks it down with its feet swept along and its body toppling
 // over the other way (forward or backward of its own facing, or to a side: whichever way the sweep goes past it).
 
+#include "vr_connection.hpp"
+#include "vr_shared_world.hpp"
+#include "vr_heldpose.hpp"
+#include "vr_server.hpp"
+#include "vr_legsweep_profile.hpp"
 #include "vr_legsweep.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -44,14 +49,12 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_profile.h"
 #include "vr_mgroups.hpp"
 #include "vr_melee_shared.h"
 
-#include "vr_anchor.hpp"
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
@@ -65,11 +68,8 @@
 #include "vr_motion.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
-#include "vr_render.hpp"
 #include "vr_srvrandom.hpp"
-#include "vr_twohand.hpp"
 #include "vr_units.hpp"
-#include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_geom.hpp"
 
@@ -104,23 +104,7 @@ constexpr double strokeTime  = 0.08; // s: a sweep's speed is held over this (it
 constexpr int    strokeSamples = 24; // frames kept for it (more than strokeTime's at the fastest frames that matter)
 constexpr double lostFollow = 0.1;   // s: a prop broken in the hand mid-swing carries the swing on this long (lostProp)
 
-// A thing's measure (its model's: see the top). A prop's line from `a` to `b` (in its own axes) runs end to end through
-// the middle of its box; a weapon's from `along0` to `along1` along the line from its grip to its tip.
-struct Measure
-{
-    char      name[64]{};
-    bool      weapon{false};
-    bool      ok{false};
-    float     length{0.f};
-    float     cross{0.f};
-    float     edge{-1.f};               // the share of the way from a to b from which it is sharp (-1: nowhere)
-    float     thickest{0.f};            // (a weapon's: `cross` is its typical, the median of its slices')
-    float     reach{0.f}, behind{0.f};  // (a weapon's: its grip to its tip, and its near end behind its grip)
-    float     along0{0.f}, along1{0.f}; // (a weapon's: its ends along its grip-to-tip line, from the grip)
-    float     profile[8]{};
-    glm::vec3 a{0.f}, b{0.f};
-};
-
+using legsweep::Measure;
 struct MeasureCache
 {
     za::Vector<Measure> measures;
@@ -131,16 +115,6 @@ struct MeasureCache
 };
 mem::Cache<MeasureCache> measureCache{"leg sweep", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
-struct MeasureScratch
-{
-    za::Vector<glm::vec3> rest;
-    za::Vector<glm::vec3> now;
-    auto                  members()
-    {
-        return mem::list(rest, now);
-    }
-};
-mem::Scratch<MeasureScratch> measureScratch{"leg sweep"};
 
 // A hand's thing's points in the player's own frame: from his origin, the play space's turn (snap or smooth) taken out.
 // Walking or turning with it held still moves it through the world, not in this frame.
@@ -186,16 +160,25 @@ struct Trace
     glm::vec3 feet0{0.f}, pelvis0{0.f};
 };
 
-struct LegsweepState
+struct SweepWorld
 {
-    Track  hands[2];
     Swept  swept[maxSwept];
-    int    sweptNext{0};
+    int    sweptNext{};
     Trace  trace;
-    double lastTime{-1.0};
     double lastNote[2]{};
 };
-LegsweepState state;
+struct PlayerTracks
+{
+    Track hands[2];
+};
+seat::PerConnection<PlayerTracks, seat::Replication::Authoritative> histories{"leg sweep motion"};
+seat::SharedWorld<SweepWorld, seat::Replication::Authoritative>     sweeps{"leg sweep victims"};
+void                                                                resetTracks()
+{
+    for (int i = 0; i < MAX_SCOREBOARD; ++i)
+        histories.get(i) = {};
+}
+mem::Reset resetOnMap{"leg sweep hands", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetTracks};
 
 [[nodiscard]] bool debugOn()
 {
@@ -204,38 +187,6 @@ LegsweepState state;
 
 using geom::vec;
 
-// The sharp part of a weapon (the QC melee layout's edge: vr_melee.qc VR_Melee_PartAt; the hot blades' too,
-// vr_hotblade.cpp bladeShare): from this share of the grip-to-tip way; -1 for none (a gun, the crowbar's bar, Mjolnir).
-// A pole weapon (the spear, Dwell's Crystal Lance; spearblunt, docs/vr-port/POLEWEAPONS.md "The shaft"): its head from
-// where the QC has it (vr_poleweapon.qc VR_PoleHeadFrom: its slot's Blade Start, else vr_dw_lance_head): its shaft
-// sweeps as a staff's, its head cuts.
-[[nodiscard]] float edgeShare(const qmodel_t* model, int slot)
-{
-    using modelmeta::Id;
-    if (twohand::poleWeapon(slot))
-    {
-        const float from = weapons::value(slot, weapons::Key::BladeFrom);
-        return from > 0.f ? from : vr_dw_lance_head.value;
-    }
-    if (modelmeta::is(model, Id::VAxe) || modelmeta::is(model, Id::Mg3SuperAxe) ||
-        modelmeta::is(model, Id::AdVrAxe)) // (AD support)
-    {
-        return 0.6f; // the head
-    }
-    if (modelmeta::is(model, Id::VKsword) || modelmeta::is(model, Id::VHksword))
-    {
-        return 0.2f; // the blade past the guard
-    }
-    if (modelmeta::is(model, Id::VDagger))
-    {
-        return 0.43f; // the dagger's blade past its guard
-    }
-    if (modelmeta::is(model, Id::VChainsaw))
-    {
-        return 0.45f; // the bar past the engine block
-    }
-    return -1.f;
-}
 
 [[nodiscard]] Measure* cached(const qmodel_t* model)
 {
@@ -264,89 +215,8 @@ using geom::vec;
     {
         return *m;
     }
-    Measure&  out  = store(model, true);
-    const int slot = weapons::slotForModel(model);
-    if (model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
-    {
-        return out;
-    }
-    view::ViewEntity ve;
-    ve.ent.model = model;
-    ve.ent.scale = ENTSCALE_DEFAULT;
-    float raw[16];
-    render::anchorMatrix(ve, glm::vec3{0.f}, raw);
-    const glm::mat4 toWorld = glm::make_mat4(raw);
-    const glm::vec3 tip     = view::anchorPosition(ve,
-                                                   weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-                                                   weapons::vec(slot,
-                                                                weapons::Key::MuzzleOffsetX,
-                                                                weapons::Key::MuzzleOffsetY,
-                                                                weapons::Key::MuzzleOffsetZ));
-    const float     reach   = glm::length(tip);
-    if (reach < 1.f || !anchor::posedVertices(ve.ent, 1.f, measureScratch.rest, measureScratch.now) ||
-        measureScratch.rest.empty())
-    {
-        return out;
-    }
-    const glm::vec3 axis  = tip / reach;
-    const glm::vec3 side0 = za::fabs(axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 u     = glm::normalize(side0 - axis * glm::dot(side0, axis));
-    const glm::vec3 w     = glm::cross(axis, u);
-    glm::vec3       lo{1e9f}, hi{-1e9f};
-    for (const glm::vec3& v : measureScratch.rest)
-    {
-        const glm::vec3 p{toWorld * glm::vec4{v, 1.f}};
-        const glm::vec3 q{glm::dot(p, axis), glm::dot(p, u), glm::dot(p, w)};
-        lo = glm::min(lo, q);
-        hi = glm::max(hi, q);
-    }
-    out.length = hi.x - lo.x;
-    out.cross  = za::max(hi.y - lo.y, hi.z - lo.z);
-    out.reach  = reach;
-    out.behind = -lo.x;
-    out.along0 = lo.x;
-    out.along1 = hi.x;
-    {
-        constexpr int bins = 8;
-        glm::vec2     blo[bins], bhi[bins];
-        for (int k = 0; k < bins; k++)
-        {
-            blo[k] = glm::vec2{1e9f};
-            bhi[k] = glm::vec2{-1e9f};
-        }
-        for (const glm::vec3& v : measureScratch.rest)
-        {
-            const glm::vec3 p{toWorld * glm::vec4{v, 1.f}};
-            const int k = za::clamp(static_cast<int>((glm::dot(p, axis) - lo.x) / out.length * bins), 0, bins - 1);
-            const glm::vec2 q{glm::dot(p, u), glm::dot(p, w)};
-            blo[k] = glm::min(blo[k], q);
-            bhi[k] = glm::max(bhi[k], q);
-        }
-        // Its typical cross-section: the median of its slices' (those with vertices in them; sorted).
-        float sorted[bins];
-        int   n = 0;
-        for (int k = 0; k < bins; k++)
-        {
-            out.profile[k] = bhi[k].x >= blo[k].x ? za::max(bhi[k].x - blo[k].x, bhi[k].y - blo[k].y) : 0.f;
-            if (out.profile[k] > 0.f)
-            {
-                int j = n++;
-                for (; j > 0 && sorted[j - 1] > out.profile[k]; j--)
-                {
-                    sorted[j] = sorted[j - 1];
-                }
-                sorted[j] = out.profile[k];
-            }
-        }
-        out.thickest = out.cross;
-        if (n > 0)
-        {
-            out.cross = n % 2 ? sorted[n / 2] : 0.5f * (sorted[n / 2 - 1] + sorted[n / 2]);
-        }
-    }
-    const float edge = edgeShare(model, slot);
-    out.edge = edge < 0.f || out.length < 1e-3f ? -1.f : za::clamp((edge * reach - lo.x) / out.length, 0.f, 1.f);
-    out.ok   = out.length > 1e-3f && out.cross > 1e-3f;
+    Measure& out = store(model, true);
+    legsweep::modelProfile(model, out);
     return out;
 }
 
@@ -396,7 +266,7 @@ using geom::vec;
            slenderness(m) >= vr_legsweep_min_slender.value;
 }
 
-// What `hand` (HAND_OFF, HAND_MAIN) of the local player holds, placed where it is drawn now: its points (end to end)
+// What `hand` (HAND_OFF, HAND_MAIN) of this player holds, placed where it is drawn now: its points (end to end)
 // and its measure. False: nothing measured (an empty hand, the fist).
 struct Held
 {
@@ -461,9 +331,9 @@ struct Held
     const glm::vec3 handPos = progs::fieldVec(player, progs::handFields(hand == HAND_MAIN).pos);
     glm::vec3       grip    = handPos;
     glm::vec3       tip     = progs::fieldVec(player, progs::handFields(hand == HAND_MAIN).muzzle);
-    glm::vec3       lg, lt;
-    if (twohand::carrying(hand) && view::carriedWeaponInHand(hand, lg, lt))
+    if (const auto* pose = heldpose::slotHand(player, hand); pose && pose->carrying)
     {
+        const auto      lg = pose->carriedHandle, lt = pose->carriedTip;
         const glm::vec3 rot = progs::fieldVec(player, progs::handFields(hand == HAND_MAIN).rot);
         const glm::mat3 axes = held::axesFromAngles(&rot[0], true); // (forward, left, up; the drawn frame's right: -left)
         grip = handPos + axes * glm::vec3{lg.x, -lg.y, lg.z};
@@ -530,7 +400,7 @@ struct Held
 
 [[nodiscard]] bool sweptLately(int ent, double now)
 {
-    for (const Swept& s : state.swept)
+    for (const Swept& s : sweeps.get().swept)
     {
         if (s.ent == ent && now - s.time < sweptAgain && now >= s.time)
         {
@@ -598,11 +468,11 @@ struct Held
 
 void note(int hand, edict_t* m, const char* text)
 {
-    if (!debugOn() || qcvm->time - state.lastNote[hand] < 0.25)
+    if (!debugOn() || qcvm->time - sweeps.get().lastNote[hand] < 0.25)
     {
         return;
     }
-    state.lastNote[hand] = qcvm->time;
+    sweeps.get().lastNote[hand] = qcvm->time;
     Con_Printf("legsweep: the %s hand's thing on %s (%d)'s legs: %s\n",
                hand == HAND_MAIN ? "main" : "off",
                PR_GetString(m->v.classname),
@@ -612,7 +482,7 @@ void note(int hand, edict_t* m, const char* text)
 
 void traceStep()
 {
-    Trace& t = state.trace;
+    Trace& t = sweeps.get().trace;
     if (t.ent <= 0 || qcvm->time < t.next)
     {
         return;
@@ -673,12 +543,13 @@ void startTrace(edict_t* m, const glm::vec3& along)
         return;
     }
     const float yaw = glm::radians(m->v.angles[1]);
-    state.trace = Trace{NUM_FOR_EDICT(m), qcvm->time, qcvm->time, along, glm::vec3{za::cos(yaw), za::sin(yaw), 0.f}, feet, pelvis};
+    sweeps.get()
+        .trace = Trace{NUM_FOR_EDICT(m), qcvm->time, qcvm->time, along, glm::vec3{za::cos(yaw), za::sin(yaw), 0.f}, feet, pelvis};
 }
 
 // The hand's thing swept from `was` to `held` this frame (`dt` s) against the humanoids near it; `now`: its points in
 // his own frame, the play space turned `yaw` (radians) from the world's.
-void sweepHand(edict_t* player, int hand, const Track& was, const Held& held, const BodyPoints& now, float yaw, float dt)
+void sweepHand(edict_t* player, int hand, Track& was, const Held& held, const BodyPoints& now, float yaw, float dt)
 {
     glm::vec3 lo{1e9f}, hi{-1e9f};
     for (int i = 0; i < sweepPoints; i++)
@@ -809,8 +680,8 @@ void sweepHand(edict_t* player, int hand, const Track& was, const Held& held, co
             kd < 1.f && srvrandom::draw01(srvrandom::Stream::Legsweep) >= kd)
         {
             note(hand, m, va("%s: it keeps its feet (its monster group's Knockdown Chance %.2f)", why, kd));
-            state.swept[state.sweptNext] = Swept{e, qcvm->time};
-            state.sweptNext              = (state.sweptNext + 1) % maxSwept;
+            sweeps.get().swept[sweeps.get().sweptNext] = Swept{e, qcvm->time};
+            sweeps.get().sweptNext                     = (sweeps.get().sweptNext + 1) % maxSwept;
             continue;
         }
         const glm::vec3 along  = level / speed;
@@ -829,11 +700,11 @@ void sweepHand(edict_t* player, int hand, const Track& was, const Held& held, co
                                  m,
                                  why);
         }
-        state.swept[state.sweptNext] = Swept{e, qcvm->time};
-        state.sweptNext              = (state.sweptNext + 1) % maxSwept;
+        sweeps.get().swept[sweeps.get().sweptNext] = Swept{e, qcvm->time};
+        sweeps.get().sweptNext                     = (sweeps.get().sweptNext + 1) % maxSwept;
         if (debugOn())
         {
-            state.lastNote[hand] = 0.0;
+            sweeps.get().lastNote[hand] = 0.0;
             note(hand,
                  m,
                  va("%s, %.0f kg: %s (sweep yaw %.0f, feet %.0f u/s)",
@@ -847,7 +718,7 @@ void sweepHand(edict_t* player, int hand, const Track& was, const Held& held, co
         }
         if (result >= 1.f)
         {
-            state.hands[hand].restUntil = qcvm->time + handRest;
+            was.restUntil = qcvm->time + handRest;
             if (result < 2.f && debugOn())
             {
                 startTrace(m, along);
@@ -881,9 +752,10 @@ void table_f()
                    : staffLike(me) ? (me.edge >= 0.f ? "STAFF (its blunt part)" : "STAFF")
                                    : "no");
     };
+    const auto& models = sv.models;
     for (int i = 1; i < MAX_MODELS; i++)
     {
-        qmodel_t* model = cl.model_precache[i];
+        qmodel_t* model = models[i];
         if (!model)
         {
             break;
@@ -914,11 +786,11 @@ void table_f()
          "maps/b_bh10.bsp"};
     for (const char* name : props)
     {
-        for (int i = 1; i < MAX_MODELS && sv.models[i]; i++)
+        for (int i = 1; i < MAX_MODELS && models[i]; i++)
         {
-            if (!ZA_STRCMP(sv.models[i]->name, name))
+            if (!ZA_STRCMP(models[i]->name, name))
             {
-                row(measureProp(sv.models[i]));
+                row(measureProp(models[i]));
                 break;
             }
         }
@@ -932,33 +804,14 @@ void qvr::legsweep::init()
     Cmd_AddCommand("vr_legsweep_table", table_f);
 }
 
-void qvr::legsweep::serverFrame(bool worldRan)
+namespace
 {
-    if (!sv.active || svs.maxclients < 1 || cls.state != ca_connected)
-    {
-        return;
-    }
-    if (!worldRan)
-    {
-        for (Track& tr : state.hands)
-        {
-            tr.valid = false; // (paused: the hands' moves meanwhile are no sweep)
-        }
-        return;
-    }
-    VR_ProfileBegin("legsweep");
-    const double now = qcvm->time;
-    if (now < state.lastTime)
-    {
-        state = LegsweepState{}; // a new map or a loaded game
-    }
-    state.lastTime = now;
-    traceStep();
-    edict_t*   player = progs::playerEdict();
-    const bool on     = vr_legsweep.value != 0.f && !player->free && player->v.health > 0.f;
+void updatePlayer(edict_t* player, PlayerTracks& history, double now)
+{
+    const bool on = vr_legsweep.value != 0.f && !player->free && player->v.health > 0.f;
     for (int hand = 0; hand < 2; hand++)
     {
-        Track&     tr = state.hands[hand];
+        Track&     tr = history.hands[hand];
         Held       held;
         const bool holding = on && heldThing(player, hand, held);
         if (!holding && (!on || !lostProp(player, hand, tr, held, now)))
@@ -1045,6 +898,29 @@ void qvr::legsweep::serverFrame(bool worldRan)
         {
             tr.pts[i] = held.pts[i];
         }
+    }
+}
+} // namespace
+void qvr::legsweep::serverFrame(bool worldRan)
+{
+    if (!sv.active || svs.maxclients < 1)
+        return;
+    VR_ProfileBegin("legsweep");
+    if (worldRan)
+        traceStep();
+    for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; ++slot)
+    {
+        const auto& c = svs.clients[slot];
+        if (!c.active || !c.spawned || !c.edict || server::isBot(slot))
+            continue;
+        auto& history = histories.get(slot);
+        if (!worldRan)
+        {
+            for (auto& tr : history.hands)
+                tr.valid = false;
+            continue;
+        }
+        updatePlayer(c.edict, history, qcvm->time);
     }
     VR_ProfileEnd();
 }

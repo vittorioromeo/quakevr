@@ -9,11 +9,9 @@ vr/vr_builtins
 vr/vr_climb
 vr/vr_climbrope
 vr/vr_flatkick
-vr/vr_flatlegsweep
 vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_humlook
-vr/vr_legsweep
 vr/vr_main
 vr/vr_mpavatar
 vr/vr_mptest

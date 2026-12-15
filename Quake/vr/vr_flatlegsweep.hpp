@@ -94,6 +94,6 @@ struct GameReport
     glm::vec3 along{0.f}; // ... the way the foot went through its legs (level)
     float     angle{0.f}; // ... the foot's angle from his facing there (degrees, left positive)
 };
-[[nodiscard]] GameReport& gameReport();
+
 
 } // namespace qvr::flatlegsweep

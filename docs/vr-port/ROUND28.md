@@ -12176,3 +12176,9 @@ All five multiplayer navigation runs passed (44 checks), plus 5/5 portal gun sha
 Server contact progress now clears per connection and map. Clients keep aim, arm and effect observations per seat. Both sides use one bit profile and hold-time calculation. Split the diagnostics into server fixtures and drawn checks.
 
 Windows dev, both release checks, Android native, boundary probes, 86 seat checks, the model measurement and multiplayer drill (15/15) passed. Local drill cases reported 35 passes and 23 failures across nine modes. Rebuilt 1d7745b45b and repeated the eight modes other than the passing arms test. The complete lists of failing checks matched, including the number of wall misses.
+
+### Sweeps for every connection (2026-12-15)
+
+Track both hands of each connected human on the server, including dedicated play. Measure neutral model geometry separately and cache it by model. Keep monster cooldowns shared. Split the flat sweep clock and arc from drawing and contacts, with each player's contacts and diagnostics reset on map and connection changes. The test samples its requesting seat.
+
+The weapon measurement table matched before and after. Flat sweep 27/27, seat 86 plus matrix, multiplayer melee 37, held 15 and foehold 14 passed. Windows development and both release checks, boundary probes and Android native built.
