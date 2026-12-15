@@ -12164,3 +12164,9 @@ Windows dev, release checks, Android native, boundary and seat checks passed. Th
 Stick movement and tests use the actual seat's hosted motion. Split death body lookup, the headset owner's drawn capsules, shared intersection geometry and attachment updates. Attachment broadcast state now resets per map. Each local view tracks its own loot, fade history and frame, with reusable vertex scratch. Added a seat regression.
 
 Windows dev and release checks, Android native, boundary probes, 86 seat checks and three views passed. Stick curve 115, noclip 7, teleport 14, aimed 34 and ordinary 1 passed. Multiplayer attachment, death body and death look passed. The loot fixture drew 16 beams, including a toolgun and three emptied weapons.
+
+### Navigation and model diagnostics (2026-12-15)
+
+Navigation plans reset with the map. Each connection owns its follow request and debug subscription, each seat steers and draws its own received paths, and bots and players share the steering math. Physics diagnostics query the requesting seat's body and view. Separated the melee audit's client arm and camera observations from simulation.
+
+All five multiplayer navigation runs passed (44 checks), plus 5/5 portal gun shapes and a reach spawn, list, draw and force-grab check. Windows dev, release checks, Android native, boundary probes, 86 seat checks and three views passed. The armjitter_run tip limits failed on the older ddc1aa9832 executable and twice here (4/7).

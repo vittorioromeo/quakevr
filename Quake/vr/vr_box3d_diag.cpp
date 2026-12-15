@@ -1,3 +1,6 @@
+#include "host.h"
+#include "vr_seat_observations.hpp"
+#include "vr_box3d_diag_view.hpp"
 #include "vr_api_progs.h"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -14,11 +17,9 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "world.h"
-#include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -33,7 +34,6 @@
 #include "vr_props.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_view.hpp"
 #include "vr_alloccount.h"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
@@ -44,7 +44,6 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_box3d_diag_internal.hpp"
-#include "vr_hands.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_units.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
@@ -56,7 +55,6 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api_render.h"
 
 namespace box3d::detail
 {
@@ -309,17 +307,7 @@ void list_f()
                 const b3AABB box = b3Body_ComputeAABB(world->slots[num].body);
                 body             = world->toU(box.upperBound) - world->toU(box.lowerBound);
             }
-            float drawn = 0.f;
-            if (num < cl.num_entities && cl_entities[num].model)
-            {
-                const entity_t& ce = cl_entities[num];
-                vec3_t          o, a{-ce.angles[0], ce.angles[1], ce.angles[2]};
-                VectorCopy(ce.origin, o);
-                float m[16];
-                R_EntityMatrix(m, o, a, ce.scale);
-                VR_BrushTransform(&ce, m);
-                drawn = za::sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
-            }
+            const float drawn = physicsview::scale(num);
             Con_Printf("    size x%.2f: body %.1f %.1f %.1f, box %.1f %.1f %.1f, drawn x%.3f\n",
                        model ? qvr::props::drawnSize(model) : 1.f,
                        body.x,
@@ -468,14 +456,15 @@ void shapes_f()
             }
         }
     }
-    if (world->hands.size() < 2)
-    {
+    edict_t* player = progs::loopbackPlayer(seatobs::commandSeat());
+    if (!player)
         return;
-    }
-    edict_t* player = progs::playerEdict();
+    const auto number = static_cast<za::SizeT>(NUM_FOR_EDICT(player));
+    if (number >= world->hands.size())
+        return;
     for (int h = 0; h < 2; h++)
     {
-        const World::HandBody& hb = world->hands[1][static_cast<za::SizeT>(h)];
+        const World::HandBody& hb = world->hands[number][static_cast<za::SizeT>(h)];
         if (B3_IS_NULL(hb.reach) || hb.key.what != World::ReachKey::Weapon)
         {
             continue;
@@ -490,23 +479,18 @@ void shapes_f()
         Con_Printf("  %s hand's weapon %s:\n", h ? "main" : "off", hb.key.model ? hb.key.model->name : "?");
         box("reach body (its hull)", lo, hi);
         // As drawn: the frame's vertices through the view entity (view::modelPoint), into the reach body's frame.
-        if (const view::ViewEntity* ve = view::heldWeapon(h); ve && ve->ent.model == hb.key.model)
+        const b3WorldTransform xf = b3Body_GetTransform(hb.reach);
+        const glm::vec3        at = world->toU(xf.p);
+        glm::vec3              dlo{1e9f}, dhi{-1e9f};
+        if (physicsview::heldVertices(h,
+                                      hb.key.model,
+                                      [&](glm::vec3 point)
         {
-            const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(ve->ent.model));
-            const auto* verts = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes) +
-                                hdr->frames[0].firstpose * hdr->numverts;
-            const b3WorldTransform xf = b3Body_GetTransform(hb.reach);
-            const glm::vec3        at = world->toU(xf.p);
-            glm::vec3              dlo{1e9f}, dhi{-1e9f};
-            for (int k = 0; k < hdr->numverts; k++)
-            {
-                const glm::vec3 m{hdr->scale_origin[0] + hdr->scale[0] * verts[k].v[0],
-                                  hdr->scale_origin[1] + hdr->scale[1] * verts[k].v[1],
-                                  hdr->scale_origin[2] + hdr->scale[2] * verts[k].v[2]};
-                const glm::vec3 local = world->toU(b3InvRotateVector(xf.q, world->toM(view::modelPoint(*ve, m) - at)));
-                dlo                   = glm::min(dlo, local);
-                dhi                   = glm::max(dhi, local);
-            }
+            const glm::vec3 local = world->toU(b3InvRotateVector(xf.q, world->toM(point - at)));
+            dlo                   = glm::min(dlo, local);
+            dhi                   = glm::max(dhi, local);
+        }))
+        {
             box("drawn                ", dlo, dhi);
             Con_Printf("    the hull's offset from the drawn: lo %.2f %.2f %.2f, hi %.2f %.2f %.2f units\n",
                        lo.x - dlo.x,
@@ -525,7 +509,13 @@ void shapes_f()
 }
 
 // vr_physics_forcegrab <number | classname | props>: whether the force grab may take each (QC's
-// VR_Forcegrab_IsEligible, as the first player's hands search), for tests: an explosive box never.
+// VR_Forcegrab_IsEligible, as the requesting player's hands search), for tests: an explosive box never.
+edict_t* commandPlayer()
+{
+    if (isDedicated)
+        return svs.maxclients > 0 ? progs::playerEdict() : nullptr;
+    return progs::loopbackPlayer(seatobs::commandSeat());
+}
 void forcegrabCheck_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -540,10 +530,13 @@ void forcegrabCheck_f()
         Con_Printf("vr_physics_forcegrab: no VR_Forcegrab_IsEligible in the progs\n");
         return;
     }
+    auto* player = commandPlayer();
+    if (!player)
+        return;
     for (edict_t* e : entitiesNamed(Cmd_Argv(1)))
     {
         const int oldSelf      = pr_global_struct->self;
-        pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+        pr_global_struct->self = EDICT_TO_PROG(player);
         pr_global_struct->time = qcvm->time;
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
         PR_ExecuteProgram(fn);
@@ -567,9 +560,11 @@ void spawn_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    vec3_t                yaw{0.f, player->v.angles[1], 0.f};
-    vec3_t                forward, right, up;
+    edict_t*              player = commandPlayer();
+    if (!player)
+        return;
+    vec3_t yaw{0.f, player->v.angles[1], 0.f};
+    vec3_t forward, right, up;
     AngleVectors(yaw, forward, right, up);
     const bool  reach    = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "reach");
     const float distance = Cmd_Argc() > 2 && !reach ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 48.f;
@@ -583,12 +578,11 @@ void spawn_f()
     // and faces, not the player's origin and angles: those stray in room scale), lying level, its muzzle away; never
     // through a wall (pulled back short of it), nor in your own box (a prop there was pushed off it, or hit you). It
     // falls from there to the floor before you.
-    const hands::State& hs = hands::current();
+    const auto hs = reach ? physicsview::head() : physicsview::Head{};
     if (reach && hs.valid)
     {
-        const float m2u = units::metresToUnits();
-        glm::vec3   f, r, u;
-        hands::angleVectors({0.f, hs.headAngles.y, 0.f}, f, r, u);
+        const float     m2u = units::metresToUnits();
+        const auto      f = hs.forward, r = hs.right;
         const glm::vec3 from = hs.head;
         const glm::vec3 lo = vec(player->v.absmin) - glm::vec3{8.f}, hi = vec(player->v.absmax) + glm::vec3{8.f};
         float           ahead = 0.45f * m2u;
@@ -652,11 +646,13 @@ void fling_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    za::Vector<edict_t*>  list;
+    edict_t*              player = commandPlayer();
+    if (!player)
+        return;
+    za::Vector<edict_t*> list;
     if (!ZA_STRCMP(Cmd_Argv(1), "nearest"))
     {
-        if (const int found = qvr::box3d::nearestProp())
+        if (const int found = qvr::box3d::nearestProp(player))
         {
             list.pushBack(EDICT_NUM(found));
         }

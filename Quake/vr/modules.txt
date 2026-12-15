@@ -506,3 +506,10 @@ server authoritative vr/vr_attach_server vr/vr_deathview_server
 shared stateless vr/vr_selfshot_geometry
 client local vr/vr_lootbeams
 server authoritative vr/vr_lootbeams_server
+server authoritative vr/vr_navfollow
+client local vr/vr_navfollow_client
+shared stateless vr/vr_navfollow_steer
+server authoritative vr/vr_box3d_diag
+client local vr/vr_box3d_diag_view
+server authoritative vr/vr_meleeaudit
+client local vr/vr_meleeaudit_view

@@ -1780,9 +1780,14 @@ int nearestProp()
         return 0;
     }
     const progs::ServerVm vm;
-    const edict_t*        player = progs::playerEdict();
-    float                 best   = 1e9f;
-    int                   found  = 0;
+    return nearestProp(progs::playerEdict());
+}
+int nearestProp(const edict_t* player)
+{
+    if (!world || !player)
+        return 0;
+    float best  = 1e9f;
+    int   found = 0;
     for (int i = 1; i < qcvm->num_edicts && i < static_cast<int>(world->slots.size()); i++)
     {
         const edict_t* e = EDICT_NUM(i);
