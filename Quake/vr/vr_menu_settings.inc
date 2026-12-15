@@ -13,6 +13,9 @@ za::Vector<Item> pageMain()
     return {
         // (Classic Quake's rows were here until 2026-11-13: the Style is the Run Setup screen's now, asked at each run's
         // start; Options > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
+        header("Personal"),
+        open("Settings Shortcuts", pageIndex(pageShortcuts))
+            .help("Favorites, history, modified settings and Menu Detail. Ctrl+F searches all settings."),
         header("Calibration"),
         open("Height and Hand Calibration", pageIndex(pageVrsHeightHands))
             .help("Your height (Set Height Now measures it), the world's scale, the floor's height, and the drawn hands "
@@ -1578,6 +1581,7 @@ za::Vector<Item> pageAdvanced()
             .help("Spatial audio: sounds around your head (HRTF), muffled by walls, the room's reverb, underwater, your weapons in your hands, Doppler, sounds at your ear."),
         open("Tips", pageIndex(pageTips))
             .help("Tips for new players, shown once near what they are about: floating by it or on the wrist gadget."),
+        open("Settings Shortcuts", pageIndex(pageShortcuts)).help("Favorites, recent changes and recently visited pages."),
         open("Changed Settings", pageIndex(pageChanged))
             .help("Every setting you changed from its default, from all the pages, on one page (each marked * where it lives)."),
         command("Run VR Calibration Again", "vr_setup")

@@ -36,6 +36,16 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CanRecover}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
             <!-- The logo, over its own fire. -->
             <Grid Height="190" ClipToBounds="True">
                 <skin:FireView Heat="0.85" CellSize="4" EmberCount="26" FireOpacity="0.9" Glow="0.2" />
@@ -52,6 +62,7 @@
                 everything up in a few clicks.
             </TextBlock>
 
+            </StackPanel>
             <!-- Where to install: this PC (PCVR and flatscreen), the Quest (standalone), or both at once. -->
             <TextBlock Text="INSTALL ON" Style="{StaticResource SectionTitle}" Margin="2,18,0,8" />
             <Border Style="{StaticResource CardBorder}" Padding="16,12,16,12">
@@ -76,9 +87,14 @@
                 </StackPanel>
             </Border>
 
+            <WrapPanel Margin="0,10,0,0" Visibility="{Binding CanRecover, Converter={StaticResource BoolToVis}}">
+                <Button Content="Restore Backup…" Command="{Binding RestoreCommand}" Style="{StaticResource GhostButton}" />
+                <Button Content="Open Backup Folder" Command="{Binding OpenBackupCommand}" Style="{StaticResource LinkButton}" Margin="12,0" Visibility="{Binding HasBackups, Converter={StaticResource BoolToVis}}" />
+            </WrapPanel>
+            <Button Content="Find an installation or backups…" Style="{StaticResource LinkButton}" Command="{Binding BrowseExistingCommand}" HorizontalAlignment="Left" />
             <!-- An existing install: the Update screen. The footer's one primary button updates (or repairs); Install
                  again from scratch and Remove are the secondary choices. -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,24,0,0" BorderBrush="{StaticResource Accent}"
+            <Border Style="{StaticResource CardBorder}" Margin="0,10,0,0" BorderBrush="{StaticResource Accent}"
                     Visibility="{Binding HasExisting, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <DockPanel>
@@ -94,6 +110,40 @@
                                 <Hyperlink Command="{Binding RetryFeedCommand}" Foreground="{StaticResource AccentHover}">Try again</Hyperlink>
                             </TextBlock>
                             <TextBlock Text="{Binding ExistingDetail}" Style="{StaticResource Small}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding OtherInstallsText}" Style="{StaticResource Small}" Foreground="{StaticResource Faint}" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" Visibility="{Binding HasOtherInstalls, Converter={StaticResource BoolToVis}}" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Update" IsEnabled="{Binding CanUpdate}" Command="{Binding MaintainCommand}" Style="{StaticResource GhostButton}" />
+                                <Button Content="Repair" IsEnabled="{Binding CanRepair}" Command="{Binding MaintainCommand}" Style="{StaticResource GhostButton}" Margin="8,0" />
+                                <Button Content="Reinstall…" Command="{Binding ToggleReinstallCommand}" Style="{StaticResource GhostButton}" />
+
+                            </WrapPanel>
+                            <TextBlock Text="Update installs a newer package. Repair checks the installed version and replaces missing or damaged files. Reinstall copies every program file again." Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,6" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowReinstall, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="REINSTALL" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Body}" TextWrapping="Wrap" Text="Leave every box unchecked to keep all your data. Select only what you want to move out of the game." />
+                        <CheckBox IsChecked="{Binding ResetSettings}" Margin="0,10,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="{Binding ReinstallSettingsText}" Style="{StaticResource Body}" />
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding RemoveSaves}" Margin="0,6,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="{Binding ReinstallSavesText}" Style="{StaticResource Body}" />
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding RemoveMaps}" Margin="0,6,0,0">
+                            <TextBlock Text="{Binding ReinstallMapsText}" Style="{StaticResource Body}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding RemovePersonal}" Margin="0,6,0,0">
+                            <TextBlock Text="{Binding ReinstallPersonalText}" Style="{StaticResource Body}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Text="{Binding BackupText}" Style="{StaticResource Small}" Foreground="{StaticResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        <Button Content="Continue with reinstall…" Style="{StaticResource GhostButton}" Command="{Binding ReinstallCommand}"
+                                HorizontalAlignment="Left" Margin="0,10,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding HasExisting, Converter={StaticResource BoolToVis}}">
                             <!-- Arcane Dimensions added to an install (the retry after a failed download): the footer's Update adds it. -->
                             <CheckBox IsChecked="{Binding InstallAd}" Margin="0,8,0,0" Visibility="{Binding ShowAddAd, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap">
@@ -122,43 +172,7 @@
                                     <Hyperlink Command="{Binding OpenDlssLicenseCommand}" Foreground="{StaticResource AccentHover}">NVIDIA's licence terms</Hyperlink><Run Text="." />
                                 </TextBlock>
                             </CheckBox>
-                            <TextBlock Text="{Binding OtherInstallsText}" Style="{StaticResource Small}" Foreground="{StaticResource Faint}" Margin="0,6,0,0"
-                                       TextWrapping="Wrap" Visibility="{Binding HasOtherInstalls, Converter={StaticResource BoolToVis}}" />
-                            <WrapPanel Margin="0,8,0,0">
-                                <TextBlock Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,24,0">
-                                    <Hyperlink Command="{Binding ToggleReinstallCommand}" Foreground="{StaticResource AccentHover}">Install again from scratch…</Hyperlink>
-                                    <Run Text="   " />
-                                    <Hyperlink Command="{Binding BrowseExistingCommand}" Foreground="{StaticResource AccentHover}">Use another install…</Hyperlink>
-                                </TextBlock>
-                                <!-- A clean start in one tick: the three choices below ticked, and the footer's button installs again. -->
-                                <CheckBox IsChecked="{Binding StartClean}" VerticalAlignment="Center"
-                                          ToolTip="Like a new install: your settings, saves, maps, screenshots and voice notes are moved into a backup, then everything is installed again.">
-                                    <TextBlock Style="{StaticResource Small}" Text="Start clean (wipe my settings, saves and files; backed up)" />
-                                </CheckBox>
-                            </WrapPanel>
-                        </StackPanel>
-                    </DockPanel>
-                    <!-- Install again from scratch: three choices, a backup first, then the whole wizard. -->
-                    <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowReinstall, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="INSTALL AGAIN FROM SCRATCH" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap"
-                                   Text="Every program file is copied again, and you pick the options again. Only what you tick here is reset or removed:" />
-                        <CheckBox IsChecked="{Binding ResetSettings}" Margin="0,10,0,0">
-                            <TextBlock Text="{Binding ReinstallSettingsText}" Style="{StaticResource Body}" />
-                        </CheckBox>
-                        <CheckBox IsChecked="{Binding RemoveSaves}" Margin="0,6,0,0">
-                            <TextBlock Text="{Binding ReinstallSavesText}" Style="{StaticResource Body}" />
-                        </CheckBox>
-                        <CheckBox IsChecked="{Binding RemovePersonal}" Margin="0,6,0,0">
-                            <TextBlock Text="{Binding ReinstallPersonalText}" Style="{StaticResource Body}" TextWrapping="Wrap" />
-                        </CheckBox>
-                        <TextBlock Text="{Binding BackupText}" Style="{StaticResource Small}" Foreground="{StaticResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap" />
-                        <Button Content="Install again…" Style="{StaticResource GhostButton}" Command="{Binding ReinstallCommand}"
-                                HorizontalAlignment="Left" Margin="0,10,0,0" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
+            </StackPanel>
             <!-- Make reliefs only: a folder that already plays Quake VR with Dwell or Quoth (Setup's install, or a Quake
                  folder with quakevr in it): only the missing reliefs, nothing else installed or changed (ReliefTarget). -->
             <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0"

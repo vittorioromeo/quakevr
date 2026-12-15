@@ -2600,6 +2600,10 @@ bool       positionsLoaded = false;
 // cursors and anchors are kept by row (and PageTexts with them).
 struct MenuPages
 {
+    // One profile per game directory, like search_recent.txt. Persist names rather than build-dependent page indices.
+    za::Vector<za::String> favorites, edits, visits;
+    za::String             profile;
+
     za::Vector<Item> built[pageCount];
     int              level[pageCount]{}; // the menu detail level each was built for
     int  cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
@@ -2611,10 +2615,12 @@ struct MenuPages
     bool unstamped[pageCount]{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
     auto members()
     {
-        return qvr::mem::list(built, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
+        return qvr::mem::list(favorites, edits, visits, profile, built, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
     }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
+
+#include "vr_menu_shortcuts.inc"
 
 void loadPositions()
 {
@@ -2798,7 +2804,7 @@ void              resetThisPage();
 // Under every page: Reset This Page (a page with settings), and Menu Detail, the level the pages are shown at.
 void addMenuDetail(za::Vector<Item>& list, int page)
 {
-    if (worldPanelPage(page))
+    if (worldPanelPage(page) || page == pageIndex(pageShortcuts) || shortcutList(page))
     {
         return; // (a world panel's own page: its rows alone)
     }
@@ -2819,7 +2825,7 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     {
         list.pushBack(header("Advanced").minor());
     }
-    if (settings && page != pageIndex(pageChanged))
+    if (settings)
     {
         list.pushBack(
             action(ui().resetArmedPage == page ? "Press Again to Reset" : "Reset This Page", resetThisPage)
@@ -3978,6 +3984,7 @@ void showPage(int target)
         return;
     }
     ui().page = target;
+    notePage(target);
     weightPageShown(PageRef::at(ui().page)); // a weight page: what is in the hand now
     if (weaponOffsetsPage(PageRef::at(ui().page)))
     {
@@ -4107,7 +4114,7 @@ za::Vector<Item> pageChanged()
     levelOverride                 = LevelDeveloper;
     for (int p = 0; p < pageCount; p++)
     {
-        if (p == pageIndex(pageChanged))
+        if (p == pageIndex(pageChanged) || shortcutList(p) || p == pageIndex(pageShortcuts))
         {
             continue;
         }
@@ -4148,6 +4155,92 @@ za::Vector<Item> pageChanged()
         list.pushBack(info(changedNone));
     }
     return list;
+}
+
+za::Vector<Item> pageShortcuts()
+{
+    return {header("My settings"),
+            open("Favorites", pageIndex(pageFavorites))
+                .help("Select the star beside a setting, press Insert or hold LB and press X to pin or unpin it. Edit pinned settings here."),
+            open("Recently Changed", pageIndex(pageRecentSettings)).help("The last 30 distinct menu settings you adjusted."),
+            open("Modified Settings", pageIndex(pageChanged))
+                .help("Select the * to reset one setting. Reset This Page asks twice before restoring all listed settings."),
+            open("Recently Visited", pageIndex(pageRecentPages)).help("Return to one of the last eight pages."),
+            header("Visibility"),
+            row(opt::vr_menu_level)
+                .help("Standard shows common settings. Advanced adds fine control. Developer adds diagnostics and tuning. Search finds hidden settings too."),
+            info([]() -> const char*
+    {
+        return menuLevel() == LevelStandard   ? "Advanced and Developer settings hidden"
+               : menuLevel() == LevelAdvanced ? "Developer settings hidden"
+                                              : "All detail levels visible";
+    })};
+}
+
+za::Vector<Item> pageRecentPages()
+{
+    za::Vector<Item> out;
+    if (ui().page == pageIndex(pageRecentPages))
+        for (const auto& title : menuPages.visits)
+            for (int p = 0; p < pageCount; p++)
+                if (title == pages[p].title && !shortcutList(p) && p != pageIndex(pageShortcuts) &&
+                    pages[p].level <= menuLevel())
+                {
+                    out.pushBack(open(pages[p].title, p));
+                    break;
+                }
+    if (out.empty())
+        out.pushBack(open("Open Options", PageMain).help("No recent pages at this Menu Detail level."));
+    return out;
+}
+
+// Resolve only when a list opens. Use the same widgets and validation as the original page.
+za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
+{
+    za::Vector<Item> out;
+    if (ui().page == page && !names.empty())
+    {
+        const int was = levelOverride;
+        levelOverride = LevelDeveloper;
+        for (const auto& key : names)
+        {
+            const za::StringView name = shortcutName(key);
+            const auto title = za::StringView{key}.substrByPosLen(name.size() < key.size() ? name.size() + 1 : key.size());
+            for (int p = 0; p < pageCount; p++)
+            {
+                if (title != pages[p].title || shortcutList(p) || p == pageIndex(pageChanged) ||
+                    p == pageIndex(pageShortcuts))
+                    continue;
+                for (const Item& item : items(p))
+                {
+                    if (!canFavorite(item) || name != item.cvar->name || (item.vrHidden && vrActive()))
+                        continue;
+                    Item copy   = item;
+                    copy.level  = LevelStandard;
+                    copy.hidden = false;
+                    out.pushBack(ZA_MOVE(copy));
+                    break;
+                }
+                break;
+            }
+        }
+        levelOverride = was;
+    }
+    if (out.empty())
+        out.pushBack(open("Open Options", PageMain)
+                         .help(page == pageIndex(pageFavorites)
+                                   ? "Select the star beside a setting to pin it. Use Insert or hold LB and press X."
+                                   : "No settings changed yet. Adjust a setting in Options to see it here."));
+    return out;
+}
+
+za::Vector<Item> pageFavorites()
+{
+    return shortcutRows(pageIndex(pageFavorites), menuPages.favorites);
+}
+za::Vector<Item> pageRecentSettings()
+{
+    return shortcutRows(pageIndex(pageRecentSettings), menuPages.edits);
 }
 
 void openPage(int target)
@@ -4523,7 +4616,7 @@ void stampMode(Item& item, int page)
 // built up the way here (a link back to it), Search, Changed Settings, the Console and the Map Library: both.
 [[nodiscard]] Item::Mode contentMode(int page)
 {
-    if (page < 0 || page >= pageCount || menuPages.stamping[page] || page == pageIndex(pageSearch) ||
+    if (page < 0 || page >= pageCount || shortcutList(page) || menuPages.stamping[page] || page == pageIndex(pageSearch) ||
         page == pageIndex(pageChanged) || page == pageIndex(pageConsole) || page == pageIndex(pageMaps))
     {
         return Item::BothModes;
@@ -4941,6 +5034,8 @@ void change(const Item& item, int dir, bool repeat = false)
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust); // the server's rule: not changed from here
         return;
     }
+    const auto* edited   = item.cvar;
+    const float previous = edited ? edited->value : 0.f;
     switch (item.kind)
     {
         case Item::Slider:
@@ -4949,6 +5044,7 @@ void change(const Item& item, int dir, bool repeat = false)
             if (v != item.cvar->value)
             {
                 Cvar_SetValueQuick(item.cvar, item.negativeLabel && v < 0.f ? -1.f : v);
+                noteEdit(edited);
             }
             break;
         }
@@ -4965,6 +5061,8 @@ void change(const Item& item, int dir, bool repeat = false)
                 }
             }
             Cvar_SetValueQuick(item.cvar, item.choices[next].value);
+            if (edited && edited->value != previous)
+                noteEdit(edited);
             break;
         }
         case Item::Classic: // (Ironwail's option: its own adjust; enter opens its screen where it has one)
@@ -4977,7 +5075,9 @@ void change(const Item& item, int dir, bool repeat = false)
                 }
                 return;
             }
-            M_Options_Adjust(item.arg, dir); // (its own sound, as on Ironwail's row)
+            M_Options_Adjust(item.arg, dir);
+            if (edited && edited->value != previous)
+                noteEdit(edited); // (its own sound, as on Ironwail's row)
             return;
         case Item::Key:
             if (dir > 0)
@@ -5473,7 +5573,11 @@ void setSliderAt(const Item& item, float cx)
     if (item.kind == Item::Classic)
     {
         // (Ironwail's bar: its own mapping from the bar's place to the value, menu.c M_SetSliderValue)
+        const auto* var = item.cvar;
+        const float was = var ? var->value : 0.f;
         (void)M_SetSliderValue(item.arg, CLAMP(0.f, (cx - midPos - 4.f) / 72.f, 1.f));
+        if (var && var->value != was)
+            noteEdit(var);
         return;
     }
     const float frac = CLAMP(0.f, (cx - midPos - 4.f) / 72.f, 1.f);
@@ -5486,6 +5590,7 @@ void setSliderAt(const Item& item, float cx)
     }
     if (v != item.cvar->value)
     {
+        noteEdit(item.cvar);
         Cvar_SetValueQuick(item.cvar, v);
         if (ui_mouse_sound.value)
         {
@@ -5620,6 +5725,8 @@ void pickDropDown(const Item& item)
     {
         return; // (a preset's Custom: nothing to set)
     }
+    if (cvar->value != v)
+        noteEdit(cvar);
     Cvar_SetValueQuick(cvar, v); // (`item` may be gone after this: a page rebuilt by the setting's change)
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }
@@ -6337,6 +6444,19 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         pushRowColor(1.f, 1.f, 1.f, 0.5f);
     }
     M_PrintEx(labelX, y, dim, item.label);
+    if (canFavorite(item) && m_state == m_vr && !worldPanelPage(ui().page))
+    {
+        const bool               pinned = favorite(item);
+        const menupaint::Painter p;
+        const float              x = midPos - 9.f, cy = y8 + 4.f;
+        const auto ink = pinned ? menupaint::colors::thumb : glm::vec4{.72f, .66f, .55f, selected ? .85f : .38f};
+        // Pixel star, hollow until pinned.
+        constexpr int mask[] = {8, 8, 127, 62, 28, 54, 34};
+        for (int r = 0; r < 7; ++r)
+            for (int j = 0; j < 7; ++j)
+                if ((mask[r] & (1 << j)) && (pinned || !(r >= 2 && r <= 4 && j == 3)))
+                    p.rect(x + j - 3.5f, x + j - 2.5f, cy + (r - 3.f) / p.k, .52f, ink);
+    }
     if (marked)
     {
         // Changed from its default (Changed Settings lists them): left of the label however long (a long label's
@@ -8600,6 +8720,19 @@ void qvr::menu::command_f()
         pouchTest();
         return;
     }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shortcuts"))
+    {
+        if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "reload"))
+            menuPages.profile = za::String{};
+        loadShortcuts();
+        for (const auto& key : menuPages.favorites)
+            Con_Printf("MPIN|%s\n", key.cStr());
+        for (const auto& key : menuPages.edits)
+            Con_Printf("MEDIT|%s\n", key.cStr());
+        for (const auto& key : menuPages.visits)
+            Con_Printf("MVISIT|%s\n", key.cStr());
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "changedtest"))
     {
         changedTest();
@@ -9347,6 +9480,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             if (was.cvar)
             {
                 setKeyRow(was.cvar, key);
+                noteEdit(was.cvar);
             }
             else
             {
@@ -9375,9 +9509,37 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     {
         return;
     }
-    if (filterKey(key) || (key == K_MOUSE1 && VR_MenuSideFocus()))
+    const bool pinKey = key == K_INS || (key == K_XBUTTON && Key_Seat()->down[K_LSHOULDER]);
+    if ((!pinKey && filterKey(key)) || (key == K_MOUSE1 && VR_MenuSideFocus()))
     {
         return; // (the filter panel's: vr_menu_filter.inc)
+    }
+
+    if (!repeat && (key == K_MOUSE1 || pinKey || key == K_DEL))
+    {
+        const int i = key == K_MOUSE1 ? rowAt(m_mousey) : cursor;
+        if (i >= 0 && i < static_cast<int>(list.size()) && list[i].cvar && list[i].label && list[i].kind != Item::Action)
+        {
+            const auto& item = list[i];
+            const int   dim  = item.look == Item::Normal ? 8 : letterSize(item);
+            const float mark = midPos - 34.f - dim * static_cast<int>(ZA_STRLEN(item.label));
+            if (rowChanged(item) && !lockedItem(item) &&
+                ((key == K_MOUSE1 && za::fabs(m_mousex - mark) < 6.f) || (key == K_DEL && item.kind != Item::Key)))
+            {
+                noteEdit(item.cvar);
+                resetRow(item);
+                menuPages.done[ui().page] = false;
+                return;
+            }
+            if (canFavorite(item) && !worldPanelPage(ui().page) &&
+                (pinKey || (key == K_MOUSE1 && za::fabs(m_mousex - (midPos - 9.f)) < 4.8f)))
+            {
+                rememberShortcut(menuPages.favorites, item.cvar->name, 4096, true);
+                menuPages.done[pageIndex(pageFavorites)] = false;
+                menuui::uiSound(menuui::UiSound::Select);
+                return;
+            }
+        }
     }
 
     // Developer level: a click or the trigger on a row's note icon records a voice note tagged with this screen and
@@ -9491,6 +9653,8 @@ extern "C" void VR_Menu_Key(int key, int repeat)
         case K_YBUTTON:
             if (list[cursor].kind == Item::Key && list[cursor].cvar && !lockedItem(list[cursor])) // (a bind row: none)
             {
+                if (list[cursor].cvar->string[0])
+                    noteEdit(list[cursor].cvar);
                 Cvar_SetQuick(list[cursor].cvar, "");
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
             }
@@ -9616,6 +9780,8 @@ extern "C" void VR_Menu_Key(int key, int repeat)
 // slider.
 extern "C" void VR_Menu_Char(int key)
 {
+    if (Key_Seat()->down[K_CTRL] && (key == 'f' || key == 'F'))
+        return;
     if (ui().page == pageIndex(pageSearch) && key >= 32 && key < 127)
     {
         typeInSearch(static_cast<char>(key));

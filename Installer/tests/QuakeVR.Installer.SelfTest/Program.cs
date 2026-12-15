@@ -2495,7 +2495,7 @@ var tests = new List<(string Name, Action Body)>
             {
                 Eq(hashes[rel], PackageManifest.HashFile(Path.Combine(target, rel.Replace('/', '\\'))), what + ": " + rel + " untouched");
             }
-            if (o.RemoveSaves)
+            if (o.RemoveMaps)
             {
                 True(!Directory.Exists(Path.Combine(target, "qvr_addons")), what + ": the emptied map folders removed");
             }
@@ -2507,10 +2507,46 @@ var tests = new List<(string Name, Action Body)>
         }
         Check(new ReinstallOptions { ResetSettings = true }, "reset settings");
         Check(new ReinstallOptions { RemoveSaves = true }, "remove saves");
+        Check(new ReinstallOptions { RemoveMaps = true }, "remove maps");
+        Eq(UserDataKind.Saves, UserData.Classify("qvr_addons/mod/quick.sav"), "map cleanup preserves nested saves");
+        Eq(UserDataKind.Settings, UserData.Classify("quakevr/menu_shortcuts.txt"), "settings include favorites");
+        var saves = new HashSet<UserDataKind> { UserDataKind.Saves };
+        try
+        {
+            Reinstaller.Prepare(target, new ReinstallOptions { RemoveSaves = true }, now, reviewed: new Dictionary<UserDataKind, int> { [UserDataKind.Saves] = 0 });
+            throw new Exception("Stale save count accepted");
+        }
+        catch (InstallException) { }
+        var snapshot = Reinstaller.Prepare(target, new ReinstallOptions { RemoveSaves = true }, now)!;
+        var original = snapshot.Files.First();
+        var live = Path.Combine(target, original.Path);
+        Directory.CreateDirectory(Path.GetDirectoryName(live)!);
+        File.WriteAllText(live, "newer progress");
+        var prior = Recovery.Transfer(target, snapshot.Dir, Backup.Load(snapshot.Dir), saves, CancellationToken.None)!;
+        Eq("newer progress", File.ReadAllText(Path.Combine(prior.Dir, original.Path)), "restore saves newer progress");
+        Eq(original.Sha256, PackageManifest.HashFile(live), "restored bytes");
+        var imported = Dir("import-copy");
+        Recovery.Transfer(imported, target, null, saves, CancellationToken.None);
+        Eq(original.Sha256, PackageManifest.HashFile(Path.Combine(imported, original.Path)), "import bytes");
+        File.WriteAllText(Path.Combine(snapshot.Dir, original.Path), "bad backup");
+        try { Recovery.Transfer(target, snapshot.Dir, snapshot, saves, CancellationToken.None); throw new Exception("accepted bad backup"); }
+        catch (InstallException) { }
+        Eq(original.Sha256, PackageManifest.HashFile(live), "bad backup leaves current save alone");
+        try { Recovery.Transfer(target, prior.Dir, prior, saves, new CancellationToken(true)); throw new Exception("ignored cancellation"); }
+        catch (OperationCanceledException) { }
+        Eq(original.Sha256, PackageManifest.HashFile(live), "interrupted restore leaves current save alone");
+        var all = new HashSet<UserDataKind> { UserDataKind.Settings, UserDataKind.Saves, UserDataKind.Maps };
+        Recovery.Transfer(imported, target, null, all, CancellationToken.None);
+        foreach (var (rel, file) in files)
+        {
+            var dest = Path.Combine(imported, rel);
+            if (all.Contains(file.Kind)) Eq(hashes[rel], PackageManifest.HashFile(dest), "import " + rel);
+            else True(!File.Exists(dest), "import skipped " + rel);
+        }
         Check(new ReinstallOptions { ResetSettings = true, RemoveSaves = true }, "both");
         Check(new ReinstallOptions { RemovePersonal = true }, "remove personal files");
-        Check(new ReinstallOptions { ResetSettings = true, RemoveSaves = true, RemovePersonal = true }, "a clean start");
-        Eq(5, Directory.GetDirectories(Path.Combine(target, "backups")).Length, "five backups, none overwritten (-2, -3... for the same second)");
+        Check(new ReinstallOptions { ResetSettings = true, RemoveSaves = true, RemoveMaps = true, RemovePersonal = true }, "a clean start");
+        Eq(8, Directory.GetDirectories(Path.Combine(target, "backups")).Length, "eight backups, none overwritten (-2, -3... for the same second)");
         True(UserData.Find(target, InstallRecord.Load(target)).All(f => !f.Path.StartsWith("backups/", StringComparison.Ordinal)), "backups are never the player's files to reset");
     }),
     ("update: the HD pack unchanged is skipped (not downloaded), another pack replaces it and asks for the relight", () =>

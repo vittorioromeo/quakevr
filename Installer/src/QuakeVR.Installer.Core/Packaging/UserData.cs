@@ -2,16 +2,16 @@ using System.Text.Json;
 
 namespace QuakeVR.Installer.Core.Packaging;
 
-/// <summary>The player's files in an install, by what "Install again from scratch" can reset or remove.</summary>
+/// <summary>The player's files in an install, by what "Reinstall" can reset or remove.</summary>
 public enum UserDataKind
 {
     /// <summary>Configs the game wrote or the player made (<c>ironwail.cfg</c>, <c>autoexec.cfg</c>...), the retro
     /// overrides and the body calibration: "Reset settings".</summary>
     Settings,
-    /// <summary>Saved games (<c>*.sav</c>, the autosave folders): "Remove saves and installed maps".</summary>
+    /// <summary>Saved games (<c>*.sav</c>, the autosave folders).</summary>
     Saves,
     /// <summary>The Map Library's installed packages (<c>qvr_addons\</c>) and its list of them
-    /// (<c>cache\maps_installed.txt</c>): "Remove saves and installed maps".</summary>
+    /// (<c>cache\maps_installed.txt</c>).</summary>
     Maps,
     /// <summary>Everything else of the player's that the game did not derive from its own files: screenshots, voice notes,
     /// recordings, logs, the tips seen and checklist ticks, maps and mods added by hand: "Remove screenshots, voice notes
@@ -25,7 +25,7 @@ public enum UserDataKind
 /// <summary>
 /// Program files are exactly what <c>install.json</c> lists (the package's manifest, the HD textures, the VisPatch data,
 /// Setup's copy); every other file in the install folder is the player's, and no update, repair or uninstall touches it.
-/// This sorts the player's files for "Install again from scratch" and for the plans' counts. Setup's own folders
+/// This sorts the player's files for "Reinstall" and for the plans' counts. Setup's own folders
 /// (<c>backups\</c>, <c>setup\</c>) and install.json are neither.
 /// </summary>
 public static class UserData
@@ -38,15 +38,15 @@ public static class UserData
         var p = relative.Replace('\\', '/').ToLowerInvariant();
         var parts = p.Split('/');
         var name = parts[^1];
-        if (p.StartsWith("qvr_addons/", StringComparison.Ordinal) || p == "cache/maps_installed.txt")
-        {
-            return UserDataKind.Maps;
-        }
         if (name.EndsWith(".sav", StringComparison.Ordinal) || parts[..^1].Contains("autosave"))
         {
             return UserDataKind.Saves;
         }
-        if (parts[0] != "cache" && (name.EndsWith(".cfg", StringComparison.Ordinal) || name == "retro_overrides.txt" ||
+        if (p.StartsWith("qvr_addons/", StringComparison.Ordinal) || p == "cache/maps_installed.txt")
+        {
+            return UserDataKind.Maps;
+        }
+        if (parts[0] != "cache" && (name.EndsWith(".cfg", StringComparison.Ordinal) || name is "retro_overrides.txt" or "menu_shortcuts.txt" or "search_recent.txt" ||
                                     (parts.Length >= 3 && parts[1] == "bodycal")))
         {
             return UserDataKind.Settings;
@@ -67,7 +67,7 @@ public static class UserData
         {
             return list;
         }
-        foreach (var file in Directory.EnumerateFiles(installDir, "*", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(installDir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint }))
         {
             var rel = PathUtil.ToRelative(installDir, file);
             var top = rel.Split('/')[0];
@@ -133,6 +133,7 @@ public sealed class Backup
         {
             dir = Path.Combine(root, $"{name}-{i}");
         }
+        Recovery.CheckPath(installDir, PathUtil.ToRelative(installDir, dir));
         Directory.CreateDirectory(dir);
         var b = new Backup { Reason = reason, CreatedAt = now, InstallDir = installDir, InstalledVersion = version, Dir = dir };
         b.Save();
@@ -152,20 +153,20 @@ public sealed class Backup
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dest)!);
         var sha = PackageManifest.HashFile(source);
         var size = new FileInfo(source).Length;
-        if (move)
-        {
-            File.Move(source, dest);
-        }
-        else
-        {
-            File.Copy(source, dest);
-        }
+        // Keep the original until the verified copy is in the manifest, even on interruption.
+        File.Copy(source, dest);
         if (!string.Equals(PackageManifest.HashFile(dest), sha, StringComparison.OrdinalIgnoreCase))
         {
             throw new InstallException($"The backup of {relative} in {Dir} does not match the original: stopped, nothing else was changed.");
         }
         Files.Add(new BackupEntry { Path = relative, Size = size, Sha256 = sha, Kind = kind, Moved = move });
         Save();
+        if (move)
+        {
+            if (PackageManifest.HashFile(source) != sha)
+                throw new InstallException($"The file changed during backup. Kept the original at {source}.");
+            File.Delete(source);
+        }
     }
 
     /// <summary>backup.json, written after every file (an interrupted backup still lists what it holds).</summary>
@@ -180,6 +181,8 @@ public sealed class Backup
     {
         var b = JsonSerializer.Deserialize<Backup>(File.ReadAllText(System.IO.Path.Combine(dir, ListName)), PackageManifest.Json)
                 ?? throw new InvalidDataException($"empty {ListName} in {dir}");
+        if (b.Schema != 1 || b.Files == null || b.Files.Any(f => f == null || string.IsNullOrEmpty(f.Path) || string.IsNullOrEmpty(f.Kind) || string.IsNullOrEmpty(f.Sha256)))
+            throw new InvalidDataException($"Invalid backup in {dir}.");
         b.Dir = dir;
         return b;
     }
