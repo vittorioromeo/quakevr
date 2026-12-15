@@ -1665,13 +1665,11 @@ Contact localContact(int seat, int hand)
 {
     Contact result;
     if (seat >= 0 && hand >= 0 && hand <= 1)
-        seat::forEachLocalSeat([&](const SeatCtx& ctx)
+        seat::withLocalSeat(seat,
+                            [&](const SeatCtx& ctx)
         {
-            if (ctx.index() == seat)
-            {
-                const auto& m = motions.get(ctx);
-                result        = {m.through[hand].num, m.drawn[hand] + m.pressed[hand]};
-            }
+            const auto& m = motions.get(ctx);
+            result        = {m.through[hand].num, m.drawn[hand] + m.pressed[hand]};
         });
     return result;
 }

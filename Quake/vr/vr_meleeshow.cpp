@@ -244,10 +244,8 @@ void qvr::meleeshow::add(int seatIndex, int hand, int what, const glm::vec3& a, 
     }
     if (seatIndex < 0)
         return;
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
-    {
-        if (ctx.index() == seatIndex)
-            addTo(overlays.get(ctx).trails().hands[hand], what, a, b, v);
+    seat::withLocalSeat(seatIndex, [&](const SeatCtx& ctx) {
+        addTo(overlays.get(ctx).trails().hands[hand], what, a, b, v);
     });
 }
 

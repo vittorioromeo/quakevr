@@ -5433,10 +5433,9 @@ void detail::playerPlate(int seatIndex, int piece, int what, float* out)
 {
     if (seatIndex < 0)
         return;
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
     {
-        if (ctx.index() != seatIndex)
-            return;
         seat::Scope      scope{ctx.mutableSeat()};
         const auto*      body = avatar::posedEntity();
         const float*     skin = body ? avatar::skinWithHead() : nullptr;

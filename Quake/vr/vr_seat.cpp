@@ -70,6 +70,26 @@ bool checkMapReset();
 
 #include "SDL_gamecontroller.h"
 
+const clientseat_t* qvr::SeatCtx::sample(const seat::Seat& owner, const refdef_t* activeView, glm::vec3& eye)
+{
+    const auto* net = seat::netIfMade(owner.index);
+    if (!net || net->cstatic.signon != SIGNONS || !net->cstate.worldmodel || !net->entities ||
+        net->cstate.viewentity <= 0 || net->cstate.viewentity >= net->cstate.num_entities)
+        return nullptr;
+    // Before the first view switch a split seat can still see the previous player's view.
+    if (!owner.refdefSet && (!activeView || seat::inPlay() > 1))
+    {
+        const auto& org = net->entities[net->cstate.viewentity].origin;
+        eye             = {org[0], org[1], org[2] + net->cstate.viewheight};
+    }
+    else
+    {
+        const auto& org = (activeView ? *activeView : owner.refdef).vieworg;
+        eye             = {org[0], org[1], org[2]};
+    }
+    return net;
+}
+
 bool qvr::SeatCtx::isRemoteClient() const
 {
     return !svstatus::local().active && net_.cstatic.netcon && !net_.cstatic.demoplayback;

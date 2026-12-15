@@ -444,9 +444,10 @@ bool checkSeatSteps(const SeatCtx& first, const SeatCtx& second)
 bool localStep(int seatIndex, int ent, bool suppressed)
 {
     bool silent = suppressed;
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
     {
-        if (ctx.index() != seatIndex || ctx.viewEntity() != ent)
+        if (ctx.viewEntity() != ent)
             return;
         auto&        state = stepsBySeat.get(ctx);
         const double now   = vr_gametime;

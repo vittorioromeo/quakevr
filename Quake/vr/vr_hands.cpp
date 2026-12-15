@@ -1113,10 +1113,9 @@ glm::quat aimedController(const glm::quat& controller, int hand)
 
 void portalCrossing(int index, float yawDegrees)
 {
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    seat::withLocalSeat(index,
+                        [&](const SeatCtx& ctx)
     {
-        if (ctx.index() != index)
-            return;
         auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
         r.portalJumpPending = true;
         r.portalJumpYaw     = yawDegrees;

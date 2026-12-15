@@ -13,7 +13,7 @@ namespace seat
 {
 struct Dispatch;
 template <class Fn>
-void forEachLocalSeat(Fn&& fn);
+void withLocalSeat(int index, Fn&& fn);
 } // namespace seat
 
 class SeatCtx final
@@ -22,9 +22,10 @@ class SeatCtx final
     const clientseat_t& net_;
     glm::vec3           eye_;
 
+    [[nodiscard]] static const clientseat_t* sample(const seat::Seat& owner, const refdef_t* activeView, glm::vec3& eye);
     friend struct seat::Dispatch;
     template <class Fn>
-    friend void seat::forEachLocalSeat(Fn&&);
+    friend void seat::withLocalSeat(int, Fn&&);
     SeatCtx(seat::Seat& owner, const clientseat_t& net, const glm::vec3& eye) : seat_(owner), net_(net), eye_(eye)
     {
     }
@@ -100,30 +101,24 @@ const T& PerSeat<T, Lifetime::Managed, policy>::get(const SeatCtx& ctx) const
     return entries_[checked(ctx.index())].value;
 }
 
-// Includes the current seat. Skip disconnected, loading and uninitialised slots.
-// Never use ambient client globals in fn: its seat may differ from the current one.
+// A targeted event must never fall back to another seat. No network allocation or view switch.
+template <class Fn>
+void withLocalSeat(int i, Fn&& fn)
+{
+    if (i < 0 || i >= maxSeats || !plays(i))
+        return;
+    auto&     owner = at(i);
+    glm::vec3 eye;
+    if (const auto* net = SeatCtx::sample(owner, &owner == &current() ? &r_refdef : nullptr, eye))
+        fn(SeatCtx{owner, *net, eye});
+}
+
+// Includes the current seat. Use the supplied context because the active view can differ.
 template <class Fn>
 void forEachLocalSeat(Fn&& fn)
 {
     for (int i = 0; i < maxSeats; ++i)
-    {
-        const auto* net = plays(i) ? netIfMade(i) : nullptr;
-        if (!net || net->cstatic.signon != SIGNONS || !net->cstate.worldmodel || !net->entities ||
-            net->cstate.viewentity <= 0 || net->cstate.viewentity >= net->cstate.num_entities)
-            continue;
-        auto&      owner  = at(i);
-        const bool active = &owner == &current();
-        // Before the first view switch a split seat can still see the previous
-        // player's r_refdef. Use this player's own eye estimate on either side.
-        if (!owner.refdefSet && (!active || inPlay() > 1))
-        {
-            const auto& org = net->entities[net->cstate.viewentity].origin;
-            fn(SeatCtx{owner, *net, {org[0], org[1], org[2] + net->cstate.viewheight}});
-            continue;
-        }
-        const auto& eye = (active ? r_refdef : owner.refdef).vieworg;
-        fn(SeatCtx{owner, *net, {eye[0], eye[1], eye[2]}});
-    }
+        withLocalSeat(i, fn);
 }
 } // namespace seat
 } // namespace qvr

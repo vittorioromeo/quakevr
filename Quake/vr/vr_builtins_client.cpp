@@ -16,10 +16,9 @@ void withView(int seatIndex, Fn fn)
 {
     if (seatIndex < 0)
         return;
-    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
     {
-        if (ctx.index() != seatIndex)
-            return;
         const seat::Scope scope{ctx.mutableSeat()};
         fn();
     });
