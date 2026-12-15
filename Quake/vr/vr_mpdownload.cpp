@@ -8,6 +8,7 @@
 // mission packs, else the same way (leave, switch, join again); refused when this game lacks its data. The client's own
 // campaign comes back once it is disconnected (poll; vr_gamedir.cpp VR_JoinCampaign, VR_LeaveJoinedCampaign).
 
+#include "vr_svstatus.hpp"
 #include "vr_mpdownload.hpp"
 
 #include "vr_api_core.h"
@@ -17,7 +18,6 @@
 #include "cvars/vr_cvars_mp.hpp"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "client.h"
@@ -204,7 +204,7 @@ void mountOrInstall()
 void parsePackage()
 {
     const za::String sha{MSG_ReadString()};
-    if (sv.active)
+    if (svstatus::local().active)
     {
         return; // hosting: the server's own files (never sent to the host's own client)
     }
@@ -239,7 +239,7 @@ void parsePackage()
 void parseCampaign()
 {
     const za::String folder{MSG_ReadString()};
-    if (sv.active || folder.empty() || !VR_QuakeVRMounted())
+    if (svstatus::local().active || folder.empty() || !VR_QuakeVRMounted())
     {
         return; // hosting (the server's own campaign), or a game outside Quake VR's campaigns
     }
@@ -285,7 +285,7 @@ void poll()
     // (mpcampaign) Left the server whose campaign this game took: its own back (a game started here meanwhile: kept).
     if (VR_JoinedCampaignHeld() && pending.step == Step::Idle && !joiningAgain)
     {
-        if (sv.active)
+        if (svstatus::local().active)
         {
             VR_ForgetJoinedCampaign();
         }
@@ -363,19 +363,4 @@ extern "C" void VR_MpNoteConnect(const char* host)
         mpdownload::lastAddress  = za::String{host};
         browser::noteConnected(host); // (B13) first in the server browser's recent list
     }
-}
-
-extern "C" void VR_MpWritePackage(struct sizebuf_s* msg)
-{
-    if (!(sv.protocolflags & PRFL_QUAKEVR))
-    {
-        return;
-    }
-    // (mpcampaign) the campaign first: a client switching to it may mount the package after
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_CAMPAIGN);
-    MSG_WriteString(msg, VR_QuakeVRMounted() ? VR_CampaignFolder(VR_ActiveCampaign()) : "");
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_PACKAGE);
-    MSG_WriteString(msg, mapinstall::active().cStr());
 }

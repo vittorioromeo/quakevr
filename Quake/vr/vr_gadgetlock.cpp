@@ -1,18 +1,16 @@
 // vr_gadgetlock.cpp -- the wrist gadget locked while both hands hold one thing (vr_gadgetlock.hpp).
 
+#include "vr_seat_dispatch.hpp"
 #include "vr_gadgetlock.hpp"
 #include "vr_hand.hpp"
 #include "vr_axestick.hpp"
-#include "vr_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"
 #include "vr_foegrab.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_twohand.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -31,7 +29,7 @@ struct GadgetlockState
     const char* printed       = nullptr; // ... on the frame before (vr_debug_*: changes printed only)
     bool        printedLocked = false;   // ... and whether it was locked then
 };
-GadgetlockState state;
+seat::PerSeat<GadgetlockState, seat::Lifetime::Client, seat::Replication::Local> locks{"gadget lock"};
 
 [[nodiscard]] bool debugging()
 {
@@ -62,35 +60,12 @@ const char* bothHold()
     {
         return "the same embedded blade";
     }
-    // An enemy or a ragdoll: which one, from the listen server.
-    edict_t* player = progs::localPlayer();
-    if (!player || !sv.qcvm.edicts)
-    {
-        return nullptr;
-    }
-    // (The server's VM before foegrab::heldBy too: its NUM_FOR_EDICT reads the current VM, none in the view frame;
-    // judo_test crashed there holding a grunt with both hands, release 1.1 regression run.)
-    progs::ServerVm serverVm;
-    if (foegrab::holding(0) && foegrab::holding(1))
-    {
-        const int foe = foegrab::heldBy(player, 1);
-        if (foe > 0 && foe == foegrab::heldBy(player, 0))
-        {
-            return "the same enemy";
-        }
-    }
-    const int          num = NUM_FOR_EDICT(player);
-    box3d::RagdollHold held[2];
-    if (box3d::ragdollHold(num, 0, held[0]) && box3d::ragdollHold(num, 1, held[1]) && held[0].num > 0 &&
-        held[0].num == held[1].num)
-    {
-        return "the same body";
-    }
-    return nullptr;
+    return hostedHold(CL_SeatIndex(), foegrab::holding(0) && foegrab::holding(1));
 }
 
 bool locked()
 {
+    auto& state = locks.get(seat::currentCtx({}));
     if (state.frame == host_framecount)
     {
         return state.locked;

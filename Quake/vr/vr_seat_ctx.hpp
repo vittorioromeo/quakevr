@@ -72,6 +72,10 @@ public:
     {
         return eye_;
     }
+    [[nodiscard]] bool hasWorld() const
+    {
+        return net_.cstatic.state == ca_connected && client().worldmodel;
+    }
     [[nodiscard]] bool connected() const
     {
         return net_.cstatic.state == ca_connected && net_.cstatic.netcon;

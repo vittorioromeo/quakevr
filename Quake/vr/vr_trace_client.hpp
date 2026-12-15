@@ -15,6 +15,7 @@
 #endif
 
 #include "vr_trace_common.hpp"
+#include "vr_trace_hosted.hpp"
 #include "client.h"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
@@ -41,12 +42,6 @@ namespace qvr::worldtrace
 // world (the far room's). Neither crossing a gate: both endPos, as move gives. On a remote client (not hosting), traces
 // against its map, moving brushes and other players' drawn shapes without crossing gates. The gate links and
 // other entities' solidity are server-only. Nothing without a map or during demo playback.
-struct ShotStop
-{
-    glm::vec3 seen{0.f};
-    glm::vec3 at{0.f};
-    int       gates = 0; // the gates it went through
-};
 [[nodiscard]] za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type);
 
 // A line through the world's geometry and, with `brushEntities`, the moving brush models the

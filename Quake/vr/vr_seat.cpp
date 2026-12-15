@@ -1,10 +1,11 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_svstatus.hpp"
 #include "sys.h"
 #include "vr_seat_dispatch.hpp"
 #include "vr_players_iter.hpp"
-#include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
@@ -54,7 +55,6 @@
 #include "vr_pouchitems.hpp"
 #include "vr_view.hpp"
 #include "progs.h"
-#include "server.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
@@ -65,7 +65,7 @@
 
 bool qvr::SeatCtx::isRemoteClient() const
 {
-    return !sv.active && net_.cstatic.netcon && !net_.cstatic.demoplayback;
+    return !svstatus::local().active && net_.cstatic.netcon && !net_.cstatic.demoplayback;
 }
 
 namespace qvr::seat
@@ -721,11 +721,9 @@ void testSysseat()
     check(&view::drawnWeaponOf(1, 1) != &view::drawnWeaponOf(0, 1) && avatar::embedArmGapCmOf(1, 1) == 0.f &&
               avatar::embedArmGapCmOf(current().index, 1) == avatar::embedArmGapCm(1),
           "the stab's drawn weapon and the arms' gap read for a seat's own (seat 1's: none drawn, none solved)");
-    if (sv.active && svs.maxclients >= 1 && svs.clients[0].active)
+    if (const int entity = localmotion::activeEntity(0))
     {
-        const progs::ServerVm vm; // (NUM_FOR_EDICT reads the current VM's edicts: the server's, not the client's)
-        check(localSeatOf(NUM_FOR_EDICT(svs.clients[serverSlot(0) >= 0 ? serverSlot(0) : 0].edict)) == 0 &&
-                  localSeatOf(svs.maxclients + 1) == -1,
+        check(localSeatOf(entity) == 0 && localSeatOf(svstatus::local().capacity + 1) == -1,
               "the host's own player is seat 0's (localSeatOf), no player past the slots");
     }
     else

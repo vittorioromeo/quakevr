@@ -13,6 +13,8 @@
 #include "vr_geomod.hpp"
 #include "vr_permdecals.hpp"
 #include "vr_progs.hpp"
+#include "vr_clientworld.hpp"
+#include "host.h"
 #include "vr_edictindex.hpp"
 #include <glm/vec3.hpp>
 #include "q_defs.h"
@@ -30,7 +32,6 @@
 #include "server.h"
 #include "console.h"
 #include "screen.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -41,7 +42,6 @@
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_box3d.hpp"
-#include "vr_toolgun.hpp"
 #include "vr_climb.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_ropesim.hpp"
@@ -70,13 +70,11 @@
 #include "vr_water.hpp" // (watercrash: its floods' mesh build, a world reader on the pool)
 #include "vr_permanent.hpp"
 #include "vr_savefx.hpp"
-#include "vr_flashlight.hpp"
 #include "vr_props.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_runsetup.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_scenario.hpp"
-#include "vr_seat.hpp"
 #include "vr_tips.hpp"
 #include "vr_melee_shared.h"
 
@@ -95,7 +93,6 @@
 #include "vr_api_fs.h"
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
-#include "vr_api_client.h"
 #include "vr_api_content.h"
 
 
@@ -429,32 +426,6 @@ float* clientExtParms(int client)
     return clientExtSpawnParms(client);
 }
 
-int localPlayerSlot()
-{
-    return cls.state == ca_dedicated ? 0 : hostSlot();
-}
-
-int hostSlot()
-{
-    if (!sv.active || !svs.clients || cls.state == ca_dedicated)
-    {
-        return -1;
-    }
-    // (the loopback's server side is "LOCAL": net_loop.c; its slot keeps the connection from SV_ConnectClient on,
-    // before `active` is set, so a reset of the slot then still finds it its own: clientprefs::serverReset).
-    // Splitscreen: the current seat's loopback ("LOCAL <n>"), so each seat's client finds its own player.
-    const int seat = CL_SeatIndex();
-    for (int i = 0; i < svs.maxclients; i++)
-    {
-        const qsocket_s* sock = svs.clients[i].netconnection;
-        if (NET_QSocketLocalSeat(sock) == seat)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
 } // namespace qvr::progs
 
 using namespace qvr::progs;
@@ -753,7 +724,7 @@ extern "C" void VR_OnProgsLoaded()
         sv.protocolflags |= PRFL_QUAKEVR | PRFL_QUAKEVR_PROGS;
         Con_DPrintf("VR: Quake VR progs detected\n");
     }
-    else if (cls.state != ca_dedicated)
+    else if (!isDedicated)
     {
         // Another mod's progs, on the player's own server: VR in compatibility mode. The client
         // renders, tracks and aims with its hand (the hand's angles are .v_angle); the engine
@@ -818,22 +789,7 @@ extern "C" void VR_OnClearMemory()
     // VR_OnClientClearState; the server's at VR_OnSpawnServerBeforeLoad).
     resetServerWorld();
     qvr::diskcache::setInPlay(false); // a load from here (the cache's misses aren't "in play" until it ends)
-    // Every seat's client (splitscreen), each in its own scope: the other seats' were reset after the free, reading the
-    // freed world through their cl.worldmodel (the crash of 2026-12-12 at a changelevel: ROUND28.md, "splitcrash").
-    // A seat that has had no world since the last clear has nothing of it to forget (an unused seat's client is made too).
-    const int current = CL_SeatIndex();
-    for (int s = 0; s < qvr::seat::maxSeats; ++s)
-    {
-        if (!CL_SeatNetIfMade(s))
-        {
-            continue;
-        }
-        const qvr::seat::Scope in(qvr::seat::at(s));
-        if (cls.state != ca_dedicated && (s == current || cl.worldmodel || cl_entities))
-        {
-            VR_OnClientClearState();
-        }
-    }
+    qvr::clientworld::clearClients();
     // The map load's builds still on the pool (a load that failed half-way) finished first: they read the old world.
     joinWorldReaders();
     qvr::hull::keepForReload(); // (before the caches below let go of them: kept for the same map's next load)
@@ -1061,23 +1017,7 @@ void qvr::progs::modelCheck_f()
             }
         }
     }
-    int clientWrong = -1; // (no client)
-    if (cls.state == ca_connected && cls.signon == SIGNONS)
-    {
-        clientWrong = 0;
-        for (int i = 1; i <= models; i++)
-        {
-            const qmodel_t* m = cl.model_precache[i];
-            if (!m || ZA_STRCMP(m->name, sv.model_precache[i]) != 0)
-            {
-                clientWrong++;
-                if (verbose)
-                {
-                    Con_Printf("  model %d: server %s, client %s\n", i, sv.model_precache[i], m ? m->name : "(none)");
-                }
-            }
-        }
-    }
+    const int clientWrong = qvr::clientworld::compareModels(sv.model_precache, models, verbose);
     Con_Printf("vr_model_check: %d models (list %08x), %d entities: %d wrong; client: %d wrong\n",
                models,
                hash,
@@ -1640,7 +1580,7 @@ extern "C" void VR_OnLoadGame()
     qvr::foegrab::reset();
 
     callEntryPoint(sv_bindings.OnLoadGame);
-    qvr::flashlight::restoreState();
+    qvr::clientworld::restoreEquipment();
     qvr::drips::onLoadGame();  // (the save's wet things, read with it: given back once its map is in)
     qvr::savefx::onLoadGame(); // (the save's grass, moss and cobweb marks: put back as the client takes the map)
 }

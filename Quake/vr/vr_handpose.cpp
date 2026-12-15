@@ -28,7 +28,6 @@
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "world.h"
@@ -44,9 +43,8 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -107,17 +105,6 @@ struct PoseSeat
 }
 constexpr float strikePassEase = 0.15f; // s from let in to held out whole again
 
-// What a hand's point (and a gun's line) goes through, though its box is solid: a monster (anything that bleeds, not a
-// brush: below), and a thing a hand carries (doorgrab3: a crate went through as it bleeds; a broken door's piece, the
-// first solid one that doesn't, stopped the hand at its entity box -- the bounds of a panel lying tilted, up to 20
-// units off what is drawn -- so no fist ever reached its surface to take it. The fist meets such a thing as it is
-// drawn: held::grabTouch for the grip, its Box3D body for the push and the keep-out).
-[[nodiscard]] bool passes(const trace_t& tr)
-{
-    return tr.fraction < 1.f && tr.ent && static_cast<int>(tr.ent->v.solid) != SOLID_BSP &&
-           (tr.ent->v.takedamage != 0.f || progs::handCarried(tr.ent));
-}
-
 // Sweeps the hand's point from `from` to `to`. When it hits, `pos` stops along the axes the hit plane
 // faces where the point stopped, on the surface (the other axes are kept).
 // Monsters (anything that bleeds, not a brush) don't stop it: their boxes are much bigger than they
@@ -132,7 +119,7 @@ bool stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
 {
     const glm::vec3 point{0.f};
     auto tr = worldtrace::move(from, point, point, to, (xWallsOnly ? MOVE_NOMONSTERS : MOVE_NORMAL) | MOVE_PORTALS);
-    if (tr && passes(*tr))
+    if (tr && worldtrace::handPasses(*tr))
     {
         tr = worldtrace::move(from, point, point, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }
@@ -197,7 +184,7 @@ LineMemos lineMemos; // seat-shared: a search's own, made and dropped within one
 {
     const glm::vec3 zero{0.f};
     auto            tr = worldtrace::move(from, zero, zero, to, MOVE_NORMAL | MOVE_PORTALS);
-    if (tr && passes(*tr))
+    if (tr && worldtrace::handPasses(*tr))
     {
         tr = worldtrace::move(from, zero, zero, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }

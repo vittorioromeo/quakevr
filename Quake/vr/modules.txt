@@ -321,3 +321,13 @@ client local vr/vr_brushlight vr/vr_worldrelight
 server authoritative vr/vr_map_resources_server
 client local vr/vr_weapons_client
 shared replicated vr/vr_geomod_vis
+server authoritative vr/vr_progs
+client local vr/vr_flatswim vr/vr_proneroll vr/vr_seat vr/vr_teleport vr/vr_trace
+server authoritative vr/vr_local_motion_server vr/vr_trace_hosted vr/vr_teleport_fixture
+client local vr/vr_progs_client
+client local vr/vr_amb_flies vr/vr_discord vr/vr_emissive vr/vr_flatkick_stompgun vr/vr_flatplay
+client local vr/vr_gadgetlock vr/vr_grasshands vr/vr_handpose vr/vr_handreach_test vr/vr_hands
+client local vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
+server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
+client local vr/vr_menu vr/vr_menuui
+server authoritative vr/vr_menu_server

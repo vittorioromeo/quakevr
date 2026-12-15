@@ -1963,10 +1963,10 @@ int crossGates(glm::vec3 s, glm::vec3 e, int type, edict_t* passedict, trace_t& 
 } // namespace qvr::portals
 
 // Only the listen-server branch uses edict solidity and portal destinations.
-za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::hostedShotLine(const glm::vec3& start, const glm::vec3& end, int type)
+za::Optional<qvr::worldtrace::ShotStop> qvr::worldtrace::hostedShotLine(int seat, const glm::vec3& start, const glm::vec3& end, int type)
 {
     using namespace qvr::portals;
-    edict_t* const player = progs::localPlayer();
+    edict_t* const player = progs::loopbackPlayer(seat);
     if (!player)
         return za::nullOpt;
     progs::ServerVm serverVm;

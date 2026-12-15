@@ -27,6 +27,7 @@
 // -flatscreenmode implies no VR backend (vr_main.cpp's startBackend): the mode runs only while no headset session is
 // up, so the flag is what asks for no backend at all, and noteBackendImplied says so once.
 
+#include "vr_local_motion.hpp"
 #include "vr_flatplay.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -54,7 +55,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vid.h"
 #include "render.h"
 #include "client.h"
@@ -126,7 +127,6 @@
 #include "vr_handsource.hpp"
 #include "vr_hull.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_stereo.hpp"
 #include "vr_toolgun.hpp"
@@ -1438,16 +1438,7 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] float bodyAlong(const glm::vec3& org, const glm::vec3& dir, float most)
 {
     const za::Optional<trace_t> tr = worldtrace::move(org, glm::vec3{0.f}, glm::vec3{0.f}, org + dir * most, MOVE_NORMAL);
-    const edict_t* e = tr ? tr->ent : nullptr;
-    if (!tr || tr->fraction >= 1.f || e == nullptr || e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) ||
-        e->v.takedamage == 0.f)
-    {
-        return -1.f;
-    }
-    const glm::vec3 mid{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f,
-                        (e->v.absmin[1] + e->v.absmax[1]) * 0.5f,
-                        (e->v.absmin[2] + e->v.absmax[2]) * 0.5f};
-    return za::min(most, za::max(tr->fraction * most, glm::dot(mid - org, dir)));
+    return tr ? worldtrace::bodyDistance(*tr, org, dir, most) : -1.f;
 }
 
 [[nodiscard]] glm::vec3 meleeAimPoint(
@@ -3901,8 +3892,7 @@ void pollKeys()
     {
         return true;
     }
-    const edict_t* local = progs::localPlayer();
-    return local && local->v.waterlevel >= 2.f;
+    return localmotion::hosted(CL_SeatIndex()).waterLevel >= 2;
 }
 
 [[nodiscard]] bool crouchSwimOnly()

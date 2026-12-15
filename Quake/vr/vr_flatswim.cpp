@@ -44,7 +44,6 @@
 #include <glm/trigonometric.hpp>
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -60,7 +59,8 @@
 #include "vr_hands.hpp"
 #include "vr_handsource.hpp"
 #include "vr_particles.hpp"
-#include "vr_progs.hpp"
+#include "vr_local_motion_client.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_seat.hpp"
 #include "vr_trace_client.hpp"
 #include "tunables/vr_tunables_flat.hpp"
@@ -295,13 +295,13 @@ void addPose(Pose& sum, const Pose& p, float w)
 // the surface a stroke's splash. Louder the faster he swims.
 void strokeSound()
 {
-    const float    volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw().move);
-    const edict_t* local  = progs::localPlayer();
-    if (volume <= 0.f || !local)
+    const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw().move);
+    const auto  local  = localmotion::hosted(CL_SeatIndex());
+    if (volume <= 0.f || !local.valid)
     {
         return;
     }
-    const bool   under = static_cast<int>(local->v.waterlevel) >= 3;
+    const bool   under = static_cast<int>(local.waterLevel) >= 3;
     const int    k     = sw().strokes;
     sfx_t* const sfx   = !under              ? strokeSounds.surface[k % surfaceCount]
                          : sw().move >= 0.5f ? strokeSounds.hard[k % underCount]
@@ -357,7 +357,7 @@ void bubblesOff(int h, const glm::vec3& at, float w)
 
 void flatswimReport_f()
 {
-    const edict_t* local = progs::localPlayer();
+    const auto local = localmotion::hosted(CL_SeatIndex());
     Con_Printf(
         "flatswim: swimming %d in %.2f phase %.2f strokes %d speed %.0f move %.2f kinds fwd %.2f back %.2f side %+.2f up %.2f "
         "down %.2f water %d at %.0f %.0f %.0f\n",
@@ -372,10 +372,10 @@ void flatswimReport_f()
         sw().kind[Side],
         sw().kind[Up],
         sw().kind[Down],
-        local ? static_cast<int>(local->v.waterlevel) : -1,
-        local ? local->v.origin[0] : 0.f,
-        local ? local->v.origin[1] : 0.f,
-        local ? local->v.origin[2] : 0.f);
+        local.valid ? static_cast<int>(local.waterLevel) : -1,
+        local.valid ? local.origin[0] : 0.f,
+        local.valid ? local.origin[1] : 0.f,
+        local.valid ? local.origin[2] : 0.f);
     Con_Printf(
         "flatswim: water: %d stroke sounds (last %s; vr_flat_swim_sound %g), %d bubbles (vr_flat_swim_bubbles %g), "
         "hands open main %.2f off %.2f (vr_flat_swim_cup %g); particles live %d; main hand at %.0f %.0f %.0f\n",
@@ -470,20 +470,8 @@ void init()
 
 bool swimming()
 {
-    if (progs::ownSource() == progs::OwnSource::Client)
-    {
-        // sysaudit2: a remote client (no edict of his here: localPlayer is null, so he never swam): his water to the
-        // waist or deeper and off the ground, from what the server sends him (no waterlevel 3 nor noclip in it: under
-        // water on the bottom reads as walking, as a waist-deep wade does)
-        return cl.stats[STAT_HEALTH] > 0 && progs::ownInWater() && !cl.onground;
-    }
-    const edict_t* local = progs::localPlayer();
-    if (!local || local->v.health <= 0.f || static_cast<int>(local->v.movetype) == MOVETYPE_NOCLIP)
-    {
-        return false;
-    }
-    const int level = static_cast<int>(local->v.waterlevel);
-    return level >= 3 || (level == 2 && (static_cast<int>(local->v.flags) & FL_ONGROUND) == 0);
+    const auto player = localmotion::sample(seat::currentCtx({}));
+    return player.alive && !player.noclip && (player.waterLevel >= 3 || (player.waterLevel == 2 && !player.onGround));
 }
 
 bool freesHand()

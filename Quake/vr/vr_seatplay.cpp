@@ -68,23 +68,6 @@ struct Joins
            !n0->cstatic.demoplayback;
 }
 
-// The server slot seat s's loopback has (-1: none).
-[[nodiscard]] int seatplaySlotOf(const int s)
-{
-    if (!sv.active || !svs.clients)
-    {
-        return -1;
-    }
-    for (int i = 0; i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
 [[nodiscard]] int freeSlots()
 {
     int n = 0;
@@ -293,7 +276,7 @@ void seatplayStatus_f()
                    padOf(s),
                    n && n->cstatic.state == ca_connected ? "connected" : "not connected",
                    n ? n->cstatic.signon : 0,
-                   seatplaySlotOf(s),
+                   serverSlot(s),
                    name);
     }
 }
@@ -383,11 +366,11 @@ void go(const Step s)
 // The checks once seat 2 is in (first join and rejoin): its own slot (not the host's), its name, its client's player.
 void checkJoined(const char* when)
 {
-    const int slot = seatplaySlotOf(1);
+    const int slot = serverSlot(1);
     char      name[64];
     CL_SeatName(1, name, sizeof(name));
-    check(slot > 0 && seatplaySlotOf(0) == 0,
-          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, seatplaySlotOf(0)));
+    check(slot > 0 && serverSlot(0) == 0,
+          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, serverSlot(0)));
     check(slot >= 0 && !ZA_STRCMP(svs.clients[slot].name, name),
           va("%s: under its own name (\"%s\")", when, slot >= 0 ? svs.clients[slot].name : ""));
     const clientseat_t* n1 = CL_SeatNetIfMade(1);
@@ -437,7 +420,7 @@ void testFrame()
                 return;
             }
             checkJoined("joined");
-            t.slot      = seatplaySlotOf(1);
+            t.slot      = serverSlot(1);
             edict_t* p0 = playerOf(0);
             edict_t* p1 = playerOf(t.slot);
             if (!check(p0 && p1 && p1->v.health > 0.f, "seat 2's player spawned"))
@@ -548,10 +531,10 @@ void testFrame()
                 return;
             }
             checkJoined("back");
-            edict_t* p1 = playerOf(seatplaySlotOf(1));
+            edict_t* p1 = playerOf(serverSlot(1));
             if (!t.dm)
             {
-                check(seatplaySlotOf(1) == t.slot, va("back in his old slot (%d)", seatplaySlotOf(1)));
+                check(serverSlot(1) == t.slot, va("back in his old slot (%d)", serverSlot(1)));
                 check(p1 && p1->v.health == 70.f && p1->v.ammo_nails == 50.f,
                       va("back with his things (health %.0f, nails %.0f)",
                          p1 ? static_cast<double>(p1->v.health) : -1.0,
@@ -667,9 +650,9 @@ void testFrame()
                 return;
             }
             edict_t* p0 = playerOf(0);
-            edict_t* p1 = playerOf(seatplaySlotOf(1));
-            check(p0 && p1 && p0->v.health > 0.f && p1->v.health > 0.f && seatplaySlotOf(1) > 0,
-                  va("both play the new map (seat 2 in slot %d)", seatplaySlotOf(1)));
+            edict_t* p1 = playerOf(serverSlot(1));
+            check(p0 && p1 && p0->v.health > 0.f && p1->v.health > 0.f && serverSlot(1) > 0,
+                  va("both play the new map (seat 2 in slot %d)", serverSlot(1)));
             check(t.staleWorld == 0,
                   va("no seat's client on the old (freed) world after the exit (%d frames, seat %d)",
                      t.staleWorld,
@@ -779,11 +762,6 @@ static void deskJoinLeave()
         s + 1);
 }
 
-int serverSlot(const int s)
-{
-    return seatplaySlotOf(s);
-}
-
 int localSeatOf(const int ent)
 {
     if (ent <= 0 || !sv.active || !svs.clients || ent > svs.maxclients)
@@ -792,7 +770,7 @@ int localSeatOf(const int ent)
     }
     for (int s = 0; s < maxSeats; s++)
     {
-        if ((s == 0 || plays(s)) && seatplaySlotOf(s) == ent - 1)
+        if ((s == 0 || plays(s)) && serverSlot(s) == ent - 1)
         {
             return s;
         }

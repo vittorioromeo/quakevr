@@ -184,9 +184,9 @@ void qvr::menu::pathCheck_f()
         }
         data = reinterpret_cast<const char*>(file);
     }
-    else if (sv.active && sv.worldmodel && sv.worldmodel->entities)
+    else if (const auto* map = qvr::mapresources::world(); map && map->entities)
     {
-        data = sv.worldmodel->entities;
+        data = map->entities;
     }
     else
     {

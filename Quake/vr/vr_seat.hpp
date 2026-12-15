@@ -368,7 +368,7 @@ void              setDesk(int i);   // seat i (in play) is the desk seat (setPla
 [[nodiscard]] keydest_t keyDestOf(int i);
 void endOwnKeyDest(); // (setPlays, setDesk) the desk seat out: key_dest seat 0's again, the desk's menu shut
 void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
-[[nodiscard]] int serverSlot(int s);         // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
+[[nodiscard]] int serverSlot(int s);         // server slot of this seat's loopback, or -1
 void              registerMixedCommands();   // (vr_seatmixed_test.cpp) vr_seat_mixed_test
 void              mixedTestFrame();          // its per-frame step (CL_SeatFrame's)
 void              registerGestureCommands(); // (vr_seatgesture_test.cpp) vr_seat_gesture_test (revseat)

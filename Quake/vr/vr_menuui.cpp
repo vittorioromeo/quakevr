@@ -37,6 +37,9 @@
 //   canvas's viewport), the desktop mouse as the laser; its corners dragged move it, the wheel while dragging resizes
 //   it. The "-" and "+" buttons under the corner's buttons zoom the menu in every layout (zoomMenu).
 
+#include "vr_menu_server.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_svstatus.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -63,7 +66,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "wad.h"
 #include "vid.h"
@@ -104,7 +106,6 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "vr_renderdoc.hpp"
 #include "vr_panel.hpp"
 #include "vr_propose_defaults.hpp"
-#include "vr_progs.hpp"
 #include "vr_stereo.hpp"
 #include "vr_protocol.hpp"
 #include "vr_toolgun.hpp"
@@ -970,7 +971,7 @@ QuickSaveSeen quickSaveSeen;
     }
     if (tool == ToolToolgun)
     {
-        if (!sv.active || svs.maxclients != 1 || deathmatch.value)
+        if (!qvr::svstatus::local().singlePlayer() || qvr::menuserver::deathmatchGame())
         {
             return "Only in a local single-player game";
         }
@@ -982,7 +983,8 @@ QuickSaveSeen quickSaveSeen;
     }
     if (tool == ToolQuicksave)
     {
-        if (!sv.active)
+        const auto server = qvr::svstatus::local();
+        if (!server.active)
         {
             return "Not playing a local game";
         }
@@ -994,7 +996,7 @@ QuickSaveSeen quickSaveSeen;
         {
             return "Ironman: no saving";
         }
-        if (sv.nomonsters)
+        if (qvr::menuserver::noMonsters())
         {
             return "Cannot save with nomonsters";
         }
@@ -1002,11 +1004,11 @@ QuickSaveSeen quickSaveSeen;
         {
             return "Cannot save in intermission";
         }
-        if (svs.maxclients != 1 && deathmatch.value != 0.f) // (a coop host saves: vr_coopsave.cpp)
+        if (server.capacity != 1 && qvr::menuserver::deathmatchGame()) // (a coop host saves: vr_coopsave.cpp)
         {
             return "Cannot save deathmatch games";
         }
-        if (const edict_t* player = progs::localPlayer(); player && player->v.health <= 0)
+        if (const auto player = qvr::localmotion::hosted(CL_SeatIndex()); player.valid && !player.alive)
         {
             return "Cannot save a dead player";
         }
@@ -6023,45 +6025,14 @@ extern "C" int VR_MenuReopen()
 // safe pause in a fight. (Lava, slime and drowning go on hurting under it.)
 extern "C" cvar_t ui_live_preview; // menu.c
 
-namespace
-{
-
-[[nodiscard]] bool monsterHuntingIn()
-{
-    const edict_t* player = svs.clients[0].edict;
-    if (!player)
-    {
-        return false;
-    }
-    const int target = EDICT_TO_PROG(player);
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
-    {
-        const edict_t* e = EDICT_NUM(i);
-        if (!e->free && (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.enemy == target)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// (vrfps: asked from Host_AdvanceTime, where no QC VM is current: EDICT_NUM read through a null qcvm and crashed with
-// the menu open in VR; the server's VM made current for it, the one before put back, none included: progs::ServerVm.)
-[[nodiscard]] bool monsterHunting()
-{
-    const progs::ServerVm vm;
-    return monsterHuntingIn();
-}
-
-} // namespace
-
 extern "C" int VR_MenuRunsGame()
 {
-    if (ragtool::active() && key_dest == key_menu && sv.active && svs.maxclients == 1 && !cl.intermission)
+    if (ragtool::active() && key_dest == key_menu && qvr::svstatus::local().singlePlayer() && !cl.intermission)
     {
         return 1; // (the ragdoll tool: its subject moves on behind its page)
     }
-    if (!ui_live_preview.value || !vrActive() || key_dest != key_menu || !sv.active || svs.maxclients != 1 || cl.intermission)
+    if (!ui_live_preview.value || !vrActive() || key_dest != key_menu || !qvr::svstatus::local().singlePlayer() ||
+        cl.intermission)
     {
         return 0;
     }
@@ -6074,7 +6045,7 @@ extern "C" int VR_MenuRunsGame()
         case m_game:
         case m_gamepad:
         case m_vr:
-            return !monsterHunting();
+            return !qvr::menuserver::monsterHunting();
         default:
             return 0;
     }

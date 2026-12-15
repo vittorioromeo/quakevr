@@ -5,6 +5,8 @@
 // wall and a side wall (controls: no hand through walls). Each point held 24 frames; the hand as resolved
 // (hands::current) checked. One verdict line; ROUND26 "btnhand7".
 
+#include "vr_svstatus.hpp"
+#include "vr_scene_fixture.hpp"
 #include "vr_handreach_test.hpp"
 
 #include "q_types.h"
@@ -14,7 +16,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "server.h"
 #include "gl_model.h"
 #include "host.h"
 
@@ -117,11 +118,10 @@ void putHand(const glm::vec3& at)
 
 void judge(const Case& c)
 {
-    const hands::State& s    = hands::current();
-    const glm::vec3     at   = s.pos[HAND_MAIN];
-    const glm::vec3     push = handpose::wallPush(HAND_MAIN);
-    vec3_t              point{at.x, at.y, at.z};
-    const bool          inSolid = SV_PointContents(point) == CONTENTS_SOLID;
+    const hands::State& s       = hands::current();
+    const glm::vec3     at      = s.pos[HAND_MAIN];
+    const glm::vec3     push    = handpose::wallPush(HAND_MAIN);
+    const bool          inSolid = fixture::inSolid(at);
     const glm::vec3     chest   = avatar::torso(s).chest.pos;
     const bool ok = c.want == Want::Reach ? glm::distance(at, c.target) <= 1.f : !inSolid && glm::length(push) >= 1.f;
     Con_Printf(
@@ -167,7 +167,8 @@ void testFrame()
         finish();
         return;
     }
-    if (!sv.active || cls.signon != SIGNONS || !cl.worldmodel || q_strcasecmp(cl.worldmodel->name, "maps/e1m1.bsp"))
+    if (!svstatus::local().active || cls.signon != SIGNONS || !cl.worldmodel ||
+        q_strcasecmp(cl.worldmodel->name, "maps/e1m1.bsp"))
     {
         return;
     }

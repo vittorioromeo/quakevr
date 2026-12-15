@@ -71,27 +71,5 @@ void findToolgunCheats()
     {
         return c.cvar->value != 0.f;
     }
-    const edict_t* player = progs::seatPlayer();
-    if (!c.command || !player)
-    {
-        return false;
-    }
-    const int flags = static_cast<int>(player->v.flags);
-    if (!strcmp(c.command, "god"))
-    {
-        return (flags & FL_GODMODE) != 0;
-    }
-    if (!strcmp(c.command, "notarget"))
-    {
-        return (flags & FL_NOTARGET) != 0;
-    }
-    if (!strcmp(c.command, "noclip"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_NOCLIP;
-    }
-    if (!strcmp(c.command, "fly"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_FLY;
-    }
-    return false;
+    return qvr::menuserver::cheatEnabled(CL_SeatIndex(), c.command);
 }

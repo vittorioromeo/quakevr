@@ -1,5 +1,6 @@
 // vr_rubble.cpp -- a crater's rubble; see vr_rubble.hpp (docs/vr-port/DEFORMATION.md, "Path 3 stage C").
 
+#include "vr_map_resources.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -11,7 +12,6 @@
 #include "mathlib.h"
 #include "modelgen.h"
 #include "progs.h"
-#include "server.h"
 #include "client.h"
 #include "render.h"
 #include "gl_model.h"
@@ -36,7 +36,7 @@
 #include "vr_physsound.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_rubble.hpp"
 #include "vr_textweaks.hpp"
@@ -137,8 +137,10 @@ void putf(za::Vector<byte>& out, float v)
 
 [[nodiscard]] texture_t* findTexture(const char* name)
 {
-    qmodel_t* worlds[2] = {cl.worldmodel, sv.active ? sv.worldmodel : nullptr};
-    for (qmodel_t* w : worlds)
+    const auto*     map       = mapresources::world();
+    const auto*     localMap  = cl.worldmodel;
+    const qmodel_t* worlds[2] = {localMap, map != localMap ? map : nullptr};
+    for (const qmodel_t* w : worlds)
     {
         if (!w || !w->textures)
         {

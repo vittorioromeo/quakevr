@@ -8,13 +8,13 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "server.h"
 #include "client.h"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
 #include "vr_hull.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
+#include "vr_local_motion_client.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_units.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
@@ -93,7 +93,7 @@ Local local; // seat-shared: the headset's (one headset: seat 1 alone plays in V
     {
         return false;
     }
-    if (progs::ownInWater()) // (a remote client's too: sysaudit2)
+    if (localmotion::sample(seat::currentCtx({})).waterLevel >= 2) // (a remote client's too: sysaudit2)
     {
         return false;
     }

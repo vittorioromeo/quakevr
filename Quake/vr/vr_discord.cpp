@@ -26,6 +26,7 @@
 // ({"join": the room code}), and Discord's ACTIVITY_JOIN event (a SUBSCRIBE frame, then the event's "secret" read in
 // readFrames) -- the place is marked JOIN-HOOK below.
 
+#include "vr_svstatus.hpp"
 #include "vr_discord.hpp"
 #include <stdio.h>
 #include "vr_api_content.h"
@@ -35,12 +36,10 @@
 #include "strl_fn.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 
@@ -774,12 +773,8 @@ constexpr const char* testAppId = "123456789012345678";
     }
     else if (arenawaves::isArenaMap(cl.mapname))
     {
-        k.mode                   = Mode::Arena;
-        const progs::Bindings& b = progs::bindings();
-        if (sv.active && b.arenaWave)
-        {
-            k.wave = static_cast<int>(*b.arenaWave);
-        }
+        k.mode = Mode::Arena;
+        k.wave = svstatus::arenaWave();
     }
     else if (cl.gametype == GAME_DEATHMATCH)
     {

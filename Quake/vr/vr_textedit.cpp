@@ -654,7 +654,7 @@ namespace
 
 char stringScratch[MAXCMDLINE]; // seat-shared: one field edited at a time (a za::String field's text while edited)
 
-[[nodiscard]] bool held(int k)
+[[nodiscard]] bool textKeyHeld(int k)
 {
     return Key_Seat()->down[k] != 0;
 }
@@ -703,7 +703,7 @@ bool close(za::String& s, StringField& f, const textedit_t& te, int result)
 
 int key(za::String& s, StringField& f, int maxLen, int k, bool plainArrows)
 {
-    if (!plainArrows && (k == K_LEFTARROW || k == K_RIGHTARROW) && !held(K_SHIFT) && !held(K_CTRL))
+    if (!plainArrows && (k == K_LEFTARROW || k == K_RIGHTARROW) && !textKeyHeld(K_SHIFT) && !textKeyHeld(K_CTRL))
     {
         return TEXTEDIT_IGNORED;
     }
@@ -727,13 +727,13 @@ bool mouseDownField(textedit_t& te, Box& box, float x, float y)
     {
         return false;
     }
-    TextEdit_MouseDown(&te, TextEdit_PosAt(&te, x, box.x, box.size, box.first), held(K_SHIFT));
+    TextEdit_MouseDown(&te, TextEdit_PosAt(&te, x, box.x, box.size, box.first), textKeyHeld(K_SHIFT));
     return true;
 }
 
 void mouseMoveField(textedit_t& te, const Box& box, float x)
 {
-    if (!held(K_MOUSE1))
+    if (!textKeyHeld(K_MOUSE1))
     {
         TextEdit_MouseUp();
         return;

@@ -1618,7 +1618,7 @@ void runLaunchArenaCheck()
                   "Arena Mode: the armed humanoids' and smarter AI's settings on");
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/%s.sav", com_gamedir, runLaunchArenaSave);
-    t.tally.check(!VR_AutosaveAllowed(sv.name) && (t.arenaSaveBefore || !qvr::files::exists(path)),
+    t.tally.check(!VR_AutosaveAllowed(qvr::svstatus::local().mapName) && (t.arenaSaveBefore || !qvr::files::exists(path)),
                   name,
                   "Arena Mode: no autosave made (level start, 5 s in, a wave)");
     Cmd_ExecuteString("vr_autosave_now", src_command); // (refused, with its line)
@@ -1709,7 +1709,8 @@ void runLaunchPresetCheck(const char* what)
     t.tally.check(level && cvars && goreOk,
                   "runlaunch",
                   va("%s: the presets' settings as the run's Style, Gore and Armed Humanoids", what));
-    const bool grunts = !strcmp(sv.name, "e1m1") && runsetup::activeValue(runsetup::find("enemyrandom")) == 0;
+    const bool grunts = !strcmp(qvr::svstatus::local().mapName, "e1m1") &&
+                        runsetup::activeValue(runsetup::find("enemyrandom")) == 0;
     t.tally.check(runsetup::qcTest("VR_Run_PresetLaunchCheck", armedOn ? 1.f : 0.f, style == 1 ? 0.f : 1.f, grunts ? 1.f : 0.f),
                   "runlaunch",
                   va("%s: the map spawned with them: grunts %s, reloading %s (VR_Run_PresetLaunchCheck)",
@@ -1722,7 +1723,7 @@ void runLaunchCheck(const RunLaunchStep& s)
 {
     RunLaunchTest& t = runLaunch;
     char           what[128];
-    q_snprintf(what, sizeof(what), "%s (%s)", s.what, sv.name);
+    q_snprintf(what, sizeof(what), "%s (%s)", s.what, qvr::svstatus::local().mapName);
     bool spawned = true;
     bool now     = true;
     for (int i = 0; i < runsetup::count() && i < 64; i++)
@@ -1823,12 +1824,15 @@ void qvr::menu::runLaunchTestFrame()
     {
         t.tally.check(false,
                       "runlaunch",
-                      va("%s: timed out (sv %s, spawns %d)", s.what, sv.name, runsetup::mapSpawns() - t.spawns));
+                      va("%s: timed out (sv %s, spawns %d)",
+                         s.what,
+                         qvr::svstatus::local().mapName,
+                         runsetup::mapSpawns() - t.spawns));
         runLaunchEnd();
         return;
     }
-    if (runsetup::mapSpawns() == t.spawns || !sv.active || strcmp(sv.name, s.map) != 0 || cls.signon != SIGNONS ||
-        cl.stats[STAT_HEALTH] <= 0)
+    if (runsetup::mapSpawns() == t.spawns || !qvr::svstatus::local().active ||
+        strcmp(qvr::svstatus::local().mapName, s.map) != 0 || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0)
     {
         return;
     }
@@ -1939,8 +1943,8 @@ void qvr::menu::continueRowsTest_f()
     }
     if (!strcmp(phase, "save"))
     {
-        const edict_t* player = progs::localPlayer();
-        const bool     in     = cls.signon == SIGNONS && player && player->v.health > 0;
+        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        const bool in     = cls.signon == SIGNONS && player.alive;
         if (!in)
         {
             if (++t.waited > continueTestWaitFrames)
@@ -2027,9 +2031,9 @@ void qvr::menu::continueRowsTest_f()
     if (!strcmp(phase, "loaded"))
     {
         check(key_dest == key_game && m_state == m_none, "the menu closed");
-        check(sv.active && !strcmp(sv.name, "e1m1"), "the save loaded (e1m1)");
+        check(qvr::svstatus::local().active && !strcmp(qvr::svstatus::local().mapName, "e1m1"), "the save loaded (e1m1)");
         check(!strcmp(runsetup::summary(false), t.summary), "the run's choices back from the save");
-        check(static_cast<int>(skill.value) == 2, "skill 2 (Hard) back");
+        check(static_cast<int>(Cvar_VariableValue("skill")) == 2, "skill 2 (Hard) back");
         Con_Printf("continue_rows: the run after the load: %s\n", runsetup::summary(false));
         VR_LaunchContinueTestFixture(nullptr, continueTestSave, "");
         VR_LaunchContinueTestFixture(nullptr, continueTestCopy, "");
@@ -3655,9 +3659,8 @@ constexpr int       stopTestInputFrames = 3; // (the release: at the menu's firs
 constexpr int       stopTestMaxFrames   = 600; // (the give-up)
 [[nodiscard]] float stopTestSpeed()
 {
-    const edict_t* player = progs::localPlayer();
-    return player ? za::sqrt(player->v.velocity[0] * player->v.velocity[0] + player->v.velocity[1] * player->v.velocity[1])
-                  : 0.f;
+    const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+    return za::sqrt(player.velocity.x * player.velocity.x + player.velocity.y * player.velocity.y);
 }
 } // namespace
 
@@ -3687,8 +3690,8 @@ void qvr::menu::stopTest_f()
     }
     if (!strcmp(phase, "in"))
     {
-        const edict_t* player = progs::localPlayer();
-        if (!(cls.signon == SIGNONS && player && player->v.health > 0))
+        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        if (!(cls.signon == SIGNONS && player.alive))
         {
             next("in");
             return;
@@ -3721,12 +3724,10 @@ void qvr::menu::stopTest_f()
             return;
         }
         check(key_dest == key_menu, "the menu open");
-        PR_SwitchQCVM(&sv.qcvm); // (its monster check reads the server's edicts: a console command has no VM active)
         const bool runs = VR_MenuRunsGame() != 0;
-        PR_SwitchQCVM(nullptr);
         check(runs, "the game running on under it (live preview)");
         check(CL_MoveButtonsHeld() == 0, "no movement button held once it opened");
-        check(svs.clients[0].cmd.forwardmove == 0.f && svs.clients[0].cmd.sidemove == 0.f, "the server's move 0");
+        check(qvr::menuserver::stationaryInput(CL_SeatIndex()), "the server's move 0");
         t.frames = 0;
         next("rest");
         return;
@@ -3737,7 +3738,10 @@ void qvr::menu::stopTest_f()
         {
             if (t.frames % 24 == 0)
             {
-                Con_Printf("menu_stop: speed %.0f at %d frames (server time %.2f)\n", stopTestSpeed(), t.frames, sv.qcvm.time);
+                Con_Printf("menu_stop: speed %.0f at %d frames (server time %.2f)\n",
+                           stopTestSpeed(),
+                           t.frames,
+                           qvr::svstatus::local().mapTime);
             }
             next("rest");
             return;

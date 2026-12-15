@@ -18,14 +18,15 @@
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"
-#ifndef QVR_SERVER_TU
-    #include "client.h"
-#endif
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 
+namespace qvr::seat
+{
+[[nodiscard]] int serverSlot(int seat);
+}
 namespace qvr::progs
 {
 
@@ -345,6 +346,7 @@ struct ServerVm
     ServerVm& operator=(const ServerVm&) = delete;
 };
 
+// Legacy console and host dispatch. New features pass a seat explicitly.
 // The slot of this game's own client on the server it hosts: the loopback connection's (always 0 since the host's
 // client takes slot 0 even in a loaded coop game: VR_CoopPickSlot, REVIEW_MP_2026-11-18 finding 3); -1 when not
 // hosting, on a dedicated server, or before that client connects. Any current VM.
@@ -370,6 +372,12 @@ struct ServerVm
     return clientSlotOfNum(static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size));
 }
 
+// Only the specified local seat. A disconnected seat never inherits the host player.
+[[nodiscard]] inline edict_t* loopbackPlayer(int seatIndex)
+{
+    const int slot = seat::serverSlot(seatIndex);
+    return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
+}
 // The local (listen) server's player, its own client's edict (hostSlot); null when not hosting or that client is not in
 // the game. A dedicated server's: client 0's, as before (it has no own client).
 [[nodiscard]] int             localPlayerSlot();
@@ -382,61 +390,6 @@ struct ServerVm
     const int slot = localPlayerSlot();
     return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
 }
-
-#ifndef QVR_SERVER_TU
-// The own player as the client-side code asks after him (MP_PLAN.md, B9 review #6): one answer whoever runs him. Edict:
-// this game hosts him (localPlayer); Client: a remote client, what the client has of him (the prediction's ground and
-// water, its own map's brushes to trace against); None: neither (hosting with nobody in slot 0 yet, not connected, no map).
-enum class OwnSource : int
-{
-    None,
-    Edict,
-    Client
-};
-[[nodiscard]] inline OwnSource ownSource()
-{
-    if (localPlayer())
-    {
-        return OwnSource::Edict;
-    }
-    return !sv.active && cls.state == ca_connected && cl.worldmodel ? OwnSource::Client : OwnSource::None;
-}
-
-// The own player on the ground and not swimming (his waterlevel under 2; ownSource's answer).
-[[nodiscard]] inline bool ownStanding()
-{
-    switch (ownSource())
-    {
-        case OwnSource::Edict:
-        {
-            const edict_t* p = localPlayer();
-            return (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0 && p->v.waterlevel < 2.f;
-        }
-        case OwnSource::Client:
-            return cl.onground && !cl.inwater;
-        case OwnSource::None:
-            break;
-    }
-    return false;
-}
-
-// The own player in water to his waist or deeper (waterlevel 2 or more; ownSource's answer: a remote client's from
-// svc_clientdata's SU_INWATER, which is that) -- sysaudit2: a remote client's own water.
-[[nodiscard]] inline bool ownInWater()
-{
-    switch (ownSource())
-    {
-        case OwnSource::Edict:
-            return localPlayer()->v.waterlevel >= 2.f;
-        case OwnSource::Client:
-            return cl.inwater != 0;
-        case OwnSource::None:
-            break;
-    }
-    return false;
-}
-
-#endif
 
 // The local server's first player slot, client 0's edict (edict 1), whether or not a client is in it yet; null when
 // not hosting. After an `if(!sv.active) return;` guard (svs.maxclients is always at least 1) it is the old
@@ -646,6 +599,10 @@ void gameCode_f();
 
 } // namespace qvr::progs
 
+namespace qvr::seat
+{
+[[nodiscard]] int serverSlot(int seat);
+}
 namespace qvr::progs
 {
 void propQueriesTest_f();

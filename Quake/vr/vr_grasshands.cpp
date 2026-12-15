@@ -1,5 +1,6 @@
 // vr_grasshands.cpp -- see vr_grasshands.hpp.
 
+#include "vr_scene_fixture.hpp"
 #include "vr_grasshands.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -11,7 +12,6 @@
 #include "vr_grasssound.hpp"
 #include "vr_avatar.hpp"
 #include "vr_portals.hpp"
-#include "vr_progs.hpp"
 #include "vr_hands.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -43,7 +43,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "progs.h"
-#include "server.h"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -460,21 +459,9 @@ void handTo(const char* hand, const glm::vec3& p)
 
 // You thrown straight up as a jump throws you (270 units/s: 45 units up), walking (the test's setpos left noclip on,
 // where +jump only drifts up).
-void launchPlayer(const float up = 270.f)
+void launchPlayer(float up = 270.f)
 {
-    progs::ServerVm vm;
-    edict_t*        pl = sv.active ? progs::localPlayer() : nullptr;
-    if (!pl)
-    {
-        return;
-    }
-    pl->v.movetype = MOVETYPE_WALK;
-    if (up <= 0.f)
-    {
-        return; // (walking only: you come down on the floor and stand on it)
-    }
-    pl->v.velocity[2] = up;
-    pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+    fixture::launchPlayer(CL_SeatIndex(), up);
 }
 
 // A check of a hand at a height over the floor: false, with a line saying so, where the mock could not put the hand

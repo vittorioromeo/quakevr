@@ -34,7 +34,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "world.h"
 #include "Zancle/Math/Fabs.hpp"
@@ -47,9 +46,11 @@
 #include "vr_hue.hpp"
 #include "vr_lines.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
+#include "vr_local_motion_client.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
+#include "vr_teleport_fixture.hpp"
 #include "vr_seat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_mem.hpp"
@@ -132,7 +133,8 @@ void teleportUp_f()
     {
         return false;
     }
-    return progs::ownStanding();
+    const auto player = localmotion::sample(seat::currentCtx({}));
+    return player.onGround && player.waterLevel < 2;
 }
 
 // A floor under the player's box at `at` within `drop` units: where the box comes down on it.
@@ -311,14 +313,14 @@ void bothCheck(bool ok, const char* what)
     }
 }
 
-[[nodiscard]] glm::vec3 bothOrigin(const edict_t* p)
+[[nodiscard]] glm::vec3 bothOrigin(const localmotion::Sample* p)
 {
-    return {p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    return {p->origin[0], p->origin[1], p->origin[2]};
 }
 
-[[nodiscard]] float bothSpeed(const edict_t* p)
+[[nodiscard]] float bothSpeed(const localmotion::Sample* p)
 {
-    return glm::length(glm::vec2{p->v.velocity[0], p->v.velocity[1]});
+    return glm::length(glm::vec2{p->velocity[0], p->velocity[1]});
 }
 
 [[nodiscard]] float bothFlat(glm::vec3 a, glm::vec3 b)
@@ -331,32 +333,22 @@ void bothCheck(bool ok, const char* what)
     return hands::current().headAngles.y;
 }
 
-[[nodiscard]] bool bothGrounded(const edict_t* p)
+[[nodiscard]] bool bothGrounded(const localmotion::Sample* p)
 {
-    return (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    return p->onGround;
 }
 
 // Back to vrtesthall's open floor facing its 640 free units (unless "here").
-void bothPlace(edict_t* p)
+void bothPlace(localmotion::Sample* p)
 {
-    if (both.here)
+    if (!both.here)
     {
-        return;
+        teleportfixture::place(0);
+        *p = localmotion::hosted(0);
     }
-    progs::ServerVm serverVm;
-    const float     at[3] = {0.f, -288.f, 25.f};
-    for (int k = 0; k < 3; k++)
-    {
-        p->v.origin[k] = p->v.oldorigin[k] = at[k];
-        p->v.velocity[k]                   = 0.f;
-    }
-    p->v.angles[PITCH] = p->v.angles[ROLL] = p->v.v_angle[PITCH] = p->v.v_angle[ROLL] = 0.f;
-    p->v.angles[YAW] = p->v.v_angle[YAW] = 90.f;
-    p->v.fixangle                        = 1;
-    SV_LinkEdict(p, true);
 }
 
-void bothNext(const edict_t* p, const char* commands)
+void bothNext(const localmotion::Sample* p, const char* commands)
 {
     both.phase++;
     both.frames = 0;
@@ -391,7 +383,8 @@ void bothTimeout(const char* what)
 // frames, a settle), and gives up after bothPhaseFrames.
 void bothTick()
 {
-    edict_t* p = progs::localPlayer();
+    auto  sample = localmotion::hosted(0); // bothTick tests seat 0 only
+    auto* p      = sample.valid ? &sample : nullptr;
     if (!p)
     {
         if (++both.frames > bothPhaseFrames)
@@ -687,13 +680,13 @@ Status status()
 
 void playerBox(glm::vec3& lo, glm::vec3& hi)
 {
-    lo = {-16.f, -16.f, -24.f};
-    hi = {16.f, 16.f, 32.f};
-    if (const edict_t* p = progs::localPlayer();
-        p && p->v.maxs[0] - p->v.mins[0] == 32.f && p->v.maxs[1] - p->v.mins[1] == 32.f)
+    lo                = {-16.f, -16.f, -24.f};
+    hi                = {16.f, 16.f, 32.f};
+    const auto player = localmotion::hosted(CL_SeatIndex());
+    if (player.valid && player.maxs.x - player.mins.x == 32.f && player.maxs.y - player.mins.y == 32.f)
     {
-        lo = {p->v.mins[0], p->v.mins[1], p->v.mins[2]};
-        hi = {p->v.maxs[0], p->v.maxs[1], p->v.maxs[2]};
+        lo = player.mins;
+        hi = player.maxs;
     }
 }
 

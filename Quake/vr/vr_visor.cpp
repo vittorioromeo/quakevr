@@ -1,5 +1,6 @@
 // vr_visor.cpp -- see vr_visor.hpp.
 
+#include "vr_scene_fixture.hpp"
 #include "vr_visor.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_hash.hpp"
@@ -42,7 +43,6 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_stereo.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponwheel.hpp"
@@ -1912,12 +1912,7 @@ void fx_f()
     else if (!q_strcasecmp(what, "hit"))
     {
         // A real hit's damage message, no health taken: the server sends the player's dmg_take as T_Damage leaves it.
-        if (edict_t* const pl = progs::localPlayer())
-        {
-            const progs::ServerVm vm;
-            pl->v.dmg_take += static_cast<float>(Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 255) : 20);
-            pl->v.dmg_inflictor = EDICT_TO_PROG(pl);
-        }
+        fixture::damageFlash(CL_SeatIndex(), Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 255) : 20);
     }
     else if (!q_strcasecmp(what, "boot"))
     {

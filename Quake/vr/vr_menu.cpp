@@ -12,6 +12,10 @@
 // vr_menu_pages_debug.cpp, vr_menu_pages_gameplay.cpp and vr_menu_pages_settings.cpp; what they share with this file is
 // in vr_menu_internal.hpp.
 
+#include "vr_map_resources.hpp"
+#include "vr_menu_server.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_svstatus.hpp"
 #include <stddef.h>
 #include <stdlib.h>
 #include "q_types.h"
@@ -38,7 +42,6 @@
 #include "q_items.h"         // (its .inc files)
 #include "q_limits.h"        // (its .inc files)
 #include "q_sound.h"         // (its .inc files)
-#include "server.h"          // (its .inc files)
 #include "vid.h"             // (its .inc files)
 #include "vr_ad.hpp"         // (its .inc files)
 #include "vr_alloccount.h"   // (its .inc files)
@@ -101,7 +104,6 @@
 #include "vr_motion.hpp"
 #include "vr_motion_review.hpp"
 #include "vr_motion_take.hpp"
-#include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_relight.hpp"
 #include "vr_serverrules.hpp"
@@ -465,7 +467,7 @@ void runCommand(const char* text)
 // Whether the loaded progs carry the QC tests (QC/vr_macros.qc QVR_TESTS).
 [[nodiscard]] bool qcTestsBuilt()
 {
-    return qvr::progs::qcTestsPresent();
+    return qvr::menuserver::qcTestsPresent();
 }
 
 [[nodiscard]] const char* qcTestsNotice()

@@ -14,6 +14,7 @@
 
 namespace qvr::gadgetlock
 {
+[[nodiscard]] const char* hostedHold(int seat, bool bothGrab);
 
 // Whether the gadget ignores input now (computed once a frame; vr_debug_bullettime or vr_debug_gadget_button: its
 // changes printed, "gadget lock: ...").

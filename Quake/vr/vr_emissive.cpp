@@ -1,5 +1,6 @@
 // vr_emissive.cpp -- see vr_emissive.hpp.
 
+#include "q_entity_effects.h"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -10,7 +11,6 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -41,7 +41,7 @@
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_view.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_portals.hpp"

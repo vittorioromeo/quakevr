@@ -11910,3 +11910,9 @@ Windows dev and both release checks, Android native, 75 boundary probes, 254 sea
 On start, an empty area of the same tiled face as a weed produced one cut and one clipping at (68, 428, -60). The solid cover trace still passed because the tile itself is exposed. Grout and height-masked growth now index actual roots by cut cell as chunks stream in. Check nearby roots on this floor, including their height, burn and carve state, before writing the cut or triggering sound. Drop the clipping at the weed. No allocations on the sweep path.
 
 The regression inspects generated geometry independently and checks both a bare tile and a real weed on the same face. Mock VR 29/29, flatscreen 24/24, texture marks 12/12 plus 3/3 after restart. Windows dev and both release compile checks passed.
+
+### Separate the player VM, client movement and menus (2026-12-15)
+
+The server resolves explicit loopback seats and exposes movement samples. The seat, client traces, hands, swimming, prone and teleport code no longer include the server VM. Menu condition checks, package writing, hosted traces and test scene mutations run on the server. Client world resets and preload comparisons run on the client. A wrist gadget's lock and grace period belong to its own seat.
+
+Windows dev and release with and without tests, native Android, 90 boundary probes, both seat matrices and ten selected multiplayer scenarios passed. Menu stop, reach, teleports, seated play, prone vent, visor, flies and grass checks passed. The grass jump could not be checked on that slope. Stance diagnostics now activate the correct VM before checking the player's hull. The flatplay lock and flatswim old-eye checks failed identically on the pre-change binary.

@@ -16,6 +16,8 @@
 // test values for that check alone (sideRows; the pose and the knee's clearance are his rows'). Each wait is a
 // condition; one past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_gun_test: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_seat.hpp"
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
@@ -28,14 +30,12 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "server.h"
 #include "progs.h"
 #include "vr_flatplay.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
@@ -402,7 +402,7 @@ void gunStep(GunTest& t)
     switch (t.stage)
     {
         case GunStage::Wait:
-            if (progs::localPlayer() && cl.onground && t.frames > 2)
+            if (localmotion::activeEntity(CL_SeatIndex()) && cl.onground && t.frames > 2)
             {
                 t.stage  = GunStage::Setup;
                 t.frames = 0;
@@ -505,7 +505,7 @@ void stompGunTestInit()
 void stompGunTestFrame()
 {
     GunTest& t = gunTst;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !svstatus::local().active || cls.signon != SIGNONS)
     {
         return;
     }

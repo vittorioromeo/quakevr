@@ -6,6 +6,7 @@
 // VR_ClientPingMs). The pings are the server's own measure of each player's moves (sv_user.c's ping_times), as the
 // scoreboard's `ping`.
 
+#include "vr_progs.hpp"
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "common.h"
@@ -25,6 +26,11 @@ bool Status::onMap(const char* name) const
     return active && !q_strcasecmp(mapName, name);
 }
 
+int arenaWave()
+{
+    const float* wave = progs::bindings().arenaWave;
+    return sv.active && wave ? static_cast<int>(*wave) : 0;
+}
 Status local()
 {
     const auto& server = sv;

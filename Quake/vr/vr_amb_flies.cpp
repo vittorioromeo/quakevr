@@ -1,5 +1,6 @@
 // vr_amb_flies.cpp -- flies round corpses and gibs (ambwebs): vr_amb_flies.hpp says how.
 
+#include "vr_scene_fixture.hpp"
 #include "vr_amb_flies.hpp"
 #include "vr_portals.hpp"
 #include "vr_amb_webs.hpp"
@@ -47,7 +48,6 @@
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_progs.hpp"   // (the test: the monster nearest you)
 #include "vr_toolact.hpp" // (the test: removed as the toolgun does)
 
 namespace qvr::ambflies
@@ -745,36 +745,6 @@ void test_f()
     return nullptr;
 }
 
-// The monster nearest you on the server, living or dead (its entity number, 0: none), and where it is.
-[[nodiscard]] int nearestMonster(const bool alive, glm::vec3& at)
-{
-    if (!sv.active)
-    {
-        return 0;
-    }
-    const progs::ServerVm vm;
-    const edict_t*        me   = progs::playerEdict();
-    int                   best = 0;
-    float                 bestD{1e9f};
-    for (int i = 1; me && i < qcvm->num_edicts; ++i)
-    {
-        const edict_t* e = EDICT_NUM(i);
-        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || (e->v.health > 0.f) != alive || !e->v.modelindex)
-        {
-            continue;
-        }
-        const glm::vec3 p{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        const float     d = glm::length(p - glm::vec3{me->v.origin[0], me->v.origin[1], me->v.origin[2]});
-        if (d < bestD)
-        {
-            bestD = d;
-            best  = i;
-            at    = p;
-        }
-    }
-    return best;
-}
-
 // Entity `num` removed as the toolgun's Remove does (the host's path: QC VR_Toolgun_Remove).
 void toolgunRemove(const int num)
 {
@@ -995,7 +965,7 @@ void testFrame()
         case Step::RemoveSpawn:
         {
             glm::vec3 at{0.f};
-            const int num = test.frames < 36 ? 0 : nearestMonster(true, at);
+            const int num = test.frames < 36 ? 0 : fixture::nearestMonster(CL_SeatIndex(), true, at);
             if (!num)
             {
                 return;
@@ -1035,7 +1005,7 @@ void testFrame()
         {
             // (its corpse once it lies still: its death frames played, before the flies' delay)
             glm::vec3 at{0.f};
-            const int num = test.frames < 72 ? 0 : nearestMonster(false, at);
+            const int num = test.frames < 72 ? 0 : fixture::nearestMonster(CL_SeatIndex(), false, at);
             if (!num)
             {
                 return;

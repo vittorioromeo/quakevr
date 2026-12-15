@@ -2,9 +2,9 @@
 
 #include "q_types.h"
 #include "vr_client.hpp"
-#include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_playerhit.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -15,7 +15,6 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "progs.h"
-#include "server.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
@@ -208,8 +207,8 @@ const za::Vector<int>& brushModelEntities()
 
 za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type)
 {
-    if (sv.active)
-        return hostedShotLine(start, end, type);
+    if (svstatus::local().active)
+        return hostedShotLine(CL_SeatIndex(), start, end, type);
     const auto ctx = seat::currentCtx();
     if (!ctx.client().worldmodel || !ctx.isRemoteClient())
         return za::nullOpt;
@@ -244,32 +243,13 @@ za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, in
 
 za::Optional<trace_t> move(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
-    if (const progs::OwnSource own = progs::ownSource(); own != progs::OwnSource::Edict)
-    {
-        if (own == progs::OwnSource::None || cls.demoplayback)
-        {
-            return za::nullOpt; // (hosting with nobody in slot 0 yet, no map, or a demo: as before)
-        }
-        return za::makeOptional(clientMove(start, mins, maxs, end, type & ~MOVE_PORTALS, pass));
-    }
-
-    qcvm_t* oldvm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    edict_t* passEdict = pass > 0 && pass < qcvm->num_edicts ? EDICT_NUM(pass) : progs::localPlayer();
-
-    vec3_t  a{start.x, start.y, start.z};
-    vec3_t  b{end.x, end.y, end.z};
-    vec3_t  lo{mins.x, mins.y, mins.z};
-    vec3_t  hi{maxs.x, maxs.y, maxs.z};
-    trace_t tr;
-    if (!(type & MOVE_PORTALS) || !VR_PortalReachMove(progs::localPlayer(), a, lo, hi, b, type & ~MOVE_PORTALS, &tr))
-    {
-        tr = SV_Move(a, lo, hi, b, type & ~MOVE_PORTALS, passEdict);
-    }
-
-    PR_PopQCVM(oldvm);
-    return za::makeOptional(tr);
+    if (svstatus::local().active)
+        return hostedMove(CL_SeatIndex(), start, mins, maxs, end, type, pass);
+    if (!seat::currentCtx({}).hasWorld() || cls.demoplayback)
+        return za::nullOpt;
+    return za::makeOptional(clientMove(start, mins, maxs, end, type & ~MOVE_PORTALS, pass));
 }
+
 
 trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {

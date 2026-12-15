@@ -1,5 +1,7 @@
 // vr_seated.cpp -- seated play (vr_seated.hpp; docs/vr-port/SEATED.md).
 
+#include "client.h"
+#include "vr_local_motion.hpp"
 #include "vr_seated.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -24,7 +26,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_hull.hpp"
-#include "vr_progs.hpp"
 #include "vr_main.hpp"
 #include "vr_setup.hpp"
 #include "vr_units.hpp"
@@ -111,15 +112,7 @@ void seatedStatus_f()
                lift(),
                crouch.on ? "on" : "off",
                crouch.eased);
-    if (edict_t* pl = progs::localPlayer())
-    {
-        // The server's side (a game you host): QC's .vr_stand, the crouched box, lying down (flat play: always standing).
-        Con_Printf("seated: server stand %.2f, crouched %d, prone %d, view height %.1f\n",
-                   progs::fieldFloatOr(pl, progs::fields().vr_stand, -1.f),
-                   hull::isCrouched(pl) ? 1 : 0,
-                   hull::localProne(),
-                   pl->v.view_ofs[2]);
-    }
+    localmotion::printStance(CL_SeatIndex());
     const hands::State& s = hands::current();
     if (!s.valid)
     {

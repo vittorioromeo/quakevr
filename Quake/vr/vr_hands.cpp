@@ -1,5 +1,6 @@
 // vr_hands.cpp -- see vr_hands.hpp.
 
+#include "vr_local_motion.hpp"
 #include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -52,12 +53,11 @@
 #include "vr_timescale.hpp"
 #include "vr_torso.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_seated.hpp"
 #include "vr_seat.hpp"
 #include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_weapons.hpp"
 
@@ -815,11 +815,11 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // at the defaults (redmove: the VR slide's feet had sunk 2.8 units under the flat slide's).
     if (const float share = slide::viewDropShare(); share > 0.f)
     {
-        const edict_t* pl        = progs::localPlayer();
-        const float    flatEye   = units::flatBodyEyeHeight();
-        const float    flatFloor = rig().state.playerOrigin.z + (pl != nullptr ? pl->v.mins[2] : -24.f) + 46.f +
-                                   flatplay::bodyEyeLift(flatEye, m2u) - flatEye * m2u;
-        const float    bodyFloor = rig().state.head.z - rig().state.headHeight * m2u;
+        const auto  pl        = localmotion::hosted(CL_SeatIndex());
+        const float flatEye   = units::flatBodyEyeHeight();
+        const float flatFloor = rig().state.playerOrigin.z + (pl.valid ? pl.mins.z : -24.f) + 46.f +
+                                flatplay::bodyEyeLift(flatEye, m2u) - flatEye * m2u;
+        const float bodyFloor = rig().state.head.z - rig().state.headHeight * m2u;
         rig().state.headHeight += share * (bodyFloor - flatFloor) / m2u;
     }
 

@@ -1066,7 +1066,6 @@ Quake/vr/vr_amb_flies.cpp|@cl_numvisedicts 2
 Quake/vr/vr_amb_flies.cpp|@cl_visedicts 2
 Quake/vr/vr_amb_flies.cpp|@loop:for(inti=0;i<cl_numvisedicts;++i) 2
 Quake/vr/vr_amb_flies.cpp|@r_refdef 6
-Quake/vr/vr_amb_flies.cpp|@sv 1
 Quake/vr/vr_amb_fx.cpp|@cl 20
 Quake/vr/vr_amb_fx.cpp|@cl_entities 5
 Quake/vr/vr_amb_fx.cpp|@loop:for(inti=1;i<cl.num_entities;++i) 1
@@ -1984,7 +1983,6 @@ Quake/vr/vr_disarmviz.cpp|@loop:for(inte=1;e<=za::min(cl.maxclients,MAX_SCOREBOA
 Quake/vr/vr_disarmviz.cpp|@sv 10
 Quake/vr/vr_disarmviz.cpp|viz 1
 Quake/vr/vr_discord.cpp|@cl 7
-Quake/vr/vr_discord.cpp|@sv 1
 Quake/vr/vr_discord.cpp|current 1
 Quake/vr/vr_discord.cpp|handed 1
 Quake/vr/vr_discord.cpp|handedAny 1
@@ -2295,8 +2293,6 @@ Quake/vr/vr_flatkick_stomp.cpp|@cl 9
 Quake/vr/vr_flatkick_stomp.cpp|@localPlayer 2
 Quake/vr/vr_flatkick_stomp.cpp|@sv 1
 Quake/vr/vr_flatkick_stompgun.cpp|@cl 9
-Quake/vr/vr_flatkick_stompgun.cpp|@localPlayer 1
-Quake/vr/vr_flatkick_stompgun.cpp|@sv 1
 Quake/vr/vr_flatkick_tilt.cpp|@cl 10
 Quake/vr/vr_flatkick_tilt.cpp|@localPlayer 1
 Quake/vr/vr_flatkick_tilt.cpp|@sv 1
@@ -2321,7 +2317,6 @@ Quake/vr/vr_flatmove.cpp|@seat::current 3
 Quake/vr/vr_flatmove.cpp|@sv 23
 Quake/vr/vr_flatplay.cpp|@cl 47
 Quake/vr/vr_flatplay.cpp|@cl_entities 5
-Quake/vr/vr_flatplay.cpp|@localPlayer 1
 Quake/vr/vr_flatplay.cpp|@r_refdef 9
 Quake/vr/vr_flatplay.cpp|@seat::current 2
 Quake/vr/vr_flatpress.cpp|@SV_Move 1
@@ -2349,8 +2344,8 @@ Quake/vr/vr_flatswap.cpp|@seat::current 1
 Quake/vr/vr_flatsweep.cpp|@cl 7
 Quake/vr/vr_flatsweep.cpp|@r_refdef 10
 Quake/vr/vr_flatsweep.cpp|@sv 4
-Quake/vr/vr_flatswim.cpp|@cl 9
-Quake/vr/vr_flatswim.cpp|@localPlayer 3
+Quake/vr/vr_flatswim.cpp|@cl 7
+Quake/vr/vr_flatswim.cpp|@currentCtx 1
 Quake/vr/vr_flatswim.cpp|@r_refdef 8
 Quake/vr/vr_flatswim.cpp|@seat::current 1
 Quake/vr/vr_flattp.cpp|@cl 42
@@ -2472,9 +2467,8 @@ Quake/vr/vr_gadget_visor.inc|@cl 5
 Quake/vr/vr_gadget_visor.inc|@seat::current 1
 Quake/vr/vr_gadget_visor.inc|visorScratch 1
 Quake/vr/vr_gadgetlock.cpp|@cl 2
-Quake/vr/vr_gadgetlock.cpp|@localPlayer 1
-Quake/vr/vr_gadgetlock.cpp|@sv 1
-Quake/vr/vr_gadgetlock.cpp|state 1
+Quake/vr/vr_gadgetlock.cpp|@currentCtx 1
+Quake/vr/vr_gadgetlock_server.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|activeCampaign 1
 Quake/vr/vr_gamedir.cpp|addingMissionPacks 1
@@ -2674,8 +2668,6 @@ Quake/vr/vr_grasscut.cpp|@r_refdef 9
 Quake/vr/vr_grasshands.cpp|@cl 39
 Quake/vr/vr_grasshands.cpp|@cl_entities 7
 Quake/vr/vr_grasshands.cpp|@currentCtx 1
-Quake/vr/vr_grasshands.cpp|@localPlayer 1
-Quake/vr/vr_grasshands.cpp|@sv 1
 Quake/vr/vr_grassslide_test.cpp|@SV_Move 2
 Quake/vr/vr_grassslide_test.cpp|@cl 35
 Quake/vr/vr_grassslide_test.cpp|@cl_entities 3
@@ -2713,7 +2705,6 @@ Quake/vr/vr_handpose.cpp|handposeClientStateReset 1
 Quake/vr/vr_handpose.cpp|handposeScratch 1
 Quake/vr/vr_handpose.cpp|shape 1
 Quake/vr/vr_handreach_test.cpp|@cl 2
-Quake/vr/vr_handreach_test.cpp|@sv 1
 Quake/vr/vr_handrig.cpp|checked 1
 Quake/vr/vr_handrig.cpp|currentRigs 1
 Quake/vr/vr_handrig.cpp|readingShape 1
@@ -2723,7 +2714,6 @@ Quake/vr/vr_handrig.cpp|shapeState 1
 Quake/vr/vr_handrig.cpp|shellModels 1
 Quake/vr/vr_hands.cpp|@cl 18
 Quake/vr/vr_hands.cpp|@cl_entities 1
-Quake/vr/vr_hands.cpp|@localPlayer 1
 Quake/vr/vr_hands.cpp|@seat::current 1
 Quake/vr/vr_hands.cpp|bodyDrift 1
 Quake/vr/vr_handsource.cpp|@seat::current 1
@@ -3101,6 +3091,7 @@ Quake/vr/vr_lines.cpp|@forEachStored 1
 Quake/vr/vr_lines.cpp|vertices 1
 Quake/vr/vr_loading.cpp|pending 1
 Quake/vr/vr_loading.cpp|previewUntil 1
+Quake/vr/vr_local_motion_server.cpp|@sv 1
 Quake/vr/vr_lookout_test.cpp|@SV_Move 1
 Quake/vr/vr_lookout_test.cpp|@cl 4
 Quake/vr/vr_lookout_test.cpp|@localPlayer 2
@@ -3273,8 +3264,6 @@ Quake/vr/vr_menu_gameplay.inc|ikStretchText 1
 Quake/vr/vr_menu_icons.inc|iconHover 1
 Quake/vr/vr_menu_icons.inc|iconPictures 1
 Quake/vr/vr_menu_instances.inc|@cl 1
-Quake/vr/vr_menu_instances.inc|@localPlayer 3
-Quake/vr/vr_menu_instances.inc|@sv 10
 Quake/vr/vr_menu_instances.inc|continueTest 1
 Quake/vr/vr_menu_instances.inc|flashTest 1
 Quake/vr/vr_menu_instances.inc|runLaunch 1
@@ -3285,7 +3274,6 @@ Quake/vr/vr_menu_maps.inc|mapsText 1
 Quake/vr/vr_menu_note_test.inc|@cl 1
 Quake/vr/vr_menu_pages.inc|handCalPageOwn 1
 Quake/vr/vr_menu_pages.inc|relightToolState 1
-Quake/vr/vr_menu_paths.inc|@sv 4
 Quake/vr/vr_menu_props.inc|@cl_entities 2
 Quake/vr/vr_menu_props.inc|heldObjectHand 1
 Quake/vr/vr_menu_props.inc|heldObjectKeepHand 1
@@ -3301,6 +3289,7 @@ Quake/vr/vr_menu_props.inc|weaponWeightsSlot 1
 Quake/vr/vr_menu_props.inc|weaponWeightsStale 1
 Quake/vr/vr_menu_runsetup.inc|runSetup 1
 Quake/vr/vr_menu_search.inc|search 1
+Quake/vr/vr_menu_server.cpp|@sv 2
 Quake/vr/vr_menu_settings.inc|itemCollectionPageMode 1
 Quake/vr/vr_menu_toolgun.inc|toolgunCheats 1
 Quake/vr/vr_menu_tunables.inc|tunablesHelp 1
@@ -3328,8 +3317,6 @@ Quake/vr/vr_menubrand.cpp|kofiLogo 1
 Quake/vr/vr_menubrand.cpp|updateNotice 1
 Quake/vr/vr_menubrand.cpp|versionLabel 1
 Quake/vr/vr_menuui.cpp|@cl 6
-Quake/vr/vr_menuui.cpp|@localPlayer 1
-Quake/vr/vr_menuui.cpp|@sv 5
 Quake/vr/vr_menuui.cpp|drawnHighlight 1
 Quake/vr/vr_menuui.cpp|flatMouse 1
 Quake/vr/vr_menuui.cpp|flatPanelState 1
@@ -3448,12 +3435,12 @@ Quake/vr/vr_mpavatar.cpp|@seat::at 1
 Quake/vr/vr_mpavatar.cpp|@seat::current 3
 Quake/vr/vr_mpavatar.cpp|@sv 18
 Quake/vr/vr_mpavatar.cpp|holsterCheckSaved 1
-Quake/vr/vr_mpdownload.cpp|@sv 4
 Quake/vr/vr_mpdownload.cpp|autoInstalls 1
 Quake/vr/vr_mpdownload.cpp|joiningAgain 1
 Quake/vr/vr_mpdownload.cpp|lastAddress 1
 Quake/vr/vr_mpdownload.cpp|pending 1
 Quake/vr/vr_mpdownload.cpp|rejoinedFor 1
+Quake/vr/vr_mpdownload_server.cpp|@sv 1
 Quake/vr/vr_mptest.cpp|@cl 59
 Quake/vr/vr_mptest.cpp|@cl_entities 14
 Quake/vr/vr_mptest.cpp|@cl_numvisedicts 1
@@ -3730,7 +3717,6 @@ Quake/vr/vr_playersteps.cpp|state 1
 Quake/vr/vr_portals.cpp|@SV_Move 4
 Quake/vr/vr_portals.cpp|@cl 26
 Quake/vr/vr_portals.cpp|@cl_entities 14
-Quake/vr/vr_portals.cpp|@localPlayer 1
 Quake/vr/vr_portals.cpp|@r_refdef 18
 Quake/vr/vr_portals.cpp|@sv 29
 Quake/vr/vr_portals.cpp|builds 1
@@ -3892,10 +3878,7 @@ Quake/vr/vr_profile_systems.cpp|ringCount 1
 Quake/vr/vr_profile_systems.cpp|ringNext 1
 Quake/vr/vr_profile_systems.cpp|second 1
 Quake/vr/vr_profile_systems.cpp|secondStart 1
-Quake/vr/vr_progs.cpp|@cl 2
-Quake/vr/vr_progs.cpp|@cl_entities 1
-Quake/vr/vr_progs.cpp|@seat::at 1
-Quake/vr/vr_progs.cpp|@sv 44
+Quake/vr/vr_progs.cpp|@sv 42
 Quake/vr/vr_progs.cpp|extSpawnParms 1
 Quake/vr/vr_progs.cpp|gameCodeChecked 1
 Quake/vr/vr_progs.cpp|gameCodeNotice 1
@@ -3905,9 +3888,12 @@ Quake/vr/vr_progs.cpp|probing 1
 Quake/vr/vr_progs.cpp|qcTestsLast 1
 Quake/vr/vr_progs.cpp|saveInfo 1
 Quake/vr/vr_progs.cpp|sv_bindings 1
-Quake/vr/vr_progs.hpp|@cl 4
-Quake/vr/vr_progs.hpp|@localPlayer 5
-Quake/vr/vr_progs.hpp|@sv 14
+Quake/vr/vr_progs.hpp|@localPlayer 2
+Quake/vr/vr_progs.hpp|@sv 13
+Quake/vr/vr_progs_client.cpp|@cl 2
+Quake/vr/vr_progs_client.cpp|@cl_entities 1
+Quake/vr/vr_progs_client.cpp|@seat::at 1
+Quake/vr/vr_proneroll.cpp|@currentCtx 1
 Quake/vr/vr_props.cpp|generation 1
 Quake/vr/vr_props.cpp|keyDefaultValues 1
 Quake/vr/vr_props.cpp|modelSlotCache 1
@@ -4141,7 +4127,6 @@ Quake/vr/vr_ropesim.cpp|serverWorldReset 1
 Quake/vr/vr_rubble.cpp|@cl 20
 Quake/vr/vr_rubble.cpp|@cl_numvisedicts 2
 Quake/vr/vr_rubble.cpp|@cl_visedicts 1
-Quake/vr/vr_rubble.cpp|@sv 2
 Quake/vr/vr_rules.cpp|@sv 3
 Quake/vr/vr_rules.cpp|mapRules 1
 Quake/vr/vr_runlogs.cpp|logs 1
@@ -4166,6 +4151,7 @@ Quake/vr/vr_scenario.cpp|runAllQuit 1
 Quake/vr/vr_scenario.cpp|serverWorldReset 1
 Quake/vr/vr_scenario.cpp|state 1
 Quake/vr/vr_scenario.cpp|swapped 1
+Quake/vr/vr_scene_fixture.cpp|@sv 1
 Quake/vr/vr_seat.cpp|@cl 13
 Quake/vr/vr_seat.cpp|@cl_entities 3
 Quake/vr/vr_seat.cpp|@cl_numvisedicts 5
@@ -4174,7 +4160,6 @@ Quake/vr/vr_seat.cpp|@currentCtx 2
 Quake/vr/vr_seat.cpp|@r_refdef 2
 Quake/vr/vr_seat.cpp|@seat::at 6
 Quake/vr/vr_seat.cpp|@seat::current 11
-Quake/vr/vr_seat.cpp|@sv 2
 Quake/vr/vr_seat_ctx.hpp|@r_refdef 1
 Quake/vr/vr_seat_dispatch.hpp|@Dispatch::view 1
 Quake/vr/vr_seat_dispatch.hpp|@cl_seat 1
@@ -4182,7 +4167,6 @@ Quake/vr/vr_seat_dispatch.hpp|@currentCtx 3
 Quake/vr/vr_seat_dispatch.hpp|@r_refdef 1
 Quake/vr/vr_seatblood_test.cpp|@seat::at 1
 Quake/vr/vr_seatblood_test.cpp|@sv 2
-Quake/vr/vr_seated.cpp|@localPlayer 1
 Quake/vr/vr_seated.cpp|crouch 1
 Quake/vr/vr_seatgesture_test.cpp|@cl 3
 Quake/vr/vr_seatgesture_test.cpp|@sv 2
@@ -4197,7 +4181,7 @@ Quake/vr/vr_seatmixed_test.cpp|@cl_entities 2
 Quake/vr/vr_seatmixed_test.cpp|@r_refdef 1
 Quake/vr/vr_seatmixed_test.cpp|@sv 5
 Quake/vr/vr_seatplay.cpp|@SV_Move 1
-Quake/vr/vr_seatplay.cpp|@sv 15
+Quake/vr/vr_seatplay.cpp|@sv 14
 Quake/vr/vr_seatrender.cpp|@cl 31
 Quake/vr/vr_seatrender.cpp|@cl_entities 4
 Quake/vr/vr_seatrender.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
@@ -4479,7 +4463,7 @@ Quake/vr/vr_stereo.cpp|targetsTest 1
 Quake/vr/vr_stereo_single.cpp|@cl 1
 Quake/vr/vr_stereo_single.cpp|@r_refdef 12
 Quake/vr/vr_stereo_single.cpp|stereoSingleState 1
-Quake/vr/vr_svstatus.cpp|@sv 3
+Quake/vr/vr_svstatus.cpp|@sv 4
 Quake/vr/vr_svstatus.cpp|state 1
 Quake/vr/vr_svtickprof.cpp|@sv 5
 Quake/vr/vr_takes.cpp|@cl 9
@@ -4502,7 +4486,7 @@ Quake/vr/vr_takes.cpp|test 1
 Quake/vr/vr_takes.cpp|textVerts 1
 Quake/vr/vr_takes.cpp|ui 1
 Quake/vr/vr_takes.cpp|wasReady 1
-Quake/vr/vr_teleport.cpp|@localPlayer 2
+Quake/vr/vr_teleport.cpp|@currentCtx 1
 Quake/vr/vr_teleport.cpp|@seat::current 4
 Quake/vr/vr_teleport.cpp|both 1
 Quake/vr/vr_teleport_snaptest.cpp|@localPlayer 1
@@ -4625,15 +4609,13 @@ Quake/vr/vr_toolsync_test.cpp|@cl_entities 5
 Quake/vr/vr_toolsync_test.cpp|@sv 3
 Quake/vr/vr_torso.cpp|est 1
 Quake/vr/vr_touch.cpp|touchState 1
-Quake/vr/vr_trace.cpp|@SV_Move 1
 Quake/vr/vr_trace.cpp|@cl 26
 Quake/vr/vr_trace.cpp|@cl_entities 3
-Quake/vr/vr_trace.cpp|@currentCtx 1
-Quake/vr/vr_trace.cpp|@localPlayer 2
+Quake/vr/vr_trace.cpp|@currentCtx 2
 Quake/vr/vr_trace.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
-Quake/vr/vr_trace.cpp|@sv 2
 Quake/vr/vr_trace.cpp|brushList 1
 Quake/vr/vr_trace_client.hpp|@cl 3
+Quake/vr/vr_trace_hosted.cpp|@SV_Move 1
 Quake/vr/vr_trace_server.hpp|@SV_Move 1
 Quake/vr/vr_trace_server.hpp|@sv 1
 Quake/vr/vr_tracy.cpp|@cl 4
@@ -4780,7 +4762,6 @@ Quake/vr/vr_view_weapon.cpp|@cl_entities 4
 Quake/vr/vr_view_weapon.cpp|@seat::current 1
 Quake/vr/vr_viewtrace.cpp|@r_refdef 20
 Quake/vr/vr_visor.cpp|@cl 17
-Quake/vr/vr_visor.cpp|@localPlayer 1
 Quake/vr/vr_visor.cpp|@r_refdef 5
 Quake/vr/vr_visor.cpp|@seat::current 2
 Quake/vr/vr_voicechat.cpp|@cl 25
