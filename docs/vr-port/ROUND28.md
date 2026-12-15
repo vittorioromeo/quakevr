@@ -12206,3 +12206,9 @@ Two-hand grip state, multiplayer melee 37, foehold 14, seat 86 plus matrix and a
 Bind embedded weapon observations to the owner's loopback seat. Keep client stats, model samples and text overlay separate from server simulation. Move entity profiling and server commands out of client startup. The old client movement bridge now builds as a predicted client module using the client trace header.
 
 Both save-load cases, dual wield 16, held 15, seats 86 plus matrix and all 106 probes passed. Prediction missed a jump timing and timed out at the lift during concurrent builds, then passed all 31 unchanged in isolation. Windows development, both release checks and Android native built.
+
+### Hand view queries (2026-12-15)
+
+Scope drag, limb, tug, resting contact and skewer queries to the loopback player of the drawing seat. Use checked live transforms for the same object in simulation and in the interpolated scene. Removed the skewer's first-player lookup.
+
+Flat grab/throw 64, crate grip 10, foehold 14 and seats passed. Repose 13/16, consistent with earlier fixture failures. Limb aim varied (5 and 8 of 10). Alternating the previous and current builds at fixed 90 Hz gave 9, 10, 10, 10 with both current runs passing. All builds passed.

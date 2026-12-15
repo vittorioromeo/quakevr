@@ -531,3 +531,5 @@ server authoritative vr/vr_box3d_gunbody vr/vr_physics
 server authoritative vr/vr_axestick
 client local vr/vr_axestick_client
 client local vr/vr_main
+client local vr/vr_view_hands
+server authoritative vr/vr_hand_observations

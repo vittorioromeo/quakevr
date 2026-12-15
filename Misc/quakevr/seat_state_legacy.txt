@@ -2627,6 +2627,7 @@ Quake/vr/vr_gunsfx.cpp|@seat::current 1
 Quake/vr/vr_gunsfx.cpp|gunsfxClientStateReset 1
 Quake/vr/vr_gunsfx_test.inc|@cl 13
 Quake/vr/vr_gunsfx_test.inc|@cl_entities 1
+Quake/vr/vr_hand_observations.cpp|@sv 1
 Quake/vr/vr_handpose.cpp|@cl 1
 Quake/vr/vr_handpose.cpp|@seat::current 1
 Quake/vr/vr_handpose.cpp|handposeClientStateReset 1
@@ -4593,15 +4594,13 @@ Quake/vr/vr_view_diag.cpp|@loop:for(intv=0;v<cl_numvisedicts&&!listed;v++) 1
 Quake/vr/vr_view_diag.cpp|@r_refdef 9
 Quake/vr/vr_view_diag.cpp|handPartsCache 1
 Quake/vr/vr_view_diag.cpp|netModelIndex 1
-Quake/vr/vr_view_hands.cpp|@cl 35
+Quake/vr/vr_view_hands.cpp|@cl 28
 Quake/vr/vr_view_hands.cpp|@cl_entities 33
 Quake/vr/vr_view_hands.cpp|@cl_numvisedicts 1
 Quake/vr/vr_view_hands.cpp|@cl_visedicts 1
-Quake/vr/vr_view_hands.cpp|@localPlayer 1
 Quake/vr/vr_view_hands.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_view_hands.cpp|@r_refdef 9
 Quake/vr/vr_view_hands.cpp|@seat::current 1
-Quake/vr/vr_view_hands.cpp|@sv 12
 Quake/vr/vr_view_internal.hpp|ghostRequests 1
 Quake/vr/vr_view_internal.hpp|grappleDebug 1
 Quake/vr/vr_view_internal.hpp|magShapeCache 1

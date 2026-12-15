@@ -2,6 +2,9 @@
 // (setupRigHand), ground and free spots, limb holds, setupHand and drawHand.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_hand_observations.hpp"
+#include "vr_seat_observations.hpp"
 #include <stdio.h>
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -25,8 +28,6 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -73,7 +74,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
 #include "vr_revspin.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -85,12 +86,9 @@
 #include "vr_seat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"
-#include "vr_edictindex.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
-#include "vr_progs.hpp"
-#include "vr_physics.hpp"
 #include "vr_testkit.hpp"
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_embed.hpp"
@@ -3245,17 +3243,8 @@ namespace
 [[nodiscard]] bool onHandOnly(const entity_t& e, int hand)
 {
     const int num = static_cast<int>(&e - cl_entities);
-    if (!sv.active || num <= 0 || cl.viewentity <= 0)
-    {
-        return false;
-    }
-    const progs::ServerVm vm; // (the server's fields: the view runs outside its VM)
-    if (num >= qcvm->num_edicts || cl.viewentity >= qcvm->num_edicts)
-    {
-        return false;
-    }
-    edict_t* weapon = EDICT_NUM(num);
-    return !weapon->free && physics::weaponOnHandOnly(weapon, EDICT_NUM(cl.viewentity), hand);
+
+    return handobs::resting(seatobs::commandSeat(), num, hand);
 }
 } // namespace
 
@@ -3528,7 +3517,7 @@ bool holdsBody(int hand)
         return true;
     }
     box3d::RagdollHold h;
-    return sv.active && cls.state == ca_connected && box3d::ragdollHold(cl.viewentity, hand, h);
+    return svstatus::local().active && cls.state == ca_connected && handobs::body(seatobs::commandSeat(), hand, h);
 }
 
 namespace
@@ -3550,12 +3539,12 @@ namespace
 [[nodiscard]] bool limbHold(int hand, LimbHold& out)
 {
     out = LimbHold{};
-    if (!sv.active || cls.state != ca_connected)
+    if (!svstatus::local().active || cls.state != ca_connected)
     {
         return false;
     }
     if (box3d::PropDragHold d;
-        box3d::propDragHold(cl.viewentity, hand, d) && d.num > 0 && d.num < cl.num_entities && cl_entities[d.num].model)
+        handobs::drag(seatobs::commandSeat(), hand, d) && d.num > 0 && d.num < cl.num_entities && cl_entities[d.num].model)
     {
         const entity_t& ent = cl_entities[d.num];
         out.num             = d.num;
@@ -3569,20 +3558,11 @@ namespace
         // the prop's frame as the server has it (its edict, which the step wrote: the same pose) and put in its frame
         // as drawn, as a ragdoll's limb is (ragdoll::drawnPart, below).
         glm::vec3 svOrigin{0.f}, svAngles{0.f};
-        bool      sv = false;
-        {
-            progs::ServerVm vm;
-            if (d.num < qcvm->num_edicts && !EDICT_NUM(d.num)->free)
-            {
-                const edict_t* ed = EDICT_NUM(d.num);
-                svOrigin          = glm::vec3{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]};
-                svAngles          = glm::vec3{ed->v.angles[0], ed->v.angles[1], ed->v.angles[2]};
-                sv                = true;
-            }
-        }
-        out.pos  = d.at;
-        out.turn = d.turn;
-        if (sv)
+
+        const bool found = handobs::transform(d.num, svOrigin, svAngles);
+        out.pos          = d.at;
+        out.turn         = d.turn;
+        if (found)
         {
             const glm::mat4 serverToDrawn = placeFrame(ent,
                                                        glm::vec3{ent.origin[0], ent.origin[1], ent.origin[2]},
@@ -3594,7 +3574,7 @@ namespace
         return true;
     }
     box3d::RagdollHold h;
-    if (!box3d::ragdollHold(cl.viewentity, hand, h))
+    if (!handobs::body(seatobs::commandSeat(), hand, h))
     {
         return false;
     }
@@ -3636,31 +3616,18 @@ bool tugGrab(int hand, const LimbHold& limb, TugGrab& out)
     {
         return false;
     }
-    qcvm_t* oldvm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    const int      propOfs = progs::fields().vr_ag_prop;
-    const int      prop    = propOfs >= 0 && limb.num < qcvm->num_edicts
-                                 ? NUM_FOR_EDICT(PROG_TO_EDICT(progs::fieldInt(EDICT_NUM(limb.num), propOfs)))
-                                 : 0;
-    glm::vec3      holdAt{0.f};
-    const edict_t* pe = prop > 0 && box3d::ragdollHoldPoint(cl.viewentity, hand, holdAt) ? EDICT_NUM(prop) : nullptr;
-    glm::vec3      local{0.f};
-    glm::vec3      server{0.f};
-    if (pe && !pe->free)
-    {
-        entity_t sv{};
-        VectorCopy(pe->v.angles, sv.angles);
-        server = glm::vec3{pe->v.origin[0], pe->v.origin[1], pe->v.origin[2]};
-        local  = glm::transpose(entityTurn(sv)) * (holdAt - server);
-    }
-    PR_PopQCVM(oldvm);
-    if (!pe || prop >= cl.num_entities || !cl_entities[prop].model)
-    {
+
+    glm::vec3 holdAt{}, server{}, angles{};
+    const int prop = handobs::tug(seatobs::commandSeat(), hand, limb.num, holdAt, server, angles);
+    if (prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model)
         return false;
-    }
-    const entity_t& ce = cl_entities[prop];
-    out.prop           = prop;
-    out.weaponTurn     = entityTurn(ce);
+    entity_t pose{};
+    for (int i = 0; i < 3; i++)
+        pose.angles[i] = angles[i];
+    const auto      local = glm::transpose(entityTurn(pose)) * (holdAt - server);
+    const entity_t& ce    = cl_entities[prop];
+    out.prop              = prop;
+    out.weaponTurn        = entityTurn(ce);
     const glm::vec3 drawn{ce.origin[0], ce.origin[1], ce.origin[2]};
     out.at       = drawn + out.weaponTurn * local;
     out.drawnOff = glm::distance(drawn, server);
@@ -4504,35 +4471,12 @@ void embedEaseProbe(const hands::State& s, int hand, const glm::vec3& pre, const
 }
 
 
-[[nodiscard]] int skewerGripped(int hand)
-{
-    const int      on     = progs::fields().vr_skewer_p;
-    const int      grip   = progs::fields().vr_skewer_grip;
-    edict_t* const player = progs::localPlayer();
-    if (on < 0 || grip < 0 || !player || !sv.active)
-    {
-        return 0;
-    }
-    const progs::ServerVm vm;
-    const int             mine = EDICT_TO_PROG(player);
-    // (the gripped ones only: the edict index's .vr_skewer_grip, the edicts it is not 0 on)
-    for (int i = edictindex::nextNonzero(svs.maxclients, grip); i > 0; i = edictindex::nextNonzero(i, grip))
-    {
-        edict_t* const e = EDICT_NUM(i);
-        if (!e->free && progs::fieldInt(e, on) == mine && progs::fieldFloatOr(e, grip, 0.f) == static_cast<float>(hand + 1))
-        {
-            return i;
-        }
-    }
-    return 0;
-}
-
 void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 {
     SkewerPin&  pin   = vh().skewerPins[hand];
     const float dt    = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last          = vr_gametime;
-    const int  num    = skewerGripped(hand);
+    const int  num    = handobs::skewerGripped(seatobs::commandSeat(), hand);
     const bool usable = num > 0 && num < cl.num_entities && cl_entities[num].model;
     if (usable && (num != pin.ent || pin.weight <= 0.f))
     {
@@ -4545,16 +4489,14 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
         // the carried props' fit of the fist to the model, held::surfaceFit): the hand snaps onto the gib as it takes
         // hold (his note 2026-11-12 19:52). It was put on a ball of the model's box's size round its middle, 9 cm off a
         // gib1, more off a limb. (vr_embed_probe_gibsnap: cm it snapped.)
-        const progs::FieldOffsets& f = progs::fields();
-        if (f.vr_skewer_gripd >= 0 && f.vr_skewer_c >= 0 && sv.active)
+
+        glm::vec3 at{}, origin{}, angles{};
+        if (handobs::skewerPoint(num, at, origin, angles))
         {
-            const progs::ServerVm vm;
-            edict_t* const        ed = EDICT_NUM(num);
-            entity_t              server{};
-            VectorCopy(ed->v.angles, server.angles);
-            const glm::vec3 at    = progs::fieldVec(ed, f.vr_skewer_c) + progs::fieldVec(ed, f.vr_skewer_gripd);
-            const glm::vec3 local = glm::transpose(entityTurn(server)) *
-                                    (at - glm::vec3{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]});
+            entity_t server{};
+            for (int i = 0; i < 3; i++)
+                server.angles[i] = angles[i];
+            const glm::vec3 local = glm::transpose(entityTurn(server)) * (at - origin);
             if (vr_embed_probe.string[0])
             {
                 Cvar_SetValueQuick(&vr_embed_probe_gibsnap, glm::distance(local, pin.local) / units::metresToUnits() * 100.f);
@@ -5403,17 +5345,9 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
                    jit,
                    slide);
         glm::vec3 server{0.f}, serverAngles{0.f};
-        double    svTime = 0.0;
-        {
-            progs::ServerVm vm;
-            svTime = qcvm->time;
-            if (h.num < qcvm->num_edicts)
-            {
-                const edict_t* ed = EDICT_NUM(h.num);
-                server            = glm::vec3{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]};
-                serverAngles      = glm::vec3{ed->v.angles[0], ed->v.angles[1], ed->v.angles[2]};
-            }
-        }
+
+        const double svTime = svstatus::local().mapTime;
+        handobs::transform(h.num, server, serverAngles);
         Con_Printf("holdjit3: %d %d %.2f %.2f %.2f %.2f %.2f %.2f %.3f\n",
                    host_framecount,
                    hand,

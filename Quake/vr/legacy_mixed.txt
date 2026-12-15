@@ -14,5 +14,4 @@ vr/vr_mpavatar
 vr/vr_mptest
 vr/vr_portals
 vr/vr_toolgun
-vr/vr_view_hands
 vr/vr_walljump
