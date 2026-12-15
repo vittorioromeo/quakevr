@@ -291,19 +291,19 @@ int checkToolgunWeapons(const Ctx& ctx, const Args&, Out& out)
     return 0;
 }
 
-// client_prefs: the per-player preferences sent to the server (Quake/vr/vr_clientprefs.cpp's prefNames) against the
+// client_prefs: the per-player preferences sent to the server (Quake/vr/vr_prefs_wire.hpp's prefNames) against the
 // settings that say QVR_PREF in Quake/vr/vr_cvars.inc: each QVR_PREF setting is in the list, and each setting of the
 // list with a vr_cvars.inc row says QVR_PREF (a tuning constant in the list has no row). The engine warns about the
-// same at start-up (vr_clientprefs.cpp resolve); this makes it a build failure instead of a console line nobody reads.
+// same at start-up (vr_clientprefs_server.cpp resolve); this makes it a build failure instead of a console line nobody reads.
 int checkClientPrefs(const Ctx& ctx, const Args&, Out& out)
 {
-    const za::String     prefsText = readText(ctx.tree / "Quake/vr/vr_clientprefs.cpp");
+    const za::String     prefsText = readText(ctx.tree / "Quake/vr/vr_prefs_wire.hpp");
     const za::StringView prefs(prefsText);
     const za::SizeT      at    = prefs.find("prefNames[] = {");
     const za::SizeT      close = at == npos ? npos : prefs.find('}', at);
     if (close == npos)
     {
-        out.line("check_client_prefs: no prefNames list in Quake/vr/vr_clientprefs.cpp");
+        out.line("check_client_prefs: no prefNames list in Quake/vr/vr_prefs_wire.hpp");
         return 1;
     }
     Set<za::String>      sent;
@@ -342,7 +342,7 @@ int checkClientPrefs(const Ctx& ctx, const Args&, Out& out)
         if (pref && !sent.contains(name))
         {
             out.line(
-                "check_client_prefs: {} says QVR_PREF in vr_cvars.inc but is not in vr_clientprefs.cpp's prefNames "
+                "check_client_prefs: {} says QVR_PREF in vr_cvars.inc but is not in vr_prefs_wire.hpp's prefNames "
                 "(add it there if the server reads it; else it is QVR_OWN)",
                 name);
             ++bad;
@@ -350,7 +350,7 @@ int checkClientPrefs(const Ctx& ctx, const Args&, Out& out)
         else if (!pref && sent.contains(name))
         {
             out.line(
-                "check_client_prefs: {} is in vr_clientprefs.cpp's prefNames but its vr_cvars.inc row does not say "
+                "check_client_prefs: {} is in vr_prefs_wire.hpp's prefNames but its vr_cvars.inc row does not say "
                 "QVR_PREF",
                 name);
             ++bad;

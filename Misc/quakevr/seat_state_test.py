@@ -56,10 +56,14 @@ def main(checker):
         probe("int raw;", "--accept", "--accept")
         probe("int raw;", "|raw", "--tighten")
         world = 'qvr::seat::SharedWorld<int, seat::Replication::Authoritative> state{"map"};'
+        connection = 'qvr::seat::PerConnection<int, seat::Replication::Authoritative> state{"preferences"};'
+        probe(connection, "review PerConnection")
         probe(world, "review SharedWorld")
         probe('seat::SharedWorld<int, seat::Replication::Authoritative> state("map");', "review SharedWorld")
         (rules / "seat_state_allowlist.txt").write_text("Quake/vr/test.cpp|state One map\n", encoding="utf-8")
         probe(world)
+        probe(connection)
+        probe("seat::PerConnection<int, Policy>* state;", "|state")
         probe("int state;", "|state")
         print("seat_state regression checks passed")
 

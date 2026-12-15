@@ -1,6 +1,8 @@
 // vr_mem.cpp -- the registered scratch buffers and caches (vr_mem.hpp): released on their events, counted for
 // vr_memstats and vr_limits; and the registered resets, run in their order at their events.
 
+#include "sys.h"
+#include "q_limits.h"
 #include "vr_mem.hpp"
 
 #include "console.h"
@@ -153,6 +155,8 @@ const char* name(ResetEvent event)
             return "client-world";
         case ResetEvent::ClientState:
             return "client";
+        case ResetEvent::ServerConnection:
+            return "connection";
         case ResetEvent::Test:
             return "test";
         case ResetEvent::Count:
@@ -218,7 +222,7 @@ const Reset* Reset::first()
     return resetHead;
 }
 
-void resetAll(ResetEvent event)
+static void dispatchResets(ResetEvent event, int slot)
 {
     ResetWatch& w = resetWatch;
     if (w.trace)
@@ -243,8 +247,20 @@ void resetAll(ResetEvent event)
         {
             w.calls.pushBack(ResetCall{event, r});
         }
-        r->run();
+        r->run(slot);
     }
+}
+
+void resetAll(ResetEvent event)
+{
+    if (event == ResetEvent::ServerConnection)
+        Sys_Error("A connection reset needs a server slot");
+    dispatchResets(event, -1);
+}
+void resetConnection(int slot)
+{
+    if (slot >= 0 && slot < MAX_SCOREBOARD)
+        dispatchResets(ResetEvent::ServerConnection, slot);
 }
 
 int resetCount(ResetEvent event)

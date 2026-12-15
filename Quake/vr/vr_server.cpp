@@ -2455,6 +2455,7 @@ extern "C" void VR_ClientLoadedBits(client_t* client)
 extern "C" void VR_ClientReset(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
+    qvr::mem::resetConnection(clientNum);
     if (clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()))
     {
         clientBits[clientNum] = {};

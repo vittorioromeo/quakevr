@@ -46,7 +46,7 @@ constexpr Check checks[] = {
     {"toolgun_weapons", checkToolgunWeapons, "every weapon id has a row in the toolgun's Weapons section"},
     {"canonical", checkCanonical, "no new copies of the canonical helpers [--list FAMILY | --tighten]"},
     {"std_uses", checkStdUses, "Zancle, not std:: (docs/vr-port/ZANCLE.md): no std:: use or std header past the allowlist [--list]"},
-    {"client_prefs", checkClientPrefs, "every QVR_PREF setting in vr_cvars.inc is in vr_clientprefs.cpp's prefNames, and the reverse"},
+    {"client_prefs", checkClientPrefs, "every QVR_PREF setting in vr_cvars.inc is in vr_prefs_wire.hpp's prefNames, and the reverse"},
     {"setpos_walk", checkSetposWalk, "no test script walks after a setpos with its noclip still on"},
     {"glsl_main", checkGlslMain, "every GLSL shader stage (raw strings with #version, .glsl files) defines void main( (a renamed entry point fails to link)"},
     {"glsl_bindings", checkGlslBindings, "every GLSL storage buffer, uniform block and image binding (and the engine's storage binds) under the limits we target: 16, 24, 8 (Quake/vr/vr_gllimits.cpp) [files...]"},

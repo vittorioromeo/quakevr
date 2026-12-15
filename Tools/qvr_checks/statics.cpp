@@ -378,6 +378,7 @@ struct FileScopeDecl
     {
         Raw,
         PerSeat,
+        PerConnection,
         SharedWorld,
         DebugOnly
     } storage = Storage::Raw;
@@ -768,6 +769,8 @@ Scan scan(const fs::path& path, bool seats = false)
                         const auto type = dt[pos + 2];
                         if (type == "PerSeat")
                             d.storage = Storage::PerSeat;
+                        if (type == "PerConnection")
+                            d.storage = Storage::PerConnection;
                         if (type == "SharedWorld")
                             d.storage = Storage::SharedWorld;
                         if (type == "DebugOnly")
@@ -1073,11 +1076,15 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             for (const auto& name : d.names)
             {
                 auto key = fmt("{}|{}", rel, name);
-                if (d.storage == Storage::SharedWorld)
+                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection)
                 {
                     if (!worlds.contains(key))
                     {
-                        out.line("{}:{}: review SharedWorld {} in seat_state_allowlist.txt", rel, d.nameLine, key);
+                        out.line("{}:{}: review {} {} in seat_state_allowlist.txt",
+                                 rel,
+                                 d.nameLine,
+                                 d.storage == Storage::SharedWorld ? "SharedWorld" : "PerConnection",
+                                 key);
                         ++problems;
                     }
                     continue;

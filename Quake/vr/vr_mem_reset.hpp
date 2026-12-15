@@ -12,7 +12,8 @@ enum class ResetEvent
                  // dedicated server: there once for each seat, in its scope): cl_entities and cl.time start over
     // (VR_OnClearMemory runs both before Host_ClearMemory frees the old world, so a reset may read its models and
     // edicts; at VR_OnSpawnServerBeforeLoad there is no world, sv and the current cl zeroed. Never run one in between.)
-    Test, // vr_resets test's own registrations alone (made and gone inside the test)
+    ServerConnection, // just the affected slot at SV_ConnectClient and SV_DropClient
+    Test,             // vr_resets test's own registrations alone (made and gone inside the test)
     Count,
 };
 
@@ -47,6 +48,11 @@ public:
         Reset(system, event, phase, nullptr, &value, [](void* owner) { *static_cast<T*>(owner) = T{}; })
     {
     }
+    Reset(const char* system, void* owner, void (*clearSlot)(void*, int)) noexcept :
+        Reset(system, ResetEvent::ServerConnection, ResetPhase::State, nullptr, owner, nullptr)
+    {
+        clearSlot_ = clearSlot;
+    }
     ~Reset();
     Reset(const Reset&)            = delete;
     Reset& operator=(const Reset&) = delete;
@@ -63,9 +69,11 @@ public:
     {
         return phase_;
     }
-    void run() const
+    void run(int slot) const
     {
-        if (clear_)
+        if (clearSlot_)
+            clearSlot_(owner_, slot);
+        else if (clear_)
             clear_(owner_);
         else
             forget_();
@@ -87,6 +95,7 @@ private:
     Reset* next_;
     void*  owner_{};
     void (*clear_)(void*){};
+    void (*clearSlot_)(void*, int){};
 };
 
 } // namespace qvr::mem

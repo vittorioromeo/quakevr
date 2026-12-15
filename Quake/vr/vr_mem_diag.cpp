@@ -12,6 +12,7 @@
 //   vr_resets test                 the registry itself: the test's own resets, made out of order, run in order
 //   vr_resets verdict              "vr_resets: N passed, M failed" for the checks and tests since the last verdict
 
+#include "vr_connection.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -156,6 +157,16 @@ void test()
     check(lastServer && !ZA_STRCMP(lastServer->system(), "scenario") && lastServer->phase() == ResetPhase::Settings,
           "the server's last reset is the test scene's settings put back (phase settings)");
 
+    {
+        // Exercise only this probe's callback. Never drop a real connection's preferences in a diagnostic.
+        seat::PerConnection<int, seat::Replication::Authoritative> probe{"slot reset probe"};
+        probe.get(0) = 17;
+        probe.get(1) = 23;
+        for (auto* r = Reset::first(); r; r = r->next())
+            if (r->event() == ResetEvent::ServerConnection && !ZA_STRCMP(r->system(), "slot reset probe"))
+                r->run(1);
+        check(probe.get(0) == 17 && probe.get(1) == 0, "a connection reset clears just the recycled slot");
+    }
     // The registry: the test's own resets, made out of their order, run in it (phase, then name), each once a run; made
     // here and gone at the scope's end.
     {

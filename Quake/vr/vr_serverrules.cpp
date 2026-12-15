@@ -1,5 +1,7 @@
 // vr_serverrules.cpp -- see vr_serverrules.hpp.
 
+#include "vr_rule_catalogue.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_serverrules.hpp"
 #include "cvar_type.h"
 #include "vr_clientprefs.hpp"
@@ -9,7 +11,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "Zancle/Base/Limits.hpp"
@@ -19,7 +20,6 @@
 #include "vr_presets.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
-#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -66,9 +66,6 @@ struct ServerrulesState
     bool                built{false};
     int                 unset{0}; // settings on a rule page without a kind (checkKinds)
     za::Vector<cvar_t*> list;     // the rules, by address (isRule's search)
-    // Server: the values the clients were last sent; serverFrame's changed ones (kept: no allocation a frame).
-    za::Vector<float> sent;
-    za::Vector<int>   changed;
     // Client: playing by a remote server's rules (shadowed), each rule's own value kept meanwhile; the config's write
     // swaps them in (swapped: the cvars' strings while it writes).
     bool                    shadowed{false};
@@ -160,26 +157,8 @@ void build()
         return;
     }
     state.built = true;
-    cvars::forEachWithKind([](cvar_t* var, cvars::Kind kind)
-    {
-        if (kind == cvars::Kind::Rule)
-        {
-            state.list.pushBack(var);
-        }
-    });
-    for (const za::Span<cvar_t> table : standInTables()) // (the data tables' values: their tables' kinds)
-    {
-        for (cvar_t& var : table)
-        {
-            if (cvars::kindOf(&var) == cvars::Kind::Rule)
-            {
-                state.list.pushBack(&var);
-            }
-        }
-    }
+    gatherRules(state.list);
     checkKinds();
-    za::quickSort(state.list.begin(), state.list.end());
-    state.sent.resize(state.list.size());
     state.own.resize(state.list.size());
     state.live.resize(state.list.size());
     gatherRanges();
@@ -209,52 +188,6 @@ void build()
         }
     }
     return -1;
-}
-
-[[nodiscard]] float defaultOf(const cvar_t* var)
-{
-    return var->default_string ? static_cast<float>(atof(var->default_string)) : 0.f;
-}
-
-// QVR_SVC_RULES: [byte flags (1: all -- every rule not in these messages is at its default)][byte count]
-// ([string cvar][string value]) x count, a message at most chunkBytes long (the first of several carries the flag).
-constexpr int flagAll    = 1;
-constexpr int chunkBytes = 1000;
-constexpr int chunkMost  = 255;
-
-void writeRules(sizebuf_t* msg, const int* which, int count, bool all)
-{
-    int  k     = 0;
-    bool first = true;
-    while (k < count || first)
-    {
-        // As many as fit in a chunk.
-        int n     = 0;
-        int bytes = 4;
-        while (k + n < count && n < chunkMost)
-        {
-            const cvar_t* var  = state.list[which[k + n]];
-            const int     size = static_cast<int>(ZA_STRLEN(var->name) + ZA_STRLEN(var->string)) + 2;
-            if (n > 0 && bytes + size > chunkBytes)
-            {
-                break;
-            }
-            bytes += size;
-            n++;
-        }
-        MSG_WriteByte(msg, protocol::svc_quakevr);
-        MSG_WriteByte(msg, protocol::QVR_SVC_RULES);
-        MSG_WriteByte(msg, all && first ? flagAll : 0);
-        MSG_WriteByte(msg, n);
-        for (int j = 0; j < n; j++)
-        {
-            const cvar_t* var = state.list[which[k + j]];
-            MSG_WriteString(msg, var->name);
-            MSG_WriteString(msg, var->string);
-        }
-        k += n;
-        first = false;
-    }
 }
 
 [[nodiscard]] cvar_t* ruleNamed(const char* name)
@@ -460,9 +393,9 @@ void list_f()
                state.unset,
                isRemote ? 1 : 0,
                state.shadowed ? 1 : 0,
-               state.shadowed ? "the remote server's govern"
-               : sv.active    ? "this server's govern"
-                              : "your own");
+               state.shadowed             ? "the remote server's govern"
+               : svstatus::local().active ? "this server's govern"
+                                          : "your own");
     if (Cmd_Argc() > 1)
     {
         for (int a = 1; a < Cmd_Argc(); a++)
@@ -509,7 +442,7 @@ bool isRule(const cvar_t* var)
 
 bool remote()
 {
-    return cls.state == ca_connected && !sv.active && !cls.demoplayback;
+    return cls.state == ca_connected && !svstatus::local().active && !cls.demoplayback;
 }
 
 bool locked(const cvar_t* var)
@@ -529,59 +462,6 @@ const char* lockedBecause()
                ? "The server's rules govern while you play on it (a preset sets them): its host picks "
                  "them. Yours come back when you leave."
                : nullptr;
-}
-
-void serverWriteAll(sizebuf_t* msg)
-{
-    if (svs.maxclients <= 1)
-    {
-        return; // (single player: its own rules)
-    }
-    build();
-    za::Vector<int> which;
-    for (za::SizeT i = 0; i < state.list.size(); i++)
-    {
-        if (state.list[i]->value != defaultOf(state.list[i]))
-        {
-            which.pushBack(static_cast<int>(i));
-        }
-    }
-    writeRules(msg, which.data(), static_cast<int>(which.size()), true);
-}
-
-void serverFrame()
-{
-    if (!state.built || svs.maxclients <= 1)
-    {
-        return; // (serverReset builds them with the map)
-    }
-    za::Vector<int>& which = state.changed;
-    which.clear();
-    for (za::SizeT i = 0; i < state.list.size(); i++)
-    {
-        if (state.list[i]->value != state.sent[i])
-        {
-            state.sent[i] = state.list[i]->value;
-            which.pushBack(static_cast<int>(i));
-        }
-    }
-    if (which.size() > 0)
-    {
-        writeRules(&sv.reliable_datagram, which.data(), static_cast<int>(which.size()), false);
-    }
-}
-
-void serverReset()
-{
-    if (svs.maxclients <= 1)
-    {
-        return; // (single player: nothing to send, nothing gathered)
-    }
-    build();
-    for (za::SizeT i = 0; i < state.list.size(); i++)
-    {
-        state.sent[i] = state.list[i]->value;
-    }
 }
 
 void clientParse()

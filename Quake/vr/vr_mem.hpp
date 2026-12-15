@@ -293,6 +293,7 @@ void                 printLargest(int count); // "  <system> <kind> <KiB>", the 
 
 // Every reset of the event, in order.
 void              resetAll(ResetEvent event);
+void              resetConnection(int slot);
 [[nodiscard]] int resetCount(ResetEvent event); // (vr_memstats)
 
 // vr_resets' watch on resetAll: each reset printed as it runs ("reset <event> <system> (<phase>)"), and recorded

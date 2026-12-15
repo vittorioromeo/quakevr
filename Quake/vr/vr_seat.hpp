@@ -165,7 +165,6 @@ enum class Part
     ClientThrown,  // vr_client.cpp: the grabs and the throws' estimates the move sends
     ClientEntities, // vr_client.cpp: the client world's VR data by entity, the late brush models
     ClientUnposed,  // vr_client.cpp: the weapon posing mode's held move
-    ClientPrefs,    // vr_clientprefs.cpp: the preferences sent to the server
     NetMove,        // vr_netmove_client.cpp: the client's moves sent and acknowledged
     NetRagdoll,     // vr_netragdoll.cpp: the client's ragdolls from the server
     NetSnapPoses,   // vr_netsnap_client.cpp: the client's tallies of the entries read (vr_net_bytes)

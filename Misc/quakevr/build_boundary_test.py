@@ -110,6 +110,11 @@ def main():
     world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Authoritative> s{"s"};')
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
+    connection = '#include "vr_connection.hpp"\nusing namespace qvr::seat;\n'
+    for unit in (client, "vr/vr_handfit.cpp"):
+        check(unit, connection, "PerConnection belongs to the server")
+    check("vr/vr_server.cpp", connection + 'PerConnection<int, Replication::Authoritative> s{"c"};')
+    check("vr/vr_server.cpp", connection + 'PerConnection<int, Replication::Local> s{"c"};', "connection state must declare")
     probes = '#include "game_rt.h"\n#include "vr_view_probes.hpp"'
     check("game/vr_carry.cpp", probes, "View probes are only available")
     check("game/vr_propguns_test.cpp", probes)

@@ -240,6 +240,12 @@ Use small independent values, a stable registration name and an entry
 `path|name reason` in `Misc/quakevr/seat_state_allowlist.txt`. That list cannot authorize a raw global.
 `seat::DebugOnly<T>` has no value or accessor in release builds.
 
+Use `seat::PerConnection<T, seat::Replication::Authoritative>` or `Replication::Replicated`
+from `vr_connection.hpp` for server data that follows a player across map changes. Pass a server
+slot to `get(slot)`. Join and disconnect clear only that slot, including any partial messages.
+Register the storage name and reason in the same allowlist as world values. Outbound local
+preference history belongs to `PerSeat`, even on a listen server.
+
 ### Client, server and network code
 
 Declare every new VR or game C++ unit in `Quake/vr/modules.txt`. Paths start at Quake and omit

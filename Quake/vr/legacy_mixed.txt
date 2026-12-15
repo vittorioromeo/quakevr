@@ -31,7 +31,6 @@ vr/vr_bullettime
 vr/vr_carry2h
 vr/vr_chainsaw
 vr/vr_cheats
-vr/vr_clientprefs
 vr/vr_climb
 vr/vr_climbhands_test
 vr/vr_climbrope
@@ -141,7 +140,6 @@ vr/vr_seatplay
 vr/vr_seatsync
 vr/vr_seatview
 vr/vr_selfshot
-vr/vr_serverrules
 vr/vr_setup
 vr/vr_slide
 vr/vr_spawnspread_test

@@ -11924,3 +11924,9 @@ The server records and transmits carves. The client decodes and replays them. Bo
 An AD late join caught a crash in brushlight during disconnect. The main thread could clear the replica pointer between a worker finding the brushes and sweeping the hull. Finish lighting readers before unpublishing a live map. The AD door test then passed three times with clean exits. All eight other multiplayer carve tests passed, including late join, flood, replay fallback and relighting.
 
 Windows dev and release with and without tests, native Android, 102 boundary probes, 52 seat menu, 371 render and 254 map lifecycle checks passed. Carved walls, disconnected islands, static entities, support, physics and audio passed in the mock.
+
+### Separate connection preferences and map rules (2026-12-15)
+
+Incoming preferences and partial hand calibration now belong to the server connection, independent of which local view is active. PerConnection requires a server unit and an explicit replication policy. Join and disconnect reset just that slot. Outgoing history resets per seat. Rule broadcasts have their own map baseline and share the rule enumeration with the client, without building menus on the server. Wire formats unchanged.
+
+Windows dev, both release checks, Android native, 106 boundary probes, seat policy, 63 seat play checks, seat matrix, 40 play and 6 dedicated reset checks passed. Loopback passed for preferences, rules, both seat matrices, rejoin, avatar calibration, prop grips, held poses, teleport, guard and network safety.
