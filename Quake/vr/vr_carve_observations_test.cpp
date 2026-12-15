@@ -11,6 +11,29 @@
 #include "vr_lighting.hpp"
 namespace qvr::carveobs
 {
+bool received(int e)
+{
+    return e > 0 && e < cl.num_entities && cl_entities[e].model && cl_entities[e].msgtime == cl.mtime[0];
+}
+const unsigned char* craterVis(const glm::vec3& eye)
+{
+    auto* map = cl.worldmodel;
+    if (!map)
+        return nullptr;
+    vec3_t      o{r_origin[0], r_origin[1], r_origin[2]};
+    mleaf_t*    leaf  = Mod_PointInLeaf(o, map);
+    const bool  solid = leaf->contents == CONTENTS_SOLID || leaf->contents == CONTENTS_SKY;
+    const byte* vis   = VR_GeomodViewVis(solid ? nullptr : Mod_LeafPVS(leaf, map), o, map);
+    Con_Printf("geomod: visclient -- the view at (%.0f %.0f %.0f), its leaf %s; the crater's eye (%.0f %.0f %.0f)\n",
+               o[0],
+               o[1],
+               o[2],
+               solid ? "solid" : "open",
+               eye.x,
+               eye.y,
+               eye.z);
+    return vis;
+}
 Shadows shadows()
 {
     return {lighting::carvedShadowLights(), lighting::carvedShadowRedraws()};

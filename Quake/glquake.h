@@ -610,13 +610,7 @@ void R_ClearBoundingBoxes (void);
 #define MAX_BMODEL_DRAWS		4096
 #define MAX_BMODEL_INSTANCES	1024
 
-typedef struct bmodel_draw_indirect_s {
-	GLuint		count;
-	GLuint		instanceCount;
-	GLuint		firstIndex;
-	GLuint		baseVertex;
-	GLuint		baseInstance;
-} bmodel_draw_indirect_t;
+#include "vr/vr_brush_draw.h" // QVR: also used when building runtime brush batches.
 
 typedef struct bmodel_gpu_marksurf_s {
 	GLuint		packedleafsky; // bit 0=sky; bits 1..31=leafindex

@@ -14,7 +14,6 @@ vr/vr_blood
 vr/vr_bloodstream
 vr/vr_box3d_diag
 vr/vr_box3d_gunbody
-vr/vr_brushes
 vr/vr_builtins
 vr/vr_chainsaw
 vr/vr_cheats
@@ -42,7 +41,6 @@ vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_flycam
 vr/vr_footsteps
-vr/vr_geomod_test
 vr/vr_goresound
 vr/vr_grassslide_test
 vr/vr_hitmodel

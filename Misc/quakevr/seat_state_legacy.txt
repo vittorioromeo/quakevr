@@ -1557,11 +1557,11 @@ Quake/vr/vr_brainjiggle.cpp|cache 1
 Quake/vr/vr_brainjiggle.cpp|kicks 1
 Quake/vr/vr_brainjiggle.cpp|lastPrune 1
 Quake/vr/vr_brainjiggle.cpp|peak 1
+Quake/vr/vr_brush_view.cpp|@cl 8
+Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brushbake.cpp|@cl 2
 Quake/vr/vr_brushbake.cpp|baked 1
-Quake/vr/vr_brushes.cpp|@cl 17
-Quake/vr/vr_brushes.cpp|@cl_entities 4
-Quake/vr/vr_brushes.cpp|@sv 49
+Quake/vr/vr_brushes.cpp|@sv 47
 Quake/vr/vr_brushes.cpp|adoptEdict 1
 Quake/vr/vr_brushes.cpp|bakeScratch 1
 Quake/vr/vr_brushes.cpp|registry 1
@@ -1636,8 +1636,8 @@ Quake/vr/vr_carry2h.cpp|gripTally 1
 Quake/vr/vr_carry2h.cpp|holds 1
 Quake/vr/vr_carry2h.cpp|letGo 1
 Quake/vr/vr_carry2h.cpp|watches 1
-Quake/vr/vr_carve_observations_test.cpp|@cl 1
-Quake/vr/vr_carve_observations_test.cpp|@cl_entities 1
+Quake/vr/vr_carve_observations_test.cpp|@cl 4
+Quake/vr/vr_carve_observations_test.cpp|@cl_entities 3
 Quake/vr/vr_carve_observations_test.cpp|@r_refdef 5
 Quake/vr/vr_carve_view.cpp|@cl 3
 Quake/vr/vr_carve_view.cpp|@cl_entities 1
@@ -2477,8 +2477,6 @@ Quake/vr/vr_geomod_net.cpp|@cl_visedicts 2
 Quake/vr/vr_geomod_sender.cpp|@loop:for(inti=0;i<n;++i) 2
 Quake/vr/vr_geomod_sender.cpp|@sv 7
 Quake/vr/vr_geomod_test.cpp|@SV_Move 1
-Quake/vr/vr_geomod_test.cpp|@cl 7
-Quake/vr/vr_geomod_test.cpp|@cl_entities 4
 Quake/vr/vr_geomod_test.cpp|@sv 19
 Quake/vr/vr_geomod_vis_server.cpp|@sv 1
 Quake/vr/vr_geomod_water_client.cpp|@cl_numvisedicts 2

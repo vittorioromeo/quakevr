@@ -410,3 +410,6 @@ server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client
 server authoritative vr/vr_geomod_water_server
+server authoritative vr/vr_brushes
+client local vr/vr_brush_view
+server authoritative vr/vr_geomod_test

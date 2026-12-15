@@ -12030,3 +12030,9 @@ Windows dev and release with and without tests, native Android, Tracy syntax, 10
 ### Separate the flood solver from client drawing and server effects (2026-12-15)
 
 One shared solver and map lifetime for water surfaces. The client owns mesh upload and submission. The server produces splash and flow events and supplies the collision query for crossings. Windows dev, both release checks, native Android and 106 boundary probes passed. MP water 10, flood 19 and late join 21 passed. All sampled crossings hit. The local stress run varied on worker readiness and individual carve timing, with each check passing on at least one run.
+
+### Separate the brush registry and client observations (2026-12-15)
+
+Clients resolve drawn groups, cull them, and visit matching pieces for face and trace queries. The runtime registry no longer reads client entities or repeats lookups. The renderer and batch builder use one indirect command layout. The visibility test checks the actual view and message through client observations.
+
+Windows dev and release with and without tests, native Android, strict upstream markers and 106 boundary probes passed. Six multiplayer geometry cases passed 125 checks. Save 37, trace 2 and reserve growth 27 passed (growth after one image mismatch). The older executable reproduced both missing outer-wall checks and the five-of-six style carves.

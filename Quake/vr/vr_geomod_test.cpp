@@ -26,6 +26,9 @@
 //              on something drawn; view <i> / promote <i>: the player before wall i, its carve promoted only.
 // vr_geomod_dump: the boxes, the classification's counts, the world pieces.
 
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_carve_observations.hpp"
 #include "q_types.h"
 #include "Zancle/Math/Abs.hpp"
 #include <string.h>
@@ -37,7 +40,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "console.h"
 #include "world.h"
 #include "strl_fn.h"
@@ -830,7 +832,7 @@ void shown(testkit::Tally& t, const char* name)
         if (const brushes::Brush* b = id ? brushes::find(id) : nullptr; b && isWorldPiece(b->group))
         {
             ++all;
-            on += e < cl.num_entities && cl_entities[e].model && cl_entities[e].msgtime == cl.mtime[0] ? 1 : 0;
+            on += carveobs::received(e) ? 1 : 0;
         }
     }
     Con_Printf("geomod: %d of %d world pieces on the client\n", on, all);
@@ -1080,21 +1082,8 @@ void placeInCrater(testkit::Tally& t, const char* name, edict_t* player, double 
 void visClient(testkit::Tally& t, const char* name)
 {
     const int door = visCase.door;
-    t.check(door > 0 && door < cl.num_entities && cl_entities[door].model && cl_entities[door].msgtime == cl.mtime[0],
-            name,
-            "the door is on the client (sent from the crater)");
-    vec3_t      o{r_origin[0], r_origin[1], r_origin[2]};
-    mleaf_t*    leaf  = Mod_PointInLeaf(o, cl.worldmodel);
-    const bool  solid = leaf->contents == CONTENTS_SOLID || leaf->contents == CONTENTS_SKY;
-    const byte* vis   = VR_GeomodViewVis(solid ? nullptr : Mod_LeafPVS(leaf, cl.worldmodel), o, cl.worldmodel);
-    Con_Printf("geomod: visclient -- the view at (%.0f %.0f %.0f), its leaf %s; the crater's eye (%.0f %.0f %.0f)\n",
-               o[0],
-               o[1],
-               o[2],
-               solid ? "solid" : "open",
-               visCase.eye.x,
-               visCase.eye.y,
-               visCase.eye.z);
+    t.check(carveobs::received(door), name, "the door is on the client (sent from the crater)");
+    const auto* vis = carveobs::craterVis(visCase.eye);
     t.check(vis && door > 0 && edictIn(EDICT_NUM(door), vis), name, "the view's PVS has the door's leaves (drawn)");
     t.check(vis && hasBit(vis, leafBit(leafAt(eyeOf(wall.before)))) && hasBit(vis, leafBit(leafAt(eyeOf(wall.behind)))),
             name,

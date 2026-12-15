@@ -3,6 +3,9 @@
 // brush (planes, hulls 0/1/2 as chains, faces), its slot in the brush buffers (vertices, indices, draw commands, its
 // flat light) and the vr_brush_* commands.
 
+#include "vr_map_resources.hpp"
+#include "vr_brush_view.hpp"
+#include "vr_brush_draw.h"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -22,10 +25,8 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
-#include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Swap.hpp"
@@ -37,7 +38,7 @@
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_worldcells.hpp"
 
 #include "vr_box3d.hpp"
@@ -595,7 +596,7 @@ constexpr int serverInfoMargin = 16384;
     registry.brushNames = 0;
     for (int i = 1; i < MAX_MODELS; i++)
     {
-        const char* name = sv.active ? sv.model_precache[i] : (cl.model_precache[i] ? cl.model_precache[i]->name : nullptr);
+        const char* name = sv.active ? sv.model_precache[i] : brushview::modelName(i);
         if (!name)
         {
             break;
@@ -623,7 +624,8 @@ constexpr int serverInfoMargin = 16384;
 
 [[nodiscard]] bool reserveHere()
 {
-    return drawing() && registry.reserveWorld == cl.worldmodel && (!sv.active || sv.worldmodel == cl.worldmodel);
+    const auto* map = brushview::drawMap();
+    return map && registry.reserveWorld == map && (!sv.active || sv.worldmodel == map);
 }
 
 bool grow()
@@ -1689,7 +1691,7 @@ void layOut(const Entry& e, LaidLight& out)
 {
     litFaces(e, out.faces);
     brushlight::layout(out.faces, out.maps);
-    brushlight::seed(cl.worldmodel, // (the main thread's, or the pool's while it waits in writeSlots)
+    brushlight::seed(brushview::drawMap(), // (the main thread's, or the pool's while it waits in writeSlots)
                      out.faces,
                      out.maps,
                      brushlight::styleLevels(),
@@ -1813,7 +1815,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
     brushlight::prepare();
     layJob.items.resize(lay.size());
     layJob.styles = brushlight::styleLevels();
-    layJob.world  = cl.worldmodel;
+    layJob.world  = brushview::drawMap();
     layJob.shade  = static_cast<double>(vr_brush_shade.value);
     for (za::SizeT k = 0; k < lay.size(); ++k)
     {
@@ -1877,7 +1879,7 @@ mem::Reset layClientStop{"brush light layouts", mem::ResetEvent::ClientWorld, me
 // Whether the client draws the brushes now (brushes::frame writes their slots): else a wait for them would not end.
 [[nodiscard]] bool drawing()
 {
-    return cls.state != ca_dedicated && cl.worldmodel && cls.signon == SIGNONS;
+    return brushview::drawMap() != nullptr;
 }
 
 void upload(int slot, Entry* e); // (below)
@@ -2606,7 +2608,7 @@ void groups_f()
         {
             continue;
         }
-        const entity_t* ce = g->edict > 0 && g->edict < cl.num_entities ? &cl_entities[g->edict] : nullptr;
+        const char* status = brushview::modelStatus(g->edict, g->model);
         Con_Printf("  group %d: cell %d %d %d, %d members (%d drawn), run %d+%d%s, %s %d surfaces, entity %d (%s)\n",
                    static_cast<int>(k),
                    g->cell.x,
@@ -2620,9 +2622,7 @@ void groups_f()
                    g->model ? g->model->name : "-",
                    g->model ? g->model->nummodelsurfaces : 0,
                    g->edict,
-                   !ce                     ? "no client entity"
-                   : ce->model == g->model ? "the client draws it"
-                                           : "the client has another model");
+                   status);
     }
 }
 
@@ -3214,7 +3214,7 @@ bool     replica = false;   // seat-shared: the remote client's replay (one regi
 
 [[nodiscard]] bool canMake()
 {
-    return (sv.active && sv.worldmodel) || (replica && !sv.active && cl.worldmodel);
+    return (sv.active && sv.worldmodel) || (replica && !sv.active && mapresources::world());
 }
 } // namespace
 
@@ -4552,7 +4552,7 @@ namespace
 [[nodiscard]] const TextureCache& textures()
 {
     TextureCache&   c = textureCache;
-    const qmodel_t* w = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    const qmodel_t* w = mapresources::brushWorld();
     if (c.world == w && !c.usable.empty())
     {
         return c;
@@ -4662,19 +4662,6 @@ za::U32 revision(const qmodel_t* model)
 
 namespace
 {
-// The client's entity drawing brush `e` (its own; a world piece's: its group's, geomodcap2), null: none (not drawn).
-[[nodiscard]] const entity_t* clientEntity(const Entry& e)
-{
-    const Group*    g     = groupAt(e.group);
-    const int       num   = g ? g->edict : e.edict;
-    const qmodel_t* model = g ? g->model : e.model;
-    if ((g && e.hidden) || num <= 0 || num >= cl.num_entities || !model || cl_entities[num].model != model)
-    {
-        return nullptr;
-    }
-    return &cl_entities[num];
-}
-
 void clearTrace(const glm::vec3& end, trace_t& trace)
 {
     ZA_MEMSET(&trace, 0, sizeof(trace));
@@ -4957,55 +4944,21 @@ bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<gl
     return true;
 }
 
-void facesIn(const glm::vec3&                                                                          lo,
-             const glm::vec3&                                                                          hi,
-             za::FunctionRef<void(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int id)> f)
+void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmodel_t*, const qmodel_t*)> visit)
 {
-    za::Vector<glm::vec3> poly;
     for (const auto& ep : registry.entries)
     {
-        if (!ep || !ep->built || ep->built->surfaces.empty() || !clientEntity(*ep))
-        {
+        if (!ep || !ep->built || ep->built->surfaces.empty())
             continue;
-        }
-        const Built&    b   = *ep->built;
-        const entity_t& ent = *clientEntity(*ep);
-        if (!ent.model)
-        {
+        const Group* g = groupAt(ep->group);
+        if (g && ep->hidden)
             continue;
-        }
-        const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
-        if (glm::any(glm::lessThan(origin + b.maxs, lo)) || glm::any(glm::greaterThan(origin + b.mins, hi)))
-        {
-            continue;
-        }
-        for (const msurface_t& s : b.surfaces)
-        {
-            const glm::vec3 smin = origin + geom::vec(s.mins);
-            const glm::vec3 smax = origin + geom::vec(s.maxs);
-            if (glm::any(glm::lessThan(smax, lo)) || glm::any(glm::greaterThan(smin, hi)))
-            {
-                continue;
-            }
-            poly.clear();
-            for (int i = 0; i < s.numedges; i++)
-            {
-                const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-                const float* v  = b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                     : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                      .position;
-                poly.pushBack(origin + geom::vec(v));
-            }
-            glm::vec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
-            if (s.flags & SURF_PLANEBACK)
-            {
-                n = -n;
-            }
-            f(poly, n, ep->brush.id);
-        }
+        const int   num   = g ? g->edict : ep->edict;
+        const auto* model = g ? g->model : ep->model;
+        if (num > 0 && model)
+            visit(*ep->built, ep->brush.id, num, model, ep->model);
     }
 }
-
 bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces)
 {
     // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the
@@ -5065,35 +5018,6 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces
         }
         hit = hit || !out;
     });
-    return hit;
-}
-
-bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, glm::vec3& normal, float& fraction)
-{
-    bool hit = false;
-    fraction = 1.f;
-    for (const auto& ep : registry.entries)
-    {
-        if (!ep || !ep->built || ep->built->surfaces.empty() || !clientEntity(*ep))
-        {
-            continue;
-        }
-        const entity_t& ent = *clientEntity(*ep);
-        if (!ent.model)
-        {
-            continue;
-        }
-        const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
-        trace_t         tr;
-        if (clipBox(ep->model, start - origin, glm::vec3{0.f}, glm::vec3{0.f}, end - origin, tr) && !tr.startsolid &&
-            tr.fraction < fraction)
-        {
-            fraction = tr.fraction;
-            where    = geom::vec(tr.endpos) + origin;
-            normal   = geom::vec(tr.plane.normal);
-            hit      = true;
-        }
-    }
     return hit;
 }
 
@@ -5307,7 +5231,7 @@ void frame()
     }
     syncGroups(); // (geomodcap2: a group whose entity something freed: made again)
     // (the client in the game, its light styles come: the flat light and the bake read the world's light with them)
-    if (cls.state == ca_dedicated || !cl.worldmodel || cls.signon != SIGNONS)
+    if (!drawing())
     {
         return;
     }
@@ -5350,7 +5274,7 @@ void frame()
     // (geomodrelight: the world's own light round the craters, the bake stopped; geomodrelight2: started after the
     // queueing, whose cancels stop every slice, so its slices run beside the bake's until the next frame's sync)
     if (vr_brush_bake.value == 0.f ||
-        (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)
+        (sv.active && sv.worldmodel != brushview::drawMap())) // (a remote client bakes its replica's: vr_geomod_net.cpp)
     {
         worldrelight::frame();
         return;
@@ -5639,63 +5563,6 @@ extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
     return qvr::brushes::isRuntime(mod) || qvr::geomodwater::isFloodModel(mod); // (a flood's surface: vr_geomod_water.cpp)
 }
 
-namespace
-{
-// Whether lo..hi meets a leaf `vis` holds (the world's BSP walked over the box).
-[[nodiscard]] bool boxInVis(const mnode_t* node, float* lo, float* hi, const byte* vis)
-{
-    while (node->contents >= 0)
-    {
-        const int side = BoxOnPlaneSide(lo, hi, const_cast<mplane_t*>(node->plane));
-        if (side == 3 && boxInVis(node->children[0], lo, hi, vis))
-        {
-            return true;
-        }
-        node = node->children[side == 1 ? 0 : 1];
-    }
-    const int leaf = static_cast<int>(reinterpret_cast<const mleaf_t*>(node) - cl.worldmodel->leafs) - 1;
-    return leaf >= 0 && (vis[leaf >> 3] & (1 << (leaf & 7))) != 0;
-}
-} // namespace
-
-extern "C" int VR_GroupDrawSkip(const entity_t* e, int stage)
-{
-    const int bits = static_cast<int>(qvr::vr_debug_group_draw.value);
-    // (questbugs) Under the ES profile the groups stay out of the depth pre-pass: their shading pass writes the same
-    // depth (opaque, depth test and writes on), so the image is the same; his destroyed e1m1 on the Quest 3 went from
-    // 31.5 to 18.1 ms of GPU a frame (31 -> 53 fps; half the groups left out of both passes cost the same as all:
-    // the groups' cost there is the pre-pass's, not their triangles'). 32: in the pre-pass as before (the A/B).
-    const bool es = VR_GLESCompat() || VR_Android();
-    if ((bits == 0 && !es) || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
-    {
-        return 0;
-    }
-    if (stage == 1)
-    {
-        return (bits & 1) != 0 || (es && (bits & 32) == 0) ? 1 : 0;
-    }
-    if (stage == 2)
-    {
-        return (bits & 8) != 0 ? 1 : 0;
-    }
-    if ((bits & 4) != 0 && ((e - cl_entities) & 1) != 0)
-    {
-        return 1;
-    }
-    const byte* vis = R_ViewVis();
-    if ((bits & 2) != 0 && vis)
-    {
-        float lo[3], hi[3];
-        for (int i = 0; i < 3; ++i)
-        {
-            lo[i] = e->origin[i] + e->model->mins[i];
-            hi[i] = e->origin[i] + e->model->maxs[i];
-        }
-        return boxInVis(cl.worldmodel->nodes, lo, hi, vis) ? 0 : 1;
-    }
-    return 0;
-}
-
 extern "C" int VR_RuntimeBrushSlots(void)
 {
     // geomodcap: what grow() asked for, else (a map's load) vr_brush_slots_start, or as many as its brushes took before
@@ -5759,7 +5626,7 @@ extern "C" void VR_RuntimeBrushesUpload(void)
     }
     VR_RuntimeBrushGroupsMoved(); // (geomodcap2: the groups' commands written again with them)
     qvr::brushes::registry.uploadAll    = true;
-    qvr::brushes::registry.reserveWorld = cl.worldmodel;
+    qvr::brushes::registry.reserveWorld = qvr::brushview::loadingMap();
     qvr::geomodwater::reupload(); // (the floods' surfaces' slots: vr_geomod_water.cpp)
 }
 
