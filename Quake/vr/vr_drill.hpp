@@ -66,12 +66,10 @@ struct Stats
     float widest{0.f};  // the largest sphere carved (its radius, units)
     int   grinds{0};    // the game's cuts of a thing by a drill (Quake/game/vr_chainsaw.cpp)
     float damage{0.f};
-    int   bled{0};         // ... that bled (fleshy)
-    int   binds{0};        // ... that bound the bit in a tough foe
-    float carveHeld{0.f};  // drillburn: seconds the bit was held on its spot when its last carve was made
-    int   holdLost{0};     // ... times a spot's progress was lost (the bit moved off it)
-    int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
-    int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
+    int   bled{0};        // ... that bled (fleshy)
+    int   binds{0};       // ... that bound the bit in a tough foe
+    float carveHeld{0.f}; // drillburn: seconds the bit was held on its spot when its last carve was made
+    int   holdLost{0};    // ... times a spot's progress was lost (the bit moved off it)
     // drilldecal s0 (vr_drill_test through): the spheres' centres since the counts were last cleared (the first ones),
     // and the test's line: the local player's main bit taken as lying on it from `lineFrom` along `lineDir`, its tip
     // pressed `linePush` units into what the line meets, while that is nearer than `lineMost`; past it: `lineDone`.
@@ -81,6 +79,12 @@ struct Stats
     bool                 lineOn{false}, lineDone{false};
     float                lineFrom[3]{}, lineDir[3]{};
     float                linePush{0.f}, lineMost{0.f};
+    int                  lineSeat{-1};
+};
+struct ViewStats
+{
+    int remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
+    int remoteDebris{0}; // ... its debris thrown here (his copy drawn)
     // drillflat (vr_drill_test flataim): flat play's client frames with your drill held and
     // the crosshair's point where it was for half a second (the aim eases onto a new one), how far that point stood
     // off the drawn bit's line in them (units: their mean, the running drill shakes about its pose; flatOff the
@@ -118,6 +122,7 @@ struct Stats
     float sweepFrom{0.f}, sweepTo{0.f};
     int   sweepFrames{0}, sweepAt{0};
 };
+ViewStats&           viewStats();
 [[nodiscard]] Stats& stats();
 // vr_drill_test through: what the bit on the test's line did, a line each change (what it rests on, the contact,
 // the hold, the carve under way), said now (`say`) and forgotten. (vr_debug_chainsaw 2 says any drill's as it

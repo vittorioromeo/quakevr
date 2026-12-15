@@ -1,5 +1,6 @@
 // vr_drillfx.cpp -- the drill's bit grinding a wall, as the client shows it (vr_drillfx.hpp; ROUND28 "drillfx").
 
+#include "vr_drill_material.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -61,15 +62,6 @@ constexpr glm::vec3 modelBitRear{0.f, 0.f, -3.f}; // the bit's axis at the rear 
 constexpr int       flagSpin  = 8;                // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
 constexpr double    workLatch = 1.0; // seconds a spinning bit heats on after it last ground (a bore's let-ups)
 
-// The effects' materials (blastkinds' folded: brick, rock and the unknown grind as stone).
-enum class Mat : int
-{
-    Metal,
-    Stone,
-    Wood,
-    Dirt,
-    Count
-};
 
 // A material's character (its colours and shares; the amounts are the tunables).
 struct Look
@@ -263,30 +255,6 @@ const char* holdPit(Grind& s, const Grinder& g, const float dt)
 [[nodiscard]] bool fxOn()
 {
     return vr_drill_fx.value != 0.f;
-}
-
-[[nodiscard]] Mat matOf(const char* tex, bool metalFlag)
-{
-    const int forced = static_cast<int>(vr_drill_fx_force.value);
-    if (forced >= 0 && forced < static_cast<int>(Mat::Count))
-    {
-        return static_cast<Mat>(forced);
-    }
-    if (!tex || !tex[0])
-    {
-        return metalFlag ? Mat::Metal : Mat::Stone;
-    }
-    switch (blastcarve::materialOf(tex))
-    {
-        case blastcarve::Material::Metal:
-            return Mat::Metal;
-        case blastcarve::Material::Wood:
-            return Mat::Wood;
-        case blastcarve::Material::Dirt:
-            return Mat::Dirt;
-        default:
-            return Mat::Stone; // stone, brick, rock, the unknown
-    }
 }
 
 [[nodiscard]] float hardness(Mat m)
@@ -985,21 +953,6 @@ Stats& stats()
     return counts;
 }
 
-float holdSeconds(const char* tex, bool metalFlag)
-{
-    const float scale = za::max(0.f, vr_drill_hold_time.value);
-    switch (matOf(tex, metalFlag))
-    {
-        case Mat::Metal:
-            return scale * za::max(0.f, vr_drill_hold_metal.value);
-        case Mat::Wood:
-            return scale * za::max(0.f, vr_drill_hold_wood.value);
-        case Mat::Dirt:
-            return scale * za::max(0.f, vr_drill_hold_dirt.value);
-        default:
-            return scale * za::max(0.f, vr_drill_hold_stone.value);
-    }
-}
 
 float strainOf(int player, int hand)
 {

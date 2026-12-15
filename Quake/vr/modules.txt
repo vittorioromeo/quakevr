@@ -513,3 +513,8 @@ server authoritative vr/vr_box3d_diag
 client local vr/vr_box3d_diag_view
 server authoritative vr/vr_meleeaudit
 client local vr/vr_meleeaudit_view
+shared stateless vr/vr_drill
+client local vr/vr_drill_view
+server authoritative vr/vr_drill_server
+server authoritative vr/vr_drill_test
+client local vr/vr_drill_test_view

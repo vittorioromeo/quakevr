@@ -22,6 +22,9 @@
 //   through  (drilldecal s0) bored on through a thick wall, a thin one, a corner, the floor, the ceiling: no pocket,
 //            no gap, the spheres a radius apart
 
+#include "vr_trace_hosted.hpp"
+#include "vr_drill_test_view.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec2.hpp>
@@ -38,7 +41,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "render.h"
 #include "console.h"
 #include "world.h"
@@ -49,25 +51,17 @@
 #include "vr_decals.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
-#include "vr_drillsound.hpp"
-#include "vr_drillspin.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
-#include "vr_gunfx.hpp"
 #include "vr_hand.hpp"
-#include "vr_hands.hpp"
-#include "vr_flatplay.hpp"
-#include "vr_handpose.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_notectx.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_seat.hpp"
 #include "vr_server.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_units.hpp"
-#include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 #include "cvars/vr_cvars_body.hpp"
@@ -80,14 +74,9 @@ namespace qvr::drill
 namespace
 {
 
-// The model's points (models_src/drill/README.md): the handlebar's top bar (its tube's axis, radius 1.15), from its
-// left end to its right; the pilot's tip.
-constexpr glm::vec3 barLeft{26.8f, 5.4f, 14.2f};
-constexpr glm::vec3 barRight{31.2f, -5.4f, 14.2f};
-constexpr glm::vec3 pilotTip{69.4f, 0.f, -3.f};
-constexpr int       faceSideSteps = 20;     // face: the bit's line slid up to this many 24-unit steps either side
-constexpr float     faceReach     = 1000.f; // the farthest wall face looks for
-constexpr float     faceStandOff  = 48.f;   // face: the tip this far short of the wall along the bit
+constexpr int   faceSideSteps = 20;     // face: the bit's line slid up to this many 24-unit steps either side
+constexpr float faceReach     = 1000.f; // the farthest wall face looks for
+constexpr float faceStandOff  = 48.f;   // face: the tip this far short of the wall along the bit
 
 struct DrillTestState
 {
@@ -118,15 +107,9 @@ DrillTestState dts; // seat-shared: the test's state (one local game)
 
 [[nodiscard]] edict_t* testPlayer()
 {
-    return sv.active ? progs::localPlayer() : nullptr;
+    return progs::loopbackPlayer(seatobs::commandSeat());
 }
 
-[[nodiscard]] float distToSegment(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
-{
-    const glm::vec3 ab = b - a;
-    const float     t  = glm::clamp(glm::dot(p - a, ab) / za::max(glm::dot(ab, ab), 1e-6f), 0.f, 1.f);
-    return glm::distance(p, a + ab * t);
-}
 
 // The player stood at `at` (his origin), facing `yaw`, still.
 void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
@@ -372,92 +355,6 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     return true;
 }
 
-// The held drill as drawn: its model point `p` in the world, and back.
-struct DrawnFrame
-{
-    glm::vec3 o{0.f};
-    glm::mat3 m{1.f};
-};
-[[nodiscard]] DrawnFrame drawnFrame(const view::ViewEntity& ve)
-{
-    DrawnFrame f;
-    f.o = view::modelPoint(ve, glm::vec3{0.f});
-    f.m = glm::mat3{view::modelPoint(ve, {1.f, 0.f, 0.f}) - f.o,
-                    view::modelPoint(ve, {0.f, 1.f, 0.f}) - f.o,
-                    view::modelPoint(ve, {0.f, 0.f, 1.f}) - f.o};
-    return f;
-}
-
-void measure(testkit::Tally& t, const char* name)
-{
-    const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
-    if (!t.check(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill), name, "the drill drawn"))
-    {
-        return;
-    }
-    const DrawnFrame df = drawnFrame(*ve);
-    const float      kc = glm::length(df.m[0]);
-    edict_t*         p  = testPlayer();
-    glm::vec3        hand, tip;
-    const bool       sb = p && serverBit(p, hand, tip);
-    const float      ks = unitsPerModelUnit(sb ? glm::distance(hand, tip) : 0.f);
-    Con_Printf("drill_measure: a model unit is drawn %.4f units (the client), %.4f (the server's bore)\n", kc, ks);
-    t.check(za::abs(kc - ks) < 0.02f * kc, name, "the server's scale the drawn drill's");
-    int            n  = 0;
-    const BitStep* st = bitSteps(n);
-    for (int i = 0; i < n; i++)
-    {
-        Con_Printf(
-            "drill_measure: step %d: %.1f..%.1f back from the tip, radius %.2f (model) = %.2f units, %.1f cm "
-            "across\n",
-            i,
-            st[i].from,
-            st[i].to,
-            st[i].radius,
-            st[i].radius * ks,
-            st[i].radius * ks * 2.f / units::metresToUnits() * 100.f);
-    }
-    if (sb)
-    {
-        const float off = glm::distance(tip, view::modelPoint(*ve, pilotTip));
-        Con_Printf("drill_measure: the server's muzzle %.2f units from the drawn pilot's tip\n", off);
-        t.check(off < 1.5f, name, "the muzzle at the drawn pilot's tip");
-    }
-    // The hotspots: in the model's space, on the handlebar's top bar (within its tube's radius and a little).
-    const glm::mat3 inv   = glm::inverse(df.m);
-    int             grips = 0;
-    for (int i = 0; i < weapons::maxHotspots; i++)
-    {
-        const view::WeaponHotspot h = view::weaponHotspot(HAND_MAIN, i);
-        if (!h.type)
-        {
-            continue;
-        }
-        const glm::vec3 pm  = inv * (h.pos - df.o);
-        const float     off = distToSegment(pm, barLeft, barRight);
-        Con_Printf("drill_measure: hotspot %d (type %d) at %.2f %.2f %.2f (model), %.2f off the handlebar's axis\n",
-                   i + 1,
-                   h.type,
-                   pm.x,
-                   pm.y,
-                   pm.z,
-                   off);
-        t.check(off < 1.6f, name, "a hotspot on the handlebar's top bar");
-        grips++;
-    }
-    t.check(grips >= 1, name, "a hotspot on the drill");
-    // The holding fist on the rear D-handle: its drawn fist on the grip bar's axis (x 0, y 0 in the model, the bar
-    // radius 1.4), between its ends (z -4.4 .. 4.4).
-    view::WeaponFrame   wf;
-    const hands::State& hs = hands::current();
-    if (t.check(hs.valid && view::weaponFrame(hs, HAND_MAIN, wf), name, "the main hand's weapon frame"))
-    {
-        const glm::vec3 fm{glm::inverse(wf.modelToWorld) * glm::vec4{wf.fist, 1.f}};
-        const float     off = glm::length(glm::vec2{fm.x, fm.y});
-        Con_Printf("drill_measure: the fist at %.2f %.2f %.2f (model), %.2f off the rear grip's axis\n", fm.x, fm.y, fm.z, off);
-        t.check(off < 1.4f && za::abs(fm.z) < 4.4f, name, "the fist on the rear D-handle's grip");
-    }
-}
 
 [[nodiscard]] edict_t* nearestFoe(edict_t* p)
 {
@@ -764,6 +661,7 @@ void throughStart(testkit::Tally& t, const char* name, edict_t* p, const char* k
     s.linePush = push;
     // (the line's end: the wall's far side; with no room behind within 128 units, the ground: four spheres in)
     s.lineMost = best.dist + (best.thick < 128.f ? best.thick : r * 3.5f) + 1.f;
+    s.lineSeat = seatobs::commandSeat();
     s.lineOn   = true;
     Con_Printf(
         "drill_through: start %s: the eye %.0f %.0f %.0f, the line %.2f %.2f %.2f meets it %.1f on (normal %.2f "
@@ -885,275 +783,8 @@ QVR_DEBUG_CMD void test_f()
     char           name[48];
     testkit::Tally t;
     q_snprintf(name, sizeof(name), "drill_%s", phase);
-    if (!strcmp(phase, "remote"))
-    {
-        // Multiplayer, on a remote client: another player's drill seen boring (his avatar's gun's flags), its debris.
-        const Stats& rs = stats();
-        Con_Printf("drill_remote: %d frames another player's drill bored, %d of its debris thrown here\n",
-                   rs.remoteBoring,
-                   rs.remoteDebris);
-        t.check(rs.remoteBoring > 0, name, "another player's drill seen boring");
-        t.check(rs.remoteDebris > 0, name, "its debris thrown here");
-        // drillfx: his drill's grinding effects, the hole's carves' bursts and his bit's heat, here.
-        const drillfx::Stats& f = drillfx::stats();
-        Con_Printf("drill_remote: fx %d frames, %d made, %d bursts (%d made), his bit's heat %.2f\n",
-                   f.remoteFrames,
-                   f.remoteMade,
-                   f.bursts,
-                   f.burstMade,
-                   f.peakRemoteHeat);
-        t.check(f.remoteFrames > 0 && f.remoteMade > 0, name, "his drill's grinding effects made here");
-        t.check(f.bursts > 0 && f.burstMade > 0, name, "his hole's carves burst here");
-        t.check(f.peakRemoteHeat > 0.f, name, "his drill's bit heated here");
-        // drillsound: his drill's motor and grind heard from him (its layers up, here)
-        const drillsound::Probe ds = drillsound::probe(HAND_MAIN);
-        Con_Printf("drill_remote: %d frames another player's drill's layers up, %d grinding\n",
-                   ds.remoteFrames,
-                   ds.remoteGrind);
-        t.check(ds.remoteFrames > 0, name, "another player's drill's motor heard here");
-        t.check(ds.remoteGrind > 0, name, "... and its grind on the wall");
-        // drillfeel: his spiral bit seen turning here
-        float turned = 0.f;
-        for (int e = 1; e <= cl.maxclients && e <= MAX_SCOREBOARD; e++)
-        {
-            turned += e != cl.viewentity ? drillspin::probe(e, HAND_MAIN).turned + drillspin::probe(e, HAND_OFF).turned : 0.f;
-        }
-        Con_Printf("drill_remote: another player's bit turned %.0f degrees here\n", turned);
-        t.check(turned > 360.f, name, "another player's bit seen turning");
-        t.verdict(name);
+    if (probe::viewTest(t, name, phase, dts.fxCarves))
         return;
-    }
-    if (!strcmp(phase, "pit"))
-    {
-        const char* what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-        if (!strcmp(what, "hole") || !strcmp(what, "end"))
-        {
-            // drillfloor f1 (the picture of the moment the hole takes the pit's place): `pit hole` bores the
-            // drill's sphere where `vr_decal_carve_test pit <progress>` laid its pit; `pit end` takes that pit
-            // away as the drill does once the wall's face is gone.
-            glm::vec3 centre, normal;
-            if (!decals::carveTestSpot(centre, normal))
-            {
-                Con_Printf("drill_pit: vr_decal_carve_test pit <progress> first\n");
-                return;
-            }
-            if (what[0] == 'e')
-            {
-                decals::drillPitEnd(-9, true);
-                return;
-            }
-            geomod::prepare();
-            const blastcarve::Outcome o = blastcarve::bore(glm::dvec3{centre},
-                                                           glm::dvec3{normal},
-                                                           za::max(1.f, vr_drill_bore_radius.value));
-            Con_Printf("drill_pit: the hole at %.1f %.1f %.1f: %s\n", centre.x, centre.y, centre.z, blastcarve::outcomeName(o));
-            return;
-        }
-        // mp_drill, on the host and on a remote client: the pits the held spots were given here (your own bit's,
-        // another player's copy's), gone with their holes; the last one's place (the same on every client).
-        const drillfx::Stats& f = drillfx::stats();
-        Con_Printf("drill_pit: %d frames, %d left, %d gone, the last at %.1f %.1f %.1f\n",
-                   f.pitFrames,
-                   f.pitLeft,
-                   f.pitGone,
-                   f.pitAt[0],
-                   f.pitAt[1],
-                   f.pitAt[2]);
-        t.check(f.pitFrames > 0, name, "a held spot's pit laid here");
-        t.check(f.pitGone >= 1, name, "a pit gone with the wall's face (the hole in its place)");
-        t.verdict(name);
-        return;
-    }
-    if (!strcmp(phase, "spin"))
-    {
-        // drillfeel: the main hand's spiral bit turning as drawn (vr_drillspin.cpp). `spin reset`: from here; `spin
-        // run`: at its speed, drawn between two of its spin frames, never far in a frame; `spin bore`: a wall pushed
-        // into slowed it since; `spin rest`: let go, it ran down and stopped where its still frame has it.
-        const char*             what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-        const drillspin::Probe  sp   = drillspin::probe(cl.viewentity, HAND_MAIN);
-        const float             rate = vr_drill_spin_rate.value;
-        const view::ViewEntity* ve   = view::heldWeapon(HAND_MAIN);
-        Con_Printf("drill_spin: %s: %.0f degrees a second at %.0f, %.0f in %d frames, %.1f at most in one, slowest %.0f\n",
-                   what,
-                   sp.speed,
-                   sp.turn,
-                   sp.turned,
-                   sp.frames,
-                   sp.mostStep,
-                   sp.slowest < 1e8f ? sp.slowest : 0.f);
-        if (!strcmp(what, "run"))
-        {
-            t.check(sp.speed > rate * 0.45f && sp.speed < rate * 1.01f, name, "the bit turning at its speed");
-            t.check(sp.mostStep > 0.f && sp.mostStep <= 60.f, name, "never far enough in a frame to seem to turn back");
-            t.check(ve && ve->poseFrame[0] >= 11 && ve->poseFrame[1] >= 11 && ve->poseFrame[0] != ve->poseFrame[1],
-                    name,
-                    "drawn between two of its spin frames");
-        }
-        else if (!strcmp(what, "bore"))
-        {
-            t.check(sp.slowest < rate * 0.97f, name, "the wall's load slowed it");
-        }
-        else if (!strcmp(what, "rest"))
-        {
-            const float half = sp.turn / 180.f;
-            t.check(sp.speed <= 0.f, name, "let go, it stopped");
-            t.check(za::abs(half - static_cast<float>(static_cast<int>(half + 0.5f))) < 0.001f, name, "at its still frame");
-        }
-        else
-        {
-            drillspin::resetProbe(cl.viewentity, HAND_MAIN);
-            t.check(!strcmp(what, "reset"), name, "spin reset, run, bore or rest");
-        }
-        t.verdict(name);
-        return;
-    }
-    if (!strcmp(phase, "fxreset") || !strcmp(phase, "fx") || !strcmp(phase, "fxcool"))
-    {
-        // drillfx: the drill's grinding effects (vr_drillfx.cpp), your main hand's.
-        drillfx::Stats& f = drillfx::stats();
-        if (!strcmp(phase, "fxreset"))
-        {
-            dts.fxCarves = blastcarve::stats().carved;
-            f            = drillfx::Stats{};
-            t.check(true, name, "the drill's effects' counts reset");
-            t.verdict(name);
-            return;
-        }
-        const gunfx::BarrelHeat h = gunfx::barrelHeat(HAND_MAIN, weapons::heldSlot(HAND_MAIN));
-        if (!strcmp(phase, "fxcool"))
-        {
-            Con_Printf("drill_fxcool: heat %.3f (peak %.3f)\n", h.heat, f.peakHeat);
-            t.check(f.peakHeat > 0.f && h.heat < f.peakHeat * 0.8f, name, "the bit cooled once it stopped grinding");
-            t.verdict(name);
-            return;
-        }
-        const bool  carved = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "carved");
-        const bool  flat   = flatplay::active();
-        const float secs   = static_cast<float>(f.frames) / 72.f;
-        const int   made   = f.sparks + f.dust + f.chips + f.smoke + f.glow;
-        Con_Printf(
-            "drill_fx: %d frames grinding (material %d, strength %.2f): sparks %d dust %d chips %d smoke %d glow %d "
-            "chunks %d; bursts %d (%d made); heat %.2f (now %.2f, glow %.2f); shake %.2f mm; flat view %.2f deg; "
-            "buzzes %d; capped %d\n",
-            f.frames,
-            f.material,
-            f.strength,
-            f.sparks,
-            f.dust,
-            f.chips,
-            f.smoke,
-            f.glow,
-            f.chunks,
-            f.bursts,
-            f.burstMade,
-            f.peakHeat,
-            h.heat,
-            h.glow,
-            f.peakShake,
-            f.peakFlat,
-            f.haptics,
-            f.capped);
-        t.check(f.frames > 0, name, "the bit seen grinding a wall");
-        if (carved)
-        {
-            // (the bore's own run: its carves' bursts; the rest is the held grind's, `fx`)
-            t.check(f.bursts > 0 && f.burstMade > 0, name, "each carve burst out of the hole");
-            t.check(f.bursts == blastcarve::stats().carved - dts.fxCarves, name, "one burst per committed bore");
-            t.verdict(name);
-            return;
-        }
-        t.check(f.bursts == 0, name, "grinding alone made no burst");
-        if (f.material == 0)
-        {
-            t.check(f.sparks > f.frames / 4, name, "metal: many sparks");
-        }
-        else if (f.material == 1)
-        {
-            t.check(f.sparks > 0 && f.dust > 0 && f.chips > 0, name, "stone: sparks, dust and chips");
-        }
-        else
-        {
-            t.check(f.sparks == 0 && f.chips > 0, name, "wood or dirt: chips, no sparks");
-        }
-        t.check(f.glow > 0 && f.smoke > 0, name, "the grinding glow and smoke");
-        t.check(f.peakHeat >= 0.15f && h.glow > 0.f, name, "the bit heated, glowing");
-        t.check(f.peakShake >= za::max(0.f, vr_drill_shake_mm.value) * 0.2f, name, "the drill shook as it ground");
-        if (flat)
-        {
-            t.check(f.peakFlat > 0.f, name, "flat: the view shook a little");
-        }
-        else
-        {
-            t.check(f.peakFlat == 0.f, name, "in a headset the view never shakes");
-            t.check(f.haptics > 0, name, "the controllers buzzed");
-        }
-        // A second idle seat must never inherit the first one's shake.
-        if (seat::inPlay() == 1 && seat::current().index == 0)
-        {
-            const seat::Scope other(seat::at(1));
-            glm::vec3         pos, angles;
-            drillfx::handShake(HAND_MAIN, 0.f, pos, angles);
-            t.check(pos == glm::vec3{0.f} && angles == glm::vec3{0.f}, name, "no shake in the other seat");
-        }
-        const float cap = za::max(0.f, vr_drill_fx_cap.value);
-        t.check(static_cast<float>(made) <= cap * secs + cap, name, "within the particle budget");
-        t.verdict(name);
-        return;
-    }
-    if (!strcmp(phase, "sound"))
-    {
-        // drillsound: the main hand's drill's layers (vr_drillsound.cpp). `sound spin`: running, the trigger held: the
-        // motor up, flat out over its idle (then the peaks reset); `sound bore`: since then the bit ground a wall
-        // (a material's layer up) and was pushed into it (a load); `sound old`: vr_drill_sound_old 1: none of it.
-        const char*             what       = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-        const drillsound::Probe ds         = drillsound::probe(HAND_MAIN);
-        constexpr const char*   surfaces[] = {"idle", "run", "stone", "metal", "wood"};
-        Con_Printf(
-            "drill_sound: %s: motor %.2f spin %.2f load %.2f (peak %.2f), surface %s, layers %.2f %.2f %.2f %.2f %.2f "
-            "(peaks %.2f %.2f %.2f %.2f %.2f), %d playing\n",
-            what,
-            ds.motor,
-            ds.spin,
-            ds.load,
-            ds.peakLoad,
-            surfaces[ds.surface],
-            ds.level[0],
-            ds.level[1],
-            ds.level[2],
-            ds.level[3],
-            ds.level[4],
-            ds.peakLevel[0],
-            ds.peakLevel[1],
-            ds.peakLevel[2],
-            ds.peakLevel[3],
-            ds.peakLevel[4],
-            ds.playing);
-        if (!strcmp(what, "spin"))
-        {
-            t.check(ds.motor > 0.9f, name, "the motor running (its loops in)");
-            t.check(ds.spin > 0.9f, name, "the bit spun up");
-            t.check(ds.level[drillsound::Run] > ds.level[drillsound::Idle], name, "the flat-out loop over the idle");
-            t.check(ds.playing >= 1 || !ds.mixer, name, "a layer playing (a sound device)");
-            drillsound::resetProbe();
-        }
-        else if (!strcmp(what, "bore"))
-        {
-            const float grind = za::max(ds.peakLevel[drillsound::Stone],
-                                        za::max(ds.peakLevel[drillsound::Metal], ds.peakLevel[drillsound::Wood]));
-            t.check(grind > 0.1f, name, "a wall's grind layer up");
-            t.check(ds.peakLoad > 0.05f, name, "the bit pushed into the wall (a load)");
-        }
-        else if (!strcmp(what, "old"))
-        {
-            t.check(ds.playing == 0 && ds.motor <= 0.f, name, "vr_drill_sound_old 1: no layer of the client's");
-        }
-        else
-        {
-            t.check(false, name, "sound spin, bore or old");
-        }
-        t.verdict(name);
-        return;
-    }
     edict_t* p = testPlayer();
     if (!t.check(p != nullptr, name, "a local game"))
     {
@@ -1166,21 +797,13 @@ QVR_DEBUG_CMD void test_f()
     {
         const int flags = static_cast<int>(progs::fieldFloat(p, progs::fields().weaponflags));
         t.check(static_cast<int>(p->v.weapon) == WID_CHAINSAW && (flags & 1), name, "the main hand's weapon the drill");
-        const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
-        t.check(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill), name, "drawn as progs/v_drill.mdl");
-        t.check(!(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VChainsaw)), name, "not the chainsaw");
-        t.check(!strcmp(notectx::weaponName(WID_CHAINSAW, flags), "drill") &&
-                    !strcmp(notectx::weaponName(WID_CHAINSAW, 0), "chainsaw"),
-                name,
-                "named the drill in the holsters (the chainsaw still the chainsaw)");
-        Con_Printf("drill_held: weapon %.0f flags %d, drawn %s\n",
-                   p->v.weapon,
-                   flags,
-                   ve && ve->ent.model ? ve->ent.model->name : "nothing");
+        probe::held(t, name, p->v.weapon, flags);
     }
     else if (!strcmp(phase, "measure"))
     {
-        measure(t, name);
+        glm::vec3  hand{}, tip{};
+        const bool valid = serverBit(p, hand, tip);
+        probe::measure(t, name, valid, hand, tip);
     }
     else if (!strcmp(phase, "face"))
     {
@@ -1197,22 +820,21 @@ QVR_DEBUG_CMD void test_f()
         const float gap = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : (approach ? 1.f : 0.5f); // (< 0: in)
         setMockEyeCameras(false);
         t.check(moveTipTo(p, gap, moved), name, "the bit's line meets a wall ahead");
-        if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN); ve && dts.faced)
+        glm::vec3 g, d;
+        if (dts.faced && probe::bit(true, g, d))
         {
             // The drawn bit: how deep its pilot's tip went past the faced wall's face (its plane as `face` met it:
             // drill6, a hole as wide as the spheres has no face beside the bit), how far past the hole's bottom (that
             // depth less the hole's), and how much of its axis meets solid (the line from 40 model units back to the
             // tip blocked short of it).
-            const glm::vec3 g = view::modelPoint(*ve, glm::vec3{pilotTip.x - 40.f, 0.f, pilotTip.z}); // (on the bit's axis)
-            const glm::vec3 d    = view::modelPoint(*ve, pilotTip);
-            const float     len  = glm::distance(g, d);
-            const trace_t   bit  = worldtrace::serverLine(g, d, p, MOVE_NOMONSTERS);
-            const float     in   = glm::dot(dts.wallAt - d, dts.wallNormal);
-            const float     over = bit.fraction < 1.f ? (1.f - bit.fraction) * len : 0.f;
-            const float     past = in - stats().deepest;
-            dts.drawnDeepest     = approach ? in : za::max(dts.drawnDeepest, in);
-            dts.drawnOver        = approach ? over : za::max(dts.drawnOver, over);
-            dts.drawnPast        = approach ? past : za::max(dts.drawnPast, past);
+            const float   len  = glm::distance(g, d);
+            const trace_t bit  = worldtrace::serverLine(g, d, p, MOVE_NOMONSTERS);
+            const float   in   = glm::dot(dts.wallAt - d, dts.wallNormal);
+            const float   over = bit.fraction < 1.f ? (1.f - bit.fraction) * len : 0.f;
+            const float   past = in - stats().deepest;
+            dts.drawnDeepest   = approach ? in : za::max(dts.drawnDeepest, in);
+            dts.drawnOver      = approach ? over : za::max(dts.drawnOver, over);
+            dts.drawnPast      = approach ? past : za::max(dts.drawnPast, past);
             glm::vec3  sh, st;
             const bool known = serverBit(p, sh, st);
             Con_Printf(
@@ -1221,7 +843,7 @@ QVR_DEBUG_CMD void test_f()
                 in,
                 past,
                 over,
-                glm::length(handpose::wallPush(HAND_MAIN)),
+                probe::wallOffset(),
                 known ? st.x : 0.f,
                 known ? st.y : 0.f,
                 known ? st.z : 0.f);
@@ -1244,10 +866,8 @@ QVR_DEBUG_CMD void test_f()
                 tip.y,
                 tip.z,
                 bit ? "the bit" : "no bit");
-            if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN))
+            if (probe::bit(false, g, d))
             {
-                const glm::vec3 g = view::modelPoint(*ve, glm::vec3{0.f});
-                const glm::vec3 d = view::modelPoint(*ve, pilotTip);
                 Con_Printf("drill_approach: drawn: the grip %.0f %.0f %.0f, the tip %.0f %.0f %.0f\n",
                            g.x,
                            g.y,
@@ -1389,7 +1009,7 @@ QVR_DEBUG_CMD void test_f()
         // <pitch>`: the view pitched (down positive); `flataim [carved] [units]`: since the reset the crosshair's point
         // never stood more than `units` (1.5) off the drawn bit's line, the other hand never left the bar since it
         // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray (that point at rest).
-        Stats&      ds  = stats();
+        ViewStats&  ds  = viewStats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         if (!strcmp(arg, "reset"))
         {
@@ -1427,16 +1047,18 @@ QVR_DEBUG_CMD void test_f()
             // is on is `units` (48) from the eye: the wall he looks at, not the one the bit's line met (face).
             const float gap = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 48.f;
             glm::vec3   org, dir;
-            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, dir);
+            probe::crosshair(org, dir);
             const trace_t   tr   = worldtrace::serverLine(org, org + dir * 1024.f, p, MOVE_NOMONSTERS);
             const glm::vec3 fwd  = glm::normalize(glm::vec3{dir.x, dir.y, 0.f});
             const float     far  = tr.fraction * 1024.f;
             const glm::vec3 from = geom::vec(p->v.origin);
-            const auto      box  = worldtrace::move(from,
-                                                    geom::vec(p->v.mins),
-                                                    geom::vec(p->v.maxs),
-                                                    from + fwd * za::max(0.f, far - gap),
-                                                    MOVE_NOMONSTERS);
+            const auto      box  = worldtrace::hostedMove(seatobs::commandSeat(),
+                                                          from,
+                                                          geom::vec(p->v.mins),
+                                                          geom::vec(p->v.maxs),
+                                                          from + fwd * za::max(0.f, far - gap),
+                                                          MOVE_NOMONSTERS,
+                                                          0);
             const float     went = box && !box->startsolid ? box->fraction * za::max(0.f, far - gap) : 0.f;
             placePlayer(p, from + fwd * went, p->v.v_angle[1], p->v.v_angle[0]);
             Con_Printf("drill_flataim: the crosshair's point %.1f from the eye, walked %.1f to it (%.1f left)\n",
@@ -1459,11 +1081,11 @@ QVR_DEBUG_CMD void test_f()
                 ds.flatOff,
                 ds.flatGripSeen ? "took it" : "never on it",
                 ds.flatGripLost,
-                ds.carves,
+                s.carves,
                 ds.raySpheres,
                 ds.rayOff,
                 ds.rayAlong);
-            t.check(flatplay::active() && ds.flatFrames > 0, name, "flat play's drill seen");
+            t.check(probe::flat() && ds.flatFrames > 0, name, "flat play's drill seen");
             if (!strcmp(arg, "idle"))
             {
                 t.check(!running(HAND_MAIN) && ds.flatOff > tol, name, "the idle drill rests off the crosshair");
@@ -1485,7 +1107,7 @@ QVR_DEBUG_CMD void test_f()
         // (`skip` frames on); `arms sweep <from> <to> <frames>`: the view pitched so far each frame; `arms <label>
         // [most] [off most]`: since the reset neither arm stretched past `most` (vr_body_arm_stretch; the other hand's
         // `off most`), no wrist was drawn off its arm's end, and the other hand never left the grip.
-        Stats&      ds  = stats();
+        ViewStats&  ds  = viewStats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         const auto  num = [](int i, float other)
         { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : other; };
@@ -1660,7 +1282,7 @@ QVR_DEBUG_CMD void test_f()
         // drilldecal s1: the spot's pit (decals::drillPit) -- held and growing in `none`, left as a chipped mark in
         // `lost`, gone with the wall's face in `gave`.
         float       pitRadius = 0.f, pitDepth = 0.f, pitSpin = 0.f;
-        const bool  pitHeld = decals::drillPitNow(cl.viewentity * 2 + HAND_MAIN, pitRadius, pitDepth, pitSpin);
+        const bool  pitHeld = probe::pit(pitRadius, pitDepth, pitSpin);
         const float pitFull = za::max(1.f, vr_drill_bore_radius.value) * vr_drill_pit_size.value * 0.8f;
         Con_Printf("drill_hold: %s: the pit %s, radius %.2f of %.2f, %.2f deep, turned %.2f; %d frames, %d left, %d gone, %d held\n",
                    arg,
@@ -1780,6 +1402,14 @@ QVR_DEBUG_CMD void test_f()
 
 } // namespace
 
+void probe::bore(const glm::vec3& centre, const glm::vec3& normal)
+{
+    geomod::prepare();
+    const blastcarve::Outcome o = blastcarve::bore(glm::dvec3{centre},
+                                                   glm::dvec3{normal},
+                                                   za::max(1.f, vr_drill_bore_radius.value));
+    Con_Printf("drill_pit: the hole at %.1f %.1f %.1f: %s\n", centre.x, centre.y, centre.z, blastcarve::outcomeName(o));
+}
 void initTest()
 {
     Cmd_AddCommand("vr_drill_test", test_f);

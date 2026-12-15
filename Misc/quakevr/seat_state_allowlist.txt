@@ -26,3 +26,4 @@ Quake/vr/vr_goresound_server.cpp|voices Per-entity sound cooldowns and mute inte
 Quake/vr/vr_attach_server.cpp|broadcast Attachment change tracking belongs to one server map. Joining clients receive an independent snapshot.
 Quake/vr/vr_navfollow.cpp|routes Bot plans and outbound paths belong to this server world.
 Quake/vr/vr_navfollow.cpp|readers Navigation requests clear on slot reuse and server map changes.
+Quake/vr/vr_drill_server.cpp|bores Contact and progress clear with the player slot and map.

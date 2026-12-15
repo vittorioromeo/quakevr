@@ -12170,3 +12170,9 @@ Windows dev and release checks, Android native, boundary probes, 86 seat checks 
 Navigation plans reset with the map. Each connection owns its follow request and debug subscription, each seat steers and draws its own received paths, and bots and players share the steering math. Physics diagnostics query the requesting seat's body and view. Separated the melee audit's client arm and camera observations from simulation.
 
 All five multiplayer navigation runs passed (44 checks), plus 5/5 portal gun shapes and a reach spawn, list, draw and force-grab check. Windows dev, release checks, Android native, boundary probes, 86 seat checks and three views passed. The armjitter_run tip limits failed on the older ddc1aa9832 executable and twice here (4/7).
+
+### Drill side separation (2026-12-15)
+
+Server contact progress now clears per connection and map. Clients keep aim, arm and effect observations per seat. Both sides use one bit profile and hold-time calculation. Split the diagnostics into server fixtures and drawn checks.
+
+Windows dev, both release checks, Android native, boundary probes, 86 seat checks, the model measurement and multiplayer drill (15/15) passed. Local drill cases reported 35 passes and 23 failures across nine modes. Rebuilt 1d7745b45b and repeated the eight modes other than the passing arms test. The complete lists of failing checks matched, including the number of wall misses.

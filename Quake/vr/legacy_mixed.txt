@@ -8,8 +8,6 @@ vr/vr_box3d_gunbody
 vr/vr_builtins
 vr/vr_climb
 vr/vr_climbrope
-vr/vr_drill
-vr/vr_drill_test
 vr/vr_flatkick
 vr/vr_flatlegsweep
 vr/vr_flatpress
