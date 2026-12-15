@@ -595,7 +595,7 @@ static qboolean NET_HostIsNumericAddress (const char *host)
 }
 // QVR END
 
-qsocket_t *NET_Connect (const char *host)
+qsocket_t *NET_Connect (const char *host, net_connect_t *request) // QVR: caller context
 {
 	qsocket_t		*ret;
 	int				n;
@@ -661,7 +661,7 @@ JustDoIt:
 	{
 		if (net_drivers[net_driverlevel].initialized == false)
 			continue;
-		ret = dfunc.Connect (host);
+		ret = dfunc.Connect (host, request); // QVR: caller context
 		if (ret)
 			return ret;
 	}

@@ -92,12 +92,12 @@ void Loop_SearchForHosts (qboolean xmit)
 
 
 // QVR BEGIN: splitscreen: the current seat's loopback pair (was loop_client, loop_server, localconnectpending)
-qsocket_t *Loop_Connect (const char *host)
+qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 {
-	clientseat_t *net = cl_seat; // QVR: the current seat's pair
-	const int seat = CL_SeatIndex ();
+	const int seat = request->seat;
+	clientseat_t *net = CL_SeatNetIfMade (seat);
 
-	if (Q_strcmp(host,"local") != 0)
+	if (!net || Q_strcmp(host,"local") != 0)
 		return NULL;
 
 	net->loopconnect = true;
@@ -132,7 +132,7 @@ qsocket_t *Loop_Connect (const char *host)
 	net->loopserver->canSend = true;
 	if (seat > 0) // QVR: the seat's player's name, as a network player's connect request carries it (VR_CoopPickSlot)
 	{
-		CL_SeatName (seat, net->loopserver->qvrName, sizeof (net->loopserver->qvrName));
+		q_strlcpy (net->loopserver->qvrName, request->name, sizeof (net->loopserver->qvrName));
 		// split20: and a game key (next's mplows A11: a rejoin record needs one; a loopback seat's cannot be forged from
 		// the network): the seat's, so the same seat coming back gets his things again (vr_coopsave.cpp)
 		q_snprintf (net->loopserver->qvrKey, sizeof (net->loopserver->qvrKey), "local-seat%d", seat + 1);

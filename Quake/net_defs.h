@@ -283,7 +283,7 @@ typedef struct
 	int		(*Init) (void);
 	void		(*Listen) (qboolean state);
 	void		(*SearchForHosts) (qboolean xmit);
-	qsocket_t	*(*Connect) (const char *host);
+	qsocket_t	*(*Connect) (const char *host, net_connect_t *request); // QVR: explicit local seat and feedback
 	qsocket_t	*(*CheckNewConnections) (void);
 	int		(*QGetMessage) (qsocket_t *sock);
 	int		(*QSendMessage) (qsocket_t *sock, sizebuf_t *data);

@@ -697,8 +697,8 @@ static int ReadDatagram (qsocket_t *sock, struct qsockaddr *from)
 }
 
 // QVR: (B23) joining by room code: the room's host asked of the room service from the joiner's socket -> qtrue, his
-// outside address in `host`; qfalse: m_return_reason says why (the console the whole of it)
-static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr *host)
+// outside address in `host`; qfalse: request->reason says why (the console the whole of it)
+static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr *host, net_connect_t *request)
 {
 	char	code[ROOM_CODE_LEN + 1];
 	struct qsockaddr	service;
@@ -712,13 +712,13 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 	{
 		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host Game page "
 			"shows it)\n", typed, ROOM_CODE_LEN);
-		q_strlcpy (m_return_reason, "A room code is 6 letters", sizeof (m_return_reason));
+		q_strlcpy (request->reason, "A room code is 6 letters", sizeof (request->reason));
 		return false;
 	}
 	if (!name[0])
 	{
 		Con_Printf ("No room service set (vr_mp_rendezvous): join by the host's IP address\n");
-		q_strlcpy (m_return_reason, "No room service set", sizeof (m_return_reason));
+		q_strlcpy (request->reason, "No room service set", sizeof (request->reason));
 		return false;
 	}
 	// (finding 6: looked up on a worker, waited for at most ROOM_JOIN_WAIT: a resolver with no network held the
@@ -729,11 +729,11 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 	if (length != 1)
 	{
 		Con_Printf ("The room service %s was not found (no internet?): join by the host's IP address\n", name);
-		q_strlcpy (m_return_reason, "Room service not found", sizeof (m_return_reason));
+		q_strlcpy (request->reason, "Room service not found", sizeof (request->reason));
 		return false;
 	}
 	Con_Printf ("Looking up room %s at %s...\n", code, name);
-	SCR_UpdateScreen ();
+	ConnectProgress (request);
 	nonce = DgrmRandom (); // (finding 11: not guessable)
 	start = SetNetTime ();
 	sent = -1.0;
@@ -758,7 +758,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 		{
 			Con_Printf ("The room service %s speaks version %d, this game %d: join by the host's IP address\n", name,
 				net_message.data[18], ROOM_VERSION);
-			q_strlcpy (m_return_reason, "Room service: other version", sizeof (m_return_reason));
+			q_strlcpy (request->reason, "Room service: other version", sizeof (request->reason));
 			return false;
 		}
 		if (memcmp (net_message.data + 8, code, ROOM_CODE_LEN) != 0)
@@ -766,7 +766,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 		if (net_message.data[5] == ROOM_NOROOM)
 		{
 			Con_Printf ("No room %s at %s: check the code (a room ends 2 minutes after its game)\n", code, name);
-			q_strlcpy (m_return_reason, "No room with that code", sizeof (m_return_reason));
+			q_strlcpy (request->reason, "No room with that code", sizeof (request->reason));
 			return false;
 		}
 		if (net_message.data[5] == ROOM_PEER)
@@ -777,7 +777,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 		}
 	}
 	Con_Printf ("The room service %s does not answer: try again later, or join by the host's IP address\n", name);
-	q_strlcpy (m_return_reason, "Room service not answering", sizeof (m_return_reason));
+	q_strlcpy (request->reason, "Room service not answering", sizeof (request->reason));
 	return false;
 }
 
@@ -795,7 +795,7 @@ static void NET_RoomCode_f (void)
 		return;
 	}
 	Con_Printf ("Room code: %s\n", room.code);
-	if (cls.state != ca_dedicated && Cmd_Argc () > 1 && !Q_strcmp (Cmd_Argv (1), "copy"))
+	if (!isDedicated && Cmd_Argc () > 1 && !Q_strcmp (Cmd_Argv (1), "copy"))
 	{
 		if (SDL_SetClipboardText (room.code) == 0)
 			Con_Printf ("(copied to the clipboard)\n");

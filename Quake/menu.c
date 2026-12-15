@@ -239,6 +239,20 @@ enum m_state_e	m_return_state;
 qboolean	m_return_onerror;
 char		m_return_reason [256]; // QVR: (netmismatch) 32 before: a refusal's whole reason (drawn wrapped)
 
+// QVR BEGIN: only the menu owns return navigation after a connection attempt
+void M_ConnectResult (qboolean connected, const char *reason)
+{
+	if (!connected && m_return_onerror)
+	{
+		q_strlcpy (m_return_reason, reason, sizeof (m_return_reason));
+		IN_DeactivateForMenu ();
+		key_dest = key_menu;
+		m_state = m_return_state;
+	}
+	m_return_onerror = false;
+}
+// QVR END
+
 #define StartingGame	(m_multiplayer_cursor == 1)
 #define JoiningGame		(m_multiplayer_cursor == 0)
 // QVR: was IPXConfig, TCPIPConfig (the Net menu is cut: TCP/IP only)

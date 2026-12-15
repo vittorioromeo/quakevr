@@ -276,6 +276,7 @@ Host should be either "local" or a net address to be passed on
 */
 void CL_EstablishConnection (const char *host)
 {
+	net_connect_t request = {0}; // QVR: per-attempt feedback
 	if (cls.state == ca_dedicated)
 		return;
 
@@ -284,7 +285,13 @@ void CL_EstablishConnection (const char *host)
 
 	CL_Disconnect ();
 
-	cls.netcon = NET_Connect (host);
+	// QVR BEGIN: capture the initiating seat once, before the driver can pump the screen
+	request.seat = CL_SeatIndex ();
+	CL_SeatName (request.seat, request.name, sizeof (request.name));
+	request.progress = SCR_UpdateScreen;
+	cls.netcon = NET_Connect (host, &request);
+	M_ConnectResult (cls.netcon != NULL, request.reason);
+	// QVR END
 	// QVR BEGIN: (netmismatch) a server that refused: its reason said
 	if (!cls.netcon && q_strcasecmp (host, "local"))
 	{

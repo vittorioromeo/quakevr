@@ -26,9 +26,12 @@ void CL_SeatName (int seat, char *out, size_t size)
 
 void CL_SeatConnectLocal (void)
 {
-	if (CL_SeatIndex () == 0 || cls.state == ca_connected)
+	net_connect_t request = {0};
+	request.seat = CL_SeatIndex ();
+	if (request.seat == 0 || cls.state == ca_connected)
 		return;
-	cls.netcon = NET_Connect ("local");
+	CL_SeatName (request.seat, request.name, sizeof (request.name));
+	cls.netcon = NET_Connect ("local", &request);
 	if (!cls.netcon)
 	{
 		Con_Printf ("seat %d: no connection to the local game\n", CL_SeatIndex () + 1);

@@ -873,7 +873,6 @@ Quake/vr/iw/menu_slist.c|slist_list 1
 Quake/vr/iw/menu_slist.c|slist_mouse_x 1
 Quake/vr/iw/net_dgrm_control.c|cookieKey 1
 Quake/vr/iw/net_dgrm_control.c|cookieKeyMade 1
-Quake/vr/iw/net_dgrm_rooms.c|@cls 1
 Quake/vr/iw/net_dgrm_rooms.c|@sv 3
 Quake/vr/iw/net_dgrm_rooms.c|controlQueue 1
 Quake/vr/iw/net_dgrm_rooms.c|nat 1
