@@ -307,7 +307,8 @@ shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
-client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems
+client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_panel
+shared process vr/vr_profile_systems
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
 client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
 server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx_server vr/vr_rigstudio_swing vr/vr_svstatus

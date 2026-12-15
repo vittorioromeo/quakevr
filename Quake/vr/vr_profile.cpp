@@ -19,6 +19,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "vr_svstatus.hpp"
+#include "vr_box3d.hpp"
 #include "console.h"
 #include "vid.h"
 #include "client.h"
@@ -51,6 +52,7 @@
 #include <stdio.h>
 #include <time.h>
 
+extern "C" cvar_t host_maxfps;
 extern "C"
 {
     int             vr_profile_on     = 0;
@@ -197,8 +199,23 @@ bool active = false;
 namespace
 {
 
-// Frames longer than this (a map loading, a hitch) are counted apart, not in the averages (250 ms; vr_profile_slow_ms
-// raises it for a device whose every frame is slower, the Quest's first boots).
+// The frame budget: the headset's refresh period, else (the mock, which does not tell it) 90 Hz; the flat screen's
+// host_maxfps.
+[[nodiscard]] double budgetMs()
+{
+    const double display = displayPeriodMs();
+    if (display > 0.0)
+    {
+        return display;
+    }
+    if (!vrActive() && host_maxfps.value > 0.f)
+    {
+        return 1000.0 / host_maxfps.value;
+    }
+    return 1000.0 / 90.0;
+}
+
+// Frames over this threshold are counted separately from the averages.
 double hitchMs()
 {
     return vr_profile_slow_ms.value > 0.f ? static_cast<double>(vr_profile_slow_ms.value) : 250.0;
@@ -1393,11 +1410,6 @@ void init()
     systems::init();
 }
 
-void overlay()
-{
-    systems::overlay();
-}
-
 } // namespace qvr::profile
 
 using namespace qvr;
@@ -1667,7 +1679,8 @@ extern "C" void VR_ProfileFrame()
         cpuTouched.pushBack(0);
         const double period  = static_cast<double>(now - frameStart) / 1e6;
         const bool   hitch   = period > hitchMs();
-        const double hitchAt = systems::hitchMs();
+        const double budget  = budgetMs();
+        const double hitchAt = systems::hitchMs(budget);
         const za::String hitchScopes = (hitchAt > 0.0 && static_cast<double>(hostNs) / 1e6 > hitchAt) || systems::frameLogOn()
                                            ? frameTopScopes()
                                            : "";
@@ -1706,13 +1719,11 @@ extern "C" void VR_ProfileFrame()
         next.recs.clear();
         gpuDepth = 0;
 
-        systems::frameEnd(now,
-                          now - frameStart,
-                          hostNs,
-                          systems::Counts{counts.traces, counts.hullchecks, counts.drawcalls, counts.aliasdrawn},
-                          hitchMs(),
-                          mapName.cStr(),
-                          hitchScopes);
+        systems::Counts frameCounts{counts.traces, counts.hullchecks, counts.drawcalls, counts.aliasdrawn};
+        frameCounts.budget = budget;
+        frameCounts.edicts = hostStatus.active ? dev_stats.edicts : 0;
+        box3d::profileCounts(frameCounts.bodies, frameCounts.awake, frameCounts.contacts);
+        systems::frameEnd(now, now - frameStart, hostNs, frameCounts, hitchMs(), mapName.cStr(), hitchScopes);
     }
 
     // Collecting: for the call tree's CSV (vr_profile), the panel or the systems' CSV. The call tree's capture starts

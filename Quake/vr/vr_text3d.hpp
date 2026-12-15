@@ -9,6 +9,7 @@
 // it changes, in a bezel with a soft glow.
 
 #pragma once
+#include "vr_overlay_bar.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -73,17 +74,6 @@ void queue(za::StringView            text,
            const glm::vec3*          tint   = nullptr,
            const screenstyle::Style* style  = nullptr,
            const Glyphs&             glyphs = {});
-
-// A filled bar in an overlay text (the profiler's panel): on line `line` (0 the first), from character `column`,
-// `cells` characters long (fractions too), over a dim track `track` characters long.
-struct OverlayBar
-{
-    int       line;
-    float     column;
-    float     cells;
-    float     track;
-    glm::vec4 color;
-};
 
 // Queued likewise, but drawn over the eye's image with the wrist log (drawOverlay: not depth tested,
 // white on a dark backing), centred: a notice that nothing in the scene may hide (the motion recorder's).

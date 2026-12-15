@@ -31,8 +31,14 @@ void end();
 // error (the next frame's start would have ended them, timed to it); QuakeC's "quakec" scope too. Returns how many.
 int onHostError();
 
-void init();    // commands (VR_Init)
-void overlay(); // the systems' panel (vr_profile_overlay, vr_profile 2), queued as text (after text3d::clear)
+void init(); // commands (VR_Init)
+struct PanelAnchor
+{
+    float    yaw{};
+    bool     placed{};
+    unsigned generation{};
+};
+void overlay(PanelAnchor& anchor); // the systems' panel (vr_profile_overlay, vr_profile 2), queued as text (after text3d::clear)
 
 // ---- Always on, whatever vr_profile is (vr_memstats_log, vr_memstats) ----
 // The scopes of these names add up their CPU time every frame (the same name summed, both eyes'

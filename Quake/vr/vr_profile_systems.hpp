@@ -40,10 +40,12 @@ void profilerTime(za::I64 ns);
 // Counts, per frame.
 struct Counts
 {
-    int traces{0};
-    int hullChecks{0};
-    int drawCalls{0};
-    int aliasDrawn{0};
+    int    traces{0};
+    int    hullChecks{0};
+    int    drawCalls{0};
+    int    aliasDrawn{0};
+    int    bodies{}, awake{}, contacts{}, edicts{};
+    double budget{};
 };
 
 // A collected frame ended: `periodNs` from its start to the next's, `hostNs` of it in _Host_Frame (the rest is the
@@ -58,12 +60,11 @@ void frameEnd(za::I64           now,
               const za::String& scopes);
 
 // The hitch log's threshold: a frame whose _Host_Frame takes longer is a hitch (ms; 0: vr_profile_hitch off).
-[[nodiscard]] double hitchMs();
+[[nodiscard]] double hitchMs(double budget);
 
 void start(za::I64 now); // collecting from now (the sums restart)
 void stop();             // not collecting any more (a CSV capture is closed)
 
-void init();    // commands
-void overlay(); // the panel, queued as text (after text3d::clear)
+void init(); // commands
 
 } // namespace qvr::profile::systems
