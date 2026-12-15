@@ -210,6 +210,7 @@ void init(); // its commands (vr_rig2_check, vr_rig2_info, vr_rig2_reload)
 // The grunt's and the enforcer's ragdoll rig (vr_ragdoll.cpp rigFor: its bones, joints, limits and blended skin the
 // authored rig's), their live drawing (their frames' fits, hit reactions, an armed one's arms and legs, on the authored
 // bones, drawn with "<model>#rig2") and everything made from their rig.
+[[nodiscard]] bool latchChanges(); // Record generations and report changes to previously loaded files.
 void latch(); // VR_Rig2Latch (a map spawned): a rig's file changed since (vr_rig2_reload), what is made from it made again
 // A joint's local turn (rest -> pose, the parent's rest space) as its angles (unclamped: forward's inverse).
 [[nodiscard]] glm::vec3 anglesOf(const Rig& rig, int b, const glm::quat& local);

@@ -20,6 +20,7 @@
 #pragma once
 
 #include "q_defs.h"
+#include "vr_rigpaths.hpp"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
@@ -164,11 +165,6 @@ struct ModelData
     za::Vector<za::String> pendingNames; // (internal)
 };
 
-// The base name of a model ("progs/vrgrunt.mdl" -> "vrgrunt").
-void baseName(const char* model, char* out, int size);
-
-// The folder the files are read from and written to: com_gamedir, or vr_rigdata_dir under it (the tests' own).
-void rootDir(char* out, int size);
 // (`authored`: the authored rig's files: <model>.rig2anim.txt, <name>.anim2.txt)
 void rigPath(const char* base, char* out, int size, bool authored = false);
 void animDir(const char* base, char* out, int size);

@@ -1,4 +1,4 @@
-# SharedWorld and PerConnection only. path|name followed by the reason all seats must share this value.
+# SharedWorld, PerConnection and AssetCache only. path|name followed by the reason all seats must share this value.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows Server edict windows belong to the shared physics world.
 Quake/vr/vr_burn_server.cpp|fireHistory Server vegetation heat is shared by all players in one world.
 Quake/vr/vr_meleeroom_server.cpp|room One practice enemy and selection sequence belong to the server map shared by all players.
@@ -35,3 +35,8 @@ Quake/vr/vr_humlook_server.cpp|published One reliable broadcast baseline for all
 Quake/vr/vr_mpavatar_server.cpp|received Calibration for each connected player, replicated to observers.
 Quake/vr/vr_agarmor_server.cpp|published Reliable armour state shared by active clients and join snapshots for this map.
 Quake/vr/vr_portals_gates.cpp|clients Each player retains their own exit side and unsent crossing turn until disconnect or map change.
+Quake/vr/vr_rig2_files.cpp|catalog Authored skeletons and missing-file results are keyed by model name in the mounted game.
+Quake/vr/vr_rigdata.cpp|registry Animation tracks are shared model assets loaded from game files, independent of playback.
+Quake/vr/vr_ragdoll.cpp|rigCache All players use the same model frame data for derived skeletons.
+Quake/vr/vr_ragdoll.cpp|authoredRigs Authored skeletons and failed loads are keyed by model, separate from individual ragdoll motion.
+Quake/vr/vr_ragdoll.cpp|proportionedRigs Model proportions identify the shared rest skeleton, independent of any player's pose.

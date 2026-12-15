@@ -246,7 +246,7 @@ client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_pose
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
 client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game vr/vr_rigdata
-shared stateless vr/vr_rigpose vr/vr_rig2_pose
+shared stateless vr/vr_rigpose vr/vr_rig2_pose vr/vr_rigpaths vr/vr_rig2_files
 client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
 client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes

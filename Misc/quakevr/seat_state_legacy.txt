@@ -4095,7 +4095,6 @@ Quake/vr/vr_ragdoll.cpp|@cl_entities 8
 Quake/vr/vr_ragdoll.cpp|@cls 2
 Quake/vr/vr_ragdoll.cpp|@loop:for(intnum=1;num<static_cast<int>(draw.byNum.size())&&num<cl.num_entities;num++) 1
 Quake/vr/vr_ragdoll.cpp|aoLooks 1
-Quake/vr/vr_ragdoll.cpp|authoredRigs 1
 Quake/vr/vr_ragdoll.cpp|drawInfoPending 1
 Quake/vr/vr_ragdoll.cpp|drawScratch 1
 Quake/vr/vr_ragdoll.cpp|fitSite 1
@@ -4104,7 +4103,6 @@ Quake/vr/vr_ragdoll.cpp|getupWatch 1
 Quake/vr/vr_ragdoll.cpp|gunCheckNext 1
 Quake/vr/vr_ragdoll.cpp|hiddenHeadNum 1
 Quake/vr/vr_ragdoll.cpp|netDraw 1
-Quake/vr/vr_ragdoll.cpp|rigCache 1
 Quake/vr/vr_ragdoll.cpp|skinMemos 1
 Quake/vr/vr_ragdoll.cpp|warmSite 1
 Quake/vr/vr_ragdoll_diag.cpp|@cl 9
@@ -4206,8 +4204,6 @@ Quake/vr/vr_rig2.cpp|@cl_entities 12
 Quake/vr/vr_rig2.cpp|@cls 1
 Quake/vr/vr_rig2.cpp|drawnSerial 1
 Quake/vr/vr_rig2.cpp|made 1
-Quake/vr/vr_rig2.cpp|rigs 1
-Quake/vr/vr_rig2.cpp|words 1
 Quake/vr/vr_rig2_check.cpp|@sv 6
 Quake/vr/vr_rig2_check.cpp|cs 1
 Quake/vr/vr_rig2_game.cpp|@cl 11
@@ -4229,8 +4225,6 @@ Quake/vr/vr_rig2_game.cpp|liveSplined 1
 Quake/vr/vr_rig2_game.cpp|motionRun 1
 Quake/vr/vr_rig2_game.cpp|recorder 1
 Quake/vr/vr_rig2_reach.cpp|@sv 32
-Quake/vr/vr_rigdata.cpp|regState 1
-Quake/vr/vr_rigdata.cpp|registry 1
 Quake/vr/vr_rigid.cpp|@SV_Move 1
 Quake/vr/vr_rigid.cpp|@playerEdict 2
 Quake/vr/vr_rigid.cpp|@qcvm 6
@@ -6448,7 +6442,6 @@ reviewed:Quake/vr/vr_propthink.cpp|itemGate 1
 reviewed:Quake/vr/vr_pushfloat_test.cpp|test 1
 reviewed:Quake/vr/vr_qccpp.cpp|qccpp 1
 reviewed:Quake/vr/vr_qccpp.cpp|qcpp_builtins 1
-reviewed:Quake/vr/vr_ragdoll.cpp|proportionedRigs 1
 reviewed:Quake/vr/vr_raggoals.cpp|aimStats 1
 reviewed:Quake/vr/vr_ragtool_client.cpp|flatLines 1
 reviewed:Quake/vr/vr_reflex.cpp|rx 1

@@ -61,6 +61,7 @@
 #include "vr_protocol.hpp"
 #include "vr_rigdata.hpp"
 #include "vr_rig2.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_region_shared.h"
 #include "vr_testkit.hpp"
 
@@ -2322,8 +2323,8 @@ struct RigCache
         return mem::list(rigs, failed);
     }
 };
-mem::Cache<RigCache> rigCache{"ragdoll rigs", mem::GameDirChange}; // (not a model reload: ragdolls point to their rigs)
-qvr::jobs::Site      warmSite{"ragdoll rigs"};                     // (warmRigs' parallelFor: vr_jobs_sites)
+mem::AssetCache<RigCache> rigCache{"ragdoll rigs"}; // (not a model reload: ragdolls point to their rigs)
+qvr::jobs::Site           warmSite{"ragdoll rigs"}; // (warmRigs' parallelFor: vr_jobs_sites)
 
 // The rigs made from the authored rigs (fromAuthored), apart (both kept: a ragdoll points to its own); those
 // of an older file (retireAuthored: a map spawned after the file changed) kept too, no more handed out.
@@ -2336,7 +2337,7 @@ struct AuthoredRigs
         return mem::list(rigs, retired, failed);
     }
 };
-mem::Cache<AuthoredRigs> authoredRigs{"ragdoll rigs (authored)", mem::GameDirChange};
+mem::AssetCache<AuthoredRigs> authoredRigs{"ragdoll rigs (authored)"};
 
 [[nodiscard]] Rig* findAuthored(const qmodel_t* model)
 {
@@ -3044,7 +3045,7 @@ struct ProportionedRigs
         return mem::list(rigs, keys);
     }
 };
-mem::Cache<ProportionedRigs> proportionedRigs{"ragdoll rigs (proportioned)", mem::GameDirChange}; // seat-shared: rigs (data)
+mem::AssetCache<ProportionedRigs> proportionedRigs{"ragdoll rigs (proportioned)"}; // seat-shared: rigs (data)
 constexpr za::SizeT mostProportioned = 64; // (more: the base rig; a player's own changes of size make a few)
 
 [[nodiscard]] int boneNamed(const Rig& rig, const char* name)

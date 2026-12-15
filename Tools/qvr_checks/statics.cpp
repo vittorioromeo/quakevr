@@ -380,6 +380,7 @@ struct FileScopeDecl
         PerSeat,
         PerConnection,
         SharedWorld,
+        AssetCache,
         DebugOnly
     } storage = Storage::Raw;
     za::Vector<za::String> names; // the mutable variables it defines (mutableNames)
@@ -834,7 +835,8 @@ Scan scan(const fs::path& path, bool seats = false)
                     ++pos;
                 if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
                     pos += 2;
-                if (pos + 3 < dt.size() && dt[pos] == "seat" && dt[pos + 1] == "::" && dt[pos + 3] == "<")
+                if (pos + 3 < dt.size() && dt[pos + 1] == "::" && dt[pos + 3] == "<" &&
+                    (dt[pos] == "seat" || (dt[pos] == "mem" && dt[pos + 2] == "AssetCache")))
                 {
                     // Skip the balanced template argument list and reject pointers/references to wrappers.
                     int       tdepth = 0;
@@ -874,6 +876,8 @@ Scan scan(const fs::path& path, bool seats = false)
                     {
                         using Storage   = FileScopeDecl::Storage;
                         const auto type = dt[pos + 2];
+                        if (dt[pos] == "mem")
+                            d.storage = Storage::AssetCache;
                         if (type == "PerSeat")
                             d.storage = Storage::PerSeat;
                         if (type == "PerConnection")
@@ -1168,7 +1172,7 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             continue;
         if (words.size() < 2)
         {
-            out.line("seat_state: missing SharedWorld rationale for {}", words[0]);
+            out.line("seat_state: missing shared state rationale for {}", words[0]);
             return 1;
         }
         worlds.insert(za::String{words[0]});
@@ -1187,14 +1191,17 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             for (const auto& name : d.names)
             {
                 auto key = fmt("{}|{}", rel, name);
-                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection)
+                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
+                    d.storage == Storage::AssetCache)
                 {
                     if (!worlds.contains(key))
                     {
                         out.line("{}:{}: review {} {} in seat_state_allowlist.txt",
                                  rel,
                                  d.nameLine,
-                                 d.storage == Storage::SharedWorld ? "SharedWorld" : "PerConnection",
+                                 d.storage == Storage::AssetCache    ? "AssetCache"
+                                 : d.storage == Storage::SharedWorld ? "SharedWorld"
+                                                                     : "PerConnection",
                                  key);
                         ++problems;
                     }
@@ -1239,7 +1246,7 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         }
         writeRaw(frozen, content);
     }
-    out.line("seat_state: {} legacy entries, {} reviewed world values", kept.size(), worlds.size());
+    out.line("seat_state: {} legacy entries, {} reviewed shared values", kept.size(), worlds.size());
     return 0;
 }
 

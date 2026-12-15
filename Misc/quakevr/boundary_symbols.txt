@@ -418,7 +418,6 @@ server -> client ?reversed@modelgrip@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@g
 server -> client ?revolver@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHHH@Z
 server -> client ?rig@handrig@qvr@@YAAEBURig@12@XZ
 server -> client ?rigFor@ragdoll@qvr@@YAPEBURig@12@PEAUqmodel_s@@@Z
-server -> client ?rigFor@rig2@qvr@@YAPEAURig@12@PEBUqmodel_s@@@Z
 server -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 server -> client ?ropeArms@observation@climbrope@qvr@@YAHAEAM0PEAM@Z
 server -> client ?ropeHandPitch@climb@qvr@@YAMH@Z
@@ -638,14 +637,12 @@ shared -> client ?nextFrameSerial@profile@qvr@@YA_KXZ
 shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1@Z
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z
-shared -> client ?peek@rig2@qvr@@YA_NPEBDAEAURig@12@@Z
 shared -> client ?printProgress@warmup@qvr@@YAXXZ
 shared -> client ?registerConfigDiag@qvr@@YAXXZ
 shared -> client ?resetGame@rig2@qvr@@YAXXZ
 shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
 shared -> client ?restVertices@anchor@qvr@@YA_NPEBDAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
-shared -> client ?rigForName@rig2@qvr@@YAPEAURig@12@PEBD@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
 shared -> client ?statusLine@xrruntime@qvr@@YAPEBDXZ
