@@ -288,7 +288,8 @@ server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view
 server authoritative vr/vr_agholds
-shared stateless vr/vr_aggrip vr/vr_agoffgrip
+shared process vr/vr_aggrip
+shared stateless vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared process vr/vr_armourdata
 shared stateless vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth

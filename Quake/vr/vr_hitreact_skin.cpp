@@ -974,7 +974,14 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     return true;
 }
 
-void relinkSkinnedEnd(SkinWork& w)
+void GripTarget::consider(const entity_t* e, int modelKind, int mainSlot, int offSlot)
+{
+    const float d = viewDistance(e);
+    if (d < distance)
+        *this = {modelKind, mainSlot, offSlot, d};
+}
+
+void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
 {
     if (w.ticket >= 0 && !agarms::batchTake(w.ticket, w.placed))
     {
@@ -1078,6 +1085,9 @@ void relinkSkinnedEnd(SkinWork& w)
         sh.frame      = host_framecount;
         sh.seat       = seat::current().index;
         sh.sig        = w.sig;
+        sh.kind       = kind;
+        sh.slot       = slot;
+        sh.slotL      = slotL;
         sh.on[0]      = placed.on[0] && hasR && placeable(placed.weapon[0]);
         sh.on[1]      = placed.on[1] && placeable(placed.weapon[1]);
         sh.weapon[0]  = placed.weapon[0];
@@ -1116,7 +1126,8 @@ void relinkSkinnedEnd(SkinWork& w)
             ragErr.propFar    = za::max(ragErr.propFar, glm::length(geom::vec(p.origin) - drawnOrigin(e, nullptr)));
         }
     }
-    aggrip::noteSubject(kind, slot, slotL, viewDistance(e));
+    if (target)
+        target->consider(e, kind, slot, slotL);
     if (meleeaudit::wantsArms() && placed.on[0])
     {
         // (the arms' motion log and test, vr_meleeaudit.hpp: what was drawn, read only)
@@ -1186,7 +1197,7 @@ unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int p
     return h;
 }
 
-bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
+bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target)
 {
     ArmShared& sh = armShared[&s - armPoses.slots];
     if (sh.frame != host_framecount || sh.seat == seat::current().index || posestudio::active() || rigstudio::wantsNotes() ||
@@ -1207,17 +1218,19 @@ bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
     {
         placeProp(cl_entities[s.propL], e, sh.weapon[1], nullptr);
     }
+    if (target)
+        target->consider(e, sh.kind, sh.slot, sh.slotL);
     sh.sharedFrame = host_framecount;
     armShareCount.shared++;
     return true;
 }
 
 // relinkSkinnedBegin and End at once (each solved in place).
-void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend)
+void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, GripTarget* target)
 {
     if (relinkSkinnedBegin(s, e, hdr, pose1, pose2, blend, soloWork, false))
     {
-        relinkSkinnedEnd(soloWork);
+        relinkSkinnedEnd(soloWork, target);
     }
 }
 

@@ -404,6 +404,7 @@ extern ArmSeen  armSeen[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' 
 // hands (model space, as placeProp took it). A later seat drawing it from the same inputs places its weapons from these.
 struct ArmShared
 {
+    int                kind{-1}, slot{-1}, slotL{-1}; // selection still uses the receiving view's own distance
     int                frame{-1};
     int                seat{-1};
     unsigned long long sig{0};
@@ -445,7 +446,14 @@ bool                         specOf(const ArmedRig& a, const ragdoll::Rig& rig, 
 void                         handFrames_f(); // vr_agarms_handframes (adrigs)
 
 // vr_hitreact_skin.cpp
-void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend);
+// One candidate set on the stack of the view controlling the grip editor.
+struct GripTarget
+{
+    int   kind{-1}, slot{-1}, slotL{-1};
+    float distance{1e30f};
+    void  consider(const entity_t* e, int modelKind, int mainSlot, int offSlot);
+};
+void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, GripTarget* target);
 // relinkSkinned in two (vr_agarms_jobs): its bones and targets up to the arms' solve (Begin: false nothing more; with
 // `batch` its solve queued, agarms::batchQueue), then the rest with its result (End, after agarms::batchRun).
 struct SkinWork
@@ -478,14 +486,14 @@ bool relinkSkinnedBegin(const ArmPose&    s,
                         float             blend,
                         SkinWork&         w,
                         bool              batch);
-void relinkSkinnedEnd(SkinWork& w);
+void relinkSkinnedEnd(SkinWork& w, GripTarget* target);
 // Seat-shared arm poses: the inputs `e`'s arms are posed from in this seat (its model, place, turn, scale, drawn frames,
 // the client time, its pose message's time, flags and weapons), hashed: the seats' alike when they see it alike.
 [[nodiscard]] unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend);
 // ... `e`'s weapons placed in this seat from its arms as another seat posed them this frame from the same inputs
 // (`sig`): true (nothing else to do: its drawn arms are the frame's, by its number), false (pose it here: none shared,
 // the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug).
-[[nodiscard]] bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig);
+[[nodiscard]] bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target);
 
 } // namespace hitreact_detail
 

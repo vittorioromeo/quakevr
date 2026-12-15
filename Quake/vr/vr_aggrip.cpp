@@ -11,7 +11,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "host.h"
+#include "vr_process.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_aggrip_internal.hpp"
 #include "vr_agpose.hpp"
@@ -174,16 +174,14 @@ struct AggripState
     // the editor
     Key   loaded;
     float sliders[6]{};
-    int   subjectFrame{-1};
-    float subjectDist{1e30f};
-    int   subjectKind{-1}, subjectSlot{-1}, subjectSlotL{-1};
+    int   owner{-1};
     Key   subject;     // the last frame's
     char  line[256]{}; // subjectLine's
     // the Pose Studio's entry being dragged (setPreview)
     Key            preview;
     aggrip::Offset previewOffset;
 };
-AggripState aggripState;
+mem::Process<AggripState> aggripState;
 
 cvar_t* const sliderCvars[6] =
     {&vr_agrunt_grip_x, &vr_agrunt_grip_y, &vr_agrunt_grip_z, &vr_agrunt_grip_pitch, &vr_agrunt_grip_yaw, &vr_agrunt_grip_roll};
@@ -532,30 +530,20 @@ Offset offset(int kind, int slot, int hand)
     return d;
 }
 
-void noteSubject(int kind, int slot, int slotL, float dist)
-{
-    if (aggripState.subjectFrame != host_framecount)
-    {
-        aggripState.subjectFrame = host_framecount;
-        aggripState.subjectDist  = 1e30f;
-    }
-    if (dist < aggripState.subjectDist)
-    {
-        aggripState.subjectDist  = dist;
-        aggripState.subjectKind  = kind;
-        aggripState.subjectSlot  = slot;
-        aggripState.subjectSlotL = slotL;
-    }
-}
-
-void frame()
+void frame(int owner, int kind, int mainSlot, int offSlot)
 {
     aggripParse();
-    const int hand = za::clamp(static_cast<int>(vr_agrunt_grip_hand.value), 0, static_cast<int>(NumHands) - 1);
-    if (aggripState.subjectFrame == host_framecount && aggripState.subjectKind >= 0)
+    if (owner != aggripState.owner)
     {
-        const int slot      = hand == Off ? aggripState.subjectSlotL : aggripState.subjectSlot;
-        aggripState.subject = Key{aggripState.subjectKind, vr_agrunt_grip_scope.value == 0.f ? allWeapons : slot, hand};
+        aggripState.owner   = owner;
+        aggripState.subject = {};
+        aggripState.loaded  = {};
+    }
+    if (kind >= 0)
+    {
+        const int hand      = za::clamp(static_cast<int>(vr_agrunt_grip_hand.value), 0, static_cast<int>(NumHands) - 1);
+        const int slot      = hand == Off ? offSlot : mainSlot;
+        aggripState.subject = Key{kind, vr_agrunt_grip_scope.value == 0.f ? allWeapons : slot, hand};
     }
     const Key key = aggripState.subject;
     if (key.kind < 0 || (key.slot < 0 && key.slot != allWeapons))

@@ -44,10 +44,8 @@ inline constexpr int allWeapons = -2;
 // The shipped default of an entry (slot allWeapons: the kind's global one), whatever vr_agrunt_grips changed (zero: none).
 [[nodiscard]] Offset shipped(int kind, int slot, int hand);
 
-// The editor's subject this frame: the armed monster nearest the view (relinkArms tells each one; `dist` its distance).
-void noteSubject(int kind, int slot, int slotL, float dist);
-// Once a frame (after the relink): the editor's sliders to its entry and back.
-void frame();
+// Update the single settings editor from its owning view's nearest subject.
+void frame(int owner, int kind, int mainSlot, int offSlot);
 // The subject's line for the menu (the Grip Editor's: its kind, its weapon, the hand).
 [[nodiscard]] const char* subjectLine();
 

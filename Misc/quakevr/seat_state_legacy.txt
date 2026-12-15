@@ -1026,7 +1026,6 @@ Quake/vr/vr_agbody.cpp|agbodyState 1
 Quake/vr/vr_agglitch.cpp|@cl 13
 Quake/vr/vr_agglitch.cpp|@cl_entities 1
 Quake/vr/vr_agglitch.cpp|state 1
-Quake/vr/vr_aggrip.cpp|aggripState 1
 Quake/vr/vr_aglegs.cpp|@cl 5
 Quake/vr/vr_aglegs.cpp|aglegsState 1
 Quake/vr/vr_agpose.cpp|agposeState 1
