@@ -3,7 +3,11 @@
 #include "vr_meleetell.hpp"
 
 #include <glm/geometric.hpp>
-#include "quakedef.h"
+#include "common.h"
+#include "console.h"
+#include "cmd.h"
+#include "host.h"
+#include "server.h"
 #include "vr_weapon_ids.h"
 #include "vr_agarms.hpp"
 #include "vr_hitmodel.hpp"

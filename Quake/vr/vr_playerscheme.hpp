@@ -18,6 +18,10 @@
 
 #include "Zancle/Vocabulary/Span.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::playerscheme
 {
 
@@ -32,8 +36,8 @@ constexpr int schemeCount = 4;
 
 [[nodiscard]] const char* name(int scheme); // "none", "headset", "kbm", "gamepad"
 
-[[nodiscard]] int current(); // the current seat's scheme now
-void              send();    // the current seat's client, each move: its scheme to its server when it changed
+[[nodiscard]] int current();   // the current seat's scheme now
+void send(const SeatCtx& ctx); // the current seat's client, each move: its scheme to its server when it changed
 
 [[nodiscard]] int schemeByte(int slot); // the server: slot's scheme as QVR_SVC_PLAYERPOS sends it (0: none)
 void              init();               // the "vr_scheme" client command

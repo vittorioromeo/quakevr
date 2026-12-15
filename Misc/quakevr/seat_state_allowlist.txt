@@ -7,3 +7,6 @@ Quake/vr/vr_clientprefs_server.cpp|received Incoming preferences and partial rig
 Quake/vr/vr_clientprefs_server.cpp|settings All players use the same cvar registry. The catalogue contains references, never individual preference values.
 Quake/vr/vr_serverrules_server.cpp|broadcast All connected players receive changes from one map-wide rule baseline.
 Quake/vr/vr_heldpose_server.cpp|poses Drawn hand poses and pending holster input last for one server connection.
+Quake/vr/vr_playerscheme_server.cpp|schemes Marker icons use the scheme reported by each server connection.
+Quake/vr/vr_playercolour_server.cpp|previous The last broadcast palette is shared by all clients in a world.
+Quake/vr/vr_playercolour_server.cpp|received The colour and clothing flag are reset on connection replacement.

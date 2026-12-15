@@ -1,5 +1,6 @@
 // vr_poselive.cpp -- the Pose Studio's Live mode: see vr_poselive.hpp.
 
+#include "vr_svstatus.hpp"
 #include "vr_poselive.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include <glm/vec2.hpp>
@@ -8,8 +9,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"
@@ -733,7 +732,7 @@ void holdScrub(bool held)
 double playerSpeedup()
 {
     // (the game's clock all but stopped by host_timescale: the player's own frames that many times longer, real time)
-    return live.on && live.paused && vr_posestudio_live_walk.value != 0.f && svs.maxclients == 1
+    return live.on && live.paused && vr_posestudio_live_walk.value != 0.f && svstatus::local().singlePlayer()
                ? 1.0 / static_cast<double>(pauseScale)
                : 1.0;
 }
@@ -748,16 +747,16 @@ int qcLoop(int ent)
     return live.on && ent == live.ent ? loopNow() : -1;
 }
 
-void qcKey(int ent, float arg)
+void qcKey(int ent, float arg, double time)
 {
     if (!live.on || ent != live.ent)
     {
         return;
     }
     live.keysFrame = host_framecount;
-    if (qcvm->time != live.keysTime)
+    if (time != live.keysTime)
     {
-        live.keysTime = qcvm->time;
+        live.keysTime = time;
         live.nKeys    = 0;
     }
     if (live.nKeys >= maxUses)

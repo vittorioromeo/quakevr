@@ -235,14 +235,13 @@ void mpPrefs_f()
     printReceived();
 }
 } // namespace
-void send()
+void send(const SeatCtx& ctx)
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || cl.maxclients <= 1)
     {
         return;
     }
     const auto& prefs = catalogue();
-    const auto  ctx   = sendingSeat();
     auto&       state = outgoing.get(ctx);
     float       now[prefCount];
     bool        changed = !state.sent;

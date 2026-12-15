@@ -3683,7 +3683,7 @@ Quake/vr/vr_physsound.cpp|stealthFnProgs 1
 Quake/vr/vr_playercolour.cpp|@cl 35
 Quake/vr/vr_playercolour.cpp|@loop:for(intk=0;k<cl.maxclients&&k<MAX_SCOREBOARD&&slot==-2;k++) 1
 Quake/vr/vr_playercolour.cpp|@loop:for(intslot=0;cl.scores&&slot<cl.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
-Quake/vr/vr_playercolour.cpp|@sv 9
+Quake/vr/vr_playercolour_server.cpp|@sv 9
 Quake/vr/vr_playercolour_test.inc|@cl 10
 Quake/vr/vr_playergore.cpp|@cl 21
 Quake/vr/vr_playergore.cpp|@cl_entities 1
@@ -3704,7 +3704,7 @@ Quake/vr/vr_playerhit.cpp|@localPlayer 3
 Quake/vr/vr_playerhit.cpp|@sv 6
 Quake/vr/vr_playerhit.cpp|aimTally 1
 Quake/vr/vr_players_iter.cpp|@loop:for(inti=1;i<=last;++i) 1
-Quake/vr/vr_playerscheme.cpp|@sv 1
+Quake/vr/vr_playerscheme_server.cpp|@sv 1
 Quake/vr/vr_playersteps.cpp|@cl 12
 Quake/vr/vr_playersteps.cpp|@localPlayer 2
 Quake/vr/vr_playersteps.cpp|state 1
@@ -4695,7 +4695,6 @@ Quake/vr/vr_update.cpp|seenGeneration 1
 Quake/vr/vr_update.cpp|seenTestVersion 1
 Quake/vr/vr_update.cpp|startNote 1
 Quake/vr/vr_update.cpp|worker 1
-Quake/vr/vr_updatepanel.cpp|@sv 7
 Quake/vr/vr_upscale.cpp|coefScaler 1
 Quake/vr/vr_upscale.cpp|coefUsm 1
 Quake/vr/vr_upscale.cpp|warned 1
@@ -6210,20 +6209,10 @@ reviewed:Quake/vr/vr_physics.cpp|physicsState 1
 reviewed:Quake/vr/vr_physsound.cpp|localSounds 1
 reviewed:Quake/vr/vr_platform_win.cpp|hiRes 1
 reviewed:Quake/vr/vr_platform_win.cpp|spawnJob 1
-reviewed:Quake/vr/vr_playercolour.cpp|playercolourClientStateReset 1
-reviewed:Quake/vr/vr_playercolour.cpp|seatColours 1
-reviewed:Quake/vr/vr_playercolour.cpp|sentTable 1
-reviewed:Quake/vr/vr_playercolour.cpp|serverClothes 1
-reviewed:Quake/vr/vr_playercolour.cpp|serverColours 1
-reviewed:Quake/vr/vr_playercolour.cpp|serverColoursSet 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1
 reviewed:Quake/vr/vr_playergore.cpp|others 1
 reviewed:Quake/vr/vr_playerhit.cpp|bodyPointKept 1
 reviewed:Quake/vr/vr_playerhit.cpp|poseTest 1
-reviewed:Quake/vr/vr_playerscheme.cpp|playerschemeClientStateReset 1
-reviewed:Quake/vr/vr_playerscheme.cpp|seatSent 1
-reviewed:Quake/vr/vr_playerscheme.cpp|serverSchemes 1
-reviewed:Quake/vr/vr_playerscheme.cpp|serverSchemesSet 1
 reviewed:Quake/vr/vr_portals_gates.cpp|monsterUnstuck 1
 reviewed:Quake/vr/vr_portals_gates.cpp|teleportArrival 1
 reviewed:Quake/vr/vr_posebones.cpp|bs 1

@@ -1,5 +1,6 @@
 // vr_updatepanel.cpp -- the main menu's "Update highlights" panel: see vr_updatepanel.hpp.
 
+#include "vr_svstatus.hpp"
 #include "vr_updatepanel.hpp"
 
 #include "q_types.h"
@@ -11,7 +12,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -448,11 +448,11 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
 // joined) but the hub, where Quake VR starts, another highlight's scene, or a demo.
 [[nodiscard]] bool gameInProgress()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         return cls.state == ca_connected && !cls.demoplayback;
     }
-    if (svs.maxclients > 1)
+    if (svstatus::local().capacity > 1)
     {
         return true;
     }
@@ -460,7 +460,7 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
     {
         return false; // (a scene a highlight's map starts itself too: the destruction yard's EXTREME)
     }
-    return ZA_STRCMP(sv.name, "vrstart") != 0;
+    return ZA_STRCMP(svstatus::local().mapName, "vrstart") != 0;
 }
 
 void startPending()
@@ -1073,19 +1073,23 @@ void test_f()
         state.focus = 0;
         Key_Event(K_ENTER, true);
         Key_Event(K_ENTER, false);
-        check(vr_geomod.value == 1.f && !ZA_STRCMP(sv.name, "vrstart"), "vr_geomod 1 before the yard loads");
+        check(vr_geomod.value == 1.f && !ZA_STRCMP(svstatus::local().mapName, "vrstart"),
+              "vr_geomod 1 before the yard loads");
         return;
     }
     if (!q_strcasecmp(at, "yardloaded"))
     {
-        check(vr_geomod.value == 1.f && !ZA_STRCMP(sv.name, "vrdestruct") && host_framecount == test.waits,
+        check(vr_geomod.value == 1.f && !ZA_STRCMP(svstatus::local().mapName, "vrdestruct") && host_framecount == test.waits,
               va("the yard loaded with it on, %d frames later", host_framecount - test.waits));
         test.tally.verdict("highlights_yard");
         return;
     }
     if (!q_strcasecmp(at, "yardquit"))
     {
-        Con_Printf("highlights: quitting in %s, scene %s, vr_geomod %g\n", sv.name, scenario::current(), vr_geomod.value);
+        Con_Printf("highlights: quitting in %s, scene %s, vr_geomod %g\n",
+                   svstatus::local().mapName,
+                   scenario::current(),
+                   vr_geomod.value);
         Cbuf_AddText("quit\n");
         return;
     }
@@ -1348,7 +1352,7 @@ void test_f()
             return;
         }
         check(scenario::active() && !ZA_STRCMP(scenario::current(), scene) && key_dest == key_game,
-              va("card %d: TRY IT OUT starts %s (in %s, the menu closed)", test.card, scene, sv.name));
+              va("card %d: TRY IT OUT starts %s (in %s, the menu closed)", test.card, scene, svstatus::local().mapName));
         test.card++;
         tryNext();
         return;
@@ -1366,7 +1370,8 @@ void test_f()
         test.card        = nextCard(0);
         if (again)
         {
-            check(m_state == m_main && sv.active && !*scenario::current(), "Cancel: the game goes on, the main menu back");
+            check(m_state == m_main && svstatus::local().active && !*scenario::current(),
+                  "Cancel: the game goes on, the main menu back");
         }
         state.focus = test.card;
         Key_Event(K_ENTER, true);

@@ -1,5 +1,6 @@
 // vr_playerscheme.cpp -- nameicons: each player's control scheme, for his marker's icon (vr_playerscheme.hpp).
 
+#include "vr_seat_ctx.hpp"
 #include "vr_playerscheme.hpp"
 #include "cvar_type.h"
 #include "client_seat.h"
@@ -11,61 +12,20 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "client.h"
 #include "input.h"
 #include "vr_api_host.h"
-#include "vr_mem.hpp"
 
 namespace qvr::playerscheme
 {
 namespace
 {
 
-int seatSent[MAX_SPLITSEATS]{-1, -1, -1, -1}; // seat-shared: by seat, the scheme each seat's client last sent (-1: none)
-
-int  serverSchemes[MAX_SCOREBOARD]{}; // seat-shared: the server's, by slot (0: none sent)
-bool serverSchemesSet = false;        // seat-shared: (the array cleared once)
-
-[[nodiscard]] int& sent()
+struct History
 {
-    return seatSent[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)];
-}
-
-void clientClear()
-{
-    sent() = -1; // (a new server: the scheme goes up again)
-}
-// seat-shared: the reset hook (it clears the current seat's)
-mem::Reset playerschemeClientStateReset{"playerscheme", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
-
-void clearServerSchemes()
-{
-    for (int& s : serverSchemes)
-    {
-        s = None;
-    }
-    serverSchemesSet = true;
-}
-
-// "vr_scheme <n>": a client's control scheme, kept for his slot (sent on with the places: QVR_SVC_PLAYERPOS)
-void scheme_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)
-    {
-        return;
-    }
-    if (!serverSchemesSet)
-    {
-        clearServerSchemes();
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    const int s    = Q_atoi(Cmd_Argv(1));
-    if (slot >= 0 && slot < MAX_SCOREBOARD)
-    {
-        serverSchemes[slot] = s > None && s < schemeCount ? s : None;
-    }
-}
+    int sent{-1};
+};
+seat::PerSeat<History, seat::Lifetime::Client, seat::Replication::Local> history{"sent control scheme"};
 
 // ---- The icons: 24 x 16, y down ------------------------------------------------------------------------------------
 
@@ -163,41 +123,20 @@ int current()
     return IN_SeatUsesGamepad(CL_SeatIndex()) ? Gamepad : KeyboardMouse;
 }
 
-void send()
+void send(const SeatCtx& ctx)
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback)
     {
         return;
     }
-    const int s = current();
-    if (s != sent() && qvr::client::roomForCommand(16))
+    const int s    = current();
+    auto&     last = history.get(ctx).sent;
+    if (s != last && qvr::client::roomForCommand(16))
     {
-        sent() = s;
+        last = s;
         MSG_WriteByte(&cls.message, clc_stringcmd);
         MSG_WriteString(&cls.message, va("vr_scheme %d\n", s));
     }
-}
-
-int schemeByte(const int slot)
-{
-    if (!serverSchemesSet)
-    {
-        clearServerSchemes();
-    }
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !svs.clients || slot >= svs.maxclients || !svs.clients[slot].active)
-    {
-        if (slot >= 0 && slot < MAX_SCOREBOARD)
-        {
-            serverSchemes[slot] = None; // (a slot left: its next player's scheme is his own)
-        }
-        return None;
-    }
-    return serverSchemes[slot];
-}
-
-void init()
-{
-    Cmd_AddCommand_ClientCommand("vr_scheme", scheme_f);
 }
 
 za::Span<const IconQuad> icon(const int scheme)

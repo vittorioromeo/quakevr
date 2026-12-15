@@ -634,7 +634,11 @@ void poseMove(VrMove& move)
     }
 }
 
-[[nodiscard]] VrMove buildMove()
+[[nodiscard]] SeatCtx moveSeat()
+{
+    return seat::currentCtx();
+}
+[[nodiscard]] VrMove buildMove(const SeatCtx& ctx)
 {
     VrMove move;
 
@@ -711,7 +715,6 @@ void poseMove(VrMove& move)
         }
     }
 
-    const auto ctx = seat::currentCtx();
     for (const auto& entry : gearNet::table)
     {
         if (ctx.seat().parts[static_cast<int>(entry.owner)])
@@ -1384,10 +1387,15 @@ extern "C" int VR_MoveJump(int state)
     return flatplay::jumpBit(navfollow::jumpNow() ? state | 3 : state); // (vr_nav_follow's hop: a fresh press)
 }
 
+extern "C" void VR_PlayerColourSignon()
+{
+    playercolour::signon(moveSeat());
+}
 extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up, int buttons, int impulse)
 {
     if (vrProtocol())
     {
+        const auto ctx = moveSeat();
         if (netmove::clientUses())
         {
             // A remote client: the whole move (clc_move's part written before this, and the VR block) as QVR_CLC_MOVES
@@ -1415,7 +1423,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
                 throwing::reset();
                 seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
             }
-            m.vr = buildMove();
+            m.vr = buildMove(ctx);
             if (vr_mp_test_cheat.value != 0.f)
             {
                 moveguard::cheatForTest(static_cast<int>(vr_mp_test_cheat.value), m.vr, m.time, m.viewBack);
@@ -1425,12 +1433,12 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         }
         else
         {
-            writeVrMove(buf, buildMove());
+            writeVrMove(buf, buildMove(ctx));
         }
         mpavatar::sendCalibration(); // (multiplayer: this player's calibration, when it changed; reliable)
-        clientprefs::send();         // (and his per-player preferences)
-        playercolour::send();        // (and his hue, his colours made from it: splitmenu2)
-        playerscheme::send();        // (and his control scheme, for his marker's icon: nameicons)
+        clientprefs::send(ctx);      // (and his per-player preferences)
+        playercolour::send(ctx);     // (and his hue, his colours made from it: splitmenu2)
+        playerscheme::send(ctx);     // (and his control scheme, for his marker's icon: nameicons)
     }
 }
 

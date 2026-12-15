@@ -12,6 +12,10 @@
 #include "cvar.h"
 #include "progs.h"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::clientprefs
 {
 
@@ -32,7 +36,7 @@ namespace qvr::clientprefs
 
 // Client: this player's preferences up, when they changed (at most every vr_net_avatarcal_interval); from the move. And
 // his rig: each hand's fist as he poses it (held::fist; the server's held::fistOf for him), when it changed.
-void send();
+void send(const SeatCtx& ctx);
 
 // Server: the slot's player left or a new one came: his preferences forgotten (this game's own slot: its hands again).
 void serverReset(int slot);

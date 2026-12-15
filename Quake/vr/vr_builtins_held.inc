@@ -699,7 +699,7 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(e, +-(code + share), 23): the Pose Studio's Live subject `e` had key `code` laid on at that
         // share this frame (negative: mirrored, a left hook's); recorded with its frame (vr_poselive.hpp).
-        poselive::qcKey(NUM_FOR_EDICT(player), G_FLOAT(OFS_PARM1));
+        poselive::qcKey(NUM_FOR_EDICT(player), G_FLOAT(OFS_PARM1), qcvm->time);
         for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = 0.f;

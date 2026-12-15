@@ -19,6 +19,10 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::playercolour
 {
 
@@ -36,7 +40,7 @@ struct Colour
 [[nodiscard]] int       rowOf(const Colour& c);     // ... of a colour (the grey row 0 when nearly grey or black)
 [[nodiscard]] int       coloursOf(const Colour& c); // ... as _cl_color holds it (shirt * 16 + pants)
 [[nodiscard]] glm::vec3 markerRgb(const Colour& c); // his player marker's colour (bright and a little pale)
-void                    send(); // the current seat's client, each move: its colours and the colour sent when changed
+void send(const SeatCtx& ctx); // the current seat's client, each move: its colours and the colour sent when changed
 
 // The wire (QVR_SVC_PLAYERPOS2): hue / 2 (255 none), saturation * 100 (0..200), lightness * 200 (0..200); 255 none.
 [[nodiscard]] int   hueByte(int slot);   // the server: slot's hue byte (255: none)
@@ -48,8 +52,12 @@ void                    send(); // the current seat's client, each move: its col
 [[nodiscard]] float satOfByte(int b);                 // (none: 1)
 [[nodiscard]] float lightOfByte(int b);               // (none: 0.5)
 [[nodiscard]] bool slotColour(int slot, Colour& out); // the client: a player's colour as drawn (his team's in a team game)
-void report();                                        // vr_mp_avatars: "mp_pcolour:" lines (mp_test.py)
-void init();                                          // the "vr_hue" client command, the test
+void                 report();                        // vr_mp_avatars: "mp_pcolour:" lines (mp_test.py)
+[[nodiscard]] float  wrapHue(float h);
+[[nodiscard]] Colour colourFromArgs();
+void                 registerHue();
+void                 signon(const SeatCtx& ctx);
+void                 init(); // the "vr_hue" client command, the test
 
 // clothhue (his words 2026-12-05: "an option, on by default, that changes the hue of the player model's clothes to
 // match the player color ... especially important in multiplayer to easily recognize players"; and "in team-based modes

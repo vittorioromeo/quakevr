@@ -99,7 +99,6 @@ vr/vr_main
 vr/vr_mapcheck
 vr/vr_meleeaudit
 vr/vr_meleeshow
-vr/vr_meleetell
 vr/vr_modelcollide
 vr/vr_motion
 vr/vr_motion_play
@@ -110,14 +109,11 @@ vr/vr_navfollow
 vr/vr_netragdoll
 vr/vr_permanent
 vr/vr_physics
-vr/vr_playercolour
 vr/vr_playergore
 vr/vr_playerhit
-vr/vr_playerscheme
 vr/vr_playersteps
 vr/vr_portals
 vr/vr_portals_gates
-vr/vr_poselive
 vr/vr_posepages
 vr/vr_prepare
 vr/vr_pushfloat_test
@@ -154,7 +150,6 @@ vr/vr_toolgun_brush
 vr/vr_toolgun_ropeghost_test
 vr/vr_toolsync_test
 vr/vr_tracy
-vr/vr_updatepanel
 vr/vr_view_diag
 vr/vr_view_hands
 vr/vr_walljump

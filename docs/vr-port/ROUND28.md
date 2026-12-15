@@ -11936,3 +11936,9 @@ Windows dev, both release checks, Android native, 106 boundary probes, seat poli
 Separate the wire codec, local measurements and server slots. Each ready local view publishes its two hands to its own loopback slot before server simulation. Pending holster presses survive until consumed. Join and disconnect clear only the matching connection. The seat matrix now checks both hands for every hosted view.
 
 Windows dev and both release variants, Android native, boundary probes, mock headset, desktop, splitscreen, dedicated and listen matrices passed. Multiplayer grip, disarm, holster and bot cases passed on final runs. The bot axe transfer failed once and also on the previous release-check binary, then passed all nine checks on rerun.
+
+### Separate cosmetic replication and studio timing (2026-12-15)
+
+Pass the movement dispatch seat to preference, colour, control scheme and held-pose senders. Reset incoming colour, clothes and icon data with its connection. Keep a single broadcast snapshot per map. Menu highlights use server status, the pose studio receives its clock from the VM caller, and melee timing builds server-only.
+
+Windows dev and release with and without tests, Android native, boundary probes, both network seat matrices, preferences, cosmetics and schemes passed. Colour and clothing checks 14 + 56, melee timing 4 groups, highlights 33 checks passed.

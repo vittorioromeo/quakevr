@@ -112,7 +112,7 @@ void                 sticks(const glm::vec2& off, const glm::vec2& main);
 // What the studio's hold tells QC for `ent` (posestudio::qcHold): the loop (-1: not live).
 [[nodiscard]] int qcLoop(int ent);
 // QC (weapondrawnpose(e, +-(code + share), 23)): a key laid on `ent` this server frame (negative: mirrored).
-void qcKey(int ent, float arg);
+void qcKey(int ent, float arg, double time);
 
 // relinkArms (vr_hitreact.cpp). Playing: the subject's frame recorded (record: the next to fill, null none; recorded:
 // filled, after its solve).
