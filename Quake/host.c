@@ -1029,143 +1029,8 @@ void Host_GetConsoleCommands (void)
 	}
 }
 
-#include "vr/iw/host_autosave.c" // QVR: the autosave's safety waits and co-op autosaves (moved out as it was)
-/*
-==================
-Host_CheckAutosave
-==================
-*/
-static void Host_CheckAutosave (void)
-{
-	float health_change, speed, elapsed, score;
-	char autosavename[MAX_QPATH]; // QVR
-
-	// QVR BEGIN: coop's, at each level's start (MP_PLAN.md B4b)
-	if (svs.maxclients > 1) // QVR: coop's, at each level's start (MP_PLAN.md B4b)
-	{
-		Host_CheckCoopAutosave ();
-		return;
-	}
-	// QVR END
-	if (!sv_autosave.value || sv_autosave_interval.value <= 0.f || svs.maxclients != 1 || sv_player->v.health <= 0.f || cl.intermission)
-		return;
-	// QVR BEGIN: none on Quake VR's own maps (the hub, the tutorial...: vr_continue.cpp)
-	if (!VR_AutosaveAllowed (sv.name)) // QVR: none on Quake VR's own maps (the hub, the tutorial...: vr_continue.cpp)
-		return;
-	if (VR_RunIronman ()) // QVR: none in an Ironman run (its saves are refused: vr_runsetup.cpp)
-		return;
-	// QVR: none in Setup's preparation (-prepare, vr_prepare.cpp): it loads the newer campaigns' start maps, and their
-	// level-start autosaves made Continue offer a game the player never played.
-	if (COM_PrepareRun ()) // (-preparerelight alone too)
-		return;
-	// QVR END
-
-	if (cls.signon == SIGNONS)
-	{
-		// Track new secrets
-		if (pr_global_struct->found_secrets != sv.autosave.prev_secrets)
-		{
-			sv.autosave.prev_secrets = pr_global_struct->found_secrets;
-			sv.autosave.secret_boost = 1.f;
-		}
-		else
-			sv.autosave.secret_boost = q_max (0.f, sv.autosave.secret_boost - host_frametime / 1.5f);
-	}
-
-	// Track health changes
-	if (!sv.autosave.prev_health)
-		sv.autosave.prev_health = sv_player->v.health;
-	health_change = sv_player->v.health - sv.autosave.prev_health;
-	if (health_change < 0.f)
-		if (health_change < -3.f || sv_player->v.health < 100.f || sv_player->v.watertype == CONTENTS_SLIME || sv_player->v.watertype == CONTENTS_LAVA)
-			sv.autosave.hurt_time = qcvm->time;
-	sv.autosave.prev_health = sv_player->v.health;
-
-	// Track attacking
-	if (sv_player->v.button0)
-		sv.autosave.shoot_time = qcvm->time;
-
-	// Time spent with cheats active doesn't count
-	if (sv_player->v.movetype == MOVETYPE_NOCLIP || (int)sv_player->v.flags & (FL_GODMODE|FL_NOTARGET))
-	{
-		sv.autosave.cheat += host_frametime;
-		return;
-	}
-
-	// QVR BEGIN: an autosave as the level starts (a map or a changelevel; a loaded game is not one: Host_Loadgame_f), the
-	// player in and a moment into it, whatever the score: vr_autosave_level_start, Continue's (vr_continue.cpp)
-	// It waits until it is safe (Host_AutosaveWait: an ambush at the level's start), nothing else saved meanwhile.
-	if (!sv.autosave.level_started && cls.signon == SIGNONS && qcvm->time >= 2.5)
-	{
-		if (!Cvar_VariableValue ("vr_autosave_level_start"))
-			sv.autosave.level_started = true;
-		else
-		{
-			if (Host_AutosaveWait ())
-				return;
-			sv.autosave.level_started = true;
-			VR_AutosaveName (sv.name, autosavename, sizeof (autosavename));
-			sv.autosave.time = qcvm->time;
-			sv.autosave.cheat = 0;
-			Cbuf_InsertText (va ("save \"%s\" 0 rotate\n", autosavename)); // (next, before any queued command)
-			return;
-		}
-	}
-
-	// QVR END
-	// Don't save if the player has been hurt recently
-	if (qcvm->time - sv.autosave.hurt_time < 3.f)
-		return;
-
-	// Don't save if the player has fired recently
-	if (qcvm->time - sv.autosave.shoot_time < 3.f)
-		return;
-
-	// Only save when the player slows down a bit
-	speed = VectorLength (sv_player->v.velocity);
-	if (speed > 100.f)
-		return;
-
-	// Copper's func_void holds the player at the bottom for a bit before inflicting damage,
-	// so we can't assume it's safe to save just because we're no longer falling
-	if ((int)sv_player->v.movetype == MOVETYPE_NONE)
-		return;
-
-	// Don't save too often
-	elapsed = qcvm->time - sv.autosave.time - sv.autosave.cheat;
-	if (elapsed < 3.f)
-		return;
-
-	// Compute a normalized autosave score
-
-	// Base value is the fraction of the autosave interval already passed
-	score = elapsed / sv_autosave_interval.value;
-	// Scale down the score if health + armor is below 100 (save less often with lower health)
-	score *= q_min (100.f, (sv_player->v.health + sv_player->v.armortype * sv_player->v.armorvalue)) / 100.f;
-	// Boost the score right after picking up health
-	score += q_max (0.f, health_change) / 100.f;
-	// Lower score a bit based on speed (favor standing still/slowing down)
-	score -= (speed / 100.f) * 0.25f;
-	// Boost the score after finding a secret
-	score += sv.autosave.secret_boost * 0.25f;
-	// Boost the score after teleporting
-	score += CLAMP (0.f, 1.f - (qcvm->time - sv_player->v.teleport_time) / 1.5f, 1.f) * 0.5f;
-
-	// Only save if the score is high enough
-	if (score < 1.f)
-		return;
-
-	// QVR BEGIN: not until it is safe (no monster after you or near, your health not low: Host_AutosaveWait)
-	if (Host_AutosaveWait ())
-		return;
-
-	// QVR END
-	sv.autosave.time = qcvm->time;
-	sv.autosave.cheat = 0;
-	VR_AutosaveName (sv.name, autosavename, sizeof (autosavename)); // QVR: autosave/<folder>~<map> for the other campaigns, <package>~<map> for a map package
-	Cbuf_AddText (va ("save \"%s\" 0 rotate\n", autosavename)); // QVR: rotate: the older ones kept (vr_autosave_slots)
-}
-
+// QVR BEGIN: automatic saves belong to sv_autosave.c, with no view or command context.
+// QVR END
 #include "vr/iw/host_autosavenow.c" // QVR: vr_autosave_now, the debug menu's autosave (moved out as it was)
 
 /*
@@ -1208,7 +1073,7 @@ void Host_ServerFrame (void)
 // move things around and think
 // always pause in single player if in console or menus
 	VR_ProfileBegin ("SV_Physics"); // QVR: profile
-	if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1) && (isDedicated || (!VR_RagtoolHolds () && !VR_RigStudioHolds ()))) // QVR: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
+	if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1) && (!Host_HasClient () || (!VR_RagtoolHolds () && !VR_RigStudioHolds ()))) // QVR: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
 	{
 		SV_Physics ();
 		worldran = true; // QVR
@@ -1216,7 +1081,7 @@ void Host_ServerFrame (void)
 	VR_ProfileEnd (); // QVR
 
 //johnfitz -- devstats
-	if (cls.signon == SIGNONS && (devstats.value || developer.value)) // QVR: counted only when shown or warned about (a walk of every edict a server frame: 4000 in AD's big maps)
+	if (Host_HasClient () && cls.signon == SIGNONS && (devstats.value || developer.value)) // QVR: counted only when shown or warned about (a walk of every edict a server frame: 4000 in AD's big maps)
 	{
 		for (i=0, active=0; i<qcvm->num_edicts; i++)
 		{
@@ -1235,14 +1100,17 @@ void Host_ServerFrame (void)
 		SVPROF (SVP_FRAMEEND, VR_ServerFrameEnd (worldran)); // QVR
 
 // send all messages to the clients
+	// QVR BEGIN: server snapshots, saves and optional local death menu
 	VR_ProfileBegin ("send"); // QVR: profile
 	SVPROF (SVP_SEND, SV_SendClientMessages ());
 	VR_ProfileEnd (); // QVR
 
-	Host_CheckAutosave ();
-	M_CheckDeathMenu (); // QVR: dead a moment: Respawn, Restart the Level, the autosaves (menu.c)
+	SV_CheckAutosave (); // QVR: evaluate the server connections after this tick
+	if (Host_HasClient ()) // QVR: a dedicated server cannot open the death menu
+		M_CheckDeathMenu (); // QVR: dead a moment: Respawn, Restart the Level, the autosaves (menu.c)
 	if (svprof)
 		VR_SvProfPop (); // QVR
+	// QVR END
 }
 
 typedef struct summary_s {

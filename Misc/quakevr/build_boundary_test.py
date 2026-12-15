@@ -65,7 +65,7 @@ def main():
                  "gl_screen.c", "gl_rmain.c", "gl_rmisc.c", "image.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
     for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c",
-                 "sv_debug.c"):
+                 "sv_debug.c", "sv_autosave.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
         for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c", "con_print.c"):

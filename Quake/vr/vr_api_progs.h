@@ -34,6 +34,7 @@ extern "C"
 {
     #endif
 
+    int VR_ServerIntermission(void); // Host_Savegame_f: the server's QC is in its intermission (intermission_running; vr_progs.cpp)
     // Server QuakeC (pr_edict.c, pr_cmds.c, sv_main.c, host_cmd.c).
     void VR_OnProgsLoaded(void);               // end of PR_LoadProgs, with the loaded qcvm current
     void VR_OnSpawnServerBeforeLoad(void);     // SV_SpawnServer, before ED_LoadFromFile

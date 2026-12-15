@@ -257,6 +257,7 @@ extern "C"
     int VR_CampaignForMap(const char* map); // the campaign a map's name says it is of (e1m1: Quake; start: the active
                                             // one's): the map's own check only, never a save's campaign
 
+    int VR_RunIronman(void); // the run's Ironman is on (vr_runsetup.cpp): no saving, the menus' Save greyed, no autosaves
     // Continue and the autosaves (vr_continue.cpp): the newest save of a campaign's map (manual or automatic:
     // Ironwail's sv_autosave, plus one as each level starts), offered by the main menu's Continue row and the hub's
     // Continue button. One save folder: autosave/<map> (Quake's), autosave/<campaign folder>~<map> (the others'),

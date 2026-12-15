@@ -1,5 +1,5 @@
 // QVR: the autosave's safety waits and co-op autosaves.
-// Moved as it was out of host.c, which includes this file at the same place (one translation unit: the
+// Moved as it was out of host.c, now included by sv_autosave.c (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 /*
@@ -12,7 +12,7 @@ respawn): 0 safe; 1 a living monster after you (vr_autosave_safe_alerted) or nea
 vr_autosave_safe_health percent: only healing ends it. *reason: what, for the log.
 ==================
 */
-static int Host_AutosaveUnsafe (const char **reason)
+static int Host_AutosaveUnsafe (edict_t *player, const char **reason)
 {
 	edict_t		*ed;
 	int			i, self;
@@ -25,16 +25,16 @@ static int Host_AutosaveUnsafe (const char **reason)
 	if (!Cvar_VariableValue ("vr_autosave_safe"))
 		return 0;
 	percent = Cvar_VariableValue ("vr_autosave_safe_health");
-	maxhealth = sv_player->v.max_health > 0.f ? sv_player->v.max_health : 100.f;
-	if (percent > 0.f && sv_player->v.health < maxhealth * percent / 100.f)
+	maxhealth = player->v.max_health > 0.f ? player->v.max_health : 100.f;
+	if (percent > 0.f && player->v.health < maxhealth * percent / 100.f)
 	{
 		*reason = "your health is low";
 		return 2;
 	}
 	radius = Cvar_VariableValue ("vr_autosave_safe_radius");
 	alerted = Cvar_VariableValue ("vr_autosave_safe_alerted") != 0.f;
-	self = EDICT_TO_PROG (sv_player);
-	VectorAdd (sv_player->v.origin, sv_player->v.view_ofs, eye);
+	self = EDICT_TO_PROG (player);
+	VectorAdd (player->v.origin, player->v.view_ofs, eye);
 	for (i = 1, ed = NEXT_EDICT (qcvm->edicts); i < qcvm->num_edicts; i++, ed = NEXT_EDICT (ed))
 	{
 		// a living monster in the world (not a corpse, nor one yet to appear: AD's spawned later)
@@ -48,12 +48,12 @@ static int Host_AutosaveUnsafe (const char **reason)
 		}
 		if (radius <= 0.f)
 			continue;
-		VectorSubtract (ed->v.origin, sv_player->v.origin, d);
+		VectorSubtract (ed->v.origin, player->v.origin, d);
 		if (DotProduct (d, d) > radius * radius)
 			continue;
 		VectorAdd (ed->v.absmin, ed->v.absmax, mid);
 		VectorScale (mid, 0.5f, mid);
-		tr = SV_Move (eye, vec3_origin, vec3_origin, mid, MOVE_NOMONSTERS, sv_player);
+		tr = SV_Move (eye, vec3_origin, vec3_origin, mid, MOVE_NOMONSTERS, player);
 		if (tr.fraction >= 1.f && !tr.allsolid)
 		{
 			*reason = "a monster is near, in sight";
@@ -73,10 +73,10 @@ QVR: true while an autosave due waits for it to be safe (Host_AutosaveUnsafe), w
 */
 static qboolean Host_AutosaveWaitFor (int unsafe, const char *reason);
 
-static qboolean Host_AutosaveWait (void)
+static qboolean Host_AutosaveWait (edict_t *player)
 {
 	const char	*reason;
-	int			unsafe = Host_AutosaveUnsafe (&reason);
+	int			unsafe = Host_AutosaveUnsafe (player, &reason);
 
 	return Host_AutosaveWaitFor (unsafe, reason);
 }
@@ -97,7 +97,6 @@ static void Host_CheckCoopAutosave (void)
 	int			i, players = 0, unsafe = 0, u;
 	const char	*reason = "", *r;
 	client_t	*c;
-	edict_t		*own = sv_player;
 	char		single[MAX_QPATH], autosavename[MAX_QPATH];
 
 	if (sv.autosave.level_started || !sv_autosave.value || deathmatch.value || !coop.value || qcvm->time < 2.5)
@@ -114,9 +113,7 @@ static void Host_CheckCoopAutosave (void)
 			continue;
 		if (!c->spawned || !c->edict || c->edict->v.health <= 0.f)
 			return; // (a player still coming in, or dead: not yet)
-		sv_player = c->edict;
-		u = Host_AutosaveUnsafe (&r);
-		sv_player = own;
+		u = Host_AutosaveUnsafe (c->edict, &r);
 		if (u > unsafe)
 		{
 			unsafe = u;
