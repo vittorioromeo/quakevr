@@ -1,5 +1,7 @@
 // vr_bloodstream.cpp -- see vr_bloodstream.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_gravity.hpp"
 #include "q_types.h"
 #include <stdlib.h>
 #include "vr_ambient.hpp"
@@ -24,7 +26,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -34,7 +35,6 @@
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_engine_server.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
@@ -42,10 +42,9 @@
 #include "vr_particles.hpp"
 #include "vr_playergore.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 #include "vr_wounds.hpp"
 
@@ -460,7 +459,8 @@ int                rebinds = 0, unbound = 0; // since the map began
 // world) into `out`, in the .mdl's order; false if it isn't (the local server's: drawnpose::armedMesh).
 [[nodiscard]] bool armedAsDrawn(int ent, za::Vector<glm::vec3>& out)
 {
-    return sv.active && cls.state == ca_connected && drawnpose::armedMesh(ent, out, nullptr) && !out.empty();
+    return svstatus::local().active && cls.state == ca_connected && drawnpose::armedMesh(ent, out, nullptr) &&
+           !out.empty();
 }
 
 [[nodiscard]] bool vertexNow(
@@ -836,7 +836,7 @@ void traceArc(Stream& s, const glm::vec3& v0)
     s.landTime       = arcStep * arcSteps;
     // (The things in its way through the local server: monsters, props, doors; never its own body nor a player: each
     // seat's is someone's "you", deskseattools.)
-    const bool hosting = progs::playerEdict() != nullptr;
+    const bool hosting = svstatus::local().active;
     for (int i = 1; i <= arcSteps; i++)
     {
         const float     t = arcStep * static_cast<float>(i);
@@ -848,8 +848,7 @@ void traceArc(Stream& s, const glm::vec3& v0)
         if (hosting)
         {
             const za::Optional<trace_t> tr = worldtrace::move(prev, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NORMAL, s.ent);
-            if (tr && tr->fraction < 1.f && !tr->startsolid && tr->ent && tr->ent != sv.qcvm.edicts &&
-                progs::clientSlot(tr->ent) < 0)
+            if (tr && tr->fraction < 1.f && !tr->startsolid && worldtrace::hitNonPlayer(*tr))
             {
                 s.lands        = true;
                 s.landsOnThing = true;

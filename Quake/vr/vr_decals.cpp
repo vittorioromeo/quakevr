@@ -1,5 +1,6 @@
 // vr_decals.cpp -- see vr_decals.hpp.
 
+#include "vr_gravity.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include <stdlib.h>
@@ -34,7 +35,6 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -44,7 +44,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/Swap.hpp"
-#include "vr_engine_server.hpp"
 #include "vr_particles.hpp"
 #include "vr_flatxhair.hpp"
 #include "vr_gfx.hpp"
@@ -59,7 +58,7 @@
 #include "vr_protocol.hpp"
 #include "vr_retro.hpp"
 #include "vr_ring.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -1908,30 +1907,6 @@ bool meleeEvent(const glm::vec3& org, const glm::vec3& dir, int preset, int coun
     return true;
 }
 
-void propHit(const glm::vec3& at, const glm::vec3& normal, float speed, float mass)
-{
-    const float least = vr_decal_melee_prop_speed.value;
-    if (least <= 0.f || speed < least || !sv.active || sv.datagram.cursize > MAX_DATAGRAM - 24)
-    {
-        return;
-    }
-    // As a blow's damage: 20 for a 10 kg crate at 10 m/s, with the speed and the weight's cube root.
-    const float damage = 20.f * (speed / 10.f) * za::clamp(za::pow(za::max(mass, 0.1f) / 10.f, 1.f / 3.f), 0.5f, 1.6f);
-    MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_PARTICLE2);
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteCoord(&sv.datagram, at[i] + normal[i] * 2.f, sv.protocolflags);
-    }
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteChar(&sv.datagram, CLAMP(-127, static_cast<int>(-normal[i] * 7.f * 16.f), 127));
-    }
-    MSG_WriteByte(&sv.datagram, EventMeleeMark);
-    MSG_WriteShort(&sv.datagram, CLAMP(1, static_cast<int>(damage * 4.f + 0.5f), 999)); // (kind 0: a dent)
-    VR_BroadcastMessageEnd();
-}
-
 double nextScorch = 0.0; // fromEffect's flamethrower scorches: none before this (cl.time), a few a second at most
 // fromEffect's Preset::AdFlameHit: where the last flameHitRing flames' scorches went (far away at first).
 constexpr int flameHitRing  = 24;
@@ -2147,7 +2122,7 @@ void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
     // middle; a run's top, along u only).
     const glm::vec3 U = glm::normalize(d.u), V = glm::normalize(d.v);
     const glm::vec3 anchor = d.fromStart ? d.centre - d.u : d.centre;
-    const float     su = s, sv = d.fromStart ? 1.f : s;
+    const float     scaleU = s, scaleV = d.fromStart ? 1.f : s;
     for (const Corner& k : d.tris)
     {
         glm::vec3 p = k.pos;
@@ -2155,7 +2130,7 @@ void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
         {
             const glm::vec3 r  = p - anchor;
             const float     ru = glm::dot(r, U), rv = glm::dot(r, V);
-            p = anchor + r - U * (ru * (1.f - su)) - V * (rv * (1.f - sv));
+            p = anchor + r - U * (ru * (1.f - scaleU)) - V * (rv * (1.f - scaleV));
         }
         out.pushBack({p, {u0 + k.uv.x * cellSpan.x, v0 + k.uv.y * cellSpan.y}, c});
     }

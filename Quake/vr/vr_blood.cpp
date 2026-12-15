@@ -1,4 +1,6 @@
 // Blood-red peripheral feedback, shared by eye and flat-screen view passes.
+#include "vr_damage_source.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_blood.hpp"
 #include "vr_protocol.hpp"
 #include "q_types.h"
@@ -19,7 +21,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -175,21 +176,13 @@ bool neutralSource(const float* from, const glm::vec3& delta)
     // A listen server can identify self/world/owned projectile damage without changing
     // svc_damage or the existing hand/view-kick hooks. Match the packet source first:
     // remote servers and demos have no ownership information and retain their direction.
-    if (!sv.active || !sv.qcvm.edicts || sv.qcvm.edict_size <= 0 || cls.demoplayback || cl.viewentity < 1 ||
-        cl.viewentity > svs.maxclients || cl.viewentity >= sv.qcvm.num_edicts)
+    glm::vec3  centre;
+    const auto ctx = seat::currentCtx({});
+    if (cls.demoplayback || !hostedNeutralSource(ctx.index(), ctx.viewEntity(), centre))
         return false;
-    const edict_t* player = reinterpret_cast<const edict_t*>(
-        reinterpret_cast<const byte*>(sv.qcvm.edicts) + cl.viewentity * sv.qcvm.edict_size);
-    if (player->v.dmg_inflictor < 0 || player->v.dmg_inflictor % sv.qcvm.edict_size != 0 ||
-        player->v.dmg_inflictor / sv.qcvm.edict_size >= sv.qcvm.num_edicts)
-        return false;
-    const edict_t* source = SAVE_PROG_TO_EDICT((&sv.qcvm), player->v.dmg_inflictor);
-    glm::vec3      centre;
     for (int i = 0; i < 3; ++i)
-        centre[i] = encodedCoordinate(source->v.origin[i] + 0.5f * (source->v.mins[i] + source->v.maxs[i]));
-    if (glm::length(centre - geom::vec(from)) > 0.0001f)
-        return false;
-    return source == sv.qcvm.edicts || source == player || SAVE_PROG_TO_EDICT((&sv.qcvm), source->v.owner) == player;
+        centre[i] = encodedCoordinate(centre[i]);
+    return glm::length(centre - geom::vec(from)) <= 0.0001f;
 }
 glm::vec4 projection(const float* angles)
 {
@@ -349,36 +342,18 @@ void parseDamageFrom()
     b.pending = !msg_badread;
     b.told++;
 }
-// The server's side: damage by the world, by the player himself or by what he owns (his missiles) says where its
-// blood comes from as his own origin (no direction), which a remote client can't tell from svc_damage's point (the
-// world's bounds' middle: a random side).
-extern "C" void VR_WriteDamageFrom(sizebuf_t* msg, edict_t* ent)
-{
-    if (!msg || !ent || !sv.qcvm.edicts || ent->v.dmg_inflictor < 0 ||
-        ent->v.dmg_inflictor / sv.qcvm.edict_size >= sv.qcvm.num_edicts)
-        return;
-    const edict_t* source = SAVE_PROG_TO_EDICT((&sv.qcvm), ent->v.dmg_inflictor);
-    const bool     own    = source == sv.qcvm.edicts || source == ent ||
-                            (source->v.owner > 0 && source->v.owner / sv.qcvm.edict_size < sv.qcvm.num_edicts &&
-                             SAVE_PROG_TO_EDICT((&sv.qcvm), source->v.owner) == ent);
-    if (!own)
-        return;
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_DAMAGEFROM);
-    for (int i = 0; i < 3; ++i)
-        MSG_WriteCoord(msg, ent->v.origin[i], sv.protocolflags);
-}
 void onDamage(int armor, int blood, const float* from)
 {
+    auto&      sb      = st();
+    const bool pending = sb.pending;
+    sb.pending         = false;
+    const float given[3]{sb.pendingFrom.x, sb.pendingFrom.y, sb.pendingFrom.z};
     advance();
     if (!playable() || vr_blood_hit.value == 0.f || armor + blood <= 0 || cl.viewentity < 1 ||
         cl.viewentity >= cl.num_entities)
         return;
-    BloodState& sb = st();
-    float       given[3]{sb.pendingFrom.x, sb.pendingFrom.y, sb.pendingFrom.z};
-    if (sb.pending && from)
-        from = given; // (the server's word: no direction, as a listen server's neutralSource)
-    sb.pending             = false;
+    if (pending && from)
+        from = given;
     const entity_t& player = cl_entities[cl.viewentity];
     glm::vec3 d = from ? glm::vec3{from[0] - player.origin[0], from[1] - player.origin[1], from[2] - player.origin[2]}
                        : glm::vec3{0.f};

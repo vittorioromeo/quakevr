@@ -32,6 +32,10 @@ za::Optional<trace_t> hostedMove(
 
     return za::makeOptional(tr);
 }
+bool hitNonPlayer(const trace_t& hit)
+{
+    return hit.ent && hit.ent != sv.qcvm.edicts && progs::clientSlot(hit.ent) < 0;
+}
 // What a hand's point (and a gun's line) goes through, though its box is solid: a monster (anything that bleeds, not a
 // brush: below), and a thing a hand carries (doorgrab3: a crate went through as it bleeds; a broken door's piece, the
 // first solid one that doesn't, stopped the hand at its entity box -- the bounds of a panel lying tilted, up to 20

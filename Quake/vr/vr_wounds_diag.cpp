@@ -2,6 +2,8 @@
 // vr_wrist_blood_test, vr_gore_wash_test, vr_gore_hands_info and vr_gore_spatter_test.
 // Split from vr_wounds.cpp (a pure move); what they share is in vr_wounds_internal.hpp.
 
+#include "vr_wound_hosted.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "q_types.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
@@ -40,9 +42,7 @@
 #include "vr_testkit.hpp"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "world.h"
-#include "vr_progs.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -994,40 +994,18 @@ void info_f()
 // "gib_rest_test: N passed, M failed".
 namespace
 {
-int gibRestBase = 0; // seat-shared: the test's own (seat 1's gib strikes noted at `begin`)
+seat::PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> restBase{"resting gib strikes"};
 } // namespace
 void gibRestTest_f()
 {
     const char* what     = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     int         spatters = 0, hits = 0;
-    seatBloodCounts(0, spatters, hits);
+    const auto  ctx         = seat::currentCtx({});
+    int&        gibRestBase = restBase.get(ctx);
+    seatBloodCounts(ctx.index(), spatters, hits);
     if (ZA_STRCMP(what, "spawn") == 0)
     {
-        const progs::ServerVm vm;
-        const int             slot = cl.viewentity - 1;
-        const int             mi   = sv.active ? SV_ModelIndex("progs/gib1.mdl") : 0;
-        if (!mi || slot < 0 || slot >= svs.maxclients || !svs.clients[slot].active)
-        {
-            Con_Printf("gib_rest_test: no game or no gib model\n");
-            return;
-        }
-        const edict_t* p = svs.clients[slot].edict;
-        edict_t*       g = ED_Alloc();
-        g->v.classname   = PR_SetEngineString("gib");
-        g->v.model       = PR_SetEngineString(sv.model_precache[mi]);
-        g->v.modelindex  = static_cast<float>(mi);
-        g->v.movetype    = MOVETYPE_NONE;
-        g->v.solid       = SOLID_NOT;
-        for (int k = 0; k < 3; k++)
-        {
-            g->v.origin[k] = p->v.origin[k];
-        }
-        SV_LinkEdict(g, false);
-        Con_Printf("gib_rest_test: a gib (entity %d) at %.0f %.0f %.0f\n",
-                   NUM_FOR_EDICT(g),
-                   static_cast<double>(g->v.origin[0]),
-                   static_cast<double>(g->v.origin[1]),
-                   static_cast<double>(g->v.origin[2]));
+        spawnRestGib(ctx.index());
         return;
     }
     if (ZA_STRCMP(what, "begin") == 0)

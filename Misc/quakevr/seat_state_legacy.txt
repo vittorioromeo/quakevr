@@ -1374,12 +1374,13 @@ Quake/vr/vr_blender.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_blender.cpp|@r_refdef 6
 Quake/vr/vr_blender.cpp|link 1
 Quake/vr/vr_blender.cpp|preview 1
-Quake/vr/vr_blood.cpp|@cl 29
+Quake/vr/vr_blood.cpp|@cl 25
 Quake/vr/vr_blood.cpp|@cl_entities 2
+Quake/vr/vr_blood.cpp|@currentCtx 1
 Quake/vr/vr_blood.cpp|@r_refdef 9
 Quake/vr/vr_blood.cpp|@seat::current 1
-Quake/vr/vr_blood.cpp|@sv 21
 Quake/vr/vr_blood.cpp|bloodClientStateReset 1
+Quake/vr/vr_blood_server.cpp|@sv 2
 Quake/vr/vr_bloodprints.cpp|@cl 37
 Quake/vr/vr_bloodprints.cpp|@cl_entities 6
 Quake/vr/vr_bloodprints.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
@@ -1389,7 +1390,6 @@ Quake/vr/vr_bloodprints.cpp|st 1
 Quake/vr/vr_bloodstream.cpp|@cl 38
 Quake/vr/vr_bloodstream.cpp|@cl_entities 4
 Quake/vr/vr_bloodstream.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
-Quake/vr/vr_bloodstream.cpp|@sv 2
 Quake/vr/vr_bloodstream.cpp|busyFrames 1
 Quake/vr/vr_bloodstream.cpp|busySeconds 1
 Quake/vr/vr_bloodstream.cpp|lastTime 1
@@ -1878,7 +1878,6 @@ Quake/vr/vr_decals.cpp|@cl_entities 13
 Quake/vr/vr_decals.cpp|@loop:for(inti=1;i<cl.num_entities;++i) 1
 Quake/vr/vr_decals.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_decals.cpp|@r_refdef 4
-Quake/vr/vr_decals.cpp|@sv 11
 Quake/vr/vr_decals.cpp|addedFrame 1
 Quake/vr/vr_decals.cpp|addedThisFrame 1
 Quake/vr/vr_decals.cpp|atlas 1
@@ -1929,6 +1928,7 @@ Quake/vr/vr_decals.cpp|worldGridBuffer 1
 Quake/vr/vr_decals.cpp|worldLeftOut 1
 Quake/vr/vr_decals.cpp|worldMarkListed 1
 Quake/vr/vr_decals.cpp|worldStamp 1
+Quake/vr/vr_decals_server.cpp|@sv 9
 Quake/vr/vr_deform.cpp|@sv 2
 Quake/vr/vr_dents.cpp|@cl_entities 1
 Quake/vr/vr_dents.cpp|buffer 1
@@ -2053,7 +2053,6 @@ Quake/vr/vr_drips.cpp|@cl_numvisedicts 1
 Quake/vr/vr_drips.cpp|@cl_visedicts 2
 Quake/vr/vr_drips.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_drips.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 4
-Quake/vr/vr_drips.cpp|@sv 3
 Quake/vr/vr_drips.cpp|bleeders 1
 Quake/vr/vr_drips.cpp|counters 1
 Quake/vr/vr_drips.cpp|cursor 1
@@ -2572,13 +2571,11 @@ Quake/vr/vr_gorepresets.cpp|presetKind 1
 Quake/vr/vr_goresound.cpp|@cl 13
 Quake/vr/vr_goresound.cpp|@cl_entities 4
 Quake/vr/vr_goresound.cpp|@r_refdef 1
-Quake/vr/vr_goresound.cpp|@sv 19
 Quake/vr/vr_goresound.cpp|goresoundClientStateReset 1
-Quake/vr/vr_goresound.cpp|lastChokeAny 1
 Quake/vr/vr_goresound.cpp|rng 1
-Quake/vr/vr_goresound.cpp|serverEnts 1
 Quake/vr/vr_goresound.cpp|sounds 1
 Quake/vr/vr_goresound.cpp|st 1
+Quake/vr/vr_goresound_server.cpp|@sv 19
 Quake/vr/vr_gpustats.cpp|accum 1
 Quake/vr/vr_gpustats.cpp|mutex 1
 Quake/vr/vr_gpustats.cpp|processNames 1
@@ -4502,6 +4499,7 @@ Quake/vr/vr_trace.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_trace.cpp|brushList 1
 Quake/vr/vr_trace_client.hpp|@cl 3
 Quake/vr/vr_trace_hosted.cpp|@SV_Move 1
+Quake/vr/vr_trace_hosted.cpp|@sv 1
 Quake/vr/vr_trace_server.hpp|@SV_Move 1
 Quake/vr/vr_trace_server.hpp|@sv 1
 Quake/vr/vr_tracy.cpp|@cl 4
@@ -4806,6 +4804,7 @@ Quake/vr/vr_worldtext_server.cpp|@sv 7
 Quake/vr/vr_worldui.cpp|@cl 45
 Quake/vr/vr_worldui.cpp|@r_refdef 30
 Quake/vr/vr_worldui.cpp|@seat::current 3
+Quake/vr/vr_wound_hosted.cpp|@sv 6
 Quake/vr/vr_wounds.cpp|@cl 86
 Quake/vr/vr_wounds.cpp|@cl_entities 36
 Quake/vr/vr_wounds.cpp|@loop:for(inti=1;i<cl.num_entities&&!caps.empty();i++) 1
@@ -4815,7 +4814,6 @@ Quake/vr/vr_wounds.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities;num+
 Quake/vr/vr_wounds.cpp|@r_refdef 9
 Quake/vr/vr_wounds.cpp|@seat::at 9
 Quake/vr/vr_wounds.cpp|@seat::current 1
-Quake/vr/vr_wounds.cpp|@sv 2
 Quake/vr/vr_wounds.cpp|allocatedBodyRes 1
 Quake/vr/vr_wounds.cpp|allocatedOwnRes 1
 Quake/vr/vr_wounds.cpp|bloodArray 1
@@ -4849,11 +4847,11 @@ Quake/vr/vr_wounds.cpp|washStencil 1
 Quake/vr/vr_wounds.cpp|washStencilSize 1
 Quake/vr/vr_wounds.cpp|woundsClientStateReset 1
 Quake/vr/vr_wounds.cpp|woundsScratch 1
-Quake/vr/vr_wounds_diag.cpp|@cl 17
+Quake/vr/vr_wounds_diag.cpp|@cl 16
 Quake/vr/vr_wounds_diag.cpp|@cl_entities 7
+Quake/vr/vr_wounds_diag.cpp|@currentCtx 1
 Quake/vr/vr_wounds_diag.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 3
 Quake/vr/vr_wounds_diag.cpp|@r_refdef 15
-Quake/vr/vr_wounds_diag.cpp|@sv 2
 Quake/vr/vr_wounds_internal.hpp|array 1
 Quake/vr/vr_wounds_internal.hpp|events 1
 Quake/vr/vr_wounds_internal.hpp|fbo 1
@@ -6485,6 +6483,5 @@ reviewed:Quake/vr/vr_wounds.cpp|ownDrawnProbe 1
 reviewed:Quake/vr/vr_wounds.cpp|seatHealth 1
 reviewed:Quake/vr/vr_wounds.cpp|sharedMasks 1
 reviewed:Quake/vr/vr_wounds.cpp|woundsViewReset 1
-reviewed:Quake/vr/vr_wounds_diag.cpp|gibRestBase 1
 reviewed:Quake/vr/vr_wounds_internal.hpp|splashesHeld 1
 reviewed:Quake/vr/vr_wounds_net.cpp|queue 1

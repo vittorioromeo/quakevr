@@ -5,8 +5,6 @@ vr/vr_attach
 vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
-vr/vr_blood
-vr/vr_bloodstream
 vr/vr_box3d_diag
 vr/vr_box3d_gunbody
 vr/vr_builtins
@@ -15,15 +13,12 @@ vr/vr_climb
 vr/vr_climbrope
 vr/vr_closeup_diag
 vr/vr_deathview
-vr/vr_decals
 vr/vr_drill
 vr/vr_drill_test
-vr/vr_drips
 vr/vr_flatkick
 vr/vr_flatlegsweep
 vr/vr_flatpress
 vr/vr_flatpress_test
-vr/vr_goresound
 vr/vr_hitmodel
 vr/vr_hitmodel_diag
 vr/vr_humlook
@@ -51,5 +46,3 @@ vr/vr_view_hands
 vr/vr_walljump
 vr/vr_walltorch
 vr/vr_weight
-vr/vr_wounds
-vr/vr_wounds_diag

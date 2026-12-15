@@ -35,6 +35,9 @@ enum class Kind : int
     Count
 };
 
+constexpr int chanVoice = 2; // QC CHAN_VOICE: the cries
+constexpr int kindCount = static_cast<int>(Kind::Count);
+
 // --- Server side ---
 
 // QC goresound(kind, e, at, strength): sent to every client (false: not sent: off, or a choke too soon after the last).

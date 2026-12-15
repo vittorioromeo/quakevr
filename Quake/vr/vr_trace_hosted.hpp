@@ -21,6 +21,7 @@ struct ShotStop
     int              type,
     int              pass);
 // Inspect an immediate hit on the server side. A replica trace has no edict.
+[[nodiscard]] bool  hitNonPlayer(const trace_t& hit);
 [[nodiscard]] bool  handPasses(const trace_t& tr);
 [[nodiscard]] float bodyDistance(const trace_t& hit, const glm::vec3& org, const glm::vec3& dir, float most);
 } // namespace qvr::worldtrace

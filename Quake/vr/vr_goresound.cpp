@@ -16,7 +16,6 @@
 #include "q_items.h"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "q_sound.h"
@@ -48,7 +47,6 @@ namespace qvr::goresound
 namespace
 {
 
-constexpr int kindCount   = static_cast<int>(Kind::Count);
 constexpr int maxVariants = 3;
 constexpr int maxCap      = 4;
 
@@ -97,7 +95,6 @@ const Tunable* const kindVolumes[kindCount] =
      &vr_drips_volume};
 
 constexpr float nearerShare    = 0.5f; // within a kind's gap, one this much nearer than the last played still plays
-constexpr int   chanVoice      = 2;    // QC CHAN_VOICE: the cries
 constexpr int   channelBase    = 200;  // the capped kinds' channels on entity 0: one per slot (a new one there cuts it)
 constexpr float slowPitchShare = 0.5f; // bullet time: the pitch takes this share of its time scale's slowing
 constexpr float pourGrainOverlap = 0.08f; // s: a stream's next grain starts this long before one ends (their fades)
@@ -107,12 +104,6 @@ constexpr float wetSeconds       = 4.f;  // steps stay wet this long after a poo
 constexpr float poolWetSeconds   = 90.f; // a pool is wet underfoot this long after it was laid
 constexpr int   maxPools         = 64;
 constexpr float slapSpeedLo = 80.f, slapSpeedHi = 500.f; // units/s: a gib's wall hit from faint to full
-// Server: a monster's choke at most every chokeEvery s, any choke at most every chokeAnyGap s (otherwise its cry
-// plays), its voice muted chokeMute s; a ragdoll's squelch at most every squelchEvery s per body.
-constexpr double chokeEvery   = 3.0;
-constexpr double chokeAnyGap  = 0.2;
-constexpr double chokeMute    = 0.3;
-constexpr double squelchEvery = 1.0;
 
 struct Voice
 {
@@ -199,21 +190,8 @@ GoresoundState st;
 
 void playNow(Kind kind, int ent, const glm::vec3& at, float strength); // (below)
 
-// The server's: per edict, a choke's mute (from, until) and the last choke and squelch.
-struct ServerEnt
-{
-    double muteFrom = 0.0, muteUntil = 0.0;
-    double choke = -1.0, squelch = -1.0;
-};
-za::Vector<ServerEnt> serverEnts;
-double                lastChokeAny = -1.0;
 
 za::FastNonCryptoRng rng{0x60e5bd17ull};
-
-[[nodiscard]] bool serverOn()
-{
-    return vr_gore.value > 0.f && vr_gore_sound.value > 0.f;
-}
 
 [[nodiscard]] bool clientOn()
 {
@@ -474,85 +452,6 @@ void goresoundTest_f()
 }
 
 } // namespace
-
-// --- Server side ---
-
-bool send(Kind kind, int ent, const float* at, float strength)
-{
-    const int k = static_cast<int>(kind);
-    if (k < 0 || k >= kindCount || !serverOn() || sv.state != ss_active || !sv.active ||
-        sv.datagram.cursize > MAX_DATAGRAM - 24)
-    {
-        return false;
-    }
-    if (ent >= 0 && ent < 65536 && ent >= static_cast<int>(serverEnts.size()))
-    {
-        serverEnts.resize(static_cast<za::SizeT>(ent) + 1);
-    }
-    ServerEnt* e = ent >= 0 && ent < static_cast<int>(serverEnts.size()) ? &serverEnts[static_cast<za::SizeT>(ent)] : nullptr;
-    const auto recent = [](double then, double every)
-    { return then >= 0.0 && then <= sv.qcvm.time && sv.qcvm.time - then < every; };
-    if (kind == Kind::Choke)
-    {
-        if (!vr_gore_sound_choke.value || vr_gore_sound_vol_choke.value <= 0.f)
-        {
-            if (vr_gore_sound_debug.value)
-            {
-                Con_Printf("goresound: choke not sent for ent %d (vr_gore_sound_choke 0: its cry plays)\n", ent);
-            }
-            return false; // (no mute: its cry plays)
-        }
-        if (!e || ent <= 0 || recent(e->choke, chokeEvery) || recent(lastChokeAny, chokeAnyGap))
-        {
-            if (vr_gore_sound_debug.value)
-            {
-                const bool own = e && ent > 0 && recent(e->choke, chokeEvery);
-                Con_Printf("goresound: choke not sent for ent %d (%s)\n",
-                           ent,
-                           own ? "it choked already" : "another just choked: its cry plays");
-            }
-            return false;
-        }
-        e->choke     = sv.qcvm.time;
-        lastChokeAny = sv.qcvm.time;
-        e->muteFrom  = sv.qcvm.time;
-        e->muteUntil = sv.qcvm.time + chokeMute;
-    }
-    else if (kind == Kind::Squelch && e)
-    {
-        if (recent(e->squelch, squelchEvery))
-        {
-            return false;
-        }
-        e->squelch = sv.qcvm.time;
-    }
-    MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_GORESOUND);
-    MSG_WriteByte(&sv.datagram, k);
-    MSG_WriteShort(&sv.datagram, za::clamp(ent, 0, 32767));
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteCoord(&sv.datagram, at[i], sv.protocolflags);
-    }
-    MSG_WriteByte(&sv.datagram, za::clamp(static_cast<int>(strength * 255.f + 0.5f), 0, 255));
-    VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
-    return true;
-}
-
-bool voiceMuted(int ent, int channel)
-{
-    if (channel != chanVoice || ent <= 0 || ent >= static_cast<int>(serverEnts.size()))
-    {
-        return false;
-    }
-    const ServerEnt& e     = serverEnts[static_cast<za::SizeT>(ent)];
-    const bool       muted = sv.qcvm.time >= e.muteFrom && sv.qcvm.time < e.muteUntil;
-    if (muted && vr_gore_sound_debug.value)
-    {
-        Con_Printf("goresound: ent %d's cry dropped (it chokes)\n", ent);
-    }
-    return muted;
-}
 
 // --- Client side ---
 
@@ -820,8 +719,6 @@ void frame()
 void clear()
 {
     st = GoresoundState{};
-    serverEnts.clear();
-    lastChokeAny = -1.0;
 }
 
 namespace
@@ -837,8 +734,3 @@ void registerCommands()
 }
 
 } // namespace qvr::goresound
-
-extern "C" int VR_GoreSoundMutes(int ent, int channel)
-{
-    return qvr::goresound::voiceMuted(ent, channel) ? 1 : 0;
-}

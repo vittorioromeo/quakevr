@@ -1,5 +1,6 @@
 // vr_wounds.cpp -- see vr_wounds.hpp.
 
+#include "vr_wound_hosted.hpp"
 #include "q_types.h"
 #include "client_seat.h"
 #include "vr_random.hpp"
@@ -7,7 +8,7 @@
 #include "vr_seat.hpp"
 #include "vr_drips.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_wounds_internal.hpp"
 #include "vr_bloodprints.hpp"
 #include "vr_rangerhead.hpp"
@@ -27,7 +28,6 @@
 #include "common.h"
 #include "bspfile.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -52,7 +52,6 @@
 #include "vr_client.hpp"
 #include "vr_held.hpp"
 #include "vr_handrig.hpp"
-#include "vr_progs.hpp"
 #include "vr_water.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_mem.hpp"
@@ -3899,22 +3898,9 @@ bool dripPoint(const entity_t& e, int num, float below, glm::vec3& at, float& lo
 
 void dummyReset_f()
 {
-    if (!sv.active)
+    const int found = visitDummies(cl_max_edicts,
+                                   [](int i)
     {
-        Con_Printf("vr_dummy_gore_reset: not hosting a game\n");
-        return;
-    }
-    int     found = 0;
-    qcvm_t* oldvm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    for (int i = 1; i < qcvm->num_edicts && i < cl_max_edicts; i++)
-    {
-        edict_t* ed = EDICT_NUM(i);
-        if (ed->free || !progs::isTrainingDummy(ed))
-        {
-            continue;
-        }
-        found++;
         dents::forget(&cl_entities[i]);
         bloodstream::forget(i, true);
         if (enabled() && events.size() < 512) // its painted wounds too (as if removed)
@@ -3924,8 +3910,12 @@ void dummyReset_f()
             ev.kind = KindClear;
             events.pushBack(ev);
         }
+    });
+    if (found < 0)
+    {
+        Con_Printf("vr_dummy_gore_reset: not hosting a game\n");
+        return;
     }
-    PR_PopQCVM(oldvm);
     Con_Printf("vr_dummy_gore_reset: %d training %s cleared (dents, blood streams, wounds)\n",
                found,
                found == 1 ? "dummy" : "dummies");

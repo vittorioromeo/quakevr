@@ -1,5 +1,6 @@
 // vr_drips.cpp -- see vr_drips.hpp.
 
+#include "vr_wound_hosted.hpp"
 #include "vr_drips.hpp"
 
 #include "vr_ambient.hpp"
@@ -22,7 +23,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -36,7 +36,6 @@
 #include "vr_main.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
@@ -642,62 +641,9 @@ bool dry(Wet& w, float dt)
 
 // ---- The wounded ----------------------------------------------------------------------------------
 
-[[nodiscard]] bool onServer(int num)
+float healthOf(int num)
 {
-    return sv.active && num > 0 && num < sv.qcvm.num_edicts;
-}
-
-// A living monster's health now (the local server's): -1 unknown, 0 dead or gone.
-[[nodiscard]] float healthOf(int num)
-{
-    if (!onServer(num))
-    {
-        return -1.f;
-    }
-    progs::ServerVm serverVm;
-    const edict_t*  ed = EDICT_NUM(num);
-    if (ed->free || !(static_cast<int>(ed->v.flags) & FL_MONSTER) || ed->v.health <= 0.f)
-    {
-        return 0.f;
-    }
-    return ed->v.health;
-}
-
-// Whether the local server's entity `num` is removed, or has no model (gibbed away); false when not the local server's.
-[[nodiscard]] bool goneOnServer(int num)
-{
-    if (!onServer(num))
-    {
-        return false;
-    }
-    progs::ServerVm serverVm;
-    const edict_t*  ed = EDICT_NUM(num);
-    return ed->free || ed->v.model == 0;
-}
-
-// (The test's: QC's test aids (vr_test_hurt) aim at entity `num` alone; 0 the nearest again.)
-void testOnly(int num)
-{
-    if (!sv.active)
-    {
-        return;
-    }
-    const progs::ServerVm vm;
-    if (const func_t fn = progs::findFunction("VR_TestOnly"))
-    {
-        G_INT(OFS_PARM0) = EDICT_TO_PROG(EDICT_NUM(onServer(num) ? num : 0));
-        PR_ExecuteProgram(fn);
-    }
-}
-
-// (The test's: a monster hurt without a blow.)
-void setHealth(int num, float health)
-{
-    if (onServer(num))
-    {
-        progs::ServerVm serverVm;
-        EDICT_NUM(num)->v.health = health;
-    }
+    return sampleWound(num).health;
 }
 
 // How long a corpse drips on, s (vr_drips_blood_ragdoll; the test's).
@@ -742,8 +688,9 @@ bool bleed(Bleeder& b, float dt)
     {
         return false; // (gone: removed, or out of sight a long while)
     }
-    const float health = healthOf(b.num);
-    if (goneOnServer(b.num))
+    const auto  sample = sampleWound(b.num);
+    const float health = sample.health;
+    if (sample.gone)
     {
         return false; // removed, or gibbed (its gibs bleed their own: the gore's)
     }
@@ -1650,8 +1597,9 @@ void onWound(int num, const glm::vec3& org, int amount, int kind)
     {
         return;
     }
-    const float health = healthOf(num);
-    if (health == 0.f && (!onServer(num) || goneOnServer(num) || corpseSeconds() <= 0.f))
+    const auto  sample = sampleWound(num);
+    const float health = sample.health;
+    if (health == 0.f && (sample.gone || corpseSeconds() <= 0.f))
     {
         return; // (gone; or a corpse, and corpses don't drip)
     }

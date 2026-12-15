@@ -12134,3 +12134,9 @@ Windows dev and release checks, Android native, boundary probes and seat matrix 
 The wheel's server command still validates the sender and requested hand and slot. The mock now uses its existing one-shot pointing helper for UNLOAD, EMPTY HAND and FLIP GRIP. Repeated hand moves overshot UNLOAD on the previous build too. Co-op position updates keep cadence on each connection. Marker tests resolve the joined seats explicitly.
 
 Wheel checks passed (26 mock, 21 desktop, 15 and 16 grenade). Markers 68/68 across four-player and headset runs, online control schemes, Windows dev and release checks, Android native, boundary probes and seat matrix passed. The first reset run timed out during concurrent tests and passed in isolation.
+
+### Separate damage feedback, decal events, drips, wounds and sound (2026-12-15)
+
+A common server check handles the world, self and owned damage source for hosted and network feedback. Consume the one-shot notification even for a hidden hit. Sample monster health and removal together. Server sound limits reset on server world changes. The resting gib fixture and its counts use the selected seat.
+
+Windows dev and release checks, Android native, boundary probes, seat matrix and remote prefs/damage passed. Drips 11/11, bleeding 5/5, resting gib 2/2 and flat feedback 11/11. Dummy cleanup and six sound events exercised. Two older test failures are recorded in BACKLOG.
