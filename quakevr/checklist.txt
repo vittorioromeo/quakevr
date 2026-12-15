@@ -13,6 +13,7 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen or VR: Pin Contrast using its star. Edit it under Settings Shortcuts > Favorites and find it in Recently Changed. Search for brightness and check Back returns to the results. {tags:vr,flatscreen,menus} {test:hub_start}
 VR: Lean as you walk through the turning gate. Try it locally and on a remote server. The turn should preserve your lean without a second snap. {tags:vr,multiplayer,body} {test:portal_turn}
 Flat-screen or VR: Adjust sound and music beside the shortcuts, close and reopen Update Highlights, then cancel Quit. Only the pointed control should light up. {tags:vr,flatscreen,menus,audio} {test:hub_start}
 Flat-screen or VR: In Display and Graphics press the eye, adjust gamma while watching the world on the right, then press the eye again to restore the sidebars. {tags:vr,flatscreen,menus,graphics} {test:hub_start}
@@ -173,6 +174,7 @@ Flat-screen or VR: Shine your flashlight at a grunt as a client. Compare its shi
 Flat-screen or VR: As a client, spawn, scale, lift, freeze and remove a crate. Spawn a custom-length ladder, then disconnect holding another crate. Check that the host sees each action and the crate drops. {tags:flatscreen,vr,tools,physics,multiplayer} {test:toolsync_mp}
 
 [13. Flat-screen: PC installation]
+Flat-screen: In a disposable install, open Reinstall and check that all four groups start unchecked. Confirm moving saves defaults to Cancel, then restore a sample backup. {tags:flatscreen,installer} {test:hub_start}
 Flat-screen: Install with NVIDIA DLSS enabled. Check the Done summary and try DLSS in game. Without DLSS, check the instructions in DLSS Mode and the download option in Update. {tags:flatscreen,installer,graphics,menus} {test:hub_start}
 Flat-screen: Install with Snap 45, Left-handed and Medium. Verify them in game, change Turning there, then update only Turn Speed in Setup. Your Turning choice should stick. {tags:flatscreen,installer,menus} {test:hub_start}
 Flat-screen: Check Setup's expansions list with Arcane Dimensions 1.80 patch 1 and an older copy. Expect a warning for the older version and an explanation when Quoth is unavailable. {tags:flatscreen,installer,mods,ad,quoth} {test:hub_start}

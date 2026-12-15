@@ -610,6 +610,8 @@ void iconRowMouse(const za::Vector<Item>& list, float cx, float cy)
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
         return true;
     }
+    if (item.cvar->value != item.choices[static_cast<za::SizeT>(c)].value)
+        noteEdit(item.cvar);
     Cvar_SetValueQuick(item.cvar, item.choices[static_cast<za::SizeT>(c)].value); // (`item` may be rebuilt after this)
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
     return true;

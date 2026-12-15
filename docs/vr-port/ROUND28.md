@@ -12464,3 +12464,9 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 - Config and tunable writes run independently of interactive calibration and preview hooks. Shared BSPX reads serve both ledges and relighting. The renderer owns flood geometry slots and releases them synchronously at reset.
 - Server physics, portals and shape caches use the completed server world reset generation. The dedicated same-map regression measured (0,0) twice before the fix and (2,2) then (4,4) after. Rendering keeps its own generation. No extra frame or network round trip.
 - Passed 40 reset checks, dedicated reload 12, portal turn 9, deathbody 42, flood and ledge checks, both release compile configurations and the state and boundary checks. The climbing prediction fixture still falls short of its 8-unit threshold as on the earlier baseline. Two ragdoll runs passed movement and pose checks but still sent about 2 KB over the final two seconds (tracked in BACKLOG).
+
+## 15 December 2026 - Player data and settings discovery
+
+- Reinstall preserves personal data by default. Separate save and map choices, review, extra confirmation for saves, verified category recovery and optional previous-install import. See INSTALLER.md.
+- Options and Advanced Settings link to Settings Shortcuts. Pin a cvar row with its star, Insert or LB+X. Use the changed mark or Delete to restore defaults. Recent edits and visits use a local menu profile. Ctrl+F opens Search, aliases supplement literal matches, and Back returns to the results.
+- The [hierarchy audit](MENU_HIERARCHY_PROPOSAL.md) proposes future moves for approval. Existing page locations stay in place.

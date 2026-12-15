@@ -1082,7 +1082,10 @@ struct ToolbarLayout
         const float frac  = CLAMP(0.f, (audioEnd() - y) / (audioEnd() - audioTop()), 1.f);
         const float value = za::lround(frac * 100.f) * 0.01f;
         if (za::fabs(Cvar_VariableValue(audioVars[i]) - value) > .00001f)
+        {
             Cvar_SetValue(audioVars[i], value);
+            menu::editedSetting(audioVars[i]);
+        }
     }
 
     // Half a button's height (true pixels), and a button's middle (menu y).
@@ -5748,9 +5751,13 @@ extern "C" void VR_MenuDrawOverlay()
             {
                 float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
                 GL_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
-                for (const char* c = t == ToolChecklist ? checklistLabel : toolLabel(t); *c; c++, x += 8.f)
+                for (const char* c = t == ToolChecklist                        ? checklistLabel
+                                     : t == ToolSearch && !menuui::inHeadset() ? "Search  Ctrl+F"
+                                                                               : toolLabel(t);
+                     *c;
+                     c++, x += 8.f)
                 {
-                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot ? *c : (*c | 128));
+                    Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || t == ToolSearch ? *c : (*c | 128));
                 }
                 GL_PopCanvasColor();
             }
@@ -5876,6 +5883,16 @@ extern "C" void VR_MenuDrawOverlay()
 // other end), A or Enter presses, B gives it back; a click of either stick takes it (or gives it back).
 extern "C" int VR_MenuKey(int key, int repeat)
 {
+    if (!vrActive() && (key == 'f' || key == 'F') && Key_Seat()->down[K_CTRL] && !M_WaitingForKeyBinding())
+    {
+        if (!repeat)
+        {
+            tb().focused = -1;
+            updatepanel::unfocus();
+            menu::openSearch();
+        }
+        return 1;
+    }
     if (!menuui::inHeadset() && (key == K_UPARROW || key == K_DOWNARROW || key == K_LEFTARROW || key == K_RIGHTARROW))
     {
         flatMouse.moved = false;

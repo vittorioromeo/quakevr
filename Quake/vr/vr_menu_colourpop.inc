@@ -153,6 +153,13 @@ void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, b
 // OK: the settings kept as they are.
 void colourPopOk()
 {
+    const ColourPop& pop = colourPopState();
+    for (int i = 0; i < pop.count; i++)
+        if (ZA_STRCMP(pop.channels[i].cvar->string, pop.before[i].cStr()))
+        {
+            noteEdit(pop.opener);
+            break;
+        }
     closeColourPop();
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }

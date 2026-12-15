@@ -259,6 +259,7 @@ void jumpToRecording();
 
 // Search (the corner's button): the Search page, from any menu (vr_menu_search.inc).
 void openSearch();
+void editedSetting(const char* name);
 void search_f();           // vr_menu_search <text>
 void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves and nails (Player Appearance > Randomize)
 // Splitscreen (splitopts): the player's own pages' settings (Player Appearance, Ranger Head, Colours, Visor) flagged
