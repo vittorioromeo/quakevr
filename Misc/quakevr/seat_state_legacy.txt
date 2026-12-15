@@ -3260,7 +3260,7 @@ Quake/vr/vr_magholster.cpp|worldGun 1
 Quake/vr/vr_magholster_test.cpp|@sv 19
 Quake/vr/vr_magholster_test_client.cpp|@cl 1
 Quake/vr/vr_magholster_test_client.cpp|@cls 1
-Quake/vr/vr_main.cpp|@cl 19
+Quake/vr/vr_main.cpp|@cl 18
 Quake/vr/vr_main.cpp|@cl_entities 1
 Quake/vr/vr_main.cpp|@cl_numvisedicts 1
 Quake/vr/vr_main.cpp|@cls 20
@@ -3549,7 +3549,6 @@ Quake/vr/vr_modelload.cpp|md5islands_h 1
 Quake/vr/vr_modelload.cpp|md5islands_surf 1
 Quake/vr/vr_modelload.cpp|numskinnormalmaps 1
 Quake/vr/vr_modelload.cpp|skinnormalmaps 1
-Quake/vr/vr_modelmetadata.cpp|@cl 1
 Quake/vr/vr_modelmetadata.cpp|cache 1
 Quake/vr/vr_modelmetadata.hpp|Category 1
 Quake/vr/vr_modelwatch.cpp|watch 1

@@ -111,5 +111,5 @@ enum class BoneRole
 };
 [[nodiscard]] BoneRole boneRole(const char* name); // pure, also used while building rigs on workers
 // Regression command: independent legacy predicates, cache growth, live flags, invalidation, real loaded models.
-void test_f();
+void test(const qmodel_s* const* models, int count);
 } // namespace qvr::modelmeta

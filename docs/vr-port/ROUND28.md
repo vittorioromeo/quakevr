@@ -12289,3 +12289,10 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - [Verified AR-01 through AR-20](ARCHITECTURE_REVIEW.md). Synchronized map readers, fixed seat join and reset ownership, separated view histories and blood effects, reduced reset stack use and strengthened header, storage and object dependency checks.
 - Protocol 71 carries fuel and poison tank links, length and broken ends. Both dedicated late-join tests passed 12/12. Older clients need matching servers. No beta release changed.
 - Passed Windows development and both release validation builds, Android native compilation, 79 individual compile checks, boundary checks, four-seat joins, wound and portal tests, and targeted network scenarios. See BACKLOG.md for the existing sync and bandwidth failures. No headset or sanitizer validation.
+
+## 15 December 2026 - explicit seat dispatch and shared pose calculations
+
+- Stance and ceiling checks resolve a specific loopback. Missing seats no longer inherit the first player's stance. Low ceiling and teleport fades belong to the receiving view. Targeted actions sample one seat synchronously, with the same readiness and first-view checks as iteration.
+- Moved hand angles, springs, throw calculations, both rig pose implementations, model metadata and rope length serialization into shared modules. The rope and model metadata checks now run in the beta self-checks. The owned expansion fixture checks the full identity and pack-relative traits independently.
+- Windows development object inventory fell from 827 to 773 imports across sides. Use boundary_symbols.py --tighten after a complete non-LTO development build to retire entries. Seat inventory fell from 6835 to 6826.
+- Passed seat matrix and 89 seat checks, 16 ceiling checks, 64 grab/throw checks, 15 spin checks, 16 rope format checks, both live rig motion samples and the expanded self-checks. See BACKLOG.md for the matching pre-existing mesh sweep failures. No headset timing measurement.
