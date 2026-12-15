@@ -999,12 +999,9 @@ Quake/vr/vr_agarmor.cpp|bridgeKey 1
 Quake/vr/vr_agarmor.cpp|bridgeKeyed 1
 Quake/vr/vr_agarmor.cpp|kinds 1
 Quake/vr/vr_agarmor.cpp|named 1
-Quake/vr/vr_agarmor.cpp|numPlayerRigs 1
 Quake/vr/vr_agarmor.cpp|playerBridgeBones 1
 Quake/vr/vr_agarmor.cpp|playerBridgeFrame 1
 Quake/vr/vr_agarmor.cpp|playerBridgePieces 1
-Quake/vr/vr_agarmor.cpp|playerRigs 1
-Quake/vr/vr_agarmor.cpp|shells 1
 Quake/vr/vr_agarmor.cpp|studio 1
 Quake/vr/vr_agarmor_bridge.cpp|stats 1
 Quake/vr/vr_agarmor_bridge.cpp|traced 1
@@ -5245,7 +5242,6 @@ reviewed:Quake/vr/iw/snd_mix_seatlevels.c|seatlevels 1
 reviewed:Quake/vr/iw/snd_mix_seatwater.c|seatwet 1
 reviewed:Quake/vr/vr_agarmor.cpp|bridgeBench 1
 reviewed:Quake/vr/vr_agarmor.cpp|seatDrawn 1
-reviewed:Quake/vr/vr_agarmor.cpp|shellsMade 1
 reviewed:Quake/vr/vr_agarmor.cpp|strays 1
 reviewed:Quake/vr/vr_agarms.cpp|agarmsClientStateReset 1
 reviewed:Quake/vr/vr_agarms.cpp|oldWaysBits 1

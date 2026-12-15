@@ -1,7 +1,7 @@
 #pragma once
 // vr_agarmor_internal.hpp -- what vr_agarmor.cpp (see vr_agarmor.hpp) shares with its self-check, vr_agarmor_check.cpp.
 // Internal: included by those two alone. The shell's types and the small helpers (once vr_agarmor.cpp's anonymous
-// namespace) are namespace agarmor::detail; buildShell and shellFor are defined in vr_agarmor.cpp, check_f (the
+// namespace) are namespace agarmor::detail; buildShell and shellFor are defined in vr_agarmor_shell.cpp, check_f (the
 // vr_agarmor_check command) in vr_agarmor_check.cpp.
 #include "vr_agarmor.hpp"
 #include "q_defs.h"
@@ -301,8 +301,15 @@ struct Shell
 };
 
 // vr_agarmor.cpp: a model's shell made (again), and the one for a model (made when first asked; null: none).
-bool                 buildShell(qmodel_t* src, Shell& s);
-[[nodiscard]] Shell* shellFor(qmodel_t* src);
+bool                                   buildShell(qmodel_t* src, Shell& s);
+[[nodiscard]] Shell*                   shellFor(qmodel_t* src);
+[[nodiscard]] bool                     isPlayerBody(const char* name);
+[[nodiscard]] int                      shellNamed(const char* model);
+[[nodiscard]] const Shell* shellAt(int index);
+[[nodiscard]] za::U32                  shellRevision();
+void                                   clearShells();
+void                                   describeShells();
+void                                   dumpShells();
 // The rig a shell is made on (the player's bones or the authored rig), a piece's region's bones and its frame (origin, up, fwd, left).
 [[nodiscard]] const rig2::Rig* rigOfShell(qmodel_t* src);
 [[nodiscard]] za::U32          pieceRegionBones(const rig2::Rig& rig, int piece);

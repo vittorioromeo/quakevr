@@ -13,6 +13,7 @@ struct Observers
     void (*migrateCalibration)();
     void (*firstStartForGpu)();
     void (*endCalibrationPreview)();
+    void (*armourChanged)();
 };
 void attach(const Observers& observers);
 void testRun(const char* scenario);
@@ -21,4 +22,5 @@ void testPrint(const char* text);
 void migrateCalibration();
 void firstStartForGpu();
 void endCalibrationPreview();
+void armourChanged();
 } // namespace qvr::localEvents

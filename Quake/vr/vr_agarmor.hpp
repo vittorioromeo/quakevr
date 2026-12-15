@@ -161,6 +161,7 @@ bool give(int num, int type, int pieces);
 // The tweaks changed: each shell made so far whose tweaks are not what it was made with made again, and the armour
 // models with it (made again when next drawn).
 void overridesChanged();
+void invalidateModels(); // local model cache after shell changes
 // The studio's subject (entity `ent`, 0 none): its body drawn `bodyAlpha` see-through (1 as it is), its pieces `pieces` (a
 // mask of Piece bits, 0 none) outlined as vr_agarmor_debug draws them (their sleeves alone if `sleeve`, else their plates).
 void studioView(int ent, float bodyAlpha, int pieces, bool sleeve);
