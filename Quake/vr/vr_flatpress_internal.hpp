@@ -2,8 +2,15 @@
 // vr_flatpress_internal.hpp -- what vr_flatpress.cpp (see vr_flatpress.hpp) shares with its tests,
 // vr_flatpress_test.cpp. Internal: included by those two alone. The reach's state and its helpers are defined in
 // vr_flatpress.cpp; the tests' commands and their frames in vr_flatpress_test.cpp.
+#include "vr_avatar.hpp"
+#include "vr_hands.hpp"
+#include "glm/common.hpp"
+#include "glm/trigonometric.hpp"
+#include "glm/geometric.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "vr_flathand.hpp"
-#include "progs.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -13,6 +20,7 @@ namespace qvr::flatpress::detail
 
 struct Reach
 {
+    double        remoteReachUntil{};
     float         share{0.f}; // the pose's share, before its ease
     double        last{-1.0}; // cl.time of its last step
     int           hand{-1};   // the reaching hand (-1: none)
@@ -67,17 +75,82 @@ struct Reach
     int       remoteEnt{0};
     glm::vec3 remoteLo{0.f}, remoteHi{0.f};
 };
-extern Reach rs; // seat-shared: flat play's button reach is seat 1's (the keyboard and mouse)
+// What lookedAt found of the button it gives.
+struct Seen
+{
+    glm::vec3 lo{0.f}, hi{0.f};
+    float     dist{0.f};
+    float     angle{0.f};
+};
 
-// The host's player (single player and the host; nullptr: none).
-[[nodiscard]] edict_t* hostPlayer();
 
-// Whether the reach runs: flat play, no headset, seat 1.
-[[nodiscard]] bool running();
+struct Detection
+{
+    int       player{}, ent{}, lostWhy{};
+    Seen      candidate;
+    glm::vec3 lo{}, hi{};
+};
+Detection detect(int seat, const glm::vec3& eye, const glm::vec3& dir, const Reach& previous);
+void      reportMap();
+bool      localClaim(int player, int button);
+bool      localWatch(int button);
+void      localFired(int button, int hand);
+// The face of the box lo..hi nearest `q`: its point and its outward normal (0 0 0 for `q` inside).
+inline void nearestFace(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& q, glm::vec3& point, glm::vec3& normal)
+{
+    point             = glm::clamp(q, lo, hi);
+    const glm::vec3 d = q - point;
+    normal            = glm::vec3{0.f};
+    int   axis        = -1;
+    float most        = 0.f;
+    for (int i = 0; i < 3; i++)
+    {
+        if (za::fabs(d[i]) > most)
+        {
+            most = za::fabs(d[i]);
+            axis = i;
+        }
+    }
+    if (axis >= 0)
+    {
+        normal[axis] = d[axis] > 0.f ? 1.f : -1.f;
+    }
+}
+
+[[nodiscard]] inline float degreesBetween(const glm::vec3& a, const glm::vec3& b)
+{
+    if (glm::length(a) < 1e-4f || glm::length(b) < 1e-4f)
+    {
+        return 180.f;
+    }
+    return glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(a), glm::normalize(b)), -1.f, 1.f)));
+}
 
 // The tests (vr_flatpress_test.cpp): their commands, their next steps each frame, and the buttons they watch.
-void               testInit();
-void               testFrame();
+void testInit();
+struct ArmSample
+{
+    bool      valid{};
+    glm::vec3 elbow{};
+    float     pole{}, span{};
+};
+ArmSample          sampleArm(int hand, bool reset);
+avatar::ElbowSteps stepsOf(int hand);
+struct TestView
+{
+    int                 seat;
+    const Reach&        reach;
+    const hands::State& hands;
+    double              time;
+    float               pitch;
+    bool                flat;
+    int                 held;
+    bool                freeMain, freeOff, gripOff, busyMain, busyOff, helpingOff, ads, coming;
+    float               adsShare, palm;
+    flathand::Why       why;
+};
+bool               testing(int seat);
+void               testFrame(const TestView&);
 [[nodiscard]] bool testWatches(int buttonNum);
 void               testFired(int buttonNum, int hand);
 

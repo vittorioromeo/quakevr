@@ -895,7 +895,7 @@ void impactField(edict_t* e1, edict_t* e2, int ofs)
 // touch by `hand` (HAND_FAKE: the body's) fired it, told (flatpress::fired).
 [[nodiscard]] bool watchButton(edict_t* target)
 {
-    return flatpress::watched(NUM_FOR_EDICT(target)) && progs::buttonPressable(target);
+    return progs::handButton(target) && flatpress::watched(NUM_FOR_EDICT(target)) && progs::buttonPressable(target);
 }
 
 void afterButton(edict_t* target, bool watched, float hand)

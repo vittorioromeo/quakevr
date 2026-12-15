@@ -224,6 +224,7 @@ void testButtons()
         const Scope in1(s1);
         const auto  secondView = currentCtx();
 #ifndef QVR_NO_TESTS
+        check(flatpress::checkReaches(firstView, secondView), "local button reach and network timeout are seat-local");
         check(lootbeams::checkSeats(firstView, secondView), "each view builds and tracks its own loot beams");
         check(playersteps::checkSeatSteps(firstView, secondView),
               "a local touchdown only suppresses that seat’s duplicate step");

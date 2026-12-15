@@ -533,3 +533,6 @@ client local vr/vr_axestick_client
 client local vr/vr_main
 client local vr/vr_view_hands
 server authoritative vr/vr_hand_observations
+client local vr/vr_flatpress
+server replicated vr/vr_flatpress_server
+server authoritative vr/vr_flatpress_test

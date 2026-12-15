@@ -1,5 +1,6 @@
 // vr_flathand.cpp -- see vr_flathand.hpp.
 
+#include "vr_seat_dispatch.hpp"
 #include "vr_flathand.hpp"
 #include "vr_hand.hpp"
 
@@ -35,10 +36,18 @@ struct FlatHandState
     double waitLast[2]{-1.0, -1.0}; // ... and last asked
     int    waitFrame[2]{-2, -2};    // ... the host frame it was last asked in (host_framecount)
 };
-FlatHandState fh; // seat-shared: flat play is seat 1's alone (the keyboard and mouse)
+qvr::seat::PerSeat<FlatHandState, qvr::seat::Lifetime::Client, qvr::seat::Replication::Local> handStates{"flat hand users"};
+FlatHandState& state(double* now = nullptr)
+{
+    const auto ctx = qvr::seat::currentCtx({});
+    if (now)
+        *now = ctx.client().time;
+    return handStates.get(ctx);
+}
 
 [[nodiscard]] bool takenByOther(qvr::flathand::User user, int h)
 {
+    auto& fh = state();
     for (int u = 0; u < static_cast<int>(qvr::flathand::User::Count); u++)
     {
         if (u != static_cast<int>(user) && fh.hand[u] == h)
@@ -146,6 +155,7 @@ Pick available(User user, const Rules& rules, int keep)
 
 void hold(User user, int h, bool returning)
 {
+    auto& fh                        = state();
     fh.hand[static_cast<int>(user)] = h == HAND_OFF || h == HAND_MAIN ? h : -1;
     // (vr_flat_regrip_wait below 0: the old way, the hand busy until its pose is all the way out: the side, then the grip.)
     fh.returning[static_cast<int>(user)] = returning && fh.hand[static_cast<int>(user)] >= 0 &&
@@ -163,8 +173,9 @@ bool gripTakesBack(int h, bool starting)
     }
     // A wait at most vr_flat_regrip_wait long (a frame or more without asking: a new one). Counted in host frames, not
     // cl.time (gemrev: a frame over 50 ms, under 20 FPS, began a new wait each frame: the pose held until the grip came).
-    const double now   = cl.time;
-    const int    frame = host_framecount;
+    double    now;
+    auto&     fh    = state(&now);
+    const int frame = host_framecount;
     if (fh.waitLast[h] < 0.0 || (fh.waitFrame[h] != frame && fh.waitFrame[h] != frame - 1) || now < fh.waitLast[h])
     {
         fh.waitFrom[h] = now;
@@ -181,11 +192,13 @@ bool aimTakesBack()
 
 int heldBy(User user)
 {
+    auto& fh = state();
     return fh.hand[static_cast<int>(user)];
 }
 
 bool busy(int h)
 {
+    auto& fh = state();
     if (!flatplay::active())
     {
         return false;

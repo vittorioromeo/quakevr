@@ -3,6 +3,10 @@
 namespace qvr
 {
 class SeatCtx;
+namespace flatpress
+{
+bool checkReaches(const SeatCtx& a, const SeatCtx& b);
+}
 namespace lootbeams
 {
 bool checkSeats(const SeatCtx& a, const SeatCtx& b);

@@ -2223,7 +2223,7 @@ Quake/vr/vr_flatfgrab.cpp|@seat::current 1
 Quake/vr/vr_flatgrenade.cpp|@cl 6
 Quake/vr/vr_flatgrenade.cpp|@cl_entities 4
 Quake/vr/vr_flatgrenade.cpp|@seat::current 1
-Quake/vr/vr_flathand.cpp|@cl 1
+Quake/vr/vr_flathand.cpp|@currentCtx 1
 Quake/vr/vr_flathit.cpp|@cl 23
 Quake/vr/vr_flathit.cpp|@cl_entities 1
 Quake/vr/vr_flathit.cpp|@r_refdef 2
@@ -2269,12 +2269,11 @@ Quake/vr/vr_flatplay.cpp|@cl 47
 Quake/vr/vr_flatplay.cpp|@cl_entities 5
 Quake/vr/vr_flatplay.cpp|@r_refdef 9
 Quake/vr/vr_flatplay.cpp|@seat::current 2
-Quake/vr/vr_flatpress.cpp|@SV_Move 1
-Quake/vr/vr_flatpress.cpp|@cl 4
-Quake/vr/vr_flatpress.cpp|@seat::current 1
-Quake/vr/vr_flatpress.cpp|@sv 8
+Quake/vr/vr_flatpress.cpp|@cl 6
+Quake/vr/vr_flatpress.cpp|@currentCtx 1
+Quake/vr/vr_flatpress_server.cpp|@SV_Move 1
+Quake/vr/vr_flatpress_server.cpp|@sv 6
 Quake/vr/vr_flatpress_test.cpp|@SV_Move 3
-Quake/vr/vr_flatpress_test.cpp|@cl 9
 Quake/vr/vr_flatpress_test.cpp|@sv 7
 Quake/vr/vr_flatprocreload.cpp|@cl 17
 Quake/vr/vr_flatprocreload.cpp|@cl_entities 7
@@ -5444,7 +5443,6 @@ reviewed:Quake/vr/vr_flatfeet.cpp|bodyView 1
 reviewed:Quake/vr/vr_flatfeet.cpp|mesh 1
 reviewed:Quake/vr/vr_flatfeet.cpp|test 1
 reviewed:Quake/vr/vr_flatfgrab.cpp|tnTest 1
-reviewed:Quake/vr/vr_flathand.cpp|fh 1
 reviewed:Quake/vr/vr_flathand_test.cpp|ht 1
 reviewed:Quake/vr/vr_flathdr.cpp|st 1
 reviewed:Quake/vr/vr_flatholster.cpp|bodyScratch 1
@@ -5505,11 +5503,7 @@ reviewed:Quake/vr/vr_flatplay.cpp|traceHead 1
 reviewed:Quake/vr/vr_flatplay.cpp|tracePelvis 1
 reviewed:Quake/vr/vr_flatplay.cpp|traceShoulder 1
 reviewed:Quake/vr/vr_flatplay.cpp|traceViewOrg 1
-reviewed:Quake/vr/vr_flatpress.cpp|flatpressClientStateReset 1
-reviewed:Quake/vr/vr_flatpress.cpp|flatpressServerWorldReset_ 1
-reviewed:Quake/vr/vr_flatpress.cpp|reachStates 1
-reviewed:Quake/vr/vr_flatpress.cpp|remoteReachUntil 1
-reviewed:Quake/vr/vr_flatpress.cpp|rs 1
+reviewed:Quake/vr/vr_flatpress_server.cpp|flatpressServerWorldReset_ 1
 reviewed:Quake/vr/vr_flatpress_test.cpp|pt 1
 reviewed:Quake/vr/vr_flatpress_test.cpp|rt 1
 reviewed:Quake/vr/vr_flatpress_test.cpp|st 1

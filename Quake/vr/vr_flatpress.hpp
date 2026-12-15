@@ -21,7 +21,7 @@
 // chest (vr_flat_press_depth); the hand's place and turn follow the pose critically damped (vr_flat_press_glide).
 // vr_flatpress_strafe_test (vrstart's campaign row) is its test.
 //
-// Single player and the host of a game (the server's buttons are read); seat 1's (the keyboard and mouse). Never in a
+// Each local desktop seat queries buttons for its own loopback player. Never in a
 // headset. A joining client's reach is found on the server's VM instead (serverFrame) and sent to him alone
 // (QVR_SVC_FLATPRESS): his client poses its hand towards the button he is told of, and his hand's own touch presses it
 // as any networked hand does (flatpressmp). vr_flatpress_report (Debug > Reports) prints it; vr_flatpress_test is its
@@ -60,8 +60,6 @@ void apply(hands::State& s, const glm::vec3& aim);
 // (QVR_SVC_FLATPRESS). His client poses its hand towards it; the posed hand's own touch presses the button as any
 // networked hand does (vr_physics.cpp handTouches).
 void serverFrame();
-// The server's reach of client `slot` forgotten (VR_ClientReset, vr_server.cpp: a new connection).
-void serverReset(int slot);
 
 // QVR_SVC_FLATPRESS, read whole (vr_client.cpp): the button the server has this player's hand reaching for.
 void parseReach();

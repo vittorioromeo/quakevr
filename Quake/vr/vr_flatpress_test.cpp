@@ -1,6 +1,7 @@
 // vr_flatpress_test.cpp -- vr_flatpress.cpp's tests (gemrev: moved out of it as they were):
 // vr_flatpress_test, vr_flatpress_range_test and vr_flatpress_strafe_test.
 
+#include "vr_seat_observations.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_flatpress_internal.hpp"
 #include "vr_hand.hpp"
@@ -23,20 +24,14 @@
 #include "server.h"
 #include "world.h"
 #include "console.h"
-#include "client.h"
 #include "vr_avatar.hpp"
-#include "vr_flatfgrab.hpp"
 #include "vr_flathand.hpp"
-#include "vr_flatplay.hpp"
-#include "vr_flatsight.hpp"
-#include "vr_flatswim.hpp"
 #include "vr_geom.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
-#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_twohand.hpp"
 #include "vr_weapon_ids.h"
@@ -179,19 +174,14 @@ struct Way
         }
         glm::vec3 f, r, u;
         hands::angleVectors(hs.rot[h], f, r, u);
-        turn[count] = glm::quat_cast(glm::mat3{f, -r, u});
-        rel[count]  = hands::palmPoint(hs, h) - hs.head;
-        avatar::Skeleton sk;
-        elbowValid[count] = avatar::skeleton(sk);
-        elbow[count]      = elbowValid[count] ? sk.elbow[h] - sk.head : glm::vec3{0.f};
-        glm::vec3 way;
-        pole[count] = flatsight::elbowPole(h, way);
-        span[count] = elbowValid[count] ? glm::distance(sk.wrist[h], sk.shoulder[h]) : 0.f;
-        if (count == 0)
-        {
-            avatar::elbowStepsReset(); // (measure: the steps from here)
-        }
-        hand = h;
+        turn[count]       = glm::quat_cast(glm::mat3{f, -r, u});
+        rel[count]        = hands::palmPoint(hs, h) - hs.head;
+        const auto sample = sampleArm(h, count == 0);
+        elbowValid[count] = sample.valid;
+        elbow[count]      = sample.elbow;
+        pole[count]       = sample.pole;
+        span[count]       = sample.span;
+        hand              = h;
         if (vr_debug_arm.value == 5.f)
         {
             Con_Printf("armway %d\n", count); // (vr_debug_arm 5's armstep lines between these: the way's frames)
@@ -203,7 +193,7 @@ struct Way
     {
         WayNumbers n;
         n.frames = count;
-        n.steps  = avatar::elbowSteps(hand);
+        n.steps  = stepsOf(hand);
         if (count < 2)
         {
             return n;
@@ -288,6 +278,7 @@ struct Way
 // then takes the grip again); a shot button never reached for. In a headset (the VR mock): nothing reaches at all.
 struct PressTest
 {
+    int       seat{};
     int       step{-1};
     int       frames{0};
     int       phase{0}; // the case: 0 main free, 1 main busy, 2 two-handed
@@ -308,7 +299,7 @@ struct PressTest
     Way            way; // case 2's way back onto the shotgun's grip
     testkit::Tally tally;
 };
-PressTest pt; // seat-shared, as rs
+PressTest pt; // one test session, bound to its starting seat
 
 constexpr const char* testName = "flatpress_test";
 
@@ -389,9 +380,9 @@ void standBefore(int b, float back, edict_t* player)
 
 // btnhand5: how far hand `h`'s drawn palm is past button `b`'s face on its open side `out` (above 0: in it), the box as
 // it is now (moving in as it is pressed); false when the palm is not over the face (off it by more than a hand's width).
-[[nodiscard]] bool palmPast(int b, int h, const glm::vec3& out, float& past)
+[[nodiscard]] bool palmPast(const TestView& v, int b, int h, const glm::vec3& out, float& past)
 {
-    const hands::State& hs = hands::current();
+    const hands::State& hs = v.hands;
     if (!hs.valid || b <= 0 || b >= qcvm->num_edicts || EDICT_NUM(b)->free)
     {
         return false;
@@ -413,23 +404,25 @@ void standBefore(int b, float back, edict_t* player)
 }
 
 // The palm's sink while the hand reaches for the test's button (steps 4 and 5).
-void notePalmSink()
+void notePalmSink(const TestView& v)
 {
-    float past = 0.f;
-    if (rs.hand == pt.wantHand && rs.share > 0.f && palmPast(pt.button, pt.wantHand, pt.out, past))
+    const auto& rs   = v.reach;
+    float       past = 0.f;
+    if (rs.hand == pt.wantHand && rs.share > 0.f && palmPast(v, pt.button, pt.wantHand, pt.out, past))
     {
         pt.sinkMost = za::max(pt.sinkMost, past);
         pt.sinkFrames++;
     }
 }
 
-void pressFrame()
+void pressFrame(const TestView& v)
 {
+    const auto& rs = v.reach;
     if (pt.step < 0)
     {
         return;
     }
-    if (!sv.active || cls.signon != SIGNONS)
+    if (!sv.active || !seatobs::signedOn(v.seat))
     {
         return;
     }
@@ -440,7 +433,7 @@ void pressFrame()
         return;
     }
     const progs::ServerVm vm;
-    edict_t* const        player = hostPlayer();
+    edict_t* const        player = progs::loopbackPlayer(v.seat);
     if (!player)
     {
         return;
@@ -451,7 +444,7 @@ void pressFrame()
         pt.frames = 0;
     };
     // (A headset: nothing of this runs; one button looked at from near, the hands left as they are.)
-    const bool flat = flatplay::active();
+    const bool flat = v.flat;
     switch (pt.step)
     {
         case 0:
@@ -486,10 +479,10 @@ void pressFrame()
         }
         case 2:
         {
-            const bool fist  = flatplay::heldIn(HAND_MAIN) < 0;
-            const bool ready = pt.phase == 0   ? fist && flathand::free(HAND_MAIN)
-                               : pt.phase == 1 ? !fist && !flathand::onGrip(HAND_OFF) && flathand::free(HAND_OFF)
-                                               : !fist && flathand::onGrip(HAND_OFF);
+            const bool fist  = v.held < 0;
+            const bool ready = pt.phase == 0   ? fist && v.freeMain
+                               : pt.phase == 1 ? !fist && !v.gripOff && v.freeOff
+                                               : !fist && v.gripOff;
             if (ready && pt.frames >= 36)
             {
                 if (pt.button == 0 || !progs::buttonPressable(EDICT_NUM(pt.button)))
@@ -512,9 +505,9 @@ void pressFrame()
                                testName,
                                va("case %d: the hands set (main held %d, off on grip %d, off free %d)",
                                   pt.phase,
-                                  flatplay::heldIn(HAND_MAIN),
-                                  flathand::onGrip(HAND_OFF) ? 1 : 0,
-                                  flathand::free(HAND_OFF) ? 1 : 0));
+                                  v.held,
+                                  v.gripOff ? 1 : 0,
+                                  v.freeOff ? 1 : 0));
                 testEnd();
             }
             return;
@@ -537,9 +530,7 @@ void pressFrame()
                            rs.faceGap);
                 if (pt.phase == 2)
                 {
-                    pt.tally.check(!twohand::helping(HAND_OFF) && !flathand::onGrip(HAND_OFF),
-                                   testName,
-                                   "case 2: the off hand let go of the shotgun's grip");
+                    pt.tally.check(!v.helpingOff && !v.gripOff, testName, "case 2: the off hand let go of the shotgun's grip");
                 }
                 pt.tally.check(progs::buttonPressable(EDICT_NUM(pt.button)), testName, "not pressed before the hand touches it");
                 if (pt.phase == 2)
@@ -570,7 +561,7 @@ void pressFrame()
         case 4:
         {
             // Walking in: pressed, by the hand.
-            notePalmSink();
+            notePalmSink(v);
             edict_t* const b = EDICT_NUM(pt.button);
             if (!progs::buttonPressable(b))
             {
@@ -607,20 +598,18 @@ void pressFrame()
         }
         case 5:
             // The hand back (and a two-handed grip's hand on its grip again).
-            notePalmSink();
+            notePalmSink(v);
             if (pt.phase == 2)
             {
-                pt.way.add(hands::current(), HAND_OFF);
+                pt.way.add(v.hands, HAND_OFF);
             }
-            if (rs.share <= 0.f && rs.hand < 0 && (pt.phase != 2 || flathand::onGrip(HAND_OFF)) && pt.frames >= 24)
+            if (rs.share <= 0.f && rs.hand < 0 && (pt.phase != 2 || v.gripOff) && pt.frames >= 24)
             {
                 Con_Printf("%s: case %d back: hand free of the reach%s\n",
                            testName,
                            pt.phase,
                            pt.phase == 2 ? ", the off hand on the shotgun's grip again" : "");
-                pt.tally.check(!flathand::busy(HAND_OFF) && !flathand::busy(HAND_MAIN),
-                               testName,
-                               "no hand held after the reach");
+                pt.tally.check(!v.busyOff && !v.busyMain, testName, "no hand held after the reach");
                 // btnhand5 (his note vrstart 15-52-17: "the hand button pose can end up penetrating the button if I move
                 // forward ... always get pushed back ... sitting on its model ... the depth change of the button as
                 // they animate"): the palm never past the face, walking in and on the way back as the button moves in.
@@ -673,7 +662,7 @@ void pressFrame()
                                   pt.phase,
                                   rs.share,
                                   rs.hand,
-                                  flathand::onGrip(HAND_OFF) ? 1 : 0));
+                                  v.gripOff ? 1 : 0));
                 testEnd();
             }
             return;
@@ -721,9 +710,9 @@ void pressFrame()
             // btnhand5 (his note vrfiringrange 15-54-03: "when aiming down sights or zooming with a weapon, the hand
             // ... should go back to holding the weapon, even if it's close to a button"): the ironsight asked for with
             // the off hand at the button: it goes back onto the shotgun's grip and stays there while aiming.
-            if (rs.share <= 0.f && flathand::onGrip(HAND_OFF) && pt.frames >= 24)
+            if (rs.share <= 0.f && v.gripOff && pt.frames >= 24)
             {
-                pt.tally.check(rs.ent == 0 && !flathand::busy(HAND_OFF),
+                pt.tally.check(rs.ent == 0 && !v.busyOff,
                                testName,
                                "case 2: aiming down the sights by the button, the off hand back on the shotgun's grip");
                 Con_Printf("%s: case 2 aiming: the reach off (share %.2f), the off hand on the grip; %d frames yielded\n",
@@ -741,7 +730,7 @@ void pressFrame()
                                va("case 2: aiming, the hand back on the grip (share %.2f, hand %d, on grip %d)",
                                   rs.share,
                                   rs.hand,
-                                  flathand::onGrip(HAND_OFF) ? 1 : 0));
+                                  v.gripOff ? 1 : 0));
                 Cbuf_AddText("vr_flat_aim 0\n");
                 pt.step   = 9;
                 pt.frames = 0;
@@ -766,14 +755,14 @@ void pressFrame()
                                                 glm::clamp(rs.eye,
                                                            geom::vec(EDICT_NUM(pt.button)->v.absmin),
                                                            geom::vec(EDICT_NUM(pt.button)->v.absmax))),
-                                  cl.viewangles[PITCH],
+                                  v.pitch,
                                   rs.share,
                                   rs.seen,
-                                  flatsight::adsWanted() ? 1 : 0,
-                                  flatsight::adsShare(),
-                                  flathand::onGrip(HAND_OFF) ? 1 : 0,
-                                  flathand::busy(HAND_OFF) ? 1 : 0,
-                                  flathand::whyName(flathand::takes(flathand::User::Button, HAND_OFF, {}))));
+                                  v.ads ? 1 : 0,
+                                  v.adsShare,
+                                  v.gripOff ? 1 : 0,
+                                  v.busyOff ? 1 : 0,
+                                  flathand::whyName(v.why)));
                 testEnd();
             }
             return;
@@ -781,8 +770,8 @@ void pressFrame()
             // A headset: a second in front of a button, nothing reaches, no hand held, the body's touch not held back.
             if (pt.frames >= 72)
             {
-                pt.tally.check(rs.share <= 0.f && rs.hand < 0 && !flathand::busy(HAND_OFF) &&
-                                   !flathand::busy(HAND_MAIN) && !flatpress::claims(NUM_FOR_EDICT(player), pt.button),
+                pt.tally.check(rs.share <= 0.f && rs.hand < 0 && !v.busyOff && !v.busyMain &&
+                                   !flatpress::claims(NUM_FOR_EDICT(player), pt.button),
                                testName,
                                va("in a headset no hand reaches for the button (share %.2f, hand %d)", rs.share, rs.hand));
                 testEnd();
@@ -802,6 +791,7 @@ void pressFrame()
 // the grip (off the main hand) gets nearer the grip every frame (vr_flat_regrip_wait 0 first, for the before).
 struct RangeTest
 {
+    int       seat{};
     int       step{-1};
     int       frames{0};
     int       row[8]{};
@@ -823,7 +813,7 @@ struct RangeTest
     float was[8]{}; // the tunables it changes: center, right, up, fwd, switch_time, switch_margin, regrip_wait, dist
     testkit::Tally tally;
 };
-RangeTest rt; // seat-shared, as rs
+RangeTest rt; // one test session, bound to its starting seat
 
 constexpr const char* rangeName = "flatpress_range_test";
 
@@ -883,14 +873,13 @@ void rangeEnd()
 // The view's yaw this frame (the client's: the test turns the view itself, the player stands).
 void lookYaw(float yaw)
 {
-    cl.viewangles[PITCH] = rt.pitch;
-    cl.viewangles[YAW]   = yaw;
-    cl.viewangles[ROLL]  = 0.f;
+    seatobs::aim(rt.seat, yaw, rt.pitch);
 }
 
-void rangeFrame()
+void rangeFrame(const TestView& v)
 {
-    if (rt.step < 0 || !sv.active || cls.signon != SIGNONS)
+    const auto& rs = v.reach;
+    if (rt.step < 0 || !sv.active || !seatobs::signedOn(v.seat))
     {
         return;
     }
@@ -907,19 +896,19 @@ void rangeFrame()
                           rs.share,
                           rs.dist,
                           rs.angle,
-                          flatplay::heldIn(HAND_MAIN),
-                          flathand::free(HAND_MAIN) ? 1 : 0,
-                          flathand::free(HAND_OFF) ? 1 : 0,
-                          flathand::onGrip(HAND_OFF) ? 1 : 0,
+                          v.held,
+                          v.freeMain ? 1 : 0,
+                          v.freeOff ? 1 : 0,
+                          v.gripOff ? 1 : 0,
                           rs.presses,
                           rs.seen,
                           rs.lostWhy,
-                          flatsight::adsWanted() ? 1 : 0));
+                          v.ads ? 1 : 0));
         rangeEnd();
         return;
     }
     const progs::ServerVm vm;
-    edict_t* const        player = hostPlayer();
+    edict_t* const        player = progs::loopbackPlayer(v.seat);
     if (!player)
     {
         return;
@@ -929,13 +918,13 @@ void rangeFrame()
         rt.step++;
         rt.frames = 0;
     };
-    const hands::State& hs = hands::current();
+    const hands::State& hs = v.hands;
     switch (rt.step)
     {
         case 0:
         {
             // The row: the hand buttons nearest the player's start, on one wall at one height, in order along it.
-            if (!rt.tally.check(flatplay::active(), rangeName, "flat play (-flatscreenmode)"))
+            if (!rt.tally.check(v.flat, rangeName, "flat play (-flatscreenmode)"))
             {
                 rangeEnd();
                 return;
@@ -1020,7 +1009,7 @@ void rangeFrame()
             const int b = rt.row[rt.rowCount / 2];
             if (rs.ent == b && rs.share >= 1.f && rt.frames >= 24)
             {
-                const float drawn = flatpress::palmError();
+                const float drawn = v.palm;
                 const char* what  = rt.step == 1   ? "the old aim (nearest point)"
                                     : rt.step == 2 ? "auto centre, his offsets on top"
                                                    : "auto centre, no manual offsets";
@@ -1185,7 +1174,7 @@ void rangeFrame()
             return;
         case 8:
             lookYaw(rt.yawMid);
-            if (flatplay::heldIn(HAND_MAIN) >= 0 && flathand::onGrip(HAND_OFF) && rs.share <= 0.f && rt.frames >= 48)
+            if (v.held >= 0 && v.gripOff && rs.share <= 0.f && rt.frames >= 48)
             {
                 Cbuf_AddText("vr_flat_press 1\n");
                 standBefore(rt.row[rt.rowCount / 2], 36.f, player);
@@ -1205,10 +1194,8 @@ void rangeFrame()
         {
             // The way back, off the head (as the view sees it), each frame until the hand is on the grip and still.
             rt.way.add(hs, HAND_OFF);
-            bool       w  = false;
-            float      sh = 0.f, tg = 1.f;
-            const bool coming = flatsight::regrip(HAND_OFF, w, sh, tg) && sh < tg - 0.001f;
-            const bool on     = rs.share <= 0.f && flathand::onGrip(HAND_OFF) && !coming;
+            const bool coming = v.coming;
+            const bool on     = rs.share <= 0.f && v.gripOff && !coming;
             rt.settled        = on ? rt.settled + 1 : 0;
             if (rt.settled >= 12 || rt.way.count >= Way::most)
             {
@@ -1270,6 +1257,7 @@ void rangeFrame()
 void rangeTest_f()
 {
     rt      = RangeTest{};
+    rt.seat = seatobs::commandSeat();
     rt.step = 0;
     if (Cmd_Argc() > 1)
     {
@@ -1286,14 +1274,15 @@ void rangeTest_f()
     // btnhand5: the sweep looks along the row from 36 units before its middle button: the first is about 73 units off
     // (his promoted vr_flat_press_dist 56 left it out of reach and the sweep's start timed out). At least 80 here.
     Cbuf_AddText(va("tune vr_flat_press_dist %g\n", za::max(80.f, rt.was[7])));
-    Con_Printf("%s: started (%s)\n", rangeName, flatplay::active() ? "flat" : "headset");
+    Con_Printf("%s: started (%s)\n", rangeName, va("seat %d", seatobs::commandSeat() + 1));
 }
 
 void test_f()
 {
     pt      = PressTest{};
+    pt.seat = seatobs::commandSeat();
     pt.step = 0;
-    Con_Printf("%s: started (%s)\n", testName, flatplay::active() ? "flat" : "headset");
+    Con_Printf("%s: started (seat %d)\n", testName, pt.seat + 1);
 }
 
 // flathand3 (his flat note 2026-12-05: strafing along vrstart's campaign row, "the hand will appear a bit jittery ...
@@ -1307,6 +1296,7 @@ void test_f()
 // move from one frame to the next (a snap). `old` 1: the grace, the side depth, the wide switch and the glide off (the before), no checks.
 struct StrafeTest
 {
+    int       seat{};
     int       step{-1};
     int       frames{0};
     int       row[16]{};
@@ -1330,7 +1320,7 @@ struct StrafeTest
     float          was[6]{}; // what it changes: grace, cl_alwaysrun, glide, depth, cl_sidespeed, switch_wide
     testkit::Tally tally;
 };
-StrafeTest st; // seat-shared, as rs
+StrafeTest st; // one test session, bound to its starting seat
 
 constexpr const char* strafeName = "flatpress_strafe_test";
 constexpr float       stExtLeast = 14.f; // units forward of the eye the reaching hand stays at least (rest: about 10)
@@ -1356,9 +1346,10 @@ void strafeEnd()
     st.step = -1;
 }
 
-void strafeFrame()
+void strafeFrame(const TestView& v)
 {
-    if (st.step < 0 || !sv.active || cls.signon != SIGNONS)
+    const auto& rs = v.reach;
+    if (st.step < 0 || !sv.active || !seatobs::signedOn(v.seat))
     {
         return;
     }
@@ -1369,7 +1360,7 @@ void strafeFrame()
         return;
     }
     const progs::ServerVm vm;
-    edict_t* const        player = hostPlayer();
+    edict_t* const        player = progs::loopbackPlayer(v.seat);
     if (!player)
     {
         return;
@@ -1381,7 +1372,7 @@ void strafeFrame()
     };
     if (st.step == 0)
     {
-        if (!st.tally.check(flatplay::active(), strafeName, "flat play (-flatscreenmode)"))
+        if (!st.tally.check(v.flat, strafeName, "flat play (-flatscreenmode)"))
         {
             strafeEnd();
             return;
@@ -1481,10 +1472,8 @@ void strafeFrame()
         next();
         return;
     }
-    cl.viewangles[PITCH] = st.pitch;
-    cl.viewangles[YAW]   = st.yaw;
-    cl.viewangles[ROLL]  = 0.f;
-    const float al       = glm::dot(geom::vec(player->v.origin), st.axis);
+    seatobs::aim(st.seat, st.yaw, st.pitch);
+    const float al = glm::dot(geom::vec(player->v.origin), st.axis);
     // Which strafe key goes along the axis (the view square to the wall).
     const glm::vec3 right{za::sin(glm::radians(st.yaw)), -za::cos(glm::radians(st.yaw)), 0.f};
     const bool      rightGoes = glm::dot(right, st.axis) > 0.f;
@@ -1500,7 +1489,7 @@ void strafeFrame()
             st.reached              = false;
             st.switches0            = rs.switches;
             st.graced0              = rs.graced;
-            st.t0                   = cl.time;
+            st.t0                   = v.time;
             st.al0                  = al;
             Cbuf_AddText(rightGoes ? "+moveright\n" : "+moveleft\n");
             next();
@@ -1508,7 +1497,7 @@ void strafeFrame()
         return;
     }
     // Steps 3 (along) and 4 (back): each frame logged and measured.
-    const hands::State& hs   = hands::current();
+    const hands::State& hs   = v.hands;
     const glm::vec3     fwd  = glm::vec3{za::cos(glm::radians(st.yaw)), za::sin(glm::radians(st.yaw)), 0.f};
     const int           h    = rs.hand >= 0 ? rs.hand : HAND_MAIN;
     const glm::vec3     rel  = hs.pos[h] - hs.head;
@@ -1557,7 +1546,7 @@ void strafeFrame()
         Cbuf_AddText(along == rightGoes ? "-moveright\n" : "-moveleft\n");
         if (along)
         {
-            st.speed = za::fabs(al - st.al0) / za::max(0.01f, static_cast<float>(cl.time - st.t0));
+            st.speed = za::fabs(al - st.al0) / za::max(0.01f, static_cast<float>(v.time - st.t0));
             Cbuf_AddText(rightGoes ? "+moveleft\n" : "+moveright\n");
             st.reached = false;
             next();
@@ -1614,6 +1603,7 @@ void strafeFrame()
 void strafeTest_f()
 {
     st      = StrafeTest{};
+    st.seat = seatobs::commandSeat();
     st.step = 0;
     if (Cmd_Argc() > 1)
     {
@@ -1626,7 +1616,7 @@ void strafeTest_f()
     st.was[3] = vr_flat_press_depth.value;
     st.was[4] = Cvar_VariableValue("cl_sidespeed");
     st.was[5] = vr_flat_press_switch_wide.value;
-    Con_Printf("%s: started (%s)\n", strafeName, flatplay::active() ? "flat" : "headset");
+    Con_Printf("%s: started (%s)\n", strafeName, va("seat %d", seatobs::commandSeat() + 1));
 }
 
 } // namespace
@@ -1641,11 +1631,18 @@ void testInit()
     Cmd_AddCommand("vr_flatpress_strafe_test", strafeTest_f);
 }
 
-void testFrame()
+bool testing(int seat)
 {
-    pressFrame();
-    rangeFrame();
-    strafeFrame();
+    return (pt.step >= 0 && pt.seat == seat) || (rt.step >= 0 && rt.seat == seat) || (st.step >= 0 && st.seat == seat);
+}
+void testFrame(const TestView& v)
+{
+    if (pt.seat == v.seat)
+        pressFrame(v);
+    if (rt.seat == v.seat)
+        rangeFrame(v);
+    if (st.seat == v.seat)
+        strafeFrame(v);
 }
 
 bool testWatches(int buttonNum)
