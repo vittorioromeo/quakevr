@@ -224,6 +224,8 @@ void testButtons()
         const Scope in1(s1);
         const auto  secondView = currentCtx();
 #ifndef QVR_NO_TESTS
+        check(playersteps::checkSeatSteps(firstView, secondView),
+              "a local touchdown only suppresses that seat’s duplicate step");
         check(modelcollide::checkSeatMotion(firstView, secondView), "each view has its own hand collision offset");
         check(ragdoll::checkSeatLead(firstView, secondView),
               "only the holding seat leads a body, even when both seats grab it");

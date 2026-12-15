@@ -61,7 +61,6 @@ vr/vr_navfollow
 vr/vr_permanent
 vr/vr_physics
 vr/vr_playerhit
-vr/vr_playersteps
 vr/vr_portals
 vr/vr_posepages
 vr/vr_ragtool

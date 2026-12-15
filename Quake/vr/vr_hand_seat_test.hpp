@@ -3,6 +3,10 @@
 namespace qvr
 {
 class SeatCtx;
+namespace playersteps
+{
+bool checkSeatSteps(const SeatCtx& first, const SeatCtx& second);
+}
 namespace modelcollide
 {
 bool checkSeatMotion(const SeatCtx& first, const SeatCtx& second);

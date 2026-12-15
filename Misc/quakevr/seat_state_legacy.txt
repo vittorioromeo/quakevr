@@ -3649,9 +3649,7 @@ Quake/vr/vr_playerhit.cpp|@sv 6
 Quake/vr/vr_playerhit.cpp|aimTally 1
 Quake/vr/vr_players_iter.cpp|@loop:for(inti=1;i<=last;++i) 1
 Quake/vr/vr_playerscheme_server.cpp|@sv 1
-Quake/vr/vr_playersteps.cpp|@cl 12
-Quake/vr/vr_playersteps.cpp|@localPlayer 2
-Quake/vr/vr_playersteps.cpp|state 1
+Quake/vr/vr_playersteps.cpp|@currentCtx 4
 Quake/vr/vr_portals.cpp|@SV_Move 4
 Quake/vr/vr_portals.cpp|@cl 26
 Quake/vr/vr_portals.cpp|@cl_entities 14

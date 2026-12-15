@@ -12064,3 +12064,7 @@ Windows development and both release variants, Android native, 106 boundary prob
 ### Renderer observations for server diagnostics (2026-12-15)
 
 Footstep timing, reaction checks and model lighting use bounded render queries with copied results. The server retains movement, sound delivery and the test runners. Mock guard reaction, all 11 light fixture checks and the seat matrix passed.
+
+### Local touchdown history (2026-12-15)
+
+The server suppresses dry steps during swimming, crawling and sliding. Resolve the matching loopback connection before consulting local animation. Keep each seat’s gait, duplicate suppression, crawl timing and measurements independent and ignore timestamps after a clock rewind. Added a seat regression for duplicate suppression and rewind. 85 seat checks plus mock, desktop and split views, both crawl and VR slide cases and 33 flat slide checks passed. Windows and Android native builds passed.

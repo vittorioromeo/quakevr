@@ -21,21 +21,21 @@
 // - One step never twice: a landing's old step right before the first touchdown, or the other way round, within mergeGap,
 //   is the one sound (the touchdown is still counted, and the footprints have it).
 
+#include "vr_hand_seat_test.hpp"
+#include "vr_playersteps_hosted.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_playersteps.hpp"
 #include "q_types.h"
 
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_footstep.hpp"
 #include "cmd.h"
-#include "progs.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
 #include "vr_avatar.hpp"
 #include "vr_physsound.hpp"
-#include "vr_progs.hpp"
 #include "vr_random.hpp"
-#include "vr_slide.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -46,7 +46,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api_host.h"
-#include "vr_hull.hpp"
 #include "Zancle/Math/Fmod.hpp"
 
 #include <glm/vec2.hpp>
@@ -122,26 +121,12 @@ struct PlayerstepsState
     testkit::Tally tally;
 };
 
-PlayerstepsState state;
+seat::PerSeat<PlayerstepsState, seat::Lifetime::Client, seat::Replication::Local> stepsBySeat{"player footsteps"};
 
-// Player underwater (waterlevel >= 2: waist-deep swimming or fully submerged): never play dry-land footsteps, even when
-// touching the bottom (FL_ONGROUND).
-[[nodiscard]] bool inDeepWater()
+[[nodiscard]] bool fromLegs(const SeatCtx& ctx, bool deep)
 {
-    if (cl.inwater)
-    {
-        return true;
-    }
-    const edict_t* local = progs::localPlayer();
-    return local && local->v.waterlevel >= 2.f;
-}
-
-[[nodiscard]] bool fromLegs()
-{
-    if (vr_body_walk.value == 0.f || cl.maxclients > 1 || inDeepWater())
-    {
+    if (vr_body_walk.value == 0.f || ctx.client().maxclients > 1 || deep)
         return false;
-    }
     avatar::Skeleton k;
     return avatar::skeleton(k) && k.legs && avatar::walkState().onFeet;
 }
@@ -151,16 +136,10 @@ PlayerstepsState state;
 // counted by speed). Sliding, no step is heard: his slide on the server, or his drawn body in the slide's pose (a
 // client of another server, and the pose's ease out of it). The slide's own scrape (vr_slidesound.cpp) and a landing's
 // sounds are not steps: unchanged.
-[[nodiscard]] bool slidingNow()
+[[nodiscard]] bool slidingNow(bool hostedSlide)
 {
-    if (const edict_t* local = progs::localPlayer())
-    {
-        progs::ServerVm vm; // (the client's frame: the edict's number is the server's)
-        if (slide::onServer(local))
-        {
-            return true;
-        }
-    }
+    if (hostedSlide)
+        return true;
     float angle = 0.f, lying = 0.f, sliding = 0.f;
     return avatar::ownPitch(angle, lying, sliding) && sliding > 0.5f;
 }
@@ -177,13 +156,13 @@ PlayerstepsState state;
 }
 
 // A touchdown that is only the body adjusting: a standing step, or the walk's in a slow room move.
-[[nodiscard]] bool adjusting(const avatar::WalkState& walk)
+[[nodiscard]] bool adjusting(const PlayerstepsState& state, const SeatCtx& ctx, const avatar::WalkState& walk)
 {
-    const bool stick = za::abs(cl.cmd.forwardmove) > 1.f || za::abs(cl.cmd.sidemove) > 1.f;
+    const bool stick = za::abs(ctx.client().cmd.forwardmove) > 1.f || za::abs(ctx.client().cmd.sidemove) > 1.f;
     return !walk.walking || (!stick && state.roomPace < vr_footstep_player_room_speed.value);
 }
 
-void playStep(const avatar::Skeleton& k, int side, float volume)
+void playStep(PlayerstepsState& state, const avatar::Skeleton& k, int side, float volume)
 {
     const float t      = vrand::xorshift01(state.pick);
     sfx_t*      sfx    = S_PrecacheSound(stepSounds[za::min(stepSoundCount - 1, static_cast<int>(t * stepSoundCount))]);
@@ -198,10 +177,10 @@ void playStep(const avatar::Skeleton& k, int side, float volume)
 // counted lying down: vr_avatar_legs.cpp; the old trigger is silent: oldStepSilent) but a soft slide as each side pushes:
 // the crawl's cycle (avatar::GaitNow, VR's too) draws up the left leg (the right hand reaching) at 0, the right at pi; a
 // slide vr_footstep_crawl_phase degrees into each half, from that leg, at vr_footstep_crawl_vol (times the steps' volume).
-void crawlSlides(const avatar::Skeleton& k)
+void crawlSlides(PlayerstepsState& state, bool deep, const avatar::Skeleton& k)
 {
     const avatar::GaitNow g = avatar::ownGait();
-    if (g.crawling < 0.5f || inDeepWater())
+    if (g.crawling < 0.5f || deep)
     {
         state.crawlHalf = -1;
         return;
@@ -235,7 +214,7 @@ void crawlSlides(const avatar::Skeleton& k)
 // What the report wants of each pose: the time, the ground covered, and when each drawn foot actually comes down (the
 // forward end of its swing, seen from where it is drawn against its hip: as vr_footsteps.cpp reads an enemy's), against
 // its sound; and how far a foot that should be planted stands off the floor (the stride's ends past the leg's reach).
-void playerstepsMeasure(const avatar::Skeleton& k, const avatar::WalkState& walk, double now)
+void playerstepsMeasure(PlayerstepsState& state, float pace, const avatar::Skeleton& k, const avatar::WalkState& walk, double now)
 {
     Report&      r  = state.report;
     const double dt = state.lastFrame >= 0.0 ? now - state.lastFrame : 0.0;
@@ -245,7 +224,7 @@ void playerstepsMeasure(const avatar::Skeleton& k, const avatar::WalkState& walk
     }
     state.lastFrame = now;
     r.time += dt;
-    r.distance += dt * glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]});
+    r.distance += dt * pace;
     r.strideSum += walk.stride;
     const glm::vec2 across = glm::vec2{-walk.dir.y, walk.dir.x};
     r.apartSum += za::abs(glm::dot(glm::vec2{k.ankle[0] - k.ankle[1]}, across));
@@ -285,6 +264,7 @@ void playerstepsMeasure(const avatar::Skeleton& k, const avatar::WalkState& walk
 // `playersteps_test: N passed, M failed`.
 void playerstepsReport_f()
 {
+    auto& state       = stepsBySeat.get(seat::currentCtx({}));
     state.armed       = true;
     const char* label = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(label, "done"))
@@ -372,18 +352,22 @@ namespace qvr::playersteps
 
 void frame(const avatar::Skeleton& k)
 {
-    const bool              feet = fromLegs();
-    const avatar::WalkState walk = avatar::walkState();
-    const double            now  = vr_gametime;
-    const float             pace = glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]});
+    const auto              ctx     = seat::currentCtx({});
+    auto&                   state   = stepsBySeat.get(ctx);
+    const auto              contact = hosted(ctx.index());
+    const bool              deep    = ctx.client().inwater || contact.deep;
+    const bool              feet    = fromLegs(ctx, deep);
+    const avatar::WalkState walk    = avatar::walkState();
+    const double            now     = vr_gametime;
+    const float             pace    = glm::length(glm::vec2{ctx.client().velocity[0], ctx.client().velocity[1]});
     if (now > state.lastPace)
     {
         const float dt = state.lastPace >= 0.0 ? za::min(static_cast<float>(now - state.lastPace), 0.1f) : 0.f;
         state.roomPace += (pace - state.roomPace) * (1.f - za::exp(-dt / roomEase));
         state.lastPace = now;
     }
-    const bool adjust = adjusting(walk);
-    const bool slid   = slidingNow();
+    const bool adjust = adjusting(state, ctx, walk);
+    const bool slid   = slidingNow(contact.sliding);
     for (int side = 0; side < 2; side++)
     {
         if (state.heard[side] == k.steps[side])
@@ -403,7 +387,7 @@ void frame(const avatar::Skeleton& k)
             state.slidSilent++;
             continue;
         }
-        if (state.lastOld >= 0.0 && now - state.lastOld < mergeGap)
+        if (state.lastOld >= 0.0 && now >= state.lastOld && now - state.lastOld < mergeGap)
         {
             r.merged++;
             continue;
@@ -416,7 +400,7 @@ void frame(const avatar::Skeleton& k)
             continue;
         }
         state.lastAdjust = adjust ? now : state.lastAdjust;
-        playStep(k, side, volume);
+        playStep(state, k, side, volume);
         r.volumeSum += volume;
         r.volumeLeast       = za::min(r.volumeLeast, volume);
         r.volumeMost        = za::max(r.volumeMost, volume);
@@ -425,66 +409,68 @@ void frame(const avatar::Skeleton& k)
         state.played++;
         r.sounds++;
     }
-    crawlSlides(k);
+    crawlSlides(state, deep, k);
     if (state.armed)
     {
-        playerstepsMeasure(k, walk, now);
+        playerstepsMeasure(state, pace, k, walk, now);
     }
 }
 
-bool oldStepSilent(int ent)
+namespace
 {
-    // Never play dry-land footsteps while underwater (waterlevel >= 2), even if touching the bottom (local, remote, or bot).
-    if (qcvm && ent > 0 && ent < qcvm->num_edicts && EDICT_NUM(ent)->v.waterlevel >= 2.f)
+bool recentFoot(const SeatCtx& ctx, double now)
+{
+    const double at = stepsBySeat.get(ctx).lastFoot;
+    return at >= 0.0 && now >= at && now - at < mergeGap;
+}
+} // namespace
+#ifndef QVR_NO_TESTS
+bool checkSeatSteps(const SeatCtx& first, const SeatCtx& second)
+{
+    auto&        a    = stepsBySeat.get(first).lastFoot;
+    auto&        b    = stepsBySeat.get(second).lastFoot;
+    const double oldA = a, oldB = b;
+    a             = 1.;
+    b             = -1.;
+    const bool ok = recentFoot(first, 1.05) && !recentFoot(second, 1.05) && !recentFoot(first, 1.2) &&
+                    !recentFoot(first, 0.5);
+    a             = oldA;
+    b             = oldB;
+    return ok;
+}
+#endif
+// The server owns water, prone and slide suppression. Only merge the local
+// foot sound for the matching loopback connection. Remote steps stay independent.
+bool localStep(int seatIndex, int ent, bool suppressed)
+{
+    bool silent = suppressed;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
-        if (ent == cl.viewentity && cls.state == ca_connected)
+        if (ctx.index() != seatIndex || ctx.viewEntity() != ent)
+            return;
+        auto&        state = stepsBySeat.get(ctx);
+        const double now   = vr_gametime;
+        if (suppressed || ctx.client().inwater || fromLegs(ctx, false) || recentFoot(ctx, now))
         {
-            state.report.oldSilent++;
+            ++state.report.oldSilent;
+            silent = true;
+            return;
         }
-        return true;
-    }
-    // crawl2: lying down, never a step (anyone's: the server's own sound, so multiplayer's too); the local crawl slides.
-    if (qcvm && ent > 0 && ent < qcvm->num_edicts && hull::hasLyingBox(EDICT_NUM(ent)))
-    {
-        if (ent == cl.viewentity && cls.state == ca_connected)
-        {
-            state.report.oldSilent++;
-        }
-        return true;
-    }
-    // flatfeel: sliding, never a step (anyone's, as lying down: slidingNow).
-    if (qcvm && ent > 0 && ent < qcvm->num_edicts && slide::onServer(EDICT_NUM(ent)))
-    {
-        if (ent == cl.viewentity && cls.state == ca_connected)
-        {
-            state.report.oldSilent++;
-        }
-        return true;
-    }
-    if (ent != cl.viewentity || cls.state != ca_connected)
-    {
-        return false; // (another player's, a bot's)
-    }
-    const double now = vr_gametime;
-    if (inDeepWater() || fromLegs() || (state.lastFoot >= 0.0 && now - state.lastFoot < mergeGap))
-    {
-        state.report.oldSilent++;
-        return true;
-    }
-    state.lastOld = now;
-    state.played++;
-    state.report.oldPlayed++;
-    return false;
+        state.lastOld = now;
+        ++state.played;
+        ++state.report.oldPlayed;
+    });
+    return silent;
 }
 
 unsigned heard()
 {
-    return state.played;
+    return stepsBySeat.get(seat::currentCtx({})).played;
 }
 
 int slidSilent()
 {
-    return state.slidSilent;
+    return stepsBySeat.get(seat::currentCtx({})).slidSilent;
 }
 
 void registerCommands()
