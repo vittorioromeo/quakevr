@@ -12,6 +12,9 @@
 // arms alone, which the pose moves and the neck pivot doesn't. The rest use simple shapes: the torso as vr_selfcollide
 // makes it, the head a sphere behind the eye and the neck under it, the gun a capsule along its model's length.
 
+#include "vr_seat_ctx.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_local_motion.hpp"
 #include "vr_flatsweep.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -33,7 +36,6 @@
 #include "bspfile.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -44,8 +46,7 @@
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
-#include "vr_progs.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 
@@ -161,11 +162,6 @@ struct Sweep
     za::Vector<Tri>           near;    // the torso, neck and head
     za::Vector<Tri>           nearArm; // the arms
 } sw;                                  // seat-shared: a tool's own (vr_flat_sweep: one at a time)
-
-[[nodiscard]] edict_t* hisEdict()
-{
-    return progs::playerEdict();
-}
 
 // A line through the level, him left out.
 [[nodiscard]] trace_t lineTrace(const glm::vec3& a, const glm::vec3& b)
@@ -373,15 +369,13 @@ void writeRow(const Config& c, bool settled)
     float hullMargin = 999.f;
     int   solid      = 0;
     int   clear      = 1;
-    if (sv.active && hisEdict())
+    if (const auto sample = localmotion::hosted(CL_SeatIndex()); sample.valid)
     {
-        const glm::vec3 org  = geom::vec(hisEdict()->v.origin);
-        const glm::vec3 mins = geom::vec(hisEdict()->v.mins), maxs = geom::vec(hisEdict()->v.maxs);
+        const glm::vec3 org = sample.origin, mins = sample.mins, maxs = sample.maxs;
         const glm::vec3 d = eye - org;
         hullMargin        = za::min(za::min(za::min(d.x - mins.x, maxs.x - d.x), za::min(d.y - mins.y, maxs.y - d.y)),
                                     za::min(d.z - mins.z, maxs.z - d.z));
-        vec3_t eyeV       = {eye.x, eye.y, eye.z};
-        solid             = SV_PointContents(eyeV) == CONTENTS_SOLID ? 1 : 0;
+        solid             = worldtrace::clientContents(eye) == CONTENTS_SOLID ? 1 : 0;
         const trace_t tr  = lineTrace(s.head, eye);
         clear             = tr.fraction >= 1.f && !tr.startsolid ? 1 : 0;
     }
@@ -665,12 +659,14 @@ void nextStep()
 // corners must be clear too, and its floor and ceiling near the middle's, so it is a passage and no edge of a step.
 [[nodiscard]] bool findLow(glm::vec3& at, float& gap)
 {
-    const qmodel_t* world = sv.worldmodel;
-    gap                   = 1e9f;
-    const auto column     = [&](float x, float y, float z, float& floorZ, float& ceilZ)
+    const auto*     net   = seat::netIfMade(CL_SeatIndex());
+    const qmodel_t* world = net ? net->cstate.worldmodel : nullptr;
+    if (!world)
+        return false;
+    gap               = 1e9f;
+    const auto column = [&](float x, float y, float z, float& floorZ, float& ceilZ)
     {
-        vec3_t mid = {x, y, z};
-        if (SV_PointContents(mid) != CONTENTS_EMPTY)
+        if (worldtrace::clientContents({x, y, z}) != CONTENTS_EMPTY)
         {
             return false;
         }
@@ -725,7 +721,10 @@ void flatsweepPlace()
 {
     if (!q_strcasecmp(sw.mode, "wall"))
     {
-        const glm::vec3 start = geom::vec(hisEdict()->v.origin);
+        const auto sample = localmotion::hosted(CL_SeatIndex());
+        if (!sample.valid)
+            return;
+        const glm::vec3 start = sample.origin;
         const glm::vec3 fwd   = hands::forward({0.f, cl.viewangles[1], 0.f});
         // (At his box's top: at its middle the line stops at a step he can look over.)
         const glm::vec3 top = start + glm::vec3{0.f, 0.f, 30.f};
@@ -753,7 +752,7 @@ void flatsweepPlace()
 
 void sweep_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flat_sweep: flatscreen play in a local game only\n");
         return;
@@ -1000,7 +999,7 @@ void frame()
     {
         return;
     }
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         sw.listCount = 0;
         finish();

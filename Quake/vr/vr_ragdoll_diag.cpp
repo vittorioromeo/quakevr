@@ -123,7 +123,7 @@ void reportMotion()
     {
         char      what[64];
         const int held = motionTest.rag < static_cast<int>(draw.byNum.size())
-                             ? draw.byNum[static_cast<za::SizeT>(motionTest.rag)].heldBy
+                             ? draw.byNum[static_cast<za::SizeT>(motionTest.rag)].heldMask(CL_SeatIndex())
                              : 0;
         q_snprintf(what, sizeof(what), "ragdoll %d (held by hands %d) pelvis", motionTest.rag, held);
         printEvenness(what, evenness(motionPoints.rag.data(), frames, maxBones));

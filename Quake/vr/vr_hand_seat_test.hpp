@@ -7,6 +7,10 @@ namespace modelcollide
 {
 bool checkSeatMotion(const SeatCtx& first, const SeatCtx& second);
 }
+namespace ragdoll
+{
+bool checkSeatLead(const SeatCtx& first, const SeatCtx& second);
+}
 namespace foegrab
 {
 bool checkSeatPins(const SeatCtx& first, const SeatCtx& second);

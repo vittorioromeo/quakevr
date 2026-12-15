@@ -44,7 +44,12 @@ int arenaWave()
 Status local()
 {
     const auto& server = sv;
-    return {server.active != 0, server.active && server.paused, svs.maxclients, server.qcvm.time, server.name};
+    return {server.active != 0,
+            server.active && server.paused,
+            svs.maxclients,
+            server.qcvm.time,
+            server.name,
+            server.active ? server.qcvm.num_edicts : 0};
 }
 
 

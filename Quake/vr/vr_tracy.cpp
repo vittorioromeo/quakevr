@@ -26,6 +26,12 @@
     #include "Zancle/String/StringView.hpp"
     #include "external/box3d/include/box3d/base.h"
     #include "vr_mem.hpp"
+    #include "vr_svstatus.hpp"
+    #include "client.h"
+    #include "console.h"
+    #include "cmd.h"
+    #include "host.h"
+    #include "glquake.h"
     #include "vr_jobs.hpp"
     #include "vr_profile.hpp"
     #include "vr_profile.h"
@@ -697,7 +703,7 @@ extern "C" void VR_TracyFrame()
         VR_TracyPlot("Jobs executed", static_cast<double>(jobs.tasks));
         VR_TracyPlot("Jobs claimed by waiter", static_cast<double>(jobs.claimedByWaiter));
         VR_TracyPlot("Jobs parallel loops", static_cast<double>(jobs.loops));
-        VR_TracyPlot("Server edicts", sv.qcvm.num_edicts);
+        VR_TracyPlot("Server edicts", qvr::svstatus::local().edictCount);
         VR_TracyPlot("Client visible entities", cl_numvisedicts);
     }
     if (!TracyCIsConnected)

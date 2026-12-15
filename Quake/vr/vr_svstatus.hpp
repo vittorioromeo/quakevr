@@ -23,6 +23,7 @@ struct Status
     [[nodiscard]] bool onMap(const char* name) const;
     double             mapTime;
     const char*        mapName; // borrowed until the next map change
+    int                edictCount;
 };
 [[nodiscard]] Status local();
 [[nodiscard]] int    freeSlots();

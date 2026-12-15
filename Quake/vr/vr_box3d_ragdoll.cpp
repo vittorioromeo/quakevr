@@ -16,7 +16,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
@@ -3357,13 +3356,16 @@ void writeRagdoll(edict_t* ent, Slot& s)
     QVR_TRACY_SCOPE(tracyScope, "ragdoll publish");
     RagdollBodies&      r   = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
     const ragdoll::Rig& rig = *r.rig;
-    // The local player's hands holding its limbs (drawn following them between steps: vr_ragdoll_held_local).
+    // Each local seat's hands holding its limbs (drawn following them between steps: vr_ragdoll_held_local).
     int heldBy = 0;
     for (const World::RagdollGrab& g : world->ragdollGrabs)
     {
-        if (g.num == r.num && g.player == cl.viewentity && (g.hand == 0 || g.hand == 1))
+        if (g.num == r.num && g.player > 0 && g.player <= svs.maxclients && g.player < qcvm->num_edicts &&
+            (g.hand == 0 || g.hand == 1))
         {
-            heldBy |= 1 << g.hand;
+            const int seat = progs::loopbackSeat(EDICT_NUM(g.player));
+            if (seat >= 0)
+                heldBy |= ragdoll::localHandMask(seat, g.hand);
         }
     }
     // Asleep since its last write, every part still asleep where it was, its entity as written: nothing to write again

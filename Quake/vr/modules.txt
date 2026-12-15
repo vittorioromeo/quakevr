@@ -403,3 +403,7 @@ server authoritative vr/vr_modelcollide_server
 client local vr/vr_foegrab_client
 client local vr/vr_armrun vr/vr_flatfeet vr/vr_flatholster vr/vr_flatleanpose vr/vr_flattp
 server authoritative vr/vr_armrun_server
+client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
+server authoritative vr/vr_netragdoll_server
+client local vr/vr_ragdoll
+server authoritative vr/vr_box3d_ragdoll

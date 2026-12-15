@@ -187,11 +187,17 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // The last frame of the death animation `frame` belongs to; -1 not a death frame.
 [[nodiscard]] int deathEnd(const Rig& rig, int frame);
 
+// Two local hand bits per seat. Network packets keep their own two recipient bits.
+constexpr int localHandMask(int seat, int hand)
+{
+    return 1 << (2 * seat + hand);
+}
+
 // The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each
 // bone's body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none
 // (hidden). `time`: the server time of the message that follows the step (the client draws it between the last two
-// steps at its cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: the local player's hands holding a limb
-// (bit 0 the off hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps
+// steps at its cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: each local seat's hands holding a limb
+// (per seat, bit 0 the off hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps
 // (vr_ragdoll_held_local). `cut`: the bones cut off (bits: its head, archive/ROUND21.md "Decapitation"), their vertices
 // drawn at the neck. `bleeds`: its limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's
 // that has bled (box3d::limbsBleed; a shove alone draws no blood).

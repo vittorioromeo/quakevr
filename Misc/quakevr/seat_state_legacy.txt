@@ -1536,7 +1536,6 @@ Quake/vr/vr_box3d_props.cpp|@SV_Move 2
 Quake/vr/vr_box3d_props.cpp|@sv 4
 Quake/vr/vr_box3d_props.cpp|poleLinesNow 1
 Quake/vr/vr_box3d_props.cpp|shapeInputs 1
-Quake/vr/vr_box3d_ragdoll.cpp|@cl 1
 Quake/vr/vr_box3d_ragdoll.cpp|@sv 7
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepPending 1
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepSite 1
@@ -2317,7 +2316,6 @@ Quake/vr/vr_flatswap.cpp|@r_refdef 6
 Quake/vr/vr_flatswap.cpp|@seat::current 1
 Quake/vr/vr_flatsweep.cpp|@cl 7
 Quake/vr/vr_flatsweep.cpp|@r_refdef 10
-Quake/vr/vr_flatsweep.cpp|@sv 4
 Quake/vr/vr_flatswim.cpp|@cl 7
 Quake/vr/vr_flatswim.cpp|@currentCtx 1
 Quake/vr/vr_flatswim.cpp|@r_refdef 8
@@ -3454,7 +3452,7 @@ Quake/vr/vr_netragdoll.cpp|@cl 8
 Quake/vr/vr_netragdoll.cpp|@cl_entities 5
 Quake/vr/vr_netragdoll.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities;num++) 1
 Quake/vr/vr_netragdoll.cpp|@seat::current 1
-Quake/vr/vr_netragdoll.cpp|@sv 8
+Quake/vr/vr_netragdoll_server.cpp|@sv 3
 Quake/vr/vr_netsnap.cpp|@sv 3
 Quake/vr/vr_netsnap_client.cpp|@currentCtx 1
 Quake/vr/vr_normalmaps.cpp|heightmask 1
@@ -3864,7 +3862,6 @@ Quake/vr/vr_ragactive_hold.cpp|envOthers 1
 Quake/vr/vr_ragdoll.cpp|@cl 16
 Quake/vr/vr_ragdoll.cpp|@cl_entities 8
 Quake/vr/vr_ragdoll.cpp|@loop:for(intnum=1;num<static_cast<int>(draw.byNum.size())&&num<cl.num_entities;num++) 1
-Quake/vr/vr_ragdoll.cpp|@sv 3
 Quake/vr/vr_ragdoll.cpp|aoLooks 1
 Quake/vr/vr_ragdoll.cpp|authoredRigs 1
 Quake/vr/vr_ragdoll.cpp|drawInfoPending 1
@@ -4554,7 +4551,6 @@ Quake/vr/vr_trace_server.hpp|@SV_Move 1
 Quake/vr/vr_trace_server.hpp|@sv 1
 Quake/vr/vr_tracy.cpp|@cl 4
 Quake/vr/vr_tracy.cpp|@cl_numvisedicts 1
-Quake/vr/vr_tracy.cpp|@sv 1
 Quake/vr/vr_tracy.cpp|abortedByError 1
 Quake/vr/vr_tracy.cpp|allocations 1
 Quake/vr/vr_tracy.cpp|available 1
@@ -6108,7 +6104,6 @@ reviewed:Quake/vr/vr_netmove.cpp|moveLogQuant 1
 reviewed:Quake/vr/vr_netmove.cpp|serverSlots 1
 reviewed:Quake/vr/vr_netmove_client.cpp|netmoveClientStateReset 1
 reviewed:Quake/vr/vr_netragdoll.cpp|bodyLog 1
-reviewed:Quake/vr/vr_netragdoll.cpp|serverScratch 1
 reviewed:Quake/vr/vr_netsnap.cpp|building 1
 reviewed:Quake/vr/vr_netsnap.cpp|byPrio 1
 reviewed:Quake/vr/vr_netsnap.cpp|cosmeticByEnt 1

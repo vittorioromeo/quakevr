@@ -2,6 +2,9 @@
 // animation, the skinned model made from it in memory, and the client's drawing of the server's ragdolls. See
 // vr_ragdoll.hpp; the bodies and joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
+#include "vr_hand_seat_test.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_svstatus.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -19,7 +22,6 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -3406,12 +3408,12 @@ void publish(int              num,
     }
     if (keep)
     {
-        p.prevRot     = p.rot;
-        p.prevPos     = p.pos;
-        p.prevTime    = p.time;
-        p.prevHeldBy  = p.heldBy;
-        p.prevHand[0] = p.hand[0];
-        p.prevHand[1] = p.hand[1];
+        p.prevRot    = p.rot;
+        p.prevPos    = p.pos;
+        p.prevTime   = p.time;
+        p.prevHeldBy = p.heldBy;
+        if (p.heldBy)
+            p.prevHand = p.hand;
     }
     else if (!(p.rig == rig && time == p.time))
     {
@@ -3437,13 +3439,24 @@ void publish(int              num,
         p.prevRot = p.rot;
         p.prevPos = p.pos;
     }
-    // (In a listen server the hands the client sent with this server frame's command: hands::current(), this host frame's.)
-    const hands::State& hs = hands::current();
-    p.heldBy               = hs.valid ? heldBy : 0;
-    for (int h = 0; h < 2; h++)
-    {
-        p.hand[h] = (p.heldBy & (1 << h)) ? hs.pos[h] : glm::vec3{0.f};
-    }
+    // Only holders need a client sample. Keep the two hand histories of different
+    // seats independent, even when both grabbed the same body.
+    p.heldBy = 0;
+    if (heldBy)
+        seat::forEachLocalSeat([&](const SeatCtx& ctx)
+        {
+            const int first = 2 * ctx.index();
+            const int mask  = heldBy & (3 << first);
+            if (!mask)
+                return;
+            const seat::Scope   scope{ctx.seat()};
+            const hands::State& hs = hands::current();
+            if (!hs.valid)
+                return;
+            p.heldBy |= mask;
+            for (int h = 0; h < 2; h++)
+                p.hand[static_cast<za::SizeT>(first + h)] = hs.pos[h];
+        });
 }
 
 bool republish(int num, const Rig* rig, double time)
@@ -3461,11 +3474,11 @@ bool republish(int num, const Rig* rig, double time)
     // are the same), the hands none.
     if (!p.still)
     {
-        p.prevRot     = p.rot;
-        p.prevPos     = p.pos;
-        p.prevHeldBy  = 0;
-        p.prevHand[0] = p.prevHand[1] = glm::vec3{0.f};
-        p.still                       = true;
+        p.prevRot    = p.rot;
+        p.prevPos    = p.pos;
+        p.prevHeldBy = 0;
+
+        p.still = true;
     }
     p.prevTime = p.time;
     p.time     = time;
@@ -3544,12 +3557,14 @@ void publishNet(int num, const NetPose& older, const NetPose& newer, double cloc
     p.time     = newer.time;
     p.poseTime = newer.time;
     // (ragsync2) His own hands on it: led with them since these poses (leadWithHands), as the listen host's.
-    p.heldBy     = hands::current().valid ? newer.heldBy & 3 : 0;
-    p.prevHeldBy = older.heldBy & 3;
+    const int first = 2 * CL_SeatIndex();
+    p.heldBy        = hands::current().valid ? (newer.heldBy & 3) << first : 0;
+    p.prevHeldBy    = (older.heldBy & 3) << first;
     for (int h = 0; h < 2; h++)
     {
-        p.hand[h]     = newer.hand[h];
-        p.prevHand[h] = older.hand[h];
+        const auto i  = static_cast<za::SizeT>(first + h);
+        p.hand[i]     = newer.hand[h];
+        p.prevHand[i] = older.hand[h];
     }
     for (int b = 0; b < newer.bodies; b++)
     {
@@ -3593,7 +3608,7 @@ void stretchTugArms(int num, Published& p)
         p.tugK[h]   = 1.f;
         p.tugGap[h] = p.tugGap0[h] = 0.f;
     }
-    if (!sv.active || cls.state != ca_connected || !p.rig)
+    if (!svstatus::local().active || cls.state != ca_connected || !p.rig)
     {
         return;
     }
@@ -3664,10 +3679,9 @@ void stretchTugArms(int num, Published& p)
 // Each holding hand's place now from where it was as the drawn steps were (the same blend): the ragdoll moved by their
 // mean, so the limb in the hand moves with it at the frame rate. (The client's own places, then and now: the server's
 // hand and the drawn one differ by a constant offset that cancels.)
-void leadWithHands(Published& p, float f)
+void leadWithHands(Published& p, float f, int seat, const hands::State& hs)
 {
-    const hands::State& hs = hands::current();
-    if (vr_ragdoll_held_local.value == 0.f || !p.heldBy || !hs.valid)
+    if (!p.heldMask(seat) || !hs.valid)
     {
         return;
     }
@@ -3675,9 +3689,11 @@ void leadWithHands(Published& p, float f)
     int       n = 0;
     for (int h = 0; h < 2; h++)
     {
-        if (p.heldBy & (1 << h))
+        const int  bit = localHandMask(seat, h);
+        const auto i   = static_cast<za::SizeT>(2 * seat + h);
+        if (p.heldBy & bit)
         {
-            const glm::vec3 then = (p.prevHeldBy & (1 << h)) ? glm::mix(p.prevHand[h], p.hand[h], f) : p.hand[h];
+            const glm::vec3 then = (p.prevHeldBy & bit) ? glm::mix(p.prevHand[i], p.hand[i], f) : p.hand[i];
             lead += hs.pos[h] - then;
             n++;
         }
@@ -3694,15 +3710,37 @@ void leadWithHands(Published& p, float f)
     }
 }
 } // namespace
+#ifndef QVR_NO_TESTS
+bool checkSeatLead(const SeatCtx& first, const SeatCtx& second)
+{
+    Published    p{};
+    hands::State hs{};
+    hs.valid                                          = true;
+    hs.pos[0]                                         = {10.f, 0.f, 0.f};
+    p.heldBy                                          = localHandMask(first.index(), 0);
+    p.hand[static_cast<za::SizeT>(first.index() * 2)] = {6.f, 0.f, 0.f};
+    leadWithHands(p, 0.5f, second.index(), hs);
+    if (p.drawLead != glm::vec3{0.f})
+        return false;
+    p.heldBy |= localHandMask(second.index(), 0);
+    p.hand[static_cast<za::SizeT>(second.index() * 2)] = {12.f, 0.f, 0.f};
+    leadWithHands(p, 0.5f, second.index(), hs);
+    if (p.drawLead.x != -2.f)
+        return false;
+    leadWithHands(p, 0.5f, first.index(), hs);
+    return p.drawLead.x == 4.f;
+}
+#endif
 namespace detail
 {
 void drawnPose(int num)
 {
     Published& p = draw.byNum[static_cast<za::SizeT>(num)];
-    if (p.drawnFrame == host_framecount)
+    if (p.drawnFrame == host_framecount && p.drawnSeat == CL_SeatIndex())
     {
         return;
     }
+    p.drawnSeat      = CL_SeatIndex();
     p.drawnFrame     = host_framecount;
     p.drawLead       = glm::vec3{0.f};
     float        f   = 1.f;
@@ -3718,7 +3756,8 @@ void drawnPose(int num)
         p.drawPos[i]      = glm::mix(p.prevPos[i], p.pos[i], f);
         p.drawRot[i]      = glm::slerp(p.prevRot[i], p.rot[i], f);
     }
-    leadWithHands(p, f);
+    if (vr_ragdoll_held_local.value != 0.f && p.heldBy)
+        leadWithHands(p, f, CL_SeatIndex(), hands::current());
     stretchTugArms(num, p);
 }
 } // namespace detail
@@ -3756,7 +3795,8 @@ void recordGetup()
     {
         return;
     }
-    if (g.num >= cl.num_entities || !sv.active || cl.mtime[0] > g.until || cl.mtime[0] < g.from - 1.0) // (or a new map)
+    if (g.num >= cl.num_entities || !svstatus::local().active || cl.mtime[0] > g.until ||
+        cl.mtime[0] < g.from - 1.0) // (or a new map)
     {
         reportGetup();
         return;
@@ -4105,7 +4145,7 @@ void swapModels()
     // before it read the server, CL_ReadFromServer's was seat 1's) kept the skinned model on a frame with no update for
     // the entity, unlisted, so it was drawn in its rest pose every other frame at high frame rates
     restoreModels();
-    if ((!sv.active && !netDraw.any) || cls.state != ca_connected) // (a remote server's: vr_netragdoll.cpp)
+    if ((!svstatus::local().active && !netDraw.any) || cls.state != ca_connected) // (a remote server's: vr_netragdoll.cpp)
     {
         return;
     }
@@ -4495,13 +4535,14 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
     {
         return false;
     }
-    const Published& p   = draw.byNum[static_cast<za::SizeT>(num)];
-    const Rig&       rig = *p.rig;
-    const bool asDrawn = drawn && p.drawnFrame >= 0 && host_framecount - p.drawnFrame <= 1; // (this frame's or the last's)
-    const auto& rots = asDrawn ? p.drawRot : p.rot;
-    const auto& poss = asDrawn ? p.drawPos : p.pos;
-    const auto* hdr  = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(rig.model)));
-    const auto* tv   = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+    const Published& p       = draw.byNum[static_cast<za::SizeT>(num)];
+    const Rig&       rig     = *p.rig;
+    const bool       asDrawn = drawn && p.drawnSeat == CL_SeatIndex() && p.drawnFrame >= 0 &&
+                               host_framecount - p.drawnFrame <= 1; // (this frame's or the last's)
+    const auto&      rots    = asDrawn ? p.drawRot : p.rot;
+    const auto&      poss    = asDrawn ? p.drawPos : p.pos;
+    const auto*      hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(rig.model)));
+    const auto*      tv      = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
     out.resize(static_cast<za::SizeT>(rig.numVerts));
     if (normals)
     {

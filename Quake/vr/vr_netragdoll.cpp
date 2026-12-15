@@ -1,5 +1,7 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
+#include "vr_netrag_wire.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_netragdoll.hpp"
 #include "q_types.h"
 #include "vr_netquat.hpp"
@@ -16,8 +18,6 @@
 #include "common.h"
 #include "net.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -30,9 +30,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_netsnap_server.hpp"
 #include "vr_netsnap_client.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_testkit.hpp"
@@ -55,41 +53,12 @@ namespace qvr::netrag
 namespace
 {
 
-constexpr float posScale = 8.f; // the parts' places: eighths of a unit
-constexpr int   ringLen  = 40;  // poses kept per ragdoll on the client: 0.55 s at 72 Hz, past the
-                                // interpolation clock's furthest lag (netsnap::interpReach). (mpopen: 24, a
-                                // third of a second, covered the longest delay but not a hitch's catch-up:
-                                // the clock before the oldest pose drew the parts held there, 3-4 ticks
-                                // ahead, mp_ragsync's parts p95 9.3 units in 1 run of 5)
+constexpr int ringLen = 40; // poses kept per ragdoll on the client: 0.55 s at 72 Hz, past the
+                            // interpolation clock's furthest lag (netsnap::interpReach). (mpopen: 24, a
+                            // third of a second, covered the longest delay but not a hitch's catch-up:
+                            // the clock before the oldest pose drew the parts held there, 3-4 ticks
+                            // ahead, mp_ragsync's parts p95 9.3 units in 1 run of 5)
 static_assert(ringLen / 72.0 >= netsnap::interpReach, "the ragdolls' pose ring must outlast the clock's lag");
-static_assert(ragdoll::maxBones <= 24); // three mask bytes at most
-constexpr int maskBytes(int bones)
-{
-    return (bones + 7) / 8;
-}
-// Header (10), optional cut and scale (8), root (16), child mask and at most ten bytes per
-// child, then at most two hands in absolute coordinates.
-constexpr int   recordMost     = 34 + maskBytes(ragdoll::maxBones) + 10 * (ragdoll::maxBones - 1) + 24;
-constexpr float childByteScale = 3.f;
-
-void writeQuat(sizebuf_t* m, const glm::quat& q)
-{
-    MSG_WriteLong(m, static_cast<int>(netquat::pack(q)));
-}
-
-[[nodiscard]] glm::quat readQuat()
-{
-    return netquat::unpack(static_cast<za::U32>(MSG_ReadLong()));
-}
-
-// ---- Server --------------------------------------------------------------------------------------------------------
-
-struct ServerScratch
-{
-    byte data[recordMost + 16];
-};
-ServerScratch serverScratch; // seat-shared: the server's
-
 // ---- Client --------------------------------------------------------------------------------------------------------
 
 struct Sample
@@ -192,39 +161,6 @@ struct BodyLog
 };
 BodyLog bodyLog; // seat-shared: a debug log's (one at a time)
 
-void printPart(const char* side, double t, int num, int b, const glm::vec3& p, const glm::quat& q, const char* src)
-{
-    Con_Printf("mp_bp: side=%s t=%.4f n=%d b=%d p=%.2f,%.2f,%.2f q=%.5f,%.5f,%.5f,%.5f src=%s\n",
-               side,
-               t,
-               num,
-               b,
-               p.x,
-               p.y,
-               p.z,
-               q.w,
-               q.x,
-               q.y,
-               q.z,
-               src);
-}
-
-// The ragdoll pose `p` (world: a point p_rest at rot * (scale * p_rest) + pos): each part's joint (its pivot) and turn.
-void printPose(const char*         side,
-               double              t,
-               int                 num,
-               const ragdoll::Rig& rig,
-               int                 bodies,
-               const glm::quat*    rot,
-               const glm::vec3*    pos,
-               float               scale)
-{
-    for (int b = 0; b < bodies && b < rig.numBones; b++)
-    {
-        printPart(side, t, num, b, rot[b] * (scale * rig.bones[b].pivot) + pos[b], rot[b], "rag");
-    }
-}
-
 void bodylog_f()
 {
     if (Cmd_Argc() < 2)
@@ -238,52 +174,10 @@ void bodylog_f()
     bodyLog.start     = -1.0;
     bodyLog.radius    = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 400.f;
     bodyLog.lastClock = -1.0;
-    Con_Printf("mp_bodylog: seconds=%.1f radius=%.0f side=%s\n", bodyLog.seconds, bodyLog.radius, sv.active ? "sv" : "cl");
-}
-
-[[nodiscard]] bool near(const float* a, const float* b, float r)
-{
-    const float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
-    return dx * dx + dy * dy + dz * dz <= r * r;
-}
-
-void logServer()
-{
-    const double   t  = qcvm->time;
-    const edict_t* me = progs::playerEdict();
-    if (!me || t <= bodyLog.lastClock)
-    {
-        return; // (once a server frame)
-    }
-    bodyLog.lastClock = t;
-    for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
-    {
-        const edict_t* e  = EDICT_NUM(num);
-        const int      mi = static_cast<int>(e->v.modelindex);
-        if (e->free || mi <= 0 || mi >= MAX_MODELS || !sv.model_precache[mi] || sv.model_precache[mi][0] == '*' ||
-            !near(e->v.origin, me->v.origin, bodyLog.radius))
-        {
-            continue;
-        }
-        ragdoll::NetPose p;
-        const bool       rag = ragdoll::serverPose(num, p);
-        Con_Printf("mp_bl: side=sv t=%.4f n=%d m=%s o=%.2f,%.2f,%.2f a=%.2f,%.2f,%.2f rag=%d\n",
-                   t,
-                   num,
-                   sv.model_precache[mi],
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2],
-                   e->v.angles[0],
-                   e->v.angles[1],
-                   e->v.angles[2],
-                   rag ? 1 : 0);
-        if (rag)
-        {
-            printPose("sv", p.time, num, *p.rig, p.bodies, p.rot, p.pos, p.scale); // (its step's time: the record's)
-            Con_Printf("mp_blpose: n=%d t=%.4f pose=%.4f\n", num, t, p.time);
-        }
-    }
+    Con_Printf("mp_bodylog: seconds=%.1f radius=%.0f side=%s\n",
+               bodyLog.seconds,
+               bodyLog.radius,
+               svstatus::local().active ? "sv" : "cl");
 }
 
 void logClient()
@@ -416,110 +310,6 @@ void selftest_f()
 
 } // namespace
 
-// ---- Server --------------------------------------------------------------------------------------------------------
-
-bool serverWrite(int num, sizebuf_t* m)
-{
-    ragdoll::NetPose p;
-    if (!ragdoll::serverPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
-    {
-        return false;
-    }
-    // (ragsync2) The snapshot's own player's hands holding it, and where the server has them (his sent hands, the
-    // holds' targets): his client leads its drawing with his hands since (vr_ragdoll_held_local), as the listen host's.
-    const int player = netsnap::serverPlayer();
-    int       heldBy = 0;
-    glm::vec3 hand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    for (int h = 0; h < 2 && player > 0 && player < qcvm->num_edicts; h++)
-    {
-        box3d::RagdollHold hold;
-        if (box3d::ragdollHold(player, h, hold) && hold.num == num)
-        {
-            heldBy |= 1 << h;
-            hand[h] = progs::fieldVec(EDICT_NUM(player), progs::handFields(h).pos);
-        }
-    }
-    const bool hasCut   = p.cut != 0u;
-    const bool hasScale = p.scale != 1.f;
-    MSG_WriteByte(m, protocol::svc_quakevr);
-    MSG_WriteByte(m, protocol::QVR_SVC_RAGPOSE);
-    MSG_WriteShort(m, num);
-    MSG_WriteByte(m, p.bodies | (p.rig->authored ? 128 : 0));
-    MSG_WriteByte(m, (p.bleeds ? 1 : 0) | (heldBy << 1) | (hasCut ? 8 : 0) | (hasScale ? 16 : 0));
-    if (hasCut)
-    {
-        MSG_WriteLong(m, static_cast<int>(p.cut));
-    }
-    if (hasScale)
-    {
-        MSG_WriteFloat(m, p.scale);
-    }
-    MSG_WriteLong(m, static_cast<int>(za::llround(p.time * 1000.0))); // (ms: a float's would lose them in hours)
-    const glm::vec3 root = p.pos[0];
-    for (int k = 0; k < 3; k++)
-    {
-        MSG_WriteLong(m, static_cast<int>(za::lround(root[k] * posScale)));
-    }
-    writeQuat(m, p.rot[0]);
-    za::U32 farMask = 0;
-    for (int b = 1; b < p.bodies; b++)
-    {
-        const glm::vec3 d     = p.pos[b] - root;
-        constexpr float limit = 127.f / childByteScale;
-        if (za::fabs(d.x) > limit || za::fabs(d.y) > limit || za::fabs(d.z) > limit)
-        {
-            farMask |= 1u << b;
-        }
-    }
-    for (int i = 0; i < maskBytes(p.bodies); ++i)
-    {
-        MSG_WriteByte(m, static_cast<int>((farMask >> (i * 8)) & 255u));
-    }
-    for (int b = 1; b < p.bodies; b++)
-    {
-        if (farMask & (1u << b))
-        {
-            for (int k = 0; k < 3; k++)
-            {
-                MSG_WriteShort(m,
-                               static_cast<int>(za::clamp(za::lround((p.pos[b][k] - root[k]) * posScale), -32767l, 32767l)));
-            }
-        }
-        else
-        {
-            for (int k = 0; k < 3; k++)
-            {
-                MSG_WriteChar(m,
-                              static_cast<int>(za::clamp(za::lround((p.pos[b][k] - root[k]) * childByteScale), -127l, 127l)));
-            }
-        }
-        writeQuat(m, p.rot[b]);
-    }
-    for (int h = 0; h < 2; h++)
-    {
-        for (int k = 0; k < 3 && (heldBy & (1 << h)); k++)
-        {
-            MSG_WriteLong(m, static_cast<int>(za::lround(hand[h][k] * posScale)));
-        }
-    }
-    return true;
-}
-
-void serverRecord(int num)
-{
-    if (vr_net_ragdolls.value == 0.f || !ragdoll::published(num))
-    {
-        return;
-    }
-    sizebuf_t m{};
-    m.data    = serverScratch.data;
-    m.maxsize = static_cast<int>(sizeof(serverScratch.data));
-    if (serverWrite(num, &m) && !m.overflowed)
-    {
-        netsnap::serverRecord(netsnap::ragKey + num, m.data, m.cursize);
-    }
-}
-
 // ---- Client --------------------------------------------------------------------------------------------------------
 
 void clientParse()
@@ -579,7 +369,7 @@ void clientParse()
             in.hand[h][k] = static_cast<float>(MSG_ReadLong()) / posScale;
         }
     }
-    if (msg_badread || num <= 0 || num >= cl_max_edicts || sv.active)
+    if (msg_badread || num <= 0 || num >= cl_max_edicts || svstatus::local().active)
     {
         return; // (a listen host draws its own server's: never a record's)
     }
@@ -642,7 +432,7 @@ void clientSnapshotEnd()
 
 void clientFrame()
 {
-    if (sv.active || cls.state != ca_connected || seatNetRagdoll().clientRags.rings.empty())
+    if (svstatus::local().active || cls.state != ca_connected || seatNetRagdoll().clientRags.rings.empty())
     {
         return;
     }
@@ -694,10 +484,9 @@ void logFrame()
         return;
     }
     double t = -1.0;
-    if (sv.active)
+    if (svstatus::local().active)
     {
-        const progs::ServerVm vm;
-        t = qcvm->time;
+        t = svstatus::local().mapTime;
     }
     else if (cls.state == ca_connected && cl.viewentity > 0)
     {
@@ -714,10 +503,9 @@ void logFrame()
         Con_Printf("mp_bodylog: done\n");
         return;
     }
-    if (sv.active)
+    if (svstatus::local().active)
     {
-        const progs::ServerVm vm;
-        logServer();
+        logServer(CL_SeatIndex(), bodyLog.radius, bodyLog.lastClock);
     }
     else
     {

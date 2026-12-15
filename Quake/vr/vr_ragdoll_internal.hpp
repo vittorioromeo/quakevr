@@ -63,10 +63,15 @@ struct Published
     bool   still{false};  // republished (box3d: asleep): the step before is the same pose (copied once)
     double poseTime{0.0}; // the server's: its last publish's time (serverPose: a republish keeps it)
     bool   net{false};    // a remote server's (publishNet): drawn at netDraw.clock, not cl.time
-    // The local player's hands on its limbs at each step (bit 0 the off hand, 1 the main; their places as the client
+    // The local seats' hands on its limbs at each step (bit 0 the off hand, 1 the main; their places as the client
     // had them then: vr_ragdoll_held_local).
-    int       heldBy{0}, prevHeldBy{0};
-    glm::vec3 hand[2]{}, prevHand[2]{};
+    int                                      heldBy{0}, prevHeldBy{0};
+    za::Array<glm::vec3, 2 * MAX_SPLITSEATS> hand{}, prevHand{};
+    int                                      drawnSeat{-1};
+    int                                      heldMask(int seat) const
+    {
+        return (heldBy >> (seat * 2)) & 3;
+    }
     // As drawn this frame (swapModels; drawnFrame: host_framecount).
     za::Array<glm::quat, maxBones> drawRot{};
     za::Array<glm::vec3, maxBones> drawPos{};
