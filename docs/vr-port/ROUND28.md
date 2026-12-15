@@ -11998,3 +11998,7 @@ Six server modules receive the dispatch seat, ground and signon state, and the t
 ### Separate scenario views, pose samples and test observations (2026-12-15)
 
 The scenario runner receives signon state, the view owns hints and panel selection, and the spawn catalogue is independent of panel code. Strike timing and subject placement come from the hosted subject. The texture test uses a scoped VM for the debris key. Pass a holster observation to the return test. Windows dev, release checks, native Android and boundary checks passed. Scenario validation checked 540 files (4 unavailable), 112 tags and all 207 selectable entries. Strike (18), texture (43), texture reach (21) and magnetic holster (52) checks passed.
+
+### Separate rig sequence playback and the arena catalogue (2026-12-15)
+
+Server sequences and VM bindings now expire with the server world. The client clears its studio subject and playback on world change. Debug commands resolve the issuing seat by its loopback connection and exclude player slots when finding a nearby monster. The wave editor gets the catalogue and playback status from the host. Windows dev, release checks, native Android and boundary checks passed. Wave editor 28/28, taunt 4/4. The playback report showed the sequence fading out, then zero sequences on either side after changing maps.

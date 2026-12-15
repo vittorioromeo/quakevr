@@ -71,7 +71,6 @@ void clientClear(); // a map change, a disconnect
 
 // The server's frame end: QC's requests taken, the plays advanced, their events sent to QC.
 void serverFrame();
-void serverClear(); // a new map
 
 void registerCommands(); // vr_rigseq_play, vr_rigseq_stop, vr_rigseq_status
 

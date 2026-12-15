@@ -4025,9 +4025,9 @@ Quake/vr/vr_rigid.cpp|placeCommandRegistered 1
 Quake/vr/vr_rigid.cpp|serverWorldReset 1
 Quake/vr/vr_rigid.cpp|shapes 1
 Quake/vr/vr_rigseq.cpp|@cl 1
-Quake/vr/vr_rigseq.cpp|@sv 35
 Quake/vr/vr_rigseq.cpp|rigseqClientStateReset 1
 Quake/vr/vr_rigseq.cpp|rs 1
+Quake/vr/vr_rigseq_server.cpp|@sv 35
 Quake/vr/vr_rigstudio.cpp|@SV_Move 4
 Quake/vr/vr_rigstudio.cpp|@cl_entities 8
 Quake/vr/vr_rigstudio.cpp|@sv 19
@@ -4812,7 +4812,7 @@ Quake/vr/vr_water.cpp|volumeOrigin 1
 Quake/vr/vr_water.cpp|volumeScale 1
 Quake/vr/vr_water.cpp|volumeTex 1
 Quake/vr/vr_water.cpp|volumeWet 1
-Quake/vr/vr_waveeditor.cpp|@sv 17
+Quake/vr/vr_wave_catalog.cpp|@sv 6
 Quake/vr/vr_waveeditor.cpp|ed 1
 Quake/vr/vr_weaponfx.cpp|@cl 48
 Quake/vr/vr_weaponfx.cpp|@cl_entities 11

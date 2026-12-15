@@ -390,3 +390,5 @@ server authoritative vr/vr_magholster_test vr/vr_scenario
 client local vr/vr_rigstudio_strike vr/vr_textweaks_test
 client local vr/vr_magholster_test_client vr/vr_scenario_view
 server authoritative vr/vr_rigstudio_hosted
+client local vr/vr_rigseq vr/vr_waveeditor
+server authoritative vr/vr_rigseq_server vr/vr_wave_catalog

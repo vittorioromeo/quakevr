@@ -91,7 +91,6 @@ vr/vr_posepages
 vr/vr_ragdoll
 vr/vr_ragtest
 vr/vr_ragtool
-vr/vr_rigseq
 vr/vr_rigstudio
 vr/vr_rigstudio_qol
 vr/vr_selfshot
@@ -108,7 +107,6 @@ vr/vr_view_diag
 vr/vr_view_hands
 vr/vr_walljump
 vr/vr_walltorch
-vr/vr_waveeditor
 vr/vr_weaponstudio
 vr/vr_weaponwheel
 vr/vr_weight

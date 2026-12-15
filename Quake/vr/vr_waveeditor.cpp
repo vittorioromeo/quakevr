@@ -1,5 +1,7 @@
 // vr_waveeditor.cpp -- the Arena Wave Editor: see vr_waveeditor.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_wave_catalog.hpp"
 #include "vr_waveeditor.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -17,7 +19,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "server.h"
 #include "console.h"
 #include "keys.h"
 #include "input.h"
@@ -31,7 +32,6 @@
 #include "vr_glutil.hpp"
 #include "vr_imgui.hpp"
 #include "vr_menuui.hpp"
-#include "vr_progs.hpp"
 #include "vr_renderdoc.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_weaponstudio.hpp"
@@ -93,30 +93,8 @@ constexpr const char* const pieceWords[] =
 constexpr const char* const afterWords[] = {"End: ARENA CLEARED", "Repeat the last wave", "Loop from the first"};
 constexpr const char        keyRows[]    = "abcdefghijklmnopqrstuvwxyz0123456789_-";
 
-constexpr int maxKinds  = 24;
-constexpr int maxInfect = 16;
-constexpr int maxSpots  = 400;
-constexpr int armedRows = 4;   // (QC VR_AM_COUNT)
-constexpr int codeTop   = 128; // the "weapon" keys asked: 1..127 (QC VR_AG_Decode's codes)
-
-// The game's lists: asked of QC once a map. The weapons by each armed row, all of them whatever vr_agknight and
-// vr_agdknight say (those are about what a map's knights become; the toolgun's list follows them, a preset names its kind).
-struct Catalogue
-{
-    const void* progs{nullptr};
-    char        map[64]{};
-    int         kinds{0};
-    char        kindName[maxKinds][24]{};
-    int         kindRow[maxKinds]{}; // its armed row, -1 a plain monster
-    int         infect{0};
-    char        infectName[maxInfect][24]{};
-    float       ad{-1.f};
-    int         fits[armedRows][codeTop]{}; // QC VR_AM_UiWeapon's: 0 not; 1 + 2 one-handed + 4 * its class
-    char        codeName[codeTop][40]{};
-    int         codes[codeTop]{}; // those any row holds: by class (melee first), then code
-    int         codeCount{0};
-};
-
+using namespace qvr::wavecatalog;
+constexpr int maxSpots = 400;
 // A widget laid out this frame: the tests click them by name.
 struct Spot
 {
@@ -196,78 +174,8 @@ void waveeditorSay(const char* s)
 
 void refreshCatalogue()
 {
-    Catalogue& c = ed.cat;
-    if (!sv.active)
-    {
-        c.kinds  = 0;
-        c.infect = 0;
-        c.progs  = nullptr;
-        return;
-    }
-    if (c.progs == sv.qcvm.progs && !ZA_STRCMP(c.map, sv.name) && c.ad == vr_ad_mounted.value)
-    {
-        return;
-    }
-    c.progs = sv.qcvm.progs;
-    c.ad    = vr_ad_mounted.value;
-    setText(c.map, sv.name);
-    const progs::ServerVm vm;
-    const func_t          kindCount   = progs::findFunction("VR_ARENA_KindCount");
-    const func_t          kindName    = progs::findFunction("VR_ARENA_KindName");
-    const func_t          kindRow     = progs::findFunction("VR_ARENA_ArmedRow");
-    const func_t          infectCount = progs::findFunction("VR_Infect_UiCount");
-    const func_t          infectName  = progs::findFunction("VR_Infect_UiName");
-    c.kinds                           = za::clamp(static_cast<int>(progs::qcFloat(kindCount)), 0, maxKinds);
-    for (int i = 0; i < c.kinds; i++)
-    {
-        progs::qcText(c.kindName[i], sizeof(c.kindName[i]), kindName, static_cast<float>(i));
-        c.kindRow[i] = static_cast<int>(progs::qcFloat(kindRow, static_cast<float>(i)));
-    }
-    const func_t weapon     = progs::findFunction("VR_AM_UiWeapon");
-    const func_t weaponName = progs::findFunction("VR_AM_UiWeaponName");
-    c.codeCount             = 0;
-    for (int code = 1; code < codeTop; code++)
-    {
-        int klass = -1;
-        for (int row = 0; row < armedRows; row++)
-        {
-            c.fits[row][code] = static_cast<int>(progs::qcFloat(weapon, static_cast<float>(row), static_cast<float>(code)));
-            if (c.fits[row][code] && klass < 0)
-            {
-                klass = c.fits[row][code] / 4;
-            }
-        }
-        if (klass < 0)
-        {
-            continue;
-        }
-        progs::qcText(c.codeName[code], sizeof(c.codeName[code]), weaponName, static_cast<float>(code));
-        const auto classOf = [&](int other)
-        {
-            for (int row = 0; row < armedRows; row++)
-            {
-                if (c.fits[row][other])
-                {
-                    return c.fits[row][other] / 4;
-                }
-            }
-            return 0;
-        };
-        int at = c.codeCount++;
-        while (at > 0 && classOf(c.codes[at - 1]) > klass)
-        {
-            c.codes[at] = c.codes[at - 1];
-            at--;
-        }
-        c.codes[at] = code;
-    }
-    c.infect = za::clamp(static_cast<int>(progs::qcFloat(infectCount)), 0, maxInfect);
-    for (int i = 0; i < c.infect; i++)
-    {
-        progs::qcText(c.infectName[i], sizeof(c.infectName[i]), infectName, static_cast<float>(i));
-    }
+    wavecatalog::refresh(ed.cat);
 }
-
 // Armed kind's row (-1 plain; -2 not a kind this game has).
 [[nodiscard]] int rowOf(const char* kind)
 {
@@ -1007,20 +915,21 @@ void assignBar()
     ImGui::SetNextItemWidth(170.f);
     if (pickBegin("Map", ed.map))
     {
-        if (sv.active && pickItem("Map", sv.name, !ZA_STRCMP(ed.map, sv.name)))
+        const auto host = svstatus::local();
+        if (host.active && pickItem("Map", host.mapName, !ZA_STRCMP(ed.map, host.mapName)))
         {
-            setText(ed.map, sv.name);
+            setText(ed.map, host.mapName);
         }
         for (const char* arena : aw::arenaMaps())
         {
-            if (ZA_STRCMP(sv.active ? sv.name : "", arena) != 0 && pickItem("Map", arena, !ZA_STRCMP(ed.map, arena)))
+            if (ZA_STRCMP(host.mapOr(""), arena) != 0 && pickItem("Map", arena, !ZA_STRCMP(ed.map, arena)))
             {
                 setText(ed.map, arena);
             }
         }
         for (const za::String& m : ed.assignMaps)
         {
-            if (!aw::isArenaMap(m.cStr()) && ZA_STRCMP(m.cStr(), sv.active ? sv.name : "") != 0 &&
+            if (!aw::isArenaMap(m.cStr()) && ZA_STRCMP(m.cStr(), host.mapOr("")) != 0 &&
                 pickItem("Map", m.cStr(), !ZA_STRCMP(ed.map, m.cStr())))
             {
                 setText(ed.map, m.cStr());
@@ -1587,20 +1496,17 @@ void testClosedFrame()
     else
     {
         // (Play's map command ran before this frame: these are the new map's globals)
-        const progs::Bindings& b     = progs::bindings();
-        const float            began = sv.active && b.arenaWaveAt ? *b.arenaWaveAt : 0.f;
+        const auto [began, wave, waves] = wavecatalog::playback();
         if (began <= 0.f && ++ed.testPlayFrames < testPlayGiveUp)
         {
             return;
         }
-        const int wave  = began > 0.f ? static_cast<int>(*b.arenaWave) : 0;
-        const int waves = b.arenaPresetWaves ? static_cast<int>(*b.arenaPresetWaves) : 0;
         waveeditorCheck(!imgui::wanted() && !ed.panelUp, "Play: the editor's shut");
         waveeditorCheck(wave == ed.testPlayed,
                         va("Play from wave %d: the arena began at wave %d (%s, %d frames)",
                            ed.testPlayed,
                            wave,
-                           sv.name,
+                           svstatus::local().mapName,
                            ed.testPlayFrames));
         waveeditorCheck(waves == static_cast<int>(ed.preset.waves.size()) && aw::playing(),
                         va("its preset is the one playing (%d waves)", waves));
@@ -1643,13 +1549,13 @@ void open_f()
     {
         setText(ed.map, aw::defaultArenaMap());
     }
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Cbuf_InsertText(va("map %s\n", aw::defaultArenaMap())); // (the game's lists come with a map)
     }
     else
     {
-        setText(ed.map, sv.name);
+        setText(ed.map, svstatus::local().mapName);
     }
     ed.open       = true;
     ed.filesStale = true;
