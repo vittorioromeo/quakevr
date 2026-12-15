@@ -4011,7 +4011,7 @@ Quake/vr/vr_progs.hpp|@seatPlayer 1
 Quake/vr/vr_progs.hpp|@sv 13
 Quake/vr/vr_progs_client.cpp|@cl 2
 Quake/vr/vr_progs_client.cpp|@cl_entities 1
-Quake/vr/vr_progs_client.cpp|@cls 5
+Quake/vr/vr_progs_client.cpp|@cls 4
 Quake/vr/vr_progs_client.cpp|@seat::at 1
 Quake/vr/vr_proneroll.cpp|@currentCtx 1
 Quake/vr/vr_props.cpp|generation 1

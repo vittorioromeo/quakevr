@@ -7,6 +7,18 @@
 #include "vr_api_proto.h"
 #include "gl_model.h"
 #include "vr_clientworld.hpp"
+#include "vr_display_notice.hpp"
+#include "vr_brushlight.hpp"
+#include "vr_water.hpp"
+#include "vr_permdecals.hpp"
+#include "vr_drips.hpp"
+#include "vr_savefx.hpp"
+#include "vr_rigstudio.hpp"
+#include "vr_weaponstudio.hpp"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
+#include "vr_api_client.h"
+#include "vr_svstatus.hpp"
 #include "vr_flashlight.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::progs
@@ -23,9 +35,33 @@ int localPlayerSlot()
 } // namespace qvr::progs
 namespace qvr::clientworld
 {
-void restoreEquipment()
+namespace
+{
+void beforeSpawn()
+{
+    weaponstudio::beforeLoad();
+    rigstudio::beforeLoad();
+}
+
+void readVisuals(const char* text)
+{
+    permdecals::readSaveLines(text);
+    drips::readSaveLines(text);
+    savefx::readSaveLines(text);
+}
+
+void saveVisuals(const char** decals, const char** wet, const char** fx)
+{
+    *decals = VR_SaveDecalLines();
+    *wet    = VR_SaveWetLines();
+    *fx     = VR_SaveFxLines();
+}
+
+void restoreVisuals()
 {
     flashlight::restoreState();
+    drips::onLoadGame();
+    savefx::onLoadGame();
 }
 void clearClients()
 {
@@ -40,7 +76,7 @@ void clearClients()
             continue;
         }
         const qvr::seat::Scope in(qvr::seat::at(s));
-        if (cls.state != ca_dedicated && (s == current || cl.worldmodel || cl_entities))
+        if (s == current || cl.worldmodel || cl_entities)
         {
             VR_OnClientClearState();
         }
@@ -67,4 +103,31 @@ int compareModels(const char* const* names, int models, bool verbose)
     }
     return clientWrong;
 }
+} // namespace
+
+void attachLocalView()
+{
+    attach({brushlight::sync,
+            water::finishLoads,
+            clearClients,
+            beforeSpawn,
+            rigstudio::beforeSave,
+            rigstudio::afterLoad,
+            readVisuals,
+            restoreVisuals,
+            saveVisuals,
+            SCR_CenterPrint,
+            compareModels});
+}
 } // namespace qvr::clientworld
+
+extern "C" void VR_ShowLoadNotice()
+{
+    const char* text = qvr::svstatus::local().active ? qvr::clientworld::takeLoadNotice() : nullptr;
+    if (!text)
+        text = VR_GameDataMissingNotice();
+    if (!text)
+        text = VR_AndroidDataNotice();
+    if (text)
+        SCR_CenterPrint(text);
+}

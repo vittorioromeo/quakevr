@@ -231,6 +231,7 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_local_events.hpp"
+#include "vr_clientworld.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_report_view.hpp"
 #include "vr_notectx_client.hpp"
@@ -2618,6 +2619,7 @@ extern "C" void VR_Init()
     if (!isDedicated)
     {
         localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun, resetTestInput, seat::playTestPrint});
+        clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }
 

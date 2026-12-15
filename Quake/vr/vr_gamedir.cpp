@@ -2142,8 +2142,8 @@ extern "C" int VR_IsCampaignDirectory(const char* dir)
 namespace
 {
 // Quake VR's game data not found at start (COM_AddVRGameArg: a broken install): the folder it should be in (the
-// exe's), said in the menus' status box (VR_MenuDrawStatus) and once in the game (loadNoticeFrame). vr_gamedata_notice
-// 1 previews both on a good install.
+// exe's), said in the menus' status box (VR_MenuDrawStatus) and once in the game (VR_ShowLoadNotice).
+// vr_gamedata_notice 1 previews both on a good install.
 za::String gameDataMissingIn;             // seat-shared: the install's (one process, one game folder)
 bool       gameDataNoticePending = false; // seat-shared: said once in the game, whichever seat draws first
 bool       gameDataPreview       = false; // seat-shared: a debug preview of the install's notice

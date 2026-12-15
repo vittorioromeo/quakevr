@@ -9,7 +9,6 @@ server -> client ?active@highlights@qvr@@YA_NXZ
 server -> client ?active@mapinstall@qvr@@YAAEBVString@za@@XZ
 server -> client ?activeSeat@local@toolgun@qvr@@YAHXZ
 server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
-server -> client ?afterLoad@rigstudio@qvr@@YAXXZ
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
 server -> client ?aimTarget@pages@posestudio@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
@@ -25,9 +24,6 @@ server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?augment@brushbake@qvr@@YA_NPEBE_KAEAV?$Vector@E@za@@AEAVString@4@33AEBUOptions@12@@Z
 server -> client ?bedrockTexture@geomod@qvr@@YAPEBDXZ
-server -> client ?beforeLoad@rigstudio@qvr@@YAXXZ
-server -> client ?beforeLoad@weaponstudio@qvr@@YAXXZ
-server -> client ?beforeSave@rigstudio@qvr@@YAXXZ
 server -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 server -> client ?bend@admelee@qvr@@YA?AU?$vec@$01M$0A@@glm@@HM@Z
 server -> client ?bit@probe@drill@qvr@@YA_N_NAEAU?$vec@$02M$0A@@glm@@1@Z
@@ -50,7 +46,6 @@ server -> client ?changes@worldrelight@qvr@@YAIXZ
 server -> client ?chunkLive@grass@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clampValue@calibration@mpavatar@qvr@@YAHHH@Z
 server -> client ?clear@brushlight@qvr@@YAXXZ
-server -> client ?clearClients@clientworld@qvr@@YAXXZ
 server -> client ?clearLocalHistory@tips@qvr@@YAXPEBD@Z
 server -> client ?clearedGrip@hitreact@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clientChain@climbrope@qvr@@YA_NH@Z
@@ -62,7 +57,6 @@ server -> client ?clientState@agarmor@qvr@@YAHHH@Z
 server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@@Z
 server -> client ?climbBits@ladders@qvr@@YAHH@Z
 server -> client ?commandSeat@seatobs@qvr@@YAHXZ
-server -> client ?compareModels@clientworld@qvr@@YAHPEBQEBDH_N@Z
 server -> client ?compareWorld@brushlight@qvr@@YAXAEBUFace@12@AEBUMap@12@PEBI2AEAUWorldDiff@12@@Z
 server -> client ?connected@disarmview@qvr@@YA_NXZ
 server -> client ?connected@localeffects@qvr@@YA_NXZ
@@ -133,7 +127,6 @@ server -> client ?extraPage@detail@posestudio@qvr@@YAHXZ
 server -> client ?featuresFromCvars@audio@qvr@@YA?AUFeatures@12@XZ
 server -> client ?fileName@geomodtex@qvr@@YAPEBDXZ
 server -> client ?find@mapindex@qvr@@YAPEBUEntry@12@AEBVString@za@@@Z
-server -> client ?finishLoads@water@qvr@@YAXXZ
 server -> client ?fireSpeed@burnfx@qvr@@YAMXZ
 server -> client ?fireTime@burnfx@qvr@@YAMXZ
 server -> client ?firstSeat@local@toolgun@qvr@@YA_NXZ
@@ -282,8 +275,6 @@ server -> client ?oldWays@agarms@qvr@@YAHXZ
 server -> client ?on@dirparryviz@qvr@@YA_NXZ
 server -> client ?on@disarmviz@qvr@@YA_NXZ
 server -> client ?onHostError@profile@qvr@@YAHXZ
-server -> client ?onLoadGame@drips@qvr@@YAXXZ
-server -> client ?onLoadGame@savefx@qvr@@YAXXZ
 server -> client ?openScopes@profile@qvr@@YAHXZ
 server -> client ?outwardNormal@surf@grass@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEBUmsurface_s@@@Z
 server -> client ?overlayLines@axestick@qvr@@YAXPEBDU?$vec@$02M$0A@@glm@@AEBU34@MHM@Z
@@ -335,9 +326,6 @@ server -> client ?ragdollWeaponStep@hitreact@qvr@@YA_NHPEBUqmodel_s@@0HMAEAURigi
 server -> client ?reachErr@agarms@qvr@@YA_NHAEAM00PEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?reachView@portals@qvr@@YAXXZ
 server -> client ?reacting@modelobs@qvr@@YA_NH@Z
-server -> client ?readSaveLines@drips@qvr@@YAXPEBD@Z
-server -> client ?readSaveLines@permdecals@qvr@@YAXPEBD@Z
-server -> client ?readSaveLines@savefx@qvr@@YAXPEBD@Z
 server -> client ?received@carveobs@qvr@@YA_NH@Z
 server -> client ?recordEvent@motion@qvr@@YAX$$QEAUEvent@12@@Z
 server -> client ?refresh@checklist@qvr@@YAX_N@Z
@@ -361,7 +349,6 @@ server -> client ?resolve@teleport@qvr@@YA?AUAim@12@AEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?respawn@detail@rigstudio@qvr@@YAXXZ
 server -> client ?respawnAs@pages@posestudio@qvr@@YA_NHHH@Z
 server -> client ?restPlaced@layout@beastarmour@qvr@@YAXAEBUSlot@123@AEBU?$vec@$02M$0A@@glm@@PEBMMAEAUPlaced@123@@Z
-server -> client ?restoreEquipment@clientworld@qvr@@YAXXZ
 server -> client ?restoreMine@Kind@presetcore@qvr@@QEAA_N_N@Z
 server -> client ?restoreMine@gorepresets@qvr@@YA_NXZ
 server -> client ?reupload@geomodwater@qvr@@YAXXZ
@@ -517,7 +504,6 @@ server -> client VR_CampaignFolder
 server -> client VR_CampaignIndexOf
 server -> client VR_CampaignInstalled
 server -> client VR_ClientReliableStats
-server -> client VR_GameDataMissingNotice
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapGameFolder

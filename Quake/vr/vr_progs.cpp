@@ -5,15 +5,14 @@
 #include "vr_ad.hpp"
 #include "vr_rules.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_brushlight.hpp" // (geomodperf2: its bake, a world reader on the pool)
 #include "vr_lagcomp.hpp"
 #include "vr_hull.hpp"
 #include "vr_nav.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geomod.hpp"
-#include "vr_permdecals.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientworld.hpp"
+#include "vr_local_sink.hpp"
 #include "host.h"
 #include "vr_edictindex.hpp"
 #include <glm/vec3.hpp>
@@ -31,7 +30,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "vr_display_notice.hpp"
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -48,7 +46,6 @@
 #include "vr_crates.hpp"
 #include "vr_debris.hpp"
 #include "vr_diskcache.hpp"
-#include "vr_drips.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
 #include "vr_limbmodel.hpp"
@@ -67,13 +64,9 @@
 #include "vr_slide.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_walltorch.hpp"
-#include "vr_water.hpp" // (watercrash: its floods' mesh build, a world reader on the pool)
 #include "vr_permanent.hpp"
-#include "vr_savefx.hpp"
 #include "vr_props.hpp"
-#include "vr_rigstudio.hpp"
 #include "vr_runsetup.hpp"
-#include "vr_weaponstudio.hpp"
 #include "vr_scenario.hpp"
 #include "vr_tips.hpp"
 #include "vr_melee_shared.h"
@@ -96,6 +89,29 @@
 #include "vr_api_proto.h"
 #include "vr_api_content.h"
 
+
+namespace
+{
+qvr::seat::LocalSink<qvr::clientworld::Hooks> localWorld;
+
+void loadError(const char* text)
+{
+    if (const auto* view = localWorld.get())
+        view->notice(text);
+}
+} // namespace
+
+void qvr::clientworld::attach(const Hooks& hooks)
+{
+    localWorld.attach(hooks);
+}
+
+extern "C" void VR_SaveVisualLines(const char** decals, const char** wet, const char** fx)
+{
+    *decals = *wet = *fx = nullptr;
+    if (const auto* view = localWorld.get())
+        view->saveVisuals(decals, wet, fx);
+}
 
 namespace qvr::progs
 {
@@ -458,7 +474,7 @@ namespace
 {
 
 // The game code's check (checkGameCode): what was said last (its source, kind and missing fields), said again only when
-// that changes (the progs load at every map); and its centre print for the player, once in the game (loadNoticeFrame).
+// that changes (the progs load at every map); and its centre print for the player, once in the game (takeLoadNotice).
 za::String gameCodeChecked;
 za::String gameCodeNotice;
 
@@ -781,12 +797,14 @@ void resetServerWorld()
 // classification, the water's mesh made again for the carved world's floods.
 void joinWorldReaders()
 {
-    qvr::brushlight::sync(); // (the brush light's bake on the pool: stopped)
+    if (const auto* view = localWorld.get())
+        view->finishLighting();
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();
     qvr::geomod::finishLoads();
-    qvr::water::finishLoads(); // (watercrash: its faces and leaves read on the pool as a level change freed them)
+    if (const auto* view = localWorld.get())
+        view->finishWater();
 }
 
 } // namespace
@@ -813,7 +831,8 @@ extern "C" void VR_OnClearMemory()
     // VR_OnClientClearState; the server's at VR_OnSpawnServerBeforeLoad).
     resetServerWorld();
     qvr::diskcache::setInPlay(false); // a load from here (the cache's misses aren't "in play" until it ends)
-    qvr::clientworld::clearClients();
+    if (const auto* view = localWorld.get())
+        view->clearClients();
     // The map load's builds still on the pool (a load that failed half-way) finished first: they read the old world.
     joinWorldReaders();
     qvr::hull::keepForReload(); // (before the caches below let go of them: kept for the same map's next load)
@@ -825,11 +844,11 @@ extern "C" void VR_OnClearMemory()
 extern "C" void VR_OnSpawnServerBeforeLoad()
 {
     resetServerWorld();
-    qvr::weaponstudio::beforeLoad(); // (its preview humanoid gone with the edicts)
-    qvr::rigstudio::beforeLoad();    // (its subject gone with the edicts: staged again in the new map)
-    qvr::rules::beforeLoad();        // vr_ruleset for this map, before anything of it spawns (and QC's hook reads it)
-    qvr::ad::beforeLoad();           // (AD's row of it: vr_ad_rules)
-    VR_EdictIndex_Reset();           // (the edicts cleared)
+    if (const auto* view = localWorld.get())
+        view->beforeSpawn();
+    qvr::rules::beforeLoad(); // vr_ruleset for this map, before anything of it spawns (and QC's hook reads it)
+    qvr::ad::beforeLoad();    // (AD's row of it: vr_ad_rules)
+    VR_EdictIndex_Reset();    // (the edicts cleared)
     qvr::physics::precacheWaterSounds();
     qvr::physsound::precache(); // the props' knocks and scrapes, the climbing grab
     qvr::footsteps::precache(); // the enemies' footsteps
@@ -1041,7 +1060,8 @@ void qvr::progs::modelCheck_f()
             }
         }
     }
-    const int clientWrong = qvr::clientworld::compareModels(sv.model_precache, models, verbose);
+    const auto* view        = localWorld.get();
+    const int   clientWrong = view ? view->compareModels(sv.model_precache, models, verbose) : -1;
     Con_Printf("vr_model_check: %d models (list %08x), %d entities: %d wrong; client: %d wrong\n",
                models,
                hash,
@@ -1117,7 +1137,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
             "ERROR: %s has no \"// qvr_save\" line: a save of a Quake VR build before 2026-10-06, of another "
             "engine or of the re-release, which this build can't load: not loaded\n",
             relname);
-        SCR_CenterPrint("Saved game from an older build\nor another game: not loaded\n(see the console)");
+        loadError("Saved game from an older build\nor another game: not loaded\n(see the console)");
         return 0;
     }
     line++;
@@ -1125,16 +1145,15 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     unsigned int crc        = 0;
     char         build[128] = "?";
     sscanf(line, "// qvr_save %d progs %x build %127[^\r\n]", &format, &crc, build);
-    qvr::brushes::readSaveLines(text);    // (made again after the load: restoreAfterLoad)
-    qvr::geomod::readSaveLines(text);     // (the carved world's boxes: set again after the brushes are back)
-    qvr::permdecals::readSaveLines(text); // (the permanent decals: baked again once its map has loaded)
-    qvr::drips::readSaveLines(text);      // (what is wet: given back as the load's map shows it, VR_OnLoadGame)
+    qvr::brushes::readSaveLines(text); // (made again after the load: restoreAfterLoad)
+    qvr::geomod::readSaveLines(text);  // (the carved world's boxes: set again after the brushes are back)
+    if (const auto* view = localWorld.get())
+        view->readVisuals(text);
     qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
-    qvr::savefx::readSaveLines(text);     // (the grass's, moss's and cobwebs' marks: put back on the loaded map)
     qvr::runsetup::readSaveLines(text);   // (the run's choices: set when the load goes ahead, VR_OnBeginLoadGame)
     if (!VR_ReadCoopLines(text, relname)) // (a coop save's players: vr_coopsave.cpp)
     {
-        SCR_CenterPrint("Coop saved game not loaded\n(see the console)");
+        loadError("Coop saved game not loaded\n(see the console)");
         return 0;
     }
     if (format > VR_SAVE_FORMAT)
@@ -1145,7 +1164,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
                    format,
                    VR_BuildVersion(),
                    VR_SAVE_FORMAT);
-        SCR_CenterPrint("Saved game from a newer build:\nnot loaded (see the console)");
+        loadError("Saved game from a newer build:\nnot loaded (see the console)");
         return 0;
     }
     if (ZA_STRCMP(build, VR_BuildVersion()) != 0)
@@ -1218,33 +1237,15 @@ void qvr::progs::gameCode_f()
     Cbuf_InsertText("path\n");
 }
 
-void qvr::progs::loadNoticeFrame()
+// Save and code warnings belong to the host's UI. A remote player can own server slot zero.
+const char* qvr::clientworld::takeLoadNotice()
 {
-    // (the loaded game's player in it: the save's warning where it is seen; or the game code's, checkGameCode)
     za::String& notice = !saveInfo.notice.empty() ? saveInfo.notice : gameCodeNotice;
-    if (svs.maxclients < 1 || !svs.clients[0].spawned)
-    {
-        return;
-    }
     if (notice.empty())
-    {
-        // (else Quake VR's game data not found at start, once: vr_gamedir.cpp; or the Quest's game data from another
-        // version, once: vr_android.cpp)
-        if (const char* missing = VR_GameDataMissingNotice())
-        {
-            MSG_WriteByte(&svs.clients[0].message, svc_centerprint);
-            MSG_WriteString(&svs.clients[0].message, missing);
-        }
-        else if (const char* data = VR_AndroidDataNotice())
-        {
-            MSG_WriteByte(&svs.clients[0].message, svc_centerprint);
-            MSG_WriteString(&svs.clients[0].message, data);
-        }
-        return;
-    }
-    MSG_WriteByte(&svs.clients[0].message, svc_centerprint);
-    MSG_WriteString(&svs.clients[0].message, notice.cStr());
+        return nullptr;
+    const char* text = va("%s", notice.cStr());
     notice.clear();
+    return text;
 }
 
 namespace
@@ -1571,14 +1572,16 @@ void rebindLoadedModels()
 
 extern "C" void VR_RigStudioBeforeSave()
 {
-    qvr::rigstudio::beforeSave();
+    if (const auto* view = localWorld.get())
+        view->beforeSave();
 }
 
 extern "C" void VR_OnLoadGame()
 {
     loadingSaveGame = false;
-    qvr::rigstudio::afterLoad(); // (rigposes: a studio's stand-ins the save held, gone)
-    VR_EdictIndex_Reset();       // (the edicts parsed from the save)
+    if (const auto* view = localWorld.get())
+        view->afterLoad();
+    VR_EdictIndex_Reset(); // (the edicts parsed from the save)
 
     // parm17..parm72 were restored with the other globals and still hold the level-start
     // values (QC only rewrites them in SetNewParms/SetChangeParms), so they become the
@@ -1604,9 +1607,8 @@ extern "C" void VR_OnLoadGame()
     qvr::foegrab::reset();
 
     callEntryPoint(sv_bindings.OnLoadGame);
-    qvr::clientworld::restoreEquipment();
-    qvr::drips::onLoadGame();  // (the save's wet things, read with it: given back once its map is in)
-    qvr::savefx::onLoadGame(); // (the save's grass, moss and cobweb marks: put back as the client takes the map)
+    if (const auto* view = localWorld.get())
+        view->restoreVisuals();
 }
 
 extern "C" void VR_StoreSpawnParms(int client)

@@ -370,6 +370,8 @@ void CL_SignonReply (void)
 	case 4:
 		cl.spawntime = cl.mtime[0];
 		// QVR BEGIN: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
+		if (CL_SeatIndex () == 0)
+			VR_ShowLoadNotice ();
 		VR_MapCheckSignedOn (); // QVR: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
 		Con_DPrintf ("Client signed on: %s\n", cl.mapname); // QVR: (changelevel_signon_test.sh waits on it)
 		if (!CL_SeatHeadless ()) // QVR: (seat 0's screen: phase 7 gives the others theirs)

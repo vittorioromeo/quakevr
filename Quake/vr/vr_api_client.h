@@ -35,6 +35,12 @@ extern "C"
 {
     #endif
 
+    const char* VR_SaveWetLines(void); // SaveData_Fill: what is wet as the save's "// qvrwet" lines (vr_drips.cpp; "" none)
+    const char* VR_SaveFxLines(
+        void); // SaveData_Fill: the grass's, moss's and cobwebs' marks as "// qvrfx" lines (vr_savefx.cpp; "" none)
+    const char* VR_SaveDecalLines(
+        void); // SaveData_Fill: the permanent decals as the save's "// qvrdecals" and "// qvrd" lines (vr_permdecals.cpp; "" none)
+    void VR_ShowLoadNotice(void);   // primary local seat, after signon
     void VR_AttachReportView(void); // Before -bugreport or opening the current run log
     void VR_AD_TintBlend(
         float* r,

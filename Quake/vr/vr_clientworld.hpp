@@ -1,7 +1,23 @@
 #pragma once
+
 namespace qvr::clientworld
 {
-void clearClients();
-void restoreEquipment();
-int  compareModels(const char* const* names, int count, bool verbose);
+// Synchronous host lifecycle hooks. These do not own any server or client objects.
+struct Hooks
+{
+    void (*finishLighting)();
+    void (*finishWater)();
+    void (*clearClients)();
+    void (*beforeSpawn)();
+    void (*beforeSave)();
+    void (*afterLoad)();
+    void (*readVisuals)(const char* text);
+    void (*restoreVisuals)();
+    void (*saveVisuals)(const char** decals, const char** wet, const char** fx);
+    void (*notice)(const char*);
+    int (*compareModels)(const char* const* names, int count, bool verbose);
+};
+void        attach(const Hooks& hooks);
+void        attachLocalView();
+const char* takeLoadNotice();
 } // namespace qvr::clientworld

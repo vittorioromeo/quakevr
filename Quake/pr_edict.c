@@ -2905,12 +2905,10 @@ void SaveData_Fill (savedata_t *save)
 	save->time = qcvm->time;
 	// QVR BEGIN: the campaign, the map package, the titles
 	VR_SaveContext (save->vrcontext, sizeof (save->vrcontext)); // QVR: the campaign, the map package, the titles
+	VR_SaveVisualLines (&save->vrdecals, &save->vrwet, &save->vrfx); // QVR: null on dedicated hosts
 	save->vrbrushes = VR_SaveBrushLines (); // QVR: the runtime brushes (vr/vr_brushes.cpp)
-	save->vrdecals = VR_SaveDecalLines (); // QVR: the permanent decals (vr/vr_permdecals.cpp)
 	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)
-	save->vrwet = VR_SaveWetLines (); // QVR: what is wet (vr/vr_drips.cpp)
 	save->vrpermanent = VR_SavePermanentLines (); // QVR: the map's permanent entities (vr/vr_permanent.cpp)
-	save->vrfx = VR_SaveFxLines (); // QVR: the grass's burns and cuts, the moss's, the cobwebs' damage (vr/vr_savefx.cpp)
 	// QVR END
 
 	/* determine buffer size */
