@@ -31,6 +31,16 @@ int arenaWave()
     const float* wave = progs::bindings().arenaWave;
     return sv.active && wave ? static_cast<int>(*wave) : 0;
 }
+[[nodiscard]] int freeSlots()
+{
+    int n = 0;
+    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
+    {
+        n += svs.clients[i].active ? 0 : 1;
+    }
+    return n;
+}
+
 Status local()
 {
     const auto& server = sv;

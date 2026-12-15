@@ -25,5 +25,6 @@ struct Status
     const char*        mapName; // borrowed until the next map change
 };
 [[nodiscard]] Status local();
+[[nodiscard]] int    freeSlots();
 [[nodiscard]] int    arenaWave();
 } // namespace qvr::svstatus

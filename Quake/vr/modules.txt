@@ -359,3 +359,6 @@ client local vr/vr_seatblood_test vr/vr_seatgesture_test vr/vr_seatmaps_test vr/
 server authoritative vr/vr_spawnspread_test
 client local vr/vr_seat_test_client
 client local vr/vr_seatlocal
+client local vr/vr_seatplay vr/vr_seatview
+client local vr/vr_seatmixed_test
+server authoritative vr/vr_seat_mixed_server

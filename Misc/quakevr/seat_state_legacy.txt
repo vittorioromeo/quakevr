@@ -4154,6 +4154,8 @@ Quake/vr/vr_seat_dispatch.hpp|@Dispatch::view 1
 Quake/vr/vr_seat_dispatch.hpp|@cl_seat 1
 Quake/vr/vr_seat_dispatch.hpp|@currentCtx 3
 Quake/vr/vr_seat_dispatch.hpp|@r_refdef 1
+Quake/vr/vr_seat_mixed_server.cpp|@sv 1
+Quake/vr/vr_seat_observations.cpp|@SV_Move 1
 Quake/vr/vr_seat_observations.cpp|@sv 3
 Quake/vr/vr_seatblood_test.cpp|@seat::at 1
 Quake/vr/vr_seated.cpp|crouch 1
@@ -4164,9 +4166,6 @@ Quake/vr/vr_seatmaps_test.cpp|@cl 1
 Quake/vr/vr_seatmixed_test.cpp|@cl 8
 Quake/vr/vr_seatmixed_test.cpp|@cl_entities 2
 Quake/vr/vr_seatmixed_test.cpp|@r_refdef 1
-Quake/vr/vr_seatmixed_test.cpp|@sv 5
-Quake/vr/vr_seatplay.cpp|@SV_Move 1
-Quake/vr/vr_seatplay.cpp|@sv 14
 Quake/vr/vr_seatrender.cpp|@cl 31
 Quake/vr/vr_seatrender.cpp|@cl_entities 4
 Quake/vr/vr_seatrender.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
@@ -4175,7 +4174,6 @@ Quake/vr/vr_seatsync.cpp|@cl 7
 Quake/vr/vr_seatsync.cpp|@cl_entities 5
 Quake/vr/vr_seatsync.cpp|@sv 13
 Quake/vr/vr_seatview.cpp|@r_refdef 4
-Quake/vr/vr_seatview.cpp|@sv 2
 Quake/vr/vr_selfcollide.cpp|@cl 5
 Quake/vr/vr_selfcollide.cpp|@cl_entities 1
 Quake/vr/vr_selfcollide.cpp|appliedFrame 1
@@ -4446,7 +4444,7 @@ Quake/vr/vr_stereo.cpp|targetsTest 1
 Quake/vr/vr_stereo_single.cpp|@cl 1
 Quake/vr/vr_stereo_single.cpp|@r_refdef 12
 Quake/vr/vr_stereo_single.cpp|stereoSingleState 1
-Quake/vr/vr_svstatus.cpp|@sv 4
+Quake/vr/vr_svstatus.cpp|@sv 5
 Quake/vr/vr_svstatus.cpp|state 1
 Quake/vr/vr_svtickprof.cpp|@sv 5
 Quake/vr/vr_takes.cpp|@cl 9

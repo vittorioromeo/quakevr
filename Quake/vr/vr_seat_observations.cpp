@@ -1,3 +1,5 @@
+#include "console.h"
+#include "vr_weapon_ids.h"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_hand.hpp"
 #include "vr_api_progs.h"
@@ -278,6 +280,119 @@ void setSpeed(int seat, float speed)
         p->v.velocity[1] = 0.f;
         if (speed != 0.f)
             VR_FindRadius_MayMove(p);
+    }
+}
+Player player(int seat)
+{
+    Player out;
+    if (const auto* e = progs::loopbackPlayer(seat))
+    {
+        const auto& v = e->v;
+        VectorCopy(v.origin, out.origin);
+        VectorCopy(v.velocity, out.velocity);
+        VectorCopy(v.mins, out.mins);
+        out.health      = v.health;
+        out.ammo_nails  = v.ammo_nails;
+        out.ammo_shells = v.ammo_shells;
+        out.items       = v.items;
+        out.weapon      = v.weapon;
+        out.god         = (static_cast<int>(v.flags) & FL_GODMODE) != 0;
+        out.present     = true;
+    }
+    return out;
+}
+// Diagnostic for the legacy scoped tool dispatch. Expected slot comes from the explicit seat.
+int hostSlot()
+{
+    return progs::hostSlot();
+}
+void setInventory(int seat, float health, float nails)
+{
+    if (auto* p = progs::loopbackPlayer(seat))
+    {
+        p->v.health     = health;
+        p->v.ammo_nails = nails;
+    }
+}
+void placeBeside(int anchor, int visitor)
+{
+    auto* p0 = progs::loopbackPlayer(anchor);
+    auto* p1 = progs::loopbackPlayer(visitor);
+    if (!p0 || !p1)
+        return;
+    const progs::ServerVm vm; // (the server's world: SV_Move, SV_LinkEdict)
+    constexpr float       sides[4][2] = {{56.f, 0.f}, {-56.f, 0.f}, {0.f, 56.f}, {0.f, -56.f}};
+    for (const auto& side : sides)
+    {
+        vec3_t        to = {p0->v.origin[0] + side[0], p0->v.origin[1] + side[1], p0->v.origin[2]};
+        const trace_t tr = SV_Move(p0->v.origin, p1->v.mins, p1->v.maxs, to, MOVE_NORMAL, p0);
+        if (tr.fraction == 1.f && !tr.startsolid && !tr.allsolid)
+        {
+            VectorCopy(to, p1->v.origin);
+            SV_LinkEdict(p1, false);
+            break;
+        }
+    }
+}
+bool obituary(int from, int to)
+{
+    auto*                 p0 = progs::loopbackPlayer(from);
+    auto*                 p1 = progs::loopbackPlayer(to);
+    const progs::ServerVm vm;
+    const func_t          fn = progs::findFunction("T_Damage");
+    if (!p0 || !p1 || !fn)
+        return false;
+    const float weaponWas = p0->v.weapon;
+    p0->v.weapon          = WID_REVOLVER;
+
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(p1);
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(p1);
+    G_INT(OFS_PARM1)       = EDICT_TO_PROG(p0);
+    G_INT(OFS_PARM2)       = EDICT_TO_PROG(p0);
+    G_FLOAT(OFS_PARM3)     = 1000.f;
+    PR_ExecuteProgram(fn);
+    p0->v.weapon = weaponWas;
+
+    return true;
+}
+bool enterExit(int seat)
+{
+    auto*    p1   = progs::loopbackPlayer(seat);
+    edict_t* exit = nullptr;
+    {
+        const progs::ServerVm vm;
+        for (int i = 1; i < qcvm->num_edicts && !exit; i++)
+        {
+            edict_t* e = EDICT_NUM(i);
+            if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "trigger_changelevel"))
+            {
+                exit = e;
+            }
+        }
+        if (exit && p1)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                p1->v.origin[k] = (exit->v.absmin[k] + exit->v.absmax[k]) * 0.5f;
+            }
+            SV_LinkEdict(p1, false);
+        }
+    }
+
+    return exit && p1;
+}
+void printGear()
+{
+    const progs::ServerVm vm;
+    for (int s = 0; s < 2; ++s)
+    {
+        const auto* c = clientOfSeat(s);
+        const auto* m = c && c->spawned && c->edict ? server::clientMove(c->edict) : nullptr;
+        Con_Printf("seat_view_test: the server's move of seat %d: %s, its gear %04x\n",
+                   s + 1,
+                   m ? "got" : "none",
+                   m ? m->gear.shown : 0);
     }
 }
 Identity identity(int s)

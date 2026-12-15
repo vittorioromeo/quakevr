@@ -27,22 +27,46 @@ struct Spawn
     glm::vec3 origin{};
     float     distance{};
 };
-Spawn    spawn(int seat);
-int      spawned(Spawn* out);
-void     knock(int seat);
-void     buzz(int seat);
-void     hit(int seat, int attacker);
-void     setSpeed(int seat, float speed);
-bool     boreBy(int seat);
-void     protect(int seat);
-bool     teleport(int seat, glm::vec3& target);
-void     setHealth(int seat, float h);
-void     maintainHealth(int seat);
-int      findGrunt();
-void     gibGrunt(int grunt);
-Identity identity(int seat);
-bool     localHands(int seat, int entity);
-float    shells(int seat);
-bool     lamp(int seat, float& distance);
-bool     sendLookMessages();
+Spawn spawn(int seat);
+int   spawned(Spawn* out);
+void  knock(int seat);
+void  buzz(int seat);
+void  hit(int seat, int attacker);
+void  setSpeed(int seat, float speed);
+bool  boreBy(int seat);
+void  protect(int seat);
+bool  teleport(int seat, glm::vec3& target);
+void  setHealth(int seat, float h);
+void  maintainHealth(int seat);
+int   findGrunt();
+void  gibGrunt(int grunt);
+struct Player
+{
+    float    origin[3]{}, velocity[3]{}, mins[3]{};
+    float    health{}, ammo_nails{}, ammo_shells{}, items{}, weapon{};
+    bool     god{}, present{};
+    explicit operator bool() const
+    {
+        return present;
+    }
+};
+Player               player(int seat);
+int                  hostSlot();
+inline constexpr int deskFields = 39;
+bool                 deskMove(int seat, float (&out)[deskFields]);
+bool                 toolsUse(int seat);
+bool                 spawnPickup(const glm::vec3& at);
+int                  clip(int seat);
+float                movement(int seat);
+float                speed(int seat);
+void                 setInventory(int seat, float health, float nails);
+void                 placeBeside(int anchor, int visitor);
+bool                 obituary(int from, int to);
+bool                 enterExit(int seat);
+void                 printGear();
+Identity             identity(int seat);
+bool                 localHands(int seat, int entity);
+float                shells(int seat);
+bool                 lamp(int seat, float& distance);
+bool                 sendLookMessages();
 } // namespace qvr::seatobs

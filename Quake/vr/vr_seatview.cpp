@@ -16,6 +16,8 @@
 //  - item 12: side by side and stacked with 2 seats, one wide on top with 3, the grid with 4: the line's middle pixel
 //    read back after it was drawn in the line's colour; a screenshot of each layout.
 // Verdict "seat_view_test: N passed, M failed".
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
@@ -25,8 +27,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -39,7 +39,6 @@
 #include "vr_move.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_portals.hpp"
-#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 #include "vr_visor.hpp"
@@ -260,12 +259,6 @@ void restart()
     }
 }
 
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
 [[nodiscard]] int playerOf(const int s)
 {
     const clientseat_t* n = CL_SeatNetIfMade(s);
@@ -361,17 +354,7 @@ void checkOthers()
 {
     {
         // (the server's side: what each seat's moves said it wears)
-        PR_SwitchQCVM(&sv.qcvm);
-        for (int i = 0; i < 2 && i < svs.maxclients; i++)
-        {
-            const client_t& c = svs.clients[i];
-            const VrMove*   m = c.active && c.spawned && c.edict ? server::clientMove(c.edict) : nullptr;
-            Con_Printf("seat_view_test: the server's move of player %d: %s, its gear %04x\n",
-                       i + 1,
-                       m ? "got" : "none",
-                       m ? m->gear.shown : 0);
-        }
-        PR_SwitchQCVM(nullptr);
+        seatobs::printGear();
     }
     float eye[2] = {};
     for (int s = 0; s < 2; s++)
@@ -425,7 +408,7 @@ void testFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!(sv.active && svs.maxclients >= 4 && signedOn(0) && !cls.demoplayback))
+            if (!(svstatus::local().supports(4) && seatobs::signedOn(0) && !cls.demoplayback))
             {
                 return;
             }
@@ -438,7 +421,7 @@ void testFrame()
             go(Step::WaitJoined);
             return;
         case Step::WaitJoined:
-            if (!signedOn(1))
+            if (!seatobs::signedOn(1))
             {
                 return;
             }
@@ -559,7 +542,7 @@ void testFrame()
             {
                 for (int s = 0; s < lc.seats; s++)
                 {
-                    if (!signedOn(s) || !booted(s))
+                    if (!seatobs::signedOn(s) || !booted(s))
                     {
                         return;
                     }

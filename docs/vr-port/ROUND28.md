@@ -11954,3 +11954,9 @@ Windows dev, both release checks, Android native, boundary checks, multiplayer a
 Six test modules now build on an enforced side. Share the signon and mock join code. Server helpers apply fixtures and return copied player state. Spawn checks include remote players and use the same test for local slot ownership.
 
 Windows dev and release with and without tests, Android native and 106 boundary probes passed. Local effects 206 checks, join menu 115, spawn spread 147, carved map changes 122, gestures 34 and blood 18 passed.
+
+### Separate the split-screen join loop and mixed headset checks (2026-12-15)
+
+Client join logic reads local server availability and capacity. Server code counts available slots, resolves player identity and supplies copied observations for the desktop and headset. Tests still verify scoped tool selection, reconnect inventory and obituaries.
+
+Windows dev, both release variants, Android native, boundary probes, 110 mixed headset, 28 view, 63 play, 115 join checks and the seat matrix passed.

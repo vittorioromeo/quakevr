@@ -121,10 +121,7 @@ vr/vr_rigstudio
 vr/vr_rigstudio_qol
 vr/vr_rigstudio_strike
 vr/vr_scenario
-vr/vr_seatmixed_test
-vr/vr_seatplay
 vr/vr_seatsync
-vr/vr_seatview
 vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
