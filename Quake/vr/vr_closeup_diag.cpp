@@ -10,6 +10,8 @@
 // drawnTriangles: the rig's bones, the lerp) rasterised on the CPU on a 160 x 160 grid over the eye's projection: the
 // same count on the PC and on the Quest, whatever the GL (GLES has no sample-counting query).
 
+#include "vr_closeup_stage.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_closeup.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -21,7 +23,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -31,7 +32,6 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_hands.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_progs.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -153,12 +153,6 @@ void coverage_f()
     coverage.done[0] = coverage.done[1] = false;
 }
 
-struct Near
-{
-    int   num;
-    float dist;
-};
-
 void closeup_f()
 {
     const int pairs = (Cmd_Argc() - 1) / 2;
@@ -168,60 +162,8 @@ void closeup_f()
             "vr_debug_closeup <dist> <side> [<dist> <side> ...]: the nearest live monsters put along the view's forward\n");
         return;
     }
-    if (!sv.active || !sv_player)
-    {
-        Con_Printf("vr_debug_closeup: no game running\n");
-        return;
-    }
-    const progs::ServerVm vm;
-    // The nearest live monsters, as many as pairs given
-    const glm::vec3  you{sv_player->v.origin[0], sv_player->v.origin[1], sv_player->v.origin[2]};
-    za::Vector<Near> nearest;
-    for (int i = 1; i < sv.qcvm.num_edicts; i++)
-    {
-        edict_t* ent = EDICT_NUM(i);
-        if (ent->free || ent == sv_player || !(static_cast<int>(ent->v.flags) & FL_MONSTER) || ent->v.health <= 0.f)
-        {
-            continue;
-        }
-        const float d = glm::length(glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]} - you);
-        nearest.pushBack({i, d});
-    }
-    // (a few: a selection by repeated minimum)
-    za::Vector<int> chosen;
-    for (int p = 0; p < pairs && !nearest.empty(); p++)
-    {
-        za::SizeT best = 0;
-        for (za::SizeT k = 1; k < nearest.size(); k++)
-        {
-            if (nearest[k].dist < nearest[best].dist)
-            {
-                best = k;
-            }
-        }
-        chosen.pushBack(nearest[best].num);
-        nearest[best] = nearest.back();
-        nearest.popBack();
-    }
-    // In the order they were made (the first spawned the first pair)
-    for (za::SizeT a = 0; a < chosen.size(); a++)
-    {
-        for (za::SizeT b = a + 1; b < chosen.size(); b++)
-        {
-            if (chosen[b] < chosen[a])
-            {
-                const int t = chosen[a];
-                chosen[a]   = chosen[b];
-                chosen[b]   = t;
-            }
-        }
-    }
     // The head as the eyes are drawn from (with vr_debug_head_pose, the posed head): its yaw's level forward
-    const hands::State& s   = hands::current();
-    const float         yaw = glm::radians(s.headAngles.y);
-    const glm::vec2     fwd{za::cos(yaw), za::sin(yaw)};
-    const glm::vec2     side{fwd.y, -fwd.x}; // (right of the level forward)
-    const glm::vec2     head{s.head.x, s.head.y};
+    const hands::State& s = hands::current();
     Con_Printf("vr_debug_closeup: the head at %.0f %.0f %.0f, yaw %.0f, pitch %.0f (the view's %.0f %.0f %.0f, yaw %.0f)\n",
                s.head.x,
                s.head.y,
@@ -232,26 +174,7 @@ void closeup_f()
                r_refdef.vieworg[1],
                r_refdef.vieworg[2],
                r_refdef.viewangles[1]);
-    for (za::SizeT k = 0; k < chosen.size(); k++)
-    {
-        edict_t*        ent  = EDICT_NUM(chosen[k]);
-        const float     dist = Q_atof(Cmd_Argv(1 + static_cast<int>(k) * 2));
-        const float     offs = Q_atof(Cmd_Argv(2 + static_cast<int>(k) * 2));
-        const glm::vec2 at   = head + fwd * dist + side * offs;
-        ent->v.origin[0]     = at.x;
-        ent->v.origin[1]     = at.y;
-        ent->v.angles[1]     = glm::degrees(za::atan2(-fwd.y, -fwd.x)); // facing you
-        ent->v.velocity[0] = ent->v.velocity[1] = 0.f;
-        SV_LinkEdict(ent, false);
-        Con_Printf("vr_debug_closeup: %s (%d) at %.0f along, %.0f right: %.0f %.0f %.0f\n",
-                   PR_GetString(ent->v.classname),
-                   chosen[k],
-                   dist,
-                   offs,
-                   ent->v.origin[0],
-                   ent->v.origin[1],
-                   ent->v.origin[2]);
-    }
+    stage(seatobs::commandSeat(), pairs, s.head, s.headAngles.y);
 }
 
 } // namespace

@@ -1,6 +1,9 @@
 // vr_motion_review.cpp -- reviewing the motion takes: see vr_motion_review.hpp and docs/vr-port/MOTIONS.md
 // ("Reviewing failing takes").
 
+#include "vr_motion_target.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -21,7 +24,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -32,7 +34,6 @@
 #include "vr_lines.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -951,6 +952,7 @@ struct Marker
 
 struct Ghost
 {
+    int                     ownerSeat{};
     bool                    active{false};
     za::String              name, label, verdict;
     za::Vector<GhostFrame>  frames;
@@ -1620,31 +1622,10 @@ void frame()
 
 void serverFrame()
 {
-    if (!ghost.active || !sv.active || !svs.clients[0].active)
-    {
-        return;
-    }
-    edict_t*         player = progs::localPlayer();
-    const glm::vec3  from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    const za::String wanted = ghost.monClass.empty() ? za::String{"vr_dummy"} : ghost.monClass;
-    float            best   = 1e9f;
-    bool             found  = false;
-    progs::forEachEdict(1,
-                        [&](edict_t* e)
-    {
-        if (wanted != progs::targetClass(e))
-        {
-            return;
-        }
-        const glm::vec3 o{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        if (const float d = glm::distance(o, from); d < best)
-        {
-            best         = d;
-            ghost.target = o;
-            found        = true;
-        }
-    });
-    ghost.hasTarget = found;
+    if (ghost.active)
+        ghost.hasTarget = ghostTarget(ghost.ownerSeat,
+                                      ghost.monClass.empty() ? "vr_dummy" : ghost.monClass.cStr(),
+                                      ghost.target);
 }
 
 void recordEval(const za::Vector<Verdict>& verdicts)
@@ -1843,7 +1824,7 @@ void playGhost()
         motionReviewSay("no take picked", false);
         return;
     }
-    if (cls.state != ca_connected || !sv.active)
+    if (cls.state != ca_connected || !svstatus::local().active)
     {
         motionReviewSay("the ghost plays in a map: go to the firing range (Play > Firing Range)", false);
         return;
@@ -1860,6 +1841,7 @@ void playGhost()
                              ? t->status->verdict + (t->status->reason.empty() ? "" : ": " + t->status->reason)
                              : za::String{"not evaluated"};
     ghost.replayEvents = t->status && !t->stale ? replayEventsOf(t->status->events) : za::Vector<ReplayEvent>{};
+    ghost.ownerSeat    = seatobs::commandSeat();
     ghost.world        = cl.worldmodel;
     ghost.active       = true;
     ghost.anchored     = false;

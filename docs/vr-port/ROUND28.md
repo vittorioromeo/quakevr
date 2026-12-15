@@ -12140,3 +12140,9 @@ Wheel checks passed (26 mock, 21 desktop, 15 and 16 grenade). Markers 68/68 acro
 A common server check handles the world, self and owned damage source for hosted and network feedback. Consume the one-shot notification even for a hidden hit. Sample monster health and removal together. Server sound limits reset on server world changes. The resting gib fixture and its counts use the selected seat.
 
 Windows dev and release checks, Android native, boundary probes, seat matrix and remote prefs/damage passed. Drips 11/11, bleeding 5/5, resting gib 2/2 and flat feedback 11/11. Dummy cleanup and six sound events exercised. Two older test failures are recorded in BACKLOG.
+
+### Separate campaign and diagnostic state (2026-12-15)
+
+Moved cord controls to each seat and kept the campaign hint in server save state. Split torch restoration, close-up staging, motion review targeting and held-model observations from client presentation. The review ghost follows its initiating seat. 42 mixed units remain.
+
+Windows dev and release checks, Android native, boundary probes, 85 seat checks and three views passed. Verified lighter and flame tests, the hint across save/load and map transition, close-up staging and motion CSV capture. The review queue was empty in the smoke run, so it did not demonstrate ghost playback.

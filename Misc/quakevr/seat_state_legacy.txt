@@ -1654,15 +1654,10 @@ Quake/vr/vr_cellcord.cpp|cellcordScratch 1
 Quake/vr/vr_cellcord.cpp|cords 1
 Quake/vr/vr_cellcord.cpp|nextBottom 1
 Quake/vr/vr_chainsaw.cpp|@cl 10
-Quake/vr/vr_chainsaw.cpp|@sv 5
+Quake/vr/vr_chainsaw.cpp|@currentCtx 3
 Quake/vr/vr_chainsaw.cpp|chainsawClientStateReset 1
 Quake/vr/vr_chainsaw.cpp|chainsawScratch 1
-Quake/vr/vr_chainsaw.cpp|cord 1
-Quake/vr/vr_chainsaw.cpp|cordDraw 1
-Quake/vr/vr_chainsaw.cpp|dangle 1
-Quake/vr/vr_chainsaw.cpp|handle 1
-Quake/vr/vr_chainsaw.cpp|pulledHere 1
-Quake/vr/vr_chainsaw.cpp|st 1
+Quake/vr/vr_chainsaw_save.cpp|@sv 2
 Quake/vr/vr_cheats.cpp|@sv 4
 Quake/vr/vr_cheats_client.cpp|@currentCtx 1
 Quake/vr/vr_checklist.cpp|checklistState 1
@@ -1732,7 +1727,7 @@ Quake/vr/vr_closeup_diag.cpp|@cl_numvisedicts 1
 Quake/vr/vr_closeup_diag.cpp|@cl_visedicts 1
 Quake/vr/vr_closeup_diag.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_closeup_diag.cpp|@r_refdef 4
-Quake/vr/vr_closeup_diag.cpp|@sv 2
+Quake/vr/vr_closeup_server.cpp|@sv 2
 Quake/vr/vr_cmdtoken.cpp|readouts 1
 Quake/vr/vr_coil.cpp|@cl 1
 Quake/vr/vr_coil.cpp|coilScratch 1
@@ -3331,8 +3326,6 @@ Quake/vr/vr_motion_play.cpp|@cl 2
 Quake/vr/vr_motion_play.cpp|@localPlayer 1
 Quake/vr/vr_motion_play.cpp|@sv 17
 Quake/vr/vr_motion_review.cpp|@cl 2
-Quake/vr/vr_motion_review.cpp|@localPlayer 1
-Quake/vr/vr_motion_review.cpp|@sv 2
 Quake/vr/vr_motion_take.hpp|@sv 1
 Quake/vr/vr_moveguard.cpp|slots 1
 Quake/vr/vr_mpavatar.cpp|@cl 66
@@ -4615,13 +4608,12 @@ Quake/vr/vr_view_body.cpp|@seat::at 1
 Quake/vr/vr_view_body.cpp|@seat::current 1
 Quake/vr/vr_view_body.cpp|platesBones 1
 Quake/vr/vr_view_body.cpp|platesModelTally 1
-Quake/vr/vr_view_diag.cpp|@cl 11
+Quake/vr/vr_view_diag.cpp|@cl 10
 Quake/vr/vr_view_diag.cpp|@cl_entities 4
 Quake/vr/vr_view_diag.cpp|@cl_numvisedicts 1
 Quake/vr/vr_view_diag.cpp|@cl_visedicts 1
 Quake/vr/vr_view_diag.cpp|@loop:for(intv=0;v<cl_numvisedicts&&!listed;v++) 1
 Quake/vr/vr_view_diag.cpp|@r_refdef 9
-Quake/vr/vr_view_diag.cpp|@sv 4
 Quake/vr/vr_view_diag.cpp|handPartsCache 1
 Quake/vr/vr_view_diag.cpp|netModelIndex 1
 Quake/vr/vr_view_hands.cpp|@cl 35
@@ -4687,7 +4679,6 @@ Quake/vr/vr_walltorch.cpp|@cl 25
 Quake/vr/vr_walltorch.cpp|@cl_entities 4
 Quake/vr/vr_walltorch.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_walltorch.cpp|@r_refdef 3
-Quake/vr/vr_walltorch.cpp|@sv 3
 Quake/vr/vr_walltorch.cpp|crackleSfx 1
 Quake/vr/vr_walltorch.cpp|fireModel 1
 Quake/vr/vr_walltorch.cpp|fireTried 1
@@ -4702,6 +4693,7 @@ Quake/vr/vr_walltorch.cpp|taken 1
 Quake/vr/vr_walltorch.cpp|torchGeneration 1
 Quake/vr/vr_walltorch.cpp|torchWorld 1
 Quake/vr/vr_walltorch.cpp|wallModel 1
+Quake/vr/vr_walltorch_server.cpp|@sv 3
 Quake/vr/vr_warmup.cpp|state 1
 Quake/vr/vr_warmup.cpp|statusText 1
 Quake/vr/vr_warmup.cpp|stopping 1

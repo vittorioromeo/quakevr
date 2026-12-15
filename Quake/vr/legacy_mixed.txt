@@ -8,10 +8,8 @@ vr/vr_beastarmour
 vr/vr_box3d_diag
 vr/vr_box3d_gunbody
 vr/vr_builtins
-vr/vr_chainsaw
 vr/vr_climb
 vr/vr_climbrope
-vr/vr_closeup_diag
 vr/vr_deathview
 vr/vr_drill
 vr/vr_drill_test
@@ -30,7 +28,6 @@ vr/vr_main
 vr/vr_meleeaudit
 vr/vr_motion
 vr/vr_motion_play
-vr/vr_motion_review
 vr/vr_mpavatar
 vr/vr_mptest
 vr/vr_navfollow
@@ -41,8 +38,6 @@ vr/vr_ragtool
 vr/vr_selfshot
 vr/vr_setup
 vr/vr_toolgun
-vr/vr_view_diag
 vr/vr_view_hands
 vr/vr_walljump
-vr/vr_walltorch
 vr/vr_weight

@@ -1,5 +1,8 @@
 // vr_chainsaw.cpp -- see vr_chainsaw.hpp.
 
+#include "vr_chainsaw_save.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_svstatus.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
@@ -19,7 +22,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "q_sound.h"
@@ -48,7 +50,6 @@
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -117,7 +118,6 @@ struct Handle
     glm::vec3       hole{0.f};     // the cord's hole
     float           barStart{0.f}; // x from which the model's vertices are its bar
 };
-Handle handle;
 
 struct ChainsawState
 {
@@ -145,7 +145,6 @@ struct ChainsawState
     double pullKickAt[2]{-1.0, -1.0}; // each hand's chainsaw's last pull's kick (vr_gametime; -1 none): it shakes after it
     float pullKick[2]{0.f, 0.f};      // how hard (1 a good pull, weakPullShare a weak one)
 };
-ChainsawState st;
 
 // The cord's hint (vr_chainsaw_cord_hint; Vittorio, 2026-10-19: a player never found that the chainsaw starts by its
 // cord): the seated handle of a chainsaw in a hand dangles about its seat, drawn on its own (the saw without it), a
@@ -168,18 +167,28 @@ struct Dangle
     float     now{0.f};   // cm off its seat this frame (the swing and the sway)
     float     peak{0.f};  // cm, the most since vr_chainsaw_cord_info
 };
-Dangle dangle;
-bool pulledHere = false; // a cord pulled in this session: the memory when the game is not this program's (a remote server)
-
-coil::Cord cord;
-
 struct CordDraw
 {
     gfx::TubeBatch cord, handle;
     int            sides{0};
     int            builtFrame{-1};
 };
-CordDraw cordDraw;
+struct Saw
+{
+    Handle        handle;
+    ChainsawState st;
+    Dangle        dangle;
+    coil::Cord    cord;
+    CordDraw      cordDraw;
+    bool          pulledHere{};
+};
+// Managed because the session hint survives the seat's client reset.
+seat::PerSeat<Saw, seat::Lifetime::Managed, seat::Replication::Local> saws;
+Saw&                                                                  currentSaw()
+{
+    return saws.get(seat::currentCtx({}));
+}
+
 
 struct Scratch
 {
@@ -205,9 +214,10 @@ mem::Scratch<Scratch> chainsawScratch{"chainsaw"};
 // The handle from the model: its vertices moving between frames 0 and 9.
 const Handle& handleOf(const qmodel_t* model)
 {
-    const auto* hdr = model && model->type == mod_alias
-                          ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)))
-                          : nullptr;
+    auto&       handle = currentSaw().handle;
+    const auto* hdr    = model && model->type == mod_alias
+                             ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)))
+                             : nullptr;
     if (handle.model == model && handle.data == hdr)
     {
         return handle;
@@ -317,6 +327,7 @@ void exhaustOf(const view::ViewEntity& ve, glm::vec3& at, glm::vec3& dir)
 // running is the server's (QC VR_Saw_PropThink: Preset::ChainsawSmoke).
 void smokeFrame()
 {
+    auto&        st  = currentSaw().st;
     const double now = cl.time;
     const float  dt  = st.smokeTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.smokeTime, 0.0, 0.1));
     st.smokeTime     = now;
@@ -357,6 +368,7 @@ void smokeFrame()
 // (vr_chainsaw_pull_sparks, a casing's: particles::shellEject). Running or with an empty tank, nothing (the sound only).
 void pullFeedback(int sawHand, float share)
 {
+    auto&                   st   = currentSaw().st;
     const view::ViewEntity* ve   = sawIn(sawHand);
     const float             fuel = fuelOf(sawHand);
     if (!ve || (flagsOf(sawHand) & wpnFlagSawRunning) || fuel <= 0.f)
@@ -396,6 +408,7 @@ void pullFeedback(int sawHand, float share)
 // The shake left of `hand`'s chainsaw's last pull (mm, dying out over vr_chainsaw_pull_shake_time), 0 none.
 [[nodiscard]] float pullShakeMm(int hand)
 {
+    auto&       st    = currentSaw().st;
     const float time  = vr_chainsaw_pull_shake_time.value;
     const float since = static_cast<float>(vr_gametime - st.pullKickAt[hand]);
     if (st.pullKickAt[hand] < 0.0 || time <= 0.f || since < 0.f || since >= time)
@@ -440,6 +453,7 @@ void fistOf(const hands::State& s, int hand, glm::vec3& point, glm::vec3& dir)
 
 void letGo(int sawHand, const glm::vec3& from)
 {
+    auto& st        = currentSaw().st;
     st.retractFrom  = vr_gametime;
     st.retractHand  = sawHand;
     st.retractStart = from;
@@ -460,50 +474,29 @@ void debugLog(const char* what, int hand, float ext, float speed)
     }
 }
 
-// The game's player's QC .vr_saw_cord_pulled (this program's own game, single player), nullptr else.
-[[nodiscard]] eval_t* pulledField()
+// Single-player games keep this hint in parm50. Other games keep it on this seat for the session.
+bool pulledOnce()
 {
-    return sv.active && svs.maxclients == 1 && qcvm->num_edicts > 1
-               ? GetEdictFieldValueByName(EDICT_NUM(1), "vr_saw_cord_pulled")
-               : nullptr;
+    const auto ctx = seat::currentCtx({});
+    return readPull(ctx.index(), saws.get(ctx).pulledHere);
 }
-
-// Whether a chainsaw's cord has been pulled yet (the cord's hint stops): the game's player's memory, else this session's.
-[[nodiscard]] bool pulledOnce()
-{
-    if (!sv.active || svs.maxclients != 1)
-    {
-        return pulledHere;
-    }
-    qcvm_t* previous;
-    PR_PushQCVM(&sv.qcvm, &previous);
-    const eval_t* field  = pulledField();
-    const bool    pulled = field ? field->_float != 0.f : pulledHere;
-    PR_PopQCVM(previous);
-    return pulled;
-}
-
-// A cord pulled (a good pull or a weak one), or vr_chainsaw_cord_pulled: remembered (saved with the game, carried to
-// the next level by parm50: QC client.qc).
 void setPulled(bool pulled)
 {
-    pulledHere = pulled;
-    if (sv.active && svs.maxclients == 1)
-    {
-        progs::ServerVm vm;
-        if (eval_t* field = pulledField())
-        {
-            field->_float = pulled ? 1.f : 0.f;
-        }
-    }
+    const auto ctx           = seat::currentCtx({});
+    saws.get(ctx).pulledHere = pulled;
+    savePull(ctx.index(), pulled);
 }
 
 // The cord's hint this frame (no cord held nor flying back): the hand whose chainsaw's handle dangles (-1 none), its
 // handle placed (st.handlePos, st.handleTurn, st.drawHandle).
 int dangleStep()
 {
-    const float mode = vr_chainsaw_cord_hint.value;
-    int         hand = -1;
+    auto&       ownerSaw = currentSaw();
+    auto&       st       = ownerSaw.st;
+    auto&       dangle   = ownerSaw.dangle;
+    auto&       handle   = ownerSaw.handle;
+    const float mode     = vr_chainsaw_cord_hint.value;
+    int         hand     = -1;
     if (mode >= 1.f && vr_chainsaw_model_handle.value && handle.solo)
     {
         hand = st.sawDrawn[HAND_MAIN] ? HAND_MAIN : st.sawDrawn[HAND_OFF] ? HAND_OFF : -1;
@@ -583,6 +576,7 @@ int dangleStep()
 // vr_chainsaw_cord_info: the cord's hint's state.
 void cordInfo_f()
 {
+    auto& dangle = currentSaw().dangle;
     Con_Printf(
         "chainsaw cord hint: %s; a cord %s pulled yet (%s); dangling on %s, %.2f cm off its seat now, the most %.2f cm "
         "since the last\n",
@@ -590,7 +584,7 @@ void cordInfo_f()
         : vr_chainsaw_cord_hint.value >= 1.f ? "until the first pull"
                                              : "off",
         pulledOnce() ? "was" : "was not",
-        sv.active && svs.maxclients == 1 ? "the game's" : "this session's",
+        svstatus::local().singlePlayer() ? "the game's" : "this session's",
         dangle.hand < 0            ? "no hand"
         : dangle.hand == HAND_MAIN ? "the main hand"
                                    : "the off hand",
@@ -614,7 +608,8 @@ void cordPulled_f()
 // vr_chainsaw_fit: where the main hand's fist is in the chainsaw's model space (placing the model's grip there).
 void fit_f()
 {
-    const hands::State& s = hands::current();
+    auto&               st = currentSaw().st;
+    const hands::State& s  = hands::current();
     view::WeaponFrame   wf;
     if (!s.valid || !view::weaponFrame(s, HAND_MAIN, wf) || !isChainsaw(wf.model))
     {
@@ -687,10 +682,17 @@ void init()
 
 void reset()
 {
-    st     = ChainsawState{};
-    dangle = Dangle{};
-    handle = Handle{}; // (keyed by a model: a new map may load it elsewhere)
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    auto& dangle   = ownerSaw.dangle;
+    auto& handle   = ownerSaw.handle;
+    auto& cord     = ownerSaw.cord;
+    auto& cordDraw = ownerSaw.cordDraw;
+    st             = ChainsawState{};
+    dangle         = Dangle{};
+    handle         = Handle{}; // (keyed by a model: a new map may load it elsewhere)
     cord.hide();
+    cordDraw = {};
 }
 
 namespace
@@ -702,11 +704,13 @@ mem::Reset chainsawClientStateReset{"chainsaw", mem::ResetEvent::ClientState, me
 
 bool holds(int hand)
 {
+    auto& st = currentSaw().st;
     return st.holder == hand;
 }
 
 za::U8 moveBits()
 {
+    auto&     st     = currentSaw().st;
     za::U8    bits   = 0;
     const int holder = st.holder >= 0 ? st.holder : st.retractFrom >= 0.0 ? 1 - st.retractHand : -1;
     if (holder == HAND_OFF)
@@ -741,6 +745,7 @@ float barStart(const qmodel_t* model)
 
 bool grip(int hand, bool pressed)
 {
+    auto& st = currentSaw().st;
     if (hand < 0 || hand > 1)
     {
         return false;
@@ -791,8 +796,9 @@ bool grip(int hand, bool pressed)
 
 void shake(int hand, glm::vec3& pos, glm::vec3& angles)
 {
-    pos    = glm::vec3{0.f};
-    angles = glm::vec3{0.f};
+    auto& st = currentSaw().st;
+    pos      = glm::vec3{0.f};
+    angles   = glm::vec3{0.f};
     if (hand < 0 || hand > 1 || !sawIn(hand) || cl.stats[STAT_HEALTH] <= 0)
     {
         return;
@@ -844,6 +850,11 @@ void shake(int hand, glm::vec3& pos, glm::vec3& angles)
 
 void setupView(const hands::State& s)
 {
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    auto& dangle   = ownerSaw.dangle;
+    auto& handle   = ownerSaw.handle;
+    auto& cord     = ownerSaw.cord;
     if (st.lastFrame == host_framecount)
     {
         return;
@@ -984,6 +995,9 @@ void setupView(const hands::State& s)
 
 bool handleOff(int hand, int& frame)
 {
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    auto& dangle   = ownerSaw.dangle;
     if (dangle.hand != hand || !st.drawHandle || st.holder >= 0 || st.retractHand >= 0)
     {
         return false;
@@ -994,7 +1008,10 @@ bool handleOff(int hand, int& frame)
 
 bool handleEntity(const view::ViewEntity*& saw, glm::vec3& origin, glm::vec3& angles, int& frame)
 {
-    const int sawHand = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangle.hand;
+    auto&     ownerSaw = currentSaw();
+    auto&     st       = ownerSaw.st;
+    auto&     dangle   = ownerSaw.dangle;
+    const int sawHand  = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangle.hand;
     if (!st.drawHandle || sawHand < 0 || !st.sawDrawn[sawHand] || !vr_chainsaw_model_handle.value)
     {
         return false;
@@ -1038,6 +1055,10 @@ bool handleEntity(const view::ViewEntity*& saw, glm::vec3& origin, glm::vec3& an
 
 void drawOpaque()
 {
+    auto& ownerSaw = currentSaw();
+    auto& st       = ownerSaw.st;
+    auto& cord     = ownerSaw.cord;
+    auto& cordDraw = ownerSaw.cordDraw;
     if (!st.drawHandle || !cord.visible())
     {
         return;

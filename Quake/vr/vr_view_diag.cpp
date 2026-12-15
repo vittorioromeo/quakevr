@@ -2,6 +2,9 @@
 // probe, hotspot fit and checks, anchorWhere, the posing checks, dumpView.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_view_observations.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -25,7 +28,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -53,7 +55,6 @@
 #include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_bodyblood.hpp"
-#include "vr_box3d.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_grasp.hpp"
 #include "vr_handrig.hpp"
@@ -79,7 +80,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
-#include "vr_progs.hpp"
 #include "vr_sightalign.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -692,13 +692,9 @@ void ragdollHandProbe_f()
         {
             continue;
         }
-        const char* name = hand == HAND_MAIN ? "main" : "off";
-        float       lag  = -1.f;
-        {
-            progs::ServerVm vm;
-            lag = box3d::ragdollHandReach(EDICT_NUM(cl.viewentity), hand);
-        }
-        const LimbEase& e = limbEase()[hand];
+        const char*     name = hand == HAND_MAIN ? "main" : "off";
+        const float     lag  = observations::reach(seatobs::commandSeat(), hand);
+        const LimbEase& e    = limbEase()[hand];
         Con_Printf(
             "ragdoll hand %s: edict %d part %d; the limb's held point %.1f cm from the hand (the spring's lag and sag); "
             "the hand drawn %.1f cm and %.0f degrees (of %.0f) off its controller (eased %.2f)\n",
@@ -839,56 +835,49 @@ void holdArmProbe_f()
 // VR_AG_RagProp): the origins apart (cm) and the turn between them (degrees). Listen server only.
 void agruntWeaponProbe_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("vr_agrunt_weapon_probe: no local server\n");
         return;
     }
-    const float     cm = 100.f / units::metresToUnits();
-    progs::ServerVm vm;
-    int             n       = 0;
-    int             undrawn = 0; // (vr_agrunt_weapon_undrawn: the tests' reading)
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    const float cm = 100.f / units::metresToUnits();
+    int         n = 0, undrawn = 0;
+    observations::weapons([&](const observations::Weapon& item)
     {
-        const edict_t* ed = EDICT_NUM(i);
-        if (ed->free || ZA_STRCMP(PR_GetString(ed->v.classname), "vr_ag_weapon") != 0 || !ed->v.modelindex)
-        {
-            continue;
-        }
+        const int i = item.num;
         if (i >= cl.num_entities)
         {
             undrawn++;
             n++;
-            Con_Printf("agweapon %d (%s): NOT DRAWN (the client has no such entity yet)\n", i, PR_GetString(ed->v.model));
-            continue;
+            Con_Printf("agweapon %d (%s): NOT DRAWN (the client has no such entity yet)\n", i, item.model);
+            return;
         }
-        entity_t sv{};
-        VectorCopy(ed->v.angles, sv.angles);
+        entity_t pose{};
+        VectorCopy(&item.angles.x, pose.angles);
         const entity_t& ce = cl_entities[i];
-        const glm::mat3 a = entityTurn(sv), b = entityTurn(ce);
+        const glm::mat3 a = entityTurn(pose), b = entityTurn(ce);
         const float     turn = glm::degrees(za::acos(
             za::clamp((a[0][0] * b[0][0] + a[0][1] * b[0][1] + a[0][2] * b[0][2] + a[1][0] * b[1][0] + a[1][1] * b[1][1] +
                        a[1][2] * b[1][2] + a[2][0] * b[2][0] + a[2][1] * b[2][1] + a[2][2] * b[2][2] - 1.f) *
                           0.5f,
                       -1.f,
                       1.f)));
-        const glm::vec3 so{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]},
-            co{ce.origin[0], ce.origin[1], ce.origin[2]};
+        const glm::vec3 so   = item.origin, co{ce.origin[0], ce.origin[1], ce.origin[2]};
         // Drawn last frame: in the frame's list of entities to draw (cl_visedicts), its model the server's, not hidden.
         bool listed = false;
         for (int v = 0; v < cl_numvisedicts && !listed; v++)
         {
             listed = cl_visedicts[v] == &ce;
         }
-        const bool sameModel = ce.model && !ZA_STRCMP(ce.model->name, PR_GetString(ed->v.model));
+        const bool sameModel = ce.model && !ZA_STRCMP(ce.model->name, item.model);
         const bool drawn     = listed && sameModel && ce.alpha != ENTALPHA_ZERO && glm::distance(so, co) < 64.f;
         undrawn += drawn ? 0 : 1;
         Con_Printf(
             "agweapon %d (%s, held by %d): drawn %.1f cm and %.0f degrees off the server's; %s (client model %s, "
             "updated %s, alpha %d)\n",
             i,
-            PR_GetString(ed->v.model),
-            NUM_FOR_EDICT(PROG_TO_EDICT(ed->v.owner)),
+            item.model,
+            item.owner,
             glm::distance(so, co) * cm,
             turn,
             drawn ? "drawn" : "NOT DRAWN",
@@ -896,7 +885,7 @@ void agruntWeaponProbe_f()
             ce.msgtime == cl.mtime[0] ? "now" : "stale",
             static_cast<int>(ce.alpha));
         n++;
-    }
+    });
     Cvar_SetValueQuick(&vr_agrunt_weapon_undrawn, static_cast<float>(undrawn));
     if (n == 0)
     {
