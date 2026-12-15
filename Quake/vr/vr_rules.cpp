@@ -14,8 +14,7 @@
 #include "vr_ad.hpp"
 #include "vr_dwell.hpp"
 #include "vr_quoth.hpp"
-#include "vr_mapinstall.hpp"
-#include "vr_mapindex.hpp"
+#include "vr_active_package.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -441,15 +440,11 @@ void beforeLoad()
     countSignals(sv.worldmodel ? sv.worldmodel->entities : "");
     mapRules.importedSpawns = mapRules.oursShared = 0;
     mapRules.package[0]                           = '\0';
-    // A Map Library package made for a ruleset's mod (vr_mapinstall.cpp madeFor: "Copper", "Dwell", "Quoth") plays by
-    // it, like a campaign, when the map is the package's own.
-    const za::String& sha     = qvr::mapinstall::active();
-    const char*       mapName = sv.name;
-    if (own == ID && sha.size() && qvr::mapinstall::packageFor(mapName) == sha)
+    if (own == ID)
     {
-        if (const qvr::mapindex::Entry* e = qvr::mapindex::find(sha))
+        const za::String mod = qvr::mapinstall::activeMapMod(sv.name);
+        if (!mod.empty())
         {
-            const za::String mod = qvr::mapinstall::madeFor(*e);
             for (const Ruleset& r : rulesets)
             {
                 for (za::SizeT i = 0; i < r.madeFor.count && own == ID; ++i)

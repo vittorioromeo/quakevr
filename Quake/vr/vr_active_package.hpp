@@ -5,5 +5,7 @@ namespace qvr::mapinstall
 {
 // Identity of the package mounted over the campaign. Empty for the stock game.
 [[nodiscard]] const za::String& active();
-void                            setActive(const za::String& sha);
+// Only applies to a map supplied by the mounted package.
+[[nodiscard]] za::String activeMapMod(const char* map);
+void                     setActive(const za::String& sha);
 } // namespace qvr::mapinstall

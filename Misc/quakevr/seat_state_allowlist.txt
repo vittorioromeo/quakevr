@@ -117,3 +117,5 @@ Quake/vr/vr_fixedclock.cpp|fixed Process One deterministic frame counter and sta
 Quake/vr/vr_modelcache.cpp|retention Process The process model cache retains matching sources across levels and campaign changes until the engine invalidates them.
 Quake/vr/vr_ad_files.cpp|versionNotice Process Report an unsupported AD installation once per process across campaign changes.
 Quake/vr/vr_campaign_registry.cpp|registry Process Campaign discovery and mounted package identity follow the shared search paths across maps and connections.
+Quake/vr/vr_mapcatalog.cpp|catalog Process Published package metadata serves every world and seat until the next index refresh.
+Quake/vr/vr_package_registry.cpp|packages Process Installed files and base search paths belong to the same host filesystem across campaign changes.

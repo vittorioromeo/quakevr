@@ -70,6 +70,7 @@ struct Installed
 {
     za::String sha;
     za::String title;
+    za::String mod; // available even before the online index arrives
     za::U64    bytes{0};
     int        files{0};
 };

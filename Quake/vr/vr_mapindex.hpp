@@ -131,6 +131,8 @@ struct Query
 // The Slipseer entries (vr_slipseer.cpp's, in their own arena), appended to Quaddicted's: the index then holds both,
 // and generation() moves on. Main thread. They stay when Quaddicted's index is fetched again.
 void setSlipseer(Index&& part);
+// Main thread only, after the download or cache read has completed.
+void publish(Index&& replacement);
 // How many entries each source has in the index now.
 [[nodiscard]] int countFrom(Source s);
 

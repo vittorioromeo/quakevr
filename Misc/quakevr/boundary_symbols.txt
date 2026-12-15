@@ -124,7 +124,6 @@ server -> client ?extension@flatkick@qvr@@YA_NAEAM0@Z
 server -> client ?extraPage@detail@posestudio@qvr@@YAHXZ
 server -> client ?featuresFromCvars@audio@qvr@@YA?AUFeatures@12@XZ
 server -> client ?fileName@geomodtex@qvr@@YAPEBDXZ
-server -> client ?find@mapindex@qvr@@YAPEBUEntry@12@AEBVString@za@@@Z
 server -> client ?fireSpeed@burnfx@qvr@@YAMXZ
 server -> client ?fireTime@burnfx@qvr@@YAMXZ
 server -> client ?firstSeat@local@toolgun@qvr@@YA_NXZ
@@ -186,13 +185,11 @@ server -> client ?hostedFoe@meleeshow@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?hostedLight@stealth@qvr@@YAMPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?hovering@cut@grass@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEAH11@Z
 server -> client ?idle@worldrelight@qvr@@YA_NXZ
-server -> client ?index@mapindex@qvr@@YAAEBUIndex@12@XZ
 server -> client ?init@netrag@qvr@@YAXXZ
 server -> client ?initClient@lagcomp@qvr@@YAXXZ
 server -> client ?initClient@navfollow@qvr@@YAXXZ
 server -> client ?initView@meleeaudit@qvr@@YAXXZ
 server -> client ?insideTexture@geomod@qvr@@YAPEBDPEBD@Z
-server -> client ?installedList@mapinstall@qvr@@YAAEBV?$Vector@UInstalled@mapinstall@qvr@@@za@@XZ
 server -> client ?isFloodModel@geomodwater@qvr@@YA_NPEBUqmodel_s@@@Z
 server -> client ?isMade@adweapons@qvr@@YA_NPEBD@Z
 server -> client ?isPart@layout@beastarmour@qvr@@YA_NAEBUBeastarmourKind@123@HH@Z
@@ -240,7 +237,6 @@ server -> client ?localWatch@detail@flatpress@qvr@@YA_NH@Z
 server -> client ?lyingLoadPort@view@qvr@@YA_NPEAUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@1MAEAU45@22@Z
 server -> client ?lyingMagBox@view@qvr@@YA_NPEAUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@1AEAY03U45@@Z
 server -> client ?lyingModelPoint@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_s@@AEBU34@11@Z
-server -> client ?madeFor@mapinstall@qvr@@YA?AVString@za@@AEBUEntry@mapindex@2@@Z
 server -> client ?makePending@icons@toolgun@qvr@@YAXH@Z
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
 server -> client ?marker@detail@posestudio@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@5@@Z
@@ -275,7 +271,6 @@ server -> client ?openScopes@profile@qvr@@YAHXZ
 server -> client ?outwardNormal@surf@grass@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEBUmsurface_s@@@Z
 server -> client ?overlayLines@axestick@qvr@@YAXPEBDU?$vec@$02M$0A@@glm@@AEBU34@MHM@Z
 server -> client ?ownSlot@clientprefs@qvr@@YAHXZ
-server -> client ?packageFor@mapinstall@qvr@@YA?AVString@za@@PEBD@Z
 server -> client ?pageCount@detail@posestudio@qvr@@YAHXZ
 server -> client ?pageTitle@detail@posestudio@qvr@@YAPEBDH@Z
 server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
