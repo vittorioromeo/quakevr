@@ -12098,3 +12098,9 @@ The editor sends placement and animation requests for its own connection. Server
 Rig Studio and Weapon Studio now pass the opening seat to server operations for positioning and removing subjects. Grid, stage and camera code exchange values rather than VM pointers. Weapon Studio shares grid spawning and cleanup, reads its owner's camera input and groups five overlooked settings.
 
 Windows dev and release checks, Android native, boundary probes and seat matrix passed. Flatscreen Rig Studio passed subjects 14, aim 4, armour 25, pose keys 14, grid 13 and quality-of-life 27. Weapon Studio passed 28 and scheduling 8 after the grouping fix.
+
+### Separate impact effects, scene commands and debris histories (2026-12-15)
+
+The server and client use a single constexpr material table. The server owns QC impact calls and debris lifetime. Each view keeps its own trail ages, frame guard and glow candidates. Scene cleanup retains guest authorization on the host. The menu gets cheat flags for the requesting seat.
+
+Windows dev, both release checks, Android native, boundary probes, 85 seat checks plus three layouts, guest permissions and network safety passed. Explosion debris 13/13, impact sound 21/21, QC smoke test 7 calls and scene count/cleanup exercised.

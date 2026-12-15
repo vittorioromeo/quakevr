@@ -12,7 +12,6 @@ vr/vr_box3d_diag
 vr/vr_box3d_gunbody
 vr/vr_builtins
 vr/vr_chainsaw
-vr/vr_cheats
 vr/vr_climb
 vr/vr_climbrope
 vr/vr_closeup_diag
@@ -23,7 +22,6 @@ vr/vr_dirparryviz
 vr/vr_drill
 vr/vr_drill_test
 vr/vr_drips
-vr/vr_explosiondebris
 vr/vr_flashlight
 vr/vr_flatkick
 vr/vr_flatlegsweep
@@ -35,7 +33,6 @@ vr/vr_hitmodel
 vr/vr_hitmodel_diag
 vr/vr_humlook
 vr/vr_humstudio
-vr/vr_impacts
 vr/vr_input
 vr/vr_inputlag
 vr/vr_ladders

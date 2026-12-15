@@ -2,6 +2,8 @@
 // vr_scene_count), the monsters frozen (vr_freeze_monsters), noclip steered as a headset's stick walks, when each
 // entity was made (.vr_born: the props made since the map loaded). See vr_cheats.hpp.
 
+#include "vr_cheats_scene.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_cheats.hpp"
 #include "q_items.h"
 #include "common.h"
@@ -10,24 +12,9 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "world.h"
-#include "glquake.h"
 #include "host.h"
 #include "cvars/vr_cvars_misc_f.hpp"
-#include "vr_decals.hpp"
-#include "vr_wounds.hpp"
-#include "vr_bodyblood.hpp"
-#include "vr_particles.hpp"
-#include "vr_explosiondebris.hpp"
-#include "vr_shells.hpp"
-#include "vr_rubble.hpp"
-#include "vr_autopump.hpp"
-#include "vr_smoulder.hpp"
-#include "vr_fireparticles.hpp"
-#include "vr_flamewobble.hpp"
-#include "vr_weaponfx.hpp"
-#include "vr_shock.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
 #include "vr_move.hpp"
@@ -44,19 +31,6 @@ namespace qvr::cheats
 namespace
 {
 
-// What vr_scene_clean takes: the server's parts (QC VR_SCENE_*, vr_cheats.qc), then the client's.
-enum : int
-{
-    Gibs        = 1,
-    Corpses     = 2,
-    Props       = 4,
-    Fires       = 8,
-    ServerParts = Gibs | Corpses | Props | Fires,
-    Decals      = 16,
-    Wounds      = 32,
-    Effects     = 64,
-    All         = 127
-};
 
 struct Word
 {
@@ -94,65 +68,6 @@ constexpr Word words[] = {{"gibs", Gibs},
         bits |= found;
     }
     return bits;
-}
-
-// The client's parts: cleared, or counted.
-void clientParts(int bits, bool clear)
-{
-    if (cls.state == ca_dedicated)
-    {
-        return;
-    }
-    if (!clear)
-    {
-        Con_Printf("scene (client): decals %d, wound masks %d, particles %d, casings %d, explosion debris %d\n",
-                   decals::liveCount(),
-                   wounds::liveCount(),
-                   particles::liveCount(),
-                   shells::liveCount(),
-                   explosiondebris::liveCount());
-        return;
-    }
-    if (bits & Decals)
-    {
-        decals::clear(); // (and the gore's drips, runs and pools: gore::clear)
-    }
-    if (bits & Wounds)
-    {
-        wounds::clear(); // every model's mask, the blood on your hands and gear
-        bodyblood::clear();
-    }
-    if (bits & Fires)
-    {
-        smoulder::clear();
-        fireparticles::clear();
-        flamewobble::clear();
-    }
-    if (bits & Effects)
-    {
-        particles::clear();
-        R_ClearParticles();
-        explosiondebris::clear();
-        explosiondebris::serverClear(); // (the server's chunks: a listen server's)
-        shells::clear();
-        rubble::clear();
-        autopump::clear();
-        smoulder::clear();
-        fireparticles::clear();
-        flamewobble::clear();
-        weaponfx::clear();
-        shock::clear();
-        ZA_MEMSET(cl_dlights, 0, sizeof(cl_dlights));
-    }
-    if (!(bits & (Decals | Wounds | Effects | Fires)))
-    {
-        return;
-    }
-    Con_Printf("scene (client): cleared%s%s%s%s\n",
-               bits & Decals ? " decals" : "",
-               bits & Wounds ? " wounds" : "",
-               bits & Effects ? " effects" : "",
-               bits & Fires ? " smoke" : "");
 }
 
 // The server's parts, by QC (VR_Scene_Clean: each removed as the game removes it), for sv_player.
@@ -356,32 +271,19 @@ void registerCommands()
     Cmd_AddCommand("vr_hurt", hurt_f);
 }
 
-const char* stateLine()
-{
-    if (cls.state != ca_connected)
-    {
-        return "Not in a game.";
-    }
-    int flags    = 0;
-    int movetype = MOVETYPE_WALK;
-    if (const edict_t* p = progs::playerEdict())
-    {
-        flags    = static_cast<int>(p->v.flags);
-        movetype = static_cast<int>(p->v.movetype);
-    }
-    const int   items = cl.items;
-    const char* on    = va("%s%s%s%s%s%s%s%s",
-                           flags & FL_GODMODE ? ", God" : "",
-                           movetype == MOVETYPE_NOCLIP ? ", Noclip" : "",
-                           flags & FL_NOTARGET ? ", Notarget" : "",
-                           movetype == MOVETYPE_FLY ? ", Fly" : "",
-                           items & IT_QUAD ? ", Quad" : "",
-                           items & IT_INVULNERABILITY ? ", Pentagram" : "",
-                           items & IT_INVISIBILITY ? ", Ring" : "",
-                           items & IT_SUIT ? ", Biosuit" : "");
-    return on[0] ? va("On: %s", on + 2) : "No cheats on.";
-}
 
+Status hostedStatus(int seat)
+{
+    if (!svstatus::local().active)
+        return {};
+    const progs::ServerVm vm;
+    const auto*           p = progs::loopbackPlayer(seat);
+    if (!p)
+        return {};
+    const auto flags = static_cast<int>(p->v.flags);
+    const auto move  = static_cast<int>(p->v.movetype);
+    return {(flags & FL_GODMODE) != 0, move == MOVETYPE_NOCLIP, (flags & FL_NOTARGET) != 0, move == MOVETYPE_FLY};
+}
 } // namespace qvr::cheats
 
 // SV_Physics, for each entity past the clients: whether it is a living monster frozen (vr_freeze_monsters; not in

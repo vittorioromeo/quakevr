@@ -452,3 +452,9 @@ server authoritative vr/vr_rigstudio_grid
 client local vr/vr_rigstudio
 server authoritative vr/vr_rigstudio_scene
 client local vr/vr_weaponstudio
+client local vr/vr_impacts
+server authoritative vr/vr_impacts_server
+server authoritative vr/vr_cheats
+client local vr/vr_cheats_client
+client local vr/vr_explosiondebris
+server authoritative vr/vr_explosiondebris_server
