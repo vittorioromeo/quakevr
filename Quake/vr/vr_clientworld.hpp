@@ -18,6 +18,7 @@ struct Hooks
     void (*notice)(const char*);
     void (*compareModels)(const char* const* names, int count, bool verbose, const char* summary);
 };
+void        loadError(const char* text);
 void        attach(const Hooks& hooks);
 void        attachLocalView();
 void        joined(int localSeat, int slot);

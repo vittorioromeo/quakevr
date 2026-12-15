@@ -294,6 +294,7 @@ shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
 shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
 shared process vr/vr_runlogs
+shared stateless vr/vr_save_context
 shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
@@ -373,7 +374,8 @@ client local vr/vr_seatmixed_test
 server authoritative vr/vr_seat_mixed_server
 client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
-client local vr/vr_continue vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
+server authoritative vr/vr_continue vr/vr_campaign_load
+client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
 client replicated vr/vr_mapcheck
 server authoritative vr/vr_mapcheck_server

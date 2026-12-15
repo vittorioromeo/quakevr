@@ -199,8 +199,10 @@ extern "C"
     const char* VR_HubMap(void);     // the hub the game starts in and returns to: vrstart
     int         VR_CanChangeCampaignMap(const char* map);
     int         VR_CanLoadCampaignSave(const char* text);
-    int VR_CanLoadSaveMap(const char* map,
-                          const char* text); // Host_Loadgame_f: the save's map in its campaign (vr_save_campaign), not its name's
+    int         VR_CanLoadSaveMap(
+        const char* map,
+        const char* text,
+        int* spawnCampaign); // Host_Loadgame_f: the save's map in its campaign (vr_save_campaign), not its name's
 
     // Official campaign context and read-only source roots.
     const char* VR_GameDirectoryRoot(const char* dir, int index);
@@ -277,8 +279,10 @@ extern "C"
     // vr_continue_rows_test's fixture: `save` copied to `copy` as a map package `sha`'s autosave (that package taken as
     // installed); save NULL: `copy` removed and the package forgotten. 1: done.
     int  VR_LaunchContinueTestFixture(const char* save, const char* copy, const char* sha);
-    void VR_SaveContext(char*  out,
-                        size_t size); // SaveData_Fill: the save's context lines (// qvr_campaign, qvr_package, ...)
+    void VR_SaveContext(char*       out,
+                        size_t      size,
+                        const char* title,
+                        double mapTime); // SaveData_Fill: the save's context lines (// qvr_campaign, qvr_package, ...)
     int  VR_SavePackage(const char* text,
                         const char* savepath,
                         char*       sha,

@@ -5558,6 +5558,13 @@ def campaign(s):
                 break
         time.sleep(0.1)
     text = open(path, encoding="latin-1").read() if path else ""
+    header = text.splitlines()[1] if "\n" in text else ""
+    totals = re.search(r'^"total_monsters" "(\d+)\.', text, re.M)
+    killed = re.search(r'^"killed_monsters" "(\d+)\.', text, re.M)
+    s.check("save summary uses the server's e1m2 title and monster counters",
+            totals and killed and int(totals[1]) > 0 and
+            header == ("%-22skills:%3d/%3d" % ("Castle of the Damned", int(killed[1]), int(totals[1]))).ljust(39).replace(" ", "_")
+            and "\n// qvr_map_title Castle of the Damned\n" in text, header)
     coop_line = re.search(r"^// qvr_coop (\d+) (\d+) (\d+)$", text, re.M)
     slots_in = re.findall(r"^// qvr_coopslot (\d+) 1 (\d+) ", text, re.M)
     s.note("the save: %s; %s; players in: %s" % (path, coop_line.group(0) if coop_line else None, slots_in))

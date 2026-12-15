@@ -1,10 +1,7 @@
 #pragma once
 namespace qvr::campaign
 {
-struct SaveOwner
-{
-    int health{}, armor{};
-};
-SaveOwner saveOwner();
-bool      loadNeedsDisconnect();
+bool loadNeedsDisconnect();
+bool campaignMultiplayerRequested();
+bool selectCampaign(int selected, bool developer, bool start, bool syncHub = true);
 } // namespace qvr::campaign

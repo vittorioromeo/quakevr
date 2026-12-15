@@ -1,3 +1,6 @@
+#include "vr_save_context.hpp"
+#include "vr_mapinstall.hpp"
+#include "vr_files.hpp"
 // vr_progs.cpp -- binds the Quake VR QuakeC entry points, globals and spawn parms.
 
 #include <stdio.h>
@@ -94,12 +97,13 @@ namespace
 {
 qvr::seat::LocalSink<qvr::clientworld::Hooks> localWorld;
 
-void loadError(const char* text)
+} // namespace
+using qvr::clientworld::loadError;
+void qvr::clientworld::loadError(const char* text)
 {
     if (const auto* view = localWorld.get())
         view->notice(text);
 }
-} // namespace
 
 void qvr::clientworld::attach(const Hooks& hooks)
 {
@@ -1731,4 +1735,26 @@ extern "C" int VR_ProbeRandom()
 extern "C" int VR_AllowLatePrecache()
 {
     return sv_bindings.isVrProgs;
+}
+
+extern "C" int VR_SavePackageReady(const char* text, const char* savepath)
+{
+    qvr::saves::SaveContext ctx;
+    readContext(text, savepath, ctx);
+    if (!ctx.package[0])
+    {
+        return 1;
+    }
+    if (qvr::mapinstall::installed(za::String{ctx.package}) &&
+        qvr::files::isDirectory(qvr::mapinstall::packageFolder(za::String{ctx.package}).cStr()))
+    {
+        return 1;
+    }
+    Con_Printf(
+        "Saves: this save was made in the map package %s (%.16s), which is not installed: not loaded. Install it "
+        "again from the main menu's Download Maps to load it.\n",
+        packageName(ctx),
+        ctx.package);
+    loadError(va("This save needs the map package\n%s\nwhich is not installed: not loaded", packageName(ctx)));
+    return 0;
 }

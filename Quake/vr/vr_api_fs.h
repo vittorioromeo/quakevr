@@ -39,8 +39,8 @@ extern "C"
     void COM_AddAddonPath(const char* path);
     void VR_AddReliefsPath(
         void); // COM_InitFilesystem: <last basedir>/reliefs (Setup's Dwell/Quoth reliefs) at the bottom of the base search path
-    void VR_CheckSpawnCampaignMap(
-        const char* map); // SV_SpawnServer: the map against the running campaign (Host_Error, never a switch)
+    void VR_CheckSpawnCampaignMap(const char* map, int savedCampaign); // SV_SpawnServer: the map against the running
+                                                                       // campaign (Host_Error, never a switch)
     void VR_ReloadVRGameKeepCampaign(void); // vr_gamedir.cpp: the game folders rebuilt, the selected campaign kept
     int  VR_QuakeVRMounted(void); // vr_gamedir.cpp: quakevr is on the search path	// common.c: a map package's folder
                                   // on top of the search path (vr_mapinstall.cpp)

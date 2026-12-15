@@ -174,8 +174,6 @@ void packageMaps(const za::String& sha, za::Vector<za::String>& out);
 bool activate(const za::String& sha);
 // The package `map` is played from ("" : the stock game's, or none has it).
 [[nodiscard]] za::String packageFor(const char* map);
-// The `map` Play queued: true (and forgotten) when it is the active package's own.
-[[nodiscard]] bool playPendingFor(const char* map);
 
 // A byte count as the console and the page show it ("5.1 MB").
 [[nodiscard]] za::String formatBytes(za::U64 bytes);
