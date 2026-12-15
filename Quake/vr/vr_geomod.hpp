@@ -171,7 +171,7 @@ inline constexpr const char* coreName = "qvrconcretecore";
 // The walls' insides (geomodinsides, his words 2026-12-11: "a dedicated texture for the wall's insides ... on a
 // per-material basis"): a face a cut makes inside a wall (a crater's, the promote's box and splits: vr_deform.cpp
 // cutSolve, vr_geomod.cpp piecesOf) takes insideTexture(the wall's texture), world-aligned; the wall's own faces keep
-// theirs. The mapping is data: quakevr/data/geomod_insides.txt, read at each map's load (prepareRock) -- `texture
+// theirs. The mapping is data: quakevr/data/geomod_insides.txt, read at each map's load (loadMaterials) -- `texture
 // <glob> <inside>` and `material <name> <inside>` rules (the wall's material: blastcarve::materialOf), the first
 // that matches wins; an inside is a built-in below (metal: dark brushed steel plates with rivets; wood: raw splintered
 // timber; stone: a broken stone core; brick: broken brick courses; concrete: grey aggregate; dirt: soil), `rock` (the bedrock's),
@@ -191,9 +191,13 @@ inline constexpr int builtinTextureMax = 2 + insideCount; // the bedrock, the co
 // `wall` itself when no rule gives another (or it is null or empty). Pure: any thread (the carves' pool).
 [[nodiscard]] const char* insideTexture(const char* wall);
 
+// Read once before server spawn or when loading a remote replica, before publishing any carve work.
+void               loadMaterials();
+[[nodiscard]] bool usesInside(const char* name);
+
 // geomodcutpool: the built-ins (the bedrock, the core, the insides the rules use) made and uploaded at the map's load
 // when carving is on (VR_NewMap's prewarm), not by the first piece that takes one: 8-15 ms of that piece's build, the
-// promote's frame on vrstart. The insides' rules read again first.
+// promote's frame on vrstart.
 void prepareRock();
 // geomodbatch: the built-ins made so far (their texture loaded), into `out` (builtinTextureMax at most): the world's
 // texture arrays take them too (vr_worldarrays.cpp), so that the pieces' cut faces merge into the world's draws on the

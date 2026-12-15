@@ -1426,6 +1426,12 @@ def dedicated(s):
             "%s; %s" % (host.strip(), every.strip()))
     srv.cmd("coop 1; deathmatch 0; skill 1; map e1m1; vr_mp_status")
     srv.wait(r"mp_server: map=e1m1", 120, what="the server on e1m1")
+    # Query before any client connects. The authoritative simulation needs the shipped marks at spawn.
+    since = srv.mark()
+    srv.cmd("vr_geomod_tex adoor01_2")
+    _, mark = srv.wait(r"vr_geomod_tex: adoor01_2 ", 10, since, "a marked door material")
+    s.check("the server loads material overrides without a renderer", "material wood (its mark)" in mark and "inside qvrinwood" in mark,
+            mark.strip())
     _, empty = srv.wait(r"status: e1m1 \(coop, skill 1\) \| 0 of 4 players \| map ", 30, what="the empty server's status line")
     s.check("the dedicated server's status line at the map's start (map, mode, players, times)", True, empty.strip())
     a = s.client("A").start()
@@ -1445,6 +1451,16 @@ def dedicated(s):
     srv.cmd("status")
     _, row = srv.wait(r"^#1\s+A\s+.* \d+ ms", 10, since, "status's row for A")
     s.check("status gives each player's ping", True, row.strip())
+
+    def materials(peer):
+        since = peer.mark()
+        peer.cmd("vr_brush_textures summary")
+        _, line = peer.wait(r"brush textures: ", 10, since, "e1m1 brush materials")
+        return re.search(r"brush textures: (\d+) \(current (.*)\)", line).groups()
+
+    server, client = materials(srv), materials(a)
+    s.check("the dedicated server and client see the same usable wall materials and default",
+            int(server[0]) > 0 and server == client, f"server {server}, client {client}")
     since = a.mark()
     a.cmd("pause")
     _, refused = a.wait(r"Pause not allowed", 10, since, "A's pause refused")

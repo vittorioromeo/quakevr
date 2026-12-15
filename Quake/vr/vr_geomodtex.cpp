@@ -24,6 +24,7 @@
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomodtex.hpp"
+#include "vr_shared_world.hpp"
 
 #include <stdlib.h>
 
@@ -50,7 +51,7 @@ struct Table
     bool                         saved{true};
     char                         pathText[MAX_OSPATH]{};
 };
-Table table; // seat-shared: the textures' marks are the world's (one file, read by the carves)
+seat::SharedWorld<Table, seat::Replication::Authoritative> marksTable{"texture destruction marks"};
 
 constexpr const char* fileHead =
     "// quakevr/data/geomod_textures.txt -- each texture's destruction marks (texmarksmat; Quake/vr/vr_geomodtex.hpp).\n"
@@ -68,8 +69,9 @@ constexpr const char* fileHead =
 
 [[nodiscard]] int findEntry(const char* texture)
 {
-    const char* name = baseName(texture);
-    const int   n    = table.count.loadAcquire();
+    const auto& table = marksTable.get();
+    const char* name  = baseName(texture);
+    const int   n     = table.count.loadAcquire();
     for (int i = 0; i < n; ++i)
     {
         if (!q_strcasecmp(table.entries[static_cast<za::SizeT>(i)].name, name))
@@ -158,6 +160,7 @@ constexpr const char* fileHead =
 
 bool save()
 {
+    auto&           table = marksTable.get();
     za::Vector<int> order;
     const int       n = table.count.loadAcquire();
     for (int i = 0; i < n; ++i)
@@ -169,7 +172,7 @@ bool save()
     }
     za::insertionSort(order.begin(),
                       order.end(),
-                      [](const int a, const int b)
+                      [&table](const int a, const int b)
     {
         return q_strcasecmp(table.entries[static_cast<za::SizeT>(a)].name, table.entries[static_cast<za::SizeT>(b)].name) <
                0;
@@ -209,7 +212,7 @@ bool save()
 
 void ensureLoaded()
 {
-    if (!table.loaded)
+    if (!marksTable.get().loaded)
     {
         load();
     }
@@ -218,14 +221,15 @@ void ensureLoaded()
 void print(const char* texture)
 {
     const Marks m = marksOf(texture);
-    Con_Printf("vr_geomod_tex: %s material %s (%s), size %.2f, resist %.2f, debris %.2f, weight %.2f\n",
+    Con_Printf("vr_geomod_tex: %s material %s (%s), size %.2f, resist %.2f, debris %.2f, weight %.2f, inside %s\n",
                baseName(texture),
-               blastcarve::materialName(blastcarve::materialOf(texture)),
+               blastcarve::materialName(blastcarve::materialOf(texture, m)),
                m.material >= 0 ? "its mark" : "its name",
                static_cast<double>(m.size),
                static_cast<double>(m.resist),
                static_cast<double>(m.debris),
-               static_cast<double>(m.weight));
+               static_cast<double>(m.weight),
+               geomod::insideTexture(texture));
 }
 
 // vr_geomod_tex <texture> [material <name|auto>] [size x] [resist x] [debris x] [weight x]: a texture marked from the
@@ -289,11 +293,12 @@ Marks marksOf(const char* texture)
         return Marks{};
     }
     const int i = findEntry(texture);
-    return i >= 0 ? table.entries[static_cast<za::SizeT>(i)].marks : Marks{};
+    return i >= 0 ? marksTable.get().entries[static_cast<za::SizeT>(i)].marks : Marks{};
 }
 
 bool set(const char* texture, const Marks& m)
 {
+    auto& table = marksTable.get();
     ensureLoaded();
     if (!texture || !texture[0])
     {
@@ -327,6 +332,7 @@ bool set(const char* texture, const Marks& m)
 
 void load()
 {
+    auto& table  = marksTable.get();
     table.loaded = true;
     table.saved  = true;
     table.count.storeRelease(0);
@@ -372,6 +378,7 @@ void load()
 
 int count()
 {
+    const auto& table = marksTable.get();
     ensureLoaded();
     int       n = 0;
     const int c = table.count.loadAcquire();
@@ -389,14 +396,14 @@ const char* fileName()
 
 bool saved()
 {
-    return table.saved;
+    return marksTable.get().saved;
 }
 
 const char* statusLine(const char* texture, const int line)
 {
     ensureLoaded();
     const Marks                m   = marksOf(texture);
-    const blastcarve::Material mat = blastcarve::materialOf(texture);
+    const blastcarve::Material mat = blastcarve::materialOf(texture, m);
     if (line == 0)
     {
         char why[32];

@@ -332,6 +332,7 @@
 #include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
+#include "vr_brush_materials.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
@@ -2631,6 +2632,14 @@ extern "C" void VR_Init()
              bodycal::migrate,
              gfxpresets::firstStartForGpu,
              bodycal::endPreview});
+        brushes::attachMaterials({[](const char* name) -> texture_s*
+        {
+            if (auto* rock = geomod::rockTexture(name))
+                return rock;
+            return ladders::texture(name);
+        },
+                                  lightfixtures::dark,
+                                  lightfixtures::unlitTwin});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }

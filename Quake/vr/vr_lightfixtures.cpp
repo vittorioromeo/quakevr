@@ -81,28 +81,9 @@ struct Twin
 za::Vector<za::UniquePtr<Twin>> twins; // seat-shared: the one world's textures
 } // namespace
 
-bool lightTexture(const char* name)
-{
-    return name && name[0] != '*' && q_strncasecmp(name, "sky", 3) != 0 &&
-           (q_strcasestr(name, "light") || q_strcasestr(name, "lite"));
-}
-
 const za::Vector<Dark>& dark()
 {
     return state.dark;
-}
-
-bool onDark(const za::Vector<Dark>& dark, const glm::dvec3& p, const glm::dvec3& n)
-{
-    for (const Dark& d : dark)
-    {
-        if (glm::dot(d.normal, n) > 0.99 && za::abs(glm::dot(d.normal, p) - d.dist) < 1.0 &&
-            glm::all(glm::greaterThan(p, d.lo - 1.0)) && glm::all(glm::lessThan(p, d.hi + 1.0)))
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 texture_t* unlitTwin(texture_t* t)

@@ -147,7 +147,12 @@ const char* materialName(Material m)
 
 Material materialOf(const char* texture)
 {
-    const int marked = geomodtex::marksOf(texture).material;
+    return materialOf(texture, geomodtex::marksOf(texture));
+}
+
+Material materialOf(const char* texture, const geomodtex::Marks& marks)
+{
+    const int marked = marks.material;
     return marked >= 0 && marked < static_cast<int>(Material::Count) ? static_cast<Material>(marked) : namedMaterial(texture);
 }
 

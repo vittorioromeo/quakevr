@@ -26,7 +26,6 @@
 #include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_random.hpp"
-#include "vr_textweaks.hpp"
 #include "vr_geomoddoors_frac.hpp"
 #include "vr_hullleaves.hpp"
 
@@ -553,7 +552,7 @@ void putf(za::Vector<byte>& out, float v)
 }
 
 // The model file of the piece `r` (an alias model: one skin, one frame, its origin its centroid).
-[[nodiscard]] byte* buildFile(const Recipe& r, unsigned int* path_id)
+[[nodiscard]] byte* buildFile(const Recipe& r, unsigned int* path_id, Palette& palette)
 {
     const qmodel_t* door = doorModel(r.sub);
     Region          region;
@@ -668,7 +667,7 @@ void putf(za::Vector<byte>& out, float v)
         const byte* px = reinterpret_cast<const byte*>(p.tex + 1);
         const int   tw = static_cast<int>(p.tex->width), tht = static_cast<int>(p.tex->height);
         za::U8      look[256]; // (textweaks: the door's look, in the palette's nearest colours)
-        const bool  tweaked = textweaks::paletteOf(p.tex, look);
+        const bool  tweaked = palette(p.tex, look);
         for (int y = 0; y < p.h; ++y)
         {
             const double tt = p.tmin + (static_cast<double>(y - patchPad) + 0.5) / scale;
@@ -960,10 +959,10 @@ bool mainTextureOf(int sub, char (&out)[16])
     return t != nullptr;
 }
 
-byte* derivedFile(const char* nm, unsigned int* path_id)
+byte* derivedFile(const char* nm, unsigned int* path_id, Palette& palette)
 {
     Recipe r;
-    return parse(nm, r) ? buildFile(r, path_id) : nullptr;
+    return parse(nm, r) ? buildFile(r, path_id, palette) : nullptr;
 }
 
 bool isModel(const char* nm)
