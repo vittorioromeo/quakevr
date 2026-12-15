@@ -14,6 +14,7 @@
 
 #include "vr_api_progs.h"
 #include "vr_climbrope.hpp"
+#include "vr_climbrope_wire.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -2166,43 +2167,6 @@ void step(Rope& r, float dt)
     r.jostle = za::max(dt > 0.f ? za::max(knock / dt, za::min(climbed / dt, climbKnock)) : 0.f, kicked);
 }
 
-// (chainbunch3, his VR note 2026-12-05 18:53: "the chain links still bunch together") Writes rope `r`'s pieces' rest
-// lengths (QVR_SVC_ROPEREST): the client lays its drawn links and braid along them (braidNodes). Before, it took each
-// piece's longest length seen as its rest; a chain stretches (only its shortening is limited), so a piece once pulled
-// long (a slam into a wall, a hard swing) was drawn from then on with that many more links squeezed into it: its links
-// bunched for good while the server's spacing was right.
-// How many rest lengths writeRest writes for `r`: 1 when its pieces all share one (count byte 0), else each (at most
-// 255), 0 for none: then no message at all (gemrev2 2.1: a count of 0 means "one shared" to parseRest, which read a
-// float never written; and gemrev2 perf 4: writeSize reserves what is written, not 4 bytes a piece for a uniform rope).
-[[nodiscard]] za::SizeT restFloats(const Rope& r, bool& same)
-{
-    const za::SizeT n = r.rest.size();
-    same              = n > 0;
-    for (za::SizeT j = 1; j < n && same; j++)
-    {
-        same = r.rest[j] == r.rest[0];
-    }
-    return same ? 1 : za::min(n, static_cast<za::SizeT>(255));
-}
-
-void writeRest(sizebuf_t* msg, int num, const Rope& r)
-{
-    bool            same  = false;
-    const za::SizeT count = restFloats(r, same);
-    if (count == 0)
-    {
-        return;
-    }
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_ROPEREST);
-    MSG_WriteShort(msg, num);
-    MSG_WriteByte(msg, same ? 0 : static_cast<int>(count));
-    for (za::SizeT j = 0; j < count; j++)
-    {
-        MSG_WriteFloat(msg, r.rest[j]);
-    }
-}
-
 // Writes rope `num` to `msg` (as it is, or gone); `withRest`: its rest lengths too (writeRest).
 void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
 {
@@ -2247,7 +2211,7 @@ void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
     }
     if (r && withRest)
     {
-        writeRest(msg, num, *r);
+        climbrope::writeRest(msg, num, r->rest);
     }
     // (ropephys2) A loose rope's carrier, its own message (the flags byte above is full)
     if (r && r->loose)
@@ -2265,7 +2229,7 @@ void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
 [[nodiscard]] int writeSize(const Rope& r, bool withRest)
 {
     bool            same  = false;
-    const za::SizeT count = withRest ? restFloats(r, same) : 0;
+    const za::SizeT count = withRest ? climbrope::restFloats(r.rest, same) : 0;
     return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0) +
            (count > 0 ? 5 + 4 * static_cast<int>(count) : 0);
 }
@@ -2310,17 +2274,21 @@ void wireTest_f()
         sizebuf_t buf{};
         buf.data    = data;
         buf.maxsize = sizeof(data);
-        writeRest(&buf, num, c.r);
+        climbrope::writeRest(&buf, num, c.r.rest);
         MSG_WriteByte(&buf, mark);
         const sizebuf_t saved = net_message;
         const int       read  = msg_readcount;
         net_message           = buf;
         MSG_BeginReading();
-        bool parsed = true;
+        bool parsed = c.r.rest.empty();
         if (MSG_ReadByte() == protocol::svc_quakevr)
         {
             parsed = MSG_ReadByte() == protocol::QVR_SVC_ROPEREST;
-            climbrope::parseRest();
+            za::Vector<float> decoded;
+            parsed = parsed && MSG_ReadShort() == num && climbrope::readRest(&decoded, c.r.p.size()) &&
+                     decoded.size() == za::min(c.r.rest.size(), static_cast<za::SizeT>(255));
+            for (za::SizeT k = 0; parsed && k < decoded.size(); ++k)
+                parsed = decoded[k] == c.r.rest[k];
         }
         else
         {
@@ -2336,6 +2304,16 @@ void wireTest_f()
                    mark,
                    msg_readcount,
                    buf.cursize);
+        if (!c.r.rest.empty())
+        {
+            MSG_BeginReading();
+            msg_readcount = 4; // opcode, subcode and entity
+            tally.check(climbrope::readRest(nullptr, 0) && MSG_ReadByte() == mark, name, "skip an unknown rope");
+            MSG_BeginReading();
+            msg_readcount = 4;
+            net_message.cursize -= 2; // no marker and missing the final payload byte
+            tally.check(!climbrope::readRest(nullptr, 0) && msg_badread, name, "reject a truncated rope");
+        }
         net_message   = saved;
         msg_readcount = read;
         msg_badread   = false;

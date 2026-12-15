@@ -22,7 +22,10 @@
 #pragma once
 
 #include <glm/vec3.hpp>
-#include "vr_hands.hpp"
+namespace qvr::hands
+{
+struct State;
+}
 
 #include "Zancle/Base/IntTypes.hpp"
 
@@ -145,7 +148,7 @@ void heavyKick(int hand);
 // The kick's angular speed (deg/s) for a weapon of `slot` held `twoHanded` (0: none).
 [[nodiscard]] float kickSpeed(int slot, float twoHanded);
 
-// vr_throw_table, vr_weight_test, vr_weight_table (vr_weight_diag.cpp).
+// vr_throw_table, vr_weight_test (vr_weight_diag.cpp).
 void registerDiagCommands();
 void registerCommands();
 

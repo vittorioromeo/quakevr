@@ -6,6 +6,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_weight_internal.hpp"
 #include "vr_box3d.hpp"
+#include "vr_progs.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
@@ -446,10 +447,12 @@ void weightDiagTest_f()
     }
 }
 
+} // namespace
+
 // vr_weight_table: every weapon's and prop's mass and what the weight makes of its damage and its speed thresholds (the
 // damage curve, the thing's own Melee and Throw Damage x, heavy leniency), and the level's other things' (their mass as
 // the game has it: Box3D's).
-void table_f()
+void detail::printWeightTable(const Load (&held)[2])
 {
     using weapons::Key;
     Con_Printf(
@@ -521,7 +524,7 @@ void table_f()
     // What each hand holds, as the weight has it (tests: a held prop's Size and Mass x weigh it again at once).
     for (int hand = 1; hand >= 0; hand--)
     {
-        if (const Load l = load(hand); l.valid && !l.empty)
+        if (const Load& l = held[hand]; l.valid && !l.empty)
         {
             Con_Printf("hand %s: %s %.2f kg\n", hand == 1 ? "main" : "off", l.model ? l.model : "?", l.mass);
         }
@@ -531,15 +534,7 @@ void table_f()
     {
         return;
     }
-    qcvm_t* const old = qcvm;
-    if (old != &sv.qcvm)
-    {
-        if (old)
-        {
-            PR_SwitchQCVM(nullptr);
-        }
-        PR_SwitchQCVM(&sv.qcvm);
-    }
+    const progs::ServerVm  vm;
     za::Vector<za::String> seen;
     for (int i = 1; i < sv.qcvm.num_edicts; i++)
     {
@@ -563,16 +558,10 @@ void table_f()
                 props::value(slot, props::Key::ThrowDamage));
         }
     }
-    if (old != &sv.qcvm)
-    {
-        PR_SwitchQCVM(nullptr);
-        if (old)
-        {
-            PR_SwitchQCVM(old);
-        }
-    }
 }
 
+namespace
+{
 // vr_throw_table [hand speed m/s] [flick m/s]: throws by weight (throwVelocity), for the weapons and props that have a
 // mass: a throw whose hand's estimate is that fast (8 m/s: a hard overarm throw), that much of it the wrist's flick
 // (2), the flick along it. Each: the speed it leaves at and its reach (level ground, at 45 degrees, at
@@ -1028,7 +1017,6 @@ void registerDiagCommands()
     Cmd_AddCommand("vr_heavy_wiggle", heavyWiggle_f);
     Cmd_AddCommand("vr_throw_table", throwTable_f);
     Cmd_AddCommand("vr_weight_test", weightDiagTest_f);
-    Cmd_AddCommand("vr_weight_table", table_f);
 }
 
 } // namespace qvr::weight

@@ -97,7 +97,7 @@ Local local; // seat-shared: the headset's (one headset: seat 1 alone plays in V
     {
         return false;
     }
-    const int served = hull::localProne();
+    const int served = hull::localProne(CL_SeatIndex());
     return served >= 0 ? served == 1 : s.headHeight * units::metresToUnits() < vr_prone_eye.value;
 }
 

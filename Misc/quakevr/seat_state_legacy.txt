@@ -1860,10 +1860,6 @@ Quake/vr/vr_collectfx.cpp|collectfxClientStateReset 1
 Quake/vr/vr_collectfx.cpp|items 1
 Quake/vr/vr_comfortfade.cpp|@cl 5
 Quake/vr/vr_comfortfade.cpp|comfortfadeClientStateReset 1
-Quake/vr/vr_comfortfade.cpp|fadeEnd 1
-Quake/vr/vr_comfortfade.cpp|fadeStart 1
-Quake/vr/vr_comfortfade.cpp|holdShare 1
-Quake/vr/vr_comfortfade.cpp|shown 1
 Quake/vr/vr_config_diag.cpp|configTest 1
 Quake/vr/vr_continue.cpp|@cl 2
 Quake/vr/vr_continue.cpp|autosaveCount 1
@@ -3250,9 +3246,6 @@ Quake/vr/vr_lootbeams.cpp|@currentCtx 2
 Quake/vr/vr_lootbeams.cpp|lootbeamsScratch 1
 Quake/vr/vr_lootbeams_server.cpp|@qcvm 4
 Quake/vr/vr_lootbeams_server.cpp|@sv 3
-Quake/vr/vr_lowceil.cpp|lowceilClientStateReset 1
-Quake/vr/vr_lowceil.cpp|messageShown 1
-Quake/vr/vr_lowceil.cpp|share 1
 Quake/vr/vr_magholster.cpp|@cl 13
 Quake/vr/vr_magholster.cpp|@cl_entities 2
 Quake/vr/vr_magholster.cpp|@cls 2
@@ -5159,8 +5152,7 @@ Quake/vr/vr_weight.cpp|@cl 2
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2
 Quake/vr/vr_weight.cpp|traceFile 1
-Quake/vr/vr_weight_diag.cpp|@qcvm 1
-Quake/vr/vr_weight_diag.cpp|@sv 6
+Quake/vr/vr_weight_diag.cpp|@sv 3
 Quake/vr/vr_weight_server.cpp|@sv 2
 Quake/vr/vr_window.cpp|camera 1
 Quake/vr/vr_window.cpp|currentEye 1

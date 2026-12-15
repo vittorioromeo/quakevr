@@ -1,44 +1,8 @@
 #pragma once
 
-// vr_weight_internal.hpp -- what vr_weight.cpp (see vr_weight.hpp) shares with its diagnostics, vr_weight_diag.cpp.
-// Internal: included by those two alone. What was the file's anonymous namespace and both use is namespace
-// weight::detail: its types and variables here (each variable one object: inline), its functions declared here
-// and defined in the file that owns them.
-
-#include "vr_modelmetadata.hpp"
+// Spring integration and diagnostic inputs.
 #include "vr_weight.hpp"
-#include "vr_box3d.hpp"
-#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "vr_fatigue.hpp"
-#include "vr_held.hpp"
-#include "vr_main.hpp"
-#include "vr_meleehud.hpp"
-#include "vr_profile.hpp"
-#include "vr_props.hpp"
-#include "vr_protocol.hpp"
-#include "vr_twohand.hpp"
-#include "vr_units.hpp"
-#include "vr_weapons.hpp"
-
-#include "Zancle/Algorithm/Find.hpp"
-#include "Zancle/Base/GetArraySize.hpp"
-#include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Atan2.hpp"
-#include "Zancle/Math/Ceil.hpp"
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Exp.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Pow.hpp"
-#include "Zancle/Math/Remainder.hpp"
-#include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
-
-
-#include <stdio.h>
 
 namespace qvr::weight::detail
 {
@@ -67,6 +31,8 @@ struct Body
     double kickAt{-1.0};   // vr_gametime: a heavy one-handed shot's kick (heavy handling: the slower recovery after it)
     float  kickShare{0.f}; // and its share (heft x the hand's share alone)
 };
+
+void printWeightTable(const Load (&held)[2]);
 
 // Heavy handling: the wrist's stiffness and damping on what hand holds, times these (1: as light), from its one-handed
 // struggle and a recovering kick (Load::struggle, Load::kick).

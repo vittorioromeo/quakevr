@@ -7643,10 +7643,11 @@ extern "C" void VR_SetupViewEntities()
     {
         QVR_PROFILE("view blood shock smoke");
         dripBlood(s);
-        shock::frame(s);      // the lightning gun in water's arcs and flash (vr_lg_water)
-        smoulder::frame();    // smoke off the bodies the lightning struck or fire burnt (vr_smoulder)
-        lowceil::frame(s);    // standing up under a low ceiling: the view dark, the message (vr_lowceil)
-        comfortfade::frame(); // the view back from black after a scripted teleport (vr_comfortfade)
+        shock::frame(s);   // the lightning gun in water's arcs and flash (vr_lg_water)
+        smoulder::frame(); // smoke off the bodies the lightning struck or fire burnt (vr_smoulder)
+        const int   viewSeat = CL_SeatIndex();
+        const float darkness = lowceil::frame(viewSeat, s);
+        comfortfade::frame(V_SeatViewOf(viewSeat)->comfort, darkness);
     }
     {
         QVR_PROFILE("view buttons");

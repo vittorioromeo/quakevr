@@ -102,7 +102,7 @@ void moveSize(const edict_t* ent, float& width, float& height);
 
 // The client's lean recentring (worldtrace::playerBoxFits): the player's box, narrowed, from start to end in the
 // world: 1 if it gets there, 0 if not, -1 when narrowing is off (Quake's hull 1 is used).
-[[nodiscard]] int playerBoxFits(qmodel_t* world, const glm::vec3& start, const glm::vec3& end);
+[[nodiscard]] int playerBoxFits(int seatIndex, qmodel_t* world, const glm::vec3& start, const glm::vec3& end);
 
 // A remote client's prediction (vr_predict.cpp): the player's box `width` wide (the server's vr_hull_width; 0: Quake's
 // 32) and `height` tall over his feet (crouchedHeight; 0: hull 1's) from start to end against `model` (the client's map
@@ -137,11 +137,11 @@ void updateCrouch(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch, bo
 // His box's height over his feet while crouched or lying (moveBox's; 0: standing, Quake's hull 1).
 [[nodiscard]] float crouchedHeight(const edict_t* ent);
 // The local player (client 1 of this server) lying down: 1, 0; -1 with no server here (a client of another one).
-[[nodiscard]] int localProne();
+[[nodiscard]] int localProne(int seatIndex);
 // Whether the local player, lying down, could get up: the lowest crouched box fits where he is (updateCrouch's own test
 // for the rise). True when he is not lying or there is no server here (nothing to ask: the server decides).
 // Flat-screen play's ways out of lying down (vr_flatplay.cpp: the prone key, the crouch) ask it first.
-[[nodiscard]] bool localRiseFits();
+[[nodiscard]] bool localRiseFits(int seatIndex);
 // A client playing flat-screen (-flatscreenmode: .vr_flatscreen, as his last move said), and whether that move held his
 // crouch key (protocol::moveFlatCrouchBit): the slide (vr_flatmove.cpp) starts from it, the lean's hit boxes need the first.
 [[nodiscard]] bool isFlat(const edict_t* ent);
@@ -151,7 +151,7 @@ void updateCrouch(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch, bo
 // rises into a ceiling his box is kept under (updateCrouch, the key let go: standing if it fits, else the tallest
 // crouched box that does, else the one he has: the headset's checks); -1 standing, while his crouch key holds him down
 // (that box follows his own lowered eyes and is no ceiling to them), or no server here (no limit).
-[[nodiscard]] float localEyeCap();
+[[nodiscard]] float localEyeCap(int seatIndex);
 // Standing up under a low ceiling (vr_lowceil; updateCrouch): a headset player lying or crouched whose real head rises
 // into the ceiling over his box: 0 not, 1 lying (lie back down), 2 crouched (crouch back down). Held, he keeps his box
 // and stays where he is (crouchSpeedMax 0, the arms' crawl, VR_ClientRoomscaleMove, VR_ClientTeleport).
@@ -170,7 +170,7 @@ struct LocalHold
     float ceiling{0.f};
     float top{0.f};
 };
-[[nodiscard]] LocalHold localHold();
+[[nodiscard]] LocalHold localHold(int seatIndex);
 // SV_AirMove (vr_crouch_speed): the stick's most speed `maxspeed` for a client crouched (his eyes from updateCrouch under
 // the tallest crouched box's top: down to vr_crouch_speed_scale of it 8 units under, never over 90% of the stealth AI's
 // footsteps' speed, vr_stealth_run_speed), eased in and out over 0.25 s (one call a server frame); as it is standing.

@@ -66,19 +66,27 @@ extern "C"
 // and HUD's draws take the seat's (V_RenderView, SCR_UpdateScreen's 2D pass: the current seat's, passed down); a
 // message or command that changes them (a hit's kick, v_cshift, a centre print, +showscores) the current seat's.
 #define SEAT_PROBEGRID 8 // split11: seatview_t's probegrid, blocks a side
+    typedef struct seatcomfort_s
+    {
+        double   fadeStart, fadeEnd;
+        float    ceilingShare;
+        qboolean shown, messageShown;
+    } seatcomfort_t;
+
     typedef struct seatview_s
     {
-        vec3_t   punchangles[2]; // cl.punchangle as the view saw it: 0 now, 1 before (johnfitz's v_punchangles)
-        float    dmg_time, dmg_roll, dmg_pitch; // a hit's kick (V_ParseDamage)
-        float    blend[4];                      // the screen's tint, rgba 0..1 (v_blend)
-        cshift_t contents;         // v_cshift's empty contents' tint (cshift_empty; the demo rewind keeps it)
-        float    gunyaw, gunpitch; // CalcGunAngle's smoothing (its old statics)
-        float    stepz;            // V_CalcRefdef's stair smoothing (its old static oldz)
-        float    bob;     // V_CalcRefdef's walk bob this frame (units up; a flat body is posed without it: flatbob)
-        float    liftz;   // the view entity's height last frame (a lift's rise followed: VR_ViewLiftRise)
-        vrect_t  rect;    // the window area this seat's view and HUD are drawn in: the whole window until
-                          // the layouts (SPLITSCREEN.md phases 7, 11: SCR_SeatRect)
-        vrect_t viewrect; // the 3D view's part of it (scr_vrect: viewsize, the status bar's room)
+        seatcomfort_t comfort;
+        vec3_t        punchangles[2]; // cl.punchangle as the view saw it: 0 now, 1 before (johnfitz's v_punchangles)
+        float         dmg_time, dmg_roll, dmg_pitch; // a hit's kick (V_ParseDamage)
+        float         blend[4];                      // the screen's tint, rgba 0..1 (v_blend)
+        cshift_t      contents;         // v_cshift's empty contents' tint (cshift_empty; the demo rewind keeps it)
+        float         gunyaw, gunpitch; // CalcGunAngle's smoothing (its old statics)
+        float         stepz;            // V_CalcRefdef's stair smoothing (its old static oldz)
+        float         bob;   // V_CalcRefdef's walk bob this frame (units up; a flat body is posed without it: flatbob)
+        float         liftz; // the view entity's height last frame (a lift's rise followed: VR_ViewLiftRise)
+        vrect_t       rect;  // the window area this seat's view and HUD are drawn in: the whole window until
+                             // the layouts (SPLITSCREEN.md phases 7, 11: SCR_SeatRect)
+        vrect_t viewrect;    // the 3D view's part of it (scr_vrect: viewsize, the status bar's room)
         // phase 7: the seat's last drawn view (gl_screen.c SCR_DrawSeats; vr_seat_render_test reads them)
         int      drawnframes; // its tile drawn this many times
         vrect_t  drawnrect;   // the tile it was drawn in

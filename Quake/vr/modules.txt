@@ -347,7 +347,7 @@ client replicated vr/vr_serverrules
 server authoritative vr/vr_serverrules_server
 client local vr/vr_heldpose
 server authoritative vr/vr_heldpose_server
-shared replicated vr/vr_heldpose_wire
+shared replicated vr/vr_heldpose_wire vr/vr_climbrope_wire
 client local vr/vr_playercolour vr/vr_playerscheme vr/vr_updatepanel
 server authoritative vr/vr_playercolour_server vr/vr_playerscheme_server
 shared replicated vr/vr_playercolour_wire
@@ -405,6 +405,7 @@ server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
 server authoritative vr/vr_netragdoll_server
 client local vr/vr_ragdoll
+shared stateless vr/vr_ragdoll_pose vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client

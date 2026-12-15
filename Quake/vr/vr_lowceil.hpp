@@ -10,6 +10,7 @@
 // Flat-screen play is never held: its view is held under the box's top already (hull::localEyeCap), the same box code.
 
 #pragma once
+struct seatcomfort_s;
 
 namespace qvr::hands
 {
@@ -21,13 +22,11 @@ namespace qvr::lowceil
 
 // Once a frame in the view's setup, before comfortfade::frame(): the darkness eased towards the hold's, given to the
 // comfort fade, and the message queued in front of the head.
-void frame(const hands::State& s);
+[[nodiscard]] float frame(int seatIndex, const hands::State& s);
 
 // The eyes' post-processing (water::viewWobble): the blur's offset now (0: none).
-[[nodiscard]] float blur();
+[[nodiscard]] float blur(const seatcomfort_s& fade);
 
-// A new map, a disconnect: nothing left of it.
-void clear();
 
 // vr_lowceil_status: the hold as the server and this client see it (a test's line).
 void registerCommands();

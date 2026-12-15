@@ -535,7 +535,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Lying down (vr_prone): the server's word for the local player (vr_hull.cpp: his eyes under vr_prone_eye, his box
     // low); a client of another server: his eyes that low over the floor. Swimming wins (lying down needs a floor).
     // Another player's: the server's word (his lying box), his eyes over his box's feet (his entity's origin, 24 over them).
-    const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne();
+    const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
     // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height
     // his head's headHeight is measured from.)
     const float eyeOverFloor = localFlat() || posingOther() ? s.head.z - (s.playerOrigin.z - 24.f)

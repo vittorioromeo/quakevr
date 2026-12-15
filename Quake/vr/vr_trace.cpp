@@ -358,7 +358,7 @@ bool playerBoxFits(const glm::vec3& start, const glm::vec3& end)
     {
         return !carved.startsolid && !carved.allsolid && carved.fraction >= 1.f;
     }
-    if (const int narrow = hull::playerBoxFits(cl.worldmodel, start, end); narrow >= 0)
+    if (const int narrow = hull::playerBoxFits(CL_SeatIndex(), cl.worldmodel, start, end); narrow >= 0)
     {
         return narrow != 0; // the player's narrower box (vr_hull_width)
     }

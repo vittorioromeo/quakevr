@@ -332,7 +332,7 @@ void replica_f()
         return;
     }
     const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot < 0 || slot >= maxSlots || slot == progs::hostSlot())
+    if (slot < 0 || slot >= maxSlots || SV_IsLocalClient(host_client))
     {
         return;
     }

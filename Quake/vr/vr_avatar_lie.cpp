@@ -421,7 +421,7 @@ void testFrame()
             }
             break;
         case 3: // up again
-            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne() != 1)
+            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne(CL_SeatIndex()) != 1)
             {
                 Cbuf_InsertText("+forward\n");
                 next(4);
@@ -658,7 +658,7 @@ void report_f()
                bodyPitch.lying,
                bodyPitch.sliding,
                bodyPitch.angle,
-               hull::localProne(),
+               hull::localProne(CL_SeatIndex()),
                flatmove::sliding() ? 1 : 0);
     Con_Printf("body_lie: target %.1f source %d lyingFrom %.2f lyingAngle %.1f ease %.2f rate %.2f updates %u\n",
                bodyPitch.target,
@@ -1521,7 +1521,7 @@ void crouchTestFrame()
                 hands::current().crouchRatio,
                 bodyPitch.lying,
                 bodyPitch.angle,
-                hull::localProne());
+                hull::localProne(CL_SeatIndex()));
         ctNext(99);
     }
     const float k = probe.body.m2w;
@@ -1544,7 +1544,7 @@ void crouchTestFrame()
                 break;
             }
             ct.lyingMost = za::max(ct.lyingMost, bodyPitch.lying);
-            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
+            ct.proneSeen = ct.proneSeen || hull::localProne(CL_SeatIndex()) == 1;
             ct.pouchDrift = za::max(ct.pouchDrift, glm::distance(body::ammoPouchPosition(hands::current()), ct.pouchFirst));
             if (++ct.settle >= 60 + CROUCH_HOLD)
             {
@@ -1598,7 +1598,7 @@ void crouchTestFrame()
             // floor, which had taken that up in the trunk's tip -- and went with it, the pouch 5.0 and 5.6 units. No
             // head turns so; the hips following a neck that did move are right.)
             ct.settle    = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
-            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
+            ct.proneSeen = ct.proneSeen || hull::localProne(CL_SeatIndex()) == 1;
             if (ct.settle >= 60)
             {
                 const CrouchStance& a = ct.stance[1];
@@ -1668,7 +1668,7 @@ void crouchTestFrame()
                     c.crouch,
                     c.lying,
                     bodyPitch.angle,
-                    hull::localProne(),
+                    hull::localProne(CL_SeatIndex()),
                     c.pelvis.x,
                     c.pelvis.z,
                     c.feet.x,
