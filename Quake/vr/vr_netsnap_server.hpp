@@ -42,4 +42,27 @@ struct ServerCounts
 };
 [[nodiscard]] ServerCounts serverCounts(int slot);
 
+// `cosmetic` (one a `cur` record, or nullptr) marks the cosmetic fragments' records, whose changed entries take at most
+// `cosmeticBudget` bytes (by priority, with `prio`; B12c), the rest waiting as a rate's do; with `cosmeticFill` (> 0)
+// only what the other entries leave under that many bytes of body (B18). With `prio`, the ragdolls' changed records
+// (keyClass 5) go only in the room every other entry leaves, under `ragSoft` bytes of body too (>= 0; ragsync2).
+int encode(const Snapshot* base,
+           const Snapshot& cur,
+           sizebuf_t*      body,
+           int             budget,
+           Snapshot&       sent,
+           unsigned        pflags,
+           const Trend*    trend,
+           const float*    prio           = nullptr,
+           za::U8*         unsent         = nullptr,
+           int             soft           = -1,
+           const za::U8*   cosmetic       = nullptr,
+           int             cosmeticBudget = -1,
+           int             cosmeticFill   = -1,
+           int             ragSoft        = -1);
+// vr_netsnap_selftest (the codec: full, delta, gone, unchanged, a budget's cut; ends "netsnap selftest: N passed, M
+// failed").
+void selftest_f();
+void init();
+
 } // namespace qvr::netsnap

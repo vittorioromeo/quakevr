@@ -59,6 +59,10 @@ def main():
     check("vr/vr_netmove_client.cpp", '#include "vr_netsnap_server.hpp"', "Server-only netsnap API")
     for header in ("server.h", "client.h"):
         check("vr/vr_netmove_codec.cpp", f'#include "{header}"', header + " is unavailable")
+    check("vr/vr_netsnap.cpp", '#include "vr_netsnap_client.hpp"', "Client-only snapshot API")
+    check("vr/vr_netsnap_client.cpp", '#include "vr_netsnap_server.hpp"', "Server-only netsnap API")
+    for header in ("server.h", "client.h"):
+        check("vr/vr_netsnap_codec.cpp", f'#include "{header}"', header + " is unavailable")
     for pose in ("roll", "situp", "lieback"):
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")

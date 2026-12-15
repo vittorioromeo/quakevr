@@ -5,7 +5,7 @@
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_client.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

@@ -28,6 +28,7 @@
 #include "vr_hitmodel_internal.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_netsnap_server.hpp"
+#include "vr_netsnap_client.hpp"
 #include "vr_progs.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"

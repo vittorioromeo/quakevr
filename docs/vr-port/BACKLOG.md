@@ -234,7 +234,7 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
 
 ## 9. Refactors (1.1 is out: now due)
 
-- **Seat and network migration** (SPLITSCREEN.md, 2026-12-15). 226 VR units remain in `legacy_mixed.txt`. Separate the remaining Box3D grip transforms, protocol-dependent sizing and local hand offsets on ragdolls. Continue with avatar traces, prediction, world replicas and the remaining per-seat state. Keep testing dedicated clients and listen hosts. Investigate intermittent mp_loss upload budget failures with very short traces on fast headless runs. Both the pre-split and split movement builds have exceeded the limit.
+- **Seat and network migration** (SPLITSCREEN.md, 2026-12-15). 225 VR units remain in `legacy_mixed.txt`. Separate the remaining Box3D grip transforms, protocol-dependent sizing and local hand offsets on ragdolls. Continue with avatar traces, prediction, world replicas and the remaining per-seat state. Keep testing dedicated clients and listen hosts. Investigate intermittent mp_loss upload budget failures with very short traces on fast headless runs. Both the pre-split and split movement builds have exceeded the limit. Also investigate mp_armed combat and rate caps. Reliable traffic dominated the excess in a rate-limited run and both checks failed on the pre-split build too.
 
 1. Formatting: clang-format (Zancle configs) on first-party code, `// clang-format off/on` round hand-aligned tables,
    then clang-tidy fixes; one commit in `.git-blame-ignore-revs`. Never Ironwail's code. Hold until agent/split is merged (a mass reformat conflicts with it).

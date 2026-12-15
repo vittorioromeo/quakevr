@@ -43,7 +43,7 @@
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_handsource.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_client.hpp"
 #include "vr_particles.hpp"
 #include "vr_predict.hpp"
 #include "vr_selfcollide.hpp"

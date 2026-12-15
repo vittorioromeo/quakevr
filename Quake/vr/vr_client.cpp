@@ -10,7 +10,7 @@
 #include "vr_navfollow.hpp"
 #include "vr_netmove_client.hpp"
 #include "vr_predict.hpp"
-#include "vr_netsnap.hpp"
+#include "vr_netsnap_client.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_mpdownload.hpp"
 #include "vr_mapcheck.hpp"

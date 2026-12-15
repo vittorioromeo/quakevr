@@ -303,3 +303,6 @@ client replicated vr/vr_nethud vr/vr_savefx
 server authoritative vr/vr_netmove
 client predicted vr/vr_netmove_client
 shared stateless vr/vr_netmove_codec
+server authoritative vr/vr_netsnap
+client replicated vr/vr_netsnap_client
+shared stateless vr/vr_netsnap_codec

@@ -168,10 +168,10 @@ enum class Part
     ClientPrefs,    // vr_clientprefs.cpp: the preferences sent to the server
     NetMove,        // vr_netmove_client.cpp: the client's moves sent and acknowledged
     NetRagdoll,     // vr_netragdoll.cpp: the client's ragdolls from the server
-    NetSnapPoses,   // vr_netsnap.cpp: the client's tallies of the entries read (vr_net_bytes)
-    NetSnap,        // vr_netsnap.cpp: the client's snapshots read (the base, the acks)
-    NetSnapBytes,   // vr_netsnap.cpp: the client's bytes read by command
-    NetSnapInterp,  // vr_netsnap.cpp: the client's interpolation between snapshots
+    NetSnapPoses,   // vr_netsnap_client.cpp: the client's tallies of the entries read (vr_net_bytes)
+    NetSnap,        // vr_netsnap_client.cpp: the client's snapshots read (the base, the acks)
+    NetSnapBytes,   // vr_netsnap_client.cpp: the client's bytes read by command
+    NetSnapInterp,  // vr_netsnap_client.cpp: the client's interpolation between snapshots
     Predict,        // vr_predict.cpp: the client's prediction (its moves replayed, the error's decay)
     PredictTotals,  // vr_predict.cpp: the prediction's correction totals
     VoiceListen,    // vr_voicechat.cpp: what the client told the server it hears

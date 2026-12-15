@@ -99,31 +99,6 @@ struct Trend
     const Snapshot* older{nullptr};
     int             ahead{0}, span{0};
 };
-// `cosmetic` (one a `cur` record, or nullptr) marks the cosmetic fragments' records, whose changed entries take at most
-// `cosmeticBudget` bytes (by priority, with `prio`; B12c), the rest waiting as a rate's do; with `cosmeticFill` (> 0)
-// only what the other entries leave under that many bytes of body (B18). With `prio`, the ragdolls' changed records
-// (keyClass 5) go only in the room every other entry leaves, under `ragSoft` bytes of body too (>= 0; ragsync2).
-int encode(const Snapshot* base,
-           const Snapshot& cur,
-           sizebuf_t*      body,
-           int             budget,
-           Snapshot&       sent,
-           unsigned        pflags,
-           const Trend*    trend,
-           const float*    prio           = nullptr,
-           za::U8*         unsent         = nullptr,
-           int             soft           = -1,
-           const za::U8*   cosmetic       = nullptr,
-           int             cosmeticBudget = -1,
-           int             cosmeticFill   = -1,
-           int             ragSoft        = -1);
-// `tally` (keyClasses counts, or nullptr): each entry's bytes added by its key's class (keyClass).
-[[nodiscard]] bool decode(const Snapshot* base,
-                          int             bodyLen,
-                          Snapshot&       out,
-                          unsigned        pflags,
-                          const Trend*    trend,
-                          long long*      tally = nullptr);
 inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an avatar, 3 the walk's state, 4 a pose, 5 a ragdoll
 [[nodiscard]] constexpr int keyClass(int key)
 {
@@ -135,48 +110,5 @@ inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an av
                                 : 5;
 }
 
-// Client. ack: the newest snapshot read (QVR_CLC_MOVES), 0 none. parse: QVR_SVC_SNAPSHOT's body (its records parsed).
-[[nodiscard]] za::U32 clientAck();
-void                  parse();
-void                  clientClear();
-// A demo begun mid-game (VR_WriteDemoState): none acknowledged until a whole snapshot comes, so the demo has one to
-// start from (the deltas before it are kept as they are read).
-void clientWantWhole();
-struct ClientCounts
-{
-    int       decoded{0}, undecodable{0}, bad{0}, records{0};
-    long long bytes{0};
-};
-[[nodiscard]] ClientCounts clientCounts();
-
-// What this client read from its server, by kind (B12's byte table: `vr_net_bytes`, vr_mp_status's "mp_netbytes:").
-// noteMessage: CL_ReadFromServer read a message (CL_GetMessage's 1 reliable, 2 unreliable); noteCommand:
-// CL_ParseServerMessage's next command begins at `at` (the message's size: it ended).
-void noteMessage(int kind);
-void noteCommand(int at);
-void bytesReport();
-void bytesReset();
-
-// The interpolation buffer. active: a remote server's snapshots read, vr_net_interp on (not a demo). frame: once a
-// frame before the entities are placed (its clock). entity: entity `num`'s place and angles a delay behind; false: as
-// before. time: the server time the others are drawn at (active only). delayMs, holds: vr_mp_status.
-[[nodiscard]] bool   interpActive();
-void                 interpFrame();
-[[nodiscard]] bool   interpEntity(int num, float origin[3], float angles[3]);
-[[nodiscard]] double interpTime();
-[[nodiscard]] double interpDelayMs();
-[[nodiscard]] int    interpHolds();
-[[nodiscard]] double interpNewest(); // the newest message's server time (vr_mp_trace)
-// Entity `num`'s sample `back` messages before its newest (0: the newest): its server time and place (vr_mp_trace).
-[[nodiscard]] bool interpSample(int num, int back, double& t, float origin[3]);
-// (mpopen) Entity `num`'s interpolation as last drawn: `way` 0 between two messages, 1 held at its oldest (the clock before
-// it), 2 held at its newest (past it), 3 a teleport's cut, 4 not interpolated; its messages kept; how often its history
-// started again and why the last time (1 its record missing from the snapshot before, 2 a whole snapshot, 3 its model).
-[[nodiscard]] bool interpWay(int num, int& way, int& samples, int& restarts, int& why);
-
-// vr_netsnap_selftest (the codec: full, delta, gone, unchanged, a budget's cut; ends "netsnap selftest: N passed, M
-// failed").
-void selftest_f();
-void init();
 
 } // namespace qvr::netsnap

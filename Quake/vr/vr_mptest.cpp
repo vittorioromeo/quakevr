@@ -58,6 +58,7 @@
 #include "vr_netmove_client.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap_server.hpp"
+#include "vr_netsnap_client.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
@@ -1172,8 +1173,9 @@ extern "C" void VR_MpTestInit(void)
     Cmd_AddCommand("vr_mp_near", near_f); // (the sync audit, 2026-11-21)
     qvr::netmove::init();                 // vr_netmove_selftest
     qvr::predict::init();                 // vr_mp_predict_report, vr_mp_predict_probe
-    qvr::netsnap::init();                 // vr_netsnap_selftest
-    qvr::lagcomp::init();                 // vr_mp_shoot, the "vr_lagcomp_shot" client command
+    qvr::netsnap::initClient();
+    qvr::netsnap::init(); // vr_netsnap_selftest
+    qvr::lagcomp::init(); // vr_mp_shoot, the "vr_lagcomp_shot" client command
     // (vr_goto_exit, vr_hurt: vr_cheats.cpp, their bots' and attackers' parts for the harness there)
     qvr::mpavatar::init();     // vr_mp_avatars
     qvr::clientprefs::init();  // vr_mp_prefs, the "vr_prefs" client command

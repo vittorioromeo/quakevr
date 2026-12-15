@@ -11880,3 +11880,9 @@ Windows dev, both release configurations and Android native built. 49 boundary c
 The move codec builds shared, with separate server receive and client send units. The send scratch belongs to its connection's seat. Client resets still preserve the sequence number. The compile probes now reject wrong-side APIs and exercise omitted move fields against the extracted codec.
 
 The 65-unit batch passed all 20 beta groups (536 scenes run, four skipped). Windows dev and release builds and 53 boundary probes passed after the move split. Multiplayer passed the seat, overflow, movement, prediction and HUD checks. The simulated loss upload budget varied on both sides of the change, including a failure with the pre-split executable. The wire constants, quantization, delta operations and server receive loop were compared to the prior source. No thresholds changed.
+
+### Snapshot boundaries (2026-12-15)
+
+Server prioritization and snapshot assembly, shared wire operations, and client interpolation and statistics now compile separately. Decode accepts optional observation data. The client computes view direction at most once per snapshot with measured poses. The codec uses bounded local field buffers.
+
+Dev, both release checks, Android native, 57 boundary checks, 12 movement and 15 snapshot self-checks, seat resets and the three seat matrix variants passed. Multiplayer seat, movement, idle bandwidth, avatar and HUD cases passed. The two armed combat bandwidth checks and the loss upload check exceeded budget. All three also failed on the pre-split executable in comparison runs. See BACKLOG. 225 mixed units remain.
