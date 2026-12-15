@@ -354,6 +354,7 @@ server authoritative vr/vr_serverrules_server
 client local vr/vr_heldpose
 server authoritative vr/vr_heldpose_server
 shared replicated vr/vr_heldpose_wire vr/vr_climbrope_wire
+shared stateless vr/vr_rope_placement
 client local vr/vr_playercolour vr/vr_playerscheme vr/vr_updatepanel
 server authoritative vr/vr_playercolour_server vr/vr_playerscheme_server
 shared replicated vr/vr_playercolour_wire

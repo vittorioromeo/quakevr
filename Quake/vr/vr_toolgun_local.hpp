@@ -5,6 +5,10 @@
 #include "vr_hand.hpp"
 #include "gl_model.h"
 #include <glm/mat3x3.hpp>
+namespace qvr::climbrope
+{
+struct Preview;
+}
 namespace qvr::toolgun::local
 {
 constexpr float wallStandoff = 10.f;
@@ -279,7 +283,7 @@ void             testPoint(Aim&);
 bool             readEntity(int, EntityRead&);
 bool             readProp(int, PropRead&);
 glm::vec3        propScale(int);
-void             spawnStep(bool fire);
+void             spawnStep(bool fire, climbrope::Preview& preview);
 void             cancelPoint(Tool tool);
 glm::vec3        ghostPoint(const Aim&);
 bool             probedChoice(const Selection&);

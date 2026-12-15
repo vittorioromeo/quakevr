@@ -99,6 +99,17 @@
 
 namespace qvr::progs
 {
+edict_t* placementPlayer(int localSeat)
+{
+    if (!isDedicated)
+        return loopbackPlayer(localSeat);
+    if (cmd_source == src_command && svs.clients)
+        for (int i = 0; i < svs.maxclients; ++i)
+            if (svs.clients[i].active && svs.clients[i].edict)
+                return svs.clients[i].edict;
+    return nullptr;
+}
+
 int loopbackSeat(const edict_t* player)
 {
     const int slot = clientSlot(player);

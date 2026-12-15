@@ -12,23 +12,18 @@ server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?afterLoad@rigstudio@qvr@@YAXXZ
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
 server -> client ?aimTarget@pages@posestudio@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
 server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z
-server -> client ?appendShown@observation@climbrope@qvr@@YAXAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 server -> client ?apply@Kind@presetcore@qvr@@QEAAXH@Z
 server -> client ?apply@gorepresets@qvr@@YAXH@Z
 server -> client ?apply@textweaks@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUTransform@12@AEBU34@@Z
 server -> client ?applyToSeats@carvesupport@qvr@@YAXPEBUqmodel_s@@IIAEAV?$Vector@UItem@carvesupport@qvr@@@za@@@Z
 server -> client ?armLengthMetres@bodycal@qvr@@YAMXZ
 server -> client ?armPart@agarms@qvr@@YA_NPEBUqmodel_s@@HHAEAPEBV?$Vector@H@za@@@Z
-server -> client ?armWristGap@avatar@qvr@@YAMH@Z
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?augment@brushbake@qvr@@YA_NPEBE_KAEAV?$Vector@E@za@@AEAVString@4@33AEBUOptions@12@@Z
-server -> client ?away@flattp@qvr@@YA_NXZ
-server -> client ?batchCount@observation@climbrope@qvr@@YAHH@Z
 server -> client ?bedrockTexture@geomod@qvr@@YAPEBDXZ
 server -> client ?beforeLoad@rigstudio@qvr@@YAXXZ
 server -> client ?beforeLoad@weaponstudio@qvr@@YAXXZ
@@ -40,21 +35,18 @@ server -> client ?bitOf@layout@beastarmour@qvr@@YAHAEBUSlot@123@@Z
 server -> client ?bladeWoundAge@bloodstream@qvr@@YAMH@Z
 server -> client ?blendTexels@brushlight@qvr@@YAXPEBI0_KIPEAI@Z
 server -> client ?blowBlocked@flatplay@qvr@@YAPEBD_N@Z
-server -> client ?bodyOrigin@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?bone@drawnpose@qvr@@YA?AW4Source@12@HHAEAURigid@rigpose@2@AEAM@Z
 server -> client ?bore@carveview@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MPEBDI@Z
 server -> client ?buildSceneNow@Simulation@audio@qvr@@QEAAX$$QEAUMesh@23@@Z
 server -> client ?busy@flatkick@qvr@@YA_NXZ
 server -> client ?cancel@brushlight@qvr@@YAXH@Z
 server -> client ?capturedPoints@animsmooth@qvr@@YA_NNPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?carriedLine@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM@Z
 server -> client ?carveCheck@grass@qvr@@YAXAEAH000@Z
 server -> client ?carvedBackBlades@grass@qvr@@YA_KXZ
 server -> client ?carvedBlades@grass@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MMAEAH1@Z
 server -> client ?carvedDroppedBlades@grass@qvr@@YA_KXZ
 server -> client ?changedAt@worldrelight@qvr@@YAIH@Z
 server -> client ?changes@worldrelight@qvr@@YAIXZ
-server -> client ?channel@observation@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?chunkLive@grass@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clampValue@calibration@mpavatar@qvr@@YAHHH@Z
 server -> client ?clear@brushlight@qvr@@YAXXZ
@@ -65,12 +57,10 @@ server -> client ?clientChain@climbrope@qvr@@YA_NH@Z
 server -> client ?clientLerp@hitmodel@qvr@@YA_NPEAUentity_s@@AEAUDrawnLerp@12@@Z
 server -> client ?clientParts@cheats@qvr@@YAXH_N@Z
 server -> client ?clientPoints@climbrope@qvr@@YAHHAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?clientRopeDistance@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clientSites@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@PEBD@Z
 server -> client ?clientState@agarmor@qvr@@YAHHH@Z
 server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@@Z
 server -> client ?climbBits@ladders@qvr@@YAHH@Z
-server -> client ?climbBits@observation@climbrope@qvr@@YAHXZ
 server -> client ?commandSeat@seatobs@qvr@@YAHXZ
 server -> client ?compareModels@clientworld@qvr@@YAHPEBQEBDH_N@Z
 server -> client ?compareWorld@brushlight@qvr@@YAXAEBUFace@12@AEBUMap@12@PEBI2AEAUWorldDiff@12@@Z
@@ -104,11 +94,9 @@ server -> client ?drawMap@brushview@qvr@@YAPEBUqmodel_s@@XZ
 server -> client ?drawMeter@stealth@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MPEBDMAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?drawn@carveobs@qvr@@YAHH@Z
 server -> client ?drawn@pose@flatkick@qvr@@YAAEBUKick@123@H@Z
-server -> client ?drawnAlong@climb@qvr@@YAMH@Z
 server -> client ?drawnArm@hitreact@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?drawnArmBone@agarms@qvr@@YA_NHPEBUqmodel_s@@AEBURig@ragdoll@2@HAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@7@@Z
 server -> client ?drawnAt@permanent@qvr@@YA_NHAEBU?$vec@$02M$0A@@glm@@_N@Z
-server -> client ?drawnBack@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@PEAU34@@Z
 server -> client ?drawnBody@playerhit@qvr@@YA_NHAEBUPose@12@AEBU?$vec@$02M$0A@@glm@@AEAUSkeleton@avatar@2@AEAU45@@Z
 server -> client ?drawnBodyAnySeat@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@AEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnBone@rig2@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@4@@Z
@@ -117,11 +105,9 @@ server -> client ?drawnDiffers@brushlight@qvr@@YA_NAEBV?$Vector@UMap@brushlight@
 server -> client ?drawnHandFromHead@agarms@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@AEAH@Z
 server -> client ?drawnHandTurn@hitreact@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@@Z
 server -> client ?drawnHead@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?drawnPalm@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPoints@animsmooth@qvr@@YA_NPEBUentity_s@@HHMPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPose@axestick@qvr@@YA?AW4Placement@12@HHPEBUqmodel_s@@AEAUPose@12@@Z
 server -> client ?drawnPose@seatobs@qvr@@YA_NHHPEBUqmodel_s@@AEAY02M1@Z
-server -> client ?drawnShare@climb@qvr@@YAMH@Z
 server -> client ?drawnSkeleton@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@@Z
 server -> client ?drawnStyle@brushlight@qvr@@YAIAEBUMap@12@PEBIHHH@Z
 server -> client ?drawnTexels@brushlight@qvr@@YAXAEBV?$Vector@UMap@brushlight@qvr@@@za@@PEBIPEAI@Z
@@ -144,7 +130,6 @@ server -> client ?exitBoardName@setup@qvr@@YAPEBDXZ
 server -> client ?expandPaths@menu@qvr@@YA?AVString@za@@VStringView@4@HPEAH@Z
 server -> client ?extension@flatkick@qvr@@YA_NAEAM0@Z
 server -> client ?extraPage@detail@posestudio@qvr@@YAHXZ
-server -> client ?eye@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?featuresFromCvars@audio@qvr@@YA?AUFeatures@12@XZ
 server -> client ?fileName@geomodtex@qvr@@YAPEBDXZ
 server -> client ?find@mapindex@qvr@@YAPEBUEntry@12@AEBVString@za@@@Z
@@ -164,7 +149,6 @@ server -> client ?floodLightCheck@water@qvr@@YA?AUFloodLightCheck@12@XZ
 server -> client ?floodMeshStats@water@qvr@@YA?AUFloodMeshStats@12@XZ
 server -> client ?foeDrawnFrames@meleeshow@qvr@@YAHXZ
 server -> client ?foeDrawnSegments@meleeshow@qvr@@YAHXZ
-server -> client ?forearmFrame@avatar@qvr@@YA_NHMAEAUForearmFrame@12@@Z
 server -> client ?forget@modelcollide@qvr@@YAXPEBUqmodel_s@@@Z
 server -> client ?forgetLocal@local@toolgun@qvr@@YAXH@Z
 server -> client ?forgetLookFailures@ladders@qvr@@YAXXZ
@@ -175,7 +159,6 @@ server -> client ?frame@worldrelight@qvr@@YAXXZ
 server -> client ?frameCpu@carveperf@qvr@@YAN_K@Z
 server -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 server -> client ?frameSelection@detail@rigstudio@qvr@@YAXXZ
-server -> client ?frameStats@observation@climbrope@qvr@@YAAEBUDrawStats@123@XZ
 server -> client ?fromAt@blade@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUShape@12@M@Z
 server -> client ?fromMuzzle@attach@qvr@@YA_NPEAUqmodel_s@@HHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?fromWorld@brushbake@qvr@@YA_NAEBUBrush@brushes@2@HAEAV?$Vector@UMap@brushlight@qvr@@@za@@AEAUTexels@brushlight@2@@Z
@@ -193,14 +176,11 @@ server -> client ?gridRelightJobsRunning@ambient@qvr@@YA_NXZ
 server -> client ?gridRelightResetStats@ambient@qvr@@YAXXZ
 server -> client ?gridRelightStats@ambient@qvr@@YAAEBUGridRelightStats@12@XZ
 server -> client ?gridRelightVerify@ambient@qvr@@YA?AUGridRelightCheck@12@XZ
-server -> client ?grip@observation@climbrope@qvr@@YA_NHAEAUDrawnGrip@123@@Z
-server -> client ?gripLine@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM1@Z
 server -> client ?groupShade@brushlight@qvr@@YANH@Z
 server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText@12@@Z
 server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
 server -> client ?handlePoint@local@toolgun@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUGizmo@123@H@Z
 server -> client ?handsShift@flatkick@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
-server -> client ?handsSink@observation@climbrope@qvr@@YAMAEAHAEAPEBDAEAM@Z
 server -> client ?hasMine@Kind@presetcore@qvr@@QEAA_NXZ
 server -> client ?hash@worldrelight@qvr@@YA_KXZ
 server -> client ?head@admelee@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
@@ -211,7 +191,6 @@ server -> client ?heldHand@toolgun@qvr@@YAHXZ
 server -> client ?heldVertices@physicsview@qvr@@YA_NHPEBUqmodel_s@@V?$FunctionRef@$$A6AXU?$vec@$02M$0A@@glm@@@Z@za@@@Z
 server -> client ?helpMarker@detail@rigstudio@qvr@@YAXPEBD@Z
 server -> client ?holds@deathstudio@qvr@@YA_NXZ
-server -> client ?holstersOnHips@observation@climbrope@qvr@@YA_NAEAM0@Z
 server -> client ?hostSlot@progs@qvr@@YAHXZ
 server -> client ?hostedFoe@meleeshow@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?hostedLight@stealth@qvr@@YAMPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@@Z
@@ -247,7 +226,6 @@ server -> client ?landSpot@grass@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?lateCounts@brushlight@qvr@@YAXAEAH0@Z
 server -> client ?layout@brushlight@qvr@@YAXAEBV?$Vector@UFace@brushlight@qvr@@@za@@AEAV?$Vector@UMap@brushlight@qvr@@@4@@Z
 server -> client ?leavingTurn@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@H_NMAEBU34@AEAU34@@Z
-server -> client ?levelRoll@observation@climbrope@qvr@@YAXXZ
 server -> client ?lightAt@carveview@qvr@@YAHPEBUqmodel_s@@PEAM@Z
 server -> client ?lightCount@brushlight@qvr@@YAHXZ
 server -> client ?lightInfo@brushlight@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@AEANAEAH@Z
@@ -275,7 +253,6 @@ server -> client ?lyingMagBox@view@qvr@@YA_NPEAUqmodel_s@@AEBU?$vec@$02M$0A@@glm
 server -> client ?lyingModelPoint@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_s@@AEBU34@11@Z
 server -> client ?madeFor@mapinstall@qvr@@YA?AVString@za@@AEBUEntry@mapindex@2@@Z
 server -> client ?makePending@icons@toolgun@qvr@@YAXH@Z
-server -> client ?mantleTestRunning@flatmove@qvr@@YA_NXZ
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
 server -> client ?marker@detail@posestudio@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@5@@Z
 server -> client ?marksOf@geomodtex@qvr@@YA?AUMarks@12@PEBD@Z
@@ -290,7 +267,6 @@ server -> client ?modelMatches@local@toolgun@qvr@@YA_NHPEBD@Z
 server -> client ?modelName@brushview@qvr@@YAPEBDH@Z
 server -> client ?modelProfile@legsweep@qvr@@YAXPEAUqmodel_s@@AEAUMeasure@12@@Z
 server -> client ?modelStatus@brushview@qvr@@YAPEBDHPEBUqmodel_s@@@Z
-server -> client ?monkeyHands@observation@climbrope@qvr@@YAHAEAM00@Z
 server -> client ?motionTest_f@ragdoll@qvr@@YAXXZ
 server -> client ?movingCount@rubble@qvr@@YAHXZ
 server -> client ?muzzle@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_s@@HAEBU34@1@Z
@@ -309,14 +285,12 @@ server -> client ?onHostError@profile@qvr@@YAHXZ
 server -> client ?onLoadGame@drips@qvr@@YAXXZ
 server -> client ?onLoadGame@savefx@qvr@@YAXXZ
 server -> client ?openScopes@profile@qvr@@YAHXZ
-server -> client ?orbit@flatplay@qvr@@3UOrbit@12@A
 server -> client ?outwardNormal@surf@grass@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEBUmsurface_s@@@Z
 server -> client ?overlayLines@axestick@qvr@@YAXPEBDU?$vec@$02M$0A@@glm@@AEBU34@MHM@Z
 server -> client ?ownSlot@clientprefs@qvr@@YAHXZ
 server -> client ?packageFor@mapinstall@qvr@@YA?AVString@za@@PEBD@Z
 server -> client ?pageCount@detail@posestudio@qvr@@YAHXZ
 server -> client ?pageTitle@detail@posestudio@qvr@@YAPEBDH@Z
-server -> client ?palmGap@observation@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
 server -> client ?panelBoardRead@gadget@qvr@@YAMPEBDMMMMH@Z
 server -> client ?partsNow@Simulation@audio@qvr@@QEAAXXZ
@@ -341,14 +315,12 @@ server -> client ?press@pages@posestudio@qvr@@YAXHH@Z
 server -> client ?print@calibration@mpavatar@qvr@@YAXPEBDHAEBUCalibration@23@@Z
 server -> client ?printCurls@calibration@mpavatar@qvr@@YAXPEBDAEBUVrDrawnHand@3@@Z
 server -> client ?printPins@foegrab@qvr@@YAXXZ
-server -> client ?printReplicas@observation@climbrope@qvr@@YAXXZ
 server -> client ?printVec@calibration@mpavatar@qvr@@YAXPEBDAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?printView@carveobs@qvr@@YAXXZ
 server -> client ?probe@worldrelight@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0AEAU34@11PEAH@Z
 server -> client ?project@detail@rigstudio@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@AEAU?$vec@$01M$0A@@5@PEAM@Z
 server -> client ?proneRatio@flatplay@qvr@@YAMXZ
 server -> client ?publishOwn@heldpose@qvr@@YAXXZ
-server -> client ?pulled@observation@climbrope@qvr@@YAMH@Z
 server -> client ?pulse@haptics@qvr@@YAXHMMM@Z
 server -> client ?pushUndo@detail@posestudio@qvr@@YAXXZ
 server -> client ?putOff@carveperf@qvr@@YAXW4PutOff@12@@Z
@@ -375,9 +347,7 @@ server -> client ?releaseShift@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HH@Z
 server -> client ?remoteAim@local@toolgun@qvr@@YAXAEAUAim@123@QEBM1M@Z
 server -> client ?removeOn@decals@qvr@@YAXHAEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?renderedVertices@disarmview@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
-server -> client ?replica@observation@climbrope@qvr@@YAPEBUReplica@123@H@Z
 server -> client ?replicaBrushes@carveview@qvr@@YAXV?$FunctionRef@$$A6AXPEBDPEBM1HH_N@Z@za@@@Z
-server -> client ?replicaCount@observation@climbrope@qvr@@YAHXZ
 server -> client ?replicaEntity@local@toolgun@qvr@@YA_NHAEAUEntityRead@123@@Z
 server -> client ?replicaLook@local@toolgun@qvr@@YAPEBDH@Z
 server -> client ?replicaModel@local@toolgun@qvr@@YAPEBDHPEBD@Z
@@ -400,10 +370,6 @@ server -> client ?reversed@modelgrip@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@g
 server -> client ?revolver@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHHH@Z
 server -> client ?rig@handrig@qvr@@YAAEBURig@12@XZ
 server -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
-server -> client ?ropeArms@observation@climbrope@qvr@@YAHAEAM0PEAM@Z
-server -> client ?ropeHandPitch@climb@qvr@@YAMH@Z
-server -> client ?ropeLine@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM1@Z
-server -> client ?ropeWraps@observation@climbrope@qvr@@YAHAEAURopeWrap@123@@Z
 server -> client ?rubbleFx@carveview@qvr@@YAXAEAV?$Vector@UIslandBit@carveview@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1NIPEBDN@Z
 server -> client ?run@brushlight@qvr@@YAXNV?$FunctionRef@$$A6AXHIAEBUTexels@brushlight@qvr@@@Z@za@@@Z
 server -> client ?runDirectNow@Simulation@audio@qvr@@QEAAXAEBUIPLCoordinateSpace3@@PEBUSource@123@HAEBUSimSettings@23@@Z
@@ -445,26 +411,20 @@ server -> client ?setPose@detail@posestudio@qvr@@YAXH@Z
 server -> client ?settled@worldrelight@qvr@@YA_NXZ
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
 server -> client ?shadows@carveobs@qvr@@YA?AUShadows@12@XZ
-server -> client ?shake@fatigue@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?shape@blade@qvr@@YA?AUShape@12@H@Z
 server -> client ?shieldHeadClear@hitreact@qvr@@YA_NHAEAM0@Z
 server -> client ?shotTime@flatkick@qvr@@YAMH@Z
 server -> client ?shot_f@portals@qvr@@YAXXZ
-server -> client ?shoulder@avatar@qvr@@YA_NHAEAUShoulder@12@@Z
 server -> client ?shoulderShift@bodycal@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 server -> client ?shoving@flatplay@qvr@@YA_NH@Z
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
-server -> client ?showGhost@observation@climbrope@qvr@@YAMAEBV?$Vector@U?$vec@$02M$0A@@glm@@@za@@M_N11@Z
 server -> client ?showHint@scenario@qvr@@YAXAEBVString@za@@M_N@Z
 server -> client ?shown@panel@toolgun@qvr@@YA_NXZ
 server -> client ?signedOn@local@toolgun@qvr@@YA_NXZ
-server -> client ?signedOn@observation@climbrope@qvr@@YA_NXZ
 server -> client ?signedOn@seatobs@qvr@@YA_NH@Z
 server -> client ?signonStage@local@toolgun@qvr@@YAHXZ
-server -> client ?skeleton@avatar@qvr@@YA_NAEAUSkeleton@12@@Z
 server -> client ?skinned@disarmview@qvr@@YA_NH@Z
 server -> client ?skyFogInfo@ad@qvr@@YAXXZ
-server -> client ?slamSampleDrawn@observation@climbrope@qvr@@YA_NAEAUSlam@123@H@Z
 server -> client ?snapView@detail@rigstudio@qvr@@YAXH_N@Z
 server -> client ?soundName@local@toolgun@qvr@@YAPEBDH@Z
 server -> client ?soundsAt@carvesupport@qvr@@YAHAEBU?$vec@$02M$0A@@glm@@@Z
@@ -479,8 +439,6 @@ server -> client ?stats@drillfx@qvr@@YAAEAUStats@12@XZ
 server -> client ?stats@worldrelight@qvr@@YAAEBUStats@12@XZ
 server -> client ?status@teleport@qvr@@YA?AUStatus@12@XZ
 server -> client ?statusLine@geomodtex@qvr@@YAPEBDPEBDH@Z
-server -> client ?steer@observation@climbrope@qvr@@YAXMM@Z
-server -> client ?steerYaw@observation@climbrope@qvr@@YAXM@Z
 server -> client ?step@modelobs@qvr@@YA_NHMAEAUStep@12@@Z
 server -> client ?stepName@carveperf@qvr@@YAPEBDW4Step@12@@Z
 server -> client ?stepsOf@detail@flatpress@qvr@@YA?AUElbowSteps@avatar@3@H@Z
@@ -508,7 +466,6 @@ server -> client ?syncClassic@gameplaypresets@qvr@@YAXXZ
 server -> client ?target@crosshair@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?testAim_f@local@toolgun@qvr@@YAXXZ
 server -> client ?testAngles@local@toolgun@qvr@@YAXMM@Z
-server -> client ?testSeat@observation@climbrope@qvr@@YAHXZ
 server -> client ?testTrigger@toolgun@qvr@@YAX_N@Z
 server -> client ?texture@surf@grass@qvr@@YAPEBUtexture_s@@PEBUqmodel_s@@PEBUmsurface_s@@@Z
 server -> client ?textureName@ladders@qvr@@YAPEBD_N@Z
@@ -523,7 +480,6 @@ server -> client ?tiredSpeed@flatplay@qvr@@YAMXZ
 server -> client ?toSteam@audio@qvr@@YA?AUIPLVector3@@AEBU?$vec@$02M$0A@@glm@@M@Z
 server -> client ?toggle@panel@toolgun@qvr@@YAXXZ
 server -> client ?torsoTwist@flatkick@qvr@@YAMXZ
-server -> client ?touchTestBraid@observation@climbrope@qvr@@YAMH@Z
 server -> client ?trail@meleeaudit@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12@@Z
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
@@ -539,15 +495,12 @@ server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?viewInfo_f@portals@qvr@@YAXXZ
 server -> client ?viewStats@drill@qvr@@YAAEAUViewStats@12@XZ
 server -> client ?viewTest@probe@drill@qvr@@YA_NAEAUTally@testkit@3@PEBD1AEAH@Z
-server -> client ?viewTime@observation@climbrope@qvr@@YANXZ
 server -> client ?viewTriangles@detail@hitmodel@qvr@@YA_NHPEBUqmodel_s@@AEAUFrameInfo@123@AEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 server -> client ?vrAlignBusy@rigstudio@qvr@@YA_NXZ
 server -> client ?vrAutoFixStep@rigstudio@qvr@@YA_NAEBUNote@posestudio@2@HH@Z
 server -> client ?vrWeaponsFor@rigstudio@qvr@@YA_NHHAEAH0@Z
 server -> client ?wallOffset@probe@drill@qvr@@YAMXZ
 server -> client ?wallPush@handpose@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
-server -> client ?wallTestChainLinks@observation@climbrope@qvr@@YAXAEAULinks@123@@Z
-server -> client ?wallTestSampleLinks@observation@climbrope@qvr@@YAXAEAULinks@123@H_N@Z
 server -> client ?wantsEvents@motion@qvr@@YA_NXZ
 server -> client ?watchEntity@detail@hitmodel@qvr@@YAXH@Z
 server -> client ?watchGetup@ragdoll@qvr@@YAXHNN@Z
@@ -557,7 +510,6 @@ server -> client ?wearerBackCut@detail@agarmor@qvr@@YAMPEBDH@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?worldGeneration@qvr@@YAHXZ
 server -> client ?worstSince@carveperf@qvr@@YAN_KPEAUFrame@12@@Z
-server -> client ?yaw@observation@climbrope@qvr@@YAMXZ
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ActiveCampaign
 server -> client VR_CampaignCount
@@ -692,3 +644,50 @@ shared -> server ?worldSolidPlanes@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0AEAV?
 shared -> server VR_GeomodClipWorld
 shared -> server VR_HostsWorld
 shared -> server VR_IsRuntimeBrushModel
+interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
+interactive server -> client ?appendShown@observation@climbrope@qvr@@YAXAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
+interactive server -> client ?armWristGap@avatar@qvr@@YAMH@Z
+interactive server -> client ?away@flattp@qvr@@YA_NXZ
+interactive server -> client ?batchCount@observation@climbrope@qvr@@YAHH@Z
+interactive server -> client ?bodyOrigin@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
+interactive server -> client ?carriedLine@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM@Z
+interactive server -> client ?channel@observation@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
+interactive server -> client ?clientRopeDistance@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
+interactive server -> client ?climbBits@observation@climbrope@qvr@@YAHXZ
+interactive server -> client ?drawnAlong@climb@qvr@@YAMH@Z
+interactive server -> client ?drawnBack@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@PEAU34@@Z
+interactive server -> client ?drawnPalm@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
+interactive server -> client ?drawnShare@climb@qvr@@YAMH@Z
+interactive server -> client ?eye@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
+interactive server -> client ?forearmFrame@avatar@qvr@@YA_NHMAEAUForearmFrame@12@@Z
+interactive server -> client ?frameStats@observation@climbrope@qvr@@YAAEBUDrawStats@123@XZ
+interactive server -> client ?grip@observation@climbrope@qvr@@YA_NHAEAUDrawnGrip@123@@Z
+interactive server -> client ?gripLine@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM1@Z
+interactive server -> client ?handsSink@observation@climbrope@qvr@@YAMAEAHAEAPEBDAEAM@Z
+interactive server -> client ?holstersOnHips@observation@climbrope@qvr@@YA_NAEAM0@Z
+interactive server -> client ?levelRoll@observation@climbrope@qvr@@YAXXZ
+interactive server -> client ?mantleTestRunning@flatmove@qvr@@YA_NXZ
+interactive server -> client ?monkeyHands@observation@climbrope@qvr@@YAHAEAM00@Z
+interactive server -> client ?orbit@flatplay@qvr@@3UOrbit@12@A
+interactive server -> client ?palmGap@observation@climbrope@qvr@@YAMAEBU?$vec@$02M$0A@@glm@@@Z
+interactive server -> client ?printReplicas@observation@climbrope@qvr@@YAXXZ
+interactive server -> client ?pulled@observation@climbrope@qvr@@YAMH@Z
+interactive server -> client ?replica@observation@climbrope@qvr@@YAPEBUReplica@123@H@Z
+interactive server -> client ?replicaCount@observation@climbrope@qvr@@YAHXZ
+interactive server -> client ?ropeArms@observation@climbrope@qvr@@YAHAEAM0PEAM@Z
+interactive server -> client ?ropeHandPitch@climb@qvr@@YAMH@Z
+interactive server -> client ?ropeLine@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM1@Z
+interactive server -> client ?ropeWraps@observation@climbrope@qvr@@YAHAEAURopeWrap@123@@Z
+interactive server -> client ?shake@fatigue@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z
+interactive server -> client ?shoulder@avatar@qvr@@YA_NHAEAUShoulder@12@@Z
+interactive server -> client ?signedOn@observation@climbrope@qvr@@YA_NXZ
+interactive server -> client ?skeleton@avatar@qvr@@YA_NAEAUSkeleton@12@@Z
+interactive server -> client ?slamSampleDrawn@observation@climbrope@qvr@@YA_NAEAUSlam@123@H@Z
+interactive server -> client ?steer@observation@climbrope@qvr@@YAXMM@Z
+interactive server -> client ?steerYaw@observation@climbrope@qvr@@YAXM@Z
+interactive server -> client ?testSeat@observation@climbrope@qvr@@YAHXZ
+interactive server -> client ?touchTestBraid@observation@climbrope@qvr@@YAMH@Z
+interactive server -> client ?viewTime@observation@climbrope@qvr@@YANXZ
+interactive server -> client ?wallTestChainLinks@observation@climbrope@qvr@@YAXAEAULinks@123@@Z
+interactive server -> client ?wallTestSampleLinks@observation@climbrope@qvr@@YAXAEAULinks@123@H_N@Z
+interactive server -> client ?yaw@observation@climbrope@qvr@@YAMXZ

@@ -3,7 +3,7 @@
 // it also an option for the player to climb the lookout tower using a rope"). Flat-screen play (-flatscreenmode), map
 // vrstart (Misc/quakevr/maps/vrstart_gen.py build_tower: the rope beam out of the deck's west side, its underside 303,
 // the deck's top 316, a gap in the west railing at it). A toolgun rope placed on the ground under the beam's end (the
-// spawn tool's own place: climbrope::ghostPlaced, toolgunPlaced, the Rope Settings as set) hangs from the beam (its top
+// spawn tool's own place: climbrope::presentPreview, toolgunPlaced, the Rope Settings as set) hangs from the beam (its top
 // at the underside) down to the ground; walked into, it is taken (vr_flat_rope), climbed looking up to its top, and a
 // jump off it (looking up, jump held) mantles onto the deck (the flat mantle after a jump off a rope: vr_climb.cpp
 // ropeJump). Prints "lookoutrope: N passed, M failed".
@@ -124,7 +124,8 @@ void start_f()
             tag);
         return;
     }
-    const auto pl = flatmove::probe::sample(seat::currentCtx({}).index());
+    const auto ctx = seat::currentCtx({});
+    const auto pl  = flatmove::probe::sample(ctx.index());
     if (!pl)
     {
         return;
@@ -142,7 +143,7 @@ void start_f()
     const glm::vec3 at{ropeX, ropeY, ground};
     st.lengthWas = vr_rope_spawn_length.value;
     Cvar_SetValueQuick(&vr_rope_spawn_length, 256.f);
-    const climbrope::GhostShape g0 = climbrope::ghostPlaced("vr_rope", at, 180.f);
+    const climbrope::GhostShape g0 = climbrope::presentPreview(ctx.mutableSeat(), {"vr_rope", at, {}, 180.f});
     Con_Printf("%s: the default Length 256: its top at %.1f; the beam's underside %.0f over the ground at %.1f: %.0f\n",
                tag,
                g0.top.z,
@@ -150,7 +151,7 @@ void start_f()
                ground,
                beamUnder - 1.f - ground);
     Cvar_SetValueQuick(&vr_rope_spawn_length, ropeLength);
-    const climbrope::GhostShape g = climbrope::ghostPlaced("vr_rope", at, 180.f);
+    const climbrope::GhostShape g = climbrope::presentPreview(ctx.mutableSeat(), {"vr_rope", at, {}, 180.f});
     check(za::abs(g.top.z - (beamUnder - 1.f)) <= 2.f,
           va("the rope hangs from the beam: its top at %.1f (the beam's underside %.0f), the ground at %.1f",
              g.top.z,

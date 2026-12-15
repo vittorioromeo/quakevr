@@ -154,6 +154,7 @@ void Cmd_TokenizeString (const char *text);
 void Cmd_AddArg (const char *arg);
 
 qboolean Cmd_ExecuteString (const char *text, cmd_source_t src);
+int Cmd_LocalSeat (void); // QVR: caller of a local command, -1 for other sources or no view
 qboolean Cmd_FromClient (const char *text, const char **refused); // QVR: accepted, unknown or refused by name
 // Parses a single line of text into arguments and tries to execute it.
 // The text can come from the command buffer, a remote client, or stdin.

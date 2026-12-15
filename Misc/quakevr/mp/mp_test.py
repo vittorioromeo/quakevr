@@ -1912,6 +1912,26 @@ def toolsync(s):
             abs(float(length.group(1)) - 200.0) < 0.5, "rope_length %s" % (length.group(1) if length else "-"))
 
 
+    # A remote preview uses B's own collision world. Compare it with the authoritative anchor.
+    b.cmd("vr_rope_spawn_length 192; vr_rope_spawn_thickness 3; vr_rope_spawn_span 0; "
+          "vr_toolgun_select Rope; vr_toolgun_test_aim ahead 112 -64; %secho preview_ready" % frames(10))
+    b.wait(r"preview_ready", 20, what="B selected a rope")
+    server, other, owner = rope_reports([srv, a, b])
+    preview = re.search(r"rope_preview: thick=3\.00 top=([-\d.]+),([-\d.]+),([-\d.]+)", "\n".join(owner))
+    s.check("B alone previews his rope", bool(preview) and not any("rope_preview:" in line for line in server + other),
+            str(preview.groups() if preview else "missing"))
+    since = srv.mark()
+    b.cmd("vr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % frames(3))
+    _, line = srv.wait(r"toolgun: spawned \d+ vr_rope at", 30, since, "the server made B's rope")
+    num = int(re.search(r"spawned (\d+)", line).group(1))
+    server = rope_reports([srv])[0]
+    shape = re.search(r"rope_sv: ent=%d .*192 long, 3\.0 thick, .*top ([-\d.]+) ([-\d.]+) ([-\d.]+)" % num,
+                      "\n".join(server))
+    s.check("B's preview matches the server anchor", bool(shape and preview) and
+            math.dist(tuple(map(float, shape.groups())), tuple(map(float, preview.groups()))) <= 1.0,
+            str(shape.groups() if shape else "missing"))
+
+
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
 ROPE_WATCH_AT = (200.0, -520.0, 24.0)    # B's, behind him, facing him
 ROPE_HANDS_NEAR, ROPE_FEET_NEAR = 10.0, 12.0  # A's drawn wrists, ankles from the rope as B has it (units), hanging still

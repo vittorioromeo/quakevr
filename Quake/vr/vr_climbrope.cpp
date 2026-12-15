@@ -44,7 +44,6 @@
 #include "vr_engine_server.hpp"
 #include "vr_hands.hpp"
 
-#include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
@@ -58,14 +57,10 @@
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flatmove.hpp"
-#include "vr_flatplay.hpp"
-#include "vr_flattp.hpp"
 #include "vr_geom_closest.hpp"
-#include "vr_handrig.hpp"
 #include "vr_hull.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
-#include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
 #include "vr_nav.hpp"
@@ -117,11 +112,19 @@
 using namespace qvr;
 
 
-#include "vr_climbrope_observations.hpp"
 #include "vr_climbrope_shape.hpp"
 using namespace qvr::climbrope::shape;
+using qvr::climbrope::maxPieces;
+#ifndef QVR_DEDICATED
+    #include "vr_avatar.hpp"
+    #include "vr_flattp.hpp"
+    #include "vr_flatplay.hpp"
+    #include "vr_handrig.hpp"
+    #include "vr_gfx.hpp"
+    #include "vr_climbrope_observations.hpp"
 namespace observation = qvr::climbrope::observation;
 using namespace qvr::climbrope::observation;
+#endif
 namespace
 {
 
@@ -148,9 +151,8 @@ constexpr float maxKick       = 400.f; // units/s a shot gives a point at most
 constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thickness its links stop a shot, a nail or a blow
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr float poleThickness = 3.f;    // units across: a pole's (vr_pole) unless its rope_thickness
-constexpr float poleThickest  = 12.f;   // units across at most (a rope's: 8)
-constexpr float polePiece     = 32.f;   // units: a pole's points this far apart (it never bends)
-constexpr float strungHeight = 80.f; // units over the ghost the toolgun strings a rope from (overhead: a monkey traverse)
+using qvr::climbrope::placement::poleThickest;
+constexpr float polePiece   = 32.f; // units: a pole's points this far apart (it never bends)
 constexpr float monkeyEase  = 60.f; // units/s a monkey rider's weight moves along the rope to his hands' middle at most
 constexpr float riderBelow  = 24.f; // units: a climber's weight this far below his highest hand (the swing's radius)
 constexpr float riderTopGap = 4.f;  // (ropecut3) units under its top a rider's weight swings at most (layRider)
@@ -330,10 +332,9 @@ struct RopeScratch
 {
     za::Vector<Pusher> hands;
 
-    za::Vector<glm::vec3> preview;
-    auto                  members()
+    auto members()
     {
-        return mem::list(hands, preview);
+        return mem::list(hands);
     }
 };
 // seat-shared: scratch
@@ -2371,51 +2372,10 @@ void send(int num, Rope& r)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// vr_rope_test: the ropes' physics and sync, in a game (docs/vr-port/ROPES.md, "Tests"). A state machine run by the
-// server's frame: frames counted, never the clock.
-
-struct RopeTest
-{
-    int                   stage{0}; // 0: not running
-    int                   frames{0};
-    testkit::Tally        tally;
-    int                   ropeA{0};  // a free rope 150 long, 10 pieces, hanging to a hand's breadth above the floor
-    int                   chainB{0}; // a pinned chain made as the toolgun makes one
-    int                   thing{0};  // the prop or monster pushing A
-    za::Vector<glm::vec3> before;
-    glm::vec3             feet{0.f};
-    glm::vec3             fwd{1.f, 0.f, 0.f};
-    int                   kept{0};        // the ropes Clear Props should keep (made as the map loaded)
-    float                 chainBorn{0.f}; // B's .vr_born
-};
-// seat-shared: a test's
-RopeTest              test;
-constexpr const char* testName    = "vr_rope_test";
-constexpr float       sceneLoaded = 1.5f; // QC VR_SCENE_LOADED (vr_cheats.qc): what's made later is Clear Props'
-
-void testCheck(bool ok, const char* what)
-{
-    test.tally.check(ok, testName, what);
-    if (ok)
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-}
-
 [[nodiscard]] Rope* ropeOf(int num)
 {
     const auto it = ropes.find(num);
     return it == ropes.end() ? nullptr : &it->second;
-}
-
-[[nodiscard]] float displacement(const Rope& r, const za::Vector<glm::vec3>& was)
-{
-    float most = 0.f;
-    for (za::SizeT i = 0; i < r.p.size() && i < was.size(); i++)
-    {
-        most = za::max(most, glm::length(r.p[i] - was[i]));
-    }
-    return most;
 }
 
 // (ropephys2, tests) Rope `num` hung still, straight down from its top at its rest lengths: a case meets it as made,
@@ -2499,6 +2459,250 @@ void stringBetween(edict_t* e, const glm::vec3& start, const glm::vec3& end, flo
     }
     SV_LinkEdict(e, false);
     ropes.erase(NUM_FOR_EDICT(e));
+}
+
+// vr_rope_info: the server's ropes (rope_sv lines) and the client's copies (rope_cl), then "rope_info: done" (the MP
+// test's report: Misc/quakevr/mp/mp_test.py ropes).
+void info_f()
+{
+    int replicas = 0;
+#ifndef QVR_DEDICATED
+    if (!isDedicated)
+        replicas = replicaCount();
+#endif
+    Con_Printf("climbable ropes: %d on the server, %d on the client\n",
+               sv.active ? static_cast<int>(ropes.size()) : 0,
+               replicas);
+    // (chainbunch2: the debug counters since the map's start; any `bunched` frame in play is the bug come back)
+    Con_Printf(
+        "chain_bunch: bunched=%d frames (a piece under %.2f of its rest at a frame's end), stuck=%d points (no "
+        "way clear to spread), traces=%lld (its search for a way)\n",
+        chainBunched,
+        chainBunchedShare,
+        chainStuck,
+        spreadTraces);
+    for (const auto& kv : ropes)
+    {
+        const Rope& r = kv.second;
+        if (!sv.active)
+        {
+            break;
+        }
+        float low = r.p.empty() ? 0.f : r.p[0].z; // (twochain) its lowest point: a strung one's sag
+        for (const glm::vec3& q : r.p)
+        {
+            low = za::min(low, q.z);
+        }
+        Con_Printf(
+            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f held=%d loose=%d (%.0f long, %.1f "
+            "thick, %.1f kg, stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
+            kv.first,
+            static_cast<int>(r.p.size()),
+            r.params.chain ? 1 : 0,
+            r.p.back().x,
+            r.p.back().y,
+            r.p.back().z,
+            low,
+            r.speed,
+            r.anchorHeld,
+            r.loose ? 1 : 0,
+            r.params.length,
+            r.params.thickness,
+            r.params.mass,
+            r.params.stiffness,
+            r.params.damping,
+            r.params.pinned ? ", pinned" : "",
+            r.top.x,
+            r.top.y,
+            r.top.z);
+        // (chainbunch) Its pieces' lengths against their rest: the shortest and longest share, and where.
+        if (r.p.size() >= 2 && !r.params.pole)
+        {
+            float     lo = 1e9f, hi = 0.f;
+            za::SizeT loAt = 0, hiAt = 0;
+            for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+            {
+                const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
+                if (share < lo)
+                {
+                    lo   = share;
+                    loAt = j;
+                }
+                if (share > hi)
+                {
+                    hi   = share;
+                    hiAt = j;
+                }
+            }
+            Con_Printf("rope_gap: ent=%d rest=%.2f min=%.3f@%d max=%.3f@%d speed=%.2f jostle=%.2f\n",
+                       kv.first,
+                       r.rest[0],
+                       lo,
+                       static_cast<int>(loAt),
+                       hi,
+                       static_cast<int>(hiAt),
+                       r.speed,
+                       r.jostle);
+            // vr_rope_info <ent>: that one's points and pieces too.
+            if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == kv.first)
+            {
+                for (za::SizeT j = 0; j < r.p.size(); j++)
+                {
+                    Con_Printf("rope_pt: %d %.1f %.1f %.1f piece=%.3f%s\n",
+                               static_cast<int>(j),
+                               r.p[j].x,
+                               r.p[j].y,
+                               r.p[j].z,
+                               j + 1 < r.p.size() ? glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f) : 0.f,
+                               r.pinned[j] ? " pinned" : "");
+                }
+            }
+        }
+        if (!r.solids.empty())
+        {
+            // (ropes8d) a pole's boxes and who passes them (passSolids: the owner, every climber on it; mp_test.py pole)
+            Con_Printf("rope_solid: ent=%d boxes=%d owner=%d pass=%llu in=%llu\n",
+                       kv.first,
+                       static_cast<int>(r.solids.size()),
+                       r.solidOwner,
+                       static_cast<unsigned long long>(r.solidPass),
+                       static_cast<unsigned long long>(r.solidIn));
+        }
+        if (r.rider.client >= 0)
+        {
+            Con_Printf("rope_rider: ent=%d client=%d hands %.0f..%.0f along, swing radius %.0f\n",
+                       kv.first,
+                       r.rider.client,
+                       r.rider.sHigh,
+                       r.rider.sLow,
+                       r.rider.radius);
+        }
+    }
+#ifndef QVR_DEDICATED
+    if (!isDedicated)
+        printReplicas();
+#endif
+    Con_Printf("rope_info: done\n");
+}
+
+// vr_rope_spawn [chain] [length] [strung]: a rope (1: a chain) hung 96 units ahead of the caller, as the toolgun
+// hangs one (from the ceiling above, or its length up), with the spawn panel's other settings (a test aid; the MP
+// test's). (twochain) `strung`: strung across instead, 96 units each side of that point and 96 up, as the toolgun's
+// two-point tiles string one (toolgunStrung; the length unused).
+void spawn_f()
+{
+    if (!sv.active)
+    {
+        Con_Printf("vr_rope_spawn: no game running\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+    {
+        Con_Printf("vr_rope_spawn: no player\n");
+        return;
+    }
+    const float yaw = glm::radians(player->v.angles[1]);
+    const glm::vec3 at = vecOf(player->v.origin) + glm::vec3{za::cos(yaw) * 96.f, za::sin(yaw) * 96.f, player->v.mins[2]};
+    const bool chain = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
+    edict_t*   e     = box3d::spawnClass(chain ? "vr_chain" : "vr_rope", at, glm::vec3{0.f});
+    if (!e)
+    {
+        Con_Printf("vr_rope_spawn: not made\n");
+        return;
+    }
+    if (Cmd_Argc() > 3 && !ZA_STRCMP(Cmd_Argv(3), "strung"))
+    {
+        const glm::vec3 side{-za::sin(yaw) * 96.f, za::cos(yaw) * 96.f, 0.f};
+        const glm::vec3 up{0.f, 0.f, 96.f};
+        climbrope::toolgunStrung(e, at + up - side, at + up + side);
+        Con_Printf("vr_rope_spawn: %d %s strung, top %.0f %.0f %.0f\n",
+                   NUM_FOR_EDICT(e),
+                   chain ? "chain" : "rope",
+                   e->v.origin[0],
+                   e->v.origin[1],
+                   e->v.origin[2]);
+        return;
+    }
+    const float length = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 16.f, 2048.f)
+                                        : za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
+    placeWith(e,
+              at,
+              length,
+              za::clamp(vr_rope_spawn_thickness.value, 0.25f, 8.f),
+              za::clamp(static_cast<int>(vr_rope_spawn_segments.value), 0, maxPieces),
+              za::max(vr_rope_spawn_mass.value, 0.f),
+              za::clamp(vr_rope_spawn_stiffness.value, 0.f, 1.f),
+              za::max(vr_rope_spawn_damping.value, 0.f),
+              vr_rope_spawn_pinned.value != 0.f);
+    Con_Printf("vr_rope_spawn: %d %s, %.0f long, top %.0f %.0f %.0f\n",
+               NUM_FOR_EDICT(e),
+               chain ? "chain" : "rope",
+               length,
+               e->v.origin[0],
+               e->v.origin[1],
+               e->v.origin[2]);
+}
+
+// vr_rope_push <x> <y> <z>: every rope's free points given that speed (units/s) at the next step (a test aid).
+void push_f()
+{
+    const glm::vec3 v{static_cast<float>(Q_atof(Cmd_Argv(1))),
+                      static_cast<float>(Q_atof(Cmd_Argv(2))),
+                      static_cast<float>(Q_atof(Cmd_Argv(3)))};
+    for (auto& kv : ropes)
+    {
+        for (glm::vec3& k : kv.second.kick)
+        {
+            k += v;
+        }
+    }
+    Con_Printf("vr_rope_push: %d ropes pushed\n", static_cast<int>(ropes.size()));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Integration tests observe the rendered player, hands and replicated ropes on a listen host.
+#ifndef QVR_DEDICATED
+// vr_rope_test: the ropes' physics and sync, in a game (docs/vr-port/ROPES.md, "Tests"). A state machine run by the
+// server's frame: frames counted, never the clock.
+
+struct RopeTest
+{
+    int                   stage{0}; // 0: not running
+    int                   frames{0};
+    testkit::Tally        tally;
+    int                   ropeA{0};  // a free rope 150 long, 10 pieces, hanging to a hand's breadth above the floor
+    int                   chainB{0}; // a pinned chain made as the toolgun makes one
+    int                   thing{0};  // the prop or monster pushing A
+    za::Vector<glm::vec3> before;
+    glm::vec3             feet{0.f};
+    glm::vec3             fwd{1.f, 0.f, 0.f};
+    int                   kept{0};        // the ropes Clear Props should keep (made as the map loaded)
+    float                 chainBorn{0.f}; // B's .vr_born
+};
+// seat-shared: a test's
+RopeTest              test;
+constexpr const char* testName    = "vr_rope_test";
+constexpr float       sceneLoaded = 1.5f; // QC VR_SCENE_LOADED (vr_cheats.qc): what's made later is Clear Props'
+
+void testCheck(bool ok, const char* what)
+{
+    test.tally.check(ok, testName, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", testName, what);
+    }
+}
+
+[[nodiscard]] float displacement(const Rope& r, const za::Vector<glm::vec3>& was)
+{
+    float most = 0.f;
+    for (za::SizeT i = 0; i < r.p.size() && i < was.size(); i++)
+    {
+        most = za::max(most, glm::length(r.p[i] - was[i]));
+    }
+    return most;
 }
 
 void testFrame()
@@ -2796,203 +3000,6 @@ void test_f()
     test.stage = 1;
 }
 
-// vr_rope_info: the server's ropes (rope_sv lines) and the client's copies (rope_cl), then "rope_info: done" (the MP
-// test's report: Misc/quakevr/mp/mp_test.py ropes).
-void info_f()
-{
-    Con_Printf("climbable ropes: %d on the server, %d on the client\n",
-               sv.active ? static_cast<int>(ropes.size()) : 0,
-               replicaCount());
-    // (chainbunch2: the debug counters since the map's start; any `bunched` frame in play is the bug come back)
-    Con_Printf(
-        "chain_bunch: bunched=%d frames (a piece under %.2f of its rest at a frame's end), stuck=%d points (no "
-        "way clear to spread), traces=%lld (its search for a way)\n",
-        chainBunched,
-        chainBunchedShare,
-        chainStuck,
-        spreadTraces);
-    for (const auto& kv : ropes)
-    {
-        const Rope& r = kv.second;
-        if (!sv.active)
-        {
-            break;
-        }
-        float low = r.p.empty() ? 0.f : r.p[0].z; // (twochain) its lowest point: a strung one's sag
-        for (const glm::vec3& q : r.p)
-        {
-            low = za::min(low, q.z);
-        }
-        Con_Printf(
-            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f held=%d loose=%d (%.0f long, %.1f "
-            "thick, %.1f kg, stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
-            kv.first,
-            static_cast<int>(r.p.size()),
-            r.params.chain ? 1 : 0,
-            r.p.back().x,
-            r.p.back().y,
-            r.p.back().z,
-            low,
-            r.speed,
-            r.anchorHeld,
-            r.loose ? 1 : 0,
-            r.params.length,
-            r.params.thickness,
-            r.params.mass,
-            r.params.stiffness,
-            r.params.damping,
-            r.params.pinned ? ", pinned" : "",
-            r.top.x,
-            r.top.y,
-            r.top.z);
-        // (chainbunch) Its pieces' lengths against their rest: the shortest and longest share, and where.
-        if (r.p.size() >= 2 && !r.params.pole)
-        {
-            float     lo = 1e9f, hi = 0.f;
-            za::SizeT loAt = 0, hiAt = 0;
-            for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
-            {
-                const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
-                if (share < lo)
-                {
-                    lo   = share;
-                    loAt = j;
-                }
-                if (share > hi)
-                {
-                    hi   = share;
-                    hiAt = j;
-                }
-            }
-            Con_Printf("rope_gap: ent=%d rest=%.2f min=%.3f@%d max=%.3f@%d speed=%.2f jostle=%.2f\n",
-                       kv.first,
-                       r.rest[0],
-                       lo,
-                       static_cast<int>(loAt),
-                       hi,
-                       static_cast<int>(hiAt),
-                       r.speed,
-                       r.jostle);
-            // vr_rope_info <ent>: that one's points and pieces too.
-            if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == kv.first)
-            {
-                for (za::SizeT j = 0; j < r.p.size(); j++)
-                {
-                    Con_Printf("rope_pt: %d %.1f %.1f %.1f piece=%.3f%s\n",
-                               static_cast<int>(j),
-                               r.p[j].x,
-                               r.p[j].y,
-                               r.p[j].z,
-                               j + 1 < r.p.size() ? glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f) : 0.f,
-                               r.pinned[j] ? " pinned" : "");
-                }
-            }
-        }
-        if (!r.solids.empty())
-        {
-            // (ropes8d) a pole's boxes and who passes them (passSolids: the owner, every climber on it; mp_test.py pole)
-            Con_Printf("rope_solid: ent=%d boxes=%d owner=%d pass=%llu in=%llu\n",
-                       kv.first,
-                       static_cast<int>(r.solids.size()),
-                       r.solidOwner,
-                       static_cast<unsigned long long>(r.solidPass),
-                       static_cast<unsigned long long>(r.solidIn));
-        }
-        if (r.rider.client >= 0)
-        {
-            Con_Printf("rope_rider: ent=%d client=%d hands %.0f..%.0f along, swing radius %.0f\n",
-                       kv.first,
-                       r.rider.client,
-                       r.rider.sHigh,
-                       r.rider.sLow,
-                       r.rider.radius);
-        }
-    }
-    printReplicas();
-    Con_Printf("rope_info: done\n");
-}
-
-// vr_rope_spawn [chain] [length] [strung]: a rope (1: a chain) hung 96 units ahead of the first player, as the toolgun
-// hangs one (from the ceiling above, or its length up), with the spawn panel's other settings (a test aid; the MP
-// test's). (twochain) `strung`: strung across instead, 96 units each side of that point and 96 up, as the toolgun's
-// two-point tiles string one (toolgunStrung; the length unused).
-void spawn_f()
-{
-    if (!sv.active)
-    {
-        Con_Printf("vr_rope_spawn: no game running\n");
-        return;
-    }
-    const progs::ServerVm vm;
-    edict_t*              player = nullptr;
-    for (int c = 0; c < svs.maxclients && !player; c++)
-    {
-        player = svs.clients[c].active ? svs.clients[c].edict : nullptr;
-    }
-    if (!player)
-    {
-        Con_Printf("vr_rope_spawn: no player\n");
-        return;
-    }
-    const float yaw = glm::radians(player->v.angles[1]);
-    const glm::vec3 at = vecOf(player->v.origin) + glm::vec3{za::cos(yaw) * 96.f, za::sin(yaw) * 96.f, player->v.mins[2]};
-    const bool chain = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
-    edict_t*   e     = box3d::spawnClass(chain ? "vr_chain" : "vr_rope", at, glm::vec3{0.f});
-    if (!e)
-    {
-        Con_Printf("vr_rope_spawn: not made\n");
-        return;
-    }
-    if (Cmd_Argc() > 3 && !ZA_STRCMP(Cmd_Argv(3), "strung"))
-    {
-        const glm::vec3 side{-za::sin(yaw) * 96.f, za::cos(yaw) * 96.f, 0.f};
-        const glm::vec3 up{0.f, 0.f, 96.f};
-        climbrope::toolgunStrung(e, at + up - side, at + up + side);
-        Con_Printf("vr_rope_spawn: %d %s strung, top %.0f %.0f %.0f\n",
-                   NUM_FOR_EDICT(e),
-                   chain ? "chain" : "rope",
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2]);
-        return;
-    }
-    const float length = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 16.f, 2048.f)
-                                        : za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
-    placeWith(e,
-              at,
-              length,
-              za::clamp(vr_rope_spawn_thickness.value, 0.25f, 8.f),
-              za::clamp(static_cast<int>(vr_rope_spawn_segments.value), 0, maxPieces),
-              za::max(vr_rope_spawn_mass.value, 0.f),
-              za::clamp(vr_rope_spawn_stiffness.value, 0.f, 1.f),
-              za::max(vr_rope_spawn_damping.value, 0.f),
-              vr_rope_spawn_pinned.value != 0.f);
-    Con_Printf("vr_rope_spawn: %d %s, %.0f long, top %.0f %.0f %.0f\n",
-               NUM_FOR_EDICT(e),
-               chain ? "chain" : "rope",
-               length,
-               e->v.origin[0],
-               e->v.origin[1],
-               e->v.origin[2]);
-}
-
-// vr_rope_push <x> <y> <z>: every rope's free points given that speed (units/s) at the next step (a test aid).
-void push_f()
-{
-    const glm::vec3 v{static_cast<float>(Q_atof(Cmd_Argv(1))),
-                      static_cast<float>(Q_atof(Cmd_Argv(2))),
-                      static_cast<float>(Q_atof(Cmd_Argv(3)))};
-    for (auto& kv : ropes)
-    {
-        for (glm::vec3& k : kv.second.kick)
-        {
-            k += v;
-        }
-    }
-    Con_Printf("vr_rope_push: %d ropes pushed\n", static_cast<int>(ropes.size()));
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 // vr_rope_climb_test <play>: climbing a rope with the mock hands (ROPES.md, "Tests"). Once a player is in the game, a
 // rope 470 long is hung half a metre ahead of him; settled (72 counted frames), the mock play <play> starts
 // (Misc/quakevr/climb/rope_plays.py writes it): its "cmd vr_rope_climb_check <what> [<n>]" lines check, at its own
@@ -8698,23 +8705,28 @@ void wallTest_f()
     wallTest.stage = 1;
 }
 
+#endif
+
 void serverReset()
 {
-    hopTest.worlds++; // (ropefix5: vr_rope_hop_test waits for a new world)
     ropes.clear();
     chainBunched = chainStuck = 0; // (chainbunch2: the debug counters, per map)
     spreadTraces              = 0;
-    solidTest                 = SolidTest{};
-    soundTest                 = SoundTest{};
-    climbTest                 = ClimbTest{};
-    flatTest                  = FlatTest{};
-    handsTest                 = HandsTest{};
-    tipTest                   = TipTest{};
-    handSampler               = HandSampler{};
-    pauseTest                 = PauseTest{};
+#ifndef QVR_DEDICATED
+    hopTest.worlds++; // vr_rope_hop_test waits for a new world
+    test        = RopeTest{};
+    solidTest   = SolidTest{};
+    soundTest   = SoundTest{};
+    climbTest   = ClimbTest{};
+    flatTest    = FlatTest{};
+    handsTest   = HandsTest{};
+    tipTest     = TipTest{};
+    handSampler = HandSampler{};
+    pauseTest   = PauseTest{};
     resetCutSettleTest();
     resetTarzanCarryTest();
     resetTarzanSwingTest();
+#endif
     // (rvrope M4) A test's made-up blades cut short by the map change would keep every rope awake (and cutting) on the
     // next; each player's last blade lines belong to the old world. (carryGripWas is not cleared: takeLoose refreshes
     // it every frame, and a grip held through the load must not read as a new press.)
@@ -8734,16 +8746,16 @@ void serverReset()
             h.valid = false;
         }
     }
-    test = RopeTest{};
 }
 
 // seat-shared: a reset hook
 mem::Reset serverWorldReset{"climbrope", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &serverReset};
 #include "vr_climbrope_cut.inc"
 #include "vr_climbrope_anchor.inc"
-#include "vr_climbrope_touchtest.inc"
-#include "vr_climbrope_ridetest.inc"
-#include "vr_climbrope_slamtest.inc"
+#ifndef QVR_DEDICATED
+    #include "vr_climbrope_touchtest.inc"
+    #include "vr_climbrope_ridetest.inc"
+    #include "vr_climbrope_slamtest.inc"
 
 // ---- vr_climbable_test (sysprefs2, A Loco 9) ------------------------------------------------------------------
 // Any map. A vr_rope, a vr_chain and a vr_pole spawned 64 units apart over the player, and a vr_pole given the
@@ -8843,7 +8855,7 @@ void climbableTest_f()
     climbableTest.on = true;
     Con_Printf("climbable_test: started\n");
 }
-
+#endif
 } // namespace
 
 namespace qvr::climbrope
@@ -8852,9 +8864,11 @@ namespace qvr::climbrope
 void init()
 {
     Cmd_AddCommand("vr_rope_info", info_f);
-    Cmd_AddCommand("vr_rope_test", test_f);
     Cmd_AddCommand("vr_rope_spawn", spawn_f);
     Cmd_AddCommand("vr_rope_push", push_f);
+    Cmd_AddCommand("vr_rope_wire_test", wireTest_f);
+#ifndef QVR_DEDICATED
+    Cmd_AddCommand("vr_rope_test", test_f);
     Cmd_AddCommand("vr_rope_climb_test", climbTest_f);
     Cmd_AddCommand("vr_rope_climb_check", climbCheck_f);
     Cmd_AddCommand("vr_rope_flat_test", flatTest_f);
@@ -8875,9 +8889,10 @@ void init()
     Cmd_AddCommand("vr_chain_ride_test", rideTest_f);    // (ropecut2)
     Cmd_AddCommand("vr_chain_slam_test", slamTest_f);    // (chainbunch2)
     Cmd_AddCommand("vr_rope_slam_test", ropeSlamTest_f); // (ropebunch)
-    Cmd_AddCommand("vr_rope_wire_test", wireTest_f);     // (gemrev2 2.1)
+#endif
 }
 
+#ifndef QVR_DEDICATED
 void clientFrame()
 {
     hopTestFrame();
@@ -8888,7 +8903,7 @@ void clientFrame()
         pauseTestFrame();
     }
 }
-
+#endif
 bool solidBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
     const edict_t* s = num > svs.maxclients && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
@@ -8900,11 +8915,6 @@ bool solidBox(int num, glm::vec3& lo, glm::vec3& hi)
     lo = geom::vec(s->v.absmin);
     hi = geom::vec(s->v.absmax);
     return true;
-}
-
-bool isRopeClass(const char* classname)
-{
-    return !ZA_STRCMP(classname, "vr_rope") || !ZA_STRCMP(classname, "vr_chain") || !ZA_STRCMP(classname, "vr_pole");
 }
 
 bool climbable(edict_t* e)
@@ -9025,6 +9035,7 @@ void serverFrame(bool worldRan)
     }
     QVR_PROFILE("climbable ropes");
     const progs::ServerVm vm;
+#ifndef QVR_DEDICATED
     if (test.stage)
     {
         testFrame();
@@ -9101,6 +9112,7 @@ void serverFrame(bool worldRan)
     {
         anchorTestFrame(); // (geomodropes)
     }
+#endif
     makeNew();
     if (ropes.empty())
     {
@@ -9635,307 +9647,23 @@ bool riding(int client, int& ent, glm::vec3& handVel)
 
 namespace
 {
-[[nodiscard]] SpawnSettings clampedSettings(SpawnSettings s)
-{
-    s.length        = za::clamp(s.length, 16.f, 2048.f);
-    s.thickness     = za::clamp(s.thickness, 0.25f, 8.f);
-    s.poleThickness = za::clamp(s.poleThickness, 0.25f, poleThickest);
-    s.segments      = za::clamp(s.segments, 0, maxPieces);
-    s.mass          = za::max(s.mass, 0.f);
-    s.stiffness     = za::clamp(s.stiffness, 0.f, 1.f);
-    s.damping       = za::max(s.damping, 0.f);
-    s.slack         = za::clamp(s.slack, 0.f, 2.f);
-    s.span          = za::clamp(s.span, 0.f, 2048.f);
-    s.rise          = za::clamp(s.rise, -2048.f, 2048.f);
-    return s;
-}
-} // namespace
-
-SpawnSettings spawnSettingsFromCvars()
-{
-    SpawnSettings s;
-    s.length        = vr_rope_spawn_length.value;
-    s.thickness     = vr_rope_spawn_thickness.value;
-    s.poleThickness = vr_rope_spawn_pole_thickness.value;
-    s.segments      = static_cast<int>(vr_rope_spawn_segments.value);
-    s.mass          = vr_rope_spawn_mass.value;
-    s.stiffness     = vr_rope_spawn_stiffness.value;
-    s.damping       = vr_rope_spawn_damping.value;
-    s.pinned        = vr_rope_spawn_pinned.value != 0.f;
-    s.metal         = vr_rope_spawn_metal.value != 0.f;
-    s.slack         = vr_rope_spawn_slack.value;
-    s.span          = vr_rope_spawn_span.value;
-    s.rise          = vr_rope_spawn_rise.value;
-    return clampedSettings(s);
-}
-
-void spawnSettingsToNumbers(const SpawnSettings& s, float* out)
-{
-    const float v[spawnSettingsCount] =
-        {s.length,
-         s.thickness,
-         s.poleThickness,
-         static_cast<float>(s.segments),
-         s.mass,
-         s.stiffness,
-         s.damping,
-         s.pinned ? 1.f : 0.f,
-         s.metal ? 1.f : 0.f,
-         s.slack,
-         s.span,
-         s.rise};
-    for (int i = 0; i < spawnSettingsCount; i++)
-    {
-        out[i] = v[i];
-    }
-}
-
-SpawnSettings spawnSettingsFromNumbers(const float* in)
-{
-    SpawnSettings s;
-    s.length        = in[0];
-    s.thickness     = in[1];
-    s.poleThickness = in[2];
-    s.segments      = static_cast<int>(in[3]);
-    s.mass          = in[4];
-    s.stiffness     = in[5];
-    s.damping       = in[6];
-    s.pinned        = in[7] != 0.f;
-    s.metal         = in[8] != 0.f;
-    s.slack         = in[9];
-    s.span          = in[10];
-    s.rise          = in[11];
-    return clampedSettings(s);
-}
-
-namespace
-{
-// The spawn settings' thickness of the toolgun's next rope or pole (units across).
-[[nodiscard]] float spawnThickness(const SpawnSettings& s, bool pole)
-{
-    return pole ? s.poleThickness : s.thickness;
-}
-
 // Rope entity `e` (a pole: `pole`) given the spawn settings (its creator's spawn panel's, vr_rope_spawn_*), its top
 // found above `at` (placeWith): the toolgun's ropes, hung, strung or two-point.
 void spawnSettings(edict_t* e, const glm::vec3& at, bool pole, const SpawnSettings& s)
 {
-    placeWith(e, at, s.length, spawnThickness(s, pole), s.segments, s.mass, s.stiffness, s.damping, s.pinned);
+    placeWith(e, at, s.length, placement::spawnThickness(s, pole), s.segments, s.mass, s.stiffness, s.damping, s.pinned);
     if (const progs::FieldOffsets& f = progs::fields(); pole && f.rope_style >= 0)
     {
         progs::fieldFloat(e, f.rope_style) = s.metal ? 1.f : 0.f;
     }
 }
 
-// (toolpreview) How the toolgun places a rope at its ghost (toolgunPlaced): hung from the ceiling above, a pole
-// standing from the floor, or strung the ghost's way (the Span). Its traces and settings in one place, the spawn's and
-// the preview's (ghostPlaced), so the ghost shows what is made.
-enum class Placing
-{
-    Hung,
-    Standing,
-    Strung
-};
-struct Layout
-{
-    Placing   how{Placing::Hung};
-    glm::vec3 top{0.f};
-    glm::vec3 end{0.f};    // (Strung: its rope_end)
-    float     length{0.f}; // its rope_length (Strung: 0, the line's and its slack)
-    float     slack{0.f};  // (Strung)
-};
-
-// The layout of the toolgun's rope (a pole: `pole`) placed at `at` (the ghost's feet), the ghost facing `yaw` (degrees;
-// it faces the player, so a strung rope goes away from him); `pass`: the entity made, or null (the preview); `s`: the
-// spawn settings (the creator's).
-[[nodiscard]] Layout layoutPlaced(bool pole, const glm::vec3& at, float yaw, edict_t* pass, const SpawnSettings& s)
-{
-    Layout                     l;
-    const progs::FieldOffsets& f      = progs::fields();
-    const float                length = s.length;
-    const glm::vec3            start  = at + glm::vec3{0.f, 0.f, 1.f};
-    const bool                 strung = s.span > 0.f && f.rope_end >= 0;
-    if (pole && !strung)
-    {
-        // (ropes7) A pole: from the floor up to the ceiling, or its length (it stands on the floor: make()). (ropes8a)
-        // With a Span a pole is strung as a rope is (level or slanted: past vr_rope_monkey_angle a monkey traverse,
-        // else climbed), taut.
-        const trace_t tr = worldtrace::serverLine(start, start + glm::vec3{0.f, 0.f, length}, pass);
-        l.how            = Placing::Standing;
-        l.top            = vecOf(tr.endpos) - glm::vec3{0.f, 0.f, tr.fraction < 1.f ? 1.f : 0.f};
-        l.length         = za::max(16.f, l.top.z - at.z);
-    }
-    else if (strung)
-    {
-        // (ropes7) Strung: from strungHeight over the ghost (or under the ceiling) to its span the ghost's way and its
-        // rise up (short of a wall), its slack longer than the line between.
-        const trace_t up  = worldtrace::serverLine(start, at + glm::vec3{0.f, 0.f, strungHeight}, pass);
-        l.how             = Placing::Strung;
-        l.top             = vecOf(up.endpos) - glm::vec3{0.f, 0.f, up.fraction < 1.f ? 1.f : 0.f};
-        const float     r = glm::radians(yaw + 180.f);
-        const glm::vec3 dir{za::cos(r), za::sin(r), 0.f};
-        const glm::vec3 want   = l.top + dir * s.span + glm::vec3{0.f, 0.f, s.rise};
-        const trace_t   across = worldtrace::serverLine(l.top, want, pass);
-        l.end                  = vecOf(across.endpos);
-        if (across.fraction < 1.f && glm::length(want - l.top) > 1.f)
-        {
-            l.end -= glm::normalize(want - l.top) * 2.f;
-        }
-        l.slack = s.slack;
-    }
-    else
-    {
-        // Hung (placeWith's): its top the ceiling above the ghost, or its length (and a little) up.
-        const trace_t tr = worldtrace::serverLine(start, start + glm::vec3{0.f, 0.f, length + 8.f}, pass);
-        l.top            = vecOf(tr.endpos) - glm::vec3{0.f, 0.f, tr.fraction < 1.f ? 1.f : 0.f};
-        l.length         = length;
-    }
-    return l;
-}
-
-constexpr int ghostPieces = 24; // a strung rope's sag
-
-// The ghost's points from `top` to `end` straight or (a rope `length` long, longer than the line) sagging: a parabola
-// under the line whose points' length is the rope's (its depth found by halving).
-void ghostSag(const glm::vec3& top, const glm::vec3& end, float length, za::Vector<glm::vec3>& out)
-{
-    const auto at = [&](float depth, int i)
-    {
-        const float t = static_cast<float>(i) / ghostPieces;
-        return top + (end - top) * t - glm::vec3{0.f, 0.f, 4.f * depth * t * (1.f - t)};
-    };
-    const auto lengthOf = [&](float depth)
-    {
-        float s = 0.f;
-        for (int i = 1; i <= ghostPieces; i++)
-        {
-            s += glm::distance(at(depth, i - 1), at(depth, i));
-        }
-        return s;
-    };
-    float lo = 0.f, hi = length;
-    if (lengthOf(0.f) < length - 0.01f)
-    {
-        for (int k = 0; k < 30; k++)
-        {
-            const float mid                    = 0.5f * (lo + hi);
-            (lengthOf(mid) < length ? lo : hi) = mid;
-        }
-    }
-    out.clear();
-    for (int i = 0; i <= ghostPieces; i++)
-    {
-        out.pushBack(at(lo, i));
-    }
-}
-
-// The ghost of a rope hanging `length` from `top`: straight down to the floor (make()'s floor: under the rope its half
-// thickness up), the rest lying along the floor the `dir` way (level, unit), turned back at a wall.
-void ghostHang(const glm::vec3& top, float length, float thickness, const glm::vec3& dir, za::Vector<glm::vec3>& out)
-{
-    out.clear();
-    out.pushBack(top);
-    const trace_t tr = worldtrace::serverLine(top, top - glm::vec3{0.f, 0.f, length}, nullptr);
-    if (tr.fraction >= 1.f)
-    {
-        out.pushBack(top - glm::vec3{0.f, 0.f, length});
-        return;
-    }
-    glm::vec3 at{top.x, top.y, za::min(tr.endpos[2] + thickness * 0.5f, top.z)};
-    out.pushBack(at);
-    float     left = length - (top.z - at.z);
-    glm::vec3 way  = dir;
-    for (int fold = 0; fold < 4 && left > 0.5f; fold++)
-    {
-        const trace_t   along = worldtrace::serverLine(at, at + way * left, nullptr);
-        const float     run   = za::max(0.f, along.fraction * left - (along.fraction < 1.f ? thickness : 0.f));
-        const glm::vec3 next  = at + way * run;
-        if (run > 0.5f)
-        {
-            out.pushBack(next);
-        }
-        at = next;
-        left -= run;
-        way = -way;
-    }
-}
 
 } // namespace
-
-GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw)
+placement::Hit placementTrace(const glm::vec3& a, const glm::vec3& b, edict_t* pass)
 {
-    // Layout traces the hosted world, including when a client preview requests it.
-    const progs::ServerVm vm;
-    const SpawnSettings   set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
-    GhostShape            s;
-    s.pole                   = !ZA_STRCMP(classname, "vr_pole");
-    s.chain                  = !ZA_STRCMP(classname, "vr_chain");
-    s.metal                  = s.pole && set.metal;
-    s.thickness              = spawnThickness(set, s.pole);
-    const Layout           l = layoutPlaced(s.pole, at, yaw, nullptr, set);
-    za::Vector<glm::vec3>& p = scratch.preview; // (a buffer kept: the ghost's points are copied from it)
-    s.top                    = l.top;
-    if (l.how == Placing::Strung)
-    {
-        const glm::vec3 end = l.end == glm::vec3{0.f} ? glm::vec3{0.f, 0.f, 0.01f} : l.end;
-        s.end               = end;
-        s.length            = za::clamp(glm::distance(l.top, end) * (1.f + (s.pole ? 0.f : l.slack)), 16.f, 2048.f);
-        if (s.pole)
-        {
-            p.clear();
-            p.pushBack(l.top);
-            p.pushBack(end);
-        }
-        else
-        {
-            ghostSag(l.top, end, s.length, p);
-        }
-    }
-    else if (l.how == Placing::Standing)
-    {
-        // make()'s: down its length to the floor found below.
-        const trace_t tr = worldtrace::serverLine(l.top, l.top - glm::vec3{0.f, 0.f, l.length}, nullptr);
-        s.end            = tr.fraction < 1.f ? vecOf(tr.endpos) : l.top - glm::vec3{0.f, 0.f, l.length};
-        s.length         = tr.fraction < 1.f ? za::max(16.f, l.top.z - s.end.z) : l.length;
-        p.clear();
-        p.pushBack(l.top);
-        p.pushBack(s.end);
-    }
-    else
-    {
-        s.length      = l.length;
-        const float r = glm::radians(yaw + 180.f);
-        ghostHang(l.top, l.length, s.thickness, glm::vec3{za::cos(r), za::sin(r), 0.f}, p);
-        s.end = p.back();
-    }
-    s.drawn = showGhost(p, s.thickness, s.chain, s.pole, s.metal);
-    return s;
-}
-
-GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec3& b)
-{
-    const SpawnSettings set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
-    GhostShape          s;
-    s.pole      = !ZA_STRCMP(classname, "vr_pole");
-    s.chain     = !ZA_STRCMP(classname, "vr_chain"); // (twochain: the Two-Point Chain's ghost drawn as a chain)
-    s.metal     = s.pole && set.metal;
-    s.thickness = spawnThickness(set, s.pole);
-    s.top       = a.z >= b.z ? a : b; // (toolgunStrung's)
-    s.end       = a.z >= b.z ? b : a;
-    s.length    = za::clamp(glm::distance(s.top, s.end) * (1.f + (s.pole ? 0.f : set.slack)), 16.f, 2048.f);
-    za::Vector<glm::vec3>& p = scratch.preview;
-    if (s.pole)
-    {
-        p.clear();
-        p.pushBack(s.top);
-        p.pushBack(s.end);
-    }
-    else
-    {
-        ghostSag(s.top, s.end, s.length, p);
-    }
-    s.drawn = showGhost(p, s.thickness, s.chain, s.pole, s.metal);
-    return s;
+    const auto tr = worldtrace::serverLine(a, b, pass);
+    return {vecOf(tr.endpos), tr.fraction};
 }
 
 bool madeShape(int num, GhostShape& out)
@@ -9959,11 +9687,6 @@ bool madeShape(int num, GhostShape& out)
         out.drawn += glm::distance(r.p[i - 1], r.p[i]);
     }
     return true;
-}
-
-glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole)
-{
-    return at + normal * (spawnThickness(spawnSettingsFromCvars(), pole) * 0.5f + 1.f);
 }
 
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b)
@@ -9996,7 +9719,11 @@ void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettin
     const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
     spawnSettings(e, at, pole, s); // (hung: its top and length set here, placeWith's: layoutPlaced's Hung)
     const progs::FieldOffsets& f = progs::fields();
-    const Layout               l = layoutPlaced(pole, at, yaw, e, s); // (the preview's too: ghostPlaced)
+    using namespace placement;
+    SpawnSettings settings = s;
+    if (f.rope_end < 0)
+        settings.span = 0.f;
+    const Layout l = layoutPlaced(pole, at, yaw, e, settings, placementTrace);
     if (l.how == Placing::Standing)
     {
         if (f.rope_length >= 0)
@@ -10160,7 +9887,10 @@ extern "C" void VR_ClimbRopeBeforeSave(void)
     }
 }
 
-float qvr::climbrope::observation::carryAngle()
+namespace qvr::climbrope::observation
+{
+float carryAngle()
 {
     return carryRigid ? 0.f : carryBendMost;
 }
+} // namespace qvr::climbrope::observation

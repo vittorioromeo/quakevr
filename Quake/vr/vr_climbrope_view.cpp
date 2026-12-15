@@ -173,9 +173,8 @@ constexpr float ghostAlpha = 0.45f; // (as the ladders' ghost, vr_ladders.cpp)
 struct GhostRope
 {
     ClientRope rope;
-    int        frame{-1};  // host_framecount it was set
-    int        built{-1};  // host_framecount its rings were built
-    float      drawn{0.f}; // its points' length (units)
+    int        frame{-1}; // host_framecount it was set
+    int        built{-1}; // host_framecount its rings were built
 };
 // split15: each seat's (seat::Part::ClimbRope): cl.time a hand was last drawn on a rope (ropes14; clientSolidTrace:
 // the let-go's pass)
@@ -1001,6 +1000,12 @@ bool slamSampleDrawn(Slam& t, int ent)
 
 void printReplicas()
 {
+    const auto& g = seatRope().preview;
+    if (g.frame >= 0 && host_framecount - g.frame <= 1 && g.rope.p.size() >= 2)
+    {
+        const auto& top = g.rope.p.front();
+        Con_Printf("rope_preview: thick=%.2f top=%.1f,%.1f,%.1f\n", g.rope.thickness, top.x, top.y, top.z);
+    }
     for (const auto& kv : clientRopes)
     {
         const ClientRope& c = kv.second;
@@ -1132,30 +1137,32 @@ bool grip(int h, DrawnGrip& out)
     out.heldUp = g.heldUp;
     return true;
 }
-float showGhost(const za::Vector<glm::vec3>& points, float thickness, bool chain, bool pole, bool metal)
-{
-    auto&       ghostRope = seatRope().preview;
-    ClientRope& c         = ghostRope.rope;
-    c.p                   = points;
-    c.thickness           = thickness;
-    c.chain               = chain;
-    c.pole                = pole;
-    c.metal               = metal;
-    c.pieceMost.clear(); // (rvrope M5: a preview is laid afresh each frame: its pieces as long as they are now, not the
-                         // longest of an earlier, longer span: braidNodes' ratchet is for a real rope's bunching)
-    ghostRope.frame = host_framecount;
-    ghostRope.drawn = 0.f;
-    for (za::SizeT i = 1; i < c.p.size(); i++)
-    {
-        ghostRope.drawn += glm::distance(c.p[i - 1], c.p[i]);
-    }
-
-    return ghostRope.drawn;
-}
 } // namespace qvr::climbrope::observation
 namespace qvr::climbrope
 {
 using namespace observation;
+
+GhostShape presentPreview(seat::Seat& owner, const Preview& request)
+{
+    auto&      ghost = seat::part<SeatRope>(owner, seat::Part::ClimbRope).preview;
+    auto&      c     = ghost.rope;
+    const auto trace = [](const glm::vec3& a, const glm::vec3& b, edict_t*) -> placement::Hit
+    {
+        const auto tr = worldtrace::move(a, glm::vec3{}, glm::vec3{}, b, MOVE_NOMONSTERS);
+        if (!tr)
+            return {b, 1.f};
+        return {vecOf(tr->endpos), tr->fraction};
+    };
+    const auto shape = placement::preview(request, trace, c.p);
+    c.thickness      = shape.thickness;
+    c.chain          = shape.chain;
+    c.pole           = shape.pole;
+    c.metal          = shape.metal;
+    c.pieceMost.clear(); // A new span must not inherit the previous preview's longest links.
+    ghost.frame = host_framecount;
+    return shape;
+}
+
 int clientPoints(int num, glm::vec3& top)
 {
     const auto it = clientRopes.find(num);

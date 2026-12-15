@@ -29,6 +29,7 @@ VR: Take ammo, armour and health pickups by a corner or a narrow side. Pass them
 VR: Hold a brick by its end and a torch near the top. Try a low or angled grip on a bundle and check that your wrist stays near the spot you chose. {tags:vr,physics,body} {test:highlight_destruction}
 Flat-screen or VR: Sweep the metal floor of the firing range, then the grass next to it. Only exposed grass should scatter clippings. {tags:flatscreen,vr,physics,graphics} {test:grass_sound_firingrange}
 VR: Drag a downed enemy by the wrist, hold still, then move again. Try as host and as a guest. Check for a pause or jump when the limb starts moving again. {tags:vr,enemies,physics,multiplayer} {test:raggrab_limbs}
+Flat-screen or VR: Join a remote game and use the toolgun to place a rope or chain. Check its preview against the ceiling and the anchor it makes. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 
 [1. VR: Grabbing enemies]
 VR: Lift the grunt straight up by a leg, arm or torso. While it struggles and fires, yank the shotgun out with your free hand or knock it loose with a deliberate blow. {tags:vr,enemies,physics,body,weapons} {test:ragclear}

@@ -1,4 +1,5 @@
 #pragma once
+#include <glm/vec2.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "Zancle/Container/Vector.hpp"
@@ -13,7 +14,7 @@
 #include "vr_geom.hpp"
 namespace qvr::climbrope::shape
 {
-constexpr int                  maxPieces = 64;
+
 [[nodiscard]] inline glm::vec3 vecOf(const float* v)
 {
     return glm::vec3{v[0], v[1], v[2]};

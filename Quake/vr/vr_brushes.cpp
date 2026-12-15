@@ -2356,9 +2356,14 @@ void here_f()
     const double          height   = Cmd_Argc() > 2 ? za::max(Q_atof(Cmd_Argv(2)), 1.0f) : size;
     const double          distance = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : size * 0.5 + 48.0;
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    const double          yaw    = glm::radians(static_cast<double>(player->v.angles[1]));
-    const glm::dvec3      fwd{za::cos(yaw), za::sin(yaw), 0.0};
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+    {
+        Con_Printf("vr_brush_here: no player\n");
+        return;
+    }
+    const double     yaw = glm::radians(static_cast<double>(player->v.angles[1]));
+    const glm::dvec3 fwd{za::cos(yaw), za::sin(yaw), 0.0};
     glm::dvec3      centre = glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]} + fwd * distance;
     const glm::vec3 start{centre};
     const trace_t   tr  = worldtrace::serverLine(start, start - glm::vec3{0.f, 0.f, 512.f}, player);

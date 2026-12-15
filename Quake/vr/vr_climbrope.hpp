@@ -11,6 +11,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include "vr_rope_placement.hpp"
 #include "q_defs.h"
 #include "common.h"
 #include "progs.h"
@@ -19,8 +20,15 @@
 #include "Zancle/Container/Vector.hpp"
 
 
+namespace qvr::seat
+{
+struct Seat;
+}
 namespace qvr::climbrope
 {
+// The interactive preview uses the requesting seat's world. Server tests can compare its math with actual spawns.
+GhostShape     presentPreview(seat::Seat& seat, const Preview& request);
+placement::Hit placementTrace(const glm::vec3& a, const glm::vec3& b, edict_t* pass);
 
 void init(); // vr_rope_info, vr_rope_test
 
@@ -61,8 +69,6 @@ void shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocit
 // (the navmesh's obstacles, vr_nav.cpp).
 [[nodiscard]] bool solidBox(int num, glm::vec3& lo, glm::vec3& hi);
 
-// Whether `classname` is a rope's (vr_rope, vr_chain) or a climbing pole's (vr_pole, ropes7: a static rope).
-[[nodiscard]] bool isRopeClass(const char* classname);
 // (sysprefs2, A Loco 9) Entity `e` has the climbing capability (its vr_climbable, set at spawn; a save from before it:
 // isRopeClass). The server's VM current.
 [[nodiscard]] bool climbable(edict_t* e);
@@ -97,20 +103,6 @@ void poleLines(za::Vector<PoleLine>& out);
 // (physsound::ropeGrab), a headset's grip or flat-screen play's alike (ropes6: a rope's was silent to a headset's).
 void grabbed(edict_t* player, int ent, const glm::vec3& at);
 
-// (toolsync3) The spawn panel's rope settings (vr_rope_spawn_*, clamped): the toolgun's ropes are made with their
-// creator's, carried in his Spawn action as numbers (toolact::Action::settings), not the server's cvars.
-struct SpawnSettings
-{
-    float length{128.f}, thickness{2.f}, poleThickness{4.f};
-    int   segments{0};
-    float mass{0.f}, stiffness{0.f}, damping{0.f};
-    bool  pinned{false}, metal{false};
-    float slack{0.f}, span{0.f}, rise{0.f};
-};
-inline constexpr int        spawnSettingsCount = 12;
-[[nodiscard]] SpawnSettings spawnSettingsFromCvars();
-void                        spawnSettingsToNumbers(const SpawnSettings& s, float* out); // spawnSettingsCount of them
-[[nodiscard]] SpawnSettings spawnSettingsFromNumbers(const float* in);                  // (clamped as the cvars are)
 // The toolgunPlaced and toolgunStrung below with the creator's settings `s` (the others: this machine's cvars).
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettings& s);
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const SpawnSettings& s);
@@ -122,33 +114,11 @@ void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const Spa
 // (`yaw`: the ghost's, degrees; it faces the player, so the rope is strung away from him.)
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw);
 
-// (tworope, his ask 2026-12-01) The toolgun's two-point tiles (Spawn > Props > Ropes: Two-Point Rope, Two-Point Pole).
-// An end of a rope or a pole strung from the surface point `at` (its way out `normal`, unit): out of it by half the
-// spawn panel's thickness and a unit, so its end is not in the wall.
-[[nodiscard]] glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole);
 // Server: the toolgun just made rope entity `e` (a rope or a pole): its settings from the spawn panel's (as
 // toolgunPlaced), strung from `a` to `b` (the higher its top), a rope vr_rope_spawn_slack longer than the line (0:
 // taut), a pole rigid between them.
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b);
 
-// (toolpreview, his ask 2026-12-03: "the toolgun preview for ropes/chains/poles/etc actually showed the length and
-// thickness properly") The toolgun's ghost of the rope it would make, drawn see-through as a rope is (drawOpaque) this
-// frame: the same settings and traces as the spawn (toolgunPlaced's layout, toolgunStrung's ends, make()'s floor), so
-// its length and thickness are the made rope's. A hung rope hangs from the ceiling to the floor, the rest of it lying
-// along the floor away from the player; a pole stands; a strung rope sags (a curve as long as the rope).
-struct GhostShape
-{
-    glm::vec3 top{0.f}, end{0.f};
-    float     length{0.f};    // the rope's (units; make()'s params.length)
-    float     thickness{0.f}; // units across
-    float     drawn{0.f};     // its points' length (units)
-    bool      chain{false}, pole{false}, metal{false};
-};
-// Server (the hosting player's toolgun): the ghost of rope `classname` (vr_rope, vr_chain, vr_pole) as
-// toolgunPlaced(e, at, yaw) will place it.
-GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw);
-// Server: the ghost of rope `classname` strung from `a` to `b` as toolgunStrung strings it.
-GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec3& b);
 // Server (tests): rope entity `num` as made (its points' length: as it lies now) -> true; false: not made yet.
 [[nodiscard]] bool madeShape(int num, GhostShape& out);
 

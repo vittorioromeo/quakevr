@@ -462,6 +462,7 @@ void takeLoose()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+#ifndef QVR_DEDICATED
 // vr_rope_cut_test (ropepush, ropecut; vrropes, VR or flat): made-up blades swept through made ropes (testTouchers, as
 // Box3D's held weapons are given), counted frames each: a thin blade at 600 units/s pushes a hanging rope ahead of it
 // (faster than the rope is thick: caught by the sweep) and doesn't cut it (no player's); a gun swept as fast pushes it
@@ -1950,3 +1951,4 @@ void tarzanSwingTestFrame()
             return;
     }
 }
+#endif

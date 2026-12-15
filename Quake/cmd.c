@@ -1223,6 +1223,12 @@ qboolean Cmd_FromClient (const char *text, const char **refused)
 	return Cmd_Dispatch (text, src_client, refused);
 }
 
+int Cmd_LocalSeat (void)
+{
+	const host_local_t *local = Host_LocalClient ();
+	return local && cmd_source == src_command ? local->current () : -1;
+}
+
 // Forward through the active connection, if this host has an interactive client.
 void Cmd_ForwardToServer (void)
 {

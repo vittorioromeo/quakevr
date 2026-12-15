@@ -241,6 +241,7 @@ void anchorFrame()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+#ifndef QVR_DEDICATED
 // vr_rope_anchor_test [nosave|ride] (geomodropes; map vrmantle, vr_geomod 1): ropes strung and hung against its walls,
 // ceiling and blocks, their anchors carved away one by one (deform::carveWorld, as an explosion's crater):
 //   A, strung level from the west wall to the north wall: its top's wall carved -> it hangs from the north wall
@@ -704,3 +705,4 @@ QVR_DEBUG_CMD void anchorTest_f()
     }
     anchorTest.stage = ride ? 20 : 1;
 }
+#endif
