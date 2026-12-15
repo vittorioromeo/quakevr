@@ -1034,6 +1034,15 @@ void Host_GetConsoleCommands (void)
 // QVR END
 #include "vr/iw/host_autosavenow.c" // QVR: vr_autosave_now, the debug menu's autosave (moved out as it was)
 
+// QVR BEGIN: submit all local poses in this tick, before simulation reads any player.
+static void Host_BeginSimulation (void)
+{
+	if (Host_HasClient ())
+		VR_PublishLocalPoses ();
+	VR_ServerFrameBegin ();
+}
+// QVR END
+
 /*
 ==================
 Host_ServerFrame
@@ -1058,7 +1067,7 @@ void Host_ServerFrame (void)
 	SV_CheckForNewClients ();
 	VR_LockstepFrameBegin (); // QVR: the harness's lockstep: whether the world steps this frame (vr_mptest.cpp, B14b)
 
-	SVPROF (SVP_FRAMEBEGIN, VR_ServerFrameBegin ()); // QVR: this game's own player's view state into his slot (MP_PLAN B11a)
+	SVPROF (SVP_FRAMEBEGIN, Host_BeginSimulation ()); // QVR: include synchronous loopback input
 
 // read client messages
 	// QVR BEGIN: profile
@@ -1332,6 +1341,7 @@ void _Host_Frame (double time)
 	if (Host_HasClient () && VR_LockstepWaits ())
 	{
 		VR_MpTestFrame ();
+		VR_MpTestViewFrame ();
 		Cbuf_Execute ();
 		NET_Poll ();
 		Host_SendPrespawn ();
@@ -1394,7 +1404,10 @@ void _Host_Frame (double time)
 
 //check the stdin for commands (dedicated servers)
 	Host_GetConsoleCommands ();
-	VR_MpTestFrame (); // QVR: a test harness's inbox (-cmdinbox) read; vr_mp_watch's prints (vr/vr_mptest.cpp)
+	VR_MpTestFrame (); // QVR BEGIN: host harness runs before optional local diagnostics
+	if (Host_HasClient ())
+		VR_MpTestViewFrame ();
+	// QVR END
 	VR_ServerStatusFrame (); // QVR: a dedicated server's status line (vr_sv_status; vr/vr_svstatus.cpp)
 
 // process console commands
@@ -1708,7 +1721,10 @@ void Host_Init (void)
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
 	VR_Init (); // QVR
 	VR_TestCommands (); // QVR: command tests also run on hosts without a view
-	VR_MpTestInit (); // QVR: -cmdinbox, vr_mp_mark, vr_mp_status (vr/vr_mptest.cpp)
+	VR_MpTestInit (); // QVR BEGIN: host harness runs before optional local diagnostics
+	if (Host_HasClient ())
+		VR_MpTestViewInit ();
+	// QVR END
 	VR_ServerStatusInit (); // QVR: vr_sv_status_now (vr/vr_svstatus.cpp)
 	VR_TimeMark ("VR init (cvars, commands)"); // QVR
 

@@ -13,6 +13,7 @@
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_move.hpp"
+#include "vr_avatar_calibration.hpp"
 
 namespace qvr
 {
@@ -117,7 +118,7 @@ void parse();
 
 // VR_AddMpAvatars (view.c, after the view's entities): each other player's hands and weapons in sight to cl_visedicts
 // (vr_mp_avatar_draw; multiplayer only).
-void addEntities();
+void addEntities(const SeatCtx& ctx);
 
 // VR_AliasBonePoses: an avatar's jointed hand's skinning matrices (their count; 0: not one); his armour's plates' and
 // their leather's (B6c: his body's bones as drawn).
@@ -181,17 +182,10 @@ void clear();
 // colour: B6), skin tone, body (mode, build, bracers, pauldrons; their style, size and place, seated play, a
 // flat-screen body height: B6b), his arms (Body Calibration's measurements, tweaks and shoulders: B3c), his holsters'
 // places on his standing body (body::standingHolsters: every holster setting of his, holstersync). Each as an integer
-// (calFields in vr_mpavatar.cpp: metres in mm, shares in thousandths...), so what is sent, kept and compared is exact.
-// The client sends his up when it changes (a "vr_avatarcal" client command, reliable, at most every
+// (vr_avatar_fields.inc: metres in mm, shares in thousandths...), so what is sent, kept and compared is exact.
+// Local poses are supplied before simulation. A remote client sends changes (a "vr_avatarcal" client command, reliable, at most every
 // vr_net_avatarcal_interval); the server keeps one per client slot and passes it on to every client (QVR_SVC_AVATARCAL,
-// reliable), and all of them to a joining client. Multiplayer only.
-inline constexpr int numCalFields = 87;
-struct Calibration
-{
-    int                v[numCalFields]{};
-    [[nodiscard]] bool operator==(const Calibration& o) const;
-};
-
+// reliable), and all of them to a joining client. Solo play skips transmission.
 // Player entity `ent`'s calibration as this client has it, or nullptr: none (yet, or a client that sends none).
 [[nodiscard]] const Calibration* calibrationOf(int ent);
 // (mpsync) Player entity `ent`'s voice (vr_voice: 0 masculine, 1 feminine) as his calibration says; this client's own
@@ -210,9 +204,9 @@ struct Calibration
 // model. The server's side: by his entity number (`owner`: the body's colormap), his calibration as serverBody takes it.
 [[nodiscard]] const ragdoll::Rig* serverDollRig(const ragdoll::Rig* rig, int owner, float scale);
 // ... the client's: the doll entity `e` (its colours his), his calibration as this client has it (calibrationOf).
-[[nodiscard]] const ragdoll::Rig* clientDollRig(const ragdoll::Rig* rig, const entity_t* e, float scale);
+[[nodiscard]] const ragdoll::Rig* clientDollRig(const SeatCtx& ctx, const ragdoll::Rig* rig, const entity_t& body, float scale);
 // VR_WriteMoveExtras: this client's calibration up, when changed (multiplayer only).
-void sendCalibration();
+void sendCalibration(const SeatCtx& ctx);
 // splitview (vr_seat_view_test): what the current seat's client has of player `ent`: its worn gear piece `piece`
 // (VrDrawnGear's) received (1) and drawn on its copy last frame (2); its copy's posed eye height in units (0: no body
 // posed); whether a calibration is this seat's own as its settings are now.

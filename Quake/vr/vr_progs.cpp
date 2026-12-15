@@ -106,6 +106,12 @@ void qvr::clientworld::attach(const Hooks& hooks)
     localWorld.attach(hooks);
 }
 
+void qvr::clientworld::joined(int localSeat, int slot)
+{
+    if (const auto* view = localWorld.get())
+        view->joined(localSeat, slot);
+}
+
 extern "C" void VR_SaveVisualLines(const char** decals, const char** wet, const char** fx)
 {
     *decals = *wet = *fx = nullptr;

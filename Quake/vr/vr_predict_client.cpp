@@ -1383,7 +1383,6 @@ void init()
 {
     Cmd_AddCommand("vr_mp_predict_report", report);
     Cmd_AddCommand("vr_mp_predict_probe", probe_f);
-    initMoveTrace();
 }
 
 bool ownSlide(bool& on, bool& airborne)

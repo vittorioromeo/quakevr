@@ -1515,6 +1515,25 @@ def seat_matrix(s, listen):
         expected = "seat_matrix: ok mask=1 views=1 self=1 local=0 remote=1 net=%d" % is_remote
         s.check("client entity %d sees exactly one remote peer" % ent, expected in line, line)
 
+    # A publishes directly when hosting. B always uses the reliable client command.
+    # The dedicated case reverses their slot order to catch a primary-slot assumption.
+    a.cmd("vr_gloves 1")
+    b.cmd("vr_gloves 2")
+
+    def matching_calibrations(lines):
+        la, lb = lines[:2]
+        server = cal_of(la if listen else lines[2], "mp_avatar_cal_sv")
+        for ent, gloves, own, peer in ((ea, 1, la, lb), (eb, 2, lb, la)):
+            expected = cal_of(own, "mp_avatar_cal_own").get(ent, {})
+            if expected.get("gloves") != gloves or server.get(ent) != expected or \
+                    cal_of(peer, "mp_avatar_cal").get(ent) != expected:
+                return False
+        return True
+
+    _, count = reports_until(s, [a, b] if listen else [a, b, srv], matching_calibrations,
+                             "both players' calibrations reach the correct slots", tries=60)
+    s.check("server and peers agree on both complete calibrations", True, "after %d reports" % count)
+
 
 def avatar(s):
     """B has A's avatar (QVR_SVC_AVATAR): his head and both drawn hands within 2 units of where the server has them from

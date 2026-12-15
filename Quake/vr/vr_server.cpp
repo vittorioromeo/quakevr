@@ -18,6 +18,7 @@
 #include "vr_climbrope.hpp"
 #include "vr_box3d.hpp"
 #include "vr_heldpose.hpp"
+#include "vr_clientworld.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_hull.hpp"
@@ -2475,13 +2476,16 @@ extern "C" void VR_ClientReset(client_t* client)
         backlogs[clientNum]      = ReliableBacklog{}; // (mpoverflow: his reliable backlog and its counts)
         reliableStats[clientNum] = {};
     }
-    netmove::serverReset(clientNum);     // (his moves' sequence and bases: a new connection's start again)
-    moveguard::serverReset(clientNum);   // (his values held, his room-scale budget)
-    predict::serverReset(clientNum);     // (his queued moves and their clock, B8)
-    netsnap::serverReset(clientNum);     // (and his snapshots: the next whole until he acknowledges one, B7b)
-    voicechat::serverReset(clientNum);   // (his voice frames and budget, B10v)
-    clientprefs::serverReset(clientNum); // (and his preferences: the server's until the next player's come)
-    toolgun::clientDropped(clientNum);   // (what his physgun held let go of: sysaudit2)
+    netmove::serverReset(clientNum);   // (his moves' sequence and bases: a new connection's start again)
+    moveguard::serverReset(clientNum); // (his values held, his room-scale budget)
+    predict::serverReset(clientNum);   // (his queued moves and their clock, B8)
+    netsnap::serverReset(clientNum);   // (and his snapshots: the next whole until he acknowledges one, B7b)
+    voicechat::serverReset(clientNum); // (his voice frames and budget, B10v)
+    if (const int local = NET_QSocketLocalSeat(client->netconnection); local >= 0)
+    {
+        clientworld::joined(local, clientNum);
+    }
+    toolgun::clientDropped(clientNum); // (what his physgun held let go of: sysaudit2)
     if (clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
     {
         talkGuards[clientNum] = {}; // (B28: a new player's talk starts clean)
@@ -3665,9 +3669,6 @@ void writeAvatars()
 
 extern "C" void VR_ServerFrameBegin()
 {
-    // This game's own player's drawn weapon poses, ground spots and holster presses into his slot, as a remote player's
-    // messages put his: the server's readers ask the slot alone (MP_PLAN B11a).
-    qvr::heldpose::publishOwn();
     qvr::heldpose::placeBots();         // (bots3: each bot's weapons as every client draws them)
     qvr::meleeshow::serverFrameBegin(); // (Show Melee Arcs: the last frame's swings for remote clients forgotten)
 }

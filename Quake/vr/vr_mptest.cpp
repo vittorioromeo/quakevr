@@ -59,7 +59,6 @@
 #include "vr_netsnap_client.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
-#include "vr_playerscheme.hpp"
 #include "vr_nethud.hpp"
 #include "vr_serverbrowser.hpp"
 #include "vr_teleport.hpp"
@@ -68,31 +67,17 @@
 #include "vr_lagcomp.hpp"
 #include "vr_wounds.hpp"
 
-#include "Zancle/Base/Memchr.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Chrono/Time.hpp"
 #include "Zancle/Concurrency/Thread.hpp"
 #include "Zancle/Container/Vector.hpp"
 
-#include <stdio.h>
 
 namespace
 {
 
 using qvr::geom::vec;
-
-// The inbox (-cmdinbox): its path and how far it was read.
-struct Inbox
-{
-    char path[MAX_OSPATH]{};
-    long offset{0};
-    bool on{false};
-    bool skipping{false}; // (in a line longer than the read: dropped up to its end, mpreview D8)
-};
-// seat-shared: the MP tests' own
-Inbox inbox;
 
 // One player's entity as this client watched it.
 struct Watched
@@ -183,54 +168,7 @@ constexpr double restTime = 0.25;  // s still before a move counts as one from r
 constexpr float  stillEps = 0.25f; // units a frame that still counts as still
 constexpr float  posStep  = 32.f;  // units of travel between mp_pos lines
 
-[[nodiscard]] long long wallMs() // epoch milliseconds: compared across processes (za::Clock::now's epoch is unspecified)
-{
-    return za::Clock::nowUnixNanoseconds() / 1'000'000; // (system_clock's, truncated as duration_cast did)
-}
-
-// The new whole lines of the inbox, to the command buffer.
-void pollInbox()
-{
-    FILE* f = fopen(inbox.path, "rb");
-    if (!f)
-    {
-        return;
-    }
-    char buf[4096];
-    if (fseek(f, inbox.offset, SEEK_SET) == 0)
-    {
-        const za::SizeT got = fread(buf, 1, sizeof(buf) - 1, f);
-        if (inbox.skipping)
-        {
-            // (the rest of a too-long line: dropped up to its newline, the lines after it read from the next frame)
-            const void*     nl   = ZA_MEMCHR(buf, '\n', got);
-            const za::SizeT drop = nl ? static_cast<za::SizeT>(static_cast<const char*>(nl) - buf) + 1 : got;
-            inbox.offset += static_cast<long>(drop);
-            inbox.skipping = nl == nullptr;
-            fclose(f);
-            return;
-        }
-        za::SizeT end = got;
-        while (end > 0 && buf[end - 1] != '\n')
-        {
-            end--; // (a line still being written waits for the next frame)
-        }
-        if (end == 0 && got == sizeof(buf) - 1)
-        {
-            // A line longer than the read would stall the inbox for good: dropped, with a word (mpreview D8).
-            Con_Printf("vr_mptest: an inbox line longer than %d bytes dropped\n", static_cast<int>(sizeof(buf) - 1));
-            inbox.offset += static_cast<long>(got);
-            inbox.skipping = true;
-        }
-        if (end > 0)
-        {
-            buf[end] = 0;
-            Cbuf_AddText(buf);
-            inbox.offset += static_cast<long>(end);
-        }
-    }
-    fclose(f);
-}
+using qvr::mptest::wallMs;
 
 [[nodiscard]] bool signedOn()
 {
@@ -363,29 +301,6 @@ void watchFrame()
         }
         w.last = org;
     }
-}
-
-// (B13) vr_mp_after <seconds> <label>: "mp_after: t=<ms> <label>" once the server's game time has gone that far (the
-// soak's window: a counted stretch of the server's frames, whatever their wall-clock pace).
-struct After
-{
-    bool   pending{false};
-    double at{0.0};
-    char   label[64]{};
-};
-// seat-shared: the MP tests' own
-After after;
-
-void after_f()
-{
-    if (Cmd_Argc() < 3 || !qvr::svstatus::local().active)
-    {
-        Con_Printf("vr_mp_after <seconds> <label>: a server's\n");
-        return;
-    }
-    after.pending = true;
-    after.at      = qvr::svstatus::local().mapTime + Q_atof(Cmd_Argv(1));
-    q_strlcpy(after.label, Cmd_Argv(2), sizeof(after.label));
 }
 
 void mark_f()
@@ -851,18 +766,9 @@ extern "C" int VR_LockstepWaits(void)
     return 1;
 }
 
-extern "C" void VR_MpTestInit(void)
+extern "C" void VR_MpTestViewInit(void)
 {
-    const int i = COM_CheckParm("-cmdinbox");
-    if (i && i + 1 < com_argc)
-    {
-        q_strlcpy(inbox.path, com_argv[i + 1], sizeof(inbox.path));
-        inbox.on = true; // (from its start: the harness makes it empty before the game starts, then writes at once)
-    }
     Cmd_AddCommand("vr_mp_mark", mark_f);
-    Cmd_AddCommand("vr_mp_after", after_f); // (B13)
-
-    qvr::mptest::initServer();
     Cmd_AddCommand("vr_mp_status", mptestStatus_f);
     Cmd_AddCommand("vr_mp_clip", clip_f);   // (ammosync2)
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
@@ -873,12 +779,11 @@ extern "C" void VR_MpTestInit(void)
     qvr::netmove::init();                 // vr_netmove_selftest
     qvr::predict::init();                 // vr_mp_predict_report, vr_mp_predict_probe
     qvr::netsnap::initClient();
-    qvr::lagcomp::init(); // vr_mp_shoot, the "vr_lagcomp_shot" client command
+    qvr::lagcomp::initClient(); // vr_mp_shoot and vr_mp_punch
     // (vr_goto_exit, vr_hurt: vr_cheats.cpp, their bots' and attackers' parts for the harness there)
     qvr::mpavatar::init();     // vr_mp_avatars
-    qvr::clientprefs::init();  // vr_mp_prefs, the "vr_prefs" client command
-    qvr::playercolour::init(); // the "vr_hue" client command (splitmenu2)
-    qvr::playerscheme::init(); // the "vr_scheme" client command (nameicons)
+    qvr::clientprefs::init();  // vr_mp_prefs
+    qvr::playercolour::init(); // colour diagnostics
     qvr::browser::init();      // (B13) vr_mp_browse, vr_mp_favourite
     qvr::nethud::init();       // (B13) vr_net_hud_report
 }
@@ -899,21 +804,9 @@ extern "C" void VR_MpHeardSound(int entnum, int entchannel, const char* name, co
     }
 }
 
-extern "C" void VR_MpTestFrame(void)
+extern "C" void VR_MpTestViewFrame(void)
 {
-    if (inbox.on)
-    {
-        pollInbox();
-    }
-    if (after.pending && qvr::svstatus::local().active && qvr::svstatus::local().mapTime >= after.at)
-    {
-        after.pending = false;
-        Con_Printf("mp_after: t=%lld %s sv_time=%.3f\n", wallMs(), after.label, qvr::svstatus::local().mapTime);
-    }
-    if (!isDedicated)
-    {
-        watchFrame();
-        traceFrame();
-        legTraceFrame();
-    }
+    watchFrame();
+    traceFrame();
+    legTraceFrame();
 }

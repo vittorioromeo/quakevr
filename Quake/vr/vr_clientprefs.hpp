@@ -38,15 +38,14 @@ namespace qvr::clientprefs
 // his rig: each hand's fist as he poses it (held::fist; the server's held::fistOf for him), when it changed.
 void send(const SeatCtx& ctx);
 
-// Server: the slot's player left or a new one came: his preferences forgotten (this game's own slot: its hands again).
-void serverReset(int slot);
+// Republish both hands when a new local connection receives a server slot.
+void joined(int localSeat, int slot);
 
 // One store for every player's hands (B9): the server reads each player's fists, palm frames and grip fit rigs from his
 // slot (held::fistOf, grip::handFrameOf, gripfit::fit), the same code for all of them. A remote player's arrive in his
 // messages (send); this game's own, while it hosts (single player, a listen server), go into its slot directly as they
 // are measured (held::setFist, grip::setHandFrame, gripfit::setHandRig): ownSlot() is that slot, -1 when not hosting.
 [[nodiscard]] int ownSlot();
-void              publishOwn(int hand); // (all three of the hand's into ownSlot(): at a reset of it)
 
 // vr_mp_prefs, the "vr_prefs" client command.
 void init();

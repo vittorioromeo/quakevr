@@ -1,6 +1,7 @@
 // vr_bodycal.cpp -- see vr_bodycal.hpp.
 
 #include "vr_bodycal.hpp"
+#include "vr_arm_dimensions.hpp"
 #include <stdlib.h>
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -3540,9 +3541,8 @@ namespace
 
 // The default body's shoulders, uncalibrated: metres from the model's joints (back, up, out; round 21 shipped them 4 cm
 // forward, vr_defaults.cfg), degrees of rise and swing (the compiled defaults before the split).
-constexpr glm::vec3 defaultShoulders{-0.04f, 0.f, 0.f};
-constexpr float     defaultRise  = 25.f;
-constexpr float     defaultSwing = 20.f;
+constexpr float defaultRise  = 25.f;
+constexpr float defaultSwing = 20.f;
 
 // A measured shoulder place (vr_bodycal_shoulders_*, metres from the model's) past this either way is no measurement
 // (the fit's lie within a few cm): the default body's is used for it. His config had vr_bodycal_shoulders_back 10, the

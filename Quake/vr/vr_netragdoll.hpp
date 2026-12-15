@@ -18,6 +18,10 @@
 #include "q_defs.h"
 #include "common.h"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::netrag
 {
 
@@ -28,7 +32,7 @@ void serverRecord(int num);
 
 // Client. clientParse: QVR_SVC_RAGPOSE (its snapshot record). clientSnapshotBegin/End: around a snapshot's records (the
 // ones not in it: gone). clientFrame: once a frame before the ragdolls are drawn (their poses around the clock).
-void clientParse();
+void clientParse(const SeatCtx& ctx);
 void clientSnapshotBegin();
 void clientSnapshotEnd();
 void clientFrame();

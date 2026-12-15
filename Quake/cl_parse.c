@@ -615,6 +615,7 @@ void CL_ParseUpdate (int bits)
 			Host_Error ("CL_ParseUpdate: colormap %i > cl.maxclients", i);
 		ent->colormap = cl.scores[i-1].translations;
 	}
+	ent->qvr_colour_player = (byte)i; // QVR: retain the validated translation index for body ownership
 	if (bits & U_SKIN)
 		skin = MSG_ReadByte();
 	else

@@ -108,8 +108,7 @@ void handPose(edict_t* player, int hand, glm::vec3& pos, glm::mat3& axes);
 // Server, QC weapongrabspot: the hotspot (index + 1; 0 none: its handle) by which `player`'s empty `hand` takes `weapon`.
 [[nodiscard]] int grabSpot(edict_t* player, int hand, const edict_t* weapon);
 // Server, QC weapondrawnpose(weapon, hand, 43, player): how `player`'s `hand` takes the loose `weapon` now (-1 it may
-// not be held reversed, 0 upright, 1 reversed; view::reverseGripChoiceAt); `cosine` its blade's way's. `player`
-// nullptr: this game's own.
+// not be held reversed, 0 upright, 1 reversed; view::reverseGripChoiceAt). A missing player returns -1.
 [[nodiscard]] int reverseGrip(edict_t* player, int hand, const edict_t* weapon, float& cosine);
 // Server, QC magholsterpoll: what `player` asked since the last call, taken (magholster::poll's bits).
 [[nodiscard]] int magPoll(const edict_t* player);

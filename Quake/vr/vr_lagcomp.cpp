@@ -726,7 +726,6 @@ void init()
 {
     Cmd_AddCommand_ClientCommand("vr_lagcomp_shot", shot_f);
     Cmd_AddCommand_ClientCommand("vr_lagcomp_punch", punch_f);
-    initClient();
 }
 
 // lagcompbegin(entity e): QC's scope (B8c: melee's sweeps, a bash's find, a headbutt's, a player's parry of another's
