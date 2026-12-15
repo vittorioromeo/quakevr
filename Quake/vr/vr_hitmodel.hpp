@@ -32,6 +32,15 @@
 
 struct edict_s;
 struct entity_s;
+struct qmodel_s;
+namespace qvr::hitmodel::detail
+{
+// The body part (a VR_REGION_*) of the triangle with `model`'s .mdl vertices a, b, c: its rig's bones'
+// (ragdoll::triangleRegion); VR_REGION_NONE with no rig that fits (`numverts`) or no part it holds most of.
+[[nodiscard]] int cornersRegion(const qmodel_s* model, int numverts, int a, int b, int c);
+
+} // namespace qvr::hitmodel::detail
+
 
 namespace qvr::hitmodel
 {

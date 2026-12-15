@@ -19,6 +19,11 @@ bool spawnPickup(const glm::vec3& at)
 {
     return box3d::spawnClass("weapon_nailgun", at, glm::vec3{0.f}) != nullptr;
 }
+float forwardMove(int seat)
+{
+    const int slot = seat::serverSlot(seat);
+    return slot >= 0 ? svs.clients[slot].cmd.forwardmove : 0.f;
+}
 float movement(int seat)
 {
     const int slot = qvr::seat::serverSlot(seat);

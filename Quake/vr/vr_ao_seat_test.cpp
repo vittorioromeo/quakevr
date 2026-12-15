@@ -21,6 +21,8 @@
 // on his own floor" checks failed (lowest shape -0.9, his floor 16.0) on a body drawn right. "noclip 0" after each
 // setpos lets him down, and his box's floor is the map's. Verdict "ao_seat_test: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -38,7 +40,6 @@
 #include "client.h"
 #include "input.h"
 #include "progs.h"
-#include "server.h"
 #include "render.h"
 #include "gl_model.h"
 #include "host.h"
@@ -128,14 +129,8 @@ void go(const Step s)
 // Seat s's player as the server has him: walking (not setpos's noclip), on the ground.
 [[nodiscard]] bool standing(const int s)
 {
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    const int           p = n ? n->cstate.viewentity : 0;
-    if (!sv.active || p <= 0 || p > svs.maxclients)
-    {
-        return false;
-    }
-    const edict_t* e = svs.clients[p - 1].edict;
-    return e && static_cast<int>(e->v.movetype) == MOVETYPE_WALK && (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0;
+    const auto p = seatobs::player(s);
+    return p && p.walking && p.grounded;
 }
 
 // Every seat in play has stood on the floor for its last `n` draws (the draws count anew while one is still let down).
@@ -524,7 +519,7 @@ void testFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!(sv.active && svs.maxclients >= 2 && signedOn(0) && !cls.demoplayback))
+            if (!(svstatus::local().supports(2) && signedOn(0) && !cls.demoplayback))
             {
                 return;
             }

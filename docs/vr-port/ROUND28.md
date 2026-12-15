@@ -12122,3 +12122,9 @@ Windows dev and release checks, Android native, boundary probes, 85 seat checks 
 Each seat owns its light trace, sampled light, drawn movement and lift history. The VM supplies rider and meter observations. Flashlight save/load resolves the single-player campaign field through the seat's loopback player.
 
 Stealth save/load, opaque and transparent sight traces, drawn dog motion, 24 lift checks and six networked light/lamp checks passed. The flat lamp survived both reload and changelevel. Beam bob 6/6 and dead gear passed. Windows dev, release checks, Android native, boundary probes and seat matrix passed.
+
+### Resolve the player for view diagnostics and studio lineups (2026-12-15)
+
+Input latency checks the requesting seat's forward command. Ambient occlusion and flycam tests consume player snapshots. Texture Studio uses a hosted lineup call and the model region query without including the internal server state.
+
+Windows dev and release checks, Android native, boundary probes and seat matrix passed. Ambient occlusion passed 43 flat and 33 mixed-seat checks, flycam 21 and Texture Studio 144 with 24 rig parts absent. Key and mouse latency probes completed.

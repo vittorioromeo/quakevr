@@ -19,6 +19,7 @@
 // the longest the main thread left it unserviced since the last report: every key press on the desktop, in any
 // program, waits for it (archive/ROUND21.md, "Flat-screen input lag").
 
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "q_limits.h"
@@ -29,7 +30,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"
@@ -38,7 +38,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "SDL_stdinc.h"
-#include "vr_progs.hpp"
 #include "vr_input.hpp"
 #include "vr_geom.hpp"
 
@@ -133,11 +132,6 @@ struct InputlagTest
 
 InputlagTest test;
 
-[[nodiscard]] edict_t* serverPlayer()
-{
-    return qvr::progs::localPlayer();
-}
-
 void pushKey(bool down)
 {
     SDL_Event e;
@@ -183,10 +177,10 @@ void hookStatus_f()
 
 void inputlagStart()
 {
-    edict_t* p = serverPlayer();
+    const auto p = seatobs::player(seatobs::commandSeat());
     VectorCopy(r_refdef.vieworg, test.view0);
     test.yaw0     = cl.viewangles[YAW];
-    test.svYaw0   = p ? p->v.v_angle[YAW] : 0.f;
+    test.svYaw0   = p ? p.v_angle[YAW] : 0.f;
     test.viewYaw0 = r_refdef.viewangles[YAW];
     for (int i = 0; i < StageCount; i++)
     {
@@ -294,27 +288,27 @@ void finish(bool timedOut)
 
 void inputlagMeasure()
 {
-    edict_t* p = serverPlayer();
+    const auto p = seatobs::player(seatobs::commandSeat());
     if (test.mouse)
     {
         mark(StageInput, za::fabs(geom::yawDelta(cl.viewangles[YAW], test.yaw0)) > 0.01f);
-        mark(StageCmd, p && za::fabs(geom::yawDelta(p->v.v_angle[YAW], test.svYaw0)) > 0.01f);
+        mark(StageCmd, p && za::fabs(geom::yawDelta(p.v_angle[YAW], test.svYaw0)) > 0.01f);
         mark(StageView, za::fabs(geom::yawDelta(r_refdef.viewangles[YAW], test.viewYaw0)) > 0.01f);
     }
     else
     {
         mark(StageInput, (seat::current().input.forward.state & 1) != 0);
         mark(StageCmd, cl.cmd.forwardmove != 0.f);
-        mark(StageServer, sv.active && svs.clients[0].cmd.forwardmove != 0.f);
-        mark(StageMoving, p && (p->v.velocity[0] != 0.f || p->v.velocity[1] != 0.f));
+        mark(StageServer, seatobs::forwardMove(seatobs::commandSeat()) != 0.f);
+        mark(StageMoving, p && (p.velocity[0] != 0.f || p.velocity[1] != 0.f));
         mark(StageView,
              za::fabs(r_refdef.vieworg[0] - test.view0[0]) + za::fabs(r_refdef.vieworg[1] - test.view0[1]) > 0.01f);
         if (p)
         {
-            test.groundFrames[(static_cast<int>(p->v.flags) & FL_ONGROUND) != 0]++;
+            test.groundFrames[p.grounded]++;
             test.gapServer = za::max(test.gapServer,
-                                     za::fabs(r_refdef.vieworg[0] - p->v.origin[0]) +
-                                         za::fabs(r_refdef.vieworg[1] - p->v.origin[1]));
+                                     za::fabs(r_refdef.vieworg[0] - p.origin[0]) +
+                                         za::fabs(r_refdef.vieworg[1] - p.origin[1]));
         }
         if (cl.viewentity > 0 && cl.viewentity < cl.num_entities && cl_entities)
         {
@@ -323,15 +317,13 @@ void inputlagMeasure()
                                         za::fabs(r_refdef.vieworg[0] - e.origin[0]) +
                                             za::fabs(r_refdef.vieworg[1] - e.origin[1]));
         }
-        const float speed = p ? ZA_MATH_SQRTF(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1])
-                              : 0.f;
+        const float speed  = p ? ZA_MATH_SQRTF(p.velocity[0] * p.velocity[0] + p.velocity[1] * p.velocity[1]) : 0.f;
         const float target = za::min(cl_forwardspeed.value * (cl_alwaysrun.value != 0.f ? cl_movespeedkey.value : 1.f),
                                      sv_maxspeed.value);
         if (speed > 50.f)
         {
             // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): p: the local player, checked above
-            const float moveYaw = ZA_MATH_ATAN2F(p->v.velocity[1], p->v.velocity[0]) * 180.f /
-                                  static_cast<float>(za::piDouble);
+            const float moveYaw = ZA_MATH_ATAN2F(p.velocity[1], p.velocity[0]) * 180.f / static_cast<float>(za::piDouble);
             mark(StageAlong, za::fabs(geom::yawDelta(moveYaw, cl.viewangles[YAW])) < 5.f);
         }
         if (test.keyHeld)

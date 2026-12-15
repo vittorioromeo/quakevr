@@ -1,5 +1,7 @@
 // vr_flycam.cpp -- flatscreen play's fly camera (vr_flat_flycam). See vr_flycam.hpp.
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_flycam.hpp"
 #include "client_seat.h"
 #include "keys_seat.h"
@@ -13,7 +15,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "keys.h"
@@ -24,7 +25,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Math/Abs.hpp"
@@ -204,6 +204,11 @@ enum class Phase
     Back,
 };
 
+double gameTime()
+{
+    const auto host = svstatus::local();
+    return host.active ? host.mapTime : cl.time;
+}
 struct Snap
 {
     glm::vec3 svOrg{0.f}, svAng{0.f}, clAng{0.f}, hand[2]{}, handRot[2]{}, eye{0.f}, eyeAng{0.f};
@@ -239,10 +244,10 @@ constexpr float nearPitch    = 22.f;    // and its look down at his chest (degre
 [[nodiscard]] Snap snap()
 {
     Snap s;
-    if (edict_t* e = progs::localPlayer())
+    if (const auto e = seatobs::player(seatobs::commandSeat()))
     {
-        s.svOrg = geom::vec(e->v.origin);
-        s.svAng = geom::vec(e->v.v_angle);
+        s.svOrg = geom::vec(e.origin);
+        s.svAng = geom::vec(e.v_angle);
     }
     s.clAng                = geom::vec(cl.viewangles);
     const hands::State& hs = hands::current();
@@ -253,7 +258,7 @@ constexpr float nearPitch    = 22.f;    // and its look down at his chest (degre
     }
     s.eye      = geom::vec(r_refdef.vieworg);
     s.eyeAng   = geom::vec(r_refdef.viewangles);
-    s.gameTime = sv.active ? sv.qcvm.time : cl.time;
+    s.gameTime = gameTime();
     return s;
 }
 
@@ -340,9 +345,9 @@ void testFrame()
     // A fire or a jump the server read from his move, or an impulse (SV_ReadClientMove), while the camera flies.
     if (cam.on)
     {
-        if (edict_t* e = progs::localPlayer())
+        if (const auto e = seatobs::player(seatobs::commandSeat()))
         {
-            if (e->v.button0 != 0.f || e->v.button2 != 0.f || e->v.impulse != 0.f)
+            if (e.action)
             {
                 test.leaks++;
             }
@@ -435,7 +440,7 @@ void testFrame()
             }
             if (test.near)
             {
-                const double t = sv.active ? sv.qcvm.time : cl.time;
+                const double t = gameTime();
                 flycamCheck(t == test.before.gameTime,
                             va("paused: the game's time stood still (%.4f s)", t - test.before.gameTime));
                 checkStill("paused, flown back in");
@@ -481,7 +486,7 @@ void testFrame()
             seat::current().input.jump.state &= ~1;
             seat::current().input.attack.state &= ~1;
             {
-                const double t = sv.active ? sv.qcvm.time : cl.time;
+                const double t = gameTime();
                 flycamCheck(t - test.liveFrom > 0.9, va("pause 0: the game's time ran on (%.3f s)", t - test.liveFrom));
             }
             checkStill("running on, his keys held");
@@ -558,7 +563,7 @@ bool holds()
 {
     // Only a game this client's own server runs for him alone: a multiplayer server is not his to stop, and a demo or a
     // remote server has nothing here to hold.
-    return cam.on && vr_flat_flycam_pause.value != 0.f && sv.active && svs.maxclients == 1 && !cls.demoplayback;
+    return cam.on && vr_flat_flycam_pause.value != 0.f && svstatus::local().singlePlayer() && !cls.demoplayback;
 }
 
 [[nodiscard]] bool viewElsewhere()

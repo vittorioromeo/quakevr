@@ -363,6 +363,9 @@ Player player(int seat)
         out.weapon       = v.weapon;
         out.god          = (static_cast<int>(v.flags) & FL_GODMODE) != 0;
         out.present      = true;
+        out.grounded     = (static_cast<int>(v.flags) & FL_ONGROUND) != 0;
+        out.walking      = static_cast<int>(v.movetype) == MOVETYPE_WALK;
+        out.action       = v.button0 != 0.f || v.button2 != 0.f || v.impulse != 0.f;
     }
     return out;
 }

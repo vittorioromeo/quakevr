@@ -7,6 +7,9 @@
 // trigger paints, its grip erases, B/Y undoes; flat: the view's centre, attack paints) -- the same strokes in both,
 // only the ray differs. Undo, the masks shown (overlay), Save writes humlook.txt and humlook_masks.txt.
 
+#include "vr_humstudio_lineup.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -21,7 +24,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "draw.h"
@@ -36,12 +38,11 @@
 #include "vr_avatar.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"
-#include "vr_hitmodel_internal.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_hue.hpp"
 #include "vr_main.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_posing.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_region_shared.h"
 #include "vr_rig2.hpp"
@@ -734,27 +735,15 @@ bool callLineup(const char* name, int kind)
     {
         return false;
     }
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("humstudio: a map with you in it is needed\n");
         return false;
     }
-    const progs::ServerVm vm;
-    const func_t          fn     = progs::findFunction(name);
-    edict_t*              player = progs::playerEdict();
-    if (!fn || !player)
-    {
-        Con_Printf("humstudio: no lineup (QC %s)\n", name);
+    const float turn = vr_humstudio_turn.value;
+    if (!arrangeLineup(seatobs::commandSeat(), name, kind, lineupOptions(), turn))
         return false;
-    }
-    st.turn                = vr_humstudio_turn.value;
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(player);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(player);
-    G_FLOAT(OFS_PARM1)     = static_cast<float>(kind);
-    G_FLOAT(OFS_PARM2)     = static_cast<float>(lineupOptions());
-    G_FLOAT(OFS_PARM3)     = st.turn;
-    PR_ExecuteProgram(fn);
+    st.turn = turn;
     return true;
 }
 
@@ -1283,7 +1272,8 @@ void studioFrame()
         return;
     }
     syncSliders();
-    if (vr_humstudio_turn.value != st.turn && sv.active && selKind() != kindPlayer) // (the player bodies turn live)
+    if (vr_humstudio_turn.value != st.turn && svstatus::local().active &&
+        selKind() != kindPlayer) // (the player bodies turn live)
     {
         (void)callLineup("VR_HUM_LineupTurn", selKind()); // (the turntable: the lineup turned in place)
     }

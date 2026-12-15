@@ -471,3 +471,5 @@ client local vr/vr_stealth
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
 server authoritative vr/vr_flashlight_save
+client local vr/vr_ao_seat_test vr/vr_flycam vr/vr_humstudio vr/vr_inputlag
+server authoritative vr/vr_humstudio_server

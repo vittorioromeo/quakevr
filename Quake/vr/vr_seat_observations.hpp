@@ -53,7 +53,7 @@ struct Player
 {
     float    origin[3]{}, velocity[3]{}, mins[3]{}, maxs[3]{}, angles[3]{}, view_ofs[3]{}, v_angle[3]{}, ammo_rockets{};
     float    health{}, ammo_nails{}, ammo_shells{}, items{}, weapon{};
-    bool     god{}, present{};
+    bool     god{}, present{}, grounded{}, walking{}, action{};
     explicit operator bool() const
     {
         return present;
@@ -67,6 +67,7 @@ bool                 toolsUse(int seat);
 bool                 spawnPickup(const glm::vec3& at);
 int                  clip(int seat);
 float                movement(int seat);
+float                forwardMove(int seat);
 float                speed(int seat);
 void                 setInventory(int seat, float health, float nails);
 void                 placeBeside(int anchor, int visitor);

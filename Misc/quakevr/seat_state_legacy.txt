@@ -1178,7 +1178,6 @@ Quake/vr/vr_ao_seat_test.cpp|@loop:for(intv=0;v<cl_numvisedicts&&!own;v++) 1
 Quake/vr/vr_ao_seat_test.cpp|@loop:for(intv=0;v<cl_numvisedicts;v++) 3
 Quake/vr/vr_ao_seat_test.cpp|@r_refdef 8
 Quake/vr/vr_ao_seat_test.cpp|@seat::at 4
-Quake/vr/vr_ao_seat_test.cpp|@sv 2
 Quake/vr/vr_arenacards.cpp|@cl 6
 Quake/vr/vr_arenacards.cpp|cs 1
 Quake/vr/vr_arenacards_server.cpp|@sv 2
@@ -2325,11 +2324,9 @@ Quake/vr/vr_flick.cpp|pries 1
 Quake/vr/vr_flick.cpp|restUp 1
 Quake/vr/vr_flick.cpp|spinLeft 1
 Quake/vr/vr_floorcal.cpp|@cl 3
-Quake/vr/vr_flycam.cpp|@cl 5
-Quake/vr/vr_flycam.cpp|@localPlayer 2
+Quake/vr/vr_flycam.cpp|@cl 3
 Quake/vr/vr_flycam.cpp|@r_refdef 14
 Quake/vr/vr_flycam.cpp|@seat::current 29
-Quake/vr/vr_flycam.cpp|@sv 7
 Quake/vr/vr_flycam.cpp|cam 1
 Quake/vr/vr_flycam.cpp|test 1
 Quake/vr/vr_foegrab.cpp|@loop:for(intc=0;c<players;c++) 2
@@ -2835,7 +2832,6 @@ Quake/vr/vr_humstudio.cpp|@loop:for(inti=-bodyFigures;i<cl.num_entities&&i<cl_ma
 Quake/vr/vr_humstudio.cpp|@loop:for(inti=1,shown=0;i<cl.num_entities&&i<cl_max_edicts&&shown<6;i++) 1
 Quake/vr/vr_humstudio.cpp|@loop:for(inti=t.kind==kindPlayer?-bodyFigures:1;i<(t.kind==kindPlayer?0:cl.num_entities)&&i<cl_max_edicts;i++) 1
 Quake/vr/vr_humstudio.cpp|@r_refdef 4
-Quake/vr/vr_humstudio.cpp|@sv 2
 Quake/vr/vr_imgcache.cpp|cache 1
 Quake/vr/vr_imgcache.cpp|dropped 1
 Quake/vr/vr_imgcache.cpp|hitMs 1
@@ -2899,10 +2895,8 @@ Quake/vr/vr_input.cpp|stickTest 1
 Quake/vr/vr_input.cpp|teleStick 1
 Quake/vr/vr_inputlag.cpp|@cl 8
 Quake/vr/vr_inputlag.cpp|@cl_entities 2
-Quake/vr/vr_inputlag.cpp|@localPlayer 1
 Quake/vr/vr_inputlag.cpp|@r_refdef 9
 Quake/vr/vr_inputlag.cpp|@seat::current 2
-Quake/vr/vr_inputlag.cpp|@sv 1
 Quake/vr/vr_inputlag.cpp|test 1
 Quake/vr/vr_jobs.cpp|counters 1
 Quake/vr/vr_jobs.cpp|game 1
