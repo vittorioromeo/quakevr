@@ -1,4 +1,6 @@
 #pragma once
+#include <glm/vec3.hpp>
+struct qmodel_s;
 namespace qvr::seatobs
 {
 struct Identity
@@ -7,6 +9,37 @@ struct Identity
     int  colors{};
     char name[32]{};
 };
+// Shared test operations where a client seat and a server slot are distinct.
+bool signedOn(int seat);
+int  seatLimit();
+void requestJoin(int pad, bool desk);
+bool playing();
+bool slotActive(int slot);
+bool sameWorld(const qmodel_s* world);
+struct Mode
+{
+    float deathmatch, coop;
+};
+Mode mode();
+struct Spawn
+{
+    float     health{-1.f}, dead{-1.f};
+    glm::vec3 origin{};
+    float     distance{};
+};
+Spawn    spawn(int seat);
+int      spawned(Spawn* out);
+void     knock(int seat);
+void     buzz(int seat);
+void     hit(int seat, int attacker);
+void     setSpeed(int seat, float speed);
+bool     boreBy(int seat);
+void     protect(int seat);
+bool     teleport(int seat, glm::vec3& target);
+void     setHealth(int seat, float h);
+void     maintainHealth(int seat);
+int      findGrunt();
+void     gibGrunt(int grunt);
 Identity identity(int seat);
 bool     localHands(int seat, int entity);
 float    shells(int seat);

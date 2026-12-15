@@ -11,6 +11,8 @@
 //   bonus    his pickup flash (seat N bf): his screen's bonus tint
 // Verdict "seat_local_test: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -21,7 +23,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -31,8 +32,6 @@
 #include "vr_flatspeedfov.hpp"
 #include "vr_input.hpp"
 #include "vr_painknock.hpp"
-#include "vr_progs.hpp"
-#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 #include "vr_wounds.hpp"
@@ -168,44 +167,6 @@ void finish()
     }
     localTest.on = false;
     localTest.tally.verdict("seat_local_test");
-}
-
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
-[[nodiscard]] edict_t* playerOf(const int s)
-{
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return svs.clients[i].edict;
-        }
-    }
-    return nullptr;
-}
-
-// QC's T_Damage of `target` by `attacker` (vr_seatsync.cpp's way: its wound and gore broadcast).
-void damage(edict_t* target, edict_t* attacker, const float amount)
-{
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("T_Damage");
-    if (!fn || !target || !attacker)
-    {
-        return;
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(target);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(target);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(attacker);
-    G_INT(OFS_PARM2)       = EDICT_TO_PROG(attacker);
-    G_FLOAT(OFS_PARM3)     = amount;
-    server::commandBroadcastBegin();
-    PR_ExecuteProgram(fn);
-    server::commandBroadcastEnd();
 }
 
 // The field of view seat `s` drew its view with last (its refdef: the live one while it is current).
@@ -390,27 +351,20 @@ void judge()
 void act()
 {
     LocalTest& t = localTest;
-    edict_t*   p = playerOf(t.actor);
     const int  n = t.actor + 1;
     switch (static_cast<Case>(t.kase))
     {
         case Case::Knock:
         {
-            const float dir[3] = {0.f, 1.f, 0.f};
-            server::sendHandImpact(p, HAND_MAIN, 4.f, dir);
-            server::sendHandImpact(p, HAND_OFF, 4.f, dir);
+            seatobs::knock(t.actor);
             break;
         }
         case Case::Haptic:
-            server::sendHaptic(p, HAND_MAIN, 30.f, 0.1f, 160.f, 0.5f);
+            seatobs::buzz(t.actor);
             break; // (due in 30 s: still waiting when judged)
         case Case::Hit:
         {
-            if (p)
-            {
-                p->v.health = za::max(p->v.health, 500.f);
-            }
-            damage(p, playerOf((t.actor + 1) % t.seats), 10.f);
+            seatobs::hit(t.actor, (t.actor + 1) % t.seats);
             break;
         }
         case Case::Speed:
@@ -431,15 +385,7 @@ void act()
 
 void holdSpeed()
 {
-    edict_t* p = playerOf(localTest.actor);
-    if (!p)
-    {
-        return;
-    }
-    // Back and forth along x a frame each way: as fast as a sprint, staying where he is (no wall stops it).
-    p->v.velocity[0] = (localTest.frames & 1) ? sprint : -sprint;
-    VR_FindRadius_MayMove(p); // (findradiusmoving's movers)
-    p->v.velocity[1] = 0.f;
+    seatobs::setSpeed(localTest.actor, (localTest.frames & 1) ? sprint : -sprint);
 }
 
 [[nodiscard]] bool speedFovsSettled()
@@ -515,10 +461,7 @@ void caseStage()
             }
             if (c == Case::Speed)
             {
-                if (edict_t* p = playerOf(t.actor))
-                {
-                    p->v.velocity[0] = p->v.velocity[1] = 0.f; // (stopped: no friction's coast down from a sprint)
-                }
+                seatobs::setSpeed(t.actor, 0.f);
             }
             t.sub    = 3;
             t.frames = 0;
@@ -550,7 +493,7 @@ void localStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0) || t.frames < 36)
+            if (!svstatus::local().active || !seatobs::signedOn(0) || t.frames < 36)
             {
                 return;
             }
@@ -574,7 +517,7 @@ void localStage()
                 IN_MockPad(t.joined - 1, true);
                 Cbuf_AddText(va("seat_join %d\n", t.joined - 1));
             }
-            if (signedOn(t.joined) && t.frames > 36)
+            if (seatobs::signedOn(t.joined) && t.frames > 36)
             {
                 t.joined++;
                 t.frames = 0;
@@ -640,41 +583,6 @@ bool spawnCheck(const bool ok, const char* what)
     return ok;
 }
 
-// The players in the game (signed on and spawned), local seats and remote clients alike.
-int spawnedPlayers(edict_t** out)
-{
-    int n = 0;
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].spawned && svs.clients[i].edict)
-        {
-            out[n++] = svs.clients[i].edict;
-        }
-    }
-    return n;
-}
-
-// Units from `org` to the nearest player start (info_player_start, info_player_coop); a big number with none.
-float startDistance(const glm::vec3& org)
-{
-    float best = 1e9f;
-    for (int e = 1; e < qcvm->num_edicts; e++)
-    {
-        const edict_t* ed = EDICT_NUM(e);
-        if (ed->free)
-        {
-            continue;
-        }
-        const char* kind = PR_GetString(ed->v.classname);
-        if (ZA_STRCMP(kind, "info_player_start") != 0 && ZA_STRCMP(kind, "info_player_coop") != 0)
-        {
-            continue;
-        }
-        best = za::min(best, glm::length(org - glm::vec3{ed->v.origin[0], ed->v.origin[1], ed->v.origin[2]}));
-    }
-    return best;
-}
-
 void spawnFinish()
 {
     for (int s = maxSeats - 1; s >= 1; s--)
@@ -694,30 +602,24 @@ void spawnFinish()
 
 void spawnJudge()
 {
-    const progs::ServerVm vm; // (the starts' classnames: the server's strings)
-    edict_t*              who[MAX_SCOREBOARD]{};
-    const int             n = spawnedPlayers(who);
+    seatobs::Spawn who[MAX_SCOREBOARD]{};
+    const int      n = seatobs::spawned(who);
     spawnCheck(n == spawnTest.players, va("%d players in the game (%d local seats)", spawnTest.players, spawnTest.seats));
     for (int i = 0; i < n; i++)
     {
-        const edict_t*  p = who[i];
-        const glm::vec3 org{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-        spawnCheck(p->v.health > 0.f && p->v.deadflag == 0.f,
-                   va("player %d alive (health %.0f, deadflag %.0f): not telefragged", i + 1, p->v.health, p->v.deadflag));
-        const float far = startDistance(org);
+        const auto& p   = who[i];
+        const auto& org = p.origin;
+        spawnCheck(p.health > 0.f && p.dead == 0.f,
+                   va("player %d alive (health %.0f, deadflag %.0f): not telefragged", i + 1, p.health, p.dead));
+        const float far = p.distance;
         spawnCheck(far <= spawnRadius,
                    va("player %d at %.0f %.0f %.0f, %.0f units from a start (at most %.0f)", i + 1, org.x, org.y, org.z, far, spawnRadius));
         for (int j = i + 1; j < n; j++)
         {
-            const edict_t* q       = who[j];
-            const bool     overlap = za::abs(p->v.origin[0] - q->v.origin[0]) < 32.f &&
-                                     za::abs(p->v.origin[1] - q->v.origin[1]) < 32.f &&
-                                     za::abs(p->v.origin[2] - q->v.origin[2]) < 50.f;
-            spawnCheck(!overlap,
-                       va("players %d and %d apart (%.0f units)",
-                          i + 1,
-                          j + 1,
-                          glm::length(org - glm::vec3{q->v.origin[0], q->v.origin[1], q->v.origin[2]})));
+            const auto& q      = who[j];
+            const bool overlap = za::abs(p.origin[0] - q.origin[0]) < 32.f &&
+                                 za::abs(p.origin[1] - q.origin[1]) < 32.f && za::abs(p.origin[2] - q.origin[2]) < 50.f;
+            spawnCheck(!overlap, va("players %d and %d apart (%.0f units)", i + 1, j + 1, glm::length(org - q.origin)));
         }
     }
 }
@@ -731,13 +633,12 @@ void spawnTestFrame()
     }
     if (++t.frames > giveUpFrames)
     {
-        edict_t* who[MAX_SCOREBOARD]{};
         spawnCheck(false,
                    va("timed out (stage %d, joined %d of %d seats, %d of %d players in)",
                       t.stage,
                       t.joined,
                       t.seats,
-                      spawnedPlayers(who),
+                      seatobs::spawned(nullptr),
                       t.players));
         spawnFinish();
         return;
@@ -745,7 +646,7 @@ void spawnTestFrame()
     switch (t.stage)
     {
         case 0: // the host in
-            if (sv.active && signedOn(0) && t.frames >= 36)
+            if (svstatus::local().active && seatobs::signedOn(0) && t.frames >= 36)
             {
                 t.stage  = 1;
                 t.frames = 0;
@@ -763,7 +664,7 @@ void spawnTestFrame()
                 IN_MockPad(t.joined - 1, true);
                 Cbuf_AddText(va("seat_join %d\n", t.joined - 1));
             }
-            if (signedOn(t.joined) && t.frames > 36)
+            if (seatobs::signedOn(t.joined) && t.frames > 36)
             {
                 t.joined++;
                 t.frames = 0;
@@ -771,8 +672,7 @@ void spawnTestFrame()
             return;
         case 2: // every player in (the remote ones too), then a second stood
         {
-            edict_t* who[MAX_SCOREBOARD]{};
-            if (spawnedPlayers(who) < t.players)
+            if (seatobs::spawned(nullptr) < t.players)
             {
                 t.frames = 0;
                 return;

@@ -355,3 +355,7 @@ client local vr/vr_poselive
 server authoritative vr/vr_meleetell
 client local vr/vr_avatar_climb vr/vr_avatar_legs vr/vr_avatar_legstest vr/vr_avatar_lie vr/vr_avatar_pitch
 server authoritative vr/vr_avatar_hosted
+client local vr/vr_seatblood_test vr/vr_seatgesture_test vr/vr_seatmaps_test vr/vr_splitjoin_test
+server authoritative vr/vr_spawnspread_test
+client local vr/vr_seat_test_client
+client local vr/vr_seatlocal

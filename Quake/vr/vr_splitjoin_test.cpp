@@ -1,5 +1,8 @@
 // vr_splitjoin_test.cpp -- vr_splitjoin.cpp's tests (gemrev2: moved out of it as they were): vr_split_join_test
 // and vr_split_menu_test (splitmenu3), and the join screen's commands' registration.
+#include "glm/geometric.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "keys_seat.h"
@@ -26,7 +29,6 @@
 #include "cvar.h"
 #include "net.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "draw.h"
@@ -40,8 +42,6 @@
 #include "vr_testkit.hpp"
 #include "vr_scenario.hpp"
 #include "pr_comp.h"
-#include "progs.h"
-#include "vr_progs.hpp"
 #include "SDL_gamecontroller.h"
 #include "vr_splitjoin_internal.hpp"
 
@@ -94,24 +94,10 @@ void jpress(const int pad, const int button)
     joinTest.wait          = 4;
 }
 
-[[nodiscard]] bool signedOn(const int s)
+int slotOfSeat(int s)
 {
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
+    return seatobs::identity(s).entity - 1;
 }
-
-[[nodiscard]] int slotOfSeat(const int s)
-{
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
 void jnext()
 {
     joinTest.stage++;
@@ -155,7 +141,7 @@ void jstage()
             {
                 return;
             }
-            if (t.scene && !(scenario::active() && sv.active && signedOn(0)))
+            if (t.scene && !(scenario::active() && svstatus::local().active && seatobs::signedOn(0)))
             {
                 // splitfix: a coop test scene running first (his split_coop): its put-back of coop and deathmatch as
                 // the new game began was the first splitscreen deathmatch's single spawn
@@ -165,8 +151,10 @@ void jstage()
                 }
                 return;
             }
-            t.wasGame = sv.active; // (the run may start in a map: then Start Game asks first)
-            jcheck(inPlay() == 1, va("start: one seat (%s)", sv.active ? va("a game on %s", sv.name) : "no game"));
+            t.wasGame = svstatus::local().active; // (the run may start in a map: then Start Game asks first)
+            jcheck(inPlay() == 1,
+                   va("start: one seat (%s)",
+                      svstatus::local().active ? va("a game on %s", svstatus::local().mapName) : "no game"));
             for (int k = 0; k <= lastPad; k++)
             {
                 IN_MockPad(k, true);
@@ -215,7 +203,7 @@ void jstage()
                 return;
             }
             jcheck(inPlay() == t.seats, va("%d seats in play before any game (%d)", t.seats, inPlay()));
-            jcheck(sv.active == t.wasGame && M_Splitscreen_Open(), "no game started yet, the screen up");
+            jcheck(svstatus::local().active == t.wasGame && M_Splitscreen_Open(), "no game started yet, the screen up");
             if (t.dm)
             {
                 jpress(lastPad, SDL_CONTROLLER_BUTTON_DPAD_RIGHT); // (the Game row: deathmatch, by a pad: split11)
@@ -249,52 +237,44 @@ void jstage()
                 jpress(lastPad, SDL_CONTROLLER_BUTTON_A);
                 return;
             }
-            bool all = sv.active && key_dest == key_game;
+            bool all = svstatus::local().active && key_dest == key_game;
             if (t.wasGame) // (the game that ran: its seats signed on there until the new one is up)
             {
-                all = all && !ZA_STRCMP(sv.name, splitMapName()) && sv.state == ss_active;
+                all = all && !ZA_STRCMP(svstatus::local().mapName, splitMapName()) && seatobs::playing();
             }
             for (int s = 0; s < t.seats; s++)
             {
-                all = all && signedOn(s);
+                all = all && seatobs::signedOn(s);
             }
             if (!all)
             {
                 return;
             }
             jcheck(!M_Splitscreen_Open(), "Start shut the screen");
-            jcheck((deathmatch.value != 0.f) == t.dm && (coop.value != 0.f) == !t.dm && svs.maxclients == maxSeats,
+            const auto mode = seatobs::mode();
+            jcheck((mode.deathmatch != 0.f) == t.dm && (mode.coop != 0.f) == !t.dm && svstatus::local().capacity == maxSeats,
                    va("the game: deathmatch %g, coop %g, maxplayers %d",
-                      static_cast<double>(deathmatch.value),
-                      static_cast<double>(coop.value),
-                      svs.maxclients));
-            jcheck(!ZA_STRCMP(sv.name, splitMapName()), va("on the chosen map (%s)", sv.name));
+                      static_cast<double>(mode.deathmatch),
+                      static_cast<double>(mode.coop),
+                      svstatus::local().capacity));
+            jcheck(!ZA_STRCMP(svstatus::local().mapName, splitMapName()),
+                   va("on the chosen map (%s)", svstatus::local().mapName));
             bool slots = slotOfSeat(0) == 0;
             for (int s = 1; s < t.seats; s++)
             {
                 slots = slots && slotOfSeat(s) > 0 && IN_PadSeat(s - 1) == s;
             }
             jcheck(slots, va("each of the %d seats signed on in its own slot, driven by its own pad", t.seats));
-            if (t.dm && sv.active && sv.state == ss_active)
+            if (t.dm && svstatus::local().active && seatobs::playing())
             {
-                const progs::ServerVm vm; // (the client's frame: the server's edicts)
-                // splitfix: each player at a spawn of his own (one spawn for all: the telefrags of his first try)
                 float closest = 1e9f;
                 bool  alive   = true;
-                for (int a = 0; a < t.seats; a++)
+                for (int a = 0; a < t.seats; ++a)
                 {
-                    const int sa = slotOfSeat(a);
-                    alive        = alive && sa >= 0 && EDICT_NUM(sa + 1)->v.health > 0.f;
-                    for (int b = a + 1; b < t.seats && sa >= 0; b++)
-                    {
-                        const int sb = slotOfSeat(b);
-                        if (sb >= 0)
-                        {
-                            vec3_t d;
-                            VectorSubtract(EDICT_NUM(sa + 1)->v.origin, EDICT_NUM(sb + 1)->v.origin, d);
-                            closest = q_min(closest, VectorLength(d));
-                        }
-                    }
+                    const auto player = seatobs::spawn(a);
+                    alive &= player.health > 0.f;
+                    for (int b = a + 1; b < t.seats; ++b)
+                        closest = za::fmin(closest, glm::distance(player.origin, seatobs::spawn(b).origin));
                 }
                 jcheck(alive && closest > 64.f,
                        va("deathmatch: every player alive at a spawn of his own (the closest two %.0f units apart)",
@@ -325,7 +305,7 @@ void jstage()
             jnext();
             return;
         case 10:
-            if (t.slot >= 0 && svs.clients[t.slot].active)
+            if (seatobs::slotActive(t.slot))
             {
                 return;
             }
@@ -335,7 +315,7 @@ void jstage()
             jnext();
             return;
         case 11:
-            if (!signedOn(lastPad + 1))
+            if (!seatobs::signedOn(lastPad + 1))
             {
                 return;
             }
@@ -402,7 +382,7 @@ void jstage()
             return;
         case 16:
         case 19:
-            if (t.slot >= 0 && svs.clients[t.slot].active)
+            if (seatobs::slotActive(t.slot))
             {
                 return;
             }
@@ -416,7 +396,7 @@ void jstage()
         case 17:
         case 20:
         {
-            if (!signedOn(lastPad + 1))
+            if (!seatobs::signedOn(lastPad + 1))
             {
                 return;
             }
@@ -693,7 +673,7 @@ void splitMenuTestStage()
     {
         case 0:
         {
-            if (sv.active)
+            if (svstatus::local().active)
             {
                 if (t.frames % 36 == 1)
                 {
@@ -785,18 +765,18 @@ void splitMenuTestStage()
             splitMenuNext(0);
             return;
         case 5:
-            if (!(sv.active && sv.state == ss_active && signedOn(0) && signedOn(1)))
+            if (!(svstatus::local().active && seatobs::playing() && seatobs::signedOn(0) && seatobs::signedOn(1)))
             {
                 return;
             }
-            splitMenuCheck(!q_strcasecmp(sv.name, "e1m3") && inPlay() == 2,
-                           va("a 2-seat game on %s (%d seats)", sv.name, inPlay()));
+            splitMenuCheck(!q_strcasecmp(svstatus::local().mapName, "e1m3") && inPlay() == 2,
+                           va("a 2-seat game on %s (%d seats)", svstatus::local().mapName, inPlay()));
             leaveSeat(1);
             Cbuf_AddText("disconnect\n");
             splitMenuNext(4);
             return;
         case 6:
-            if (sv.active)
+            if (svstatus::local().active)
             {
                 return;
             }
@@ -844,12 +824,12 @@ void splitMenuTestStage()
             splitMenuNext(0);
             return;
         case 10:
-            if (!(sv.active && sv.state == ss_active && signedOn(0)))
+            if (!(svstatus::local().active && seatobs::playing() && seatobs::signedOn(0)))
             {
                 return;
             }
-            splitMenuCheck(!q_strcasecmp(sv.name, "e1m4") && svs.maxclients >= 2,
-                           va("a listen game on %s (%d players)", sv.name, svs.maxclients));
+            splitMenuCheck(!q_strcasecmp(svstatus::local().mapName, "e1m4") && svstatus::local().capacity >= 2,
+                           va("a listen game on %s (%d players)", svstatus::local().mapName, svstatus::local().capacity));
             splitMenuFinish();
             return;
         default:
@@ -864,7 +844,7 @@ void splitMenuTest_f()
     splitMenuTest.layoutOnly = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "layout");
     splitMenuTest.on         = true;
     screen                   = JoinScreen{};
-    if (sv.active)
+    if (svstatus::local().active)
     {
         Cbuf_AddText("disconnect\n"); // (a game running: Start Game would ask first; stage 0 waits for none)
     }

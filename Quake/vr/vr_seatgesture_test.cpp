@@ -12,6 +12,8 @@
 // Each step waits on its condition or a counted number of frames of game time; a give-up fails. Verdict
 // "seat_gesture_test: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -32,8 +34,6 @@
 #include "client.h"
 #include "input.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "vr_drillsound.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
@@ -41,7 +41,6 @@
 #include "vr_main.hpp"
 #include "vr_move.hpp"
 #include "vr_protocol.hpp"
-#include "vr_server.hpp"
 #include "vr_teleport.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -63,12 +62,12 @@ constexpr int         drawnFrames  = 36;      // the drills given and started, d
 constexpr int         spinFrames   = 90;      // the bits spun up to full
 constexpr int         heardFrames  = 36;      // the loops listened to
 constexpr int quietFrames = 108; // player 2 gone: his loops go with his copy (kept a second: vr_mpavatar.cpp staleAfter)
-constexpr float leastAhead   = 48.f;   // units: player 1 aims at least this far off
-constexpr float aimSlack     = 6.f;    // units: a teleport lands this near its own hand's aim
-constexpr int   steadyVolume = 60;     // of 255: a motor flat out, heard
-constexpr float deskPitch    = 35.f;   // seat 2 looks down to the floor ahead of him
-constexpr int   teleportBit  = 1 << 0; // (vrBits0: vr_client.cpp VRBITS0_TELEPORTING)
-constexpr float deskTurn     = 2.f;    // degrees a frame: seat 2 turning under seat 1's aim
+constexpr float leastAhead   = 48.f; // units: player 1 aims at least this far off
+constexpr float aimSlack     = 6.f;  // units: a teleport lands this near its own hand's aim
+constexpr int   steadyVolume = 60;   // of 255: a motor flat out, heard
+constexpr float deskPitch    = 35.f; // seat 2 looks down to the floor ahead of him
+
+constexpr float deskTurn = 2.f; // degrees a frame: seat 2 turning under seat 1's aim
 
 enum class Step
 {
@@ -134,12 +133,6 @@ void go(const Step s)
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS && n->cstate.viewentity > 0;
 }
 
-[[nodiscard]] edict_t* playerOf(const int s)
-{
-    const int slot = serverSlot(s);
-    return sv.active && slot >= 0 && slot < svs.maxclients && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
-}
-
 // Where seat s's own off hand aims a teleport now (teleport::resolve by his hands as they are); false: onto no floor.
 [[nodiscard]] bool ownAim(const int s, glm::vec3& spot)
 {
@@ -160,12 +153,9 @@ void countSent()
 {
     for (int s = 0; s < 2; s++)
     {
-        edict_t*      p = playerOf(s);
-        const VrMove* m = p ? server::clientMove(p) : nullptr;
-        if (m && (m->vrBits0 & teleportBit))
+        if (seatobs::teleport(s, test.target[s]))
         {
             test.sent[s]++;
-            test.target[s] = m->teleportTarget;
         }
     }
 }
@@ -292,7 +282,7 @@ void testFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!sv.active || !signedOn(0) || t.frames < 36)
+            if (!svstatus::local().active || !signedOn(0) || t.frames < 36)
             {
                 return;
             }
@@ -309,7 +299,7 @@ void testFrame()
             go(Step::WaitJoin);
             return;
         case Step::WaitJoin:
-            if (!signedOn(1) || !playerOf(0) || !playerOf(1) || t.frames < 72)
+            if (!signedOn(1) || !seatobs::identity(0).entity || !seatobs::identity(1).entity || t.frames < 72)
             {
                 return;
             }
@@ -332,7 +322,7 @@ void testFrame()
             {
                 return;
             }
-            if (ownAim(0, spot) && glm::distance(spot, geom::vec(playerOf(0)->v.origin)) > leastAhead)
+            if (ownAim(0, spot) && glm::distance(spot, seatobs::spawn(0).origin) > leastAhead)
             {
                 go(Step::Aim);
             }

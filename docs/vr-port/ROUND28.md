@@ -11948,3 +11948,9 @@ Windows dev and release with and without tests, Android native, boundary probes,
 Climbing uses the hosted trace for the viewing seat and the posed entity. Movement samples supply stance and swimming inputs. Slide, ledge and avatar test operations stay on the server. Crouch tests locate the other seat by loopback rather than assuming it occupies slot 1.
 
 Windows dev, both release checks, Android native, boundary checks, multiplayer avatar, body, flat body, seat, swim and climb tests passed. Flatscreen slide and lean 33/33 and crouch 19/19 twice. The remote stomp and split crouched-aim failures also reproduce on preceding builds as tracked in BACKLOG.
+
+### Separate split-screen test input, fixtures and observations (2026-12-15)
+
+Six test modules now build on an enforced side. Share the signon and mock join code. Server helpers apply fixtures and return copied player state. Spawn checks include remote players and use the same test for local slot ownership.
+
+Windows dev and release with and without tests, Android native and 106 boundary probes passed. Local effects 206 checks, join menu 115, spawn spread 147, carved map changes 122, gestures 34 and blood 18 passed.

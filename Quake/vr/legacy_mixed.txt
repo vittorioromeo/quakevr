@@ -121,10 +121,6 @@ vr/vr_rigstudio
 vr/vr_rigstudio_qol
 vr/vr_rigstudio_strike
 vr/vr_scenario
-vr/vr_seatblood_test
-vr/vr_seatgesture_test
-vr/vr_seatlocal
-vr/vr_seatmaps_test
 vr/vr_seatmixed_test
 vr/vr_seatplay
 vr/vr_seatsync
@@ -132,8 +128,6 @@ vr/vr_seatview
 vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
-vr/vr_spawnspread_test
-vr/vr_splitjoin_test
 vr/vr_stealth
 vr/vr_teleport_snaptest
 vr/vr_textweaks_test

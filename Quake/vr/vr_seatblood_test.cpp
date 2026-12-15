@@ -16,6 +16,8 @@
 // logic needs (the grunt's shots, the gibs' flight); a give-up after stepFrames frames fails. Verdict
 // "seat_blood_test: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -29,12 +31,8 @@
 #include "client.h"
 #include "input.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "host.h"
 #include "vr_playergore.hpp"
-#include "vr_progs.hpp"
-#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_wounds.hpp"
 
@@ -47,14 +45,14 @@ namespace qvr::seatblood
 namespace
 {
 
-constexpr int         stepFrames  = 72 * 40; // a step's give-up (fixed frames: 40 s of game time)
-constexpr int         drawsWanted = 12;      // each seat's draws after a move before its state is read
-constexpr int         shotFrames  = 72 * 4;  // the grunt's shots at seat 2 at least this long (game time)
-constexpr int         gibFrames   = 72 * 3;  // the gibs' flight and fall
-constexpr int         seats       = 4;
-constexpr float       gruntAt[2]  = {616.f, 72.f};
-constexpr const char* nearSpot    = "568 64 40 0 0 0"; // seat 2: right before the grunt, facing him
-constexpr const char* farSpot     = "-272 2928 -40 0 0 0";
+constexpr int stepFrames  = 72 * 40; // a step's give-up (fixed frames: 40 s of game time)
+constexpr int drawsWanted = 12;      // each seat's draws after a move before its state is read
+constexpr int shotFrames  = 72 * 4;  // the grunt's shots at seat 2 at least this long (game time)
+constexpr int gibFrames   = 72 * 3;  // the gibs' flight and fall
+constexpr int seats       = 4;
+
+constexpr const char* nearSpot = "568 64 40 0 0 0"; // seat 2: right before the grunt, facing him
+constexpr const char* farSpot  = "-272 2928 -40 0 0 0";
 
 enum class Step
 {
@@ -110,17 +108,11 @@ void go(const Step s)
     }
 }
 
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
 [[nodiscard]] bool allIn()
 {
     for (int s = 0; s < seats; s++)
     {
-        if (!signedOn(s) || !seat::plays(s))
+        if (!seatobs::signedOn(s) || !seat::plays(s))
         {
             return false;
         }
@@ -154,65 +146,6 @@ void go(const Step s)
 [[nodiscard]] bool same(const Gore& a, const Gore& b)
 {
     return a.wounds == b.wounds && a.spatters == b.spatters && a.gibHits == b.gibHits;
-}
-
-[[nodiscard]] edict_t* playerOf(const int s)
-{
-    const int slot = seat::serverSlot(s);
-    return sv.active && slot >= 0 && slot < svs.maxclients && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
-}
-
-void setHealth(const int s, const float h)
-{
-    if (edict_t* p = playerOf(s))
-    {
-        p->v.health = h;
-    }
-}
-
-// The start's grunt: the monster_army nearest its spot (0: none).
-[[nodiscard]] int findGrunt()
-{
-    const progs::ServerVm vm;
-    int                   best  = 0;
-    float                 bestD = 128.f;
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "monster_army") != 0 || e->v.health <= 0.f)
-        {
-            continue;
-        }
-        const float dx = e->v.origin[0] - gruntAt[0], dy = e->v.origin[1] - gruntAt[1];
-        const float d = dx * dx + dy * dy;
-        if (d < bestD * bestD)
-        {
-            bestD = za::sqrt(d);
-            best  = i;
-        }
-    }
-    return best;
-}
-
-// The grunt gibbed where he stands (T_Damage from the world, as vr_hurt does a player).
-void gibGrunt()
-{
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("T_Damage");
-    if (!fn || test.grunt <= 0 || test.grunt >= qcvm->num_edicts || EDICT_NUM(test.grunt)->free)
-    {
-        return;
-    }
-    edict_t* g             = EDICT_NUM(test.grunt);
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(g);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(g);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(qcvm->edicts);
-    G_INT(OFS_PARM2)       = EDICT_TO_PROG(qcvm->edicts);
-    G_FLOAT(OFS_PARM3)     = 400.f;
-    server::commandBroadcastBegin();
-    PR_ExecuteProgram(fn);
-    server::commandBroadcastEnd();
 }
 
 void report(const int s, const char* when)
@@ -255,7 +188,7 @@ void testFrame()
         case Step::Off:
             return;
         case Step::WaitGame:
-            if (!(sv.active && svs.maxclients >= seats && signedOn(0) && !cls.demoplayback))
+            if (!(svstatus::local().supports(seats) && seatobs::signedOn(0) && !cls.demoplayback))
             {
                 return;
             }
@@ -281,13 +214,13 @@ void testFrame()
             {
                 return;
             }
-            t.grunt = findGrunt();
+            t.grunt = seatobs::findGrunt();
             check(t.grunt > 0, va("the start's grunt is there (entity %d)", t.grunt));
             for (int s = 0; s < seats; s++)
             {
                 t.base[s] = goreOf(s);
             }
-            setHealth(1, 95.f);
+            seatobs::setHealth(1, 95.f);
             Cbuf_AddText("seat 2 vr_wounds_test self 1 20\n");
             if (t.grunt > 0)
             {
@@ -297,10 +230,7 @@ void testFrame()
             return;
         case Step::Hits:
         {
-            if (edict_t* p = playerOf(1); p && p->v.health < 40.f)
-            {
-                p->v.health = 95.f; // (kept hurt, never dead: the grunt goes on shooting)
-            }
+            seatobs::maintainHealth(1);
             const Gore g = goreOf(1);
             if (t.frames < shotFrames || g.wounds <= t.base[1].wounds || g.spatters <= t.base[1].spatters)
             {
@@ -309,16 +239,13 @@ void testFrame()
             report(1, "after the hits");
             check(true,
                   va("seat 2's own wounds drip (%d) and a hit's blood is thrown onto him (%d spatters)", g.wounds, g.spatters));
-            gibGrunt();
+            seatobs::gibGrunt(t.grunt);
             go(Step::Gibbed);
             return;
         }
         case Step::Gibbed:
         {
-            if (edict_t* p = playerOf(1); p && p->v.health < 40.f)
-            {
-                p->v.health = 95.f;
-            }
+            seatobs::maintainHealth(1);
             if (t.frames < gibFrames)
             {
                 return;
@@ -342,17 +269,14 @@ void testFrame()
             }
             t.base[1] = g;
             t.base[0] = goreOf(0);
-            setHealth(0, 95.f);
+            seatobs::setHealth(0, 95.f);
             Cbuf_AddText("vr_wounds_test self 1 20\n");
             go(Step::Reverse);
             return;
         }
         case Step::Reverse:
         {
-            if (edict_t* p = playerOf(1); p && p->v.health < 40.f)
-            {
-                p->v.health = 95.f;
-            }
+            seatobs::maintainHealth(1);
             const Gore g0 = goreOf(0);
             if (g0.wounds <= t.base[0].wounds)
             {
@@ -402,7 +326,7 @@ void testFrame()
             }
             t.base[3] = goreOf(3);
             t.base[0] = goreOf(0);
-            setHealth(3, 95.f);
+            seatobs::setHealth(3, 95.f);
             Cbuf_AddText("seat 4 vr_wounds_test self 1 20\n");
             go(Step::Rejoined);
             return;

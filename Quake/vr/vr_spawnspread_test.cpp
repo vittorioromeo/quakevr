@@ -13,9 +13,9 @@
 // with one start in sight of it, facing as it does, in no liquid and in no trigger the start is not in. Verdict
 // "spawn_spread_test: N passed, M failed", then it quits. Misc/quakevr/spawn_spread_test.sh runs it.
 
+#include "vr_seat_observations.hpp"
 #include "vr_api_fs.h"
 #include "q_types.h"
-#include "vr_seat.hpp"
 
 #include "common.h"
 #include "cvar.h"
@@ -25,10 +25,8 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "world.h"
 #include "bspfile.h"
-#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -39,8 +37,6 @@
 
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
-
-extern "C" void IN_MockPad(int k, qboolean on);
 
 namespace qvr::seat
 {
@@ -107,17 +103,11 @@ void finish()
     Cbuf_AddText("quit\n");
 }
 
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
 [[nodiscard]] bool allSignedOn()
 {
     for (int s = 0; s < spreadTest.seats; s++)
     {
-        if (!signedOn(s))
+        if (!seatobs::signedOn(s))
         {
             return false;
         }
@@ -127,8 +117,7 @@ void finish()
 
 [[nodiscard]] edict_t* playerOf(const int s)
 {
-    const int slot = serverSlot(s);
-    return slot >= 0 && slot < svs.maxclients && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
+    return progs::loopbackPlayer(s);
 }
 
 // An angle's difference in -180 .. 180.
@@ -415,7 +404,7 @@ void spreadTest_f()
 {
     spreadTest       = SpreadTest{};
     spreadTest.on    = true;
-    spreadTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 1, maxSeats);
+    spreadTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 1, seatobs::seatLimit());
     spreadTest.desk  = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "desk");
     spreadTest.seats = spreadTest.desk ? 2 : spreadTest.seats;
     Con_Printf("%s: %d seats%s started (it runs once the map is up)\n",
@@ -440,17 +429,9 @@ void spreadTestFrame()
         finish();
         return;
     }
-    if (t.step < 0 && t.joined < t.seats && sv.active && signedOn(t.joined - 1))
+    if (t.step < 0 && t.joined < t.seats && sv.active && seatobs::signedOn(t.joined - 1))
     {
-        if (t.desk)
-        {
-            Cvar_SetQuick(&vr_coop_flatseat, "1");
-        }
-        else
-        {
-            IN_MockPad(t.joined - 1, true);
-            Cbuf_AddText(va("seat_join %d\n", t.joined - 1));
-        }
+        seatobs::requestJoin(t.joined - 1, t.desk);
         t.joined++;
         return;
     }

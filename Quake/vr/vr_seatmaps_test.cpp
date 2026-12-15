@@ -20,6 +20,8 @@
 // water's mesh was posted to the pool the frame before, its job asleep 0-28 ms first (4 ms more each time: the map
 // freed at every point of the build, or after it).
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_api_fs.h"
 #include "q_types.h"
 #include "vr_seat.hpp"
@@ -29,16 +31,12 @@
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_geomod.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
 #include "vr_water.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -47,8 +45,6 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/vec3.hpp>
-
-extern "C" void IN_MockPad(int k, qboolean on);
 
 namespace qvr::seat
 {
@@ -59,8 +55,8 @@ constexpr const char* testName     = "seat_maps_test";
 constexpr int         giveUpFrames = 2880; // a stage's give-up (40 s of game time): a FAIL "timed out"
 constexpr int         settleFrames = 36;   // frames every seat plays a map before the next carve
 constexpr int         betweenMaps  = 36;   // frames in the menu, or of the demo, before the next map
-constexpr double      boreRadius   = 12.0;
-constexpr int         waterHoldMs  = 300; // the water's mesh's job asleep this long: past the level change
+
+constexpr int waterHoldMs = 300; // the water's mesh's job asleep this long: past the level change
 
 enum class Way
 {
@@ -149,58 +145,16 @@ void go(const Stage s)
     mapsTest.settled = 0;
 }
 
-[[nodiscard]] bool signedOn(const int s)
-{
-    const clientseat_t* n = CL_SeatNetIfMade(s);
-    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
 [[nodiscard]] bool allSignedOn()
 {
     for (int s = 0; s < mapsTest.seats; s++)
     {
-        if (!signedOn(s))
+        if (!seatobs::signedOn(s))
         {
             return false;
         }
     }
-    return sv.active;
-}
-
-[[nodiscard]] edict_t* playerOf(const int s)
-{
-    const int slot = serverSlot(s);
-    return slot >= 0 && slot < svs.maxclients && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
-}
-
-// Seat `s` bores into the first wall round it that takes a hole.
-[[nodiscard]] bool boreBy(const int s)
-{
-    const progs::ServerVm vm;
-    edict_t*              p = playerOf(s);
-    if (!p)
-    {
-        return false;
-    }
-    const glm::vec3 eye{p->v.origin[0], p->v.origin[1], p->v.origin[2] + 22.f};
-    constexpr int   turns = 16;
-    for (int k = 0; k < turns; k++)
-    {
-        const float     yaw = glm::radians(360.f * static_cast<float>(k) / turns + 90.f * static_cast<float>(s));
-        const glm::vec3 dir{glm::cos(yaw), glm::sin(yaw), 0.f};
-        const trace_t   tr = worldtrace::serverLine(eye, eye + dir * 2048.f, p);
-        if (tr.fraction >= 1.f || tr.startsolid)
-        {
-            continue;
-        }
-        const glm::dvec3 at{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
-        const glm::dvec3 normal{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
-        if (blastcarve::bore(at, normal, boreRadius) == blastcarve::Outcome::Queued)
-        {
-            return true;
-        }
-    }
-    return false;
+    return svstatus::local().active;
 }
 
 // The change that was made, judged with every seat playing again.
@@ -217,8 +171,8 @@ void judge()
     // (alive on the hub too, which has one start and no coop ones: spawnspread, ROUND28.md)
     for (int s = 0; s < t.seats; s++)
     {
-        const edict_t* p  = playerOf(s);
-        const bool     ok = p && p->v.health > 0.f;
+        const auto p  = seatobs::spawn(s);
+        const bool ok = p.health > 0.f;
         live += ok ? 1 : 0;
         if (!ok)
         {
@@ -226,15 +180,15 @@ void judge()
                        testName,
                        s + 1,
                        serverSlot(s),
-                       p ? p->v.health : -1.f,
-                       p ? p->v.deadflag : -1.f,
-                       p ? p->v.origin[0] : 0.f,
-                       p ? p->v.origin[1] : 0.f,
-                       p ? p->v.origin[2] : 0.f);
+                       p.health,
+                       p.dead,
+                       p.origin[0],
+                       p.origin[1],
+                       p.origin[2]);
         }
     }
-    check(!ZA_STRCMP(sv.name, w.map) && live == t.seats,
-          va("%d seats, %s: %d of them play %s (in %s)", t.seats, w.name, live, w.map, sv.name));
+    check(!ZA_STRCMP(svstatus::local().mapName, w.map) && live == t.seats,
+          va("%d seats, %s: %d of them play %s (in %s)", t.seats, w.name, live, w.map, svstatus::local().mapName));
     if (static_cast<Way>(t.way) == Way::ChangelevelWater)
     {
         const int joined = water::floodBuildsJoined() - t.waterJoined;
@@ -287,17 +241,9 @@ void change()
 void playStage()
 {
     MapsTest& t = mapsTest;
-    if (t.way < 0 && t.joined < t.seats && sv.active && signedOn(t.joined - 1))
+    if (t.way < 0 && t.joined < t.seats && svstatus::local().active && seatobs::signedOn(t.joined - 1))
     {
-        if (t.desk)
-        {
-            Cvar_SetQuick(&vr_coop_flatseat, "1");
-        }
-        else
-        {
-            IN_MockPad(t.joined - 1, true);
-            Cbuf_AddText(va("seat_join %d\n", t.joined - 1));
-        }
+        seatobs::requestJoin(t.joined - 1, t.desk);
         t.joined++;
         return;
     }
@@ -314,11 +260,7 @@ void playStage()
     }
     for (int s = 0; s < t.seats; s++)
     {
-        edict_t* p = playerOf(s);
-        if (p)
-        {
-            p->v.flags = static_cast<float>(static_cast<int>(p->v.flags) | FL_NOTARGET | FL_GODMODE);
-        }
+        seatobs::protect(s);
     }
     t.carver = 0;
     t.boring = false;
@@ -394,7 +336,7 @@ void carveStage()
             change();
             return;
         }
-        if (!check(boreBy(t.carver), va("seat %d bores a hole (in %s)", t.carver + 1, sv.name)))
+        if (!check(seatobs::boreBy(t.carver), va("seat %d bores a hole (in %s)", t.carver + 1, svstatus::local().mapName)))
         {
             finish();
             return;
@@ -422,7 +364,7 @@ void betweenStage()
 {
     MapsTest&  t    = mapsTest;
     const bool demo = static_cast<Way>(t.way) == Way::Demo;
-    if (sv.active || (demo && (!cls.demoplayback || !cl.worldmodel)))
+    if (svstatus::local().active || (demo && (!cls.demoplayback || !cl.worldmodel)))
     {
         return;
     }
@@ -490,10 +432,10 @@ void mapsTestFrame()
         finish();
         return;
     }
-    for (int s = 0; s < maxSeats && sv.active; s++)
+    for (int s = 0; s < maxSeats && svstatus::local().active; s++)
     {
         const clientseat_t* n = CL_SeatNetIfMade(s);
-        if (n && n->cstate.worldmodel && n->cstate.worldmodel != sv.worldmodel)
+        if (n && n->cstate.worldmodel && !seatobs::sameWorld(n->cstate.worldmodel))
         {
             t.staleWays++;
             t.staleSeat = s;
