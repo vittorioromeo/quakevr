@@ -2225,12 +2225,12 @@ static void SV_SpawnServerRun (const char *server);
 
 // QVR: a map's load, a scope of its own for the profiler (its hitch log).
 // QVR END
-void SV_SpawnServer (const char *server)
+void SV_SpawnServer (const char *server, int savedCampaign) // QVR: campaign belongs to this spawn
 {
 	// QVR BEGIN: never a campaign switch here (map and load chose it before they disconnected)
 	VR_TRACY_SCOPE("Map load");
 	VR_TracyText(server);
-	VR_CheckSpawnCampaignMap (server); // QVR: never a campaign switch here (map and load chose it before they disconnected)
+	VR_CheckSpawnCampaignMap (server, savedCampaign); // QVR: never a campaign switch here (map and load chose it before they disconnected)
 	VR_NoteMapSpawn (server); // QVR: the map (and its map package) a crash report names
 	VR_ProfileBegin ("map spawn");
 	SV_SpawnServerRun (server);

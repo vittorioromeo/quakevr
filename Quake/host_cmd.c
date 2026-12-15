@@ -2188,7 +2188,7 @@ static void Host_Map_f (void)
 	if (p && p[4] == '\0')
 		*p = '\0';
 	PR_SwitchQCVM(&sv.qcvm);
-	SV_SpawnServer (name);
+	SV_SpawnServer (name, -1); // QVR: no save campaign
 	PR_SwitchQCVM(NULL);
 	if (!sv.active)
 		return;
@@ -2329,7 +2329,7 @@ static void Host_Changelevel_f (void)
 	PR_SwitchQCVM(&sv.qcvm);
 	VR_SaveFlashlightState (); // QVR: the flashlight carried over
 	SV_SaveSpawnparms ();
-	SV_SpawnServer (level);
+	SV_SpawnServer (level, -1); // QVR: no save campaign
 	PR_SwitchQCVM(NULL);
 	// also issue an error if spawn failed -- O.S.
 	if (!sv.active)
@@ -2369,7 +2369,7 @@ static void Host_Restart_f (void)
 	q_strlcpy (mapname, sv.name, sizeof(mapname));	// mapname gets cleared in spawnserver
 	VR_TimeLoadCommand (va ("restart %s", mapname)); // QVR: load timing from the command (vr_startup_times)
 	PR_SwitchQCVM(&sv.qcvm);
-	SV_SpawnServer (mapname);
+	SV_SpawnServer (mapname, -1); // QVR: no save campaign
 	PR_SwitchQCVM(NULL);
 	if (!sv.active)
 		Host_Error ("cannot restart map %s", mapname);
@@ -2736,6 +2736,7 @@ static void Host_Loadgame_f (void)
 	char	name[MAX_OSPATH];
 	char	relname[MAX_OSPATH];
 	char	mapname[MAX_QPATH];
+	int savedCampaign; // QVR: scoped to this load, even if it is refused before spawning
 	float	time, tfloat;
 	const char	*data;
 	int	i;
@@ -2883,7 +2884,7 @@ static void Host_Loadgame_f (void)
 	data = COM_ParseFloatNewline (data, &time);
 	// QVR BEGIN: the save's map package mounted; a save played with its own number of players
 	VR_AddonForSave (start, name, mapname); // QVR: the map package the save was made in, mounted (before the disconnect below)
-	if (!VR_CanLoadSaveMap (mapname, start)) // QVR: the save's campaign kept for its map: SV_SpawnServer never switches
+	if (!VR_CanLoadSaveMap (mapname, start, &savedCampaign)) // QVR: the save's campaign kept for its map: SV_SpawnServer never switches
 	{
 		VR_HeapFree (start);
 		start = NULL;
@@ -2929,7 +2930,7 @@ static void Host_Loadgame_f (void)
 	PR_SwitchQCVM(&sv.qcvm);
 	VR_OnBeginLoadGame (); // QVR
 	VR_OnFreshStart (); // QVR
-	SV_SpawnServer (mapname);
+	SV_SpawnServer (mapname, savedCampaign); // QVR: campaign captured by this load
 
 	if (!sv.active)
 	{

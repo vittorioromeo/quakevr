@@ -1,3 +1,5 @@
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 // Campaign identity, mounted package and save names share the process filesystem lifetime.
 #include "vr_campaign_registry.hpp"
 #include "vr_active_package.hpp"
@@ -243,3 +245,68 @@ void setActive(const za::String& sha)
     catalog::registry.package = sha;
 }
 } // namespace qvr::mapinstall
+
+namespace
+{
+using qvr::catalog::campaignAt;
+// The campaign a map's name says it belongs to (e1m1: Quake, hip1m1: Scourge of Armagon, r1m1: Dissolution of Eternity,
+// e5m1: Dimension of the Past), or `current`. A name is only a hint: when that campaign's data is not available and the
+// map is found where the game looks now (a map package, the user's own id1/quakevr), it is that map, not the
+// campaign's: `current` (a package's hipside, or an e5m1 of one's own, is never refused for a campaign not installed).
+int campaignForMap(const char* map, int current)
+{
+    int named = current;
+    // (e1m1..e4m8, exactly: Quoth's e1m1quoth and e1m2quoth are Quoth's own)
+    const bool idEpisode = map[0] == 'e' && map[1] >= '1' && map[1] <= '4' && map[2] == 'm' && map[3] >= '1' &&
+                           map[3] <= '9' && !map[4];
+    if (idEpisode || !ZA_STRCMP(map, "vrtest"))
+    {
+        named = 0;
+    }
+    if (!ZA_STRNCMP(map, "hip", 3))
+    {
+        named = 1;
+    }
+    if (!ZA_STRNCMP(map, "r1m", 3) || !ZA_STRNCMP(map, "r2m", 3))
+    {
+        named = 2;
+    }
+    if (!ZA_STRNCMP(map, "e5", 2))
+    {
+        named = 3;
+    }
+    if (named != current && campaignAt(named).status != 1 && COM_FileExists(va("maps/%s.bsp", map), nullptr))
+    {
+        return current;
+    }
+    // Arcane Dimensions plays id's episodes in its own rules: its hub's lower level has the original slipgates
+    // (trigger_changelevel to e1m1..e4m1), the maps from id1 under AD's folder. They stay AD's (its progs, its saves),
+    // as in AD itself; they were refused ("use the campaign selector"), the slipgates doing nothing (round 22).
+    if (current == qvr::ad::campaignIndex && named == 0 && map[0] == 'e' && COM_FileExists(va("maps/%s.bsp", map), nullptr))
+    {
+        return current;
+    }
+    return named;
+}
+} // namespace
+
+// Quake VR's own maps: they run in Quake's campaign (a map or a changelevel there from another campaign first
+// switches back to it). vrstart is the island hub (Misc/quakevr/maps/vrstart_gen.py), vrtutorial the tutorial
+// (vrtutorial_gen.py).
+extern "C" int VR_IsVrMap(const char* map)
+{
+    return !ZA_STRCMP(map, "vrstart") || !ZA_STRCMP(map, "vrtutorial") || !ZA_STRCMP(map, "vrfiringrange");
+}
+
+// The hub the game starts in and returns to.
+extern "C" const char* VR_HubMap()
+{
+    return "vrstart";
+}
+
+extern "C" int VR_CampaignForMap(const char* map)
+{
+    return qvr::files::gameDirAlreadyAdded(qvr::files::vrGameDir)
+               ? campaignForMap(map, VR_ActiveCampaign())
+               : VR_ActiveCampaign();
+}

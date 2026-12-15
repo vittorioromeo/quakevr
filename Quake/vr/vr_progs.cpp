@@ -97,12 +97,13 @@ namespace
 {
 qvr::seat::LocalSink<qvr::clientworld::Hooks> localWorld;
 
-void loadError(const char* text)
+} // namespace
+using qvr::clientworld::loadError;
+void qvr::clientworld::loadError(const char* text)
 {
     if (const auto* view = localWorld.get())
         view->notice(text);
 }
-} // namespace
 
 void qvr::clientworld::attach(const Hooks& hooks)
 {

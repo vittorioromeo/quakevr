@@ -308,7 +308,7 @@ void SV_CheckForNewClients (void);
 void SV_RunClients (void);
 void SV_SaveSpawnparms (void);
 void SV_SendServerinfo (client_t *client); // QVR: declared for host_cmd.c's held commands and vr_server.cpp
-void SV_SpawnServer (const char *server);
+void SV_SpawnServer (const char *server, int savedCampaign); // QVR: -1 outside a campaign save
 
 #ifdef __cplusplus // QVR: closes the C linkage above
 }

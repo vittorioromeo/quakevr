@@ -2511,10 +2511,7 @@ Quake/vr/vr_gadgetlock.cpp|@cls 2
 Quake/vr/vr_gadgetlock.cpp|@currentCtx 1
 Quake/vr/vr_gadgetlock_server.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|@cls 1
-Quake/vr/vr_gamedir.cpp|hubSelectTime 1
 Quake/vr/vr_gamedir.cpp|relitPath 1
-Quake/vr/vr_gamedir.cpp|spawnSaveCampaign 1
-Quake/vr/vr_gamedir.cpp|spawnSaveMap 1
 Quake/vr/vr_gameplay.cpp|@SV_Move 2
 Quake/vr/vr_gameplay.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets.cpp|@cl 1
