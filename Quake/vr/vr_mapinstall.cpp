@@ -116,9 +116,7 @@ za::String addonsRootName;
     return addonsRoot() + "/" + za::String{za::StringView{sha}.substrByPosLen(0, za::min(sha.size(), za::SizeT{16}))};
 }
 
-// The package whose folder is mounted (main thread; "" : none, the stock game's folders alone), and the one Play just
-// asked for (its `map` command keeps it whatever the stock game has of the same name).
-za::String activeSha;
+// The package Play just asked for (its `map` command keeps it whatever the stock game has of the same name).
 za::String playPending;
 // Why the last Play could not start its package (the page shows it under the package; "" : it started).
 za::String       playProblemSha;
@@ -1975,13 +1973,13 @@ za::String statusLine()
     {
         q_snprintf(line, sizeof(line), "Idle. Last: %s - %s", j.title.cStr(), j.message.cStr());
     }
-    else if (activeSha.size())
+    else if (active().size())
     {
-        const mapindex::Entry* e = mapindex::find(activeSha);
+        const mapindex::Entry* e = mapindex::find(active());
         q_snprintf(line,
                    sizeof(line),
                    "Idle. Playing from %s's folder",
-                   e ? mapindex::index().field(e->title) : activeSha.cStr());
+                   e ? mapindex::index().field(e->title) : active().cStr());
     }
     else if (j.phase == Phase::Failed)
     {
@@ -2033,7 +2031,7 @@ bool uninstall(const za::String& sha)
         Con_Printf("maps: %s is being installed again; cancel that first (maps_cancel).\n", sha.cStr());
         return false;
     }
-    if (activeSha == sha)
+    if (active() == sha)
     {
         activate(za::String{}); // (its folder off the search path before it goes)
     }
@@ -2313,14 +2311,10 @@ bool play(const za::String& sha, const char* map, int skill)
 
 // ---------------------------------------------------------------- the active package
 
-const za::String& active()
-{
-    return activeSha;
-}
 
 bool activate(const za::String& sha)
 {
-    if (sha == activeSha)
+    if (sha == active())
     {
         return true;
     }
@@ -2334,7 +2328,7 @@ bool activate(const za::String& sha)
         Con_Printf("maps: %s is missing; install the package again.\n", addonDir(sha).cStr());
         return false;
     }
-    activeSha = sha;
+    setActive(sha);
     // The game folders rebuilt with it (mountActive, from vr_gamedir.cpp's hook), and every cache of models, sounds,
     // textures and file listings emptied: one package's files never outlive it into another's maps or the stock game.
     VR_ReloadVRGameKeepCampaign();
@@ -2355,15 +2349,15 @@ bool activate(const za::String& sha)
 
 void mountActive()
 {
-    if (activeSha.empty())
+    if (active().empty())
     {
         return;
     }
-    const za::String dir = addonDir(activeSha);
+    const za::String dir = addonDir(active());
     if (!files::isDirectory(dir.cStr()))
     {
         Con_Printf("maps: %s is missing: no map package mounted\n", dir.cStr());
-        activeSha = za::String{};
+        setActive({});
         return;
     }
     COM_AddAddonPath(dir.cStr());
@@ -2401,9 +2395,9 @@ namespace
     {
         return za::String{};
     }
-    if (activeSha.size() && packageHas(activeSha, map))
+    if (active().size() && packageHas(active(), map))
     {
-        return activeSha;
+        return active();
     }
     const za::Vector<Installed>& list = installedList();
     for (za::SizeT i = list.size(); i-- > 0;)
@@ -2471,11 +2465,11 @@ void cancel_f()
 void status_f()
 {
     Con_Printf("maps: %s\n", statusLine().cStr());
-    const mapindex::Entry* e = activeSha.size() ? mapindex::find(activeSha) : nullptr;
+    const mapindex::Entry* e = active().size() ? mapindex::find(active()) : nullptr;
     Con_Printf("maps: mounted: %s\n",
-               activeSha.empty() ? "none (the stock game)"
-               : e               ? mapindex::index().field(e->title)
-                                 : activeSha.cStr());
+               active().empty() ? "none (the stock game)"
+               : e              ? mapindex::index().field(e->title)
+                                : active().cStr());
 }
 
 void get_f()
@@ -2649,7 +2643,7 @@ za::String packageFor(const char* map)
 bool playPendingFor(const char* map)
 {
     // Play's `map`: the package it mounted is kept for it (the next `map` is decided by the stock game again).
-    const bool keep = playPending.size() && playPending == activeSha && packageHas(activeSha, map);
+    const bool keep = playPending.size() && playPending == active() && packageHas(active(), map);
     playPending     = za::String{};
     return keep;
 }

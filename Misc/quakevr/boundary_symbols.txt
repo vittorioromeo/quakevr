@@ -6,7 +6,6 @@ server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 server -> client ??8Calibration@mpavatar@qvr@@QEBA_NAEBU012@@Z
 server -> client ?active@flatplay@qvr@@YA_NXZ
 server -> client ?active@highlights@qvr@@YA_NXZ
-server -> client ?active@mapinstall@qvr@@YAAEBVString@za@@XZ
 server -> client ?activeSeat@local@toolgun@qvr@@YAHXZ
 server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
@@ -495,11 +494,6 @@ server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?worldGeneration@qvr@@YAHXZ
 server -> client ?worstSince@carveperf@qvr@@YAN_KPEAUFrame@12@@Z
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
-server -> client VR_ActiveCampaign
-server -> client VR_CampaignCount
-server -> client VR_CampaignFolder
-server -> client VR_CampaignIndexOf
-server -> client VR_CampaignInstalled
 server -> client VR_ClientReliableStats
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
@@ -512,7 +506,6 @@ server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
 server -> client VR_ProfileBegin
 server -> client VR_ProfileEnd
-server -> client VR_QuakeVRMounted
 server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
 server -> client VR_SkipSearchPath

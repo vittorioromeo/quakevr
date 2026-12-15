@@ -957,7 +957,6 @@ Quake/vr/iw/zone_temp.c|temp_peak 1
 Quake/vr/iw/zone_temp.c|temp_used 1
 Quake/vr/vr_ad.cpp|@qcvm 1
 Quake/vr/vr_ad.cpp|mapState 1
-Quake/vr/vr_ad.cpp|versionWarned 1
 Quake/vr/vr_ad_client.cpp|@cl 10
 Quake/vr/vr_ad_client.cpp|@cls 1
 Quake/vr/vr_ad_client.cpp|@currentCtx 1
@@ -2513,9 +2512,7 @@ Quake/vr/vr_gadgetlock.cpp|@cls 2
 Quake/vr/vr_gadgetlock.cpp|@currentCtx 1
 Quake/vr/vr_gadgetlock_server.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|@cls 1
-Quake/vr/vr_gamedir.cpp|activeCampaign 1
 Quake/vr/vr_gamedir.cpp|addingMissionPacks 1
-Quake/vr/vr_gamedir.cpp|campaigns 1
 Quake/vr/vr_gamedir.cpp|developerNative 1
 Quake/vr/vr_gamedir.cpp|discoveredCampaigns 1
 Quake/vr/vr_gamedir.cpp|hubSelectTime 1
@@ -3196,7 +3193,6 @@ Quake/vr/vr_mapindex.cpp|runUrl 1
 Quake/vr/vr_mapindex.cpp|running 1
 Quake/vr/vr_mapindex.cpp|slipseerPart 1
 Quake/vr/vr_mapindex.cpp|worker 1
-Quake/vr/vr_mapinstall.cpp|activeSha 1
 Quake/vr/vr_mapinstall.cpp|addonsRootName 1
 Quake/vr/vr_mapinstall.cpp|baseOnly 1
 Quake/vr/vr_mapinstall.cpp|cacheDirName 1

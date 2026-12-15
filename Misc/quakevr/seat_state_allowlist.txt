@@ -115,3 +115,5 @@ Quake/vr/vr_startup.cpp|timings Process One process clock and event pump record 
 Quake/vr/vr_fatigue.cpp|holds PerConnection Debug stamina settings belong to a connection and reset when its owner leaves.
 Quake/vr/vr_fixedclock.cpp|fixed Process One deterministic frame counter and start marker for the host clock, preserved across map changes.
 Quake/vr/vr_modelcache.cpp|retention Process The process model cache retains matching sources across levels and campaign changes until the engine invalidates them.
+Quake/vr/vr_ad_files.cpp|versionNotice Process Report an unsupported AD installation once per process across campaign changes.
+Quake/vr/vr_campaign_registry.cpp|registry Process Campaign discovery and mounted package identity follow the shared search paths across maps and connections.

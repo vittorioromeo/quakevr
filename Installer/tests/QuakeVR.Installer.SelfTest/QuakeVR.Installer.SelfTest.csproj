@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The engine's campaign table: the expansions' readiness test compares it with ExpansionDetector.Campaigns. -->
+    <EmbeddedResource Include="..\..\..\Quake\vr\vr_campaign_registry.cpp" LogicalName="vr_campaign_registry.cpp" Link="Engine\vr_campaign_registry.cpp" />
     <EmbeddedResource Include="..\..\..\Quake\vr\vr_gamedir.cpp" LogicalName="vr_gamedir.cpp" Link="Engine\vr_gamedir.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -33,6 +33,7 @@
 #include "Zancle/String/String.hpp"
 
 #include "vr_mapindex.hpp"
+#include "vr_active_package.hpp"
 #include "vr_mem.hpp"
 
 namespace qvr::mapinstall
@@ -167,7 +168,7 @@ void packageMaps(const za::String& sha, za::Vector<za::String>& out);
 // under quakevr and over the stock game: the active one, mounted by Play, by a `map` whose BSP only a package has, or
 // by loading a save made in one (its <save>.addon); a `map` the stock game has unmounts it. Every change rebuilds
 // the game folders (vr_gamedir.cpp) and empties the caches, so no file of one package outlives it.
-[[nodiscard]] const za::String& active();
+
 // `sha` mounted ("" : none). False: it cannot be (not Quake VR's own game, or its folder is missing).
 bool activate(const za::String& sha);
 // vr_gamedir.cpp, while it adds quakevr: the active package's folder added to the search path (under quakevr).

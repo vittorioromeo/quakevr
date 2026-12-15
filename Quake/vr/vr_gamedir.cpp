@@ -44,6 +44,7 @@
 #include "vr_alloccount.h"
 #include "vr_files.hpp"
 #include "vr_gamepaths.hpp"
+#include "vr_campaign_registry.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mapinstall.hpp"
@@ -89,6 +90,10 @@ extern "C"
 namespace
 {
 
+using qvr::catalog::Campaign;
+using qvr::catalog::campaignAt;
+using qvr::catalog::missingRequirement;
+using qvr::catalog::soloOnly;
 using qvr::files::gameDirAlreadyAdded;
 using qvr::files::quakeRoot;
 using qvr::files::vrGameDir;
@@ -507,121 +512,16 @@ int inspectPackCached(int which, const char* game, const char* const* resources,
     return packStatusMemo[which];
 }
 
-constexpr const char* dopaResources[] = {
-#include "vr_pack_dopa.inc"
-};
-constexpr const char* mg1Resources[] = {
-#include "vr_pack_mg1.inc"
-};
-constexpr const char* mg3Resources[] = {
-#include "vr_pack_mg3.inc"
-};
-constexpr const char* adResources[] = {
-#include "vr_pack_ad.inc"
-};
-constexpr const char* dwellResources[] = {
-#include "vr_pack_dwell.inc"
-};
-constexpr const char* quothResources[] = {
-#include "vr_pack_quoth.inc"
-};
-// A third-party campaign's own checks (AD's, Dwell's, Quoth's): which release it is, the files its folder must not supply.
-struct CampaignChecks
-{
-    const char* alias{};                  // a second folder name it is found under ("dwellv2p2": the zip's), or null
-    int (*version)(const char* folder){}; // 1: the release played; 3: another version (refused, said once)
-    bool (*skipInFolder)(const char* file){}; // its folder does not supply this file (its progs, quake.rc, id's files)
-    bool experimental{};                      // played from Select Campaign after a notice (its own developer launch)
-    bool (*skipOutside)(const char* file){};  // its content in every campaign while installed: what its folder does not
-                                             // supply in another (its models, sounds only); null: mounted as the campaign only
-    const char* release = nullptr; // the release played, for "another version" ("v2.2")
-};
-struct Campaign
-{
-    const char*        folder{};
-    const char*        title{};
-    const char*        start{};
-    int                schema{};
-    bool               nativeReady{};
-    const char* const* resources{};
-    za::SizeT          resourceCount{};
-    int                status{};
-    char               root[MAX_OSPATH]{};
-    CampaignChecks     checks;
-    char               dir[16]{}; // the folder it was found under (folder, or checks.alias): its search path's name
-};
-// The installer mirrors nativeReady and soloOnly() (Installer/.../ExpansionDetector.cs, its "ready" labels); its
-// self-test "expansions: readiness matches the engine" fails until both agree.
-Campaign campaigns[] = {
-    {"id1", "Quake", "start", 0, true, nullptr, 0, 1, {}, {}, {}},
-    {"hipnotic", "Scourge of Armagon", "start", 1, true, nullptr, 0, 0, {}, {}, {}},
-    {"rogue", "Dissolution of Eternity", "start", 2, true, nullptr, 0, 0, {}, {}, {}},
-    {"dopa", "Dimension of the Past", "e5start", 3, true, dopaResources, countof(dopaResources), 0, {}, {}, {}},
-    {"mg1", "Dimension of the Machine", "start", 4, true, mg1Resources, countof(mg1Resources), 0, {}, {}, {}},
-    {"mg3", "Dawn of the Machine", "start", 5, true, mg3Resources, countof(mg3Resources), 0, {}, {}, {}},
-    // AD support: Arcane Dimensions, the latest release only (vr_ad.cpp; status 3: another version, refused); its
-    // native support in progress (ARCANE_DIMENSIONS.md P1b): developer launch, vr_campaign_native ad
-    // clang-format off
-    {"ad", "Arcane Dimensions", "start", 6, false, adResources, countof(adResources), 0, {},
-        {nullptr, qvr::ad::versionStatus, qvr::ad::skipInFolder, true, qvr::ad::skipOutside, "the latest (1.80 patch 1)"},
-        {}},
-    // clang-format on
-    // Dwell v2.2 (DWELL.md P1b; vr_dwell.cpp), played by Copper's rules (vr_rules.cpp); the installer's <base>/dwell or
-    // an owned root's dwell or dwellv2p2 folder. Experimental, like AD's: vr_campaign_native dwell
-    {"dwell",
-     "Dwell",
-     "start",
-     7,
-     false,
-     dwellResources,
-     countof(dwellResources),
-     0,
-     {},
-     {"dwellv2p2", qvr::dwell::versionStatus, qvr::dwell::skipInFolder, true, qvr::dwell::skipOutside, "v2.2"},
-     {}},
-    // Quoth 2.2 (QUOTH.md; vr_quoth.cpp), played by Arcane Dimensions' rules (vr_rules.cpp): its own maps (start, its
-    // test maps) as a campaign, its models, sprites, sounds and skies in every campaign while installed (the Map
-    // Library's Quoth maps). The installer's <base>/quoth. Experimental: vr_campaign_native quoth
-    {"quoth",
-     "Quoth",
-     "start",
-     8,
-     false,
-     quothResources,
-     countof(quothResources),
-     0,
-     {},
-     {nullptr, qvr::quoth::versionStatus, qvr::quoth::skipInFolder, true, qvr::quoth::skipOutside, "2.2"},
-     {}},
-};
-static_assert(qvr::ad::campaignIndex == 6, "vr_ad.hpp's campaign index is campaigns[]'s AD row");
-static_assert(qvr::dwell::campaignIndex == 7, "vr_dwell.hpp's campaign index is campaigns[]'s Dwell row");
-static_assert(qvr::quoth::campaignIndex == 8, "vr_quoth.hpp's campaign index is campaigns[]'s Quoth row");
-
 // The folder name campaign `c`'s files are under (its own, or its alias where that one was found).
 const char* campaignDir(const Campaign& c)
 {
     return c.dir[0] ? c.dir : c.folder;
 }
-int    activeCampaign      = 0;
 bool   discoveredCampaigns = false;
 bool   developerNative     = false;
 bool   rebuildingCampaign  = false;
 bool   nativeCampaignPaths = false;
 double hubSelectTime = -10.0; // (realtime) when a hub's teleporter last ran the selector (VR_CanChangeCampaignMap)
-
-int campaignIndex(const char* name)
-{
-    for (int i = 0; i < int(countof(campaigns)); ++i)
-    {
-        if (!q_strcasecmp(name, campaigns[i].folder) ||
-            (campaigns[i].checks.alias && !q_strcasecmp(name, campaigns[i].checks.alias)))
-        {
-            return i;
-        }
-    }
-    return -1;
-}
 
 // The Epic Games Store's Quake (the 2021 release): the launcher's install manifests (<ProgramData>/Epic/
 // EpicGamesLauncher/Data/Manifests/*.item, JSON; Windows only), each with its
@@ -762,9 +662,9 @@ void discoverCampaigns()
     // Explicit bases win, last base highest. Never add store roots to com_basedirs:
     // configs, saves and community caches must remain under the writable VR root.
     const auto roots = ownedRoots();
-    for (int i = 3; i < int(countof(campaigns)); ++i)
+    for (int i = 3; i < qvr::catalog::count; ++i)
     {
-        Campaign& c     = campaigns[i];
+        Campaign& c     = campaignAt(i);
         bool      found = false;
         for (int r = int(roots.size()) - 1; r >= 0 && !found; --r)
         {
@@ -815,13 +715,13 @@ void publishCampaign(bool syncHub = false)
     Cvar_SetROM("vr_honey_context", "0");
     if (syncHub)
     {
-        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, activeCampaign);
+        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, VR_ActiveCampaign());
     }
-    Cvar_SetROM("vr_campaign", va("%d", activeCampaign));
-    Cvar_SetROM("vr_campaign_schema", va("%d", campaigns[activeCampaign].schema));
-    for (int i = 3; i < int(countof(campaigns)); ++i)
+    Cvar_SetROM("vr_campaign", va("%d", VR_ActiveCampaign()));
+    Cvar_SetROM("vr_campaign_schema", va("%d", campaignAt(VR_ActiveCampaign()).schema));
+    for (int i = 3; i < qvr::catalog::count; ++i)
     {
-        Cvar_SetROM(va("vr_%s_status", campaigns[i].folder), va("%d", campaigns[i].status));
+        Cvar_SetROM(va("vr_%s_status", campaignAt(i).folder), va("%d", campaignAt(i).status));
     }
 }
 
@@ -838,15 +738,6 @@ constexpr const char* mg3LanguageKeys[] = {
 bool campaignMultiplayerRequested()
 {
     return Cvar_VariableValue("coop") || Cvar_VariableValue("deathmatch") || qvr::svstatus::local().capacity > 1;
-}
-
-// The ready native campaigns accepted for single player only: Dimension of the Past, Dimension of the Machine
-// (its Horde coop passed two-process tests, not yet a session with two headsets) and Dawn of the Machine (MG3.md
-// decision 6: single player first; its co-op and dm1 later). Their multiplayer stays on the developer path
-// (vr_campaign_native).
-[[nodiscard]] bool soloOnly(int index)
-{
-    return index == 3 || index == 4 || index == 5 || index == 6;
 }
 
 int missingLanguage(int index, const char** first = nullptr)
@@ -877,30 +768,21 @@ int missingLanguage(int index, const char** first = nullptr)
 
 const char* campaignStatus(int i)
 {
-    return campaigns[i].status == 0   ? "missing"
-           : campaigns[i].status == 2 ? "incomplete/corrupt"
-           : campaigns[i].status == 3 ? va("another version: only %s is played", campaigns[i].checks.release)
-           : campaigns[i].nativeReady
+    const auto& c = campaignAt(i);
+    return c.status == 0   ? "missing"
+           : c.status == 2 ? "incomplete/corrupt"
+           : c.status == 3 ? va("another version: only %s is played", c.checks.release)
+           : c.nativeReady
                ? (i >= 3 && Cvar_FindVar("language") && missingLanguage(i) ? "installed; language data incomplete" : "ready")
-           : campaigns[i].checks.experimental ? "ready (experimental)"
-                                              : "installed; native support in progress";
-}
-
-// Another campaign's data a campaign needs to start (null: none, or there): Quoth plays by Arcane Dimensions' rules
-// (QUOTH.md), whose QuakeC precaches AD's own files. Without AD's data its start failed "Mod_LoadModel:
-// progs/s_exp_small.spr not found" (questmods, 2026-11-24: AD's folder unreadable on his Quest), now refused as missing AD.
-const char* missingRequirement(int index)
-{
-    return index == qvr::quoth::campaignIndex && campaigns[qvr::ad::campaignIndex].status != 1
-               ? campaigns[qvr::ad::campaignIndex].title
-               : nullptr;
+           : c.checks.experimental ? "ready (experimental)"
+                                   : "installed; native support in progress";
 }
 
 void reportCampaigns()
 {
-    for (int i = 0; i < int(countof(campaigns)); ++i)
+    for (int i = 0; i < qvr::catalog::count; ++i)
     {
-        const Campaign& c = campaigns[i];
+        const Campaign& c = campaignAt(i);
         Con_Printf("VR campaign %d %s: %s; start %s; schema %d; source %s\n",
                    i,
                    c.folder,
@@ -909,16 +791,18 @@ void reportCampaigns()
                    c.schema,
                    c.root[0] ? c.root : "configured basedirs");
     }
-    for (int i = 3; i < int(countof(campaigns)); ++i)
+    for (int i = 3; i < qvr::catalog::count; ++i)
     {
         const char* first   = "none";
         const int   missing = missingLanguage(i, &first);
         Con_Printf("VR language %s: %d missing identifiers; first %s. Missing translations use owned English when available.\n",
-                   campaigns[i].folder,
+                   campaignAt(i).folder,
                    missing,
                    first);
     }
-    Con_Printf("VR active campaign: %s (%d), VR progs highest.\n", campaigns[activeCampaign].folder, activeCampaign);
+    Con_Printf("VR active campaign: %s (%d), VR progs highest.\n",
+               campaignAt(VR_ActiveCampaign()).folder,
+               VR_ActiveCampaign());
 }
 
 void reportPackStatus()
@@ -1078,10 +962,10 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
 
 extern "C" const char* VR_GameDirectoryRoot(const char* dir, int index)
 {
-    const int i = campaignIndex(dir);
-    if (i >= 3 && (nativeCampaignPaths || rebuildingCampaign) && discoveredCampaigns && campaigns[i].root[0])
+    const int i = VR_CampaignIndexOf(dir);
+    if (i >= 3 && (nativeCampaignPaths || rebuildingCampaign) && discoveredCampaigns && campaignAt(i).root[0])
     {
-        return index == 0 ? campaigns[i].root : nullptr;
+        return index == 0 ? campaignAt(i).root : nullptr;
     }
     if (!q_strcasecmp(dir, vrGameDir))
     {
@@ -1127,27 +1011,27 @@ extern "C" void VR_PrepareCampaignDirectories(const char* paths)
         {
             vr = true;
         }
-        const int i = campaignIndex(p);
+        const int i = VR_CampaignIndexOf(p);
         if (i > 0)
         {
             selected = i;
         }
     }
     nativeCampaignPaths = vr;
-    if (vr && selected >= 3 && campaigns[selected].status != 1) // (the packs' status is read when quakevr is added)
+    if (vr && selected >= 3 && campaignAt(selected).status != 1) // (the packs' status is read when quakevr is added)
     {
         // Its data missing or damaged: nothing of it would be mounted, and its start map (isolated per campaign in
         // VR_SkipSearchPath) found nowhere. Quake instead, said once.
         Con_Printf("VR: %s is %s; starting with Quake. Supply its complete owned data in <basedir>/%s.\n",
-                   campaigns[selected].folder,
+                   campaignAt(selected).folder,
                    campaignStatus(selected),
-                   campaigns[selected].folder);
+                   campaignAt(selected).folder);
         selected = 0;
     }
     if (vr)
     {
-        activeCampaign  = selected;
-        developerNative = selected >= 3 && !campaigns[selected].nativeReady;
+        qvr::catalog::select(selected);
+        developerNative = selected >= 3 && !campaignAt(selected).nativeReady;
     }
     publishCampaign();
 }
@@ -1170,11 +1054,11 @@ namespace
 {
 bool selectCampaign(int selected, bool developer, bool start, bool syncHub = true)
 {
-    if (selected < 0 || selected >= int(countof(campaigns)))
+    if (selected < 0 || selected >= qvr::catalog::count)
     {
         return false;
     }
-    Campaign& c = campaigns[selected];
+    Campaign& c = campaignAt(selected);
     if (c.status != 1)
     {
         Con_Printf("VR: %s is %s. Supply its complete owned data in <basedir>/%s; detected source %s.\n",
@@ -1191,7 +1075,7 @@ bool selectCampaign(int selected, bool developer, bool start, bool syncHub = tru
                    need,
                    need,
                    campaignStatus(qvr::ad::campaignIndex),
-                   campaigns[qvr::ad::campaignIndex].folder);
+                   campaignAt(qvr::ad::campaignIndex).folder);
         return false;
     }
     if (soloOnly(selected) && campaignMultiplayerRequested())
@@ -1227,9 +1111,9 @@ bool selectCampaign(int selected, bool developer, bool start, bool syncHub = tru
     {
         Con_Printf("VR: developer native launch of %s: support in progress, gameplay/progression incomplete.\n", c.folder);
     }
-    const bool changed = activeCampaign != selected;
-    activeCampaign     = selected;
-    developerNative    = developer && selected >= 3; // (only the native campaigns have gates it opens)
+    const bool changed = VR_ActiveCampaign() != selected;
+    qvr::catalog::select(selected);
+    developerNative = developer && selected >= 3; // (only the native campaigns have gates it opens)
     publishCampaign(syncHub);
     if (changed || !gameDirAlreadyAdded(vrGameDir))
     {
@@ -1254,7 +1138,7 @@ void campaignProbeCommand()
             Con_Printf("VR campaign source: %s -> %s; campaign %s\n",
                        name,
                        exists ? com_filesource : "missing",
-                       campaigns[activeCampaign].folder);
+                       campaignAt(VR_ActiveCampaign()).folder);
         }
         return;
     }
@@ -1263,7 +1147,7 @@ void campaignProbeCommand()
     Con_Printf("VR campaign source: %s -> %s; campaign %s\n",
                file,
                exists ? com_filesource : "missing",
-               campaigns[activeCampaign].folder);
+               campaignAt(VR_ActiveCampaign()).folder);
     if (!ZA_STRNCMP(file, "maps/", 5))
     {
         Con_Printf("VR campaign relit: %s -> %s\n", file, VR_ModelFile(file));
@@ -1277,7 +1161,7 @@ void campaignSelectCommand()
         reportCampaigns();
         return;
     }
-    const int i = campaignIndex(Cmd_Argv(1));
+    const int i = VR_CampaignIndexOf(Cmd_Argv(1));
     if (i < 0)
     {
         Con_Printf("VR: campaign must be id1, hipnotic, rogue, dopa, mg1, mg3, ad, dwell or quoth.\n");
@@ -1305,23 +1189,22 @@ void campaignHubCommand()
 
 extern "C" const char* VR_CampaignLabel(int index)
 {
-    return index >= 0 && index < int(countof(campaigns))
-               ? va("%s: %s",
-                    campaigns[index].title,
-                    campaigns[index].status == 1 && !campaigns[index].nativeReady
-                        ? (campaigns[index].checks.experimental ? "experimental" : "native in progress")
-                        : campaignStatus(index))
-               : "";
+    if (index < 0 || index >= qvr::catalog::count)
+        return "";
+    const Campaign& c = campaignAt(index);
+    const char* status = c.status == 1 && !c.nativeReady ? (c.checks.experimental ? "experimental" : "native in progress")
+                                                         : campaignStatus(index);
+    return va("%s: %s", c.title, status);
 }
 // Select Campaign's tag right of a campaign's title (archive/ROUND25.md, "campvis"): only the exceptions, in a word or
 // two (the help line has the whole status); "" while it is just ready to play.
 extern "C" const char* VR_CampaignTag(int index)
 {
-    if (index < 0 || index >= int(countof(campaigns)))
+    if (index < 0 || index >= qvr::catalog::count)
     {
         return "";
     }
-    const Campaign& c = campaigns[index];
+    const Campaign& c = campaignAt(index);
     if (c.status == 0)
     {
         return "missing";
@@ -1354,11 +1237,11 @@ extern "C" const char* VR_CampaignTag(int index)
 }
 extern "C" const char* VR_CampaignHelp(int index)
 {
-    if (index < 0 || index >= int(countof(campaigns)))
+    if (index < 0 || index >= qvr::catalog::count)
     {
         return "";
     }
-    const Campaign& c      = campaigns[index];
+    const Campaign& c      = campaignAt(index);
     const bool      tagged = VR_CampaignTag(index)[0] != 0; // (its row shows a short tag: its whole status here)
     return va("%s%s%s. Data: %s. %s",
               c.title,
@@ -1384,42 +1267,13 @@ extern "C" void VR_SelectCampaign(int index)
 {
     selectCampaign(index, false, true);
 }
-// AD's, Dwell's: played from Select Campaign after a notice, by their developer launch (vr_menu.cpp).
-extern "C" int VR_CampaignExperimental(int index)
-{
-    return index >= 0 && index < int(countof(campaigns)) && campaigns[index].checks.experimental;
-}
-extern "C" int VR_CampaignInstalled(int index)
-{
-    return index >= 0 && index < int(countof(campaigns)) && campaigns[index].status == 1 && !missingRequirement(index);
-}
 extern "C" int VR_CampaignUnavailable(int index)
 {
-    return index < 0 || index >= int(countof(campaigns)) || campaigns[index].status != 1 || missingRequirement(index) ||
-           !campaigns[index].nativeReady || (index >= 3 && missingLanguage(index)) ||
+    return index < 0 || index >= qvr::catalog::count || campaignAt(index).status != 1 || missingRequirement(index) ||
+           !campaignAt(index).nativeReady || (index >= 3 && missingLanguage(index)) ||
            (soloOnly(index) && campaignMultiplayerRequested());
 }
 
-// Setup's preparation (vr_prepare.cpp) goes through the campaigns: each one's folder, start map, whether its folder is
-// on the search path only while it is the active one (Dimension of the Past, of the Machine, Dawn of the Machine: the
-// mission packs' folders are on Quake's too), and the campaign made the active one without a map (the selector's way:
-// the game folders rebuilt, the server shut down; false, and nothing changed, when it cannot be played).
-extern "C" int VR_CampaignCount()
-{
-    return int(countof(campaigns));
-}
-extern "C" const char* VR_CampaignFolder(int index)
-{
-    return index >= 0 && index < int(countof(campaigns)) ? campaigns[index].folder : "";
-}
-extern "C" const char* VR_CampaignStartMap(int index)
-{
-    return index >= 0 && index < int(countof(campaigns)) ? campaigns[index].start : "";
-}
-extern "C" int VR_CampaignFolderOnlyWhenActive(int index)
-{
-    return index >= 3 && index < int(countof(campaigns));
-}
 extern "C" int VR_SelectCampaignNoMap(int index)
 {
     return !VR_CampaignUnavailable(index) && selectCampaign(index, false, false, false) ? 1 : 0;
@@ -1428,7 +1282,7 @@ extern "C" int VR_SelectCampaignNoMap(int index)
 // -game start do; VR_SelectCampaignNoMap refuses it, so once another campaign was selected AD's maps were never found.)
 extern "C" int VR_SelectCampaignNoMapNative(int index)
 {
-    return VR_CampaignInstalled(index) && selectCampaign(index, index >= 3 && !campaigns[index].nativeReady, false, false)
+    return VR_CampaignInstalled(index) && selectCampaign(index, index >= 3 && !campaignAt(index).nativeReady, false, false)
                ? 1
                : 0;
 }
@@ -1443,22 +1297,17 @@ int  joinedOwnCampaign  = -1;    // the client's own campaign while it plays a s
 bool joinedOwnDeveloper = false; // seat-shared: and its developerNative then
 } // namespace
 
-extern "C" int VR_CampaignIndexOf(const char* folder)
-{
-    return folder && *folder ? campaignIndex(folder) : -1;
-}
-
 // Why this game can't play campaign `index` a server runs ("" when it can): data missing, incomplete or another
 // version, language data incomplete. The server checked its own gates (single-player only, native in progress): a
 // client follows it. vr_mp_test_campaign_missing <folder> (tests): that campaign taken for one this game lacks.
 extern "C" const char* VR_CampaignMissingForJoin(int index)
 {
-    if (index < 0 || index >= int(countof(campaigns)))
+    if (index < 0 || index >= qvr::catalog::count)
     {
         return "it is not a campaign this version of Quake VR knows";
     }
-    const Campaign& c = campaigns[index];
-    if (qvr::vr_mp_test_campaign_missing.string[0] && campaignIndex(qvr::vr_mp_test_campaign_missing.string) == index)
+    const Campaign& c = campaignAt(index);
+    if (qvr::vr_mp_test_campaign_missing.string[0] && VR_CampaignIndexOf(qvr::vr_mp_test_campaign_missing.string) == index)
     {
         return va("its data is missing here (<basedir>/%s; vr_mp_test_campaign_missing)", c.folder);
     }
@@ -1483,24 +1332,24 @@ extern "C" const char* VR_CampaignMissingForJoin(int index)
 // switch. The client's own campaign is kept for VR_LeaveJoinedCampaign.
 extern "C" int VR_JoinCampaign(int index, int rebuild)
 {
-    if (!gameDirAlreadyAdded(vrGameDir) || index < 0 || index >= int(countof(campaigns)) || campaigns[index].status != 1)
+    if (!gameDirAlreadyAdded(vrGameDir) || index < 0 || index >= qvr::catalog::count || campaignAt(index).status != 1)
     {
         return 0;
     }
-    if (index == activeCampaign)
+    if (index == VR_ActiveCampaign())
     {
         return 1;
     }
-    const bool inPlace = index <= 2 && activeCampaign <= 2;
+    const bool inPlace = index <= 2 && VR_ActiveCampaign() <= 2;
     if (!inPlace && !rebuild)
     {
         return 0;
     }
-    const int  own          = activeCampaign;
+    const int  own          = VR_ActiveCampaign();
     const bool ownDeveloper = developerNative;
     if (inPlace)
     {
-        activeCampaign = index;
+        qvr::catalog::select(index);
         publishCampaign(false); // (never the hub's choice: the player's own)
     }
     else if (!selectCampaign(index, index >= 3, false, false))
@@ -1521,13 +1370,13 @@ extern "C" int VR_LeaveJoinedCampaign(void)
 {
     const int own     = joinedOwnCampaign;
     joinedOwnCampaign = -1;
-    if (own < 0 || own == activeCampaign || !gameDirAlreadyAdded(vrGameDir))
+    if (own < 0 || own == VR_ActiveCampaign() || !gameDirAlreadyAdded(vrGameDir))
     {
         return -1;
     }
-    if (own <= 2 && activeCampaign <= 2)
+    if (own <= 2 && VR_ActiveCampaign() <= 2)
     {
-        activeCampaign = own;
+        qvr::catalog::select(own);
         publishCampaign(false);
     }
     else if (!selectCampaign(own, joinedOwnDeveloper, false, false))
@@ -1569,31 +1418,26 @@ extern "C" void VR_BeforeAddGameDirectory(const char* dir)
     // The campaigns whose content plays in every campaign (a row's skipOutside: Arcane Dimensions' models, sounds and
     // HUD icons, decision 16; Dwell's models and sounds, DWELL.md P2a) while their release is installed, under the
     // active campaign's folder, whose files win (VR_SkipSearchPath: the row's skipOutside).
-    for (int i = 3; i < static_cast<int>(countof(campaigns)); ++i)
+    for (int i = 3; i < qvr::catalog::count; ++i)
     {
-        if (i != activeCampaign && campaigns[i].checks.skipOutside && campaigns[i].status == 1 &&
-            !gameDirAlreadyAdded(campaignDir(campaigns[i])))
+        if (i != VR_ActiveCampaign() && campaignAt(i).checks.skipOutside && campaignAt(i).status == 1 &&
+            !gameDirAlreadyAdded(campaignDir(campaignAt(i))))
         {
-            COM_AddGameDirectory(campaignDir(campaigns[i]));
+            COM_AddGameDirectory(campaignDir(campaignAt(i)));
         }
     }
-    if (activeCampaign >= 3 && campaigns[activeCampaign].status == 1 &&
-        !gameDirAlreadyAdded(campaignDir(campaigns[activeCampaign])))
+    if (VR_ActiveCampaign() >= 3 && campaignAt(VR_ActiveCampaign()).status == 1 &&
+        !gameDirAlreadyAdded(campaignDir(campaignAt(VR_ActiveCampaign()))))
     {
-        COM_AddGameDirectory(campaignDir(campaigns[activeCampaign]));
+        COM_AddGameDirectory(campaignDir(campaignAt(VR_ActiveCampaign())));
     }
     // The active map package's own folder (vr_mapinstall.cpp), last before quakevr: over the stock game and the
     // packs, under every file of Quake VR's own.
     qvr::mapinstall::mountActive();
-    addingMissionPacks  = false;
-    campaigns[1].status = packStatus[0];
-    campaigns[2].status = packStatus[1];
+    addingMissionPacks   = false;
+    campaignAt(1).status = packStatus[0];
+    campaignAt(2).status = packStatus[1];
     publishCampaign();
-}
-
-extern "C" int VR_QuakeVRMounted()
-{
-    return gameDirAlreadyAdded(vrGameDir) ? 1 : 0;
 }
 
 // The game folders rebuilt as they are (quakevr, its packs, the campaign, the map package now active), the selected
@@ -1625,10 +1469,10 @@ extern "C" void VR_RegisterPackStatus()
     Cmd_AddCommand("vr_gamedata_notice", gameDataNoticeCommand);
     publishCampaign();
     Con_Printf("VR active campaign: %s (%d); schema %d; %s.\n",
-               campaigns[activeCampaign].folder,
-               activeCampaign,
-               campaigns[activeCampaign].schema,
-               campaignStatus(activeCampaign));
+               campaignAt(VR_ActiveCampaign()).folder,
+               VR_ActiveCampaign(),
+               campaignAt(VR_ActiveCampaign()).schema,
+               campaignStatus(VR_ActiveCampaign()));
     reportPackStatus();
 }
 
@@ -1652,16 +1496,18 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
     // dm1 while one of the newer campaigns is active (theirs in place of Quake's).
     // (Arcane Dimensions has a start of its own only: its hub's original slipgates lead to Quake's end, so Quake's end,
     // hub and dm1 stay visible while it runs; round 22, the hub's end slipgate stopped on "cannot find map".)
-    const bool sharedOthers = activeCampaign >= 3 &&
-                              !campaigns[activeCampaign].checks.release; // (the third-party
-                                                                         // ones, AD's, Dwell's, Quoth's: a start of their own only)
+    const int       current      = VR_ActiveCampaign();
+    const Campaign& mounted      = campaignAt(current);
+    const bool      sharedOthers = current >= 3 &&
+                                   !mounted.checks.release; // (the third-party
+                                                            // ones, AD's, Dwell's, Quoth's: a start of their own only)
     const bool start = ZA_STRNCMP(filename, "maps/start.", 11) == 0 ||
                        (sharedOthers &&
                         (ZA_STRNCMP(filename, "maps/end.", 9) == 0 || ZA_STRNCMP(filename, "maps/hub.", 9) == 0 ||
                          ZA_STRNCMP(filename, "maps/dm1.", 9) == 0));
     char       name[MAX_OSPATH];
     VR_GameFolderName(path, name, sizeof(name));
-    const int i = campaignIndex(name);
+    const int i = VR_CampaignIndexOf(name);
     if (i < 0)
     {
         return 0;
@@ -1670,25 +1516,26 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
     {
         return 1;
     }
-    if (campaigns[i].checks.skipInFolder && campaigns[i].checks.skipInFolder(filename))
+    const auto& checks = campaignAt(i).checks;
+    if (checks.skipInFolder && checks.skipInFolder(filename))
     {
         return 1;
     } // (AD's, Dwell's: only their own files)
-    if (campaigns[i].checks.skipOutside && i != activeCampaign)
+    if (checks.skipOutside && i != current)
     {
-        return campaigns[i].checks.skipOutside(filename) ? 1 : 0;
+        return checks.skipOutside(filename) ? 1 : 0;
     } // (AD's, Dwell's: and in another campaign, only their models, sounds, icons)
     if (i >= 3)
     {
-        return i != activeCampaign;
+        return i != current;
     }
     if (start)
     {
-        return i != activeCampaign;
+        return i != current;
     }
     // Isolate campaign maps and sidecars, while retaining optional pack brush models
     // (e.g. maps/b_explob.bsp) used by VR's global resource precaches.
-    if (activeCampaign >= 3 && !ZA_STRNCMP(filename, "maps/", 5) && i != activeCampaign)
+    if (current >= 3 && !ZA_STRNCMP(filename, "maps/", 5) && i != current)
     {
         char map[MAX_QPATH];
         COM_StripExtension(filename, map, sizeof(map));
@@ -1697,7 +1544,7 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
         {
             return 1;
         }
-        const Campaign& c = campaigns[activeCampaign];
+        const Campaign& c = mounted;
         for (za::SizeT r = 0; r < c.resourceCount; ++r)
         {
             if (ZA_STRNCMP(c.resources[r], "maps/", 5) != 0)
@@ -1840,7 +1687,7 @@ int campaignForMap(const char* map, int current)
     {
         named = 3;
     }
-    if (named != current && campaigns[named].status != 1 && COM_FileExists(va("maps/%s.bsp", map), nullptr))
+    if (named != current && campaignAt(named).status != 1 && COM_FileExists(va("maps/%s.bsp", map), nullptr))
     {
         return current;
     }
@@ -1877,24 +1724,24 @@ extern "C" int VR_CanLoadCampaignMap(const char* map)
     }
     if (VR_IsVrMap(map))
     {
-        return activeCampaign == 0 || selectCampaign(0, false, false, false);
+        return VR_ActiveCampaign() == 0 || selectCampaign(0, false, false, false);
     }
-    int requested = campaignForMap(map, activeCampaign);
-    if (!ZA_STRCMP(map, "start") && activeCampaign <= 2)
+    int requested = campaignForMap(map, VR_ActiveCampaign());
+    if (!ZA_STRCMP(map, "start") && VR_ActiveCampaign() <= 2)
     {
         const int legacy = static_cast<int>(qvr::vr_activestartpaknameidx.value);
-        if (legacy < 0 || legacy >= int(countof(campaigns)))
+        if (legacy < 0 || legacy >= qvr::catalog::count)
         {
             Con_Printf("VR: invalid campaign index %d; choose a campaign first.\n", legacy);
             return 0;
         }
         // (3 and over: the hub's choice of a campaign with a game folder of its own, which only its teleporter starts:
         // VR_CanChangeCampaignMap; "start" is then the running campaign's)
-        requested = legacy <= 2 ? legacy : activeCampaign;
+        requested = legacy <= 2 ? legacy : VR_ActiveCampaign();
     }
-    if (campaigns[requested].status != 1 || requested != activeCampaign ||
+    if (campaignAt(requested).status != 1 || requested != VR_ActiveCampaign() ||
         (requested >= 3 && !developerNative &&
-         (!campaigns[requested].nativeReady || missingLanguage(requested) ||
+         (!campaignAt(requested).nativeReady || missingLanguage(requested) ||
           (soloOnly(requested) && campaignMultiplayerRequested()))))
     {
         return selectCampaign(requested, developerNative, false);
@@ -1920,7 +1767,7 @@ int savedCampaignKey(const char* text)
     }
     COM_Parse(context + ZA_STRLEN("\"vr_save_campaign\""));
     const int saved = Q_atoi(com_token);
-    return saved >= 0 && saved < int(countof(campaigns)) ? saved : -1;
+    return saved >= 0 && saved < qvr::catalog::count ? saved : -1;
 }
 
 // The load about to spawn its map (VR_CanLoadSaveMap): the map, and the save's campaign it runs in whatever its name
@@ -1939,7 +1786,7 @@ extern "C" int VR_CanLoadSaveMap(const char* map, const char* text)
     {
         return VR_CanLoadCampaignMap(map);
     }
-    if (saved != activeCampaign && !selectCampaign(saved, saved >= 3 && !campaigns[saved].nativeReady, false))
+    if (saved != VR_ActiveCampaign() && !selectCampaign(saved, saved >= 3 && !campaignAt(saved).nativeReady, false))
     {
         return 0;
     }
@@ -1967,11 +1814,11 @@ extern "C" void VR_CheckSpawnCampaignMap(const char* map)
     {
         return;
     }
-    int requested = campaignForMap(map, activeCampaign);
-    if (!ZA_STRCMP(map, "start") && activeCampaign <= 2)
+    int requested = campaignForMap(map, VR_ActiveCampaign());
+    if (!ZA_STRCMP(map, "start") && VR_ActiveCampaign() <= 2)
     {
         const int legacy = static_cast<int>(qvr::vr_activestartpaknameidx.value);
-        requested        = legacy >= 0 && legacy <= 2 ? legacy : activeCampaign;
+        requested        = legacy >= 0 && legacy <= 2 ? legacy : VR_ActiveCampaign();
     }
     if (VR_IsVrMap(map))
     {
@@ -1982,31 +1829,31 @@ extern "C" void VR_CheckSpawnCampaignMap(const char* map)
         requested = spawnSaveCampaign;
     } // (a load's)
     spawnSaveCampaign = -1;
-    if (requested != activeCampaign)
+    if (requested != VR_ActiveCampaign())
     {
-        if (requested <= 2 && activeCampaign <= 2 && campaigns[requested].status == 1)
+        if (requested <= 2 && VR_ActiveCampaign() <= 2 && campaignAt(requested).status == 1)
         {
-            activeCampaign = requested;
+            qvr::catalog::select(requested);
             publishCampaign(!VR_IsVrMap(map));
         }
         else
         {
             Host_Error("VR: %s belongs to %s, not the campaign now running (%s); choose it in Official Campaigns",
                        map,
-                       campaigns[requested].title,
-                       campaigns[activeCampaign].title);
+                       campaignAt(requested).title,
+                       campaignAt(VR_ActiveCampaign()).title);
         }
     }
-    if (soloOnly(activeCampaign) && !developerNative && campaignMultiplayerRequested())
+    if (soloOnly(VR_ActiveCampaign()) && !developerNative && campaignMultiplayerRequested())
     {
         Host_Error("VR: %s is single-player only; set coop 0, deathmatch 0 and maxplayers 1",
-                   campaigns[activeCampaign].title);
+                   campaignAt(VR_ActiveCampaign()).title);
     }
     // A campaign's map running (a save loaded in the campaign already active too): the hub's choice is the campaign
     // last played (publishCampaign).
-    if (!VR_IsVrMap(map) && static_cast<int>(qvr::vr_activestartpaknameidx.value) != activeCampaign)
+    if (!VR_IsVrMap(map) && static_cast<int>(qvr::vr_activestartpaknameidx.value) != VR_ActiveCampaign())
     {
-        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, activeCampaign);
+        Cvar_SetValueQuick(&qvr::vr_activestartpaknameidx, VR_ActiveCampaign());
     }
     // The hub's Continue button (QC buttons.qc: shown only when there is a save to continue) reads it as it spawns.
     if (VR_IsVrMap(map))
@@ -2056,27 +1903,27 @@ extern "C" int VR_CanLoadCampaignSave(const char* text)
     {
         COM_Parse(context + ZA_STRLEN("\"vr_save_campaign\""));
         const int savedCampaign = Q_atoi(com_token);
-        if (savedCampaign < 0 || savedCampaign >= int(countof(campaigns)))
+        if (savedCampaign < 0 || savedCampaign >= qvr::catalog::count)
         {
             Con_Printf("VR: save has an invalid campaign context.\n");
             return 0;
         }
         // Ready campaign saves obey ordinary data/solo readiness, including when already active.
         // Keep unfinished developer-save behavior for the campaigns still being ported.
-        if (savedCampaign >= 3 && campaigns[savedCampaign].nativeReady)
+        if (savedCampaign >= 3 && campaignAt(savedCampaign).nativeReady)
         {
             if (!selectCampaign(savedCampaign, false, false))
             {
                 SCR_CenterPrint(va("This save is of %s,\nwhich can't be started now:\nnot loaded (see the console)",
-                                   campaigns[savedCampaign].title));
+                                   campaignAt(savedCampaign).title));
                 return 0;
             }
         }
-        else if (savedCampaign != activeCampaign &&
-                 !selectCampaign(savedCampaign, savedCampaign >= 3 && !campaigns[savedCampaign].nativeReady, false))
+        else if (savedCampaign != VR_ActiveCampaign() &&
+                 !selectCampaign(savedCampaign, savedCampaign >= 3 && !campaignAt(savedCampaign).nativeReady, false))
         {
             SCR_CenterPrint(va("This save is of %s,\nwhich can't be started now:\nnot loaded (see the console)",
-                               campaigns[savedCampaign].title));
+                               campaignAt(savedCampaign).title));
             return 0;
         }
     }
@@ -2105,34 +1952,25 @@ extern "C" int VR_SaveCampaign(const char* text)
     }
     COM_Parse(context + ZA_STRLEN("\"vr_save_campaign\""));
     const int saved = Q_atoi(com_token);
-    if (saved < 0 || saved >= int(countof(campaigns)) || VR_CampaignUnavailable(saved))
+    if (saved < 0 || saved >= qvr::catalog::count || VR_CampaignUnavailable(saved))
     {
         return -1;
     }
     return saved;
 }
 
-extern "C" const char* VR_CampaignTitle(int index)
-{
-    return index >= 0 && index < int(countof(campaigns)) ? campaigns[index].title : "";
-}
-
-extern "C" int VR_ActiveCampaign()
-{
-    return activeCampaign;
-}
 extern "C" int VR_CampaignForMap(const char* map)
 {
-    return gameDirAlreadyAdded(vrGameDir) ? campaignForMap(map, activeCampaign) : activeCampaign;
+    return gameDirAlreadyAdded(vrGameDir) ? campaignForMap(map, VR_ActiveCampaign()) : VR_ActiveCampaign();
 }
 
 extern "C" int VR_IsNewCampaignDirectory(const char* dir)
 {
-    return campaignIndex(dir) >= 3;
+    return VR_CampaignIndexOf(dir) >= 3;
 }
 extern "C" int VR_IsCampaignDirectory(const char* dir)
 {
-    return campaignIndex(dir) >= 0;
+    return VR_CampaignIndexOf(dir) >= 0;
 }
 
 namespace
@@ -2213,12 +2051,12 @@ extern "C" int VR_IsNativeCampaignLaunch()
 
 extern "C" int VR_ShouldMountCampaignDirectory(const char* dir)
 {
-    const int i = campaignIndex(dir);
+    const int i = VR_CampaignIndexOf(dir);
     // Native explicit -game/game pack tokens are represented by context only. The
     // VR hook mounts the selected pack after optional packs, before VR overrides.
-    return !nativeCampaignPaths || i < 3 || (addingMissionPacks && i == activeCampaign && campaigns[i].status == 1) ||
-           (addingMissionPacks && i >= 0 && campaigns[i].checks.skipOutside &&
-            campaigns[i].status == 1); // (AD's, Dwell's: in every campaign)
+    return !nativeCampaignPaths || i < 3 || (addingMissionPacks && i == VR_ActiveCampaign() && campaignAt(i).status == 1) ||
+           (addingMissionPacks && i >= 0 && campaignAt(i).checks.skipOutside &&
+            campaignAt(i).status == 1); // (AD's, Dwell's: in every campaign)
 }
 
 // Hub portals use changelevel, which preserves spawn parms. Stock selections need
@@ -2229,20 +2067,20 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     {
         return 1;
     }
-    if (VR_IsVrMap(map) && activeCampaign != 0)
+    if (VR_IsVrMap(map) && VR_ActiveCampaign() != 0)
     {
         Cbuf_InsertText(va("vr_campaign_hub %s\n", map));
         return 0;
     }
-    int requested = activeCampaign;
-    if (!ZA_STRCMP(map, "start") && activeCampaign <= 2)
+    int requested = VR_ActiveCampaign();
+    if (!ZA_STRCMP(map, "start") && VR_ActiveCampaign() <= 2)
     {
         requested = static_cast<int>(qvr::vr_activestartpaknameidx.value);
         // The hub's choice of a campaign with a game folder of its own (vrstart's lecterns 3-8: Dimension of
         // the Past, of the Machine, Dawn of the Machine, AD, Dwell, Quoth): its teleporter runs the selector, which
         // rebuilds the folders and starts the campaign's first map (a changelevel can't). From any other map such a
         // choice is stale: "start" stays the running campaign's.
-        if (requested >= 3 && requested < int(countof(campaigns)))
+        if (requested >= 3 && requested < qvr::catalog::count)
         {
             if (VR_IsVrMap(qvr::svstatus::local().mapName))
             {
@@ -2254,29 +2092,29 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
                     // as Select Campaign's rows after their notice; vrnotes1122c2)
                     Cbuf_InsertText(
                         va("%s %s\n",
-                           campaigns[requested].checks.experimental ? "vr_campaign_native" : "vr_campaign_select",
-                           campaigns[requested].folder));
+                           campaignAt(requested).checks.experimental ? "vr_campaign_native" : "vr_campaign_select",
+                           campaignAt(requested).folder));
                 }
                 return 0;
             }
-            requested = activeCampaign;
+            requested = VR_ActiveCampaign();
         }
     }
     else
     {
-        requested = campaignForMap(map, activeCampaign);
+        requested = campaignForMap(map, VR_ActiveCampaign());
     }
-    if (requested < 0 || requested >= int(countof(campaigns)) || campaigns[requested].status != 1)
+    if (requested < 0 || requested >= qvr::catalog::count || campaignAt(requested).status != 1)
     {
         Con_Printf("VR: campaign unavailable; choose an installed campaign in Official Campaigns.\n");
         return 0;
     }
-    if (requested != activeCampaign && (requested >= 3 || activeCampaign >= 3))
+    if (requested != VR_ActiveCampaign() && (requested >= 3 || VR_ActiveCampaign() >= 3))
     {
         Con_Printf("VR: use the campaign selector to change expansion paths before starting a new campaign.\n");
         return 0;
     }
-    activeCampaign = requested;
+    qvr::catalog::select(requested);
     publishCampaign(true);
     char source[MAX_OSPATH] = {};
     if (COM_FileExists(va("maps/%s.bsp", map), nullptr))
@@ -2289,8 +2127,8 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
 
 extern "C" int VR_CampaignDataAvailable(const char* dir)
 {
-    const int i = campaignIndex(dir);
-    return i >= 3 && campaigns[i].status == 1;
+    const int i = VR_CampaignIndexOf(dir);
+    return i >= 3 && campaignAt(i).status == 1;
 }
 
 // A file of an owned pack read in place without mounting it (MG3.md, "Decisions": an expansion's weapons usable
@@ -2330,7 +2168,7 @@ struct OwnedIndex
 }
 struct OwnedIndexes
 {
-    OwnedIndex campaign[countof(campaigns)];
+    OwnedIndex campaign[qvr::catalog::count];
     auto       members()
     {
         return qvr::mem::list(campaign);
@@ -2445,8 +2283,8 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
         return -1;
     }
     q_strlcpy(folder, folderStart, folderLength + 1);
-    const int c = campaignIndex(folder);
-    if (c < 3 || !discoveredCampaigns || campaigns[c].status != 1 || !campaigns[c].root[0])
+    const int c = VR_CampaignIndexOf(folder);
+    if (c < 3 || !discoveredCampaigns || campaignAt(c).status != 1 || !campaignAt(c).root[0])
     {
         return -1;
     }
@@ -2459,7 +2297,7 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
     }
 
     char path[MAX_OSPATH];
-    q_snprintf(path, sizeof(path), "%s/%s/%s", campaigns[c].root, campaignDir(campaigns[c]), file);
+    q_snprintf(path, sizeof(path), "%s/%s/%s", campaignAt(c).root, campaignDir(campaignAt(c)), file);
     const unsigned long long window = VR_FileCacheWindow(); // (0: not the main thread's load window: asked as before)
     const int                listed = window ? VR_FileCacheHas(path) : -1;
     if (listed > 0 || (listed < 0 && Sys_FileType(path) == FS_ENT_FILE))
@@ -2483,7 +2321,7 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
     if (window)
     {
         OwnedIndex& index = ownedIndexes.campaign[c];
-        q_snprintf(path, sizeof(path), "%s/%s", campaigns[c].root, campaignDir(campaigns[c]));
+        q_snprintf(path, sizeof(path), "%s/%s", campaignAt(c).root, campaignDir(campaignAt(c)));
         if (index.window != window || za::StringView{index.folder} != za::StringView{path})
         {
             readOwnedIndex(index, path);
@@ -2506,7 +2344,7 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
     int last = -1;
     for (int pak = 0; pak < 64; ++pak)
     {
-        q_snprintf(path, sizeof(path), "%s/%s/pak%d.pak", campaigns[c].root, campaignDir(campaigns[c]), pak);
+        q_snprintf(path, sizeof(path), "%s/%s/pak%d.pak", campaignAt(c).root, campaignDir(campaignAt(c)), pak);
         Sys_MatchFileCase(path); // or PAK0.PAK (sys.h)
         if (Sys_FileType(path) != FS_ENT_FILE)
         {
@@ -2517,7 +2355,7 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
     za::Vector<PackEntry> entries; // (a few lookups a model: not kept)
     for (int pak = last; pak >= 0; --pak)
     {
-        q_snprintf(path, sizeof(path), "%s/%s/pak%d.pak", campaigns[c].root, campaignDir(campaigns[c]), pak);
+        q_snprintf(path, sizeof(path), "%s/%s/pak%d.pak", campaignAt(c).root, campaignDir(campaignAt(c)), pak);
         Sys_MatchFileCase(path); // or PAK0.PAK (sys.h)
         FILE* f = fopen(path, "rb");
         if (!f)
@@ -2573,13 +2411,6 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
         }
     }
     return -1;
-}
-
-// Read-in-place sources for vr_music.cpp. The active campaign's folder while the quakevr folder is mounted (its music
-// is chosen per campaign, though Quake's and the two mission packs' folders are mounted together), else null.
-extern "C" const char* VR_ActiveCampaignFolder()
-{
-    return gameDirAlreadyAdded(vrGameDir) ? campaigns[activeCampaign].folder : nullptr;
 }
 
 // The owned store/rerelease roots that are not base dirs (a base dir's folders are on the search path already),
