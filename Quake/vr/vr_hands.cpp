@@ -1111,17 +1111,13 @@ glm::quat aimedController(const glm::quat& controller, int hand)
     return withHandOffsets(controller, hand);
 }
 
-void portalCrossing(int index, float yawDegrees)
+void portalCrossing(const SeatCtx& ctx, float yawDegrees)
 {
-    seat::withLocalSeat(index,
-                        [&](const SeatCtx& ctx)
-    {
-        auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
-        r.portalJumpPending = true;
-        r.portalJumpYaw     = yawDegrees;
-        r.portalAngleTaken  = false;
-        r.portalJumpTime    = ctx.client().time;
-    });
+    auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
+    r.portalJumpPending = true;
+    r.portalJumpYaw     = yawDegrees;
+    r.portalAngleTaken  = false;
+    r.portalJumpTime    = ctx.client().time;
 }
 
 bool portalAnglePending(float& yawDegrees)

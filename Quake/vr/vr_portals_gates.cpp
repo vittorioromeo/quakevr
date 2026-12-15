@@ -29,7 +29,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_geom.hpp"
-#include "vr_hands.hpp"
+#include "vr_connection.hpp"
+#include "vr_api_proto.h"
+#include "vr_protocol.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "vr_main.hpp"
 #include "vr_move.hpp"
 #include "vr_physics.hpp"
@@ -59,7 +62,7 @@ using namespace detail;
 namespace detail
 {
 
-ClientState clients[MAX_SCOREBOARD];
+seat::PerConnection<ClientState, seat::Replication::Authoritative> clients{"portal crossings"};
 
 int unstuckCount  = 0; // times a player was got out of the wall behind a gate (vr_portals_stuck prints it)
 int playerCarries = 0; // players carried through a gate (vr_portals_walktest counts its trials' crossings)
@@ -76,7 +79,7 @@ ClientState& crossingState(edict_t* ent)
     {
         monsters.resize(static_cast<za::SizeT>(za::max(num + 1, qcvm->num_edicts)));
     }
-    ClientState& state = num > svs.maxclients ? monsters[static_cast<za::SizeT>(num)] : clients[num - 1];
+    ClientState& state = num > svs.maxclients ? monsters[static_cast<za::SizeT>(num)] : clients.get(num - 1);
     if (state.generation != worldGeneration())
     {
         state            = {};
@@ -372,8 +375,8 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     setVec(ent->v.velocity, sd.turn * vec(ent->v.velocity));
     const float* head = server::clientHeadAngles(ent);
     const float  yaw  = (head ? head[YAW] : ent->v.v_angle[YAW]) + sd.yaw;
-    // (A headset's view is its own, this only faces the play space. A flat-screen player's view IS this: the pitch he looks
-    // at stays. His own client goes on from the view it has, VR_FlatPortalAngle; this is for a client on another machine.)
+    // (A headset's view is its own, this only faces the play space. A flat-screen player's view IS this: the pitch he
+    // looks at stays. The client continues from its current view, VR_FlatPortalAngle.)
     ent->v.angles[PITCH] = progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f ? ent->v.v_angle[PITCH] : 0.f;
     ent->v.angles[ROLL] = 0.f;
     ent->v.angles[YAW]  = anglemod(yaw);
@@ -394,9 +397,9 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
                 to.y,
                 to.z);
 
-    // Carry only the crossing player's local rig. A remote player has no seat here.
-    if (const int seat = progs::loopbackSeat(ent); seat >= 0)
-        hands::portalCrossing(seat, sd.yaw);
+    // Send at the same instant as fixangle, to the crossing player only.
+    cs.turnYaw     = za::remainder(sd.yaw, 360.f);
+    cs.turnPending = true;
 
     // What Quake's teleport does besides moving him (QuakeC: its targets, what the hands carry).
     portalCrossed(ent, sd, trig, from, returnSide);
@@ -628,6 +631,23 @@ bool unstickMonster(edict_t* ent, ClientState& cs)
 }
 } // namespace detail
 } // namespace qvr::portals
+
+// Keep the relative turn and absolute angle together even on packet loss or in a recorded demo.
+extern "C" void VR_WritePortalTurn(sizebuf_t* msg, edict_t* ent)
+{
+    const int slot = progs::clientSlot(ent);
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+        return;
+    auto& cs = portals::detail::clients.get(slot);
+    if (!cs.turnPending)
+        return;
+    cs.turnPending = false;
+    if (cs.generation != worldGeneration() || !ent->v.fixangle)
+        return;
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_PORTALTURN);
+    MSG_WriteFloat(msg, cs.turnYaw);
+}
 
 // SV_Move: while straddling a gate, each half of the body collides in its own room. The normal, intact world trace
 // remains the fallback outside a fully fitting aperture, and the gate's rim limits lateral motion during entry.

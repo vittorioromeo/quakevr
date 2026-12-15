@@ -12313,3 +12313,9 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - Both sides use the same mounting transforms, hand-angle conversions, anchor text parser and slot matching. Attachment headers forward declare the three engine types. Client replication, rendering and model export remain separate.
 - Removed ten cross-side references. Checked 90 translation units independently, Windows development, both release checks, Android native, boundary probes, local leg sync and the inventory ceilings. The development inventory has 636 server-to-client, 45 shared-to-client and 71 shared-to-server symbols.
+
+### Shared kick rules and per-player portal turns (2026-12-15)
+
+- Kick timing, camera tilt and reach rules are shared by prediction and authority. Search path folder identification no longer pulls in client startup. Kick checks passed 17/17 and flat leg sync passed 9/9.
+- Network version 72. A seamless portal sends its relative turn immediately before the existing angle change in the same datagram. The receiving seat applies it to its latest view. Pending turns clear on disconnect and world change. No extra frame, round trip or ordinary movement bytes. A crossing adds six bytes. Use matching clients and servers.
+- New mp_portal_turn passed 9/9 on a dedicated host. Player two kept 12 degrees pitch and exited facing 45 degrees. Only that player received the turn. Local turned exits passed 2/2, version checks 12/12, coop 12/12 and bandwidth 10/10. Independent source checks 95/95, Windows development, both release checks, Android native and boundary probes passed.

@@ -1607,6 +1607,16 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MOVEACK:
             netmove::parseAck();
             break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_PORTALTURN:
+        {
+            const float turn = MSG_ReadFloat();
+            if (msg_badread || !(turn >= -180.f && turn <= 180.f) || msg_readcount >= net_message.cursize ||
+                net_message.data[msg_readcount] != svc_setangle)
+                Host_Error("svc_quakevr: invalid portal turn");
+            hands::portalCrossing(moveSeat(), turn);
+            Con_DPrintf("VR portal: received turn %.2f\n", turn);
+            break;
+        }
         case QVR_SVC_FLATPRESS:
             flatpress::parseReach();
             break; // (flatpressmp) the button the server's detection has our hand reaching for (vr_flatpress.cpp)

@@ -347,7 +347,6 @@ server -> client ?playerSpeedup@poselive@qvr@@YANXZ
 server -> client ?playing@motion@qvr@@YA_NXZ
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
-server -> client ?portalCrossing@hands@qvr@@YAXHM@Z
 server -> client ?pose@detail@posestudio@qvr@@YAHXZ
 server -> client ?pose@handrig@qvr@@YAXAEBUPose@12@AEAUPosed@12@@Z
 server -> client ?poseBot@flatplay@qvr@@YAXAEBUBotPoseIn@12@AEAUBotPoseOut@12@@Z

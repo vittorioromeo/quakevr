@@ -3891,7 +3891,6 @@ Quake/vr/vr_portals_gates.cpp|@SV_Move 6
 Quake/vr/vr_portals_gates.cpp|@playerEdict 2
 Quake/vr/vr_portals_gates.cpp|@qcvm 21
 Quake/vr/vr_portals_gates.cpp|@sv 9
-Quake/vr/vr_portals_gates.cpp|clients 1
 Quake/vr/vr_portals_gates.cpp|monsterCarries 1
 Quake/vr/vr_portals_gates.cpp|monsterTeleports 1
 Quake/vr/vr_portals_gates.cpp|monsters 1
