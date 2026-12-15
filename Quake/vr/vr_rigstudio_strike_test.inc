@@ -596,15 +596,7 @@ void swingPathTestTick()
                 const bool ok = meleeaudit::blade(st.subject, hilt, tip, &hand);
                 glm::vec3  org{0.f};
                 float      yaw = 0.f;
-                {
-                    const progs::ServerVm vm;
-                    if (sv.active && st.subject > 0 && st.subject < sv.qcvm.num_edicts)
-                    {
-                        const edict_t* e = EDICT_NUM(st.subject);
-                        org              = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-                        yaw              = e->v.angles[1] * 3.14159265f / 180.f;
-                    }
-                }
+                rigstudio::readSubjectPlacement(st.subject, org, yaw);
                 const float c = za::cos(yaw), sn = za::sin(yaw);
                 const auto  own = [&](const glm::vec3& w)
                 {

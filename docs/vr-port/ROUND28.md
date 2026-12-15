@@ -11994,3 +11994,7 @@ Windows dev and release checks, Android native, boundary tests, seven loopback c
 ### Pass the requesting view to kick fixtures (2026-12-15)
 
 Six server modules receive the dispatch seat, ground and signon state, and the two angles the fixtures steer. Resolve the matching loopback player. Windows dev, release checks, Android native, boundary checks, disarm (60), spot (13) and restagger (6) passed. Stomp passed 31/31 on lanes 0 and 2. Lane 1 timed out waiting for the first grunt on both batch23 and this build. Jump (20/21) and tilt (11/12) missed the same checks on batch23.
+
+### Separate scenario views, pose samples and test observations (2026-12-15)
+
+The scenario runner receives signon state, the view owns hints and panel selection, and the spawn catalogue is independent of panel code. Strike timing and subject placement come from the hosted subject. The texture test uses a scoped VM for the debris key. Pass a holster observation to the return test. Windows dev, release checks, native Android and boundary checks passed. Scenario validation checked 540 files (4 unavailable), 112 tags and all 207 selectable entries. Strike (18), texture (43), texture reach (21) and magnetic holster (52) checks passed.

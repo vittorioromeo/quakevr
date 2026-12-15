@@ -1023,6 +1023,11 @@ void PlanKey::add(const char* s)
     add(s, s ? ZA_STRLEN(s) + 1 : 0);
 }
 
+PlanKey hostedPlanKey()
+{
+    const progs::ServerVm vm;
+    return planKey({});
+}
 PlanKey planKey(const za::Vector<Obstacle>& obstacles)
 {
     PlanKey k;

@@ -70,7 +70,6 @@ vr/vr_legsweep
 vr/vr_lightfixtures_test
 vr/vr_lookout_test
 vr/vr_lootbeams
-vr/vr_magholster_test
 vr/vr_main
 vr/vr_meleeaudit
 vr/vr_meleeshow
@@ -95,13 +94,10 @@ vr/vr_ragtool
 vr/vr_rigseq
 vr/vr_rigstudio
 vr/vr_rigstudio_qol
-vr/vr_rigstudio_strike
-vr/vr_scenario
 vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
 vr/vr_stealth
-vr/vr_textweaks_test
 vr/vr_tips
 vr/vr_toolact
 vr/vr_toolgun

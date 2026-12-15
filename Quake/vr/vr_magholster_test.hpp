@@ -5,6 +5,13 @@
 
 namespace qvr::magholstertest
 {
-void init();      // the commands
+void                 init();   // the commands
+inline constexpr int SLOT = 3; // Right hip, the starting shotgun
+struct HolsterView
+{
+    bool ready;
+    int  bind, weapon, holster;
+};
+void stepFrame(HolsterView stats);
 void testFrame(); // its steps, once a host frame
 } // namespace qvr::magholstertest

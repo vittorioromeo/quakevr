@@ -386,3 +386,7 @@ server authoritative vr/vr_held_server
 shared stateless vr/vr_held_model vr/vr_model_parts
 server authoritative vr/vr_flatkick_disarm vr/vr_flatkick_jump vr/vr_flatkick_restagger vr/vr_flatkick_spot
 server authoritative vr/vr_flatkick_stomp vr/vr_flatkick_tilt
+server authoritative vr/vr_magholster_test vr/vr_scenario
+client local vr/vr_rigstudio_strike vr/vr_textweaks_test
+client local vr/vr_magholster_test_client vr/vr_scenario_view
+server authoritative vr/vr_rigstudio_hosted

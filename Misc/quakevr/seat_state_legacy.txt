@@ -3086,8 +3086,8 @@ Quake/vr/vr_magholster.cpp|chainLogs 1
 Quake/vr/vr_magholster.cpp|magholsterScratch 1
 Quake/vr/vr_magholster.cpp|slots 1
 Quake/vr/vr_magholster.cpp|worldGun 1
-Quake/vr/vr_magholster_test.cpp|@cl 5
 Quake/vr/vr_magholster_test.cpp|@sv 19
+Quake/vr/vr_magholster_test_client.cpp|@cl 1
 Quake/vr/vr_main.cpp|@cl 19
 Quake/vr/vr_main.cpp|@cl_entities 1
 Quake/vr/vr_main.cpp|@cl_numvisedicts 1
@@ -4056,11 +4056,9 @@ Quake/vr/vr_rigstudio_rom.cpp|@cl_entities 7
 Quake/vr/vr_rigstudio_rom.cpp|rom 1
 Quake/vr/vr_rigstudio_rom.cpp|romTest 1
 Quake/vr/vr_rigstudio_strike.cpp|@cl_entities 3
-Quake/vr/vr_rigstudio_strike.cpp|@sv 5
 Quake/vr/vr_rigstudio_strike.cpp|gh 1
 Quake/vr/vr_rigstudio_strike.cpp|keysUi 1
 Quake/vr/vr_rigstudio_strike.cpp|stest 1
-Quake/vr/vr_rigstudio_strike_test.inc|@sv 2
 Quake/vr/vr_rigstudio_swing.cpp|@sv 2
 Quake/vr/vr_rigstudio_typetest.cpp|tt 1
 Quake/vr/vr_rigstudio_view.cpp|@cl_entities 2
@@ -4497,7 +4495,6 @@ Quake/vr/vr_text3d.cpp|wristLog 1
 Quake/vr/vr_text3d.cpp|wristLogText 1
 Quake/vr/vr_textweaks.cpp|@cl 3
 Quake/vr/vr_textweaks_test.cpp|@cl 13
-Quake/vr/vr_textweaks_test.cpp|@sv 4
 Quake/vr/vr_throw.cpp|@seat::current 1
 Quake/vr/vr_timescale.cpp|@cl 6
 Quake/vr/vr_timescale.cpp|scaleClock 1

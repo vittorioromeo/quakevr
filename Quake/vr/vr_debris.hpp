@@ -87,6 +87,7 @@ struct Obstacle
 // (doors, lifts and whatever moves 48 units and as far as they go; teleporters, changelevels, starts 64; other triggers
 // 24; items, weapons, monsters, explosive boxes, torches 40; anything else with a model or a solid 24) and `extra`.
 void                  gatherObstacles(za::Vector<Obstacle>& out, float extra = 0.f);
+[[nodiscard]] PlanKey hostedPlanKey();
 [[nodiscard]] PlanKey planKey(const za::Vector<Obstacle>& obstacles);
 
 // A number the map's worldspawn sets for Quake VR (`key`: "_vr_debris", "_vr_crates", "_vr_tips_repeat"), `absent` if

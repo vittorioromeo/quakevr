@@ -120,24 +120,15 @@ void tempEntities();
 // ("Monsters", "Props", ...), its model and skin (the thumbnail's); the entry chosen (-1: nothing, or one picked from
 // the world).
 [[nodiscard]] const char* spawnableLabel(int i);
-[[nodiscard]] const char* spawnableSection(int i);
 [[nodiscard]] const char* spawnableModel(int i);
 [[nodiscard]] int         spawnableSkin(int i);
-[[nodiscard]] bool        spawnableAvailable(int i); // AD support
-// Why entry `i` is unavailable (the file missing, the rules it needs), "" when it is available: printed when its greyed
-// tile is pressed, and by vr_toolgun_spawnlist.
-[[nodiscard]] const char* spawnableUnavailableWhy(int i);
 [[nodiscard]] bool        spawnableAD(int i); // AD support
 // The pack an entry comes from: its group on the panel ("" id's and Quake VR's own, "AD", "SoA", "DoE", "MG3", ...).
 [[nodiscard]] const char* spawnablePack(int i);
 [[nodiscard]] int         spawnableDebugChoice(int i); // AD support
-[[nodiscard]] const char* spawnableClass(int i);       // AD support
 // Entity `num` (a ladder's rail or rung: the ladder) moved to `to` turned to `yaw` and let go of frozen, as the physgun
 // moves one and lets go (its dragEnd: a permanent one's entry follows it); false if there is no such entity. Tests.
 bool physgunMove(int num, const glm::vec3& to, float yaw);
-// The Armed Humanoid page's armour (vr_toolgun_armed_armor, _pieces) on armed monster `e` just made, as the spawn tool
-// puts it on its armed spawns (None strips the skill's roll too): the checklist scenes' armour (vr_scenario.cpp).
-void armArmedSpawn(edict_t* e);
 // Whether the spawn tool's choice is a beast's (the rottweiler, ogre, scrag, fiend: vr_beastarmour.cpp), which wears
 // the Monsters page's armour (vr_toolgun_beast_armor, _pieces) as it spawns.
 [[nodiscard]] bool beastChosen();

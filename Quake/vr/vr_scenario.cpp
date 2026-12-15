@@ -2,10 +2,12 @@
 // before its map loads, the rest placed once the map is in (you, your hands' weapons, what stands around you), its
 // settings put back when the test ends; vr_scenario validate and runall check every file headless.
 
+#include "vr_scenario_view.hpp"
+#include "vr_toolgun_server.hpp"
+#include "vr_toolgun_catalog.hpp"
 #include "vr_scenario.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
-#include "keys_seat.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include "vr_geom.hpp"
@@ -20,26 +22,20 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "screen.h"
-#include "client.h"
 #include "world.h"
-#include "keys.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_files.hpp"
-#include "vr_main.hpp"
 #include "vr_mapindex.hpp"
 #include "vr_mapinstall.hpp"
 #include "vr_mem.hpp"
 #include "vr_notectx.hpp"
 #include "vr_progs.hpp"
-#include "vr_setup.hpp"
 #include "vr_testbatch.hpp"
-#include "vr_toolgun.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_tunables_api.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
@@ -1317,10 +1313,7 @@ void scenarioPlace()
 
     state.hint = !s.hint.empty() ? s.hint : !state.lastHint.empty() ? state.lastHint : s.title;
     hintUntil  = realtime + static_cast<double>(vr_scenario_hint_time.value);
-    if (!vrActive() && !state.hint.empty())
-    {
-        SCR_CenterPrintFor(state.hint.cStr(), vr_scenario_hint_time.value);
-    }
+    showHint(state.hint, vr_scenario_hint_time.value, true);
     Con_Printf("SCNPLACED|%s|%d of %d spawned|%d given|%d problems|hands: main %.0f, off %.0f|facing yaw %.0f\n",
                s.id.cStr(),
                made,
@@ -1433,28 +1426,7 @@ void validate()
             printErrors(id.cStr());
         }
     }
-    // Each available toolgun entry found by its name while it is the toolgun's selection (the panel's label then has
-    // "> " before it: his beta4 pass's "not started"). The selection put back.
-    const int wasSelected = toolgun::selectedSpawnable();
-    int       lookups = 0, lost = 0;
-    for (int i = 0; i < toolgun::spawnableCount(); i++)
-    {
-        if (!toolgun::spawnableAvailable(i))
-        {
-            continue;
-        }
-        toolgun::selectSpawnable(i, false);
-        const int found = findEntry(toolgun::spawnableName(i));
-        lookups++;
-        if (found < 0 || q_strcasecmp(toolgun::spawnableName(found), toolgun::spawnableName(i)) != 0)
-        {
-            lost++;
-            Con_Printf("SCNERR|toolgun|0|\"%s\" not found while selected\n", toolgun::spawnableName(i));
-        }
-    }
-    toolgun::selectSpawnable(wasSelected, false); // (a picked thing not in the list comes back as nothing)
-    bad += lost ? 1 : 0;
-    Con_Printf("SCNSEL|%d entries found while selected|%d not\n", lookups - lost, lost);
+    bad += validateSelection(findEntry);
     checklist::refresh(true);
     int tags = 0, missing = 0;
     for (int i = 0; i < checklist::itemCount(); i++)
@@ -1762,12 +1734,11 @@ void dropSlots()
     slotsBefore = 0;
 }
 
-void frame()
+void update(bool connected, bool signedOn)
 {
     if (phase == Loading)
     {
-        if (realtime - phaseSince > 60.0 ||
-            (reloaded && !sv.active && cls.state != ca_connected && realtime - phaseSince > 5.0))
+        if (realtime - phaseSince > 60.0 || (reloaded && !sv.active && !connected && realtime - phaseSince > 5.0))
         {
             state.error = "the map didn't load";
             Con_Printf("vr_scenario: %s: %s\n", state.run.id.cStr(), state.error.cStr());
@@ -1780,7 +1751,7 @@ void frame()
             }
             return;
         }
-        if (reloaded && sv.active && cls.signon == SIGNONS && q_strcasecmp(sv.name, state.run.map.cStr()) != 0)
+        if (reloaded && sv.active && signedOn && q_strcasecmp(sv.name, state.run.map.cStr()) != 0)
         {
             Con_Printf("vr_scenario: %s abandoned: %s loaded instead\n", state.run.id.cStr(), sv.name);
             end(); // (another map asked for meanwhile: the settings back)
@@ -1796,8 +1767,7 @@ void frame()
             }
             return;
         }
-        if (reloaded && sv.active && cls.signon == SIGNONS && !q_strcasecmp(sv.name, state.run.map.cStr()) &&
-            sv.qcvm.time >= 1.5)
+        if (reloaded && sv.active && signedOn && !q_strcasecmp(sv.name, state.run.map.cStr()) && sv.qcvm.time >= 1.5)
         {
             phase      = Active;
             phaseSince = realtime;
@@ -1805,7 +1775,7 @@ void frame()
         }
         return;
     }
-    if (phase == Idle && slotsBefore > 0 && !sv.active && cls.state != ca_connected)
+    if (phase == Idle && slotsBefore > 0 && !sv.active && !connected)
     {
         svs.maxclients = slotsBefore; // (an mp scene's slots back once no game runs: a new game's own maxplayers after)
         slotsBefore    = 0;
@@ -1965,16 +1935,8 @@ void frame()
         runNext();
         return;
     }
-    if (realtime < hintUntil && !state.hint.empty() && vrActive() && key_dest == key_game)
-    {
-        setup::drawViewText(state.hint, 0.35f); // below the eyes' line: the scene stays in view
-    }
-    else if (realtime < hintUntil && !state.hint.empty() && !vrActive() && key_dest == key_game &&
-             SCR_SeatHud()->centertime_off <= 0.f)
-    {
-        // A flat screen's is a centre print: again once the one that took its place (an arena's wave) is gone.
-        SCR_CenterPrintFor(state.hint.cStr(), static_cast<float>(hintUntil - realtime));
-    }
+    if (realtime < hintUntil)
+        showHint(state.hint, static_cast<float>(hintUntil - realtime), false);
 }
 
 void command_f()

@@ -20,10 +20,11 @@
 // passed, M failed`): the shove's times from QC, its keys parked and scrubbed (the hands moving), playback's speed, the
 // onion's ghosts taken, the IK ghost of an out-of-reach key (undone exactly), the fly camera; screenshots of each.
 
+#include "vr_svstatus.hpp"
+#include "vr_rigstudio_hosted.hpp"
 #include "q_types.h"
 #include <stddef.h>
 #include "vr_rigstudio_internal.hpp"
-#include "vr_progs.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "common.h"
@@ -31,7 +32,6 @@
 #include "protocol.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -156,16 +156,6 @@ StrikeTest stest;
 [[nodiscard]] ImVec2 iv(const glm::vec2& v)
 {
     return ImVec2{v.x, v.y};
-}
-
-[[nodiscard]] edict_t* subjectEd()
-{
-    if (!sv.active || st.subject <= 0 || st.subject >= sv.qcvm.num_edicts)
-    {
-        return nullptr;
-    }
-    edict_t* e = EDICT_NUM(st.subject);
-    return e->free ? nullptr : e;
 }
 
 // The subject solved lately (its note this frame or a few before).
@@ -970,23 +960,12 @@ glm::vec3 strikeQuery(int ent)
 void strikeServerFrame()
 {
     Studio::Swing& s   = sw();
-    const double   now = sv.qcvm.time;
+    const double   now = svstatus::local().mapTime;
     const float    dt  = s.lastServer >= 0.0 ? static_cast<float>(za::clamp(now - s.lastServer, 0.0, 0.1)) : 0.f;
     s.lastServer       = now;
     // QC's times for the held act (VR_AGK_TellTimes)
-    if (edict_t* e = s.heldPose >= 0 ? subjectEd() : nullptr)
-    {
-        const glm::vec3 tm  = progs::fieldVec(e, progs::fields().vr_rs_times);
-        const float     rec = progs::fieldFloatOr(e, progs::fields().vr_rs_trec, 0.f);
-        if (tm.x + tm.y + tm.z + rec > 0.f)
-        {
-            s.times[0] = tm.x;
-            s.times[1] = tm.y;
-            s.times[2] = tm.z;
-            s.times[3] = rec;
-            s.timed    = true;
-        }
-    }
+    if (s.heldPose >= 0 && rigstudio::readStrikeTiming(st.subject, s.times))
+        s.timed = true;
     readKeyTimes(); // (its keys' times: their places in these times)
     // A Pose Keys drag: the act on the picked phase's key (the key whole, as the handles map it)
     if (st.dragging && (st.dragKind == 11 || st.dragKind == 12) && !s.parked)
@@ -1650,11 +1629,11 @@ void strikeTestTick()
                 strikeSetTime(0.f);
                 s.playing = true;
                 stest.t0  = s.t;
-                stest.s0  = sv.qcvm.time;
+                stest.s0  = svstatus::local().mapTime;
             }
             if (stest.waited == 36)
             {
-                const float game = static_cast<float>(sv.qcvm.time - stest.s0);
+                const float game = static_cast<float>(svstatus::local().mapTime - stest.s0);
                 t.check(za::abs((s.t - stest.t0) - game * 0.5f) < 2.f * frameStep,
                         name,
                         va("0.5x: %.4f s of the act in %.4f s of the game", s.t - stest.t0, game));

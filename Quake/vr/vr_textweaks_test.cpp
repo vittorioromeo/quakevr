@@ -3,6 +3,7 @@
 // vr_textweaks_reach_test: a look given, changed and taken back on the map played reaches what the game makes from the
 // textures' texels (the grass, the rubble, the door pieces, the debris). Over frames: a map with grass and a door.
 
+#include "vr_svstatus.hpp"
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "q_defs.h"
@@ -18,7 +19,6 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_ambient.hpp"
 #include "vr_api_fs.h"
-#include "server.h"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_debris.hpp"
 #include "vr_files.hpp"
@@ -396,9 +396,7 @@ Reach reach; // seat-shared: one test at a time, the local game's
     s.chunk  = skinOf(reach.chunk, s.chunkTexels);
     s.piece  = skinOf(reach.piece, s.pieceTexels);
     s.debris = debris::colourOf(plainTexture());
-    PR_SwitchQCVM(&sv.qcvm);
-    s.plan = debris::planKey({}).h;
-    PR_SwitchQCVM(nullptr);
+    s.plan   = debris::hostedPlanKey().h;
     return s;
 }
 
@@ -408,7 +406,7 @@ Reach reach; // seat-shared: one test at a time, the local game's
     using namespace geomoddoors;
     for (int sub = 1; sub < cl.worldmodel->numsubmodels; ++sub)
     {
-        const frac::Recipe whole{.sub = sub, .seed = frac::seedFor(sv.name, sub)};
+        const frac::Recipe whole{.sub = sub, .seed = frac::seedFor(svstatus::local().mapName, sub)};
         frac::Info         info[frac::maxCount];
         bool               ok[frac::maxCount]{};
         constexpr int      pieces = 6;
@@ -572,7 +570,7 @@ void reach_f()
         Con_Printf("%s: already running\n", reachName);
         return;
     }
-    if (!cl.worldmodel || !sv.active)
+    if (!cl.worldmodel || !svstatus::local().active)
     {
         Con_Printf("%s: a map first\n", reachName);
         return;
@@ -600,7 +598,7 @@ void testFrame()
     {
         return;
     }
-    if (++reach.frames > reachGiveUp || !cl.worldmodel || !sv.active)
+    if (++reach.frames > reachGiveUp || !cl.worldmodel || !svstatus::local().active)
     {
         reach.tally.check(false, reachName, va("step %d timed out", reach.step));
         reachEnd();

@@ -15,7 +15,6 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "progs.h"
@@ -45,7 +44,6 @@ constexpr const char* TEST    = "vr_magholster_test";
 constexpr const char* SAVE    = "qvr_magholster_test";
 constexpr int         RATE    = 72;        // the fixed frames a second (run.sh)
 constexpr int         GIVE_UP = RATE * 30; // frames a step may wait (a safety net: "timed out")
-constexpr int         SLOT    = 3;         // the right hip's holster (the shotgun's at the start)
 
 enum class Kind
 {
@@ -484,7 +482,7 @@ void init()
     Cmd_AddCommand("vr_magholster_test_spots", spots_f);
 }
 
-void testFrame()
+void stepFrame(HolsterView stats)
 {
     if (test.step == Step::Idle)
     {
@@ -496,7 +494,7 @@ void testFrame()
         return;
     }
     const Case& c = current();
-    if (!sv.active || cls.signon != SIGNONS || !cl.worldmodel)
+    if (!sv.active || !stats.ready)
     {
         return;
     }
@@ -544,7 +542,7 @@ void testFrame()
             go(Step::Bind);
             break;
         case Step::Bind:
-            test.uid = cl.stats[protocol::STAT_QVR_MAGBIND0 + SLOT];
+            test.uid = stats.bind;
             if (!test.uid)
             {
                 break;
@@ -554,7 +552,7 @@ void testFrame()
             go(Step::Draw);
             break;
         case Step::Draw:
-            if (cl.stats[protocol::STAT_QVR_WEAPONUID] != test.uid)
+            if (stats.weapon != test.uid)
             {
                 break;
             }
@@ -615,8 +613,7 @@ void testFrame()
             break;
         case Step::Watch:
         {
-            const bool home = cl.stats[protocol::STAT_QVR_HOLSTERWEAPONUID0 + SLOT] == test.uid &&
-                              cl.stats[protocol::STAT_QVR_MAGBIND0 + SLOT] == test.uid;
+            const bool home = stats.holster == test.uid && stats.bind == test.uid;
             if (home && findProp(test.uid) < 0)
             {
                 PR_SwitchQCVM(nullptr);
