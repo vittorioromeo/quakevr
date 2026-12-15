@@ -494,3 +494,7 @@ server authoritative vr/vr_motion_stage
 server authoritative vr/vr_playerhit
 client local vr/vr_playerhit_view
 shared stateless vr/vr_playerhit_geometry
+server authoritative vr/vr_hitmodel vr/vr_hitmodel_diag
+client local vr/vr_hitmodel_view
+server authoritative vr/vr_lagcomp
+client local vr/vr_lagcomp_client

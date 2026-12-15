@@ -12152,3 +12152,9 @@ Windows dev and release checks, Android native, boundary probes, 85 seat checks 
 Server capture samples the selected local player and streams nearby entities into the recorder. Playback requests placement and equipment through the hosted stage. Both sides use one geometry implementation for player shapes and segment checks, with skeleton observations on the client.
 
 Windows dev, both release checks, Android native, boundary and seat checks passed. The same 203-frame mock recording replayed against a dummy with identical hand deltas across the playback split. Motion headers and 20/20 aim checks passed. All twelve body zones matched for the player and bot on both hosts. One listen bot disarm check missed on the first run and passed unchanged on repeat. The lying trunk pose check failed identically on the older ddc1aa9832 executable (44/45 on each).
+
+### Separate hit testing, per-seat overlays and lag-compensation controls (2026-12-15)
+
+The server provides standing mesh triangles, body shapes and hit records to the renderer. The client owns a painter and sample report per seat and supplies the drawn comparison poses. Lag-compensation diagnostics now read the command seat's entity and clock.
+
+Windows dev, release checks, Android native, boundary and seat checks passed. The beast fixture checked 30,916 samples from 16 models with no mismatches and captured 99 smooth ogre frames. Aim 20/20, dedicated debug views 9/9. Lag compensation passed 17/17 on repeat after a 24.76 unit outlier on the first held sample. The listen bot disarm timing issue recurred, all twelve zones for both players still matched.

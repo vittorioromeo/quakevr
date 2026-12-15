@@ -17,7 +17,7 @@
 #include "server.h"
 #include "modelgen.h"
 #include "gl_model.h"
-#include "glquake.h"
+#include "vr_hitmodel_overlay.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -63,34 +63,8 @@ struct Stats
 };
 inline Stats stats;
 
-struct Zone
-{
-    int       num{0};
-    int       zone{0};
-    glm::vec3 lo{0.f}, hi{0.f};
-    float     radius{0.f};
-};
 inline za::Vector<Zone> zones;           // this server frame's (QC's VR_Decap_DebugFrame)
 inline double           zonesTime{-1.0}; // its sv.qcvm.time
-
-struct ZoneVertex
-{
-    glm::vec3 rest, drawn;
-};
-using ZonePolygon = za::Vector<ZoneVertex>;
-struct ZoneSample
-{
-    int       num, region;
-    glm::vec3 rest;
-    int       part;
-};
-inline za::Vector<ZoneSample> zoneSamples;
-inline bool zoneSampling = false; // painting positional damage's regions (animatedZones): their pieces are vr_hitzones_check's samples
-inline int zonePart   = -1; // ... the triangle being painted's body part (cornersRegion; -1 none): its samples'
-inline int zoneModels = 0, zoneFallbacks = 0;
-inline za::Array<int, 5> zonePieces{};        // (body, head, extremities, legs; melee beheading's)
-inline int               zoneDecapModels = 0; // models whose melee beheading zone is painted on as drawn
-inline za::U32           zonePoseHash    = 0;
 
 struct Node
 {

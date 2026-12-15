@@ -14,7 +14,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "world.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_hitmodel.hpp"
@@ -22,13 +21,11 @@
 #include "vr_moveguard.hpp"
 
 #include "vr_api_proto.h"
-#include "vr_client.hpp"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_hitmodel_internal.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_netsnap_server.hpp"
-#include "vr_netsnap_client.hpp"
 #include "vr_progs.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"
@@ -723,96 +720,13 @@ void shot_f()
                errFrame);
 }
 
-// "vr_mp_punch <entity>": on a remote server, a test punch (vr_lagcomp_punch): a fist's 32-unit line ending 8 units
-// into entity's middle as drawn now, from your eyes' side.
-void punchAt_f()
-{
-    if (Cmd_Argc() != 2 || cls.state != ca_connected || cls.signon != SIGNONS)
-    {
-        Con_Printf("vr_mp_punch <entity>: a test punch at it as drawn (the server reports what it met, lag compensated)\n");
-        return;
-    }
-    const int ent = Q_atoi(Cmd_Argv(1));
-    if (ent <= 0 || ent >= cl.num_entities || cl.viewentity <= 0)
-    {
-        return;
-    }
-    const float* me = cl_entities[cl.viewentity].origin;
-    const float* at = cl_entities[ent].origin;
-    vec3_t       dir{at[0] - me[0], at[1] - me[1], 0.f};
-    VectorNormalize(dir);
-    const vec3_t mid{at[0], at[1], at[2] + 8.f};
-    const double back = netsnap::interpActive() ? za::clamp(cl.mtime[0] - netsnap::interpTime(), 0.0, 1.0) : 0.0;
-    char         text[200];
-    const int    n = q_snprintf(text,
-                                sizeof(text),
-                                "vr_lagcomp_punch %.2f %.2f %.2f %.2f %.2f %.2f %.4f %.4f",
-                                mid[0] - dir[0] * 24.f,
-                                mid[1] - dir[1] * 24.f,
-                                mid[2],
-                                mid[0] + dir[0] * 8.f,
-                                mid[1] + dir[1] * 8.f,
-                                mid[2],
-                                cl.mtime[0],
-                                back);
-    if (n > 0 && n < static_cast<int>(sizeof(text)) && client::roomForCommand(n))
-    {
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, text);
-        Con_Printf("mp_punch: ent=%d at=%.1f %.1f %.1f\n", ent, at[0], at[1], at[2]);
-    }
-}
-
-// "vr_mp_shoot <entity>": on a remote server, a test shot (vr_lagcomp_shot) from your eyes at entity's middle as drawn now.
-void shoot_f()
-{
-    if (Cmd_Argc() != 2 || cls.state != ca_connected || cls.signon != SIGNONS)
-    {
-        Con_Printf("vr_mp_shoot <entity>: a test shot at it as drawn (the server reports what it hit, lag compensated)\n");
-        return;
-    }
-    const int ent = Q_atoi(Cmd_Argv(1));
-    if (ent <= 0 || ent >= cl.num_entities || cl.viewentity <= 0)
-    {
-        return;
-    }
-    const float* me = cl_entities[cl.viewentity].origin;
-    const float* at = cl_entities[ent].origin;
-    vec3_t       from{me[0], me[1], me[2] + 22.f}, dir{at[0] - from[0], at[1] - from[1], at[2] - from[2]};
-    VectorNormalize(dir);
-    const double back = netsnap::interpActive() ? za::clamp(cl.mtime[0] - netsnap::interpTime(), 0.0, 1.0) : 0.0;
-    char         text[200];
-    const int    n = q_snprintf(text,
-                                sizeof(text),
-                                "vr_lagcomp_shot %.2f %.2f %.2f %.2f %.2f %.2f %.4f %.4f %d %.2f %.2f %.2f",
-                                from[0],
-                                from[1],
-                                from[2],
-                                from[0] + dir[0] * 2048.f,
-                                from[1] + dir[1] * 2048.f,
-                                from[2] + dir[2] * 2048.f,
-                                cl.mtime[0],
-                                back,
-                                ent,
-                                at[0],
-                                at[1],
-                                at[2]);
-    if (n > 0 && n < static_cast<int>(sizeof(text)) && client::roomForCommand(n))
-    {
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, text);
-        Con_Printf("mp_shoot: ent=%d at=%.1f %.1f %.1f\n", ent, at[0], at[1], at[2]);
-    }
-}
-
 } // namespace
 
 void init()
 {
     Cmd_AddCommand_ClientCommand("vr_lagcomp_shot", shot_f);
     Cmd_AddCommand_ClientCommand("vr_lagcomp_punch", punch_f);
-    Cmd_AddCommand("vr_mp_shoot", shoot_f);
-    Cmd_AddCommand("vr_mp_punch", punchAt_f);
+    initClient();
 }
 
 // lagcompbegin(entity e): QC's scope (B8c: melee's sweeps, a bash's find, a headbutt's, a player's parry of another's

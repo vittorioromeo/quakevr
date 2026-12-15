@@ -1,5 +1,6 @@
 // vr_hitmodel.cpp -- see vr_hitmodel.hpp.
 
+#include "vr_engine_render.hpp"
 #include "q_types.h"
 #include "vr_geom_closest.hpp"
 #include "vr_tracy.h"
@@ -24,14 +25,11 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "world.h"
-#include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/Memcmp.hpp"
-#include "vr_engine_render.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_profile.h"
 #include "vr_api_core.h"
@@ -50,9 +48,6 @@
 #include "vr_held.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_jobs.hpp"
-#include "vr_lines.hpp"
-#include "vr_modelcollide.hpp"
-#include "vr_mpavatar.hpp"
 #include "vr_playerhit.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "vr_progs.hpp"
@@ -60,9 +55,6 @@
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_region_shared.h"
-#include "vr_render.hpp"
-#include "vr_seat.hpp"
-#include "vr_flatplay.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"
@@ -1150,21 +1142,8 @@ struct Last
 };
 Last last;
 
-struct Event
-{
-    double                  when{0.};
-    bool                    hit{false};
-    Class                   klass{Class::Guns};
-    int                     num{0};
-    glm::vec3               a{0.f}, b{0.f}; // the segment (to its hit)
-    glm::vec3               point{0.f}, surface{0.f}, normal{0.f};
-    za::Array<glm::vec3, 3> tri{};
-    float                   grow{0.f};
-    za::Vector<glm::vec3>   wire; // the model as drawn then (3 a triangle)
-};
 za::Vector<Event>   events; // the latest last
 constexpr za::SizeT maxEvents = 12;
-constexpr double    eventLife = 4.;
 
 const char* className(Class c)
 {
@@ -1184,7 +1163,7 @@ const char* className(Class c)
 
 void record(edict_t* ent, const Drawn& d, const glm::vec3& a, const glm::vec3& b, float grow, Class c, const Hit* hit, const Found* f)
 {
-    if (!vr_debug_hits.value || cls.state == ca_dedicated)
+    if (!vr_debug_hits.value || isDedicated)
     {
         return;
     }
@@ -1751,22 +1730,6 @@ bool detail::relerp(Drawn& d, const DrawnLerp& lerp)
     return true;
 }
 
-bool clientLerp(entity_t* e, DrawnLerp& out)
-{
-    if (!e || !e->model || e->model->type != mod_alias)
-    {
-        return false;
-    }
-    VR_AliasLerpNow(e, &out.pose1, &out.pose2, &out.blend);
-    if (out.pose1 == out.pose2)
-    {
-        out.blend = 0.f; // (as R_AliasTransform)
-    }
-    render::drawnPlace(*e, out.origin, out.angles);
-    out.entity = e;
-    return true;
-}
-
 bool drawnVertexPoints(edict_t* ent, const DrawnLerp& lerp, const int* verts, int n, glm::vec3* out)
 {
     Drawn d;
@@ -2329,7 +2292,7 @@ void afterLoad()
     Con_DPrintf("hit models: %d made (%d triangles) in %.1f ms, hash %08x\n", built, tris, ms, static_cast<unsigned>(hash));
     // The drawn shape's rig data (shapeOf: animsmooth::serverPoints) made now on a dedicated server, as a client's map load
     // makes it (animsmooth::prepare: the same data, shared by a listen server): no first shot's hitch (5 ms a kind)
-    if (cls.state == ca_dedicated && vr_hitmodel_drawn.value != 0.f)
+    if (isDedicated && vr_hitmodel_drawn.value != 0.f)
     {
         animsmooth::prepareModels(sv.models);
     }
@@ -2352,62 +2315,6 @@ namespace
 mem::Reset serverWorldReset{"hitmodel", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
 } // namespace
 
-void debugDraw()
-{
-    if (!vr_debug_hits.value || events.empty())
-    {
-        return;
-    }
-    const double now = vr_gametime;
-    while (!events.empty() && (now - events.front().when > eventLife || now < events.front().when))
-    {
-        events.erase(events.begin());
-    }
-    // The latest event's model in full (its wireframe), the others' hits only.
-    for (za::SizeT i = 0; i < events.size(); i++)
-    {
-        const Event& e      = events[i];
-        const float  fade   = static_cast<float>(1. - (now - e.when) / eventLife);
-        const bool   latest = i + 1 == events.size();
-        if (latest)
-        {
-            const glm::vec4 wire{0.2f, 0.8f, 1.f, 0.35f * fade};
-            for (za::SizeT k = 0; k + 2 < e.wire.size(); k += 3)
-            {
-                lines::line(e.wire[k], e.wire[k + 1], 0.12f, wire, wire);
-                lines::line(e.wire[k + 1], e.wire[k + 2], 0.12f, wire, wire);
-                lines::line(e.wire[k + 2], e.wire[k], 0.12f, wire, wire);
-            }
-        }
-        if (!e.hit)
-        {
-            const glm::vec4 miss{1.f, 0.5f, 0.1f, 0.9f * fade};
-            lines::line(e.a, e.b, 0.25f, miss, miss);
-            continue;
-        }
-        const glm::vec4 ray{1.f, 1.f, 1.f, 0.6f * fade}, tri{0.2f, 1.f, 0.2f, fade}, onModel{1.f, 0.1f, 0.1f, fade},
-            grown{1.f, 0.9f, 0.1f, fade};
-        lines::line(e.a, e.point, 0.15f, ray, ray);
-        lines::line(e.tri[0], e.tri[1], 0.3f, tri, tri);
-        lines::line(e.tri[1], e.tri[2], 0.3f, tri, tri);
-        lines::line(e.tri[2], e.tri[0], 0.3f, tri, tri);
-        lines::point(e.surface, 1.6f, onModel);
-        lines::point(e.point, 0.9f, grown);
-        lines::line(e.surface, e.surface + e.normal * 6.f, 0.2f, onModel, onModel);
-    }
-}
-
-// ---- Show Hit Zones (vr_debug_hitzones) ----
-
-// Body green, head red, extremities yellow, legs blue, melee beheading magenta.
-const za::Array<glm::vec4, 5> zoneColours{glm::vec4{0.2f, 1.f, 0.3f, 0.7f},
-                                          glm::vec4{1.f, 0.15f, 0.15f, 0.9f},
-                                          glm::vec4{1.f, 0.9f, 0.1f, 0.7f},
-                                          glm::vec4{0.25f, 0.5f, 1.f, 0.7f},
-                                          glm::vec4{1.f, 0.2f, 1.f, 0.95f}};
-
-constexpr float flatZoneLineWidth = 0.004f; // flatscreen: a zone's line this wide a unit away (about 2 px at 1080p, 90 degrees)
-
 void zoneAdd(int num, int zone, const glm::vec3& lo, const glm::vec3& hi, float radius)
 {
     if (sv.qcvm.time != zonesTime)
@@ -2420,284 +2327,46 @@ void zoneAdd(int num, int zone, const glm::vec3& lo, const glm::vec3& hi, float 
 
 namespace
 {
-// Clip in the exact standing-pose coordinates used by restPoint, carrying the same barycentric
-// interpolation onto the renderer's animated triangle. No tolerance-expanded melee volumes.
-
 void resetZones()
 {
     zones.clear();
     zonesTime = -1.;
-    zoneSamples.clear();
-    zoneModels = zoneFallbacks = zoneDecapModels = 0;
-    zonePieces                                   = {};
-    zonePoseHash                                 = 0;
 }
-
-void splitZone(const ZonePolygon& poly, const glm::vec3& normal, float distance, ZonePolygon& inside, ZonePolygon& outside)
+} // namespace
+const za::Vector<Event>& detail::recentEvents(double now)
 {
-    inside.clear();
-    outside.clear();
-    if (poly.empty())
+    while (!events.empty() && (now - events.front().when > eventLife || now < events.front().when))
     {
-        return;
+        events.erase(events.begin());
     }
-    ZoneVertex a  = poly.back();
-    float      da = glm::dot(a.rest, normal) - distance;
-    for (const ZoneVertex& b : poly)
-    {
-        const float db = glm::dot(b.rest, normal) - distance;
-        if ((da < 0.f) != (db < 0.f))
-        {
-            const float      t = da / (da - db);
-            const ZoneVertex cut{glm::mix(a.rest, b.rest, t), glm::mix(a.drawn, b.drawn, t)};
-            inside.pushBack(cut);
-            outside.pushBack(cut);
-        }
-        (db < 0.f ? inside : outside).pushBack(b);
-        a  = b;
-        da = db;
-    }
+    return events;
 }
-
-// A zone's outline, over the scene (Show Hit Zones' lines are seen through what stands in front). splitfix3 (his item
-// 6, 2026-11-30: "doesn't seem to show anything on players/bots in flatscreen games"): flatscreen play has no UI pass,
-// so lines::line drew nothing there and the players' and bots' zones (outlines only) were never seen; its stand-in is
-// sceneOverLine, at least about two pixels across at its distance on a monitor (0.2 units is under one across a room).
-void zoneLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& ca, const glm::vec4& cb)
+const za::Vector<Zone>* detail::recentZones()
 {
-    if (!flatplay::active())
-    {
-        lines::line(a, b, width, ca, cb);
-        return;
-    }
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    lines::sceneOverLine(a, b, za::max(width, glm::distance((a + b) * 0.5f, eye) * flatZoneLineWidth), ca, cb);
+    if (!sv.active || zones.empty() || sv.qcvm.time < zonesTime || sv.qcvm.time - zonesTime > 0.25)
+        return nullptr;
+    return &zones;
 }
-
-// Paints `poly` (on the model as drawn) in `region`'s colour, `lift` units off the surface (a layer over another:
-// more); `fill` false: only its edges (the melee beheading zone over Both's regions). The melee zone's (4) pieces are
-// not samples for vr_hitzones_check (positional damage's regions).
-void paintZone(const ZonePolygon& poly, int num, int region, float lift = 0.08f, bool fill = true)
+bool detail::hostedShape(int num, playerhit::Shape& s, glm::vec3& origin)
 {
-    if (poly.size() < 3)
-    {
-        return;
-    }
-    const bool xray  = vr_debug_hitzones_xray.value != 0;
-    glm::vec4  color = zoneColours[static_cast<za::SizeT>(region)];
-    color.a          = xray ? 0.25f : 0.48f;
-    for (za::SizeT i = 1; i + 1 < poly.size(); ++i)
-    {
-        glm::vec3   normal = glm::cross(poly[i].drawn - poly[0].drawn, poly[i + 1].drawn - poly[0].drawn);
-        const float len    = glm::length(normal);
-        if (len < 1e-6f)
-        {
-            continue;
-        }
-        // Keep the overlay just off the opaque surface; both windings receive it without covering walls.
-        normal *= lift / len;
-        for (float side : {-1.f, 1.f})
-        {
-            if (fill)
-            {
-                lines::triangle(poly[0].drawn + normal * side,
-                                poly[i].drawn + normal * side,
-                                poly[i + 1].drawn + normal * side,
-                                color,
-                                xray);
-            }
-        }
-        ++zonePieces[static_cast<za::SizeT>(region)];
-        if (zoneSampling && zoneSamples.size() < 32768)
-        {
-            zoneSamples.pushBack({num, region, (poly[0].rest + poly[i].rest + poly[i + 1].rest) / 3.f, zonePart});
-        }
-    }
-    color.a = 0.8f;
-    for (za::SizeT i = 0; i < poly.size(); ++i)
-    {
-        const auto& a = poly[i].drawn;
-        const auto& b = poly[(i + 1) % poly.size()].drawn;
-        if (xray)
-        {
-            zoneLine(a, b, 0.12f, color, color);
-        }
-        else
-        {
-            lines::sceneLine(a, b, 0.12f, color, color);
-        }
-    }
-}
-
-// Split the sphere's intersection with this triangle's plane into an inscribed 64-sided circle.
-// The maximum inward error is r * (1 - cos(pi / 64)): under 0.02 units for the game's heads.
-// Outside fragments are retained, so every part of a triangle gets exactly one damage region.
-// `region` (the head's; the melee beheading zone's ends: 4), `lift` and `fill` as paintZone's.
-template <class Outside>
-void headZone(const ZonePolygon& poly,
-              int                num,
-              const glm::vec3&   centre,
-              float              radius,
-              Outside&&          outside,
-              int                region = 1,
-              float              lift   = 0.08f,
-              bool               fill   = true)
-{
-    if (poly.size() < 3)
-    {
-        return;
-    }
-    glm::vec3 lo{1e30f}, hi{-1e30f};
-    bool      allHead = true;
-    for (const auto& p : poly)
-    {
-        lo      = glm::min(lo, p.rest);
-        hi      = glm::max(hi, p.rest);
-        allHead = allHead && glm::distance(p.rest, centre) < radius;
-    }
-    if (allHead)
-    {
-        paintZone(poly, num, region, lift, fill);
-        return;
-    }
-    if (glm::distance(glm::clamp(centre, lo, hi), centre) >= radius)
-    {
-        outside(poly);
-        return;
-    }
-    glm::vec3 normal{0.f};
-    for (za::SizeT i = 1; i + 1 < poly.size() && glm::length(normal) < 1e-6f; ++i)
-    {
-        normal = glm::cross(poly[i].rest - poly[0].rest, poly[i + 1].rest - poly[0].rest);
-    }
-    const float len = glm::length(normal);
-    if (len < 1e-6f)
-    {
-        outside(poly);
-        return;
-    }
-    normal /= len;
-    const float d = glm::dot(poly[0].rest - centre, normal);
-    if (za::fabs(d) >= radius)
-    {
-        outside(poly);
-        return;
-    }
-    const glm::vec3 circle = centre + normal * d;
-    const float     r      = za::sqrt(za::max(0.f, radius * radius - d * d));
-    const glm::vec3 axis   = glm::normalize(
-        glm::cross(normal, za::fabs(normal.z) < .9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
-    const glm::vec3 side      = glm::cross(normal, axis);
-    ZonePolygon     remaining = poly, in, out;
-    constexpr int   sides     = 64;
-    using geom::pi;
-    const float apothem = r * za::cos(pi / sides);
-    for (int i = 0; i < sides && remaining.size() >= 3; ++i)
-    {
-        const float     angle = 2.f * pi * (i + 0.5f) / sides;
-        const glm::vec3 n     = axis * za::cos(angle) + side * za::sin(angle);
-        splitZone(remaining, n, glm::dot(circle, n) + apothem, in, out);
-        outside(out);
-        remaining.swap(in);
-    }
-    paintZone(remaining, num, region, lift, fill);
-}
-
-// The melee's beheading zone (QC VR_Decap_MeleeZone, magenta): an upright capsule from `bottom` to `top` (standing-pose
-// coordinates, as the head's sphere) of `radius`. Above its top, the top's sphere; below its bottom, the bottom's;
-// between, the upright cylinder (a 64-sided prism inside it, as headZone's circle). VR_Decap_OnMeleeHead tests a point
-// on the model as drawn mapped to its standing pose (hitmodel_rest), so this is the part of the model, as it moves,
-// that a slash beheads at.
-template <class Outside>
-void capsuleZone(const ZonePolygon& poly,
-                 int                num,
-                 const glm::vec3&   bottom,
-                 const glm::vec3&   top,
-                 float              radius,
-                 Outside&&          outside,
-                 float              lift,
-                 bool               fill)
-{
-    ZonePolygon above, rest, below, middle;
-    splitZone(poly, {0.f, 0.f, 1.f}, top.z, rest, above);
-    splitZone(rest, {0.f, 0.f, -1.f}, -bottom.z, middle, below);
-    headZone(above, num, top, radius, outside, 4, lift, fill);
-    headZone(below, num, bottom, radius, outside, 4, lift, fill);
-    constexpr int sides = 64;
-    using geom::pi;
-    const float apothem   = radius * za::cos(pi / sides);
-    ZonePolygon remaining = middle, in, out;
-    for (int i = 0; i < sides && remaining.size() >= 3; ++i)
-    {
-        const float     angle = 2.f * pi * (i + 0.5f) / sides;
-        const glm::vec3 n{za::cos(angle), za::sin(angle), 0.f};
-        splitZone(remaining, n, glm::dot(top, n) + apothem, in, out);
-        outside(out);
-        remaining.swap(in);
-    }
-    paintZone(remaining, num, 4, lift, fill);
-}
-
-// Positional damage's regions on a triangle (QC PositionalPointRegion) outside the head sphere's claim: its body part
-// `part` (cornersRegion) when known, an arm's or a leg's whole; else (and for the torso's, under the head sphere with
-// priority off) by place: out at its sides (`lateral`) the arms, below its origin the legs.
-void bodyZones(const ZonePolygon& poly, int num, float lateral, const glm::vec3& head, float radius, bool priority, int part)
-{
-    if (part == VR_REGION_ARM || part == VR_REGION_LEG)
-    {
-        paintZone(poly, num, part);
-        return;
-    }
-    if (part != VR_REGION_NONE)
-    {
-        if (priority)
-        {
-            paintZone(poly, num, 0);
-        }
-        else
-        {
-            headZone(poly, num, head, radius, [&](const ZonePolygon& p) { paintZone(p, num, 0); });
-        }
-        return;
-    }
-    ZonePolygon left, central, right, upper, lower, middle;
-    splitZone(poly, {0.f, -1.f, 0.f}, lateral, central, left);
-    splitZone(central, {0.f, 1.f, 0.f}, lateral, middle, right);
-    paintZone(left, num, 2);
-    paintZone(right, num, 2);
-    splitZone(middle, {0.f, 0.f, -1.f}, 0.f, upper, lower);
-    paintZone(lower, num, 3);
-    if (priority)
-    {
-        paintZone(upper, num, 0);
-    }
-    else
-    {
-        headZone(upper, num, head, radius, [&](const ZonePolygon& p) { paintZone(p, num, 0); });
-    }
-}
-
-// Each triangle of entity `num`'s model as drawn (`e`), its corners in its standing pose and as drawn: `each(triangle)`.
-// False: it isn't a precise hits target drawn now (its zones are drawn as boxes and spheres where it stands).
-template <class Each>
-bool drawnZoneTriangles(int num, const entity_t& e, Each&& each)
-{
-    if (num >= sv.qcvm.num_edicts || e.msgtime != cl.mtime[0])
-    {
+    if (!sv.active || num < 1 || num > svs.maxclients)
         return false;
-    }
-    qcvm_t* oldvm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    edict_t*              ent = EDICT_NUM(num);
+    const progs::ServerVm vm;
+    auto*                 ent = EDICT_NUM(num);
+    if (!playerhit::serverShape(ent, s))
+        return false;
+    origin = vec(ent->v.origin);
+    return true;
+}
+bool detail::standingTriangles(int num, const qmodel_s* model, const za::Vector<glm::vec3>& drawn, EachTriangle each)
+{
+    if (!sv.active || num < 1 || num >= sv.qcvm.num_edicts)
+        return false;
+    const progs::ServerVm vm;
+    auto*                 ent = EDICT_NUM(num);
     Drawn                 d;
-    za::Vector<glm::vec3> drawn;
-    const bool            valid = target(ent) && e.model == modelOf(ent) && drawnOf(ent, d) &&
-                                  modelcollide::drawnTriangles(e, num, drawn);
-    PR_PopQCVM(oldvm);
-    if (!valid)
-    {
+    if (!target(ent) || model != modelOf(ent) || !drawnOf(ent, d))
         return false;
-    }
     const auto*       base    = reinterpret_cast<const byte*>(d.hdr);
     const auto*       desc    = reinterpret_cast<const aliasmesh_t*>(base + d.hdr->meshdesc);
     const auto*       indices = reinterpret_cast<const unsigned short*>(base + d.hdr->indexes);
@@ -2711,369 +2380,11 @@ bool drawnZoneTriangles(int num, const entity_t& e, Each&& each)
             const za::SizeT idx = i + k;
             corner[k]           = desc[indices[idx]].vertindex;
             triangle.pushBack({d.L * raw(rest[corner[k]]) + d.l, drawn[idx]});
-            for (int axis = 0; axis < 3; ++axis)
-            {
-                zonePoseHash = (zonePoseHash ^ ZA_BIT_CAST(za::U32, drawn[idx][axis])) * 16777619u;
-            }
         }
-        each(triangle, cornersRegion(e.model, d.mesh->numverts, corner[0], corner[1], corner[2]));
+        each(triangle, cornersRegion(model, d.mesh->numverts, corner[0], corner[1], corner[2]));
     }
     return true;
 }
-
-bool animatedZones(const Zone& body, const Zone& head, const entity_t& e)
-{
-    const bool priority = vr_hit_head_priority.value != 0;
-    zoneSampling        = true;
-    const bool drawn    = drawnZoneTriangles(body.num,
-                                             e,
-                                             [&](const ZonePolygon& triangle, int part)
-    {
-        zonePart           = part;
-        const auto outside = [&](const ZonePolygon& p)
-        { bodyZones(p, body.num, body.hi.y, head.lo, head.radius, priority, part); };
-        if (priority)
-        {
-            headZone(triangle, body.num, head.lo, head.radius, outside);
-        }
-        else
-        {
-            outside(triangle);
-        }
-    });
-    zoneSampling        = false;
-    zonePart            = VR_REGION_NONE;
-    zoneModels += drawn ? 1 : 0;
-    return drawn;
-}
-
-// The melee beheading zone `decap` (4) painted on the model as drawn: Decapitation (`alone`) fills it, and the head's
-// sphere `head` (if any: shots' and thrown axes') over it; Both outlines it over positional damage's regions.
-bool animatedDecap(const Zone& decap, const Zone* head, const entity_t& e, bool alone)
-{
-    const auto none  = [](const ZonePolygon&) {};
-    const bool drawn = drawnZoneTriangles(decap.num,
-                                          e,
-                                          [&](const ZonePolygon& triangle, int)
-    {
-        capsuleZone(triangle, decap.num, decap.lo, decap.hi, decap.radius, none, alone ? 0.08f : 0.16f, alone);
-        if (alone && head)
-        {
-            headZone(triangle, decap.num, head->lo, head->radius, none, 1, 0.16f, true);
-        }
-    });
-    zoneDecapModels += drawn ? 1 : 0;
-    return drawn;
-}
-} // namespace
-
-namespace
-{
-// (bots4) A player's zones on a client, where no server sends them (QC VR_Decap_DebugFrame's for a client: keep in
-// step): his standing box (client.qc's setsize; crouching is not sent) and PositionalHead's "player" head.
-constexpr glm::vec3 playerMins{-16.f, -16.f, -24.f};
-constexpr glm::vec3 playerMaxs{16.f, 16.f, 26.f};
-constexpr glm::vec3 playerHead{4.f, 0.f, 23.f};
-constexpr float     playerHeadRadius = 7.2f;
-
-// (bots4) Each player's zones as last drawn (the harness's mp_debugviz line): the host frame, how many, the head's centre.
-struct PlayerZonesShown
-{
-    int       frame{-1};
-    int       count{0};
-    glm::vec3 head{0.f};
-};
-// seat-shared: a debug view's readout of what was drawn (the harness's mp_debugviz line), one a seat (splitfix3: each tile's)
-za::Array<za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1>, seat::maxSeats> playerZonesShown{};
-
-[[nodiscard]] za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1>& zonesShown()
-{
-    return playerZonesShown[static_cast<za::SizeT>(za::clamp(seat::current().index, 0, seat::maxSeats - 1))];
-}
-
-[[nodiscard]] bool isPlayerNum(int num)
-{
-    return num >= 1 && num <= za::min(cl.maxclients, MAX_SCOREBOARD);
-}
-
-// (bots4) A client's rebuild: each other player drawn here, his zones on his entity as drawn (the box path below turns
-// them with its yaw), as the QC lays them out from his box.
-void playerZones(za::Vector<Zone>& out, const za::Array<bool, MAX_SCOREBOARD + 1>& shaped)
-{
-    const float w = playerMaxs.x - playerMins.x, side = w * 0.35f, outer = w * 0.75f;
-    for (int e = 1; isPlayerNum(e); e++)
-    {
-        if (e == cl.viewentity || !mpavatar::drawnNow(e) || shaped[static_cast<za::SizeT>(e)])
-        {
-            continue;
-        }
-        out.pushBack(Zone{e, 0, {playerMins.x, -side, 0.f}, {playerMaxs.x, side, playerMaxs.z}, 0.f});
-        out.pushBack(Zone{e, 3, {playerMins.x, -side, playerMins.z}, {playerMaxs.x, side, 0.f}, 0.f});
-        out.pushBack(Zone{e, 2, {playerMins.x, side, playerMins.z}, {playerMaxs.x, outer, playerMaxs.z}, 0.f});
-        out.pushBack(Zone{e, 2, {playerMins.x, -outer, playerMins.z}, {playerMaxs.x, -side, playerMaxs.z}, 0.f});
-        out.pushBack(Zone{e, 1, playerHead, playerHead, playerHeadRadius});
-    }
-}
-
-// (hitzones) Each other player's shape (vr_playerhit.cpp) as zones on his entity as drawn: a host the server's shape
-// (at the server's origin), a client its rebuild; the zones in his entity's frame (the drawing below turns them back
-// with his drawn yaw and place). `shaped`: who has one.
-void playerShapeZones(bool client, za::Vector<Zone>& out, za::Array<bool, MAX_SCOREBOARD + 1>& shaped)
-{
-    for (int e = 1; isPlayerNum(e) && e < cl.num_entities; e++)
-    {
-        if (e == cl.viewentity)
-        {
-            continue;
-        }
-        playerhit::Shape s;
-        glm::vec3        origin{0.f};
-        if (client)
-        {
-            if (!playerhit::clientShape(e, s))
-            {
-                continue;
-            }
-            origin = glm::vec3{cl_entities[e].origin[0], cl_entities[e].origin[1], cl_entities[e].origin[2]};
-        }
-        else
-        {
-            const progs::ServerVm vm; // (the view draws in no VM of its own: the server's edicts)
-            edict_t*              ent = sv.active && e <= svs.maxclients ? EDICT_NUM(e) : nullptr;
-            if (!ent || !playerhit::serverShape(ent, s))
-            {
-                continue;
-            }
-            origin = glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-        }
-        shaped[static_cast<za::SizeT>(e)] = true;
-        const float     yaw               = cl_entities[e].angles[1] * (3.14159265f / 180.f);
-        const glm::vec3 f{za::cos(yaw), za::sin(yaw), 0.f}, l{-f.y, f.x, 0.f};
-        const auto      local = [&](const glm::vec3& p)
-        {
-            const glm::vec3 d = p - origin;
-            return glm::vec3{glm::dot(d, f), glm::dot(d, l), d.z};
-        };
-        for (int i = 0; i < s.n; i++)
-        {
-            const playerhit::Capsule& c = s.c[i];
-            out.pushBack(Zone{e, c.zone, local(c.a), local(c.b), c.r});
-        }
-    }
-}
-} // namespace
-
-bool playerZonesDrawn(int ent, int& count, glm::vec3& head)
-{
-    if (!isPlayerNum(ent) || zonesShown()[static_cast<za::SizeT>(ent)].frame < host_framecount - 1)
-    {
-        return false;
-    }
-    count = zonesShown()[static_cast<za::SizeT>(ent)].count;
-    head  = zonesShown()[static_cast<za::SizeT>(ent)].head;
-    return true;
-}
-
-void zonesDraw()
-{
-    zoneSamples.clear();
-    zoneModels = zoneFallbacks = zoneDecapModels = 0;
-    zonePieces                                   = {};
-    zonePoseHash                                 = 2166136261u;
-    if (!vr_debug_hitzones.value)
-    {
-        return;
-    }
-    // (bots4) A client (no server here): the other players' zones rebuilt from their entities as drawn (the monsters'
-    // need the server's QC: the host's alone).
-    const bool       client = !sv.active && cls.state == ca_connected && !cls.demoplayback;
-    za::Vector<Zone> rebuilt;
-    // (hitzones) The players' shapes (vr_playerhit.cpp: what shots meet of them), the host's the server's, a client's
-    // its rebuild from the same avatars; a player with none keeps his box's zones (the QC's, a client's playerZones).
-    za::Array<bool, MAX_SCOREBOARD + 1> shaped{};
-    if (static_cast<int>(vr_debug_hitzones.value) != 2 && cls.state == ca_connected && !cls.demoplayback)
-    {
-        playerShapeZones(client, rebuilt, shaped);
-    }
-    if (client && static_cast<int>(vr_debug_hitzones.value) != 2)
-    {
-        playerZones(rebuilt, shaped);
-    }
-    // (Stale: the option just turned off, a map change, the QC sending none; a frame's zones last a 0.25 s at most.)
-    else if (sv.active && !(zones.empty() || sv.qcvm.time < zonesTime || sv.qcvm.time - zonesTime > 0.25))
-    {
-        for (const Zone& z : zones)
-        {
-            if (!isPlayerNum(z.num) || !shaped[static_cast<za::SizeT>(z.num)])
-            {
-                rebuilt.pushBack(z);
-            }
-        }
-    }
-    if (rebuilt.empty())
-    {
-        return;
-    }
-    const za::Vector<Zone>& list      = rebuilt;
-    static constexpr int    ringSteps = 24;
-    constexpr float         width     = 0.2f;
-    // One colored animated surface per entity. The QC supplies its actual head centre/radius and body side threshold.
-    // (Not a player's: player.mdl is not what is drawn of him; his zones are outlined on his box, below.)
-    za::Vector<int> animated;
-    if (static_cast<int>(vr_debug_hitzones.value) != 2)
-    {
-        for (const Zone& body : list)
-        {
-            if (body.zone != 0 || body.num <= 0 || body.num >= cl.num_entities || isPlayerNum(body.num))
-            {
-                continue;
-            }
-            const entity_t& e = cl_entities[body.num];
-            if (!e.model || e.msgtime != cl.mtime[0])
-            {
-                continue;
-            }
-            for (const Zone& head : list)
-            {
-                if (head.num == body.num && head.zone == 1)
-                {
-                    if (animatedZones(body, head, e))
-                    {
-                        animated.pushBack(body.num);
-                    }
-                    else
-                    {
-                        ++zoneFallbacks;
-                    }
-                    break;
-                }
-            }
-        }
-    }
-    // The melee's beheading zone (4) on the animated surface too, as the melee tests it (VR_Decap_OnMeleeHead: the
-    // point struck mapped to the standing pose); Decapitation alone: with the head's sphere (1) over it.
-    const bool      decapAlone = static_cast<int>(vr_debug_hitzones.value) == 2;
-    za::Vector<int> decapAnimated;
-    for (const Zone& decap : list)
-    {
-        if (decap.zone != 4 || decap.num <= 0 || decap.num >= cl.num_entities)
-        {
-            continue;
-        }
-        const entity_t& e = cl_entities[decap.num];
-        if (!e.model || e.msgtime != cl.mtime[0])
-        {
-            continue;
-        }
-        const Zone* head = nullptr;
-        for (const Zone& h : list)
-        {
-            head = !head && h.num == decap.num && h.zone == 1 ? &h : head;
-        }
-        if (animatedDecap(decap, decapAlone ? head : nullptr, e, decapAlone))
-        {
-            decapAnimated.pushBack(decap.num);
-        }
-    }
-    for (const Zone& z : list)
-    {
-        const auto in = [&](const za::Vector<int>& nums)
-        { return za::anyOf(nums.begin(), nums.end(), [&](int num) { return num == z.num; }); };
-        if (z.zone != 4 && in(animated))
-        {
-            continue;
-        }
-        if ((z.zone == 4 || (decapAlone && z.zone == 1)) && in(decapAnimated))
-        {
-            continue;
-        }
-        if (z.num <= 0 || z.num >= cl.num_entities)
-        {
-            continue;
-        }
-        // (bots4) A player (a bot, a human): not the viewer's own; his entity's model may be none (his avatar is drawn).
-        const bool      player = isPlayerNum(z.num);
-        const entity_t& ent    = cl_entities[z.num];
-        if ((!player && !ent.model) || ent.msgtime != cl.mtime[0] || (player && z.num == cl.viewentity))
-        {
-            continue;
-        }
-        // On the entity as drawn (the client's lerped place and yaw), as positional damage turns its zones.
-        const float     yaw = ent.angles[1] * (3.14159265f / 180.f);
-        const glm::vec3 f{za::cos(yaw), za::sin(yaw), 0.f}, l{-f.y, f.x, 0.f}, u{0.f, 0.f, 1.f};
-        const glm::vec3 o{ent.origin[0], ent.origin[1], ent.origin[2]};
-        const auto      at = [&](const glm::vec3& p) { return o + f * p.x + l * p.y + u * p.z; };
-        if (player)
-        {
-            PlayerZonesShown& s = zonesShown()[static_cast<za::SizeT>(z.num)];
-            if (s.frame != host_framecount)
-            {
-                s = PlayerZonesShown{host_framecount, 0, glm::vec3{0.f}};
-            }
-            s.count++;
-            s.head = z.zone == 1 ? at(z.hi) : s.head;
-        }
-        const glm::vec4 c = zoneColours[static_cast<za::SizeT>(za::clamp(z.zone, 0, 4))];
-        if (z.radius <= 0.f)
-        {
-            za::Array<glm::vec3, 8> k{};
-            for (int i = 0; i < 8; i++)
-            {
-                k[static_cast<za::SizeT>(i)] = at(
-                    glm::vec3{(i & 1) ? z.hi.x : z.lo.x, (i & 2) ? z.hi.y : z.lo.y, (i & 4) ? z.hi.z : z.lo.z});
-            }
-            static constexpr za::Array<int, 24> edges{0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3,
-                                                      4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7};
-            for (za::SizeT e = 0; e < edges.size(); e += 2)
-            {
-                zoneLine(k[static_cast<za::SizeT>(edges[e])], k[static_cast<za::SizeT>(edges[e + 1])], width, c, c);
-            }
-            continue;
-        }
-        // A capsule (lo below, hi above; a sphere when they meet): a ring round each end and its middle's, the
-        // upright rings at each end (their halves away from the other end), and the sides between.
-        const glm::vec3 top = at(z.hi), bottom = at(z.lo);
-        const float     r = z.radius;
-        const auto ring   = [&](const glm::vec3& centre, const glm::vec3& a, const glm::vec3& b, float from, float to)
-        {
-            for (int i = 0; i < ringSteps; i++)
-            {
-                const float t0 = from + (to - from) * static_cast<float>(i) / ringSteps;
-                const float t1 = from + (to - from) * static_cast<float>(i + 1) / ringSteps;
-                zoneLine(centre + (a * za::cos(t0) + b * za::sin(t0)) * r,
-                         centre + (a * za::cos(t1) + b * za::sin(t1)) * r,
-                         width,
-                         c,
-                         c);
-            }
-        };
-        using geom::pi;
-        // (hitzones: along its own axis, a limb's slanted; upright: the entity's frame as before)
-        glm::vec3 ax = u, s1 = f, s2 = l;
-        if (glm::distance(top, bottom) > 0.01f)
-        {
-            ax = glm::normalize(top - bottom);
-            s1 = glm::cross(ax, za::abs(ax.z) < 0.9f ? u : f);
-            s1 = glm::normalize(s1);
-            s2 = glm::cross(ax, s1);
-        }
-        ring(top, s1, s2, 0.f, 2.f * pi);
-        ring(top, s1, ax, 0.f, pi);
-        ring(top, s2, ax, 0.f, pi);
-        ring(bottom, s1, s2, 0.f, 2.f * pi);
-        ring(bottom, s1, ax, pi, 2.f * pi);
-        ring(bottom, s2, ax, pi, 2.f * pi);
-        if (glm::distance(top, bottom) > 0.01f)
-        {
-            ring((top + bottom) * 0.5f, s1, s2, 0.f, 2.f * pi);
-            for (const glm::vec3& side : {s1, -s1, s2, -s2})
-            {
-                zoneLine(top + side * r, bottom + side * r, width, c, c);
-            }
-        }
-    }
-}
-
 } // namespace qvr::hitmodel
 
 // ----------------------------------------------------------------------------

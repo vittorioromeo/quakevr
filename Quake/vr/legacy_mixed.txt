@@ -17,11 +17,8 @@ vr/vr_flatkick
 vr/vr_flatlegsweep
 vr/vr_flatpress
 vr/vr_flatpress_test
-vr/vr_hitmodel
-vr/vr_hitmodel_diag
 vr/vr_humlook
 vr/vr_input
-vr/vr_lagcomp
 vr/vr_legsweep
 vr/vr_lootbeams
 vr/vr_main

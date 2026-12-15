@@ -18,7 +18,6 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "world.h"
@@ -31,7 +30,6 @@
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_held.hpp"
-#include "vr_modelcollide.hpp"
 #include "vr_progs.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
@@ -59,18 +57,19 @@ using namespace detail;
 
 void zonesCheck_f()
 {
-    if (!sv.active || cls.state != ca_connected)
+    if (!sv.active || !connectedView())
     {
         Con_Printf("vr_hitzones_check: no local game\n");
         return;
     }
     qcvm_t* oldvm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldvm);
+    const auto&  report  = zoneReport();
     const func_t fn      = progs::findFunction("PositionalPointRegion");
     int          checked = 0, mismatch = 0, boundary = 0;
     if (fn)
     {
-        for (const auto& sample : zoneSamples)
+        for (const auto& sample : report.zoneSamples)
         {
             if (sample.num <= 0 || sample.num >= qcvm->num_edicts)
             {
@@ -116,19 +115,19 @@ void zonesCheck_f()
     Con_Printf(
         "vr_hitzones_check: models=%d fallback=%d body=%d head=%d limbs=%d legs=%d decap_models=%d decap=%d samples=%d "
         "checked=%d mismatch=%d boundary=%d pose=%08x priority=%d xray=%d classifier=%d\n",
-        zoneModels,
-        zoneFallbacks,
-        zonePieces[0],
-        zonePieces[1],
-        zonePieces[2],
-        zonePieces[3],
-        zoneDecapModels,
-        zonePieces[4],
-        int(zoneSamples.size()),
+        report.zoneModels,
+        report.zoneFallbacks,
+        report.zonePieces[0],
+        report.zonePieces[1],
+        report.zonePieces[2],
+        report.zonePieces[3],
+        report.zoneDecapModels,
+        report.zonePieces[4],
+        int(report.zoneSamples.size()),
         checked,
         mismatch,
         boundary,
-        unsigned(zonePoseHash),
+        unsigned(report.zonePoseHash),
         int(vr_hit_head_priority.value),
         int(vr_debug_hitzones_xray.value),
         int(fn != 0));
@@ -219,7 +218,7 @@ void check_f()
         return;
     }
     auto& [sum, worst, sumRaw, worstRaw, count, calls, worstName] = checkTotals;
-    if (!sv.active || cls.state != ca_connected)
+    if (!sv.active || !connectedView())
     {
         Con_Printf("vr_hitmodel_check: no local game\n");
         return;
@@ -228,12 +227,12 @@ void check_f()
     PR_PushQCVM(&sv.qcvm, &oldvm);
     calls++;
     za::Vector<glm::vec3> drawn; // (a debug command's: made each call)
-    for (int num = 1; num < qcvm->num_edicts && num < cl_max_edicts; num++)
+    for (int num = 1; num < qcvm->num_edicts; num++)
     {
-        edict_t*        ent = EDICT_NUM(num);
-        const entity_t& e   = cl_entities[num];
-        Drawn           d;
-        if (!target(ent) || e.model != modelOf(ent) || !drawnOf(ent, d) || !modelcollide::drawnTriangles(e, num, drawn))
+        edict_t*  ent = EDICT_NUM(num);
+        FrameInfo e;
+        Drawn     d;
+        if (!target(ent) || !drawnOf(ent, d) || !viewTriangles(num, modelOf(ent), e, drawn))
         {
             continue;
         }
@@ -281,7 +280,7 @@ void check_f()
                                 e.currentpose,
                                 e.lerpstart,
                                 e.lerpflags,
-                                cl.time,
+                                e.time,
                                 qcvm->time,
                                 tr.prevPose,
                                 tr.pose,
@@ -511,11 +510,11 @@ void drawnLerpWatch_f()
                 w.num = num;
             }
         }
-        animsmooth::captureDraws(w.num > 0 && w.num < cl_max_edicts ? &cl_entities[w.num] : nullptr);
+        watchEntity(w.num);
         Cvar_Set("vr_drawnlerp_result", "-1");
         return;
     }
-    animsmooth::captureDraws(nullptr);
+    watchEntity(0);
     const char*     label  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "watch";
     const za::SizeT n      = w.meshSteps.size();
     int             stalls = 0, jumps = 0;
@@ -643,16 +642,17 @@ void registerDiagCommands()
 
 } // namespace qvr::hitmodel
 
-// R_AliasTransform: entity `e` drawn with this lerp (vr_drawnlerp_watch's frame: once a client time, the first draw).
-extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, float blend, const float* origin, const float* angles)
+namespace qvr::hitmodel::detail
 {
-    using namespace qvr::hitmodel;
-    using namespace qvr::hitmodel::detail;
+int watchedNumber()
+{
+    return lerpWatch.num;
+}
+void sampleDraw(int num, double time, const DrawnLerp& drawn, const entity_s* e)
+{
     LerpWatch& w = lerpWatch;
-    if (w.num <= 0 || w.num >= cl_max_edicts || e != &cl_entities[w.num] || cl.time == w.lastTime || !sv.active)
-    {
+    if (num != w.num || time == w.lastTime || !sv.active)
         return;
-    }
     const qvr::progs::ServerVm serverVm;
     edict_t*                   ent = w.num < qcvm->num_edicts ? EDICT_NUM(w.num) : nullptr;
     Drawn                      d;
@@ -669,21 +669,15 @@ extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, floa
         d.build                = 0u;
     }
     // The drawn lerp, and the armour's (read again as the armour read it before the draw), laid on the model.
-    DrawnLerp drawn;
-    drawn.pose1  = pose1;
-    drawn.pose2  = pose2;
-    drawn.blend  = blend;
-    drawn.origin = glm::vec3{origin[0], origin[1], origin[2]};
-    drawn.angles = glm::vec3{angles[0], angles[1], angles[2]};
     DrawnLerp armour;
     Drawn     m = d, a = d;
-    if (!relerp(m, drawn) || !clientLerp(const_cast<entity_t*>(e), armour) || !relerp(a, armour))
+    if (!relerp(m, drawn) || !clientLerp(const_cast<entity_s*>(e), armour) || !relerp(a, armour))
     {
         return;
     }
     const Verts vm = vertsOf(m), vh = vertsOf(d), va = vertsOf(a);
     const int   nv    = d.mesh->numverts;
-    const bool  steps = w.lastTime >= 0.0 && static_cast<int>(w.mesh.size()) == nv && cl.time - w.lastTime < 0.1;
+    const bool  steps = w.lastTime >= 0.0 && static_cast<int>(w.mesh.size()) == nv && time - w.lastTime < 0.1;
     // The armour against the shape the shader drew in the last frame (its draw comes after this sample: compared a
     // frame late, both of that frame), then this frame's armour points (what its pieces are placed from)
     if (static_cast<int>(w.all.size()) != nv)
@@ -759,17 +753,17 @@ extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, floa
             Con_Printf(
                 "drawnlerp frame: cl %.4f sv %.4f poses %d-%d %.3f, hit %d-%d %.3f; origin %.2f %.2f %.2f, hit %.2f %.2f %.2f; "
                 "step %.2f, hit %.2f, gap %.2f\n",
-                cl.time,
+                time,
                 qcvm->time,
-                pose1,
-                pose2,
-                static_cast<double>(blend),
+                drawn.pose1,
+                drawn.pose2,
+                static_cast<double>(drawn.blend),
                 d.pose1,
                 d.pose2,
                 static_cast<double>(d.blend),
-                static_cast<double>(origin[0]),
-                static_cast<double>(origin[1]),
-                static_cast<double>(origin[2]),
+                static_cast<double>(drawn.origin[0]),
+                static_cast<double>(drawn.origin[1]),
+                static_cast<double>(drawn.origin[2]),
                 static_cast<double>(d.origin.x),
                 static_cast<double>(d.origin.y),
                 static_cast<double>(d.origin.z),
@@ -778,5 +772,6 @@ extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, floa
                 gap / nv);
         }
     }
-    w.lastTime = cl.time;
+    w.lastTime = time;
 }
+} // namespace qvr::hitmodel::detail
