@@ -16,14 +16,14 @@
 // mock hands climb it hand over hand until the feet are vrOverDeck over the deck, then a jump looking east (the view's
 // way: vr_rope_jump_push) lands on the deck, no hold taken.
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_flatmove_hosted.hpp"
 #include "vr_lookout_test.hpp"
 #include "q_defs.h"
 #include "q_types.h"
-#include "vr_box3d.hpp"
-#include "vr_climb.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_flatplay.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
 #include "vr_hands.hpp"
@@ -35,11 +35,8 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "world.h"
 
 namespace qvr::lookouttest
 {
@@ -71,6 +68,7 @@ enum class Step : za::U8
 
 struct State
 {
+    int            owner{-1};
     Step           step{Step::Idle};
     int            frames{0};
     double         stepAt{0.0};
@@ -86,7 +84,7 @@ struct State
     char           play[256]{};     // (VR) the mock play (Misc/quakevr/climb/rope_plays.py lookout_climb.txt)
 };
 
-State st; // seat-shared: a debug test of the host's player, one run at a time
+State st; // seat-shared: a debug test of the requesting seat, one run at a time
 
 void enter(Step s)
 {
@@ -115,18 +113,10 @@ void finish()
     st.step = Step::Idle;
 }
 
-// The floor's height under (x, y), from `from` down.
-[[nodiscard]] float floorAt(edict_t* pl, float x, float y, float from)
-{
-    vec3_t        a{x, y, from}, b{x, y, from - 400.f};
-    const trace_t tr = SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, pl);
-    return tr.endpos[2];
-}
-
 void start_f()
 {
     const bool vr = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "vr");
-    if (flatplay::active() == vr || !sv.active || q_strcasecmp(sv.name, "vrstart"))
+    if (flatplay::active() == vr || !svstatus::local().active || q_strcasecmp(svstatus::local().mapOr(""), "vrstart"))
     {
         Con_Printf(
             "%s: FAIL usage: map vrstart in a game you host; flat-screen play (-flatscreenmode): vr_lookout_test; "
@@ -134,21 +124,21 @@ void start_f()
             tag);
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = flatmove::probe::sample(seat::currentCtx({}).index());
     if (!pl)
     {
         return;
     }
-    st    = State{};
-    st.vr = vr;
+    st       = State{};
+    st.owner = pl.seat;
+    st.vr    = vr;
     if (vr)
     {
         q_strlcpy(st.play, Cmd_Argv(2), sizeof(st.play));
     }
     // The toolgun's rope placed on the ground under the beam's end: hung from the beam, down to the ground. (lookout2:
     // the beam on the doorway's lintel, 404 up: the default Length 256 hangs short of it, in the air; 352 reaches.)
-    const float     ground = floorAt(pl, ropeX, ropeY, deckTop - 20.f);
+    const float     ground = flatmove::probe::floorAt(pl.seat, ropeX, ropeY, deckTop - 20.f);
     const glm::vec3 at{ropeX, ropeY, ground};
     st.lengthWas = vr_rope_spawn_length.value;
     Cvar_SetValueQuick(&vr_rope_spawn_length, 256.f);
@@ -167,22 +157,16 @@ void start_f()
              beamUnder,
              ground));
     check(g.end.z <= ground + 4.f, va("it reaches the ground: its end at %.1f, %.0f long", g.end.z, g.length));
-    edict_t* e = box3d::spawnClass("vr_rope", at, glm::vec3{0.f});
-    if (!e)
+    if (!flatmove::probe::spawnRope(at))
     {
         check(false, "the rope not made");
         finish();
         return;
     }
-    climbrope::toolgunPlaced(e, at, 180.f);
     // West of it, facing it (east): on the ground. (VR: half a metre from it, where the play's hands meet it.)
-    const float px  = vr ? ropeX - 0.5f * units::metresToUnits() : ropeX - 40.f;
-    const float pz  = floorAt(pl, px, ropeY, beamUnder - 4.f) - pl->v.mins[2] + 1.f;
-    pl->v.origin[0] = pl->v.oldorigin[0] = px;
-    pl->v.origin[1] = pl->v.oldorigin[1] = ropeY;
-    pl->v.origin[2] = pl->v.oldorigin[2] = pz;
-    pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-    SV_LinkEdict(pl, false);
+    const float px = vr ? ropeX - 0.5f * units::metresToUnits() : ropeX - 40.f;
+    const float pz = flatmove::probe::floorAt(pl.seat, px, ropeY, beamUnder - 4.f) - pl.mins[2] + 1.f;
+    flatmove::probe::place(pl.seat, {px, ropeY, pz}, true);
     if (vr)
     {
         hands::setServerYaw(0.f); // (the play space turned east, as a teleporter's angle turns it)
@@ -199,13 +183,12 @@ void init()
 
 void frame()
 {
-    if (st.step == Step::Idle)
+    if (st.step == Step::Idle || st.owner != seat::currentCtx({}).index())
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
-    if (!pl || !sv.active)
+    const auto pl = flatmove::probe::sample(st.owner);
+    if (!pl || !svstatus::local().active)
     {
         return;
     }
@@ -215,13 +198,12 @@ void frame()
         cl.viewangles[YAW]   = 0.f;
     }
     st.frames++;
-    bool        on = false, mantling = false;
-    const int   ropes   = climb::flatRopes(pl, on);
-    const int   mantles = climb::flatMantles(pl, mantling);
-    const int   hands   = climb::ropeHands(pl);
-    const bool  ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    const float feet    = pl->v.origin[2] + pl->v.mins[2];
-    on                  = st.vr ? hands > 0 : on;
+    bool        on       = pl.onRope;
+    const bool  mantling = pl.mantling;
+    const int   ropes = pl.ropes, mantles = pl.mantles, hands = pl.ropeHands;
+    const bool  ground = pl.ground;
+    const float feet   = pl.origin[2] + pl.mins[2];
+    on                 = st.vr ? hands > 0 : on;
     if (cl.time - st.stepAt > (st.step == Step::VrClimb ? vrClimbMost : stepMost))
     {
         check(false,
@@ -229,8 +211,8 @@ void frame()
                  static_cast<int>(st.step),
                  on ? 1 : 0,
                  feet,
-                 pl->v.origin[0],
-                 pl->v.origin[1]));
+                 pl.origin[0],
+                 pl.origin[1]));
         finish();
         return;
     }
@@ -278,29 +260,29 @@ void frame()
             {
                 Cbuf_InsertText("-jump\n-grabmain\n-graboff\n");
             }
-            if (!on && climb::climbing(pl))
+            if (!on && pl.attached)
             {
                 check(false,
                       va("jumped off it: took a hold or mantled (feet at %.1f, at %.1f %.1f)",
                          feet,
-                         pl->v.origin[0],
-                         pl->v.origin[1]));
+                         pl.origin[0],
+                         pl.origin[1]));
                 finish();
             }
-            else if (!on && ground && za::abs(feet - deckTop) <= 2.f && pl->v.origin[0] + pl->v.mins[0] > deckWest)
+            else if (!on && ground && za::abs(feet - deckTop) <= 2.f && pl.origin[0] + pl.mins[0] > deckWest)
             {
                 check(true,
                       va("jumped off it looking ahead: through the doorway onto the deck, no hold or mantle: feet at "
                          "%.1f, at %.1f %.1f",
                          feet,
-                         pl->v.origin[0],
-                         pl->v.origin[1]));
+                         pl.origin[0],
+                         pl.origin[1]));
                 finish();
             }
             else if (!on && ground && st.frames > 10)
             {
                 check(false,
-                      va("jumped off it: landed at %.1f (%.1f %.1f), not on the deck", feet, pl->v.origin[0], pl->v.origin[1]));
+                      va("jumped off it: landed at %.1f (%.1f %.1f), not on the deck", feet, pl.origin[0], pl.origin[1]));
                 finish();
             }
             break;
@@ -337,24 +319,23 @@ void frame()
             // on the deck through the doorway: no mantle.)
             if (mantles > st.mantles0 || mantling)
             {
-                check(false,
-                      va("jumped off it: a mantle (feet at %.1f, at %.1f %.1f)", feet, pl->v.origin[0], pl->v.origin[1]));
+                check(false, va("jumped off it: a mantle (feet at %.1f, at %.1f %.1f)", feet, pl.origin[0], pl.origin[1]));
                 finish();
             }
-            else if (!on && ground && za::abs(feet - deckTop) <= 2.f && pl->v.origin[0] + pl->v.mins[0] > deckWest)
+            else if (!on && ground && za::abs(feet - deckTop) <= 2.f && pl.origin[0] + pl.mins[0] > deckWest)
             {
                 check(true,
                       va("jumped off its top looking ahead: through the doorway onto the deck, no mantle: feet at %.1f, "
                          "at %.1f %.1f",
                          feet,
-                         pl->v.origin[0],
-                         pl->v.origin[1]));
+                         pl.origin[0],
+                         pl.origin[1]));
                 finish();
             }
             else if (!on && ground && st.frames > 10)
             {
                 check(false,
-                      va("jumped off it: landed at %.1f (%.1f %.1f), not on the deck", feet, pl->v.origin[0], pl->v.origin[1]));
+                      va("jumped off it: landed at %.1f (%.1f %.1f), not on the deck", feet, pl.origin[0], pl.origin[1]));
                 finish();
             }
             break;

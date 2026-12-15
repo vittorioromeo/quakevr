@@ -12072,3 +12072,7 @@ The server suppresses dry steps during swimming, crawling and sliding. Resolve t
 ### Slide state and replay (2026-12-15)
 
 One shared slide integrator. Server input and motion clear on slot reuse and map changes. Gesture, leg turn and camera spring belong to the rendering seat. Hosted views and movement probes resolve the seat’s own loopback slot instead of assuming player one. Both VR slide cases, 33 flat checks, multiplayer VR and flat slide and prediction with lag and loss passed, as did the seat matrix and Windows and Android native builds.
+
+### Hosted locomotion tests and lean geometry (2026-12-15)
+
+Server traces, lean collision, positioning, rope setup and test observations run on the server. Client controls and visual checks consume samples from the requested seat. Both lookout runs initially exposed an implicit VM assumption in ghostPlaced. Scope the VM at the layout trace entry. The 7 ladder/rope cases including both lookouts, 6 climbing-hand groups, 10 movement groups and 85 seat checks passed. Flat slide/lean passed 33/33 standalone after initial mantle timeouts under parallel load. Windows development, both release variants and Android native built.

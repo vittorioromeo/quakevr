@@ -16,7 +16,6 @@ vr/vr_builtins
 vr/vr_chainsaw
 vr/vr_cheats
 vr/vr_climb
-vr/vr_climbhands_test
 vr/vr_climbrope
 vr/vr_closeup_diag
 vr/vr_coopmarkers
@@ -31,7 +30,6 @@ vr/vr_explosiondebris
 vr/vr_flashlight
 vr/vr_flatkick
 vr/vr_flatlegsweep
-vr/vr_flatmove
 vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_flycam
@@ -48,7 +46,6 @@ vr/vr_ladders
 vr/vr_lagcomp
 vr/vr_ledges
 vr/vr_legsweep
-vr/vr_lookout_test
 vr/vr_lootbeams
 vr/vr_main
 vr/vr_meleeaudit

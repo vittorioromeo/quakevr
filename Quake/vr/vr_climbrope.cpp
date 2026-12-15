@@ -10912,8 +10912,10 @@ void setGhost(const za::Vector<glm::vec3>& points, float thickness, bool chain, 
 
 GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw)
 {
-    const SpawnSettings set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
-    GhostShape          s;
+    // Layout traces the hosted world, including when a client preview requests it.
+    const progs::ServerVm vm;
+    const SpawnSettings   set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
+    GhostShape            s;
     s.pole                   = !ZA_STRCMP(classname, "vr_pole");
     s.chain                  = !ZA_STRCMP(classname, "vr_chain");
     s.metal                  = s.pole && set.metal;

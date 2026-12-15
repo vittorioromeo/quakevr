@@ -27,6 +27,9 @@
 // Every wait is on a condition or the counted frames a walk needs; 10 s a step at most (FAIL timed out). Prints
 // "climbhands: N passed, M failed".
 
+#include "vr_svstatus.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_flatmove_hosted.hpp"
 #include "vr_climbhands_test.hpp"
 #include "q_defs.h"
 #include "q_types.h"
@@ -35,7 +38,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_twohand.hpp"
@@ -49,11 +51,8 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "world.h"
 
 namespace qvr::climbhandstest
 {
@@ -124,6 +123,7 @@ enum class Step
 
 struct State
 {
+    int            owner{-1};
     Step           step{Step::Idle};
     int            index{0};
     int            last{caseCount - 1};
@@ -145,7 +145,7 @@ struct State
     float          pitch{0.f};   // (ropes3) the view's pitch now
 };
 
-State st; // seat-shared: a debug test of the first seat's player (the host's), one run at a time
+State st; // seat-shared: a debug test of the requesting seat, one run at a time
 
 [[nodiscard]] const Case& now()
 {
@@ -162,11 +162,6 @@ void enter(Step s)
 }
 
 // The server's climbs of the case's kind, and whether it is on one now.
-[[nodiscard]] int climbs(edict_t* pl, bool& on)
-{
-    return now().ladder ? climb::flatLadders(pl, on) : climb::flatRopes(pl, on);
-}
-
 // The drawn off hand off the drawn main hand: its step since the last frame into st.most.
 void trackHands()
 {
@@ -266,21 +261,20 @@ void bladeHang(const Case& c, bool on)
 
 void frame()
 {
-    if (st.step == Step::Idle)
+    if (st.step == Step::Idle || st.owner != seat::currentCtx({}).index())
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
-    if (!pl || !sv.active)
+    const auto pl = flatmove::probe::sample(st.owner);
+    if (!pl || !svstatus::local().active)
     {
         return;
     }
     const Case& c        = now();
     const float release  = za::clamp(vr_climb_2h_release_time.value, 0.03f, 1.f);
     const auto  timedOut = [&]() { return cl.time - st.stepAt > stepTimeout; };
-    bool        on       = false;
-    const int   count    = climbs(pl, on);
+    const bool  on       = c.ladder ? pl.climbing : pl.onRope;
+    const int   count    = c.ladder ? pl.ladders : pl.ropes;
     // (the view kept north, level: the walk's way; a Blade case's swing pitched)
     cl.viewangles[PITCH] = st.pitch;
     cl.viewangles[YAW]   = 90.f;
@@ -294,11 +288,7 @@ void frame()
             if (st.frames == 1)
             {
                 // (placed, not setpos: it turns noclip on)
-                pl->v.origin[0]   = c.ladder ? 464.f : 200.f;
-                pl->v.origin[1]   = c.ladder ? 270.f : -300.f;
-                pl->v.origin[2]   = 24.f;
-                pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-                SV_LinkEdict(pl, false);
+                flatmove::probe::place(pl.seat, {c.ladder ? 464.f : 200.f, c.ladder ? 270.f : -300.f, 24.f});
                 st.pitch = 0.f;
                 Cbuf_InsertText(c.spear ? "impulse 150; impulse 170; wait; wait; vr_test_give_wid 13; vr_test_give_flags "
                                           "11520; impulse 149\n"
@@ -320,7 +310,7 @@ void frame()
             {
                 // (ropeanchor r2) The rope as made, not as the case before left it swinging: case 3's hand onto it
                 // measured 3.74 units a frame run alone and 4.11 to 5.50 after cases 0 and 2 had swung it.
-                (void)climbrope::hangStillNear(ropeTop, 32.f);
+                flatmove::probe::steadyRope(ropeTop);
             }
             if (st.frames > 36 &&
                 (c.kind == Kind::Blade ? cl.stats[protocol::STAT_QVR_WEAPON] != 0
@@ -329,7 +319,7 @@ void frame()
                      : cl.stats[protocol::STAT_QVR_WEAPON] != 0 && cl.stats[protocol::STAT_QVR_WEAPON2] != 0))
             {
                 st.climbs0  = count;
-                st.refused0 = climb::noFreeHand(pl);
+                st.refused0 = pl.refused;
                 Cbuf_InsertText("+forward\n");
                 enter(Step::Walk);
             }
@@ -350,7 +340,7 @@ void frame()
                 }
                 else if (st.frames >= walkFrames)
                 {
-                    const int refused = climb::noFreeHand(pl) - st.refused0;
+                    const int refused = pl.refused - st.refused0;
                     check(refused > 0, va("not taken, refused for want of a free hand (%d frames)", refused));
                     nextCase();
                 }
@@ -374,11 +364,11 @@ void frame()
             {
                 check(false,
                       va("timed out walking into it (at %.0f %.0f %.0f, forward move %.0f, refused %d)",
-                         pl->v.origin[0],
-                         pl->v.origin[1],
-                         pl->v.origin[2],
-                         svs.clients[0].cmd.forwardmove,
-                         climb::noFreeHand(pl) - st.refused0));
+                         pl.origin[0],
+                         pl.origin[1],
+                         pl.origin[2],
+                         pl.forward,
+                         pl.refused - st.refused0));
                 nextCase();
             }
             break;
@@ -506,8 +496,8 @@ namespace
 
 QVR_DEBUG_CMD void test_f()
 {
-    const bool ropes = sv.active && !Q_strcmp(sv.name, "vrropes");
-    const bool hall  = sv.active && !Q_strcmp(sv.name, "vrtesthall");
+    const bool ropes = svstatus::local().active && !Q_strcmp(svstatus::local().mapOr(""), "vrropes");
+    const bool hall  = svstatus::local().active && !Q_strcmp(svstatus::local().mapOr(""), "vrtesthall");
     if (!flatplay::active() || (!ropes && !hall))
     {
         Con_Printf(
@@ -516,6 +506,7 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     st       = State{};
+    st.owner = seat::currentCtx({}).index();
     st.index = hall ? firstLadderCase : 0;
     st.last  = hall ? firstBladeCase - 1 : firstLadderCase - 1;
     q_strlcpy(st.freeHandWas, Cvar_VariableString("vr_climb_free_hand"), sizeof(st.freeHandWas));

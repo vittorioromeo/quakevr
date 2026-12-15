@@ -1,5 +1,10 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
+#include "vr_local_motion.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_slide_hosted.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_flatmove_hosted.hpp"
 #include "vr_flatmove.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
@@ -36,8 +41,6 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -59,13 +62,10 @@
 #include "vr_geom.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
-#include "vr_hull.hpp"
-#include "vr_playerhit.hpp"
 #include "vr_playersteps.hpp"
-#include "vr_progs.hpp"
 #include "vr_slide.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 
@@ -91,18 +91,13 @@ namespace
 {
 
 // The slide itself is the shared one (vr_slide.cpp: flatscreen and headset play's); its client side and tests are here.
-using slide::clientSlot;
-using slide::endSlide;
-using slide::floorNormal;
-using slide::paySlideStamina;
 using slide::Slide;
 using slide::slideOn;
-using slide::slideStaminaPart;
 using slide::slideStaminaParts;
 using slide::slideStep;
 using slide::SlideStep;
 
-constexpr float leanMinHit    = 6.f; // units the head must stand off his box's middle before the leant body is boxed
+
 constexpr float leanDistMost  = 30.f;
 constexpr float leanAngleMost = 35.f;
 constexpr float leanGunAhead  = 20.f; // leanRoom: the weapon's place this far ahead of the eye, where it is open
@@ -112,7 +107,6 @@ constexpr float leanAheadKeep = 2.f;  // and this far short of a wall ahead
 // held at 4 times, the move a little off the screen's axis there rather than a spin.
 constexpr float lookPoleCos = 0.25f;
 
-bool leanHitOff = false; // seat-shared: a test's own (one at a time); vr_flatlean_test: the same shot with his box alone
 
 // -------------------------------------------------------------------------------------------------------------- client
 
@@ -383,6 +377,10 @@ struct FlatView
 };
 
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatView)
+int viewSeat()
+{
+    return seat::currentCtx({}).index();
+}
 [[nodiscard]] FlatView& seatView()
 {
     return seat::part<FlatView>(seat::current(), seat::Part::FlatView);
@@ -519,9 +517,8 @@ void stepLean(bool on, float dt)
     l.keyR = kr;
     // Upright, crouched and lying down (its own smaller lean: leanFullDist / leanFullAngle); not sliding, not dead, not
     // swimming.
-    const edict_t* local    = progs::localPlayer();
-    const bool     swimming = local && local->v.waterlevel >= 2;
-    const bool     allowed  = on && vr_flat_lean.value != 0.f && !slidePose() && !deadOrAway() && !swimming;
+    const bool swimming = localmotion::hosted(viewSeat()).waterLevel >= 2;
+    const bool allowed  = on && vr_flat_lean.value != 0.f && !slidePose() && !deadOrAway() && !swimming;
     if (!allowed)
     {
         want = 0;
@@ -597,9 +594,9 @@ void testCheck(testkit::Tally& tally, const char* tag, bool ok, const char* what
     tally.check(ok, tag, what);
 }
 
-[[nodiscard]] float groundSpeed(const edict_t* e)
+float groundSpeed(const probe::Player& p)
 {
-    return za::sqrt(e->v.velocity[0] * e->v.velocity[0] + e->v.velocity[1] * e->v.velocity[1]);
+    return glm::length(glm::vec2{p.velocity});
 }
 
 // vr_flatslide_test: the script runs him forward (+forward, cl_alwaysrun 1) on open level ground. Up to his run's
@@ -612,17 +609,16 @@ void slideTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl  = progs::localPlayer();
-    const double    now = qcvm->time;
-    const char*     tag = "flatslide";
+    const auto   pl  = probe::sample(viewSeat());
+    const double now = svstatus::local().mapTime;
+    const char*  tag = "flatslide";
     if (!pl)
     {
         return;
     }
     const float  speed   = groundSpeed(pl);
-    const Slide& s       = slide::state(cl.viewentity);
-    const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const Slide& s       = pl.slide;
+    const bool   ground  = pl.ground;
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
@@ -640,7 +636,7 @@ void slideTestFrame()
                    speed,
                    ground ? 1 : 0,
                    s.on ? 1 : 0,
-                   hull::flatCrouchHeld(pl) ? 1 : 0);
+                   pl.held ? 1 : 0);
         testCheck(t.tally, tag, false, line);
         next(99);
     }
@@ -650,7 +646,7 @@ void slideTestFrame()
             if (ground && speed > 300.f)
             {
                 t.startSpeed = speed;
-                t.from       = glm::vec3{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+                t.from       = glm::vec3{pl.origin[0], pl.origin[1], pl.origin[2]};
                 t.peak       = 0.f;
                 t.seenSlide  = false;
                 Cbuf_InsertText("+flatcrouch\n");
@@ -679,16 +675,15 @@ void slideTestFrame()
                                sizeof(pl1),
                                "the prone key mid-slide does nothing (tried %d; lying %d, lie share %.2f, ended by %s)",
                                t.proneTried ? 1 : 0,
-                               hull::isProne(pl) ? 1 : 0,
+                               pl.prone ? 1 : 0,
                                flatplay::proneRatio(),
                                s.endWhy);
                     testCheck(t.tally,
                               tag,
-                              t.proneTried && !hull::isProne(pl) && flatplay::proneRatio() < 0.01f &&
-                                  !ZA_STRCMP(s.endWhy, "slowed"),
+                              t.proneTried && !pl.prone && flatplay::proneRatio() < 0.01f && !ZA_STRCMP(s.endWhy, "slowed"),
                               pl1);
                     // Its stamina: all its parts (a slide of more than their steps), the cost in all.
-                    const float part  = slideStaminaPart();
+                    const float part  = pl.part;
                     const int   parts = slideStaminaParts();
                     q_snprintf(pl1,
                                sizeof(pl1),
@@ -704,7 +699,7 @@ void slideTestFrame()
                               pl1);
                 }
                 const float     secs = static_cast<float>(now - t.slideAt);
-                const glm::vec3 at{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+                const glm::vec3 at{pl.origin[0], pl.origin[1], pl.origin[2]};
                 const float     dist  = glm::length(glm::vec2{at - t.from});
                 const float     boost = za::clamp(vr_flat_slide_boost.value, 0.f, 200.f);
                 char            line[256];
@@ -731,9 +726,9 @@ void slideTestFrame()
                 q_snprintf(line,
                            sizeof(line),
                            "ends into a crouch (box crouched %d, key held %d)",
-                           hull::isCrouched(pl) ? 1 : 0,
-                           hull::flatCrouchHeld(pl) ? 1 : 0);
-                testCheck(t.tally, tag, hull::isCrouched(pl) && hull::flatCrouchHeld(pl), line);
+                           pl.crouched ? 1 : 0,
+                           pl.held ? 1 : 0);
+                testCheck(t.tally, tag, pl.crouched && pl.held, line);
                 // flatfeel: no footstep through the slide (his note 2026-12-07); the drawn gait's touchdowns kept silent.
                 q_snprintf(line,
                            sizeof(line),
@@ -746,7 +741,7 @@ void slideTestFrame()
             }
             break;
         case 3: // up again, running, the cooldown past
-            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !hull::flatCrouchHeld(pl))
+            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !pl.held)
             {
                 Cbuf_InsertText("+flatcrouch\n");
                 next(4);
@@ -763,7 +758,7 @@ void slideTestFrame()
         case 5: // in the air: read a few moves after the jump, still rising (a jump's 270 u/s up, not a step off). Read
                 // 0.2 s in, the second slide's jump met vrtesthall's north wall first (y 344) and the read was the 30
                 // u/s the air move gives after the wall took the speed.
-            if (!ground && pl->v.velocity[2] > 150.f && inPhase > 0.04)
+            if (!ground && pl.velocity[2] > 150.f && inPhase > 0.04)
             {
                 char line[256];
                 q_snprintf(line,
@@ -780,13 +775,13 @@ void slideTestFrame()
                            "a slide a jump cut short at 0.15 s pays its first part alone: %.1f in %d parts",
                            s.staminaPaid,
                            s.partsPaid);
-                testCheck(t.tally, tag, s.partsPaid == 1 && za::abs(s.staminaPaid - slideStaminaPart()) < 0.05f, line);
+                testCheck(t.tally, tag, s.partsPaid == 1 && za::abs(s.staminaPaid - pl.part) < 0.05f, line);
                 Cbuf_InsertText("-jump\n-flatcrouch\nvr_stamina_set 0.02\n");
                 next(6);
             }
             break;
         case 6: // too tired (2 stamina of 100, a part 5): running again, crouch
-            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !hull::flatCrouchHeld(pl) && inPhase > 0.2)
+            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !pl.held && inPhase > 0.2)
             {
                 t.startsWas   = s.starts;
                 t.refusalsWas = s.tiredRefusals;
@@ -801,18 +796,14 @@ void slideTestFrame()
                 q_snprintf(line,
                            sizeof(line),
                            "too tired for its first part (%.1f left): no slide (slides %d -> %d, refused %d -> %d)",
-                           progs::staminaLeft(pl),
+                           pl.stamina,
                            t.startsWas,
                            s.starts,
                            t.refusalsWas,
                            s.tiredRefusals);
                 testCheck(t.tally, tag, s.starts == t.startsWas && s.tiredRefusals > t.refusalsWas && !s.on, line);
                 Cbuf_InsertText("-flatcrouch\nvr_stamina_set 1\n");
-                pl->v.origin[0]   = -580.f;
-                pl->v.origin[1]   = -440.f;
-                pl->v.origin[2]   = 24.f;
-                pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-                SV_LinkEdict(pl, false);
+                probe::place(pl.seat, {-580.f, -440.f, 24.f});
                 cl.viewangles[YAW]   = 0.f;
                 cl.viewangles[PITCH] = 0.f;
                 next(8);
@@ -820,8 +811,7 @@ void slideTestFrame()
             break;
         case 8: // full speed again (with stamina): pressing prone must NOT start a slide (slides are crouch-only)
             cl.viewangles[YAW] = 0.f;
-            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !hull::flatCrouchHeld(pl) &&
-                !hull::isProne(pl) && inPhase > 0.2)
+            if (!s.on && ground && speed > 300.f && now > s.cooldownUntil && !pl.held && !pl.prone && inPhase > 0.2)
             {
                 t.startsWas  = s.starts;
                 t.startSpeed = speed;
@@ -841,7 +831,7 @@ void slideTestFrame()
                            t.startsWas,
                            s.starts,
                            s.on ? 1 : 0,
-                           hull::isProne(pl) ? 1 : 0,
+                           pl.prone ? 1 : 0,
                            flatplay::proneRatio());
                 testCheck(t.tally, tag, s.starts == t.startsWas && !s.on && flatplay::proneRatio() > 0.5f, line);
                 Cbuf_InsertText("vr_prone_toggle\n");
@@ -866,17 +856,16 @@ void slideHitTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
     const char*  tag     = "flatslide_hit";
-    const double now     = qcvm->time;
-    const Slide& s       = slide::state(cl.viewentity);
+    const double now     = svstatus::local().mapTime;
+    const Slide& s       = pl.slide;
     const float  speed   = groundSpeed(pl);
-    const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const bool   ground  = pl.ground;
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
@@ -906,9 +895,9 @@ void slideHitTestFrame()
                    ground ? 1 : 0,
                    s.on ? 1 : 0,
                    s.starts,
-                   pl->v.origin[0],
-                   pl->v.origin[1],
-                   pl->v.origin[2]);
+                   pl.origin[0],
+                   pl.origin[1],
+                   pl.origin[2]);
         testCheck(t.tally, tag, false, line);
         Cbuf_InsertText("-forward\n-flatcrouch\n");
         next(99);
@@ -917,11 +906,7 @@ void slideHitTestFrame()
     {
         case 1: // place him (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-flatcrouch\n");
-            pl->v.origin[0]   = startX;
-            pl->v.origin[1]   = laneY;
-            pl->v.origin[2]   = floorZ;
-            pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {startX, laneY, floorZ});
             cl.viewangles[YAW]   = yaw;
             cl.viewangles[PITCH] = 0.f;
             next(2);
@@ -935,7 +920,7 @@ void slideHitTestFrame()
                            t.which == 0
                                ? "vr_physics_spawn vr_crate %.0f\n"
                                : "vr_kdtrig_test_x %.0f; vr_kdtrig_test_y %.0f; vr_kdtrig_test_z %.0f; vr_kdtrig_test 20\n",
-                           t.which == 0 ? aheadX - pl->v.origin[0] : aheadX,
+                           t.which == 0 ? aheadX - pl.origin[0] : aheadX,
                            laneY,
                            floorZ);
                 Cbuf_InsertText(line);
@@ -947,17 +932,7 @@ void slideHitTestFrame()
             if (++t.frames == 36)
             {
                 const char* klass = t.which == 0 ? "vr_crate" : "monster_army";
-                float       best  = 96.f;
-                progs::forEachEdict(1,
-                                    [&](edict_t* e)
-                {
-                    const float d = glm::length(glm::vec2{e->v.origin[0] - aheadX, e->v.origin[1] - laneY});
-                    if (!ZA_STRCMP(PR_GetString(e->v.classname), klass) && d < best)
-                    {
-                        best     = d;
-                        t.target = NUM_FOR_EDICT(e);
-                    }
-                });
+                t.target          = probe::find(klass, aheadX, laneY);
                 if (!t.target)
                 {
                     q_snprintf(line, sizeof(line), "no %s 200 units ahead", klass);
@@ -965,9 +940,8 @@ void slideHitTestFrame()
                     next(99);
                     break;
                 }
-                const edict_t* e = EDICT_NUM(t.target);
-                t.from           = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-                t.startsWas      = s.starts;
+                t.from      = probe::target(t.target).origin;
+                t.startsWas = s.starts;
                 Cbuf_InsertText("+forward\n");
                 next(4);
             }
@@ -977,10 +951,9 @@ void slideHitTestFrame()
             if (lip && ground && speed < 320.f)
             {
                 // (Up there his run keeps to 200 u/s: a run's 320 given, as on the floor, for the slide's charge.)
-                pl->v.velocity[0] = way * 320.f;
-                pl->v.velocity[1] = 0.f;
+                probe::boost(pl.seat, way * 320.f);
             }
-            if (ground && speed > 300.f && pl->v.origin[0] * way > crouchX * way)
+            if (ground && speed > 300.f && pl.origin[0] * way > crouchX * way)
             {
                 Cbuf_InsertText("+flatcrouch\n");
                 next(5);
@@ -1002,9 +975,9 @@ void slideHitTestFrame()
             }
             if (++t.frames == 72 + 72)
             {
-                edict_t*        e = EDICT_NUM(t.target);
-                const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-                const glm::vec3 moved = at - t.from;
+                const auto      target = probe::target(t.target);
+                const auto      at     = target.origin;
+                const glm::vec3 moved  = at - t.from;
                 q_snprintf(line, sizeof(line), "slid (slides %d -> %d)", t.startsWas, s.starts);
                 testCheck(t.tally, tag, s.starts > t.startsWas, line);
                 if (t.which == 0)
@@ -1014,17 +987,17 @@ void slideHitTestFrame()
                                "the crate slid into goes on %.1f units and %.1f to the side (24 and 2 asked)",
                                moved.x,
                                moved.y);
-                    testCheck(t.tally, tag, !e->free && moved.x >= 24.f && za::abs(moved.y) >= 2.f, line);
+                    testCheck(t.tally, tag, target.valid && moved.x >= 24.f && za::abs(moved.y) >= 2.f, line);
                 }
                 else
                 {
-                    const float down = progs::fieldFloatOr(e, progs::fields().vr_knockdown, 0.f);
+                    const float down = target.down;
                     q_snprintf(line,
                                sizeof(line),
                                "the grunt slid into is knocked (down %.0f, back %.1f units; down or 16 back asked)",
                                down,
                                moved.x);
-                    testCheck(t.tally, tag, !e->free && (down > 0.f || moved.x * way >= 16.f), line);
+                    testCheck(t.tally, tag, target.valid && (down > 0.f || moved.x * way >= 16.f), line);
                     if (lip)
                     {
                         // (impacts) Over the lip as a shove sends one: launched (its flail at once), turned.
@@ -1067,18 +1040,17 @@ void roughTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
     const char*     tag    = "flatslide_rough";
-    const double    now    = qcvm->time;
-    const Slide&    s      = slide::state(cl.viewentity);
+    const double    now    = svstatus::local().mapTime;
+    const Slide&    s      = pl.slide;
     const float     speed  = groundSpeed(pl);
-    const bool      ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    const glm::vec3 at{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+    const bool      ground = pl.ground;
+    const glm::vec3 at{pl.origin[0], pl.origin[1], pl.origin[2]};
     const double    inPhase = now - t.phaseAt;
     const auto      next    = [&](int phase)
     {
@@ -1102,7 +1074,7 @@ void roughTestFrame()
     static constexpr int caseCount = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
     const Case&          c         = cases[t.index < caseCount ? t.index : 0];
     const float          along     = c.yaw == 0.f ? at.x : at.y;
-    const float          heading   = glm::degrees(za::atan2(pl->v.velocity[1], pl->v.velocity[0]));
+    const float          heading   = glm::degrees(za::atan2(pl.velocity[1], pl.velocity[0]));
     char                 line[256];
     if (inPhase > 6.0 && t.phase != 99)
     {
@@ -1114,7 +1086,7 @@ void roughTestFrame()
                    speed,
                    ground ? 1 : 0,
                    s.on ? 1 : 0,
-                   hull::flatCrouchHeld(pl) ? 1 : 0,
+                   pl.held ? 1 : 0,
                    s.starts);
         testCheck(t.tally, tag, false, line);
         Cbuf_InsertText("-forward\n-moveleft\n-moveright\n-flatcrouch\n");
@@ -1126,11 +1098,7 @@ void roughTestFrame()
     {
         case 1: // place him, the keys let go (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-moveleft\n-moveright\n-flatcrouch\n");
-            pl->v.origin[0]   = c.x;
-            pl->v.origin[1]   = c.y;
-            pl->v.origin[2]   = 24.f;
-            pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {c.x, c.y, 24.f});
             next(2);
             break;
         case 2: // settled on the floor, the last slide's cooldown past: run
@@ -1317,17 +1285,16 @@ void rampTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
     const char*  tag     = "flatslide_ramp";
-    const double now     = qcvm->time;
-    const Slide& s       = slide::state(cl.viewentity);
+    const double now     = svstatus::local().mapTime;
+    const Slide& s       = pl.slide;
     const float  speed   = groundSpeed(pl);
-    const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const bool   ground  = pl.ground;
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
@@ -1338,7 +1305,7 @@ void rampTestFrame()
     };
     const RampRun&  r = rampRuns[za::min(t.run, rampRunCount - 1)];
     const glm::vec2 dir{za::cos(glm::radians(r.yaw)), za::sin(glm::radians(r.yaw))};
-    const float     along = glm::dot(glm::vec2{pl->v.origin[0] - r.start.x, pl->v.origin[1] - r.start.y}, dir);
+    const float     along = glm::dot(glm::vec2{pl.origin[0] - r.start.x, pl.origin[1] - r.start.y}, dir);
     // The next run (or the verdict after the last).
     const auto runDone = [&]()
     {
@@ -1369,11 +1336,7 @@ void rampTestFrame()
     {
         case 1: // place him before the ramp, the keys let go (not setpos: it turns noclip on)
             Cbuf_InsertText("-forward\n-moveleft\n-moveright\n-flatcrouch\n");
-            pl->v.origin[0]   = r.start.x;
-            pl->v.origin[1]   = r.start.y;
-            pl->v.origin[2]   = r.start.z;
-            pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {r.start});
             flatplay::traceBody(true);
             next(2);
             break;
@@ -1406,8 +1369,8 @@ void rampTestFrame()
             {
                 const glm::vec3 eye = flatplay::lastViewOrigin();
                 t.eye[t.n]          = eye.z;
-                t.feet[t.n]         = pl->v.origin[2];
-                t.slope[t.n]        = ground && za::abs(pl->v.velocity[2]) > 10.f;
+                t.feet[t.n]         = pl.origin[2];
+                t.slope[t.n]        = ground && za::abs(pl.velocity[2]) > 10.f;
                 t.gun[t.n]          = flatplay::lastMainHand() - eye;
                 t.shoulder[t.n]     = flatplay::lastMainShoulder() - eye;
                 t.pelvis[t.n]       = flatplay::lastPelvis() - eye;
@@ -1449,8 +1412,8 @@ void rampTestFrame()
                         t.run,
                         t.n,
                         along,
-                        pl->v.origin[2],
-                        pl->v.velocity[2],
+                        pl.origin[2],
+                        pl.velocity[2],
                         ground ? 1 : 0,
                         speed,
                         vr_gametime,
@@ -1620,29 +1583,8 @@ void leanTestFrame()
                           za::abs(side - full) < 0.5f && za::abs(seatView().lean.roll - vr_flat_lean_angle.value) < 0.1f,
                           line);
                 // The server: a line from his right past his box's side, at the leant head's height, meets him.
-                progs::ServerVm vm;
-                edict_t*        e            = progs::localPlayer();
-                bool            hit          = false;
-                bool            missStraight = false;
-                if (e)
-                {
-                    const glm::vec3 o{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-                    const glm::vec3 r  = levelRight(cl.viewangles[YAW]);
-                    const glm::vec3 f  = levelFwd(cl.viewangles[YAW]);
-                    const glm::vec3 at = o + r * (full + 4.f) + glm::vec3{0.f, 0.f, s.head.z - o.z - 2.f};
-                    // (as a bullet traces, weapons.qc FireBullets: since hitzones/playerhitpose a shot meets his body
-                    // as drawn, leant as he leans (vr_playerhit.cpp), and the lean boxes are only its fallback; the box
-                    // alone, a plain line with the lean boxes off: the hit zones are for shots only)
-                    const trace_t tr  = worldtrace::serverLine(at + f * 64.f,
-                                                               at - f * 64.f,
-                                                               nullptr,
-                                                               MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL);
-                    hit               = tr.ent == e;
-                    leanHitOff        = true;
-                    const trace_t tr2 = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);
-                    leanHitOff        = false;
-                    missStraight      = tr2.ent != e;
-                }
+                bool hit = false, missStraight = false;
+                probe::lean(viewSeat(), levelRight(cl.viewangles[YAW]), levelFwd(cl.viewangles[YAW]), full, s.head.z, hit, missStraight);
                 q_snprintf(line,
                            sizeof(line),
                            "a shot across the leant head %.0f units off his middle hits him (%d), his box alone not (%d)",
@@ -2127,9 +2069,9 @@ void proneTestFrame()
                            "the jump key lying down, held: up (prone %.2f, crouch %.2f, server lying %d), no jump (upward speed %.0f)",
                            flatplay::proneRatio(),
                            flatplay::crouchRatio(),
-                           qvr::hull::localProne() == 1 ? 1 : 0,
+                           probe::sample(viewSeat()).prone == 1 ? 1 : 0,
                            t.maxUp);
-                testCheck(t.tally, tag, qvr::hull::localProne() != 1 && t.maxUp < 10.f, line);
+                testCheck(t.tally, tag, probe::sample(viewSeat()).prone != 1 && t.maxUp < 10.f, line);
                 next(13);
             }
             break;
@@ -2411,14 +2353,13 @@ void mantleTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
     const char*  tag  = "flatmantle";
-    const double now  = qcvm->time;
+    const double now  = svstatus::local().mapTime;
     const auto   next = [&](int phase)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
@@ -2428,9 +2369,9 @@ void mantleTestFrame()
     };
     cl.viewangles[PITCH]    = t.pitch;
     cl.viewangles[YAW]      = 90.f;
-    const bool    ground    = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    bool          mantling  = false;
-    const int     mantles   = climb::flatMantles(pl, mantling);
+    const bool    ground    = pl.ground;
+    bool          mantling  = pl.mantling;
+    const int     mantles   = pl.mantles;
     constexpr int caseCount = static_cast<int>(sizeof(mantleCases) / sizeof(mantleCases[0]));
     if (t.phase != 1 && now - t.phaseAt > 6.0)
     {
@@ -2462,11 +2403,7 @@ void mantleTestFrame()
                 const MantleCase& k = mantleCases[t.index];
                 t.pitch             = -k.up;
                 const float x       = static_cast<float>(k.block) * mantleBlockStep + 48.f;
-                pl->v.origin[0]     = x;
-                pl->v.origin[1]     = mantleStandY;
-                pl->v.origin[2]     = 24.f;
-                pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-                SV_LinkEdict(pl, false);
+                probe::place(pl.seat, {x, mantleStandY, 24.f});
             }
             next(2);
             break;
@@ -2541,7 +2478,7 @@ void mantleTestFrame()
                 // (Its hands on the ledge: the bits the drawn hands are put on holds by; vr_climb.cpp flatMantleHands.)
                 if (t.empty < 0)
                 {
-                    t.empty = (climb::handFree(pl, 0, false) ? 1 : 0) | (climb::handFree(pl, 1, false) ? 2 : 0);
+                    t.empty = pl.freeHands;
                 }
                 t.onLedge |= cl.stats[protocol::STAT_QVR_CLIMB] & 3;
                 t.fovPeak = za::max(t.fovPeak, flatspeedfov::multiplier());
@@ -2640,7 +2577,7 @@ void mantleTestFrame()
                                            climb::mantleArms(h),
                                            elbowDeg,
                                            wristDeg,
-                                           sk.shoulder[h].z - (pl->v.origin[2] + pl->v.mins[2]));
+                                           sk.shoulder[h].z - (pl.origin[2] + pl.mins[2]));
                             }
                         }
                     }
@@ -2653,7 +2590,7 @@ void mantleTestFrame()
                                    climb::mantleArms(h),
                                    avatar::armStretched(h),
                                    avatar::armWristGap(h),
-                                   sk.elbow[h].z - (pl->v.origin[2] + pl->v.mins[2]));
+                                   sk.elbow[h].z - (pl.origin[2] + pl.mins[2]));
                     }
                     t.maxStretch[h] = za::max(t.maxStretch[h], avatar::armStretched(h));
                     t.maxGap[h]     = za::max(t.maxGap[h], avatar::armWristGap(h));
@@ -2720,7 +2657,7 @@ void mantleTestFrame()
             if (t.frames >= 5)
             {
                 const MantleCase& k       = mantleCases[t.index];
-                const float       feet    = pl->v.origin[2] + pl->v.mins[2];
+                const float       feet    = pl.origin[2] + pl.mins[2];
                 const bool        mantled = mantles > t.mantlesBefore;
                 const bool ok = k.mantles ? mantled && za::abs(feet - k.lip) < 2.f : !mantled && za::abs(feet) < 2.f;
                 char       line[200];
@@ -2930,7 +2867,7 @@ void mantleTestFrame()
 
 void mantleTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatmantle_test: flat-screen play (-flatscreenmode) in a game you host, on map vrmantle\n");
         return;
@@ -3129,7 +3066,7 @@ constexpr LadderMap ladderMaps[] = {
 {
     for (const LadderMap& m : ladderMaps)
     {
-        if (!q_strcasecmp(sv.name, m.map))
+        if (!q_strcasecmp(svstatus::local().mapOr(""), m.map))
         {
             return &m;
         }
@@ -3144,14 +3081,13 @@ void ladderTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
     const char*  tag  = "flatladder";
-    const double now  = qcvm->time;
+    const double now  = svstatus::local().mapTime;
     const auto   next = [&](int phase)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
@@ -3161,11 +3097,11 @@ void ladderTestFrame()
     };
     cl.viewangles[PITCH] = t.pitch;
     cl.viewangles[YAW]   = t.yaw;
-    const bool ground    = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    bool       climbing = false, mantling = false;
-    const int  ladders = climb::flatLadders(pl, climbing);
-    (void)climb::flatMantles(pl, mantling);
-    const float      feet = pl->v.origin[2] + pl->v.mins[2];
+    const bool ground    = pl.ground;
+    bool       climbing = pl.climbing, mantling = pl.mantling;
+    const int  ladders = pl.ladders;
+
+    const float      feet = pl.origin[2] + pl.mins[2];
     const LadderMap* lm   = ladderMapNow();
     if (!lm)
     {
@@ -3185,8 +3121,8 @@ void ladderTestFrame()
                    ground ? 1 : 0,
                    climbing ? 1 : 0,
                    feet,
-                   pl->v.origin[0],
-                   pl->v.origin[1]);
+                   pl.origin[0],
+                   pl.origin[1]);
         testCheck(t.tally, tag, false, line);
         Cbuf_InsertText("-forward\n-back\n-jump\n-moveright\n");
         t.index++;
@@ -3209,23 +3145,14 @@ void ladderTestFrame()
                 t.yaw               = k.yaw;
                 // (Set down on the floor under the place: a map's floor needn't be where the case says to the unit; and
                 // its old origin too, which SV_CheckStuck would put him back at.)
-                vec3_t        from{k.x, k.y, k.z + 1.f}, to{k.x, k.y, k.z - 64.f};
-                const trace_t drop = SV_Move(from, pl->v.mins, pl->v.maxs, to, MOVE_NOMONSTERS, pl);
-                const float   z    = drop.allsolid || drop.startsolid ? k.z : drop.endpos[2];
-                if (drop.allsolid || drop.startsolid)
+                vec3_t      from{k.x, k.y, k.z + 1.f}, to{k.x, k.y, k.z - 64.f};
+                const auto  drop = probe::sweep(pl.seat, from, to);
+                const float z    = drop.solid ? k.z : drop.z;
+                if (drop.solid)
                 {
-                    Con_Printf("flatladder: case %d's place (%.1f %.1f %.1f) is in solid (%s)\n",
-                               t.index,
-                               k.x,
-                               k.y,
-                               k.z,
-                               drop.ent ? PR_GetString(drop.ent->v.classname) : "?");
+                    Con_Printf("flatladder: case %d's place (%.1f %.1f %.1f) is in solid (%s)\n", t.index, k.x, k.y, k.z, k.name);
                 }
-                pl->v.origin[0] = pl->v.oldorigin[0] = k.x;
-                pl->v.origin[1] = pl->v.oldorigin[1] = k.y;
-                pl->v.origin[2] = pl->v.oldorigin[2] = z;
-                pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-                SV_LinkEdict(pl, false);
+                probe::place(pl.seat, {k.x, k.y, z}, true);
             }
             next(2);
             break;
@@ -3269,7 +3196,7 @@ void ladderTestFrame()
                 for (int h = 0; h < 2 && k.rungStep > 0.f; h++)
                 {
                     glm::vec3 at{0.f};
-                    if (!climb::gripHold(pl, h, at))
+                    if (!probe::grip(pl.seat, h, at))
                     {
                         continue;
                     }
@@ -3320,16 +3247,16 @@ void ladderTestFrame()
             line[0] = 0;
             // How far past the rungs' line along the look (the tutorial's: x less 2951).
             const float yawRad = glm::radians(k.yaw);
-            const float x      = pl->v.origin[0] * za::cos(yawRad) + pl->v.origin[1] * za::sin(yawRad) - k.line;
+            const float x      = pl.origin[0] * za::cos(yawRad) + pl.origin[1] * za::sin(yawRad) - k.line;
             if (k.kind == LadderKind::Side && climbing && !t.sideSeen && feet >= k.ground + 60.f)
             {
                 t.sideSeen  = true;
-                t.sideOff   = pl->v.origin[0] * za::sin(yawRad) - pl->v.origin[1] * za::cos(yawRad) - k.mid;
-                t.sideFront = x + k.line + pl->v.maxs[0];
+                t.sideOff   = pl.origin[0] * za::sin(yawRad) - pl.origin[1] * za::cos(yawRad) - k.mid;
+                t.sideFront = x + k.line + pl.maxs[0];
                 // (Or as far out as there is room: kellbase1's ladders have a clip, a func_train's path in front of them.)
-                vec3_t from{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+                vec3_t from{pl.origin[0], pl.origin[1], pl.origin[2]};
                 vec3_t to{from[0] - za::cos(yawRad), from[1] - za::sin(yawRad), from[2]};
-                t.sideBlocked = SV_Move(from, pl->v.mins, pl->v.maxs, to, MOVE_NOMONSTERS, pl).fraction < 1.f;
+                t.sideBlocked = probe::sweep(pl.seat, from, to).fraction < 1.f;
                 Cbuf_InsertText("-moveright\n"); // (forward on: up and over the top)
             }
             switch (k.kind)
@@ -3371,11 +3298,8 @@ void ladderTestFrame()
                     bool onMover = false;
                     if (k.free && ground)
                     {
-                        vec3_t from{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]},
-                            to{from[0], from[1], from[2] - 2.f};
-                        const trace_t under = SV_Move(from, pl->v.mins, pl->v.maxs, to, MOVE_NORMAL, pl);
-                        onMover             = under.ent && under.ent != EDICT_NUM(0) &&
-                                              static_cast<int>(under.ent->v.movetype) == MOVETYPE_PUSH;
+                        vec3_t from{pl.origin[0], pl.origin[1], pl.origin[2]}, to{from[0], from[1], from[2] - 2.f};
+                        onMover = probe::sweep(pl.seat, from, to, true).mover;
                     }
                     // (Down: lowered onto it off its top by the mantle's way backwards; looking down: no mantle.)
                     ok = climbed && (k.kind == LadderKind::Down) == t.mantled &&
@@ -3460,7 +3384,7 @@ void ladderTestFrame()
 
 void ladderTest_f()
 {
-    if (!flatplay::active() || !sv.active || !ladderMapNow())
+    if (!flatplay::active() || !svstatus::local().active || !ladderMapNow())
     {
         Con_Printf(
             "vr_flatladder_test: flat-screen play (-flatscreenmode) in a game you host, on map vrtutorial (or Quoth's "
@@ -3572,13 +3496,12 @@ void rungTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
     }
-    const double now  = qcvm->time;
+    const double now  = svstatus::local().mapTime;
     const auto   next = [&](int phase)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
@@ -3596,8 +3519,8 @@ void rungTestFrame()
     t.frames++;
     cl.viewangles[PITCH] = -20.f; // (the hands in sight: the screenshot)
     cl.viewangles[YAW]   = t.yaw;
-    bool climbing        = false;
-    (void)climb::flatLadders(pl, climbing);
+    bool climbing        = pl.climbing;
+
     const glm::vec3 fwd{za::cos(glm::radians(t.yaw)), za::sin(glm::radians(t.yaw)), 0.f};
     if (now - t.phaseAt > 10.0)
     {
@@ -3610,16 +3533,12 @@ void rungTestFrame()
         case 1: // placed before the ladder, on the floor
         {
             const glm::vec3 at = t.tutorial ? glm::vec3{2933.f, 704.f, 24.f} : glm::vec3{464.f, 270.f, 24.f};
-            pl->v.origin[0] = pl->v.oldorigin[0] = at.x;
-            pl->v.origin[1] = pl->v.oldorigin[1] = at.y;
-            pl->v.origin[2] = pl->v.oldorigin[2] = at.z;
-            pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {at}, true);
             next(2);
             return;
         }
         case 2: // settled (40 frames on the ground), then into it
-            if (t.frames >= 40 && (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0)
+            if (t.frames >= 40 && pl.ground)
             {
                 Cbuf_InsertText("+forward\n");
                 next(3);
@@ -3732,8 +3651,9 @@ void rungTestFrame()
 
 void rungTest_f()
 {
-    const bool tutorial = sv.active && !q_strcasecmp(sv.name, "vrtutorial");
-    if (!flatplay::active() || !sv.active || (!tutorial && q_strcasecmp(sv.name, "vrtesthall")))
+    const bool tutorial = svstatus::local().active && !q_strcasecmp(svstatus::local().mapOr(""), "vrtutorial");
+    if (!flatplay::active() || !svstatus::local().active ||
+        (!tutorial && q_strcasecmp(svstatus::local().mapOr(""), "vrtesthall")))
     {
         Con_Printf("%s: FAIL usage: flat-screen play (-flatscreenmode) in a game you host, map vrtutorial or vrtesthall\n",
                    rungTestName);
@@ -3782,18 +3702,6 @@ struct WaterLadderTest
 };
 WaterLadderTest waterLadderTest; // seat-shared: a test's state
 
-void waterLadderSet(edict_t* pl, float x, float z)
-{
-    const float at[3] = {x, -256.f, z};
-    for (int k = 0; k < 3; k++)
-    {
-        pl->v.origin[k] = pl->v.oldorigin[k] = at[k];
-        pl->v.velocity[k]                    = 0.f;
-    }
-    pl->v.angles[1] = 0.f;
-    pl->v.flags     = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_WATERJUMP);
-    SV_LinkEdict(pl, false);
-}
 
 void waterLadderEnd(WaterLadderTest& t)
 {
@@ -3809,8 +3717,7 @@ void waterLadderTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3818,10 +3725,10 @@ void waterLadderTestFrame()
     t.frames++;
     cl.viewangles[PITCH]            = 0.f;
     cl.viewangles[YAW]              = 0.f;
-    bool                   climbing = false;
-    const int              ladders  = climb::flatLadders(pl, climbing);
-    const bool             ground   = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    const float            feet     = pl->v.origin[2] + pl->v.mins[2];
+    bool                   climbing = pl.climbing;
+    const int              ladders  = pl.ladders;
+    const bool             ground   = pl.ground;
+    const float            feet     = pl.origin[2] + pl.mins[2];
     const WaterLadderCase& k        = waterLadderCases[za::min(t.kase, waterLadderCount - 1)];
     const auto             next     = [&](int stage)
     {
@@ -3831,7 +3738,7 @@ void waterLadderTestFrame()
     switch (t.stage)
     {
         case 1: // on the pool's floor facing its east wall: the ladder made there
-            waterLadderSet(pl, 460.f, -128.f - pl->v.mins[2] + 1.f);
+            probe::place(pl.seat, {460.f, -256.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_ladder_spawn_length 120\nvr_ladder_spawn wood\n");
             next(2);
             return;
@@ -3840,7 +3747,7 @@ void waterLadderTestFrame()
             {
                 return;
             }
-            waterLadderSet(pl, k.x, k.z);
+            probe::place(pl.seat, {k.x, -256.f, k.z}, true, true);
             t.laddersBefore = ladders;
             Cbuf_InsertText(k.swimUp ? "+forward\n+jump\n" : "+forward\n");
             next(3);
@@ -3848,7 +3755,7 @@ void waterLadderTestFrame()
         case 3: // taken
             if (climbing && ladders > t.laddersBefore)
             {
-                const char* line = va("%s: taken (waterlevel %.0f, feet at %.1f)", k.name, pl->v.waterlevel, feet);
+                const char* line = va("%s: taken (waterlevel %.0f, feet at %.1f)", k.name, pl.waterlevel, feet);
                 if (t.tally.check(true, waterLadderName, line))
                 {
                     Con_Printf("%s: PASS %s\n", waterLadderName, line);
@@ -3862,8 +3769,8 @@ void waterLadderTestFrame()
                               waterLadderName,
                               va("%s: timed out taking it (waterlevel %.0f, at %.1f %.1f)",
                                  k.name,
-                                 pl->v.waterlevel,
-                                 pl->v.origin[0],
+                                 pl.waterlevel,
+                                 pl.origin[0],
                                  feet));
                 Cbuf_InsertText("-forward\n-jump\n");
                 next(5);
@@ -3875,7 +3782,7 @@ void waterLadderTestFrame()
                 const char* line = va("%s: climbed out onto the floor (feet at %.1f, %.0f past the wall)",
                                       k.name,
                                       feet,
-                                      pl->v.origin[0] - 544.f);
+                                      pl.origin[0] - 544.f);
                 if (t.tally.check(true, waterLadderName, line))
                 {
                     Con_Printf("%s: PASS %s\n", waterLadderName, line);
@@ -3911,7 +3818,7 @@ void waterLadderTestFrame()
 
 void waterLadderTest_f()
 {
-    if (!flatplay::active() || !sv.active || q_strcasecmp(sv.name, "vrtesthall"))
+    if (!flatplay::active() || !svstatus::local().active || q_strcasecmp(svstatus::local().mapOr(""), "vrtesthall"))
     {
         Con_Printf("%s: FAIL usage: flat-screen play (-flatscreenmode) in a game you host, map vrtesthall\n",
                    waterLadderName);
@@ -3981,8 +3888,7 @@ void flatWaterTestFrame()
     {
         return;
     }
-    progs::ServerVm vm;
-    edict_t*        pl = progs::localPlayer();
+    const auto pl = probe::sample(viewSeat());
     if (!pl)
     {
         return;
@@ -3991,12 +3897,12 @@ void flatWaterTestFrame()
     const FlatWaterCase& k = flatWaterCases[za::min(t.kase, flatWaterCount - 1)];
     cl.viewangles[PITCH]   = t.stage == 4 && k.mantle ? -flatWaterLookUp : 0.f;
     cl.viewangles[YAW]     = 0.f;
-    bool        onRope     = false;
-    const int   ropes      = climb::flatRopes(pl, onRope);
-    bool        mantling   = false;
-    const int   mantles    = climb::flatMantles(pl, mantling);
-    const bool  ground     = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
-    const float feet       = pl->v.origin[2] + pl->v.mins[2];
+    bool        onRope     = pl.onRope;
+    const int   ropes      = pl.ropes;
+    bool        mantling   = pl.mantling;
+    const int   mantles    = pl.mantles;
+    const bool  ground     = pl.ground;
+    const float feet       = pl.origin[2] + pl.mins[2];
     const auto  next       = [&](int stage)
     {
         t.stage  = stage;
@@ -4005,9 +3911,7 @@ void flatWaterTestFrame()
     switch (t.stage)
     {
         case 1: // on the pool's floor facing east: rope A hung 96 ahead (x 400)
-            waterLadderSet(pl, flatWaterRopeX - 96.f, -128.f - pl->v.mins[2] + 1.f);
-            pl->v.origin[1] = pl->v.oldorigin[1] = -300.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {flatWaterRopeX - 96.f, -300.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_rope_spawn 0 300\n");
             next(2);
             return;
@@ -4016,9 +3920,7 @@ void flatWaterTestFrame()
             {
                 return;
             }
-            waterLadderSet(pl, flatWaterRopeX - 96.f, -128.f - pl->v.mins[2] + 1.f);
-            pl->v.origin[1] = pl->v.oldorigin[1] = -180.f;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {flatWaterRopeX - 96.f, -180.f, -128.f - pl.mins[2] + 1.f}, true, true);
             Cbuf_InsertText("vr_rope_spawn 0 300\n");
             next(3);
             return;
@@ -4027,9 +3929,7 @@ void flatWaterTestFrame()
             {
                 return;
             }
-            waterLadderSet(pl, k.x, k.z);
-            pl->v.origin[1] = pl->v.oldorigin[1] = k.y;
-            SV_LinkEdict(pl, false);
+            probe::place(pl.seat, {k.x, k.y, k.z}, true, true);
             tunableSet(tunableIndex("vr_flat_ladder_water"), va("%g", k.water));
             t.ropesBefore   = ropes;
             t.mantlesBefore = mantles;
@@ -4052,22 +3952,22 @@ void flatWaterTestFrame()
                                   false,
                                   va("%s: timed out, no mantle (waterlevel %.0f, at %.1f, feet at %.1f)",
                                      k.name,
-                                     pl->v.waterlevel,
-                                     pl->v.origin[0],
+                                     pl.waterlevel,
+                                     pl.origin[0],
                                      feet));
                     Cbuf_InsertText("-forward\n-jump\n");
                     next(6);
                 }
                 return;
             }
-            t.underAll = t.underAll && pl->v.waterlevel >= 3.f;
+            t.underAll = t.underAll && pl.waterlevel >= 3.f;
             if (ropes > t.ropesBefore && onRope)
             {
-                flatWaterPass(t, k.taken, va("%s: taken (waterlevel %.0f)", k.name, pl->v.waterlevel));
+                flatWaterPass(t, k.taken, va("%s: taken (waterlevel %.0f)", k.name, pl.waterlevel));
                 Cbuf_InsertText("-forward\n+jump\n");
                 next(6);
             }
-            else if (!k.taken && pl->v.origin[0] > flatWaterRopeX + 24.f)
+            else if (!k.taken && pl.origin[0] > flatWaterRopeX + 24.f)
             {
                 flatWaterPass(t,
                               t.underAll,
@@ -4079,7 +3979,7 @@ void flatWaterTestFrame()
             {
                 flatWaterPass(t,
                               false,
-                              va("%s: timed out (waterlevel %.0f, at %.1f %.1f)", k.name, pl->v.waterlevel, pl->v.origin[0], feet));
+                              va("%s: timed out (waterlevel %.0f, at %.1f %.1f)", k.name, pl.waterlevel, pl.origin[0], feet));
                 Cbuf_InsertText("-forward\n");
                 next(6);
             }
@@ -4089,10 +3989,7 @@ void flatWaterTestFrame()
             {
                 flatWaterPass(t,
                               true,
-                              va("%s: out onto the floor (feet at %.1f, %.0f past the wall)",
-                                 k.name,
-                                 feet,
-                                 pl->v.origin[0] - 544.f));
+                              va("%s: out onto the floor (feet at %.1f, %.0f past the wall)", k.name, feet, pl.origin[0] - 544.f));
                 Cbuf_InsertText("-forward\n");
                 next(6);
             }
@@ -4139,7 +4036,7 @@ void flatWaterTestFrame()
 
 void flatWaterTest_f()
 {
-    if (!flatplay::active() || !sv.active || q_strcasecmp(sv.name, "vrtesthall"))
+    if (!flatplay::active() || !svstatus::local().active || q_strcasecmp(svstatus::local().mapOr(""), "vrtesthall"))
     {
         Con_Printf("%s: FAIL usage: flat-screen play (-flatscreenmode) in a game you host, map vrtesthall\n", flatWaterName);
         testkit::verdict(flatWaterName, 0, 1);
@@ -4200,47 +4097,44 @@ void slideSelftest_f()
 
 void slideTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatslide_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
     }
-    flatmoveClient.slideTest       = SlideTest{};
-    flatmoveClient.slideTest.phase = 1;
-    progs::ServerVm vm;
-    flatmoveClient.slideTest.phaseAt = qcvm->time;
+    flatmoveClient.slideTest         = SlideTest{};
+    flatmoveClient.slideTest.phase   = 1;
+    flatmoveClient.slideTest.phaseAt = svstatus::local().mapTime;
 }
 
 void slideHitTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatslide_hit_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
     }
-    flatmoveClient.slideHitTest       = SlideHitTest{};
-    flatmoveClient.slideHitTest.phase = 1;
-    flatmoveClient.slideHitTest.which = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2) : 0;
-    progs::ServerVm vm;
-    flatmoveClient.slideHitTest.phaseAt = qcvm->time;
+    flatmoveClient.slideHitTest         = SlideHitTest{};
+    flatmoveClient.slideHitTest.phase   = 1;
+    flatmoveClient.slideHitTest.which   = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2) : 0;
+    flatmoveClient.slideHitTest.phaseAt = svstatus::local().mapTime;
 }
 
 void roughTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatslide_rough_test: flat-screen play (-flatscreenmode) in a game you host, in vrtesthall\n");
         return;
     }
-    flatmoveClient.roughTest       = RoughTest{};
-    flatmoveClient.roughTest.phase = 1;
-    progs::ServerVm vm;
-    flatmoveClient.roughTest.phaseAt = qcvm->time;
+    flatmoveClient.roughTest         = RoughTest{};
+    flatmoveClient.roughTest.phase   = 1;
+    flatmoveClient.roughTest.phaseAt = svstatus::local().mapTime;
 }
 
 void rampTest_f()
 {
-    if (!flatplay::active() || !sv.active || q_strcasecmp(sv.name, "e1m1"))
+    if (!flatplay::active() || !svstatus::local().active || q_strcasecmp(svstatus::local().mapOr(""), "e1m1"))
     {
         Con_Printf(
             "vr_flatslide_ramp_test [1: every frame]: slides down and up e1m1's ramps; flat-screen play (-flatscreenmode) in e1m1, a game you host\n");
@@ -4249,13 +4143,12 @@ void rampTest_f()
     flatmoveClient.rampTest         = RampTest{};
     flatmoveClient.rampTest.phase   = 1;
     flatmoveClient.rampTest.verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
-    progs::ServerVm vm;
-    flatmoveClient.rampTest.phaseAt = qcvm->time;
+    flatmoveClient.rampTest.phaseAt = svstatus::local().mapTime;
 }
 
 void leanTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatlean_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
@@ -4277,7 +4170,7 @@ void leanTest_f()
 
 void leanMouseTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatleanmouse_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
@@ -4290,7 +4183,7 @@ void leanMouseTest_f()
 
 void proneTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatprone_test: flat-screen play (-flatscreenmode) in a game you host, a weapon held\n");
         return;
@@ -4302,7 +4195,7 @@ void proneTest_f()
 
 void proneDualTest_f()
 {
-    if (!flatplay::active() || !sv.active)
+    if (!flatplay::active() || !svstatus::local().active)
     {
         Con_Printf("vr_flatpronedual_test: flat-screen play (-flatscreenmode) in a game you host, room to lie down\n");
         return;
@@ -4350,9 +4243,9 @@ void flatmoveStatus_f()
                sliding() ? 1 : 0,
                seatView().slide.share,
                slideDrop());
-    if (sv.active)
+    if (svstatus::local().active)
     {
-        const Slide& s = slide::state(cl.viewentity);
+        const auto s = slide::hosted(viewSeat()).slide;
         Con_Printf(", server: slides %d, last from %.0f u/s, its stamina %.1f in %d parts, %d refused tired",
                    s.starts,
                    s.startSpeed,
@@ -4464,9 +4357,10 @@ float proneLeanRoll()
 
 bool slidePose()
 {
-    if (flatplay::active() && sv.active && svs.maxclients >= 1)
+    if (flatplay::active() && svstatus::local().active)
     {
-        return slide::state(cl.viewentity).on;
+        bool on = false, air = false;
+        return slide::hostedFlags(viewSeat(), on, air) && on;
     }
     if (flatplay::active() && !cls.demoplayback) // (mpsync: a remote client's, as its server has it)
     {
@@ -4481,9 +4375,10 @@ bool sliding()
     {
         return false;
     }
-    if (sv.active && svs.maxclients >= 1)
+    if (svstatus::local().active)
     {
-        return slide::state(cl.viewentity).on && !slide::state(cl.viewentity).airborne;
+        bool on = false, air = false;
+        return slide::hostedFlags(viewSeat(), on, air) && on && !air;
     }
     // mpsync (his item 9): a client of another server: the server's word (STAT_QVR_MOVESTATE), as the host's client
     // reads its own server above -- not a guess from his own input, which took a crouch-walk at speed for a slide.
@@ -4528,41 +4423,6 @@ bool mantleTestRunning()
 
 using namespace qvr;
 
-extern "C" int VR_LeanHitBoxes(edict_t* touch, float (*boxes)[6])
-{
-    if (vr_flat_lean_hit.value == 0.f || flatmove::leanHitOff || flatmove::clientSlot(touch) < 0 ||
-        !hull::isFlat(touch) || touch->v.health <= 0.f || static_cast<int>(touch->v.solid) == SOLID_NOT)
-    {
-        return 0;
-    }
-    if (playerhit::Shape s; playerhit::serverShape(touch, s))
-    {
-        return 0; // (hitzones: his body as drawn, leant as he leans, is what shots meet: vr_playerhit.cpp)
-    }
-    const int ofs = progs::fields().headpos;
-    if (ofs < 0)
-    {
-        return 0;
-    }
-    const glm::vec3 head = progs::fieldVec(touch, ofs);
-    const glm::vec3 o{touch->v.origin[0], touch->v.origin[1], touch->v.origin[2]};
-    if (head == glm::vec3{0.f} || glm::length(glm::vec2{head - o}) < flatmove::leanMinHit)
-    {
-        return 0;
-    }
-    // The head, and the chest half way down from it to the hips (his origin: the middle of his box).
-    const glm::vec3 centres[2] = {head + glm::vec3{0.f, 0.f, -2.f}, o + (head - o) * 0.55f};
-    const glm::vec3 halves[2]  = {glm::vec3{7.f, 7.f, 8.f}, glm::vec3{8.f, 8.f, 10.f}};
-    for (int i = 0; i < 2; i++)
-    {
-        for (int k = 0; k < 3; k++)
-        {
-            boxes[i][k]     = centres[i][k] - halves[i][k];
-            boxes[i][k + 3] = centres[i][k] + halves[i][k];
-        }
-    }
-    return 2;
-}
 
 namespace
 {
