@@ -68,3 +68,8 @@ void stop();             // not collecting any more (a CSV capture is closed)
 void init(); // commands
 
 } // namespace qvr::profile::systems
+
+namespace qvr::profile
+{
+void frame(const char* map, systems::Counts counts);
+}

@@ -22,6 +22,7 @@
 
 namespace qvr::bench
 {
+const char* captureMapName();
 
 // Recording (cheap: the profiler's hooks test it).
 extern bool recording;

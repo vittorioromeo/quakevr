@@ -29,7 +29,7 @@ void overlay(PanelAnchor& anchor)
     }
     const int mode = vr_profile_overlay.value != 0.f ? static_cast<int>(vr_profile_overlay.value)
                                                      : (vr_profile.value >= 2.f ? 1 : 0);
-    if (!active || mode == 0 || panel.text.empty() || obs::hides(obs::Hide::Debug)) // (OBS recording: vr_obsrec_debug)
+    if (!vr_profile_on || mode == 0 || panel.text.empty() || obs::hides(obs::Hide::Debug)) // (OBS recording: vr_obsrec_debug)
     {
         anchor.placed = false;
         return;

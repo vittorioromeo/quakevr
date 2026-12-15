@@ -19,8 +19,7 @@
 namespace qvr::profile
 {
 
-// Collecting this frame (vr_profile, latched at the frame's start).
-extern bool active;
+void initView();
 
 void begin(const char* name, bool gpu);
 void end();

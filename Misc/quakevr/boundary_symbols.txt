@@ -14,7 +14,6 @@ server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?augment@brushbake@qvr@@YA_NPEBE_KAEAV?$Vector@E@za@@AEAVString@4@33AEBUOptions@12@@Z
-server -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 server -> client ?bend@admelee@qvr@@YA?AU?$vec@$01M$0A@@glm@@HM@Z
 server -> client ?bit@probe@drill@qvr@@YA_N_NAEAU?$vec@$02M$0A@@glm@@1@Z
 server -> client ?bitOf@layout@beastarmour@qvr@@YAHAEBUSlot@123@@Z
@@ -101,7 +100,6 @@ server -> client ?dumpBuiltins@geomod@qvr@@YA_NPEBD@Z
 server -> client ?embedArmGapCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastFromOf@avatar@qvr@@YAXHHAEAU?$vec@$02M$0A@@glm@@0@Z
-server -> client ?end@profile@qvr@@YAXXZ
 server -> client ?entryOf@layout@beastarmour@qvr@@YAPEBUSlot@123@AEBUBeastarmourKind@123@HH@Z
 server -> client ?event@highlights@qvr@@YAXPEBDM00N@Z
 server -> client ?exitBoardName@setup@qvr@@YAPEBDXZ
@@ -225,8 +223,6 @@ server -> client ?observed@agshotmeasure@qvr@@YA?AUObservation@12@HH@Z
 server -> client ?oldWays@agarms@qvr@@YAHXZ
 server -> client ?on@dirparryviz@qvr@@YA_NXZ
 server -> client ?on@disarmviz@qvr@@YA_NXZ
-server -> client ?onHostError@profile@qvr@@YAHXZ
-server -> client ?openScopes@profile@qvr@@YAHXZ
 server -> client ?outwardNormal@surf@grass@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEBUmsurface_s@@@Z
 server -> client ?overlayLines@axestick@qvr@@YAXPEBDU?$vec@$02M$0A@@glm@@AEBU34@MHM@Z
 server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
@@ -422,16 +418,9 @@ server -> client VR_MapLoadingWanted
 server -> client VR_MusicCampaignTrack
 server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
-server -> client VR_ProfileBegin
-server -> client VR_ProfileEnd
 server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
 server -> client vr_perf_recording
-server -> client vr_profcounts
-server -> client vr_profile_fine
-server -> client vr_profile_on
-shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
-shared -> client ?end@profile@qvr@@YAXXZ
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z

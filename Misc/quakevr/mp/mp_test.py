@@ -1428,7 +1428,7 @@ def dedicated(s):
     srv.wait(r"mp_server: map=e1m1", 120, what="the server on e1m1")
     # Query before any client connects. The authoritative simulation needs the shipped marks at spawn.
     since = srv.mark()
-    srv.cmd("vr_geomod_tex adoor01_2")
+    srv.cmd("vr_profile 1; vr_geomod_tex adoor01_2")
     _, mark = srv.wait(r"vr_geomod_tex: adoor01_2 ", 10, since, "a marked door material")
     s.check("the server loads material overrides without a renderer", "material wood (its mark)" in mark and "inside qvrinwood" in mark,
             mark.strip())
@@ -1440,6 +1440,13 @@ def dedicated(s):
     a.wait(r"mp_event: .*joined map=e1m1", 120, what="A joined e1m1")
     _, joined = srv.wait(r"status: .* 1 of 4 players: A \d+ ms", 30, since, "the status line with A in")
     s.check("a status line when A comes in, with his ping", True, joined.strip())
+    since = srv.mark()
+    srv.cmd("vr_profile_report; vr_profile 0; echo dedicated_profile_end")
+    _, report = srv.wait(r"vr_profile_report: e1m1, .* [1-9]\d* frames,", 10, since, "dedicated CPU capture")
+    end, _ = srv.wait(r"^dedicated_profile_end", 10, since, "end of server profile")
+    s.check("dedicated profiling collects game frames without GPU queries",
+            any(re.match(r"GPU: 0 frames timed, .* 0 timer queries each ", line) for line in srv.lines[since:end]),
+            report.strip())
     # (the next ones come every STATUS_EVERY_S seconds of real time: two more, their ping measured by then)
     n, _ = srv.wait(r"status: .* 1 of 4 players: A \d+ ms", 30, srv.mark(), "the next status line")
     t0 = time.monotonic()

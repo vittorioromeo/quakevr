@@ -3041,6 +3041,8 @@ extern "C" void VR_Init()
     timescale::init();       // vr_slowmo
     Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); }); // gl_rmisc.c: the liquids' alphas again
     envmap::init();                                                                 // vr_envmap_dump
+    if (!isDedicated)
+        profile::initView();
     profile::init();
     doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
