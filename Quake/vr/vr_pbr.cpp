@@ -8,7 +8,6 @@
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "zone.h"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
@@ -812,25 +811,6 @@ extern "C" void VR_PBRExternal(gltexture_t* base, const char* normal, char* path
         q_strlcpy(path, r.path, size);
         return;
     }
-}
-
-// COM_InitFilesystem, before the base search path is fixed: the reliefs folder Setup made on this machine (Dwell's and
-// Quoth's companions, files::reliefsDir), when there is one, at the bottom of the search path (below id1, kept across
-// game folder changes): only its textures/pbr names are ever asked for there, and quakevr's bundle stays above it.
-extern "C" void VR_AddReliefsPath()
-{
-    const za::String dir = qvr::files::reliefsDir();
-    if (Sys_FileType(dir.cStr()) != FS_ENT_DIRECTORY)
-        return;
-    searchpath_t* search = static_cast<searchpath_t*>(Z_Malloc(sizeof(searchpath_t)));
-    search->path_id      = 1u;
-    q_strlcpy(search->filename, dir.cStr(), sizeof(search->filename));
-    searchpath_t** tail = &com_searchpaths;
-    while (*tail)
-        tail = &(*tail)->next;
-    *tail = search;
-    VR_FileCacheSearchChanged();
-    Con_Printf("Reliefs: %s\n", dir.cStr());
 }
 
 extern "C" byte* VR_PBRImage(const char* name, int* w, int* h, enum srcformat* fmt)

@@ -120,6 +120,7 @@ const host_local_t cl_host = {
 	.forward = CL_ForwardCommand,
 	.print = Con_PresentLine,
 	.link = Con_PresentLink,
+	.addCompletion = Con_AddToTabList,
 	.writeConfig = WriteConfig,
 	.waitConfig = VR_ConfigSaveWait,
 	.clearPrints = ClearPrints,

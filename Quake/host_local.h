@@ -10,6 +10,7 @@ typedef struct
 	void (*menuOpened) (void);
 	void (*forward) (void);
 	void (*print) (const char *msg, qboolean safe);
+	void (*addCompletion) (const char *name, const char *partial, const char *type);
 	void (*link) (const char *addr, const char *msg);
 	qboolean (*writeConfig) (const char *name);
 	void (*waitConfig) (int review);

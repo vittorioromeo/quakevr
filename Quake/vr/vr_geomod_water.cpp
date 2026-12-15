@@ -38,7 +38,7 @@
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
-#include "vr_profile.hpp"
+#include "vr_frame_history.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_common.hpp"
 #include "vr_geomod_water.hpp"

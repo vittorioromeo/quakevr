@@ -12439,3 +12439,9 @@ Hosts register server commands without client initialization. The harness keeps 
 The decoder retains the validated colour translation index. Avatar drawing and remote ragdoll decoding check it against the receiving seat in constant time. The shared field table keeps all 87 calibration fields in wire order and samples the arm settings once per calibration.
 
 The seat matrix caught a dedicated movement command missing at first. With registration restored, both slot orders and complete calibration comparisons pass on dedicated and listen hosts. Seat rendering 371, synchronization 60, seat views 28, seat reset 89, death bodies 42 and ragdoll sync 11 passed. Mock multiplayer also covered preferences, held poses, holsters, lockstep and campaign loads. Android native and 319 individual source compiles passed. Physical headset feel remains unmeasured.
+
+### 2026-12-15 - Host timing and campaign filesystem
+
+Water budgets, destruction diagnostics and the profiler now read one host frame history. GPU results apply only to retained serials. Ordinary play keeps 256 recent carve samples and cumulative totals. Use vr_geomod_perf reset before a benchmark and sum to end it for full-window percentiles. The ring and delayed GPU tests passed. All 24 destruction checks passed with six median worst-frame costs of 0.41 to 2.11 ms against a 5 ms budget. Both fixed-clock distributions and the stutter case matched.
+
+Directory mounting, owned PAK lookup, localization, relief paths and campaign discovery work without a client. Store discovery feeds one shared read-only root list. Optional language completion goes through the local console. Installer 69, model slots 12, campaign death/load 28 and dedicated campaign/download/rules 76 checks passed, alongside both release variants, Android native, dedicated and 324 separate source compiles.

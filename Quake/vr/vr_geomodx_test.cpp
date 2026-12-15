@@ -66,7 +66,7 @@
 #include "vr_files.hpp"
 #include "vr_grass.hpp"
 #include "vr_hull.hpp"
-#include "vr_profile.hpp"
+#include "vr_frame_history.hpp"
 #include "vr_progs.hpp"
 #include "vr_rubble.hpp"
 #include "vr_testkit.hpp"

@@ -227,7 +227,7 @@ client local vr/vr_audiotest_spatial vr/vr_avatar_feeltest vr/vr_avatar_gaittest
 client local vr/vr_avatar_ropetest vr/vr_backend_openxr vr/vr_backend_openxr_actions
 client local vr/vr_backend_openxr_frame vr/vr_backend_openxr_panel vr/vr_backend_openxr_quest vr/vr_bigfont
 client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_bodytrack_xr vr/vr_brainjiggle
-client local vr/vr_brushbake vr/vr_bttrails vr/vr_carvedecor vr/vr_carveperf vr/vr_checklist vr/vr_cleanskins
+client local vr/vr_brushbake vr/vr_bttrails vr/vr_carvedecor vr/vr_checklist vr/vr_cleanskins
 client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_configsave vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
 client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
@@ -294,7 +294,7 @@ shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
 shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
 shared process vr/vr_runlogs
-shared process vr/vr_ad_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
+shared process vr/vr_ad_files vr/vr_campaign_files vr/vr_campaign_registry vr/vr_mapcatalog vr/vr_package_registry
 shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_sleep vr/vr_tunables vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
@@ -555,7 +555,7 @@ client replicated vr/vr_adtank
 server authoritative vr/vr_adtank_server
 server authoritative vr/vr_builtins
 client local vr/vr_builtins_client
-shared process vr/vr_cmdinbox
+shared process vr/vr_cmdinbox vr/vr_frame_history vr/vr_carveperf
 client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
 server authoritative vr/vr_portals
