@@ -1,4 +1,5 @@
 // The process has one simulation clock. Only the host advances it, before any seat runs.
+#include "vr_process.hpp"
 #include "vr_timescale.hpp"
 #include "vr_timescale_hosted.hpp"
 #include "vr_api_host.h"
@@ -23,7 +24,7 @@ struct Clock
     bool   sandevistan = false;
     double behind      = 0.0;
 };
-Clock scaleClock;
+qvr::mem::Process<Clock> scaleClock;
 
 } // namespace
 

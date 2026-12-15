@@ -14,6 +14,8 @@ def main(checker):
             (rules / (name + ".txt")).touch()
         src = root / "Quake/vr/test.cpp"
         src.parent.mkdir(parents=True)
+        registry = src.parent / "modules.txt"
+        registry.write_text("shared stateless vr/test\n", encoding="utf-8")
 
         def probe(code, error=None, *options):
             src.write_text(code, encoding="utf-8")
@@ -78,9 +80,14 @@ def main(checker):
         probe(site, "review jobs::Site")
         sink = "seat::LocalSink<Hooks> state;"
         probe(sink, "review LocalSink")
+        process = "qvr::mem::Process<Clock> state;"
+        probe(process, "requires a shared process module")
+        registry.write_text("shared process vr/test\n", encoding="utf-8")
+        probe(process, "review Process")
+        probe("mem::Process<Clock>* state;", "|state")
         inventory = rules / "seat_state_allowlist.txt"
         for kind, code in (("SharedWorld", world), ("PerConnection", connection),
-                           ("AssetCache", asset), ("jobs::Site", site), ("LocalSink", sink)):
+                           ("AssetCache", asset), ("jobs::Site", site), ("LocalSink", sink), ("Process", process)):
             row = f"Quake/vr/test.cpp|state {kind} One reason\n"
             inventory.write_text(row, encoding="utf-8")
             probe(code)

@@ -13,6 +13,7 @@
 // A hang shows where it is. The trace runs from the process's start to the first frame drawn and, when no map loaded
 // in the start-up, on to the first map's first frame. vr_startup_log 0: no console lines (the file still written).
 
+#include "vr_process.hpp"
 #include "vr_startlog.hpp"
 #include "vr_load_events.hpp"
 #include "cvar_type.h"
@@ -104,7 +105,7 @@ struct Trace
     za::String           path;
     double               stalled = 0.0; // vr_startup_trace stall's seconds (its check)
 };
-Trace trace;
+qvr::mem::Process<Trace> trace;
 
 // What the watchdog reads: a seqlock (even: stable) over the label and its start.
 struct Shared
@@ -120,7 +121,7 @@ struct Shared
     za::Atomic<FILE*>    file{nullptr};
     za::Atomic<int>      beats{0}; // the "still in" lines said (vr_startup_trace check)
 };
-Shared shared;
+qvr::mem::Process<Shared> shared;
 
 bool onMain()
 {
