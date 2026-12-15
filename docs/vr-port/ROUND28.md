@@ -12425,3 +12425,9 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Shared the process test clock and its deterministic jitter. Motion playback, headset time and display pacing stay interactive. The fixed_clock_test records the previous 72 Hz, 120 Hz and jitter/stutter tick distributions. No change to input, send, simulation or display order.
 - Scheduled saves run in sv_autosave.c against spawned server connections. Each safety check takes a player explicitly, leaving the server command actor untouched. Model retention across campaigns is a shared service. Drawn-entity validation runs on the client.
 - Passed 14 host error checks, 50 config, 14 binding, 19 look, 254 seat map checks, 28 campaign reloads and 12 model slot checks (34,704 entities drawn across three scenes). Dedicated co-op, flow, lockstep and status passed 60 checks. All 296 affected units compiled independently. Windows, release with and without tests, Android native and boundary checks passed.
+
+### 2026-12-15 - Shared campaign and package lookup
+
+Campaign identity, autosave names, AD file checks and installed map selection now use shared filesystem state. Download workers still publish only finished indices. The server reads a package's mod from its installed metadata when the browser index is absent. Older readers ignore the optional single-tab line. Older installs without it still rely on index or map detection until the registry is rewritten with an index available.
+
+The download fixture reproduced vanilla rules for a Copper package before the fix and selects Copper after. Dedicated campaign, follow, download, rules and flow passed 76 checks. Installer self-tests passed 69, model slots 12 and death/load 28. Both release variants, Android native, dedicated, module boundaries and 306 independent source compiles passed.
