@@ -458,3 +458,8 @@ server authoritative vr/vr_cheats
 client local vr/vr_cheats_client
 client local vr/vr_explosiondebris
 server authoritative vr/vr_explosiondebris_server
+client local vr/vr_dirparryviz
+server authoritative vr/vr_dirparryviz_server
+shared replicated vr/vr_ledges
+server authoritative vr/vr_ledge_debug_server
+client local vr/vr_ledge_debug

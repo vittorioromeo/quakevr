@@ -31,6 +31,7 @@
 // Kept until the map changes (a different world model); a saved game of the same map keeps them. Not affected by
 // vr_world_scale: a ledge is geometry, in map units.
 
+#include "vr_map_resources.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -45,14 +46,10 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
-#include "glquake.h"
 #include "host.h"
-#include "vr_engine_server.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ledges.hpp"
 #include "vr_box3d.hpp"
@@ -61,9 +58,7 @@
 #include "cvars/vr_cvars_climb.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_jobs.hpp"
-#include "vr_lines.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_relight.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
@@ -149,7 +144,7 @@ struct ClipBrushes
 // maps, built from the same BSP: MP B8j part 2).
 [[nodiscard]] const qmodel_t* worldModel()
 {
-    return sv.active && sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    return mapresources::world();
 }
 
 // The current map's, by model number (the world 0, "*N" N), for the world model they were read for.
@@ -843,7 +838,7 @@ void printStats(const char* when)
 
 void ledges_f()
 {
-    if (!sv.active || !sv.worldmodel)
+    if (const auto* w = worldModel(); !w)
     {
         Con_Printf("vr_ledges: no map\n");
         return;
@@ -852,8 +847,8 @@ void ledges_f()
     {
         resetCache();
     }
-    (void)of(sv.worldmodel);
-    for (int i = 1; i < sv.worldmodel->numsubmodels; i++)
+    (void)of(worldModel());
+    for (int i = 1; i < worldModel()->numsubmodels; i++)
     {
         (void)of(Mod_ForName(va("*%d", i), false));
     }
@@ -1161,17 +1156,6 @@ namespace
 }
 
 // Show Ledges' buffers (debugDraw, the main thread).
-struct DrawScratch
-{
-    Map             props; // the solid props' ledges as they lie now
-    za::Vector<int> nums;  // and each one's prop
-    auto            members()
-    {
-        return mem::list(props, nums);
-    }
-};
-mem::Scratch<DrawScratch> drawScratch{"ledges draw"};
-
 } // namespace
 
 void Map::finish()
@@ -1306,7 +1290,8 @@ const Map* world()
 
 void afterLoad()
 {
-    if (!sv.worldmodel)
+    const auto* loaded = mapresources::brushWorld();
+    if (!loaded)
     {
         return;
     }
@@ -1315,8 +1300,8 @@ void afterLoad()
     {
         resetCache();
     }
-    (void)of(sv.worldmodel);
-    for (int i = 1; i < sv.worldmodel->numsubmodels; i++)
+    (void)of(loaded);
+    for (int i = 1; i < loaded->numsubmodels; i++)
     {
         (void)of(Mod_ForName(va("*%d", i), false));
     }
@@ -1331,121 +1316,5 @@ void init()
     Cmd_AddCommand("vr_ledges", ledges_f);
 }
 
-void debugDraw()
-{
-    if (!vr_debug_ledges.value || !sv.active || !sv.worldmodel || cls.state != ca_connected)
-    {
-        return;
-    }
-    progs::ServerVm serverVm;
-    const glm::vec3 eye   = vec(r_refdef.vieworg);
-    const float     range = za::max(64.f, vr_debug_ledges.value > 1.f ? vr_debug_ledges.value : 512.f);
-    const glm::vec3 lipColour{0.2f, 1.f, 0.3f}, trimColour{1.f, 0.9f, 0.1f}, moverColour{1.f, 0.45f, 0.9f};
-    za::Vector<int> nearby;
-    const auto      drawMap = [&](const Map& m, const glm::vec3& offset, bool mover)
-    {
-        nearby.clear();
-        m.nearby(eye - offset - glm::vec3{range}, eye - offset + glm::vec3{range}, nearby);
-        for (const int i : nearby)
-        {
-            const Edge&     e = m.edges[static_cast<za::SizeT>(i)];
-            const glm::vec3 a = e.a + offset, b = e.point(e.len) + offset;
-            const glm::vec3 base = mover ? moverColour : lipColour;
-            // (geomodledge: a world ledge reaching a carved box is drawn in 8-unit pieces, those carved away left out)
-            const bool carved = m.ofWorld && hull::carvedReach(e.mins, e.maxs);
-            if (!carved)
-            {
-                lines::glow(a, b, 0.8f, glm::vec4{base, 1.f}, glm::vec4{base, 1.f});
-            }
-            // Every 8 units: the way out (a tick, yellow where the drop starts further out than 2 units: a trim, a rung
-            // below), and the top's depth in (grey; a short stub for a top deeper than maxDepth).
-            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
-            for (float t = 0.f; t <= e.len + 1e-3f; t += 8.f)
-            {
-                const float at = za::min(t, e.len);
-                if (carved)
-                {
-                    const float next = za::min(t + 8.f, e.len);
-                    if (carvedAway(m, e.point(at)))
-                    {
-                        continue;
-                    }
-                    if (next > at && !carvedAway(m, e.point(next)))
-                    {
-                        lines::glow(e.point(at) + offset,
-                                    e.point(next) + offset,
-                                    0.8f,
-                                    glm::vec4{base, 1.f},
-                                    glm::vec4{base, 1.f});
-                    }
-                }
-                const Sample&   s    = m.sampleAt(e, at);
-                const glm::vec3 p    = e.point(at) + offset;
-                const glm::vec3 tick = s.dropOut > 2.f ? trimColour : base;
-                lines::glow(p, p + e.out * 4.f, 0.6f, glm::vec4{tick, 1.f}, glm::vec4{tick, 0.6f});
-                // (a top deeper than the map measures: a short stub)
-                const float depth = s.depth >= maxDepth ? 6.f : s.depth;
-                lines::line(p,
-                            p - e.out * depth,
-                            0.3f,
-                            glm::vec4{0.85f, 0.85f, 0.85f, 0.8f},
-                            glm::vec4{0.85f, 0.85f, 0.85f, 0.2f});
-            }
-        }
-    };
-    if (const Map* world = of(sv.worldmodel))
-    {
-        drawMap(*world, glm::vec3{0.f}, false);
-    }
-    for (int i = 1; i < qcvm->num_edicts; i++)
-    {
-        edict_t*  ent   = EDICT_NUM(i);
-        const int index = static_cast<int>(ent->v.modelindex);
-        if (ent->free || static_cast<int>(ent->v.solid) != SOLID_BSP || index <= 0 || index >= MAX_MODELS)
-        {
-            continue;
-        }
-        if (const Map* m = of(sv.models[index]))
-        {
-            drawMap(*m, vec(ent->v.origin), true);
-        }
-    }
-    // The solid props' ledges as they lie now (vr_climb_props), orange; their ticks every 8 units as above.
-    if (vr_climb_props.value != 0.f)
-    {
-        const glm::vec3  propColour{1.f, 0.55f, 0.1f};
-        Map&             props = drawScratch.props;
-        za::Vector<int>& nums  = drawScratch.nums;
-        props.edges.clear();
-        props.samples.clear();
-        nums.clear();
-        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
-        {
-            box3d::ClimbBody body;
-            if (const box3d::ClimbShape* shape = box3d::climbShape(i, body);
-                shape && glm::distance(body.origin, eye) < range + 64.f)
-            {
-                propLedges(i, *shape, body, eye - glm::vec3{range}, eye + glm::vec3{range}, props, nums);
-            }
-        }
-        for (const Edge& e : props.edges)
-        {
-            const Sample& s = props.sampleAt(e, 0.f);
-            lines::glow(e.a, e.point(e.len), 0.8f, glm::vec4{propColour, 1.f}, glm::vec4{propColour, 1.f});
-            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
-            for (float t = 0.f; t <= e.len + 1e-3f; t += 8.f)
-            {
-                const glm::vec3 q    = e.point(za::min(t, e.len));
-                const glm::vec3 tick = s.dropOut > 2.f ? trimColour : propColour;
-                lines::glow(q, q + e.out * 4.f, 0.6f, glm::vec4{tick, 1.f}, glm::vec4{tick, 0.6f});
-                lines::line(q,
-                            q - e.out * za::min(s.depth, maxDepth),
-                            0.3f,
-                            glm::vec4{0.85f, 0.85f, 0.85f, 0.8f},
-                            glm::vec4{0.85f, 0.85f, 0.85f, 0.2f});
-            }
-        }
-    }
-}
 
 } // namespace qvr::ledges

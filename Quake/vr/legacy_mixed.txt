@@ -18,7 +18,6 @@ vr/vr_closeup_diag
 vr/vr_coopmarkers
 vr/vr_deathview
 vr/vr_decals
-vr/vr_dirparryviz
 vr/vr_drill
 vr/vr_drill_test
 vr/vr_drips
@@ -37,7 +36,6 @@ vr/vr_input
 vr/vr_inputlag
 vr/vr_ladders
 vr/vr_lagcomp
-vr/vr_ledges
 vr/vr_legsweep
 vr/vr_lootbeams
 vr/vr_main

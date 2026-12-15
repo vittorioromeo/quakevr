@@ -12104,3 +12104,9 @@ Windows dev and release checks, Android native, boundary probes and seat matrix 
 The server and client use a single constexpr material table. The server owns QC impact calls and debris lifetime. Each view keeps its own trail ages, frame guard and glow candidates. Scene cleanup retains guest authorization on the host. The menu gets cheat flags for the requesting seat.
 
 Windows dev, both release checks, Android native, boundary probes, 85 seat checks plus three layouts, guest permissions and network safety passed. Explosion debris 13/13, impact sound 21/21, QC smoke test 7 calls and scene count/cleanup exercised.
+
+### Directional parry observations and shared ledge queries (2026-12-15)
+
+Server debug calls pass geometry and verdicts by value. Each local seat compares its own drawn matrices and owns its readings. Ledge detection uses the published map. The overlay collects mover transforms and prop edges separately and reuses its query buffers.
+
+The parry overlay measured 1130 frames. Multiplayer melee passed. Both agrunt 78 comparison logs matched the pre-split logs exactly, including failures tracked in BACKLOG. Flat ladder 7/7 and carved ledge 5/5 passed. The vrclimb hash remained 8654ec17 across a rebuild. Seat matrix, Windows dev and release checks, boundary probes and Android native passed.

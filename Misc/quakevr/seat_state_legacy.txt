@@ -1955,10 +1955,7 @@ Quake/vr/vr_detail.cpp|kinds 1
 Quake/vr/vr_diagnostics.cpp|diag 1
 Quake/vr/vr_diagnostics.cpp|ownOutput 1
 Quake/vr/vr_diagnostics.cpp|skipNarrow 1
-Quake/vr/vr_dirparryviz.cpp|@cl 1
-Quake/vr/vr_dirparryviz.cpp|@cl_entities 10
-Quake/vr/vr_dirparryviz.cpp|@sv 6
-Quake/vr/vr_dirparryviz.cpp|viz 1
+Quake/vr/vr_dirparryviz.cpp|@currentCtx 3
 Quake/vr/vr_disarmhull.cpp|@sv 2
 Quake/vr/vr_disarmhull.cpp|arenaOverflow 1
 Quake/vr/vr_disarmhull.cpp|arenaUsed 1
@@ -2932,11 +2929,10 @@ Quake/vr/vr_lancecharge.cpp|@cl 32
 Quake/vr/vr_lancecharge.cpp|@cl_entities 5
 Quake/vr/vr_lancecharge.cpp|@loop:for(intp=1;p<=players;p++) 1
 Quake/vr/vr_lancecharge.cpp|@seat::current 1
-Quake/vr/vr_ledges.cpp|@cl 1
-Quake/vr/vr_ledges.cpp|@r_refdef 1
-Quake/vr/vr_ledges.cpp|@sv 14
+Quake/vr/vr_ledge_debug.cpp|@currentCtx 1
+Quake/vr/vr_ledge_debug.cpp|drawScratch 1
+Quake/vr/vr_ledge_debug_server.cpp|@sv 4
 Quake/vr/vr_ledges.cpp|cache 1
-Quake/vr/vr_ledges.cpp|drawScratch 1
 Quake/vr/vr_ledges.cpp|dropped 1
 Quake/vr/vr_ledges.cpp|forgotten 1
 Quake/vr/vr_ledges.cpp|lastSerial 1
