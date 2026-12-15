@@ -36,7 +36,6 @@
 #include "cvar.h"
 #include "console.h"
 #include "progs.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "vr_flatplay.hpp"
@@ -379,20 +378,20 @@ void finish()
     t.on = false;
 }
 
-[[nodiscard]] bool stepTest(SpotTest& t)
+[[nodiscard]] bool stepTest(TestView input, SpotTest& t)
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(input.seat);
     t.frames++;
     if (t.stage == Stage::Settle || t.stage == Stage::Kick || t.stage == Stage::Run || t.stage == Stage::Draw)
     {
-        cl.viewangles[PITCH] = 0.f;
-        cl.viewangles[YAW]   = t.yaw;
+        input.pitch = 0.f;
+        input.yaw   = t.yaw;
     }
     switch (t.stage)
     {
         case Stage::Wait:
-            if (p && cl.onground && t.frames > 2)
+            if (p && input.grounded && t.frames > 2)
             {
                 t.stage  = Stage::Spawn;
                 t.frames = 0;
@@ -401,8 +400,8 @@ void finish()
         case Stage::Spawn:
             if (!t.spawned && t.frames > 2 && p && nearGrunt(p) == 0)
             {
-                t.spawned            = true;
-                cl.viewangles[PITCH] = 0.f;
+                t.spawned   = true;
+                input.pitch = 0.f;
                 Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 60; impulse 241\n");
             }
             else if (t.spawned && p && (t.grunt = nearGrunt(p)) > 0 && EDICT_NUM(t.grunt)->v.takedamage != 0.f)
@@ -440,7 +439,7 @@ void finish()
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
             }
-            if (!cl.onground || busy())
+            if (!input.grounded || busy())
             {
                 t.frames = 2;
             }
@@ -710,14 +709,15 @@ void spotDraw()
     {
         return;
     }
-    drawnLines = 0;
+    drawnLines                  = 0;
+    const auto            input = debugLook();
     const progs::ServerVm vm;
-    const edict_t*        p = progs::localPlayer();
+    const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         return;
     }
-    const Spot      s     = spot(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
+    const Spot      s     = spot(p, input.yaw, input.pitch);
     const float     footR = za::max(1.f, vr_flat_kick_foot_radius.value);
     const glm::vec3 up{0.f, 0.f, 1.f};
     // stomp2: the running stomp's drawn foot target (a cross on it, its ground's normal up from it) and the foot's axes
@@ -787,13 +787,14 @@ void spotPrint(const char* from)
     {
         return;
     }
+    const auto            input = debugLook();
     const progs::ServerVm vm;
-    const edict_t*        p = progs::localPlayer();
+    const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         return;
     }
-    const Spot      s   = spot(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
+    const Spot      s   = spot(p, input.yaw, input.pitch);
     const glm::vec3 org = geom::vec(p->v.origin);
     const glm::vec2 d{s.point.x - org.x, s.point.y - org.y};
     Con_Printf(
@@ -867,8 +868,9 @@ void aimHeights_f()
     {
         return;
     }
+    const auto            input = debugLook();
     const progs::ServerVm vm;
-    const edict_t*        p = progs::localPlayer();
+    const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         return;
@@ -876,10 +878,10 @@ void aimHeights_f()
     const float torso = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
     Con_Printf("flatkick aim heights: torso %.2f, his reach %.1f u ahead (aim range %s %.1f)\n",
                torso,
-               sweepFar(p, cl.viewangles[YAW]),
+               sweepFar(p, input.yaw),
                vr_flat_kick_aim_range.value > 0.f ? "fixed" : "auto",
                vr_flat_kick_aim_range.value > 0.f ? vr_flat_kick_aim_range.value
-                                                  : sweepFar(p, cl.viewangles[YAW]) + vr_flat_kick_aim_margin.value);
+                                                  : sweepFar(p, input.yaw) + vr_flat_kick_aim_margin.value);
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -919,20 +921,20 @@ void spotTestInit()
     Cmd_AddCommand("vr_flat_kick_aim_heights", aimHeights_f); // Debug > Reports (kickaim2)
 }
 
-void spotTestFrame()
+void spotTestFrame(TestView input)
 {
     SpotTest& t = spt;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 10 || stepTest(t))
+    if (++t.total > giveUp * 10 || stepTest(input, t))
     {
         if (t.total > giveUp * 10)
         {
             check(false, "timed out (the whole test)");
         }
-        cl.viewangles[PITCH] = 0.f;
+        input.pitch = 0.f;
         finish();
     }
 }

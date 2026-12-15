@@ -11990,3 +11990,7 @@ The local palm and rig share the seat's grip state. Server grip and fit code use
 One transform and triangle traversal for both sides. Share model boxes and articulation. The server owns contact queries, physical placement and the held snapshot writer. Hosted queries take the seat and read its loopback player. The client owns the smoothing, view probes and carry gaps. No protocol change.
 
 Windows dev and release checks, Android native, boundary tests, seven loopback cases (87 checks), crate grips, gap and join tests passed. Flat grab and throw passed 64/64 on rerun after two ogre checks failed. The earlier batch23 build also sometimes missed the dead ogre. Both builds measured 2.51 cm of torch motion walking over boxes, with no wall pushes or physical offset.
+
+### Pass the requesting view to kick fixtures (2026-12-15)
+
+Six server modules receive the dispatch seat, ground and signon state, and the two angles the fixtures steer. Resolve the matching loopback player. Windows dev, release checks, Android native, boundary checks, disarm (60), spot (13) and restagger (6) passed. Stomp passed 31/31 on lanes 0 and 2. Lane 1 timed out waiting for the first grunt on both batch23 and this build. Jump (20/21) and tilt (11/12) missed the same checks on batch23.

@@ -28,7 +28,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "vr_geom.hpp"
@@ -211,10 +210,10 @@ void next(RestaggerTest& t)
     t.frames = 0;
 }
 
-[[nodiscard]] bool step(RestaggerTest& t)
+[[nodiscard]] bool step(TestView input, RestaggerTest& t)
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         return false;
@@ -280,7 +279,7 @@ void next(RestaggerTest& t)
                 if (t.trial == 0)
                 {
                     // (The room behind it: a wall there stops its stagger, the travels' cap.)
-                    const float y = glm::radians(cl.viewangles[YAW]);
+                    const float y = glm::radians(input.yaw);
                     vec3_t      a, b;
                     geom::store(t.from, a);
                     geom::store(t.from + glm::vec3{za::cos(y), za::sin(y), 0.f} * 1000.f, b);
@@ -317,7 +316,7 @@ void next(RestaggerTest& t)
             if (staggering && t.frames >= staggerFrames && shoveFree())
             {
                 // (Him moved behind it along his look, againGap from its middle: the shove's sweep reaches it.)
-                const float     y = glm::radians(cl.viewangles[YAW]);
+                const float     y = glm::radians(input.yaw);
                 const glm::vec3 fwd{za::cos(y), za::sin(y), 0.f};
                 const glm::vec3 at = geom::vec(g->v.origin) - fwd * againGap;
                 p->v.origin[0]     = at.x;
@@ -428,7 +427,7 @@ void restaggerTestInit()
     Cmd_AddCommand("vr_flat_restagger_test", restaggerTest_f); // Debug > Tests (stagger2)
 }
 
-void restaggerTestFrame()
+void restaggerTestFrame(TestView input)
 {
     RestaggerTest& t = rt;
     if (!t.on)
@@ -441,7 +440,7 @@ void restaggerTestFrame()
         endTest();
         return;
     }
-    if (sv.active && cls.signon == SIGNONS && step(t))
+    if (sv.active && input.signedOn && step(input, t))
     {
         endTest();
     }

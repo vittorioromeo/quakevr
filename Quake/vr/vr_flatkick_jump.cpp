@@ -27,7 +27,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "server.h"
 #include "progs.h"
 #include "world.h"
@@ -198,14 +197,14 @@ constexpr int firstShot = 3;
 }
 
 // kicks: the hit kick's grunt put onto the held foot (its box's middle just past the foot's full extension, still).
-[[nodiscard]] bool moveGruntOntoFoot(const JumpTest& t)
+[[nodiscard]] bool moveGruntOntoFoot(TestView input, const JumpTest& t)
 {
     if (!sv.active)
     {
         return false;
     }
     const progs::ServerVm vm;
-    const edict_t*        p = progs::localPlayer();
+    const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p || t.grunt <= 0 || t.grunt >= qcvm->num_edicts || EDICT_NUM(t.grunt)->free)
     {
         return false;
@@ -423,14 +422,14 @@ void takeShots(JumpTest& t, float since)
     }
 }
 
-[[nodiscard]] bool stepTest(JumpTest& t)
+[[nodiscard]] bool stepTest(TestView input, JumpTest& t)
 {
     t.frames++;
     const bool jumpKick = t.kick >= 1;
     switch (t.stage)
     {
         case Stage::Wait:
-            if (cl.onground && t.frames > 2)
+            if (input.grounded && t.frames > 2)
             {
                 t.stage  = Stage::Settle;
                 t.frames = 0;
@@ -458,7 +457,7 @@ void takeShots(JumpTest& t, float since)
             {
                 t.grunt = findGrunt();
             }
-            if (!cl.onground || busy() || (t.kick == hitKick && t.grunt == 0))
+            if (!input.grounded || busy() || (t.kick == hitKick && t.grunt == 0))
             {
                 t.frames = 2; // (still landing, the last kick still going, or the grunt not there yet: wait on)
             }
@@ -477,7 +476,7 @@ void takeShots(JumpTest& t, float since)
             }
             break;
         case Stage::Rise:
-            if (cl.onground)
+            if (input.grounded)
             {
                 t.frames = 0;
             }
@@ -540,7 +539,7 @@ void takeShots(JumpTest& t, float since)
             }
             if (t.kick == hitKick && h.holding && h.frames >= hitAfter && !t.gruntMoved)
             {
-                t.gruntMoved = moveGruntOntoFoot(t);
+                t.gruntMoved = moveGruntOntoFoot(input, t);
             }
             const GameReport& r = gameReport();
             if (!busy() && r.kicks != t.kicksWas)
@@ -601,14 +600,14 @@ void jumpTestInit()
     Cmd_AddCommand("vr_flat_kick_jump_test", jumpTest_f);
 }
 
-void jumpTestFrame()
+void jumpTestFrame(TestView input)
 {
     JumpTest& t = jt;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 12 || stepTest(t))
+    if (++t.total > giveUp * 12 || stepTest(input, t))
     {
         if (t.total > giveUp * 12)
         {

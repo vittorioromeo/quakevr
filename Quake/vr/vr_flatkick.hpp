@@ -21,18 +21,27 @@ struct State;
 
 namespace qvr::flatkick
 {
+// One dispatch only. The tests steer the requesting view while inspecting its server player.
+struct TestView
+{
+    int    seat;
+    bool   signedOn, grounded;
+    float& yaw;
+    float& pitch;
+};
+
 
 // vr_flat_kick_now, vr_flat_kick_test, vr_flat_kick_aim_test, vr_flat_kick_report (Debug).
 void init();
 // jumpkick: vr_flat_kick_jump_test (vr_flatkick_jump.cpp): its command; its step once a frame (from frame()).
 void jumpTestInit();
-void jumpTestFrame();
+void jumpTestFrame(TestView input);
 // kickmelee: vr_flat_kick_disarm_test (vr_flatkick_disarm.cpp): its command; its step once a frame (from frame()).
 void disarmTestInit();
-void disarmTestFrame();
+void disarmTestFrame(TestView input);
 // kickaim: vr_flat_kick_tilt_test (vr_flatkick_tilt.cpp): its command; its step once a frame (from frame()).
 void tiltTestInit();
-void tiltTestFrame();
+void tiltTestFrame(TestView input);
 
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
@@ -466,7 +475,7 @@ struct StompReport
 [[nodiscard]] StompReport& stompReport();
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
 void stompTestInit();
-void stompTestFrame();
+void stompTestFrame(TestView input);
 
 // kickspot (his words 2026-12-01, words_1201flat3 item 6: "add a debug option to see where the front kick would hit (like a
 // 3D spot)? The target location feels a bit off on enemies, I would like to see it and be able to tweak it";
@@ -500,14 +509,20 @@ struct Spot
 // vr_flat_kick_debug on in flatscreen play with a game here (the flat overlay draws the debug lines then).
 [[nodiscard]] bool spotShown();
 // The view's debug draws: the marker, the sweep's hull, the foot's path (vr_flat_kick_debug).
-void spotDraw();
+struct DebugLook
+{
+    int   seat;
+    float yaw, pitch;
+};
+DebugLook debugLook();
+void      spotDraw();
 // press(): the kick's spot printed (vr_flat_kick_debug).
 void spotPrint(const char* from);
 // vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
 void spotTestInit();
-void spotTestFrame();
+void spotTestFrame(TestView input);
 // vr_flat_restagger_test (vr_flatkick_restagger.cpp; stagger2): its command; its step once a frame (from frame()).
 void restaggerTestInit();
-void restaggerTestFrame();
+void restaggerTestFrame(TestView input);
 
 } // namespace qvr::flatkick

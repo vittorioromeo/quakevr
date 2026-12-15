@@ -33,7 +33,6 @@
 #include "console.h"
 #include "progs.h"
 #include "world.h"
-#include "client.h"
 #include "server.h"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
@@ -325,11 +324,11 @@ struct SpotRead
     }
 };
 
-[[nodiscard]] SpotRead readSpot(const edict_t* p, edict_t* g)
+[[nodiscard]] SpotRead readSpot(TestView input, const edict_t* p, edict_t* g)
 {
     SpotRead        r;
-    const float     yaw    = cl.viewangles[YAW];
-    const Spot      s      = spot(p, yaw, cl.viewangles[PITCH]);
+    const float     yaw    = input.yaw;
+    const Spot      s      = spot(p, yaw, input.pitch);
     const float     radius = za::max(0.f, vr_flat_kick_foot_radius.value);
     const glm::vec3 d      = s.point - s.head;
     const int       steps  = za::clamp(static_cast<int>(glm::length(d)) + 1, 4, 64);
@@ -347,11 +346,11 @@ struct SpotRead
 
 // kickdisarm3: a spot kick's grunt moved sideways, its middle spotScanOffset(t.scan) units left of the sweep's middle
 // (the sweep moved toward the kicking leg: spot()'s grip), as far ahead as it stands.
-void placeSpot(DisarmTest& t, edict_t* p, edict_t* g)
+void placeSpot(TestView input, DisarmTest& t, edict_t* p, edict_t* g)
 {
-    const float     yaw  = cl.viewangles[YAW];
+    const float     yaw  = input.yaw;
     const glm::vec3 org  = geom::vec(p->v.origin);
-    const Spot      s    = spot(p, yaw, cl.viewangles[PITCH]);
+    const Spot      s    = spot(p, yaw, input.pitch);
     const glm::vec3 was  = geom::vec(g->v.origin);
     const float     want = toLevel(s.grip, org, yaw).y + spotScanOffset(t.scan);
     const glm::vec3 to   = was + leftOf(yaw) * (want - toLevel(was, org, yaw).y);
@@ -367,11 +366,11 @@ void placeSpot(DisarmTest& t, edict_t* p, edict_t* g)
 
 // The grunt moved so its weapon's middle lies on the learnt path, pathShare of the way out (sideways, and along: a
 // jumping kick reaches less far forward, its foot coming down at the torso).
-void flatkickDisarmPlace(DisarmTest& t, edict_t* p, edict_t* g)
+void flatkickDisarmPlace(TestView input, DisarmTest& t, edict_t* p, edict_t* g)
 {
     if (spotKick(planned(t)))
     {
-        placeSpot(t, p, g);
+        placeSpot(input, t, p, g);
         return;
     }
     const Path& path = t.path[jumpRun(t) ? 1 : 0];
@@ -380,7 +379,7 @@ void flatkickDisarmPlace(DisarmTest& t, edict_t* p, edict_t* g)
     {
         return;
     }
-    const float     yaw = cl.viewangles[YAW];
+    const float     yaw = input.yaw;
     const glm::vec3 org = geom::vec(p->v.origin);
     const glm::vec3 wl  = toLevel(middleOf(w), org, yaw);
     const glm::vec3 at  = path.from + (path.to - path.from) * pathShare;
@@ -485,10 +484,10 @@ void keepHeld(DisarmTest& t)
     SV_LinkEdict(g, false);
 }
 
-void learn(DisarmTest& t, const edict_t* p)
+void learn(TestView input, DisarmTest& t, const edict_t* p)
 {
     const GameReport& r   = gameReport();
-    const float       yaw = cl.viewangles[YAW];
+    const float       yaw = input.yaw;
     const glm::vec3   org = geom::vec(p->v.origin);
     // (Read the frame the blow is counted: a jumping kick's off his origin then; the same jump each time.)
     Path& path = t.path[jumpRun(t) ? 1 : 0];
@@ -505,7 +504,7 @@ void learn(DisarmTest& t, const edict_t* p)
                path.rise);
 }
 
-void watched(DisarmTest& t, edict_t* g)
+void watched(TestView input, DisarmTest& t, edict_t* g)
 {
     const GameReport& r    = gameReport();
     const bool        jump = jumpRun(t);
@@ -534,10 +533,10 @@ void watched(DisarmTest& t, edict_t* g)
         r.footWeaponAt,
         r.footWeaponAside,
         r.footWeaponAhead);
-    if (const edict_t* p = progs::localPlayer(); p && r.footWeaponGap < 999.f)
+    if (const edict_t* p = progs::loopbackPlayer(input.seat); p && r.footWeaponGap < 999.f)
     {
         // (In his level frame at the blow's frame: forward, left, up off him; the foot's path, its weapon's line.)
-        const float     yaw = cl.viewangles[YAW];
+        const float     yaw = input.yaw;
         const glm::vec3 org = geom::vec(p->v.origin);
         const glm::vec3 a = toLevel(r.footWeaponA, org, yaw), b = toLevel(r.footWeaponB, org, yaw);
         const glm::vec3 f0 = toLevel(r.footFrom, org, yaw), f1 = toLevel(r.footTo, org, yaw);
@@ -656,10 +655,10 @@ void watched(DisarmTest& t, edict_t* g)
              jump ? " times vr_flat_kick_jump_push" : ""));
 }
 
-[[nodiscard]] bool step(DisarmTest& t)
+[[nodiscard]] bool step(TestView input, DisarmTest& t)
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         return false;
@@ -691,7 +690,7 @@ void watched(DisarmTest& t, edict_t* g)
             {
                 Cbuf_AddText("vr_test_kill 1\n");
             }
-            else if (!t.spawned && t.frames > 2 && nearGrunt(p) == 0 && cl.onground)
+            else if (!t.spawned && t.frames > 2 && nearGrunt(p) == 0 && input.grounded)
             {
                 t.spawned = true;
                 Cbuf_AddText(
@@ -706,7 +705,7 @@ void watched(DisarmTest& t, edict_t* g)
             }
             break;
         case Stage::Settle:
-            if (t.frames >= settleFrames && t.still >= stillFrames && !busy() && cl.onground)
+            if (t.frames >= settleFrames && t.still >= stillFrames && !busy() && input.grounded)
             {
                 edict_t* g = EDICT_NUM(t.ent);
                 if (!weaponOf(g))
@@ -719,7 +718,7 @@ void watched(DisarmTest& t, edict_t* g)
                 t.placings = 0;
                 t.aimOut   = 2.f;
                 t.scan     = 0;
-                flatkickDisarmPlace(t, p, g);
+                flatkickDisarmPlace(input, t, p, g);
                 if (!calibration(t) && planned(t).aim == Aim::Weapon && t.aimOut <= minOut &&
                     vr_flat_kick_disarm_exact.value != 0.f)
                 {
@@ -756,7 +755,7 @@ void watched(DisarmTest& t, edict_t* g)
             {
                 // kickdisarm3: the spot as vr_flat_kick_debug draws it now: a spot kick needs it seen on its weapon,
                 // the torso kick seen on its body clear of the weapon (else the next sideways placing).
-                const SpotRead sr = readSpot(p, EDICT_NUM(t.ent));
+                const SpotRead sr = readSpot(input, p, EDICT_NUM(t.ent));
                 Con_Printf(
                     "%s: kick %d (%s, placing %d, %+.0f): the spot %s it, seen %.1f from its weapon's shape, %.1f "
                     "sideways, %.1f in front\n",
@@ -777,7 +776,7 @@ void watched(DisarmTest& t, edict_t* g)
                         t.stage = Stage::Done;
                         break;
                     }
-                    placeSpot(t, p, EDICT_NUM(t.ent));
+                    placeSpot(input, t, p, EDICT_NUM(t.ent));
                     t.still = 0;
                     break;
                 }
@@ -785,7 +784,7 @@ void watched(DisarmTest& t, edict_t* g)
             else if (!calibration(t) && glm::length(t.lastWeapon - t.wantWeapon) > placedNear && t.placings < placingsMost)
             {
                 // (Placed again from where its drawn gun came to rest: it follows a move late, so a placing reads it short.)
-                flatkickDisarmPlace(t, p, EDICT_NUM(t.ent));
+                flatkickDisarmPlace(input, t, p, EDICT_NUM(t.ent));
                 t.placings++;
                 t.still = 0;
                 break;
@@ -817,7 +816,7 @@ void watched(DisarmTest& t, edict_t* g)
             }
             break;
         case Stage::Rise:
-            if (cl.onground)
+            if (input.grounded)
             {
                 t.frames = t.frames > 60 ? giveUp + 1 : t.frames;
             }
@@ -844,7 +843,7 @@ void watched(DisarmTest& t, edict_t* g)
             {
                 if (t.holding)
                 {
-                    const float     yaw  = cl.viewangles[YAW];
+                    const float     yaw  = input.yaw;
                     const glm::vec3 org  = geom::vec(p->v.origin);
                     const glm::vec3 was  = toLevel(t.lastWeapon, org, yaw);
                     const glm::vec3 want = toLevel(t.wantWeapon, org, yaw);
@@ -877,7 +876,7 @@ void watched(DisarmTest& t, edict_t* g)
                 }
                 if (calibration(t))
                 {
-                    learn(t, p);
+                    learn(input, t, p);
                 }
                 t.stage  = Stage::Watch;
                 t.frames = 0;
@@ -892,9 +891,9 @@ void watched(DisarmTest& t, edict_t* g)
                 t.heldLeast       = za::min(t.heldLeast, heldOf(g));
                 t.travel          = za::max(t.travel, glm::length(glm::vec3(d.x, d.y, 0.f)));
             }
-            if (t.frames >= watchFrames && !busy() && cl.onground)
+            if (t.frames >= watchFrames && !busy() && input.grounded)
             {
-                watched(t, g);
+                watched(input, t, g);
                 if (++t.kick > lastKick)
                 {
                     t.stage = Stage::Done;
@@ -991,14 +990,14 @@ void disarmTestInit()
     Cmd_AddCommand("vr_flat_kick_disarm_test", disarmTest_f);
 }
 
-void disarmTestFrame()
+void disarmTestFrame(TestView input)
 {
     DisarmTest& t = dt;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 30 || step(t))
+    if (++t.total > giveUp * 30 || step(input, t))
     {
         if (t.total > giveUp * 30)
         {

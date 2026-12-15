@@ -39,7 +39,6 @@
 #include "host.h"
 #include "console.h"
 #include "progs.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "vr_box3d.hpp"
@@ -293,9 +292,9 @@ void checkThreshold()
 }
 
 void checkPhases();
-void checkAim(const Result& d);
+void checkAim(TestView input, const Result& d);
 
-void finish()
+void finish(TestView input)
 {
     StompTest&  t                = stt;
     const char* names[kindCount] = {"downed grunt", "standing grunt", "corpse", "level kick", "corpse's limb"};
@@ -385,7 +384,7 @@ void finish()
     check(za::abs(d.limbMul - 1.f) < slack && d.limbPiece < 0 &&
               za::abs(c.asked - c.punch * stompDmg * c.quad * (c.limbPiece >= 0 ? c.limbMul : 1.f)) < slack,
           "the limb multiplier is a corpse's limb's only (not a living body's, not a corpse's torso)");
-    checkAim(d);
+    checkAim(input, d);
     checkPhases();
     t.tally.verdict("flat_kick_stomp_test");
     t.on = false;
@@ -561,10 +560,10 @@ void checkPhases()
 
 // stomp3: the stomp's target leans towards the crosshair: stompAhead against its formula; the game's spot and the drawn
 // foot's the same.
-void checkAim(const Result& d)
+void checkAim(TestView input, const Result& d)
 {
     const progs::ServerVm vm;
-    const edict_t*        p = progs::localPlayer();
+    const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
     {
         check(false, "the aim's checks: no player");
@@ -594,25 +593,25 @@ void checkAim(const Result& d)
           "the game's stomp and the drawn foot aim at the same spot");
 }
 
-[[nodiscard]] bool stepTest(StompTest& t)
+[[nodiscard]] bool stepTest(TestView input, StompTest& t)
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(input.seat);
     t.frames++;
     const FlatkickStompKind kind = kinds[t.kick];
     if (t.stage == Stage::Settle || t.stage == Stage::Kick || t.stage == Stage::Run)
     {
-        cl.viewangles[PITCH] = t.pitch;
-        cl.viewangles[YAW]   = t.yaw;
+        input.pitch = t.pitch;
+        input.yaw   = t.yaw;
     }
     switch (t.stage)
     {
         case Stage::Wait:
-            if (p && cl.onground && t.frames > 2)
+            if (p && input.grounded && t.frames > 2)
             {
                 checkThreshold();
                 t.home    = geom::vec(p->v.origin);
-                t.homeYaw = cl.viewangles[YAW];
+                t.homeYaw = input.yaw;
                 t.stage   = Stage::Spawn;
                 t.frames  = 0;
             }
@@ -620,8 +619,8 @@ void checkAim(const Result& d)
         case Stage::Spawn:
             if (t.frames == 1)
             {
-                t.spawned            = false;
-                cl.viewangles[PITCH] = 0.f;
+                t.spawned   = false;
+                input.pitch = 0.f;
                 if (p)
                 {
                     p->v.origin[0]   = t.home.x;
@@ -630,7 +629,7 @@ void checkAim(const Result& d)
                     p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
                     SV_LinkEdict(p, false);
                 }
-                cl.viewangles[YAW] = t.homeYaw;
+                input.yaw = t.homeYaw;
                 if (t.grunt > 0)
                 {
                     Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
@@ -642,7 +641,7 @@ void checkAim(const Result& d)
                 if (t.frames > 2 && p && nearGrunt(p) == 0)
                 {
                     t.pitch  = za::max(0.f, vr_flat_kick_stomp_pitch.value - 5.f);
-                    t.yaw    = cl.viewangles[YAW];
+                    t.yaw    = input.yaw;
                     t.stage  = Stage::Settle;
                     t.frames = 0;
                 }
@@ -745,7 +744,7 @@ void checkAim(const Result& d)
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n"); // (stomp2's strip: from his side)
                 }
             }
-            if (!cl.onground || busy())
+            if (!input.grounded || busy())
             {
                 t.frames = 2;
             }
@@ -918,21 +917,21 @@ void stompTestInit()
     Cmd_AddCommand("vr_flat_kick_stomp_test", stompTest_f); // Debug > Tests (kickstomp)
 }
 
-void stompTestFrame()
+void stompTestFrame(TestView input)
 {
     StompTest& t = stt;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 12 || stepTest(t))
+    if (++t.total > giveUp * 12 || stepTest(input, t))
     {
         if (t.total > giveUp * 12)
         {
             check(false, "timed out (the whole test)");
         }
-        cl.viewangles[PITCH] = 0.f;
-        finish();
+        input.pitch = 0.f;
+        finish(input);
     }
 }
 

@@ -27,7 +27,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "vr_geom.hpp"
@@ -321,26 +320,26 @@ void finish()
     t.on = false;
 }
 
-[[nodiscard]] bool stepTest(TiltTest& t)
+[[nodiscard]] bool stepTest(TestView input, TiltTest& t)
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(input.seat);
     t.frames++;
     const FlatkickTiltKind kind = kindOf(t);
     // The camera held from the settle to the kick's end (the client sends it; the game reads it at the blow).
     if (t.stage == Stage::Settle || t.stage == Stage::Rise || t.stage == Stage::Kick || t.stage == Stage::Run)
     {
-        cl.viewangles[PITCH] = t.pitch;
-        cl.viewangles[YAW]   = t.yaw;
+        input.pitch = t.pitch;
+        input.yaw   = t.yaw;
     }
     switch (t.stage)
     {
         case Stage::Wait:
-            if (p && cl.onground && t.frames > 2)
+            if (p && input.grounded && t.frames > 2)
             {
                 checkCaps();
                 t.home    = geom::vec(p->v.origin);
-                t.homeYaw = cl.viewangles[YAW];
+                t.homeYaw = input.yaw;
                 t.stage   = Stage::Spawn;
                 t.frames  = 0;
             }
@@ -348,8 +347,8 @@ void finish()
         case Stage::Spawn:
             if (t.frames == 1)
             {
-                t.spawned            = false;
-                cl.viewangles[PITCH] = 0.f;
+                t.spawned   = false;
+                input.pitch = 0.f;
                 // (Back where he started, facing as then: each grunt thrown down the same open hall, not into a wall.)
                 if (p)
                 {
@@ -359,7 +358,7 @@ void finish()
                     p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
                     SV_LinkEdict(p, false);
                 }
-                cl.viewangles[YAW] = t.homeYaw;
+                input.yaw = t.homeYaw;
                 if (t.grunt > 0)
                 {
                     Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
@@ -374,7 +373,7 @@ void finish()
                 if (t.frames > 2 && p && nearGrunt(p) == 0)
                 {
                     t.pitch  = steepPitch();
-                    t.yaw    = cl.viewangles[YAW];
+                    t.yaw    = input.yaw;
                     t.stage  = Stage::Settle;
                     t.frames = 0;
                 }
@@ -443,7 +442,7 @@ void finish()
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n");
                 }
             }
-            if (!cl.onground || busy() || (p && bashCooling(p)))
+            if (!input.grounded || busy() || (p && bashCooling(p)))
             {
                 t.frames = 2; // (landing, the last kick still drawn, or the game's blow cooling down: a landed one's vr_bash_time)
             }
@@ -460,7 +459,7 @@ void finish()
             }
             break;
         case Stage::Rise:
-            if (cl.onground)
+            if (input.grounded)
             {
                 t.frames = 0;
             }
@@ -561,20 +560,20 @@ void tiltTestInit()
     Cmd_AddCommand("vr_flat_kick_tilt_test", tiltTest_f);
 }
 
-void tiltTestFrame()
+void tiltTestFrame(TestView input)
 {
     TiltTest& t = tt;
-    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    if (!t.on || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 16 || stepTest(t))
+    if (++t.total > giveUp * 16 || stepTest(input, t))
     {
         if (t.total > giveUp * 16)
         {
             check(false, "timed out (the whole test)");
         }
-        cl.viewangles[PITCH] = 0.f;
+        input.pitch = 0.f;
         finish();
     }
 }

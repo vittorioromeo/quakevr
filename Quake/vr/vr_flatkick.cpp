@@ -2349,18 +2349,23 @@ void press(const char* from)
     }
 }
 
+DebugLook debugLook()
+{
+    return {CL_SeatIndex(), cl.viewangles[YAW], cl.viewangles[PITCH]};
+}
 void frame(bool on)
 {
     testFrame();
     aimTestFrame();
     hitTestFrame();
-    jumpTestFrame();
-    disarmTestFrame();
-    tiltTestFrame();
-    stompTestFrame();
+    TestView testView{CL_SeatIndex(), cls.signon == SIGNONS, cl.onground != 0, cl.viewangles[YAW], cl.viewangles[PITCH]};
+    jumpTestFrame(testView);
+    disarmTestFrame(testView);
+    tiltTestFrame(testView);
+    stompTestFrame(testView);
     stompGunTestFrame();
-    spotTestFrame();
-    restaggerTestFrame();
+    spotTestFrame(testView);
+    restaggerTestFrame(testView);
     vrTestFrame();
     Kick& k = st();
     if (!on)

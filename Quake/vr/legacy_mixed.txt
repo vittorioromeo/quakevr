@@ -42,12 +42,6 @@ vr/vr_flashlight
 vr/vr_flatfeet
 vr/vr_flatholster
 vr/vr_flatkick
-vr/vr_flatkick_disarm
-vr/vr_flatkick_jump
-vr/vr_flatkick_restagger
-vr/vr_flatkick_spot
-vr/vr_flatkick_stomp
-vr/vr_flatkick_tilt
 vr/vr_flatleanpose
 vr/vr_flatlegsweep
 vr/vr_flatmove
