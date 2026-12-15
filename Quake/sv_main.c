@@ -59,8 +59,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_api_progs.h"
+#include "vr/vr_api_coopsave.h"
 #include "vr/vr_api_proto.h"
-#include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -657,8 +657,7 @@ void SV_ConnectClient (int clientnum)
 		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by his name: his level-start parms
 		// (vr/vr_coopsave.cpp)
 		VR_StoreSpawnParms (clientnum);
-		VR_CoopRejoinParms (clientnum, NET_QSocketLocalSeat (netconnection) == 0 ? VR_HostName ()
-			: NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection)); // (a seat 1-3: its name)
+		VR_CoopRejoinParms (clientnum, NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection));
 		// QVR END
 	}
 
@@ -690,10 +689,10 @@ void SV_CheckForNewClients (void)
 	//
 	// init a new client structure
 	//
-		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): a remote player's from
-		// his connect request, the host's own client's from his settings; the host's own client always slot 0
+		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): the name from
+		// the connect request, with slot zero reserved for the listen host
 		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
-		i = VR_CoopPickSlot (islocal ? VR_HostName () : NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
+		i = VR_CoopPickSlot (NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
 		if (i < 0)
 			for (i=0 ; i<svs.maxclients ; i++)
 				if (!svs.clients[i].active)

@@ -52,7 +52,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_proto.h"
-#include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
 // QVR END
@@ -1786,7 +1785,7 @@ void ED_LoadFromFile (const char *data)
 			func = ED_SpawnFunction (classname);
 		}
 
-		if (!func && VR_ClientOnlyClass (classname)) // QVR: read by the client from the map (vr_worldui.cpp)
+		if (!func && classname && !q_strcasecmp (classname, QVR_WORLDUI_CLASS)) // QVR: read by the client from the map (vr_worldui.cpp)
 		{
 			ED_Free (ent);
 			continue;

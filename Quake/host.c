@@ -72,6 +72,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_api_progs.h"
+#include "vr/vr_api_coopsave.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
@@ -1260,7 +1261,7 @@ void Host_ServerFrame (void)
 // move things around and think
 // always pause in single player if in console or menus
 	VR_ProfileBegin ("SV_Physics"); // QVR: profile
-	if (!sv.paused && !VR_RuntimeMenuPause () && !VR_RagtoolHolds () && !VR_RigStudioHolds () && !VR_LockstepHolds () && !VR_SeatMenusPause () && (svs.maxclients > 1 || key_dest == key_game || VR_MenuRunsGame ())) // QVR: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
+	if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1) && (isDedicated || (!VR_RagtoolHolds () && !VR_RigStudioHolds ()))) // QVR: live preview in VR; the runtime's menu pauses; the ragdoll tool's pause; splitscreen's menus (scr_splitpause)
 	{
 		SV_Physics ();
 		worldran = true; // QVR
@@ -2078,12 +2079,14 @@ void VR_HostClearPrints (void)
 	for (int i = 0; i < MAX_SPLITSEATS; ++i)
 		SCR_SeatHudOf (i)->centertime_off = 0;
 }
-const char *VR_HostName (void)
-{
-    return cl_name.string;
-}
 int VR_HostAllowsInput (int multiplayer)
 {
-    return !VR_SeatMenusPause () && (multiplayer || key_dest == key_game || VR_MenuRunsGame ());
+#ifdef QVR_DEDICATED
+    (void)multiplayer;
+    return true;
+#else
+    return isDedicated || (!VR_RuntimeMenuPause () && !VR_SeatMenusPause () &&
+        (multiplayer || key_dest == key_game || VR_MenuRunsGame ()));
+#endif
 }
 // QVR END

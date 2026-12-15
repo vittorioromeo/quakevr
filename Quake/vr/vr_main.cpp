@@ -1797,7 +1797,7 @@ void haptics::meet()
 
 // The runtime's own menu (SteamVR's dashboard, Virtual Desktop's or Meta's menu: the session VISIBLE, not FOCUSED)
 // pausing a single player game as the game's menu does (vr_xr_unfocused_pause): no physics, no player moves (host.c,
-// sv_user.c: VR_RuntimeMenuPause), the game's time still; the sounds faded (vr_xr_unfocused_volume), the music paused.
+// host.c: VR_HostAllowsInput), the game's time still; the sounds faded (vr_xr_unfocused_volume), the music paused.
 // Multiplayer runs on (the server isn't one player's to pause): only the frame held (vr_xr_unfocused).
 struct RuntimeMenuState
 {

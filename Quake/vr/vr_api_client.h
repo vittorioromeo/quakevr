@@ -1,4 +1,4 @@
-#if defined(__cplusplus) && (defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU))
+#if (defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU))
     #error "Wrong side for vr_api_client.h"
 #endif
 /*
@@ -34,6 +34,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C"
 {
     #endif
+
+    void VR_AD_TintBlend(
+        float* r,
+        float* g,
+        float* b,
+        float* a,
+        float percent); // AD support: V_CalcBlend, AD's screen tint over Quake's colour shifts (0-255 colour, 0-1 alpha)
+    float VR_AD_SkyFog(float mapOwn); // AD support: Fog_SetupFrame, the sky fog AD set (STAT_QVR_ADSKYFOG), else mapOwn
 
     // Client effects (r_part.c): Quake VR's particles in place of Quake's (nonzero if they took it).
     int VR_RunParticleEffect(const float* org, const float* dir, int color, int count); // impacts, blood (svc_particle)
@@ -124,9 +132,6 @@ extern "C"
                                                    // own halls choose), the Run Setup screen's Start
     void M_NewGameStart(void); // menu.c: the new game itself (map start), the Run Setup screen's Start
     int VR_RunIronman(void); // the run's Ironman is on (vr_runsetup.cpp): no saving, the menus' Save greyed, no autosaves
-    #if !defined(__cplusplus)
-        #include "vr_api_coopsave.h"
-    #endif
     int VR_ServerIntermission(void); // Host_Savegame_f: the server's QC is in its intermission (intermission_running; vr_progs.cpp)
     int VR_ArenaNoSave(void);           // in Arena Mode (vrarena): no saving of any kind
     int VR_RunIronmanRefusesSave(void); // Host_Savegame_f: 1 when Ironman refuses it (said on the console and the screen)
@@ -258,8 +263,6 @@ extern "C"
     int VR_WorldUiCapture(int key); // Key_Event in the game, a key going down: a map's keys panel's row waiting for a
                                     // key takes it (vr_worldui.cpp, tutbinds; 1: eaten, the game never sees it)
     int VR_WorldUiWaiting(void);    // 1: such a row waits for a key (Key_Event: no "is unbound" for the key it takes)
-    int VR_ClientOnlyClass(const char* classname); // ED_LoadFromFile: a map entity only the client reads
-                                                   // (func_vr_worldui): freed quietly, no spawn function
     int VR_HumStudioAttack(
         int pressed); // IN_AttackDown/Up: the Texture Studio's stroke while it paints (vr_humstudio.cpp; 1: eaten)
     int VR_MenuKey(int key,

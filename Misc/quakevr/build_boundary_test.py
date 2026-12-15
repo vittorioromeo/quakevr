@@ -69,6 +69,11 @@ def main():
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
         check("mathlib.c", f'#include "{header}"', f"{header} is unavailable")
+    for unit in ("sv_user.c", "cvar.c"):
+        check(unit, '#include "vr/vr_api_client.h"', "Wrong side for vr_api_client.h")
+    for unit in ("gl_sky.c", "cvar.c"):
+        check(unit, '#include "vr/vr_api_progs.h"', "Wrong side for vr_api_progs.h")
+        check(unit, '#include "vr/vr_api_coopsave.h"', "Coop save slots belong to the server")
     client = "vr/vr_lighter.cpp"
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale_tracking.hpp"', "Controller filters belong to the headset")
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale.hpp"\nauto lag = &qvr::timescale::handLag;', "no member named 'handLag'")

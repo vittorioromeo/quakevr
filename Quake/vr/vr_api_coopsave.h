@@ -1,4 +1,7 @@
 #pragma once
+#if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
+    #error "Coop save slots belong to the server"
+#endif
 #include "vr_api_types.h"
 #ifdef __cplusplus
 extern "C"

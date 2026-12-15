@@ -47,7 +47,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api_runtime.h"
-#include "vr/vr_api_progs.h"
 #include "vr/vr_api_phys.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"

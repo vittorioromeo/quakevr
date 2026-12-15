@@ -23,7 +23,6 @@
 #include "client.h"
 #include "keys.h"
 #include "host.h"
-#include "vr_api_client.h" // (VR_RuntimeMenuPause, VR_MenuRunsGame: it had them from its unity batch's neighbours)
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
@@ -268,8 +267,7 @@ static bool gamePaused(const svstatus::Status& host, int owner)
     {
         return false;
     }
-    return host.paused || VR_RuntimeMenuPause() || VR_SeatMenusPause() ||
-           (host.capacity == 1 && key_dest != key_game && !VR_MenuRunsGame());
+    return host.paused || !VR_HostAllowsInput(host.capacity > 1);
 }
 
 } // namespace qvr::timescale

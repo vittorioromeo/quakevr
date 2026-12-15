@@ -32,12 +32,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr_api_host.h"    // host lifetime, pacing, lockstep, LAN servers, slow motion, frame cap, console
 #include "vr_api_runtime.h" // build info, start-up timing and trace, screenshots, jobs, loose files, flat-screen views, images, GL programs' cache, the loading panel
 #include "vr_api_fs.h"      // filesystem, GL safe mode, run logs, diagnostics
-#if !defined(__cplusplus) || (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU))
+#if (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU))
     #include "vr_api_progs.h" // server QuakeC, the edict index, saves
 #endif
 #include "vr_api_proto.h" // protocol, snapshots, model identities, broadcasts
 #include "vr_api_phys.h"  // server physics, hulls, body contacts, hit models
-#if !defined(__cplusplus) || (!defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU))
+#if (!defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU))
     #include "vr_api_client.h" // client effects, view, console, screen, sound, menu
 #endif
 #include "vr_api_content.h" // limits, spatial audio, campaigns, continue and autosaves, music

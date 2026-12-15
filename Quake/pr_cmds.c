@@ -35,7 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "mathlib.h"
 #include "pr_bicore.h" /* QVR (qcidiom8): the PFC_* value cores below */
-#include "vr/vr_api_client.h" /* QVR: VR_TunableSetByName */
+#include "vr/vr_api_config.h" /* QVR: VR_TunableSetByName */
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
