@@ -1,5 +1,8 @@
 // vr_meleeshow.cpp -- Show Melee Blades: see vr_meleeshow.hpp.
 
+#include "vr_meleeshow_hosted.hpp"
+#include "vr_seat_dispatch.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_meleeshow.hpp"
 #include "q_types.h"
 #include <stdlib.h>
@@ -11,7 +14,6 @@
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
-#include "server.h"
 #include "client.h"
 #include "vr_api_core.h"
 #include "vr_api_proto.h"
@@ -74,8 +76,6 @@ struct ShowHand
     int       lastHit = -1;
 };
 
-// The two hands' (main 0, off 1), as QC last sent them.
-ShowHand meleeShows[2];
 
 // Show Melee Arcs: the armed humanoids' swinging weapons (addFoe), a slot each by its edict number; a new one takes the
 // slot swung longest ago.
@@ -91,33 +91,24 @@ struct FoeShows
     int     drawnFrames   = 0; // the frames draw drew any (foeDrawnFrames)
     int     drawnSegments = 0; // ... the trail's segments (foeDrawnSegments)
 };
-FoeShows foeShows; // seat-shared: a debug overlay's swings by edict (the server's foes)
-
-// Multiplayer (mparcs): the server's addFoe records of this frame, for the remote clients drawing them
-// (VR_WriteMeleeArcs), and the slots whose player draws them ("vr_meleearcs_want 1").
-struct FoeSend
+struct Overlay
 {
-    static constexpr int most = 32; // a frame's records (8 humanoids' two blades' grip and butt)
-    struct Rec
-    {
-        int       ent  = 0;
-        int       what = 0;
-        bool      fast = false;
-        glm::vec3 a{0.f};
-        glm::vec3 b{0.f};
-    };
-    Rec  recs[most];
-    int  count = 0; // this server frame's (serverFrameBegin empties them)
-    bool wanted[MAX_SCOREBOARD]{};
+    ShowHand hands[2];
+    FoeShows foes;
+    bool     asked{};
 };
-FoeSend foeSend;       // seat-shared: the server's record of who wants the arcs
-bool foeAsked = false; // the client: "vr_meleearcs_want 1" sent this connection // seat-shared: the melee arcs overlay (a debug view; seat 1's client asks)
+seat::PerSeat<Overlay, seat::Lifetime::Client, seat::Replication::Local> overlays{"melee trails"};
+Overlay&                                                                 viewOverlay()
+{
+    return overlays.get(seat::currentCtx({}));
+}
 
 // The time the shows are stamped and drawn by: the server's on the host; a remote client's, the server time of the last
 // message read (the records came with it: none in its future).
 [[nodiscard]] float showNow()
 {
-    return static_cast<float>(sv.active ? sv.qcvm.time : cl.mtime[0]);
+    const auto status = svstatus::local();
+    return static_cast<float>(status.active ? status.mapTime : cl.mtime[0]);
 }
 
 [[nodiscard]] glm::vec4 faded(const glm::vec4& c, float k)
@@ -235,20 +226,26 @@ void addTo(ShowHand& h, int what, const glm::vec3& a, const glm::vec3& b, float 
 
 } // namespace
 
-void qvr::meleeshow::add(int hand, int what, const glm::vec3& a, const glm::vec3& b, float v)
+void qvr::meleeshow::add(int seatIndex, int hand, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
     if (vr_debug_melee_blades.value == 0.f || hand < 0 || hand > 1)
     {
         return;
     }
-    addTo(meleeShows[hand], what, a, b, v);
+    if (seatIndex < 0)
+        return;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (ctx.index() == seatIndex)
+            addTo(overlays.get(ctx).hands[hand], what, a, b, v);
+    });
 }
 
 namespace
 {
 
 // An armed humanoid's swing kept for draw (addFoe on the host; parseFoes on a remote client): while the option is on.
-void keepFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
+void keepFoe(FoeShows& foeShows, int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
     if (vr_enemy_melee_arc_show.value == 0.f || ent <= 0)
     {
@@ -295,26 +292,13 @@ void keepFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
     addTo(slot->h, what, a, b, v);
 }
 
-// "vr_meleearcs_want <0 | 1>": a remote client draws the armed humanoids' swings (his vr_enemy_melee_arc_show), on the server.
-void foesWant_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() != 2)
-    {
-        return;
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot >= 0 && slot < MAX_SCOREBOARD)
-    {
-        foeSend.wanted[slot] = atoi(Cmd_Argv(1)) != 0;
-    }
-}
-
 // The client: the swings asked of the server while the option is on (a remote client's: a listen host draws its own),
 // and forgotten when off or on a new connection.
 void askFoes()
 {
+    auto&      foeAsked  = viewOverlay().asked;
     const bool connected = cls.state == ca_connected && cls.signon == SIGNONS && !cls.demoplayback;
-    const bool want      = connected && !sv.active && vr_enemy_melee_arc_show.value != 0.f;
+    const bool want      = connected && !svstatus::local().active && vr_enemy_melee_arc_show.value != 0.f;
     if (want != foeAsked)
     {
         if (connected)
@@ -327,91 +311,9 @@ void askFoes()
 
 } // namespace
 
-void qvr::meleeshow::addFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
+void qvr::meleeshow::hostedFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
-    if (ent > 0 && sv.active && remoteWanted())
-    {
-        // (this frame's records for the remote clients drawing them: VR_WriteMeleeArcs)
-        if (foeSend.count < FoeSend::most && (what == 0 || what == 1 || what == 6))
-        {
-            FoeSend::Rec& r = foeSend.recs[foeSend.count++];
-            r.ent           = ent;
-            r.what          = what;
-            r.fast          = what == 0 && v > 0.f;
-            r.a             = a;
-            r.b             = b;
-        }
-    }
-    keepFoe(ent, what, a, b, v);
-}
-
-void qvr::meleeshow::serverFrameBegin()
-{
-    foeSend.count = 0;
-}
-
-void qvr::meleeshow::init()
-{
-    Cmd_AddCommand_ClientCommand("vr_meleearcs_want", foesWant_f);
-}
-
-bool qvr::meleeshow::remoteWanted()
-{
-    if (!sv.active)
-    {
-        return false;
-    }
-    bool any = false;
-    for (int s = 0; s < MAX_SCOREBOARD; ++s)
-    {
-        if (foeSend.wanted[s] && (s >= svs.maxclients || !svs.clients[s].active))
-        {
-            foeSend.wanted[s] = false; // (gone: a new player in the slot asks for himself)
-        }
-        any = any || foeSend.wanted[s];
-    }
-    return any;
-}
-
-// SV_SendClientDatagram: this frame's swings to a remote client drawing them, as many records as fit (unreliable: a
-// frame it gets no datagram for, or a lost one, is a gap in the trail).
-extern "C" void VR_WriteMeleeArcs(sizebuf_t* msg, client_s* client)
-{
-    const int slot = static_cast<int>(client - svs.clients);
-    if (foeSend.count == 0 || !(sv.protocolflags & PRFL_QUAKEVR) || slot < 0 || slot >= MAX_SCOREBOARD ||
-        !foeSend.wanted[slot] || SV_IsLocalClient(client))
-    {
-        return;
-    }
-    constexpr int recMost = 2 + 1 + 6 * 4; // a record's bytes at most (coordinates of 4 bytes)
-    if (msg->maxsize - msg->cursize < 3 + recMost)
-    {
-        return;
-    }
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_MELEEARC);
-    const int countAt = msg->cursize;
-    MSG_WriteByte(msg, 0);
-    int written = 0;
-    for (int i = 0; i < foeSend.count && msg->maxsize - msg->cursize >= recMost; ++i)
-    {
-        const FoeSend::Rec& r = foeSend.recs[i];
-        MSG_WriteShort(msg, r.ent);
-        MSG_WriteByte(msg, r.what | (r.fast ? 128 : 0));
-        for (int k = 0; k < 3; ++k)
-        {
-            MSG_WriteCoord(msg, r.a[k], sv.protocolflags);
-        }
-        if (r.what == 0)
-        {
-            for (int k = 0; k < 3; ++k)
-            {
-                MSG_WriteCoord(msg, r.b[k], sv.protocolflags);
-            }
-        }
-        ++written;
-    }
-    msg->data[countAt] = static_cast<byte>(written);
+    seat::forEachLocalSeat([&](const SeatCtx& ctx) { keepFoe(overlays.get(ctx).foes, ent, what, a, b, v); });
 }
 
 void qvr::meleeshow::parseFoes()
@@ -435,25 +337,26 @@ void qvr::meleeshow::parseFoes()
                 b[k] = MSG_ReadCoord(cl.protocolflags);
             }
         }
-        if (!sv.active) // (a listen host keeps the server's own: addFoe)
+        if (!svstatus::local().active) // (a listen host keeps the server's own: addFoe)
         {
-            keepFoe(ent, what, a, b, what == 6 ? -1.f : ((bits & 128) ? 1.f : 0.f));
+            keepFoe(viewOverlay().foes, ent, what, a, b, what == 6 ? -1.f : ((bits & 128) ? 1.f : 0.f));
         }
     }
 }
 
 int qvr::meleeshow::foeDrawnFrames()
 {
-    return foeShows.drawnFrames;
+    return viewOverlay().foes.drawnFrames;
 }
 
 int qvr::meleeshow::foeDrawnSegments()
 {
-    return foeShows.drawnSegments;
+    return viewOverlay().foes.drawnSegments;
 }
 
 bool qvr::meleeshow::lastLine(int hand, glm::vec3& nearEnd, glm::vec3& grip, glm::vec3& tip)
 {
+    const auto& meleeShows = viewOverlay().hands;
     if (hand < 0 || hand > 1 || meleeShows[hand].last < 0)
     {
         return false;
@@ -476,7 +379,8 @@ bool qvr::meleeshow::lastStrikeFrom(int hand, glm::vec3& at)
     {
         return false;
     }
-    at = meleeShows[hand].frames[meleeShows[hand].last].strikeFrom;
+    const auto& meleeShows = viewOverlay().hands;
+    at                     = meleeShows[hand].frames[meleeShows[hand].last].strikeFrom;
     return at != glm::vec3{0.f};
 }
 
@@ -581,8 +485,8 @@ void qvr::meleeshow::draw(const glm::vec3& eye)
 {
     askFoes();
     // (the hands' come from this game's own server; the armed humanoids' on a remote client too: parseFoes)
-    const bool blades = vr_debug_melee_blades.value != 0.f && sv.active;
-    const bool foes   = vr_enemy_melee_arc_show.value != 0.f && (sv.active || cls.state == ca_connected);
+    const bool blades = vr_debug_melee_blades.value != 0.f && svstatus::local().active;
+    const bool foes   = vr_enemy_melee_arc_show.value != 0.f && (svstatus::local().active || cls.state == ca_connected);
     if (!blades && !foes)
     {
         return;
@@ -590,13 +494,14 @@ void qvr::meleeshow::draw(const glm::vec3& eye)
     const float now = showNow();
     if (blades)
     {
-        for (const ShowHand& h : meleeShows)
+        for (const ShowHand& h : viewOverlay().hands)
         {
             drawHand(h, eye, now);
         }
     }
     if (foes)
     {
+        auto& foeShows = viewOverlay().foes;
         // (Show Melee Arcs: the armed humanoids' swings, as the hands' are drawn)
         bool any = false;
         for (const FoeShow& s : foeShows.slots)

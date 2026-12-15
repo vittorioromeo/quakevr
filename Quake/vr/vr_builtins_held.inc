@@ -1327,7 +1327,8 @@ void PF_meleeshow()
 {
     const float* a = G_VECTOR(OFS_PARM2);
     const float* b = G_VECTOR(OFS_PARM3);
-    meleeshow::add(static_cast<int>(G_FLOAT(OFS_PARM0)),
+    meleeshow::add(progs::loopbackSeat(PROG_TO_EDICT(pr_global_struct->self)),
+                   static_cast<int>(G_FLOAT(OFS_PARM0)),
                    static_cast<int>(G_FLOAT(OFS_PARM1)),
                    geom::vec(a),
                    geom::vec(b),

@@ -12048,3 +12048,9 @@ Windows dev and both release variants, native Android, 106 probes and 84 seat ch
 Client submission identifies the caller and validates reply ownership. Local actions resolve the requesting seat, and the server owns box occupancy, edits and test entities. The test resolves a seat to its server slot before checking the ladder hold.
 
 Windows dev and release with and without tests, native Android, boundary checks, 38 action checks, 30 splitscreen checks, 22 multiplayer checks and the Fire tab scenario passed.
+
+### Separate melee trail requests and local overlays (2026-12-15)
+
+Enemy trail subscriptions clear on connection replacement, the server frame owns outgoing samples and each seat owns its trails and request flag. A local hand trail routes through the originating player's socket.
+
+Windows dev, release with and without tests, native Android, boundary checks, 84 seat checks and multiplayer melee (37) and arcs (9) passed. Both debug-view harnesses also compared a bot's first grab capsule (off hand) to its second weapon (main hand), reproduced on before46.

@@ -21,7 +21,7 @@ namespace qvr::meleeshow
 // tip, v 1 fast enough to strike); 1 its near end (a); 2 a swept line (a to b, v its thickness); 3 a head's box (a, b:
 // admeleehead's low and high corners, shares of the line); 4 the head's line (a the hand, b the tip); 5 the head's
 // model +y (a); 6 a blow landed (a where; v its damage, -1 not known: a wall, or the contact before the damage).
-void add(int hand, int what, const glm::vec3& a, const glm::vec3& b, float v);
+void add(int seatIndex, int hand, int what, const glm::vec3& a, const glm::vec3& b, float v);
 
 // Show Melee Arcs (vr_enemy_melee_arc_show): an armed humanoid's swinging weapon (edict number `ent`) this server
 // frame, from QC's builtin meleeshowfoe (vr_meleerules.qc VR_MeleeArc_ShowSwings): the same `what` as add's (0 begins

@@ -3168,8 +3168,8 @@ Quake/vr/vr_meleehud.cpp|@cl 4
 Quake/vr/vr_meleehud.cpp|@seat::current 1
 Quake/vr/vr_meleeroom_server.cpp|@sv 7
 Quake/vr/vr_meleeshow.cpp|@cl 3
-Quake/vr/vr_meleeshow.cpp|@sv 12
-Quake/vr/vr_meleeshow.cpp|meleeShows 1
+Quake/vr/vr_meleeshow.cpp|@currentCtx 1
+Quake/vr/vr_meleeshow_server.cpp|@sv 6
 Quake/vr/vr_meleetell.cpp|@sv 1
 Quake/vr/vr_mem.cpp|head 1
 Quake/vr/vr_mem.cpp|resetHead 1
@@ -5894,9 +5894,6 @@ reviewed:Quake/vr/vr_meleeaudit.cpp|handCams 1
 reviewed:Quake/vr/vr_meleeaudit.cpp|st 1
 reviewed:Quake/vr/vr_meleeaudit.cpp|ut 1
 reviewed:Quake/vr/vr_meleeroom.cpp|state 1
-reviewed:Quake/vr/vr_meleeshow.cpp|foeAsked 1
-reviewed:Quake/vr/vr_meleeshow.cpp|foeSend 1
-reviewed:Quake/vr/vr_meleeshow.cpp|foeShows 1
 reviewed:Quake/vr/vr_meleetell.cpp|found 1
 reviewed:Quake/vr/vr_meleetell.cpp|gen 1
 reviewed:Quake/vr/vr_meleetell.cpp|lacking 1

@@ -56,7 +56,6 @@ vr/vr_lookout_test
 vr/vr_lootbeams
 vr/vr_main
 vr/vr_meleeaudit
-vr/vr_meleeshow
 vr/vr_motion
 vr/vr_motion_play
 vr/vr_motion_review

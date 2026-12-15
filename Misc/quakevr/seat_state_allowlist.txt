@@ -16,3 +16,5 @@ Quake/vr/vr_rigseq_server.cpp|serverPlays Active sequences and VM field bindings
 Quake/vr/vr_arenaxray_server.cpp|marks Reliable arena marks and sparse update lists last for one server world.
 Quake/vr/vr_tips_server.cpp|serverTips Map-authored tips entries last until server world teardown.
 Quake/vr/vr_worldtext_server.cpp|serverTexts Map-authored worldtext entries last until server world teardown.
+Quake/vr/vr_meleeshow_server.cpp|frames Arc records belong to one authoritative server frame and clear on map reset.
+Quake/vr/vr_meleeshow_server.cpp|subscriptions Requests belong to their connection and clear before its slot is reused.

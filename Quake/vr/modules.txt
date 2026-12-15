@@ -421,3 +421,5 @@ client local vr/vr_toolact_client
 server authoritative vr/vr_brush_action
 client local vr/vr_toolsync_test
 server authoritative vr/vr_toolsync_server_test
+client local vr/vr_meleeshow
+server authoritative vr/vr_meleeshow_server
