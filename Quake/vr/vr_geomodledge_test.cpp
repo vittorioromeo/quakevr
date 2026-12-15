@@ -111,7 +111,7 @@ QVR_DEBUG_CMD void test_f()
     char        name[64];
     q_snprintf(name, sizeof(name), "geomodledge_%s", phase);
     testkit::Tally t;
-    if (!sv.active || !progs::localPlayer() || strcmp(sv.name, "vrmantle") != 0)
+    if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()) || strcmp(sv.name, "vrmantle") != 0)
     {
         Con_Printf("vr_geomodledge_test before|carve|after: a game you host on map vrmantle, vr_geomod 1\n");
         t.check(false, name, "not on vrmantle");
@@ -119,7 +119,7 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              pl = progs::localPlayer();
+    edict_t*              pl = progs::placementPlayer(Cmd_LocalSeat());
     climb::TryHold        h;
     if (!strcmp(phase, "before"))
     {

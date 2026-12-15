@@ -671,7 +671,7 @@ void testFrame()
     {
         return;
     }
-    edict_t*       p    = progs::playerEdict();
+    edict_t*       p    = progs::playerBySlot(0);
     const edict_t* lift = sv.active && crush.shaft < static_cast<int>(mapShafts.size())
                               ? moverOf(mapShafts[crush.shaft])
                               : nullptr;

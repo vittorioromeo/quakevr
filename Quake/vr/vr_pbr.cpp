@@ -19,6 +19,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/String/String.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
 #include "cvars/vr_cvars_misc_p.hpp"

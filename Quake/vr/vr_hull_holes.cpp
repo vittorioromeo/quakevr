@@ -1834,7 +1834,7 @@ void census_f()
 void near_f()
 {
     const Brushes* bp     = sv.active ? worldBrushes(sv.worldmodel) : nullptr;
-    const edict_t* player = progs::localPlayer();
+    const edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
     if (!bp || !player)
     {
         Con_Printf("vr_hull_holes_near: needs a map\n");
@@ -2035,7 +2035,7 @@ void holeTest_f()
     const bool     on   = vr_hull_holes.value != 0.f;
     const char*    name = on ? "brushholes" : "brushholes_off";
     testkit::Tally t;
-    edict_t*       player = progs::localPlayer();
+    edict_t*       player = progs::placementPlayer(Cmd_LocalSeat());
     if (player && sv.worldmodel && !ZA_STRCMP(sv.worldmodel->name, "maps/dm1.bsp"))
     {
         holeTestDm1(player, on);

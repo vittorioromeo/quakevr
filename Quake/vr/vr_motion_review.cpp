@@ -1841,7 +1841,7 @@ void playGhost()
                              ? t->status->verdict + (t->status->reason.empty() ? "" : ": " + t->status->reason)
                              : za::String{"not evaluated"};
     ghost.replayEvents = t->status && !t->stale ? replayEventsOf(t->status->events) : za::Vector<ReplayEvent>{};
-    ghost.ownerSeat    = seatobs::commandSeat();
+    ghost.ownerSeat    = CL_SeatIndex();
     ghost.world        = cl.worldmodel;
     ghost.active       = true;
     ghost.anchored     = false;

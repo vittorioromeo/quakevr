@@ -37,6 +37,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_view.hpp"
 #include "vr_agarmor.hpp"

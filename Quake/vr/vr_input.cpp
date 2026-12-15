@@ -1247,7 +1247,7 @@ void stickCheck(bool ok, const char* what)
 
 [[nodiscard]] localmotion::Sample stickPlayer()
 {
-    return localmotion::hosted(seatobs::commandSeat());
+    return localmotion::hosted(CL_SeatIndex());
 }
 [[nodiscard]] float stickPlayerSpeed(const localmotion::Sample& p)
 {
@@ -1280,7 +1280,7 @@ void stickTestFinish()
     stickTest.stick  = glm::vec2{0.f};
     stickTestRestore();
     if (stickTest.index > 0)
-        seatobs::setNoclip(seatobs::commandSeat(), false);
+        seatobs::setNoclip(CL_SeatIndex(), false);
     qvr::testkit::verdict(stickTest.run == 100 ? "stick line test"
                           : stickTest.run >= 0 ? "stick run test"
                                                : "stick curve test",
@@ -1398,7 +1398,7 @@ void stickTestSetCase()
     const float rad = c.angle * (3.14159265f / 180.f);
     t.stick         = {c.push * glm::sin(rad), c.push * glm::cos(rad)};
     t.frames        = 0;
-    const int seat  = seatobs::commandSeat();
+    const int seat  = CL_SeatIndex();
     seatobs::setNoclip(seat, c.where == 2);
     seatobs::place(seat, c.where == 1 ? glm::vec3{384.f, -256.f, -64.f} : t.start, true);
 }
@@ -1472,7 +1472,7 @@ void stickTest_f()
         t.start = {p.origin[0], p.origin[1], p.origin[2]};
     }
     if (p.noclip)
-        seatobs::walk(seatobs::commandSeat());
+        seatobs::walk(CL_SeatIndex());
     t.active = true;
     t.index  = 0;
     stickTestSetCase();
@@ -1756,7 +1756,7 @@ void stickRunPlace(const localmotion::Sample& p, bool still)
     auto start = stickTest.start;
     if (!still)
         start.z = p.origin.z;
-    seatobs::place(seatobs::commandSeat(), start, still);
+    seatobs::place(CL_SeatIndex(), start, still);
 }
 
 void stickRunStart(int r)
@@ -1807,7 +1807,7 @@ void stickRun_f()
                                     static_cast<float>(atof(Cmd_Argv(3)))}
                         : glm::vec3{p.origin[0], p.origin[1], p.origin[2]};
     if (p.noclip)
-        seatobs::walk(seatobs::commandSeat());
+        seatobs::walk(CL_SeatIndex());
     Con_Printf("stick run: vr_deadzone_outer %g, vr_move_snap %g, vr_move_hold %g, vr_display_clock %g, from %.0f %.0f %.0f\n",
                vr_deadzone_outer.value,
                vr_move_snap.value,
@@ -2123,7 +2123,7 @@ void noclipFlyFinish()
     NoclipFlyTest& t = noclipFlyTest;
     t.active         = false;
     Cvar_SetValueQuick(&vr_movement_mode, t.mode);
-    seatobs::setNoclip(seatobs::commandSeat(), false);
+    seatobs::setNoclip(CL_SeatIndex(), false);
     noclip_anglehack = false;
     t.tally.verdict("noclip fly test");
 }
@@ -2192,7 +2192,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     const int            f = t.frames++;
     if (f == 0)
     {
-        seatobs::setNoclip(seatobs::commandSeat(), true);
+        seatobs::setNoclip(CL_SeatIndex(), true);
         noclip_anglehack = true;
         Cvar_SetValueQuick(&vr_movement_mode, c.input == 4 ? 0.f : 1.f);
         noclipFlyLookAt(c.pitch);
@@ -2203,7 +2203,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     }
     if (f < noclipFlyLook)
     {
-        seatobs::place(seatobs::commandSeat(), t.start, true);
+        seatobs::place(CL_SeatIndex(), t.start, true);
         moveAxes = glm::vec2{0.f};
         return;
     }

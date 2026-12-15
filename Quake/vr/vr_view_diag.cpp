@@ -693,7 +693,7 @@ void ragdollHandProbe_f()
             continue;
         }
         const char*     name = hand == HAND_MAIN ? "main" : "off";
-        const float     lag  = observations::reach(seatobs::commandSeat(), hand);
+        const float     lag  = observations::reach(CL_SeatIndex(), hand);
         const LimbEase& e    = limbEase()[hand];
         Con_Printf(
             "ragdoll hand %s: edict %d part %d; the limb's held point %.1f cm from the hand (the spring's lag and sag); "

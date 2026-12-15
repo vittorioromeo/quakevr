@@ -119,10 +119,12 @@ void pressTest_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player   = progs::playerEdict();
-    const glm::vec3       eye      = vec(player->v.origin);
-    int                   best     = 0;
-    float                 bestDist = 1e30f;
+    edict_t*              player = progs::loopbackPlayer(0);
+    if (!player)
+        return;
+    const glm::vec3 eye      = vec(player->v.origin);
+    int             best     = 0;
+    float           bestDist = 1e30f;
     for (int num = svs.maxclients + 1; num < qcvm->num_edicts && num < static_cast<int>(world->slots.size()); num++)
     {
         const Slot& s = world->slots[static_cast<za::SizeT>(num)];
@@ -212,6 +214,12 @@ void pressTestFrame()
     {
         return;
     }
+    auto* const primary = progs::loopbackPlayer(0);
+    if (!primary)
+    {
+        pressFinish("mock player disconnected");
+        return;
+    }
     const float dt = static_cast<float>(host_frametime);
     const Slot* s  = press.prop < static_cast<int>(world->slots.size())
                          ? &world->slots[static_cast<za::SizeT>(press.prop)]
@@ -285,7 +293,7 @@ void pressTestFrame()
     {
         press.nextLine   = qcvm->time + (press.touched && press.hand > press.touchedAt - 2.f ? 0.0 : 0.25);
         const int   ofs  = progs::handFields(press.which).pos;
-        const float game = ofs >= 0 ? fieldVec(EDICT_NUM(1), ofs).z - press.over.z : 0.f;
+        const float game = ofs >= 0 ? fieldVec(primary, ofs).z - press.over.z : 0.f;
         Con_Printf("presstest: t %.2f hand %+.1f over the top (the game's %+.1f); prop low %+.2f, %.2f m/s; held back %.2f\n",
                    qcvm->time - press.start,
                    press.hand,

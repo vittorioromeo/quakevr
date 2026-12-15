@@ -12,10 +12,12 @@
 #include <glm/gtc/constants.hpp>
 #include "common.h"
 #include "cmd.h"
+#include "cvar.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"
 #include "vr_progs.hpp"
+#include "vr_connection.hpp"
 #include "vr_weight.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
@@ -37,18 +39,17 @@ namespace
 
 using namespace progs;
 
-float heldAt = -1.f; // vr_debug_stamina_hold: the share the game's stamina is kept at (-1: not yet taken)
-
-// The local server's player, its stamina's fields (the VR progs), or null.
-[[nodiscard]] edict_t* player()
+// An explicit test command selects the connection to hold. Reset on disconnect, including slot reuse.
+struct StaminaHold
 {
-    edict_t* const p = localPlayer();
-    if (!p || !bindings().isVrProgs)
-    {
-        return nullptr;
-    }
+    float share = -1.f;
+};
+seat::PerConnection<StaminaHold, seat::Replication::Authoritative> holds{"stamina test"};
+
+[[nodiscard]] bool hasStamina()
+{
     const FieldOffsets& f = fields();
-    return f.vr_stamina_used >= 0 && f.vr_stamina_time >= 0 ? p : nullptr;
+    return bindings().isVrProgs && f.vr_stamina_used >= 0 && f.vr_stamina_time >= 0;
 }
 
 // The game's stamina to `share` (0..1), none coming back for vr_parry_stamina_delay. On the server's VM.
@@ -62,14 +63,13 @@ void setStamina(edict_t* ent, float share)
 // vr_stamina_set <0..1>: the game's stamina at that share (0: none, 1: rested); with vr_debug_stamina_hold, kept there.
 void set_f()
 {
-    qcvm_t* oldvm = nullptr;
     if (!sv.active)
     {
         Con_Printf("vr_stamina_set: no local game\n");
         return;
     }
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    if (edict_t* ent = player())
+    const ServerVm vm;
+    if (edict_t* ent = placementPlayer(Cmd_LocalSeat()); ent && hasStamina())
     {
         const float before = progs::staminaLeft(ent) / progs::staminaMax();
         if (Cmd_Argc() < 2)
@@ -80,7 +80,8 @@ void set_f()
         {
             const float share = za::clamp(Q_atof(Cmd_Argv(1)), 0.f, 1.f);
             setStamina(ent, share);
-            heldAt = share;
+            if (vr_debug_stamina_hold.value)
+                holds.get(clientSlot(ent)).share = share;
             Con_Printf("stamina: %.2f (was %.2f)%s\n", share, before, vr_debug_stamina_hold.value ? ", held" : "");
         }
     }
@@ -88,35 +89,41 @@ void set_f()
     {
         Con_Printf("vr_stamina_set: no Quake VR progs\n");
     }
-    PR_PopQCVM(oldvm);
 }
 
 } // namespace
 
 void serverFrame()
 {
-    if (!vr_debug_stamina_hold.value)
-    {
-        heldAt = -1.f;
+    if (!vr_debug_stamina_hold.value || !sv.active || !hasStamina())
         return;
-    }
-    if (!sv.active)
+    const progs::ServerVm vm;
+    for (int slot = 0; slot < svs.maxclients; ++slot)
     {
-        return;
-    }
-    progs::ServerVm serverVm;
-    if (edict_t* ent = player())
-    {
-        if (heldAt < 0.f)
+        float& share  = holds.get(slot).share;
+        auto&  client = svs.clients[slot];
+        if (!client.active || !client.edict)
+            continue;
+        if (share < 0.f)
         {
-            heldAt = progs::staminaLeft(ent) / progs::staminaMax();
+            // With no explicit target the debug toggle tracks the primary local player only.
+            if (progs::loopbackSeat(client.edict) != 0)
+                continue;
+            share = progs::staminaLeft(client.edict) / progs::staminaMax();
         }
-        setStamina(ent, heldAt);
+        setStamina(client.edict, share);
     }
 }
 
 void registerCommands()
 {
+    Cvar_SetCallback(&vr_debug_stamina_hold,
+                     [](cvar_t* var)
+    {
+        if (!var->value)
+            for (int i = 0; i < MAX_SCOREBOARD; ++i)
+                holds.get(i) = {};
+    });
     Cmd_AddCommand("vr_stamina_set", set_f);
 }
 

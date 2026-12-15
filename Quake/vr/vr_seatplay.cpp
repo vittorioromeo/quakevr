@@ -356,10 +356,10 @@ void checkJoined(const char* when)
           va("%s: seat 2's client views its own player (entity %d)", when, n1 ? n1->cstate.viewentity : -1));
     {
         const Scope in(at(1));
-        check(seatobs::hostSlot() == slot,
-              va("%s: seat 2's own slot is its seat's (progs::hostSlot %d)", when, seatobs::hostSlot()));
+        check(seatobs::playerSlot(CL_SeatIndex()) == slot,
+              va("%s: seat 2's own slot is its seat's (player slot %d)", when, seatobs::playerSlot(CL_SeatIndex())));
     }
-    check(seatobs::hostSlot() == 0, "seat 1's own slot is still 0");
+    check(seatobs::playerSlot(CL_SeatIndex()) == 0, "seat 1's own slot is still 0");
     check(inPlay() == 2 && !Host_SeatsMaySave("s0") && Host_SeatsMaySave("autosave/coop~e1m1"),
           "two seats: a save refused, the level-start coop autosave allowed");
 }

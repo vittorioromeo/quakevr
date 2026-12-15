@@ -2114,7 +2114,7 @@ namespace qvr::box3d
 {
 bool  canRagdoll(edict_t* ent);
 float headPropMass(const char* model);
-int   nearestProp();
+int   nearestProp(int seatIndex);
 int   nearestProp(const edict_t* player);
 float propMass(edict_t* ent);
 bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass, float restitution, float most);

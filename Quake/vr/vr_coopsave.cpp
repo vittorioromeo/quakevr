@@ -372,8 +372,8 @@ extern "C" int VR_CoopPickSlot(const char* name, const char* key, int isLocal)
         return -1;
     }
     const int slots = za::min(svs.maxclients, MAX_SCOREBOARD);
-    // The host's own client (the loopback) always takes slot 0: every "own player" path reads his edict and hands there
-    // (progs::hostSlot). In a loaded coop game whose slot 0 was saved for another name (the host renamed, or the save
+    // Quake's save format reserves slot 0 for the host. In a loaded coop game whose slot 0
+    // was saved for another name (the host renamed, or the save
     // made by another host or a dedicated server), his own saved block, if he has one, is swapped into slot 0 first:
     // his name and level-start parms are his, the body in slot 0 is the one saved there (and the other player, back by
     // his name, takes the host's saved slot and body). With no block of his he takes slot 0's saved player.

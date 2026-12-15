@@ -51,42 +51,39 @@ haptic-direct Quake/vr/vr_menuui.cpp 1  # ungated or combined-condition be->hapt
 haptic-direct Quake/vr/vr_shock.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 
 # --- qcvm-push: use progs::ServerVm vm; (vr_progs.hpp)
-qcvm-push Quake/vr/vr_backend_mock.cpp 8  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_builtins.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_chainsaw.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_crates.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_debris.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_fatigue.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_flashlight.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_hitmodel.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_hitmodel_diag.cpp 3  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_hull_diag.cpp 3  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_modelcollide.cpp 2  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_motion.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_progs.hpp 1  # canonical
 qcvm-push Quake/vr/vr_rigid.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_server.cpp 2  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_trace.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_view_hands.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
-qcvm-push Quake/vr/vr_wounds.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 
-# --- player-edict: use progs::localPlayer() / progs::playerEdict() (vr_progs.hpp)
-player-edict Quake/vr/vr_backend_mock.cpp 3  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_box3d_presstest.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_box3d_striketest.cpp 4  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_box3d_struggle.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_chainsaw.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_foegrab.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_foegrab_diag.cpp 4  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_held.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_menuui.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_portals.cpp 2  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_portals_gates.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_progs.hpp 1  # canonical
-player-edict Quake/vr/vr_ragtest.cpp 4  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_ragtool.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_rigseq.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_rigstudio.cpp 1  # guard differs (ROUND23 'player edict', Left list)
+# --- fixed-player: fixed slots and primary views require a reason.
+fixed-player Quake/vr/vr_box3d_presstest.cpp 2  # Primary mock headset only.
+fixed-player Quake/vr/vr_box3d_striketest.cpp 2  # Primary mock headset only.
+fixed-player Quake/vr/vr_box3d_struggle.cpp 1  # Forced struggle test subject.
+fixed-player Quake/vr/vr_bullettime_server.cpp 1  # Solo meter guarded by maxclients == 1.
+fixed-player Quake/vr/vr_campaign_server.cpp 1  # Save summary uses the Quake host slot.
+fixed-player Quake/vr/vr_climbrope.cpp 1  # Single-player rope test fixture.
+fixed-player Quake/vr/vr_dazzletest.cpp 5  # Primary studio subject.
+fixed-player Quake/vr/vr_foegrab_diag.cpp 2  # Primary headset gesture diagnostics.
+fixed-player Quake/vr/vr_hosterror.cpp 2  # Host error recovery fixture.
+fixed-player Quake/vr/vr_menu_server.cpp 1  # Solo hunting menu guarded by maxclients == 1.
+fixed-player Quake/vr/vr_nav.cpp 5  # Scripted navigation scenes target the fixture player.
+fixed-player Quake/vr/vr_navshaft.cpp 1  # Shaft navigation fixture.
+fixed-player Quake/vr/vr_netragdoll_server.cpp 1  # Dedicated log reference slot only.
+fixed-player Quake/vr/vr_physics.cpp 1  # Grab benchmark fixture.
+fixed-player Quake/vr/vr_posecompare.cpp 1  # Primary studio subject.
+fixed-player Quake/vr/vr_ragtest.cpp 5  # Single-player scripted ragdoll fixture.
+fixed-player Quake/vr/vr_scenario.cpp 3  # Primary scene driver.
+fixed-player Quake/vr/vr_seatsync_server.cpp 4  # Two-seat test initiator.
+fixed-player Quake/vr/vr_server.cpp 3  # Sound loop fixture.
+fixed-player Quake/vr/vr_toolgun.cpp 1  # Single-player spawn sweep fixture.
+fixed-player Quake/vr/vr_toolsync_server_test.cpp 1  # Two-seat synchronization fixture.
+
+# --- player-edict: use progs::loopbackPlayer(seat) / progs::placementPlayer(Cmd_LocalSeat()) (vr_progs.hpp)
 
 # --- cvar-by-name: use the cvar_t directly: vr_x.value
 

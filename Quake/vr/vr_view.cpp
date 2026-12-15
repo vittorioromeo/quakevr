@@ -7560,23 +7560,23 @@ extern "C" void VR_SetupViewEntities()
         ledges::debugDraw();    // vr_debug_ledges
         nav::debugDraw(s.head); // vr_nav_debug
         navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path
-        hull::holesDebugDraw(s.head, s.headAngles[YAW]); // vr_hull_holes_show
-        hitmodel::debugDraw();                           // vr_debug_hits
-        ambient::gridDebugDraw(s.head);                  // vr_model_light_grid_show
-        hitmodel::zonesDraw();                           // vr_debug_hitzones
-        agarmor::debugDraw();                            // vr_agarmor_debug
-        disarmviz::draw(s.head);                         // vr_debug_disarm
-        ledgeshow::draw(s.headAngles[YAW]);              // vr_knockdown_ledge_show
-        dirparryviz::draw(s.head);                       // vr_dirparry_debug
-        rope::debugDraw();                               // vr_debug_rope
-        axestick::debugDraw(s.head, s.headAngles);       // vr_debug_embed
-        foegrab::neckDebugDraw(s.head);                  // vr_foegrab_necksnap_debug
-        foegrab::grabDebugDraw(s.head);                  // vr_foegrab_lift_debug, vr_foegrab_throw_debug
-        box3d::struggleDraw(s.head);                     // vr_struggle_debug
-        bodycontact::meleeArcDraw(s.head);               // vr_enemy_melee_arc_show
-        bodycontact::aimConeDraw(s.head);                // vr_enemy_aim_show
-        meleeshow::draw(s.head);                         // vr_debug_melee_blades
-        flatkick::spotDraw();                            // vr_flat_kick_debug (kickspot)
+        hull::holesDebugDraw(s.head, s.headAngles[YAW]);                                  // vr_hull_holes_show
+        hitmodel::debugDraw();                                                            // vr_debug_hits
+        ambient::gridDebugDraw(s.head);                                                   // vr_model_light_grid_show
+        hitmodel::zonesDraw();                                                            // vr_debug_hitzones
+        agarmor::debugDraw();                                                             // vr_agarmor_debug
+        disarmviz::draw(s.head);                                                          // vr_debug_disarm
+        ledgeshow::draw(CL_SeatIndex(), s.headAngles[YAW], seatView().lastLedgeDistance); // vr_knockdown_ledge_show
+        dirparryviz::draw(s.head);                                                        // vr_dirparry_debug
+        rope::debugDraw();                                                                // vr_debug_rope
+        axestick::debugDraw(s.head, s.headAngles);                                        // vr_debug_embed
+        foegrab::neckDebugDraw(s.head);                                                   // vr_foegrab_necksnap_debug
+        foegrab::grabDebugDraw(s.head);    // vr_foegrab_lift_debug, vr_foegrab_throw_debug
+        box3d::struggleDraw(s.head);       // vr_struggle_debug
+        bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
+        bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
+        meleeshow::draw(s.head);           // vr_debug_melee_blades
+        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
         if (vr_debug_hand_bones.value)
         {
             drawHandBones();

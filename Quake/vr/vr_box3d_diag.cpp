@@ -456,7 +456,7 @@ void shapes_f()
             }
         }
     }
-    edict_t* player = progs::loopbackPlayer(seatobs::commandSeat());
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
     const auto number = static_cast<za::SizeT>(NUM_FOR_EDICT(player));
@@ -510,12 +510,6 @@ void shapes_f()
 
 // vr_physics_forcegrab <number | classname | props>: whether the force grab may take each (QC's
 // VR_Forcegrab_IsEligible, as the requesting player's hands search), for tests: an explosive box never.
-edict_t* commandPlayer()
-{
-    if (isDedicated)
-        return svs.maxclients > 0 ? progs::playerEdict() : nullptr;
-    return progs::loopbackPlayer(seatobs::commandSeat());
-}
 void forcegrabCheck_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -530,7 +524,7 @@ void forcegrabCheck_f()
         Con_Printf("vr_physics_forcegrab: no VR_Forcegrab_IsEligible in the progs\n");
         return;
     }
-    auto* player = commandPlayer();
+    auto* player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
     for (edict_t* e : entitiesNamed(Cmd_Argv(1)))
@@ -560,7 +554,7 @@ void spawn_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = commandPlayer();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
     vec3_t yaw{0.f, player->v.angles[1], 0.f};
@@ -646,7 +640,7 @@ void fling_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = commandPlayer();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
     za::Vector<edict_t*> list;

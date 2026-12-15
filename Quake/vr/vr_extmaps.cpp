@@ -24,6 +24,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "image.h"
 #include "vr_engine_render.hpp"
 
 #include "vr_mem.hpp"

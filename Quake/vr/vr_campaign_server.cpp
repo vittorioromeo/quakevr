@@ -17,7 +17,7 @@ bool loadNeedsDisconnect()
 SaveOwner saveOwner()
 {
     // Quake writes the host's character into the save summary, independent of the menu's seat.
-    const auto* host = svs.clients ? progs::playerEdict() : nullptr;
+    const auto* host = progs::playerBySlot(0);
     return host ? SaveOwner{static_cast<int>(host->v.health), static_cast<int>(host->v.armorvalue)} : SaveOwner{};
 }
 } // namespace qvr::campaign

@@ -51,13 +51,13 @@ namespace
 [[nodiscard]] trace_t svLine(const glm::vec3& a, const glm::vec3& b)
 {
     vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, zero{0.f, 0.f, 0.f};
-    return SV_Move(s, zero, zero, e, MOVE_NOMONSTERS, progs::localPlayer());
+    return SV_Move(s, zero, zero, e, MOVE_NOMONSTERS, progs::placementPlayer(Cmd_LocalSeat()));
 }
 
 // A flat world wall before the player at eye height, the same plane `aside` along it (either way).
 bool findWall(Wall& w, float skipYaw)
 {
-    const edict_t*  pl  = progs::localPlayer();
+    const edict_t*  pl  = progs::placementPlayer(Cmd_LocalSeat());
     const glm::vec3 eye = geom::vec(pl->v.origin) + glm::vec3{0.f, 0.f, 22.f};
     for (int k = 0; k < 24; ++k)
     {
@@ -101,7 +101,7 @@ void test_f()
 {
     testkit::Tally all;
     const char*    name = "geomodtrace";
-    if (!sv.active || !sv.worldmodel || !progs::localPlayer())
+    if (!sv.active || !sv.worldmodel || !progs::placementPlayer(Cmd_LocalSeat()))
     {
         all.check(false, name, "no map hosted");
         all.verdict(name);

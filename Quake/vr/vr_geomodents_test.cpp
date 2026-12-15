@@ -113,7 +113,7 @@ void probe(int sub, double side, glm::dvec3& from, glm::dvec3& to, double& halfL
     vec3_t s{static_cast<float>(a.x), static_cast<float>(a.y), static_cast<float>(a.z)};
     vec3_t e{static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z)};
     vec3_t z{0.f, 0.f, 0.f};
-    return SV_Move(s, z, z, e, MOVE_NOMONSTERS, progs::localPlayer());
+    return SV_Move(s, z, z, e, MOVE_NOMONSTERS, progs::placementPlayer(Cmd_LocalSeat()));
 }
 
 [[nodiscard]] int numOf(const trace_t& tr)
@@ -202,7 +202,7 @@ QVR_DEBUG_CMD void test_f()
     char        name[64];
     q_snprintf(name, sizeof(name), "geomodents_%s", phase);
     testkit::Tally t;
-    if (!sv.active || !progs::localPlayer() || !geomod::enabled() || !sv.worldmodel || sub <= 0 ||
+    if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()) || !geomod::enabled() || !sv.worldmodel || sub <= 0 ||
         sub >= sv.worldmodel->numsubmodels)
     {
         Con_Printf("vr_geomodents_test carve|ghost|untouched|after|nav|remove <submodel>: a game you host, vr_geomod 1\n");

@@ -212,7 +212,7 @@ void aim_f()
     }
     aimTally.reset();
     edict_t* const   ent     = EDICT_NUM(bot);
-    edict_t* const   shooter = progs::localPlayer();
+    edict_t* const   shooter = progs::placementPlayer(Cmd_LocalSeat());
     avatar::Skeleton k;
     glm::vec3        butt, muzzle, hand;
     Shape            s;
@@ -383,7 +383,7 @@ void poseApply(int pose)
 void poseChecks()
 {
     edict_t* const   ent     = EDICT_NUM(poseTest.bot);
-    edict_t* const   shooter = progs::localPlayer();
+    edict_t* const   shooter = progs::placementPlayer(Cmd_LocalSeat());
     avatar::Skeleton k;
     glm::vec3        placed;
     Shape            s;
@@ -728,7 +728,7 @@ void hitpose_f()
             // (its left side to you, for the pictures: a lean and a lying body seen across)
             ent->v.angles[YAW] = ent->v.v_angle[YAW] = anglemod(ent->v.v_angle[YAW] + 90.f);
         }
-        if (edict_t* const you = progs::localPlayer(); t.top && you)
+        if (edict_t* const you = progs::placementPlayer(Cmd_LocalSeat()); t.top && you)
         {
             // (you over it, noclipped, looking straight down: setpos's way, which a deathmatch refuses)
             you->v.movetype = MOVETYPE_NOCLIP;

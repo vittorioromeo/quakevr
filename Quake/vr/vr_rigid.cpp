@@ -500,7 +500,10 @@ void place_f()
     else if (!ZA_STRNCMP(which, "near:", 5))
     {
         // The nearest to the first player of a classname: what a test just let go of, whatever its edict number.
-        const glm::vec3 from = geom::vec(progs::playerEdict()->v.origin);
+        const auto* subject = progs::placementPlayer(Cmd_LocalSeat());
+        if (!subject)
+            return;
+        const glm::vec3 from = geom::vec(subject->v.origin);
         float           best = ZA_FLOAT_MAX;
         for (int i = 1; i < qcvm->num_edicts; i++)
         {
@@ -538,7 +541,9 @@ void place_f()
     if (const bool main = !ZA_STRCMP(Cmd_Argv(2), "main"); main || !ZA_STRCMP(Cmd_Argv(2), "off"))
     {
         // At the first player's hand, and so far along its forward, left and up.
-        edict_t*        player = progs::playerEdict();
+        edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
+        if (!player)
+            return;
         const glm::vec3 angles = fieldVec(player, progs::handFields(main).rot);
         const glm::vec3 at     = fieldVec(player, progs::handFields(main).pos) +
                                  held::axesFromAngles(&angles[0], true) * glm::vec3{arg(3), arg(4), arg(5)};

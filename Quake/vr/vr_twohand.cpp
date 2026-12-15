@@ -517,7 +517,7 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
     const bool wasHeld = th().shouldAim[holding];
     // (Flatscreen: let go as a gun's grip is, flatLetsGo; not at a wall, below.)
     const bool canGrab = client::grabbing(helping) && helperFree(helping) &&
-                         (wasHeld || !carry2h::reachesSkewered(helping)) && !flatLetsGo(holding, helping);
+                         (wasHeld || !carry2h::reachesSkewered(CL_SeatIndex(), helping)) && !flatLetsGo(holding, helping);
 
     // The grips (round 18). The grip point below the holding hand (GRIP_FOREGRIP): the blade along the
     // line from the helping hand through the holding hand. Unlike a gun's, it holds when the blade
@@ -1032,7 +1032,7 @@ bool startFree(const hands::State& s, const glm::vec3 (&originalRots)[2], int ho
 {
     if (!vr_weapon_grab_anywhere.value || slot < 0 || th().shouldAim[holding] || th().aimTransition[holding] > 0.f ||
         !client::grabbing(helping) || !helperFree(helping) || carrying(helping) || !candidate(helping) ||
-        !freshGrab(helping) || carry2h::reachesSkewered(helping))
+        !freshGrab(helping) || carry2h::reachesSkewered(CL_SeatIndex(), helping))
     {
         return false;
     }

@@ -395,7 +395,7 @@ void closequartersTest_f()
         l       = LastMove{};
         cqTally = testkit::Tally{};
         coast   = Coast{};
-        if (const edict_t* const p = progs::localPlayer())
+        if (const edict_t* const p = progs::placementPlayer(Cmd_LocalSeat()))
         {
             coast.from = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
         }
@@ -403,7 +403,7 @@ void closequartersTest_f()
     }
     if (!ZA_STRCMP(step, "coast"))
     {
-        edict_t* const p = progs::localPlayer();
+        edict_t* const p = progs::placementPlayer(Cmd_LocalSeat());
         if (!p)
         {
             return;

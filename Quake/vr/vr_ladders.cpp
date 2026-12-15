@@ -682,7 +682,7 @@ void laddersTest_f()
         return;
     }
     test       = LaddersTest{};
-    test.seat  = seatobs::commandSeat();
+    test.seat  = Cmd_LocalSeat();
     test.vr    = !ZA_STRCMP(Cmd_Argv(1), "vr");
     test.metal = !ZA_STRCMP(Cmd_Argv(2), "metal");
     if (test.vr)
@@ -696,7 +696,7 @@ void laddersTest_f()
 // (the test's search: ahead first), `side` units along the wall (for a pair side by side): a look for screenshots.
 void spawn_f()
 {
-    edict_t* pl = sv.active ? progs::loopbackPlayer(seatobs::commandSeat()) : nullptr;
+    edict_t* pl = sv.active ? progs::loopbackPlayer(Cmd_LocalSeat()) : nullptr;
     if (!pl || !fieldsThere())
     {
         Con_Printf("vr_ladder_spawn: in a game with Quake VR's progs\n");
@@ -1016,7 +1016,7 @@ void ladderPvsTest_f()
 {
     constexpr const char* name = "ladderpvs";
     testkit::Tally        t;
-    edict_t*              p = sv.active ? progs::loopbackPlayer(seatobs::commandSeat()) : nullptr;
+    edict_t*              p = sv.active ? progs::loopbackPlayer(Cmd_LocalSeat()) : nullptr;
     if (!t.check(p && !q_strcasecmp(sv.name, "e1m1"), name, "a game on e1m1 with a player"))
     {
         t.verdict(name);

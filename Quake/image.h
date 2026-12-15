@@ -31,15 +31,13 @@ extern "C" {
 #endif
 // QVR END
 
-//image.h -- image reading / writing
-#ifndef __cplusplus // QVR: C++ (the VR module) has no incomplete enums; vr/vr_engine.hpp declares Image_LoadImage itself
-enum srcformat;
-
-//be sure to free the hunk after using this loading function
+// QVR BEGIN: client image I/O, same declarations in C and C++
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+#error "Image loading and encoding belong to the client"
+#endif
+// The caller frees the hunk after use.
 byte *Image_LoadImage (const char *name, int *width, int *height, enum srcformat *fmt);
-#endif // QVR
-
-byte* Image_CopyFlipped (const void *src, int width, int height, int bpp);
+// QVR END
 
 qboolean Image_WriteTGA (const char *name, byte *data, int width, int height, int bpp, qboolean upsidedown);
 qboolean Image_WritePNG (const char *name, byte *data, int width, int height, int bpp, qboolean upsidedown);

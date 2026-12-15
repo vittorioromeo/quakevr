@@ -1626,7 +1626,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
         return m.ok;
     };
 
-    const bool  sample = local && beginSample(seatobs::commandSeat(), num, cl.time);
+    const bool  sample = local && beginSample(CL_SeatIndex(), num, cl.time);
     DrawnBeast* log    = drawnLog.count < maxLeather ? &drawnLog.beast[drawnLog.count++] : nullptr;
     if (log)
     {

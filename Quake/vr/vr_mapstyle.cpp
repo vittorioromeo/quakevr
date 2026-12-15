@@ -211,7 +211,7 @@ void here_f()
     {
         p = glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
     }
-    else if (const edict_t* e = progs::playerEdict())
+    else if (const edict_t* e = progs::placementPlayer(Cmd_LocalSeat()))
     {
         p = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
     }

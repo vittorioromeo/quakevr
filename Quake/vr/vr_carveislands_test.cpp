@@ -468,7 +468,7 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (audits && player)
     {
         audit(player);

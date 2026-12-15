@@ -350,12 +350,6 @@ struct ServerVm
     ServerVm& operator=(const ServerVm&) = delete;
 };
 
-// Legacy console and host dispatch. New features pass a seat explicitly.
-// The slot of this game's own client on the server it hosts: the loopback connection's (always 0 since the host's
-// client takes slot 0 even in a loaded coop game: VR_CoopPickSlot, REVIEW_MP_2026-11-18 finding 3); -1 when not
-// hosting, on a dedicated server, or before that client connects. Any current VM.
-[[nodiscard]] int hostSlot();
-
 // The client slot of server edict number `num` (a player's: 1 .. svs.maxclients), else -1. With clientSlot, the one
 // place for the range check the per-player stores each wrote by hand (REVIEW_MP_2026-11-18 finding 17).
 [[nodiscard]] inline int clientSlotOfNum(int num)
@@ -380,47 +374,13 @@ struct ServerVm
 [[nodiscard]] int loopbackSeat(const edict_t* player);
 
 // Only the specified local seat. A disconnected seat never inherits the host player.
-[[nodiscard]] inline edict_t* loopbackPlayer(int seatIndex)
-{
-    const int slot = seat::serverSlot(seatIndex);
-    return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
-}
+[[nodiscard]] edict_t* loopbackPlayer(int seatIndex);
 // Placement commands use their issuing seat. The dedicated console targets the first connected player.
 [[nodiscard]] edict_t* placementPlayer(int localSeat);
 
-// The local (listen) server's player, its own client's edict (hostSlot); null when not hosting or that client is not in
-// the game. A dedicated server's: client 0's, as before (it has no own client).
-[[nodiscard]] int             localPlayerSlot();
-[[nodiscard]] inline edict_t* localPlayer()
-{
-    if (!sv.active || svs.maxclients < 1)
-    {
-        return nullptr;
-    }
-    const int slot = localPlayerSlot();
-    return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
-}
-
-// The local server's first player slot, client 0's edict (edict 1), whether or not a client is in it yet; null when
-// not hosting. After an `if(!sv.active) return;` guard (svs.maxclients is always at least 1) it is the old
-// `EDICT_NUM(1)` with the server's VM current, and `svs.clients[0].edict`. Any current VM.
-// deskseattools (SPLITSCREEN.md section 44, "Tools"): client 0 is seat 1's player (the headset's in mixed seats). The
-// dev and debug tools (the studios, the toolgun's and the diag's test commands, the console's status prints) act for
-// him by design; the studios refuse to open for another seat (seat::devToolRefused). Gameplay a seat triggers (the
-// toolgun's picks and cheats, the vignette's shove) asks seatPlayer().
-[[nodiscard]] inline edict_t* playerEdict()
-{
-    return sv.active && svs.maxclients >= 1 ? svs.clients[0].edict : nullptr;
-}
-
-// The player of the seat this code runs for (the current seat's client on this machine's server: localPlayer), else
-// client 0's (playerEdict) as before: a dedicated server, or the seat's client not in the game yet. Null when not
-// hosting. Any current VM.
-[[nodiscard]] inline edict_t* seatPlayer()
-{
-    edict_t* const own = localPlayer();
-    return own ? own : playerEdict();
-}
+// A fixed server slot, even before sign-on. For save layout, solo rules and scripted fixtures only.
+// Gameplay takes its actor from the connection, or resolves an explicit local seat above.
+[[nodiscard]] edict_t* playerBySlot(int slot);
 
 // The local server's edict `num` in use (null: not hosting, out of range or free). Any current VM.
 [[nodiscard]] inline edict_t* edictAt(int num)

@@ -58,8 +58,8 @@ namespace
     edict_t* player = nullptr;
     for (const World::RagdollGrab& g : world->ragdollGrabs)
     {
-        // (The ragdoll tool's virtual hand is the physgun's hold, player 0: a hand of the first player's to the struggle.)
-        const bool toolHand = g.player == 0 && ragtool::active() && svs.maxclients >= 1;
+        // The virtual hand belongs to the seat that opened the ragdoll tool.
+        auto* const toolHand = g.player == 0 ? progs::loopbackPlayer(ragtool::ownerSeat()) : nullptr;
         if (g.num != r.num || g.tug || (g.player < 1 && !toolHand) || g.player > svs.maxclients || g.part < 0 ||
             g.part >= r.count || B3_IS_NULL(g.anchor) || !b3Body_IsValid(g.anchor) || B3_IS_NULL(g.joint) ||
             !b3Joint_IsValid(g.joint) || in.holds >= 2)
@@ -71,7 +71,8 @@ namespace
         h.hand                     = toolHand ? 1 : g.hand;
         h.at                       = glmv(b3Body_GetPosition(g.anchor));
         h.grip = glmv(b3Body_GetWorldPoint(r.body[static_cast<za::SizeT>(g.part)], b3Joint_GetLocalFrameB(g.joint).p));
-        player = player ? player : EDICT_NUM(toolHand ? 1 : g.player);
+        if (!player)
+            player = toolHand ? toolHand : EDICT_NUM(g.player);
     }
     // A test's (vr_struggle_force): held by its chest where it lies, by the first player.
     if (in.holds == 0 && vr_struggle_force.value != 0.f && svs.maxclients >= 1)
@@ -85,9 +86,9 @@ namespace
         in.holds                   = 1;
         h.part                     = chest;
         h.at = h.grip = glmv(b3Body_GetWorldCenter(r.body[static_cast<za::SizeT>(chest)]));
-        player        = EDICT_NUM(1);
+        player        = progs::playerBySlot(0);
     }
-    if (in.holds == 0)
+    if (in.holds == 0 || !player)
     {
         return "not held";
     }

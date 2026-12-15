@@ -7,7 +7,7 @@ namespace
 {
 edict_t* meterPlayer()
 {
-    return svs.maxclients == 1 ? progs::playerEdict() : nullptr;
+    return svs.maxclients == 1 ? progs::playerBySlot(0) : nullptr;
 }
 float* meterField(int offset)
 {

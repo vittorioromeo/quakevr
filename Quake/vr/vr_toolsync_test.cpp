@@ -830,7 +830,7 @@ void stageFrame()
             check(true, "the rail's DragEnd let go of the ladder");
             Cbuf_AddText("vr_toolact_wire 0; sv_toolgun_permanent_remote 0\n");
             {
-                const toolact::HostScope host;
+                const toolact::HostScope host{0};
                 toolact::Action          a;
                 a.op  = toolact::Op::Remove;
                 a.num = t.ladder;

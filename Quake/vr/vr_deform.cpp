@@ -711,7 +711,7 @@ void carve_f(ShapeKind kind)
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         Con_Printf("deform: no player\n");
@@ -792,7 +792,7 @@ void chunkWall_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         Con_Printf("deform: no player\n");
@@ -862,7 +862,7 @@ void carveWorld_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         Con_Printf("deform: no player\n");

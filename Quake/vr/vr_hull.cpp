@@ -4664,7 +4664,9 @@ void crouchStatus_f()
         return;
     }
     progs::ServerVm vm; // a console command: no VM is current
-    edict_t*        ent     = progs::playerEdict();
+    edict_t*        ent = progs::placementPlayer(Cmd_LocalSeat());
+    if (!ent)
+        return;
     const int       headOfs = progs::fields().headpos;
     const glm::vec3 head    = headOfs >= 0 ? progs::fieldVec(ent, headOfs) : glm::vec3{0.f};
     const float     eye     = head == glm::vec3{0.f} ? 0.f : head.z - (ent->v.origin[2] + ent->v.mins[2]);
@@ -4690,7 +4692,9 @@ void proneStatus_f()
         return;
     }
     progs::ServerVm vm; // a console command: no VM is current
-    edict_t*        ent = progs::playerEdict();
+    edict_t*        ent = progs::placementPlayer(Cmd_LocalSeat());
+    if (!ent)
+        return;
     const glm::vec3 head = progs::fields().headpos >= 0 ? progs::fieldVec(ent, progs::fields().headpos) : glm::vec3{0.f};
     const float eye = head == glm::vec3{0.f} ? 0.f : head.z - (ent->v.origin[2] + ent->v.mins[2]);
     float       levels[maxCrouchLevels];

@@ -62,7 +62,7 @@ def main():
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
     for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c",
-                 "gl_screen.c", "gl_rmain.c", "gl_rmisc.c"):
+                 "gl_screen.c", "gl_rmain.c", "gl_rmisc.c", "image.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
     for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c",
                  "sv_debug.c"):
@@ -70,6 +70,8 @@ def main():
     for header in ("server.h", "client.h"):
         for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c", "con_print.c"):
             check(unit, f'#include "{header}"', f"{header} is unavailable")
+    for unit in ("sv_user.c", "steam.c", "image_pixels.c"):
+        check(unit, '#include "image.h"', "Image loading and encoding belong to the client")
     for unit in ("sv_user.c", "cvar.c"):
         check(unit, '#include "vr/vr_api_client.h"', "Wrong side for vr_api_client.h")
     for unit in ("gl_sky.c", "cvar.c"):
@@ -93,6 +95,10 @@ def main():
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
     check(client, '#include "vr_engine_server.hpp"', "Server engine functions are unavailable")
+    player = '#include "vr_progs.hpp"\n'
+    check("vr/vr_server.cpp", player + "auto lookup = &qvr::progs::loopbackPlayer;")
+    for retired in ("localPlayer", "playerEdict", "seatPlayer", "hostSlot"):
+        check("vr/vr_server.cpp", player + f"auto lookup = &qvr::progs::{retired};", "no member named")
     check("vr/vr_server.cpp", '#include "vr_trace_client.hpp"', "Client-only header")
     check(client, '#include "server.h"', "server.h is unavailable")
     check("vr/vr_server.cpp", '#include "client.h"', "client.h is unavailable")

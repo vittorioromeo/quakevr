@@ -375,9 +375,9 @@ Player player(int seat)
     return out;
 }
 // Diagnostic for the legacy scoped tool dispatch. Expected slot comes from the explicit seat.
-int hostSlot()
+int playerSlot(int seat)
 {
-    return progs::hostSlot();
+    return progs::clientSlot(progs::loopbackPlayer(seat));
 }
 void setInventory(int seat, float health, float nails)
 {

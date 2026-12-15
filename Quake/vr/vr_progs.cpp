@@ -115,14 +115,26 @@ extern "C" void VR_SaveVisualLines(const char** decals, const char** wet, const 
 
 namespace qvr::progs
 {
+edict_t* playerBySlot(int slot)
+{
+    return sv.active && svs.clients && slot >= 0 && slot < svs.maxclients ? svs.clients[slot].edict : nullptr;
+}
+
+edict_t* loopbackPlayer(int seatIndex)
+{
+    const int slot = seat::serverSlot(seatIndex);
+    return slot >= 0 && svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
+}
+
 edict_t* placementPlayer(int localSeat)
 {
     if (!isDedicated)
         return loopbackPlayer(localSeat);
     if (cmd_source == src_command && svs.clients)
         for (int i = 0; i < svs.maxclients; ++i)
-            if (svs.clients[i].active && svs.clients[i].edict)
-                return svs.clients[i].edict;
+            if (svs.clients[i].active)
+                if (auto* player = playerBySlot(i))
+                    return player;
     return nullptr;
 }
 
@@ -292,6 +304,11 @@ const char* functionName(func_t id)
 
 namespace
 {
+bool serverProgsReady()
+{
+    return sv.active && sv.qcvm.progs;
+}
+
 // qcTestsPresent's last verdict (true until progs are seen: nothing is claimed missing).
 struct QcTestsVerdict
 {
@@ -308,7 +325,7 @@ bool qcTestsPresent()
     // (VR_TestImpulse: the test impulses' entry, QC/vr_impulse_test.qc, in every flavour with the tests.)
     // The menu builds outside the game's frames (qcvm is null there): the server's progs are looked in, the verdict
     // kept per progs (its CRC and function count) so a menu frame costs nothing.
-    if (!sv.active || !sv.qcvm.progs)
+    if (!serverProgsReady())
     {
         return qcTestsLast.present;
     }
@@ -347,7 +364,7 @@ namespace
 
 bool globalVec(const char* name, glm::vec3& out)
 {
-    if (!sv.active || !sv.qcvm.progs)
+    if (!serverProgsReady())
     {
         return false;
     }
@@ -368,7 +385,7 @@ bool globalVec(const char* name, glm::vec3& out)
 
 bool setGlobalEnt(const char* name, const edict_t* e)
 {
-    if (!sv.active || !sv.qcvm.progs)
+    if (!serverProgsReady())
     {
         return false;
     }

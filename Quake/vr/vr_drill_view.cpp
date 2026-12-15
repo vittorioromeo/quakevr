@@ -63,7 +63,7 @@ ViewStats& viewStats()
 }
 void observeCarve(int seat, const glm::vec3& centre)
 {
-    if (seat < 0 || seat != seatobs::commandSeat())
+    if (seat < 0 || seat != CL_SeatIndex())
         return;
     auto& counts = viewStats();
     // (the crosshair's point at rest: on a new one, his fresh hole's bottom, the aim still eases, and how far it

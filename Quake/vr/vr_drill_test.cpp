@@ -106,7 +106,7 @@ DrillTestState dts; // seat-shared: the test's state (one local game)
 
 [[nodiscard]] edict_t* testPlayer()
 {
-    return progs::loopbackPlayer(seatobs::commandSeat());
+    return progs::loopbackPlayer(Cmd_LocalSeat());
 }
 
 
@@ -660,7 +660,7 @@ void throughStart(testkit::Tally& t, const char* name, edict_t* p, const char* k
     s.linePush = push;
     // (the line's end: the wall's far side; with no room behind within 128 units, the ground: four spheres in)
     s.lineMost = best.dist + (best.thick < 128.f ? best.thick : r * 3.5f) + 1.f;
-    s.lineSeat = seatobs::commandSeat();
+    s.lineSeat = Cmd_LocalSeat();
     s.lineOn   = true;
     Con_Printf(
         "drill_through: start %s: the eye %.0f %.0f %.0f, the line %.2f %.2f %.2f meets it %.1f on (normal %.2f "
@@ -1051,7 +1051,7 @@ QVR_DEBUG_CMD void test_f()
             const glm::vec3 fwd  = glm::normalize(glm::vec3{dir.x, dir.y, 0.f});
             const float     far  = tr.fraction * 1024.f;
             const glm::vec3 from = geom::vec(p->v.origin);
-            const auto      box  = worldtrace::hostedMove(seatobs::commandSeat(),
+            const auto      box  = worldtrace::hostedMove(Cmd_LocalSeat(),
                                                           from,
                                                           geom::vec(p->v.mins),
                                                           geom::vec(p->v.maxs),

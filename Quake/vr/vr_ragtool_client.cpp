@@ -81,7 +81,7 @@ void registerOverlay()
 }
 void draw()
 {
-    if (owns(seatobs::commandSeat()))
+    if (owns(CL_SeatIndex()))
         showSubject(vrActive() ? 1.f : za::clamp(vr_ragtool_cam_dist.value / 40.f, 1.f, 12.f));
 }
 } // namespace qvr::ragtool
@@ -92,7 +92,7 @@ extern "C" int VR_RagtoolView(float* origin, float* angles)
 {
 
     glm::vec3 focus{};
-    if (!ragtool::cameraFocus(seatobs::commandSeat(), focus))
+    if (!ragtool::cameraFocus(CL_SeatIndex(), focus))
         return 0;
     const glm::vec3 a{cl.viewangles[0], cl.viewangles[1], 0.f};
     vec3_t          fwd, right, up, av{a.x, a.y, a.z};
@@ -114,7 +114,7 @@ extern "C" void VR_RagtoolOverlay(void)
 {
     // (Show Disarm Volumes', Show Directional Parry's lines too; and Show Melee Arcs', Show Aim Cones' and Show Melee
     // Blades': queued by the view in flatscreen play as in a headset's, drawn by none, his report 2026-11-25.)
-    const bool debugLines = ragtool::owns(seatobs::commandSeat()) || qvr::deathstudio::linesOn() || disarmviz::on() ||
+    const bool debugLines = ragtool::owns(CL_SeatIndex()) || qvr::deathstudio::linesOn() || disarmviz::on() ||
                             dirparryviz::on() || vr_enemy_melee_arc_show.value != 0.f ||
                             vr_enemy_aim_show.value != 0.f || vr_debug_melee_blades.value != 0.f ||
                             flatkick::spotShown(); // (kickspot: Show Front Kick Spot's)
@@ -131,7 +131,7 @@ extern "C" void VR_RagtoolOverlay(void)
 // Key_Event in the game: the tool's keys (nonzero: taken).
 extern "C" int VR_RagtoolKey(int key, int down)
 {
-    if (!ragtool::owns(seatobs::commandSeat()) || key_dest != key_game)
+    if (!ragtool::owns(CL_SeatIndex()) || key_dest != key_game)
     {
         return 0;
     }

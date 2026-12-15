@@ -163,7 +163,7 @@ void flatlegsweepReport_f()
         s.footSeen ? "at" : "unseen",
         s.footX,
         s.footY);
-    const GameReport r = reportFor(seatobs::commandSeat());
+    const GameReport r = reportFor(CL_SeatIndex());
     Con_Printf(
         "flatlegsweep: game sweeps %d stamina %.1f (paid %.2f) met %d down %d; last %d: tier %d, %.0f kg, chance %.2f, damage %.1f, "
         "result %g, foot at %.0f deg\n",
@@ -187,7 +187,7 @@ void init()
 {
     Cmd_AddCommand("vr_flat_legsweep_now", now_f);                   // a sweep, the console's way (crouched or not)
     Cmd_AddCommand("vr_flat_legsweep_report", flatlegsweepReport_f); // Debug > Reports
-    Cmd_AddCommand("vr_flat_legsweep_test", [] { startTest(seatobs::commandSeat()); }); // Debug > Tests
+    Cmd_AddCommand("vr_flat_legsweep_test", [] { startTest(CL_SeatIndex()); }); // Debug > Tests
 }
 
 bool wanted()
@@ -247,7 +247,7 @@ void press(const char* from)
 void frame(bool on)
 {
     Sweep&     s          = st();
-    const bool activeTest = testing(seatobs::commandSeat());
+    const bool activeTest = testing(CL_SeatIndex());
     if (activeTest)
         testFrame(cls.signon == SIGNONS, {s, flatkick::busy(), flatplay::crouchRatio()});
     if (!on)

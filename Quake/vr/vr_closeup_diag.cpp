@@ -174,7 +174,7 @@ void closeup_f()
                r_refdef.vieworg[1],
                r_refdef.vieworg[2],
                r_refdef.viewangles[1]);
-    stage(seatobs::commandSeat(), pairs, s.head, s.headAngles.y);
+    stage(CL_SeatIndex(), pairs, s.head, s.headAngles.y);
 }
 
 } // namespace

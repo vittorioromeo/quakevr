@@ -49,7 +49,7 @@ struct Wall
 [[nodiscard]] trace_t svLine(const glm::vec3& a, const glm::vec3& b)
 {
     vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, zero{0.f, 0.f, 0.f};
-    return SV_Move(s, zero, zero, e, MOVE_NOMONSTERS, progs::localPlayer());
+    return SV_Move(s, zero, zero, e, MOVE_NOMONSTERS, progs::placementPlayer(Cmd_LocalSeat()));
 }
 
 [[nodiscard]] bool solidAt(const glm::vec3& p)
@@ -78,7 +78,7 @@ struct Wall
 
 bool findWall(Wall& w)
 {
-    const glm::vec3 eye = geom::vec(progs::localPlayer()->v.origin) + glm::vec3{0.f, 0.f, 22.f};
+    const glm::vec3 eye = geom::vec(progs::placementPlayer(Cmd_LocalSeat())->v.origin) + glm::vec3{0.f, 0.f, 22.f};
     for (int k = 0; k < 72; ++k)
     {
         const float     yaw = glm::radians(5.f * static_cast<float>(k));
@@ -174,7 +174,7 @@ void carveTest_f()
 {
     testkit::Tally t;
     const char*    name = "geomodaudio";
-    if (!sv.active || !sv.worldmodel || !progs::localPlayer())
+    if (!sv.active || !sv.worldmodel || !progs::placementPlayer(Cmd_LocalSeat()))
     {
         t.check(false, name, "no map hosted");
         t.verdict(name);

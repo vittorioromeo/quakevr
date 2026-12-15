@@ -2,6 +2,7 @@
 #include "glm/vec2.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_progs.hpp"
+#include "vr_toolact.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
 #include "vr_box3d.hpp"
@@ -12,8 +13,9 @@ namespace qvr::seatobs
 {
 bool toolsUse(int seat)
 {
-    const auto* expected = progs::loopbackPlayer(seat);
-    return expected && expected == progs::seatPlayer();
+    const auto*              expected = progs::loopbackPlayer(seat);
+    const toolact::HostScope host{seat};
+    return expected && expected == toolact::actor();
 }
 bool spawnPickup(const glm::vec3& at)
 {

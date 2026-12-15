@@ -714,7 +714,7 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     else
     {
 
-        num = mocktargets::weaponSpot(seatobs::commandSeat(), handle, name);
+        num = mocktargets::weaponSpot(CL_SeatIndex(), handle, name);
     }
     if (!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
     {
@@ -812,7 +812,7 @@ void followFrame()
         glm::vec3 target{0.f};
         int       num = 0;
 
-        num = mocktargets::ragdoll(seatobs::commandSeat(), part, target);
+        num = mocktargets::ragdoll(CL_SeatIndex(), part, target);
         if (num)
         {
             target.z += f.over;
@@ -1153,7 +1153,7 @@ void handToNearest(int hand)
 
     glm::vec3  target{};
     const bool head  = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
-    const int  found = mocktargets::nearest(seatobs::commandSeat(), Cmd_Argv(3), head, target);
+    const int  found = mocktargets::nearest(CL_SeatIndex(), Cmd_Argv(3), head, target);
     if (found < 0)
     {
         Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), -found);
@@ -1247,7 +1247,7 @@ void handToRagdollOrBy(int hand, bool by)
         const bool  named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
                               ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
 
-        const int num = mocktargets::ragdoll(seatobs::commandSeat(),
+        const int num = mocktargets::ragdoll(CL_SeatIndex(),
                                              nearest                        ? -1
                                              : named                        ? -4
                                              : !q_strcasecmp(which, "head") ? -2
@@ -1486,8 +1486,7 @@ void mockHandTo_f()
                             : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
                                                                   : 0)
                          : 0;
-    if (weapon &&
-        !mocktargets::weaponPoint(seatobs::commandSeat(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
+    if (weapon && !mocktargets::weaponPoint(CL_SeatIndex(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;
@@ -1562,8 +1561,8 @@ void aimFrame()
     {
         MockAim&  a      = mockAim[h];
         glm::vec3 target = a.point;
-        if (!a.on || (a.monster && !mocktargets::nearestMonster(seatobs::commandSeat(), target)) ||
-            (a.part > -4 && !mocktargets::ragdoll(seatobs::commandSeat(), a.part, target)))
+        if (!a.on || (a.monster && !mocktargets::nearestMonster(CL_SeatIndex(), target)) ||
+            (a.part > -4 && !mocktargets::ragdoll(CL_SeatIndex(), a.part, target)))
         {
             continue;
         }
@@ -1674,7 +1673,7 @@ void mockTurnTo_f()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (mocktargets::nearestMonster(seatobs::commandSeat(), m))
+        if (mocktargets::nearestMonster(CL_SeatIndex(), m))
         {
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
@@ -1695,14 +1694,14 @@ void turnFrame()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (!mocktargets::nearestMonster(seatobs::commandSeat(), m))
+        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
             return;
         }
 
         glm::vec3 position;
-        if (!mocktargets::origin(seatobs::commandSeat(), position))
+        if (!mocktargets::origin(CL_SeatIndex(), position))
             return;
         const float px = position.x, py = position.y;
         // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): m: filled by nearestMonster, which returned true
@@ -1735,11 +1734,11 @@ void walkFrame()
     }
 
     glm::vec3 at;
-    if (!mocktargets::origin(seatobs::commandSeat(), at))
+    if (!mocktargets::origin(CL_SeatIndex(), at))
         return;
     if (glm::vec3 m; mockWalk.monster)
     {
-        if (!mocktargets::nearestMonster(seatobs::commandSeat(), m))
+        if (!mocktargets::nearestMonster(CL_SeatIndex(), m))
         {
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;

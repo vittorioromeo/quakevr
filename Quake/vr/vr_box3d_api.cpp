@@ -1773,14 +1773,14 @@ void profileAwakeKinds(AwakeKinds& out)
     }
 }
 
-int nearestProp()
+int nearestProp(int seatIndex)
 {
     if (!world || !sv.active || svs.maxclients < 1)
     {
         return 0;
     }
     const progs::ServerVm vm;
-    return nearestProp(progs::playerEdict());
+    return nearestProp(progs::loopbackPlayer(seatIndex));
 }
 int nearestProp(const edict_t* player)
 {

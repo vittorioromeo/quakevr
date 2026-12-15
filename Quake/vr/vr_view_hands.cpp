@@ -3244,7 +3244,7 @@ namespace
 {
     const int num = static_cast<int>(&e - cl_entities);
 
-    return handobs::resting(seatobs::commandSeat(), num, hand);
+    return handobs::resting(CL_SeatIndex(), num, hand);
 }
 } // namespace
 
@@ -3517,7 +3517,7 @@ bool holdsBody(int hand)
         return true;
     }
     box3d::RagdollHold h;
-    return svstatus::local().active && cls.state == ca_connected && handobs::body(seatobs::commandSeat(), hand, h);
+    return svstatus::local().active && cls.state == ca_connected && handobs::body(CL_SeatIndex(), hand, h);
 }
 
 namespace
@@ -3544,7 +3544,7 @@ namespace
         return false;
     }
     if (box3d::PropDragHold d;
-        handobs::drag(seatobs::commandSeat(), hand, d) && d.num > 0 && d.num < cl.num_entities && cl_entities[d.num].model)
+        handobs::drag(CL_SeatIndex(), hand, d) && d.num > 0 && d.num < cl.num_entities && cl_entities[d.num].model)
     {
         const entity_t& ent = cl_entities[d.num];
         out.num             = d.num;
@@ -3574,7 +3574,7 @@ namespace
         return true;
     }
     box3d::RagdollHold h;
-    if (!handobs::body(seatobs::commandSeat(), hand, h))
+    if (!handobs::body(CL_SeatIndex(), hand, h))
     {
         return false;
     }
@@ -3618,7 +3618,7 @@ bool tugGrab(int hand, const LimbHold& limb, TugGrab& out)
     }
 
     glm::vec3 holdAt{}, server{}, angles{};
-    const int prop = handobs::tug(seatobs::commandSeat(), hand, limb.num, holdAt, server, angles);
+    const int prop = handobs::tug(CL_SeatIndex(), hand, limb.num, holdAt, server, angles);
     if (prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model)
         return false;
     entity_t pose{};
@@ -4476,7 +4476,7 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
     SkewerPin&  pin   = vh().skewerPins[hand];
     const float dt    = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last          = vr_gametime;
-    const int  num    = handobs::skewerGripped(seatobs::commandSeat(), hand);
+    const int  num    = handobs::skewerGripped(CL_SeatIndex(), hand);
     const bool usable = num > 0 && num < cl.num_entities && cl_entities[num].model;
     if (usable && (num != pin.ent || pin.weight <= 0.f))
     {

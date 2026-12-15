@@ -208,7 +208,7 @@ void lbEnd()
 // The way from the player's eye to `at`.
 [[nodiscard]] glm::vec3 lbFromEye(const glm::vec3& at)
 {
-    const edict_t*  pl  = progs::localPlayer();
+    const edict_t*  pl  = progs::placementPlayer(Cmd_LocalSeat());
     const glm::vec3 eye = pl ? geom::vec(pl->v.origin) + geom::vec(pl->v.view_ofs) : at - glm::vec3{64.f, 0.f, 0.f};
     return glm::length(at - eye) > 1e-3f ? glm::normalize(at - eye) : glm::vec3{1.f, 0.f, 0.f};
 }
@@ -241,7 +241,7 @@ void lbStomp(const RagdollBodies& r, int arm)
 {
     // (Moved here and now: a `setpos` would wait behind the script's wait, and leaves him noclipping, his feet felt
     // nowhere. Walking: the script's own setpos turned noclip on.)
-    edict_t* pl = progs::localPlayer();
+    edict_t* pl = progs::placementPlayer(Cmd_LocalSeat());
     if (!pl)
     {
         return;
@@ -396,7 +396,7 @@ void lbLook(RagdollBodies& r)
                    lbTest.regrabbed ? ", the left grabbed again" : "",
                    r.active.env.knocked);
         const glm::vec3 h  = lbHand(r, 1);
-        const edict_t*  pl = progs::localPlayer();
+        const edict_t*  pl = progs::placementPlayer(Cmd_LocalSeat());
         if (pl)
         {
             Con_Printf("vr_ledgebreak_test: (its right hand at %.0f %.0f %.0f; your box %.0f %.0f %.0f to %.0f %.0f %.0f)\n",

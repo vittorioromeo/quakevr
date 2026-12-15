@@ -200,10 +200,10 @@ void removeGrid()
         for (int i = 0; i < grid.count; i++)
         {
             edict_t* e = edictOf(grid.g[i].ent);
-            if (e && fn && progs::playerEdict())
+            if (auto* owner = progs::loopbackPlayer(0); e && fn && owner)
             {
                 pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+                pr_global_struct->self = EDICT_TO_PROG(owner);
                 G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
                 PR_ExecuteProgram(fn);
             }

@@ -220,7 +220,7 @@ void spawnCall(int kind, int wid, int wid2)
     }
     const progs::ServerVm vm;
     const func_t          fn     = progs::findFunction("VR_DazzleStudio_Spawn");
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::loopbackPlayer(0);
     if (!fn || !player)
     {
         sub.num = 0;
@@ -470,7 +470,7 @@ void removeSubject()
 // at full dazzle, its gun aimed at your eyes when asked.
 void keepSubject(bool signedOn)
 {
-    const bool ready = sv.active && signedOn && progs::localPlayer() != nullptr;
+    const bool ready = sv.active && signedOn && progs::loopbackPlayer(0) != nullptr;
     if (!ready)
     {
         sub.num      = 0;
@@ -500,7 +500,7 @@ void keepSubject(bool signedOn)
     const int             klass = classNow();
     const progs::ServerVm vm;
     edict_t*              e      = progs::edictAt(sub.num);
-    const edict_t*        player = progs::playerEdict();
+    const edict_t*        player = progs::loopbackPlayer(0);
     if (!e || !player)
     {
         return;
@@ -996,7 +996,7 @@ void testFrame()
 void startTest()
 {
     test.tally.reset();
-    if (!sv.active || !progs::playerEdict())
+    if (!sv.active || !progs::loopbackPlayer(0))
     {
         test.tally.check(false, testName, "no level loaded");
         test.tally.verdict(testName);
@@ -1704,7 +1704,7 @@ void startSweep()
     }
     sweep.worstAim        = 0.f;
     sweep.worstAimName[0] = 0;
-    if (!sv.active || !progs::playerEdict())
+    if (!sv.active || !progs::loopbackPlayer(0))
     {
         sweep.tally.check(false, sweepName, "no level loaded");
         sweep.tally.verdict(sweepName);

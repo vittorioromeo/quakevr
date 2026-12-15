@@ -132,11 +132,16 @@ za::Vector<Family> families()
          {{"haptic"}},
          "haptics::pulse(hand, seconds, amplitude, hz) (vr_backend.hpp)"},
         {"qcvm-push", "cpp", {{R"(\bPR_PushQCVM\s*\()", false, "P"}}, {{"PR_PushQCVM"}}, "progs::ServerVm vm; (vr_progs.hpp)"},
+        {"fixed-player",
+         "cpp",
+         {{R"(\bplayerBySlot\s*\(\s*\d+\s*\))", false, "p"}, {R"(\bloopbackPlayer\s*\(\s*\d+\s*\))", false, "l"}},
+         {{"playerBySlot", "loopbackPlayer"}},
+         "the action's actor or an explicit caller seat (vr_progs.hpp)"},
         {"player-edict",
          "cpp",
          // clang-format off
          {{R"(\bEDICT_NUM\s*\(\s*1\s*\))", false, "E"}, {R"(\bsvs\.clients\s*\[\s*0\s*\]\s*\.edict\b)", false, "s"}},
-         {{"EDICT_NUM", "svs.clients"}}, "progs::localPlayer() / progs::playerEdict() (vr_progs.hpp)"},
+         {{"EDICT_NUM", "svs.clients"}}, "progs::loopbackPlayer(seat) / progs::placementPlayer(Cmd_LocalSeat()) (vr_progs.hpp)"},
         {"cvar-by-name", "cpp", {{R"(\bCvar_VariableValue\s*\(\s*"vr_)", false, "C"}}, {{"Cvar_VariableValue"}},
          // clang-format on
          "the cvar_t directly: vr_x.value"},
