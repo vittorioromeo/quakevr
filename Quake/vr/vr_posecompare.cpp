@@ -6,10 +6,10 @@
 
 #include "q_types.h"
 #include "vr_posepages.hpp"
+#include "vr_pose_subject.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_agpose.hpp"
-#include "vr_box3d.hpp"
 #include "vr_lines.hpp"
-#include "vr_progs.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_testkit.hpp"
@@ -20,9 +20,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "host.h"
 
@@ -81,6 +78,7 @@ struct Grid
 {
     bool      on{false};
     GridEnt   g[gridMax];
+    int       ownerSeat{-1};
     int       count{0};
     int       klass{-1}; // the class it was spawned for (-1: none)
     int       forEnt{0}; // ... beside this subject
@@ -138,16 +136,6 @@ Onion onion; // seat-shared
     return n.space.origin + glm::angleAxis(glm::radians(n.space.yawDeg), glm::vec3{0.f, 0.f, 1.f}) * (p * n.space.scale);
 }
 
-[[nodiscard]] edict_t* edictOf(int ent)
-{
-    if (!sv.active || ent <= svs.maxclients || ent >= qcvm->num_edicts)
-    {
-        return nullptr;
-    }
-    edict_t* e = EDICT_NUM(ent);
-    return e->free ? nullptr : e;
-}
-
 [[nodiscard]] int shownPhase()
 {
     return agpose::isStrike(D::pose()) ? D::phase() : 0;
@@ -170,45 +158,12 @@ Onion onion; // seat-shared
     return a;
 }
 
-// The subject's toolgun kind (its model among the armed kinds'; -1: none). The server's VM.
-[[nodiscard]] int subjectTk()
-{
-    const Note* n = D::subject();
-    edict_t*    e = n ? edictOf(n->ent) : nullptr;
-    if (!e)
-    {
-        return -1;
-    }
-    A::refresh();
-    const char* model = PR_GetString(e->v.model);
-    int         tk    = -1;
-    for (int k = 0; k < A::kindCount(); k++)
-    {
-        tk = !ZA_STRCMP(model, A::kindModel(k)) ? k : tk;
-    }
-    return tk;
-}
-
 // --- the grid --------------------------------------------------------------------------------------------------------
 
 void removeGrid()
 {
-    if (sv.active && grid.count > 0)
-    {
-        const progs::ServerVm vm;
-        const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-        for (int i = 0; i < grid.count; i++)
-        {
-            edict_t* e = edictOf(grid.g[i].ent);
-            if (auto* owner = progs::loopbackPlayer(0); e && fn && owner)
-            {
-                pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(owner);
-                G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-                PR_ExecuteProgram(fn);
-            }
-        }
-    }
+    for (int i = 0; i < grid.count; ++i)
+        pages::hosted::removePreview(grid.ownerSeat, grid.g[i].ent);
     for (GridEnt& g : grid.g)
     {
         g = GridEnt{};
@@ -223,15 +178,13 @@ void spawnGrid(int klass)
 {
     removeGrid();
     const Note* n = D::subject();
-    if (!n || !sv.active)
-    {
+    if (!n || !svstatus::local().active)
         return;
-    }
-    const progs::ServerVm vm;
-    const int             own = subjectTk();
-    grid.stage                = n->space.origin;
-    grid.stageYaw             = n->space.yawDeg;
-    const float     y         = glm::radians(grid.stageYaw);
+    const int own     = pages::hosted::previewKind(n->ent);
+    grid.ownerSeat    = pages::editorSeat();
+    grid.stage        = n->space.origin;
+    grid.stageYaw     = n->space.yawDeg;
+    const float     y = glm::radians(grid.stageYaw);
     const glm::vec3 right{za::sin(y), -za::cos(y), 0.f};
     int             slot = 0;
     for (int tk = 0; tk < A::kindCount() && grid.count < gridMax; tk++)
@@ -246,25 +199,13 @@ void spawnGrid(int klass)
         const glm::vec3 at   = grid.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) +
                                glm::vec3{0.f, 0.f, 25.f};
         slot++;
-        edict_t* e = box3d::spawnClass(A::kindSpawn(tk),
-                                       at,
-                                       glm::vec3{0.f, grid.stageYaw, 0.f},
-                                       nullptr,
-                                       "weapon",
-                                       static_cast<float>(c1),
-                                       false,
-                                       0.f,
-                                       "weapon2",
-                                       static_cast<float>(c2));
-        if (!e)
-        {
+        const int ent = pages::hosted::addPreview(tk, c1, c2, at, grid.stageYaw);
+        if (!ent)
             continue;
-        }
-        e->v.takedamage = 0.f;
-        GridEnt& g      = grid.g[grid.count++];
-        g               = GridEnt{};
-        g.ent           = NUM_FOR_EDICT(e);
-        g.tk            = tk;
+        GridEnt& g = grid.g[grid.count++];
+        g          = GridEnt{};
+        g.ent      = ent;
+        g.tk       = tk;
     }
     grid.klass     = klass;
     grid.forEnt    = n->ent;
@@ -1234,20 +1175,9 @@ bool hold(int ent, int kind, int klass, glm::vec3& out)
             continue;
         }
         grid.g[i].klass = klass;
-        if (edict_t* e = edictOf(ent))
-        {
-            e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
-            e->v.angles[1]                                         = grid.stageYaw;
-            e->v.takedamage                                        = 0.f;
-            const progs::FieldOffsets& f                           = progs::fields();
-            glm::vec3                  at{0.f};
-            const bool                 aimed = pages::aimTarget(at);
-            if (f.vr_rs_aim >= 0 && f.vr_rs_aimon >= 0)
-            {
-                progs::setFieldVec(e, f.vr_rs_aim, at); // (aimed as the subject is, at the same target)
-                progs::setFieldFloat(e, f.vr_rs_aimon, aimed ? 1.f : 0.f);
-            }
-        }
+        glm::vec3  at{0.f};
+        const bool aimed = pages::aimTarget(at);
+        pages::hosted::holdPreview(ent, grid.stageYaw, aimed, at);
         int       poses[agpose::NumPoses];
         const int np = agpose::posesOf(klass, poses, agpose::NumPoses);
         bool      ok = false;

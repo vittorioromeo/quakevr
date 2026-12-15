@@ -17,6 +17,7 @@ namespace qvr::posestudio::pages
 {
 
 inline constexpr int SLOTS = 21;
+int                  editorSeat();
 
 enum Page : int
 {
