@@ -5,6 +5,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_flatkick_pose.hpp"
+#include "vr_move.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_api_host.h"
 #include "q_limits.h"
@@ -596,6 +597,21 @@ void sendBlow(Kick& k, float t)
     }
 }
 
+[[nodiscard]] VrKick kickInput(const Kick& k)
+{
+    if (!k.running || k.stomp)
+        return {};
+    VrKick out;
+    out.flags = VrKick::active | (k.jump ? VrKick::jump : 0);
+    if (k.pathSeen)
+    {
+        out.flags |= VrKick::posed;
+        out.hip  = k.hipOff;
+        out.foot = k.extOff;
+    }
+    return out;
+}
+
 // kicks: a jumping kick at or past its full extension, its leg held out (vr_flat_kick_jump_hold): true while it holds
 // (its clock kept at the impact). Ends on the foot meeting something (the blow sent then), the ground within the
 // retract height (vr_flat_kick_jump_retract_height), the hold's cap; the kick then plays on from its retraction (then the recovery).
@@ -608,7 +624,7 @@ void sendBlow(Kick& k, float t)
     {
         end = 4;
     }
-    else if ((met = holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel)) != 0)
+    else if ((met = holdMeets(CL_SeatIndex(), viewYaw(), k.aimRel, kickInput(k))) != 0)
     {
         end = 1;
     }
@@ -666,6 +682,11 @@ void sendBlow(Kick& k, float t)
 
 } // namespace
 
+VrKick sampleKick(int seat)
+{
+    return kickInput(drawn(seat));
+}
+
 const JumpHold& jumpHold()
 {
     return seatKick().hold;
@@ -716,6 +737,7 @@ void press(const char* from)
     k.kneeRise           = 0.f;
     k.bendMin            = 1e9f;
     k.stretchMax         = 0.f;
+    k.pathSeen           = false;
     k.footSeen           = false;
     k.extended           = false;
     k.posedSeen          = false;

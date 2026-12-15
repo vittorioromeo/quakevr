@@ -55,6 +55,7 @@ struct Coverage
     QVR_CHECK_FIELDS(VrHandMove, pos, rot, vel, throwVel, velMag, angVel, throwFlick, throwPos, throwAge, tracked, ownVel)
     QVR_CHECK_FIELDS(VrDrawnHand, flags, handOrigin, handAngles, curl, thumb, weaponModel, weaponFrame, weaponSkin, weaponOrigin, weaponAngles)
     QVR_CHECK_FIELDS(bodyaction::State, kind, flags, since, speed, aimRel, normal, ahead)
+    QVR_CHECK_FIELDS(VrKick, flags, hip, foot)
     QVR_CHECK_FIELDS(VrBodyPose, valid, yaw, headHeight, standingHeight, leanHold, action)
     QVR_CHECK_FIELDS(VrDrawnHolsters, valid, at, weapons, mirrored, model, frame, skin, origin, angles)
     QVR_CHECK_FIELDS(VrDrawnGear, shown, mirrored, model, frame, skin, scale, origin, angles, pouchKind, pouchCount, pouchKind2, pouchCount2, wrist)
@@ -96,7 +97,8 @@ struct Coverage
         lamp,
         gear,
         pressButton,
-        pressHand)
+        pressHand,
+        kick)
 #undef QVR_CHECK_FIELDS
 };
 
@@ -104,6 +106,7 @@ struct Coverage
 // The bot-only solved hand is a strict subset of the normally drawn hand.
 constexpr void populate(VrMove& m)
 {
+    m.kick.flags       = VrKick::active | VrKick::posed;
     m.lampLit          = true;
     m.body.valid       = true;
     m.body.action.kind = bodyaction::Kick;

@@ -118,7 +118,7 @@ const Kick& drawn(int seat);
 void        sampleAim(int seat, float yaw, float pitch, Kick& k);
 Contact     hostedContact(int seat, int actor, const glm::vec3& from, const glm::vec3& to, float radius);
 bool        ready(int seat);
-int         holdMeets(int seat, float yaw, float aimRel);
+int         holdMeets(int seat, float yaw, float aimRel, const VrKick& kick);
 bool        holdLanding(int seat);
 float       groundBelow(int seat, float& fall);
 void        testFrame(TestView view);

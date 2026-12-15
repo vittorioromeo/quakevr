@@ -63,6 +63,7 @@
 #include "vr_gunfx.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_flatplay.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_flatpress.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
@@ -674,6 +675,7 @@ void poseMove(VrMove& move)
     move.poseClock = hs.poseTime >= 0.0 ? poseClockOf(hs.poseTime) : -1.f;
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.light = stealth::lightAt(move.origin);
+    move.kick  = flatkick::sampleKick(ctx.index());
 
     // The server walks the player by this over its frame (units per second).
     if (host_frametime > 0.0)

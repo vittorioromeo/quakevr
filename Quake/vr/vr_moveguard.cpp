@@ -11,6 +11,7 @@
 #include "console.h"
 #include "vr_engine_server.hpp"
 #include "vr_move.hpp"
+#include "vr_hand_angles.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
@@ -170,6 +171,21 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
             {
                 m.magBox[i][k] = within(m.magBox[i][k], boxMetres * upm, h.places);
             }
+        }
+    }
+    // A reported leg must start inside the player's box and end within reach.
+    // Reject the whole path on a bad sample so the server uses its own estimate.
+    if (m.kick.flags & VrKick::posed)
+    {
+        const auto& hip     = m.kick.hip;
+        const auto& foot    = m.kick.foot;
+        const auto  forward = hands::forward({0.f, m.headAngles.y, 0.f});
+        if (!(m.kick.flags & VrKick::active) || !(glm::dot(foot - hip, forward) > 0.f) ||
+            !(glm::dot(hip, hip) <= 16.f * 16.f && glm::dot(foot, foot) <= 48.f * 48.f &&
+              glm::dot(foot - hip, foot - hip) <= 48.f * 48.f))
+        {
+            m.kick = {};
+            h.places++;
         }
     }
     // (Not the hands and holsters as drawn, nor the ammo pouch: the other players' drawing of him, and places no hand
@@ -343,6 +359,16 @@ void selftest_f()
     check(h.muzzlePos[1] == honest.muzzlePos[1] && h.hands[1].pos == honest.hands[1].pos &&
               h.hands[1].throwVel == honest.hands[1].throwVel,
           "an honest move: its places and speeds as sent");
+
+    h.kick.flags = VrKick::active | VrKick::posed;
+    h.kick.hip   = {1.f, 2.f, -4.f};
+    h.kick.foot  = {39.f, 2.f, 4.f};
+    check(guard(h, base, upm).places == 0 && (h.kick.flags & VrKick::posed), "kick within reach kept");
+    VrMove behind      = h;
+    behind.kick.foot.x = -38.f;
+    check(guard(behind, base, upm).places == 1 && !behind.kick.flags, "remote kick behind the player ignored");
+    h.kick.foot.x = 100.f;
+    check(guard(h, base, upm).places == 1 && !h.kick.flags, "remote kick beyond reach falls back to server path");
 
     VrMove cheat            = honest;
     cheat.hands[1].pos      = base + glm::vec3{5000.f, 0.f, 0.f};

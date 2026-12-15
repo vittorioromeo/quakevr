@@ -380,6 +380,9 @@ void selftest_f()
     move.drawn[0].weaponSkin = 9;
     move.holsters.model[1]   = 18;
     move.gear.model[0]       = 13;
+    move.kick.flags          = VrKick::active | VrKick::jump | VrKick::posed;
+    move.kick.hip            = {1.25f, -2.5f, -3.25f};
+    move.kick.foot           = {37.5f, 4.f, 2.25f};
     move.pressButton         = 319;
     move.pressHand           = 1;
     sizebuf_t raw{};
@@ -391,19 +394,22 @@ void selftest_f()
     const auto decoded = readVrMove();
     const auto matches = [&move](const VrMove& back)
     {
-        return back.pressButton == move.pressButton && back.pressHand == move.pressHand &&
-               back.lamp.flags == move.lamp.flags && back.lamp.lid == move.lamp.lid &&
+        return back.kick.flags == move.kick.flags && back.kick.hip == move.kick.hip &&
+               back.kick.foot == move.kick.foot && back.pressButton == move.pressButton &&
+               back.pressHand == move.pressHand && back.lamp.flags == move.lamp.flags && back.lamp.lid == move.lamp.lid &&
                back.lamp.size16 == move.lamp.size16 && glm::distance(back.lamp.origin, move.lamp.origin) < 0.12f &&
                glm::distance(back.lamp.lighterAt, move.lamp.lighterAt) < 0.12f && back.gear.model[0] == 13 &&
                back.drawn[0].weaponSkin == 9 && back.holsters.model[1] == 18 &&
                back.body.action.kind == bodyaction::Kick && za::fabs(back.body.action.speed - 0.5f) < 0.005f;
     };
     check(decoded && !msg_badread && msg_readcount == raw.cursize && matches(*decoded) && (*decoded).gear.pouchCount == 12,
-          "raw move carries reach, hand, pose, holsters, gear, flashlight and lighter together");
+          "raw move carries kick, reach, hand, pose, holsters, gear, flashlight and lighter together");
     bool reached = true;
     t.base       = {};
     for (const int hand : {1, 0, -1})
     {
+        if (hand < 0)
+            move.kick = {};
         move.pressButton = hand < 0 ? 0 : 319;
         move.pressHand   = hand;
         quantize(t.m, t.q);
@@ -418,7 +424,7 @@ void selftest_f()
                   !t.back.vr.gear.pouchCount;
         t.base  = t.q;
     }
-    check(reached, "remote move sends press, hand switch and release; both lights, no server-owned round count");
+    check(reached, "remote move sends kick, press, hand switch and release; both lights, no server-owned round count");
     bool same      = true;
     int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)

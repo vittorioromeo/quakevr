@@ -43,7 +43,7 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    72 // (72: crossing yaw before svc_setangle; 71: AD hoses and cut state; 70: QVR_CLC_MOVES carries flat hand reach
+    73 // (73: kick path in player moves; 72: portal turns; 71: AD hoses; 70: QVR_CLC_MOVES carries flat hand reach
        // (pressButton, pressHand); 69: lighter pose travels independently of the hands while tethered; 68: prediction
        // and wire compaction: body-framed QVR_CLC_MOVES, compact QVR_SVC_ARMPOSE/RAGPOSE/AVATAR, batched
        // QVR_SVC_TRACER_BATCH; 67: meleesmooth: an armed humanoid's pose message's hand places in sixty-fourths of a

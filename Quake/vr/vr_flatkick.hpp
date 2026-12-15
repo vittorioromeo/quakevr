@@ -13,6 +13,10 @@
 #include <glm/mat3x3.hpp>
 
 struct edict_s;
+namespace qvr
+{
+struct VrKick;
+}
 
 namespace qvr::hands
 {
@@ -21,6 +25,7 @@ struct State;
 
 namespace qvr::flatkick
 {
+[[nodiscard]] VrKick sampleKick(int seat);
 // One dispatch only. The tests steer the requesting view while inspecting its server player.
 struct TestView
 {
@@ -287,9 +292,9 @@ struct Contact
 };
 [[nodiscard]] Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius);
 // The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's
-// seat draws it (its last frame), else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
+// move reports it, else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
-// The same estimated from his box alone (no kick drawn: a remote client's, and kickspot's marker while no kick runs).
+// The same estimated from his box alone (no valid kick pose, or kickspot's idle marker).
 void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
 // A blow's push on the loose props along `from`..`to` (and as far again `across` to either side): each one met pushed
 // where met along the line at `speed` units/s, `mass` kg behind it (box3d::push). How many; the first's edict number

@@ -198,6 +198,15 @@ struct VrDrawnGear
 void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands);
 [[nodiscard]] VrDrawnGear readDrawnGear(const glm::vec3& origin, float bodyYaw, const VrDrawnHand* hands);
 
+// Full extension relative to the moving player, before contact clips the drawn leg.
+// A kick can start before its first pose or run with the avatar disabled.
+struct VrKick
+{
+    static constexpr za::U8 active = 1, jump = 2, posed = 4;
+    za::U8                  flags{};
+    glm::vec3               hip{0.f}, foot{0.f};
+};
+
 struct VrMove
 {
     glm::vec3  headAngles{0.f}; // -> .v_viewangle (.v_angle carries the aim angles)
@@ -256,8 +265,9 @@ struct VrMove
     // Flatscreen play: the button this client's hand is reaching for right now (flathandpress; vr_flatpress.cpp): its
     // edict (0: none) and the reaching hand (0 off, 1 main, -1 none). The server takes this as the truth for the body's
     // touch claims on the button (VR_FlatPressClaims), so the hand's own touch presses it and the body does not.
-    int pressButton{0};
-    int pressHand{-1};
+    int    pressButton{0};
+    int    pressHand{-1};
+    VrKick kick;
 };
 
 void writeVrMove(sizebuf_t* buf, const VrMove& move);

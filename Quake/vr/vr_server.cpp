@@ -195,7 +195,7 @@ struct AvatarStats
 };
 AvatarStats avatarStats;
 
-[[nodiscard]] ClientMove* clientMoveOf(edict_t* player)
+[[nodiscard]] ClientMove* clientMoveOf(const edict_t* player)
 {
     const int client = progs::clientSlot(player);
     if (client < 0 || client >= static_cast<int>(clientMoves.size()))
@@ -2620,6 +2620,10 @@ void applyVrMove(client_t* client, const VrMove& sent)
                                    : glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
         moveguard::count(clientNum,
                          moveguard::guard(bounded, base, moveguard::unitsPerMetre(moveguard::slotScale(clientNum)), clientNum));
+        // Guests still need to be airborne on the server at the blow. Their kick flag
+        // alone cannot grant an airborne multiplier, even if they keep sending it.
+        if (static_cast<int>(ent->v.flags) & FL_ONGROUND)
+            bounded.kick.flags &= ~VrKick::jump;
     }
     const VrMove& move = bounded;
     if (clientNum >= static_cast<int>(clientMoves.size()))
@@ -3928,7 +3932,7 @@ namespace
 mem::Reset serverWorldReset{"server", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetClients};
 } // namespace
 
-const VrMove* clientMove(edict_t* player)
+const VrMove* clientMove(const edict_t* player)
 {
     const ClientMove* m = clientMoveOf(player);
     return m ? &m->move : nullptr;
