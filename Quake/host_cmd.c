@@ -2122,6 +2122,7 @@ static void Host_Map_f (void)
 {
 	int		i;
 	char	name[MAX_QPATH], *p;
+	char	parms[MAX_MAPSTRING] = {0}; // QVR: preserved across nested commands
 
 	if (Cmd_Argc() < 2)	//no map name given
 	{
@@ -2149,22 +2150,29 @@ static void Host_Map_f (void)
 	// QVR BEGIN: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
-	VR_TimeLoadCommand (va ("map %s", Cmd_Argv(1))); // QVR: load timing from the command (vr_startup_times)
-	if (!VR_AddonForMapCommand(Cmd_Argv(1))) // QVR: a map package's folder mounted, or the stock game's again
+	// Disconnect and game-folder changes can run commands and replace Cmd_Argv.
+	q_strlcpy (name, Cmd_Argv(1), sizeof(name));
+	for (i = 2; i < Cmd_Argc(); i++)
+	{
+		q_strlcat (parms, Cmd_Argv(i), sizeof(parms));
+		q_strlcat (parms, " ", sizeof(parms));
+	}
+	VR_TimeLoadCommand (va ("map %s", name)); // QVR: load timing from the command (vr_startup_times)
+	if (!VR_AddonForMapCommand(name)) // QVR: a map package's folder mounted, or the stock game's again
 		return;
 	VR_TimeMark ("map: map package folders"); // QVR
-	if (!VR_CanLoadCampaignMap(Cmd_Argv(1)))
+	if (!VR_CanLoadCampaignMap(name))
 		return;
 	VR_TimeMark ("map: campaign (game folders)"); // QVR
 
 	VR_OnFreshStart (); // QVR
-	VR_RunNewGame (Cmd_Argv(1)); // QVR: a new game: the run's choices (vr_runsetup.cpp: the Run Setup's, never the last run's)
+	VR_RunNewGame (name); // QVR: a new game: the run's choices (vr_runsetup.cpp: the Run Setup's, never the last run's)
 	// QVR END
 	cls.demonum = -1;		// stop demo loop in case this fails
 
 	CL_Disconnect ();
 	Host_ShutdownServer(false);
-	VR_TutorialSinglePlayer (Cmd_Argv(1)); // QVR: the tutorial always a single-player game (vr_gamedir.cpp)
+	VR_TutorialSinglePlayer (name); // QVR: the tutorial always a single-player game (vr_gamedir.cpp)
 	VR_TimeMark ("map: disconnect, old server shut down"); // QVR
 
 	if (cls.state != ca_dedicated)
@@ -2173,7 +2181,7 @@ static void Host_Map_f (void)
 	SCR_BeginLoadingPlaque ();
 
 	svs.serverflags = 0;			// haven't completed an episode yet
-	q_strlcpy (name, Cmd_Argv(1), sizeof(name));
+	// QVR: name captured before disconnect
 	// remove (any) trailing ".bsp" from mapname -- S.A.
 	p = strstr(name, ".bsp");
 	if (p && p[4] == '\0')
@@ -2186,12 +2194,9 @@ static void Host_Map_f (void)
 
 	if (cls.state != ca_dedicated)
 	{
-		memset (cls.spawnparms, 0, MAX_MAPSTRING);
-		for (i = 2; i < Cmd_Argc(); i++)
-		{
-			q_strlcat (cls.spawnparms, Cmd_Argv(i), MAX_MAPSTRING);
-			q_strlcat (cls.spawnparms, " ", MAX_MAPSTRING);
-		}
+		// QVR BEGIN: spawn parameters captured with the map name
+		memcpy (cls.spawnparms, parms, sizeof(parms));
+		// QVR END
 
 		Cmd_ExecuteString ("connect local", src_command);
 	}
