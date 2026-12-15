@@ -10,7 +10,6 @@
 
 #include <stdarg.h>
 #include <stdint.h>
-#include "vr_bodytrack_xr.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

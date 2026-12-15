@@ -160,7 +160,18 @@ int main(int argc, char *argv[])
 
 	COM_InitArgv(parms.argc, parms.argv);
 
+	// QVR BEGIN: dedicated builds have no interactive frame loop.
+#ifdef QVR_DEDICATED
+	isDedicated = true;
+	if (COM_CheckParm ("--version"))
+	{
+		printf ("Quake VR dedicated server %s\n", VR_BuildInfo ());
+		return 0;
+	}
+#else
 	isDedicated = (COM_CheckParm("-dedicated") != 0);
+#endif
+	// QVR END
 
 	// QVR BEGIN: the frame loop's VR hooks
 	{ // QVR: on Android (or -fakeandroid on the PC) the external files folder and the Android crash handler (vr_android.cpp)
@@ -215,6 +226,7 @@ int main(int argc, char *argv[])
 			oldtime = newtime;
 		}
 	}
+#ifndef QVR_DEDICATED // QVR: interactive loop only
 	else
 	while (1)
 	{
@@ -249,6 +261,7 @@ int main(int argc, char *argv[])
 
 		oldtime = newtime;
 	}
+#endif // QVR: interactive loop only
 
 	return 0;
 }

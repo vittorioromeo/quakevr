@@ -1,11 +1,9 @@
-name: Architecture inventories
+name: Architecture checks
 on:
   pull_request:
     branches: [next]
-    paths:
-      - 'Misc/quakevr/seat_state_legacy.txt'
-      - 'Misc/quakevr/boundary_symbols.txt'
-      - 'Misc/quakevr/architecture_limits.py'
+  push:
+    branches: [next]
 permissions:
   contents: read
 jobs:
@@ -20,3 +18,29 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 Misc/quakevr/architecture_limits.py "$BASE"
+  dedicated:
+    name: Dedicated server build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure the dedicated host
+        run: cmake --preset dedicated -DQVR_PCH=OFF
+      - name: Build and link the server
+        run: cmake --build --preset dedicated --parallel 4
+      - name: Check startup without game assets
+        shell: python {0}
+        run: |
+          import subprocess
+          from pathlib import Path
+          folder = Path("build/win-dedicated")
+          for pattern in ("openxr_loader.dll", "nvngx_*.dll", "qvr_dlss.dll", "qvr_doom.dll", "phonon.dll"):
+              if any(folder.glob(pattern)):
+                  raise SystemExit(f"Unexpected client dependency: {pattern}")
+          version = subprocess.check_output([folder / "qvr-dedicated.exe", "--version"], text=True, timeout=15)
+          if "Quake VR dedicated server " not in version:
+              raise SystemExit(f"Wrong executable: {version}")
+          print(version)
+      - name: Check compiled module dependencies
+        run: python Misc/quakevr/boundary_symbols.py --build build/win-dedicated

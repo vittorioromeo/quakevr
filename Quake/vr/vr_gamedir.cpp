@@ -43,6 +43,7 @@
 #include "vr_engine_console.hpp"
 #include "vr_alloccount.h"
 #include "vr_files.hpp"
+#include "vr_gamepaths.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mapinstall.hpp"
@@ -89,7 +90,9 @@ extern "C"
 namespace
 {
 
-constexpr const char* vrGameDir      = "quakevr";
+using qvr::files::gameDirAlreadyAdded;
+using qvr::files::quakeRoot;
+using qvr::files::vrGameDir;
 constexpr const char* missionPacks[] = {"hipnotic", "rogue"};
 
 bool addingMissionPacks = false;
@@ -933,28 +936,6 @@ void reportPackStatus()
     }
 }
 
-[[nodiscard]] bool gameDirAlreadyAdded(const char* game)
-{
-    // com_gamenames is "a;b;c" (without id1).
-    const za::SizeT len = ZA_STRLEN(game);
-    for (const char* p = com_gamenames; *p;)
-    {
-        if (!q_strncasecmp(p, game, len) && (p[len] == ';' || p[len] == '\0'))
-        {
-            return true;
-        }
-
-        p = ZA_STRCHR(p, ';');
-        if (!p)
-        {
-            break;
-        }
-        ++p;
-    }
-
-    return false;
-}
-
 } // namespace
 
 // VR_LoadOwnedLocalization's store/rerelease roots, found once (they do not change while the game runs).
@@ -1103,50 +1084,11 @@ extern "C" const char* VR_GameDirectoryRoot(const char* dir, int index)
     {
         return index == 0 ? campaigns[i].root : nullptr;
     }
-    // quakevr from one base dir only: the last one that has it (the install's own; the installer's shortcuts pass
-    // "-basedir <Quake> -basedir <Quake VR>"). A quakevr folder in the Quake folder too (an old zip install, or the
-    // author's link to his checkout) was searched under it: with no saved config of its own, a new install ran that
-    // folder's ironwail.cfg (its Menu Detail, voice notes, no first start), and listed its saves and maps.
-    // 1.0.1: the last that has the game code (progs.dat, or a pak0.pak), else the last that has the folder. A quakevr
-    // folder with a config and saves but no game code, in a later base dir (Ironwail's Saved Games user dir, where a
-    // pre-release launched without -basedir saved them: COM_InitBaseDir's store branch adds it last), made every
-    // progs.dat searched id's: Quake VR's gameplay off, weapons only props (VR_OnProgsLoaded's game code check).
-    if (!q_strcasecmp(dir, vrGameDir) && com_numbasedirs > 1)
+    if (!q_strcasecmp(dir, vrGameDir))
     {
-        int only   = -1;
-        int folder = -1;
-        for (int i = com_numbasedirs - 1; i >= 0 && only < 0; --i)
-        {
-            if (Sys_FileType(va("%s/%s", com_basedirs[i], dir)) != FS_ENT_DIRECTORY)
-            {
-                continue;
-            }
-            folder = folder < 0 ? i : folder;
-            if (COM_HasVRGameData(com_basedirs[i])) // (progs.dat, data/weapons.txt or pak0.pak: the C++ build has
-            {                                       // no progs.dat)
-                only = i;
-            }
-        }
-        only = only >= 0 ? only : folder >= 0 ? folder : 0;
-        return index == 0 ? com_basedirs[only] : nullptr;
+        return index == 0 ? quakeRoot(dir) : nullptr;
     }
-    return index < com_numbasedirs ? com_basedirs[index] : nullptr;
-}
-
-// Quake VR's own folder: com_gamedir in the shipped launches (quakevr the last game dir), the mod's under
-// "-game quakevr -game <mod>" (an empty mod had no rigs/: the armed grunts' plates, "progs/vrgrunt.mdl#plate0 not
-// found", ROUND26 "nogamedir"). com_gamedir when quakevr isn't mounted (a broken install, a test's own folders).
-extern "C" void VR_QuakeVRGameDir(char* out, size_t size)
-{
-    const char* base = gameDirAlreadyAdded(vrGameDir) ? VR_GameDirectoryRoot(vrGameDir, 0) : nullptr;
-    if (base && base[0])
-    {
-        q_snprintf(out, size, "%s/%s", base, vrGameDir);
-    }
-    else
-    {
-        q_strlcpy(out, com_gamedir, size);
-    }
+    return index >= 0 && index < com_numbasedirs ? com_basedirs[index] : nullptr;
 }
 
 namespace
@@ -2349,23 +2291,6 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     return 1;
 }
 
-extern "C" int VR_HasNativeCampaignDirectory(const char* paths)
-{
-    const za::SizeT length = ZA_STRLEN(vrGameDir);
-    for (const char* p = paths; p && *p;)
-    {
-        if (!q_strncasecmp(p, vrGameDir, length) && (p[length] == ';' || !p[length]))
-        {
-            return 1;
-        }
-        p = ZA_STRCHR(p, ';');
-        if (p)
-        {
-            ++p;
-        }
-    }
-    return 0;
-}
 extern "C" int VR_CampaignDataAvailable(const char* dir)
 {
     const int i = campaignIndex(dir);

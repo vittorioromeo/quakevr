@@ -77,7 +77,7 @@ target_include_directories(ironwail PRIVATE "${QVR_GEN_DIR}")
 # Arch's openxr, Debian's libopenxr-dev and libopenxr-loader1) and the GLX (Xlib) binding (docs/vr-port/LINUX.md).
 # Without them (or QVR_OPENXR OFF) the Linux build has the mock backend alone.
 option(QVR_OPENXR "Linux: the OpenXR backend (needs the OpenXR loader, pkg-config openxr, and X11/GLX)" ON)
-if (UNIX AND NOT APPLE AND QVR_OPENXR)
+if (UNIX AND NOT APPLE AND QVR_OPENXR AND NOT QVR_DEDICATED)
 	find_package(PkgConfig)
 	if (PKG_CONFIG_FOUND)
 		pkg_check_modules(QVR_OPENXR_PC IMPORTED_TARGET openxr)
@@ -94,7 +94,7 @@ if (UNIX AND NOT APPLE AND QVR_OPENXR)
 	else()
 		message(STATUS "Quake VR: OpenXR backend off (no pkg-config openxr or X11): the mock backend alone")
 	endif()
-elseif (WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+elseif (WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT QVR_DEDICATED)
 	set(QVR_OPENXR_DIR "${CMAKE_CURRENT_LIST_DIR}/../../Windows/OpenXR")
 	target_include_directories(ironwail PRIVATE "${QVR_OPENXR_DIR}/include")
 	target_link_libraries(ironwail PRIVATE "${QVR_OPENXR_DIR}/lib/x64/openxr_loader.lib")
@@ -428,18 +428,20 @@ foreach(lib qvr_opus qvr_rnnoise)
 endforeach()
 target_link_libraries(ironwail PRIVATE qvr_opus qvr_rnnoise)
 
-# stb_vorbis (external/stb_vorbis/README.md): the Ogg Vorbis music decoder of a build without libvorbisfile (the
-# Quest's: snd_vorbis.c, VORBIS_USE_STB from the top-level CMakeLists.txt); a build with it has stb_vorbis too, for the
-# fake-Android mode (-fakeandroid, QVR_STB_VORBIS). One C file, always optimised, warnings off (vendored code).
-add_library(qvr_stb_vorbis STATIC "${CMAKE_CURRENT_LIST_DIR}/external/stb_vorbis/stb_vorbis.c")
-if (MSVC)
-	target_compile_options(qvr_stb_vorbis PRIVATE /O2 /Ob2 /RTC- /w)
-else()
-	target_compile_options(qvr_stb_vorbis PRIVATE -O2 -w)
-	target_link_libraries(qvr_stb_vorbis PUBLIC m)
+if (NOT QVR_DEDICATED)
+	# stb_vorbis (external/stb_vorbis/README.md): the Ogg Vorbis music decoder of a build without libvorbisfile (the
+	# Quest's: snd_vorbis.c, VORBIS_USE_STB from the top-level CMakeLists.txt); a build with it has stb_vorbis too, for the
+	# fake-Android mode (-fakeandroid, QVR_STB_VORBIS). One C file, always optimised, warnings off (vendored code).
+	add_library(qvr_stb_vorbis STATIC "${CMAKE_CURRENT_LIST_DIR}/external/stb_vorbis/stb_vorbis.c")
+	if (MSVC)
+		target_compile_options(qvr_stb_vorbis PRIVATE /O2 /Ob2 /RTC- /w)
+	else()
+		target_compile_options(qvr_stb_vorbis PRIVATE -O2 -w)
+		target_link_libraries(qvr_stb_vorbis PUBLIC m)
+	endif()
+	target_link_libraries(ironwail PRIVATE qvr_stb_vorbis)
+	target_compile_definitions(ironwail PRIVATE QVR_STB_VORBIS)
 endif()
-target_link_libraries(ironwail PRIVATE qvr_stb_vorbis)
-target_compile_definitions(ironwail PRIVATE QVR_STB_VORBIS)
 
 # Zancle (external/zancle/README.md): the modules the Quake VR code uses, a static library with its own settings: C++23;
 # optimised and without Zancle's asserts (NDEBUG) in Release; in Debug by QVR_ZANCLE_DEBUG: ON, built as the engine's
@@ -520,7 +522,7 @@ if (QVR_MIMALLOC)
 	endif()
 endif()
 
-if (QVR_WINCLANG)
+if (QVR_WINCLANG AND NOT QVR_DEDICATED)
 	# qvr_dlss.dll: the optional DLSS module (dlss/qvr_dlss_module.cpp; docs/vr-port/TEMPORAL.md 3.3,
 	# 9a.7), beside the exe. Only our code (no NVIDIA header, library or object: Misc/quakevr/dlss_module_check.py checks
 	# the DLL after every link). Always optimised with the release C runtime, Debug too.
@@ -548,6 +550,9 @@ if (QVR_WINCLANG)
 		DOOMGENERIC_RESY=200 _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE NDEBUG)
 	target_compile_options(qvr_doom PRIVATE /O2 /Oi /Gy /w /FIqvr_doom_force.h)
 
+endif()
+
+if (QVR_WINCLANG)
 	# The Tracy builds (CMakePresets.json: release-tracy, release-tracyfull): the Tracy client (external/tracy/TracyClient.cpp: a library of its own,
 	# C++17, upstream's warnings off, no precompiled header) and Tracy's defines in what the engine compiles (the
 	# engine, the game, ImGui, Box3D with BOX3D_PROFILE, stb_vorbis), dbghelp linked; on demand, localhost only.
@@ -567,6 +572,9 @@ if (QVR_WINCLANG)
 			list(APPEND QVR_TRACY_DEFS "TRACY_CALLSTACK=${QVR_TRACY_CALLSTACK}")
 		endif()
 		foreach(t ironwail qvr_imgui qvr_box3d qvr_stb_vorbis qvr_tracy)
+			if (NOT TARGET ${t})
+				continue()
+			endif()
 			target_compile_definitions(${t} PRIVATE ${QVR_TRACY_DEFS})
 			target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/tracy")
 		endforeach()

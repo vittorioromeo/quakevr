@@ -12341,3 +12341,14 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Protocol 73 carries the hip and extended foot relative to the player. Both move codecs cover the new fields. The game uses the move belonging to that player. The local hold check takes the current input before submission, without a frame of delay. A new kick clears the previous path. Missing or invalid input uses the box estimate. Guest poses must reach forward within bounds and the server still checks airborne status.
 - Move round trips 12/12, movement validation 20/20, basic kick 17/17, hits 32/32, stomps 31/31, local leg sync 9/9. Network body sync, guard, bandwidth, lockstep, join version and portal turn checks passed during development. Windows development, both release checks, Android native, boundary probes and 105 independent compilations passed.
 - The two old failing kick checks reproduced on origin/next fcc959a4ad with the same commands and mock. See BACKLOG.md. No headset timing measurement.
+
+### Dedicated Windows host and CI, 15 December 2026
+
+- Added the [dedicated preset](DEDICATED.md) and a Windows build, link, asset-free startup and dependency check on next pushes and pull requests. The server skips client input, rendering and audio updates. Local play keeps the same frame order.
+- A clean build needed SDL2, curl and zlib beside the executable. Server against ordinary clients passed 142 checks across dedicated startup, portal turns, co-op, lockstep, body, voice, destruction and bandwidth. Co-op also passed 12 checks without the dedicated switch. Regular executable passed 43 dedicated, co-op and lockstep checks, 60 seat sync checks and both turned exits.
+- Development, both release checks, Android native, boundary probes and architecture ceilings passed locally. The first dedicated build retains client object dependencies. See BACKLOG.md.
+
+### Shared game data paths, 15 December 2026
+
+- Moved installation selection and mounted folder matching into shared file access. Server progs and the disk cache no longer query client campaign state. Removed three compiled dependencies, leaving 621 server to client, 43 shared to client and 71 shared to server.
+- Dedicated co-op with a second empty quakevr folder passed 12 checks, campaign follow passed 15, and all 117 independent source checks passed. Both release checks, development, dedicated and Android native builds passed.

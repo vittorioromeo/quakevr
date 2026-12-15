@@ -14528,7 +14528,7 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     # (mpopen) the scenario's block of ports free first: a game left over (or another run's) holding its server port made
     # the next scenarios' servers exit at start; the next free block then, said
     port, busy = free_base_port(args.port)
-    s = Session(args.exe, args.base, args.out, test, port=port)
+    s = Session(args.exe, args.base, args.out, test, port=port, server_exe=args.server_exe)
     if busy:
         s.note("ports %s held at the start (a game left over or another run): this scenario on %d" % (busy, port))
         print("  note: %s: ports %s held at the start; on %d instead" % (test, busy, port), flush=True)
@@ -14958,6 +14958,7 @@ def main():
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
     ap.add_argument("--exe", default=EXE)
+    ap.add_argument("--server-exe", help="Executable for dedicated hosts only (defaults to --exe)")
     ap.add_argument("--out", default=os.path.join(REPO, "scratch", "mp"))
     ap.add_argument("--port", type=int, default=default_base_port(REPO),
                     help="the scenarios' base port (default: this checkout's own block, 27600 on; a busy block: the next free one)")

@@ -597,7 +597,6 @@ server -> client VR_CampaignIndexOf
 server -> client VR_CampaignInstalled
 server -> client VR_ClientReliableStats
 server -> client VR_GameDataMissingNotice
-server -> client VR_GameDirectoryRoot
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapGameFolder
@@ -609,7 +608,6 @@ server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
 server -> client VR_ProfileBegin
 server -> client VR_ProfileEnd
-server -> client VR_QuakeVRGameDir
 server -> client VR_QuakeVRMounted
 server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
@@ -663,7 +661,6 @@ shared -> client VR_GLRecentSteps
 shared -> client VR_GLSafeDescribe
 shared -> client VR_GLSafeMode
 shared -> client VR_GLStartupCrashed
-shared -> client VR_GameDirectoryRoot
 shared -> client VR_TimeAdd
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ

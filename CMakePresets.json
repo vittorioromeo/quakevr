@@ -57,6 +57,12 @@
       "cacheVariables": { "QVR_RELEASE": "ON", "QVR_NO_TESTS": "ON" }
     },
     {
+      "name": "dedicated",
+      "displayName": "Windows x64, dedicated server (clang-cl, Ninja)",
+      "inherits": "release",
+      "cacheVariables": { "QVR_DEDICATED": "ON" }
+    },
+    {
       "name": "release-check",
       "displayName": "Windows x64, release compile check (clang-cl, Ninja, QVR_RELEASE, no tests, one game file a compile)",
       "description": "The ship's release-flavour compile (the kit's scratch/ship_relcheck.sh): as release (no ThinLTO) with a release's code (QVR_RELEASE, QVR_NO_TESTS, as release-dist and the Quest's release APK) and every game file compiled on its own (QVR_GAME_UNITY=0, as Android), so a file that leans on its unity group's includes or calls the development-only tunables API fails here, not in a release. Output: build/win-release-check.",
@@ -99,6 +105,7 @@
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release-lto", "configurePreset": "release-lto" },
     { "name": "release-dist", "configurePreset": "release-dist" },
+    { "name": "dedicated", "configurePreset": "dedicated", "targets": ["ironwail"] },
     { "name": "release-check", "configurePreset": "release-check" },
     { "name": "release-tracy", "configurePreset": "release-tracy" },
     { "name": "release-tracyfull", "configurePreset": "release-tracyfull" }
