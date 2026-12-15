@@ -4,7 +4,6 @@ vr/vr_agarmor
 vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
-vr/vr_box3d_gunbody
 vr/vr_builtins
 vr/vr_climb
 vr/vr_climbrope
@@ -15,7 +14,6 @@ vr/vr_humlook
 vr/vr_main
 vr/vr_mpavatar
 vr/vr_mptest
-vr/vr_physics
 vr/vr_portals
 vr/vr_toolgun
 vr/vr_view_hands

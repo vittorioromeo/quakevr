@@ -22,7 +22,7 @@
 #include "vr_agarms.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_region_shared.h"
-#include "vr_view.hpp"
+#include "vr_grip_geometry.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -744,7 +744,7 @@ bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at)
     const qmodel_t* wm = p->free ? nullptr : aliasOf(p);
     glm::vec3       second, mid, half;
     int             type = 0;
-    if (!wm || !qvr::view::secondGrip(const_cast<qmodel_t*>(wm), second, type) || type != 1)
+    if (!wm || !qvr::modelgrip::secondGrip(const_cast<qmodel_t*>(wm), second, type) || type != 1)
     {
         return false;
     }

@@ -8,6 +8,7 @@
     #error "Client-only header included by server code"
 #endif
 
+#include "vr_grip_geometry.hpp"
 #include "vr_model_parts.hpp"
 #include "vr_hand_part.hpp"
 #include <glm/vec3.hpp>
@@ -572,11 +573,7 @@ struct WeaponHotspot
 // point, a blade's zone's middle. False for none or a cup (tests: vr_mock_hand_to <hand> spot).
 [[nodiscard]] bool groundHotspotPoint(int entity, int index, glm::vec3& out);
 
-// The second grip of a weapon model in its own frame (as weaponLocalGeometry's), where an armed humanoid's off hand
-// holds it: its first Grip hotspot's point (type 1); a weapon whose first is a Cup, its Two-Handed Hand Anchor if that
-// is a handle well ahead of the main one (vr_agarms_cup_handle: the Widowmaker's front handle; type 1), else 2 (a cup
-// under and round the hand on the handle, no point); 0 none (false).
-bool secondGrip(qmodel_t* model, glm::vec3& second, int& type);
+using modelgrip::secondGrip;
 // riggrip: the weapon's `nth` two-handed hotspot (1: secondGrip's, Auto's; each Grip with a zone and each Cup counts,
 // in the hotspots' order), as secondGrip gives the first; `hotspot`: its index (weapons::hotspot). False: it has no
 // such one. secondGripCount: how many it has (0..weapons::maxHotspots). The pick: vr_agoffgrip.hpp.

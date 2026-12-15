@@ -1254,16 +1254,14 @@ int view::carriedGripChoice(int hand, float& cosine)
     return reverseGripChoice(entities().weapon[other].ent, hand, cosine);
 }
 
+bool qvr::modelgrip::reversed(const qmodel_s* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3& point)
+{
+    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
+    return slot >= 0 && view_detail::reversedHandPoint(model, slot, false, origin, {-angles.x, angles.y, angles.z}, point);
+}
 bool view::looseReversedHandPoint(const entity_t& e, glm::vec3& point)
 {
-    const int slot = e.model && e.model->type == mod_alias ? weapons::slotForModel(e.model) : -1;
-    return slot >= 0 &&
-           reversedHandPoint(e.model,
-                             slot,
-                             false,
-                             glm::vec3{e.origin[0], e.origin[1], e.origin[2]},
-                             glm::vec3{-e.angles[0], e.angles[1], e.angles[2]},
-                             point);
+    return modelgrip::reversed(e.model, {e.origin[0], e.origin[1], e.origin[2]}, {e.angles[0], e.angles[1], e.angles[2]}, point);
 }
 
 bool view::carriedReversedHandPoint(int hand, glm::vec3& point)
@@ -1487,9 +1485,9 @@ namespace
 constexpr float cupHandleAhead = 8.f;
 } // namespace
 
-bool view::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
+bool qvr::modelgrip::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
 {
-    return secondGripAt(model, 1, second, type, nullptr);
+    return view::secondGripAt(model, 1, second, type, nullptr);
 }
 
 bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, int* hotspot)

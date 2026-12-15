@@ -12194,3 +12194,9 @@ Setup button 5/5, holster 13/13, crate grip 10/10 and seat 86 plus matrix passed
 Bind the simulation to the starting seat through the loopback connection, without falling back to player one. Move keys, orbit camera and overlay to the client and expose the model and pack catalogue independently of the current selection.
 
 Started, spawned a grunt, played, queried and exited in the flatscreen mock. Flat debug lines 4/4, seat 86 plus matrix, release builds and Android native passed.
+
+### Model grip queries for server physics (2026-12-15)
+
+Pass only the model and transform for a loose reverse grip, and query a model's second grip without exposing client entities to physics or ragdoll simulation. Both sides use the same authored rig measurements.
+
+Two-hand grip state, multiplayer melee 37, foehold 14, seat 86 plus matrix and all builds passed. Grab repositioning remains unreliable on the crate, barrel and grunt (12/16 here, 10/16 on the earlier ddc1aa9832 executable, both zero moves).
