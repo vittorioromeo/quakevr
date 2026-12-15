@@ -43,13 +43,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "wad.h"
-#include "draw.h"
-#include "client.h"
+#include "q_devstats.h"
 #include "gl_model.h"
 #include "world.h"
-#include "gl_texmgr.h"
-#include "glquake.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_progs.h"
@@ -1988,527 +1984,7 @@ static void PF_checkextension(void)
 		G_FLOAT(OFS_RETURN) = false;
 }
 
-#define ishex(c) ((c>='0' && c<= '9') || (c>='a' && c<='f') || (c>='A' && c<='F'))
-static int dehex(char c)
-{
-	if (c >= '0' && c <= '9')
-		return c-'0';
-	if (c >= 'A' && c <= 'F')
-		return c-('A'-10);
-	if (c >= 'a' && c <= 'f')
-		return c-('a'-10);
-	return 0;
-}
-//returns the next char...
-struct markup_s
-{
-	const unsigned char *txt;
-	vec4_t tint;	//predefined colour that applies to the entire string
-	vec4_t colour;	//colour for the specific glyph in question
-	unsigned char mask;
-};
-void PR_Markup_Begin(struct markup_s *mu, const char *text, float *rgb, float alpha)
-{
-	if (*text == '\1' || *text == '\2')
-	{
-		mu->mask = 128;
-		text++;
-	}
-	else
-		mu->mask = 0;
-	mu->txt = (const unsigned char *)text;
-	VectorCopy(rgb, mu->tint);
-	mu->tint[3] = alpha;
-	VectorCopy(rgb, mu->colour);
-	mu->colour[3] = alpha;
-}
-int PR_Markup_Parse(struct markup_s *mu)
-{
-	static const vec4_t q3rgb[10] = {
-		{0.00,0.00,0.00, 1.0},
-		{1.00,0.33,0.33, 1.0},
-		{0.00,1.00,0.33, 1.0},
-		{1.00,1.00,0.33, 1.0},
-		{0.33,0.33,1.00, 1.0},
-		{0.33,1.00,1.00, 1.0},
-		{1.00,0.33,1.00, 1.0},
-		{1.00,1.00,1.00, 1.0},
-		{1.00,1.00,1.00, 0.5},
-		{0.50,0.50,0.50, 1.0}
-	};
-	unsigned int c;
-	const float *f;
-	while ((c = *mu->txt))
-	{
-		if (c == '^' && false/*pr_checkextension.value*/)
-		{	//parse markup like FTE/DP might.
-			switch(mu->txt[1])
-			{
-			case '^':	//doubled up char for escaping.
-				mu->txt++;
-				break;
-			case '0':	//black
-			case '1':	//red
-			case '2':	//green
-			case '3':	//yellow
-			case '4':	//blue
-			case '5':	//cyan
-			case '6':	//magenta
-			case '7':	//white
-			case '8':	//white+half-alpha
-			case '9':	//grey
-				f = q3rgb[mu->txt[1]-'0'];
-				mu->colour[0] = mu->tint[0] * f[0];
-				mu->colour[1] = mu->tint[1] * f[1];
-				mu->colour[2] = mu->tint[2] * f[2];
-				mu->colour[3] = mu->tint[3] * f[3];
-				mu->txt+=2;
-				continue;
-			case 'h':	//toggle half-alpha
-				if (mu->colour[3] != mu->tint[3] * 0.5)
-					mu->colour[3] = mu->tint[3] * 0.5;
-				else
-					mu->colour[3] = mu->tint[3];
-				mu->txt+=2;
-				continue;
-			case 'd':	//reset to defaults (fixme: should reset ^m without resetting \1)
-				mu->colour[0] = mu->tint[0];
-				mu->colour[1] = mu->tint[1];
-				mu->colour[2] = mu->tint[2];
-				mu->colour[3] = mu->tint[3];
-				mu->mask = 0;
-				mu->txt+=2;
-				break;
-			case 'b':	//blink
-			case 's':	//modstack push
-			case 'r':	//modstack restore
-				mu->txt+=2;
-				continue;
-			case 'x':	//RGB 12-bit colour
-				if (ishex(mu->txt[2]) && ishex(mu->txt[3]) && ishex(mu->txt[4]))
-				{
-					mu->colour[0] = mu->tint[0] * dehex(mu->txt[2])/15.0;
-					mu->colour[1] = mu->tint[1] * dehex(mu->txt[3])/15.0;
-					mu->colour[2] = mu->tint[2] * dehex(mu->txt[4])/15.0;
-					mu->txt+=5;
-					continue;
-				}
-				break;	//malformed
-			case '[':	//start fte's ^[text\key\value\key\value^] links
-			case ']':	//end link
-				break;	//fixme... skip the keys, recolour properly, etc
-		//				txt+=2;
-		//				continue;
-			case '&':
-				if ((ishex(mu->txt[2])||mu->txt[2]=='-') && (ishex(mu->txt[3])||mu->txt[3]=='-'))
-				{	//ignore fte's fore/back ansi colours
-					mu->txt += 4;
-					continue;
-				}
-				break;	//malformed
-			case 'a':	//alternate charset (read: masked)...
-			case 'm':	//toggle masking.
-				mu->txt+=2;
-				mu->mask ^= 128;
-				continue;
-			case 'U':	//ucs-2 unicode codepoint
-				if (ishex(mu->txt[2]) && ishex(mu->txt[3]) && ishex(mu->txt[4]) && ishex(mu->txt[5]))
-				{
-					c = (dehex(mu->txt[2])<<12) | (dehex(mu->txt[3])<<8) | (dehex(mu->txt[4])<<4) | dehex(mu->txt[5]);
-					mu->txt += 6;
-
-					if (c >= 0xe000 && c <= 0xe0ff)
-						c &= 0xff;	//private-use 0xE0XX maps to quake's chars
-					else if (c >= 0x20 && c <= 0x7f)
-						c &= 0x7f;	//ascii is okay too.
-					else
-						c = '?'; //otherwise its some unicode char that we don't know how to handle.
-					return c;
-				}
-				break; //malformed
-			case '{':	//full unicode codepoint, for chars up to 0x10ffff
-				mu->txt += 2;
-				c = 0;	//no idea
-				while(*mu->txt)
-				{
-					if (*mu->txt == '}')
-					{
-						mu->txt++;
-						break;
-					}
-					if (!ishex(*mu->txt))
-						break;
-					c<<=4;
-					c |= dehex(*mu->txt++);
-				}
-
-				if (c >= 0xe000 && c <= 0xe0ff)
-					c &= 0xff;	//private-use 0xE0XX maps to quake's chars
-				else if (c >= 0x20 && c <= 0x7f)
-					c &= 0x7f;	//ascii is okay too.
-				//it would be nice to include a table to de-accent latin scripts, as well as translate cyrilic somehow, but not really necessary.
-				else
-					c = '?'; //otherwise its some unicode char that we don't know how to handle.
-				return c;
-			}
-		}
-
-		//regular char
-		mu->txt++;
-		return c|mu->mask;
-	}
-	return 0;
-}
-
-
-static void PF_cl_getstat_int(void)
-{
-	int stnum = G_FLOAT(OFS_PARM0);
-	if (stnum < 0 || stnum >= countof(cl.stats))
-		G_INT(OFS_RETURN) = 0;
-	else
-		G_INT(OFS_RETURN) = cl.stats[stnum];
-}
-static void PF_cl_getstat_float(void)
-{
-	int stnum = G_FLOAT(OFS_PARM0);
-	if (stnum < 0 || stnum >= countof(cl.stats))
-		G_FLOAT(OFS_RETURN) = 0;
-	else if (qcvm->argc > 1)
-	{
-		int firstbit = G_FLOAT(OFS_PARM1);
-		int bitcount = G_FLOAT(OFS_PARM2);
-		G_FLOAT(OFS_RETURN) = (cl.stats[stnum]>>firstbit) & ((1<<bitcount)-1);
-	}
-	else
-		G_FLOAT(OFS_RETURN) = cl.statsf[stnum];
-}
-static void PF_cl_getstat_string(void)
-{
-	int stnum = G_FLOAT(OFS_PARM0);
-	if (stnum < 0 || stnum >= countof(cl.statss) || !cl.statss[stnum])
-		G_INT(OFS_RETURN) = 0;
-	else
-	{
-		char *result = PR_GetTempString();
-		q_strlcpy(result, cl.statss[stnum], STRINGTEMP_LENGTH);
-		G_INT(OFS_RETURN) = PR_SetEngineString(result);
-	}
-}
-
-void PF_cl_playerkey_internal(int player, const char *key, qboolean retfloat)
-{
-	char buf[1024];
-	const char *ret = buf;
-	extern int	fragsort[MAX_SCOREBOARD];
-	extern int	scoreboardlines;
-	extern int	Sbar_ColorForMap (int m);
-	if (player < 0 && player >= -scoreboardlines)
-		player = fragsort[-1-player];
-	if (player < 0 || player >= MAX_SCOREBOARD)
-		ret = NULL;
-	else if (!strcmp(key, "viewentity"))
-		q_snprintf(buf, sizeof(buf), "%i", player+1);	//hack for DP compat. always returned even when the slot is empty (so long as its valid).
-	else if (!*cl.scores[player].name)
-		ret = NULL;
-	else if (!strcmp(key, "name"))
-		ret = cl.scores[player].name;
-	else if (!strcmp(key, "frags"))
-		q_snprintf(buf, sizeof(buf), "%i", cl.scores[player].frags);
-	else if (!strcmp(key, "ping"))
-		ret = NULL;	//unknown
-	else if (!strcmp(key, "pl"))
-		ret = NULL;	//unknown
-	else if (!strcmp(key, "entertime"))
-		q_snprintf(buf, sizeof(buf), "%g", cl.scores[player].entertime);
-	else if (!strcmp(key, "topcolor_rgb"))
-	{
-		byte *pal = (byte*)&d_8to24table[(cl.scores[player].colors & 0xf0) + 8];
-		q_snprintf(buf, sizeof(buf), "%g %g %g", pal[0]/255.0, pal[1]/255.0, pal[2]/255.0);
-	}
-	else if (!strcmp(key, "bottomcolor_rgb"))
-	{
-		byte *pal = (byte*)&d_8to24table[((cl.scores[player].colors & 0x0f) << 4) + 8];
-		q_snprintf(buf, sizeof(buf), "%g %g %g", pal[0]/255.0, pal[1]/255.0, pal[2]/255.0);
-	}
-	else if (!strcmp(key, "topcolor"))
-		q_snprintf(buf, sizeof(buf), "%i", (cl.scores[player].colors & 0xf0) >> 4);
-	else if (!strcmp(key, "bottomcolor"))
-		q_snprintf(buf, sizeof(buf), "%i", cl.scores[player].colors & 0x0f);
-	else if (!strcmp(key, "team"))	//quakeworld uses team infokeys to decide teams (instead of colours). but NQ never did, so that's fun. Lets allow mods to use either so that they can favour QW and let the engine hide differences .
-		q_snprintf(buf, sizeof(buf), "%i", (cl.scores[player].colors & 0x0f)+1);
-	else
-		ret = NULL;
-
-	if (retfloat)
-		G_FLOAT(OFS_RETURN) = ret?atof(ret):0;
-	else
-		G_INT(OFS_RETURN) = ret?PR_MakeTempString(ret):0;
-}
-static void PF_cl_playerkey_s(void)
-{
-	int playernum = G_FLOAT(OFS_PARM0);
-	const char *keyname = G_STRING(OFS_PARM1);
-	PF_cl_playerkey_internal(playernum, keyname, false);
-}
-static void PF_cl_playerkey_f(void)
-{
-	int playernum = G_FLOAT(OFS_PARM0);
-	const char *keyname = G_STRING(OFS_PARM1);
-	PF_cl_playerkey_internal(playernum, keyname, true);
-}
-
-
-static struct
-{
-	char name[MAX_QPATH];
-	unsigned int flags;
-	qpic_t *pic;
-} *qcpics;
-static size_t numqcpics;
-static size_t maxqcpics;
-void PR_ReloadPics(qboolean purge)
-{
-	numqcpics = 0;
-
-	VR_HeapFree(qcpics); // QVR: the counted heap (was free/realloc)
-	qcpics = NULL;
-	maxqcpics = 0;
-}
-#define PICFLAG_AUTO		0	//value used when no flags known
-#define PICFLAG_WAD			(1u<<0)	//name matches that of a wad lump
-//#define PICFLAG_TEMP		(1u<<1)
-#define PICFLAG_WRAP		(1u<<2)	//make sure npot stuff doesn't break wrapping.
-#define PICFLAG_MIPMAP		(1u<<3)	//disable use of scrap...
-//#define PICFLAG_DOWNLOAD	(1u<<8)	//request to download it from the gameserver if its not stored locally.
-#define PICFLAG_BLOCK		(1u<<9)	//wait until the texture is fully loaded.
-#define PICFLAG_NOLOAD		(1u<<31)
-static qpic_t *DrawQC_CachePic(const char *picname, unsigned int flags)
-{	//okay, so this is silly. we've ended up with 3 different cache levels. qcpics, pics, and images.
-	size_t i;
-	unsigned int texflags;
-	for (i = 0; i < numqcpics; i++)
-	{	//binary search? something more sane?
-		if (!strcmp(picname, qcpics[i].name))
-		{
-			if (qcpics[i].pic)
-				return qcpics[i].pic;
-			break;
-		}
-	}
-
-	if (strlen(picname) >= MAX_QPATH)
-		return NULL;	//too long. get lost.
-
-	if (flags & PICFLAG_NOLOAD)
-		return NULL;	//its a query, not actually needed.
-
-	if (i+1 > maxqcpics)
-	{
-		maxqcpics = i + 32;
-		qcpics = VR_HeapRealloc(qcpics, maxqcpics * sizeof(*qcpics)); // QVR: the counted heap (was free/realloc)
-	}
-
-	strcpy(qcpics[i].name, picname);
-	qcpics[i].flags = flags;
-	qcpics[i].pic = NULL;
-
-	texflags = TEXPREF_ALPHA | TEXPREF_PAD | TEXPREF_NOPICMIP | TEXPREF_CLAMP | TEXPREF_UNCOMPRESSED;
-	if (flags & PICFLAG_WRAP)
-		texflags &= ~(TEXPREF_PAD | TEXPREF_CLAMP);	//don't allow padding if its going to need to wrap (even if we don't enable clamp-to-edge normally). I just hope we have npot support.
-	if (flags & PICFLAG_MIPMAP)
-		texflags |= TEXPREF_MIPMAP;
-
-	//try to load it from a wad if applicable.
-	//the extra gfx/ crap is because DP insists on it for wad images. and its a nightmare to get things working in all engines if we don't accept that quirk too.
-	if (flags & PICFLAG_WAD)
-		qcpics[i].pic = Draw_PicFromWad2 (picname + (strncmp(picname, "gfx/", 4)?0:4), texflags);
-	else if (!strncmp(picname, "gfx/", 4) && !strchr(picname+4, '.'))
-		qcpics[i].pic = Draw_PicFromWad2(picname+4, texflags);
-
-	//okay, not a wad pic, try and load a lmp/tga/etc
-	if (!qcpics[i].pic)
-		qcpics[i].pic = Draw_TryCachePic(picname, texflags);
-
-	if (i == numqcpics)
-		numqcpics++;
-
-	return qcpics[i].pic;
-}
-static void DrawQC_CharacterQuad (float x, float y, int num, float w, float h)
-{
-	Draw_CharacterEx (x, y, w, h, num);
-}
-static void PF_cl_drawcharacter(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	int charcode= (int)G_FLOAT (OFS_PARM1) & 0xff;
-	float *size	= G_VECTOR(OFS_PARM2);
-	float *rgb	= G_VECTOR(OFS_PARM3);
-	float alpha	= G_FLOAT (OFS_PARM4);
-//	int flags	= G_FLOAT (OFS_PARM5);
-
-	if (charcode == 32)
-		return; //don't waste time on spaces
-
-	GL_SetCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
-	DrawQC_CharacterQuad (pos[0], pos[1], charcode, size[0], size[1]);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
-}
-
-static void PF_cl_drawrawstring(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	const char *text = G_STRING (OFS_PARM1);
-	float *size	= G_VECTOR(OFS_PARM2);
-	float *rgb	= G_VECTOR(OFS_PARM3);
-	float alpha	= G_FLOAT (OFS_PARM4);
-//	int flags	= G_FLOAT (OFS_PARM5);
-
-	float x = pos[0];
-	int c;
-
-	if (!*text)
-		return; //don't waste time on spaces
-
-	GL_SetCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
-	while ((c = *text++))
-	{
-		DrawQC_CharacterQuad (x, pos[1], c, size[0], size[1]);
-		x += size[0];
-	}
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
-}
-static void PF_cl_drawstring(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	const char *text = G_STRING (OFS_PARM1);
-	float *size	= G_VECTOR(OFS_PARM2);
-	float *rgb	= G_VECTOR(OFS_PARM3);
-	float alpha	= G_FLOAT (OFS_PARM4);
-//	int flags	= G_FLOAT (OFS_PARM5);
-
-	float x = pos[0];
-	struct markup_s mu;
-	int c;
-
-	if (!*text)
-		return; //don't waste time on spaces
-
-	PR_Markup_Begin(&mu, text, rgb, alpha);
-
-	while ((c = PR_Markup_Parse(&mu)))
-	{
-		GL_SetCanvasColor (mu.colour[0], mu.colour[1], mu.colour[2], mu.colour[3]);
-		DrawQC_CharacterQuad (x, pos[1], c, size[0], size[1]);
-		x += size[0];
-	}
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
-}
-static void PF_cl_stringwidth(void)
-{
-	static const float defaultfontsize[] = {8,8};
-	const char *text = G_STRING (OFS_PARM0);
-	qboolean usecolours = G_FLOAT(OFS_PARM1);
-	const float *fontsize = (qcvm->argc>2)?G_VECTOR (OFS_PARM2):defaultfontsize;
-	struct markup_s mu;
-	int r = 0;
-
-	if (!usecolours)
-		r = strlen(text);
-	else
-	{
-		PR_Markup_Begin(&mu, text, vec3_origin, 1);
-		while (PR_Markup_Parse(&mu))
-		{
-			r += 1;
-		}
-	}
-
-	//primitive and lame, but hey.
-	G_FLOAT(OFS_RETURN) = fontsize[0] * r;
-}
-
-
-static void PF_cl_drawsetclip(void)
-{
-	float x = G_FLOAT(OFS_PARM0);
-	float y = G_FLOAT(OFS_PARM1);
-	float w = G_FLOAT(OFS_PARM2);
-	float h = G_FLOAT(OFS_PARM3);
-	Draw_SetClipRect (x, y, w, h);
-}
-static void PF_cl_drawresetclip(void)
-{
-	Draw_ResetClipping ();
-}
-
-static void PF_cl_precachepic(void)
-{
-	const char *name	= G_STRING(OFS_PARM0);
-	unsigned int flags = G_FLOAT(OFS_PARM1);
-
-	G_INT(OFS_RETURN) = G_INT(OFS_PARM0);	//return input string, for convienience
-
-	if (!DrawQC_CachePic(name, flags) && (flags & PICFLAG_BLOCK))
-		G_INT(OFS_RETURN) = 0;	//return input string, for convienience
-}
-static void PF_cl_iscachedpic(void)
-{
-	const char *name	= G_STRING(OFS_PARM0);
-	if (DrawQC_CachePic(name, PICFLAG_NOLOAD))
-		G_FLOAT(OFS_RETURN) = true;
-	else
-		G_FLOAT(OFS_RETURN) = false;
-}
-
-static void PF_cl_drawpic(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	qpic_t *pic	= DrawQC_CachePic(G_STRING(OFS_PARM1), PICFLAG_AUTO);
-	float *size	= G_VECTOR(OFS_PARM2);
-	float *rgb	= G_VECTOR(OFS_PARM3);
-	float alpha	= G_FLOAT (OFS_PARM4);
-//	int flags	= G_FLOAT (OFS_PARM5);
-
-	if (pic)
-		Draw_SubPic (pos[0], pos[1], size[0], size[1], pic, 0, 0, 1, 1, rgb, alpha);
-}
-
-static void PF_cl_getimagesize(void)
-{
-	qpic_t *pic	= DrawQC_CachePic(G_STRING(OFS_PARM0), PICFLAG_AUTO);
-	if (pic)
-		G_VECTORSET(OFS_RETURN, pic->width, pic->height, 0);
-	else
-		G_VECTORSET(OFS_RETURN, 0, 0, 0);
-}
-
-static void PF_cl_drawsubpic(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	float *size	= G_VECTOR(OFS_PARM1);
-	qpic_t *pic	= DrawQC_CachePic(G_STRING(OFS_PARM2), PICFLAG_AUTO);
-	float *srcpos	= G_VECTOR(OFS_PARM3);
-	float *srcsize	= G_VECTOR(OFS_PARM4);
-	float *rgb	= G_VECTOR(OFS_PARM5);
-	float alpha	= G_FLOAT (OFS_PARM6);
-//	int flags	= G_FLOAT (OFS_PARM7);
-
-	if (pic)
-		Draw_SubPic (pos[0], pos[1], size[0], size[1], pic, srcpos[0], srcpos[1], srcsize[0], srcsize[1], rgb, alpha);
-}
-
-static void PF_cl_drawfill(void)
-{
-	float *pos	= G_VECTOR(OFS_PARM0);
-	float *size	= G_VECTOR(OFS_PARM1);
-	float *rgb	= G_VECTOR(OFS_PARM2);
-	float alpha	= G_FLOAT (OFS_PARM3);
-//	int flags	= G_FLOAT (OFS_PARM4);
-
-	Draw_FillEx (pos[0], pos[1], size[0], size[1], rgb, alpha);
-}
+// QVR: Quake VR has no CSQC VM. Removed its markup, HUD, picture cache and stats builtins.
 
 //maths stuff
 static void PF_Sin(void)
@@ -3409,11 +2885,7 @@ static void PF_itof(void)
 	G_FLOAT(OFS_RETURN) = G_INT(OFS_PARM0);
 }
 
-static void PF_cl_registercommand(void)
-{
-	const char *cmdname = G_STRING(OFS_PARM0);
-	Cmd_AddCommand(cmdname, NULL);
-}
+// QVR: removed CSQC command registration
 
 static struct svcustomstat_s *PR_CustomStat(int idx, int type)
 {
@@ -3486,188 +2958,186 @@ static void PF_clientcommand(void)
 }
 
 
-#define PF_BOTH(x)	x,x
-#define PF_CSQC(x)	NULL,x
-#define PF_SSQC(x)	x,NULL
-
+// QVR BEGIN: server callbacks only. Keep the unbound client names and numbers
+// so automatic numbering and builtin lookups remain stable.
 builtindef_t pr_builtindefs[] =
 {
-	{"makevectors",				PF_SSQC(PF_makevectors),		1},		// void(entity e) makevectors		= #1
-	{"setorigin",				PF_SSQC(PF_setorigin),			2},		// void(entity e, vector o) setorigin	= #2
-	{"setmodel",				PF_SSQC(PF_setmodel),			3},		// void(entity e, string m) setmodel	= #3
-	{"setsize",					PF_SSQC(PF_setsize),			4},		// void(entity e, vector min, vector max) setsize	= #4
-	{"break",					PF_BOTH(PF_break),				6},		// void() break				= #6
-	{"random",					PF_BOTH(PF_random),				7},		// float() random			= #7
-	{"sound",					PF_SSQC(PF_sound),				8},		// void(entity e, float chan, string samp) sound	= #8
-	{"normalize",				PF_BOTH(PF_normalize),			9},		// vector(vector v) normalize		= #9
-	{"error",					PF_SSQC(PF_error),				10},	// void(string e) error			= #10
-	{"objerror",				PF_SSQC(PF_objerror),			11},	// void(string e) objerror		= #11
-	{"vlen",					PF_BOTH(PF_vlen),				12},	// float(vector v) vlen			= #12
-	{"vectoyaw",				PF_BOTH(PF_vectoyaw),			13},	// float(vector v) vectoyaw		= #13
-	{"spawn",					PF_SSQC(PF_Spawn),				14},	// entity() spawn			= #14
-	{"remove",					PF_SSQC(PF_Remove),				15},	// void(entity e) remove		= #15
-	{"traceline",				PF_SSQC(PF_traceline),			16},	// float(vector v1, vector v2, float tryents) traceline	= #16
-	{"checkclient",				PF_SSQC(PF_checkclient),		17},	// entity() clientlist			= #17
-	{"find",					PF_SSQC(PF_Find),				18},	// entity(entity start, .string fld, string match) find	= #18
-	{"precache_sound",			PF_SSQC(PF_precache_sound),		19},	// void(string s) precache_sound	= #19
-	{"precache_model",			PF_SSQC(PF_precache_model),		20},	// void(string s) precache_model	= #20
-	{"stuffcmd",				PF_SSQC(PF_stuffcmd),			21},	// void(entity client, string s)stuffcmd	= #21
-	{"findradius",				PF_SSQC(PF_findradius),			22},	// entity(vector org, float rad) findradius	= #22
-	{"bprint",					PF_SSQC(PF_bprint),				23},	// void(string s) bprint		= #23
-	{"sprint",					PF_SSQC(PF_sprint),				24},	// void(entity client, string s) sprint	= #24
-	{"dprint",					PF_BOTH(PF_dprint),				25},	// void(string s) dprint		= #25
-	{"ftos",					PF_BOTH(PF_ftos),				26},	// void(string s) ftos			= #26
-	{"vtos",					PF_BOTH(PF_vtos),				27},	// void(string s) vtos			= #27
-	{"coredump",				PF_SSQC(PF_coredump),			28},
-	{"traceon",					PF_BOTH(PF_traceon),			29},
-	{"traceoff",				PF_BOTH(PF_traceoff),			30},
-	{"eprint",					PF_SSQC(PF_eprint),				31},	// void(entity e) debug print an entire entity
-	{"walkmove",				PF_SSQC(PF_walkmove),			32},	// float(float yaw, float dist) walkmove
-	{"droptofloor",				PF_SSQC(PF_droptofloor),		34},
-	{"lightstyle",				PF_SSQC(PF_lightstyle),			35},
-	{"rint",					PF_BOTH(PF_rint),				36},
-	{"floor",					PF_BOTH(PF_floor),				37},
-	{"ceil",					PF_BOTH(PF_ceil),				38},
-	{"checkbottom",				PF_SSQC(PF_checkbottom),		40},
-	{"pointcontents",			PF_SSQC(PF_pointcontents),		41},
-	{"fabs",					PF_BOTH(PF_fabs),				43},
-	{"aim",						PF_SSQC(PF_aim),				44},
-	{"cvar",					PF_BOTH(PF_cvar),				45},
-	{"localcmd",				PF_BOTH(PF_localcmd),			46},
-	{"nextent",					PF_SSQC(PF_nextent),			47},
-	{"particle",				PF_SSQC(PF_particle),			48},
-	{"ChangeYaw",				PF_SSQC(PF_changeyaw),			49},
-	{"vectoangles",				PF_BOTH(PF_vectoangles),		51},
+	{"makevectors",				PF_makevectors,		1},		// void(entity e) makevectors		= #1
+	{"setorigin",				PF_setorigin,			2},		// void(entity e, vector o) setorigin	= #2
+	{"setmodel",				PF_setmodel,			3},		// void(entity e, string m) setmodel	= #3
+	{"setsize",					PF_setsize,			4},		// void(entity e, vector min, vector max) setsize	= #4
+	{"break",					PF_break,				6},		// void() break				= #6
+	{"random",					PF_random,				7},		// float() random			= #7
+	{"sound",					PF_sound,				8},		// void(entity e, float chan, string samp) sound	= #8
+	{"normalize",				PF_normalize,			9},		// vector(vector v) normalize		= #9
+	{"error",					PF_error,				10},	// void(string e) error			= #10
+	{"objerror",				PF_objerror,			11},	// void(string e) objerror		= #11
+	{"vlen",					PF_vlen,				12},	// float(vector v) vlen			= #12
+	{"vectoyaw",				PF_vectoyaw,			13},	// float(vector v) vectoyaw		= #13
+	{"spawn",					PF_Spawn,				14},	// entity() spawn			= #14
+	{"remove",					PF_Remove,				15},	// void(entity e) remove		= #15
+	{"traceline",				PF_traceline,			16},	// float(vector v1, vector v2, float tryents) traceline	= #16
+	{"checkclient",				PF_checkclient,		17},	// entity() clientlist			= #17
+	{"find",					PF_Find,				18},	// entity(entity start, .string fld, string match) find	= #18
+	{"precache_sound",			PF_precache_sound,		19},	// void(string s) precache_sound	= #19
+	{"precache_model",			PF_precache_model,		20},	// void(string s) precache_model	= #20
+	{"stuffcmd",				PF_stuffcmd,			21},	// void(entity client, string s)stuffcmd	= #21
+	{"findradius",				PF_findradius,			22},	// entity(vector org, float rad) findradius	= #22
+	{"bprint",					PF_bprint,				23},	// void(string s) bprint		= #23
+	{"sprint",					PF_sprint,				24},	// void(entity client, string s) sprint	= #24
+	{"dprint",					PF_dprint,				25},	// void(string s) dprint		= #25
+	{"ftos",					PF_ftos,				26},	// void(string s) ftos			= #26
+	{"vtos",					PF_vtos,				27},	// void(string s) vtos			= #27
+	{"coredump",				PF_coredump,			28},
+	{"traceon",					PF_traceon,			29},
+	{"traceoff",				PF_traceoff,			30},
+	{"eprint",					PF_eprint,				31},	// void(entity e) debug print an entire entity
+	{"walkmove",				PF_walkmove,			32},	// float(float yaw, float dist) walkmove
+	{"droptofloor",				PF_droptofloor,		34},
+	{"lightstyle",				PF_lightstyle,			35},
+	{"rint",					PF_rint,				36},
+	{"floor",					PF_floor,				37},
+	{"ceil",					PF_ceil,				38},
+	{"checkbottom",				PF_checkbottom,		40},
+	{"pointcontents",			PF_pointcontents,		41},
+	{"fabs",					PF_fabs,				43},
+	{"aim",						PF_aim,				44},
+	{"cvar",					PF_cvar,				45},
+	{"localcmd",				PF_localcmd,			46},
+	{"nextent",					PF_nextent,			47},
+	{"particle",				PF_particle,			48},
+	{"ChangeYaw",				PF_changeyaw,			49},
+	{"vectoangles",				PF_vectoangles,		51},
 
-	{"WriteByte",				PF_SSQC(PF_WriteByte),			52},
-	{"WriteChar",				PF_SSQC(PF_WriteChar),			53},
-	{"WriteShort",				PF_SSQC(PF_WriteShort),			54},
-	{"WriteLong",				PF_SSQC(PF_WriteLong),			55},
-	{"WriteCoord",				PF_SSQC(PF_WriteCoord),			56},
-	{"WriteAngle",				PF_SSQC(PF_WriteAngle),			57},
-	{"WriteString",				PF_SSQC(PF_WriteString),		58},
-	{"WriteEntity",				PF_SSQC(PF_WriteEntity),		59},
+	{"WriteByte",				PF_WriteByte,			52},
+	{"WriteChar",				PF_WriteChar,			53},
+	{"WriteShort",				PF_WriteShort,			54},
+	{"WriteLong",				PF_WriteLong,			55},
+	{"WriteCoord",				PF_WriteCoord,			56},
+	{"WriteAngle",				PF_WriteAngle,			57},
+	{"WriteString",				PF_WriteString,		58},
+	{"WriteEntity",				PF_WriteEntity,		59},
 
-	{"sin",						PF_BOTH(PF_Sin),				60,		DP_QC_SINCOSSQRTPOW},	// float(float angle)
-	{"cos",						PF_BOTH(PF_Cos),				61,		DP_QC_SINCOSSQRTPOW},	// float(float angle)
-	{"sqrt",					PF_BOTH(PF_Sqrt),				62,		DP_QC_SINCOSSQRTPOW},	// float(float value)
+	{"sin",						PF_Sin,				60,		DP_QC_SINCOSSQRTPOW},	// float(float angle)
+	{"cos",						PF_Cos,				61,		DP_QC_SINCOSSQRTPOW},	// float(float angle)
+	{"sqrt",					PF_Sqrt,				62,		DP_QC_SINCOSSQRTPOW},	// float(float value)
 
-	{"etos",					PF_BOTH(PF_etos),				65,		DP_QC_ETOS},			// string(entity ent)
+	{"etos",					PF_etos,				65,		DP_QC_ETOS},			// string(entity ent)
 
-	{"movetogoal",				PF_SSQC(SV_MoveToGoal),			67},
-	{"precache_file",			PF_SSQC(PF_precache_file),		68},
-	{"makestatic",				PF_SSQC(PF_makestatic),			69},
+	{"movetogoal",				SV_MoveToGoal,			67},
+	{"precache_file",			PF_precache_file,		68},
+	{"makestatic",				PF_makestatic,			69},
 
-	{"changelevel",				PF_SSQC(PF_changelevel),		70},
+	{"changelevel",				PF_changelevel,		70},
 
-	{"cvar_set",				PF_BOTH(PF_cvar_set),			72},
-	{"centerprint",				PF_SSQC(PF_centerprint),		73},
+	{"cvar_set",				PF_cvar_set,			72},
+	{"centerprint",				PF_centerprint,		73},
 
-	{"ambientsound",			PF_SSQC(PF_ambientsound),		74},
+	{"ambientsound",			PF_ambientsound,		74},
 
-	{"precache_model2",			PF_SSQC(PF_precache_model),		75},
-	{"precache_sound2",			PF_SSQC(PF_precache_sound),		76},	// precache_sound2 is different only for qcc
-	{"precache_file2",			PF_SSQC(PF_precache_file),		77},
+	{"precache_model2",			PF_precache_model,		75},
+	{"precache_sound2",			PF_precache_sound,		76},	// precache_sound2 is different only for qcc
+	{"precache_file2",			PF_precache_file,		77},
 
-	{"setspawnparms",			PF_SSQC(PF_setspawnparms),		78},
+	{"setspawnparms",			PF_setspawnparms,		78},
 
 	// 2021 re-release
-	{"finaleFinished",			PF_SSQC(PF_finalefinished),		79},	// float() finaleFinished = #79
-	{"localsound",				PF_SSQC(PF_localsound),			80},	// void localsound (entity client, string sample) = #80
+	{"finaleFinished",			PF_finalefinished,		79},	// float() finaleFinished = #79
+	{"localsound",				PF_localsound,			80},	// void localsound (entity client, string sample) = #80
 
-	{"stof",					PF_BOTH(PF_stof),				81,		FRIK_FILE},			// float(string)
+	{"stof",					PF_stof,				81,		FRIK_FILE},			// float(string)
 
 	// 2021 re-release update 3
-	{"ex_centerprint",			PF_SSQC(PF_centerprint)},				// void(entity client, string s, ...)
-	{"ex_bprint",				PF_SSQC(PF_bprint)},					// void(string s, ...)
-	{"ex_sprint",				PF_SSQC(PF_sprint)},					// void(entity client, string s, ...)
-	{"ex_finalefinished",		PF_SSQC(PF_finalefinished)},			// float()
-	{"ex_CheckPlayerEXFlags",	PF_SSQC(PF_CheckPlayerEXFlags)},		// float(entity playerEnt)
-	{"ex_walkpathtogoal",		PF_SSQC(PF_walkpathtogoal)},			// float(float movedist, vector goal)
-	{"ex_localsound",			PF_SSQC(PF_localsound)},				// void(entity client, string sample)
+	{"ex_centerprint",			PF_centerprint},				// void(entity client, string s, ...)
+	{"ex_bprint",				PF_bprint},					// void(string s, ...)
+	{"ex_sprint",				PF_sprint},					// void(entity client, string s, ...)
+	{"ex_finalefinished",		PF_finalefinished},			// float()
+	{"ex_CheckPlayerEXFlags",	PF_CheckPlayerEXFlags},		// float(entity playerEnt)
+	{"ex_walkpathtogoal",		PF_walkpathtogoal},			// float(float movedist, vector goal)
+	{"ex_localsound",			PF_localsound},				// void(entity client, string sample)
 
-	{"min",						PF_BOTH(PF_min),				94,		DP_QC_MINMAXBOUND},	// float(float a, float b, ...)
-	{"max",						PF_BOTH(PF_max),				95,		DP_QC_MINMAXBOUND},	// float(float a, float b, ...)
-	{"bound",					PF_BOTH(PF_bound),				96,		DP_QC_MINMAXBOUND},	// float(float minimum, float val, float maximum)
+	{"min",						PF_min,				94,		DP_QC_MINMAXBOUND},	// float(float a, float b, ...)
+	{"max",						PF_max,				95,		DP_QC_MINMAXBOUND},	// float(float a, float b, ...)
+	{"bound",					PF_bound,				96,		DP_QC_MINMAXBOUND},	// float(float minimum, float val, float maximum)
 
-	{"pow",						PF_BOTH(PF_pow),				97,		DP_QC_SINCOSSQRTPOW},	// float(float value, float exp)
+	{"pow",						PF_pow,				97,		DP_QC_SINCOSSQRTPOW},	// float(float value, float exp)
 
-	{"checkextension",			PF_BOTH(PF_checkextension),		99},	// float(string extname)
+	{"checkextension",			PF_checkextension,		99},	// float(string extname)
 
-	{"strlen",					PF_BOTH(PF_strlen),				114,	FRIK_FILE},	// float(string s)
-	{"strcat",					PF_BOTH(PF_strcat),				115,	FRIK_FILE},	// string(string s1, optional string s2, optional string s3, optional string s4, optional string s5, optional string s6, optional string s7, optional string s8)
-	{"substring",				PF_BOTH(PF_substring),			116,	FRIK_FILE},	// string(string s, float start, float length)
-	{"stov",					PF_BOTH(PF_stov),				117,	FRIK_FILE},	// vector(string s)
-	{"strzone",					PF_BOTH(PF_strzone),			118,	FRIK_FILE},	// string(string s, ...)
-	{"strunzone",				PF_BOTH(PF_strunzone),			119,	FRIK_FILE},	// void(string s)
+	{"strlen",					PF_strlen,				114,	FRIK_FILE},	// float(string s)
+	{"strcat",					PF_strcat,				115,	FRIK_FILE},	// string(string s1, optional string s2, optional string s3, optional string s4, optional string s5, optional string s6, optional string s7, optional string s8)
+	{"substring",				PF_substring,			116,	FRIK_FILE},	// string(string s, float start, float length)
+	{"stov",					PF_stov,				117,	FRIK_FILE},	// vector(string s)
+	{"strzone",					PF_strzone,			118,	FRIK_FILE},	// string(string s, ...)
+	{"strunzone",				PF_strunzone,			119,	FRIK_FILE},	// void(string s)
 
-	{"strstrofs",				PF_BOTH(PF_strstrofs),			221,	FTE_STRINGS},	// float(string str, string sub, optional float startpos) (QVR)
-	{"str2chr",					PF_BOTH(PF_str2chr),			222,	FTE_STRINGS},	// float(string str, float index)
-	{"chr2str",					PF_BOTH(PF_chr2str),			223,	FTE_STRINGS},	// string(float chr, ...)
-	{"strconv",					PF_BOTH(PF_strconv),			224,	FTE_STRINGS},	// string(float ccase, float redalpha, float redchars, string str, ...)
+	{"strstrofs",				PF_strstrofs,			221,	FTE_STRINGS},	// float(string str, string sub, optional float startpos) (QVR)
+	{"str2chr",					PF_str2chr,			222,	FTE_STRINGS},	// float(string str, float index)
+	{"chr2str",					PF_chr2str,			223,	FTE_STRINGS},	// string(float chr, ...)
+	{"strconv",					PF_strconv,			224,	FTE_STRINGS},	// string(float ccase, float redalpha, float redchars, string str, ...)
 
-	{"clientstat",				PF_SSQC(PF_clientstat),			232},	// void(float num, float type, .__variant fld)
-	// QVR BEGIN: AD support: DP's name for clientstat
-	{"addstat",					PF_SSQC(PF_clientstat)},				// QVR: AD support: DP's name for clientstat
+	{"clientstat",				PF_clientstat,			232},	// void(float num, float type, .__variant fld)
+	// AD support: DP's name for clientstat
+	{"addstat",					PF_clientstat},				// QVR: AD support: DP's name for clientstat
 
 	// QVR: AD support: the DP/FTE builtins AD imports by name (PF_bitshift and the ones after it)
-	{"bitshift",				PF_BOTH(PF_bitshift),			218},	// float(float number, float quantity)
-	{"strncasecmp",				PF_BOTH(PF_strncasecmp),		230},	// float(string s1, string s2, float len, optional float s1ofs, optional float s2ofs)
-	{"particleeffectnum",		PF_SSQC(PF_particleeffectnum),	335},	// float(string effectname)
-	{"pointparticles",			PF_SSQC(PF_pointparticles),		337},	// void(float effectnum, vector origin, optional vector dir, optional float count)
-	{"te_particlerain",			PF_SSQC(PF_te_particleweather),	409},	// void(vector mins, vector maxs, vector vel, float count, float color): a no-op
-	{"te_particlesnow",			PF_SSQC(PF_te_particleweather),	410},	// void(vector mins, vector maxs, vector vel, float count, float color): a no-op
-	{"te_explosion2",			PF_SSQC(PF_te_explosion2),		427},	// void(vector org, float color, float colorlength)
-	{"getsurfacetexture",		PF_SSQC(PF_getsurfacetexture),	437},	// string(entity e, float s)
-	{"getsurfacenearpoint",		PF_SSQC(PF_getsurfacenearpoint),	438},	// float(entity e, vector p)
-	// QVR END
+	{"bitshift",				PF_bitshift,			218},	// float(float number, float quantity)
+	{"strncasecmp",				PF_strncasecmp,		230},	// float(string s1, string s2, float len, optional float s1ofs, optional float s2ofs)
+	{"particleeffectnum",		PF_particleeffectnum,	335},	// float(string effectname)
+	{"pointparticles",			PF_pointparticles,		337},	// void(float effectnum, vector origin, optional vector dir, optional float count)
+	{"te_particlerain",			PF_te_particleweather,	409},	// void(vector mins, vector maxs, vector vel, float count, float color): a no-op
+	{"te_particlesnow",			PF_te_particleweather,	410},	// void(vector mins, vector maxs, vector vel, float count, float color): a no-op
+	{"te_explosion2",			PF_te_explosion2,		427},	// void(vector org, float color, float colorlength)
+	{"getsurfacetexture",		PF_getsurfacetexture,	437},	// string(entity e, float s)
+	{"getsurfacenearpoint",		PF_getsurfacenearpoint,	438},	// float(entity e, vector p)
 
-	{"mod",						PF_BOTH(PF_mod),				245},	// float(float a, float n)
+	{"mod",						PF_mod,				245},	// float(float a, float n)
 
-	{"ftoi",					PF_BOTH(PF_ftoi)},						// int(float)
-	{"itof",					PF_BOTH(PF_itof)},						// float(int)
+	{"ftoi",					PF_ftoi},						// int(float)
+	{"itof",					PF_itof},						// float(int)
 
-	{"checkcommand",			PF_BOTH(PF_checkcommand),		294,	FTE_QC_CHECKCOMMAND},	// float(string name)
+	{"checkcommand",			PF_checkcommand,		294,	FTE_QC_CHECKCOMMAND},	// float(string name)
 
-	{"iscachedpic",				PF_CSQC(PF_cl_iscachedpic),		316},	// float(string name)
-	{"precache_pic",			PF_CSQC(PF_cl_precachepic),		317},	// string(string name, optional float flags)
-	{"drawgetimagesize",		PF_CSQC(PF_cl_getimagesize),	318},	// #define draw_getimagesize drawgetimagesize\nvector(string picname)
-	{"drawcharacter",			PF_CSQC(PF_cl_drawcharacter),	320},	// float(vector position, float character, vector size, vector rgb, float alpha, optional float drawflag)
-	{"drawrawstring",			PF_CSQC(PF_cl_drawrawstring),	321},	// float(vector position, string text, vector size, vector rgb, float alpha, optional float drawflag)
-	{"drawpic",					PF_CSQC(PF_cl_drawpic),			322},	// float(vector position, string pic, vector size, vector rgb, float alpha, optional float drawflag)
-	{"drawfill",				PF_CSQC(PF_cl_drawfill),		323},	// float(vector position, vector size, vector rgb, float alpha, optional float drawflag)
-	{"drawsetcliparea",			PF_CSQC(PF_cl_drawsetclip),		324},	// void(float x, float y, float width, float height)
-	{"drawresetcliparea",		PF_CSQC(PF_cl_drawresetclip),	325},	// void(void)
-	{"drawstring",				PF_CSQC(PF_cl_drawstring),		326},	// float(vector position, string text, vector size, vector rgb, float alpha, float drawflag)
-	{"stringwidth",				PF_CSQC(PF_cl_stringwidth),		327},	// float(string text, float usecolours, vector fontsize='8 8')
-	{"drawsubpic",				PF_CSQC(PF_cl_drawsubpic),		328},	// void(vector pos, vector sz, string pic, vector srcpos, vector srcsz, vector rgb, float alpha, optional float drawflag)
+	{"iscachedpic",				NULL,		316},	// float(string name)
+	{"precache_pic",			NULL,		317},	// string(string name, optional float flags)
+	{"drawgetimagesize",		NULL,	318},	// #define draw_getimagesize drawgetimagesize\nvector(string picname)
+	{"drawcharacter",			NULL,	320},	// float(vector position, float character, vector size, vector rgb, float alpha, optional float drawflag)
+	{"drawrawstring",			NULL,	321},	// float(vector position, string text, vector size, vector rgb, float alpha, optional float drawflag)
+	{"drawpic",					NULL,			322},	// float(vector position, string pic, vector size, vector rgb, float alpha, optional float drawflag)
+	{"drawfill",				NULL,		323},	// float(vector position, vector size, vector rgb, float alpha, optional float drawflag)
+	{"drawsetcliparea",			NULL,		324},	// void(float x, float y, float width, float height)
+	{"drawresetcliparea",		NULL,	325},	// void(void)
+	{"drawstring",				NULL,		326},	// float(vector position, string text, vector size, vector rgb, float alpha, float drawflag)
+	{"stringwidth",				NULL,		327},	// float(string text, float usecolours, vector fontsize='8 8')
+	{"drawsubpic",				NULL,		328},	// void(vector pos, vector sz, string pic, vector srcpos, vector srcsz, vector rgb, float alpha, optional float drawflag)
 
-	{"getstati",				PF_CSQC(PF_cl_getstat_int),		330},	// #define getstati_punf(stnum) (float)(__variant)getstati(stnum)\nint(float stnum)
-	{"getstatf",				PF_CSQC(PF_cl_getstat_float),	331},	// #define getstatbits getstatf\nfloat(float stnum, optional float firstbit, optional float bitcount)
-	{"getstats",				PF_CSQC(PF_cl_getstat_string),	332},	// string(float stnum)
+	{"getstati",				NULL,		330},	// #define getstati_punf(stnum) (float)(__variant)getstati(stnum)\nint(float stnum)
+	{"getstatf",				NULL,	331},	// #define getstatbits getstatf\nfloat(float stnum, optional float firstbit, optional float bitcount)
+	{"getstats",				NULL,	332},	// string(float stnum)
 
-	{"getplayerkeyvalue",		PF_CSQC(PF_cl_playerkey_s),		348},	// string(float playernum, string keyname)
-	{"getplayerkeyfloat",		PF_CSQC(PF_cl_playerkey_f)},			// float(float playernum, string keyname, optional float assumevalue)
+	{"getplayerkeyvalue",		NULL,		348},	// string(float playernum, string keyname)
+	{"getplayerkeyfloat",		NULL},			// float(float playernum, string keyname, optional float assumevalue)
 
-	{"registercommand",			PF_CSQC(PF_cl_registercommand),	352},	// void(string cmdname)
+	{"registercommand",			NULL,	352},	// void(string cmdname)
 
-	{"vectorvectors",			PF_BOTH(PF_vectorvectors),		432,	DP_QC_VECTORVECTORS},	// void(vector dir)
+	{"vectorvectors",			PF_vectorvectors,		432,	DP_QC_VECTORVECTORS},	// void(vector dir)
 
-	{"clientcommand",			PF_SSQC(PF_clientcommand),		440,	KRIMZON_SV_PARSECLIENTCOMMAND},	// void(entity e, string s)
-	{"tokenize",				PF_BOTH(PF_Tokenize),			441,	KRIMZON_SV_PARSECLIENTCOMMAND},	// float(string s)
-	{"argv",					PF_BOTH(PF_ArgV),				442,	KRIMZON_SV_PARSECLIENTCOMMAND},	// string(float n)
-	{"argc",					PF_BOTH(PF_ArgC)},						// float()
+	{"clientcommand",			PF_clientcommand,		440,	KRIMZON_SV_PARSECLIENTCOMMAND},	// void(entity e, string s)
+	{"tokenize",				PF_Tokenize,			441,	KRIMZON_SV_PARSECLIENTCOMMAND},	// float(string s)
+	{"argv",					PF_ArgV,				442,	KRIMZON_SV_PARSECLIENTCOMMAND},	// string(float n)
+	{"argc",					PF_ArgC},						// float()
 
-	{"asin",					PF_BOTH(PF_asin),				471,	DP_QC_ASINACOSATANATAN2TAN},	// float(float s)
-	{"acos",					PF_BOTH(PF_acos),				472,	DP_QC_ASINACOSATANATAN2TAN},	// float(float c)
-	{"atan",					PF_BOTH(PF_atan),				473,	DP_QC_ASINACOSATANATAN2TAN},	// float(float t)
-	{"atan2",					PF_BOTH(PF_atan2),				474,	DP_QC_ASINACOSATANATAN2TAN},	// float(float c, float s)
-	{"tan",						PF_BOTH(PF_tan),				475,	DP_QC_ASINACOSATANATAN2TAN},	// float(float a)
+	{"asin",					PF_asin,				471,	DP_QC_ASINACOSATANATAN2TAN},	// float(float s)
+	{"acos",					PF_acos,				472,	DP_QC_ASINACOSATANATAN2TAN},	// float(float c)
+	{"atan",					PF_atan,				473,	DP_QC_ASINACOSATANATAN2TAN},	// float(float t)
+	{"atan2",					PF_atan2,				474,	DP_QC_ASINACOSATANATAN2TAN},	// float(float c, float s)
+	{"tan",						PF_tan,				475,	DP_QC_ASINACOSATANATAN2TAN},	// float(float a)
 
-	{"tokenize_console",		PF_BOTH(PF_tokenize_console),	514,	DP_QC_TOKENIZE_CONSOLE},		// float(string str)
+	{"tokenize_console",		PF_tokenize_console,	514,	DP_QC_TOKENIZE_CONSOLE},		// float(string str)
 
-	{"sprintf",					PF_BOTH(PF_sprintf),			627,	DP_QC_SPRINTF},					// string(string fmt, ...)
+	{"sprintf",					PF_sprintf,			627,	DP_QC_SPRINTF},					// string(string fmt, ...)
 };
+// QVR END
 int pr_numbuiltindefs = Q_COUNTOF(pr_builtindefs);
 
 COMPILE_TIME_ASSERT (builtin_buffer_size, countof (pr_builtindefs) + 1 <= MAX_BUILTINS);

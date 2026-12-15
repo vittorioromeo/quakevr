@@ -172,11 +172,10 @@ float savedCrosshair = 0.f;
 bool windowHudPending = false;
 
 // With vr_hud_mode 0 (a status bar on a hand), or dead with the gadget hidden (body::gearHiddenForDeath), the canvas
-// holds a classic status bar whatever hudstyle is: the hand shows its rectangle (not a CSQC HUD's, drawn where the mod
-// likes).
+// holds the classic status bar regardless of hudstyle.
 [[nodiscard]] bool handSbar()
 {
-    return (static_cast<int>(vr_hud_mode.value) == 0 || body::gearHiddenForDeath()) && !cl.qcvm.extfuncs.CSQC_DrawHud;
+    return static_cast<int>(vr_hud_mode.value) == 0 || body::gearHiddenForDeath();
 }
 
 // Draws the canvas as a quad: `mvp` maps the quad's (0..1, 0..1) to clip space, and its corners

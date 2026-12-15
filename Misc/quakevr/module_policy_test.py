@@ -74,6 +74,37 @@ endif()
         check("client local vr/vr_probe vr/vr_probe", "Duplicate module")
         check("", "Expected client module", client="shared stateless")
         check("", "Expected server module", game="client local")
+        # A platform-specific source may be inactive in the current build.
+        engine = root / "Quake"
+        engine.mkdir()
+        for name in ("cl_probe", "sv_probe", "platform", "util", "host"):
+            (engine / (name + ".c")).touch()
+        script.write_text(f"""cmake_minimum_required(VERSION 3.16)
+include("{classifier.as_posix()}")
+set(q "{engine.as_posix()}")
+qvr_partition_engine("{root.as_posix()}/engine.txt" "${{q}}/cl_probe.c" "${{q}}/sv_probe.c"
+                     "${{q}}/util.c" "${{q}}/host.c")
+if(NOT QVR_ENGINE_SERVER_SRC STREQUAL "${{q}}/sv_probe.c"
+   OR NOT QVR_ENGINE_CLIENT_SRC STREQUAL "${{q}}/cl_probe.c"
+   OR NOT QVR_ENGINE_SHARED_SRC STREQUAL "${{q}}/util.c"
+   OR NOT IWAIL_SRC STREQUAL "${{q}}/host.c")
+    message(FATAL_ERROR "Wrong native partitions")
+endif()
+""", encoding="utf-8")
+
+        def native(row, expected=""):
+            (root / "engine.txt").write_text("shared util platform\nmixed host\n" + row, encoding="utf-8")
+            run = subprocess.run([cmake, "-P", script], cwd=root, capture_output=True, text=True)
+            if bool(run.returncode) != bool(expected) or expected not in run.stderr:
+                raise RuntimeError(f"{row}: expected {expected or 'success'}\\n{run.stderr}")
+
+        native("client cl_probe\nserver sv_probe")
+        native("client cl_probe", "Unclassified engine file")
+        native("client cl_probe util", "Duplicate or stale")
+        native("server absent", "Duplicate or stale")
+        native("server cl_probe", "Wrong engine side")
+        native("mixed sv_probe", "Wrong engine side")
+        native("host util", "Invalid engine classification")
     check_storage(classifier.parent)
     print("Module policy checks passed")
 

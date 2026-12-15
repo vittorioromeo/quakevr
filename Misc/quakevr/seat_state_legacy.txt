@@ -531,13 +531,10 @@ Quake/pl_win.c|icon_small 1
 Quake/pr_cmds.c|c_notvis 1
 Quake/pr_cmds.c|checkpvs 1
 Quake/pr_cmds.c|checkpvs_capacity 1
-Quake/pr_cmds.c|maxqcpics 1
-Quake/pr_cmds.c|numqcpics 1
 Quake/pr_cmds.c|pr_builtindefs 1
 Quake/pr_cmds.c|pr_numbuiltindefs 1
 Quake/pr_cmds.c|pr_string_temp 1
 Quake/pr_cmds.c|pr_string_tempindex 1
-Quake/pr_cmds.c|qcpics 1
 Quake/pr_cmds.c|qctoken 1
 Quake/pr_cmds.c|qctoken_count 1
 Quake/pr_edict.c|ed_missingfunction 1
@@ -885,8 +882,7 @@ Quake/vr/iw/pr_cmds_ext.c|@sv 20
 Quake/vr/iw/pr_edict_secondname.c|ed_secondnames 1
 Quake/vr/iw/pr_edict_svglobals.c|@qcvm 2
 Quake/vr/iw/pr_edict_svglobals.c|@sv 6
-Quake/vr/iw/pr_exec_run.c|@qcvm 9
-Quake/vr/iw/pr_exec_run.c|@sv 3
+Quake/vr/iw/pr_exec_run.c|@qcvm 7
 Quake/vr/iw/r_alias_caches.c|@cl 3
 Quake/vr/iw/r_alias_caches.c|aliasbatchbones 1
 Quake/vr/iw/r_alias_caches.c|aliasbatchbonescap 1
@@ -3672,7 +3668,7 @@ Quake/vr/vr_obs.cpp|worker 1
 Quake/vr/vr_painknock.cpp|@cl 8
 Quake/vr/vr_painknock.cpp|@seat::current 1
 Quake/vr/vr_painknock.cpp|painknockClientStateReset 1
-Quake/vr/vr_panel.cpp|@cl 10
+Quake/vr/vr_panel.cpp|@cl 9
 Quake/vr/vr_panel.cpp|@cls 1
 Quake/vr/vr_panel.cpp|canvas 1
 Quake/vr/vr_panel.cpp|drawTarget 1
@@ -4932,7 +4928,7 @@ Quake/vr/vr_view_weapon.cpp|@cl 15
 Quake/vr/vr_view_weapon.cpp|@cl_entities 4
 Quake/vr/vr_view_weapon.cpp|@seat::current 1
 Quake/vr/vr_viewtrace.cpp|@r_refdef 20
-Quake/vr/vr_visor.cpp|@cl 17
+Quake/vr/vr_visor.cpp|@cl 16
 Quake/vr/vr_visor.cpp|@cls 3
 Quake/vr/vr_visor.cpp|@r_refdef 5
 Quake/vr/vr_visor.cpp|@seat::current 2

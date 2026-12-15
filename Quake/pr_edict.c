@@ -42,7 +42,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "savedata.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "world.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
@@ -1932,8 +1931,7 @@ called at map end
 void PR_ShutdownExtensions (void)
 {
 	PR_UnzoneAll();
-	if (qcvm == &cl.qcvm)
-		PR_ReloadPics(true);
+	// QVR: no client VM picture cache
 }
 
 THREAD_LOCAL qcvm_t			*qcvm;
@@ -1992,13 +1990,7 @@ static func_t PR_FindExtFunction(const char *entryname)
 	return 0;
 }
 
-static void *PR_FindExtGlobal(int type, const char *name)
-{
-	ddef_t *def = ED_FindGlobal(name);
-	if (def && (def->type&~DEF_SAVEGLOBAL) == type && def->ofs < qcvm->progs->numglobals)
-		return qcvm->globals + def->ofs;
-	return NULL;
-}
+// QVR: no client VM extension globals
 
 void PR_AutoCvarChanged(cvar_t *var)
 {
@@ -2018,18 +2010,7 @@ void PR_AutoCvarChanged(cvar_t *var)
 		}
 		PR_SwitchQCVM(NULL);
 	}
-	if (cl.qcvm.globals)
-	{
-		PR_SwitchQCVM(&cl.qcvm);
-		n = va("autocvar_%s", var->name);
-		glob = ED_FindGlobal(n);
-		if (glob)
-		{
-			if (!ED_ParseEpair ((void *)qcvm->globals, glob, var->string, true))
-				Con_Warning("EXT: Unable to configure %s\n", n);
-		}
-		PR_SwitchQCVM(NULL);
-	}
+	// QVR: only the server VM has autocvars
 	PR_SwitchQCVM(oldqcvm);
 }
 
@@ -2051,25 +2032,8 @@ void PR_EnableExtensions (void)
 		return;
 	}
 
-#define QCEXTFUNC(n,t) qcvm->extfuncs.n = PR_FindExtFunction(#n);
-#define QCEXTGLOBAL_FLOAT(n) qcvm->extglobals.n = PR_FindExtGlobal(ev_float, #n);
-#define QCEXTGLOBAL_INT(n) qcvm->extglobals.n = PR_FindExtGlobal(ev_ext_integer, #n);
-#define QCEXTGLOBAL_VECTOR(n) qcvm->extglobals.n = PR_FindExtGlobal(ev_vector, #n);
-
-	if (qcvm == &cl.qcvm)
-	{	//csqc
-		QCEXTFUNCS_CS
-		QCEXTGLOBALS_CSQC
-	}
-	else
-	{	//ssqc
-		QCEXTFUNCS_SV
-	}
-
-#undef QCEXTGLOBAL_FLOAT
-#undef QCEXTGLOBAL_INT
-#undef QCEXTGLOBAL_VECTOR
-#undef QCEXTFUNC
+	// QVR: the one supported server command hook
+	qcvm->extfuncs.SV_ParseClientCommand = PR_FindExtFunction("SV_ParseClientCommand");
 
 	//autocvars
 	for (i = 0; i < (unsigned int)qcvm->progs->numglobaldefs; i++)
@@ -2195,7 +2159,7 @@ static void PR_InitBuiltins (void)
 	for (i = MAX_BUILTINS - 2, j = 0; j < pr_numbuiltindefs; j++)
 	{
 		builtindef_t *def = &pr_builtindefs[j];
-		builtin_t func = (qcvm == &sv.qcvm) ? def->ssqcfunc : def->csqcfunc;
+		builtin_t func = def->ssqcfunc; // QVR: server VM only
 		if (!def->number)
 			def->number = i--;
 		if (func)

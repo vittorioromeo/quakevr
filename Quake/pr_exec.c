@@ -27,9 +27,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
-#include "client.h"
 #include "vr/vr_profile.h"
 #include "host.h"
 #include "vr/vr_tracy.h"
@@ -222,7 +220,7 @@ static void PR_CheckBuiltinExtension (dfunction_t *func)
 	Con_DWarning (checked ?
 		"[%s] \"%s\" ignored when calling %s (%s: %s)\n" :
 		"[%s] check \"%s\" before calling %s (%s: %s)\n",
-		(qcvm == &cl.qcvm) ? "CL" : "SV",
+		"SV", // QVR: server VM only
 		pr_extnames[extnum], PR_GetString (func->s_name),
 		PR_GetString (qcvm->xfunction->s_file), PR_GetString (qcvm->xfunction->s_name)
 	);

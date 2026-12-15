@@ -25,7 +25,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "q_gl.h"
-#include "progs.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -1981,7 +1980,7 @@ bool active()
 {
     // (splitscreen: each seat's, in its tile: its panels rendered before its view, VR_VisorSeatPanels)
     return flatplay::active() && vr_flat_visor.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS &&
-           cl.worldmodel && !cl.intermission && scr_viewsize.value < 120.f && !cl.qcvm.extfuncs.CSQC_DrawHud;
+           cl.worldmodel && !cl.intermission && scr_viewsize.value < 120.f;
 }
 
 bool booted()

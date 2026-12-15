@@ -63,7 +63,7 @@ def main():
 
     for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
-    for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c"):
+    for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
         check("mathlib.c", f'#include "{header}"', f"{header} is unavailable")

@@ -36,7 +36,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"
-#include "progs.h"
 #include "q_entity_effects.h" // QVR: protocol effects
 #include "vr/vr_map_authority.h" // QVR: read only the local server status
 #include "console.h"
@@ -127,7 +126,7 @@ void CL_FreeState(void)
 	int i;
 	for (i = 0; i < MAX_CL_STATS; i++)
 		VR_HeapFree (cl.statss[i]); // QVR: was free (counted: vr_alloccount)
-	PR_ClearProgs (&cl.qcvm);
+	// QVR: no client VM
 	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: release the shared world before freeing its models
 	memset (&cl, 0, sizeof(cl));
 }
