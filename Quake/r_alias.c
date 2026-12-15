@@ -58,9 +58,7 @@ extern cvar_t r_oit;
 //up to 16 color translated skins
 gltexture_t *playertextures[MAX_SCOREBOARD]; //johnfitz -- changed to an array of pointers
 
-const float	r_avertexnormals[NUMVERTEXNORMALS][3] = {
-#include "anorms.h"
-};
+// QVR: the shared normal table lives in alias_normals.c.
 
 typedef enum { ALIAS_STANDARD, ALIAS_SHOWTRIS, ALIAS_SHOWSKEL, ALIAS_DEPTH, ALIAS_XRAY, } aliasmode_t; // QVR: ALIAS_DEPTH, the shadow maps' casters (depth only: no lighting); ALIAS_XRAY, an outline through walls (R_DrawAliasModels_Xray)
 

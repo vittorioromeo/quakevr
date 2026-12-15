@@ -48,7 +48,7 @@
 #include "server.h"
 #include "console.h"
 #include "modelgen.h"
-#include "gl_model.h"
+#include "vr_mdl_vertices_internal.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
@@ -71,6 +71,8 @@ using namespace qvr;
 
 namespace
 {
+using qvr::mdldequant::detail::decode;
+using qvr::mdldequant::detail::posesOf;
 
 constexpr float halfStep   = 0.5f;  // the box round each stored value, in steps
 constexpr int   maxSweeps  = 400;   // the solver's limit per vertex and axis
@@ -101,11 +103,6 @@ struct LoadTotals
 };
 
 LoadTotals loadTotals;
-
-[[nodiscard]] const trivertx_t* posesOf(const aliashdr_t* hdr)
-{
-    return reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-}
 
 // Triangles collapsed into one point in a stored pose (a muzzle flash folded away at rest: VR_AliasFlameRefs, the
 // shotguns' generated flames) stay one point there: each corner solved on its own would take its own offset (up to half
@@ -751,11 +748,6 @@ int solve(Solve& s, int n, bool loop, float box = halfStep, float tol = toleranc
 {
     const float q = za::clamp(offset, -halfStep, halfStep) * 254.f;
     return static_cast<signed char>(q >= 0.f ? static_cast<int>(q + 0.5f) : -static_cast<int>(-q + 0.5f));
-}
-
-[[nodiscard]] float decode(unsigned packed, int axis)
-{
-    return static_cast<float>(static_cast<signed char>((packed >> (8 * axis)) & 255u)) / 254.f;
 }
 
 // A normal as the vertex buffer holds it (gl_mesh.c: 127 times each component, truncated), packed.
@@ -1499,53 +1491,6 @@ void prepare(const qmodel_s* model)
             VR_MdlDequantCompute(model->name, hdr, reinterpret_cast<unsigned*>(reinterpret_cast<byte*>(hdr) + hdr->dequant));
             hdr->dequantready = 1;
         }
-    }
-}
-
-glm::vec3 poseVertex(const void* aliashdr, int pose, int vertex)
-{
-    const auto*       hdr = static_cast<const aliashdr_t*>(aliashdr);
-    const za::SizeT   k   = static_cast<za::SizeT>(pose) * hdr->numverts + vertex;
-    const trivertx_t& t   = posesOf(hdr)[k];
-    glm::vec3         p{t.v[0], t.v[1], t.v[2]};
-    if (hdr->dequant && hdr->dequantready)
-    {
-        const unsigned packed = reinterpret_cast<const unsigned*>(reinterpret_cast<const byte*>(hdr) + hdr->dequant)[k];
-        p += glm::vec3{decode(packed, 0), decode(packed, 1), decode(packed, 2)};
-    }
-    return p;
-}
-
-glm::vec3 modelVertex(const void* aliashdr, int pose1, int pose2, float blend, int vertex)
-{
-    const auto*     hdr = static_cast<const aliashdr_t*>(aliashdr);
-    const glm::vec3 scale{hdr->scale[0], hdr->scale[1], hdr->scale[2]};
-    const glm::vec3 origin{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
-    const glm::vec3 pa = poseVertex(aliashdr, pose1, vertex) * scale + origin;
-    if (pose2 == pose1 || blend == 0.f)
-    {
-        return pa;
-    }
-    const glm::vec3 pb = poseVertex(aliashdr, pose2, vertex) * scale + origin;
-    return pa + (pb - pa) * blend;
-}
-
-void restVertex(const void* aliashdr, int meshVertex, float xyz[3], signed char normal[3])
-{
-    // (as GLMesh_LoadVertexBuffer uploads pose 0 and the alias shader moves it by PoseFrac)
-    const auto* hdr = static_cast<const aliashdr_t*>(aliashdr);
-    const int v = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc)[meshVertex].vertindex;
-    const trivertx_t& t  = posesOf(hdr)[v];
-    const bool        on = hdr->dequant && hdr->dequantready;
-    const auto* frac = on ? reinterpret_cast<const unsigned*>(reinterpret_cast<const byte*>(hdr) + hdr->dequant) : nullptr;
-    const unsigned smooth = frac ? frac[static_cast<za::SizeT>(hdr->numposes) * static_cast<za::SizeT>(hdr->numverts) +
-                                        static_cast<za::SizeT>(v)]
-                                 : 0u;
-    for (int i = 0; i < 3; i++)
-    {
-        xyz[i] = (static_cast<float>(t.v[i]) + (frac ? decode(frac[v], i) : 0.f)) * hdr->scale[i] + hdr->scale_origin[i];
-        normal[i] = frac ? static_cast<signed char>((smooth >> (8 * i)) & 255u)
-                         : static_cast<signed char>(127.f * r_avertexnormals[t.lightnormalindex][i]);
     }
 }
 
