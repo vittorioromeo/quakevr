@@ -1,5 +1,7 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
+#include "vr_prepare_hosted.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_prepare.hpp"
 
 #include "vr_ambient.hpp"
@@ -12,7 +14,6 @@
 #include "zone.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -126,11 +127,6 @@ struct Run
 Run run;
 
 // vr_prepare_models' last counts (the preparation's line).
-struct Precached
-{
-    int models{0}; // models precached (not the map's already)
-    int limbs{0};  // limb models precached
-};
 Precached precached;
 
 // The maps a first start loads, in its order and as it loads them (the calibration room: vr_setup.cpp; the tutorial on
@@ -287,7 +283,7 @@ void line(const char* text)
 
 [[nodiscard]] bool inPlay(const char* map)
 {
-    return sv.active && cls.state == ca_connected && cls.signon == SIGNONS && !q_strcasecmp(sv.name, map);
+    return cls.state == ca_connected && cls.signon == SIGNONS && svstatus::local().onMap(map);
 }
 
 void finish()
@@ -424,12 +420,9 @@ za::Vector<za::String> hullFiles(const char* key)
 // The world in play's hull files.
 za::Vector<za::String> worldHullFiles()
 {
-    if (!sv.active || !sv.worldmodel || sv.worldmodel->type != mod_brush)
-    {
-        return {};
-    }
     char key[24];
-    q_snprintf(key, sizeof(key), "%016llx", static_cast<unsigned long long>(hull::detail::keyOf(sv.worldmodel)));
+    if (!hullKey(key))
+        return {};
     return hullFiles(key);
 }
 
@@ -875,7 +868,7 @@ void frame()
 
 void precacheModels_f()
 {
-    if (!sv.active || svs.maxclients != 1 || !VR_AllowLatePrecache())
+    if (!svstatus::local().singlePlayer() || !VR_AllowLatePrecache())
     {
         Con_Printf("vr_prepare_models: a single player map in play first\n");
         return;
@@ -893,69 +886,8 @@ void precacheModels_f()
         }
     }
     const za::Vector<za::String> names = modelNames(folder);
-    Precached&                   p     = precached;
-    p                                  = {};
-    const auto has                     = [](const char* name)
-    {
-        for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
-        {
-            if (!ZA_STRCMP(sv.model_precache[i], name))
-            {
-                return true;
-            }
-        }
-        return false;
-    };
-    for (const za::String& name : names)
-    {
-        if (!has(name.cStr()))
-        {
-            // (sv.model_precache keeps the pointer: the map's hunk holds the name, as a QC string would)
-            (void)VR_LatePrecacheModel(Hunk_Strdup(name.cStr(), "vr_prepare_models"));
-            p.models++;
-        }
-    }
-    // The whole limbs of every monster's model (vr_limbs_prebuild's, for each kind a map spawns): each a ragdoll rig's
-    // limb joint that is not the head's.
-    if (vr_limbs.value)
-    {
-        za::Vector<qmodel_t*> rigged;
-        for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
-        {
-            qmodel_t* model = sv.models[i];
-            // (a game folder's: its own models' limbs only)
-            const bool named = !folder || za::findIf(names.begin(), names.end(), [i](const za::String& n) {
-                return !q_strcasecmp(n.cStr(), sv.model_precache[i]);
-            }) != names.end();
-            if (model && named && model->type == mod_alias && !ZA_STRCHR(sv.model_precache[i], '#') &&
-                ragdoll::eligible(model))
-            {
-                rigged.pushBack(model);
-            }
-        }
-        ragdoll::warmRigs(rigged.data(), static_cast<int>(rigged.size()));
-        for (qmodel_t* model : rigged)
-        {
-            const ragdoll::Rig* rig = ragdoll::rigFor(model);
-            if (!rig)
-            {
-                continue;
-            }
-            const za::U32 head = ragdoll::headBones(*rig);
-            for (int bone = 0; bone < rig->numBones && bone < 32; bone++)
-            {
-                if (ragdoll::limbJoint(*rig, bone) && !(head & (1u << bone)) && limbmodel::available(model->name, bone))
-                {
-                    const char* limb = limbmodel::keptName(model->name, bone, 0);
-                    if (!has(limb))
-                    {
-                        (void)VR_LatePrecacheModel(limb);
-                        p.limbs++;
-                    }
-                }
-            }
-        }
-    }
+    precached                          = precache(names, !folder);
+    const auto& p                      = precached;
     Con_Printf("vr_prepare_models: %d models and %d limb models precached (%d files found%s%s), %.1f ms\n",
                p.models,
                p.limbs,

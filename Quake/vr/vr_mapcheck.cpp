@@ -7,6 +7,8 @@
 // An older Quake VR server never answers the ask (an unknown client command: its developer console only): the client
 // says so in one line when it signs on, and joins unchecked. An older client never asks: the server sends it nothing.
 
+#include "vr_mapcheck_files.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_mapcheck.hpp"
 
 #include "vr_api.h"
@@ -14,13 +16,9 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "server.h"
 #include "client.h"
 #include "host.h"
 #include "screen.h"
-#include "vr_alloccount.h"
-#include "vr_files.hpp"
-#include "vr_mem.hpp"
 #include "vr_permanent.hpp"
 #include "vr_protocol.hpp"
 
@@ -32,140 +30,6 @@ namespace qvr::mapcheck
 
 namespace
 {
-
-constexpr za::U64 none     = 0; // no file (a hash is never 0: hashBytes)
-constexpr za::U64 fnvStart = 14695981039346656037ull;
-constexpr za::U64 fnvPrime = 1099511628211ull;
-
-[[nodiscard]] za::U64 fnvBytes(za::U64 h, const unsigned char* p, za::U64 n)
-{
-    for (za::U64 i = 0; i < n; i++)
-    {
-        h = (h ^ p[i]) * fnvPrime;
-    }
-    return h;
-}
-
-// 8 bytes as a little-endian word (whatever this machine's order).
-[[nodiscard]] za::U64 le64(const unsigned char* p)
-{
-    za::U64 v = 0;
-    for (int k = 7; k >= 0; k--)
-    {
-        v = (v << 8) | p[k];
-    }
-    return v;
-}
-
-void putLe64(unsigned char* out, za::U64 v)
-{
-    for (int k = 0; k < 8; k++)
-    {
-        out[k] = static_cast<unsigned char>(v >> (8 * k));
-    }
-}
-
-// A file's bytes: four lanes of xxHash64's round over 32-byte blocks of little-endian words (a large map in a few ms),
-// then FNV-1a of the lanes, the tail and the length, each as little-endian bytes: the same on every platform.
-[[nodiscard]] za::U64 hashBytes(const unsigned char* p, za::U64 n)
-{
-    constexpr za::U64 p1 = 0x9E3779B185EBCA87ull, p2 = 0xC2B2AE3D27D4EB4Full;
-    za::U64           lanes[4] = {fnvStart + p1 + p2, fnvStart + p2, fnvStart, fnvStart - p1};
-    za::U64           i        = 0;
-    for (; i + 32 <= n; i += 32)
-    {
-        for (int k = 0; k < 4; k++)
-        {
-            lanes[k] += le64(p + i + 8 * k) * p2;
-            lanes[k] = (lanes[k] << 31) | (lanes[k] >> 33);
-            lanes[k] *= p1;
-        }
-    }
-    unsigned char words[40];
-    for (int k = 0; k < 4; k++)
-    {
-        putLe64(words + 8 * k, lanes[k]);
-    }
-    putLe64(words + 32, n);
-    za::U64 h = fnvBytes(fnvStart, words, 32);
-    h         = fnvBytes(h, p + i, n - i);
-    h         = fnvBytes(h, words + 32, 8);
-    return h == none ? 1 : h;
-}
-
-// A map's .bsp ("maps/e1m1.bsp") as this game's folders find it (the file itself: not a relit copy). none: not found.
-[[nodiscard]] za::U64 mapHash(const char* file)
-{
-    unsigned int pathId = 0;
-    byte*        buf    = COM_LoadMallocFile(file, &pathId);
-    if (!buf)
-    {
-        return none;
-    }
-    const za::U64 size = static_cast<za::U64>(com_filesize);
-    if (qvr::vr_mp_test_mapcheck_alter.value != 0.f && size > 0)
-    {
-        buf[size - 1] ^= 0x5a; // (tests: a modified copy)
-    }
-    const za::U64 h = hashBytes(buf, size);
-    VR_HeapFree(buf);
-    return h;
-}
-
-// The companion file canonically: each line without its line ending and trailing whitespace, ended by one LF, the empty
-// lines at its end dropped (a CRLF checkout and an LF install the same). none: no file, or nothing in it.
-[[nodiscard]] za::U64 companionHash(const char* path)
-{
-    za::String text;
-    if (!files::readText(path, text, files::Mode::Binary))
-    {
-        return none;
-    }
-    za::String  canon;
-    const char* s   = text.cStr();
-    const char* end = s + text.size();
-    while (s < end)
-    {
-        const char* eol = s;
-        while (eol < end && *eol != '\n')
-        {
-            eol++;
-        }
-        const char* last = eol;
-        while (last > s && (last[-1] == ' ' || last[-1] == '\t' || last[-1] == '\r'))
-        {
-            last--;
-        }
-        canon.append(s, static_cast<za::SizeT>(last - s));
-        canon += "\n";
-        s = eol < end ? eol + 1 : end;
-    }
-    while (!canon.empty() && canon.cStr()[canon.size() - 1] == '\n')
-    {
-        canon.popBack();
-    }
-    if (canon.empty())
-    {
-        return none;
-    }
-    return hashBytes(reinterpret_cast<const unsigned char*>(canon.cStr()), canon.size());
-}
-
-struct Hashes
-{
-    za::U64 map{none};
-    za::U64 companion{none};
-};
-
-[[nodiscard]] Hashes hashesOf(const char* map)
-{
-    Hashes h;
-    h.map = mapHash(va("maps/%s.bsp", map));
-    char path[MAX_OSPATH];
-    permanent::companionPath(map, path, sizeof(path));
-    h.companion = companionHash(path);
-    return h;
-}
 
 // 16 hex digits, or "none".
 struct Hex
@@ -184,22 +48,6 @@ struct Hex
     }
 };
 
-// The server's map's .bsp hash, made at the first ask (a large map's file read once, not at each join).
-struct ServerCache
-{
-    bool    valid{false};
-    za::U64 map{none};
-};
-ServerCache serverCache; // seat-shared: the server's (one server)
-
-void forgetServerMap()
-{
-    serverCache = ServerCache{};
-}
-
-// seat-shared: the server's reset hook
-mem::Reset serverWorldReset{"mapcheck", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &forgetServerMap};
-
 // The client's ask this connection (seat 0's: the seats join one server, from one game's folders).
 struct Asked
 {
@@ -207,32 +55,6 @@ struct Asked
     bool answered{false};
 };
 Asked asked; // seat-shared: seat 0's connection asks for every seat
-
-// "vr_mapcheck_ask": a joining client's, after his "spawn" (which clears his reliable message); the answer follows its
-// signon 3 in it, read before his "begin" puts him in the game.
-void ask_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || !sv.name[0])
-    {
-        return;
-    }
-    if (!serverCache.valid)
-    {
-        serverCache.map   = mapHash(va("maps/%s.bsp", sv.name));
-        serverCache.valid = true;
-    }
-    char path[MAX_OSPATH];
-    permanent::companionPath(sv.name, path, sizeof(path));
-    const za::U64 companion = companionHash(path); // (read again: the toolgun rewrites it in play)
-    sizebuf_t*    msg       = &host_client->message;
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_MAPCHECK);
-    MSG_WriteString(msg, sv.name);
-    MSG_WriteLong(msg, static_cast<int>(static_cast<za::U32>(serverCache.map)));
-    MSG_WriteLong(msg, static_cast<int>(static_cast<za::U32>(serverCache.map >> 32)));
-    MSG_WriteLong(msg, static_cast<int>(static_cast<za::U32>(companion)));
-    MSG_WriteLong(msg, static_cast<int>(static_cast<za::U32>(companion >> 32)));
-}
 
 [[nodiscard]] za::U64 readHash()
 {
@@ -244,7 +66,8 @@ void ask_f()
 // vr_mapcheck [map]: this game's hashes of a map's files (the map in play when none is named): two machines compared.
 void mapcheck_f()
 {
-    const char* map = Cmd_Argc() > 1 ? Cmd_Argv(1) : sv.active ? sv.name : cl.mapname;
+    const auto  server = svstatus::local();
+    const char* map    = Cmd_Argc() > 1 ? Cmd_Argv(1) : server.active ? server.mapName : cl.mapname;
     if (!map || !map[0])
     {
         Con_Printf(
@@ -261,7 +84,7 @@ void mapcheck_f()
 
 void init()
 {
-    Cmd_AddCommand_ClientCommand("vr_mapcheck_ask", ask_f);
+    registerServer();
     Cmd_AddCommand("vr_mapcheck", mapcheck_f);
 }
 
@@ -270,8 +93,9 @@ void parse()
     const za::String map{MSG_ReadString()};
     const za::U64    serverMap       = readHash();
     const za::U64    serverCompanion = readHash();
-    asked.answered                   = true;
-    if (sv.active || cls.demoplayback || map.empty())
+    if (CL_SeatIndex() == 0)
+        asked.answered = true;
+    if (qvr::svstatus::local().active || cls.demoplayback || map.empty())
     {
         return; // (hosting: the server's own files; a demo: recorded where they were compared)
     }
@@ -314,8 +138,10 @@ void parse()
 // host's own client).
 extern "C" void VR_MapCheckAsk(void)
 {
+    if (CL_SeatIndex() != 0)
+        return;
     qvr::mapcheck::asked = qvr::mapcheck::Asked{};
-    if (cls.demoplayback || sv.active || CL_SeatIndex() != 0 || !(cl.protocolflags & PRFL_QUAKEVR))
+    if (cls.demoplayback || qvr::svstatus::local().active || !(cl.protocolflags & PRFL_QUAKEVR))
     {
         return;
     }
@@ -327,6 +153,8 @@ extern "C" void VR_MapCheckAsk(void)
 // CL_SignonReply's last step: an ask the server never answered (a Quake VR before the map check) said once.
 extern "C" void VR_MapCheckSignedOn(void)
 {
+    if (CL_SeatIndex() != 0)
+        return;
     if (qvr::mapcheck::asked.asked && !qvr::mapcheck::asked.answered)
     {
         Con_Printf("mapcheck: the server did not answer the map check (an older Quake VR): its map files not compared\n");

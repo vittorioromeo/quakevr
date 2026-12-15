@@ -5,6 +5,13 @@
 namespace qvr::limits
 {
 
+struct ServerUsage
+{
+    bool active{}, hasProgs{};
+    int  edicts{}, maxEdicts{}, models{}, sounds{}, styles{}, buffers{}, maxBuffers{};
+    int  strings{}, maxStrings{}, fields{}, globals{};
+};
+ServerUsage serverUsage();
 // A limit whose overflow used to be silent was reached (QVR_LIMIT_*, vr_api.h): counted, warned about once a session.
 void hit(int limit);
 

@@ -40,6 +40,7 @@
 // script's (vr_relight_lights writes them, to compare), and the water-vis patch is its vis_maps.py's (the same bytes:
 // vr_relight_vispatch patches a file to compare). What neither does: the BSP2 maps' glowing textures.
 
+#include "vr_relight_hosted.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -63,7 +64,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -586,22 +586,6 @@ struct Fnv
 }
 
 // Whether the game can be saved now (Host_Savegame_f's conditions).
-[[nodiscard]] bool canSave()
-{
-    if (!sv.active || sv.nomonsters || cl.intermission || svs.maxclients != 1)
-    {
-        return false;
-    }
-    for (int i = 0; i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].edict->v.health <= 0)
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 // How many maps are lit side by side: vr_relight_parallel, or (0) two from 8 cores. light uses every core it is given
 // (its bounced light most of all), but a small map's run is partly single-threaded, loading and writing: on 32 cores
 // id's episode 1 took 7 s one at a time, 6 two at once, 5 three or four; with Bounced Light 34, 33, 33 and 42 s.
@@ -762,9 +746,9 @@ enum class Started
     Report           report;
     const za::String lights = lightsFor(b, s.game.cStr(), map, batch.look, report);
     // Keep the entities the engine actually loaded: a CRC-qualified .ent stops matching after a bake.
-    const za::String original = batch.brushes && sv.active && sv.worldmodel && sv.worldmodel->entities
-                                    ? za::String{sv.worldmodel->entities}
-                                    : entitiesText(b);
+    za::String original;
+    if (!batch.brushes || !loadedEntities(original))
+        original = entitiesText(b);
     // id's games' maps lose the re-release's worldspawn light settings (as relight_maps.py does); other maps keep
     // their mappers'.
     const char* game   = s.game.cStr();
@@ -998,18 +982,11 @@ void readProgress(Slot& slot)
 // game can't be saved. `seconds`, `map`: for the message.
 void reloadNow(const char* map, double seconds)
 {
-    if (canSave())
+    if (!cl.intermission && saveForReload())
     {
-        // Saved now (its file written on the save thread), loaded once written (poll): ahead of whatever waits in the
-        // command buffer (a script's waits).
-        sv.lastsave[0] = 0;
-        Cmd_ExecuteString("save \"autosave/relight\" 0", src_command);
-        if (!ZA_STRCMP(sv.lastsave, "autosave/relight.sav"))
-        {
-            saving = true;
-            say(va("%s relit in %.1f s: reloading where you are", map, seconds));
-            return;
-        }
+        saving = true;
+        say(va("%s relit in %.1f s: reloading where you are", map, seconds));
+        return;
     }
     Cbuf_InsertText("restart\n");
     say(va("%s relit in %.1f s: the map restarted (the game can't be saved here)", map, seconds));

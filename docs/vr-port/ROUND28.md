@@ -11966,3 +11966,9 @@ Windows dev, both release variants, Android native, boundary probes, 110 mixed h
 Keep simulation and VM reads on the server. Pass player snapshots and batches of debris positions to the client for comparison with each rendered view. Reuse shared signon, identity and damage helpers.
 
 Windows dev and release variants, Android native, boundary probes and 59 of 60 local sync checks passed. The rope smoothness check failed identically with the older batch23 executable.
+
+### Separate campaign, preparation, map checks and relighting (2026-12-15)
+
+Server code owns tutorial slot changes, host save details, Classic QC checks, precaching, limits and relight save requests. Shared deterministic file hashes feed server replies and client comparisons. A secondary seat signing on no longer resets the primary connection's outstanding map check.
+
+Windows dev, release variants, Android native, boundary probes, campaign and map check multiplayer cases, rules, tutorial start 8, save/load 30, gameplay presets 31 and Classic round trip 5 passed. The hidden Classic run needs its initial resolution set to its actual 960 by 540. The preparation smoke check precached 43 models and 110 limb models.

@@ -35,6 +35,8 @@
 // It loads that save directly: the run's own choices come back with it (a load), no Run Setup screen. Every Run Setup
 // Start is a new run. (The old skill menu's Resume row is gone: menu.c.)
 
+#include "vr_campaign_hosted.hpp"
+#include "vr_svstatus.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -44,7 +46,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "client.h"
@@ -1050,7 +1051,7 @@ void describeLaunch(LaunchSave& l)
 void loadNext(const char* relname)
 {
     Cbuf_InsertText(va("load \"%s\"\n", relname));
-    if (svs.maxclients != 1 || coop.value != 0.f || deathmatch.value != 0.f)
+    if (qvr::campaign::loadNeedsDisconnect())
     {
         Cbuf_InsertText("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\n");
     }
@@ -1322,7 +1323,7 @@ extern "C" void VR_SaveContext(char* out, za::SizeT size)
     char              packageTitle[64];
     packageTitleNow(sha.cStr(), packageTitle, sizeof(packageTitle));
     char mapTitle[64];
-    q_strlcpy(mapTitle, cl.levelname[0] ? cl.levelname : sv.name, sizeof(mapTitle));
+    q_strlcpy(mapTitle, cl.levelname[0] ? cl.levelname : qvr::svstatus::local().mapName, sizeof(mapTitle));
     for (char* p = mapTitle; *p; ++p)
     {
         if (*p == '\n' || *p == '\r')
@@ -1338,7 +1339,7 @@ extern "C" void VR_SaveContext(char* out, za::SizeT size)
         }
     }
     // (the player's health, armor and time into the level: the Load Autosave menu's second line)
-    const edict_t* player = svs.clients && svs.clients[0].edict ? svs.clients[0].edict : nullptr;
+    const auto player = qvr::campaign::saveOwner();
     q_snprintf(out,
                size,
                "// qvr_campaign %d\n// qvr_package%s%s\n// qvr_package_title%s%s\n// qvr_map_title %s\n// qvr_player %d %d %.1f\n",
@@ -1348,9 +1349,9 @@ extern "C" void VR_SaveContext(char* out, za::SizeT size)
                packageTitle[0] ? " " : "",
                packageTitle,
                mapTitle,
-               player ? static_cast<int>(player->v.health) : 0,
-               player ? static_cast<int>(player->v.armorvalue) : 0,
-               static_cast<double>(sv.qcvm.time));
+               player.health,
+               player.armor,
+               qvr::svstatus::local().mapTime);
     q_strlcat(out, qvr::runsetup::saveLine(), size); // the run's choices (// qvr_run: vr_runsetup.cpp, read on its load)
 }
 

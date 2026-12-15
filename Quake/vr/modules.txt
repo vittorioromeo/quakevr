@@ -364,3 +364,10 @@ client local vr/vr_seatmixed_test
 server authoritative vr/vr_seat_mixed_server
 client local vr/vr_seatsync
 server authoritative vr/vr_seatsync_server
+client local vr/vr_continue vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
+server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
+client replicated vr/vr_mapcheck
+server authoritative vr/vr_mapcheck_server
+shared stateless vr/vr_mapcheck_files
+client local vr/vr_relight
+server authoritative vr/vr_relight_server

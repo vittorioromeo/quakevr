@@ -77,7 +77,6 @@ player-edict Quake/vr/vr_box3d_presstest.cpp 1  # guard differs (ROUND23 'player
 player-edict Quake/vr/vr_box3d_striketest.cpp 4  # guard differs (ROUND23 'player edict', Left list)
 player-edict Quake/vr/vr_box3d_struggle.cpp 1  # guard differs (ROUND23 'player edict', Left list)
 player-edict Quake/vr/vr_chainsaw.cpp 1  # guard differs (ROUND23 'player edict', Left list)
-player-edict Quake/vr/vr_continue.cpp 2  # guard differs (ROUND23 'player edict', Left list)
 player-edict Quake/vr/vr_foegrab.cpp 1  # guard differs (ROUND23 'player edict', Left list)
 player-edict Quake/vr/vr_foegrab_diag.cpp 4  # guard differs (ROUND23 'player edict', Left list)
 player-edict Quake/vr/vr_held.cpp 1  # guard differs (ROUND23 'player edict', Left list)

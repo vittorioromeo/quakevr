@@ -18,8 +18,6 @@
 #include "zone.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"
@@ -85,16 +83,6 @@ void rowPeak(const char* name, int used, int peak, int max, const char* note)
 void rowInfo(const char* name, const char* text)
 {
     Con_Printf("%-22s %s\n", name, text);
-}
-
-int precacheCount(const char* const* list, int max)
-{
-    int n = 1; // 0 is none
-    while (n < max && list[n])
-    {
-        n++;
-    }
-    return n;
 }
 
 int staticSoundChannels()
@@ -223,26 +211,19 @@ void command_f()
     Con_Printf(
         "\x02"
         "The map\n");
-    if (sv.active)
+    const auto server = serverUsage();
+    if (server.active)
     {
-        const int free = sv.qcvm.max_edicts - sv.qcvm.num_edicts;
+        const int free = server.maxEdicts - server.edicts;
         rowPeak("edicts",
-                sv.qcvm.num_edicts,
+                server.edicts,
                 dev_peakstats.edicts,
-                sv.qcvm.max_edicts,
+                server.maxEdicts,
                 va("max_edicts; %d never used (debris keeps 2048 free); full: Host_Error", free));
-        row("models precached",
-            precacheCount(sv.model_precache, MAX_MODELS),
-            MAX_MODELS,
-            "full: Host_Error (protocol 999: 16 bits)");
-        row("sounds precached", precacheCount(sv.sound_precache, MAX_SOUNDS), MAX_SOUNDS, "full: Host_Error");
-        int styles = 0;
-        for (const char* s : sv.lightstyles)
-        {
-            styles += s && s[0];
-        }
-        row("light styles", styles, MAX_LIGHTSTYLES, "the protocol's; past it: ignored");
-        row("signon buffers", sv.num_signon_buffers, MAX_SIGNON_BUFFERS, "31500 bytes each; full: Host_Error");
+        row("models precached", server.models, MAX_MODELS, "full: Host_Error (protocol 999: 16 bits)");
+        row("sounds precached", server.sounds, MAX_SOUNDS, "full: Host_Error");
+        row("light styles", server.styles, MAX_LIGHTSTYLES, "the protocol's; past it: ignored");
+        row("signon buffers", server.buffers, server.maxBuffers, "31500 bytes each; full: Host_Error");
         rowPeak("datagram, bytes",
                 dev_stats.packetsize,
                 dev_peakstats.packetsize,
@@ -264,11 +245,11 @@ void command_f()
             "the renderer's (one bit each); full: the first taken over (warned)");
     row("static sounds", staticSoundChannels(), MAX_CHANNELS - MAX_DYNAMIC_CHANNELS - NUM_AMBIENTS, "full: dropped, printed");
     row("stats", protocol::STAT_QVR_END, MAX_CL_STATS, "fixed at build (STAT_QVR_*)");
-    if (qcvm && qcvm->progs)
+    if (server.hasProgs)
     {
-        row("QC known strings", qcvm->numknownstrings, qcvm->maxknownstrings, "grows");
-        row("QC fields (words)", qcvm->progs->entityfields, 0, "no maximum; each edict this many words");
-        row("QC globals (words)", qcvm->progs->numglobals, 65535, "progs version 6: 16-bit offsets");
+        row("QC known strings", server.strings, server.maxStrings, "grows");
+        row("QC fields (words)", server.fields, 0, "no maximum; each edict this many words");
+        row("QC globals (words)", server.globals, 65535, "progs version 6: 16-bit offsets");
     }
 
     Con_Printf(

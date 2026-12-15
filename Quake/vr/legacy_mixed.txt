@@ -30,7 +30,6 @@ vr/vr_climb
 vr/vr_climbhands_test
 vr/vr_climbrope
 vr/vr_closeup_diag
-vr/vr_continue
 vr/vr_coopmarkers
 vr/vr_dazzletest
 vr/vr_deathstudio
@@ -65,8 +64,6 @@ vr/vr_flattp
 vr/vr_flycam
 vr/vr_foegrab
 vr/vr_footsteps
-vr/vr_gamedir
-vr/vr_gameplaypresets
 vr/vr_geomod_test
 vr/vr_geomod_water
 vr/vr_goresound
@@ -86,12 +83,10 @@ vr/vr_lagcomp
 vr/vr_ledges
 vr/vr_legsweep
 vr/vr_lightfixtures_test
-vr/vr_limits
 vr/vr_lookout_test
 vr/vr_lootbeams
 vr/vr_magholster_test
 vr/vr_main
-vr/vr_mapcheck
 vr/vr_meleeaudit
 vr/vr_meleeshow
 vr/vr_modelcollide
@@ -110,12 +105,10 @@ vr/vr_playersteps
 vr/vr_portals
 vr/vr_portals_gates
 vr/vr_posepages
-vr/vr_prepare
 vr/vr_pushfloat_test
 vr/vr_ragdoll
 vr/vr_ragtest
 vr/vr_ragtool
-vr/vr_relight
 vr/vr_rigseq
 vr/vr_rigstudio
 vr/vr_rigstudio_qol

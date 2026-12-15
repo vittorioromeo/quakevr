@@ -1759,7 +1759,6 @@ Quake/vr/vr_comfortfade.cpp|holdShare 1
 Quake/vr/vr_comfortfade.cpp|shown 1
 Quake/vr/vr_config_diag.cpp|configTest 1
 Quake/vr/vr_continue.cpp|@cl 2
-Quake/vr/vr_continue.cpp|@sv 2
 Quake/vr/vr_continue.cpp|autosaveCount 1
 Quake/vr/vr_continue.cpp|autosaveHidden 1
 Quake/vr/vr_continue.cpp|autosaves 1
@@ -2466,7 +2465,6 @@ Quake/vr/vr_gadget_visor.inc|visorScratch 1
 Quake/vr/vr_gadgetlock.cpp|@cl 2
 Quake/vr/vr_gadgetlock.cpp|@currentCtx 1
 Quake/vr/vr_gadgetlock_server.cpp|@sv 1
-Quake/vr/vr_gamedir.cpp|@sv 1
 Quake/vr/vr_gamedir.cpp|activeCampaign 1
 Quake/vr/vr_gamedir.cpp|addingMissionPacks 1
 Quake/vr/vr_gamedir.cpp|campaigns 1
@@ -2490,10 +2488,10 @@ Quake/vr/vr_gamedir.cpp|spawnSaveCampaign 1
 Quake/vr/vr_gamedir.cpp|spawnSaveMap 1
 Quake/vr/vr_gameplay.cpp|@SV_Move 2
 Quake/vr/vr_gameplaypresets.cpp|@cl 1
-Quake/vr/vr_gameplaypresets.cpp|@sv 3
 Quake/vr/vr_gameplaypresets.cpp|classic 1
 Quake/vr/vr_gameplaypresets.cpp|presetKind 1
 Quake/vr/vr_gameplaypresets.cpp|roundTrip 1
+Quake/vr/vr_gameplaypresets_server.cpp|@sv 2
 Quake/vr/vr_gearlights.cpp|@cl 1
 Quake/vr/vr_gearlights.cpp|gearlightsScratch 1
 Quake/vr/vr_gearlights.cpp|state 1
@@ -3072,9 +3070,9 @@ Quake/vr/vr_limbmodel.cpp|keptNames 1
 Quake/vr/vr_limbmodel.cpp|late 1
 Quake/vr/vr_limits.cpp|@cl 1
 Quake/vr/vr_limits.cpp|@cl_numvisedicts 1
-Quake/vr/vr_limits.cpp|@sv 9
 Quake/vr/vr_limits.cpp|hits 1
 Quake/vr/vr_limits.cpp|lastTimeCommand 1
+Quake/vr/vr_limits_server.cpp|@sv 6
 Quake/vr/vr_lines.cpp|@currentCtx 1
 Quake/vr/vr_lines.cpp|@forEachStored 1
 Quake/vr/vr_lines.cpp|vertices 1
@@ -3135,7 +3133,7 @@ Quake/vr/vr_main.cpp|windowFocusCache 1
 Quake/vr/vr_main.cpp|worldGen 1
 Quake/vr/vr_map_resources_server.cpp|@sv 6
 Quake/vr/vr_mapcheck.cpp|@cl 2
-Quake/vr/vr_mapcheck.cpp|@sv 9
+Quake/vr/vr_mapcheck_server.cpp|@sv 5
 Quake/vr/vr_mapindex.cpp|acceptHeader 1
 Quake/vr/vr_mapindex.cpp|busyText 1
 Quake/vr/vr_mapindex.cpp|cancel 1
@@ -3788,9 +3786,9 @@ Quake/vr/vr_pouchitems.cpp|restCache 1
 Quake/vr/vr_predict.cpp|@SV_Move 4
 Quake/vr/vr_predict.cpp|@sv 3
 Quake/vr/vr_predict_client.cpp|@currentCtx 1
-Quake/vr/vr_prepare.cpp|@sv 13
 Quake/vr/vr_prepare.cpp|precached 1
 Quake/vr/vr_prepare.cpp|run 1
+Quake/vr/vr_prepare_server.cpp|@sv 10
 Quake/vr/vr_profile.cpp|@cl 2
 Quake/vr/vr_profile.cpp|active 1
 Quake/vr/vr_profile.cpp|captureMap 1
@@ -3937,7 +3935,6 @@ Quake/vr/vr_ragtool.cpp|tool 1
 Quake/vr/vr_rangerhead.cpp|placed 1
 Quake/vr/vr_rangerhead.cpp|ranger 1
 Quake/vr/vr_relight.cpp|@cl 5
-Quake/vr/vr_relight.cpp|@sv 8
 Quake/vr/vr_relight.cpp|batch 1
 Quake/vr/vr_relight.cpp|customChecks 1
 Quake/vr/vr_relight.cpp|detailText 1
@@ -3957,6 +3954,7 @@ Quake/vr/vr_relight.cpp|visWasFound 1
 Quake/vr/vr_relight.cpp|whenDone 1
 Quake/vr/vr_relight_process.cpp|exitCode 1
 Quake/vr/vr_relight_process.cpp|process 1
+Quake/vr/vr_relight_server.cpp|@sv 8
 Quake/vr/vr_relight_tool.cpp|briefWhy 1
 Quake/vr/vr_relight_tool.cpp|cancelFlag 1
 Quake/vr/vr_relight_tool.cpp|dirText 1
@@ -5955,8 +5953,6 @@ reviewed:Quake/vr/vr_lookout_test.cpp|st 1
 reviewed:Quake/vr/vr_magholster_test.cpp|test 1
 reviewed:Quake/vr/vr_main.cpp|fpscap 1
 reviewed:Quake/vr/vr_mapcheck.cpp|asked 1
-reviewed:Quake/vr/vr_mapcheck.cpp|serverCache 1
-reviewed:Quake/vr/vr_mapcheck.cpp|serverWorldReset 1
 reviewed:Quake/vr/vr_maptex.cpp|state 1
 reviewed:Quake/vr/vr_meleeaudit.cpp|aj 1
 reviewed:Quake/vr/vr_meleeaudit.cpp|handCams 1

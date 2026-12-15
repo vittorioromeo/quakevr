@@ -1,5 +1,6 @@
 // vr_gameplaypresets.cpp -- the Gameplay preset and Classic Quake (vr_gameplaypresets.hpp).
 
+#include "vr_svstatus.hpp"
 #include "vr_gameplaypresets.hpp"
 #include "cvar_type.h"
 #include "vr_cvars.hpp"
@@ -8,17 +9,13 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_engine_server.hpp"
 #include "vr_gfxpresets.hpp"
 #include "vr_gorepresets.hpp"
 #include "vr_presets.hpp"
-#include "vr_progs.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_testkit.hpp"
 
@@ -31,6 +28,8 @@
 
 namespace qvr::gameplaypresets
 {
+bool classicRules();
+void classicDropCheckCmd();
 namespace
 {
 
@@ -464,7 +463,7 @@ void roundTripCmd()
         {
             // (a map still loading: tried again next frame, for at most ~10 seconds of frames)
             constexpr int maxWaits = 720;
-            if (sv.active && roundTrip.waits++ < maxWaits)
+            if (svstatus::local().active && roundTrip.waits++ < maxWaits)
             {
                 Cbuf_AddText("wait\nvr_classic_roundtrip_test\n");
                 return;
@@ -654,13 +653,7 @@ void classicCheckCmd()
     testkit::Tally        t;
     constexpr const char* name = "classiccheck";
     t.check(presetKind.matchingLevel() == levelClassic, name, "the Gameplay preset is Classic");
-    bool qc = false;
-    if (sv.active)
-    {
-        const progs::ServerVm vm;
-        dfunction_t*          fn = VR_ED_FindFunction("VR_Classic_Check");
-        qc                       = fn && progs::qcFloat(static_cast<func_t>(fn - qcvm->functions)) != 0.f;
-    }
+    const bool qc = classicRules();
     t.check(qc, name, "the game: no reloading, no armed humanoids, plain grunts");
     // His report 2026-11-15: no recoil in Classic (the models' baked kick is always cancelled: vr_kickcancel.cpp).
     t.check(vr_weapon_recoil.value != 0.f, name, "the guns recoil (vr_weapon_recoil on)");
@@ -668,27 +661,6 @@ void classicCheckCmd()
             name,
             "enemies drop no weapons (vr_enemy_held_drops 0, vr_enemy_drops 2: never)");
     t.verdict(name);
-}
-
-// vr_classic_drop_check: a grunt gibbed by the player's side (QC VR_Classic_DropCheck: its backpack falls, its burst
-// rifle to be taken or, at vr_enemy_held_drops 0, as scenery; a burst rifle in the hand bursts at vr_grunt_burst 0);
-// prints "classicdrop: N passed, M failed". Any preset: it checks against vr_enemy_held_drops as set.
-void classicDropCheckCmd()
-{
-    if (sv.active)
-    {
-        const progs::ServerVm vm;
-        if (dfunction_t* fn = VR_ED_FindFunction("VR_Classic_DropCheck"))
-        {
-            // (Its check lines are dprint's: developer 1. It returns fails * 1000 + passes.)
-            const int r = static_cast<int>(progs::qcFloat(static_cast<func_t>(fn - qcvm->functions)));
-            testkit::verdict("classicdrop", r % 1000, r / 1000);
-            return;
-        }
-    }
-    testkit::Tally t;
-    t.check(false, "classicdrop", "a game running (and a build with the tests)");
-    t.verdict("classicdrop");
 }
 
 void init()
