@@ -1,6 +1,8 @@
 // vr_carvesupport.cpp -- what a map mounts on its walls and stands on its floors goes with the solid a carve takes
 // (vr_carvesupport.hpp).
 
+#include "vr_carvesupport_view.hpp"
+#include "vr_map_resources.hpp"
 #include "vr_carvesupport.hpp"
 
 #include "q_types.h"
@@ -12,16 +14,10 @@
 #include "protocol.h"
 #include "progs.h"
 #include "server.h"
-#include "render.h"
-#include "q_sound.h"
-#include "client.h"
 #include "gl_model.h"
-#include "vr_audio.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_mem.hpp"
-#include "vr_particles.hpp"
 #include "vr_progs.hpp"
-#include "vr_seat.hpp"
 #include "vr_worldcells.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -40,27 +36,12 @@ namespace qvr::carvesupport
 namespace
 {
 
-constexpr int   mostPoints = 4;
 constexpr float wallReach  = 24.f;   // a wall torch's wall: the nearest solid sideways within this (id's hang 8-12 off)
 constexpr int   wallWays   = 16;     // ... looked for this many ways round it
 constexpr float footDrop   = 8.f;    // its stick's foot: this far under its origin (its flame's foot)
 constexpr float floorReach = 64.f;   // what a flame stands on: the first solid under it within this
 constexpr float depths[2]{1.f, 5.f}; // an item's points: this far past the first solid unit, into it
 constexpr float sameSpot = 1.f;      // an entity, a sound, a light "at" an item: within this of its origin
-
-struct Item
-{
-    glm::vec3 origin{0.f};
-    bool      wall{false};
-    glm::vec3 into{0.f}; // the way into its support
-    glm::vec3 points[mostPoints]{};
-    int       pointCount{0};
-    glm::vec3 lo{0.f}, hi{0.f}; // the points' bounds
-    bool      gone{false};
-    bool      served{false}; // the server's game told it is gone
-    bool      puff{false};   // it went in play (not a load's or a replica's boxes set at once): seat 0's smoke and hiss
-    int       soundVolume{-1}; // its ambient sound's volume while silenced (-1: not silenced)
-};
 
 struct State
 {
@@ -72,9 +53,7 @@ struct State
     za::U32          serial{1};      // counts the refreshes that changed an item
     za::U32          serverSeen{0};
     int              burning{-1}; // the fire spots that still burn, as the game last said (-1: not told yet)
-    za::U32          clientSeen[seat::maxSeats]{};
-    int              clientStatics[seat::maxSeats]{};
-    cells::Taken     taken; // (refresh's scratch)
+    cells::Taken     taken;       // (refresh's scratch)
 };
 State             state;                                                               // seat-shared: the one world's
 cells::Subscriber carveCells{"carve support", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: the world's
@@ -89,7 +68,7 @@ mem::Reset clientStateReset{"carve support", mem::ResetEvent::ClientWorld, mem::
 
 [[nodiscard]] const qmodel_t* currentWorld()
 {
-    return sv.active && sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    return mapresources::world();
 }
 
 [[nodiscard]] bool solidAsCompiled(const qmodel_t& w, const glm::vec3& p)
@@ -218,63 +197,6 @@ bool ensure()
     return true;
 }
 
-[[nodiscard]] bool atSpot(const float* a, const glm::vec3& b)
-{
-    return glm::distance(glm::vec3{a[0], a[1], a[2]}, b) < sameSpot;
-}
-
-// The static sounds at the item (a flame's crackle: QC's ambientsound) silenced, or given their volume back.
-void quiet(Item& it, const bool on)
-{
-    if (on == (it.soundVolume >= 0))
-    {
-        return;
-    }
-    S_MixJoin();
-    int was = -1;
-    for (int c = MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS; c < total_channels; c++)
-    {
-        channel_t& ch = snd_channels[c];
-        if (ch.sfx && atSpot(ch.origin, it.origin))
-        {
-            was           = on ? ch.master_vol : was;
-            ch.master_vol = on ? 0 : it.soundVolume;
-        }
-    }
-    it.soundVolume = on ? was : -1;
-}
-
-// Seat `s`'s static entities at the items drawn or not as the items are; seat 0: the flames' sounds, and the smoke and
-// hiss of each put out in play.
-void applyClient(const int s, clientseat_t& net)
-{
-    for (Item& it : state.items)
-    {
-        bool flame = false;
-        for (int i = 0; i < net.cstate.num_statics; i++)
-        {
-            entity_t& e = net.static_entities[i];
-            if (e.model && atSpot(e.origin, it.origin))
-            {
-                e.alpha = it.gone ? static_cast<byte>(ENTALPHA_ZERO) : e.baseline.alpha;
-                flame   = true;
-            }
-        }
-        if (s != 0)
-        {
-            continue;
-        }
-        quiet(it, it.gone);
-        if (it.puff && flame)
-        {
-            const glm::vec3 top = it.origin + glm::vec3{0.f, 0.f, 8.f};
-            (void)particles::spawn(top, glm::vec3{0.f, 0.f, 20.f}, particles::Preset::Smoke, 6);
-            audio::playAt(S_PrecacheSound("vr/torch_out.wav"), top, 0.8f, 1.f);
-        }
-        it.puff = false;
-    }
-}
-
 } // namespace
 
 int itemAt(const glm::dvec3& origin)
@@ -375,22 +297,8 @@ void serverFrame()
 void clientFrame()
 {
     (void)refresh();
-    for (int s = 0; s < seat::maxSeats; s++)
-    {
-        if (!seat::plays(s))
-        {
-            continue;
-        }
-        clientseat_t& net = seat::netOf(seat::at(s));
-        if (net.cstatic.state != ca_connected || net.cstatic.signon != SIGNONS || net.cstate.worldmodel != state.world ||
-            (state.clientSeen[s] == state.serial && state.clientStatics[s] == net.cstate.num_statics))
-        {
-            continue;
-        }
-        state.clientSeen[s]    = state.serial;
-        state.clientStatics[s] = net.cstate.num_statics;
-        applyClient(s, net);
-    }
+    if (state.world && state.world == currentWorld())
+        applyToSeats(state.world, state.grid, state.serial, state.items);
 }
 
 int burningSpots()

@@ -188,5 +188,6 @@ struct Stats
 [[nodiscard]] const Stats& stats();
 
 void registerCommands();
+void registerClientCommands();
 
 } // namespace qvr::geomoddoors

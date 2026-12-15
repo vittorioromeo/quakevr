@@ -21,6 +21,10 @@
 //
 // vr_seat_menu_test (Misc/quakevr/seat_menu_test.sh: coop and deathmatch) and vr_seat_opts_test (vr_seatopts_test.cpp)
 // check it; verdicts "seat_menu_test: N passed, M failed", "seat_opts_test: ...".
+#include "vr_seat_observations.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_menu_server.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -48,7 +52,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "draw.h"
@@ -234,7 +237,7 @@ extern "C" void VR_SeatMenuDraw()
 extern "C" int VR_SeatMenusPause()
 {
     using namespace qvr::seat;
-    if (inPlay() < 2 || !sv.active || !svs.clients || svs.maxclients < 2)
+    if (inPlay() < 2 || !qvr::svstatus::local().supports(2))
     {
         return 0;
     }
@@ -243,7 +246,7 @@ extern "C" int VR_SeatMenusPause()
         return 0; // (mixedseats phase 3: each player has his own screen: the headset player plays on under the desk's menu)
     }
     const int mode = static_cast<int>(scr_splitpause.value);
-    if (mode <= 0 || (deathmatch.value != 0.f && mode < 2))
+    if (mode <= 0 || (qvr::menuserver::deathmatchGame() && mode < 2))
     {
         return 0;
     }
@@ -251,15 +254,7 @@ extern "C" int VR_SeatMenusPause()
     {
         return 0;
     }
-    for (int i = 0; i < svs.maxclients; i++)
-    {
-        const client_t& c = svs.clients[i];
-        if (c.active && c.netconnection && !NET_QSocketIsLocal(c.netconnection))
-        {
-            return 0; // (a network player in the game: it runs on for him)
-        }
-    }
-    return 1;
+    return qvr::menuserver::allLocal() ? 1 : 0;
 }
 
 // ---- vr_seat_menu_test ----------------------------------------------------------------------------------------------
@@ -310,7 +305,7 @@ void press(const int pad, const int button)
 
 void hold(const int frames)
 {
-    menuTest.svTime = sv.qcvm.time;
+    menuTest.svTime = svstatus::local().mapTime;
     menuTest.wait   = frames;
 }
 
@@ -318,18 +313,6 @@ void hold(const int frames)
 {
     const clientseat_t* n = CL_SeatNetIfMade(s);
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
-}
-
-[[nodiscard]] edict_t* seatPlayer(const int s)
-{
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return svs.clients[i].edict;
-        }
-    }
-    return nullptr;
 }
 
 [[nodiscard]] keydest_t destOf(const int s)
@@ -372,7 +355,7 @@ void next()
 
 [[nodiscard]] bool held()
 {
-    return sv.qcvm.time == menuTest.svTime;
+    return svstatus::local().mapTime == menuTest.svTime;
 }
 
 void testStage()
@@ -381,11 +364,11 @@ void testStage()
     switch (t.stage)
     {
         case 0: // the local game in play: one seat, pad 1's Start opens the menu as before
-            if (!sv.active || !signedOn(0))
+            if (!svstatus::local().active || !signedOn(0))
             {
                 return;
             }
-            t.dm = deathmatch.value != 0.f;
+            t.dm = qvr::menuserver::deathmatchGame();
             IN_MockPad(seatPad, true);
             mcheck(IN_PadSeat(seatPad) == 0 && !VR_SeatMenusOn(), "one seat: pad 1 drives seat 1, no seat menus");
             press(seatPad, SDL_CONTROLLER_BUTTON_START);
@@ -424,16 +407,16 @@ void testStage()
             if (t.dm)
             {
                 mcheck(!held() && VR_SeatMenusPause() == 0,
-                       va("deathmatch: the game runs on (server time +%.3f)", sv.qcvm.time - t.svTime));
+                       va("deathmatch: the game runs on (server time +%.3f)", svstatus::local().mapTime - t.svTime));
             }
             else
             {
                 mcheck(held() && VR_SeatMenusPause(), "coop: seat 2's menu pauses the game (server time held)");
             }
-            edict_t* p = seatPlayer(1);
-            if (p)
+            const auto p = localmotion::hosted(1);
+            if (p.valid)
             {
-                VectorCopy(p->v.origin, t.origin);
+                VectorCopy(p.origin, t.origin);
             }
             IN_MockPadAxes(seatPad, 0.f, -1.f, 0.f, 0.f); // (the stick forward while its menu is open)
             hold(holdFrames * 3);
@@ -442,12 +425,12 @@ void testStage()
         }
         case 6:
         {
-            edict_t*    p = seatPlayer(1);
-            const float d = p ? za::sqrt((p->v.origin[0] - t.origin[0]) * (p->v.origin[0] - t.origin[0]) +
-                                         (p->v.origin[1] - t.origin[1]) * (p->v.origin[1] - t.origin[1]))
-                              : -1.f;
+            const auto  p = localmotion::hosted(1);
+            const float d = p.valid ? za::sqrt((p.origin[0] - t.origin[0]) * (p.origin[0] - t.origin[0]) +
+                                               (p.origin[1] - t.origin[1]) * (p.origin[1] - t.origin[1]))
+                                    : -1.f;
             IN_MockPadAxes(seatPad, 0.f, 0.f, 0.f, 0.f);
-            mcheck(p && d < 1.f,
+            mcheck(p.valid && d < 1.f,
                    va("seat 2's stick walks no one while its menu is open (%.1f units)", static_cast<double>(d)));
             press(hostPad, SDL_CONTROLLER_BUTTON_START);
             next();
@@ -741,7 +724,7 @@ void bindEditStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0))
+            if (!svstatus::local().active || !signedOn(0))
             {
                 return;
             }
@@ -856,7 +839,7 @@ void bindCheckStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0))
+            if (!svstatus::local().active || !signedOn(0))
             {
                 return;
             }
@@ -969,8 +952,7 @@ struct Split21Test
 
 [[nodiscard]] float shellsOf(const int s)
 {
-    const edict_t* e = seatPlayer(s);
-    return e ? e->v.ammo_shells : -1.f;
+    return seatobs::shells(s);
 }
 
 bool scheck(const bool ok, const char* what)
@@ -1032,7 +1014,7 @@ void split21Stage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0) || !bootedIn(0))
+            if (!svstatus::local().active || !signedOn(0) || !bootedIn(0))
             {
                 return; // (seat 1's visor up first)
             }
@@ -1283,7 +1265,7 @@ void padLabelsStage()
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0))
+            if (!svstatus::local().active || !signedOn(0))
             {
                 return;
             }
@@ -1463,19 +1445,6 @@ void kfinish()
     lookTest.tally.verdict("seat_look_test");
 }
 
-[[nodiscard]] client_t* clientOfSeat(const int s)
-{
-    const edict_t* e = seatPlayer(s);
-    for (int i = 0; e && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].edict == e)
-        {
-            return &svs.clients[i];
-        }
-    }
-    return nullptr;
-}
-
 [[nodiscard]] bool notifyIn(const int s, const char* text)
 {
     const Scope in(at(s));
@@ -1494,19 +1463,13 @@ void kfinish()
     return var.value;
 }
 
-void sendPrint(client_t* c, const int svc, const char* text)
-{
-    MSG_WriteByte(&c->message, svc);
-    MSG_WriteString(&c->message, text);
-}
-
 void lookStage()
 {
     LookTest& t = lookTest;
     switch (t.stage)
     {
         case 0:
-            if (!sv.active || !signedOn(0))
+            if (!svstatus::local().active || !signedOn(0))
             {
                 return;
             }
@@ -1519,16 +1482,8 @@ void lookStage()
             return;
         case 1:
         {
-            client_t* c0 = clientOfSeat(0);
-            client_t* c1 = clientOfSeat(1);
-            if (!signedOn(1) || !c0 || !c1 || !c1->spawned) // (spawned: the broadcast reaches it)
-            {
+            if (!signedOn(1) || !seatobs::sendLookMessages())
                 return;
-            }
-            sendPrint(c1, svc_print, "seatlook: seat 2 got the cells\n");
-            sendPrint(c0, svc_print, "seatlook: seat 1 got the shells\n");
-            sendPrint(c1, svc_centerprint, "seatlook centre 2");
-            SV_BroadcastPrintf("seatlook: to everyone\n");
             knext();
             return;
         }
@@ -1612,18 +1567,17 @@ void lookStage()
             return;
         case 11:
         {
-            const client_t*              c0  = clientOfSeat(0);
-            const client_t*              c1  = clientOfSeat(1);
-            const mpavatar::Calibration* cal = c1 ? mpavatar::calibrationOf(static_cast<int>(c1 - svs.clients) + 1)
-                                                  : nullptr; // (its player entity: its slot + 1)
-            if (!c0 || !c1 || ZA_STRCMP(c1->name, lookName2) != 0 || c1->colors != lookColour2 || !cal ||
+            const auto  c0  = seatobs::identity(0);
+            const auto  c1  = seatobs::identity(1);
+            const auto* cal = c1.entity ? mpavatar::calibrationOf(c1.entity) : nullptr;
+            if (!c0.entity || !c1.entity || ZA_STRCMP(c1.name, lookName2) != 0 || c1.colors != lookColour2 || !cal ||
                 static_cast<float>(cal->v[calBuildField]) != t.build2)
             {
                 return; // (the commands and the calibration on their way)
             }
             kcheck(true, "11: seat 2's name, colours and build reached its server slot and seat 1's client");
-            kcheck(!ZA_STRCMP(c0->name, t.name1) && static_cast<float>(c0->colors) == t.colour1,
-                   va("11: seat 1's slot keeps his name and colours (%s, %d)", c0->name, c0->colors));
+            kcheck(!ZA_STRCMP(c0.name, t.name1) && static_cast<float>(c0.colors) == t.colour1,
+                   va("11: seat 1's slot keeps his name and colours (%s, %d)", c0.name, c0.colors));
             kcheck(!ZA_STRCMP(cl_name.string, t.name1) && cl_color.value == t.colour1,
                    "11: seat 1's cvars (his config's) unchanged");
             {

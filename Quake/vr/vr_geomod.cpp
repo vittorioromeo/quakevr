@@ -2,6 +2,7 @@
 // promotion of the world's own brushes around a carve to runtime brushes, the classification that finds the void's
 // bedrock, the boxes the renderer and collision read, the pieces' sending, the saves' lines, and the self-test.
 
+#include "vr_carve_view.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -10,7 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "common.h"
-#include "client.h"
 #include "mathlib.h"
 #include "cmd.h"
 #include "sys.h"
@@ -365,22 +365,9 @@ void refreshEntities()
     }
     else
     {
-        for (int e = 1; e < cl.num_entities; ++e)
-        {
-            const entity_t& ent = cl_entities[e];
-            if (ent.model)
-            {
-                see(ent.model->name, ent.origin, ent.angles, ent.frame, ent.alpha, entSolid);
-            }
-        }
-        for (int s = 0; s < cl.num_statics; ++s)
-        {
-            const entity_t& ent = cl_static_entities[s];
-            if (ent.model)
-            {
-                see(ent.model->name, ent.origin, ent.angles, ent.frame, ent.alpha, entGhost);
-            }
-        }
+        carveview::replicaBrushes(
+            [&](const char* name, const float* origin, const float* angles, int frame, int alpha, bool ghost)
+        { see(name, origin, angles, frame, alpha, ghost ? entGhost : entSolid); });
     }
     for (const StaticEntity& se : state.lumpStatics)
     {

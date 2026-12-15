@@ -12,6 +12,7 @@
 //                brushes replaced by their pieces, as the world's (geomodwaterfix).
 //   remove    -- its edict freed as QC's remove does: at the next server frame its pieces go too.
 
+#include "vr_carve_observations.hpp"
 #include "q_types.h"
 #include "Zancle/Math/Abs.hpp"
 #include <stdlib.h>
@@ -23,7 +24,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "console.h"
 #include "world.h"
 #include "gl_model.h"
@@ -278,24 +278,9 @@ QVR_DEBUG_CMD void test_f()
                                              ed->alpha),
                     name,
                     "drawn as the world (its faces give way in the box)");
-            const entity_t* ce = num < cl.num_entities ? &cl_entities[num] : nullptr;
-            if (ce && ce->model) // (the client's own: when it has been sent; the wall may be out of sight)
-            {
-                Con_Printf(
-                    "geomodents: the client's entity %d: model %s, origin (%.1f %.1f %.1f), angles (%.1f %.1f %.1f), "
-                    "frame %d, alpha %d\n",
-                    num,
-                    ce->model ? ce->model->name : "-",
-                    ce->origin[0],
-                    ce->origin[1],
-                    ce->origin[2],
-                    ce->angles[0],
-                    ce->angles[1],
-                    ce->angles[2],
-                    ce->frame,
-                    ce->alpha);
-                t.check(VR_GeomodCarvedBModel(ce) == 1, name, "the client draws it as the world");
-            }
+            const int drawn = carveobs::drawn(num);
+            if (drawn >= 0)
+                t.check(drawn == 1, name, "the client draws it as the world");
             lastPieces = pieces;
             lastGhosts = ghosts;
         }

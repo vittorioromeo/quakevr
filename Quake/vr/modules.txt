@@ -331,3 +331,13 @@ client local vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
 server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
 client local vr/vr_menu vr/vr_menuui
 server authoritative vr/vr_menu_server
+server authoritative vr/vr_audiocarve_test vr/vr_blastcarve vr/vr_debris vr/vr_geomod vr/vr_geomoddoors
+server authoritative vr/vr_geomodents_test vr/vr_geomodphys_test vr/vr_geomodtrace_test vr/vr_geomodx_test
+client local vr/vr_carve_view vr/vr_geomoddoors_client vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
+client replicated vr/vr_geomod_net
+server authoritative vr/vr_geomod_sender
+shared replicated vr/vr_geomod_trace
+server authoritative vr/vr_carvesupport vr/vr_carvesupport_test
+client local vr/vr_seatmenu vr/vr_seatrender
+client replicated vr/vr_carvesupport_view
+server authoritative vr/vr_seat_observations

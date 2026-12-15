@@ -17,7 +17,6 @@
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "console.h"
 #include "world.h"
 #include "sys.h"
@@ -175,7 +174,7 @@ void carveTest_f()
 {
     testkit::Tally t;
     const char*    name = "geomodaudio";
-    if (!sv.active || !cl.worldmodel || !progs::localPlayer())
+    if (!sv.active || !sv.worldmodel || !progs::localPlayer())
     {
         t.check(false, name, "no map hosted");
         t.verdict(name);
@@ -204,7 +203,7 @@ void carveTest_f()
         return;
     }
     Mesh mesh;
-    appendBrushModel(cl.worldmodel, mesh, upm);
+    appendBrushModel(sv.worldmodel, mesh, upm);
     sim.buildSceneNow(ZA_MOVE(mesh));
     const glm::vec3 lis   = w.at + w.normal * 48.f;
     const glm::vec3 src   = w.at - w.normal * (w.thick + 48.f);
@@ -233,7 +232,7 @@ void carveTest_f()
     };
     const auto update = [&](const char* when)
     {
-        carved.frame(sim, cl.worldmodel, upm);
+        carved.frame(sim, sv.worldmodel, upm);
         const bool pending = sim.partsPending();
         sim.partsNow();
         const CarvedWorld::Stats&   cs = carved.stats();

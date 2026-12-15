@@ -1,3 +1,4 @@
+#include "net.h"
 #include "vr_menu_server.hpp"
 #include "vr_progs.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -36,6 +37,18 @@ bool stationaryInput(int seatIndex)
         return false;
     const auto& cmd = svs.clients[slot].cmd;
     return cmd.forwardmove == 0.f && cmd.sidemove == 0.f;
+}
+bool allLocal()
+{
+    if (!svs.clients)
+        return false;
+    for (int i = 0; i < svs.maxclients; ++i)
+    {
+        const auto& c = svs.clients[i];
+        if (c.active && c.netconnection && !NET_QSocketIsLocal(c.netconnection))
+            return false;
+    }
+    return true;
 }
 bool deathmatchGame()
 {

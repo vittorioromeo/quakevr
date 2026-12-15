@@ -10,6 +10,8 @@
 // "seat_render_test: N passed, M failed".
 // Phase 7 part 2: each seat's own drawn body (vr_avatar: posed at its own player); the shared particles fed once per
 // event (an explosion every seat reads drawn once, one only a later seat reads drawn too).
+#include "vr_svstatus.hpp"
+#include "vr_seat_observations.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
@@ -38,7 +40,6 @@
 #include "net.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -60,9 +61,8 @@
 #include "vr_move.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_weapons.hpp"
-#include "vr_server.hpp"
 #include "vr_text3d.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_api_proto.h"
 #include "vr_api_render.h"
@@ -223,7 +223,7 @@ void go(const Step s)
 
 [[nodiscard]] bool localGameInPlay()
 {
-    return sv.active && svs.maxclients > 1 && signedOn(0) && !cls.demoplayback;
+    return svstatus::local().supports(2) && signedOn(0) && !cls.demoplayback;
 }
 
 void finish()
@@ -1454,19 +1454,7 @@ void testFrame()
             float seenOff[2] = {-1.f, -1.f};
             for (int s = 0; s < 2; s++)
             {
-                const clientseat_t* n = CL_SeatNetIfMade(s);
-                if (!sv.active || !n || n->cstate.viewentity <= 0 || n->cstate.viewentity > svs.maxclients)
-                {
-                    continue;
-                }
-                edict_t* player = svs.clients[n->cstate.viewentity - 1].edict; // (no VM switched in here: not EDICT_NUM)
-                const VrMove* move = server::clientMove(player);
-                sees[s]            = move && move->lampLit;
-                if (sees[s])
-                {
-                    seenOff[s] = glm::distance(move->lampLens,
-                                               glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]});
-                }
+                sees[s] = seatobs::lamp(s, seenOff[s]);
             }
             const bool seenNear = (!sees[0] || seenOff[0] < torchReach) && (!sees[1] || seenOff[1] < torchReach);
             check(sees[0] == lit[0] && sees[1] == lit[1] && seenNear,

@@ -8,6 +8,7 @@
 #include "vr_api_core.h"
 #include "vr_map_resources.hpp"
 #include "vr_hull.hpp"
+#include "vr_brushlight.hpp"
 #include "vr_shared_world.hpp"
 
 namespace qvr
@@ -25,8 +26,15 @@ seat::SharedWorld<Replica, seat::Replication::Replicated, mem::ResetEvent::Clien
 
 extern "C" void VR_ReplicaMap(int seat, qmodel_t* model, unsigned flags, int ready)
 {
-    if (seat == 0)
-        replica.get() = {model, ready ? model : nullptr, flags};
+    if (seat != 0)
+        return;
+
+    // Disconnect and demo stop can unpublish the map well before ClientWorld
+    // reset. A lighting worker can still be between looking up its brushes
+    // and tracing their hull. Stop readers while both still name the same map.
+    if (replica.get().world)
+        brushlight::sync();
+    replica.get() = {model, ready ? model : nullptr, flags};
 }
 
 qmodel_t* hull::carvedWorldModel()

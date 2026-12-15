@@ -25,6 +25,7 @@
 //   ad         -- (an AD map) Arcane Dimensions' own radius damage carves, as an AD rocket.
 // vr_geomodx_dump: the explosions' stats.
 
+#include "vr_carve_observations.hpp"
 #include "q_types.h"
 #include <stdlib.h>
 #include <string.h>
@@ -38,7 +39,6 @@
 #include "cvar.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "render.h"
 #include "console.h"
 #include "world.h"
@@ -70,7 +70,7 @@
 #include "vr_progs.hpp"
 #include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_geomodx_test.hpp"
 
 namespace qvr::geomodx
@@ -2247,11 +2247,7 @@ QVR_DEBUG_CMD void test_f()
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, old);
         t.check(ok && o == blastcarve::Outcome::Queued, name, "a big blast at the wall's foot carves");
         const glm::vec3 p{glm::vec3{foot - s.normal * 12.0} + glm::vec3{0.f, 0.f, static_cast<float>(F + 26.0 - foot.z)}};
-        const za::Optional<trace_t>
-            tr = worldtrace::move(p, glm::vec3{-16.f, -16.f, -24.f}, glm::vec3{16.f, 16.f, 32.f}, p, MOVE_NOMONSTERS);
-        t.check(tr.hasValue() && !tr.value().startsolid && !tr.value().allsolid,
-                name,
-                "a player's box stands 12 units into the old wall");
+        t.check(carveobs::playerFits(p), name, "a player's box stands 12 units into the old wall");
         Con_Printf("geomodx: big -- radius %.0f at (%.0f %.0f %.0f) facing (%.1f %.1f), %d brushes now\n",
                    blastcarve::radiusFor(240.f),
                    foot.x,
@@ -2929,12 +2925,7 @@ void dump_f()
         brushes::capacity(),
         geomod::boxCount(),
         rubble::liveCount());
-    Con_Printf("geomodx: the view at (%.0f %.0f %.0f) angles (%.0f %.0f)\n",
-               r_refdef.vieworg[0],
-               r_refdef.vieworg[1],
-               r_refdef.vieworg[2],
-               r_refdef.viewangles[0],
-               r_refdef.viewangles[1]);
+    carveobs::printView();
 }
 
 } // namespace

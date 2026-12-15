@@ -22,6 +22,7 @@
 namespace qvr::geomodnet
 {
 
+#if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
 // Around one edit of the carved world on a server with room for others: the brushes it makes and removes kept
 // (brushes::Journal); promote / cut / merge record it, when it changed the world's pieces (a promote always: its box).
 // Off on a remote client (its replay keeps its own journal), in single player and inside another.
@@ -57,6 +58,8 @@ void serverFrame();
 // Whether entity `ent` is a world piece not sent to client slot `slot` (it replays the carves).
 [[nodiscard]] bool hiddenFrom(const edict_t* ent, int slot);
 
+#endif
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 // Client: QVR_SVC_GEOMOD; the ask at the signon; the replica's pieces drawn (each frame, with the scene's entities).
 void parse();
 void ask();
@@ -65,6 +68,7 @@ void addToScene();
 // its replica of the carved world -- the map less the promoted brushes inside the boxes, and the pieces -- into
 // `trace`; false (trace untouched) when it reaches no carved box (or this is the server: SV_Move has it).
 bool clientTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace);
+#endif
 // The same on either side (geomodcltrace: the client's own traces, vr_trace.cpp): the carved world as this game has it,
 // the server's on the host, a remote client's replica (not with `vr_geomod_net predict 0`: the test's red run). One
 // test without a carve. Main thread, or the pool while the main thread waits (a parallelFor's lines).

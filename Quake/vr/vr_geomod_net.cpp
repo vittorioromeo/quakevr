@@ -11,7 +11,6 @@
 #include "cmd.h"
 #include "console.h"
 #include "progs.h"
-#include "server.h"
 #include "client.h"
 #include "render.h"
 #include "gl_model.h"
@@ -43,142 +42,21 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_rubble.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_worldrelight.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod_net.hpp"
-
+#include "vr_geomod_wire.hpp"
 namespace qvr::geomodnet
 {
+using namespace wire;
 namespace
 {
-
-// The records' kinds (QVR_SVC_GEOMOD's): an edit made again, and pieces taken as they are (a saved game's, or a replay
-// that came out otherwise: the server's answer).
-enum class Kind : za::U8
-{
-    Promote = 1,
-    Cut     = 2,
-    Merge   = 3,
-    Loaded  = 4, // a saved game's boxes and pieces
-    // carvefast6: a crater's cut with its pieces merged where they make one, as one edit (blastcarve::cutMergeIn; a
-    // Cut's parameters)
-    CutMerge = 5
-};
-// The messages (QVR_SVC_GEOMOD's first byte).
-enum class Msg : za::U8
-{
-    Op     = 1, // an edit to make again: its parameters, the ids its pieces take, its checksum, its rubble
-    Begin  = 2, // pieces as they are: the edit (and its removed ids, checksum) ...
-    Pieces = 3, // ... some of its pieces ...
-    End    = 4, // ... all of them sent
-    Live   = 5, // the history a joining client is sent is all sent: the records after it are new (their rubble thrown)
-    Boxes  = 6, // ... some of its boxes (between Begin and Pieces: a much carved map's list is past a whole message)
-};
-constexpr int piecesBytes = 1200;  // a Pieces message's pieces, about (each a reliable message's part)
-constexpr int boxesEach   = 25;    // a Boxes message's boxes at most (48 bytes each: about piecesBytes)
-constexpr int frameBytes  = 8000;  // written to a client's reliable message in a server frame at most ...
-constexpr int messageRoom = 16000; // ... and only while it holds less than this
-constexpr int maxSlots    = 16;    // (MAX_SCOREBOARD)
-
-struct Rubble
-{
-    bool      on{false};
-    bool      drill{false}; // drillfx: a drill's hole's piece: its burst (vr_drillfx.cpp), not a crater's rubble
-    char      texture[16]{};
-    glm::vec3 at{0.f}, normal{0.f, 0.f, 1.f};
-    float     radius{0.f};
-    za::U32   seed{0};
-};
-
-// One edit of the carved world (the server's record; a client's decoded one).
-struct Op
-{
-    za::U32                        seq{0};
-    Kind                           kind{Kind::Promote};
-    glm::dvec3                     lo{0.0}, hi{0.0}; // Promote, Merge
-    deform::Carve                  shape;            // Cut
-    za::Vector<deform::FacetPlane> facets;
-    za::Vector<int>                ids;     // the world pieces it made, in order (a client's replay takes them)
-    za::Vector<brushes::Brush>     made;    // ... as made (the server's; an answer's, as they are)
-    za::Vector<int>                removed; // the world pieces it removed
-    za::Vector<glm::dvec3>         boxes;   // Loaded: every box
-    za::U32                        sum{0};
-    Rubble                         rubble;
-    bool                           asIs{false}; // its pieces as they are (Loaded, or the server's answer)
-    bool                           reply{false};
-};
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The checksum: FNV-1a over the world pieces an edit made (id, group, every face's planes, texture and alignment, the
-// doubles' own bits) and the ids it removed.
-
-struct Hash
-{
-    za::U32 h = 2166136261u;
-    void    bytes(const void* p, za::SizeT n)
-    {
-        const auto* b = static_cast<const za::U8*>(p);
-        for (za::SizeT i = 0; i < n; ++i)
-        {
-            h ^= b[i];
-            h *= 16777619u;
-        }
-    }
-    void num(double d)
-    {
-        bytes(&d, sizeof(d));
-    }
-    void num(int v)
-    {
-        bytes(&v, sizeof(v));
-    }
-    void vec(const glm::dvec3& v)
-    {
-        num(v.x);
-        num(v.y);
-        num(v.z);
-    }
-    void brush(const brushes::Brush& b)
-    {
-        num(b.id);
-        num(b.group);
-        num(static_cast<int>(b.faces.size()));
-        for (const brushes::Face& f : b.faces)
-        {
-            vec(f.normal);
-            num(f.dist);
-            bytes(f.texture, strnlen(f.texture, sizeof(f.texture)));
-            vec(f.uAxis);
-            vec(f.vAxis);
-            num(f.uOffset);
-            num(f.vOffset);
-            num(f.rotation);
-            num(f.scaleU);
-            num(f.scaleV);
-        }
-    }
-};
-
-[[nodiscard]] za::U32 checksum(const za::Vector<brushes::Brush>& made, const za::Vector<int>& removed)
-{
-    Hash h;
-    for (const brushes::Brush& b : made)
-    {
-        h.brush(b);
-    }
-    for (const int id : removed)
-    {
-        h.num(id);
-    }
-    return h.h;
-}
-
 // Every world piece's, in id order (vr_geomod_net hash: the server's and a replica's compared).
 [[nodiscard]] za::U32 worldHash(int& pieces)
 {
@@ -308,7 +186,7 @@ void sayDifference(za::U32 seq, const za::Vector<brushes::Brush>& here, const za
 void dumpTo(const char* name)
 {
     za::String text;
-    text += va("// vr_geomod_net dump: %s, boxes %d\n", sv.active ? "server" : "client", geomod::boxCount());
+    text += va("// vr_geomod_net dump: %s, boxes %d\n", svstatus::local().active ? "server" : "client", geomod::boxCount());
     for (const glm::dvec3& p : geomod::boxList())
     {
         text += va("box %016llx %016llx %016llx\n",
@@ -407,17 +285,9 @@ void sayXplat(const char* label)
     {
         boxes.vec(p);
     }
-    const geomodwater::Stats  ws = geomodwater::stats();
-    const geomoddoors::Stats& ds = geomoddoors::stats();
-    Hash                      door;
-    if (sv.active && ds.lastBody > 0 && ds.lastBody < sv.qcvm.num_edicts)
-    {
-        PR_SwitchQCVM(&sv.qcvm);
-        const edict_t* e = EDICT_NUM(ds.lastBody);
-        door.bytes(e->v.origin, sizeof(e->v.origin));
-        door.bytes(e->v.angles, sizeof(e->v.angles));
-        PR_SwitchQCVM(nullptr);
-    }
+    const geomodwater::Stats  ws   = geomodwater::stats();
+    const geomoddoors::Stats& ds   = geomoddoors::stats();
+    const auto                door = doorHash(ds.lastBody);
     Con_Printf(
         "geomodnet_xplat: label=%s pieces=%d world=%08x brushes=%d all=%08x boxes=%d boxhash=%08x\ngeomodnet_xplat: floods=%d cells=%d "
         "water=%08x\ngeomodnet_xplat: relit=%d relight=%016llx relight_idle=%d doors=%d door_body=%08x\n"
@@ -436,62 +306,11 @@ void sayXplat(const char* label)
         static_cast<unsigned long long>(worldrelight::hash()),
         worldrelight::idle() ? 1 : 0,
         ds.blown + ds.fell,
-        door.h,
+        door,
         libm,
         portable,
         trigDiffer);
 }
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The wire (QVR_SVC_GEOMOD): bytes made here, written whole into a client's reliable message; doubles as their bits.
-
-struct Writer
-{
-    za::Vector<za::U8> b;
-    void               u8(int v)
-    {
-        b.pushBack(static_cast<za::U8>(v));
-    }
-    void i16(int v)
-    {
-        u8(v & 0xff);
-        u8((v >> 8) & 0xff);
-    }
-    void i32(za::U32 v)
-    {
-        for (int i = 0; i < 4; ++i)
-        {
-            u8(static_cast<int>((v >> (i * 8)) & 0xffu));
-        }
-    }
-    void f32(float f)
-    {
-        za::U32 v = 0;
-        ZA_MEMCPY(&v, &f, sizeof(v));
-        i32(v);
-    }
-    void f64(double d)
-    {
-        za::U64 v = 0;
-        ZA_MEMCPY(&v, &d, sizeof(v));
-        i32(static_cast<za::U32>(v));
-        i32(static_cast<za::U32>(v >> 32));
-    }
-    void vec(const glm::dvec3& v)
-    {
-        f64(v.x);
-        f64(v.y);
-        f64(v.z);
-    }
-    void str(const char* s)
-    {
-        for (; *s; ++s)
-        {
-            u8(*s);
-        }
-        u8(0);
-    }
-};
 
 [[nodiscard]] double readF64()
 {
@@ -520,28 +339,6 @@ struct Writer
     return f;
 }
 
-void writeBrush(Writer& w, const brushes::Brush& b)
-{
-    w.i16(b.id);
-    w.i32(static_cast<za::U32>(b.group));
-    w.u8(static_cast<int>(b.faces.size()));
-    for (const brushes::Face& f : b.faces)
-    {
-        w.vec(f.normal);
-        w.f64(f.dist);
-        char tex[17]{};
-        q_strlcpy(tex, f.texture, sizeof(tex));
-        w.str(tex);
-        w.vec(f.uAxis);
-        w.vec(f.vAxis);
-        w.f64(f.uOffset);
-        w.f64(f.vOffset);
-        w.f64(f.rotation);
-        w.f64(f.scaleU);
-        w.f64(f.scaleV);
-    }
-}
-
 [[nodiscard]] brushes::Brush readBrush()
 {
     brushes::Brush b;
@@ -567,35 +364,6 @@ void writeBrush(Writer& w, const brushes::Brush& b)
 }
 
 // The edit's own part: its kind and what makes it.
-void writeEdit(Writer& w, const Op& op)
-{
-    w.i32(op.seq);
-    w.u8(static_cast<int>(op.kind));
-    switch (op.kind)
-    {
-        case Kind::Promote:
-        case Kind::Merge:
-            w.vec(op.lo);
-            w.vec(op.hi);
-            break;
-        case Kind::Cut:
-        case Kind::CutMerge:
-            w.u8(static_cast<int>(op.shape.kind));
-            w.vec(op.shape.a);
-            w.vec(op.shape.b);
-            w.f64(op.shape.radius);
-            w.i16(static_cast<int>(op.facets.size()));
-            for (const deform::FacetPlane& f : op.facets)
-            {
-                w.vec(f.n);
-                w.f64(f.d);
-            }
-            break;
-        case Kind::Loaded:
-            break;
-    }
-}
-
 void readEdit(Op& op)
 {
     op.seq  = static_cast<za::U32>(MSG_ReadLong());
@@ -629,23 +397,6 @@ void readEdit(Op& op)
     }
 }
 
-void writeRubble(Writer& w, const Rubble& r)
-{
-    w.u8(r.on ? (r.drill ? 2 : 1) : 0); // (2: the drill's burst, drillfx)
-    if (r.on)
-    {
-        w.str(r.texture);
-        w.f32(r.at.x);
-        w.f32(r.at.y);
-        w.f32(r.at.z);
-        w.f32(r.normal.x);
-        w.f32(r.normal.y);
-        w.f32(r.normal.z);
-        w.f32(r.radius);
-        w.i32(r.seed);
-    }
-}
-
 void readRubble(Rubble& r)
 {
     const int on = MSG_ReadByte();
@@ -663,140 +414,6 @@ void readRubble(Rubble& r)
         r.radius   = readF32();
         r.seed     = static_cast<za::U32>(MSG_ReadLong());
     }
-}
-
-void head(Writer& w, Msg m)
-{
-    w.u8(protocol::svc_quakevr);
-    w.u8(protocol::QVR_SVC_GEOMOD);
-    w.u8(static_cast<int>(m));
-}
-
-// An edit as its messages: made again (Op), or its pieces as they are (Begin, Boxes..., Pieces..., End).
-void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>& out)
-{
-    if (!asIs)
-    {
-        Writer w;
-        head(w, Msg::Op);
-        writeEdit(w, op);
-        w.i16(static_cast<int>(op.ids.size()));
-        for (const int id : op.ids)
-        {
-            w.i16(id);
-        }
-        w.i32(op.sum);
-        writeRubble(w, op.rubble);
-        out.pushBack(ZA_MOVE(w.b));
-        return;
-    }
-    Writer w;
-    head(w, Msg::Begin);
-    writeEdit(w, op);
-    w.u8(reply ? 1 : 0);
-    w.i16(static_cast<int>(op.removed.size()));
-    for (const int id : op.removed)
-    {
-        w.i16(id);
-    }
-    w.i16(static_cast<int>(op.made.size()));
-    w.i32(op.sum);
-    writeRubble(w, op.rubble);
-    out.pushBack(ZA_MOVE(w.b));
-    const za::SizeT boxes = op.boxes.size() / 2;
-    for (za::SizeT at = 0; at < boxes;)
-    {
-        Writer          b;
-        const za::SizeT n = za::min(boxes - at, static_cast<za::SizeT>(boxesEach));
-        head(b, Msg::Boxes);
-        b.i32(op.seq);
-        b.u8(static_cast<int>(n));
-        for (za::SizeT i = at * 2; i < (at + n) * 2; ++i)
-        {
-            b.vec(op.boxes[i]);
-        }
-        out.pushBack(ZA_MOVE(b.b));
-        at += n;
-    }
-    za::SizeT k = 0;
-    while (k < op.made.size())
-    {
-        Writer p;
-        head(p, Msg::Pieces);
-        p.i32(op.seq);
-        const za::SizeT countAt = p.b.size();
-        p.u8(0);
-        int n = 0;
-        while (k < op.made.size() && n < 255 && (n == 0 || static_cast<int>(p.b.size()) < piecesBytes))
-        {
-            writeBrush(p, op.made[k++]);
-            ++n;
-        }
-        p.b[countAt] = static_cast<za::U8>(n);
-        out.pushBack(ZA_MOVE(p.b));
-    }
-    Writer e;
-    head(e, Msg::End);
-    e.i32(op.seq);
-    out.pushBack(ZA_MOVE(e.b));
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The server: the map's records, each client's place in them.
-
-struct Record
-{
-    Op                             op;
-    za::Vector<za::Vector<za::U8>> wire; // its messages (made at its first send)
-};
-
-struct Slot
-{
-    bool                           replica{false}; // it replays (it asked)
-    bool                           live{false};    // Live sent (its history all written)
-    za::SizeT                      next{0};        // the record it is at ...
-    za::SizeT                      part{0};        // ... and that record's message
-    za::Vector<za::Vector<za::U8>> answers;        // pieces as they are it asked for (first)
-    za::U64                        bytes{0};
-    int                            records{0};
-    int piecesSent{0}, piecesHidden{0}; // world piece entities this frame (sent past the PVS)
-};
-
-struct Server
-{
-    za::Vector<Record> history;
-    Slot               slots[maxSlots];
-    bool               recording{false}; // (a Recorder on: none inside it)
-};
-Server server; // seat-shared: the server's map's carve (one server)
-
-void resetServer()
-{
-    server.history.clear();
-    for (Slot& s : server.slots)
-    {
-        s = Slot{};
-    }
-    server.recording = false;
-}
-mem::Reset serverWorldReset{"geomod net", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetServer}; // seat-shared: a registration
-
-[[nodiscard]] bool recordsHere()
-{
-    return sv.active && svs.maxclients > 1;
-}
-
-void commit(Op&& op)
-{
-    op.seq = static_cast<za::U32>(server.history.size());
-    for (const brushes::Brush& b : op.made)
-    {
-        op.ids.pushBack(b.id);
-    }
-    op.sum = checksum(op.made, op.removed);
-    Record r;
-    r.op = static_cast<Op&&>(op);
-    server.history.pushBack(static_cast<Record&&>(r));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -820,8 +437,7 @@ struct Replica
     za::Vector<brushes::Brush> mismatched; // the last replay not the server's: its pieces (compared with the server's)
     za::U32                    mismatchedSeq{0};
 };
-Replica replica;            // seat-shared: the remote client's connection (seat 0's: one per connection)
-bool    predictOff = false; // seat-shared: vr_geomod_net predict 0 (the test's red run: the compiled world predicted)
+Replica replica; // seat-shared: the remote client's connection (seat 0's: one per connection)
 
 void resetReplica()
 {
@@ -831,7 +447,7 @@ mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientWorld, 
 
 [[nodiscard]] bool isReplica()
 {
-    return !sv.active && cls.state == ca_connected && cl.worldmodel && !cls.demoplayback;
+    return !svstatus::local().active && cls.state == ca_connected && cl.worldmodel && !cls.demoplayback;
 }
 
 // A replay's pieces undone: those it made removed, those it removed made again (their ids), the boxes as before.
@@ -946,9 +562,8 @@ void replay(const Op& op)
             break;
         case Kind::CutMerge:
         {
-            const progs::ServerVm vm; // (as carveWorld's cut)
-            int                   made = 0;
-            ok                         = hull::carvedWorldModel() != nullptr;
+            int made = 0;
+            ok       = hull::carvedWorldModel() != nullptr;
             if (ok)
             {
                 // (carveislands: the islands the cut takes away fall as this client's own debris, as its rubble)
@@ -1058,60 +673,6 @@ void handle(Op&& op)
     process(static_cast<Op&&>(op));
 }
 
-void keep(Op& op, const brushes::Journal& j)
-{
-    for (const brushes::Brush& b : j.made)
-    {
-        if (geomod::isWorldPiece(b.group))
-        {
-            op.made.pushBack(b);
-        }
-    }
-    for (const brushes::Brush& b : j.removed)
-    {
-        if (geomod::isWorldPiece(b.group))
-        {
-            op.removed.pushBack(b.id);
-        }
-    }
-}
-
-constexpr za::SizeT none    = ~za::SizeT{0};
-za::SizeT           lastCut = none; // seat-shared: the server's last cut record (its rubble noted after it)
-
-// vr_geomod_replica: a remote client replays the carves (its signon's ask): its records from the first.
-void replica_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client)
-    {
-        return;
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot < 0 || slot >= maxSlots || slot == progs::hostSlot())
-    {
-        return;
-    }
-    server.slots[slot]         = Slot{};
-    server.slots[slot].replica = true;
-}
-
-// vr_geomod_resend <record>: a replica's replay came out otherwise: that record's pieces as they are.
-void resend_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)
-    {
-        return;
-    }
-    const int       slot = static_cast<int>(host_client - svs.clients);
-    const za::SizeT seq  = static_cast<za::SizeT>(Q_atoi(Cmd_Argv(1)));
-    if (slot < 0 || slot >= maxSlots || !server.slots[slot].replica || seq >= server.history.size())
-    {
-        return;
-    }
-    encode(server.history[seq].op, true, true, server.slots[slot].answers);
-    Con_DPrintf("geomodnet: record %d's pieces sent to slot %d as they are\n", static_cast<int>(seq), slot);
-}
-
 // vr_geomod_net <hash | stats | mismatch | predict 0/1>: the carved world's pieces' hash (the server's, a replica's),
 // the records sent and the world pieces sent or held back as entities (each slot's), a replica's replays; mismatch: the
 // next replay's checksum made wrong (the fallback's test); predict 0: a replica's prediction and traces meet the
@@ -1123,9 +684,9 @@ QVR_DEBUG_CMD void net_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "stats";
     if (!q_strcasecmp(what, "predict"))
     {
-        predictOff = Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) == 0;
+        setMeetsPieces(!(Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) == 0));
         Con_Printf("geomodnet: the prediction and the client's traces meet the carved world: %s\n",
-                   predictOff ? "off" : "on");
+                   meetsPiecesSetting() ? "on" : "off");
         return;
     }
     if (!q_strcasecmp(what, "aim"))
@@ -1179,32 +740,16 @@ QVR_DEBUG_CMD void net_f()
         int           pieces = 0;
         const za::U32 h      = worldHash(pieces);
         Con_Printf("geomodnet_hash: side=%s pieces=%d boxes=%d hash=%08x records=%d\n",
-                   sv.active ? "server" : "replica",
+                   svstatus::local().active ? "server" : "replica",
                    pieces,
                    geomod::boxCount(),
                    h,
-                   sv.active ? static_cast<int>(server.history.size()) : static_cast<int>(replica.expect));
+                   svstatus::local().active ? recordedEdits() : static_cast<int>(replica.expect));
         return;
     }
-    if (sv.active)
+    if (svstatus::local().active)
     {
-        const int n = za::min(svs.maxclients, maxSlots);
-        for (int i = 0; i < n; ++i)
-        {
-            const Slot& s = server.slots[i];
-            if (!svs.clients[i].active)
-            {
-                continue;
-            }
-            Con_Printf("geomodnet_stats: slot=%d replica=%d records=%d/%d bytes=%llu pieces_sent=%d pieces_held=%d\n",
-                       i,
-                       s.replica ? 1 : 0,
-                       s.records,
-                       static_cast<int>(server.history.size()),
-                       static_cast<unsigned long long>(s.bytes),
-                       s.piecesSent,
-                       s.piecesHidden);
-        }
+        printSenderStats();
         return;
     }
     Con_Printf(
@@ -1225,233 +770,6 @@ QVR_DEBUG_CMD void net_f()
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------------------------
-
-Recorder::Recorder() : on(recordsHere() && !server.recording)
-{
-    if (on)
-    {
-        server.recording = true;
-        lastCut          = none;
-        brushes::setJournal(&j);
-    }
-}
-
-Recorder::~Recorder()
-{
-    if (on)
-    {
-        brushes::setJournal(nullptr);
-        server.recording = false;
-    }
-}
-
-void Recorder::promote(const glm::dvec3& lo, const glm::dvec3& hi, const brushes::Journal& made)
-{
-    if (!on)
-    {
-        return;
-    }
-    Op op;
-    op.kind = Kind::Promote;
-    op.lo   = lo;
-    op.hi   = hi;
-    keep(op, made);
-    keep(op, j);
-    commit(static_cast<Op&&>(op));
-}
-
-void Recorder::cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets)
-{
-    if (!on)
-    {
-        return;
-    }
-    Op op;
-    op.kind   = Kind::Cut;
-    op.shape  = s;
-    op.facets = facets;
-    keep(op, j);
-    if (op.made.empty() && op.removed.empty())
-    {
-        return; // (Path 1's chunks alone: no world piece)
-    }
-    commit(static_cast<Op&&>(op));
-    lastCut = server.history.size() - 1;
-}
-
-void Recorder::cutMerge(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets)
-{
-    if (!on)
-    {
-        return;
-    }
-    Op op;
-    op.kind   = Kind::CutMerge;
-    op.shape  = s;
-    op.facets = facets;
-    keep(op, j);
-    if (op.made.empty() && op.removed.empty())
-    {
-        return; // (Path 1's chunks alone: no world piece)
-    }
-    commit(static_cast<Op&&>(op));
-    lastCut = server.history.size() - 1;
-}
-
-void Recorder::merge(const glm::dvec3& lo, const glm::dvec3& hi)
-{
-    if (!on)
-    {
-        return;
-    }
-    Op op;
-    op.kind = Kind::Merge;
-    op.lo   = lo;
-    op.hi   = hi;
-    keep(op, j);
-    if (op.made.empty() && op.removed.empty())
-    {
-        return;
-    }
-    commit(static_cast<Op&&>(op));
-}
-
-void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed, bool drill)
-{
-    if (!recordsHere() || lastCut >= server.history.size())
-    {
-        return;
-    }
-    Record& r         = server.history[lastCut];
-    r.op.rubble.on    = true;
-    r.op.rubble.drill = drill;
-    q_strlcpy(r.op.rubble.texture, texture, sizeof(r.op.rubble.texture));
-    r.op.rubble.at     = at;
-    r.op.rubble.normal = normal;
-    r.op.rubble.radius = radius;
-    r.op.rubble.seed   = seed;
-    r.wire.clear(); // (made again with it, if not sent yet)
-    lastCut = none;
-}
-
-void noteLoaded()
-{
-    if (!recordsHere())
-    {
-        return;
-    }
-    Op op;
-    op.kind  = Kind::Loaded;
-    op.asIs  = true;
-    op.boxes = geomod::boxList();
-    brushes::forEach([&](const brushes::Brush& b)
-    {
-        if (geomod::isWorldPiece(b.group))
-        {
-            op.made.pushBack(b);
-        }
-    });
-    if (op.made.empty() && op.boxes.empty())
-    {
-        return;
-    }
-    commit(static_cast<Op&&>(op));
-}
-
-void serverFrame()
-{
-    if (!sv.active || (!geomod::enabled() && server.history.empty()))
-    {
-        return; // (the destructible world off and nothing carved, nor loaded carved: no QVR_SVC_GEOMOD at all)
-    }
-    const int n = za::min(svs.maxclients, maxSlots);
-    for (int i = 0; i < n; ++i)
-    {
-        client_t* c = svs.clients + i;
-        Slot&     s = server.slots[i];
-        if (!c->active)
-        {
-            if (s.replica)
-            {
-                s = Slot{};
-            }
-            continue;
-        }
-        if (!s.replica)
-        {
-            continue;
-        }
-        if (!s.live && s.answers.empty() && s.next >= server.history.size() && c->message.cursize + 8 < messageRoom)
-        {
-            Writer w; // (its history all written)
-            head(w, Msg::Live);
-            SZ_Write(&c->message, w.b.data(), static_cast<int>(w.b.size()));
-            s.live = true;
-        }
-        int budget = frameBytes;
-        while (budget > 0 && c->message.cursize < messageRoom)
-        {
-            const za::Vector<za::U8>* blob   = nullptr;
-            const bool                answer = !s.answers.empty();
-            if (answer)
-            {
-                blob = &s.answers[0];
-            }
-            else if (s.next < server.history.size())
-            {
-                Record& r = server.history[s.next];
-                if (r.wire.empty())
-                {
-                    encode(r.op, r.op.asIs, false, r.wire);
-                }
-                blob = &r.wire[s.part];
-            }
-            if (!blob)
-            {
-                break;
-            }
-            const int len = static_cast<int>(blob->size());
-            if (c->message.cursize + len > c->message.maxsize - 64)
-            {
-                break;
-            }
-            SZ_Write(&c->message, blob->data(), len);
-            budget -= len;
-            s.bytes += static_cast<za::U64>(len);
-            if (answer)
-            {
-                s.answers.erase(s.answers.begin());
-            }
-            else if (++s.part >= server.history[s.next].wire.size())
-            {
-                s.part = 0;
-                ++s.next;
-                ++s.records;
-            }
-        }
-    }
-}
-
-bool hiddenFrom(const edict_t* ent, int slot)
-{
-    if (slot < 0 || slot >= maxSlots || geomod::boxCount() == 0 || !ent->v.model)
-    {
-        return false;
-    }
-    const brushes::Brush* b = brushes::find(brushes::ofModel(PR_GetString(ent->v.model)));
-    if (!b || !geomod::isWorldPiece(b->group))
-    {
-        return false;
-    }
-    Slot& s = server.slots[slot];
-    if (s.replica)
-    {
-        ++s.piecesHidden;
-        return true;
-    }
-    ++s.piecesSent;
-    return false;
-}
 
 void parse()
 {
@@ -1548,7 +866,7 @@ void parse()
 
 void ask()
 {
-    if (cls.demoplayback || sv.active || CL_SeatIndex() != 0 || !(cl.protocolflags & PRFL_QUAKEVR))
+    if (cls.demoplayback || svstatus::local().active || CL_SeatIndex() != 0 || !(cl.protocolflags & PRFL_QUAKEVR))
     {
         return;
     }
@@ -1627,107 +945,16 @@ void addToScene()
 
 bool clientTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
 {
-    return !sv.active && worldTrace(start, mins, maxs, end, trace);
-}
-
-thread_local za::Vector<int> nearBrushes; // seat-shared: each grid lighting worker also traces the carved world
-
-bool worldTraceMeetsPieces()
-{
-    return !(predictOff && !sv.active);
-}
-
-bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
-{
-    if (geomod::boxCount() == 0 || (predictOff && !sv.active))
-    {
-        return false;
-    }
-    trace_t t;
-    ZA_MEMSET(&t, 0, sizeof(t));
-    if (!VR_GeomodClipWorld(start, mins, maxs, end, &t, false))
-    {
-        return false;
-    }
-    // The pieces (each a convex brush: its model's planes and bevels), the nearest taken as SV_ClipToLinks takes them.
-    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
-    const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
-    const glm::vec3 lo = glm::min(s, e) + mn - 1.f, hi = glm::max(s, e) + mx + 1.f;
-    const auto      piece = [&](const brushes::Brush& b)
-    {
-        qmodel_t* m = nullptr;
-        glm::vec3 o{0.f};
-        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group) || !brushes::modelOf(b.id, m, o))
-        {
-            return;
-        }
-        for (int i = 0; i < 3; ++i)
-        {
-            if (m->mins[i] + o[i] > hi[i] || m->maxs[i] + o[i] < lo[i])
-            {
-                return;
-            }
-        }
-        trace_t pt;
-        if (!brushes::clipBox(m, s - o, mn, mx, e - o, pt))
-        {
-            return;
-        }
-        for (int i = 0; i < 3; ++i)
-        {
-            pt.endpos[i] += o[i];
-        }
-        if (pt.allsolid || pt.startsolid || pt.fraction < t.fraction)
-        {
-            const bool was = t.startsolid;
-            t              = pt;
-            t.startsolid   = t.startsolid || was;
-        }
-    };
-    // (geomoddraw: the brushes whose cells meet the line's box, in the registry's order -- every brush's, as before,
-    // when the index is not this world's. His 300-blast e1m1: each of the hands' finger lines went through every
-    // piece, 1.2 ms a frame of "hand walls")
-    const cells::DynIndex& index = cells::brushIndex();
-    if (index.world && index.world == cells::grid().world)
-    {
-        cells::listIn(index, lo, hi, nearBrushes);
-        for (const int id : nearBrushes)
-        {
-            if (const brushes::Brush* b = brushes::find(id))
-            {
-                piece(*b);
-            }
-        }
-    }
-    else
-    {
-        brushes::forEach(piece);
-    }
-    trace = t;
-    return true;
+    return !svstatus::local().active && worldTrace(start, mins, maxs, end, trace);
 }
 
 void registerCommands()
 {
-    Cmd_AddCommand_ClientCommand("vr_geomod_replica", replica_f);
-    Cmd_AddCommand_ClientCommand("vr_geomod_resend", resend_f);
+    registerSender();
     Cmd_AddCommand("vr_geomod_net", net_f);
 }
 
 } // namespace qvr::geomodnet
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The engine's hooks.
-
-extern "C" int VR_GeomodHiddenFrom(const edict_t* ent, const edict_t* clent)
-{
-    if (!clent || !sv.active)
-    {
-        return 0;
-    }
-    return qvr::geomodnet::hiddenFrom(ent, NUM_FOR_EDICT(const_cast<edict_t*>(clent)) - 1) ? 1 : 0;
-}
-
 extern "C" void VR_GeomodNetAsk(void)
 {
     qvr::geomodnet::ask();

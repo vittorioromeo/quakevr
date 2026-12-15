@@ -85,6 +85,13 @@ def main():
     for name in ("progs_client", "trace", "seat", "hands", "flatplay", "menu", "menuui", "gadgetlock", "mpdownload"):
         check(f"vr/vr_{name}.cpp", '#include "vr_progs.hpp"', "Server-only header")
     check("vr/vr_progs.cpp", '#include "vr_local_motion_client.hpp"', "SeatCtx is client-only")
+    for name in ("geomod", "geomoddoors", "geomod_sender", "blastcarve", "debris", "geomod_trace"):
+        check(f"vr/vr_{name}.cpp", '#include "client.h"', "client.h is unavailable")
+    for name in ("geomod_net", "carve_view", "geomoddoors_client", "geomod_trace"):
+        check(f"vr/vr_{name}.cpp", '#include "server.h"', "server.h is unavailable")
+    net = '#include "vr_geomod_net.hpp"\n'
+    check("vr/vr_geomod_net.cpp", net + "auto f = &qvr::geomodnet::serverFrame;", "serverFrame")
+    check("vr/vr_geomod_sender.cpp", net + "auto f = &qvr::geomodnet::parse;", "parse")
     for pose in ("roll", "situp", "lieback"):
         check(f"vr/vr_avatar_{pose}.cpp", '#include "server.h"', "server.h is unavailable")
     check("vr/vr_avatar_probe_server.cpp", '#include "client.h"', "client.h is unavailable")

@@ -1,3 +1,4 @@
+#include "vr_carve_view.hpp"
 #include <stdlib.h>
 #include "q_types.h"
 #include "cvar_type.h"
@@ -17,15 +18,13 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "gl_texmgr.h"
-#include "glquake.h"
 #include "host.h"
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 // vr_debris.cpp -- rocks and bricks lying about the maps; see vr_debris.hpp and docs/vr-port/archive/ROUND21.md, "Rocks
 // and bricks". The models are Misc/quakevr/make_debris.py's; QC vr_debris.qc spawns and handles them.
 
@@ -940,7 +939,6 @@ void list_f()
         za::String text;
     };
     za::Vector<Row> rows;
-    lightcache_t    cache{};
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t*    e     = EDICT_NUM(i);
@@ -950,7 +948,7 @@ void list_f()
             continue;
         }
         vec3_t    at{e->v.origin[0], e->v.origin[1], e->v.origin[2] + 4.f};
-        const int light = cl.worldmodel == sv.worldmodel ? R_LightPoint(at, 0.f, &cache) : -1;
+        const int light = carveview::lightAt(sv.worldmodel, at);
         rows.pushBack(
             {i,
              light,

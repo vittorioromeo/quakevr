@@ -1,0 +1,105 @@
+// Shared collision against a carved world, for both hosted and replicated maps.
+#include "q_types.h"
+#include <glm/common.hpp>
+#include "common.h"
+#include "world.h"
+#include "gl_model.h"
+#include "vr_geomod.hpp"
+#include "vr_geomod_wire.hpp"
+#include "vr_worldcells.hpp"
+#include "vr_api_phys.h"
+#include "vr_api_content.h"
+#include "vr_svstatus.hpp"
+#include "Zancle/Base/Memset.hpp"
+namespace qvr::geomodnet
+{
+namespace
+{
+bool predictOff = false; // seat-shared: vr_geomod_net predict 0 (the test's red run: the compiled world predicted)
+thread_local za::Vector<int> nearBrushes; // seat-shared: each grid lighting worker also traces the carved world
+} // namespace
+
+void setMeetsPieces(bool enabled)
+{
+    predictOff = !enabled;
+}
+bool meetsPiecesSetting()
+{
+    return !predictOff;
+}
+bool worldTraceMeetsPieces()
+{
+    return !(predictOff && !svstatus::local().active);
+}
+
+bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
+{
+    if (geomod::boxCount() == 0 || !worldTraceMeetsPieces())
+    {
+        return false;
+    }
+    trace_t t;
+    ZA_MEMSET(&t, 0, sizeof(t));
+    if (!VR_GeomodClipWorld(start, mins, maxs, end, &t, false))
+    {
+        return false;
+    }
+    // The pieces (each a convex brush: its model's planes and bevels), the nearest taken as SV_ClipToLinks takes them.
+    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
+    const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
+    const glm::vec3 lo = glm::min(s, e) + mn - 1.f, hi = glm::max(s, e) + mx + 1.f;
+    const auto      piece = [&](const brushes::Brush& b)
+    {
+        qmodel_t* m = nullptr;
+        glm::vec3 o{0.f};
+        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group) || !brushes::modelOf(b.id, m, o))
+        {
+            return;
+        }
+        for (int i = 0; i < 3; ++i)
+        {
+            if (m->mins[i] + o[i] > hi[i] || m->maxs[i] + o[i] < lo[i])
+            {
+                return;
+            }
+        }
+        trace_t pt;
+        if (!brushes::clipBox(m, s - o, mn, mx, e - o, pt))
+        {
+            return;
+        }
+        for (int i = 0; i < 3; ++i)
+        {
+            pt.endpos[i] += o[i];
+        }
+        if (pt.allsolid || pt.startsolid || pt.fraction < t.fraction)
+        {
+            const bool was = t.startsolid;
+            t              = pt;
+            t.startsolid   = t.startsolid || was;
+        }
+    };
+    // (geomoddraw: the brushes whose cells meet the line's box, in the registry's order -- every brush's, as before,
+    // when the index is not this world's. His 300-blast e1m1: each of the hands' finger lines went through every
+    // piece, 1.2 ms a frame of "hand walls")
+    const cells::DynIndex& index = cells::brushIndex();
+    if (index.world && index.world == cells::grid().world)
+    {
+        cells::listIn(index, lo, hi, nearBrushes);
+        for (const int id : nearBrushes)
+        {
+            if (const brushes::Brush* b = brushes::find(id))
+            {
+                piece(*b);
+            }
+        }
+    }
+    else
+    {
+        brushes::forEach(piece);
+    }
+    trace = t;
+    return true;
+}
+
+} // namespace qvr::geomodnet

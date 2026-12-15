@@ -10,7 +10,6 @@ vr/vr_arenaxray
 vr/vr_armourstudio
 vr/vr_armrun
 vr/vr_attach
-vr/vr_audiocarve_test
 vr/vr_avatar_climb
 vr/vr_avatar_legs
 vr/vr_avatar_legstest
@@ -20,7 +19,6 @@ vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
 vr/vr_bench
-vr/vr_blastcarve
 vr/vr_blood
 vr/vr_bloodstream
 vr/vr_box3d_diag
@@ -31,8 +29,6 @@ vr/vr_brushes
 vr/vr_builtins
 vr/vr_bullettime
 vr/vr_carry2h
-vr/vr_carvesupport
-vr/vr_carvesupport_test
 vr/vr_chainsaw
 vr/vr_cheats
 vr/vr_clientprefs
@@ -45,7 +41,6 @@ vr/vr_coopmarkers
 vr/vr_dazzletest
 vr/vr_deathstudio
 vr/vr_deathview
-vr/vr_debris
 vr/vr_decals
 vr/vr_dirparryviz
 vr/vr_disarmhull
@@ -78,15 +73,8 @@ vr/vr_foegrab
 vr/vr_footsteps
 vr/vr_gamedir
 vr/vr_gameplaypresets
-vr/vr_geomod
-vr/vr_geomod_net
 vr/vr_geomod_test
 vr/vr_geomod_water
-vr/vr_geomoddoors
-vr/vr_geomodents_test
-vr/vr_geomodphys_test
-vr/vr_geomodtrace_test
-vr/vr_geomodx_test
 vr/vr_goresound
 vr/vr_grassslide_test
 vr/vr_grip
@@ -148,10 +136,8 @@ vr/vr_seatblood_test
 vr/vr_seatgesture_test
 vr/vr_seatlocal
 vr/vr_seatmaps_test
-vr/vr_seatmenu
 vr/vr_seatmixed_test
 vr/vr_seatplay
-vr/vr_seatrender
 vr/vr_seatsync
 vr/vr_seatview
 vr/vr_selfshot

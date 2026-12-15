@@ -11916,3 +11916,11 @@ The regression inspects generated geometry independently and checks both a bare 
 The server resolves explicit loopback seats and exposes movement samples. The seat, client traces, hands, swimming, prone and teleport code no longer include the server VM. Menu condition checks, package writing, hosted traces and test scene mutations run on the server. Client world resets and preload comparisons run on the client. A wrist gadget's lock and grace period belong to its own seat.
 
 Windows dev and release with and without tests, native Android, 90 boundary probes, both seat matrices and ten selected multiplayer scenarios passed. Menu stop, reach, teleports, seated play, prone vent, visor, flies and grass checks passed. The grass jump could not be checked on that slope. Stance diagnostics now activate the correct VM before checking the player's hull. The flatplay lock and flatswim old-eye checks failed identically on the pre-change binary.
+
+### Separate carve replay and synchronize map release (2026-12-15)
+
+The server records and transmits carves. The client decodes and replays them. Both use the same record format, checksum and collision query. Split the client effects, brush observations, door diagnostics, support presentation, seat menu and render probes from VM access. Support updates track the world grid and item revision per seat.
+
+An AD late join caught a crash in brushlight during disconnect. The main thread could clear the replica pointer between a worker finding the brushes and sweeping the hull. Finish lighting readers before unpublishing a live map. The AD door test then passed three times with clean exits. All eight other multiplayer carve tests passed, including late join, flood, replay fallback and relighting.
+
+Windows dev and release with and without tests, native Android, 102 boundary probes, 52 seat menu, 371 render and 254 map lifecycle checks passed. Carved walls, disconnected islands, static entities, support, physics and audio passed in the mock.

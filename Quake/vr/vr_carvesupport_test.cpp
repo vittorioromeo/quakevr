@@ -12,6 +12,7 @@
 //             out, silent, unlit, the fire spots as saved).
 //   view torch|flame -- the player looking at it (screenshots: before, after).
 
+#include "vr_carvesupport_view.hpp"
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec2.hpp>
@@ -25,15 +26,11 @@
 #include "protocol.h"
 #include "progs.h"
 #include "server.h"
-#include "render.h"
-#include "q_sound.h"
-#include "client.h"
 #include "console.h"
 #include "host.h"
 #include "world.h"
 
 #include "vr_blastcarve.hpp"
-#include "vr_brushlight.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
@@ -76,49 +73,6 @@ Case kase; // seat-shared: the self-test's (kept across the save's load)
         }
     }
     return 0;
-}
-
-// Seat 0's static entity at `at` (null: none).
-[[nodiscard]] const entity_t* staticAt(const glm::vec3& at)
-{
-    for (int i = 0; i < cl.num_statics; i++)
-    {
-        const entity_t& e = cl_static_entities[i];
-        if (e.model && glm::distance(glm::vec3{e.origin[0], e.origin[1], e.origin[2]}, at) < 1.f)
-        {
-            return &e;
-        }
-    }
-    return nullptr;
-}
-
-// The static sounds at `at` that can be heard.
-[[nodiscard]] int soundsAt(const glm::vec3& at)
-{
-    S_MixJoin();
-    int n = 0;
-    for (int c = MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS; c < total_channels; c++)
-    {
-        const channel_t& ch = snd_channels[c];
-        n += ch.sfx && ch.master_vol > 0 && glm::distance(glm::vec3{ch.origin[0], ch.origin[1], ch.origin[2]}, at) < 1.f
-                 ? 1
-                 : 0;
-    }
-    return n;
-}
-
-// Whether the map light at `at` is switched off (false: lit, or no light there).
-[[nodiscard]] bool lightOutAt(const glm::vec3& at)
-{
-    for (int j = 0; j < brushlight::lightCount(); j++)
-    {
-        brushlight::LightView l;
-        if (brushlight::lightView(j, l) && !l.generated && glm::distance(glm::vec3{l.origin}, at) < 1.f)
-        {
-            return l.off;
-        }
-    }
-    return false;
 }
 
 [[nodiscard]] int fireSpots()
@@ -220,7 +174,7 @@ QVR_DEBUG_CMD void test_f()
                 kase.torchEdict = e;
                 kase.torchHome  = v.origin;
             }
-            if (kase.flame < 0 && !v.wall && staticAt(v.origin))
+            if (kase.flame < 0 && !v.wall && staticAt(v.origin) != StaticFlame::Missing)
             {
                 kase.flame = i;
             }
@@ -290,8 +244,7 @@ QVR_DEBUG_CMD void test_f()
             kase.bored  = true;
             kase.boreOk = bore(v, 20.0);
         }
-        const entity_t* s      = staticAt(v.origin);
-        const bool      hidden = s && s->alpha == ENTALPHA_ZERO;
+        const bool hidden = staticAt(v.origin) == StaticFlame::Hidden;
         if (!again(v.gone && hidden && lightOutAt(v.origin) && burningSpots() == kase.spots - 1, "flame"))
         {
             return;
@@ -312,10 +265,9 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "loaded"))
     {
-        ItemView        f;
-        const bool      have   = view(kase.torch, v) && view(kase.flame, f);
-        const entity_t* s      = have ? staticAt(f.origin) : nullptr;
-        const bool      hidden = s && s->alpha == ENTALPHA_ZERO;
+        ItemView   f;
+        const bool have   = view(kase.torch, v) && view(kase.flame, f);
+        const bool hidden = have && staticAt(f.origin) == StaticFlame::Hidden;
         if (!again(have && v.gone && f.gone && hidden && lightOutAt(v.origin) && lightOutAt(f.origin) && burningSpots() >= 0,
                    "loaded"))
         {

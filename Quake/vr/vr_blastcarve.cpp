@@ -1,6 +1,8 @@
 // vr_blastcarve.cpp -- the carved world's explosions; see vr_blastcarve.hpp and docs/vr-port/DEFORMATION.md ("Path 3
 // stage C").
 
+#include "console.h"
+#include "vr_carve_view.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -11,7 +13,6 @@
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "world.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -30,7 +31,6 @@
 #include "vr_carveperf.hpp"
 #include "vr_brushlight.hpp" // (carvefast5: its slices stopped within a bound before a step: lightStopped)
 #include "vr_deform.hpp"
-#include "vr_drillfx.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomoddoors.hpp"
@@ -40,8 +40,7 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
-#include "vr_rubble.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
 #include "vr_geom.hpp"
@@ -58,19 +57,11 @@ constexpr double standOff     = 0.2; // its centre this share of the radius out 
 constexpr double damageToR    = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
 constexpr double reachShare   = 0.8;       // a surface this share of the radius away is near enough to crater
 constexpr int    sphereFacets = 18;        // sphere: the drill's round hole's facets (rounder: more pieces a carve)
-constexpr int    islandChunks = 12;        // carveislands: the most debris chunks a cut's islands throw
-constexpr double roundMargin  = 16.0;      // the world pieces round a cut listed for its merge: this far
-constexpr double shellMargin  = 32.0;      // carvebits: ... and this far past there, for its islands alone
 
-// carveislands: a piece of an island a cut took away (vr_carveislands.hpp), for its debris.
-struct IslandBit
-{
-    glm::vec3 at{0.f};
-    float     volume{0.f};       // its own
-    float     islandVolume{0.f}; // its island's
-    char      texture[16]{};
-};
+constexpr double roundMargin = 16.0; // the world pieces round a cut listed for its merge: this far
+constexpr double shellMargin = 32.0; // carvebits: ... and this far past there, for its islands alone
 
+using carveview::IslandBit;
 // A merge in parts (geomodperf3): gathered on the main thread, solved on the pool, applied on the main thread.
 struct MergeItem
 {
@@ -699,33 +690,6 @@ void dropIslands(MergeWork& m)
     }
 }
 
-// carveislands: the taken islands' pieces as debris (the client's own, as a crater's rubble: vr_rubble.cpp's chunks
-// of each piece's texture and size, falling from where it hung, pushed a little away from the hole at `from`); an
-// island under vr_geomod_island_small just goes. `bits` emptied.
-void throwIslands(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed)
-{
-    const float small  = static_cast<float>(vr_geomod_island_small.value);
-    int         thrown = 0;
-    for (const IslandBit& b : bits)
-    {
-        if (b.islandVolume < small || b.volume < 1.f || thrown >= islandChunks)
-        {
-            continue;
-        }
-        za::U32         s    = (seed += 0x9E3779B9u) | 1u;
-        const glm::vec3 away = b.at - glm::vec3{from};
-        const float     len  = glm::length(away);
-        const glm::vec3 vel  = (len > 1e-3f ? away / len : glm::vec3{0.f}) * vrand::xorshiftRange(s, 10.f, 40.f) +
-                               glm::vec3{vrand::xorshiftRange(s, -12.f, 12.f),
-                                         vrand::xorshiftRange(s, -12.f, 12.f),
-                                         vrand::xorshiftRange(s, 0.f, 20.f)};
-        // (a chunk is a block of 8 units at size 1)
-        rubble::fling(b.texture, b.at, vel, za::clamp(za::cbrt(b.volume) / 8.f, 0.12f, 3.f), s);
-        ++thrown;
-    }
-    bits.clear();
-}
-
 jobs::Site settleSite{"blast carve settled pieces' models"}; // seat-shared: a parallelFor site (vr_jobs_sites)
 
 // Pure data (the pool's): `c` solved (deform::cutSolve) and `m` gathered at the same serial. Nothing is cut (no
@@ -954,8 +918,9 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
 
 int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made, bool debris)
 {
-    deform::CutWork c;
-    MergeWork       m;
+    const progs::ServerVm vm; // replay uses the same VM scope as the other carve operations
+    deform::CutWork       c;
+    MergeWork             m;
     deform::cutGather(s, c);
     settleGather(s, c, m);
     deform::cutSolve(facets, c);
@@ -964,7 +929,7 @@ int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fac
     const int cut   = settleCommit(s, facets, c, m, made, fewer);
     if (debris && cut > 0 && made >= 0)
     {
-        throwIslands(m.islandBits, s.a, static_cast<za::U32>(made) * 2654435761u + static_cast<za::U32>(cut));
+        carveview::throwIslands(m.islandBits, s.a, static_cast<za::U32>(made) * 2654435761u + static_cast<za::U32>(cut));
     }
     return cut;
 }
@@ -1219,10 +1184,7 @@ bool step(Pending& job)
                 const glm::vec3 centre{job.p.centre}, normal{job.p.normal};
                 const float     radius = static_cast<float>(job.p.radius);
                 geomodnet::noteRubble(job.rubbleTexture, centre, normal, radius, job.p.seed, true);
-                if (cls.state == ca_connected && !cls.demoplayback)
-                {
-                    drillfx::carved(centre, normal, radius, job.rubbleTexture, job.p.seed);
-                }
+                carveview::bore(centre, normal, radius, job.rubbleTexture, job.p.seed);
                 if (job.merge.islandBits.empty())
                 {
                     return true; // no rubble step left, release the held brush rebakes now
@@ -1234,26 +1196,13 @@ bool step(Pending& job)
         }
         case Step::Rubble:
         {
-            // (carveislands: the islands the cut took away fall as debris, the client's own as the rubble)
-            if (cls.state == ca_connected && !cls.demoplayback)
-            {
-                QVR_CARVE_PERF(Rubble);
-                throwIslands(job.merge.islandBits, job.p.centre, job.p.seed);
-            }
-            job.merge.islandBits.clear();
-            if (job.rubble && vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected &&
-                !cls.demoplayback)
-            {
-                const int        count = rubble::countFor(job.rubbleTexture, static_cast<float>(job.p.radius));
-                const glm::dvec3 open  = job.p.centre - job.p.normal * (job.p.radius * standOff);
-                QVR_CARVE_PERF(Rubble);
-                rubble::spawn(job.rubbleTexture,
-                              glm::vec3{open},
-                              glm::vec3{job.p.normal},
-                              static_cast<float>(job.p.radius),
-                              count,
-                              job.p.seed);
-            }
+            carveview::rubbleFx(job.merge.islandBits,
+                                job.p.centre,
+                                job.p.normal,
+                                job.p.radius,
+                                job.p.seed,
+                                job.rubble ? job.rubbleTexture : "",
+                                standOff);
             return true; // (carvefast6: the cut's pieces were merged with it: no merge after)
         }
     }

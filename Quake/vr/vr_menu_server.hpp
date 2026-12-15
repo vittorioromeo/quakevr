@@ -7,5 +7,6 @@ namespace qvr::menuserver
 [[nodiscard]] bool stationaryInput(int seat);
 [[nodiscard]] bool noMonsters();
 [[nodiscard]] bool deathmatchGame();
+[[nodiscard]] bool allLocal();
 [[nodiscard]] bool qcTestsPresent();
 } // namespace qvr::menuserver
