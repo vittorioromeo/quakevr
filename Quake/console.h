@@ -45,6 +45,10 @@ extern char con_lastcenterstring[]; //johnfitz
 void Con_CheckResize (void);
 void Con_Scroll (int lines);
 void Con_Init (void);
+// QVR BEGIN: interactive console sinks
+void Con_PresentLine (const char *msg, qboolean safe);
+void Con_PresentLink (const char *addr, const char *msg);
+// QVR END
 void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput);
 float Con_HeightFraction (void);	// QVR (consolemod): the console's height while down, a part of the screen's (con_height)
 qboolean Con_Resizing (void);		// its bottom edge being dragged (the height then follows at once)
@@ -84,11 +88,9 @@ qboolean Con_CopySelectionToClipboard (void);
 //
 // debuglog
 //
-// QVR: was quakeparms_t: forward-declared (includes split: no host.h here)
-struct quakeparms_s; // (host.h)
-void LOG_Init (struct quakeparms_s *parms);
+void LOG_Init (const char *basedir); // QVR: the debug file lives under this directory
 void LOG_Close (void);
-void LOG_OpenRun (const char *path); // QVR: the run's console.log (vr/vr_runlogs.cpp; console.c: the log is buffered)
+void LOG_OpenRun (const char *path); // QVR: the run's console.log (vr/vr_runlogs.cpp)
 void LOG_Flush (void); // QVR: the buffered lines out now (never waits: the crash reporter's)
 void LOG_Tick (void); // QVR: Host_Frame: the lines a second old out
 void Con_DebugLog (const char *msg);

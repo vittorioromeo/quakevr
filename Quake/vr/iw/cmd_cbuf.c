@@ -76,7 +76,7 @@ static qboolean Cbuf_WriteSeat (int seat)
 
 static void Cbuf_MarkSeat (void)
 {
-	const cmd_seats_t *seats = Host_CommandSeats ();
+	const host_local_t *seats = Host_LocalClient ();
 	int seat = seats ? seats->current () : 0;
 
 	if (seat != cbuf_tailseat && Cbuf_WriteSeat (seat))

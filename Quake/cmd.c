@@ -32,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "cvar.h"
 #include "cmd.h"
+#include "host_local.h"
 #include "console.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
@@ -132,7 +133,7 @@ static int	cbuf_tailseat;	// seat-shared: the command buffer's own (the seat its
 
 static void Cbuf_Seat_f (void)
 {
-	const cmd_seats_t *seats = Host_CommandSeats ();
+	const host_local_t *seats = Host_LocalClient ();
 	if (seats)
 	{
 		cbuf_headseat = CLAMP (0, Q_atoi (Cmd_Argv (1)), seats->count - 1);
@@ -278,7 +279,7 @@ void Cbuf_Execute (void)
 	char	stackline[1024]; // QVR: a line of any length: here, or malloc'd
 	char	*line;
 	int		quotes, comment;
-	const cmd_seats_t *seats = Host_CommandSeats (); // QVR: none on dedicated
+	const host_local_t *seats = Host_LocalClient (); // QVR: none on dedicated
 	int		caller = seats ? seats->current () : 0; // QVR: splitscreen: current again after (cbuf_headseat)
 
 	cbuf_executing++; // QVR
@@ -1225,7 +1226,7 @@ qboolean Cmd_FromClient (const char *text, const char **refused)
 // Forward through the active connection, if this host has an interactive client.
 void Cmd_ForwardToServer (void)
 {
-	const cmd_seats_t *seats = Host_CommandSeats ();
+	const host_local_t *seats = Host_LocalClient ();
 	if (seats)
 		seats->forward ();
 	else

@@ -34,7 +34,6 @@
 #include "vr_seat.hpp"
 #include "vr_backend.hpp"
 #include "vr_config.hpp"
-#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_cvars_util.hpp"
 #include "common.h"
 #include "cvar.h"
@@ -989,9 +988,4 @@ extern "C" void VR_TestTick(void)
     quitOn.holding = false;
     Cbuf_InsertText(quitOn.held.cStr()); // (ahead of what the game queued meanwhile: the case goes on to its end)
     quitOn.held.clear();
-}
-
-extern "C" int VR_LogFlushFrames(void)
-{
-    return qvr::vr_log_flush_frames.value != 0.f;
 }

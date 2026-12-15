@@ -37,6 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"
+#include "host_local.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"
@@ -1846,7 +1847,7 @@ void Host_Init (void)
 	AsyncQueue_Init (&async_queue, 1024);
 	Cbuf_Init ();
 	Cmd_Init ();
-	LOG_Init (host_parms);
+	LOG_Init (host_parms->basedir); // QVR: pass the directory alone
 	Cvar_Init (); //johnfitz
 	Memory_InitCvars (); // QVR: vr_zone_threadcheck
 	COM_Init ();
@@ -2092,12 +2093,13 @@ int VR_HostAllowsInput (int multiplayer)
 // QVR END
 
 // QVR BEGIN: the command buffer runs with or without a local client
-const cmd_seats_t *Host_CommandSeats (void)
+const host_local_t *Host_LocalClient (void)
 {
 #ifdef QVR_DEDICATED
 	return NULL;
 #else
-	static const cmd_seats_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand};
+	static const host_local_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand,
+		Con_PresentLine, Con_PresentLink};
 	return isDedicated ? NULL : &seats;
 #endif
 }
