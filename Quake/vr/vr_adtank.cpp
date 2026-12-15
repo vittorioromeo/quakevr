@@ -1,3 +1,6 @@
+#include "vr_seat_ctx.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_adtank_hosted.hpp"
 // vr_adtank.cpp -- see vr_adtank.hpp.
 
 #include "vr_hand.hpp"
@@ -13,8 +16,6 @@
 #include "common.h"
 #include "bspfile.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -34,15 +35,13 @@
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
-#include "vr_edictindex.hpp"
 #include "vr_flail.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
@@ -79,7 +78,6 @@ constexpr int worldNodes = 22; // a world hose's points (the tank's outlet .. th
 constexpr int   worldHoseMax = 8;  // the world hoses drawn (the nearest pairs: the tanks' and the flails' lying about)
 constexpr int   flailVariant = -2; // a world line that is a flail's chain lying about (vr_flail.cpp's links)
 constexpr float flailChainRadius = 0.006f; // metres: its links lying on the floor (vr_flail.cpp's 1.1 cm wide)
-constexpr float worldReach       = 1500.f; // units: a pair farther from the eyes has no hose
 constexpr int   carriedCount     = 2 + body::HolsterCount; // the hands, then the holsters
 
 // A hose: a carried gun's (a hand's, from the back tank through a clip; a holster's, straight to it) or a world one's
@@ -113,7 +111,6 @@ struct Hose
 };
 // The hose cut's stubs (setupStubs): a cut gun's and tank's short free end of the hose.
 constexpr int   stubNodes  = 6;
-constexpr int   stubMax    = 8;
 constexpr float stubLength = 0.15f; // metres (some 3-4 of the world hose's links)
 
 // The one tank on the back (Vittorio, 2026-10-23: several fuelled guns carried, in the hands or the holsters, share
@@ -152,16 +149,6 @@ struct Flight
     float     firstGap{0.f}; // its first frame: how far from where the tank lay (units: 0 when seamless)
 };
 
-// The armed monsters' back tanks (QC vr_adtankworn.qc; a listen server's), found each frame (relinkWorn): the tank, its
-// gun as held, its wearer (edict numbers).
-struct Worn
-{
-    int tank{0}, gun{0}, wearer{0};
-};
-constexpr int wornMax = 16;
-Worn          worn[wornMax];
-int           wornCount = 0;
-
 // The body's frame this frame (forward, right; up the world's).
 
 // The pyro's pilot light (Vittorio, 2026-10-18: a small subtle continuous stream, not a modelled flame): each hand's
@@ -196,6 +183,8 @@ struct ArmMetric
 // Simulation history and render batches must survive a different seat being drawn.
 struct TankState
 {
+    Worn       worn[wornMax];
+    int        wornCount = 0;
     ArmCapsule armCaps[armCapsuleCount];
     int        armCapCount = 0;
     ArmMetric  armMetrics[2];
@@ -299,10 +288,6 @@ struct AdTankScratch
 };
 mem::Scratch<AdTankScratch> adtankScratch{"adtank"};
 
-[[nodiscard]] bool fuelled(int variant)
-{
-    return variant == adguns::Pyro || variant == adguns::Fumigator;
-}
 
 // A carried gun whose tank burst lying about (QC's QVR_WPNFLAG_TANK_BURST, vr_defs.qc; vr_ad_enemyguns.qc
 // VR_FuelTank_Burst): spent, no tank on the back for it, no hose. `i`: 0..1 the hands, 2.. the drawn holsters.
@@ -538,46 +523,6 @@ void reflect(const za::Vector<gfx::TubeRing>& in, const glm::mat4& mirror, za::V
     return length;
 }
 
-// The server's tanks and fuelled guns lying about (a listen server's; vr_adgun_hose_info): how many of each, how many
-// paired (each naming the other), the tanks without their gun, the guns without a tank.
-void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)
-{
-    tanks = guns = paired = orphans = bare = 0;
-    const int link                         = progs::fields().vr_fuellink;
-    if (!sv.active || link < 0)
-    {
-        return;
-    }
-    progs::ServerVm serverVm;
-    progs::forEachEdict(svs.maxclients + 1,
-                        [&](edict_t* e)
-    {
-        const char* klass = PR_GetString(e->v.classname);
-        const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
-        const bool  gun   = !ZA_STRCMP(klass, "thrown_weapon") && e->v.model &&
-                            adguns::variantOf(PR_GetString(e->v.model)) >= 0 &&
-                            fuelled(adguns::variantOf(PR_GetString(e->v.model)));
-        if (!tank && !gun)
-        {
-            return;
-        }
-        const int  ofs    = progs::fieldInt(e, link);
-        edict_t*   other  = ofs ? PROG_TO_EDICT(ofs) : nullptr;
-        const bool mutual = other && !other->free && progs::fieldInt(other, link) == EDICT_TO_PROG(e) &&
-                            !ZA_STRCMP(PR_GetString(other->v.classname), tank ? "thrown_weapon" : "vr_fueltank");
-        if (tank)
-        {
-            tanks++;
-            paired += mutual ? 1 : 0;
-            orphans += mutual ? 0 : 1;
-        }
-        else
-        {
-            guns++;
-            bare += mutual ? 0 : 1;
-        }
-    });
-}
 
 // vr_adgun_hose_info: the back tank, each carried gun's hose (its gun, its ends, its length and sag, how far into the
 // torso its worst point lies), the world's tanks, ropes and hoses, and the cost.
@@ -664,20 +609,20 @@ void info_f()
         (localTank.flight.own ? localTank.back.axis : localTank.flight.axis).z,
         localTank.flight.flights,
         localTank.flight.firstGap,
-        wornCount);
-    for (int k = 0; k < wornCount; k++)
+        localTank.wornCount);
+    for (int k = 0; k < localTank.wornCount; k++)
     {
-        const entity_t& t     = cl_entities[worn[k].tank];
-        const entity_t& m     = cl_entities[worn[k].wearer];
+        const entity_t& t     = cl_entities[localTank.worn[k].tank];
+        const entity_t& m     = cl_entities[localTank.worn[k].wearer];
         const Hose*     drawn = nullptr;
         for (const Hose& h : localTank.worldHoses)
         {
-            drawn = h.live && h.tank == worn[k].tank ? &h : drawn;
+            drawn = h.live && h.tank == localTank.worn[k].tank ? &h : drawn;
         }
         Con_Printf("adgun worn tank %d on %d (gun %d): %.1f units from its wearer's origin; hose %s, %d rings\n",
-                   worn[k].tank,
-                   worn[k].wearer,
-                   worn[k].gun,
+                   localTank.worn[k].tank,
+                   localTank.worn[k].wearer,
+                   localTank.worn[k].gun,
                    glm::distance(geom::vec(t.origin), geom::vec(m.origin)),
                    drawn ? "drawn" : "none",
                    drawn ? static_cast<int>(drawn->hoseRings.count) : 0);
@@ -1156,20 +1101,20 @@ void setupWorld(const hands::State& s)
             pairs[at] = Pair{gun, tank, rope, d, flail, wearer};
         }
     };
-    if (cl.worldmodel && sv.active && vr_adgun_tank_world.value != 0.f)
+    if (cl.worldmodel && svstatus::local().active && vr_adgun_tank_world.value != 0.f)
     {
         box3d::forEachFuelRope([&](int gun, int tank, float rope, bool) { consider(gun, tank, rope, false, 0); });
     }
-    if (cl.worldmodel && sv.active && vr_flail_world.value != 0.f)
+    if (cl.worldmodel && svstatus::local().active && vr_flail_world.value != 0.f)
     {
         box3d::forEachFlailRope([&](int handle, int head, float rope, bool, float)
         { consider(handle, head, rope, true, 0); });
     }
     const float m2u = units::metresToUnits();
-    for (int k = 0; k < wornCount; k++)
+    for (int k = 0; k < localTank.wornCount; k++)
     {
         // (its "rope": round the body from the back to the gun in front, as far as they are apart and some)
-        const Worn& w = worn[k];
+        const Worn& w = localTank.worn[k];
         if (w.gun > 0 && w.gun < cl.num_entities && w.tank < cl.num_entities)
         {
             const entity_t& g     = cl_entities[w.gun];
@@ -1291,7 +1236,6 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
     }
 }
 
-[[nodiscard]] bool hoseCutEdict(int num);
 
 // The tanks drawn this frame near the eyes (lying about, on an armed monster's back) remembered: where, which way up.
 // (Not one cut free of its gun: no gun taken flies it to the back.)
@@ -1399,20 +1343,6 @@ bool flyNow(const glm::vec3& target, glm::vec3& at, glm::vec3& axis)
 // the gun's inlet and the tank's outlet, swinging with it (Verlet, as the world hoses: falling, lying on the world).
 // The nearest stubMax within worldReach of the eyes (stubs, above).
 
-// Whether server edict `num` is a cut piece (its stub drawn; a cut tank is no gun's tank: the pickup's flight skips it).
-[[nodiscard]] bool hoseCutEdict(int num)
-{
-    const int cut = progs::fields().vr_hosecut;
-    if (!sv.active || cut < 0 || num <= svs.maxclients || num >= sv.qcvm.num_edicts)
-    {
-        return false;
-    }
-    progs::ServerVm serverVm;
-    edict_t*        e     = EDICT_NUM(num);
-    const bool      isCut = !e->free && progs::fieldFloat(e, cut) > 0.f;
-    return isCut;
-}
-
 // Stub `h` of entity `num` (hose `variant`'s colour) from `end`, leaving it along `dir`.
 void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::vec3& dir)
 {
@@ -1493,44 +1423,9 @@ void setupStubs(const glm::vec3& eye)
 {
     auto& localTank      = tankState();
     localTank.stubsDrawn = 0;
-    const int cut        = progs::fields().vr_hosecut;
-    int       nums[stubMax];
-    float     dists[stubMax];
-    int       count = 0;
-    if (sv.active && cl.worldmodel && cut >= 0)
-    {
-        progs::ServerVm serverVm;
-        // (the cut pieces only: the edict index's .vr_hosecut, the edicts it is not 0 on)
-        for (int n = edictindex::nextNonzero(svs.maxclients, cut); n > 0 && n < cl.num_entities;
-             n     = edictindex::nextNonzero(n, cut))
-        {
-            edict_t* e = EDICT_NUM(n);
-            if (e->free || !e->v.modelindex || progs::fieldFloat(e, cut) <= 0.f)
-            {
-                continue;
-            }
-            const float d = glm::distance(eye, geom::vec(e->v.origin));
-            if (d > worldReach)
-            {
-                continue;
-            }
-            int at = count < stubMax ? count++ : -1;
-            if (at < 0)
-            {
-                int farthest = 0;
-                for (int k = 1; k < stubMax; k++)
-                {
-                    farthest = dists[k] > dists[farthest] ? k : farthest;
-                }
-                at = dists[farthest] > d ? farthest : -1;
-            }
-            if (at >= 0)
-            {
-                nums[at]  = n;
-                dists[at] = d;
-            }
-        }
-    }
+    int nums[stubMax];
+
+    const int count = cl.worldmodel ? nearestStubs(eye, cl.num_entities, nums) : 0;
     const int frame = host_framecount;
     for (int k = 0; k < count; k++)
     {
@@ -1586,11 +1481,17 @@ void setupStubs(const glm::vec3& eye)
 
 } // namespace
 
-int crossHose(int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+static int crossDrawn(const TankState& localTank,
+                      int              tank,
+                      const glm::vec3& p0,
+                      const glm::vec3& p1,
+                      float            radius,
+                      glm::vec3&       at,
+                      float&           share)
 {
-    auto& localTank = tankState();
-    float best      = radius + hoseRadius * units::metresToUnits();
-    int   found     = -2;
+
+    float best  = radius + hoseRadius * units::metresToUnits();
+    int   found = -2;
     for (const Hose& h : localTank.worldHoses)
     {
         if (!h.live || !h.lying || h.tank != tank || h.p.size() < 2)
@@ -1617,49 +1518,44 @@ int crossHose(int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, 
     return found;
 }
 
+int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+{
+    int found = -2;
+    // Prefer the attacker's own hose simulation. Remote moves have no local view,
+    // so use the first local simulation which actually has this world hose.
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (found == -2 && (seatIndex < 0 || seatIndex == ctx.index()))
+            found = crossDrawn(seat::part<TankState>(ctx.seat(), seat::Part::AdTank), tank, p0, p1, radius, at, share);
+    });
+    return found;
+}
 void relinkWorn()
 {
-    wornCount      = 0;
-    const int link = progs::fields().vr_fuellink;
-    if (!sv.active || !cl.worldmodel || link < 0 || vr_adgun_tank_worn.value == 0.f)
+    auto&      localTank = tankState();
+    Attachment attachments[wornMax];
+    localTank.wornCount = cl.worldmodel && vr_adgun_tank_worn.value != 0.f ? wornAttachments(cl.num_entities, attachments) : 0;
+    for (int i = 0; i < localTank.wornCount; ++i)
     {
-        return;
-    }
-    progs::ServerVm serverVm;
-    // (the worn tanks only: the edict index's classnames)
-    for (int n = edictindex::nextClassname(svs.maxclients, "vr_fueltank_worn"); n > 0 && wornCount < wornMax;
-         n     = edictindex::nextClassname(n, "vr_fueltank_worn"))
-    {
-        edict_t* e = EDICT_NUM(n);
-        if (e->free || !e->v.modelindex || ZA_STRCMP(PR_GetString(e->v.classname), "vr_fueltank_worn") != 0)
-        {
-            continue;
-        }
-        const int wearer = e->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(e->v.owner)) : 0;
-        const int ofs    = progs::fieldInt(e, link);
-        const int gun    = ofs ? NUM_FOR_EDICT(PROG_TO_EDICT(ofs)) : 0;
-        if (wearer <= 0 || wearer >= cl.num_entities || n >= cl.num_entities)
-        {
-            continue;
-        }
+        const auto& a     = attachments[i];
+        localTank.worn[i] = a.ids;
+        const int n = a.ids.tank, wearer = a.ids.wearer;
         // Its place on its wearer as the server has it, carried onto the wearer as drawn (its movement smoothed, its
         // turn): on the drawn body, as its weapon is on the drawn hands (vr_hitreact.cpp relinkArms).
         entity_t&       ce = cl_entities[n];
         const entity_t& cm = cl_entities[wearer];
-        const edict_t*  m  = EDICT_NUM(wearer);
         if (ce.model && cm.model && ce.msgtime == cl.mtime[0] && cm.msgtime == cl.mtime[0])
         {
-            const float turn = (cm.angles[1] - m->v.angles[1]) * (3.14159265f / 180.f);
+            const float turn = (cm.angles[1] - a.wearerYaw) * (3.14159265f / 180.f);
             const float c = ZA_MATH_COSF(turn), s = ZA_MATH_SINF(turn);
-            const float dx = e->v.origin[0] - m->v.origin[0], dy = e->v.origin[1] - m->v.origin[1];
+            const float dx = a.offset.x, dy = a.offset.y;
             ce.origin[0] = cm.origin[0] + dx * c - dy * s;
             ce.origin[1] = cm.origin[1] + dx * s + dy * c;
-            ce.origin[2] = cm.origin[2] + (e->v.origin[2] - m->v.origin[2]);
-            ce.angles[0] = e->v.angles[0];
-            ce.angles[1] = e->v.angles[1] + (cm.angles[1] - m->v.angles[1]);
-            ce.angles[2] = e->v.angles[2];
+            ce.origin[2] = cm.origin[2] + a.offset.z;
+            ce.angles[0] = a.angles[0];
+            ce.angles[1] = a.angles[1] + (cm.angles[1] - a.wearerYaw);
+            ce.angles[2] = a.angles[2];
         }
-        worn[wornCount++] = Worn{n, gun, wearer};
     }
 }
 

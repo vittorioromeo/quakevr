@@ -44,6 +44,6 @@ void relinkWorn();
 // segment p0..p1: 1, its nearest point there (`at`) and how far along the hose (`share`: 0 at the tank, 1 at the gun);
 // -1 not; -2 it has no hose drawn. (QC's hitmodel_segment, hitclass -1.) The cut pieces' stubs (QC .vr_hosecut) are
 // drawn by setupView and drawOpaque.
-[[nodiscard]] int crossHose(int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
+[[nodiscard]] int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
 
 } // namespace qvr::adtank

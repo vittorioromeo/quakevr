@@ -1,5 +1,4 @@
 # Shrink only. Move each audited module to modules.txt.
-vr/vr_adtank
 vr/vr_agarmor
 vr/vr_backend_mock
 vr/vr_beastarmour

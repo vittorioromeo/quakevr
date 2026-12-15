@@ -24,7 +24,13 @@ void PF_hitmodel_segment()
     {
         glm::vec3 at{0.f};
         float     share = 0.f;
-        const int got   = adtank::crossHose(NUM_FOR_EDICT(e), geom::vec(a), geom::vec(b), radius, at, share);
+        const int got   = adtank::crossHose(progs::loopbackSeat(PROG_TO_EDICT(pr_global_struct->self)),
+                                            NUM_FOR_EDICT(e),
+                                            geom::vec(a),
+                                            geom::vec(b),
+                                            radius,
+                                            at,
+                                            share);
         if (got > 0)
         {
             for (int i = 0; i < 3; i++)

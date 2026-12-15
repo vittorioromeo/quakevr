@@ -12224,3 +12224,9 @@ Flat button 31, headset 2, range 21, strafe 11, seat 87 including a new isolatio
 Send joining players the last published set of looks without overwriting pending changes for everyone else. Retain the sorted active set during the existing sparse pass. Keep received looks, elite fade timestamps and drawn markers with each seat. Resolve the inspection target from its command seat.
 
 Elite fade 17, replacement 83 plus AD 5, multiplayer elite, seats 87 plus matrix and all builds passed.
+
+### Fuel tank observation and hose contacts (2026-12-15)
+
+Gather worn attachments and nearby cut endpoints on the server. Relink them against the drawing seat's bodies and keep each seat's attachment list with its simulation. Match local hose probes to their player. Remote probes still rely on a listen server with a drawn hose.
+
+The two-seat tank test and seat matrix passed. The old tank_hose_cut scene is absent, so ran the underlying AD test commands. One lying hose became two stubs, with one cut and zero refusals. Windows and Android builds passed.

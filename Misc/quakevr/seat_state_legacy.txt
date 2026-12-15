@@ -959,15 +959,12 @@ Quake/vr/vr_adgunart.cpp|@sv 3
 Quake/vr/vr_admelee.cpp|@sv 4
 Quake/vr/vr_admelee.cpp|bends 1
 Quake/vr/vr_admelee.cpp|bendsGameDir 1
-Quake/vr/vr_adtank.cpp|@cl 29
+Quake/vr/vr_adtank.cpp|@cl 28
 Quake/vr/vr_adtank.cpp|@cl_entities 12
 Quake/vr/vr_adtank.cpp|@loop:for(intn=1;n<cl.num_entities;n++) 1
-Quake/vr/vr_adtank.cpp|@loop:for(intn=edictindex::nextNonzero(svs.maxclients,cut);n>0&&n<cl.num_entities;n=edictindex::nextNonzero(n,cut)) 1
 Quake/vr/vr_adtank.cpp|@seat::current 1
-Quake/vr/vr_adtank.cpp|@sv 7
 Quake/vr/vr_adtank.cpp|adtankScratch 1
-Quake/vr/vr_adtank.cpp|worn 1
-Quake/vr/vr_adtank.cpp|wornCount 1
+Quake/vr/vr_adtank_server.cpp|@sv 5
 Quake/vr/vr_adweapons.cpp|@cl 15
 Quake/vr/vr_adweapons.cpp|@cl_entities 1
 Quake/vr/vr_adweapons.cpp|@seat::current 2
