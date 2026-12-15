@@ -311,9 +311,8 @@ struct RagdollBodies
     int       lastCut{-1};
     za::U32   lastCutBones{0};
     // Its parts' motion times this at its next step (feedRagdoll, after the frame's knocks): a head pop's body barely
-    // moves (ragdollDecap's settle, vr_decap_pop_body_speed); 1 none pending. Only the knock is scaled: each part's own
-    // motion (metres, radians: the monster's walk and its animation's, or a corpse's as it lay) is
-    // kept.
+    // moves (ragdollCutLimb's settle, vr_decap_pop_body_speed); 1 none pending. Only the knock is scaled: each part's
+    // own motion (metres, radians: the monster's walk and its animation's, or a corpse's as it lay) is kept.
     float                                   settle{1.f};
     za::Array<glm::vec3, ragdoll::maxBones> ownLin{}, ownAng{};
     // A living monster knocked down (vr_knockdown; "Knockdowns" below): its loose pieces (a weapon) welded to the part
@@ -1724,9 +1723,6 @@ struct ActiveClass
 [[nodiscard]] bool           ragdollsInside(int a, int b);
 void                         pruneRagdollsInside();
 
-bool cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch); // (below)
-bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
-
 // The QC globals a call into QC from the engine's middle (a builtin, the physics) may clobber and its caller may still
 // read: the parameters and return value, self, other, msg_entity and the last trace's results. (Not the rest: Killed's
 // counters, killed_monsters and the like, are meant to change.)
@@ -1806,10 +1802,14 @@ void                updateRecoveries();
     float            range,
     glm::vec3&       out,
     bool             anywhere = false);
-void                         blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
-[[nodiscard]] b3BodyId       ragdollPartNear(int num, const glm::vec3& at);
-bool                         cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
-bool                         cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch);
+void                   blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
+[[nodiscard]] b3BodyId ragdollPartNear(int num, const glm::vec3& at);
+struct CutLaunch
+{
+    glm::vec3      velocity;
+    const edict_t* source;
+};
+bool                         cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
 int                          dropGrabsOf(int num); // the hands' grabs on ragdoll `num` ended; how many
 [[nodiscard]] RagdollBodies* ragdollOf(int num);
 // The worn backpack (vr_box3d_wornpack.cpp): made on its chest part as the ragdoll is (createRagdoll, after its parts);

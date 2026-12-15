@@ -2656,7 +2656,7 @@ float VR_Decap_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow)
 	{
 		ternary = 1.0f;
 	}
-	t0 = bi::ragdolldecap (e, xVel, ternary);
+	t0 = bi::ragdolldecap (e, xVel, ternary, by);
 	if (!QI (t0))
 	{
 		// VR_AgArmor_CutDone(e, FALSE, xVel);

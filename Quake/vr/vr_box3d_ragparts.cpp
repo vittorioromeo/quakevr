@@ -40,7 +40,7 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_goresound.hpp"
-#include "vr_flatplay.hpp"
+#include "vr_hull.hpp"
 #include "vr_handfit.hpp"
 #include "vr_physics.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -168,7 +168,7 @@ void endGrab(int index); // (below: "Holding a ragdoll's limb")
 // ragdoll::headBones); `launch`: the piece launched by `blade` (units/s), else (a saved game's) only cut. False if it
 // isn't a limb of its rig or it is cut already. The piece as it was cut (ragdollCut 0-3): its middle (the head's: its
 // own bone's vertices'; a limb's: ragdoll::limbMiddle of what it takes, its model's origin), turned as `bone` was.
-bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch)
+bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch)
 {
     const ragdoll::Rig& rig    = *r.rig;
     const bool          isHead = bone == rig.head && bone >= 0;
@@ -201,9 +201,11 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, b
     r.headSpin                  = glmv(b3Body_GetAngularVelocity(hb));
     if (launch)
     {
-        // (On a flat screen faster, vr_flat_cutoff_fling_mult: his note 2026-11-10.)
-        const float flat  = qvr::flatplay::active() ? za::max(vr_flat_cutoff_fling_mult.value, 0.f) : 1.f;
-        const float share = za::max(vr_decap_head_speed.value, 0.f) * flat;
+        // Input mode belongs to the source connection. Map effects and NPCs use the base values.
+        const glm::vec3& blade      = launch->velocity;
+        const bool       flatPlayer = progs::clientSlot(launch->source) >= 0 && hull::isFlat(launch->source);
+        const float      flat       = flatPlayer ? za::max(vr_flat_cutoff_fling_mult.value, 0.f) : 1.f;
+        const float      share      = za::max(vr_decap_head_speed.value, 0.f) * flat;
         r.headVel += blade * share +
                      glm::vec3{0.f, 0.f, za::max(vr_decap_head_lift.value, 0.f) * (isHead ? 1.f : 0.5f) * flat};
         const float     lever  = glm::distance(r.headMid, neck);
@@ -263,12 +265,6 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, b
         fieldFloat(ent, fields().vr_limbcut) = static_cast<float>(r.cut);
     }
     return true;
-}
-
-// Cuts `r`'s head off (cutLimb at its rig's head).
-bool cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch)
-{
-    return r.rig->head >= 0 && cutLimb(r, ent, r.rig->head, blade, launch);
 }
 
 namespace
@@ -3141,7 +3137,7 @@ glm::vec3 ragdollPartMiddle(int num, int bone)
 // Every limb as the head: its joint (ragdoll::limbJoint) cut (cutLimb), its bones' bodies gone, the piece flying off as
 // a gib of its own (QC: its model vr_limbmodel.cpp's, placed by ragdollCut 0-3) or popped; the stump bleeds.
 
-bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle)
+bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle, const edict_t* source)
 {
     if (!world || vr_ragdoll.value < 1.f)
     {
@@ -3183,8 +3179,9 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
             r->ownAng[static_cast<za::SizeT>(b)] = !partCut(*r, b) ? glmv(b3Body_GetAngularVelocity(body)) : glm::vec3{0.f};
         }
     }
-    const int b = r ? (bone < 0 ? r->rig->head : bone) : -1;
-    if (!r || b < 0 || !cutLimb(*r, ent, b, blade, true))
+    const int       b = r ? (bone < 0 ? r->rig->head : bone) : -1;
+    const CutLaunch launch{blade, source};
+    if (!r || b < 0 || !cutLimb(*r, ent, b, &launch))
     {
         return false;
     }
@@ -3219,11 +3216,6 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
     }
     writeRagdoll(ent, slotOf(num)); // (drawn without it at once)
     return true;
-}
-
-bool ragdollDecap(edict_t* ent, const glm::vec3& blade, float settle)
-{
-    return ragdollCutLimb(ent, -1, blade, settle);
 }
 
 glm::vec3 ragdollCut(int num, int what, int bone)
