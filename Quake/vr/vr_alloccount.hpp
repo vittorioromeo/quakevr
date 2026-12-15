@@ -62,6 +62,5 @@ namespace qvr::allocsites
 {
 
 void registerCommands();
-void frameEnd();
 
 } // namespace qvr::allocsites

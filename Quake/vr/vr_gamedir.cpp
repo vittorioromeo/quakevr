@@ -56,7 +56,6 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_menu.hpp"
 #include "vr_view.hpp"
-#include "vr_weapons.hpp"
 #include "vr_wounds.hpp"
 #include "vr_ad.hpp"
 #include "vr_dwell.hpp"
@@ -1786,7 +1785,6 @@ extern "C" void VR_OnGameDirChanged()
     qvr::bodyblood::clear();
     qvr::wounds::clear();
     qvr::view::resetCaches(); // the view models (the missing ones too), clip sizes, the jointed hand's check, grasp shapes
-    qvr::weapons::resetCaches();
     qvr::sightalign::resetCaches(); // the sight lines (a mod's own guns)
     qvr::avatar::reset();
     qvr::flashlight::onGameDirChanged();
@@ -1794,8 +1792,6 @@ extern "C" void VR_OnGameDirChanged()
     qvr::gadget::onGameDirChanged();
     qvr::toolgun::icons::onGameDirChanged(); // (the toolgun panel's thumbnails, made again from the new files)
     qvr::menu::iconsGameDirChanged();        // (the menu's icon pickers' copies of them)
-    qvr::mem::on(qvr::mem::GameDirChange);   // the registered caches that name it (vr_mem.hpp)
-    Con_DPrintf("VR: game directory changed: model and game file caches emptied\n");
 }
 
 extern "C" void VR_AfterAddGameDirectory(const char* dir)

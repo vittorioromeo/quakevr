@@ -61,11 +61,11 @@ def main():
             raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
-    for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c",
+    for unit in ("cl_host.c", "cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c",
                  "gl_screen.c", "gl_rmain.c", "gl_rmisc.c", "image.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
     for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c",
-                 "sv_debug.c"):
+                 "sv_debug.c", "sv_autosave.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
         for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c", "con_print.c"):

@@ -4,6 +4,7 @@
 extern "C"
 {
 #endif
+    void VR_AllocationFrameEnd(void);
     /* Engine-owned CRT calls. Compatible with ordinary CRT pointers; no ownership header.
        Counts are per thread. Third-party DLL allocations are outside this wrapper. */
     void* VR_HeapMalloc(size_t size);

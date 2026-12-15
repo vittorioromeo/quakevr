@@ -261,6 +261,7 @@ extern	edict_t		*sv_player;
 //===========================================================
 
 void SV_Init (void);
+void SV_CheckAutosave (void); // QVR: server tick, after sending snapshots
 qboolean SV_IsLocalClient (const client_t *client); // QVR: the listen host's own client (the loopback's server side: NET_QSocketIsLocal)
 
 void SV_StartParticle (vec3_t org, vec3_t dir, int color, int count);

@@ -24,6 +24,7 @@
 #include "vr_angvel.hpp"
 #include "vr_avatar.hpp"
 #include "vr_motion.hpp"
+#include "vr_fixedclock.h"
 #include "vr_motion_take.hpp"
 #include "vr_motion_play_internal.hpp"
 
@@ -643,18 +644,7 @@ void restoreSettings()
 // Playback
 // ----------------------------------------------------------------------------
 
-constexpr double setupDt = 1.0 / 72.0; // a server frame with every host frame: the same start every time
-// seat-shared: the motion recorder's playback (drives the one mock headset)
-za::U64 fixedFrameCount   = 0;     // vr_fixed_frames' frames so far (vr_fixed_frames_jitter's)
-bool    fixedClockStarted = false; // seat-shared: the host's clock; fixedClockStarts has said so (once a process)
-
-// vr_fixed_frames' host frame (vr_fixed_frames_rate: 72, a server frame with each; 90, a headset's frames over the
-// server's 72 Hz, the drawn motion's smoothness tests).
-[[nodiscard]] double fixedFrameDt()
-{
-    const float rate = vr_fixed_frames_rate.value;
-    return rate == 72.f || rate < 10.f ? setupDt : 1.0 / static_cast<double>(za::min(rate, 1000.f));
-}
+constexpr double setupDt          = fixedclock::tick;
 constexpr double setupPress       = 0.2;  // the main hand's grip
 constexpr double setupEquip       = 0.3;  // the weapons
 constexpr double setupOffGrip     = 0.45; // the off hand's grip (a two-handed grip taken again)
@@ -713,23 +703,6 @@ void applyLineOptions(const char* s, Options& o)
 namespace
 {
 
-// A repeatable jitter: frame k's time off by up to `amount` frames (a hash of k: the same every run), none for frame 0.
-[[nodiscard]] double frameJitter(za::U64 k, double amount)
-{
-    if (k == 0 || amount <= 0.0)
-    {
-        return 0.0;
-    }
-    za::U64 x = k * 0x9E3779B97F4A7C15ull;
-    x ^= x >> 30;
-    x *= 0xBF58476D1CE4E5B9ull;
-    x ^= x >> 27;
-    x *= 0x94D049BB133111EBull;
-    x ^= x >> 31;
-    const double u = static_cast<double>(x >> 11) / 9007199254740992.0; // [0, 1)
-    return (u * 2.0 - 1.0) * amount;
-}
-
 // The take resampled at `hz` frames a second (another headset's rate): poses and velocities interpolated
 // (positions and velocities linearly, orientations by slerp), the controls and the rest from the frame before;
 // the server frames left to the engine (its 72 Hz ticks, as with a headset at that rate). `jitter`: each frame's time
@@ -749,7 +722,7 @@ void resample(Take& take, float hz, float jitter, int stutter)
     for (za::U64 k = 0;; k++)
     {
         const double t = tStart + static_cast<double>(k) * dt +
-                         frameJitter(k, za::clamp(static_cast<double>(jitter), 0.0, 0.45)) * dt;
+                         fixedclock::jitter(k, za::clamp(static_cast<double>(jitter), 0.0, 0.45)) * dt;
         if (t > tEnd + 1e-9)
         {
             break;
@@ -1477,21 +1450,8 @@ bool playDummyAttacks()
 double hostFrameTime(double time)
 {
     double dt = time;
-    if (state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f))
-    {
-        if (fixedLoading)
-        {
-            return setupDt;
-        }
-        // vr_fixed_frames_jitter: each frame's time off by up to that fraction of a frame, as a headset's (the
-        // frames' times jittered, not their lengths: no drift).
-        const double jitter = za::clamp(static_cast<double>(vr_fixed_frames_jitter.value), 0.0, 0.45);
-        fixedFrameCount++;
-        // vr_fixed_frames_stutter: every this many frames one dropped (this one twice as long).
-        const za::U64 stutter = static_cast<za::U64>(za::max(vr_fixed_frames_stutter.value, 0.f));
-        const double  frames  = stutter > 1 && fixedFrameCount % stutter == 0 ? 2.0 : 1.0;
-        return fixedFrameDt() * (frames + frameJitter(fixedFrameCount, jitter) - frameJitter(fixedFrameCount - 1, jitter));
-    }
+    if (state == State::Idle)
+        return fixedLoading ? setupDt : VR_FixedFrameTime(time);
     if (state == State::Setup || state == State::Post)
     {
         dt = setupDt;
@@ -1521,12 +1481,7 @@ double hostFrameTime(double time)
 
 double fixedClockStarts()
 {
-    if (fixedClockStarted || state != State::Idle || fixedLoading || vr_fixed_frames.value == 0.f)
-    {
-        return 0.0;
-    }
-    fixedClockStarted = true;
-    return fixedFrameDt();
+    return state == State::Idle && !fixedLoading ? VR_StartFixedClock() : 0.0;
 }
 
 bool displayClocked()
@@ -1537,7 +1492,7 @@ bool displayClocked()
 double displayTimeFor(double time)
 {
     return state == State::Idle && vr_fixed_frames.value != 0.f && vr_fixed_frames_jitter.value > 0.f
-               ? static_cast<double>(fixedFrameCount) * fixedFrameDt()
+               ? fixedclock::displayTime()
                : time;
 }
 
@@ -1559,15 +1514,9 @@ int serverFrameOverride(double& frametime)
         doStrikes(cur);
     }
 
-    if (state == State::Idle && !fixedLoading && vr_fixed_frames.value != 0.f &&
-        (fixedFrameDt() != setupDt || host_fixedtick.value != 0.f || vr_fixed_frames_jitter.value > 0.f))
-    {
-        // (vr_fixed_frames_rate: the drawn frames at their own rate, the server's on its 72 Hz clock; at 72 with
-        // host_fixedtick, the engine's ticks are this frame's, one each: host_tickstats measures them.)
-        return -1;
-    }
-    if (state == State::Setup || state == State::Post ||
-        (state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f)))
+    if (state == State::Idle && !fixedLoading)
+        return VR_FixedServerFrame(&frametime);
+    if (state == State::Setup || state == State::Post || state == State::Idle)
     {
         frametime = setupDt;
         return 1;

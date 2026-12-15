@@ -17,7 +17,7 @@ static void Host_AutosaveNow_f (void)
 {
 	char autosavename[MAX_QPATH];
 
-	if (!sv.active || cls.state != ca_connected)
+	if (!sv.active || !Host_HasClient () || !svs.clients || !svs.clients->active)
 	{
 		Con_Printf ("vr_autosave_now: no game running here\n");
 		return;
@@ -40,7 +40,7 @@ static void Host_AutosaveNow_f (void)
 		Con_Printf ("vr_autosave_now: none in an Ironman run\n");
 		return;
 	}
-	if (cl.intermission)
+	if (VR_ServerIntermission ())
 	{
 		Con_Printf ("vr_autosave_now: none at the intermission\n");
 		return;
