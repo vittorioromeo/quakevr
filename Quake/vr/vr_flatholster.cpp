@@ -44,7 +44,7 @@
 #include "vr_flatswap.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
-#include "vr_notectx.hpp"
+#include "vr_weapon_names.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"

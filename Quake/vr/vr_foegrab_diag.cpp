@@ -968,21 +968,21 @@ void legDebugDraw(const GrabDiag& g, const glm::vec3& eye)
 
 } // namespace foegrab::detail
 
-za::String qvr::foegrab::noteHand(int hand)
+za::String qvr::foegrab::noteHand(const edict_t* player, int hand)
 {
-    if (!sv.active || svs.maxclients < 1 || hand < 0 || hand > 1)
+    const int slot = progs::clientSlot(player);
+    if (slot < 0 || hand < 0 || hand > 1)
     {
         return {};
     }
-    const progs::ServerVm vm;
-    const Holder&         holder = holders[0];
-    const Hold&           g      = holder.holds[hand];
-    za::String            out;
+    const Holder& holder = holders[slot];
+    const Hold&   g      = holder.holds[hand];
+    za::String    out;
     if (g.active && g.ent > 0 && g.ent < qcvm->num_edicts)
     {
         edict_t*    m     = EDICT_NUM(g.ent);
         const char* where = "";
-        const bool  drags = oneHandDrags(0, hand, m, &where);
+        const bool  drags = oneHandDrags(slot, hand, m, &where);
         out               = va("%s #%d by %s, hand's hold %.2f (held %.2f), stretch %.1f cm, %.1f s, health %.0f%s",
                                PR_GetString(m->v.classname),
                                g.ent,

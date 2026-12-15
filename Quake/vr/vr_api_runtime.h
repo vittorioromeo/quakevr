@@ -60,6 +60,7 @@ extern "C"
     int VR_LogFlushFrames(void); // LOG_Tick: vr_log_flush_frames (the log out every frame; vr_testbatch.cpp)
     void VR_NoteConsolePrint(const char* text); // Con_Printf (main thread): the voice notes' console ring (vr_notectx.cpp)
     struct cvar_s;
+    void VR_PrepareSetting(struct cvar_s* var); // claim a seat-specific value before comparing strings
     void VR_NoteCvarChanging(struct cvar_s* var,
                              const char*    value); // Cvar_SetQuick: a setting about to change (vr_notectx.cpp)
     void VR_TimeMark(const char* stage);            // a stage of the start-up or of a map's load just ended

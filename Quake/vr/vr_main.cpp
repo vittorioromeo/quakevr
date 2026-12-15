@@ -230,6 +230,8 @@
 #include "vr_walltorch.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
+#include "vr_local_events.hpp"
+#include "vr_notectx_client.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_voicerelay.hpp"
 #include "vr_coopmarkers.hpp"
@@ -2586,7 +2588,10 @@ extern "C" void VR_Init()
 {
     state = new State{};
     if (!isDedicated)
+    {
+        localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun});
         ragdoll::attachLocalView();
+    }
 
     VR_TimeInit();        // vr_startup_times, vr_walltime
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report

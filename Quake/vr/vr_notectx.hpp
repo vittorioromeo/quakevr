@@ -20,28 +20,15 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_runtime.h"
 
-struct cvar_s;
 
 namespace qvr::notectx
 {
 
-// The QC's weapon id `wid` named ("shotgun", "nail pistol"; "?" none such): the holster menu shows them too (vr_flatholster.cpp).
-[[nodiscard]] const char* weaponName(int wid);
-// The same for a weapon with its flags `flags`: a WID_SWORD is the dagger or an AD monster's melee weapon by its kind
-// (QC VR_ADMelee_Name's names), else weaponName(wid).
-[[nodiscard]] const char* weaponName(int wid, int flags);
-// The same for a weapon drawn with the model `model` (its name; null or "" none): a variant drawn with its own VR model
-// is named by it (AD's Shadow Axe, Widowmaker and Plasma Gun; Dwell's Rotary Shotgun, Crystal Lance and Rifle: QC
-// AD_UPGRADES' and DW_VariantName's names), else weaponName(wid, flags). The holster menu (flat and the wrist's).
-[[nodiscard]] const char* weaponName(int wid, int flags, const char* model);
-
 void frame(); // once a host frame (voicenotes::frame): the frame time ring
 
-// The checklist's Test button ran `scenario` ("" : none): named in the notes that follow.
-void testRun(const char* scenario);
-
 // The context's lines ("key: value", one thing a line) appended to `out`. Main thread.
-void describe(za::String& out);
+void describe(za::String& out, int seatIndex);
+void describeServer(za::String& out, int seatIndex);
 
 // The last `seconds` of console lines and of host frames, copied out (main thread), and written (any thread):
 // <note>_log.txt (each line with its time before the note) and <note>_frames.csv (each frame's time; the hitches
@@ -71,8 +58,3 @@ struct Logs
 void stats(za::String& out);
 
 } // namespace qvr::notectx
-
-// console.c Con_Printf (the main thread's prints): the console ring. cvar.c Cvar_SetQuick: an archived setting about to
-// change from its string to `value`.
-extern "C" void VR_NoteConsolePrint(const char* text);
-extern "C" void VR_NoteCvarChanging(struct cvar_s* var, const char* value);

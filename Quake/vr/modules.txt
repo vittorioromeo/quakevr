@@ -298,7 +298,7 @@ client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
 client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
-server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx vr/vr_rigstudio_swing vr/vr_svstatus
+server authoritative vr/vr_geomodsmall_test vr/vr_mem_diag vr/vr_notectx_server vr/vr_rigstudio_swing vr/vr_svstatus
 server authoritative vr/vr_worldrelight_test
 server authoritative vr/vr_poselineup_server
 client local vr/vr_burnfx_test vr/vr_ctrlicons vr/vr_deskaudio vr/vr_floorcal vr/vr_gore vr/vr_highlights
@@ -537,7 +537,9 @@ client local vr/vr_ragtool_client
 server authoritative vr/vr_box3d_gunbody vr/vr_physics
 server authoritative vr/vr_axestick
 client local vr/vr_axestick_client
-client local vr/vr_main
+client local vr/vr_main vr/vr_notectx
+shared stateless vr/vr_weapon_names
+shared process vr/vr_local_events
 client local vr/vr_view_hands
 server authoritative vr/vr_hand_observations
 client local vr/vr_flatpress

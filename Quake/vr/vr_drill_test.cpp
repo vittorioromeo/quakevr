@@ -56,7 +56,6 @@
 #include "vr_hand.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_notectx.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_server.hpp"

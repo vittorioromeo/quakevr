@@ -457,7 +457,6 @@ void CL_SeatName (int seat, char *out, size_t size);	// the player's name for se
 const char *VR_SeatLookName (int seat);		// seat 1..3's own name (NULL: none, it is "<seat 1's> <n+1>")
 const char *VR_SeatLookName1 (void);		// seat 0's name (cl_name as seat 0 has it, whichever seat is current)
 void VR_SeatLookWrite (cfgtext_t *f);			// the config's seat_look lines (Key_WriteBindings)
-void VR_SeatLookSetting (struct cvar_s *var);	// Cvar_SetQuick, a seat 1..3 current: a look setting becomes that seat's own
 void CL_SeatFrame (void);					// once a host frame: seats joining (connecting) or gone (vr_seatplay.cpp)
 void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a running local game: it joins as the next free seat
 // Splitscreen (vr_seatmenu.cpp; phase 9, splitopts): the menus are every seat's. The seat that opens them owns them while

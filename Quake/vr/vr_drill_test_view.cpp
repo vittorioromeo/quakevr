@@ -33,7 +33,7 @@
 #include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_notectx.hpp"
+#include "vr_weapon_names.hpp"
 #include "vr_testkit.hpp"
 #include "vr_seat.hpp"
 #include "vr_units.hpp"

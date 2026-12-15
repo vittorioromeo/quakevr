@@ -223,18 +223,38 @@ const Bindings& bindings()
     return sv_bindings;
 }
 
+edict_t* edictFromReference(int ref)
+{
+    const int stride = sv.qcvm.edict_size;
+    return ref > 0 && stride > 0 && ref % stride == 0 ? edictAt(ref / stride) : nullptr;
+}
+
+const char* modelNameOf(const edict_t* entity)
+{
+    const int   index = static_cast<int>(entity->v.modelindex);
+    const auto* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    return model ? model->name : "-";
+}
+
+const char* functionName(func_t id)
+{
+    const auto& vm = *qcvm;
+    return id > 0 && id < vm.progs->numfunctions ? PR_GetString(vm.functions[id].s_name) : "-";
+}
+
 [[gnu::noinline]] func_t findFunction(const char* name)
 {
     // The VM's name table (pr_edict.c ED_FindFunction: hashed once the progs are loaded): several callers look up by
     // name each step (vr_box3d_step.cpp's callbacks), and the scan over every function's name cost ~0.03 ms a call.
-    if (qcvm->ht_functions.capacity > 0)
+    const auto& vm = *qcvm;
+    if (vm.ht_functions.capacity > 0)
     {
         const dfunction_t* f = VR_ED_FindFunction(name);
-        return f ? static_cast<func_t>(f - qcvm->functions) : 0;
+        return f ? static_cast<func_t>(f - vm.functions) : 0;
     }
-    for (int i = 0; i < qcvm->progs->numfunctions; i++)
+    for (int i = 0; i < vm.progs->numfunctions; i++)
     {
-        if (!ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), name))
+        if (!ZA_STRCMP(PR_GetString(vm.functions[i].s_name), name))
         {
             return i;
         }
@@ -268,24 +288,8 @@ bool qcTestsPresent()
     const dprograms_t* const p = sv.qcvm.progs;
     if (!qcTestsLast.valid || qcTestsLast.crc != p->crc || qcTestsLast.functions != p->numfunctions)
     {
-        qcvm_t* const old = qcvm;
-        if (old != &sv.qcvm)
-        {
-            if (old)
-            {
-                PR_SwitchQCVM(nullptr);
-            }
-            PR_SwitchQCVM(&sv.qcvm);
-        }
+        const ServerVm serverVm;
         qcTestsLast = {true, p->crc, p->numfunctions, findFunction("VR_TestImpulse") != 0};
-        if (old != &sv.qcvm)
-        {
-            PR_SwitchQCVM(nullptr);
-            if (old)
-            {
-                PR_SwitchQCVM(old);
-            }
-        }
     }
     return qcTestsLast.present;
 }
