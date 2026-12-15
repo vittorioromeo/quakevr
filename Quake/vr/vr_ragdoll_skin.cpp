@@ -1,4 +1,6 @@
 // Both the renderer and authoritative hit tests skin exactly the pose supplied by the caller.
+#include "q_defs.h"
+#include "gl_model.h"
 #include "vr_ragdoll_skin.hpp"
 #include "modelgen.h"
 #include "Zancle/Container/Array.hpp"

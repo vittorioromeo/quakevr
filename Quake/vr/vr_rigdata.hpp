@@ -19,10 +19,8 @@
 
 #pragma once
 
-#include "q_defs.h"
+#include "vr_model_fwd.hpp"
 #include "vr_rigpaths.hpp"
-#include "gl_model.h"
-#include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

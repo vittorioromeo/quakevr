@@ -1,4 +1,6 @@
 // Shared authored skeleton files. Drawing, swaps and resetting dependent models belong to their consumers.
+#include "q_defs.h"
+#include "gl_model.h"
 #include "vr_rig2.hpp"
 #include "vr_rigpaths.hpp"
 #include "vr_files.hpp"

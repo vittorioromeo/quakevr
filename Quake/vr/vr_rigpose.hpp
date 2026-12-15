@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_fwd.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
