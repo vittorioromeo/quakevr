@@ -6136,10 +6136,8 @@ reviewed:Quake/vr/vr_motion_review.cpp|takes 1
 reviewed:Quake/vr/vr_mpavatar.cpp|heardAction 1
 reviewed:Quake/vr/vr_mpavatar.cpp|mpavatarClientStateReset 1
 reviewed:Quake/vr/vr_mpdownload.cpp|campaignRejoinedFor 1
-reviewed:Quake/vr/vr_mptest.cpp|after 1
 reviewed:Quake/vr/vr_mptest.cpp|clientWaits 1
 reviewed:Quake/vr/vr_mptest.cpp|heard 1
-reviewed:Quake/vr/vr_mptest.cpp|inbox 1
 reviewed:Quake/vr/vr_mptest.cpp|joined 1
 reviewed:Quake/vr/vr_mptest.cpp|legTrace 1
 reviewed:Quake/vr/vr_mptest.cpp|scoreWatch 1

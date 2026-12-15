@@ -1332,6 +1332,7 @@ void _Host_Frame (double time)
 	if (Host_HasClient () && VR_LockstepWaits ())
 	{
 		VR_MpTestFrame ();
+		VR_MpTestViewFrame ();
 		Cbuf_Execute ();
 		NET_Poll ();
 		Host_SendPrespawn ();
@@ -1394,7 +1395,10 @@ void _Host_Frame (double time)
 
 //check the stdin for commands (dedicated servers)
 	Host_GetConsoleCommands ();
-	VR_MpTestFrame (); // QVR: a test harness's inbox (-cmdinbox) read; vr_mp_watch's prints (vr/vr_mptest.cpp)
+	VR_MpTestFrame (); // QVR BEGIN: host harness runs before optional local diagnostics
+	if (Host_HasClient ())
+		VR_MpTestViewFrame ();
+	// QVR END
 	VR_ServerStatusFrame (); // QVR: a dedicated server's status line (vr_sv_status; vr/vr_svstatus.cpp)
 
 // process console commands
@@ -1708,7 +1712,10 @@ void Host_Init (void)
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
 	VR_Init (); // QVR
 	VR_TestCommands (); // QVR: command tests also run on hosts without a view
-	VR_MpTestInit (); // QVR: -cmdinbox, vr_mp_mark, vr_mp_status (vr/vr_mptest.cpp)
+	VR_MpTestInit (); // QVR BEGIN: host harness runs before optional local diagnostics
+	if (Host_HasClient ())
+		VR_MpTestViewInit ();
+	// QVR END
 	VR_ServerStatusInit (); // QVR: vr_sv_status_now (vr/vr_svstatus.cpp)
 	VR_TimeMark ("VR init (cvars, commands)"); // QVR
 

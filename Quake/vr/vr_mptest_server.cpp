@@ -29,7 +29,14 @@
 #include "vr_netmove_server.hpp"
 #include "vr_netsnap_server.hpp"
 #include "vr_progs.hpp"
-#include "vr_clientprefs.hpp"
+#include "vr_shared_world.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_prefs_wire.hpp"
+#include "vr_heldpose_wire.hpp"
+#include "vr_lagcomp.hpp"
+#include "vr_mpavatar_cal.hpp"
+#include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_server.hpp"
 #include "Zancle/Base/Memchr.hpp"
@@ -143,14 +150,97 @@ void edicts_f()
 
 
 } // namespace
-namespace qvr::mptest
+namespace
 {
-void initServer()
+// (B13) vr_mp_after <seconds> <label>: "mp_after: t=<ms> <label>" once the server's game time has gone that far (the
+// soak's window: a counted stretch of the server's frames, whatever their wall-clock pace).
+struct After
 {
+    bool   pending{false};
+    double at{0.0};
+    char   label[64]{};
+};
+qvr::seat::SharedWorld<After, qvr::seat::Replication::Authoritative> pendingAfter{"mp test waypoint"};
+
+void after_f()
+{
+    if (Cmd_Argc() < 3 || !qvr::svstatus::local().active)
+    {
+        Con_Printf("vr_mp_after <seconds> <label>: a server's\n");
+        return;
+    }
+    auto& after   = pendingAfter.get();
+    after.pending = true;
+    after.at      = qvr::svstatus::local().mapTime + Q_atof(Cmd_Argv(1));
+    q_strlcpy(after.label, Cmd_Argv(2), sizeof(after.label));
+}
+
+
+void dedicatedStatus()
+{
+    const auto host = qvr::svstatus::local();
+    Con_Printf("mp_status: t=%lld dedicated=1 server=%d clients=%d connected=0 map=- self=0 intermission=0 health=0 menu=0 kills=0 stale_events=0\n",
+               qvr::mptest::wallMs(),
+               host.active ? 1 : 0,
+               host.active ? host.capacity : 0);
+    qvr::mptest::serverStatus();
+}
+
+void dedicatedAvatars()
+{
+    qvr::mpavatar::calibration::printHosted();
+    qvr::mpavatar::calibration::printSlots();
+    Con_Printf("mp_avatars: done\n");
+}
+
+void dedicatedMark()
+{
+    Con_Printf("mp_mark: t=%lld %s org=0.0 0.0 0.0\n", qvr::mptest::wallMs(), Cmd_Argc() > 1 ? Cmd_Args() : "");
+}
+} // namespace
+
+extern "C" void VR_MpTestInit(void)
+{
+    qvr::mptest::initInbox();
+    Cmd_AddCommand("vr_mp_after", after_f);
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_mp_status", dedicatedStatus);
+        Cmd_AddCommand("vr_mp_avatars", dedicatedAvatars);
+        Cmd_AddCommand("vr_mp_prefs", qvr::clientprefs::printReceived);
+        Cmd_AddCommand("vr_mp_drawn", qvr::heldpose::printServer);
+        Cmd_AddCommand("vr_mp_mark", dedicatedMark);
+        Cmd_AddCommand("vr_mp_lockstep_status", qvr::mptest::lockstepStatus);
+    }
+    // Register the network commands even on hosts that never initialize a local view.
+    qvr::lagcomp::init();
+    qvr::clientprefs::serverCommands();
+    qvr::heldpose::serverCommands();
+    qvr::playercolour::registerHue();
+    qvr::playerscheme::init();
+    Cmd_AddCommand_ClientCommand("vr_avatarcal", qvr::mpavatar::calibration::avatarcal_f);
     Cmd_AddCommand("vr_mp_edicts", edicts_f); // (B13)
     qvr::netsnap::init();                     // vr_netsnap_selftest
     qvr::moveguard::init();                   // vr_moveguard_selftest
 }
+extern "C" void VR_MpTestFrame(void)
+{
+    qvr::mptest::pollInbox();
+    auto& after = pendingAfter.get();
+    if (!after.pending)
+    {
+        return;
+    }
+    const auto host = qvr::svstatus::local();
+    if (host.active && host.mapTime >= after.at)
+    {
+        after.pending = false;
+        Con_Printf("mp_after: t=%lld %s sv_time=%.3f\n", qvr::mptest::wallMs(), after.label, host.mapTime);
+    }
+}
+
+namespace qvr::mptest
+{
 void serverStatus()
 {
     if (sv.active)
@@ -255,8 +345,8 @@ void serverStatus()
             const qvr::server::CommandCounts cc = qvr::server::commandCounts(i);
             Con_Printf("mp_cmds: slot=%d used=%d dropped=%d least=%d\n", i, cc.used, cc.dropped, cc.least);
         }
-        // (own: this game's own player's entity, loopback player, 0 none; ownslot: clientprefs::ownSlot, -1 none:
-        // the host's own client in slot 0 whatever a loaded coop save holds, REVIEW_MP_2026-11-18 finding 3)
+        // (own: this game's own player's entity, loopback player, 0 none; ownslot: the command seat connection, -1
+        // none: the host's own client in slot 0 whatever a loaded coop save holds, REVIEW_MP_2026-11-18 finding 3)
 
         const int slot = qvr::progs::clientSlot(qvr::progs::loopbackPlayer(Cmd_LocalSeat()));
         Con_Printf("mp_server: map=%s spawned=%d time=%.3f own=%d ownslot=%d\n",
@@ -265,7 +355,7 @@ void serverStatus()
                    sv.qcvm.time,
 
                    slot + 1,
-                   qvr::clientprefs::ownSlot()); // (time: the game's clock)
+                   qvr::seat::serverSlot(Cmd_LocalSeat())); // (time: the game's clock)
     }
 }
 void lockstepStatus()

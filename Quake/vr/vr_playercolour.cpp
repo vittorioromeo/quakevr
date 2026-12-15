@@ -395,7 +395,6 @@ void report()
 
 void init()
 {
-    registerHue();
     Cmd_AddCommand("vr_playercolour_test", test_f);
     Cmd_AddCommand("vr_clothhue_mask_test", maskTest_f);
 }

@@ -42,6 +42,8 @@ extern "C"
     void VR_BeginFrame(void);      // once per host frame, after input events and before console commands
     void VR_MpTestInit(void); // Host_Init, after VR_Init: the multiplayer test aids (vr_mptest.cpp: -cmdinbox, vr_mp_*)
     void VR_MpTestFrame(void); // once per host frame, before console commands: the inbox's new lines; vr_mp_watch
+    void VR_MpTestViewInit(void);
+    void VR_MpTestViewFrame(void);
     void VR_MpHeardSound(int         entnum,
                          int         entchannel,
                          const char* name,

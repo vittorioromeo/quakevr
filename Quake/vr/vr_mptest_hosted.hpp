@@ -1,7 +1,9 @@
 #pragma once
 namespace qvr::mptest
 {
-void initServer();
-void serverStatus();
-void lockstepStatus();
+long long wallMs();
+void      initInbox();
+void      pollInbox();
+void      serverStatus();
+void      lockstepStatus();
 } // namespace qvr::mptest

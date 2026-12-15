@@ -555,6 +555,7 @@ client replicated vr/vr_adtank
 server authoritative vr/vr_adtank_server
 server authoritative vr/vr_builtins
 client local vr/vr_builtins_client
+shared process vr/vr_cmdinbox
 client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
 server authoritative vr/vr_portals

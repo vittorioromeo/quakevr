@@ -3562,7 +3562,6 @@ void init()
     Cmd_AddCommand("vr_mp_gearcheck", gearcheck_f);              // (mpbothands)
     Cmd_AddCommand("vr_mp_holster_defaults", holsterDefaults_f); // (holstersync)
     Cmd_AddCommand("vr_mp_holster_check", holsterCheck_f);       // (holsterbake)
-    Cmd_AddCommand_ClientCommand("vr_avatarcal", calibration::avatarcal_f);
 }
 
 int gearSeen(int ent, int piece)

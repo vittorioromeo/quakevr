@@ -372,6 +372,5 @@ void send(const SeatCtx& ctx)
 void init()
 {
     Cmd_AddCommand("vr_mp_drawn", mpDrawn_f);
-    serverCommands();
 }
 } // namespace qvr::heldpose

@@ -317,7 +317,6 @@ void publishOwn(int hand)
 void init()
 {
     Cmd_AddCommand("vr_mp_prefs", mpPrefs_f);
-    serverCommands();
     heldpose::init(); // (vr_mp_drawn, the "vr_heldpose" client command)
 }
 
