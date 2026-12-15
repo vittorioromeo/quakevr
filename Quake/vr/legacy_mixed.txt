@@ -2,7 +2,6 @@
 vr/vr_adtank
 vr/vr_agarmor
 vr/vr_ao_seat_test
-vr/vr_armourstudio
 vr/vr_attach
 vr/vr_axestick
 vr/vr_backend_mock

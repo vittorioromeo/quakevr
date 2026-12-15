@@ -12088,3 +12088,7 @@ Pose Studio sends subject choices and aim updates to the server and uses the req
 ### Death Studio (2026-12-15)
 
 The window owns its camera, transport and presentation. The server advances a scene against the opening seat’s player and returns the sampled history. Request ImGui before the first tool test frame, fixing a first-open failure reproduced on the earlier binary. The fresh-window test passed 26/26, with seat, Windows and Android native checks passing.
+
+### Armour Studio (2026-12-15)
+
+The editor sends placement and animation requests for its own connection. Server code owns subject lifetime, movement, animation and geometry probes. An old AD migration test was inheriting the shipped left bracer offsets. Isolate that test and cover right-side precedence separately. The same three assertions failed on an earlier binary. All 48 now pass, alongside 23 armour, 8 clone and 11 spawn checks, seat matrix, Windows and Android native builds.

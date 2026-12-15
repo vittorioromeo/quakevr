@@ -1,5 +1,9 @@
 // vr_armourstudio.cpp -- see vr_armourstudio.hpp (the Armour Studio).
 
+#include "vr_seat_dispatch.hpp"
+#include "vr_local_motion.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_armour_subject.hpp"
 #include "vr_armourstudio.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -19,18 +23,14 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
-#include "world.h"
 #include "keys.h"
 #include "menu.h"
 #include "host.h"
 #include "vr_files.hpp"
 #include "vr_menu.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
@@ -70,9 +70,9 @@ using namespace armourdata;
 using agarmor::detail::at;
 using agarmor::detail::count;
 
-constexpr float  subjectAhead = 72.f; // units in front of you
-constexpr double undoMerge    = 1.5;  // seconds: a slider's run of steps on one value is one undo step
-constexpr int    subjectKinds = 4;    // (QC's VR_AM_GRUNT .. VR_AM_DKNIGHT; the player's kind has none)
+
+constexpr double undoMerge    = 1.5; // seconds: a slider's run of steps on one value is one undo step
+constexpr int    subjectKinds = 4;   // (QC's VR_AM_GRUNT .. VR_AM_DKNIGHT; the player's kind has none)
 
 cvar_t* const fieldCvars[NumFields] =
     {&vr_armourstudio_offset_x,
@@ -113,44 +113,30 @@ cvar_t* const fieldCvars[NumFields] =
      &vr_armourstudio_segments,
      &vr_armourstudio_fill};
 
-// The subject's model's animations: its frames grouped by name ("stand1".."stand8": stand).
-constexpr int maxAnims = 64;
-struct Anim
-{
-    char name[16];
-    int  first, frames;
-};
-struct Anims
-{
-    const qmodel_t* model{nullptr}; // (the model they were read from)
-    Anim            list[maxAnims]{};
-    int             count{0};
-    int             group{-1}; // the one playing
-    double          pos{0.0};  // frames into it
-};
+
 Anims anims;
 
 struct ArmourstudioState
 {
-    bool running{false};
-    int  subject{0};      // its entity (0 none)
-    int  subjectKind{-1}; // the kind it is
-    int  subjectTier{-1};
-    int  subjectWorn{-1};  // (the pieces it was given)
-    char subjectMap[64]{}; // (the map it was put in: a new map, it is gone)
-    float placed[3]{}; // where it was put, and the way from you to it (flat): vr_armourstudio_subject_* move it from there
-    float  placedFwd[2]{1.f, 0.f};
-    float  freezeWas{0.f}; // vr_agrunt_freeze before the studio
-    int    selKind{-1}, selPart{-1}, selSide{-1}, selGen{-1};
-    float  shown[NumFields]{}; // the cvars' values as last written or read
-    int    ownGen{-1};         // the table's generation after the studio's last change
-    int    savedGen{-1};       // ... as saved or read
-    int    undoField{-1}, undoSel{-1};
-    double undoAt{-1e9};
-    bool   gizmoDrag{false};   // the window's handle dragged (gizmoEdit): one undo step for the drag,
-    bool   gizmoPushed{false}; // ... pushed at its first change
-    char   statusText[256]{};
-    char   animText[160]{};
+    bool      running{false};
+    int       subject{0};      // its entity (0 none)
+    int       subjectKind{-1}; // the kind it is
+    int       subjectTier{-1};
+    int       subjectWorn{-1};  // (the pieces it was given)
+    char      subjectMap[64]{}; // (the map it was put in: a new map, it is gone)
+    Placement placement;
+    int       owner{};
+    float     freezeWas{0.f}; // vr_agrunt_freeze before the studio
+    int       selKind{-1}, selPart{-1}, selSide{-1}, selGen{-1};
+    float     shown[NumFields]{}; // the cvars' values as last written or read
+    int       ownGen{-1};         // the table's generation after the studio's last change
+    int       savedGen{-1};       // ... as saved or read
+    int       undoField{-1}, undoSel{-1};
+    double    undoAt{-1e9};
+    bool      gizmoDrag{false};   // the window's handle dragged (gizmoEdit): one undo step for the drag,
+    bool      gizmoPushed{false}; // ... pushed at its first change
+    char      statusText[256]{};
+    char      animText[160]{};
     bool playerShown{false}; // the player's kind shown last frame (playerArmour; its tier taken from yours as it first shows)
     bool menuSeen{false}; // the VR menu has been open since it started (closing it then closes the studio: autoClose)
 };
@@ -385,20 +371,7 @@ void syncFields()
 
 void freeSubject()
 {
-    if (sv.active)
-    {
-        const progs::ServerVm vm;
-        const func_t          fn     = progs::findFunction("VR_ArmourStudio_Spawn");
-        edict_t*              player = progs::playerEdict();
-        if (fn && player)
-        {
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(player);
-            G_FLOAT(OFS_PARM0)     = -1.f;
-            G_FLOAT(OFS_PARM1)     = 0.f;
-            PR_ExecuteProgram(fn);
-        }
-    }
+    hosted::clear(st.owner);
     st.subject     = 0;
     st.subjectKind = -1;
     agarmor::studioView(0, 1.f, 0, false);
@@ -417,55 +390,14 @@ void spawnSubject()
                        : kind == subjectAdGuard || kind == subjectAdCrossbow
                            ? adQcKinds[kind - subjectAdGuard]
                            : -1;
-    if ((qcKind < 0 && beast < 0) || !sv.active)
+    if ((qcKind < 0 && beast < 0) || !svstatus::local().active)
     {
         return;
     }
-    int num = 0;
-    {
-        const progs::ServerVm vm;
-        // (a beast: by its model, VR_ArmourStudio_SpawnBeast; a humanoid: its row)
-        const func_t fn     = progs::findFunction(beast >= 0 ? "VR_ArmourStudio_SpawnBeast" : "VR_ArmourStudio_Spawn");
-        edict_t*     player = progs::playerEdict();
-        if (fn && player)
-        {
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(player);
-            if (beast >= 0)
-            {
-                G_INT(OFS_PARM0) = PR_SetEngineString(beastarmour::kindModel(beast)); // (kept for good: vr_beastarmour.cpp)
-            }
-            else
-            {
-                G_FLOAT(OFS_PARM0) = static_cast<float>(qcKind);
-            }
-            G_FLOAT(OFS_PARM1) = subjectAhead;
-            PR_ExecuteProgram(fn);
-            edict_t* made = PROG_TO_EDICT(G_INT(OFS_RETURN));
-            num           = made && made != sv.qcvm.edicts ? NUM_FOR_EDICT(made) : 0;
-        }
-    }
-    st.subject = num;
-    q_strlcpy(st.subjectMap, sv.name, sizeof(st.subjectMap));
-    if (num)
-    {
-        const progs::ServerVm vm;
-        const edict_t*        e      = progs::edictAt(num);
-        const edict_t*        player = progs::playerEdict();
-        if (e && player)
-        {
-            float       dx = e->v.origin[0] - player->v.origin[0], dy = e->v.origin[1] - player->v.origin[1];
-            const float len = za::sqrt(dx * dx + dy * dy);
-            dx              = len > 1e-3f ? dx / len : 1.f;
-            dy              = len > 1e-3f ? dy / len : 0.f;
-            st.placedFwd[0] = dx;
-            st.placedFwd[1] = dy;
-            for (int c = 0; c < 3; c++)
-            {
-                st.placed[c] = e->v.origin[c];
-            }
-        }
-    }
+    const int num = hosted::spawn(st.owner, qcKind, beast, st.placement);
+    st.subject    = num;
+    q_strlcpy(st.subjectMap, svstatus::local().mapOr(""), sizeof(st.subjectMap));
+
     const bool adMissing = (kind == subjectAdGuard || kind == subjectAdCrossbow) && !vr_ad_mounted.value;
     Con_Printf(num         ? "armourstudio: a %s ahead (entity %d)\n"
                : adMissing ? "armourstudio: no %s made (Arcane Dimensions' data not loaded, vr_ad_mounted 0)\n"
@@ -474,96 +406,6 @@ void spawnSubject()
                num);
 }
 
-// The model's animations read again (a new model).
-void readAnims(const qmodel_t* m)
-{
-    anims.model = m;
-    anims.count = 0;
-    anims.group = -1;
-    const auto* hdr = m && m->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(m)))
-                                                : nullptr;
-    // (the generated vr models' frames have no names: the Quake model they were made from names them, frame for frame)
-    constexpr const char* sources[][2] = {{"progs/vrgrunt.mdl", "progs/soldier.mdl"},
-                                          {"progs/vrenforcer.mdl", "progs/enforcer.mdl"},
-                                          {"progs/vrknight.mdl", "progs/knight.mdl"},
-                                          {"progs/vrhknight.mdl", "progs/hknight.mdl"}};
-    const aliashdr_t*     named        = hdr;
-    for (const auto& s : sources)
-    {
-        const bool unnamed = hdr && hdr->numframes > 0 &&
-                             (!hdr->frames[0].name[0] || !ZA_STRNCMP(hdr->frames[0].name, "frame", 5));
-        qmodel_t*  src     = unnamed && !ZA_STRCMP(m->name, s[0]) ? Mod_ForName(s[1], false) : nullptr;
-        named              = src && src->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(src)) : named;
-    }
-    char lastKey[16]{};
-    for (int i = 0; hdr && i < hdr->numframes; i++)
-    {
-        char name[16];
-        q_strlcpy(name, named && i < named->numframes ? named->frames[i].name : hdr->frames[i].name, sizeof(name));
-        za::SizeT n = ZA_STRLEN(name);
-        while (n > 0 && ((name[n - 1] >= '0' && name[n - 1] <= '9') || name[n - 1] == '_'))
-        {
-            name[--n] = '\0';
-        }
-        Anim* last = anims.count > 0 ? &anims.list[anims.count - 1] : nullptr;
-        if (last && !ZA_STRCMP(lastKey, name))
-        {
-            last->frames++;
-            continue;
-        }
-        q_strlcpy(lastKey, name, sizeof(lastKey));
-        if (anims.count >= maxAnims)
-        {
-            break;
-        }
-        Anim& a = anims.list[anims.count++];
-        q_strlcpy(a.name, name[0] ? name : "frame", sizeof(a.name));
-        a.first  = i;
-        a.frames = 1;
-    }
-}
-
-// The subject's frame while vr_armourstudio_anim plays (the QC holds its stand frame otherwise: vr_armedgrunt_pose.qc):
-// the animation picked, played at 10 frames a second times its speed, or paused on vr_armourstudio_anim_frame.
-void playAnim(edict_t* e)
-{
-    const int       mi = static_cast<int>(e->v.modelindex);
-    const qmodel_t* m  = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
-    if (m != anims.model)
-    {
-        readAnims(m);
-    }
-    if (!vr_armourstudio_anim.value || anims.count == 0)
-    {
-        anims.group = -1;
-        return;
-    }
-    const int   group = za::clamp(static_cast<int>(vr_armourstudio_anim_group.value), 0, anims.count - 1);
-    const Anim& a     = anims.list[group];
-    if (group != anims.group)
-    {
-        anims.group = group;
-        anims.pos   = 0.0;
-        Cvar_SetValueQuick(&vr_armourstudio_anim_frame, 0.f);
-    }
-    if (vr_armourstudio_anim_play.value)
-    {
-        anims.pos += host_frametime * 10.0 * static_cast<double>(vr_armourstudio_anim_speed.value);
-        anims.pos -= static_cast<double>(a.frames) * ZA_MATH_FLOOR(anims.pos / static_cast<double>(a.frames));
-        const int shown = za::clamp(static_cast<int>(anims.pos), 0, a.frames - 1);
-        if (static_cast<int>(vr_armourstudio_anim_frame.value) != shown)
-        {
-            Cvar_SetValueQuick(&vr_armourstudio_anim_frame, static_cast<float>(shown));
-        }
-    }
-    else
-    {
-        anims.pos = za::clamp(static_cast<double>(static_cast<int>(vr_armourstudio_anim_frame.value)),
-                              0.0,
-                              static_cast<double>(a.frames - 1));
-    }
-    e->v.frame = static_cast<float>(a.first + za::clamp(static_cast<int>(anims.pos), 0, a.frames - 1));
-}
 
 // Its tier, its turn (facing you, then turned), its look.
 void keepSubject()
@@ -572,7 +414,7 @@ void keepSubject()
     {
         return;
     }
-    if (st.subject && (!sv.active || ZA_STRCMP(st.subjectMap, sv.name) != 0))
+    if (st.subject && (!svstatus::local().active || ZA_STRCMP(st.subjectMap, svstatus::local().mapOr("")) != 0))
     {
         st.running = false; // (a new map: the studio closed)
         st.subject = 0;
@@ -586,7 +428,7 @@ void keepSubject()
         return;
     }
     // (a new kind put there once you are in the level: a script's `map x; vr_armourstudio` asks before)
-    const bool ready = sv.active && cls.signon == SIGNONS && progs::localPlayer() != nullptr;
+    const bool ready = svstatus::local().active && cls.signon == SIGNONS && localmotion::activeEntity(st.owner) > 0;
     if (ready && subjectNow() != st.subjectKind)
     {
         spawnSubject();
@@ -606,32 +448,7 @@ void keepSubject()
     }
     if (st.subject)
     {
-        const progs::ServerVm vm;
-        edict_t*              e      = progs::edictAt(st.subject);
-        const edict_t*        player = progs::playerEdict();
-        if (e && player)
-        {
-            // Its place: where it was put, moved by the Subject's position rows (away from you, to your left, up; a
-            // better look from another angle, his note 2026-11-27); never written to armour.txt.
-            const float fx = st.placedFwd[0], fy = st.placedFwd[1];
-            const float ax = vr_armourstudio_subject_x.value, ay = vr_armourstudio_subject_y.value,
-                        az = vr_armourstudio_subject_z.value;
-            const float want[3] = {st.placed[0] + fx * ax - fy * ay, st.placed[1] + fy * ax + fx * ay, st.placed[2] + az};
-            if (want[0] != e->v.origin[0] || want[1] != e->v.origin[1] || want[2] != e->v.origin[2])
-            {
-                for (int c = 0; c < 3; c++)
-                {
-                    e->v.origin[c] = want[c];
-                }
-                SV_LinkEdict(e, false);
-            }
-            const float dx = player->v.origin[0] - e->v.origin[0], dy = player->v.origin[1] - e->v.origin[1];
-            e->v.angles[1] = za::atan2(dy, dx) * (180.f / 3.14159265f) + vr_armourstudio_turn.value;
-            e->v.angles[0] = vr_armourstudio_subject_pitch.value; // (tipped and rolled: its tops and undersides in view)
-            e->v.angles[2]  = vr_armourstudio_subject_roll.value;
-            e->v.takedamage = DAMAGE_NO; // (its start, a few frames after its spawn, makes it take damage)
-            playAnim(e);
-        }
+        hosted::pose(st.owner, st.subject, st.placement, anims);
     }
     beastarmour::studioPart(beastOf(subjectNow()) >= 0 ? st.selPart : -1, vr_armourstudio_alone.value != 0.f);
     agarmor::studioView(st.subject, za::clamp(vr_armourstudio_ghost.value, 0.f, 1.f), pieces, sleeve);
@@ -652,6 +469,7 @@ void start_f()
         st.freezeWas = vr_agrunt_freeze.value;
         st.menuSeen  = false;
     }
+    st.owner   = seat::currentCtx({}).index();
     st.running = true;
     Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f);
     freeSubject(); // (put there by keepSubject once you are in the level)
@@ -788,7 +606,7 @@ void testStep1()
     auto& t = test.tally;
     t.reset();
     q_strlcpy(test.fileWas, vr_armour_file.string, sizeof(test.fileWas));
-    q_strlcpy(test.mapWas, sv.name, sizeof(test.mapWas));
+    q_strlcpy(test.mapWas, svstatus::local().mapOr(""), sizeof(test.mapWas));
     {
         const agarmor::detail::Shell* shipped = gruntShell();
         test.hashShipped                      = shipped ? shipped->hash : 0u;
@@ -950,7 +768,8 @@ void testStep3()
 {
     auto& t = test.tally;
     // (the map loaded again and the player in it)
-    if (!sv.active || cls.signon != SIGNONS || !progs::localPlayer() || sv.qcvm.time < 1.0)
+    if (!svstatus::local().active || cls.signon != SIGNONS || localmotion::activeEntity(st.owner) <= 0 ||
+        svstatus::local().mapTime < 1.0)
     {
         if (realtime - test.since > testStepMost * 3.0)
         {
@@ -974,7 +793,7 @@ void testStep3()
 
 void armourstudioTest_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("vr_armour_test: a map first\n");
         return;
@@ -1085,7 +904,7 @@ void cloneTestFrame()
 
 void cloneTest_f()
 {
-    if (!sv.active || cls.state != ca_connected)
+    if (!svstatus::local().active || cls.state != ca_connected)
     {
         Con_Printf("vr_armourstudio_clone_test: a map first\n");
         return;
@@ -1173,10 +992,6 @@ const KneeKey kneeKeys[kneeKeyCount] = {
     return za::sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
 }
 
-[[nodiscard]] edict_t* beastSubject()
-{
-    return st.subject && sv.active ? progs::edictAt(st.subject) : nullptr;
-}
 
 void beastVerdict()
 {
@@ -1209,11 +1024,10 @@ void beastTestFrame()
     {
         return;
     }
-    auto&                 t = bt.tally;
-    const progs::ServerVm vm;
-    edict_t*              e   = beastSubject();
-    const int             dog = beastTestDog - subjectBeasts;
-    if (!e)
+    auto&      t      = bt.tally;
+    const bool exists = hosted::valid(st.subject);
+    const int  dog    = beastTestDog - subjectBeasts;
+    if (!exists)
     {
         if (bt.step > 1)
         {
@@ -1228,7 +1042,7 @@ void beastTestFrame()
     {
         case 1: // the rottweiler ahead, wearing all eight pieces, its junctions drawn
         {
-            if (!beastWait(e && beastarmour::drawnCount() >= 8 && beastarmour::leatherDrawn() >= 1,
+            if (!beastWait(exists && beastarmour::drawnCount() >= 8 && beastarmour::leatherDrawn() >= 1,
                            "timed out: no rottweiler with its pieces and leather"))
             {
                 return;
@@ -1246,7 +1060,7 @@ void beastTestFrame()
                         beastarmour::joins(dog, agarmor::ThighL) == beastarmour::joins(dog, agarmor::ThighR),
                     beastTestName,
                     "the left and right shoulders' (haunches') junctions join different pieces");
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             Con_Printf("%s: cuirass's junction: %d vertices, its ends %.4f from its pieces, longest edge %.2f\n",
                        beastTestName,
                        j.verts,
@@ -1255,7 +1069,7 @@ void beastTestFrame()
             t.check(j.found && j.verts > 0 && j.endError < beastNear,
                     beastTestName,
                     "the cuirass's junction's ends not on its pieces");
-            beastarmour::plateWhere(e, agarmor::Cuirass, 0, bt.origin0);
+            hosted::plateWhere(st.subject, agarmor::Cuirass, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
                 bt.middle[c] = j.middle[c];
@@ -1271,13 +1085,13 @@ void beastTestFrame()
             {
                 return;
             }
-            t.check(beastarmour::cuirassGroup(e) != 1 << agarmor::Cuirass,
+            t.check(hosted::cuirassGroup(st.subject) != 1 << agarmor::Cuirass,
                     beastTestName,
                     "the rottweiler's cuirass group is the cuirass alone (the check proves nothing)");
             Con_Printf("%s: worn alone: %d piece drawn (its cuirass group %d)\n",
                        beastTestName,
                        beastarmour::drawnCount(),
-                       beastarmour::cuirassGroup(e));
+                       hosted::cuirassGroup(st.subject));
             Cvar_SetValueQuick(&vr_armourstudio_alone, 0.f);
             bt.step = 21;
             return;
@@ -1304,13 +1118,13 @@ void beastTestFrame()
                 return;
             }
             float now[3];
-            beastarmour::plateWhere(e, agarmor::Cuirass, 0, now);
+            hosted::plateWhere(st.subject, agarmor::Cuirass, 0, now);
             const float moved = za::sqrt(
                 (now[0] - bt.origin0[0]) * (now[0] - bt.origin0[0]) + (now[1] - bt.origin0[1]) * (now[1] - bt.origin0[1]) +
                 (now[2] - bt.origin0[2]) * (now[2] - bt.origin0[2]));
             Con_Printf("%s: the cuirass moved %.3f units\n", beastTestName, static_cast<double>(moved));
             t.check(za::abs(moved - 2.f) < 0.25f, beastTestName, "the cuirass did not move 2 units");
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             t.check(j.found && j.endError < beastNear, beastTestName, "the cuirass's junction did not follow it");
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronL, bt.lo, bt.hi);
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronR, bt.loR, bt.hiR);
@@ -1483,7 +1297,7 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             // (its middle ring dropped 2 at rest, carried by the pieces; the cuirass moved 2 forward meanwhile: the height alone)
             const float drop = bt.middle[2] - j.middle[2];
             Con_Printf("%s: the cuirass's junction's middle dropped %.3f\n", beastTestName, static_cast<double>(drop));
@@ -1530,10 +1344,10 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, agarmor::ThighL, agarmor::allPieces);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
             Con_Printf("%s: frame %d: the left haunch's junction's ends %.4f from its pieces, longest edge %.2f, middle %.2f %.2f %.2f\n",
                        beastTestName,
-                       static_cast<int>(e->v.frame),
+                       hosted::frame(st.subject),
                        static_cast<double>(j.endError),
                        static_cast<double>(j.longestEdge),
                        static_cast<double>(j.middle[0]),
@@ -1559,18 +1373,7 @@ void beastTestFrame()
             t.check(moved > 0.2f, beastTestName, "the haunch's junction did not move with the run");
             // His ragdoll: killed where he stands.
             Cvar_SetValueQuick(&vr_armourstudio_anim, 0.f);
-            const func_t fn     = progs::findFunction("Killed");
-            edict_t*     player = progs::playerEdict();
-            if (fn && player)
-            {
-                e->v.takedamage        = DAMAGE_AIM;
-                e->v.health            = -10.f; // (not gibbed: below -35)
-                pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(player);
-                G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-                G_INT(OFS_PARM1)       = EDICT_TO_PROG(player);
-                PR_ExecuteProgram(fn);
-            }
+            hosted::kill(st.owner, st.subject);
             bt.animFrame = 0;
             bt.step      = 12;
             return;
@@ -1581,8 +1384,8 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, agarmor::ThighL, agarmor::allPieces);
-            const beastarmour::JunctionCheck c = beastarmour::checkJunction(e, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
+            const beastarmour::JunctionCheck c = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             Con_Printf("%s: ragdoll: the left haunch's junction's ends %.4f, longest edge %.2f; the cuirass's %.4f, %.2f\n",
                        beastTestName,
                        static_cast<double>(j.endError),
@@ -1598,12 +1401,24 @@ void beastTestFrame()
             t.check(kindOf("progs/vrdguard.mdl") == KindAdDeathGuard && kindOf("progs/vrdcrossbow.mdl") == KindAdCrossbow,
                     beastTestName,
                     "AD's knights not their own kinds");
+            // The test file starts with the loaded armour table. Shipped side-specific
+            // offsets would win over the shared row. Keep a known right-side override.
+            clear(kindNames[KindAdDeathGuard], PartBracer, -1);
+            clear(kindNames[KindAdCrossbow], PartBracer, -1);
+            Override* right   = entry(kindNames[KindAdCrossbow], PartBracer, SideRight, true);
+            right->v[OffsetY] = -1.f;
+            right->has |= fieldBit(OffsetY);
             Override* old   = entry(oldAdKnightName, PartBracer, SideBoth, true);
             old->v[OffsetY] = 0.7f;
             old->has |= fieldBit(OffsetY);
             changed();
             t.check(save(), beastTestName, "the old ad_knight entry not saved");
             (void)load(); // (migrateAdKnight)
+            Override specific;
+            t.check(resolve("progs/vrdcrossbow.mdl", agarmor::BracerR, false, specific) &&
+                        za::abs(specific.v[OffsetY] + 1.f) < 1e-4f,
+                    beastTestName,
+                    "migration preserves the crossbow knight's right bracer override");
             const auto bracerOf = [](const char* model)
             {
                 Override o;
@@ -1679,8 +1494,8 @@ void beastTestFrame()
                     "the scrag's plate 8 not two parts (front, back) with his tail (or the rottweiler's split too)");
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            t.check(beastarmour::partFrame(e, 1 << 8, back, parent), beastTestName, "the scrag's back half not placed");
-            beastarmour::plateWhere(e, 8, 0, bt.origin0);
+            t.check(hosted::partFrame(st.subject, 1 << 8, back, parent), beastTestName, "the scrag's back half not placed");
+            hosted::plateWhere(st.subject, 8, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
                 bt.middle[c] = back[c];
@@ -1709,9 +1524,9 @@ void beastTestFrame()
             }
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            (void)beastarmour::partFrame(e, 1 << 8, back, parent);
+            (void)hosted::partFrame(st.subject, 1 << 8, back, parent);
             float front[3];
-            beastarmour::plateWhere(e, 8, 0, front);
+            hosted::plateWhere(st.subject, 8, 0, front);
             float moved = 0.f, still = 0.f;
             for (int c = 0; c < 3; c++)
             {
@@ -1765,8 +1580,8 @@ void beastTestFrame()
             {
                 return;
             }
-            bt.knee     = beastarmour::checkJunction(e, ogreKneeL, ogreWorn);
-            bt.kneeR    = beastarmour::checkJunction(e, ogreKneeL + 1, ogreWorn);
+            bt.knee     = hosted::checkJunction(st.subject, ogreKneeL, ogreWorn);
+            bt.kneeR    = hosted::checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
             bt.kneeHash = beastarmour::leatherHash(ogre);
             Con_Printf(
                 "%s: the ogre's knees' leather: left %d vertices, %d columns, ends %.4f from its pieces, radii %.2f %.2f; right %d vertices, "
@@ -1801,8 +1616,8 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = beastarmour::checkJunction(e, ogreKneeL, ogreWorn);
-            const beastarmour::JunctionCheck r = beastarmour::checkJunction(e, ogreKneeL + 1, ogreWorn);
+            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, ogreKneeL, ogreWorn);
+            const beastarmour::JunctionCheck r = hosted::checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
             const float own = apart3(j.end[0], bt.knee.end[0]), joined = apart3(j.end[1], bt.knee.end[1]);
             const float size0 = j.endRadius[0] / za::max(bt.knee.endRadius[0], 1e-3f),
                         size1 = j.endRadius[1] / za::max(bt.knee.endRadius[1], 1e-3f);
@@ -1917,7 +1732,7 @@ void beastTestFrame()
 
 void beastTest_f()
 {
-    if (!sv.active || !progs::localPlayer())
+    if (!svstatus::local().active || localmotion::activeEntity(st.owner) <= 0)
     {
         Con_Printf("%s: FAIL a map with you in it needed\n%s: 0 passed, 1 failed\n", beastTestName, beastTestName);
         return;
@@ -1999,12 +1814,9 @@ void spawnTestFrame()
     const bool  ad      = t.subject == subjectAdGuard || t.subject == subjectAdCrossbow;
     const bool  mounted = vr_ad_mounted.value != 0.f;
     const char* model   = "";
-    if (st.subject && sv.active)
+    if (st.subject && svstatus::local().active)
     {
-        const progs::ServerVm vm;
-        const edict_t*        e  = progs::edictAt(st.subject);
-        const int             mi = e ? static_cast<int>(e->v.modelindex) : 0;
-        model                    = mi > 0 && mi < MAX_MODELS && sv.models[mi] ? sv.models[mi]->name : "";
+        model = hosted::model(st.subject);
     }
     if (!want)
     {
@@ -2032,7 +1844,7 @@ void spawnTestFrame()
 
 void spawnTest_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("%s: a map with you in it needed\n", spawnTestName);
         return;
@@ -2082,11 +1894,9 @@ void init()
         {
             Con_Printf("  %d %s (%d frames from %d)\n", i, anims.list[i].name, anims.list[i].frames, anims.list[i].first);
         }
-        if (st.subject && sv.active)
+        if (st.subject && svstatus::local().active)
         {
-            const progs::ServerVm vm;
-            const edict_t*        e = progs::edictAt(st.subject);
-            Con_Printf("armourstudio: subject frame %d\n", e ? static_cast<int>(e->v.frame) : -1);
+            Con_Printf("armourstudio: subject frame %d\n", hosted::frame(st.subject));
         }
     });
     st.savedGen = st.ownGen = generation();
