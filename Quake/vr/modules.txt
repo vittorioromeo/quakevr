@@ -252,7 +252,7 @@ client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
 client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
 client local vr/vr_slidesound vr/vr_smoulder vr/vr_sndlayer vr/vr_spacewarp vr/vr_startup vr/vr_steamaudio
-client local vr/vr_stereo vr/vr_stereo_single vr/vr_temporal vr/vr_testbatch vr/vr_texstudio_window
+client local vr/vr_stereo vr/vr_stereo_single vr/vr_temporal vr/vr_texstudio_window
 client local vr/vr_text3d vr/vr_textedit vr/vr_textedit_test vr/vr_throw vr/vr_tonemap vr/vr_toolgun_icons
 client local vr/vr_toolgun_panel vr/vr_toolpanel vr/vr_torso vr/vr_update vr/vr_upscale vr/vr_viewtrace
 client local vr/vr_vkeyboard vr/vr_voicenotes vr/vr_vram vr/vr_warmup vr/vr_weapons_test vr/vr_weaponstudio_ui
@@ -293,7 +293,8 @@ shared stateless vr/vr_magmount
 shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/vr_cvars vr/vr_diagnostics
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
 shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
-shared stateless vr/vr_runlogs vr/vr_sleep vr/vr_startlog vr/vr_tunables vr/vr_zancle
+shared process vr/vr_runlogs
+shared stateless vr/vr_sleep vr/vr_startlog vr/vr_tunables vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile vr/vr_profile_systems
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
@@ -539,7 +540,7 @@ server authoritative vr/vr_axestick
 client local vr/vr_axestick_client
 client local vr/vr_main vr/vr_notectx
 shared stateless vr/vr_weapon_names
-shared process vr/vr_local_events
+shared process vr/vr_local_events vr/vr_testbatch
 client local vr/vr_view_hands
 server authoritative vr/vr_hand_observations
 client local vr/vr_flatpress

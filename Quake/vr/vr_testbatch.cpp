@@ -31,10 +31,8 @@
 #include "vr_testbatch.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
-#include "vr_seat.hpp"
-#include "vr_backend.hpp"
+#include "vr_local_events.hpp"
 #include "vr_config.hpp"
-#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_cvars_util.hpp"
 #include "common.h"
 #include "cvar.h"
@@ -44,7 +42,6 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "vr_flatsight.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -685,9 +682,8 @@ void reset_f()
         restoreCvars();
     }
     releaseButtons();
-    resetMockState();
-    flatsight::testReset(); // (the ironsight's toggle, vr_flat_aim's: a button that is not a +command)
-    srand(1);               // (the client's effects' rand(): as a new game's, which never seeds it)
+    localEvents::testReset();
+    srand(1); // Match a fresh process in both interactive and dedicated tests.
     quitOnDisarm();
 }
 
@@ -918,7 +914,7 @@ void waitContinue_f()
 
 } // namespace
 
-void registerCommands()
+extern "C" void VR_TestCommands()
 {
     Cmd_AddCommand("vr_test_snapshot", snapshot_f);
     Cmd_AddCommand("vr_test_reset", reset_f);
@@ -936,7 +932,7 @@ extern "C" void VR_TestConsolePrint(const char* text)
     using qvr::testbatch::quitOn;
     using qvr::testbatch::waiting;
     using qvr::testbatch::WaitKind;
-    qvr::seat::playTestPrint(text);
+    qvr::localEvents::testPrint(text);
     if (quitOn.armed && !quitOn.matched)
     {
         for (const char* p = text; *p && !quitOn.matched; p++)
@@ -989,9 +985,4 @@ extern "C" void VR_TestTick(void)
     quitOn.holding = false;
     Cbuf_InsertText(quitOn.held.cStr()); // (ahead of what the game queued meanwhile: the case goes on to its end)
     quitOn.held.clear();
-}
-
-extern "C" int VR_LogFlushFrames(void)
-{
-    return qvr::vr_log_flush_frames.value != 0.f;
 }

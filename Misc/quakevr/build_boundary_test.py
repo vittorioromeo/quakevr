@@ -68,7 +68,7 @@ def main():
                  "sv_debug.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
-        for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c"):
+        for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c", "con_print.c"):
             check(unit, f'#include "{header}"', f"{header} is unavailable")
     for unit in ("sv_user.c", "cvar.c"):
         check(unit, '#include "vr/vr_api_client.h"', "Wrong side for vr_api_client.h")

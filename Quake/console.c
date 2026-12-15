@@ -48,7 +48,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_assert.h"
-#include "SDL_atomic.h"
 #include "SDL_stdinc.h"
 #include "SDL_clipboard.h"
 #include "SDL_mouse.h"
@@ -1493,246 +1492,44 @@ static void Con_Print (const char *txt)
 }
 
 
-// borrowed from uhexen2 by S.A. for new procs, LOG_Init, LOG_Close
-
-static char	logfilename[MAX_OSPATH];	// current logfile name
-static int	log_fd = -1;			// log file descriptor
-
-#include "vr/iw/console_logbuf.c" // QVR: the buffered console log and the run's console.log (LOG_Flush, LOG_Tick) (moved out as it was)
-
-/*
-================
-Con_DebugLog
-
-Writes msg to log if -condebug was specified on the command line
-
-Note: msg is expected to be in UTF-8, not Quake charset
-================
-*/
-void Con_DebugLog(const char *msg)
+// QVR BEGIN: formatting and logging are shared. Only this sink touches the interactive console.
+#define MAXPRINTMSG 4096
+static const double con_printredraw_gap = 0.1;
+static double con_lastprintredraw = -1.0; // seat-shared: one window
+void Con_PresentLine (const char *msg, qboolean safe)
 {
-	// QVR BEGIN: the buffered log and the run's console.log (console_logbuf.c)
-	int len = (int) strlen (msg);
-
-	// QVR: buffered (above); before the run's file is opened, kept for it while the buffer has room
-	if (!len || (log_run_ready && log_fd == -1 && log_run_fd == -1))
-		return;
-	SDL_AtomicLock (&log_lock);
-	if (log_len + len > (int) sizeof (log_buf))
-	{
-		if (log_run_ready)
-			LOG_FlushLocked ();
-		else
-			len = 0; // (the buffer full before the run's file: the first 64 KB kept)
-	}
-	if (len > (int) sizeof (log_buf))
-	{
-		LOG_WriteFd (&log_fd, msg, len);
-		LOG_WriteFd (&log_run_fd, msg, len);
-	}
-	else if (len)
-	{
-		memcpy (log_buf + log_len, msg, len);
-		log_len += len;
-	}
-	SDL_AtomicUnlock (&log_lock);
-	// QVR END
-}
-
-
-/*
-================
-Con_StripControlPrefixes
-================
-*/
-static const char *Con_StripControlPrefixes (const char *txt)
-{
-	// colored text
-	if (txt[0] == 1 || txt[0] == 2)
-		txt++;
-
-	// [skipnotify]
-	if (!Q_strncmp (txt, "[skipnotify]", 12))
-		txt += 12;
-
-	return txt;
-}
-
-
-/*
-================
-Con_Printf
-
-Handles cursor positioning, line wrapping, etc
-================
-*/
-#define	MAXPRINTMSG	4096
-// QVR BEGIN: a print's redraw while loading, rate-limited (Con_Printf)
-static const double con_printredraw_gap = 0.1;	// QVR: seconds between two prints' redraws
-static double con_lastprintredraw = -1.0;		// QVR: the last one's Sys_DoubleTime; seat-shared: the one window
-// QVR END
-void Con_Printf (const char *fmt, ...)
-{
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-	static qboolean	inupdate;
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
-
-// also echo to debugging console
-	Sys_Printf ("%s", Con_StripControlPrefixes (msg));
-
-	// QVR BEGIN: background threads log only (no console buffer, no GL)
-	// QVR: background file/map parsing may log, but must not touch the console buffer or GL.
-	if (!VR_OnMainThread ())
-		return;
-
-	VR_TestConsolePrint (msg); // QVR: vr_waitprint's wait for a line
-	VR_NoteConsolePrint (msg); // QVR: the voice notes' console ring (vr_notectx.cpp)
-	// QVR END
-
+	static qboolean inupdate;
+	VR_NoteConsolePrint (msg);
 	if (!con_initialized)
 		return;
-
-	if (cls.state == ca_dedicated)
-		return;		// no graphics mode
-
-// write it to the scrollable buffer
 	Con_Print (msg);
 
-// update the screen if the console is displayed
-	if (cls.signon != SIGNONS && !scr_disabled_for_loading && !VR_LoadPanelOwnsWindow ()) // QVR: not over the map load's panel (vr/vr_shaderload.cpp)
+	// Throttle startup bursts and guard against prints from inside SCR_UpdateScreen.
+	if (!safe && cls.signon != SIGNONS && !scr_disabled_for_loading && !VR_LoadPanelOwnsWindow ())
 	{
-	// protect against infinite loop if something in SCR_UpdateScreen calls
-	// Con_Printd
-		// QVR BEGIN: at most every con_printredraw_gap s (startupfast: a redraw for each line of a burst, 72 lines
-		// while the hub spawned, was seconds of the start-up on a flat screen); the frame after the burst draws its end
 		double now = Sys_DoubleTime ();
 		if (!inupdate && now - con_lastprintredraw >= con_printredraw_gap)
 		{
 			inupdate = true;
 			con_lastprintredraw = now;
-		// QVR END
+
 			SCR_UpdateScreen ();
 			inupdate = false;
 		}
 	}
 }
 
-/*
-================
-Con_DWarning -- ericw
- 
-same as Con_Warning, but only prints if "developer" cvar is set.
-use for "exceeds standard limit of" messages, which are only relevant for developers
-targetting vanilla engines
-================
-*/
-void Con_DWarning (const char *fmt, ...)
+void Con_PresentLink (const char *addr, const char *msg)
 {
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
+	conlink_t *link;
+	size_t len;
+	char *text;
 
-	if (!developer.value)
-		return;			// don't confuse non-developers with techie stuff...
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
-
-	Con_SafePrintf ("\x02Warning: ");
-	Con_Printf ("%s", msg);
-}
-
-/*
-================
-Con_Warning -- johnfitz -- prints a warning to the console
-================
-*/
-void Con_Warning (const char *fmt, ...)
-{
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
-
-	Con_SafePrintf ("\x02Warning: ");
-	Con_Printf ("%s", msg);
-}
-
-/*
-================
-Con_DPrintf
-
-A Con_Printf that only shows up if the "developer" cvar is set
-================
-*/
-void Con_DPrintf (const char *fmt, ...)
-{
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-
-	if (!developer.value)
-		return;			// don't confuse non-developers with techie stuff...
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
-
-	Con_SafePrintf ("%s", msg); //johnfitz -- was Con_Printf
-}
-
-/*
-================
-Con_DPrintf2 -- johnfitz -- only prints if "developer" >= 2
-
-currently not used
-================
-*/
-void Con_DPrintf2 (const char *fmt, ...)
-{
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-
-	if (developer.value >= 2)
+	if (!con_initialized)
 	{
-		va_start (argptr, fmt);
-		q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-		va_end (argptr);
-		Con_Printf ("%s", msg);
-	}
-}
-
-
-/*
-==================
-Con_LinkPrintf
-
-Prints text that opens a link when clicked
-==================
-*/
-void Con_LinkPrintf (const char *addr, const char *fmt, ...)
-{
-	conlink_t	*link;
-	size_t		len;
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-	char		*text;
-
-	// QVR BEGIN: a dedicated server has no console text
-	if (!con_initialized) // QVR: a dedicated server has no console text (con_totallines 0, divided by below): the text alone
-	{
-		va_start (argptr, fmt);
-		q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-		va_end (argptr);
 		Con_SafePrintf ("%s", msg);
 		return;
 	}
-	// QVR END
 
 	len = strlen (addr);
 	link = (conlink_t *) VR_HeapMalloc (sizeof (conlink_t) + len + 1); // QVR: the VR heap
@@ -1744,10 +1541,6 @@ void Con_LinkPrintf (const char *addr, const char *fmt, ...)
 	link->begin.line	= con_current;
 	link->begin.col		= con_x;
 	link->end			= link->begin;
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
 
 	Con_SafePrintf ("\x02%s", msg);
 
@@ -1769,39 +1562,7 @@ void Con_LinkPrintf (const char *addr, const char *fmt, ...)
 		}
 	}
 }
-
-
-/*
-==================
-Con_SafePrintf
-
-Okay to call even when the screen can't be updated
-==================
-*/
-void Con_SafePrintf (const char *fmt, ...)
-{
-	va_list		argptr;
-	char		msg[MAXPRINTMSG];
-	int		temp;
-
-	va_start (argptr, fmt);
-	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
-	va_end (argptr);
-
-	// QVR BEGIN: background threads: no loading flag race
-	// QVR: never race the main thread's loading flag; Con_Printf keeps worker output in the log.
-	if (!VR_OnMainThread ())
-	{
-		Con_Printf ("%s", msg);
-		return;
-	}
-	// QVR END
-
-	temp = scr_disabled_for_loading;
-	scr_disabled_for_loading = true;
-	Con_Printf ("%s", msg);
-	scr_disabled_for_loading = temp;
-}
+// QVR END
 
 /*
 ================
@@ -2874,52 +2635,4 @@ void Con_NotifyBox (const char *text)
 	realtime = 0;		// put the cursor back to invisible
 }
 
-
-void LOG_Init (quakeparms_t *parms)
-{
-	time_t	inittime;
-	char	session[24];
-
-	atexit (LOG_AtExit); // QVR: the buffered lines (above) out at exit() (Sys_Error's, the bug report's)
-	if (!COM_CheckParm("-condebug"))
-		return;
-
-	inittime = time (NULL);
-	strftime (session, sizeof(session), "%m/%d/%Y %H:%M:%S", localtime(&inittime));
-	// QVR BEGIN: -condebugfile: the log elsewhere (the multiplayer harness)
-	// QVR: -condebugfile <path>: the log there instead (several games sharing one basedir: the multiplayer harness)
-	if (COM_CheckParm ("-condebugfile") && COM_CheckParm ("-condebugfile") + 1 < com_argc)
-		q_strlcpy (logfilename, com_argv[COM_CheckParm ("-condebugfile") + 1], sizeof(logfilename));
-	else
-		q_snprintf (logfilename, sizeof(logfilename), "%s/qconsole.log", parms->basedir);
-	// QVR END
-
-//	unlink (logfilename);
-
-	log_fd = open (logfilename, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-	if (log_fd == -1)
-	{
-		fprintf (stderr, "Error: Unable to create log file %s\n", logfilename);
-		return;
-	}
-
-	Con_DebugLog (va("LOG started on: %s \n", session));
-
-}
-
-#include "vr/iw/console_logrun.c" // QVR: LOG_OpenRun, the run's console.log opened (moved out as it was)
-
-void LOG_Close (void)
-{
-	// QVR BEGIN: the buffered log flushed and the run's console.log closed
-	SDL_AtomicLock (&log_lock);
-	LOG_FlushLocked ();
-	if (log_fd != -1)
-		close (log_fd);
-	if (log_run_fd != -1)
-		close (log_run_fd);
-	log_fd = log_run_fd = -1;
-	SDL_AtomicUnlock (&log_lock);
-	// QVR END
-}
-
+// QVR: LOG_Init and LOG_Close now live with the other process logs in vr_runlogs.cpp.

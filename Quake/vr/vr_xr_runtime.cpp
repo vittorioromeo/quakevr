@@ -1700,10 +1700,6 @@ void loaderDebug()
 #endif
 }
 
-const char* loaderOutputPath()
-{
-    return va("%s/qvr_openxr_loader.txt", com_gamedir);
-}
 
 void captureLoaderOutput(const char* call)
 {
@@ -1844,10 +1840,6 @@ void runtimeUnavailable(const Attempt& attempt)
 #endif
 }
 
-const char* logPath()
-{
-    return va("%s/qvr_openxr.txt", com_gamedir);
-}
 
 void beginLog()
 {

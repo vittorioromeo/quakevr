@@ -5,13 +5,11 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api_runtime.h"
 
 struct cvar_s;
 
 namespace qvr::testbatch
 {
-void registerCommands(); // vr_test_snapshot, vr_test_reset, vr_waituntil, vr_waitprint
 
 // The tests' one cvar snapshot (design review 7): cvars' values kept to be put back. vr_test_snapshot takes every cvar
 // and every data table's value (takeAll: their stand-ins, standInTables(), as a case sets them by name; vr_test_reset
@@ -50,5 +48,3 @@ private:
     bool                                        all_{false};
 };
 } // namespace qvr::testbatch
-
-extern "C" void VR_TestConsolePrint(const char* text); // Con_Printf (the main thread's): vr_waitprint's text, if waiting

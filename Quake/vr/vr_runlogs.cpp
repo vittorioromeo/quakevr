@@ -2,7 +2,7 @@
 // the bug report made from them.
 //
 // <game folder>/logs/<date>_<time>/, a folder a run (the newest 5 kept: older ones removed as a run starts):
-//   - console.log: the console from its first line (buffered, a write a second: console.c, LOG_OpenRun);
+//   - console.log: the console from its first line (buffered, a write a second: LOG_OpenRun);
 //   - system.txt: the build, the command line, Windows' version, the GPU and its driver, each VR start's runtime with
 //     the API layers and overlays around it, the incidents (below);
 //   - qvr_openxr.txt: the VR starts' log (vr_xr_runtime.hpp: what <game folder>/qvr_openxr.txt gets, this run's);
@@ -27,9 +27,9 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "vr_display_notice.hpp"
+#include "vr_report_view.hpp"
 #include "vr_runlogs.hpp"
-#include "vr_xr_runtime.hpp"
+#include "vr_xr_log_paths.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memmove.hpp"
@@ -44,6 +44,9 @@
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 
+#include "cvars/vr_cvars_misc_l.hpp"
+#include "SDL_atomic.h"
+#include <fcntl.h>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -51,6 +54,7 @@
 #ifdef _WIN32
     #include "q_windows.h"
     #include <shellapi.h>
+    #include <io.h>
 #else
     #include <dirent.h>
     #include <limits.h>
@@ -69,8 +73,6 @@ extern "C" char com_gamedir[];
 #ifndef _WIN32
 extern "C" char com_cmdline[]; // (common.c: the command line, as one line)
 #endif
-extern "C" void LOG_OpenRun(const char* path);
-extern "C" void LOG_Flush(void);
 
 namespace
 {
@@ -91,17 +93,31 @@ struct IdCount
     char     what[96]{};
 };
 
+// Shared by the process, including workers that print before a run directory exists.
+struct ConsoleLog
+{
+    SDL_SpinLock lock{};
+    int          debug = -1;
+    int          run   = -1;
+    bool         ready = false;
+    char         data[65536]{};
+    int          used    = 0;
+    double       flushed = 0;
+};
+
 struct RunlogsState
 {
-    bool     begun = false;
-    char     dir[1024]{}; // <game folder>/logs/<stamp> ("" without one)
-    char     stamp[nameSize]{};
-    time_t   began     = 0;
-    FILE*    xr        = nullptr; // openxr_debug.log, opened at the first message
-    bool     xrOpened  = false;
-    unsigned xrTotal   = 0;
-    unsigned xrWritten = 0;
-    IdCount  xrIds[idSlots]{};
+    ConsoleLog          console;
+    runlogs::ReportView report{};
+    bool                begun = false;
+    char                dir[1024]{}; // <game folder>/logs/<stamp> ("" without one)
+    char                stamp[nameSize]{};
+    time_t              began     = 0;
+    FILE*               xr        = nullptr; // openxr_debug.log, opened at the first message
+    bool                xrOpened  = false;
+    unsigned            xrTotal   = 0;
+    unsigned            xrWritten = 0;
+    IdCount             xrIds[idSlots]{};
 #ifdef _WIN32
     SRWLOCK lock = SRWLOCK_INIT; // the messenger is called from the runtime's threads too
 #else
@@ -860,12 +876,8 @@ bool makeReport(bool lastRun, char* out, za::SizeT outSize)
     summary += va("Build: %s\n", VR_BuildInfo());
     summary += va("%s: %s\n", osLabel, osVersion());
     summary += va("Game folder: %s\n", com_gamedir);
-    if (!lastRun)
-    {
-        const char* status = xrruntime::statusLine();
-        summary += va("OpenXR now: %s\n", status[0] ? status : "the OpenXR backend hasn't started");
-    }
-    summary += va("OpenXR %s\n", xrruntime::layersAndOverlays().cStr());
+    if (logs.report.appendXR)
+        logs.report.appendXR(summary, lastRun);
 
     // The newest runs (this one, or the last), oldest of them first.
     char parent[1100];
@@ -973,7 +985,8 @@ void bugreport_f()
         "Bug report saved: %s\n",
         shown);
     Con_Printf("Attach it to your bug report, with what you were doing (it has this run's and the last run's logs).\n");
-    SCR_CenterPrintFor(va("Bug report saved:\n%s", shown), 6.f);
+    if (logs.report.saved)
+        logs.report.saved(shown);
     openFolder(path, true);
 }
 
@@ -1076,6 +1089,11 @@ void runlogsStatus_f()
 
 namespace qvr::runlogs
 {
+void attachReportView(ReportView view)
+{
+    logs.report = view;
+}
+
 
 const char* dir()
 {
@@ -1261,4 +1279,159 @@ extern "C" void VR_LogsInit(void)
 {
     Cmd_AddCommand("bugreport", bugreport_f);
     Cmd_AddCommand("vr_logs_status", runlogsStatus_f);
+}
+
+namespace
+{
+void writeLog(int& fd, const char* data, int length)
+{
+    while (fd != -1 && length > 0)
+    {
+        const auto written = write(fd, data, length);
+        if (written <= 0)
+        {
+            close(fd);
+            fd = -1;
+            fprintf(stderr, "Error writing to log file\n");
+            return;
+        }
+        data += written;
+        length -= static_cast<int>(written);
+    }
+}
+
+void writeBoth(ConsoleLog& c, const char* data, int length)
+{
+    writeLog(c.debug, data, length);
+    writeLog(c.run, data, length);
+}
+
+void flushConsole(ConsoleLog& c)
+{
+    writeBoth(c, c.data, c.used);
+    c.used    = 0;
+    c.flushed = Sys_DoubleTime();
+}
+
+int openLog(const char* path)
+{
+    const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd == -1)
+        fprintf(stderr, "Error: Unable to create log file %s\n", path);
+    return fd;
+}
+
+void sessionHeader(char (&out)[64])
+{
+    const time_t now = time(nullptr);
+    strftime(out, sizeof(out), "LOG started on: %m/%d/%Y %H:%M:%S \n", localtime(&now));
+}
+} // namespace
+
+extern "C" void LOG_Init(const char* basedir)
+{
+    atexit(LOG_Flush);
+    if (!COM_CheckParm("-condebug"))
+        return;
+
+    char      path[MAX_OSPATH];
+    const int arg = COM_CheckParm("-condebugfile");
+    if (arg && arg + 1 < com_argc)
+        q_strlcpy(path, com_argv[arg + 1], sizeof(path));
+    else
+        q_snprintf(path, sizeof(path), "%s/qconsole.log", basedir);
+
+    auto& c = logs.console;
+    c.debug = openLog(path);
+    if (c.debug != -1)
+    {
+        char header[64]{};
+        sessionHeader(header);
+        Con_DebugLog(header);
+    }
+}
+
+extern "C" void LOG_OpenRun(const char* path)
+{
+    auto& c = logs.console;
+    SDL_AtomicLock(&c.lock);
+    if (path)
+    {
+        c.run = openLog(path);
+        char header[64]{};
+        sessionHeader(header);
+        writeLog(c.run, header, static_cast<int>(ZA_STRLEN(header)));
+    }
+    c.ready = true;
+    flushConsole(c);
+    SDL_AtomicUnlock(&c.lock);
+}
+
+extern "C" void Con_DebugLog(const char* msg)
+{
+    if (!*msg)
+        return;
+
+    auto&         c        = logs.console;
+    const int     size     = static_cast<int>(ZA_STRLEN(msg));
+    constexpr int capacity = sizeof(c.data);
+    SDL_AtomicLock(&c.lock);
+    if (c.ready || size <= capacity - c.used)
+    {
+        // Until LOG_OpenRun, keep the first 64 KiB for the run's console.log.
+        if (size > capacity - c.used)
+            flushConsole(c);
+        if (size > capacity)
+            writeBoth(c, msg, size);
+        else
+        {
+            ZA_MEMMOVE(c.data + c.used, msg, size);
+            c.used += size;
+        }
+    }
+    SDL_AtomicUnlock(&c.lock);
+}
+
+extern "C" void LOG_Tick()
+{
+    auto& c = logs.console;
+    if (!SDL_AtomicTryLock(&c.lock))
+        return; // A worker is printing. Retry next frame.
+    if (c.used && c.ready && (vr_log_flush_frames.value || Sys_DoubleTime() - c.flushed >= 1.0))
+        flushConsole(c);
+    SDL_AtomicUnlock(&c.lock);
+}
+
+extern "C" void LOG_Flush()
+{
+    auto& c = logs.console;
+    // Crash reporting must still drain the buffer if a stopped thread owns the lock.
+    const bool locked = SDL_AtomicTryLock(&c.lock);
+    if (c.ready || c.debug != -1)
+        flushConsole(c);
+    if (locked)
+        SDL_AtomicUnlock(&c.lock);
+}
+
+extern "C" void LOG_Close()
+{
+    auto& c = logs.console;
+    SDL_AtomicLock(&c.lock);
+    flushConsole(c);
+    if (c.debug != -1)
+        close(c.debug);
+    if (c.run != -1)
+        close(c.run);
+    c.debug = c.run = -1;
+    SDL_AtomicUnlock(&c.lock);
+}
+
+const char* qvr::xrruntime::logPath()
+{
+    return va("%s/qvr_openxr.txt", com_gamedir);
+}
+
+const char* qvr::xrruntime::loaderOutputPath()
+{
+    return va("%s/qvr_openxr_loader.txt", com_gamedir);
 }

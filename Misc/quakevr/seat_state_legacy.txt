@@ -86,8 +86,6 @@ Quake/console.c|con_totallines 1
 Quake/console.c|con_vislines 1
 Quake/console.c|con_x 1
 Quake/console.c|key_tabpartial 1
-Quake/console.c|log_fd 1
-Quake/console.c|logfilename 1
 Quake/console.c|tablist 1
 Quake/console.c|vr_con_kind 1
 Quake/console.c|vr_con_server 1
@@ -769,12 +767,6 @@ Quake/vr/iw/cl_main_seats.c|@cl 2
 Quake/vr/iw/cl_main_seats.c|@cls 15
 Quake/vr/iw/common_parmimplied.c|implied_parm_count 1
 Quake/vr/iw/common_parmimplied.c|implied_parms 1
-Quake/vr/iw/console_logbuf.c|log_buf 1
-Quake/vr/iw/console_logbuf.c|log_flushed 1
-Quake/vr/iw/console_logbuf.c|log_len 1
-Quake/vr/iw/console_logbuf.c|log_lock 1
-Quake/vr/iw/console_logbuf.c|log_run_fd 1
-Quake/vr/iw/console_logbuf.c|log_run_ready 1
 Quake/vr/iw/console_mod_state.c|con_buttonargs 1
 Quake/vr/iw/console_mod_state.c|con_buttonlabels 1
 Quake/vr/iw/gl_fog_check.c|@cl 9

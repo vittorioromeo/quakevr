@@ -37,6 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"
+#include "host_local.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "server.h"
@@ -1846,7 +1847,7 @@ void Host_Init (void)
 	AsyncQueue_Init (&async_queue, 1024);
 	Cbuf_Init ();
 	Cmd_Init ();
-	LOG_Init (host_parms);
+	LOG_Init (host_parms->basedir); // QVR: pass the directory alone
 	Cvar_Init (); //johnfitz
 	Memory_InitCvars (); // QVR: vr_zone_threadcheck
 	COM_Init ();
@@ -1854,6 +1855,10 @@ void Host_Init (void)
 	// QVR BEGIN: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_SetCrashDir (com_gamedir); // QVR: crash reports in <game folder>/crash (quakevr/crash; vr_crash.cpp)
 	VR_StartupLogOpen (); // QVR: the start-up trace's file, quakevr/startup.log (vr_startlog.cpp)
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		VR_AttachReportView ();
+#endif
 	VR_LogsBegin (); // QVR: every run's logs in <game folder>/logs/<date>_<time>; -bugreport makes the report and exits (vr/vr_runlogs.cpp)
 	VR_DiagnosticsBegin (); // QVR: -diagnostics: everything in <game folder>/diagnostics/<date>_<time> (vr/vr_diagnostics.cpp)
 	VR_TimeMark ("filesystem (paks, game dirs)"); // QVR
@@ -1876,6 +1881,7 @@ void Host_Init (void)
 	VR_TimeMark ("console, progs, models, net, server init"); // QVR
 	VR_StepBegin ("VR init (cvars, commands)"); // QVR
 	VR_Init (); // QVR
+	VR_TestCommands (); // QVR: command tests also run on hosts without a view
 	VR_MpTestInit (); // QVR: -cmdinbox, vr_mp_mark, vr_mp_status (vr/vr_mptest.cpp)
 	VR_ServerStatusInit (); // QVR: vr_sv_status_now (vr/vr_svstatus.cpp)
 	VR_TimeMark ("VR init (cvars, commands)"); // QVR
@@ -2092,12 +2098,13 @@ int VR_HostAllowsInput (int multiplayer)
 // QVR END
 
 // QVR BEGIN: the command buffer runs with or without a local client
-const cmd_seats_t *Host_CommandSeats (void)
+const host_local_t *Host_LocalClient (void)
 {
 #ifdef QVR_DEDICATED
 	return NULL;
 #else
-	static const cmd_seats_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand};
+	static const host_local_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand,
+		Con_PresentLine, Con_PresentLink};
 	return isDedicated ? NULL : &seats;
 #endif
 }

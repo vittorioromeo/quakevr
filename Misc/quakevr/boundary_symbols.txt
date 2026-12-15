@@ -57,7 +57,6 @@ server -> client ?changes@worldrelight@qvr@@YAIXZ
 server -> client ?channel@observation@climbrope@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?chunkLive@grass@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clampValue@calibration@mpavatar@qvr@@YAHHH@Z
-server -> client ?clear@CvarSnapshot@testbatch@qvr@@QEAAXXZ
 server -> client ?clear@brushlight@qvr@@YAXXZ
 server -> client ?clearClients@clientworld@qvr@@YAXXZ
 server -> client ?clearLocalHistory@tips@qvr@@YAXPEBD@Z
@@ -392,7 +391,6 @@ server -> client ?resolve@teleport@qvr@@YA?AUAim@12@AEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?respawn@detail@rigstudio@qvr@@YAXXZ
 server -> client ?respawnAs@pages@posestudio@qvr@@YA_NHHH@Z
 server -> client ?restPlaced@layout@beastarmour@qvr@@YAXAEBUSlot@123@AEBU?$vec@$02M$0A@@glm@@PEBMMAEAUPlaced@123@@Z
-server -> client ?restore@CvarSnapshot@testbatch@qvr@@QEBAXXZ
 server -> client ?restoreEquipment@clientworld@qvr@@YAXXZ
 server -> client ?restoreMine@Kind@presetcore@qvr@@QEAA_N_N@Z
 server -> client ?restoreMine@gorepresets@qvr@@YA_NXZ
@@ -507,8 +505,6 @@ server -> client ?sync@brushlight@qvr@@YAXXZ
 server -> client ?sync@gorepresets@qvr@@YAXXZ
 server -> client ?sync@worldrelight@qvr@@YAXXZ
 server -> client ?syncClassic@gameplaypresets@qvr@@YAXXZ
-server -> client ?take@CvarSnapshot@testbatch@qvr@@QEAAXPEAUcvar_s@@@Z
-server -> client ?takeAll@CvarSnapshot@testbatch@qvr@@QEAAXXZ
 server -> client ?target@crosshair@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?testAim_f@local@toolgun@qvr@@YAXXZ
 server -> client ?testAngles@local@toolgun@qvr@@YAXMM@Z
@@ -599,9 +595,7 @@ shared -> client ?endPreview@bodycal@qvr@@YAXXZ
 shared -> client ?firstStartForGpu@gfxpresets@qvr@@YAXXZ
 shared -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 shared -> client ?info_f@bodyclone@qvr@@YAXXZ
-shared -> client ?layersAndOverlays@xrruntime@qvr@@YA?AVString@za@@XZ
 shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
-shared -> client ?logPath@xrruntime@qvr@@YAPEBDXZ
 shared -> client ?mapBspxLump@relight@qvr@@YA?AV?$Vector@E@za@@PEBD0@Z
 shared -> client ?matchingLevel@gfxpresets@qvr@@YAHXZ
 shared -> client ?migrate@bodycal@qvr@@YAXXZ
@@ -615,7 +609,6 @@ shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
-shared -> client ?statusLine@xrruntime@qvr@@YAPEBDXZ
 shared -> client ?stepBegin@loadbar@qvr@@YAXPEBD@Z
 shared -> client ?stepEnd@loadbar@qvr@@YAXXZ
 shared -> client ?texture@ladders@qvr@@YAPEAUtexture_s@@PEBD@Z
