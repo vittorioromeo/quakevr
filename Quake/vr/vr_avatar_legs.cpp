@@ -1,8 +1,9 @@
 // vr_avatar_legs.cpp -- the body's legs (see vr_avatar.hpp): their clock, walking, wading and swimming, standing
 //    steps, and the legs' IK. Moved out of vr_avatar.cpp; what they share is vr_avatar_internal.hpp.
 
+#include "vr_avatar_hosted.hpp"
 #include "q_types.h"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include <glm/vec2.hpp>
@@ -25,9 +26,6 @@
 #include "vr_flatlegsweep.hpp"
 #include "vr_walljump.hpp"
 #include "vr_climb.hpp"
-#include "progs.h"
-#include "server.h"
-#include "vr_progs.hpp"
 #include "vr_slide.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
@@ -289,12 +287,7 @@ using geom::smooth01;
         return true;
     }
     const int ent = subject ? subject->player : cl.viewentity;
-    if (!sv.active || ent <= 0)
-    {
-        return false;
-    }
-    progs::ServerVm vm; // (the client's frame: the edict's number is the server's)
-    return qcvm && ent < qcvm->num_edicts && slide::onServer(EDICT_NUM(ent));
+    return avatarhost::sliding(ent);
 }
 
 // The leg from the hip to the ankle, metres of the body.

@@ -11942,3 +11942,9 @@ Windows dev and both release variants, Android native, boundary probes, mock hea
 Pass the movement dispatch seat to preference, colour, control scheme and held-pose senders. Reset incoming colour, clothes and icon data with its connection. Keep a single broadcast snapshot per map. Menu highlights use server status, the pose studio receives its clock from the VM caller, and melee timing builds server-only.
 
 Windows dev and release with and without tests, Android native, boundary probes, both network seat matrices, preferences, cosmetics and schemes passed. Colour and clothing checks 14 + 56, melee timing 4 groups, highlights 33 checks passed.
+
+### Separate hosted avatar queries from client pose solvers (2026-12-15)
+
+Climbing uses the hosted trace for the viewing seat and the posed entity. Movement samples supply stance and swimming inputs. Slide, ledge and avatar test operations stay on the server. Crouch tests locate the other seat by loopback rather than assuming it occupies slot 1.
+
+Windows dev, both release checks, Android native, boundary checks, multiplayer avatar, body, flat body, seat, swim and climb tests passed. Flatscreen slide and lean 33/33 and crouch 19/19 twice. The remote stomp and split crouched-aim failures also reproduce on preceding builds as tracked in BACKLOG.

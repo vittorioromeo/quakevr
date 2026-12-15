@@ -8,6 +8,8 @@
 // the eye; the slide's buttocks on the floor, the hips' holsters by the legs, the ammo pouch at the belt, the hips
 // eased round after a turn of the view past the legs' most twist. Prints "body_lie_test: N passed, M failed".
 
+#include "vr_local_motion.hpp"
+#include "vr_avatar_hosted.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_body.hpp"
@@ -16,8 +18,6 @@
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "world.h"
@@ -28,10 +28,9 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hull.hpp"
-#include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -307,8 +306,8 @@ void testFrame()
     {
         return;
     }
-    const edict_t* pl = progs::localPlayer();
-    if (!pl || flatplay::active() == test.vr)
+    const auto pl = localmotion::hosted(CL_SeatIndex());
+    if (!pl.valid || flatplay::active() == test.vr)
     {
         check(false,
               test.vr ? "a headset game you host is needed (vr: not -flatscreenmode)"
@@ -430,8 +429,8 @@ void testFrame()
             break;
         case 4: // running up to speed (the stance turn on a long gun)
         {
-            const float speed = glm::length(glm::vec2{pl->v.velocity[0], pl->v.velocity[1]});
-            if (speed > 300.f && (static_cast<int>(pl->v.flags) & FL_ONGROUND) && in > 0.5)
+            const float speed = glm::length(glm::vec2{pl.velocity[0], pl.velocity[1]});
+            if (speed > 300.f && pl.onGround && in > 0.5)
             {
                 test.stanceBefore = measure().yawOff;
                 test.startsBefore = slidesound::starts();
@@ -564,8 +563,8 @@ void testFrame()
             break;
         case 7: // a second slide: up to speed again (past the cooldown)
         {
-            const float speed = glm::length(glm::vec2{pl->v.velocity[0], pl->v.velocity[1]});
-            if (speed > 300.f && (static_cast<int>(pl->v.flags) & FL_ONGROUND) && in > 0.8)
+            const float speed = glm::length(glm::vec2{pl.velocity[0], pl.velocity[1]});
+            if (speed > 300.f && pl.onGround && in > 0.8)
             {
                 Cbuf_InsertText("+flatcrouch\n");
                 next(8);
@@ -740,15 +739,7 @@ void sbPlace()
     const SlideBackCase& c = slideBackCases[sb.at];
     // The view turned so that the slide heads the way the test started facing (open floor from the start spot).
     // (Not setpos: it turns noclip on.)
-    if (edict_t* pl = progs::localPlayer())
-    {
-        progs::ServerVm vm;
-        pl->v.origin[0]   = sb.start.x;
-        pl->v.origin[1]   = sb.start.y;
-        pl->v.origin[2]   = sb.start.z;
-        pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
-        SV_LinkEdict(pl, false);
-    }
+    avatarhost::place(CL_SeatIndex(), sb.start);
     cl.viewangles[YAW]       = sb.startYaw - c.velOff;
     const int       keep     = sb.at;
     const glm::vec3 start    = sb.start;
@@ -786,8 +777,8 @@ void slideBackFrame()
     {
         return;
     }
-    const edict_t* pl = progs::localPlayer();
-    if (!pl || !flatplay::active())
+    const auto pl = localmotion::hosted(CL_SeatIndex());
+    if (!pl.valid || !flatplay::active())
     {
         sbCheck(false, "a flat-screen game you host is needed");
         sbNext(99);
@@ -801,7 +792,7 @@ void slideBackFrame()
         Cbuf_InsertText("-flatcrouch\n");
         sbNext(99);
     }
-    const float speed = pl ? glm::length(glm::vec2{pl->v.velocity[0], pl->v.velocity[1]}) : 0.f;
+    const float speed = glm::length(glm::vec2{pl.velocity});
     switch (sb.phase)
     {
         case 1: // placed: standing still, out of any slide and its cooldown
@@ -812,7 +803,7 @@ void slideBackFrame()
             }
             break;
         case 2: // running up to speed
-            if (in > 0.6 && speed > vr_flat_slide_min.value + 40.f && (static_cast<int>(pl->v.flags) & FL_ONGROUND))
+            if (in > 0.6 && speed > vr_flat_slide_min.value + 40.f && pl.onGround)
             {
                 Cbuf_InsertText("+flatcrouch\n");
                 sbNext(3);
@@ -920,7 +911,7 @@ void slideBackFrame()
                 sb.kneeLast[side] = knee[side];
             }
             const float velOff = glm::radians(
-                geom::yawDelta(geom::yawOf(glm::vec3{pl->v.velocity[0], pl->v.velocity[1], 0.f}), view));
+                geom::yawDelta(geom::yawOf(glm::vec3{pl.velocity[0], pl.velocity[1], 0.f}), view));
             sb.velOffSum += glm::vec2{za::cos(velOff), za::sin(velOff)};
             sb.frames++;
             if (sb.shot && sb.frames == 50 && sb.at < 2)
@@ -939,15 +930,15 @@ void slideBackFrame()
 
 void slideBackTest_f()
 {
-    const edict_t* pl = progs::localPlayer();
-    if (!pl)
+    const auto pl = localmotion::hosted(CL_SeatIndex());
+    if (!pl.valid)
     {
         Con_Printf("flatslideback: a game you host is needed\n");
         return;
     }
     sb          = SlideBackTest{};
     sb.shot     = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shot");
-    sb.start    = glm::vec3{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+    sb.start    = pl.origin;
     sb.startYaw = cl.viewangles[YAW];
     Con_Printf("flatslideback: from %.0f %.0f %.0f, the slides heading yaw %.0f\n", sb.start.x, sb.start.y, sb.start.z, sb.startYaw);
     probe.armed = true;
@@ -1040,7 +1031,7 @@ void crouchLeanFrame()
     {
         return;
     }
-    if (clt.phase != 99 && (!progs::localPlayer() || !flatplay::active()))
+    if (clt.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || !flatplay::active()))
     {
         cltCheck(false, "a flat-screen game you host is needed");
         cltNext(99);
@@ -1207,7 +1198,7 @@ void crouchAdsFrame()
     {
         return;
     }
-    if (cat.phase != 99 && (!progs::localPlayer() || !flatplay::active()))
+    if (cat.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || !flatplay::active()))
     {
         catCheck(false, "a flat-screen game you host is needed");
         catNext(99);
@@ -1315,30 +1306,13 @@ void crouchAdsTest_f()
     if (cat.seatSlot >= 0)
     {
         // Seat 2's player (seat_join first) put 64 units ahead of seat 1, turned to face him: seat 1 sees him from the front.
-        edict_t* me  = progs::localPlayer();
-        edict_t* him = cat.seatSlot < svs.maxclients && svs.clients[cat.seatSlot].active
-                           ? svs.clients[cat.seatSlot].edict
-                           : nullptr;
-        if (!me || !him)
+        cat.seatSlot = avatarhost::faceObserver(CL_SeatIndex(), 1, cl.viewangles[YAW]);
+        if (cat.seatSlot < 0)
         {
             Con_Printf("flatcrouchads: seat 2 is needed (a local coop game, seat_join)\n");
             cat = CrouchAdsTest{};
             return;
         }
-        const progs::ServerVm vm;
-        const float           yaw = cl.viewangles[YAW];
-        glm::vec3             fwd, right, up;
-        hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
-        for (int k = 0; k < 3; k++)
-        {
-            him->v.origin[k]   = me->v.origin[k] + (k < 2 ? fwd[k] * 64.f : 0.f);
-            him->v.velocity[k] = 0.f;
-        }
-        him->v.angles[PITCH] = 0.f;
-        him->v.angles[YAW]   = yaw + 180.f;
-        him->v.angles[ROLL]  = 0.f;
-        him->v.fixangle      = 1.f;
-        SV_LinkEdict(him, false);
         Cbuf_InsertText("seat 2 -flatcrouch\nseat 2 vr_flat_aim 1\n");
     }
     else
@@ -1534,7 +1508,7 @@ void crouchTestFrame()
     {
         return;
     }
-    if (ct.phase != 99 && (!progs::localPlayer() || flatplay::active()))
+    if (ct.phase != 99 && (!localmotion::hosted(CL_SeatIndex()).valid || flatplay::active()))
     {
         ctCheck(false, "a headset game you host is needed (not -flatscreenmode)");
         ctNext(99);

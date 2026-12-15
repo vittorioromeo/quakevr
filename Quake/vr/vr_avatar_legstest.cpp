@@ -19,15 +19,14 @@
 // run's bounce small and level, crouched the knees ahead of the hips and the feet under the body. `shots` with it: one
 // cycle of screenshots from the side and from the front for each (vr_body_legs_cam's camera following the body; a
 // `legshot` line each), for Misc/quakevr/legs_shots.py. Verdict legs.
+#include "vr_avatar_hosted.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "progs.h"
-#include "server.h"
 #include "vr_testkit.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
@@ -813,36 +812,7 @@ void next(int p)
 // field clear: every monster is removed while it runs (QC's remove()).
 void clearField()
 {
-    if (!sv.active)
-    {
-        return;
-    }
-    qcvm_t* const was = qcvm;
-    if (was != &sv.qcvm)
-    {
-        if (was)
-        {
-            PR_SwitchQCVM(nullptr);
-        }
-        PR_SwitchQCVM(&sv.qcvm);
-    }
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (!e->free && (static_cast<int>(e->v.flags) & FL_MONSTER))
-        {
-            ED_Free(e);
-            lt.cleared++;
-        }
-    }
-    if (was != &sv.qcvm)
-    {
-        PR_SwitchQCVM(nullptr);
-        if (was)
-        {
-            PR_SwitchQCVM(was);
-        }
-    }
+    lt.cleared += avatarhost::clearField();
 }
 
 void frame(const Body& b)

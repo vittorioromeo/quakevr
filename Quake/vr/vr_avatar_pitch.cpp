@@ -14,6 +14,8 @@
 // its share, straightens the crouched trunk (solveTorso) and lays the legs on the floor behind (solveLeg); the arms
 // follow the controllers from wherever the turned chest puts the shoulders.
 
+#include "vr_local_motion.hpp"
+#include "vr_avatar_hosted.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
@@ -31,8 +33,6 @@
 #include <glm/gtc/quaternion.hpp>
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -43,12 +43,11 @@
 #include "vr_geom.hpp"
 #include "vr_hull.hpp"
 #include "vr_ledges.hpp"
-#include "vr_progs.hpp"
 #include <stdio.h>
 #include "vr_testkit.hpp"
 #include "vr_proneroll.hpp"
 #include "vr_slide.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -168,11 +167,11 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 // top out of the water, water in the drop in front of it no more than LEDGE_WATER_BELOW under the lip. -1: none.
 [[nodiscard]] float nearestExitLedge(const glm::vec3& head, float range, glm::vec3* at = nullptr, glm::vec3* out = nullptr)
 {
-    if (range <= 0.f || !progs::localPlayer() || !sv.worldmodel)
+    if (range <= 0.f)
     {
         return -1.f;
     }
-    const ledges::Map* m = ledges::of(sv.worldmodel);
+    const ledges::Map* m = avatarhost::ledgeMap(CL_SeatIndex());
     if (!m)
     {
         return -1.f;
@@ -501,16 +500,16 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Fully under water: Quake's own waterlevel (the eyes under) and ground, from the server's player; a client of
     // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has
     // him (avatar::Subject, from his avatar: MP_PLAN.md, B5b).
-    const edict_t* pl = posingOther() ? nullptr : progs::localPlayer();
+    const auto pl = posingOther() ? localmotion::Sample{} : localmotion::hosted(CL_SeatIndex());
     if (posingOther())
     {
         p.waterlevel = subject->waterlevel;
         p.onGround   = subject->onGround;
     }
-    else if (pl)
+    else if (pl.valid)
     {
-        p.waterlevel = static_cast<int>(pl->v.waterlevel);
-        p.onGround   = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+        p.waterlevel = pl.waterLevel;
+        p.onGround   = pl.onGround;
     }
     else
     {
@@ -551,9 +550,9 @@ void updateBodyPitch(const hands::State& s, float dt)
     const float torso = glm::distance(bind().pos[Pelvis], bind().pos[Head]) * m2w;
     // (Over the box's own floor where the server has him: the headset's calibrated height put the hips 2 units up.)
     float eyeOverBox = eyeOverFloor;
-    if (pl)
+    if (pl.valid)
     {
-        eyeOverBox = s.head.z - (pl->v.origin[2] + pl->v.mins[2]);
+        eyeOverBox = s.head.z - (pl.origin[2] + pl.mins[2]);
     }
     float neckOverFloor = eyeOverBox - vr_body_eye_up.value * m2w;
     // liedown2: a headset's own body, the neck under the eye as solveTorso hangs the trunk from it (standingTop: the

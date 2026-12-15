@@ -2,8 +2,8 @@
 //    by traces, the steps between them, the hanging legs, the logs. Moved out of vr_avatar.cpp; what they share
 //    is vr_avatar_internal.hpp.
 
-#include "vr_trace.hpp"
-#include "vr_progs.hpp"
+#include "vr_avatar_hosted.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include <glm/vec2.hpp>
@@ -14,7 +14,6 @@
 #include <glm/gtc/constants.hpp>
 #include "sys.h"
 #include "common.h"
-#include "progs.h"
 #include "console.h"
 #include "client.h"
 #include "world.h"
@@ -94,22 +93,23 @@ struct FootHit
 // own box); none without one (a client of another server has no world to trace: another's feet hang, as yours do).
 [[nodiscard]] FootHit footTrace(const glm::vec3& a, const glm::vec3& z)
 {
-    FootHit h;
-    if (!progs::localPlayer())
-    {
+    FootHit    h;
+    const auto hit = worldtrace::hostedMove(CL_SeatIndex(),
+                                            a,
+                                            glm::vec3{0.f},
+                                            glm::vec3{0.f},
+                                            z,
+                                            MOVE_NOMONSTERS,
+                                            posingOther() ? subject->player : 0);
+    if (!hit)
         return h;
-    }
     climbing.traces++;
-    const progs::ServerVm vm; // (drawing: the client's VM, or none, is in)
-    edict_t*              pass = posingOther() && subject->player > 0 && subject->player < qcvm->num_edicts
-                                     ? EDICT_NUM(subject->player)
-                                     : progs::localPlayer();
-    const trace_t         tr   = worldtrace::serverLine(a, z, pass);
-    h.solid                    = tr.startsolid || tr.allsolid;
-    h.hit                      = !h.solid && tr.fraction < 1.f;
-    h.frac                     = tr.fraction;
-    h.pos                      = {tr.endpos[0], tr.endpos[1], tr.endpos[2]};
-    h.normal                   = {tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+    const auto& tr = *hit;
+    h.solid        = tr.startsolid || tr.allsolid;
+    h.hit          = !h.solid && tr.fraction < 1.f;
+    h.frac         = tr.fraction;
+    h.pos          = {tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+    h.normal       = {tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
     // The physics props' shapes as they lie (a crate climbed: its top and its faces; the trace above passes them by),
     // up to where the level stopped it.
     box3d::PropHit p;
