@@ -276,7 +276,7 @@ shared predicted vr/vr_pmove
 client local vr/vr_amb_fx vr/vr_avatar vr/vr_bodyclone vr/vr_gunfx vr/vr_lowceil vr/vr_muzzlewisps
 client local vr/vr_particles vr/vr_particles_blood vr/vr_particles_diag vr/vr_particles_trails
 shared stateless vr/vr_presets
-shared process vr/vr_preset_tables
+shared process vr/vr_crash vr/vr_preset_tables
 client local vr/vr_propose_defaults vr/vr_shells vr/vr_slipseer vr/vr_still vr/vr_touch vr/vr_voice
 client local vr/vr_weaponfx
 server authoritative vr/vr_box3d_bladebody vr/vr_box3d_carve vr/vr_box3d_climb vr/vr_box3d_contacts
@@ -293,7 +293,7 @@ server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
 shared stateless vr/vr_magmount
-shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_crash vr/vr_cvars vr/vr_diagnostics
+shared stateless vr/vr_alloccount vr/vr_allocsites vr/vr_android vr/vr_cvars vr/vr_diagnostics
 shared stateless vr/vr_diskcache vr/vr_diskpack vr/vr_files vr/vr_fscache vr/vr_jobs vr/vr_jobs_diag
 shared stateless vr/vr_jobs_engine vr/vr_mem vr/vr_netlookup vr/vr_pch vr/vr_platform_posix vr/vr_platform_win
 shared process vr/vr_runlogs

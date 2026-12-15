@@ -468,9 +468,6 @@ shared -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
 shared -> client ?worldGeneration@qvr@@YAHXZ
 shared -> client ?write@configsave@qvr@@YA_NUFile@12@@Z
 shared -> client CfgText_Printf
-shared -> client VR_GLRecentSteps
-shared -> client VR_GLSafeDescribe
-shared -> client VR_GLStartupCrashed
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z

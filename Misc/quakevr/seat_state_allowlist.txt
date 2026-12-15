@@ -130,3 +130,4 @@ Quake/vr/vr_campaign_files.cpp|ownedFiles Process Owned file indexes are shared 
 Quake/vr/vr_campaign_load.cpp|hubSelection SharedWorld The server rate-limits repeated hub portal requests until the world changes.
 Quake/vr/vr_preset_tables.cpp|presets Process Graphics, gameplay and gore choices follow process cvars and the mounted settings directory across all seats and worlds.
 Quake/vr/vr_program_cache.cpp|progCache Device GL program binaries and their outstanding write belong to one rendering device for all local views.
+Quake/vr/vr_crash.cpp|graphicsReport Process A crash handler on any thread can read the renderer diagnostics table after graphics startup.

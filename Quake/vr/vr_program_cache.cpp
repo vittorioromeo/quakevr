@@ -84,7 +84,7 @@ za::String progDir()
 za::String progPath(unsigned long long driver)
 {
     char name[48];
-    snprintf(name, sizeof(name), "/programs/%016llx.bin", driver);
+    q_snprintf(name, sizeof(name), "/programs/%016llx.bin", driver);
     return qvr::diskcache::root() + name;
 }
 
@@ -104,7 +104,7 @@ void progPruneOthers()
     };
     const za::String dir = progDir();
     char             mine[32];
-    snprintf(mine, sizeof(mine), "%016llx.bin", progCache.driver);
+    q_snprintf(mine, sizeof(mine), "%016llx.bin", progCache.driver);
     za::Vector<Pack> others;
     qvr::files::forEachEntry(dir.cStr(),
                              [&](const char* name, bool isDirectory)
