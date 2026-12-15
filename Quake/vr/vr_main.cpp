@@ -1,3 +1,4 @@
+#include "vr_display_notice.hpp"
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
 #include "vr_svstatus.hpp"
@@ -314,6 +315,9 @@
 #include "vr_voice.hpp"
 #include "vr_closequarters.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_toolgun_brush.hpp"
+#include "vr_mapcheck.hpp"
+#include "vr_climb_stats.hpp"
 #include "vr_arenacards.hpp"
 #include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
@@ -338,7 +342,7 @@
 #include "vr_api_fs.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
-#include "vr_api_progs.h" // VR_QCCpp_Init
+#include "vr_api_startup.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 
@@ -2681,6 +2685,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("menu_vr", menu::command_f);
     Cmd_AddCommand("vr_fpscap_test", fpscapTest_f); // Frame Rate Limit and V-Sync: the flat screen's only (fpscap)
     toolgun::registerCommands();
+    toolgun::panel::registerCommands();
+    toolgun::brushtool::registerCommands();
     arenacards::registerCommands();  // (the Survival Arena's perk cards)
     worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
@@ -2831,6 +2837,9 @@ extern "C" void VR_Init()
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     server::init();
+    climb::stats::registerViewCommands();
+    mapcheck::init();
+    coopmarkers::init();
     view::registerDiagCommands(); // vr_dumpview, vr_grasp_*, vr_hotspot_fit... (vr_view_diag.cpp)
     avatar::init();               // vr_body_pitch, vr_body_pitch_test (vr_avatar_pitch.cpp)
     Cmd_AddCommand("vr_carry_check", held::carryCheck_f);
@@ -3183,7 +3192,8 @@ extern "C" void VR_BeginFrame()
     }
     {
         QVR_TRACY_SCOPE(zoneConfigMemoryLogOverlay, "frame setup: config, memory log, overlay"); // (profiling builds only)
-        configFrame(); // the config saved as the menu closes, if a setting changed (the preview taken off above)
+        configFrame(key_dest == key_menu || key_dest == key_console); // the config saved as the menu closes, if a
+                                                                      // setting changed (the preview taken off above)
         memLogFrame();
         profile::overlay(); // the profiler's panel (vr_profile_overlay)
     }
@@ -3883,4 +3893,9 @@ double qvr::motion::wallFrameTime()
 extern "C" int VR_ServerFrameOverride(double* frametime)
 {
     return qvr::motion::serverFrameOverride(*frametime);
+}
+
+bool qvr::debugViewInGame()
+{
+    return key_dest == key_game;
 }

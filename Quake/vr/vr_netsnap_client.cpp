@@ -61,7 +61,7 @@ struct SeatNetSnapPoses // the seat's (seat::Part::NetSnapPoses; splitscreen pha
 };
 SeatNetSnapPoses& seatSnapPoses()
 {
-    return qvr::seat::part<SeatNetSnapPoses>(snapshotContext().seat(), qvr::seat::Part::NetSnapPoses);
+    return qvr::seat::part<SeatNetSnapPoses>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapPoses);
 }
 void recordPose(const SeatCtx& ctx, SeatNetSnapPoses& poses, int e, float* fwd, bool& hasDirection)
 {
@@ -112,7 +112,7 @@ struct SeatNetSnap // the seat's (seat::Part::NetSnap; splitscreen phase 5)
 };
 SeatNetSnap& seatNetSnap()
 {
-    return qvr::seat::part<SeatNetSnap>(snapshotContext().seat(), qvr::seat::Part::NetSnap);
+    return qvr::seat::part<SeatNetSnap>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnap);
 }
 
 // What this client read, by kind (noteMessage, noteCommand; B12's byte table).
@@ -133,7 +133,7 @@ struct SeatNetSnapBytes // the seat's (seat::Part::NetSnapBytes; splitscreen pha
 };
 SeatNetSnapBytes& seatSnapBytes()
 {
-    return qvr::seat::part<SeatNetSnapBytes>(snapshotContext().seat(), qvr::seat::Part::NetSnapBytes);
+    return qvr::seat::part<SeatNetSnapBytes>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapBytes);
 }
 
 // ---- The interpolation buffer ----------------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ struct SeatNetSnapInterp // the seat's (seat::Part::NetSnapInterp; splitscreen p
 };
 SeatNetSnapInterp& seatSnapInterp()
 {
-    return qvr::seat::part<SeatNetSnapInterp>(snapshotContext().seat(), qvr::seat::Part::NetSnapInterp);
+    return qvr::seat::part<SeatNetSnapInterp>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapInterp);
 }
 
 void interpArrive(double t)

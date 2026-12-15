@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 import subprocess
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,12 +40,16 @@ def main():
         flags, sep, _ = entry["command"].partition(" /Fo")
         if not sep or "clang-cl" not in flags.lower():
             raise SystemExit("Expected clang-cl flags from Misc/quakevr/compile_db.py")
-        result = subprocess.run(flags + " -fsyntax-only /TP -", cwd=entry["directory"], input=text,
+        result = subprocess.run(flags + (" -fsyntax-only /TC -" if unit.endswith(".c") else " -fsyntax-only /TP -"), cwd=entry["directory"], input=text,
                                 capture_output=True, encoding="utf-8", errors="replace")
         if (expect and (not result.returncode or expect not in result.stderr)) or (not expect and result.returncode):
             raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
+    for unit in ("cl_main.c", "cl_parse.c"):
+        check(unit, '#include "server.h"', "server.h is unavailable")
+    for unit in ("sv_main.c", "sv_user.c"):
+        check(unit, '#include "client.h"', "client.h is unavailable")
     client = "vr/vr_lighter.cpp"
     trace = '#include "vr_trace_client.hpp"\n'
     check(client, trace + "auto hullQuery = &SV_HullPointContents;")
@@ -132,6 +137,23 @@ def main():
     world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Authoritative> s{"s"};')
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
+    check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Authoritative, qvr::mem::ResetEvent::ServerConnection> s{"s"};', "world state cannot follow")
+    for unit in (client, "vr/vr_handfit.cpp"):
+        for symbol in ("qcvm", "EDICT_NUM", "PR_SetServerGlobalFloat", "SV_LinkEdict", "SV_UnlinkEdict"):
+            check(unit, '#include "world.h"\nauto test = &' + symbol + ';', "undeclared identifier")
+        check(unit, '#include "vr_api_progs.h"', "Wrong side")
+    for unit in ("vr/vr_server.cpp", "vr/vr_handfit.cpp"):
+        for name in ("vr_seated.hpp", "vr_menu.hpp", "vr_input.hpp"):
+            check(unit, '#include "' + name + '"', "Client-only header")
+        check(unit, '#include "vr_api_client.h"', "Wrong side")
+    for name in ("keys.h", "keys_seat.h", "screen.h"):
+        for unit in ("vr/vr_server.cpp", "vr/vr_handfit.cpp"):
+            check(unit, '#include "' + name + '"', "Unavailable in this module")
+    for name in ("vr_svstatus.hpp", "vr_engine_render.hpp"):
+        check("vr/vr_handfit.cpp", '#include "' + name + '"', "Unavailable in this module")
+    check("vr/vr_handfit.cpp", '#include "render.h"\nauto test = &r_refdef;', "undeclared identifier")
+    check(client, seat + 'struct Huge { char x[65536]; }; PerSeat<Huge, Lifetime::Client, Replication::Local> value{"test"};', "Use lazy storage")
+    check(client, seat + 'void f(const SeatCtx& view) { view.seat().index = 2; }', "returns a const value")
     connection = '#include "vr_connection.hpp"\nusing namespace qvr::seat;\n'
     for unit in (client, "vr/vr_handfit.cpp"):
         check(unit, connection, "PerConnection belongs to the server")
@@ -142,6 +164,11 @@ def main():
     check("game/vr_propguns_test.cpp", probes)
     check("game/vr_propguns_test.cpp", "#define QVR_NO_TESTS\n" + probes + "\nauto fn = &qvr::viewprobes::ownGunLook;", "viewprobes")
 
+
+    # Match the inventory against the non-LTO Windows development build.
+    # A compilation database alone is also useful on a clean checkout.
+    if (ROOT / "build/win-release/build.ninja").exists():
+        subprocess.run([sys.executable, str(Path(__file__).with_name("boundary_symbols.py"))], check=True)
 
 if __name__ == "__main__":
     main()

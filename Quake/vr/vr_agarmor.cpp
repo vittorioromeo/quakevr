@@ -5437,7 +5437,7 @@ void detail::playerPlate(int seatIndex, int piece, int what, float* out)
     {
         if (ctx.index() != seatIndex)
             return;
-        seat::Scope      scope{ctx.seat()};
+        seat::Scope      scope{ctx.mutableSeat()};
         const auto*      body = avatar::posedEntity();
         const float*     skin = body ? avatar::skinWithHead() : nullptr;
         const Shell*     mine = skin && piece >= 0 && piece < NumPieces ? shellFor(body->model) : nullptr;

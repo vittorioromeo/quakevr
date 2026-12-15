@@ -141,16 +141,6 @@ void twoPointFrame(bool fire)
     twoPointPlace(at, normal);
 }
 
-// A first end taken is dropped when the tool, the tile or the pick changes, or the panel, the menu or the console opens.
-void twoPointCancels(Tool tool)
-{
-    if (tg().twoSet && (tool != Tool::Spawn || !tg().sel.valid || !tg().sel.twoPoint || tg().picking ||
-                        toolgun::panel::shown() || key_dest != key_game))
-    {
-        tg().twoSet = false;
-        Con_Printf("toolgun: two-point first end cancelled\n");
-    }
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_toolgun_tworope_test [flat] (map vrropes; the toolgun in the main hand, Spawn; flat-screen play or the mock

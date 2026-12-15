@@ -20,7 +20,7 @@
 #include "host.h"
 #include "vr_api_host.h"
 #include "vr_api_progs.h"
-#include "vr_api_client.h"
+
 #include "vr_api_content.h"
 #include "mathlib.h"
 #include "progs.h"

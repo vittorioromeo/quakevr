@@ -1117,7 +1117,7 @@ void portalCrossing(int index, float yawDegrees)
     {
         if (ctx.index() != index)
             return;
-        auto& r             = seat::part<Rig>(ctx.seat(), seat::Part::Hands);
+        auto& r             = seat::part<Rig>(ctx.mutableSeat(), seat::Part::Hands);
         r.portalJumpPending = true;
         r.portalJumpYaw     = yawDegrees;
         r.portalAngleTaken  = false;

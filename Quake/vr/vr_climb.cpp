@@ -6912,7 +6912,6 @@ qvr::mem::Reset serverWorldReset{"climb", qvr::mem::ResetEvent::ServerWorld, qvr
 
 void qvr::climb::init()
 {
-    stats::registerViewCommands();
     Cmd_AddCommand("vr_climb_mantle_grunt_test", gruntTest_f);
 }
 

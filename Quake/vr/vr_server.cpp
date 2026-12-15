@@ -43,6 +43,7 @@
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
+#include "Zancle/Base/IsFinite.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_toolgun_server.hpp"
@@ -71,11 +72,11 @@
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_adtank_hosted.hpp"
 #include "vr_playerhit.hpp"
 #include "vr_server.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_tracy.h"
-#include "vr_seated.hpp"
 #include "vr_shock.hpp"
 #include "vr_units.hpp"
 #include "vr_units_bot.hpp"
@@ -2731,7 +2732,13 @@ void applyVrMove(client_t* client, const VrMove& sent)
     // The head's height over the floor, a share of his standing eye height (vr_height_calibration; 1 standing): how the
     // world places it (vr_hands.cpp: the head over the box's origin less vr_floor_offset, in metres times the units).
     // Seated or flatscreen: 1. QC's shoulder charge asks for him standing tall (vr_kdtrig_tackle_stand).
-    const float standing = units::eyeHeight() * units::metresToUnits();
+    const bool  remote        = client->netconnection && !SV_IsLocalClient(client);
+    const bool  trackedHeight = remote && move.body.valid && move.body.standingHeight >= 0.5f &&
+                                move.body.standingHeight <= 3.f && ZA_ISFINITE(move.body.headHeight);
+    const float standing = !remote ? units::eyeHeight() * units::metresToUnits()
+                           : trackedHeight
+                               ? move.body.standingHeight * moveguard::unitsPerMetre(moveguard::slotScale(clientNum))
+                               : units::botEyeUnits();
     // Flatscreen: his eyes stand at Quake's viewheight over his box, not at the height the calibration gives a headset
     // player's head, so the share would read under 1 whatever he does -- it stays 1, and only the crouch his client says
     // he holds (Left Ctrl, vr_flat_crouch_drop; vr_flatplay.cpp, vr_hands.cpp lowers his head with it) lowers it, by how far
@@ -2741,13 +2748,15 @@ void applyVrMove(client_t* client, const VrMove& sent)
     const float flatDrop = (flatCrouch || flatProne || (flat && hull::isCrouched(ent)))
                                ? za::max(0.f, ent->v.view_ofs[2] - (move.headPos.z - ent->v.origin[2]))
                                : 0.f;
-    const bool  upright  = (!flat && seated::active()) || (flat && flatDrop <= 0.f) || move.headPos == glm::vec3{0.f} ||
-                           standing <= 0.f;
+    const bool  upright  = (!flat && mpavatar::serverSeated(clientNum)) || (flat && flatDrop <= 0.f) ||
+                           move.headPos == glm::vec3{0.f} || standing <= 0.f;
     setFieldFloat(ent,
                   f.vr_stand,
-                  upright ? 1.f
-                  : flat  ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
-                          : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
+                  upright         ? 1.f
+                  : flat          ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
+                  : trackedHeight ? za::clamp(move.body.headHeight / move.body.standingHeight, 0.f, 2.f)
+                  : remote        ? (move.headPos.z - ent->v.origin[2] + 22.f) / standing
+                                  : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
     setFieldFloat(ent, f.offhand_hotspot, move.hotspots[0]);
     setFieldFloat(ent, f.sawcord, move.sawCord);
     setFieldFloat(ent, f.handdrop, move.handDrop);
@@ -3182,6 +3191,18 @@ namespace
 }
 } // namespace
 
+// A link belongs to the tank only. The reverse link also exists on a gun,
+// and flails use the same field. A severed end is sent on both surviving props.
+static bool sendsHose(edict_t* ent, const FieldOffsets& fields)
+{
+    if (fieldFloatOr(ent, fields.vr_hosecut, 0.f) > 0.f)
+        return true;
+    if (fields.vr_fuellink < 0 || !fieldInt(ent, fields.vr_fuellink))
+        return false;
+    const char* name = PR_GetString(ent->v.classname);
+    return !ZA_STRCMP(name, "vr_fueltank") || !ZA_STRCMP(name, "vr_fueltank_worn");
+}
+
 extern "C" int VR_EntityUpdateBits(edict_t* ent)
 {
     if (!vrProtocol())
@@ -3234,6 +3255,8 @@ extern "C" int VR_EntityUpdateBits(edict_t* ent)
     {
         bits |= U_QVR_MOVEFRAME; // in the air: its move drawn over the frame, its frames over its think's time
     }
+    if (svs.maxclients > 1 && sendsHose(ent, f))
+        bits |= static_cast<int>(U_QVR_HOSE);
     return bits;
 }
 
@@ -3241,6 +3264,29 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
 {
     const FieldOffsets& f = fields();
 
+    if (bits & U_QVR_HOSE)
+    {
+        const int link = fieldFloatOr(ent, f.vr_hosecut, 0.f) > 0.f ? 0 : fieldInt(ent, f.vr_fuellink);
+        const int gun  = link ? NUM_FOR_EDICT(PROG_TO_EDICT(link)) : 0;
+        MSG_WriteShort(msg, gun);
+        if (gun)
+        {
+            const bool worn   = !ZA_STRCMP(PR_GetString(ent->v.classname), "vr_fueltank_worn");
+            const int  wearer = worn && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
+            MSG_WriteShort(msg, wearer);
+            if (!wearer)
+            {
+                const int tank   = NUM_FOR_EDICT(ent);
+                float     length = 0.f;
+                box3d::forEachFuelRope([&](int g, int t, float rope, bool)
+                {
+                    if (g == gun && t == tank)
+                        length = rope;
+                });
+                MSG_WriteShort(msg, static_cast<int>(za::clamp(length * 8.f + 0.5f, 0.f, 32767.f)));
+            }
+        }
+    }
     if (bits & U_QVR_SCALE)
     {
         const glm::vec3 v = fieldVec(ent, f.model_scale);
@@ -4294,8 +4340,6 @@ void init()
     legsweep::init();
     bodycontact::init();
     meleeshow::init();
-    mapcheck::init();
-    coopmarkers::init();
     ledges::init();
 }
 

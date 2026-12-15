@@ -277,7 +277,7 @@ void publishOwn()
         if (slot < 0 || slot >= MAX_SCOREBOARD)
             return;
         // View measurements still use the current seat. Restore it before iterating further.
-        const seat::Scope scope{ctx.seat()};
+        const seat::Scope scope{ctx.mutableSeat()};
         measureLocal(slot);
     });
 }

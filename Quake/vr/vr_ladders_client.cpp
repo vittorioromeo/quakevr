@@ -20,7 +20,7 @@
 #include "vr_alloccount.h"
 #include "vr_api_render.h"
 #include "host.h"
-#include "vr_api_progs.h"
+
 #include "progs.h"
 #include "strl_fn.h"
 #include "cvars/vr_cvars_misc_l.hpp"

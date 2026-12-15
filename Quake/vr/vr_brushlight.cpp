@@ -1682,6 +1682,7 @@ void spreadFace(Job& j)
 
 } // namespace
 
+// Only the submitting thread may replace mapLights. Layout and seed read the prepared snapshot.
 void prepare()
 {
     (void)lights();
@@ -1689,7 +1690,7 @@ void prepare()
 
 void layout(const za::Vector<Face>& faces, za::Vector<Map>& out)
 {
-    const MapLights& m = lights();
+    const MapLights& m = mapLights;
     out.clear();
     out.resize(faces.size());
     za::Vector<int> scratch;
@@ -1843,10 +1844,10 @@ void seed(const qmodel_t*         world,
     out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     out.lux.clear();
     out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    const qmodel_t*  w   = world;          // (the lightmaps and the render BSP: R_LightPoint's)
-    const qmodel_t*  hw  = currentWorld(); // (the compiled hull: what the map had solid)
+    const qmodel_t*  w   = world;           // (the lightmaps and the render BSP: R_LightPoint's)
+    const qmodel_t*  hw  = mapLights.world; // (the compiled hull: what the map had solid)
     const bool       lit = w && w->lightdata && w->nodes;
-    const MapLights& m   = lights(); // (read before: prepare)
+    const MapLights& m   = mapLights; // (read before: prepare)
     Job              j;
     for (za::SizeT k = 0; k < faces.size() && k < maps.size(); k++)
     {

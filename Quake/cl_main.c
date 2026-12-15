@@ -37,7 +37,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "net.h"
 #include "cmd.h"
 #include "progs.h"
-#include "server.h"
+#include "q_entity_effects.h" // QVR: protocol effects
+#include "vr/vr_map_authority.h" // QVR: read only the local server status
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -140,7 +141,7 @@ CL_ClearState
 void CL_ClearState (void)
 {
 	// QVR: was CSQC_Shutdown run here (Quake VR runs no CSQC)
-	if (!sv.active)
+	if (!VR_HostsWorld () /* QVR: local server */)
 		Host_ClearMemory ();
 
 // wipe the entire cl structure
@@ -240,7 +241,7 @@ void CL_Disconnect (void)
 		NET_Close (cls.netcon);
 
 		cls.state = ca_disconnected;
-		if (sv.active)
+		if (VR_HostsWorld () /* QVR: local server */)
 			Host_ShutdownServer(false);
 	}
 
@@ -250,7 +251,8 @@ void CL_Disconnect (void)
 	cl.sendprespawn = false;
 	CL_ClearSignons ();
 	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: the old map is no longer connected
-	VR_ServerRulesLeft (); // QVR: a remote server's rules no longer govern: the player's own back
+	if (CL_SeatIndex () == 0)
+		VR_ServerRulesLeft (); // QVR: a remote server's rules no longer govern: the player's own back
 
 	V_ResetEffects ();
 }
@@ -260,7 +262,7 @@ void CL_Disconnect_f (void)
 	CL_Disconnect ();
 	BGM_Stop ();
 	CDAudio_Stop ();
-	if (sv.active)
+	if (VR_HostsWorld () /* QVR: local server */)
 		Host_ShutdownServer (false);
 }
 
@@ -558,7 +560,7 @@ float	CL_LerpPoint (void)
 
 	f = cl.mtime[0] - cl.mtime[1];
 
-	if (!f || cls.timedemo || (sv.active && !host_netinterval))
+	if (!f || cls.timedemo || (VR_HostsWorld () /* QVR: local server */ && !host_netinterval))
 	{
 		cl.time = cl.mtime[0];
 		return 1;
@@ -992,7 +994,7 @@ int CL_ReadFromServer (void)
 						  // (split18: seats 2-4's were never put back, drawn in their rest pose every other frame)
 	CL_AdvanceTime ();
 	// QVR BEGIN: (splitrender): a splitscreen seat's clock is seat 1's
-	if (CL_SeatIndex () > 0 && sv.active && !cls.demoplayback) // QVR (splitrender): a splitscreen seat's clock is seat 1's
+	if (CL_SeatIndex () > 0 && VR_HostsWorld () /* QVR: local server */ && !cls.demoplayback) // QVR (splitrender): a splitscreen seat's clock is seat 1's
 	{
 		// Every local seat reads the one server's messages in the same host frame, but each clock was set on its own (its
 		// signon's CL_LerpPoint snapped it to a server time sent as a float, then frames added): seat 2's ran some 3e-8 s

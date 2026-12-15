@@ -448,6 +448,16 @@ bool hostedMap(const qmodel_t* world)
 {
     return sv.active && sv.state == ss_active && world && world == sv.worldmodel;
 }
+// One VM scope per root view, independent of model count and recursive draws.
+void refreshModelGates()
+{
+    const progs::ServerVm vm;
+    for (Side& side : sides)
+    {
+        const auto* e      = progs::edictAt(side.trigger);
+        side.openForModels = e && !(static_cast<int>(e->v.spawnflags) & 1) && triggerActive(e);
+    }
+}
 bool openGate(const Side& side, bool playerOnly)
 {
     const auto* e = progs::edictAt(side.trigger);

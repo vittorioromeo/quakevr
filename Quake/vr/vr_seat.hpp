@@ -73,6 +73,14 @@ class PerSeat;
 template <class T, Replication policy>
 class PerSeat<T, Lifetime::Managed, policy>
 {
+    static constexpr auto inlineLimit = []
+    {
+        if constexpr (requires { T::seatInlineBytes; })
+            return T::seatInlineBytes;
+        else
+            return 4096;
+    }();
+    static_assert(sizeof(T) <= inlineLimit, "Use lazy storage for large seat data");
     static_assert(policy == Replication::Local || policy == Replication::Predicted || policy == Replication::Replicated,
                   "authoritative state belongs to the server");
     friend class PerSeat<T, Lifetime::Client, policy>;
@@ -323,8 +331,8 @@ public:
                this,
                [](void* storage)
     {
-        auto& data                                   = static_cast<PerSeat*>(storage)->storage_;
-        data.entries_[data.checked(current().index)] = {};
+        auto& data = static_cast<PerSeat*>(storage)->storage_;
+        mem::reconstruct(data.entries_[data.checked(current().index)]);
     })
     {
     }

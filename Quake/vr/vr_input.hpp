@@ -1,3 +1,6 @@
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Client-only header"
+#endif
 // vr_input.hpp -- controller input.
 
 #pragma once

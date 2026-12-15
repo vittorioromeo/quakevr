@@ -13,7 +13,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
-#include "vr_api_progs.h"
+
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"

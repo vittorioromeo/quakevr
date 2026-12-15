@@ -293,10 +293,14 @@ void addPose(Pose& sum, const Pose& p, float w)
 
 // A stroke's water sound, heard in the head (your own swimming): under water a whoosh, soft or brisk by the speed; at
 // the surface a stroke's splash. Louder the faster he swims.
+localmotion::Sample swimMotion()
+{
+    return localmotion::sample(seat::currentCtx({}));
+}
 void strokeSound()
 {
     const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw().move);
-    const auto  local  = localmotion::hosted(CL_SeatIndex());
+    const auto  local  = swimMotion();
     if (volume <= 0.f || !local.valid)
     {
         return;
@@ -357,7 +361,7 @@ void bubblesOff(int h, const glm::vec3& at, float w)
 
 void flatswimReport_f()
 {
-    const auto local = localmotion::hosted(CL_SeatIndex());
+    const auto local = swimMotion();
     Con_Printf(
         "flatswim: swimming %d in %.2f phase %.2f strokes %d speed %.0f move %.2f kinds fwd %.2f back %.2f side %+.2f up %.2f "
         "down %.2f water %d at %.0f %.0f %.0f\n",
@@ -470,7 +474,7 @@ void init()
 
 bool swimming()
 {
-    const auto player = localmotion::sample(seat::currentCtx({}));
+    const auto player = swimMotion();
     return player.alive && !player.noclip && (player.waterLevel >= 3 || (player.waterLevel == 2 && !player.onGround));
 }
 

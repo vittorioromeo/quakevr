@@ -2033,3 +2033,19 @@ void Host_Shutdown(void)
 	LOC_Shutdown ();
 }
 
+
+// QVR BEGIN: process policy for the server without exposing local client state.
+void VR_HostClearPrints (void)
+{
+	for (int i = 0; i < MAX_SPLITSEATS; ++i)
+		SCR_SeatHudOf (i)->centertime_off = 0;
+}
+const char *VR_HostName (void)
+{
+    return cl_name.string;
+}
+int VR_HostAllowsInput (int multiplayer)
+{
+    return !VR_SeatMenusPause () && (multiplayer || key_dest == key_game || VR_MenuRunsGame ());
+}
+// QVR END

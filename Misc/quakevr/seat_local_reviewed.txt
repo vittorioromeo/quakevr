@@ -16,7 +16,6 @@ Quake/snd_dma.c|paintedtime  the one mix's clock (each seat's part of it: snd_mi
 Quake/snd_mix.c|paintbuffer  the one mix (each seat's part of it: snd_mix.c seatlevels)
 Quake/sv_user.c|velocity  the server's (SV_ClientThink's player being run)
 Quake/vr/vr_alloccount.cpp|liveLock  a debug tally's lock
-Quake/vr/vr_bodyblood.cpp|lastHealth  seat 1's only: the drops off your own bloody body (its health watch); seats 2-4 have no drops
 Quake/vr/vr_brainjiggle.cpp|kicks  a debug tally (the world's brain chunks)
 Quake/vr/vr_builtins_melee.inc|woundsSent  the server's
 Quake/vr/vr_emissive.cpp|torchGeneration  the world's wall torches (shared world)
@@ -28,7 +27,6 @@ Quake/vr/vr_findradius.cpp|moverSpeed  the server's
 Quake/vr/vr_fireparticles.cpp|pendingTorches  the world's fires (shared world)
 Quake/vr/vr_fireparticles.cpp|torchSources  the world's fires (shared world)
 Quake/vr/vr_gfx_gl.cpp|blendFuncSeparate  GL state
-Quake/vr/vr_gore.cpp|playerHealth  seat 1's only: your own blood's health watch (the gore's shared memories, fed by seat 1's events)
 Quake/vr/vr_hosterror.cpp|unwound  the engine's error recovery
 Quake/vr/vr_input.cpp|autorunBlend  the headset's stick (VR plays one seat)
 Quake/vr/vr_input.cpp|lastStickSpeed  the headset's stick (VR plays one seat)
@@ -37,9 +35,6 @@ Quake/vr/vr_menu_body.inc|flashlightPageManual  the VR menu's (seat 1's)
 Quake/vr/vr_menu_instances.inc|flashTest  the VR menu's (seat 1's)
 Quake/vr/vr_mgroups.cpp|healthExampleText  the VR menu's text
 Quake/vr/vr_obs.cpp|kick  the OBS link's worker (one app)
-Quake/vr/vr_playergore.cpp|woundCount  seat 1's only: your own body's bleeding spots; seats 2-4's bodies bleed none
-Quake/vr/vr_playergore.cpp|woundNext  seat 1's only: (the same)
-Quake/vr/vr_playergore.cpp|wounds  seat 1's only: (the same)
 Quake/vr/vr_rig2_game.cpp|liveBlended  a debug tally
 Quake/vr/vr_server.cpp|talkGuards  the server's
 Quake/vr/vr_stereo.cpp|creatingFoveated  the headset's render (VR plays one seat)
@@ -54,7 +49,7 @@ Quake/vr/vr_walltorch.cpp|torchGeneration  the world's wall torches (shared worl
 Quake/vr/vr_walltorch.cpp|torchWorld  the world's wall torches (shared world)
 Quake/vr/vr_weaponfx.cpp|enemyFlashes  the monsters' muzzle flashes (shared world)
 Quake/vr/vr_wounds.cpp|painting  inside one paint call (any seat's)
-Quake/vr/vr_wounds.cpp|playerHealth  seat 1's only: your own wounds' healing and re-opening by health (seats 2-4's own wounds stay till they live again)
+Quake/vr/vr_wounds.cpp|playerHealth Primary replay log. Secondary local masks use seatHealth and copyLivesIn.
 Quake/vr/vr_wounds_internal.hpp|lastPaintMs  a profile number
 Quake/vr/vr_wounds_internal.hpp|paintsTotal  a debug tally
 Quake/vr/vr_wounds_internal.hpp|playerWounds  seat 1's only: your own wounds' log for healing and re-opening (the same)

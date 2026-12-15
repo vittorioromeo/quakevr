@@ -2,7 +2,7 @@
 // holsters' chain of links for a chain), through a Catmull-Rom curve over the points.
 
 #include "vr_svstatus.hpp"
-#include "vr_api_progs.h"
+
 #include "vr_climbrope.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -183,11 +183,20 @@ struct SeatRope
     GhostRope preview;
     double    clientHeldAt = -1.0;
 };
+seat::Seat& ropeSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] SeatRope& seatRope()
 {
-    return seat::part<SeatRope>(seat::current(), seat::Part::ClimbRope);
+    return seat::part<SeatRope>(ropeSeat(), seat::Part::ClimbRope);
 }
 const glm::vec3 keyLight = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}); // (the magnetic holsters' chains')
+
+mem::Reset handReset{"rope hand",
+                     mem::ResetEvent::ClientState,
+                     mem::ResetPhase::State,
+                     [] { ropeSeat().parts[static_cast<int>(seat::Part::ClimbRope)] = {}; }}; // seat-shared: registration
 
 void clientReset()
 {

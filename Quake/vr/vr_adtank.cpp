@@ -1,3 +1,4 @@
+#include "vr_hose_geometry.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_adtank_hosted.hpp"
@@ -183,16 +184,17 @@ struct ArmMetric
 // Simulation history and render batches must survive a different seat being drawn.
 struct TankState
 {
-    Worn       worn[wornMax];
-    int        wornCount = 0;
-    ArmCapsule armCaps[armCapsuleCount];
-    int        armCapCount = 0;
-    ArmMetric  armMetrics[2];
-    Hose       carried[carriedCount];
-    Hose       worldHoses[worldHoseMax];
-    Hose       stubs[stubMax];
-    int        stubsDrawn = 0; // (vr_adgun_hose_info)
-    BackTank   back;
+    za::Vector<Link> links;
+    Worn             worn[wornMax];
+    int              wornCount = 0;
+    ArmCapsule       armCaps[armCapsuleCount];
+    int              armCapCount = 0;
+    ArmMetric        armMetrics[2];
+    Hose             carried[carriedCount];
+    Hose             worldHoses[worldHoseMax];
+    Hose             stubs[stubMax];
+    int              stubsDrawn = 0; // (vr_adgun_hose_info)
+    BackTank         back;
     int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
     int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
     SeenTank  seenTanks[seenMax];
@@ -205,11 +207,28 @@ struct TankState
     int       setupHoses = 0;
 };
 
+auto& tankSeat()
+{
+    return seat::current();
+}
 TankState& tankState()
 {
-    return seat::part<TankState>(seat::current(), seat::Part::AdTank);
+    return seat::part<TankState>(tankSeat(), seat::Part::AdTank);
 }
 
+bool visiblePart(int n)
+{
+    return n > 0 && n < cl.num_entities && cl_entities[n].model;
+}
+bool cutPart(int n)
+{
+    if (svstatus::local().active)
+        return hoseCutEdict(n);
+    for (const auto& l : tankState().links)
+        if (l.tank == n)
+            return l.gun == 0;
+    return false;
+}
 constexpr float pilotRate = 34.f; // particles a second: about 3 in 4 small yellow tongues, the rest blue at the tip; a spark
 
 // Visual randomness (no sequence that matters): 0..1.
@@ -355,42 +374,7 @@ void gatherArms(TankState& localTank)
 }
 
 // The closest points of segments p0-p1 and q0-q1: their shares along each (s on p, t on q). Ericson's.
-void closestSegments(const glm::vec3& p0, const glm::vec3& p1, const glm::vec3& q0, const glm::vec3& q1, float& s, float& t)
-{
-    const glm::vec3 d1 = p1 - p0, d2 = q1 - q0, r = p0 - q0;
-    const float     a = glm::dot(d1, d1), e = glm::dot(d2, d2), f = glm::dot(d2, r);
-    if (a <= 1e-8f && e <= 1e-8f)
-    {
-        s = t = 0.f;
-        return;
-    }
-    if (a <= 1e-8f)
-    {
-        s = 0.f;
-        t = za::clamp(f / e, 0.f, 1.f);
-        return;
-    }
-    const float c = glm::dot(d1, r);
-    if (e <= 1e-8f)
-    {
-        t = 0.f;
-        s = za::clamp(-c / a, 0.f, 1.f);
-        return;
-    }
-    const float b = glm::dot(d1, d2), denom = a * e - b * b;
-    s = denom > 1e-8f ? za::clamp((b * f - c * e) / denom, 0.f, 1.f) : 0.f;
-    t = (b * s + f) / e;
-    if (t < 0.f)
-    {
-        t = 0.f;
-        s = za::clamp(-c / a, 0.f, 1.f);
-    }
-    else if (t > 1.f)
-    {
-        t = 1.f;
-        s = za::clamp((b - c) / a, 0.f, 1.f);
-    }
-}
+
 
 // How deep segment p0-p1 lies in capsule `c` (0: not in it), the way out of it at its deepest and its share there.
 [[nodiscard]] float depthIn(const TankState&  localTank,
@@ -529,6 +513,27 @@ void reflect(const za::Vector<gfx::TubeRing>& in, const glm::mat4& mirror, za::V
 void info_f()
 {
     auto& localTank = tankState();
+    int   loose = 0, worn = 0, stubs = 0;
+    for (const auto& link : localTank.links)
+        if (visiblePart(link.tank))
+        {
+            if (!link.gun)
+                ++stubs;
+            else if (link.wearer)
+                ++worn;
+            else
+                ++loose;
+        }
+    int looseRopes = 0;
+    for (const auto& hose : localTank.worldHoses)
+        looseRopes += hose.live && hose.lying && hose.p.size() > 1;
+    Con_Printf("adgun replicas: loose=%d worn=%d stubs=%d attached=%d drawn=%d ropes=%d\n",
+               loose,
+               worn,
+               stubs,
+               localTank.wornCount,
+               localTank.stubsDrawn,
+               looseRopes);
     Con_Printf(
         "adgun hose: on %g, route %s, tank at %g %g %g, %.3f ms a frame stepping %d hose(s), %.3f ms building their "
         "rings, %.1f units a metre\n",
@@ -544,15 +549,10 @@ void info_f()
     Con_Printf("adgun pilot light: %d and %d particles made (main, off hand)\n",
                localTank.pilots[HAND_MAIN].made,
                localTank.pilots[1 - HAND_MAIN].made);
-    int lyingHoses = 0;
-    for (const Hose& h : localTank.worldHoses)
-    {
-        lyingHoses += h.live && h.lying ? 1 : 0;
-    }
     Con_Printf("adgun hose cut: on %g, least speed %g m/s, %d lying hoses to cut, %d stubs drawn\n",
                vr_adgun_hosecut.value,
                vr_adgun_hosecut_speed.value,
-               lyingHoses,
+               looseRopes,
                localTank.stubsDrawn);
     for (const Hose& h : localTank.stubs)
     {
@@ -1105,6 +1105,10 @@ void setupWorld(const hands::State& s)
     {
         box3d::forEachFuelRope([&](int gun, int tank, float rope, bool) { consider(gun, tank, rope, false, 0); });
     }
+    if (cl.worldmodel && !svstatus::local().active && vr_adgun_tank_world.value != 0.f)
+        for (const auto& l : localTank.links)
+            if (!l.wearer && l.length > 0.f && visiblePart(l.gun) && visiblePart(l.tank))
+                consider(l.gun, l.tank, l.length, false, 0);
     if (cl.worldmodel && svstatus::local().active && vr_flail_world.value != 0.f)
     {
         box3d::forEachFlailRope([&](int handle, int head, float rope, bool, float)
@@ -1254,7 +1258,7 @@ void updateSeen(const glm::vec3& eye)
         }
         const int        variant = adguns::tankVariantOf(e.model->name);
         view::ViewEntity ve;
-        if (variant < 0 || !drawnEntity(n, ve) || glm::distance(eye, geom::vec(e.origin)) > 6.f * m2u || hoseCutEdict(n))
+        if (variant < 0 || !drawnEntity(n, ve) || glm::distance(eye, geom::vec(e.origin)) > 6.f * m2u || cutPart(n))
         {
             continue;
         }
@@ -1418,6 +1422,38 @@ void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::ve
     h.cord.shape(h.p.data(), h.p.size(), style);
 }
 
+int replicaStubs(const glm::vec3& eye, int (&nums)[stubMax])
+{
+    int   count = 0;
+    float dists[stubMax];
+    for (const Link& l : tankState().links)
+    {
+        const int n = l.tank;
+        if (l.gun || !visiblePart(n))
+            continue;
+        const float d = glm::distance(eye, geom::vec(cl_entities[n].origin));
+        if (d > worldReach)
+        {
+            continue;
+        }
+        int at = count < stubMax ? count++ : -1;
+        if (at < 0)
+        {
+            int farthest = 0;
+            for (int k = 1; k < stubMax; k++)
+            {
+                farthest = dists[k] > dists[farthest] ? k : farthest;
+            }
+            at = dists[farthest] > d ? farthest : -1;
+        }
+        if (at >= 0)
+        {
+            nums[at]  = n;
+            dists[at] = d;
+        }
+    }
+    return count;
+}
 // The cut pieces near the eyes found on the server (a listen server's) and their stubs stepped.
 void setupStubs(const glm::vec3& eye)
 {
@@ -1425,7 +1461,9 @@ void setupStubs(const glm::vec3& eye)
     localTank.stubsDrawn = 0;
     int nums[stubMax];
 
-    const int count = cl.worldmodel ? nearestStubs(eye, cl.num_entities, nums) : 0;
+    const int count = cl.worldmodel
+                          ? (svstatus::local().active ? nearestStubs(eye, cl.num_entities, nums) : replicaStubs(eye, nums))
+                          : 0;
     const int frame = host_framecount;
     for (int k = 0; k < count; k++)
     {
@@ -1518,23 +1556,70 @@ static int crossDrawn(const TankState& localTank,
     return found;
 }
 
-int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+int crossLocalHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
     int found = -2;
-    // Prefer the attacker's own hose simulation. Remote moves have no local view,
-    // so use the first local simulation which actually has this world hose.
+    // Remote moves use the server's tether. Only a loopback player has a local simulation.
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
-        if (found == -2 && (seatIndex < 0 || seatIndex == ctx.index()))
-            found = crossDrawn(seat::part<TankState>(ctx.seat(), seat::Part::AdTank), tank, p0, p1, radius, at, share);
+        if (found == -2 && seatIndex == ctx.index())
+            found = crossDrawn(seat::part<TankState>(ctx.mutableSeat(), seat::Part::AdTank), tank, p0, p1, radius, at, share);
     });
     return found;
+}
+void clearLinks()
+{
+    if (!tankSeat().parts[static_cast<int>(seat::Part::AdTank)])
+        return;
+    auto& state = tankState();
+    state.links.clear();
+    state.wornCount = 0;
+    for (auto& h : state.worldHoses)
+        h.live = false;
+    for (auto& h : state.stubs)
+        h.live = false;
+}
+void receiveLink(const Link& link, bool present)
+{
+    auto& links = tankState().links;
+    for (auto it = links.begin(); it != links.end(); ++it)
+        if (it->tank == link.tank)
+        {
+            if (present)
+                *it = link;
+            else
+                links.erase(it);
+            return;
+        }
+    if (present)
+        links.pushBack(link);
+}
+int replicaAttachments(Attachment (&out)[wornMax])
+{
+    int n = 0;
+    for (const Link& link : tankState().links)
+    {
+        if (!visiblePart(link.wearer) || !visiblePart(link.tank))
+            continue;
+        const auto& t = cl_entities[link.tank];
+        const auto& m = cl_entities[link.wearer];
+        out[n++]      = {{link.tank, visiblePart(link.gun) ? link.gun : 0, link.wearer},
+                         geom::vec(t.msg_origins[0]) - geom::vec(m.msg_origins[0]),
+                         geom::vec(t.msg_angles[0]),
+                         m.msg_angles[0][1]};
+        if (n == wornMax)
+            break;
+    }
+    return n;
 }
 void relinkWorn()
 {
     auto&      localTank = tankState();
     Attachment attachments[wornMax];
-    localTank.wornCount = cl.worldmodel && vr_adgun_tank_worn.value != 0.f ? wornAttachments(cl.num_entities, attachments) : 0;
+    localTank.wornCount = cl.worldmodel && vr_adgun_tank_worn.value != 0.f
+                              ? (svstatus::local().active ? wornAttachments(cl.num_entities, attachments)
+                                                          : replicaAttachments(attachments))
+                              : 0;
     for (int i = 0; i < localTank.wornCount; ++i)
     {
         const auto& a     = attachments[i];

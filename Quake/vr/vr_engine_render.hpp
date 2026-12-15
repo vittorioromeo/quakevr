@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_SHARED_TU)) // QVR BEGIN: compilation boundary
+    #error "Unavailable in this module"
+#endif // QVR END
 // vr_engine_render.hpp -- engine symbols of the renderer, models and textures (gl_*.c, r_*.c, cl_tent.c, view.c, image.c)
 // that no engine header declares (vr_engine.hpp's list, split so that a VR file includes only the part it uses; docs/vr-port/PORTING.md).
 

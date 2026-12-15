@@ -1,0 +1,60 @@
+"""Check actual Windows object dependencies, including undeclared extern calls.
+Run on the non-LTO Ninja dev build. Only objects in the active graph participate.
+"""
+from pathlib import Path
+import argparse
+import re
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def symbols(build, ninja, side, nm):
+    files = re.findall(r"^build (CMakeFiles/qvr_" + side + r"\.dir/[^:\n]+\.obj):", ninja, re.M)
+    if not files:
+        raise SystemExit(f"No {side} objects in {build}")
+    defined, imported = set(), set()
+    for i in range(0, len(files), 64):
+        out = subprocess.check_output([nm, "--extern-only", "--format=posix", *files[i:i + 64]],
+                                      cwd=build, encoding="utf-8", errors="replace")
+        for row in out.splitlines():
+            cols = row.split()
+            if len(cols) >= 2 and cols[1] in ("U", "D", "B", "T", "R"):
+                (imported if cols[1] == "U" else defined).add(cols[0])
+    if not defined or not imported:
+        raise SystemExit(f"Empty {side} symbol table")
+    return defined, imported
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build", type=Path, default=ROOT / "build/win-release")
+    parser.add_argument("--nm", default=shutil.which("llvm-nm"))
+    args = parser.parse_args()
+    ninja = (args.build / "build.ninja").read_text(encoding="utf-8").replace("\\", "/")
+    nm = args.nm
+    if not nm:
+        cached = re.search(r"^CMAKE_NM:\w+=(.+)$", (args.build / "CMakeCache.txt").read_text(), re.M)
+        if not cached or not Path(cached[1]).is_file():
+            parser.error("Pass --nm path/to/llvm-nm")
+        nm = Path(cached[1])
+    client, _ = symbols(args.build, ninja, "client", nm)
+    server, calls = symbols(args.build, ninja, "server", nm)
+    shared, shared_calls = symbols(args.build, ninja, "shared", nm)
+    # Exclude inline and template definitions available on both sides.
+    edges = {"server -> client": (calls & client) - server - shared,
+             "shared -> client": (shared_calls & client) - shared - server,
+             "shared -> server": (shared_calls & server) - shared - client}
+    actual = {f"{edge} {name}" for edge, names in edges.items() for name in names}
+    baseline = Path(__file__).with_name("boundary_symbols.txt")
+    allowed = set(baseline.read_text().splitlines()) if baseline.exists() else set()
+    for name in sorted(actual - allowed):
+        print(name)
+    if actual - allowed:
+        raise SystemExit(f"{len(actual - allowed)} new dependencies")
+    print("PASS", {edge: len(names) for edge, names in edges.items()})
+
+
+if __name__ == "__main__":
+    main()

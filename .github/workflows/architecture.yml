@@ -1,0 +1,22 @@
+name: Architecture inventories
+on:
+  pull_request:
+    branches: [next]
+    paths:
+      - 'Misc/quakevr/seat_state_legacy.txt'
+      - 'Misc/quakevr/boundary_symbols.txt'
+      - 'Misc/quakevr/architecture_limits.py'
+permissions:
+  contents: read
+jobs:
+  ceilings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reject new exemptions or larger ceilings
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 Misc/quakevr/architecture_limits.py "$BASE"

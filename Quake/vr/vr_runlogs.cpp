@@ -27,7 +27,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "screen.h"
+#include "vr_display_notice.hpp"
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
 

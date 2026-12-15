@@ -2,10 +2,10 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include "keys_seat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_config.hpp"
+extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_tunables_api.hpp"
@@ -22,19 +22,17 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "keys.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
 #include "vr_gfxpresets.hpp"
-#include "vr_hands.hpp"
+
 #include "vr_mgroups.hpp"
 #include "vr_monsterdata.hpp"
 #include "vr_props.hpp"
-#include "vr_seated.hpp"
+#include "vr_seated_limits.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -48,7 +46,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api_client.h"
+#include "vr_api_config.h"
 
 
 extern "C" cvar_t gl_texture_anisotropy; // gl_texmgr.c
@@ -2191,10 +2189,9 @@ namespace
 bool configMenuWasOpen = false; // configFrame: the menu or the console was open last frame
 } // namespace
 
-void configFrame()
+void configFrame(bool open)
 {
-    bool&      wasOpen = configMenuWasOpen;
-    const bool open    = key_dest == key_menu || key_dest == key_console;
+    bool& wasOpen = configMenuWasOpen;
     if (wasOpen && !open)
     {
         saveConfigNow();

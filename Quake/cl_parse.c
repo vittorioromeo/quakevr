@@ -37,7 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr/vr_map_authority.h" // QVR: read only the local server status
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -274,7 +274,7 @@ void CL_KeepaliveMessage (void)
 	sizebuf_t	old;
 	byte	*olddata;
 
-	if (sv.active)
+	if (VR_HostsWorld () /* QVR: local server */)
 		return;		// no need if server is local
 	if (cls.demoplayback)
 		return;
@@ -565,7 +565,7 @@ void CL_ParseUpdate (int bits)
 		if (bits & U_EXTEND1)
 			bits |= MSG_ReadByte() << 16;
 		if (bits & U_EXTEND2)
-			bits |= MSG_ReadByte() << 24;
+			bits |= (int)((unsigned)MSG_ReadByte() << 24); // QVR: protocol 71 uses bit 31
 	}
 	//johnfitz
 

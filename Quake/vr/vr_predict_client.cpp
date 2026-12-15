@@ -28,7 +28,7 @@
 #include "vr_moveguard.hpp"
 #include "vr_units.hpp"
 #include "vr_api_host.h"
-#include "vr_api_progs.h"
+
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
 #include "vr_climb.hpp"
@@ -188,7 +188,7 @@ struct ClientPredict
 }
 ClientPredict& prediction(const SeatCtx& ctx)
 {
-    return seat::part<ClientPredict>(ctx.seat(), seat::Part::Predict);
+    return seat::part<ClientPredict>(ctx.mutableSeat(), seat::Part::Predict);
 }
 
 // (B13) The corrections since the game started and their lengths' sum (never reset: the net HUD's rate over its window);
@@ -201,7 +201,7 @@ struct CorrectionTotals
 };
 CorrectionTotals& totals(const SeatCtx& ctx)
 {
-    return seat::part<CorrectionTotals>(ctx.seat(), seat::Part::PredictTotals);
+    return seat::part<CorrectionTotals>(ctx.mutableSeat(), seat::Part::PredictTotals);
 }
 
 // A brush model of the map (a door, a lift) in the newest message, unturned: a move meets it there.

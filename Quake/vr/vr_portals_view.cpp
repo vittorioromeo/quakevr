@@ -1,6 +1,7 @@
 // vr_portals.cpp -- see vr_portals.hpp.
 
 #include "vr_svstatus.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "vr_portals.hpp"
 #include <stdio.h>
 #include "q_types.h"
@@ -63,7 +64,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api_progs.h"
+
 #include "vr_api_content.h"
 #include "vr_api_render.h"
 
@@ -107,10 +108,18 @@ struct ViewTest
 };
 
 
-static const auto& sides      = gateSides();
-static const auto& exits      = gateExits();
-int                chosen     = -1; // the side being ranked or picked for a view (-1: none)
-int                lastChosen = -1;
+static const auto& sides  = gateSides();
+static const auto& exits  = gateExits();
+int                chosen = -1; // the side being ranked or picked for a view (-1: none)
+struct GateHistory
+{
+    int previous{-1};
+};
+seat::PerSeat<GateHistory, seat::Lifetime::Client, seat::Replication::Local> history{"portal selection"};
+int&                                                                         lastChosen()
+{
+    return history.get(seat::currentCtx({})).previous;
+}
 
 za::Array<Level, kMaxDepth + 1> levels; // by the depth of the camera seeing them (the deepest sees none)
 // The view of each depth being made (1..kMaxDepth; 0 unused): the side it looks through and its box on the eye's
@@ -212,7 +221,7 @@ bool      eyeRectAll = true;
 {
     const Side& sd = sides[i];
     d              = glm::distance(nearestPoint(sd, vt.head), vt.head);
-    score          = sd.area / (d * d + 4096.f) * (static_cast<int>(i) == lastChosen ? 1.5f : 1.f);
+    score          = sd.area / (d * d + 4096.f) * (static_cast<int>(i) == lastChosen() ? 1.5f : 1.f);
     if (glm::dot(sd.normal, vt.head) - sd.dist < 0.f) // (to the plane: the walk through it)
     {
         return "behind its plane";
@@ -302,7 +311,7 @@ void update(const float* origin, const float* angles, int depth)
     {
 
         forgetGates();
-        lastChosen = -1;
+        lastChosen() = -1;
         return;
     }
     if (vr_portals.value <= 0.f || !hostedMap(cl.worldmodel))
@@ -313,6 +322,8 @@ void update(const float* origin, const float* angles, int depth)
     {
         build();
     }
+    if (depth == 0)
+        refreshModelGates();
     if (sides.empty())
     {
         return;
@@ -370,7 +381,7 @@ void update(const float* origin, const float* angles, int depth)
     chosen = level.candidateViews ? candidates[0].side : -1;
     if (depth == 0)
     {
-        lastChosen = chosen;
+        lastChosen() = chosen;
     }
 }
 
@@ -1294,7 +1305,7 @@ extern "C" int VR_PortalAlias(const entity_t* e,
     bool                found = false;
     for (const Side& entry : sides)
     {
-        if (!openGate(entry, true))
+        if (!entry.openForModels)
         {
             continue;
         }
@@ -1451,7 +1462,7 @@ bool eyeThrough(const glm::vec3& body, glm::vec3& eye, glm::vec3& angles)
     bool  found = false;
     for (const Side& entry : sides)
     {
-        if (!openGate(entry, true))
+        if (!entry.openForModels)
         {
             continue;
         }

@@ -1,3 +1,9 @@
+#ifndef QVR_NO_TESTS
+namespace qvr::toolgun::local
+{
+bool checkMapReset();
+}
+#endif
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_hand_seat_test.hpp"
@@ -224,6 +230,7 @@ void testButtons()
         const Scope in1(s1);
         const auto  secondView = currentCtx();
 #ifndef QVR_NO_TESTS
+        check(toolgun::local::checkMapReset(), "seat 2 client reset clears tool references and pending drags");
         check(flatpress::checkReaches(firstView, secondView), "local button reach and network timeout are seat-local");
         check(lootbeams::checkSeats(firstView, secondView), "each view builds and tracks its own loot beams");
         check(playersteps::checkSeatSteps(firstView, secondView),

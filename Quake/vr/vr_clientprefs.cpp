@@ -41,6 +41,7 @@ namespace
 {
 struct ClientprefsState
 {
+    static constexpr int seatInlineBytes = 4800; // previous wire frames and partial rig updates
     // Client: what went up last.
     float  lastSent[prefCount]{};
     bool   sent{false};
@@ -275,6 +276,26 @@ void send(const SeatCtx& ctx)
     ZA_MEMCPY(state.lastSent, now, sizeof(now));
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
+}
+
+void serverReset(int slot)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+        return;
+    const int local = seat::localSeatOf(slot + 1);
+    if (local < 0)
+        return;
+    const seat::Scope scope{seat::at(local)};
+    heldpose::sendLocalOnJoin(slot);
+    publishOwn(0);
+    publishOwn(1);
+#ifndef QVR_NO_TESTS
+    Con_DPrintf("seat_join_publish: seat=%d slot=%d measured=%d selected=%d\n",
+                local,
+                slot,
+                heldpose::hasJoinPose(slot),
+                ownSlot());
+#endif
 }
 
 int ownSlot()

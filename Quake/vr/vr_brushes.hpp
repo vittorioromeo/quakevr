@@ -38,6 +38,7 @@
 
 namespace qvr::brushes
 {
+void syncLayouts();
 
 constexpr const char* className   = "func_qvr_brush";
 constexpr const char* modelPrefix = "*qvrbrush/"; // + the id

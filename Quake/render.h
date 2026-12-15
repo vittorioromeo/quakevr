@@ -118,6 +118,7 @@ typedef struct entity_s
 // refresh
 //
 
+#ifndef QVR_SHARED_TU // QVR: entity layout is shared, renderer entry points and current eye are not
 extern	refdef_t	r_refdef;
 extern vec3_t	r_origin, vpn, vright, vup;
 
@@ -143,6 +144,7 @@ void R_LavaSplash (vec3_t org);
 void R_TeleportSplash (vec3_t org);
 
 void R_PushDlights (void);
+#endif // QVR: renderer
 
 #ifdef __cplusplus // QVR: C linkage for the C++ files
 }

@@ -2356,6 +2356,10 @@ Calibration calibration::localSettings()
 {
     return ownCalibration();
 }
+bool calibration::localSeated()
+{
+    return seated::active();
+}
 bool calibration::localFlat()
 {
     return flatplay::active();
@@ -2904,11 +2908,11 @@ bool drawnWeapon(int ent, int side, glm::vec3& butt, glm::vec3& muzzle, glm::vec
 
 const Avatar* of(const SeatCtx& view, int ent)
 {
-    if (ent <= 0 || ent > MAX_SCOREBOARD || !view.seat().parts[static_cast<int>(seat::Part::MpAvatars)])
+    if (ent <= 0 || ent > MAX_SCOREBOARD || !view.mutableSeat().parts[static_cast<int>(seat::Part::MpAvatars)])
     {
         return nullptr;
     }
-    const auto& a = seat::part<Copies>(view.seat(), seat::Part::MpAvatars).avatars[ent];
+    const auto& a = seat::part<Copies>(view.mutableSeat(), seat::Part::MpAvatars).avatars[ent];
     return a.valid ? &a : nullptr;
 }
 

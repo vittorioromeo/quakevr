@@ -1718,7 +1718,7 @@ void cameraInput()
             return;
         const auto down = [](const ImGuiKey key, const kbutton_t& button)
         { return ImGui::IsKeyDown(key) || (button.state & 1) != 0; };
-        const seatinput_t& in = ctx.seat().input;
+        const seatinput_t& in = ctx.mutableSeat().input;
         const glm::vec3 move{(down(ImGuiKey_W, in.forward) ? 1.f : 0.f) - (down(ImGuiKey_S, in.back) ? 1.f : 0.f),
                              (down(ImGuiKey_D, in.moveright) ? 1.f : 0.f) - (down(ImGuiKey_A, in.moveleft) ? 1.f : 0.f),
                              (down(ImGuiKey_E, in.up) ? 1.f : 0.f) - (down(ImGuiKey_Q, in.down) ? 1.f : 0.f)};

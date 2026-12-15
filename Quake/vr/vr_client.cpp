@@ -98,6 +98,7 @@
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"
+#include "vr_adtank_hosted.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_shells.hpp"
 #include "vr_gunsfx.hpp"
@@ -717,7 +718,7 @@ void poseMove(VrMove& move)
 
     for (const auto& entry : gearNet::table)
     {
-        if (ctx.seat().parts[static_cast<int>(entry.owner)])
+        if (ctx.mutableSeat().parts[static_cast<int>(entry.owner)])
             (flatplay::active() ? entry.flat : entry.vr)(ctx, move);
     }
     move.headVel = hs.headVel;
@@ -786,6 +787,7 @@ SeatClientEntities& seatClientEnts()
 // forgotten when the client's state is cleared (vr_mem.hpp's resets).
 void forgetClientState()
 {
+    adtank::clearLinks();
     seatClientEnts().entityData.clear();
     seatClientEnts().lateBrushModels.clear();
     seatClientEnts().poseEpochSet = false;
@@ -1456,14 +1458,30 @@ extern "C" void VR_ParseEntityUpdate(int num, int bits)
 
     // Absent bits mean "zero": the server never puts these in baselines.
     client::EntityVr& data = seatClientEnts().entityData[num];
-    data.scale             = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
-    data.scaleOrigin       = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};
-    data.offset            = (bits & U_QVR_OFFSET) ? readCoords3() : glm::vec3{0.f};
-    data.noRotate          = (bits & U_QVR_NOROTATE) != 0;
-    data.spin              = (bits & U_QVR_SPIN) != 0;
-    const int uidBits      = (bits & U_QVR_WEAPONUID) ? MSG_ReadLong() : 0;
-    data.weaponUid         = uidBits & 0xFFFFFF;
-    data.hotGlow  = static_cast<float>((uidBits >> 24) & 127) / 127.f; // an incandescent blade's (vr_hotblade.cpp)
+    if ((bits & U_QVR_HOSE) || data.hose)
+    {
+        adtank::Link link{num};
+        data.hose = (bits & U_QVR_HOSE) != 0;
+        if (data.hose)
+        {
+            link.gun = static_cast<unsigned short>(MSG_ReadShort());
+            if (link.gun)
+            {
+                link.wearer = static_cast<unsigned short>(MSG_ReadShort());
+                if (!link.wearer)
+                    link.length = static_cast<float>(MSG_ReadShort()) * 0.125f;
+            }
+        }
+        adtank::receiveLink(link, data.hose);
+    }
+    data.scale        = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
+    data.scaleOrigin  = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};
+    data.offset       = (bits & U_QVR_OFFSET) ? readCoords3() : glm::vec3{0.f};
+    data.noRotate     = (bits & U_QVR_NOROTATE) != 0;
+    data.spin         = (bits & U_QVR_SPIN) != 0;
+    const int uidBits = (bits & U_QVR_WEAPONUID) ? MSG_ReadLong() : 0;
+    data.weaponUid    = uidBits & 0xFFFFFF;
+    data.hotGlow      = static_cast<float>((uidBits >> 24) & 127) / 127.f; // an incandescent blade's (vr_hotblade.cpp)
     data.depleted = data.weaponUid != 0 && (static_cast<za::U32>(uidBits) & 0x80000000u) != 0u; // (vr_lootbeams.cpp)
     const int clipByte = (bits & U_QVR_WEAPONUID) ? MSG_ReadByte() : -1;
     // Weapon id 0: not a weapon prop, the byte its loot beam's (a magazine's fullness, carried: vr_server.cpp lootByte).

@@ -18,4 +18,9 @@ solo='seat_matrix: ok mask=1 views=1 self=1 local=0 remote=0 net=0'
 probe headset "$solo" 'map e1m1;wait120;vr_seat_matrix'
 probe desktop "$solo" 'map e1m1;wait120;vr_seat_matrix' -ExtraArgs "-flatscreenmode -noudp"
 probe split 'seat_matrix: ok mask=3 views=2 self=2 local=2 remote=0 net=0' \
-    'deathmatch 0;coop 1;maxplayers 4;map e1m1;wait90;seat_mockpad 0 1;seat_join 0;wait160;vr_seat_matrix' -ExtraArgs "-flatscreenmode -noudp"
+    'developer 1;deathmatch 0;coop 1;maxplayers 4;map e1m1;wait90;seat_mockpad 0 1;seat_join 0;wait160;vr_seat_matrix' -ExtraArgs "-flatscreenmode -noudp"
+probe four 'seat_matrix: ok mask=15 views=4 self=4 local=12 remote=0 net=0' \
+    'developer 1;deathmatch 0;coop 1;maxplayers 4;map e1m1;wait90;seat_mockpad 0 1;seat_mockpad 1 1;seat_mockpad 2 1;seat_join 0;wait100;seat_join 1;wait100;seat_join 2;wait180;vr_seat_matrix' -ExtraArgs "-flatscreenmode -noudp"
+for seat in 1 2 3; do
+    grep -aF "seat_join_publish: seat=$seat slot=$seat measured=1 selected=$seat" "$dir/seat_matrix_four.log"
+done

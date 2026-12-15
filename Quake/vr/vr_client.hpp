@@ -19,6 +19,7 @@ namespace qvr::client
 // Networked model transform of a client entity (see U_QVR_* in vr_protocol.hpp).
 struct EntityVr
 {
+    bool      hose{};
     glm::vec3 scale{0.f}; // offset from 1: 0 means unscaled
     glm::vec3 scaleOrigin{0.f};
     glm::vec3 offset{0.f};

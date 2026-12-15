@@ -1,3 +1,5 @@
+#include "vr_adtank.hpp"
+#include "vr_hose_geometry.hpp"
 #include "vr_adtank_hosted.hpp"
 #include <glm/geometric.hpp>
 #include "q_items.h"
@@ -14,6 +16,39 @@
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::adtank
 {
+// A listen player's visual simulation is exact. A dedicated server and a remote
+// player have no such simulation. Test the physical tether between linked bodies.
+int crossHose(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+{
+    if (seatIndex >= 0)
+    {
+        const int drawn = crossLocalHose(seatIndex, tank, p0, p1, radius, at, share);
+        if (drawn != -2)
+            return drawn;
+    }
+    const int link = progs::fields().vr_fuellink;
+    if (!sv.active || tank <= svs.maxclients || link < 0)
+        return -2;
+    auto* t = progs::edictAt(tank);
+    if (!t || !t->v.modelindex || ZA_STRCMP(PR_GetString(t->v.classname), "vr_fueltank"))
+        return -2;
+    const int ofs = progs::fieldInt(t, link);
+    if (!ofs)
+        return -2;
+    auto* gun = PROG_TO_EDICT(ofs);
+    if (gun->free || !gun->v.modelindex || progs::fieldInt(gun, link) != EDICT_TO_PROG(t) ||
+        ZA_STRCMP(PR_GetString(gun->v.classname), "thrown_weapon"))
+        return -2;
+    const auto a = geom::vec(t->v.origin), b = geom::vec(gun->v.origin);
+    float      along, portion;
+    closestSegments(p0, p1, a, b, along, portion);
+    const auto point = a + (b - a) * portion;
+    if (glm::distance(point, p0 + (p1 - p0) * along) > radius)
+        return -1;
+    share = portion;
+    at    = point;
+    return 1;
+}
 // The server's tanks and fuelled guns lying about (a listen server's; vr_adgun_hose_info): how many of each, how many
 // paired (each naming the other), the tanks without their gun, the guns without a tank.
 void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare)

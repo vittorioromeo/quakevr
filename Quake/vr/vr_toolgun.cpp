@@ -26,7 +26,7 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_toolgun_local.hpp"
 #include "q_types.h"
-#include "keys_seat.h"
+
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -51,7 +51,7 @@
 #include "render.h"
 #include "gl_model.h"
 #include "world.h"
-#include "keys.h"
+
 #include "host.h"
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"
@@ -77,7 +77,7 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "cvars/vr_cvars_rope.hpp"
-#include "vr_input.hpp"
+
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
 #include "vr_main.hpp"
@@ -1076,10 +1076,6 @@ glm::vec3 jointNormal(const Aim& a)
 
     return normal;
 }
-void cancelPoint(Tool tool)
-{
-    twoPointCancels(tool);
-}
 void spawnStep(bool fire)
 {
     const progs::ServerVm vm;
@@ -1112,18 +1108,8 @@ namespace qvr::toolgun
 
 void reset()
 {
-    tg().drag       = {};
-    tg().gizmo      = {};
-    tg().jointFirst = 0;
-    tg().glowNum = tg().glow2 = 0;
-    tg().ghost                = false;
-    tg().aim                  = {};
-    gh().ghostHold            = {};
-    gh().ghostLook            = {};
-    spawnTrace                = {};
-    tg().twoSet               = false;
+    spawnTrace = {};
     twoPointWorld();
-    toolgun::brushtool::reset();
     for (ServerDrag& d : serverDrags)
     {
         d = {};
@@ -2956,8 +2942,6 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_unjoin_all", unjoinAll_f);
     Cmd_AddCommand("vr_toolgun_scale_reset", scaleReset_f);
     Cmd_AddCommand("vr_toolgun_status", toolgunStatus_f);
-    toolgun::panel::registerCommands();
-    toolgun::brushtool::registerCommands();
     toolact::registerCommands();   // vr_toolact (the server's), _wire, _stats, _check (vr_toolact.cpp)
     permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

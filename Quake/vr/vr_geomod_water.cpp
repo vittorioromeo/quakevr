@@ -1,6 +1,6 @@
 // vr_geomod_water.cpp -- the carved world's floods; see vr_geomod_water.hpp.
 
-#include "vr_svstatus.hpp"
+#include "vr_map_authority.h"
 #include "vr_geomod_water_internal.hpp"
 #include "q_types.h"
 #include <stdio.h>
@@ -15,7 +15,7 @@
 #include "console.h"
 #include "progs.h"
 #include "world.h"
-#include "render.h"
+
 #include "gl_model.h"
 #include "host.h"
 #include "strl_fn.h"
@@ -264,7 +264,11 @@ mem::Reset serverWorldReset{"geomodwater", mem::ResetEvent::ServerWorld, mem::Re
 mem::Reset clientStateReset{"geomodwater replica",
                             mem::ResetEvent::ClientWorld,
                             mem::ResetPhase::State,
-                            &reset}; // seat-shared: a registration
+                            []
+{
+    if (!VR_HostsWorld())
+        reset();
+}}; // seat-shared: a registration
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The world as compiled and as carved.
@@ -1987,7 +1991,7 @@ void why()
         blastcarve::pendingStep(),
         state.job ? 1 : 0,
         state.job && state.done.ready() ? 1 : 0,
-        svstatus::local().active ? 1 : 0,
+        VR_HostsWorld() ? 1 : 0,
         state.st.builds);
     if (!world || geomod::boxCount() == 0)
     {
@@ -2238,12 +2242,12 @@ QVR_DEBUG_CMD void water_f()
         why();
         return;
     }
-    updateFloods(svstatus::local().active && blastcarve::pending() > 0);
+    updateFloods(VR_HostsWorld() && blastcarve::pending() > 0);
     const Stats s = stats();
     Con_Printf(
         "geomodwater: side=%s floods=%d cells=%d polys=%d models=%d rising=%d builds=%d ms=%.2f job=%.2f "
         "spills=%d hash=%08x\n",
-        svstatus::local().active ? "server" : "replica",
+        VR_HostsWorld() ? "server" : "replica",
         s.floods,
         s.cells,
         s.polys,

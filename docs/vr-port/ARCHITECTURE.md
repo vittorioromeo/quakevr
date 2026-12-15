@@ -218,3 +218,8 @@ tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --
   interleaved (`ABBAABBAAB`, one rep each: `qvr-kit/scratch/refactor/ab_bench.sh`) so drift and thermal state hit
   both alike, then compare medians per scenario (`ab_stats.py`); a single before/after pair is not evidence.
 - **Profiling**: `vr_profile` (in-game zones), Tracy builds (TRACY.md), `host_tickstats`.
+
+
+## Architecture review and network version 71
+
+See [the December review](ARCHITECTURE_REVIEW.md) for the ownership rules, validation commands, remaining dependencies and regression tests. Version 71 sends tank links and cut state in entity updates. All peers must upgrade together.

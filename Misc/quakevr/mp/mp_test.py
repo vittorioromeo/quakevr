@@ -15,6 +15,7 @@ Tests:
              at the later ones' acks (under 1.5 round trips); both arrive. (B13) A two-chunk one's first chunk overtaken
              by the second, whose ack reaches the server after the first's: the message and the next one arrive
              (NetQuake's receiver dropped the overtaking chunk but acked it: the window stalled).
+    hoses / hoses_poison   dedicated fuel tanks, hose links, severed stubs and worn tanks on two clients
     armed    (B12) six armed humanoids ahead of B in vrtesthall, idle and in combat: B's link down by kind (vr_net_bytes)
              with their poses outside his snapshot (vr_net_snapposes 0) and in it, under the budgets; under vr_net_rate
              6000: his link within it, a snapshot every datagram, the nearest poses more often than the farthest.
@@ -659,6 +660,45 @@ def elite(s):
         if n == 0:
             break
     s.check("made ordinary, B knows no elite", n == 0, "%d elites known" % n)
+
+
+def hoses(s, poison):
+    """Dedicated, protocol 71: a world pair, both cut ends, and armour-mounted tanks."""
+    def spawn_before_join(srv, a, ea):
+        put_at(srv, a, ea, (-260., HALL_START_Y - 60., HALL_Z), 90)
+        a.cmd("god; notarget")
+        mark = a.mark()
+        srv.cmd("temp1 %d;vr_ad_test 191" % poison)
+        a.wait(r"hosecut: made .*its tank there", 12, mark, "loose tank before B joins")
+
+    srv, a, b, ea, eb = join(s, flat="A", level="vrtesthall", srv_first="developer 1", first=spawn_before_join)
+    b.cmd("god; notarget")
+    put_at(srv, b, eb, ARMED_B, 90)
+
+    def report(client):
+        at = client.mark()
+        client.cmd("vr_adgun_hose_info")
+        _, line = client.wait(r"adgun replicas:", 8, at, "remote fuel attachments")
+        s.note(line.strip())
+        return {k: int(v) for k, v in fields(line).items()}
+
+    time.sleep(1.2)
+    for client in (a, b):
+        state = report(client)
+        s.check("loose fuel hose replicated", state["loose"] > 0 and state["ropes"] > 0, str(state))
+    # temp1 selected the tank above. The sweep reads the same cvar as its speed.
+    srv.cmd("temp1 5;vr_ad_test 117;wait;wait;vr_ad_test 193")
+    time.sleep(.7)
+    for client in (a, b):
+        state = report(client)
+        s.check("severed hose replaced with two loose ends", state["loose"] == 0 and
+                state["stubs"] >= 2 and state["drawn"] >= 2, str(state))
+    srv.cmd("temp1 %d;vr_ad_test 178" % poison)
+    time.sleep(.6)
+    for client in (a, b):
+        state = report(client)
+        s.check("worn tank attached to remote grunt", state["worn"] > 0 and
+                state["attached"] > 0, str(state))
 
 
 def armed(s):
@@ -1435,7 +1475,11 @@ def drawn_at(lines, ent):
 
 def seat_matrix(s, listen):
     """Test the same view API from both sides with opposite client types and slot orders."""
-    _, a, b, ea, eb = join(s, listen=listen, flat="B", a_second=not listen)
+    srv, a, b, ea, eb = join(s, listen=listen, flat="B", a_second=not listen)
+    start = srv.mark()
+    srv.cmd("vr_mp_predict_tracelog 0")
+    _, line = srv.wait(r"vr_mp_predict_tracelog: off", 10, start, "server trace command")
+    s.check("server registered the movement trace command", "tracelog: off" in line, line)
     for client, ent, is_remote in ((a, ea, not listen), (b, eb, True)):
         start = client.mark()
         client.cmd("vr_seat_matrix")
@@ -14467,6 +14511,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             doorloop(s)
         elif test == "mp_bandwidth":
             bandwidth(s)
+        elif test in ("mp_hoses", "mp_hoses_poison"):
+            hoses(s, test.endswith("_poison"))
         elif test == "mp_armed":
             armed(s)
         elif test == "mp_elite":
@@ -14876,7 +14922,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
+    ap.add_argument("test", choices=["seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -14950,7 +14996,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("seat_matrix", "seat_matrix_listen", "doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+    elif args.test in ("seat_matrix", "seat_matrix_listen", "doorloop", "bandwidth", "wpnsync", "wpnsync_flat", "armed", "hoses", "hoses_poison", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodskyhole"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

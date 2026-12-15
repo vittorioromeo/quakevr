@@ -176,10 +176,17 @@ struct MapState
 
 // One slot per local view. The texture and large buffers are lazy.
 // Pass the map explicitly through the parallel splat: workers never read the active seat.
-seat::PerSeat<MapState, seat::Lifetime::Managed, seat::Replication::Local> windows; // seat-shared: one map per seat
-[[nodiscard]] MapState&                                                    window()
+seat::PerSeat<za::UniquePtr<MapState>, seat::Lifetime::Managed, seat::Replication::Local> windows; // seat-shared: one map per seat
+MapState& windowFor(const SeatCtx& ctx)
 {
-    return windows.get(seat::currentCtx());
+    auto& data = windows.get(ctx);
+    if (!data)
+        data = za::makeUnique<MapState>();
+    return *data;
+}
+[[nodiscard]] MapState& window()
+{
+    return windowFor(seat::currentCtx());
 }
 
 [[nodiscard]] za::U32 floatBits(const float f)
@@ -516,10 +523,13 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     MapState& map = window();
     if (seat::current().index == 0)
     {
-        windows.forEachStored([](int i, MapState& other)
+        windows.forEachStored([](int i, za::UniquePtr<MapState>& other)
         {
-            if (i && other.tex && !seat::plays(i))
-                releaseWindow(other);
+            if (i && other && !seat::plays(i))
+            {
+                releaseWindow(*other);
+                other = {};
+            }
         });
     }
     map.frameStart = Sys_DoubleTime();
@@ -1075,7 +1085,9 @@ void frameEnd()
 
 void clear(const SeatCtx& ctx)
 {
-    MapState& map       = windows.get(ctx);
+    if (!windows.get(ctx))
+        return;
+    MapState& map       = *windows.get(ctx);
     map.centred         = false; // the next frame empties this view and uploads it
     map.now             = 0.f;
     map.contactResponse = 0.f;
@@ -1124,7 +1136,11 @@ static void releaseWindow(MapState& map)
 
 void release()
 {
-    windows.forEachStored([](int, MapState& map) { releaseWindow(map); });
+    windows.forEachStored([](int, za::UniquePtr<MapState>& map)
+    {
+        if (map)
+            releaseWindow(*map);
+    });
 }
 
 unsigned texture()

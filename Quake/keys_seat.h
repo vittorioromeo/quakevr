@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_SHARED_TU) || defined(QVR_SERVER_TU)) // QVR BEGIN: compilation boundary
+    #error "Unavailable in this module"
+#endif // QVR END
 /*
 Copyright (C) 1996-2001 Id Software, Inc.
 Copyright (C) 2002-2009 John Fitzgibbons and others
@@ -24,16 +27,16 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // vr_seat.hpp's Seat, which embeds them.
 
 #ifndef KEYS_SEAT_H
-#define KEYS_SEAT_H
+    #define KEYS_SEAT_H
 
-#include "q_types.h"
+    #include "q_types.h"
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 extern "C"
 {
-#endif
+    #endif
 
-#define MAX_KEYS 256
+    #define MAX_KEYS 256
 
     typedef enum
     {
@@ -57,8 +60,8 @@ extern "C"
         int      mouse_dx, mouse_dy; // the mouse's motion since the last move (only seat 0 has the mouse)
     } seatkeys_t;
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 }
-#endif
+    #endif
 
 #endif /* KEYS_SEAT_H */

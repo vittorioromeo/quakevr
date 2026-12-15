@@ -65,6 +65,7 @@ typedef struct trace_t // QVR (includes12): tagged for forward typedefs (vr_api.
 // QVR END
 
 
+#if !defined(__cplusplus) || (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)) // QVR: lifecycle and links are server-only
 void SV_ClearWorld (void);
 // called after the world model has been loaded, before linking any entities
 
@@ -83,6 +84,7 @@ void SV_PushGridAllocated (edict_t *ent);	// QVR (sv_phys.c): ED_Alloc: a pusher
 // if touchtriggers, calls prog functions for the intersected triggers
 
 // QVR: these use the server's live world and VM. Client code uses vr_trace_client.hpp.
+#endif // QVR: world lifecycle
 #if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
 int SV_PointContents (vec3_t p);
 int SV_TruePointContents (vec3_t p);

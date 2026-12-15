@@ -89,7 +89,7 @@ struct SeatNetMove // the seat's (seat::Part::NetMove; splitscreen phase 5)
 }
 SeatNetMove& seatNetMove()
 {
-    return qvr::seat::part<SeatNetMove>(connectionContext().seat(), qvr::seat::Part::NetMove);
+    return qvr::seat::part<SeatNetMove>(connectionContext().mutableSeat(), qvr::seat::Part::NetMove);
 }
 
 } // namespace

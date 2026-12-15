@@ -7,8 +7,10 @@
 #include "vr_api_proto.h"
 #include "vr_api_core.h"
 #include "vr_map_resources.hpp"
+#include "vr_map_authority.h"
 #include "vr_hull.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_brushes.hpp"
 #include "vr_shared_world.hpp"
 
 namespace qvr
@@ -33,7 +35,10 @@ extern "C" void VR_ReplicaMap(int seat, qmodel_t* model, unsigned flags, int rea
     // reset. A lighting worker can still be between looking up its brushes
     // and tracing their hull. Stop readers while both still name the same map.
     if (replica.get().world)
+    {
+        brushes::syncLayouts();
         brushlight::sync();
+    }
     replica.get() = {model, ready ? model : nullptr, flags};
 }
 
@@ -44,6 +49,7 @@ qmodel_t* hull::carvedWorldModel()
 
 namespace mapresources
 {
+
 const qmodel_t* world()
 {
     return hull::carvedWorldModel();
@@ -75,3 +81,8 @@ bool vrModels()
 }
 } // namespace mapresources
 } // namespace qvr
+
+extern "C" int VR_HostsWorld(void)
+{
+    return sv.active != 0;
+}

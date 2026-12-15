@@ -31,7 +31,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "screen.h"
+#include "vr_display_notice.hpp"
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"

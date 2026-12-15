@@ -1,3 +1,7 @@
+#include "vr_seated_limits.hpp"
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Client-only header"
+#endif
 // vr_seated.hpp -- seated play (docs/vr-port/SEATED.md). With Position: Seated (vr_bodycal_seated, VR Calibration's
 // first row) the game stands you up: the head, the hands and the tracked body are raised by your standing eye height
 // (vr_height_calibration) less your seated one (vr_seated_height), so your eyes are a standing player's, the body
@@ -25,7 +29,7 @@ namespace qvr::seated
 
 // A seated eye height this share of the standing one (vr_height_calibration) or over is not one (measured standing):
 // vr_seated_height_now refuses it; config version 219 cleared a saved one.
-inline constexpr float MAX_SHARE_OF_STANDING = 0.9f;
+
 
 // Metres the tracking is raised in the game now: the standing eye height less the seated one (vr_seated_stand), less
 // vr_seated_crouch_depth as far as the crouch toggle has eased in; 0 standing.

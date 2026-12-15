@@ -45,6 +45,7 @@ using namespace wire;
 namespace
 {
 
+Catalogue settings{}; // seat-shared: stable cvar registry, independent of maps
 struct Received
 {
     glm::vec4 fist[2][maxFistSpheres]{};
@@ -52,7 +53,7 @@ struct Received
     bool      has{};
 };
 seat::PerConnection<Received, seat::Replication::Authoritative> received{"client preferences"};
-seat::SharedWorld<Catalogue, seat::Replication::Replicated>     settings{"preference cvars"};
+
 // The slot of player edict number `num` whose preferences the server has, or -1.
 [[nodiscard]] int slotWithPrefs(int num)
 {
@@ -244,7 +245,7 @@ void prefsQc_f()
 
 const Catalogue& catalogue()
 {
-    auto& prefs = settings.get();
+    auto& prefs = settings;
     if (prefs.resolved)
     {
         return prefs;
@@ -389,20 +390,6 @@ float forQc(int pref, const cvar_t* var)
     }
     return var ? var->value : 0.f;
 }
-
-void serverReset(int slot)
-{
-    if (slot >= 0 && slot < MAX_SCOREBOARD)
-    {
-        if (slot == ownSlot())
-        {
-            heldpose::sendLocalOnJoin(slot);
-            publishOwn(0);
-            publishOwn(1);
-        }
-    }
-}
-
 
 void serverCommands()
 {

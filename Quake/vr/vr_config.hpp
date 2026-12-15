@@ -28,7 +28,7 @@ void registerConfigDiag();
 // started with -noconfigwrite); configFrame: so, each time the menu closes. The config was written only when the game
 // quit, and a game ended otherwise (stopped from the debugger, killed) lost the session's settings.
 void saveConfigNow();
-void configFrame();
+void configFrame(bool open);
 
 // The config's tracking (vr_cvars.cpp ConfigTrack), for vr_config_test (vr_config_diag.cpp): saveConfigNow's count of
 // the archived settings changed since the config was read or written; the same counted as it was until 2026-11-19 (a

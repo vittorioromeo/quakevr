@@ -14,6 +14,7 @@
 #include "console.h"
 #include "vr_connection.hpp"
 #include "vr_shared_world.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_disarmviz_internal.hpp"
 #include "host.h"
 
@@ -45,9 +46,9 @@ namespace qvr::disarmviz
 
 namespace
 {
-seat::SharedWorld<Viz, seat::Replication::Authoritative>     frames{"disarm shapes"};
-seat::PerConnection<Fists, seat::Replication::Authoritative> poses{"disarm hover"};
-void                                                         beginFrame(Viz& viz)
+seat::SharedWorld<za::UniquePtr<Viz>, seat::Replication::Authoritative> frames{"disarm shapes"};
+seat::PerConnection<Fists, seat::Replication::Authoritative>            poses{"disarm hover"};
+void                                                                    beginFrame(Viz& viz)
 {
     const double now = sv.qcvm.time;
     if (viz.time != now)
@@ -144,21 +145,28 @@ void measure(edict_t* player, Fists& pose, const Viz& viz)
 }
 
 } // namespace
+Viz& ensureViz()
+{
+    auto& data = frames.get();
+    if (!data)
+        data = za::makeUnique<Viz>();
+    return *data;
+}
 const Viz& world()
 {
-    return frames.get();
+    return ensureViz();
 }
 const Fists  empty{};
 const Fists& fistsFor(int seatIndex)
 {
     const int slot = seat::serverSlot(seatIndex);
-    return slot >= 0 && svs.clients[slot].active ? poses.get(slot) : empty;
+    return slot >= 0 && slot < svs.maxclients && svs.clients && svs.clients[slot].active ? poses.get(slot) : empty;
 }
 void serverFrame()
 {
-    const auto& viz = world();
-    if (!on() || qcvm != &sv.qcvm || !fresh(viz.time))
+    if (!on() || qcvm != &sv.qcvm || !frames.get() || !fresh(frames.get()->time))
         return;
+    const auto& viz = *frames.get();
     for (int slot = 0; slot < svs.maxclients; ++slot)
     {
         const auto& client = svs.clients[slot];
@@ -178,7 +186,6 @@ void weaponHull(int num, float grow, const glm::vec4& colour, float width)
     disarmhull::Placed    p;
     if (num > 0 && num < sv.qcvm.num_edicts && disarmhull::weapon(EDICT_NUM(num), p))
     {
-        const progs::ServerVm vm;
         disarmhull::draw(p, grow, colour, width);
     }
 }
@@ -190,18 +197,15 @@ void handHull(const Shape& s, const glm::vec4& colour, float width)
     disarmhull::HandPlaced p;
     if (s.num > 0 && s.num < sv.qcvm.num_edicts && disarmhull::handShown(EDICT_NUM(s.num), s.a.x > 0.5f ? 1 : 0, p))
     {
-        const progs::ServerVm vm;
         disarmhull::draw(p, s.radius, colour, width);
     }
 }
 
 void PF_debugdisarm()
 {
-    auto& viz = frames.get();
     if (!on())
-    {
         return;
-    }
+    auto& viz = ensureViz();
     beginFrame(viz);
     if (viz.shapeCount >= maxShapes)
     {
@@ -217,11 +221,9 @@ void PF_debugdisarm()
 
 void PF_debugdisarmnote()
 {
-    auto& viz = frames.get();
     if (!on())
-    {
         return;
-    }
+    auto&           viz  = ensureViz();
     const int       num  = NUM_FOR_EDICT(G_EDICT(OFS_PARM0));
     const int       what = static_cast<int>(G_FLOAT(OFS_PARM1));
     const glm::vec3 at   = geom::vec(G_VECTOR(OFS_PARM2));

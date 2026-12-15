@@ -389,6 +389,7 @@ struct Scan
 {
     za::Vector<Found>         statics; // function-local static/thread_local, not constexpr
     Map<za::String, int>      accesses;
+    Set<za::String>           mutableTypes;
     za::Vector<FileScopeDecl> fileScope; // every namespace-scope statement ending in `;` (judged by mutableNames)
 };
 
@@ -415,12 +416,12 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
     }
     // The declarators: split at depth-0 commas; a declarator's name is the last identifier before its `=`, `[` or `{`.
     // Templates' `<...>` count as depth only before the first `=` (after it, `<` is a comparison).
-    int            depth          = 0;
-    bool           init           = false;
-    bool           named          = false;
-    bool           sawConst       = false;
-    bool           constAfterStar = false;
-    bool           sawStar        = false;
+    int            depth        = 0;
+    bool           init         = false;
+    bool           named        = false;
+    bool           sawConst     = false;
+    bool           pointeeConst = false;
+    bool           sawStar      = false;
     za::StringView last;
     za::SizeT      declarator = 0;
     for (za::SizeT k = 0; k < t.size(); ++k)
@@ -438,6 +439,29 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
                     if (p >= t.size())
                         return false;
                     const auto v = t[p];
+                    // One identifier can be a value or a prototype's unnamed type.
+                    // Treat a lower-case name as a value unless it is a builtin or typedef.
+                    constexpr za::Array<za::StringView, 17> types =
+                        {"void",
+                         "char",
+                         "int",
+                         "unsigned",
+                         "long",
+                         "short",
+                         "float",
+                         "double",
+                         "bool",
+                         "signed",
+                         "byte",
+                         "qboolean",
+                         "string",
+                         "size_t",
+                         "wchar_t",
+                         "auto",
+                         "..."};
+                    if (isIdent(v) && p + 1 < t.size() && t[p + 1] == ")" && v[0] >= 'a' && v[0] <= 'z' &&
+                        !has(types, v) && !(v.size() > 2 && v.substrByPosLen(v.size() - 2, 2) == "_t"))
+                        return true;
                     if (v == "\"" || v == "'" || v == "true" || v == "false" || v == "nullptr" || isDigit(v[0]))
                         return true;
                     if ((v == "-" || v == "+" || v == ".") && p + 1 < t.size())
@@ -447,7 +471,8 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
                     }
                     return false;
                 };
-                if (k > 1 && isIdent(last) && last != "alignas" && last != "FUNC_PRINTF" && isDirectInitFirst(k + 1))
+                if (k > 1 && isIdent(last) && last != "__declspec" && last != "alignas" && last != "FUNC_PRINTF" &&
+                    isDirectInitFirst(k + 1))
                     names.pushBack(last);
                 else if (declarator == 0)
                     return {}; // function prototype or macro
@@ -468,13 +493,12 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
             }
             else if (declarator == 0 && x == "const")
             {
-                sawConst       = true;
-                constAfterStar = sawStar;
+                sawConst = true;
             }
             else if (declarator == 0 && x == "*")
             {
-                sawStar        = true;
-                constAfterStar = false;
+                pointeeConst = sawConst && !sawStar;
+                sawStar      = true;
             }
             else
             {
@@ -504,7 +528,9 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
     {
         names.pushBack(last); // `int x;`, `struct X {...} x;` (not `QVR_MACRO;` alone, nor `struct X {...};`)
     }
-    const bool isConst = sawConst && (!sawStar || constAfterStar);
+    // Const handles do not make their pointees immutable.
+    const bool isConst = sawConst && (!sawStar || (pointeeConst && contains(t, "const", 1) && t[0] == "const")) &&
+                         !contains(t, "UniquePtr") && !contains(t, "SharedPtr");
     if (isConst)
     {
         names.clear();
@@ -535,14 +561,27 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks)
         bool           players;
     };
     za::Vector<Bound> bounds;
+    bool              usingSeat = false;
+    Set<za::String>   dispatchAliases;
     int               scope = 0;
     for (za::SizeT i = 0; i < toks.size(); ++i)
     {
         const auto t            = at(i);
         const bool memberAccess = i > 0 && (at(i - 1) == "." || at(i - 1) == "->");
+        if (t == "using" && at(i + 1) == "namespace" &&
+            (at(i + 2) == "seat" || (at(i + 2) == "qvr" && at(i + 4) == "seat")))
+            usingSeat = true;
+        if (t == "using" && at(i + 2) == "=" &&
+            (at(i + 3) == "Dispatch" || at(i + 5) == "Dispatch" || at(i + 7) == "Dispatch"))
+            dispatchAliases.insert(za::String{at(i + 1)});
+        if (usingSeat && !memberAccess && (t == "at" || t == "current") && at(i + 1) == "(" && (!i || at(i - 1) != "::"))
+            ++result.accesses[fmt("seat::{}", t)];
+        if (at(i + 1) == "::" && at(i + 2) == "view" && dispatchAliases.contains(za::String{t}))
+            ++result.accesses["Dispatch::view"];
         if (!memberAccess &&
-            (t == "cl" || t == "cl_entities" || t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" ||
-             t == "cl_visedicts" || t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
+            (t == "cls" || t == "qcvm" || t == "playerEdict" || t == "seatPlayer" || t == "cl" || t == "cl_entities" ||
+             t == "r_refdef" || t == "sv" || t == "cl_seat" || t == "currentCtx" || t == "cl_visedicts" ||
+             t == "cl_numvisedicts" || t == "SV_Move" || (t == "localPlayer" && at(i + 1) == "(")))
             ++result.accesses[za::String{t}];
         // Offline storage visits are for resource management, never view selection.
         if (memberAccess && t == "forEachStored")
@@ -637,6 +676,33 @@ Scan scan(const fs::path& path, bool seats = false)
     Scan result;
     if (seats)
         seatAccesses(result, toks);
+    if (seats)
+    {
+        // Object-like macros can hide complete definitions from the normal
+        // tokenizer. Inspect their replacement text as a declaration too.
+        for (const auto line : lines)
+        {
+            const auto body = trim(line);
+            if (!startsWith(body, "#define "))
+                continue;
+            const auto def   = trim(body.substrByPosLen(8, body.size() - 8));
+            const auto space = def.find(' ');
+            if (space == npos || def.find('(') < space || def.find('=') == npos)
+                continue;
+            const auto statement = strip(def.substrByPosLen(space + 1, def.size() - space - 1));
+            const auto tokens    = tokenize(statement);
+            if (tokens.empty() || tokens.back().t != ";")
+                continue;
+            FileScopeDecl decl;
+            for (const auto& tok : tokens)
+                if (tok.t != ";")
+                    decl.toks.pushBack(tok.t);
+            for (const auto name : mutableNames(decl.toks))
+                decl.names.pushBack(za::String{name});
+            decl.toks.clear();
+            result.fileScope.pushBack(ZA_MOVE(decl));
+        }
+    }
     za::Vector<Found>&         found = result.statics;
     za::SizeT                  start = 0; // the first token of the current statement or declaration
     int                        paren = 0;
@@ -702,7 +768,8 @@ Scan scan(const fs::path& path, bool seats = false)
         }
         else if (t == ";" && paren == 0)
         {
-            if (stack.back().kind == Kind::ns)
+            const bool member = stack.back().kind == Kind::cls;
+            if (stack.back().kind == Kind::ns || member)
             {
                 FileScopeDecl d;
                 const bool    afterClass = clsEnd != static_cast<za::SizeT>(-1) && start == clsEnd + 1;
@@ -717,6 +784,46 @@ Scan scan(const fs::path& path, bool seats = false)
                     d.toks.pushBack(toks[k].t);
                     beforeInit &= toks[k].t != "=" && toks[k].t != "[" && toks[k].t != "{";
                     d.nameLine = beforeInit ? toks[k].line : d.nameLine; // the name's line: before its initialiser
+                }
+                if (member && contains(d.toks, "mutable"))
+                {
+                    const auto h = stack.back().start;
+                    if (h + 1 < i && has(classKeys, toks[h].t))
+                        result.mutableTypes.insert(za::String{toks[h + 1].t});
+                }
+                if (member && !contains(d.toks, "static") && !contains(d.toks, "thread_local"))
+                {
+                    start = i + 1;
+                    continue;
+                }
+                // Peel complete attribute, alignment and template prefixes.
+                za::SizeT skip = 0;
+                while (skip + 1 < d.toks.size())
+                {
+                    const auto prefix = d.toks[skip];
+                    if (prefix != "alignas" && prefix != "template" && prefix != "[")
+                        break;
+                    if (prefix != "[")
+                        ++skip;
+                    const auto           left    = d.toks[skip];
+                    const za::StringView right   = left == "[" ? "]" : left == "(" ? ")" : ">";
+                    int                  balance = 0;
+                    do
+                    {
+                        const auto part = d.toks[skip++];
+                        balance += part == left ? 1 : part == right ? -1 : 0;
+                    } while (balance && skip < d.toks.size());
+                }
+                if (skip || !result.mutableTypes.empty())
+                {
+                    za::Vector<za::StringView> clean;
+                    bool                       hidden = false;
+                    for (auto k = skip; k < d.toks.size(); ++k)
+                        hidden |= result.mutableTypes.contains(za::String{d.toks[k]});
+                    for (auto k = skip; k < d.toks.size(); ++k)
+                        if (!hidden || d.toks[k] != "const")
+                            clean.pushBack(d.toks[k]);
+                    d.toks = ZA_MOVE(clean);
                 }
                 // Only the declared outer type counts. Nested templates and initialisers cannot grant an exemption.
                 const auto& dt  = d.toks;
@@ -777,8 +884,12 @@ Scan scan(const fs::path& path, bool seats = false)
                             d.storage = Storage::DebugOnly;
                     }
                 }
+                if (member && !contains(dt, "inline") && !contains(dt, "=") && !contains(dt, "{"))
+                    d.toks.clear(); // out of line definition is scanned separately
                 for (const auto n : mutableNames(d.toks))
                 {
+                    if (member)
+                        found.pushBack({d.nameLine, za::String{n}});
                     d.names.pushBack(za::String{n}); // judged here: the tokens view this function's text
                 }
                 d.toks.clear();

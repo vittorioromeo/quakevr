@@ -148,6 +148,7 @@ void stop(int aimedEnt, int dazzleEnt)
 }
 void hold(int ent, bool aimed, bool dazzle, glm::vec3 at, int bayonet, int& aimedEnt, int& dazzleEnt)
 {
+    const progs::ServerVm      vm;
     const progs::FieldOffsets& f = progs::fields();
     edict_t*                   e = subjectEdict(ent);
     if (!e)

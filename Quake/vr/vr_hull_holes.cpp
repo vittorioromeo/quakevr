@@ -1,3 +1,4 @@
+#include "vr_display_notice.hpp"
 // vr_hull_holes.cpp -- hole blockers (vr_hull_holes; HULLS.md, "Holes"). The compiled hulls narrower than Quake's 32
 // box (yours at 16, narrow monsters') pass through gaps Quake's box never fit: between a grate's bars, a gate's bars, a
 // row of pillars, a lift and its shaft's wall. At map load (build, on the pool) this finds them and adds invisible
@@ -20,7 +21,6 @@
 // two: standing, over a fall). The limits are settings (vr_hull_holes_*: Settings); `viewpos` prints where a miss is.
 
 #include "q_types.h"
-#include "keys_seat.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
@@ -35,7 +35,6 @@
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
-#include "keys.h"
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -2323,7 +2322,7 @@ void holesDebugDraw(const glm::vec3& view, float yaw)
             }
         }
     }
-    if (key_dest != key_game)
+    if (!debugViewInGame())
     {
         return;
     }

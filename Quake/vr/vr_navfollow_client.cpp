@@ -60,10 +60,11 @@ struct Client
 
 struct View
 {
-    Client  control;
-    BotPath botPaths[maxSlots]{};
-    bool    botPathsAsked{};
-    int     botLinesDrawn{};
+    static constexpr int seatInlineBytes = 9000; // fixed per-view array, no allocation during updates
+    Client               control;
+    BotPath              botPaths[maxSlots]{};
+    bool                 botPathsAsked{};
+    int                  botLinesDrawn{};
 };
 seat::PerSeat<View, seat::Lifetime::Client, seat::Replication::Replicated> views{"navigation paths"};
 // Client: the bots' paths asked of the server while vr_nav_debug is on (and forgotten when off or on a new connection).

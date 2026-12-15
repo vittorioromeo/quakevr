@@ -3449,7 +3449,7 @@ void publish(int              num,
             const int mask  = heldBy & (3 << first);
             if (!mask)
                 return;
-            const seat::Scope   scope{ctx.seat()};
+            const seat::Scope   scope{ctx.mutableSeat()};
             const hands::State& hs = hands::current();
             if (!hs.valid)
                 return;

@@ -20,7 +20,7 @@ void withView(int seatIndex, Fn fn)
     {
         if (ctx.index() != seatIndex)
             return;
-        const seat::Scope scope{ctx.seat()};
+        const seat::Scope scope{ctx.mutableSeat()};
         fn();
     });
 }

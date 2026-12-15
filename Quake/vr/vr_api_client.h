@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU))
+    #error "Wrong side for vr_api_client.h"
+#endif
 /*
 Copyright (C) 2020-2026 Vittorio Romeo and Quake VR contributors
 
@@ -21,15 +24,16 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // calls): client effects, view, console, screen, sound, menu.
 
 #ifndef QVR_VR_API_CLIENT_H
-#define QVR_VR_API_CLIENT_H
+    #define QVR_VR_API_CLIENT_H
 
-#include "vr_api_types.h"
-#include "cfgtext.h" // the config's text in memory (VR_ConfigFileWrite, VR_ConfigWriteTables)
+    #include "vr_api_types.h"
+    #include "vr_api_config.h"
+    #include "cfgtext.h" // the config's text in memory (VR_ConfigFileWrite, VR_ConfigWriteTables)
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 extern "C"
 {
-#endif
+    #endif
 
     // Client effects (r_part.c): Quake VR's particles in place of Quake's (nonzero if they took it).
     int VR_RunParticleEffect(const float* org, const float* dir, int color, int count); // impacts, blood (svc_particle)
@@ -120,23 +124,9 @@ extern "C"
                                                    // own halls choose), the Run Setup screen's Start
     void M_NewGameStart(void); // menu.c: the new game itself (map start), the Run Setup screen's Start
     int VR_RunIronman(void); // the run's Ironman is on (vr_runsetup.cpp): no saving, the menus' Save greyed, no autosaves
-    int VR_CoopPickSlot(const char* name,
-                        const char* key,
-                        int         islocal); // SV_CheckForNewClients: the slot a new player
-                                              // takes (-1: the first free; the host's own: 0; vr_coopsave.cpp)
-    void VR_CoopNoteLeave(
-        int slot); // SV_DropClient (B15): a player leaving a coop game in progress: what he has kept for his return by name
-    void VR_CoopRejoinParms(int         slot,
-                            const char* name,
-                            const char* key); // SV_ConnectClient, a new player: one back by
-                                              // name and game key gets his level-start parms (a respawn's)
-    void VR_CoopRejoinSpawn(int slot); // Host_Spawn_f, the parms in the globals: one back by name gets what he had when he left
-    void VR_CoopLevelChangeParms(void); // SV_SaveSpawnparms (a level change): each leaver's level-start parms what he carries into it
-    void VR_CoopNoteBots(
-        void); // SV_SaveSpawnparms (MP bots): a coop game's bots at a level change: what each has kept by name, as a leaver's
-    int VR_CoopBotParms(int slot, const char* name); // QC botcarryparms (FrikBot's BotConnect, after SetNewParms): a
-                                                     // bot of that name kept so -> what it had in the parm globals (1)
-    void VR_CoopForgetLeavers(void); // Host_ShutdownServer: the leavers' things forgotten (a new game or a load)
+    #if !defined(__cplusplus)
+        #include "vr_api_coopsave.h"
+    #endif
     int VR_ServerIntermission(void); // Host_Savegame_f: the server's QC is in its intermission (intermission_running; vr_progs.cpp)
     int VR_ArenaNoSave(void);           // in Arena Mode (vrarena): no saving of any kind
     int VR_RunIronmanRefusesSave(void); // Host_Savegame_f: 1 when Ironman refuses it (said on the console and the screen)
@@ -277,52 +267,6 @@ extern "C"
     void VR_MenuBounds(int* left, int* top, int* width, int* height); // M_UpdateBounds: the menus laid out from the
                                                                       // canvas's bounds beside the corner's buttons
     void VR_MenuSavePositions(void); // Host_WriteConfigurationToFile: each VR page's selection and scroll into vr_menu_positions
-    void VR_ConfigMergeOthers(const char* path); // Host_WriteConfigurationToFile, the game folder's config: another
-                                                 // copy's changes in it kept (vr_cvars.cpp)
-    void VR_ConfigNoteWrite(
-        void); // Host_WriteConfigurationToFile, the game folder's config: its settings as just written (kept for VR_ConfigWritten)
-    void VR_ConfigNoteLive(void); // ... and as they are once it is built (the test scene's swapped back), for VR_ConfigWritten
-    void VR_ConfigWritten(const char* path); // and after writing it (in place: not after a failed write)
-    // Host_WriteConfigurationToFile (leftovers1203; vr_configsave.cpp): a config's text in memory, then written whole
-    // through a temporary file replacing the old in one step, at once or, during a Save Default, on a job (then
-    // nonzero: on its way). Prints "Wrote <name>." (or why not) once written; frees `text`.
-    cfgtext_t* VR_CfgTextNew(void);
-    int        VR_ConfigFileWrite(cfgtext_t* text, const char* name, const char* path, int mainconfig);
-    // Host_WriteConfiguration (quit), a game change (`review` 0: the review file left to its frames): a Save Default
-    // under way finished now
-    void VR_ConfigSaveWait(int review);
-    int  VR_ConfigSaves(const struct cvar_s* var); // Cvar_WriteVariables, an archived cvar: nonzero if the config gets
-                                                   // its line (a vr_ one only if changed from its default)
-    void VR_ServerRulesConfigWrite(
-        int begin); // around Cvar_WriteVariables: a remote server's rules written as the player's own (vr_serverrules.cpp)
-    void VR_ServerRulesLeft(
-        void); // CL_Disconnect: a remote server's rules no longer govern: the player's own back (vr_serverrules.cpp)
-    void VR_ScenarioConfigWrite(
-        int begin); // around Cvar_WriteVariables: a test scene's settings written as they were before it (vr_scenario.cpp)
-    const struct cvar_s* VR_TunableFind(const char* name); // Cvar_VariableValue/String, a name not found: a tuning
-                                                           // constant's stand-in (vr_tunables.inc), or NULL
-    int VR_TunableSetVar(struct cvar_s* var,
-                         const char*    value); // Cvar_SetQuick, a cvar never registered: nonzero if it is a tuning
-                                                // constant's stand-in, now set (a Tunables page row; vr_tunables.cpp)
-    int VR_TunablesWrite(void); // Host_WriteConfiguration: tunables.cfg, the tuning constants set off their defaults (a
-                                // development build); 0 when a write failed
-    int VR_TunableCommand(
-        void); // Cmd_ExecuteString, an unknown name: a tuning constant typed bare ("vr_x 0.2" sets, "vr_x" shows); nonzero if it was one
-    int  VR_IsTunable(const char* name); // Cvar_Set's miss: nonzero if name is a tuning constant (a development build)
-    int  VR_TunableSetByName(const char* name, const char* value); // the game code's tune_set: nonzero if set
-    void VR_TunableTabList(const char* partial); // BuildTabList: the tuning constants matching partial
-    int  VR_RetiredCvar(const char* name); // Cmd_ExecuteString, an unknown name: nonzero if it is a removed Quake VR
-                                           // setting (a config's stale line, ignored quietly)
-    const char* VR_CvarAlias(const char* name); // Cvar_FindVar, a name not found: a renamed setting's new name
-                                                // (vr_carry_throw_inherit: vr_throw_inherit), or NULL
-    struct cvar_s* VR_CvarStandIn(
-        const char* name); // Cvar_FindVar, a name not found nor renamed: a data table value's stand-in by its old cvar
-                           // name (vr_wofs_<key>_NN, vr_prop_<key>_NN: quakevr/data/weapons.txt, props.txt), or NULL
-    int VR_StandInSet(struct cvar_s* var,
-                      const char*    value); // Cvar_SetQuick, a cvar never registered nor a tuning constant's:
-                                             // nonzero if it is a data table value's stand-in, now set
-    void VR_ConfigWriteTables(cfgtext_t* f); // Cvar_WriteVariables, last: the data tables' values changed from their data
-                                             // files (`vr_wofs_<key>_NN "value"`, `vr_prop_<key>_NN "value"` lines)
     int VR_MenuReopen(void);       // M_ToggleMenu_f, opening: nonzero if it reopened the page left
     int VR_MenuToggleCloses(void); // M_ToggleMenu_f, in a menu: nonzero if it closes from this page at once (VR
                                    // Calibration waiting on Body Calibration's page), not to the main menu first
@@ -400,8 +344,8 @@ extern "C"
     qpic_t* VR_FontStyle_Pic(const char* name,
                              qpic_t*     pic); // M_DrawTextBox: the restyled piece `name` (gfx/box_*.lmp), or `pic`
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 }
-#endif
+    #endif
 
 #endif // QVR_VR_API_CLIENT_H

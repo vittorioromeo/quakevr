@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU))
+    #error "Wrong side for vr_api_progs.h"
+#endif
 /*
 Copyright (C) 2020-2026 Vittorio Romeo and Quake VR contributors
 
@@ -21,14 +24,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // calls): server QuakeC, the edict index, saves.
 
 #ifndef QVR_VR_API_PROGS_H
-#define QVR_VR_API_PROGS_H
+    #define QVR_VR_API_PROGS_H
 
-#include "vr_api_types.h"
+    #include "vr_api_types.h"
+    #include "vr_api_startup.h"
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 extern "C"
 {
-#endif
+    #endif
 
     // Server QuakeC (pr_edict.c, pr_cmds.c, sv_main.c, host_cmd.c).
     void VR_OnProgsLoaded(void);               // end of PR_LoadProgs, with the loaded qcvm current
@@ -92,7 +96,6 @@ extern "C"
                                                  // at the switch (nullptr: refused: CSQC, a mod's own progs.dat)
     qboolean VR_QCCpp_BuiltinLoaded(
         void); // vr_qccpp.cpp: the server's progs came from the built-in image (vr_progs.cpp's game code check)
-    void VR_QCCpp_Init(void);
     void VR_EdictIndex_TopLevelDone(void); // PR_ExecuteProgram, the server's outermost call returned
     int VR_EdictIndex_Find(int start, int field, const char* s); // PF_Find: the next match after start (0: none), -1 to walk
     int VR_EdictIndex_FindFlags(int start, int field, int flags); // PF_findflags: the same
@@ -129,13 +132,12 @@ extern "C"
     void VR_CheckLoadedReferences(
         int num_edicts); // Host_Loadgame_f, the edicts parsed: an entity reference past them is the world (a dev warning)
     void VR_OnLoadGame(void); // Host_Loadgame_f, after globals and edicts are restored
-// Saved games: after the light styles, `// qvr_save <format> progs <crc> build <build>` and `// qvr_model <i> <name>`
-// for the model precache list (SaveData_WriteHeader). VR_SAVE_FORMAT goes up when a save this build writes would load
-// wrong in an older one; a save of a newer format is refused (VR_ReadSaveInfo). A single player save is still written
-// as format 1 (VR_SAVE_FORMAT_SINGLE: older builds load it as before); a coop save is format 2 (older builds refuse it:
-// they would load its players' edicts as a single player game's).
-#define VR_SAVE_FORMAT        2
-#define VR_SAVE_FORMAT_SINGLE 1
+    // Saved games: after the light styles, `// qvr_save <format> progs <crc> build <build>` and `// qvr_model <i>
+    // <name>` for the model precache list (SaveData_WriteHeader). VR_SAVE_FORMAT goes up when a save this build writes
+    // would load wrong in an older one; a save of a newer format is refused (VR_ReadSaveInfo). A single player save is
+    // still written as format 1 (VR_SAVE_FORMAT_SINGLE: older builds load it as before); a coop save is format 2 (older
+    // builds refuse it: they would load its players' edicts as a single player game's).
+    #include "vr_save_format.h"
     int VR_ReadSaveInfo(
         const char* text,
         const char* relname); // Host_Loadgame_f, before the old game ends: the save's build and models read (0: refused)
@@ -175,7 +177,6 @@ extern "C"
     void VR_ServerRandomMapLoad(void); // SV_SpawnServer: the server's stream seeded (sv_random_seed; 0: the clock)
     extern cvar_t sv_random_seed; // pr_cmds.c: the server's random numbers' seed at each map load (tests; 0: the clock's)
     int VR_ProbeRandom(void); // QC's random() while the kinds that can appear are made as a map loads (vr_progs.cpp): its own numbers, 0..0x7fff; -1 otherwise
-    int VR_AllowLatePrecache(void);             // nonzero if precaches are allowed after map load
     int VR_LatePrecacheModel(const char* name); // precache index for setmodel, or -1 if not allowed
     int VR_ModelIndexNotPrecached(const char* name); // SV_ModelIndex of a name never precached: late (0: unloadable), -1: the error
     int VR_DropToFloor(void);                        // start of PF_droptofloor: nonzero if it handled the call
@@ -274,8 +275,8 @@ extern "C"
                                       // `touch`: nonzero if it is a corpse in its way (vr_corpse_collide_player, _monsters;
                                       // vr_box3d.cpp), the box it meets (from its origin) in boxmins, boxmaxs
 
-#ifdef __cplusplus
+    #ifdef __cplusplus
 }
-#endif
+    #endif
 
 #endif // QVR_VR_API_PROGS_H

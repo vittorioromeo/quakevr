@@ -1,3 +1,4 @@
+#include "vr_api_coopsave.h"
 // vr_coopsave.cpp -- coop saves (docs/vr-port/MP_PLAN.md, B4): a save made in a game of more than one player carries
 // per-player blocks, versioned, as comment lines of its header (COM_Parse skips them; vr_progs.cpp's VR_ReadSaveInfo
 // reads them):
@@ -16,7 +17,7 @@
 // loaded level lasts.
 
 #include "vr_api_progs.h"
-#include "vr_api_client.h"
+
 #include "cvars/vr_cvars_mp.hpp"
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/Strcspn.hpp"

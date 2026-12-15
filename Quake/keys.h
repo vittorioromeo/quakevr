@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_SHARED_TU) || defined(QVR_SERVER_TU)) // QVR BEGIN: compilation boundary
+#error "Unavailable in this module"
+#endif // QVR END
 /*
 Copyright (C) 1996-2001 Id Software, Inc.
 Copyright (C) 2002-2009 John Fitzgibbons and others

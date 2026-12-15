@@ -37,9 +37,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "server.h"
 #include "console.h"
 #include "view.h"
-#include "client.h"
+// QVR: server logic is independent of the current view
 #include "world.h"
-#include "keys.h"
+// QVR: local input policy lives in host.c
 #include "host.h"
 #include "vr/vr_api_core.h"
 #include "vr/vr_api_host.h"
@@ -830,7 +830,7 @@ void SV_RunClients (void)
 // always pause in single player if in console or menus
 // QVR: unless the game runs on under the menu (live preview): his moves (0 there: VR_AdjustMove) still think, so his
 // friction stops him; without it the world moved him on at his last walking speed
-		if (!sv.paused && !VR_RuntimeMenuPause () && !VR_LockstepHolds () && !VR_SeatMenusPause () && (svs.maxclients > 1 || key_dest == key_game || VR_MenuRunsGame ())) // QVR: the runtime's menu pauses; the harness's lockstep holds; splitscreen's menus (scr_splitpause)
+		if (!sv.paused && !VR_RuntimeMenuPause () && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1)) // QVR: the runtime's menu pauses; the harness's lockstep holds; splitscreen's menus (scr_splitpause)
 			SV_ClientThink ();
 	}
 }

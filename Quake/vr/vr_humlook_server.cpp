@@ -208,7 +208,6 @@ void serverWriteAll(sizebuf_t* msg)
         return;
     }
     writeState(msg, -1, 0);
-    const progs::ServerVm vm;
 
     // A join takes the last broadcast snapshot. A pending change must still reach existing players.
     const auto& state = published.get();

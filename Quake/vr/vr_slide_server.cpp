@@ -70,7 +70,7 @@ constexpr double riseGrace = 0.5;
 // The input `ent` slides by: a flatscreen player's crouch key, a headset player's stick gesture.
 [[nodiscard]] bool inputHeld(const edict_t* ent, int num)
 {
-    return hull::isFlat(ent) ? hull::flatCrouchHeld(ent) : num >= 0 && players.get(num - 1).held;
+    return hull::isFlat(ent) ? hull::flatCrouchHeld(ent) : num > 0 && num <= MAX_SCOREBOARD && players.get(num - 1).held;
 }
 
 // Whether `ent`'s way of playing slides at all: flatscreen, vr_flat_slide; a headset, its move's bit (sent only with

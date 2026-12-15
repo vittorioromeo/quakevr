@@ -12282,3 +12282,10 @@ The final mixed implementation now has separate server physics and client render
 CMake now requires client, server or shared compilation for every registered unit. Removed the legacy inventory, the bridge option and the mixed trace header. The standalone boundary test compares the actual compiler flags to each of 1,624 declarations (521 client, 258 server and 77 shared VR units plus 768 server game units). No protocol change is required for this split. The checks enforce compilation boundaries. They do not prove that a new gameplay field is replicated or a caller selected the right seat.
 
 Windows dev, both release-check builds, Android native, module policy, seat-state regressions, movement-field tests and all 107 boundary checks passed. The beta suite passed all 20 groups with 4 content-dependent scenario skips. See BACKLOG.md for the separate known failures and timing-sensitive tests. Physical headset validation remains outstanding.
+
+
+## 15 December 2026 — architecture review and protocol 71
+
+- [Verified AR-01 through AR-20](ARCHITECTURE_REVIEW.md). Synchronized map readers, fixed seat join and reset ownership, separated view histories and blood effects, reduced reset stack use and strengthened header, storage and object dependency checks.
+- Protocol 71 carries fuel and poison tank links, length and broken ends. Both dedicated late-join tests passed 12/12. Older clients need matching servers. No beta release changed.
+- Passed Windows development and both release validation builds, Android native compilation, 79 individual compile checks, boundary checks, four-seat joins, wound and portal tests, and targeted network scenarios. See BACKLOG.md for the existing sync and bandwidth failures. No headset or sanitizer validation.

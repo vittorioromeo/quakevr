@@ -360,7 +360,7 @@ void serverFrame(bool ran)
     {
         return;
     }
-    for (int i = 0; i < svs.maxclients && i < maxPlayers; i++)
+    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
         client_t& c = svs.clients[i];
         if (!c.active || !c.edict || c.edict->free)

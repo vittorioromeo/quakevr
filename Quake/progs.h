@@ -312,6 +312,7 @@ typedef struct savedata_s savedata_t;
 #define	SAVEGAME_VERSION		5
 #define	SAVEGAME_VERSION_KEX	6
 
+#if !defined(__cplusplus) || (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)) // QVR BEGIN: server VM API
 extern THREAD_LOCAL globalvars_t	*pr_global_struct;
 extern THREAD_LOCAL qcvm_t			*qcvm;
 
@@ -418,6 +419,7 @@ void SaveData_Clear (savedata_t *save);
 void SaveData_Fill (savedata_t *save);
 void SaveData_WriteHeader (savedata_t *save);
 
+#endif // QVR END: server VM API
 #ifdef __cplusplus // QVR: closes the C linkage above
 }
 #endif

@@ -6,6 +6,7 @@
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_gore.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
@@ -639,45 +640,50 @@ void corpse(const glm::vec3& org, float radius, int lvl)
 
 // ---- The player's wounds: drops round the feet ---------------------------------------------------
 
-double playerTime   = -1.0;
-int    playerHealth = 0;
-float  playerBurst  = 0.f; // a recent hit: more, fading
-float  playerOwed   = 0.f; // drops owed
-
-void playerBleed()
+struct Bleeding
 {
-    const double dtd   = playerTime < 0.0 ? 0.0 : cl.time - playerTime;
-    playerTime         = cl.time;
-    const int   health = cl.stats[STAT_HEALTH];
-    const float mult   = za::clamp(vr_body_blood_floor.value, 0.f, 4.f);
-    if (dtd <= 0.0 || dtd > 0.25 || health <= 0 || cl.intermission || mult <= 0.f || cl.viewentity <= 0 ||
-        cl.viewentity >= cl.num_entities)
+    double playerTime   = -1.0;
+    int    playerHealth = 0;
+    float  playerBurst  = 0.f; // a recent hit: more, fading
+    float  playerOwed   = 0.f; // drops owed
+};
+seat::PerSeat<Bleeding, seat::Lifetime::Client, seat::Replication::Local> bleeding{"bleeding onto floor"};
+void                                                                      playerBleed(const SeatCtx& view)
+{
+    auto&        blood  = bleeding.get(view);
+    const auto&  player = view.client();
+    const double dtd    = blood.playerTime < 0.0 ? 0.0 : player.time - blood.playerTime;
+    blood.playerTime    = player.time;
+    const int   health  = player.stats[STAT_HEALTH];
+    const float mult    = za::clamp(vr_body_blood_floor.value, 0.f, 4.f);
+    if (dtd <= 0.0 || dtd > 0.25 || health <= 0 || player.intermission || mult <= 0.f || player.viewentity <= 0 ||
+        player.viewentity >= player.num_entities)
     {
-        playerHealth = health;
-        playerOwed   = 0.f;
+        blood.playerHealth = health;
+        blood.playerOwed   = 0.f;
         return;
     }
     const float dt = static_cast<float>(dtd);
-    if (playerHealth > 0 && health < playerHealth)
+    if (blood.playerHealth > 0 && health < blood.playerHealth)
     {
-        playerBurst = za::min(3.f, playerBurst + static_cast<float>(playerHealth - health) / 12.f);
+        blood.playerBurst = za::min(3.f, blood.playerBurst + static_cast<float>(blood.playerHealth - health) / 12.f);
     }
-    playerHealth = health;
-    playerBurst *= za::exp(-dt / 1.5f);
+    blood.playerHealth = health;
+    blood.playerBurst *= za::exp(-dt / 1.5f);
 
     // As the wound skins (vr_view.cpp's damageLevel): from 75 health down.
     constexpr float rates[4] = {0.f, 0.5f, 1.1f, 2.2f};
     const int       wounds   = health > 75 ? 0 : health > 50 ? 1 : health > 25 ? 2 : 3;
-    playerOwed += (rates[wounds] + playerBurst * 1.5f) * mult * dt;
+    blood.playerOwed += (rates[wounds] + blood.playerBurst * 1.5f) * mult * dt;
     const float amount     = za::clamp(vr_body_blood_amount.value, 0.25f, 4.f);
     const float markChance = za::clamp(vr_body_blood_marks.value, 0.f, 1.f);
     const float markSize   = za::clamp(vr_body_blood_mark_size.value, 0.25f, 4.f);
     int         n          = 0;
-    while (playerOwed >= 1.f && n++ < 4)
+    while (blood.playerOwed >= 1.f && n++ < 4)
     {
-        playerOwed -= 1.f;
+        blood.playerOwed -= 1.f;
         // From the body (about the waist), round it: in view looking down, never before the eyes.
-        const entity_t& pl = cl_entities[cl.viewentity];
+        const entity_t& pl = view.entities()[view.viewEntity()];
         const float     a  = vrand::range(rng, 0.f, 6.2831853f);
         const float     r  = vrand::range(rng, 4.f, 11.f);
         const glm::vec3 p{pl.origin[0] + za::cos(a) * r,
@@ -690,7 +696,7 @@ void playerBleed()
              mark ? vrand::range(rng, 3.5f, 6.5f) * markSize * za::sqrt(amount) : 0.f,
              0.f);
     }
-    playerOwed = za::min(playerOwed, 2.f);
+    blood.playerOwed = za::min(blood.playerOwed, 2.f);
 }
 
 } // namespace
@@ -885,7 +891,7 @@ void frame()
 
     if (cl.worldmodel && level() > 0)
     {
-        playerBleed();
+        seat::forEachLocalSeat([](const SeatCtx& view) { playerBleed(view); });
     }
 
     // Drops landing: a splash, a mark or a puddle.
@@ -967,9 +973,7 @@ void clear()
     sources.clear();
     landings.clear();
     pending.clear();
-    playerTime  = -1.0;
-    playerOwed  = 0.f;
-    playerBurst = 0.f;
+    seat::forEachLocalSeat([](const SeatCtx& view) { bleeding.get(view) = {}; });
     bloodstream::clear();
 }
 

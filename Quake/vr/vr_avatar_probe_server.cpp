@@ -11,7 +11,7 @@ namespace qvr::avatar::detail
 {
 Hull probeSlotHull(int slot)
 {
-    if (slot < 0 || slot >= svs.maxclients || !svs.clients)
+    if (!sv.active || slot < 0 || slot >= svs.maxclients || !svs.clients)
         return {};
     const auto& c = svs.clients[slot];
     if (!c.active || !c.edict)

@@ -190,6 +190,16 @@ bool serverWorldScale(int slot, float& scale)
     return true;
 }
 
+bool serverSeated(int slot)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+        return false;
+    const auto& player = received.get(slot);
+    if (player.has)
+        return player.value.v[calSitting] != 0;
+    return svs.maxclients <= 1 && localSeated();
+}
+
 bool serverBody(int slot, int& build, float& scale)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD || vr_mp_body.value == 0.f)

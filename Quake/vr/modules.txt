@@ -277,7 +277,8 @@ server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_rag
 server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
-shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agposerec vr/vr_agrigbase
+shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
+server authoritative vr/vr_agposerec
 shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
 shared stateless vr/vr_strings vr/vr_worldcells_test
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
@@ -388,7 +389,6 @@ server authoritative vr/vr_flatkick_stomp vr/vr_flatkick_tilt
 server authoritative vr/vr_magholster_test vr/vr_scenario
 client local vr/vr_rigstudio_strike vr/vr_textweaks_test
 client local vr/vr_magholster_test_client vr/vr_scenario_view
-server authoritative vr/vr_rigstudio_hosted
 client local vr/vr_rigseq vr/vr_waveeditor
 server authoritative vr/vr_rigseq_server vr/vr_wave_catalog
 client local vr/vr_arenacards vr/vr_arenaxray
@@ -506,7 +506,7 @@ shared stateless vr/vr_selfshot_geometry
 client local vr/vr_lootbeams
 server authoritative vr/vr_lootbeams_server
 server authoritative vr/vr_navfollow
-client local vr/vr_navfollow_client
+client replicated vr/vr_navfollow_client
 shared stateless vr/vr_navfollow_steer
 server authoritative vr/vr_box3d_diag
 client local vr/vr_box3d_diag_view
@@ -535,9 +535,9 @@ server authoritative vr/vr_hand_observations
 client local vr/vr_flatpress
 server replicated vr/vr_flatpress_server
 server authoritative vr/vr_flatpress_test
-client local vr/vr_humlook
+client replicated vr/vr_humlook
 server replicated vr/vr_humlook_server
-client local vr/vr_adtank
+client replicated vr/vr_adtank
 server authoritative vr/vr_adtank_server
 server authoritative vr/vr_builtins
 client local vr/vr_builtins_client

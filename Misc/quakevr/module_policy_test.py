@@ -1,9 +1,30 @@
 """Probe the same module classifier used by the development and release builds."""
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
 from qvr_paths import find_cmake
+
+
+def check_storage(root):
+    # A replicated feature may have purely local presentation caches. The
+    # converse is suspicious: a local-only feature cannot own wire state.
+    for line in (root / "modules.txt").read_text().splitlines():
+        words = line.partition("#")[0].split()
+        if not words:
+            continue
+        _, policy, *files = words
+        for name in files:
+            if not name.startswith("vr/"):
+                continue
+            code = (root.parent / (name + ".cpp")).read_text(encoding="utf-8")
+            code = re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.S)
+            storage = set(re.findall(r"Replication\s*::\s*(\w+)", code))
+            if policy == "stateless" and storage:
+                raise SystemExit(f"{name}: stateless unit owns {storage}")
+            if policy == "local" and storage - {"Local"}:
+                raise SystemExit(f"{name}: local unit owns {storage}")
 
 
 def main():
@@ -48,6 +69,7 @@ endif()
         check("client local vr/vr_probe vr/vr_probe", "Duplicate module")
         check("", "Expected client module", client="shared stateless")
         check("", "Expected server module", game="client local")
+    check_storage(classifier.parent)
     print("Module policy checks passed")
 
 

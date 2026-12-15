@@ -22,7 +22,9 @@ class PerConnection final
 
 public:
     explicit PerConnection(const char* name) :
-        reset_(name, this, [](void* storage, int slot) { static_cast<PerConnection*>(storage)->get(slot) = T{}; })
+        reset_(name, this, [](void* storage, int slot) {
+            mem::reconstruct(static_cast<PerConnection*>(storage)->get(slot));
+        })
     {
     }
     [[nodiscard]] T& get(int slot)

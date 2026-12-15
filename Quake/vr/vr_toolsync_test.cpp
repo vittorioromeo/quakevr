@@ -27,7 +27,7 @@
 #include "vr_local_motion.hpp"
 #include "vr_toolsync_fixture.hpp"
 #include "vr_svstatus.hpp"
-#include "vr_api_progs.h"
+
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_holsterzones.hpp"

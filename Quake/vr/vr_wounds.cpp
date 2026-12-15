@@ -4008,7 +4008,23 @@ void copyLives()
         {
             const seat::Scope in(seat::at(s));
             copyLivesIn();
-            seatHealth[s] = cl.stats[STAT_HEALTH];
+            // The other local bodies use CopyWounds. Heal their own masks by
+            // the same share as the primary player's, leaving other players alone.
+            const auto& player = CL_SeatNetIfMade(s)->cstate;
+            const int   hp     = player.stats[STAT_HEALTH];
+            if (seatHealth[s] > 0 && hp > seatHealth[s] && player.viewentity > 0 && player.viewentity <= MAX_SCOREBOARD)
+            {
+                const float heal = hp >= 100
+                                       ? 1.f
+                                       : static_cast<float>(hp - seatHealth[s]) / static_cast<float>(100 - seatHealth[s]);
+                for (auto* e : copyOf(player.viewentity).ents)
+                    if (const auto it = e ? maskOf.find(e) : maskOf.end(); it != maskOf.end())
+                    {
+                        auto& m = masks[static_cast<za::SizeT>(it->second)];
+                        m.heal  = za::min(1.f, m.heal + heal);
+                    }
+            }
+            seatHealth[s] = hp;
         }
     }
 }

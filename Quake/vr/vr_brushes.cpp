@@ -1724,6 +1724,7 @@ void layLight(Entry& e)
         return;
     }
     LaidLight laid;
+    brushlight::prepare();
     layOut(e, laid);
     applyLight(e, ZA_MOVE(laid));
 }
@@ -2282,6 +2283,13 @@ void upload(int slot, Entry* e)
 // Commands.
 
 } // namespace
+void syncLayouts()
+{
+    // Finish, rather than discard, the queued work if this is a listen client.
+    if (layJob.job.valid())
+        layJob.job.wait();
+}
+
 namespace detail
 {
 bool parseVec(int first, glm::dvec3& v)

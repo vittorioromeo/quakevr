@@ -30,9 +30,13 @@ class SeatCtx final
     }
 
 public:
-    SeatCtx(const SeatCtx&)                             = delete;
-    SeatCtx&                  operator=(const SeatCtx&) = delete;
-    [[nodiscard]] seat::Seat& seat() const
+    SeatCtx(const SeatCtx&)                                   = delete;
+    SeatCtx&                        operator=(const SeatCtx&) = delete;
+    [[nodiscard]] const seat::Seat& seat() const
+    {
+        return seat_;
+    }
+    [[nodiscard]] seat::Seat& mutableSeat() const
     {
         return seat_;
     }

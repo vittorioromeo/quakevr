@@ -428,3 +428,13 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 - Player pose fixture (2026-12-15). On mp_dm_hitzones, vr_hitpose_test reports 44/45. The lying trunk measured 16.9 sideways and 9.9 up, also on ddc1aa9832. Check the pose expectation against the current rig. The listen bot disarm overlay still has an intermittent offset in mp_debugviz_listen.
 
 - Regression fixtures (2026-12-15). Investigate drill_test.sh rack offsets and press setup. 23 failures match 1d7745b45b, including 73 missed VR presses, 71 on save and 57 on flat. The armjitter_run tip limits also fail on ddc1aa9832 (4/7). Keep existing thresholds pending investigation.
+
+
+## Architecture review follow-up, 15 December 2026
+
+See [the findings and evidence](ARCHITECTURE_REVIEW.md).
+
+- Reduce the 827 Windows cross-side imports before attempting a standalone server link. Shrink the state inventory as modules change. The scanner still misses arbitrary macros and field additions, and cannot prove replication.
+- Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
+- Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.
+- Retain the existing limits for mp_loss (12384 vs 12288 B/s), mp_bodysync (6.4 vs 6.0 units) and seat_sync_test rope motion (0.72 vs 0.30 units on the second view, reproduced before and after the patch). Investigate timing and interpolation independently.

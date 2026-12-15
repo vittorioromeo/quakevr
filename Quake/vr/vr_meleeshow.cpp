@@ -91,11 +91,21 @@ struct FoeShows
     int     drawnFrames   = 0; // the frames draw drew any (foeDrawnFrames)
     int     drawnSegments = 0; // ... the trail's segments (foeDrawnSegments)
 };
-struct Overlay
+struct Trails
 {
     ShowHand hands[2];
     FoeShows foes;
-    bool     asked{};
+};
+struct Overlay
+{
+    bool                  asked{};
+    za::UniquePtr<Trails> data;
+    Trails&               trails()
+    {
+        if (!data)
+            data = za::makeUnique<Trails>();
+        return *data;
+    }
 };
 seat::PerSeat<Overlay, seat::Lifetime::Client, seat::Replication::Local> overlays{"melee trails"};
 Overlay&                                                                 viewOverlay()
@@ -237,7 +247,7 @@ void qvr::meleeshow::add(int seatIndex, int hand, int what, const glm::vec3& a, 
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
         if (ctx.index() == seatIndex)
-            addTo(overlays.get(ctx).hands[hand], what, a, b, v);
+            addTo(overlays.get(ctx).trails().hands[hand], what, a, b, v);
     });
 }
 
@@ -313,7 +323,7 @@ void askFoes()
 
 void qvr::meleeshow::hostedFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
-    seat::forEachLocalSeat([&](const SeatCtx& ctx) { keepFoe(overlays.get(ctx).foes, ent, what, a, b, v); });
+    seat::forEachLocalSeat([&](const SeatCtx& ctx) { keepFoe(overlays.get(ctx).trails().foes, ent, what, a, b, v); });
 }
 
 void qvr::meleeshow::parseFoes()
@@ -339,24 +349,24 @@ void qvr::meleeshow::parseFoes()
         }
         if (!svstatus::local().active) // (a listen host keeps the server's own: addFoe)
         {
-            keepFoe(viewOverlay().foes, ent, what, a, b, what == 6 ? -1.f : ((bits & 128) ? 1.f : 0.f));
+            keepFoe(viewOverlay().trails().foes, ent, what, a, b, what == 6 ? -1.f : ((bits & 128) ? 1.f : 0.f));
         }
     }
 }
 
 int qvr::meleeshow::foeDrawnFrames()
 {
-    return viewOverlay().foes.drawnFrames;
+    return viewOverlay().trails().foes.drawnFrames;
 }
 
 int qvr::meleeshow::foeDrawnSegments()
 {
-    return viewOverlay().foes.drawnSegments;
+    return viewOverlay().trails().foes.drawnSegments;
 }
 
 bool qvr::meleeshow::lastLine(int hand, glm::vec3& nearEnd, glm::vec3& grip, glm::vec3& tip)
 {
-    const auto& meleeShows = viewOverlay().hands;
+    const auto& meleeShows = viewOverlay().trails().hands;
     if (hand < 0 || hand > 1 || meleeShows[hand].last < 0)
     {
         return false;
@@ -379,7 +389,7 @@ bool qvr::meleeshow::lastStrikeFrom(int hand, glm::vec3& at)
     {
         return false;
     }
-    const auto& meleeShows = viewOverlay().hands;
+    const auto& meleeShows = viewOverlay().trails().hands;
     at                     = meleeShows[hand].frames[meleeShows[hand].last].strikeFrom;
     return at != glm::vec3{0.f};
 }
@@ -494,14 +504,14 @@ void qvr::meleeshow::draw(const glm::vec3& eye)
     const float now = showNow();
     if (blades)
     {
-        for (const ShowHand& h : viewOverlay().hands)
+        for (const ShowHand& h : viewOverlay().trails().hands)
         {
             drawHand(h, eye, now);
         }
     }
     if (foes)
     {
-        auto& foeShows = viewOverlay().foes;
+        auto& foeShows = viewOverlay().trails().foes;
         // (Show Melee Arcs: the armed humanoids' swings, as the hands' are drawn)
         bool any = false;
         for (const FoeShow& s : foeShows.slots)

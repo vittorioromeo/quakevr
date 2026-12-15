@@ -6,7 +6,7 @@
 #include "vr_api_proto.h"
 #include "console.h"
 #include "vr_setup.hpp"
-#include "vr_menu.hpp"
+#include "vr_menu_paths.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 using namespace qvr::protocol;

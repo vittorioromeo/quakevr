@@ -1,7 +1,16 @@
 #pragma once
+#include "Zancle/Base/PlacementNew.hpp"
 
 namespace qvr::mem
 {
+// Construct directly in the existing, complete object's storage. No T-sized stack temporary.
+template <class T>
+void reconstruct(T& value)
+{
+    value.~T();
+    ZA_PLACEMENT_NEW(&value) T{};
+}
+
 // When the resets run (each event's hooks call resetAll; what must come before or after it stays a call there).
 enum class ResetEvent
 {
@@ -45,7 +54,7 @@ public:
     };
     template <class T>
     Reset(const char* system, ResetEvent event, ResetPhase phase, ClearValue, T& value) noexcept :
-        Reset(system, event, phase, nullptr, &value, [](void* owner) { *static_cast<T*>(owner) = T{}; })
+        Reset(system, event, phase, nullptr, &value, [](void* owner) { reconstruct(*static_cast<T*>(owner)); })
     {
     }
     Reset(const char* system, void* owner, void (*clearSlot)(void*, int)) noexcept :

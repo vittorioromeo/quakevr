@@ -103,7 +103,8 @@ struct HotCell
 // the previous frame's window and uniform block for the same seat.
 struct BurnWindow
 {
-    GLuint                                                tex{0};
+    static constexpr int seatInlineBytes = 16500; // fixed per-view array, no allocation during updates
+    GLuint               tex{0};
     za::Array<Slot, static_cast<za::SizeT>(SLOTS* SLOTS)> slots{};
     glm::ivec2                                            windowMin{0};
     bool                                                  centred{false};

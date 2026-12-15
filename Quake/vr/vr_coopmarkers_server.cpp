@@ -107,6 +107,8 @@ Player playerAt(int slot)
 // The server's world's line of sight (hull 0), and how far along a..b it is clear.
 [[nodiscard]] float sightFraction(const glm::vec3& a, const glm::vec3& b)
 {
+    if (!sv.active || !sv.worldmodel)
+        return 0.f;
     trace_t trace;
     ZA_MEMSET(&trace, 0, sizeof trace);
     trace.fraction = 1.f;

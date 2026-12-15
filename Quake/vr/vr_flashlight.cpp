@@ -100,7 +100,6 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_host.h"
-#include "vr_api_progs.h"
 
 
 namespace qvr::flashlight
@@ -690,7 +689,7 @@ struct SeatLamp
 }
 [[nodiscard]] SeatLamp& seatLamp()
 {
-    return seatLamp(seat::currentCtx({}).seat());
+    return seatLamp(seat::currentCtx({}).mutableSeat());
 }
 [[nodiscard]] FlashlightState& st()
 {
@@ -3626,7 +3625,7 @@ void reset()
 void saveState()
 {
     const auto  ctx  = seat::currentCtx({});
-    const auto& lamp = seatLamp(ctx.seat()).st;
+    const auto& lamp = seatLamp(ctx.mutableSeat()).st;
     if (lamp.restorePending || ctx.client().intermission)
         return;
     const Mode     mode   = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
@@ -3643,7 +3642,7 @@ void restoreState()
     unsigned   packed{};
     if (!loadLamp(ctx.index(), packed))
         return;
-    auto&          lamp = seatLamp(ctx.seat()).st;
+    auto&          lamp = seatLamp(ctx.mutableSeat()).st;
     const unsigned mode = (packed >> 1) & 7;
     lamp.on             = (packed & 1) != 0;
     lamp.mode           = mode <= unsigned(Mode::OnHead) ? Mode(mode) : Mode::Mounted;

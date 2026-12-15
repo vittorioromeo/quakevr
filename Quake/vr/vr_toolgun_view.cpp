@@ -93,7 +93,7 @@
 #include "vr_geom.hpp"
 #include "vr_toolgun_geometry.hpp"
 #include "vr_trace_client.hpp"
-#include "vr_api_progs.h"
+
 #include "vr_api_phys.h"   // (VR_GeomodClipEntity)
 #include "vr_api_render.h" // (VR_IsRuntimeBrushModel)
 
@@ -242,11 +242,49 @@ void seen_f()
 }
 
 
+namespace
+{
+void clearLocalTools()
+{
+    tg().drag       = {};
+    tg().gizmo      = {};
+    tg().jointFirst = 0;
+    tg().glowNum = tg().glow2 = 0;
+    tg().ghost                = false;
+    tg().aim                  = {};
+    tg().ghostEnt             = nullptr;
+    tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
+    tg().ghostLooked                        = false;
+    tg().sentTo = tg().sentAngles = tg().sentPoint = {};
+    tg().moveStream                                = {};
+    tg().scaleStream                               = {};
+    gh()                                           = {};
+    tg().twoSet                                    = false;
+    toolgun::brushtool::reset();
+}
+mem::Reset toolSeatReset{"toolgun seat",
+                         mem::ResetEvent::ClientState,
+                         mem::ResetPhase::State,
+                         &clearLocalTools}; // seat-shared: registration
+} // namespace
+
+#ifndef QVR_NO_TESTS
+bool checkMapReset()
+{
+    auto& local    = tg();
+    local.drag.num = local.gizmo.num = local.jointFirst = 71;
+    local.moveStream.pending = local.scaleStream.pending = local.twoSet = true;
+    toolSeatReset.run(-1);
+    return !local.drag.num && !local.gizmo.num && !local.jointFirst && !local.twoSet && !local.moveStream.pending &&
+           !local.scaleStream.pending;
+}
+#endif
+
 void forgetLocal(int num)
 {
     seat::forEachLocalSeat([num](const SeatCtx& ctx)
     {
-        auto& state = seat::part<ToolgunState>(ctx.seat(), seat::Part::Toolgun);
+        auto& state = seat::part<ToolgunState>(ctx.mutableSeat(), seat::Part::Toolgun);
         if (state.drag.num == num)
         {
             state.drag = {};
@@ -779,6 +817,16 @@ void qvr::toolact::replied::dragStart(const Action& r)
 
 namespace qvr::toolgun
 {
+// A first end taken is dropped when the tool, the tile or the pick changes, or the panel, the menu or the console opens.
+void local::cancelPoint(Tool tool)
+{
+    if (tg().twoSet && (tool != Tool::Spawn || !tg().sel.valid || !tg().sel.twoPoint || tg().picking ||
+                        toolgun::panel::shown() || key_dest != key_game))
+    {
+        tg().twoSet = false;
+        Con_Printf("toolgun: two-point first end cancelled\n");
+    }
+}
 void frame(const hands::State& s)
 {
     testStep();

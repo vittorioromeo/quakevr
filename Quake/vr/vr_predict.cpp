@@ -160,7 +160,7 @@ void grappleStore(edict_t* hook, const pmove::Grapple& g)
 // This game's own player walked through the moves (B11b): one move a frame, his clc_move's.
 [[nodiscard]] bool ownMoves(int slot)
 {
-    return slot >= 0 && slot == clientprefs::ownSlot();
+    return slot >= 0 && slot < svs.maxclients && SV_IsLocalClient(&svs.clients[slot]);
 }
 // A bot walked through the moves (vr_pmove_bots, B11 part 3 part 3): FrikBot's, its slot's entity a player with no
 // client; one move a frame, its stick's (botThink).

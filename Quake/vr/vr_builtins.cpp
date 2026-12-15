@@ -1,3 +1,4 @@
+#include "vr_api_coopsave.h"
 // vr_builtins.cpp -- Quake VR QuakeC builtins.
 //
 // The QC declares these as `= #0`; after Ironwail's own by-name binding they are still
@@ -995,7 +996,7 @@ void PF_WriteVec3()
 // ----------------------------------------------------------------------------
 // Effects and the player's hands
 
-#include "vr_api_client.h"
+
 #include "vr_api_progs.h"
 #include "vr_builtins_melee.inc"
 #include "vr_builtins_ragdoll.inc"

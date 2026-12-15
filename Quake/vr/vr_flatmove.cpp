@@ -1,6 +1,6 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
-#include "vr_local_motion.hpp"
+#include "vr_local_motion_client.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_slide_hosted.hpp"
 #include "vr_svstatus.hpp"
@@ -377,9 +377,13 @@ struct FlatView
 };
 
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatView)
+SeatCtx motionSeat()
+{
+    return seat::currentCtx({});
+}
 int viewSeat()
 {
-    return seat::currentCtx({}).index();
+    return motionSeat().index();
 }
 [[nodiscard]] FlatView& seatView()
 {
@@ -517,7 +521,7 @@ void stepLean(bool on, float dt)
     l.keyR = kr;
     // Upright, crouched and lying down (its own smaller lean: leanFullDist / leanFullAngle); not sliding, not dead, not
     // swimming.
-    const bool swimming = localmotion::hosted(viewSeat()).waterLevel >= 2;
+    const bool swimming = localmotion::sample(motionSeat()).waterLevel >= 2;
     const bool allowed  = on && vr_flat_lean.value != 0.f && !slidePose() && !deadOrAway() && !swimming;
     if (!allowed)
     {

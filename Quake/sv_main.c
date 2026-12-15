@@ -45,11 +45,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
+// QVR: server logic is independent of the current view
 #include "gl_model.h"
 #include "world.h"
 #include "vr/vr_profile.h"
-#include "glquake.h"
+#include "q_devstats.h" // QVR: packet stats
+#include "gl_model.h" // QVR: map data, no renderer or current client
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_tracy.h"
@@ -656,7 +657,7 @@ void SV_ConnectClient (int clientnum)
 		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by his name: his level-start parms
 		// (vr/vr_coopsave.cpp)
 		VR_StoreSpawnParms (clientnum);
-		VR_CoopRejoinParms (clientnum, NET_QSocketLocalSeat (netconnection) == 0 ? cl_name.string
+		VR_CoopRejoinParms (clientnum, NET_QSocketLocalSeat (netconnection) == 0 ? VR_HostName ()
 			: NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection)); // (a seat 1-3: its name)
 		// QVR END
 	}
@@ -692,7 +693,7 @@ void SV_CheckForNewClients (void)
 		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): a remote player's from
 		// his connect request, the host's own client's from his settings; the host's own client always slot 0
 		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
-		i = VR_CoopPickSlot (islocal ? cl_name.string : NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
+		i = VR_CoopPickSlot (islocal ? VR_HostName () : NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
 		if (i < 0)
 			for (i=0 ; i<svs.maxclients ; i++)
 				if (!svs.clients[i].active)
@@ -1086,31 +1087,33 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			if (bits & U_FRAME && (int)ent->v.frame & 0xFF00) bits |= U_FRAME2;
 			if (bits & U_MODEL && (int)ent->v.modelindex & 0xFF00) bits |= U_MODEL2;
 			if (ent->sendinterval) bits |= U_LERPFINISH; // QVR: (a stepping monster in the air: U_QVR_MOVEFRAME, VR_EntityUpdateBits)
-			bits |= VR_EntityUpdateBits (ent); // QVR
-			if (bits >= 65536) bits |= U_EXTEND1;
-			if (bits >= 16777216) bits |= U_EXTEND2;
+			// QVR BEGIN: protocol 71 uses the high bit for fuel hoses.
+			bits |= VR_EntityUpdateBits (ent);
+			if ((unsigned)bits >= 65536) bits |= U_EXTEND1;
+			if ((unsigned)bits >= 16777216) bits |= U_EXTEND2;
+			// QVR END
 		}
 		//johnfitz
 
 		if (e >= 256)
 			bits |= U_LONGENTITY;
 
-		if (bits >= 256)
+		if ((unsigned)bits >= 256) // QVR: unsigned entity flags
 			bits |= U_MOREBITS;
 
 	//
 	// write the message
 	//
-		MSG_WriteByte (msg, bits | U_SIGNAL);
+		MSG_WriteByte (msg, (((unsigned)bits | U_SIGNAL) & 255)); // QVR: unsigned entity flags
 
 		if (bits & U_MOREBITS)
-			MSG_WriteByte (msg, bits>>8);
+			MSG_WriteByte (msg, (((unsigned)bits>>8) & 255)); // QVR: unsigned entity flags
 
 		//johnfitz -- PROTOCOL_FITZQUAKE
 		if (bits & U_EXTEND1)
-			MSG_WriteByte(msg, bits>>16);
+			MSG_WriteByte(msg, (((unsigned)bits>>16) & 255)); // QVR: unsigned entity flags
 		if (bits & U_EXTEND2)
-			MSG_WriteByte(msg, bits>>24);
+			MSG_WriteByte(msg, (((unsigned)bits>>24) & 255)); // QVR: unsigned entity flags
 		//johnfitz
 
 		if (bits & U_LONGENTITY)
@@ -2245,8 +2248,7 @@ static void SV_SpawnServerRun (const char *server)
 	// let's not have any servers with no name
 	if (hostname.string[0] == 0)
 		Cvar_Set ("hostname", "UNNAMED");
-	for (i = 0; i < 4; i++) // QVR: splitscreen: every local seat's centre print (the seat's HUD)
-		SCR_SeatHudOf (i)->centertime_off = 0;
+	VR_HostClearPrints (); // QVR: clear centre prints on every local seat
 
 	Con_DPrintf ("SpawnServer: %s\n",server);
 	svs.changelevel_issued = false;		// now safe to issue another

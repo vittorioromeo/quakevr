@@ -203,6 +203,7 @@ struct Calibration
 // (vr_body_build 0..3) and its size (progs/vrdoll*.mdl's model units -> world units: his world scale times his eye
 // height over the model's) as his calibration says; single player your own settings; no calibration (a bot): the
 // default build at the default world scale. False: none (vr_mp_body 0, his body mode none): id's ranger.
+[[nodiscard]] bool serverSeated(int slot);
 [[nodiscard]] bool serverBody(int slot, int& build, float& scale);
 // A dead player's ragdoll's rig (`rig`: progs/vrdoll*.mdl's authored rig, at size `scale`) in his body's proportions:
 // his arms' lengths and shoulders as his avatar is drawn (ragdoll::proportioned; backlog1122c); `rig` for any other

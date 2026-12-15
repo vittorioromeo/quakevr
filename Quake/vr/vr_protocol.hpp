@@ -26,7 +26,10 @@ inline constexpr int U_QVR_WEAPONUID   = 1 << 28; // long, byte: a weapon prop's
                                                   // loot beam's (vr_server.cpp lootByte)
 inline constexpr int U_QVR_SPIN = 1 << 29; // no data: drawn spinning as an EF_ROTATE pickup (a weapon pickup drawn as its prop)
 inline constexpr int U_QVR_NOMAG = 1 << 30; // no data: a weapon prop with no magazine in (QC QVR_WPNFLAG_NOMAG: immersive reloading)
-// The bits above are full (1 << 31 is the sign: sv_main.c's "bits >= 1 << 24" test); this one is the protocol's spare
+// Protocol 71. Unsigned flag tests on the wire, including the sign bit.
+// Cut: gun=0. Otherwise gun and wearer (zero for a loose pair), then loose length in eighths.
+inline constexpr unsigned U_QVR_HOSE = 1u << 31;
+// The next flag is the protocol's spare
 // U_UNUSED21, set only by the VR server (VR_EntityUpdateBits) and read only by the VR client (VR_ParseEntityUpdate).
 inline constexpr int U_QVR_SSGOPEN = 1 << 21; // byte: a super shotgun prop broken open (QC QVR_WPNFLAG_SSG_OPEN), its chambers loaded (0-2)
 // The protocol's spare U_UNUSED22, likewise: no data. A stepping monster moved every server frame (in the air: a leap,

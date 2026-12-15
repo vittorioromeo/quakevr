@@ -55,7 +55,7 @@
 
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
-#include "vr_api_client.h"
+#include "vr_api_config.h"
 #include "vr_api_content.h"
 
 #include <stdio.h>

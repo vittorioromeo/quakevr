@@ -37,7 +37,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api_client.h"
+#include "vr_api_config.h"
 #include "Zancle/Base/Macros.hpp"
 #include "vr_configsave.hpp"
 

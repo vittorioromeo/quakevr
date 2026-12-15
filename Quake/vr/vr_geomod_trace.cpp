@@ -9,7 +9,7 @@
 #include "vr_worldcells.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_content.h"
-#include "vr_svstatus.hpp"
+#include "vr_map_authority.h"
 #include "Zancle/Base/Memset.hpp"
 namespace qvr::geomodnet
 {
@@ -29,7 +29,7 @@ bool meetsPiecesSetting()
 }
 bool worldTraceMeetsPieces()
 {
-    return !(predictOff && !svstatus::local().active);
+    return !(predictOff && !VR_HostsWorld());
 }
 
 bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)

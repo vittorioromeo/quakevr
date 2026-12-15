@@ -1,3 +1,6 @@
+#if defined(__cplusplus) && (defined(QVR_SHARED_TU)) // QVR BEGIN: compilation boundary
+    #error "Unavailable in this module"
+#endif // QVR END
 // Process-wide information for local tools and UI. No player or mutable VM state.
 // A remote client's connection is independent of the server hosted here.
 #pragma once

@@ -91,7 +91,7 @@ void applyToSeats(const qmodel_t* world, za::U32 grid, za::U32 serial, za::Vecto
         if (seen.grid == grid && seen.serial == serial && seen.statics == count)
             return;
         seen = {grid, serial, count};
-        applyClient(ctx.index(), seat::netOf(ctx.seat()), items);
+        applyClient(ctx.index(), seat::netOf(ctx.mutableSeat()), items);
     });
 }
 // What the active view draws at this position.

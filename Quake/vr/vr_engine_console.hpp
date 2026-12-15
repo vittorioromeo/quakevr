@@ -5,13 +5,16 @@
 #pragma once
 
 #include "q_defs.h"
-#include "keys.h"
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
+    #include "keys.h"
+#endif
 
 extern "C"
 {
-    int          Cmd_AliasCount(void);   // cmd.c
-    int          Cmd_CommandCount(void); // cmd.c
-    extern char  com_gamenames[];        // common.c
+    int         Cmd_AliasCount(void);   // cmd.c
+    int         Cmd_CommandCount(void); // cmd.c
+    extern char com_gamenames[];        // common.c
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
     int          Con_NotifyLine(int          age,
                                 const char** text,
                                 int*         length,
@@ -27,4 +30,5 @@ extern "C"
     extern char* con_text;                   // console.c: the console's text (the VR Console page)
     extern int   con_current, con_linewidth; // console.c
     extern char  key_tabpartial[MAXCMDLINE]; // console.c: Tab completion's partial word
+#endif
 }

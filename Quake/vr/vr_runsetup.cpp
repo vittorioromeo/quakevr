@@ -18,7 +18,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "screen.h"
+#include "vr_display_notice.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_engine_server.hpp"

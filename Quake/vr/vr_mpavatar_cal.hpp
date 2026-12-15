@@ -11,6 +11,7 @@ constexpr int calHeight = 0, calArm = 2, calScale = 3, calBody = 12, calBuild = 
 
 int                 clampValue(int, int);
 Calibration         localSettings();
+bool                localSeated();
 bool                localFlat();
 int                 defaultBuild();
 void                print(const char*, int, const Calibration&);

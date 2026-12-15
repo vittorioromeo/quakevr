@@ -1,9 +1,13 @@
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Client-only header"
+#endif
 // vr_menu.hpp -- the VR Settings pages (Options > VR Settings); the engine's menu calls
 // VR_Menu_Open/Draw/Key (vr_api.h).
 
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_menu_paths.hpp"
 #include "q_defs.h"
 #include "cvar.h"
 #include "Zancle/Base/SizeT.hpp"
@@ -121,7 +125,7 @@ bool pathTo(za::StringView spec, za::String& out);
 // `text` with each {menu:<spec>} replaced by pathTo's path, broken into lines of about `width` characters at its " > "s
 // (the maps' text boards: vr_worldtext.cpp). A spec not found is shown as "[menu? <spec>]", warned about in the console
 // (MENU PATH MISSING) and counted in `missing`.
-[[nodiscard]] za::String expandPaths(za::StringView text, int width, int* missing);
+
 // vr_menu_path_check [file or text]: every {menu:...} in the loaded map's entities, a file or the text given; "menu
 // paths: N found, M missing".
 void pathCheck_f();

@@ -74,14 +74,15 @@ struct Glow
 
 struct Client
 {
-    za::Vector<Seen> seen; // by entity number
-    int              pass{0};
-    int              passFrame{-1}; // host_framecount of the pass
-    Glow             glows[capacity];
-    int              glowCount{0};
-    int              drawn{0}; // chunks drawn in the last pass
-    int              lastFrame{-1};
-    int              trailSamples{0}, lights{0};
+    static constexpr int seatInlineBytes = 4200; // fixed pool, no impact-time allocation
+    za::Vector<Seen>     seen;                   // by entity number
+    int                  pass{0};
+    int                  passFrame{-1}; // host_framecount of the pass
+    Glow                 glows[capacity];
+    int                  glowCount{0};
+    int                  drawn{0}; // chunks drawn in the last pass
+    int                  lastFrame{-1};
+    int                  trailSamples{0}, lights{0};
 };
 seat::PerSeat<Client, seat::Lifetime::Client, seat::Replication::Local> bySeat{"explosion debris"};
 

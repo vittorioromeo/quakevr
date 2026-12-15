@@ -1,4 +1,4 @@
-#include "vr_api_progs.h"
+
 #include "vr_climb.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"

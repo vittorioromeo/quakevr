@@ -528,7 +528,7 @@ float observe(double now, const Span& span)
     float worst = -1.f;
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
-        seat::Scope in(ctx.seat());
+        seat::Scope in(ctx.mutableSeat());
         worst = za::max(worst, measure(ctx, now, span));
     });
     return worst;

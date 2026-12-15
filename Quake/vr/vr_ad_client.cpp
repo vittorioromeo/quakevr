@@ -4,7 +4,7 @@
 #include "client.h"
 #include "console.h"
 #include "vr_protocol.hpp"
-#include "vr_api_progs.h"
+
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
