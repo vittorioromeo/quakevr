@@ -147,7 +147,7 @@ cells::Taken      clipTaken; // seat-shared: frame()'s scratch
 }
 
 // A clipping dropped from the cell at `gx`, `gy` cut to `h` over the floor at `floorZ`: the blade's piece over the cut.
-void spawnClip(const int gx, const int gy, const float floorZ, const float h, const glm::vec3& bladeVel)
+void spawnClip(const int gx, const int gy, const float floorZ, const float h, const glm::vec3& bladeVel, const glm::vec4* blade)
 {
     const int cap = za::clamp(static_cast<int>(vr_grass_cut_clippings.value), 0, MAX_CLIPS);
     if (cap == 0 || st.spawnsThisFrame >= SPAWNS_A_FRAME)
@@ -161,7 +161,7 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
         return; // (not every cut cell drops one)
     }
     const float span = burnmap::cutSpan();
-    const float len  = span * (0.45f + 0.45f * hashF(k + 1u)) - h;
+    const float len  = (blade ? blade->w : span * (0.45f + 0.45f * hashF(k + 1u))) - h;
     if (len < 1.5f)
     {
         return;
@@ -176,9 +176,10 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
     }
     const float cell = burnmap::CELL;
     Clip&       c    = st.clips[st.count++];
-    c.bottom         = glm::vec3{(static_cast<float>(gx) + 0.2f + 0.6f * hashF(k + 2u)) * cell,
-                                 (static_cast<float>(gy) + 0.2f + 0.6f * hashF(k + 3u)) * cell,
-                                 floorZ + h};
+    c.bottom         = blade ? glm::vec3{blade->x, blade->y, blade->z + h}
+                             : glm::vec3{(static_cast<float>(gx) + 0.2f + 0.6f * hashF(k + 2u)) * cell,
+                                         (static_cast<float>(gy) + 0.2f + 0.6f * hashF(k + 3u)) * cell,
+                                         floorZ + h};
     c.vel            = glm::vec3{bladeVel.x * 0.12f + (hashF(k + 4u) - 0.5f) * 40.f,
                                  bladeVel.y * 0.12f + (hashF(k + 5u) - 0.5f) * 40.f,
                                  10.f + 25.f * hashF(k + 6u)};
@@ -188,7 +189,7 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
     c.tiltSpeed      = 3.f + 5.f * hashF(k + 8u);
     c.heading        = 6.2831853f * hashF(k + 9u);
     c.headingSpeed   = (hashF(k + 10u) - 0.5f) * 8.f;
-    c.floorZ         = floorZ;
+    c.floorZ         = blade ? blade->z : floorZ;
     c.lying          = -1.f;
     c.seed           = hashF(k + 11u) * 0.999f;
     ++st.spawnsThisFrame;
@@ -199,7 +200,8 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
 bool cutPoint(const glm::vec3& p, const float span, const float minH, const float flatHeight, const glm::vec3& vel, const float below)
 {
     float floorZ = 0.f;
-    if (!grass::turfBelow(p, below, floorZ))
+    bool  sparse = false;
+    if (!grass::turfBelow(p, below, floorZ, &sparse))
     {
         return false;
     }
@@ -216,18 +218,24 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
         }
         h = flatHeight;
     }
-    h = za::max(h, minH);
-    if (const float cur = burnmap::cutAt(p); cur >= 0.f && cur <= h)
+    h               = za::max(h, minH);
+    const float cur = burnmap::cutAt(p);
+    if (cur >= 0.f && cur <= h)
     {
         return false;
     }
+    glm::vec4 blade{};
+    if (sparse && !grass::cutBlade(p, floorZ, h, blade))
+        return false;
     if (!grass::cutReachesTurf(p, floorZ) || !burnmap::cut(glm::vec2{p}, h))
     {
         return false;
     }
     const int gx = static_cast<int>(za::floor(p.x / burnmap::CELL));
     const int gy = static_cast<int>(za::floor(p.y / burnmap::CELL));
-    spawnClip(gx, gy, floorZ, h, vel);
+    if (sparse && cur >= 0.f)
+        blade.w = za::min(blade.w, cur);
+    spawnClip(gx, gy, floorZ, h, vel, sparse ? &blade : nullptr);
     st.soundAt     = p;
     st.soundWanted = true;
     return true;
@@ -753,6 +761,7 @@ enum class TestStep : za::U8
     Away, // far off: its grass chunk freed
     Back, // back: grown again, the cut still there
     Walkway,
+    Grout,
 };
 
 struct TestTunable
@@ -789,6 +798,7 @@ struct CutTest
     float                                     fastest{0.f}; // the fastest blade seen in a sweep
     float                                     sampleCut{-1.f};
     int                                       crowbarStrikes{-1}; // (FlatCrowbar: the blows' count when it swung)
+    za::String                                savedGrout;
     za::String                                savedGrass;
     za::Array<za::String, TEST_TUNABLE_COUNT> saved;
 };
@@ -844,6 +854,7 @@ void finish()
 {
     testTunables(false);
     Cvar_SetQuick(&vr_grass, test.savedGrass.cStr());
+    Cvar_SetQuick(&vr_grass_grout, test.savedGrout.cStr());
     if (!test.flat)
     {
         Cbuf_AddText("-grabright\nvr_mock_button main grip 0\nvr_mock_hand_aim main off\n");
@@ -1119,6 +1130,8 @@ void test_f()
     }
     test            = CutTest{};
     test.map        = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
+    test.savedGrout = za::String{vr_grass_grout.string};
+    Cvar_SetQuick(&vr_grass_grout, "1");
     test.savedGrass = za::String{vr_grass.string};
     test.flat       = flatplay::active();
     Cvar_SetQuick(&vr_grass, "1");
@@ -1247,10 +1260,13 @@ void testFrame()
     t.fastest         = za::max(t.fastest, st.stats.lastSpeed);
     switch (t.step)
     {
+        case TestStep::Grout:
         case TestStep::Walkway:
         case TestStep::Load:
         {
-            const char* map = t.step == TestStep::Walkway ? "vrfiringrange" : t.map.cStr();
+            const char* map = t.step == TestStep::Walkway ? "vrfiringrange"
+                              : t.step == TestStep::Grout ? "start"
+                                                          : t.map.cStr();
             t.settled = inGame && grass::ready() && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", map)) ? t.settled + 1 : 0;
             if (t.settled < TEST_SETTLE)
             {
@@ -1268,6 +1284,31 @@ void testFrame()
                 const int     cells   = sweep(a, b, a + d, b + d, d * 10.f);
                 check(cells == 0 && burnmap::hash() == hash && st.stats.spawned == spawned,
                       va("metal over grass: %d cells cut, %u clippings", cells, st.stats.spawned - spawned));
+                next(TestStep::Grout);
+                Cbuf_AddText("map start\n");
+                return;
+            }
+            if (t.step == TestStep::Grout)
+            {
+                glm::vec3  bare{}, weed{};
+                const bool pair = grass::groutCutPair(bare, weed);
+                check(pair, "start: bare tile and weed on one grout face");
+                if (pair)
+                {
+                    const auto tryCut = [](const glm::vec3& p)
+                    { return cutPoint(p, burnmap::cutSpan(), 3.f, -1.f, glm::vec3{120.f, 0.f, 0.f}, 16.f); };
+                    const auto before  = burnmap::hash();
+                    const auto spawned = st.stats.spawned;
+                    const bool cut     = tryCut(bare);
+                    check(!cut && burnmap::hash() == before && spawned == st.stats.spawned,
+                          va("bare grout at %.0f %.0f %.0f: %d cuts, %u clippings",
+                             bare.x,
+                             bare.y,
+                             bare.z,
+                             cut ? 1 : 0,
+                             st.stats.spawned - spawned));
+                    check(tryCut(weed), va("weed on the same floor at %.2f %.2f %.2f takes a cut", weed.x, weed.y, weed.z));
+                }
                 next(TestStep::Load);
                 Cbuf_AddText(va("map %s\n", t.map.cStr()));
                 return;

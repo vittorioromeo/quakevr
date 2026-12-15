@@ -12,6 +12,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::grass
 {
@@ -57,10 +58,17 @@ struct BareFloorSweep
 
 // The height of the grassy floor under `p` (vr_grasshands.cpp: a hand in the blades), the highest within `above` units
 // under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
-[[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
+[[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ, bool* sparse = nullptr);
+
+// On grout and height-masked turf, choose a real blade in the cut cell on this floor.
+// xyz is its root, w its standing height. False for an empty cell or a swing above its tips.
+[[nodiscard]] bool cutBlade(const glm::vec3& p, float floorZ, float height, glm::vec4& blade);
 
 // Whether a cut at p can reach that turf without crossing a floor or static brush.
 [[nodiscard]] bool cutReachesTurf(const glm::vec3& p, float floorZ);
+
+// Regression fixture: a bare tile and a weed on the same live grout face.
+[[nodiscard]] bool groutCutPair(glm::vec3& bare, glm::vec3& weed);
 
 // Whether the grass chunk under `p` is grown now (vr_grass_cut_test: streamed away and back).
 [[nodiscard]] bool chunkLive(const glm::vec3& p);
