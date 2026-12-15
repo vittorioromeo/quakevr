@@ -12,6 +12,7 @@
 #include "host.h"
 #include "common.h"
 #include "vr_api_fs.h"
+#include "vr_gamepaths.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -239,7 +240,7 @@ constexpr char normalMagic[5] = "QVRN";
 // index.txt names each file by the player's cache's own name, `<kind>/<build>/<key>.<ext>` (the same hash keys and
 // builds: a file is read only for exactly what it was made from), then the file's path in the folder (`hulls/
 // vrstart_8_8_28.hul`: one name a map and box, so an update replaces it in place; Setup's Quest copy never deletes, and
-// keyed names would pile up there). Read on the main thread at its first lookup (VR_GameDirectoryRoot's va()).
+// keyed names would pile up there). Read on the main thread at its first lookup (quakeRoot's va()).
 constexpr const char* shippedFolder = "cache_shipped";
 struct Shipped
 {
@@ -255,7 +256,7 @@ Shipped shipped; // seat-shared: one disk cache, the shipped files
 void shippedLoad()
 {
     shipped.loaded   = true;
-    const char* base = VR_GameDirectoryRoot("quakevr", 0);
+    const char* base = qvr::files::quakeRoot();
     if (!base || !base[0])
     {
         return;

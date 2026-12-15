@@ -91,6 +91,7 @@
 #include "vr_api_core.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
+#include "vr_gamepaths.hpp"
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
 #include "vr_api_content.h"
@@ -1176,7 +1177,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
 
 void qvr::progs::gameCode_f()
 {
-    const char* vrRoot = VR_GameDirectoryRoot("quakevr", 0);
+    const char* vrRoot = qvr::files::quakeRoot();
     for (int i = 0; i < com_numbasedirs; i++)
     {
         Con_Printf("base dir %d: %s%s\n",
