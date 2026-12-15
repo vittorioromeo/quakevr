@@ -1278,7 +1278,7 @@ void liveReplay(ArmPose& s, entity_t* e, const aliashdr_t* hdr)
         host_framecount = frameWas - (count - 1 - k); // (each frame of the window a frame of its own to the solve)
         livePlace(*e, rec, 0.f);
         poselive::setWarming(k < count - 1);
-        relinkSkinned(s, e, hdr, f.pose1, f.pose2, f.blend);
+        relinkSkinned(s, e, hdr, f.pose1, f.pose2, f.blend, nullptr);
     }
     poselive::setWarming(false);
     cl.time         = timeWas;
@@ -1662,7 +1662,7 @@ int seatTestCompare(const clientseat_t& a, const clientseat_t& b, SeatApart* apa
     return n;
 }
 
-void seatTestTick()
+void seatTestTick(int seatIndex)
 {
     SeatTest& st   = seatTest;
     int       last = 0; // (the last seat in play: its relink ends the frame's)
@@ -1670,7 +1670,7 @@ void seatTestTick()
     {
         last = seat::plays(i) ? i : last;
     }
-    if (!st.on || seat::current().index != last)
+    if (!st.on || seatIndex != last)
     {
         return;
     }
@@ -1794,8 +1794,12 @@ void relinkArms()
     {
         return;
     }
-    skinWorkN       = 0;
-    const double t0 = seatTest.on ? Sys_DoubleTime() : 0.0; // (vr_agarms_seat_test's time)
+    const int  seatIndex = seat::current().index;
+    GripTarget preferred;
+    // In a mixed VR/desktop session the other seat can own the menu while this seat is still playing.
+    GripTarget* target = seatIndex == VR_MenuSeat() && VR_MenuSeatMay() ? &preferred : nullptr;
+    skinWorkN          = 0;
+    const double t0    = seatTest.on ? Sys_DoubleTime() : 0.0; // (vr_agarms_seat_test's time)
     agarms::batchBegin();
     for (ArmPose& s : armPoses.slots)
     {
@@ -1853,7 +1857,7 @@ void relinkArms()
         // (splitscreen: posed once a frame, by the first seat drawing it; its drawn arms are
         // kept by its number, the seats' alike: a later seat seeing it alike places its weapons from that pose)
         const unsigned long long sig = poseSig(s, e, pose1, pose2, blend);
-        if (relinkShared(s, e, sig))
+        if (relinkShared(s, e, sig, target))
         {
             continue;
         }
@@ -1884,12 +1888,12 @@ void relinkArms()
                     skinWorkN++;
                     continue;
                 }
-                relinkSkinnedEnd(w); // (solved or reused in place: finished now, as before)
+                relinkSkinnedEnd(w, target); // (solved or reused in place: finished now, as before)
             }
         }
         else
         {
-            relinkSkinned(s, e, hdr, pose1, pose2, blend);
+            relinkSkinned(s, e, hdr, pose1, pose2, blend, target);
         }
         if (rec)
         {
@@ -1900,19 +1904,20 @@ void relinkArms()
     for (int i = 0; i < skinWorkN; i++)
     {
         QVR_TRACY_SCOPE(tracyCommit, "armed arms: skinned props (after the solves)");
-        relinkSkinnedEnd(skinWorks[i]);
+        relinkSkinnedEnd(skinWorks[i], target);
         if (skinWorks[i].rec)
         {
             poselive::recorded();
         }
     }
     agarms::batchEnd();
-    aggrip::frame();
+    if (target)
+        aggrip::frame(seatIndex, target->kind, target->slot, target->slotL);
     if (seatTest.on && seatTest.settled >= seatTestSettle)
     {
         seatTest.seconds += Sys_DoubleTime() - t0;
     }
-    seatTestTick(); // (vr_agarms_seat_test)
+    seatTestTick(seatIndex); // (vr_agarms_seat_test)
 }
 } // namespace qvr::hitreact
 

@@ -142,3 +142,5 @@ Quake/vr/vr_geomodtex.cpp|marksTable SharedWorld One texture override file per w
 Quake/vr/vr_geomod_rock.cpp|rocks Device Generated material texels and relief maps back the renderer's uploaded textures across views.
 Quake/vr/vr_agarmor_shell.cpp|assets AssetCache CPU shell geometry and player rigs are keyed by mounted models and shared by all players.
 Quake/vr/vr_agarmor_shell.cpp|revision Process Shell revisions invalidate derived pose keys across model and directory changes.
+Quake/vr/vr_armourdata.cpp|settings Process One editable armour file and undo history apply to the model library across maps and player connections.
+Quake/vr/vr_aggrip.cpp|aggripState Process The grip configuration and sliders edit one archived table. Only the menu owner supplies the current selection.

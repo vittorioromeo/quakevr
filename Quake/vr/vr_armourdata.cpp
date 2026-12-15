@@ -1,6 +1,8 @@
 // vr_armourdata.cpp -- see vr_armourdata.hpp (the armour's hand tweaks, quakevr/data/armour.txt).
 
 #include "vr_armourdata.hpp"
+#include "vr_process.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "vr_agarmor.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
@@ -43,12 +45,16 @@ constexpr int undoMost = 64;
     return fieldBit(first) | fieldBit(first + 1) | fieldBit(first + 2);
 }
 
-za::Vector<Entry>             table;
-za::Vector<za::Vector<Entry>> undoSteps;
-int                           gen = 1;
-char                          pathText[MAX_OSPATH]{};
-za::I64                       fileTime = 0;    // (files::lastWriteTime's stamp of the file last read or written)
-double                        lastLook = -1e9; // (realtime)
+struct ArmourSettings
+{
+    za::Vector<Entry>             table;
+    za::Vector<za::Vector<Entry>> undoSteps;
+    int                           gen = 1;
+    char                          pathText[MAX_OSPATH]{};
+    za::I64                       fileTime = 0;    // (files::lastWriteTime's stamp of the file last read or written)
+    double                        lastLook = -1e9; // (realtime)
+};
+mem::Process<ArmourSettings> settings;
 
 // The file's head: what each value does (written by save, the shipped file's whole text).
 constexpr const char* fileHead =
@@ -94,7 +100,7 @@ constexpr const char* fileHead =
 
 [[nodiscard]] Entry* find(const char* name)
 {
-    for (Entry& e : table)
+    for (Entry& e : settings.table)
     {
         if (!ZA_STRCMP(e.name.cStr(), name))
         {
@@ -124,7 +130,7 @@ bool partOf(const char* name, int& part, int& side)
 
 void bump()
 {
-    gen++;
+    settings.gen++;
     agarmor::overridesChanged();
 }
 
@@ -158,7 +164,7 @@ void bump()
             order.pushBack(e);
         }
     }
-    for (const Entry& e : table)
+    for (const Entry& e : settings.table)
     {
         bool kind = false;
         for (const char* k : kindNames)
@@ -247,7 +253,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
     {
         if (ZA_STRCMP(com_token, "kind") != 0)
         {
-            Con_Printf("\x02%s: \"%s\": expected \"kind <name>\"\n", pathText, com_token);
+            Con_Printf("\x02%s: \"%s\": expected \"kind <name>\"\n", settings.pathText, com_token);
             problems++;
             break;
         }
@@ -269,7 +275,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
                 Con_Printf(
                     "\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_death_guard, "
                     "ad_crossbow_knight, or a model's path)\n",
-                    pathText,
+                    settings.pathText,
                     name.cStr());
                 problems++;
             }
@@ -288,7 +294,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
         data = COM_Parse(data);
         if (!data || ZA_STRCMP(com_token, "{") != 0)
         {
-            Con_Printf("\x02%s: expected \"{\" after kind %s\n", pathText, name.cStr());
+            Con_Printf("\x02%s: expected \"{\" after kind %s\n", settings.pathText, name.cStr());
             problems++;
             break;
         }
@@ -298,13 +304,13 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
             const bool known = partOf(com_token, part, side);
             if (!known)
             {
-                Con_Printf("\x02%s: kind %s: no part \"%s\": ignored\n", pathText, name.cStr(), com_token);
+                Con_Printf("\x02%s: kind %s: no part \"%s\": ignored\n", settings.pathText, name.cStr(), com_token);
                 problems++;
             }
             data = COM_Parse(data);
             if (!data || ZA_STRCMP(com_token, "{") != 0)
             {
-                Con_Printf("\x02%s: expected \"{\" after a part's name\n", pathText);
+                Con_Printf("\x02%s: expected \"{\" after a part's name\n", settings.pathText);
                 problems++;
                 return;
             }
@@ -329,7 +335,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
                 if (got != (triple ? 3 : 1))
                 {
                     Con_Printf("\x02%s: %s: \"%s\" not %s: ignored\n",
-                               pathText,
+                               settings.pathText,
                                key.cStr(),
                                com_token,
                                triple ? "three numbers" : "a number");
@@ -356,7 +362,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
                         "\x02%s: no key \"%s\" (offset, rotate, scale, standoff, start, end, rows, taper_start, taper_end, "
                         "leather, folds, fold_depth, hero, sag, scale_x, scale_y, scale_z, start_offset, end_offset, start_radius, "
                         "end_radius, start_edge, end_edge, twist, bulge, segments, fill): ignored\n",
-                        pathText,
+                        settings.pathText,
                         key.cStr());
                     problems++;
                     continue;
@@ -368,7 +374,7 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
     }
     if (problems > 0)
     {
-        Con_Printf("\x02%s: %d problem%s\n", pathText, problems, problems == 1 ? "" : "s");
+        Con_Printf("\x02%s: %d problem%s\n", settings.pathText, problems, problems == 1 ? "" : "s");
     }
 }
 
@@ -376,7 +382,7 @@ void reload_f()
 {
     const bool found = load();
     Con_Printf("armour: %s %s, %d part%s set\n",
-               pathText,
+               settings.pathText,
                found ? "read" : "not there (the generator's armour)",
                countSet(),
                countSet() == 1 ? "" : "s");
@@ -385,7 +391,11 @@ void reload_f()
 void print_f()
 {
     Con_Printf("%s", fileText().cStr());
-    Con_Printf("armour: %s, %d part%s set, generation %d\n", pathText, countSet(), countSet() == 1 ? "" : "s", gen);
+    Con_Printf("armour: %s, %d part%s set, generation %d\n",
+               settings.pathText,
+               countSet(),
+               countSet() == 1 ? "" : "s",
+               settings.gen);
 }
 
 // AD's two knights (KindAdDeathGuard, KindAdCrossbow).
@@ -540,7 +550,7 @@ bool resolveBeast(const char* model, int slot, bool sleeve, Override& out)
     {
         out.v[f] = fieldDefault(f);
     }
-    if (table.empty() || !model || slot < 0 || slot >= agarmor::NumPieces)
+    if (settings.table.empty() || !model || slot < 0 || slot >= agarmor::NumPieces)
     {
         return false;
     }
@@ -565,7 +575,7 @@ bool resolveBeastPart(const char* model, int part, int side, bool sleeve, Overri
     {
         out.v[f] = fieldDefault(f);
     }
-    if (table.empty() || !model || part < 0 || part >= NumParts)
+    if (settings.table.empty() || !model || part < 0 || part >= NumParts)
     {
         return false;
     }
@@ -611,7 +621,7 @@ bool resolve(const char* model, int piece, bool sleeve, Override& out)
     {
         out.v[f] = fieldDefault(f);
     }
-    if (table.empty() || piece < 0 || piece >= agarmor::NumPieces || (sleeve && piece < agarmor::PauldronL))
+    if (settings.table.empty() || piece < 0 || piece >= agarmor::NumPieces || (sleeve && piece < agarmor::PauldronL))
     {
         return false;
     }
@@ -646,7 +656,7 @@ za::U32 signature(const char* model)
 
 int generation()
 {
-    return gen;
+    return settings.gen;
 }
 
 Override* entry(const char* name, int part, int side, bool make)
@@ -658,8 +668,8 @@ Override* entry(const char* name, int part, int side, bool make)
     Entry* e = find(name);
     if (!e && make)
     {
-        table.pushBack(Entry{});
-        e       = &table.back();
+        settings.table.pushBack(Entry{});
+        e       = &settings.table.back();
         e->name = za::String{name};
     }
     return e ? &e->parts[part][side] : nullptr;
@@ -684,35 +694,35 @@ void changed()
 
 void pushUndo()
 {
-    if (static_cast<int>(undoSteps.size()) >= undoMost)
+    if (static_cast<int>(settings.undoSteps.size()) >= undoMost)
     {
-        undoSteps.erase(&undoSteps[0]);
+        settings.undoSteps.erase(&settings.undoSteps[0]);
     }
-    undoSteps.pushBack(table);
+    settings.undoSteps.pushBack(settings.table);
 }
 
 bool popUndo()
 {
-    if (undoSteps.empty())
+    if (settings.undoSteps.empty())
     {
         return false;
     }
-    table = undoSteps.back();
-    undoSteps.popBack();
+    settings.table = ZA_MOVE(settings.undoSteps.back());
+    settings.undoSteps.popBack();
     bump();
     return true;
 }
 
 int undoCount()
 {
-    return static_cast<int>(undoSteps.size());
+    return static_cast<int>(settings.undoSteps.size());
 }
 
 const char* filePath()
 {
     // (quakevr/ in the last base folder that has one, as the game's data files: the file the studio writes is the one read)
     const char* name = vr_armour_file.string && vr_armour_file.string[0] ? vr_armour_file.string : "data/armour.txt";
-    return files::quakevrWritePath(name, pathText, sizeof(pathText));
+    return files::quakevrWritePath(name, settings.pathText, sizeof(settings.pathText));
 }
 
 bool load()
@@ -732,8 +742,8 @@ bool load()
                 path);
         }
     }
-    table    = fresh;
-    fileTime = files::lastWriteTime(path);
+    settings.table    = ZA_MOVE(fresh);
+    settings.fileTime = files::lastWriteTime(path);
     bump();
     return found;
 }
@@ -749,15 +759,15 @@ bool save()
         *slash = 0;
         (void)files::createDirectories(dir);
     }
-    const bool ok = files::writeText(path, fileText().cStr());
-    fileTime      = files::lastWriteTime(path); // (not read again by the watcher: it is what we have)
+    const bool ok     = files::writeText(path, fileText().cStr());
+    settings.fileTime = files::lastWriteTime(path); // (not read again by the watcher: it is what we have)
     return ok;
 }
 
 int countSet()
 {
     int n = 0;
-    for (const Entry& e : table)
+    for (const Entry& e : settings.table)
     {
         for (const auto& part : e.parts)
         {
@@ -779,17 +789,17 @@ void init()
 
 void frame()
 {
-    if (!vr_armour_watch.value || (realtime - lastLook < 1.0 && realtime >= lastLook))
+    if (!vr_armour_watch.value || (realtime - settings.lastLook < 1.0 && realtime >= settings.lastLook))
     {
         return;
     }
-    lastLook        = realtime;
-    const za::I64 t = files::lastWriteTime(filePath());
-    if (t != fileTime)
+    settings.lastLook = realtime;
+    const za::I64 t   = files::lastWriteTime(filePath());
+    if (t != settings.fileTime)
     {
         const bool found = load();
         Con_Printf("armour: %s %s, %d part%s set\n",
-                   pathText,
+                   settings.pathText,
                    found ? "changed: read again" : "gone: the generator's armour",
                    countSet(),
                    countSet() == 1 ? "" : "s");

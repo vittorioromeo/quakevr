@@ -1026,7 +1026,6 @@ Quake/vr/vr_agbody.cpp|agbodyState 1
 Quake/vr/vr_agglitch.cpp|@cl 13
 Quake/vr/vr_agglitch.cpp|@cl_entities 1
 Quake/vr/vr_agglitch.cpp|state 1
-Quake/vr/vr_aggrip.cpp|aggripState 1
 Quake/vr/vr_aglegs.cpp|@cl 5
 Quake/vr/vr_aglegs.cpp|aglegsState 1
 Quake/vr/vr_agpose.cpp|agposeState 1
@@ -1207,12 +1206,6 @@ Quake/vr/vr_arenaxray.cpp|shown 1
 Quake/vr/vr_arenaxray_server.cpp|@sv 6
 Quake/vr/vr_armour_subject.cpp|@qcvm 3
 Quake/vr/vr_armour_subject.cpp|@sv 6
-Quake/vr/vr_armourdata.cpp|fileTime 1
-Quake/vr/vr_armourdata.cpp|gen 1
-Quake/vr/vr_armourdata.cpp|lastLook 1
-Quake/vr/vr_armourdata.cpp|pathText 1
-Quake/vr/vr_armourdata.cpp|table 1
-Quake/vr/vr_armourdata.cpp|undoSteps 1
 Quake/vr/vr_armourstudio.cpp|@cl 4
 Quake/vr/vr_armourstudio.cpp|@cls 4
 Quake/vr/vr_armourstudio.cpp|@currentCtx 1
