@@ -447,10 +447,8 @@ server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 shared -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
-shared -> client ?dropModels@geomodwater@qvr@@YAXAEAUScene@12@@Z
 shared -> client ?end@profile@qvr@@YAXXZ
 shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
-shared -> client ?mapBspxLump@relight@qvr@@YA?AV?$Vector@E@za@@PEBD0@Z
 shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1@Z
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z

@@ -59,7 +59,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
-#include "vr_relight.hpp"
+#include "vr_bspx.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
@@ -164,7 +164,7 @@ void readClipBrushes(const qmodel_t* w)
     q_strlcpy(worldClips.world, w->name, sizeof(worldClips.world));
     worldClips.vertexes                   = w->numvertexes;
     worldClips.surfaces                   = w->numsurfaces;
-    const za::Vector<unsigned char> lump  = relight::mapBspxLump(w->name, "BRUSHLIST");
+    const za::Vector<unsigned char> lump  = bspx::mapBspxLump(w->name, "BRUSHLIST");
     const unsigned char* const      d     = lump.data();
     const za::SizeT                 n     = lump.size();
     const auto                      i32At = [&](za::SizeT at)

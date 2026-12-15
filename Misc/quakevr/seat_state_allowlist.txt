@@ -134,3 +134,4 @@ Quake/vr/vr_crash.cpp|graphicsReport Process A crash handler on any thread can r
 Quake/vr/vr_configsave.cpp|configText Process A single host config is serialized on the main thread for all seats before the writer takes its text.
 Quake/vr/vr_configsave.cpp|saving Process The asynchronous batch serializes the host config and tunables writes across game directory changes.
 Quake/vr/vr_cvars.cpp|configTrack Process One shared config file tracks edits to the mounted game directory across maps and connections.
+Quake/vr/vr_geomod_water_client.cpp|floodRender Device Runtime brush slots and flat lightmap storage for flooded surfaces are shared by all views and released on world reset.
