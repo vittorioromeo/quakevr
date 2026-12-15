@@ -1,6 +1,7 @@
 // vr_walljump.cpp -- wall jumps (vr_walljump.hpp): the numbers, the bounce, the server's side of one (stamina, sounds,
 // his client told), the drawn foot's kick, and vr_walljump_test.
 
+#include "vr_walljump_effects.hpp"
 #include "vr_walljump.hpp"
 #include "q_types.h"
 #include "q_limits.h"
@@ -11,7 +12,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "server.h"
 #include "world.h"
 #include "progs.h"
@@ -25,12 +25,11 @@
 #include "vr_particles.hpp"
 #include "vr_physsound.hpp"
 #include "render.h"
-#include "vr_seat.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -54,110 +53,25 @@ namespace
 
 constexpr int chanBody = 4; // QC's CHAN_BODY (the jump's grunt's channel)
 
-// The last wall jumps the server made and the client saw (the tests, vr_walljump_debug).
+// The last wall jumps the server made (the tests, vr_walljump_debug).
 struct Report
 {
     int         kicks{0}; // wall jumps on the server since the map began
     Kick        last;     // the last one
     float       staminaBefore{-1.f}, staminaAfter{-1.f}, paid{0.f};
-    int         grunts{0};      // grunts sent
-    int         knocks{0};      // the foot's knock's sounds sent (the last one's)
-    const char* material{""};   // the last knock's material
-    int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
-    int         offEntity{0};   // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
-    int         shoved{0};      // (impacts) ... the live monster it shoved (0: none)
-    int         reaction{0};    // (wallreact) ... its reaction (gameShove's React bits)
-    bool        byBox{false};   // (wallreact) ... found by his box (the waist line passed it)
-    int         propPushed{0};  // (wallreact) ... the prop it pushed (0: none)
-    glm::vec3   propAt{0.f};    // (wallreact) ... where
+    int         grunts{0};     // grunts sent
+    int         knocks{0};     // the foot's knock's sounds sent (the last one's)
+    const char* material{""};  // the last knock's material
+    int         offEntity{0};  // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
+    int         shoved{0};     // (impacts) ... the live monster it shoved (0: none)
+    int         reaction{0};   // (wallreact) ... its reaction (gameShove's React bits)
+    bool        byBox{false};  // (wallreact) ... found by his box (the waist line passed it)
+    int         propPushed{0}; // (wallreact) ... the prop it pushed (0: none)
+    glm::vec3   propAt{0.f};   // (wallreact) ... where
     // (walljumpdust) The puffs of dust: the server's last point sent, the client's puffs made.
     glm::vec3 dustSent{0.f};
-    int       dusts{0};      // puffs made (the client's)
-    glm::vec3 dustAt{0.f};   // the last one's origin
-    glm::vec3 dustFoot{0.f}; // ... the drawn foot's planted point (dustFromFoot)
-    bool      dustFromFoot{false};
-    glm::vec3 dustN{0.f};     // ... the wall's facing
-    float     dustWall{-1.f}; // ... its distance to the wall's face (a trace's; -1: none found)
 };
-Report report; // seat-shared: the server's wall jumps (and the client's count of its kicks): the tests read it
-
-// (walljumpdust) A puff of dust come from the server, waiting for its kicker's drawn foot to meet the wall (footPosed)
-// or, none drawn, for the time the foot would (dustFrame): then made there (makeDust).
-constexpr int dustEntShift  = 6; // WallDust's count: the motes in the low 6 bits, the kicker's entity over them
-constexpr int dustMotesMask = (1 << dustEntShift) - 1;
-struct Dust
-{
-    int       ent{-1};  // the kicker (-1: a free slot)
-    double    at{0.0};  // cl.time it came
-    glm::vec3 org{0.f}; // the server's point (on the wall's face at his foot's height, about)
-    glm::vec3 n{0.f};   // the wall's facing
-    int       motes{0};
-    bool      drawn{false};   // a drawn foot seen kicking for it
-    bool      planted{false}; // ... at the wall now: make it there
-    glm::vec3 foot{0.f};      // ... the drawn foot (the sole's joint) as it met the wall
-};
-constexpr int maxDusts = 8;
-Dust          dusts[maxDusts]; // seat-shared: the puffs waiting (any kicker's)
-// vr_walljump_debug 3: a screenshot this long after each puff is made (its look, for the tests' pictures).
-constexpr double dustShotDelay = 0.15;
-double           dustShotAt    = -1.0; // seat-shared: cl.time of the next (-1: none)
-
-// The drawn foot's kick (the client's: parseKick, leg()).
-struct LegKick
-{
-    double    at{-1e9};    // cl.time of the kick
-    glm::vec3 normal{0.f}; // the wall's facing
-    int       side{-1};    // the leg (0 the body's left, 1 its right)
-};
-// The seat's own (QVR_SVC_WALLKICK to its player; flatanimsync: it was one for every seat, the last seat's kick drawn
-// on every seat's body).
-[[nodiscard]] LegKick& seatKick()
-{
-    return seat::part<LegKick>(seat::current(), seat::Part::WallKick);
-}
-
-// flatanimsync: another player's wall kick as posed now (avatar::poseOther: bodyaction::posingOther), from his action.
-LegKick seenKick; // seat-shared: filled afresh from each other body's action as it is posed
-
-// The kick of the body posed now: another player's (seenKick) or the seat's own.
-[[nodiscard]] LegKick& lk()
-{
-    const bodyaction::Actor* o = bodyaction::posingOther();
-    if (!o)
-    {
-        return seatKick();
-    }
-    const bool on   = o->action.kind == bodyaction::WallKick;
-    seenKick.at     = cl.time - static_cast<double>(o->action.since);
-    seenKick.normal = o->action.normal;
-    seenKick.side   = on ? o->action.side() : -1;
-    return seenKick;
-}
-
-[[nodiscard]] float smooth(float x)
-{
-    x = za::clamp(x, 0.f, 1.f);
-    return x * x * (3.f - 2.f * x);
-}
-
-// The kick's share now (0 none), out and back over vr_walljump_leg_time.
-[[nodiscard]] float legShare()
-{
-    const LegKick& legKick = lk();
-    if (legKick.side < 0)
-    {
-        return 0.f;
-    }
-    const float total = za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f);
-    const float since = static_cast<float>(cl.time - legKick.at);
-    if (since < 0.f || since > total)
-    {
-        return 0.f;
-    }
-    const float out = za::clamp(vr_walljump_leg_out.value, 0.05f, 0.95f);
-    const float u   = since / total;
-    return u < out ? smooth(u / out) : 1.f - smooth((u - out) / (1.f - out));
-}
+Report report; // seat-shared: the server's wall jumps: the tests read it
 
 // ---- vr_walljump_test --------------------------------------------------------------------------------------------
 //
@@ -235,6 +149,9 @@ enum class Case
 
 struct WalljumpTest
 {
+    int            seat{-1};
+    Effects        effects;
+    double         elapsed{};
     bool           on{false};
     Stage          stage{Stage::Find};
     int            frames{0};
@@ -314,9 +231,9 @@ bool check(bool ok, const char* what)
     return v;
 }
 
-[[nodiscard]] edict_t* testPlayer()
+[[nodiscard]] edict_t* testPlayer(int seat)
 {
-    return progs::localPlayer();
+    return progs::loopbackPlayer(seat);
 }
 
 // A brush entity (a button, a door) within `radius` of `at` along the floor: a wall spot to keep away from
@@ -649,7 +566,7 @@ void judge(edict_t* p, Case c, bool kicked)
              caseName(static_cast<int>(c)),
              report.material,
              report.knocks));
-    check(report.clientKicks > test.clientKicksWas, va("%s: his client's kick read", caseName(static_cast<int>(c))));
+    check(test.effects.clientKicks > test.clientKicksWas, va("%s: his client's kick read", caseName(static_cast<int>(c))));
 }
 
 void finish()
@@ -746,7 +663,7 @@ void finish()
             }
             break;
         default:
-            if (t.kicked ? report.clientKicks != t.clientKicksWas : ground)
+            if (t.kicked ? test.effects.clientKicks != t.clientKicksWas : ground)
             {
                 return true;
             }
@@ -944,16 +861,16 @@ void footCheck()
             side = s;
         }
     }
-    if (!check(side >= 0, va("upright: the kicking leg drawn (%.2f of the kick)", legShare())))
+    if (!check(side >= 0, va("upright: the kicking leg drawn (%.2f of the kick)", legProgress())))
     {
         return;
     }
-    const trace_t tr = worldtrace::world(hip, hip - k.normal * 64.f);
-    if (!check(tr.fraction < 1.f, "upright: the wall behind the foot"))
+    float off{};
+    if (!check(footGap(hip, k.normal, target, off), "upright: the wall behind the foot"))
     {
         return;
     }
-    const float off = glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr));
+
     const float gap = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
     check(off >= -0.01f && off <= gap + 2.f,
           va("upright: the foot planted on the wall (%.2f off it; %.1f allowed, never behind)", off, gap + 2.f));
@@ -965,8 +882,8 @@ constexpr int dustWait = 72; // frames the last case's puff may take to come (it
 void          dustJudge()
 {
     WalljumpTest& t    = test;
-    const int     made = report.dusts - t.dustsWas;
-    t.dustsWas         = report.dusts;
+    const int     made = test.effects.dusts - t.dustsWas;
+    t.dustsWas         = test.effects.dusts;
     if (!t.dustDue)
     {
         return;
@@ -982,20 +899,20 @@ void          dustJudge()
     {
         return;
     }
-    check(report.dustWall >= 0.f && report.dustWall < 2.f,
-          va("%s: the puff on the wall's face (%.2f u off it)", name, report.dustWall));
+    check(test.effects.dustWall >= 0.f && test.effects.dustWall < 2.f,
+          va("%s: the puff on the wall's face (%.2f u off it)", name, test.effects.dustWall));
     // (just after leaving: he is past even the stretched leg's reach of the wall, the foot kicks at the air: the puff
     // is the sole's nearest point on the wall, within 6 units of it along the wall)
-    const glm::vec3 apart    = report.dustAt - report.dustFoot;
-    const float     off      = za::fabs(glm::dot(apart, report.dustN));
-    const float     along    = glm::length(apart - report.dustN * glm::dot(apart, report.dustN));
+    const glm::vec3 apart    = test.effects.dustAt - test.effects.dustFoot;
+    const float     off      = za::fabs(glm::dot(apart, test.effects.dustN));
+    const float     along    = glm::length(apart - test.effects.dustN * glm::dot(apart, test.effects.dustN));
     const bool      outReach = static_cast<Case>(t.dustCase) == Case::After;
     const float     fromFoot = glm::length(apart);
-    check(report.dustFromFoot && (outReach ? along < 6.f : fromFoot < 6.f),
+    check(test.effects.dustFromFoot && (outReach ? along < 6.f : fromFoot < 6.f),
           va("%s: the puff at the drawn foot's sole (%s, %.1f u from it: %.1f along the wall, %.1f off it%s)",
              name,
-             report.dustFromFoot ? "its foot drawn" : "no foot drawn",
-             report.dustFromFoot ? fromFoot : -1.f,
+             test.effects.dustFromFoot ? "its foot drawn" : "no foot drawn",
+             test.effects.dustFromFoot ? fromFoot : -1.f,
              along,
              off,
              outReach ? "; out of the leg's reach: along it only" : ""));
@@ -1056,7 +973,7 @@ void caseOver(edict_t* p, Case c)
                     walljumpPlace(p, Case::Mantle);
                 }
             }
-            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - seatKick().at < 1.0)
+            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || test.elapsed < 1.0)
             {
                 t.frames = 2; // (still landing: wait on)
             }
@@ -1071,7 +988,7 @@ void caseOver(edict_t* p, Case c)
                 }
                 dustJudge(); // (walljumpdust: the last case's puff, made by now: a second at least since its kick)
                 t.kicksWas       = report.kicks;
-                t.clientKicksWas = report.clientKicks;
+                t.clientKicksWas = test.effects.clientKicks;
                 walljumpPlace(p, c);
                 const bool pushed = c == Case::After || c == Case::Late;
                 t.pushFrame       = pushed ? 4 : -1;
@@ -1140,9 +1057,9 @@ void caseOver(edict_t* p, Case c)
                 t.frames = za::max(t.frames, t.pressFrame + 4); // (the -jump sent)
             }
             // (Upright: on, to the kick's foot out at the wall: footCheck)
-            if ((t.kicked && report.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6 &&
-                 (c != Case::Upright || legShare() >= 0.98f ||
-                  cl.time - seatKick().at > static_cast<double>(vr_walljump_leg_time.value))) ||
+            if ((t.kicked && test.effects.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6 &&
+                 (c != Case::Upright || legProgress() >= 0.98f ||
+                  test.elapsed > static_cast<double>(vr_walljump_leg_time.value))) ||
                 (!t.kicked && t.frames > t.pressFrame + 6 && (static_cast<int>(p->v.flags) & FL_ONGROUND)))
             {
                 if (c == Case::Upright && t.kicked)
@@ -1153,7 +1070,7 @@ void caseOver(edict_t* p, Case c)
             }
             break;
         case Stage::Drain: // (walljumpdust) the last case's puff of dust: made, or never coming
-            if (!t.dustDue || report.dusts != t.dustsWas || t.frames > dustWait)
+            if (!t.dustDue || test.effects.dusts != t.dustsWas || t.frames > dustWait)
             {
                 dustJudge();
                 return true;
@@ -1172,99 +1089,15 @@ void caseOver(edict_t* p, Case c)
 
 QVR_DEBUG_CMD void walljumpTest_f()
 {
-    test         = WalljumpTest{};
-    test.on      = true;
-    test.wallWas = vr_walljump.value;
+    test          = WalljumpTest{};
+    test.on       = true;
+    test.seat     = commandSeat();
+    test.dustsWas = -1;
+    test.wallWas  = vr_walljump.value;
     Con_Printf("walljump_test: started\n");
 }
 
 } // namespace
-
-Tuning tuning()
-{
-    Tuning t;
-    t.on          = vr_walljump.value != 0.f;
-    t.window      = za::clamp(vr_walljump_window.value, 0.f, 1.f);
-    t.reach       = za::clamp(vr_walljump_reach.value, 0.f, 64.f);
-    t.cooldown    = za::clamp(vr_walljump_cooldown.value, 0.f, 5.f);
-    t.most        = static_cast<int>(za::clamp(vr_walljump_max.value, 0.f, 20.f));
-    t.sameWall    = za::clamp(vr_walljump_same_wall.value, 0.f, 180.f);
-    t.restitution = za::clamp(vr_walljump_restitution.value, 0.f, 2.f);
-    t.keep        = za::clamp(vr_walljump_keep.value, 0.f, 2.f);
-    t.minSpeed    = za::clamp(vr_walljump_min_speed.value, 0.f, 1000.f);
-    t.maxSpeed    = za::clamp(vr_walljump_max_speed.value, 0.f, 2000.f);
-    t.bank        = za::clamp(vr_walljump_bank.value, 0.f, 4.f);
-    t.wish        = za::clamp(vr_walljump_wish.value, 0.f, 4.f);
-    t.look        = za::clamp(vr_walljump_look.value, 0.f, 4.f);
-    t.minOut      = za::clamp(vr_walljump_min_out.value, 0.f, 1.f);
-    t.outSpeed    = za::clamp(vr_walljump_out_speed.value, 0.f, 1000.f);
-    t.ledge       = za::clamp(vr_walljump_ledge.value, 0.f, 128.f);
-    t.propLedge   = za::clamp(vr_walljump_prop_ledge.value, 0.f, 128.f);
-    t.grace       = za::clamp(vr_walljump_grace.value, 0.f, 5.f);
-    t.up          = za::clamp(vr_walljump_up.value, 0.f, 1000.f);
-    t.stamina     = za::clamp(vr_walljump_stamina.value, 0.f, 200.f);
-    return t;
-}
-
-void bankShot(const Tuning& t, const float* inVel, const float* n, const float* wish, const float* look, float* out)
-{
-    const glm::vec2 v{inVel[0], inVel[1]}, nn{n[0], n[1]};
-    // The bounce: the part into the wall turned out times the restitution, the part along it kept.
-    const float     into    = za::min(glm::dot(v, nn), 0.f);
-    const glm::vec2 bounced = v - (1.f + t.restitution) * into * nn;
-    const float     len     = glm::length(bounced);
-    glm::vec2       d       = (len > 1.f ? bounced / len : nn) * t.bank + glm::vec2{wish[0], wish[1]} * t.wish +
-                              glm::vec2{look[0], look[1]} * t.look;
-    const float     dl      = glm::length(d);
-    d                       = dl > 1e-4f ? d / dl : nn;
-    // At least minOut of it off the wall.
-    const float least = za::clamp(t.minOut, 0.f, 1.f);
-    const float off   = glm::dot(d, nn);
-    if (off < least)
-    {
-        const glm::vec2 along = d - off * nn;
-        const float     al    = glm::length(along);
-        d                     = al > 1e-4f ? nn * least + along / al * za::sqrt(1.f - least * least) : nn;
-    }
-    const float speed = za::clamp(glm::length(v) * t.keep, t.minSpeed, za::max(t.minSpeed, t.maxSpeed));
-    glm::vec2   o     = d * speed;
-    // (walljump3) At least outSpeed straight off the wall (a jump straight up into it, or a slow drift along it, still
-    // pushes him off: never a second jump straight up), the part along it cut back to keep within the most.
-    const float outSpeed = za::max(0.f, t.outSpeed);
-    const float offNow   = glm::dot(o, nn);
-    if (offNow < outSpeed)
-    {
-        const glm::vec2 along = o - offNow * nn;
-        const float     most  = za::max(za::max(t.minSpeed, t.maxSpeed), outSpeed);
-        const float     al    = glm::length(along);
-        const float     room  = za::sqrt(za::max(0.f, most * most - outSpeed * outSpeed));
-        o                     = nn * outSpeed + (al > room && al > 1e-4f ? along * (room / al) : along);
-    }
-    out[0] = o.x;
-    out[1] = o.y;
-}
-
-void hold(State& w, bool jump, const Tuning& t)
-{
-    w.jumpWas  = jump;
-    w.used     = 0;
-    w.pressAgo = w.wallAgo = never;
-    w.cooldown             = za::max(w.cooldown, za::max(0.f, t.grace));
-}
-
-void keepOff(const State& w, float* wishvel)
-{
-    if (w.used <= 0 || w.cooldown <= 0.f) // (hold() gives the count back: its grace is no wall jump's)
-    {
-        return;
-    }
-    const float into = wishvel[0] * w.lastNormal[0] + wishvel[1] * w.lastNormal[1];
-    if (into < 0.f)
-    {
-        wishvel[0] -= into * w.lastNormal[0];
-        wishvel[1] -= into * w.lastNormal[1];
-    }
-}
 
 bool kicksOff(edict_t* e)
 {
@@ -1517,226 +1350,6 @@ float serverKicked(edict_t* ent, const Kick& k)
     return report.paid;
 }
 
-void parseKick()
-{
-    const float     x = static_cast<float>(MSG_ReadChar()) / 127.f;
-    const float     y = static_cast<float>(MSG_ReadChar()) / 127.f;
-    const glm::vec3 n{x, y, 0.f};
-    if (glm::length(n) < 0.1f)
-    {
-        return;
-    }
-    LegKick& legKick = seatKick();
-    legKick.at       = cl.time;
-    legKick.normal   = glm::normalize(n);
-    // The leg nearer the wall: the body's left is the view's yaw's left.
-    const float     yaw = glm::radians(cl.viewangles[YAW]);
-    const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
-    legKick.side = glm::dot(-legKick.normal, left) >= 0.f ? 0 : 1;
-    report.clientKicks++;
-}
-
-bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
-{
-    const LegKick& legKick = lk();
-    if (side != legKick.side)
-    {
-        return false;
-    }
-    const float w = legShare();
-    if (w <= 1e-3f)
-    {
-        return false;
-    }
-    // The foot out at the wall: below the hip by vr_walljump_leg_height of the leg, out to it as far as the leg reaches.
-    const float len   = thigh + shin;
-    const float down  = za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * len;
-    const float reach = za::clamp(vr_walljump_leg_reach.value, 0.5f, 1.5f) * len;
-    const float out   = za::sqrt(za::max(0.f, reach * reach - down * down));
-    glm::vec3   foot  = hip - legKick.normal * out - glm::vec3{0.f, 0.f, down};
-    // (walljump3, his words 2026-12-02: "The animated leg often penetrates the wall") A line from the hip out past the
-    // foot finds the wall's face: the foot plants on it, vr_walljump_leg_gap off it, never through it (a wall short of
-    // the foot, or just past it, alike).
-    // (walljumpdust) A wall past the reach (a kick pressed just after leaving it, or he is already flying off it) is
-    // still met: the line goes on to vr_walljump_leg_stretch of the way, the leg lengthening to plant the foot there.
-    const float     gap      = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
-    const float     most     = za::clamp(vr_walljump_leg_stretch.value, 1.f, 2.f);
-    const glm::vec3 way      = foot - hip;
-    const float     wayLen   = glm::length(way);
-    float           lengthen = 1.f;
-    if (wayLen > 1e-3f)
-    {
-        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen * most + gap + 2.f) / wayLen));
-        if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
-        {
-            foot     = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
-            lengthen = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
-        }
-    }
-    target                = target + (foot - target) * w;
-    const glm::vec3 knee  = glm::normalize(-legKick.normal * 0.6f + glm::vec3{0.f, 0.f, 0.8f});
-    const glm::vec3 mixed = kneeDir + (knee - kneeDir) * w;
-    kneeDir               = glm::length(mixed) > 1e-4f ? glm::normalize(mixed) : knee;
-    stretch               = za::max(stretch, 1.f + (lengthen - 1.f) * w);
-    return true;
-}
-
-float footToes(int side, glm::vec3& toes)
-{
-    if (side != lk().side)
-    {
-        return 0.f;
-    }
-    toes = glm::vec3{0.f, 0.f, 1.f}; // (the sole flat on the wall, the toes up)
-    return legShare();
-}
-
-namespace
-{
-// (walljumpdust) The kick's moment the drawn foot is out at the wall (leg(): its share at its peak), in s after the kick.
-[[nodiscard]] float footMeetsWall()
-{
-    return za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f) * za::clamp(vr_walljump_leg_out.value, 0.05f, 0.95f);
-}
-
-// The puff made: at the drawn foot's sole on the wall's face (a short line from the foot into the wall; else the foot
-// put on the server's plane), or at the server's point.
-void makeDust(Dust& d)
-{
-    glm::vec3 org = d.org;
-    if (d.planted)
-    {
-        const float   gap = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
-        const trace_t tr  = worldtrace::world(d.foot + d.n * 4.f, d.foot - d.n * (gap + 12.f));
-        const bool    hit = !tr.startsolid && !tr.allsolid && tr.fraction < 1.f &&
-                            za::fabs(glm::dot(worldtrace::endPos(tr) - d.org, d.n)) < 8.f;
-        org               = hit ? worldtrace::endPos(tr) : d.foot - d.n * glm::dot(d.foot - d.org, d.n);
-    }
-    const trace_t face = worldtrace::world(org + d.n * 4.f, org - d.n * 8.f);
-    report.dustWall = !face.startsolid && face.fraction < 1.f ? za::fabs(glm::dot(org - worldtrace::endPos(face), d.n)) : -1.f;
-    report.dustAt       = org;
-    report.dustFoot     = d.foot;
-    report.dustFromFoot = d.planted;
-    report.dustN        = d.n;
-    report.dusts++;
-    if (!particles::spawn(org, d.n, particles::Preset::WallDust, d.motes))
-    {
-        vec3_t o{org.x, org.y, org.z}, dir{d.n.x, d.n.y, d.n.z};
-        R_RunParticleEffect(o, dir, 16 + (report.dusts & 3), d.motes); // (Quake's dots: the palette's browns)
-    }
-    if (vr_walljump_debug.value != 0.f)
-    {
-        Con_Printf("walljump: dust (%d motes) at %.1f %.1f %.1f, %.2f off the wall; %s %.1f %.1f %.1f, %.1f u from it\n",
-                   d.motes,
-                   org.x,
-                   org.y,
-                   org.z,
-                   report.dustWall,
-                   d.planted ? "the drawn foot planted at" : "no drawn foot: the server's point, the foot's guess",
-                   d.planted ? d.foot.x : d.org.x,
-                   d.planted ? d.foot.y : d.org.y,
-                   d.planted ? d.foot.z : d.org.z,
-                   glm::length(org - (d.planted ? d.foot : d.org)));
-    }
-    d = Dust{};
-}
-
-// Once a frame (the client's): the puffs whose foot met the wall made; one drawn foot never planting by the kick's end,
-// or none drawn by the moment it would meet the wall, made at the server's point.
-void dustFrame()
-{
-    const float meet  = footMeetsWall();
-    const float total = za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f);
-    for (Dust& d : dusts)
-    {
-        if (d.ent < 0)
-        {
-            continue;
-        }
-        const float since = static_cast<float>(cl.time - d.at);
-        if (since < 0.f) // (a new map's clock)
-        {
-            d = Dust{};
-            continue;
-        }
-        if (d.planted || since > (d.drawn ? total : meet + 2.f / 72.f))
-        {
-            makeDust(d);
-            dustShotAt = vr_walljump_debug.value >= 3.f ? cl.time + dustShotDelay : -1.0;
-        }
-    }
-    if (dustShotAt >= 0.0 && cl.time >= dustShotAt) // (vr_walljump_debug 3: the puff's look, a screenshot)
-    {
-        dustShotAt = -1.0;
-        Cbuf_AddText("screenshot\n");
-    }
-}
-} // namespace
-
-void dustMessage(const glm::vec3& org, const glm::vec3& dir, int packed)
-{
-    const int motes = packed & dustMotesMask;
-    if (motes <= 0 || glm::length(dir) < 0.1f)
-    {
-        return;
-    }
-    // A slot: the kicker's own (a kick before not made yet: made now), else a free one, else the oldest.
-    const int ent  = packed >> dustEntShift;
-    Dust*     slot = nullptr;
-    for (Dust& d : dusts)
-    {
-        if (d.ent == ent)
-        {
-            makeDust(d);
-            slot = &d;
-            break;
-        }
-    }
-    for (Dust& d : dusts)
-    {
-        slot = slot ? slot : (d.ent < 0 ? &d : nullptr);
-    }
-    if (!slot)
-    {
-        slot = &dusts[0];
-        for (Dust& d : dusts)
-        {
-            slot = d.at < slot->at ? &d : slot;
-        }
-        makeDust(*slot);
-    }
-    slot->ent   = ent;
-    slot->at    = cl.time;
-    slot->org   = org;
-    slot->n     = glm::normalize(glm::vec3{dir.x, dir.y, dir.z});
-    slot->motes = motes;
-}
-
-void footPosed(int side, const glm::vec3& foot)
-{
-    const LegKick& legKick = lk();
-    if (side != legKick.side)
-    {
-        return;
-    }
-    const bodyaction::Actor* o   = bodyaction::posingOther();
-    const int                ent = o ? o->player : cl.viewentity;
-    for (Dust& d : dusts)
-    {
-        // (this puff's kick: begun at most a moment before the puff came, or after it)
-        if (d.ent != ent || d.planted || legKick.at < d.at - 0.25)
-        {
-            continue;
-        }
-        d.drawn = true;
-        if (static_cast<float>(cl.time - legKick.at) >= footMeetsWall() - 0.5f / 72.f)
-        {
-            d.planted = true;
-            d.foot    = foot;
-        }
-    }
-}
-
 // ---- vr_walljump_ent_test (sysprefs2, A Loco 11) ---------------------------------------------------------------
 //
 // vrtesthall (god, notarget), the player on the floor. A vr_crate is put 96 units ahead of him and left to settle
@@ -1751,6 +1364,7 @@ void footPosed(int side, const glm::vec3& foot)
 // flight ends on the kick counted or on the ground again. Ends "walljump_ent_test: N passed, M failed".
 struct EntTest
 {
+    int  seat{-1};
     bool on{false};
     int  stage{0}; // 0 settle the player, 1 settle the crate, 2 fly, 3 wait for the end of the flight, 4 the
                    // grunt's reaction
@@ -2049,12 +1663,14 @@ void entFinish()
 
 void walljumpEntTest_f()
 {
-    if (!sv.active || !testPlayer())
+    const progs::ServerVm vm;
+    if (!sv.active || !testPlayer(commandSeat()))
     {
         Con_Printf("walljump_ent_test: FAIL no game (map vrtesthall; god; notarget; vr_walljump_ent_test)\n");
         return;
     }
     entTest              = EntTest{};
+    entTest.seat         = commandSeat();
     entTest.on           = true;
     entTest.ledgeWas     = vr_walljump_ledge.value;
     entTest.propLedgeWas = vr_walljump_prop_ledge.value;
@@ -2109,6 +1725,7 @@ constexpr float       propSlideLeast  = 4.f;  // units: the single crate's slide
 
 struct ReactTest
 {
+    int            seat{-1};
     bool           on{false};
     bool           props{false}; // vr_walljump_prop_test
     int            stage{0}; // 0 settle him, 1 wait for the monster (the crates), 2 its flight, 3 the reaction (watch)
@@ -2621,13 +2238,15 @@ void flightDebug(const edict_t* p, const edict_t* m)
 
 void reactTestStart(bool props)
 {
-    const char* name = props ? "walljump_prop_test" : "walljump_react_test";
-    if (!sv.active || !testPlayer())
+    const char*           name = props ? "walljump_prop_test" : "walljump_react_test";
+    const progs::ServerVm vm;
+    if (!sv.active || !testPlayer(commandSeat()))
     {
         Con_Printf("%s: FAIL no game (map vrtesthall; god; notarget; vr_%s)\n", name, name);
         return;
     }
     reactTest       = ReactTest{};
+    reactTest.seat  = commandSeat();
     reactTest.on    = true;
     reactTest.props = props;
     // (vr_walljump_react_test [first case] [last case]: a few cases, 0-based, monster by monster, way by way)
@@ -2661,6 +2280,7 @@ constexpr int   restMost   = 64;  // props watched at most
 
 struct RestTest
 {
+    int            seat{-1};
     bool           on{false};
     int            frames{0};
     int            count{0};
@@ -2718,11 +2338,10 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
         t.lowest[k] = za::min(t.lowest[k], e->v.origin[2]);
         t.late[k]   = t.frames == restFrames - 36 ? e->v.origin[2] : t.late[k];
         // (What he saw: the client's drawn place, once it draws it.)
-        const entity_t& drawn = cl_entities[t.num[k]];
-        if (t.num[k] < cl.num_entities && drawn.model)
-        {
-            t.drawn[k] = za::max(t.drawn[k], drawn.origin[2]);
-        }
+
+        float z;
+        if (drawnHeight(t.num[k], z))
+            t.drawn[k] = za::max(t.drawn[k], z);
     }
     if (t.frames < restFrames)
     {
@@ -2767,8 +2386,9 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
 
 void walljumpRestTest_f()
 {
-    restTest    = RestTest{};
-    restTest.on = true;
+    restTest      = RestTest{};
+    restTest.seat = commandSeat();
+    restTest.on   = true;
     Con_Printf("walljump_rest_test: started (waiting for a scene)\n");
 }
 
@@ -2781,29 +2401,10 @@ void init()
     Cmd_AddCommand("vr_walljump_prop_test", walljumpPropTest_f);   // Debug > Tests
 }
 
-bool action(bodyaction::State& out)
-{
-    const LegKick& k = seatKick();
-    if (k.side < 0)
-    {
-        return false;
-    }
-    const float since = static_cast<float>(cl.time - k.at);
-    if (since < 0.f || since > za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f))
-    {
-        return false;
-    }
-    out.kind   = bodyaction::WallKick;
-    out.flags  = k.side ? bodyaction::flagRight : 0;
-    out.since  = since;
-    out.normal = k.normal;
-    return true;
-}
 
-void testFrame()
+void hostedTests(const TestView& input)
 {
-    dustFrame(); // (walljumpdust: the puffs waiting for their foot; not a test's, but the frame's hook here)
-    if (restTest.on && sv.active && cls.signon == SIGNONS)
+    if (restTest.on && restTest.seat == input.seat && sv.active && input.signedOn)
     {
         progs::ServerVm serverVm;
         if (restStep())
@@ -2812,18 +2413,18 @@ void testFrame()
             restTest.on = false;
         }
     }
-    if (entTest.on && sv.active && cls.signon == SIGNONS)
+    if (entTest.on && entTest.seat == input.seat && sv.active && input.signedOn)
     {
         progs::ServerVm serverVm;
-        if (edict_t* p = testPlayer(); p && entStep(p))
+        if (edict_t* p = testPlayer(entTest.seat); p && entStep(p))
         {
             entFinish();
         }
     }
-    if (reactTest.on && sv.active && cls.signon == SIGNONS)
+    if (reactTest.on && reactTest.seat == input.seat && sv.active && input.signedOn)
     {
         progs::ServerVm serverVm;
-        if (edict_t* p = testPlayer(); p && (reactTest.props ? propStep(p) : reactStep(p)))
+        if (edict_t* p = testPlayer(reactTest.seat); p && (reactTest.props ? propStep(p) : reactStep(p)))
         {
             Cbuf_AddText("-jump\nvr_stamina_set 1\n");
             if (reactTest.reactWas >= 0.f)
@@ -2838,12 +2439,16 @@ void testFrame()
             reactTest.on = false;
         }
     }
-    if (!test.on || !sv.active || cls.signon != SIGNONS)
+    if (!test.on || test.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }
     progs::ServerVm serverVm;
-    edict_t*        p = testPlayer();
+    edict_t*        p = testPlayer(input.seat);
+    test.effects      = input.effects;
+    test.elapsed      = input.elapsed;
+    if (test.dustsWas < 0)
+        test.dustsWas = input.effects.dusts;
     if (!p)
     {
         return;

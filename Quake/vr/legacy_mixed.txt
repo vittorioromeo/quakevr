@@ -2,4 +2,3 @@
 vr/vr_climb
 vr/vr_climbrope
 vr/vr_toolgun
-vr/vr_walljump

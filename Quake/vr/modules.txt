@@ -557,3 +557,6 @@ client replicated vr/vr_mpavatar
 server authoritative vr/vr_mpavatar_server
 client predicted vr/vr_flatkick
 server authoritative vr/vr_flatkick_server
+server authoritative vr/vr_walljump
+client replicated vr/vr_walljump_view
+shared stateless vr/vr_walljump_move

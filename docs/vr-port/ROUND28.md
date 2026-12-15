@@ -12260,3 +12260,7 @@ Store each view's received and own calibration with its avatar copies. The serve
 ### Kick pose and hosted contacts (2026-12-15)
 
 The local animation samples an explicit seat's hosted contact and ground queries. The server resolves the drawn path through the player's loopback seat and uses the existing estimate for remote players. The two gameplay fixtures follow their command seat. Flatscreen kick 17/17, aim 4/4 and hit 31/31, matrix, Windows and Android passed.
+
+### Wall jump (2026-12-15)
+
+Bounce math compiles without either side. The client stores pending dust, planted foot observations and screenshot timing alongside the seat's kick. The hosted tests use the command seat and skip invalid replica entity numbers before reading their height. Mock and flat wall jumps passed (81 and 84 checks), entity reactions 12/12, both Windows release variants, dev, Android native, boundary probes and seat matrix passed.
