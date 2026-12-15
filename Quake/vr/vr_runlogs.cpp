@@ -20,6 +20,7 @@
 // newest diagnostics folder since, and summary.txt (the build, Windows, the GPU, the runtime, the API layers and
 // overlays, the files); the folder opened in Explorer.
 
+#include "vr_process.hpp"
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"
@@ -124,7 +125,7 @@ struct RunlogsState
     pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 #endif
 };
-RunlogsState logs;
+qvr::mem::Process<RunlogsState> logs;
 
 void lock()
 {

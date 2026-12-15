@@ -99,8 +99,10 @@ extern "C"
         statement;                                        \
         VR_TimeAdd(what, Sys_DoubleTime() - vr_timed_t0); \
     } while (0) // the statement's time, as VR_TimeAdd
-    void VR_TimeFrameEnd(int signedon, int idle); // end of _Host_Frame: the first frame ends the start-up, the first signed
-                                                  // on a load; idle (no server, not connected) ends a load that failed
+    void VR_TimeFrameEnd(int signedon,
+                         int idle,
+                         int signon); // end of _Host_Frame: the first frame ends the start-up, the first signed
+                                      // on a load; idle (no server, not connected) ends a load that failed
     // IN_SendKeyEvents' event polls (vr_startup.cpp, warmload): Android stops a paused app's main thread inside SDL's
     // poll (the headset asleep or taken off) until it resumes; that wait is kept out of the start-up's and the loads'
     // stages (a line of its own). VR_AppPollBegin before the polls (vr_debug_app_pause's armed pause, as if paused);

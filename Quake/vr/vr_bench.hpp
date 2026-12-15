@@ -35,27 +35,8 @@ void submitted();
 // vr_profile.cpp: a frame's GPU phases read back (ms; 0 for a phase it did not time).
 void gpuFrame(const double (&phaseMs)[profile::PhaseCount]);
 
-// vr_startup.cpp: a map's load ended (its first frame drawn) while recording: what it was ("map e1m2: e1m2"), the map,
-// its total, its frames before the signon, its stages in order (count 1) and its kinds of work (ms summed, count).
-struct LoadStage
-{
-    const char* name;
-    double      ms;
-    int         count;
-};
-void loadDone(const char*      what,
-              const char*      map,
-              double           totalMs,
-              int              frames,
-              const LoadStage* stages,
-              int              stageCount,
-              const LoadStage* work,
-              int              workCount);
-
-// vr_startup.cpp: a load's command (map, changelevel, restart, load), and its first frame drawn (or the load given
-// up): with vr_bench_profiler 2, an external profiler collects only between them (vr_profiler_collect).
-void loadCommand();
-void loadEnded();
+// Connect benchmark capture and loading UI before the first startup mark.
+void attachLoadView();
 
 void registerCommands();
 

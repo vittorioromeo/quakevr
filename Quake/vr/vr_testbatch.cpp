@@ -28,6 +28,7 @@
 //   vr_waitquiton <ticks> wait a closing waitN followed by the run's quit: waits as <ticks> "wait"s (what QC queues
 //                              meanwhile runs after it, as in the lone run), ended early by the match
 
+#include "vr_process.hpp"
 #include "vr_testbatch.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -145,7 +146,7 @@ struct Snapshot
     bool         taken{false};
     CvarSnapshot cvars;
 };
-Snapshot snapshot;
+qvr::mem::Process<Snapshot> snapshot;
 
 void snapshot_f()
 {
@@ -624,7 +625,7 @@ struct QuitOn
     int        left{0}; // ticks it may still hold
     za::String held;    // the commands after it
 };
-QuitOn quitOn;
+qvr::mem::Process<QuitOn> quitOn;
 
 void quitOnDisarm()
 {
@@ -710,7 +711,7 @@ struct Wait
     int        seen{0};            // lines holding the text so far
     int        need{1};            // lines wanted (<frames>x<count>)
 };
-Wait waiting;
+qvr::mem::Process<Wait> waiting;
 
 [[nodiscard]] bool numeric(const char* s, double& out)
 {

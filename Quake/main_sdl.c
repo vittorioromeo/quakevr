@@ -194,7 +194,6 @@ int main(int argc, char *argv[])
 		Sys_Printf ("-heapsize and -minmemory are ignored: the hunk is the heap\n");
 
 	Sys_Printf("Host_Init\n");
-	VR_TimeMark ("SDL, heap"); // QVR
 	Host_Init();
 
 	oldtime = Sys_DoubleTime();

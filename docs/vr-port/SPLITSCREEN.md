@@ -241,6 +241,9 @@ Use small independent values, a stable registration name and an entry
 raw globals, duplicate and stale entries, and any change of storage type without review.
 Use `mem::AssetCache<T>` for model data shared by all players and invalidated on a game
 directory change. Per-player animation playback stays outside the asset cache.
+Use `mem::Process<T>` for a process-lifetime service such as the startup clock or crash logs.
+It has stable storage and no map reset. Only `shared process` modules may own it, with a review
+entry per instance. Keep player state and world assets in their own lifetime-specific storage.
 A synchronous listen-client notification can use a reviewed `seat::LocalSink<T>` of void
 callbacks bound at startup. The server owns the simulation data and never reads a reply.
 Dedicated servers leave the sink empty. See the pose publisher in vr_ragdoll_server.cpp.
@@ -309,6 +312,11 @@ Run `Misc/quakevr/module_policy_test.py` for configure-time fixtures and `build_
 after `compile_db.py` for positive and negative C and C++ probes.
 Declare native C units in Quake/vr/engine_modules.txt. The build groups them by side even in unity
 builds. Only the remaining mixed host files use the combined quakedef.h precompiled header.
+The dedicated build checks compiled dependencies against the same inventory as the
+interactive build. Lines marked `interactive` allow a dependency only in the interactive
+build, for example a listen-host test that samples a rendered pose. After removing imports,
+run `boundary_symbols.py --tighten` against the full Windows development build, then
+`boundary_symbols.py --build build/win-dedicated --tighten` against the dedicated build.
 The architecture check rejects additions to the mixed list. Run `seat_matrix_test.sh <agent>`
 for client reset, mock VR, desktop and two-seat views. Run the MP suite with
 `--only mp_seat_matrix,mp_seat_matrix_listen` for the same ownership checks across two processes

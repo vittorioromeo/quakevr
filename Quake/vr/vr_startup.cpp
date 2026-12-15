@@ -5,7 +5,9 @@
 // SV_SpawnServer (or the client's server info), to its first frame drawn. A load that ends while a benchmark records
 // (vr_bench_begin) goes into its JSON too (bench::loadDone: the stages, the work, the frames to the signon).
 
-#include "vr_bench.hpp"
+#include "vr_process.hpp"
+#include "vr_load_events.hpp"
+#include "vr_local_sink.hpp"
 #include "vr_crtheap.h"
 #include "vr_diskcache.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
@@ -14,9 +16,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
 #include "host.h"
-#include "vr_profile.h"
 #include "vr_files.hpp"
 #include "vr_startlog.hpp"
 #include "vr_testkit.hpp"
@@ -33,15 +33,26 @@
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
 
+namespace qvr::timing
+{
 namespace
 {
-
-struct Mark
+seat::LocalSink<View> progress;
+}
+void attach(const View& hooks)
 {
-    za::String name;
-    double     ms;
-    double     at; // seconds since the process started
-};
+    progress.attach(hooks);
+}
+const View* view()
+{
+    return progress.get();
+}
+} // namespace qvr::timing
+
+namespace
+{
+using qvr::timing::Mark;
+using qvr::timing::Work;
 
 // The time the app was paused (VR_AppPoll: Android's pause, the headset asleep or taken off; vr_debug_app_pause) inside a
 // group: no stage's work. Each wait is taken out of the stage it ended in and shown on a line of its own under it
@@ -63,25 +74,13 @@ struct Group
     double           start    = 0.0; // Sys_DoubleTime
     double           last     = 0.0;
     double           nestedMs = 0.0; // map loads inside it (a start-up whose autoexec loads a map)
-    struct Sum
-    {
-        za::String what;
-        double     ms;
-        int        count;
-    };
-    za::Vector<Sum> sums; // VR_TimeAdd: kinds of work, across the stages
-    bool            open = false;
-    za::String      what;               // a load's: its command and spawn ("map e1m2: e1m2", "client")
-    int             frames       = 0;   // a load's frames ended before it signed on
-    double          lastFrameEnd = 0.0; // the last of them's end
+    za::Vector<Work> sums;           // VR_TimeAdd: kinds of work, across the stages
+    bool             open = false;
+    za::String       what;               // a load's: its command and spawn ("map e1m2: e1m2", "client")
+    int              frames       = 0;   // a load's frames ended before it signed on
+    double           lastFrameEnd = 0.0; // the last of them's end
 };
 
-double                 processStart = -1.0; // Sys_DoubleTime of the process's creation
-double                 lastWall     = -1.0; // vr_walltime's previous call
-double                 lastCpu      = 0.0;
-Group                  startup;
-Group                  load;
-za::Vector<za::String> loads; // every load's one-line summary
 // A load's command (VR_TimeLoadCommand) until its spawn opens the load: its start, its stages so far (the map package,
 // the campaign, the old server shut down), its name. Dropped at the frame's end when no load opened (a refused map).
 struct Command
@@ -92,7 +91,6 @@ struct Command
     za::Vector<Mark> marks;
     Paused           paused;
 };
-Command command;
 // The app's pause as SDL's polls see it (VR_AppPoll), vr_debug_app_pause's armed one, and vr_startup_times_check's
 // check of the next load (the test of the pause's lines).
 struct AppPause
@@ -103,11 +101,22 @@ struct AppPause
     bool   checkArmed = false; // vr_startup_times_check: the next load's lines checked at its end
     double checkMs    = 0.0;   // ... and the pause it must show (vr_debug_app_pause's, armed after it)
 };
-AppPause appPause; // seat-shared: the process's one event pump and its loads
-// The quit (VR_TimeQuitBegin .. VR_TimeQuitEnd): its stages, printed as each is done and kept for the next session's
-// vr_startup_times (quitPath: the previous session's, read at VR_TimeInit).
-Group      quit;
-za::String lastQuit; // the previous session's quit, as printed
+struct Timings
+{
+    double                 processStart = -1.0; // Sys_DoubleTime of the process's creation
+    double                 lastWall     = -1.0; // vr_walltime's previous call
+    double                 lastCpu      = 0.0;
+    Group                  startup;
+    Group                  load;
+    za::Vector<za::String> loads; // every load's one-line summary
+    Command                command;
+    AppPause               appPause; // seat-shared: the process's one event pump and its loads
+    // The quit (VR_TimeQuitBegin .. VR_TimeQuitEnd): its stages, printed as each is done and kept for the next
+    // session's vr_startup_times (quitPath: the previous session's, read at VR_TimeInit).
+    Group      quit;
+    za::String lastQuit; // the previous session's quit, as printed
+};
+qvr::mem::Process<Timings> timings;
 
 za::String quitPath()
 {
@@ -116,12 +125,12 @@ za::String quitPath()
 
 double sinceProcess(double t)
 {
-    return t - processStart;
+    return t - timings.processStart;
 }
 
 Group* current()
 {
-    return load.open ? &load : startup.open ? &startup : nullptr;
+    return timings.load.open ? &timings.load : timings.startup.open ? &timings.startup : nullptr;
 }
 
 // A stage ended at `now`: its time since the last, less a pause that ended in it (then on a line of its own).
@@ -158,7 +167,7 @@ void print(const Group& g)
     if (!g.sums.empty())
     {
         Con_Printf("  work across the stages (the lines indented under a line are part of it):\n");
-        for (const Group::Sum& w : g.sums)
+        for (const Work& w : g.sums)
         {
             Con_Printf("    %-50s %8.1f ms  (%d)\n", w.what.cStr(), w.ms, w.count);
         }
@@ -180,18 +189,18 @@ void print(const Group& g)
 
 void times_f()
 {
-    print(startup);
-    if (!load.marks.empty())
+    print(timings.startup);
+    if (!timings.load.marks.empty())
     {
-        print(load);
+        print(timings.load);
     }
-    for (const za::String& s : loads)
+    for (const za::String& s : timings.loads)
     {
         Con_Printf("%s\n", s.cStr());
     }
-    if (!lastQuit.empty())
+    if (!timings.lastQuit.empty())
     {
-        Con_Printf("%s", lastQuit.cStr());
+        Con_Printf("%s", timings.lastQuit.cStr());
     }
 }
 
@@ -204,21 +213,21 @@ void walltime_f()
     Con_Printf("vr_walltime %s: %.3f s since start, %.3f s since the last (cpu %.3f s)\n",
                Cmd_Argc() > 1 ? Cmd_Args() : "",
                sinceProcess(now),
-               lastWall < 0.0 ? 0.0 : now - lastWall,
-               lastWall < 0.0 ? 0.0 : cpu - lastCpu);
-    lastWall = now;
-    lastCpu  = cpu;
+               timings.lastWall < 0.0 ? 0.0 : now - timings.lastWall,
+               timings.lastWall < 0.0 ? 0.0 : cpu - timings.lastCpu);
+    timings.lastWall = now;
+    timings.lastCpu  = cpu;
 }
 
 // The start-up trace's summary: the group's four costliest kinds of work (VR_TimeAdd), a line.
 za::String workLine(const Group& g)
 {
-    za::Vector<const Group::Sum*> top;
-    for (const Group::Sum& w : g.sums)
+    za::Vector<const Work*> top;
+    for (const Work& w : g.sums)
     {
         top.pushBack(&w);
     }
-    za::insertionSort(top.begin(), top.end(), [](const Group::Sum* a, const Group::Sum* b) { return a->ms > b->ms; });
+    za::insertionSort(top.begin(), top.end(), [](const Work* a, const Work* b) { return a->ms > b->ms; });
     za::String line;
     for (za::SizeT i = 0; i < top.size() && i < 4; i++)
     {
@@ -236,10 +245,10 @@ za::String workLine(const Group& g)
 void appPaused(double seconds, const char* why)
 {
     const double ms = seconds * 1000.0;
-    Paused*      p  = command.start >= 0.0 ? &command.paused
-                      : load.open          ? &load.paused
-                      : startup.open       ? &startup.paused
-                                           : nullptr;
+    Paused*      p  = timings.command.start >= 0.0 ? &timings.command.paused
+                      : timings.load.open          ? &timings.load.paused
+                      : timings.startup.open       ? &timings.startup.paused
+                                                   : nullptr;
     if (p)
     {
         p->pendingMs += ms;
@@ -261,12 +270,12 @@ void appPaused(double seconds, const char* why)
 // vr_debug_app_pause shows as the pause (its wait, up to 250 ms more: the sleep's granularity). A verdict line.
 void checkLoad(double ms)
 {
-    if (!appPause.checkArmed)
+    if (!timings.appPause.checkArmed)
     {
         return;
     }
-    appPause.checkArmed        = false;
-    constexpr const char* name = "vr_startup_times_check";
+    timings.appPause.checkArmed = false;
+    constexpr const char* name  = "vr_startup_times_check";
     qvr::testkit::Tally   tally;
     auto                  check = [&](bool ok, const char* what)
     {
@@ -275,21 +284,21 @@ void checkLoad(double ms)
     };
     double stages = 0.0, pausedMs = 0.0;
     bool   negative = false;
-    for (const Mark& m : load.marks)
+    for (const Mark& m : timings.load.marks)
     {
         (m.name == pausedLine ? pausedMs : stages) += m.ms;
         negative = negative || m.ms < 0.0;
     }
-    const double wall = (load.last - load.start) * 1000.0;
+    const double wall = (timings.load.last - timings.load.start) * 1000.0;
     check(near(stages + pausedMs, wall, 0.01),
           va("the lines add up to the wall time (%.3f + %.3f paused = %.3f ms)", stages, pausedMs, wall));
-    check(near(pausedMs, load.paused.totalMs, 0.001), va("the pause lines are its total (%.3f ms)", pausedMs));
+    check(near(pausedMs, timings.load.paused.totalMs, 0.001), va("the pause lines are its total (%.3f ms)", pausedMs));
     check(near(ms, wall - pausedMs, 0.001), va("the load's time leaves the pause out (%.1f ms)", ms));
     check(!negative, "no line negative");
-    if (appPause.checkMs > 0.0)
+    if (timings.appPause.checkMs > 0.0)
     {
-        check(pausedMs >= appPause.checkMs - 0.5 && pausedMs <= appPause.checkMs + 250.0,
-              va("the armed pause shown (%.0f ms armed, %.1f ms shown)", appPause.checkMs, pausedMs));
+        check(pausedMs >= timings.appPause.checkMs - 0.5 && pausedMs <= timings.appPause.checkMs + 250.0,
+              va("the armed pause shown (%.0f ms armed, %.1f ms shown)", timings.appPause.checkMs, pausedMs));
     }
     tally.verdict(name);
 }
@@ -299,16 +308,16 @@ void checkLoad(double ms)
 void debugAppPause_f()
 {
     const double ms = Cmd_Argc() > 1 ? za::max(1.0, za::min(30000.0, static_cast<double>(Q_atof(Cmd_Argv(1))))) : 2000.0;
-    appPause.debugMs = ms;
-    appPause.checkMs = appPause.checkArmed ? ms : appPause.checkMs;
+    timings.appPause.debugMs = ms;
+    timings.appPause.checkMs = timings.appPause.checkArmed ? ms : timings.appPause.checkMs;
     Con_Printf("vr_debug_app_pause: the next event poll waits %.0f ms, as if the app were paused\n", ms);
 }
 
 // vr_startup_times_check: the next load's lines checked at its end (checkLoad); then vr_debug_app_pause for its pause.
 void startupTimesCheck_f()
 {
-    appPause.checkArmed = true;
-    appPause.checkMs    = 0.0;
+    timings.appPause.checkArmed = true;
+    timings.appPause.checkMs    = 0.0;
     Con_Printf("vr_startup_times_check: armed: the next map load's lines are checked at its end\n");
 }
 
@@ -316,13 +325,13 @@ void startupTimesCheck_f()
 
 extern "C" void VR_AppPollBegin()
 {
-    if (appPause.debugMs <= 0.0)
+    if (timings.appPause.debugMs <= 0.0)
     {
         return;
     }
-    const double ms  = appPause.debugMs;
-    appPause.debugMs = 0.0;
-    const double t0  = Sys_DoubleTime();
+    const double ms          = timings.appPause.debugMs;
+    timings.appPause.debugMs = 0.0;
+    const double t0          = Sys_DoubleTime();
     Sys_Sleep(static_cast<unsigned long>(ms));
     appPaused(Sys_DoubleTime() - t0, "vr_debug_app_pause: as if Android paused it");
 }
@@ -331,43 +340,43 @@ extern "C" void VR_AppPoll(double seconds, int what)
 {
     if (what == 1) // (SDL_APP_DIDENTERBACKGROUND: the next polls block until the resume)
     {
-        appPause.background = true;
-        appPause.longest    = 0.0;
+        timings.appPause.background = true;
+        timings.appPause.longest    = 0.0;
         return;
     }
-    if (!appPause.background)
+    if (!timings.appPause.background)
     {
         return;
     }
-    appPause.longest = za::max(appPause.longest, seconds);
+    timings.appPause.longest = za::max(timings.appPause.longest, seconds);
     if (what == 2) // (SDL_APP_DIDENTERFOREGROUND: resumed; the longest poll since was the wait)
     {
-        appPause.background = false;
-        if (appPause.longest > 0.001)
+        timings.appPause.background = false;
+        if (timings.appPause.longest > 0.001)
         {
-            appPaused(appPause.longest, "Android: the headset asleep or taken off");
+            appPaused(timings.appPause.longest, "Android: the headset asleep or taken off");
         }
-        appPause.longest = 0.0;
+        timings.appPause.longest = 0.0;
     }
 }
 
 extern "C" void VR_TimeStart()
 {
-    const double now = Sys_DoubleTime();
-    processStart     = now;
+    const double now     = Sys_DoubleTime();
+    timings.processStart = now;
     // The time before main (the loader, the DLLs, the C runtime): the process's creation time on the same clock.
     if (const double before = qvr::plat::processAgeSeconds(); before > 0.0 && before < 60.0)
     {
-        processStart = now - before;
+        timings.processStart = now - before;
     }
-    startup       = Group{};
-    startup.title = "vr_startup_times: start-up, process start to the first frame drawn";
-    startup.start = processStart;
-    startup.last  = processStart;
-    startup.open  = true;
-    mark(startup, "before main (loader, DLLs, C runtime)", now);
+    timings.startup       = Group{};
+    timings.startup.title = "vr_startup_times: start-up, process start to the first frame drawn";
+    timings.startup.start = timings.processStart;
+    timings.startup.last  = timings.processStart;
+    timings.startup.open  = true;
+    mark(timings.startup, "before main (loader, DLLs, C runtime)", now);
     VR_FileCacheEnable(1);
-    qvr::startlog::start(processStart); // the start-up trace (vr_startlog.cpp)
+    qvr::startlog::start(timings.processStart); // the start-up trace (vr_startlog.cpp)
 }
 
 extern "C" void VR_TimeInit()
@@ -377,30 +386,30 @@ extern "C" void VR_TimeInit()
     Cmd_AddCommand("vr_walltime", walltime_f);
     Cmd_AddCommand("vr_debug_app_pause", debugAppPause_f);
     Cmd_AddCommand("vr_startup_times_check", startupTimesCheck_f);
-    (void)qvr::files::readText(quitPath().cStr(), lastQuit); // (none: no line)
+    (void)qvr::files::readText(quitPath().cStr(), timings.lastQuit); // (none: no line)
 }
 
 // quit (Host_Quit_f), or Host_Shutdown for any other way out: the quit's timing starts (once).
 extern "C" void VR_TimeQuitBegin()
 {
     qvr::startlog::quit();
-    if (quit.open)
+    if (timings.quit.open)
     {
         return;
     }
-    quit = Group{};
-    quit.title = "vr_startup_times: the last session's quit, from the command to the log's close (then the process's exit)";
-    quit.start = quit.last = Sys_DoubleTime();
-    quit.open              = true;
+    timings.quit = Group{};
+    timings.quit.title = "vr_startup_times: the last session's quit, from the command to the log's close (then the process's exit)";
+    timings.quit.start = timings.quit.last = Sys_DoubleTime();
+    timings.quit.open                      = true;
 }
 
 extern "C" void VR_TimeQuitMark(const char* stage)
 {
-    if (quit.open)
+    if (timings.quit.open)
     {
-        mark(quit, stage, Sys_DoubleTime());
+        mark(timings.quit, stage, Sys_DoubleTime());
         // (as it goes: the log of a quit that never ends shows the last stage done; never a redraw)
-        Con_SafePrintf("quit: %-40s %8.1f ms\n", stage, quit.marks.back().ms);
+        Con_SafePrintf("quit: %-40s %8.1f ms\n", stage, timings.quit.marks.back().ms);
         LOG_Flush();
 #ifdef __ANDROID__
         // (logcat as it goes: a quit that never ends, e.g. the activity's destroy, shows the last stage done)
@@ -413,18 +422,18 @@ extern "C" void VR_TimeQuitMark(const char* stage)
 // file of this copy's own, then renamed: parallel test runs share the folder). Not after an error (its shutdown is not a quit).
 extern "C" void VR_TimeQuitEnd(int error)
 {
-    if (!quit.open)
+    if (!timings.quit.open)
     {
         return;
     }
-    quit.open       = false;
-    za::String text = quit.title + "\n";
-    for (const Mark& m : quit.marks)
+    timings.quit.open = false;
+    za::String text   = timings.quit.title + "\n";
+    for (const Mark& m : timings.quit.marks)
     {
         text += va("  %-40s %8.1f ms\n", m.name.cStr(), m.ms);
     }
-    text += va("  %-40s %8.1f ms\n", "total", (quit.last - quit.start) * 1000.0);
-    Con_Printf("quit: %-40s %8.1f ms\n", "total", (quit.last - quit.start) * 1000.0);
+    text += va("  %-40s %8.1f ms\n", "total", (timings.quit.last - timings.quit.start) * 1000.0);
+    Con_Printf("quit: %-40s %8.1f ms\n", "total", (timings.quit.last - timings.quit.start) * 1000.0);
     if (error)
     {
         return;
@@ -440,12 +449,12 @@ extern "C" void VR_TimeQuitEnd(int error)
 
 extern "C" void VR_TimeMark(const char* stage)
 {
-    VR_GLStep("done: %s", stage); // the breadcrumbs (vr_glsafe.cpp)
-    qvr::loadbar::mark(stage);
+    if (const auto* view = qvr::timing::view())
+        view->mark(stage);
     qvr::startlog::mark(stage, Sys_DoubleTime());
-    if (command.start >= 0.0)
+    if (timings.command.start >= 0.0)
     {
-        addStage(command.marks, command.last, command.paused, stage, Sys_DoubleTime());
+        addStage(timings.command.marks, timings.command.last, timings.command.paused, stage, Sys_DoubleTime());
         return;
     }
     if (Group* g = current())
@@ -456,16 +465,14 @@ extern "C" void VR_TimeMark(const char* stage)
 
 extern "C" void VR_TimeAdd(const char* what, double seconds)
 {
-    if (vr_perf_recording) // the perf recorder's "work" (often inside a model's or texture's load: their detail)
-    {
-        VR_PerfEvent(VR_PERF_WORK, seconds * 1000.0, what);
-    }
+    if (const auto* view = qvr::timing::view())
+        view->work(what, seconds);
     Group* const g = current();
     if (!g)
     {
         return;
     }
-    for (Group::Sum& w : g->sums)
+    for (Work& w : g->sums)
     {
         if (w.what == what)
         {
@@ -479,36 +486,39 @@ extern "C" void VR_TimeAdd(const char* what, double seconds)
 
 extern "C" void VR_TimeLoadBegin(const char* what)
 {
-    if (load.open && !ZA_STRCMP(what, "client"))
+    if (timings.load.open && !ZA_STRCMP(what, "client"))
     {
         return; // (a server's load, then its own client's: one load; a server's load always starts anew)
     }
     const double now = Sys_DoubleTime();
-    if (startup.open)
+    if (timings.startup.open)
     {
-        mark(startup, "(until the map load)", command.start >= 0.0 ? command.start : now); // (its command: the load's)
+        mark(timings.startup,
+             "(until the map load)",
+             timings.command.start >= 0.0 ? timings.command.start : now); // (its command: the load's)
     }
-    load       = Group{};
-    load.what  = what;
-    load.title = za::String("vr_startup_times: the last map load (") + what + "), to its first frame drawn";
-    load.start = load.last = now;
-    if (command.start >= 0.0)
+    timings.load       = Group{};
+    timings.load.what  = what;
+    timings.load.title = za::String("vr_startup_times: the last map load (") + what + "), to its first frame drawn";
+    timings.load.start = timings.load.last = now;
+    if (timings.command.start >= 0.0)
     {
         // From the command: its stages before the spawn, then the rest of it to here.
-        load.what   = command.what + ": " + what;
-        load.title  = za::String("vr_startup_times: the last map load (") + load.what +
-                      "), from the command to its first "
-                      "frame drawn";
-        load.start  = command.start;
-        load.marks  = static_cast<za::Vector<Mark>&&>(command.marks);
-        load.last   = command.last;
-        load.paused = command.paused;
-        mark(load, "command: the rest, to the spawn", now);
-        command = Command{};
+        timings.load.what   = timings.command.what + ": " + what;
+        timings.load.title  = za::String("vr_startup_times: the last map load (") + timings.load.what +
+                              "), from the command to its first "
+                              "frame drawn";
+        timings.load.start  = timings.command.start;
+        timings.load.marks  = static_cast<za::Vector<Mark>&&>(timings.command.marks);
+        timings.load.last   = timings.command.last;
+        timings.load.paused = timings.command.paused;
+        mark(timings.load, "command: the rest, to the spawn", now);
+        timings.command = Command{};
     }
-    load.open = true;
-    qvr::loadbar::begin(load.start); // (a command's load: already begun at the command; kept)
-    qvr::startlog::loadBegin(load.what.cStr(), now);
+    timings.load.open = true;
+    if (const auto* view = qvr::timing::view())
+        view->begin(timings.load.start); // (a command's load: already begun at the command; kept)
+    qvr::startlog::loadBegin(timings.load.what.cStr(), now);
     VR_FileCacheEnable(1);
     VR_CrtHeapLoadHold(1, static_cast<long>(qvr::vr_heap_load_hold.value));
 }
@@ -516,127 +526,117 @@ extern "C" void VR_TimeLoadBegin(const char* what)
 extern "C" void VR_TimeLoadCommand(const char* what)
 {
     qvr::diskcache::setInPlay(false); // a load from here: the cache's misses aren't "in play" (vr_diskcache.cpp)
-    command       = Command{};
-    command.start = command.last = Sys_DoubleTime();
-    command.what                 = what;
-    qvr::loadbar::begin(command.start);
-    qvr::bench::loadCommand(); // (vr_bench_profiler 2: an external profiler collects the load alone)
-    if (vr_perf_recording)
+    timings.command       = Command{};
+    timings.command.start = timings.command.last = Sys_DoubleTime();
+    timings.command.what                         = what;
+    if (const auto* view = qvr::timing::view())
     {
-        VR_PerfEvent(VR_PERF_MAP, 0.0, what); // (its time: the frames' periods until the map's first frame)
+        view->begin(timings.command.start);
+        view->command(what);
     }
 }
 
-extern "C" void VR_TimeFrameEnd(int signedOn, int idle)
+extern "C" void VR_TimeFrameEnd(int signedOn, int idle, int signon)
 {
-    const double now = Sys_DoubleTime();
+    const auto*  view = qvr::timing::view();
+    const double now  = Sys_DoubleTime();
     qvr::startlog::frameEnd();
-    if (command.start >= 0.0)
+    if (timings.command.start >= 0.0)
     {
-        command = Command{}; // (a command that loaded nothing: refused, or a map not found)
-        qvr::bench::loadEnded();
-        if (!load.open)
+        timings.command = Command{}; // (a command that loaded nothing: refused, or a map not found)
+        if (view)
+            view->stopProfiler();
+        if (view && !timings.load.open)
         {
-            qvr::loadbar::end();
+            view->end();
         }
     }
-    if (load.open && idle)
+    if (timings.load.open && idle)
     {
-        load.open = false; // a load that failed (Host_Error): not timed; the file lookups ask the file system again
-        qvr::loadbar::end();
+        timings.load.open = false; // a load that failed (Host_Error): not timed; the file lookups ask the file system again
+        if (view)
+            view->end();
         qvr::startlog::loadEnd(now, true, "");
-        qvr::bench::loadEnded();
-        load.marks.clear();
-        load.sums.clear();
-        if (startup.open) // (its pauses: still none of the start-up's stages)
+        if (view)
+            view->stopProfiler();
+        timings.load.marks.clear();
+        timings.load.sums.clear();
+        if (timings.startup.open) // (its pauses: still none of the start-up's stages)
         {
-            startup.paused.pendingMs += load.paused.totalMs + load.paused.pendingMs;
-            startup.paused.pendingAt = now;
+            timings.startup.paused.pendingMs += timings.load.paused.totalMs + timings.load.paused.pendingMs;
+            timings.startup.paused.pendingAt = now;
         }
-        VR_FileCacheEnable(startup.open ? 1 : 0);
+        VR_FileCacheEnable(timings.startup.open ? 1 : 0);
         VR_CrtHeapLoadHold(0, 0);
     }
-    if (load.open && !signedOn && !idle)
+    if (timings.load.open && !signedOn && !idle)
     {
-        load.frames++;
-        load.lastFrameEnd = now;
-        qvr::startlog::loadFrame(load.frames, cls.signon); // (the heartbeat: a load stuck before its signon)
+        timings.load.frames++;
+        timings.load.lastFrameEnd = now;
+        qvr::startlog::loadFrame(timings.load.frames, signon); // (the heartbeat: a load stuck before its signon)
     }
-    else if (load.open && signedOn)
+    else if (timings.load.open && signedOn)
     {
         // The frames before the signon (the load's own and the handshake's) apart from the first one drawn (its
         // shaders' and textures' first use; and a frame cap's wait before it).
-        if (load.frames > 0 && load.lastFrameEnd > load.last)
+        if (timings.load.frames > 0 && timings.load.lastFrameEnd > timings.load.last)
         {
-            mark(load, va("frames to the signon (%d), the rest of them", load.frames), load.lastFrameEnd);
+            mark(timings.load,
+                 va("frames to the signon (%d), the rest of them", timings.load.frames),
+                 timings.load.lastFrameEnd);
         }
-        mark(load, "first frame drawn", now);
-        load.open = false;
+        mark(timings.load, "first frame drawn", now);
+        timings.load.open = false;
         QVR_TRACY_SCOPE(loadEndZone, "load end"); // (deeppc2: was the first frame's unzoned 8.5 ms, the heap's purge)
-        qvr::loadbar::end();
-        qvr::startlog::loadEnd(now, false, workLine(load).cStr());
-        qvr::bench::loadEnded();
-        VR_ImagePrefetchEnd();
+        if (view)
+            view->end();
+        qvr::startlog::loadEnd(now, false, workLine(timings.load).cStr());
+        if (view)
+        {
+            view->stopProfiler();
+            view->finishPrefetch();
+        }
         VR_FileCacheEnable(0);
         VR_CrtHeapLoadHold(0, 0); // (nothing now: VR_SignonPrewarm let it go; a load without signon 3's prewarm here)
-        const double     ms   = (load.last - load.start) * 1000.0 - load.paused.totalMs; // (the pauses: no stage's)
-        const za::String more = load.paused.totalMs > 0.0
-                                    ? za::String{va("; the app paused %.1f ms more, not counted", load.paused.totalMs)}
+        const double ms = (timings.load.last - timings.load.start) * 1000.0 -
+                          timings.load.paused.totalMs; // (the pauses: no stage's)
+        const za::String more = timings.load.paused.totalMs > 0.0
+                                    ? za::String{va("; the app paused %.1f ms more, not counted", timings.load.paused.totalMs)}
                                     : za::String{};
-        loads.pushBack(va("vr_startup_times: load %d: %.1f ms (%s)%s",
-                          static_cast<int>(loads.size()) + 1,
-                          ms,
-                          load.title.cStr() + load.title.find('('),
-                          more.cStr()));
+        timings.loads.pushBack(va("vr_startup_times: load %d: %.1f ms (%s)%s",
+                                  static_cast<int>(timings.loads.size()) + 1,
+                                  ms,
+                                  timings.load.title.cStr() + timings.load.title.find('('),
+                                  more.cStr()));
         checkLoad(ms);
-        if (qvr::bench::recording)
+        if (view)
+            view->report(timings.load.what.cStr(), ms, timings.load.frames, timings.load.marks, timings.load.sums);
+        if (timings.startup.open)
         {
-            za::Vector<qvr::bench::LoadStage> stages;
-            za::Vector<qvr::bench::LoadStage> work;
-            stages.reserve(load.marks.size());
-            work.reserve(load.sums.size());
-            for (const Mark& m : load.marks)
-            {
-                stages.pushBack({m.name.cStr(), m.ms, 1});
-            }
-            for (const Group::Sum& w : load.sums)
-            {
-                work.pushBack({w.what.cStr(), w.ms, w.count});
-            }
-            qvr::bench::loadDone(load.what.cStr(),
-                                 cl.mapname,
-                                 ms,
-                                 load.frames,
-                                 stages.data(),
-                                 static_cast<int>(stages.size()),
-                                 work.data(),
-                                 static_cast<int>(work.size()));
-        }
-        if (startup.open)
-        {
-            startup.nestedMs += ms;
-            startup.paused.totalMs += load.paused.totalMs; // (inside its "map load (below)": out of its total too)
-            startup.last = now;
-            startup.marks.pushBack({"map load (below)", ms, sinceProcess(now)});
+            timings.startup.nestedMs += ms;
+            timings.startup.paused.totalMs += timings.load.paused.totalMs; // (inside its "map load (below)": out of its total too)
+            timings.startup.last = now;
+            timings.startup.marks.pushBack({"map load (below)", ms, sinceProcess(now)});
         }
         if (developer.value)
         {
-            print(load);
+            print(timings.load);
         }
     }
-    if (startup.open && !load.open)
+    if (timings.startup.open && !timings.load.open)
     {
         QVR_TRACY_SCOPE(startupEndZone, "startup end");
-        mark(startup, "first frame drawn", now);
-        startup.open = false;
+        mark(timings.startup, "first frame drawn", now);
+        timings.startup.open = false;
         qvr::startlog::startupEnd(now,
-                                  (workLine(startup) +
-                                   (startup.nestedMs > 0.0 ? " | the map load's: " + workLine(load) : za::String{}))
+                                  (workLine(timings.startup) +
+                                   (timings.startup.nestedMs > 0.0 ? " | the map load's: " + workLine(timings.load)
+                                                                   : za::String{}))
                                       .cStr());
         VR_FileCacheEnable(0);
         if (developer.value)
         {
-            print(startup);
+            print(timings.startup);
         }
     }
 }

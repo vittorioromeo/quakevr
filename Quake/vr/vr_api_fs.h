@@ -161,8 +161,8 @@ extern "C"
     int  VR_Android(void); // nonzero: an Android build, or the PC's fake-Android mode (-fakeandroid, QVR_FAKE_ANDROID)
     void VR_AndroidDataCheck(void); // Host_Init: the game data's version stamp (quakevr/data_version.txt, Setup's)
                                     // against the app's, a warning if not (vr_android.cpp)
-    void        VR_AndroidDataNote(void);   // ... that warning again (Host_Error: missing files are its likely cause)
-    const char* VR_AndroidDataNotice(void); // ... its centre print, once (null: none; vr_progs.cpp loadNoticeFrame)
+    void VR_AndroidDataNote(void);  // ... that warning again (Host_Error: missing files are its likely cause)
+    const char* VR_AndroidDataNotice(void); // ... its centre print, once (null: none; vr_progs_client.cpp VR_ShowLoadNotice)
     void VR_AndroidQuitBound(void); // Host_Shutdown on Android, once the config and the save are written: the rest
                                     // bounded (a watchdog ends the process 2.5 s on: vr_android.cpp)
     void VR_AndroidLog(const char* text); // Sys_Printf on Android: the console's text into logcat, a line a message (vr_android.cpp)

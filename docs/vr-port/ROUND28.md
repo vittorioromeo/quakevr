@@ -12409,3 +12409,8 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Dedicated builds retain rope simulation, diagnostics and the wire test without compiling listen-only pose and rendering tests into the rope module. CI now forbids 47 interactive-only symbol dependencies on dedicated builds.
 - Fixed vr_rope_spawn and vr_brush_here targeting player one from another seat. New seat_placement_test.py reproduces the old results and checks both commands with the second seat first. A dedicated console uses the first active player.
 - Verified Windows client, dedicated, releases with and without tests, native Android, 189 independent source compiles and compiler guards. Checks passed for preview geometry (46), wire (16), rope physics (16), placement (2), flat and mock climbing, remote tools (24), ropes (10), remote climbing (12), pole (15), monkey bars (9), command guards (11).
+
+### 2026-12-15 - Host lifecycle and process state
+- Keep map simulation and save data on the host. Interactive clients handle visual archives, editor resets, model comparisons and sign-on notices synchronously. A dedicated host no longer sends local data warnings to its first guest.
+- Share startup timing and logging. Only interactive hosts prefetch images and collect display progress and benchmark details. Require a reviewed owner for process-wide services and reject new declarations outside shared process modules.
+- Checked save restoration, mismatched builds, dedicated co-op/rejoin, lockstep and destruction (83 checks), load timing (5 checks, 67 stages and 55 work entries), console and batch tests, 193 independent compiles, boundary probes, release builds with and without tests and Android native linking.

@@ -213,8 +213,8 @@ extern "C"
     void VR_NoteGameDataMissing(
         const char* exedir); // COM_AddVRGameArg: no base dir has Quake VR's game data (the menus' status box, a centre print)
     const char* VR_GameDataMissingFolder(void); // ... the folder named then (null: found; vr_gamedata_notice 1 previews it)
-    const char* VR_GameDataMissingNotice(void); // ... its centre print, once (null: none; vr_progs.cpp loadNoticeFrame)
-    char*       VR_LoadOwnedLocalization(const char* file);
+    const char* VR_GameDataMissingNotice(void); // ... its centre print, once (null: none; vr_progs_client.cpp VR_ShowLoadNotice)
+    char* VR_LoadOwnedLocalization(const char* file);
     // "owned/<folder>/<path>": a file of a discovered Dopa/MG1/MG3 folder read in place, unmounted (COM_FindFile).
     int         VR_OwnedFile(const char* name, char* out, int size, int* offset, int* length, int* packed);
     int         VR_IsNativeCampaignLaunch(void);

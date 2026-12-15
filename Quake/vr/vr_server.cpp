@@ -3722,7 +3722,6 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                    qvr::geomodnet::serverFrame()); // the carved world's edits to the remote clients that replay them
     QVR_TRACY_CALL("sv end: limb models",
                    qvr::limbmodel::spawnFrame()); // a kind of monster first spawned now: its limbs made ahead of its first cut
-    progs::loadNoticeFrame();                     // a loaded save's warning (another build's), once the player is in
     QVR_TRACY_CALL("sv end: rig sequences",
                    qvr::rigseq::serverFrame()); // QC's Rig Studio sequences: started, their events sent to QC (vr_rigseq.cpp)
     QVR_TRACY_CALL("sv end: armour",

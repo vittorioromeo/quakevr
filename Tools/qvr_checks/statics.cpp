@@ -381,6 +381,7 @@ struct FileScopeDecl
         PerConnection,
         SharedWorld,
         AssetCache,
+        Process,
         JobSite,
         LocalSink,
         DebugOnly
@@ -838,7 +839,7 @@ Scan scan(const fs::path& path, bool seats = false)
                 if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
                     pos += 2;
                 if (pos + 3 < dt.size() && dt[pos + 1] == "::" && dt[pos + 3] == "<" &&
-                    (dt[pos] == "seat" || (dt[pos] == "mem" && dt[pos + 2] == "AssetCache")))
+                    (dt[pos] == "seat" || (dt[pos] == "mem" && (dt[pos + 2] == "AssetCache" || dt[pos + 2] == "Process"))))
                 {
                     // Skip the balanced template argument list and reject pointers/references to wrappers.
                     int       tdepth = 0;
@@ -879,7 +880,7 @@ Scan scan(const fs::path& path, bool seats = false)
                         using Storage   = FileScopeDecl::Storage;
                         const auto type = dt[pos + 2];
                         if (dt[pos] == "mem")
-                            d.storage = Storage::AssetCache;
+                            d.storage = type == "Process" ? Storage::Process : Storage::AssetCache;
                         if (type == "PerSeat")
                             d.storage = Storage::PerSeat;
                         if (type == "PerConnection")
@@ -1187,6 +1188,15 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         }
         reviews[za::String{words[0]}] = za::String{words[1]};
     }
+    Set<za::String> processModules;
+    const auto      registry = readText(ctx.tree / "Quake" / "vr" / "modules.txt");
+    for (const auto line : splitLines(registry))
+    {
+        const auto words = splitWords(line);
+        if (words.size() >= 3 && words[0] == "shared" && words[1] == "process")
+            for (za::SizeT i = 2; i < words.size(); ++i)
+                processModules.insert(fmt("Quake/{}.cpp", words[i]));
+    }
     const auto reviewedCount = reviews.size();
     int        problems      = 0;
     for (const auto& path : files)
@@ -1202,10 +1212,18 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             for (const auto& name : d.names)
             {
                 auto key = fmt("{}|{}", rel, name);
-                if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
-                    d.storage == Storage::AssetCache || d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
+                if (d.storage == Storage::Process && !processModules.contains(rel))
                 {
-                    const char* kind   = d.storage == Storage::LocalSink     ? "LocalSink"
+                    out.line("{}:{}: {} requires a shared process module", rel, d.nameLine, key);
+                    ++problems;
+                    continue;
+                }
+                if (d.storage == Storage::Process || d.storage == Storage::SharedWorld ||
+                    d.storage == Storage::PerConnection || d.storage == Storage::AssetCache ||
+                    d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
+                {
+                    const char* kind   = d.storage == Storage::Process       ? "Process"
+                                         : d.storage == Storage::LocalSink   ? "LocalSink"
                                          : d.storage == Storage::JobSite     ? "jobs::Site"
                                          : d.storage == Storage::AssetCache  ? "AssetCache"
                                          : d.storage == Storage::SharedWorld ? "SharedWorld"

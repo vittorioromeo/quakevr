@@ -149,13 +149,9 @@ extern "C"
     int VR_CoopSlotDropped(int slot); // SV_DropClient: a saved player still to spawn left; 1: the loaded coop game may run now
     const char* VR_SaveBrushLines(
         void); // SaveData_Fill: the runtime brushes as the save's "// qvrb" lines (vr_brushes.cpp; "" none)
-    const char* VR_SaveWetLines(void); // SaveData_Fill: what is wet as the save's "// qvrwet" lines (vr_drips.cpp; "" none)
-    const char* VR_SaveFxLines(
-        void); // SaveData_Fill: the grass's, moss's and cobwebs' marks as "// qvrfx" lines (vr_savefx.cpp; "" none)
     const char* VR_SavePermanentLines(
         void); // SaveData_Fill: the map's permanent entities as the save's "// qvrperm" lines (vr_permanent.cpp; "" none)
-    const char* VR_SaveDecalLines(
-        void); // SaveData_Fill: the permanent decals as the save's "// qvrdecals" and "// qvrd" lines (vr_permdecals.cpp; "" none)
+    void VR_SaveVisualLines(const char** decals, const char** wet, const char** fx);
     void VR_SaveFlashlightState(void); // before a save snapshot or changelevel parms are captured
     void VR_ClimbRopeBeforeSave(void); // (ropefray) before a save snapshot: loose cut ropes' points into rope_shape
     void VR_GeomodBeforeSave(void); // (geomodsave) before a save snapshot: the craters under way carved whole (vr_blastcarve.cpp)

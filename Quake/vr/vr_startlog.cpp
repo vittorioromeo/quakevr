@@ -13,7 +13,9 @@
 // A hang shows where it is. The trace runs from the process's start to the first frame drawn and, when no map loaded
 // in the start-up, on to the first map's first frame. vr_startup_log 0: no console lines (the file still written).
 
+#include "vr_process.hpp"
 #include "vr_startlog.hpp"
+#include "vr_load_events.hpp"
 #include "cvar_type.h"
 
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -103,7 +105,7 @@ struct Trace
     za::String           path;
     double               stalled = 0.0; // vr_startup_trace stall's seconds (its check)
 };
-Trace trace;
+qvr::mem::Process<Trace> trace;
 
 // What the watchdog reads: a seqlock (even: stable) over the label and its start.
 struct Shared
@@ -119,7 +121,7 @@ struct Shared
     za::Atomic<FILE*>    file{nullptr};
     za::Atomic<int>      beats{0}; // the "still in" lines said (vr_startup_trace check)
 };
-Shared shared;
+qvr::mem::Process<Shared> shared;
 
 bool onMain()
 {
@@ -578,7 +580,8 @@ void quit()
 
 extern "C" void VR_StepBegin(const char* step)
 {
-    qvr::loadbar::stepBegin(step);
+    if (const auto* view = qvr::timing::view())
+        view->stepBegin(step);
     if (qvr::startlog::trace.phase != qvr::startlog::Phase::Off && qvr::startlog::onMain())
     {
         qvr::startlog::beginStep(step);
@@ -595,7 +598,8 @@ extern "C" void VR_StartupLogOpen(void)
 
 extern "C" void VR_StepEnd(void)
 {
-    qvr::loadbar::stepEnd();
+    if (const auto* view = qvr::timing::view())
+        view->stepEnd();
     if (qvr::startlog::trace.phase != qvr::startlog::Phase::Off && qvr::startlog::onMain())
     {
         qvr::startlog::endStep("");

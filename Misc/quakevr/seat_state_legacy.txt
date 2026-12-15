@@ -4011,7 +4011,7 @@ Quake/vr/vr_progs.hpp|@seatPlayer 1
 Quake/vr/vr_progs.hpp|@sv 13
 Quake/vr/vr_progs_client.cpp|@cl 2
 Quake/vr/vr_progs_client.cpp|@cl_entities 1
-Quake/vr/vr_progs_client.cpp|@cls 5
+Quake/vr/vr_progs_client.cpp|@cls 4
 Quake/vr/vr_progs_client.cpp|@seat::at 1
 Quake/vr/vr_proneroll.cpp|@currentCtx 1
 Quake/vr/vr_props.cpp|generation 1
@@ -4247,7 +4247,6 @@ Quake/vr/vr_rubble.cpp|@cl_numvisedicts 2
 Quake/vr/vr_rubble.cpp|@cl_visedicts 1
 Quake/vr/vr_rules.cpp|@sv 3
 Quake/vr/vr_rules.cpp|mapRules 1
-Quake/vr/vr_runlogs.cpp|logs 1
 Quake/vr/vr_runsetup.cpp|@qcvm 5
 Quake/vr/vr_runsetup.cpp|@sv 22
 Quake/vr/vr_runsetup.cpp|armedTally 1
@@ -4538,19 +4537,6 @@ Quake/vr/vr_srvrandom.cpp|nextMapSeed 1
 Quake/vr/vr_srvrandom.cpp|rng 1
 Quake/vr/vr_srvrandom.cpp|seededByClock 1
 Quake/vr/vr_srvrandom.cpp|streams 1
-Quake/vr/vr_startlog.cpp|shared 1
-Quake/vr/vr_startlog.cpp|trace 1
-Quake/vr/vr_startup.cpp|@cl 1
-Quake/vr/vr_startup.cpp|@cls 1
-Quake/vr/vr_startup.cpp|command 1
-Quake/vr/vr_startup.cpp|lastCpu 1
-Quake/vr/vr_startup.cpp|lastQuit 1
-Quake/vr/vr_startup.cpp|lastWall 1
-Quake/vr/vr_startup.cpp|load 1
-Quake/vr/vr_startup.cpp|loads 1
-Quake/vr/vr_startup.cpp|processStart 1
-Quake/vr/vr_startup.cpp|quit 1
-Quake/vr/vr_startup.cpp|startup 1
 Quake/vr/vr_stealth.cpp|@cl 32
 Quake/vr/vr_stealth.cpp|@cl_entities 7
 Quake/vr/vr_stealth.cpp|@cls 6
@@ -4643,9 +4629,6 @@ Quake/vr/vr_temporal.cpp|@r_refdef 2
 Quake/vr/vr_temporal.cpp|attachTally 1
 Quake/vr/vr_temporal.cpp|getFbAttachment 1
 Quake/vr/vr_temporal.cpp|temporalState 1
-Quake/vr/vr_testbatch.cpp|quitOn 1
-Quake/vr/vr_testbatch.cpp|snapshot 1
-Quake/vr/vr_testbatch.cpp|waiting 1
 Quake/vr/vr_texstudio_window.cpp|@cl 17
 Quake/vr/vr_texstudio_window.cpp|@cl_entities 3
 Quake/vr/vr_texstudio_window.cpp|@cl_numvisedicts 1
@@ -4687,7 +4670,6 @@ Quake/vr/vr_text3d.cpp|wristLogText 1
 Quake/vr/vr_textweaks.cpp|@cl 3
 Quake/vr/vr_textweaks_test.cpp|@cl 13
 Quake/vr/vr_throw.cpp|@seat::current 1
-Quake/vr/vr_timescale.cpp|scaleClock 1
 Quake/vr/vr_timescale.cpp|vr_gametime 1
 Quake/vr/vr_timescale_server.cpp|@qcvm 8
 Quake/vr/vr_timescale_server.cpp|playerTime 1
@@ -6479,7 +6461,6 @@ reviewed:Quake/vr/vr_splitjoin_test.cpp|splitMenuTest 1
 reviewed:Quake/vr/vr_splitshadow_test.cpp|test 1
 reviewed:Quake/vr/vr_splitupscale_test.cpp|test 1
 reviewed:Quake/vr/vr_srvrandom.cpp|drawCount 1
-reviewed:Quake/vr/vr_startup.cpp|appPause 1
 reviewed:Quake/vr/vr_stealth_server.cpp|pvsRow 1
 reviewed:Quake/vr/vr_stereo.cpp|foveationBitsSummary 1
 reviewed:Quake/vr/vr_stereo.cpp|portalWarm 1

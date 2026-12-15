@@ -175,6 +175,11 @@ def main():
         check(unit, '#include "vr_voicechat.hpp"', "Voice capture and playback belong to the client")
     for unit in (client, "vr/vr_handfit.cpp"):
         check(unit, '#include "vr_shared_world.hpp"', "Server world storage is unavailable")
+    process = '#include "vr_process.hpp"\nstruct Timer { int ticks{}; }; qvr::mem::Process<Timer> timer;\n'
+    for unit in (client, "vr/vr_server.cpp"):
+        check(unit, process, "Process services belong to shared process modules")
+    check("vr/vr_startup.cpp", process)
+    check("vr/vr_startup.cpp", process + "auto second = timer;", "deleted")
     world = '#include "vr_shared_world.hpp"\nusing namespace qvr::seat;\n'
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Authoritative> s{"s"};')
     check("vr/vr_server.cpp", world + 'SharedWorld<int, Replication::Local> s{"s"};', "world state must declare")
