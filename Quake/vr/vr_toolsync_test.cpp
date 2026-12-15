@@ -24,6 +24,9 @@
 //           the server (Toolgun 3), let go by the rail's DragEnd
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
+#include "vr_local_motion.hpp"
+#include "vr_toolsync_fixture.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_seat.hpp"
@@ -31,16 +34,11 @@
 #include "vr_magholster.hpp"
 
 #include "common.h"
-#include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "client.h"
-#include "vr_progs.hpp"
-#include "vr_box3d.hpp"
-#include "vr_grab.hpp"
 #include "vr_hand.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolact.hpp"
@@ -100,38 +98,11 @@ bool check(const bool ok, const char* what)
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-[[nodiscard]] edict_t* playerOf(const int s)
+using namespace toolfixture;
+bool serverCrate(glm::vec3& out)
 {
-    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
-    {
-        if (svs.clients[i].active && svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
-        {
-            return svs.clients[i].edict;
-        }
-    }
-    return nullptr;
+    return crate(toolsyncTest.crate, out);
 }
-
-[[nodiscard]] bool holdsToolgun(const int s)
-{
-    edict_t* const p = playerOf(s);
-    return p && static_cast<int>(p->v.weapon) == toolgun::weaponId;
-}
-
-// The crate on the server (false: gone, or another entity in its slot).
-[[nodiscard]] bool serverCrate(glm::vec3& out)
-{
-    const progs::ServerVm vm;
-    const int             n = toolsyncTest.crate;
-    if (n <= 0 || n >= qcvm->num_edicts || EDICT_NUM(n)->free ||
-        ZA_STRCMP(PR_GetString(EDICT_NUM(n)->v.classname), "vr_crate"))
-    {
-        return false;
-    }
-    out = glm::vec3{EDICT_NUM(n)->v.origin[0], EDICT_NUM(n)->v.origin[1], EDICT_NUM(n)->v.origin[2]};
-    return true;
-}
-
 // Seat s's view of the crate: in its latest update from the server (false: not there).
 [[nodiscard]] bool seenBy(const int s, glm::vec3& out)
 {
@@ -221,82 +192,6 @@ constexpr int spawnTool   = static_cast<int>(toolgun::Tool::Spawn);
 constexpr int removeTool  = static_cast<int>(toolgun::Tool::Remove);
 constexpr int physgunTool = static_cast<int>(toolgun::Tool::Physgun);
 
-// The crate seat 2 spawned: a vr_crate near its beam's point that was not there before (0: none yet).
-[[nodiscard]] int findCrate()
-{
-    const progs::ServerVm vm;
-    for (int n = svs.maxclients + 1; n < qcvm->num_edicts; n++)
-    {
-        edict_t* e = EDICT_NUM(n);
-        if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "vr_crate") && e->v.spawnflags == 0.f &&
-            glm::distance(glm::vec3{e->v.origin[0], e->v.origin[1], 0.f},
-                          glm::vec3{toolsyncTest.ahead.x, toolsyncTest.ahead.y, 0.f}) < 48.f)
-        {
-            return n;
-        }
-    }
-    return 0;
-}
-
-// sysaudit (byfist): an explosive box (carried, not force-grabbable) is taken by its drawn surface for both seats'
-// players alike: a hand point just inside the middle of its drawn top is on it as a carried prop (grab::Kind::Prop:
-// held::grabTouch, the fist or the hand's point against the drawn surface), one 8 units over it is not on it. Before,
-// only the first player was tested by the drawn surface; the second by the hand's 5-unit box against the entity's box
-// (Kind::Box: with a fist, on it with the hand visibly off it). Synchronous: a box spawned high over seat 1, each
-// player's main hand point set for the query and put back, the box removed.
-void grabCheck()
-{
-    const progs::ServerVm vm;
-    const func_t          spawnFn = progs::findFunction("misc_explobox");
-    const int             pos     = progs::handFields(HAND_MAIN).pos;
-    edict_t* const        p1      = playerOf(0);
-    if (!spawnFn || pos < 0 || !p1)
-    {
-        check(false, "byfist: misc_explobox's spawn function, the hand field, seat 1's player");
-        return;
-    }
-    edict_t* const box = ED_Alloc();
-    box->v.classname   = PR_SetEngineString("misc_explobox");
-    for (int k = 0; k < 3; k++)
-    {
-        box->v.origin[k] = p1->v.origin[k];
-    }
-    box->v.origin[2] += 256.f;
-    pr_global_struct->self = EDICT_TO_PROG(box);
-    pr_global_struct->time = qcvm->time;
-    PR_ExecuteProgram(spawnFn);
-    const qmodel_t* model = box->free ? nullptr : sv.models[static_cast<int>(box->v.modelindex)];
-    if (!model)
-    {
-        check(false, "byfist: an explosive box spawned");
-        return;
-    }
-    const glm::vec3 mid{box->v.origin[0] + 0.5f * (model->mins[0] + model->maxs[0]),
-                        box->v.origin[1] + 0.5f * (model->mins[1] + model->maxs[1]),
-                        0.f};
-    const glm::vec3 above{mid.x, mid.y, box->v.origin[2] + model->maxs[2] + 8.f};
-    const glm::vec3 on{mid.x, mid.y, box->v.origin[2] + model->maxs[2] - 1.f}; // (just inside its drawn top)
-    for (int s = 0; s < 2; s++)
-    {
-        edict_t* const  p     = playerOf(s);
-        const glm::vec3 saved = progs::fieldVec(p, pos);
-        progs::setFieldVec(p, pos, above);
-        const bool offTaken = static_cast<bool>(grab::touch(box, p, HAND_MAIN));
-        progs::setFieldVec(p, pos, on);
-        const grab::Candidate onIt = grab::touch(box, p, HAND_MAIN);
-        progs::setFieldVec(p, pos, saved);
-        check(!offTaken && onIt && onIt.kind == grab::Kind::Prop,
-              va("byfist: seat %d's player (entity %d): a hand 8 units over the explosive box's drawn top is %s; just "
-                 "inside it %s, as a %s",
-                 s + 1,
-                 NUM_FOR_EDICT(p),
-                 offTaken ? "on it" : "not on it",
-                 onIt ? "on it" : "not on it",
-                 grab::name(onIt.kind)));
-    }
-    ED_Free(box);
-}
-
 // sysaudit2 (Holsters 1, 5): the holster zones and the magnetic holster's presses are each seat's own. Seat 1 publishes
 // its right hip holster far off and asks for the magnetic return; seat 2 sees neither (its own zones, its own presses),
 // seat 1 sees both. Synchronous: a frame's publish and the pending bits, polled at once (heldpose polls the rest).
@@ -363,8 +258,7 @@ void holderChecks()
     }
     glm::vec3 c{0.f};
     {
-        const progs::ServerVm vm;
-        unfrozeHeld = !box3d::isPinned(n);
+        unfrozeHeld = !pinned(n);
     }
     const Scope in(at(0));
     check(!taken && !scaled && !removed && serverCrate(c) && toolgun::physgunHeld() == n,
@@ -411,19 +305,6 @@ void makeLadder()
     toolsyncTest.ladder     = r.ok ? r.num : 0;
 }
 
-// Its rail: one of its brush entities (made with it or on the frames after).
-void findRail()
-{
-    const progs::ServerVm vm;
-    for (int n = svs.maxclients + 1; toolsyncTest.ladder && n < qcvm->num_edicts && !toolsyncTest.rail; n++)
-    {
-        if (!EDICT_NUM(n)->free && n != toolsyncTest.ladder && ladders::ofBrushEntity(n) == toolsyncTest.ladder)
-        {
-            toolsyncTest.rail = n;
-        }
-    }
-}
-
 void stageFrame()
 {
     ToolsyncTest& t     = toolsyncTest;
@@ -432,7 +313,7 @@ void stageFrame()
     switch (t.stage)
     {
         case 0: // the map up, seat 1 signed on; seat 2 joins on a mock pad
-            if (!sv.active || !signedOn(0) || t.frames < 36)
+            if (!svstatus::local().active || !signedOn(0) || t.frames < 36)
             {
                 return;
             }
@@ -441,7 +322,7 @@ void stageFrame()
             next(1);
             return;
         case 1:
-            if (!signedOn(1) || !playerOf(1) || t.frames < 36)
+            if (!signedOn(1) || !localmotion::hosted(1).valid || t.frames < 36)
             {
                 return;
             }
@@ -463,11 +344,7 @@ void stageFrame()
             check(seatTool(0) == physgunTool && seatTool(1) == spawnTool, "swapped: seat 1 on the Physgun, seat 2 on Spawn");
             {
                 // Seat 2's beam to the floor 96 units ahead of it (aimed under it: the beam meets the floor first).
-                const progs::ServerVm vm;
-                edict_t* const        p   = playerOf(1);
-                const float           yaw = p->v.angles[1] * (3.14159265f / 180.f);
-                t.ahead                   = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]} +
-                                            glm::vec3{za::cos(yaw) * 96.f, za::sin(yaw) * 96.f, -64.f};
+                t.ahead = aimAhead(1);
             }
             Cbuf_AddText("seat 2 vr_toolgun_select Wooden Crate\n");
             seatDo(1, spawnTool, true, t.ahead, -1);
@@ -487,7 +364,7 @@ void stageFrame()
             {
                 seatDo(1, spawnTool, true, t.ahead, 0);
             }
-            t.crate = t.frames > 2 ? findCrate() : 0; // (its trigger let go first)
+            t.crate = t.frames > 2 ? findCrate(t.ahead) : 0; // (its trigger let go first)
             if (!t.crate)
             {
                 return;
@@ -513,7 +390,7 @@ void stageFrame()
                 next(30);
                 return;
             }
-            grabCheck();
+            grabCheck(check);
             holsterSeatsCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
@@ -640,10 +517,9 @@ void stageFrame()
                 return;
             }
             {
-                const progs::ServerVm vm;
-                check(box3d::isPinned(t.crate) && c.z > t.floorZ + lifted,
+                check(pinned(t.crate) && c.z > t.floorZ + lifted,
                       va("seat 1's flat other-hand fire froze it up there (pinned %d, z %.1f, floor %.1f)",
-                         box3d::isPinned(t.crate) ? 1 : 0,
+                         pinned(t.crate) ? 1 : 0,
                          c.z,
                          t.floorZ));
             }
@@ -661,8 +537,7 @@ void stageFrame()
                 return;
             }
             {
-                const progs::ServerVm vm;
-                check(!box3d::isPinned(t.crate), va("Unfreeze Everything let the frozen crate fall (z %.1f)", c.z));
+                check(!pinned(t.crate), va("Unfreeze Everything let the frozen crate fall (z %.1f)", c.z));
             }
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(20);
@@ -702,8 +577,7 @@ void stageFrame()
             {
                 // Put away mid-hold, the trigger still held: the server's weapon changes first (as any switch: the
                 // seat's view learns it from the next stats), so its DragEnd comes from a player without the toolgun.
-                const progs::ServerVm vm;
-                playerOf(0)->v.weapon = 0.f; // (WID_FIST)
+                putAway(0); // (WID_FIST)
             }
             next(23);
             return;
@@ -715,8 +589,7 @@ void stageFrame()
             check(toolact::served(toolact::Op::DragEnd) > t.served,
                   va("toolgun put away mid-hold: its DragEnd served, the crate fell back down (z %.1f)", c.z));
             {
-                const progs::ServerVm vm;
-                check(!box3d::isPinned(t.crate), "the crate is not left pinned");
+                check(!pinned(t.crate), "the crate is not left pinned");
             }
             seatDo(0, physgunTool, false, glm::vec3{0.f}, 0);
             seatDo(1, removeTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
@@ -800,8 +673,7 @@ void stageFrame()
                 return;
             }
             {
-                const progs::ServerVm vm;
-                check(!box3d::isPinned(t.crate),
+                check(!pinned(t.crate),
                       va("seat 2 left holding a crate up with its physgun: the crate fell back down (z %.1f), not left "
                          "pinned",
                          c.z));
@@ -833,7 +705,7 @@ void stageFrame()
             next(52);
             return;
         case 52:
-            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate()))
+            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate(t.ahead)))
             {
                 return;
             }
@@ -863,7 +735,7 @@ void stageFrame()
             next(55);
             return;
         case 55:
-            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate()))
+            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate(t.ahead)))
             {
                 return;
             }
@@ -906,7 +778,7 @@ void stageFrame()
             next(59);
             return;
         case 59:
-            findRail();
+            t.rail = findRail(t.ladder);
             if (serverCrate(c) || !t.rail)
             {
                 if (t.frames > settleFrames && !t.rail)
@@ -929,15 +801,14 @@ void stageFrame()
             return;
         case 60:
         {
-            const progs::ServerVm vm;
-            if (toolgun::serverHeld(0) == 0)
+            if (heldBySeat(0) == 0)
             {
                 return;
             }
-            check(toolgun::serverHeld(0) == t.ladder,
+            check(heldBySeat(0) == t.ladder,
                   va("a remote seat's physgun on a ladder's rail (%d): the server holds %d (the ladder %d)",
                      t.rail,
-                     toolgun::serverHeld(0),
+                     heldBySeat(0),
                      t.ladder));
         }
             {
@@ -951,8 +822,7 @@ void stageFrame()
             return;
         case 61:
         {
-            const progs::ServerVm vm;
-            if (toolgun::serverHeld(0) != 0)
+            if (heldBySeat(0) != 0)
             {
                 return;
             }

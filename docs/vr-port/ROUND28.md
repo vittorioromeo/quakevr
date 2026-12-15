@@ -12042,3 +12042,9 @@ Windows dev and release with and without tests, native Android, strict upstream 
 Portal crossing now updates the rig and clock of the actual local player, including secondary seats. Client-lifetime per-seat values keep tint easing and hand tremor independent. The humanoid shot diagnostic reads a presentation sample, leaving gameplay computations on the server.
 
 Windows dev and both release variants, native Android, 106 probes and 84 seat checks passed. Flat gates 5, turned exits 2 and multiplayer teleport 10 + 9 passed. The mock reported a steady tremor at 10% stamina and its decay after recovery, and read the map-default tint and fog.
+
+### Separate tool action delivery, brush edits and two-seat fixtures (2026-12-15)
+
+Client submission identifies the caller and validates reply ownership. Local actions resolve the requesting seat, and the server owns box occupancy, edits and test entities. The test resolves a seat to its server slot before checking the ladder hold.
+
+Windows dev and release with and without tests, native Android, boundary checks, 38 action checks, 30 splitscreen checks, 22 multiplayer checks and the Fire tab scenario passed.

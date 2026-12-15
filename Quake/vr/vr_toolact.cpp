@@ -2,6 +2,8 @@
 // ops' table, the dispatch (the server's), the wire (a seat's actions as "vr_toolact" client commands), the counters
 // and the run-time check of the tables.
 
+#include "initializer_list"
+#include "vr_toolact_local.hpp"
 #include "vr_toolact.hpp"
 
 #include "q_stdinc.h"
@@ -18,14 +20,11 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "net.h"
-#include "vr_client.hpp"
 #include "vr_progs.hpp"
-#include "vr_seat.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
-#include "vr_toolgun.hpp"
+#include "vr_toolgun_catalog.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Assert.hpp"
@@ -297,7 +296,7 @@ bool send(const Action& a)
                    entries[static_cast<int>(a.op)].name);
         return false;
     }
-    client::forwardCommand(text);
+    forwardRequest(text);
     counters.sent++;
     return true;
 }
@@ -369,9 +368,8 @@ void reply_f()
     {
         return;
     }
-    const seat::Scope scope(seat::at(a.seat));
-    counters.replies++;
-    entries[static_cast<int>(a.op)].reply(a);
+    if (deliver(a, entries[static_cast<int>(a.op)].reply, true))
+        counters.replies++;
 }
 
 void wire_f()
@@ -513,11 +511,6 @@ bool actorIsHost()
            NET_QSocketLocalSeat(dispatchNow.client->netconnection) >= 0;
 }
 
-bool online()
-{
-    return cls.state == ca_connected;
-}
-
 bool serving()
 {
     return dispatchNow.depth > 0;
@@ -560,33 +553,22 @@ void servesHere(const char* function)
     }
 }
 
-Result submit(const Action& a)
+Result submitFrom(const Action& a, bool host)
 {
-    if (!online())
-    {
+    if (static_cast<unsigned>(a.op) >= static_cast<unsigned>(Op::Count))
         return {};
+    edict_t* own = progs::loopbackPlayer(a.seat);
+    if (host)
+    {
+        if (!sv.active || (!own && a.seat != 0))
+            return {};
+        return dispatch(a, own ? own : progs::playerEdict(), true);
     }
-    Action mine        = a;
-    mine.seat          = seat::current().index; // (its reply's way back)
-    edict_t* const own = sv.active ? progs::localPlayer() : nullptr;
     if (own && !counters.wire)
-    {
-        return dispatch(mine, own, false);
-    }
+        return dispatch(a, own, false);
     Result r;
-    r.sent = send(mine);
+    r.sent = send(a);
     return r;
-}
-
-Result submitHost(const Action& a)
-{
-    if (!sv.active)
-    {
-        return {};
-    }
-    Action mine = a;
-    mine.seat   = seat::current().index;
-    return dispatch(mine, progs::seatPlayer(), true);
 }
 
 void reply(const Action& r)
@@ -601,9 +583,8 @@ void reply(const Action& r)
     if (!dispatchNow.client)
     {
         // A seat here (or the host's own): its handler at once, in the seat's frame as it submitted.
-        const seat::Scope scope(seat::at(out.seat));
-        counters.replies++;
-        entries[op].reply(out);
+        if (deliver(out, entries[op].reply, false))
+            counters.replies++;
         return;
     }
     char text[blobSize + 512];

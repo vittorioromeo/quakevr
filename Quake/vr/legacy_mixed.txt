@@ -77,10 +77,7 @@ vr/vr_selfshot
 vr/vr_setup
 vr/vr_slide
 vr/vr_stealth
-vr/vr_toolact
 vr/vr_toolgun
-vr/vr_toolgun_brush
-vr/vr_toolsync_test
 vr/vr_view_diag
 vr/vr_view_hands
 vr/vr_walljump

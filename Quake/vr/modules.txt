@@ -415,3 +415,9 @@ client local vr/vr_brush_view
 server authoritative vr/vr_geomod_test
 server authoritative vr/vr_ad vr/vr_agshotmeasure vr/vr_fatigue vr/vr_portals_gates
 client local vr/vr_agshot_view vr/vr_ad_client vr/vr_fatigue_client
+client local vr/vr_toolgun_brush
+server authoritative vr/vr_toolact
+client local vr/vr_toolact_client
+server authoritative vr/vr_brush_action
+client local vr/vr_toolsync_test
+server authoritative vr/vr_toolsync_server_test

@@ -8,6 +8,8 @@
 struct edict_s;
 namespace qvr::toolgun
 {
+// Server VM current. Returns zero for no hold.
+[[nodiscard]] int serverHeld(int slot);
 // The spawn list's entry `i` made standing at `feet` (units) turned to `yaw` (degrees), as the spawn tool makes it (the
 // ragdoll tool's subject: vr_ragtool.cpp); null if it is not available or could not be made. `permanent`: also kept in
 // the map's companion file, as the spawn tool keeps it with its Permanent switch on (vr_permanent.cpp; its test's).

@@ -1556,6 +1556,7 @@ Quake/vr/vr_brainjiggle.cpp|cache 1
 Quake/vr/vr_brainjiggle.cpp|kicks 1
 Quake/vr/vr_brainjiggle.cpp|lastPrune 1
 Quake/vr/vr_brainjiggle.cpp|peak 1
+Quake/vr/vr_brush_action.cpp|@sv 1
 Quake/vr/vr_brush_view.cpp|@cl 8
 Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brushbake.cpp|@cl 2
@@ -4508,10 +4509,8 @@ Quake/vr/vr_tonemap.cpp|probeStates 1
 Quake/vr/vr_tonemap.cpp|probeValidate 1
 Quake/vr/vr_tonemap.cpp|probeWorldProgram 1
 Quake/vr/vr_tonemap.hpp|sceneDithered 1
-Quake/vr/vr_toolact.cpp|@localPlayer 1
-Quake/vr/vr_toolact.cpp|@seat::at 2
-Quake/vr/vr_toolact.cpp|@seat::current 2
-Quake/vr/vr_toolact.cpp|@sv 5
+Quake/vr/vr_toolact.cpp|@sv 4
+Quake/vr/vr_toolact_client.cpp|@seat::at 1
 Quake/vr/vr_toolgun.cpp|@SV_Move 1
 Quake/vr/vr_toolgun.cpp|@cl 25
 Quake/vr/vr_toolgun.cpp|@cl_entities 12
@@ -4519,7 +4518,6 @@ Quake/vr/vr_toolgun.cpp|@loop:for(inti=cl.maxclients+1;i<cl.num_entities;i++) 1
 Quake/vr/vr_toolgun.cpp|@seat::current 3
 Quake/vr/vr_toolgun.cpp|@sv 34
 Quake/vr/vr_toolgun_brush.cpp|@seat::current 1
-Quake/vr/vr_toolgun_brush.cpp|@sv 4
 Quake/vr/vr_toolgun_icons.cpp|@sv 3
 Quake/vr/vr_toolgun_panel.cpp|@cl 1
 Quake/vr/vr_toolgun_panel.cpp|@seat::current 1
@@ -4530,9 +4528,9 @@ Quake/vr/vr_toolgun_pick.inc|@sv 4
 Quake/vr/vr_toolgun_ropeghost_test.cpp|@sv 2
 Quake/vr/vr_toolgun_tworope.inc|@cl 5
 Quake/vr/vr_toolgun_tworope.inc|@sv 6
+Quake/vr/vr_toolsync_server_test.cpp|@sv 1
 Quake/vr/vr_toolsync_test.cpp|@cl 2
 Quake/vr/vr_toolsync_test.cpp|@cl_entities 5
-Quake/vr/vr_toolsync_test.cpp|@sv 3
 Quake/vr/vr_torso.cpp|est 1
 Quake/vr/vr_touch.cpp|touchState 1
 Quake/vr/vr_trace.cpp|@cl 26

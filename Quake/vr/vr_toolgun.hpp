@@ -27,15 +27,9 @@
 
 #include "Zancle/Container/Vector.hpp"
 
-namespace qvr::toolact
-{
-enum class Op : int;
-}
-
 namespace qvr::toolgun
 {
 
-constexpr int weaponId = WID_TOOLGUN;
 
 // The tools (vr_toolgun_tool).
 enum class Tool : int
@@ -138,7 +132,7 @@ void               selectSpawnable(int i, bool say = true); // (-1: nothing; say
 
 // The tools' and the joints' names (vr_toolgun_tool, vr_toolgun_joint), and the tool chosen (said on the console, a
 // tick in the gun's hand).
-[[nodiscard]] const char* toolName(int tool);
+
 [[nodiscard]] int         jointCount(); // the joint tool's choices (the last: Unjoin)
 [[nodiscard]] const char* jointName(int joint);
 void                      setTool(int tool);
@@ -157,15 +151,8 @@ void                testAimWobble(float units); // (review H2) the test aim sway
 void                testAimDropout(int frames); // (review H3) no aim for that many frames: a hand's tracking lost
 void                testTrigger(bool down);
 [[nodiscard]] int   physgunHeld();
-// (systool, tests) Whether the seat's physgun holds it as a rigid prop (a remote seat: as the DragStart's reply says),
-// and what the server's physgun hold of client `slot` is (0 none; the server's VM current).
+// Whether this seat holds a rigid prop (a remote seat uses the DragStart reply).
 [[nodiscard]] bool physgunHeldProp();
-[[nodiscard]] int  serverHeld(int slot);
-
-// (toolsync) The tools and the actions each submits (vr_toolact.hpp: its one sync path): toolOps fills `out` (up to
-// `max`) and returns how many; every tool has a row (a static_assert counts them), vr_toolact_check checks each served.
-[[nodiscard]] int toolCount();
-int               toolOps(int tool, toolact::Op* out, int max);
 
 
 // The panel's info line: the tool, the selection and the offsets; and the gun's screen's (the tool's name, and its
