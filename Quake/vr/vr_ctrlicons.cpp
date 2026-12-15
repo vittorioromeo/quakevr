@@ -6,6 +6,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "draw.h"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"

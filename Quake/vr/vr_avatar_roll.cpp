@@ -17,14 +17,14 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "progs.h"
-#include "server.h"
+#include "vr_avatar_probe.hpp"
+#include "vr_seat.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Math/Abs.hpp"
@@ -480,7 +480,7 @@ void rollTest_f()
 {
     tally.reset();
     pureChecks();
-    if (!vrActive() || cls.state != ca_connected || !sv.active)
+    if (!vrActive() || cls.state != ca_connected || !probeSlotHull(seat::serverSlot(CL_SeatIndex())).active)
     {
         Con_Printf("%s: no headset game here (the mock, a map): the reading's checks only\n", NAME);
         tally.verdict(NAME);

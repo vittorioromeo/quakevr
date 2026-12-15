@@ -8,7 +8,7 @@
 // and defined in the file that owns them.
 
 #include "cvar_type.h"
-#include "vr_modelmetadata.hpp"
+#include "vr_magmount.hpp"
 #include "vr_view.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -158,7 +158,7 @@ constexpr LoadPort loadPorts[] = {
     {modelmeta::Id::VNailPistolLava, {-0.6237f, 0.f, -2.934f}, // (its lava nails' look, nplava)
         {&vr_reload_port_npistol_x, &vr_reload_port_npistol_y, &vr_reload_port_npistol_z}, &vr_reload_port_npistol_radius, true},
     // clang-format on
-    // AD support: AD's Plasma Gun: its cell's well on its inner side (vr_adweapons.cpp plasmaSeat; vr_view.cpp magMounts).
+    // AD support: AD's Plasma Gun: its cell's well on its inner side (vr_adweapons.cpp plasmaSeat; vr_magmount.cpp magMounts).
     {modelmeta::Id::AdVrPlasma,
      {11.6f, 2.1f, 4.5f},
      {&vr_reload_port_adplasma_x, &vr_reload_port_adplasma_y, &vr_reload_port_adplasma_z},
@@ -225,28 +225,6 @@ constexpr LoadPort loadPorts[] = {
      16.f},
 };
 
-// The magazines drawn in the magazine guns (immersive reloading's phase 2; QC vr_reload.qc): each gun's attached
-// magazine model (make_mags.py: vr_mag_on_<gun>.mdl, made in the gun's model space; its Scale and offsets the gun's:
-// vr_weapons.cpp makeModelTransform), drawn with the gun's place, turn and mirroring while the server's mode is
-// Immersive and the gun has its magazine in (not QVR_WPNFLAG_NOMAG). `anchor`: a point of the gun's body by the
-// magazine (vr_anchor.hpp) whose move from frame 0 (the firing animation's kick) moves it too. `well`: its
-// receiver (make_mags.py vr_magwell_on_<gun>.mdl: a collar round the magazine's top, flush with the gun at `seat`),
-// drawn in Immersive whether a magazine is in or not, moved and turned about its seat by vr_reload_well_<gun>_* (visual
-// only). `centre`: the magazine's middle, where the gun's two-handed grip is in Immersive (the author: gripping the
-// magazine is the two-handed aim; it comes out only pulled off hard, snapped, or the hands far apart: QC vr_reload.qc).
-struct MagMount
-{
-    modelmeta::Id gun;
-    const char*   model;
-    const char*   anchor;
-    const char*   well;
-    glm::vec3     seat;
-    glm::vec3     centre;
-    cvar_t*       wellOffset[6]; // x, y, z (model units), pitch, yaw, roll (degrees)
-    int kind; // its magazine (magHolds): 0 the nailgun's, 1 the super nailgun's, 2 the thunderbolt's cell, 3 the nail pistol's
-};
-#undef QVR_WELL_OFFSETS
-
 // The other hand holding a gun's attached magazine, per magazine (MagMount::kind; Weapons > Reloading, each gun's page:
 // vr_reload_hold_<kind>_*): its drawn pose's offset there (x y z units, pitch yaw roll degrees: visual only) and its
 // fingers (fitted round the magazine, or each at its curl).
@@ -293,7 +271,7 @@ struct MagShapeCache
 };
 inline mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirChange | mem::ModelReload};
 [[nodiscard]] float              boxDistance(const glm::vec3 (&box)[4], const glm::vec3& p);
-[[nodiscard]] const MagMount*    magMountFor(const qmodel_t* gun);
+
 // Whether the guns' magazines are drawn on them (a gun without its magazine in: none, QVR_WPNFLAG_NOMAG): immersive
 // reloading (the server's mode as it applies, STAT_QVR_RELOADMODE 3), or flat-screen play whatever its reload (his
 // words 2026-11-10: "Gun magazines should always be shown in flatscreen mode"; vr_flatreload.qc ejects them, empty).
@@ -563,16 +541,6 @@ void forEachEntity(F&& f)
 bool                    placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot);
 [[nodiscard]] qmodel_t* precachedModel(int index);
 
-// Mod_ForName(name, false) for the view entities' own models, asked for every frame: the model found for the
-// same name (string) last time, while it is still that one and loaded (Mod_LoadModel's own check), without
-// Mod_FindName's walk through every model known. A model that isn't there is remembered too, until the next map (or
-// game) is loaded: not looked for on disk every frame.
-struct ViewModelEntry
-{
-    const char* name;
-    qmodel_t*   model;
-    int         generation;
-};
 // 256 entries in pairs (two ways): a name goes in its hashed slot or the slot beside it, so two names that hash alike
 // don't push each other out every frame.
 inline ViewModelEntry viewModels[256]{};

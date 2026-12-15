@@ -31,7 +31,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"
 #include "vr_tracy.h"
-#include "vr_view.hpp"
 #include "vr_weapons.hpp"
 // vr_box3d_mesh.cpp -- the world mesh (its build and cache), the convex hulls of brush models, guns' pieces (and their
 // disk cache), magazines and props, the shape definitions.
@@ -1457,8 +1456,15 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body)
     b3CreateSphereShape(body, &def, &sphere);
 }
 
+// One cache entry per mount in this physics world. No view or local seat is needed.
+const qmodel_t* magazineModelOf(const qmodel_t* gun)
+{
+    const MagMount* mount = magMountFor(gun);
+    return mount ? loadedModel(world->magazines[mount - magMounts], mount->model) : nullptr;
+}
+
 // The magazine seated in the gun `ent` lying about (drawn by the client: immersive reloading, its magazine in, not
-// QVR_WPNFLAG_NOMAG), solid with it (vr_reload_mag_collide): its model (view::magazineModelOf), nullptr none.
+// QVR_WPNFLAG_NOMAG), solid with it (vr_reload_mag_collide): its model (magazineModelOf), nullptr none.
 [[nodiscard]] const qmodel_t* seatedMagazine(edict_t* ent, const qmodel_t* model)
 {
     if (!vr_reload_mag_collide.value || reloadModeBest() != 3 || !model || model->type != mod_alias || !isGun(ent))
@@ -1470,7 +1476,7 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body)
     {
         return nullptr;
     }
-    return view::magazineModelOf(model);
+    return magazineModelOf(model);
 }
 
 // The attachment on the gun `ent` lying about or flying (its weapon record's, vr_attach.hpp: a bayonet), when its

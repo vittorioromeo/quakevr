@@ -390,7 +390,7 @@ const Recipe recipes[] = {
 // hangs below its seat) turned a quarter about x so that it stands out of the gun's inner side (+y: towards the body
 // held in the right hand; mirrored in the left), its seat moved into the receiver made on that side (plasmaParts).
 // Named as the parts of "progs/v_plasma.mdl#vr" (vr_weapons.cpp slotForPart: the Plasma Gun's slot, its Scale and
-// offsets; vr_view.cpp magMounts, loadPorts).
+// offsets; vr_magmount.cpp magMounts, loadPorts).
 struct SidePart
 {
     const char* name;
@@ -400,9 +400,9 @@ constexpr SidePart sideParts[] = {
     {"progs/vr_mag_on_v_plasma.mdl#vr", "progs/vr_mag_on_v_light.mdl"},
     {"progs/vr_magwell_on_v_plasma.mdl#vr", "progs/vr_magwell_on_v_light.mdl"},
 };
-constexpr glm::vec3 lightSeat{11.6f, 0.f, 3.f}; // the lightning gun's (vr_view.cpp magMounts)
+constexpr glm::vec3 lightSeat{11.6f, 0.f, 3.f}; // the lightning gun's (vr_magmount.cpp magMounts)
 // The cell's top, inside the gun; its middle 3.6 further out (+y). (His notes 2026-10-18: 0.6 further out than it was,
-// so that it shows a little more; vr_view.cpp magMounts, vr_view_internal.hpp loadPorts.)
+// so that it shows a little more; vr_magmount.cpp magMounts, vr_view_internal.hpp loadPorts.)
 constexpr glm::vec3 plasmaSeat{11.6f, 2.1f, 4.5f};
 
 void adweaponsPut(za::Vector<byte>& out, int v)

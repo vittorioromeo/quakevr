@@ -21,10 +21,7 @@ vr/vr_avatar_climb
 vr/vr_avatar_legs
 vr/vr_avatar_legstest
 vr/vr_avatar_lie
-vr/vr_avatar_lieback
 vr/vr_avatar_pitch
-vr/vr_avatar_roll
-vr/vr_avatar_situp
 vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
@@ -36,8 +33,6 @@ vr/vr_box3d_debugdraw
 vr/vr_box3d_diag
 vr/vr_box3d_diag_ragdoll
 vr/vr_box3d_gunbody
-vr/vr_box3d_hands
-vr/vr_box3d_mesh
 vr/vr_box3d_props
 vr/vr_box3d_ragdoll
 vr/vr_brushes

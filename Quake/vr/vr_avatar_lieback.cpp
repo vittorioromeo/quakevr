@@ -18,14 +18,12 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "progs.h"
-#include "server.h"
+#include "vr_avatar_probe.hpp"
+#include "vr_seat.hpp"
 #include "vr_hands.hpp"
-#include "vr_hull.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Math/Abs.hpp"
@@ -105,24 +103,6 @@ struct Game
 };
 
 Game game; // seat-shared: a test's own (one at a time, the local body)
-
-struct Hull
-{
-    bool prone{false}, crouched{false}, back{false};
-};
-
-[[nodiscard]] Hull hullNow()
-{
-    Hull h;
-    if (edict_t* pl = progs::localPlayer())
-    {
-        progs::ServerVm vm;
-        h.prone    = hull::isProne(pl);
-        h.crouched = hull::isCrouched(pl);
-        h.back     = hull::proneOnBack(pl);
-    }
-    return h;
-}
 
 void mockStance(const Stance& p)
 {
@@ -217,7 +197,7 @@ void frame(const Body& b, const hands::State& s)
         g.roseWhileLying = false;
         return;
     }
-    const Hull h = hullNow();
+    const Hull h = probeSlotHull(seat::serverSlot(CL_SeatIndex()));
     if (g.stance == BackRaised || g.stance == BackPouch)
     {
         g.roseWhileLying = g.roseWhileLying || !h.prone;
@@ -332,7 +312,7 @@ void frame(const Body& b, const hands::State& s)
 void liebackTest_f()
 {
     tally.reset();
-    if (!vrActive() || cls.state != ca_connected || !sv.active)
+    if (!vrActive() || cls.state != ca_connected || !probeSlotHull(seat::serverSlot(CL_SeatIndex())).active)
     {
         finish("no headset game here (the mock, a map)");
         return;

@@ -27,14 +27,12 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "progs.h"
-#include "server.h"
+#include "vr_avatar_probe.hpp"
+#include "vr_seat.hpp"
 #include "vr_hands.hpp"
-#include "vr_hull.hpp"
 #include "vr_main.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Math/Abs.hpp"
@@ -235,24 +233,6 @@ void print(const char* name, const Measure& m, const hands::State& s)
         proneroll::drawnRoll(),
         bodyPitch.neckShift.z,
         glm::length(glm::vec2{bodyPitch.neckShift.x, bodyPitch.neckShift.y}));
-}
-
-struct Hull
-{
-    bool prone{false}, crouched{false}, back{false};
-};
-
-[[nodiscard]] Hull hullNow()
-{
-    Hull h;
-    if (edict_t* pl = progs::localPlayer())
-    {
-        progs::ServerVm vm;
-        h.prone    = hull::isProne(pl);
-        h.crouched = hull::isCrouched(pl);
-        h.back     = hull::proneOnBack(pl);
-    }
-    return h;
 }
 
 // The mock's head and hands (the take's head heights are the game's own, headHeight: the play space's, as they are).
@@ -486,7 +466,7 @@ void frame(const Body& b, const hands::State& s)
         g.roseWhileLying = false;
         return;
     }
-    const Hull h       = hullNow();
+    const Hull h       = probeSlotHull(seat::serverSlot(CL_SeatIndex()));
     const bool upright = d.kind == Kind::Standing || d.kind == Kind::StandUp;
     if (!upright)
     {
@@ -619,7 +599,7 @@ void watchFrame(const Body& b, const hands::State& s)
     if (g.total++ % g.watchEvery == 0)
     {
         const float floor = floorUnder(s.playerOrigin);
-        const Hull  h     = hullNow();
+        const Hull  h     = probeSlotHull(seat::serverSlot(CL_SeatIndex()));
         const auto  z     = [&](int bone) { return b.bones[bone].pos.z - floor; };
         const auto  el    = [&](int bone) { return elevation(b.bones[bone].rot[0]); };
         // (Three short lines: the console wraps a long one, and run.sh's filter keeps whole lines.)
@@ -675,7 +655,7 @@ void watchFrame(const Body& b, const hands::State& s)
 void situpTest_f()
 {
     tally.reset();
-    if (!vrActive() || cls.state != ca_connected || !sv.active)
+    if (!vrActive() || cls.state != ca_connected || !probeSlotHull(seat::serverSlot(CL_SeatIndex())).active)
     {
         finish("no headset game here (the mock, a map)");
         return;

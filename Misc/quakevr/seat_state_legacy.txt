@@ -1306,8 +1306,6 @@ Quake/vr/vr_avatar_lie.cpp|@r_refdef 7
 Quake/vr/vr_avatar_lie.cpp|probe 1
 Quake/vr/vr_avatar_lie.cpp|sb 1
 Quake/vr/vr_avatar_lie.cpp|test 1
-Quake/vr/vr_avatar_lieback.cpp|@localPlayer 1
-Quake/vr/vr_avatar_lieback.cpp|@sv 1
 Quake/vr/vr_avatar_motion.cpp|@cl 1
 Quake/vr/vr_avatar_pitch.cpp|@cl 3
 Quake/vr/vr_avatar_pitch.cpp|@localPlayer 2
@@ -1315,12 +1313,9 @@ Quake/vr/vr_avatar_pitch.cpp|@r_refdef 3
 Quake/vr/vr_avatar_pitch.cpp|@sv 2
 Quake/vr/vr_avatar_pitch.cpp|bodyPitch 1
 Quake/vr/vr_avatar_planktest.cpp|@cl 2
-Quake/vr/vr_avatar_roll.cpp|@sv 1
 Quake/vr/vr_avatar_ropetest.cpp|@cl 3
 Quake/vr/vr_avatar_ropetest.cpp|@cl_entities 1
 Quake/vr/vr_avatar_ropetest.cpp|@r_refdef 1
-Quake/vr/vr_avatar_situp.cpp|@localPlayer 1
-Quake/vr/vr_avatar_situp.cpp|@sv 1
 Quake/vr/vr_avatar_stairstest.cpp|@cl 2
 Quake/vr/vr_axestick.cpp|@SV_Move 6
 Quake/vr/vr_axestick.cpp|@cl 1

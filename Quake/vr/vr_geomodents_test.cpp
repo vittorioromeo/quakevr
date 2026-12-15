@@ -13,6 +13,7 @@
 //   remove    -- its edict freed as QC's remove does: at the next server frame its pieces go too.
 
 #include "q_types.h"
+#include "Zancle/Math/Abs.hpp"
 #include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>

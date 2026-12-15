@@ -281,3 +281,7 @@ server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr
 shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agposerec vr/vr_agrigbase
 shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
 shared stateless vr/vr_strings vr/vr_worldcells_test
+server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
+client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
+server authoritative vr/vr_avatar_probe_server
+shared stateless vr/vr_magmount

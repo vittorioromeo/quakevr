@@ -11862,3 +11862,9 @@ Merged the seat architecture after beta 10, keeping the primary world reset sepa
 The beta checklist runs on the existing lanes and checks the requested IDs exactly. A generated scene reports the file that launched it. The timed four-lane profile took 3.7 minutes for 536 successful scenes and four content skips, versus 7.3 minutes on the beta 10 release tree with seven content skips. RELEASING.md has the release breakdown. The full profile keeps continuous scenario execution.
 
 Windows development and both release compile checks, Android native build, 30 boundary probes and multiplayer tests passed. The prediction harness now checks both peers for stable positions across snapshots. At high frame rates the last movement notification could precede stick release. The dedicated prediction rerun passed 31 checks.
+
+### Physics and avatar boundaries (2026-12-15)
+
+Box3D hands and mesh now compile as server code. Physics and rendering share immutable magazine mount definitions and model validation, with independent caches owned by the physics world and the view. The roll, lie-back and sit-up commands compile as clients and request a read-only stance snapshot using the invoking seat's loopback slot. Five legacy global access allowances were removed. The mixed inventory is down to 292.
+
+Windows dev and both release checks passed. Quest native compiled. The 40 build boundary probes include 10 new checks. Mock avatar commands passed 159 checks, magazine collision passed 11, and the seat matrix covered reset, headset, desktop and split views.

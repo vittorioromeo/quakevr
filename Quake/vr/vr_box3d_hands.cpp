@@ -30,7 +30,6 @@
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_progs.hpp"
 // vr_box3d_hands.cpp -- throws, gib contacts, what was born inside what, the hands' spheres and the reach bodies (hands
@@ -830,7 +829,7 @@ HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) 
             key.model    = model;
             key.mirrored = r->mirrored;
             // (his magazine as he draws it seated in it: the gun's own magazine model, B6b)
-            key.mag        = vr_reload_mag_collide.value && r->mag ? view::magazineModelOf(model) : nullptr;
+            key.mag        = vr_reload_mag_collide.value && r->mag ? magazineModelOf(model) : nullptr;
             key.generation = shapeGeneration;
             inHand         = r->inHand;
             return key;

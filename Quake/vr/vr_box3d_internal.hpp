@@ -29,6 +29,7 @@
 #include "world.h"
 
 #include "vr_box3d.hpp"
+#include "vr_magmount.hpp"
 #include "vr_hullleaves.hpp"
 #include "vr_b3glm.hpp"
 #include "vr_geom.hpp"
@@ -618,8 +619,9 @@ constexpr const char* contactSplitNames[contactSplits / 2] = {"self joined", "se
 
 struct World
 {
-    b3WorldId id{};
-    StepTasks tasks;
+    b3WorldId           id{};
+    qvr::ViewModelEntry magazines[sizeof(qvr::magMounts) / sizeof(qvr::MagMount)]{};
+    StepTasks           tasks;
     // vr_physics_steptime: the steps' time since it last printed.
     double  stepTime{0.0}, stepTimeMax{0.0}; // s, a frame's
     int     stepFrames{0};
@@ -1427,6 +1429,7 @@ inline HullBuildStats     hullBuilds;
 [[nodiscard]] bool              isChunk(const qmodel_t* model);
 [[nodiscard]] bool              chunkPair(b3ShapeId a, b3ShapeId b);
 void                            addChunkShape(edict_t* ent, int num, b3BodyId body);
+[[nodiscard]] const qmodel_t*   magazineModelOf(const qmodel_t* gun);
 [[nodiscard]] const qmodel_t*   seatedMagazine(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] int               fittedAttachment(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] const b3HullData* attachmentHull(edict_t* ent, const qmodel_t* model);

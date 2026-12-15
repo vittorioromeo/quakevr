@@ -794,9 +794,6 @@ struct DrawnWeapon
 // (ropes12) The jointed hand `hand` as drawn: finger `finger`'s (handrig::Finger) joints, the knuckle first, and its
 // tip's end (world), and the middle of its palm's side (`palm`). False when it isn't drawn.
 [[nodiscard]] bool drawnFingerPoints(int hand, int finger, glm::vec3 out[4], glm::vec3& palm);
-// The magazine model attached to the magazine gun `gun` (vr_mag_on_<gun>.mdl, made in its model space), nullptr for
-// another gun (the server's guns lying about: their bodies in Box3D).
-[[nodiscard]] qmodel_t* magazineModelOf(const qmodel_t* gun);
 
 // The weapon in `hand` drawn pressed back by the other, free hand pushed into it (vr_hand_collide: each drawn moved
 // back by half how deep they meet, as a prop in that hand and the weapon do), last frame's: the model collision moves
