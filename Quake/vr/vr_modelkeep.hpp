@@ -1,11 +1,11 @@
 #pragma once
 
-// vr_modelkeep.hpp -- a campaign switch keeps the alias models whose files are the same in its game folders (vr_api.h's
-// VR_ModelSources*, VR_ModelsKeep*).
+// Model retention counters (vr_modelcache.cpp) and local diagnostics (vr_modelkeep.cpp).
 
 namespace qvr::modelkeep
 {
 
+void printInfo(); // shared model retention counters
 void init();      // VR_Init: vr_model_keep_info, vr_model_slot_test
 void testFrame(); // vr_model_slot_test's steps (questcrash)
 

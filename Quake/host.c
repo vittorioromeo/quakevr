@@ -69,6 +69,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <setjmp.h>
 #include "vr/vr_tracy.h"
 #include "vr/vr_fixedclock.h"
+#include "vr/vr_game_caches.h"
 #include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
@@ -1939,7 +1940,7 @@ const host_local_t *Host_LocalClient (void)
 // QVR BEGIN: the host sequences the server, filesystem and local view when changing games.
 void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 {
-	if (!isDedicated)
+	if (Host_HasClient ())
 		CL_Disconnect ();
 	Host_ShutdownServer(true);
 
@@ -1963,16 +1964,16 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 	//clear out and reload appropriate data
 	VR_OnModelsResetting (); // QVR: the pool's jobs that read the old world's model joined before it goes
 	Cache_FlushExcept (VR_ModelCacheKept); // QVR: Cache_Flush but the kept models'
-	if (!isDedicated)
+	if (Host_HasClient ())
 		S_ForgetGameSounds (); // QVR: the old game's sounds' slots freed (the list never fills over many mods)
 	Mod_ResetAll();
 	// QVR: nothing points at the reset models: the client's state as at start-up (CL_ForgetModels), the server's world
 	// (shut down above) gone too. Frames before the next map (the Loading... notice's) see no world, not a cleared one.
-	if (!isDedicated)
+	if (Host_HasClient ())
 		CL_ForgetModels ();
 	sv.worldmodel = NULL;
 	memset (sv.models, 0, sizeof (sv.models));
-	if (!isDedicated)
+	if (Host_HasClient ())
 	{
 		Sky_ClearAll ();
 		R_FreePlayerTextures (); // QVR: (their owner, the player's model, may be kept)
@@ -1980,17 +1981,18 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 		Draw_NewGame ();
 		R_NewGame ();
 		BGM_Stop ();
+		VR_OnGameDirChanged ();
 	}
-	VR_OnGameDirChanged (); // QVR
+	VR_ResetGameCaches ();
 	VR_ModelsKeepEnd (); // QVR
 	ExtraMaps_Init ();
-	if (!isDedicated)
+	if (Host_HasClient ())
 	{
 		Host_Resetdemos ();
 		DemoList_Rebuild ();
 	}
 	SaveList_Rebuild ();
-	if (!isDedicated)
+	if (Host_HasClient ())
 	{
 		SkyList_Rebuild ();
 		M_CheckMods ();
@@ -1998,12 +2000,12 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 	Cvar_SetQuick (&max_edicts, max_edicts.default_string);
 
 	// 2026 update compat: enable scr_usekfont (for word wrapping) in case mg3 is used with original id1 data.
-	if (!isDedicated)
+	if (Host_HasClient ())
 		Cvar_SetValueQuick (&scr_usekfont, mg3 ? 1.0f : 0.0f);
 
-	Con_Printf("\n%s\n\"game\" changed to \"%s\"\n", isDedicated ? "" : Con_Quakebar (40), COM_GetGameNames(true));
+	Con_Printf("\n%s\n\"game\" changed to \"%s\"\n", Host_HasClient () ? Con_Quakebar (40) : "", COM_GetGameNames(true));
 
-	if (!vrCampaign && !isDedicated)
+	if (!vrCampaign && Host_HasClient ())
 		VID_Lock ();
 	LOC_Load ();
 
@@ -2011,7 +2013,7 @@ void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 		return; // Campaign switching preserves controls and does not re-run autoexec.
 	Cbuf_AddText ("unaliasall\n");
 	Cbuf_AddText ("exec quake.rc\n");
-	if (!isDedicated)
+	if (Host_HasClient ())
 		Cbuf_AddText ("vid_unlock\n");
 }
 // QVR END
