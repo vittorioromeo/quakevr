@@ -36,6 +36,15 @@ struct Table
     int                rowCount;
     const char* const* levelNames;
     int                levelCount;
+
+    const Row* begin() const
+    {
+        return rows;
+    }
+    const Row* end() const
+    {
+        return rows + rowCount;
+    }
 };
 
 // One kind's state: its My Settings (read the first time it is asked for in a game folder) and its menu's note.

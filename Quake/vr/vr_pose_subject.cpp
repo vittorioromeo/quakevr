@@ -26,7 +26,24 @@ constexpr float dazzlePeriod = 3.f; // s: the Dazzle Shield's Live rise and fall
     return e->free ? nullptr : e;
 }
 
+int kindOf(const char* model)
+{
+    int kind = -1;
+    for (int k = 0; k < A::kindCount(); ++k)
+        if (!ZA_STRCMP(model, A::kindModel(k)))
+            kind = k;
+    return kind;
+}
 } // namespace
+int previewKind(int ent)
+{
+    const progs::ServerVm vm;
+    auto*                 e = subjectEdict(ent);
+    if (!e)
+        return -1;
+    A::refresh();
+    return kindOf(PR_GetString(e->v.model));
+}
 Sample sample(int ent)
 {
     const progs::ServerVm vm;
@@ -49,10 +66,7 @@ void seed(int ent, Choice& choice)
     }
     choice = Choice{ent, false, -1, -1, 0, choice.bayonet, 0, agarmor::allPieces, choice.piece, choice.respawns};
     const char* model = PR_GetString(e->v.model);
-    for (int k = 0; k < A::kindCount(); k++)
-    {
-        choice.kind = !ZA_STRCMP(model, A::kindModel(k)) ? k : choice.kind; // (its model: QC renames the class)
-    }
+    choice.kind       = kindOf(model);
     // (its weapons: the right's code as QC kept it; the left's found by its model among the codes that pair with it)
     const progs::FieldOffsets& f = progs::fields();
     choice.weapon                = static_cast<int>(progs::fieldFloatOr(e, f.vr_ag_code, e->v.weapon));
@@ -92,43 +106,88 @@ void armour(int ent, const Choice& choice)
 }
 
 
-int replace(int seat, int ent, const Choice& choice)
+namespace
 {
-    auto*                 player = progs::loopbackPlayer(seat);
-    const progs::ServerVm vm;
-    edict_t*              e  = subjectEdict(ent);
-    const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-    if (!e || !fn || !player)
-    {
-
-        return -1;
-    }
-    const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-    const glm::vec3 angles{0.f, e->v.angles[1], 0.f};
+bool removeSubject(int seat, edict_t* e)
+{
+    auto* player = progs::loopbackPlayer(seat);
+    if (!player || !e)
+        return false;
+    const func_t fn = progs::findFunction("VR_RigStudio_Remove");
+    if (!fn)
+        return false;
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(player);
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-    PR_ExecuteProgram(fn); // (it and everything it owns: its weapons, their records, a worn tank)
-    edict_t* made = box3d::spawnClass(A::kindSpawn(choice.kind),
-                                      at,
-                                      angles,
-                                      nullptr,
-                                      "weapon",
-                                      static_cast<float>(choice.weapon),
-                                      false,
-                                      0.f,
-                                      "weapon2",
-                                      static_cast<float>(choice.weapon2));
-    if (!made)
-    {
+    PR_ExecuteProgram(fn);
+    // Check here. The next spawn may reuse this slot immediately during map startup.
+    return e->free != 0;
+}
 
+edict_t* spawnSubject(int kind, int first, int second, const glm::vec3& at, float yaw)
+{
+    return box3d::spawnClass(A::kindSpawn(kind),
+                             at,
+                             glm::vec3{0.f, yaw, 0.f},
+                             nullptr,
+                             "weapon",
+                             static_cast<float>(first),
+                             false,
+                             0.f,
+                             "weapon2",
+                             static_cast<float>(second));
+}
+} // namespace
+
+int replace(int seat, int ent, const Choice& choice)
+{
+    const progs::ServerVm vm;
+    auto*                 e = subjectEdict(ent);
+    if (!e)
+        return -1;
+    const glm::vec3 at  = geom::vec(e->v.origin);
+    const float     yaw = e->v.angles[1];
+    if (!removeSubject(seat, e))
+        return -1;
+    auto* made = spawnSubject(choice.kind, choice.weapon, choice.weapon2, at, yaw);
+    if (!made)
         return 0;
-    }
     const int num = NUM_FOR_EDICT(made);
     (void)agarmor::give(num, choice.armour, choice.armour > 0 ? choice.pieces : 0);
-
-
     return num;
+}
+
+void removePreview(int seat, int ent)
+{
+    const progs::ServerVm vm;
+    removeSubject(seat, subjectEdict(ent));
+}
+
+int addPreview(int kind, int first, int second, const glm::vec3& at, float yaw)
+{
+    const progs::ServerVm vm;
+    auto*                 e = spawnSubject(kind, first, second, at, yaw);
+    if (!e)
+        return 0;
+    e->v.takedamage = 0.f;
+    return NUM_FOR_EDICT(e);
+}
+
+// Called synchronously by the server VM's pose query.
+void holdPreview(int ent, float yaw, bool aimed, const glm::vec3& at)
+{
+    auto* e = subjectEdict(ent);
+    if (!e)
+        return;
+    e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
+    e->v.angles[1]                                         = yaw;
+    e->v.takedamage                                        = 0.f;
+    const auto& f                                          = progs::fields();
+    if (f.vr_rs_aim >= 0 && f.vr_rs_aimon >= 0)
+    {
+        progs::setFieldVec(e, f.vr_rs_aim, at);
+        progs::setFieldFloat(e, f.vr_rs_aimon, aimed ? 1.f : 0.f);
+    }
 }
 void stop(int aimedEnt, int dazzleEnt)
 {

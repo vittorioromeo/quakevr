@@ -2034,9 +2034,6 @@ Quake/vr/vr_diskcache.cpp|playing 1
 Quake/vr/vr_diskcache.cpp|prepareLocks 1
 Quake/vr/vr_diskcache.cpp|prepared 1
 Quake/vr/vr_diskcache.cpp|preparedLock 1
-Quake/vr/vr_diskcache.cpp|progCache 1
-Quake/vr/vr_diskcache.cpp|progWriteFailed 1
-Quake/vr/vr_diskcache.cpp|progWriting 1
 Quake/vr/vr_diskcache.cpp|writes 1
 Quake/vr/vr_dlightmap.cpp|@cl 17
 Quake/vr/vr_dlightmap.cpp|@cl_numvisedicts 2
@@ -2517,7 +2514,6 @@ Quake/vr/vr_gameplay.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets.cpp|@cl 1
 Quake/vr/vr_gameplaypresets.cpp|@cls 2
 Quake/vr/vr_gameplaypresets.cpp|classic 1
-Quake/vr/vr_gameplaypresets.cpp|presetKind 1
 Quake/vr/vr_gameplaypresets.cpp|roundTrip 1
 Quake/vr/vr_gameplaypresets_server.cpp|@qcvm 1
 Quake/vr/vr_gameplaypresets_server.cpp|@sv 2
@@ -2612,7 +2608,6 @@ Quake/vr/vr_gfx_gl.cpp|underTargets 1
 Quake/vr/vr_gfx_gl.cpp|underTargetsMadeCount 1
 Quake/vr/vr_gfx_gl.cpp|underWarned 1
 Quake/vr/vr_gfxpresets.cpp|menuStateText 1
-Quake/vr/vr_gfxpresets.cpp|presetKind 1
 Quake/vr/vr_gfxpresets.cpp|standaloneKind 1
 Quake/vr/vr_gfxpresets.cpp|standaloneStateText 1
 Quake/vr/vr_gizmo.cpp|@r_refdef 6
@@ -2642,8 +2637,6 @@ Quake/vr/vr_gore.cpp|rng 1
 Quake/vr/vr_gore.cpp|sources 1
 Quake/vr/vr_gorepresets.cpp|@cl 5
 Quake/vr/vr_gorepresets.cpp|@cl_entities 1
-Quake/vr/vr_gorepresets.cpp|busy 1
-Quake/vr/vr_gorepresets.cpp|presetKind 1
 Quake/vr/vr_goresound.cpp|@cl 13
 Quake/vr/vr_goresound.cpp|@cl_entities 4
 Quake/vr/vr_goresound.cpp|@cls 3
@@ -3760,8 +3753,6 @@ Quake/vr/vr_posecheck.cpp|@cl 8
 Quake/vr/vr_posecheck.cpp|@cl_entities 1
 Quake/vr/vr_posecheck.cpp|modelRanges 1
 Quake/vr/vr_posecheck.cpp|squashes 1
-Quake/vr/vr_posecompare.cpp|@qcvm 2
-Quake/vr/vr_posecompare.cpp|@sv 3
 Quake/vr/vr_poselineup_server.cpp|@qcvm 3
 Quake/vr/vr_poselive.cpp|@cl 3
 Quake/vr/vr_poselive.cpp|@cl_entities 1

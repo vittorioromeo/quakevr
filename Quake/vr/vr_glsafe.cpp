@@ -47,6 +47,7 @@
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_startlog.hpp"
+#include "vr_crash_graphics.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "q_gltypes.h"
@@ -586,6 +587,8 @@ extern "C" void VR_GLStartupBegin(void)
     {
         return;
     }
+    static constexpr crash::Graphics diagnostics{VR_GLSafeDescribe, VR_GLStartupCrashed, VR_GLRecentSteps};
+    crash::attachGraphics(diagnostics);
     glsafe.started = true;
     char dir[1024];
     // (its game folder made too: a mod's folder only in the first base dir, "-basedir <Quake> -basedir <Quake VR>

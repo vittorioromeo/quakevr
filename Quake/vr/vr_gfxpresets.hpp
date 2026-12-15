@@ -1,21 +1,21 @@
 // vr_gfxpresets.hpp -- graphics presets (Options > Graphics Presets; archive/ROUND22.md, "Graphics presets").
 //
-// One table (vr_gfxpresets.cpp, presetRows) lists every setting a preset sets and its value at each level: Off (Quake's
-// own look), Low, Medium, High (the shipped defaults: each cvar's default_string, vr_defaults.cfg's included) and Ultra.
-// The same table applies a preset, tells which one the settings match now (Custom when none), and is what My Settings
-// keeps: the first time a preset is applied, the values of every row as they were are written to
+// One table (vr_preset_tables.cpp, presetRows) lists every setting a preset sets and its value at each level: Off
+// (Quake's own look), Low, Medium, High (the shipped defaults: each cvar's default_string, vr_defaults.cfg's included)
+// and Ultra. The same table applies a preset, tells which one the settings match now (Custom when none), and is what My
+// Settings keeps: the first time a preset is applied, the values of every row as they were are written to
 // <gamedir>/graphics_my_settings.cfg (once; switching presets never writes it again), and My Settings sets them back
 // exactly. Save as My Settings writes the current values over it. Only graphics settings are in the table: never
 // comfort, gameplay, the body, calibration or sound.
 //
 // Standalone (the Quest's preset, listed on every platform): the Low preset, then a second table of its own
-// (standaloneRows: resolution, passes, light paths, particle and gore caps) at one of three levels (Quest 3 72 Hz, Quest
-// 3 90 Hz, Quest 2 72 Hz); its own rows' values from before are kept in <gamedir>/standalone_my_settings.cfg (was
+// (standaloneRows: resolution, passes, light paths, particle and gore caps) at one of three levels (Quest 3 72 Hz,
+// Quest 3 90 Hz, Quest 2 72 Hz); its own rows' values from before are kept in <gamedir>/standalone_my_settings.cfg (was
 // quest_my_settings.cfg, moved on first use) and set back when another preset or My Settings is picked from it.
 //
-// Console: vr_graphics_preset 0..4 applies a preset (5: My Settings, 6: Standalone) and goes back to -1 (it is a button, not a state);
-// vr_graphics_preset_save is Save as My Settings; vr_graphics_preset_status prints the state and, when Custom, the rows
-// that differ from the nearest preset.
+// Console: vr_graphics_preset 0..4 applies a preset (5: My Settings, 6: Standalone) and goes back to -1 (it is a
+// button, not a state); vr_graphics_preset_save is Save as My Settings; vr_graphics_preset_status prints the state and,
+// when Custom, the rows that differ from the nearest preset.
 //
 // The machinery (applying, matching, My Settings, the menu's lines) is vr_presets.cpp's, shared with the Gore and
 // Gameplay presets (vr_gorepresets.cpp, vr_gameplaypresets.cpp).

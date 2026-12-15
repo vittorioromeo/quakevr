@@ -2,19 +2,11 @@
 
 #include "vr_gorepresets.hpp"
 #include "cvar_type.h"
-#include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_decap.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "cvars/vr_cvars_misc_f.hpp"
-#include "cvars/vr_cvars_misc_g.hpp"
-#include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
-#include "cvars/vr_cvars_misc_t.hpp"
-#include "cvars/vr_cvars_misc_w.hpp"
-#include "cvars/vr_cvars_player.hpp"
 #include "cvars/vr_cvars_smallgibs.hpp"
-#include "cvars/vr_cvars_water.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_decals.hpp"
 #include <glm/vec3.hpp>
@@ -28,86 +20,20 @@
 #include "vr_presets.hpp"
 #include "vr_testkit.hpp"
 
-#include "Zancle/Math/Clamp.hpp"
 
 namespace qvr::gorepresets
 {
 namespace
 {
 
-using presetcore::D;
-
-// What Minimal keeps: the blood of a hit (Hit Blood 0.6x), its small splats on the model (wounds) and the bullet and
-// blast marks. What it drops: every blood stain on the world (vr_gore 0: no sprays, pools, runs, drips, gib splats),
-// blood streams and spurts, drips, mist, bloody feet and hands, blood on your gear, the small gibs and brain chunks (a
-// gibbing is Quake's few chunks: vr_smallgibs 0, vr_gib_limbs 0), beheading, limbs cut off or popped, teeth, and the
-// dents hits press into the models (vr_gore_dents 0).
-// Off is that with no hit blood either and no blood painted on models (archive/ROUND25.md, "Gore preset").
-// clang-format off
-constexpr presetcore::Row rows[] = {
-    //                                  Full Minimal  Off
-    // Stains and sprays on the world
-    {&vr_gore, {D, "0", "0"}},
-    {&vr_gore_spray, {D, "0", "0"}},
-    {&vr_gore_pools, {D, "0", "0"}},
-    {&vr_gore_drips, {D, "0", "0"}},
-    {&vr_gore_wound_drips, {D, "0", "0"}},
-    {&vr_gore_stick_thrown, {D, "0", "0"}},
-    {&vr_gore_backsplatter, {D, "0", "0"}},
-    {&vr_gore_mist, {D, "0", "0"}},
-    {&vr_gib_blood, {D, "0", "0"}},
-    {&vr_water_blood, {D, "0", "0"}},
-    // Streams and spurts
-    {&vr_gore_streams, {D, "0", "0"}},
-    // Feet, hands and gear
-    {&vr_footprints, {D, "0", "0"}},
-    {&vr_handprints, {D, "0", "0"}},
-    {&vr_gore_hands, {D, "0", "0"}},
-    {&vr_gore_spatter, {D, "0", "0"}},
-    {&vr_gore_spatter_gibs, {D, "0", "0"}},
-    {&vr_gore_gear, {D, "0", "0"}},
-    {&vr_gore_gear_nearby, {D, "0", "0"}},
-    {&vr_gore_gear_drops, {D, "0", "0"}},
-    {&vr_gore_spread, {D, "0", "0"}},
-    // Your own wounds
-    {&vr_player_gore, {D, "0", "0"}},
-    {&vr_body_blood, {D, "0", "0"}},
-    {&vr_body_blood_marks, {D, "0", "0"}},
-    {&vr_body_blood_floor, {D, "0", "0"}},
-    // Chunks, heads and limbs
-    {&vr_smallgibs, {D, "0", "0"}},
-    {&vr_smallgibs_player, {D, "0", "0"}},
-    {&vr_smallgibs_brains, {D, "0", "0"}},
-    {&vr_gib_limbs, {D, "0", "0"}},
-    {&vr_decap, {D, "0", "0"}},
-    {&vr_limbs, {D, "0", "0"}},
-    {&vr_teeth, {D, "0", "0"}},
-    // Dents pressed into the models
-    {&vr_gore_dents, {D, "0", "0"}},
-    // The blood of a hit, and painted on the models
-    {&vr_blood_amount, {D, "0.6", "0"}},
-    {&vr_wounds, {D, D, "0"}},
-};
-// clang-format on
-
-constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
-
-// The levels: a choice less one (choiceFull 1 is level 0).
-constexpr const char* levelNames[] = {"Full", "Minimal", "Off"};
-
-constexpr presetcore::Table table{"gore", "Options > Gameplay > Gore", rows, rowCount, levelNames, 3};
-presetcore::Kind            presetKind{table};
-
-bool busy = false; // the preset's own changes: not a choice made
-
 [[nodiscard]] int differing(int choice, bool print)
 {
-    return presetKind.differing(choice - choiceFull, print);
+    return kind().differing(choice - choiceFull, print);
 }
 
 void onChoice(cvar_t* var)
 {
-    if (busy)
+    if (applyingChoice())
     {
         return;
     }
@@ -120,7 +46,7 @@ void onChoice(cvar_t* var)
 
 void statusCmd()
 {
-    presetKind.printStatus();
+    kind().printStatus();
 }
 
 // vr_gore_preset_test: the preset sets its rows and shows Custom after a change by hand; Minimal's hit still bleeds a
@@ -138,7 +64,7 @@ void testCmd()
     const entity_t& pl = cl_entities[cl.viewentity];
     const glm::vec3 dir{1.f, 0.f, 0.f};
     const glm::vec3 org{pl.origin[0] + 48.f, pl.origin[1], pl.origin[2]};
-    presetKind.useTestFile(true); // (the player's own My Settings untouched)
+    kind().useTestFile(true); // (the player's own My Settings untouched)
 
     // Minimal: every row at its value, and the choice shown.
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceMinimal));
@@ -200,56 +126,11 @@ void testCmd()
                vr_blood_tally.value - offBefore);
 
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceFull)); // (as shipped again)
-    presetKind.useTestFile(false);
+    kind().useTestFile(false);
     t.verdict(name);
 }
 
 } // namespace
-
-presetcore::Kind& kind()
-{
-    return presetKind;
-}
-
-void apply(int choice)
-{
-    choice = za::clamp(choice, choiceFull, choiceOff);
-    busy   = true;
-    presetKind.apply(choice - choiceFull);
-    Cvar_SetValueQuick(&vr_gore_preset, static_cast<float>(choice));
-    busy = false;
-}
-
-int matching()
-{
-    const int level = presetKind.matchingLevel();
-    return level < 0 ? choiceCustom : level + choiceFull;
-}
-
-bool restoreMine()
-{
-    busy            = true;
-    const bool kept = presetKind.restoreMine();
-    busy            = false;
-    sync();
-    return kept;
-}
-
-const char* stateName()
-{
-    return presetKind.stateName();
-}
-
-void sync()
-{
-    const int shown = matching();
-    if (static_cast<int>(vr_gore_preset.value) != shown)
-    {
-        busy = true;
-        Cvar_SetValueQuick(&vr_gore_preset, static_cast<float>(shown));
-        busy = false;
-    }
-}
 
 void init()
 {

@@ -14,6 +14,7 @@
 #include "vr_playerhit.hpp"
 #include "vr_animrec.hpp"
 #include "vr_diskcache.hpp"
+#include "vr_program_cache.hpp"
 #include "vr_dynres.hpp"
 #include "vr_warmup.hpp"
 #include "vr_tracy.h"
@@ -2688,12 +2689,21 @@ extern "C" void VR_Init()
     jobs::registerCommands();
     animsmooth::registerCommands();
     mdldequant::registerCommands();
-    Cmd_AddCommand("vr_cache_info", diskcache::info_f);            // the derived-data cache (vr_diskcache.cpp)
-    Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f); // the GL programs' packs removed (vr_diskcache.cpp)
-    Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
-    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);  // the packed products removed (vr_diskpack.cpp)
-    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);        // tests: the packs' layer (vr_diskpack.cpp)
-    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f);   // the 2D textures read back and hashed
+    Cmd_AddCommand("vr_cache_info",
+                   []
+    {
+        diskcache::info_f();
+        if (!isDedicated)
+            warmup::printProgress();
+    });
+    if (!isDedicated)
+    {
+        Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f);
+        Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);
+    }
+    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f); // the packed products removed (vr_diskpack.cpp)
+    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);       // tests: the packs' layer (vr_diskpack.cpp)
+    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f);  // the 2D textures read back and hashed
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();
@@ -3099,9 +3109,11 @@ extern "C" void VR_Shutdown()
     voicenotes::finishWrites(); // the screenshots and notes still being saved (VR or not)
     qvr::warmup::stop();        // the background warm-up stopped (its item under way finished)
     VR_SkinNormalsDrop();       // the skins' normal maps still on jobs (vr_normalmaps.cpp), before the pool goes
-    VR_TexCacheFinishWrites();  // the cache files still being written (vr_diskcache.cpp)
-    audio::shutdown();          // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
-    jobs::shutdown();           // last: whatever the systems above left queued run, the workers joined
+    if (!isDedicated)
+        diskcache::finishProgramWrites();
+    VR_TexCacheFinishWrites(); // the cache files still being written (vr_diskcache.cpp)
+    audio::shutdown();         // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
+    jobs::shutdown();          // last: whatever the systems above left queued run, the workers joined
 }
 
 // vr_display_clock (VR_HostFrameTime): the display times' steps, and this frame's time on the wall clock (the diagnostics').

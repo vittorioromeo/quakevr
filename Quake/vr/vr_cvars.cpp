@@ -54,6 +54,26 @@ extern "C" cvar_t gl_texture_anisotropy; // gl_texmgr.c
 namespace qvr
 {
 
+int reloadModeBest()
+{
+    int best = static_cast<int>(vr_reload_mode.value);
+    for (const cvar_t* gun :
+         {&vr_reload_mode_shot,
+          &vr_reload_mode_sshot,
+          &vr_reload_mode_nail,
+          &vr_reload_mode_snail,
+          &vr_reload_mode_gl,
+          &vr_reload_mode_prox,
+          &vr_reload_mode_rl,
+          &vr_reload_mode_light,
+          &vr_reload_mode_widow,
+          &vr_reload_mode_adplasma})
+    {
+        best = static_cast<int>(gun->value) > best ? static_cast<int>(gun->value) : best;
+    }
+    return best;
+}
+
 // (the kinds, QVR_RULE / QVR_PREF / QVR_OWN, are no engine flags: kept apart, kindRowsAll)
 // splitopts: a per-player preference (QVR_PREF) and the player's own (QVR_OWN) are each splitscreen player's own value
 // (CVAR_SEATPREF: vr_seatlook.cpp)

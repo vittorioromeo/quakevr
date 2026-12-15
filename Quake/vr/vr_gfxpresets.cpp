@@ -2,7 +2,28 @@
 
 #include "vr_gfxpresets.hpp"
 #include "cvar_type.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_e.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_q.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_misc_u.hpp"
+#include "cvars/vr_cvars_particle.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
+#include "cvars/vr_cvars_retrolight.hpp"
+#include "cvars/vr_cvars_smallgibs.hpp"
+#include "cvars/vr_cvars_snd.hpp"
+#include "cvars/vr_cvars_water.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -28,118 +49,6 @@ namespace
 {
 
 using presetcore::D;
-
-// A row of the table: a setting and its value at Off, Low, Medium, High and Ultra. D: the setting's default (its
-// default_string, vr_defaults.cfg's included), so High, all D, is the game as shipped.
-// Every setting a preset sets (and My Settings keeps). Off is Quake's own look (flat dynamic lights, no shadows, no
-// bumps, no post-processing); Low and Medium trade the costliest effects for frame time (archive/ROUND22.md, "Graphics
-// presets": what each costs); High is the defaults; Ultra goes past them where a fast card has more to give.
-// clang-format off
-constexpr presetcore::Row presetRows[] = {
-    //                                   Off      Low      Medium   High  Ultra
-    // Shadows and dynamic lights (vr_lighting.cpp)
-    {&vr_shadow_dlights,              {"0",     "2",     "4",     D,    "12"}},
-    {&vr_shadow_dlight_size,          {"256",   "256",   "512",   D,    D}},
-    {&vr_shadow_maplights,            {"0",     "0",     "2",     D,    "6"}},
-    {&vr_shadow_maplight_size,        {"512",   "512",   "512",   D,    D}},
-    {&vr_shadow_filter,               {"1",     "1",     "1",     D,    D}},
-    {&vr_shadow_atlas,                {"4096",  "4096",  "4096",  D,    D}},
-    {&vr_shadow_distance,             {"1024",  "1024",  "1536",  D,    "4096"}},
-    {&vr_shadow_muzzleflash,          {"0",     "0",     "0",     D,    D}},
-    {&vr_dlight_models,               {"0",     D,       D,       D,    D}},
-    {&vr_dlight_angle,                {"0",     D,       D,       D,    D}},
-    {&vr_entity_shadows,              {"0",     D,       D,       D,    D}},
-    {&vr_model_lighting,              {"0",     D,       D,       D,    D}},
-    // The look: Quake's in Off, the defaults from Low up
-    {&vr_light_contrast,              {"1",     D,       D,       D,    D}},
-    {&vr_ambient_light,               {"0",     D,       D,       D,    D}}, // Quake's maps have no fill light of their own (Off: none; the default, 0.1, from Low up)
-    {&vr_bloom,                       {"0",     D,       D,       D,    D}},
-    {&vr_tonemap,                     {"0",     D,       D,       D,    D}}, // the float scene and tone curve (vr_tonemap.cpp)
-    {&vr_grade,                       {"0",     D,       D,       D,    D}},
-    {&vr_flash_scale,                 {"1",     D,       D,       D,    D}},
-    {&vr_explosion_light_scale,       {"1",     D,       D,       D,    D}},
-    {&vr_colored_lights,              {"0",     D,       D,       D,    D}},
-    {&vr_dlight_uncapped,             {"0",     D,       D,       D,    D}},
-    {&vr_dlight_falloff,              {"0",     D,       D,       D,    D}},
-    {&vr_specular,                    {"0",     D,       D,       D,    D}},
-    {&vr_model_light_parity,          {"0",     D,       D,       D,    D}},
-    {&vr_model_ambient_dir,           {"0",     D,       D,       D,    D}}, // directional ambient on models (vr_ambient.cpp)
-    {&vr_model_light_grid,            {"0",     D,       D,       D,    D}}, // models lit by the baked light grid (Off: Quake's floor light)
-    {&vr_rim_light,                   {"0",     D,       D,       D,    D}}, // (vr_envmap.cpp)
-    {&vr_viewmodel_minlight,          {"24",    D,       D,       D,    D}},
-    {&vr_texture_smooth,              {"0",     D,       D,       D,    D}},
-    {&vr_alpha_coverage,              {"0",     D,       D,       D,    D}}, // fences' mips as Quake's
-    // Lights from things (vr_emissive.cpp)
-    {&vr_projectile_lights,           {"0",     D,       D,       D,    D}}, // hell knights' flames, plasma bolts...
-    {&vr_lavanail_lights,             {"0",     "4",     D,       D,    D}},
-    {&vr_lavagun_light,               {"0",     D,       D,       D,    D}},
-    {&vr_beam_lights,                 {"0",     "0",     D,       D,    D}}, // the lightning's stream of lights
-    {&vr_flame_lights,                {"0",     "1",     D,       D,    D}}, // the flamethrowers'
-    {&vr_torch_lights,                {"0",     "4",     D,       D,    "12"}},
-    {&vr_weapon_screen_light,         {"0",     D,       D,       D,    D}},
-    {&vr_gadget_light,                {"0",     D,       D,       D,    D}},
-    {&vr_screen_glow,                 {"0",     D,       D,       D,    D}},
-    {&vr_screen_text_glow,            {"0",     D,       D,       D,    D}},
-    {&vr_weapon_glow,                 {"0",     D,       D,       D,    D}},
-    {&vr_weapon_reflections,          {"0",     "0",     D,       D,    D}}, // (vr_envmap.cpp)
-    {&vr_adgun_plasma_fx,             {"0",     D,       D,       D,    D}}, // AD's plasma bolts' arcs
-    // Surfaces: bumps, parallax, detail, carved holes, marks
-    {&vr_normalmaps,                  {"0",     "0",     D,       D,    D}}, // (next map)
-    {&vr_parallax,                    {"0",     "0",     D,       D,    D}},
-    // The relief's own depth written only in Ultra (off by default since config 192): its programs lose early depth
-    // testing, 1.3 ms of an AD fight's 3.3 ms eye frame even split (archive/ROUND22.md, "Parallax depth write's cost")
-    {&vr_parallax_depth_write,        {D,       D,       D,       D,    "1"}},
-    {&vr_parallax_steps,              {D,       D,       D,       D,    "24"}},
-    {&vr_detail,                      {"0",     "0",     D,       D,    D}}, // (off by default)
-    {&vr_decal_carve,                 {"0",     "0",     D,       D,    D}},
-    {&vr_adgun_fx_scorch,             {"0",     D,       D,       D,    D}}, // the flamethrowers' scorch marks
-    // Ambient occlusion (vr_ao.cpp)
-    {&vr_ao_dynamic,                  {"0",     "0",     D,       D,    D}},
-    {&vr_ao_brush,                    {"0",     "0",     D,       D,    D}},
-    {&vr_ao_models,                   {"0",     "0",     D,       D,    D}},
-    // Particles (vr_particles.cpp)
-    {&vr_water_splash,                {"0",     D,       D,       D,    D}},
-    {&vr_particle_light,              {"0",     D,       D,       D,    D}},
-    {&vr_soft_particles,              {"0",     "0",     D,       D,    D}},
-    {&vr_particle_halfres,            {D,       D,       D,       D,    "0"}}, // Ultra: all at full resolution
-    {&vr_particle_max_screen,         {"0.1",   "0.1",   "0.12",  D,    D}},
-    // Quake VR's own smoke and debris (release 1.1 audit): none in Quake's look; fewer glowing chunks' lights on Low,
-    // as its torch and lava nail lights
-    {&vr_gunfx_smoke,                 {"0",     D,       D,       D,    D}}, // the muzzle's smoke cone
-    {&vr_gunfx_wisps,                 {"0",     D,       D,       D,    D}}, // the barrels' smoke wisps after firing
-    {&vr_muzzle_smoke_enemies,        {"0",     D,       D,       D,    D}}, // grunts' and enforcers' muzzle smoke
-    {&vr_explosion_debris,            {"0",     D,       D,       D,    D}},
-    {&vr_explosion_debris_lights,     {"0",     "4",     D,       D,    D}},
-    // Liquids (vr_water.cpp), teleporters (vr_portals.cpp), heat haze (vr_haze.cpp)
-    {&vr_water_waves,                 {"0",     D,       D,       D,    D}},
-    {&vr_water_fresnel,               {"0",     D,       D,       D,    D}},
-    {&vr_water_reflections,           {"0",     D,       D,       D,    D}},
-    {&vr_water_glints,                {"0",     D,       D,       D,    D}},
-    {&vr_water_lava_glow,             {"0",     D,       D,       D,    D}},
-    {&vr_water_underwater,            {"0",     D,       D,       D,    D}},
-    {&vr_water_wobble,                {"0",     D,       D,       D,    D}},
-    {&vr_water_refraction,            {"0",     "0",     D,       D,    D}},
-    {&vr_water_caustics,              {"0",     "0",     D,       D,    D}},
-    {&vr_water_geo_waves,             {"0",     "0",     D,       D,    D}},
-    {&vr_water_foam,                  {"0",     "0",     D,       D,    D}},
-    {&vr_water_ripples,               {"0",     "0",     D,       D,    D}},
-    {&vr_portals,                     {"0",     "0",     D,       D,    D}},
-    {&vr_heat_haze,                   {"0",     "0",     D,       D,    D}},
-    {&vr_heat_haze_half,              {"1",     "1",     "1",     D,    D}}, // full size from High (his notes 2026-10-26)
-    // Grass (vr_grass.cpp): off in Quake's look and Low, on from Medium up
-    {&vr_grass,                       {"0",     "0",     D,       D,    D}},
-};
-// clang-format on
-
-constexpr const char* levelNames[levelCount] = {"Off (Quake)", "Low", "Medium", "High", "Ultra"};
-
-constexpr presetcore::Table table{"graphics",
-                                  "Options > Graphics Presets",
-                                  presetRows,
-                                  static_cast<int>(sizeof(presetRows) / sizeof(presetRows[0])),
-                                  levelNames,
-                                  levelCount};
-presetcore::Kind            presetKind{table};
 
 // Standalone (the Quest's preset, OpenGL ES; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
 // targets, measured on the headset (the QUEST_PLAN sections in the comments). Listed with the graphics presets on every
@@ -294,9 +203,9 @@ int matchStandalone()
     {
         return -1;
     }
-    for (const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : kind().table())
     {
-        if (!isStandaloneRow(row.var) && !presetcore::same(row.var->string, presetKind.target(row, levelLow)))
+        if (!isStandaloneRow(row.var) && !presetcore::same(row.var->string, kind().target(row, levelLow)))
         {
             return -1;
         }
@@ -318,7 +227,7 @@ void leaveStandalone()
 void applyStandaloneLevel(int level)
 {
     migrateQuestMine();
-    presetKind.apply(levelLow);
+    kind().apply(levelLow);
     standaloneKind.apply(level);
 }
 
@@ -350,7 +259,7 @@ void standalonePresetCmd()
     if (!q_strcasecmp(Cmd_Argv(1), "mine"))
     {
         migrateQuestMine();
-        if (!standaloneKind.restoreMine() || !presetKind.restoreMine())
+        if (!standaloneKind.restoreMine() || !kind().restoreMine())
         {
             Con_Printf("%s: no settings kept from before yet\n", cmd);
         }
@@ -428,7 +337,7 @@ bool questBudget()
 
 bool inPresetRows(const cvar_t* var)
 {
-    for (const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : kind().table())
     {
         if (row.var == var)
         {
@@ -505,7 +414,7 @@ void snapshotPick()
     }
     pickUndo.pending = true;
     pickUndo.values.clear();
-    for (const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : kind().table())
     {
         pickUndo.values.pushBack(za::String{row.var->string});
     }
@@ -546,7 +455,7 @@ void pick(F&& set)
 void revertPick(float medianMs)
 {
     int i = 0;
-    for (const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : kind().table())
     {
         presetcore::setByPreset(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
@@ -559,7 +468,7 @@ void revertPick(float medianMs)
     Con_Printf("graphics preset: put back as before the pick: frames took %.0f ms (under %g fps, vr_preset_revert_fps)\n",
                static_cast<double>(medianMs),
                static_cast<double>(vr_preset_revert_fps.value));
-    presetKind.setNote("Too slow on this headset: put back as before.");
+    kind().setNote("Too slow on this headset: put back as before.");
 }
 
 void revertTestCmd()
@@ -631,10 +540,10 @@ bool pickMine()
     bool restored = false;
     pick([&restored]
     {
-        if (presetKind.hasMine())
+        if (kind().hasMine())
         {
             const int keep = leaveStandaloneBefore();
-            restored       = presetKind.restoreMine();
+            restored       = kind().restoreMine();
             leaveStandaloneAfter(keep);
         }
     });
@@ -646,7 +555,7 @@ void pickLevel(int level)
     pick([level]
     {
         const int keep = leaveStandaloneBefore();
-        presetKind.apply(level);
+        kind().apply(level);
         leaveStandaloneAfter(keep);
     });
 }
@@ -680,10 +589,8 @@ void onPresetCvar(cvar_t* var)
 
 void saveCmd()
 {
-    presetKind.saveMine();
-    Con_Printf("graphics preset: My Settings saved (%d settings, %s)\n",
-               presetKind.table().rowCount,
-               presetKind.minePath().cStr());
+    kind().saveMine();
+    Con_Printf("graphics preset: My Settings saved (%d settings, %s)\n", kind().table().rowCount, kind().minePath().cStr());
 }
 
 // vr_graphics_preset_status: the state, and the rows that differ from the nearest preset (tests, and to see what a
@@ -695,19 +602,14 @@ void statusCmd()
         Con_Printf("graphics preset: Standalone, %s\n", standaloneLevelNames[level]);
         return;
     }
-    presetKind.printStatus();
+    kind().printStatus();
 }
 
 } // namespace
 
-presetcore::Kind& kind()
-{
-    return presetKind;
-}
-
 const char* levelName(int level)
 {
-    return presetKind.levelName(level);
+    return kind().levelName(level);
 }
 
 void apply(int level)
@@ -722,34 +624,29 @@ bool restoreMine()
 
 void menuApplyStandalone()
 {
-    const bool first = !presetKind.hasMine();
+    const bool first = !kind().hasMine();
     pickStandalone(0);
-    presetKind.setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
+    kind().setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
 }
 
 void saveMine()
 {
-    presetKind.saveMine();
+    kind().saveMine();
 }
 
 bool hasMine()
 {
-    return presetKind.hasMine();
-}
-
-int matchingLevel()
-{
-    return presetKind.matchingLevel();
+    return kind().hasMine();
 }
 
 bool matchesMine()
 {
-    return presetKind.matchesMine();
+    return kind().matchesMine();
 }
 
 const char* stateName()
 {
-    if (presetKind.matchingLevel() < 0)
+    if (kind().matchingLevel() < 0)
     {
         if (const int level = matchStandalone(); level >= 0)
         {
@@ -760,7 +657,7 @@ const char* stateName()
             return standaloneStateText;
         }
     }
-    return presetKind.stateName();
+    return kind().stateName();
 }
 
 const char* menuStateLine()
@@ -771,7 +668,7 @@ const char* menuStateLine()
 
 const char* menuNoteLine()
 {
-    return presetKind.menuNoteLine();
+    return kind().menuNoteLine();
 }
 
 void menuApply(int level)
@@ -779,7 +676,7 @@ void menuApply(int level)
     pick([level]
     {
         const int keep = leaveStandaloneBefore();
-        presetKind.menuApply(level);
+        kind().menuApply(level);
         leaveStandaloneAfter(keep);
     });
 }
@@ -788,8 +685,8 @@ void menuRestoreMine()
 {
     pick([]
     {
-        const int keep = presetKind.hasMine() ? leaveStandaloneBefore() : -1;
-        presetKind.menuRestoreMine();
+        const int keep = kind().hasMine() ? leaveStandaloneBefore() : -1;
+        kind().menuRestoreMine();
         leaveStandaloneAfter(keep);
     });
 }
@@ -840,7 +737,7 @@ void frame()
 
 void menuSaveMine()
 {
-    presetKind.menuSaveMine();
+    kind().menuSaveMine();
 }
 
 // Integrated and handheld GPUs (ROUND26 "allyx": a ROG Xbox Ally X's Radeon 890M ran beta 9 "quite poorly"): the GPU
@@ -951,9 +848,9 @@ int lightenFor(const char* renderer)
             changed++;
         }
     };
-    for (const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : kind().table())
     {
-        set(row.var, presetKind.target(row, levelLow));
+        set(row.var, kind().target(row, levelLow));
     }
     for (const LightRow& row : igpuRows)
     {
@@ -1013,7 +910,7 @@ void igpuTestCmd()
     za::Vector<za::String> kept;
     auto                   each = [](auto&& f)
     {
-        for (const presetcore::Row& row : presetRows)
+        for (const presetcore::Row& row : kind().table())
         {
             f(row.var);
         }

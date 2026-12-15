@@ -12451,3 +12451,10 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 - Reproduced a dedicated e1m2 save with a blank title and 0/0 despite 24 monsters in the saved globals. Both save labels now use the same world message and current server snapshot. The classic comment stays bounded to 39 characters.
 - Campaign checks and Continue discovery run on the host. The menu and hub read the same result. Map and save package selection share the filesystem registry. Save loads pass the campaign into their own spawn, so a failed load cannot override a later spawn. No save format or network change.
 - The new campaign assertion failed before the fix and passed afterward. 95 multiplayer checks, 19 Continue checks, 12 model slots and 28 death/load checks passed. Both Windows release configurations and 326 independent translation units compiled.
+
+### 2026-12-15 — editor ownership, preset tables and graphics diagnostics
+
+- Pose Studio stores the seat that created the comparison grid. Both the grid and Subject page use the same host operations. Removal is checked before spawning because Quake can already reuse the old slot for another entity during startup. The regression reproduced slot 67 becoming a worn pack.
+- Shared preset rules and tables keep all 183 rows unchanged. Client modules retain menus, GPU detection and the headset's standalone budgets. The GL binary cache belongs to the device. Device storage requires a client module and an ownership review.
+- Crash reports work before the renderer is attached. An intentional Sys_Error in the mock retained safe mode and the last GL steps in the report.
+- Passing checks include 60 studio, 171 preset and run setup, 14 program cache, 14 GL startup, 78 multiplayer and 337 independent source compiles. Windows dedicated, both release configurations and Android native built. No headset run.

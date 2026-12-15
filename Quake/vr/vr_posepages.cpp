@@ -43,6 +43,11 @@ using namespace qvr;
 
 namespace qvr::posestudio::pages
 {
+int editorSeat()
+{
+    return seat::currentCtx({}).index();
+}
+
 namespace
 {
 
@@ -244,7 +249,7 @@ void respawn()
         D::say("Respawn: walk up to an armed humanoid first");
         return;
     }
-    const int num = hosted::replace(seat::currentCtx({}).index(), n->ent, choice);
+    const int num = hosted::replace(editorSeat(), n->ent, choice);
     if (num <= 0)
     {
         D::say(num < 0 ? "Respawn: not here" : va("%s could not be spawned here", A::kindSpawn(choice.kind)));
@@ -890,7 +895,7 @@ struct PagesTest
 {
     int            step{-1};
     int            wait{0};
-    int            oldEnt{0};
+    int            replacement{0};
     glm::vec3      oldAt{0.f};
     int            wantWeapon{0};
     agpose::Key    keyWas;
@@ -1241,15 +1246,14 @@ void testFrame()
                 check(agarmor::entityPieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
-                {
-                    test.oldEnt = n->ent;
-                    test.oldAt  = hosted::sample(n->ent).origin;
-                }
+                test.oldAt         = hosted::sample(n->ent).origin;
                 const int respawns = choice.respawns;
                 press(Subject, 5); // (Right >: made at once, as the flat studio's Subject menu)
-                test.wantWeapon = choice.weapon;
-                check(choice.weapon != 4 && choice.respawns == respawns + 1 && !choice.edited,
-                      "Right >: another weapon, the subject made again at once");
+                test.replacement = choice.from;
+                test.wantWeapon  = choice.weapon;
+                // replace verifies the old subject was freed before creating its successor.
+                check(choice.respawns == respawns + 1, "Respawn: removed the old subject and spawned its replacement");
+                check(choice.weapon != 4 && !choice.edited, "Right >: another weapon, the subject made again at once");
                 next(1);
             }
             else if (test.wait > 600)
@@ -1259,19 +1263,20 @@ void testFrame()
             }
             break;
         case 1: // the respawn: a new subject where the old one stood, with the weapon chosen
-            if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
+            if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
                 const auto e  = hosted::sample(n->ent);
                 const bool at = e.valid && glm::distance(e.origin, test.oldAt) < 2.f;
-                check(!hosted::sample(test.oldEnt).valid, "Respawn: the old one gone");
+                check(choice.from == n->ent, "Respawn: the displayed subject is the one the server created");
                 check(at, "Respawn: the new one where it stood");
                 check(e.valid && e.weapon == test.wantWeapon, "Respawn: holding the weapon chosen");
                 check(agarmor::entityPieces(n->ent) == 1, "Respawn: wearing the armour chosen");
-                check(!choice.edited && choice.from == n->ent, "Respawn: the page on the new subject");
+                check(!choice.edited, "Respawn: no pending edits on the new subject");
                 // < Right: the shotgun again (a gun: Align below), made at once
-                test.oldEnt = n->ent;
+
                 press(Subject, 3);
-                test.wantWeapon = choice.weapon;
+                test.replacement = choice.from;
+                test.wantWeapon  = choice.weapon;
                 check(choice.weapon == 4, "< Right: the shotgun again");
                 next(6);
             }
@@ -1282,7 +1287,7 @@ void testFrame()
             }
             break;
         case 6: // the shotgun grunt made again; Aim (on by default, as the flat studio's), the Aim pose, then Align
-            if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
+            if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
                 const auto e = hosted::sample(n->ent);
                 check(e.valid && e.weapon == 4, "< Right: the new subject holds the shotgun");

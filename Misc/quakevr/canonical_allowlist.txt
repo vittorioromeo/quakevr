@@ -75,7 +75,6 @@ fixed-player Quake/vr/vr_nav.cpp 5  # Scripted navigation scenes target the fixt
 fixed-player Quake/vr/vr_navshaft.cpp 1  # Shaft navigation fixture.
 fixed-player Quake/vr/vr_netragdoll_server.cpp 1  # Dedicated log reference slot only.
 fixed-player Quake/vr/vr_physics.cpp 1  # Grab benchmark fixture.
-fixed-player Quake/vr/vr_posecompare.cpp 1  # Primary studio subject.
 fixed-player Quake/vr/vr_ragtest.cpp 5  # Single-player scripted ragdoll fixture.
 fixed-player Quake/vr/vr_scenario.cpp 3  # Primary scene driver.
 fixed-player Quake/vr/vr_seatsync_server.cpp 4  # Two-seat test initiator.

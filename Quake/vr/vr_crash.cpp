@@ -52,6 +52,36 @@ extern "C" void VR_InstallZancleAssertHandler(void);
     #define QVR_BUILD_INFO QVR_VERSION "-dev build 0 (unknown) " __DATE__ " " __TIME__
 #endif
 
+#include "vr_crash_graphics.hpp"
+#include "vr_process.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
+namespace
+{
+// Crash reporting starts before static constructors and cannot wait on a lock.
+struct GraphicsReport
+{
+    za::Atomic<const qvr::crash::Graphics*> renderer{nullptr};
+};
+constinit qvr::mem::Process<GraphicsReport> graphicsReport;
+const char*                                 graphicsStatus()
+{
+    const auto* renderer = graphicsReport.renderer.loadSeqCst();
+    return renderer ? renderer->describe() : "not initialized";
+}
+int graphicsSteps(char* out, int size, int count)
+{
+    const auto* renderer = graphicsReport.renderer.loadSeqCst();
+    if (!renderer)
+        return 0;
+    renderer->markCrash();
+    return renderer->recent(out, size, count);
+}
+} // namespace
+void qvr::crash::attachGraphics(const Graphics& graphics)
+{
+    graphicsReport.renderer.storeSeqCst(&graphics);
+}
+
 extern "C" const char* VR_BuildInfo(void)
 {
     return QVR_BUILD_INFO;
@@ -88,14 +118,11 @@ extern "C" int VR_VersionIsDev(void)
         #include <crtdbg.h>
     #endif
 
-extern "C" void Con_DebugLog(const char* msg);                       // console.c: -condebug's qconsole.log
-extern "C" char com_gamedir[];                                       // common.c: the game folder (the report names it)
-extern "C" int  VR_GLRecentSteps(char* out, int outSize, int count); // vr_glsafe.cpp: the last GL breadcrumbs
-extern "C" void VR_GLStartupCrashed(void); // vr_glsafe.cpp: "== crashed" in gl_startup.log (the next start's safe mode)
+extern "C" void Con_DebugLog(const char* msg);     // console.c: -condebug's qconsole.log
+extern "C" char com_gamedir[];                     // common.c: the game folder (the report names it)
 extern "C" void VR_DiagnosticsEnd(int crashed);    // vr_diagnostics.cpp: diagnostics mode's logs copied
 extern "C" void VR_LogsIncident(const char* what); // vr_runlogs.cpp: the runtimes' logs copied into the run's folder
 extern "C" void LOG_Flush(void);                   // console.c: the buffered console log out
-extern "C" const char* VR_GLSafeDescribe(void);    // vr_glsafe.cpp: the run's GL safe mode
 
 /* Crash reports (docs/vr-port/TESTING.md, "Crash reports"). Every fatal end of the game writes one:
  *   - a crash: an exception no one handles (an access violation, a stack overflow, ...) on any thread: the unhandled
@@ -761,7 +788,7 @@ void appendHeader(const CrashRequest& req)
             t.wMinute,
             t.wSecond,
             (double)(GetTickCount64() - startTick) / 1000.0);
-    appendf("GPU: %s; GL safe mode %s\n", crashGpu[0] ? crashGpu : "no GL context yet", VR_GLSafeDescribe());
+    appendf("GPU: %s; GL safe mode %s\n", crashGpu[0] ? crashGpu : "no GL context yet", graphicsStatus());
     if (crashGlLimits[0])
         appendf("GL limits: %s\n", crashGlLimits);
     if (crashVr[0])
@@ -826,8 +853,7 @@ void tryGLSteps()
 {
     __try
     {
-        VR_GLStartupCrashed();
-        if (VR_GLRecentSteps(glSteps, sizeof(glSteps), 12) > 0)
+        if (graphicsSteps(glSteps, sizeof(glSteps), 12) > 0)
             appendf("\nLast GL steps (oldest first; each named before its GL calls ran):\n%s", glSteps);
     } __except (EXCEPTION_EXECUTE_HANDLER)
     {
@@ -1452,13 +1478,10 @@ extern "C" unsigned VR_DescribeCallers(char* out, int outSize, int skip, int dep
     #include <sys/stat.h>
     #include <unistd.h>
 
-extern "C" char com_gamedir[];                                       // common.c: the game folder (the report names it)
-extern "C" int  VR_GLRecentSteps(char* out, int outSize, int count); // vr_glsafe.cpp: the last GL breadcrumbs
-extern "C" void VR_GLStartupCrashed(void); // vr_glsafe.cpp: "== crashed" in gl_startup.log (the next start's safe mode)
+extern "C" char com_gamedir[];                     // common.c: the game folder (the report names it)
 extern "C" void VR_DiagnosticsEnd(int crashed);    // vr_diagnostics.cpp: diagnostics mode's logs copied
 extern "C" void VR_LogsIncident(const char* what); // vr_runlogs.cpp: the runtimes' logs copied into the run's folder
 extern "C" void LOG_Flush(void);                   // console.c: the buffered console log out
-extern "C" const char* VR_GLSafeDescribe(void);    // vr_glsafe.cpp: the run's GL safe mode
 
 namespace
 {
@@ -1586,12 +1609,11 @@ void writeReport(const char* what, void* const* frames, int count, int skip)
             com_gamedir[0] ? com_gamedir : "not set yet");
     appendf("GPU: %s\n", crashGpu[0] ? crashGpu : "not known yet");
     appendf("VR: %s\n", crashVr[0] ? crashVr : "not started");
-    appendf("GL safe mode: %s\n", VR_GLSafeDescribe());
+    appendf("GL safe mode: %s\n", graphicsStatus());
     if (crashGlLimits[0])
         appendf("GL limits: %s\n", crashGlLimits);
     char steps[1024];
-    VR_GLStartupCrashed();
-    if (VR_GLRecentSteps(steps, sizeof(steps), 8) > 0)
+    if (graphicsSteps(steps, sizeof(steps), 8) > 0)
         appendf("GL, last steps: %s\n", steps);
     appendf("Thread: %s (%lu)\n",
             pthread_equal(pthread_self(), mainThread) ? "main" : "not the main thread",
