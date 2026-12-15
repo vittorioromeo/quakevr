@@ -103,17 +103,16 @@ extern "C"
                // vr_mp_client_timeout (the client drops it: VR_ServerSilenceReason; vr_nethud.cpp): cl_main.c
     const char* VR_ServerSilenceReason(void); // (B16) the console's line of that drop
     const char* VR_NetHudLine(int line); // (B13) the net HUD's line (vr_net_hud; NULL: none; vr_nethud.cpp): gl_screen.c
-    void        VR_HostClearPrints(void);
-    const char* VR_HostName(void);
-    int         VR_HostAllowsInput(int multiplayer);
-    int         VR_IsActive(void); // nonzero while vr_enabled is set and a backend session is running and the current
-                                   // seat plays in it (mixed seats: the desk seat plays flat; SPLITSCREEN.md)
-    int VR_HeadsetUp(void);        // nonzero while a backend session is running, whichever seat is current: the
-                                   // runtime paces frames (no frame cap, no sleeping when unfocused)
-    int VR_Unpaced(void);          // nonzero while the mock headset runs frames unpaced (vr_mock_fast, the game's clock
-                                   // fixed): no frame cap
-    int VR_SkipScreen(void);       // SCR_UpdateScreen: nonzero to skip this frame's drawing (vr_mock_fast 2: unpaced
-                                   // frames aren't drawn)
+    void VR_HostClearPrints(void);
+    int  VR_HostAllowsInput(int multiplayer);
+    int  VR_IsActive(void);     // nonzero while vr_enabled is set and a backend session is running and the current
+                                // seat plays in it (mixed seats: the desk seat plays flat; SPLITSCREEN.md)
+    int VR_HeadsetUp(void);     // nonzero while a backend session is running, whichever seat is current: the
+                                // runtime paces frames (no frame cap, no sleeping when unfocused)
+    int VR_Unpaced(void);       // nonzero while the mock headset runs frames unpaced (vr_mock_fast, the game's clock
+                                // fixed): no frame cap
+    int VR_SkipScreen(void);    // SCR_UpdateScreen: nonzero to skip this frame's drawing (vr_mock_fast 2: unpaced
+                                // frames aren't drawn)
     void VR_HeadlessView(void); // ... and instead: the eyes' views and view entities set up (what the game reads), no GL
     int VR_DebugWindowUnfocused(void); // main loop: vr_debug_window_unfocused (the flat screen's background sleep, tests)
     int VR_UnfocusedFullRate(void); // main loop: vr_window_unfocused_rate 1: no sleep for a lost focus on a flat screen

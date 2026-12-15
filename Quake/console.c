@@ -878,6 +878,7 @@ const char *Con_Quakebar (int len)
 
 	len = q_min(len, (int)sizeof(bar) - 2);
 	len = q_min(len, con_linewidth);
+	if (len < 2) return ""; // QVR: no end caps before console initialization
 
 	bar[0] = '\35';
 	for (i = 1; i < len - 1; i++)

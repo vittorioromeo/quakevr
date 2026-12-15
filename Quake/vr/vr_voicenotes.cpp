@@ -337,6 +337,9 @@ void saveContext(const za::String& base, const za::String& when)
     za::String          text;
     text += va("mode: %s\n", modeName()); // (the first line: where the note came from, a headset or the flat screen)
     text += va("time: %s\n", when.cStr());
+    const int recordingSeat = CL_SeatIndex();
+    if (CL_SeatCount() > 1)
+        text += va("local seat: %d\n", recordingSeat + 1);
     text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
     text += va("game time: %.1f s\n", cl.time);
     text += va("position: %.0f %.0f %.0f\n", player.origin[0], player.origin[1], player.origin[2]);
@@ -361,7 +364,7 @@ void saveContext(const za::String& base, const za::String& when)
     {
         text += "recording mode: on (vr_recording_clean 1: no messages, centre prints or tips, in the headset too)\n";
     }
-    notectx::describe(text);
+    notectx::describe(text, recordingSeat);
     if (!menuNoteContext.empty()) // (a menu note: its "menu:" lines -- page, section, item, cvar, kind)
     {
         text += menuNoteContext; // (the menu ends every line with its newline)

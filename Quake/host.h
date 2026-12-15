@@ -106,6 +106,7 @@ extern "C"
     qboolean Host_WriteConfigurationToFile(
         const char* name); // QVR: one config file (vr_config_test: the game folder's, failing on purpose)
     void Host_Resetdemos(void);
+    void Host_ReloadGame(const char* paths, qboolean vrCampaign); // QVR: validated game directories
 
     void     Host_SavegameComment(char text[SAVEGAME_COMMENT_LENGTH + 1]);
     void     Host_WaitForSaveThread(void);

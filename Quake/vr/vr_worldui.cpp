@@ -1,6 +1,7 @@
 // vr_worldui.cpp -- see vr_worldui.hpp.
 
 #include "vr_worldui.hpp"
+#include "vr_api_content.h"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_api_phys.h" // (VR_ClientCarvedLine)
@@ -88,7 +89,7 @@ using namespace qvr;
 namespace
 {
 
-constexpr const char* className = "func_vr_worldui";
+constexpr const char* className = QVR_WORLDUI_CLASS;
 constexpr int         maxPanels = 32;
 // The page's whole canvas (the menus' panel: its 320 x vr_menu_height rows filling its height), each panel's drawn into
 // it in turn, its clip copied out to the panel's own image. canvasHeight pixels high, the window's shape (the 2D pass
@@ -1451,11 +1452,6 @@ extern "C" int VR_WorldUiWaiting()
 extern "C" int VR_WorldUiAttack(int down)
 {
     return worldui::attack(down != 0) ? 1 : 0;
-}
-
-extern "C" int VR_ClientOnlyClass(const char* classname)
-{
-    return classname && !q_strcasecmp(classname, className) ? 1 : 0;
 }
 
 namespace

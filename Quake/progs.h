@@ -35,13 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C" {
 #endif
 
-typedef enum showbboxflags_t
-{
-	SHOWBBOX_LINK_NONE		= 0,
-	SHOWBBOX_LINK_OUTGOING	= 1,
-	SHOWBBOX_LINK_INCOMING	= 2,
-	SHOWBBOX_LINK_BOTH		= SHOWBBOX_LINK_OUTGOING | SHOWBBOX_LINK_INCOMING,
-} showbboxflags_t;
+// QVR: highlight state belongs to the debug view
 
 typedef union eval_s
 {
@@ -73,8 +67,7 @@ typedef struct edict_s
 	float		oldframe;
 	float		oldthinktime;
 
-	int					showbboxframe;		/* last render frame this entity was highlighted by r_showbboxes & co */
-	showbboxflags_t		showbboxflags;		/* highlighted entity link types */
+	// QVR: debug queries leave simulation state untouched
 
 	float		freetime;		/* sv.time when the object was freed */
 	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */

@@ -45,7 +45,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
-#include "vr/vr_api_client.h"
 #include "cvar_type.h"
 // QVR END
 
@@ -757,7 +756,7 @@ nextmsg:
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on
 				// QVR END
 				if (ret == 1)
-					Cmd_ExecuteString (s, src_client);
+					SV_RunClientCommand (host_client, s); // QVR: client origin
 				else if (ret == 0) // QVR: was else (ret 2: dropped quietly, above)
 					Con_DPrintf("%s tried to %s\n", host_client->name, s);
 				break;
@@ -830,8 +829,24 @@ void SV_RunClients (void)
 // always pause in single player if in console or menus
 // QVR: unless the game runs on under the menu (live preview): his moves (0 there: VR_AdjustMove) still think, so his
 // friction stops him; without it the world moved him on at his last walking speed
-		if (!sv.paused && !VR_RuntimeMenuPause () && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1)) // QVR: the runtime's menu pauses; the harness's lockstep holds; splitscreen's menus (scr_splitpause)
+		if (!sv.paused && !VR_LockstepHolds () && VR_HostAllowsInput (svs.maxclients > 1)) // QVR: the runtime's menu pauses; the harness's lockstep holds; splitscreen's menus (scr_splitpause)
 			SV_ClientThink ();
 	}
 }
 
+
+// QVR BEGIN: legacy handlers use host_client. Scope it to the sender, including nested QC commands.
+void SV_RunClientCommand (client_t *sender, const char *text)
+{
+	const char *refused;
+	client_t *previous = host_client;
+	host_client = sender;
+	if (!Cmd_FromClient (text, &refused) || refused)
+	{
+		Con_DPrintf ("%s tried to %s\n", sender->name, text);
+		if (refused)
+			SV_ClientPrintf ("%s: refused, only the server's console may\n", refused);
+	}
+	host_client = previous;
+}
+// QVR END

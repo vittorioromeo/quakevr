@@ -54,6 +54,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_clipboard.h"
+#include "SDL_timer.h"
+#include "vr/vr_tracy.h"
+#include "cl_window.h"
 #include "SDL_error.h"
 #include "bgmusic.h"
 #include "vr/vr_api_host.h"
@@ -1385,3 +1388,54 @@ void CL_Init (void)
 	Cmd_AddCommand_ServerCommand ("v_water", V_Water_f);
 }
 
+
+// QVR BEGIN: client forwarding moved from cmd.c
+void CL_ForwardCommand (void)
+{
+	if (cls.state != ca_connected)
+	{
+		Con_Printf ("Can't \"%s\", not connected\n", Cmd_Argv(0));
+		return;
+	}
+
+	if (cls.demoplayback)
+		return;		// not really connected
+
+	// QVR: (mpoverflow) written with no check, it overflowed cls.message (4096 B) when the client's own commands, or
+	// many forwarded ones while the server had not acknowledged the last message, had filled it: a Host_Error, the game
+	// gone. Now one whole command, held for a later frame while it does not fit (vr/vr_client.cpp).
+	{
+		// QVR: forwarded as one message, one too long refused (VR_ForwardToServer); was SZ_Print of the name, then the args
+		const qboolean named = q_strcasecmp (Cmd_Argv(0), "cmd") != 0;
+		const char *args = Cmd_Argc() > 1 ? Cmd_Args() : "\n";
+		char text[4000];
+		const int n = q_snprintf (text, sizeof (text), "%s%s%s", named ? Cmd_Argv(0) : "", named ? " " : "", args ? args : "");
+		if (n < 0 || n >= (int) sizeof (text))
+		{
+			Con_Printf ("\x02" "\"%s\" not sent: %d characters, more than a message holds\n", Cmd_Argv(0), n);
+			return;
+		}
+		VR_ForwardToServer (text);
+	}
+}
+// QVR END
+
+// QVR BEGIN: interactive pacing belongs to the window, outside the server loop.
+void CL_IdleWindow (void)
+{
+	const qboolean testbg = getenv ("QVR_TEST_BACKGROUND") != NULL;
+	const qboolean unfocused = !VR_UnfocusedFullRate () &&
+		(VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ()));
+
+	// The headset runtime paces its own frames, even with an unfocused mirror.
+	if ((unfocused || (cl.paused && !testbg)) && !VR_HeadsetUp ())
+	{
+		VR_TRACY_DETAIL (1, "frame: unfocused sleep", SDL_Delay(16));
+	}
+	scr_skipupdate = !testbg && VID_IsMinimized () && !VR_HeadsetUp ();
+	if (scr_skipupdate)
+	{
+		VR_TRACY_DETAIL (1, "frame: minimized sleep", SDL_Delay(32));
+	}
+}
+// QVR END

@@ -47,6 +47,17 @@ The game starts with a Cbuf_AddText ("exec quake.rc\n"); Cbuf_Execute ();
 
 */
 
+// QVR BEGIN: optional interactive host bindings. The command queue never owns client state.
+typedef struct
+{
+	int count;
+	int (*current) (void);
+	int (*selectSeat) (int);
+	void (*menuOpened) (void);
+	void (*forward) (void);
+} cmd_seats_t;
+const cmd_seats_t *Host_CommandSeats (void);
+// QVR END
 void Cbuf_Init (void);
 extern qboolean config_not_loaded; // QVR: the saved config could not be run: not written over (Host_WriteConfiguration)
 // allocates an initial text buffer that will grow as needed
@@ -154,6 +165,7 @@ void Cmd_TokenizeString (const char *text);
 void Cmd_AddArg (const char *arg);
 
 qboolean Cmd_ExecuteString (const char *text, cmd_source_t src);
+qboolean Cmd_FromClient (const char *text, const char **refused); // QVR: accepted, unknown or refused by name
 // Parses a single line of text into arguments and tries to execute it.
 // The text can come from the command buffer, a remote client, or stdin.
 

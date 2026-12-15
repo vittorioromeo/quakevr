@@ -159,7 +159,6 @@ Quake/gl_rlight.c|r_lightbuffer 1
 Quake/gl_rlight.c|stereo_clusters_serial 1
 Quake/gl_rlight.c|stereo_numlights 1
 Quake/gl_rmain.c|bbox_edicts 1
-Quake/gl_rmain.c|bbox_linked 1
 Quake/gl_rmain.c|cl_modtype_ofs 1
 Quake/gl_rmain.c|cl_sorted_visedicts 1
 Quake/gl_rmain.c|d_lightstylevalue 1
@@ -796,7 +795,7 @@ Quake/vr/iw/gl_rmain_zoned.c|r_zoned_world 1
 Quake/vr/iw/gl_screen_drawsbar.c|@cl 3
 Quake/vr/iw/gl_screen_drawsbar.c|@cls 2
 Quake/vr/iw/gl_screen_drawsbar.c|@r_refdef 2
-Quake/vr/iw/gl_screen_drawsbar.c|@sv 8
+Quake/vr/iw/gl_screen_drawsbar.c|@sv 7
 Quake/vr/iw/gl_screen_drawsbar.c|scr_seatscopes 1
 Quake/vr/iw/gl_screen_seattiles.c|@r_refdef 1
 Quake/vr/iw/gl_screen_seattiles.c|@sv 4
@@ -2465,7 +2464,7 @@ Quake/vr/vr_foegrab_client.cpp|@cl 1
 Quake/vr/vr_foegrab_client.cpp|@currentCtx 1
 Quake/vr/vr_foegrab_diag.cpp|@playerEdict 1
 Quake/vr/vr_foegrab_diag.cpp|@qcvm 24
-Quake/vr/vr_foegrab_diag.cpp|@sv 14
+Quake/vr/vr_foegrab_diag.cpp|@sv 13
 Quake/vr/vr_foegrab_diag.cpp|neckTestNum 1
 Quake/vr/vr_foegrab_internal.hpp|grabDiag 1
 Quake/vr/vr_foegrab_internal.hpp|holders 1
@@ -3623,9 +3622,6 @@ Quake/vr/vr_normalmaps.cpp|heightmask_height 1
 Quake/vr/vr_normalmaps.cpp|heightmask_made 1
 Quake/vr/vr_normalmaps.cpp|heightmask_numtris 1
 Quake/vr/vr_normalmaps.cpp|pendingSkinNormals 1
-Quake/vr/vr_notectx.cpp|@localPlayer 1
-Quake/vr/vr_notectx.cpp|@qcvm 6
-Quake/vr/vr_notectx.cpp|@sv 5
 Quake/vr/vr_notectx.cpp|changes 1
 Quake/vr/vr_notectx.cpp|consoleCount 1
 Quake/vr/vr_notectx.cpp|consoleNext 1
@@ -4007,8 +4003,8 @@ Quake/vr/vr_profile_systems.cpp|ringCount 1
 Quake/vr/vr_profile_systems.cpp|ringNext 1
 Quake/vr/vr_profile_systems.cpp|second 1
 Quake/vr/vr_profile_systems.cpp|secondStart 1
-Quake/vr/vr_progs.cpp|@qcvm 43
-Quake/vr/vr_progs.cpp|@sv 42
+Quake/vr/vr_progs.cpp|@qcvm 40
+Quake/vr/vr_progs.cpp|@sv 41
 Quake/vr/vr_progs.cpp|extSpawnParms 1
 Quake/vr/vr_progs.cpp|gameCodeChecked 1
 Quake/vr/vr_progs.cpp|gameCodeNotice 1
@@ -4314,7 +4310,6 @@ Quake/vr/vr_seated.cpp|crouch 1
 Quake/vr/vr_seatgesture_test.cpp|@cl 3
 Quake/vr/vr_seatlocal.cpp|@cl 6
 Quake/vr/vr_seatlocal.cpp|@r_refdef 4
-Quake/vr/vr_seatlook.cpp|@seat::current 1
 Quake/vr/vr_seatmaps_test.cpp|@cl 1
 Quake/vr/vr_seatmaps_test.cpp|@cls 1
 Quake/vr/vr_seatmenu.cpp|@seat::at 24

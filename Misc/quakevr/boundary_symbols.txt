@@ -140,7 +140,6 @@ server -> client ?embedArmPastCmOf@avatar@qvr@@YAMHH@Z
 server -> client ?embedArmPastFromOf@avatar@qvr@@YAXHHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?end@profile@qvr@@YAXXZ
 server -> client ?entryOf@layout@beastarmour@qvr@@YAPEBUSlot@123@AEBUBeastarmourKind@123@HH@Z
-server -> client ?evaluating@motion@qvr@@YA_NXZ
 server -> client ?event@highlights@qvr@@YAXPEBDM00N@Z
 server -> client ?exitBoardName@setup@qvr@@YAPEBDXZ
 server -> client ?expandPaths@menu@qvr@@YA?AVString@za@@VStringView@4@HPEAH@Z
@@ -246,7 +245,6 @@ server -> client ?knownWearer@detail@agarmor@qvr@@YA_NPEBD@Z
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
 server -> client ?landSpot@grass@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?lastHovered@checklist@qvr@@YA_NAEAVString@za@@0AEAHAEAN@Z
 server -> client ?lateCounts@brushlight@qvr@@YAXAEAH0@Z
 server -> client ?layout@brushlight@qvr@@YAXAEBV?$Vector@UFace@brushlight@qvr@@@za@@AEAV?$Vector@UMap@brushlight@qvr@@@4@@Z
 server -> client ?leavingTurn@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@H_NMAEBU34@AEAU34@@Z
@@ -280,7 +278,6 @@ server -> client ?madeFor@mapinstall@qvr@@YA?AVString@za@@AEBUEntry@mapindex@2@@
 server -> client ?makePending@icons@toolgun@qvr@@YAXH@Z
 server -> client ?mantleTestRunning@flatmove@qvr@@YA_NXZ
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
-server -> client ?mark@checklist@qvr@@YAHH@Z
 server -> client ?marker@detail@posestudio@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@5@@Z
 server -> client ?marksOf@geomodtex@qvr@@YA?AUMarks@12@PEBD@Z
 server -> client ?matching@gorepresets@qvr@@YAHXZ
@@ -332,7 +329,6 @@ server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?playerBox@teleport@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?playerFits@carveobs@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?playerPlate@detail@agarmor@qvr@@YAXHHHPEAM@Z
-server -> client ?playing@motion@qvr@@YA_NXZ
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
 server -> client ?pose@detail@posestudio@qvr@@YAHXZ
@@ -380,8 +376,6 @@ server -> client ?releaseShift@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@HH@Z
 server -> client ?remoteAim@local@toolgun@qvr@@YAXAEAUAim@123@QEBM1M@Z
 server -> client ?removeOn@decals@qvr@@YAXHAEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?renderedVertices@disarmview@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
-server -> client ?replayCost@motion@qvr@@YAXAEAN0@Z
-server -> client ?replayStats@motion@qvr@@YAXAEA_KAEAH1AEAN@Z
 server -> client ?replica@observation@climbrope@qvr@@YAPEBUReplica@123@H@Z
 server -> client ?replicaBrushes@carveview@qvr@@YAXV?$FunctionRef@$$A6AXPEBDPEBM1HH_N@Z@za@@@Z
 server -> client ?replicaCount@observation@climbrope@qvr@@YAHXZ
@@ -554,7 +548,6 @@ server -> client ?viewTriangles@detail@hitmodel@qvr@@YA_NHPEBUqmodel_s@@AEAUFram
 server -> client ?vrAlignBusy@rigstudio@qvr@@YA_NXZ
 server -> client ?vrAutoFixStep@rigstudio@qvr@@YA_NAEBUNote@posestudio@2@HH@Z
 server -> client ?vrWeaponsFor@rigstudio@qvr@@YA_NHHAEAH0@Z
-server -> client ?wallFrameTime@motion@qvr@@YANXZ
 server -> client ?wallOffset@probe@drill@qvr@@YAMXZ
 server -> client ?wallPush@handpose@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
 server -> client ?wallTestChainLinks@observation@climbrope@qvr@@YAXAEAULinks@123@@Z
@@ -706,4 +699,3 @@ shared -> server ?worldSolidPlanes@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0AEAV?
 shared -> server VR_GeomodClipWorld
 shared -> server VR_HostsWorld
 shared -> server VR_IsRuntimeBrushModel
-shared -> server VR_NoteCvarChanging

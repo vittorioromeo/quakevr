@@ -326,6 +326,10 @@ inline void setFieldFloat(edict_t* ent, int ofs, float value)
 
 // A function of the current qcvm by name (0 when absent).
 [[nodiscard]] func_t findFunction(const char* name);
+// Diagnostics in the active server VM. Entity references are byte offsets, not edict numbers.
+[[nodiscard]] edict_t*    edictFromReference(int ref);
+[[nodiscard]] const char* modelNameOf(const edict_t* entity);
+[[nodiscard]] const char* functionName(func_t id);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Canonical engine-access helpers (docs/vr-port/CODE_STYLE.md, "Canonical helpers").

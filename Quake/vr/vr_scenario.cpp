@@ -32,7 +32,7 @@
 #include "vr_mapindex.hpp"
 #include "vr_mapinstall.hpp"
 #include "vr_mem.hpp"
-#include "vr_notectx.hpp"
+#include "vr_local_events.hpp"
 #include "vr_progs.hpp"
 #include "vr_testbatch.hpp"
 #include "vr_trace_server.hpp"
@@ -1608,7 +1608,7 @@ bool start(const char* id, const char* hint)
     }
     if (!runAll)
     {
-        notectx::testRun(state.run.id.cStr()); // (named in the voice notes that follow)
+        localEvents::testRun(state.run.id.cStr()); // (named in the voice notes that follow)
     }
     return true;
 }

@@ -38,8 +38,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progdefs.h"
-#include "progs.h"
-#include "server.h"
+#include "q_debug_boxes.h"
+#include "vr/vr_host_status.h"
 #include "console.h"
 #include "wad.h"
 #include "vid.h"
@@ -177,7 +177,7 @@ extern	cvar_t	crosshair;
 extern	cvar_t	con_notifyfade;
 extern	cvar_t	con_notifyfadetime;
 
-extern	edict_t	**bbox_linked;
+extern debug_boxes_t bbox_edicts; // QVR: local developer overlay
 extern	cvar_t	r_showfields;
 extern	cvar_t	r_showfields_align;
 
@@ -1403,14 +1403,15 @@ static void SCR_ProjToCanvas (const vec3_t proj, const canvasmap_t *remap, float
 SCR_GetEntityBottom
 ==============
 */
-static void SCR_GetEntityBottom (const edict_t *ed, vec3_t pos)
+// QVR BEGIN: read the local debug snapshot instead of switching into the server VM
+static void SCR_GetEntityBottom (const debug_box_t *ed, vec3_t pos)
 {
-	pos[0] = ed->v.origin[0] + (ed->v.mins[0] + ed->v.maxs[0]) * 0.5f;
-	pos[1] = ed->v.origin[1] + (ed->v.mins[1] + ed->v.maxs[1]) * 0.5f;
-	pos[2] = ed->v.origin[2] + ed->v.mins[2];
+	pos[0] = ed->origin[0] + (ed->mins[0] + ed->maxs[0]) * 0.5f;
+	pos[1] = ed->origin[1] + (ed->mins[1] + ed->maxs[1]) * 0.5f;
+	pos[2] = ed->origin[2] + ed->mins[2];
 
 	// If it's a point entity, move anchor point down by 8 units to avoid overlapping debug visualization
-	if (VectorCompare (ed->v.mins, ed->v.maxs))
+	if (VectorCompare (ed->mins, ed->maxs))
 		pos[2] -= 8.f;
 }
 
@@ -1419,17 +1420,17 @@ static void SCR_GetEntityBottom (const edict_t *ed, vec3_t pos)
 SCR_GetEntityCenter
 ==============
 */
-static void SCR_GetEntityCenter (const edict_t *ed, vec3_t pos)
+static void SCR_GetEntityCenter (const debug_box_t *ed, vec3_t pos)
 {
-	if (!VectorCompare (ed->v.mins, ed->v.maxs))
+	if (!VectorCompare (ed->mins, ed->maxs))
 	{
-		pos[0] = ed->v.origin[0] + (ed->v.mins[0] + ed->v.maxs[0]) * 0.5f;
-		pos[1] = ed->v.origin[1] + (ed->v.mins[1] + ed->v.maxs[1]) * 0.5f;
-		pos[2] = ed->v.origin[2] + (ed->v.mins[2] + ed->v.maxs[2]) * 0.5f;
+		pos[0] = ed->origin[0] + (ed->mins[0] + ed->maxs[0]) * 0.5f;
+		pos[1] = ed->origin[1] + (ed->mins[1] + ed->maxs[1]) * 0.5f;
+		pos[2] = ed->origin[2] + (ed->mins[2] + ed->maxs[2]) * 0.5f;
 	}
 	else
 	{
-		VectorCopy (ed->v.origin, pos);
+		VectorCopy (ed->origin, pos);
 	}
 }
 
@@ -1548,9 +1549,9 @@ static void SCR_DrawEdictInfo (void)
 	float		x, y;
 	canvasmap_t	proj2canvas;
 	vec3_t		crosshair, focus, anchor, proj, bgcolor;
-	edict_t		*ed;
+	const debug_box_t *ed;
 
-	if (VEC_SIZE (bbox_linked) == 0 && VEC_SIZE (r_pointfile) == 0)
+	if (VEC_SIZE (bbox_edicts.linked) == 0 && VEC_SIZE (r_pointfile) == 0)
 		return;
 
 	GL_SetCanvas (CANVAS_INFO);
@@ -1573,20 +1574,18 @@ static void SCR_DrawEdictInfo (void)
 		SCR_DrawKeyValueOverlay (x, y, scr_edictoverlaystrings, rgb_black);
 	}
 
-	if (VEC_SIZE (bbox_linked) == 0)
+	if (VEC_SIZE (bbox_edicts.linked) == 0)
 		return;
 
-	PR_SwitchQCVM (&sv.qcvm);
-
-	SCR_GetEntityCenter (bbox_linked[0], focus);
+	SCR_GetEntityCenter (&bbox_edicts.boxes[bbox_edicts.linked[0]], focus);
 	SCR_ClipToFrustum (focus, crosshair);
 
 	// Show edict numbers and classnames for all highlighted entities.
 	// Note: reversed order, so that the focused entity is drawn last,
 	// on top of all the others.
-	for (i = (int) VEC_SIZE (bbox_linked) - 1; i >= 0; i--)
+	for (i = (int) VEC_SIZE (bbox_edicts.linked) - 1; i >= 0; i--)
 	{
-		ed = bbox_linked[i];
+		ed = &bbox_edicts.boxes[bbox_edicts.linked[i]];
 
 		// Compute anchor point
 		if (i == 0)
@@ -1610,15 +1609,15 @@ static void SCR_DrawEdictInfo (void)
 		// Simple overlay: centered edict number and classname (if not empty)
 		VEC_CLEAR (scr_edictoverlaystrings);
 		MultiString_Append (&scr_edictoverlaystrings, "");
-		MultiString_Append (&scr_edictoverlaystrings, va ("edict %d", NUM_FOR_EDICT (ed)));
-		if (ed->v.classname)
+		MultiString_Append (&scr_edictoverlaystrings, va ("edict %d", ed->number));
+		if (bbox_edicts.names[ed->name])
 		{
 			MultiString_Append (&scr_edictoverlaystrings, "");
-			MultiString_Append (&scr_edictoverlaystrings, PR_GetString (ed->v.classname));
+			MultiString_Append (&scr_edictoverlaystrings, bbox_edicts.names + ed->name);
 		}
 
 		// Set background color based on link type
-		switch (ed->showbboxflags)
+		switch (ed->links)
 		{
 		default:
 		case SHOWBBOX_LINK_NONE:		VectorSet (bgcolor, 0.f,	0.f,	0.f); break;
@@ -1633,7 +1632,7 @@ static void SCR_DrawEdictInfo (void)
 	// Show all relevant entity fields for the highlighted entity (first in bbox_linked)
 	if (r_showfields.value)
 	{
-		ed = bbox_linked[0];
+		ed = &bbox_edicts.boxes[bbox_edicts.linked[0]];
 
 		// Compute anchor point
 		SCR_GetEntityBottom (ed, anchor);
@@ -1650,24 +1649,19 @@ static void SCR_DrawEdictInfo (void)
 		// Build overlay text: first 2 lines are entity number and classname
 		VEC_CLEAR (scr_edictoverlaystrings);
 		MultiString_Append (&scr_edictoverlaystrings, "Edict");
-		MultiString_Append (&scr_edictoverlaystrings, va ("%d", NUM_FOR_EDICT (ed)));
+		MultiString_Append (&scr_edictoverlaystrings, va ("%d", ed->number));
 		COM_TintString ("classname", tinted, sizeof (tinted));
 		MultiString_Append (&scr_edictoverlaystrings, tinted);
-		MultiString_Append (&scr_edictoverlaystrings, PR_GetString (ed->v.classname));
+		MultiString_Append (&scr_edictoverlaystrings, bbox_edicts.names + ed->name);
 
 		// Add all relevant fields, excluding classname (already added to the header)
-		for (i = 1; i < qcvm->progs->numfielddefs; i++)
+		for (size_t offset = 0; offset < VEC_SIZE (bbox_edicts.fields);)
 		{
-			stringview_t	line;
-			const char		*val;
-			ddef_t			*d = &qcvm->fielddefs[i];
-
-			if (d->ofs*4 == offsetof (entvars_t, classname) || !ED_IsRelevantField (ed, d))
-				continue;
-
-			COM_TintString (PR_GetString (d->s_name), tinted, sizeof (tinted));
-			val = ED_FieldValueString (ed, d);
-
+			stringview_t line;
+			const char *key = bbox_edicts.fields + offset;
+			const char *val = key + strlen (key) + 1;
+			offset += strlen (key) + strlen (val) + 2;
+			COM_TintString (key, tinted, sizeof (tinted));
 			while (COM_ParseLine (&val, &line))
 			{
 				MultiString_Append (&scr_edictoverlaystrings, tinted);
@@ -1679,8 +1673,7 @@ static void SCR_DrawEdictInfo (void)
 
 		SCR_DrawKeyValueOverlay (x, y, scr_edictoverlaystrings, rgb_black);
 	}
-
-	PR_SwitchQCVM (NULL);
+	// QVR END
 }
 
 

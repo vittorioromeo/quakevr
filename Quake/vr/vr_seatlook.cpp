@@ -225,7 +225,7 @@ bool lookVar(const cvar_t* var)
 void lookOwn(cvar_t* var)
 {
     const int s = current().index;
-    if (s <= 0 || s >= maxSeats || lookOwns(s, var))
+    if (s <= 0 || s >= maxSeats || !lookVar(var) || lookOwns(s, var))
     {
         return;
     }
@@ -334,18 +334,6 @@ extern "C" void VR_SeatLookWrite(cfgtext_t* f)
                 CfgText_Printf(f, "seat_look %d %s \"%s\"\n", s + 1, look.vars[i].var->name, lookString(s, look.vars[i].var));
             }
         }
-    }
-}
-
-// cvar.c's Cvar_SetQuick while a seat 2-4 is current: one of the look's settings set then (its Customize page, "seat 2
-// name ...", "seat 2 color ...") becomes that seat's own first, so the set never reaches seat 1's
-extern "C" void VR_SeatLookSetting(cvar_t* var)
-{
-    using namespace qvr::seat;
-    const int s = current().index;
-    if (s > 0 && s < maxSeats && !lookOwns(s, var) && lookVar(var))
-    {
-        lookOwn(var);
     }
 }
 

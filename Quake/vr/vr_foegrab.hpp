@@ -102,9 +102,9 @@ int packLift(edict_t* player, edict_t* m);
 // Client: whether `hand` holds an enemy now.
 [[nodiscard]] bool holding(int hand);
 
-// A voice note's context (vr_notectx.cpp): what the first player's `hand` (HAND_OFF, HAND_MAIN) holds of an enemy now,
+// A voice note's context (vr_notectx_server.cpp, active VM): what the given player's `hand` (HAND_OFF, HAND_MAIN) holds of an enemy now,
 // a line ("monster_army #34 by the head, hold 0.80 ..."; the two-hand moves' state after it), "" nothing. The server's.
-[[nodiscard]] za::String noteHand(int hand);
+[[nodiscard]] za::String noteHand(const edict_t* player, int hand);
 
 // Client: the drawn `hand`'s place (its controller's `pos`, turned `rot`) moved so that its palm is on the spot it
 // holds, eased on and off. Returns how far it is on it, 0 (the controller's) .. 1.

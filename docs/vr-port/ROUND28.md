@@ -12391,3 +12391,9 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
   compiler and scanner checks. Campaign death/load 28, split mixed 110, pad menus 14,
   seat menus 52, split rendering 371, visor 37, save/load 30, AD world interactions passed.
   Android native build and 77 dedicated multiplayer checks passed.
+
+### 2026-12-15 - Explicit command senders, view-only overlays and seat-aware diagnostics
+
+- Render debug overlays from a server snapshot only on request. The renderer no longer reads or mutates live server entities. Voice notes capture the recording seat's settings and loopback diagnostics. Settings and scenario notifications still arrive synchronously.
+- Shared command dispatch takes an explicit sender for network commands. The host provides local seat selection only when available. The filesystem delegates game reload to the host. Window pacing lives on the client and a dedicated game change skips console decoration. Five mixed native units remain.
+- Windows interactive, dedicated, both release checks and Android native built. Compiler boundary probes and architecture ceilings passed. Checked overlay captures on e1m1, two-seat notes (6), menu pause (8), seat menus (52), map changes (254), coop spawn (42), death load (28), AD hub (10), four-seat matrix (89), dedicated command permissions, join, coop, lockstep and campaign following (69). Campaign follow passed again after guarding the console divider.

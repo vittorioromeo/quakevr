@@ -32,8 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
+#include "q_debug_boxes.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -139,42 +138,37 @@ static void R_ShowbboxesFilter_f (void)
 R_ShowbboxesFilter_Completion_f -- tab completion for r_showbboxes_filter
 ====================
 */
+// QVR BEGIN: linked entity completion uses the same snapshot as the overlay.
+extern debug_boxes_t bbox_edicts;
+
+static void R_CompleteLinked (const char *partial, const char *format)
+{
+	for (int i = 0; i < (int)VEC_SIZE (bbox_edicts.linked); i++)
+	{
+		const debug_box_t *ed = &bbox_edicts.boxes[bbox_edicts.linked[i]];
+		Con_AddToTabList (va (format, ed->number), partial, bbox_edicts.names + ed->name);
+	}
+}
+
+static void R_CompleteEdict (const char *partial)
+{
+	if (Cmd_Argc () <= 2)
+		R_CompleteLinked (partial, "%d");
+}
+
+static void R_CompleteClass (const char *name, const char *partial)
+{
+	Con_AddToTabList (name, partial, "#");
+}
+
 static void R_ShowbboxesFilter_Completion_f (const char *partial)
 {
-	extern edict_t *sv_player;
-	extern edict_t **bbox_linked;
-	qcvm_t	*oldvm;
-	edict_t	*ed;
-	int		i;
-
-	if (!sv.active)
-		return;
-
-	PR_PushQCVM (&sv.qcvm, &oldvm);
-
 	if (*partial == '#')
-	{
-		for (i = 0; i < (int) VEC_SIZE (bbox_linked); i++)
-		{
-			ed = bbox_linked[i];
-			Con_AddToTabList (va ("#%d", NUM_FOR_EDICT (ed)), partial, PR_GetString (ed->v.classname));
-		}
-	}
+		R_CompleteLinked (partial, "#%d");
 	else
-	{
-		for (i = 1, ed = NEXT_EDICT (qcvm->edicts); i < qcvm->num_edicts; i++, ed = NEXT_EDICT (ed))
-		{
-			const char *name;
-			if (ed == sv_player || ed->free || !ed->v.classname)
-				continue;
-			name = PR_GetString (ed->v.classname);
-			if (*name)
-				Con_AddToTabList (name, partial, "#");
-		}
-	}
-
-	PR_PopQCVM (oldvm);
+		SV_DebugClassnames (CL_SeatIndex (), partial, R_CompleteClass);
 }
+// QVR END
 
 /*
 ====================
@@ -368,6 +362,11 @@ void R_Init (void)
 	Cmd_AddCommand ("vr_world_fragments", R_WorldFragments_f); // QVR: (r_world.c)
 	Cmd_AddCommand ("vr_model_fragments", R_ModelFragments_f); // QVR: (gl_rmain.c)
 	Cmd_AddCommand ("pointfile", R_ReadPointFile_f);
+	// QVR BEGIN: the interactive client supplies completion for the server command
+	cmd = Cmd_FindCommand ("edict");
+	if (cmd)
+		cmd->completion = R_CompleteEdict;
+	// QVR END
 	cmd = Cmd_AddCommand ("r_showbboxes_filter", R_ShowbboxesFilter_f);
 	if (cmd)
 		cmd->completion = R_ShowbboxesFilter_Completion_f;

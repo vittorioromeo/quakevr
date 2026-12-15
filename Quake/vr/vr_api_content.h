@@ -25,6 +25,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "vr_api_types.h"
 
+// Parsed by the view, skipped by the server when there is no spawn function.
+#define QVR_WORLDUI_CLASS "func_vr_worldui"
+
 #ifdef __cplusplus
 extern "C"
 {

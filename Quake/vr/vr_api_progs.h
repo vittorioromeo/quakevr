@@ -1,4 +1,4 @@
-#if defined(__cplusplus) && (defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU))
+#if (defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU))
     #error "Wrong side for vr_api_progs.h"
 #endif
 /*
@@ -60,16 +60,9 @@ extern "C"
     int VR_AD_SpawnsOutside(
         const char* classname); // AD support: outside AD's rules, AD's ad_<classname> spawns it (an artifact, a pickup, a ladder)
     int  VR_AD_ToolgunSpawnsOutside(const char* classname); // AD support: and the toolgun's (AD's backpacks too)
-    int  VR_AD_SpawnOutsideNow(void); // AD support: AD's world setup once a map, before the first such
-    void VR_AD_TintBlend(
-        float* r,
-        float* g,
-        float* b,
-        float* a,
-        float percent); // AD support: V_CalcBlend, AD's screen tint over Quake's colour shifts (0-255 colour, 0-1 alpha)
-    float VR_AD_SkyFog(float mapOwn); // AD support: Fog_SetupFrame, the sky fog AD set (STAT_QVR_ADSKYFOG), else mapOwn
-    void  VR_OnSpawnServerSpawned(void); // SV_SpawnServer, after ED_LoadFromFile (before the settling frames)
-    void  VR_OnClearMemory(
+    int  VR_AD_SpawnOutsideNow(void);   // AD support: AD's world setup once a map, before the first such
+    void VR_OnSpawnServerSpawned(void); // SV_SpawnServer, after ED_LoadFromFile (before the settling frames)
+    void VR_OnClearMemory(
         void); // Host_ClearMemory, before the hunk (edicts, cl_entities, models) is freed: every pointer into it forgotten
     void VR_OnShutdownServer(
         void); // Host_ShutdownServer (a game switch's Mod_ResetAll follows, no Host_ClearMemory): the pool's reads of the world joined

@@ -38,8 +38,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "cmd.h"
 #include "progdefs.h"
-#include "progs.h"
-#include "server.h"
+#include "q_debug_boxes.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -94,10 +93,7 @@ vec3_t	r_origin;
 float r_fovx, r_fovy; //johnfitz -- rendering fov may be different becuase of r_waterwarp and r_stereo
 qboolean water_warp;
 
-extern byte *SV_FatPVS (vec3_t org, qmodel_t *worldmodel);
-extern qboolean SV_EdictInPVS (edict_t *test, byte *pvs);
 extern qboolean r_alias_opaque_pass; // QVR: r_alias.c (questperf2)
-extern qboolean SV_BoxInPVS (vec3_t mins, vec3_t maxs, byte *pvs, mnode_t *node);
 
 //
 // screen size info
@@ -1656,25 +1652,26 @@ void R_EmitArrow (const vec3_t from, const vec3_t to, uint32_t color)
 R_EmitEdictLink
 ================
 */
-static void R_EmitEdictLink (const edict_t *from, const edict_t *to, showbboxflags_t flags)
+// QVR BEGIN: draw the server query result. No live edicts or VM scope in the renderer.
+static void R_EmitEdictLink (const debug_box_t *from, const debug_box_t *to, int flags)
 {
 	vec3_t vec_from, vec_to;
 
 	if (!flags)
 		return;
 
-	VectorCopy (from->v.origin, vec_from);
-	if (!VectorCompare (from->v.mins, from->v.maxs))
+	VectorCopy (from->origin, vec_from);
+	if (!VectorCompare (from->mins, from->maxs))
 	{
-		VectorMA (vec_from, 0.5f, from->v.mins, vec_from);
-		VectorMA (vec_from, 0.5f, from->v.maxs, vec_from);
+		VectorMA (vec_from, 0.5f, from->mins, vec_from);
+		VectorMA (vec_from, 0.5f, from->maxs, vec_from);
 	}
 
-	VectorCopy (to->v.origin, vec_to);
-	if (!VectorCompare (to->v.mins, to->v.maxs))
+	VectorCopy (to->origin, vec_to);
+	if (!VectorCompare (to->mins, to->maxs))
 	{
-		VectorMA (vec_to, 0.5f, to->v.mins, vec_to);
-		VectorMA (vec_to, 0.5f, to->v.maxs, vec_to);
+		VectorMA (vec_to, 0.5f, to->mins, vec_to);
+		VectorMA (vec_to, 0.5f, to->maxs, vec_to);
 	}
 
 	if (flags == SHOWBBOX_LINK_BOTH)
@@ -1695,20 +1692,13 @@ r_showbboxes_filter artifact =trigger_secret #42
 char r_showbboxes_filter_strings[MAXCMDLINE];
 qboolean r_showbboxes_filter_byindex;
 
-static qboolean R_ShowBoundingBoxesFilter (edict_t *ed)
+static qboolean R_ShowBoundingBoxesFilter (int number, const char *classname)
 {
 	char entnum[16] = "";
-	const char *classname = NULL;
 	const char *filter_p = r_showbboxes_filter_strings;
 
-	if (!r_showbboxes_filter_strings[0])
-		return true;
-
 	if (r_showbboxes_filter_byindex)
-		q_snprintf (entnum, sizeof (entnum), "%d", NUM_FOR_EDICT (ed));
-
-	if (ed->v.classname)
-		classname = PR_GetString (ed->v.classname);
+		q_snprintf (entnum, sizeof (entnum), "%d", number);
 
 	for (filter_p = r_showbboxes_filter_strings; *filter_p; filter_p += strlen (filter_p) + 1)
 	{
@@ -1736,232 +1726,77 @@ static qboolean R_ShowBoundingBoxesFilter (edict_t *ed)
 	return false;
 }
 
-static edict_t **bbox_edicts = NULL;		// all edicts shown by r_showbboxes & co
-edict_t **bbox_linked = NULL;				// focused edict, followed by edicts linked from/to it
+debug_boxes_t bbox_edicts; // single-player debug view, cleared on every view and map change
 
-/*
-================
-R_AddHighlightedEntity
-================
-*/
-static void R_AddHighlightedEntity (edict_t *ed, showbboxflags_t flags)
-{
-	if (ed->showbboxframe != r_framecount)
-	{
-		ed->showbboxframe = r_framecount;
-		ed->showbboxflags = SHOWBBOX_LINK_NONE;
-		VEC_PUSH (bbox_edicts, ed);
-	}
-
-	if (!(ed->showbboxflags & flags) && (int)r_showbboxes_links.value & flags)
-	{
-		VEC_PUSH (bbox_linked, ed);
-		ed->showbboxflags |= flags;
-	}
-}
-
-/*
-================
-R_ClearBoundingBoxes
-================
-*/
 void R_ClearBoundingBoxes (void)
 {
-	VEC_CLEAR (bbox_edicts);
-	VEC_CLEAR (bbox_linked);
+	VEC_CLEAR (bbox_edicts.boxes);
+	VEC_CLEAR (bbox_edicts.linked);
+	VEC_CLEAR (bbox_edicts.names);
+	VEC_CLEAR (bbox_edicts.fields);
 }
 
-/*
-================
-R_ShowBoundingBoxes -- johnfitz
-
-draw bounding boxes -- the server-side boxes, not the renderer cullboxes
-================
-*/
 static void R_ShowBoundingBoxes (void)
 {
-	extern		edict_t *sv_player;
-	byte		*pvs;
-	vec3_t		mins,maxs;
-	edict_t		*ed, *focused;
-	int			i, j, mode;
-	uint32_t	color;
-	qcvm_t 		*oldvm;	//in case we ever draw a scene from within csqc.
-	float		dist, bestdist, extend;
-	vec3_t		rcpdelta;
+	debug_query_t query;
+	const debug_box_t *ed, *focused = NULL;
+	int i;
+	vec3_t mins, maxs;
+	uint32_t color;
 
-	VEC_CLEAR (bbox_edicts);
-	VEC_CLEAR (bbox_linked);
-	focused = NULL;
+	if (VEC_SIZE (bbox_edicts.boxes))
+		R_ClearBoundingBoxes ();
+	query.mode = abs ((int)r_showbboxes.value);
+	if ((!query.mode && !r_showfields.value) || cl.maxclients > 1 || !r_drawentities.value)
+		return;
 
-	mode = abs ((int)r_showbboxes.value);
-	if ((!mode && !r_showfields.value) || cl.maxclients > 1 || !r_drawentities.value || !sv.active)
+	query.seat = CL_SeatIndex ();
+	query.think = r_showbboxes_think.value;
+	query.health = r_showbboxes_health.value;
+	query.links = (int)r_showbboxes_links.value;
+	query.targets = r_showbboxes_targets.value != 0;
+	query.fields = r_showfields.value != 0;
+	query.culled = R_CullBox;
+	query.matches = r_showbboxes_filter_strings[0] ? R_ShowBoundingBoxesFilter : NULL;
+	VectorCopy (r_origin, query.eye);
+	for (i = 0; i < 3; i++)
+		query.reciprocal[i] = 1.f / (gl_farclip.value * vpn[i]);
+	SV_DebugBoxes (&query, &bbox_edicts);
+	if (!VEC_SIZE (bbox_edicts.boxes))
 		return;
 
 	GL_BeginGroup ("Show bounding boxes");
-
 	R_SetDebugGeometryZTest (false);
-
-	oldvm = qcvm;
-	PR_SwitchQCVM(NULL);
-	PR_SwitchQCVM(&sv.qcvm);
-
-	// Use PVS if r_showbboxes >= 2, or if r_showbboxes is 0 (which means r_showfields is active)
-	if (mode >= 2 || mode == 0)
+	if (VEC_SIZE (bbox_edicts.linked))
 	{
-		vec3_t org;
-		VectorAdd (sv_player->v.origin, sv_player->v.view_ofs, org);
-		pvs = SV_FatPVS (org, sv.worldmodel);
-	}
-	else
-		pvs = NULL;
-
-	// Compute ray reciprocal delta
-	for (i = 0; i < 3; i++)
-		rcpdelta[i] = 1.f / (gl_farclip.value * vpn[i]);
-
-	// Iterate over all server entities
-	bestdist = FLT_MAX;
-	for (i=1, ed=NEXT_EDICT(qcvm->edicts) ; i<qcvm->num_edicts ; i++, ed=NEXT_EDICT(ed))
-	{
-		if (ed == sv_player || ed->free)
-			continue; // don't draw player's own bbox or freed edicts
-
-		if (r_showbboxes_think.value && (ed->v.nextthink <= 0) == (r_showbboxes_think.value > 0))
-			continue;
-
-		if (r_showbboxes_health.value && (ed->v.health <= 0) == (r_showbboxes_health.value > 0))
-			continue;
-
-		// Compute bounding box (16 units wide for point entities)
-		extend = VectorCompare (ed->v.mins, ed->v.maxs) ? 8.f : 0.f;
-		for (j = 0; j < 3; j++)
+		focused = &bbox_edicts.boxes[bbox_edicts.linked[0]];
+		for (i = 1; i < (int)VEC_SIZE (bbox_edicts.linked); i++)
 		{
-			mins[j] = ed->v.origin[j] + ed->v.mins[j] - extend;
-			maxs[j] = ed->v.origin[j] + ed->v.maxs[j] + extend;
+			ed = &bbox_edicts.boxes[bbox_edicts.linked[i]];
+			R_EmitEdictLink (focused, ed, ed->links);
 		}
-
-		// Frustum culling
-		if (R_CullBox (mins, maxs))
-			continue;
-
-		// Classname or edict num filter
-		if (!R_ShowBoundingBoxesFilter(ed))
-			continue;
-
-		// PVS filter
-		if (pvs)
-		{
-			qboolean inpvs =
-				ed->num_leafs ?
-					SV_EdictInPVS (ed, pvs) :
-					SV_BoxInPVS (ed->v.absmin, ed->v.absmax, pvs, sv.worldmodel->nodes)
-			;
-			if (!inpvs)
-				continue;
-		}
-
-		// Keep track of the closest bounding box intersecting the center ray
-		// Note: if we're inside the box (dist == 0), we ignore this entity
-		if (RayVsBox (r_origin, rcpdelta, mins, maxs, &dist) && dist > 0.f && dist < bestdist)
-		{
-			bestdist = dist;
-			focused = ed;
-		}
-
-		// Add edict to list
-		R_AddHighlightedEntity (ed, SHOWBBOX_LINK_NONE);
-	}
-
-	if (focused)
-		VEC_PUSH (bbox_linked, focused);
-
-	if (focused && r_showbboxes_links.value)
-	{
-		// Find outgoing links (entity field references other than .chain)
-		if ((int)r_showbboxes_links.value & SHOWBBOX_LINK_OUTGOING)
-		{
-			for (i = 0; i < qcvm->numentityfields; i++)
-			{
-				eval_t *val = (eval_t *)((char *)&focused->v + qcvm->entityfieldofs[i]);
-				if (qcvm->entityfieldofs[i] == offsetof (entvars_t, chain) || !val->edict)
-					continue;
-				ed = PROG_TO_EDICT (val->edict);
-				if (ed == focused || ed->free || ed == sv_player)
-					continue;
-				R_AddHighlightedEntity (ed, SHOWBBOX_LINK_OUTGOING);
-			}
-		}
-
-		// Inspect all other edicts to find incoming links
-		// (either entity field references or target/targetname matches)
-		if ((int)r_showbboxes_links.value & SHOWBBOX_LINK_INCOMING || r_showbboxes_targets.value)
-		{
-			const char *focus_target = PR_GetString (focused->v.target);
-			const char *focus_targetname = PR_GetString (focused->v.targetname);
-
-			for (i=1, ed=NEXT_EDICT(qcvm->edicts) ; i<qcvm->num_edicts ; i++, ed=NEXT_EDICT(ed))
-			{
-				if (ed == sv_player || ed->free || ed == focused)
-					continue;
-
-				// Check target/targetname matches
-				if (r_showbboxes_targets.value && (*focus_target || *focus_targetname))
-				{
-					const char *target = PR_GetString (ed->v.target);
-					const char *targetname = PR_GetString (ed->v.targetname);
-
-					if (*focus_targetname && !strcmp (focus_targetname, target))
-						R_AddHighlightedEntity (ed, SHOWBBOX_LINK_INCOMING);
-					if (*focus_target && !strcmp (focus_target, targetname))
-						R_AddHighlightedEntity (ed, SHOWBBOX_LINK_OUTGOING);
-				}
-
-				// Check for entity field references (other than .chain)
-				if ((int)r_showbboxes_links.value & SHOWBBOX_LINK_INCOMING)
-				{
-					for (j = 0; j < qcvm->numentityfields; j++)
-					{
-						eval_t *val = (eval_t *)((char *)&ed->v + qcvm->entityfieldofs[j]);
-						if (qcvm->entityfieldofs[j] == offsetof (entvars_t, chain) || !val->edict) // QVR: field index, not entity index
-							continue;
-						if (PROG_TO_EDICT (val->edict) == focused)
-							R_AddHighlightedEntity (ed, SHOWBBOX_LINK_INCOMING);
-					}
-				}
-			}
-		}
-
-		// Draw all links
-		for (j = 0; j < (int) VEC_SIZE (bbox_linked); j++)
-			R_EmitEdictLink (focused, bbox_linked[j], bbox_linked[j]->showbboxflags);
 	}
 
 	// Draw all the matching edicts
-	for (i = 0; i < (int) VEC_SIZE (bbox_edicts); i++)
+	for (i = 0; i < (int) VEC_SIZE (bbox_edicts.boxes); i++)
 	{
-		ed = bbox_edicts[i];
+		ed = &bbox_edicts.boxes[i];
 
 		if (ed == focused)
 			color = 0xffffffff;
-		else if (ed->showbboxflags)
+		else if (ed->links)
 			color = 0xaaaaaaaa;
 		else if (r_showbboxes.value > 0.f)
 		{
-			int modelindex = (int)ed->v.modelindex;
 			color = 0x7f800080;
-			if (modelindex >= 0 && modelindex < MAX_MODELS && sv.models[modelindex])
+			switch (ed->modeltype)
 			{
-				switch (sv.models[modelindex]->type)
-				{
-					case mod_brush:  color = 0x7fff8080; break;
-					case mod_alias:  color = 0x7f408080; break;
-					case mod_sprite: color = 0x7f4040ff; break;
-					default:
-						break;
-				}
+				case mod_brush:  color = 0x7fff8080; break;
+				case mod_alias:  color = 0x7f408080; break;
+				case mod_sprite: color = 0x7f4040ff; break;
+				default: break;
 			}
-			if (ed->v.health > 0)
+			if (ed->alive)
 				color = 0x7f0000ff;
 		}
 		else if (r_showbboxes.value < 0.f)
@@ -1969,25 +1804,21 @@ static void R_ShowBoundingBoxes (void)
 		else
 			color = 0x5f7f7f7f;
 
-		if (VectorCompare (ed->v.mins, ed->v.maxs))
+		if (VectorCompare (ed->mins, ed->maxs))
 		{
 			//point entity
-			R_EmitWirePoint (ed->v.origin, color);
+			R_EmitWirePoint (ed->origin, color);
 		}
 		else
 		{
 			//box entity
-			VectorAdd (ed->v.mins, ed->v.origin, mins);
-			VectorAdd (ed->v.maxs, ed->v.origin, maxs);
+			VectorAdd (ed->mins, ed->origin, mins);
+			VectorAdd (ed->maxs, ed->origin, maxs);
 			R_EmitWireBox (mins, maxs, color);
 		}
 	}
 
-	VEC_CLEAR (bbox_edicts);
-
-	PR_SwitchQCVM(NULL);
-	PR_SwitchQCVM(oldvm);
-
+	// QVR END
 	R_FlushDebugGeometry ();
 
 	Sbar_Changed (); //so we don't get dots collecting on the statusbar

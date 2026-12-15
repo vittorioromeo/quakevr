@@ -7,7 +7,7 @@
 // slider. Its settings are the menu's cvars.
 //
 // A panel is a map entity, func_vr_worldui (point; read by the client from the map's entities, no game code: the
-// server frees it, pr_edict.c VR_ClientOnlyClass): `page` the page's title (as {menu:...}), `clip` "x0 y0 x1 y1" the
+// server frees it, pr_edict.c QVR_WORLDUI_CLASS): `page` the page's title (as {menu:...}), `clip` "x0 y0 x1 y1" the
 // part shown (menu coordinates: 320 across the page's column, its rows 8 apart; default "0 0 320 200"), `width` its
 // width in units (its height from the clip's shape), `angle` the way it faces, its origin its middle, `reach` (optional)
 // how near in units it is used from (a big panel's: the larger of it and vr_worldui_reach), `menuheight` (optional) its

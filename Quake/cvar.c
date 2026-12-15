@@ -33,11 +33,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"
-#include "client.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_runtime.h"
-#include "vr/vr_api_client.h"
+#include "vr/vr_api_config.h"
 #include "cvar_type.h"
 
 // QVR: no fixed cvar count (was MAX_CVARS: 4096, then 8192 and 16384 as the weapons' and props' per-slot settings grew,
@@ -493,8 +492,7 @@ void Cvar_SetQuick (cvar_t *var, const char *value)
 {
 	if (var->flags & (CVAR_ROM|CVAR_LOCKED))
 		return;
-	if (CL_SeatIndex () > 0)
-		VR_SeatLookSetting (var); // QVR: splitmenu: a seat 2-4's player's look set while it is current becomes its own
+	VR_PrepareSetting (var); // QVR: let a local seat own its look before comparison
 	if (!(var->flags & CVAR_REGISTERED))
 	// QVR BEGIN: a tuning constant's stand-in (the Tunables page) sets the constant; a data table's (a...
 	{

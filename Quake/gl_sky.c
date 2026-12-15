@@ -46,7 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "q_gl.h"
 #include "SDL_stdinc.h"
-#include "vr/vr_api_progs.h"
+#include "vr/vr_api_client.h"
 #include "cvar_type.h"
 // QVR END
 

@@ -230,6 +230,8 @@
 #include "vr_walltorch.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
+#include "vr_local_events.hpp"
+#include "vr_notectx_client.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_voicerelay.hpp"
 #include "vr_coopmarkers.hpp"
@@ -1795,7 +1797,7 @@ void haptics::meet()
 
 // The runtime's own menu (SteamVR's dashboard, Virtual Desktop's or Meta's menu: the session VISIBLE, not FOCUSED)
 // pausing a single player game as the game's menu does (vr_xr_unfocused_pause): no physics, no player moves (host.c,
-// sv_user.c: VR_RuntimeMenuPause), the game's time still; the sounds faded (vr_xr_unfocused_volume), the music paused.
+// host.c: VR_HostAllowsInput), the game's time still; the sounds faded (vr_xr_unfocused_volume), the music paused.
 // Multiplayer runs on (the server isn't one player's to pause): only the frame held (vr_xr_unfocused).
 struct RuntimeMenuState
 {
@@ -2586,7 +2588,10 @@ extern "C" void VR_Init()
 {
     state = new State{};
     if (!isDedicated)
+    {
+        localEvents::attach({seat::lookOwn, notectx::settingChanged, notectx::testRun});
         ragdoll::attachLocalView();
+    }
 
     VR_TimeInit();        // vr_startup_times, vr_walltime
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report

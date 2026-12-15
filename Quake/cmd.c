@@ -32,20 +32,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
-#include "client.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api_host.h"
-#include "vr/vr_api_proto.h"
-#include "vr/vr_api_client.h"
+#include "vr/vr_api_config.h"
 #include "vr/vr_api_runtime.h" // QVR: VR_StepSlowCommand (the start-up trace)
 #include "cvar_type.h"
 // QVR END
 
-void Cmd_ForwardToServer (void);
+// QVR: declared in cmd.h
 
 #define	MAX_ALIAS_NAME	32
 
@@ -135,8 +132,12 @@ static int	cbuf_tailseat;	// seat-shared: the command buffer's own (the seat its
 
 static void Cbuf_Seat_f (void)
 {
-	cbuf_headseat = CLAMP (0, Q_atoi (Cmd_Argv (1)), CL_SeatCount () - 1);
-	CL_SeatSet (cbuf_headseat);
+	const cmd_seats_t *seats = Host_CommandSeats ();
+	if (seats)
+	{
+		cbuf_headseat = CLAMP (0, Q_atoi (Cmd_Argv (1)), seats->count - 1);
+		seats->selectSeat (cbuf_headseat);
+	}
 }
 
 // QVR END
@@ -277,12 +278,13 @@ void Cbuf_Execute (void)
 	char	stackline[1024]; // QVR: a line of any length: here, or malloc'd
 	char	*line;
 	int		quotes, comment;
-	int		caller = CL_SeatIndex (); // QVR: splitscreen: current again after (cbuf_headseat)
+	const cmd_seats_t *seats = Host_CommandSeats (); // QVR: none on dedicated
+	int		caller = seats ? seats->current () : 0; // QVR: splitscreen: current again after (cbuf_headseat)
 
 	cbuf_executing++; // QVR
 	while (cmd_text.cursize > cbuf_start && !cmd_wait) // QVR: from the read position (cbuf_start)
 	{
-		CL_SeatSet (cbuf_headseat); // QVR: splitscreen: each line as the seat that queued it (a nested run may have left another current)
+		if (seats) seats->selectSeat (cbuf_headseat); // QVR: splitscreen: each line as the seat that queued it (a nested run may have left another current)
 
 // find a \n or ; line break
 		text = (char *)cmd_text.data + cbuf_start; // QVR
@@ -323,14 +325,16 @@ void Cbuf_Execute (void)
 			cbuf_start += i + 1; // QVR: the read position moves (was a memmove of the rest)
 
 // execute the command line
+		// QVR BEGIN: trace the command and attribute any menu to its initiating seat
 		{
 			double t0 = Sys_DoubleTime (); // QVR: the start-up trace notes a slow command (a config line's cost)
 			Cmd_ExecuteString (line, src_command);
 			VR_StepSlowCommand (line, Sys_DoubleTime () - t0); // QVR
 		}
-		VR_MenuSeatNote (); // QVR: splitopts: a menu this command opened is its seat's
+		if (seats) seats->menuOpened (); // QVR: splitopts: a menu this command opened is its seat's
 		if (line != stackline) // QVR
 			VR_HeapFree (line);
+		// QVR END
 	}
 	// QVR BEGIN: the buffer read from cbuf_start, emptied once all of it ran
 	cbuf_executing--; // QVR
@@ -339,7 +343,7 @@ void Cbuf_Execute (void)
 		cmd_text.cursize = cbuf_start = 0;
 		cbuf_headseat = cbuf_tailseat = 0; // QVR: splitscreen: empty, nothing marked
 	}
-	CL_SeatSet (caller); // QVR
+	if (seats) seats->selectSeat (caller); // QVR
 	// QVR END
 }
 
@@ -1134,7 +1138,7 @@ A complete command line has been parsed, so try to execute it
 FIXME: lookupnoadd the token to speed search?
 ============
 */
-qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
+static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **refused) // QVR: origin-specific reply
 {
 	cmd_function_t	*cmd;
 	cmdalias_t		*a;
@@ -1154,9 +1158,8 @@ qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
 		if (!q_strcasecmp (cmd_argv[0],cmd->name))
 		{
 			if (src == src_client && cmd->srctype != src_client)
-			{ // QVR: the client told it was refused
-				Con_DPrintf("%s tried to %s\n", host_client->name, text);	//src_client only allows client commands
-				SV_ClientPrintf ("%s: refused, only the server's console may\n", cmd->name); // QVR: (B28) told (a guest's ban)
+			{
+				*refused = cmd->name; // QVR: only Cmd_FromClient sets src_client
 			}
 			else if (src == src_command && cmd->srctype == src_server)
 				continue;	//src_command can execute anything but server commands (which it ignores, allowing for alternative behaviour)
@@ -1172,7 +1175,7 @@ qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
 
 	if (src == src_client)
 	{	//spike -- please don't execute similarly named aliases, nor custom cvars...
-		Con_DPrintf("%s tried to %s\n", host_client->name, text);
+		// QVR: SV_RunClientCommand logs the sender
 		return false;
 	}
 	if (src != src_command)
@@ -1207,42 +1210,28 @@ qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
 }
 
 
-/*
-===================
-Cmd_ForwardToServer
+// QVR BEGIN: only server dispatch accepts a client origin. Never treat its text as local.
+qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
+{
+	return src != src_client && Cmd_Dispatch (text, src, NULL);
+}
 
-Sends the entire command line over to the server
-===================
-*/
+qboolean Cmd_FromClient (const char *text, const char **refused)
+{
+	*refused = NULL;
+	return Cmd_Dispatch (text, src_client, refused);
+}
+
+// Forward through the active connection, if this host has an interactive client.
 void Cmd_ForwardToServer (void)
 {
-	if (cls.state != ca_connected)
-	{
+	const cmd_seats_t *seats = Host_CommandSeats ();
+	if (seats)
+		seats->forward ();
+	else
 		Con_Printf ("Can't \"%s\", not connected\n", Cmd_Argv(0));
-		return;
-	}
-
-	if (cls.demoplayback)
-		return;		// not really connected
-
-	// QVR: (mpoverflow) written with no check, it overflowed cls.message (4096 B) when the client's own commands, or
-	// many forwarded ones while the server had not acknowledged the last message, had filled it: a Host_Error, the game
-	// gone. Now one whole command, held for a later frame while it does not fit (vr/vr_client.cpp).
-	{
-		// QVR BEGIN: forwarded as one message, one too long refused (VR_ForwardToServer); was SZ_Print of the name, then the args
-		const qboolean named = q_strcasecmp (Cmd_Argv(0), "cmd") != 0;
-		const char *args = Cmd_Argc() > 1 ? Cmd_Args() : "\n";
-		char text[4000];
-		const int n = q_snprintf (text, sizeof (text), "%s%s%s", named ? Cmd_Argv(0) : "", named ? " " : "", args ? args : "");
-		if (n < 0 || n >= (int) sizeof (text))
-		{
-			Con_Printf ("\x02" "\"%s\" not sent: %d characters, more than a message holds\n", Cmd_Argv(0), n);
-			return;
-		}
-		VR_ForwardToServer (text);
-		// QVR END
-	}
 }
+// QVR END
 
 
 /*

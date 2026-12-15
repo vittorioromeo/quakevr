@@ -333,6 +333,7 @@ void COM_InitArgv (int argc, char **argv);
 void COM_InitFilesystem (void);
 
 void COM_ResetGameDirectories (const char *newgamedirs);
+const char *COM_GetGameNames (qboolean full); // QVR: successful host game switch
 void COM_AddGameDirectory (const char *dir);
 void COM_SwitchGame (const char *paths);
 

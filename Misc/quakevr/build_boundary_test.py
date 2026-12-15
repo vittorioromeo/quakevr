@@ -61,12 +61,20 @@ def main():
             raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
-    for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c"):
+    for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c", "net_loop.c",
+                 "gl_screen.c", "gl_rmain.c", "gl_rmisc.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
-    for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c"):
+    for unit in ("sv_main.c", "sv_user.c", "net_main.c", "net_dgrm.c", "pr_cmds.c", "pr_edict.c", "pr_exec.c",
+                 "sv_debug.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     for header in ("server.h", "client.h"):
-        check("mathlib.c", f'#include "{header}"', f"{header} is unavailable")
+        for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c"):
+            check(unit, f'#include "{header}"', f"{header} is unavailable")
+    for unit in ("sv_user.c", "cvar.c"):
+        check(unit, '#include "vr/vr_api_client.h"', "Wrong side for vr_api_client.h")
+    for unit in ("gl_sky.c", "cvar.c"):
+        check(unit, '#include "vr/vr_api_progs.h"', "Wrong side for vr_api_progs.h")
+        check(unit, '#include "vr/vr_api_coopsave.h"', "Coop save slots belong to the server")
     client = "vr/vr_lighter.cpp"
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale_tracking.hpp"', "Controller filters belong to the headset")
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale.hpp"\nauto lag = &qvr::timescale::handLag;', "no member named 'handLag'")
