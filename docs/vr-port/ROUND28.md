@@ -12242,3 +12242,9 @@ Dedicated 11, held 15, lockstep 20, animator 3, seats 87 plus matrix, release an
 Keep gate building, trigger state and server visibility separate from ranking cameras, mask geometry, lighting and rendering. The client sees read-only sides and exits. Scope inspection and mock walk, aim, grab and ragdoll targets to the requester's connection. Android linking caught a symbol collision between the read-only aliases and the backing arrays, now fixed.
 
 Self view 11, turned exit 2, teleporter rendering 13 and flat gate 5 passed. Ghost body 4, weapon catch checks, seat 87 plus matrix and all builds passed.
+
+### Beast armour placement (2026-12-15)
+
+Use the same model layout and junction math for hosted collision and remote rendering. A hosted placement query lives only during the relink callback. Keep piece transforms memoized and the draw log in the rendering seat. Bind the drawn hit check to the initiating seat.
+
+Beast fit 101, multiplayer listen 19, dedicated 17, full seat matrix and platform builds passed.

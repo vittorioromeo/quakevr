@@ -1343,7 +1343,7 @@ Quake/vr/vr_barrelmask.cpp|geometries 1
 Quake/vr/vr_barrelmask.cpp|partMaps 1
 Quake/vr/vr_barrelmask.cpp|ses 1
 Quake/vr/vr_barrelmask.cpp|uploaded 1
-Quake/vr/vr_beastarmour.cpp|@cl 3
+Quake/vr/vr_beastarmour.cpp|@cl 2
 Quake/vr/vr_beastarmour.cpp|@cl_entities 4
 Quake/vr/vr_beastarmour.cpp|@cl_numvisedicts 5
 Quake/vr/vr_beastarmour.cpp|@cl_visedicts 3
@@ -1351,7 +1351,7 @@ Quake/vr/vr_beastarmour.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
 Quake/vr/vr_beastarmour.cpp|@loop:for(inti=0;i<k->numParts&&bs.numEnts<maxEnts&&cl_numvisedicts<MAX_VISEDICTS;i++) 1
 Quake/vr/vr_beastarmour.cpp|@seat::at 1
 Quake/vr/vr_beastarmour.cpp|@seat::current 1
-Quake/vr/vr_beastarmour.cpp|@sv 6
+Quake/vr/vr_beastarmour_server.cpp|@sv 1
 Quake/vr/vr_bench.cpp|@cl 2
 Quake/vr/vr_bench.cpp|capture 1
 Quake/vr/vr_bench.cpp|collector 1
@@ -5201,14 +5201,13 @@ reviewed:Quake/vr/vr_backend_mock.cpp|mockClock 1
 reviewed:Quake/vr/vr_backend_mock.cpp|mockStall 1
 reviewed:Quake/vr/vr_beastarmour.cpp|clientRagScratch 1
 reviewed:Quake/vr/vr_beastarmour.cpp|debrisNames 1
-reviewed:Quake/vr/vr_beastarmour.cpp|drawnLog 1
-reviewed:Quake/vr/vr_beastarmour.cpp|hitCheck 1
 reviewed:Quake/vr/vr_beastarmour.cpp|kinds 1
 reviewed:Quake/vr/vr_beastarmour.cpp|loaded 1
 reviewed:Quake/vr/vr_beastarmour.cpp|studioAloneSel 1
 reviewed:Quake/vr/vr_beastarmour.cpp|studioAlpha 1
 reviewed:Quake/vr/vr_beastarmour.cpp|studioEnt 1
 reviewed:Quake/vr/vr_beastarmour.cpp|studioPartSel 1
+reviewed:Quake/vr/vr_beastarmour_server.cpp|hitCheck 1
 reviewed:Quake/vr/vr_bench_server.cpp|stateTrace 1
 reviewed:Quake/vr/vr_bindpanel.cpp|device 1
 reviewed:Quake/vr/vr_bindpanel.cpp|headset 1

@@ -548,3 +548,5 @@ server authoritative vr/vr_portals
 client local vr/vr_portals_view
 client local vr/vr_backend_mock
 server authoritative vr/vr_backend_mock_server
+client local vr/vr_beastarmour
+server authoritative vr/vr_beastarmour_server
