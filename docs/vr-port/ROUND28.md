@@ -12248,3 +12248,7 @@ Self view 11, turned exit 2, teleporter rendering 13 and flat gate 5 passed. Gho
 Use the same model layout and junction math for hosted collision and remote rendering. A hosted placement query lives only during the relink callback. Keep piece transforms memoized and the draw log in the rendering seat. Bind the drawn hit check to the initiating seat.
 
 Beast fit 101, multiplayer listen 19, dedicated 17, full seat matrix and platform builds passed.
+
+### Armour replica and plate geometry (2026-12-15)
+
+Server hit checks and the map's published armour state are separate from per-seat rendering. A joining client gets the published set without resetting pending changes for everyone. Plate splitting and frame construction share geometry code. Windows development and both release checks, Android native, 106 boundary probes, 87 seat checks and the seat matrix passed. Armour gear 2/2, model and silhouette checks 9/9 (pixel reader pointed at lane 1), beast fit 101/101, multiplayer listen 19/19 and dedicated 17/17.

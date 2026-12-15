@@ -550,3 +550,6 @@ client local vr/vr_backend_mock
 server authoritative vr/vr_backend_mock_server
 client local vr/vr_beastarmour
 server authoritative vr/vr_beastarmour_server
+client local vr/vr_agarmor
+server replicated vr/vr_agarmor_server
+shared stateless vr/vr_agarmor_plate
