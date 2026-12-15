@@ -15,7 +15,8 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "vr_progs.hpp"
+#include "vr_agpose_export.hpp"
+#include "vr_process.hpp"
 
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -1746,11 +1747,11 @@ struct AgposeState
     za::Vector<Entry> over; // vr_agrunt_poses parsed
     za::String        parsed;
     bool              everParsed{false};
-    unsigned          parsedSerial{0}; // posesSerial when last compared
+    unsigned          parsedSerial{0}; // revision.poses when last compared
     int               previewCode{-1};
     agpose::Key       previewKey;
 };
-AgposeState agposeState;
+mem::Process<AgposeState> agposeState;
 
 // Room for one more saved edit (code `c`'s); none: said in the console and on screen, the edit not saved (never dropped
 // silently: rigauto1).
@@ -1766,8 +1767,11 @@ AgposeState agposeState;
 
 // questopt5-7: bumped by vr_agrunt_poses' / vr_agrunt_ik_stretch's callbacks (registerCommands): parse() and
 // parseStretch() compare the whole string (long with many keys) only after a change, not at every key lookup
-unsigned posesSerial   = 1; // seat-shared: the archived pose keys are the game's, not a seat's
-unsigned stretchSerial = 1; // seat-shared: likewise
+struct Versions
+{
+    unsigned poses{1}, stretch{1};
+};
+mem::Process<Versions> revision;
 
 [[nodiscard]] bool validCode(int c)
 {
@@ -1781,11 +1785,12 @@ unsigned stretchSerial = 1; // seat-shared: likewise
 // (an old-format code read as the new: agpose::codeFromOld; written back new by the next write)
 void agposeParse()
 {
-    if (agposeState.everParsed && agposeState.parsedSerial == posesSerial && !(static_cast<int>(sv_perf_off.value) & 2048))
+    if (agposeState.everParsed && agposeState.parsedSerial == revision.poses &&
+        !(static_cast<int>(sv_perf_off.value) & 2048))
     {
         return;
     }
-    agposeState.parsedSerial = posesSerial;
+    agposeState.parsedSerial = revision.poses;
     const char* text         = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
     if (agposeState.everParsed && ZA_STRCMP(agposeState.parsed.cStr(), text) == 0)
     {
@@ -1869,12 +1874,16 @@ struct ShippedAt
     int row;
 };
 constexpr int shippedCount = static_cast<int>(sizeof(shipped) / sizeof(shipped[0]));
-ShippedAt     shippedIndex[shippedCount]; // seat-shared: a fixed table's index (the same for every seat)
-int           shippedIndexed = -1;        // seat-shared: its count; -1 not made yet
+struct Index
+{
+    ShippedAt rows[shippedCount]{};
+    int       count{-1};
+};
+mem::Process<Index> lookup;
 
 void makeShippedIndex()
 {
-    shippedIndexed = 0;
+    lookup.count = 0;
     for (int r = 0; r < shippedCount; r++)
     {
         const int code = shipped[r].code;
@@ -1883,21 +1892,21 @@ void makeShippedIndex()
             continue;
         }
         // (insertion by code; a code already in keeps its first row, as the walk found it)
-        int at = shippedIndexed;
-        while (at > 0 && shippedIndex[at - 1].code > code)
+        int at = lookup.count;
+        while (at > 0 && lookup.rows[at - 1].code > code)
         {
             at--;
         }
-        if (at > 0 && shippedIndex[at - 1].code == code)
+        if (at > 0 && lookup.rows[at - 1].code == code)
         {
             continue;
         }
-        for (int i = shippedIndexed; i > at; i--)
+        for (int i = lookup.count; i > at; i--)
         {
-            shippedIndex[i] = shippedIndex[i - 1];
+            lookup.rows[i] = lookup.rows[i - 1];
         }
-        shippedIndex[at] = {code, r};
-        shippedIndexed++;
+        lookup.rows[at] = {code, r};
+        lookup.count++;
     }
 }
 
@@ -1914,15 +1923,15 @@ void makeShippedIndex()
         }
         return -1;
     }
-    if (shippedIndexed < 0)
+    if (lookup.count < 0)
     {
         makeShippedIndex();
     }
-    int lo = 0, hi = shippedIndexed;
+    int lo = 0, hi = lookup.count;
     while (lo < hi)
     {
         const int mid = (lo + hi) / 2;
-        if (shippedIndex[mid].code < code)
+        if (lookup.rows[mid].code < code)
         {
             lo = mid + 1;
         }
@@ -1931,7 +1940,7 @@ void makeShippedIndex()
             hi = mid;
         }
     }
-    return lo < shippedIndexed && shippedIndex[lo].code == code ? shippedIndex[lo].row : -1;
+    return lo < lookup.count && lookup.rows[lo].code == code ? lookup.rows[lo].row : -1;
 }
 
 [[nodiscard]] bool shippedRow(int code, agpose::Key& out)
@@ -2325,10 +2334,10 @@ struct StretchState
 {
     za::String parsed;
     bool       everParsed{false};
-    unsigned   parsedSerial{0};                            // stretchSerial when last compared
+    unsigned   parsedSerial{0};                            // revision.stretch when last compared
     float      by[agpose::numKinds][agpose::NumClasses]{}; // (0: none archived)
 };
-StretchState stretchState;
+mem::Process<StretchState> stretchState;
 
 [[nodiscard]] bool shippedStretchRow(int kind, int klass)
 {
@@ -2364,12 +2373,12 @@ StretchState stretchState;
 
 void parseStretch()
 {
-    if (stretchState.everParsed && stretchState.parsedSerial == stretchSerial &&
+    if (stretchState.everParsed && stretchState.parsedSerial == revision.stretch &&
         !(static_cast<int>(sv_perf_off.value) & 2048))
     {
         return;
     }
-    stretchState.parsedSerial = stretchSerial;
+    stretchState.parsedSerial = revision.stretch;
     const char* text          = vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : "";
     if (stretchState.everParsed && ZA_STRCMP(stretchState.parsed.cStr(), text) == 0)
     {
@@ -2650,7 +2659,9 @@ void dumpShipped(int kind)
     Con_Printf("vr_agrunt_pose_dump shipped %d: %d keys, %d own rows\n", kind, n, own);
 }
 
-void dump_f()
+} // namespace
+
+void qvr::agpose::dumpCommand(GlobalVector readVector)
 {
     if (Cmd_Argc() == 3 && !ZA_STRCMP(Cmd_Argv(1), "shipped"))
     {
@@ -2668,11 +2679,9 @@ void dump_f()
         return;
     }
     za::String text;
-    agpose::dumpText(text);
+    formatDump(text, readVector);
     Con_Printf("%s", text.cStr());
 }
-
-} // namespace
 
 namespace qvr::agpose
 {
@@ -3349,7 +3358,7 @@ int migrateCategories(int* widened)
     return static_cast<int>(added.size());
 }
 
-void dumpText(za::String& out)
+void formatDump(za::String& out, GlobalVector readVector)
 {
     agposeParse();
     out += "// vr_agrunt_pose_dump: rows for Quake/vr/vr_agpose.cpp's shipped[] (the changes laid on QC's poses):\n";
@@ -3401,7 +3410,7 @@ void dumpText(za::String& out)
                 continue;
             }
             glm::vec3 value{0.f};
-            if (!progs::globalVec(q.name, value))
+            if (!readVector(q.name, value))
             {
                 continue; // (no progs loaded, or not this one's)
             }
@@ -3416,7 +3425,7 @@ void dumpText(za::String& out)
             if (q.fwName[0])
             {
                 glm::vec3 qfw{1.f, 0.f, 0.f};
-                (void)progs::globalVec(q.fwName, qfw);
+                (void)readVector(q.fwName, qfw);
                 const glm::vec3 fw = turned(glm::normalize(qfw), e.k.v[q.part + 1]);
                 out += va(" vector %s = '%.2f %.2f %.2f';",
                           q.fwName,
@@ -3904,12 +3913,6 @@ ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s)
 
 namespace
 {
-#ifndef QVR_NO_TESTS
-bool swingOldWay = false; // seat-shared: the server's pose (vr_swingpath_old: a debug comparison, not kept)
-#endif
-SwingFit  swingFitAsked;  // seat-shared: the Rig Studio's one window asks, the server's pose answers
-SwingCost swingCostMeter; // seat-shared: the server's pose (vr_swingpath_cost: a measurement, off unless asked)
-
 // `v` turned about the unit axis `n` by `angle` (radians).
 [[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& n, float angle)
 {
@@ -3956,28 +3959,6 @@ SwingCost swingCostMeter; // seat-shared: the server's pose (vr_swingpath_cost: 
 }
 } // namespace
 
-#ifndef QVR_NO_TESTS
-bool swingOld()
-{
-    return swingOldWay;
-}
-#endif
-SwingFit& swingFit()
-{
-    return swingFitAsked;
-}
-
-SwingCost& swingCost()
-{
-    return swingCostMeter;
-}
-
-#ifndef QVR_NO_TESTS
-void setSwingOld(bool old)
-{
-    swingOldWay = old;
-}
-#endif
 SwingPose swingAt(const SwingPose& a, const SwingPose& b, float share)
 {
     const float     u  = za::clamp(share, 0.f, 1.f);
@@ -4460,14 +4441,13 @@ void splitTest_f()
 namespace qvr::agpose
 {
 
-void registerCommands()
+void registerPoseData()
 {
     Cmd_AddCommand("vr_agrunt_pose_split_test", splitTest_f);
-    Cmd_AddCommand("vr_agrunt_pose_dump", dump_f);
     Cmd_AddCommand("vr_agrunt_pose_key", key_f);
     Cmd_AddCommand("vr_agrunt_pose_override", override_f);
-    Cvar_SetCallback(&vr_agrunt_poses, [](cvar_t*) { posesSerial++; });
-    Cvar_SetCallback(&vr_agrunt_ik_stretch, [](cvar_t*) { stretchSerial++; });
+    Cvar_SetCallback(&vr_agrunt_poses, [](cvar_t*) { revision.poses++; });
+    Cvar_SetCallback(&vr_agrunt_ik_stretch, [](cvar_t*) { revision.stretch++; });
 }
 
 } // namespace qvr::agpose

@@ -150,3 +150,10 @@ Quake/vr/vr_profile_client.cpp|glPasses Device Framebuffer binds and draw record
 Quake/vr/vr_profile.cpp|capture Process Host frame timing rings, call tree, phase totals and capture file span every seat.
 Quake/vr/vr_mgroup_data.cpp|settings Process One registry of named group defaults and user settings across the game.
 Quake/vr/vr_mgroup_data.cpp|descriptions Process Stable menu strings describing the shared group table and health curve.
+Quake/vr/vr_agpose.cpp|agposeState Process Pose Studio edits and the parsed archive define the same rig for all views.
+Quake/vr/vr_agpose.cpp|stretchState Process IK stretch settings are shared for every rig of the same kind.
+Quake/vr/vr_agpose.cpp|lookup Process Immutable shipped pose keys are indexed once and shared across all maps.
+Quake/vr/vr_agpose.cpp|revision Process Config revisions invalidate the shared pose and stretch tables.
+Quake/vr/vr_agpose_server.cpp|diagnostics SharedWorld The server measures the selected monster and resets its edict identity on world change.
+Quake/vr/vr_meleetell.cpp|observation SharedWorld The current studio subject and fit belong to the live server world.
+Quake/vr/vr_melee_motion.cpp|tuning Process The shared motion tables and their editor tempo apply to all actors.
