@@ -10,10 +10,6 @@ extern "C" void IN_MockPad(int k, qboolean on);
 
 namespace qvr::seatobs
 {
-int commandSeat()
-{
-    return CL_SeatIndex();
-}
 void aim(int seat, float yaw, float pitch)
 {
     if (auto* n = CL_SeatNetIfMade(seat))

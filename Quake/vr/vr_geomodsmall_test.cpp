@@ -141,7 +141,9 @@ struct Bore
 // How far a server line from `from` along `dir` got (`len`: nothing met).
 [[nodiscard]] double reach(const glm::dvec3& from, const glm::dvec3& dir, double len)
 {
-    const trace_t tr = worldtrace::serverLine(glm::vec3{from}, glm::vec3{from + dir * len}, progs::localPlayer());
+    const trace_t tr = worldtrace::serverLine(glm::vec3{from},
+                                              glm::vec3{from + dir * len},
+                                              progs::placementPlayer(Cmd_LocalSeat()));
     return tr.startsolid ? 0.0 : static_cast<double>(tr.fraction) * len;
 }
 
@@ -175,7 +177,9 @@ void aim(testkit::Tally& t)
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::dvec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const glm::dvec3 dir{fwd[0], fwd[1], fwd[2]};
-    const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 1024.0}, progs::localPlayer());
+    const trace_t    tr = worldtrace::serverLine(glm::vec3{eye},
+                                                 glm::vec3{eye + dir * 1024.0},
+                                                 progs::placementPlayer(Cmd_LocalSeat()));
     spot                = Spot{};
     wasSolid.clear();
     if (!t.check(tr.fraction < 1.f && !tr.startsolid && tr.ent == qcvm->edicts, testName, "the view meets the world"))
@@ -368,7 +372,7 @@ QVR_DEBUG_CMD void test_f()
     testkit::Tally        t;
     const progs::ServerVm vm;
     q_snprintf(name, sizeof(name), "%s_%s", testName, phase);
-    if (!sv.active || !progs::localPlayer())
+    if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()))
     {
         t.check(false, name, "a local game");
     }

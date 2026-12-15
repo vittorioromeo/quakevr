@@ -940,7 +940,7 @@ void start_f()
     tool.on          = true;
     tool.flagStarted = true;
 
-    tool.seat = seatobs::commandSeat();
+    tool.seat = Cmd_LocalSeat();
     listModels();
     const bool here = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "here");
     if (here && inGame())
@@ -1132,6 +1132,11 @@ void ragtoolStatus_f()
 
 namespace qvr::ragtool
 {
+int ownerSeat()
+{
+    return tool.on ? tool.seat : -1;
+}
+
 bool active()
 {
     return tool.on;

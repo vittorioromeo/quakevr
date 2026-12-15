@@ -650,7 +650,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   connect (`loopclient`, `loopserver`, `loopconnect`): net_loop.c's three globals gone. `Loop_Connect` makes the current
   seat's pair; the server takes the pending connects in seat order. Seat 0's server side is `"LOCAL"` as before, seat n's
   `"LOCAL <n+1>"`: `NET_QSocketIsLocal` (the transport: packet sizes, no map package, every frame sent) is true for any
-  seat's, `NET_QSocketLocalSeat` says which. `progs::hostSlot()` (so `clientprefs::ownSlot()`) is the **current seat's**
+  seat's, `NET_QSocketLocalSeat` says which. `clientprefs::ownSlot()` is the **current seat's**
   slot: each seat's client finds its own player and writes its hands into its own slot.
 - **Slots like a network player's**: only seat 0's connection takes slot 0 (`VR_CoopPickSlot`'s host rule); seats 1-3
   take free slots under their own names (`CL_SeatName`: `<name> 2`...; their server sockets carry the name as a connect
@@ -1960,8 +1960,7 @@ guard and parry, the flashlight, the visor, the weapon wheel, the body (`AvatarS
 own body (splitsync). Made each seat's here: the hand knocks, the buzzes, the pad's rumble, the slide's state.
 Seat 1's only (nothing leaks; seats 2-4 lack them): your own body's bleeding spots and drops (vr_playergore.cpp,
 vr_bodyblood.cpp), your wounds' healing and re-opening by health (vr_wounds.cpp `playerWounds`, `playerHealth`), the
-headset's own (teleport aim, wrist gadget, foveation, stick). Server-side `progs::playerEdict()` (slot 0) is still read
-by some client tools and tests (the toolgun, studios, nav debug): one player's tools; left as they are.
+headset's own (teleport aim, wrist gadget, foveation, stick).
 
 ### Tests
 
@@ -2185,12 +2184,13 @@ where they leave a button free (`Key_SeatCopyBindings`). The headset player keep
 nothing of the controllers: its move (`VR_AdjustMove`), its face buttons' bits, its comfort vignette and its local box
 (`hull::localNum`) are its own (flatseatleak, archive/ROUND26.md).
 
-**Tools.** Gameplay a seat triggers acts for that seat's player: engine code that reaches the server's player asks
-`progs::seatPlayer()` (the current seat's client, `localPlayer`; client 0 only as a fallback), as the toolgun's picks,
-its armour and infection calls, its Cheats page's state and the vignette's shove do; commands a seat's menu or binds run
-go to its own client (cmd.c's seat markers). `progs::playerEdict()` (client 0, seat 1's: the headset player's in mixed
-seats) is left to the dev and debug tools (the studios, the test and diag commands, status prints); the studios refuse
-to open for any other seat (`seat::devToolRefused`: printed, nothing opened). The audit's list: archive/ROUND26.md, deskseattools.
+**Tools.** Take the actor from the server dispatch for a tool action. A local command uses `Cmd_LocalSeat()`
+and `progs::placementPlayer`. A dedicated console uses the first connected player for placement. A local seat
+without a connected player has no actor. A player on another machine never inherits a local seat.
+Use `progs::loopbackPlayer(seat)` for a specific local view and `seat::serverSlot(seat)` for its connection.
+The studios still require the primary seat. Single-player rules, save layout and scripted fixtures that require a
+fixed player are listed in `Misc/quakevr/canonical_allowlist.txt`. The canonical check rejects new literal player
+lookups. The compiler tests also check that the old implicit player APIs remain unavailable.
 
 **Renderer (phase 2).** Seat 1's eyes as now. The desktop window, which shows the mirror or the spectator camera
 (vr_window.cpp, its own SceneTargets), shows the desk seat's flat view instead: its own `SceneTargets` (the spectator's

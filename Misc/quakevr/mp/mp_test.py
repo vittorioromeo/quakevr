@@ -5671,14 +5671,14 @@ def host_load(s, a, name):
 
 def campaign_listen_host_slot(s, a, sa, inv1):
     """(REVIEW_MP_2026-11-18 finding 3) The host's own client takes slot 0 in a loaded coop save whatever name slot 0 was
-    saved under, and the game's own player (progs::localPlayer, clientprefs::ownSlot) is his. Renamed Z (no saved slot
+    saved under, and the game's own player (loopback player, clientprefs::ownSlot) is his. Renamed Z (no saved slot
     of his): he takes slot 0's saved player (before: the first free slot nobody waited for, slot 3, with the game's own
     player slot 0's, nobody's until A's name came back). Renamed B (B's saved slot 1 his by name): B's block swapped
     into slot 0, slot 1 left for A's name."""
     ent, srv, lines = host_load(s, a, "Z")
     said = next((l for l in lines if "coop save: the host Z takes slot 0" in l), None)
     s.check("the host renamed Z loads the coop save alone: his own client in slot 0 (entity 1), the game's own player "
-            "his (localPlayer: entity 1; ownSlot 0)", ent == 1 and srv.get("own") == "1" and srv.get("ownslot") == "0"
+            "his (loopback player: entity 1; ownSlot 0)", ent == 1 and srv.get("own") == "1" and srv.get("ownslot") == "0"
             and said is not None and "no saved slot of his own" in said,
             "entity %d; mp_server own=%s ownslot=%s; %s" % (ent, srv.get("own"), srv.get("ownslot"),
                                                            said.strip() if said else "no 'takes slot 0' line"))
@@ -5689,7 +5689,7 @@ def campaign_listen_host_slot(s, a, sa, inv1):
 
     ent, srv, lines = host_load(s, a, "B")
     said = next((l for l in lines if "coop save: the host B takes slot 0" in l), None)
-    s.check("the host renamed B (B's saved slot 1) loads it: slot 0 (entity 1), localPlayer his, B's saved block swapped "
+    s.check("the host renamed B (B's saved slot 1) loads it: slot 0 (entity 1), loopback player his, B's saved block swapped "
             "into slot 0", ent == 1 and srv.get("own") == "1" and srv.get("ownslot") == "0" and said is not None and
             "his own saved slot 1 swapped" in said,
             "entity %d; mp_server own=%s ownslot=%s; %s" % (ent, srv.get("own"), srv.get("ownslot"),

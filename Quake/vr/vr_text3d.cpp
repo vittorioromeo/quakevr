@@ -2459,7 +2459,8 @@ extern "C" void VR_DrawSceneOpaque()
         QVR_PROFILE("moss frame");                  // (burncost: the profile's "moss" row: its stream, burns and draws)
         ambmoss::draw(); // hanging moss and roots under ledges and ceilings (vr_amb_moss.cpp)
     }
-    permanent::drawCheck(); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
+    permanent::drawCheck(
+        CL_SeatIndex()); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if (!(cl.protocolflags & PRFL_QUAKEVR))
     {

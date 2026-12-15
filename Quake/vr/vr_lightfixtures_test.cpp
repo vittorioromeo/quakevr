@@ -193,7 +193,7 @@ void find(testkit::Tally& t)
 
 void view()
 {
-    edict_t* player = progs::localPlayer();
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         return;

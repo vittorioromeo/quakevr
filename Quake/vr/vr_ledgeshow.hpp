@@ -17,6 +17,6 @@ namespace qvr::ledgeshow
 {
 
 // The view's debug draws: from the local player's feet along `yaw` (degrees, the head's).
-void draw(float yaw);
+void draw(int seatIndex, float yaw, float& lastEdge);
 
 } // namespace qvr::ledgeshow

@@ -521,12 +521,12 @@ edict_s* actor()
     return dispatchNow.actor;
 }
 
-HostScope::HostScope()
+HostScope::HostScope(int localSeat)
 {
     dispatchNow.depth++;
     if (dispatchNow.depth == 1)
     {
-        dispatchNow.actor = progs::seatPlayer();
+        dispatchNow.actor = progs::placementPlayer(localSeat);
     }
 }
 
@@ -557,13 +557,9 @@ Result submitFrom(const Action& a, bool host)
 {
     if (static_cast<unsigned>(a.op) >= static_cast<unsigned>(Op::Count))
         return {};
-    edict_t* own = progs::loopbackPlayer(a.seat);
+    edict_t* own = host ? progs::placementPlayer(a.seat) : progs::loopbackPlayer(a.seat);
     if (host)
-    {
-        if (!sv.active || (!own && a.seat != 0))
-            return {};
-        return dispatch(a, own ? own : progs::playerEdict(), true);
-    }
+        return own ? dispatch(a, own, true) : Result{};
     if (own && !counters.wire)
         return dispatch(a, own, false);
     Result r;

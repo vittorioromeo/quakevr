@@ -810,7 +810,7 @@ void soundLoops_f()
         {
             (soundLoops_(i) ? loop : shot) = i;
         }
-        if (!loop || !shot || s.pendingEntities || !qvr::progs::playerEdict())
+        if (!loop || !shot || s.pendingEntities || !qvr::progs::playerBySlot(0))
         {
             (void)s.tally.check(false);
             return;
@@ -824,7 +824,7 @@ void soundLoops_f()
         rel.maxsize = rel.cursize = sizeof(bytes);
         s.mask[1]                 = 2;
         const auto start          = [](int num)
-        { SV_StartSoundPitch(qvr::progs::playerEdict(), 1, sv.sound_precache[num], 255, 1.f, 1.f); };
+        { SV_StartSoundPitch(qvr::progs::playerBySlot(0), 1, sv.sound_precache[num], 255, 1.f, 1.f); };
         start(shot);
         const bool owed = s.mask[1] == 2 && s.pending[1] == 2;
         rel.cursize     = 0;
@@ -832,7 +832,7 @@ void soundLoops_f()
         const bool stopped = rel.cursize == 3 && bytes[0] == svc_stopsound && !s.mask[1] && !s.pendingEntities;
         start(loop);
         rel.cursize = rel.maxsize;
-        VR_SoundLoopsFreed(qvr::progs::playerEdict());
+        VR_SoundLoopsFreed(qvr::progs::playerBySlot(0));
         const bool freed = s.pending[1] == 2;
         rel.cursize      = 0;
         start(loop);

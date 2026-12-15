@@ -136,7 +136,7 @@ bool wallOf(const geomod::ProtectZone& z, double depth, glm::dvec3& at, glm::dve
                 s0[c] = static_cast<float>(a0[c]);
                 s1[c] = static_cast<float>(a1[c]);
             }
-            const trace_t clear = SV_Move(s0, zero, zero, s1, MOVE_NOMONSTERS, progs::localPlayer());
+            const trace_t clear = SV_Move(s0, zero, zero, s1, MOVE_NOMONSTERS, progs::placementPlayer(Cmd_LocalSeat()));
             if (clear.startsolid || clear.fraction < 1.f)
             {
                 continue;
@@ -384,7 +384,7 @@ QVR_DEBUG_CMD void test_f()
     char        name[64];
     q_snprintf(name, sizeof(name), "geomodprotect_%s", phase);
     testkit::Tally t;
-    if (!sv.active || !progs::localPlayer() || !geomod::enabled())
+    if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()) || !geomod::enabled())
     {
         Con_Printf("vr_geomodprotect_test on|off|hug|extreme|look <kind>: a game you host, vr_geomod 1\n");
         t.check(false, name, "no hosted game with vr_geomod 1");
@@ -418,7 +418,7 @@ QVR_DEBUG_CMD void test_f()
             const double     side = Cmd_Argc() > 3 ? atof(Cmd_Argv(3)) : 0.0; // (along the wall: look <kind> <side>)
             const glm::dvec3 eye  = at + n * room + glm::dvec3{-n.y, n.x, 0.0} * side;
             const glm::dvec3 view = at - eye;
-            edict_t*         pl   = progs::localPlayer();
+            edict_t*         pl   = progs::placementPlayer(Cmd_LocalSeat());
             pl->v.origin[0]       = static_cast<float>(eye.x);
             pl->v.origin[1]       = static_cast<float>(eye.y);
             pl->v.origin[2]       = static_cast<float>(eye.z - 22.0);

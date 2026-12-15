@@ -303,9 +303,11 @@ void bigPile_f()
         Con_Printf("vr_physics_bigpile: no vr_debris_piece or vr_crate in the progs\n");
         return;
     }
-    edict_t* player = progs::playerEdict();
-    vec3_t   yaw{0.f, player->v.angles[1], 0.f};
-    vec3_t   forward, right, up;
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return;
+    vec3_t yaw{0.f, player->v.angles[1], 0.f};
+    vec3_t forward, right, up;
     AngleVectors(yaw, forward, right, up);
     const glm::vec3 fwd{forward[0], forward[1], 0.f};
     const glm::vec3 side{right[0], right[1], 0.f};

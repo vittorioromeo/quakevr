@@ -1645,8 +1645,13 @@ void sweepFrame()
     {
         w.wasLive.pushBack(EDICT_NUM(n)->free ? 0 : 1);
     }
-    const edict_t*         player = progs::playerEdict();
-    const float            yaw    = player->v.angles[1];
+    const edict_t* player = progs::playerBySlot(0);
+    if (!player)
+    {
+        w.active = false;
+        return;
+    }
+    const float            yaw = player->v.angles[1];
     const glm::vec3        feet{player->v.origin[0] + za::cos(glm::radians(yaw)) * 128.f,
                                 player->v.origin[1] + za::sin(glm::radians(yaw)) * 128.f,
                                 player->v.origin[2] + player->v.mins[2]};
@@ -1739,7 +1744,7 @@ void traceFrame()
 void spawnTrace_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
-    const toolact::HostScope host;
+    const toolact::HostScope host{Cmd_LocalSeat()};
     if (!sv.active || svs.maxclients < 1 || (Cmd_Argc() < 2 && tg().sel.entry < 0))
     {
         Con_Printf("usage: vr_toolgun_spawn_trace [entry (default: the spawn panel's choice)] [frames] (in a game)\n");
@@ -1757,11 +1762,13 @@ void spawnTrace_f()
     {
         hostRemove(spawnTrace.num);
     }
-    const edict_t*         player = progs::playerEdict();
-    const float            yaw    = glm::radians(player->v.angles[1]);
-    const glm::vec3        at     = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
-                                              player->v.origin[1] + za::sin(yaw) * 128.f,
-                                              player->v.origin[2] + player->v.mins[2] + s.lift + 1.f};
+    const edict_t* player = toolact::actor();
+    if (!player)
+        return;
+    const float            yaw = glm::radians(player->v.angles[1]);
+    const glm::vec3        at  = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
+                                           player->v.origin[1] + za::sin(yaw) * 128.f,
+                                           player->v.origin[2] + player->v.mins[2] + s.lift + 1.f};
     const progs::ToolSpawn plain; // (the toolgun's Grunt is a plain grunt; its armed ones are their own entries)
     edict_t*               e = box3d::spawnClass(s.classname,
                                                  at,
@@ -1784,7 +1791,7 @@ void spawnTrace_f()
 void spawnTest_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
-    const toolact::HostScope host;
+    const toolact::HostScope host{Cmd_LocalSeat()};
     if (!sv.active || svs.maxclients < 1)
     {
         Con_Printf("vr_toolgun_spawn_test: no game running\n");
@@ -1811,7 +1818,9 @@ void spawnTest_f()
     float     yaw = 0.f;
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
+        const edict_t*        player = toolact::actor();
+        if (!player)
+            return;
         feet = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.mins[2]};
         yaw  = player->v.angles[1];
     }
@@ -2159,7 +2168,7 @@ void armedClear_f()
 void armedInfectedTest_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
-    const toolact::HostScope host;
+    const toolact::HostScope host{Cmd_LocalSeat()};
     int                      passed = 0, failed = 0;
     armedRefresh();
     const func_t one = sv.active ? []
@@ -2176,12 +2185,14 @@ void armedInfectedTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
-        const float           yaw    = glm::radians(player->v.angles[1]);
-        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                                 player->v.origin[1] + za::sin(yaw) * 200.f,
-                                                 player->v.origin[2] + 8.f};
-        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        const edict_t*        player = toolact::actor();
+        if (!player)
+            return;
+        const float yaw = glm::radians(player->v.angles[1]);
+        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
+                                    player->v.origin[1] + za::sin(yaw) * 200.f,
+                                    player->v.origin[2] + 8.f};
+        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     for (int kind = 0; kind < armedCat.kindCount; kind++)
     {
@@ -2198,7 +2209,7 @@ void armedInfectedTest_f()
             if (e)
             {
                 pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+                pr_global_struct->self = EDICT_TO_PROG(toolact::actor());
                 G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
                 G_FLOAT(OFS_PARM1)     = static_cast<float>(row);
                 PR_ExecuteProgram(one);
@@ -2225,7 +2236,7 @@ void armedInfectedTest_f()
 void armedEliteTest_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
-    const toolact::HostScope host;
+    const toolact::HostScope host{Cmd_LocalSeat()};
     int                      passed = 0, failed = 0;
     armedRefresh();
     const func_t one = sv.active ? []
@@ -2242,12 +2253,14 @@ void armedEliteTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
-        const float           yaw    = glm::radians(player->v.angles[1]);
-        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                                 player->v.origin[1] + za::sin(yaw) * 200.f,
-                                                 player->v.origin[2] + 8.f};
-        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        const edict_t*        player = toolact::actor();
+        if (!player)
+            return;
+        const float yaw = glm::radians(player->v.angles[1]);
+        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
+                                    player->v.origin[1] + za::sin(yaw) * 200.f,
+                                    player->v.origin[2] + 8.f};
+        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     constexpr int combos[3][2] = {{1, 0}, {1, 1}, {0, 0}}; // (elite, infected row)
     for (int kind = 0; kind < armedCat.kindCount; kind++)
@@ -2266,7 +2279,7 @@ void armedEliteTest_f()
             if (e)
             {
                 pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+                pr_global_struct->self = EDICT_TO_PROG(toolact::actor());
                 G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
                 G_FLOAT(OFS_PARM1)     = static_cast<float>(c[0]);
                 G_FLOAT(OFS_PARM2)     = static_cast<float>(c[1]);
@@ -2297,7 +2310,7 @@ void armedEliteTest_f()
 void armedAltAmmoTest_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
-    const toolact::HostScope   host;
+    const toolact::HostScope   host{Cmd_LocalSeat()};
     int                        passed = 0, failed = 0;
     const progs::FieldOffsets& f = fields();
     armedRefresh();
@@ -2310,12 +2323,14 @@ void armedAltAmmoTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
-        const float           yaw    = glm::radians(player->v.angles[1]);
-        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                                 player->v.origin[1] + za::sin(yaw) * 200.f,
-                                                 player->v.origin[2] + 8.f};
-        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        const edict_t*        player = toolact::actor();
+        if (!player)
+            return;
+        const float yaw = glm::radians(player->v.angles[1]);
+        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
+                                    player->v.origin[1] + za::sin(yaw) * 200.f,
+                                    player->v.origin[2] + 8.f};
+        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     constexpr int codes[2] = {8, 4}; // (WID_GRENADE_LAUNCHER, WID_SHOTGUN)
     for (const int code : codes)
@@ -2490,12 +2505,14 @@ void armedArmourTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
-        const float           yaw    = glm::radians(player->v.angles[1]);
-        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
-                                                 player->v.origin[1] + za::sin(yaw) * 128.f,
-                                                 player->v.origin[2] + 1.f};
-        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        const edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+        if (!player)
+            return;
+        const float yaw = glm::radians(player->v.angles[1]);
+        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
+                                    player->v.origin[1] + za::sin(yaw) * 128.f,
+                                    player->v.origin[2] + 1.f};
+        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     constexpr const char* kindModels[2]  = {"progs/vrgrunt.mdl", "progs/vrenforcer.mdl"};
     constexpr const char* armourNames[5] = {"None", "Green", "Yellow", "Red", "Random"};
@@ -2607,12 +2624,14 @@ void armedPairTest_f()
     glm::vec3 at{0.f}, angles{0.f};
     {
         const progs::ServerVm vm;
-        const edict_t*        player = progs::playerEdict();
-        const float           yaw    = glm::radians(player->v.angles[1]);
-        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
-                                                 player->v.origin[1] + za::sin(yaw) * 128.f,
-                                                 player->v.origin[2] + 1.f};
-        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        const edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+        if (!player)
+            return;
+        const float yaw = glm::radians(player->v.angles[1]);
+        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
+                                    player->v.origin[1] + za::sin(yaw) * 128.f,
+                                    player->v.origin[2] + 1.f};
+        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     struct Case
     {

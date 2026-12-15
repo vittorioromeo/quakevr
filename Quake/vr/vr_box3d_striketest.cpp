@@ -89,9 +89,12 @@ void strikeTest_f()
         return;
     }
     const progs::ServerVm vm;
-    const glm::vec3       eye      = vec(progs::playerEdict()->v.origin);
-    int                   best     = 0;
-    float                 bestDist = 1e30f;
+    const auto*           subject = progs::loopbackPlayer(0);
+    if (!subject)
+        return;
+    const glm::vec3 eye      = vec(subject->v.origin);
+    int             best     = 0;
+    float           bestDist = 1e30f;
     for (int num = svs.maxclients + 1; num < qcvm->num_edicts && num < static_cast<int>(world->slots.size()); num++)
     {
         const Slot& s = world->slots[static_cast<za::SizeT>(num)];
@@ -135,6 +138,12 @@ void strikeTestFrame()
     {
         return;
     }
+    auto* const primary = progs::loopbackPlayer(0);
+    if (!primary)
+    {
+        strikeFinish("mock player disconnected");
+        return;
+    }
     const edict_t* e = EDICT_NUM(strike.prop);
     const Slot*    s = strike.prop < static_cast<int>(world->slots.size())
                            ? &world->slots[static_cast<za::SizeT>(strike.prop)]
@@ -167,7 +176,7 @@ void strikeTestFrame()
         // The hand drawn back slowly from it first (stepping up with the hand ahead would sweep it into the prop).
         const b3AABB    box0   = b3Body_ComputeAABB(s->body);
         const glm::vec3 mid0   = (world->toU(box0.lowerBound) + world->toU(box0.upperBound)) * 0.5f;
-        glm::vec3       toward = mid0 - vec(EDICT_NUM(1)->v.origin);
+        glm::vec3       toward = mid0 - vec(primary->v.origin);
         toward.z               = 0.f;
         toward                 = glm::length(toward) > 1.f ? glm::normalize(toward) : glm::vec3{1.f, 0.f, 0.f};
         strike.glideTo    = st.pos[HAND_MAIN] - toward * strikeDrawBack + glm::vec3{0.f, 0.f, strike.down ? 8.f : 0.f};
@@ -193,7 +202,7 @@ void strikeTestFrame()
         // You step up to it as it lies now (knocked away by the last strike: out of the arm's reach), then aim.
         const b3AABB    box0   = b3Body_ComputeAABB(s->body);
         const glm::vec3 mid0   = (world->toU(box0.lowerBound) + world->toU(box0.upperBound)) * 0.5f;
-        const glm::vec3 me     = vec(EDICT_NUM(1)->v.origin);
+        const glm::vec3 me     = vec(primary->v.origin);
         glm::vec3       toward = mid0 - me;
         toward.z               = 0.f;
         if (glm::length(toward) > strikeStand + 2.f)
@@ -223,7 +232,7 @@ void strikeTestFrame()
         }
         else
         {
-            glm::vec3 toward = mid - vec(EDICT_NUM(1)->v.origin);
+            glm::vec3 toward = mid - vec(primary->v.origin);
             toward.z         = 0.f;
             strike.dir       = glm::length(toward) > 1.f ? glm::normalize(toward) : glm::vec3{1.f, 0.f, 0.f};
             const float half = za::min(hi.x - lo.x, hi.y - lo.y) * 0.5f;
@@ -285,7 +294,7 @@ void strikeTestFrame()
         // Developer 3: the hand each frame of the strike: as tracked (before the weight's spring and the walls), as the
         // client has it and as the game has it (units along the strike, from the prop's middle).
         const FieldOffsets& f    = fields();
-        const glm::vec3     g    = f.handpos >= 0 ? fieldVec(EDICT_NUM(1), f.handpos) : glm::vec3{0.f};
+        const glm::vec3     g    = f.handpos >= 0 ? fieldVec(primary, f.handpos) : glm::vec3{0.f};
         const b3AABB        box  = b3Body_ComputeAABB(s->body);
         const glm::vec3     mid  = (world->toU(box.lowerBound) + world->toU(box.upperBound)) * 0.5f;
         const auto          at   = [&](const glm::vec3& p) { return glm::dot(p - mid, strike.dir); };

@@ -53,7 +53,9 @@ void player_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              p = progs::playerEdict();
+    edict_t*              p = progs::placementPlayer(Cmd_LocalSeat());
+    if (!p)
+        return;
     if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "onto"))
     {
         const za::Vector<edict_t*> list = entitiesNamed(Cmd_Argv(2));
@@ -207,8 +209,10 @@ void approach_f()
         Con_Printf("vr_physics_approach: no solid prop %s\n", Cmd_Argc() > 1 ? Cmd_Argv(1) : "misc_explobox");
         return;
     }
-    edict_t* p = progs::playerEdict();
-    vec3_t   mins, maxs;
+    edict_t* p = progs::placementPlayer(Cmd_LocalSeat());
+    if (!p)
+        return;
+    vec3_t mins, maxs;
     if (!VR_HullEntBox(p, p->v.mins, p->v.maxs, mins, maxs))
     {
         VectorCopy(p->v.mins, mins);
@@ -378,8 +382,10 @@ void fire_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    dfunction_t*          fn     = nullptr;
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return;
+    dfunction_t* fn = nullptr;
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
@@ -511,8 +517,10 @@ void knockdownTest_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    dfunction_t*          fn     = nullptr;
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return;
+    dfunction_t* fn = nullptr;
     // 30: the player put on the spot a rising one will stand on (its riseSpot: stagger_test's "taken", testdebt;
     // was a fixed spot, which its rise no longer chose)
     if (Cmd_Argc() >= 2 && Q_atof(Cmd_Argv(1)) == 30 && world)

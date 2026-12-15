@@ -48,7 +48,7 @@ constexpr TestThing testThings[] = {
 // toolgun too, nearer (its own hue and taller beam).
 void lootbeamsTest_f()
 {
-    auto* player = progs::loopbackPlayer(seatobs::commandSeat());
+    auto* player = progs::loopbackPlayer(Cmd_LocalSeat());
     if (!player)
     {
         Con_Printf("vr_lootbeam_test: no game running\n");

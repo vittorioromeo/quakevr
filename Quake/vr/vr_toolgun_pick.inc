@@ -201,7 +201,7 @@ void probeLook()
     }
     look.tries++;
     TOOLACT_HOST_ONLY("the ghost's probe: made and removed at once, on the host (sv.active), never seen");
-    const toolact::HostScope host;
+    const toolact::HostScope host{activeSeat()};
     const progs::ToolSpawn   plain; // (the ghost the plain monster, as spawnChoice makes it)
     edict_t*                 e = box3d::spawnClass(sel.classname,
                                                    tg().ghostOrigin,

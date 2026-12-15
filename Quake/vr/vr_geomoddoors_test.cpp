@@ -973,7 +973,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
                 Con_Printf("geomoddoors: the %s hand reaches %.0f units from the chest\n",
                            hand,
                            static_cast<double>(glm::distance(at, chest)));
-                if (pl == progs::localPlayer())
+                if (pl == progs::placementPlayer(Cmd_LocalSeat()))
                 {
                     Cbuf_InsertText(va("vr_mock_hand_to %s %f %f %f\n",
                                        hand,
@@ -1137,7 +1137,7 @@ bool faceBit(edict_t* e, edict_t* pl, float gap)
         const bool ok  = num == 0 || (num >= 1 && num <= svs.maxclients && svs.clients[num - 1].active);
         carry.player   = ok ? num : 0;
         Con_Printf("geomoddoors: the phases act for player %d\n",
-                   carry.player ? carry.player : NUM_FOR_EDICT(progs::localPlayer()));
+                   carry.player ? carry.player : NUM_FOR_EDICT(progs::placementPlayer(Cmd_LocalSeat())));
         t.check(ok, name, "a player in the game");
     }
     else if (!strcmp(phase, "through"))
@@ -1370,7 +1370,7 @@ QVR_DEBUG_CMD void test_f()
                         !strcmp(phase, "pull") || !strcmp(phase, "as") || !strcmp(phase, "through") ||
                         !strcmp(phase, "keepmark") || !strcmp(phase, "kept") || !strcmp(phase, "letby") ||
                         !strcmp(phase, "wedged");
-    if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
+    if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()) || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
             "vr_geomoddoors_test before|key|blast|rest|block|rocketbit|rocketbitcheck|rebreak|fade|sound|soundoff|"
@@ -1385,7 +1385,7 @@ QVR_DEBUG_CMD void test_f()
     // (as: the phases act for another player in the game)
     edict_t*          pl = carry.player >= 1 && carry.player <= svs.maxclients && svs.clients[carry.player - 1].active
                                ? EDICT_NUM(carry.player)
-                               : progs::localPlayer();
+                               : progs::placementPlayer(Cmd_LocalSeat());
     za::Vector<Group> gs;
     groups(gs);
     const Group* a = groupOf(gs, "*1");

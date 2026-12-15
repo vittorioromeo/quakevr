@@ -176,6 +176,7 @@ struct WalkTest
     double    until{-1.0};
     glm::vec3 from{0.f};
     bool      reported{true};
+    int       slot{-1};
 };
 inline WalkTest walkTest;
 

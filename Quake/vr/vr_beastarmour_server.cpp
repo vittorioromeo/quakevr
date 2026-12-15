@@ -447,7 +447,7 @@ void drawnHitsCheck_f()
     if (ZA_STRCMP(Cmd_Argv(1), "0") != 0)
     {
         c      = HitCheck{};
-        c.seat = seatobs::commandSeat();
+        c.seat = Cmd_LocalSeat();
         if (!sv.active)
         {
             return;
@@ -492,7 +492,7 @@ void drawnHitsCheck_f()
                static_cast<double>(hitCheckLeast * 100.f));
     Cvar_Set("vr_drawnhits_result", va("%d", result));
     c      = HitCheck{};
-    c.seat = seatobs::commandSeat();
+    c.seat = Cmd_LocalSeat();
 }
 } // namespace
 bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)

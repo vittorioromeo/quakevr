@@ -1257,7 +1257,7 @@ void rangeFrame(const TestView& v)
 void rangeTest_f()
 {
     rt      = RangeTest{};
-    rt.seat = seatobs::commandSeat();
+    rt.seat = Cmd_LocalSeat();
     rt.step = 0;
     if (Cmd_Argc() > 1)
     {
@@ -1274,13 +1274,13 @@ void rangeTest_f()
     // btnhand5: the sweep looks along the row from 36 units before its middle button: the first is about 73 units off
     // (his promoted vr_flat_press_dist 56 left it out of reach and the sweep's start timed out). At least 80 here.
     Cbuf_AddText(va("tune vr_flat_press_dist %g\n", za::max(80.f, rt.was[7])));
-    Con_Printf("%s: started (%s)\n", rangeName, va("seat %d", seatobs::commandSeat() + 1));
+    Con_Printf("%s: started (%s)\n", rangeName, va("seat %d", rt.seat + 1));
 }
 
 void test_f()
 {
     pt      = PressTest{};
-    pt.seat = seatobs::commandSeat();
+    pt.seat = Cmd_LocalSeat();
     pt.step = 0;
     Con_Printf("%s: started (seat %d)\n", testName, pt.seat + 1);
 }
@@ -1603,7 +1603,7 @@ void strafeFrame(const TestView& v)
 void strafeTest_f()
 {
     st      = StrafeTest{};
-    st.seat = seatobs::commandSeat();
+    st.seat = Cmd_LocalSeat();
     st.step = 0;
     if (Cmd_Argc() > 1)
     {
@@ -1616,7 +1616,7 @@ void strafeTest_f()
     st.was[3] = vr_flat_press_depth.value;
     st.was[4] = Cvar_VariableValue("cl_sidespeed");
     st.was[5] = vr_flat_press_switch_wide.value;
-    Con_Printf("%s: started (%s)\n", strafeName, va("seat %d", seatobs::commandSeat() + 1));
+    Con_Printf("%s: started (%s)\n", strafeName, va("seat %d", st.seat + 1));
 }
 
 } // namespace

@@ -128,7 +128,7 @@ void servesHere(const char* function);
 // the seat's player while it lives, so the serve functions it calls count as served (any VM current).
 struct HostScope
 {
-    HostScope();
+    explicit HostScope(int localSeat);
     ~HostScope();
     HostScope(const HostScope&)            = delete;
     HostScope& operator=(const HostScope&) = delete;

@@ -649,9 +649,11 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
-    const char*           phase  = Cmd_Argv(1);
-    char                  name[64];
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return;
+    const char* phase = Cmd_Argv(1);
+    char        name[64];
     q_snprintf(name, sizeof(name), "geomodwater_%s", phase);
     testkit::Tally t;
     if (!player)

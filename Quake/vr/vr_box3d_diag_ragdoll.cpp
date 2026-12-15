@@ -380,7 +380,7 @@ void ragdollAim_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::localPlayer();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         return;
@@ -442,7 +442,7 @@ void ragdollAim_f()
     }
     const glm::vec3 d     = bestAt - eye;
     const float     level = za::sqrt(d.x * d.x + d.y * d.y);
-    seatobs::aim(seatobs::commandSeat(), za::atan2(d.y, d.x) / geom::deg, -za::atan2(d.z, za::max(level, 1e-3f)) / geom::deg);
+    seatobs::aim(Cmd_LocalSeat(), za::atan2(d.y, d.x) / geom::deg, -za::atan2(d.z, za::max(level, 1e-3f)) / geom::deg);
     // (What the crosshair meets first: another part lying over the one aimed at, sometimes.)
     b3Vec3      hit;
     const float len   = glm::length(d);
@@ -520,9 +520,12 @@ void ragdollBlastTest_f()
         return;
     }
     const progs::ServerVm vm;
-    const glm::vec3       player = vec(progs::playerEdict()->v.origin);
-    RagdollBodies*        best   = nullptr;
-    float                 bestD  = 1e30f;
+    const auto*           subject = progs::placementPlayer(Cmd_LocalSeat());
+    if (!subject)
+        return;
+    const glm::vec3 player = vec(subject->v.origin);
+    RagdollBodies*  best   = nullptr;
+    float           bestD  = 1e30f;
     for (RagdollBodies& r : world->ragdolls)
     {
         if (r.num > 0 && glm::distance(world->toU(b3Body_GetWorldCenter(r.body[0])), player) < bestD)
@@ -685,9 +688,12 @@ void corpseDrop_f()
         return;
     }
     const progs::ServerVm vm;
-    const glm::vec3       eye    = vec(progs::playerEdict()->v.origin);
-    int                   corpse = 0, prop = 0;
-    float                 corpseD = 1e9f, propD = 1e9f;
+    const auto*           subject = progs::placementPlayer(Cmd_LocalSeat());
+    if (!subject)
+        return;
+    const glm::vec3 eye    = vec(subject->v.origin);
+    int             corpse = 0, prop = 0;
+    float           corpseD = 1e9f, propD = 1e9f;
     for (int num = svs.maxclients + 1; num < qcvm->num_edicts && num < static_cast<int>(world->slots.size()); num++)
     {
         const Slot& s = world->slots[num];

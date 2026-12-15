@@ -741,7 +741,7 @@ bool callLineup(const char* name, int kind)
         return false;
     }
     const float turn = vr_humstudio_turn.value;
-    if (!arrangeLineup(seatobs::commandSeat(), name, kind, lineupOptions(), turn))
+    if (!arrangeLineup(CL_SeatIndex(), name, kind, lineupOptions(), turn))
         return false;
     st.turn = turn;
     return true;

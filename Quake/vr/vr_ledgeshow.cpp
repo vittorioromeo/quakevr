@@ -31,14 +31,13 @@ constexpr int   kPoints = static_cast<int>(kLength / kStep) + 1;
 constexpr float kRise   = 12.f; // units over the last floor the way is traced at (a step up higher: a wall)
 constexpr float kLift   = 1.5f; // units the line is drawn over the floor
 
-float lastEdge = -2.f; // the edge's distance last printed (-1 none): a line in the console when it changes
 
 } // namespace
 
-void draw(float yaw)
+void draw(int seatIndex, float yaw, float& lastEdge)
 {
-    edict_t* player = progs::playerEdict();
-    if (vr_knockdown_ledge_show.value == 0.f || !player)
+    edict_t* player = vr_knockdown_ledge_show.value ? progs::loopbackPlayer(seatIndex) : nullptr;
+    if (!player)
     {
         lastEdge = -2.f;
         return;

@@ -796,7 +796,7 @@ namespace
 {
 // The fall of `m`'s ragdoll, thrown or shoved down towards level `dir`, traced from now (ThrowTrace, `kind` "throw" or
 // "shove"). False: no ragdoll.
-bool startTrace(edict_t* m, const glm::vec3& dir, const char* kind)
+bool startTrace(edict_t* m, const glm::vec3& dir, const char* kind, const edict_t* viewer)
 {
     glm::vec3 pelvis, head, feet;
     if (!box3d::ragdollStance(NUM_FOR_EDICT(m), pelvis, head, feet))
@@ -807,7 +807,7 @@ bool startTrace(edict_t* m, const glm::vec3& dir, const char* kind)
     throwTrace.pelvis0   = pelvis;
     throwTrace.lastTorso = head - pelvis;
     throwTrace.kind      = kind;
-    throwTrace.viewer    = svs.maxclients >= 1 ? vec(EDICT_NUM(1)->v.origin) : feet;
+    throwTrace.viewer    = viewer ? vec(viewer->v.origin) : feet - dir;
     const float yaw      = glm::radians(m->v.angles[1]);
     throwTrace.facing    = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f};
     return true;
@@ -869,7 +869,7 @@ float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, 
     // The hands that held it are in it as it goes, still moving (the pull's follow-through), and he stands where a
     // throw towards him lands it: they knocked it back up and over the other way. It passes through them a moment.
     (void)box3d::ragdollGrace(m, NUM_FOR_EDICT(player), za::clamp(vr_foegrab_throw_grace.value, 0.f, 5.f));
-    if (trace && startTrace(m, dir, "throw"))
+    if (trace && startTrace(m, dir, "throw", player))
     {
         Con_Printf("throw trace: %s (%d) %s towards yaw %.0f, spin %.0f deg/s (hands' twist %.0f deg/s)\n",
                    PR_GetString(m->v.classname),
@@ -961,9 +961,9 @@ void throwTraceStep()
             glm::dot(head - feet, t.dir) > 0.f ? "towards it" : "against it",
             glm::dot(head - feet, t.dir),
             t.kind);
-        // Where it lies from the first player's side: its head from its feet (the way it lies: a throw goes over its
-        // head and its legs flop on over or back as they land, a low one's head 5 or 20 units on of its feet), and its
-        // head from where its feet stood (where the throw took its top: steadier).
+        // Where it lies from the holder's side (along the push for a shove): its head from its feet (the way it lies: a
+        // throw goes over its head and its legs flop on over or back as they land, a low one's head 5 or 20 units on of
+        // its feet), and its head from where its feet stood (where the throw took its top: steadier).
         glm::vec3 ahead      = t.feet0 - t.viewer;
         ahead.z              = 0.f;
         ahead                = glm::length(ahead) > 1e-3f ? glm::normalize(ahead) : glm::vec3{1.f, 0.f, 0.f};
@@ -3069,7 +3069,7 @@ void legPull(const LegTry& lt)
         return;
     }
     (void)climb::grunt(player, vr_foegrab_throw_grunt_sound.value, vr_foegrab_throw_grunt.value);
-    if ((debug() || legDiagOn()) && startTrace(m, alignToFacing(m, way), "legpull"))
+    if ((debug() || legDiagOn()) && startTrace(m, alignToFacing(m, way), "legpull", player))
     {
         throwTrace.facing = glm::vec3{za::cos(yaw0), za::sin(yaw0), 0.f};
         Con_Printf("legpull trace: its yaw %.0f as it stood, %.0f now\n", glm::degrees(yaw0), m->v.angles[1]);
@@ -3145,7 +3145,7 @@ void legLift(const LegTry& lt)
         }
         return;
     }
-    if ((debug() || legDiagOn()) && startTrace(m, -you, "leglift"))
+    if ((debug() || legDiagOn()) && startTrace(m, -you, "leglift", player))
     {
         Con_Printf("leglift trace: %s (%d) lifted by the legs, held by %d hand%s, %s, breaks free in %.1f s\n",
                    name,
@@ -3558,7 +3558,7 @@ bool qvr::foegrab::shoveTopple(edict_t* m, const glm::vec3& dir, float strength,
         p.lag    = za::clamp(vr_knockdown_shove_feet_lag.value, 0.f, 1.f);
     }
     const bool driven = box3d::ragdollShove(m, level, p);
-    if ((vr_knockdown_debug.value != 0.f || debug()) && startTrace(m, level, "shove"))
+    if ((vr_knockdown_debug.value != 0.f || debug()) && startTrace(m, level, "shove", nullptr))
     {
         Con_Printf("shove trace: %s (%d) %s%s towards yaw %.0f, strength %.2f, a standing one's shove %.0f units\n",
                    PR_GetString(m->v.classname),

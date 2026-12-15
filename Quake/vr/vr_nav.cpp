@@ -3678,7 +3678,7 @@ void info_f()
             static_cast<int>(c.blocked.size()));
         // The polygons reachable from the first player's feet by the mesh's links (walks, drops, rides): a mesh that
         // misses an area shows it here (old vrstart: none of the island).
-        const edict_t* pl = progs::localPlayer();
+        const edict_t* pl = progs::placementPlayer(Cmd_LocalSeat());
         if (pl && c.query && !c.pending)
         {
             const glm::vec3 feet = toRc(glm::vec3{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2] + pl->v.mins[2]});
@@ -4184,7 +4184,7 @@ bool      teleTestNotes = false; // vr_nav_teletest under way: its walker's link
 void wakeNamed()
 {
     const progs::ServerVm vm;
-    edict_t*              p     = progs::playerEdict();
+    edict_t*              p     = progs::playerBySlot(0);
     const func_t          found = progs::findFunction("FoundTarget");
     if (!p || !found || !reachTest.wakePending)
     {
@@ -4249,7 +4249,7 @@ void reachCheck(const edict_t* ent)
     {
         wakeNamed();
     }
-    const edict_t* p        = progs::playerEdict();
+    const edict_t* p        = progs::playerBySlot(0);
     const bool     timedOut = sv.qcvm.time > reachTest.until;
     const char*    only     = reachTest.only.cStr();
     const bool     counts = ent && (!only[0] || (ent->v.classname && !ZA_STRCMP(only, PR_GetString(ent->v.classname))));
@@ -4891,7 +4891,7 @@ void crowdtest_f()
     crowdTest.reachDone.resize(edicts, 0);
     crowdTest.win.resize(edicts, CrowdWin{});
     crowdTest.member.resize(edicts, 0);
-    edict_t*     p     = progs::playerEdict();
+    edict_t*     p     = progs::playerBySlot(0);
     const func_t found = progs::findFunction("FoundTarget");
     if (!p || !found)
     {
@@ -4961,7 +4961,7 @@ void crowdCheck()
         return;
     }
     crowdTest.nextSample    = sv.qcvm.time + 0.5;
-    edict_t*        p       = progs::playerEdict();
+    edict_t*        p       = progs::playerBySlot(0);
     const glm::vec3 him     = p ? geom::vec(p->v.origin) : glm::vec3{0.f};
     const int       knock   = progs::fields().vr_knockdown;
     int             walkers = 0, came = 0;
@@ -6533,7 +6533,7 @@ bool teleTrialStart()
     e->v.angles[1] = yawTo(org, entry);
     e->v.solid     = SOLID_SLIDEBOX;
     SV_LinkEdict(e, true);
-    edict_t* p = progs::playerEdict();
+    edict_t* p = progs::playerBySlot(0);
     if (p && t.past)
     {
         placePastGate(p, *c, gate, out, t.past == 2);

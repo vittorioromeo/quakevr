@@ -69,7 +69,7 @@ bool monsterHunting()
     if (!sv.active || svs.maxclients != 1)
         return false;
     const progs::ServerVm vm;
-    const edict_t*        player = progs::playerEdict();
+    const edict_t*        player = progs::playerBySlot(0);
     if (!player)
     {
         return false;

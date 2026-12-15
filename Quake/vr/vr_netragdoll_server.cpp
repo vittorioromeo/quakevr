@@ -16,7 +16,7 @@ void logServer(int seat, float radius, double& lastClock)
 {
     const progs::ServerVm vm;
     const double          t  = qcvm->time;
-    const edict_t*        me = isDedicated ? progs::playerEdict() : progs::loopbackPlayer(seat);
+    const edict_t*        me = isDedicated ? progs::playerBySlot(0) : progs::loopbackPlayer(seat);
     if (!me || t <= lastClock)
     {
         return; // (once a server frame)

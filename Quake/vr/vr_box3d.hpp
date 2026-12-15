@@ -351,7 +351,7 @@ inline constexpr float restOnHandUp = 0.3f; // (restsOnHand's lying on it: the c
 bool holdClear(int num, const glm::vec3& fromPos, const glm::quat& fromRot, glm::vec3& toPos, glm::quat& toRot);
 
 // The loose prop nearest the first player (its edict number; 0 none): the tests' "nearest".
-[[nodiscard]] int nearestProp();
+[[nodiscard]] int nearestProp(int seatIndex);
 
 // Climbing props (vr_climb_props; vr_climb.cpp, "Holds on props"). A loose solid prop's shape: its body's convex
 // pieces' faces in its body's frame (units: a point p there is at turn * p + origin, ClimbBody), made once for its body

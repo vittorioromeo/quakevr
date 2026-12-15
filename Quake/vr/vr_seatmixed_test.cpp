@@ -1380,7 +1380,7 @@ void testFrame()
                 for (int s = 0; s < 2; s++)
                 {
                     const Scope in(at(s));
-                    own[s] = seatobs::toolsUse(s);
+                    own[s] = CL_SeatIndex() == s && seatobs::toolsUse(CL_SeatIndex());
                 }
                 check(own[0] && own[1],
                       "each seat's tools ask its own player (seat 1's scope: seat 1's, seat 2's: seat 2's)");
@@ -1399,7 +1399,7 @@ void testFrame()
                 check(!godded(0), "the god cheat run as seat 2 gods seat 2 only (seat 1 not)");
                 {
                     const Scope in(at(1));
-                    check(seatobs::toolsUse(1) && godded(1),
+                    check(seatobs::toolsUse(CL_SeatIndex()) && godded(1),
                           "seat 2's scope reads its own god mode on (the toolgun Cheats page's source)");
                 }
                 check(!weaponstudio::active() && !rigstudio::active() && !reloadstudio::open(),

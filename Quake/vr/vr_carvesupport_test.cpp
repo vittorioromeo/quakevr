@@ -99,7 +99,7 @@ Case kase; // seat-shared: the self-test's (kept across the save's load)
 // the way round it with the most room; a little above it, looking at it.
 void lookAt(const ItemView& v)
 {
-    edict_t*        player = progs::localPlayer();
+    edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
     const glm::vec3 eye    = v.origin + glm::vec3{0.f, 0.f, 20.f};
     glm::vec3       cam    = eye;
     float           most   = 0.f;

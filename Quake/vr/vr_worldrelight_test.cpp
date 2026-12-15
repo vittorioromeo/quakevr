@@ -251,7 +251,7 @@ void find(testkit::Tally& t)
 // `wall`: (geomodrelight2's frame strip) back in the dark room, as far as 140 units, looking at the wall's spot.
 void view(bool wall)
 {
-    edict_t* player = progs::localPlayer();
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
     {
         return;

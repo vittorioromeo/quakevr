@@ -1706,7 +1706,7 @@ QVR_DEBUG_CMD void doors_f()
     }
     if (!strcmp(what, "blow"))
     {
-        edict_t* pl     = progs::localPlayer();
+        edict_t* pl     = progs::placementPlayer(Cmd_LocalSeat());
         int      master = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
         if (!master && pl)
         {
@@ -1765,7 +1765,7 @@ QVR_DEBUG_CMD void doors_f()
                s.bodies);
     // doorgrab5: the pieces lying about, and those whose Box3D body is awake (settled, they sleep: what they cost)
     int            bits = 0, awake = 0;
-    const edict_t* pl = progs::localPlayer();
+    const edict_t* pl = progs::placementPlayer(Cmd_LocalSeat());
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* e)
     {

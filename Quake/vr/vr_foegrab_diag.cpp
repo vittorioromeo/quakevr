@@ -329,9 +329,14 @@ void walkTestStep(double dt)
         }
         return;
     }
-    edict_t*  player = EDICT_NUM(1);
-    glm::vec3 away   = vec(m->v.origin) - vec(player->v.origin);
-    away.z           = 0.f;
+    edict_t* player = progs::playerBySlot(w.slot);
+    if (!player || player->free)
+    {
+        w.ent = 0;
+        return;
+    }
+    glm::vec3 away = vec(m->v.origin) - vec(player->v.origin);
+    away.z         = 0.f;
     if (glm::length(away) < 1e-3f)
     {
         return;
@@ -343,10 +348,12 @@ void walkTestStep(double dt)
 
 namespace
 {
-// The live monster nearest the first player (null: none).
+// The live monster nearest the caller (null: none).
 [[nodiscard]] edict_t* nearestMonster()
 {
-    edict_t* player = EDICT_NUM(1);
+    edict_t* player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return nullptr;
     return progs::nearestBy(svs.maxclients + 1,
                             1e30f,
                             [&](const edict_t* m)
@@ -356,7 +363,7 @@ namespace
     });
 }
 
-// vr_foegrab_necksnap_test: the live monster nearest the first player has its neck snapped as both his hands would
+// vr_foegrab_necksnap_test: the live monster nearest the caller has its neck snapped as both his hands would
 // (neckSnap: a humanoid's; standing, knocked down first; its ragdoll's neck loose, vr_foegrab_necksnap_loose), with no
 // hands holding it. vr_foegrab_neck_angle <edict>: its ragdoll's head against its chest now (NECKANGLE: swing and twist,
 // degrees; no edict: the last one vr_foegrab_necksnap_test snapped). For tests (Debug > Tests > Holding Enemies).
@@ -435,7 +442,7 @@ void hurt_f()
                full);
 }
 
-// vr_foegrab_walk_test <speed> <seconds>: the live monster nearest the first player walks straight away from him at
+// vr_foegrab_walk_test <speed> <seconds>: the live monster nearest the caller walks straight away from him at
 // `speed` units/s for `seconds` (moved each server frame, before the holds slow it): how far it got is printed (held or
 // not). For tests (Debug > Tests > Holding Enemies).
 void walkTest_f()
@@ -458,7 +465,8 @@ void walkTest_f()
                                    seconds,
                                    qcvm->time + seconds,
                                    vec(best->v.origin),
-                                   false};
+                                   false,
+                                   progs::clientSlot(progs::placementPlayer(Cmd_LocalSeat()))};
     Con_Printf("foegrab walk test: %s (%d) walks away at %.0f units/s for %.2f s\n",
                PR_GetString(best->v.classname),
                walkTest.ent,
@@ -466,7 +474,7 @@ void walkTest_f()
                seconds);
 }
 
-// vr_foegrab_throw_test [way] [twist] [edict]: the live monster nearest the first player thrown as both his hands' turn
+// vr_foegrab_throw_test [way] [twist] [edict]: the live monster nearest the caller thrown as both his hands' turn
 // would (its kind and health decide; no hands needed): way 0 to his left, 1 to his right, 2 towards him, 3 away;
 // `twist` the hands' turn of it about the vertical (degrees/s, + to the left). Its fall is traced (ThrowTrace). For
 // tests (Debug > Tests > Holding Enemies).
@@ -478,7 +486,9 @@ void throwTest_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::playerEdict();
+    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+        return;
     // (A third argument: that edict instead of the nearest, if it is a live monster: vr_ragdoll_act's.)
     const int only = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
     edict_t*  m    = only > svs.maxclients && only < qcvm->num_edicts ? EDICT_NUM(only) : nearestMonster();
@@ -627,8 +637,10 @@ void neckDiagFrame()
     {
         return;
     }
-    edict_t*      player = EDICT_NUM(1);
-    const VrMove* move   = server::clientMove(player);
+    edict_t* player = progs::loopbackPlayer(0);
+    if (!player)
+        return;
+    const VrMove* move = server::clientMove(player);
     if (!move)
     {
         d.ent = 0;
@@ -723,8 +735,10 @@ void grabDiagFrame()
     {
         return;
     }
-    edict_t*      player = EDICT_NUM(1);
-    const VrMove* move   = server::clientMove(player);
+    edict_t* player = progs::loopbackPlayer(0);
+    if (!player)
+        return;
+    const VrMove* move = server::clientMove(player);
     if (!move)
     {
         g.ent = 0;

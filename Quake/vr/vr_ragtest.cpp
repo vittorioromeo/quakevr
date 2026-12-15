@@ -139,7 +139,7 @@ bool callQc(const char* name, Parm kind = Parm::None, edict_t* ent = nullptr, fl
     }
     const int oldSelf = pr_global_struct->self, oldOther = pr_global_struct->other;
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(EDICT_NUM(1));
+    pr_global_struct->self = EDICT_TO_PROG(progs::playerBySlot(0));
     if (kind == Parm::Entity)
     {
         edict_t* const parm = ent ? ent : EDICT_NUM(0);
@@ -434,7 +434,7 @@ bool fireDeathBaked(edict_t* t, Run& run)
 // `t` turned away from the first player where it stands (shot in the back then, it falls forwards).
 void turnAway(edict_t* t)
 {
-    moveTo(t, vec(t->v.origin), yawOf(vec(t->v.origin) - vec(EDICT_NUM(1)->v.origin)));
+    moveTo(t, vec(t->v.origin), yawOf(vec(t->v.origin) - vec(progs::playerBySlot(0)->v.origin)));
 }
 
 bool killBody(edict_t* t, Run&); // (below)
@@ -712,7 +712,7 @@ bool fireGrab(edict_t* t, Run& run)
         Con_Printf("ragact: no other monster within 1024 units of him to grab (spawn one)\n");
         return false;
     }
-    glm::vec3 away = o - vec(EDICT_NUM(1)->v.origin);
+    glm::vec3 away = o - vec(progs::playerBySlot(0)->v.origin);
     away.z         = 0.f;
     away           = glm::length(away) > 1e-3f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
     glm::vec3   at{0.f};
@@ -1417,7 +1417,7 @@ constexpr int actionCount = static_cast<int>(za::getArraySize(actions));
 // The nearest monster `a` takes to the first player; its distance.
 [[nodiscard]] edict_t* nearestTarget(const Action& a, float& dist)
 {
-    const glm::vec3 from = vec(EDICT_NUM(1)->v.origin);
+    const glm::vec3 from = vec(progs::playerBySlot(0)->v.origin);
     edict_t*        best = nullptr;
     dist                 = 1e30f;
     for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
@@ -1483,7 +1483,8 @@ void act_f()
         return;
     }
     const progs::ServerVm vm;
-    if (progs::playerEdict()->free)
+    const auto*           actor = progs::playerBySlot(0);
+    if (!actor || actor->free)
     {
         Con_Printf("ragact: %s: no player\n", nameOf(*a));
         return;
@@ -1502,7 +1503,7 @@ void act_f()
         const int n = Q_atoi(Cmd_Argv(2));
         t           = n > svs.maxclients && n < qcvm->num_edicts ? EDICT_NUM(n) : nullptr;
         t           = t && takes(*a, t) ? t : nullptr;
-        dist        = t ? glm::distance(vec(t->v.origin), vec(progs::playerEdict()->v.origin)) : 0.f;
+        dist        = t ? glm::distance(vec(t->v.origin), vec(actor->v.origin)) : 0.f;
     }
     else
     {

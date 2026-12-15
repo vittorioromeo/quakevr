@@ -880,7 +880,7 @@ void info_f()
     }
 
     HostedLook result;
-    if (!hostedLook(seatobs::commandSeat(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
+    if (!hostedLook(CL_SeatIndex(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
         return;
     Con_Printf("  entity %d (%s), the client's look %d:\n", result.num, result.name, lookOf(result.num));
     describe(result.look);
@@ -1287,7 +1287,7 @@ void glowTest_f()
 void fadeTest_f()
 {
     fadeTest      = FadeTest{}; // (a game loading is waited for: `vr_scenario elite_marker;vr_humlook_fadetest`)
-    fadeTest.seat = seatobs::commandSeat();
+    fadeTest.seat = CL_SeatIndex();
     fadeTest.step = 1;
     Con_Printf("humlook fadetest: waiting for three living elites on the client (vr_elite_death_fade %g s)\n",
                vr_elite_death_fade.value);
@@ -2039,7 +2039,7 @@ void testFrame()
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     FadeTest& t                                   = fadeTest;
-    if (t.step == 0 || t.seat != seatobs::commandSeat())
+    if (t.step == 0 || t.seat != CL_SeatIndex())
     {
         return;
     }

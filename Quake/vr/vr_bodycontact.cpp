@@ -466,9 +466,11 @@ void status_f()
         return;
     }
     progs::ServerVm vm; // a console command: no VM is current
-    edict_t*        p        = progs::playerEdict();
-    edict_t*        best     = nullptr;
-    float           bestDist = ZA_FLOAT_INFINITY;
+    edict_t*        p = progs::placementPlayer(Cmd_LocalSeat());
+    if (!p)
+        return;
+    edict_t* best     = nullptr;
+    float    bestDist = ZA_FLOAT_INFINITY;
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* m)
     {

@@ -2722,7 +2722,7 @@ void testFrame()
     {
         case 1:
         {
-            edict_t*    player = progs::playerEdict();
+            edict_t*    player = progs::playerBySlot(0);
             const float yaw    = glm::radians(player->v.angles[1]);
             t.fwd              = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f};
             t.feet             = vecOf(player->v.origin) + glm::vec3{0.f, 0.f, player->v.mins[2]};

@@ -21,18 +21,6 @@
 #include "vr_svstatus.hpp"
 #include "vr_flashlight.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-namespace qvr::progs
-{
-// Legacy dispatch for commands operating on the selected seat.
-int hostSlot()
-{
-    return cls.state == ca_dedicated ? -1 : seat::serverSlot(CL_SeatIndex());
-}
-int localPlayerSlot()
-{
-    return cls.state == ca_dedicated ? 0 : hostSlot();
-}
-} // namespace qvr::progs
 namespace qvr::clientworld
 {
 namespace

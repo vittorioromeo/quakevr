@@ -56,7 +56,6 @@ server -> client ?clientSites@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@1
 server -> client ?clientState@agarmor@qvr@@YAHHH@Z
 server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@@Z
 server -> client ?climbBits@ladders@qvr@@YAHH@Z
-server -> client ?commandSeat@seatobs@qvr@@YAHXZ
 server -> client ?compareWorld@brushlight@qvr@@YAXAEBUFace@12@AEBUMap@12@PEBI2AEAUWorldDiff@12@@Z
 server -> client ?connected@disarmview@qvr@@YA_NXZ
 server -> client ?connected@localeffects@qvr@@YA_NXZ
@@ -184,7 +183,6 @@ server -> client ?heldHand@toolgun@qvr@@YAHXZ
 server -> client ?heldVertices@physicsview@qvr@@YA_NHPEBUqmodel_s@@V?$FunctionRef@$$A6AXU?$vec@$02M$0A@@glm@@@Z@za@@@Z
 server -> client ?helpMarker@detail@rigstudio@qvr@@YAXPEBD@Z
 server -> client ?holds@deathstudio@qvr@@YA_NXZ
-server -> client ?hostSlot@progs@qvr@@YAHXZ
 server -> client ?hostedFoe@meleeshow@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?hostedLight@stealth@qvr@@YAMPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?hovering@cut@grass@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEAH11@Z
@@ -236,7 +234,6 @@ server -> client ?localClaim@detail@flatpress@qvr@@YA_NHH@Z
 server -> client ?localContact@modelcollide@qvr@@YA?AUContact@12@HH@Z
 server -> client ?localFired@detail@flatpress@qvr@@YAXHH@Z
 server -> client ?localFlat@calibration@mpavatar@qvr@@YA_NXZ
-server -> client ?localPlayerSlot@progs@qvr@@YAHXZ
 server -> client ?localSeated@calibration@mpavatar@qvr@@YA_NXZ
 server -> client ?localSettings@calibration@mpavatar@qvr@@YA?AUCalibration@23@XZ
 server -> client ?localStep@playersteps@qvr@@YA_NHH_N@Z

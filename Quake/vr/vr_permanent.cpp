@@ -661,7 +661,7 @@ void permanentTest_f()
             return;
         }
         test         = PermanentTest{};
-        test.seat    = seatobs::commandSeat();
+        test.seat    = Cmd_LocalSeat();
         test.running = true;
         if (!testFolderLoaded())
         {
@@ -955,13 +955,13 @@ void loadStageEnd()
 }
 
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque), once a frame: each permanent entity drawn this frame?
-void loadDrawCheck()
+void loadDrawCheck(int seat)
 {
     if (!loadTest.running || !loadTest.stage[0] || !loadTest.spawned || loadTest.lastFrame == host_framecount)
     {
         return;
     }
-    if (seatobs::commandSeat() != loadTest.seat)
+    if (seat != loadTest.seat)
         return;
     if (!seatobs::signedOn(loadTest.seat) || !sv.active)
     {
@@ -1027,7 +1027,7 @@ void loadTest_f()
             return;
         }
         loadTest         = LoadTest{};
-        loadTest.seat    = seatobs::commandSeat();
+        loadTest.seat    = Cmd_LocalSeat();
         loadTest.running = true;
         if (!testFolderLoaded())
         {
@@ -1222,9 +1222,9 @@ void visitLabels(za::FunctionRef<void(const glm::vec3&, int)> f)
         }
     }
 }
-void drawCheck()
+void drawCheck(int seat)
 {
-    loadDrawCheck();
+    loadDrawCheck(seat);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

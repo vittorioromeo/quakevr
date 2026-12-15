@@ -1284,6 +1284,7 @@ struct SeatView
     // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
     glm::vec3 drawnFrom{0.f};
     bool      drawnFromValid{false};
+    float     lastLedgeDistance{-2.f};
     bool      weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};
     OncePerFrame    oncePerFrame;

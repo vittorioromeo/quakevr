@@ -1217,7 +1217,7 @@ void stopPlayback(const char* why)
         Con_Printf("vr_motion_play: plays in the mock headset only (vr_backend mock)\n");
         return false;
     }
-    if (!stage::ready(seatobs::commandSeat()) || !hands::current().valid)
+    if (!stage::ready(CL_SeatIndex()) || !hands::current().valid)
     {
         Con_Printf("vr_motion_play: load a map first (map vrmelee-recording)\n");
         return false;
@@ -1634,7 +1634,7 @@ void playServerFrame()
 {
     if (state != State::Setup)
         return;
-    const int seat = seatobs::commandSeat();
+    const int seat = CL_SeatIndex();
     if (!stage::ready(seat))
         return;
     const auto place = [&](const glm::vec3* velocity)

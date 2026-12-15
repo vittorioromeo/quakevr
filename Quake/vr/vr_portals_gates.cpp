@@ -852,7 +852,7 @@ void turnedTest_f()
         turnedTally.verdict(name);
         return;
     }
-    edict_t* const player = sv.active ? progs::playerEdict() : nullptr;
+    edict_t* const player = sv.active ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
     if (!player || Cmd_Argc() < 6)
     {
         turnedTally.check(false, name, "no player, or too few arguments");
@@ -1030,7 +1030,7 @@ namespace qvr::portals
 // front of its plane (under 0: behind it), and how many times he was got out of the wall behind a gate.
 void stuck_f()
 {
-    edict_t* ent = progs::playerEdict();
+    edict_t* ent = progs::placementPlayer(Cmd_LocalSeat());
     if (!ent || !enabled())
     {
         Con_Printf("portal stuck: no server, or teleporters off\n");

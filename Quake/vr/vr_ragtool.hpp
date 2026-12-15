@@ -16,6 +16,7 @@ namespace qvr::ragtool
 {
 // The mode is on: vr_ragtool was run (or -ragtool given) and vr_ragtool_exit has not been since.
 [[nodiscard]] bool active();
+[[nodiscard]] int  ownerSeat(); // -1 without a virtual hand
 // -ragtool was given (vr_flatplay.cpp: it implies -flatscreenmode).
 [[nodiscard]] bool flagGiven();
 // VR_Init: reads the flag, registers the commands.

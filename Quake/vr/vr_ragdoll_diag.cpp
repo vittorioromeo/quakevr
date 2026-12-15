@@ -251,7 +251,7 @@ void motionTest_f()
     {
         if (!q_strcasecmp(Cmd_Argv(2), "nearest"))
         {
-            motionTest.prop = box3d::nearestProp();
+            motionTest.prop = box3d::nearestProp(CL_SeatIndex());
         }
         else if (!q_strcasecmp(Cmd_Argv(2), "held"))
         {

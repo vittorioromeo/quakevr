@@ -12,7 +12,6 @@ struct Identity
 // Shared test operations where a client seat and a server slot are distinct.
 bool signedOn(int seat);
 int  seatLimit();
-int  commandSeat();
 void aim(int seat, float yaw, float pitch);
 bool drawnPose(int seat, int entity, const qmodel_s* model, float (&origin)[3], float (&angles)[3]);
 void requestJoin(int pad, bool desk);
@@ -61,7 +60,7 @@ struct Player
     }
 };
 Player               player(int seat);
-int                  hostSlot();
+int                  playerSlot(int seat);
 inline constexpr int deskFields = 39;
 bool                 deskMove(int seat, float (&out)[deskFields]);
 bool                 toolsUse(int seat);

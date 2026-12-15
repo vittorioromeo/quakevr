@@ -1121,7 +1121,7 @@ void scenarioPlace()
     const Scenario&       s = state.run;
     state.notes.clear();
     state.skipWhy.clear();
-    edict_t* p = progs::localPlayer();
+    edict_t* p = progs::loopbackPlayer(0);
     if (!p)
     {
         note("no player");
@@ -1455,7 +1455,7 @@ void validate()
 void where()
 {
     const progs::ServerVm vm;
-    edict_t*              p = progs::localPlayer();
+    edict_t*              p = progs::loopbackPlayer(0);
     if (!p)
     {
         Con_Printf("vr_scenario where: no game running\n");
@@ -1808,7 +1808,7 @@ void update(bool connected, bool signedOn)
         if (sv.active)
         {
             const progs::ServerVm vm;
-            edict_t*              p       = progs::localPlayer();
+            edict_t*              p       = progs::loopbackPlayer(0);
             const int             weapon2 = progs::fields().weapon2;
             const float           now[2]  = {!p             ? -1.f
                                              : weapon2 >= 0 ? progs::fieldFloat(p, weapon2)

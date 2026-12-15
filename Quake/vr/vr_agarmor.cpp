@@ -4785,7 +4785,7 @@ void studioView(int ent, float bodyAlpha, int pieces, bool sleeve)
 bool give(int num, int type, int pieces)
 {
 
-    const bool done = giveHosted(seatobs::commandSeat(), num, type, pieces);
+    const bool done = giveHosted(CL_SeatIndex(), num, type, pieces);
     if (done)
     {
         setWorn(num, -1, 0); // (the server's word, not a drawn-only override)

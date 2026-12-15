@@ -686,7 +686,7 @@ void infoBody()
                    sd.yaw,
                    sd.paired ? "paired (out of another gate's face)" : "unpaired");
     }
-    auto* ent = progs::loopbackPlayer(seatobs::commandSeat());
+    auto* ent = progs::loopbackPlayer(Cmd_LocalSeat());
     if (!ent)
         return;
     const glm::vec3 origin = vec(ent->v.origin), torso = torsoOf(ent), head = headOf(ent);
@@ -751,7 +751,7 @@ void pullTest_f()
     {
         build();
     }
-    edict_t* player = progs::loopbackPlayer(seatobs::commandSeat());
+    edict_t* player = progs::loopbackPlayer(Cmd_LocalSeat());
     if (!player)
         return;
     const glm::vec3 origin  = vec(player->v.origin);
@@ -1362,7 +1362,7 @@ void reachTest_f()
     {
         return;
     }
-    edict_t*      player = progs::loopbackPlayer(seatobs::commandSeat());
+    edict_t*      player = progs::loopbackPlayer(Cmd_LocalSeat());
     const VrMove* move   = player ? server::clientMove(player) : nullptr;
     if (move)
     {

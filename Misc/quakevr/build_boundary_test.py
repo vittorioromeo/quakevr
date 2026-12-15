@@ -93,6 +93,10 @@ def main():
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
     check(client, '#include "vr_engine_server.hpp"', "Server engine functions are unavailable")
+    player = '#include "vr_progs.hpp"\n'
+    check("vr/vr_server.cpp", player + "auto lookup = &qvr::progs::loopbackPlayer;")
+    for retired in ("localPlayer", "playerEdict", "seatPlayer", "hostSlot"):
+        check("vr/vr_server.cpp", player + f"auto lookup = &qvr::progs::{retired};", "no member named")
     check("vr/vr_server.cpp", '#include "vr_trace_client.hpp"', "Client-only header")
     check(client, '#include "server.h"', "server.h is unavailable")
     check("vr/vr_server.cpp", '#include "client.h"', "client.h is unavailable")

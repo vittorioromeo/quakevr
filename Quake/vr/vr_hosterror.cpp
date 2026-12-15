@@ -84,7 +84,7 @@ void arm()
     }
     const progs::ServerVm vm;
     const func_t          raise  = progs::findFunction("VR_HostErrorTest_Raise");
-    edict_t* const        player = progs::playerEdict();
+    edict_t* const        player = progs::playerBySlot(0);
     if (!raise || !player)
     {
         check(false, "VR_HostErrorTest_Raise in the progs (QC/vr_hosterror_test.qc: a build with QVR_TESTS)");
@@ -146,7 +146,7 @@ void checkPair()
     check(sv.active, "the map loaded again");
     check(VR_ThinkFrame(probeFrame) == probeFrame, "the next map's frames left no pair open");
     check(profile::openScopes() == test.depthBefore, "the profiler's depth in a console command is as before the error");
-    if (edict_t* const player = sv.active ? progs::playerEdict() : nullptr)
+    if (edict_t* const player = sv.active ? progs::playerBySlot(0) : nullptr)
     {
         const progs::ServerVm vm;
         const double          world = VR_PhysicsEntityBegin(player, 1);

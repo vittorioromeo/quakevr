@@ -493,7 +493,7 @@ void init()
 
 void frame()
 {
-    const int seat = seatobs::commandSeat();
+    const int seat = CL_SeatIndex();
     if (!detail::testing(seat))
         return;
     bool       wanted = false;
@@ -546,7 +546,7 @@ void apply(hands::State& s, const glm::vec3& aim)
     if (vr_flat_press.value != 0.f && svstatus::local().active && cls.signon == SIGNONS && !flatswim::swimming())
     {
 
-        const auto result = detect(seatobs::commandSeat(), eye, dir, rs);
+        const auto result = detect(CL_SeatIndex(), eye, dir, rs);
         rs.player         = result.player;
         rs.seen = ent = result.ent;
         seenNow       = result.candidate;

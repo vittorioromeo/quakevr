@@ -748,7 +748,7 @@ void loadTest_f()
                loadScale(65.f, 1.5f),
                loadScale(160.f, 1.f),
                loadScale(5.f, 2.f));
-    if (edict_t* player = progs::localPlayer())
+    if (edict_t* player = progs::placementPlayer(Cmd_LocalSeat()))
     {
         progs::ServerVm serverVm;
         Con_Printf("carryloadtest: current speed scale %.3f, horizontal speed %.3f\n",
@@ -790,7 +790,7 @@ void loadTest_f()
             const Frame object{geom::vec(ent->v.origin), fromAngles(ent->v.angles, brushModel(ent))};
             physical = za::max(physical, glm::length(separation(boxLo, boxHi, object, bodyLo, bodyHi)));
             vec3_t pos, angles;
-            if (seatobs::drawnPose(seatobs::commandSeat(), num, sv.models[index], pos, angles))
+            if (seatobs::drawnPose(Cmd_LocalSeat(), num, sv.models[index], pos, angles))
             {
                 const Frame local{geom::vec(pos), fromAngles(angles, brushModel(ent))};
                 drawn = za::max(drawn, glm::length(separation(boxLo, boxHi, local, bodyLo, bodyHi)));
@@ -827,7 +827,7 @@ void gripTest_f()
     else if (!ZA_STRCMP(step, "hand") && Cmd_Argc() > 5)
     {
         // hand <main|off> <x> <y> <z>: that hand put at a point in the frame of the crate nearest the main hand.
-        edict_t* const player = sv.active ? progs::localPlayer() : nullptr;
+        edict_t* const player = sv.active ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
         if (!player)
         {
             return;
@@ -930,7 +930,7 @@ void dragTest_f()
         dragTally.verdict(name);
         return;
     }
-    edict_t* const player = sv.active ? progs::localPlayer() : nullptr;
+    edict_t* const player = sv.active ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
     if (!player)
     {
         dragTally.check(false, name, "no player");
@@ -964,11 +964,11 @@ void dragTest_f()
     dragTally.check(d.bodies == 0 && d.cut == 0.f && scale == load, name, va("%s: nothing held, not slowed", label));
 }
 
-bool reachesSkewered(int hand)
+bool reachesSkewered(int seatIndex, int hand)
 {
     const int      on     = progs::fields().vr_skewer_p;
     const int      grip   = progs::fields().vr_skewer_grip;
-    edict_t* const player = progs::localPlayer();
+    edict_t* const player = progs::loopbackPlayer(seatIndex);
     if (on < 0 || !player)
     {
         return false;
