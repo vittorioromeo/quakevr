@@ -1851,7 +1851,7 @@ void startLate(const hands::State& s, int hand)
     {
         return;
     }
-    if (d > (lateReach * grabReach() / reach + timescale::handLag(hand)) * m2u &&
+    if (d > (lateReach * grabReach() / reach + timescale::handLag(CL_SeatIndex(), hand)) * m2u &&
         !(st().mode == Mode::OnHead && handAt(s, hand)))
     {
         return;
@@ -3546,7 +3546,7 @@ void lateGrips()
             continue;
         }
         // A slowed hand still catching up with its controller (slow motion) may take longer.
-        if (timescale::handLag(hand) > lateLag)
+        if (timescale::handLag(CL_SeatIndex(), hand) > lateLag)
         {
             st().lateUntil[hand] = za::max(st().lateUntil[hand], realtime + lateFor);
         }

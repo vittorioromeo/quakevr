@@ -54,6 +54,7 @@ bool derive(int kind, const char* model, const char* refModel, const Arms& ref, 
 [[nodiscard]] float armOf(int kind, int side, float qc);
 
 void registerCommands();
+void invalidate();
 
 } // namespace qvr::agrigbase
 

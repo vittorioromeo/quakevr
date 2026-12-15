@@ -21,7 +21,7 @@
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 
-#include "Zancle/Base/Memcpy.hpp"
+#include "vr_mdl_rest.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -40,10 +40,7 @@ namespace
 // ----------------------------------------------------------------------------
 // The model file: what the in-memory model no longer has (its triangles), and its rest pose.
 
-struct Triangle
-{
-    int vert[3];
-};
+using mdl::Triangle;
 
 // An anchor bound to a triangle of the rest pose: barycentric weights over its three vertices.
 struct Bound
@@ -94,119 +91,15 @@ struct Mesh
     // #vr, vr_adweapons.cpp) as Mod_LoadModel loads it: no file has its name, so its anchors all sat on its first
     // vertex (ROUND22 "AD crossbow: turned", "AD's weapons as VR models"). (AD support)
     byte* data = ZA_STRCHR(modelName, '#') ? VR_DerivedModelFile(modelName, nullptr) : nullptr;
-    if (!data)
+    if (data)
     {
-        data = COM_LoadMallocFile(modelName, nullptr);
-    }
-    if (!data)
-    {
-        return false;
-    }
-    const int size = com_filesize;
-
-    const auto readInt = [&](int offset)
-    {
-        int v;
-        ZA_MEMCPY(&v, data + offset, sizeof(v));
-        return LittleLong(v);
-    };
-    const auto readFloat = [&](int offset)
-    {
-        float v;
-        ZA_MEMCPY(&v, data + offset, sizeof(v));
-        return LittleFloat(v);
-    };
-
-    // mdl_t: ident, version, scale[3], scale_origin[3], boundingradius, eyeposition[3],
-    // numskins, skinwidth, skinheight, numverts, numtris, numframes, synctype, flags, size.
-    constexpr int headerSize = 84;
-    if (size < headerSize || readInt(0) != IDPOLYHEADER)
-    {
+        out.ok = mdl::decodeRest(data, com_filesize, out.rest, &out.tris);
         VR_HeapFree(data);
-        return false;
     }
-
-    const glm::vec3 scale{readFloat(8), readFloat(12), readFloat(16)};
-    const glm::vec3 origin{readFloat(20), readFloat(24), readFloat(28)};
-    const int       numskins   = readInt(48);
-    const int       skinwidth  = readInt(52);
-    const int       skinheight = readInt(56);
-    const int       numverts   = readInt(60);
-    const int       numtris    = readInt(64);
-    const int       numframes  = readInt(68);
-    const int       skinsize   = skinwidth * skinheight;
-    if (numverts <= 0 || numtris <= 0 || numframes <= 0 || skinsize < 0)
-    {
-        VR_HeapFree(data);
-        return false;
-    }
-
-    int ofs = headerSize;
-    for (int i = 0; i < numskins && ofs >= 0 && ofs + 4 <= size; i++)
-    {
-        const int type = readInt(ofs);
-        ofs += 4;
-        if (type == 0)
-        {
-            ofs += skinsize;
-        }
-        else
-        {
-            if (ofs + 4 > size)
-            {
-                ofs = -1;
-                break;
-            }
-            const int groupSkins = readInt(ofs);
-            // (a negative or huge count from a corrupt .mdl: rejected below, never read before or past `data`)
-            const long long next = ofs + 4 + static_cast<long long>(groupSkins) * (4 + static_cast<long long>(skinsize));
-            ofs = groupSkins < 0 || next > size ? -1 : static_cast<int>(next);
-        }
-    }
-
-    ofs += numverts * 12; // stverts: onseam, s, t
-
-    if (ofs < 0 || ofs + numtris * 16 > size)
-    {
-        VR_HeapFree(data);
-        return false;
-    }
-
-    out.tris.resize(numtris);
-    for (int i = 0; i < numtris; i++, ofs += 16)
-    {
-        for (int k = 0; k < 3; k++) // (after facesfront)
-        {
-            out.tris[i].vert[k] = CLAMP(0, readInt(ofs + 4 + k * 4), numverts - 1);
-        }
-    }
-
-    // The first frame: a simple frame (type 0, then bboxmin, bboxmax, name[16], the vertices), or a group (its count,
-    // bboxes, intervals, then its frames: the first is the rest pose).
-    constexpr int frameHeader = 4 + 4 + 16;
-    if (ofs + 4 <= size)
-    {
-        const bool group = readInt(ofs) != 0;
-        const int  count = group ? (ofs + 8 <= size ? readInt(ofs + 4) : 0) : 1;
-        ofs += group ? 4 + 4 + 8 + count * 4 : 4;
-        if (count > 0 && ofs + frameHeader + numverts * 4 <= size)
-        {
-            out.rest.resize(numverts);
-            for (int v = 0; v < numverts; v++)
-            {
-                const byte* t = data + ofs + frameHeader + v * 4;
-                out.rest[v]   = glm::vec3{t[0], t[1], t[2]} * scale + origin;
-            }
-        }
-    }
-    VR_HeapFree(data);
-    if (out.rest.empty())
-    {
-        return false;
-    }
-    out.numverts = numverts;
-    out.ok       = true;
-    return true;
+    else
+        out.ok = mdl::loadRest(modelName, out.rest, &out.tris);
+    out.numverts = static_cast<int>(out.rest.size());
+    return out.ok;
 }
 
 // ----------------------------------------------------------------------------
@@ -606,18 +499,6 @@ glm::vec3 posedVertex(const entity_t& ent, int vertex, float zeroBlend)
         return glm::vec3{0.f};
     }
     return blendedVertex(ent, hdr, drawnOf(ent, hdr), CLAMP(0, vertex, hdr->numverts - 1), zeroBlend);
-}
-
-bool restVertices(const char* modelName, za::Vector<glm::vec3>& out)
-{
-    Mesh m;
-    out.clear();
-    if (!modelName || !loadMesh(modelName, m))
-    {
-        return false;
-    }
-    out = static_cast<za::Vector<glm::vec3>&&>(m.rest);
-    return !out.empty();
 }
 
 bool posedVertices(const entity_t& ent, float zeroBlend, za::Vector<glm::vec3>& rest, za::Vector<glm::vec3>& now)

@@ -240,13 +240,14 @@ client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_men
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
 client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
-shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text
+shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
 client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
 client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game
-shared stateless vr/vr_rigpose vr/vr_rig2_pose vr/vr_rigpaths vr/vr_rig2_files
+shared stateless vr/vr_rigpose vr/vr_rig2_pose vr/vr_rigpaths
+shared process vr/vr_rig2_files vr/vr_agrigbase
 client local vr/vr_rigstudio_animtest vr/vr_rigstudio_copy vr/vr_rigstudio_rom
 client local vr/vr_rigstudio_typetest vr/vr_rigstudio_ui vr/vr_rigstudio_view vr/vr_ropeshadow
 client local vr/vr_screenstyle vr/vr_seatlook vr/vr_serverbrowser vr/vr_sights vr/vr_skinrelief vr/vr_skyholes
@@ -281,7 +282,7 @@ server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check
-shared stateless vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
+shared stateless vr/vr_aggrip vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
 shared stateless vr/vr_strings vr/vr_worldcells_test
@@ -375,7 +376,8 @@ server authoritative vr/vr_mapcheck_server
 shared stateless vr/vr_mapcheck_files
 client local vr/vr_relight
 server authoritative vr/vr_relight_server
-client local vr/vr_bullettime vr/vr_timescale
+client local vr/vr_bullettime vr/vr_timescale_client
+shared process vr/vr_timescale
 server authoritative vr/vr_dazzletest vr/vr_pushfloat_test
 server authoritative vr/vr_timescale_server vr/vr_bullettime_server
 client local vr/vr_amb_moss vr/vr_drawnpose vr/vr_playergore
@@ -409,7 +411,8 @@ server authoritative vr/vr_armrun_server
 client local vr/vr_flatsweep vr/vr_netragdoll vr/vr_tracy
 server authoritative vr/vr_netragdoll_server vr/vr_ragdoll_server
 client local vr/vr_ragdoll
-shared stateless vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
+shared process vr/vr_ragdoll_rigs vr/vr_rigdata
+shared stateless vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water
 client local vr/vr_geomod_water_client

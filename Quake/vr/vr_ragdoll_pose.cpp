@@ -1,4 +1,6 @@
 // Rig queries shared by simulation and presentation. No draw or physics state.
+#include "q_defs.h"
+#include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_region_shared.h"
 #include "Zancle/Base/Strcmp.hpp"

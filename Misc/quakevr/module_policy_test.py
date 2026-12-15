@@ -14,15 +14,17 @@ def check_storage(root):
         words = line.partition("#")[0].split()
         if not words:
             continue
-        _, policy, *files = words
+        side, policy, *files = words
         for name in files:
             if not name.startswith("vr/"):
                 continue
             code = (root.parent / (name + ".cpp")).read_text(encoding="utf-8")
             code = re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.S)
             storage = set(re.findall(r"Replication\s*::\s*(\w+)", code))
-            if policy == "stateless" and storage:
-                raise SystemExit(f"{name}: stateless unit owns {storage}")
+            if policy in ("stateless", "process") and storage:
+                raise SystemExit(f"{name}: {policy} unit owns {storage}")
+            if side == "shared" and policy != "process" and re.search(r"mem\s*::\s*AssetCache\s*<", code):
+                raise SystemExit(f"{name}: declare process ownership for the shared asset cache")
             if policy == "local" and storage - {"Local"}:
                 raise SystemExit(f"{name}: local unit owns {storage}")
 
@@ -55,6 +57,9 @@ endif()
                 raise RuntimeError(f"{row}: expected {expected or 'success'}\n{run.stderr}")
 
         check("shared stateless vr/vr_probe")
+        check("shared process vr/vr_probe")
+        check("client process vr/vr_probe", "Invalid replication policy")
+        check("server process vr/vr_probe", "Invalid replication policy")
         check("client replicated vr/vr_probe")
         check("server authoritative vr/vr_probe")
         check("shared local vr/vr_probe", "Invalid replication policy")

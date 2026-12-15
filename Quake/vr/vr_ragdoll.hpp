@@ -23,9 +23,8 @@
 #include "vr_modelmetadata.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_defs.h"
-#include "render.h"
-#include "gl_model.h"
+#include "vr_model_fwd.hpp"
+#include "vr_ragdoll_fwd.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 
@@ -37,8 +36,6 @@ namespace detail
 {
 inline constexpr float deg = 0.017453292f;
 }
-
-inline constexpr int maxBones = 24; // (the authored grunt rig's 20: vr_rig2.cpp; bits of a uint32_t everywhere)
 
 enum class Joint : za::U8
 {

@@ -51,6 +51,12 @@ def main():
     for unit in ("sv_main.c", "sv_user.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     client = "vr/vr_lighter.cpp"
+    check("vr/vr_timescale_server.cpp", '#include "vr_timescale_tracking.hpp"', "Controller filters belong to the headset")
+    check("vr/vr_timescale_server.cpp", '#include "vr_timescale.hpp"\nauto lag = &qvr::timescale::handLag;', "no member named 'handLag'")
+    # Pose and model interfaces must also compile outside of a renderer TU with no PCH.
+    for header in ("vr_ragdoll.hpp", "vr_rigpose.hpp", "vr_rig2.hpp", "vr_rigdata.hpp", "vr_ragdoll_server.hpp"):
+        check("vr/vr_ragdoll_server.cpp", f'#include "{header}"\n'
+              '#if defined(GL_MODEL_H) || defined(_QUAKE_RENDER_H)\n#error Unexpected renderer dependency\n#endif\n')
     rag = '#include "vr_ragdoll_server.hpp"\n'
     check("vr/vr_ragdoll_server.cpp", rag + "auto snapshot = &qvr::ragdoll::server::serverPose;")
     check(client, rag + "auto snapshot = &qvr::ragdoll::server::serverPose;", "no member named 'serverPose'")

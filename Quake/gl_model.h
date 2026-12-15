@@ -325,7 +325,7 @@ typedef struct
 } maliasframedesc_t;
 
 #define	MAX_SKINS	32
-typedef struct {
+typedef struct aliashdr_t { // QVR: forward-declared for shared rig interfaces
 	int			ident;
 	int			version;
 	vec3_t		scale;

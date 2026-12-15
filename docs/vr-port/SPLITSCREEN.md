@@ -264,9 +264,11 @@ the network into separate units. Put wire formats, constants and calculations in
 shared units. Pass a seat or server slot explicitly when matching a view to a hosted player.
 A remote client may have no local server, and a dedicated server has no local view.
 
-Choose the module's primary policy from `local`, `predicted`, `authoritative`, `replicated`
-or `stateless`. These declarations constrain allowed combinations and make intent reviewable.
-They cannot implement network transport or prove that a new field reaches a peer.
+Choose the module's primary policy from `local`, `predicted`, `authoritative`, `replicated`,
+`stateless` or `process`. Only shared modules may use `process`. It identifies state with one owner
+per engine instance such as the host clock and mounted model caches. Both stateless and process
+modules exclude player and replicated storage. The seat-state check still reviews each global.
+Policy checks cannot implement network transport or prove that a new field reaches a peer.
 
 Movement prediction and simulation share `vr_pmove.cpp`. It receives world queries through the body callbacks
 and uses the flag constants in `q_edict_flags.h`. Neither engine state header is available there.

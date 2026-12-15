@@ -177,6 +177,7 @@
 #include "vr_text3d.hpp"
 #include "vr_tips.hpp"
 #include "vr_timescale.hpp"
+#include "vr_timescale_tracking.hpp"
 #include "vr_torso.hpp"
 #include "vr_twohand.hpp"
 #include "vr_config.hpp"
@@ -397,6 +398,7 @@ struct State
 {
     za::UniquePtr<qvr::Backend> backend;
     qvr::TrackingState          tracking;
+    qvr::timescale::HandFilter  slowHands;
     qvr::FrameState             frame;
     bool                        restartRequested{false};
     // Started before the configs for the shader compile's loading panel (startForLoading): the configs' vr_enabled 1
@@ -440,6 +442,7 @@ void stopBackend()
     Con_Printf("VR: stopping %s backend\n", state->backend->name());
     state->backend->stop();
     state->backend.reset();
+    state->slowHands = timescale::HandFilter{};
     stereo::releaseTargets(); // the eye-sized GL objects (made again when the eyes are next drawn)
 }
 
@@ -3082,6 +3085,22 @@ void noteDisplayTime(double time)
 }
 } // namespace
 
+// The device filter travels with the backend. A desk seat never inherits the headset's hand lag.
+float qvr::timescale::handLag(int owner, int hand)
+{
+    return state && state->backend && state->slowHands.owner == owner && hand >= 0 && hand < HAND_COUNT
+               ? state->slowHands.lag[hand]
+               : 0.f;
+}
+
+const qvr::Pose* qvr::timescale::controllerPose(int owner, int hand)
+{
+    return state && state->backend && state->slowHands.owner == owner && hand >= 0 && hand < HAND_COUNT &&
+                   state->slowHands.controllerOn[hand]
+               ? &state->slowHands.controller[hand]
+               : nullptr;
+}
+
 extern "C" void VR_BeginFrame()
 {
     if (!state || cls.state == ca_dedicated)
@@ -3131,7 +3150,9 @@ extern "C" void VR_BeginFrame()
             motion::afterTracking(state->tracking, state->frame); // the recorder's copy; a playback's poses
             // The runtime's angular velocity into the tracking space (a take's too: it holds the runtime's numbers).
             angvel::fix(state->tracking, motion::playing() ? motion::playSource() : state->backend->runtimeName());
-            timescale::filterHands(state->tracking); // slow motion: the hands slowed with the world (not the head)
+            timescale::filterHands(state->tracking,
+                                   state->slowHands,
+                                   CL_SeatIndex()); // slow motion: the hands slowed with the world (not the head)
         }
     }
     {
