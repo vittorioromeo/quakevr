@@ -14,7 +14,6 @@ vr/vr_chainsaw
 vr/vr_climb
 vr/vr_climbrope
 vr/vr_closeup_diag
-vr/vr_coopmarkers
 vr/vr_deathview
 vr/vr_decals
 vr/vr_drill
@@ -51,7 +50,6 @@ vr/vr_view_diag
 vr/vr_view_hands
 vr/vr_walljump
 vr/vr_walltorch
-vr/vr_weaponwheel
 vr/vr_weight
 vr/vr_wounds
 vr/vr_wounds_diag

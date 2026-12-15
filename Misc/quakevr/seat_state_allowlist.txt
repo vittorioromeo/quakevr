@@ -21,3 +21,4 @@ Quake/vr/vr_meleeshow_server.cpp|subscriptions Requests belong to their connecti
 Quake/vr/vr_disarmviz_server.cpp|frames QC disarm shapes belong to the server map.
 Quake/vr/vr_disarmviz_server.cpp|poses Hover and fist measurements clear on slot reuse.
 Quake/vr/vr_slide_server.cpp|players Slide motion and input clear on slot reuse and server map reset.
+Quake/vr/vr_coopmarkers_server.cpp|sentAt Position send cadence belongs to the receiving connection and expires on slot reuse.

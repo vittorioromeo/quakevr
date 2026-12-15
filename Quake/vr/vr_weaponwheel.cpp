@@ -10,6 +10,7 @@
 // the holster menu's and the number keys' own steps (VR_FlatHolster_DrawInto, _Put), the headset's weapon records,
 // sounds, refusals and messages, and every player sees the weapons' stats and models change as ever.
 
+#include "vr_weaponwheel_pick.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_client.hpp"
@@ -35,7 +36,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "client.h"
@@ -50,7 +50,6 @@
 #include "vr_gfx.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_renderdoc.hpp"
 #include "vr_seat.hpp"
@@ -901,29 +900,6 @@ void flatTestStep()
 // GRENADE again, armed by its fire button: EMPTY HAND says "armed!", picked, refused (still armed in the hand, no
 // rocket back); thrown away. Ends "weaponwheel_test: N passed, M failed".
 
-// What the first player's hand `hand` holds from the pouch (QC VR_Wheel_TestHeld: 0 nothing, 1 a grenade, 2 a
-// multi-grenade; + 10 armed; + 100 x the quick grenade's phase). Single player.
-[[nodiscard]] int heldCode(int hand)
-{
-    if (!sv.active)
-    {
-        return -1;
-    }
-    const progs::ServerVm vm;
-    return static_cast<int>(progs::qcFloat(progs::findFunction("VR_Wheel_TestHeld"), static_cast<float>(hand)));
-}
-
-// The hand grenades a pick put back, + 1000 x the put-backs refused (QC VR_Wheel_TestStow; grenhold). Single player.
-[[nodiscard]] int stowCode()
-{
-    if (!sv.active)
-    {
-        return -1;
-    }
-    const progs::ServerVm vm;
-    return static_cast<int>(progs::qcFloat(progs::findFunction("VR_Wheel_TestStow")));
-}
-
 // The pouch's ammo: the player's rockets and multi-rockets, by "give r" and "give m" (the scene's way; Host_Give_f's m
 // outside the mission pack too: wheelgrenade).
 void setPouch(int rockets, int multi)
@@ -1506,8 +1482,7 @@ void testStep()
         case 31:
         {
             const int want = choiceOfKey(keyUnload);
-            aimAt(main, want);
-            if (waitFor(want >= 0 && ws().hovered == want, "the right hand onto UNLOAD"))
+            if (pointed(want, "the right hand onto UNLOAD"))
             {
                 test.clip = cl.stats[protocol::STAT_QVR_WEAPONCLIP];
                 test.ammo = cl.stats[STAT_SHELLS];
@@ -1601,8 +1576,7 @@ void testStep()
         case 16:
         {
             const int want = choiceOfKey(-1);
-            aimAt(main, want);
-            if (waitFor(want >= 0 && ws().hovered == want, "the right hand onto EMPTY HAND"))
+            if (pointed(want, "the right hand onto EMPTY HAND"))
             {
                 press(main, false);
             }
@@ -1682,8 +1656,7 @@ void testStep()
         case 52:
         {
             const int want = choiceOfKey(keyFlip);
-            aimAt(main, want);
-            if (waitFor(want >= 0 && ws().hovered == want, "the right hand onto FLIP GRIP"))
+            if (pointed(want, "the right hand onto FLIP GRIP"))
             {
                 result(want >= 0 && ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
                 press(main, false);
@@ -1714,36 +1687,6 @@ void testStep()
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Commands.
-
-// "vr_wheel_pick <hand> <slot>": a client's pick (the holsters' provider), on the server: QC VR_Wheel_Pick with `self`
-// his player.
-void serverPick_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict || Cmd_Argc() != 3)
-    {
-        return;
-    }
-    const int hand = atoi(Cmd_Argv(1)), slot = atoi(Cmd_Argv(2));
-    if ((hand != 0 && hand != 1) || slot < keyMultiGrenade || slot >= flatholster::holsterSlots)
-    {
-        return;
-    }
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("VR_Wheel_Pick");
-    if (!fn)
-    {
-        return;
-    }
-    const int   self = pr_global_struct->self;
-    const float parm[2]{G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1)};
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(host_client->edict);
-    G_FLOAT(OFS_PARM0)     = static_cast<float>(hand);
-    G_FLOAT(OFS_PARM1)     = static_cast<float>(slot);
-    PR_ExecuteProgram(fn);
-    pr_global_struct->self = self;
-    G_FLOAT(OFS_PARM0) = parm[0], G_FLOAT(OFS_PARM1) = parm[1];
-}
 
 void dump_f()
 {
@@ -2183,7 +2126,7 @@ void drawFlat()
 
 void registerCommands()
 {
-    Cmd_AddCommand_ClientCommand("vr_wheel_pick", serverPick_f);
+    registerPick();
     Cmd_AddCommand("vr_weaponwheel_dump", dump_f);
     Cmd_AddCommand("vr_weaponwheel_test", weaponwheelTest_f);
 }

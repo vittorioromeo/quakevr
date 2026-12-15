@@ -1,0 +1,147 @@
+#include "vr_api_core.h"
+#include "vr_coopmarkers_hosted.hpp"
+#include "vr_connection.hpp"
+#include "vr_progs.hpp"
+#include "vr_api_proto.h"
+#include "vr_protocol.hpp"
+#include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
+#include "vr_geom.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
+#include "protocol.h"
+#include "world.h"
+#include "net.h"
+#include "Zancle/Base/Memset.hpp"
+#include "Zancle/Math/Clamp.hpp"
+using namespace qvr;
+namespace
+{
+seat::PerConnection<double, seat::Replication::Authoritative> sentAt{"coop marker cadence"};
+// A server slot's player in the game: a client spawned, or a bot (no connection: in the game once made).
+[[nodiscard]] bool inGame(const client_t& c)
+{
+    return c.active && c.edict && !c.edict->free && (c.spawned || !c.netconnection);
+}
+
+
+} // namespace
+// SV_SendClientDatagram: the other players' places, vr_coop_markers_sendhz a second, to every client (the loopback's
+// too: the seats' markers of the players out of their sight); never in deathmatch (no seeing through walls there).
+extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
+{
+    const int slot = static_cast<int>(client - svs.clients);
+    if (!(sv.protocolflags & PRFL_QUAKEVR) || deathmatch.value != 0.f || svs.maxclients < 2 || slot < 0 ||
+        slot >= MAX_SCOREBOARD || !client->spawned)
+    {
+        return;
+    }
+    double&      lastSent = sentAt.get(slot);
+    const double now      = sv.qcvm.time;
+    const double every    = 1.0 / za::clamp(static_cast<double>(vr_coop_markers_sendhz.value), 0.5, 72.0);
+    if (now >= lastSent && now - lastSent < every - 1e-6)
+    {
+        return;
+    }
+    int others = 0;
+    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
+    {
+        others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
+    }
+    // (a slot, its coordinates (of 4 bytes at most), its hue, its scheme, its saturation and lightness)
+    constexpr int recBytes = 1 + 3 * 4 + 4;
+    if (others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
+    {
+        return;
+    }
+    lastSent = now;
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS2); // (fxhsl; QVR_SVC_PLAYERPOS, without the colour, only read)
+    MSG_WriteByte(msg, others);
+    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
+    {
+        const client_t& c = svs.clients[i];
+        if (i == slot || !inGame(c))
+        {
+            continue;
+        }
+        MSG_WriteByte(msg, i);
+        for (int k = 0; k < 3; k++)
+        {
+            MSG_WriteCoord(msg, c.edict->v.origin[k], sv.protocolflags);
+        }
+        MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
+        MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
+        MSG_WriteByte(msg, playercolour::satByte(i));    // (fxhsl: his saturation and lightness; 255 none)
+        MSG_WriteByte(msg, playercolour::lightByte(i));
+    }
+}
+
+namespace qvr::coopmarkers::hosted
+{
+[[nodiscard]] edict_t* slotEdict(const int slot)
+{
+    if (!sv.active || slot < 0 || slot >= svs.maxclients || !svs.clients[slot].active)
+    {
+        return nullptr;
+    }
+    return svs.clients[slot].edict;
+}
+
+
+Player playerAt(int slot)
+{
+    const auto* e = slotEdict(slot);
+    if (!e || e->free)
+        return {};
+    return {geom::vec(e->v.origin), e->v.health, progs::loopbackSeat(e), true};
+}
+// A player's box fits at p (the server's world).
+[[nodiscard]] bool fits(const glm::vec3& p)
+{
+    const progs::ServerVm vm;
+    vec3_t                a{p.x, p.y, p.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
+    const trace_t         t = SV_Move(a, mins, maxs, a, MOVE_NOMONSTERS, nullptr);
+    return !t.startsolid && !t.allsolid;
+}
+
+// The server's world's line of sight (hull 0), and how far along a..b it is clear.
+[[nodiscard]] float sightFraction(const glm::vec3& a, const glm::vec3& b)
+{
+    trace_t trace;
+    ZA_MEMSET(&trace, 0, sizeof trace);
+    trace.fraction = 1.f;
+    vec3_t from{a.x, a.y, a.z};
+    vec3_t to{b.x, b.y, b.z};
+    SV_RecursiveHullCheck(sv.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+    return trace.allsolid ? 0.f : trace.fraction;
+}
+
+void pin(const int slot, const glm::vec3& p)
+{
+    const progs::ServerVm vm;
+    edict_t*              e = slotEdict(slot);
+    if (!e)
+    {
+        return;
+    }
+    VectorCopy(&p.x, e->v.origin);
+    e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
+    SV_LinkEdict(e, false);
+}
+
+// clothhue: the server's team (trousers' row) of `slot`, as its "color" command sets it (Host_Color_f's server half).
+void setTeamRow(const int slot, const int row)
+{
+    if (slot < 0 || slot >= svs.maxclients || !svs.clients[slot].edict)
+    {
+        return;
+    }
+    client_t& c     = svs.clients[slot];
+    c.colors        = row * 16 + row;
+    c.edict->v.team = static_cast<float>(row + 1);
+    MSG_WriteByte(&sv.reliable_datagram, svc_updatecolors);
+    MSG_WriteByte(&sv.reliable_datagram, slot);
+    MSG_WriteByte(&sv.reliable_datagram, c.colors);
+}
+
+} // namespace qvr::coopmarkers::hosted

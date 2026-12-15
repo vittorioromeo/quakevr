@@ -12128,3 +12128,9 @@ Stealth save/load, opaque and transparent sight traces, drawn dog motion, 24 lif
 Input latency checks the requesting seat's forward command. Ambient occlusion and flycam tests consume player snapshots. Texture Studio uses a hosted lineup call and the model region query without including the internal server state.
 
 Windows dev and release checks, Android native, boundary probes and seat matrix passed. Ambient occlusion passed 43 flat and 33 mixed-seat checks, flycam 21 and Texture Studio 144 with 24 rig parts absent. Key and mouse latency probes completed.
+
+### Separate wheel picks and co-op marker updates from their views (2026-12-15)
+
+The wheel's server command still validates the sender and requested hand and slot. The mock now uses its existing one-shot pointing helper for UNLOAD, EMPTY HAND and FLIP GRIP. Repeated hand moves overshot UNLOAD on the previous build too. Co-op position updates keep cadence on each connection. Marker tests resolve the joined seats explicitly.
+
+Wheel checks passed (26 mock, 21 desktop, 15 and 16 grenade). Markers 68/68 across four-player and headset runs, online control schemes, Windows dev and release checks, Android native, boundary probes and seat matrix passed. The first reset run timed out during concurrent tests and passed in isolation.

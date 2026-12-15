@@ -1769,11 +1769,10 @@ Quake/vr/vr_coopmarkers.cpp|@cl_entities 1
 Quake/vr/vr_coopmarkers.cpp|@loop:for(intslot=0;slot<cl.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
 Quake/vr/vr_coopmarkers.cpp|@loop:for(intslot=0;slot<net->cstate.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
 Quake/vr/vr_coopmarkers.cpp|@r_refdef 14
-Quake/vr/vr_coopmarkers.cpp|@sv 3
-Quake/vr/vr_coopmarkers_test.inc|@SV_Move 1
+Quake/vr/vr_coopmarkers_server.cpp|@SV_Move 1
+Quake/vr/vr_coopmarkers_server.cpp|@sv 8
 Quake/vr/vr_coopmarkers_test.inc|@cl 16
 Quake/vr/vr_coopmarkers_test.inc|@seat::at 5
-Quake/vr/vr_coopmarkers_test.inc|@sv 10
 Quake/vr/vr_coopsave.cpp|@loop:for(inti=0;i<slots;i++) 2
 Quake/vr/vr_coopsave.cpp|@loop:for(inti=1;i<slots&&own<0&&*name;i++) 1
 Quake/vr/vr_coopsave.cpp|@sv 6
@@ -4778,7 +4777,7 @@ Quake/vr/vr_weaponstudio_ui.cpp|textBuf 1
 Quake/vr/vr_weaponstudio_ui.cpp|weaponList 1
 Quake/vr/vr_weaponwheel.cpp|@cl 41
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
-Quake/vr/vr_weaponwheel.cpp|@sv 3
+Quake/vr/vr_weaponwheel_server.cpp|@sv 3
 Quake/vr/vr_weight.cpp|@cl 5
 Quake/vr/vr_weight.cpp|@cl_entities 1
 Quake/vr/vr_weight.cpp|@seat::current 2
@@ -5398,7 +5397,6 @@ reviewed:Quake/vr/vr_configsave.cpp|saving 1
 reviewed:Quake/vr/vr_continue.cpp|missingNames 1
 reviewed:Quake/vr/vr_continue.cpp|missingNew 1
 reviewed:Quake/vr/vr_coopmarkers.cpp|drawn 1
-reviewed:Quake/vr/vr_coopmarkers.cpp|sentAt 1
 reviewed:Quake/vr/vr_coopmarkers_test.inc|coopTest 1
 reviewed:Quake/vr/vr_ctrlicons.cpp|drawnStats 1
 reviewed:Quake/vr/vr_cvars.cpp|retiredRScale 1

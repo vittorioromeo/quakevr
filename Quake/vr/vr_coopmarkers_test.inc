@@ -94,38 +94,10 @@ void tfinish()
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-[[nodiscard]] edict_t* slotEdict(const int slot)
-{
-    if (!sv.active || slot < 0 || slot >= svs.maxclients || !svs.clients[slot].active)
-    {
-        return nullptr;
-    }
-    return svs.clients[slot].edict;
-}
-
+using namespace qvr::coopmarkers::hosted;
 [[nodiscard]] glm::vec3 vecOf(const float* v)
 {
     return glm::vec3{v[0], v[1], v[2]};
-}
-
-// A player's box fits at p (the server's world).
-[[nodiscard]] bool fits(const glm::vec3& p)
-{
-    vec3_t        a{p.x, p.y, p.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
-    const trace_t t = SV_Move(a, mins, maxs, a, MOVE_NOMONSTERS, nullptr);
-    return !t.startsolid && !t.allsolid;
-}
-
-// The server's world's line of sight (hull 0), and how far along a..b it is clear.
-[[nodiscard]] float sightFraction(const glm::vec3& a, const glm::vec3& b)
-{
-    trace_t trace;
-    ZA_MEMSET(&trace, 0, sizeof trace);
-    trace.fraction = 1.f;
-    vec3_t from{a.x, a.y, a.z};
-    vec3_t to{b.x, b.y, b.z};
-    SV_RecursiveHullCheck(sv.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
-    return trace.allsolid ? 0.f : trace.fraction;
 }
 
 [[nodiscard]] glm::vec3 yawDir(const glm::vec3& fwd, const float degrees)
@@ -144,13 +116,13 @@ void tfinish()
 // A spot in sight in front of seat 1's view, `yawOff` degrees round (0 straight ahead).
 [[nodiscard]] bool seenSpot(const float yawOff, glm::vec3& out)
 {
-    const edict_t* me = slotEdict(0);
+    const auto me = playerAt(0);
     if (!me)
     {
         return false;
     }
     const View&     v   = seat1View();
-    const glm::vec3 org = vecOf(me->v.origin);
+    const glm::vec3 org = me.origin;
     const float     dists[]{200.f, 160.f, 256.f, 128.f, 300.f, 96.f};
     const float     turns[]{0.f, 6.f, -6.f, 12.f, -12.f};
     for (const float turn : turns)
@@ -207,12 +179,12 @@ void tfinish()
 // A spot behind seat 1 (any place a player fits).
 [[nodiscard]] bool behindSpot(glm::vec3& out)
 {
-    const edict_t* me = slotEdict(0);
+    const auto me = playerAt(0);
     if (!me)
     {
         return false;
     }
-    const glm::vec3 org = vecOf(me->v.origin);
+    const glm::vec3 org = me.origin;
     const float     turns[]{180.f, 165.f, 195.f, 150.f, 210.f, 135.f, 225.f};
     const float     dists[]{160.f, 128.f, 200.f, 96.f, 64.f};
     for (const float turn : turns)
@@ -245,13 +217,13 @@ struct FarPlace
 
 [[nodiscard]] bool farPlace(FarPlace& out)
 {
-    if (!sv.worldmodel)
+    if (!mapresources::world())
     {
         return false;
     }
     const glm::vec3 up{0.f, 0.f, eyeHeight};
     const glm::vec3 down{0.f, 0.f, -48.f};
-    const glm::vec3 lo = vecOf(sv.worldmodel->mins), hi = vecOf(sv.worldmodel->maxs);
+    const glm::vec3 lo = vecOf(mapresources::world()->mins), hi = vecOf(mapresources::world()->maxs);
     out.light = -1;
     for (float x = lo.x + 32.f; x < hi.x; x += 64.f)
     {
@@ -289,18 +261,6 @@ struct FarPlace
         }
     }
     return out.light >= 0;
-}
-
-void pin(const int slot, const glm::vec3& p)
-{
-    edict_t* e = slotEdict(slot);
-    if (!e)
-    {
-        return;
-    }
-    VectorCopy(&p.x, e->v.origin);
-    e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
-    SV_LinkEdict(e, false);
 }
 
 // Seat s's record's entry for a slot (null: none drawn).
@@ -383,21 +343,6 @@ void shot()
     return glm::length(rgb - glm::vec3{rows[0][0], rows[0][1], rows[0][2]}) < 1e-3f;
 }
 
-// clothhue: the server's team (trousers' row) of `slot`, as its "color" command sets it (Host_Color_f's server half).
-void setTeamRow(const int slot, const int row)
-{
-    if (slot < 0 || slot >= svs.maxclients || !svs.clients[slot].edict)
-    {
-        return;
-    }
-    client_t& c     = svs.clients[slot];
-    c.colors        = row * 16 + row;
-    c.edict->v.team = static_cast<float>(row + 1);
-    MSG_WriteByte(&sv.reliable_datagram, svc_updatecolors);
-    MSG_WriteByte(&sv.reliable_datagram, slot);
-    MSG_WriteByte(&sv.reliable_datagram, c.colors);
-}
-
 [[nodiscard]] bool sameColour(const playercolour::Colour& a, const playercolour::Colour& b)
 {
     return za::abs(a.hue - b.hue) < 0.5f && za::abs(a.saturation - b.saturation) < 0.01f &&
@@ -460,11 +405,10 @@ void testStep();
 // The step with the server's VM current (its traces and links run outside the server's frame).
 void testFrame()
 {
-    if (!coopTest.on || !sv.active)
+    if (!coopTest.on || !svstatus::local().active)
     {
         return;
     }
-    progs::ServerVm vm;
     testStep();
 }
 
@@ -492,7 +436,7 @@ void testStep()
     switch (t.stage)
     {
         case 0: // the game up, seat 1 drawn
-            if (sv.active && seatSignedOn(0) && drawn[0].frame >= 0 && (!t.vr || hands::current().valid))
+            if (svstatus::local().active && seatSignedOn(0) && drawn[0].frame >= 0 && (!t.vr || hands::current().valid))
             {
                 // (in a headset too: seat 2 then plays headless, a player in the server's game; a co-op bot is no
                 // client, so no player)
@@ -507,13 +451,9 @@ void testStep()
             }
             break;
         case 1: // the other player in the game
-            for (int i = 1; i < svs.maxclients && t.other < 0; i++)
-            {
-                if (inGame(svs.clients[i]) && seatSignedOn(1))
-                {
-                    t.other = i;
-                }
-            }
+
+            if (seatSignedOn(1))
+                t.other = seatobs::identity(1).entity - 1;
             if (t.other >= 0)
             {
                 tcheck(cl.maxclients > 1 && cl.scores[t.other].name[0] != 0,
@@ -601,10 +541,10 @@ void testStep()
             break;
         case 6: // the server's places
         {
-            const edict_t* o = slotEdict(t.other);
+            const auto o = playerAt(t.other);
             tcheck(cl.qvr_playerpos_count > 0, va("seat 1 read the server's places (%d messages)", cl.qvr_playerpos_count));
             const glm::vec3 sent = vecOf(cl.qvr_playerpos[t.other]);
-            tcheck(o && glm::length(sent - vecOf(o->v.origin)) < 4.f,
+            tcheck(o && glm::length(sent - o.origin) < 4.f,
                    va("the place sent is where he is (%.0f %.0f %.0f)", sent.x, sent.y, sent.z));
             Cvar_SetQuick(&vr_coop_markers, "0");
             tnext(4);
@@ -619,14 +559,14 @@ void testStep()
         case 8:
             tcheck(drawn[0].count == 0, "a deathmatch game: none drawn");
             cl.gametype = GAME_COOP;
-            Cvar_SetQuick(&deathmatch, "1");
+            Cvar_Set("deathmatch", "1");
             t.placeCount = cl.qvr_playerpos_count;
             tnext(36);
             break;
         case 9:
             tcheck(cl.qvr_playerpos_count == t.placeCount,
                    va("deathmatch: the server sends no places (%d new)", cl.qvr_playerpos_count - t.placeCount));
-            Cvar_SetQuick(&deathmatch, "0");
+            Cvar_Set("deathmatch", "0");
             tnext(12);
             break;
         case 10: // nameicons: each player's control scheme, at the server and in each client
@@ -688,12 +628,12 @@ void testStep()
             if (seatSignedOn(2) && seatSignedOn(3))
             {
                 int found = 0;
-                for (int i = 1; i < svs.maxclients && found < 2; i++)
+
+                for (int s = 2; s <= 3; ++s)
                 {
-                    if (i != t.other && inGame(svs.clients[i]))
-                    {
-                        t.extra[found++] = i;
-                    }
+                    const int entity = seatobs::identity(s).entity;
+                    if (entity > 0)
+                        t.extra[found++] = entity - 1;
                 }
                 tcheck(found == 2, "seats 3 and 4 joined");
                 const bool a = seenSpot(0.f, t.spot), b = seenSpot(-15.f, t.extraSpot[0]),
@@ -751,8 +691,8 @@ void testStep()
             {
                 tcheck(dyed == 3, va("clothhue: seat 1 draws the three's clothes dyed their own colours (%d of 3)", dyed));
                 // (the server's team game: seats 1 and 2 red, 3 and 4 blue, set as its "color" command sets them)
-                Cvar_SetQuick(&deathmatch, "1");
-                Cvar_SetQuick(&teamplay, "1");
+                Cvar_Set("deathmatch", "1");
+                Cvar_Set("teamplay", "1");
                 setTeamRow(0, 4);
                 setTeamRow(t.other, 4);
                 setTeamRow(t.extra[0], 13);
@@ -790,8 +730,8 @@ void testStep()
             break;
         }
         case 20: // (the team game over)
-            Cvar_SetQuick(&teamplay, "0");
-            Cvar_SetQuick(&deathmatch, "0");
+            Cvar_Set("teamplay", "0");
+            Cvar_Set("deathmatch", "0");
             tnext();
             break;
         case 21:
@@ -816,7 +756,7 @@ void testStep()
                 }
                 t.farYaw      = -1.f;
                 t.yawWas      = cl.viewangles[YAW];
-                t.meWas       = slotEdict(0) ? vecOf(slotEdict(0)->v.origin) : glm::vec3{0.f};
+                t.meWas       = playerAt(0).origin;
                 t.extraWas[0] = t.extraSpot[0];
                 t.extraWas[1] = t.extraSpot[1];
                 tnext();
@@ -868,13 +808,13 @@ void testStep()
             break;
         case 24: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
         {
-            const edict_t* dead = slotEdict(t.other);
-            const bool     down = dead && dead->v.health <= 0.f;
+            const auto dead = playerAt(t.other);
+            const bool down = dead && dead.health <= 0.f;
             if ((down && t.frames > 36 && clothesIn(t.other, nullptr)) || t.frames > testGiveUp)
             {
                 tcheck(down && clothesIn(t.other, nullptr),
                        va("clothhue: seat 2 dead (health %.0f): seat 1 draws his body's clothes in his colour still",
-                          dead ? static_cast<double>(dead->v.health) : 0.0));
+                          dead ? static_cast<double>(dead.health) : 0.0));
                 shot();
                 tnext(3);
             }
@@ -917,14 +857,12 @@ void gridHues()
            va("the grid: every marker in its player's own colour, his hue, saturation and lightness (%d of %d)", right, total));
     for (int s = 0; s < MAX_SPLITSEATS; s++)
     {
-        for (int slot = 0; slot < svs.maxclients; slot++)
+
+        const auto info = seatobs::identity(s);
+        if (info.entity > 0)
         {
-            const client_t& c = svs.clients[slot];
-            if (c.active && c.netconnection && NET_QSocketLocalSeat(c.netconnection) == s)
-            {
-                slots++;
-                coloured += c.colors == playercolour::coloursOf({hues[s], gridSat[s], gridLight[s]}) ? 1 : 0;
-            }
+            ++slots;
+            coloured += info.colors == playercolour::coloursOf({hues[s], gridSat[s], gridLight[s]}) ? 1 : 0;
         }
     }
     tcheck(slots == 4 && coloured == slots,
@@ -961,9 +899,9 @@ bool gridColoursIn(int& right, int& total)
     {
         for (int i = 0; i < drawn[s].count; i++)
         {
-            const int       slot = drawn[s].entries[i].slot;
-            const client_t& c    = svs.clients[slot];
-            const int       seat = c.netconnection ? NET_QSocketLocalSeat(c.netconnection) : -1;
+            const int slot = drawn[s].entries[i].slot;
+
+            const int seat = playerAt(slot).seat;
             if (seat < 0 || seat >= MAX_SPLITSEATS)
             {
                 continue;

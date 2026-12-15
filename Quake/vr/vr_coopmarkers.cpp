@@ -1,5 +1,9 @@
 // vr_coopmarkers.cpp -- the other players' markers (vr_coopmarkers.hpp).
 
+#include "vr_svstatus.hpp"
+#include "vr_map_resources.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_coopmarkers_hosted.hpp"
 #include "vr_coopmarkers.hpp"
 #include "q_types.h"
 #include "client_seat.h"
@@ -14,7 +18,6 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -38,12 +41,11 @@
 #include "vr_hue.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playerscheme.hpp"
-#include "vr_progs.hpp"
 #include "vr_seat.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_units.hpp"
 
@@ -127,14 +129,6 @@ struct Drawn
     } entries[maxMarkers];
 };
 Drawn drawn[MAX_SPLITSEATS]; // seat-shared: by seat (each seat's entry written in its own pass)
-
-double sentAt[MAX_SCOREBOARD]{}; // seat-shared: the server's (when each client was last sent the places)
-
-// A server slot's player in the game: a client spawned, or a bot (no connection: in the game once made).
-[[nodiscard]] bool inGame(const client_t& c)
-{
-    return c.active && c.edict && !c.edict->free && (c.spawned || !c.netconnection);
-}
 
 [[nodiscard]] bool coopmarkersEnabled()
 {
@@ -491,7 +485,7 @@ void vrMarkers()
     }
     if (!coopmarkersEnabled())
     {
-        drawn[0].count = 0;
+        drawn[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)].count = 0;
         return;
     }
     const hands::State& s = hands::current();
@@ -642,54 +636,4 @@ void qvr::coopmarkers::parse(const bool withColour)
         }
     }
     cl.qvr_playerpos_count++;
-}
-
-// SV_SendClientDatagram: the other players' places, vr_coop_markers_sendhz a second, to every client (the loopback's
-// too: the seats' markers of the players out of their sight); never in deathmatch (no seeing through walls there).
-extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
-{
-    const int slot = static_cast<int>(client - svs.clients);
-    if (!(sv.protocolflags & PRFL_QUAKEVR) || deathmatch.value != 0.f || svs.maxclients < 2 || slot < 0 ||
-        slot >= MAX_SCOREBOARD || !client->spawned)
-    {
-        return;
-    }
-    const double now   = sv.qcvm.time;
-    const double every = 1.0 / za::clamp(static_cast<double>(vr_coop_markers_sendhz.value), 0.5, 72.0);
-    if (now >= sentAt[slot] && now - sentAt[slot] < every - 1e-6)
-    {
-        return;
-    }
-    int others = 0;
-    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
-    {
-        others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
-    }
-    // (a slot, its coordinates (of 4 bytes at most), its hue, its scheme, its saturation and lightness)
-    constexpr int recBytes = 1 + 3 * 4 + 4;
-    if (others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
-    {
-        return;
-    }
-    sentAt[slot] = now;
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS2); // (fxhsl; QVR_SVC_PLAYERPOS, without the colour, only read)
-    MSG_WriteByte(msg, others);
-    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
-    {
-        const client_t& c = svs.clients[i];
-        if (i == slot || !inGame(c))
-        {
-            continue;
-        }
-        MSG_WriteByte(msg, i);
-        for (int k = 0; k < 3; k++)
-        {
-            MSG_WriteCoord(msg, c.edict->v.origin[k], sv.protocolflags);
-        }
-        MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
-        MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
-        MSG_WriteByte(msg, playercolour::satByte(i));    // (fxhsl: his saturation and lightness; 255 none)
-        MSG_WriteByte(msg, playercolour::lightByte(i));
-    }
 }
