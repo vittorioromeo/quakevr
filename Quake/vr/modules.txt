@@ -280,7 +280,8 @@ server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_rag
 server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
-shared stateless vr/vr_agarmor_check vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
+client local vr/vr_agarmor_check
+shared stateless vr/vr_aggrip vr/vr_agoffgrip vr/vr_agrigbase
 server authoritative vr/vr_agposerec
 shared stateless vr/vr_armourdata vr/vr_brushes_text vr/vr_carveislands vr/vr_datafile vr/vr_dwell vr/vr_quoth
 shared stateless vr/vr_strings vr/vr_worldcells_test

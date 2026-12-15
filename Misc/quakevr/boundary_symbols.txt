@@ -640,17 +640,14 @@ server -> client vr_profcounts
 server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
-shared -> client ?buildShell@detail@agarmor@qvr@@YA_NPEAUqmodel_s@@AEAUShell@123@@Z
 shared -> client ?composeMountDefaults@attach@qvr@@YAXAEBUMountValues@12@AEAU312@@Z
 shared -> client ?convertOldMount@attach@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0M@Z
 shared -> client ?convertToMountOffsets@attach@qvr@@YAXAEAUMountValues@12@00@Z
 shared -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
 shared -> client ?displayPeriodMs@profile@qvr@@YANXZ
-shared -> client ?drawnBone@rig2@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@4@@Z
 shared -> client ?dropModels@geomodwater@qvr@@YAXAEAUScene@12@@Z
 shared -> client ?end@profile@qvr@@YAXXZ
 shared -> client ?endPreview@bodycal@qvr@@YAXXZ
-shared -> client ?evalBridge@detail@agarmor@qvr@@YA_NAEBUShell@123@HPEBMH_N2PEAU?$vec@$02M$0A@@glm@@3PEAUBridgeDiag@123@@Z
 shared -> client ?firstStartForGpu@gfxpresets@qvr@@YAXXZ
 shared -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 shared -> client ?info_f@bodyclone@qvr@@YAXXZ
@@ -666,8 +663,6 @@ shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z
 shared -> client ?peek@rig2@qvr@@YA_NPEBDAEAURig@12@@Z
-shared -> client ?pieceAxes@detail@agarmor@qvr@@YAXAEBURig@rig2@3@HAEAU?$vec@$02M$0A@@glm@@111@Z
-shared -> client ?pieceRegionBones@detail@agarmor@qvr@@YAIAEBURig@rig2@3@H@Z
 shared -> client ?printProgress@warmup@qvr@@YAXXZ
 shared -> client ?registerConfigDiag@qvr@@YAXXZ
 shared -> client ?resetGame@rig2@qvr@@YAXXZ
@@ -675,7 +670,6 @@ shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
 shared -> client ?restVertices@anchor@qvr@@YA_NPEBDAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 shared -> client ?rigForName@rig2@qvr@@YAPEAURig@12@PEBD@Z
-shared -> client ?rigOfShell@detail@agarmor@qvr@@YAPEBURig@rig2@3@PEAUqmodel_s@@@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
 shared -> client ?slotNames@adguns@qvr@@YA_NPEBD0@Z
@@ -685,8 +679,6 @@ shared -> client ?stepEnd@loadbar@qvr@@YAXXZ
 shared -> client ?texture@ladders@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
 shared -> client ?worldGeneration@qvr@@YAHXZ
-shared -> client ?wornAt@detail@agarmor@qvr@@YAPEBUShell@123@HAEAH@Z
-shared -> client ?wornCount@detail@agarmor@qvr@@YAHXZ
 shared -> client ?write@configsave@qvr@@YA_NUFile@12@@Z
 shared -> client CfgText_Printf
 shared -> client VR_GLESCompat

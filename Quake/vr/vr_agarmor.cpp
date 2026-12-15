@@ -6051,14 +6051,10 @@ void init()
     Cmd_AddCommand("vr_body_light_check", view::bodyLightCheck_f);
     Cmd_AddCommand("vr_agarmor_rebuild", rebuild_f);
     Cmd_AddCommand("vr_agarmor_set", set_f);
-    Cmd_AddCommand("vr_agarmor_check", check_f);
+    registerChecks();
     Cmd_AddCommand("vr_agarmor_bridge_check", bridgeCheck_f);
     Cmd_AddCommand("vr_agarmor_bridge_stats", bridgeStats_f);
     Cmd_AddCommand("vr_agarmor_bridge_bench", bridgeBench_f);
-    Cmd_AddCommand("vr_agarmor_look_check", lookCheck_f);
-    Cmd_AddCommand("vr_agarmor_pop_check", popCheck_f);
-    Cmd_AddCommand("vr_agarmor_pop_sample", popSample_f);
-    Cmd_AddCommand("vr_agarmor_pop_report", popReport_f);
     Cmd_AddCommand("vr_agarmor_headcam", headcam_f);
 }
 
