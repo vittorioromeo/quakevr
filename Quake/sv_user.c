@@ -756,7 +756,7 @@ nextmsg:
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on
 				// QVR END
 				if (ret == 1)
-					Cmd_ExecuteString (s, src_client);
+					SV_RunClientCommand (host_client, s); // QVR: client origin
 				else if (ret == 0) // QVR: was else (ret 2: dropped quietly, above)
 					Con_DPrintf("%s tried to %s\n", host_client->name, s);
 				break;
@@ -834,3 +834,19 @@ void SV_RunClients (void)
 	}
 }
 
+
+// QVR BEGIN: legacy handlers use host_client. Scope it to the sender, including nested QC commands.
+void SV_RunClientCommand (client_t *sender, const char *text)
+{
+	const char *refused;
+	client_t *previous = host_client;
+	host_client = sender;
+	if (!Cmd_FromClient (text, &refused) || refused)
+	{
+		Con_DPrintf ("%s tried to %s\n", sender->name, text);
+		if (refused)
+			SV_ClientPrintf ("%s: refused, only the server's console may\n", refused);
+	}
+	host_client = previous;
+}
+// QVR END

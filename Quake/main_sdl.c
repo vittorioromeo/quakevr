@@ -32,9 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <emmintrin.h> // (its SSE2 paths)
 #endif
 #include "cvar.h"
-#include "vid.h"
-#include "screen.h"
-#include "client.h"
+#include "cl_window.h"
 #include "host.h"
 #include "vr/vr_tracy.h" // QVR: the frame loop's zones
 #include "vr/vr_api_host.h"
@@ -230,29 +228,7 @@ int main(int argc, char *argv[])
 	else
 	while (1)
 	{
-		/* If we have no input focus at all, sleep a bit */
-		// QVR BEGIN: the frame loop's VR hooks
-		// QVR: never while VR runs (the runtime's xrWaitFrame paces the frames; the headset needs every one), nor for a
-		// test run in the background (its hidden window), unless vr_debug_window_unfocused acts out a lost focus; nor
-		// with Window Frame Rate When Not Focused at Same as When Focused (vr_window_unfocused_rate 1)
-		const qboolean testbg = getenv ("QVR_TEST_BACKGROUND") != NULL;
-		const qboolean unfocused = !VR_UnfocusedFullRate () && (VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ()));
-		// QVR: profiling builds: the loop's waits outside the host frame as zones (perf 2026-11-09: hitches between frames)
-		if ((unfocused || (cl.paused && !testbg)) && !VR_HeadsetUp ())
-		// QVR END
-		{
-			VR_TRACY_DETAIL (1, "frame: unfocused sleep", SDL_Delay(16)); // QVR: a profiling zone
-		}
-		/* If we're minimised, sleep a bit more */
-		if (VID_IsMinimized() && !VR_HeadsetUp () && !getenv ("QVR_TEST_BACKGROUND")) // QVR: a test run's hidden window draws too
-		{
-			scr_skipupdate = 1;
-			VR_TRACY_DETAIL (1, "frame: minimized sleep", SDL_Delay(32)); // QVR: a profiling zone
-		}
-		else
-		{
-			scr_skipupdate = 0;
-		}
+		CL_IdleWindow (); // QVR: only interactive clients throttle for window state
 
 		VR_TRACY_DETAIL (1, "frame: throttle", newtime = Sys_Throttle (oldtime)); // QVR: a profiling zone
 		time = newtime - oldtime;

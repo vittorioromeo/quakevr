@@ -291,6 +291,7 @@ void SV_ClientThink (void);
 void SV_AddClientToServer (struct qsocket_s	*ret);
 
 void SV_ClientPrintf (const char *fmt, ...) FUNC_PRINTF(1,2);
+void SV_RunClientCommand (client_t *sender, const char *text); // QVR: explicit client command origin
 void SV_BroadcastPrintf (const char *fmt, ...) FUNC_PRINTF(1,2);
 
 void SV_Physics (void);

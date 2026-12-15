@@ -2090,3 +2090,95 @@ int VR_HostAllowsInput (int multiplayer)
 #endif
 }
 // QVR END
+
+// QVR BEGIN: the command buffer runs with or without a local client
+const cmd_seats_t *Host_CommandSeats (void)
+{
+#ifdef QVR_DEDICATED
+	return NULL;
+#else
+	static const cmd_seats_t seats = {MAX_SPLITSEATS, CL_SeatIndex, CL_SeatSet, VR_MenuSeatNote, CL_ForwardCommand};
+	return isDedicated ? NULL : &seats;
+#endif
+}
+// QVR END
+
+// QVR BEGIN: the host sequences the server, filesystem and local view when changing games.
+void Host_ReloadGame (const char *paths, qboolean vrCampaign)
+{
+	if (!isDedicated)
+		CL_Disconnect ();
+	Host_ShutdownServer(true);
+
+	if (!isDedicated)
+	{
+		VR_ConfigSaveWait (0); // finish writes in the directory they started in
+		if (!vrCampaign)
+			Host_WriteConfiguration ();
+	}
+
+	// stop parsing map files before changing file system search paths
+	ExtraMaps_Clear ();
+
+	VR_ModelsKeepBefore (vrCampaign); // QVR: a campaign switch keeps the alias models whose files stay the same
+	COM_ResetGameDirectories(paths);
+	// QVR: the mod's folder made where it's written (com_gamedir: the last base dir's, maybe not the mod's own: a mod
+	// in Quake's folder, Quake VR's the last base dir): Sys_mkdir("<com_gamedir>/motions") ended the game otherwise
+	COM_CreatePath (va ("%s/", com_gamedir));
+	VR_ModelsKeepDecide (); // QVR: ... decided now, in the new folders (vr_modelkeep.cpp)
+
+	//clear out and reload appropriate data
+	VR_OnModelsResetting (); // QVR: the pool's jobs that read the old world's model joined before it goes
+	Cache_FlushExcept (VR_ModelCacheKept); // QVR: Cache_Flush but the kept models'
+	if (!isDedicated)
+		S_ForgetGameSounds (); // QVR: the old game's sounds' slots freed (the list never fills over many mods)
+	Mod_ResetAll();
+	// QVR: nothing points at the reset models: the client's state as at start-up (CL_ForgetModels), the server's world
+	// (shut down above) gone too. Frames before the next map (the Loading... notice's) see no world, not a cleared one.
+	if (!isDedicated)
+		CL_ForgetModels ();
+	sv.worldmodel = NULL;
+	memset (sv.models, 0, sizeof (sv.models));
+	if (!isDedicated)
+	{
+		Sky_ClearAll ();
+		R_FreePlayerTextures (); // QVR: (their owner, the player's model, may be kept)
+		TexMgr_NewGame ();
+		Draw_NewGame ();
+		R_NewGame ();
+		BGM_Stop ();
+	}
+	VR_OnGameDirChanged (); // QVR
+	VR_ModelsKeepEnd (); // QVR
+	ExtraMaps_Init ();
+	if (!isDedicated)
+	{
+		Host_Resetdemos ();
+		DemoList_Rebuild ();
+	}
+	SaveList_Rebuild ();
+	if (!isDedicated)
+	{
+		SkyList_Rebuild ();
+		M_CheckMods ();
+	}
+	Cvar_SetQuick (&max_edicts, max_edicts.default_string);
+
+	// 2026 update compat: enable scr_usekfont (for word wrapping) in case mg3 is used with original id1 data.
+	if (!isDedicated)
+		Cvar_SetValueQuick (&scr_usekfont, mg3 ? 1.0f : 0.0f);
+
+	Con_Printf("\n%s\n\"game\" changed to \"%s\"\n", isDedicated ? "" : Con_Quakebar (40), COM_GetGameNames(true));
+
+	if (!vrCampaign && !isDedicated)
+		VID_Lock ();
+	LOC_Load ();
+
+	if (vrCampaign)
+		return; // Campaign switching preserves controls and does not re-run autoexec.
+	Cbuf_AddText ("unaliasall\n");
+	Cbuf_AddText ("exec quake.rc\n");
+	if (!isDedicated)
+		Cbuf_AddText ("vid_unlock\n");
+}
+// QVR END

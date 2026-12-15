@@ -3611,7 +3611,7 @@ static void Host_Begin_f (void)
 			next = strchr (line, '\n');
 			if (next)
 				*next++ = 0;
-			Cmd_ExecuteString (line, src_client);
+			SV_RunClientCommand (host_client, line);
 		}
 	}
 	// QVR END

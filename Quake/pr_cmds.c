@@ -2948,10 +2948,7 @@ static void PF_clientcommand(void)
 	unsigned int i			= NUM_FOR_EDICT(ed)-1;
 	if (i < (unsigned int)svs.maxclients && svs.clients[i].active)
 	{
-		client_t *ohc = host_client;
-		host_client = &svs.clients[i];
-		Cmd_ExecuteString (str, src_client);
-		host_client = ohc;
+		SV_RunClientCommand (&svs.clients[i], str); // QVR: same dispatch as a network command
 	}
 	else
 		Con_Printf("PF_clientcommand: not a client\n");

@@ -400,6 +400,7 @@ void CL_Init (void);
 
 void CL_EstablishConnection (const char *host);
 
+void CL_ForwardCommand (void); // QVR: local console to the current connection
 void CL_Disconnect (void);
 void CL_Disconnect_f (void);
 void CL_NextDemo (void);
