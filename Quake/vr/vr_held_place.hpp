@@ -22,4 +22,12 @@ struct HeldPlace
     float     spotBias[4]{}, spotShare[4]{};
 };
 [[nodiscard]] bool placeHeld(qmodel_s* model, int hand, const glm::vec3& pos, const glm::vec3& rot, HeldPlace& out);
+[[nodiscard]] int  reverseGripChoiceAt(
+    qmodel_s*        model,
+    const float*     origin,
+    const float*     angles,
+    int              hand,
+    const glm::vec3& handRot,
+    bool             mayReverse,
+    float&           cosine);
 } // namespace qvr::view

@@ -2738,8 +2738,7 @@ Quake/vr/vr_heldpose.cpp|@cl_entities 5
 Quake/vr/vr_heldpose.cpp|@cl_numvisedicts 1
 Quake/vr/vr_heldpose.cpp|@cl_visedicts 1
 Quake/vr/vr_heldpose.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
-Quake/vr/vr_heldpose.cpp|@seat::current 1
-Quake/vr/vr_heldpose.cpp|@sv 13
+Quake/vr/vr_heldpose_server.cpp|@sv 13
 Quake/vr/vr_highlights.cpp|@cl 3
 Quake/vr/vr_highlights.cpp|clockHistory 1
 Quake/vr/vr_highlights.cpp|session 1
@@ -5445,7 +5444,6 @@ reviewed:Quake/vr/vr_client.cpp|puffState 1
 reviewed:Quake/vr/vr_client.cpp|ropeStart 1
 reviewed:Quake/vr/vr_client.cpp|staleEventSpans 1
 reviewed:Quake/vr/vr_client.cpp|testSprite 1
-reviewed:Quake/vr/vr_clientprefs.cpp|clientprefsClientStateReset 1
 reviewed:Quake/vr/vr_climb.cpp|restScratchBuffer 1
 reviewed:Quake/vr/vr_climbdrawn.cpp|watch 1
 reviewed:Quake/vr/vr_climbhands_test.cpp|st 1
@@ -5866,7 +5864,6 @@ reviewed:Quake/vr/vr_held.cpp|heldScratch 1
 reviewed:Quake/vr/vr_held.cpp|modelBoxes 1
 reviewed:Quake/vr/vr_held.cpp|playerFistGrabCount 1
 reviewed:Quake/vr/vr_held.cpp|playerFists 1
-reviewed:Quake/vr/vr_heldpose.cpp|slots 1
 reviewed:Quake/vr/vr_hitmodel.cpp|playerZonesShown 1
 reviewed:Quake/vr/vr_hitmodel.cpp|pointsCheck 1
 reviewed:Quake/vr/vr_hitmodel.cpp|shapes 1

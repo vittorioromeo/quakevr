@@ -6,3 +6,4 @@ Quake/vr/vr_map_resources_server.cpp|replica All local views share the renderer 
 Quake/vr/vr_clientprefs_server.cpp|received Incoming preferences and partial rig data live with the server connection, across maps.
 Quake/vr/vr_clientprefs_server.cpp|settings All players use the same cvar registry. The catalogue contains references, never individual preference values.
 Quake/vr/vr_serverrules_server.cpp|broadcast All connected players receive changes from one map-wide rule baseline.
+Quake/vr/vr_heldpose_server.cpp|poses Drawn hand poses and pending holster input last for one server connection.

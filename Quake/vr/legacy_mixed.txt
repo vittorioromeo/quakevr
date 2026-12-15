@@ -79,7 +79,6 @@ vr/vr_grassslide_test
 vr/vr_grip
 vr/vr_gripfit
 vr/vr_held
-vr/vr_heldpose
 vr/vr_hitmodel
 vr/vr_hitmodel_diag
 vr/vr_humlook

@@ -11930,3 +11930,9 @@ Windows dev and release with and without tests, native Android, 102 boundary pro
 Incoming preferences and partial hand calibration now belong to the server connection, independent of which local view is active. PerConnection requires a server unit and an explicit replication policy. Join and disconnect reset just that slot. Outgoing history resets per seat. Rule broadcasts have their own map baseline and share the rule enumeration with the client, without building menus on the server. Wire formats unchanged.
 
 Windows dev, both release checks, Android native, 106 boundary probes, seat policy, 63 seat play checks, seat matrix, 40 play and 6 dedicated reset checks passed. Loopback passed for preferences, rules, both seat matrices, rejoin, avatar calibration, prop grips, held poses, teleport, guard and network safety.
+
+### Send held poses by local seat and server connection (2026-12-15)
+
+Separate the wire codec, local measurements and server slots. Each ready local view publishes its two hands to its own loopback slot before server simulation. Pending holster presses survive until consumed. Join and disconnect clear only the matching connection. The seat matrix now checks both hands for every hosted view.
+
+Windows dev and both release variants, Android native, boundary probes, mock headset, desktop, splitscreen, dedicated and listen matrices passed. Multiplayer grip, disarm, holster and bot cases passed on final runs. The bot axe transfer failed once and also on the previous release-check binary, then passed all nine checks on rerun.

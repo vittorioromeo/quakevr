@@ -19,6 +19,10 @@
 #include "q_defs.h"
 #include "progs.h"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::heldpose
 {
 
@@ -112,18 +116,16 @@ void handPose(edict_t* player, int hand, glm::vec3& pos, glm::mat3& axes);
 
 // Client: each hand's drawn pose up when it changed (from clientprefs::send); the ground spots and holster presses
 // (B3f). Hosting, nothing: publishOwn puts them into its own slot.
-void send();
+void send(const SeatCtx& ctx);
 // Hosting (clientprefs::ownSlot), before each server frame: this game's own hands' drawn poses (placed), ground spots
 // and holster presses into its slot, as a remote player's messages put his (none while it is not connected).
 void publishOwn();
+// During signon the connecting view is not yet in the set of ready views.
+void sendLocalOnJoin(int slot);
 // Server, before each server frame (bots3): each bot's hands into its slot, its weapons as every client draws them
 // (server::botHeld: view::placeHeld's place, hotspots), in the hand's frame (placed on its hand now by the readers):
 // the players' disarm grab (QC VR_PDG_Gap's weaponhotspot) takes a bot's weapon where it is drawn.
 void placeBots();
-// Client: a new connection: they go up again.
-void clientClear();
-// Server: the slot's player left or a new one came.
-void serverReset(int slot);
 // vr_mp_drawn, the "vr_heldpose" client command.
 void init();
 

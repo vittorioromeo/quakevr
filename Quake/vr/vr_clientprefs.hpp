@@ -34,9 +34,6 @@ namespace qvr::clientprefs
 // his rig: each hand's fist as he poses it (held::fist; the server's held::fistOf for him), when it changed.
 void send();
 
-// Client: a new connection: they go up again.
-void clientClear();
-
 // Server: the slot's player left or a new one came: his preferences forgotten (this game's own slot: its hands again).
 void serverReset(int slot);
 

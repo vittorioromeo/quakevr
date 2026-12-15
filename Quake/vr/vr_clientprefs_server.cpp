@@ -400,9 +400,9 @@ void serverReset(int slot)
         grip::setPlayerFrame(slot, 1, {});
         gripfit::setPlayerRig(slot, 0, {});
         gripfit::setPlayerRig(slot, 1, {});
-        heldpose::serverReset(slot);
         if (slot == ownSlot())
         {
+            heldpose::sendLocalOnJoin(slot);
             publishOwn(0);
             publishOwn(1);
         }

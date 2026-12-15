@@ -22,7 +22,6 @@
 #include "vr_gripfit.hpp"
 #include "vr_held.hpp"
 #include "vr_heldpose.hpp"
-#include "vr_mem.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -56,9 +55,9 @@ struct ClientprefsState
     double nextFrameSend{0.0};
 };
 seat::PerSeat<ClientprefsState, seat::Lifetime::Client, seat::Replication::Local> outgoing{"outgoing preferences"};
-ClientprefsState&                                                                 outgoingState()
+SeatCtx                                                                           sendingSeat()
 {
-    return outgoing.get(seat::currentCtx({}));
+    return seat::currentCtx({});
 }
 // One hand's measured frame up a frame at most, when it moved, at most every vr_net_avatarcal_interval; only with room
 // in the reliable buffer (else the next frame).
@@ -198,7 +197,8 @@ void sendRig(ClientprefsState& state)
 void mpPrefs_f()
 {
     const auto& prefs = catalogue();
-    auto&       state = outgoingState();
+    const auto  ctx   = sendingSeat();
+    auto&       state = outgoing.get(ctx);
     if (cls.state == ca_connected && cl.viewentity > 0)
     {
         Con_Printf("mp_prefs_own: ent=%d sent=%d fist0=%d fist1=%d fistsum0=%.3f fistsum1=%.3f",
@@ -242,7 +242,8 @@ void send()
         return;
     }
     const auto& prefs = catalogue();
-    auto&       state = outgoingState();
+    const auto  ctx   = sendingSeat();
+    auto&       state = outgoing.get(ctx);
     float       now[prefCount];
     bool        changed = !state.sent;
     for (int i = 0; i < prefCount; i++)
@@ -255,7 +256,7 @@ void send()
         sendRig(state);
         sendFrame(state);
     }
-    heldpose::send(); // (the held weapon's drawn pose: vr_heldpose.cpp)
+    heldpose::send(ctx); // (the held weapon's drawn pose: vr_heldpose.cpp)
     if (!changed || (state.sent && realtime < state.nextSend))
     {
         return;
@@ -276,17 +277,6 @@ void send()
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
 }
-
-void clientClear()
-{
-    heldpose::clientClear();
-}
-namespace
-{
-// Forgotten when the client's state is cleared (vr_mem.hpp's resets): ours go up to the new server again.
-// seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientprefsClientStateReset{"clientprefs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
-} // namespace
 
 int ownSlot()
 {

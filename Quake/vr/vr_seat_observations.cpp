@@ -1,3 +1,4 @@
+#include "vr_heldpose.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_progs.hpp"
 #include "vr_move.hpp"
@@ -34,6 +35,19 @@ bool sendLookMessages()
     sendPrint(c0, svc_print, "seatlook: seat 1 got the shells\n");
     sendPrint(c1, svc_centerprint, "seatlook centre 2");
     SV_BroadcastPrintf("seatlook: to everyone\n");
+    return true;
+}
+bool localHands(int seat, int entity)
+{
+    const auto* c = clientOfSeat(seat);
+    if (!c || !c->edict || c - svs.clients + 1 != entity)
+        return false;
+    for (int h = 0; h < 2; ++h)
+    {
+        const auto* hand = heldpose::slotHand(c->edict, h);
+        if (!hand || !hand->placed)
+            return false;
+    }
     return true;
 }
 Identity identity(int s)

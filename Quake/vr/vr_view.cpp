@@ -1148,11 +1148,27 @@ int view::reverseGripChoice(const entity_t& e, int hand, float& cosine)
         return -1;
     }
     // (The hand's own turn, not its drawn one: an empty hand on the other hand's carried weapon is drawn on it.)
-    return reverseGripChoiceAt(e, hand, hands::current().rot[hand], vr_revgrip.value != 0.f && !flatplay::active(), cosine);
+    return reverseGripChoiceAt(e.model,
+                               e.origin,
+                               e.angles,
+                               hand,
+                               hands::current().rot[hand],
+                               vr_revgrip.value != 0.f && !flatplay::active(),
+                               cosine);
 }
 
-int view::reverseGripChoiceAt(const entity_t& e, int hand, const glm::vec3& handRot, bool mayReverse, float& cosine)
+int view::reverseGripChoiceAt(qmodel_s*        model,
+                              const float*     position,
+                              const float*     angles,
+                              int              hand,
+                              const glm::vec3& handRot,
+                              bool             mayReverse,
+                              float&           cosine)
 {
+    entity_t e{};
+    e.model = model;
+    VectorCopy(position, e.origin);
+    VectorCopy(angles, e.angles);
     cosine         = 1.f;
     const int slot = e.model && e.model->type == mod_alias ? weapons::slotForModel(e.model) : -1;
     // (reverseGripAllowed's, with his vr_revgrip as `mayReverse`)
