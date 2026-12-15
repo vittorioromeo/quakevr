@@ -157,3 +157,4 @@ Quake/vr/vr_agpose.cpp|revision Process Config revisions invalidate the shared p
 Quake/vr/vr_agpose_server.cpp|diagnostics SharedWorld The server measures the selected monster and resets its edict identity on world change.
 Quake/vr/vr_meleetell.cpp|observation SharedWorld The current studio subject and fit belong to the live server world.
 Quake/vr/vr_melee_motion.cpp|tuning Process The shared motion tables and their editor tempo apply to all actors.
+Quake/vr/vr_flatkick_server.cpp|blow SharedWorld The server processes one synchronous contact and keeps its most recent report only in this world.

@@ -17,7 +17,7 @@
 // there, down and still, the kick running, the game's blow counted, the kick over); a wait past giveUp frames is a FAIL
 // "timed out". Ends "flat_kick_tilt_test: N passed, M failed".
 
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
@@ -90,6 +90,7 @@ struct Result
 
 struct TiltTest
 {
+    int            seat{-1};
     bool           on{false};
     bool           shots{false};
     Stage          stage{Stage::Wait};
@@ -320,7 +321,7 @@ void finish()
     t.on = false;
 }
 
-[[nodiscard]] bool stepTest(TestView input, TiltTest& t)
+[[nodiscard]] bool stepTest(const TestView& input, TiltTest& t)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -442,7 +443,7 @@ void finish()
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n");
                 }
             }
-            if (!input.grounded || busy() || (p && bashCooling(p)))
+            if (!input.grounded || input.kick.running || (p && bashCooling(p)))
             {
                 t.frames = 2; // (landing, the last kick still drawn, or the game's blow cooling down: a landed one's vr_bash_time)
             }
@@ -471,7 +472,7 @@ void finish()
             }
             break;
         case Stage::Kick:
-            if (busy())
+            if (input.kick.running)
             {
                 t.stage  = Stage::Run;
                 t.frames = 0;
@@ -485,13 +486,13 @@ void finish()
         {
             Posed ps;
             if ((kind == FlatkickTiltKind::ShotSide || kind == FlatkickTiltKind::ShotEyes) && t.shot == 0 &&
-                posed(ps) && ps.since >= shotTime(3))
+                pose::legPose(input.kick, ps) && ps.since >= pose::shotTime(input.kick, 3))
             {
                 Cbuf_AddText("screenshot\n");
                 t.shot = 1;
             }
             const GameReport& r = gameReport();
-            if (!busy() && r.kicks != t.kicksWas)
+            if (!input.kick.running && r.kicks != t.kicksWas)
             {
                 Result& res   = t.results[t.kick];
                 res.hits      = r.hits;
@@ -500,7 +501,9 @@ void finish()
                 res.tilt      = r.tiltPitch;
                 res.viewPitch = r.viewPitch;
                 res.jump      = r.jump;
-                res.legSeen   = extension(res.legYaw, res.legPitch);
+                res.legSeen   = input.kick.extended;
+                res.legYaw    = input.kick.footYaw;
+                res.legPitch  = input.kick.footPitch;
                 if (vr_flatplay_debug.value && p)
                 {
                     Con_Printf("flat_kick_tilt_test: kick %d: the foot's path z %.1f -> %.1f, %.1f units out; his bottom %.1f\n",
@@ -532,7 +535,7 @@ void finish()
                  t.grunt,
                  t.spawned ? 1 : 0,
                  g ? knockdownOf(g) : -1.f,
-                 busy() ? 1 : 0,
+                 input.kick.running ? 1 : 0,
                  gameReport().kicks,
                  t.kicksWas));
         return true;
@@ -542,7 +545,10 @@ void finish()
 
 void tiltTest_f()
 {
-    tt          = TiltTest{};
+    tt      = TiltTest{};
+    tt.seat = Cmd_LocalSeat();
+    if (tt.seat < 0)
+        return;
     tt.on       = true;
     tt.shots    = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     tt.shareWas = vr_flat_kick_tilt_share.value;
@@ -560,10 +566,10 @@ void tiltTestInit()
     Cmd_AddCommand("vr_flat_kick_tilt_test", tiltTest_f);
 }
 
-void tiltTestFrame(TestView input)
+void tiltTestFrame(const TestView& input)
 {
     TiltTest& t = tt;
-    if (!t.on || !sv.active || !input.signedOn)
+    if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }

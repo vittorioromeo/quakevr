@@ -806,17 +806,15 @@ int                     ragdollPartCentre(const glm::vec3& from, int part, glm::
 // That part's middle (its mass centre) in the world (units); '0 0 0' none.
 [[nodiscard]] glm::vec3 ragdollPartMiddle(int num, int bone);
 
-// Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc). `ent`'s ragdoll loses its head (its rig's head bone and the
-// bones on it: their bodies and joints go, the mesh's head is drawn at the neck); a dead monster with a rig and no
-// ragdoll yet (a live one just killed, a dying or lying corpse) gets one now from the frame it is in, whatever Most
-// Ragdolls. `blade`: the blade's velocity at the cut (units/s): the head is launched with vr_decap_head_speed of it and
-// vr_decap_head_lift up, spun as the swing turns it. False (nothing done) without a rig with a head, with ragdolls off,
-// or already headless. `settle`: its parts' motion (linear and turning) times this at its next step, after this frame's
-// knocks and pushes have reached them (a head pop's: vr_decap_pop_body_speed; 1 as it is).
-bool ragdollDecap(edict_t* ent, const glm::vec3& blade, float settle = 1.f);
-// Limb gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc): as ragdollDecap, the limb at joint `bone`
-// (ragdoll::limbJoint; -1 the head) and the bones on it not cut yet.
-bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle = 1.f);
+// Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc). `ent`'s ragdoll loses its head (its rig's head
+// bone and the bones on it: their bodies and joints go, the mesh's head is drawn at the neck); a dead monster with a
+// rig and no ragdoll yet (a live one just killed, a dying or lying corpse) gets one now from the frame it is in,
+// whatever Most Ragdolls. `blade`: the blade's velocity at the cut (units/s): the head is launched with
+// vr_decap_head_speed of it and vr_decap_head_lift up, spun as the swing turns it. False (nothing done) without a rig
+// with a head, with ragdolls off, or already headless. `settle`: its parts' motion (linear and turning) times this at
+// its next step, after this frame's knocks and pushes have reached them (a head pop's: vr_decap_pop_body_speed; 1 as it
+// is). A limb uses the same path at joint bone (-1 for the head). Source is the actor that caused the effect.
+bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle, const edict_t* source);
 // After a cut: 0 the piece's middle then (a limb's: its model's origin), 1 its angles (an alias model's), 2 its launch
 // velocity (units/s), 3 its spin (rad/s, world: a prop's .vr_spin); the stump of `bone` (-1 the head) now: 4 its joint,
 // 5 the way out of it (unit); 6 the middle of `bone`'s piece now, before a cut (the tests); 7 (the cut bones, the last

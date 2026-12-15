@@ -1356,7 +1356,7 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 	// VR_AxeStick_CutPrepare(e, ragdolllimbs(e, 4, xBone)); // (the blades stuck in it fall: vr_axestick.qc)
 	qc::VR_AxeStick_CutPrepare (e, bi::ragdolllimbs (e, 4.0f, xBone));
 	// if(!ragdollcutlimb(e, xBone, xVel, settle))
-	t0 = bi::ragdollcutlimb (e, xBone, xVel, settle);
+	t0 = bi::ragdollcutlimb (e, xBone, xVel, settle, by);
 	if (!QI (t0))
 	{
 		// VR_AgArmor_CutDone(e, FALSE, xVel);

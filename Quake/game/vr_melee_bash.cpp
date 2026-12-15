@@ -2065,10 +2065,9 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 			// runVel = normalize(way) * vr_test_shove_run; // (vr_knockdown_test 21/22's vr_test_shove_run)
 			runVel = qbi::normalize (way) * G->vr_test_shove_run;
 		}
-		else if (qvr::flatkick::testRunSpeed () > 0.0f)
+		else if (const float speed = qvr::flatkick::testRunSpeed (G->self.ed ()); speed > 0.0f)
 		{
-			runVel = qbi::normalize (way) *
-			         qvr::flatkick::testRunSpeed (); // (kickmomentum: vr_flat_kick_hit_test's running blows)
+			runVel = qbi::normalize (way) * speed; // Only the test participant simulates a running blow.
 		}
 		// runVel_z = 0;
 		runVel.z = 0.0f;

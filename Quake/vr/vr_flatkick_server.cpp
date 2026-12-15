@@ -1,4 +1,5 @@
 #include "vr_flatkick_pose.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
@@ -31,7 +32,6 @@
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
-#include "vr_flatplay.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hand.hpp"
 #include "vr_geom.hpp"
@@ -58,11 +58,14 @@ namespace qvr::flatkick
 
 namespace pose
 {
-GameReport report;           // seat-shared: the game's last kick (the server's; the tests read it)
-bool       kicking  = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
-bool       gameJump = false; // seat-shared: ... and it is a jumping kick (jumpkick: its Jumping multipliers)
-bool       flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
-FootBlow   foot; // seat-shared: kickmelee: the kick's foot while VR_FlatKick_Weapons asks the weapons (on the server)
+// The VM resolves one blow synchronously. Discard its active flags and diagnostic entity numbers with the world.
+struct BlowState
+{
+    GameReport report{};
+    FootBlow   foot{};
+    bool       kicking{}, gameJump{}, flatBlow{};
+};
+seat::SharedWorld<BlowState, seat::Replication::Authoritative> blow{"kick contact"};
 
 bool ready(int seat)
 {
@@ -373,7 +376,7 @@ void testEnd()
 // The empty kick's check (series 4): nothing ahead, its aim at his own torso height.
 void checkEmpty(const edict_t* p)
 {
-    const GameReport& r = report;
+    const GameReport& r = gameReport();
     const float own = p->v.absmin[2] + (p->v.absmax[2] - p->v.absmin[2]) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f);
     Con_Printf("flat_kick_test: nothing ahead: aim z %.1f, his torso %.1f, target %d\n", r.aimZ, own, r.target);
     testCheck(r.target == 0 && za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimMax())) < 0.5f,
@@ -383,18 +386,18 @@ void checkEmpty(const edict_t* p)
 // The pictures (`shots`): six through the second kick from his side (vr_flat_orbit), six through the third in his own
 // eyes (the first-person view he plays in): halfway up, the chamber's peak (the hand-off), halfway out, full extension,
 // halfway back, halfway down.
-void testShots(int seat)
+void testShots(const TestView& input)
 {
-    if (seat != kt.seat)
+    if (input.seat != kt.seat)
         return;
     KickTest& t = kt;
     // (Not the first kick's: the console is still going up through it.)
-    if (!t.shots || t.series != 0 || (t.trial != 1 && t.trial != 2) || !drawn(kt.seat).running)
+    if (!t.shots || t.series != 0 || (t.trial != 1 && t.trial != 2) || !input.kick.running)
     {
         return;
     }
-    const float since = static_cast<float>(vr_gametime - drawn(kt.seat).at);
-    while (t.shot < shotCount && since >= shotTime(t.shot))
+    const float since = static_cast<float>(vr_gametime - input.kick.at);
+    while (t.shot < shotCount && since >= shotTime(input.kick, t.shot))
     {
         Cbuf_AddText("screenshot\n");
         t.shot++;
@@ -404,10 +407,10 @@ void testShots(int seat)
 // 6) The states that stop a blow (flatplay::blowBlocked; his words 2026-12-01): crouched (+flatcrouch), the kick
 // refused and the shove not; lying down (vr_prone_toggle), both refused. Each step waits on its state (eased in), then
 // presses both and looks 3 frames later; then lets go and waits for him to stand.
-void gateStep(KickTest& t)
+void gateStep(const TestView& input, KickTest& t)
 {
-    const Kick& k      = drawn(kt.seat);
-    const bool  shoves = flatplay::shoving(HAND_OFF) || flatplay::shoving(HAND_MAIN);
+    const Kick& k      = input.kick;
+    const bool  shoves = input.view.shoving();
     const auto  press  = [&t, &k]
     {
         t.kicksWas   = k.kicks;
@@ -428,7 +431,7 @@ void gateStep(KickTest& t)
             next("+flatcrouch\n");
             return;
         case 1:
-            if (t.frames >= 3 && flatplay::crouchHeld() && flatplay::crouchRatio() > 0.5f && !shoves && !busy())
+            if (t.frames >= 3 && input.view.crouchHeld() && input.view.crouchRatio() > 0.5f && !shoves && !input.kick.running)
             {
                 press();
                 return;
@@ -443,14 +446,14 @@ void gateStep(KickTest& t)
             }
             return;
         case 3:
-            if (!shoves && flatplay::crouchRatio() < 0.05f)
+            if (!shoves && input.view.crouchRatio() < 0.05f)
             {
                 next("vr_prone_toggle\n");
                 return;
             }
             break;
         case 4:
-            if (flatplay::proneRatio() > 0.95f)
+            if (input.view.proneRatio() > 0.95f)
             {
                 press();
                 return;
@@ -460,12 +463,12 @@ void gateStep(KickTest& t)
             if (t.frames >= 3)
             {
                 testCheck(k.kicks == t.kicksWas && k.blocked > t.blockedWas, "no kick while lying down");
-                testCheck(!shoves && flatplay::blowBlocked(false) != nullptr, "no shove while lying down");
+                testCheck(!shoves && input.view.shoveBlocked(), "no shove while lying down");
                 next("vr_prone_toggle\n");
             }
             return;
         case 6:
-            if (flatplay::proneRatio() < 0.01f)
+            if (input.view.proneRatio() < 0.01f)
             {
                 // (quadkick: on to the quad kick, series 5.)
                 t.series = 5;
@@ -487,7 +490,7 @@ void gateStep(KickTest& t)
 }
 
 // One frame of the test, on the server's VM; true when it is over.
-[[nodiscard]] bool testStep(KickTest& t)
+[[nodiscard]] bool testStep(const TestView& input, KickTest& t)
 {
     const progs::ServerVm vm;
     const edict_t*        p = progs::loopbackPlayer(kt.seat);
@@ -537,7 +540,7 @@ void gateStep(KickTest& t)
             }
             break;
         case Stage::Settle:
-            if (t.frames >= 3 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1))
+            if (t.frames >= 3 && !input.kick.running && !input.view.shoving())
             {
                 // (The grunt's torso as it stands, before the blow moves it: what the kick should go for.)
                 if (const edict_t* g = liveMonster(t.grunt); g && t.series == 0 && t.trial == 0)
@@ -545,11 +548,11 @@ void gateStep(KickTest& t)
                     t.wantZ = g->v.absmin[2] +
                               (g->v.absmax[2] - g->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
                 }
-                t.countWas       = kickSeries(t.series) ? report.kicks : report.shoves;
-                t.downsWas       = report.downs;
-                report.chance    = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
-                const edict_t* g = liveMonster(t.grunt);
-                t.healthWas      = g ? g->v.health : 0.f;
+                t.countWas          = kickSeries(t.series) ? gameReport().kicks : gameReport().shoves;
+                t.downsWas          = gameReport().downs;
+                gameReport().chance = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
+                const edict_t* g    = liveMonster(t.grunt);
+                t.healthWas         = g ? g->v.health : 0.f;
                 setQuad(t.series == 5);
                 // (`shots`: the second kick seen from his side, the third in his eyes; testShots.)
                 if (t.shots && t.series == 0 && t.trial >= 1)
@@ -563,7 +566,7 @@ void gateStep(KickTest& t)
             break;
         case Stage::Blow:
         {
-            const int now = kickSeries(t.series) ? report.kicks : report.shoves;
+            const int now = kickSeries(t.series) ? gameReport().kicks : gameReport().shoves;
             if (now != t.countWas)
             {
                 t.stage     = Stage::Watch;
@@ -573,25 +576,25 @@ void gateStep(KickTest& t)
                 const int i = kickSeries(t.series) ? 0 : 1;
                 if (t.series < 4) // (the empty kick lands on nothing: no stamina paid, no push)
                 {
-                    t.stamina[i] = report.stamina;
-                    t.push[i]    = report.push;
+                    t.stamina[i] = gameReport().stamina;
+                    t.push[i]    = gameReport().push;
                 }
                 if ((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
                 {
                     const int q = t.series == 5 ? 1 : 0;
-                    t.damage[q] = report.damage;
+                    t.damage[q] = gameReport().damage;
                     t.lost[q] = t.healthWas -
                                 (t.grunt > 0 && t.grunt < qcvm->num_edicts ? EDICT_NUM(t.grunt)->v.health : t.healthWas);
                     if (q)
                     {
-                        t.quadPush = report.push;
+                        t.quadPush = gameReport().push;
                     }
                 }
                 if (t.series == 0 && t.trial == 0)
                 {
-                    t.aimZ      = report.aimZ;
-                    t.torsoZ    = report.torsoZ;
-                    t.aimTarget = report.target == t.grunt ? report.target : 0;
+                    t.aimZ      = gameReport().aimZ;
+                    t.torsoZ    = gameReport().torsoZ;
+                    t.aimTarget = gameReport().target == t.grunt ? gameReport().target : 0;
                 }
                 if (t.series == 4)
                 {
@@ -636,18 +639,18 @@ void gateStep(KickTest& t)
                     t.speedSum[i] += t.speed;
                 }
                 // (The roll's own verdict: a grunt thrown into the hall's wall or a body falls whatever the roll said.)
-                const bool rolled = report.downs != t.downsWas;
+                const bool rolled = gameReport().downs != t.downsWas;
                 if (t.series == 0 && t.trial == 0)
                 {
-                    t.drawn = drawn(kt.seat); // (the first kick as drawn, in his own view: the measures legPosed kept)
+                    t.drawn = input.kick; // (the first kick as drawn, in his own view: the measures legPosed kept)
                 }
                 if (t.series > 1 && rolled)
                 {
                     t.downs[i]++;
                 }
-                if ((t.series == 2 || t.series == 3) && report.chance >= 0.f)
+                if ((t.series == 2 || t.series == 3) && gameReport().chance >= 0.f)
                 {
-                    t.chanceSum[i] += report.chance;
+                    t.chanceSum[i] += gameReport().chance;
                     t.rolls[i]++;
                 }
                 Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %s, roll %s, %s\n",
@@ -656,7 +659,7 @@ void gateStep(KickTest& t)
                                                   : "shove",
                            t.trial,
                            t.speed,
-                           report.chance >= 0.f ? va("%.3f", report.chance) : "none (no roll)",
+                           gameReport().chance >= 0.f ? va("%.3f", gameReport().chance) : "none (no roll)",
                            rolled ? "down" : "stagger",
                            t.down ? "knocked down" : "standing");
                 if (t.series == 5)
@@ -695,7 +698,7 @@ void gateStep(KickTest& t)
             break;
         }
         case Stage::Gate:
-            gateStep(t);
+            gateStep(input, t);
             break;
         case Stage::Done:
             break;
@@ -703,25 +706,19 @@ void gateStep(KickTest& t)
     return t.stage == Stage::Done;
 }
 
-void testFrame(TestView input)
+void testFrame(const TestView& input)
 {
-    if (!kt.on)
-        return;
-    if (kt.seat != input.seat)
+    if (!kt.on || kt.seat != input.seat)
         return;
 
     KickTest& t = kt;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.total > testGiveUp * 12)
     {
         testCheck(false, "timed out (the whole test)");
         testEnd();
         return;
     }
-    if (sv.active && input.signedOn && testStep(t))
+    if (sv.active && input.signedOn && testStep(input, t))
     {
         testEnd();
     }
@@ -945,10 +942,10 @@ void hitEnd()
 }
 
 // What the blow did, checked once watched (or at once).
-void hitChecks(HitTest& t)
+void hitChecks(const TestView& input, HitTest& t)
 {
-    const GameReport& r      = report;
-    const Kick&       k      = drawn(ht.seat);
+    const GameReport& r      = gameReport();
+    const Kick&       k      = input.kick;
     const float       radius = za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f);
     switch (t.series)
     {
@@ -1141,7 +1138,7 @@ void hitChecks(HitTest& t)
     }
 }
 
-[[nodiscard]] bool hitStep(HitTest& t)
+[[nodiscard]] bool hitStep(const TestView& input, HitTest& t)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(ht.seat);
@@ -1255,7 +1252,7 @@ void hitChecks(HitTest& t)
                 const float at   = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
                 const float slow = za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f);
                 const float fast = za::clamp(vr_flat_blow_tired_fast.value, 0.1f, 1.f);
-                const float now  = flatplay::tiredSpeed();
+                const float now  = input.view.tiredSpeed();
                 if (t.frames == 10)
                 {
                     Con_Printf("flat_kick_hit_test: speed with no stamina %.2f\n", now);
@@ -1284,8 +1281,7 @@ void hitChecks(HitTest& t)
                 t.last              = now;
             }
             // (10 frames: the stamina set reaches his hud's stats; a prop still for 12.)
-            if (t.frames >= 10 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1) &&
-                (!prop || t.still >= 12 || t.frames > 300))
+            if (t.frames >= 10 && !input.kick.running && !input.view.shoving() && (!prop || t.still >= 12 || t.frames > 300))
             {
                 if (t.ent > 0)
                 {
@@ -1298,22 +1294,22 @@ void hitChecks(HitTest& t)
                 {
                     srvrandom::seedNow(rollSeed);
                 }
-                t.countWas     = hitKicks(t.series) ? report.kicks : report.shoves;
-                report.launch  = 0.f; // (the blow's own, not a stale one: kickmomentum)
-                report.carried = 0.f;
-                report.run     = 0.f;
-                t.missedWas    = report.missed;
-                t.decalsWas    = decals::laidCount();
-                t.blowFrames   = 0;
-                t.stage        = HitStage::Blow;
-                t.frames       = 0;
+                t.countWas           = hitKicks(t.series) ? gameReport().kicks : gameReport().shoves;
+                gameReport().launch  = 0.f; // (the blow's own, not a stale one: kickmomentum)
+                gameReport().carried = 0.f;
+                gameReport().run     = 0.f;
+                t.missedWas          = gameReport().missed;
+                t.decalsWas          = decals::laidCount();
+                t.blowFrames         = 0;
+                t.stage              = HitStage::Blow;
+                t.frames             = 0;
             }
             break;
         }
         case HitStage::Blow:
         {
             t.blowFrames++;
-            const int now = hitKicks(t.series) ? report.kicks : report.shoves;
+            const int now = hitKicks(t.series) ? gameReport().kicks : gameReport().shoves;
             if (now != t.countWas)
             {
                 t.stage     = HitStage::Watch;
@@ -1334,7 +1330,7 @@ void hitChecks(HitTest& t)
                 hitCheck(false, va("timed out (series %d: the blow never landed)", t.series));
                 t.stage = HitStage::Done;
             }
-            else if (t.blowFrames == 1 || !(hitKicks(t.series) ? busy() : flatplay::shoving(0) || flatplay::shoving(1)))
+            else if (t.blowFrames == 1 || !(hitKicks(t.series) ? input.kick.running : input.view.shoving()))
             {
                 // (Asked once, again only if it did not take: the low-stamina kick's frames are counted from its press.)
                 Cbuf_AddText(hitKicks(t.series) ? "vr_flat_kick_now\n" : "vr_flat_shove_now\n");
@@ -1383,7 +1379,7 @@ void hitChecks(HitTest& t)
                                                    : 1000;
             if (t.frames >= frames)
             {
-                hitChecks(t);
+                hitChecks(input, t);
                 next();
             }
             break;
@@ -1394,25 +1390,19 @@ void hitChecks(HitTest& t)
     return t.stage == HitStage::Done;
 }
 
-void hitTestFrame(TestView input)
+void hitTestFrame(const TestView& input)
 {
-    if (!ht.on)
-        return;
-    if (ht.seat != input.seat)
+    if (!ht.on || ht.seat != input.seat)
         return;
     ht.yaw     = input.yaw;
     HitTest& t = ht;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.total > hitGiveUp * 40) // (30 series; the launch's 20 about 300 frames each)
     {
         hitCheck(false, "timed out (the whole test)");
         hitEnd();
         return;
     }
-    if (sv.active && input.signedOn && hitStep(t))
+    if (sv.active && input.signedOn && hitStep(input, t))
     {
         hitEnd();
     }
@@ -1645,21 +1635,21 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
 
 GameReport& gameReport()
 {
-    return report;
+    return blow.get().report;
 }
 
 bool gameKicking()
 {
-    return kicking;
+    return blow.get().kicking;
 }
 
 void setGameKicking(bool on, bool jump)
 {
-    kicking  = on;
-    gameJump = on && jump;
+    blow.get().kicking  = on;
+    blow.get().gameJump = on && jump;
     if (on)
     {
-        report.jump = gameJump;
+        blow.get().report.jump = blow.get().gameJump;
     }
 }
 
@@ -1672,48 +1662,49 @@ bool jumpKick(const edict_s* player)
 
 float gameStaminaMul()
 {
-    return !kicking ? 1.f
-                    : za::max(0.f, vr_flat_kick_stamina.value) *
-                          (gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
+    return !blow.get().kicking ? 1.f
+                               : za::max(0.f, vr_flat_kick_stamina.value) *
+                                     (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
 }
 
 float gamePushMul()
 {
-    return !kicking
-               ? 1.f
-               : za::max(0.f, vr_flat_kick_push.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
+    return !blow.get().kicking ? 1.f
+                               : za::max(0.f, vr_flat_kick_push.value) *
+                                     (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
 }
 
 float gameDamageMul()
 {
-    return !kicking
-               ? 1.f
-               : za::max(0.f, vr_flat_kick_damage.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
+    return !blow.get().kicking ? 1.f
+                               : za::max(0.f, vr_flat_kick_damage.value) *
+                                     (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
 }
 
 bool gameFlatBlow()
 {
-    return flatBlow;
+    return blow.get().flatBlow;
 }
 
 void setGameFlatBlow(bool on)
 {
-    flatBlow = on;
+    blow.get().flatBlow = on;
 }
 
-float testRunSpeed()
+float testRunSpeed(const edict_s* player)
 {
-    return ht.on ? ht.run : 0.f;
+    return ht.on && ht.run > 0.f && player && player == progs::loopbackPlayer(ht.seat) ? ht.run : 0.f;
 }
 
 FootBlow& gameFoot()
 {
-    return foot;
+    return blow.get().foot;
 }
 
 float gameStrikeSpeed()
 {
-    return za::max(0.f, vr_flat_kick_strike_speed.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
+    return za::max(0.f, vr_flat_kick_strike_speed.value) *
+           (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
 }
 
 Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius)

@@ -586,6 +586,7 @@ shared process vr/vr_avatar_rig
 client replicated vr/vr_mpavatar
 server authoritative vr/vr_mpavatar_server
 client predicted vr/vr_flatkick
+client local vr/vr_flatkick_marker
 shared stateless vr/vr_flatkick_pose
 server authoritative vr/vr_flatkick_server
 server authoritative vr/vr_walljump

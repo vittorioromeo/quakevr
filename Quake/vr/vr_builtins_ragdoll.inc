@@ -377,15 +377,17 @@ void PF_ragdollpoint()
     out[2]              = v.z;
 }
 
-// Decapitation (vr_box3d.cpp, "Decapitation"; vr_decap.qc). float ragdolldecap(entity e, vector blade, [float settle]):
-// e's ragdoll (made now if it is a dead monster with a rig and none yet) loses its head, launched by the blade's
-// velocity; 1 if it did. `settle` (1 if left out): its parts' motion times this at its next step, after this frame's
-// knocks (a head pop's: vr_decap_pop_body_speed).
+// Decapitation (vr_box3d.cpp, "Decapitation"; vr_decap.qc). float ragdolldecap(entity e, vector blade, [float settle,
+// entity source]): e's ragdoll (made now if it is a dead monster with a rig and none yet) loses its head, launched by
+// the blade's velocity; 1 if it did. `settle` (1 if left out): its parts' motion times this at its next step, after
+// this frame's knocks (a head pop's: vr_decap_pop_body_speed).
 void PF_ragdolldecap()
 {
-    const float* v      = G_VECTOR(OFS_PARM1);
-    const float  settle = qcvm->argc > 2 ? G_FLOAT(OFS_PARM2) : 1.f;
-    G_FLOAT(OFS_RETURN) = box3d::ragdollDecap(G_EDICT(OFS_PARM0), geom::vec(v), settle) ? 1.f : 0.f;
+    const int      argc   = qcvm->argc;
+    const float*   v      = G_VECTOR(OFS_PARM1);
+    const float    settle = argc > 2 ? G_FLOAT(OFS_PARM2) : 1.f;
+    const edict_t* source = argc > 3 ? G_EDICT(OFS_PARM3) : nullptr;
+    G_FLOAT(OFS_RETURN)   = box3d::ragdollCutLimb(G_EDICT(OFS_PARM0), -1, geom::vec(v), settle, source) ? 1.f : 0.f;
 }
 
 // vector ragdollcut(entity e, float what): after the cut, 0 the head's middle, 1 its angles, 2 its velocity, 3 its
@@ -401,14 +403,15 @@ void PF_ragdollcut()
 }
 
 // Limb gore (vr_box3d.cpp, "Limb gore"; vr_limbs.qc). float ragdollcutlimb(entity e, float bone, vector blade, [float
-// settle]): as ragdolldecap, the limb at joint `bone` (-1 the head) cut off; ragdollcut's 0-3 the piece after it.
+// settle, entity source]): as ragdolldecap, the limb at joint `bone` (-1 the head) cut off; ragdollcut's 0-3 the piece after it.
 void PF_ragdollcutlimb()
 {
-    const float* v      = G_VECTOR(OFS_PARM2);
-    const float  settle = qcvm->argc > 3 ? G_FLOAT(OFS_PARM3) : 1.f;
-    G_FLOAT(OFS_RETURN) = box3d::ragdollCutLimb(G_EDICT(OFS_PARM0), static_cast<int>(G_FLOAT(OFS_PARM1)), geom::vec(v), settle)
-                              ? 1.f
-                              : 0.f;
+    const int      argc   = qcvm->argc;
+    const float*   v      = G_VECTOR(OFS_PARM2);
+    const float    settle = argc > 3 ? G_FLOAT(OFS_PARM3) : 1.f;
+    const edict_t* source = argc > 4 ? G_EDICT(OFS_PARM4) : nullptr;
+    const int      bone   = static_cast<int>(G_FLOAT(OFS_PARM1));
+    G_FLOAT(OFS_RETURN)   = box3d::ragdollCutLimb(G_EDICT(OFS_PARM0), bone, geom::vec(v), settle, source) ? 1.f : 0.f;
 }
 
 // float ragdolllimb(entity e, vector p): the joint a hit at p would cut (box3d::limbAt: the head's bone for the head;

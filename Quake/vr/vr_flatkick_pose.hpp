@@ -56,6 +56,7 @@ struct Times
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (a few per game)
 struct Kick
 {
+    int    markerLines{}; // debug lines queued by this seat
     bool   running{false};
     bool   sent{false}; // the game told (impulse 19)
     double at{-1e9};    // its start (vr_gametime)
@@ -114,16 +115,47 @@ struct Kick
 [[nodiscard]] glm::vec3 levelFwdOf(float yawDeg);
 constexpr int           testGiveUp = 900;
 
-const Kick& drawn(int seat);
-void        sampleAim(int seat, float yaw, float pitch, Kick& k);
-Contact     hostedContact(int seat, int actor, const glm::vec3& from, const glm::vec3& to, float radius);
-bool        ready(int seat);
-int         holdMeets(int seat, float yaw, float aimRel, const VrKick& kick);
-bool        holdLanding(int seat);
-float       groundBelow(int seat, float& fall);
-void        testFrame(TestView view);
-void        hitTestFrame(TestView view);
-void        testShots(int seat);
-void        startKickTest(int seat);
-void        startHitTest(int seat);
+float   shotTime(const Kick& k, int i);
+int     stageAt(const Kick& k, double now);
+bool    legPose(const Kick& k, Posed& out);
+void    sampleAim(int seat, float yaw, float pitch, Kick& k);
+Contact hostedContact(int seat, int actor, const glm::vec3& from, const glm::vec3& to, float radius);
+bool    ready(int seat);
+int     holdMeets(int seat, float yaw, float aimRel, const VrKick& kick);
+bool    holdLanding(int seat);
+float   groundBelow(int seat, float& fall);
+void    testFrame(const TestView& view);
+void    hitTestFrame(const TestView& view);
+void    testShots(const TestView& input);
+void    startKickTest(int seat);
+void    startHitTest(int seat);
 } // namespace qvr::flatkick::pose
+
+namespace qvr::flatkick
+{
+// One dispatch only. The tests steer the requesting view while inspecting its server player.
+// These probes are called synchronously, only from an active test on the requesting seat.
+// Nothing here is sampled for ordinary gameplay.
+struct TestProbes
+{
+    bool (*shoving)();
+    bool (*crouchHeld)();
+    float (*crouchRatio)();
+    float (*proneRatio)();
+    bool (*shoveBlocked)();
+    float (*tiredSpeed)();
+    float (*torsoTwist)();
+    glm::vec3 (*handsShift)(int);
+};
+struct TestView
+{
+    const TestProbes& view;
+    const pose::Kick& kick;
+    int               seat;
+    bool              signedOn, grounded;
+    float&            yaw;
+    float&            pitch;
+};
+
+
+} // namespace qvr::flatkick

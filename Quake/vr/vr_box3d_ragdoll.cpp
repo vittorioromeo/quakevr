@@ -1112,7 +1112,7 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     k                 = r.scale / world->m2u; // rest units -> body metres
     float& inherit    = w.inherit;
     inherit           = za::clamp(tune(ent, Tune::Inherit), 0.f, 2.f) / 0.1f; // (a frame is 0.1 s)
-    // Beheaded (now: ragdollDecap): its own motion (its walk, ownMotion: a stepping monster's
+    // Beheaded (now: ragdollCutLimb): its own motion (its walk, ownMotion: a stepping monster's
     // velocity is none) kept apart from what this frame added to its velocity (the blow's knock), which a head pop scales.
     bool& own         = w.own;
     own               = now && num < static_cast<int>(world->motion.size());
@@ -1448,16 +1448,16 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
         // Its limbs cut off before (Limb gore: .vr_limbcut, the bones; read first: each cut writes it): each cut's
         // joint (a cut bone whose parent wasn't).
         const auto limbs = static_cast<za::U32>(za::max(fieldFloatOr(ent, fields().vr_limbcut, 0.f), 0.f));
-        if (fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f)
+        if (rig->head >= 0 && fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f)
         {
-            (void)cutHead(r, ent, glm::vec3{0.f}, false);
+            (void)cutLimb(r, ent, rig->head, nullptr);
         }
         for (int b = 1; b < r.count; b++)
         {
             const int parent = rig->bones[b].parent;
             if ((limbs & (1u << b)) && parent >= 0 && !(limbs & (1u << parent)) && !partCut(r, b))
             {
-                (void)cutLimb(r, ent, b, glm::vec3{0.f}, false);
+                (void)cutLimb(r, ent, b, nullptr);
             }
         }
     }
@@ -1517,7 +1517,7 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
 } // namespace
 
 // The ragdoll's parts made for `ent` where its frame has them; false (nothing made) without a rig. `now`: made at once
-// from whatever frame it is in (beheaded: ragdollDecap), its loose piece hidden (what it held: its death code drops it).
+// from whatever frame it is in (beheaded: ragdollCutLimb), its loose piece hidden (what it held: its death code drops it).
 bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
 {
     CreateWork w;

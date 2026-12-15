@@ -38,6 +38,39 @@ glm::vec3 levelFwdOf(float yawDeg)
     const float y = glm::radians(yawDeg);
     return {za::cos(y), za::sin(y), 0.f};
 }
+int stageAt(const Kick& k, double now)
+{
+    if (!k.running || !k.stomp)
+    {
+        return 0;
+    }
+    const Times w = timing(k.speed, k.stomp);
+    const float t = static_cast<float>(now - k.at);
+    return t < w.chamber ? 1 : t < w.extendStart() ? 2 : t < w.impact() ? 3 : t < w.recoverStart() ? 4 : 5;
+}
+
+float shotTime(const Kick& k, int i)
+{
+    const Times w             = timing(k.speed, k.stomp);
+    const float at[shotCount] = {w.chamber * 0.5f,
+                                 w.extendStart(),
+                                 w.extendStart() + w.extend * 0.5f,
+                                 w.impact(),
+                                 w.retractStart() + w.retract * 0.5f,
+                                 w.recoverStart() + w.recover * 0.5f};
+    return at[za::clamp(i, 0, shotCount - 1)];
+}
+
+bool legPose(const Kick& k, Posed& out)
+{
+    if (!k.running || !k.posedSeen)
+    {
+        return false;
+    }
+    out = k.posedLeg;
+    return true;
+}
+
 } // namespace pose
 
 using namespace pose;

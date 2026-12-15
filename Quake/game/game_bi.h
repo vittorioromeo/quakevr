@@ -1332,14 +1332,14 @@ inline glm::vec3 ragdollcut (Ent a0, float a1, float a2)
 	qcpp_builtin (qcvm, 181, a0, a1, a2);
 	return detail::retV ();
 }
-inline float ragdollcutlimb (Ent a0, float a1, const glm::vec3 &a2, float a3)
+inline float ragdollcutlimb (Ent a0, float a1, const glm::vec3 &a2, float a3, Ent a4)
 {
-	qcpp_builtin (qcvm, 182, a0, a1, a2, a3);
+	qcpp_builtin (qcvm, 182, a0, a1, a2, a3, a4);
 	return detail::retF ();
 }
-inline float ragdolldecap (Ent a0, const glm::vec3 &a1, float a2)
+inline float ragdolldecap (Ent a0, const glm::vec3 &a1, float a2, Ent a3)
 {
-	qcpp_builtin (qcvm, 180, a0, a1, a2);
+	qcpp_builtin (qcvm, 180, a0, a1, a2, a3);
 	return detail::retF ();
 }
 inline float ragdolldrown (Ent a0, float a1)

@@ -23,7 +23,7 @@
 // kick's spot (spot(), Show Front Kick Spot's marker) is seen on its gun: disarmed by the spot's own strike; then seen
 // on its body clear of the gun: not. `vr_flat_kick_disarm_test spot`: only those two.
 
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -120,6 +120,7 @@ constexpr int   respawnsMost = 8;     // grunts spawned again for one weapon kic
 
 struct DisarmTest
 {
+    int     seat{-1};
     bool    on{false};
     Stage   stage{Stage::Spawn};
     int     runs{3};      // counted kicks on the weapon of each kind (then one on the torso)
@@ -324,7 +325,7 @@ struct SpotRead
     }
 };
 
-[[nodiscard]] SpotRead readSpot(TestView input, const edict_t* p, edict_t* g)
+[[nodiscard]] SpotRead readSpot(const TestView& input, const edict_t* p, edict_t* g)
 {
     SpotRead        r;
     const float     yaw    = input.yaw;
@@ -346,7 +347,7 @@ struct SpotRead
 
 // kickdisarm3: a spot kick's grunt moved sideways, its middle spotScanOffset(t.scan) units left of the sweep's middle
 // (the sweep moved toward the kicking leg: spot()'s grip), as far ahead as it stands.
-void placeSpot(TestView input, DisarmTest& t, edict_t* p, edict_t* g)
+void placeSpot(const TestView& input, DisarmTest& t, edict_t* p, edict_t* g)
 {
     const float     yaw  = input.yaw;
     const glm::vec3 org  = geom::vec(p->v.origin);
@@ -366,7 +367,7 @@ void placeSpot(TestView input, DisarmTest& t, edict_t* p, edict_t* g)
 
 // The grunt moved so its weapon's middle lies on the learnt path, pathShare of the way out (sideways, and along: a
 // jumping kick reaches less far forward, its foot coming down at the torso).
-void flatkickDisarmPlace(TestView input, DisarmTest& t, edict_t* p, edict_t* g)
+void flatkickDisarmPlace(const TestView& input, DisarmTest& t, edict_t* p, edict_t* g)
 {
     if (spotKick(planned(t)))
     {
@@ -484,7 +485,7 @@ void keepHeld(DisarmTest& t)
     SV_LinkEdict(g, false);
 }
 
-void learn(TestView input, DisarmTest& t, const edict_t* p)
+void learn(const TestView& input, DisarmTest& t, const edict_t* p)
 {
     const GameReport& r   = gameReport();
     const float       yaw = input.yaw;
@@ -504,7 +505,7 @@ void learn(TestView input, DisarmTest& t, const edict_t* p)
                path.rise);
 }
 
-void watched(TestView input, DisarmTest& t, edict_t* g)
+void watched(const TestView& input, DisarmTest& t, edict_t* g)
 {
     const GameReport& r    = gameReport();
     const bool        jump = jumpRun(t);
@@ -655,7 +656,7 @@ void watched(TestView input, DisarmTest& t, edict_t* g)
              jump ? " times vr_flat_kick_jump_push" : ""));
 }
 
-[[nodiscard]] bool step(TestView input, DisarmTest& t)
+[[nodiscard]] bool step(const TestView& input, DisarmTest& t)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -705,7 +706,7 @@ void watched(TestView input, DisarmTest& t, edict_t* g)
             }
             break;
         case Stage::Settle:
-            if (t.frames >= settleFrames && t.still >= stillFrames && !busy() && input.grounded)
+            if (t.frames >= settleFrames && t.still >= stillFrames && !input.kick.running && input.grounded)
             {
                 edict_t* g = EDICT_NUM(t.ent);
                 if (!weaponOf(g))
@@ -828,7 +829,7 @@ void watched(TestView input, DisarmTest& t, edict_t* g)
             }
             break;
         case Stage::Kick:
-            if (busy())
+            if (input.kick.running)
             {
                 t.stage  = Stage::Run;
                 t.frames = 0;
@@ -891,7 +892,7 @@ void watched(TestView input, DisarmTest& t, edict_t* g)
                 t.heldLeast       = za::min(t.heldLeast, heldOf(g));
                 t.travel          = za::max(t.travel, glm::length(glm::vec3(d.x, d.y, 0.f)));
             }
-            if (t.frames >= watchFrames && !busy() && input.grounded)
+            if (t.frames >= watchFrames && !input.kick.running && input.grounded)
             {
                 watched(input, t, g);
                 if (++t.kick > lastKick)
@@ -954,7 +955,10 @@ void finish()
 
 void disarmTest_f()
 {
-    dt               = DisarmTest{};
+    dt      = DisarmTest{};
+    dt.seat = Cmd_LocalSeat();
+    if (dt.seat < 0)
+        return;
     dt.on            = true;
     dt.aimConeWas    = vr_flat_kick_aim_cone.value;
     dt.replDualWas   = vr_agrunt_repl_dual.value;
@@ -990,10 +994,10 @@ void disarmTestInit()
     Cmd_AddCommand("vr_flat_kick_disarm_test", disarmTest_f);
 }
 
-void disarmTestFrame(TestView input)
+void disarmTestFrame(const TestView& input)
 {
     DisarmTest& t = dt;
-    if (!t.on || !sv.active || !input.signedOn)
+    if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }

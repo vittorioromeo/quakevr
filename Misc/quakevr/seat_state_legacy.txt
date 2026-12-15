@@ -2302,7 +2302,7 @@ Quake/vr/vr_flatkick_server.cpp|@SV_Move 5
 Quake/vr/vr_flatkick_server.cpp|@qcvm 13
 Quake/vr/vr_flatkick_server.cpp|@sv 12
 Quake/vr/vr_flatkick_spot.cpp|@qcvm 4
-Quake/vr/vr_flatkick_spot.cpp|@sv 5
+Quake/vr/vr_flatkick_spot.cpp|@sv 4
 Quake/vr/vr_flatkick_stomp.cpp|@qcvm 3
 Quake/vr/vr_flatkick_stomp.cpp|@sv 1
 Quake/vr/vr_flatkick_stompgun.cpp|@cl 9
@@ -5485,14 +5485,8 @@ reviewed:Quake/vr/vr_flatkick_disarm.cpp|dt 1
 reviewed:Quake/vr/vr_flatkick_jump.cpp|jt 1
 reviewed:Quake/vr/vr_flatkick_jump.cpp|jumpRowsWas 1
 reviewed:Quake/vr/vr_flatkick_restagger.cpp|rt 1
-reviewed:Quake/vr/vr_flatkick_server.cpp|flatBlow 1
-reviewed:Quake/vr/vr_flatkick_server.cpp|foot 1
-reviewed:Quake/vr/vr_flatkick_server.cpp|gameJump 1
 reviewed:Quake/vr/vr_flatkick_server.cpp|ht 1
-reviewed:Quake/vr/vr_flatkick_server.cpp|kicking 1
 reviewed:Quake/vr/vr_flatkick_server.cpp|kt 1
-reviewed:Quake/vr/vr_flatkick_server.cpp|report 1
-reviewed:Quake/vr/vr_flatkick_spot.cpp|drawnLines 1
 reviewed:Quake/vr/vr_flatkick_spot.cpp|spt 1
 reviewed:Quake/vr/vr_flatkick_stomp.cpp|stompRep 1
 reviewed:Quake/vr/vr_flatkick_stomp.cpp|stt 1
