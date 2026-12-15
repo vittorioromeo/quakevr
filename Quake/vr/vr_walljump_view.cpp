@@ -208,11 +208,17 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     float           lengthen = 1.f;
     if (wayLen > 1e-3f)
     {
-        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen * most + gap + 2.f) / wayLen));
+        // Past full stretch the foot used to snap back a whole stride on the first missed trace.
+        // Follow the same ray a little farther and ease off the last reachable point as the hip retreats.
+        const float   limit   = wayLen * most + gap + 2.f;
+        const float   release = wayLen * 0.6f;
+        const trace_t tr      = worldtrace::world(hip, hip + way * ((limit + release) / wayLen));
         if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
         {
-            foot     = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
-            lengthen = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
+            const float     beyond = za::max(0.f, tr.fraction * (limit + release) - limit);
+            const glm::vec3 wall   = worldtrace::endPos(tr) - way * (beyond / wayLen) + worldtrace::normal(tr) * gap;
+            foot                   = glm::mix(wall, foot, smooth(beyond / release));
+            lengthen               = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
         }
     }
     target                = target + (foot - target) * w;

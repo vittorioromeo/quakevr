@@ -12303,3 +12303,8 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 - Each seat now owns live pose data for itself and the bodies it sees. The poser writes directly into the selected body, avoiding copies of the skeleton, matrices, arm and leg histories at each seat switch and remote pose. Wrist easing is an argument and tool-camera and arm diagnostics follow the view.
 - The other player's torso solve skipped recording the rope gap. The hips snapped when the hands changed grips. Each main solve now records its own sample. Auxiliary queries still only read it. The largest frame difference in the two-seat test fell from 0.72 to 0.24 units with the existing 0.30 limit.
 - Passed 89 seat checks, the four-seat join matrix, 60 sync checks and 371 split rendering checks. Windows release builds passed with and without game tests.
+
+### Remote avatar timing and wall jump presentation (2026-12-15)
+
+- Remote gait samples the same entity segment as the rendered player. A held pose or a displacement beyond the stance reset distance no longer starts a run. Pose history spans the same 40 samples as body positions, allocated once per interpolated peer. Local play keeps the direct path and adds no buffering.
+- The wall jump pose eases off the last reachable point as the player travels away from the wall. The trace count, physics and input timing are unchanged. Four dedicated body sync runs passed all four wall jumps (3.1 to 4.5 units worst error within the 6 unit limit). One kick still missed the limit. Local two-seat leg checks passed 9/9.

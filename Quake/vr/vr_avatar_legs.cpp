@@ -1451,7 +1451,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     bool reset = !stance.valid;
     for (int side = 0; side < 2; side++)
     {
-        reset = reset || glm::distance(stance.feet[side].pos, home[side]) > 1.2f * b.m2w;
+        reset = reset || glm::distance(stance.feet[side].pos, home[side]) > stanceResetMetres * b.m2w;
     }
     if (reset)
     {

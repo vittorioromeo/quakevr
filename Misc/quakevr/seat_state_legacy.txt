@@ -3554,8 +3554,8 @@ Quake/vr/vr_motion_stage.cpp|@qcvm 10
 Quake/vr/vr_motion_stage.cpp|@sv 1
 Quake/vr/vr_motion_take.hpp|@sv 1
 Quake/vr/vr_moveguard.cpp|slots 1
-Quake/vr/vr_mpavatar.cpp|@cl 66
-Quake/vr/vr_mpavatar.cpp|@cl_entities 13
+Quake/vr/vr_mpavatar.cpp|@cl 64
+Quake/vr/vr_mpavatar.cpp|@cl_entities 12
 Quake/vr/vr_mpavatar.cpp|@cl_numvisedicts 4
 Quake/vr/vr_mpavatar.cpp|@cl_visedicts 5
 Quake/vr/vr_mpavatar.cpp|@cls 10

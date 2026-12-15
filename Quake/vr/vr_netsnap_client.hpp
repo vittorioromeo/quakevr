@@ -3,9 +3,12 @@
     #error "Client-only snapshot API"
 #endif
 #include "vr_netsnap.hpp"
+#include <glm/fwd.hpp>
 namespace qvr::netsnap
 {
-void initClient();
+// Entity transforms and avatar poses must both cover the full interpolation delay.
+inline constexpr int entityHistoryLen = 40;
+void                 initClient();
 // Client. ack: the newest snapshot read (QVR_CLC_MOVES), 0 none. parse: QVR_SVC_SNAPSHOT's body (its records parsed).
 [[nodiscard]] za::U32 clientAck();
 void                  parse();
@@ -31,13 +34,15 @@ void bytesReset();
 // The interpolation buffer. active: a remote server's snapshots read, vr_net_interp on (not a demo). frame: once a
 // frame before the entities are placed (its clock). entity: entity `num`'s place and angles a delay behind; false: as
 // before. time: the server time the others are drawn at (active only). delayMs, holds: vr_mp_status.
-[[nodiscard]] bool   interpActive();
-void                 interpFrame();
-[[nodiscard]] bool   interpEntity(int num, float origin[3], float angles[3]);
-[[nodiscard]] double interpTime();
-[[nodiscard]] double interpDelayMs();
-[[nodiscard]] int    interpHolds();
-[[nodiscard]] double interpNewest(); // the newest message's server time (vr_mp_trace)
+[[nodiscard]] bool interpActive();
+void               interpFrame();
+// Velocity in the interval used by interpEntity, or the two latest updates in a local game.
+[[nodiscard]] glm::vec3 entityVelocity(int num, float maxStep);
+[[nodiscard]] bool      interpEntity(int num, float origin[3], float angles[3]);
+[[nodiscard]] double    interpTime();
+[[nodiscard]] double    interpDelayMs();
+[[nodiscard]] int       interpHolds();
+[[nodiscard]] double    interpNewest(); // the newest message's server time (vr_mp_trace)
 // Entity `num`'s sample `back` messages before its newest (0: the newest): its server time and place (vr_mp_trace).
 [[nodiscard]] bool interpSample(int num, int back, double& t, float origin[3]);
 // (mpopen) Entity `num`'s interpolation as last drawn: `way` 0 between two messages, 1 held at its oldest (the clock before

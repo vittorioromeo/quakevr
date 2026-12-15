@@ -138,10 +138,10 @@ SeatNetSnapBytes& seatSnapBytes()
 
 // ---- The interpolation buffer ----------------------------------------------------------------------------------------
 
-constexpr int    historyLen = 40;         // messages kept per entity (raginterp: past the clock's furthest lag, below)
-constexpr double tick       = 1.0 / 72.0; // the server's frame
-constexpr double delayMin   = 1.5 * tick; // the delay's least ...
-constexpr double delayMost  = 0.25;       // ... and most
+constexpr int historyLen = entityHistoryLen; // messages kept per entity (raginterp: past the clock's furthest lag, below)
+constexpr double tick      = 1.0 / 72.0;     // the server's frame
+constexpr double delayMin  = 1.5 * tick;     // the delay's least ...
+constexpr double delayMost = 0.25;           // ... and most
 // (raginterp) The history reaches back past the clock at its furthest: the longest delay and the most it may lag its
 // target before it snaps (catching up after a hitch), a rest sample and the cushion included. With 8 (0.11 s) a delay
 // over 7 ticks (the ragdolls' bigger snapshots' arrivals) put the clock before an entity's oldest message, drawn there:
@@ -169,9 +169,11 @@ struct History
     const qmodel_t* model{nullptr};
     za::U32         seq{0}; // the snapshot of its newest
     // (mpopen) How it was last drawn (InterpWay) and why its history last started again (InterpRestart): vr_mp_bodylog's.
-    mutable int way{0};
-    int         restarts{0};
-    int         restartWhy{0};
+    static_assert(historyLen <= 256);
+    mutable za::U8 way{4};
+    mutable za::U8 older{0}; // index of the last interpolated segment's start when way == 0
+    int            restarts{0};
+    int            restartWhy{0};
 };
 struct Interp
 {
@@ -671,6 +673,8 @@ bool interpEntity(int num, float origin[3], float angles[3])
         ZA_MEMCPY(angles, only->angles, sizeof(only->angles));
         return true;
     }
+    // Reuse the exact pair for avatar motion without a second history search.
+    h.older           = static_cast<za::U8>(older - h.s);
     const double span = newer->t - older->t;
     const float  f    = span > 0.0 ? static_cast<float>(za::clamp((ip.rt - older->t) / span, 0.0, 1.0)) : 1.f;
     for (int j = 0; j < 3; j++)
@@ -688,6 +692,37 @@ bool interpEntity(int num, float origin[3], float angles[3])
     angles[1]            = a.y;
     angles[2]            = a.z;
     return true;
+}
+
+glm::vec3 entityVelocity(int num, float maxStep)
+{
+    const auto ctx = snapshotContext();
+    if (num <= 0 || num >= ctx.client().num_entities || !ctx.entities())
+        return glm::vec3{0.f};
+    const auto&  ent  = ctx.entities()[num];
+    const float* from = ent.msg_origins[1];
+    const float* to   = ent.msg_origins[0];
+    double       dt   = ctx.client().mtime[0] - ctx.client().mtime[1];
+    if (interpActive())
+    {
+        const auto& ip = seatSnapInterp().interp;
+        if (num >= static_cast<int>(ip.of.size()))
+            return glm::vec3{0.f};
+        const auto& h = ip.of[static_cast<za::SizeT>(num)];
+        if (h.way != 0 || h.n < 2 || h.model != ent.model)
+            return glm::vec3{0.f}; // held, teleported or not yet drawn
+        const Sample& a = h.s[h.older];
+        const Sample& b = h.s[(h.older + 1) % historyLen];
+        if (ip.rt < a.t || ip.rt >= b.t)
+            return glm::vec3{0.f};
+        dt   = b.t - a.t;
+        from = a.origin;
+        to   = b.origin;
+    }
+    const glm::vec3 moved{to[0] - from[0], to[1] - from[1], to[2] - from[2]};
+    if (!(dt > 1e-4 && dt < 0.5 && glm::dot(moved, moved) < maxStep * maxStep))
+        return glm::vec3{0.f};
+    return moved / static_cast<float>(dt);
 }
 
 double interpTime()

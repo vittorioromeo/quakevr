@@ -31,6 +31,9 @@
 namespace qvr::avatar
 {
 
+// Beyond one long stride, a position discontinuity requires a fresh foot plant.
+inline constexpr float stanceResetMetres = 1.2f;
+
 struct Frame
 {
     glm::vec3 pos{0.f};
