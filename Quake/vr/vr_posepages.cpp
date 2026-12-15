@@ -895,7 +895,7 @@ struct PagesTest
 {
     int            step{-1};
     int            wait{0};
-    int            oldEnt{0};
+    int            replacement{0};
     glm::vec3      oldAt{0.f};
     int            wantWeapon{0};
     agpose::Key    keyWas;
@@ -1246,13 +1246,11 @@ void testFrame()
                 check(agarmor::entityPieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
-                {
-                    test.oldEnt = n->ent;
-                    test.oldAt  = hosted::sample(n->ent).origin;
-                }
+                test.oldAt         = hosted::sample(n->ent).origin;
                 const int respawns = choice.respawns;
                 press(Subject, 5); // (Right >: made at once, as the flat studio's Subject menu)
-                test.wantWeapon = choice.weapon;
+                test.replacement = choice.from;
+                test.wantWeapon  = choice.weapon;
                 // replace verifies the old subject was freed before creating its successor.
                 check(choice.respawns == respawns + 1, "Respawn: removed the old subject and spawned its replacement");
                 check(choice.weapon != 4 && !choice.edited, "Right >: another weapon, the subject made again at once");
@@ -1265,7 +1263,7 @@ void testFrame()
             }
             break;
         case 1: // the respawn: a new subject where the old one stood, with the weapon chosen
-            if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
+            if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
                 const auto e  = hosted::sample(n->ent);
                 const bool at = e.valid && glm::distance(e.origin, test.oldAt) < 2.f;
@@ -1275,9 +1273,10 @@ void testFrame()
                 check(agarmor::entityPieces(n->ent) == 1, "Respawn: wearing the armour chosen");
                 check(!choice.edited, "Respawn: no pending edits on the new subject");
                 // < Right: the shotgun again (a gun: Align below), made at once
-                test.oldEnt = n->ent;
+
                 press(Subject, 3);
-                test.wantWeapon = choice.weapon;
+                test.replacement = choice.from;
+                test.wantWeapon  = choice.weapon;
                 check(choice.weapon == 4, "< Right: the shotgun again");
                 next(6);
             }
@@ -1288,7 +1287,7 @@ void testFrame()
             }
             break;
         case 6: // the shotgun grunt made again; Aim (on by default, as the flat studio's), the Aim pose, then Align
-            if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
+            if (n && n->ent == test.replacement && klass >= 0 && test.wait > 10)
             {
                 const auto e = hosted::sample(n->ent);
                 check(e.valid && e.weapon == 4, "< Right: the new subject holds the shotgun");

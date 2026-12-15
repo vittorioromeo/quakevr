@@ -6,8 +6,6 @@ server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
 server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z
-server -> client ?apply@Kind@presetcore@qvr@@QEAAXH@Z
-server -> client ?apply@gorepresets@qvr@@YAXH@Z
 server -> client ?apply@textweaks@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUTransform@12@AEBU34@@Z
 server -> client ?applyToSeats@carvesupport@qvr@@YAXPEBUqmodel_s@@IIAEAV?$Vector@UItem@carvesupport@qvr@@@za@@@Z
 server -> client ?armLengthMetres@bodycal@qvr@@YAMXZ
@@ -156,7 +154,6 @@ server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText
 server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
 server -> client ?handlePoint@local@toolgun@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUGizmo@123@H@Z
 server -> client ?handsShift@flatkick@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
-server -> client ?hasMine@Kind@presetcore@qvr@@QEAA_NXZ
 server -> client ?hash@worldrelight@qvr@@YA_KXZ
 server -> client ?head@admelee@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?head@physicsview@qvr@@YA?AUHead@12@XZ
@@ -180,9 +177,6 @@ server -> client ?isPart@layout@beastarmour@qvr@@YA_NAEBUBeastarmourKind@123@HH@
 server -> client ?itemCount@checklist@qvr@@YAHXZ
 server -> client ?jumpHold@flatkick@qvr@@YAAEBUJumpHold@12@XZ
 server -> client ?jumping@flatkick@qvr@@YA_NXZ
-server -> client ?keepMine@Kind@presetcore@qvr@@QEAAXXZ
-server -> client ?kind@gameplaypresets@qvr@@YAAEAVKind@presetcore@2@XZ
-server -> client ?kind@gorepresets@qvr@@YAAEAVKind@presetcore@2@XZ
 server -> client ?kindModel@beastarmour@qvr@@YAPEBDH@Z
 server -> client ?kindNamed@beastarmour@qvr@@YA_NPEBD@Z
 server -> client ?kindOf@layout@beastarmour@qvr@@YAPEAUBeastarmourKind@123@PEBD@Z
@@ -218,8 +212,6 @@ server -> client ?lyingModelPoint@view@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_
 server -> client ?makePending@icons@toolgun@qvr@@YAXH@Z
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
 server -> client ?marksOf@geomodtex@qvr@@YA?AUMarks@12@PEBD@Z
-server -> client ?matching@gorepresets@qvr@@YAHXZ
-server -> client ?matchingLevel@Kind@presetcore@qvr@@QEBAHXZ
 server -> client ?measure@probe@drill@qvr@@YAXAEAUTally@testkit@3@PEBD_NAEBU?$vec@$02M$0A@@glm@@3@Z
 server -> client ?meshHoldsFloodRise@water@qvr@@YA_NH@Z
 server -> client ?minlightBytes@brushlight@qvr@@YA?AU?$vec@$02N$0A@@glm@@XZ
@@ -303,8 +295,6 @@ server -> client ?resolve@layout@beastarmour@qvr@@YA_NAEAUBeastarmourKind@123@@Z
 server -> client ?resolve@teleport@qvr@@YA?AUAim@12@AEBU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?respawn@detail@rigstudio@qvr@@YAXXZ
 server -> client ?restPlaced@layout@beastarmour@qvr@@YAXAEBUSlot@123@AEBU?$vec@$02M$0A@@glm@@PEBMMAEAUPlaced@123@@Z
-server -> client ?restoreMine@Kind@presetcore@qvr@@QEAA_N_N@Z
-server -> client ?restoreMine@gorepresets@qvr@@YA_NXZ
 server -> client ?reupload@geomodwater@qvr@@YAXXZ
 server -> client ?reverseGripChoiceAt@view@qvr@@YAHPEAUqmodel_s@@PEBM1HAEBU?$vec@$02M$0A@@glm@@_NAEAM@Z
 server -> client ?reversed@modelgrip@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@1AEAU45@@Z
@@ -393,9 +383,7 @@ server -> client ?surfaceHolds@brushlight@qvr@@YA_NPEBX0AEBU?$vec@$02N$0A@@glm@@
 server -> client ?sweep@cut@grass@qvr@@YAHAEBU?$vec@$02M$0A@@glm@@0000@Z
 server -> client ?swingPlay@detail@rigstudio@qvr@@YAXXZ
 server -> client ?sync@brushlight@qvr@@YAXXZ
-server -> client ?sync@gorepresets@qvr@@YAXXZ
 server -> client ?sync@worldrelight@qvr@@YAXXZ
-server -> client ?syncClassic@gameplaypresets@qvr@@YAXXZ
 server -> client ?target@crosshair@qvr@@YA_NAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?testAim_f@local@toolgun@qvr@@YAXXZ
 server -> client ?testAngles@local@toolgun@qvr@@YAXMM@Z
@@ -421,7 +409,6 @@ server -> client ?turf@surf@grass@qvr@@YA_NPEBUtexture_s@@@Z
 server -> client ?tweakTurn@detail@agarmor@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@MMM@Z
 server -> client ?undo@detail@rigstudio@qvr@@YAXXZ
 server -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
-server -> client ?useTestFile@Kind@presetcore@qvr@@QEAAX_N@Z
 server -> client ?validateSelection@scenario@qvr@@YAHP6AHPEBD@Z@Z
 server -> client ?variantOf@adguns@qvr@@YAHPEBD@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
@@ -467,7 +454,6 @@ shared -> client ?firstStartForGpu@gfxpresets@qvr@@YAXXZ
 shared -> client ?info_f@bodyclone@qvr@@YAXXZ
 shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
 shared -> client ?mapBspxLump@relight@qvr@@YA?AV?$Vector@E@za@@PEBD0@Z
-shared -> client ?matchingLevel@gfxpresets@qvr@@YAHXZ
 shared -> client ?migrate@bodycal@qvr@@YAXXZ
 shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1@Z
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ

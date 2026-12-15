@@ -18,7 +18,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "vr_display_notice.hpp"
+#include "vr_clientworld.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_engine_server.hpp"
@@ -1557,7 +1557,7 @@ extern "C" int VR_RunIronmanRefusesSave()
     if (VR_ArenaNoSave())
     {
         Con_Printf("No saving in Arena Mode\n");
-        SCR_CenterPrint("No saving in Arena Mode");
+        qvr::clientworld::loadError("No saving in Arena Mode");
         return 1;
     }
     if (!qvr::runsetup::ironman())
@@ -1565,7 +1565,7 @@ extern "C" int VR_RunIronmanRefusesSave()
         return 0;
     }
     Con_Printf("Ironman: no saving (a death sends you back to the start of the level)\n");
-    SCR_CenterPrint("Ironman: no saving");
+    qvr::clientworld::loadError("Ironman: no saving");
     Cvar_SetValueQuick(&qvr::vr_ironman_refused, qvr::vr_ironman_refused.value + 1.f);
     return 1;
 }

@@ -2,7 +2,7 @@
 // button, the hub pavilion's wall button). archive/ROUND25.md, "Gameplay preset"; the table and its taste calls:
 // docs/vr-port/GAMEPLAY_PRESET.md.
 //
-// One table (vr_gameplaypresets.cpp, rows) on vr_presets.cpp's machinery (the Graphics preset's): every gameplay switch
+// One table (vr_preset_tables.cpp, rows) on vr_presets.cpp's machinery (the Graphics preset's): every gameplay switch
 // a preset sets and its value at Classic (as close to Quake's monsters, combat and movement as the mod allows), Light
 // (Quake's rules, with the mod's vanilla-but-better things: seamless teleporters, reloading, melee, physics props) and
 // Unleashed (each setting's default: the game as shipped). Custom when the settings match none; My Settings kept on the
@@ -36,6 +36,7 @@ inline constexpr int levelCount     = 3;
 inline constexpr int levelMine      = 3; // vr_gameplay_preset's My Settings
 
 void init();
+bool syncingClassic();
 
 // The machinery's state for the gameplay table (the run setup, tests).
 [[nodiscard]] presetcore::Kind& kind();
