@@ -12445,3 +12445,9 @@ The seat matrix caught a dedicated movement command missing at first. With regis
 Water budgets, destruction diagnostics and the profiler now read one host frame history. GPU results apply only to retained serials. Ordinary play keeps 256 recent carve samples and cumulative totals. Use vr_geomod_perf reset before a benchmark and sum to end it for full-window percentiles. The ring and delayed GPU tests passed. All 24 destruction checks passed with six median worst-frame costs of 0.41 to 2.11 ms against a 5 ms budget. Both fixed-clock distributions and the stutter case matched.
 
 Directory mounting, owned PAK lookup, localization, relief paths and campaign discovery work without a client. Store discovery feeds one shared read-only root list. Optional language completion goes through the local console. Installer 69, model slots 12, campaign death/load 28 and dedicated campaign/download/rules 76 checks passed, alongside both release variants, Android native, dedicated and 324 separate source compiles.
+
+### 2026-12-15 — saves and campaign transitions on dedicated and listen hosts
+
+- Reproduced a dedicated e1m2 save with a blank title and 0/0 despite 24 monsters in the saved globals. Both save labels now use the same world message and current server snapshot. The classic comment stays bounded to 39 characters.
+- Campaign checks and Continue discovery run on the host. The menu and hub read the same result. Map and save package selection share the filesystem registry. Save loads pass the campaign into their own spawn, so a failed load cannot override a later spawn. No save format or network change.
+- The new campaign assertion failed before the fix and passed afterward. 95 multiplayer checks, 19 Continue checks, 12 model slots and 28 death/load checks passed. Both Windows release configurations and 326 independent translation units compiled.
