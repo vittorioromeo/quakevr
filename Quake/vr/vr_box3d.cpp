@@ -29,7 +29,7 @@
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_ragactive.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
 // vr_box3d.cpp -- the rigid bodies in Box3D, the only rigid-body physics; see vr_box3d.hpp and
@@ -571,7 +571,7 @@ void destroyBody(Slot& s)
                 b3DestroyBody(body);
             }
         }
-        ragdoll::unpublish(r.num);
+        ragdoll::server::unpublish(r.num);
         r = RagdollBodies{};
         s = Slot{};
         return;
@@ -650,7 +650,7 @@ void destroyWorld()
     {
         j.id = b3_nullJointId; // (gone with the world: made again in the next one, syncToolJoints)
     }
-    ragdoll::unpublishAll();
+    ragdoll::server::unpublishAll();
     if (b3World_IsValid(world->id))
     {
         b3DestroyWorld(world->id);

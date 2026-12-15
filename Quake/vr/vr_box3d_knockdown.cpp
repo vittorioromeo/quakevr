@@ -26,7 +26,7 @@
 #include "vr_box3d.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_geom.hpp"
 // vr_box3d_knockdown.cpp -- knockdowns: recoveries and getting up (the pose fit, the stand spot) and the stagger,
@@ -99,7 +99,7 @@ void updateRecoveries()
         {
             if (!knocked && !isRagdollSlot(rec.num))
             {
-                ragdoll::unpublish(rec.num);
+                ragdoll::server::unpublish(rec.num);
             }
             world->recoveries.eraseAt(i);
             continue;
@@ -146,16 +146,16 @@ void updateRecoveries()
             rot[k] = glm::normalize(glm::slerp(rec.rot[k], ar, w));
             pos[k] = glm::mix(fromPivot, toPivot, w) - rot[k] * pivot;
         }
-        ragdoll::publish(rec.num,
-                         rec.rig,
-                         rec.count,
-                         rot.data(),
-                         pos.data(),
-                         rec.scale,
-                         qcvm->time + host_frametime,
-                         0,
-                         0,
-                         limbsBleed(ent, rec.since));
+        ragdoll::server::publish(rec.num,
+                                 rec.rig,
+                                 rec.count,
+                                 rot.data(),
+                                 pos.data(),
+                                 rec.scale,
+                                 qcvm->time + host_frametime,
+                                 0,
+                                 0,
+                                 limbsBleed(ent, rec.since));
         i++;
     }
 }
@@ -809,16 +809,16 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
         ent->v.frame = static_cast<float>(frame);
     }
     // (Drawn as it lay until the step's blend: no frame of its animated model in between.)
-    ragdoll::publish(num,
-                     rec.rig,
-                     rec.count,
-                     rec.rot.data(),
-                     rec.pos.data(),
-                     rec.scale,
-                     qcvm->time + host_frametime,
-                     0,
-                     0,
-                     limbsBleed(ent, rec.since));
+    ragdoll::server::publish(num,
+                             rec.rig,
+                             rec.count,
+                             rec.rot.data(),
+                             rec.pos.data(),
+                             rec.scale,
+                             qcvm->time + host_frametime,
+                             0,
+                             0,
+                             limbsBleed(ent, rec.since));
 }
 
 } // namespace

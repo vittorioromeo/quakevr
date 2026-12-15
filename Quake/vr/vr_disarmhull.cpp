@@ -31,7 +31,7 @@
 #include "vr_lines.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
@@ -290,7 +290,7 @@ void reset(Hull& h)
     {
         source = HandSource::Live;
     }
-    else if (ragdoll::skinnedVertices(NUM_FOR_EDICT(g), hands.drawn, nullptr, true))
+    else if (ragdoll::server::skinnedVertices(NUM_FOR_EDICT(g), hands.drawn))
     {
         source = HandSource::Ragdoll;
     }

@@ -382,6 +382,7 @@ struct FileScopeDecl
         SharedWorld,
         AssetCache,
         JobSite,
+        LocalSink,
         DebugOnly
     } storage = Storage::Raw;
     za::Vector<za::String> names; // the mutable variables it defines (mutableNames)
@@ -883,6 +884,8 @@ Scan scan(const fs::path& path, bool seats = false)
                             d.storage = Storage::PerSeat;
                         if (type == "PerConnection")
                             d.storage = Storage::PerConnection;
+                        if (type == "LocalSink")
+                            d.storage = Storage::LocalSink;
                         if (type == "SharedWorld")
                             d.storage = Storage::SharedWorld;
                         if (type == "DebugOnly")
@@ -1200,9 +1203,10 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             {
                 auto key = fmt("{}|{}", rel, name);
                 if (d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
-                    d.storage == Storage::AssetCache || d.storage == Storage::JobSite)
+                    d.storage == Storage::AssetCache || d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
                 {
-                    const char* kind   = d.storage == Storage::JobSite       ? "jobs::Site"
+                    const char* kind   = d.storage == Storage::LocalSink     ? "LocalSink"
+                                         : d.storage == Storage::JobSite     ? "jobs::Site"
                                          : d.storage == Storage::AssetCache  ? "AssetCache"
                                          : d.storage == Storage::SharedWorld ? "SharedWorld"
                                                                              : "PerConnection";

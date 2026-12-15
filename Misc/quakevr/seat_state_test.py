@@ -76,9 +76,11 @@ def main(checker):
         site = 'static qvr::jobs::Site state{"rig fit"};'
         probe(asset, "review AssetCache")
         probe(site, "review jobs::Site")
+        sink = "seat::LocalSink<Hooks> state;"
+        probe(sink, "review LocalSink")
         inventory = rules / "seat_state_allowlist.txt"
         for kind, code in (("SharedWorld", world), ("PerConnection", connection),
-                           ("AssetCache", asset), ("jobs::Site", site)):
+                           ("AssetCache", asset), ("jobs::Site", site), ("LocalSink", sink)):
             row = f"Quake/vr/test.cpp|state {kind} One reason\n"
             inventory.write_text(row, encoding="utf-8")
             probe(code)

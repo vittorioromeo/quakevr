@@ -4067,7 +4067,6 @@ Quake/vr/vr_ragdoll.cpp|getupWatch 1
 Quake/vr/vr_ragdoll.cpp|gunCheckNext 1
 Quake/vr/vr_ragdoll.cpp|hiddenHeadNum 1
 Quake/vr/vr_ragdoll.cpp|netDraw 1
-Quake/vr/vr_ragdoll.cpp|skinMemos 1
 Quake/vr/vr_ragdoll_diag.cpp|@cl 9
 Quake/vr/vr_ragdoll_diag.cpp|@cl_entities 2
 Quake/vr/vr_ragdoll_diag.cpp|motionPoints 1

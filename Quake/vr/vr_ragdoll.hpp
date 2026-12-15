@@ -197,31 +197,6 @@ constexpr int localHandMask(int seat, int hand)
     return 1 << (2 * seat + hand);
 }
 
-// The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each
-// bone's body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none
-// (hidden). `time`: the server time of the message that follows the step (the client draws it between the last two
-// steps at its cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: each local seat's hands holding a limb
-// (per seat, bit 0 the off hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps
-// (vr_ragdoll_held_local). `cut`: the bones cut off (bits: its head, archive/ROUND21.md "Decapitation"), their vertices
-// drawn at the neck. `bleeds`: its limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's
-// that has bled (box3d::limbsBleed; a shove alone draws no blood).
-void publish(int              num,
-             const Rig*       rig,
-             int              bodies,
-             const glm::quat* rot,
-             const glm::vec3* pos,
-             float            scale,
-             double           time,
-             int              heldBy,
-             za::U32          cut,
-             bool             bleeds);
-// The same pose as its last publish at a later step's `time` (box3d: a ragdoll asleep, unchanged): drawn still, and its
-// next real publish lerps from it as from any step before (no snap when it wakes). False: nothing to carry on (publish).
-[[nodiscard]] bool republish(int num, const Rig* rig, double time);
-void               unpublish(int num);
-[[nodiscard]] bool published(int num); // edict `num` has a ragdoll published (drawn with it, not its animation)
-void               unpublishAll();
-
 // Multiplayer (ragsync, vr_netragdoll.cpp; MP_PLAN.md, "Ragdolls and physics bodies in multiplayer"). serverPose: the
 // server's ragdoll `num` as last published, for a remote client's snapshot: `time` its last real publish's (a
 // republish, asleep, keeps it: an unchanged record, sent nothing). publishNet: a remote server's ragdoll on its client,
@@ -242,8 +217,12 @@ struct NetPose
     int       heldBy{0};
     glm::vec3 hand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
-[[nodiscard]] bool serverPose(int num, NetPose& out);
+#ifdef QVR_CLIENT_TU
+void               attachLocalView();
+void               unpublish(int num);
+[[nodiscard]] bool published(int num); // present in this client's view
 void               publishNet(int num, const NetPose& older, const NetPose& newer, double clock);
+#endif
 
 // The client, around a frame's drawing: the corpses that are ragdolls drawn with their skinned model
 // (CL_RelinkEntities' end), and their own models put back before the server's messages are read (CL_ReadFromServer).
@@ -275,16 +254,13 @@ void stumpLook(const entity_t* e, float out[4]);
 // Same data for a replacement avatar, by corpse number. The returned rig names the joints in the mask.
 const Rig* stumpLook(int num, float out[4]);
 
+#ifdef QVR_CLIENT_TU
 // A ragdoll's mesh as drawn now, in the world (units): its .mdl vertices skinned to its bodies (rigid: one bone each),
 // and their normals (the rest pose's turned with them) if `normals`. False if edict `num` has no ragdoll published.
 // `drawn`: as drawn this frame (between the steps, after the hands: the client's model collisions), else the latest
-// step's (the server's hits).
+// step received by this client.
 bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals = nullptr, bool drawn = false);
-// The latest step's (drawn false) with its normals, kept while what makes them is unchanged (its pose, cut, scale,
-// rig): the server's hits ask for the same ragdoll many times a step (each shot, each nail, the flat crosshair's
-// lines). `pos` and `nor` (`count` of each) are good until the next call; `build`: their making (drawnpose::newBuild:
-// the same number, the same vertices), for what hitmodel keeps made from them (its triangle hierarchy's bounds).
-bool skinnedView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
+#endif
 
 // vr_drawn_motion_test <frames> [<entity> | nearest | held]: the drawn motion of the nearest ragdoll's parts, of a prop
 // (nearest: the loose prop nearest you; held: the one a hand carries) and of the hands over the next `frames` frames:

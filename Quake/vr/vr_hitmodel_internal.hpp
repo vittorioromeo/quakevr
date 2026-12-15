@@ -140,6 +140,7 @@ struct Drawn
     // hierarchy refit to them is kept by it (vr_hitmodel.cpp's skinBoundsOf).
     int     num{0};
     za::U32 build{0};
+    bool    ragdollPose{}; // Independent serials for simulation and presentation meshes.
     // `skinned` is its lerp as the renderer draws it (vr_hitmodel_drawn: animsmooth::serverPoints, the spline and the
     // skeleton rebuild), not a ragdoll or an armed body: relerp lays another lerp on in its place.
     bool shaped{false};

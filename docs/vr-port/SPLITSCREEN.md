@@ -241,6 +241,9 @@ Use small independent values, a stable registration name and an entry
 raw globals, duplicate and stale entries, and any change of storage type without review.
 Use `mem::AssetCache<T>` for model data shared by all players and invalidated on a game
 directory change. Per-player animation playback stays outside the asset cache.
+A synchronous listen-client notification can use a reviewed `seat::LocalSink<T>` of void
+callbacks bound at startup. The server owns the simulation data and never reads a reply.
+Dedicated servers leave the sink empty. See the pose publisher in vr_ragdoll_server.cpp.
 `jobs::Site` counts worker activity across the process and also needs a review entry.
 `seat::DebugOnly<T>` has no value or accessor in release builds.
 

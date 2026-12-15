@@ -34,7 +34,8 @@
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
+#include "vr_ragdoll_skin.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_ragdoll_internal.hpp"
@@ -332,35 +333,9 @@ void animatedVertices(const entity_t* e, za::Vector<glm::vec3>& out, int& pose1,
     }
 }
 
-// Where cut-off bone `b` of `p` (its head, archive/ROUND21.md "Decapitation") is drawn: shrunk to nothing (neckShrink) about the
-// neck, the cut's pivot on the part it was cut from, turned with that part (its normals stay whole: a zero matrix gave the
-// triangles from the neck to the chest no normal, and the lighting's NaN bloomed red over the screen); with `rots`/`poss`
-// the parts' places (as drawn, or the latest step's). Its vertex `v` (rest space) goes to at + rot * ((v - pivot) * k).
-struct Neck
-{
-    glm::vec3 at{0.f};
-    glm::quat rot{1.f, 0.f, 0.f, 0.f};
-    glm::vec3 pivot{0.f};
-};
-constexpr float neckShrink = 1e-3f;
+using ragdoll::Neck;
+using ragdoll::neckShrink;
 constexpr float stumpReach = 1.25f; // a stump's flesh reaches this many times its limb's thickness round its joint (stumpLook)
-
-template <typename Rots, typename Poss>
-[[nodiscard]] Neck neckOf(const Published& p, int b, const Rots& rots, const Poss& poss)
-{
-    const Rig& rig  = *p.rig;
-    int        root = b;
-    while (rig.bones[root].parent >= 0 && (p.cut & (1u << rig.bones[root].parent)))
-    {
-        root = rig.bones[root].parent; // (the jaw: its head's neck)
-    }
-    const int parent = za::max(rig.bones[root].parent, 0);
-    Neck      n;
-    n.rot   = rots[static_cast<za::SizeT>(parent)];
-    n.pivot = rig.bones[root].pivot;
-    n.at    = n.rot * (n.pivot * p.scale) + poss[static_cast<za::SizeT>(parent)];
-    return n;
-}
 
 [[nodiscard]] const Swapped* swappedOf(const entity_t* e)
 {
@@ -417,21 +392,15 @@ struct NetDraw
 NetDraw netDraw;
 } // namespace
 
-void publish(int              num,
-             const Rig*       rig,
-             int              bodies,
-             const glm::quat* rot,
-             const glm::vec3* pos,
-             float            scale,
-             double           time,
-             int              heldBy,
-             za::U32          cut,
-             bool             bleeds)
+namespace
 {
-    if (num < 0)
-    {
-        return;
-    }
+void localPose(int num, const NetPose& step, int heldBy)
+{
+    const Rig*   rig    = step.rig;
+    const int    bodies = step.bodies;
+    const auto*  rot    = step.rot;
+    const auto*  pos    = step.pos;
+    const double time   = step.time;
     if (rig && rig->authored)
     {
         rig2::notePublished(num, *rig, bodies, rot); // (vr_rig2_record ragdoll)
@@ -468,15 +437,14 @@ void publish(int              num,
         p.prevTime   = time;
         p.prevHeldBy = 0;
     }
-    p.rig      = rig;
-    p.still    = false;
-    p.bodies   = bodies;
-    p.cut      = cut;
-    p.bleeds   = bleeds;
-    p.scale    = scale;
-    p.net      = false;
-    p.poseTime = time;
-    p.time     = time;
+    p.rig    = rig;
+    p.still  = false;
+    p.bodies = bodies;
+    p.cut    = step.cut;
+    p.bleeds = step.bleeds;
+    p.scale  = step.scale;
+    p.net    = false;
+    p.time   = time;
     for (int b = 0; b < bodies; b++)
     {
         p.rot[static_cast<za::SizeT>(b)] = rot[b];
@@ -507,17 +475,17 @@ void publish(int              num,
         });
 }
 
-bool republish(int num, const Rig* rig, double time)
+void localStill(int num, const NetPose& step, double time)
 {
-    if (num < 0 || num >= static_cast<int>(draw.byNum.size()))
+    // A view reset can drop its history while the server keeps an asleep body.
+    if (!published(num) || draw.byNum[static_cast<za::SizeT>(num)].rig != step.rig)
     {
-        return false;
+        NetPose first = step;
+        first.time    = time;
+        localPose(num, first, 0);
+        return;
     }
     Published& p = draw.byNum[static_cast<za::SizeT>(num)];
-    if (p.rig != rig || !(time > p.time) || time - p.time >= 0.1 || p.heldBy != 0)
-    {
-        return false; // (as publish's keep: the full publish decides)
-    }
     // publish's keep with the same pose again: the step before is the last one (its pose copied once: after that they
     // are the same), the hands none.
     if (!p.still)
@@ -530,8 +498,8 @@ bool republish(int num, const Rig* rig, double time)
     }
     p.prevTime = p.time;
     p.time     = time;
-    return true;
 }
+} // namespace
 
 bool published(int num)
 {
@@ -555,26 +523,9 @@ void unpublishAll()
     netDraw.any = false;
 }
 
-bool serverPose(int num, NetPose& out)
+void attachLocalView()
 {
-    if (!published(num))
-    {
-        return false;
-    }
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
-    if (p.net)
-    {
-        return false;
-    }
-    out.rig    = p.rig;
-    out.bodies = p.bodies;
-    out.cut    = p.cut;
-    out.bleeds = p.bleeds;
-    out.scale  = p.scale;
-    out.time   = p.poseTime;
-    out.rot    = p.rot.data();
-    out.pos    = p.pos.data();
-    return true;
+    server::attach({localPose, localStill, unpublish, unpublishAll});
 }
 
 void publishNet(int num, const NetPose& older, const NetPose& newer, double clock)
@@ -603,7 +554,6 @@ void publishNet(int num, const NetPose& older, const NetPose& newer, double cloc
     p.scale    = newer.scale;
     p.prevTime = older.time;
     p.time     = newer.time;
-    p.poseTime = newer.time;
     // (ragsync2) His own hands on it: led with them since these poses (leadWithHands), as the listen host's.
     const int first = 2 * CL_SeatIndex();
     p.heldBy        = hands::current().valid ? (newer.heldBy & 3) << first : 0;
@@ -1291,7 +1241,7 @@ void swapModels()
             glm::vec3  t     = shown ? p.drawPos[static_cast<za::SizeT>(b)] - s.ref : glm::vec3{0.f};
             if (cut)
             {
-                const Neck n = neckOf(p, b, p.drawRot, p.drawPos);
+                const Neck n = neckOf(*p.rig, p.cut, p.scale, b, p.drawRot.data(), p.drawPos.data());
                 r            = glm::mat3_cast(n.rot) * (p.scale * neckShrink);
                 t            = n.at - r * n.pivot - s.ref;
             }
@@ -1584,162 +1534,12 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
         return false;
     }
     const Published& p       = draw.byNum[static_cast<za::SizeT>(num)];
-    const Rig&       rig     = *p.rig;
     const bool       asDrawn = drawn && p.drawnSeat == CL_SeatIndex() && p.drawnFrame >= 0 &&
                                host_framecount - p.drawnFrame <= 1; // (this frame's or the last's)
     const auto&      rots    = asDrawn ? p.drawRot : p.rot;
     const auto&      poss    = asDrawn ? p.drawPos : p.pos;
-    const auto*      hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(rig.model)));
-    const auto*      tv      = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-    out.resize(static_cast<za::SizeT>(rig.numVerts));
-    if (normals)
-    {
-        normals->resize(static_cast<za::SizeT>(rig.numVerts));
-    }
-    za::Array<Neck, maxBones> necks{}; // (each cut bone's, once: not once per vertex)
-    for (int b = 0; b < p.bodies && p.cut; b++)
-    {
-        if (p.cut & (1u << b))
-        {
-            necks[static_cast<za::SizeT>(b)] = neckOf(p, b, rots, poss);
-        }
-    }
-    for (int v = 0; v < rig.numVerts; v++)
-    {
-        const trivertx_t& t = tv[v]; // the rest pose (0)
-        const glm::vec3   r{t.v[0] * hdr->scale[0] + hdr->scale_origin[0],
-                            t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
-                            t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
-        const int         b     = rig.vertBone[static_cast<za::SizeT>(v)];
-        const bool        cut   = b < p.bodies && (p.cut & (1u << b)); // (its head cut off: at the neck)
-        const Neck&       neck  = necks[static_cast<za::SizeT>(cut ? b : 0)];
-        const auto        place = [&](int bone)
-        {
-            const bool  c  = bone < p.bodies && (p.cut & (1u << bone));
-            const Neck& nk = necks[static_cast<za::SizeT>(c ? bone : 0)];
-            return c ? nk.at + nk.rot * ((r - nk.pivot) * (p.scale * neckShrink))
-                   : bone < p.bodies
-                       ? rots[static_cast<za::SizeT>(bone)] * (r * p.scale) + poss[static_cast<za::SizeT>(bone)]
-                       : poss[0];
-        };
-        out[static_cast<za::SizeT>(v)] = place(b);
-        if (rig.authored && v < static_cast<int>(rig.weights.size()))
-        {
-            // (the authored rig's blend, as its skinned copy draws it: a cut bone's share at the neck, a hidden one's
-            // at the pelvis)
-            const ragdoll::VertWeights& w = rig.weights[static_cast<za::SizeT>(v)];
-            if (w.n > 1)
-            {
-                glm::vec3 at{0.f};
-                for (int i = 0; i < w.n; i++)
-                {
-                    at += w.w[i] * place(w.bone[i]);
-                }
-                out[static_cast<za::SizeT>(v)] = at;
-            }
-        }
-        if (normals)
-        {
-            const glm::vec3 n{r_avertexnormals[t.lightnormalindex][0],
-                              r_avertexnormals[t.lightnormalindex][1],
-                              r_avertexnormals[t.lightnormalindex][2]};
-            (*normals)[static_cast<za::SizeT>(v)] = cut            ? neck.rot * n
-                                                    : b < p.bodies ? rots[static_cast<za::SizeT>(b)] * n
-                                                                   : glm::vec3{0.f};
-        }
-    }
-    return true;
-}
-
-namespace
-{
-// skinnedView's makings, one an entity (its last): what made them and the vertices.
-struct SkinMemo
-{
-    int                            num{0};
-    const Rig*                     rig{nullptr};
-    const qmodel_t*                model{nullptr};
-    int                            numVerts{0}, bodies{0};
-    za::U32                        cut{0};
-    float                          scale{0.f};
-    za::Array<glm::quat, maxBones> rot{};
-    za::Array<glm::vec3, maxBones> pos{};
-    za::U32                        build{0};
-    za::Vector<glm::vec3>          verts, nors;
-    [[nodiscard]] bool             same(const Published& p) const
-    {
-        // (bit for bit: a value that only compares equal, -0 and 0, is made again)
-        return rig == p.rig && model == p.rig->model && numVerts == p.rig->numVerts && bodies == p.bodies &&
-               cut == p.cut && !ZA_MEMCMP(&scale, &p.scale, sizeof(scale)) &&
-               !ZA_MEMCMP(rot.data(), p.rot.data(), sizeof(glm::quat) * maxBones) &&
-               !ZA_MEMCMP(pos.data(), p.pos.data(), sizeof(glm::vec3) * maxBones);
-    }
-};
-[[nodiscard]] za::SizeT heldBytes(const SkinMemo& x) // (vr_mem.hpp)
-{
-    return mem::heldBytes(x.verts) + mem::heldBytes(x.nors);
-}
-struct SkinMemos
-{
-    za::Vector<SkinMemo> memos;
-    auto                 members()
-    {
-        return mem::list(memos);
-    }
-};
-mem::Cache<SkinMemos> skinMemos{"ragdoll skinned vertices", mem::MapChange | mem::ModelReload | mem::GameDirChange};
-constexpr za::SizeT   maxSkinMemos = 256; // (past it: all begun again)
-} // namespace
-
-bool skinnedView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
-{
-    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig)
-    {
-        return false;
-    }
-    const Published&      p     = draw.byNum[static_cast<za::SizeT>(num)];
-    za::Vector<SkinMemo>& memos = skinMemos.memos;
-    SkinMemo*             m     = nullptr;
-    for (SkinMemo& x : memos)
-    {
-        if (x.num == num)
-        {
-            m = &x;
-            break;
-        }
-    }
-    if (!m || !m->same(p))
-    {
-        if (!m)
-        {
-            if (memos.size() >= maxSkinMemos)
-            {
-                memos.clear(); // (entities gone: begun again)
-            }
-            memos.pushBack(SkinMemo{});
-            m      = &memos.back();
-            m->num = num;
-        }
-        if (!skinnedVertices(num, m->verts, &m->nors, false))
-        {
-            m->rig = nullptr; // (never the same as a ragdoll's)
-            return false;
-        }
-        m->rig      = p.rig;
-        m->model    = p.rig->model;
-        m->numVerts = p.rig->numVerts;
-        m->bodies   = p.bodies;
-        m->cut      = p.cut;
-        m->scale    = p.scale;
-        m->rot      = p.rot;
-        m->pos      = p.pos;
-        m->build    = drawnpose::newBuild();
-    }
-    pos   = m->verts.data();
-    nor   = m->nors.data();
-    count = za::min(m->verts.size(), m->nors.size());
-    build = m->build;
-    return true;
+    const NetPose    pose{p.rig, p.bodies, p.cut, p.bleeds, p.scale, p.time, rots.data(), poss.data()};
+    return skin(pose, out, normals);
 }
 
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig)

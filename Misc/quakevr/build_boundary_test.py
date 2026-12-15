@@ -51,6 +51,12 @@ def main():
     for unit in ("sv_main.c", "sv_user.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
     client = "vr/vr_lighter.cpp"
+    rag = '#include "vr_ragdoll_server.hpp"\n'
+    check("vr/vr_ragdoll_server.cpp", rag + "auto snapshot = &qvr::ragdoll::server::serverPose;")
+    check(client, rag + "auto snapshot = &qvr::ragdoll::server::serverPose;", "no member named 'serverPose'")
+    check(client, rag + "auto render = &qvr::ragdoll::skinnedVertices;")
+    check("vr/vr_ragdoll_server.cpp", rag + "auto render = &qvr::ragdoll::skinnedVertices;", "no member named 'skinnedVertices'")
+    check("vr/vr_ragdoll_server.cpp", rag + "auto incoming = &qvr::ragdoll::publishNet;", "no member named 'publishNet'")
     trace = '#include "vr_trace_client.hpp"\n'
     check(client, trace + "auto hullQuery = &SV_HullPointContents;")
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")

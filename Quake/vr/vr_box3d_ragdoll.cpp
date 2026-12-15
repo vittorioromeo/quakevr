@@ -39,7 +39,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
-#include "vr_ragdoll.hpp"
+#include "vr_ragdoll_server.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_ragtest.hpp"
 #include "vr_tracy.h"
@@ -3356,22 +3356,24 @@ void writeRagdoll(edict_t* ent, Slot& s)
     QVR_TRACY_SCOPE(tracyScope, "ragdoll publish");
     RagdollBodies&      r   = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
     const ragdoll::Rig& rig = *r.rig;
-    // Each local seat's hands holding its limbs (drawn following them between steps: vr_ragdoll_held_local).
-    int heldBy = 0;
+    // Any player's grip keeps the pose current. Loopback seat bits only select local hand follow.
+    bool held       = false;
+    int  localHands = 0;
     for (const World::RagdollGrab& g : world->ragdollGrabs)
     {
         if (g.num == r.num && g.player > 0 && g.player <= svs.maxclients && g.player < qcvm->num_edicts &&
             (g.hand == 0 || g.hand == 1))
         {
+            held           = true;
             const int seat = progs::loopbackSeat(EDICT_NUM(g.player));
             if (seat >= 0)
-                heldBy |= ragdoll::localHandMask(seat, g.hand);
+                localHands |= ragdoll::localHandMask(seat, g.hand);
         }
     }
     // Asleep since its last write, every part still asleep where it was, its entity as written: nothing to write again
-    // (the step's message time moves on: ragdoll::republish). A wake, a cut, a grab, a new frame, the QC moving its
-    // entity or its fields write it in full as before.
-    if (vr_ragdoll_sleep_skip.value != 0.f && s.asleep && r.written.valid && heldBy == 0 && r.written.heldBy == 0 &&
+    // (the step's message time moves on: ragdoll::server::republish). A wake, a cut, a grab, a new frame, the QC moving
+    // its entity or its fields write it in full as before.
+    if (vr_ragdoll_sleep_skip.value != 0.f && s.asleep && r.written.valid && !held && !r.written.held &&
         !(r.knocked && ent->v.health <= 0.f) && r.count == r.written.count && r.cut == r.written.cut &&
         ent->v.frame == r.written.frame && vec(ent->v.origin) == r.written.origin &&
         vec(ent->v.mins) == r.written.mins && vec(ent->v.maxs) == r.written.maxs && ent->v.velocity[0] == 0.f &&
@@ -3388,7 +3390,7 @@ void writeRagdoll(edict_t* ent, Slot& s)
             const b3WorldTransform xf = b3Body_GetTransform(r.body[0]);
             still                     = world->toU(xf.p) == r.written.rootPos && fromB3(xf.q) == r.written.rootRot;
         }
-        if (still && ragdoll::republish(r.num, r.rig, qcvm->time + host_frametime))
+        if (still && ragdoll::server::republish(r.num, r.rig, qcvm->time + host_frametime))
         {
             return;
         }
@@ -3506,12 +3508,12 @@ void writeRagdoll(edict_t* ent, Slot& s)
     s.asleep = !awake;
     // (The time of the message after this step: qcvm->time is advanced after the physics, SV_Physics.)
     const bool bleeds = limbsBleed(ent, r.born);
-    ragdoll::publish(r.num, r.rig, r.count, rot.data(), pos.data(), r.scale, qcvm->time + host_frametime, heldBy, r.cut, bleeds);
+    ragdoll::server::publish(r.num, r.rig, r.count, rot.data(), pos.data(), r.scale, qcvm->time + host_frametime, localHands, r.cut, bleeds);
     fitRagdollGuns(r, ent, s); // (its gun shapes on its hands as drawn from this pose: vr_box3d_gunbody.cpp)
     RagdollBodies::Written& w = r.written;
     w.valid                   = r.count > 0;
     w.count                   = r.count;
-    w.heldBy                  = heldBy;
+    w.held                    = held;
     w.cut                     = r.cut;
     w.frame                   = ent->v.frame;
     w.bleeds                  = bleeds;
