@@ -35,7 +35,7 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr/vr_host_status.h"
 #include "console.h"
 #include "wad.h"
 #include "vid.h"
@@ -223,7 +223,7 @@ static unsigned int updates_countdown = 0;		// QVR: seat-shared: the calibration
 // split11: pad k left its seat in the local multiplayer game running now (IN_PadSetUnseated): it drives no seat
 static qboolean IN_PadIsUnseated (int k)
 {
-	return joy_pads[k].unseated && sv.active && svs.maxclients > 1 && !cls.demoplayback;
+	return joy_pads[k].unseated && VR_HostsWorld () && VR_HostCapacity () > 1 && !cls.demoplayback;
 }
 
 static void IN_ResetFlickState (joypad_t *pad)

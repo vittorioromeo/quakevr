@@ -22,6 +22,21 @@ def main():
         if fields:
             for name in fields[2:]:
                 declared[ROOT / "Quake" / (name + ".cpp")] = fields[0].upper()
+    # The native C build excludes inactive platform and audio variants.
+    native = {Path(row["file"]) for row in db if Path(row["file"]).parent == ROOT / "Quake"
+              and Path(row["file"]).suffix == ".c"}
+    for line in (ROOT / "Quake/vr/engine_modules.txt").read_text(encoding="utf-8").splitlines():
+        fields = line.partition("#")[0].split()
+        if not fields:
+            continue
+        for name in fields[1:]:
+            path = ROOT / "Quake" / (name + ".c")
+            if path in native:
+                native.remove(path)
+                if fields[0] != "mixed":
+                    declared[path] = fields[0].upper()
+    if native:
+        raise SystemExit(f"Unclassified C sources: {sorted(native)}")
     seen = set()
     for entry in db:
         path = Path(entry["file"])
@@ -46,10 +61,12 @@ def main():
             raise SystemExit(f"{unit}: expected {expect or 'successful compile'}\n{result.stderr[:1000]}")
         print(f"PASS {unit}: {expect or 'control compiled'}")
 
-    for unit in ("cl_main.c", "cl_parse.c"):
+    for unit in ("cl_main.c", "cl_parse.c", "menu.c", "sbar.c", "in_sdl.c"):
         check(unit, '#include "server.h"', "server.h is unavailable")
     for unit in ("sv_main.c", "sv_user.c"):
         check(unit, '#include "client.h"', "client.h is unavailable")
+    for header in ("server.h", "client.h"):
+        check("mathlib.c", f'#include "{header}"', f"{header} is unavailable")
     client = "vr/vr_lighter.cpp"
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale_tracking.hpp"', "Controller filters belong to the headset")
     check("vr/vr_timescale_server.cpp", '#include "vr_timescale.hpp"\nauto lag = &qvr::timescale::handLag;', "no member named 'handLag'")

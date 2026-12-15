@@ -955,13 +955,13 @@ static void R_ViewMatrices (float fovx, float fovy, float proj[16], float view[1
 	// View matrix
 	RotationMatrix(view, DEG2RAD(-r_refdef.viewangles[ROLL]), 0); // QVR: R_ViewMatrices' own matrix (was r_matview)
 	RotationMatrix(rotation, DEG2RAD(-r_refdef.viewangles[PITCH]), 1);
-	MatrixMultiply(view, rotation); // QVR: R_ViewMatrices' own matrix (was r_matview)
+	MatrixMultiply(view, rotation, use_simd); // QVR: R_ViewMatrices' own matrix (was r_matview)
 	RotationMatrix(rotation, DEG2RAD(-r_refdef.viewangles[YAW]), 2);
-	MatrixMultiply(view, rotation); // QVR: R_ViewMatrices' own matrix (was r_matview)
+	MatrixMultiply(view, rotation, use_simd); // QVR: R_ViewMatrices' own matrix (was r_matview)
 
 	TranslationMatrix(translation, -r_refdef.vieworg[0], -r_refdef.vieworg[1], -r_refdef.vieworg[2]);
 	// QVR BEGIN: R_SetFrustum split around R_ViewMatrices (shared with R_StereoViewMatrices)
-	MatrixMultiply(view, translation);
+	MatrixMultiply(view, translation, use_simd); // QVR: renderer preference
 	*outznear = znear;
 }
 
@@ -978,7 +978,7 @@ void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16])
 	float znear;
 	R_ViewMatrices (r_refdef.fov_x, r_refdef.fov_y, proj, view, &znear);
 	memcpy (viewproj, proj, 16 * sizeof (float));
-	MatrixMultiply (viewproj, view);
+	MatrixMultiply (viewproj, view, use_simd); // QVR: renderer preference
 }
 
 void R_SetFrustum (void)
@@ -994,7 +994,7 @@ void R_SetFrustum (void)
 
 	// View projection matrix
 	memcpy(r_matviewproj, r_matproj, 16 * sizeof(float));
-	MatrixMultiply(r_matviewproj, r_matview);
+	MatrixMultiply(r_matviewproj, r_matview, use_simd); // QVR: renderer preference
 
 	ExtractFrustumPlane (r_matviewproj, 0,  1.f, true,  &frustum[0]); // right
 	ExtractFrustumPlane (r_matviewproj, 0, -1.f, false, &frustum[1]); // left
@@ -1923,7 +1923,7 @@ static void R_ShowBoundingBoxes (void)
 					for (j = 0; j < qcvm->numentityfields; j++)
 					{
 						eval_t *val = (eval_t *)((char *)&ed->v + qcvm->entityfieldofs[j]);
-						if (qcvm->entityfieldofs[i] == offsetof (entvars_t, chain) || !val->edict)
+						if (qcvm->entityfieldofs[j] == offsetof (entvars_t, chain) || !val->edict) // QVR: field index, not entity index
 							continue;
 						if (PROG_TO_EDICT (val->edict) == focused)
 							R_AddHighlightedEntity (ed, SHOWBBOX_LINK_INCOMING);

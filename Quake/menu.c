@@ -34,7 +34,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar.h"
 #include "net.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr/vr_host_status.h"
+#include "vr/vr_game_settings.h"
 #include "console.h"
 #include "wad.h"
 #include "vid.h"
@@ -1249,7 +1250,7 @@ void M_SinglePlayer_Draw (void)
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, m_singleplayer_cursor >= 3 ? "gfx/sp_maps.lmp" : "gfx/sp_menu.lmp", m_singleplayer_cursor); // QVR
 	M_DrawRowsPic (72, 32, "gfx/sp_menu.lmp");
-	if (sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save (the third row) greyed
+	if (VR_HostsWorld () && VR_RunIronman ()) // QVR: the run's Ironman: Save (the third row) greyed
 		Draw_Fill (70, 32 + 2 * 20 - 1, Draw_CachePic ("gfx/sp_menu.lmp")->width + 4, 20, 0, 0.7f);
 	// QVR END
 	if (m_singleplayer_showlevels)
@@ -1278,7 +1279,7 @@ void M_LevelStart (const char *map, int skill)
 	IN_Activate();
 	key_dest = key_game;
 	m_state = m_none;
-	if (sv.active)
+	if (VR_HostsWorld ()) // QVR: listen host status
 		Cbuf_AddText ("disconnect\n");
 	if (skill >= 0)
 		Cbuf_AddText (va ("skill %d\n", skill));
@@ -1294,7 +1295,7 @@ void M_NewGameStart (void)
 	IN_Activate();
 	key_dest = key_game;
 	m_state = m_none;
-	if (sv.active)
+	if (VR_HostsWorld ()) // QVR: listen host status
 		Cbuf_AddText ("disconnect\n");
 	Cbuf_AddText ("maxplayers 1\n");
 	Cbuf_AddText ("deathmatch 0\n"); //johnfitz
@@ -1337,7 +1338,7 @@ void M_SinglePlayer_Key (int key)
 		{
 		case 0:
 			// QVR BEGIN: New Game asked over the menu (M_Confirm), started by M_SinglePlayer_NewGame
-			if (sv.active) // QVR: asked over the menu (M_Confirm)
+			if (VR_HostsWorld ()) // QVR: asked over the menu (M_Confirm)
 				M_Confirm ("Are you sure you want to\nstart a new game?", 0.f, M_SinglePlayer_NewGame);
 			else
 				M_SinglePlayer_NewGame ();
@@ -1427,11 +1428,11 @@ void M_Menu_Load_f (void)
 
 void M_Menu_Save_f (void)
 {
-	if (!sv.active)
+	if (!VR_HostsWorld ()) // QVR: listen host status
 		return;
 	if (cl.intermission)
 		return;
-	if (svs.maxclients != 1 && deathmatch.value) // QVR: a coop host saves its game (each player's block: vr_coopsave.cpp)
+	if (VR_HostCapacity () != 1 && deathmatch.value) // QVR: a coop host saves its game (each player's block: vr_coopsave.cpp)
 		return;
 	if (VR_RunIronmanRefusesSave ()) // QVR: the run's Ironman: no saving (said on the console and the screen)
 		return;
@@ -2281,7 +2282,7 @@ void M_Skill_Key (int key)
 	case K_MOUSE1:
 		IN_Activate();
 		key_dest = key_game;
-		if (sv.active)
+		if (VR_HostsWorld ()) // QVR: listen host status
 			Cbuf_AddText ("disconnect\n");
 		// QVR BEGIN: the Resume row is gone: a fresh start only (was its autosave load first)
 		// Fresh start
@@ -6459,9 +6460,9 @@ void M_Menu_GameOptions_f (void)
 	m_state = m_gameoptions;
 	m_entersound = true;
 	if (maxplayers == 0)
-		maxplayers = svs.maxclients;
+		maxplayers = VR_HostCapacity (); // QVR: listen host status
 	if (maxplayers < 2)
-		maxplayers = svs.maxclientslimit;
+		maxplayers = VR_HostCapacityLimit (); // QVR: listen host status
 }
 
 
@@ -6634,7 +6635,7 @@ void M_GameOptions_Draw (void)
 	M_Print (0, 136, "       Room Codes");
 	M_Print (160, 136, Cvar_VariableValue ("vr_mp_room") ? "On" : "Off: IP address only");
 	// QVR: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
-	if (sv.active && NET_RoomCode ()[0])
+	if (VR_HostsWorld () && NET_RoomCode ()[0]) // QVR: listen host status
 	{
 		M_Print (0, 184, "       Room Code");
 		M_PrintWhite (160, 184, NET_RoomCode ());
@@ -6642,7 +6643,7 @@ void M_GameOptions_Draw (void)
 	}
 	// QVR: (2026-11-21) the port check (net_dgrm.c): whether players behind any router can reach this host's port,
 	// above the room code (3 lines at most; white when reachable)
-	if (sv.active && svs.maxclients > 1)
+	if (VR_HostsWorld () && VR_HostCapacity () > 1) // QVR: listen host status
 		M_PrintWordWrap (0, 152, NET_PortCheckText (false), 320, 24, NET_PortCheck () != NET_PORTCHECK_REACHABLE);
 	// QVR END
 
@@ -6678,9 +6679,9 @@ void M_NetStart_Change (int dir)
 	{
 	case 1:
 		maxplayers += dir;
-		if (maxplayers > svs.maxclientslimit)
+		if (maxplayers > VR_HostCapacityLimit ()) // QVR: listen host status
 		{
-			maxplayers = svs.maxclientslimit;
+			maxplayers = VR_HostCapacityLimit (); // QVR: listen host status
 			m_serverInfoMessage = true;
 			m_serverInfoMessageTime = realtime;
 		}
@@ -6791,7 +6792,7 @@ void M_GameOptions_Key (int key)
 	// QVR BEGIN: (B23) c copies the room code
 	case 'c': // QVR: (B23) the room code copied
 	case 'C':
-		if (sv.active && NET_RoomCode ()[0])
+		if (VR_HostsWorld () && NET_RoomCode ()[0]) // QVR: listen host status
 			Cbuf_AddText ("vr_mp_roomcode copy\n");
 		break;
 	// QVR END
@@ -6839,7 +6840,7 @@ void M_GameOptions_Key (int key)
 		M_ThrottledSound ("misc/menu2.wav");
 		if (gameoptions_cursor == 0)
 		{
-			if (sv.active)
+			if (VR_HostsWorld ()) // QVR: listen host status
 				Cbuf_AddText ("disconnect\n");
 			Cbuf_AddText ("listen 0\n");	// so host_netport will be re-examined
 			Cbuf_AddText ( va ("maxplayers %u\n", maxplayers) );

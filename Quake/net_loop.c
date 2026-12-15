@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "common.h"
 #include "net.h"
-#include "server.h"
+#include "vr/vr_host_status.h"
 #include "console.h"
 #include "client.h"
 #include "q_defs.h"
@@ -73,7 +73,7 @@ void Loop_Listen (qboolean state)
 
 void Loop_SearchForHosts (qboolean xmit)
 {
-	if (!sv.active)
+	if (!VR_HostsWorld ()) // QVR: local server discovery
 		return;
 
 	hostCacheCount = 1;
@@ -81,9 +81,9 @@ void Loop_SearchForHosts (qboolean xmit)
 		Q_strcpy(hostcache[0].name, "local");
 	else
 		Q_strcpy(hostcache[0].name, hostname.string);
-	Q_strcpy(hostcache[0].map, sv.name);
+	Q_strcpy(hostcache[0].map, VR_HostMapName ()); // QVR: local server discovery
 	hostcache[0].users = net_activeconnections;
-	hostcache[0].maxusers = svs.maxclients;
+	hostcache[0].maxusers = VR_HostCapacity (); // QVR: local server discovery
 	hostcache[0].driver = net_driverlevel;
 	hostcache[0].qvrNetVersion = 0; // QVR: (netmismatch) this game's own server: always joinable
 	hostcache[0].qvrRelease[0] = 0;

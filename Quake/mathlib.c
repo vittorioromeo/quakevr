@@ -34,7 +34,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <emmintrin.h> // (its SSE2 paths)
 #endif
 #include "gl_model.h"
-#include "glquake.h"
 // QVR END
 
 vec3_t vec3_origin = {0,0,0};
@@ -617,10 +616,10 @@ fixed16_t Invert24To16(fixed16_t val)
 MatrixMultiply
 ====================
 */
-void MatrixMultiply(float left[16], float right[16])
+void MatrixMultiply(float left[16], float right[16], int simd) // QVR: caller selects SIMD
 {
 #ifdef USE_SSE2
-	if (use_simd)
+	if (simd) // QVR: renderer preference
 	{
 		int i;
 		__m128 leftcol0 = _mm_loadu_ps (left + 0);

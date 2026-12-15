@@ -42,7 +42,7 @@ static void IN_PadDropIn (int k)
 	// the Start that joins opens no seat menu and the A no jump)
 	IN_PadKeepAsRead (pad);
 	held = pad->buttonstate.buttondown[SDL_CONTROLLER_BUTTON_START] || pad->buttonstate.buttondown[SDL_CONTROLLER_BUTTON_A];
-	if (held && !pad->joinheld && sv.active && svs.maxclients > 1 && !cls.demoplayback && cls.signon == SIGNONS)
+	if (held && !pad->joinheld && VR_HostsWorld () && VR_HostCapacity () > 1 && !cls.demoplayback && cls.signon == SIGNONS)
 		VR_SeatDropIn (k);
 	pad->joinheld = held;
 }

@@ -8,4 +8,6 @@ shared cfgfile crc image json mathlib miniz steam strlcat strlcpy wad zone
 shared net_bsd net_udp net_win net_wins net_wipx pl_linux pl_win sys_sdl_unix sys_sdl_win
 # Existing mixed engine units only. Keep shrinking this list.
 mixed cmd common console cvar gl_model gl_rmain gl_rmisc gl_screen host host_cmd main_sdl
-mixed net_dgrm net_loop net_main pr_cmds pr_edict pr_exec quakedef
+client net_loop
+server net_main
+mixed net_dgrm pr_cmds pr_edict pr_exec quakedef

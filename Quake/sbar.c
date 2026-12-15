@@ -33,7 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "server.h"
+#include "vr/vr_game_settings.h"
 #include "wad.h"
 #include "vid.h"
 #include "screen.h"

@@ -744,7 +744,7 @@ void M_Main_Draw (void)
 		}
 		else
 			m_main_row_right[i] = m_main_text_right[i] = M_Main_DrawRow (i, x, y, text);
-		if (i == MAIN_SP_SAVE && sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save greyed (as Single Player's was)
+		if (i == MAIN_SP_SAVE && VR_HostsWorld () && VR_RunIronman ()) // QVR: the run's Ironman: Save greyed (as Single Player's was)
 			Draw_Fill (x - 2, y - 1, (int) M_Main_Width (i, text) + 4, 20, 0, 0.7f);
 		m_main_row_bottom[i] = (float) q_min (y + M_Main_ItemHeight (i), viewBottom);
 		// QVR: Continue's save beside it, small: its map, its campaign and when (vr_continue.cpp)
@@ -1009,7 +1009,7 @@ void M_Main_Key (int key)
 		switch (m_main_cursor)
 		{
 		case MAIN_CONTINUE: // QVR: the newest save (vr_continue.cpp); confirmed when a campaign's game is running
-			if (sv.active && VR_AutosaveAllowed (sv.name)) // (a campaign's map: not the hub, the tutorial...)
+			if (VR_HostsWorld () && VR_AutosaveAllowed (VR_HostMapName ())) // (a campaign's map: not the hub, the tutorial...)
 			{
 				char title[96], detail[96];
 				VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
@@ -1024,13 +1024,13 @@ void M_Main_Key (int key)
 			break;
 
 		case MAIN_VRCALIBRATION: // QVR: the calibration room (vr_setup)
-			M_Confirm (sv.active
+			M_Confirm (VR_HostsWorld ()
 				? "Start VR Calibration?\n\nThe game in progress ends: you go\nto the calibration room, and the\ncalibration starts by itself."
 				: "Start VR Calibration?\n\nYou go to the calibration room, and\nthe calibration starts by itself:\nyour height, then your body.", 0.f, M_Main_StartCalibration);
 			break;
 
 		case MAIN_VRTUTORIAL: // QVR: the tutorial, as the Play page's Tutorial (VR_StartTutorial)
-			M_Confirm (sv.active
+			M_Confirm (VR_HostsWorld ()
 				? "Start the VR Tutorial?\n\nThe game in progress ends: you go\nto the tutorial's first lesson."
 				: "Start the VR Tutorial?\n\nLessons on playing Quake in VR,\none after another.", 0.f, M_Main_StartTutorial);
 			break;
@@ -1040,7 +1040,7 @@ void M_Main_Key (int key)
 			m_main_opened.rowtime = realtime;
 			m_main_opened.laserx = m_mousex;
 			m_main_opened.lasery = m_mousey;
-			M_Confirm (sv.active
+			M_Confirm (VR_HostsWorld ()
 				? "Go to the VR Hub?\n\nThe game in progress ends: you go\nto the hub, where Quake VR starts."
 				: "Go to the VR Hub?\n\nWhere Quake VR starts.", 0.f, M_Main_StartHub);
 			break;
