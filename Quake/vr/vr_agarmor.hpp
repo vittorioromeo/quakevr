@@ -140,11 +140,8 @@ void benchPose();
 [[nodiscard]] qmodel_t* playerArmorModel(qmodel_t* body);
 // That model's bone slots: each one's bone (the body model's bone order) and piece. False: no shell yet.
 [[nodiscard]] bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, const int*& slotPiece);
-// Its joints' leather (archive/ROUND24.md, "Leather bridge at elbows and knees"): the model ("<body>#bridge";
-// null: none), and its bones for `pieces` worn from the body's `bones` (`have` of them; made once a frame): the count.
+// Joint leather for local and replicated bodies. With no destination, query the number of matrices.
 [[nodiscard]] qmodel_t* playerBridgeModel(qmodel_t* body);
-int playerBridgePoses(const qmodel_t* body, int pieces, const float* bones, int have, const float** out);
-// Another player's (MP_PLAN B6c): the same, made into `out` (playerBridgeMostBones * 12 floats) at each call, not kept.
 int                  playerBridgePosesInto(const qmodel_t* body, int pieces, const float* bones, int have, float* out);
 inline constexpr int playerPlatesMostBones = 128; // the armour model's bones at most (vr_agarmor_internal's maxSlots)
 inline constexpr int playerBridgeMostBones = 4 * 9 * 7; // the joints' leather's (bridgeMostVerts)

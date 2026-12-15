@@ -300,16 +300,16 @@ struct Shell
         -1.f}; // (helmetFitted's, the player's: its drawn head's closest point to the inside; -1: not fitted to a head)
 };
 
-// vr_agarmor.cpp: a model's shell made (again), and the one for a model (made when first asked; null: none).
-bool                                   buildShell(qmodel_t* src, Shell& s);
-[[nodiscard]] Shell*                   shellFor(qmodel_t* src);
-[[nodiscard]] bool                     isPlayerBody(const char* name);
-[[nodiscard]] int                      shellNamed(const char* model);
+// vr_agarmor_shell.cpp: a model's shell made (again), and the one for a model (made when first asked; null: none).
+bool                       buildShell(qmodel_t* src, Shell& s);
+[[nodiscard]] Shell*       shellFor(qmodel_t* src);
+[[nodiscard]] bool         isPlayerBody(const char* name);
+[[nodiscard]] int          shellNamed(const char* model);
 [[nodiscard]] const Shell* shellAt(int index);
-[[nodiscard]] za::U32                  shellRevision();
-void                                   clearShells();
-void                                   describeShells();
-void                                   dumpShells();
+[[nodiscard]] za::U32      shellRevision();
+void                       clearShells();
+void                       describeShells();
+void                       dumpShells();
 // The rig a shell is made on (the player's bones or the authored rig), a piece's region's bones and its frame (origin, up, fwd, left).
 [[nodiscard]] const rig2::Rig* rigOfShell(qmodel_t* src);
 [[nodiscard]] za::U32          pieceRegionBones(const rig2::Rig& rig, int piece);

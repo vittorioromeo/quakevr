@@ -168,8 +168,7 @@ struct AgArmourSeat
 // Seat `i`'s, if its relink ever ran (none made for a seat that never played).
 [[nodiscard]] AgArmourSeat* armourSeatIfMade(int i)
 {
-    const za::UniquePtr<seat::PartBase>& slot = seat::at(i).parts[static_cast<int>(seat::Part::GruntArmour)];
-    return slot ? &static_cast<seat::PartOf<AgArmourSeat>&>(*slot).value : nullptr;
+    return seat::partIfMade<AgArmourSeat>(seat::at(i), seat::Part::GruntArmour);
 }
 // The seat whose relink made plate entity `e` (its set in `out`, its slot in `k`), else -1; `bridge` the joints' leather.
 [[nodiscard]] int ownerOf(const entity_t* e, bool bridge, AgArmourSeat*& out, int& k)
@@ -215,9 +214,6 @@ struct Kind
 };
 za::Vector<Kind> kinds;
 
-// (the player's body's: vr_view_body.cpp's entity, made once a frame)
-float playerBridgeBones[bridgeMostVerts * 12]{};
-int   playerBridgeFrame = -1, playerBridgePieces = -1;
 float bridgeKey[6]{}; // (vr_agarmor_folds, _fold_depth, _details, _emblem, _hero, _clean as the shells were made with)
 bool  bridgeKeyed = false; // (bridgeKey set: the first shells made)
 
@@ -853,7 +849,7 @@ void relink()
         char            base[MAX_QPATH];
         const za::SizeT len = ZA_STRLEN(e->model->name), suffix = ZA_STRLEN(rigSuffix);
         q_strlcpy(base, e->model->name, za::min(sizeof(base), len - suffix + 1));
-        const int shell = shellNamed(base);
+        const int    shell      = shellNamed(base);
         const Shell* modelShell = shellAt(shell);
         if (!modelShell)
         {
@@ -1237,29 +1233,9 @@ qmodel_t* playerBridgeModel(qmodel_t* body)
     {
         return nullptr;
     }
-    const int i = shellNamed(body->name);
+    const int    i = shellNamed(body->name);
     const Shell* s = shellAt(i);
     return s && s->bridgeVerts > 0 ? bridgeFor(body) : nullptr;
-}
-
-int playerBridgePoses(const qmodel_t* body, int pieces, const float* bones, int have, const float** out)
-{
-    const int    i = body ? shellNamed(body->name) : -1;
-    const Shell* s = shellAt(i);
-    const int    n = s ? s->bridgeVerts : 0;
-    if (n <= 0 || !out)
-    {
-        return n;
-    }
-    // (once a frame: the views' passes differ in the head alone)
-    if (playerBridgeFrame != host_framecount || playerBridgePieces != pieces)
-    {
-        playerBridgeFrame  = host_framecount;
-        playerBridgePieces = pieces;
-        (void)bridgeBones(*s, pieces, bones, bones ? have : 0, playerBridgeBones);
-    }
-    *out = playerBridgeBones;
-    return n;
 }
 
 int playerBridgePosesInto(const qmodel_t* body, int pieces, const float* bones, int have, float* out)
@@ -1327,12 +1303,12 @@ void benchPose()
 
 bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, const int*& slotPiece)
 {
-    const int i = body ? shellNamed(body->name) : -1;
+    const int    i = body ? shellNamed(body->name) : -1;
     const Shell* s = shellAt(i);
     if (!s)
         return false;
-    numSlots = s->numSlots;
-    slotBone = s->slotBone;
+    numSlots  = s->numSlots;
+    slotBone  = s->slotBone;
     slotPiece = s->slotPiece;
     return numSlots > 0;
 }

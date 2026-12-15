@@ -999,9 +999,6 @@ Quake/vr/vr_agarmor.cpp|bridgeKey 1
 Quake/vr/vr_agarmor.cpp|bridgeKeyed 1
 Quake/vr/vr_agarmor.cpp|kinds 1
 Quake/vr/vr_agarmor.cpp|named 1
-Quake/vr/vr_agarmor.cpp|playerBridgeBones 1
-Quake/vr/vr_agarmor.cpp|playerBridgeFrame 1
-Quake/vr/vr_agarmor.cpp|playerBridgePieces 1
 Quake/vr/vr_agarmor.cpp|studio 1
 Quake/vr/vr_agarmor_bridge.cpp|stats 1
 Quake/vr/vr_agarmor_bridge.cpp|traced 1
@@ -4723,7 +4720,6 @@ Quake/vr/vr_view.cpp|worldSsgPrinted 1
 Quake/vr/vr_view_body.cpp|@cl 8
 Quake/vr/vr_view_body.cpp|@seat::at 1
 Quake/vr/vr_view_body.cpp|@seat::current 1
-Quake/vr/vr_view_body.cpp|platesBones 1
 Quake/vr/vr_view_body.cpp|platesModelTally 1
 Quake/vr/vr_view_diag.cpp|@cl 10
 Quake/vr/vr_view_diag.cpp|@cl_entities 4
