@@ -158,7 +158,6 @@ vr/vr_portals_gates
 vr/vr_posecompare
 vr/vr_poselive
 vr/vr_posepages
-vr/vr_predict
 vr/vr_prepare
 vr/vr_progs
 vr/vr_proneroll

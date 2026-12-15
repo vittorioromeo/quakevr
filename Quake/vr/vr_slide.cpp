@@ -3,7 +3,7 @@
 
 #include "vr_slide.hpp"
 #include "vr_clientprefs.hpp"
-#include "vr_predict.hpp"
+#include "vr_predict_client.hpp"
 #include "q_types.h"
 
 #include "vr_api_host.h"

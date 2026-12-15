@@ -56,7 +56,7 @@
 #include "vr_bodyaction.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_netmove_client.hpp"
-#include "vr_predict.hpp"
+#include "vr_predict_client.hpp"
 #include "vr_netsnap_server.hpp"
 #include "vr_netsnap_client.hpp"
 #include "vr_progs.hpp"

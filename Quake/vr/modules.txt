@@ -306,3 +306,6 @@ shared stateless vr/vr_netmove_codec
 server authoritative vr/vr_netsnap
 client replicated vr/vr_netsnap_client
 shared stateless vr/vr_netsnap_codec
+server authoritative vr/vr_predict
+client predicted vr/vr_predict_client
+shared predicted vr/vr_predict_input

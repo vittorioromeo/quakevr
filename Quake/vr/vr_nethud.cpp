@@ -27,7 +27,7 @@
 #include "host.h"
 #include "vr_seat.hpp"
 #include "vr_netmove_client.hpp"
-#include "vr_predict.hpp"
+#include "vr_predict_client.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/MinMax.hpp"

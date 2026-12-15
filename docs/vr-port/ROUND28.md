@@ -11886,3 +11886,9 @@ The 65-unit batch passed all 20 beta groups (536 scenes run, four skipped). Wind
 Server prioritization and snapshot assembly, shared wire operations, and client interpolation and statistics now compile separately. Decode accepts optional observation data. The client computes view direction at most once per snapshot with measured poses. The codec uses bounded local field buffers.
 
 Dev, both release checks, Android native, 57 boundary checks, 12 movement and 15 snapshot self-checks, seat resets and the three seat matrix variants passed. Multiplayer seat, movement, idle bandwidth, avatar and HUD cases passed. The two armed combat bandwidth checks and the loss upload check exceeded budget. All three also failed on the pre-split executable in comparison runs. See BACKLOG. 225 mixed units remain.
+
+### Prediction ownership (2026-12-15)
+
+Server simulation, client replay and shared movement input now compile separately. Client replay resolves its own seat once at entry and passes that state into mover and collision queries. The trace diagnostic keeps its selected sequence but the active flag and side belong to the body being stepped.
+
+61 boundary checks passed. Both multiplayer seat configurations, swimming, prediction, slides and lockstep passed. The climbing test initially measured a 6.84 unit rise against 8 required. An unchanged isolated rerun measured 10.02 and passed all 30 checks. 224 mixed modules remain.

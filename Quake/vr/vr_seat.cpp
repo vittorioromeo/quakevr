@@ -45,7 +45,7 @@
 #include "vr_handsource.hpp"
 #include "vr_netsnap_client.hpp"
 #include "vr_particles.hpp"
-#include "vr_predict.hpp"
+#include "vr_predict_client.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_testkit.hpp"
 #include "vr_throw.hpp"

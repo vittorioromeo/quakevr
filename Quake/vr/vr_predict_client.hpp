@@ -1,0 +1,20 @@
+#pragma once
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Client-only prediction API"
+#endif
+#include "vr_predict.hpp"
+namespace qvr::predict
+{
+// Client.
+void parseState();  // QVR_SVC_PREDICT's body
+void clientClear(); // a new connection or map
+void init();        // vr_mp_predict_report, vr_mp_predict_probe
+void report();      // "mp_predict: ..." (vr_mp_status, vr_mp_predict_report)
+// (sysprefs, part A Loco 2) A headset's slide as the server last said it in his prediction state (QVR_SVC_PREDICT's
+// slide bits): false when none has come (not connected to another server, the first moves).
+[[nodiscard]] bool ownSlide(bool& on, bool& airborne);
+// (B13) The corrections of half a unit or more since the game started and the sum of their lengths in units (the net
+// HUD's, never reset).
+void correctionTotals(za::U64& n, double& sum);
+
+} // namespace qvr::predict

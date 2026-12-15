@@ -3817,10 +3817,8 @@ Quake/vr/vr_pouchitems.cpp|@seat::current 1
 Quake/vr/vr_pouchitems.cpp|own 1
 Quake/vr/vr_pouchitems.cpp|restCache 1
 Quake/vr/vr_predict.cpp|@SV_Move 4
-Quake/vr/vr_predict.cpp|@cl 21
-Quake/vr/vr_predict.cpp|@cl_entities 10
-Quake/vr/vr_predict.cpp|@seat::current 2
 Quake/vr/vr_predict.cpp|@sv 3
+Quake/vr/vr_predict_client.cpp|@currentCtx 1
 Quake/vr/vr_prepare.cpp|@sv 13
 Quake/vr/vr_prepare.cpp|precached 1
 Quake/vr/vr_prepare.cpp|run 1
@@ -6293,9 +6291,9 @@ reviewed:Quake/vr/vr_poserec.cpp|test 1
 reviewed:Quake/vr/vr_posestudio.cpp|deskSaidText 1
 reviewed:Quake/vr/vr_posestudio.cpp|pagesTest 1
 reviewed:Quake/vr/vr_posestudio.cpp|snapList 1
-reviewed:Quake/vr/vr_predict.cpp|predictClientStateReset 1
 reviewed:Quake/vr/vr_predict.cpp|serverSlots 1
-reviewed:Quake/vr/vr_predict.cpp|traceLog 1
+reviewed:Quake/vr/vr_predict_client.cpp|predictClientStateReset 1
+reviewed:Quake/vr/vr_predict_input.cpp|selectedMove 1
 reviewed:Quake/vr/vr_profile.cpp|glFrameAt 1
 reviewed:Quake/vr/vr_profile.cpp|glFrameOn 1
 reviewed:Quake/vr/vr_profile.cpp|intervalGlFrames 1

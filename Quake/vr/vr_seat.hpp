@@ -172,8 +172,8 @@ enum class Part
     NetSnap,        // vr_netsnap_client.cpp: the client's snapshots read (the base, the acks)
     NetSnapBytes,   // vr_netsnap_client.cpp: the client's bytes read by command
     NetSnapInterp,  // vr_netsnap_client.cpp: the client's interpolation between snapshots
-    Predict,        // vr_predict.cpp: the client's prediction (its moves replayed, the error's decay)
-    PredictTotals,  // vr_predict.cpp: the prediction's correction totals
+    Predict,        // vr_predict_client.cpp: the client's prediction (its moves replayed, the error's decay)
+    PredictTotals,  // vr_predict_client.cpp: the prediction's correction totals
     VoiceListen,    // vr_voicechat.cpp: what the client told the server it hears
     // Phase 7: what each seat draws of its own.
     AvatarSelf, // vr_avatar.cpp: your body while another seat is current (its pose, eases, gait: avatar::seatSwitched)
