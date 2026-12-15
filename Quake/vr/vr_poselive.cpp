@@ -1,6 +1,6 @@
 // vr_poselive.cpp -- the Pose Studio's Live mode: see vr_poselive.hpp.
 
-#include "vr_svstatus.hpp"
+#include "vr_timescale_hosted.hpp"
 #include "vr_poselive.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include <glm/vec2.hpp>
@@ -162,9 +162,15 @@ void severity(const float* m, float& sev, int& worst)
     return f.measured ? &f : nullptr;
 }
 
+void setPaused(bool paused)
+{
+    live.paused = paused;
+    timescale::setStudioPause(paused ? pauseScale : 0.f);
+}
+
 void pauseAt(int index)
 {
-    live.paused  = true;
+    setPaused(true);
     live.head    = index;
     live.shownOk = false;
 }
@@ -432,8 +438,8 @@ void stop()
     {
         Cvar_SetValue("host_timescale", live.timescaleWas);
     }
-    live.on      = false;
-    live.paused  = false;
+    live.on = false;
+    setPaused(false);
     live.open    = nullptr;
     live.warming = false;
 }
@@ -446,7 +452,7 @@ void togglePause()
     }
     if (live.paused)
     {
-        live.paused = false;
+        setPaused(false);
         live.head   = -1;
         live.glitch = -1;
         poseliveSay("playing");
@@ -727,14 +733,6 @@ void holdScrub(bool held)
     {
         live.stick = glm::vec2{0.f};
     }
-}
-
-double playerSpeedup()
-{
-    // (the game's clock all but stopped by host_timescale: the player's own frames that many times longer, real time)
-    return live.on && live.paused && vr_posestudio_live_walk.value != 0.f && svstatus::local().singlePlayer()
-               ? 1.0 / static_cast<double>(pauseScale)
-               : 1.0;
 }
 
 void sticks(const glm::vec2& off, const glm::vec2& main)

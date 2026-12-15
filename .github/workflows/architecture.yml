@@ -27,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Build the source checker
         run: python Misc/quakevr/qvr_paths.py checks --build
+      - name: Exercise module policy and reject misplaced state
+        run: python Misc/quakevr/module_policy_test.py
       - name: Validate state ownership and local player access
         run: build/qvr_checks/qvr_checks.exe seat_state
       - name: Exercise allowed and forbidden declarations

@@ -2,7 +2,8 @@
 #include "vr_timescale_hosted.hpp"
 #include "vr_timescale.hpp"
 #include "vr_progs.hpp"
-#include "vr_poselive.hpp"
+#include "vr_svstatus.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_box3d.hpp"
 #include "common.h"
 #include "cmd.h"
@@ -23,6 +24,7 @@ namespace
 constexpr int timerCount = 5; // nextthink and the attack_finished fields (vr_fields.inc)
 struct PlayerTime
 {
+    double             studioSpeed{1.0}; // Requested by the editor at pause and resume, never sampled from its view.
     double             worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
     float              before[timerCount]{};
     double             offset = 0.0;
@@ -35,7 +37,7 @@ PlayerTime playerTime;
 [[nodiscard]] double moveSpeedup()
 {
     // (the Pose Studio's Live paused: the game's clock all but stopped, the player walking up to its subject in real time)
-    const double live = poselive::playerSpeedup();
+    const double live = studioMoveSpeedup();
     const float  s    = current();
     if (s == 1.f || svs.maxclients != 1 || !(sandevistan() || vr_timescale_move_realtime.value != 0.f))
     {
@@ -80,6 +82,18 @@ void intoWorldTime(float& timer, float before, double time, float s)
 }
 
 } // namespace
+
+void setStudioPause(float scale)
+{
+    playerTime.studioSpeed = scale > 0.f ? 1.0 / static_cast<double>(scale) : 1.0;
+}
+
+double studioMoveSpeedup()
+{
+    return playerTime.studioSpeed != 1.0 && vr_posestudio_live_walk.value != 0.f && svstatus::local().singlePlayer()
+               ? playerTime.studioSpeed
+               : 1.0;
+}
 
 void resetOffset()
 {

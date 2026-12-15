@@ -90,7 +90,6 @@ server -> client ?crouchHeld@flatplay@qvr@@YA_NXZ
 server -> client ?crouchRatio@flatplay@qvr@@YAMXZ
 server -> client ?current@hands@qvr@@YAAEAUState@12@XZ
 server -> client ?current@selfshot@qvr@@YA?AV?$InPlaceVector@UCapsule@selfshot@qvr@@$06@za@@XZ
-server -> client ?current@timescale@qvr@@YAMXZ
 server -> client ?currentTool@local@toolgun@qvr@@YA?AW4Tool@23@XZ
 server -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
 server -> client ?debrisModel@layout@beastarmour@qvr@@YAPEBDAEAUBeastarmourKind@123@H@Z
@@ -200,7 +199,6 @@ server -> client ?grip@observation@climbrope@qvr@@YA_NHAEAUDrawnGrip@123@@Z
 server -> client ?gripLine@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0AEAM1@Z
 server -> client ?groupShade@brushlight@qvr@@YANH@Z
 server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText@12@@Z
-server -> client ?handScale@timescale@qvr@@YAMXZ
 server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
 server -> client ?handlePoint@local@toolgun@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUGizmo@123@H@Z
 server -> client ?handsShift@flatkick@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
@@ -334,7 +332,6 @@ server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?playerBox@teleport@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?playerFits@carveobs@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?playerPlate@detail@agarmor@qvr@@YAXHHHPEAM@Z
-server -> client ?playerSpeedup@poselive@qvr@@YANXZ
 server -> client ?playing@motion@qvr@@YA_NXZ
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
@@ -422,7 +419,6 @@ server -> client ?runReflectionsNow@Simulation@audio@qvr@@QEAAXAEBUIPLCoordinate
 server -> client ?running@drill@qvr@@YA_NH@Z
 server -> client ?runningArms@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?sampleArm@detail@flatpress@qvr@@YA?AUArmSample@123@H_N@Z
-server -> client ?sandevistan@timescale@qvr@@YA_NXZ
 server -> client ?say@detail@posestudio@qvr@@YAXAEBVString@za@@@Z
 server -> client ?say@detail@rigstudio@qvr@@YAXPEBD@Z
 server -> client ?scale@physicsview@qvr@@YAMH@Z
@@ -597,8 +593,6 @@ server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
 server -> client VR_SkipSearchPath
 server -> client VR_TimeAdd
-server -> client VR_TimeScale
-server -> client vr_gametime
 server -> client vr_perf_recording
 server -> client vr_profcounts
 server -> client vr_profile_fine

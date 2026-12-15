@@ -44,6 +44,7 @@
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
 #include "vr_poselive.hpp"
+#include "vr_timescale_hosted.hpp"
 #include "vr_seat.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
@@ -3880,7 +3881,7 @@ void posestudioReport_f()
         ses.panelHand,
         ses.scrubHand,
         poselive::sticksTaken() ? 1 : 0,
-        poselive::playerSpeedup(),
+        timescale::studioMoveSpeedup(),
         ses.limited.part,
         ses.limited.why.cStr());
     if (!n)

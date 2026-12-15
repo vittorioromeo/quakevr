@@ -4710,10 +4710,7 @@ Quake/vr/vr_text3d.cpp|wristLogText 1
 Quake/vr/vr_textweaks.cpp|@cl 3
 Quake/vr/vr_textweaks_test.cpp|@cl 13
 Quake/vr/vr_throw.cpp|@seat::current 1
-Quake/vr/vr_timescale.cpp|@cl 6
-Quake/vr/vr_timescale.cpp|@cls 2
 Quake/vr/vr_timescale.cpp|scaleClock 1
-Quake/vr/vr_timescale.cpp|slowHands 1
 Quake/vr/vr_timescale.cpp|vr_gametime 1
 Quake/vr/vr_timescale_server.cpp|@qcvm 8
 Quake/vr/vr_timescale_server.cpp|playerTime 1

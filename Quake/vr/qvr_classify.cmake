@@ -24,7 +24,8 @@ function(qvr_classify registry)
         if(NOT side MATCHES "^(client|server|shared)$")
             message(FATAL_ERROR "Unknown module side: ${line}")
         endif()
-        if(NOT policy MATCHES "^(local|authoritative|predicted|replicated|stateless)$"
+        if(NOT policy MATCHES "^(local|authoritative|predicted|replicated|stateless|process)$"
+           OR (policy STREQUAL "process" AND NOT side STREQUAL "shared")
            OR (side STREQUAL "server" AND policy MATCHES "^(local|predicted)$")
            OR (side STREQUAL "client" AND policy STREQUAL "authoritative")
            OR (side STREQUAL "shared" AND policy MATCHES "^(local|authoritative)$"))

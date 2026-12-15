@@ -1049,7 +1049,10 @@ static void Host_AdvanceTime (double dt)
 		host_frametime = CLAMP (0.0001, host_frametime, 0.1); //johnfitz -- use CLAMP
 // QVR BEGIN: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 
-	VR_AdvanceTime (dt); // QVR: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
+	if (Host_HasClient ())
+		VR_AdvanceTime (dt);
+	else
+		vr_gametime = realtime; // dedicated hosts always run at normal speed
 	if (VR_TimeScale () != 1.0)
 		host_frametime *= VR_TimeScale ();
 // QVR END

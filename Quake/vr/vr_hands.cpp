@@ -650,7 +650,7 @@ void updateVelocities(const TrackingState* t)
         // The controller's own motion where the slowed hand lags it (slow motion: timescale::controllerPose), the same
         // otherwise: the way a throw goes (vr_throw.cpp strokeEstimate).
         throwing::Motion own  = drawn;
-        const Pose*      ctrl = t ? timescale::controllerPose(h) : nullptr;
+        const Pose*      ctrl = t ? timescale::controllerPose(CL_SeatIndex(), h) : nullptr;
         rig().state.ownVel[h] = rig().state.vel[h];
         if (ctrl && ctrl->velocityValid)
         {
