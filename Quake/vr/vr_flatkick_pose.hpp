@@ -56,6 +56,7 @@ struct Times
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (a few per game)
 struct Kick
 {
+    int    markerLines{}; // debug lines queued by this seat
     bool   running{false};
     bool   sent{false}; // the game told (impulse 19)
     double at{-1e9};    // its start (vr_gametime)

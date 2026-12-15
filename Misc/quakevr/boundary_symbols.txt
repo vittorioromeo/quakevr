@@ -1,5 +1,4 @@
 server -> client ??1Simulation@audio@qvr@@QEAA@XZ
-server -> client ?active@flatplay@qvr@@YA_NXZ
 server -> client ?active@highlights@qvr@@YA_NXZ
 server -> client ?activeSeat@local@toolgun@qvr@@YAHXZ
 server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
@@ -61,7 +60,6 @@ server -> client ?current@hands@qvr@@YAAEAUState@12@XZ
 server -> client ?current@selfshot@qvr@@YA?AV?$InPlaceVector@UCapsule@selfshot@qvr@@$06@za@@XZ
 server -> client ?currentTool@local@toolgun@qvr@@YA?AW4Tool@23@XZ
 server -> client ?debrisModel@layout@beastarmour@qvr@@YAPEBDAEAUBeastarmourKind@123@H@Z
-server -> client ?debugLook@flatkick@qvr@@YA?AUDebugLook@12@XZ
 server -> client ?debugViewInGame@qvr@@YA_NXZ
 server -> client ?dedicatedClientCvar@localeffects@qvr@@YAPEBUcvar_s@@PEBD@Z
 server -> client ?deliver@toolact@qvr@@YA_NAEBUAction@12@P6AX0@Z_N@Z

@@ -514,18 +514,7 @@ struct Spot
 // vr_flat_kick_debug on in flatscreen play with a game here (the flat overlay draws the debug lines then).
 [[nodiscard]] bool spotShown();
 // The view's debug draws: the marker, the sweep's hull, the foot's path (vr_flat_kick_debug).
-struct DebugLook
-{
-    int   seat;
-    float yaw, pitch;
-};
-DebugLook debugLook();
-void      spotDraw();
-// press(): the kick's spot printed (vr_flat_kick_debug).
-void spotPrint(const char* from);
-// vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
-void spotTestInit();
-void spotTestFrame(TestView input);
+void spotDraw();
 // vr_flat_restagger_test (vr_flatkick_restagger.cpp; stagger2): its command; its step once a frame (from frame()).
 void restaggerTestInit();
 void restaggerTestFrame(TestView input);

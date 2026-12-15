@@ -38,10 +38,10 @@
 #include "progs.h"
 #include "server.h"
 #include "world.h"
-#include "vr_flatplay.hpp"
+#include "vr_flatkick_marker.hpp"
 #include "vr_geom.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_lines.hpp"
+
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
@@ -63,30 +63,10 @@ namespace
 // by VR_HITMODEL_REACH more for the broad phase (the model test decides); 4 steps (k = 0..3 of the reach).
 constexpr float sweepOut       = 0.3f;
 constexpr float sweepHalfApart = 0.15f;
-constexpr float sweepAlong     = 2.f;
 constexpr float bashReach      = 0.75f;
 constexpr float bashPad        = 6.f;
 constexpr float hitmodelReach  = 96.f;
-constexpr int   sweepSteps     = 3;
 constexpr float findMore = 64.f; // (VR_Bash_FindNow's findradius: the sweep's middle, its reach and half length plus this)
-
-const glm::vec4 colHit{0.2f, 1.f, 0.3f, 0.95f};
-const glm::vec4 colWall{1.f, 0.85f, 0.2f, 0.95f};
-const glm::vec4 colMiss{1.f, 0.25f, 0.2f, 0.95f};
-const glm::vec4 colStomp{0.2f, 0.9f, 1.f, 0.95f};
-const glm::vec4 colHull{1.f, 1.f, 1.f, 0.45f};
-const glm::vec4 colPath{0.35f, 0.55f, 1.f, 0.9f};
-const glm::vec4 colAim{1.f, 1.f, 1.f, 0.9f};
-// stomp2: the stomping foot's axes (its toes, its left, its sole's normal) and the drawn foot's target.
-const glm::vec4 colToes{1.f, 0.35f, 0.35f, 0.95f};
-const glm::vec4 colSide{0.35f, 1.f, 0.35f, 0.95f};
-const glm::vec4 colTarget{0.2f, 0.9f, 1.f, 0.6f};
-constexpr float axisLength   = 8.f;
-constexpr float markWidth    = 0.8f;
-constexpr float hullWidth    = 0.4f;
-constexpr int   ballSegments = 16;
-
-int drawnLines = 0; // seat-shared: the lines the last spotDraw queued (the test's check)
 
 [[nodiscard]] glm::vec3 headOf(edict_t* p)
 {
@@ -131,55 +111,6 @@ int drawnLines = 0; // seat-shared: the lines the last spotDraw queued (the test
 {
     const float y = glm::radians(yawDeg);
     return {za::cos(y), za::sin(y), 0.f};
-}
-
-void line(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& c)
-{
-    lines::line(a, b, width, c, c);
-    drawnLines++;
-}
-
-// A ball of radius `r` (three rings) and its cross.
-void ball(const glm::vec3& p, float r, const glm::vec4& c)
-{
-    const glm::vec3 ax[3] = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}};
-    for (int ring = 0; ring < 3; ring++)
-    {
-        const glm::vec3& u = ax[ring];
-        const glm::vec3& v = ax[(ring + 1) % 3];
-        for (int i = 0; i < ballSegments; i++)
-        {
-            const float a0 = glm::radians(360.f * static_cast<float>(i) / ballSegments);
-            const float a1 = glm::radians(360.f * static_cast<float>(i + 1) / ballSegments);
-            line(p + r * (za::cos(a0) * u + za::sin(a0) * v), p + r * (za::cos(a1) * u + za::sin(a1) * v), markWidth, c);
-        }
-        line(p - ax[ring] * (r * 1.5f), p + ax[ring] * (r * 1.5f), markWidth, c);
-    }
-}
-
-// The box round `c` with half extents `h` along f, r, u: its 12 edges.
-void orientedBox(const glm::vec3& c,
-                 const glm::vec3& f,
-                 const glm::vec3& r,
-                 const glm::vec3& u,
-                 const glm::vec3& h,
-                 const glm::vec4& col)
-{
-    glm::vec3 k[8];
-    for (int i = 0; i < 8; i++)
-    {
-        k[i] = c + f * ((i & 1) ? h.x : -h.x) + r * ((i & 2) ? h.y : -h.y) + u * ((i & 4) ? h.z : -h.z);
-    }
-    for (int i = 0; i < 8; i++)
-    {
-        for (int bit = 1; bit < 8; bit <<= 1)
-        {
-            if (!(i & bit))
-            {
-                line(k[i], k[i | bit], hullWidth, col);
-            }
-        }
-    }
 }
 
 [[nodiscard]] const char* kindName(int kind)
@@ -235,6 +166,7 @@ struct Case
 
 struct SpotTest
 {
+    int            seat{-1};
     bool           on{false};
     Stage          stage{Stage::Wait};
     int            kick{0}; // 0 far, 1 near
@@ -378,7 +310,7 @@ void finish()
     t.on = false;
 }
 
-[[nodiscard]] bool stepTest(TestView input, SpotTest& t)
+[[nodiscard]] bool stepTest(TestView input, SpotTest& t, bool kicking, int& drawnLines)
 {
     const progs::ServerVm vm;
     edict_t*              p = progs::loopbackPlayer(input.seat);
@@ -439,7 +371,7 @@ void finish()
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
             }
-            if (!input.grounded || busy())
+            if (!input.grounded || kicking)
             {
                 t.frames = 2;
             }
@@ -453,7 +385,7 @@ void finish()
             }
             break;
         case Stage::Kick:
-            if (busy())
+            if (kicking)
             {
                 t.stage  = Stage::Run;
                 t.frames = 0;
@@ -484,7 +416,7 @@ void finish()
             {
                 t.last = spot(p, t.yaw, 0.f);
             }
-            if (c.ran && !busy())
+            if (c.ran && !kicking)
             {
                 if (++t.kick >= 2)
                 {
@@ -546,8 +478,11 @@ void finish()
 
 void spotTest_f()
 {
-    spt    = SpotTest{};
-    spt.on = true;
+    spt      = SpotTest{};
+    spt.seat = Cmd_LocalSeat();
+    spt.on   = spt.seat >= 0;
+    if (!spt.on)
+        return;
     Con_Printf("flat_kick_spot_test: started\n");
 }
 
@@ -674,15 +609,8 @@ Spot spot(const edict_s* player, float yaw, float pitch)
             break;
         }
     }
-    // The foot's path (the drawn one while a kick runs, else estimated) and, no body met, its contact.
-    if (busy())
-    {
-        footPath(p, yaw, s.aim.z, s.pathFrom, s.pathTo);
-    }
-    else
-    {
-        footPathEstimate(p, yaw, s.aim.z, s.pathFrom, s.pathTo);
-    }
+    // A posed foot comes from this player's latest move. footPath estimates it otherwise.
+    footPath(p, yaw, s.aim.z, s.pathFrom, s.pathTo);
     if (s.kind == 0)
     {
         const float   footR = za::max(0.f, vr_flat_kick_foot_radius.value);
@@ -698,96 +626,32 @@ Spot spot(const edict_s* player, float yaw, float pitch)
     return s;
 }
 
-bool spotShown()
+bool sampleMarker(DebugLook input, Marker& out)
 {
-    return vr_flat_kick_debug.value != 0.f && sv.active && flatplay::active();
-}
-
-void spotDraw()
-{
-    if (!spotShown())
-    {
-        return;
-    }
-    drawnLines                  = 0;
-    const auto            input = debugLook();
     const progs::ServerVm vm;
     const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
+        return false;
+    out.spot = spot(p, input.yaw, input.pitch);
+    if (out.spot.aim.found)
     {
-        return;
-    }
-    const Spot      s     = spot(p, input.yaw, input.pitch);
-    const float     footR = za::max(1.f, vr_flat_kick_foot_radius.value);
-    const glm::vec3 up{0.f, 0.f, 1.f};
-    // stomp2: the running stomp's drawn foot target (a cross on it, its ground's normal up from it) and the foot's axes
-    // at the ankle (red its toes, green its left, cyan its sole's normal).
-    if (const StompFoot& f = stompFoot(); stomping() && f.drawn)
-    {
-        const glm::vec3 a = glm::length(glm::vec3{f.axToes.x, f.axToes.y, 0.f}) > 1e-3f
-                                ? glm::normalize(glm::vec3{f.axToes.x, f.axToes.y, 0.f})
-                                : glm::vec3{1.f, 0.f, 0.f};
-        const glm::vec3 b{-a.y, a.x, 0.f};
-        line(f.target - a * 4.f, f.target + a * 4.f, markWidth, colTarget);
-        line(f.target - b * 4.f, f.target + b * 4.f, markWidth, colTarget);
-        line(f.target, f.target + f.ground * axisLength, hullWidth, colTarget);
-        line(f.at, f.at + f.axToes * axisLength, markWidth, colToes);
-        line(f.at, f.at + f.axSide * axisLength, markWidth, colSide);
-        line(f.at, f.at + f.axSole * axisLength, markWidth, colStomp);
-    }
-    if (s.stomp)
-    {
-        // The stomp: its reach round the spot on his floor, the foot's way down to it.
-        const float r = za::clamp(vr_flat_kick_stomp_radius.value, 0.f, 96.f);
-        for (int i = 0; i < ballSegments * 2; i++)
+        const edict_t* target = flatkickSpotEdictAt(out.spot.aim.target);
+        if (target)
         {
-            const float a0 = glm::radians(180.f * static_cast<float>(i) / ballSegments);
-            const float a1 = glm::radians(180.f * static_cast<float>(i + 1) / ballSegments);
-            line(s.pathTo + r * glm::vec3{za::cos(a0), za::sin(a0), 0.f},
-                 s.pathTo + r * glm::vec3{za::cos(a1), za::sin(a1), 0.f},
-                 hullWidth,
-                 colHull);
-        }
-        line(s.pathFrom, s.point, hullWidth, colPath);
-        ball(s.point, footR, s.kind == 4 ? colStomp : colMiss);
-        return;
-    }
-    // The sweep's hull: the segment's every step, and the box they and the pad fill.
-    const glm::vec3 right = glm::length(s.across) > 1e-3f ? glm::normalize(s.across) : glm::vec3{s.fwd.y, -s.fwd.x, 0.f};
-    for (int k = 0; k <= sweepSteps; k++)
-    {
-        const glm::vec3 off = s.fwd * (s.reach * static_cast<float>(k) / static_cast<float>(sweepSteps));
-        line(s.grip - s.across + off, s.grip + s.across + off, hullWidth, colHull);
-    }
-    orientedBox(s.grip + s.fwd * (0.5f * s.reach),
-                s.fwd,
-                right,
-                up,
-                {sweepAlong + 0.5f * s.reach + s.pad, glm::length(s.across) + s.pad, s.pad},
-                colHull);
-    // The foot's path (the drawn leg's: the hip to full extension, aimed vr_flat_kick_aim_up over the sweep).
-    line(s.pathFrom, s.pathTo, hullWidth, colPath);
-    // The torso aim's height on its target (a cross at its box's middle).
-    if (s.aim.found)
-    {
-        if (const edict_t* t = EDICT_NUM(s.aim.target); !t->free)
-        {
-            const glm::vec3 mid = 0.5f * (geom::vec(t->v.absmin) + geom::vec(t->v.absmax));
-            const glm::vec3 at{mid.x, mid.y, s.aim.z};
-            line(at - s.fwd * 6.f, at + s.fwd * 6.f, markWidth, colAim);
-            line(at - right * 6.f, at + right * 6.f, markWidth, colAim);
+            out.aim    = boxMid(target);
+            out.aim.z  = out.spot.aim.z;
+            out.hasAim = true;
         }
     }
-    ball(s.point, footR, s.kind == 1 ? colHit : s.kind == 0 ? colMiss : colWall);
+    return true;
 }
 
-void spotPrint(const char* from)
+void spotPrint(const char* from, DebugLook input)
 {
     if (vr_flat_kick_debug.value == 0.f || !sv.active)
     {
         return;
     }
-    const auto            input = debugLook();
     const progs::ServerVm vm;
     const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
@@ -862,13 +726,14 @@ bool modelHeights(edict_t* e, float& lo, float& hi)
 // vr_flat_kick_aim_heights (kickaim2): each live monster near him: its box, its model's height range, and where the
 // torso aim's height (vr_flat_kick_aim_torso of its box) sits on its model (0 its feet, 100% its top), now and at a few
 // other Torso Height values.
-void aimHeights_f()
+} // namespace
+
+void aimHeights(DebugLook input)
 {
     if (!sv.active)
     {
         return;
     }
-    const auto            input = debugLook();
     const progs::ServerVm vm;
     const edict_t*        p = progs::loopbackPlayer(input.seat);
     if (!p)
@@ -913,22 +778,19 @@ void aimHeights_f()
     }
 }
 
-} // namespace
-
 void spotTestInit()
 {
-    Cmd_AddCommand("vr_flat_kick_spot_test", spotTest_f);     // Debug > Tests (kickspot)
-    Cmd_AddCommand("vr_flat_kick_aim_heights", aimHeights_f); // Debug > Reports (kickaim2)
+    Cmd_AddCommand("vr_flat_kick_spot_test", spotTest_f); // Debug > Tests (kickspot)
 }
 
-void spotTestFrame(TestView input)
+void spotTestFrame(TestView input, bool kicking, int& drawnLines)
 {
     SpotTest& t = spt;
-    if (!t.on || !sv.active || !input.signedOn)
+    if (!t.on || t.seat != input.seat || !sv.active || !input.signedOn)
     {
         return;
     }
-    if (++t.total > giveUp * 10 || stepTest(input, t))
+    if (++t.total > giveUp * 10 || stepTest(input, t, kicking, drawnLines))
     {
         if (t.total > giveUp * 10)
         {

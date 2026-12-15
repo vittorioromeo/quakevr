@@ -7,6 +7,7 @@
 #include "vr_flatkick_pose.hpp"
 #include "vr_move.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatkick_marker.hpp"
 #include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
@@ -562,6 +563,10 @@ void aimTest_f()
 }
 
 
+DebugLook debugLook()
+{
+    return {CL_SeatIndex(), cl.viewangles[YAW], cl.viewangles[PITCH]};
+}
 } // namespace
 
 void init()
@@ -571,11 +576,12 @@ void init()
     Cmd_AddCommand("vr_flat_kick_test", []() { startKickTest(CL_SeatIndex()); });    // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f);                              // Debug > Tests (kick2h)
     Cmd_AddCommand("vr_flat_kick_hit_test", []() { startHitTest(CL_SeatIndex()); }); // Debug > Tests (kickhit)
-    jumpTestInit();      // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
-    disarmTestInit();    // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
-    tiltTestInit();      // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
-    stompTestInit();     // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
-    stompGunTestInit();  // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
+    jumpTestInit();     // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
+    disarmTestInit();   // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
+    tiltTestInit();     // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
+    stompTestInit();    // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    stompGunTestInit(); // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
+    Cmd_AddCommand("vr_flat_kick_aim_heights", [] { aimHeights(debugLook()); });
     spotTestInit();      // vr_flat_kick_spot_test (Debug > Tests; kickspot)
     restaggerTestInit(); // vr_flat_restagger_test (Debug > Tests; stagger2)
     vrInit();            // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
@@ -750,7 +756,8 @@ void press(const char* from)
     k.vr        = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
-    spotPrint(from); // (kickspot: vr_flat_kick_debug)
+    if (vr_flat_kick_debug.value != 0.f)
+        spotPrint(from, debugLook()); // (kickspot: vr_flat_kick_debug)
     if (vr_flatplay_debug.value)
     {
         Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n",
@@ -764,9 +771,16 @@ void press(const char* from)
     }
 }
 
-DebugLook debugLook()
+bool spotShown()
 {
-    return {CL_SeatIndex(), cl.viewangles[YAW], cl.viewangles[PITCH]};
+    return vr_flat_kick_debug.value != 0.f && svstatus::local().active && flatplay::active();
+}
+void spotDraw()
+{
+    if (!spotShown())
+        return;
+    Marker marker;
+    seatKick().markerLines = sampleMarker(debugLook(), marker) ? drawMarker(marker) : 0;
 }
 void frame(bool on)
 {
@@ -779,7 +793,7 @@ void frame(bool on)
     tiltTestFrame(testView);
     stompTestFrame(testView);
     stompGunTestFrame();
-    spotTestFrame(testView);
+    spotTestFrame(testView, seatKick().running, seatKick().markerLines);
     restaggerTestFrame(testView);
     vrTestFrame();
     Kick& k = st();
