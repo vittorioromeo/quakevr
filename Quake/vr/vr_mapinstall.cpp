@@ -1919,22 +1919,6 @@ bool activate(const za::String& sha)
     return true;
 }
 
-void mountActive()
-{
-    if (active().empty())
-    {
-        return;
-    }
-    const za::String dir = addonDir(active());
-    if (!files::isDirectory(dir.cStr()))
-    {
-        Con_Printf("maps: %s is missing: no map package mounted\n", dir.cStr());
-        setActive({});
-        return;
-    }
-    COM_AddAddonPath(dir.cStr());
-}
-
 // ---------------------------------------------------------------- the console
 
 // A byte count as the console and the page show it ("5.1 MB"), as vr_mapindex.cpp's own helper does.

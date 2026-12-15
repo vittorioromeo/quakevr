@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "crc.h"
 #include "console.h"
 #include "host.h"
+#include "host_local.h" // QVR: optional console completions
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_stdinc.h"
@@ -4260,8 +4261,12 @@ void LOC_LanguageCompletion_f (cvar_t *cvar, const char *partial)
 {
 	size_t i;
 
-	for (i = 0; i < countof (knownlangs); i++)
-		Con_AddToTabList (knownlangs[i][1], partial, NULL);
+	// QVR BEGIN: dedicated hosts have language data but no interactive completion list
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		for (i = 0; i < countof (knownlangs); i++)
+			local->addCompletion (knownlangs[i][1], partial, NULL);
+	// QVR END
 }
 
 // QVR BEGIN: loc_probe (Debug > Reports > Campaign Status)

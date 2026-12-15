@@ -477,7 +477,6 @@ server -> client VR_ProfileBegin
 server -> client VR_ProfileEnd
 server -> client VR_SelectCampaignNoMap
 server -> client VR_SelectCampaignNoMapNative
-server -> client VR_SkipSearchPath
 server -> client vr_perf_recording
 server -> client vr_profcounts
 server -> client vr_profile_fine

@@ -172,10 +172,6 @@ void packageMaps(const za::String& sha, za::Vector<za::String>& out);
 
 // `sha` mounted ("" : none). False: it cannot be (not Quake VR's own game, or its folder is missing).
 bool activate(const za::String& sha);
-// vr_gamedir.cpp, while it adds quakevr: the active package's folder added to the search path (under quakevr).
-void mountActive();
-// VR_SkipSearchPath: a package's folder skipped while the stock game alone is asked (packageFor).
-[[nodiscard]] bool skipSearchPath(const char* path);
 // The package `map` is played from ("" : the stock game's, or none has it).
 [[nodiscard]] za::String packageFor(const char* map);
 // The `map` Play queued: true (and forgotten) when it is the active package's own.

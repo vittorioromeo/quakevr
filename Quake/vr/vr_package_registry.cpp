@@ -4,6 +4,7 @@
 #include "vr_process.hpp"
 #include "vr_files.hpp"
 #include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "common.h"
 #include "console.h"
 #include "Zancle/Base/Strchr.hpp"
@@ -450,6 +451,22 @@ za::String madeFor(const mapindex::Entry& e)
         return za::String{"Dwell"}; // (Copper's code with Dwell's own: vr_rules.cpp plays both by Copper's rules)
     }
     return folder;
+}
+
+void mountActive()
+{
+    if (active().empty())
+    {
+        return;
+    }
+    const za::String dir = addonDir(active());
+    if (!files::isDirectory(dir.cStr()))
+    {
+        Con_Printf("maps: %s is missing: no map package mounted\n", dir.cStr());
+        setActive({});
+        return;
+    }
+    COM_AddAddonPath(dir.cStr());
 }
 
 bool skipSearchPath(const char* path)
