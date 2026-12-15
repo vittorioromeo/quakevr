@@ -1,5 +1,6 @@
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
+#include "vr_svstatus.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_revspin.hpp"
 #include "vr_viewtrace.hpp"
@@ -70,8 +71,6 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "q_gl.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -221,11 +220,10 @@
 #include "vr_ao.hpp"
 #include "vr_profile.hpp"
 #include "vr_portals.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragtest.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_protocol.hpp"
-#include "vr_server.hpp"
+#include "vr_server_init.hpp"
 #include "vr_view.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_muzzlewisps.hpp"
@@ -618,7 +616,7 @@ void startGameCommands()
         return;
     }
 
-    if (vr_enabled.value && !sv.active && !cls.demoplayback && cls.state != ca_connected)
+    if (vr_enabled.value && !svstatus::local().active && !cls.demoplayback && cls.state != ca_connected)
     {
         if (vr_setup_pending.value != 0.f)
         {
@@ -641,7 +639,7 @@ void startGameCommands()
     }
 
     // No attract demos (the author's decision, 2026-11-19): flat goes straight to the main menu.
-    if (!sv.active && !cls.demoplayback && cls.state != ca_connected)
+    if (!svstatus::local().active && !cls.demoplayback && cls.state != ca_connected)
     {
         cls.demonum = -1; // not in a demo loop (CL_NextDemo after an explicit playdemo stays idle)
         Cbuf_InsertText("menu_main\n");
@@ -1149,55 +1147,6 @@ void drainPhases()
     addSums(rateReader.sums, p);
 }
 
-// The server's entities: in use, and of kinds that pile up in play.
-struct EdictCounts
-{
-    int inUse{-1}, highest{-1}, monsters{0}, corpses{0}, heads{0}, gibs{0}, missiles{0}, thrown{0};
-};
-
-EdictCounts countEdicts()
-{
-    EdictCounts e;
-    if (!sv.active || !sv.qcvm.progs)
-    {
-        return e;
-    }
-    progs::ServerVm serverVm;
-    e.inUse   = 0;
-    e.highest = qcvm->num_edicts;
-    progs::forEachEdict(1,
-                        [&](edict_t* ent)
-    {
-        e.inUse++;
-        const char*     classname  = PR_GetString(ent->v.classname);
-        const int       modelindex = static_cast<int>(ent->v.modelindex);
-        const qmodel_t* model      = modelindex > 0 && modelindex < MAX_MODELS ? sv.models[modelindex] : nullptr;
-        const char*     modelPath  = modelindex > 0 && modelindex < MAX_MODELS ? sv.model_precache[modelindex] : "";
-        const auto      info       = model ? modelmeta::get(model) : modelmeta::describePath(modelPath);
-        if (!ZA_STRNCMP(classname, "monster_", 8))
-        {
-            (ent->v.deadflag != 0.f || ent->v.health <= 0.f ? e.corpses : e.monsters)++;
-        }
-        else if (info.has(modelmeta::Trait::Head))
-        {
-            e.heads++;
-        }
-        else if (info.has(modelmeta::Trait::Gib) || info.has(modelmeta::Trait::Limb))
-        {
-            e.gibs++;
-        }
-        else if (!ZA_STRCMP(classname, "thrown_weapon"))
-        {
-            e.thrown++;
-        }
-        else if (static_cast<int>(ent->v.movetype) == MOVETYPE_FLYMISSILE)
-        {
-            e.missiles++;
-        }
-    });
-    return e;
-}
-
 // A row's (or the command's) numbers: named columns, the old ones first.
 using Columns = za::Vector<gpustats::Column>;
 
@@ -1273,7 +1222,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "sound_channels", "%.1f", f.channels / n);
     column(c, "texts", "%.1f", f.texts / n);
 
-    const EdictCounts e = countEdicts();
+    const auto e = svstatus::countEdicts();
     column(c, "edicts", "%d", e.inUse);
     column(c, "edicts_high", "%d", e.highest);
     column(c, "monsters", "%d", e.monsters);
@@ -1846,7 +1795,7 @@ struct RuntimeMenuState
     bool   paused{false}; // the game paused for it
     bool   music{false};  // the music paused by it, resumed with the game
     double since{0.0};    // realtime it paused
-    double gameTime{0.0}; // sv.qcvm.time then
+    double gameTime{0.0}; // hosted.mapTime then
     int    frames{0};     // host frames while paused
     float  quietest{1.f}; // the sounds' lowest volume then (audio::duckGain)
 };
@@ -1871,7 +1820,8 @@ void runtimeMenuFrame()
     // The headset taken off (XR_EXT_user_presence, vr_xr_user_presence; from PR #75, by Kasper Olesen): as the menu.
     const bool absent = !menu && b && !b->userPresent();
     const bool open   = menu || absent;
-    const bool single = sv.active && svs.maxclients == 1 && !cls.demoplayback;
+    const auto hosted = svstatus::local();
+    const bool single = hosted.singlePlayer() && !cls.demoplayback;
     const bool pause  = open && single && vr_xr_unfocused_pause.value != 0.f;
     if (open != m.open || (open && absent != m.absent))
     {
@@ -1887,11 +1837,11 @@ void runtimeMenuFrame()
     if (pause && !m.paused)
     {
         m.since    = realtime;
-        m.gameTime = sv.qcvm.time;
+        m.gameTime = hosted.mapTime;
         m.frames   = 0;
         m.quietest = 1.f;
         Con_Printf("VR: the game paused at %.3f s (vr_xr_unfocused_pause; volume %g)\n",
-                   sv.qcvm.time,
+                   hosted.mapTime,
                    static_cast<double>(CLAMP(0.f, vr_xr_unfocused_volume.value, 1.f)));
         m.music = !cl.paused;
         if (m.music)
@@ -1905,7 +1855,7 @@ void runtimeMenuFrame()
                    realtime - m.since,
                    m.frames,
                    m.gameTime,
-                   sv.qcvm.time,
+                   hosted.mapTime,
                    static_cast<double>(m.quietest));
         if (m.music && !cl.paused)
         {
@@ -2893,9 +2843,6 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_grip_fit_drawn", gripfit::drawn_f);
     Cmd_AddCommand("vr_hand_reload", handrig::reload_f);
     Cmd_AddCommand("vr_hand_rig_info", handrig::info_f);
-    Cmd_AddCommand("vr_prop_query_test", progs::propQueriesTest_f);
-    Cmd_AddCommand("vr_gamecode", progs::gameCode_f);
-    Cmd_AddCommand("vr_forcegrab_grid_stats", progs::forcegrabGridStats_f);
     Cmd_AddCommand("vr_modelmetadata_test", modelmeta::test_f);
     Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
     Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
@@ -2924,8 +2871,6 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_blood_emitters", particles::bloodEmitters_f);
     Cmd_AddCommand("vr_particle_jobs_test", particles::jobsTest_f);
     Cmd_AddCommand("vr_hotblade_report", hotblade::report_f);
-    Cmd_AddCommand("vr_test_remove", progs::testRemove_f);
-    Cmd_AddCommand("vr_model_check", progs::modelCheck_f);
     Cmd_AddCommand("vr_test_dialog", testDialog_f);
     Cmd_AddCommand("vr_test_confirm", testConfirm_f);
     anchor::registerCommands();
@@ -3904,7 +3849,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::prepare::frame();         // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.
     qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading,
-                              sv.active ? sv.name : cl.mapname);
+                              svstatus::local().mapOr(cl.mapname));
     qvr::warmup::frame();
     qvr::motion::hostFrameEnd();
     qvr::animrec::hostFrameEnd(); // the animation recorder's frame, its countdown, its preview's clock

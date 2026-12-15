@@ -1,7 +1,6 @@
 # Shrink only. Move each audited module to modules.txt.
 vr/vr_adtank
 vr/vr_agarmor
-vr/vr_axestick
 vr/vr_backend_mock
 vr/vr_beastarmour
 vr/vr_builtins
@@ -11,7 +10,6 @@ vr/vr_flatkick
 vr/vr_flatpress
 vr/vr_flatpress_test
 vr/vr_humlook
-vr/vr_main
 vr/vr_mpavatar
 vr/vr_mptest
 vr/vr_portals

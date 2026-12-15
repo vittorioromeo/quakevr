@@ -1,6 +1,7 @@
 // vr_server.hpp -- server-side Quake VR state shared with other VR sources.
 
 #pragma once
+#include "vr_server_init.hpp"
 
 #if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only header included by client code"
@@ -25,7 +26,6 @@ namespace qvr::server
 // Called when a server finishes spawning: model precaches made so far are known to clients.
 void onSpawnServerAfterLoad();
 
-void init(); // registers commands
 
 // The latest VR move of the client `player` is (its head, hands, muzzles, VR bits, teleport and
 // room-scale moves), or nullptr for a client that sent none. Whatever the progs: the engine's own

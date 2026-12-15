@@ -28,4 +28,11 @@ struct Status
 [[nodiscard]] Status local();
 [[nodiscard]] int    freeSlots();
 [[nodiscard]] int    arenaWave();
+// The server's entities: in use, and of kinds that pile up in play.
+struct EdictCounts
+{
+    int inUse{-1}, highest{-1}, monsters{0}, corpses{0}, heads{0}, gibs{0}, missiles{0}, thrown{0};
+};
+
+[[nodiscard]] EdictCounts countEdicts();
 } // namespace qvr::svstatus

@@ -6,6 +6,10 @@
 // VR_ClientPingMs). The pings are the server's own measure of each player's moves (sv_user.c's ping_times), as the
 // scoreboard's `ping`.
 
+#include "gl_model.h"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -21,6 +25,49 @@
 
 namespace qvr::svstatus
 {
+EdictCounts countEdicts()
+{
+    EdictCounts e;
+    if (!sv.active || !sv.qcvm.progs)
+    {
+        return e;
+    }
+    progs::ServerVm serverVm;
+    e.inUse   = 0;
+    e.highest = qcvm->num_edicts;
+    progs::forEachEdict(1,
+                        [&](edict_t* ent)
+    {
+        e.inUse++;
+        const char*     classname  = PR_GetString(ent->v.classname);
+        const int       modelindex = static_cast<int>(ent->v.modelindex);
+        const qmodel_t* model      = modelindex > 0 && modelindex < MAX_MODELS ? sv.models[modelindex] : nullptr;
+        const char*     modelPath  = modelindex > 0 && modelindex < MAX_MODELS ? sv.model_precache[modelindex] : "";
+        const auto      info       = model ? modelmeta::get(model) : modelmeta::describePath(modelPath);
+        if (!ZA_STRNCMP(classname, "monster_", 8))
+        {
+            (ent->v.deadflag != 0.f || ent->v.health <= 0.f ? e.corpses : e.monsters)++;
+        }
+        else if (info.has(modelmeta::Trait::Head))
+        {
+            e.heads++;
+        }
+        else if (info.has(modelmeta::Trait::Gib) || info.has(modelmeta::Trait::Limb))
+        {
+            e.gibs++;
+        }
+        else if (!ZA_STRCMP(classname, "thrown_weapon"))
+        {
+            e.thrown++;
+        }
+        else if (static_cast<int>(ent->v.movetype) == MOVETYPE_FLYMISSILE)
+        {
+            e.missiles++;
+        }
+    });
+    return e;
+}
+
 bool Status::onMap(const char* name) const
 {
     return active && !q_strcasecmp(mapName, name);

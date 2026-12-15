@@ -1568,7 +1568,7 @@ int view::secondGripCount(qmodel_t* model)
     return n;
 }
 
-bool view::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, glm::vec3& second, int& secondType)
+bool qvr::modelgrip::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, glm::vec3& second, int& secondType)
 {
     const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
     if (slot < 0 || slot == weapons::fistSlot())
@@ -1579,11 +1579,11 @@ bool view::weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& bu
     entity_t e{};
     e.model = model;
     e.scale = ENTSCALE_DEFAULT;
-    muzzle  = anchorPosition(e,
-                             false,
-                             1.f,
-                             weapons::anchor(slot, Key::MuzzleAnchor),
-                             weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
+    muzzle  = view::anchorPosition(e,
+                                   false,
+                                   1.f,
+                                   weapons::anchor(slot, Key::MuzzleAnchor),
+                                   weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
     // Its butt: the middle of its points within a unit of its rearmost along the line from its handle to the muzzle.
     butt                 = glm::vec3{0.f};
     const glm::vec3 axis = glm::normalize(muzzle + glm::vec3{0.f, 0.f, 1e-6f});

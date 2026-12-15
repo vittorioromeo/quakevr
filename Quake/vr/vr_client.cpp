@@ -112,7 +112,7 @@
 #include "vr_testbatch.hpp"
 #include "vr_tips.hpp"
 #include "vr_throw.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
 #include "vr_walljump.hpp"

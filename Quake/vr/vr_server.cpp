@@ -4279,6 +4279,11 @@ void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[
 
 void init()
 {
+    Cmd_AddCommand("vr_prop_query_test", progs::propQueriesTest_f);
+    Cmd_AddCommand("vr_gamecode", progs::gameCode_f);
+    Cmd_AddCommand("vr_forcegrab_grid_stats", progs::forcegrabGridStats_f);
+    Cmd_AddCommand("vr_test_remove", progs::testRemove_f);
+    Cmd_AddCommand("vr_model_check", progs::modelCheck_f);
     Cmd_AddCommand("vr_dumpplayer", dumpPlayer_f);
     Cmd_AddCommand("vr_think_spread_stats", VR_ThinkSpreadStats); // vr_physics.cpp
     Cmd_AddCommand("vr_net_stats", netStats_f);

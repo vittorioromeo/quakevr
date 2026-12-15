@@ -12200,3 +12200,9 @@ Started, spawned a grunt, played, queried and exited in the flatscreen mock. Fla
 Pass only the model and transform for a loose reverse grip, and query a model's second grip without exposing client entities to physics or ragdoll simulation. Both sides use the same authored rig measurements.
 
 Two-hand grip state, multiplayer melee 37, foehold 14, seat 86 plus matrix and all builds passed. Grab repositioning remains unreliable on the crate, barrel and grunt (12/16 here, 10/16 on the earlier ddc1aa9832 executable, both zero moves).
+
+### Embedding, startup and the last explicit bridge (2026-12-15)
+
+Bind embedded weapon observations to the owner's loopback seat. Keep client stats, model samples and text overlay separate from server simulation. Move entity profiling and server commands out of client startup. The old client movement bridge now builds as a predicted client module using the client trace header.
+
+Both save-load cases, dual wield 16, held 15, seats 86 plus matrix and all 106 probes passed. Prediction missed a jump timing and timed out at the lift during concurrent builds, then passed all 31 unchanged in isolation. Windows development, both release checks and Android native built.

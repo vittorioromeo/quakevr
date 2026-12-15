@@ -1,3 +1,4 @@
+#include "vr_axestick_pose.hpp"
 // vr_axestick.cpp -- thrown axes stick: see vr_axestick.hpp and docs/vr-port/archive/ROUND21.md, "Thrown axes stick" and
 // "Thrown axes: the blade decides".
 //
@@ -49,7 +50,6 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "world.h"
@@ -65,7 +65,6 @@
 
 #include "vr_box3d.hpp"
 #include "vr_lines.hpp"
-#include "vr_text3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_embed.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -81,10 +80,9 @@
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_protocol.hpp"
-#include "vr_seat.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
-#include "vr_view.hpp"
+#include "vr_grip_geometry.hpp"
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -339,14 +337,14 @@ constexpr za::SizeT maxSamples    = 256;
     return s;
 }
 
-// A point's blade, from the weapon's Muzzle anchor and offset (view::weaponLocalGeometry: as drawn from its origin,
-// where a hand holds it; turned back into its model's own space, as the drawn transform is a scale and a move).
+// A point's blade, from the weapon's Muzzle anchor and offset (modelgrip::weaponLocalGeometry: as drawn from its
+// origin, where a hand holds it; turned back into its model's own space, as the drawn transform is a scale and a move).
 [[nodiscard]] Blade pointBlade(edict_t* ent, qmodel_t* model, int slot)
 {
     Blade     b;
     glm::vec3 muzzle{0.f}, butt{0.f}, second{0.f};
     int       secondType = 0;
-    if (!view::weaponLocalGeometry(model, muzzle, butt, second, secondType) || glm::length(muzzle) < 1.f)
+    if (!modelgrip::weaponLocalGeometry(model, muzzle, butt, second, secondType) || glm::length(muzzle) < 1.f)
     {
         return b;
     }
@@ -2314,12 +2312,14 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     // settings' angles). sysseat (part B top 10, Embed 3): as the stabbing player's own seat drew it (ent.owner's seat,
     // splitscreen's too); a remote client's or a bot's: QC's place (no seat here drew his weapon).
     edict_t*  player = PROG_TO_EDICT(ent->v.owner);
-    const int seatOf = player != qcvm->edicts && !player->free ? seat::localSeatOf(NUM_FOR_EDICT(player)) : -1;
-    const view::DrawnWeapon* dw = seatOf >= 0 && (hand == 0 || hand == 1) ? &view::drawnWeaponOf(seatOf, hand) : nullptr;
-    glm::vec3   drawnAt, drawnAngles;
-    const char* placed  = "its own place"; // (vr_debug_axestick: which of the three placed the blade)
-    bool        carried = false;           // a blade carried in the hand (a loose bayonet), placed on it below
-    if (dw && dw->model && dw->model == modelOf(ent) && dw->when >= 0.0 && vr_gametime - dw->when <= 0.5)
+    const int seatOf = player != qcvm->edicts && !player->free ? progs::loopbackSeat(player) : -1;
+
+    Pose        pose;
+    const auto  placement = drawnPose(seatOf, hand, modelOf(ent), pose);
+    const char* placed    = "its own place"; // (vr_debug_axestick: which of the three placed the blade)
+    bool        carried   = false;           // a blade carried in the hand (a loose bayonet), placed on it below
+
+    if (placement == Placement::Hand)
     {
         placed = "as drawn, on the move's hand";
         glm::vec3 handAt;
@@ -2327,18 +2327,19 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
         heldpose::handPose(player, hand, handAt, handAxes);
         glm::mat4 handMat{handAxes};
         handMat[3]        = glm::vec4{handAt, 1.f};
-        const glm::mat4 m = handMat * dw->inHand;
+        const glm::mat4 m = handMat * pose.inHand;
         const glm::mat3 turn{glm::normalize(glm::vec3{m[0]}),
                              glm::normalize(glm::vec3{m[1]}),
                              glm::normalize(glm::vec3{m[2]})};
         store(glm::vec3{m[3]}, ent->v.origin);
         held::anglesFromAxes(turn, ent->v.angles, false);
     }
-    else if (seatOf >= 0 && hand >= 0 && view::drawnWeaponPlaceOf(seatOf, hand, modelOf(ent), drawnAt, drawnAngles))
+
+    else if (placement == Placement::World)
     {
         placed = "where drawn";
-        store(drawnAt, ent->v.origin);
-        store(drawnAngles, ent->v.angles);
+        store(pose.origin, ent->v.origin);
+        store(pose.angles, ent->v.angles);
     }
     else if ((hand == 0 || hand == 1) && player != qcvm->edicts && !player->free && f.carry_offset >= 0 &&
              f.carry_player >= 0 && PROG_TO_EDICT(fieldInt(ent, f.carry_player)) == player &&
@@ -2570,7 +2571,7 @@ void calcStats(edict_t* player, int* statsi)
     }
     // (A local player's arms, as his own seat's avatar solved them (sysseat, part B Embed 4: every splitscreen seat's,
     // not only the host's first): how far each hand drawn on a blade is past its stretched arm. QC lets go.)
-    const int seatOf = seat::localSeatOf(NUM_FOR_EDICT(player));
+    const int seatOf = progs::loopbackSeat(player);
     if (f.vr_embed_armgap >= 0 && seatOf >= 0)
     {
         setFieldVec(player,
@@ -2740,37 +2741,6 @@ void serverFrame(bool worldRan)
     }
 }
 
-// `text`'s lines (split at \n and wrapped) one under another from `at`, facing `eye`; the overlay itself draws one line.
-static void overlayLines(const char* text, glm::vec3 at, const glm::vec3& eye, float scale, int wrap, float step)
-{
-    const glm::vec3 toText = at - eye;
-    const glm::vec3 turn{0.f, glm::degrees(za::atan2(toText.y, toText.x)), 0.f};
-    char            row[96];
-    int             n = 0;
-    for (const char* c = text;; c++)
-    {
-        const bool end = !*c || *c == '\n';
-        if (!end)
-        {
-            row[n++] = *c;
-        }
-        if (end || n >= za::min(wrap, static_cast<int>(sizeof(row)) - 1))
-        {
-            row[n] = 0;
-            if (n > 0)
-            {
-                text3d::queueOverlay(row, at, turn, scale);
-                at.z -= step;
-            }
-            n = 0;
-        }
-        if (!*c)
-        {
-            return;
-        }
-    }
-}
-
 void say(const char* fmt, ...)
 {
     if (!vr_debug_embed.value)
@@ -2883,28 +2853,6 @@ void debugDraw(const glm::vec3& eye, const glm::vec3& headAngles)
         const glm::vec3 at = eye + fw * 44.f + glm::vec3{0.f, 0.f, -8.f};
         overlayLines(panel, at, eye, 0.07f, 60, 2.2f);
     }
-}
-
-int heldStat(int hand)
-{
-    return hand == HAND_MAIN || hand == HAND_OFF
-               ? cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_EMBEDMAIN : protocol::STAT_QVR_EMBEDOFF]
-               : 0;
-}
-
-int heldEnt(int hand)
-{
-    return heldStat(hand) / 8;
-}
-
-bool heldInRagdoll(int hand)
-{
-    return (heldStat(hand) & 4) != 0;
-}
-
-bool handOnBlade(int hand)
-{
-    return heldStat(hand) > 0;
 }
 
 } // namespace qvr::axestick
