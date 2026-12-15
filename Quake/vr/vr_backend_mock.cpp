@@ -1,3 +1,6 @@
+#include "vr_seat_observations.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_mock_targets.hpp"
 // vr_backend_mock.cpp -- desktop stand-in for an XR runtime.
 //
 // Reports a standing head and two hands held in front of the body, and renders the eyes into
@@ -34,8 +37,6 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -55,7 +56,6 @@
 #include "vr_bladeedit.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_profile.hpp"
-#include "vr_progs.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -668,35 +668,6 @@ void mockLook_f()
 // [<azimuth>]": its fingertip `units` (2) off the other gun's ammo button, in front of its face, beside it or behind
 // it, or `degrees` off its face (0 front, 180 behind) turned `azimuth` degrees round it (vr_weapon_button_cone).
 
-// The thrown_weapon nearest the player (the server's: its qcvm pushed), or null; `armed`: an armed monster's held
-// weapon (QC vr_ag_weapon) instead; `side` (armed): 0 either, 1 only one in a left hand, 2 only one in a right hand (QC
-// .vr_ag_left: a dual wielder's).
-edict_t* nearestThrownWeapon(bool armed = false, int side = 0)
-{
-    edict_t* player   = EDICT_NUM(1);
-    edict_t* best     = nullptr;
-    float    bestDist = 0.f;
-    progs::forEachEdict(svs.maxclients + 1,
-                        [&](edict_t* e)
-    {
-        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") != 0 || !e->v.modelindex)
-        {
-            return;
-        }
-        if (side != 0 && (progs::fieldFloatOr(e, progs::fields().vr_ag_left, 0.f) != 0.f) != (side == 1))
-        {
-            return;
-        }
-        const float d = glm::distance(geom::vec(e->v.origin), geom::vec(player->v.origin));
-        if (!best || d < bestDist)
-        {
-            best     = e;
-            bestDist = d;
-        }
-    });
-    return best;
-}
-
 // A remote client's (no server here: MP_PLAN.md B3f): the weapon model drawn nearest the player that is none of his own
 // view's (as the view's ground spots look for one), its client entity number; 0 none.
 int nearestClientWeapon()
@@ -731,7 +702,7 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     int         num  = 0;
     const char* name = "";
     glm::vec3   handle{0.f}; // (its origin: index -1)
-    if (!sv.active || svs.maxclients < 1)
+    if (!svstatus::local().supports(1))
     {
         num  = nearestClientWeapon();
         name = "a weapon (this client's entity)";
@@ -742,16 +713,8 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     }
     else
     {
-        qcvm_t* oldVm = nullptr;
-        PR_PushQCVM(&sv.qcvm, &oldVm);
-        edict_t* best = nearestThrownWeapon();
-        num           = best ? NUM_FOR_EDICT(best) : 0;
-        name          = best ? PR_GetString(best->v.netname) : "";
-        if (best)
-        {
-            handle = geom::vec(best->v.origin);
-        }
-        PR_PopQCVM(oldVm);
+
+        num = mocktargets::weaponSpot(seatobs::commandSeat(), handle, name);
     }
     if (!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
     {
@@ -763,98 +726,6 @@ bool weaponSpot(int index, float height, glm::vec3& out)
     }
     out.z += height * 0.01f * units::metresToUnits();
     Con_Printf("vr_mock_hand_to: %s, its hotspot %d: %.1f %.1f %.1f\n", name, index, out.x, out.y, out.z);
-    return true;
-}
-
-// `armed` (agweapon): an armed monster's held weapon, `fraction` from the end behind its grip (0, a gun's stock) to the
-// end ahead (1, its muzzle), at the middle of its slice there (in it, not on its top); `side` as nearestThrownWeapon's.
-// `ordered` (weaponpalmfwd): a lying weapon's fraction ordered so too (0 behind, 1 its model's forward end).
-bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = false, int side = 0, bool ordered = false)
-{
-    if (!sv.active || svs.maxclients < 1)
-    {
-        return false;
-    }
-    qcvm_t* oldVm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldVm);
-    edict_t*              best = nearestThrownWeapon(armed, side);
-    za::Vector<glm::vec3> verts;
-    const bool            found = best && held::drawnVertices(best, verts) && !verts.empty();
-    glm::vec3             ahead{1.f, 0.f, 0.f};
-    const char*           name = found ? PR_GetString(best->v.netname) : "";
-    if (found)
-    {
-        // (In its axes from its origin: to the world. An armed monster's: where it is drawn (disarmhull::weapon, the place
-        // its disarm and grab volume is read at: the hand goes where you see the weapon), else the server's place.)
-        glm::mat3          axes = held::axesFromAngles(best->v.angles, false);
-        glm::vec3          origin{best->v.origin[0], best->v.origin[1], best->v.origin[2]};
-        disarmhull::Placed placed;
-        if (armed && disarmhull::weapon(best, placed))
-        {
-            axes   = placed.axes;
-            origin = placed.origin;
-        }
-        ahead = axes[0];
-        for (glm::vec3& v : verts)
-        {
-            v = origin + axes * v;
-        }
-    }
-    PR_PopQCVM(oldVm);
-    if (!found)
-    {
-        return false;
-    }
-    glm::vec3 centre{0.f};
-    for (const glm::vec3& v : verts)
-    {
-        centre += v;
-    }
-    centre /= static_cast<float>(verts.size());
-    const auto farthest = [&](const glm::vec3& from)
-    {
-        glm::vec3 pick = from;
-        for (const glm::vec3& v : verts)
-        {
-            if (glm::distance(v, from) > glm::distance(pick, from))
-            {
-                pick = v;
-            }
-        }
-        return pick;
-    };
-    glm::vec3 a = farthest(centre);
-    glm::vec3 b = farthest(a);
-    if ((armed || ordered) && glm::dot(b - a, ahead) < 0.f)
-    {
-        const glm::vec3 t = a; // (0 behind, 1 ahead)
-        a                 = b;
-        b                 = t;
-    }
-    const glm::vec3 axis = glm::normalize(b - a + glm::vec3{0.f, 0.f, 1e-6f});
-    const glm::vec3 at   = glm::mix(a, b, fraction);
-    // Its slice there (the drawn points within a unit and a half along its length): their middle, and its top.
-    glm::vec3 mid{0.f};
-    float     top = -1e9f;
-    int       n   = 0;
-    for (const glm::vec3& v : verts)
-    {
-        if (za::fabs(glm::dot(v - at, axis)) <= 1.5f)
-        {
-            mid += v;
-            top = za::fmax(top, v.z);
-            n++;
-        }
-    }
-    out = n ? glm::vec3{mid.x / n, mid.y / n, armed ? mid.z / n : top} : at;
-    out.z += height * 0.01f * units::metresToUnits();
-    Con_Printf("vr_mock_hand_to: %s, %.2f of the way along (%.1f units long): %.1f %.1f %.1f\n",
-               name,
-               fraction,
-               glm::distance(a, b),
-               out.x,
-               out.y,
-               out.z);
     return true;
 }
 
@@ -923,7 +794,7 @@ HandFollow handFollow[HAND_COUNT];
 
 void followFrame()
 {
-    if (!sv.active || svs.maxclients < 1)
+    if (!svstatus::local().supports(1))
     {
         return;
     }
@@ -940,10 +811,8 @@ void followFrame()
                              : f.part;
         glm::vec3 target{0.f};
         int       num = 0;
-        {
-            progs::ServerVm serverVm;
-            num = box3d::ragdollPartCentre(geom::vec(progs::playerEdict()->v.origin), part, target);
-        }
+
+        num = mocktargets::ragdoll(seatobs::commandSeat(), part, target);
         if (num)
         {
             target.z += f.over;
@@ -1281,52 +1150,19 @@ void handToAmmoOrLoadPort(int hand, bool ammoPouch, bool loadPortMid)
 // test).
 void handToNearest(int hand)
 {
-    qcvm_t* oldVm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldVm);
-    const edict_t*  player = EDICT_NUM(1);
-    const glm::vec3 from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    glm::vec3       target{0.f};
-    float           best  = 1e30f;
-    int             found = 0;
-    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+
+    glm::vec3  target{};
+    const bool head  = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
+    const int  found = mocktargets::nearest(seatobs::commandSeat(), Cmd_Argv(3), head, target);
+    if (found < 0)
     {
-        const edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), Cmd_Argv(3)) != 0)
-        {
-            continue;
-        }
-        // (Not one already taken: a pickup put in the pack stays, undrawn and not solid, until it is removed or comes
-        // back: room 8's second box of shells found the first, collected, by the hand at the holster.)
-        if (!*PR_GetString(e->v.model) && static_cast<int>(e->v.solid) == SOLID_NOT)
-        {
-            continue;
-        }
-        const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        if (glm::distance(at, from) < best)
-        {
-            best   = glm::distance(at, from);
-            target = at;
-            found  = i;
-        }
+        Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), -found);
+        return;
     }
-    PR_PopQCVM(oldVm);
     if (!found)
     {
         Con_Printf("vr_mock_hand_to: no %s\n", Cmd_Argv(3));
         return;
-    }
-    // ("head": the middle of its head zone, the neck snap's: foegrab::headZoneCentre; then `units` over it.)
-    const bool head = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
-    if (head)
-    {
-        PR_PushQCVM(&sv.qcvm, &oldVm);
-        const bool zone = foegrab::headZoneCentre(EDICT_NUM(found), target);
-        PR_PopQCVM(oldVm);
-        if (!zone)
-        {
-            Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), found);
-            return;
-        }
     }
     target.z += Cmd_Argc() >= 5 + (head ? 1 : 0) ? Q_atof(Cmd_Argv(4 + (head ? 1 : 0))) : 0.f;
     // ("nearest <class> <units> palm": the palm's middle there, not the hand's point (hands::palmPoint): a fist closing
@@ -1402,26 +1238,25 @@ void handToRagdollOrBy(int hand, bool by)
     {
         target = st.pos[hand] + glm::vec3{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5))};
     }
-    else if (sv.active && svs.maxclients >= 1)
+    else if (svstatus::local().supports(1))
     {
-        qcvm_t* oldVm = nullptr;
-        PR_PushQCVM(&sv.qcvm, &oldVm);
         // (Part "near": the one nearest the hand; "head": its rig's head; "neck": its head's joint; a name (its
         // beginning, e.g. "shin_r"): the first part so named; else its number.)
-        const edict_t* player  = progs::playerEdict();
-        const char*    which   = Cmd_Argv(3);
-        const bool     nearest = !q_strcasecmp(which, "near");
-        const bool     named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
-                                 ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
-        const int num = box3d::ragdollPartCentre(nearest ? hands::current().pos[hand] : geom::vec(player->v.origin),
-                                                 nearest                        ? -1
-                                                 : named                        ? -4
-                                                 : !q_strcasecmp(which, "head") ? -2
-                                                 : !q_strcasecmp(which, "neck") ? -3
-                                                                                : Q_atoi(which),
-                                                 target,
-                                                 named ? which : nullptr);
-        PR_PopQCVM(oldVm);
+        const char* which   = Cmd_Argv(3);
+        const bool  nearest = !q_strcasecmp(which, "near");
+        const bool  named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
+                              ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
+
+        const int num = mocktargets::ragdoll(seatobs::commandSeat(),
+                                             nearest                        ? -1
+                                             : named                        ? -4
+                                             : !q_strcasecmp(which, "head") ? -2
+                                             : !q_strcasecmp(which, "neck") ? -3
+                                                                            : Q_atoi(which),
+                                             target,
+
+                                             nearest ? &hands::current().pos[hand] : nullptr,
+                                             named ? which : nullptr);
         if (!num)
         {
             Con_Printf("vr_mock_hand_to: no ragdoll, or no such part\n");
@@ -1547,7 +1382,7 @@ void mockHandTo_f()
         handToAmmoOrLoadPort(hand, ammoPouch, loadPortMid);
         return;
     }
-    if (nearestOf && hand >= 0 && sv.active && svs.maxclients >= 1)
+    if (nearestOf && hand >= 0 && svstatus::local().supports(1))
     {
         handToNearest(hand);
         return;
@@ -1651,7 +1486,8 @@ void mockHandTo_f()
                             : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
                                                                   : 0)
                          : 0;
-    if (weapon && !weaponPoint(Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
+    if (weapon &&
+        !mocktargets::weaponPoint(seatobs::commandSeat(), Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;
@@ -1714,53 +1550,6 @@ void mockHandAim_f()
 }
 
 // The middle of the live monster nearest the player (false: none).
-bool nearestMonster(glm::vec3& out)
-{
-    if (!sv.active)
-    {
-        return false;
-    }
-    const progs::ServerVm vm;
-    const edict_t*        player = progs::playerEdict();
-    const glm::vec3       from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    const auto            middle = [](const edict_t* e)
-    {
-        return glm::vec3{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f,
-                         (e->v.absmin[1] + e->v.absmax[1]) * 0.5f,
-                         (e->v.absmin[2] + e->v.absmax[2]) * 0.5f};
-    };
-    float          best    = 1e30f;
-    const edict_t* nearest = progs::nearestBy(svs.maxclients + 1,
-                                              1e30f,
-                                              [&](const edict_t* e)
-    {
-        // (Not a training dummy, vr_dummy: it never dies; vrtutorial's in room 12b, nearer through the wall than the
-        // arena's next wave, drew the playtest's walk out of the arena between waves.)
-        const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f &&
-                          ZA_STRCMP(PR_GetString(e->v.classname), "vr_dummy") != 0;
-        return live ? glm::distance(middle(e), from) : 1e30f;
-    },
-                                              &best);
-    if (nearest)
-    {
-        out = middle(nearest);
-    }
-    return best < 1e29f;
-}
-
-// The middle of part `part` of the ragdoll nearest the player (vr_mock_hand_aim's "ragdoll"; false: none).
-bool ragdollPartTarget(int part, glm::vec3& out)
-{
-    if (!sv.active)
-    {
-        return false;
-    }
-    progs::ServerVm serverVm;
-    const edict_t*  player = progs::playerEdict();
-    const bool      found  = box3d::ragdollPartCentre(geom::vec(player->v.origin), part, out) != 0;
-    return found;
-}
-
 // A frame of vr_mock_hand_aim: the hand's orientation turned (most of the way) from its aim last frame to the target.
 void aimFrame()
 {
@@ -1773,7 +1562,8 @@ void aimFrame()
     {
         MockAim&  a      = mockAim[h];
         glm::vec3 target = a.point;
-        if (!a.on || (a.monster && !nearestMonster(target)) || (a.part > -4 && !ragdollPartTarget(a.part, target)))
+        if (!a.on || (a.monster && !mocktargets::nearestMonster(seatobs::commandSeat(), target)) ||
+            (a.part > -4 && !mocktargets::ragdoll(seatobs::commandSeat(), a.part, target)))
         {
             continue;
         }
@@ -1884,7 +1674,7 @@ void mockTurnTo_f()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (nearestMonster(m))
+        if (mocktargets::nearestMonster(seatobs::commandSeat(), m))
         {
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
@@ -1905,16 +1695,16 @@ void turnFrame()
     }
     if (glm::vec3 m; mockTurn.monster)
     {
-        if (!nearestMonster(m))
+        if (!mocktargets::nearestMonster(seatobs::commandSeat(), m))
         {
             mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
             return;
         }
-        qcvm_t* oldVm = nullptr; // (the server's player: where it is now)
-        PR_PushQCVM(&sv.qcvm, &oldVm);
-        const edict_t* player = EDICT_NUM(1);
-        const float    px = player->v.origin[0], py = player->v.origin[1];
-        PR_PopQCVM(oldVm);
+
+        glm::vec3 position;
+        if (!mocktargets::origin(seatobs::commandSeat(), position))
+            return;
+        const float px = position.x, py = position.y;
         // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): m: filled by nearestMonster, which returned true
         mockTurn.yaw = glm::degrees(glm::atan(m.y - py, m.x - px));
     }
@@ -1939,18 +1729,17 @@ void turnFrame()
 void walkFrame()
 {
     turnFrame();
-    if (!mockWalk.on || !sv.active)
+    if (!mockWalk.on || !svstatus::local().active)
     {
         return;
     }
-    qcvm_t* oldVm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldVm);
-    const edict_t*  player = progs::playerEdict();
-    const glm::vec3 at{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    PR_PopQCVM(oldVm);
+
+    glm::vec3 at;
+    if (!mocktargets::origin(seatobs::commandSeat(), at))
+        return;
     if (glm::vec3 m; mockWalk.monster)
     {
-        if (!nearestMonster(m))
+        if (!mocktargets::nearestMonster(seatobs::commandSeat(), m))
         {
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;
@@ -1961,24 +1750,8 @@ void walkFrame()
     if (mockWalk.klass[0])
     {
         // the nearest entity of that classname (its box's middle)
-        float best = mockWalk.within;
-        PR_PushQCVM(&sv.qcvm, &oldVm);
-        progs::forEachEdict(svs.maxclients + 1,
-                            [&](const edict_t* e)
-        {
-            if (ZA_STRCMP(PR_GetString(e->v.classname), mockWalk.klass) != 0)
-            {
-                return;
-            }
-            const glm::vec2 mid{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f, (e->v.absmin[1] + e->v.absmax[1]) * 0.5f};
-            if (glm::distance(mid, glm::vec2{at.x, at.y}) < best)
-            {
-                best            = glm::distance(mid, glm::vec2{at.x, at.y});
-                mockWalk.target = mid;
-            }
-        });
-        PR_PopQCVM(oldVm);
-        if (best >= mockWalk.within)
+
+        if (!mocktargets::walkTarget(mockWalk.klass, at, mockWalk.within, mockWalk.target))
         {
             mockWalk.on                     = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};

@@ -544,3 +544,7 @@ server authoritative vr/vr_builtins
 client local vr/vr_builtins_client
 client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
+server authoritative vr/vr_portals
+client local vr/vr_portals_view
+client local vr/vr_backend_mock
+server authoritative vr/vr_backend_mock_server

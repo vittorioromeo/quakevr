@@ -12236,3 +12236,9 @@ The two-seat tank test and seat matrix passed. The old tank_hose_cut scene is ab
 Bind animation events, flat throw effects, flame shape contacts and held diagnostics to the subject's loopback seat. Extract model-only queries and dedicated client cvar defaults. Move server lockstep, network counters and edict reporting out of the harness client. Validate the weapon record offset before reading the clip.
 
 Dedicated 11, held 15, lockstep 20, animator 3, seats 87 plus matrix, release and Android builds passed. Previous eaa9212f70 and new binaries failed the same checks for the quick rock drop (4), off-grip pickups and sword (3) and detach flame (1).
+
+### Portal scene and mock input (2026-12-15)
+
+Keep gate building, trigger state and server visibility separate from ranking cameras, mask geometry, lighting and rendering. The client sees read-only sides and exits. Scope inspection and mock walk, aim, grab and ragdoll targets to the requester's connection. Android linking caught a symbol collision between the read-only aliases and the backing arrays, now fixed.
+
+Self view 11, turned exit 2, teleporter rendering 13 and flat gate 5 passed. Ghost body 4, weapon catch checks, seat 87 plus matrix and all builds passed.
