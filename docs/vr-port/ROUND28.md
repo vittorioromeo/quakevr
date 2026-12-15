@@ -11904,3 +11904,9 @@ Windows dev and release builds, Android native, 65 boundary probes, both practic
 The primary connection publishes model flags, the early precache and the ready map. Server spawn uses its own flags. Disconnect, demo stop and world teardown clear the replica. Carved visibility is shared, with server-only entity selection. The held-model query now belongs to the client and voice notes inspect the selected server player.
 
 Windows dev and both release checks, Android native, 75 boundary probes, 254 seat-map checks, world cells, relighting, traces, signon and all ten selected multiplayer scenarios passed. The door suite passed 47/48. VR traversal failed twice then passed unchanged. The earlier binary also missed the Quoth pose pin by 3.66 units with both spawned enemies matching the reference exactly.
+
+### Cut weeds where they grew (2026-12-15)
+
+On start, an empty area of the same tiled face as a weed produced one cut and one clipping at (68, 428, -60). The solid cover trace still passed because the tile itself is exposed. Grout and height-masked growth now index actual roots by cut cell as chunks stream in. Check nearby roots on this floor, including their height, burn and carve state, before writing the cut or triggering sound. Drop the clipping at the weed. No allocations on the sweep path.
+
+The regression inspects generated geometry independently and checks both a bare tile and a real weed on the same face. Mock VR 29/29, flatscreen 24/24, texture marks 12/12 plus 3/3 after restart. Windows dev and both release compile checks passed.

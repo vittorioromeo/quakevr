@@ -1054,6 +1054,7 @@ struct BuiltBlade
     int           surf{0};
     int           texSlot{-1};
     bool          grout{false};
+    bool          masked{false};    // real land blades in grout or a texture height band
     bool          tuftStart{false}; // the first blade of a land tuft (the tufts' count)
 };
 
@@ -1086,8 +1087,21 @@ GrowScratch growScratch;
 // carve never grows a chunk again (it did at a chunk's first carve: the whole chunk, on the frame of the blast), and
 // which of them are left out (`gone`: empty while none is), so a carve checks only the blades in the cells that
 // changed. seat-shared: the grass geometry's.
+// Short lists by cut cell. Only masked growth needs them. A tuft's centre owns the
+// chunk, so its roots may fall just across an edge. Hash world cells, not centres.
+constexpr za::U32     cutBuckets = 256;
+[[nodiscard]] za::U32 cutBucket(int gx, int gy)
+{
+    return (static_cast<za::U32>(gx) + 37u * static_cast<za::U32>(gy)) % cutBuckets;
+}
+struct CutLink
+{
+    za::U32 index;
+    za::U32 next;
+};
 struct ChunkBlades
 {
+    za::Vector<CutLink>       roots; // first cutBuckets entries are heads, zero ends a list
     za::Vector<GrassInstance> all;
     za::Vector<za::U8>        gone;         // per blade: left out of the buffer (empty: none)
     za::U32                   goneCount{0}; // how many
@@ -1575,7 +1589,7 @@ void growGrout(const qmodel_t*         m,
                 {
                     inst.lightStyles[i] = lmStyles[i];
                 }
-                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, true, false});
+                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, true, true, false});
                 ++made;
             }
         }
@@ -1827,7 +1841,7 @@ void growTufts(const qmodel_t*         model,
                 {
                     inst.lightStyles[i] = lmStyles[i];
                 }
-                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, false, first});
+                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, false, banded && !isWater, first});
                 first = false;
                 ++made;
             }
@@ -2002,7 +2016,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
 }
 
 // A chunk's bounds and count from its blades.
-[[nodiscard]] GrassChunk chunkFromBlades(const ChunkKey& key, const za::Vector<BuiltBlade>& list)
+[[nodiscard]] GrassChunk chunkFromBlades(const ChunkKey& key, const za::Vector<BuiltBlade>& list, za::U32& masked)
 {
     GrassChunk c{};
     c.cx    = key.cx;
@@ -2012,6 +2026,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
     c.maxs  = glm::vec3{-1e9f};
     for (const BuiltBlade& blade : list)
     {
+        masked += blade.masked ? 1u : 0u;
         const glm::vec3 p{blade.inst.posHeight};
         // (the tallest blade, height x2 at vr_grass_height 2, bent over: its reach)
         const float pad = blade.inst.posHeight.w * 2.0f + 8.f;
@@ -2179,13 +2194,29 @@ void freeChunk(const za::SizeT i)
 // grown again).
 void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const double growMs)
 {
-    const double t0   = Sys_DoubleTime();
-    GrassChunk   c    = chunkFromBlades(key, blades);
-    ChunkBlades& kept = chunkBlades[key]; // (grassblast: all its blades stay here)
+    const double t0     = Sys_DoubleTime();
+    za::U32      masked = 0;
+    GrassChunk   c      = chunkFromBlades(key, blades, masked);
+    ChunkBlades& kept   = chunkBlades[key]; // (grassblast: all its blades stay here)
     kept.all.clear();
     kept.all.reserve(c.count);
+    kept.roots.clear();
+    if (masked)
+    {
+        kept.roots.reserve(cutBuckets + masked);
+        kept.roots.resize(cutBuckets, CutLink{});
+    }
     for (const BuiltBlade& b : blades)
     {
+        if (b.masked)
+        {
+            const auto& p      = b.inst.posHeight;
+            const auto  bucket = cutBucket(static_cast<int>(za::floor(p.x / burnmap::CELL)),
+                                           static_cast<int>(za::floor(p.y / burnmap::CELL)));
+            const auto  node   = static_cast<za::U32>(kept.roots.size());
+            kept.roots.pushBack(CutLink{static_cast<za::U32>(kept.all.size()), kept.roots[bucket].next});
+            kept.roots[bucket].next = node;
+        }
         kept.all.pushBack(b.inst);
     }
     kept.gone.clear();
@@ -7117,7 +7148,7 @@ BareFloorSweep sweepBareFloors(const float above)
     return out;
 }
 
-bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
+bool turfBelow(const glm::vec3& p, const float above, float& floorZ, bool* sparse)
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
     {
@@ -7142,10 +7173,59 @@ bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
         {
             continue;
         }
+        if (sparse)
+        {
+            const auto& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+            *sparse        = f.kind == SurfaceKind::Grout ||
+                             (f.kind == SurfaceKind::LandGrass && (kindBand(tk) < 1.f || tk.mark.low > 0.f));
+        }
         floorZ = floor.z;
         found  = true;
     }
     return found;
+}
+
+bool cutBlade(const glm::vec3& p, float floorZ, float height, glm::vec4& blade)
+{
+    const int       gx     = static_cast<int>(za::floor(p.x / burnmap::CELL));
+    const int       gy     = static_cast<int>(za::floor(p.y / burnmap::CELL));
+    const auto      bucket = cutBucket(gx, gy);
+    constexpr float reach  = burnmap::CELL * 0.5f;
+    // Include neighbouring chunks for roots offset from their tuft centres.
+    const auto  lo    = chunkOf(p.x - 2.f * reach, p.y - 2.f * reach);
+    const auto  hi    = chunkOf(p.x + 2.f * reach, p.y + 2.f * reach);
+    const float scale = za::clamp(vr_grass_height.value, 0.4f, 2.f);
+    float       best  = height;
+    for (int y = lo.cy; y <= hi.cy; ++y)
+        for (int x = lo.cx; x <= hi.cx; ++x)
+        {
+            const auto it = chunkBlades.find(ChunkKey{x, y});
+            if (it == chunkBlades.end() || it->second.roots.empty())
+                continue;
+            const auto& c = it->second;
+            for (auto i = c.roots[bucket].next; i; i = c.roots[i].next)
+            {
+                const auto id = c.roots[i].index;
+                if (!c.gone.empty() && c.gone[id])
+                    continue;
+                const auto& b = c.all[id];
+                const auto& r = b.posHeight;
+                if (r.w * scale <= best || za::floor(r.x / burnmap::CELL) != gx || za::floor(r.y / burnmap::CELL) != gy)
+                    continue;
+                const glm::vec3 n{b.normYaw};
+                const auto      root = glm::vec3{r} + n * 0.35f;
+                const glm::vec3 d    = root - glm::vec3{p.x, p.y, floorZ};
+                if (za::fabs(glm::dot(n, d)) > 0.5f || d.x * d.x + d.y * d.y > reach * reach)
+                    continue;
+                const float h = r.w * scale * (1.f - burnmap::read(root) * (1.f - burnmap::uniform1().x));
+                if (h > best)
+                {
+                    blade = glm::vec4{root, h};
+                    best  = h;
+                }
+            }
+        }
+    return best > height;
 }
 
 bool cutReachesTurf(const glm::vec3& p, const float floorZ)
@@ -7156,6 +7236,56 @@ bool cutReachesTurf(const glm::vec3& p, const float floorZ)
     const glm::vec3 tip{p.x, p.y, za::max(p.z, root.z + 0.5f)};
     const qmodel_t* model = state.builtModel;
     return model && !coverLineHits(model, model->hulls[0].firstclipnode, root, tip);
+}
+
+bool groutCutPair(glm::vec3& bare, glm::vec3& weed)
+{
+    // Test only. Inspect the render instances directly, independently of the cut lookup.
+    for (const auto& [key, chunk] : chunkBlades)
+    {
+        const auto faces = grassIndex.chunkFaces.find(key);
+        if (faces == grassIndex.chunkFaces.end() || chunk.all.empty())
+            continue;
+        const auto r = rectOf(key);
+        for (auto index : faces->second)
+        {
+            const auto& face = grassIndex.faces[index];
+            if (face.kind != SurfaceKind::Grout || face.n.z < 0.99999f)
+                continue;
+            const float z     = face.poly[0].z;
+            bool        found = false;
+            for (const auto& b : chunk.all)
+            {
+                const glm::vec3 root{b.posHeight};
+                if (b.lightWidth.a > 0.f && b.posHeight.w > 9.f && za::fabs(root.z + 0.35f - z) < 0.01f &&
+                    insidePoly(face.poly, face.n, root, 0.f))
+                {
+                    weed  = {root.x, root.y, z + 4.f};
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                continue;
+            for (float x = r.x0 + 20.f; x < r.x1 - 16.f; x += 8.f)
+                for (float y = r.y0 + 20.f; y < r.y1 - 16.f; y += 8.f)
+                {
+                    bare = {x, y, z + 4.f};
+                    if (!insidePoly(face.poly, face.n, bare, 0.f) || !cutReachesTurf(bare, z))
+                        continue;
+                    bool empty = true;
+                    for (const auto& b : chunk.all)
+                        if (za::fabs(b.posHeight.x - x) < 12.f && za::fabs(b.posHeight.y - y) < 12.f)
+                        {
+                            empty = false;
+                            break;
+                        }
+                    if (empty)
+                        return true;
+                }
+        }
+    }
+    return false;
 }
 
 bool chunkLive(const glm::vec3& p)
