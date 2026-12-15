@@ -237,7 +237,11 @@ Declare view state as `Replication::Local`, `Predicted` or `Replicated`. A world
 `seat::SharedWorld<T, seat::Replication::Authoritative>` or `Replication::Replicated`. It resets
 on ServerWorld by default, including load. A single client clearing does not reset a shared world.
 Use small independent values, a stable registration name and an entry
-`path|name reason` in `Misc/quakevr/seat_state_allowlist.txt`. That list cannot authorize a raw global.
+`path|name storage-type rationale` in `Misc/quakevr/seat_state_allowlist.txt`. The check rejects
+raw globals, duplicate and stale entries, and any change of storage type without review.
+Use `mem::AssetCache<T>` for model data shared by all players and invalidated on a game
+directory change. Per-player animation playback stays outside the asset cache.
+`jobs::Site` counts worker activity across the process and also needs a review entry.
 `seat::DebugOnly<T>` has no value or accessor in release builds.
 
 Use `seat::PerConnection<T, seat::Replication::Authoritative>` or `Replication::Replicated`

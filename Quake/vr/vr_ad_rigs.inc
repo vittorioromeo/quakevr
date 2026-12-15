@@ -1,7 +1,7 @@
 // Arcane Dimensions' monsters' ragdoll rigs (AD support; docs/vr-port/ARCANE_DIMENSIONS.md section 17): their seed
-// tables, included twice by vr_ragdoll.cpp: with QVR_AD_RIG_SEEDS the seeds (inside its anonymous namespace, as its own
+// tables, included twice by vr_ragdoll_rigs.cpp: with QVR_AD_RIG_SEEDS the seeds (inside its anonymous namespace, as its own
 // tables), without it their rows of seedTables[]. AD's models are read from AD's paks (progs/mon_*.mdl, model ids in
-// vr_ad_modelids.inc). Made as Quake VR's own (vr_ragdoll.cpp, "The seed tables"): RIG_PAK=<a pak of AD's monster
+// vr_ad_modelids.inc). Made as Quake VR's own (vr_ragdoll_rigs.cpp, "The seed tables"): RIG_PAK=<a pak of AD's monster
 // models> Misc/quakevr/ragdoll/rig.py mon_<name> [k], then rig.py mon_<name> mon_<name>_bones.json; the death frames
 // from AD's $frame lists (QC/ad/ad_mon_<name>.qc). The rest pose is frame 0 ($stand1): x forward, y left, z up.
 // A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
@@ -63,7 +63,7 @@ constexpr Seed adDcrossbowSeeds[] = {
 
 // AD's hunter ogre, the cleaver's (progs/mon_hogre.mdl: 1017 vertices; 24 clusters, bones 1.04): the long hammer in
 // the right hand, the pauldron on the chest. The hammer is loose (210..332, dropped as a chainsaw in his deaths:
-// vr_monstermods.cpp), so the hand bone is the fist (vr_ragdoll.cpp adoptPastPivot): its pivot at the wrist and its
+// vr_monstermods.cpp), so the hand bone is the fist (vr_ragdoll_rigs.cpp adoptPastPivot): its pivot at the wrist and its
 // middle the fist's, set by hand (they were the grip's and the hammer's: no cluster went to it, no ragdoll).
 constexpr Seed adHogreSeeds[] = {
     {"pelvis", -1, Joint::Root, {1.f, 0.f, 5.5f}, {1.f, 0.f, 5.5f}, {2.f, -0.2f, 13.f}, 0.f, 0.f, 0.f, 0.f, {}},
@@ -81,7 +81,7 @@ constexpr Seed adHogreSeeds[] = {
 };
 
 // AD's death guard (progs/mon_dguard.mdl: 585 vertices; 24 clusters, bones 0.72): the sword in the right hand, loose
-// (dropped in its deaths: vr_monstermods.cpp): the hand bone the fist (vr_ragdoll.cpp adoptPastPivot).
+// (dropped in its deaths: vr_monstermods.cpp): the hand bone the fist (vr_ragdoll_rigs.cpp adoptPastPivot).
 constexpr Seed adDguardSeeds[] = {
     {"pelvis", -1, Joint::Root, {2.1f, -0.5f, 0.8f}, {2.1f, -0.5f, 0.8f}, {1.4f, -0.1f, 8.1f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {3.3f, -0.2f, 15.4f}, {1.4f, -0.1f, 8.1f}, {5.5f, -0.1f, 19.4f}, 0.f, 35.f, 25.f, 0.f, {}},
@@ -98,7 +98,7 @@ constexpr Seed adDguardSeeds[] = {
 };
 
 // AD's hunter ogre, the mace's (progs/mon_hogremac.mdl: 1224 vertices; 24 clusters, bones 1.09): the mace in the right
-// hand, loose (dropped in his deaths: vr_monstermods.cpp): the hand bone the fist (vr_ragdoll.cpp adoptPastPivot).
+// hand, loose (dropped in his deaths: vr_monstermods.cpp): the hand bone the fist (vr_ragdoll_rigs.cpp adoptPastPivot).
 constexpr Seed adHogremacSeeds[] = {
     {"pelvis", -1, Joint::Root, {1.2f, 0.6f, 6.f}, {1.2f, 0.6f, 6.f}, {2.1f, 0.7f, 14.1f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {7.4f, -0.5f, 23.f}, {2.1f, 0.7f, 14.1f}, {5.7f, -0.1f, 23.7f}, 0.f, 35.f, 25.f, 0.f, {}},
@@ -144,7 +144,7 @@ constexpr Seed adSkullwizSeeds[] = {
 
 // AD's hunter ogre, the hammer's (progs/mon_hogreham.mdl: 1306 vertices; 24 clusters, bones 1.30): the hammer on his
 // shoulder in the right hand, loose (dropped in his deaths: vr_monstermods.cpp): the hand bone the fist
-// (vr_ragdoll.cpp adoptPastPivot).
+// (vr_ragdoll_rigs.cpp adoptPastPivot).
 constexpr Seed adHogrehamSeeds[] = {
     {"pelvis", -1, Joint::Root, {-0.3f, -0.5f, 6.6f}, {-0.3f, -0.5f, 6.6f}, {-0.2f, 0.2f, 13.9f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {3.5f, 0.f, 25.1f}, {-0.2f, 0.2f, 13.9f}, {1.2f, 2.1f, 22.f}, 0.f, 35.f, 25.f, 0.f, {}},
@@ -343,7 +343,7 @@ constexpr Seed adIcegolemSeeds[] = {
 // AD's death sergeant (progs/mon_dsergeant.mdl: 1265 vertices; 24 clusters, bones 1.10): the flail in the right hand
 // (vertices 870..1264) no bone of its own (its chain and ball were one, dangling, before it dropped the flail: a loose
 // piece now, as the hunter ogres' weapons, held alive and hidden in its deaths: vr_monstermods.cpp). The hand bone is
-// the fist (vr_ragdoll.cpp adoptPastPivot): its pivot at the wrist, its middle and end the fist's, set by hand (they
+// the fist (vr_ragdoll_rigs.cpp adoptPastPivot): its pivot at the wrist, its middle and end the fist's, set by hand (they
 // were the handle's: no cluster went to it, no ragdoll).
 constexpr Seed adDsergeantSeeds[] = {
     {"pelvis", -1, Joint::Root, {2.2f, -0.5f, 7.2f}, {2.2f, -0.5f, 7.2f}, {1.7f, 0.1f, 15.8f}, 0.f, 0.f, 0.f, 0.f, {}},

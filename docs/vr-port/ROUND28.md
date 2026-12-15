@@ -12352,3 +12352,10 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 - Moved installation selection and mounted folder matching into shared file access. Server progs and the disk cache no longer query client campaign state. Removed three compiled dependencies, leaving 621 server to client, 43 shared to client and 71 shared to server.
 - Dedicated co-op with a second empty quakevr folder passed 12 checks, campaign follow passed 15, and all 117 independent source checks passed. Both release checks, development, dedicated and Android native builds passed.
+
+### Shared skeletons and animation data, 15 December 2026
+
+- Separated authored file parsing, frame-derived skeletons and animation tracks from client rendering. Kept rig data across map changes and invalidated it with the game directory. The armour generator reads the moved tables (20 seed sets, 251 bones).
+- Classified five asset caches and 57 worker counters. Each review names the storage type. Removed a stale catalogue permission that still counts against the legacy inventory. State checks reject raw, stale, duplicate or wrong-type reviews. 6,738 legacy entries, 97 classified values and 725 cross-side imports remain.
+- 69 models rigged, 3 absent, 0 failed. Both hull runs passed 7/7 around a reload and map change. Rig sharing passed 11/11. Dedicated, body and co-op passed 36/36. Body sync passed twice after one wall jump measured 6.6 units of separation against the unchanged limit of 6.
+- Development, dedicated, both release checks, Android native, 121 independent source checks and scanner regressions passed locally.

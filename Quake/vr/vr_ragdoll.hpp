@@ -33,6 +33,10 @@
 
 namespace qvr::ragdoll
 {
+namespace detail
+{
+inline constexpr float deg = 0.017453292f;
+}
 
 inline constexpr int maxBones = 24; // (the authored grunt rig's 20: vr_rig2.cpp; bits of a uint32_t everywhere)
 

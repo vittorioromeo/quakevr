@@ -72,9 +72,25 @@ def main(checker):
         probe(connection, "review PerConnection")
         probe(world, "review SharedWorld")
         probe('seat::SharedWorld<int, seat::Replication::Authoritative> state("map");', "review SharedWorld")
-        (rules / "seat_state_allowlist.txt").write_text("Quake/vr/test.cpp|state One map\n", encoding="utf-8")
-        probe(world)
-        probe(connection)
+        asset = 'mem::AssetCache<Models> state{"model files"};'
+        site = 'static qvr::jobs::Site state{"rig fit"};'
+        probe(asset, "review AssetCache")
+        probe(site, "review jobs::Site")
+        inventory = rules / "seat_state_allowlist.txt"
+        for kind, code in (("SharedWorld", world), ("PerConnection", connection),
+                           ("AssetCache", asset), ("jobs::Site", site)):
+            row = f"Quake/vr/test.cpp|state {kind} One reason\n"
+            inventory.write_text(row, encoding="utf-8")
+            probe(code)
+            probe("", "unused")
+            probe("int state;", "|state")
+            probe('jobs::Site* state;', "|state")
+            probe('mem::AssetCache<Models>* state;', "|state")
+            if kind != "SharedWorld":
+                probe(world, "review SharedWorld")
+            inventory.write_text(row * 2, encoding="utf-8")
+            probe(code, "expected one storage type")
+        inventory.write_text("", encoding="utf-8")
         probe("seat::PerConnection<int, Policy>* state;", "|state")
         probe("int state;", "|state")
         print("seat_state regression checks passed")

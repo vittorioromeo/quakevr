@@ -1,42 +1,100 @@
-# SharedWorld, PerConnection and AssetCache only. path|name followed by the reason all seats must share this value.
-Quake/vr/vr_box3d_bladebody.cpp|bladeWindows Server edict windows belong to the shared physics world.
-Quake/vr/vr_burn_server.cpp|fireHistory Server vegetation heat is shared by all players in one world.
-Quake/vr/vr_meleeroom_server.cpp|room One practice enemy and selection sequence belong to the server map shared by all players.
-Quake/vr/vr_map_resources_server.cpp|replica All local views share the renderer map and protocol, published by the primary connection.
-Quake/vr/vr_clientprefs_server.cpp|received Incoming preferences and partial rig data live with the server connection, across maps.
-Quake/vr/vr_clientprefs_server.cpp|settings All players use the same cvar registry. The catalogue contains references, never individual preference values.
-Quake/vr/vr_serverrules_server.cpp|broadcast All connected players receive changes from one map-wide rule baseline.
-Quake/vr/vr_heldpose_server.cpp|poses Drawn hand poses and pending holster input last for one server connection.
-Quake/vr/vr_playerscheme_server.cpp|schemes Marker icons use the scheme reported by each server connection.
-Quake/vr/vr_playercolour_server.cpp|previous The last broadcast palette is shared by all clients in a world.
-Quake/vr/vr_playercolour_server.cpp|received The colour and clothing flag are reset on connection replacement.
-Quake/vr/vr_mapcheck_server.cpp|cache All joining clients compare the same server map for this world.
-Quake/vr/vr_grip.cpp|playerHands Measured palms, rigs, fist spheres and grab count belong to one connected player.
-Quake/vr/vr_rigseq_server.cpp|serverPlays Active sequences and VM field bindings expire with the server map.
-Quake/vr/vr_arenaxray_server.cpp|marks Reliable arena marks and sparse update lists last for one server world.
-Quake/vr/vr_tips_server.cpp|serverTips Map-authored tips entries last until server world teardown.
-Quake/vr/vr_worldtext_server.cpp|serverTexts Map-authored worldtext entries last until server world teardown.
-Quake/vr/vr_meleeshow_server.cpp|frames Arc records belong to one authoritative server frame and clear on map reset.
-Quake/vr/vr_meleeshow_server.cpp|subscriptions Requests belong to their connection and clear before its slot is reused.
-Quake/vr/vr_disarmviz_server.cpp|frames QC disarm shapes belong to the server map.
-Quake/vr/vr_disarmviz_server.cpp|poses Hover and fist measurements clear on slot reuse.
-Quake/vr/vr_slide_server.cpp|players Slide motion and input clear on slot reuse and server map reset.
-Quake/vr/vr_coopmarkers_server.cpp|sentAt Position send cadence belongs to the receiving connection and expires on slot reuse.
-Quake/vr/vr_goresound_server.cpp|voices Per-entity sound cooldowns and mute intervals expire with the server map.
-Quake/vr/vr_attach_server.cpp|broadcast Attachment change tracking belongs to one server map. Joining clients receive an independent snapshot.
-Quake/vr/vr_navfollow.cpp|routes Bot plans and outbound paths belong to this server world.
-Quake/vr/vr_navfollow.cpp|readers Navigation requests clear on slot reuse and server map changes.
-Quake/vr/vr_drill_server.cpp|bores Contact and progress clear with the player slot and map.
-Quake/vr/vr_legsweep.cpp|histories Each connection owns both hand histories until disconnect or map change.
-Quake/vr/vr_legsweep.cpp|sweeps A monster cooldown and fall trace belong to the same world for all attackers.
-Quake/vr/vr_flatlegsweep_server.cpp|sweepers Each connection owns its sweep contacts and reports until disconnect or map change.
-Quake/vr/vr_flatpress_server.cpp|reachStates Remote button bounds and clears belong to each connection and map.
-Quake/vr/vr_humlook_server.cpp|published One reliable broadcast baseline for all clients in this world.
-Quake/vr/vr_mpavatar_server.cpp|received Calibration for each connected player, replicated to observers.
-Quake/vr/vr_agarmor_server.cpp|published Reliable armour state shared by active clients and join snapshots for this map.
-Quake/vr/vr_portals_gates.cpp|clients Each player retains their own exit side and unsent crossing turn until disconnect or map change.
-Quake/vr/vr_rig2_files.cpp|catalog Authored skeletons and missing-file results are keyed by model name in the mounted game.
-Quake/vr/vr_rigdata.cpp|registry Animation tracks are shared model assets loaded from game files, independent of playback.
-Quake/vr/vr_ragdoll.cpp|rigCache All players use the same model frame data for derived skeletons.
-Quake/vr/vr_ragdoll.cpp|authoredRigs Authored skeletons and failed loads are keyed by model, separate from individual ragdoll motion.
-Quake/vr/vr_ragdoll.cpp|proportionedRigs Model proportions identify the shared rest skeleton, independent of any player's pose.
+# path|name storage-type rationale. Review again when the storage type changes.
+Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows belong to the shared physics world.
+Quake/vr/vr_burn_server.cpp|fireHistory SharedWorld Server vegetation heat is shared by all players in one world.
+Quake/vr/vr_meleeroom_server.cpp|room SharedWorld One practice enemy and selection sequence belong to the server map shared by all players.
+Quake/vr/vr_map_resources_server.cpp|replica SharedWorld All local views share the renderer map and protocol, published by the primary connection.
+Quake/vr/vr_clientprefs_server.cpp|received PerConnection Incoming preferences and partial rig data live with the server connection, across maps.
+Quake/vr/vr_serverrules_server.cpp|broadcast SharedWorld All connected players receive changes from one map-wide rule baseline.
+Quake/vr/vr_heldpose_server.cpp|poses PerConnection Drawn hand poses and pending holster input last for one server connection.
+Quake/vr/vr_playerscheme_server.cpp|schemes PerConnection Marker icons use the scheme reported by each server connection.
+Quake/vr/vr_playercolour_server.cpp|previous SharedWorld The last broadcast palette is shared by all clients in a world.
+Quake/vr/vr_playercolour_server.cpp|received PerConnection The colour and clothing flag are reset on connection replacement.
+Quake/vr/vr_mapcheck_server.cpp|cache SharedWorld All joining clients compare the same server map for this world.
+Quake/vr/vr_grip.cpp|playerHands PerConnection Measured palms, rigs, fist spheres and grab count belong to one connected player.
+Quake/vr/vr_rigseq_server.cpp|serverPlays SharedWorld Active sequences and VM field bindings expire with the server map.
+Quake/vr/vr_arenaxray_server.cpp|marks SharedWorld Reliable arena marks and sparse update lists last for one server world.
+Quake/vr/vr_tips_server.cpp|serverTips SharedWorld Map-authored tips entries last until server world teardown.
+Quake/vr/vr_worldtext_server.cpp|serverTexts SharedWorld Map-authored worldtext entries last until server world teardown.
+Quake/vr/vr_meleeshow_server.cpp|frames SharedWorld Arc records belong to one authoritative server frame and clear on map reset.
+Quake/vr/vr_meleeshow_server.cpp|subscriptions PerConnection Requests belong to their connection and clear before its slot is reused.
+Quake/vr/vr_disarmviz_server.cpp|frames SharedWorld QC disarm shapes belong to the server map.
+Quake/vr/vr_disarmviz_server.cpp|poses PerConnection Hover and fist measurements clear on slot reuse.
+Quake/vr/vr_slide_server.cpp|players PerConnection Slide motion and input clear on slot reuse and server map reset.
+Quake/vr/vr_coopmarkers_server.cpp|sentAt PerConnection Position send cadence belongs to the receiving connection and expires on slot reuse.
+Quake/vr/vr_goresound_server.cpp|voices SharedWorld Per-entity sound cooldowns and mute intervals expire with the server map.
+Quake/vr/vr_attach_server.cpp|broadcast SharedWorld Attachment change tracking belongs to one server map. Joining clients receive an independent snapshot.
+Quake/vr/vr_navfollow.cpp|routes SharedWorld Bot plans and outbound paths belong to this server world.
+Quake/vr/vr_navfollow.cpp|readers PerConnection Navigation requests clear on slot reuse and server map changes.
+Quake/vr/vr_drill_server.cpp|bores PerConnection Contact and progress clear with the player slot and map.
+Quake/vr/vr_legsweep.cpp|histories PerConnection Each connection owns both hand histories until disconnect or map change.
+Quake/vr/vr_legsweep.cpp|sweeps SharedWorld A monster cooldown and fall trace belong to the same world for all attackers.
+Quake/vr/vr_flatlegsweep_server.cpp|sweepers PerConnection Each connection owns its sweep contacts and reports until disconnect or map change.
+Quake/vr/vr_flatpress_server.cpp|reachStates PerConnection Remote button bounds and clears belong to each connection and map.
+Quake/vr/vr_humlook_server.cpp|published SharedWorld One reliable broadcast baseline for all clients in this world.
+Quake/vr/vr_mpavatar_server.cpp|received PerConnection Calibration for each connected player, replicated to observers.
+Quake/vr/vr_agarmor_server.cpp|published SharedWorld Reliable armour state shared by active clients and join snapshots for this map.
+Quake/vr/vr_portals_gates.cpp|clients PerConnection Each player retains their own exit side and unsent crossing turn until disconnect or map change.
+Quake/vr/vr_rig2_files.cpp|catalog AssetCache Authored skeletons and missing-file results are keyed by model name in the mounted game.
+Quake/vr/vr_rigdata.cpp|registry AssetCache Animation tracks are shared model assets loaded from game files, independent of playback.
+Quake/vr/vr_ragdoll_rigs.cpp|rigCache AssetCache All players use the same model frame data for derived skeletons.
+Quake/vr/vr_ragdoll_rigs.cpp|authoredRigs AssetCache Authored skeletons and failed loads are keyed by model, separate from individual ragdoll motion.
+Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions identify the shared rest skeleton, independent of any player's pose.
+
+# Per-call-site atomic timing and work counters aggregate all seats and workers.
+Quake/vr/vr_agarms.cpp|solveSite jobs::Site Process-wide worker statistics for armed humanoids' arms solves.
+Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for alias set-up ahead.
+Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for moss chunk parts.
+Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics for sun volume columns.
+Quake/vr/vr_ambient.cpp|gridProbesSite jobs::Site Process-wide worker statistics for model light grid probes.
+Quake/vr/vr_ambient.cpp|gridClearSite jobs::Site Process-wide worker statistics for model light grid cells.
+Quake/vr/vr_animsmooth.cpp|placesSite jobs::Site Process-wide worker statistics for anim smooth rebuild places.
+Quake/vr/vr_animsmooth.cpp|refitSite jobs::Site Process-wide worker statistics for anim smooth rebuild refits.
+Quake/vr/vr_animsmooth.cpp|rigsSite jobs::Site Process-wide worker statistics for anim smooth rigs.
+Quake/vr/vr_ao.cpp|gatherSite jobs::Site Process-wide worker statistics for ao occluders' gather.
+Quake/vr/vr_ao.cpp|bakeSite jobs::Site Process-wide worker statistics for ao bake.
+Quake/vr/vr_audio.cpp|audioSources jobs::Site Process-wide worker statistics for audio sources.
+Quake/vr/vr_audio.cpp|audioLanes jobs::Site Process-wide worker statistics for audio lanes.
+Quake/vr/vr_audio.cpp|audioTaps jobs::Site Process-wide worker statistics for audio band-limit taps.
+Quake/vr/vr_audio.cpp|audioBandlimit jobs::Site Process-wide worker statistics for audio band-limit.
+Quake/vr/vr_blastcarve.cpp|settleSite jobs::Site Process-wide worker statistics for blast carve settled pieces' models.
+Quake/vr/vr_box3d_carve.cpp|chunkSite jobs::Site Process-wide worker statistics for box3d level chunks.
+Quake/vr/vr_box3d_carve.cpp|carveSite jobs::Site Process-wide worker statistics for box3d carved chunks.
+Quake/vr/vr_box3d_mesh.cpp|meshSite jobs::Site Process-wide worker statistics for box3d world mesh.
+Quake/vr/vr_box3d_mesh.cpp|moverHullSite jobs::Site Process-wide worker statistics for box3d mover hulls.
+Quake/vr/vr_box3d_ragdoll.cpp|gunPrepSite jobs::Site Process-wide worker statistics for box3d gun pieces ahead.
+Quake/vr/vr_brushes.cpp|laySite jobs::Site Process-wide worker statistics for brush light laid out.
+Quake/vr/vr_convex.cpp|cutsSite jobs::Site Process-wide worker statistics for convex cuts.
+Quake/vr/vr_decals.cpp|atlasSite jobs::Site Process-wide worker statistics for decal atlas.
+Quake/vr/vr_deform.cpp|cutSite jobs::Site Process-wide worker statistics for deform cut.
+Quake/vr/vr_geomod.cpp|classifySite jobs::Site Process-wide worker statistics for geomod classify.
+Quake/vr/vr_geomod.cpp|promoteSite jobs::Site Process-wide worker statistics for geomod promote.
+Quake/vr/vr_grasp.cpp|placeFirstSite jobs::Site Process-wide worker statistics for grasp place 21.
+Quake/vr/vr_grasp.cpp|placeSecondSite jobs::Site Process-wide worker statistics for grasp place 8.
+Quake/vr/vr_grasp.cpp|fingersSite jobs::Site Process-wide worker statistics for grasp fingers.
+Quake/vr/vr_grass.cpp|piecesSite jobs::Site Process-wide worker statistics for grass chunk pieces.
+Quake/vr/vr_grassbend.cpp|bandsSite jobs::Site Process-wide worker statistics for grass bend map bands.
+Quake/vr/vr_hitmodel.cpp|buildSite jobs::Site Process-wide worker statistics for hitmodel build.
+Quake/vr/vr_hull.cpp|walkSite jobs::Site Process-wide worker statistics for hull walk.
+Quake/vr/vr_hull.cpp|speculateSite jobs::Site Process-wide worker statistics for hull speculate.
+Quake/vr/vr_hull.cpp|growSite jobs::Site Process-wide worker statistics for hull grow.
+Quake/vr/vr_hull.cpp|modelsSite jobs::Site Process-wide worker statistics for hull models.
+Quake/vr/vr_hull.cpp|treesSite jobs::Site Process-wide worker statistics for hull trees.
+Quake/vr/vr_hull_holes.cpp|holesSite jobs::Site Process-wide worker statistics for hull holes.
+Quake/vr/vr_jobs_engine.cpp|surfacesSite jobs::Site Process-wide worker statistics for map load: faces' extents and bounds.
+Quake/vr/vr_jobs_engine.cpp|aliasSkinsSite jobs::Site Process-wide worker statistics for model load: alias skins.
+Quake/vr/vr_ledges.cpp|piecesSite jobs::Site Process-wide worker statistics for ledge pieces.
+Quake/vr/vr_ledges.cpp|linesSite jobs::Site Process-wide worker statistics for ledge lines.
+Quake/vr/vr_mdldequant.cpp|computeSite jobs::Site Process-wide worker statistics for mdl dequant.
+Quake/vr/vr_nav.cpp|brushSite jobs::Site Process-wide worker statistics for nav brushes.
+Quake/vr/vr_nav.cpp|tileSite jobs::Site Process-wide worker statistics for nav tiles.
+Quake/vr/vr_particles.cpp|simSite jobs::Site Process-wide worker statistics for particle sim.
+Quake/vr/vr_particles.cpp|instanceSite jobs::Site Process-wide worker statistics for particle verts.
+Quake/vr/vr_particles.cpp|lightSite jobs::Site Process-wide worker statistics for particle light.
+Quake/vr/vr_ragdoll_rigs.cpp|fitSite jobs::Site Process-wide worker statistics for ragdoll fit.
+Quake/vr/vr_ragdoll_rigs.cpp|warmSite jobs::Site Process-wide worker statistics for ragdoll rigs.
+Quake/vr/vr_skinedge.cpp|edgeSite jobs::Site Process-wide worker statistics for skin edges.
+Quake/vr/vr_skinrelief.cpp|reliefSite jobs::Site Process-wide worker statistics for weapon reliefs made.
+Quake/vr/vr_texmips.cpp|bandsSite jobs::Site Process-wide worker statistics for texture mip bands.
+Quake/vr/vr_water.cpp|layersSite jobs::Site Process-wide worker statistics for water volume.
+Quake/vr/vr_water.cpp|meshSite jobs::Site Process-wide worker statistics for water mesh.
+Quake/vr/vr_normalmaps.cpp|normalmapSite jobs::Site Process-wide worker statistics for normal map generation.

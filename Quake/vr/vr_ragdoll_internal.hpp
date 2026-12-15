@@ -128,7 +128,6 @@ inline mem::Cache<DrawState>              draw{"ragdolls drawn", mem::MapChange}
     return draw.swapped[CL_SeatIndex()];
 }
 
-inline constexpr float deg = 0.017453292f;
 
 void drawnPose(int num);
 void recordMotion(); // vr_drawn_motion_test's frame (vr_ragdoll_diag.cpp)

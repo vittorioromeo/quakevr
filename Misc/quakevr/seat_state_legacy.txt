@@ -1050,7 +1050,6 @@ Quake/vr/vr_agarms.cpp|@seat::current 1
 Quake/vr/vr_agarms.cpp|batch 1
 Quake/vr/vr_agarms.cpp|lodView 1
 Quake/vr/vr_agarms.cpp|soloJob 1
-Quake/vr/vr_agarms.cpp|solveSite 1
 Quake/vr/vr_agarms.cpp|state 1
 Quake/vr/vr_agbody.cpp|@cl 7
 Quake/vr/vr_agbody.cpp|agbodyState 1
@@ -1135,9 +1134,7 @@ Quake/vr/vr_ambient.cpp|gridCache 1
 Quake/vr/vr_ambient.cpp|gridCacheCell 1
 Quake/vr/vr_ambient.cpp|gridCacheGeneration 1
 Quake/vr/vr_ambient.cpp|gridCacheWorld 1
-Quake/vr/vr_ambient.cpp|gridClearSite 1
 Quake/vr/vr_ambient.cpp|gridEviction 1
-Quake/vr/vr_ambient.cpp|gridProbesSite 1
 Quake/vr/vr_ambient.cpp|loadedGeneration 1
 Quake/vr/vr_ambient.cpp|loadedWorld 1
 Quake/vr/vr_ambient.cpp|pointReads 1
@@ -1165,10 +1162,7 @@ Quake/vr/vr_animsmooth.cpp|@cl_entities 2
 Quake/vr/vr_animsmooth.cpp|@cls 4
 Quake/vr/vr_animsmooth.cpp|batches 1
 Quake/vr/vr_animsmooth.cpp|memos 1
-Quake/vr/vr_animsmooth.cpp|placesSite 1
-Quake/vr/vr_animsmooth.cpp|refitSite 1
 Quake/vr/vr_animsmooth.cpp|restBuffers 1
-Quake/vr/vr_animsmooth.cpp|rigsSite 1
 Quake/vr/vr_animsmooth_diag.cpp|@cl 8
 Quake/vr/vr_animsmooth_diag.cpp|@cl_entities 5
 Quake/vr/vr_animsmooth_diag.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
@@ -1189,7 +1183,6 @@ Quake/vr/vr_ao.cpp|aoScratch 1
 Quake/vr/vr_ao.cpp|bakeHits 1
 Quake/vr/vr_ao.cpp|bakeModels 1
 Quake/vr/vr_ao.cpp|bakeSeconds 1
-Quake/vr/vr_ao.cpp|bakeSite 1
 Quake/vr/vr_ao.cpp|baked 1
 Quake/vr/vr_ao.cpp|bakedGeneration 1
 Quake/vr/vr_ao.cpp|bakedSubmodels 1
@@ -1267,10 +1260,6 @@ Quake/vr/vr_attach_server.cpp|@sv 7
 Quake/vr/vr_audio.cpp|@cl 19
 Quake/vr/vr_audio.cpp|@cl_entities 7
 Quake/vr/vr_audio.cpp|@cls 2
-Quake/vr/vr_audio.cpp|audioBandlimit 1
-Quake/vr/vr_audio.cpp|audioLanes 1
-Quake/vr/vr_audio.cpp|audioSources 1
-Quake/vr/vr_audio.cpp|audioTaps 1
 Quake/vr/vr_audio.cpp|bandLimitStats 1
 Quake/vr/vr_audio.cpp|duck 1
 Quake/vr/vr_audio.cpp|live 1
@@ -1586,7 +1575,6 @@ Quake/vr/vr_box3d_ledgebreak.cpp|@localPlayer 3
 Quake/vr/vr_box3d_ledgebreak.cpp|@sv 5
 Quake/vr/vr_box3d_mesh.cpp|@qcvm 2
 Quake/vr/vr_box3d_mesh.cpp|meshCacheSerial 1
-Quake/vr/vr_box3d_mesh.cpp|meshSite 1
 Quake/vr/vr_box3d_portaltest.cpp|@qcvm 2
 Quake/vr/vr_box3d_portaltest.cpp|@sv 4
 Quake/vr/vr_box3d_portaltest.cpp|gunTest 1
@@ -1604,7 +1592,6 @@ Quake/vr/vr_box3d_props.cpp|shapeInputs 1
 Quake/vr/vr_box3d_ragdoll.cpp|@qcvm 44
 Quake/vr/vr_box3d_ragdoll.cpp|@sv 7
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepPending 1
-Quake/vr/vr_box3d_ragdoll.cpp|gunPrepSite 1
 Quake/vr/vr_box3d_ragparts.cpp|@SV_Move 1
 Quake/vr/vr_box3d_ragparts.cpp|@qcvm 26
 Quake/vr/vr_box3d_ragparts.cpp|@sv 5
@@ -1857,7 +1844,6 @@ Quake/vr/vr_continue.cpp|launchSaveCount 1
 Quake/vr/vr_continue.cpp|launchSaves 1
 Quake/vr/vr_continue.cpp|testPackage 1
 Quake/vr/vr_continue.cpp|warnedMissing 1
-Quake/vr/vr_convex.cpp|cutsSite 1
 Quake/vr/vr_coopmarkers.cpp|@cl 27
 Quake/vr/vr_coopmarkers.cpp|@cl_entities 1
 Quake/vr/vr_coopmarkers.cpp|@cls 2
@@ -1986,7 +1972,6 @@ Quake/vr/vr_decals.cpp|@r_refdef 4
 Quake/vr/vr_decals.cpp|addedFrame 1
 Quake/vr/vr_decals.cpp|addedThisFrame 1
 Quake/vr/vr_decals.cpp|atlas 1
-Quake/vr/vr_decals.cpp|atlasSite 1
 Quake/vr/vr_decals.cpp|atlasTexels 1
 Quake/vr/vr_decals.cpp|bakedAtOnce 1
 Quake/vr/vr_decals.cpp|bakedNow 1
@@ -2758,10 +2743,7 @@ Quake/vr/vr_gpustats.cpp|running 1
 Quake/vr/vr_gpustats.cpp|vramReader 1
 Quake/vr/vr_gpustats.cpp|wake 1
 Quake/vr/vr_gpustats.cpp|worker 1
-Quake/vr/vr_grasp.cpp|fingersSite 1
 Quake/vr/vr_grasp.cpp|kinematicsCache 1
-Quake/vr/vr_grasp.cpp|placeFirstSite 1
-Quake/vr/vr_grasp.cpp|placeSecondSite 1
 Quake/vr/vr_grasp.cpp|remembered 1
 Quake/vr/vr_grasp.cpp|rememberedNext 1
 Quake/vr/vr_grasp.cpp|rememberedUsed 1
@@ -2873,7 +2855,6 @@ Quake/vr/vr_highlights.cpp|clockHistory 1
 Quake/vr/vr_highlights.cpp|session 1
 Quake/vr/vr_hitmodel.cpp|@qcvm 8
 Quake/vr/vr_hitmodel.cpp|@sv 18
-Quake/vr/vr_hitmodel.cpp|buildSite 1
 Quake/vr/vr_hitmodel.cpp|events 1
 Quake/vr/vr_hitmodel.cpp|last 1
 Quake/vr/vr_hitmodel.cpp|posed 1
@@ -2976,17 +2957,12 @@ Quake/vr/vr_hull.cpp|crouchEye 1
 Quake/vr/vr_hull.cpp|crouchFlat 1
 Quake/vr/vr_hull.cpp|crouchFlatHeld 1
 Quake/vr/vr_hull.cpp|crouchSlowShare 1
-Quake/vr/vr_hull.cpp|growSite 1
 Quake/vr/vr_hull.cpp|holdCeiling 1
 Quake/vr/vr_hull.cpp|holdEye 1
 Quake/vr/vr_hull.cpp|holdHidden 1
 Quake/vr/vr_hull.cpp|holdKind 1
-Quake/vr/vr_hull.cpp|modelsSite 1
 Quake/vr/vr_hull.cpp|proneNow 1
 Quake/vr/vr_hull.cpp|proneSlowShare 1
-Quake/vr/vr_hull.cpp|speculateSite 1
-Quake/vr/vr_hull.cpp|treesSite 1
-Quake/vr/vr_hull.cpp|walkSite 1
 Quake/vr/vr_hull_diag.cpp|@SV_Move 9
 Quake/vr/vr_hull_diag.cpp|@playerEdict 2
 Quake/vr/vr_hull_diag.cpp|@qcvm 6
@@ -3096,9 +3072,7 @@ Quake/vr/vr_jobs.cpp|parallelOn 1
 Quake/vr/vr_jobs.cpp|siteList 1
 Quake/vr/vr_jobs.cpp|tracyQueued 1
 Quake/vr/vr_jobs_diag.cpp|testSite 1
-Quake/vr/vr_jobs_engine.cpp|aliasSkinsSite 1
 Quake/vr/vr_jobs_engine.cpp|mainThread 1
-Quake/vr/vr_jobs_engine.cpp|surfacesSite 1
 Quake/vr/vr_kickcancel.cpp|@cl 1
 Quake/vr/vr_kickcancel.cpp|kickCache 1
 Quake/vr/vr_kickcancel.cpp|kickcancelScratch 1
@@ -3124,8 +3098,6 @@ Quake/vr/vr_ledges.cpp|cache 1
 Quake/vr/vr_ledges.cpp|dropped 1
 Quake/vr/vr_ledges.cpp|forgotten 1
 Quake/vr/vr_ledges.cpp|lastSerial 1
-Quake/vr/vr_ledges.cpp|linesSite 1
-Quake/vr/vr_ledges.cpp|piecesSite 1
 Quake/vr/vr_ledges.cpp|worldClips 1
 Quake/vr/vr_ledgeshow.cpp|@playerEdict 1
 Quake/vr/vr_ledgeshow.cpp|lastEdge 1
@@ -3328,7 +3300,6 @@ Quake/vr/vr_mapstyle.cpp|@sv 2
 Quake/vr/vr_mapstyle.cpp|grid 1
 Quake/vr/vr_mdldequant.cpp|@qcvm 3
 Quake/vr/vr_mdldequant.cpp|@sv 2
-Quake/vr/vr_mdldequant.cpp|computeSite 1
 Quake/vr/vr_mdldequant.cpp|loadTotals 1
 Quake/vr/vr_mdldequant.cpp|qcLoops 1
 Quake/vr/vr_meleeaudit.cpp|@qcvm 11
@@ -3616,7 +3587,6 @@ Quake/vr/vr_nav.cpp|@localPlayer 1
 Quake/vr/vr_nav.cpp|@playerEdict 5
 Quake/vr/vr_nav.cpp|@qcvm 3
 Quake/vr/vr_nav.cpp|@sv 57
-Quake/vr/vr_nav.cpp|brushSite 1
 Quake/vr/vr_nav.cpp|crowdDump 1
 Quake/vr/vr_nav.cpp|crowdTest 1
 Quake/vr/vr_nav.cpp|crowdWaits 1
@@ -3627,7 +3597,6 @@ Quake/vr/vr_nav.cpp|navState 1
 Quake/vr/vr_nav.cpp|reachTest 1
 Quake/vr/vr_nav.cpp|teleTest 1
 Quake/vr/vr_nav.cpp|teleTestNotes 1
-Quake/vr/vr_nav.cpp|tileSite 1
 Quake/vr/vr_navfollow.cpp|@qcvm 1
 Quake/vr/vr_navfollow.cpp|@sv 6
 Quake/vr/vr_navfollow.cpp|navReset 1
@@ -3661,7 +3630,6 @@ Quake/vr/vr_normalmaps.cpp|heightmask_corners 1
 Quake/vr/vr_normalmaps.cpp|heightmask_height 1
 Quake/vr/vr_normalmaps.cpp|heightmask_made 1
 Quake/vr/vr_normalmaps.cpp|heightmask_numtris 1
-Quake/vr/vr_normalmaps.cpp|normalmapSite 1
 Quake/vr/vr_normalmaps.cpp|pendingSkinNormals 1
 Quake/vr/vr_notectx.cpp|@localPlayer 1
 Quake/vr/vr_notectx.cpp|@qcvm 6
@@ -3744,7 +3712,6 @@ Quake/vr/vr_particles.cpp|halfRes 1
 Quake/vr/vr_particles.cpp|halfResFrame 1
 Quake/vr/vr_particles.cpp|instanceChunks 1
 Quake/vr/vr_particles.cpp|instanceCount 1
-Quake/vr/vr_particles.cpp|instanceSite 1
 Quake/vr/vr_particles.cpp|instances 1
 Quake/vr/vr_particles.cpp|instancesTrim 1
 Quake/vr/vr_particles.cpp|lastRun 1
@@ -3753,7 +3720,6 @@ Quake/vr/vr_particles.cpp|lightFrames 1
 Quake/vr/vr_particles.cpp|lightLitSum 1
 Quake/vr/vr_particles.cpp|lightMsSum 1
 Quake/vr/vr_particles.cpp|lightOf 1
-Quake/vr/vr_particles.cpp|lightSite 1
 Quake/vr/vr_particles.cpp|lightStats 1
 Quake/vr/vr_particles.cpp|lightTraceSum 1
 Quake/vr/vr_particles.cpp|lightTraces 1
@@ -3769,7 +3735,6 @@ Quake/vr/vr_particles.cpp|reverseOrder 1
 Quake/vr/vr_particles.cpp|reverseOrderFrame 1
 Quake/vr/vr_particles.cpp|rng 1
 Quake/vr/vr_particles.cpp|shoreNear 1
-Quake/vr/vr_particles.cpp|simSite 1
 Quake/vr/vr_particles.cpp|splitMode 1
 Quake/vr/vr_particles.cpp|wasteCounted 1
 Quake/vr/vr_particles.cpp|wasteTotals 1
@@ -4097,14 +4062,12 @@ Quake/vr/vr_ragdoll.cpp|@loop:for(intnum=1;num<static_cast<int>(draw.byNum.size(
 Quake/vr/vr_ragdoll.cpp|aoLooks 1
 Quake/vr/vr_ragdoll.cpp|drawInfoPending 1
 Quake/vr/vr_ragdoll.cpp|drawScratch 1
-Quake/vr/vr_ragdoll.cpp|fitSite 1
 Quake/vr/vr_ragdoll.cpp|getupPoints 1
 Quake/vr/vr_ragdoll.cpp|getupWatch 1
 Quake/vr/vr_ragdoll.cpp|gunCheckNext 1
 Quake/vr/vr_ragdoll.cpp|hiddenHeadNum 1
 Quake/vr/vr_ragdoll.cpp|netDraw 1
 Quake/vr/vr_ragdoll.cpp|skinMemos 1
-Quake/vr/vr_ragdoll.cpp|warmSite 1
 Quake/vr/vr_ragdoll_diag.cpp|@cl 9
 Quake/vr/vr_ragdoll_diag.cpp|@cl_entities 2
 Quake/vr/vr_ragdoll_diag.cpp|motionPoints 1
@@ -4502,13 +4465,11 @@ Quake/vr/vr_sights.cpp|appliedShift 1
 Quake/vr/vr_sights.cpp|sightPalette 1
 Quake/vr/vr_skinedge.cpp|@sv 4
 Quake/vr/vr_skinedge.cpp|cache 1
-Quake/vr/vr_skinedge.cpp|edgeSite 1
 Quake/vr/vr_skinedge.cpp|skinedgeScratch 1
 Quake/vr/vr_skinedge.cpp|triScratch 1
 Quake/vr/vr_skinrelief.cpp|mapUnits 1
 Quake/vr/vr_skinrelief.cpp|mapUnitsNext 1
 Quake/vr/vr_skinrelief.cpp|pendingUnits 1
-Quake/vr/vr_skinrelief.cpp|reliefSite 1
 Quake/vr/vr_skyholes.cpp|@cl 1
 Quake/vr/vr_sleep.cpp|hr 1
 Quake/vr/vr_slide.cpp|@cls 1
@@ -5068,10 +5029,8 @@ Quake/vr/vr_water.cpp|gridPins 1
 Quake/vr/vr_water.cpp|gridRises 1
 Quake/vr/vr_water.cpp|gridRisesCount 1
 Quake/vr/vr_water.cpp|gridRisesFrame 1
-Quake/vr/vr_water.cpp|layersSite 1
 Quake/vr/vr_water.cpp|linearSampler 1
 Quake/vr/vr_water.cpp|mesh 1
-Quake/vr/vr_water.cpp|meshSite 1
 Quake/vr/vr_water.cpp|rippleEvents 1
 Quake/vr/vr_water.cpp|riseStamp 1
 Quake/vr/vr_water.cpp|sizedDistances 1
@@ -5493,7 +5452,6 @@ reviewed:Quake/vr/vr_agshotmeasure.cpp|recording 1
 reviewed:Quake/vr/vr_agshotmeasure.cpp|recs 1
 reviewed:Quake/vr/vr_aliasprep.cpp|hashing 1
 reviewed:Quake/vr/vr_aliasprep.cpp|prep 1
-reviewed:Quake/vr/vr_aliasprep.cpp|prepSite 1
 reviewed:Quake/vr/vr_aliasprep.cpp|tally 1
 reviewed:Quake/vr/vr_aliasprep.cpp|transformScratch 1
 reviewed:Quake/vr/vr_amb_flies.cpp|clientStateReset 1
@@ -5511,7 +5469,6 @@ reviewed:Quake/vr/vr_amb_moss.cpp|carvedStrands 1
 reviewed:Quake/vr/vr_amb_moss.cpp|gusts 1
 reviewed:Quake/vr/vr_amb_moss.cpp|marksFile 1
 reviewed:Quake/vr/vr_amb_moss.cpp|partScratch 1
-reviewed:Quake/vr/vr_amb_moss.cpp|partsSite 1
 reviewed:Quake/vr/vr_amb_moss.cpp|pusherCands 1
 reviewed:Quake/vr/vr_amb_moss.cpp|serverFace 1
 reviewed:Quake/vr/vr_amb_moss.cpp|serverFaceReset 1
@@ -5521,7 +5478,6 @@ reviewed:Quake/vr/vr_amb_moss.cpp|wanted 1
 reviewed:Quake/vr/vr_amb_motes.cpp|motesState 1
 reviewed:Quake/vr/vr_amb_shafts.cpp|state 1
 reviewed:Quake/vr/vr_amb_sunvol.cpp|baked 1
-reviewed:Quake/vr/vr_amb_sunvol.cpp|columnsSite 1
 reviewed:Quake/vr/vr_amb_sunvol.cpp|work 1
 reviewed:Quake/vr/vr_amb_webs.cpp|carveCells 1
 reviewed:Quake/vr/vr_amb_webs.cpp|carveTaken 1
@@ -5541,7 +5497,6 @@ reviewed:Quake/vr/vr_ambient.cpp|writeEveryGrid 1
 reviewed:Quake/vr/vr_android.cpp|dataVersion 1
 reviewed:Quake/vr/vr_animsmooth.cpp|serverRows 1
 reviewed:Quake/vr/vr_animsmooth_internal.hpp|capture 1
-reviewed:Quake/vr/vr_ao.cpp|gatherSite 1
 reviewed:Quake/vr/vr_ao_seat_test.cpp|test 1
 reviewed:Quake/vr/vr_arenaxray.cpp|marked 1
 reviewed:Quake/vr/vr_armourstudio.cpp|bt 1
@@ -5602,26 +5557,21 @@ reviewed:Quake/vr/vr_bindsetup.cpp|pics 1
 reviewed:Quake/vr/vr_bindsetup.cpp|worldScreen 1
 reviewed:Quake/vr/vr_blade.cpp|fitScratch 1
 reviewed:Quake/vr/vr_blastcarve.cpp|serverWorldReset 1
-reviewed:Quake/vr/vr_blastcarve.cpp|settleSite 1
 reviewed:Quake/vr/vr_blastcarve.cpp|state 1
 reviewed:Quake/vr/vr_body.cpp|gearAnchorTest 1
 reviewed:Quake/vr/vr_body.cpp|legsMoveOff 1
 reviewed:Quake/vr/vr_bodycal.cpp|warnedShoulders 1
 reviewed:Quake/vr/vr_box3d_api.cpp|weaponCentreMemo 1
-reviewed:Quake/vr/vr_box3d_carve.cpp|carveSite 1
-reviewed:Quake/vr/vr_box3d_carve.cpp|chunkSite 1
 reviewed:Quake/vr/vr_box3d_crush.cpp|crushCount 1
 reviewed:Quake/vr/vr_box3d_crush.cpp|crushes 1
 reviewed:Quake/vr/vr_box3d_gunbody.cpp|gripTestSkin 1
 reviewed:Quake/vr/vr_box3d_hands.cpp|handModels 1
 reviewed:Quake/vr/vr_box3d_ledgebreak.cpp|lbTest 1
-reviewed:Quake/vr/vr_box3d_mesh.cpp|moverHullSite 1
 reviewed:Quake/vr/vr_brushes.cpp|clientStateReset 1
 reviewed:Quake/vr/vr_brushes.cpp|journal 1
 reviewed:Quake/vr/vr_brushes.cpp|layClientStop 1
 reviewed:Quake/vr/vr_brushes.cpp|layJob 1
 reviewed:Quake/vr/vr_brushes.cpp|layServerStop 1
-reviewed:Quake/vr/vr_brushes.cpp|laySite 1
 reviewed:Quake/vr/vr_brushes.cpp|replica 1
 reviewed:Quake/vr/vr_brushes.cpp|slotsEmptied 1
 reviewed:Quake/vr/vr_brushlight.cpp|bakeRenderWorld 1
@@ -5761,7 +5711,6 @@ reviewed:Quake/vr/vr_decals.cpp|worldReachOn 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachPerf 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachStamp 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachVerts 1
-reviewed:Quake/vr/vr_deform.cpp|cutSite 1
 reviewed:Quake/vr/vr_deform.cpp|lastCarve 1
 reviewed:Quake/vr/vr_deskaudio.cpp|state 1
 reviewed:Quake/vr/vr_diskcache.cpp|shipped 1
@@ -5915,13 +5864,11 @@ reviewed:Quake/vr/vr_gamedir.cpp|gameDataPreview 1
 reviewed:Quake/vr/vr_gamedir.cpp|joinedOwnCampaign 1
 reviewed:Quake/vr/vr_gamedir.cpp|joinedOwnDeveloper 1
 reviewed:Quake/vr/vr_geomod.cpp|cellBoxes 1
-reviewed:Quake/vr/vr_geomod.cpp|classifySite 1
 reviewed:Quake/vr/vr_geomod.cpp|clientStateReset 1
 reviewed:Quake/vr/vr_geomod.cpp|nearSurfaces 1
 reviewed:Quake/vr/vr_geomod.cpp|pendingBoxes 1
 reviewed:Quake/vr/vr_geomod.cpp|pendingRestore 1
 reviewed:Quake/vr/vr_geomod.cpp|preparing 1
-reviewed:Quake/vr/vr_geomod.cpp|promoteSite 1
 reviewed:Quake/vr/vr_geomod.cpp|saveText 1
 reviewed:Quake/vr/vr_geomod.cpp|serverWorldReset 1
 reviewed:Quake/vr/vr_geomod.cpp|staged 1
@@ -6025,7 +5972,6 @@ reviewed:Quake/vr/vr_grass.cpp|grassWalkaway 1
 reviewed:Quake/vr/vr_grass.cpp|growScratch 1
 reviewed:Quake/vr/vr_grass.cpp|marksTest 1
 reviewed:Quake/vr/vr_grass.cpp|pieceScratch 1
-reviewed:Quake/vr/vr_grass.cpp|piecesSite 1
 reviewed:Quake/vr/vr_grass.cpp|shadowBench 1
 reviewed:Quake/vr/vr_grass.cpp|shadowPass 1
 reviewed:Quake/vr/vr_grass.cpp|spareBuffers 1
@@ -6034,7 +5980,6 @@ reviewed:Quake/vr/vr_grass.cpp|streamTest 1
 reviewed:Quake/vr/vr_grass.cpp|styleTest 1
 reviewed:Quake/vr/vr_grass.cpp|testSaved 1
 reviewed:Quake/vr/vr_grass.cpp|worldResetHook 1
-reviewed:Quake/vr/vr_grassbend.cpp|bandsSite 1
 reviewed:Quake/vr/vr_grassburn.cpp|burnClientStateReset 1
 reviewed:Quake/vr/vr_grassburn.cpp|burnTest 1
 reviewed:Quake/vr/vr_grassburn.cpp|burns 1
@@ -6107,7 +6052,6 @@ reviewed:Quake/vr/vr_hull.cpp|proneSince 1
 reviewed:Quake/vr/vr_hull.cpp|writeEveryTree 1
 reviewed:Quake/vr/vr_hull_holes.cpp|cfg 1
 reviewed:Quake/vr/vr_hull_holes.cpp|holePhases 1
-reviewed:Quake/vr/vr_hull_holes.cpp|holesSite 1
 reviewed:Quake/vr/vr_humlook.cpp|buffer 1
 reviewed:Quake/vr/vr_humlook.cpp|bufferUsed 1
 reviewed:Quake/vr/vr_humlook.cpp|fadeTest 1
@@ -6575,7 +6519,6 @@ reviewed:Quake/vr/vr_teleport.cpp|forcedAt 1
 reviewed:Quake/vr/vr_teleport.cpp|ghostScratch 1
 reviewed:Quake/vr/vr_teleport.cpp|showFrames 1
 reviewed:Quake/vr/vr_teleport_snaptest.cpp|snap 1
-reviewed:Quake/vr/vr_texmips.cpp|bandsSite 1
 reviewed:Quake/vr/vr_texmips.cpp|texMipsScratch 1
 reviewed:Quake/vr/vr_texstudio_window.cpp|win 1
 reviewed:Quake/vr/vr_text3d.cpp|boardIcons 1
