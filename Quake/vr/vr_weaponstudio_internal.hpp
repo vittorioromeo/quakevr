@@ -161,6 +161,7 @@ inline constexpr float winMinH = 360.f;
 
 struct State
 {
+    int  ownerSeat{};
     bool open{false};
     bool hold{true};      // the game's physics held while the window is open
     bool askClose{false}; // closed only after ImGui::End (archive/ROUND23.md: the wave editor's Play and Close crashed)

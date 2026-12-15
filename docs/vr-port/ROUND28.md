@@ -12092,3 +12092,9 @@ The window owns its camera, transport and presentation. The server advances a sc
 ### Armour Studio (2026-12-15)
 
 The editor sends placement and animation requests for its own connection. Server code owns subject lifetime, movement, animation and geometry probes. An old AD migration test was inheriting the shipped left bracer offsets. Isolate that test and cover right-side precedence separately. The same three assertions failed on an earlier binary. All 48 now pass, alongside 23 armour, 8 clone and 11 spawn checks, seat matrix, Windows and Android native builds.
+
+### Separate the studio editors from their hosted subjects (2026-12-15)
+
+Rig Studio and Weapon Studio now pass the opening seat to server operations for positioning and removing subjects. Grid, stage and camera code exchange values rather than VM pointers. Weapon Studio shares grid spawning and cleanup, reads its owner's camera input and groups five overlooked settings.
+
+Windows dev and release checks, Android native, boundary probes and seat matrix passed. Flatscreen Rig Studio passed subjects 14, aim 4, armour 25, pose keys 14, grid 13 and quality-of-life 27. Weapon Studio passed 28 and scheduling 8 after the grouping fix.

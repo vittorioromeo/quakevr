@@ -447,3 +447,8 @@ client local vr/vr_deathstudio
 server authoritative vr/vr_deathstudio_server
 client local vr/vr_armourstudio
 server authoritative vr/vr_armour_subject
+client local vr/vr_rigstudio_qol
+server authoritative vr/vr_rigstudio_grid
+client local vr/vr_rigstudio
+server authoritative vr/vr_rigstudio_scene
+client local vr/vr_weaponstudio

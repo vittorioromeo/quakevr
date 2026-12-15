@@ -4,6 +4,10 @@
 // armed humanoid preview, the markers drawn over the game's own view, the console commands, and the tests.
 // The window itself is vr_weaponstudio_ui.cpp.
 
+#include "vr_seat_dispatch.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_rigstudio_scene.hpp"
+#include "vr_rigstudio_grid.hpp"
 #include "q_types.h"
 #include "client_seat.h"
 #include "keys_seat.h"
@@ -17,7 +21,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "gl_model.h"
 #include "keys.h"
@@ -32,13 +35,11 @@
 #include "vr_weapons.hpp"
 #include "vr_weaponstudio_internal.hpp"
 
-#include "vr_box3d.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_geom.hpp"
 #include "vr_gizmo.hpp"
 #include "vr_imgui.hpp"
-#include "vr_progs.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_sightalign.hpp"
 #include "vr_strings.hpp" // (its startsWith / endsWith: the key-name rules below use them, not a copy of them)
@@ -124,19 +125,15 @@ struct Exact
 };
 
 const Exact exactNames[] = {
-    {"x", Group::Placement},
-    {"y", Group::Placement},
-    {"z", Group::Placement},
-    {"yaw", Group::Placement},
-    {"pitch", Group::Placement},
-    {"roll", Group::Placement},
-    {"scale", Group::Placement},
-    {"overlap", Group::Placement},
-    {"hide_hand", Group::Placement},
-    {"anygrip_mode", Group::Placement},
-    {"inherit", Group::Identity},
-    {"id", Group::Identity},
-    {"pickup_tier", Group::Identity},
+    {"x", Group::Placement},          {"y", Group::Placement},
+    {"z", Group::Placement},          {"yaw", Group::Placement},
+    {"pitch", Group::Placement},      {"roll", Group::Placement},
+    {"scale", Group::Placement},      {"overlap", Group::Placement},
+    {"hide_hand", Group::Placement},  {"anygrip_mode", Group::Placement},
+    {"inherit", Group::Identity},     {"id", Group::Identity},
+    {"pickup_tier", Group::Identity}, {"ammo", Group::Identity},
+    {"hands", Group::TwoHanded},      {"melee", Group::Identity},
+    {"heatable", Group::Effects},     {"ag_reload", Group::Reload},
     {"rev", Group::Placement},
 };
 
@@ -679,16 +676,6 @@ ViewBasis viewBasis()
     return out.x > -1e4f && out.x < 1e4f && out.y > -1e4f && out.y < 1e4f;
 }
 
-// The armed humanoid preview stands where the player can see it, facing them (the Rig Studio's stage, nearer).
-constexpr float previewAhead = 70.f; // units
-
-[[nodiscard]] edict_t* previewEdict()
-{
-    if (st.preview.ent <= 0 || st.preview.ent >= sv.qcvm.num_edicts)
-        return nullptr;
-    edict_t* e = EDICT_NUM(st.preview.ent);
-    return e->free ? nullptr : e;
-}
 } // namespace
 
 // ---- What the window does with the store ------------------------------------------------------------------------
@@ -839,7 +826,7 @@ void makePreview()
         Con_Printf("weaponstudio preview: open its window first (vr_weaponstudio_open)\n");
         return;
     }
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("weaponstudio preview: no map running (a humanoid needs one)\n");
         return;
@@ -867,36 +854,21 @@ void makePreview()
         code2           = 0;
         st.previewCode2 = 0;
     }
-    edict_t* p = progs::playerEdict(); // (the canonical way to client 0's edict: vr_progs.hpp)
-    if (!p)
+    glm::vec3 at{};
+    float     yaw{};
+    if (!rigstudio::scene::previewPoint(st.ownerSeat, at, yaw))
     {
         Con_Printf("weaponstudio preview: there is no player here to stand one in front of\n");
         return;
     }
-    const glm::vec3 home{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-    const float     yaw = p->v.angles[1];
-    const glm::vec3 at  = home + glm::vec3{za::cos(yaw * degToRad), za::sin(yaw * degToRad), 0.f} * previewAhead +
-                          glm::vec3{0.f, 0.f, 24.f};
-    edict_t*        e   = box3d::spawnClass(spawn,
-                                            at,
-                                            glm::vec3{0.f, yaw + 180.f, 0.f},
-                                            nullptr,
-                                            "weapon",
-                                            static_cast<float>(code),
-                                            false,
-                                            0.f,
-                                            "weapon2",
-                                            static_cast<float>(code2));
-    if (!e)
+    const int ent = rigstudio::grid::spawn(st.previewKind, code, code2, at, yaw);
+    if (!ent)
     {
         Con_Printf("weaponstudio preview: %s could not be placed here\n", spawn);
         return;
     }
-    const progs::ServerVm vm; // (the client frame runs with no VM current: NUM_FOR_EDICT and the edict's own fields
-                              // need the server's pushed, the shipped way: vr_rigstudio.cpp's removeSubject)
-    e->v.takedamage      = 0; // (the Rig Studio's subject: it is looked at, not fought)
     st.preview.made      = true;
-    st.preview.ent       = NUM_FOR_EDICT(e);
+    st.preview.ent       = ent;
     st.preview.kind      = st.previewKind;
     st.preview.code      = code;
     st.preview.code2     = code2;
@@ -922,21 +894,8 @@ void removePreview()
     st.wantRemove = false;
     if (!st.preview.made)
         return;
-    if (sv.active)
-    {
-        const progs::ServerVm vm;
-        edict_t*              e  = previewEdict();
-        const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-        if (e && fn && st.preview.ent > svs.maxclients)
-        {
-            // The shipped way a studio's subject goes away (QC/vr_rigseq.qc): its own guns and props first, then it.
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-            G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-            PR_ExecuteProgram(fn);
-            Con_Printf("weaponstudio preview: subject %d removed\n", st.preview.ent);
-        }
-    }
+    if (rigstudio::grid::remove(st.preview.ent, st.ownerSeat))
+        Con_Printf("weaponstudio preview: subject %d removed\n", st.preview.ent);
     st.preview = Preview{};
 }
 
@@ -1753,14 +1712,19 @@ void cameraInput()
     if (key_dest != key_game || io.WantTextInput || io.KeyCtrl)
         return;
 
-    const auto down = [](const ImGuiKey key, const kbutton_t& button)
-    { return ImGui::IsKeyDown(key) || (button.state & 1) != 0; };
-    const seatinput_t& in = seat::current().input;
-    const glm::vec3    move{(down(ImGuiKey_W, in.forward) ? 1.f : 0.f) - (down(ImGuiKey_S, in.back) ? 1.f : 0.f),
-                            (down(ImGuiKey_D, in.moveright) ? 1.f : 0.f) - (down(ImGuiKey_A, in.moveleft) ? 1.f : 0.f),
-                            (down(ImGuiKey_E, in.up) ? 1.f : 0.f) - (down(ImGuiKey_Q, in.down) ? 1.f : 0.f)};
-    const bool         fast = io.KeyShift || (in.speed.state & 1) != 0;
-    camFly(move, fast, io.DeltaTime);
+    seat::forEachLocalSeat([&io](const SeatCtx& ctx)
+    {
+        if (ctx.index() != st.ownerSeat)
+            return;
+        const auto down = [](const ImGuiKey key, const kbutton_t& button)
+        { return ImGui::IsKeyDown(key) || (button.state & 1) != 0; };
+        const seatinput_t& in = ctx.seat().input;
+        const glm::vec3 move{(down(ImGuiKey_W, in.forward) ? 1.f : 0.f) - (down(ImGuiKey_S, in.back) ? 1.f : 0.f),
+                             (down(ImGuiKey_D, in.moveright) ? 1.f : 0.f) - (down(ImGuiKey_A, in.moveleft) ? 1.f : 0.f),
+                             (down(ImGuiKey_E, in.up) ? 1.f : 0.f) - (down(ImGuiKey_Q, in.down) ? 1.f : 0.f)};
+        const bool      fast = io.KeyShift || (in.speed.state & 1) != 0;
+        camFly(move, fast, io.DeltaTime);
+    });
 
     if (io.WantCaptureMouse)
         return; // (its own widgets own the mouse that frame)
@@ -1864,6 +1828,7 @@ void openStudio()
         Con_Printf("weaponstudio: ImGui could not be started\n");
         return;
     }
+    st.ownerSeat   = seat::currentCtx({}).index();
     st.open        = true;
     st.askClose    = false;
     st.testing     = false;

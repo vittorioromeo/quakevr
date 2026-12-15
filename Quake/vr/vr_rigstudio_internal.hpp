@@ -199,6 +199,7 @@ using View = gizmo::Projection;
 
 struct Studio
 {
+    int  ownerSeat{};
     bool open{false};
     bool wantMap{false};
     bool staged{false};

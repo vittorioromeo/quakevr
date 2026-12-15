@@ -1,6 +1,10 @@
 // vr_rigstudio.cpp -- the Rig Studio: see vr_rigstudio.hpp (its mode, its scene, its camera's hook, the edits, undo and
 // redo, saving, the commands). The viewport is vr_rigstudio_view.cpp's, the windows vr_rigstudio_ui.cpp's.
 
+#include "vr_rigstudio_grid.hpp"
+#include "vr_rigstudio_scene.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_seat_dispatch.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -26,13 +30,10 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "world.h"
 #include "keys.h"
 #include "input.h"
 #include "host.h"
@@ -45,7 +46,6 @@
 #include "vr_rig2.hpp"
 #include "vr_files.hpp"
 #include "vr_imgui.hpp"
-#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigdata.hpp"
 #include "vr_rigpose.hpp"
@@ -112,8 +112,7 @@ namespace
 {
 
 using geom::deg;
-constexpr float dazzleLivePeriod = 3.f;   // s: the Dazzle Shield's Live rise and fall (the Dazzle Studio's)
-constexpr float stageAhead       = 160.f; // units: the subject this far ahead of the start
+
 
 // The model's frame groups (made with its geometry).
 struct Groups
@@ -126,18 +125,9 @@ Groups groups;
 
 [[nodiscard]] bool inGame()
 {
-    return sv.active && svs.maxclients >= 1 && cls.state == ca_connected && cls.signon == SIGNONS;
+    return svstatus::local().active && cls.state == ca_connected && cls.signon == SIGNONS;
 }
 
-[[nodiscard]] edict_t* subjectEdict()
-{
-    if (st.subject <= 0 || st.subject >= sv.qcvm.num_edicts)
-    {
-        return nullptr;
-    }
-    edict_t* e = EDICT_NUM(st.subject);
-    return e->free ? nullptr : e;
-}
 
 void keepSettings()
 {
@@ -183,206 +173,29 @@ void restoreSettings()
     }
 }
 
-// The default camera on a stage at `stage` (the player's start facing `yaw`): its focus and its eye.
-constexpr float         stageCamYaw = 20.f, stageCamPitch = 10.f, stageCamDist = 90.f, stageCamUp = 24.f;
-[[nodiscard]] glm::vec3 stageEye(const glm::vec3& stage, float yaw)
+namespace scene = qvr::rigstudio::scene;
+using scene::Census;
+bool findStage()
 {
-    const float     y = (yaw + stageCamYaw) * deg, p = stageCamPitch * deg;
-    const glm::vec3 fwd{za::cos(p) * za::cos(y), za::cos(p) * za::sin(y), -za::sin(p)};
-    return stage + glm::vec3{0.f, 0.f, stageCamUp} - fwd * stageCamDist;
-}
-
-[[nodiscard]] trace_t traceLine(const glm::vec3& a, const glm::vec3& b, edict_t* pass)
-{
-    vec3_t from{a.x, a.y, a.z}, to{b.x, b.y, b.z}, zero{0.f, 0.f, 0.f};
-    return SV_Move(from, zero, zero, to, MOVE_NOMONSTERS, pass);
-}
-
-// Whether a world text (a map's banner: vrtesthall's welcome boards stand between the start and the old stage) shows
-// over the subject from the default camera: a text within textNear of the subject, any of it (1.5 times its half
-// diagonal round its anchor: centred across, its first line's middle the anchor) within subjectConeDeg of the camera's
-// line to the subject (all of a subject from the grunt to the death knight, its weapons, the Pickup's pelvis, at the
-// camera's 90 units), not behind the camera nor behind a wall. (Farther boards are the room's back, small and behind.)
-constexpr float    subjectConeDeg = 32.f, textNear = 320.f;
-[[nodiscard]] bool textOverStage(const glm::vec3& eye, const glm::vec3& focus, edict_t* pass, glm::vec3* over = nullptr)
-{
-    const glm::vec3 line = glm::normalize(focus - eye);
-    for (const worldtext::WorldText& t : worldtext::serverTextList())
-    {
-        if (t.text.empty() || glm::length(t.pos - focus) > textNear)
-        {
-            continue;
-        }
-        const glm::vec2 half = worldtext::halfSize(t);
-        const float     r    = glm::length(half) * 1.5f;
-        const glm::vec3 v    = t.pos - eye;
-        const float     d    = glm::length(v);
-        if (over)
-        {
-            *over = t.pos; // (the last one looked at: the one over it when true)
-        }
-        // (all of it behind the camera: its nearest corner's depth along the line, its board across (its yaw's right)
-        // and down, each half 1.5 times over, as r)
-        const float yaw   = t.angles[1] * deg;
-        const float reach = 1.5f * (half.x * za::abs(za::sin(yaw) * line.x - za::cos(yaw) * line.y) +
-                                    2.f * half.y * za::abs(line.z));
-        if (glm::dot(v, line) + reach < 0.f)
-        {
-            continue;
-        }
-        const float off  = za::acos(za::clamp(glm::dot(v / d, line), -1.f, 1.f)) / deg;
-        const float size = d <= r ? 90.f : za::asin(r / d) / deg; // (the camera in it: any way)
-        if (off - size >= subjectConeDeg)
-        {
-            continue;
-        }
-        const trace_t tr = traceLine(eye, t.pos, pass);
-        if (tr.fraction * d < d - 16.f)
-        {
-            continue; // (a wall between: not seen)
-        }
-        return true;
-    }
-    return false;
-}
-
-// Whether a box of the large hull's size (64 x 64 x 88: 32 units round) at `at` (its origin 24 over its feet) is free.
-[[nodiscard]] bool roomAt(const glm::vec3& at, edict_t* p)
-{
-    vec3_t o{at.x, at.y, at.z}, mins{-32.f, -32.f, -24.f}, maxs{32.f, 32.f, 64.f};
-    return SV_PointContents(o) == CONTENTS_EMPTY && !SV_Move(o, mins, maxs, o, MOVE_NOMONSTERS, p).startsolid;
-}
-
-// Stage `cand` (the height of `base`, the first stage's point before its floor), its floor found: 0 when it fits
-// (reached from `base` without a wall, its floor within 24 units of `floorZ` and dry, room round the subject and round
-// the default camera's eye (32 units: no wall filling the view), the eye seeing it, and no world text over it), else
-// why not (1 a wall on the way, 2 its floor, 3 no room for the subject, 4 none for the camera, 5 a world text).
-[[nodiscard]] int stageFits(const glm::vec3& base, const glm::vec3& cand, float floorZ, float yaw, edict_t* p, glm::vec3& out)
-{
-    if (traceLine(base, cand, p).fraction < 1.f)
-    {
-        return 1;
-    }
-    const trace_t down = traceLine(cand, cand - glm::vec3{0.f, 0.f, 256.f}, p);
-    if (down.fraction >= 1.f || za::abs(down.endpos[2] - floorZ) > 24.f)
-    {
-        return 2;
-    }
-    const glm::vec3 stage{cand.x, cand.y, down.endpos[2]};
-    if (!roomAt(stage + glm::vec3{0.f, 0.f, 25.f}, p))
-    {
-        return 3;
-    }
-    const glm::vec3 focus = stage + glm::vec3{0.f, 0.f, stageCamUp}, eye = stageEye(stage, yaw);
-    if (!roomAt(eye, p) || traceLine(focus, eye, p).fraction < 1.f)
-    {
-        return 4;
-    }
-    if (textOverStage(eye, focus, p))
-    {
-        return 5;
-    }
-    out = stage;
-    return 0;
-}
-
-// The stage: ahead of the player's start, on the floor; where a world text would show over the subject from the
-// default camera, the nearest place clear of every one (forward and to the sides, 48 units a step, up to 288).
-void findStage()
-{
-    edict_t* p          = EDICT_NUM(1);
-    st.home             = geom::vec(p->v.origin);
-    const float     yaw = p->v.angles[1];
-    const glm::vec3 fwd{za::cos(yaw * deg), za::sin(yaw * deg), 0.f};
-    vec3_t          start{st.home.x, st.home.y, st.home.z}, zero{0.f, 0.f, 0.f};
-    const glm::vec3 ahead = st.home + fwd * stageAhead;
-    vec3_t          end{ahead.x, ahead.y, ahead.z};
-    trace_t         tr = SV_Move(start, zero, zero, end, MOVE_NOMONSTERS, p);
-    const glm::vec3 at = tr.fraction < 1.f ? st.home + fwd * za::max(stageAhead * tr.fraction - 40.f, 48.f) : ahead;
-    vec3_t          from{at.x, at.y, at.z}, down{at.x, at.y, at.z - 256.f};
-    tr                   = SV_Move(from, zero, zero, down, MOVE_NOMONSTERS, p);
-    st.stage             = glm::vec3{at.x, at.y, tr.fraction < 1.f ? tr.endpos[2] : at.z + p->v.mins[2]};
-    const glm::vec3 eye0 = stageEye(st.stage, yaw);
-    glm::vec3       over{0.f};
-    if (textOverStage(eye0, st.stage + glm::vec3{0.f, 0.f, stageCamUp}, p, &over))
-    {
-        Con_Printf("rigstudio: the world text at %.0f %.0f %.0f shows over the stage at %.0f %.0f %.0f\n",
-                   over.x,
-                   over.y,
-                   over.z,
-                   st.stage.x,
-                   st.stage.y,
-                   st.stage.z);
-        const glm::vec3 left{-fwd.y, fwd.x, 0.f};
-        float           best  = 1e30f;
-        glm::vec3       found = st.stage;
-        int             bestF = 0, bestS = 0;
-        for (int f = -2; f <= 6; f++)
-        {
-            for (int s = -6; s <= 6; s++)
-            {
-                // (forward, past what stands before it, before back towards the start, before the sides)
-                const float cost = static_cast<float>((f < 0 ? 4 : 1) * f * f + s * s);
-                glm::vec3   stage;
-                if (!(f || s) || cost >= best)
-                {
-                    continue;
-                }
-                const int why = stageFits(at,
-                                          at + (fwd * static_cast<float>(f) + left * static_cast<float>(s)) * 48.f,
-                                          st.stage.z,
-                                          yaw,
-                                          p,
-                                          stage);
-                Con_DPrintf("rigstudio: stage %d forward %d left: %s\n",
-                            f * 48,
-                            s * 48,
-                            why == 0   ? "fits"
-                            : why == 1 ? "a wall on the way"
-                            : why == 2 ? "its floor"
-                            : why == 3 ? "no room"
-                            : why == 4 ? "no room for the camera"
-                                       : "a world text");
-                if (why == 0)
-                {
-                    best  = cost;
-                    found = stage;
-                    bestF = f * 48;
-                    bestS = s * 48;
-                }
-            }
-        }
-        Con_Printf("rigstudio: %s\n",
-                   best < 1e30f ? va("the stage moved %d forward, %d left, clear of the world texts: %.0f %.0f %.0f",
-                                     bestF,
-                                     bestS,
-                                     found.x,
-                                     found.y,
-                                     found.z)
-                                : "no place near clear of the world texts: the stage kept");
-        st.stage = found;
-    }
-    st.stageYaw  = yaw + 180.f;
-    st.staged    = true;
-    st.cam.focus = st.stage + glm::vec3{0.f, 0.f, stageCamUp};
-    st.cam.yaw   = yaw + stageCamYaw;
-    st.cam.pitch = stageCamPitch;
-    st.cam.dist  = stageCamDist;
+    scene::Stage sample;
+    if (!scene::findStage(st.ownerSeat, sample))
+        return false;
+    st.home         = sample.home;
+    st.stage        = sample.stage;
+    st.stageYaw     = sample.stageYaw;
+    st.staged       = true;
+    const float yaw = sample.stageYaw - 180.f;
+    st.cam.focus    = st.stage + glm::vec3{0.f, 0.f, scene::stageCamUp};
+    st.cam.yaw      = yaw + scene::stageCamYaw;
+    st.cam.pitch    = scene::stageCamPitch;
+    st.cam.dist     = scene::stageCamDist;
     if (!st.aim.placed)
     {
         st.aim.at     = aimDefault(); // (ahead of the subject, level; kept across its changes)
         st.aim.placed = true;
     }
+    return true;
 }
-
-// The subject's aim target as QC reads it (vr_rigseq.qc .vr_rs_aim, .vr_rs_aimon), the fields found once a progs.
-struct AimFields
-{
-    const void* progs{nullptr};
-    int         at{-1}, on{-1};
-};
-AimFields aimFields;
-
 // The subject's bones as the game drew them last (vr_animsmooth's rows; rigstudio::drawn): Pose Keys' overlays.
 struct DrawnPose
 {
@@ -393,17 +206,6 @@ struct DrawnPose
 };
 DrawnPose drawnPose; // seat-shared: the Rig Studio's one subject (flat screen only)
 
-void tellAim(edict_t* e)
-{
-    if (aimFields.progs != sv.qcvm.progs)
-    {
-        aimFields.progs = sv.qcvm.progs;
-        aimFields.at    = progs::fields().vr_rs_aim;
-        aimFields.on    = progs::fields().vr_rs_aimon;
-    }
-    progs::setFieldVec(e, aimFields.at, st.aim.at);
-    progs::setFieldFloat(e, aimFields.on, st.aim.on ? 1.f : 0.f);
-}
 
 [[nodiscard]] bool armedClass(const char* spawn)
 {
@@ -414,22 +216,8 @@ void tellAim(edict_t* e)
 // the studio's own hold on it dropped (its edits kept: they are the model's, not the entity's).
 void removeSubject()
 {
-    if (!sv.active)
-    {
-        st.subject = 0;
-        return;
-    }
-    const progs::ServerVm vm;
-    edict_t*              e  = subjectEdict();
-    const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-    if (e && fn && st.subject > svs.maxclients)
-    {
-        pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        PR_ExecuteProgram(fn);
+    if (st.subject > 0 && rigstudio::grid::remove(st.subject, st.ownerSeat))
         Con_Printf("rigstudio: subject %d removed\n", st.subject);
-    }
     st.subject   = 0;
     st.note      = posestudio::Note{};
     st.noteFrame = -1;
@@ -440,66 +228,20 @@ void makeSubject()
     st.spawnAt = -1.0;
     removeSubject();  // (exactly one: a respawn asked twice before its spawn came)
     (void)qolSweep(); // (rigposes: any stand-in an earlier studio or a save left in this map)
-    const glm::vec3        at = st.stage + glm::vec3{0.f, 0.f, 25.f};
-    const glm::vec3        angles{0.f, st.stageYaw, 0.f};
-    const progs::ToolSpawn plain; // (monster_army the plain rigged grunt: the armed ones are monster_vr_*)
-    edict_t*               e = armedClass(st.choice.spawn)
-                                   ? box3d::spawnClass(st.choice.spawn,
-                                                       at,
-                                                       angles,
-                                                       nullptr,
-                                                       "weapon",
-                                                       static_cast<float>(st.choice.weapon),
-                                                       false,
-                                                       0.f,
-                                                       "weapon2",
-                                                       static_cast<float>(st.choice.weapon2))
-                                   : box3d::spawnClass(st.choice.spawn, at, angles);
-    if (!e)
+    const glm::vec3 at = st.stage + glm::vec3{0.f, 0.f, 25.f};
+    const glm::vec3 angles{0.f, st.stageYaw, 0.f};
+    const int num = scene::spawn(st.choice.spawn, armedClass(st.choice.spawn), st.choice.weapon, st.choice.weapon2, at, angles);
+    if (!num)
     {
         say(va("%s could not be spawned here", st.choice.spawn));
         return;
     }
-    st.subject      = NUM_FOR_EDICT(e);
-    st.made         = st.choice;
-    e->v.takedamage = 0.f;
+    st.subject = num;
+    st.made    = st.choice;
     setArmour(st.choice.armour, st.choice.armourPieces); // (the studio's, not the skill's roll its spawn made)
     Con_Printf("rigstudio: %s spawned (entity %d)\n", st.choice.spawn, st.subject);
 }
 
-// The subject's bayonet (Subject > Bayonet, the Dazzle Studio's tick moved here; dazzlerig): on its one gun when asked
-// and one fits it (weapons.txt att1_ok, as QC VR_AGR_MaybeBayonet's), taken off when asked off (a spawn's chance
-// bayonet too), else as it spawned. Kept each frame (its weapon is made a few frames after it).
-} // namespace
-
-void qvr::rigstudio::keepBayonet(edict_t* subject, int mode)
-{
-    const progs::FieldOffsets& f = progs::fields();
-    if (mode == 0 || f.vr_ag_prop < 0 || f.weaponinst < 0 || f.wi_attach < 0)
-    {
-        return;
-    }
-    edict_t*   p   = PROG_TO_EDICT(progs::fieldInt(subject, f.vr_ag_prop));
-    const bool two = f.vr_ag_prop2 >= 0 && progs::fieldInt(subject, f.vr_ag_prop2) != 0;
-    if (!progs::fieldInt(subject, f.vr_ag_prop) || p == sv.qcvm.edicts || two || !progs::fieldInt(p, f.weaponinst))
-    {
-        return;
-    }
-    edict_t*   rec  = PROG_TO_EDICT(progs::fieldInt(p, f.weaponinst));
-    const bool fits = attach::mount(weapons::slotForName(PR_GetString(p->v.model)), attach::Bayonet).fits;
-    float&     on   = progs::fieldFloat(rec, f.wi_attach);
-    if (mode == 1 && fits)
-    {
-        on = static_cast<float>(attach::Bayonet);
-    }
-    else if (mode == 2 && on == static_cast<float>(attach::Bayonet))
-    {
-        on = 0.f;
-    }
-}
-
-namespace
-{
 
 // The Dazzle Shield picked in the Pose Studio Data window (or the Pose Keys tool's pose): the subject shields its eyes.
 bool dazzleShown()
@@ -507,38 +249,6 @@ bool dazzleShown()
     return st.open && (st.showPoseData || st.tool == Tool::PoseKeys) && st.pdPose == agpose::Dazzle;
 }
 
-// The subject held still where it stands (its AI frozen: vr_agrunt_freeze; any other monster's thinking stopped).
-void holdSubject(edict_t* e)
-{
-    e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
-    e->v.angles[1]                                         = st.stageYaw;
-    if (!armedClass(st.made.spawn))
-    {
-        e->v.nextthink = static_cast<float>(sv.qcvm.time) + 1.f; // (its own think never comes)
-        e->v.movetype  = MOVETYPE_NONE;
-        VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
-    }
-    e->v.takedamage = 0.f;
-    tellAim(e);
-    // The Dazzle Shield picked (the Pose Studio Data window or the Pose Keys tool): the subject held shielding its eyes
-    // (QC's .vr_ag_dazzle_hold: at full, or Live: rising and falling, over and over); else not
-    float hold = 0.f;
-    if (dazzleShown())
-    {
-        hold = 1.f;
-        if (st.dazzleLive)
-        {
-            const double t  = sv.qcvm.time / static_cast<double>(dazzleLivePeriod);
-            const float  ph = static_cast<float>(t - static_cast<double>(static_cast<long long>(t)));
-            hold            = za::max(0.001f, 1.f - za::abs(2.f * ph - 1.f));
-        }
-    }
-    if (progs::fields().vr_ag_dazzle_hold >= 0)
-    {
-        progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, hold);
-    }
-    rigstudio::keepBayonet(e, st.choice.bayonet);
-}
 
 // The model to edit: the subject's (its data from the files, or empty).
 void takeModel(const qmodel_t* model)
@@ -682,6 +392,7 @@ void open_f()
     {
         removeSubject(); // (opened again while open: the last subject never left standing beside the new one)
     }
+    st.ownerSeat  = seat::currentCtx({}).index();
     st.open       = true;
     st.staged     = false;
     st.subject    = 0;
@@ -692,7 +403,7 @@ void open_f()
     imgui::setTheme(static_cast<int>(vr_rigstudio_theme.value));
     // cltidy6: a checklist scene already on the studio's room (`map vrtesthall`, then `cmd vr_rigstudio <kind>`) keeps
     // its fresh map: the reload ended the scene under -flatscreenmode ("a new game started meanwhile").
-    const bool sceneOnRoom = scenario::active() && inGame() && !q_strcasecmp(sv.name, vr_rigstudio_map.string);
+    const bool sceneOnRoom = scenario::active() && inGame() && svstatus::local().onMap(vr_rigstudio_map.string);
     if ((here || sceneOnRoom) && inGame())
     {
         st.wantMap = false;
@@ -1364,19 +1075,7 @@ struct AimReading
             r.barrelOk    = true;
         }
     }
-    if (sv.active && st.note.prop > 0 && st.note.prop < sv.qcvm.num_edicts)
-    {
-        const progs::ServerVm vm;
-        const edict_t*        p = EDICT_NUM(st.note.prop);
-        if (!p->free)
-        {
-            const float     pp = p->v.angles[0] * deg, py = p->v.angles[1] * deg; // (a model's pitch: up)
-            const glm::vec3 fwd{za::cos(pp) * za::cos(py), za::cos(pp) * za::sin(py), za::sin(pp)};
-            const glm::vec3 want = glm::normalize(st.aim.at - geom::vec(p->v.origin));
-            r.server             = za::acos(za::clamp(glm::dot(fwd, want), -1.f, 1.f)) / deg;
-            r.serverOk           = true;
-        }
-    }
+    r.serverOk = scene::angle(st.note.prop, st.aim.at, r.server);
     return r;
 }
 
@@ -1443,60 +1142,15 @@ void aim_f()
         r.server);
 }
 
-struct Census
-{
-    int used{0}, monsters{0}, weapons{0}, records{0}, tanks{0};
-    int owned{0}; // the subject's: what it owns, and what those own
-    int mineW{0}; // ... of them its held weapons
-    int mineT{0}; // ... its worn tanks
-    int mineR{0}; // the records its weapons hold
-};
-
-[[nodiscard]] Census census()
-{
-    Census                c;
-    const progs::ServerVm vm;
-    const int             instOfs   = progs::fields().weaponinst;
-    const int             wearerOfs = progs::fields().vr_wp_wearer;
-    const edict_t*        subj      = subjectEdict();
-    const int             sp        = subj ? EDICT_TO_PROG(subj) : -1;
-    for (int i = 1; i < sv.qcvm.num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free)
-        {
-            continue;
-        }
-        c.used++;
-        const char* cn     = PR_GetString(e->v.classname);
-        const bool  weapon = !ZA_STRCMP(cn, "vr_ag_weapon"), tank = !ZA_STRCMP(cn, "vr_fueltank_worn");
-        c.monsters += (static_cast<int>(e->v.flags) & FL_MONSTER) != 0;
-        c.weapons += weapon;
-        c.records += !ZA_STRCMP(cn, "weapon_inst");
-        c.tanks += tank;
-        if (sp < 0 || e == subj)
-        {
-            continue;
-        }
-        const edict_t* o    = PROG_TO_EDICT(e->v.owner);
-        const bool     mine = e->v.owner == sp || (e->v.owner != 0 && o->v.owner == sp && o != subj) ||
-                              progs::fieldInt(e, wearerOfs) == sp; // (a worn pack or lift zone: tied by .vr_wp_wearer)
-        c.owned += mine;
-        c.mineW += mine && weapon;
-        c.mineT += mine && tank;
-        c.mineR += mine && weapon && instOfs >= 0 && progs::fieldInt(e, instOfs) != 0;
-    }
-    return c;
-}
 
 void count_f()
 {
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("rigstudio count: no server\n");
         return;
     }
-    const Census c = census();
+    const Census c = scene::census(st.subject);
     Con_Printf(
         "rigstudio count: edicts %d, monsters %d, weapons %d, records %d, tanks %d, subject %d (%s), owned by it %d "
         "(weapons %d, tanks %d, records %d)\n",
@@ -1559,7 +1213,7 @@ void subjectStepStart()
     stest.waitFrames     = 0;
     if (s.action == 1)
     {
-        Cbuf_AddText(va("map %s\n", sv.name));
+        Cbuf_AddText(va("map %s\n", svstatus::local().mapOr("")));
     }
     else if (s.action == 2)
     {
@@ -1586,7 +1240,7 @@ void subjectTestTick()
     }
     if (!stest.started)
     {
-        if (st.open && st.staged && subjectEdict())
+        if (st.open && st.staged && scene::valid(st.subject))
         {
             stest.started = true;
             subjectStepStart();
@@ -1595,13 +1249,13 @@ void subjectTestTick()
     }
     const SubjectStep& s          = subjectSteps[stest.step];
     const bool         closedStep = s.action == 2;
-    const bool ready = closedStep ? !st.open : (st.open && st.staged && st.spawnAt < 0.0 && subjectEdict() != nullptr);
+    const bool ready = closedStep ? !st.open : (st.open && st.staged && st.spawnAt < 0.0 && scene::valid(st.subject));
     if (!ready || ++stest.waitFrames < 8) // (8 frames: its weapons' first thinks, its tank made on its back)
     {
         return;
     }
-    const Census c             = census();
-    const bool   subj          = subjectEdict() != nullptr;
+    const Census c             = scene::census(st.subject);
+    const bool   subj          = scene::valid(st.subject);
     const int    other         = c.used - (subj ? 1 + c.owned + c.mineR : 0);
     const int    otherMonsters = c.monsters - (subj ? 1 : 0);
     if (stest.baseOther < 0 || s.action == 1) // (a map loaded again: its own count, the next steps' base)
@@ -1668,7 +1322,7 @@ void armourTestTick()
     {
         return;
     }
-    const bool ready = st.open && st.staged && st.spawnAt < 0.0 && subjectEdict() != nullptr;
+    const bool ready = st.open && st.staged && st.spawnAt < 0.0 && scene::valid(st.subject);
     if (!ready || ++armTest.waitFrames < 4) // (its spawn's own roll, its weapons' first thinks)
     {
         return;
@@ -3242,7 +2896,7 @@ void testArmour_f()
     q_snprintf(armTest.chanceCvar,
                sizeof(armTest.chanceCvar),
                "vr_agarmor_skill%d",
-               za::clamp(static_cast<int>(skill.value), 0, 3));
+               za::clamp(static_cast<int>(Cvar_VariableValue("skill")), 0, 3));
     const cvar_t* chance = Cvar_FindVar(armTest.chanceCvar);
     armTest.keepChance   = chance ? chance->value : 0.f;
     Cvar_Set(armTest.chanceCvar, "1"); // (every spawn's roll armours it: the studio's subject must not take it)
@@ -3854,7 +3508,7 @@ void respawn()
     }
     removeSubject();                         // (it and everything it owns: its weapons, their records, a worn tank)
     Cbuf_InsertText("vr_scene_clean all\n"); // (what it left about: gibs, shells, fires)
-    st.spawnAt = sv.qcvm.time + 0.25;
+    st.spawnAt = svstatus::local().mapTime + 0.25;
 }
 
 void setArmour(int type, int pieces)
@@ -3863,16 +3517,12 @@ void setArmour(int type, int pieces)
     st.choice.armourPieces = pieces & agarmor::allPieces;
     st.made.armour         = st.choice.armour;
     st.made.armourPieces   = st.choice.armourPieces;
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         return;
     }
-    const progs::ServerVm vm; // (a console command's or the menu's: EDICT_NUM needs the server's VM)
-    if (st.subject > 0 && subjectEdict())
-    {
-        const bool armed = armedClass(st.made.spawn);
-        (void)agarmor::give(st.subject, armed ? st.choice.armour : 0, armed ? st.choice.armourPieces : 0);
-    }
+    const bool armed = armedClass(st.made.spawn);
+    scene::armour(st.subject, armed ? st.choice.armour : 0, armed ? st.choice.armourPieces : 0);
 }
 
 void close()
@@ -3899,9 +3549,7 @@ void close()
     if (inGame())
     {
         removeSubject(); // (the studio's stand-in: never left in the map, unkillable, its AI let go)
-        const progs::ServerVm vm;
-        edict_t*              p = progs::playerEdict();
-        p->v.flags              = static_cast<float>(static_cast<int>(p->v.flags) & ~(FL_GODMODE | FL_NOTARGET));
+        scene::protect(st.ownerSeat, false);
     }
     st.subject = 0;
     st.staged  = false;
@@ -4770,28 +4418,32 @@ void serverFrame()
     {
         return;
     }
-    if (st.wantMap && ZA_STRCMP(sv.name, vr_rigstudio_map.string) != 0)
+    if (st.wantMap && ZA_STRCMP(svstatus::local().mapOr(""), vr_rigstudio_map.string) != 0)
     {
         return; // (the room not loaded yet)
     }
     st.wantMap = false;
-    const progs::ServerVm vm;
-    edict_t*              p = progs::playerEdict();
-    p->v.flags              = static_cast<float>(static_cast<int>(p->v.flags) | FL_GODMODE | FL_NOTARGET);
+    if (!scene::protect(st.ownerSeat, true))
+        return;
     if (!st.staged)
     {
-        findStage();
-        st.spawnAt = sv.qcvm.time + 0.1;
+        if (!findStage())
+            return;
+        st.spawnAt = svstatus::local().mapTime + 0.1;
         return;
     }
-    if (st.spawnAt >= 0.0 && sv.qcvm.time >= st.spawnAt)
+    if (st.spawnAt >= 0.0 && svstatus::local().mapTime >= st.spawnAt)
     {
         makeSubject();
     }
-    if (edict_t* e = subjectEdict())
-    {
-        holdSubject(e);
-    }
+    scene::hold(st.subject,
+                st.stageYaw,
+                armedClass(st.made.spawn),
+                st.aim.at,
+                st.aim.on,
+                dazzleShown(),
+                st.dazzleLive,
+                st.choice.bayonet);
     qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
     swingServerFrame(); // (Swing Keys: Play's tip trail)

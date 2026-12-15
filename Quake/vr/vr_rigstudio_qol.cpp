@@ -8,6 +8,8 @@
 // the views (numpad 5 ortho, numpad . frame the picked part, numpad / isolate), the Class picker's weapon (the class's
 // most common weapon equipped) and vr_rigstudio_test_qol. All of it the main thread's, only while the studio is open.
 
+#include "vr_svstatus.hpp"
+#include "vr_rigstudio_grid.hpp"
 #include "cvar_type.h"
 #include <stddef.h>
 #include "vr_rigstudio_internal.hpp"
@@ -22,7 +24,6 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
-#include "server.h"
 #include "console.h"
 #include "vid.h"
 #include "glquake.h"
@@ -38,7 +39,6 @@
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
 #include "vr_hitreact.hpp"
-#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_twohand.hpp"
@@ -609,36 +609,13 @@ bool weaponsFor(int tk, int klass, int& code, int& code2)
     return -1;
 }
 
-[[nodiscard]] edict_t* edictOf(int ent)
-{
-    if (!sv.active || ent <= svs.maxclients || ent >= sv.qcvm.num_edicts)
-    {
-        return nullptr;
-    }
-    edict_t* e = EDICT_NUM(ent);
-    return e->free ? nullptr : e;
-}
 
 // ---- The Compare grid (server side: spawned, held; client side: their notes) ----
 
 void removeGrid()
 {
-    if (sv.active && q.gridCount > 0)
-    {
-        const progs::ServerVm vm;
-        const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-        for (int i = 0; i < q.gridCount; i++)
-        {
-            edict_t* e = edictOf(q.g[i].ent);
-            if (e && fn)
-            {
-                pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-                G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-                PR_ExecuteProgram(fn);
-            }
-        }
-    }
+    for (int i = 0; i < q.gridCount; i++)
+        rigstudio::grid::remove(q.g[i].ent, st.ownerSeat);
     for (GridEnt& g : q.g)
     {
         g = GridEnt{};
@@ -666,25 +643,12 @@ bool gridSpawn(GridEnt& g, int tk, int c1, int c2, int slot)
     const glm::vec3 right{za::sin(y), -za::cos(y), 0.f};
     const float     side = (slot % 2) ? -1.f : 1.f;
     const glm::vec3 at = st.stage + right * (side * gridGap * static_cast<float>(slot / 2 + 1)) + glm::vec3{0.f, 0.f, 25.f};
-    edict_t* e = box3d::spawnClass(toolgun::armed::kindSpawn(tk),
-                                   at,
-                                   glm::vec3{0.f, st.stageYaw, 0.f},
-                                   nullptr,
-                                   "weapon",
-                                   static_cast<float>(c1),
-                                   false,
-                                   0.f,
-                                   "weapon2",
-                                   static_cast<float>(c2));
-    g          = GridEnt{};
-    if (!e)
-    {
+    g     = GridEnt{};
+    g.ent = rigstudio::grid::spawn(tk, c1, c2, at, st.stageYaw);
+    if (!g.ent)
         return false;
-    }
-    e->v.takedamage = 0.f;
-    g.ent           = NUM_FOR_EDICT(e);
-    g.tkind         = tk;
-    g.offset        = at - (st.stage + glm::vec3{0.f, 0.f, 25.f});
+    g.tkind  = tk;
+    g.offset = at - (st.stage + glm::vec3{0.f, 0.f, 25.f});
     return true;
 }
 
@@ -3760,18 +3724,6 @@ void snapsWindow()
 // <dir>|class <n>|nudge x y z|snapshot save|restore <name>|g|r>
 // ---- The studio's stand-ins left behind (rigposes) ----
 
-// A studio's stand-in: a monster the studio holds (its aim target's fields set, never hurt). The subject and the grid's
-// are held by number; any other is a stray: one saved with a game, or left by a studio that lost track of it.
-[[nodiscard]] bool standIn(edict_t* e)
-{
-    const progs::FieldOffsets& f = progs::fields();
-    if (e->free || e->v.takedamage != 0.f || e->v.health <= 0.f ||
-        ZA_STRNCMP(PR_GetString(e->v.classname), "monster_", 8) != 0)
-    {
-        return false;
-    }
-    return glm::length(progs::fieldVec(e, f.vr_rs_aim)) > 0.f || progs::fieldFloatOr(e, f.vr_rs_aimon, 0.f) != 0.f;
-}
 
 [[nodiscard]] bool ownStandIn(int ent)
 {
@@ -3792,52 +3744,13 @@ void snapsWindow()
 // How many stand-ins the map holds (`strays`: those that are neither the subject nor the grid's).
 [[nodiscard]] int countStandIns(int* strays)
 {
-    int n = 0, s = 0;
-    if (sv.active)
-    {
-        const progs::ServerVm vm;
-        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
-        {
-            if (standIn(EDICT_NUM(i)))
-            {
-                n++;
-                s += ownStandIn(i) ? 0 : 1;
-            }
-        }
-    }
-    if (strays)
-    {
-        *strays = s;
-    }
-    return n;
+    return rigstudio::grid::countStandIns(strays, ownStandIn);
 }
 
 // Every stray stand-in removed with what it owns; returns how many.
 int sweepStrays()
 {
-    if (!sv.active)
-    {
-        return 0;
-    }
-    const progs::ServerVm vm;
-    const func_t          fn = progs::findFunction("VR_RigStudio_Remove");
-    int                   n  = 0;
-    for (int i = svs.maxclients + 1; fn && i < qcvm->num_edicts; i++)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (standIn(e) && !ownStandIn(i))
-        {
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
-            G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-            PR_ExecuteProgram(fn);
-            n++;
-        }
-    }
-    if (n > 0)
-    {
-        Con_Printf("rigstudio: %d humanoid%s left by an earlier studio removed\n", n, n == 1 ? "" : "s");
-    }
+    const int n = rigstudio::grid::sweepStrays(st.ownerSeat, ownStandIn);
     q.gt.swept += n;
     return n;
 }
@@ -4738,7 +4651,7 @@ void shotTick()
     const GridEnt&          g    = q.g[za::max(q.shotEnt, 0)];
     const int               num  = subj ? st.subject : g.ent;
     const posestudio::Note& n    = subj ? st.note : g.note;
-    const entity_t*         e    = num > 0 && cl_entities ? &cl_entities[num] : nullptr;
+    const entity_t*         e    = num > 0 && num < cl_max_edicts && cl_entities ? &cl_entities[num] : nullptr;
     st.cam.focus                 = n.space.origin + glm::vec3{0.f, 0.f, shotFocusUp};
     st.cam.dist                  = shotDist;
     st.cam.yaw                   = (e ? e->angles[1] : 0.f) + 180.f + shotYaw;
@@ -4849,27 +4762,10 @@ void qolServerFrame()
     {
         spawnGrid(want);
     }
-    const progs::FieldOffsets& f = progs::fields();
+    rigstudio::grid::Member members[gridMax];
     for (int i = 0; i < q.gridCount; i++)
-    {
-        edict_t* e = edictOf(q.g[i].ent);
-        if (!e)
-        {
-            continue;
-        }
-        e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
-        e->v.angles[1]                                         = st.stageYaw;
-        e->v.takedamage                                        = 0.f;
-        // (rigposes: its own aim target, as far from it as the subject's is from the subject: the same pose judged,
-        // not one turned towards the subject's target from the side)
-        progs::setFieldVec(e, f.vr_rs_aim, st.aim.at + q.g[i].offset);
-        progs::setFieldFloat(e, f.vr_rs_aimon, st.aim.on ? 1.f : 0.f);
-        if (f.vr_ag_dazzle_hold >= 0)
-        {
-            // (rigposes: a scan's too: its Dazzle Shield rows were the stance's measure under the shield's name)
-            progs::setFieldFloat(e, f.vr_ag_dazzle_hold, q.holdPose == agpose::Dazzle ? 1.f : 0.f);
-        }
-    }
+        members[i] = {q.g[i].ent, q.g[i].offset};
+    rigstudio::grid::hold(members, q.gridCount, st.stageYaw, st.aim.at, st.aim.on, q.holdPose == agpose::Dazzle);
 }
 
 bool qolHold(int ent, int kind, int klass, glm::vec3& out)
@@ -4999,7 +4895,7 @@ void qolSweepTick()
     {
         gridTestTick(); // (its last step: the studio closed, whose own frames have stopped)
     }
-    if (q.sweepDue && sv.active)
+    if (q.sweepDue && svstatus::local().active)
     {
         q.sweepDue = false;
         (void)sweepStrays();
