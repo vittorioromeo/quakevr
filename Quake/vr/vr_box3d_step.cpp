@@ -37,7 +37,7 @@
 #include "vr_ad_monsters.hpp"
 #include "vr_axestick.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_svtickprof.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_physsound.hpp"
@@ -1946,7 +1946,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     }
     QVR_PROFILE("box3d");
     const SvProfNamedScope prof("box3d (frame scope)");
-    if (!world || world->map != sv.worldmodel || world->generation != worldGeneration() ||
+    if (!world || world->map != sv.worldmodel || world->generation != mem::serverWorldGeneration() ||
         world->m2u != units::metresToUnits() || !meshCurrent(sv.worldmodel, world->m2u, world->mesh) ||
         world->levelCell != levelCell()) // (geomodbox3d: vr_box3d_level_chunk changed)
     {

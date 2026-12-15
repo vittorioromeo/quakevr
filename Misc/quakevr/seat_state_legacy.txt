@@ -3206,7 +3206,6 @@ Quake/vr/vr_meleeshow_server.cpp|@sv 6
 Quake/vr/vr_meleetell.cpp|@sv 1
 Quake/vr/vr_mem.cpp|head 1
 Quake/vr/vr_mem.cpp|resetHead 1
-Quake/vr/vr_mem.cpp|resetWatch 1
 Quake/vr/vr_mem_diag.cpp|resetsTest 1
 Quake/vr/vr_menu.cpp|@cls 2
 Quake/vr/vr_menu.cpp|builds 1

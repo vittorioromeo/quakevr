@@ -425,7 +425,6 @@ server -> client ?weaponLocalGeometry@modelgrip@qvr@@YA_NPEAUqmodel_s@@AEAU?$vec
 server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
 server -> client ?wearerBackCut@detail@agarmor@qvr@@YAMPEBDH@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
-server -> client ?worldGeneration@qvr@@YAHXZ
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ClientReliableStats
 server -> client VR_LiquidContents
@@ -458,7 +457,6 @@ shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
 shared -> client ?texture@ladders@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?unlitTwin@lightfixtures@qvr@@YAPEAUtexture_s@@PEAU3@@Z
-shared -> client ?worldGeneration@qvr@@YAHXZ
 shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
 shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z

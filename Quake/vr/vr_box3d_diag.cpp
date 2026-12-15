@@ -30,7 +30,7 @@
 #include "vr_convex.hpp"
 #include "vr_held.hpp"
 #include "vr_limbmodel.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_props.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
@@ -788,7 +788,7 @@ void portalInfo_f()
     const progs::ServerVm vm;
     Con_Printf("physicsportals: generation=%d current=%d copies=%d\n",
                world ? world->generation : -1,
-               worldGeneration(),
+               mem::serverWorldGeneration(),
                world ? static_cast<int>(world->portalCopies.size()) : 0);
     if (world)
     {

@@ -1454,6 +1454,21 @@ def dedicated(s):
     _, left = srv.wait(r"status: .* 0 of 4 players \|", 30, since, "the status line when A left")
     s.check("a status line when A leaves", True, left.strip())
 
+    def physics_world():
+        since = srv.mark()
+        srv.cmd("vr_physics_portals")
+        _, line = srv.wait(r"physicsportals: generation=", 10, since, "the physics world generation")
+        return tuple(map(int, re.search(r"generation=(-?\d+) current=(-?\d+)", line).groups()))
+
+    before = physics_world()
+    since = srv.mark()
+    srv.cmd("map e1m1")
+    srv.wait(r"status: e1m1 \(coop, skill 1\)", 30, since, "same map loaded again without a local renderer")
+    after = physics_world()
+    s.check("physics tracks a fresh world when the dedicated server reloads the same map",
+            before[0] == before[1] and after[0] == after[1] and before[1] != after[1],
+            f"physics/server generations {before} -> {after}")
+
 
 AVATAR_UNITS = 2.0  # B's copy of A's head and hands against the server's: quantized to an eighth, a frame or so apart
 AVATAR_DEGREES = 3.0

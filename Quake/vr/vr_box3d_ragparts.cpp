@@ -28,7 +28,7 @@
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_limbmodel.hpp"
-#include "vr_main.hpp"
+#include "vr_mem_reset.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_units.hpp"
@@ -386,7 +386,7 @@ int dropGrabsOf(int num)
 // The ragdoll of edict `num`, or null.
 [[nodiscard]] RagdollBodies* ragdollOf(int num)
 {
-    if (!world || world->generation != worldGeneration() || num <= svs.maxclients ||
+    if (!world || world->generation != mem::serverWorldGeneration() || num <= svs.maxclients ||
         num >= static_cast<int>(world->slots.size()) || world->slots[num].ragdoll < 0)
     {
         return nullptr;
@@ -3093,7 +3093,7 @@ namespace
 
 int ragdollInBox(const glm::vec3& lo, const glm::vec3& hi, int after)
 {
-    if (!world || vr_ragdoll.value < 1.f || world->generation != worldGeneration())
+    if (!world || vr_ragdoll.value < 1.f || world->generation != mem::serverWorldGeneration())
     {
         return 0;
     }

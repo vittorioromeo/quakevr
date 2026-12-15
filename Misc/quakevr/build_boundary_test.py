@@ -187,6 +187,10 @@ def main():
     device = '#include "vr_device.hpp"\nstruct GPU {}; qvr::mem::Device<GPU> gpu;\n'
     for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
         check(unit, device, "Device resources belong to a client module")
+    render_generation = '#include "vr_main.hpp"\nint frameMap(){return qvr::worldGeneration();}\n'
+    check(client, render_generation)
+    for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
+        check(unit, render_generation, "no member named 'worldGeneration'")
     check(client, device)
     check(client, device + "auto second = gpu;", "deleted")
     check("vr/vr_startup.cpp", process)

@@ -20,7 +20,9 @@ class Backend;
 
 // Bumped by every map load (R_NewMap): per-map data keyed on cl.worldmodel alone would outlive a map loaded again
 // into the same model (the same name from another file: vr_relit_maps switched, or the original vs the re-release).
+#if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 [[nodiscard]] int worldGeneration();
+#endif
 
 // The current seat plays in the headset: a headset session is up and the current seat is not the flat-screen player
 // of mixed seats (SPLITSCREEN.md, "Mixed VR + flat seats": seat 0 in the headset, the desk seat on the desktop window,
