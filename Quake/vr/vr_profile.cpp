@@ -347,9 +347,7 @@ za::Vector<PhaseOpen> phaseStack;
 int                   phaseGpuOpen = 0; // GPU records begun and not ended: each keeps room for its end
 za::I64               phaseFrameNs[PhaseCount]{};
 PhaseSums             phaseSums;
-double                displayPeriod = 0.0; // ms
-
-constexpr int phaseGpuSlots = 6;
+constexpr int         phaseGpuSlots = 6;
 // A frame's at most: each view a teleporter shows draws the scene's phases again (vr_portals_recursion 2: about 120
 // timestamps a frame; 96 left the eyes' and the 3D's ends out, read as 0).
 constexpr int phaseGpuQueries = 512;
@@ -368,8 +366,7 @@ struct PhaseGpuSlot
     bool        pending{false};
     bool        kept{false}; // its frame in the sums (no hitch); else read back for the perf recorder alone
     bool        all{true};   // eyerepeat: every phase timed in its frame; else the eyes' alone (phaseGpuEvery)
-    int         sample{-1};  // its frame's place in the history (frameSample), if kept there,
-    za::U64     serial{0};   // and that frame's serial (the place may have been reused since)
+    za::U64     serial{0};   // zero until this frame has a sample
 };
 PhaseGpuSlot phaseSlots[phaseGpuSlots];
 // eyerepeat: the phases other than the eyes timed on the GPU in 1 frame in this many (about 190 GL calls a frame each:
@@ -378,12 +375,8 @@ PhaseGpuSlot phaseSlots[phaseGpuSlots];
 constexpr int phaseGpuEvery  = 8;
 int           phaseGpuFrames = 0; // seat-shared: the GL context's frames begun (the sampling's count)
 
-// The frames' history (frameSample): a ring, with each place's frame serial.
-FrameSample history[frameHistorySize];
-za::U64     historySerial[frameHistorySize]{};
-za::U64     frameSerial  = 0; // the frames recorded so far
-int         phaseSlot    = 0;
-bool        phaseGpuMade = false;
+int  phaseSlot    = 0;
+bool phaseGpuMade = false;
 
 // In front of the map: the last name seen in each of a few slots (by its address), since every
 // scope's begin asks, vr_profile off too.
@@ -539,10 +532,7 @@ bool resolvePhases(PhaseGpuSlot& s)
     {
         bench::gpuFrame(frameMs);
     }
-    if (s.sample >= 0 && historySerial[s.sample] == s.serial)
-    {
-        history[s.sample].gpuMs = static_cast<float>(eyes);
-    }
+    recordGpuTime(s.serial, static_cast<float>(eyes));
     dynres::gpuFrame(s.serial, eyes); // dynamic resolution's input (vr_dynres.cpp)
     s.pending = false;
     return true;
@@ -561,7 +551,8 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     {
         ++phaseSums.frames;
         phaseSums.periodMs += period;
-        phaseSums.periodMaxMs = za::max(phaseSums.periodMaxMs, period);
+        phaseSums.periodMaxMs      = za::max(phaseSums.periodMaxMs, period);
+        const double displayPeriod = displayPeriodMs();
         if (displayPeriod > 0.0 && period > 1.25 * displayPeriod)
         {
             ++phaseSums.slowFrames;
@@ -576,19 +567,15 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     {
         ++phaseSums.hitches;
     }
-    s.sample = -1;
+    s.serial = 0;
     if (start > 0)
     {
         const za::I64 waits = phaseFrameNs[XrWait] + phaseFrameNs[XrAcquire] + phaseFrameNs[XrRelease] +
                               phaseFrameNs[XrSubmit] + phaseFrameNs[Swap];
-        const int     at    = static_cast<int>(frameSerial % frameHistorySize);
-        history[at]         = {static_cast<double>(start) / 1e9,
-                               static_cast<float>(period),
-                               static_cast<float>(za::max<za::I64>(0, end - start - waits)) / 1e6f,
-                               -1.f};
-        historySerial[at]   = ++frameSerial;
-        s.sample            = at;
-        s.serial            = frameSerial;
+        s.serial            = recordFrame({static_cast<double>(start) / 1e9,
+                                           static_cast<float>(period),
+                                           static_cast<float>(za::max<za::I64>(0, end - start - waits)) / 1e6f,
+                                           -1.f});
         if (bench::recording)
         {
             bench::frame(period,
@@ -604,7 +591,7 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     {
         const za::I64 waits = phaseFrameNs[XrWait] + phaseFrameNs[XrAcquire] + phaseFrameNs[XrRelease] +
                               phaseFrameNs[XrSubmit] + phaseFrameNs[Swap];
-        perfrec::frame(frameSerial,
+        perfrec::frame(s.serial,
                        static_cast<double>(start) / 1e9,
                        period,
                        static_cast<double>(end - start) / 1e6,
@@ -1273,39 +1260,9 @@ bool phaseGpu(Phase phase)
 PhaseSums takePhases()
 {
     PhaseSums s       = phaseSums;
-    s.displayPeriodMs = displayPeriod;
+    s.displayPeriodMs = displayPeriodMs();
     phaseSums         = PhaseSums{};
     return s;
-}
-
-void noteDisplayPeriod(double ms)
-{
-    displayPeriod = ms;
-}
-
-double displayPeriodMs()
-{
-    return displayPeriod;
-}
-
-unsigned long long nextFrameSerial()
-{
-    return static_cast<unsigned long long>(frameSerial) + 1;
-}
-
-bool frameSample(int back, FrameSample& out)
-{
-    if (back < 0 || back >= frameHistorySize || static_cast<za::U64>(back) >= frameSerial)
-    {
-        return false;
-    }
-    out = history[(frameSerial - 1 - static_cast<za::U64>(back)) % frameHistorySize];
-    return true;
-}
-
-double nowSeconds()
-{
-    return static_cast<double>(za::Clock::nowNanoseconds()) / 1e9;
 }
 
 void begin(const char* name, bool gpu)

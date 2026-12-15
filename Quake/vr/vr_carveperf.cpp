@@ -14,7 +14,9 @@
 #include "vr_testkit.hpp"
 #include "vr_carveperf.hpp"
 
-#include <string.h>
+#include "vr_process.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Macros.hpp"
 
 namespace qvr::carveperf
 {
@@ -37,27 +39,65 @@ struct State
     int   count{0};
     int   depth{0}; // scopes open
 };
-State state; // seat-shared: the host's frames (one host)
+mem::Process<State> state;
 
 // carvefast: a window's sums (`vr_geomod_perf reset` to `vr_geomod_perf sum`): every frame with carve work folded in
 // when the next one begins; the pool's time summed as its jobs end.
 constexpr const char* poolNames[static_cast<int>(Pool::Count)] =
     {"promote", "merge", "cut", "layout", "bake", "relight", "hull", "box3d", "group"};
+// Ordinary play retains recent samples without growing a vector for the entire session.
+// Explicit benchmark windows keep all samples from reset until the summary.
+struct Samples
+{
+    float             recent[kept]{};
+    unsigned          count{};
+    float             worst{};
+    za::Vector<float> capture;
+
+    void add(float value, bool recording)
+    {
+        recent[count++ % kept] = value;
+        worst                  = za::max(worst, value);
+        if (recording)
+            capture.pushBack(value);
+    }
+
+    void takeSorted(za::Vector<float>& out)
+    {
+        if (!capture.empty())
+            out = ZA_MOVE(capture);
+        else
+        {
+            out.reserve(za::min(count, static_cast<unsigned>(kept)));
+            for (unsigned i = 0; i < za::min(count, static_cast<unsigned>(kept)); ++i)
+                out.pushBack(recent[i]);
+        }
+        if (out.size() > 1)
+            za::quickSort(out.begin(), out.end());
+    }
+};
 struct Window
 {
+    double total{};
+    bool   recording{};
+
     double             sum[static_cast<int>(Step::Count)]{};
     double             worst[static_cast<int>(Step::Count)]{};
-    za::Vector<float>  totals; // each carve frame's total
-    za::Vector<float>  cpus;   // and that frame's own CPU time (the profiler's), where kept
+    Samples            totals; // each carve frame's total
+    Samples            cpus;   // and that frame's own CPU time (the profiler's), where kept
     unsigned long long foldedSerial{0};
     unsigned long long sinceSerial{0};
     Frame worstFrame{}; // carvefast4: the carve frame with the most work (its steps: what a worst frame is)
 };
-Window              window;                                     // seat-shared: the host's
-za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
-za::Atomic<za::I64> poolCalls[static_cast<int>(Pool::Count)]{}; // seat-shared: any thread's jobs
-int                 putOffs[static_cast<int>(PutOff::Count)]{}; // seat-shared: the one world's carve (main thread)
-int                 islandCounts[3]{}; // seat-shared: the one world's carve (main thread): taken, pieces, left
+mem::Process<Window> window;
+struct Counters
+{
+    za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
+    za::Atomic<za::I64> poolCalls[static_cast<int>(Pool::Count)]{}; // seat-shared: any thread's jobs
+    int                 putOffs[static_cast<int>(PutOff::Count)]{}; // seat-shared: the one world's carve (main thread)
+    int                 islandCounts[3]{}; // seat-shared: the one world's carve (main thread): taken, pieces, left
+};
+mem::Process<Counters> counters;
 
 [[nodiscard]] double frameCpuMs(unsigned long long serial);
 
@@ -73,7 +113,8 @@ void fold(const Frame& f)
         window.sum[i] += f.ms[i];
         window.worst[i] = za::max(window.worst[i], f.ms[i]);
     }
-    window.totals.pushBack(static_cast<float>(f.totalMs));
+    window.total += f.totalMs;
+    window.totals.add(static_cast<float>(f.totalMs), window.recording);
     if (f.totalMs > window.worstFrame.totalMs)
     {
         window.worstFrame = f;
@@ -81,7 +122,7 @@ void fold(const Frame& f)
     const double cpu = frameCpuMs(f.serial);
     if (cpu >= 0.0)
     {
-        window.cpus.pushBack(static_cast<float>(cpu));
+        window.cpus.add(static_cast<float>(cpu), window.recording);
     }
 }
 
@@ -115,13 +156,12 @@ Frame& current()
     return static_cast<double>(s.cpuMs);
 }
 
-[[nodiscard]] float at(za::Vector<float>& v, double q)
+[[nodiscard]] float at(const za::Vector<float>& v, double q)
 {
     if (v.empty())
     {
         return 0.f;
     }
-    za::quickSort(v.begin(), v.end());
     return v[za::min(v.size() - 1, static_cast<za::SizeT>(q * static_cast<double>(v.size())))];
 }
 
@@ -131,16 +171,17 @@ void windowReset()
 {
     window             = Window{};
     window.sinceSerial = profile::nextFrameSerial();
+    window.recording   = true;
     for (int i = 0; i < static_cast<int>(Pool::Count); ++i)
     {
-        poolNs[i].storeRelaxed(0);
-        poolCalls[i].storeRelaxed(0);
+        counters.poolNs[i].storeRelaxed(0);
+        counters.poolCalls[i].storeRelaxed(0);
     }
-    for (int& n : putOffs)
+    for (int& n : counters.putOffs)
     {
         n = 0;
     }
-    for (int& n : islandCounts)
+    for (int& n : counters.islandCounts)
     {
         n = 0;
     }
@@ -152,12 +193,14 @@ void windowSum(const char* label)
     {
         fold(state.ring[state.newest]);
     }
-    double total = 0.0;
-    for (const float v : window.totals)
-    {
-        total += static_cast<double>(v);
-    }
-    const int n = static_cast<int>(window.totals.size());
+    const double      total = window.total;
+    const int         n     = static_cast<int>(window.totals.count);
+    za::Vector<float> totals, cpus;
+    window.totals.takeSorted(totals);
+    window.cpus.takeSorted(cpus);
+    if (!window.recording && n > kept)
+        Con_Printf("carveperf: percentiles cover the last %d samples. Use reset before a full capture.\n", kept);
+    window.recording = false;
     Con_Printf(
         "carveperf_sum %s: frames %llu, carve frames %d, carve ms sum %.2f mean %.3f p50 %.3f p99 %.3f worst "
         "%.3f; those frames' cpu p50 %.3f p99 %.3f worst %.3f\n",
@@ -166,12 +209,12 @@ void windowSum(const char* label)
         n,
         total,
         n ? total / n : 0.0,
-        static_cast<double>(at(window.totals, 0.5)),
-        static_cast<double>(at(window.totals, 0.99)),
-        static_cast<double>(at(window.totals, 1.0)),
-        static_cast<double>(at(window.cpus, 0.5)),
-        static_cast<double>(at(window.cpus, 0.99)),
-        static_cast<double>(at(window.cpus, 1.0)));
+        static_cast<double>(at(totals, 0.5)),
+        static_cast<double>(at(totals, 0.99)),
+        static_cast<double>(window.totals.worst),
+        static_cast<double>(at(cpus, 0.5)),
+        static_cast<double>(at(cpus, 0.99)),
+        static_cast<double>(window.cpus.worst));
     Con_Printf("carveperf_steps %s (sum/worst ms):", label);
     for (int i = 0; i < static_cast<int>(Step::Count); ++i)
     {
@@ -192,32 +235,32 @@ void windowSum(const char* label)
     double pool = 0.0;
     for (int i = 0; i < static_cast<int>(Pool::Count); ++i)
     {
-        const double ms = static_cast<double>(poolNs[i].loadRelaxed()) / 1e6;
+        const double ms = static_cast<double>(counters.poolNs[i].loadRelaxed()) / 1e6;
         pool += ms;
-        Con_Printf(" %s %.2f/%lld", poolNames[i], ms, static_cast<long long>(poolCalls[i].loadRelaxed()));
+        Con_Printf(" %s %.2f/%lld", poolNames[i], ms, static_cast<long long>(counters.poolCalls[i].loadRelaxed()));
     }
     Con_Printf(" total %.2f\n", pool);
     Con_Printf(
         "carveperf_put_off %s (frames a step was left for the next: the light's slices not stopped in time): light "
         "%d carve %d\n",
         label,
-        putOffs[static_cast<int>(PutOff::Light)],
-        putOffs[static_cast<int>(PutOff::Carve)]);
+        counters.putOffs[static_cast<int>(PutOff::Light)],
+        counters.putOffs[static_cast<int>(PutOff::Carve)]);
     Con_Printf("carveperf_islands %s (pieces a cut left hanging in the air): taken %d pieces %d left %d\n",
                label,
-               islandCounts[0],
-               islandCounts[1],
-               islandCounts[2]);
+               counters.islandCounts[0],
+               counters.islandCounts[1],
+               counters.islandCounts[2]);
 }
 
 QVR_DEBUG_CMD void perf_f()
 {
-    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "reset"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
         windowReset();
         return;
     }
-    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "sum"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "sum"))
     {
         windowSum(Cmd_Argc() > 2 ? Cmd_Argv(2) : "window");
         return;
@@ -252,14 +295,14 @@ QVR_DEBUG_CMD void perf_f()
 
 void putOff(PutOff what)
 {
-    putOffs[static_cast<int>(what)]++;
+    counters.putOffs[static_cast<int>(what)]++;
 }
 
 void islands(int taken, int pieces, int left)
 {
-    islandCounts[0] += taken;
-    islandCounts[1] += pieces;
-    islandCounts[2] += left;
+    counters.islandCounts[0] += taken;
+    counters.islandCounts[1] += pieces;
+    counters.islandCounts[2] += left;
 }
 
 Scope::Scope(Step step) : start_{za::Clock::nowNanoseconds()}, step_{step}
@@ -291,8 +334,8 @@ PoolScope::PoolScope(Pool pool) : start_{za::Clock::nowNanoseconds()}, pool_{poo
 
 PoolScope::~PoolScope()
 {
-    (void)poolNs[static_cast<int>(pool_)].fetchAddRelaxed(za::Clock::nowNanoseconds() - start_);
-    (void)poolCalls[static_cast<int>(pool_)].fetchAddRelaxed(1);
+    (void)counters.poolNs[static_cast<int>(pool_)].fetchAddRelaxed(za::Clock::nowNanoseconds() - start_);
+    (void)counters.poolCalls[static_cast<int>(pool_)].fetchAddRelaxed(1);
 }
 
 const char* stepName(Step step)

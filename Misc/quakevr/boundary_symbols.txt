@@ -1,7 +1,3 @@
-server -> client ??0PoolScope@carveperf@qvr@@QEAA@W4Pool@12@@Z
-server -> client ??0Scope@carveperf@qvr@@QEAA@W4Step@12@@Z
-server -> client ??1PoolScope@carveperf@qvr@@QEAA@XZ
-server -> client ??1Scope@carveperf@qvr@@QEAA@XZ
 server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 server -> client ?active@flatplay@qvr@@YA_NXZ
 server -> client ?active@highlights@qvr@@YA_NXZ
@@ -140,10 +136,7 @@ server -> client ?forgetLocal@local@toolgun@qvr@@YAXH@Z
 server -> client ?forgetLookFailures@ladders@qvr@@YAXXZ
 server -> client ?forwardRequest@toolact@qvr@@YAXPEBD@Z
 server -> client ?frame@CarvedWorld@audio@qvr@@QEAAXAEAVSimulation@23@PEBUqmodel_s@@M@Z
-server -> client ?frame@carveperf@qvr@@YA_NHAEAUFrame@12@@Z
 server -> client ?frame@worldrelight@qvr@@YAXXZ
-server -> client ?frameCpu@carveperf@qvr@@YAN_K@Z
-server -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 server -> client ?frameSelection@detail@rigstudio@qvr@@YAXXZ
 server -> client ?fromAt@blade@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUShape@12@M@Z
 server -> client ?fromMuzzle@attach@qvr@@YA_NPEAUqmodel_s@@HHAEAU?$vec@$02M$0A@@glm@@@Z
@@ -188,7 +181,6 @@ server -> client ?insideTexture@geomod@qvr@@YAPEBDPEBD@Z
 server -> client ?isFloodModel@geomodwater@qvr@@YA_NPEBUqmodel_s@@@Z
 server -> client ?isMade@adweapons@qvr@@YA_NPEBD@Z
 server -> client ?isPart@layout@beastarmour@qvr@@YA_NAEBUBeastarmourKind@123@HH@Z
-server -> client ?islands@carveperf@qvr@@YAXHHH@Z
 server -> client ?itemCount@checklist@qvr@@YAHXZ
 server -> client ?jumpHold@flatkick@qvr@@YAAEBUJumpHold@12@XZ
 server -> client ?jumping@flatkick@qvr@@YA_NXZ
@@ -248,7 +240,6 @@ server -> client ?motionTest_f@ragdoll@qvr@@YAXXZ
 server -> client ?movingCount@rubble@qvr@@YAHXZ
 server -> client ?muzzle@localeffects@qvr@@YA?AU?$vec@$02M$0A@@glm@@PEAUqmodel_s@@HAEBU34@1@Z
 server -> client ?near@carveobs@qvr@@YAXW4Kind@12@AEBU?$vec@$02M$0A@@glm@@MAEAH2PEAU45@@Z
-server -> client ?nextFrameSerial@profile@qvr@@YA_KXZ
 server -> client ?noteSwish@hosted@armrun@qvr@@YAXH@Z
 server -> client ?observe@dirparryviz@qvr@@YAMNAEBUSpan@12@@Z
 server -> client ?observe@dirparryviz@qvr@@YAXAEBUSegment@12@@Z
@@ -292,7 +283,6 @@ server -> client ?project@detail@rigstudio@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@AEAU
 server -> client ?proneRatio@flatplay@qvr@@YAMXZ
 server -> client ?pulse@haptics@qvr@@YAXHMMM@Z
 server -> client ?pushUndo@detail@posestudio@qvr@@YAXXZ
-server -> client ?putOff@carveperf@qvr@@YAXW4PutOff@12@@Z
 server -> client ?qcHold@posestudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHH@Z
 server -> client ?qcHold@rigstudio@qvr@@YA_NHHHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?qcKey@poselive@qvr@@YAXHMN@Z
@@ -404,7 +394,6 @@ server -> client ?stats@worldrelight@qvr@@YAAEBUStats@12@XZ
 server -> client ?status@teleport@qvr@@YA?AUStatus@12@XZ
 server -> client ?statusLine@geomodtex@qvr@@YAPEBDPEBDH@Z
 server -> client ?step@modelobs@qvr@@YA_NHMAEAUStep@12@@Z
-server -> client ?stepName@carveperf@qvr@@YAPEBDW4Step@12@@Z
 server -> client ?stepsOf@detail@flatpress@qvr@@YA?AUElbowSteps@avatar@3@H@Z
 server -> client ?stompFoot@flatkick@qvr@@YAAEBUStompFoot@12@XZ
 server -> client ?stompStage@flatkick@qvr@@YAHXZ
@@ -473,7 +462,6 @@ server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
 server -> client ?wearerBackCut@detail@agarmor@qvr@@YAMPEBDH@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
 server -> client ?worldGeneration@qvr@@YAHXZ
-server -> client ?worstSince@carveperf@qvr@@YAN_KPEAUFrame@12@@Z
 server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ClientReliableStats
 server -> client VR_LiquidContents
@@ -496,18 +484,15 @@ server -> client vr_profile_fine
 server -> client vr_profile_on
 shared -> client ?begin@profile@qvr@@YAXPEBD_N@Z
 shared -> client ?dark@lightfixtures@qvr@@YAAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@XZ
-shared -> client ?displayPeriodMs@profile@qvr@@YANXZ
 shared -> client ?dropModels@geomodwater@qvr@@YAXAEAUScene@12@@Z
 shared -> client ?end@profile@qvr@@YAXXZ
 shared -> client ?endPreview@bodycal@qvr@@YAXXZ
 shared -> client ?firstStartForGpu@gfxpresets@qvr@@YAXXZ
-shared -> client ?frameSample@profile@qvr@@YA_NHAEAUFrameSample@12@@Z
 shared -> client ?info_f@bodyclone@qvr@@YAXXZ
 shared -> client ?lightTexture@lightfixtures@qvr@@YA_NPEBD@Z
 shared -> client ?mapBspxLump@relight@qvr@@YA?AV?$Vector@E@za@@PEBD0@Z
 shared -> client ?matchingLevel@gfxpresets@qvr@@YAHXZ
 shared -> client ?migrate@bodycal@qvr@@YAXXZ
-shared -> client ?nextFrameSerial@profile@qvr@@YA_KXZ
 shared -> client ?onDark@lightfixtures@qvr@@YA_NAEBV?$Vector@UDark@lightfixtures@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@1@Z
 shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z

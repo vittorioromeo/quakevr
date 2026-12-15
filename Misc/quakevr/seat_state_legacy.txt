@@ -3828,10 +3828,8 @@ Quake/vr/vr_profile.cpp|active 1
 Quake/vr/vr_profile.cpp|captureMap 1
 Quake/vr/vr_profile.cpp|capturePath 1
 Quake/vr/vr_profile.cpp|cpuTouched 1
-Quake/vr/vr_profile.cpp|displayPeriod 1
 Quake/vr/vr_profile.cpp|frameEnd 1
 Quake/vr/vr_profile.cpp|frameEnded 1
-Quake/vr/vr_profile.cpp|frameSerial 1
 Quake/vr/vr_profile.cpp|frameStart 1
 Quake/vr/vr_profile.cpp|glMarkerStack 1
 Quake/vr/vr_profile.cpp|glMarkerTool 1
@@ -3840,8 +3838,6 @@ Quake/vr/vr_profile.cpp|gpuDepth 1
 Quake/vr/vr_profile.cpp|gpuFrameCount 1
 Quake/vr/vr_profile.cpp|gpuOk 1
 Quake/vr/vr_profile.cpp|gpuTouched 1
-Quake/vr/vr_profile.cpp|history 1
-Quake/vr/vr_profile.cpp|historySerial 1
 Quake/vr/vr_profile.cpp|intervalFrames 1
 Quake/vr/vr_profile.cpp|intervalGpuFrames 1
 Quake/vr/vr_profile.cpp|intervalHitches 1
@@ -5450,12 +5446,6 @@ reviewed:Quake/vr/vr_caldemo.cpp|command 1
 reviewed:Quake/vr/vr_caldemo.cpp|fig 1
 reviewed:Quake/vr/vr_caldemo.cpp|spot 1
 reviewed:Quake/vr/vr_caldemo.cpp|test 1
-reviewed:Quake/vr/vr_carveperf.cpp|islandCounts 1
-reviewed:Quake/vr/vr_carveperf.cpp|poolCalls 1
-reviewed:Quake/vr/vr_carveperf.cpp|poolNs 1
-reviewed:Quake/vr/vr_carveperf.cpp|putOffs 1
-reviewed:Quake/vr/vr_carveperf.cpp|state 1
-reviewed:Quake/vr/vr_carveperf.cpp|window 1
 reviewed:Quake/vr/vr_carvesupport.cpp|carveCells 1
 reviewed:Quake/vr/vr_carvesupport.cpp|clientStateReset 1
 reviewed:Quake/vr/vr_carvesupport.cpp|serverWorldReset 1
