@@ -624,10 +624,8 @@ shared -> client ?overridesChanged@agarmor@qvr@@YAXXZ
 shared -> client ?paletteOf@textweaks@qvr@@YA_NPEBUtexture_s@@QEAE@Z
 shared -> client ?printProgress@warmup@qvr@@YAXXZ
 shared -> client ?registerConfigDiag@qvr@@YAXXZ
-shared -> client ?resetGame@rig2@qvr@@YAXXZ
 shared -> client ?restFist@agarms@qvr@@YA_NHHAEAURigid@rigpose@2@AEAM@Z
 shared -> client ?restHand@agarms@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@0@Z
-shared -> client ?restVertices@anchor@qvr@@YA_NPEBDAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 shared -> client ?rockTexture@geomod@qvr@@YAPEAUtexture_s@@PEBD@Z
 shared -> client ?shellFor@detail@agarmor@qvr@@YAPEAUShell@123@PEAUqmodel_s@@@Z
 shared -> client ?statusLine@xrruntime@qvr@@YAPEBDXZ

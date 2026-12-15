@@ -7,7 +7,8 @@
 #include "cvar.h"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_agrigbase.hpp"
-#include "vr_anchor.hpp"
+#include "vr_mdl_rest.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_rig2.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -43,10 +44,14 @@ struct State
     int        madeAt[numKinds]{};                   // (its derive's generation, and its rig's and the grunt's: kept
     int        rigAt[numKinds]{}, refAt[numKinds]{}; // ... while none changes: VR_AM_Row fills on every change of kind)
     za::String madeOf[numKinds];
-    int        generation{1};
+    int        generation{};
     za::Vector<Front> fronts;
+    auto              members()
+    {
+        return mem::list(have, base, madeAt, rigAt, refAt, madeOf, generation, fronts);
+    }
 };
-State rigbaseState; // seat-shared: the kinds' rigs and rows, the server's pose (one per game, not per seat)
+mem::AssetCache<State> rigbaseState{"arm base poses"};
 
 // The bones whose vertices are the chest (the front measured on them: not an arm's, not the gun's).
 constexpr const char* chestBones[] = {"chest", "clavicle_r", "clavicle_l", "spine", "neck"};
@@ -64,7 +69,7 @@ constexpr const char* chestBones[] = {"chest", "clavicle_r", "clavicle_l", "spin
     }
     za::Vector<glm::vec3> verts;
     float                 front = 0.f;
-    if (anchor::restVertices(model, verts))
+    if (mdl::loadRest(model, verts))
     {
         bool chest[rig2::maxBones]{};
         for (const char* n : chestBones)
@@ -139,69 +144,7 @@ constexpr const char* chestBones[] = {"chest", "clavicle_r", "clavicle_l", "spin
 
 void bump(cvar_t*)
 {
-    rigbaseState.generation++;
-}
-
-// vr_agpose_rigbase_perturb <model> <arm scale> <shoulder width scale>: the model's rig (as kept: its file's edits
-// since read) with its arms lengthened (each arm's bones below the shoulder moved out from it) and its shoulders moved
-// apart from its middle (the arms with them), what is made from it made again (rig2::resetGame), the rows filled
-// again. The robustness check's (rigauto3); vr_rig2_reload puts the files back.
-void perturb_f()
-{
-    if (Cmd_Argc() < 4)
-    {
-        Con_Printf("usage: vr_agpose_rigbase_perturb <model> <arm scale> <shoulder width scale>\n");
-        return;
-    }
-    rig2::Rig* rig = rig2::rigForName(Cmd_Argv(1));
-    if (!rig)
-    {
-        Con_Printf("vr_agpose_rigbase_perturb: no rig for %s\n", Cmd_Argv(1));
-        return;
-    }
-    const float armS = static_cast<float>(Q_atof(Cmd_Argv(2))), widthS = static_cast<float>(Q_atof(Cmd_Argv(3)));
-    const char* uppers[2] = {"upperarm_r", "upperarm_l"};
-    const int   u0 = rig2::boneByName(*rig, uppers[0]), u1 = rig2::boneByName(*rig, uppers[1]);
-    if (u0 < 0 || u1 < 0)
-    {
-        Con_Printf("vr_agpose_rigbase_perturb: %s has no upper arms\n", Cmd_Argv(1));
-        return;
-    }
-    const float midY  = (rig->bones[u0].pivot.y + rig->bones[u1].pivot.y) * 0.5f;
-    const int   us[2] = {u0, u1};
-    for (const int u : us)
-    {
-        const glm::vec3 sh0 = rig->bones[u].pivot;
-        const glm::vec3 move{0.f, (sh0.y - midY) * (widthS - 1.f), 0.f};
-        for (int b = 0; b < rig->numBones; b++)
-        {
-            bool under = false; // (b is the upper arm or below it)
-            for (int p = b; p >= 0 && !under; p = rig->bones[p].parent)
-            {
-                under = p == u;
-            }
-            if (!under)
-            {
-                continue;
-            }
-            rig2::Bone& bone = rig->bones[b];
-            bone.pivot       = sh0 + (bone.pivot - sh0) * (b == u ? 1.f : armS) + move;
-            bone.end         = sh0 + (bone.end - sh0) * armS + move;
-        }
-        // (its clavicle's end on the moved shoulder)
-        const int c = rig->bones[u].parent;
-        if (c >= 0 && glm::length(rig->bones[c].end - sh0) < 0.5f)
-        {
-            rig->bones[c].end = rig->bones[u].pivot;
-        }
-    }
-    rig->generation++;
-    rig2::resetGame();
-    rigbaseState.generation++;
-    Con_Printf("vr_agpose_rigbase_perturb: %s arms x%.2f, shoulders x%.2f apart\n",
-               Cmd_Argv(1),
-               static_cast<double>(armS),
-               static_cast<double>(widthS));
+    invalidate();
 }
 
 // vr_agpose_rigbase_info: each kind derived so far, its base against its row's (as typed: the console's rows).
@@ -246,6 +189,11 @@ void info_f()
 
 } // namespace
 
+void invalidate()
+{
+    ++rigbaseState.generation;
+}
+
 bool on()
 {
     return vr_agpose_rigbase.value != 0.f;
@@ -253,7 +201,7 @@ bool on()
 
 int generation()
 {
-    return rigbaseState.generation;
+    return rigbaseState.generation + 1; // Zero means no row has been filled in the VM.
 }
 
 bool derive(int kind, const char* model, const char* refModel, const Arms& ref, Base& out)
@@ -323,7 +271,6 @@ void registerCommands()
 {
     Cvar_SetCallback(&vr_agpose_rigbase, bump);
     Cvar_SetCallback(&vr_agpose_rigbase_clear, bump);
-    Cmd_AddCommand("vr_agpose_rigbase_perturb", perturb_f);
     Cmd_AddCommand("vr_agpose_rigbase_info", info_f);
 }
 

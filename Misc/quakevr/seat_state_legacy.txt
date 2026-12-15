@@ -5446,7 +5446,6 @@ reviewed:Quake/vr/vr_agpose.cpp|swingCostMeter 1
 reviewed:Quake/vr/vr_agpose.cpp|swingFitAsked 1
 reviewed:Quake/vr/vr_agpose.cpp|swingOldWay 1
 reviewed:Quake/vr/vr_agposerec.cpp|rec 1
-reviewed:Quake/vr/vr_agrigbase.cpp|rigbaseState 1
 reviewed:Quake/vr/vr_agshotmeasure.cpp|recording 1
 reviewed:Quake/vr/vr_agshotmeasure.cpp|recs 1
 reviewed:Quake/vr/vr_aliasprep.cpp|hashing 1

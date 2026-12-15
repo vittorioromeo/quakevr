@@ -16,6 +16,7 @@
 #include "q_types.h"
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
+#include "vr_agrigbase.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "strl_fn.h"
 #include "common.h"
@@ -1145,11 +1146,74 @@ bool measurePose(qmodel_t* model, const Pose& pose, Faults& out)
     return true;
 }
 
+// vr_agpose_rigbase_perturb <model> <arm scale> <shoulder width scale>: the model's rig (as kept: its file's edits
+// since read) with its arms lengthened (each arm's bones below the shoulder moved out from it) and its shoulders moved
+// apart from its middle (the arms with them), what is made from it made again (rig2::resetGame), the rows filled
+// again. The robustness check's (rigauto3); vr_rig2_reload puts the files back.
+static void perturb_f()
+{
+    if (Cmd_Argc() < 4)
+    {
+        Con_Printf("usage: vr_agpose_rigbase_perturb <model> <arm scale> <shoulder width scale>\n");
+        return;
+    }
+    rig2::Rig* rig = rig2::rigForName(Cmd_Argv(1));
+    if (!rig)
+    {
+        Con_Printf("vr_agpose_rigbase_perturb: no rig for %s\n", Cmd_Argv(1));
+        return;
+    }
+    const float armS = static_cast<float>(Q_atof(Cmd_Argv(2))), widthS = static_cast<float>(Q_atof(Cmd_Argv(3)));
+    const char* uppers[2] = {"upperarm_r", "upperarm_l"};
+    const int   u0 = rig2::boneByName(*rig, uppers[0]), u1 = rig2::boneByName(*rig, uppers[1]);
+    if (u0 < 0 || u1 < 0)
+    {
+        Con_Printf("vr_agpose_rigbase_perturb: %s has no upper arms\n", Cmd_Argv(1));
+        return;
+    }
+    const float midY  = (rig->bones[u0].pivot.y + rig->bones[u1].pivot.y) * 0.5f;
+    const int   us[2] = {u0, u1};
+    for (const int u : us)
+    {
+        const glm::vec3 sh0 = rig->bones[u].pivot;
+        const glm::vec3 move{0.f, (sh0.y - midY) * (widthS - 1.f), 0.f};
+        for (int b = 0; b < rig->numBones; b++)
+        {
+            bool under = false; // (b is the upper arm or below it)
+            for (int p = b; p >= 0 && !under; p = rig->bones[p].parent)
+            {
+                under = p == u;
+            }
+            if (!under)
+            {
+                continue;
+            }
+            rig2::Bone& bone = rig->bones[b];
+            bone.pivot       = sh0 + (bone.pivot - sh0) * (b == u ? 1.f : armS) + move;
+            bone.end         = sh0 + (bone.end - sh0) * armS + move;
+        }
+        // (its clavicle's end on the moved shoulder)
+        const int c = rig->bones[u].parent;
+        if (c >= 0 && glm::length(rig->bones[c].end - sh0) < 0.5f)
+        {
+            rig->bones[c].end = rig->bones[u].pivot;
+        }
+    }
+    rig->generation++;
+    rig2::resetGame();
+    agrigbase::invalidate();
+    Con_Printf("vr_agpose_rigbase_perturb: %s arms x%.2f, shoulders x%.2f apart\n",
+               Cmd_Argv(1),
+               static_cast<double>(armS),
+               static_cast<double>(widthS));
+}
+
 void reachInit(); // vr_rig2_reach (vr_rig2_reach.cpp)
 
 void init()
 {
     reachInit();
+    Cmd_AddCommand("vr_agpose_rigbase_perturb", perturb_f);
     Cmd_AddCommand("vr_rig2_check", check_f);
     Cmd_AddCommand("vr_rig2_info", info_f);
     Cmd_AddCommand("vr_rig2_draw_info", drawInfo);

@@ -240,7 +240,7 @@ client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_men
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings
 client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_modelload
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
-shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text
+shared stateless vr/vr_modelmetadata vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
 client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
 client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
