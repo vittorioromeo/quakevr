@@ -370,7 +370,7 @@ void twoTestCheckMade(int k, int num)
 
 [[nodiscard]] bool twoTestIn()
 {
-    return sv.active && svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned && cls.signon == SIGNONS;
+    return sv.active && progs::loopbackPlayer(activeSeat()) && signedOn();
 }
 
 void twoPointTestFrame()
@@ -390,7 +390,7 @@ void twoPointTestFrame()
                          t.stage,
                          t.which,
                          twoTestIn() ? 1 : 0,
-                         cls.signon,
+                         signonStage(),
                          toolgun::heldHand(),
                          tg().trigger ? 1 : 0,
                          tg().twoSet ? 1 : 0));
@@ -487,10 +487,8 @@ void twoPointTestFrame()
             break;
         }
         case 20: // (shots) the view turned to them (west, a little down), the aim off them: a screenshot
-            t.aiming             = false;
-            cl.viewangles[PITCH] = 8.f;
-            cl.viewangles[YAW]   = 150.f;
-            cl.viewangles[ROLL]  = 0.f;
+            t.aiming = false;
+            testAngles(8.f, 150.f);
             if (t.frames >= 144) // (2 s: the rope settled into its sag)
             {
                 Cbuf_AddText("screenshot\n");
@@ -513,8 +511,7 @@ void twoPointTestFrame()
             {
                 Cbuf_AddText("setpos 0 -120 24\n"); // (the headset level: the chain's middle 20 degrees up)
             }
-            cl.viewangles[PITCH] = -18.f;
-            cl.viewangles[YAW]   = 90.f;
+            testAngles(-18.f, 90.f);
             if (t.frames >= 36)
             {
                 Cbuf_AddText("screenshot\nvr_rope_info\n"); // (the ropes' numbers beside the shot: each one's sag, low=)

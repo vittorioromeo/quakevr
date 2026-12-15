@@ -79,10 +79,6 @@ void pick(int num)
 
 // The ghost is showing: the spawn tool in hand, something chosen, the aim known, not picking it from the world. Its
 // hold (ghostHold) is only for this: A/X elsewhere is the sticks' as ever.
-[[nodiscard]] bool ghostShowing()
-{
-    return tg().hand >= 0 && tg().aim.valid && tg().sel.valid && !tg().picking && currentTool() == Tool::Spawn;
-}
 
 // The aim meets a wall (the world's or a brush entity's, such as a func_wall: not a thing before it; not a floor or a
 // ceiling) and the choice hangs on one (a wall torch).
@@ -620,7 +616,7 @@ void qvr::toolact::replied::pick(const Action& r)
     Con_Printf("toolgun: picked %s (%s)\n", sel.classname, sel.model);
 }
 
-namespace
+namespace qvr::toolgun::local
 {
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -653,7 +649,7 @@ void removeTarget(int num, bool quiet)
     }
 }
 
-} // namespace
+} // namespace qvr::toolgun::local
 
 // The Remove action served: the entity (a ladder's rail or rung: the whole ladder) removed for the player who shot it.
 qvr::toolact::Result qvr::toolact::serve::remove(const Action& a)
@@ -675,7 +671,7 @@ qvr::toolact::Result qvr::toolact::serve::remove(const Action& a)
     return {true, a.num};
 }
 
-namespace
+namespace qvr::toolgun::local
 {
 
 // The host's own removal (its tests, the ghost's probe): through the one path, trusted.

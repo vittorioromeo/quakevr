@@ -11,7 +11,10 @@
 #include "vr_toolgun_catalog.hpp"
 #include "vr_toolgun_armed.hpp"
 
-#include "vr_client.hpp"
+namespace qvr::client
+{
+struct EntityVr;
+}
 #if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
     #include "vr_toolgun_server.hpp"
 #endif

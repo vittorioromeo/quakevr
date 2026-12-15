@@ -560,3 +560,6 @@ server authoritative vr/vr_flatkick_server
 server authoritative vr/vr_walljump
 client replicated vr/vr_walljump_view
 shared stateless vr/vr_walljump_move
+server authoritative vr/vr_toolgun
+client predicted vr/vr_toolgun_view
+shared stateless vr/vr_toolgun_geometry

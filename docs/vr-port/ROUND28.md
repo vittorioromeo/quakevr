@@ -12264,3 +12264,7 @@ The local animation samples an explicit seat's hosted contact and ground queries
 ### Wall jump (2026-12-15)
 
 Bounce math compiles without either side. The client stores pending dust, planted foot observations and screenshot timing alongside the seat's kick. The hosted tests use the command seat and skip invalid replica entity numbers before reading their height. Mock and flat wall jumps passed (81 and 84 checks), entity reactions 12/12, both Windows release variants, dev, Android native, boundary probes and seat matrix passed.
+
+### Toolgun views and actions (2026-12-15)
+
+The client handles input, frame actions, ghost drawing, replica picking and drag controls. The server serves requests and checks hosted entities. Both traces use the same brush and ray geometry. Armed preview state lives with the seat, a forgotten entity clears other local seats' stale holds, and picking resolves the player once per ray. Split tools 30/30, network tools 22/22, panel and two-point ropes 33/33 in each mode passed twice, alongside seat, Windows, Android and boundary checks.

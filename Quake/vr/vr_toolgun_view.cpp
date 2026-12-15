@@ -1,0 +1,1014 @@
+
+#include "vr_seat_ctx.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_toolgun_local.hpp"
+#include "q_types.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include "q_limits.h"
+#include "q_items.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
+#include "vr_hands.hpp"
+#include "vr_posing.hpp"
+#include "vr_agaltammo.hpp"
+#include "vr_agpose_shared.h"
+#include "vr_seat.hpp"
+#include "vr_mem.hpp"
+#include "vr_testkit.hpp"
+#include "vr_toolgun.hpp"
+#include "vr_toolgun_icons.hpp"
+#include "vr_climbrope.hpp"
+#include "vr_permanent.hpp"
+#include "vr_ladders.hpp"
+#include "vr_toolgun_brush.hpp"
+
+#include "vr_ad.hpp" // AD support
+#include "vr_backend.hpp"
+#include "vr_beastarmour.hpp"
+#include "vr_box3d.hpp"
+#include "vr_brushes.hpp"
+#include "vr_bullettime.hpp"
+#include "vr_client.hpp"
+#include "cvars/vr_cvars_agarmor.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_toolgun.hpp"
+#include "cvars/vr_cvars_rope.hpp"
+#include "vr_input.hpp"
+#include "vr_held.hpp"
+#include "vr_lines.hpp"
+#include "vr_main.hpp"
+#include "vr_protocol.hpp"
+#include "vr_text3d.hpp"
+#include "vr_toolact.hpp"
+#include "vr_throw.hpp"
+#include "vr_units.hpp"
+
+#include "Zancle/Base/Exchange.hpp"
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Remainder.hpp"
+#include "Zancle/Math/Round.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+
+
+#include <stdio.h>
+#include "vr_geom.hpp"
+#include "vr_toolgun_geometry.hpp"
+#include "vr_trace_client.hpp"
+#include "vr_api_progs.h"
+#include "vr_api_phys.h"   // (VR_GeomodClipEntity)
+#include "vr_api_render.h" // (VR_IsRuntimeBrushModel)
+
+using namespace qvr;
+
+using qvr::toolgun::Tool;
+namespace qvr::toolgun::local
+{
+struct SeatGhosts : Ghosts
+{
+    client::EntityVr transform;
+};
+// splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
+[[nodiscard]] ToolgunState& tg()
+{
+    return seat::part<ToolgunState>(seat::current(), seat::Part::Toolgun);
+}
+// splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ToolgunGhosts)
+[[nodiscard]] SeatGhosts& seatGhosts()
+{
+    return seat::part<SeatGhosts>(seat::current(), seat::Part::ToolgunGhosts);
+}
+// (toolsync) Seat 1's tool and joint are the cvars (the config's, the menus', the tests'); another seat's its own.
+Ghosts& gh()
+{
+    return seatGhosts();
+}
+[[nodiscard]] bool firstSeat()
+{
+    return seat::current().index == 0;
+}
+
+[[nodiscard]] Tool currentTool()
+{
+    const int own = firstSeat() || tg().tool < 0 ? static_cast<int>(vr_toolgun_tool.value) : tg().tool;
+    return static_cast<Tool>(za::clamp(own, 0, static_cast<int>(Tool::Count) - 1));
+}
+
+[[nodiscard]] bool ghostShowing()
+{
+    return tg().hand >= 0 && tg().aim.valid && tg().sel.valid && !tg().picking && currentTool() == Tool::Spawn;
+}
+[[nodiscard]] bool physgunHolds()
+{
+    return tg().drag.num != 0 && currentTool() == Tool::Physgun;
+}
+
+// A/X held on the gun's hand gives it the sticks, except with the spawn tool (its ghost takes none: ghostHoldFrame).
+[[nodiscard]] bool adjustTakesSticks()
+{
+    return tg().adjust && currentTool() != Tool::Spawn;
+}
+// (toolsync) A remote client's aim: the world as its client has it (the map's hull 0: where and on what face the aim
+// meets it) and the entities as its client draws them (their models' boxes; not the players, not its own); no ropes
+// or ladders of the server's.
+void remoteAim(Aim& a, const vec3_t start, const vec3_t end, float range)
+{
+    if (!cl.worldmodel)
+    {
+        return;
+    }
+    const trace_t tr = worldtrace::worldOnly(geom::vec(start), geom::vec(end)); // (a carve's hole open: geomodcltrace)
+    a.worldDistance  = range * tr.fraction;
+    a.end            = a.from + a.dir * a.worldDistance;
+    if (tr.fraction < 1.f)
+    {
+        a.normal = geom::vec(tr.plane.normal);
+    }
+    a.targetDistance = a.worldDistance;
+    for (int i = cl.maxclients + 1; i < cl.num_entities; i++)
+    {
+        const entity_t& e = cl_entities[i];
+        if (!e.model || e.msgtime != cl.mtime[0] || i == cl.viewentity)
+        {
+            continue;
+        }
+        const glm::vec3 lo  = geom::vec(e.origin) + geom::vec(e.model->mins) - glm::vec3{1.f};
+        const glm::vec3 hi  = geom::vec(e.origin) + geom::vec(e.model->maxs) + glm::vec3{1.f};
+        float           t   = 0.f;
+        bool            met = false;
+        // (geomodtraces: the carve's pieces and a brush tool's brushes by their shapes, not their boxes)
+        if (const za::Optional<float> shape = runtimeShapeHit(e.model, geom::vec(e.origin), a.from, a.dir, a.targetDistance))
+        {
+            t   = *shape;
+            met = t >= 0.f;
+        }
+        else
+        {
+            met = rayBox(a.from, a.dir, lo, hi, t);
+        }
+        if (met && t < a.targetDistance && t > 0.f)
+        {
+            a.targetDistance = t;
+            a.target         = i;
+        }
+    }
+}
+
+// vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
+// toolgun as a hand would, its actions built and sent the seat's own way). `ahead <distance> <up>`: that far along the
+// view's yaw from the seat's player as this client has him, that much up (mp_test toolsync: a remote client's).
+// `wobble <units>`: the point sways up and down that far (a hand never quite still: a remote physgun's streamed moves);
+// `dropout <frames>`: no aim for that many frames (a hand's tracking lost mid-drag). Both: mp_test toolsync, review H2/H3.
+void testAim_f()
+{
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "wobble"))
+    {
+        toolgun::testAimWobble(Q_atof(Cmd_Argv(2)));
+        return;
+    }
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "dropout"))
+    {
+        toolgun::testAimDropout(Q_atoi(Cmd_Argv(2)));
+        return;
+    }
+    if (Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "ahead"))
+    {
+        if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+        {
+            return;
+        }
+        const float     yaw = DEG2RAD(cl.viewangles[YAW]);
+        const float     far = Q_atof(Cmd_Argv(2));
+        const glm::vec3 me  = geom::vec(cl_entities[cl.viewentity].origin);
+        const glm::vec3 at  = me + glm::vec3{za::cos(yaw) * far, za::sin(yaw) * far, Q_atof(Cmd_Argv(3))};
+        Con_Printf("toolgun: test aim %.0f %.0f %.0f\n", at.x, at.y, at.z);
+        toolgun::testAim(true, at);
+        return;
+    }
+    if (Cmd_Argc() == 4)
+    {
+        toolgun::testAim(true, glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))});
+        return;
+    }
+    toolgun::testAim(false, glm::vec3{0.f});
+}
+
+// vr_toolgun_seen <entity>: this client's copy of an entity (the sync tests: what every player sees of a tool's
+// change): "toolgun_seen: ent=N there=0|1 org=x,y,z" (there: in the latest update from the server).
+void seen_f()
+{
+    const int    n     = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
+    const bool   there = n > 0 && n < cl.num_entities && cl_entities[n].model && cl_entities[n].msgtime == cl.mtime[0];
+    const float* o     = there ? cl_entities[n].origin : vec3_origin;
+    Con_Printf("toolgun_seen: ent=%d there=%d org=%.1f,%.1f,%.1f\n", n, there ? 1 : 0, o[0], o[1], o[2]);
+}
+
+
+void forgetLocal(int num)
+{
+    seat::forEachLocalSeat([num](const SeatCtx& ctx)
+    {
+        auto& state = seat::part<ToolgunState>(ctx.seat(), seat::Part::Toolgun);
+        if (state.drag.num == num)
+        {
+            state.drag = {};
+        }
+        if (state.gizmo.num == num)
+        {
+            state.gizmo = {};
+        }
+        if (state.jointFirst == num)
+        {
+            state.jointFirst = 0;
+        }
+    });
+}
+int activeSeat()
+{
+    return CL_SeatIndex();
+}
+double replicaTime()
+{
+    return cl.time;
+}
+bool signedOn()
+{
+    return cls.signon == SIGNONS;
+}
+int signonStage()
+{
+    return cls.signon;
+}
+void testAngles(float pitch, float yaw)
+{
+    cl.viewangles[PITCH] = pitch;
+    cl.viewangles[YAW]   = yaw;
+    cl.viewangles[ROLL]  = 0;
+}
+bool replicaEntity(int num, EntityRead& r)
+{
+    if (num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
+    {
+        return false;
+    }
+    const entity_t& ce = cl_entities[num];
+    r.origin           = geom::vec(ce.origin);
+    r.angles           = geom::vec(ce.angles);
+    r.brush            = ce.model->type == mod_brush;
+    return true;
+}
+
+bool replicaProp(int num, PropRead& r)
+{
+    const client::EntityVr* net = num > 0 && num < cl.num_entities ? client::entityVr(num) : nullptr;
+    if (!net || !net->noRotate || !cl_entities[num].model)
+    {
+        return false;
+    }
+    const entity_t& ce = cl_entities[num];
+    r.model            = ce.model;
+    r.origin           = geom::vec(ce.origin);
+    r.angles           = geom::vec(ce.angles);
+    r.scale            = glm::vec3{1.f} + net->scale;
+    r.scaleOrigin      = net->scaleOrigin;
+    return true;
+}
+
+const char* replicaLook(int num)
+{
+    const entity_t* ce = num < cl_max_edicts ? &cl_entities[num] : nullptr;
+    if (!ce || !ce->model)
+    {
+        return "invisible (no model on the client)";
+    }
+    if (client::lateBrushModel(ce->model))
+    {
+        return "invisible (a brush model loaded after the map)";
+    }
+    return "drawn";
+}
+
+
+const char* replicaModel(int num, const char* fallback)
+{
+    const entity_t* ce = num > 0 && num < cl.num_entities ? &cl_entities[num] : nullptr;
+    return ce && ce->model ? ce->model->name : fallback;
+}
+float replicaScale(int num)
+{
+    const auto* cv = client::entityVr(num);
+    return cv ? 1.f + cv->scale.x : 1.f;
+}
+bool modelMatches(int i, const char* name)
+{
+    const auto* m = cl.model_precache[i];
+    return m && !ZA_STRCMP(m->name, name);
+}
+const char* soundName(int i)
+{
+    const auto* s = cl.sound_precache[i];
+    return s ? s->name : nullptr;
+}
+} // namespace qvr::toolgun::local
+bool qvr::toolgun::controllerFrame(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& fwd, glm::vec3& right, glm::vec3& up)
+{
+    const TrackingState& t = tracking();
+    if (!s.valid || !t.head.valid || !t.hands[hand].valid)
+    {
+        return false;
+    }
+    using geom::quakeFromTracking;
+    const float     turn = hands::playSpaceYaw();
+    const glm::quat aim  = hands::aimedController(t.hands[hand].orientation, hand);
+    origin = s.head +
+             hands::rotateYaw(quakeFromTracking(t.hands[hand].position - t.head.position) * units::metresToUnits(), turn);
+    fwd   = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{0.f, 0.f, -1.f}), turn));
+    right = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{1.f, 0.f, 0.f}), turn));
+    up    = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{0.f, 1.f, 0.f}), turn));
+    return true;
+}
+
+namespace qvr::toolgun
+{
+using namespace local;
+int heldHand()
+{
+    if (!toolact::online() || cl.stats[STAT_HEALTH] <= 0)
+    {
+        return -1;
+    }
+    if (cl.stats[protocol::STAT_QVR_WEAPON] == weaponId)
+    {
+        return HAND_MAIN;
+    }
+    if (cl.stats[protocol::STAT_QVR_WEAPON2] == weaponId)
+    {
+        return HAND_OFF;
+    }
+    return -1;
+}
+
+bool button(int hand, posing::Button b, bool down)
+{
+    const int bi = static_cast<int>(b);
+    if (hand < 0 || hand >= HAND_COUNT || bi < 0 || bi >= 6)
+    {
+        return false;
+    }
+    bool& taken = tg().taken[hand][bi];
+    if (!down)
+    {
+        if (!taken)
+        {
+            return false;
+        }
+        taken = false;
+        if (b == posing::Button::Primary)
+        {
+            tg().adjust = false;
+            if (gh().ghostHold.turn == hand)
+            {
+                gh().ghostHold.turn = -1;
+            }
+            if (gh().ghostHold.move == hand)
+            {
+                gh().ghostHold.move = -1;
+            }
+        }
+        else if (b == posing::Button::Trigger && hand == tg().hand)
+        {
+            tg().trigger = false;
+        }
+        else if (b == posing::Button::Trigger)
+        {
+            (void)panel::trigger(hand, false); // (the panel's click let go, if it was one)
+        }
+        return true;
+    }
+    const int gun = heldHand();
+    if (gun < 0)
+    {
+        return false;
+    }
+    tg().hand = gun;
+    if (hand == gun)
+    {
+        switch (b)
+        {
+            case posing::Button::Secondary:
+                if (panel::shown() || key_dest == key_game)
+                {
+                    panel::toggle();
+                }
+                taken = true;
+                return true;
+            case posing::Button::Primary:
+                // Held: the sticks' (the physgun's snap, the scale tool's); with the spawn tool's ghost showing it
+                // turns the ghost instead (its yaw, ghostHoldFrame) and the sticks stay the player's.
+                tg().adjust = key_dest == key_game;
+                taken       = true;
+                return true;
+            case posing::Button::Trigger:
+                if (key_dest == key_game)
+                {
+                    tg().trigger     = true;
+                    tg().firePressed = true;
+                }
+                taken = true;
+                return true;
+            case posing::Button::StickClick:
+                // The next tool (X/A held: the one before), unless bullet time has this stick's press. While the physgun
+                // holds something the stick is the prop's: a press is it pushed hard, swallowed (bullet time's too).
+                if (key_dest == key_game && physgunHolds())
+                {
+                    taken = true;
+                    return true;
+                }
+                if (key_dest != key_game || bullettime::ownsStick(hand))
+                {
+                    return false;
+                }
+                // While the trigger holds something (the physgun's prop, Scale's gizmo, a box being made or moved), a
+                // press is the stick pushed hard while adjusting: swallowed, else the tool change would drop the hold.
+                if (tg().trigger)
+                {
+                    taken = true;
+                    return true;
+                }
+                setTool((static_cast<int>(currentTool()) + (tg().adjust ? -1 : 1) + static_cast<int>(Tool::Count)) %
+                        static_cast<int>(Tool::Count));
+                taken = true;
+                return true;
+            default:
+                return false;
+        }
+    }
+    // The other hand's A/X held while the spawn tool's ghost shows: that hand moves the ghost. Its press and its
+    // release are the tool's, so no key reaches the game: neither its jump nor the hook's unreel while it is held.
+    if (b == posing::Button::Primary && key_dest == key_game && ghostShowing())
+    {
+        gh().ghostHold.move = hand;
+        gh().ghostHold.seen = glm::vec3{0.f};
+        taken               = true;
+        return true;
+    }
+    // The other hand's trigger: a click on the panel, where its laser meets it; else what the physgun holds frozen there.
+    if (b == posing::Button::Trigger && panel::trigger(hand, true))
+    {
+        taken = true;
+        return true;
+    }
+    if (b == posing::Button::Trigger && key_dest == key_game && tg().drag.num)
+    {
+        tg().freezePressed = true;
+        taken              = true;
+        return true;
+    }
+    // The other stick's press while the physgun holds something: that stick moves the prop, a press is it pushed hard
+    // (not a run, a reload or bullet time).
+    if (b == posing::Button::StickClick && key_dest == key_game && physgunHolds())
+    {
+        taken = true;
+        return true;
+    }
+    return false;
+}
+
+bool sticksTaken()
+{
+    return (adjustTakesSticks() || physgunHolds()) && heldHand() >= 0 && key_dest == key_game;
+}
+
+void sticks(const glm::vec2& off, const glm::vec2& main)
+{
+    tg().stick[HAND_OFF]  = off;
+    tg().stick[HAND_MAIN] = main;
+}
+
+bool flatSlide(float side, float lift)
+{
+    if (!tg().drag.num || heldHand() < 0 || key_dest != key_game)
+    {
+        return false;
+    }
+    tg().flatSlide += glm::vec2{side, lift};
+    return true;
+}
+
+bool flatNudge(float push, float turn)
+{
+    if (!adjustTakesSticks() || heldHand() < 0 || key_dest != key_game)
+    {
+        return false;
+    }
+    tg().flatPush += push;
+    tg().flatTurn += turn;
+    return true;
+}
+
+void tempEntities()
+{
+    tg().ghostEnt      = nullptr;
+    tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
+    if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
+        (climbrope::isRopeClass(tg().sel.classname) && svstatus::local().active))
+    {
+        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost; a rope's too: climbrope::ghostPlaced)
+    }
+    // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
+    // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
+    // items are precached with every map: QC VR_Toolgun_Precache), or an alias model loaded now; a brush model not
+    // loaded with the map (its lightmaps are made at the map's load) only as a point.
+    const auto modelNamed = [](const char* name) -> qmodel_t*
+    {
+        qmodel_t* model = nullptr;
+        for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
+        {
+            if (!ZA_STRCMP(cl.model_precache[i]->name, name))
+            {
+                model = cl.model_precache[i];
+                break;
+            }
+        }
+        const za::SizeT n     = ZA_STRLEN(name);
+        const bool derivedGun = ZA_STRSTR(name, ".mdl#") != nullptr; // AD support: an AD soldier's gun (vr_adguns.cpp)
+        if (!model && ((n > 4 && !q_strcasecmp(name + n - 4, ".mdl")) || derivedGun))
+        {
+            model = Mod_ForName(name, false);
+        }
+        return model && !client::lateBrushModel(model) ? model : nullptr;
+    };
+    const GhostLook& look   = gh().ghostLook;
+    const bool       looked = look.valid && probedChoice(tg().sel) && look.entry == tg().sel.entry &&
+                              !ZA_STRCMP(look.classname, tg().sel.classname);
+    qmodel_t*        model  = modelNamed(looked ? look.model : tg().sel.model);
+    if (!model)
+    {
+        return;
+    }
+    // An armed monster's held weapons (ArmedGhost: where the layer's pose holds them on the body standing, turned with
+    // the ghost).
+    const ArmedGhost& ag = gh().armed;
+    if (tg().sel.armed && ag.kind == tg().sel.kind && ag.code == tg().sel.value && ag.code2 == tg().sel.value2)
+    {
+        const glm::mat3 body = held::axesFromAngles(&tg().ghostAngles[0], false);
+        for (int h = 0; h < ag.count; h++)
+        {
+            qmodel_t* wm = ag.model[h][0] ? modelNamed(ag.model[h]) : nullptr;
+            entity_t* we = wm ? CL_NewTempEntity() : nullptr;
+            if (!we)
+            {
+                continue;
+            }
+            const glm::vec3 at   = tg().ghostOrigin + body * ag.origin[h];
+            const glm::mat3 turn = body * held::axesFromAngles(&ag.angles[h][0], false);
+            held::anglesFromAxes(turn, we->angles, false);
+            for (int k = 0; k < 3; k++)
+            {
+                we->origin[k] = at[k];
+            }
+            we->model          = wm;
+            we->alpha          = static_cast<byte>(ENTALPHA_ENCODE(0.45f));
+            tg().ghostParts[h] = we;
+        }
+    }
+    entity_t* ent = CL_NewTempEntity();
+    if (!ent)
+    {
+        return;
+    }
+    const glm::vec3 origin = tg().ghostOrigin + (looked ? look.delta : glm::vec3{0.f});
+    const glm::vec3 angles = tg().ghostAngles + (looked ? look.turn : glm::vec3{0.f});
+    for (int k = 0; k < 3; k++)
+    {
+        ent->origin[k] = origin[k];
+        ent->angles[k] = angles[k];
+    }
+    ent->model    = model;
+    ent->skinnum  = looked ? look.skin : tg().sel.skin;
+    ent->frame    = model->numframes > 0 ? za::clamp(looked ? look.frame : tg().sel.frame, 0, model->numframes - 1) : 0;
+    ent->alpha    = static_cast<byte>(ENTALPHA_ENCODE(0.45f));
+    tg().ghostEnt = ent;
+    tg().ghostLooked = looked;
+}
+
+const client::EntityVr* ghostVr(const entity_t* e)
+{
+    if (!e || e != tg().ghostEnt || !tg().ghostLooked)
+        return nullptr;
+    auto&       localGhosts = seatGhosts();
+    auto&       vr          = localGhosts.transform;
+    const auto& look        = localGhosts.ghostLook.vr;
+    vr.scale                = look.scale;
+    vr.scaleOrigin          = look.scaleOrigin;
+    vr.offset               = look.offset;
+    return &vr;
+}
+
+float entityGlow(const entity_t* e)
+{
+    if (e && (e == tg().ghostEnt || e == tg().ghostParts[0] || e == tg().ghostParts[1]))
+    {
+        return 0.7f; // (the ghost: a hologram in the tool's hue)
+    }
+    if (!e || (!tg().glowNum && !tg().glow2) || e < cl_entities || e >= cl_entities + cl.num_entities)
+    {
+        return 0.f;
+    }
+    const int num = static_cast<int>(e - cl_entities);
+    if (num == tg().glowNum)
+    {
+        return tg().glow;
+    }
+    return num == tg().glow2 ? 0.6f : 0.f;
+}
+
+} // namespace qvr::toolgun
+
+namespace qvr::toolgun::local
+{
+using geom::yawOf;
+
+// How much of a change in a hand's (Euler) yaw counts as its way turning: all of it while it points within 60 degrees
+// of level, none past 80 (near straight up or down its yaw and roll trade off: a small tilt or twist swings the yaw, by
+// a half turn as it goes over the top), and between the two a share.
+[[nodiscard]] float handTurnWeight(float pitch)
+{
+    constexpr float none = 0.17365f; // cos 80
+    constexpr float all  = 0.5f;     // cos 60
+    return za::clamp((za::cos(glm::radians(pitch)) - none) / (all - none), 0.f, 1.f);
+}
+void updateAim(const hands::State& s)
+{
+    Aim& a = tg().aim;
+    a      = {};
+    if (tg().hand < 0 || !s.valid)
+    {
+        return;
+    }
+    if (tg().testDropout > 0)
+    {
+        tg().testDropout--; // (vr_toolgun_test_aim dropout: no aim, as a hand's tracking lost)
+        return;
+    }
+    glm::vec3 fwd, right, up;
+    hands::angleVectors(s.rot[tg().hand], fwd, right, up);
+    a.valid = true;
+    a.from  = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
+    a.dir   = fwd;
+    testPoint(a); // (vr_toolgun_tworope_test's aim)
+    const glm::vec3 testAt = tg().testAimAt +
+                             glm::vec3{0.f, 0.f, tg().testWobble * za::sin(static_cast<float>(realtime) * 3.f)};
+    if (tg().testAim && glm::length(testAt - a.from) > 1.f)
+    {
+        a.dir = glm::normalize(testAt - a.from); // (vr_toolgun_test_aim: the sync tests')
+    }
+    traceAim(CL_SeatIndex(), a);
+}
+
+
+#include "vr_toolgun_drag.inc"
+void drawLook(const hands::State& s)
+{
+    const Aim& a = tg().aim;
+    if (!a.valid)
+    {
+        return;
+    }
+    const glm::vec4 c        = toolgun::toolColor(currentTool());
+    const float     distance = tg().drag.num ? tg().drag.distance : a.target ? a.targetDistance : a.worldDistance;
+    const glm::vec4 faint{c.r, c.g, c.b, 0.12f};
+    lines::glow(a.from, a.from + a.dir * distance, tg().drag.num ? 0.35f : 0.12f, glm::vec4{c.r, c.g, c.b, 0.5f}, faint);
+    lines::glowPoint(a.from + a.dir * distance, 0.8f, c);
+    if (tg().ghost)
+    {
+        lines::glowPoint(tg().ghostOrigin, 1.f, c);
+    }
+    glm::vec3 atA;
+    if (jointPoint(tg().jointFirst, tg().jointLocal, atA))
+    {
+        lines::line(atA, a.from + a.dir * distance, 0.15f, c, c);
+    }
+    if (currentTool() == Tool::Scale)
+    {
+        drawGizmo(tg().gizmo);
+    }
+
+    // The gun's screen: the tool (and the spawn tool's choice, the joint tool's joint) over the back of the gun, a
+    // small screen as the ammo counters' (vr_toolgun_screen_scale: its letters' size), facing you.
+    if (vr_toolgun_screen_scale.value > 0.f)
+    {
+        glm::vec3 fwd, right, up;
+        hands::angleVectors(s.rot[tg().hand], fwd, right, up);
+        const glm::vec3 at = s.pos[tg().hand] + up * vr_toolgun_screen_up.value - fwd * 1.f;
+        text3d::queue(toolgun::screenText(),
+                      at,
+                      hands::anglesFromVectors(fwd, up),
+                      text3d::Align::Centre,
+                      vr_toolgun_screen_scale.value,
+                      true);
+    }
+}
+
+
+} // namespace qvr::toolgun::local
+using namespace qvr::toolgun::local;
+// (systool) The seat's side of the DragStart: what the server took, held as the server holds it. A remote client's
+// copy has no prop or ragdoll flags (before: every prop held as a monster is, turned about up only) and aimed at a
+// ladder's rail it held the rail: now the ladder, as the host's seat does. Refused: let go.
+void qvr::toolact::replied::dragStart(const Action& r)
+{
+    Drag& d = tg().drag;
+    if (!d.num || d.num != r.num2)
+    {
+        return; // (let go meanwhile, or another taken since)
+    }
+    if (!r.num)
+    {
+        d = {};
+        return;
+    }
+    d.num     = r.num;
+    d.prop    = (r.flags & 1) != 0;
+    d.ragdoll = (r.flags & 2) != 0;
+    d.brush   = (r.flags & 4) != 0;
+    d.offset  = r.a;
+    d.angles  = r.c;
+    d.axes0   = held::axesFromAngles(&d.angles[0], d.brush);
+    d.along   = r.value;
+}
+
+
+namespace qvr::toolgun
+{
+void frame(const hands::State& s)
+{
+    testStep();
+    tg().hand = heldHand();
+    panel::frame(s);
+    if (tg().hand >= 0)
+    {
+        tg().handRot = s.rot[tg().hand];
+    }
+    permanent::labels(s); // (the permanent entities' labels, with the toolgun out: vr_permanent.cpp)
+    // The joints: a rope and a spring drawn always (a rope's brown, a spring's steel), the others' points while the
+    // joint tool is in hand.
+    const bool jointTool = tg().hand >= 0 && currentTool() == Tool::Joint && key_dest == key_game;
+    drawJoints(jointTool);
+    tg().glowNum = 0;
+    tg().glow2   = 0;
+    tg().ghost   = false;
+    if (tg().hand < 0)
+    {
+        // Put down (or dead, or no game): what the physgun held falls, the tool's holds end.
+        if (tg().drag.num)
+        {
+            dragEnd(false); // (a remote client: its DragEnd sent, else the host kept the prop pinned for good)
+        }
+        tg().drag   = {};
+        tg().gizmo  = {};
+        tg().adjust = tg().trigger = tg().firePressed = tg().freezePressed = false;
+        tg().aim                                                           = {};
+        gh().ghostHold                                                     = {};
+        tg().twoSet                                                        = false;
+        toolgun::brushtool::reset();
+        return;
+    }
+    const float dt = static_cast<float>(za::clamp(host_frametime, 0.0, 0.1));
+    updateAim(s);
+    ghostHoldFrame(s, dt);
+    sticksFrame(dt);
+    const bool fire   = tg().firePressed;
+    const bool freeze = tg().freezePressed;
+    tg().firePressed = tg().freezePressed = false;
+    const Aim& a                          = tg().aim;
+    const Tool tool                       = currentTool();
+    if (tool != Tool::Spawn)
+    {
+        gh().ghostHold = {}; // (another tool: its A/X is the sticks' again)
+    }
+    if (tool != Tool::Physgun && tg().drag.num)
+    {
+        dragEnd(false);
+    }
+    if (tool != Tool::Scale)
+    {
+        flushStream(tg().scaleStream); // (a remote client's last scale held back: sent, not lost with the tool)
+        tg().gizmo = {};
+    }
+    if (tool != Tool::Joint)
+    {
+        tg().jointFirst = 0;
+    }
+    cancelPoint(tool);
+    if (tool != Tool::Brush && tg().lastTool == Tool::Brush)
+    {
+        toolgun::brushtool::reset();
+    }
+    tg().lastTool = tool;
+    // (toolsync3) A remote client's scale gizmo reads the prop as his client has it (readProp: its replicated scale)
+    // and a pick asks the server (the Pick action, answered). The Brush tool waits for the boxes' own networking: a
+    // remote client has no copy of the boxes at all (BRUSH_TOOL.md, "Coop / multiplayer": a QVR_SVC_BRUSH to come).
+    if (!toolact::hosting() && tool == Tool::Brush)
+    {
+        if (fire)
+        {
+            Con_Printf(
+                "toolgun: the Brush tool works on the host's game only: the boxes are not sent to other players "
+                "yet\n");
+        }
+        drawLook(s);
+        return;
+    }
+    switch (tool)
+    {
+        case Tool::Spawn:
+            spawnStep(fire);
+            break;
+        case Tool::Remove:
+            tg().glowNum = a.target;
+            tg().glow    = 2.9f; // (red)
+            if (fire && a.target)
+            {
+                toolact::Action act;
+                act.op  = toolact::Op::Remove;
+                act.num = a.target;
+                (void)toolact::submit(act);
+                updateAim(s);
+            }
+            break;
+        case Tool::Physgun:
+            if (fire && !tg().drag.num && a.target)
+            {
+                dragStart(a.target);
+            }
+            if (tg().drag.num && freeze)
+            {
+                // (toolsync2: a remote client's copy has no prop flag: it asks, the server freezes a prop, lets go else)
+                if (tg().drag.prop || !toolact::hosting())
+                {
+                    dragEnd(true);
+                }
+                else
+                {
+                    Con_Printf("toolgun: only physics props freeze\n");
+                }
+            }
+            else if (tg().drag.num && !tg().trigger)
+            {
+                dragEnd(false);
+            }
+            dragFrame(dt);
+            tg().glowNum = tg().drag.num ? tg().drag.num : a.target;
+            tg().glow    = 0.9f;
+            break;
+        case Tool::Scale:
+            if (!tg().trigger)
+            {
+                tg().gizmo.held = -1;
+            }
+            scaleFrame();
+            if (fire)
+            {
+                scaleGrab();
+            }
+            tg().glowNum = tg().gizmo.num;
+            tg().glow    = 0.5f;
+            break;
+        case Tool::Joint:
+            tg().glowNum = a.target;
+            tg().glow    = 0.8f;
+            tg().glow2   = tg().jointFirst;
+            if (fire && a.target)
+            {
+                glm::vec3 normal = -a.dir; // (a remote client: no server box; the face it meets, roughly)
+                if (toolact::hosting())
+                {
+                    normal = jointNormal(a);
+                }
+                jointShot(a.target, a.from + a.dir * a.targetDistance, normal);
+            }
+            break;
+        case Tool::Brush:
+        {
+            toolgun::brushtool::Input in;
+            in.valid          = a.valid;
+            in.from           = a.from;
+            in.dir            = a.dir;
+            in.worldDistance  = a.worldDistance;
+            in.normal         = a.normal;
+            in.hitEntity      = a.hitEntity;
+            in.target         = a.target;
+            in.targetDistance = a.targetDistance;
+            in.trigger        = tg().trigger;
+            in.fire           = fire;
+            in.head           = s.head;
+            in.handRot        = tg().handRot;
+            toolgun::brushtool::frame(in);
+            tg().glowNum = toolgun::brushtool::glowEntity(tg().glow);
+            break;
+        }
+        default:
+            break;
+    }
+    if (tg().hand >= 0 && key_dest == key_game)
+    {
+        drawLook(s);
+    }
+}
+void testAim(bool on, const glm::vec3& at)
+{
+    tg().testAim   = on;
+    tg().testAimAt = at;
+    if (!on)
+    {
+        tg().testWobble  = 0.f;
+        tg().testDropout = 0;
+    }
+}
+
+float testAimReach(const glm::vec3& from, const glm::vec3& dir, int& target)
+{
+    Aim a;
+    a.valid = true;
+    a.from  = from;
+    a.dir   = glm::normalize(dir);
+    traceAim(CL_SeatIndex(), a);
+    target = a.target;
+    return a.target ? za::min(a.targetDistance, a.worldDistance) : a.worldDistance;
+}
+
+void testAimWobble(float units)
+{
+    tg().testWobble = units;
+}
+
+void testAimDropout(int frames)
+{
+    tg().testDropout = za::max(frames, 0);
+}
+
+void testTrigger(bool down)
+{
+    const int gun = heldHand();
+    if (down && key_dest == key_console)
+    {
+        key_dest = key_game; // (a test client's console up, as at start: the press is the game's, as with the console shut)
+    }
+    if (gun >= 0)
+    {
+        (void)toolgun::button(gun, posing::Button::Trigger, down);
+    }
+    Con_DPrintf("toolgun: test trigger %d (hand %d, key_dest %d)\n", down ? 1 : 0, gun, static_cast<int>(key_dest));
+}
+
+int physgunHeld()
+{
+    return tg().drag.num;
+}
+
+bool physgunHeldProp()
+{
+    return tg().drag.num && tg().drag.prop;
+}
+
+
+} // namespace qvr::toolgun
