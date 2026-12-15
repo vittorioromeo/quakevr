@@ -2356,8 +2356,6 @@ Quake/vr/vr_foegrab_internal.hpp|neckDiag 1
 Quake/vr/vr_foegrab_internal.hpp|walkTest 1
 Quake/vr/vr_fontstyle.cpp|fontstyleScratch 1
 Quake/vr/vr_fontstyle.cpp|fontstyleState 1
-Quake/vr/vr_footsteps.cpp|@cl 5
-Quake/vr/vr_footsteps.cpp|@cl_entities 3
 Quake/vr/vr_footsteps.cpp|@sv 3
 Quake/vr/vr_footsteps.cpp|state 1
 Quake/vr/vr_foveated.cpp|@r_refdef 2
@@ -2968,8 +2966,6 @@ Quake/vr/vr_lighter_pose.cpp|@cl 2
 Quake/vr/vr_lighter_pose.cpp|@seat::current 1
 Quake/vr/vr_lighter_server.cpp|@SV_Move 1
 Quake/vr/vr_lightfixtures.cpp|@cl 1
-Quake/vr/vr_lightfixtures_test.cpp|@cl 6
-Quake/vr/vr_lightfixtures_test.cpp|@cl_entities 2
 Quake/vr/vr_lightfixtures_test.cpp|@localPlayer 1
 Quake/vr/vr_lightfixtures_test.cpp|@sv 2
 Quake/vr/vr_lighting.cpp|@cl 41
@@ -3299,6 +3295,7 @@ Quake/vr/vr_mgroups.cpp|memberTextMade 1
 Quake/vr/vr_mgroups.cpp|struggleText 1
 Quake/vr/vr_mgroups.cpp|struggleTextMade 1
 Quake/vr/vr_mgroups.cpp|values 1
+Quake/vr/vr_model_observations.cpp|@currentCtx 3
 Quake/vr/vr_modelcollide.cpp|@cl 23
 Quake/vr/vr_modelcollide.cpp|@cl_entities 10
 Quake/vr/vr_modelcollide.cpp|@currentCtx 1
@@ -3875,8 +3872,6 @@ Quake/vr/vr_ragdoll_diag.cpp|motionTest 1
 Quake/vr/vr_ragdoll_internal.hpp|draw 1
 Quake/vr/vr_ragstruggle.cpp|struggleCost 1
 Quake/vr/vr_ragtest.cpp|@SV_Move 1
-Quake/vr/vr_ragtest.cpp|@cl 2
-Quake/vr/vr_ragtest.cpp|@cl_entities 2
 Quake/vr/vr_ragtest.cpp|@sv 21
 Quake/vr/vr_ragtest.cpp|tests 1
 Quake/vr/vr_ragtool.cpp|@SV_Move 2

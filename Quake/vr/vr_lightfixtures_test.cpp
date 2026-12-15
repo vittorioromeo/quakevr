@@ -20,6 +20,7 @@
 //   perf <room|map> -- the lights within 384 units of the surface (room) or every light (map) forced out, then (again
 //              each frame until idle) the relight's time: surfaces, traces, the pool's milliseconds, frames, seconds.
 
+#include "vr_model_observations.hpp"
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec2.hpp>
@@ -31,7 +32,6 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "client.h"
 #include "console.h"
 #include "host.h"
 #include "sys.h"
@@ -50,7 +50,7 @@
 #include "vr_lightfixtures.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_worldrelight.hpp"
 
@@ -298,29 +298,9 @@ struct Models
 };
 Models models; // seat-shared: the self-test's
 
-[[nodiscard]] const entity_t* modelEntity(int k)
-{
-    if (k == 0)
-    {
-        return models.monster > 0 && models.monster < cl.num_entities ? &cl_entities[models.monster] : nullptr;
-    }
-    if (k == 1)
-    {
-        return &cl.viewent;
-    }
-    return cl.viewentity > 0 && cl.viewentity < cl.num_entities ? &cl_entities[cl.viewentity] : nullptr;
-}
-
 [[nodiscard]] bool modelLight(int k, glm::vec3& out)
 {
-    const entity_t* e = modelEntity(k);
-    float           v[3];
-    if (!e || !e->model || !VR_ModelLightGrid(e, v))
-    {
-        return false;
-    }
-    out = glm::vec3{v[0], v[1], v[2]};
-    return true;
+    return modelobs::modelLight(k, models.monster, out);
 }
 
 // A live monster moved to the floor near the light (40% of the way from under it to the surface: in its pool of light

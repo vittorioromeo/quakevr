@@ -21,11 +21,10 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "world.h"
 #include "vr_ragactive.hpp"
 #include "vr_tunables_api.hpp"
-#include "vr_trace.hpp"
+#include "vr_trace_server.hpp"
 
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -34,7 +33,7 @@
 #include "cvars/vr_cvars_test.hpp"
 #include "vr_cvars_util.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
-#include "vr_hitreact.hpp"
+#include "vr_model_observations.hpp"
 #include "vr_progs.hpp"
 #include "vr_geom.hpp"
 
@@ -918,7 +917,7 @@ bool catchBegan(const Run&, const ragactive::State* s, const char*& detail)
 bool flinchBegan(const Run& run, const ragactive::State*, const char*& detail)
 {
     detail = "flinching (its AI going on)";
-    return run.num < cl.num_entities && hitreact::reacting(&cl_entities[run.num]);
+    return modelobs::reacting(run.num);
 }
 
 bool staggerBegan(const Run&, const ragactive::State* s, const char*& detail)
@@ -979,7 +978,7 @@ bool guardBegan(const Run& run, const ragactive::State* s, const char*& detail)
         return true;
     }
     detail = "its arms up before its face (standing: a hit reaction's guard)";
-    return run.num < cl.num_entities && hitreact::reacting(&cl_entities[run.num]);
+    return modelobs::reacting(run.num);
 }
 
 // ---- The actions (the menu's rows, in order) ----

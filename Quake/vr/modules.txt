@@ -427,3 +427,5 @@ server authoritative vr/vr_disarmhull
 client local vr/vr_disarmviz
 client local vr/vr_disarmhull_client
 server authoritative vr/vr_disarmviz_server
+server authoritative vr/vr_footsteps vr/vr_lightfixtures_test vr/vr_ragtest
+client local vr/vr_model_observations

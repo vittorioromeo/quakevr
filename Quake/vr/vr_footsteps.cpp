@@ -23,6 +23,7 @@
 //
 // Everything goes through the server's datagram (physsound::emitSound), by precache index.
 
+#include "vr_model_observations.hpp"
 #include "vr_footsteps.hpp"
 #include "q_limits.h"
 #include "sys.h"
@@ -33,7 +34,6 @@
 #include "server.h"
 #include "console.h"
 #include "render.h"
-#include "client.h"
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -557,22 +557,22 @@ void play(const edict_t* e, int num, EntSteps& st, int side, float pace, float d
     s.earSum += ear;
     float err = 0.f, lift = 0.f;
     // (only what is being drawn: the renderer keeps an entity's lerp, and an unseen one's is old)
-    if (cl_entities && num < cl.num_entities && cl.time - cl_entities[num].lerpstart <= 2.0 * st.frameLen)
+    modelobs::Step d{};
+    if (modelobs::step(num, st.frameLen, d))
     {
-        const entity_t& d = cl_entities[num];
         s.measured++;
         const int   pose2 = m.pose[static_cast<za::SizeT>(st.footFrame[side])];
         const float frac  = m.contact[static_cast<za::SizeT>(st.footFrame[side]) * 2 + side].frac;
-        const bool  drawn = d.currentpose == pose2 && d.lerptime > 0.f;
+        const bool  drawn = d.current == pose2 && d.duration > 0.f;
         // (its lerp is on, or the next frame's has just begun: the contact was that far before its start; or not drawn yet)
-        const bool   past  = !drawn && d.previouspose == pose2 && d.lerptime > 0.f;
-        const double start = drawn ? d.lerpstart : past ? d.lerpstart - st.frameLen : cl.time;
-        const float  len   = drawn ? d.lerptime : st.frameLen;
-        err                = static_cast<float>((cl.time - (start + frac * len)) * 1000.0);
-        const float blend = drawn ? za::clamp(static_cast<float>((cl.time - d.lerpstart) / za::max(d.lerptime, 1e-3f)), 0.f, 1.f)
+        const bool   past  = !drawn && d.previous == pose2 && d.duration > 0.f;
+        const double start = drawn ? d.start : past ? d.start - st.frameLen : d.time;
+        const float  len   = drawn ? d.duration : st.frameLen;
+        err                = static_cast<float>((d.time - (start + frac * len)) * 1000.0);
+        const float blend = drawn ? za::clamp(static_cast<float>((d.time - d.start) / za::max(d.duration, 1e-3f)), 0.f, 1.f)
                                   : 0.f;
-        const int   pose1 = drawn && d.previouspose >= 0 && static_cast<za::SizeT>(d.previouspose) < m.footZ.size() / 2
-                                ? d.previouspose
+        const int   pose1 = drawn && d.previous >= 0 && static_cast<za::SizeT>(d.previous) < m.footZ.size() / 2
+                                ? d.previous
                                 : pose2;
         const float z     = m.footZ[static_cast<za::SizeT>(pose1) * 2 + side] +
                             (m.footZ[static_cast<za::SizeT>(pose2) * 2 + side] -
