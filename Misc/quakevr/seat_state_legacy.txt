@@ -951,7 +951,7 @@ Quake/vr/vr_ad_gearlights.inc|@cls 1
 Quake/vr/vr_ad_gearlights.inc|pageButton 1
 Quake/vr/vr_adcrossbow.cpp|@cl 4
 Quake/vr/vr_adcrossbow.cpp|@seat::current 1
-Quake/vr/vr_adtank.cpp|@cl 30
+Quake/vr/vr_adtank.cpp|@cl 29
 Quake/vr/vr_adtank.cpp|@cl_entities 16
 Quake/vr/vr_adtank.cpp|@loop:for(intn=1;n<cl.num_entities;n++) 1
 Quake/vr/vr_adtank.cpp|@seat::current 1
@@ -1481,7 +1481,7 @@ Quake/vr/vr_brush_view.cpp|@cl 8
 Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushes.cpp|@qcvm 3
-Quake/vr/vr_brushes.cpp|@sv 45
+Quake/vr/vr_brushes.cpp|@sv 44
 Quake/vr/vr_brushes.cpp|adoptEdict 1
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
@@ -1554,7 +1554,6 @@ Quake/vr/vr_carry2h.cpp|letGo 1
 Quake/vr/vr_carry2h.cpp|watches 1
 Quake/vr/vr_carve_observations_test.cpp|@cl 4
 Quake/vr/vr_carve_observations_test.cpp|@cl_entities 3
-Quake/vr/vr_carve_observations_test.cpp|@r_refdef 5
 Quake/vr/vr_carve_view.cpp|@cl 3
 Quake/vr/vr_carve_view.cpp|@cl_entities 1
 Quake/vr/vr_carve_view.cpp|@cls 4
@@ -2308,7 +2307,7 @@ Quake/vr/vr_gearlights.cpp|@cl 1
 Quake/vr/vr_gearlights.cpp|@cls 3
 Quake/vr/vr_gearlights.cpp|state 1
 Quake/vr/vr_geomod.cpp|@qcvm 2
-Quake/vr/vr_geomod.cpp|@sv 16
+Quake/vr/vr_geomod.cpp|@sv 15
 Quake/vr/vr_geomod_net.cpp|@cl 4
 Quake/vr/vr_geomod_net.cpp|@cl_numvisedicts 4
 Quake/vr/vr_geomod_net.cpp|@cl_visedicts 2
@@ -2340,7 +2339,6 @@ Quake/vr/vr_geomodphys_test.cpp|@sv 1
 Quake/vr/vr_geomodprotect_test.cpp|@SV_Move 1
 Quake/vr/vr_geomodprotect_test.cpp|@sv 5
 Quake/vr/vr_geomodsmall_test.cpp|@qcvm 1
-Quake/vr/vr_geomodsmall_test.cpp|@r_refdef 5
 Quake/vr/vr_geomodsmall_test.cpp|@sv 1
 Quake/vr/vr_geomodtrace_test.cpp|@SV_Move 1
 Quake/vr/vr_geomodtrace_test.cpp|@qcvm 3
@@ -4154,7 +4152,6 @@ Quake/vr/vr_trace_server.hpp|@qcvm 1
 Quake/vr/vr_trace_server.hpp|@sv 1
 Quake/vr/vr_tracy.cpp|@cl 4
 Quake/vr/vr_tracy.cpp|@cl_numvisedicts 1
-Quake/vr/vr_tracy.cpp|@qcvm 8
 Quake/vr/vr_tracy.cpp|abortedByError 1
 Quake/vr/vr_tracy.cpp|allocations 1
 Quake/vr/vr_tracy.cpp|available 1

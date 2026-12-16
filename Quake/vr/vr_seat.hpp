@@ -109,25 +109,6 @@ public:
     }
 };
 
-// A production build cannot read or write test state.
-template <class T>
-class DebugOnly
-{
-#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
-    T value_{};
-
-public:
-    [[nodiscard]] T& get()
-    {
-        return value_;
-    }
-    [[nodiscard]] const T& get() const
-    {
-        return value_;
-    }
-#endif
-};
-
 // A subsystem's per-seat state whose type only its own file knows (its struct stays private there): the seat owns it,
 // made value-initialised on first use, destroyed with the seat. The file reaches it through part<T>(seat, Part::X),
 // for the current seat through its own one-line accessor (e.g. vr_visor.cpp's `state()`). One enumerator a subsystem.
@@ -288,7 +269,7 @@ struct PadBindings
 };
 struct Seat
 {
-    int         index = 0;
+    const int   index = 0;
     PadBindings flatBindings{};
     seatinput_t input{};            // the +command buttons and the impulse (cl_input.c; C: CL_SeatInput)
     seatkeys_t  keys{};             // the keys held, the bindings, the mouse's motion (keys.c, in_sdl.c; C: Key_Seat)

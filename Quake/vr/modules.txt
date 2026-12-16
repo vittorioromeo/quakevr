@@ -310,7 +310,7 @@ shared replicated vr/vr_hull_query vr/vr_brush_query vr/vr_worldcells_sample vr/
 server authoritative vr/vr_box3d_hands vr/vr_box3d_mesh
 client local vr/vr_avatar_lieback vr/vr_avatar_roll vr/vr_avatar_situp
 server authoritative vr/vr_avatar_probe_server
-shared stateless vr/vr_magmount
+shared stateless vr/vr_magmount vr/vr_hotmodels
 shared process vr/vr_alloccount vr/vr_allocsites vr/vr_diagnostics vr/vr_netlookup
 shared process vr/vr_platform_win vr/vr_sleep vr/vr_tunables
 shared process vr/vr_android
@@ -367,7 +367,7 @@ server authoritative vr/vr_local_motion_server vr/vr_trace_hosted vr/vr_teleport
 client local vr/vr_progs_client
 client local vr/vr_amb_flies vr/vr_discord vr/vr_emissive vr/vr_flatkick_stompgun vr/vr_flatplay
 client local vr/vr_gadgetlock vr/vr_grasshands vr/vr_handpose vr/vr_handreach_test vr/vr_hands
-client local vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
+client local vr/vr_platform_gl vr/vr_mpdownload vr/vr_rubble vr/vr_seated vr/vr_visor
 server authoritative vr/vr_mpdownload_server vr/vr_scene_fixture vr/vr_gadgetlock_server
 client local vr/vr_menu vr/vr_menuui
 server authoritative vr/vr_menu_server

@@ -5,6 +5,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "vr_geom.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -60,11 +61,10 @@ struct Client
 
 struct View
 {
-    static constexpr int seatInlineBytes = 9000; // fixed per-view array, no allocation during updates
-    Client               control;
-    BotPath              botPaths[maxSlots]{};
-    bool                 botPathsAsked{};
-    int                  botLinesDrawn{};
+    Client              control;
+    za::Vector<BotPath> botPaths;
+    bool                botPathsAsked{};
+    int                 botLinesDrawn{};
 };
 seat::PerSeat<View, seat::Lifetime::Client, seat::Replication::Replicated> views{"navigation paths"};
 // Client: the bots' paths asked of the server while vr_nav_debug is on (and forgotten when off or on a new connection).
@@ -80,13 +80,8 @@ void askBotPaths(View& view)
         }
         view.botPathsAsked = want;
     }
-    if (!want)
-    {
-        for (BotPath& p : view.botPaths)
-        {
-            p.count = 0;
-        }
-    }
+    if (!want && !view.botPaths.empty())
+        view.botPaths.clear();
 }
 
 // ---- Client side --------------------------------------------------------------------------------------------------------
@@ -174,8 +169,11 @@ void parseBotPath()
     {
         return;
     }
-    p.next                                         = za::clamp(next, 0, za::max(p.count - 1, 0));
-    views.get(seat::currentCtx({})).botPaths[slot] = p;
+    p.next      = za::clamp(next, 0, za::max(p.count - 1, 0));
+    auto& paths = views.get(seat::currentCtx({})).botPaths;
+    if (paths.empty())
+        paths.resize(maxSlots);
+    paths[static_cast<za::SizeT>(slot)] = p;
 }
 
 void parse()

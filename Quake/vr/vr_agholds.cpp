@@ -44,7 +44,7 @@ struct HoldRow
      agpose::cat,                                                   \
      label ": Poses",                                               \
      {&vr_agrunt_posecat_grunt_##key, &vr_agrunt_posecat_enforcer_##key}},
-const HoldRow holdRows[] = {
+constexpr HoldRow holdRows[] = {
 #include "vr_agholds.inc"
 };
 #undef QVR_AGGUN

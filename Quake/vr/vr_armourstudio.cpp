@@ -979,8 +979,8 @@ struct KneeKey
     int     field;
     float   value;
 };
-constexpr int kneeKeyCount           = 9;
-const KneeKey kneeKeys[kneeKeyCount] = {
+constexpr int     kneeKeyCount           = 9;
+constexpr KneeKey kneeKeys[kneeKeyCount] = {
     {&vr_armourstudio_start_offset_z, StartOffsetZ, 2.f},
     {&vr_armourstudio_end_offset_x, EndOffsetX, 2.f},
     {&vr_armourstudio_start_radius, StartRadius, 1.5f},

@@ -815,16 +815,6 @@ extern "C" void VR_OnProgsLoaded()
 namespace
 {
 
-// The world reset: every server subsystem's state of the old world forgotten (a new map, a changelevel, a loaded game,
-// a disconnect). What the server keeps across frames about entities is kept by entity number and forgotten here and
-// when the entity is removed (onEdictFree); an entity number kept past a load would name another entity of the loaded
-// world. A subsystem with such state registers its reset next to it (mem::Reset, ResetEvent::ServerWorld: vr_mem.hpp),
-// in its phase.
-void resetServerWorld()
-{
-    qvr::mem::resetAll(qvr::mem::ResetEvent::ServerWorld);
-}
-
 // The pool's jobs that read the world model (its pointer captured at their post), finished: the hull's brushes and
 // trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds, geomod's
 // classification, the water's mesh made again for the carved world's floods.
@@ -838,6 +828,17 @@ void joinWorldReaders()
     qvr::geomod::finishLoads();
     if (const auto* view = localWorld.get())
         view->finishWater();
+}
+
+// The world reset: every server subsystem's state of the old world forgotten (a new map, a changelevel, a loaded game,
+// a disconnect). What the server keeps across frames about entities is kept by entity number and forgotten here and
+// when the entity is removed (onEdictFree); an entity number kept past a load would name another entity of the loaded
+// world. A subsystem with such state registers its reset next to it (mem::Reset, ResetEvent::ServerWorld: vr_mem.hpp),
+// in its phase.
+void resetServerWorld()
+{
+    joinWorldReaders(); // No reset may discard data still borrowed by a worker.
+    qvr::mem::resetAll(qvr::mem::ResetEvent::ServerWorld);
 }
 
 } // namespace
@@ -868,8 +869,6 @@ extern "C" void VR_OnClearMemory()
     qvr::diskcache::setInPlay(false); // a load from here (the cache's misses aren't "in play" until it ends)
     if (const auto* view = localWorld.get())
         view->clearClients();
-    // The map load's builds still on the pool (a load that failed half-way) finished first: they read the old world.
-    joinWorldReaders();
     qvr::hull::keepForReload(); // (before the caches below let go of them: kept for the same map's next load)
     // The registered scratch buffers given back (a one-off peak not kept for the next map), and the caches of the old
     // world's data (vr_mem.hpp).

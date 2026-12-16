@@ -3838,12 +3838,12 @@ struct HandKey
     int         impulse;
     const char* what;
 };
-const HandKey handKeys[] = {{&vr_flat_key_cycle_left, 86, "cycle the left hand"},
-                            {&vr_flat_key_cycle_right, 87, "cycle the right hand"},
-                            {&vr_flat_key_holster_left, 88, "holster the left hand's weapon"},
-                            {&vr_flat_key_holster_right, 89, "holster the right hand's weapon"},
-                            {&vr_flat_key_drop_left, 78, "drop the left hand's"},
-                            {&vr_flat_key_drop_right, 79, "drop the right hand's"}};
+constexpr HandKey handKeys[] = {{&vr_flat_key_cycle_left, 86, "cycle the left hand"},
+                                {&vr_flat_key_cycle_right, 87, "cycle the right hand"},
+                                {&vr_flat_key_holster_left, 88, "holster the left hand's weapon"},
+                                {&vr_flat_key_holster_right, 89, "holster the right hand's weapon"},
+                                {&vr_flat_key_drop_left, 78, "drop the left hand's"},
+                                {&vr_flat_key_drop_right, 79, "drop the right hand's"}};
 static_assert(za::getArraySize(handKeys) == 6, "a last-frame state for every hand key (FlatKeys::keyHands)");
 
 void sendHandKey(const HandKey& k)

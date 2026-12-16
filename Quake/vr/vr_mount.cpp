@@ -94,7 +94,7 @@ struct GlobalCvars
 {
     cvar_t *x, *y, *z, *pitch, *yaw, *roll, *scale;
 };
-const GlobalCvars globals[Count] = {
+constexpr GlobalCvars globals[Count] = {
     {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     {&vr_attach_bayonet_x,
      &vr_attach_bayonet_y,

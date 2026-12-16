@@ -10,23 +10,16 @@
 // (grow: 1 to GROW_MOST over GROW_TIME). Gathered once a host frame, at the first ask; nothing sent (client-side, as
 // the burns are).
 #pragma once
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Visible heat sources belong to the client"
+#endif
 
 #include <glm/vec3.hpp>
-#include "Zancle/Base/IntTypes.hpp"
+#include "vr_hotmodels.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr::hot
 {
-
-enum class Kind : za::U8
-{
-    None,  // not hot
-    Flame, // a flame model or sprite, a fireball, a lava ball
-    Spray, // the flamethrower's flames
-    Torch, // a taken wall torch, alight
-    Flare, // a flare gun's flare
-    Nail,  // a lava nail
-};
 
 inline constexpr float GROW_MOST = 2.5f;  // a torch or flare lying still burns this much wider at most
 inline constexpr float GROW_TIME = 8.f;   // s lying still to get there
@@ -44,11 +37,6 @@ struct Source
     bool standing{false};    // a flame that has never moved (a brazier, a torch on its wall): what it burns burnt long
                              // before you saw it, so its burns are not heard (vr_burnfx.hpp)
 };
-
-// The kind of a model by its file's name (the part after the last '/': id's, MG1's owned/mg1/progs/..., AD's);
-// None: not hot.
-[[nodiscard]] Kind        kindOf(const char* modelName);
-[[nodiscard]] const char* kindName(Kind k);
 
 // This host frame's sources (gathered at the first ask of the frame).
 [[nodiscard]] za::Span<const Source> sources();

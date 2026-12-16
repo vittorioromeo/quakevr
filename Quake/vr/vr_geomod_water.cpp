@@ -1670,6 +1670,12 @@ bool crossing(const qmodel_t*   world,
     return found;
 }
 
+void finishLoads()
+{
+    if (state.done.valid())
+        state.done.wait();
+}
+
 void settleNext()
 {
     state.settle = true;

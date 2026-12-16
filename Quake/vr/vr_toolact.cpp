@@ -515,6 +515,11 @@ bool actorIsHost()
            NET_QSocketLocalSeat(dispatchNow.client->netconnection) >= 0;
 }
 
+void onHostError()
+{
+    dispatchNow = {};
+}
+
 bool serving()
 {
     return dispatchNow.depth > 0;

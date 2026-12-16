@@ -59,7 +59,7 @@ struct Slide
 // held through a load doesn't carry on from the loaded place; the slide's own clock check catches a new map's alone).
 void resetServer();
 // `ent`'s client number when it is a client on this server (1..16), else -1.
-[[nodiscard]] int clientSlot(const edict_t* ent);
+[[nodiscard]] int playerEdictNumber(const edict_t* ent);
 // vr_flat_slide: flatscreen play's slide on.
 [[nodiscard]] bool slideOn();
 // The floor's normal under `ent`, no more than 4 units down (straight up when none is found; `found` says).

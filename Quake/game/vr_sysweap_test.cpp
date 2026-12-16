@@ -27,7 +27,7 @@
 #include "cvar.h"
 #include "decls/vr_util.h"
 #include "../vr/vr_heldpose.hpp"
-#include "../vr/vr_pouchitems.hpp"
+#include "../vr/vr_pouch_capacity.hpp"
 
 #ifdef QVR_TESTS
 

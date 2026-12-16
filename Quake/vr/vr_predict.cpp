@@ -752,7 +752,7 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
     }
     // A headset's slide (B14: slide::move in his walking moves, as SV_AirMove's for flatscreen play): its state the
     // server's for his client number, its clock the server's time.
-    const int     slideNum = slide::clientSlot(ent);
+    const int     slideNum = slide::playerEdictNumber(ent);
     slide::Slide* slid     = slideNum >= 0 ? &slide::state(slideNum) : nullptr;
     if (slid)
     {
@@ -1113,7 +1113,7 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     // A headset's slide (B14): its state; once his moves sent its input, its numbers (the server's: his replay slides
     // as his moves do here) and, sliding or cooling down, its times against the slide's clock after his moves. An idle
     // record stays the same. Bit 128: a move of his frame held to the server's clock (his results' check skips it).
-    const int          slideNum   = slide::clientSlot(ent);
+    const int          slideNum   = slide::playerEdictNumber(ent);
     const slide::Slide sl         = slideNum >= 0 ? slide::state(slideNum) : slide::Slide{};
     const double       clock      = s.walked ? s.slideClock : sv.qcvm.time;
     const bool         slideTimes = s.slideSeen && (sl.on || sl.cooldownUntil > clock);

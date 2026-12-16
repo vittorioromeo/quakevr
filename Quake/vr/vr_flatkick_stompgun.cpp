@@ -98,39 +98,10 @@ struct SideRow
     const Tunable& row;
     float          test;
 };
-const SideRow            sideRows[] = {{vr_flat_kick_stomp_gun_side_raise, 2.f},
-                                       {vr_flat_kick_stomp_gun_yaw_raise, 6.f},
-                                       {vr_flat_kick_stomp_gun_roll_raise, 6.f}};
-seat::DebugOnly<bool[3]> gunRowsSet;
+const SideRow sideRows[] = {{vr_flat_kick_stomp_gun_side_raise, 2.f},
+                            {vr_flat_kick_stomp_gun_yaw_raise, 6.f},
+                            {vr_flat_kick_stomp_gun_roll_raise, 6.f}};
 #endif
-
-void setTestRows()
-{
-#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
-    for (int i = 0; i < 3; i++)
-    {
-        gunRowsSet.get()[i] = sideRows[i].row.value == 0.f;
-        if (gunRowsSet.get()[i])
-        {
-            tunableSet(tunableIndex(sideRows[i].row.name), va("%g", static_cast<double>(sideRows[i].test)));
-        }
-    }
-#endif
-}
-
-void restoreRows()
-{
-#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
-    for (int i = 0; i < 3; i++)
-    {
-        if (gunRowsSet.get()[i])
-        {
-            tunableSet(tunableIndex(sideRows[i].row.name), "0");
-            gunRowsSet.get()[i] = false;
-        }
-    }
-#endif
-}
 
 // The hand holding the case's (first) weapon: the main hand's, else the off hand's.
 [[nodiscard]] int gunHand(const GunCase& c)
@@ -151,6 +122,9 @@ enum class GunStage
 
 struct GunTest
 {
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
+    bool rowsSet[3]{};
+#endif
     bool      on{false};
     GunStage  stage{GunStage::Wait};
     int       which{0};
@@ -182,6 +156,34 @@ struct GunTest
 };
 
 GunTest gunTst; // seat-shared: a test's own (one at a time)
+
+void setTestRows()
+{
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
+    for (int i = 0; i < 3; i++)
+    {
+        gunTst.rowsSet[i] = sideRows[i].row.value == 0.f;
+        if (gunTst.rowsSet[i])
+        {
+            tunableSet(tunableIndex(sideRows[i].row.name), va("%g", static_cast<double>(sideRows[i].test)));
+        }
+    }
+#endif
+}
+
+void restoreRows()
+{
+#if !defined(QVR_RELEASE) && !defined(QVR_NO_TESTS)
+    for (int i = 0; i < 3; i++)
+    {
+        if (gunTst.rowsSet[i])
+        {
+            tunableSet(tunableIndex(sideRows[i].row.name), "0");
+            gunTst.rowsSet[i] = false;
+        }
+    }
+#endif
+}
 
 void gunCheck(GunTest& t, bool ok, const char* what)
 {
@@ -487,6 +489,7 @@ void gunStep(GunTest& t)
 
 void stompGunTest_f()
 {
+    restoreRows(); // A restart may interrupt a case with its temporary offsets installed.
     gunTst    = GunTest{};
     gunTst.on = true;
     Con_Printf("flat_kick_stomp_gun_test: started (his Right, Yaw Left, Roll (Raise) %g %g %g)\n",

@@ -2,13 +2,11 @@ ironwail -> client ?attachedGlow@hotblade@qvr@@YAMHAEAM@Z
 ironwail -> client ?drawnAttachGap@viewprobes@qvr@@YAMPEBDH@Z
 ironwail -> client ?drawnBeastPieces@viewprobes@qvr@@YAHH_N@Z
 ironwail -> client ?gunCasingsThrown@viewprobes@qvr@@YAHXZ
-ironwail -> client ?kindOf@hot@qvr@@YA?AW4Kind@12@PEBD@Z
 ironwail -> client ?lastCarryCheckGap@held@qvr@@YAMH@Z
 ironwail -> client ?lastCarryCheckHandle@held@qvr@@YAMH@Z
 ironwail -> client ?ownGunLook@viewprobes@qvr@@YA?AUVrGunLook@2@H@Z
 ironwail -> client ?playerPlates@viewprobes@qvr@@YAHHH@Z
 ironwail -> client ?receivedArmour@viewprobes@qvr@@YAHHH@Z
-ironwail -> client ?roundsPerMag@pouchitems@qvr@@YAHH@Z
 ironwail -> client VR_DerivedModelFile
 ironwail -> client VR_Init
 ironwail -> client VR_Shutdown

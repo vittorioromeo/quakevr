@@ -16,7 +16,7 @@
 
 #include "cvars/vr_cvars_ammo.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
-#include "tunables/vr_tunables_misc_n.hpp"
+#include "vr_pouch_capacity.hpp"
 #include "vr_props.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
@@ -77,19 +77,6 @@ constexpr MagFoot magFeet[4] = {{"progs/vr_mag_nail.mdl", 2.068f, 1.111f},
 [[nodiscard]] const MagFoot& footFor(int kind)
 {
     return (kind & 16) ? magFeet[3] : magFeet[za::clamp(kind & 7, 2, 4) - 2];
-}
-// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount: the weapon's clip size,
-// WeaponIdToBaseClipSize). The client has no weapons table: the nailgun's, the super nailgun's and the lightning gun's
-// clips (QC VR_WEAPONS[].clip) as constants; vr_systems_test 58 checks them against the server's (roundsPerMag).
-constexpr int     nailgunClip = 24, superNailgunClip = 36, lightningClip = 36;
-[[nodiscard]] int magRounds(int kind)
-{
-    // (sysauditB2: the nail pistol's from its magazine size, as QC's VR_NailPistol_MagSize)
-    if (kind & 16)
-    {
-        return za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f));
-    }
-    return (kind & 7) == 2 ? nailgunClip : (kind & 7) == 3 ? superNailgunClip : lightningClip;
 }
 constexpr float magGapY = 0.16f;
 constexpr float magGapX = 0.12f;
@@ -326,6 +313,7 @@ int layoutMags(int kind, bool variant, int left, Item (&out)[most], int shown = 
     {
         return 0;
     }
+    const int capacity = roundsPerMag(kind);
     const int n = shown >= 0 ? shown : magsShown(kind, left); // (`shown`: that many slots, whatever is left: layoutSplit)
     const Shape& sh = shapes[frameFor(kind, left)];
     const float  ds = heldSize(model);
@@ -337,7 +325,7 @@ int layoutMags(int kind, bool variant, int left, Item (&out)[most], int shown = 
         it.model           = model;
         it.skin            = variant ? 1 : 0;
         // (The last one shown the reserve's rest: one nail left, its top nails show it.)
-        it.rounds = za::clamp(left - j * magRounds(kind), 0, magRounds(kind));
+        it.rounds = za::clamp(left - j * capacity, 0, capacity);
         // Feed end up, its width (+x) across the pouch, its thickness out of the body (make_ammo_pouch.py's way).
         it.axes   = glm::mat3{glm::vec3{0.f, 1.f, 0.f}, glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{0.f, 0.f, 1.f}};
         it.size   = ds;
@@ -510,7 +498,7 @@ int layoutSplit(int kind, bool variant, int left, int kind2, bool variant2, int 
         case 3:
         case 4:
         {
-            const int each = magRounds(kind);
+            const int each = roundsPerMag(kind);
             for (int h = 0; h < 2; h++)
             {
                 const int k     = h ? kind2 : kind;
@@ -1471,18 +1459,13 @@ float innerCentreX(float depth)
     return 0.5f * (innerBack(depth) + innerFront(depth));
 }
 
-int roundsPerMag(int kind)
-{
-    return magRounds(kind);
-}
-
 int magsShown(int kind, int left)
 {
     if (left <= 0 || (kind & 7) < 2 || (kind & 7) > 4)
     {
         return 0;
     }
-    const int each = magRounds(kind);
+    const int each = roundsPerMag(kind);
     return za::min((left + each - 1) / each, za::clamp(static_cast<int>(vr_ammo_pouch_mags_max.value), 1, magsMost));
 }
 

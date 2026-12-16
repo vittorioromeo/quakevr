@@ -301,7 +301,7 @@ struct ShellAssets
         return mem::list(playerRigs, numPlayerRigs, shells);
     }
 };
-mem::AssetCache<ShellAssets> assets{"armour shells"};
+mem::AssetCache<ShellAssets> assets{"armour shells", mem::ModelReload};
 struct Revision
 {
     za::U32 value = 0;

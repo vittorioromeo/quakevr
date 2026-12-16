@@ -5,7 +5,7 @@
 #include "protocol.h"
 #include "vr/vr_held.hpp"
 #include "vr/vr_burn_server.hpp"
-#include "vr/vr_hotsources.hpp"
+#include "vr/vr_hotmodels.hpp"
 #include "vr/vr_edictindex.hpp"
 #include "vr/cvars/vr_cvars_misc_d.hpp"
 #include "vr/vr_dynamite_shape.hpp"

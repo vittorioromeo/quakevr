@@ -152,6 +152,7 @@ struct ClientMove
     glm::vec3 base{0.f}; // the player origin the hand fields are placed from (see rebaseHands)
     float     remoteHeight{-1.f};
 };
+static_assert(ClientMove{true, {}, {}}.remoteHeight == -1.f, "A fresh move must clear the previous height");
 seat::PerConnection<ClientMove, seat::Replication::Authoritative> clientMoves{"clientMoves"};
 
 // (B28) Per client slot: a guest's say, say_team and tell flood guard (QuakeWorld's fp_messages: more than talkBurst
@@ -2581,6 +2582,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
         kept.vrBits0 |= vrBitsTeleporting;
         kept.teleportTarget = prev.move.teleportTarget;
     }
+    // A height sample belongs to one move. Invalid or absent tracking must never inherit the last sample.
     clientMoves.get(clientNum) = {true, kept, move.origin};
 
     const FieldOffsets& f = fields();
@@ -3054,7 +3056,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     }
 
     // mpsync: his slide as the server has it (the flat body's slide pose on a remote client: flatmove::sliding).
-    const int slideNum         = slide::clientSlot(ent);
+    const int slideNum         = slide::playerEdictNumber(ent);
     statsi[STAT_QVR_MOVESTATE] = !slide::onServer(ent)
                                      ? 0
                                      : moveStateSliding |

@@ -6,9 +6,10 @@ Use the [Windows build tools](BUILD_SPEED.md) from the repository root.
 cmake --preset dedicated
 cmake --build --preset dedicated --parallel 4
 build/win-dedicated/qvr-dedicated.exe --version
+py -3 Misc/quakevr/dedicated_smoke.py build/win-dedicated/qvr-dedicated.exe
 ~~~
 
-The version check runs without game data. For a game, point the host at the installation containing id1 and quakevr.
+The version check exits before startup. The smoke test uses a generated temporary pack to start a loopback host, execute server.cfg and quit without installed game data. For a game, point the host at the installation containing id1 and quakevr.
 
 ~~~powershell
 build/win-dedicated/qvr-dedicated.exe -basedir C:/Games/Quake -game quakevr -dedicated 4 +map e1m1

@@ -680,21 +680,6 @@ bool shellOpen(const char* path)
     return true;
 }
 
-void* glCurrentContext()
-{
-    return wglGetCurrentContext();
-}
-
-void* glCurrentDC()
-{
-    return wglGetCurrentDC();
-}
-
-bool glMakeCurrent(void* dc, void* context)
-{
-    return wglMakeCurrent(static_cast<HDC>(dc), static_cast<HGLRC>(context)) != FALSE;
-}
-
 bool registryString(RegistryRoot root, const char* key, const char* value, char* out, za::SizeT size)
 {
     if (size == 0)

@@ -17,7 +17,7 @@ namespace qvr::flatmove
 {
 namespace
 {
-using slide::clientSlot;
+using slide::playerEdictNumber;
 constexpr float leanMinHit = 6.f; // units the head must stand off his box's middle before the leant body is boxed
 
 bool leanHitOff = false; // seat-shared: a test's own (one at a time); vr_flatlean_test: the same shot with his box alone
@@ -53,7 +53,7 @@ Player sample(int seat)
 {
     const progs::ServerVm vm;
     auto*                 pl  = progs::loopbackPlayer(seat);
-    const int             num = slide::clientSlot(pl);
+    const int             num = slide::playerEdictNumber(pl);
     if (num < 0)
         return {};
     Player p;
@@ -185,7 +185,7 @@ Sweep sweep(int seat, const float* from, const float* to, bool movers)
 using namespace qvr;
 extern "C" int VR_LeanHitBoxes(edict_t* touch, float (*boxes)[6])
 {
-    if (vr_flat_lean_hit.value == 0.f || flatmove::leanHitOff || flatmove::clientSlot(touch) < 0 ||
+    if (vr_flat_lean_hit.value == 0.f || flatmove::leanHitOff || flatmove::playerEdictNumber(touch) < 0 ||
         !hull::isFlat(touch) || touch->v.health <= 0.f || static_cast<int>(touch->v.solid) == SOLID_NOT)
     {
         return 0;

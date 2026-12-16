@@ -2,6 +2,7 @@
 // promotion of the world's own brushes around a carve to runtime brushes, the classification that finds the void's
 // bedrock, the boxes the renderer and collision read, the pieces' sending, the saves' lines, and the self-test.
 
+#include "vr_map_authority.h"
 #include "vr_carve_view.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -136,7 +137,7 @@ mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPh
 // server's world is the one carved).
 void resetReplica()
 {
-    if (!sv.active)
+    if (!VR_HostsWorld())
     {
         reset();
     }
@@ -1778,6 +1779,10 @@ void prepare()
 
 void finishLoads()
 {
+    // Both jobs borrow the current map. Keep their results available for normal adoption.
+    if (staged.job.valid())
+        staged.job.wait();
+    geomodwater::finishLoads();
     if (preparing.job.valid())
     {
         preparing.job.wait(); // (its result stays for adopt, or the reset drops it)
