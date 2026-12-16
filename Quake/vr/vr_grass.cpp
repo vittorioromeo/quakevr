@@ -280,14 +280,6 @@ struct MatchedTexture
 };
 
 // How grass grows on a texture (grassgrout): turf, kelp only, weeds in its grout lines, or nothing.
-enum class SurfaceKind : za::U8
-{
-    None,
-    LandGrass,      // mossy/grassy/turf/earth textures: sprouts on land AND underwater
-    UnderwaterOnly, // riverbed/seabed stone/sand/mud textures: sprouts ONLY when submerged in CONTENTS_WATER
-    Grout,          // tiled and brick floors: small weeds in the grout lines (land only)
-};
-
 // A texture's kind this map, its mark and why (Debug > Grass), its grout mask (Grout, or a band on Grass).
 struct TextureKind
 {
@@ -396,115 +388,6 @@ GrassState state;
     return haystack && needle && needle[0] && q_strcasestr(haystack, needle);
 }
 
-[[nodiscard]] SurfaceKind classifyTextureName(const char* name)
-{
-    if (!name || !name[0])
-    {
-        return SurfaceKind::None;
-    }
-    // Skip special BSP markers (*liquid, sky, +anim triggers if non-natural, {fence)
-    if (name[0] == '*' || name[0] == '{')
-    {
-        return SurfaceKind::None;
-    }
-
-    // Strict exclusions: never sprout grass on non-natural / architectural / tech / hazard surfaces.
-    static constexpr const char* kExclude[] = {
-        "clip",   "trigger", "hint",  "skip",   "nodraw", "metal",  "mmetal", "wmet",  "wood",  "tech",  "door",
-        "window", "grate",   "crate", "box",    "plat",   "button", "tele",   "lava",  "slime", "water", "sky",
-        "light",  "lamp",    "brick", "tile",   "runic",  "slip",   "wiz",    "city",  "comp",  "ecop",  "sfloor",
-        "tlight", "key",     "exit",  "switch", "copper", "bronze", "iron",   "steel", "rust",  "pipe",  "wire",
-        "glass",  "panel",   "sign",  "rune",   "carpet", "rug",    "cloth",  "flesh", "meat",  "blood", "bone",
-        "skull",  "stair",   "step",  "trim",   "arch",   "pillar", "beam",   "frame", "vent",
-    };
-    for (const char* ex : kExclude)
-    {
-        if (containsCI(name, ex))
-        {
-            return SurfaceKind::None;
-        }
-    }
-
-    // Primary land grass / moss / turf / earth textures across id1, Hipnotic, Rogue, AD, Copper, Dwell, Quoth, Honey.
-    // (Not "vine": id's vine1_2 is a wall texture; its rare floor faces looked like stray grass on stone.)
-    static constexpr const char* kLandGrass[] = {
-        "grass",
-        "moss",
-        "turf",
-        "ground1_1",
-        "ground1_2",
-        "ground1_5",
-        "ground1_6",
-        "ground1_7",
-        "ground1_8",
-        "earth",
-        "meadow",
-        "foliage",
-        "clover",
-        "fern",
-        "soil",
-        "mud",
-        "swamp",
-        "bog",
-        "overgrown",
-        "dirt",
-        "sod",
-        "lawn",
-        "weed",
-        "hedge",
-        "bush",
-        "forest",
-        "jungle",
-        "peat",
-        "loam",
-        "leaf",
-        "leaves",
-        "lichen",
-        "briar",
-        "ground",
-        // (the wizard set's copies of ground1_*: wgrnd1_5/6/8, AD's wgrnd_blend2; AD's rtex080 is a grass texture)
-        "wgrnd",
-        "rtex080",
-    };
-    for (const char* kw : kLandGrass)
-    {
-        if (containsCI(name, kw))
-        {
-            return SurfaceKind::LandGrass;
-        }
-    }
-
-    // Underwater-eligible seabed / riverbed floor textures (aquatic grass / kelp only when CONTENTS_WATER).
-    static constexpr const char* kUnderwaterFloor[] = {
-        "sand",
-        "gravel",
-        "pebble",
-        "silt",
-        "clay",
-        "rock",
-        "stone",
-        "cliff",
-        "cave",
-        "cobble",
-        "cfloor",
-        "rubble",
-        "slate",
-        "shale",
-        "floor01",
-        "floor02",
-        "dung",
-    };
-    for (const char* kw : kUnderwaterFloor)
-    {
-        if (containsCI(name, kw))
-        {
-            return SurfaceKind::UnderwaterOnly;
-        }
-    }
-
-    return SurfaceKind::None;
-}
-
 // Fast deterministic 32-bit hash -> [0, 1).
 [[nodiscard]] float hashFloat(za::U32 seed)
 {
@@ -578,20 +461,6 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
         }
     }
     return true;
-}
-
-[[nodiscard]] const texture_t* surfaceTexture(const qmodel_t* model, const msurface_t* surf)
-{
-    if (!model || !surf || !surf->texinfo || !model->textures)
-    {
-        return nullptr;
-    }
-    const int texnum = surf->texinfo->texnum;
-    if (texnum < 0 || texnum >= model->numtextures)
-    {
-        return nullptr;
-    }
-    return model->textures[texnum];
 }
 
 // A point's texture coordinates on a face (its texinfo's vecs: texels).
@@ -678,8 +547,6 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     y += y < 0 ? m.h : 0;
     return static_cast<float>(m.height[static_cast<za::SizeT>(y * m.w + x)]) * (1.f / 255.f);
 }
-
-[[nodiscard]] SurfaceKind classifyTextureName(const char* name);
 
 // The band a texture's kind uses: its mark's, else the grout's default (vr_grass_grout_band) or the whole surface (1).
 [[nodiscard]] float kindBand(const TextureKind& k)
@@ -787,7 +654,7 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
 // 100% CPU, zero I/O, GLES3 safe. Returns false if texel memory is unavailable.
 [[nodiscard]] bool sampleSurfaceTexel(const qmodel_t* model, const msurface_t* surf, const glm::vec3& pos, glm::vec3& outRgb)
 {
-    const texture_t* tx = surfaceTexture(model, surf);
+    const texture_t* tx = surf::texture(model, surf);
     if (!tx || tx->width == 0 || tx->height == 0 || tx->width > 1024 || tx->height > 1024)
     {
         return false;
@@ -933,36 +800,6 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
     }
     packLightStyles(surf, maps, share, total, outStyles);
     return glm::clamp(rgb, glm::vec3{0.06f}, glm::vec3{2.2f}); // (the shader clamps again after the styles)
-}
-
-[[nodiscard]] glm::vec3 surfaceOutwardNormal(const msurface_t* surf)
-{
-    const glm::vec3 n{surf->plane->normal[0], surf->plane->normal[1], surf->plane->normal[2]};
-    return (surf->flags & SURF_PLANEBACK) ? -n : n;
-}
-
-void extractSurfacePoly(const qmodel_t* model, const msurface_t* surf, za::Vector<glm::vec3>& outVerts)
-{
-    outVerts.clear();
-    if (!model || !surf || surf->numedges < 3)
-    {
-        return;
-    }
-    outVerts.reserve(static_cast<za::SizeT>(surf->numedges));
-    for (int i = 0; i < surf->numedges; ++i)
-    {
-        const int    edgeIdx = model->surfedges[surf->firstedge + i];
-        const float* v;
-        if (edgeIdx > 0)
-        {
-            v = model->vertexes[model->edges[edgeIdx].v[0]].position;
-        }
-        else
-        {
-            v = model->vertexes[model->edges[-edgeIdx].v[1]].position;
-        }
-        outVerts.pushBack(glm::vec3{v[0], v[1], v[2]});
-    }
 }
 
 struct ChunkKey
@@ -1902,7 +1739,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
         {
             continue;
         }
-        const texture_t* tx = surfaceTexture(model, surf);
+        const texture_t* tx = surf::texture(model, surf);
         if (!tx || !surf->plane)
         {
             continue;
@@ -1911,7 +1748,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
         {
             continue;
         }
-        const glm::vec3 n = surfaceOutwardNormal(surf);
+        const glm::vec3 n = surf::outwardNormal(surf);
         if (n.z < MIN_FLOOR_NORMAL_Z)
         {
             if (classifyTextureName(tx->name) != SurfaceKind::None)
@@ -1926,7 +1763,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
         {
             continue;
         }
-        extractSurfacePoly(model, surf, poly);
+        surf::polygon(model, surf, poly);
         if (poly.size() < 3)
         {
             continue;
@@ -4828,11 +4665,11 @@ void testCheckBlades(const char* map)
             continue;
         }
         const msurface_t* surf = &model->surfaces[si];
-        if (surfaceOutwardNormal(surf).z < MIN_FLOOR_NORMAL_Z || inst.normYaw.z < MIN_FLOOR_NORMAL_Z)
+        if (surf::outwardNormal(surf).z < MIN_FLOOR_NORMAL_Z || inst.normYaw.z < MIN_FLOOR_NORMAL_Z)
         {
             ++steep;
         }
-        const texture_t* tx = surfaceTexture(model, surf);
+        const texture_t* tx = surf::texture(model, surf);
         if (!tx || (surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) ||
             (classifyTextureName(tx->name) == SurfaceKind::None && !state.cpuGrout[i])) // (grout: testCheckGrout)
         {
@@ -4940,7 +4777,7 @@ void testCheckGrout(const char* map, const bool expectSome)
         ++blades;
         const int          si   = state.cpuSurfaces[i];
         const msurface_t*  surf = &model->surfaces[si];
-        const texture_t*   tx   = surfaceTexture(model, surf);
+        const texture_t*   tx   = surf::texture(model, surf);
         const TextureKind* tk   = nullptr;
         for (const TextureKind& k : state.kinds)
         {
@@ -5581,8 +5418,8 @@ void marksCheck(const bool ok, const char* what)
     for (za::SizeT i = 0; i < state.cpuInstances.size() && i < state.cpuSurfaces.size(); ++i)
     {
         const int s = state.cpuSurfaces[i];
-        if (s >= 0 && s < cl.worldmodel->numsurfaces && surfaceTexture(cl.worldmodel, &cl.worldmodel->surfaces[s]) &&
-            !q_strcasecmp(surfaceTexture(cl.worldmodel, &cl.worldmodel->surfaces[s])->name, marksTest.tex))
+        if (s >= 0 && s < cl.worldmodel->numsurfaces && surf::texture(cl.worldmodel, &cl.worldmodel->surfaces[s]) &&
+            !q_strcasecmp(surf::texture(cl.worldmodel, &cl.worldmodel->surfaces[s])->name, marksTest.tex))
         {
             most = za::max(most, state.cpuInstances[i].posHeight.w);
         }
@@ -5649,8 +5486,8 @@ void marksMapReady()
     }
     const glm::vec3 up{0.f, 0.f, 32.f};
     const msurface_t* s = physsound::surfaceOnSegment(cl.worldmodel, state.sampleGroutPos + up, state.sampleGroutPos - up);
-    const texture_t* tx = s ? surfaceTexture(cl.worldmodel, s) : nullptr;
-    marksCheck(tx && surfaceOutwardNormal(s).z > 0.7f, va("the floor under the weeds: %s", tx ? tx->name : "none"));
+    const texture_t* tx = s ? surf::texture(cl.worldmodel, s) : nullptr;
+    marksCheck(tx && surf::outwardNormal(s).z > 0.7f, va("the floor under the weeds: %s", tx ? tx->name : "none"));
     if (!tx)
     {
         marksFinish();
@@ -7006,7 +6843,7 @@ static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 4
     {
         return false; // (past the face's edge, over a drop)
     }
-    const texture_t* tx = surfaceTexture(cl.worldmodel, hit);
+    const texture_t* tx = surf::texture(cl.worldmodel, hit);
     if (!tx)
     {
         return false;
@@ -7085,20 +6922,20 @@ BareFloorSweep sweepBareFloors(const float above)
     for (int i = firstSurf; i < lastSurf; ++i)
     {
         const msurface_t* surf = &model->surfaces[i];
-        const texture_t*  tx   = surfaceTexture(model, surf);
+        const texture_t*  tx   = surf::texture(model, surf);
         if ((surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !tx || !surf->plane || tx->type == TEXTYPE_SKY ||
             TEXTYPE_ISLIQUID(tx->type))
         {
             continue;
         }
-        const glm::vec3 n = surfaceOutwardNormal(surf);
+        const glm::vec3 n = surf::outwardNormal(surf);
         const int       k = textureKindIndex(tx);
         if (n.z < MIN_FLOOR_NORMAL_Z || k < 0)
         {
             continue;
         }
         const bool turf = state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
-        extractSurfacePoly(model, surf, poly);
+        surf::polygon(model, surf, poly);
         if (poly.size() < 3)
         {
             continue;
@@ -7834,7 +7671,7 @@ int bladeColour(const char* texture, glm::vec3& mean)
     {
         const int        s  = state.cpuSurfaces[i];
         const texture_t* tx = s >= 0 && s < cl.worldmodel->numsurfaces
-                                  ? surfaceTexture(cl.worldmodel, &cl.worldmodel->surfaces[s])
+                                  ? surf::texture(cl.worldmodel, &cl.worldmodel->surfaces[s])
                                   : nullptr;
         if (tx && !q_strcasecmp(tx->name, texture))
         {
@@ -8027,28 +7864,9 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     return blades;
 }
 
-// ambmoss: the face helpers above, read-only, for the effects grown on other faces (vr_grasssurf.hpp).
+// Only the renderer needs colour and lightmap sampling.
 namespace surf
 {
-bool turf(const texture_t* tx)
-{
-    const TextureMark* m    = findMark(tx->name);
-    const Mark         mark = m ? m->kind : Mark::Auto;
-    return mark == Mark::Grass || (mark == Mark::Auto && classifyTextureName(tx->name) == SurfaceKind::LandGrass);
-}
-
-const texture_t* texture(const qmodel_t* model, const msurface_t* s)
-{
-    return surfaceTexture(model, s);
-}
-glm::vec3 outwardNormal(const msurface_t* s)
-{
-    return surfaceOutwardNormal(s);
-}
-void polygon(const qmodel_t* model, const msurface_t* s, za::Vector<glm::vec3>& out)
-{
-    extractSurfacePoly(model, s, out);
-}
 bool texel(const qmodel_t* model, const msurface_t* s, const glm::vec3& pos, glm::vec3& rgb)
 {
     return sampleSurfaceTexel(model, s, pos, rgb);

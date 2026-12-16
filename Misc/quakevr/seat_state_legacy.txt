@@ -5513,7 +5513,6 @@ reviewed:Quake/vr/vr_grasscut.cpp|st 1
 reviewed:Quake/vr/vr_grasscut.cpp|test 1
 reviewed:Quake/vr/vr_grasshands.cpp|remoteHands 1
 reviewed:Quake/vr/vr_grasshands.cpp|test 1
-reviewed:Quake/vr/vr_grassmarks.cpp|marks 1
 reviewed:Quake/vr/vr_grassmarks.cpp|scratch 1
 reviewed:Quake/vr/vr_grassslide_test.cpp|bt 1
 reviewed:Quake/vr/vr_grassslide_test.cpp|test 1

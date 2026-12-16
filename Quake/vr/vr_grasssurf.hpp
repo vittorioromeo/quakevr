@@ -1,5 +1,6 @@
-// vr_grasssurf.hpp -- the grass's read-only face helpers (vr_grass.cpp), shared with the ambient effects that grow on
-// the world's faces (vr_amb_moss.cpp): a face's texture, outward normal, polygon, texel colour and baked light.
+// vr_grasssurf.hpp -- the grass's read-only face helpers (vr_vegetation.cpp and vr_grass.cpp), shared with the ambient
+// effects that grow on the world's faces (vr_amb_moss.cpp): a face's texture, outward normal, polygon, texel colour and
+// baked light.
 #pragma once
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -10,7 +11,19 @@ struct msurface_s;
 struct qmodel_s;
 struct texture_s;
 
-namespace qvr::grass::surf
+namespace qvr::grass
+{
+enum class SurfaceKind : za::U8
+{
+    None,
+    LandGrass,      // mossy/grassy/turf/earth textures: sprouts on land AND underwater
+    UnderwaterOnly, // riverbed/seabed stone/sand/mud textures: sprouts ONLY when submerged in CONTENTS_WATER
+    Grout,          // tiled and brick floors: small weeds in the grout lines (land only)
+};
+
+[[nodiscard]] SurfaceKind classifyTextureName(const char* name);
+
+namespace surf
 {
 
 // The face's texture (its texinfo's), nullptr if none.
@@ -27,4 +40,5 @@ void polygon(const qmodel_s* model, const msurface_s* s, za::Vector<glm::vec3>& 
 // (each style * 256 + its share of the light, 0-255; grassshade).
 [[nodiscard]] glm::vec3 light(const msurface_s* s, const glm::vec3& pos, za::U16 styles[4]);
 
-} // namespace qvr::grass::surf
+} // namespace surf
+} // namespace qvr::grass

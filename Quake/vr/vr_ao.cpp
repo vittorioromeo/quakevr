@@ -2104,7 +2104,7 @@ void hash_f()
                    static_cast<unsigned long long>(as.hash),
                    as.hashBuilds,
                    vr_ao_jobs.value,
-                   va(seat::inPlay() > 1 ? " seat %d" : "", s + 1));
+                   seat::inPlay() > 1 ? va(" seat %d", s + 1) : "");
         as.hash       = HASH_START;
         as.hashBuilds = 0;
     }

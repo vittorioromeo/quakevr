@@ -293,16 +293,6 @@ float fireGlow()
     return za::clamp(vr_burnfx_glow.value, 0.f, 4.f);
 }
 
-float fireSpeed()
-{
-    return za::max(vr_grass_burn_spread.value, 0.f);
-}
-
-float fireTime()
-{
-    return za::clamp(vr_grass_burn_time.value, 0.2f, 20.f);
-}
-
 float frontWait(const float d, const int gx, const int gy)
 {
     const float speed = fireSpeed();
