@@ -1,6 +1,12 @@
 #include "vr_geomod_water_internal.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
+#include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
+#include "vr_particles.hpp"
+#include "vr_protocol.hpp"
+#include "vr_api_proto.h"
+#include "vr_server.hpp"
 #include "cmd.h"
 #include "host.h"
 #include "vr_trace_server.hpp"
@@ -11,6 +17,25 @@ namespace qvr::geomodwater
 {
 namespace
 {
+void sendSteam(const glm::vec3& at, int count)
+{
+    if (!sv.active || sv.datagram.cursize > MAX_DATAGRAM - 24)
+    {
+        return;
+    }
+    MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
+    MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_PARTICLE2);
+    for (int i = 0; i < 3; i++)
+    {
+        MSG_WriteCoord(&sv.datagram, at[i], sv.protocolflags);
+    }
+    MSG_WriteChar(&sv.datagram, 0);
+    MSG_WriteChar(&sv.datagram, 0);
+    MSG_WriteChar(&sv.datagram, 16);
+    MSG_WriteByte(&sv.datagram, static_cast<int>(particles::Preset::Steam));
+    MSG_WriteShort(&sv.datagram, CLAMP(1, count, 100));
+    VR_BroadcastMessageEnd();
+}
 int hostedContents(float* point)
 {
     return sv.active ? SV_PointContents(point) : 0;
@@ -53,6 +78,22 @@ void serverFrame()
     {
         state.wakePending = false;
         box3d::wakeIn(glm::vec3{state.wakeLo}, glm::vec3{state.wakeHi});
+    }
+    if (!state.pendingObsidian.empty())
+    {
+        za::Vector<ObsidianBox> todo = ZA_MOVE(state.pendingObsidian);
+        state.pendingObsidian.clear();
+        const char* const tex = geomod::bedrockTexture();
+        for (const ObsidianBox& ob : todo)
+        {
+            const brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);
+            (void)brushes::create(b);
+            const glm::vec3 top{static_cast<float>((ob.lo.x + ob.hi.x) * 0.5),
+                                static_cast<float>((ob.lo.y + ob.hi.y) * 0.5),
+                                static_cast<float>(ob.hi.z + 2.0)};
+            sendSteam(top, 28);
+            physics::flowSound(top, 0.9f);
+        }
     }
     constexpr double fxEvery = 0.2;
     const double     now     = realtime;

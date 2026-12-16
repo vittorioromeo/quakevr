@@ -391,6 +391,11 @@ void toolIcon(int tool, float cx, float cy)
             line(p, cx - 2.f, cy - 6.f, cx + 6.f, cy - 6.f, 1.2f, c);
             line(p, cx + 6.f, cy - 6.f, cx + 6.f, cy + 2.f, 1.2f, c);
             break;
+        case Tool::Liquid: // a water droplet
+            p.disc(cx, cy + 2.5f, 4.f, c);
+            line(p, cx - 3.2f, cy + 1.f, cx, cy - 6.f, 1.6f, c);
+            line(p, cx + 3.2f, cy + 1.f, cx, cy - 6.f, 1.6f, c);
+            break;
         default: // More: three dots
             for (const float dx : {-5.f, 0.f, 5.f})
             {
@@ -1566,6 +1571,33 @@ void removePage(Ui& ui)
     }
 }
 
+void liquidPage(Ui& ui)
+{
+    if (ui.mode == Mode::Draw)
+    {
+        paragraph(pad + 4.f,
+                  52.f,
+                  panelWidth - pad * 2.f - 8.f,
+                  7.f,
+                  "Hold the trigger while pointing inside an enclosed room or pit to pour liquid. Water or Slime + Lava creates Obsidian.",
+                  true);
+    }
+    const int   cur = toolgun::liquidKind();
+    const float w   = (panelWidth - pad * 2.f - 12.f) / 3.f;
+    for (int i = 0; i < 3; ++i)
+    {
+        const float x0 = pad + static_cast<float>(i) * (w + 6.f);
+        if (button(ui, Rect{x0, 96.f, x0 + w, 118.f}, toolgun::liquidName(i), cur == i, 7.f))
+        {
+            toolgun::setLiquidKind(i);
+        }
+    }
+    if (button(ui, Rect{pad + 40.f, 146.f, panelWidth - pad - 40.f, 164.f}, "Clear Poured Liquids", false, 6.f))
+    {
+        toolgun::clearPouredLiquids();
+    }
+}
+
 void physgunPage(Ui& ui)
 {
     if (ui.mode == Mode::Draw)
@@ -1855,6 +1887,9 @@ void layout(Ui& ui)
                 break;
             case Tool::Brush:
                 brushPage(ui);
+                break;
+            case Tool::Liquid:
+                liquidPage(ui);
                 break;
             default:
                 break;

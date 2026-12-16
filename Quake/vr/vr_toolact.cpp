@@ -67,6 +67,7 @@ constexpr Entry entries[] = {
     {Op::BrushRemove, "brush_remove", &serve::brushRemove, nullptr},
     {Op::Pick,        "pick",         &serve::pick,        &View::pick},
     {Op::UnfreezeAll, "unfreeze_all", &serve::unfreezeAll, nullptr},
+    {Op::LiquidPour,  "liquid_pour",  &serve::liquidPour,  nullptr},
 };
 // clang-format on
 constexpr int opCount = static_cast<int>(Op::Count);

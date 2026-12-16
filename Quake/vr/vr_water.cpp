@@ -145,6 +145,8 @@ struct VolumeFill
     za::Vector<unsigned char>& texels;
     int                        nx, ny;
     float                      cell;
+    bool                       hasFloods = false;
+    glm::vec3                  floodLo{0.f}, floodHi{0.f};
 
     // The centre of cell `i` along `axis`: the very float the point test was given (the same expression).
     [[nodiscard]] float centre(int axis, int i) const
@@ -154,8 +156,20 @@ struct VolumeFill
 
     void set(int x, int y, int z, const mleaf_t* leaf) const
     {
-        const za::PtrDiffT li                                 = leaf - m->leafs;
-        texels[(static_cast<za::SizeT>(z) * ny + y) * nx + x] = li >= 0 && li <= m->numleafs && wet[li] ? 255 : 0;
+        const za::PtrDiffT li    = leaf - m->leafs;
+        bool               isWet = li >= 0 && li <= m->numleafs && wet[li] != 0;
+        if (hasFloods)
+        {
+            const glm::vec3 p{centre(0, x), centre(1, y), centre(2, z)};
+            const bool      inFloodBox = p.x >= floodLo.x && p.x <= floodHi.x && p.y >= floodLo.y && p.y <= floodHi.y &&
+                                         p.z >= floodLo.z && p.z <= floodHi.z;
+            if (isWet || inFloodBox)
+            {
+                const int c = geomodwater::contents(&p.x, isWet ? CONTENTS_WATER : CONTENTS_EMPTY);
+                isWet       = (c == CONTENTS_WATER || c == CONTENTS_SLIME);
+            }
+        }
+        texels[(static_cast<za::SizeT>(z) * ny + y) * nx + x] = isWet ? 255 : 0;
     }
 
     // The cells of `box`, from `node` down: a whole box goes to the side of a node's plane all its centres are on,
@@ -215,7 +229,28 @@ struct VolumeFill
                 return;
             }
         }
-        const mleaf_t* leaf = reinterpret_cast<const mleaf_t*>(node);
+        const mleaf_t*     leaf    = reinterpret_cast<const mleaf_t*>(node);
+        const za::PtrDiffT li      = leaf - m->leafs;
+        const bool         leafWet = li >= 0 && li <= m->numleafs && wet[li] != 0;
+        const bool boxHitsFlood    = hasFloods &&
+                                     (leafWet ||
+                                      (centre(0, box.hi[0] - 1) >= floodLo.x && centre(0, box.lo[0]) <= floodHi.x &&
+                                       centre(1, box.hi[1] - 1) >= floodLo.y && centre(1, box.lo[1]) <= floodHi.y &&
+                                       centre(2, box.hi[2] - 1) >= floodLo.z && centre(2, box.lo[2]) <= floodHi.z));
+        if (!boxHitsFlood)
+        {
+            const unsigned char val = leafWet ? 255 : 0;
+            for (int z = box.lo[2]; z < box.hi[2]; z++)
+            {
+                for (int y = box.lo[1]; y < box.hi[1]; y++)
+                {
+                    ZA_MEMSET(&texels[(static_cast<za::SizeT>(z) * ny + y) * nx + box.lo[0]],
+                              val,
+                              static_cast<za::SizeT>(box.hi[0] - box.lo[0]));
+                }
+            }
+            return;
+        }
         for (int z = box.lo[2]; z < box.hi[2]; z++)
         {
             for (int y = box.lo[1]; y < box.hi[1]; y++)
@@ -253,6 +288,19 @@ void buildVolume(qmodel_t* m)
         {
             mins[a] = za::min(mins[a], leaf->minmaxs[a]);
             maxs[a] = za::max(maxs[a], leaf->minmaxs[3 + a]);
+        }
+    }
+    glm::vec3  floodLo{0.f}, floodHi{0.f};
+    const bool hasFloods = geomodwater::bounds(floodLo, floodHi);
+    if (hasFloods && floodLo.x <= floodHi.x)
+    {
+        floodLo -= glm::vec3{16.f};
+        floodHi += glm::vec3{16.f};
+        volumeWet = true;
+        for (int a = 0; a < 3; a++)
+        {
+            mins[a] = za::min(mins[a], floodLo[a]);
+            maxs[a] = za::max(maxs[a], floodHi[a]);
         }
     }
     if (!volumeWet)
@@ -293,7 +341,7 @@ void buildVolume(qmodel_t* m)
     // before 2026-10-12): boxes of cells down the tree instead (VolumeFill::fill), the layers shared out among the
     // game's threads (vr_jobs.hpp), each writing its own (the model only read), all done before the upload. The same
     // texels.
-    const VolumeFill volume{m, wet, texels, nx, ny, cell};
+    const VolumeFill volume{m, wet, texels, nx, ny, cell, hasFloods, floodLo, floodHi};
     const za::Clock  clock;
     jobs::parallelFor(layersSite, static_cast<za::SizeT>(nz), 1, [&](za::SizeT z0, za::SizeT z1) {
         volume.fill(m->nodes, CellBox{{0, 0, static_cast<int>(z0)}, {nx, ny, static_cast<int>(z1)}});
@@ -334,7 +382,8 @@ void buildVolume(qmodel_t* m)
                 hash);
 }
 
-int volumeGeneration = -1; // the map's (worldGeneration) the volume was built for (ensureVolume)
+int     volumeGeneration = -1; // the map's (worldGeneration) the volume was built for (ensureVolume)
+za::U32 volumeFloodGen   = ~0u;
 
 void ensureVolume()
 {
@@ -343,13 +392,16 @@ void ensureVolume()
     {
         return;
     }
-    int& generation = volumeGeneration;
+    int&          generation = volumeGeneration;
+    const za::U32 fgen       = geomodwater::meshGeneration();
     if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 ||
         generation !=
-            worldGeneration()) // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
+            worldGeneration() || // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
+        volumeFloodGen != fgen)
     {
         buildVolume(m);
-        generation = worldGeneration();
+        generation     = worldGeneration();
+        volumeFloodGen = fgen;
     }
 }
 
@@ -860,10 +912,11 @@ float segmentDistance(const glm::vec2& p, const glm::vec2& a, const glm::vec2& b
 
 struct SrcFace
 {
-    int  surf      = 0;
-    bool level     = false;
-    bool submerged = false; // a level face with liquid over it (two liquid brushes stacked): no foam, no swells
-    int  group     = -1;
+    int  surf       = 0;
+    bool level      = false;
+    bool submerged  = false; // a level face with liquid over it (two liquid brushes stacked): no foam, no swells
+    bool suppressed = false; // replaced by a dynamic geomodwater surface (kept as lightmap template only)
+    int  group      = -1;
     Poly poly;
     const glvert_t* verts     = nullptr; // Ironwail's, for the attributes
     float           normal[3] = {};
@@ -1232,10 +1285,15 @@ void gatherFaces(MeshBuild& b)
                 above[0] += p.x / static_cast<float>(f.poly.size());
                 above[1] += p.y / static_cast<float>(f.poly.size());
             }
+            if (geomodwater::suppressedPoint(glm::vec3{above[0], above[1], f.poly[0].z - 4.f}) ||
+                geomodwater::suppressedPoint(glm::vec3{above[0], above[1], f.poly[0].z + 4.f}))
+            {
+                f.suppressed = true;
+            }
             const int contents = Mod_PointInLeaf(above, m)->contents;
             f.submerged        = worldtrace::isLiquid(contents);
         }
-        if (f.level)
+        if (f.level && !f.suppressed)
         {
             area += za::fabs(twice) * 0.5;
             f.group = groupFor(b, static_cast<int>(t->type), f.normal[2], f.poly[0].z, static_cast<int>(faces.size()));
@@ -1482,7 +1540,7 @@ void findRims(MeshBuild& b)
         const SrcFace& f = faces[static_cast<za::SizeT>(i)];
         lo               = {f.mins[0] - 0.1f, f.mins[1] - 0.1f};
         hi               = {f.maxs[0] + 0.1f, f.maxs[1] + 0.1f};
-        return f.level;
+        return f.level && !f.suppressed;
     });
     // (each face's own on the pool, then added to its group's in the faces' order: the same lists as one face after
     // another)
@@ -1494,7 +1552,7 @@ void findRims(MeshBuild& b)
         for (za::SizeT fi = faceBegin; fi < faceEnd; fi++)
         {
             const SrcFace& f = faces[fi];
-            if (!f.level)
+            if (!f.level || f.suppressed)
             {
                 continue;
             }
@@ -1585,7 +1643,7 @@ void findRims(MeshBuild& b)
     });
     for (za::SizeT fi = 0; fi < faces.size(); fi++)
     {
-        if (faces[fi].level)
+        if (faces[fi].level && !faces[fi].suppressed)
         {
             for (const Segment& r : faceRims[fi])
             {
@@ -1684,10 +1742,14 @@ void makeFaces(MeshBuild& b)
     const za::Vector<SrcFace>& faces = b.faces;
     const float                cell  = b.cell;
     za::Vector<int>&           order = b.order;
-    order.resize(faces.size());
-    for (za::SizeT i = 0; i < order.size(); i++)
+    order.clear();
+    order.reserve(faces.size());
+    for (za::SizeT i = 0; i < faces.size(); i++)
     {
-        order[i] = static_cast<int>(i);
+        if (!faces[i].suppressed)
+        {
+            order.pushBack(static_cast<int>(i));
+        }
     }
     za::stableSort(order.begin(), order.end(), [&](int a, int b) {
         return faces[static_cast<za::SizeT>(a)].texnum < faces[static_cast<za::SizeT>(b)].texnum;

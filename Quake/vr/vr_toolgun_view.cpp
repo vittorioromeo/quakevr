@@ -1387,6 +1387,22 @@ void frame(const hands::State& s)
             tg().glowNum = toolgun::brushtool::glowEntity(tg().glow);
             break;
         }
+        case Tool::Liquid:
+        {
+            if (tg().trigger && a.valid && realtime >= tg().nextLiquidPour)
+            {
+                constexpr int   kContents[3] = {CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA};
+                const int       idx          = za::clamp(tg().liquidKind, 0, 2);
+                toolact::Action act;
+                act.op   = toolact::Op::LiquidPour;
+                act.a    = a.from + a.dir * a.worldDistance + a.normal * 8.f;
+                act.kind = kContents[idx];
+                act.num  = 192;
+                (void)toolact::submit(act);
+                tg().nextLiquidPour = realtime + 0.15;
+            }
+            break;
+        }
         default:
             break;
     }
@@ -1509,11 +1525,38 @@ const char* screenText()
         case Tool::Brush:
             q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::screenText());
             break;
+        case Tool::Liquid:
+            q_snprintf(text, sizeof(text), "LIQUID %s", liquidName(tg().liquidKind));
+            break;
         default:
             text[0] = '\0';
             break;
     }
     return text;
+}
+
+int liquidKind()
+{
+    return za::clamp(tg().liquidKind, 0, 2);
+}
+
+void setLiquidKind(int kind)
+{
+    tg().liquidKind = za::clamp(kind, 0, 2);
+}
+
+const char* liquidName(int kind)
+{
+    constexpr const char* names[3] = {"Water", "Slime", "Lava"};
+    return names[za::clamp(kind, 0, 2)];
+}
+
+void clearPouredLiquids()
+{
+    toolact::Action act;
+    act.op  = toolact::Op::LiquidPour;
+    act.num = 0;
+    (void)toolact::submit(act);
 }
 
 } // namespace qvr::toolgun

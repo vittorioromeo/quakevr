@@ -377,7 +377,7 @@ int clientContents(const glm::vec3& p)
     {
         return carved;
     }
-    return Mod_PointInLeaf(v, cl.worldmodel)->contents;
+    return VR_LiquidContents(cl.worldmodel, v, Mod_PointInLeaf(v, cl.worldmodel)->contents);
 }
 
 float line(const glm::vec3& start, const glm::vec3& end)

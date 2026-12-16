@@ -2501,9 +2501,9 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
     {
         c = CONTENTS_WATER;
     }
-    if (c == CONTENTS_EMPTY)
+    if (c == CONTENTS_EMPTY || c == CONTENTS_WATER || c == CONTENTS_SLIME || c == CONTENTS_LAVA)
     {
-        c = geomodwater::contents(p, c); // (a crater flooded from a liquid it broke into: vr_geomod_water.cpp)
+        c = geomodwater::contents(p, c); // (flooded crater/room, or drained promoted pool)
     }
     *contents = c;
     return 1;

@@ -57,12 +57,18 @@ struct SpillFx
     int        count = 0;
 };
 
+struct ObsidianBox
+{
+    glm::dvec3 lo{0.0}, hi{0.0};
+};
+
 struct Scene
 {
-    za::Vector<SpillFx> spills;
-    za::Vector<Source>  sources;
-    za::Vector<Rise>    rises;
-    za::Vector<Surface> surfaces;
+    za::Vector<SpillFx>     spills;
+    za::Vector<Source>      sources;
+    za::Vector<Rise>        rises;
+    za::Vector<Surface>     surfaces;
+    za::Vector<ObsidianBox> pendingObsidian;
     // A view which uploads surfaces supplies cleanup for the same map-reset point.
     void (*releaseModels)() = nullptr;
     int        modelCount   = 0;

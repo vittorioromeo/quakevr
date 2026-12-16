@@ -148,6 +148,8 @@ struct ToolgunState
     bool      picking{false}; // the next shot picks the selection
 
     int       hand{-1};               // the toolgun's hand this frame
+    int       liquidKind{0};          // Tool::Liquid choice: 0 Water, 1 Slime, 2 Lava
+    double    nextLiquidPour{0.0};    // next realtime pulse while holding trigger in Tool::Liquid
     bool      adjust{false};          // X/A held: the sticks are the tool's
     bool      trigger{false};         // the toolgun's trigger held
     bool      firePressed{false};     // pressed since the last frame

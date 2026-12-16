@@ -42,7 +42,8 @@ enum class Tool : int
     Physgun,
     Scale,
     Joint,
-    Brush, // boxes of the map's kind (vr_toolgun_brush.cpp)
+    Brush,  // boxes of the map's kind (vr_toolgun_brush.cpp)
+    Liquid, // pour water, slime or lava into enclosed volumes (vr_geomod_water)
     Count
 };
 
@@ -64,6 +65,8 @@ enum class Tool : int
             return {0.4f, 1.f, 0.4f, 1.f};
         case Tool::Brush:
             return {1.f, 0.6f, 0.2f, 1.f};
+        case Tool::Liquid:
+            return {0.2f, 0.75f, 1.f, 1.f};
         default:
             return {1.f, 1.f, 1.f, 1.f};
     }
@@ -134,6 +137,10 @@ void               selectSpawnable(int i, bool say = true); // (-1: nothing; say
 
 [[nodiscard]] int         jointCount(); // the joint tool's choices (the last: Unjoin)
 [[nodiscard]] const char* jointName(int joint);
+[[nodiscard]] int         liquidKind();
+void                      setLiquidKind(int kind);
+[[nodiscard]] const char* liquidName(int kind);
+void                      clearPouredLiquids();
 void                      setTool(int tool);
 // (toolsync) The current seat's tool and joint: seat 1's are vr_toolgun_tool and vr_toolgun_joint (the config's, the
 // menus'), another seat's its own (begun as seat 1's), so two seats hold different tools at once.

@@ -28,6 +28,8 @@
 #include "q_types.h"
 
 #include "vr_hand.hpp"
+#include "vr_geomod_water.hpp"
+#include "vr_physics.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -395,7 +397,7 @@ constexpr int spawnableTotal = static_cast<int>(sizeof(spawnables) / sizeof(spaw
     return va("%s is not on the search path (its pack's data missing or not mounted: vr_pack_status)", missing);
 }
 
-constexpr const char* toolNames[]  = {"Spawn", "Remove", "Physgun", "Scale", "Joint", "Brush"};
+constexpr const char* toolNames[]  = {"Spawn", "Remove", "Physgun", "Scale", "Joint", "Brush", "Liquid"};
 constexpr const char* jointNames[] = {"Weld", "Ball", "Hinge", "Slider", "Rope", "Spring", "Unjoin"};
 constexpr int unjoin = static_cast<int>(box3d::ToolJoint::Count); // vr_toolgun_joint's last: removes a prop's joints
 
@@ -415,6 +417,7 @@ constexpr ToolOps toolOpsTable[] = {
     {Tool::Scale,   {toolact::Op::Scale, noOp, noOp, noOp}},
     {Tool::Joint,   {toolact::Op::Joint, toolact::Op::Unjoin, noOp, noOp}},
     {Tool::Brush,   {toolact::Op::BrushCreate, toolact::Op::BrushChange, toolact::Op::BrushRemove, noOp}},
+    {Tool::Liquid,  {toolact::Op::LiquidPour, noOp, noOp, noOp}},
 };
 // clang-format on
 static_assert(sizeof(toolOpsTable) / sizeof(toolOpsTable[0]) == static_cast<int>(Tool::Count),
@@ -2323,6 +2326,24 @@ void reportDrag(int seat, const Drag& drag)
                lag);
 }
 } // namespace qvr::toolgun::local
+
+qvr::toolact::Result qvr::toolact::serve::liquidPour(const Action& a)
+{
+    TOOLACT_SERVES();
+    Result r;
+    if (a.num <= 0)
+    {
+        geomodwater::clearInjections();
+        r.ok = true;
+        return r;
+    }
+    const int kind = a.kind == CONTENTS_SLIME || a.kind == CONTENTS_LAVA ? a.kind : CONTENTS_WATER;
+    geomodwater::inject(a.a, kind, za::clamp(a.num, 1, 4096));
+    physics::waterSplash(a.a, glm::vec3{0.f, 0.f, -1.f}, 12.f, physics::SplashSound::None);
+    physics::flowSound(a.a, 0.55f);
+    r.ok = true;
+    return r;
+}
 
 void qvr::toolgun::registerCommands()
 {

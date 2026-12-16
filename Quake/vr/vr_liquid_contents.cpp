@@ -48,7 +48,11 @@ extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int conten
 {
     if (qvr::worldtrace::isLiquid(contents))
     {
-        return VR_NoLiquidEffects(model, point) ? CONTENTS_EMPTY : contents;
+        if (VR_NoLiquidEffects(model, point))
+        {
+            return CONTENTS_EMPTY;
+        }
+        return model ? qvr::geomodwater::contents(point, contents) : contents;
     }
     if ((contents == CONTENTS_SOLID || contents == CONTENTS_EMPTY) && model)
     {

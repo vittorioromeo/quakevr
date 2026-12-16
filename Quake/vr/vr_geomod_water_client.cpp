@@ -232,11 +232,23 @@ void upload(FloodModel& fm)
                          static_cast<int>(indexes.size()),
                          cmds.data(),
                          static_cast<int>(cmds.size()));
-    if (floodRender.flatLight.size() != static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
+    unsigned lightTexel = 0xff505050u;
+    if (cl.worldmodel)
     {
-        floodRender.flatLight.clear();
-        floodRender.flatLight.resize(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), 0xff808080u);
+        vec3_t       mid = {(b.mins[0] + b.maxs[0]) * 0.5f, (b.mins[1] + b.maxs[1]) * 0.5f, b.maxs[2] + 8.f};
+        vec3_t       rgb = {128.f, 128.f, 128.f};
+        lightcache_t lc{};
+        if (R_LightPointColor(mid, 0.f, &lc, rgb) <= 0)
+        {
+            mid[2] += 16.f;
+            R_LightPointColor(mid, 0.f, &lc, rgb);
+        }
+        const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * 0.5f, 24.f, 255.f));
+        const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * 0.5f, 24.f, 255.f));
+        const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * 0.5f, 24.f, 255.f));
+        lightTexel        = 0xff000000u | (b8 << 16) | (g8 << 8) | r8;
     }
+    floodRender.flatLight.assign(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), lightTexel);
     R_RuntimeBrushLightmap(fm.slot, floodRender.flatLight.data(), nullptr);
     fm.mod.firstcmd = r->firstcmd + fm.slot * QVR_BRUSH_SLOT_CMDS;
     for (int i = 0; i <= TEXTYPE_COUNT; ++i)

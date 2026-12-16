@@ -214,6 +214,9 @@ const char* stateLine()
         case Tool::Brush:
             q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::stateLine());
             break;
+        case Tool::Liquid:
+            q_snprintf(text, sizeof(text), "Liquid: %s", liquidName(tg().liquidKind));
+            break;
         default:
             text[0] = '\0';
             break;

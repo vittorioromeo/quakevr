@@ -46,6 +46,9 @@ void addToScene();
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.
 [[nodiscard]] int contents(const float* p, int c);
 
+// Whether a compiled BSP liquid surface at `p` belongs to a promoted finite pool now drawn dynamically.
+[[nodiscard]] bool suppressedPoint(const glm::vec3& p);
+
 // Server liquidEntry: shorten the segment's first crossing fraction to a nearer flood surface, if any.
 // The compiled BSP cannot see the air and liquid inside a carved solid.
 [[nodiscard]] bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction);
@@ -72,6 +75,11 @@ struct MeshFace
 void                  meshFaces(za::Vector<MeshFace>& out);
 [[nodiscard]] za::U32 meshGeneration();
 [[nodiscard]] za::U32 meshEpoch();
+[[nodiscard]] bool    bounds(glm::vec3& lo, glm::vec3& hi);
+
+// Inject a finite volume of liquid (CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA) at `at` (Toolgun Liquid mode).
+void inject(const glm::vec3& at, int contents, int volumeCells);
+void clearInjections();
 
 struct Stats
 {
