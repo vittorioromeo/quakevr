@@ -23,8 +23,18 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr::seat
+{
+struct Seat;
+}
+namespace qvr::brushes
+{
+class TextureChoice;
+}
 namespace qvr::toolgun::brushtool
 {
+brushes::TextureChoice& editorTexture(seat::Seat& owner);
+brushes::TextureChoice* commandTexture(int index);
 
 enum class Mode : int
 {

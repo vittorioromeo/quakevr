@@ -104,7 +104,7 @@ void unit(const edict_t* player, testkit::Tally& t, const char* name)
     za::Vector<bool>           goes;
     const auto                 add = [&](const glm::dvec3& lo, const glm::dvec3& hi, int group = geomod::worldGroup)
     {
-        brushes::Brush b = brushes::box(o + lo, o + hi, brushes::currentTexture());
+        brushes::Brush b = brushes::box(o + lo, o + hi, brushes::defaultTexture());
         b.group          = group;
         world.pushBack(b);
     };

@@ -2633,14 +2633,17 @@ extern "C" void VR_Init()
              gfxpresets::firstStartForGpu,
              bodycal::endPreview,
              agarmor::invalidateModels});
-        brushes::attachMaterials({[](const char* name) -> texture_s*
+        brushes::attachMaterials(
+            {[](const char* name) -> texture_s*
         {
             if (auto* rock = geomod::rockTexture(name))
                 return rock;
             return ladders::texture(name);
         },
-                                  lightfixtures::dark,
-                                  lightfixtures::unlitTwin});
+             lightfixtures::dark,
+             lightfixtures::unlitTwin,
+             geomodwater::isFloodModel,
+             toolgun::brushtool::commandTexture});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();
     }

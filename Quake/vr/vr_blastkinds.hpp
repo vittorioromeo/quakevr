@@ -2,12 +2,12 @@
 // C"): every blast is of a kind (a rocket of the player's, a grenade, a plasma ball, an enemy's rocket, an ogre's
 // grenade, a vore's ball, an exploding barrel, Arcane Dimensions' own, ...) with a strength each (vr_blastkind_<kind>,
 // the World > Destructible World > Explosion Strength page), and the wall it goes off by is of a material read off its
-// texture's name (materialPatterns in vr_blastkinds.cpp: metal, stone, brick, rock, wood, dirt; unknown 1x) with a
+// texture's name (materialPatterns in vr_geomod_materials.cpp: metal, stone, brick, rock, wood, dirt; unknown 1x) with a
 // multiplier each (vr_blastmat_<material>, the Materials page; vr_blastmat 0: every wall 1x). The crater's radius: the
 // blast's damage times both (vr_blastcarve.cpp radiusFor). Bedrock and the sky stay uncarvable whatever the numbers.
 #pragma once
 
-#include "progs.h"
+struct edict_s;
 
 namespace qvr::geomodtex
 {
@@ -37,7 +37,7 @@ enum class Kind : int
 
 // The kind of a blast whose inflictor is `inflictor` (its classname, its owner a player or not); `ad`: the blast came
 // through Arcane Dimensions' own radius damage (its unknown ones are AdOther).
-[[nodiscard]] Kind kindOf(const edict_t* inflictor, bool ad);
+[[nodiscard]] Kind kindOf(const edict_s* inflictor, bool ad);
 
 // The kind's strength (its cvar, never below 0).
 [[nodiscard]] float kindStrength(Kind k);

@@ -23,8 +23,7 @@
 - Quake/game/decls/**
 - Quake/game/game_bi.h
 - Quake/game/game_consts.h
-- Quake/game/game_frames.cpp
-- Quake/game/game_frames.h
+- Quake/vr/vr_mdl_frames.inc
 - Quake/game/game_gview_check.cpp
 # The game's tables (hand-edited since vmimage, one entry a line: 93,000 and 30,000 lines; clang-format takes over a
 # minute on game_defs.cpp, and the game_fnum check reads game_table.cpp's lines).

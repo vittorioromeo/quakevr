@@ -5,11 +5,8 @@
 #include "progs.h"
 #include "server.h"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/String/StringView.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "vr_files.hpp"
 #include "vr_blastkinds.hpp"
-#include "vr_geomodtex.hpp"
 
 namespace qvr::blastcarve
 {
@@ -46,33 +43,7 @@ constexpr const char* kindNames[] = {"rocket", "grenade", "plasma", "enemy rocke
                                      "ad rocket", "ad grenade", "ad plasma", "ad other", "other"};
 static_assert(sizeof(kindNames) / sizeof(kindNames[0]) == static_cast<int>(Kind::Count));
 
-// The walls' materials by their textures' names (globs, any case; the first match wins, so the more particular first).
-// id1's names and the common ones of custom maps' sets; extend freely.
-struct MaterialPattern
-{
-    const char* glob;
-    Material    m;
-};
-constexpr MaterialPattern materialPatterns[] = {
-    {"*wood*", Material::Wood},   {"*crate*", Material::Wood},   {"*plank*", Material::Wood},  {"*bark*", Material::Wood},
-    {"*dirt*", Material::Dirt},   {"*ground*", Material::Dirt},  {"*grass*", Material::Dirt},  {"*mud*", Material::Dirt},
-    {"*sand*", Material::Dirt},   {"*swamp*", Material::Dirt},   {"*earth*", Material::Dirt},  {"*soil*", Material::Dirt},
-    {"*gravel*", Material::Dirt},
-    {"*rock*", Material::Rock},   {"*cliff*", Material::Rock},   {"*cave*", Material::Rock},
-    {"*brick*", Material::Brick}, {"city*", Material::Brick},
-    {"*stone*", Material::Stone}, {"*marb*", Material::Stone},   {"church*", Material::Stone}, {"altar*", Material::Stone},
-    {"*tile*", Material::Stone},  {"grave*", Material::Stone},   {"*cobble*", Material::Stone},{"*concrete*", Material::Stone},
-    {"*cement*", Material::Stone},{"*block*", Material::Stone},  {"wizwall*", Material::Stone},
-    {"*metal*", Material::Metal}, {"met*", Material::Metal},     {"wizmet*", Material::Metal}, {"tech*", Material::Metal},
-    {"comp*", Material::Metal},   {"plat*", Material::Metal},    {"*rivet*", Material::Metal}, {"*steel*", Material::Metal},
-    {"*iron*", Material::Metal},  {"*grate*", Material::Metal},  {"door*", Material::Metal},   {"dr0*", Material::Metal},
-    {"slip*", Material::Metal},   {"*pipe*", Material::Metal},   {"twall*", Material::Metal},  // (id1's tech walls)
-};
 // clang-format on
-
-constexpr const char* materialNames[] = {"unknown", "metal", "stone", "brick", "rock", "wood", "dirt"};
-static_assert(sizeof(materialNames) / sizeof(materialNames[0]) == static_cast<int>(Material::Count));
-
 [[nodiscard]] float nonNegative(const cvar_t& c)
 {
     return za::max(0.f, c.value);
@@ -137,72 +108,6 @@ float kindStrength(Kind k)
             break;
     }
     return nonNegative(vr_blastkind_other);
-}
-
-const char* materialName(Material m)
-{
-    const int i = static_cast<int>(m);
-    return i >= 0 && i < static_cast<int>(Material::Count) ? materialNames[i] : "?";
-}
-
-Material materialOf(const char* texture)
-{
-    return materialOf(texture, geomodtex::marksOf(texture));
-}
-
-Material materialOf(const char* texture, const geomodtex::Marks& marks)
-{
-    const int marked = marks.material;
-    return marked >= 0 && marked < static_cast<int>(Material::Count) ? static_cast<Material>(marked) : namedMaterial(texture);
-}
-
-Material namedMaterial(const char* texture)
-{
-    if (!texture || !*texture)
-    {
-        return Material::Unknown;
-    }
-    // An animation's frames ("+0slip", "+atech") and the alternate set ("-0..."): the name after the prefix.
-    if ((texture[0] == '+' || texture[0] == '-') && texture[1])
-    {
-        texture += 2;
-    }
-    const za::StringView name{texture};
-    for (const MaterialPattern& p : materialPatterns)
-    {
-        if (files::globMatch(za::StringView{p.glob}, name))
-        {
-            return p.m;
-        }
-    }
-    return Material::Unknown;
-}
-
-float materialScale(Material m)
-{
-    if (vr_blastmat.value == 0.f)
-    {
-        return 1.f;
-    }
-    switch (m)
-    {
-        case Material::Metal:
-            return nonNegative(vr_blastmat_metal);
-        case Material::Stone:
-            return nonNegative(vr_blastmat_stone);
-        case Material::Brick:
-            return nonNegative(vr_blastmat_brick);
-        case Material::Rock:
-            return nonNegative(vr_blastmat_rock);
-        case Material::Wood:
-            return nonNegative(vr_blastmat_wood);
-        case Material::Dirt:
-            return nonNegative(vr_blastmat_dirt);
-        case Material::Unknown:
-        case Material::Count:
-            break;
-    }
-    return 1.f;
 }
 
 } // namespace qvr::blastcarve

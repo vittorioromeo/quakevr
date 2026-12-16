@@ -1581,7 +1581,6 @@ Quake/vr/vr_brushes.cpp|bakeScratch 1
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes.cpp|serverWorldReset 1
-Quake/vr/vr_brushes.cpp|textureCache 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
 Quake/vr/vr_brushes_model.cpp|emptyBuilt 1
 Quake/vr/vr_brushes_model.cpp|emptyClipnode 1
@@ -2967,7 +2966,7 @@ Quake/vr/vr_kickcancel.cpp|@cl 1
 Quake/vr/vr_kickcancel.cpp|kickCache 1
 Quake/vr/vr_kickcancel.cpp|kickcancelScratch 1
 Quake/vr/vr_ladders.cpp|@SV_Move 3
-Quake/vr/vr_ladders.cpp|@qcvm 7
+Quake/vr/vr_ladders.cpp|@qcvm 6
 Quake/vr/vr_ladders.cpp|@sv 8
 Quake/vr/vr_ladders_client.cpp|@currentCtx 1
 Quake/vr/vr_lagcomp.cpp|@SV_Move 2
@@ -3126,8 +3125,6 @@ Quake/vr/vr_main.cpp|statusSample 1
 Quake/vr/vr_main.cpp|unpacedSwap 1
 Quake/vr/vr_main.cpp|windowFocusCache 1
 Quake/vr/vr_main.cpp|worldGen 1
-Quake/vr/vr_map_resources_server.cpp|@qcvm 1
-Quake/vr/vr_map_resources_server.cpp|@sv 7
 Quake/vr/vr_mapcheck.cpp|@cl 2
 Quake/vr/vr_mapcheck.cpp|@cls 4
 Quake/vr/vr_mapcheck_server.cpp|@sv 5
@@ -3170,10 +3167,6 @@ Quake/vr/vr_mapinstall.cpp|trimmedCapMb 1
 Quake/vr/vr_mapinstall.cpp|worker 1
 Quake/vr/vr_mapstyle.cpp|@sv 2
 Quake/vr/vr_mapstyle.cpp|grid 1
-Quake/vr/vr_mdldequant.cpp|@qcvm 3
-Quake/vr/vr_mdldequant.cpp|@sv 2
-Quake/vr/vr_mdldequant.cpp|loadTotals 1
-Quake/vr/vr_mdldequant.cpp|qcLoops 1
 Quake/vr/vr_meleeaudit.cpp|@qcvm 11
 Quake/vr/vr_meleeaudit.cpp|@sv 9
 Quake/vr/vr_meleeaudit_view.cpp|@cl 13

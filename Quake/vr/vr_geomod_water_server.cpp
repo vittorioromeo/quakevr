@@ -1,18 +1,15 @@
 #include "vr_geomod_water_internal.hpp"
 #include "vr_blastcarve.hpp"
+#include "cmd.h"
+#include "host.h"
 #include "vr_trace_server.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include <glm/geometric.hpp>
 namespace qvr::geomodwater
 {
-void serverFrame()
+namespace
 {
-    if (!sv.active)
-        return;
-    updateFloods(blastcarve::pending() > 0);
-    advanceFloods();
-}
 int hostedContents(float* point)
 {
     return sv.active ? SV_PointContents(point) : 0;
@@ -34,6 +31,57 @@ void breach(const glm::vec3& at, bool first)
     if (!first)
         physics::flowSound(at, 0.8f);
 }
+void water_f()
+{
+    waterReport(blastcarve::pending(), blastcarve::pendingStep(), hostedContents);
+}
+} // namespace
+
+void registerTestCommands(); // vr_geomodwater_test.cpp
+void registerCommands()
+{
+    Cmd_AddCommand("vr_geomod_water", water_f);
+    registerTestCommands();
+}
+
+void serverFrame()
+{
+    if (!sv.active)
+        return;
+    updateFloods(blastcarve::pending() > 0);
+    Scene&           state   = scene();
+    constexpr double fxEvery = 0.2;
+    const double     now     = realtime;
+    for (SpillFx& f : state.spills)
+    {
+        if (now < f.until && now >= f.next)
+        {
+            // A spill over a lip: the liquid falling out of the crater, sloshing.
+            f.next = now + fxEvery;
+            spill(glm::vec3{f.at}, glm::vec3{f.dir}, (f.count++ & 1) == 0);
+        }
+    }
+    for (Rise& r : state.rises)
+    {
+        if (r.settled)
+        {
+            continue;
+        }
+        if (now - r.t0 >= riseSeconds)
+        {
+            r.settled = true;
+            continue;
+        }
+        if (now < r.fxNext)
+        {
+            continue;
+        }
+        r.fxNext = now + fxEvery;
+        breach(glm::vec3{r.breach}, r.fxCount == 0);
+        ++r.fxCount;
+    }
+}
+
 bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction)
 {
     return crossing(sv.worldmodel, from, delta, fraction, worldtrace::contents);

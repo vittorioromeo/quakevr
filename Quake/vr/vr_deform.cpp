@@ -549,7 +549,7 @@ void cutGather(const Carve& s, CutWork& w)
     w.built.clear();
     w.textures.items.clear();
     w.serial = brushes::editSerial();
-    q_strlcpy(w.fallback, brushes::currentTexture(), sizeof(w.fallback));
+    q_strlcpy(w.fallback, brushes::defaultTexture(), sizeof(w.fallback));
     // (worldcells: the brushes in the cells the shape's box meets, in the registry's order: not every brush's
     // polygons; `reaches` holds only inside the segment's box grown by the radius, a sphere's included)
     const glm::dvec3 slo = (s.kind == ShapeKind::Sphere ? s.a : glm::min(s.a, s.b)) - s.radius;
@@ -808,7 +808,7 @@ void chunkWall_f()
     {
         chunk = 4.0;
     }
-    const char* tex = Cmd_Argc() > 6 ? Cmd_Argv(6) : brushes::currentTexture();
+    const char* tex = Cmd_Argc() > 6 ? Cmd_Argv(6) : brushes::defaultTexture();
 
     const Aim  a      = aim(player);
     glm::dvec3 centre = a.eye + a.fwd * distance;

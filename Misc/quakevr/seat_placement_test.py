@@ -10,6 +10,8 @@ def main(agent):
               "seat 1 setpos -200 -300 24 0 90 0;seat 2 setpos 200 -300 24 0 90 0;wait60;"
               "vr_debug_stamina_hold 1;seat 2 vr_stamina_set 0.25;seat 1 vr_stamina_set 0.75;wait20;"
               "seat 2 vr_stamina_set;seat 1 vr_stamina_set;vr_debug_stamina_hold 0;"
+              "seat 1 vr_brush_texture_set qvr_floor;seat 2 vr_brush_texture_set qvr_trim;"
+              "seat 2 vr_brush_texture_set;seat 1 vr_brush_texture_set;"
               "seat 2 vr_rope_spawn 0 128;seat 2 vr_brush_here 32 32;wait10;"
               "seat 1 vr_rope_spawn 0 128;seat 1 vr_brush_here 32 32;wait30;echo PLACEMENT_DONE")
     output = qvrtest.run_sh(agent, ["-ExtraArgs", "-flatscreenmode -noudp", "-Script", script,
@@ -24,6 +26,9 @@ def main(agent):
     tally.check(boxes == ["184", "-216"], f"32-unit brush centred on each caller's lane {boxes}")
     shares = re.findall(r"stamina now (\d+\.\d+)", output)
     tally.check(shares == ["0.25", "0.75"], f"each connection keeps its own stamina {shares}")
+    names = re.findall(r"brush: new brushes get (\w+)", output)
+    tally.check(names == ["qvr_floor", "qvr_trim", "qvr_trim", "qvr_floor"],
+                f"independent brush texture choices in reverse seat order {names}")
     return tally.verdict()
 
 

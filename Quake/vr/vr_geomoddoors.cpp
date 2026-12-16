@@ -107,7 +107,6 @@ enum class BitKind : int
 // of its volume weighs the same.
 constexpr float crateMass = 40.f;
 constexpr float crateSide = 32.f;
-constexpr float unknownDensity = 1.25f; // a door of no known material (most of id's: "door02_1" and kin), wood's multiple
 
 struct Hurt
 {
@@ -895,28 +894,6 @@ void fadeBits()
     }
 }
 
-// The density of a door's material (its main texture's: vr_blastkinds.hpp), wood's multiple (bodyDensity's).
-[[nodiscard]] float materialDensity(blastcarve::Material m)
-{
-    switch (m)
-    {
-        case blastcarve::Material::Wood:
-            return 1.f;
-        case blastcarve::Material::Metal:
-            return 2.f; // (a metal door: a thick panel, not solid steel)
-        case blastcarve::Material::Stone:
-        case blastcarve::Material::Brick:
-        case blastcarve::Material::Rock:
-            return 2.5f;
-        case blastcarve::Material::Dirt:
-            return 1.75f;
-        case blastcarve::Material::Unknown:
-        case blastcarve::Material::Count:
-            break;
-    }
-    return unknownDensity; // (most of id's doors: "door02_1" and kin)
-}
-
 [[nodiscard]] glm::vec3 axis(int i)
 {
     glm::vec3 a{0.f};
@@ -1626,12 +1603,6 @@ bool bodyTexture(const edict_t* ent, char (&out)[16])
     const char*  model = PR_GetString(ent->v.model);
     const int    sub   = frac::parse(model, r) ? r.sub : (model[0] == '*' ? atoi(model + 1) : 0);
     return sub > 0 && frac::mainTextureOf(sub, out);
-}
-
-float textureDensity(const char* texture)
-{
-    const auto marks = geomodtex::marksOf(texture);
-    return materialDensity(blastcarve::materialOf(texture, marks)) * za::max(marks.weight, 0.05f);
 }
 
 int leafOf(const edict_t* ent)

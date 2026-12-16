@@ -26,7 +26,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SKIP = {"game_defs.cpp", "game_table.cpp", "game_frames.cpp", "game_gview_check.cpp"}
+SKIP = {"game_defs.cpp", "game_table.cpp", "game_gview_check.cpp"}
 KINDS = ("dprint", "bprint")
 STMT = re.compile(r"^(\t*)bi::(dprint|bprint) \((.*)\);$")
 ALLOWED_CALLS = [r"\bE\(", r"\bQF\(", r"\bQI\(", r"\b(?:game::)?Str \(", r"\bEnt \(", r"\bfloat \(", r"\bint \(",

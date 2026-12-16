@@ -61,6 +61,7 @@ qcvm-push Quake/vr/vr_rigid.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on
 qcvm-push Quake/vr/vr_server.cpp 2  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 
 # --- fixed-player: fixed slots and primary views require a reason.
+fixed-player Quake/vr/vr_geomodx_test.cpp 1  # Explicit prejoin loading-notice fixture with one unoccupied server slot.
 fixed-player Quake/vr/vr_box3d_presstest.cpp 2  # Primary mock headset only.
 fixed-player Quake/vr/vr_box3d_striketest.cpp 2  # Primary mock headset only.
 fixed-player Quake/vr/vr_box3d_struggle.cpp 1  # Forced struggle test subject.

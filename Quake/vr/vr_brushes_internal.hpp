@@ -59,12 +59,11 @@ inline constexpr float  distEpsilon = 0.03125f; // Quake's back-off from a plane
 [[nodiscard]] Winding baseWinding(const glm::dvec3& n, double d);
 void                  clipWinding(Winding& w, const glm::dvec3& n, double d); // the part behind (dot(p, n) <= d) kept
 bool                  polygons(const Brush& b, za::Vector<Winding>& out);
-[[nodiscard]] texture_t* worldTexture(const char* name);
-void                     bevels(const za::Vector<Winding>& polys,
-                                const glm::dvec3&          origin,
-                                const glm::dvec3&          lo,
-                                const glm::dvec3&          hi,
-                                za::Vector<glm::dvec4>&    planes);
+void                  bevels(const za::Vector<Winding>& polys,
+                             const glm::dvec3&          origin,
+                             const glm::dvec3&          lo,
+                             const glm::dvec3&          hi,
+                             za::Vector<glm::dvec4>&    planes);
 
 struct Built
 {

@@ -751,7 +751,7 @@ def main():
     stats = Counter()
     nch = 0
     for f in sorted(files):
-        if os.path.basename(f) in ("game_table.cpp", "game_defs.cpp", "game_frames.cpp"):
+        if os.path.basename(f) in ("game_table.cpp", "game_defs.cpp"):
             continue
         if process(f, th, bi, stats, dry, do_calls, do_bi):
             nch += 1

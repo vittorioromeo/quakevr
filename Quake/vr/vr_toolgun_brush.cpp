@@ -59,6 +59,7 @@ constexpr glm::vec4   refusedColour{1.f, 0.15f, 0.1f, 1.f}; // a place a box can
 // The tool's state (the main thread: the host frame).
 struct BrushToolState
 {
+    brushes::TextureChoice texture;
     // Create: 0 nothing, 1 the base dragged (trigger held), 2 the height (the aim raises it; the trigger makes it).
     int       phase{0};
     int       axis{2};        // the surface's normal's axis,
@@ -319,7 +320,7 @@ void showGhost(const brushes::Brush& b, const glm::vec3& head)
                           rise,
                           dir[rise] >= 0.f ? 1.0 : -1.0,
                           static_cast<int>(vr_toolgun_brush_sides.value),
-                          brushes::currentTexture());
+                          bt().texture.name());
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -682,7 +683,7 @@ void paintFrame(const Input& in, int hand)
         return;
     }
     brushes::Brush b    = *brushes::find(id);
-    const char*    tex  = brushes::currentTexture();
+    const char*    tex  = bt().texture.name();
     const bool     all  = vr_toolgun_brush_paint_all.value != 0.f;
     int            best = 0;
     for (za::SizeT i = 1; i < b.faces.size(); i++)
@@ -833,11 +834,11 @@ void pickFrame(const Input& in, int hand)
     const char* tex = textureHit(in);
     if (tex)
     {
-        brushes::setCurrentTexture(tex);
+        bt().texture.select(tex);
     }
     Con_Printf("toolgun: texture %s%s\n",
-               brushes::currentTexture(),
-               tex && !ZA_STRCMP(brushes::currentTexture(), tex) ? " (picked)" : " (that one can't be picked)");
+               bt().texture.name(),
+               tex && !ZA_STRCMP(bt().texture.name(), tex) ? " (picked)" : " (that one can't be picked)");
     bt().picking = false;
     tick(hand, 0.4f);
 }
@@ -848,7 +849,7 @@ void toolgunBrushStatus_f()
     Con_Printf("toolgun brush: mode %s, grid %.0f, texture %s, create phase %d, held %d, face %d, copy %s, picking %d\n",
                modeNames[static_cast<int>(currentMode())],
                grid(),
-               brushes::currentTexture(),
+               bt().texture.name(),
                bt().phase,
                bt().held,
                bt().face,
@@ -892,6 +893,11 @@ void modeSet_f()
 
 namespace qvr::toolgun::brushtool
 {
+
+brushes::TextureChoice& editorTexture(seat::Seat& owner)
+{
+    return seat::part<BrushToolState>(owner, seat::Part::ToolgunBrush).texture;
+}
 
 void frame(const Input& in)
 {
@@ -1040,7 +1046,7 @@ const char* stateLine()
                modeNames[static_cast<int>(m)],
                bt().picking ? "shoot a surface to pick its texture" : what,
                grid(),
-               brushes::currentTexture());
+               bt().texture.name());
     return readouts.state;
 }
 

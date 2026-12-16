@@ -110,6 +110,11 @@ bool waitFor(bool done, int most, const char* again)
         Cbuf_InsertText(va("wait\nvr_geomodwater_test %s\n", again));
         return true;
     }
+    if (ts.frames)
+        Con_DPrintf("geomodwater: %s waited %d frames\n", again, ts.frames);
+    // Each phase has its own budget. In particular settle releases the busy workers
+    // before meshcheck can see their first completed mesh.
+    ts.frames = 0;
     return false;
 }
 

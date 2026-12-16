@@ -1,7 +1,7 @@
 // game_defs.cpp -- the game's globals as the engine and saves see them: each named global's definition (its name,
 // offset in qglobals and type; DEF_SAVEGLOBAL: written to saves, read back by name) and the globals' initial values
 // (constants, initialised variables, the string immediates QSTR reads). The engine builds the server's progs from these
-// tables, game_table.cpp's functions and fields and game_frames.cpp's frame table (vr_qccpp.cpp VR_QCCpp_BuiltinProgs):
+// tables, game_table.cpp's functions and fields (vr_qccpp.cpp VR_QCCpp_BuiltinProgs):
 // there is no progs.dat and no fixed image. Split from the image of the source switch (vmimage, 2026-11-30;
 // docs/vr-port/QC_TO_CPP.md section 12). Adding a global: a member in qglobals (game_globals.h, at its end), its line
 // here (QG(name)), and its initial value if it has one (docs/vr-port/CODE_STYLE.md, "Game code: globals, fields and

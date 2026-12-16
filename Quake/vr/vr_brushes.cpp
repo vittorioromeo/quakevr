@@ -292,11 +292,11 @@ struct Registry
     za::U32                          revisions{0};      // the models made (each its own revision)
     za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
     za::U32                          groupDraws{0};     // the groups' commands written (each its group's drawSerial)
-    bool sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
-    bool uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
-    int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
-    char texture[16]{};     // the texture new brushes get
-    bool loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
+    bool          sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
+    bool          uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
+    int           lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
+    TextureChoice consoleTexture;    // dedicated console only
+    bool          loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
     const qmodel_t* reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
     // geomodcap: the slots the reserve's next build makes (0: a map's load's own), its growths this map and their
     // time; the models' room for brush ids (worked out once a host frame)
@@ -358,21 +358,6 @@ struct SaveState
     za::String lines; // saveLines' last
 };
 SaveState saveState;
-
-// The world's textures a brush may have (usableTexture), in its order, and its default (the most used plain one), found
-// once a world (the panel asks each frame): the main thread's. Emptied at a map change (the world's textures go with
-// the hunk; a later world may be in the same slot) and a game directory change.
-struct TextureCache
-{
-    const qmodel_t*        world{nullptr};
-    za::Vector<texture_t*> usable;
-    char                   defaultName[16]{};
-    auto                   members()
-    {
-        return mem::list(world, usable, defaultName);
-    }
-};
-mem::Cache<TextureCache> textureCache{"brush textures", mem::MapChange | mem::GameDirChange};
 
 // A brush's lit faces as its bake is queued (frame; the queue keeps its own copy): the main thread's.
 struct BakeScratch
@@ -546,16 +531,6 @@ void freeSlot(int slot)
 
 za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot free again)
 
-[[nodiscard]] int idFromName(const char* name)
-{
-    const za::SizeT n = ZA_STRLEN(modelPrefix);
-    if (ZA_STRNCMP(name, modelPrefix, n) != 0)
-    {
-        return 0;
-    }
-    return atoi(name + n);
-}
-
 // geomodcap2: the group whose model's name it is (`*qvrgroup/<n>`), null: none.
 [[nodiscard]] Group* groupFromName(const char* name)
 {
@@ -566,12 +541,6 @@ za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot fr
     }
     const int k = atoi(name + n) - 1;
     return k >= 0 && k < static_cast<int>(registry.groups.size()) ? registry.groups[static_cast<za::SizeT>(k)].get() : nullptr;
-}
-
-// A brush's or a group's model name (the models' room counts them apart from the map's own).
-[[nodiscard]] bool isBrushName(const char* name)
-{
-    return idFromName(name) > 0 || !ZA_STRNCMP(name, groupPrefix, ZA_STRLEN(groupPrefix));
 }
 
 [[nodiscard]] Group* groupOf(const qmodel_t* model)
@@ -2325,6 +2294,17 @@ namespace detail
 namespace
 {
 
+// A local command edits the same selection as its seat's tool panel.
+TextureChoice& commandTexture()
+{
+    const int   seat = Cmd_LocalSeat();
+    const auto* view = materialView();
+    if (seat >= 0 && view)
+        if (auto* choice = view->editorTexture(seat))
+            return *choice;
+    return registry.consoleTexture;
+}
+
 // vr_brush_box <x y z> <X Y Z> [texture]: a box from corner to corner.
 void box_f()
 {
@@ -2338,7 +2318,7 @@ void box_f()
     {
         return;
     }
-    const int id = create(box(glm::min(a, c), glm::max(a, c), Cmd_Argc() > 7 ? Cmd_Argv(7) : currentTexture()));
+    const int id = create(box(glm::min(a, c), glm::max(a, c), Cmd_Argc() > 7 ? Cmd_Argv(7) : commandTexture().name()));
     if (id)
     {
         Con_Printf("brush: made %d (entity %d)\n", id, entityOf(id));
@@ -2373,7 +2353,8 @@ void here_f()
     centre.x            = za::round(centre.x / 8.0) * 8.0;
     centre.y            = za::round(centre.y / 8.0) * 8.0;
     const glm::dvec3 lo{centre.x - size * 0.5, centre.y - size * 0.5, za::round(floorZ)};
-    const int id = create(box(lo, lo + glm::dvec3{size, size, height}, Cmd_Argc() > 3 ? Cmd_Argv(3) : currentTexture()));
+    const int        id = create(
+        box(lo, lo + glm::dvec3{size, size, height}, Cmd_Argc() > 3 ? Cmd_Argv(3) : commandTexture().name()));
     if (id)
     {
         Con_Printf("brush: made %d (entity %d) at %.0f %.0f %.0f\n", id, entityOf(id), lo.x, lo.y, lo.z);
@@ -2951,7 +2932,7 @@ void ent_f()
 
 void textures_f()
 {
-    Con_Printf("brush textures: %d (current %s)\n", textureCount(), currentTexture());
+    Con_Printf("brush textures: %d (current %s)\n", textureCount(), commandTexture().name());
     if (!q_strcasecmp(Cmd_Argv(1), "summary"))
     {
         return;
@@ -2999,7 +2980,15 @@ void shape_f()
     const Shape s     = shapeFromName(Cmd_Argv(1));
     const int   sides = Cmd_Argc() > 8 ? Q_atoi(Cmd_Argv(8)) : 8;
     const int   id    = create(
-        shape(s, glm::min(a, c), glm::max(a, c), up, upSign, rise, riseSign, sides, Cmd_Argc() > 11 ? Cmd_Argv(11) : currentTexture()));
+        shape(s,
+              glm::min(a, c),
+              glm::max(a, c),
+              up,
+              upSign,
+              rise,
+              riseSign,
+              sides,
+              Cmd_Argc() > 11 ? Cmd_Argv(11) : commandTexture().name()));
     if (id)
     {
         Con_Printf("brush: made %d, a %s of %d faces (entity %d)\n",
@@ -3206,13 +3195,10 @@ void bakeWrite_f()
 // vr_brush_texture_set <name>: the texture new brushes get.
 void textureSet_f()
 {
-    if (Cmd_Argc() < 2)
-    {
-        Con_Printf("brush: new brushes get %s\n", currentTexture());
-        return;
-    }
-    setCurrentTexture(Cmd_Argv(1));
-    Con_Printf("brush: new brushes get %s\n", currentTexture());
+    auto& choice = commandTexture();
+    if (Cmd_Argc() >= 2)
+        choice.select(Cmd_Argv(1));
+    Con_Printf("brush: new brushes get %s\n", choice.name());
 }
 
 } // namespace
@@ -4544,123 +4530,7 @@ void restoreAfterLoad()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Textures.
-
-bool usableTexture(const texture_t* t)
-{
-    // Dedicated hosts have the same BSP material metadata, without a GPU upload.
-    if (!t || !t->name[0] || !t->width || !t->height)
-    {
-        return false;
-    }
-    if (t->type != TEXTYPE_DEFAULT && t->type != TEXTYPE_CUTOUT)
-    {
-        return false; // (sky, liquids)
-    }
-    if (t->name[0] == '+' && t->name[1] != '0' && t->name[1] != 'a' && t->name[1] != 'A')
-    {
-        return false; // (an animation's later frames: its first is the one)
-    }
-    return q_strncasecmp(t->name, "trigger", 7) != 0 && q_strncasecmp(t->name, "clip", 4) != 0 &&
-           q_strncasecmp(t->name, "skip", 4) != 0 && q_strncasecmp(t->name, "hint", 4) != 0 &&
-           q_strncasecmp(t->name, "notexture", 9) != 0;
-}
-
-namespace
-{
-
-// The world's usable textures and its default (textureCache), found for the world now (again after a map change).
-[[nodiscard]] const TextureCache& textures()
-{
-    TextureCache&   c = textureCache;
-    const qmodel_t* w = mapresources::brushWorld();
-    if (c.world == w && !c.usable.empty())
-    {
-        return c;
-    }
-    c.world = w;
-    c.usable.clear();
-    c.defaultName[0] = 0;
-    if (!w || !w->textures)
-    {
-        return c;
-    }
-    for (int i = 0; i < w->numtextures; i++)
-    {
-        if (usableTexture(w->textures[i]))
-        {
-            c.usable.pushBack(w->textures[i]);
-        }
-    }
-    // The map's most used plain texture (its walls').
-    const texture_t* best = c.usable.empty() ? nullptr : c.usable[0];
-    if (w->surfaces)
-    {
-        za::Vector<int> uses(static_cast<za::SizeT>(w->numtextures), 0);
-        for (int i = 0; i < w->numsurfaces; i++)
-        {
-            const mtexinfo_t* ti = w->surfaces[i].texinfo;
-            if (ti && ti->texnum >= 0 && ti->texnum < w->numtextures)
-            {
-                uses[static_cast<za::SizeT>(ti->texnum)]++;
-            }
-        }
-        int most = 0;
-        for (int i = 0; i < w->numtextures; i++)
-        {
-            const texture_t* t = w->textures[i];
-            // (a wall's texture: not a trim strip, a light's or a button's)
-            if (usableTexture(t) && t->type == TEXTYPE_DEFAULT && t->name[0] != '+' && t->width >= 32 &&
-                t->height >= 32 && uses[static_cast<za::SizeT>(i)] > most)
-            {
-                most = uses[static_cast<za::SizeT>(i)];
-                best = t;
-            }
-        }
-    }
-    q_strlcpy(c.defaultName, best ? best->name : "base", sizeof(c.defaultName));
-    return c;
-}
-
-} // namespace
-
-int textureCount()
-{
-    return static_cast<int>(textures().usable.size());
-}
-
-texture_t* textureAt(int index)
-{
-    const TextureCache& c = textures();
-    return index >= 0 && index < static_cast<int>(c.usable.size()) ? c.usable[static_cast<za::SizeT>(index)] : nullptr;
-}
-
-const char* currentTexture()
-{
-    if (registry.texture[0] && usableTexture(worldTexture(registry.texture)))
-    {
-        return registry.texture;
-    }
-    const TextureCache& c = textures();
-    return c.defaultName[0] ? c.defaultName : "base";
-}
-
-void setCurrentTexture(const char* name)
-{
-    texture_t* t = worldTexture(name);
-    if (usableTexture(t))
-    {
-        q_strlcpy(registry.texture, t->name, sizeof(registry.texture));
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 // The models.
-
-bool isRuntime(const qmodel_t* model)
-{
-    return model && model->name[0] == '*' && isBrushName(model->name);
-}
 
 bool isGroup(const qmodel_t* model)
 {
@@ -5581,11 +5451,6 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
         apply(mod, nullptr, id); // (a save's brush, or one gone: empty)
     }
     return 1;
-}
-
-extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
-{
-    return qvr::brushes::isRuntime(mod) || qvr::geomodwater::isFloodModel(mod); // (a flood's surface: vr_geomod_water.cpp)
 }
 
 extern "C" int VR_RuntimeBrushSlots(void)

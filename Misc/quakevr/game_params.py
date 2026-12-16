@@ -167,7 +167,7 @@ def game_files():
     out = []
     for root, _, files in os.walk(GAME):
         for f in files:
-            if f.endswith(('.cpp', '.h')) and f not in ('game_table.cpp', 'game_defs.cpp', 'game_frames.cpp'):
+            if f.endswith(('.cpp', '.h')) and f not in ('game_table.cpp', 'game_defs.cpp'):
                 out.append(os.path.join(root, f))
     return sorted(out)
 

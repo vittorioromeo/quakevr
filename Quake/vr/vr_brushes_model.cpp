@@ -477,7 +477,7 @@ bool buildTextures(const BrushBuild& bb, Built& out)
             t = worldTexture(f.texture);
             if (!t || !usableTexture(t))
             {
-                t = worldTexture(currentTexture());
+                t = worldTexture(defaultTexture());
             }
             if (!t)
             {

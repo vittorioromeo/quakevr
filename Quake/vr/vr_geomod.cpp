@@ -967,7 +967,7 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
     if (!tex[0])
     {
         const msurface_t* s = nearestSurface((lo + hi) * 0.5, model);
-        q_strlcpy(tex, s ? texOf(*s)->name : brushes::currentTexture(), sizeof(tex));
+        q_strlcpy(tex, s ? texOf(*s)->name : brushes::defaultTexture(), sizeof(tex));
     }
     for (za::SizeT k = 0; k < out.faces.size(); ++k)
     {
@@ -1826,7 +1826,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     brushesIn(lo, hi, g.met);
     nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
     g.rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
-    (void)brushes::currentTexture();
+    (void)brushes::defaultTexture();
     g.each.resize(g.met.size());
     g.rocks.resize(g.met.size(), 0);
     // The collision's carve after it: the promoted brushes with the met ones (addPromoted's order), the boxes with it.

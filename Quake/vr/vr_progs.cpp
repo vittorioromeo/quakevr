@@ -90,6 +90,7 @@
 #include "vr_gamepaths.hpp"
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
+#include "vr_map_publish.h"
 #include "vr_api_content.h"
 
 
@@ -841,6 +842,7 @@ extern "C" void VR_OnShutdownServer()
     // Host_ShutdownServer: a game or campaign switch (COM_SwitchGameInternal) frees the models next (Mod_ResetAll)
     // without Host_ClearMemory, so the pool's builds that read the world model are joined here too.
     joinWorldReaders();
+    VR_ReleaseHostWorld();
 }
 
 extern "C" void VR_OnModelsResetting()
@@ -848,6 +850,7 @@ extern "C" void VR_OnModelsResetting()
     // COM_SwitchGameInternal, before Mod_ResetAll: Host_ShutdownServer skips VR_OnShutdownServer when the server was
     // not active (a map load that failed half-way), its builds maybe still on the pool.
     joinWorldReaders();
+    VR_ReleaseHostWorld();
 }
 
 extern "C" void VR_OnClearMemory()
@@ -866,6 +869,7 @@ extern "C" void VR_OnClearMemory()
     // The registered scratch buffers given back (a one-off peak not kept for the next map), and the caches of the old
     // world's data (vr_mem.hpp).
     qvr::mem::on(qvr::mem::MapChange);
+    VR_ReleaseHostWorld();
 }
 
 extern "C" void VR_OnSpawnServerBeforeLoad()

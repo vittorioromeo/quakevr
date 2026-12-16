@@ -44,7 +44,7 @@ int fgdgen(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/trenchbroom/fgdgen.py", args, out);
 }
 
-// game_frames: Quake/game/game_frames.cpp (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from
+// game_frames: Quake/vr/vr_mdl_frames.inc (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from
 // the game code now (vmimage: a frame function added without rerunning it). Skipped without Python.
 int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
 {
