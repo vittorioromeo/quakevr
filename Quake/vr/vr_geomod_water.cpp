@@ -7,6 +7,7 @@
 #include "q_types.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -31,6 +32,7 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
+#include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
@@ -140,6 +142,8 @@ struct Job
     ankerl::unordered_dense::set<za::U64>       promotedPool;
     glm::dvec3                                  promoLo{1e30}, promoHi{-1e30};
     za::Vector<ObsidianBox>                     obsidianBoxes;
+    za::Vector<Cascade>                         cascades;
+    za::Vector<int>                             consumedInject; // cells solidified into obsidian per j.injections index
     za::Vector<za::U64>                         breach;
     za::Vector<Spill>                           spills;
     za::Vector<Surface>                         surfaces;
@@ -200,6 +204,7 @@ void reset()
     state.promoHi = glm::dvec3{-1e30};
     state.injections.clear();
     state.pendingObsidian.clear();
+    state.cascades.clear();
     state.injectSerial       = 0;
     state.solvedInjectSerial = 0;
     state.sources.clear();
@@ -1472,6 +1477,12 @@ void solve(Job& j)
             }
         }
         // Build unified finite-volume basins from promoted BSP pools + Toolgun liquid injections.
+        struct Drop
+        {
+            glm::ivec3 start{0};
+            int        endZ = 0;
+            glm::dvec2 dir{0.0};
+        };
         struct Basin
         {
             int                    contents    = CONTENTS_WATER;
@@ -1483,10 +1494,12 @@ void solve(Job& j)
             double                 eqLevel     = 0.0;
             bool                   isInjection = false;
             bool                   merged      = false;
+            int                    injectIdx   = -1;
             za::Vector<int>        sourceIds;
             za::Vector<glm::ivec3> seeds;
             za::Vector<glm::ivec3> trapped;
             za::Vector<glm::ivec3> filledCells;
+            za::Vector<Drop>       drops;
         };
         za::Vector<Basin> basins;
         for (auto& pkv : pools)
@@ -1536,8 +1549,9 @@ void solve(Job& j)
             }
             basins.pushBack(ZA_MOVE(b));
         }
-        for (const Injection& inj : j.injections)
+        for (za::SizeT ii = 0; ii < j.injections.size(); ++ii)
         {
+            const Injection& inj = j.injections[ii];
             if (inj.volume <= 0)
             {
                 continue;
@@ -1555,6 +1569,7 @@ void solve(Job& j)
             b.maxCapZ     = 4096;
             b.origLevel   = 1e9;
             b.isInjection = true;
+            b.injectIdx   = static_cast<int>(ii);
             b.seeds.pushBack(inj.seed);
             basins.pushBack(ZA_MOVE(b));
         }
@@ -1564,6 +1579,7 @@ void solve(Job& j)
         const auto                                    fillBasin = [&](Basin& b)
         {
             b.filledCells.clear();
+            b.drops.clear();
             if (b.volume <= 0 || b.seeds.empty())
             {
                 return;
@@ -1600,8 +1616,9 @@ void solve(Job& j)
                 const glm::dvec3 mid = (middleOf(a) + middleOf(b)) * 0.5;
                 return inPiece(j.pieces, mid);
             };
-            const auto dropToFloor = [&](glm::ivec3 c) -> glm::ivec3
+            const auto dropToFloor = [&](glm::ivec3 c, const glm::dvec2& flowDir = glm::dvec2{0.0}) -> glm::ivec3
             {
+                const glm::ivec3 start = c;
                 for (int steps = 0; steps < 512; ++steps)
                 {
                     const glm::ivec3 below{c.x, c.y, c.z - 1};
@@ -1611,6 +1628,10 @@ void solve(Job& j)
                         break;
                     }
                     c = below;
+                }
+                if (start.z - c.z >= 1 && b.drops.size() < 96)
+                {
+                    b.drops.pushBack(Drop{start, c.z, flowDir});
                 }
                 return c;
             };
@@ -1708,7 +1729,8 @@ void solve(Job& j)
                         const za::U64    bk = keyOf(below.x, below.y, below.z);
                         if (filled.find(bk) == filled.end() && !blockedBetween(d, below) && passable(below))
                         {
-                            pushSeed(dropToFloor(below));
+                            const glm::dvec2 fdir{static_cast<double>(d.x - c.x), static_cast<double>(d.y - c.y)};
+                            pushSeed(dropToFloor(below, fdir));
                             droppedLower = true;
                             continue;
                         }
@@ -2003,6 +2025,7 @@ void solve(Job& j)
         }
 
         // Commit all active basins to j.cells (skipping cells that solidified into obsidian).
+        j.consumedInject.assign(j.injections.size(), 0);
         for (const Basin& b : basins)
         {
             if (b.merged || b.filledCells.empty())
@@ -2013,11 +2036,52 @@ void solve(Job& j)
             const int    eqSrc = za::fabs(b.eqLevel - base.level) < 0.01
                                      ? b.baseSrc
                                      : sourceAt(j, middleOf(b.filledCells[0]), b.contents, b.eqLevel, &base);
+            // Cluster significant vertical drops into cohesive visual waterfall/pouring cascades.
+            for (const Drop& dr : b.drops)
+            {
+                const glm::dvec3 topPos{middleOf(dr.start).x, middleOf(dr.start).y, (dr.start.z + 0.5) * cell};
+                const double     botZ = dr.endZ * cell;
+                if (topPos.z - botZ < 10.0)
+                {
+                    continue;
+                }
+                bool mergedDrop = false;
+                for (Cascade& c : j.cascades)
+                {
+                    if (c.source == eqSrc && za::fabs(c.top.z - topPos.z) <= 20.0 &&
+                        glm::length(glm::dvec2{c.top.x - topPos.x, c.top.y - topPos.y}) <= 32.0)
+                    {
+                        c.top.x    = (c.top.x + topPos.x) * 0.5;
+                        c.top.y    = (c.top.y + topPos.y) * 0.5;
+                        c.top.z    = za::max(c.top.z, topPos.z);
+                        c.zBot     = za::min(c.zBot, botZ);
+                        c.width    = za::min(44.0, c.width + 4.0);
+                        mergedDrop = true;
+                        break;
+                    }
+                }
+                if (!mergedDrop && j.cascades.size() < 12)
+                {
+                    Cascade c;
+                    c.top        = topPos;
+                    c.zBot       = botZ;
+                    c.width      = 14.0;
+                    c.dir        = dr.dir;
+                    c.source     = eqSrc;
+                    c.duration   = b.isInjection ? 1.4 : riseSeconds + 1.4;
+                    c.persistent = false;
+                    j.cascades.pushBack(c);
+                }
+            }
             for (const glm::ivec3& c : b.filledCells)
             {
                 const za::U64 k = keyOf(c.x, c.y, c.z);
                 if (obsidianSet.find(k) != obsidianSet.end())
                 {
+                    if (b.injectIdx >= 0 && static_cast<za::SizeT>(b.injectIdx) < j.consumedInject.size())
+                    {
+                        ++j.consumedInject[static_cast<za::SizeT>(b.injectIdx)];
+                    }
                     continue;
                 }
                 const auto existing = j.cells.find(k);
@@ -2513,6 +2577,36 @@ void apply(Job& j)
             state.spills.pushBack(f);
         }
     }
+    const za::Vector<Cascade> oldCascades = ZA_MOVE(state.cascades);
+    state.cascades                        = ZA_MOVE(j.cascades);
+    for (Cascade& c : state.cascades)
+    {
+        const int  cKind   = c.source >= 0 && static_cast<za::SizeT>(c.source) < state.sources.size()
+                                 ? state.sources[static_cast<za::SizeT>(c.source)].contents
+                                 : CONTENTS_WATER;
+        const bool active  = c.source >= 0 && static_cast<za::SizeT>(c.source) < riseOf.size() &&
+                             (riseOf[static_cast<za::SizeT>(c.source)] >= 0 ||
+                              drainRiseOf[static_cast<za::SizeT>(c.source)] >= 0);
+        bool       matched = false;
+        for (const Cascade& oc : oldCascades)
+        {
+            const int oKind = oc.source >= 0 && static_cast<za::SizeT>(oc.source) < oldSources.size()
+                                  ? oldSources[static_cast<za::SizeT>(oc.source)].contents
+                                  : CONTENTS_WATER;
+            if (oKind == cKind && glm::length(oc.top - c.top) < 28.0)
+            {
+                c.t0     = active ? now : oc.t0;
+                c.fxNext = active ? now : oc.fxNext;
+                matched  = true;
+                break;
+            }
+        }
+        if (!matched)
+        {
+            c.t0     = settle && !c.persistent ? now - c.duration - 1.0 : now;
+            c.fxNext = now;
+        }
+    }
     state.surfaces = ZA_MOVE(j.surfaces);
     for (Surface& s : state.surfaces)
     {
@@ -2529,6 +2623,31 @@ void apply(Job& j)
     for (const ObsidianBox& ob : j.obsidianBoxes)
     {
         state.pendingObsidian.pushBack(ob);
+    }
+    if (!j.consumedInject.empty() && j.injectSerial == state.injectSerial)
+    {
+        bool trimmed = false;
+        for (za::SizeT ii = 0; ii < j.consumedInject.size() && ii < state.injections.size(); ++ii)
+        {
+            if (j.consumedInject[ii] > 0)
+            {
+                state.injections[ii].volume = za::max(0, state.injections[ii].volume - j.consumedInject[ii]);
+                trimmed                     = true;
+            }
+        }
+        if (trimmed)
+        {
+            za::Vector<Injection> kept;
+            for (const Injection& inj : state.injections)
+            {
+                if (inj.volume > 0)
+                {
+                    kept.pushBack(inj);
+                }
+            }
+            state.injections = ZA_MOVE(kept);
+            state.injectSerial++;
+        }
     }
     state.world              = j.world;
     state.version            = j.version;
@@ -2872,6 +2991,92 @@ void clearInjections()
         state.injections.clear();
         state.injectSerial++;
     }
+}
+
+namespace
+{
+za::Vector<SavedInjection> pendingSavedInjections;            // seat-shared: savegame load scratch
+bool                       hasPendingSavedInjections = false; // seat-shared: savegame load scratch
+} // namespace
+
+void appendSaveLines(za::String& out)
+{
+    for (const Injection& inj : state.injections)
+    {
+        if (inj.volume > 0)
+        {
+            out += va("// qvrliq %d %d %d %d %d\n", inj.seed.x, inj.seed.y, inj.seed.z, inj.contents, inj.volume);
+        }
+    }
+}
+
+void readSaveLines(const char* text)
+{
+    pendingSavedInjections.clear();
+    hasPendingSavedInjections = true;
+    for (const char* p = text ? strstr(text, "// qvrliq ") : nullptr; p; p = strstr(p + 1, "// qvrliq "))
+    {
+        int x = 0, y = 0, z = 0, contents = CONTENTS_WATER, vol = 0;
+        if (sscanf(p, "// qvrliq %d %d %d %d %d", &x, &y, &z, &contents, &vol) == 5 && vol > 0 &&
+            (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA))
+        {
+            pendingSavedInjections.pushBack(SavedInjection{glm::ivec3{x, y, z}, contents, za::min(vol, 24000)});
+        }
+    }
+}
+
+void restoreAfterLoad()
+{
+    if (!hasPendingSavedInjections)
+    {
+        return;
+    }
+    hasPendingSavedInjections = false;
+    state.injections.clear();
+    for (const SavedInjection& s : pendingSavedInjections)
+    {
+        if (state.injections.size() < 32 && s.volume > 0)
+        {
+            state.injections.pushBack(Injection{s.seed, s.contents, s.volume});
+        }
+    }
+    pendingSavedInjections.clear();
+    if (!state.injections.empty())
+    {
+        state.injectSerial++;
+        state.settle = true;
+    }
+}
+
+za::U32 injectionSerial()
+{
+    return state.injectSerial;
+}
+
+void snapshotInjections(za::Vector<SavedInjection>& out)
+{
+    out.clear();
+    for (const Injection& inj : state.injections)
+    {
+        if (inj.volume > 0)
+        {
+            out.pushBack(SavedInjection{inj.seed, inj.contents, inj.volume});
+        }
+    }
+}
+
+void setInjections(const za::Vector<SavedInjection>& in)
+{
+    state.injections.clear();
+    for (const SavedInjection& s : in)
+    {
+        if (state.injections.size() < 32 && s.volume > 0 &&
+            (s.contents == CONTENTS_WATER || s.contents == CONTENTS_SLIME || s.contents == CONTENTS_LAVA))
+        {
+            state.injections.pushBack(Injection{s.seed, s.contents, za::min(s.volume, 24000)});
+        }
+    }
+    state.injectSerial++;
 }
 
 Stats stats()

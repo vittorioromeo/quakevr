@@ -29,11 +29,23 @@ struct FloodModel
     bool                   uploaded{false};
 };
 
+struct CascadeModel
+{
+    brushes::detail::Built built;
+    qmodel_t               mod{};
+    entity_t               ent{};
+    int                    slot    = -1;
+    int                    cascade = 0;
+    za::U32                epoch{0};
+    bool                   lightUploaded{false};
+};
+
 struct FloodRender
 {
-    za::Vector<za::UniquePtr<FloodModel>> models;
-    za::Vector<unsigned>                  flatLight;
-    texture_t                             fallbackTex[3]{};
+    za::Vector<za::UniquePtr<FloodModel>>   models;
+    za::Vector<za::UniquePtr<CascadeModel>> cascades;
+    za::Vector<unsigned>                    flatLight;
+    texture_t                               fallbackTex[3]{};
 };
 mem::Device<FloodRender> floodRender;
 
@@ -110,6 +122,15 @@ void dropModels()
         }
     }
     floodRender.models.clear();
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        if (cm->slot >= 0 && cm->epoch == brushes::slotEpoch())
+        {
+            R_RuntimeBrushUpload(cm->slot, nullptr, 0, nullptr, 0, nullptr, 0);
+            brushes::freeRenderSlot(cm->slot);
+        }
+    }
+    floodRender.cascades.clear();
 }
 
 // The surfaces' models.
@@ -323,6 +344,259 @@ void upload(FloodModel& fm, bool hasWorld)
     fm.uploaded = true;
 }
 
+void fillCascadeModel(CascadeModel& cm, const Cascade& c, const Source& src, int index)
+{
+    using brushes::detail::Built;
+    Built& b            = cm.built;
+    b                   = Built{};
+    b.leafs[0].contents = CONTENTS_EMPTY;
+    b.leafs[1].contents = CONTENTS_EMPTY;
+    mplane_t p0{}, p1{};
+    p0.normal[0] = 0.70710678f;
+    p0.normal[1] = 0.70710678f;
+    p0.dist      = static_cast<float>(c.top.x * 0.70710678 + c.top.y * 0.70710678);
+    p0.type      = PLANE_ANYZ;
+    p1.normal[0] = -0.70710678f;
+    p1.normal[1] = 0.70710678f;
+    p1.dist      = static_cast<float>(-c.top.x * 0.70710678 + c.top.y * 0.70710678);
+    p1.type      = PLANE_ANYZ;
+    b.planes.pushBack(p0);
+    b.planes.pushBack(p1);
+    mtexinfo_t ti{};
+    ti.vecs[0][0] = 1.f;
+    ti.vecs[1][2] = 1.f;
+    ti.texnum     = 0;
+    ti.flags      = TEX_SPECIAL;
+    b.texinfo.pushBack(ti);
+    texture_t* const tex = src.tex ? src.tex : fallbackLiquidTexture(src.contents);
+    b.textures.pushBack(tex);
+    b.used.pushBack(0);
+    const int type = tex ? tex->type : TEXTYPE_WATER;
+    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+    {
+        b.texofs[i] = i > type ? 1 : 0;
+    }
+    const int       liquidFlag = src.contents == CONTENTS_SLIME  ? SURF_DRAWSLIME
+                                 : src.contents == CONTENTS_LAVA ? SURF_DRAWLAVA
+                                                                 : SURF_DRAWWATER;
+    const float     hw         = static_cast<float>(c.width * 0.5);
+    const glm::vec3 lo{static_cast<float>(c.top.x) - hw - 12.f,
+                       static_cast<float>(c.top.y) - hw - 12.f,
+                       static_cast<float>(c.zBot) - 4.f};
+    const glm::vec3 hi{static_cast<float>(c.top.x) + hw + 12.f,
+                       static_cast<float>(c.top.y) + hw + 12.f,
+                       static_cast<float>(c.top.z) + 4.f};
+    b.edges.pushBack(medge_t{});
+    // 2 crossed vertical sheets, each 2-sided = 4 surfaces (16 verts, 24 indices).
+    for (int sheet = 0; sheet < 2; ++sheet)
+    {
+        for (int side = 0; side < 2; ++side)
+        {
+            const int first = static_cast<int>(b.surfedges.size());
+            const int vbase = static_cast<int>(b.vertexes.size());
+            for (int i = 0; i < 4; ++i)
+            {
+                mvertex_t v{};
+                v.position[0] = static_cast<float>(c.top.x);
+                v.position[1] = static_cast<float>(c.top.y);
+                v.position[2] = static_cast<float>(i < 2 ? c.top.z : c.zBot);
+                b.vertexes.pushBack(v);
+            }
+            for (int i = 0; i < 4; ++i)
+            {
+                medge_t e{};
+                e.v[0] = static_cast<unsigned>(vbase + i);
+                e.v[1] = static_cast<unsigned>(vbase + (i + 1) % 4);
+                b.surfedges.pushBack(static_cast<int>(b.edges.size()));
+                b.edges.pushBack(e);
+            }
+            msurface_t sf{};
+            sf.flags              = SURF_DRAWTURB | liquidFlag | (side ? SURF_PLANEBACK : 0);
+            sf.firstedge          = first;
+            sf.numedges           = 4;
+            sf.vbo_firstvert      = -1;
+            sf.lightmaptexturenum = -1;
+            sf.styles[0]          = 0;
+            for (int i = 1; i < MAXLIGHTMAPS; ++i)
+            {
+                sf.styles[i] = 255;
+            }
+            b.surfaces.pushBack(sf);
+        }
+    }
+    b.nodes.resize(b.surfaces.size());
+    for (za::SizeT k = 0; k < b.surfaces.size(); ++k)
+    {
+        msurface_t& sf = b.surfaces[k];
+        sf.plane       = &b.planes[k / 2];
+        sf.texinfo     = &b.texinfo[0];
+        for (int i = 0; i < 3; ++i)
+        {
+            sf.mins[i] = lo[i];
+            sf.maxs[i] = hi[i];
+        }
+        mnode_t& nd     = b.nodes[k];
+        nd              = mnode_t{};
+        nd.plane        = &b.planes[k / 2];
+        nd.firstsurface = static_cast<unsigned>(k);
+        nd.numsurfaces  = 1;
+        for (int i = 0; i < 3; ++i)
+        {
+            nd.minmaxs[i]     = lo[i];
+            nd.minmaxs[3 + i] = hi[i];
+        }
+    }
+    for (za::SizeT k = 0; k < b.nodes.size(); ++k)
+    {
+        mnode_t& nd    = b.nodes[k];
+        nd.children[0] = k + 1 < b.nodes.size() ? &b.nodes[k + 1] : reinterpret_cast<mnode_t*>(&b.leafs[1]);
+        nd.children[1] = reinterpret_cast<mnode_t*>(&b.leafs[1]);
+        if (k + 1 < b.nodes.size())
+        {
+            b.nodes[k + 1].parent = &nd;
+        }
+    }
+    for (mleaf_t& l : b.leafs)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            l.minmaxs[i]     = lo[i];
+            l.minmaxs[3 + i] = hi[i];
+        }
+    }
+    b.mins = lo - 1.f;
+    b.maxs = hi + 1.f;
+    q_snprintf(cm.mod.name, sizeof(cm.mod.name), "*qvrfall/%d", index);
+    brushes::detail::apply(&cm.mod, &b, 0x4800 + index);
+    for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+    {
+        cm.mod.texofs[i] = 0;
+    }
+}
+
+bool uploadCascade(CascadeModel& cm, const Cascade& c, double now, bool hasWorld)
+{
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    if (cm.slot < 0 || cm.slot >= r->slots || !r->lmxy)
+    {
+        return false;
+    }
+    const double age = now - c.t0;
+    if (!c.persistent && (age < 0.0 || age >= c.duration))
+    {
+        return false;
+    }
+    const double fallT  = za::clamp(age / 0.28, 0.0, 1.0);
+    const double curBot = c.top.z + (c.zBot - c.top.z) * (fallT * fallT);
+    double       curTop = c.top.z;
+    if (!c.persistent && age > c.duration - 0.65)
+    {
+        const double u = za::clamp((age - (c.duration - 0.65)) / 0.65, 0.0, 1.0);
+        curTop         = c.top.z + (c.zBot - c.top.z) * (u * u);
+    }
+    if (curTop - curBot < 2.0)
+    {
+        return false;
+    }
+    brushes::detail::Built&                      b          = cm.built;
+    const int                                    firstVert  = r->firstvert + cm.slot * QVR_BRUSH_SLOT_VERTS;
+    const int                                    firstIndex = r->firstindex + cm.slot * QVR_BRUSH_SLOT_INDEXES;
+    za::InPlaceVector<glvert_t, 32>              verts;
+    za::InPlaceVector<unsigned, 48>              indexes;
+    za::InPlaceVector<bmodel_draw_indirect_t, 2> cmds;
+    const float lu = (static_cast<float>(r->lmxy[cm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
+    const float     lv          = (static_cast<float>(r->lmxy[cm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
+                                  static_cast<float>(r->lmheight);
+    const float     hw          = static_cast<float>(c.width * 0.5);
+    const float     cx          = static_cast<float>(c.top.x);
+    const float     cy          = static_cast<float>(c.top.y);
+    const float     leanX       = static_cast<float>(c.dir.x * 8.0);
+    const float     leanY       = static_cast<float>(c.dir.y * 8.0);
+    const float     zHi         = static_cast<float>(curTop);
+    const float     zLo         = static_cast<float>(curBot);
+    const float     vScroll     = static_cast<float>(now) * 1.5f;
+    const glm::vec2 tangents[2] = {glm::vec2{0.70710678f, -0.70710678f}, glm::vec2{0.70710678f, 0.70710678f}};
+
+    bmodel_draw_indirect_t cmd{};
+    cmd.firstIndex    = static_cast<GLuint>(firstIndex);
+    cmd.instanceCount = 1;
+    for (int k = 0; k < 4; ++k)
+    {
+        const int        sheet   = k / 2;
+        const int        side    = k & 1;
+        const glm::vec2& t       = tangents[sheet];
+        const glm::vec3  quad[4] = {
+            {cx - t.x * hw, cy - t.y * hw, zHi},
+            {cx + t.x * hw, cy + t.y * hw, zHi},
+            {cx + leanX + t.x * hw, cy + leanY + t.y * hw, zLo},
+            {cx + leanX - t.x * hw, cy + leanY - t.y * hw, zLo},
+        };
+        const float uVals[4] = {-hw / 128.f, hw / 128.f, hw / 128.f, -hw / 128.f};
+        const float vVals[4] = {zHi / 128.f + vScroll, zHi / 128.f + vScroll, zLo / 128.f + vScroll, zLo / 128.f + vScroll};
+        const int vbase                                     = firstVert + static_cast<int>(verts.size());
+        b.surfaces[static_cast<za::SizeT>(k)].vbo_firstvert = vbase;
+        for (int i = 0; i < 4; ++i)
+        {
+            const int qi = side == 0 ? i : 3 - i;
+            glvert_t  gv{};
+            gv.pos[0] = quad[qi].x;
+            gv.pos[1] = quad[qi].y;
+            gv.pos[2] = quad[qi].z;
+            gv.st[0]  = uVals[qi];
+            gv.st[1]  = vVals[qi];
+            gv.st[2]  = lu;
+            gv.st[3]  = lv;
+            gv.lmofs  = 0.f;
+            gv.styles = 0xffffff00u;
+            VectorCopy(gv.pos, gv.centre);
+            verts.pushBack(gv);
+        }
+        indexes.pushBack(static_cast<unsigned>(vbase));
+        indexes.pushBack(static_cast<unsigned>(vbase + 1));
+        indexes.pushBack(static_cast<unsigned>(vbase + 2));
+        indexes.pushBack(static_cast<unsigned>(vbase));
+        indexes.pushBack(static_cast<unsigned>(vbase + 2));
+        indexes.pushBack(static_cast<unsigned>(vbase + 3));
+    }
+    cmd.count = static_cast<GLuint>(indexes.size());
+    cmds.pushBack(cmd);
+    R_RuntimeBrushUpload(cm.slot,
+                         verts.data(),
+                         static_cast<int>(verts.size()),
+                         indexes.data(),
+                         static_cast<int>(indexes.size()),
+                         cmds.data(),
+                         static_cast<int>(cmds.size()));
+    if (!cm.lightUploaded)
+    {
+        unsigned lightTexel = 0xff585858u;
+        if (hasWorld)
+        {
+            vec3_t       mid = {cx, cy, (zHi + zLo) * 0.5f};
+            vec3_t       rgb = {128.f, 128.f, 128.f};
+            lightcache_t lc{};
+            if (R_LightPointColor(mid, 0.f, &lc, rgb) <= 0)
+            {
+                mid[2] = zHi + 8.f;
+                R_LightPointColor(mid, 0.f, &lc, rgb);
+            }
+            const unsigned r8 = static_cast<unsigned>(za::clamp(rgb[0] * 0.5f, 28.f, 255.f));
+            const unsigned g8 = static_cast<unsigned>(za::clamp(rgb[1] * 0.5f, 28.f, 255.f));
+            const unsigned b8 = static_cast<unsigned>(za::clamp(rgb[2] * 0.5f, 28.f, 255.f));
+            lightTexel        = 0xff000000u | (b8 << 16) | (g8 << 8) | r8;
+        }
+        floodRender.flatLight.assign(static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH), lightTexel);
+        R_RuntimeBrushLightmap(cm.slot, floodRender.flatLight.data(), nullptr);
+        cm.mod.firstcmd = r->firstcmd + cm.slot * QVR_BRUSH_SLOT_CMDS;
+        for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+        {
+            cm.mod.texofs[i] = b.texofs[i];
+        }
+        cm.lightUploaded = true;
+    }
+    return true;
+}
+
 // The models made again from the surfaces (a rise's polygons in slots of up to a slot's vertices and indices).
 void makeModels(Scene& state, bool hasWorld)
 {
@@ -375,6 +649,31 @@ void makeModels(Scene& state, bool hasWorld)
         floodRender.models.pushBack(ZA_MOVE(fm));
         ++state.modelCount;
     }
+    const double now = realtime;
+    for (za::SizeT ci = 0; ci < state.cascades.size() && floodRender.cascades.size() < 8; ++ci)
+    {
+        const Cascade& c = state.cascades[ci];
+        if (!c.persistent && now >= c.t0 + c.duration)
+        {
+            continue;
+        }
+        if (c.source < 0 || static_cast<za::SizeT>(c.source) >= state.sources.size())
+        {
+            continue;
+        }
+        const int slot = brushes::takeRenderSlot();
+        if (slot < 0)
+        {
+            break;
+        }
+        za::UniquePtr<CascadeModel> cm = za::makeUnique<CascadeModel>();
+        cm->slot                       = slot;
+        cm->epoch                      = brushes::slotEpoch();
+        cm->cascade                    = static_cast<int>(ci);
+        fillCascadeModel(*cm, c, state.sources[static_cast<za::SizeT>(c.source)], static_cast<int>(ci));
+        floodRender.cascades.pushBack(ZA_MOVE(cm));
+        ++state.modelCount;
+    }
 }
 
 } // namespace
@@ -386,7 +685,7 @@ void addToScene(bool hasWorld)
     }
     water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
     Scene& state = scene();
-    if (floodRender.models.empty() && state.surfaces.empty())
+    if (floodRender.models.empty() && floodRender.cascades.empty() && state.surfaces.empty() && state.cascades.empty())
     {
         return;
     }
@@ -394,6 +693,10 @@ void addToScene(bool hasWorld)
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
         stale |= m->epoch != brushes::slotEpoch();
+    }
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        stale |= cm->epoch != brushes::slotEpoch();
     }
     if (stale)
     {
@@ -430,6 +733,30 @@ void addToScene(bool hasWorld)
         e.origin[2]                     = static_cast<float>(riseHeight(r, now) - r.level);
         cl_visedicts[cl_numvisedicts++] = &e;
     }
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        if (cl_numvisedicts >= MAX_VISEDICTS || cm->cascade < 0 ||
+            static_cast<za::SizeT>(cm->cascade) >= state.cascades.size())
+        {
+            continue;
+        }
+        const Cascade& c = state.cascades[static_cast<za::SizeT>(cm->cascade)];
+        if (!uploadCascade(*cm, c, now, hasWorld))
+        {
+            continue;
+        }
+        entity_t& e = cm->ent;
+        e.model     = &cm->mod;
+        e.colormap  = vid.colormap;
+        e.alpha     = ENTALPHA_DEFAULT;
+        e.scale     = ENTSCALE_DEFAULT;
+        for (int i = 0; i < 3; ++i)
+        {
+            e.origin[i] = 0.f;
+            e.angles[i] = 0.f;
+        }
+        cl_visedicts[cl_numvisedicts++] = &e;
+    }
 }
 
 void reupload()
@@ -442,6 +769,14 @@ void reupload()
             m->mod.texofs[i] = 0;
         }
     }
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        cm->lightUploaded = false;
+        for (int i = 0; i <= TEXTYPE_COUNT; ++i)
+        {
+            cm->mod.texofs[i] = 0;
+        }
+    }
 }
 
 bool isFloodModel(const qmodel_t* m)
@@ -449,6 +784,13 @@ bool isFloodModel(const qmodel_t* m)
     for (const za::UniquePtr<FloodModel>& fm : floodRender.models)
     {
         if (&fm->mod == m)
+        {
+            return true;
+        }
+    }
+    for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
+    {
+        if (&cm->mod == m)
         {
             return true;
         }

@@ -38,6 +38,7 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
@@ -823,6 +824,25 @@ void parse()
                 {
                     replica.incoming.boxes.pushBack(v);
                 }
+            }
+            break;
+        }
+        case Msg::Liquids:
+        {
+            const int                               cnt = MSG_ReadByte();
+            za::Vector<geomodwater::SavedInjection> list;
+            for (int i = 0; i < cnt && !msg_badread; ++i)
+            {
+                const int x        = MSG_ReadShort();
+                const int y        = MSG_ReadShort();
+                const int z        = MSG_ReadShort();
+                const int contents = static_cast<signed char>(MSG_ReadByte());
+                const int volume   = MSG_ReadShort();
+                list.pushBack(geomodwater::SavedInjection{glm::ivec3{x, y, z}, contents, volume});
+            }
+            if (!msg_badread)
+            {
+                geomodwater::setInjections(list);
             }
             break;
         }

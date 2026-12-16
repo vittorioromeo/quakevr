@@ -33,6 +33,7 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
@@ -261,6 +262,7 @@ struct Slot
     za::Vector<za::Vector<za::U8>> answers;        // pieces as they are it asked for (first)
     za::U64                        bytes{0};
     int                            records{0};
+    za::U32                        liquidSerial{0};
     int piecesSent{0}, piecesHidden{0}; // world piece entities this frame (sent past the PVS)
 };
 
@@ -492,7 +494,8 @@ void noteLoaded()
 
 void serverFrame()
 {
-    if (!sv.active || (!geomod::enabled() && server.history.empty()))
+    const za::U32 liqSerial = geomodwater::injectionSerial();
+    if (!sv.active || (!geomod::enabled() && server.history.empty() && liqSerial == 0))
     {
         return; // (the destructible world off and nothing carved, nor loaded carved: no QVR_SVC_GEOMOD at all)
     }
@@ -519,6 +522,25 @@ void serverFrame()
             head(w, Msg::Live);
             SZ_Write(&c->message, w.b.data(), static_cast<int>(w.b.size()));
             s.live = true;
+        }
+        if (s.liquidSerial != liqSerial && c->message.cursize + 320 < messageRoom)
+        {
+            za::Vector<geomodwater::SavedInjection> list;
+            geomodwater::snapshotInjections(list);
+            Writer w;
+            head(w, Msg::Liquids);
+            const int cnt = za::min(static_cast<int>(list.size()), 32);
+            w.u8(cnt);
+            for (int li = 0; li < cnt; ++li)
+            {
+                w.i16(list[static_cast<za::SizeT>(li)].seed.x);
+                w.i16(list[static_cast<za::SizeT>(li)].seed.y);
+                w.i16(list[static_cast<za::SizeT>(li)].seed.z);
+                w.u8(list[static_cast<za::SizeT>(li)].contents & 0xff);
+                w.i16(list[static_cast<za::SizeT>(li)].volume);
+            }
+            SZ_Write(&c->message, w.b.data(), static_cast<int>(w.b.size()));
+            s.liquidSerial = liqSerial;
         }
         int budget = frameBytes;
         while (budget > 0 && c->message.cursize < messageRoom)

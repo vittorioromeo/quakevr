@@ -81,6 +81,19 @@ void                  meshFaces(za::Vector<MeshFace>& out);
 void inject(const glm::vec3& at, int contents, int volumeCells);
 void clearInjections();
 
+struct SavedInjection
+{
+    glm::ivec3 seed{0};
+    int        contents = 0;
+    int        volume   = 0;
+};
+void                  appendSaveLines(za::String& out);
+void                  readSaveLines(const char* text);
+void                  restoreAfterLoad();
+[[nodiscard]] za::U32 injectionSerial();
+void                  snapshotInjections(za::Vector<SavedInjection>& out);
+void                  setInjections(const za::Vector<SavedInjection>& in);
+
 struct Stats
 {
     int     floods   = 0;   // the liquids flooding (a surface height and kind each)

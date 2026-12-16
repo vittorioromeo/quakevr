@@ -2352,6 +2352,7 @@ const char* saveLines(const char* prefix)
         }
         saveText += "\n";
     }
+    geomodwater::appendSaveLines(saveText);
     return saveText.cStr();
 }
 
@@ -2359,6 +2360,7 @@ void readSaveLines(const char* text)
 {
     pendingBoxes.clear();
     pendingRestore = true;
+    geomodwater::readSaveLines(text);
     for (const char* p = text ? strstr(text, "// qvrgeo ") : nullptr; p; p = strstr(p + 1, "// qvrgeo "))
     {
         double             v[6]{};
@@ -2402,18 +2404,22 @@ void restoreAfterLoad()
     }
     pendingRestore = false;
     reset();
-    if (pendingBoxes.empty() || !serverReady())
+    if (!serverReady())
     {
         return;
     }
-    const za::Vector<glm::dvec3> boxes = pendingBoxes;
-    pendingBoxes.clear();
-    setBoxes(boxes);
-    noteOwners(); // (geomodents: the saved pieces' entities)
-    // (carvebits: what its carves left hanging in the air, before any client has the pieces)
-    (void)carveislands::dropLoaded(static_cast<double>(vr_geomod_island_max.value));
-    geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
-    geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
+    if (!pendingBoxes.empty())
+    {
+        const za::Vector<glm::dvec3> boxes = pendingBoxes;
+        pendingBoxes.clear();
+        setBoxes(boxes);
+        noteOwners(); // (geomodents: the saved pieces' entities)
+        // (carvebits: what its carves left hanging in the air, before any client has the pieces)
+        (void)carveislands::dropLoaded(static_cast<double>(vr_geomod_island_max.value));
+        geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
+        geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
+    }
+    geomodwater::restoreAfterLoad();
 }
 
 } // namespace qvr::geomod

@@ -19,12 +19,13 @@ enum class Kind : za::U8
 // The messages (QVR_SVC_GEOMOD's first byte).
 enum class Msg : za::U8
 {
-    Op     = 1, // an edit to make again: its parameters, the ids its pieces take, its checksum, its rubble
-    Begin  = 2, // pieces as they are: the edit (and its removed ids, checksum) ...
-    Pieces = 3, // ... some of its pieces ...
-    End    = 4, // ... all of them sent
-    Live   = 5, // the history a joining client is sent is all sent: the records after it are new (their rubble thrown)
-    Boxes  = 6, // ... some of its boxes (between Begin and Pieces: a much carved map's list is past a whole message)
+    Op      = 1, // an edit to make again: its parameters, the ids its pieces take, its checksum, its rubble
+    Begin   = 2, // pieces as they are: the edit (and its removed ids, checksum) ...
+    Pieces  = 3, // ... some of its pieces ...
+    End     = 4, // ... all of them sent
+    Live    = 5, // the history a joining client is sent is all sent: the records after it are new (their rubble thrown)
+    Boxes   = 6, // ... some of its boxes (between Begin and Pieces: a much carved map's list is past a whole message)
+    Liquids = 7, // Toolgun-poured liquid injections snapshot
 };
 constexpr int piecesBytes = 1200;  // a Pieces message's pieces, about (each a reliable message's part)
 constexpr int boxesEach   = 25;    // a Boxes message's boxes at most (48 bytes each: about piecesBytes)

@@ -62,6 +62,21 @@ struct ObsidianBox
     glm::dvec3 lo{0.0}, hi{0.0};
 };
 
+// A visual waterfall / pouring stream falling from a breach, ledge spill, or Toolgun pour.
+// Purely visual (no gameplay effect): rendered with the exact liquid texture & SURF_DRAWTURB shader.
+struct Cascade
+{
+    glm::dvec3 top{0.0};
+    double     zBot  = 0.0;
+    double     width = 14.0;
+    glm::dvec2 dir{0.0};
+    int        source     = 0;
+    double     t0         = 0.0;
+    double     duration   = 2.2;
+    bool       persistent = false;
+    double     fxNext     = 0.0;
+};
+
 struct Scene
 {
     za::Vector<SpillFx>     spills;
@@ -69,6 +84,7 @@ struct Scene
     za::Vector<Rise>        rises;
     za::Vector<Surface>     surfaces;
     za::Vector<ObsidianBox> pendingObsidian;
+    za::Vector<Cascade>     cascades;
     // A view which uploads surfaces supplies cleanup for the same map-reset point.
     void (*releaseModels)() = nullptr;
     int        modelCount   = 0;

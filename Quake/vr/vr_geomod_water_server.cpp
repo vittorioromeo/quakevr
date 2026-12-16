@@ -109,6 +109,23 @@ void serverFrame()
         breach(glm::vec3{r.breach}, r.fxCount == 0);
         ++r.fxCount;
     }
+    for (Cascade& c : state.cascades)
+    {
+        if (!c.persistent && now >= c.t0 + c.duration - 0.35)
+        {
+            continue;
+        }
+        if (now < c.t0 + 0.18 || now < c.fxNext)
+        {
+            continue;
+        }
+        c.fxNext = now + 0.25;
+        const glm::vec3       bot{static_cast<float>(c.top.x + c.dir.x * 6.0),
+                                  static_cast<float>(c.top.y + c.dir.y * 6.0),
+                                  static_cast<float>(c.zBot + 2.0)};
+        const progs::ServerVm vm;
+        physics::waterSplash(bot, glm::vec3{0.f, 0.f, 1.f}, 14.f, physics::SplashSound::None);
+    }
 }
 
 bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction)
