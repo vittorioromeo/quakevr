@@ -39,17 +39,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "savedata.h"
 #include "server.h"
 #include "console.h"
-#include "screen.h"
-#include "q_sound.h"
 #include "client.h"
 #include "gl_model.h"
 #include "world.h"
 #include "vr/vr_textedit.h"
-#include "keys.h"
-#include "input.h"
-#include "menu.h"
 #include "vr/vr_profile.h"
 #include "host.h"
+#include "host_local.h"
+#include "keys.h" // MAXCMDLINE
 #include "filelist.h"
 #include "download.h"
 #include "vr/vr_alloccount.h"
@@ -93,23 +90,14 @@ Host_Quit_f
 */
 void Host_Quit_f (void)
 {
-	// QVR BEGIN: an automated test run (the kit's run.ps1, the motion review's child copies: QVR_TEST_BACKGROUND) quits at
-	// once; the confirmation would wait for a key forever where a script closed the console or opened a menu (no map
-	// loaded: "toggleconsole" closes the console that was up; "menu_vr ...").
-	if (key_dest != key_console && cls.state != ca_dedicated && !getenv ("QVR_TEST_BACKGROUND"))
-	{
-		M_Menu_Quit_f ();
+	// QVR BEGIN: a local view can request confirmation and disconnect before shutdown.
+	const host_local_t *local = Host_LocalClient ();
+	if (local && !local->confirmQuit ())
 		return;
-	}
+	VR_TimeQuitBegin ();
+	if (local)
+		local->quit ();
 	// QVR END
-	// QVR BEGIN: quit timing; the quit's last lines not drawn (netmismatch)
-	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times)
-	// QVR: (netmismatch) the lines printed from here on ("Client player removed"...) no longer redraw the screen: each
-	// showed the whole console over its background for a frame (the quit's menu sets key_dest to the console), the
-	// last errors in it flashing past ("red lines written quickly on a background")
-	scr_disabled_for_loading = true;
-	// QVR END
-	CL_Disconnect ();
 	VR_TimeQuitMark ("client disconnected"); // QVR
 	Host_ShutdownServer(false);
 	VR_TimeQuitMark ("server shut down"); // QVR
@@ -1707,12 +1695,10 @@ static void Host_Mapname_f (void)
 		return;
 	}
 
-	if (cls.state == ca_connected)
-	{
-		Con_Printf ("\"mapname\" is \"%s\"\n", cl.mapname);
+	// QVR BEGIN: a remote map belongs to the calling seat.
+	if (Host_LocalClient () && Host_LocalClient ()->printMap (false))
 		return;
-	}
-
+	// QVR END
 	Con_Printf ("no map loaded\n");
 }
 
@@ -2121,24 +2107,21 @@ command from the console.  Active clients are kicked off.
 */
 static void Host_Map_f (void)
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 	int		i;
 	char	name[MAX_QPATH], *p;
 	char	parms[MAX_MAPSTRING] = {0}; // QVR: preserved across nested commands
 
 	if (Cmd_Argc() < 2)	//no map name given
 	{
-		if (cls.state == ca_dedicated)
+		if (!Host_LocalClient ()) // QVR: server console
 		{
 			if (sv.active)
 				Con_Printf ("Current map: %s\n", sv.name);
 			else
 				Con_Printf ("Server not active\n");
 		}
-		else if (cls.state == ca_connected)
-		{
-			Con_Printf ("Current map: %s ( %s )\n", cl.levelname, cl.mapname);
-		}
-		else
+		else if (!local->printMap (true)) // QVR: map of the local connection
 		{
 			Con_Printf ("map <levelname>: start a new server\n");
 		}
@@ -2149,7 +2132,7 @@ static void Host_Map_f (void)
 		return;
 
 	// QVR BEGIN: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
-	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
+	if (local && local->deferLoading ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
 	// Disconnect and game-folder changes can run commands and replace Cmd_Argv.
 	q_strlcpy (name, Cmd_Argv(1), sizeof(name));
@@ -2166,20 +2149,23 @@ static void Host_Map_f (void)
 		return;
 	VR_TimeMark ("map: campaign (game folders)"); // QVR
 
-	VR_OnFreshStart (); // QVR
+	if (local) local->freshStart (); // QVR
 	VR_RunNewGame (name); // QVR: a new game: the run's choices (vr_runsetup.cpp: the Run Setup's, never the last run's)
 	// QVR END
-	cls.demonum = -1;		// stop demo loop in case this fails
+	if (local) local->stopLoop (); // QVR: stop the demo loop in case this fails
 
-	CL_Disconnect ();
+	if (local) local->disconnect (); // QVR: keep music
 	Host_ShutdownServer(false);
 	VR_TutorialSinglePlayer (name); // QVR: the tutorial always a single-player game (vr_gamedir.cpp)
 	VR_TimeMark ("map: disconnect, old server shut down"); // QVR
 
-	if (cls.state != ca_dedicated)
-		IN_Activate();
-	key_dest = key_game;			// remove console or menu
-	SCR_BeginLoadingPlaque ();
+	// QVR BEGIN: input and the plaque belong to the local view.
+	if (local)
+	{
+		local->activate ();
+		local->beginLoading ();
+	}
+	// QVR END
 
 	svs.serverflags = 0;			// haven't completed an episode yet
 	// QVR: name captured before disconnect
@@ -2193,14 +2179,10 @@ static void Host_Map_f (void)
 	if (!sv.active)
 		return;
 
-	if (cls.state != ca_dedicated)
-	{
-		// QVR BEGIN: spawn parameters captured with the map name
-		memcpy (cls.spawnparms, parms, sizeof(parms));
-		// QVR END
-
-		Cmd_ExecuteString ("connect local", src_command);
-	}
+	// QVR BEGIN: spawn parameters captured before disconnect.
+	if (local)
+		local->connectMap (parms);
+	// QVR END
 }
 
 /*
@@ -2247,14 +2229,17 @@ Host_AutoLoad
 */
 static qboolean Host_AutoLoad (void)
 {
+	// QVR BEGIN: autoload prompts are local.
+	const host_local_t *local = Host_LocalClient ();
 	char	cmdline[MAX_QPATH * 2]; // QVR
 
-	if (!sv_autoload.value || !sv.lastsave[0] || svs.maxclients != 1 || cl.intermission)
+	if (!sv_autoload.value || !sv.lastsave[0] || svs.maxclients != 1 || (local && local->intermission ())) // QVR: local intermission
 		return false;
+	// QVR END
 
 	if (sv_autoload.value < 2.f)
 	{
-		if (!SCR_ModalMessage ("Load last save? (y/n)", 0.f))
+		if (!local || !local->confirmLoad ()) // QVR: unattended servers cannot confirm
 		{
 			sv.lastsave[0] = '\0';
 			return false;
@@ -2277,7 +2262,7 @@ static qboolean Host_AutoLoad (void)
 		sv.autoloading = false;
 		// QVR BEGIN: put off for "Loading..." (vr_loading.cpp) is not a failure: the caller's own deferral takes its place and
 		// runs it again then, autoloading
-		if (!VR_LoadingWaiting ())
+		if (!local || !local->loadingWaiting ())
 			Con_Printf ("Autoload failed!\n");
 		// QVR END
 		return false;
@@ -2295,6 +2280,7 @@ Goes to a new map, taking all clients along
 */
 static void Host_Changelevel_f (void)
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 	char	level[MAX_QPATH];
 
 	if (Cmd_Argc() != 2)
@@ -2302,7 +2288,7 @@ static void Host_Changelevel_f (void)
 		Con_Printf ("changelevel <levelname> : continue game on a new level\n");
 		return;
 	}
-	if (!sv.active || cls.demoplayback)
+	if (!sv.active || (local && local->inDemo ())) // QVR: demo playback is local
 	{
 		Con_Printf ("Only the server may changelevel\n");
 		return;
@@ -2319,15 +2305,13 @@ static void Host_Changelevel_f (void)
 	q_strlcpy (level, Cmd_Argv(1), sizeof(level));
 	if (!strcmp (sv.name, level) && Host_AutoLoad ())
 		return;
-	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
+	if (local && local->deferLoading ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
 	VR_TimeLoadCommand (va ("changelevel %s", level)); // QVR: load timing from the command (vr_startup_times)
 
-	if (cls.state != ca_dedicated)
-		IN_Activate();	// -- S.A.
-	key_dest = key_game;	// remove console or menu
+	if (local) local->activate (); // QVR: dismiss console/menu
 	PR_SwitchQCVM(&sv.qcvm);
-	VR_SaveFlashlightState (); // QVR: the flashlight carried over
+	if (local) local->saveEquipment (); // QVR: the flashlight carried over
 	SV_SaveSpawnparms ();
 	SV_SpawnServer (level, -1); // QVR: no save campaign
 	PR_SwitchQCVM(NULL);
@@ -2346,9 +2330,10 @@ Restarts the current server for a dead player
 */
 static void Host_Restart_f (void)
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 	char	mapname[MAX_QPATH];
 
-	if (cls.demoplayback || !sv.active)
+	if (!sv.active || (local && local->inDemo ())) // QVR: demo playback is local
 		return;
 
 	if (cmd_source != src_command)
@@ -2364,7 +2349,7 @@ static void Host_Restart_f (void)
 		return;
 	// QVR END
 
-	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
+	if (local && local->deferLoading ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
 	q_strlcpy (mapname, sv.name, sizeof(mapname));	// mapname gets cleared in spawnserver
 	VR_TimeLoadCommand (va ("restart %s", mapname)); // QVR: load timing from the command (vr_startup_times)
@@ -2375,47 +2360,7 @@ static void Host_Restart_f (void)
 		Host_Error ("cannot restart map %s", mapname);
 }
 
-/*
-==================
-Host_Reconnect_f
-
-This command causes the client to wait for the signon messages again.
-This is sent just before a server changes levels
-==================
-*/
-static void Host_Reconnect_f (void)
-{
-	if (cls.demoplayback)	// cross-map demo playback fix from Baker
-		return;
-
-	if (!CL_SeatHeadless ()) // QVR: (the loading plaque is seat 0's screen)
-		SCR_BeginLoadingPlaque ();
-	CL_ClearSignons ();		// need new connection messages
-}
-
-/*
-=====================
-Host_Connect_f
-
-User command to connect to server
-=====================
-*/
-static void Host_Connect_f (void)
-{
-	char	name[MAX_QPATH];
-
-	cls.demonum = -1;		// stop demo loop in case this fails
-	if (cls.demoplayback)
-	{
-		CL_StopPlayback ();
-		CL_Disconnect ();
-	}
-	q_strlcpy (name, Cmd_Argv(1), sizeof(name));
-	CL_EstablishConnection (name);
-	Host_Reconnect_f ();
-}
-
-
+// QVR: client connection commands registered in cl_host.c.
 /*
 ===============================================================================
 
@@ -2585,12 +2530,14 @@ is saved as a network coop game is, by the level-start autosave alone (Host_Chec
 */
 qboolean Host_SeatsMaySave (const char *name)
 {
-	return CL_SeatsInPlay () <= 1 || !q_strncasecmp (name, "autosave/coop~", 14);
+	const host_local_t *local = Host_LocalClient ();
+	return !local || local->seatsPlaying () <= 1 || !q_strncasecmp (name, "autosave/coop~", 14);
 }
 
 static void Host_SavegameRun (void)
 // QVR END
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 	VR_TRACY_SCOPE("Save game"); // QVR: profiling
 	char		relname[MAX_OSPATH];
 	char		name[MAX_OSPATH];
@@ -2617,7 +2564,7 @@ static void Host_SavegameRun (void)
 	if (VR_RunIronmanRefusesSave ()) // QVR: the run's Ironman: no saving (the quick and auto saves come here too)
 		return;
 
-	if (cl.intermission || VR_ServerIntermission ()) // QVR: the server's QC too (a dedicated server has no client)
+	if ((local && local->intermission ()) || VR_ServerIntermission ()) // QVR: the server's QC too (a dedicated server has no client)
 	{
 		Con_Printf ("Can't save in intermission.\n");
 		return;
@@ -2708,7 +2655,7 @@ static void Host_SavegameRun (void)
 
 	VR_RigStudioBeforeSave (); // QVR: (rigposes) the Rig Studio's Compare grid never in a save
 	PR_SwitchQCVM (&sv.qcvm);
-	VR_SaveFlashlightState (); // QVR: the flashlight saved
+	if (local) local->saveEquipment (); // QVR: the flashlight saved
 	VR_ClimbRopeBeforeSave (); // QVR: (ropefray) loose cut ropes saved as they lie
 	VR_GeomodBeforeSave (); // QVR: (geomodsave) the craters under way and queued carved whole first
 	SaveData_Fill (&save_data);
@@ -2730,6 +2677,7 @@ Host_Loadgame_f
 */
 static void Host_Loadgame_f (void)
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 	VR_TRACY_SCOPE("Load game"); // QVR: profiling
 	static char	*start;
 	
@@ -2774,7 +2722,7 @@ static void Host_Loadgame_f (void)
 		Cvar_SetValueQuick (&nomonsters, 0.f);
 	}
 
-	cls.demonum = -1;		// stop demo loop in case this fails
+	if (local) local->stopLoop (); // QVR: stop the demo loop in case this fails
 
 	q_strlcpy (relname, Cmd_Argv(1), sizeof(relname));
 	COM_AddExtension (relname, ".sav", sizeof(relname));
@@ -2806,14 +2754,14 @@ static void Host_Loadgame_f (void)
 		Host_InvalidateSave (relname);
 		return;
 	}
-	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
+	if (local && local->deferLoading ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
 
 	Con_SafePrintf ("Loading game from ");
 	Con_LinkPrintf (name, "%s", relname);
 	Con_SafePrintf ("...\n");
 
-	SCR_BeginLoadingPlaque ();
+	if (local) local->beginLoading (); // QVR: local plaque
 
 // avoid leaking if the previous Host_Loadgame_f failed with a Host_Error
 	if (start != NULL)
@@ -2824,7 +2772,7 @@ static void Host_Loadgame_f (void)
 	{
 		Con_Printf ("ERROR: couldn't open.\n");
 		Host_InvalidateSave (relname);
-		SCR_EndLoadingPlaque ();
+		if (local) local->endLoading (); // QVR: local plaque
 		return;
 	}
 
@@ -2833,7 +2781,7 @@ static void Host_Loadgame_f (void)
     {
         VR_HeapFree(start);
         start = NULL;
-        SCR_EndLoadingPlaque();
+        if (local) local->endLoading (); // QVR: local plaque
         return;
     }
 	// QVR END
@@ -2854,8 +2802,7 @@ static void Host_Loadgame_f (void)
 			}
 			COM_SwitchGame (com_token);
 			Cbuf_Execute ();
-			if (key_dest == key_menu)
-				M_ToggleMenu_f ();
+			if (local) local->closeMenu (); // QVR: local menu
 		}
 	}
 	else if (version != SAVEGAME_VERSION || kexonly)
@@ -2868,7 +2815,7 @@ static void Host_Loadgame_f (void)
 		else
 			Host_Error ("Savegame is version %i, not %i", version, expected);
 		Host_InvalidateSave (relname);
-		SCR_EndLoadingPlaque ();
+		if (local) local->endLoading (); // QVR: local plaque
 		return;
 	}
 	data = COM_ParseStringNewline (data);
@@ -2888,7 +2835,7 @@ static void Host_Loadgame_f (void)
 	{
 		VR_HeapFree (start);
 		start = NULL;
-		SCR_EndLoadingPlaque ();
+		if (local) local->endLoading (); // QVR: local plaque
 		return;
 	}
 
@@ -2902,7 +2849,7 @@ static void Host_Loadgame_f (void)
 			coopclients, svs.maxclientslimit);
 		VR_HeapFree (start);
 		start = NULL;
-		SCR_EndLoadingPlaque ();
+		if (local) local->endLoading (); // QVR: local plaque
 		return;
 	}
 	keepclients = coopclients > 1 && sv.active && svs.maxclients == coopclients;
@@ -2910,7 +2857,7 @@ static void Host_Loadgame_f (void)
 	if (!keepclients)
 	{
 	// Note: calling CL_Disconnect instead of CL_Disconnect_f to avoid stopping the music
-		CL_Disconnect ();
+		if (local) local->disconnect (); // QVR: keep music
 		if (sv.active)
 			Host_ShutdownServer (false);
 		if (svs.maxclients != q_max (coopclients, 1))
@@ -2929,7 +2876,7 @@ static void Host_Loadgame_f (void)
 
 	PR_SwitchQCVM(&sv.qcvm);
 	VR_OnBeginLoadGame (); // QVR
-	VR_OnFreshStart (); // QVR
+	if (local) local->freshStart (); // QVR
 	SV_SpawnServer (mapname, savedCampaign); // QVR: campaign captured by this load
 
 	if (!sv.active)
@@ -2937,7 +2884,7 @@ static void Host_Loadgame_f (void)
 		PR_SwitchQCVM(NULL);
 		VR_HeapFree (start); // QVR: was free (counted)
 		start = NULL;
-		SCR_EndLoadingPlaque ();
+		if (local) local->endLoading (); // QVR: local plaque
 		Con_Printf ("Couldn't load map\n");
 		return;
 	}
@@ -3034,15 +2981,9 @@ static void Host_Loadgame_f (void)
 		}
 		PR_SwitchQCVM (NULL);
 	}
-	else if (cls.state != ca_dedicated)
-	{
-		CL_EstablishConnection ("local");
-		Host_Reconnect_f ();
-	}
+	if (local)
+		local->finishLoad (!keepclients);
 	// QVR END
-
-	if (cls.state != ca_dedicated && key_dest == key_game)
-		IN_Activate(); // moved to here from M_Load_Key()
 }
 
 //============================================================================
@@ -3058,7 +2999,7 @@ static void Host_Name_f (void)
 
 	if (Cmd_Argc () == 1)
 	{
-		Con_Printf ("\"name\" is \"%s\"\n", cl_name.string);
+		Con_Printf ("\"name\" is \"%s\"\n", Cvar_VariableString ("_cl_name")); // QVR: registered profile cvar
 		return;
 	}
 	if (Cmd_Argc () == 2)
@@ -3069,10 +3010,10 @@ static void Host_Name_f (void)
 
 	if (cmd_source == src_command)
 	{
-		if (Q_strcmp(cl_name.string, newName) == 0)
+		if (Q_strcmp(Cvar_VariableString ("_cl_name"), newName) == 0) // QVR: registered profile cvar
 			return;
 		Cvar_Set ("_cl_name", newName);
-		if (cls.state == ca_connected)
+		if (Host_LocalClient () && Host_LocalClient ()->connected ()) // QVR: sending seat
 			Cmd_ForwardToServer ();
 		return;
 	}
@@ -3103,7 +3044,7 @@ static void Host_Say(qboolean teamonly)
 
 	if (cmd_source == src_command)
 	{
-		if (cls.state != ca_dedicated)
+		if (Host_LocalClient ()) // QVR: local chat
 		{
 			Cmd_ForwardToServer ();
 			return;
@@ -3166,7 +3107,7 @@ static void Host_Say(qboolean teamonly)
 	}
 	host_client = save;
 
-	if (cls.state == ca_dedicated)
+	if (!Host_LocalClient ()) // QVR: server console
 		Sys_Printf("%s", &text[1]);
 }
 
@@ -3258,7 +3199,8 @@ static void Host_Color_f(void)
 
 	if (Cmd_Argc() == 1)
 	{
-		Con_Printf ("\"color\" is \"%i %i\"\n", ((int)cl_color.value) >> 4, ((int)cl_color.value) & 0x0f);
+		const int color = (int)Cvar_VariableValue ("_cl_color"); // QVR: registered profile cvar
+		Con_Printf ("\"color\" is \"%i %i\"\n", color >> 4, color & 0x0f); // QVR
 		Con_Printf ("color <0-13> [0-13]\n");
 		return;
 	}
@@ -3283,7 +3225,7 @@ static void Host_Color_f(void)
 	if (cmd_source == src_command)
 	{
 		Cvar_SetValue ("_cl_color", playercolor);
-		if (cls.state == ca_connected)
+		if (Host_LocalClient () && Host_LocalClient ()->connected ()) // QVR: sending seat
 			Cmd_ForwardToServer ();
 		return;
 	}
@@ -3328,10 +3270,11 @@ Host_Pause_f
 */
 static void Host_Pause_f (void)
 {
+	const host_local_t *local = Host_LocalClient (); // QVR: optional presentation
 //ericw -- demo pause support (inspired by MarkV)
-	if (cls.demoplayback)
+	if (local && local->inDemo ()) // QVR: local playback
 	{
-		cls.demopaused = !cls.demopaused;
+		local->pauseDemo (); // QVR: current demo
 		return;
 	}
 
@@ -3634,10 +3577,10 @@ static void Host_Kick_f (void)
 	if (i < svs.maxclients)
 	{
 		if (cmd_source == src_command)
-			if (cls.state == ca_dedicated)
+			if (!Host_LocalClient ()) // QVR: server console
 				who = "Console";
 			else
-				who = cl_name.string;
+				who = Cvar_VariableString ("_cl_name"); // QVR: registered profile cvar
 		else
 			who = save->name;
 
@@ -3939,7 +3882,13 @@ static void Host_Give_f (void)
 	//johnfitz
 }
 
-static edict_t	*FindViewthing (void)
+// QVR BEGIN: client model preview commands use only the selected frame and precache index.
+qboolean Host_ServerRunning (void)
+{
+	return sv.active;
+}
+
+float *Host_ViewFrame (int *index)
 {
 	int		i;
 	edict_t	*e = NULL;
@@ -3959,209 +3908,12 @@ static edict_t	*FindViewthing (void)
 	}
 
 	PR_SwitchQCVM(NULL);
-	return e;
-}
-
-/*
-==================
-Host_Viewmodel_f
-==================
-*/
-static void Host_Viewmodel_f (void)
-{
-	edict_t	*e;
-	qmodel_t	*m;
-
-	e = FindViewthing ();
 	if (!e)
-		return;
-
-	m = Mod_ForName (Cmd_Argv(1), false);
-	if (!m)
-	{
-		Con_Printf ("Can't load %s\n", Cmd_Argv(1));
-		return;
-	}
-
-	PR_SwitchQCVM(&sv.qcvm);
-	e->v.frame = 0;
-	cl.model_precache[(int)e->v.modelindex] = m;
-	PR_SwitchQCVM(NULL);
+		return NULL;
+	*index = (int)e->v.modelindex;
+	return &e->v.frame;
 }
-
-/*
-==================
-Host_Viewframe_f
-==================
-*/
-static void Host_Viewframe_f (void)
-{
-	edict_t	*e;
-	int		f;
-	qmodel_t	*m;
-
-	e = FindViewthing ();
-	if (!e)
-		return;
-	m = cl.model_precache[(int)e->v.modelindex];
-
-	f = atoi(Cmd_Argv(1));
-	if (f >= m->numframes)
-		f = m->numframes - 1;
-
-	e->v.frame = f;
-}
-
-static void PrintFrameName (qmodel_t *m, int frame)
-{
-	aliashdr_t 			*hdr;
-	maliasframedesc_t	*pframedesc;
-
-	hdr = (aliashdr_t *)Mod_Extradata (m);
-	if (!hdr)
-		return;
-	pframedesc = &hdr->frames[frame];
-
-	Con_Printf ("frame %i: %s\n", frame, pframedesc->name);
-}
-
-/*
-==================
-Host_Viewnext_f
-==================
-*/
-static void Host_Viewnext_f (void)
-{
-	edict_t	*e;
-	qmodel_t	*m;
-
-	e = FindViewthing ();
-	if (!e)
-		return;
-	m = cl.model_precache[(int)e->v.modelindex];
-
-	e->v.frame = e->v.frame + 1;
-	if (e->v.frame >= m->numframes)
-		e->v.frame = m->numframes - 1;
-
-	PrintFrameName (m, e->v.frame);
-}
-
-/*
-==================
-Host_Viewprev_f
-==================
-*/
-static void Host_Viewprev_f (void)
-{
-	edict_t	*e;
-	qmodel_t	*m;
-
-	e = FindViewthing ();
-	if (!e)
-		return;
-
-	m = cl.model_precache[(int)e->v.modelindex];
-
-	e->v.frame = e->v.frame - 1;
-	if (e->v.frame < 0)
-		e->v.frame = 0;
-
-	PrintFrameName (m, e->v.frame);
-}
-
-/*
-===============================================================================
-
-DEMO LOOP CONTROL
-
-===============================================================================
-*/
-
-/*
-==================
-Host_Startdemos_f
-==================
-*/
-static void Host_Startdemos_f (void)
-{
-	int		i, c;
-
-	if (cls.state == ca_dedicated)
-		return;
-
-	c = Cmd_Argc() - 1;
-	if (c > MAX_DEMOS)
-	{
-		Con_Printf ("Max %i demos in demoloop\n", MAX_DEMOS);
-		c = MAX_DEMOS;
-	}
-	Con_Printf ("%i demo(s) in loop\n", c);
-
-	for (i = 1; i < c + 1; i++)
-		q_strlcpy (cls.demos[i-1], Cmd_Argv(i), sizeof(cls.demos[0]));
-
-	if (!sv.active && cls.demonum != -1 && !cls.demoplayback)
-	{
-		/* QVR: the attract-mode demos never play (the author's decision, 2026-11-19: neither on PC nor Quest, VR or
-		   flat; cl_startdemos is ignored): startdemos (quake.rc, a mod's quake.rc) goes straight to the menu. An
-		   explicit playdemo, timedemo or demos still plays. */
-		Cbuf_InsertText ("menu_main\n");
-		cls.demonum = -1; // QVR: was the cl_startdemos check and CL_NextDemo
-		return;
-	}
-	else
-	{
-		cls.demonum = -1;
-	}
-}
-
-/*
-==================
-Host_Demos_f
-
-Return to looping demos
-==================
-*/
-static void Host_Demos_f (void)
-{
-	if (cls.state == ca_dedicated)
-		return;
-	if (cls.demonum == -1)
-		cls.demonum = 1;
-	CL_Disconnect_f ();
-	CL_NextDemo ();
-}
-
-/*
-==================
-Host_Stopdemo_f
-
-Return to looping demos
-==================
-*/
-static void Host_Stopdemo_f (void)
-{
-	if (cls.state == ca_dedicated)
-		return;
-	if (!cls.demoplayback)
-		return;
-	CL_StopPlayback ();
-	CL_Disconnect ();
-}
-
-/*
-==================
-Host_Resetdemos
-
-Clear looping demo list (called on game change)
-==================
-*/
-void Host_Resetdemos (void)
-{
-	memset (cls.demos, 0, sizeof (cls.demos));
-	cls.demonum = 0;
-}
+// QVR END
 
 //=============================================================================
 
@@ -4173,6 +3925,10 @@ Host_InitCommands
 void Host_InitCommands (void)
 {
 	Host_InitSaveThread ();
+	// QVR BEGIN: presentation commands only exist on interactive hosts.
+	if (Host_LocalClient ())
+		Host_LocalClient ()->initCommands ();
+	// QVR END
 
 	Cmd_AddCommand ("maps", Host_Maps_f); //johnfitz
 	Cmd_AddCommand ("mods", Host_Mods_f); //johnfitz
@@ -4189,8 +3945,7 @@ void Host_InitCommands (void)
 	Cmd_AddCommand ("map", Host_Map_f);
 	Cmd_AddCommand ("restart", Host_Restart_f);
 	Cmd_AddCommand ("changelevel", Host_Changelevel_f);
-	Cmd_AddCommand ("connect", Host_Connect_f);
-	Cmd_AddCommand_Console ("reconnect", Host_Reconnect_f);
+	// QVR: connect and reconnect are local commands.
 	Cmd_AddCommand_ClientCommand ("name", Host_Name_f);
 	Cmd_AddCommand_ClientCommand ("noclip", Host_Noclip_f);
 	Cmd_AddCommand_ClientCommand ("setpos", Host_SetPos_f); //QuakeSpasm
@@ -4210,13 +3965,7 @@ void Host_InitCommands (void)
 	Cmd_AddCommand ("save", Host_Savegame_f);
 	Cmd_AddCommand_ClientCommand ("give", Host_Give_f);
 
-	Cmd_AddCommand ("startdemos", Host_Startdemos_f);
-	Cmd_AddCommand ("demos", Host_Demos_f);
-	Cmd_AddCommand ("stopdemo", Host_Stopdemo_f);
-
-	Cmd_AddCommand ("viewmodel", Host_Viewmodel_f);
-	Cmd_AddCommand ("viewframe", Host_Viewframe_f);
-	Cmd_AddCommand ("viewnext", Host_Viewnext_f);
-	Cmd_AddCommand ("viewprev", Host_Viewprev_f);
+	// QVR: demo loop commands registered by the client.
+	// QVR: viewthing preview commands registered there too.
 }
 
