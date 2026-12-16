@@ -29,7 +29,6 @@ rnd-wrapper Quake/vr/vr_smoulder.cpp 1  # rnd() over the file's own stream (sequ
 
 # --- strings-copy: use strings:: (vr_strings.hpp), mdlbuild::nearestNormal, vrstats::quantileSorted
 strings-copy Quake/vr/vr_agglitch.cpp 1  # not merged yet (inventory F17: rank rule may differ from vrstats::quantileSorted)
-strings-copy Quake/vr/vr_aglegs.cpp 1  # a lambda named lower (a bone test), not string lowering
 strings-copy Quake/vr/vr_box3d_diag_perf.cpp 1  # not merged yet (inventory F17: rank rule may differ from vrstats::quantileSorted)
 strings-copy Quake/vr/vr_crash.cpp 2  # signal-safe appendf (no allocation): kept on purpose
 strings-copy Quake/vr/vr_files.cpp 1  # a char lowering lambda for glob matching

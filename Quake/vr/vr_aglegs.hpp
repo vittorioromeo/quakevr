@@ -25,7 +25,7 @@
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
-#include "Zancle/Vocabulary/Span.hpp"
+#include "vr_leg_skin.hpp"
 
 
 namespace qvr::aglegs
@@ -34,8 +34,7 @@ namespace qvr::aglegs
 inline constexpr int blockRows = 22; // the instance's leg rows after the arms' (vr_animsmooth.cpp, RigLeg)
 
 [[nodiscard]] bool enabled();
-// Reports a prepared skin without triggering a load (rig coverage check).
-bool hasSkin(const qmodel_t* model); // vr_aglegs
+
 
 // A take now (QC VR_AGP_Pose: sent with the body's turn): its weight (0 standing .. 1 at its lowest) and its reaching
 // hand (0 right, 1 left).
@@ -53,9 +52,6 @@ struct Take
     float     armLen{0.f};
     glm::vec3 torso{0.f};
 };
-
-// Alias vertices with x >= 8.5 belong to a leg. The upload supplies the row offset in w.
-za::Span<const glm::vec4> restRows(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig);
 
 // relinkSkinned: `e`'s legs posed now for its take (`kind` agpose's), its frame's bones `posed` (before any turn), its
 // drawn place (origin, yaw: the floor's traces). Out: each bone's turn carried by the pelvis (the legs' own: none),

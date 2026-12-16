@@ -48,9 +48,9 @@ Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for
 Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics for sun volume columns.
 Quake/vr/vr_ambient.cpp|gridProbesSite jobs::Site Process-wide worker statistics for model light grid probes.
 Quake/vr/vr_ambient.cpp|gridClearSite jobs::Site Process-wide worker statistics for model light grid cells.
-Quake/vr/vr_animsmooth.cpp|placesSite jobs::Site Process-wide worker statistics for anim smooth rebuild places.
-Quake/vr/vr_animsmooth.cpp|refitSite jobs::Site Process-wide worker statistics for anim smooth rebuild refits.
-Quake/vr/vr_animsmooth.cpp|rigsSite jobs::Site Process-wide worker statistics for anim smooth rigs.
+Quake/vr/vr_anim_geometry.cpp|placesSite jobs::Site Process-wide worker statistics for anim smooth rebuild places.
+Quake/vr/vr_anim_geometry.cpp|refitSite jobs::Site Process-wide worker statistics for anim smooth rebuild refits.
+Quake/vr/vr_anim_geometry.cpp|rigsSite jobs::Site Process-wide worker statistics for anim smooth rigs.
 Quake/vr/vr_ao.cpp|gatherSite jobs::Site Process-wide worker statistics for ao occluders' gather.
 Quake/vr/vr_ao.cpp|bakeSite jobs::Site Process-wide worker statistics for ao bake.
 Quake/vr/vr_audio.cpp|audioSources jobs::Site Process-wide worker statistics for audio sources.
@@ -441,7 +441,7 @@ Quake/vr/vr_anchor_mesh.cpp|anchorCache Cache Anchors depend on model files and 
 Quake/vr/vr_animsmooth.cpp|restBuffers Cache Animation rest data is shared by rigs.
 Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, released at map change.
 Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
-Quake/vr/vr_animsmooth.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
+Quake/vr/vr_anim_geometry.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
 Quake/vr/vr_ao.cpp|aoScratch Scratch Reusable ao buffers, released at map change.
 Quake/vr/vr_audio_io.cpp|bandLimitTables Cache Filter coefficients are shared by all sources in the mixer.
 Quake/vr/vr_audio_io.cpp|bandLimitScratch Scratch Reusable spatial audio band-limiting buffers, released at map change.
@@ -572,7 +572,7 @@ Quake/vr/vr_view.cpp|scratch Scratch Reusable view hands buffers, released at ma
 Quake/vr/vr_weaponfx.cpp|weaponfxScratch Scratch Reusable weaponfx buffers, released at map change.
 Quake/vr/vr_wounds.cpp|woundsScratch Scratch Reusable wounds buffers, released at map change.
 Quake/vr/vr_animsmooth.cpp|smoothDebug Cache Counters are shared across animation diagnostics on one map.
-Quake/vr/vr_animsmooth.cpp|smoothCache Cache Smooth rig data follows the models and game directory.
+Quake/vr/vr_anim_geometry.cpp|smoothCache Cache Smooth rig data follows the models and game directory.
 Quake/vr/vr_box3d_api.cpp|gunShapes Cache Collision shape data belongs to the loaded model set.
 Quake/vr/vr_hull_query.cpp|built Cache Map brushes back the collision queries of every actor.
 Quake/vr/vr_hull.cpp|tree Cache One spatial index serves the map.
@@ -611,6 +611,9 @@ Quake/vr/vr_dazzle_test.cpp|sweep TestFixture The sweep measures successive load
 Quake/vr/vr_arm_skin.cpp|cache AssetCache Rest vertices and bone bindings belong to the loaded model and survive queued pose jobs. Clear on rig or model reload.
 Quake/vr/vr_agarms.cpp|armPoses ClientScene The animated arm pose and its reuse interval belong to the same entity across views.
 Quake/vr/vr_aglegs.cpp|legPoses ClientScene All views see the same planted feet and lean for each animated entity.
-Quake/vr/vr_aglegs.cpp|legModels AssetCache Leg skin weights are loaded once for each rig and invalidated on model reload.
+Quake/vr/vr_leg_skin.cpp|legModels AssetCache Leg skin weights are loaded once for each rig and invalidated on model reload.
 Quake/vr/vr_agarms.cpp|batch ClientScene The queued jobs reference the current scene's entities. Each worker owns a distinct job.
 Quake/vr/vr_agarms.cpp|soloJob ClientScene The immediate main-thread solve holds references to the current scene.
+Quake/vr/vr_animsmooth.cpp|stats ClientMetrics Spline and vertex measurements accumulate until the animation info command.
+Quake/vr/vr_agarms.cpp|state ClientMetrics Pose timings, hash comparisons and reach measurements accumulate across map loads.
+Quake/vr/vr_aglegs.cpp|aglegsState ClientMetrics Per-kind knee and lean measurements accumulate until cleared by their report.

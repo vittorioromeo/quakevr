@@ -10,13 +10,10 @@ server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
 server -> client ?bladeWoundAge@bloodstream@qvr@@YAMH@Z
 server -> client ?bone@drawnpose@qvr@@YA?AW4Source@12@HHAEAURigid@rigpose@2@AEAM@Z
 server -> client ?bore@carveview@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MPEBDI@Z
-server -> client ?capturedPoints@animsmooth@qvr@@YA_NNPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clearLocalHistory@tips@qvr@@YAXPEBD@Z
-server -> client ?clientLerp@hitmodel@qvr@@YA_NPEAUentity_s@@AEAUDrawnLerp@12@@Z
 server -> client ?clientParts@cheats@qvr@@YAXH_N@Z
 server -> client ?connected@disarmview@qvr@@YA_NXZ
 server -> client ?connected@localeffects@qvr@@YA_NXZ
-server -> client ?connectedView@detail@hitmodel@qvr@@YA_NXZ
 server -> client ?crossLocalHose@adtank@qvr@@YAHHHAEBU?$vec@$02M$0A@@glm@@0MAEAU34@AEAM@Z
 server -> client ?current@hands@qvr@@YAAEAUState@12@XZ
 server -> client ?current@selfshot@qvr@@YA?AV?$InPlaceVector@UCapsule@selfshot@qvr@@$06@za@@XZ
@@ -31,7 +28,6 @@ server -> client ?drawnBody@playerhit@qvr@@YA_NHAEBUPose@12@AEBU?$vec@$02M$0A@@g
 server -> client ?drawnBone@rig2@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@4@@Z
 server -> client ?drawnHandFromHead@agarms@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@AEAH@Z
 server -> client ?drawnHead@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
-server -> client ?drawnPoints@animsmooth@qvr@@YA_NPEBUentity_s@@HHMPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPose@axestick@qvr@@YA?AW4Placement@12@HHPEBUqmodel_s@@AEAUPose@12@@Z
 server -> client ?drawnPose@seatobs@qvr@@YA_NHHPEBUqmodel_s@@AEAY02M1@Z
 server -> client ?drawnTugStretch@ragdoll@qvr@@YA_NHHAEAM00@Z
@@ -87,7 +83,6 @@ server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?playerBox@teleport@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
-server -> client ?prepareModels@animsmooth@qvr@@YAXPEBQEAUqmodel_s@@@Z
 server -> client ?printPins@foegrab@qvr@@YAXXZ
 server -> client ?qcHold@posestudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHH@Z
 server -> client ?qcHold@rigstudio@qvr@@YA_NHHHAEAU?$vec@$02M$0A@@glm@@@Z
@@ -114,8 +109,6 @@ server -> client ?sceneLine@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$0
 server -> client ?seatLimit@seatobs@qvr@@YAHXZ
 server -> client ?selfViewTest_f@portals@qvr@@YAXXZ
 server -> client ?sendForTest@teleport@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@@Z
-server -> client ?serverBox@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@AEAU?$vec@$02M$0A@@glm@@2@Z
-server -> client ?serverPoints@animsmooth@qvr@@YA_NPEAUqmodel_s@@AEBUServerLerp@12@PEAU?$vec@$02M$0A@@glm@@HPEBH@Z
 server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
 server -> client ?shot_f@portals@qvr@@YAXXZ
 server -> client ?showForTest@teleport@qvr@@YAXAEBUAim@12@H@Z
@@ -137,14 +130,11 @@ server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?viewInfo_f@portals@qvr@@YAXXZ
-server -> client ?viewTriangles@detail@hitmodel@qvr@@YA_NHPEBUqmodel_s@@AEAUFrameInfo@123@AEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 server -> client ?wallPush@handpose@qvr@@YA?AU?$vec@$02M$0A@@glm@@H@Z
 server -> client ?wantsEvents@motion@qvr@@YA_NXZ
-server -> client ?watchEntity@detail@hitmodel@qvr@@YAXH@Z
 server -> client ?watchGetup@ragdoll@qvr@@YAXHNN@Z
 server -> client ?weaponTurnInHand@view@qvr@@YA?AU?$mat@$02$02M$0A@@glm@@H@Z
 server -> client ?whyName@flathand@qvr@@YAPEBDW4Why@12@@Z
-server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
 server -> client VR_MapLoadingDone

@@ -1,6 +1,6 @@
 // vr_hitmodel.cpp -- see vr_hitmodel.hpp.
 
-#include "vr_engine_render.hpp"
+#include "vr_model_lerp.h"
 #include "q_types.h"
 #include "vr_geom_closest.hpp"
 #include "vr_tracy.h"
@@ -1824,9 +1824,7 @@ bool drawnVertexPoints(edict_t* ent, const DrawnLerp& lerp, const int* verts, in
     }
     // The vertices as the shader draws them (the spline, the swing, the rebuild: the renderer's own rows), when the
     // client entity is drawn with this model (a listen server's: the same model, the same header)
-    if (!d.skinned && lerp.entity && vr_armour_on_drawn.value != 0.f && lerp.entity->model &&
-        Mod_Extradata(lerp.entity->model) == static_cast<const void*>(d.hdr) &&
-        animsmooth::drawnPoints(lerp.entity, lerp.pose1, lerp.pose2, lerp.blend, verts, n, out))
+    if (!d.skinned && lerp.sample && lerp.sample(lerp, d.hdr, verts, n, out))
     {
         for (int i = 0; i < n; i++)
         {

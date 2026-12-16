@@ -4,7 +4,6 @@
 #include "q_types.h"
 #include "vr_hitmodel_internal.hpp"
 #include "glm/fwd.hpp"
-#include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
 #include <stdlib.h> // (getenv: QVR_HITMODEL_BOXCHECK)
 #include <glm/mat3x3.hpp>
@@ -55,16 +54,15 @@ namespace qvr::hitmodel
 using namespace detail;
 
 
-void zonesCheck_f()
+void detail::checkZones(bool connected, const ZoneReport& report)
 {
-    if (!sv.active || !connectedView())
+    if (!sv.active || !connected)
     {
         Con_Printf("vr_hitzones_check: no local game\n");
         return;
     }
     qcvm_t* oldvm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldvm);
-    const auto&  report  = zoneReport();
     const func_t fn      = progs::findFunction("PositionalPointRegion");
     int          checked = 0, mismatch = 0, boundary = 0;
     if (fn)
@@ -210,7 +208,7 @@ CheckTotals checkTotals;
 
 } // namespace
 
-void check_f()
+void detail::checkView(bool connected, TriangleReader viewTriangles)
 {
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
@@ -218,7 +216,7 @@ void check_f()
         return;
     }
     auto& [sum, worst, sumRaw, worstRaw, count, calls, worstName] = checkTotals;
-    if (!sv.active || !connectedView())
+    if (!sv.active || !connected)
     {
         Con_Printf("vr_hitmodel_check: no local game\n");
         return;
@@ -453,10 +451,8 @@ void bench_f()
 namespace
 {
 
-struct LerpWatch
+struct LerpWatch : WatchFrame
 {
-    int                   num{0};
-    double                lastTime{-1.0};
     za::Vector<glm::vec3> mesh, hit;                // the last frame's vertices: drawn, the hit model's
     za::Vector<float> meshSteps, hitSteps, offsets; // per frame: mean vertex step (drawn, hit model), mean drawn-hit gap
     float armour{0.f};                              // the armour's lerp's largest mean distance from the drawn body
@@ -486,7 +482,7 @@ constexpr float lerpDriftMost  = 2.5f;  // units: the drawn-hit gap's spread ove
                                         // fraction of a frame behind the server's: a lerp begun out of turn differs)
 constexpr int lerpLeastFrames = 8;
 
-void drawnLerpWatch_f()
+void drawnLerpWatch_f(void (*watchEntity)(int))
 {
     if (Cmd_Argc() < 2)
     {
@@ -633,22 +629,23 @@ void registerDiagCommands()
         boxCheckMode = za::clamp(Q_atoi(env), 0, 3);
     }
     Cmd_AddCommand("vr_hitmodel_boxcheck", boxCheck_f);
-    Cmd_AddCommand("vr_drawnlerp_watch", drawnLerpWatch_f);
     Cmd_AddCommand("vr_hitmodel_bench", bench_f);
     Cmd_AddCommand("vr_hitmodel_stats", stats_f);
-    Cmd_AddCommand("vr_hitmodel_check", check_f);
-    Cmd_AddCommand("vr_hitzones_check", zonesCheck_f);
 }
 
 } // namespace qvr::hitmodel
 
 namespace qvr::hitmodel::detail
 {
-int watchedNumber()
+void watchLerp(void (*watchEntity)(int))
 {
-    return lerpWatch.num;
+    drawnLerpWatch_f(watchEntity);
 }
-void sampleDraw(int num, double time, const DrawnLerp& drawn, const entity_s* e)
+const WatchFrame& watchedFrame()
+{
+    return lerpWatch;
+}
+void sampleDraw(int num, double time, const DrawnLerp& drawn, const DrawnLerp& armour, CaptureReader capturedPoints)
 {
     LerpWatch& w = lerpWatch;
     if (num != w.num || time == w.lastTime || !sv.active)
@@ -669,9 +666,8 @@ void sampleDraw(int num, double time, const DrawnLerp& drawn, const entity_s* e)
         d.build                = 0u;
     }
     // The drawn lerp, and the armour's (read again as the armour read it before the draw), laid on the model.
-    DrawnLerp armour;
-    Drawn     m = d, a = d;
-    if (!relerp(m, drawn) || !clientLerp(const_cast<entity_s*>(e), armour) || !relerp(a, armour))
+    Drawn m = d, a = d;
+    if (!relerp(m, drawn) || !relerp(a, armour))
     {
         return;
     }
@@ -690,7 +686,7 @@ void sampleDraw(int num, double time, const DrawnLerp& drawn, const entity_s* e)
     }
     w.shader.resize(static_cast<za::SizeT>(nv));
     if (static_cast<int>(w.armourPts.size()) == nv && w.lastTime >= 0.0 &&
-        qvr::animsmooth::capturedPoints(w.lastTime, w.all.data(), nv, w.shader.data()))
+        capturedPoints(w.lastTime, w.all.data(), nv, w.shader.data()))
     {
         double sum = 0.;
         for (za::SizeT i = 0; i < static_cast<za::SizeT>(nv); i++)

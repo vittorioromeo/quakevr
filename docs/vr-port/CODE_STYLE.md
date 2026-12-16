@@ -547,6 +547,7 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 | QC functions the engine calls every frame | a `progs::Bindings` member resolved once per map (`bindings().arenaCards.CardSerial`), never `findFunction("...")` per frame | `vr_progs.hpp` |
 | work done at each map load, in order | a row of `prewarmSteps` (vr_main.cpp `VR_NewMap`) | `vr_main.cpp` |
 | a new view entity (hands, weapons, body parts) | a member of `Entities` listed in `Entities::members` at its place in the draw order (`zip(a, b)` for arrays visited per index); `forEachEntity` walks the list, a static_assert fails on a member left out | `vr_view_internal.hpp` |
+| client diagnostic totals sampled across maps | `mem::ClientMetrics<T>`, explicitly cleared by the report | `vr_client_metrics.hpp` |
 | one client scene shared by all local views, keyed by entity and cleared on client world reset | `mem::ClientScene<T>` for presentation data such as NPC poses. Use per-seat storage for player input and view state. | `vr_client_scene.hpp` |
 | state forgotten with the server's world or when the client's state is cleared (a map, a loaded game) | a `mem::Reset` next to the state (`ResetEvent::ServerWorld` / `ClientState`, its phase); per-map data rebuilt: compare `worldGeneration()` (with the world pointer) | `vr_mem.hpp`, `vr_main.hpp` |
 

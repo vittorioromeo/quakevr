@@ -55,7 +55,7 @@ bool hostedShape(int num, playerhit::Shape& s, glm::vec3& origin);
 const za::Vector<Event>& recentEvents(double now);
 const za::Vector<Zone>*  recentZones();
 const ZoneReport&        zoneReport();
-bool                     connectedView();
+
 struct FrameInfo
 {
     glm::vec3 origin;
@@ -66,8 +66,16 @@ struct FrameInfo
     glm::vec3 angles, currentangles, previousangles, previousorigin, currentorigin;
     double    movelerpstart;
 };
-bool viewTriangles(int num, const qmodel_s* model, FrameInfo& e, za::Vector<glm::vec3>& drawn);
-void watchEntity(int num);
-void sampleDraw(int num, double time, const DrawnLerp& drawn, const entity_s* e);
-int  watchedNumber();
+using TriangleReader = bool (*)(int, const qmodel_s*, FrameInfo&, za::Vector<glm::vec3>&);
+using CaptureReader  = bool (*)(double, const int*, int, glm::vec3*);
+void checkView(bool connected, TriangleReader triangles);
+void checkZones(bool connected, const ZoneReport& report);
+void watchLerp(void (*watchEntity)(int));
+void sampleDraw(int num, double time, const DrawnLerp& drawn, const DrawnLerp& armour, CaptureReader capturedPoints);
+struct WatchFrame
+{
+    int    num{0};
+    double lastTime{-1.0};
+};
+const WatchFrame& watchedFrame();
 } // namespace qvr::hitmodel::detail

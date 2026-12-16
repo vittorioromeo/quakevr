@@ -1,6 +1,7 @@
 // vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; archive/ROUND22.md, "Armed humanoids' arms:
 // posed and skinned").
 
+#include "vr_client_metrics.hpp"
 #include <stdio.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -305,7 +306,7 @@ struct ArmMeasurements
     unsigned long long msgHash{14695981039346656037ull};
     int                msgN{0};
 };
-ArmMeasurements state;
+mem::ClientMetrics<ArmMeasurements> state;
 
 
 // vr_agarms_hash: `n` bytes at `p` into hash `h` (FNV-1a).
@@ -3701,7 +3702,7 @@ int qvr::agarms::oldWays()
 void qvr::agarms::resetModels()
 {
     armPoses.clear();
-    state = ArmMeasurements{};
+    state.clear();
 }
 
 extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); // (vr_monstermods.cpp)
