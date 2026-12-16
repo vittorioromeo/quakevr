@@ -236,7 +236,15 @@ void addTo(ShowHand& h, int what, const glm::vec3& a, const glm::vec3& b, float 
 
 } // namespace
 
-void qvr::meleeshow::add(int seatIndex, int hand, int what, const glm::vec3& a, const glm::vec3& b, float v)
+namespace qvr::meleeshow
+{
+void addImpl(int seatIndex, int hand, int what, const glm::vec3& a, const glm::vec3& b, float v);
+void hostedFoeImpl(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v);
+int  foeDrawnFramesImpl();
+int  foeDrawnSegmentsImpl();
+} // namespace qvr::meleeshow
+
+void qvr::meleeshow::addImpl(int seatIndex, int hand, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
     if (vr_debug_melee_blades.value == 0.f || hand < 0 || hand > 1)
     {
@@ -319,7 +327,7 @@ void askFoes()
 
 } // namespace
 
-void qvr::meleeshow::hostedFoe(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
+void qvr::meleeshow::hostedFoeImpl(int ent, int what, const glm::vec3& a, const glm::vec3& b, float v)
 {
     seat::forEachLocalSeat([&](const SeatCtx& ctx) { keepFoe(overlays.get(ctx).trails().foes, ent, what, a, b, v); });
 }
@@ -352,12 +360,12 @@ void qvr::meleeshow::parseFoes()
     }
 }
 
-int qvr::meleeshow::foeDrawnFrames()
+int qvr::meleeshow::foeDrawnFramesImpl()
 {
     return viewOverlay().trails().foes.drawnFrames;
 }
 
-int qvr::meleeshow::foeDrawnSegments()
+int qvr::meleeshow::foeDrawnSegmentsImpl()
 {
     return viewOverlay().trails().foes.drawnSegments;
 }

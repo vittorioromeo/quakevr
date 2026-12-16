@@ -1514,7 +1514,7 @@ Quake/vr/vr_builtins_agpose.inc|@qcvm 15
 Quake/vr/vr_builtins_agpose.inc|@sv 3
 Quake/vr/vr_builtins_agpose.inc|agp 1
 Quake/vr/vr_builtins_agthink.inc|@qcvm 2
-Quake/vr/vr_builtins_client.cpp|@cls 2
+Quake/vr/vr_builtins_client.cpp|@cls 1
 Quake/vr/vr_builtins_held.inc|@qcvm 10
 Quake/vr/vr_builtins_held.inc|@sv 25
 Quake/vr/vr_builtins_held.inc|agpsScoped 1
@@ -3466,7 +3466,6 @@ Quake/vr/vr_progs.cpp|@qcvm 37
 Quake/vr/vr_progs.cpp|@sv 38
 Quake/vr/vr_progs.cpp|extSpawnParms 1
 Quake/vr/vr_progs.cpp|gameCodeChecked 1
-Quake/vr/vr_progs.cpp|gameCodeNotice 1
 Quake/vr/vr_progs.cpp|loadingSaveGame 1
 Quake/vr/vr_progs.cpp|probeRandom 1
 Quake/vr/vr_progs.cpp|probing 1

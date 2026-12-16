@@ -60,12 +60,12 @@ void quad(za::Vector<gfx::Vertex>& out, const glm::vec3 (&p)[4], const glm::vec4
 
 } // namespace
 
-void line(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
+void lineImpl(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
     mine().queue.pushBack({a, b, width, colorA, colorB, false});
 }
 
-void point(const glm::vec3& p, float size, const glm::vec4& color)
+void pointImpl(const glm::vec3& p, float size, const glm::vec4& color)
 {
     mine().queue.pushBack({p, p, size, color, color, true});
 }
@@ -81,7 +81,7 @@ void glowPoint(const glm::vec3& p, float size, const glm::vec4& color)
     mine().queue.pushBack({p, p, size, {glm::vec3{color}, 0.f}, {glm::vec3{color}, 0.f}, true, true});
 }
 
-void sceneLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
+void sceneLineImpl(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
     mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true});
 }
@@ -101,7 +101,7 @@ void sceneOverPoint(const glm::vec3& p, float size, const glm::vec4& color)
     mine().queue.pushBack({p, p, size, color, color, true, false, true, true});
 }
 
-void triangle(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec4& color, bool xray)
+void triangleImpl(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec4& color, bool xray)
 {
     auto& out = mine().surfaces[xray];
     out.pushBack({a, {}, color});

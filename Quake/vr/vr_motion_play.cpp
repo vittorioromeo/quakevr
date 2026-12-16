@@ -1496,7 +1496,7 @@ double displayTimeFor(double time)
                : time;
 }
 
-bool gameClockFixed()
+bool gameClockFixedImpl()
 {
     // hostFrameTime's cases that don't read the frame's wall-clock time (a take in watch mode waits for the wall clock).
     if (state == State::Idle)
@@ -1620,7 +1620,7 @@ void playServerFrame()
     }
 }
 
-int playbackTarget()
+int playbackTargetImpl()
 {
     return state != State::Idle ? targetEnt : 0;
 }

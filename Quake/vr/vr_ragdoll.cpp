@@ -897,7 +897,7 @@ void recordGetup()
 
 } // namespace
 
-void watchGetup(int num, double from, double until)
+void watchGetupImpl(int num, double from, double until)
 {
     if (getupWatch.num > 0)
     {

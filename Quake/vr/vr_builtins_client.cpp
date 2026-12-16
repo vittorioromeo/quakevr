@@ -6,7 +6,6 @@
 #include "vr_animrec.hpp"
 #include "vr_flatxhair.hpp"
 #include "vr_flatgrenade.hpp"
-extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 namespace qvr::localeffects
 {
 namespace
@@ -24,25 +23,6 @@ void withView(int seatIndex, Fn fn)
     });
 }
 } // namespace
-// The client's own cvars the QC reads, which a dedicated server (no renderer, no view) never registers: registered
-// there at their defaults when the QC asks for them, so that its QC reads Quake's defaults (and its tests do not count
-// them as unknown names: MP B11 part 2). Elsewhere: none.
-[[nodiscard]] const cvar_t* dedicatedClientCvar(const char* name)
-{
-    if (cls.state != ca_dedicated)
-    {
-        return nullptr;
-    }
-    for (cvar_t* v : {&r_wateralpha, &v_iyaw_level, &v_iroll_level, &v_ipitch_level})
-    {
-        if (q_strcasecmp(v->name, name) == 0)
-        {
-            Cvar_RegisterVariable(v);
-            return v;
-        }
-    }
-    return nullptr;
-}
 
 bool connected()
 {

@@ -348,13 +348,13 @@ void print(const Reading& r, const char* what)
 
 } // namespace
 
-bool on()
+bool onImpl()
 {
     return vr_dirparry_debug.value != 0.f;
 }
 
 
-void observe(const Segment& line)
+void observeSegmentImpl(const Segment& line)
 {
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
@@ -523,7 +523,7 @@ static float measure(const SeatCtx& ctx, double now, const Span& span)
     return error;
 }
 
-float observe(double now, const Span& span)
+float observeSpanImpl(double now, const Span& span)
 {
     float worst = -1.f;
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
@@ -564,7 +564,7 @@ void drawnMatrix(const entity_t* e, const float* matrix)
 }
 
 
-bool observe(double now, const Verdict& note)
+bool observeVerdictImpl(double now, const Verdict& note)
 {
     bool sent = false;
     seat::forEachLocalSeat([&](const SeatCtx& ctx)

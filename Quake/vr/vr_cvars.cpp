@@ -1425,6 +1425,34 @@ void registerCvars()
     Cmd_AddCommand("vr_config_defaults", configDefaults_f);
 }
 
+namespace localeffects
+{
+namespace
+{
+cvar_t ded_r_wateralpha   = {"r_wateralpha", "1", CVAR_NONE};
+cvar_t ded_v_iyaw_level   = {"v_iyaw_level", "0.3", CVAR_NONE};
+cvar_t ded_v_iroll_level  = {"v_iroll_level", "0.1", CVAR_NONE};
+cvar_t ded_v_ipitch_level = {"v_ipitch_level", "0.3", CVAR_NONE};
+} // namespace
+
+const cvar_t* dedicatedClientCvar(const char* name)
+{
+    if (!isDedicated)
+    {
+        return nullptr;
+    }
+    for (cvar_t* v : {&ded_r_wateralpha, &ded_v_iyaw_level, &ded_v_iroll_level, &ded_v_ipitch_level})
+    {
+        if (q_strcasecmp(v->name, name) == 0)
+        {
+            Cvar_RegisterVariable(v);
+            return v;
+        }
+    }
+    return nullptr;
+}
+} // namespace localeffects
+
 } // namespace qvr
 
 // Host_WriteConfigurationToFile, before the game folder's config is written over: the settings another copy of the

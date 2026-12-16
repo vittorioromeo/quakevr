@@ -25,7 +25,7 @@
 namespace qvr::cheats
 {
 // The client's parts: cleared, or counted.
-void clientParts(int bits, bool clear)
+void clientPartsImpl(int bits, bool clear)
 {
     if (cls.state == ca_dedicated)
     {

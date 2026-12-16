@@ -40,7 +40,7 @@ bool checkSeatPins(const SeatCtx& first, const SeatCtx& second)
     return ok;
 }
 #endif
-void printPins()
+void printPinsImpl()
 {
     seat::forEachLocalSeat([](const SeatCtx& ctx)
     {

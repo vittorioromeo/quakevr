@@ -94,7 +94,13 @@ extern "C" void VR_AD_TintBlend(float* r, float* g, float* b, float* a, float pe
 }
 
 // Debug: the tint AD asks for and the one drawn (vr_ad_tint_info).
-void qvr::ad::tintInfo()
+namespace qvr::ad
+{
+void skyFogInfoImpl();
+void tintInfoImpl();
+} // namespace qvr::ad
+
+void qvr::ad::tintInfoImpl()
 {
     const auto& tintState = tintForView();
     Con_Printf("adtint: stat %d %d (%s), shown %.1f (%.0f %.0f %.0f), scale %.2f, blend alpha %.3f\n",
@@ -109,7 +115,7 @@ void qvr::ad::tintInfo()
                V_SeatView()->blend[3]);
 }
 
-void qvr::ad::skyFogInfo()
+void qvr::ad::skyFogInfoImpl()
 {
     Con_Printf("adskyfog: stat %g, sky fog drawn %g (the map's own: -1)\n",
                cl.statsf[protocol::STAT_QVR_ADSKYFOG],

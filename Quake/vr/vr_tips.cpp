@@ -633,7 +633,7 @@ void drawShowing()
 }
 
 } // namespace
-void clearLocalHistory(const char* mapName)
+void clearLocalHistoryImpl(const char* mapName)
 {
     loadSeen();
     const za::String       prefix = za::String{mapName}; // (the key's map is cl.mapname, the same name: seenKeyOf)

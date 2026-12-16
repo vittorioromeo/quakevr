@@ -61,7 +61,7 @@ ViewStats& viewStats()
 {
     return local().view;
 }
-void observeCarve(int seat, const glm::vec3& centre)
+void observeCarveImpl(int seat, const glm::vec3& centre)
 {
     if (seat < 0 || seat != CL_SeatIndex())
         return;

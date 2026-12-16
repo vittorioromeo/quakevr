@@ -80,7 +80,7 @@ void applyClient(const int s, clientseat_t& net, za::Vector<Item>& items)
 
 } // namespace
 
-void applyToSeats(const qmodel_t* world, za::U32 grid, za::U32 serial, za::Vector<Item>& items)
+void applyToSeatsImpl(const qmodel_t* world, za::U32 grid, za::U32 serial, za::Vector<Item>& items)
 {
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {

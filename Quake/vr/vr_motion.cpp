@@ -2235,11 +2235,11 @@ void frame()
     text3d::queueOverlay(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, rec == Rec::Off ? 0.05f : 0.07f);
 }
 
-bool wantsEvents()
+bool wantsEventsImpl()
 {
     return armedOrRecording() || playing() || replayWanted();
 }
-void recordEvent(Event&& e)
+void recordEventImpl(Event&& e)
 {
     frameEvents.pushBack(ZA_MOVE(e));
 }

@@ -16,7 +16,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 namespace qvr::carveview
 {
-void replicaBrushes(See see)
+void replicaBrushesImpl(See see)
 {
     for (int e = 1; e < cl.num_entities; ++e)
     {
@@ -45,7 +45,7 @@ constexpr int islandChunks = 12; // carveislands: the most debris chunks a cut's
 // carveislands: the taken islands' pieces as debris (the client's own, as a crater's rubble: vr_rubble.cpp's chunks
 // of each piece's texture and size, falling from where it hung, pushed a little away from the hole at `from`); an
 // island under vr_geomod_island_small just goes. `bits` emptied.
-void throwIslands(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed)
+void throwIslandsImpl(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed)
 {
     const float small  = static_cast<float>(vr_geomod_island_small.value);
     int         thrown = 0;
@@ -69,18 +69,18 @@ void throwIslands(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 s
     bits.clear();
 }
 
-void bore(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed)
+void boreImpl(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed)
 {
     if (cls.state == ca_connected && !cls.demoplayback)
         drillfx::carved(centre, normal, radius, texture, seed);
 }
-void rubbleFx(za::Vector<IslandBit>& bits,
-              const glm::dvec3&      centre,
-              const glm::dvec3&      normal,
-              double                 radius,
-              za::U32                seed,
-              const char*            texture,
-              double                 standOff)
+void rubbleFxImpl(za::Vector<IslandBit>& bits,
+                  const glm::dvec3&      centre,
+                  const glm::dvec3&      normal,
+                  double                 radius,
+                  za::U32                seed,
+                  const char*            texture,
+                  double                 standOff)
 {
     if (cls.state != ca_connected || cls.demoplayback)
     {

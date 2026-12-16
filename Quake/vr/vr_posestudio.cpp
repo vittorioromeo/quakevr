@@ -4299,7 +4299,7 @@ void init()
     poselive::init();
 }
 
-glm::vec3 qcHold(int ent, int kind, int klass)
+glm::vec3 qcHoldImpl(int ent, int kind, int klass)
 {
     // (its class noted: the subject's poses listed from it)
     ClassNote* slot = nullptr;

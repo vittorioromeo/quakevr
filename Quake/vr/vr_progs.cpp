@@ -508,8 +508,12 @@ namespace
 
 // The game code's check (checkGameCode): what was said last (its source, kind and missing fields), said again only when
 // that changes (the progs load at every map); and its centre print for the player, once in the game (takeLoadNotice).
-za::String gameCodeChecked;
-za::String gameCodeNotice;
+struct GameCodeState
+{
+    za::String checked;
+    za::String notice;
+};
+GameCodeState gameCodeChecked;
 
 // Whether the progs.dat loaded is this build's (the 1.0.0 report "guns can only be grabbed as props", a player who had
 // built a pre-release: another folder's progs.dat, or id's, ran with this engine). Said in the console (a condump has
@@ -551,11 +555,11 @@ void checkGameCode(const Bindings& b)
 #undef QVR_FIELD
     }
     const char* key = va("%s|%d|%d", source, b.isVrProgs ? 1 : 0, missing);
-    if (gameCodeChecked == key)
+    if (gameCodeChecked.checked == key)
     {
         return;
     }
-    gameCodeChecked = za::String{key};
+    gameCodeChecked.checked = za::String{key};
     // (quakevr the game: the last of the game dirs. A mod over it, "-game quakevr -game <mod>", brings its own progs.)
     const char* games  = com_gamenames;
     const char* last   = ZA_STRRCHR(games, ';');
@@ -572,7 +576,7 @@ void checkGameCode(const Bindings& b)
             "props. The quakevr folder searched has none: start Quake VR with the shortcut its installer made, "
             "or from the folder it is installed in; \"path\" lists the folders searched.\n",
             source);
-        gameCodeNotice = za::String{
+        gameCodeChecked.notice = za::String{
             "Quake VR's game code was not found\nWeapons are only props: start Quake VR\n"
             "with its installer's shortcut (console: path)"};
     }
@@ -587,7 +591,7 @@ void checkGameCode(const Bindings& b)
             missing,
             total,
             firstMissing);
-        gameCodeNotice = za::String{
+        gameCodeChecked.notice = za::String{
             "Quake VR's game code is from another build\nWeapons may misbehave: start Quake VR\n"
             "with its installer's shortcut (console: path)"};
     }
@@ -1261,12 +1265,12 @@ void qvr::progs::gameCode_f()
     }
     else
     {
-        const bool noticed = gameCodeNotice.empty(); // (its centre print not again)
-        gameCodeChecked.clear();                     // (said again)
+        const bool noticed = gameCodeChecked.notice.empty(); // (its centre print not again)
+        gameCodeChecked.checked.clear();                     // (said again)
         checkGameCode(sv_bindings);
         if (noticed)
         {
-            gameCodeNotice.clear();
+            gameCodeChecked.notice.clear();
         }
     }
     Cbuf_InsertText("path\n");
@@ -1275,7 +1279,7 @@ void qvr::progs::gameCode_f()
 // Save and code warnings belong to the host's UI. A remote player can own server slot zero.
 const char* qvr::clientworld::takeLoadNotice()
 {
-    za::String& notice = !saveInfo.notice.empty() ? saveInfo.notice : gameCodeNotice;
+    za::String& notice = !saveInfo.notice.empty() ? saveInfo.notice : gameCodeChecked.notice;
     if (notice.empty())
         return nullptr;
     const char* text = va("%s", notice.cStr());

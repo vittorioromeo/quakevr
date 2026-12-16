@@ -239,6 +239,7 @@
 #include "vr_voicenotes.hpp"
 #include "vr_local_events.hpp"
 #include "vr_derived_models.hpp"
+#include "vr_client_view_sink.hpp"
 #include "vr_rubble.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_flatsight.hpp"
@@ -2663,6 +2664,7 @@ extern "C" void VR_ClientAttach()
          carveview::lightAt});
     brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
     derivedModels::attachClient({rubble::derivedFile, textweaks::paletteOf});
+    clientview::attachAll();
     clientworld::attachLocalView();
     ragdoll::attachLocalView();
 }
@@ -3941,7 +3943,11 @@ extern "C" int VR_ServerFrameOverride(double* frametime)
     return qvr::motion::serverFrameOverride(*frametime);
 }
 
-bool qvr::debugViewInGame()
+namespace qvr
+{
+bool debugViewInGameImpl();
+}
+bool qvr::debugViewInGameImpl()
 {
     return key_dest == key_game;
 }

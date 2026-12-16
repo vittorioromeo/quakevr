@@ -509,13 +509,15 @@ void    barShownElsewhere(); // (below: the collision wait's frame, a frame of t
 
 // The headset (VR running, or started for it at a start) and the window (flat-screen, or the desktop beside VR; not
 // the Quest's immersive app: VR_NoWindow).
-extern "C" int VR_MapLoadingWanted(void)
+namespace qvr::shaderload
+{
+int mapLoadingWantedImpl()
 {
     return qvr::vr_load_panel.value != 0.f && cls.state != ca_dedicated &&
            (qvr::backend() || host_framecount == 0 || !VR_NoWindow());
 }
 
-extern "C" int VR_MapLoadingFrame(const char* heading, const char* detail, double done, double seconds)
+int mapLoadingFrameImpl(const char* heading, const char* detail, double done, double seconds)
 {
     if (!VR_MapLoadingWanted())
     {
@@ -543,7 +545,7 @@ extern "C" int VR_MapLoadingFrame(const char* heading, const char* detail, doubl
     return shown; // (none shown, e.g. flat-screen, the headset asleep or a mock backend that doesn't pace: the caller sleeps)
 }
 
-extern "C" void VR_MapLoadingDone(const char* map, double seconds)
+void mapLoadingDoneImpl(const char* map, double seconds)
 {
     if (mapWait.frames)
     {
@@ -556,6 +558,7 @@ extern "C" void VR_MapLoadingDone(const char* map, double seconds)
     }
     mapWait = MapWait{};
 }
+} // namespace qvr::shaderload
 
 // The whole load's panel (flatloadbar, archive/ROUND26.md): his flat vrstart took 13 s with nothing shown (the entities' spawn
 // 6.2 s, the model light grid rebuilt 5.1 s). While a map load runs (from its command, vr_startup.cpp's timing, to its
