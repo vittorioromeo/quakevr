@@ -50,6 +50,7 @@ haptic-direct Quake/vr/vr_menuui.cpp 1  # ungated or combined-condition be->hapt
 haptic-direct Quake/vr/vr_shock.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 
 # --- qcvm-push: use progs::ServerVm vm; (vr_progs.hpp)
+qcvm-push Quake/vr/vr_box3d_diag_player.cpp 1  # Regression fixture deliberately clears the VM for render-time foothold traces. ServerVm would hide the crash.
 qcvm-push Quake/vr/vr_builtins.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_crates.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_debris.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)

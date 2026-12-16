@@ -220,9 +220,23 @@ void approach_f()
     }
     const PropShape shape = propShape(prop, world->slots[NUM_FOR_EDICT(prop)], mins, maxs);
     const float     reach = glm::length(glm::vec3{shape.half}) + 48.f;
-    const float     z     = prop->v.absmin[2] - p->v.mins[2] + 2.f;
-    int             met   = 0;
-    double          lo = 1e300, hi = -1e300;
+    // Reproduce avatar foot placement after the hosted world trace has restored the render context.
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "feet"))
+    {
+        const glm::vec3     centre{shape.centre};
+        qvr::box3d::PropHit hit;
+        bool                inside = false;
+        qcvm_t*             saved;
+        PR_PushQCVM(nullptr, &saved);
+        const bool top     = qvr::box3d::propTrace(centre + glm::vec3{0.f, 0.f, reach}, centre, hit, inside) && !inside;
+        const int  number  = hit.num;
+        const bool overlap = qvr::box3d::propTrace(centre, centre, hit, inside) && inside;
+        PR_PopQCVM(saved);
+        Con_Printf("vr_physics_approach: feet ray=%d overlap=%d\n", top && number == NUM_FOR_EDICT(prop), overlap);
+    }
+    const float z   = prop->v.absmin[2] - p->v.mins[2] + 2.f;
+    int         met = 0;
+    double      lo = 1e300, hi = -1e300;
     for (int k = 0; k < 16; k++)
     {
         const float a = static_cast<float>(k) * glm::pi<float>() / 8.f;

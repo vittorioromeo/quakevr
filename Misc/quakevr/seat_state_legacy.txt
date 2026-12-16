@@ -1461,7 +1461,7 @@ Quake/vr/vr_box3d_ragtool.cpp|@sv 1
 Quake/vr/vr_box3d_ragtool.cpp|drawWidth 1
 Quake/vr/vr_box3d_ragtool.cpp|supportScratch 1
 Quake/vr/vr_box3d_standing.cpp|@SV_Move 3
-Quake/vr/vr_box3d_standing.cpp|@qcvm 16
+Quake/vr/vr_box3d_standing.cpp|@qcvm 15
 Quake/vr/vr_box3d_step.cpp|@SV_Move 1
 Quake/vr/vr_box3d_step.cpp|@qcvm 35
 Quake/vr/vr_box3d_step.cpp|@sv 3
