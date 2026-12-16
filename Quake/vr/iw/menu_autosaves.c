@@ -6,7 +6,7 @@
 /* LOAD AUTOSAVE MENU */ // QVR
 
 // QVR: Load Autosave (the main menu's row, Options > Saves and Autosaves, menu_autosaves) and the death menu (single
-// player, dead for vr_death_menu_delay seconds: M_CheckDeathMenu; player feedback: an autosave in an ambush trapped
+// player, on request or after vr_death_menu_delay in Automatic mode: M_CheckDeathMenu; player feedback: an autosave in an ambush trapped
 // them). The rotating autosaves (vr_continue.cpp), newest first, each in two lines: its map and title; health, armor,
 // time into the level and how long ago. The death menu has Respawn (as fire does: the last save loaded, sv_autoload,
 // else the level again) and Restart the Level above them; Back from it to the dead player (a press opens it again: only
@@ -34,7 +34,26 @@ static struct
 	int			*shown;			// the autosaves listed (VEC): those the filter panel's text matches (menufilter3)
 	int			filterversion;	// the text they are for (VR_ListFilterVersion; -1: listed again)
 	qboolean	scrollgrab;		// the scrollbar dragged
+	double protectUntil;
+	qboolean released, prompted;
+	int deaths, elapsed, kills, monsters, secrets, totalSecrets, difficulty;
+	char level[MAX_QPATH], cause[96];
 } autosavesmenu;
+
+static qboolean M_DeathAcceptDown (void)
+{
+	return Key_Seat ()->down[K_MOUSE1] || Key_Seat ()->down[K_ENTER] ||
+		Key_Seat ()->down[K_KP_ENTER] || Key_Seat ()->down[K_ABUTTON];
+}
+
+// Gate the whole overlay, including quickload, before any toolbar can take the opening click.
+static qboolean M_DeathGuard (int key)
+{
+	if (m_state != m_autosaves || !autosavesmenu.death ||
+		(key != K_MOUSE1 && key != K_ENTER && key != K_KP_ENTER && key != K_ABUTTON))
+		return false;
+	return !autosavesmenu.released || realtime < autosavesmenu.protectUntil;
+}
 
 // Load Autosave has the filter panel; the death menu not (its rows few and urgent). (vr_menu_listfilter.inc)
 int M_Autosaves_Filterable (void)
@@ -118,12 +137,12 @@ static int M_Autosaves_TitleY (void)
 	float top, bottom;
 
 	M_Autosaves_Bounds (&top, &bottom);
-	return (int) top + AUTOSAVES_PAD;
+	return (int) top + AUTOSAVES_PAD + (autosavesmenu.death && bottom-top>280.f ? 28 : 0);
 }
 
 static int M_Autosaves_Top (void)
 {
-	return M_Autosaves_TitleY () + AUTOSAVES_TITLEH;
+	return M_Autosaves_TitleY () + AUTOSAVES_TITLEH + (autosavesmenu.death ? 54 : 0);
 }
 
 // How many rows the canvas has room for, below the title (the scrollbar beside them says there are more).
@@ -132,7 +151,7 @@ static int M_Autosaves_Visible (void)
 	float top, bottom;
 
 	M_Autosaves_Bounds (&top, &bottom);
-	return q_max (3, (int) (bottom - 8 - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
+	return q_max (autosavesmenu.death ? 2 : 3, (int) (bottom - 8 - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
 }
 
 // The rows' right (menu x): the scrollbar's column, inside the centre area (listpanelpos: the filter panel stands in
@@ -187,6 +206,8 @@ static void M_Menu_Autosaves_Open (qboolean death)
 	m_state = m_autosaves;
 	m_entersound = true;
 	autosavesmenu.death = death;
+	autosavesmenu.protectUntil = realtime + 0.35;
+	autosavesmenu.released = false;
 	autosavesmenu.count = VR_AutosaveListRefresh ();
 	autosavesmenu.filterversion = -1; // (listed again: M_Autosaves_Filter)
 	autosavesmenu.scrollgrab = false;
@@ -209,6 +230,11 @@ static void M_Autosaves_Close (void)
 }
 
 // A line cut to the canvas's right edge from x.
+static int M_DeathLeft (void)
+{
+	return M_Autosaves_Right () >= 410 ? -80 : 10;
+}
+
 static void M_Autosaves_Print (int x, int y, qboolean white, const char *text)
 {
 	drawtransform_t transform;
@@ -218,7 +244,7 @@ static void M_Autosaves_Print (int x, int y, qboolean white, const char *text)
 
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	chars = CLAMP (8, (M_Autosaves_Right () - 10 - x) / 8, (int) sizeof (line) - 1); // (short of the scrollbar)
+	chars = CLAMP (8, ((autosavesmenu.death ? 320-M_DeathLeft() : M_Autosaves_Right ()) - 10 - x) / 8, (int) sizeof (line) - 1); // (short of the scrollbar)
 	q_strlcpy (line, text, sizeof (line));
 	if ((int) strlen (line) > chars)
 		line[chars] = 0;
@@ -228,10 +254,41 @@ static void M_Autosaves_Print (int x, int y, qboolean white, const char *text)
 		M_Print (x, y, line);
 }
 
+static void M_DeathSummary (int y)
+{
+	const char *skills[] = {"Easy", "Normal", "Hard", "Nightmare"};
+	const char *labels[] = {"Time", "Kills", "Secrets", "Deaths", "Skill"};
+	char values[5][24];
+	int i;
+	const char *cause = autosavesmenu.cause[0] ? autosavesmenu.cause : "You fell in battle";
+	int cell = (160 - M_DeathLeft ()) * 2 / 5;
+	int x0 = 160 - cell*5/2;
+	int font = cell > 60 ? 8 : 6;
+	int size = (int)strlen(cause)*8 > cell*5 ? 6 : 8;
+	M_PrintWhiteEx (160 - size * (int)strlen (cause) / 2, y, size, cause);
+	q_snprintf (values[0], sizeof(values[0]), "%d:%02d", autosavesmenu.elapsed / 60, autosavesmenu.elapsed % 60);
+	q_snprintf (values[1], sizeof(values[1]), "%d/%d", autosavesmenu.kills, autosavesmenu.monsters);
+	q_snprintf (values[2], sizeof(values[2]), "%d/%d", autosavesmenu.secrets, autosavesmenu.totalSecrets);
+	q_snprintf (values[3], sizeof(values[3]), "%d", autosavesmenu.deaths);
+	q_strlcpy (values[4], skills[autosavesmenu.difficulty], sizeof(values[4]));
+	Draw_Fill (x0, y+13, cell*5, 35, 0, .66f);
+	Draw_Fill (x0, y+13, cell*5, 1, 106, .9f);
+	Draw_Fill (x0, y+47, cell*5, 1, 106, .9f);
+	for (i=0;i<5;i++)
+	{
+		int x = x0+cell/2+cell*i;
+		if (i) Draw_Fill (x0+i*cell, y+18, 1, 25, 106, .5f);
+		M_PrintEx (x - font*(int)strlen(labels[i])/2, y+19, font, labels[i]);
+		M_PrintWhiteEx (x - font*(int)strlen(values[i])/2, y+33, font, values[i]);
+	}
+}
+
 void M_Autosaves_Draw (void)
 {
 	const char *title = autosavesmenu.death ? "You Died" : "Load Autosave";
 	char line1[96], line2[96], scope[64];
+	const int left = autosavesmenu.death ? M_DeathLeft () : 10;
+	const int textX = left + (autosavesmenu.death ? 20 : 14);
 	int i, row, y, visible = M_Autosaves_Visible (), titley = M_Autosaves_TitleY (), rowstop = M_Autosaves_Top ();
 
 	if (VR_BigFont_CanDraw (title))
@@ -241,6 +298,11 @@ void M_Autosaves_Draw (void)
 		M_PrintWhiteEx (160 - 8 * (int) strlen (title), titley + 4, 16, title);
 
 	M_Autosaves_ClampFirst ();
+	if (autosavesmenu.death)
+	{
+		if (!M_DeathAcceptDown ()) autosavesmenu.released = true;
+		M_DeathSummary (titley + AUTOSAVES_TITLEH);
+	}
 	if (!Key_Seat ()->down[K_MOUSE1])
 		autosavesmenu.scrollgrab = false;
 	for (i = 0; i < visible; i++)
@@ -249,6 +311,14 @@ void M_Autosaves_Draw (void)
 		if (row >= M_Autosaves_Rows ())
 			break;
 		y = rowstop + i * AUTOSAVES_ROWH + 5; // (two lines 9 apart in the row's middle, a gap above and below)
+		if (autosavesmenu.death)
+		{
+			const int width = 2 * (160 - left);
+			const qboolean selected = row == autosavesmenu.cursor;
+			Draw_Fill (left, y-2, width, 26, selected ? 68 : 0, selected ? .58f : .45f);
+			Draw_Fill (left, y-2, 2, 26, selected ? 79 : 106, .9f);
+			if (selected) M_PrintWhite (left+6, y+7, ">");
+		}
 		if (row == M_Autosaves_ScopeRow ())
 		{
 			VR_AutosaveListScope (scope, sizeof (scope));
@@ -259,30 +329,28 @@ void M_Autosaves_Draw (void)
 				q_snprintf (line2, sizeof (line2), "Select: all games (%d more)", VR_AutosaveListHidden ());
 			else
 				q_strlcpy (line2, "Select: all games", sizeof (line2));
-			M_Autosaves_Print (24, y + 1, true, line1);
-			M_Autosaves_Print (24, y + 10, false, line2);
+			M_Autosaves_Print (textX, y + 1, true, line1);
+			M_Autosaves_Print (textX, y + 10, false, line2);
 		}
 		else if (row < M_Autosaves_Actions ())
 		{
-			if (row == 0)
-				M_Autosaves_Print (24, y + 6, true, VR_HostHasSave () && sv_autoload.value >= 2.f
-					? "Respawn: load your last save" : "Respawn: start the level again");
-			else
-				M_Autosaves_Print (24, y + 6, true, "Restart the level");
+			M_Autosaves_Print (textX, y + 1, true, row == 0 ? "Respawn" : "Restart Level");
+			M_Autosaves_Print (textX, y + 11, false, row ? "Start over without loading a save" :
+				VR_HostHasSave () && sv_autoload.value >= 2.f ? "Return to your last save" : "Return to the level or checkpoint");
 		}
 		else
 		{
 			VR_AutosaveDescribe (M_Autosaves_Index (row), line1, sizeof (line1), line2, sizeof (line2));
-			M_Autosaves_Print (24, y + 1, true, line1);
-			M_Autosaves_Print (24, y + 10, false, line2);
+			M_Autosaves_Print (textX, y + 1, true, line1);
+			M_Autosaves_Print (textX, y + 10, false, line2);
 		}
-		if (row == autosavesmenu.cursor)
+		if (!autosavesmenu.death && row == autosavesmenu.cursor)
 			M_DrawArrowCursor (12, y + 6);
 	}
 	if (!autosavesmenu.count)
-		M_Autosaves_Print (24, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, VR_AutosaveListHidden () ? "No autosaves of this game yet." : "No autosaves yet.");
+		M_Autosaves_Print (textX, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, VR_AutosaveListHidden () ? "No autosaves of this game yet." : "No autosaves yet.");
 	else if (M_Autosaves_Rows () == M_Autosaves_Actions ())
-		M_Autosaves_Print (24, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, "No autosave matches the filter.");
+		M_Autosaves_Print (textX, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, "No autosave matches the filter.");
 	// The scrollbar right of the rows (no "more below...": menufilter3), the filter panel right of it.
 	{
 		menulist_t list;
@@ -351,6 +419,14 @@ void M_Autosaves_Key (int key)
 		M_Autosaves_KeepVisible ();
 		return;
 	}
+	if (key == K_MOUSE1 && autosavesmenu.death && m_mousex < M_Autosaves_Right () - 12)
+	{
+		const int row = (int)floor((m_mousey - M_Autosaves_Top()) / AUTOSAVES_ROWH);
+		if (m_mousex<M_DeathLeft() || m_mousex>=320-M_DeathLeft() || row<0 || row>=M_Autosaves_Visible() || row+autosavesmenu.first>=rows) return;
+		autosavesmenu.cursor = row + autosavesmenu.first;
+	}
+	if (key == K_MOUSE1 && autosavesmenu.death && m_mousex >= M_Autosaves_Right () - 12 &&
+		(m_mousex>=M_Autosaves_Right()+2 || rows<=M_Autosaves_Visible() || m_mousey<M_Autosaves_Top())) return;
 	if (key == K_MOUSE1 && m_mousex >= M_Autosaves_Right () - 12 && m_mousex < M_Autosaves_Right () + 2 &&
 		m_mousey >= M_Autosaves_Top () && rows > M_Autosaves_Visible ())
 	{
@@ -438,6 +514,7 @@ void M_Autosaves_Mousemove (float cx, float cy)
 			M_Autosaves_UseScrollbar ((int) cy);
 		return;
 	}
+	if (autosavesmenu.death && (cx<M_DeathLeft() || cx>=320-M_DeathLeft())) return;
 	if (!autosavesmenu.death && VR_ListFilterMouse (VR_LISTFILTER_AUTOSAVES, cx, cy)) // (over the filter panel)
 		return;
 	if (row < 0 || row >= M_Autosaves_Visible () || autosavesmenu.first + row >= M_Autosaves_Rows ())
@@ -447,8 +524,7 @@ void M_Autosaves_Mousemove (float cx, float cy)
 		M_MouseSound ("misc/menu1.wav");
 }
 
-// QVR: the death menu opened when the player of a single-player campaign game has been dead vr_death_menu_delay seconds
-// (not the VR maps, not after Back closed it for this death); closed when they live again another way.
+// Single-player only. Fire requests the menu, Automatic may also open it on a timer.
 void M_CheckDeathMenu (void)
 {
 	vr_death_state_t state;
@@ -458,6 +534,13 @@ void M_CheckDeathMenu (void)
 	// on vrfiringrange and vrragtriggers. A map with checkpoints respawns at its latest: QC's respawn.)
 	if (cls.signon != SIGNONS || !VR_DeathMenuState (CL_SeatIndex (), &state))
 		return;
+	const client_state_t *view = &CL_SeatNetOf (CL_SeatIndex ())->cstate;
+	if (strcmp (autosavesmenu.level, view->mapname))
+	{
+		q_strlcpy (autosavesmenu.level, view->mapname, sizeof(autosavesmenu.level));
+		autosavesmenu.deaths = 0;
+		autosavesmenu.deadsince = 0;
+	}
 	if (state.alive || cl.intermission)
 	{
 		// (alive again another way: its death menu closed; one opened alive, Debug's, stays)
@@ -473,6 +556,17 @@ void M_CheckDeathMenu (void)
 	if (!autosavesmenu.deadsince)
 	{
 		autosavesmenu.deadsince = q_max (state.mapTime, 0.001);
+		autosavesmenu.prompted = false;
+		autosavesmenu.deaths++;
+		autosavesmenu.elapsed = (int)state.mapTime;
+		autosavesmenu.kills = view->stats[STAT_MONSTERS];
+		autosavesmenu.monsters = view->stats[STAT_TOTALMONSTERS];
+		autosavesmenu.secrets = view->stats[STAT_SECRETS];
+		autosavesmenu.totalSecrets = view->stats[STAT_TOTALSECRETS];
+		autosavesmenu.difficulty = CLAMP(0,(int)Cvar_VariableValue("skill"),3);
+		q_strlcpy(autosavesmenu.cause,state.cause,sizeof(autosavesmenu.cause));
+		autosavesmenu.cause[strcspn(autosavesmenu.cause,"\r\n")]=0;
+		if (strlen(autosavesmenu.cause)>52) q_strlcpy(autosavesmenu.cause+49,"...",4);
 		Con_DPrintf ("Death menu: the player died (key_dest %d, menu %d)\n", (int) key_dest, (int) m_state);
 	}
 	// The menu holds the respawn: a press only opens it (QC's PlayerDeathThink: vr_death_menu_asked), and only its
@@ -491,6 +585,15 @@ void M_CheckDeathMenu (void)
 	}
 	if (autosavesmenu.dismissed)
 		return;
+	if (!asked && Cvar_VariableValue ("vr_death_menu") >= 2)
+	{
+		if (!autosavesmenu.prompted && key_dest == key_game && state.mapTime - autosavesmenu.deadsince >= 1.5)
+		{
+			SCR_CenterPrint ("Press Fire for death options");
+			autosavesmenu.prompted = true;
+		}
+		return;
+	}
 	if (!asked && state.mapTime - autosavesmenu.deadsince < Cvar_VariableValue ("vr_death_menu_delay"))
 		return;
 	// (In the game, whatever m_state says: a map or a load started from a menu leaves key_dest key_game and m_state the

@@ -5,6 +5,12 @@ His words (2026-11-30, items 3 and 4): *"The "VR Settings" and "Options" menus s
 logically combined."* and *"VR-specific and flatscreen-specific settings/widgets should be systematically tagged
 accordingly. In each specific mode, settings/widgets not available for that mode should be greyed out."*
 
+## Death options
+
+In single player, Options > Saves and Autosaves > Death Menu has three modes. On Request (2, default) leaves the view on the fallen player until Fire. Automatic (1) also opens the menu after Death Menu After. Disabled (0) uses the normal game respawn. Back dismisses the menu until the next request. Ironman and multiplayer keep their own rules.
+
+The menu shows the game obituary, elapsed level time, kills, secrets, deaths and difficulty. Deaths count the current visit to a map, including same-map retries, in memory. A held selection must be released and the first 350 ms cannot activate a row. The load browser opened from the main menu stays independent.
+
 ## What games put in Options
 
 - **PC games** (id Tech, Unreal, Source ports, Ironwail itself) group by what you change: *Display/Video* (resolution,

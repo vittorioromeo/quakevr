@@ -14,10 +14,12 @@ struct qgv_vr_ai_props
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[8];
+	int _62[7];
+	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[4];
+	glm::vec3 trace_plane_normal; // 74
+	int _77[1];
 	game::Ent trace_ent; // 78
 	int _79[537];
 	float cVR_OffHand; // 616

@@ -40,9 +40,7 @@ struct qgv_vr_beastarmour_test
 	float QVR_ARMOR_SHOT_; // 1228
 	int _1229[1];
 	float QVR_ARMOR_BEAST_; // 1230
-	int _1231[1];
-	float QVR_ARMOR_CLIENT_; // 1232
-	int _1233[2];
+	int _1231[4];
 	float QVR_ARMOR_PIECE_BONES_; // 1235
 	int _1236[209];
 	float cvarh_skill; // 1445

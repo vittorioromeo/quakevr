@@ -841,7 +841,7 @@ QVR_SLIDER(vr_flashlight_head_zone_radius,
 // vr_menu_gameplay.inc: pageGameplay
 QVR_TOGGLE(vr_enemy_liquid_damage,
            "Enemies Hurt by Liquids",
-           "Monsters burn in slime/lava and drown after 12 seconds with their heads underwater, including knocked-down ragdolls. Fish, bosses and lava dwellers are immune.")
+           "Land monsters avoid deep water and seek a bank when submerged. Monsters burn in slime/lava and start drowning after 12 seconds underwater, including knocked-down ragdolls. Fish, bosses and lava dwellers are immune.")
 QVR_TOGGLE(vr_monster_lerp_continue,
            "Smooth Monster Steps",
            "A monster's next step is drawn on from where it is drawn, not from where its last step ends: no jump "
@@ -11217,11 +11217,14 @@ QVR_SLIDER_BYNAME(vr_autosave_safe_maxdelay,
                   noExt,
                   "After this long waiting for the monsters (one stuck hunting you), it autosaves anyway; your health "
                   "must still be high enough. 0: waits as long as it takes.")
-QVR_TOGGLE_BYNAME(vr_death_menu,
-                  "Death Menu",
-                  "A moment after you die: Respawn (your last save), Restart the Level, or any autosave kept, newest "
-                  "first. Back: you stay dead, fire respawns as ever.")
-QVR_SLIDER_BYNAME(vr_death_menu_delay, "Death Menu After", 0.5f, 10.f, 0.5f, "%.1f s", noExt, "Seconds after you die before the death menu comes up.")
+QVR_CYCLE_BYNAME(
+    vr_death_menu,
+    "Death Menu",
+    "On Request waits for Fire before showing your results and saves. Automatic also opens after the delay. Disabled lets Fire respawn you directly.",
+    {2.f, "On Request"},
+    {1.f, "Automatic"},
+    {0.f, "Disabled"})
+QVR_SLIDER_BYNAME(vr_death_menu_delay, "Death Menu After", 0.5f, 10.f, 0.5f, "%.1f s", noExt, "Seconds before the death menu opens in Automatic mode.")
 QVR_CYCLE_BYNAME(sv_autoload,
                  "Respawn",
                  "What respawning does (fire when dead, the death menu's Respawn): load your last save (manual or "

@@ -13,10 +13,12 @@ extern "C"
 
     typedef struct
     {
-        double mapTime;
-        int    alive;
-        int    autoloading;
+        double      mapTime;
+        int         alive;
+        int         autoloading;
+        const char* cause;
     } vr_death_state_t;
+    void VR_DeathNotice(const char* part, int first);
 
     int VR_DeathMenuState(int seat, vr_death_state_t* out);
     int VR_DeathMenuHold(int hold); // consumes a pending request when holding

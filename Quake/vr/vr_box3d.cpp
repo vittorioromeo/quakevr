@@ -233,6 +233,10 @@ constexpr float sinkDensity  = 0.5f;
                             modelmeta::has(model, modelmeta::Trait::Plank); // (a crate's pieces float)
     if (model)
     {
+        // The generic grabbable drag nearly suspends a small grenade for its
+        // whole flight. Give the same shell the same response regardless of owner.
+        if (isGrenade(model))
+            return 0.15f;
         if (const float stone = props::stoneDensity(model); stone > 0.f)
         {
             return 1000.f / stone; // a rock or a brick (vr_debris.cpp) sinks as stone does, faster than a gib

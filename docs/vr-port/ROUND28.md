@@ -12539,3 +12539,11 @@ Search uses the menu dropdown, favorite star, changed marker, reset logic and sc
 - Marked process settings separately from loaded model lookups. A remote map change now clears model-address caches even without a local server. Validate the prop-query subject before changing verification state and use a scoped server VM. Dedicated 18/18 including the empty-server check, rejoin 19/19.
 - Offset checks 12/12 and 85,902/85,902. Model metadata 203,690 checks. Two maps passed 5,445 model transformations and 192 ordered queries. The drill VR, flat and save fixtures passed 19 and failed 19. All failure lines matched the archived baseline (BACKLOG). No thresholds changed.
 - Development, dedicated without PCH, both release checks, Android and 434 independent compiles passed. Shared imports from server modules down to 28.
+
+### Blast cover, water and death options (2026-12-16)
+
+A blast starting in residual solid could get a clear fraction on its way out through a carved wall. Verify those traces in reverse for radius damage, Copper and ignition. The vrmantle probe went from 12 to 99 health after a one-point health probe, with 13 for the exposed control.
+
+When enemy liquid damage is on, walking monsters avoid submerging their heads and try nearby walkable rises and banks when in water. Actual movement still goes through walkmove. A shove can still send one in. Idle ogre climbed the vrtesthall steps at full health. Rigid grenades already descended slowly. Reduced their water lift and damping so the test projectile settles on the pool floor during its flight.
+
+Single-player Death Menu defaults to On Request (2), keeping Automatic (1) and Disabled (0). Release and a 350 ms guard before activation. Death Options shows the game obituary, elapsed time, kills, secrets, deaths this map visit and difficulty. See MENUS.md. carve_liquid_test.sh 5/5, deathload_test.py flatscreen 28/28 across id1, hipnotic and rogue, mock VR id1 10/10. Physical headset feel and the original player's specific crater remain unverified.

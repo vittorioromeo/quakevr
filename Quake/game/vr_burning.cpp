@@ -1681,8 +1681,7 @@ void VR_Burn_Blast (Ent e, Ent xInflictor, Ent xAttacker, float xDamage)
 	}
 	// traceline(xInflictor.origin, mid, TRUE, world);
 	bi::traceline (E (xInflictor)->origin, mid, G->TRUE_, G->world);
-	// if(trace_fraction < 1)
-	if (G->trace_fraction < 1.0f)
+	if (G->trace_fraction < 1.0f || !qc::blastTraceClear (xInflictor, e, xDamage))
 	{
 		// return;
 		return;
