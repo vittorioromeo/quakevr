@@ -147,20 +147,26 @@ def armor_h(bu, bv):
 
 
 def cloth_h(bu, bv):
-    """The legs (u 0 the front; v the hip 0 to the ankle 1): the trousers' stitched side seams, folds behind the knee
-    and across it, bunched at the ankle; the ridged thigh plates, a rivet on each ridge."""
-    front = around(bu, 0.0)
-    h = stitch_row(np.minimum(around(bu, 0.25), around(bu, 0.75)), bv, 1 / 60.0, 0.006, 0.03)
-    f = np.sin((bv - 0.42) / 0.2 * np.pi * 3 + 3 * around(bu, 0.5))
-    h += 0.10 * f * band(bv, 0.42, 0.62, 0.02) * smooth((0.2 - around(bu, 0.5)) / 0.05)
-    h += 0.06 * np.sin((bv - 0.44) / 0.12 * np.pi * 2) * band(bv, 0.44, 0.56, 0.015) * smooth((0.18 - front) / 0.04)
-    h += 0.08 * np.sin(bu * np.pi * 16) * smooth((bv - 0.85) / 0.03)
-    plates = band(front, 0.0, 0.118, 0.004) * band(bv, 0.072, 0.408, 0.004)
-    k = ((bv - 0.06) % 0.07) / 0.07
-    ph = 0.12 + 0.12 * k - 0.14 * smooth((0.1 - k) / 0.06) - 0.03 * smooth((front - 0.08) / 0.03)
-    ph += 0.06 * np.clip(1 - np.hypot((front - 0.1) * 256, (k - 0.5) * 0.07 * 128) / 1.4, 0, 1) ** 0.5
-    rim = band(front, 0.0, 0.13, 0.004) * band(bv, 0.06, 0.42, 0.004)
-    return h * (1 - rim) + rim * (0.1 * (1 - plates) + plates * ph)
+    """Soft raised thigh rolls, their bindings and a rear pocket. Paint supplies the folds."""
+    front = around(bu, 0.)
+    back = .5 - front
+    h = stitch_row(np.abs(front - .25), bv, 1 / 48., .006, .025)
+    y = bv - .017 * (front / .16)**2
+    radius = .141 - .030 * bv
+    pad = np.maximum(front - radius, (np.abs(y - .31) - .147) * 1.5)
+    pad += .022 * np.maximum(0., 1 - np.abs(y - .31) / .16) * front
+    pad += 15 * np.maximum(0., front - radius + .053) * np.maximum(0., np.abs(y - .31) - .102)
+    k = ((y - .163) * 3 / .294) % 1.
+    rolls = .065 + .095 * np.sin(np.pi * k)**1.4
+    strap = bv + .012 * np.cos(2 * np.pi * bu)
+    for center in (.289, .407):
+        h += .046 * band(strap, center - .017, center + .017, .007)
+    py = bv + .011 * (back / .132)**2
+    pocket = np.maximum(back - .127, (np.abs(py - .15) - .077) * 1.55)
+    pocket += 12 * np.maximum(0., back - .087) * np.maximum(0., py - .19)
+    h += smooth(-pocket / .018) * (.08 + .06 * smooth((.145 - py) / .01))
+    h += .06 * ridge(np.hypot(back, (py - .137)*1.6), .016)
+    return h + smooth(-pad / .02) * (rolls - h)
 
 
 def shaft_h(bu, bv):
