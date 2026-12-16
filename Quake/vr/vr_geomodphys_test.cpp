@@ -574,14 +574,14 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "lightstart"))
     {
-        st.lightsBefore = carveobs::shadows().lights;
+        st.lightsBefore = carveobs::view().shadows().lights;
     }
     else if (!strcmp(phase, "light"))
     {
-        const int n = carveobs::shadows().lights - st.lightsBefore;
+        const int n = carveobs::view().shadows().lights - st.lightsBefore;
         Con_Printf("geomodphys: light -- %d shadow tiles with the carved world's discard, %d map lights redrawn\n",
                    n,
-                   carveobs::shadows().redraws);
+                   carveobs::view().shadows().redraws);
         t.check(n > 0, name, "the flashlight's shadow tiles drawn with the carve's discard");
     }
     else if (!strcmp(phase, "viewfloor"))
@@ -758,16 +758,16 @@ QVR_DEBUG_CMD void test_f()
         // (a strand whose ceiling is solid 2 over it, no sky near: the nearest such within 1500)
         for (float r = 200.f; r <= 1500.f && !found; r += 100.f)
         {
-            carveobs::near(carveobs::Kind::Moss, o, r, all, shown, &root);
+            carveobs::view().near(carveobs::Kind::Moss, o, r, all, shown, &root);
             found = all > 0 && solidAt(glm::dvec3{root} + up * 2.0) &&
                     !geomod::skyIn(glm::dvec3{root} - 64.0, glm::dvec3{root} + 64.0);
         }
         if (t.check(found, name, "a moss strand under a ceiling"))
         {
             st.mossRoot = glm::dvec3{root};
-            carveobs::near(carveobs::Kind::Moss, root, 400.f, st.mossFarAll, st.mossFarShown);
+            carveobs::view().near(carveobs::Kind::Moss, root, 400.f, st.mossFarAll, st.mossFarShown, nullptr);
             int nearAll = 0, nearShown = 0;
-            carveobs::near(carveobs::Kind::Moss, root, 200.f, nearAll, nearShown);
+            carveobs::view().near(carveobs::Kind::Moss, root, 200.f, nearAll, nearShown, nullptr);
             st.mossFarAll -= nearAll;
             st.mossFarShown -= nearShown;
             deform::Carve s;
@@ -782,9 +782,9 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "mosscheck"))
     {
         int nearAll = 0, nearShown = 0, farAll = 0, farShown = 0, midAll = 0, midShown = 0;
-        carveobs::near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 4.f, nearAll, nearShown);
-        carveobs::near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 400.f, farAll, farShown);
-        carveobs::near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 200.f, midAll, midShown);
+        carveobs::view().near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 4.f, nearAll, nearShown, nullptr);
+        carveobs::view().near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 400.f, farAll, farShown, nullptr);
+        carveobs::view().near(carveobs::Kind::Moss, glm::vec3{st.mossRoot}, 200.f, midAll, midShown, nullptr);
         farAll -= midAll;
         farShown -= midShown;
         Con_Printf("geomodphys: moss -- at the root %d of %d shown, 200..400 away %d of %d (before %d of %d), %u left out\n",
@@ -794,7 +794,7 @@ QVR_DEBUG_CMD void test_f()
                    farAll,
                    st.mossFarShown,
                    st.mossFarAll,
-                   carveobs::dropped(carveobs::Kind::Moss));
+                   carveobs::view().dropped(carveobs::Kind::Moss));
         t.check(nearAll > 0 && nearShown == 0, name, "the strands at the root gone");
         t.check(farAll == st.mossFarAll && farShown == st.mossFarShown, name, "the strands 200 units away as they were");
     }
@@ -807,15 +807,15 @@ QVR_DEBUG_CMD void test_f()
         // (a web with solid over its middle, no sky near: the nearest such within 1500)
         for (float r = 200.f; r <= 1500.f && !found; r += 100.f)
         {
-            carveobs::near(carveobs::Kind::Web, o, r, all, shown, &at);
+            carveobs::view().near(carveobs::Kind::Web, o, r, all, shown, &at);
             found = all > 0 && !geomod::skyIn(glm::dvec3{at} - 64.0, glm::dvec3{at} + 64.0);
         }
         if (t.check(found, name, "a web near the player"))
         {
             st.webAt = glm::dvec3{at};
-            carveobs::near(carveobs::Kind::Web, at, 400.f, st.webFarAll, st.webFarShown);
+            carveobs::view().near(carveobs::Kind::Web, at, 400.f, st.webFarAll, st.webFarShown, nullptr);
             int nearAll = 0, nearShown = 0;
-            carveobs::near(carveobs::Kind::Web, at, 200.f, nearAll, nearShown);
+            carveobs::view().near(carveobs::Kind::Web, at, 200.f, nearAll, nearShown, nullptr);
             st.webFarAll -= nearAll;
             st.webFarShown -= nearShown;
             deform::Carve s;
@@ -830,9 +830,9 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "webscheck"))
     {
         int nearAll = 0, nearShown = 0, farAll = 0, farShown = 0, midAll = 0, midShown = 0;
-        carveobs::near(carveobs::Kind::Web, glm::vec3{st.webAt}, 4.f, nearAll, nearShown);
-        carveobs::near(carveobs::Kind::Web, glm::vec3{st.webAt}, 400.f, farAll, farShown);
-        carveobs::near(carveobs::Kind::Web, glm::vec3{st.webAt}, 200.f, midAll, midShown);
+        carveobs::view().near(carveobs::Kind::Web, glm::vec3{st.webAt}, 4.f, nearAll, nearShown, nullptr);
+        carveobs::view().near(carveobs::Kind::Web, glm::vec3{st.webAt}, 400.f, farAll, farShown, nullptr);
+        carveobs::view().near(carveobs::Kind::Web, glm::vec3{st.webAt}, 200.f, midAll, midShown, nullptr);
         farAll -= midAll;
         farShown -= midShown;
         Con_Printf("geomodphys: webs -- at the carve %d of %d shown, 200..400 away %d of %d (before %d of %d), %u left out\n",
@@ -842,7 +842,7 @@ QVR_DEBUG_CMD void test_f()
                    farAll,
                    st.webFarShown,
                    st.webFarAll,
-                   carveobs::dropped(carveobs::Kind::Web));
+                   carveobs::view().dropped(carveobs::Kind::Web));
         t.check(nearAll > 0 && nearShown == 0, name, "the web at the carve gone");
         t.check(farAll == st.webFarAll && farShown == st.webFarShown, name, "the webs 200 units away as they were");
     }

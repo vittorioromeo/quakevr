@@ -11,3 +11,8 @@ void registerCommands();
 // made (the self-tests' real rockets: geomodx's, geomoddoors').
 [[nodiscard]] edict_s* fireMissile(edict_s* player, const char* fn);
 } // namespace qvr::geomodx
+
+namespace qvr::carveobs
+{
+void registerView();
+}

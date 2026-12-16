@@ -28,9 +28,7 @@ mem::Cache<LiveBrushes> liveBrushes{"live brushes", mem::Never};
         return nullptr;
     }
     const int k = atoi(name + n) - 1;
-    return k >= 0 && k < static_cast<int>(liveBrushes.groups.size())
-               ? liveBrushes.groups[static_cast<za::SizeT>(k)].get()
-               : nullptr;
+    return groupAt(k);
 }
 
 [[nodiscard]] Group* groupOf(const qmodel_t* model)

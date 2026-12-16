@@ -278,7 +278,7 @@ QVR_DEBUG_CMD void test_f()
                                              ed->alpha),
                     name,
                     "drawn as the world (its faces give way in the box)");
-            const int drawn = carveobs::drawn(num);
+            const int drawn = carveobs::view().drawn(num);
             if (drawn >= 0)
                 t.check(drawn == 1, name, "the client draws it as the world");
             lastPieces = pieces;

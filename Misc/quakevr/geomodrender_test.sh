@@ -103,7 +103,8 @@ expect_verdict "$log" "geomodx_inworld" "bridge: it broke there, no piece in the
 # a byte); written as the bake lays them (each style's RGB side by side) they drew rainbow squares. slotlight: every
 # settled piece's slot read back as the shader reads it equals its bake, every style; 3+ style maps among them.
 S="vr_geomod 1;vr_geomod_protect 0;map start;wait15;god;notarget;impulse 9;wait30"
-for a in "10 160" "10 180" "-10 200" "30 170" "0 120" "20 140"; do
+# The third impact must hit the m5_5 wall. At yaw 200 the trace ends on an untextured obstruction and never carves.
+for a in "10 160" "10 180" "-10 220" "30 170" "0 120" "20 140"; do
 	S="$S;setpos -30 2368 60 $a 0;wait5;$T blastview;$T settle"
 done
 S="$S;setpos -30 2300 60 10 90 0;wait120;vr_geomod_test slotlight 20;screenshot;echo geomodrender: styles done"

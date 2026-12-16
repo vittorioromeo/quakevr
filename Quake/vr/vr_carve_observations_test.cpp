@@ -1,5 +1,8 @@
 #include "vr_trace_client.hpp"
 #include "vr_carve_observations.hpp"
+#include "vr_brushes.hpp"
+#include "vr_brushlight.hpp"
+#include "vr_geomodx_test.hpp"
 #include "q_types.h"
 #include "common.h"
 #include "client.h"
@@ -10,6 +13,8 @@
 #include "vr_amb_webs.hpp"
 #include "vr_lighting.hpp"
 namespace qvr::carveobs
+{
+namespace
 {
 bool received(int e)
 {
@@ -85,5 +90,31 @@ int drawn(int num)
         return VR_GeomodCarvedBModel(ce);
     }
     return -1;
+}
+} // namespace
+void registerView()
+{
+    attach({shadows,
+            received,
+            craterVis,
+            printView,
+            playerFits,
+            drawn,
+            dropped,
+            near,
+            brushes::checkSlotLight,
+            brushes::faceLight,
+            brushes::rebakeCheck,
+            brushlight::surfaceHolds,
+            brushlight::setLate,
+            brushlight::lateCounts,
+            brushlight::lightInfo,
+            brushlight::pending,
+            brushlight::lightCount,
+            brushlight::lightView,
+            brushlight::lightShareAt,
+            brushlight::setOutsideSkip,
+            brushlight::minlightBytes,
+            brushlight::setMinlight});
 }
 } // namespace qvr::carveobs

@@ -54,8 +54,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
-#include "vr_brushlight.hpp" // (carvefast5: late)
-#include "vr_box3d.hpp"      // (carvefast5: body)
+#include "vr_box3d.hpp" // (carvefast5: body)
 #include "vr_carveperf.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_deform.hpp"
@@ -2262,7 +2261,7 @@ QVR_DEBUG_CMD void test_f()
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, old);
         t.check(ok && o == blastcarve::Outcome::Queued, name, "a big blast at the wall's foot carves");
         const glm::vec3 p{glm::vec3{foot - s.normal * 12.0} + glm::vec3{0.f, 0.f, static_cast<float>(F + 26.0 - foot.z)}};
-        t.check(carveobs::playerFits(p), name, "a player's box stands 12 units into the old wall");
+        t.check(carveobs::view().playerFits(p), name, "a player's box stands 12 units into the old wall");
         Con_Printf("geomodx: big -- radius %.0f at (%.0f %.0f %.0f) facing (%.1f %.1f), %d brushes now\n",
                    blastcarve::radiusFor(240.f),
                    foot.x,
@@ -2424,15 +2423,15 @@ QVR_DEBUG_CMD void test_f()
         // carve must come out as (the same pieces, the same light) is the caller's check (worldrelight_test.sh).
         if (Cmd_Argc() > 2)
         {
-            brushlight::setLate(Q_atoi(Cmd_Argv(2)));
+            carveobs::view().setLate(Q_atoi(Cmd_Argv(2)));
             return; // (no verdict: the later `late` gives it)
         }
         int tries = 0, late = 0;
-        brushlight::lateCounts(tries, late);
+        carveobs::view().lateCounts(tries, late);
         Con_Printf("geomodx: late -- %d of %d stops of the light's slices said still running (put off a frame)\n", late, tries);
         t.check(late > 0, name, "a step was put off");
         t.check(late < tries, name, "and went on");
-        brushlight::setLate(0);
+        carveobs::view().setLate(0);
     }
     else if (!strcmp(phase, "lighteven"))
     {
@@ -2470,7 +2469,7 @@ QVR_DEBUG_CMD void test_f()
                 double mean  = 0.0;
                 bool   baked = false;
                 if (SV_PointContents(v) != CONTENTS_EMPTY || compiled != CONTENTS_SOLID ||
-                    brushes::blocks(q, q, b.id) || !brushes::faceLight(b.id, face, mean, baked))
+                    brushes::blocks(q, q, b.id) || !carveobs::view().faceLight(b.id, face, mean, baked))
                 {
                     return;
                 }
@@ -2917,7 +2916,7 @@ QVR_DEBUG_CMD void test_f()
 void dump_f()
 {
     geomod::dumpBlasts(rubble::liveCount());
-    carveobs::printView();
+    carveobs::view().printView();
 }
 
 } // namespace

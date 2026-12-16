@@ -4945,7 +4945,6 @@ reviewed:Quake/vr/vr_box3d_gunbody.cpp|gripTestSkin 1
 reviewed:Quake/vr/vr_box3d_hands.cpp|handModels 1
 reviewed:Quake/vr/vr_box3d_ledgebreak.cpp|lbTest 1
 reviewed:Quake/vr/vr_brushes.cpp|journal 1
-reviewed:Quake/vr/vr_brushes.cpp|layJob 1
 reviewed:Quake/vr/vr_brushes.cpp|replica 1
 reviewed:Quake/vr/vr_brushes.cpp|slotsEmptied 1
 reviewed:Quake/vr/vr_brushlight.cpp|bakeRenderWorld 1

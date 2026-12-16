@@ -39,6 +39,7 @@
 namespace qvr::brushes
 {
 void syncLayouts();
+void syncLighting(); // Join optional local lighting readers before changing collision or models.
 
 constexpr const char* className   = "func_qvr_brush";
 constexpr const char* modelPrefix = "*qvrbrush/"; // + the id

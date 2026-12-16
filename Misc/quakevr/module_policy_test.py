@@ -91,10 +91,13 @@ foreach(QVR_DEDICATED OFF ON)
     endif()
     if(QVR_DEDICATED)
         list(LENGTH QVR_EXCLUDED_SRC count)
-        if(NOT count EQUAL 2 OR QVR_CLIENT_SRC OR "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC)
+        if(QVR_INTERACTIVE_TEST_SRC OR NOT count EQUAL 2 OR QVR_CLIENT_SRC OR "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC)
             message(FATAL_ERROR "dedicated host compiled a view fixture")
         endif()
-    elseif(NOT "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC OR
+    elseif(NOT "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_INTERACTIVE_TEST_SRC OR
+           NOT "/Quake/vr/vr_probe_test_view.cpp" IN_LIST QVR_INTERACTIVE_TEST_SRC OR
+           "/Quake/vr/vr_logic_test.cpp" IN_LIST QVR_INTERACTIVE_TEST_SRC OR
+           NOT "/Quake/vr/vr_probe_test.cpp" IN_LIST QVR_SERVER_SRC OR
            NOT "/Quake/vr/vr_probe_test_view.cpp" IN_LIST QVR_CLIENT_SRC OR QVR_EXCLUDED_SRC)
         message(FATAL_ERROR "interactive test on wrong side")
     endif()

@@ -720,7 +720,7 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
     }
     // Only the positive branch of an explicit test guard can own a reviewed test fixture.
     Set<int> fixtureLines;
-    if (game && endsWith(genericStr(path.filename()), "_test.cpp"))
+    if (endsWith(genericStr(path.filename()), "_test.cpp"))
     {
         int depth = 0, guard = 0, line = 0;
         for (auto source : lines)
@@ -730,7 +730,7 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
             if (startsWith(source, "#if"))
             {
                 ++depth;
-                if (!guard && source == "#ifdef QVR_TESTS")
+                if (!guard && source == (game ? "#ifdef QVR_TESTS" : "#ifdef QVR_INTERACTIVE_TEST_TU"))
                     guard = depth;
             }
             else if (startsWith(source, "#endif"))

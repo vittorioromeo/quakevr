@@ -1,3 +1,4 @@
+#include "vr_carve_observations.hpp"
 // vr_worldrelight_test.cpp -- the world's relight round a carve, self-test (vr_worldrelight.hpp;
 // Misc/quakevr/worldrelight_test.sh). vr_worldrelight_test <phase>, on e1m1, each ending on "worldrelight_<phase>: N
 // passed, M failed":
@@ -36,7 +37,6 @@
 #include "Zancle/Math/Abs.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
-#include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
 #include "vr_lightfixtures.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
@@ -90,7 +90,7 @@ void notePieces()
     {
         double mean  = 0.0;
         bool   baked = false;
-        if (s.bakedFrame < 0 && !s.baked && brushes::faceLight(s.id, s.face, mean, baked) && baked)
+        if (s.bakedFrame < 0 && !s.baked && carveobs::view().faceLight(s.id, s.face, mean, baked) && baked)
         {
             s.bakedAt    = realtime;
             s.bakedFrame = host_framecount;
@@ -128,7 +128,7 @@ void notePieces()
             double           mean  = 0.0;
             bool             baked = false;
             if (count >= 3 && !worldtrace::serverLine(glm::vec3{p}, glm::vec3{p + 0.25}).startsolid &&
-                brushes::faceLight(b.id, f, mean, baked))
+                carveobs::view().faceLight(b.id, f, mean, baked))
             {
                 kase.seen.pushBack(Case::Seen{b.id, f, mean, baked, c, realtime, -1.0, host_framecount, -1});
             }
@@ -167,7 +167,7 @@ void find(testkit::Tally& t)
     glm::dvec3 o;
     double     value = 0.0;
     int        style = 0;
-    for (int i = 0; brushlight::lightInfo(i, o, value, style) && !kase.found; i++)
+    for (int i = 0; carveobs::view().lightInfo(i, o, value, style) && !kase.found; i++)
     {
         if (style != 0 || value < 200.0)
         {
@@ -338,7 +338,7 @@ void verdict(const char* phase, const testkit::Tally& t)
     if (check)
     {
         notePieces();
-        if (kase.bakedAt < 0.0 && !kase.seen.empty() && brushlight::pending() == 0)
+        if (kase.bakedAt < 0.0 && !kase.seen.empty() && carveobs::view().pending() == 0)
         {
             kase.bakedAt    = realtime;
             kase.bakedFrame = host_framecount;
@@ -370,7 +370,8 @@ QVR_DEBUG_CMD void test_f()
     {
         int     landed = 0, changed = 0;
         za::U32 lightHash = 0;
-        if ((blastcarve::pending() != 0 || !brushes::rebakeCheck(landed, changed, lightHash)) && ++kase.sameTries < 20000)
+        if ((blastcarve::pending() != 0 || !carveobs::view().rebakeCheck(landed, changed, lightHash)) &&
+            ++kase.sameTries < 20000)
         {
             Cbuf_InsertText("wait\nvr_worldrelight_test same\n");
             return;
@@ -480,7 +481,7 @@ QVR_DEBUG_CMD void test_f()
             {
                 double     mean  = 0.0;
                 bool       baked = false;
-                const bool have  = brushes::faceLight(s.id, s.face, mean, baked);
+                const bool have  = carveobs::view().faceLight(s.id, s.face, mean, baked);
                 pieces += s.id != last ? 1u : 0u;
                 last = s.id;
                 if (!have || !baked)

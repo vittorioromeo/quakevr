@@ -1,5 +1,5 @@
 #include "vr_api_proto.h"
-#include "vr_map_publish.h"
+#include "vr_replica_publish.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_brushes.hpp"
 

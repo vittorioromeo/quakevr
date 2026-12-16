@@ -1,5 +1,6 @@
 #include "vr_map_resources.hpp"
 #include "vr_map_publish.h"
+#include "vr_replica_publish.hpp"
 #include "vr_map_authority.h"
 #include "vr_process.hpp"
 #include "vr_mem_reset.hpp"

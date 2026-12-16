@@ -354,7 +354,7 @@ shared replicated vr/vr_geomoddoors_frac vr/vr_worldcells
 shared process vr/vr_props
 shared process vr/vr_weapons
 client local vr/vr_brushlight vr/vr_worldrelight
-server authoritative vr/vr_map_resources_server
+client local vr/vr_replica_map vr/vr_brush_upload
 shared process vr/vr_map_resources
 client local vr/vr_weapons_client
 shared replicated vr/vr_geomod_vis

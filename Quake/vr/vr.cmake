@@ -270,6 +270,10 @@ endforeach()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_LIST_DIR}/modules.txt")
 qvr_classify("${CMAKE_CURRENT_LIST_DIR}/modules.txt" ${QVR_SRC} ${QVR_GAME_SRC})
+# Only view-driven test modules may request render observations from the client.
+if(QVR_INTERACTIVE_TEST_SRC)
+    set_property(SOURCE ${QVR_INTERACTIVE_TEST_SRC} APPEND PROPERTY COMPILE_DEFINITIONS QVR_INTERACTIVE_TEST_TU)
+endif()
 list(REMOVE_ITEM QVR_SRC ${QVR_CLIENT_SRC} ${QVR_SERVER_SRC} ${QVR_SHARED_SRC} ${QVR_EXCLUDED_SRC})
 foreach(f IN LISTS QVR_SRC)
     if(NOT f MATCHES "[.](h|hpp)$")
