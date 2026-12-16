@@ -759,8 +759,6 @@ extern "C"
                                                    // (a name GL hands out again is another texture)
 
     // Model loading (vr_modelload.cpp; gl_model.c). `mod` is the model loading, `hdr` its aliashdr_t.
-    void VR_LoadLux(struct qmodel_s* mod,
-                    lump_t* l); // Mod_LoadLighting: the light's directions (a .lux beside the .lit; deluxemaps)
     void VR_FillSurfaceLux(struct msurface_s* surf,
                            unsigned*          lux_data,
                            int lightmap_width); // GL_BuildLightmaps: a lit face's light directions (deluxemaps)

@@ -204,7 +204,6 @@ extern "C"
                                 int   skip,
                                 int   depth); // vr_crash.cpp: the caller's stack as one line ("fn (file.c:12) < caller
                                               // ..."); a hash of it (0: none; not Windows)
-    const char* VR_ModelFile(const char* name); // Mod_LoadModel, Mod_LoadLighting: the file to load a model from (relit maps)
     int VR_ModelReplacementOk(
         const char* name,
         const char* md5mesh); // loadMd5Replacement: 0 refuses a jointed hand the rig can't use (vr_handrig.cpp)

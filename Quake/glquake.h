@@ -45,11 +45,7 @@ extern	int glx, gly, glwidth, glheight;
 
 // r_local.h -- private refresh defs
 
-#define ALIAS_BASE_SIZE_RATIO		(1.0 / 11.0)
-					// normalizing factor so player model works out to about
-					//  1 pixel per triangle
-#define	MAX_LBM_HEIGHT		480
-
+// QVR: the legacy alias model size and skin limits are private to gl_model.c.
 #define BACKFACE_EPSILON	0.01
 
 extern vec3_t *r_pointfile;

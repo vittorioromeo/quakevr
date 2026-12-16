@@ -43,50 +43,12 @@
 #include <stdlib.h>
 
 /*
-=================
-VR_LoadLux -- the light's directions (deluxemaps): a .lux beside the map's .lit, as ericw-tools' `light -lux`
-writes it and DarkPlaces, FTE and QuakeSpasm-Spiked read it: "QLIT", version 1, then 3 bytes (x, y, z mapped from
--1..1 to 0..255) for each byte of the lighting lump, in the same order (every style of a face has its own), the
-direction the light comes from at the luxel in the face's texture space (x along the texture's s axis, y against its
-t axis, z the face's normal: ericw-tools' light/write.cc). GL_BuildLightmaps makes a texture of them.
-=================
-*/
-extern "C" void VR_LoadLux(qmodel_t* loadmodel, lump_t* l)
-{
-    char         luxfilename[MAX_OSPATH];
-    unsigned int path_id;
-    int          mark;
-    byte*        data;
-
-    loadmodel->luxdata = NULL;
-    if (!l->filelen || loadmodel->bspversion == BSPVERSION_QUAKE64)
-        return;
-    q_strlcpy(luxfilename, VR_ModelFile(loadmodel->name), sizeof(luxfilename)); // the relit map's, if any
-    COM_StripExtension(luxfilename, luxfilename, sizeof(luxfilename));
-    q_strlcat(luxfilename, ".lux", sizeof(luxfilename));
-    mark = Hunk_LowMark();
-    data = (byte*)COM_LoadHunkFile(luxfilename, &path_id);
-    if (!data)
-        return;
-    // as the .lit: only from the map's own game folder or one searched before it, and for this lightmap
-    if (path_id < loadmodel->path_id || com_filesize != 8 + l->filelen * 3 || ZA_MEMCMP(data, "QLIT", 4) != 0 ||
-        LittleLong(((int*)data)[1]) != 1)
-    {
-        Hunk_FreeToLowMark(mark);
-        Con_DPrintf("ignored %s (another game folder, version or size)\n", luxfilename);
-        return;
-    }
-    Con_DPrintf2("%s loaded\n", luxfilename);
-    loadmodel->luxdata = data + 8;
-}
-
-/*
 ========================
 VR_FillSurfaceLux -- a face's light directions (deluxemaps) where its first style's lightmap is, in the frame
 the world shader rebuilds from its derivatives (LuxDirection): x along the texture's s axis on the face, y the face's
 normal crossed with it, z the normal; alpha 255 (faces without them keep 0: the shader guesses). ericw-tools' .lux has
 them in the frame (s, -t, normal), s and t the texture's axes as they are (not in the face's plane where a wall's
-texture is projected from the side: VR_LoadLux), one direction for each style: turned back into world directions
+texture is projected from the side: Mod_LoadLux), one direction for each style: turned back into world directions
 here, and the styles' added together, each as strong as its light at the luxel (the shader can't combine them by the
 styles' current values, and flickering and switched lights share the steady one's direction anyway). GL_BuildLightmaps
 calls it for each lit face: `lux_data`, lightmap_width texels a row, is laid out as the lightmaps.

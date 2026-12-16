@@ -26,6 +26,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // Local presentation for gl_model.c. Upload before releasing the file that owns the source pixels.
 #include "q_stdinc.h"
+#include <ctype.h>
+#include "sys.h"
 #include "q_limits.h"
 #include "common.h"
 #include "zone.h"
@@ -56,7 +58,7 @@ static void TranslateSkins (void)
 			R_TranslateNewPlayerSkin (i);
 }
 
-static void PrefetchTextures (qmodel_t *loadmodel, dmiptexlump_t *m, int nummiptex, char bspfile[MAX_QPATH])
+static void PrefetchTextures (qmodel_t *loadmodel, dmiptexlump_t *m, int nummiptex)
 {
 	char mapname[MAX_OSPATH];
 	miptex_t *mt;
@@ -64,7 +66,6 @@ static void PrefetchTextures (qmodel_t *loadmodel, dmiptexlump_t *m, int nummipt
 	char (*names)[17] = (char (*)[17]) VR_HeapMalloc (nummiptex * sizeof (*names));
 	const char **namelist = (const char **) VR_HeapMalloc (nummiptex * sizeof (*namelist));
 	int *kinds = (int *) VR_HeapMalloc (nummiptex * sizeof (*kinds));
-	q_strlcpy (bspfile, VR_ModelFile (loadmodel->name), MAX_QPATH); // QVR
 	for (i=0 ; i<nummiptex ; i++)
 	{
 		int ofs = LittleLong (m->dataofs[i]);
@@ -363,7 +364,17 @@ static void UploadSkin (qmodel_t *model, aliashdr_t *hdr, const aliashdr_t *shar
 	}
 }
 
+#include "vr/iw/gl_model_skins.c"
+
+static qboolean UsesSkin (const aliashdr_t *hdr, const qmodel_t *owner)
+{
+	return hdr->gltextures[0][0] && hdr->gltextures[0][0]->owner == owner;
+}
+
 const model_view_t gl_model_view = {
+	.usesSkin = UsesSkin,
+	.md5Skins = Mod_LoadMD5Skins,
+	.md3Skins = Mod_LoadMD3Skins,
 	.skin = UploadSkin,
 	.beginSkins = Mod_SharedSkins,
 	.skinNormals = VR_LoadSkinNormalMaps,

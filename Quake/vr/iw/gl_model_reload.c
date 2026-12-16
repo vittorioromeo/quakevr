@@ -4,6 +4,24 @@
 
 /*
 ===================
+Mod_ForgetAliasModel -- QVR (textweaks): a loaded alias model's data let go: made again when it is next asked for by name
+===================
+*/
+static void Mod_ForgetAliasModel (qmodel_t *mod)
+{
+	const model_view_t *view = Mod_View ();
+	if (view)
+	{
+		view->releaseBuffer (mod);
+		view->releaseTextures (mod);
+	}
+	if (Cache_Check (&mod->cache))
+		Cache_Free (&mod->cache, true);
+	mod->needload = true;
+}
+
+/*
+===================
 Mod_ReloadAliasModel -- QVR: an alias model read again from its files (vr_hand_reload: the hand edited in Blender)
 ===================
 */
@@ -13,42 +31,25 @@ void Mod_ReloadAliasModel (qmodel_t *mod)
 	int			sharing[MAX_MOD_KNOWN]; // (startupfast2: the models whose skins are its textures, Mod_SharedSkins)
 	qmodel_t	*m;
 	aliashdr_t	*hdr;
+	const model_view_t *view = Mod_View ();
 
 	if (mod->type != mod_alias)
 		return;
-	for (i = 0, m = mod_known; i < mod_numknown; i++, m++) // read again after it: its textures are freed now
+	for (i = 0, m = mod_known; view && i < mod_numknown; i++, m++) // read again after it: its textures are freed now
 	{
 		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
-		if (hdr && hdr->gltextures[0][0] && hdr->gltextures[0][0]->owner == mod)
+		if (hdr && view->usesSkin (hdr, mod))
 		{
-			if (Mod_View ()) Mod_View ()->releaseBuffer (m);
+			view->releaseBuffer (m);
 			Cache_Free (&m->cache, true);
 			m->needload = true;
 			sharing[numsharing++] = i;
 		}
 	}
-	if (Mod_View ()) Mod_View ()->releaseBuffer (mod);
-	if (Mod_View ()) Mod_View ()->releaseTextures (mod);
-	if (Cache_Check (&mod->cache))
-		Cache_Free (&mod->cache, true);
-	mod->needload = true;
+	Mod_ForgetAliasModel (mod);
 	Mod_LoadModel (mod, false);
 	for (i = 0; i < numsharing; i++)
 		Mod_LoadModel (&mod_known[sharing[i]], false);
-}
-
-/*
-===================
-Mod_ForgetAliasModel -- QVR (textweaks): a loaded alias model's data let go: made again when it is next asked for by name
-===================
-*/
-static void Mod_ForgetAliasModel (qmodel_t *mod)
-{
-	if (Mod_View ()) Mod_View ()->releaseBuffer (mod);
-	if (Mod_View ()) Mod_View ()->releaseTextures (mod);
-	if (Cache_Check (&mod->cache))
-		Cache_Free (&mod->cache, true);
-	mod->needload = true;
 }
 
 /*

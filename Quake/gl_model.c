@@ -46,23 +46,21 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "crc.h"
 #include "server.h"
 #include "console.h"
-#include "client.h"
 #include "modelgen.h"
 #include "spritegn.h"
 #include "gl_model.h"
 #include "gl_model_view.h"
-#include "gl_texmgr.h"
-#include "image.h"
 #include "vr/vr_profile.h"
-#include "glquake.h"
 #include "host.h"
 #include "host_local.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_modelmetadata.h"
+#include "vr/vr_palette.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+#include "vr/vr_model_file.h"
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -72,7 +70,7 @@ static char	loadname[32];	// for hunk tags
 // QVR: the source of shared skins travels with its own load.
 
 static void Mod_LoadSpriteModel (qmodel_t *mod, void *buffer);
-static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer);
+static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer, const char *modelFile); // QVR: resolved BSP
 static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer, qmodel_t *skinSource); // QVR
 static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer);
 static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer);
@@ -526,8 +524,10 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	buf = VR_DerivedModelFile (mod->name, &mod->path_id); // QVR: a model made from another's file (a taken torch's flame)
 	derived = buf != NULL; // QVR
 	qmodel_t *skinSource = derived && Mod_View () ? Mod_View ()->skinSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
+	char relit[MAX_QPATH * 2];
+	const char *modelFile = derived ? mod->name : VR_ModelFile (mod->name, relit);
 	if (!buf)
-		buf = COM_LoadMallocFile (VR_ModelFile (mod->name), &mod->path_id); // QVR: relit maps
+		buf = COM_LoadMallocFile (modelFile, &mod->path_id); // QVR: relit maps
 	VR_TracyEnd (); // QVR
 	// QVR END
 	if (!buf)
@@ -556,7 +556,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	// keeps it if each is the same file again (vr_modelkeep.cpp)
 	recorded = !derived && mod_type == IDPOLYHEADER;
 	if (recorded)
-		VR_ModelSourcesBegin (mod, VR_ModelFile (mod->name));
+		VR_ModelSourcesBegin (mod, modelFile);
 	// QVR END
 	switch (mod_type)
 	{
@@ -593,7 +593,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 
 	default:
 		VR_TracyBegin ("load brush model", 0); // QVR: (profiling builds)
-		Mod_LoadBrushModel (mod, buf);
+		Mod_LoadBrushModel (mod, buf, modelFile); // QVR: keep the actual source for companions
 		VR_TracyEnd (); // QVR
 		break;
 	}
@@ -637,22 +637,7 @@ qmodel_t *Mod_ForName (const char *name, qboolean crash)
 
 static byte	*mod_base;
 
-/*
-=================
-Mod_CheckFullbrights -- johnfitz
-=================
-*/
-qboolean Mod_CheckFullbrights (byte *pixels, int count) // QVR: not static (vr_modelload.cpp)
-{
-	extern uint32_t is_fullbright[];
-	int i;
-	for (i = 0; i < count; i++)
-	{
-		if (GetBit (is_fullbright, *pixels++))
-			return true;
-	}
-	return false;
-}
+// QVR: fullbright lookups moved to the client model loader.
 
 /*
 =================
@@ -708,10 +693,9 @@ Mod_LoadTextures
 #define MOD_STEP(what, statement) do { VR_TRACY_SCOPE (what); statement; } while (0)
 // QVR END
 
-static void Mod_LoadTextures (lump_t *l)
+static void Mod_LoadTextures (lump_t *l, const char *bspfile) // QVR: source of the BSP pixels
 {
 	const model_view_t *view = Mod_View (); // QVR: no image work on dedicated hosts
-	char		bspfile[MAX_QPATH]; // QVR: the file its textures are read from again (a relit map's copy, not the map's name: VR_ModelFile)
 	int		i, j, pixels, num, maxanim, altmax;
 	miptex_t	*mt;
 	texture_t	*tx, *tx2;
@@ -742,7 +726,7 @@ static void Mod_LoadTextures (lump_t *l)
 
 	// QVR BEGIN: prefetch replacement images on the local client.
 	if (view && nummiptex > 0)
-		view->prefetch (loadmodel, m, nummiptex, bspfile);
+		view->prefetch (loadmodel, m, nummiptex);
 	// QVR END
 
 	for (i=0 ; i<nummiptex ; i++)
@@ -923,12 +907,52 @@ static void Mod_LoadTextures (lump_t *l)
 	if (view) MOD_STEP ("textures: anim surfaces", view->animate (loadmodel)); // QVR: an animation's frames drawn with one surface (vr/vr_extmaps.cpp)
 }
 
+// QVR BEGIN: the CPU brush data needs the same light directions on all hosts.
+/*
+=================
+Mod_LoadLux -- the light's directions (deluxemaps): a .lux beside the map's .lit, as ericw-tools' `light -lux`
+writes it and DarkPlaces, FTE and QuakeSpasm-Spiked read it: "QLIT", version 1, then 3 bytes (x, y, z mapped from
+-1..1 to 0..255) for each byte of the lighting lump, in the same order (every style of a face has its own), the
+direction the light comes from at the luxel in the face's texture space (x along the texture's s axis, y against its
+t axis, z the face's normal: ericw-tools' light/write.cc). GL_BuildLightmaps makes a texture of them.
+=================
+*/
+static void Mod_LoadLux (qmodel_t *model, const lump_t *l, const char *modelFile)
+{
+    char         luxfilename[MAX_OSPATH];
+    unsigned int path_id;
+    int          mark;
+    byte*        data;
+
+    model->luxdata = NULL;
+    if (!l->filelen || model->bspversion == BSPVERSION_QUAKE64)
+        return;
+    q_strlcpy(luxfilename, modelFile, sizeof(luxfilename)); // the relit map's, if any
+    COM_StripExtension(luxfilename, luxfilename, sizeof(luxfilename));
+    q_strlcat(luxfilename, ".lux", sizeof(luxfilename));
+    mark = Hunk_LowMark();
+    data = (byte*)COM_LoadHunkFile(luxfilename, &path_id);
+    if (!data)
+        return;
+    // as the .lit: only from the map's own game folder or one searched before it, and for this lightmap
+    if (path_id < model->path_id || com_filesize != 8 + l->filelen * 3 || memcmp(data, "QLIT", 4) != 0 ||
+        LittleLong(((int*)data)[1]) != 1)
+    {
+        Hunk_FreeToLowMark(mark);
+        Con_DPrintf("ignored %s (another game folder, version or size)\n", luxfilename);
+        return;
+    }
+    Con_DPrintf2("%s loaded\n", luxfilename);
+    model->luxdata = data + 8;
+}
+// QVR END
+
 /*
 =================
 Mod_LoadLighting -- johnfitz -- replaced with lit support code via lordhavoc
 =================
 */
-static void Mod_LoadLighting (lump_t *l)
+static void Mod_LoadLighting (lump_t *l, const char *modelFile) // QVR: resolve once per BSP
 {
 	int i, mark;
 	byte *in, *out, *data;
@@ -936,11 +960,11 @@ static void Mod_LoadLighting (lump_t *l)
 	char litfilename[MAX_OSPATH];
 	unsigned int path_id;
 
-	VR_LoadLux (loadmodel, l); // QVR: deluxemaps
+	Mod_LoadLux (loadmodel, l, modelFile); // QVR: deluxemaps
 	loadmodel->lightdata = NULL;
 	loadmodel->litfile = false;
 	// LordHavoc: check for a .lit file
-	q_strlcpy(litfilename, VR_ModelFile (loadmodel->name), sizeof(litfilename)); // QVR: relit maps
+	q_strlcpy(litfilename, modelFile, sizeof(litfilename)); // QVR: relit maps
 	COM_StripExtension(litfilename, litfilename, sizeof(litfilename));
 	q_strlcat(litfilename, ".lit", sizeof(litfilename));
 	mark = Hunk_LowMark();
@@ -2496,7 +2520,7 @@ static void Mod_LoadLeafsExternal(FILE* f)
 Mod_LoadBrushModel
 =================
 */
-static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
+static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer, const char *modelFile) // QVR: resolved BSP
 {
 	int			i, j;
 	int			bsp2;
@@ -2539,8 +2563,8 @@ static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer)
 
 	// QVR BEGIN: each load step in its own Tracy zone (MOD_STEP); the item boxes' texture clamps
 	MOD_STEP ("vertexes, edges, surfedges", Mod_LoadVertexes (&header->lumps[LUMP_VERTEXES]); Mod_LoadEdges (&header->lumps[LUMP_EDGES], bsp2); Mod_LoadSurfedges (&header->lumps[LUMP_SURFEDGES]));
-	MOD_STEP ("textures", Mod_LoadTextures (&header->lumps[LUMP_TEXTURES]));
-	MOD_STEP ("lighting", Mod_LoadLighting (&header->lumps[LUMP_LIGHTING]));
+	MOD_STEP ("textures", Mod_LoadTextures (&header->lumps[LUMP_TEXTURES], modelFile));
+	MOD_STEP ("lighting", Mod_LoadLighting (&header->lumps[LUMP_LIGHTING], modelFile));
 	MOD_STEP ("planes, texinfo", Mod_LoadPlanes (&header->lumps[LUMP_PLANES]); Mod_LoadTexinfo (&header->lumps[LUMP_TEXINFO]));
 	MOD_STEP ("faces", Mod_LoadFaces (&header->lumps[LUMP_FACES], bsp2));
 	if (Mod_View ()) MOD_STEP ("item clamp", Mod_View ()->clamp (loadmodel)); // QVR: parallax on item boxes
@@ -2838,6 +2862,13 @@ ALIAS MODELS
 ==============================================================================
 */
 
+// QVR BEGIN: loader-only constants from glquake.h.
+#define ALIAS_BASE_SIZE_RATIO		(1.0 / 11.0)
+					// normalizing factor so player model works out to about
+					//  1 pixel per triangle
+#define	MAX_LBM_HEIGHT		480
+// QVR END
+
 // QVR BEGIN: input to a single MDL load. Only pointers up to count are initialized.
 typedef struct
 {
@@ -2970,22 +3001,11 @@ static void Mod_FloodFillSkin( byte *skin, int skinwidth, int skinheight )
 	byte		fillcolor = *skin; // assume this is the pixel to fill
 	floodfill_t	fifo[FLOODFILL_FIFO_SIZE];
 	int			inpt = 0, outpt = 0;
-	int			filledcolor = -1;
-	int			i;
-
-	if (filledcolor == -1)
-	{
-		filledcolor = 0;
-		// attempt to find opaque black
-		for (i = 0; i < 256; ++i)
-		{
-			if (d_8to24table[i] == (255 << 0)) // alpha 1.0
-			{
-				filledcolor = i;
-				break;
-			}
-		}
-	}
+	// QVR BEGIN: the old packed comparison matched only transparent red at index 255.
+	// Retain the same fallback with the CPU palette on every host.
+	const byte *last = VR_BasePalette () + 255 * 3;
+	const int filledcolor = last[0] == 255 && !last[1] && !last[2] ? 255 : 0;
+	// QVR END
 
 	// can't fill to filled color or to transparent color (used as visited marker)
 	if ((fillcolor == filledcolor) || (fillcolor == 255))
@@ -4264,103 +4284,7 @@ error:
 	return false;
 }
 
-static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shader)
-{
-	char texname[MAX_QPATH];
-	// QVR BEGIN: Quake VR's body skins (shader "vrbody": VR_MD5SharedSkins) are one copy for all its builds and bare/bracer
-	// models, which use the same 16 skins: unowned and kept for the session (TEXPREF_PERSIST), as are their normal maps
-	// (a normal map takes its skin's owner and persistence); a model's own skins are its own as before
-	qmodel_t *skinowner = VR_MD5SharedSkins (shader) ? NULL : mod;
-	int skinpersist = skinowner ? 0 : TEXPREF_PERSIST;
-
-	if (VR_RangerHeadSkins (surf, shader)) // QVR: the detailed head's mesh: his own skin, from his model (vr_rangerhead.cpp)
-		return;
-
-	VR_MD5SkinsReset (); // QVR: (VR_MD5SkinNormalMap) the islands made anew for this surface
-	// QVR END
-
-	//MD5 violation: the skin is a single material. adding prefixes/postfixes here is the wrong thing to do.
-	//but we do so anyway, because rerelease compat.
-	for (surf->numskins = 0; surf->numskins < MAX_SKINS; surf->numskins++)
-	{
-		unsigned int fwidth, fheight, f;
-		enum srcformat fmt = SRC_RGBA;
-		void *data;
-		int mark = Hunk_LowMark ();
-		for (f = 0; f < countof(surf->gltextures[0]); f++)
-		{
-			q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u", shader, surf->numskins, f);
-
-			// QVR BEGIN: a shared skin another model loaded already (its normal map is linked to it already)
-			if (!skinowner && (surf->gltextures[surf->numskins][f] = TexMgr_FindTexture (NULL, texname)) != NULL)
-			{
-				gltexture_t *fb = TexMgr_FindTexture (NULL, va ("%s_glow", texname));
-				surf->fbtextures[surf->numskins][f] = fb ? fb : TexMgr_FindTexture (NULL, va ("%s_luma", texname));
-				continue;
-			}
-
-			// QVR END
-			double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
-			data = Image_LoadImage (texname, (int*)&fwidth, (int*)&fheight, &fmt);
-			VR_TimeAdd ("        md5: skin images read and decoded", Sys_DoubleTime () - t0); // QVR
-			//now load whatever we found
-			if (data) //load external image
-			{
-				t0 = Sys_DoubleTime (); // QVR
-				surf->gltextures[surf->numskins][f] = TexMgr_LoadImage (skinowner, texname, fwidth, fheight, fmt, data, texname, 0, TEXPREF_ALPHA|TEXPREF_NOBRIGHT|TEXPREF_MIPMAP|skinpersist ); // QVR: skinowner, skinpersist
-				VR_TimeAdd ("        md5: skins prepared and uploaded", Sys_DoubleTime () - t0); // QVR
-				surf->fbtextures[surf->numskins][f] = NULL;
-				if (fmt == SRC_INDEXED)
-				{	//8bit base texture. use it for fullbrights.
-					if (Mod_CheckFullbrights (data, fwidth*fheight))
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage (skinowner, va("%s_luma", texname), fwidth, fheight, fmt, data, texname, 0, TEXPREF_ALPHA|TEXPREF_FULLBRIGHT|TEXPREF_MIPMAP|skinpersist ); // QVR: the shared body skins' owner (skinowner)
-				}
-				else
-				{	//we found a 32bit base texture.
-					if (!surf->fbtextures[surf->numskins][f])
-					{
-						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_glow", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
-					}
-					if (!surf->fbtextures[surf->numskins][f])
-					{
-						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_luma", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
-					}
-				}
-
-				VR_MD5SkinNormalMap (surf, surf->gltextures[surf->numskins][f], shader, surf->numskins, f, (byte *) data, fmt, fwidth, fheight); // QVR
-
-				//now try to load glow/luma image from the same place
-				Hunk_FreeToLowMark (mark);
-			}
-			else
-				break;
-		}
-		if (f == 0)
-			break;	//no images loaded...
-
-		//this stuff is hideous.
-		if (f < 2)
-		{
-			surf->gltextures[surf->numskins][1] = surf->gltextures[surf->numskins][0];
-			surf->fbtextures[surf->numskins][1] = surf->fbtextures[surf->numskins][0];
-		}
-		if (f == 3)
-			Con_Warning("progs/%s_%02u_##: 3 skinframes found...\n", shader, surf->numskins);
-		if (f < 4)
-		{
-			surf->gltextures[surf->numskins][3] = surf->gltextures[surf->numskins][1];
-			surf->gltextures[surf->numskins][2] = surf->gltextures[surf->numskins][0];
-
-			surf->fbtextures[surf->numskins][3] = surf->fbtextures[surf->numskins][1];
-			surf->fbtextures[surf->numskins][2] = surf->fbtextures[surf->numskins][0];
-		}
-	}
-	VR_MD5SkinsReset (); // QVR
-	surf->skinwidth = surf->gltextures[0][0]?surf->gltextures[0][0]->width:1;
-	surf->skinheight = surf->gltextures[0][0]?surf->gltextures[0][0]->height:1;
-}
+// QVR: MD5 skins are loaded only by interactive hosts.
 
 static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 {
@@ -4581,7 +4505,12 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 	{
 		double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
 		surf = (aliashdr_t*)((byte*)outhdr + m*hdrsize);
-		Mod_LoadMD5Skins (mod, surf, s); 
+		// QVR BEGIN: MD5 geometry has normalized UVs and no material dimensions in the mesh.
+		if (Mod_View ())
+			Mod_View ()->md5Skins (mod, surf, s);
+		else
+			surf->skinwidth = surf->skinheight = 1;
+		// QVR END
 		VR_TimeAdd ("      md5: skins and normal maps", Sys_DoubleTime () - t0); // QVR: load timing
 	}
 	VEC_FREE (shaders);
@@ -4598,402 +4527,7 @@ error:
 	return false;
 }
 
-// =======================================================================
-// == MD3 Model Loader Helpers ===========================================
-// =======================================================================
-
-
-// Helper function to check if a name already exists in a list.
-static qboolean NameInList (const char* name, char** list, int list_count) {
-	int i;
-	for (i = 0; i < list_count; i++) {
-		if (strcmp (name, list[i]) == 0) {
-			return true;
-		}
-	}
-	return false;
-}
-
-// Bidirectionally validates a loaded skin file buffer against the MD3's surface names
-static qboolean Mod_ValidateSkinFile (const char* skinbuffer, char** md3_surface_names, int num_md3_surfaces, const char* skinpath_for_debug)
-{
-	int validation_hunk_mark = Hunk_LowMark ();
-	int i, j;
-
-	char** unique_md3_names = (char**)Hunk_Alloc (num_md3_surfaces * sizeof (char*));
-	int num_unique_md3_names = 0;
-
-	for (i = 0; i < num_md3_surfaces; i++) {
-		if (!NameInList (md3_surface_names[i], unique_md3_names, num_unique_md3_names)) {
-			unique_md3_names[num_unique_md3_names++] = md3_surface_names[i];
-		}
-	}
-
-	char** unique_skin_names = (char**)Hunk_Alloc (num_md3_surfaces * sizeof (char*));
-	char* skin_name_storage = (char*)Hunk_Alloc (num_md3_surfaces * MAX_QPATH);
-	int num_unique_skin_names = 0;
-	int skin_name_storage_ofs = 0;
-
-	const char* s_check = skinbuffer;
-	qboolean skin_parse_valid = true;
-
-	// Skip header line
-	const char* first_line_end = strchr (s_check, '\n');
-	if (first_line_end && strchr (s_check, ',') > first_line_end) { s_check = first_line_end + 1; }
-
-	while (*s_check) {
-		char mesh_name[MAX_QPATH];
-		const char* comma;
-
-		while (*s_check && isspace (*s_check)) s_check++;
-		if (!*s_check) break;
-
-		comma = strchr (s_check, ',');
-		if (!comma) { s_check = strchr (s_check, '\n'); if (!s_check) break; s_check++; continue; }
-
-		j = comma - s_check;
-		if (j < MAX_QPATH) {
-			strncpy (mesh_name, s_check, j);
-			mesh_name[j] = '\0';
-
-			if (!NameInList (mesh_name, unique_skin_names, num_unique_skin_names)) {
-				if (num_unique_skin_names >= num_md3_surfaces || (skin_name_storage_ofs + j + 1) > (num_md3_surfaces * MAX_QPATH)) {
-					Con_DPrintf2 ("Mod_LoadMD3Model: Skin %s has too many unique surfaces. Rejecting.\n", skinpath_for_debug);
-					skin_parse_valid = false;
-					break;
-				}
-
-				char* new_name = skin_name_storage + skin_name_storage_ofs;
-				strcpy (new_name, mesh_name); 
-				unique_skin_names[num_unique_skin_names++] = new_name;
-				skin_name_storage_ofs += (j + 1);
-			}
-		}
-
-		s_check = strchr (s_check, '\n');
-		if (!s_check) break;
-		s_check++;
-	}
-
-	if (!skin_parse_valid) {
-		Hunk_FreeToLowMark (validation_hunk_mark);
-		return false;
-	}
-
-	if (num_unique_skin_names != num_unique_md3_names) {
-		Con_DPrintf2 ("Mod_LoadMD3Model: Skin %s has %d unique surfaces, but MD3 has %d. Rejecting.\n",
-			skinpath_for_debug, num_unique_skin_names, num_unique_md3_names);
-		Hunk_FreeToLowMark (validation_hunk_mark);
-		return false;
-	}
-
-	for (i = 0; i < num_unique_skin_names; i++) {
-		if (!NameInList (unique_skin_names[i], unique_md3_names, num_unique_md3_names)) {
-			Con_DPrintf2 ("Mod_LoadMD3Model: Skin %s references unique surface '%s' not found in MD3. Rejecting.\n",
-				skinpath_for_debug, unique_skin_names[i]);
-			Hunk_FreeToLowMark (validation_hunk_mark);
-			return false;
-		}
-	}
-
-	Hunk_FreeToLowMark (validation_hunk_mark);
-	return true;
-}
-
-// Loads fb textures corresponding to a base texture
-static void Mod_LoadMD3_LoadGlowLuma (qmodel_t* mod, aliashdr_t* hdr, int skinnum, int frame, const char* base_texture_name_no_ext,	void* base_data, int fwidth, int fheight, enum srcformat fmt)
-{
-	char glow_path[MAX_QPATH], luma_path[MAX_QPATH];
-	struct gltexture_s* fb_tex = NULL;
-
-	q_snprintf (glow_path, sizeof (glow_path), "%s_glow", base_texture_name_no_ext);
-	q_snprintf (luma_path, sizeof (luma_path), "%s_luma", base_texture_name_no_ext);
-
-	if (fmt == SRC_INDEXED)
-	{
-		if (Mod_CheckFullbrights (base_data, fwidth * fheight))
-		{
-			fb_tex = TexMgr_LoadImage (mod, luma_path, fwidth, fheight, fmt, base_data, luma_path, 0, TEXPREF_MIPMAP | TEXPREF_FULLBRIGHT);
-		}
-	}
-	else
-	{
-		unsigned int fb_width, fb_height;
-		enum srcformat fb_fmt = SRC_RGBA;
-		void* fb_data;
-
-		fb_data = Image_LoadImage (glow_path, (int*)&fb_width, (int*)&fb_height, &fb_fmt);
-		if (fb_data)
-		{
-			fb_tex = TexMgr_LoadImage (mod, glow_path, fb_width, fb_height, fb_fmt, fb_data, glow_path, 0, TEXPREF_MIPMAP);
-		}
-		else
-		{
-			fb_data = Image_LoadImage (luma_path, (int*)&fb_width, (int*)&fb_height, &fb_fmt);
-			if (fb_data)
-			{
-				fb_tex = TexMgr_LoadImage (mod, luma_path, fb_width, fb_height, fb_fmt, fb_data, luma_path, 0, TEXPREF_MIPMAP);
-			}
-		}
-	}
-
-	if (fb_tex)
-	{
-		if (!hdr->fbtextures[skinnum][frame]) {
-			Con_DPrintf2 ("Mod_LoadMD3Model: Adding %s as fb frame %d for model %s\n", fb_tex->name, frame, mod->name);
-			hdr->fbtextures[skinnum][frame] = fb_tex;
-		}
-	}
-}
-
-// makes sure a .skin matches the model that is loaded - prevents issues with different naming conventions
-static void Mod_LoadMD3_ValidateAndCacheSkinPath (int skinnum, int* valid_skin_path_id,	const char* md3path, const char* basepath,	char** md3_surface_names, int num_md3_surfaces)
-{
-	char skinpath[MAX_QPATH], * skinbuffer;
-
-	if (valid_skin_path_id[skinnum] != 0)
-		return;
-
-	q_snprintf (skinpath, sizeof (skinpath), "%s_%d.skin", md3path, skinnum);
-	skinbuffer = (char*)COM_LoadMallocFile (skinpath, NULL);
-
-	if (skinbuffer) {
-		if (Mod_ValidateSkinFile (skinbuffer, md3_surface_names, num_md3_surfaces, skinpath)) {
-			valid_skin_path_id[skinnum] = 1; 
-		}
-		VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
-		skinbuffer = NULL;
-	}
-
-	if (valid_skin_path_id[skinnum] == 0) {
-		q_snprintf (skinpath, sizeof (skinpath), "%s_%d.skin", basepath, skinnum);
-		skinbuffer = (char*)COM_LoadMallocFile (skinpath, NULL);
-
-		if (skinbuffer) {
-			if (Mod_ValidateSkinFile (skinbuffer, md3_surface_names, num_md3_surfaces, skinpath)) {
-				valid_skin_path_id[skinnum] = 2;
-			}
-			VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
-			skinbuffer = NULL;
-		}
-	}
-
-	if (valid_skin_path_id[skinnum] == 0) {
-		valid_skin_path_id[skinnum] = -1; 
-	}
-}
-
-// loads textures according to a valid .skin file
-static void Mod_LoadMD3_LoadSkinFileTextures (qmodel_t* mod, aliashdr_t* hdr, int skinnum,
-	const char* skinbuffer, const char* surface_name,
-	const char* md3path_for_debug)
-{
-	char* s = (char*)skinbuffer; 
-	char* first_line_end = strchr (s, '\n');
-	int j;
-
-	if (first_line_end && strchr (s, ',') > first_line_end) { s = first_line_end + 1; }
-
-	while (*s) {
-		char mesh_name[MAX_QPATH], texture_path[MAX_QPATH], original_texture_path[MAX_QPATH];
-		char* comma;
-
-		while (*s && isspace (*s)) s++;
-		if (!*s) break;
-
-		comma = strchr (s, ',');
-		if (!comma) { s = strchr (s, '\n'); if (!s) break; s++; continue; }
-
-		j = comma - s;
-		if (j < MAX_QPATH) {
-			strncpy (mesh_name, s, j);
-			mesh_name[j] = '\0';
-
-			if (strcmp (mesh_name, surface_name) == 0) {
-				char* path_start = comma + 1;
-				while (*path_start && isspace (*path_start)) path_start++;
-				j = 0;
-				while (path_start[j] && path_start[j] != '\n' && path_start[j] != '\r') j++;
-
-				if (j < MAX_QPATH) {
-					strncpy (texture_path, path_start, j);
-					texture_path[j] = '\0';
-
-					if (!strstr (texture_path, "_glow") && !strstr (texture_path, "_luma"))
-					{
-						q_strlcpy (original_texture_path, texture_path, sizeof (original_texture_path));
-						COM_StripExtension (texture_path, texture_path, sizeof (texture_path));
-
-						int mark = Hunk_LowMark ();
-						unsigned int fwidth, fheight;
-						enum srcformat fmt;
-						void* data = Image_LoadImage (texture_path, (int*)&fwidth, (int*)&fheight, &fmt);
-
-						if (data) {
-							struct gltexture_s* tex = TexMgr_LoadImage (mod, texture_path, fwidth, fheight, fmt, data, texture_path, 0, TEXPREF_MIPMAP);
-
-							for (int frame = 0; frame < 4; frame++) {
-								if (!hdr->gltextures[skinnum][frame])
-								{
-									Con_DPrintf ("Mod_LoadMD3Model: Adding %s as frame %d for model %s\n", original_texture_path, frame, md3path_for_debug);
-									hdr->gltextures[skinnum][frame] = tex;
-									Mod_LoadMD3_LoadGlowLuma (mod, hdr, skinnum, frame,
-										texture_path, data, fwidth, fheight, fmt);
-									break;
-								}
-							}
-
-						}
-						Hunk_FreeToLowMark (mark);
-					}
-				}
-			}
-		}
-		s = strchr (s, '\n');
-		if (!s) break;
-		s++;
-	}
-}
-
-// Loads textures for non-.skin md3s according to naming conventions 
-static void Mod_LoadMD3_LoadNonSkinFileTextures (qmodel_t* mod, aliashdr_t* hdr, const char* surface_name)
-{
-	char fallback_path[MAX_QPATH];
-	unsigned int fwidth, fheight;
-	enum srcformat fmt;
-	void* data;
-	int mark; 
-	int skinnum, f;
-
-	for (skinnum = 0; skinnum < MAX_SKINS; skinnum++)
-	{
-		int frames_found = 0;
-		for (f = 0; f < 4; f++) 
-		{
-			mark = Hunk_LowMark ();
-			fmt = SRC_RGBA; 
-			data = NULL;
-
-			// surfacename_X_Y
-			q_snprintf (fallback_path, sizeof (fallback_path), "progs/%s_%d_%d", surface_name, skinnum, f);
-			data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-			if (!data) {
-				q_snprintf (fallback_path, sizeof (fallback_path), "textures/%s_%d_%d", surface_name, skinnum, f);
-				data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-			}
-
-			if (data) {
-				hdr->gltextures[skinnum][f] = TexMgr_LoadImage (mod, fallback_path, fwidth, fheight, fmt, data, fallback_path, 0, TEXPREF_MIPMAP);
-				hdr->numskins = skinnum + 1;
-				frames_found++;
-
-				char base_tex_name[MAX_QPATH];
-				COM_StripExtension (fallback_path, base_tex_name, sizeof (base_tex_name));
-				Mod_LoadMD3_LoadGlowLuma (mod, hdr, skinnum, f,
-					base_tex_name, data, fwidth, fheight, fmt);
-			}
-			else {
-				Hunk_FreeToLowMark (mark);
-				break;
-			}
-			Hunk_FreeToLowMark (mark);
-		} 
-
-		if (frames_found > 0) {
-			continue; 
-		}
-
-		mark = Hunk_LowMark ();
-		fmt = SRC_RGBA;
-		data = NULL;
-
-		// surfacename_X 
-		q_snprintf (fallback_path, sizeof (fallback_path), "progs/%s_%d", surface_name, skinnum);
-		data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-		if (!data) {
-			q_snprintf (fallback_path, sizeof (fallback_path), "textures/%s_%d", surface_name, skinnum);
-			data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-		}
-
-		if (data) {
-			hdr->gltextures[skinnum][0] = TexMgr_LoadImage (mod, fallback_path, fwidth, fheight, fmt, data, fallback_path, 0, TEXPREF_MIPMAP);
-			hdr->numskins = skinnum + 1;
-
-			char base_tex_name[MAX_QPATH];
-			COM_StripExtension (fallback_path, base_tex_name, sizeof (base_tex_name));
-			Mod_LoadMD3_LoadGlowLuma (mod, hdr, skinnum, 0, 
-				base_tex_name, data, fwidth, fheight, fmt);
-
-			Hunk_FreeToLowMark (mark);
-			continue; 
-		}
-		Hunk_FreeToLowMark (mark);
-
-		if (skinnum == 0) {
-			mark = Hunk_LowMark ();
-			fmt = SRC_RGBA;
-			data = NULL;
-
-			// surfacename
-			q_snprintf (fallback_path, sizeof (fallback_path), "progs/%s", surface_name);
-			data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-			if (!data) {
-				q_snprintf (fallback_path, sizeof (fallback_path), "textures/%s", surface_name);
-				data = Image_LoadImage (fallback_path, (int*)&fwidth, (int*)&fheight, &fmt);
-			}
-
-			if (data) {
-				hdr->gltextures[0][0] = TexMgr_LoadImage (mod, fallback_path, fwidth, fheight, fmt, data, fallback_path, 0, TEXPREF_MIPMAP);
-				hdr->numskins = 1;
-
-				char base_tex_name[MAX_QPATH];
-				COM_StripExtension (fallback_path, base_tex_name, sizeof (base_tex_name));
-				Mod_LoadMD3_LoadGlowLuma (mod, hdr, 0, 0, 
-					base_tex_name, data, fwidth, fheight, fmt);
-
-				Hunk_FreeToLowMark (mark);
-				continue;
-			}
-			Hunk_FreeToLowMark (mark);
-		}
-
-		break;
-	} 
-}
-
-// fills out animation array based on existing data
-static void Mod_LoadMD3_PopulateAnimation (struct gltexture_s* textures[4], struct gltexture_s* default_texture)
-{
-	int i;
-	int frame_count = 0;
-
-	if (!textures[0]) {
-		textures[0] = default_texture;
-	}
-
-	for (i = 0; i < 4; i++) {
-		if (textures[i]) {
-			frame_count++;
-		}
-	}
-
-	switch (frame_count) {
-	case 1: 
-		textures[1] = textures[0];
-		textures[2] = textures[0];
-		textures[3] = textures[0];
-		break;
-	case 2: 
-		textures[2] = textures[0];
-		textures[3] = textures[1];
-		break;
-	case 3: 
-		textures[3] = textures[0];
-		break;
-	default: // either full or impossible situation, either way nothing to do really
-		break;
-	}
-}
+// QVR: MD3 skin file validation and uploads live in the client model loader.
 
 /*
 =================
@@ -5009,14 +4543,11 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 	md3Surface_t* in_surf;
 	aliashdr_t* mainhdr, * hdr;
 	int start; // QVR: was start, end, total (Hunk_MoveToCache: no copy)
-	char basepath[MAX_QPATH], md3path[MAX_QPATH], loadname[32];
-	int skinnum;
-
-	int validation_mark;
-	char** md3_surface_names;
-	int valid_skin_path_id[MAX_SKINS];
-	memset (valid_skin_path_id, 0, sizeof (valid_skin_path_id));
-
+	// QVR BEGIN: only model data survives the skin validation pass.
+	char loadname[32];
+	int skin_surf_index = 0;
+	const model_view_t *view = Mod_View ();
+	// QVR END
 	const char* fname = mod->name;
 	in_header = (md3Header_t*)buffer;
 
@@ -5024,8 +4555,7 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 
 	start = Hunk_LowMark ();
 	COM_FileBase (fname, loadname, sizeof (loadname));
-	COM_StripExtension (mod->name, basepath, sizeof (basepath));
-	q_snprintf (md3path, sizeof (md3path), "%s.md3", basepath);
+	// QVR: the view resolves optional companion paths.
 
 	in_header->numFrames = LittleLong (in_header->numFrames);
 	in_header->numSurfaces = LittleLong (in_header->numSurfaces);
@@ -5038,32 +4568,38 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 	mainhdr = (aliashdr_t*)Hunk_Alloc (in_header->numSurfaces * hdrsize);
 	memset (mainhdr, 0, in_header->numSurfaces * hdrsize);
 
-	validation_mark = Hunk_LowMark ();
-	md3_surface_names = (char**)Hunk_Alloc (in_header->numSurfaces * sizeof (char*));
-	md3Surface_t* temp_surf = (md3Surface_t*)((byte*)in_header + in_header->ofsSurfaces);
-	for (i = 0; i < in_header->numSurfaces; i++)
-	{
-		md3_surface_names[i] = temp_surf->name;
-		temp_surf = (md3Surface_t*)((byte*)temp_surf + LittleLong (temp_surf->ofsEnd));
-	}
+	// QVR BEGIN: release temporary skin-validation allocations before allocating geometry.
+	// The mesh, indices and poses must survive through upload, bounds and cache handover.
+	if (view)
+		skin_surf_index = view->md3Skins (mod, mainhdr, hdrsize, in_header, r_notexture_mip);
+	// QVR END
 
 	in_surf = (md3Surface_t*)((byte*)in_header + in_header->ofsSurfaces);
 	for (surf_i = 0; surf_i < in_header->numSurfaces; surf_i++)
 	{
-		hdr = (aliashdr_t*)((byte*)mainhdr + surf_i * hdrsize);
+		// QVR BEGIN: write geometry directly into its final material slot.
+		const int slot = surf_i == 0 ? skin_surf_index : surf_i == skin_surf_index ? 0 : surf_i;
+		hdr = (aliashdr_t*)((byte*)mainhdr + slot * hdrsize);
+		// QVR END
 		int numVerts = LittleLong (in_surf->numVerts);
 		int numTris = LittleLong (in_surf->numTriangles);
 
-		aliasmesh_t* out_meshdesc = (aliasmesh_t*)Hunk_Alloc (numVerts * 2 * sizeof (aliasmesh_t));
+		// QVR BEGIN: each MD3 vertex has one UV pair, with no MDL seam duplicates.
+		aliasmesh_t* out_meshdesc = (aliasmesh_t*)Hunk_Alloc (numVerts * sizeof (aliasmesh_t));
 		unsigned short* poutindexes = (unsigned short*)Hunk_Alloc (numTris * 3 * sizeof (unsigned short));
-		md3pose_t* raw_poses = (md3pose_t*)Hunk_Alloc (numVerts * in_header->numFrames * sizeof (md3pose_t));
-		stvert_t* raw_stverts = (stvert_t*)Hunk_Alloc (numVerts * sizeof (stvert_t));
+		// QVR END
 
 		hdr->ident = IDPOLYHEADER;
 		hdr->version = ALIAS_VERSION;
 		hdr->poseverttype = PV_MD3;
 		hdr->numframes = in_header->numFrames;
-		hdr->numskins = 0;
+		// QVR BEGIN: same fallback as a model with no external texture.
+		if (!view)
+		{
+			hdr->numskins = 1;
+			hdr->skinwidth = hdr->skinheight = 64;
+		}
+		// QVR END
 		hdr->numverts = numVerts;
 		hdr->numtris = numTris;
 		hdr->numposes = in_header->numFrames;
@@ -5071,85 +4607,15 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 		VectorSet (hdr->scale, MD3_XYZ_SCALE, MD3_XYZ_SCALE, MD3_XYZ_SCALE);
 		hdr->meshdesc = (byte*)out_meshdesc - (byte*)hdr;
 		hdr->indexes = (byte*)poutindexes - (byte*)hdr;
-		if (surf_i < in_header->numSurfaces - 1) {
+		if (slot < in_header->numSurfaces - 1) { // QVR: final surface order
 			hdr->nextsurface = hdrsize;
 		}
 
-		for (skinnum = 0; skinnum < MAX_SKINS; skinnum++) {
-			char skinpath[MAX_QPATH], * skinbuffer;
-			qboolean skin_file_found = false;
-
-			Mod_LoadMD3_ValidateAndCacheSkinPath (skinnum, valid_skin_path_id,
-				md3path, basepath,
-				md3_surface_names, in_header->numSurfaces);
-
-			skinbuffer = NULL;
-			if (valid_skin_path_id[skinnum] == 1) {
-				q_snprintf (skinpath, sizeof (skinpath), "%s_%d.skin", md3path, skinnum);
-				skinbuffer = (char*)COM_LoadMallocFile (skinpath, NULL);
-			}
-			else if (valid_skin_path_id[skinnum] == 2) {
-				q_snprintf (skinpath, sizeof (skinpath), "%s_%d.skin", basepath, skinnum);
-				skinbuffer = (char*)COM_LoadMallocFile (skinpath, NULL);
-			}
-
-			if (!skinbuffer) {
-				if (skinnum > 0) break;
-				continue;
-			}
-
-			skin_file_found = true;
-
-			Mod_LoadMD3_LoadSkinFileTextures (mod, hdr, skinnum, skinbuffer,
-				in_surf->name, md3path);
-
-			VR_HeapFree (skinbuffer); // QVR: the engine's counted heap
-			skinbuffer = NULL;
-
-			if (skin_file_found && (hdr->gltextures[skinnum][0] || hdr->fbtextures[skinnum][0])) {
-				if (skinnum + 1 > hdr->numskins) hdr->numskins = skinnum + 1;
-			}
-		}
-
-		if (hdr->numskins == 0) {
-			Mod_LoadMD3_LoadNonSkinFileTextures (mod, hdr, in_surf->name);
-		}
-
-		if (hdr->gltextures[0][0]) {
-			hdr->skinwidth = hdr->gltextures[0][0]->width;
-			hdr->skinheight = hdr->gltextures[0][0]->height;
-		}
-		else {
-			hdr->gltextures[0][0] = r_notexture_mip->gltexture;
-			hdr->skinwidth = 64; hdr->skinheight = 64;
-		}
-		if (hdr->numskins == 0) hdr->numskins = 1;
-
-		for (skinnum = 0; skinnum < hdr->numskins; skinnum++) {
-			Mod_LoadMD3_PopulateAnimation (hdr->gltextures[skinnum], hdr->gltextures[0][0]);
-			Mod_LoadMD3_PopulateAnimation (hdr->fbtextures[skinnum], hdr->fbtextures[0][0]);
-		}
-
+		// QVR: material dimensions are ready before UV conversion.
 		md3Triangle_t* in_tris_md3 = (md3Triangle_t*)((byte*)in_surf + LittleLong (in_surf->ofsTriangles));
 		md3TexCoord_t* in_st = (md3TexCoord_t*)((byte*)in_surf + LittleLong (in_surf->ofsSt));
 		md3Vertex_t* in_verts = (md3Vertex_t*)((byte*)in_surf + LittleLong (in_surf->ofsXyzNormal));
-		for (i = 0; i < numVerts; i++) {
-			raw_stverts[i].onseam = 0;
-			raw_stverts[i].s = in_st[i].st[0] * hdr->skinwidth;
-			raw_stverts[i].t = in_st[i].st[1] * hdr->skinheight;
-		}
-		for (f = 0; f < in_header->numFrames; f++) {
-			for (j = 0; j < numVerts; j++) {
-				md3Vertex_t* iv = &in_verts[f * numVerts + j];
-				md3pose_t* ov = &raw_poses[f * numVerts + j];
-				ov->xyz[0] = LittleShort (iv->xyz[0]) + 32768;
-				ov->xyz[1] = LittleShort (iv->xyz[1]) + 32768;
-				ov->xyz[2] = LittleShort (iv->xyz[2]) + 32768;
-				ov->normal[0] = iv->normal[0];
-				ov->normal[1] = iv->normal[1];
-			}
-		}
-
+		// QVR: read UVs and poses directly using the compact vertex order.
 		int mark = Hunk_LowMark ();
 		unsigned short* remap = (unsigned short*)Hunk_Alloc (hdr->numverts * sizeof (remap[0]));
 		hdr->numindexes = 0;
@@ -5160,8 +4626,8 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 				if (vertindex >= (unsigned short)numVerts) Sys_Error ("Vertex index out of bounds");
 				if (!remap[vertindex]) {
 					out_meshdesc[hdr->numverts_vbo].vertindex = vertindex;
-					out_meshdesc[hdr->numverts_vbo].st[0] = raw_stverts[vertindex].s;
-					out_meshdesc[hdr->numverts_vbo].st[1] = raw_stverts[vertindex].t;
+					out_meshdesc[hdr->numverts_vbo].st[0] = (int)(LittleFloat (in_st[vertindex].st[0]) * hdr->skinwidth); // QVR: U
+					out_meshdesc[hdr->numverts_vbo].st[1] = (int)(LittleFloat (in_st[vertindex].st[1]) * hdr->skinheight); // QVR: V
 					remap[vertindex] = ++hdr->numverts_vbo;
 				}
 				poutindexes[hdr->numindexes++] = remap[vertindex] - 1;
@@ -5174,7 +4640,13 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 		for (f = 0; f < hdr->numposes; f++) {
 			for (i = 0; i < hdr->numverts_vbo; i++) {
 				int original_index = out_meshdesc[i].vertindex;
-				final_poses[f * hdr->numverts_vbo + i] = raw_poses[f * hdr->numverts + original_index];
+				// QVR BEGIN: no second pose array retained in the cache.
+				const md3Vertex_t *iv = &in_verts[f * numVerts + original_index];
+				md3pose_t *ov = &final_poses[f * hdr->numverts_vbo + i];
+				for (int axis = 0; axis < 3; axis++)
+					ov->xyz[axis] = LittleShort (iv->xyz[axis]) + 32768;
+				memcpy (ov->normal, iv->normal, sizeof (ov->normal));
+				// QVR END
 			}
 		}
 
@@ -5187,79 +4659,16 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 		in_surf = (md3Surface_t*)((byte*)in_surf + LittleLong (in_surf->ofsEnd));
 	}
 
-	// now we shuffle the surfaces around if one has an indexed skin, to make sure it's found during player color assignment
-	if (in_header->numSurfaces > 1)
-	{ 
-		int skin_surf_index = -1;
-		int surf_i;
-
-		for (surf_i = 1; surf_i < in_header->numSurfaces; surf_i++)
-		{
-			aliashdr_t* hdr = (aliashdr_t*)((byte*)mainhdr + surf_i * hdrsize);
-
-			if (hdr->numskins > 0 &&
-				hdr->gltextures[0][0] &&
-				hdr->gltextures[0][0]->source_format == SRC_INDEXED)
-			{
-				skin_surf_index = surf_i;
-				break; 
-			}
-		}
-
-		if (skin_surf_index > 0)
-		{
-			aliashdr_t* hdr0 = mainhdr;
-			aliashdr_t* hdr_skin = (aliashdr_t*)((byte*)mainhdr + skin_surf_index * hdrsize);
-
-			byte* data0_mesh = (byte*)hdr0 + hdr0->meshdesc;
-			byte* data0_idx = (byte*)hdr0 + hdr0->indexes;
-			byte* data0_vtx = (byte*)hdr0 + hdr0->vertexes;
-
-			byte* dataS_mesh = (byte*)hdr_skin + hdr_skin->meshdesc;
-			byte* dataS_idx = (byte*)hdr_skin + hdr_skin->indexes;
-			byte* dataS_vtx = (byte*)hdr_skin + hdr_skin->vertexes;
-
-			int swap_mark = Hunk_LowMark ();
-			char* temp_block = (char*)Hunk_Alloc (hdrsize);
-
-			memcpy (temp_block, hdr_skin, hdrsize);
-			memcpy (hdr_skin, hdr0, hdrsize);
-			memcpy (hdr0, temp_block, hdrsize);
-
-			Hunk_FreeToLowMark (swap_mark);
-
-			hdr0->meshdesc = dataS_mesh - (byte*)hdr0;
-			hdr0->indexes = dataS_idx - (byte*)hdr0;
-			hdr0->vertexes = dataS_vtx - (byte*)hdr0;
-
-			hdr_skin->meshdesc = data0_mesh - (byte*)hdr_skin;
-			hdr_skin->indexes = data0_idx - (byte*)hdr_skin;
-			hdr_skin->vertexes = data0_vtx - (byte*)hdr_skin;
-
-
-			if (in_header->numSurfaces > 1) {
-				hdr0->nextsurface = hdrsize;
-			}
-			else {
-				hdr0->nextsurface = 0;
-			}
-
-			if (skin_surf_index < in_header->numSurfaces - 1) {
-				hdr_skin->nextsurface = hdrsize;
-			}
-			else {
-				hdr_skin->nextsurface = 0;
-			}
-		}
-	}
-
-	Hunk_FreeToLowMark (validation_mark);
-
+	// QVR: all permanent allocations since start belong to the model cache.
 	mod->type = mod_alias;
 	mod->synctype = ST_SYNC;
 
-	if (Mod_View ()) Mod_View ()->uploadMesh (mod, mainhdr); // QVR: no GPU on dedicated
+	// QVR BEGIN: only local clients upload the finished mesh.
+	if (view) view->uploadMesh (mod, mainhdr);
 	Mod_CalcAliasBounds (mainhdr, NULL); // QVR: vertex data in header
+	mod->numframes = in_header->numFrames; // QVR: publish the replacement's own frame count.
+	Con_DPrintf ("%s: MD3 %d surfaces, %d frames\n", fname, in_header->numSurfaces, mod->numframes);
+	// QVR END
 
 	Hunk_MoveToCache (start, &mod->cache, mainhdr, loadname); // QVR: its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
 }
