@@ -5238,13 +5238,6 @@ reviewed:Quake/vr/vr_avatar_stairstest.cpp|st 1
 reviewed:Quake/vr/vr_backend_mock.cpp|mockClock 1
 reviewed:Quake/vr/vr_backend_mock.cpp|mockStall 1
 reviewed:Quake/vr/vr_beastarmour.cpp|clientRagScratch 1
-reviewed:Quake/vr/vr_beastarmour.cpp|debrisNames 1
-reviewed:Quake/vr/vr_beastarmour.cpp|kinds 1
-reviewed:Quake/vr/vr_beastarmour.cpp|loaded 1
-reviewed:Quake/vr/vr_beastarmour.cpp|studioAloneSel 1
-reviewed:Quake/vr/vr_beastarmour.cpp|studioAlpha 1
-reviewed:Quake/vr/vr_beastarmour.cpp|studioEnt 1
-reviewed:Quake/vr/vr_beastarmour.cpp|studioPartSel 1
 reviewed:Quake/vr/vr_beastarmour_server.cpp|hitCheck 1
 reviewed:Quake/vr/vr_bench_server.cpp|stateTrace 1
 reviewed:Quake/vr/vr_bindpanel.cpp|device 1

@@ -14,10 +14,9 @@
 // the bones a cut takes, where a piece is for its debris); the client draws each worn piece as an entity of its own (a
 // listen server's view: the server's bodies as drawn; a remote client draws none yet).
 
-#include "q_defs.h"
-#include "progs.h"
-#include "render.h"
-#include "gl_model.h"
+struct edict_s;
+struct entity_s;
+struct qmodel_s;
 
 #include <glm/fwd.hpp>
 
@@ -81,20 +80,12 @@ void relinkEntity(struct entity_s* e, int num, int type, int pieces, int wear);
 [[nodiscard]] const char* drawnModel(int kind, int slot);
 // A piece's box in its own space (its shape tweaks on it).
 bool pieceExtent(int kind, int slot, float* lo, float* hi);
-// The studio's subject (0 none): its body drawn `bodyAlpha` see-through, the plates and leather whole; the piece(s)
-// picked (or their junctions: `sleeve`) outlined (agarmor::debugDraw).
-void studioView(int ent, float bodyAlpha);
-void outline(struct edict_s* ent, int pieces, bool sleeve);
-// The studio's part (armourdata Part; -1 none): outline draws its pieces alone (a slot's tail apart from its belt), and
-// partFrame takes its own piece; `alone` (wear the part alone): the subject draws that part's pieces alone, not the
-// rest of their slot (the scrag's back half without his front half and tail; a junction's part: its slots whole).
-void studioPart(int part, bool alone = false);
 // The slots (bits) whose pieces or parts are armour.txt's `part` (a sleeve: their junctions) on `side` (a limb part's):
 // the scrag's tail its belt's slot 8, the ogre's shins the thighs' 6/7 (archive/ROUND26.md, "beastfit").
 [[nodiscard]] int partPieces(int kind, int part, int side);
 // The first piece of `pieces` on `ent` as placed now: its middle (world) and the map from its tweaks' space to the
 // world's (agarmor::studioPartFrame).
-bool partFrame(struct edict_s* ent, int pieces, glm::vec3& centre, glm::mat3& parent);
+bool partFrame(struct edict_s* ent, int pieces, int part, glm::vec3& centre, glm::mat3& parent);
 // The tests: piece `slot`'s junction on `ent` wearing `pieces` as posed now: its end rings' furthest from where their
 // pieces' places carry them, its longest edge along it, its middle ring's middle.
 struct JunctionCheck

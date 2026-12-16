@@ -450,8 +450,12 @@ void keepSubject()
     {
         hosted::pose(st.owner, st.subject, st.placement, anims);
     }
-    beastarmour::studioPart(beastOf(subjectNow()) >= 0 ? st.selPart : -1, vr_armourstudio_alone.value != 0.f);
-    agarmor::studioView(st.subject, za::clamp(vr_armourstudio_ghost.value, 0.f, 1.f), pieces, sleeve);
+    agarmor::studioView(st.subject,
+                        za::clamp(vr_armourstudio_ghost.value, 0.f, 1.f),
+                        pieces,
+                        sleeve,
+                        beastOf(subjectNow()) >= 0 ? st.selPart : -1,
+                        vr_armourstudio_alone.value != 0.f);
 }
 
 void start_f()
@@ -1494,7 +1498,9 @@ void beastTestFrame()
                     "the scrag's plate 8 not two parts (front, back) with his tail (or the rottweiler's split too)");
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            t.check(hosted::partFrame(st.subject, 1 << 8, back, parent), beastTestName, "the scrag's back half not placed");
+            t.check(hosted::partFrame(st.subject, 1 << 8, st.selPart, back, parent),
+                    beastTestName,
+                    "the scrag's back half not placed");
             hosted::plateWhere(st.subject, 8, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
@@ -1524,7 +1530,7 @@ void beastTestFrame()
             }
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            (void)hosted::partFrame(st.subject, 1 << 8, back, parent);
+            (void)hosted::partFrame(st.subject, 1 << 8, st.selPart, back, parent);
             float front[3];
             hosted::plateWhere(st.subject, 8, 0, front);
             float moved = 0.f, still = 0.f;

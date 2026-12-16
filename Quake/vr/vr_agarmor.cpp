@@ -56,6 +56,7 @@
 #include "tunables/vr_tunables_misc_h.hpp"
 
 #include "vr_lines.hpp"
+#include "vr_armour_outline.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -531,13 +532,14 @@ void invalidateModels()
     forgetModels();
 }
 
-void studioView(int ent, float bodyAlpha, int pieces, bool sleeve)
+void studioView(int ent, float bodyAlpha, int pieces, bool sleeve, int part, bool alone)
 {
     studio.ent    = ent;
     studio.alpha  = bodyAlpha;
     studio.pieces = pieces & allPieces;
     studio.sleeve = sleeve;
-    beastarmour::studioView(ent, bodyAlpha); // (a beast subject's body ghost: vr_beastarmour.cpp)
+    studio.part   = part;
+    studio.alone  = alone;
 }
 
 bool give(int num, int type, int pieces)
@@ -1177,7 +1179,23 @@ int clientState(int num, int what)
 }
 
 
-detail::StudioView detail::studioSelection()
+void debugDraw()
+{
+    detail::debugHosted(studio,
+                        vr_agarmor_debug.value != 0.f,
+                        [](const glm::vec3* w, float width, const glm::vec4& col)
+    {
+        lines::line(w[0], w[1], width, col, col);
+        lines::line(w[1], w[2], width, col, col);
+        lines::line(w[2], w[0], width, col, col);
+    });
+}
+bool studioPartFrame(glm::vec3& centre, glm::mat3& parent)
+{
+    return detail::partFrameHosted(studio, centre, parent);
+}
+
+const detail::StudioView& detail::studioSelection()
 {
     return studio;
 }

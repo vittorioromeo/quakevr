@@ -36,7 +36,7 @@ bool                       valid(int subject);
 void                       kill(int seat, int subject);
 beastarmour::JunctionCheck checkJunction(int subject, int slot, int pieces);
 void                       plateWhere(int subject, int code, int what, float* out);
-bool                       partFrame(int subject, int pieces, glm::vec3& centre, glm::mat3& parent);
+bool                       partFrame(int subject, int pieces, int part, glm::vec3& centre, glm::mat3& parent);
 int                        cuirassGroup(int subject);
 } // namespace hosted
 } // namespace qvr::armourstudio

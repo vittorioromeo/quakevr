@@ -79,9 +79,13 @@ struct Slot
     glm::vec3             along{1.f, 0.f, 0.f}; // its bone's way in the rest pose (the taper's)
     float                 alongLo{0.f}, alongHi{1.f};
     // armour.txt's (refresh): the piece's, its junction's; whether its shape is tweaked (drawn as "<model>#tweak")
-    Override  tw, jt;
-    bool      shaped{false};
-    char      drawn[MAX_QPATH]{};
+    Override                  tw, jt;
+    bool                      shaped{false};
+    char                      tweakedName[MAX_QPATH]{};
+    [[nodiscard]] const char* drawnName() const
+    {
+        return shaped ? tweakedName : model;
+    }
     qmodel_t* drawnModel{nullptr}; // (the tweaked model as last drawn: given back when the tweaks change)
     int       joins{-1};           // the piece its junction joins (-1 none)
 };
@@ -137,16 +141,20 @@ struct Placed
 };
 
 
-BeastarmourKind* kindOf(const char* name);
-bool             resolve(BeastarmourKind& k);
-const char*      debrisModel(BeastarmourKind& k, int code);
-bool             isPart(const BeastarmourKind&, int, int);
-int              selectedPart();
-int              splitOf(const BeastarmourKind&, int);
-int              bitOf(const Slot&);
-const Slot*      entryOf(const BeastarmourKind&, int, int);
-void             restPlaced(const Slot&, const glm::vec3&, const float*, float, Placed&);
-void             fitPlaced(const Slot&, const glm::vec3*, float, Placed&);
+za::Vector<BeastarmourKind>& catalogue();
+glm::vec3                    shaped(const Slot&, glm::vec3);
+glm::vec3                    restOf(const Slot&, const glm::vec3&);
+void                         shapeTris(Slot&);
+za::U32                      hashLeather(const BeastarmourKind&);
+BeastarmourKind*             kindOf(const char* name);
+bool                         resolve(BeastarmourKind& k);
+const char*                  debrisModel(BeastarmourKind& k, int code);
+bool                         isPart(const BeastarmourKind&, int, int);
+int                          splitOf(const BeastarmourKind&, int);
+int                          bitOf(const Slot&);
+const Slot*                  entryOf(const BeastarmourKind&, int, int);
+void                         restPlaced(const Slot&, const glm::vec3&, const float*, float, Placed&);
+void                         fitPlaced(const Slot&, const glm::vec3*, float, Placed&);
 // The junctions' bones now (2 a junction: its piece's end, the joined piece's), as 3x4 matrices from the rest pose to the
 // world less `base`: each end carried as its piece is placed; a piece not worn (broken off), its end shrunk onto the skin
 // there; neither worn, or the junctions off, collapsed (not drawn). Returns the junctions drawn.

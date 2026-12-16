@@ -33,7 +33,7 @@
 #include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_lines.hpp"
+#include "vr_armour_outline.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -495,7 +495,7 @@ void drawnHitsCheck_f()
     c.seat = Cmd_LocalSeat();
 }
 } // namespace
-bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)
+bool partFrame(edict_t* ent, int pieces, int part, glm::vec3& centre, glm::mat3& parent)
 {
     const BeastarmourKind* k = ready(ent);
     for (int i = 0; k && i < k->numParts; i++)
@@ -503,8 +503,7 @@ bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)
         const Slot& s = k->slot[i];
         Placed      pl;
         // (the studio's part's own piece: the scrag's back half or tail, not its slot's first piece)
-        if (!s.on || !((pieces >> s.owner) & 1) || (selectedPart() >= 0 && !isPart(*k, i, selectedPart())) ||
-            !place(ent, s, pl))
+        if (!s.on || !((pieces >> s.owner) & 1) || (part >= 0 && !isPart(*k, i, part)) || !place(ent, s, pl))
         {
             continue;
         }
@@ -519,7 +518,7 @@ bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)
     return false;
 }
 
-void outline(edict_t* ent, int pieces, bool sleeve)
+void outline(edict_t* ent, int pieces, bool sleeve, int part, ArmourTriangle* emit)
 {
     const BeastarmourKind* k = ready(ent);
     if (!k)
@@ -530,8 +529,8 @@ void outline(edict_t* ent, int pieces, bool sleeve)
     for (int i = 0; i < k->numParts && !sleeve; i++)
     {
         Placed pl;
-        if (!k->slot[i].on || !((pieces >> k->slot[i].owner) & 1) ||
-            (selectedPart() >= 0 && !isPart(*k, i, selectedPart())) || !place(ent, k->slot[i], pl))
+        if (!k->slot[i].on || !((pieces >> k->slot[i].owner) & 1) || (part >= 0 && !isPart(*k, i, part)) ||
+            !place(ent, k->slot[i], pl))
         {
             continue;
         }
@@ -543,9 +542,7 @@ void outline(edict_t* ent, int pieces, bool sleeve)
             {
                 w[c] = pl.origin + pl.axes * (s.tris[t + c] * pl.scale);
             }
-            lines::line(w[0], w[1], 0.06f, col, col);
-            lines::line(w[1], w[2], 0.06f, col, col);
-            lines::line(w[2], w[0], 0.06f, col, col);
+            emit(w, 0.06f, col);
         }
     }
     float bones[maxLeatherBones * 12];
@@ -556,7 +553,7 @@ void outline(edict_t* ent, int pieces, bool sleeve)
     for (int j = 0; j < k->numJunctions; j++)
     {
         const Junction& jn = k->junction[j];
-        if (!((pieces >> k->slot[jn.child].owner) & 1) || (selectedPart() >= 0 && !isPart(*k, jn.child, selectedPart())))
+        if (!((pieces >> k->slot[jn.child].owner) & 1) || (part >= 0 && !isPart(*k, jn.child, part)))
         {
             continue;
         }
@@ -567,9 +564,7 @@ void outline(edict_t* ent, int pieces, bool sleeve)
             {
                 w[c] = posedLeather(*k, k->lidx[static_cast<za::SizeT>(jn.firstIndex + t + c)], bones);
             }
-            lines::line(w[0], w[1], 0.06f, col, col);
-            lines::line(w[1], w[2], 0.06f, col, col);
-            lines::line(w[2], w[0], 0.06f, col, col);
+            emit(w, 0.06f, col);
         }
     }
 }

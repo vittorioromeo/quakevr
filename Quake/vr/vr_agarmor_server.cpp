@@ -48,7 +48,7 @@
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 
-#include "vr_lines.hpp"
+#include "vr_armour_outline.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -521,19 +521,18 @@ int shotPiece(edict_t* ent, const float* p, const float* dir)
     return under >= 0 && (mask & (1 << under)) ? under : -1;
 }
 
-void debugDraw()
+void detail::debugHosted(const StudioView& studio, bool all, ArmourTriangle* emit)
 {
-    const auto studio = studioSelection();
     // (the Armour Studio's: its subject's chosen piece alone, whatever vr_agarmor_debug)
     const bool picked = studio.ent > 0 && studio.pieces != 0;
-    if ((!vr_agarmor_debug.value && !picked) || !sv.active)
+    if ((!all && !picked) || !sv.active)
     {
         return;
     }
     const progs::ServerVm vm; // (the view's: EDICT_NUM and the fields need the server's VM)
     for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
     {
-        if (!vr_agarmor_debug.value && i != studio.ent)
+        if (!all && i != studio.ent)
         {
             continue;
         }
@@ -544,7 +543,7 @@ void debugDraw()
             // (a beast: its rigid pieces, the studio's picked piece or junction alone)
             if (picked && i == studio.ent)
             {
-                beastarmour::outline(e, studio.pieces, studio.sleeve);
+                beastarmour::outline(e, studio.pieces, studio.sleeve, studio.part, emit);
             }
             continue;
         }
@@ -579,16 +578,13 @@ void debugDraw()
             const float width = outer ? debugOuterWidth : debugInnerWidth;
             glm::vec4   col = studioOne ? glm::vec4{0.2f, 1.f, 1.f, 1.f} : debugColours[static_cast<za::SizeT>(piece)];
             col.a           = outer ? 1.f : 0.45f;
-            lines::line(w[0], w[1], width, col, col);
-            lines::line(w[1], w[2], width, col, col);
-            lines::line(w[2], w[0], width, col, col);
+            emit(w, width, col);
         }
     }
 }
 
-bool studioPartFrame(glm::vec3& centre, glm::mat3& parent)
+bool detail::partFrameHosted(const StudioView& studio, glm::vec3& centre, glm::mat3& parent)
 {
-    const auto studio = studioSelection();
     if (studio.ent <= 0 || studio.pieces == 0 || studio.sleeve || !sv.active || studio.ent >= sv.qcvm.num_edicts)
     {
         return false;
@@ -601,7 +597,7 @@ bool studioPartFrame(glm::vec3& centre, glm::mat3& parent)
     }
     if (beastarmour::wears(e))
     {
-        return beastarmour::partFrame(e, studio.pieces, centre, parent);
+        return beastarmour::partFrame(e, studio.pieces, studio.part, centre, parent);
     }
     const int    mask = wornMask(e) & studio.pieces;
     const Shell* s    = mask ? serverShell(baseOf(e)) : nullptr;
