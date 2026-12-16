@@ -3804,6 +3804,31 @@ bool avatarPose(int slot, playerhit::Pose& out)
     return true;
 }
 
+static void plateLocations_f()
+{
+    const int             player = Cmd_Argc() == 2 ? Q_atoi(Cmd_Argv(1)) : 0;
+    const int             slot   = player > 0 ? player - 1 : -1;
+    const progs::ServerVm vm;
+    edict_t*              e         = progs::playerBySlot(slot);
+    int                   nearCount = 0, split = 0;
+    if (e && !e->free)
+    {
+        const glm::vec3 origin{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+        for (int piece = 0; piece < agarmor::NumPieces; ++piece)
+        {
+            glm::vec3 mid{}, a{}, b{};
+            agarmor::plateWhere(e, piece, 0, &mid.x);
+            nearCount += glm::distance(mid, origin) < 80.f;
+            if (piece == agarmor::Helmet)
+                continue;
+            agarmor::plateWhere(e, piece, 6, &a.x);
+            agarmor::plateWhere(e, piece, 7, &b.x);
+            split += glm::distance(a, b) > 0.01f && glm::distance(a, mid) < 20.f && glm::distance(b, mid) < 20.f;
+        }
+    }
+    Con_Printf("plate_locations: player %d near %d split %d\n", slot + 1, nearCount, split);
+}
+
 // vr_dumpplayer: prints the local player's VR fields as the server sees them.
 void dumpPlayer_f()
 {
@@ -4295,6 +4320,7 @@ void init()
     Cmd_AddCommand("vr_test_remove", progs::testRemove_f);
     Cmd_AddCommand("vr_model_check", progs::modelCheck_f);
     Cmd_AddCommand("vr_dumpplayer", dumpPlayer_f);
+    Cmd_AddCommand("vr_plate_locations", plateLocations_f);
     Cmd_AddCommand("vr_think_spread_stats", VR_ThinkSpreadStats); // vr_physics.cpp
     Cmd_AddCommand("vr_net_stats", netStats_f);
     Cmd_AddCommand("vr_net_broadcast_report", broadcastReport_f); // [reset]: the broadcast's bytes sent and culled (B13b)

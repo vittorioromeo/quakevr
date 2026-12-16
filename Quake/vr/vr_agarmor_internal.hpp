@@ -188,6 +188,10 @@ struct PlateTube
     float     length{0.f};
     int       bone{-1}; // a limb's own bone
     // (its frame as a model of its own, made when first asked: vr_agarmor.cpp plateFrameOf)
+    // A shell rebuild resets the tube. The cut depends only on its axis and this geometry.
+    mutable int       splitAxis{-1};
+    mutable glm::vec3 halves[2]{};
+    mutable bool      splitOk{};
     mutable bool      frameKnown{false}, frameOk{false};
     mutable int       frameAnchor[3]{-1, -1, -1};
     mutable int       frameBone{-1};

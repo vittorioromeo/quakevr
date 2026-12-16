@@ -94,7 +94,6 @@ const Shell* serverShell(const char*);
 float        wearerBackCut(const char*, int);
 bool         knownWearer(const char*);
 bool         giveHosted(int seat, int num, int type, int pieces);
-void         playerPlate(int seat, int piece, int what, float* out);
 struct StudioView
 {
     int   ent{0};

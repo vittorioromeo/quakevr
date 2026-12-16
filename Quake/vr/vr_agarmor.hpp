@@ -75,7 +75,8 @@ void debugDraw();
 // cuirass the spine and the chest, a limb's plate its bone); 0 none (no rig). A cut taking one of them dislodges it.
 [[nodiscard]] za::U32 pieceBones(struct edict_s* ent, int piece);
 // Where piece `piece` of `ent` is now as a model of its own ("<model>#plate<piece>", derivedFile): `what` 0 its origin,
-// 1 its angles (an alias model's), as drawn (hitmodel's poses; else its rest pose where the entity stands).
+// 1 its angles (an alias model's). Players use the server avatar's body segments. Monsters use
+// hitmodel's poses or their rest pose at the entity.
 // 6, 7: half 0 / 1 of its split's middle (halfModel's model's origin; its angles 1's); '0 0 0' none. 8 (a beast's
 // piece): {its scale as drawn, its box's diagonal as drawn, 0} (vr_beastarmour.cpp).
 void plateWhere(struct edict_s* ent, int piece, int what, float* out);

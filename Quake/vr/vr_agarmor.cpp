@@ -1199,47 +1199,6 @@ const detail::StudioView& detail::studioSelection()
 {
     return studio;
 }
-void detail::playerPlate(int seatIndex, int piece, int what, float* out)
-{
-    if (seatIndex < 0)
-        return;
-    seat::withLocalSeat(seatIndex,
-                        [&](const SeatCtx& ctx)
-    {
-        seat::Scope      scope{ctx.mutableSeat()};
-        const auto*      body = avatar::posedEntity();
-        const float*     skin = body ? avatar::skinWithHead() : nullptr;
-        const Shell*     mine = skin && piece >= 0 && piece < NumPieces ? shellFor(body->model) : nullptr;
-        const PlateFrame pf   = mine ? plateFrameOf(*mine, piece) : PlateFrame{};
-        if (!pf.ok || pf.bone < 0)
-        {
-            return;
-        }
-        const float* m = skin + pf.bone * 12;
-        if (what == 0 || what == 6 || what == 7)
-        {
-            // (6, 7: a split half's middle, halfModel's)
-            glm::vec3       p = pf.mid;
-            za::Vector<int> tris;
-            if (what != 0 && !splitHalf(*mine, piece, splitAxisOf(piece), what - 6, tris, p))
-            {
-                return;
-            }
-            const float k = avatar::modelScale(body); // (the skinning matrices stop short of the body's scale)
-            for (int i = 0; i < 3; i++)
-            {
-                out[i] = body->origin[i] + k * (m[i * 4] * p.x + m[i * 4 + 1] * p.y + m[i * 4 + 2] * p.z + m[i * 4 + 3]);
-            }
-        }
-        else if (what == 1)
-        {
-            const glm::mat3 rot{geom::safeNormalize(glm::vec3{m[0], m[4], m[8]}, glm::vec3{1.f, 0.f, 0.f}, 1e-6f),
-                                geom::safeNormalize(glm::vec3{m[1], m[5], m[9]}, glm::vec3{0.f, 1.f, 0.f}, 1e-6f),
-                                geom::safeNormalize(glm::vec3{m[2], m[6], m[10]}, glm::vec3{0.f, 0.f, 1.f}, 1e-6f)};
-            held::anglesFromAxes(rot * pf.rest, out, false);
-        }
-    });
-}
 qmodel_t* playerArmorModel(qmodel_t* body)
 {
     return body && isPlayerBody(body->name) ? armorFor(body) : nullptr;

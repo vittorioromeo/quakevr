@@ -1,4 +1,7 @@
 #include "vr_agarmor_plate.hpp"
+#include "vr_server.hpp"
+#include "vr_playerhit.hpp"
+#include "vr_units.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
@@ -772,20 +775,33 @@ char          halfNames[maxHalfNames][MAX_QPATH]{};
 int           numHalfNames = 0;
 } // namespace
 
+// Both model names and both positions are queried for a broken piece.
+// Compute the partition only once for this shell and cut direction.
+static bool halfCentre(const Shell& s, int piece, int axis, int half, glm::vec3& mid)
+{
+    const PlateTube& tube = s.tubes[piece];
+    if (tube.splitAxis != axis)
+    {
+        za::Vector<int> tris;
+        if (!splitHalf(s, piece, axis, half, tris, mid))
+            return false;
+    }
+    mid = tube.halves[half];
+    return tube.splitOk;
+}
+
 const char* halfModel(edict_t* ent, int piece, int half)
 {
-    const int num = ent ? NUM_FOR_EDICT(ent) : 0;
     // (the player's plates' debris: vrbody.mdl's, whatever build is drawn, as QC's VR_PP_Shed names them)
-    const char* base = num >= 1 && num <= svs.maxclients ? "progs/vrbody.mdl" : baseOf(ent);
+    const char* base = progs::clientSlot(ent) >= 0 ? "progs/vrbody.mdl" : baseOf(ent);
     if (!base || piece < 0 || piece >= NumPieces || piece == Helmet || half < 0 || half > 1 || beastarmour::wears(ent))
     {
         return "";
     }
-    const Shell*    s    = serverShell(base);
-    const int       axis = splitAxisOf(piece);
-    za::Vector<int> tris;
-    glm::vec3       mid;
-    if (!s || !plateFrameOf(*s, piece).ok || !splitHalf(*s, piece, axis, half, tris, mid))
+    const Shell* s    = serverShell(base);
+    const int    axis = splitAxisOf(piece);
+    glm::vec3    mid;
+    if (!s || !plateFrameOf(*s, piece).ok || !halfCentre(*s, piece, axis, half, mid))
     {
         return "";
     }
@@ -806,14 +822,60 @@ const char* halfModel(edict_t* ent, int piece, int half)
     return halfNames[numHalfNames++];
 }
 
+// Use the avatar inputs accepted for this slot, even without a view of the wearer.
+// The split models always use the base body. Turn their common rest frame along
+// the matching body segment, retaining the relative offsets of both halves.
+static void playerPlate(const edict_t& wearer, int slot, int piece, int what, float* out)
+{
+    if (piece < 0 || piece >= NumPieces || (what != 0 && what != 1 && what != 6 && what != 7))
+        return;
+    playerhit::Pose pose;
+    if (!server::avatarPose(slot, pose))
+    {
+        pose.yaw   = wearer.v.angles[YAW];
+        pose.floor = wearer.v.mins[2];
+        pose.head  = geom::vec(wearer.v.view_ofs);
+    }
+    playerhit::Shape body;
+    playerhit::build(pose, geom::vec(wearer.v.origin), body);
+    const int       limb    = piece - PauldronL;
+    const auto&     segment = body.c[piece == Cuirass ? 1 : piece == Helmet ? 0 : 2 + 4 * (limb % 2) + limb / 2];
+    const glm::vec3 centre  = (segment.a + segment.b) * 0.5f;
+    if (what == 0)
+    {
+        for (int i = 0; i < 3; i++)
+            out[i] = centre[i];
+        return;
+    }
+    const Shell*     s  = serverShell("progs/vrbody.mdl");
+    const PlateFrame pf = s ? plateFrameOf(*s, piece) : PlateFrame{};
+    if (!pf.ok)
+        return;
+    const float     angles[]{0.f, pose.yaw, 0.f};
+    const glm::mat3 yaw  = held::axesFromAngles(angles, false);
+    const glm::vec3 rest = yaw * s->tubes[piece].up;
+    const glm::vec3 axis = geom::safeNormalize(piece == Cuirass ? segment.a - segment.b : segment.b - segment.a, rest, 1e-5f);
+    const glm::mat3 turn = glm::mat3_cast(glm::quat{rest, axis}) * yaw;
+    if (what == 1)
+    {
+        held::anglesFromAxes(turn * pf.rest, out, false);
+        return;
+    }
+    glm::vec3 p;
+    if (halfCentre(*s, piece, splitAxisOf(piece), what - 6, p))
+    {
+        const glm::vec3 at = centre + (pose.m2w / units::perMetre) * (turn * (p - pf.mid));
+        for (int i = 0; i < 3; i++)
+            out[i] = at[i];
+    }
+}
+
 void plateWhere(edict_t* ent, int piece, int what, float* out)
 {
     out[0] = out[1] = out[2] = 0.f;
-    const int num            = ent ? NUM_FOR_EDICT(ent) : 0;
-    if (num >= 1 && num <= svs.maxclients)
+    if (const int slot = progs::clientSlot(ent); slot >= 0)
     {
-
-        playerPlate(progs::loopbackSeat(ent), piece, what, out);
+        playerPlate(*ent, slot, piece, what, out);
         return;
     }
     if (beastarmour::wears(ent))
@@ -838,9 +900,8 @@ void plateWhere(edict_t* ent, int piece, int what, float* out)
     if (what == 6 || what == 7)
     {
         // A split half's middle (halfModel's model's origin), as drawn.
-        glm::vec3       p;
-        za::Vector<int> tris;
-        if (splitHalf(*s, piece, splitAxisOf(piece), what - 6, tris, p))
+        glm::vec3 p;
+        if (halfCentre(*s, piece, splitAxisOf(piece), what - 6, p))
         {
             const glm::vec3 o = posed[0] + turn * (p - at(s->body.mdlRest, pf.anchor[0]));
             out[0]            = o.x;

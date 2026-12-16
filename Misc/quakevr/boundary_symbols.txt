@@ -212,7 +212,6 @@ server -> client ?placeHeld@view@qvr@@YA_NPEAUqmodel_s@@HAEBU?$vec@$02M$0A@@glm@
 server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?playerBox@teleport@qvr@@YAXAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?playerFits@carveobs@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@@Z
-server -> client ?playerPlate@detail@agarmor@qvr@@YAXHHHPEAM@Z
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
 server -> client ?pose@handrig@qvr@@YAXAEBUPose@12@AEAUPosed@12@@Z
