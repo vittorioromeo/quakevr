@@ -37,7 +37,7 @@ struct FloodRender
 };
 mem::Device<FloodRender> floodRender;
 
-// Procedural 32x32 fallback liquid texture for maps without a matching BSP water/slime/lava texture.
+// Procedural 64x64 fallback liquid texture for maps without a matching BSP water/slime/lava texture.
 [[nodiscard]] texture_t* fallbackLiquidTexture(int contents)
 {
     const int  idx = contents == CONTENTS_SLIME ? 1 : contents == CONTENTS_LAVA ? 2 : 0;
@@ -48,32 +48,41 @@ mem::Device<FloodRender> floodRender;
     }
     constexpr const char* names[3] = {"*qvr_water", "*qvr_slime", "*qvr_lava"};
     constexpr textype_t   types[3] = {TEXTYPE_WATER, TEXTYPE_SLIME, TEXTYPE_LAVA};
-    constexpr int         sz       = 32;
+    constexpr int         sz       = 64;
+    constexpr float       tau      = 6.2831853f / static_cast<float>(sz);
     byte                  rgba[sz * sz * 4];
     for (int y = 0; y < sz; ++y)
     {
+        const float fy = static_cast<float>(y) * tau;
         for (int x = 0; x < sz; ++x)
         {
-            const float w = 0.5f + 0.25f * sinf(static_cast<float>(x) * 0.3927f) +
-                            0.25f * cosf(static_cast<float>(y) * 0.3927f);
-            byte*       p = rgba + (y * sz + x) * 4;
-            if (idx == 0) // Water
+            const float fx = static_cast<float>(x) * tau;
+            // Multi-octave tileable swirl + ripple pattern
+            const float s1 = sinf(fx * 2.f + cosf(fy * 2.f) * 1.4f);
+            const float s2 = cosf(fy * 3.f - sinf(fx * 2.f + fy) * 1.2f);
+            const float s3 = sinf((fx + fy) * 4.f + s1);
+            const float w  = za::clamp(0.5f + 0.25f * s1 + 0.17f * s2 + 0.12f * s3, 0.f, 1.f);
+            const float hi = w * w * w;
+            byte*       p  = rgba + (y * sz + x) * 4;
+            if (idx == 0) // Water: deep blue-teal with bright aqua ripple crests
             {
-                p[0] = static_cast<byte>(35.f + 40.f * w);
-                p[1] = static_cast<byte>(90.f + 55.f * w);
-                p[2] = static_cast<byte>(135.f + 65.f * w);
+                p[0] = static_cast<byte>(18.f + 50.f * w + 55.f * hi);
+                p[1] = static_cast<byte>(72.f + 85.f * w + 65.f * hi);
+                p[2] = static_cast<byte>(120.f + 90.f * w + 40.f * hi);
             }
-            else if (idx == 1) // Slime
+            else if (idx == 1) // Slime: dark emerald pockets + bright bubbling toxic green
             {
-                p[0] = static_cast<byte>(45.f + 45.f * w);
-                p[1] = static_cast<byte>(130.f + 80.f * w);
-                p[2] = static_cast<byte>(30.f + 30.f * w);
+                const float bub = za::clamp(0.5f + 0.5f * cosf(fx * 5.f + s2) * sinf(fy * 5.f - s1), 0.f, 1.f);
+                const float b2  = bub * bub * bub;
+                p[0]            = static_cast<byte>(22.f + 55.f * w + 90.f * b2);
+                p[1]            = static_cast<byte>(95.f + 110.f * w + 45.f * b2);
+                p[2]            = static_cast<byte>(14.f + 28.f * w + 20.f * b2);
             }
-            else // Lava
+            else // Lava: dark cooling crust + glowing orange-yellow magma veins
             {
-                p[0] = static_cast<byte>(195.f + 55.f * w);
-                p[1] = static_cast<byte>(55.f + 95.f * w);
-                p[2] = static_cast<byte>(10.f + 25.f * w);
+                p[0] = static_cast<byte>(115.f + 135.f * w + 5.f * hi);
+                p[1] = static_cast<byte>(18.f + 105.f * w + 115.f * hi);
+                p[2] = static_cast<byte>(6.f + 16.f * w + 45.f * hi);
             }
             p[3] = 255;
         }
@@ -86,7 +95,7 @@ mem::Device<FloodRender> floodRender;
     tx.gltexture = TexMgr_FindTexture(nullptr, names[idx]);
     if (!tx.gltexture)
     {
-        tx.gltexture = TexMgr_LoadImage(nullptr, names[idx], sz, sz, SRC_RGBA, rgba, "", 0, TEXPREF_MIPMAP);
+        tx.gltexture = TexMgr_LoadImage(nullptr, names[idx], sz, sz, SRC_RGBA, rgba, "", 0, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
     }
     return &tx;
 }
