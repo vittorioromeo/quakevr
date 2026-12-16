@@ -315,20 +315,21 @@ struct LocalSweeps
 
 struct State
 {
-    const qmodel_t*    builtModel{nullptr};
-    int                builtLevel{-1};
-    float              builtKey{0.f}; // the tunables the placement read (a change rebuilds)
-    za::Vector<Web>    webs;
-    za::U64            hash{0};
-    Stats              stats;
-    GLuint             atlas{0};
-    float              atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
-    int                frame{-1};
-    za::Vector<Vertex> verts;               // this view's
-    int                alightVerts{0};      // vertices in `verts` with fire > -999
-    float              viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
-    int                viewKeyFrame{-1};
-    VisibleMovers      movers;
+    const qmodel_t*       builtModel{nullptr};
+    int                   builtLevel{-1};
+    float                 builtKey{0.f}; // the tunables the placement read (a change rebuilds)
+    za::Vector<Web>       webs;
+    za::Vector<glm::vec4> bounds; // immutable centres and radii, streaming through just 16 bytes per web
+    za::U64               hash{0};
+    Stats                 stats;
+    GLuint                atlas{0};
+    float                 atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
+    int                   frame{-1};
+    za::Vector<Vertex>    verts;               // this view's
+    int                   alightVerts{0};      // vertices in `verts` with fire > -999
+    float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                   viewKeyFrame{-1};
+    VisibleMovers         movers;
     seat::PerSeat<LocalSweeps, seat::Lifetime::Client, seat::Replication::Local> local{"web sweeps"};
     PlayerMotion                                                                 remote[MAX_SCOREBOARD + 1]{};
     double                                                                       nextFlames{0.0};
@@ -374,6 +375,7 @@ void clientReset()
 {
     st.builtModel = nullptr; // (a new map, a load: whole webs again)
     st.webs.clear();
+    st.bounds.clear();
     st.kept.clear();
     st.pieceCount = 0;
     for (Recent& r : st.recent)
@@ -666,6 +668,7 @@ void build(const qmodel_t* m)
     const double t0 = Sys_DoubleTime();
     keepDamage(); // (the same map built again: its torn, cut and burnt webs stay so)
     st.webs.clear();
+    st.bounds.clear();
     st.stats      = Stats{};
     st.builtModel = m;
     st.builtLevel = level();
@@ -805,6 +808,7 @@ void build(const qmodel_t* m)
         scratch.next.pushBack(scratch.head[static_cast<za::SizeT>(b)]);
         scratch.head[static_cast<za::SizeT>(b)] = static_cast<int>(st.webs.size());
         st.webs.pushBack(c.web);
+        st.bounds.pushBack(glm::vec4{c.web.centre, c.web.radius});
         st.webs.back().key = c.key ^ (static_cast<za::U64>(c.web.kind) << 61);
         ++st.stats.placed[static_cast<int>(c.web.kind)];
     }
@@ -1365,8 +1369,17 @@ void sweep(const Mover& mv, const bool gentle = false)
     {
         return;
     }
-    for (Web& w : st.webs)
+    // Reject distant webs before touching their cut, burn and animation state.
+    const auto  middle = (mv.from + mv.to) * .5f;
+    const float extent = mv.radius + len * .5f + 0.125f;
+    for (za::SizeT i = 0; i < st.bounds.size(); ++i)
     {
+        const auto& b      = st.bounds[i];
+        const float reach  = extent + b.w;
+        const auto  offset = glm::vec3{b} - middle;
+        if (glm::dot(offset, offset) > reach * reach)
+            continue;
+        Web& w = st.webs[i];
         if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS || w.carved)
         {
             continue;
@@ -2208,6 +2221,7 @@ void release()
     keepDamage();
     st.pieceCount = 0;
     st.webs.clear();
+    st.bounds.clear();
     st.webs.shrinkToFit();
     st.verts.clear();
     st.alightVerts = 0;
