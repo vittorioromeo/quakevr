@@ -29,6 +29,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_menuui.hpp"
+#include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_api_client.h"
 #include "Zancle/Base/Strlen.hpp"
@@ -152,7 +153,8 @@ void splitLayOutOnce(const bool compact)
     {
         if (VR_IsActive() && r == RowLayout)
         {
-            splitLay.row[r]     = {};
+            splitLay.row[r] = SplitBox{64.f, y, 256.f, y + boxH};
+            y += static_cast<float>(rowStep);
             splitLay.choices[r] = 0;
             continue;
         }
@@ -396,6 +398,8 @@ void change(const int dir)
             break;
         case RowLayout:
         {
+            if (VR_IsActive())
+                return;
             const int l = static_cast<int>(Cvar_VariableValue("scr_splitlayout"));
             Cvar_SetValue("scr_splitlayout", static_cast<float>((CLAMP(0, l, 4) + dir + 5) % 5));
             break;
@@ -414,7 +418,7 @@ void splitMapPicked(const char* name)
     {
         q_strlcpy(screen.map, name, sizeof(screen.map));
     }
-    M_Menu_Splitscreen_f();
+    M_Splitscreen_Resume();
     screen.cursor = RowMap;
 }
 
@@ -430,6 +434,12 @@ void activate()
 {
     switch (screen.cursor)
     {
+        case RowLayout:
+            if (VR_IsActive())
+                menu::openDeskAudio();
+            else
+                change(1);
+            return;
         case RowMap:
             splitOpenMapPicker();
             return;
@@ -449,10 +459,7 @@ void activate()
 
 void move(const int dir)
 {
-    do
-    {
-        screen.cursor = (screen.cursor + dir + rows()) % rows();
-    } while (VR_IsActive() && screen.cursor == RowLayout);
+    screen.cursor = (screen.cursor + dir + rows()) % rows();
     sound("misc/menu1.wav");
 }
 
@@ -676,7 +683,7 @@ void splitHitAt(const float x, const float y, int& row, int& choice)
     }
     for (int r = 0; r < rows(); r++)
     {
-        if ((!VR_IsActive() || r != RowLayout) && splitLay.row[r].has(x, y))
+        if (splitLay.row[r].has(x, y))
         {
             row = r;
             for (int i = 0; i < splitLay.choices[r]; i++)
@@ -749,16 +756,22 @@ extern "C" qboolean M_Splitscreen_OwnsPads()
 
 extern "C" void M_Menu_Splitscreen_f()
 {
+    screen.skill = CLAMP(0, static_cast<int>(Cvar_VariableValue("skill") + 0.5f), 3);
+    M_Splitscreen_Resume();
+}
+
+// Returning from desk audio or map selection preserves the pending game setup.
+extern "C" void M_Splitscreen_Resume()
+{
     IN_DeactivateForMenu();
     key_dest     = key_menu;
     m_state      = m_splitscreen;
     m_entersound = true;
-    screen.skill = CLAMP(0, static_cast<int>(Cvar_VariableValue("skill") + 0.5f), 3);
     if (VR_IsActive())
     {
         screen.showButtons = false;
     }
-    if (screen.cursor >= rows() || (VR_IsActive() && screen.cursor == RowLayout))
+    if (screen.cursor >= rows())
     {
         screen.cursor = RowMode;
     }
@@ -1024,6 +1037,8 @@ extern "C" void M_Splitscreen_Draw()
             splitDrawLabel(RowLayout, "Layout", pics.y0, pics.y1 - pics.y0);
             splitDrawLayouts();
         }
+        if (VR_IsActive())
+            splitDrawButton(RowLayout, "Desk Player Audio");
         splitDrawButton(RowStart, qvr::svstatus::local().active ? "Start a New Game" : "Start Game");
         if (localMpGame())
         {

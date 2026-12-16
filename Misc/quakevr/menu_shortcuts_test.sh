@@ -47,4 +47,14 @@ awk '
 /^ *[12] [0-9.]+ Gamma / && q ~ /"brightness"/ {b=1}
 END {exit !(d && t && r && g && b)}' "$log/search.log"
 check 1 "Ctrl+F, search ranking and Back"
+run_menu cards "menu_vr;wait5;vr_mock_key ctrl down;vr_mock_key f;vr_mock_key ctrl up;wait5;gamma 1;vr_menu_search gamma;wait5;vr_mock_mouse 342 -42 click;wait5;gamma;menu_vr expect Search;vr_mock_mouse 290 -27 click;wait5;menu_vr pos;vr_mock_key mouse2;wait5;menu_vr expect Search;vr_mock_mouse favorites click;wait3;menu_vr expect Favorites;menu_vr title Changed Settings;wait5;menu_vr expect Modified Settings" -ExtraArgs -flatscreenmode
+grep -aq '^"gamma" is "0\.' "$log/cards.log"
+grep -aq 'menu_vr pos: page .*"Gamma" under "Display"' "$log/cards.log"
+test "$(grep -ac 'menu expect: PASS' "$log/cards.log")" -eq 4
+check 1 "inline Gamma slider, breadcrumb, Back, sidebar Favorites and legacy title"
+
+run_menu mixed "menu_splitscreen;wait5;vr_mock_key downarrow;vr_mock_key downarrow;vr_mock_key downarrow;vr_mock_key enter;wait5;menu_vr pos;vr_mock_key mouse2;wait5"
+grep -aq 'menu_vr pos: page .*"Desk Player Audio Output"' "$log/mixed.log"
+grep -aq 'vr_mock_key: mouse2, menu 27,' "$log/mixed.log"
+check 1 "mixed setup desk audio and Back"
 verdict

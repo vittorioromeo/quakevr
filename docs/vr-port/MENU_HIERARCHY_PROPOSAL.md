@@ -1,12 +1,16 @@
 # Settings hierarchy proposal
 
-**Decision requested** — approve the individual moves below before changing existing page locations. Keep existing cvar names, config files, search aliases and stored page positions readable.
+**Approved and implemented on next.** Existing cvar names remain valid. The old Changed Settings title still resolves in saved positions, fold keys and page lookups.
 
-## Evidence
+Search now shows editable cards. Drag a slider, click a switch or cycle a choice. On a keyboard or controller, select a result and use Left and Right. Enter or a click on the label opens the original page. Breadcrumbs lead to ancestors and the last section chip opens the source row. Back returns to the search. Specialized controls such as colour pickers and per-slot offsets use their original editors.
+
+All groups Developer matches after everyday results. Gameplay excludes Developer and Tunables. Development builds also offer Cvars and Tunables. A setting's page and cvar identify it in recent searches, so identical labels under different headings stay distinct. Old path entries are still read.
+
+## Evidence## Evidence
 
 A Windows development build in flatscreen mode on 15 December 2026 emitted 12,932 complete records from vr_menu_dump_paths. They include pages and actions as well as settings. Among 8,722 distinct named settings, 1,163 had multiple entries. Of the total records, 422 were Standard, 4,859 Advanced and 7,651 Developer. The development build includes 3,772 Tunables records. These figures describe discoverable paths, not the number of controls visible simultaneously or a count of redundant controls.
 
-## Proposed changes
+## Approved changes
 
 1. **Keep one common name for each control.** The turning control is Turning Mode on Comfort, Teleport and Turning and Turning under Advanced Settings > Movement > Locomotion. Call both Turning Mode and display Smooth and Snap as the choices. Keep Turn Speed separate. Preserve the existing wrapper that maps the simplified choice to the underlying settings.
 2. **Make Destructible World available at Standard detail.** Add a link from Options > Gameplay to the existing World setting. Keep damage tuning and technical limits in Advanced. Review the Experimental qualifier separately against current stability.
@@ -17,6 +21,6 @@ A Windows development build in flatscreen mode on 15 December 2026 emitted 12,93
 7. **Shorten deep tuning paths without flattening the tree.** Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Knights > Yaw is five steps below the root. Keep precise controls together in Developer and link from the related gameplay topic. Include the monster family in search results for repeated labels such as Ogres.
 8. **Consolidate changed-setting terminology.** The Advanced link still says Changed Settings. The new shortcut says Modified Settings and points to that same page. Standardize on Modified Settings after adding a migration for the stored title. Keep Recently Changed separate because it includes edits that have since been reset.
 
-## Validation before moving pages
+## Follow-up with players
 
-Have returning and new players find brightness, turn mode, grass, destruction and local co-op without prompting. Record elapsed time, searches and wrong turns in both modes. Compare results with the current shortcuts first. Recheck old paths, favorites, folds and filter state after any approved moves.
+Have returning and new players find brightness, turn mode, grass, destruction and local co-op without prompting. Record elapsed time, searches and wrong turns in both modes. Compare the shortcuts and the hierarchy. Recheck old paths, favorites, folds and filter state after any approved moves.

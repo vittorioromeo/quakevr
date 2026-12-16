@@ -280,6 +280,8 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         open("Gameplay Presets", pageIndex(pageGameplayPresets))
             .help("Classic, Light and Unleashed (as shipped) set the gameplay switches at once; My Settings sets yours "
                   "back. Also on VR Settings."),
+        header("World"),
+        row(opt::vr_geomod),
         header("Enemies"),
         row(opt::vr_agrunt_repl),
         row(opt::vr_enemy_drops),
@@ -1582,7 +1584,7 @@ za::Vector<Item> pageAdvanced()
         open("Tips", pageIndex(pageTips))
             .help("Tips for new players, shown once near what they are about: floating by it or on the wrist gadget."),
         open("Settings Shortcuts", pageIndex(pageShortcuts)).help("Favorites, recent changes and recently visited pages."),
-        open("Changed Settings", pageIndex(pageChanged))
+        open("Modified Settings", pageIndex(pageChanged))
             .help("Every setting you changed from its default, from all the pages, on one page (each marked * where it lives)."),
         command("Run VR Calibration Again", "vr_setup")
             .help("The calibration room and its steps, as at the first start (the main menu's VR Calibration): your height, "
@@ -1650,6 +1652,7 @@ za::Vector<Item> pageCombat()
         open("Armed Grunts", pageIndex(pageArmedGrunts))
             .help("Grunts holding one of your weapons (the toolgun's Armed Grunts, a map's monster_vr_grunt): which "
                   "weapons, their damage to you, their ammo, disarming them."),
+        open("Worn Backpacks", pageIndex(pageArmedPacks)).help("Backpack behaviour and fit by monster family."),
         open("Armed Humanoid Replacements", pageIndex(pageArmedRepl))
             .help("A map's grunts and enforcers as armed ones holding their own guns (their balance kept), and weapon "
                   "variety on top. All off by default."),

@@ -192,8 +192,25 @@ def main():
     qc.append("    return TRUE;\n};\n")
     replace(os.path.join(ROOT, "QC", "vr_ad_monsters.qc"), "// ad_monsters_gen.py: begin\n", "// ad_monsters_gen.py: end",
             "\n".join(qc))
+    # Group only the displayed commands. Spawn numbers and catalog order are stable.
+    families = {
+        "Knights and Guards": ("Knight", "Guard", "Death Lord", "Death Fury"),
+        "Ogres": ("Ogre",),
+        "Soldiers": ("Soldier", "Sergeant", "Defender", "Pyro", "Fumigator", "Centurion"),
+        "Golems and Constructs": ("Golem", "Automaton", "Sentinel", "Steel Claw"),
+        "Bosses": ("(a Boss)",),
+        "Other Monsters": (),
+    }
+    def family(name):
+        return next((key for key, names in families.items() if any(s in name for s in names)), "Other Monsters")
+
     menu = []
-    for n, c, m, name, help, *_ in MONSTERS:
+    previous = None
+    for n, c, m, name, help, *_ in sorted(MONSTERS, key=lambda row: list(families).index(family(row[3]))):
+        group = family(name)
+        if group != previous:
+            menu.append('        header("%s"),' % group)
+            previous = group
         line = '        adSpawnRow(%d, command("%s Ahead", "vr_test_spawn %d; vr_test_spawn_dist 128; impulse 241"))' % (n, name, n)
         if help:
             parts = textwrap.wrap(help, 96, drop_whitespace=False)

@@ -13,6 +13,8 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen or VR: Search for brightness. Check the subsection on each card, adjust Gamma in place, open Display from the breadcrumb and go Back. Try Gameplay and the Favorites shortcut below Search. {tags:vr,flatscreen,menus} {test:hub_start}
+VR: In Multiplayer > VR and Flatscreen, choose a skill, visit Desk Player Audio, then go Back and check your selection. {tags:vr,menus,audio} {test:hub_start}
 Flat-screen or VR: Pin Contrast using its star. Edit it under Settings Shortcuts > Favorites and find it in Recently Changed. Search for brightness and check Back returns to the results. {tags:vr,flatscreen,menus} {test:hub_start}
 VR: Lean as you walk through the turning gate. Try it locally and on a remote server. The turn should preserve your lean without a second snap. {tags:vr,multiplayer,body} {test:portal_turn}
 Flat-screen or VR: Adjust sound and music beside the shortcuts, close and reopen Update Highlights, then cancel Quit. Only the pointed control should light up. {tags:vr,flatscreen,menus,audio} {test:hub_start}

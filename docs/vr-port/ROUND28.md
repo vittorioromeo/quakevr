@@ -12504,6 +12504,10 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 - Passed 17 front kick, 13 preview (68 lines on, zero off), 31 stomp, 14 foehold and 10 seat matrix checks. Save/load restored the missing parts. Windows and Android native builds, the dedicated preset, release with and without tests, 394 independent translation units and boundary probes passed. Jump and tilt have identical failing counts on both release-check-tests builds. Disarm failed inconsistently on both. Bodysync 28/2. See BACKLOG for the measurements. No hardware run.
 - 449 server-to-client imports (402 dedicated), zero shared-to-client, 52 shared-to-server and 6,415 legacy state entries. The dedicated host still links client objects.
 
+### Search cards and menu hierarchy (2026-12-16)
+
+Search shares the menu value widgets and breadcrumb chips, keeps section names and repeated labels, and groups Developer tools below everyday results. Gameplay filters them out. Favorites sits under Search. Options > Gameplay now includes Destructible World. Movement, monster families, gore, turning and backpack settings follow MENU_HIERARCHY_PROPOSAL.md. Modified Settings accepts the former title. Mixed local setup links to desk audio and preserves the pending game on return. Regression coverage in menu_shortcuts_test.sh and vr_menu_search_filter_test.
+
 ### Bot poses, connection lifetime and dedicated ladder collision (2026-12-16)
 
 - 83cc594537 split shared hand motion math from local input and server bot poses. Changing only host height moved 128 of 192 sampled bot hands by up to 8.736 units vertically. All 192 now match the original default calibration at both heights. The server no longer borrows the local player's hand state or measurements.

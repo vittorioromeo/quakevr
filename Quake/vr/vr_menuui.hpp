@@ -284,6 +284,7 @@ bool scrollStick(float y);
 // bar, `past` -1 or 1 when the value lies beyond the bar's left or right end (the thumb stays at
 // that end, a lighter colour, an arrow outside it pointing on). False (nothing drawn) without the
 // style: Quake's slider is drawn instead.
+void drawCrumbChip(float x0, float x1, float yc, float half, float size, float pad, const char* label, bool hot, bool here, bool arrow);
 bool drawSlider(int x, int y, float range, int past, const char* desc);
 
 // A progress bar on the row at y, from x0 to x1, filled to `fraction` (0..1): a track and its fill, as the sliders'.

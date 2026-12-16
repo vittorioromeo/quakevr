@@ -456,7 +456,7 @@ bool resolvePath(za::StringView spec, za::String& out)
     const za::SizeT  split  = spec.find('>');
     const za::String title  = trim(spec.substrByPosLen(0, split));
     const za::String row    = split == za::StringView::nPos ? za::String{} : trim(spec.substrByPosLen(split + 1));
-    int              target = -1;
+    int              target = !q_strcasecmp(title.cStr(), "Changed Settings") ? pageIndex(pageChanged) : -1;
     for (int p = 0; p < pageCount && target < 0; p++)
     {
         target = q_strcasecmp(pages[p].title, title.cStr()) ? -1 : p;
