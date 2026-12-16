@@ -260,34 +260,6 @@ server -> client VR_MusicCampaignTrack
 server -> client VR_NoLiquidEffects
 server -> client VR_PerfEvent
 server -> client vr_perf_recording
-shared -> server ??0GroupBatch@brushes@qvr@@QEAA@XZ
-shared -> server ??1GroupBatch@brushes@qvr@@QEAA@XZ
-shared -> server ?box@geomod@qvr@@YAXHAEAU?$vec@$02M$0A@@glm@@0@Z
-shared -> server ?boxCount@geomod@qvr@@YAHXZ
-shared -> server ?boxList@geomod@qvr@@YAAEBV?$Vector@U?$vec@$02N$0A@@glm@@@za@@XZ
-shared -> server ?carvedContents@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@AEAH@Z
-shared -> server ?carvedPartsReused@hull@qvr@@YAHXZ
-shared -> server ?carvedPiecesHash@hull@qvr@@YA_KXZ
-shared -> server ?carvedReach@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0@Z
-shared -> server ?clipBox@brushes@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@111AEAUtrace_t@@@Z
-shared -> server ?count@brushes@qvr@@YAHXZ
-shared -> server ?dropCarvedParts@hull@qvr@@YAXXZ
-shared -> server ?editSerial@brushes@qvr@@YAIXZ
-shared -> server ?find@brushes@qvr@@YAPEBUBrush@12@H@Z
-shared -> server ?forEach@brushes@qvr@@YAXV?$FunctionRef@$$A6AXAEBUBrush@brushes@qvr@@@Z@za@@@Z
-shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@@Z
-shared -> server ?promotedList@geomod@qvr@@YAAEBV?$Vector@H@za@@XZ
-shared -> server ?remove@brushes@qvr@@YA_NH@Z
-shared -> server ?setBoxes@geomod@qvr@@YAXAEBV?$Vector@U?$vec@$02N$0A@@glm@@@za@@@Z
-shared -> server ?staging@geomod@qvr@@YA_NXZ
-shared -> server ?version@geomod@qvr@@YAIXZ
-shared -> server ?worldLeavesOn@hull@qvr@@YAXPEBU?$vec@$02N$0A@@glm@@HV?$FunctionRef@$$A6AXHHPEBU?$vec@$02N$0A@@glm@@H@Z@za@@@Z
-shared -> server ?worldSolid@hull@qvr@@YA_NHAEAHAEAU?$vec@$02N$0A@@glm@@1V?$FunctionRef@$$A6AXAEBU?$vec@$02N$0A@@glm@@NPEBU12@H@Z@za@@@Z
-shared -> server ?worldSolidAt@hull@qvr@@YAHAEBU?$vec@$02N$0A@@glm@@AEAH@Z
-shared -> server ?worldSolidBounds@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0@Z
-shared -> server ?worldSolidBox@hull@qvr@@YAXAEAU?$vec@$02N$0A@@glm@@0@Z
-shared -> server ?worldSolidPlanes@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0AEAV?$Vector@U?$vec@$03N$0A@@glm@@@za@@@Z
-shared -> server VR_GeomodClipWorld
 interactive server -> client ??1Simulation@audio@qvr@@QEAA@XZ
 interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?appendBrushModel@audio@qvr@@YAXPEBUqmodel_s@@AEAUMesh@12@M@Z

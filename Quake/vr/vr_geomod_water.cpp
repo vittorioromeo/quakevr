@@ -1,4 +1,5 @@
 #include "vr_replicated_map.hpp"
+#include <glm/vec2.hpp>
 // vr_geomod_water.cpp -- the carved world's floods; see vr_geomod_water.hpp.
 
 #include "vr_map_authority.h"
