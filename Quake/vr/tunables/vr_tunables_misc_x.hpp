@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6acc2cfe1d71f90f")
+#pragma detect_mismatch("qvr_tunables_table", "fbf5d894b48521c0")
 #endif
 
 namespace qvr
@@ -17,7 +17,7 @@ namespace qvr
 inline constexpr Tunable vr_xr_res_warn{"vr_xr_res_warn", "1.3", tunableValue("1.3")};
 inline constexpr Tunable vr_xr_res_warn_mpx{"vr_xr_res_warn_mpx", "6", tunableValue("6")};
 #else
-extern Tunable tunables[3786]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3787]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_xr_res_warn = tunables[38];
 inline constexpr Tunable& vr_xr_res_warn_mpx = tunables[39];
 #endif

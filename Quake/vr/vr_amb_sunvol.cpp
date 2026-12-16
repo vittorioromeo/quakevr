@@ -26,6 +26,7 @@
 #include "vr_glutil.hpp"
 #include "vr_jobs.hpp"
 #include "vr_profile.hpp"
+#include "vr_reflex.hpp"
 
 namespace qvr::ambshafts::sunvol
 {
@@ -65,7 +66,7 @@ struct Baked
     // questdefaults (the march clipped, vr_amb_shafts_clip): the box in the texture's 0..1 where a filtered sample can
     // be above 0 (the lit cells' box and the half cell round it the filter reaches; lo > hi: no light anywhere).
     glm::vec3 litLo{0.f}, litHi{1.f};
-    GLuint    tex{0};
+    GLuint    tex{0}, dust{0};
     bool      uploaded{false};
 };
 Baked baked; // seat-shared: the map's sun volume
@@ -239,6 +240,11 @@ void release()
         GL_DeleteNativeTexture(baked.tex);
         baked.tex = 0;
     }
+    if (baked.dust)
+    {
+        GL_DeleteNativeTexture(baked.dust);
+        baked.dust = 0;
+    }
     baked.uploaded = false;
     baked.texels.clear();
     baked.bricks.clear();
@@ -248,6 +254,50 @@ void release()
 za::Span<const glm::ivec3> moteBricks()
 {
     return {baked.bricks.data(), baked.bricks.size()};
+}
+
+// The cached shader is faster on the GPU. With Reflex the driver can instead add long waits
+// at simulation start. Keep its original timing by default. The depth-fetch path is unchanged.
+static bool useDustCache()
+{
+    const float mode = vr_amb_shafts_dust_cache.value;
+    return mode < 0.f ? !reflex::active() : mode > 0.f;
+}
+
+// Evaluate AmbHash at integer lattice points once. Wrap signed cells around zero so the region
+// [-64, 63] on each axis uses the original hash. GL_REPEAT interpolates across the tile edges.
+// Reuse the column scratch bytes after the bake. The two eyes share the texture.
+static void bakeDust(za::Vector<za::U8>& bytes)
+{
+    constexpr int side = 128;
+    float         axis[side];
+    for (int i = 0; i < side; ++i)
+    {
+        axis[i] = glm::fract(static_cast<float>(i < side / 2 ? i : i - side) * 0.1031f);
+    }
+    bytes.resize(side * side * side);
+    for (int z = 0; z < side; ++z)
+    {
+        for (int y = 0; y < side; ++y)
+        {
+            za::U8* row = bytes.data() + (z * side + y) * side;
+            for (int x = 0; x < side; ++x)
+            {
+                const glm::vec3 p{axis[x], axis[y], axis[z]};
+                const glm::vec3 h = p + glm::dot(p, glm::vec3{p.z, p.y, p.x} + 31.32f);
+                row[x]            = static_cast<za::U8>(glm::fract((h.x + h.y) * h.z) * 255.f + 0.5f);
+            }
+        }
+    }
+    glGenTextures(1, &baked.dust);
+    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_3D, baked.dust);
+    GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_R8, side, side, side, 0, GL_RED, GL_UNSIGNED_BYTE, bytes.data());
+    GL_ObjectLabelFunc(GL_TEXTURE, baked.dust, -1, "vr sun dust");
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_REPEAT);
 }
 
 void bake(const qmodel_s* m, const glm::vec3& sun)
@@ -598,10 +648,14 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     baked.w          = w;
     baked.origin     = origin;
     st.workMegabytes = static_cast<float>(workBytes()) / (1024.f * 1024.f);
-    work             = Work{}; // (gemrev2 perf 1: its rows freed, up to ~14 MB; the next map's bake allocates its own)
-    st.bakeMs        = (Sys_DoubleTime() - t0) * 1000.0;
-    st.columnsMs     = (tColumns - t0) * 1000.0;
-    st.lightMs       = (tLight - tColumns) * 1000.0;
+    if (useDustCache() && baked.litLo.x <= baked.litHi.x)
+    {
+        bakeDust(work.kinds);
+    }
+    work         = Work{}; // (gemrev2 perf 1: its rows freed, up to ~14 MB; the next map's bake allocates its own)
+    st.bakeMs    = (Sys_DoubleTime() - t0) * 1000.0;
+    st.columnsMs = (tColumns - t0) * 1000.0;
+    st.lightMs   = (tLight - tColumns) * 1000.0;
 }
 
 float sample(const glm::vec3& p)
@@ -663,7 +717,10 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
 {
     // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
     // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
-    const GLuint program = distances ? glprogs.amb_sunvol : glprogs.amb_sunvol_fetch;
+    const bool   cached  = distances && useDustCache() && glprogs.amb_sunvol_cached;
+    const GLuint program = !distances ? glprogs.amb_sunvol_fetch
+                           : cached   ? glprogs.amb_sunvol_cached
+                                      : glprogs.amb_sunvol;
     // The march's box in the texture's 0..1 (questdefaults, his call 2026-12-07): the lit cells' (vr_amb_shafts_clip
     // 1), or the whole volume's (0, as before); no light anywhere in it: nothing bound or drawn (gemrev4 4.3).
     const bool clip = vr_amb_shafts_clip.value != 0.f;
@@ -674,6 +731,15 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     QVR_GPU_PROFILE("amb sun volume");
     glm::vec4 rows[3];
     bindTexture(rows);
+    if (cached)
+    {
+        if (!baked.dust) // switched modes after map load
+        {
+            za::Vector<za::U8> bytes;
+            bakeDust(bytes);
+        }
+        GL_BindNative(GL_TEXTURE6, GL_TEXTURE_3D, baked.dust);
+    }
     GL_UseProgram(program);
     if (distances)
     {
