@@ -562,14 +562,15 @@ void world_f()
             continue;
         }
         ents++;
-        Con_Printf("mp_went: n=%d m=%s f=%d sk=%d o=%.1f %.1f %.1f\n",
+        Con_Printf("mp_went: n=%d m=%s f=%d sk=%d o=%.1f %.1f %.1f time=%.6f\n",
                    i,
                    e.model->name,
                    e.frame,
                    e.skinnum,
                    e.origin[0],
                    e.origin[1],
-                   e.origin[2]);
+                   e.origin[2],
+                   e.msgtime);
     }
     int models = 0, sounds = 0;
     for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
@@ -589,12 +590,13 @@ void world_f()
         }
         styles = (styles ^ 0xffu) * 16777619u;
     }
-    Con_Printf("mp_world: ents=%d models=%d sounds=%d statics=%d styles=%08x\n",
+    Con_Printf("mp_world: ents=%d models=%d sounds=%d statics=%d styles=%08x seq=%u\n",
                ents,
                models,
                sounds,
                cl.num_statics,
-               static_cast<unsigned>(styles));
+               static_cast<unsigned>(styles),
+               qvr::netsnap::clientAck());
 }
 
 // (ammosync2) vr_mp_clip: this client's own main-hand weapon as the server tells it (STAT_QVR_WEAPONUID / _WEAPONCLIP):

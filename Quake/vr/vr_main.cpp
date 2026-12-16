@@ -2789,6 +2789,7 @@ extern "C" void VR_Init()
     meleeroom::registerCommands();   // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
 #ifndef QVR_DEDICATED
     // These console fixtures drive a local player's view on a live server.
+    playerhit::registerPoseTests();
     geomod::registerCommands();
     geomodx::registerCommands();
     geomodsmall::registerCommands();
@@ -2954,7 +2955,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f); // the fist's gap and inside test (vr_fistcontact_test.cpp)
     Cmd_AddCommand("vr_model_collide_bench", modelcollide::bench_f);
     Cmd_AddCommand("vr_gun_wall_depth", handpose::gunWallDepth_f);
-    playerhit::init();                // vr_hitzones_aim (vr_playerhit.cpp)
+
     hitmodel::registerDiagCommands(); // vr_hitmodel_bench, _stats, _check, vr_hitzones_check (vr_hitmodel_diag.cpp)
     mem::registerDiagCommands();      // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
     closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)

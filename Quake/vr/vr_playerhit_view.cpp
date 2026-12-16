@@ -37,7 +37,8 @@ bool clientShape(int num, Shape& out)
 {
     const mpavatar::Avatar* a = mpavatar::of(num);
     avatar::Skeleton        k;
-    if (vr_hit_player_shape.value == 0.f || !a || !a->valid || !mpavatar::drawnSkeleton(num, k) || num <= 0 ||
+    glm::vec3               placed;
+    if (vr_hit_player_shape.value == 0.f || !a || !a->valid || !mpavatar::drawnSkeleton(num, k, &placed) || num <= 0 ||
         num >= cl.num_entities)
     {
         return false;
@@ -54,10 +55,10 @@ bool clientShape(int num, Shape& out)
     p.m2w             = m2w;
     const entity_t& e = cl_entities[num];
     const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    build(p, origin, out);
-    glm::vec3 shift{0.f};
-    if (drawnBody(num, p, origin, k, shift))
-        onSkeleton(k, shift, out);
+    if (static_cast<int>(vr_hit_player_shape.value) == 2)
+        build(p, origin, out);
+    else
+        onSkeleton(k, origin - placed, p, origin, out);
     return true;
 }
 

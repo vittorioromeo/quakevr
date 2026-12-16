@@ -46,7 +46,6 @@ server -> client ?drawnArm@hitreact@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?drawnArmBone@agarms@qvr@@YA_NHPEBUqmodel_s@@AEBURig@ragdoll@2@HAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@7@@Z
 server -> client ?drawnAt@permanent@qvr@@YA_NHAEBU?$vec@$02M$0A@@glm@@_N@Z
 server -> client ?drawnBody@playerhit@qvr@@YA_NHAEBUPose@12@AEBU?$vec@$02M$0A@@glm@@AEAUSkeleton@avatar@2@AEAU45@@Z
-server -> client ?drawnBodyAnySeat@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@AEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnBone@rig2@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@4@@Z
 server -> client ?drawnDiffers@brushlight@qvr@@YA_NAEBV?$Vector@UMap@brushlight@qvr@@@za@@@Z
 server -> client ?drawnHandFromHead@agarms@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@AEAH@Z
@@ -55,12 +54,10 @@ server -> client ?drawnHead@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPoints@animsmooth@qvr@@YA_NPEBUentity_s@@HHMPEBHHPEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnPose@axestick@qvr@@YA?AW4Placement@12@HHPEBUqmodel_s@@AEAUPose@12@@Z
 server -> client ?drawnPose@seatobs@qvr@@YA_NHHPEBUqmodel_s@@AEAY02M1@Z
-server -> client ?drawnSkeleton@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@@Z
 server -> client ?drawnStyle@brushlight@qvr@@YAIAEBUMap@12@PEBIHHH@Z
 server -> client ?drawnTexels@brushlight@qvr@@YAXAEBV?$Vector@UMap@brushlight@qvr@@@za@@PEBIPEAI@Z
 server -> client ?drawnTugStretch@ragdoll@qvr@@YA_NHHAEAM00@Z
 server -> client ?drawnWeapon@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@00@Z
-server -> client ?drawnWeapon@mpavatar@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@00@Z
 server -> client ?drawnWeaponTurn@hitreact@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?drawnWrist@hitreact@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?embedArmGapCmOf@avatar@qvr@@YAMHH@Z
@@ -341,8 +338,10 @@ interactive server -> client ?direct@Simulation@audio@qvr@@QEBA_NHIAEAUDirectRes
 interactive server -> client ?drawn@carveobs@qvr@@YAHH@Z
 interactive server -> client ?drawnAlong@climb@qvr@@YAMH@Z
 interactive server -> client ?drawnBack@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@PEAU34@@Z
+interactive server -> client ?drawnBodyAnySeat@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@AEAU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?drawnPalm@climb@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@@Z
 interactive server -> client ?drawnShare@climb@qvr@@YAMH@Z
+interactive server -> client ?drawnWeapon@mpavatar@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@00@Z
 interactive server -> client ?drillPits@decals@qvr@@YAHXZ
 interactive server -> client ?dropped@carveobs@qvr@@YAIW4Kind@12@@Z
 interactive server -> client ?dumpBuiltins@geomod@qvr@@YA_NPEBD@Z

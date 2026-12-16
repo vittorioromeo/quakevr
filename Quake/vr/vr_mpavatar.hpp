@@ -151,7 +151,7 @@ void addEntities(const SeatCtx& ctx);
 // (bots4) Player entity `ent`'s copy was drawn last frame or this one (a client's Show Hit Zones: vr_hitmodel.cpp).
 [[nodiscard]] bool drawnNow(int ent);
 // (hitzones) His body as drawn now (its size: m2w; its joints). False: his body not posed (none drawn, or id's ranger).
-[[nodiscard]] bool drawnSkeleton(int ent, avatar::Skeleton& out);
+[[nodiscard]] bool drawnSkeleton(int ent, avatar::Skeleton& out, glm::vec3* placedAt = nullptr);
 // (mpbodysync) Player `ent`'s body action (his kick, stomp, sweep, wall kick) as this client last heard it (seat 0's: a
 // remote player's; none for this client's own seats' players). vr_mp_legtrace.
 [[nodiscard]] bodyaction::State heardActionOf(int ent);

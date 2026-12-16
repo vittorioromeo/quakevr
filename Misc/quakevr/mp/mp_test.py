@@ -6537,6 +6537,8 @@ def rejoin(s):
     s.note("the shotgun (entity %d) lies at %s; before: A %s, B %s" % (gun, spot, inv.get(sa), inv.get(sb)))
 
     # C joins the game in progress: at the coop start A left, beside B's (A between them, by the gun)
+    signon = srv.mark()
+    srv.cmd("vr_debug_net 2")
     c = s.client("C").start()
     c.cmd("name C; " + s.connect_cmd(c))
     _, jc = c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
@@ -6546,13 +6548,35 @@ def rejoin(s):
     wb2, _ = world_of(b)
     rest = {n: e for n, e in wb1.items() if n in wb2 and wb2[n][:3] == e[:3] and
             max(abs(p - q) for p, q in zip(wb2[n][3], e[3])) < 0.5}
-    differ, missing = [], []
-    for n, e in sorted(rest.items()):
-        o = wc.get(n)
-        if o is None:
-            missing.append((n, e[0]))
-        elif o[:3] != e[:3] or max(abs(p - q) for p, q in zip(o[3], e[3])) > 1.0:
-            differ.append((n, e, o))
+
+    def compare(sample):
+        differ, missing = [], []
+        for n, e in sorted(rest.items()):
+            o = sample.get(n)
+            if o is None:
+                missing.append((n, e[0]))
+            elif o[:3] != e[:3] or max(abs(p - q) for p, q in zip(o[3], e[3])) > 1.0:
+                differ.append((n, e, o))
+        return differ, missing
+
+    differ, missing = compare(wc)
+    # A full signon can exceed a datagram. Only defer the comparison for records the server
+    # explicitly queued in this exact snapshot. Require all of them at the first acknowledged delta.
+    slot = int(fields(jc)["self"]) - 1
+    seq = int(sumc["seq"])
+    if missing and not differ and 0 < seq <= 8:
+        _, delta = srv.wait(r"mp_signon_snap: slot=%d seq=\d+ base=[1-9]" % slot, 5, signon, "C's first delta")
+        prefix = "mp_signon_wait: slot=%d seq=%d " % (slot, seq)
+        queued = {int(fields(line)["key"]) for line in srv.lines[signon:] if line.startswith(prefix)}
+        absent = {n for n, _ in missing}
+        if absent <= queued:
+            target = int(fields(delta)["seq"])
+            s.note("C snapshot %d deferred %s, checking delta %d" % (seq, sorted(absent), target))
+            deadline = time.monotonic() + 5 * s.time_scale
+            while int(sumc["seq"]) < target and time.monotonic() < deadline:
+                wc, sumc = world_of(c)
+            differ, missing = compare(wc)
+    srv.cmd("vr_debug_net 0")
     s.note("B's world: %d entities (%d at rest), C's %d; B %s; C %s" % (len(wb1), len(rest), len(wc), sumb, sumc))
     s.check("C, joining a game in progress, has every entity at rest in B's view as B has it (model, frame, skin, "
             "place within a unit)", len(rest) >= 3 and not differ and not missing,
@@ -6577,6 +6601,19 @@ def rejoin(s):
             left is not None and back is not None and int(fields(jb)["self"]) == eb and not diff,
             "self %s (was %d); before %s; now %s (differ %s)" % (fields(jb).get("self"), eb, inv.get(sb),
                                                                  now.get(sb), diff))
+    # B joined before C, then reconnected after C. The inventory survives but the traffic history must not.
+    since = srv.mark()
+    srv.cmd("vr_net_stats")
+
+    def frame_count(joined):
+        ent = int(fields(joined)["self"])
+        pattern = r"client %d \(.*\): entities .* over (\d+) frames" % ent
+        _, line = srv.wait(pattern, 10, since, "datagram count for client %d" % ent)
+        return int(re.search(pattern, line).group(1))
+
+    b_frames, c_frames = frame_count(jb), frame_count(jc)
+    s.check("B's new connection has received fewer datagrams than C's uninterrupted connection",
+            b_frames < c_frames, "B %d frames, C %d frames" % (b_frames, c_frames))
     since_b = b.mark()
     b.cmd("kill")
     b.wait(r"suicides", 10, since_b, "B's suicide")

@@ -234,3 +234,12 @@ Quake/vr/vr_predict_log.cpp|selection Process A diagnostic move number selects t
 Quake/vr/vr_mem.cpp|registries Process Intrusive memory and reset lists span static registration through teardown.
 Quake/vr/vr_cvars.cpp|migration Process Retired settings are consumed and cleared after each config execution.
 Quake/vr/vr_cvars.cpp|registry Process Original defaults, settings kinds and the main-thread override stack belong to the cvar system.
+Quake/vr/vr_playerhit.cpp|bodyPointCache SharedWorld One entity-keyed scan reuses its body across consecutive samples and discards the pointer at world reset.
+Quake/vr/vr_playerhit_test.cpp|poseProbe SharedWorld The pose test owns a bot only in the world that started the measurement.
+Quake/vr/vr_server.cpp|botLeanTest SharedWorld A temporary pose applied to a bot cannot survive its world.
+Quake/vr/vr_server.cpp|heldBroadcast PerConnection Deferred datagrams follow their recipient and are flushed on snapshot reset.
+Quake/vr/vr_server.cpp|netStats PerConnection Entity traffic and peak sizes follow one connected recipient.
+Quake/vr/vr_netsnap.cpp|serverSlots PerConnection Snapshot bases, interpolation history, acknowledgements and rate buckets belong to the receiving connection.
+Quake/vr/vr_netsnap.cpp|encoder SharedWorld One serial encoder reuses work buffers and counts records by world entity.
+Quake/vr/vr_netsnap.cpp|packet SharedWorld A snapshot under construction references a single world and its current recipient.
+Quake/vr/vr_netsnap.cpp|selftestScratch SharedWorld Console codec tests reuse snapshot buffers while the world is loaded.

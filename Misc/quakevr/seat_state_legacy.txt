@@ -3561,9 +3561,6 @@ Quake/vr/vr_playergore.cpp|rng 1
 Quake/vr/vr_playergore.cpp|skinScratch 1
 Quake/vr/vr_playergore.cpp|test 1
 Quake/vr/vr_playergore.cpp|testChance 1
-Quake/vr/vr_playerhit.cpp|@SV_Move 5
-Quake/vr/vr_playerhit.cpp|@sv 6
-Quake/vr/vr_playerhit.cpp|aimTally 1
 Quake/vr/vr_playerhit_view.cpp|@cl 2
 Quake/vr/vr_playerhit_view.cpp|@cl_entities 1
 Quake/vr/vr_playerhit_view.cpp|@cls 2
@@ -4012,10 +4009,8 @@ Quake/vr/vr_server.cpp|broadcastModelCount 1
 Quake/vr/vr_server.cpp|broadcastRoom 1
 Quake/vr/vr_server.cpp|broadcastSight 1
 Quake/vr/vr_server.cpp|broadcastSoundCount 1
-Quake/vr/vr_server.cpp|heldBroadcast 1
 Quake/vr/vr_server.cpp|heldCounts 1
 Quake/vr/vr_server.cpp|instReferenced 1
-Quake/vr/vr_server.cpp|netStats 1
 Quake/vr/vr_server.cpp|recentPrecaches 1
 Quake/vr/vr_server.cpp|scopedRoom 1
 Quake/vr/vr_server.cpp|serverWorldReset 1
@@ -5823,18 +5818,6 @@ reviewed:Quake/vr/vr_netmove.cpp|moveLogQuant 1
 reviewed:Quake/vr/vr_netmove.cpp|serverSlots 1
 reviewed:Quake/vr/vr_netmove_client.cpp|netmoveClientStateReset 1
 reviewed:Quake/vr/vr_netragdoll.cpp|bodyLog 1
-reviewed:Quake/vr/vr_netsnap.cpp|building 1
-reviewed:Quake/vr/vr_netsnap.cpp|byPrio 1
-reviewed:Quake/vr/vr_netsnap.cpp|cosmeticByEnt 1
-reviewed:Quake/vr/vr_netsnap.cpp|cosmeticFrame 1
-reviewed:Quake/vr/vr_netsnap.cpp|cosmeticWritten 1
-reviewed:Quake/vr/vr_netsnap.cpp|entries 1
-reviewed:Quake/vr/vr_netsnap.cpp|fieldsKept 1
-reviewed:Quake/vr/vr_netsnap.cpp|poseWaits 1
-reviewed:Quake/vr/vr_netsnap.cpp|selftestScratch 1
-reviewed:Quake/vr/vr_netsnap.cpp|sentByEnt 1
-reviewed:Quake/vr/vr_netsnap.cpp|serverSlots 1
-reviewed:Quake/vr/vr_netsnap.cpp|tallySent 1
 reviewed:Quake/vr/vr_netsnap_client.cpp|netsnapClientStateReset 1
 reviewed:Quake/vr/vr_panel.cpp|centerPanel 1
 reviewed:Quake/vr/vr_panel.cpp|intermissionTest 1
@@ -5853,8 +5836,6 @@ reviewed:Quake/vr/vr_physics.cpp|physicsState 1
 reviewed:Quake/vr/vr_physsound.cpp|localSounds 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1
 reviewed:Quake/vr/vr_playergore.cpp|others 1
-reviewed:Quake/vr/vr_playerhit.cpp|bodyPointKept 1
-reviewed:Quake/vr/vr_playerhit.cpp|poseTest 1
 reviewed:Quake/vr/vr_portals_gates.cpp|monsterUnstuck 1
 reviewed:Quake/vr/vr_portals_gates.cpp|teleportArrival 1
 reviewed:Quake/vr/vr_posebones.cpp|bs 1
@@ -5978,7 +5959,6 @@ reviewed:Quake/vr/vr_seatsync.cpp|legs 1
 reviewed:Quake/vr/vr_seatsync.cpp|syncTest 1
 reviewed:Quake/vr/vr_seatview.cpp|lineProbe 1
 reviewed:Quake/vr/vr_seatview.cpp|viewTest 1
-reviewed:Quake/vr/vr_server.cpp|botLeanTest 1
 reviewed:Quake/vr/vr_server.cpp|filtered 1
 reviewed:Quake/vr/vr_server.cpp|instReferrer 1
 reviewed:Quake/vr/vr_server.cpp|tracerBatch 1

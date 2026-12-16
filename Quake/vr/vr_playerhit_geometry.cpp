@@ -1,5 +1,6 @@
 #include "vr_playerhit_geometry.hpp"
-#include "vr_avatar.hpp"
+#include "vr_avatar_skeleton.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_hand.hpp"
 #include "vr_region_shared.h"
 #include <glm/geometric.hpp>
@@ -84,8 +85,9 @@ float capsuleHit(const glm::vec3& ro, const glm::vec3& rd, const glm::vec3& pa, 
         }
     }
     // The caps: the nearer end's sphere first, then the other's.
-    float best = -1.f;
-    for (const glm::vec3& centre : {pa, pb})
+    float           best   = -1.f;
+    const glm::vec3 caps[] = {pa, pb};
+    for (const glm::vec3& centre : caps)
     {
         const glm::vec3 oc = ro - centre;
         const float     b = glm::dot(rd, oc), c = glm::dot(oc, oc) - ra * ra;
@@ -153,10 +155,13 @@ glm::vec3 handEnd(const glm::vec3& elbow, const glm::vec3& wrist, float m2w)
 }
 
 } // namespace
-void onSkeleton(const avatar::Skeleton& k, const glm::vec3& shift, Shape& out)
+void onSkeleton(const avatar::Skeleton& k, const glm::vec3& shift, const Pose& pose, const glm::vec3& origin, Shape& out)
 {
     // (build's order and zones kept: 0 the head, 1 the torso, then each side h: 2+4h its upper arm, 3+4h its forearm,
     // 4+4h its thigh, 5+4h its shin; the feet after. A body posed without legs keeps the layout's legs.)
+    // A full skeleton supplies every capsule. Only an upper body needs the fallback legs.
+    if (!k.legs)
+        build(pose, origin, out);
     const float     m    = k.m2w;
     const glm::vec3 head = headCentre(k) + shift;
     out.c[0]             = Capsule{head, head, headRadius * m, VR_REGION_HEAD};
