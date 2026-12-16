@@ -182,3 +182,7 @@ Quake/vr/vr_drill.cpp|drill AssetCache Model identity is shared by all players a
 Quake/vr/vr_agoffgrip.cpp|offGripState Process Parsed configuration and the single studio editing it belong to the game session.
 Quake/vr/vr_dwell.cpp|versionNotice Process Warn once for this content pack across all local views.
 Quake/vr/vr_quoth.cpp|versionNotice Process Warn once for this content pack across all local views.
+Quake/vr/vr_worldcells_registry.cpp|registry Process Subscriber registrations are app-wide and their dirty sets are invalidated with the map.
+Quake/vr/vr_worldcells.cpp|spatial ReplicatedMap Dynamic world indexes belong to the hosting world or the connected replica.
+Quake/vr/vr_geomod_water.cpp|state ReplicatedMap Shared flood state waits for its worker and invalidates derived meshes before world reuse.
+Quake/vr/vr_geomod_vis.cpp|carveVis ReplicatedMap Leaf rows describe this host or replica and are invalidated with its world.

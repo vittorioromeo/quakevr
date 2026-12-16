@@ -339,6 +339,7 @@ shared stateless vr/vr_verlet
 client local vr/vr_meleeroom
 server authoritative vr/vr_meleeroom_server
 server authoritative vr/vr_box3d_props vr/vr_geomod_vis_server vr/vr_hull vr/vr_rigid
+shared process vr/vr_worldcells_registry
 shared replicated vr/vr_brushes_model vr/vr_geomoddoors_frac vr/vr_worldcells
 shared process vr/vr_props
 shared process vr/vr_weapons

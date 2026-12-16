@@ -1,3 +1,4 @@
+#include "vr_replicated_map.hpp"
 // vr_geomod_water.cpp -- the carved world's floods; see vr_geomod_water.hpp.
 
 #include "vr_map_authority.h"
@@ -155,7 +156,8 @@ struct State : Scene
     za::U32 meshGen = 0, meshEpoch = 0;
     int     settledRises = 0;
 };
-State state; // seat-shared: the carved world's floods (one world: the server's, or a remote client's replica)
+void                             reset();
+mem::ReplicatedMap<State, reset> state{"geomodwater", "geomodwater replica"};
 
 // (floodtime) The floods' cost a carve (costAdd; `vr_geomod_water cost`).
 struct CarveCost
@@ -252,15 +254,7 @@ void reset()
     state.meshEpoch++;
     state.settledRises = 0;
 }
-mem::Reset serverWorldReset{"geomodwater", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
-mem::Reset clientStateReset{"geomodwater replica",
-                            mem::ResetEvent::ClientWorld,
-                            mem::ResetPhase::State,
-                            []
-{
-    if (!VR_HostsWorld())
-        reset();
-}}; // seat-shared: a registration
+
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The world as compiled and as carved.

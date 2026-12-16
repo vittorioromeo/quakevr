@@ -1,3 +1,4 @@
+#include "vr_replicated_map.hpp"
 #include "vr_map_resources.hpp"
 // vr_worldcells.cpp -- see vr_worldcells.hpp.
 
@@ -25,28 +26,31 @@ namespace
 constexpr float   baseSize = 128.f;     // a cell's side (units)
 constexpr za::U32 maxCells = 1u << 18u; // more: cells twice as big (ad_tears-sized maps)
 
-Grid        theGrid;          // seat-shared: the world's (one world)
-DynIndex    brushes;          // seat-shared: the runtime brushes (one registry)
-DynIndex    boxes;            // seat-shared: the carved boxes (the server's world)
-Subscriber* subscribers{};    // seat-shared: constant-initialised list head (the subscribers' constructors add to it)
-za::U32     changeSerial = 0; // seat-shared: every change counted
+struct SpatialIndex
+{
+    Grid     grid;
+    DynIndex brushes, boxes;
+    za::U32  serial{};
+};
+void                                         worldReset();
+mem::ReplicatedMap<SpatialIndex, worldReset> spatial{"world cells", "world cells replica"};
 
 void markAll()
 {
-    for (Subscriber* s = subscribers; s; s = s->next)
+    for (Subscriber* s = subscribersHead(); s; s = s->next)
     {
         s->all = true;
     }
-    ++changeSerial;
+    ++spatial.serial;
 }
 
 // A new world: the grid made for it, the dynamic indexes emptied, every subscriber told.
 void makeGrid(const void* world)
 {
-    const za::U32 made = theGrid.made + 1;
-    theGrid            = Grid{};
-    theGrid.made       = made;
-    theGrid.world      = world;
+    const za::U32 made = spatial.grid.made + 1;
+    spatial.grid       = Grid{};
+    spatial.grid.made  = made;
+    spatial.grid.world = world;
     const qmodel_t* m  = static_cast<const qmodel_t*>(world);
     glm::vec3       lo{-4096.f}, hi{4096.f};
     if (m)
@@ -60,8 +64,8 @@ void makeGrid(const void* world)
         za::U64 total = 1;
         for (int a = 0; a < 3; ++a)
         {
-            theGrid.n[a] = za::max(1, static_cast<int>((hi[a] - lo[a]) / size) + 1);
-            total *= static_cast<za::U64>(theGrid.n[a]);
+            spatial.grid.n[a] = za::max(1, static_cast<int>((hi[a] - lo[a]) / size) + 1);
+            total *= static_cast<za::U64>(spatial.grid.n[a]);
         }
         if (total <= maxCells)
         {
@@ -69,11 +73,11 @@ void makeGrid(const void* world)
         }
         size *= 2.f;
     }
-    theGrid.origin = lo;
-    theGrid.size   = size;
-    clear(brushes);
-    clear(boxes);
-    for (Subscriber* s = subscribers; s; s = s->next)
+    spatial.grid.origin = lo;
+    spatial.grid.size   = size;
+    clear(spatial.brushes);
+    clear(spatial.boxes);
+    for (Subscriber* s = subscribersHead(); s; s = s->next)
     {
         s->dirty.clear();
         s->mark.clear();
@@ -83,18 +87,13 @@ void makeGrid(const void* world)
 
 [[nodiscard]] int coord(float v, int a)
 {
-    return za::clamp(static_cast<int>(za::floor((v - theGrid.origin[a]) / theGrid.size)), 0, theGrid.n[a] - 1);
+    return za::clamp(static_cast<int>(za::floor((v - spatial.grid.origin[a]) / spatial.grid.size)), 0, spatial.grid.n[a] - 1);
 }
 
 void worldReset()
 {
     makeGrid(nullptr); // (made again for the next world at its first use)
 }
-mem::Reset serverWorldReset{"world cells",
-                            mem::ResetEvent::ServerWorld,
-                            mem::ResetPhase::State,
-                            &worldReset}; // seat-shared: the server's world reset
-
 // A cell's first cell of an item's and a query's overlap, as an index: an item is visited in that cell alone.
 [[nodiscard]] za::U32 firstShared(const int (&ia)[3], const int (&qa)[3])
 {
@@ -105,18 +104,18 @@ mem::Reset serverWorldReset{"world cells",
 
 const Grid& grid()
 {
-    return theGrid;
+    return spatial.grid;
 }
 
 za::U32 cellCount()
 {
-    return static_cast<za::U32>(theGrid.n[0] * theGrid.n[1] * theGrid.n[2]);
+    return static_cast<za::U32>(spatial.grid.n[0] * spatial.grid.n[1] * spatial.grid.n[2]);
 }
 
 void ensureGrid()
 {
     const void* w = mapresources::world();
-    if (theGrid.world != w)
+    if (spatial.grid.world != w)
     {
         makeGrid(w);
     }
@@ -133,16 +132,18 @@ void range(const glm::vec3& lo, const glm::vec3& hi, int (&a)[3], int (&b)[3])
 
 za::U32 cellIndex(const int x, const int y, const int z)
 {
-    return static_cast<za::U32>(x + theGrid.n[0] * (y + theGrid.n[1] * z));
+    return static_cast<za::U32>(x + spatial.grid.n[0] * (y + spatial.grid.n[1] * z));
 }
 
 void cellBounds(const za::U32 cell, glm::vec3& lo, glm::vec3& hi)
 {
-    const int x = static_cast<int>(cell % static_cast<za::U32>(theGrid.n[0]));
-    const int y = static_cast<int>((cell / static_cast<za::U32>(theGrid.n[0])) % static_cast<za::U32>(theGrid.n[1]));
-    const int z = static_cast<int>(cell / static_cast<za::U32>(theGrid.n[0] * theGrid.n[1]));
-    lo = theGrid.origin + glm::vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)} * theGrid.size;
-    hi = lo + glm::vec3{theGrid.size};
+    const int x = static_cast<int>(cell % static_cast<za::U32>(spatial.grid.n[0]));
+    const int y = static_cast<int>(
+        (cell / static_cast<za::U32>(spatial.grid.n[0])) % static_cast<za::U32>(spatial.grid.n[1]));
+    const int z = static_cast<int>(cell / static_cast<za::U32>(spatial.grid.n[0] * spatial.grid.n[1]));
+    lo          = spatial.grid.origin +
+                  glm::vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)} * spatial.grid.size;
+    hi          = lo + glm::vec3{spatial.grid.size};
     // (the border cells hold everything past them: open-ended)
     const int c[3]{x, y, z};
     for (int a = 0; a < 3; ++a)
@@ -151,7 +152,7 @@ void cellBounds(const za::U32 cell, glm::vec3& lo, glm::vec3& hi)
         {
             lo[a] = -1e30f;
         }
-        if (c[a] == theGrid.n[a] - 1)
+        if (c[a] == spatial.grid.n[a] - 1)
         {
             hi[a] = 1e30f;
         }
@@ -162,14 +163,14 @@ void cellBounds(const za::U32 cell, glm::vec3& lo, glm::vec3& hi)
 
 bool Index::valid() const
 {
-    return world && world == theGrid.world && made == theGrid.made &&
+    return world && world == spatial.grid.world && made == spatial.grid.made &&
            first.size() == static_cast<za::SizeT>(cellCount()) + 1;
 }
 
 void build(Index& out, const za::Vector<glm::vec3>& lo, const za::Vector<glm::vec3>& hi)
 {
-    out.world = theGrid.world;
-    out.made  = theGrid.made;
+    out.world = spatial.grid.world;
+    out.made  = spatial.grid.made;
     out.lo    = lo;
     out.hi    = hi;
     out.first.clear();
@@ -305,13 +306,13 @@ void place(DynIndex& d, const int id, const glm::vec3& lo, const glm::vec3& hi, 
         return;
     }
     ensureGrid();
-    if (d.world != theGrid.world)
+    if (d.world != spatial.grid.world)
     {
         d.cells.clear();
         d.lo.clear();
         d.hi.clear();
         d.always.clear();
-        d.world = theGrid.world;
+        d.world = spatial.grid.world;
     }
     unplace(d, id);
     if (unbounded)
@@ -347,7 +348,7 @@ void clear(DynIndex& d)
     d.lo.clear();
     d.hi.clear();
     d.always.clear();
-    d.world = theGrid.world;
+    d.world = spatial.grid.world;
 }
 
 void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(int)> f)
@@ -356,7 +357,7 @@ void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::
     {
         f(id);
     }
-    if (d.cells.empty() || d.world != theGrid.world)
+    if (d.cells.empty() || d.world != spatial.grid.world)
     {
         return;
     }
@@ -398,20 +399,15 @@ void listIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::Vec
 
 DynIndex& brushIndex()
 {
-    return brushes;
+    return spatial.brushes;
 }
 
 DynIndex& boxIndex()
 {
-    return boxes;
+    return spatial.boxes;
 }
 
 // ---- Changes ----
-
-Subscriber::Subscriber(const char* n, const za::U32 k, const float m) : name{n}, kinds{k}, margin{m}, next{subscribers}
-{
-    subscribers = this;
-}
 
 bool Taken::meets(const glm::vec3& lo, const glm::vec3& hi) const
 {
@@ -469,10 +465,10 @@ void changed(const glm::vec3& lo, const glm::vec3& hi, const Kind kind)
         return;
     }
     ensureGrid();
-    ++changeSerial;
+    ++spatial.serial;
     const za::U32 n = cellCount();
     int           a[3], b[3];
-    for (Subscriber* s = subscribers; s; s = s->next)
+    for (Subscriber* s = subscribersHead(); s; s = s->next)
     {
         if (!(s->kinds & kind) || s->all)
         {
@@ -506,12 +502,8 @@ void changedAll()
 
 za::U32 serial()
 {
-    return changeSerial;
+    return spatial.serial;
 }
 
-Subscriber* subscribersHead()
-{
-    return subscribers;
-}
 
 } // namespace qvr::cells

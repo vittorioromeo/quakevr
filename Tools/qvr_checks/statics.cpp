@@ -380,6 +380,7 @@ struct FileScopeDecl
         PerSeat,
         PerConnection,
         SharedWorld,
+        ReplicatedMap,
         AssetCache,
         Process,
         Device,
@@ -840,8 +841,9 @@ Scan scan(const fs::path& path, bool seats = false)
                 if (pos + 1 < dt.size() && dt[pos] == "qvr" && dt[pos + 1] == "::")
                     pos += 2;
                 if (pos + 3 < dt.size() && dt[pos + 1] == "::" && dt[pos + 3] == "<" &&
-                    (dt[pos] == "seat" || (dt[pos] == "mem" && (dt[pos + 2] == "AssetCache" ||
-                                                                dt[pos + 2] == "Process" || dt[pos + 2] == "Device"))))
+                    (dt[pos] == "seat" ||
+                     (dt[pos] == "mem" && (dt[pos + 2] == "ReplicatedMap" || dt[pos + 2] == "AssetCache" ||
+                                           dt[pos + 2] == "Process" || dt[pos + 2] == "Device"))))
                 {
                     // Skip the balanced template argument list and reject pointers/references to wrappers.
                     int       tdepth = 0;
@@ -882,9 +884,10 @@ Scan scan(const fs::path& path, bool seats = false)
                         using Storage   = FileScopeDecl::Storage;
                         const auto type = dt[pos + 2];
                         if (dt[pos] == "mem")
-                            d.storage = type == "Process"  ? Storage::Process
-                                        : type == "Device" ? Storage::Device
-                                                           : Storage::AssetCache;
+                            d.storage = type == "ReplicatedMap" ? Storage::ReplicatedMap
+                                        : type == "Process"     ? Storage::Process
+                                        : type == "Device"      ? Storage::Device
+                                                                : Storage::AssetCache;
                         if (type == "PerSeat")
                             d.storage = Storage::PerSeat;
                         if (type == "PerConnection")
@@ -1192,7 +1195,7 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         }
         reviews[za::String{words[0]}] = za::String{words[1]};
     }
-    Set<za::String> processModules, clientModules;
+    Set<za::String> processModules, clientModules, replicatedMaps;
     const auto      registry = readText(ctx.tree / "Quake" / "vr" / "modules.txt");
     for (const auto line : splitLines(registry))
     {
@@ -1200,6 +1203,9 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         if (words.size() >= 3 && words[0] == "shared" && words[1] == "process")
             for (za::SizeT i = 2; i < words.size(); ++i)
                 processModules.insert(fmt("Quake/{}.cpp", words[i]));
+        if (words.size() >= 3 && words[0] == "shared" && words[1] == "replicated")
+            for (za::SizeT i = 2; i < words.size(); ++i)
+                replicatedMaps.insert(fmt("Quake/{}.cpp", words[i]));
         if (words.size() >= 3 && words[0] == "client")
             for (za::SizeT i = 2; i < words.size(); ++i)
                 clientModules.insert(fmt("Quake/{}.cpp", words[i]));
@@ -1225,17 +1231,24 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                     ++problems;
                     continue;
                 }
+                if (d.storage == Storage::ReplicatedMap && !replicatedMaps.contains(rel))
+                {
+                    out.line("{}:{}: {} requires a shared replicated module", rel, d.nameLine, key);
+                    ++problems;
+                    continue;
+                }
                 if (d.storage == Storage::Device && !clientModules.contains(rel))
                 {
                     out.line("{}:{}: {} requires a client module", rel, d.nameLine, key);
                     ++problems;
                     continue;
                 }
-                if (d.storage == Storage::Device || d.storage == Storage::Process ||
+                if (d.storage == Storage::ReplicatedMap || d.storage == Storage::Device || d.storage == Storage::Process ||
                     d.storage == Storage::SharedWorld || d.storage == Storage::PerConnection ||
                     d.storage == Storage::AssetCache || d.storage == Storage::JobSite || d.storage == Storage::LocalSink)
                 {
-                    const char* kind   = d.storage == Storage::Device        ? "Device"
+                    const char* kind   = d.storage == Storage::ReplicatedMap ? "ReplicatedMap"
+                                         : d.storage == Storage::Device      ? "Device"
                                          : d.storage == Storage::Process     ? "Process"
                                          : d.storage == Storage::LocalSink   ? "LocalSink"
                                          : d.storage == Storage::JobSite     ? "jobs::Site"

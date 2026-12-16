@@ -1,3 +1,4 @@
+#include "vr_replicated_map.hpp"
 // vr_geomod_vis.cpp -- the carved world's visibility, Path 3 stage B (vr_geomod.hpp; DEFORMATION.md "Path 3"): the
 // map's precomputed PVS kept after a carve and opened through the carved boxes (geomodC; his words 2026-12-10: "If I
 // stand inside carved geometry, some objects get culled (e.g. doors, lifts, ladders) even though I can see them").
@@ -78,21 +79,15 @@ struct CarveVis
     za::Vector<int>       boxLeaves;    // (scratch)
     za::U32               seenStamp = 0;
 };
-CarveVis carveVis; // seat-shared: the server's world's carve (one world; the listen client's view reads it)
+void forgetLeafRows();
+mem::ReplicatedMap<CarveVis, forgetLeafRows> carveVis{"carve openings' leaf rows", "carve openings' leaf rows (client)"};
 
 // A world gone: its leaves' rows with it (the next world's model may stand at the same address).
 void forgetLeafRows()
 {
     carveVis.rowsWorld = nullptr;
 }
-mem::Reset leafRowsServerReset{"carve openings' leaf rows",
-                               mem::ResetEvent::ServerWorld,
-                               mem::ResetPhase::State,
-                               &forgetLeafRows}; // seat-shared: the server's world reset
-mem::Reset leafRowsClientReset{"carve openings' leaf rows (client)",
-                               mem::ResetEvent::ClientWorld,
-                               mem::ResetPhase::State,
-                               &forgetLeafRows}; // seat-shared: a remote client's replica reset
+
 
 [[nodiscard]] bool visBit(const za::U8* vis, int i)
 {
