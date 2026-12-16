@@ -156,7 +156,8 @@ struct Keep
 [[nodiscard]] bool bodyTexture(const edict_t* ent, char (&out)[16]);
 // A door of `texture`'s density multiple (bitDensity's): its material's (as above) times its weight mark
 // (texmarksmat, vr_geomodtex.hpp).
-[[nodiscard]] float textureDensity(const char* texture);
+inline constexpr float unknownDensity = 1.25f;
+[[nodiscard]] float    textureDensity(const char* texture);
 // A door's body just made (its first wayOutTime seconds): its way out of its doorway, the box round where it stood
 // stretched along its thin axis as far as the world lets it go (4 units the other way; 8 over its top, 4 round its
 // sides). Box3D lets go of the level's contacts in it that don't hold it up (its door's grooves, the lintel, the jambs'

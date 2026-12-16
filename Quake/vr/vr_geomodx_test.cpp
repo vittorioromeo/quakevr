@@ -1952,11 +1952,8 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
-    if (!player)
-        return;
-    const char* phase = Cmd_Argv(1);
-    char        name[64];
+    const char*           phase = Cmd_Argv(1);
+    char                  name[64];
     q_snprintf(name, sizeof(name), "geomodx_%s", phase);
     if (!strcmp(phase, "dig") && Cmd_Argc() > 2)
     {
@@ -1992,6 +1989,22 @@ QVR_DEBUG_CMD void test_f()
                    Cmd_Argc() > 4 ? Cmd_Argv(4) : ""); // (a 4th: the case's tag)
     }
     testkit::Tally t;
+    if (!strcmp(phase, "perfcheck"))
+    {
+        if (perfCheck(t))
+            t.verdict(name);
+        return;
+    }
+    const int seat   = Cmd_LocalSeat();
+    edict_t*  player = progs::placementPlayer(seat);
+    // The loading-notice regression runs before the first loopback connection.
+    // Only that explicit solo fixture can use the unoccupied player edict.
+    if (!strcmp(phase, "perf") && !strcmp(Cmd_Argv(2), "triple") && !strcmp(Cmd_Argv(3), "prejoin"))
+    {
+        const bool prejoin = seat == 0 && svs.maxclients == 1 && !player && !svs.clients[0].active;
+        t.check(prejoin, name, "solo map before signon");
+        player = prejoin ? progs::playerBySlot(0) : nullptr;
+    }
     if (!player)
     {
         t.check(false, name, "a player");
@@ -1999,10 +2012,9 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
-        strcmp(phase, "ahead") && strcmp(phase, "late") && strcmp(phase, "body") && strcmp(phase, "settle") &&
-        strcmp(phase, "startoff") && strcmp(phase, "blastview") && strcmp(phase, "inworld") &&
-        (spots.empty() || strcmp(spotsMap, sv.name)))
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "soakcheck") && strcmp(phase, "ahead") &&
+        strcmp(phase, "late") && strcmp(phase, "body") && strcmp(phase, "settle") && strcmp(phase, "startoff") &&
+        strcmp(phase, "blastview") && strcmp(phase, "inworld") && (spots.empty() || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -2352,13 +2364,6 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "capstat"))
     {
         capStat(t, name);
-    }
-    else if (!strcmp(phase, "perfcheck"))
-    {
-        if (!perfCheck(t))
-        {
-            return; // (not done: again next frame, no verdict yet)
-        }
     }
     else if (!strcmp(phase, "ahead"))
     {

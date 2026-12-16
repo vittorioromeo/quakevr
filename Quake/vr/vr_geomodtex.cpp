@@ -24,7 +24,7 @@
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomodtex.hpp"
-#include "vr_shared_world.hpp"
+#include "vr_asset_cache.hpp"
 
 #include <stdlib.h>
 
@@ -47,11 +47,19 @@ struct Table
 {
     za::Array<Entry, maxEntries> entries{};
     za::Atomic<int>              count{0};
-    bool                         loaded{false};
     bool                         saved{true};
     char                         pathText[MAX_OSPATH]{};
 };
-seat::SharedWorld<Table, seat::Replication::Authoritative> marksTable{"texture destruction marks"};
+// Allocated once on the main thread at load. Worker lookups never trigger file access.
+struct MarksFile
+{
+    za::UniquePtr<Table> data;
+    auto                 members()
+    {
+        return mem::list(data);
+    }
+};
+mem::AssetCache<MarksFile> marksTable{"texture destruction marks", mem::MapChange};
 
 constexpr const char* fileHead =
     "// quakevr/data/geomod_textures.txt -- each texture's destruction marks (texmarksmat; Quake/vr/vr_geomodtex.hpp).\n"
@@ -69,7 +77,7 @@ constexpr const char* fileHead =
 
 [[nodiscard]] int findEntry(const char* texture)
 {
-    const auto& table = marksTable.get();
+    const auto& table = *marksTable.data;
     const char* name  = baseName(texture);
     const int   n     = table.count.loadAcquire();
     for (int i = 0; i < n; ++i)
@@ -160,7 +168,7 @@ constexpr const char* fileHead =
 
 bool save()
 {
-    auto&           table = marksTable.get();
+    auto&           table = *marksTable.data;
     za::Vector<int> order;
     const int       n = table.count.loadAcquire();
     for (int i = 0; i < n; ++i)
@@ -212,7 +220,7 @@ bool save()
 
 void ensureLoaded()
 {
-    if (!marksTable.get().loaded)
+    if (!marksTable.data)
     {
         load();
     }
@@ -288,18 +296,18 @@ void reset_f()
 
 Marks marksOf(const char* texture)
 {
-    if (!texture || !texture[0])
+    if (!marksTable.data || !texture || !texture[0])
     {
         return Marks{};
     }
     const int i = findEntry(texture);
-    return i >= 0 ? marksTable.get().entries[static_cast<za::SizeT>(i)].marks : Marks{};
+    return i >= 0 ? marksTable.data->entries[static_cast<za::SizeT>(i)].marks : Marks{};
 }
 
 bool set(const char* texture, const Marks& m)
 {
-    auto& table = marksTable.get();
     ensureLoaded();
+    auto& table = *marksTable.data;
     if (!texture || !texture[0])
     {
         return false;
@@ -332,9 +340,10 @@ bool set(const char* texture, const Marks& m)
 
 void load()
 {
-    auto& table  = marksTable.get();
-    table.loaded = true;
-    table.saved  = true;
+    if (!marksTable.data)
+        marksTable.data = za::makeUnique<Table>();
+    auto& table = *marksTable.data;
+    table.saved = true;
     table.count.storeRelease(0);
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(fileName(), nullptr));
     if (!data)
@@ -378,10 +387,10 @@ void load()
 
 int count()
 {
-    const auto& table = marksTable.get();
     ensureLoaded();
-    int       n = 0;
-    const int c = table.count.loadAcquire();
+    const auto& table = *marksTable.data;
+    int         n     = 0;
+    const int   c     = table.count.loadAcquire();
     for (int i = 0; i < c; ++i)
     {
         n += isDefault(table.entries[static_cast<za::SizeT>(i)].marks) ? 0 : 1;
@@ -396,7 +405,7 @@ const char* fileName()
 
 bool saved()
 {
-    return marksTable.get().saved;
+    return !marksTable.data || marksTable.data->saved;
 }
 
 const char* statusLine(const char* texture, const int line)

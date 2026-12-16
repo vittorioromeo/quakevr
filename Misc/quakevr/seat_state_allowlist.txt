@@ -138,8 +138,8 @@ Quake/vr/vr_cvars.cpp|configTrack Process One shared config file tracks edits to
 Quake/vr/vr_geomod_water_client.cpp|floodRender Device Runtime brush slots and flat lightmap storage for flooded surfaces are shared by all views and released on world reset.
 Quake/vr/vr_mem.cpp|resets Process The reset dispatcher tracks server world transitions and optional diagnostics across all maps and connections.
 Quake/vr/vr_brush_materials.cpp|materials Process One immutable renderer function table installed at startup for all runtime brush models.
-Quake/vr/vr_geomod_materials.cpp|rules SharedWorld The server map and its replica each load the wall rules once before scheduling carve jobs.
-Quake/vr/vr_geomodtex.cpp|marksTable SharedWorld One texture override file per world provides material properties for every player.
+Quake/vr/vr_geomod_materials.cpp|rules AssetCache The server map and its replica each load the wall rules once before scheduling carve jobs.
+Quake/vr/vr_geomodtex.cpp|marksTable AssetCache One texture override file per world provides material properties for every player.
 Quake/vr/vr_geomod_rock.cpp|rocks Device Generated material texels and relief maps back the renderer's uploaded textures across views.
 Quake/vr/vr_agarmor_shell.cpp|assets AssetCache CPU shell geometry and player rigs are keyed by mounted models and shared by all players.
 Quake/vr/vr_agarmor_shell.cpp|revision Process Shell revisions invalidate derived pose keys across model and directory changes.

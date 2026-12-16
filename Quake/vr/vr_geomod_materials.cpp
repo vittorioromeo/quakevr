@@ -12,7 +12,10 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
-#include "vr_shared_world.hpp"
+#include "vr_asset_cache.hpp"
+#include "vr_geomoddoors.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include <stdlib.h>
 
 namespace qvr::geomod
@@ -44,8 +47,15 @@ struct InsideRule
     int  material{-1}; // a `material` rule's blastcarve::Material
     char look[16]{};   // the inside's texture ("": the wall's own)
 };
-using Rules = za::Vector<InsideRule>;
-seat::SharedWorld<Rules, seat::Replication::Authoritative> rules{"carved wall materials"};
+struct Rules
+{
+    za::Vector<InsideRule> entries;
+    auto                   members()
+    {
+        return mem::list(entries);
+    }
+};
+mem::AssetCache<Rules> rules{"carved wall materials", mem::MapChange};
 
 constexpr const char* insidesPath              = "data/geomod_insides.txt";
 constexpr const char* insideWords[insideCount] = {"metal", "wood", "stone", "brick", "concrete", "dirt"};
@@ -86,7 +96,7 @@ constexpr const char* insideWords[insideCount] = {"metal", "wood", "stone", "bri
 
 void loadInsides()
 {
-    rules.get().clear();
+    rules.entries.clear();
     const char* force = vr_geomod_insides_force.string; // (a test aid: every wall's inside the one named, first)
     if (force && force[0])
     {
@@ -94,7 +104,7 @@ void loadInsides()
         q_strlcpy(r.glob, "*", sizeof(r.glob));
         if (insideLook(force, r.look))
         {
-            rules.get().pushBack(r);
+            rules.entries.pushBack(r);
         }
     }
     byte* file = COM_LoadMallocFile(insidesPath, nullptr);
@@ -149,7 +159,7 @@ void loadInsides()
         }
         else if (known)
         {
-            rules.get().pushBack(r);
+            rules.entries.pushBack(r);
         }
     }
     free(file);
@@ -176,7 +186,7 @@ const char* insideTexture(const char* wall)
     const auto marks    = geomodtex::marksOf(wall);
     const bool marked   = marks.material >= 0;
     const int  material = static_cast<int>(blastcarve::materialOf(wall, marks));
-    for (const InsideRule& r : rules.get())
+    for (const InsideRule& r : rules.entries)
     {
         if (r.glob[0] ? !marked && files::globMatch(za::StringView{r.glob}, za::StringView{wall}) : r.material == material)
         {
@@ -194,7 +204,7 @@ void loadMaterials()
 
 bool usesInside(const char* name)
 {
-    for (const InsideRule& r : rules.get())
+    for (const InsideRule& r : rules.entries)
     {
         if (!q_strcasecmp(r.look, name))
             return true;
@@ -202,3 +212,139 @@ bool usesInside(const char* name)
     return false;
 }
 } // namespace qvr::geomod
+
+namespace qvr::blastcarve
+{
+namespace
+{
+// clang-format off
+// The walls' materials by their textures' names (globs, any case; the first match wins, so the more particular first).
+// id1's names and the common ones of custom maps' sets; extend freely.
+struct MaterialPattern
+{
+    const char* glob;
+    Material    m;
+};
+constexpr MaterialPattern materialPatterns[] = {
+    {"*wood*", Material::Wood},   {"*crate*", Material::Wood},   {"*plank*", Material::Wood},  {"*bark*", Material::Wood},
+    {"*dirt*", Material::Dirt},   {"*ground*", Material::Dirt},  {"*grass*", Material::Dirt},  {"*mud*", Material::Dirt},
+    {"*sand*", Material::Dirt},   {"*swamp*", Material::Dirt},   {"*earth*", Material::Dirt},  {"*soil*", Material::Dirt},
+    {"*gravel*", Material::Dirt},
+    {"*rock*", Material::Rock},   {"*cliff*", Material::Rock},   {"*cave*", Material::Rock},
+    {"*brick*", Material::Brick}, {"city*", Material::Brick},
+    {"*stone*", Material::Stone}, {"*marb*", Material::Stone},   {"church*", Material::Stone}, {"altar*", Material::Stone},
+    {"*tile*", Material::Stone},  {"grave*", Material::Stone},   {"*cobble*", Material::Stone},{"*concrete*", Material::Stone},
+    {"*cement*", Material::Stone},{"*block*", Material::Stone},  {"wizwall*", Material::Stone},
+    {"*metal*", Material::Metal}, {"met*", Material::Metal},     {"wizmet*", Material::Metal}, {"tech*", Material::Metal},
+    {"comp*", Material::Metal},   {"plat*", Material::Metal},    {"*rivet*", Material::Metal}, {"*steel*", Material::Metal},
+    {"*iron*", Material::Metal},  {"*grate*", Material::Metal},  {"door*", Material::Metal},   {"dr0*", Material::Metal},
+    {"slip*", Material::Metal},   {"*pipe*", Material::Metal},   {"twall*", Material::Metal},  // (id1's tech walls)
+};
+// clang-format on
+
+constexpr const char* materialNames[] = {"unknown", "metal", "stone", "brick", "rock", "wood", "dirt"};
+static_assert(sizeof(materialNames) / sizeof(materialNames[0]) == static_cast<int>(Material::Count));
+
+} // namespace
+const char* materialName(Material m)
+{
+    const int i = static_cast<int>(m);
+    return i >= 0 && i < static_cast<int>(Material::Count) ? materialNames[i] : "?";
+}
+
+Material materialOf(const char* texture)
+{
+    return materialOf(texture, geomodtex::marksOf(texture));
+}
+
+Material materialOf(const char* texture, const geomodtex::Marks& marks)
+{
+    const int marked = marks.material;
+    return marked >= 0 && marked < static_cast<int>(Material::Count) ? static_cast<Material>(marked) : namedMaterial(texture);
+}
+
+Material namedMaterial(const char* texture)
+{
+    if (!texture || !*texture)
+    {
+        return Material::Unknown;
+    }
+    // An animation's frames ("+0slip", "+atech") and the alternate set ("-0..."): the name after the prefix.
+    if ((texture[0] == '+' || texture[0] == '-') && texture[1])
+    {
+        texture += 2;
+    }
+    const za::StringView name{texture};
+    for (const MaterialPattern& p : materialPatterns)
+    {
+        if (files::globMatch(za::StringView{p.glob}, name))
+        {
+            return p.m;
+        }
+    }
+    return Material::Unknown;
+}
+
+float materialScale(Material m)
+{
+    if (vr_blastmat.value == 0.f)
+    {
+        return 1.f;
+    }
+    switch (m)
+    {
+        case Material::Metal:
+            return za::max(0.f, vr_blastmat_metal.value);
+        case Material::Stone:
+            return za::max(0.f, vr_blastmat_stone.value);
+        case Material::Brick:
+            return za::max(0.f, vr_blastmat_brick.value);
+        case Material::Rock:
+            return za::max(0.f, vr_blastmat_rock.value);
+        case Material::Wood:
+            return za::max(0.f, vr_blastmat_wood.value);
+        case Material::Dirt:
+            return za::max(0.f, vr_blastmat_dirt.value);
+        case Material::Unknown:
+        case Material::Count:
+            break;
+    }
+    return 1.f;
+}
+
+} // namespace qvr::blastcarve
+
+namespace qvr::geomoddoors
+{
+namespace
+{
+// The density of a door's material (its main texture's: vr_blastkinds.hpp), wood's multiple (bodyDensity's).
+[[nodiscard]] float materialDensity(blastcarve::Material m)
+{
+    switch (m)
+    {
+        case blastcarve::Material::Wood:
+            return 1.f;
+        case blastcarve::Material::Metal:
+            return 2.f; // (a metal door: a thick panel, not solid steel)
+        case blastcarve::Material::Stone:
+        case blastcarve::Material::Brick:
+        case blastcarve::Material::Rock:
+            return 2.5f;
+        case blastcarve::Material::Dirt:
+            return 1.75f;
+        case blastcarve::Material::Unknown:
+        case blastcarve::Material::Count:
+            break;
+    }
+    return unknownDensity; // (most of id's doors: "door02_1" and kin)
+}
+
+} // namespace
+float textureDensity(const char* texture)
+{
+    const auto marks = geomodtex::marksOf(texture);
+    return materialDensity(blastcarve::materialOf(texture, marks)) * za::max(marks.weight, 0.05f);
+}
+
+} // namespace qvr::geomoddoors
