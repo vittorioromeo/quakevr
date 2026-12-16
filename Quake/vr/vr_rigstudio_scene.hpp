@@ -24,6 +24,7 @@ bool   previewPoint(int seat, glm::vec3& at, float& facing);
 bool   findStage(int seat, Stage& stage);
 bool   protect(int seat, bool enable);
 bool   valid(int subject);
+void   crowdForTest(int upTo);
 bool   angle(int prop, const glm::vec3& at, float& error);
 Census census(int subject);
 int    spawn(const char* name, bool armed, int weapon, int weapon2, const glm::vec3& at, const glm::vec3& angles);

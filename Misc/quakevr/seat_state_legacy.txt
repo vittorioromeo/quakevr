@@ -3915,8 +3915,6 @@ Quake/vr/vr_rigstudio_strike.cpp|@cl_entities 3
 Quake/vr/vr_rigstudio_strike.cpp|gh 1
 Quake/vr/vr_rigstudio_strike.cpp|keysUi 1
 Quake/vr/vr_rigstudio_strike.cpp|stest 1
-Quake/vr/vr_rigstudio_swing.cpp|@qcvm 1
-Quake/vr/vr_rigstudio_swing.cpp|@sv 2
 Quake/vr/vr_rigstudio_typetest.cpp|tt 1
 Quake/vr/vr_rigstudio_view.cpp|@cl_entities 2
 Quake/vr/vr_rigstudio_view.cpp|@r_refdef 4
