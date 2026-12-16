@@ -278,7 +278,7 @@ Quake/vr/vr_collectfx.cpp|collectfxClientStateReset mem::Reset ClientWorld State
 Quake/vr/vr_comfortfade.cpp|comfortfadeClientStateReset mem::Reset ClientState State registration for comfortfade calls clear.
 Quake/vr/vr_crates.cpp|serverWorldReset mem::Reset ServerWorld State registration for crates calls reset.
 Quake/vr/vr_deathview.cpp|deathviewClientStateReset mem::Reset ClientState State registration for deathview calls clear.
-Quake/vr/vr_debris.cpp|serverWorldReset mem::Reset ServerWorld State registration for debris calls reset.
+Quake/vr/vr_debris.cpp|debrisWorld SharedWorld Model bounds, static obstacles, spawn timing and access to a cached layout expire with the server map.
 Quake/vr/vr_decals.cpp|decalsClientStateReset mem::Reset ClientWorld State registration for decals calls clear.
 Quake/vr/vr_drill_server.cpp|drillReset mem::Reset ServerWorld State registration for drill map calls clearBores.
 Quake/vr/vr_dynamite_fx.cpp|clientReset mem::Reset ClientWorld State registration for dynamite calls reset.

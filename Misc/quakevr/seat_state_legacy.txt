@@ -1758,12 +1758,6 @@ Quake/vr/vr_deathview.cpp|@seat::current 1
 Quake/vr/vr_deathview_server.cpp|@sv 4
 Quake/vr/vr_debris.cpp|@qcvm 12
 Quake/vr/vr_debris.cpp|@sv 20
-Quake/vr/vr_debris.cpp|commandsRegistered 1
-Quake/vr/vr_debris.cpp|models 1
-Quake/vr/vr_debris.cpp|placements 1
-Quake/vr/vr_debris.cpp|planMs 1
-Quake/vr/vr_debris.cpp|spawnStart 1
-Quake/vr/vr_debris.cpp|statics 1
 Quake/vr/vr_decals.cpp|@cl 79
 Quake/vr/vr_decals.cpp|@cl_entities 13
 Quake/vr/vr_decals.cpp|@loop:for(inti=1;i<cl.num_entities;++i) 1

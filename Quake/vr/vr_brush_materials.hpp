@@ -1,5 +1,6 @@
 #pragma once
 #include "vr_lightfixtures.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 
 struct qmodel_s;
 namespace qvr::brushes
@@ -20,6 +21,10 @@ struct MaterialView
     texture_s* (*unlit)(texture_s*);
     bool (*isFlood)(const qmodel_s*);
     TextureChoice* (*editorTexture)(int);
+    // Cosmetic skin matching (RGB in the source palette's 0..255 range) and light diagnostics.
+    glm::vec3 (*tint)(const texture_s*, const glm::vec3&);
+    za::U32 (*settledGeneration)();
+    int (*lightAt)(const qmodel_s*, float*);
 };
 void                              attachMaterials(const MaterialView& view);
 [[nodiscard]] const MaterialView* materialView();

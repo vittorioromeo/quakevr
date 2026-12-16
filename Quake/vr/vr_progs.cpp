@@ -880,6 +880,7 @@ extern "C" void VR_OnClearMemory()
 extern "C" void VR_OnSpawnServerBeforeLoad()
 {
     resetServerWorld();
+    qvr::debris::beforeLoad();
     if (const auto* view = localWorld.get())
         view->beforeSpawn();
     qvr::geomod::loadMaterials();

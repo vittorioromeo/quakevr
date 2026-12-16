@@ -1,4 +1,4 @@
-#include "vr_carve_view.hpp"
+#include "vr_brush_materials.hpp"
 #include <stdlib.h>
 #include "q_types.h"
 #include "cvar_type.h"
@@ -17,10 +17,9 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "render.h"
 #include "gl_model.h"
 #include "world.h"
-#include "gl_texmgr.h"
+#include "vr_palette.h"
 #include "host.h"
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
@@ -30,7 +29,6 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_debris.hpp"
-#include "vr_textweaks.hpp"
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -39,6 +37,7 @@
 #include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_progs.hpp"
 #include "vr_srvrandom.hpp"
 
@@ -82,9 +81,6 @@ namespace qvr::debris
 namespace
 {
 
-double spawnStart = 0.0; // (vr_debug_debris: the map's load time)
-double planMs     = 0.0;
-
 using progs::fields;
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -105,23 +101,10 @@ struct ModelInfo
     za::Vector<glm::vec3> skinLab;          // each skin's average colour (OKLab)
 };
 
-ModelInfo models[] = {
-    {modelmeta::Id::VrRock1, 1, 1.f},
-    {modelmeta::Id::VrRock2, 1, 1.f},
-    {modelmeta::Id::VrRock3, 1, 1.f},
-    {modelmeta::Id::VrRock4, 1, 1.f},
-    {modelmeta::Id::VrRock5, 1, 1.f},
-    {modelmeta::Id::VrBrick1, 2, 0.3f},  // whole
-    {modelmeta::Id::VrBrick2, 2, 0.25f}, // whole, chipped
-    {modelmeta::Id::VrBrick3, 2, 0.25f}, // a half
-    {modelmeta::Id::VrBrick4, 2, 0.2f},  // a broken piece
-};
-constexpr int numModels = static_cast<int>(za::getArraySize(models));
-
-[[nodiscard]] glm::vec3 paletteRgb(int index)
+[[nodiscard]] glm::vec3 paletteRgb(const byte* palette, byte index)
 {
-    const unsigned c = d_8to24table[index & 255];
-    return {static_cast<float>(c & 255u), static_cast<float>((c >> 8) & 255u), static_cast<float>((c >> 16) & 255u)};
+    const auto* rgb = palette + 3 * index;
+    return {rgb[0], rgb[1], rgb[2]};
 }
 
 // sRGB (0..255) to OKLab: distances there follow what the eye sees.
@@ -182,7 +165,8 @@ void loadModel(ModelInfo& m)
     const glm::vec3 origin{readFloat(data + 20), readFloat(data + 24), readFloat(data + 28)};
     const int       numSkins = readInt(data + 48), w = readInt(data + 52), h = readInt(data + 56);
     const int       numVerts = readInt(data + 60), numTris = readInt(data + 64);
-    int             off = 84;
+    int             off     = 84;
+    const auto*     palette = VR_BasePalette();
     for (int k = 0; k < numSkins; k++)
     {
         if (off + 4 > size)
@@ -204,7 +188,7 @@ void loadModel(ModelInfo& m)
         glm::vec3 sum{0.f};
         for (int i = 0; i < w * h; i++)
         {
-            sum += paletteRgb(data[off + i]);
+            sum += paletteRgb(palette, data[off + i]);
         }
         m.skinLab.pushBack(okLab(sum / static_cast<float>(za::max(w * h, 1))));
         off += w * h * count;
@@ -268,7 +252,6 @@ struct StaticThing
     glm::vec3  lo, hi;
     za::String classname;
 };
-za::Vector<StaticThing> statics;
 
 // How lit the floor at `p` on surface `surf` is: its lightmap there (all its styles at their normal brightness), 0 to
 // 255 (Quake's normal full light is about 128 in the models' terms, a bright spot 200 and more). 255 for a map without
@@ -314,7 +297,27 @@ struct Placement
     glm::vec2 out;    // the way out of the wall it lies by (vr_debug_debris)
 };
 
-za::Vector<Placement> placements;
+// Only this server world's spawn may consume a plan. The cached layout below
+// survives a restart, while model bounds and map-authored obstacles are reloaded.
+struct DebrisWorld
+{
+    double                  spawnStart{}, planMs{};
+    bool                    hasPlan{};
+    za::Vector<StaticThing> statics;
+    ModelInfo               models[9] = {
+        {modelmeta::Id::VrRock1, 1, 1.f},
+        {modelmeta::Id::VrRock2, 1, 1.f},
+        {modelmeta::Id::VrRock3, 1, 1.f},
+        {modelmeta::Id::VrRock4, 1, 1.f},
+        {modelmeta::Id::VrRock5, 1, 1.f},
+        {modelmeta::Id::VrBrick1, 2, 0.3f},  // whole
+        {modelmeta::Id::VrBrick2, 2, 0.25f}, // whole, chipped
+        {modelmeta::Id::VrBrick3, 2, 0.25f}, // a half
+        {modelmeta::Id::VrBrick4, 2, 0.2f},  // a broken piece
+    };
+};
+seat::SharedWorld<DebrisWorld, seat::Replication::Authoritative> debrisWorld{"debris"};
+
 
 // The last plan, kept for its key (PlanKey: the map, the settings, the entities) for the session: a restart of the
 // map plans the same pieces. Another game directory drops it.
@@ -334,7 +337,7 @@ mem::Cache<KeptPlan> kept{"debris plan", mem::GameDirChange};
 [[nodiscard]] unsigned layoutHash()
 {
     za::U64 layout = 1469598103934665603ull;
-    for (const Placement& p : placements)
+    for (const Placement& p : kept.placements)
     {
         const int q[5] = {p.model,
                           p.skin,
@@ -392,19 +395,20 @@ mem::Scratch<DebrisScratch> debrisScratch{"debris"};
         return it->second;
     }
     glm::vec3      sum{0.f};
-    const unsigned n     = t->width * t->height;
-    const byte*    px    = reinterpret_cast<const byte*>(t + 1);
-    const unsigned step  = za::max(1u, n / 4096u);
-    unsigned       count = 0;
+    const unsigned n       = t->width * t->height;
+    const byte*    px      = reinterpret_cast<const byte*>(t + 1);
+    const unsigned step    = za::max(1u, n / 4096u);
+    unsigned       count   = 0;
+    const auto*    palette = VR_BasePalette();
     for (unsigned i = 0; i < n; i += step, count++)
     {
-        sum += paletteRgb(px[i]);
+        sum += paletteRgb(palette, px[i]);
     }
     glm::vec3 mean = count ? sum / static_cast<float>(count) : glm::vec3{80.f};
-    if (textweaks::Transform look; textweaks::transformOf(t, look)) // (the floor as it looks)
-    {
-        mean = textweaks::apply(look, mean / 255.f) * 255.f;
-    }
+    // A listen host can match cosmetic skins to its edited textures. The map pixels
+    // and mounted palette suffice on a dedicated host. Neither changes placement.
+    if (const auto* view = brushes::materialView())
+        mean = view->tint(t, mean);
     const glm::vec3 lab = okLab(mean);
     cache.textureLab.emplace(t, lab);
     return lab;
@@ -472,7 +476,7 @@ struct FloorGrid
 
 void obstaclesOf(za::Vector<Obstacle>& out, float extra)
 {
-    for (const StaticThing& t : statics)
+    for (const StaticThing& t : debrisWorld.get().statics)
     {
         // A static brush (a func_illusionary: fake walls, cobwebs, a secret's way through) only as a still brush is
         // for the crates (an `extra`); the rocks keep 40 from every static thing, as they always did.
@@ -632,6 +636,7 @@ constexpr const char* reasonNames[RCount] =
 struct Planner
 {
     Rng                  rng{};
+    za::Vector<float>    skinWeights; // reused across every placement in the plan
     za::Vector<MapFace>  faces;
     FloorGrid            floors;
     za::Vector<Obstacle> obstacles;
@@ -742,14 +747,15 @@ struct Planner
 
     [[nodiscard]] int pickModel(int kind)
     {
-        float total = 0.f;
+        const auto& models = debrisWorld.get().models;
+        float       total  = 0.f;
         for (const ModelInfo& m : models)
         {
             total += m.kind == kind && !m.skinLab.empty() ? m.weight : 0.f;
         }
         float u    = rng.uniform() * total;
         int   last = -1;
-        for (int i = 0; i < numModels; i++)
+        for (int i = 0; i < static_cast<int>(za::getArraySize(models)); i++)
         {
             if (models[i].kind != kind || models[i].skinLab.empty())
             {
@@ -769,9 +775,10 @@ struct Planner
     // rocks loosely: a grey stone on brown earth is no surprise).
     [[nodiscard]] int pickSkin(const ModelInfo& m, const glm::vec3& lab, bool keen)
     {
-        const float       sigma = keen ? 0.025f : 0.06f, floorWeight = keen ? 0.02f : 0.35f;
-        za::Vector<float> w(m.skinLab.size());
-        float             total = 0.f;
+        const float sigma = keen ? 0.025f : 0.06f, floorWeight = keen ? 0.02f : 0.35f;
+        auto&       w = skinWeights;
+        w.resize(m.skinLab.size());
+        float total = 0.f;
         for (za::SizeT k = 0; k < w.size(); k++)
         {
             glm::vec3 d = m.skinLab[k] - lab;
@@ -831,6 +838,7 @@ void list_f()
         za::String text;
     };
     za::Vector<Row> rows;
+    const auto*     view = brushes::materialView();
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t*    e     = EDICT_NUM(i);
@@ -840,7 +848,7 @@ void list_f()
             continue;
         }
         vec3_t    at{e->v.origin[0], e->v.origin[1], e->v.origin[2] + 4.f};
-        const int light = carveview::lightAt(sv.worldmodel, at);
+        const int light = view ? view->lightAt(sv.worldmodel, at) : -1;
         rows.pushBack(
             {i,
              light,
@@ -965,7 +973,8 @@ PlanKey planKey(const za::Vector<Obstacle>& obstacles)
             k.add(t ? static_cast<int>(t->width) : 0);
             k.add(t ? static_cast<int>(t->height) : 0);
         }
-        k.add(static_cast<int>(textweaks::settledGeneration())); // (their looks: the pieces' skins match them)
+        const auto* view = brushes::materialView();
+        k.add(view ? static_cast<int>(view->settledGeneration()) : 0);
         k.add(map->numsurfaces);
         for (int i = 0; i < map->numsurfaces; i++)
         {
@@ -1017,19 +1026,18 @@ bool enabledHere()
            !inList(vr_debris_exclude.string, sv.name) && worldspawnValue("_vr_debris") > 0.f;
 }
 
-namespace
+void registerCommands()
 {
-bool commandsRegistered = false; // (vr_debris_list: registered on the first call)
-} // namespace
+    Cmd_AddCommand("vr_debris_list", list_f);
+}
 
 int plan()
 {
-    if (!commandsRegistered) // (no init hook of its own)
-    {
-        commandsRegistered = true;
-        Cmd_AddCommand("vr_debris_list", list_f);
-    }
-    placements.clear();
+    auto& state      = debrisWorld.get();
+    auto& models     = state.models;
+    auto& planMs     = state.planMs;
+    auto& placements = kept.placements;
+    state.hasPlan    = false;
     if (!enabledHere())
     {
         if (vr_debug_debris.value && sv.active)
@@ -1075,8 +1083,8 @@ int plan()
     }
     if (kept.valid && kept.key == key.h)
     {
-        placements = kept.placements;
-        planMs     = (Sys_DoubleTime() - t0) * 1000.0;
+        state.hasPlan = true;
+        planMs        = (Sys_DoubleTime() - t0) * 1000.0;
         if (vr_debug_debris.value || developer.value)
         {
             Con_Printf("debris: %s: %d pieces, the last plan's (the same map, settings and entities); %.1f ms; layout %08x\n",
@@ -1088,6 +1096,8 @@ int plan()
         return static_cast<int>(placements.size());
     }
 
+    kept.valid = false;
+    placements.clear();
     // The world's faces, their materials; the floors in a grid.
     const qmodel_t* map = sv.worldmodel;
     pl.faces.reserve(static_cast<za::SizeT>(map->nummodelsurfaces));
@@ -1354,9 +1364,9 @@ int plan()
         }
     }
 
-    kept.valid      = true;
-    kept.key        = key.h;
-    kept.placements = placements;
+    kept.valid    = true;
+    kept.key      = key.h;
+    state.hasPlan = true;
 
     if (vr_debug_debris.value || developer.value)
     {
@@ -1419,7 +1429,9 @@ int plan()
 
 const char* modelOf(int i)
 {
-    return i >= 0 && i < static_cast<int>(placements.size())
+    const auto& placements = kept.placements;
+    const auto& models     = debrisWorld.get().models;
+    return debrisWorld.get().hasPlan && kept.valid && i >= 0 && i < static_cast<int>(placements.size())
                ? models[placements[static_cast<za::SizeT>(i)].model].name()
                : "";
 }
@@ -1470,7 +1482,9 @@ void restOn(edict_t* e, const glm::vec3& floor, const glm::vec3& n, const ModelI
 
 int put(edict_t* e, int i)
 {
-    if (i < 0 || i >= static_cast<int>(placements.size()))
+    const auto& placements = kept.placements;
+    const auto& models     = debrisWorld.get().models;
+    if (!debrisWorld.get().hasPlan || !kept.valid || i < 0 || i >= static_cast<int>(placements.size()))
     {
         return 0;
     }
@@ -1494,8 +1508,9 @@ int put(edict_t* e, int i)
 
 int putPlaced(edict_t* e)
 {
-    const auto id = modelmeta::identifyPath(PR_GetString(e->v.model));
-    const auto m  = za::findIf(models, models + za::getArraySize(models), [&](const ModelInfo& info) {
+    auto&      models = debrisWorld.get().models;
+    const auto id     = modelmeta::identifyPath(PR_GetString(e->v.model));
+    const auto m      = za::findIf(models, models + za::getArraySize(models), [&](const ModelInfo& info) {
         return info.id == id;
     });
     if (m == (models + za::getArraySize(models)))
@@ -1518,27 +1533,15 @@ int putPlaced(edict_t* e)
     return m->kind;
 }
 
-} // namespace qvr::debris
-
-namespace qvr::debris
+void beforeLoad()
 {
-
-void reset()
-{
-    statics.clear();
-    placements.clear();
-    spawnStart = Sys_DoubleTime();
-    planMs     = 0.0;
+    debrisWorld.get().spawnStart = Sys_DoubleTime();
 }
-
-namespace
-{
-// Forgotten with the server's world (vr_mem.hpp's resets): what was gathered for the last map.
-mem::Reset serverWorldReset{"debris", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
-} // namespace
 
 void afterLoad()
 {
+    auto&      spawnStart = debrisWorld.get().spawnStart;
+    const auto planMs     = debrisWorld.get().planMs;
     if (vr_debug_debris.value && spawnStart > 0.0)
     {
         Con_Printf("debris: %s: the server spawned in %.1f ms (%d entities; placing the pieces %.1f ms)\n",
@@ -1561,5 +1564,5 @@ extern "C" void VR_OnMakeStatic(edict_t* ent)
     }
     const glm::vec3 o  = vec(ent->v.origin);
     const glm::vec3 lo = glm::min(vec(ent->v.mins), glm::vec3{-16.f}), hi = glm::max(vec(ent->v.maxs), glm::vec3{16.f});
-    statics.pushBack({o + lo, o + hi, PR_GetString(ent->v.classname)});
+    debrisWorld.get().statics.pushBack({o + lo, o + hi, PR_GetString(ent->v.classname)});
 }
