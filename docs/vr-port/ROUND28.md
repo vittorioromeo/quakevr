@@ -12778,3 +12778,5 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Water: use the view's world availability for flood lighting, reuse the server particle sender for steam and track the caustics volume's map and flood generations together. Skip drained lightmap-only surfaces when mapping visible leaves, fixing a crash when the last original pool face disappears.
 
 - Player textures: four lossless body PNGs (00 plain, 01 green, 02 yellow, 03 red), one hand skin, one tint mask per kind. Only dynamic wounds paint damage. Turning them off leaves clean skins. Blender export and normal baking follow the new indices. make_vrbody.py --armor-colors scratch/armor derives yellow and red from the green plates.
+
+- Ranger vest: the unarmoured body wears a soft folded pullover with two short leather tabs and a dark undershirt. Updated the packed Blender skin, chest relief and clothing tint mask. Body PNG edits trigger normal rebakes on export.
