@@ -10,7 +10,8 @@ template <class T>
 class AssetCache final : public detail::Set<T>
 {
 public:
-    explicit AssetCache(const char* name) noexcept : detail::Set<T>(name, Kind::Cache, GameDirChange)
+    explicit AssetCache(const char* name, unsigned alsoClearOn = 0) noexcept :
+        detail::Set<T>(name, Kind::Cache, GameDirChange | alsoClearOn)
     {
     }
 };

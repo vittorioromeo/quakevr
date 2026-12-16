@@ -265,7 +265,7 @@ void makeBrushes(int num, const Pose& s)
     const glm::dvec3 foot{s.foot};
     const glm::dmat3 turn    = brushes::turnFromAngles(glm::dvec3{0.0, static_cast<double>(s.yaw), 0.0});
     const bool       seen    = texturedLook(p.metal);
-    const char*      texture = seen ? textureName(p.metal) : brushes::currentTexture();
+    const char*      texture = seen ? textureName(p.metal) : brushes::defaultTexture();
     const double     half = railHalf(p), rail = 0.5 * p.rail, rung = 0.5 * p.rung, x = standoff;
     double           shift = 0.0;
     const auto       made  = [&](brushes::Brush b, const glm::dvec3& along)

@@ -153,7 +153,6 @@ server -> client ?idle@worldrelight@qvr@@YA_NXZ
 server -> client ?init@netrag@qvr@@YAXXZ
 server -> client ?initClient@navfollow@qvr@@YAXXZ
 server -> client ?initView@meleeaudit@qvr@@YAXXZ
-server -> client ?isFloodModel@geomodwater@qvr@@YA_NPEBUqmodel_s@@@Z
 server -> client ?isMade@adweapons@qvr@@YA_NPEBD@Z
 server -> client ?isPart@layout@beastarmour@qvr@@YA_NAEBUBeastarmourKind@123@HH@Z
 server -> client ?itemCount@checklist@qvr@@YAHXZ
@@ -404,14 +403,12 @@ shared -> server ?carvedPiecesHash@hull@qvr@@YA_KXZ
 shared -> server ?carvedReach@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0@Z
 shared -> server ?clipBox@brushes@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@111AEAUtrace_t@@@Z
 shared -> server ?count@brushes@qvr@@YAHXZ
-shared -> server ?currentTexture@brushes@qvr@@YAPEBDXZ
 shared -> server ?dropCarvedParts@hull@qvr@@YAXXZ
 shared -> server ?editSerial@brushes@qvr@@YAIXZ
 shared -> server ?find@brushes@qvr@@YAPEBUBrush@12@H@Z
 shared -> server ?forEach@brushes@qvr@@YAXV?$FunctionRef@$$A6AXAEBUBrush@brushes@qvr@@@Z@za@@@Z
 shared -> server ?headPropMass@box3d@qvr@@YAMPEBD@Z
 shared -> server ?hostedContents@geomodwater@qvr@@YAHPEAM@Z
-shared -> server ?isRuntime@brushes@qvr@@YA_NPEBUqmodel_s@@@Z
 shared -> server ?materialOf@blastcarve@qvr@@YA?AW4Material@12@PEBD@Z
 shared -> server ?modelOf@brushes@qvr@@YA_NHAEAPEAUqmodel_s@@AEAU?$vec@$02M$0A@@glm@@@Z
 shared -> server ?pending@blastcarve@qvr@@YAHXZ
@@ -422,9 +419,6 @@ shared -> server ?remove@brushes@qvr@@YA_NH@Z
 shared -> server ?setBoxes@geomod@qvr@@YAXAEBV?$Vector@U?$vec@$02N$0A@@glm@@@za@@@Z
 shared -> server ?spill@geomodwater@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0_N@Z
 shared -> server ?staging@geomod@qvr@@YA_NXZ
-shared -> server ?textureAt@brushes@qvr@@YAPEAUtexture_s@@H@Z
-shared -> server ?textureCount@brushes@qvr@@YAHXZ
-shared -> server ?usableTexture@brushes@qvr@@YA_NPEBUtexture_s@@@Z
 shared -> server ?version@geomod@qvr@@YAIXZ
 shared -> server ?worldLeavesOn@hull@qvr@@YAXPEBU?$vec@$02N$0A@@glm@@HV?$FunctionRef@$$A6AXHHPEBU?$vec@$02N$0A@@glm@@H@Z@za@@@Z
 shared -> server ?worldSolid@hull@qvr@@YA_NHAEAHAEAU?$vec@$02N$0A@@glm@@1V?$FunctionRef@$$A6AXAEBU?$vec@$02N$0A@@glm@@NPEBU12@H@Z@za@@@Z
@@ -433,7 +427,6 @@ shared -> server ?worldSolidBounds@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0@Z
 shared -> server ?worldSolidBox@hull@qvr@@YAXAEAU?$vec@$02N$0A@@glm@@0@Z
 shared -> server ?worldSolidPlanes@hull@qvr@@YA_NHAEAU?$vec@$02N$0A@@glm@@0AEAV?$Vector@U?$vec@$03N$0A@@glm@@@za@@@Z
 shared -> server VR_GeomodClipWorld
-shared -> server VR_IsRuntimeBrushModel
 interactive server -> client ?angles@observation@climbrope@qvr@@YA?AU?$vec@$02M$0A@@glm@@XZ
 interactive server -> client ?appendShown@observation@climbrope@qvr@@YAXAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@@Z
 interactive server -> client ?armWristGap@avatar@qvr@@YAMH@Z

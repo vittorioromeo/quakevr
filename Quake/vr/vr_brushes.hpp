@@ -328,9 +328,16 @@ bool modelOf(int id, qmodel_t*& model, glm::vec3& origin);
 int retexture(const glm::vec3& lo, const glm::vec3& hi);
 // ... and the brushes' drawn faces whose texture `wanted` picks (vr_light_fixtures: the ones without glow).
 [[nodiscard]] int facesWith(bool (*wanted)(const texture_s*));
-// The texture new brushes get (the last one chosen, else the map's first wall-like one).
-[[nodiscard]] const char* currentTexture();
-void                      setCurrentTexture(const char* name);
+// Automatic geometry always uses the map fallback. Editor selections belong to individual callers.
+[[nodiscard]] const char* defaultTexture();
+class TextureChoice
+{
+    char selected[16]{};
+
+public:
+    [[nodiscard]] const char* name() const;
+    void                      select(const char* texture);
+};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Keeping them: a saved game's lines and the brush files (quakevr/brushes/<map>.brushes).

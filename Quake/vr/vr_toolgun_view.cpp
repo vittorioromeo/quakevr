@@ -99,6 +99,16 @@
 using namespace qvr;
 
 using qvr::toolgun::Tool;
+namespace qvr::toolgun::brushtool
+{
+brushes::TextureChoice* commandTexture(int index)
+{
+    brushes::TextureChoice* choice = nullptr;
+    seat::withLocalSeat(index, [&](const SeatCtx& ctx) { choice = &editorTexture(ctx.mutableSeat()); });
+    return choice;
+}
+} // namespace qvr::toolgun::brushtool
+
 namespace qvr::toolgun::local
 {
 struct SeatGhosts : Ghosts

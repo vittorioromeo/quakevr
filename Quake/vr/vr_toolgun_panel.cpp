@@ -180,9 +180,13 @@ struct PanelState
     za::InPlaceVector<Spot, 96> spots;
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ToolgunPanel)
+[[nodiscard]] seat::Seat& panelSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] PanelState& ps()
 {
-    return seat::part<PanelState>(seat::current(), seat::Part::ToolgunPanel);
+    return seat::part<PanelState>(panelSeat(), seat::Part::ToolgunPanel);
 }
 
 enum class Mode
@@ -1709,7 +1713,8 @@ void brushPage(Ui& ui)
     int&          page  = ps().texturePage;
     page                = za::clamp(page, 0, pages - 1);
     const float tw = (panelWidth - pad * 2.f - gap * (columns - 1)) / columns, th = 39.f;
-    const char* chosen = brushes::currentTexture();
+    auto&       choice = toolgun::brushtool::editorTexture(panelSeat());
+    const char* chosen = choice.name();
     for (int k = 0; k < perPage; k++)
     {
         const int  index = page * perPage + k;
@@ -1723,7 +1728,7 @@ void brushPage(Ui& ui)
         int id = 0;
         if (interact(ui, r, t->name, id))
         {
-            brushes::setCurrentTexture(t->name);
+            choice.select(t->name);
             Con_Printf("toolgun: texture %s\n", t->name);
         }
         if (ui.mode == Mode::Draw)

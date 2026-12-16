@@ -168,3 +168,4 @@ Quake/vr/vr_server.cpp|reliableStats PerConnection Reliable stream statistics tr
 Quake/vr/vr_server.cpp|talkGuards PerConnection Chat flood history expires when its sender leaves.
 Quake/vr/vr_ladder_material.cpp|looks Process The two base-game pixel buffers back brush faces for the process lifetime. Missing textures are retried on map change.
 Quake/vr/vr_mdldequant.cpp|loadTotals Process Main-thread model load telemetry accumulates across games for the lifetime of the engine.
+Quake/vr/vr_brush_materials.cpp|textureCache AssetCache Brush texture metadata belongs to the mounted BSP and clears on map or game directory change.
