@@ -70,6 +70,11 @@ enum class Tool : int
 }
 
 void registerCommands();
+void registerViewCommands();
+namespace local
+{
+void twoPointTest_f();
+}
 // (toolpreview) vr_toolgun_ropeghost_test (vr_toolgun_ropeghost_test.cpp): a rope's ghost against the rope made.
 void registerRopeGhostTest();
 

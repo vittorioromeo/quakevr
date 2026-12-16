@@ -4191,7 +4191,7 @@ Quake/vr/vr_toolact_client.cpp|@cls 1
 Quake/vr/vr_toolact_client.cpp|@seat::at 1
 Quake/vr/vr_toolgun.cpp|@SV_Move 1
 Quake/vr/vr_toolgun.cpp|@qcvm 11
-Quake/vr/vr_toolgun.cpp|@sv 32
+Quake/vr/vr_toolgun.cpp|@sv 30
 Quake/vr/vr_toolgun_brush.cpp|@seat::current 1
 Quake/vr/vr_toolgun_icons.cpp|@sv 3
 Quake/vr/vr_toolgun_panel.cpp|@cl 1
@@ -5768,7 +5768,6 @@ reviewed:Quake/vr/vr_tips.cpp|hologramText 1
 reviewed:Quake/vr/vr_toolact.cpp|counters 1
 reviewed:Quake/vr/vr_toolact.cpp|dispatchNow 1
 reviewed:Quake/vr/vr_toolgun.cpp|armedCat 1
-reviewed:Quake/vr/vr_toolgun.cpp|readouts 1
 reviewed:Quake/vr/vr_toolgun.cpp|spawnSweep 1
 reviewed:Quake/vr/vr_toolgun.cpp|spawnTest 1
 reviewed:Quake/vr/vr_toolgun.cpp|spawnTrace 1
@@ -5777,10 +5776,7 @@ reviewed:Quake/vr/vr_toolgun_icons.cpp|drawStats 1
 reviewed:Quake/vr/vr_toolgun_icons.cpp|iconSet 1
 reviewed:Quake/vr/vr_toolgun_panel.cpp|armedLists 1
 reviewed:Quake/vr/vr_toolgun_panel.cpp|spawnGridMade 1
-reviewed:Quake/vr/vr_toolgun_physgun.inc|serverDrags 1
 reviewed:Quake/vr/vr_toolgun_ropeghost_test.cpp|ropeGhostTest 1
-reviewed:Quake/vr/vr_toolgun_tworope.inc|twoPointMade 1
-reviewed:Quake/vr/vr_toolgun_tworope.inc|twoTest 1
 reviewed:Quake/vr/vr_toolsync_test.cpp|toolsyncTest 1
 reviewed:Quake/vr/vr_torso.cpp|gear 1
 reviewed:Quake/vr/vr_twohand.cpp|gripRng 1

@@ -60,7 +60,7 @@
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
-#include "vr_toolgun_icons.hpp"
+#include "vr_connection.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_permanent.hpp"
 #include "vr_ladders.hpp"
@@ -462,22 +462,6 @@ struct SpawnTrace
 // seat-shared: a debug readout (one at a time)
 SpawnTrace spawnTrace;
 
-// Texts handed out by pointer (stateLine, the gun's screen): valid until the same function's next call.
-struct Readouts
-{
-    char state[192];
-    char screen[96];
-    char label[64];
-};
-// seat-shared: a debug readout (one at a time)
-Readouts readouts;
-
-
-[[nodiscard]] int jointKind()
-{
-    const int own = firstSeat() || tg().joint < 0 ? static_cast<int>(vr_toolgun_joint.value) : tg().joint;
-    return za::clamp(own, 0, unjoin);
-}
 
 void copyText(char* dst, za::SizeT size, const char* src)
 {
@@ -918,20 +902,8 @@ using geom::yawOf;
 
 
 // What the aim from a.from along a.dir (unit) meets: the world (the carved world's too: SV_Move's) and the things.
-void traceAim(int seat, Aim& a)
+void hostedAim(int seat, Aim& a, vec3_t start, vec3_t end, float range)
 {
-    const float range = za::max(vr_toolgun_range.value, 64.f);
-    vec3_t      start, end;
-    for (int k = 0; k < 3; k++)
-    {
-        start[k] = a.from[k];
-        end[k]   = a.from[k] + a.dir[k] * range;
-    }
-    if (!toolact::hosting())
-    {
-        remoteAim(a, start, end, range); // (toolsync: a remote client's aim, from its own copy of the world)
-        return;
-    }
     const progs::ServerVm vm;
     auto*                 player = progs::loopbackPlayer(seat);
     const trace_t         tr     = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, player);
@@ -947,54 +919,11 @@ void traceAim(int seat, Aim& a)
 
 #include "vr_toolgun_pick.inc"
 #include "vr_toolgun_physgun.inc"
-#include "vr_toolgun_tworope.inc"
-// ---------------------------------------------------------------------------------------------------------------------
-// The look: the beam, the target's glow, the gun's screen.
-
-// The gun's screen's text: one short line.
-[[nodiscard]] const char* screenLine()
+bool isTwoPoint(int i)
 {
-    char (&text)[96] = readouts.screen;
-    // The trigger fires nothing while the panel is open (key_dest is the menu's): say so, not a silent START.
-    if (currentTool() == Tool::Spawn && !tg().picking && tg().sel.valid && toolgun::panel::shown())
-    {
-        q_snprintf(text, sizeof(text), "CLOSE MENU TO PLACE");
-        return text;
-    }
-    switch (currentTool())
-    {
-        case Tool::Spawn:
-            q_snprintf(text,
-                       sizeof(text),
-                       "%s%s",
-                       tg().picking     ? "PICK"
-                       : tg().sel.valid ? tg().sel.label
-                                        : "SPAWN",
-                       !tg().picking && tg().sel.valid && tg().sel.twoPoint ? (tg().twoSet ? ": END" : ": START") : "");
-            break;
-        case Tool::Remove:
-            q_snprintf(text, sizeof(text), "REMOVE");
-            break;
-        case Tool::Physgun:
-            q_snprintf(text, sizeof(text), "PHYSGUN");
-            break;
-        case Tool::Scale:
-            q_snprintf(text, sizeof(text), "SCALE");
-            break;
-        case Tool::Joint:
-            q_snprintf(text, sizeof(text), "%s%s", jointNames[jointKind()], tg().jointFirst ? " 1/2" : "");
-            break;
-        case Tool::Brush:
-            q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::screenText());
-            break;
-        default:
-            text[0] = '\0';
-            break;
-    }
-    return text;
+    return i >= 0 && i < spawnableTotal && spawnables[i].twoPoint;
 }
-
-
+#include "vr_toolgun_tworope.inc"
 int resolved(int num)
 {
     const progs::ServerVm vm;
@@ -1014,19 +943,6 @@ double hostedTime()
 {
     const progs::ServerVm vm;
     return qcvm->time;
-}
-void testStep()
-{
-    traceFrame();
-    if (sv.active)
-    {
-        const progs::ServerVm testVm;
-        twoPointTestFrame(); // (vr_toolgun_tworope_test's step)
-    }
-}
-void testPoint(Aim& a)
-{
-    twoPointTestAim(a);
 }
 void drawJoints(bool jointTool)
 {
@@ -1085,11 +1001,6 @@ void spawnStep(bool fire, climbrope::Preview& preview)
         }
         return;
     }
-    if (tg().sel.valid && tg().sel.twoPoint)
-    {
-        twoPointFrame(fire, preview); // (tworope: no ghost; its two points and the line between, vr_toolgun_tworope.inc)
-        return;
-    }
     updateGhost();
     if (tg().ghost && climbrope::isRopeClass(tg().sel.classname))
         preview = {tg().sel.classname, tg().ghostOrigin, {}, tg().ghostAngles.y};
@@ -1105,11 +1016,6 @@ namespace qvr::toolgun
 void reset()
 {
     spawnTrace = {};
-    twoPointWorld();
-    for (ServerDrag& d : serverDrags)
-    {
-        d = {};
-    }
 }
 
 namespace
@@ -1122,21 +1028,22 @@ mem::Reset serverWorldReset{"toolgun", mem::ResetEvent::ServerWorld, mem::ResetP
 void clientDropped(int slot)
 {
     TOOLACT_HOST_ONLY("the server's own: a client left (VR_ClientReset), his hold let go of");
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !sv.active || !serverDrags[slot].num)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !sv.active || !serverDrags.get(slot).num)
     {
         return;
     }
     const progs::ServerVm vm;
-    const ServerDrag      held = serverDrags[slot];
-    serverDrags[slot]          = {};
+    const ServerDrag      held = serverDrags.get(slot);
+    serverDrags.get(slot)      = {};
     releaseStrandedDrag(held, slot);
     Con_Printf("toolgun: client %d left: his physgun let go of %d\n", slot, held.num);
 }
 
 void forget(int num)
 {
-    for (ServerDrag& d : serverDrags)
+    for (int slot = 0; slot < MAX_SCOREBOARD; ++slot)
     {
+        auto& d = serverDrags.get(slot);
         if (d.num == num)
         {
             d = {};
@@ -1149,17 +1056,6 @@ void forget(int num)
 int spawnableCount()
 {
     return spawnableTotal;
-}
-
-const char* spawnableLabel(int i)
-{
-    if (i < 0 || i >= spawnableTotal)
-    {
-        return "";
-    }
-    char (&text)[64] = readouts.label;
-    q_snprintf(text, sizeof(text), "%s%s", tg().sel.valid && tg().sel.entry == i ? "> " : "", spawnables[i].label);
-    return text;
 }
 
 const char* spawnableName(int i)
@@ -1324,29 +1220,11 @@ const char* jointName(int joint)
     return joint >= 0 && joint <= unjoin ? jointNames[joint] : "";
 }
 
-int currentToolIndex()
-{
-    return static_cast<int>(currentTool());
-}
-
 int serverHeld(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? serverDrags[slot].num : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? serverDrags.get(slot).num : 0;
 }
 
-int jointChoice()
-{
-    return jointKind();
-}
-
-void setJoint(int joint)
-{
-    if (firstSeat())
-    {
-        Cvar_SetValueQuick(&vr_toolgun_joint, static_cast<float>(joint));
-    }
-    tg().joint = joint;
-}
 
 int toolCount()
 {
@@ -1373,71 +1251,6 @@ int toolOps(int tool, toolact::Op* out, int max)
     return n;
 }
 
-void setTool(int tool)
-{
-    tool = za::clamp(tool, 0, static_cast<int>(Tool::Count) - 1);
-    if (firstSeat())
-    {
-        Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(tool));
-    }
-    tg().tool = tool;
-    Con_Printf("toolgun: tool %s\n", toolNames[tool]);
-    haptics::pulse(heldHand(), 0.02f, 0.25f, 200.f);
-}
-
-const char* screenText()
-{
-    return screenLine();
-}
-
-const char* stateLine()
-{
-    char (&text)[192] = readouts.state;
-    switch (currentTool())
-    {
-        case Tool::Spawn:
-            if (tg().picking)
-            {
-                q_snprintf(text, sizeof(text), "Spawn: shoot what to pick");
-            }
-            else
-            {
-                q_snprintf(text,
-                           sizeof(text),
-                           "Spawn: %s\noffset %.0f %.0f %.0f, turn %.0f %.0f %.0f",
-                           tg().sel.valid ? tg().sel.label : "nothing chosen",
-                           tg().offset.x,
-                           tg().offset.y,
-                           tg().offset.z,
-                           tg().turn.x,
-                           tg().turn.y,
-                           tg().turn.z);
-            }
-            break;
-        case Tool::Remove:
-            q_snprintf(text, sizeof(text), "Remove");
-            break;
-        case Tool::Physgun:
-            q_snprintf(text,
-                       sizeof(text),
-                       "Physgun%s",
-                       tg().drag.num ? (tg().drag.prop ? ": holding (other trigger freezes)" : ": holding") : "");
-            break;
-        case Tool::Scale:
-            q_snprintf(text, sizeof(text), "Scale: %s", vr_toolgun_scale_uniform.value != 0.f ? "proportional" : "per axis");
-            break;
-        case Tool::Joint:
-            q_snprintf(text, sizeof(text), "Joint: %s%s", jointNames[jointKind()], tg().jointFirst ? " (shoot the second)" : "");
-            break;
-        case Tool::Brush:
-            q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::stateLine());
-            break;
-        default:
-            text[0] = '\0';
-            break;
-    }
-    return text;
-}
 
 } // namespace qvr::toolgun
 
@@ -1934,7 +1747,7 @@ bool qvr::toolgun::physgunMove(edict_t* player, int num, const glm::vec3& to, fl
             num = ladder;
         }
     }
-    if (!readEntity(num, r))
+    if (!hostedEntity(num, r))
     {
         return false;
     }
@@ -2088,26 +1901,6 @@ void armedList_f()
         Con_Printf("armedlist: weapon %d \"%s\" class %d:%s\n", w.code, w.name, w.fits[0] / 4, fits);
     }
     Con_Printf("armedlist: %d kinds, %d weapons\n", c.kindCount, static_cast<int>(c.weapons.size()));
-}
-
-void pick_f()
-{
-    tg().picking = !tg().picking;
-    Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(Tool::Spawn));
-    Con_Printf("toolgun: %s\n", tg().picking ? "the next shot picks what to spawn" : "picking off");
-}
-
-
-// vr_toolgun_test_trigger <1|0>: the current seat's toolgun trigger pressed or let go (as its hand's button).
-void testTrigger_f()
-{
-    toolgun::testTrigger(Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0);
-}
-
-void reset_f()
-{
-    tg().offset = tg().turn = glm::vec3{0.f};
-    Con_Printf("toolgun: offsets and turn reset\n");
 }
 
 // The Armed Humanoid page's own choices (kind, right hand, left hand) back to their defaults (the grunt, a random
@@ -2582,36 +2375,6 @@ void armedArmourTest_f()
     qvr::testkit::verdict("toolgun armour test", passed, failed);
 }
 
-// vr_toolgun_armed_icons_test: every kind the Armed Humanoid page lists has a preview (the kind's gunless model drawn
-// as an icon, the tile's and the page's picture), AD's death guard and crossbow knight too (their models are made as
-// they load). Ends on "toolgun armed icons test: N passed, M failed".
-void armedIconsTest_f()
-{
-    int passed = 0, failed = 0;
-    armedRefresh();
-    if (!sv.active || !armedCat.valid || armedCat.kindCount < 1)
-    {
-        Con_Printf("toolgun armed icons test: FAIL: a game with the armed monsters' table\n");
-        qvr::testkit::verdict("toolgun armed icons test", passed, 1);
-        return;
-    }
-    for (int k = 0; k < armedCat.kindCount; k++)
-    {
-        (void)toolgun::icons::get(armedCat.kinds[k].model, 0, false); // (asked for: made below)
-    }
-    toolgun::icons::makePending(armedMaxKinds * 2);
-    for (int k = 0; k < armedCat.kindCount; k++)
-    {
-        const bool ok = toolgun::icons::get(armedCat.kinds[k].model, 0, false) != nullptr;
-        Con_Printf("toolgun armed icons test: %s: %s (%s)\n",
-                   ok ? "PASS" : "FAIL",
-                   armedCat.kinds[k].name,
-                   armedCat.kinds[k].model);
-        (ok ? passed : failed)++;
-    }
-    qvr::testkit::verdict("toolgun armed icons test", passed, failed);
-}
-
 // vr_toolgun_armed_pair_test: the Armed Humanoid page's two hands (armedPairs: its Left Hand list) and what the spawn tool
 // makes of them (spawnChoice): a grunt with a gun and an axe or a dagger (the replacements' gun and axe: QC vr_ag_gunaxe),
 // two guns, two blades; never a blade then a gun, nor a big gun with a blade. Ends on "toolgun pair test: N passed, M failed".
@@ -2695,254 +2458,31 @@ void armedPairTest_f()
 }
 
 // vr_toolgun_menu: the panel opened or closed (as B/Y).
-void menu_f()
-{
-    toolgun::panel::toggle();
-}
-
-// vr_toolgun_next [-1]: the next tool (as the gun's stick press), or the one before.
-void next_f()
-{
-    const int step  = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) < 0 ? -1 : 1;
-    const int count = static_cast<int>(Tool::Count);
-    toolgun::setTool((static_cast<int>(currentTool()) + step + count) % count);
-}
-
-// (systool, sysaudit Toolgun 4) The panel's buttons as tool actions: the seat's own (served for its player; a remote
-// client's sent, before: host-only code that did nothing there), or, with no toolgun in the seat's hand, the host's
-// console's (trusted; not hosting: nothing).
-toolact::Result submitOwn(const toolact::Action& a)
-{
-    return toolgun::heldHand() >= 0 || !toolact::hosting() ? toolact::submit(a) : toolact::submitHost(a);
-}
-
-// vr_toolgun_unfreeze_all: every frozen prop falls again, but those a player holds (UnfreezeAll).
-void unfreezeAll_f()
-{
-    toolact::Action a;
-    a.op = toolact::Op::UnfreezeAll;
-    (void)submitOwn(a);
-}
-
-void unjoinAll_f()
-{
-    toolact::Action a;
-    a.op  = toolact::Op::Unjoin;
-    a.num = 0; // (every prop's)
-    (void)submitOwn(a);
-}
-
-// vr_toolgun_scale_reset: the aimed prop (or the last scaled) back to its size (a Scale action of 1).
-void scaleReset_f()
-{
-    const int num = tg().gizmo.num ? tg().gizmo.num : tg().aim.target;
-    if (num <= 0)
-    {
-        Con_Printf("toolgun: no prop to reset\n");
-        return;
-    }
-    toolact::Action a;
-    a.op                    = toolact::Op::Scale;
-    a.num                   = num;
-    a.a                     = glm::vec3{1.f};
-    const toolact::Result r = submitOwn(a);
-    if (r.ok || r.sent)
-    {
-        Con_Printf("toolgun: %d back to its size%s\n", num, r.sent ? " (asked of the server)" : "");
-    }
-}
-
-// vr_toolgun_status: the tool, the hand, the aim and what is held, pinned and joined (tests).
-void toolgunStatus_f()
+void reportDrag(int seat, const Drag& drag)
 {
     const progs::ServerVm vm;
-    const Aim&            a = tg().aim;
-    Con_Printf("toolgun: hand %d, tool %s, panel %s, adjust %d, screen \"%s\"\n",
-               toolgun::heldHand(),
-               toolNames[static_cast<int>(currentTool())],
-               toolgun::panel::shown() ? "open" : "closed",
-               tg().adjust ? 1 : 0,
-               toolgun::screenText());
-    if (tg().drag.num)
-    {
-        Con_Printf("toolgun: physgun holds %d, distance %.1f, turn %.1f %.1f %.1f\n",
-                   tg().drag.num,
-                   tg().drag.distance,
-                   tg().drag.turn[0],
-                   tg().drag.turn[1],
-                   tg().drag.turn[2]);
-    }
-    if (a.valid)
-    {
-        Con_Printf("toolgun: aim from %.1f %.1f %.1f dir %.2f %.2f %.2f, world at %.0f, target %d %s at %.0f\n",
-                   a.from.x,
-                   a.from.y,
-                   a.from.z,
-                   a.dir.x,
-                   a.dir.y,
-                   a.dir.z,
-                   a.worldDistance,
-                   a.target,
-                   !a.target ? "-"
-                   : toolact::hosting()
-                       ? PR_GetString(EDICT_NUM(a.target)->v.classname)
-                       // (toolsync3: a remote client has no server edicts -- EDICT_NUM was a Host_Error -- its model)
-                       : replicaModel(a.target, "?"),
-                   a.targetDistance);
-    }
-    if (a.valid && a.target && toolact::hosting()) // (the server's: a remote client has none)
-    {
-        edict_t* e = EDICT_NUM(a.target);
-        Con_Printf("toolgun: target %d at %.1f %.1f %.1f, %s, %d joints\n",
-                   a.target,
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2],
-                   box3d::isPinned(a.target) ? "pinned" : "loose",
-                   box3d::toolJointCount(a.target));
-    }
-    Con_Printf("toolgun: selection %s, ghost %s at %.0f %.0f %.0f yaw %.0f\n",
-               tg().sel.valid ? tg().sel.label : "none",
-               tg().ghost ? "shown" : "none",
-               tg().ghostOrigin.x,
-               tg().ghostOrigin.y,
-               tg().ghostOrigin.z,
-               tg().ghostAngles.y);
-    if (tg().sel.valid && tg().sel.twoPoint)
-    {
-        Con_Printf("toolgun: two-point %s, first point %s at %.1f %.1f %.1f\n",
-                   tg().sel.label,
-                   tg().twoSet ? "set" : "none",
-                   tg().twoAt.x,
-                   tg().twoAt.y,
-                   tg().twoAt.z);
-    }
-    if (currentTool() == Tool::Spawn)
-    {
-        Con_Printf("toolgun: ghost offsets %.1f %.1f %.1f, turn %.1f %.1f %.1f, held %s %s, %s\n",
-                   tg().offset.x,
-                   tg().offset.y,
-                   tg().offset.z,
-                   tg().turn.x,
-                   tg().turn.y,
-                   tg().turn.z,
-                   gh().ghostHold.move >= 0 ? (gh().ghostHold.move == HAND_MAIN ? "move:main" : "move:off") : "move:none",
-                   gh().ghostHold.turn >= 0 ? (gh().ghostHold.turn == HAND_MAIN ? "turn:main" : "turn:off") : "turn:none",
-                   gh().ghostHold.fixed ? "fixed" : "following");
-        if (tg().ghostEnt && tg().ghostLooked)
-        {
-            // (as the item will be once placed: its probe's, GhostLook)
-            const GhostLook& l = gh().ghostLook;
-            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f, scale %.3f, offset %.1f %.1f %.1f (probed)\n",
-                       l.model,
-                       tg().ghostEnt->origin[0],
-                       tg().ghostEnt->origin[1],
-                       tg().ghostEnt->origin[2],
-                       1.f + l.vr.scale.x,
-                       l.vr.offset.x,
-                       l.vr.offset.y,
-                       l.vr.offset.z);
-        }
-        else if (tg().ghostEnt)
-        {
-            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f\n",
-                       tg().ghostEnt->model ? tg().ghostEnt->model->name : "?",
-                       tg().ghostEnt->origin[0],
-                       tg().ghostEnt->origin[1],
-                       tg().ghostEnt->origin[2]);
-        }
-        for (int h = 0; h < 2; h++)
-        {
-            if (const entity_t* w = tg().ghostParts[h]; w && tg().ghostEnt)
-            {
-                // (an armed monster's held weapon: its place from the body's)
-                Con_Printf("toolgun: ghost holds %s in its %s hand at %.1f %.1f %.1f from it, angles %.0f %.0f %.0f\n",
-                           w->model ? w->model->name : "?",
-                           h ? "left" : "right",
-                           w->origin[0] - tg().ghostEnt->origin[0],
-                           w->origin[1] - tg().ghostEnt->origin[1],
-                           w->origin[2] - tg().ghostEnt->origin[2],
-                           w->angles[0],
-                           w->angles[1],
-                           w->angles[2]);
-            }
-        }
-        if (gh().ghostHold.move >= 0)
-        {
-            const glm::vec3& p = hands::current().pos[gh().ghostHold.move];
-            const glm::vec3& v = hands::current().vel[gh().ghostHold.move];
-            Con_Printf("toolgun: the holding hand at %.1f %.1f %.1f, moving %.1f %.1f %.1f, followed %.1f %.1f %.1f\n",
-                       p.x,
-                       p.y,
-                       p.z,
-                       v.x,
-                       v.y,
-                       v.z,
-                       gh().ghostHold.seen.x,
-                       gh().ghostHold.seen.y,
-                       gh().ghostHold.seen.z);
-        }
-    }
-    // (A remote client's hold read from his copy: EDICT_NUM there was a Host_Error, no server edicts: review H3's test.)
-    EntityRead held;
-    if (tg().drag.num && readEntity(tg().drag.num, held))
-    {
-        Con_Printf("toolgun: physgun holds %d at %.0f %.0f %.0f (distance %.0f), angles %.1f %.1f %.1f\n",
-                   tg().drag.num,
-                   held.origin.x,
-                   held.origin.y,
-                   held.origin.z,
-                   tg().drag.distance,
-                   held.angles.x,
-                   held.angles.y,
-                   held.angles.z);
-        if (tg().drag.part >= 0 && toolact::hosting())
-        {
-            // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
-            const glm::vec3  p    = box3d::ragdollPoint(tg().drag.num, tg().drag.part, glm::vec3{0.f}, true);
-            const glm::vec3  root = box3d::ragdollPoint(tg().drag.num, 0, glm::vec3{0.f}, true);
-            const glm::vec3& to   = tg().drag.last;
-            glm::vec3        grip{0.f}, r0{0.f};
-            const int        holder = progs::clientSlot(progs::loopbackPlayer(Cmd_LocalSeat()));
-            const float      lag    = tg().drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0)
-                                          ? glm::distance(grip, to)
-                                          : -1.f;
-            Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
-                       tg().drag.ragdoll ? "spring" : "origin",
-                       qcvm->time - tg().drag.since,
-                       tg().drag.part,
-                       p.x,
-                       p.y,
-                       p.z,
-                       root.x,
-                       root.y,
-                       root.z,
-                       to.x,
-                       to.y,
-                       to.z,
-                       lag);
-        }
-    }
-    if (tg().gizmo.num)
-    {
-        const glm::vec3 k = propScale(tg().gizmo.num);
-        Con_Printf("toolgun: gizmo on %d, scale %.2f %.2f %.2f, handle %d (held %d), centre %.1f %.1f %.1f, half %.1f %.1f %.1f\n",
-                   tg().gizmo.num,
-                   k.x,
-                   k.y,
-                   k.z,
-                   tg().gizmo.hover,
-                   tg().gizmo.held,
-                   tg().gizmo.centre.x,
-                   tg().gizmo.centre.y,
-                   tg().gizmo.centre.z,
-                   tg().gizmo.half.x,
-                   tg().gizmo.half.y,
-                   tg().gizmo.half.z);
-    }
-    Con_Printf("toolgun: joints %d\n", box3d::toolJointCount(0));
+    // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
+    const glm::vec3  p    = box3d::ragdollPoint(drag.num, drag.part, glm::vec3{0.f}, true);
+    const glm::vec3  root = box3d::ragdollPoint(drag.num, 0, glm::vec3{0.f}, true);
+    const glm::vec3& to   = drag.last;
+    glm::vec3        grip{0.f}, r0{0.f};
+    const int        holder = progs::clientSlot(progs::loopbackPlayer(seat));
+    const float lag = drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0) ? glm::distance(grip, to) : -1.f;
+    Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
+               drag.ragdoll ? "spring" : "origin",
+               qcvm->time - drag.since,
+               drag.part,
+               p.x,
+               p.y,
+               p.z,
+               root.x,
+               root.y,
+               root.z,
+               to.x,
+               to.y,
+               to.z,
+               lag);
 }
-
 } // namespace qvr::toolgun::local
 
 void qvr::toolgun::registerCommands()
@@ -2950,30 +2490,35 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_spawnlist", spawnlist_f); // AD support
     Cmd_AddCommand("vr_toolgun_spawn_test", spawnTest_f);
     Cmd_AddCommand("vr_toolgun_spawn_trace", spawnTrace_f);
-    Cmd_AddCommand("vr_toolgun_tworope_test", twoPointTest_f);
     registerRopeGhostTest(); // (toolpreview: vr_toolgun_ropeghost_test)
     Cmd_AddCommand("vr_toolgun_select", select_f);
     Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
     Cmd_AddCommand("vr_toolgun_armed_list", armedList_f);
     Cmd_AddCommand("vr_toolgun_armed_pair_test", armedPairTest_f);
-    Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
-    Cmd_AddCommand("vr_toolgun_pick", pick_f);
-    Cmd_AddCommand("vr_toolgun_reset", reset_f);
-    Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
-    Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
-    Cmd_AddCommand("vr_toolgun_seen", seen_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);
     Cmd_AddCommand("vr_toolgun_armed_infected_test", armedInfectedTest_f);
     Cmd_AddCommand("vr_toolgun_armed_elite_test", armedEliteTest_f);
     Cmd_AddCommand("vr_toolgun_armed_altammo_test", armedAltAmmoTest_f);
-    Cmd_AddCommand("vr_toolgun_menu", menu_f);
-    Cmd_AddCommand("vr_toolgun_next", next_f);
-    Cmd_AddCommand("vr_toolgun_unfreeze_all", unfreezeAll_f);
-    Cmd_AddCommand("vr_toolgun_unjoin_all", unjoinAll_f);
-    Cmd_AddCommand("vr_toolgun_scale_reset", scaleReset_f);
-    Cmd_AddCommand("vr_toolgun_status", toolgunStatus_f);
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_toolgun_unfreeze_all",
+                       []
+        {
+            toolact::Action a;
+            a.op = toolact::Op::UnfreezeAll;
+            (void)toolact::submitFor(progs::placementPlayer(Cmd_LocalSeat()), a);
+        });
+        Cmd_AddCommand("vr_toolgun_unjoin_all",
+                       []
+        {
+            toolact::Action a;
+            a.op  = toolact::Op::Unjoin;
+            a.num = 0;
+            (void)toolact::submitFor(progs::placementPlayer(Cmd_LocalSeat()), a);
+        });
+    }
     toolact::registerCommands();   // vr_toolact (the server's), _wire, _stats, _check (vr_toolact.cpp)
     permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

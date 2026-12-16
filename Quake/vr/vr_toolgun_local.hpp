@@ -141,6 +141,9 @@ struct Stream
 
 struct ToolgunState
 {
+    // Seat-owned text returned by the UI until the next call for this seat.
+    char      screen[96]{}, state[192]{}, label[64]{};
+    int       madeRope{}, madeCount{};
     Selection sel;
     glm::vec3 offset{0.f};    // the ghost's: forward (the gun's way, level), right, up (units)
     glm::vec3 turn{0.f};      // and its turn: pitch, yaw (added to facing you), roll (degrees)
@@ -273,13 +276,27 @@ int              resolved(int num);
 int              partAt(int num, const glm::vec3& grab);
 const char*      entityName(int num);
 double           hostedTime();
-void             testStep();
+void             traceFrame();
+void             twoPointTestFrame();
+void             twoPointTest_f();
+bool             isTwoPoint(int i);
+const char*      ropeTestMap();
+bool             ropeTestIn(int seat);
+void             removeTestRope(int seat, int num);
+int              findTestRope(const char* klass, const glm::vec3& top, const glm::vec3& end, int* count);
+bool             testRopeEnds(int num, bool& pole, glm::vec3& origin, glm::vec3& ropeEnd);
+bool             testRopeGrab(const glm::vec3&, int);
+toolact::Action  spawnAction(const Selection&, const glm::vec3&, const glm::vec3&);
 void             drawJoints(bool jointTool);
 bool             jointPoint(int num, const glm::vec3& offset, glm::vec3& point);
 glm::vec3        jointNormal(const Aim&);
 void             traceAim(int seat, Aim&);
+void             hostedAim(int seat, Aim&, vec3_t start, vec3_t end, float range);
+bool             hostedEntity(int num, EntityRead&);
+bool             hostedProp(int num, PropRead&);
+void             reportDrag(int seat, const Drag&);
 void             forgetLocal(int num);
-void             testPoint(Aim&);
+void             twoPointTestAim(Aim&);
 bool             readEntity(int, EntityRead&);
 bool             readProp(int, PropRead&);
 glm::vec3        propScale(int);

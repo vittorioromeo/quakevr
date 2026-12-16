@@ -592,3 +592,5 @@ Quake/vr/vr_geomod_test.cpp|observations TestFixture Interactive carving tests b
 Quake/vr/vr_brushbake.cpp|baked Cache Baked submodel metadata belongs to the loaded client BSP and expires before map storage can be reused.
 Quake/vr/vr_brush_slots.cpp|gpu Device Brush buffer reserve and command retirements belong to the renderer across local views.
 Quake/vr/vr_brush_slots.cpp|batchScratch Scratch Reused transient draw command ranges and textures for a group upload.
+Quake/vr/vr_toolgun_physgun.inc|serverDrags PerMapConnection Physgun holds belong to a client and its current map. Disconnect releases the body before slot cleanup.
+Quake/vr/vr_toolgun_tworope_test.cpp|twoTest TestFixture One scripted placement test follows the initiating seat through a map reload and a save load.

@@ -2431,7 +2431,8 @@ extern "C" void VR_ClientLoadedBits(client_t* client)
 extern "C" void VR_ClientReset(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
-    mpavatar::serverReset(clientNum); // (his avatar calibration gone; the clients told)
+    mpavatar::serverReset(clientNum);  // (his avatar calibration gone; the clients told)
+    toolgun::clientDropped(clientNum); // Release any held body before its per-connection link is cleared.
     qvr::mem::resetConnection(clientNum);
     netmove::serverReset(clientNum);   // (his moves' sequence and bases: a new connection's start again)
     predict::serverReset(clientNum);   // (his queued moves and their clock, B8)
@@ -2440,7 +2441,6 @@ extern "C" void VR_ClientReset(client_t* client)
     {
         clientworld::joined(local, clientNum);
     }
-    toolgun::clientDropped(clientNum); // (what his physgun held let go of: sysaudit2)
 }
 
 namespace

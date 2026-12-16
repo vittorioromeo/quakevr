@@ -563,7 +563,7 @@ server authoritative vr/vr_drill_server
 server authoritative vr/vr_geomod_diag
 server interactive vr/vr_geomod_test vr/vr_geomodx_test vr/vr_geomodwater_test vr/vr_geomodsmall_test
 server interactive vr/vr_geomodents_test vr/vr_geomodtrace_test
-client interactive vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
+client interactive vr/vr_toolgun_tworope_test vr/vr_geomodtrace_client_test vr/vr_carve_observations_test
 server interactive vr/vr_geomoddoors_test vr/vr_geomodphys_test vr/vr_worldrelight_test vr/vr_lightfixtures_test
 server interactive vr/vr_carvesupport_test vr/vr_audiocarve_test vr/vr_drill_test
 client interactive vr/vr_drill_test_view
@@ -620,6 +620,7 @@ server authoritative vr/vr_walljump
 client replicated vr/vr_walljump_view
 shared stateless vr/vr_walljump_move
 server authoritative vr/vr_toolgun
+client local vr/vr_toolgun_commands
 client predicted vr/vr_toolgun_view
 shared stateless vr/vr_toolgun_geometry
 server authoritative vr/vr_climb

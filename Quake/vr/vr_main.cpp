@@ -2771,6 +2771,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("menu_vr", menu::command_f);
     Cmd_AddCommand("vr_fpscap_test", fpscapTest_f); // Frame Rate Limit and V-Sync: the flat screen's only (fpscap)
     toolgun::registerCommands();
+    if (!isDedicated)
+        toolgun::registerViewCommands();
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
     arenacards::registerCommands();  // (the Survival Arena's perk cards)
@@ -2792,6 +2794,7 @@ extern "C" void VR_Init()
     meleeroom::registerCommands();   // (the melee practice room's panel: vr_melee_spawn, vr_melee_clear, vr_melee_heal)
 #ifndef QVR_DEDICATED
     // These console fixtures drive a local player's view on a live server.
+    Cmd_AddCommand("vr_toolgun_tworope_test", toolgun::local::twoPointTest_f);
     carveobs::registerView();
     playerhit::registerPoseTests();
     geomod::registerCommands();
