@@ -5033,11 +5033,8 @@ reviewed:Quake/vr/vr_amb_moss.cpp|carveCells 1
 reviewed:Quake/vr/vr_amb_moss.cpp|carveTaken 1
 reviewed:Quake/vr/vr_amb_moss.cpp|carvedStrands 1
 reviewed:Quake/vr/vr_amb_moss.cpp|gusts 1
-reviewed:Quake/vr/vr_amb_moss.cpp|marksFile 1
 reviewed:Quake/vr/vr_amb_moss.cpp|partScratch 1
 reviewed:Quake/vr/vr_amb_moss.cpp|pusherCands 1
-reviewed:Quake/vr/vr_amb_moss.cpp|serverFace 1
-reviewed:Quake/vr/vr_amb_moss.cpp|serverFaceReset 1
 reviewed:Quake/vr/vr_amb_moss.cpp|state 1
 reviewed:Quake/vr/vr_amb_moss.cpp|test 1
 reviewed:Quake/vr/vr_amb_moss.cpp|wanted 1
@@ -5513,7 +5510,6 @@ reviewed:Quake/vr/vr_grasscut.cpp|st 1
 reviewed:Quake/vr/vr_grasscut.cpp|test 1
 reviewed:Quake/vr/vr_grasshands.cpp|remoteHands 1
 reviewed:Quake/vr/vr_grasshands.cpp|test 1
-reviewed:Quake/vr/vr_grassmarks.cpp|marks 1
 reviewed:Quake/vr/vr_grassmarks.cpp|scratch 1
 reviewed:Quake/vr/vr_grassslide_test.cpp|bt 1
 reviewed:Quake/vr/vr_grassslide_test.cpp|test 1

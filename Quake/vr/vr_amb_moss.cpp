@@ -1,5 +1,6 @@
 // vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
 
+#include "vr_alloccount.h"
 #include "vr_amb_moss.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_portals.hpp"
@@ -45,7 +46,8 @@
 #include "tunables/vr_tunables_moss.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
-#include "vr_debris.hpp"
+#include "vr_surface_material.hpp"
+#include "vr_moss_geometry.hpp"
 #include "vr_files.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasshands.hpp"
@@ -74,25 +76,21 @@ namespace qvr::ambmoss
 namespace
 {
 
-constexpr float CHUNK         = 256.f;  // units a chunk across (the grass's)
-constexpr float MIN_DOWN      = -0.35f; // a face looking down at least this much (its outward normal's z at most)
-constexpr float STREAM_MARGIN = 128.f;  // chunks grown this far past the draw distance (freed a chunk farther)
-constexpr float STREAM_NOW    = 384.f;  // chunks this near the view grown at once, whatever the budget (a teleport)
-constexpr int   MOSS_PUSHERS  = 24;     // gl_shaders.h MOSS_MAX_PUSHERS
-constexpr int   MOSS_DLIGHTS  = 8;      // gl_shaders.h MOSS_MAX_DLIGHTS
-constexpr int   MAX_TRIED     = 64;     // burns remembered that reached no strand (a brazier with no moss near)
-constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dropped)
-constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
-constexpr float FLAME_TICK    = 0.1f;   // seconds between the flames' burns
-constexpr float FLAME_BODY    = 0.6f;   // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
+constexpr float STREAM_MARGIN = 128.f; // chunks grown this far past the draw distance (freed a chunk farther)
+constexpr float STREAM_NOW    = 384.f; // chunks this near the view grown at once, whatever the budget (a teleport)
+constexpr int   MOSS_PUSHERS  = 24;    // gl_shaders.h MOSS_MAX_PUSHERS
+constexpr int   MOSS_DLIGHTS  = 8;     // gl_shaders.h MOSS_MAX_DLIGHTS
+constexpr int   MAX_TRIED     = 64;    // burns remembered that reached no strand (a brazier with no moss near)
+constexpr int   MAX_BURNS     = 512;   // burns kept for the map (the oldest dropped)
+constexpr int   MAX_PIECES    = 48;    // cut pieces falling at once
+constexpr float FLAME_TICK    = 0.1f;  // seconds between the flames' burns
+constexpr float FLAME_BODY    = 0.6f;  // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
 seat::PerSeat<burnfx::SeatDraw, seat::Lifetime::Client, seat::Replication::Local> seatDraws{
     "vr_amb_moss draws"}; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
 
 // The levels (vr_moss 1..3): density, length, draw distance, ribbon segments.
-constexpr float LEVEL_DENSITY[3]  = {0.5f, 1.f, 1.6f};
-constexpr float LEVEL_LENGTH[3]   = {0.75f, 1.f, 1.25f};
 constexpr float LEVEL_DISTANCE[3] = {500.f, 800.f, 1200.f};
 constexpr int   LEVEL_SEGMENTS[3] = {3, 4, 5};
 
@@ -113,57 +111,6 @@ struct MossInstance
 };
 constexpr GLuint ATTRIBS = 5;
 
-enum class Kind : za::U8
-{
-    Auto,
-    Moss,
-    Roots,
-    Both,
-    Never,
-};
-constexpr const char* KIND_NAMES[5] = {"auto", "moss", "roots", "both", "never"};
-
-// A line of quakevr/ambient_moss.txt: a texture name or pattern ('*' any run, '?' one character), its kind and scales.
-struct Mark
-{
-    char  pattern[32]{};
-    Kind  kind{Kind::Auto};
-    float density{1.f};
-    float length{1.f};
-};
-
-// A texture's kind as this map resolved it.
-struct TextureKind
-{
-    const texture_t* tex{nullptr};
-    bool             grows{false};
-    float            rootShare{0.f};
-    float            density{1.f};
-    float            length{1.f};
-    const char*      why{""};
-    za::U32          faces{0};
-};
-
-struct Face
-{
-    int                   surf{0};
-    int                   kind{-1}; // state.kinds
-    glm::vec3             n{0.f};
-    float                 dist{0.f};
-    float                 wind{1.f}; // (the polygon's winding about n: +1 or -1)
-    za::U32               seed{0};
-    float                 area{0.f};
-    glm::vec2             lo{0.f}, hi{0.f};
-    za::Vector<glm::vec3> poly;
-    za::Vector<float>     lip; // per edge: 0 not a lip, else its weight (1 open air past it, 0.5 a wall)
-};
-
-struct ChunkKey
-{
-    za::I32 cx{0};
-    za::I32 cy{0};
-    bool    operator==(const ChunkKey&) const = default;
-};
 struct ChunkKeyHash
 {
     [[nodiscard]] za::U64 operator()(const ChunkKey& k) const
@@ -223,16 +170,6 @@ struct alignas(16) Ubo
     glm::vec4 styles[MAX_LIGHTSTYLES / 4];
 };
 
-// What a build grows (read once a build).
-struct Shape
-{
-    int   level{-1};
-    float density{0.f}, length{0.f}, spacing{0.f}, edge{0.f}, inner{0.f}, roots{0.f}, width{0.f}, green{0.f};
-    int   chunkMax{0};
-    int   marksGen{0};
-    bool  operator==(const Shape&) const = default;
-};
-
 struct Stats
 {
     za::U32 lips{0};
@@ -268,9 +205,6 @@ struct State
     ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash>  chunkFaces;
     ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>              live; // state.chunks index
     za::Vector<Chunk>                                                          chunks;
-    za::Vector<Mark>                                                           marks;
-    bool                                                                       marksLoaded{false};
-    int                                                                        marksGen{0};
     za::Vector<Burn>                                                           burns;
     Burn                                                                       tried[MAX_TRIED]{}; // (a ring)
     int                                                                        triedNext{0};
@@ -306,21 +240,7 @@ struct State
 // seat-shared: the moss is the world's (one per client, as the grass).
 State state;
 
-// seat-shared: reusable server polygon storage, holding no client data.
-Face serverFace;
-void resetServerFace()
-{
-    serverFace = Face{};
-}
-// seat-shared: registration for the server world
-mem::Reset serverFaceReset{"moss probe", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetServerFace};
-
 // ---- small helpers ----------------------------------------------------------------------------------------------
-
-[[nodiscard]] float unit(const za::U32 h)
-{
-    return static_cast<float>(h & 0xffffffu) * (1.f / 16777216.f);
-}
 
 [[nodiscard]] int levelIndex()
 {
@@ -337,186 +257,9 @@ mem::Reset serverFaceReset{"moss probe", mem::ResetEvent::ServerWorld, mem::Rese
     return ChunkKey{static_cast<za::I32>(za::floor(x / CHUNK)), static_cast<za::I32>(za::floor(y / CHUNK))};
 }
 
-[[nodiscard]] int contentsAt(const glm::vec3& p, const qmodel_t* world = state.model)
-{
-    vec3_t         v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, const_cast<qmodel_t*>(world));
-    return leaf ? leaf->contents : CONTENTS_SOLID;
-}
-
 [[nodiscard]] bool openAir(const glm::vec3& p)
 {
-    return contentsAt(p) == CONTENTS_EMPTY;
-}
-
-[[nodiscard]] bool patternMatch(const char* pat, const char* s)
-{
-    for (;; ++pat, ++s)
-    {
-        if (*pat == '*')
-        {
-            while (*pat == '*')
-            {
-                ++pat;
-            }
-            if (!*pat)
-            {
-                return true;
-            }
-            for (; *s; ++s)
-            {
-                if (patternMatch(pat, s))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-        const char a = static_cast<char>(q_tolower(*pat));
-        const char b = static_cast<char>(q_tolower(*s));
-        if (!a)
-        {
-            return !b;
-        }
-        if (!b || (a != '?' && a != b))
-        {
-            return false;
-        }
-    }
-}
-
-// ---- the marks file (quakevr/ambient_moss.txt) ------------------------------------------------------------------
-
-constexpr const char* MARKS_FILE = "ambient_moss.txt";
-const char*           marksFile  = MARKS_FILE; // seat-shared: the world's (a test's own meanwhile: useMarksFile)
-
-void marksLoad()
-{
-    state.marks.clear();
-    state.marksLoaded = true;
-    ++state.marksGen;
-    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr));
-    if (!data)
-    {
-        Con_DPrintf("moss: no %s (Auto for every texture)\n", marksFile);
-        return;
-    }
-    int lineNo = 0;
-    files::forLines(za::StringView{data},
-                    [&](const za::StringView line)
-    {
-        ++lineNo;
-        files::Words words{line};
-        za::String   name, kind;
-        if (!words.next(name) || name.cStr()[0] == '#' || !words.next(kind))
-        {
-            return;
-        }
-        Mark m{};
-        q_strlcpy(m.pattern, name.cStr(), sizeof(m.pattern));
-        bool known = false;
-        for (int k = 0; k < 5; ++k)
-        {
-            if (!q_strcasecmp(kind.cStr(), KIND_NAMES[k]))
-            {
-                m.kind = static_cast<Kind>(k);
-                known  = true;
-            }
-        }
-        if (!known)
-        {
-            Con_Warning("%s:%d: %s is not auto, moss, roots, both or never\n", marksFile, lineNo, kind.cStr());
-            return;
-        }
-        za::String key;
-        float      value = 0.f;
-        while (words.next(key) && words.next(value))
-        {
-            if (!q_strcasecmp(key.cStr(), "density"))
-            {
-                m.density = za::clamp(value, 0.f, 10.f);
-            }
-            else if (!q_strcasecmp(key.cStr(), "length"))
-            {
-                m.length = za::clamp(value, 0.1f, 5.f);
-            }
-        }
-        state.marks.pushBack(m);
-    });
-    free(data);
-    Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(state.marks.size()), marksFile);
-}
-
-[[nodiscard]] const Mark* markFor(const char* tex)
-{
-    if (!state.marksLoaded)
-    {
-        marksLoad();
-    }
-    // (an exact name first, then the first pattern that matches, in the file's order)
-    for (const Mark& m : state.marks)
-    {
-        if (!q_strcasecmp(m.pattern, tex))
-        {
-            return &m;
-        }
-    }
-    for (const Mark& m : state.marks)
-    {
-        if (patternMatch(m.pattern, tex))
-        {
-            return &m;
-        }
-    }
-    return nullptr;
-}
-
-// What grows under a texture: its mark, else Auto (the debris's material of its name).
-[[nodiscard]] TextureKind resolveKind(const texture_t* tx)
-{
-    TextureKind k{};
-    k.tex      = tx;
-    Kind  kind = Kind::Auto;
-    float dens = 1.f, len = 1.f;
-    if (const Mark* m = markFor(tx->name))
-    {
-        kind  = m->kind;
-        dens  = m->density;
-        len   = m->length;
-        k.why = "its mark";
-    }
-    if (kind == Kind::Auto)
-    {
-        switch (debris::materialOf(tx->name))
-        {
-            case debris::Material::Natural:
-                kind = Kind::Roots, k.rootShare = 0.6f, k.why = "Auto: natural";
-                break;
-            case debris::Material::Fieldstone:
-                kind = Kind::Both, k.rootShare = 0.3f, k.why = "Auto: fieldstone";
-                break;
-            case debris::Material::Masonry:
-                kind = Kind::Moss, k.rootShare = 0.12f, k.why = "Auto: masonry";
-                break;
-            case debris::Material::Brick:
-                kind = Kind::Moss, k.rootShare = 0.08f, k.why = "Auto: brick";
-                break;
-            case debris::Material::Wood:
-                kind = Kind::Both, k.rootShare = 0.25f, k.why = "Auto: wood";
-                break;
-            default:
-                kind = Kind::Never, k.why = "Auto: not rock, brick, wood or dirt";
-                break;
-        }
-    }
-    else
-    {
-        k.rootShare = kind == Kind::Moss ? 0.1f : kind == Kind::Roots ? 0.85f : 0.45f;
-    }
-    k.grows   = kind != Kind::Never && dens > 0.f;
-    k.density = dens;
-    k.length  = len;
-    return k;
+    return contentsAt(p, state.model) == CONTENTS_EMPTY;
 }
 
 [[nodiscard]] int kindIndex(const texture_t* tx)
@@ -534,28 +277,6 @@ void marksLoad()
 
 // ---- the index: the faces looking down and their lips -----------------------------------------------------------
 
-[[nodiscard]] bool insidePoly(const Face& f, const glm::vec3& p, const float margin)
-{
-    const za::SizeT n = f.poly.size();
-    for (za::SizeT i = 0; i < n; ++i)
-    {
-        const glm::vec3& a  = f.poly[i];
-        const glm::vec3& b  = f.poly[(i + 1) % n];
-        const glm::vec3  e  = b - a;
-        const glm::vec3  in = glm::cross(f.n, e) * f.wind; // (inward, in the plane)
-        const float      l  = glm::length(in);
-        if (l < 1e-4f)
-        {
-            continue;
-        }
-        if (glm::dot(in / l, p - a) < margin)
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 [[nodiscard]] Shape currentShape()
 {
     Shape s;
@@ -569,7 +290,7 @@ void marksLoad()
     s.width    = vr_moss_width.value;
     s.green    = vr_moss_green.value;
     s.chunkMax = static_cast<int>(vr_moss_chunk_max.value);
-    s.marksGen = state.marksGen;
+    s.marksGen = marksGeneration();
     return s;
 }
 
@@ -596,48 +317,6 @@ void releaseAll()
         b = Burn{};
     }
     state.pieceCount = 0;
-}
-
-bool seedFace(Face&             f,
-              const qmodel_t*   model,
-              const msurface_t* s,
-              const texture_t*  tx,
-              int               i,
-              glm::vec3         n,
-              za::U32           mapSeed,
-              za::U32&          planeKey)
-{
-    f.poly.clear();
-    f.surf = i;
-    f.n    = n;
-    grass::surf::polygon(model, s, f.poly);
-    if (f.poly.size() < 3)
-    {
-        return false;
-    }
-    glm::vec3 cr{0.f};
-    for (za::SizeT v = 1; v + 1 < f.poly.size(); ++v)
-    {
-        cr += glm::cross(f.poly[v] - f.poly[0], f.poly[v + 1] - f.poly[0]);
-    }
-    f.area = 0.5f * glm::length(cr);
-    if (f.area < 8.f)
-    {
-        return false;
-    }
-    f.wind = glm::dot(cr, n) >= 0.f ? 1.f : -1.f;
-    f.dist = glm::dot(n, f.poly[0]);
-    f.lo   = glm::vec2{1e30f};
-    f.hi   = glm::vec2{-1e30f};
-    for (const glm::vec3& p : f.poly)
-    {
-        f.lo = glm::min(f.lo, glm::vec2{p});
-        f.hi = glm::max(f.hi, glm::vec2{p});
-    }
-    planeKey = static_cast<za::U32>(s->plane - model->planes) * 2u + ((s->flags & SURF_PLANEBACK) ? 1u : 0u);
-    f.seed   = hashU32(mapSeed ^ static_cast<za::U32>(debris::hashString(tx->name)) ^ hashU32(planeKey + 0x9e3779b9u) ^
-                       hashU32(static_cast<za::U32>(i) * 0x85ebca6bu));
-    return true;
 }
 
 void indexWorld(const qmodel_t* model)
@@ -796,86 +475,29 @@ bool applyBurn(MossInstance& s, const Burn& b)
     return true;
 }
 
-struct ServerProbe
+struct GrowOutput
 {
-    qmodel_t*   world;
-    const Face& face;
-    TextureKind kind;
-    Shape       shape;
-    glm::vec3   at, source;
-    float       radius;
-    bool        found{};
+    const msurface_t*         surface;
+    int                       face;
+    za::U32                   room;
+    za::Vector<MossInstance>& strands;
+    za::Vector<int>*          indices;
 };
 
-// A clump at `c` on face `f` (its own hash `h`): strands round it, each checked against what is under it.
-void growClump(const Face&               f,
-               const int                 fi,
-               const glm::vec3&          c,
-               za::U32                   h,
-               const za::U32             room,
-               za::Vector<MossInstance>& out,
-               za::Vector<int>*          faces,
-               ServerProbe*              probe)
+bool renderClump(void* context, const Clump& cluster)
 {
-    const TextureKind& tk     = probe ? probe->kind : state.kinds[static_cast<za::SizeT>(f.kind)];
-    const Shape&       sh     = probe ? probe->shape : state.shape;
-    const qmodel_t*    model  = probe ? probe->world : state.model;
-    const msurface_t*  s      = &model->surfaces[f.surf];
-    auto               empty  = [&](glm::vec3 p) { return contentsAt(p, model) == CONTENTS_EMPTY; };
-    const float        roots  = za::clamp(tk.rootShare * za::clamp(sh.roots, 0.f, 10.f), 0.f, 1.f);
-    const bool         isRoot = unit(h = hashU32(h + 1u)) < roots;
-    const float        lenMul = LEVEL_LENGTH[sh.level] * za::clamp(sh.length, 0.1f, 4.f) * tk.length;
-    const int          count  = isRoot ? 1 + static_cast<int>(unit(h = hashU32(h + 2u)) * 2.99f)
-                                       : 3 + static_cast<int>(unit(h = hashU32(h + 3u)) * 5.99f);
-    // (the clump's spread in the face's plane)
-    const glm::vec3 u = glm::normalize(
-        glm::cross(f.n, za::fabs(f.n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f}));
-    const glm::vec3 v = glm::cross(f.n, u);
-    glm::vec3       texRgb{0.35f, 0.3f, 0.25f};
-    if (!probe)
-        (void)grass::surf::texel(state.model, s, c, texRgb);
-    for (int i = 0; i < count && out.size() < room; ++i)
+    auto&       dst    = *static_cast<GrowOutput*>(context);
+    auto&       out    = dst.strands;
+    const auto* s      = dst.surface;
+    auto*       faces  = dst.indices;
+    const int   fi     = dst.face;
+    const auto& sh     = state.shape;
+    const bool  isRoot = cluster.isRoot;
+    glm::vec3   texRgb{0.35f, 0.3f, 0.25f};
+    (void)grass::surf::texel(state.model, s, cluster.centre, texRgb);
+    for (int i = 0; i < cluster.count && out.size() < dst.room; ++i)
     {
-        h                  = hashU32(h + 0x632be5abu + static_cast<za::U32>(i));
-        const float spread = isRoot ? 3.f : 2.5f;
-        const float ox     = (unit(h) * 2.f - 1.f) * spread;
-        const float oy     = (unit(hashU32(h + 7u)) * 2.f - 1.f) * spread;
-        glm::vec3   root   = c + u * ox + v * oy;
-        // (on the plane, a hair under it)
-        root -= f.n * (glm::dot(f.n, root) - f.dist);
-        root += f.n * 0.3f;
-        if (!insidePoly(f, root, 0.5f) || !empty(root + f.n * 0.7f))
-        {
-            continue;
-        }
-        const float r1  = unit(hashU32(h + 11u));
-        float       len = (isRoot ? 14.f + 40.f * r1 * za::sqrt(r1) : 5.f + 22.f * r1 * r1) * lenMul;
-        // (shortened to what is under it: a floor, a step, water)
-        int tries = 0;
-        while (tries < 3 && (!empty(root - glm::vec3{0.f, 0.f, len}) || !empty(root - glm::vec3{0.f, 0.f, len * 0.5f})))
-        {
-            len *= 0.5f;
-            ++tries;
-        }
-        if (tries == 3 || len < 2.f)
-        {
-            continue;
-        }
-        if (probe)
-        {
-            auto nearStrand = [&](glm::vec3 p, float radius)
-            {
-                glm::vec3 d = p - root;
-                d.z -= za::clamp(d.z, -len, 0.f);
-                return glm::dot(d, d) <= radius * radius;
-            };
-            if (nearStrand(probe->at, 6.f) && nearStrand(probe->source, probe->radius))
-            {
-                probe->found = true;
-                return;
-            }
-            continue;
-        }
+        const auto& [root, len, h] = cluster.strands[i];
         MossInstance inst;
         inst.rootLen = glm::vec4{root, len};
         za::U16 styles[4]{};
@@ -898,118 +520,21 @@ void growClump(const Face&               f,
             faces->pushBack(fi);
         }
     }
+    return out.size() >= dst.room;
 }
-
-// How many clumps face f grows across it (away from its lips).
-[[nodiscard]] int acrossCount(const Face& f, const float d, const float sp, const float inner)
-{
-    return static_cast<int>(f.area * inner * d / (sp * sp * 4.f));
-}
-
-// A part of face fi's strands in chunk `key` (jobpool2): its lip edges [eFrom, eTo), then its clumps across it
-// [jFrom, jTo), appended to `out` until it holds `room`. A strand's place and look come from the face's seeds and its
-// edge, step or clump index alone, never from what was grown before it: the face's parts' lists joined in order are
-// the face grown whole, and a list cut at `room` is the first `room` of those.
-struct FacePart
-{
-    za::SizeT eFrom{0}, eTo{~za::SizeT{0}};
-    int       jFrom{0}, jTo{INT_MAX};
-};
 
 void growFacePart(const ChunkKey&           key,
-                  const za::U32             fi,
+                  za::U32                   fi,
                   const FacePart&           part,
-                  const za::U32             room,
+                  za::U32                   room,
                   za::Vector<MossInstance>& out,
-                  za::Vector<int>*          faces,
-                  ServerProbe*              probe = nullptr)
+                  za::Vector<int>*          faces)
 {
-    const Shape& sh = probe ? probe->shape : state.shape;
-    const float  x0 = static_cast<float>(key.cx) * CHUNK, y0 = static_cast<float>(key.cy) * CHUNK;
-    const float  density = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f);
-    const float  band    = za::clamp(sh.edge, 0.f, 256.f);
-    auto         inChunk = [&](const glm::vec3& p)
-    {
-        if (probe)
-            return glm::distance(glm::vec2{p}, glm::vec2{probe->at}) < 11.f;
-        return p.x >= x0 && p.x < x0 + CHUNK && p.y >= y0 && p.y < y0 + CHUNK;
-    };
-    const Face&        f      = probe ? probe->face : state.faces[fi];
-    const TextureKind& tk     = probe ? probe->kind : state.kinds[static_cast<za::SizeT>(f.kind)];
-    const float        d      = density * tk.density;
-    const float        sp     = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
-    const za::SizeT    n      = f.poly.size();
-    int                budget = 512;
-    for (za::SizeT e = part.eFrom; e < za::min(n, part.eTo) && out.size() < room; ++e)
-    {
-        if (f.lip[e] <= 0.f)
-        {
-            continue;
-        }
-        const glm::vec3 a     = f.poly[e];
-        const glm::vec3 b     = f.poly[(e + 1) % n];
-        const float     len   = glm::length(b - a);
-        const glm::vec3 dir   = (b - a) / len;
-        const glm::vec3 in    = glm::normalize(glm::cross(f.n, b - a) * f.wind);
-        const int       steps = za::max(1, static_cast<int>(len / sp));
-        const za::U32   eSeed = hashU32(f.seed ^ static_cast<za::U32>(e * 0x27d4eb2du));
-        for (int k = 0; k < steps && out.size() < room; ++k)
-        {
-            if (probe && --budget < 0)
-                return;
-            za::U32 h = hashU32(eSeed + static_cast<za::U32>(k) * 0x165667b1u);
-            // (patchy: runs along the lip with none, a smooth chance along it)
-            const float along = (static_cast<float>(k) + unit(h)) * (len / static_cast<float>(steps));
-            const float patch = 0.5f + 0.5f * za::sin(along * 0.045f + unit(eSeed) * 6.283f) *
-                                           za::cos(along * 0.017f + unit(eSeed >> 8) * 6.283f);
-            const float keep  = f.lip[e] * za::clamp(patch * 1.6f - 0.3f, 0.f, 1.f);
-            if (unit(h = hashU32(h + 1u)) >= keep)
-            {
-                continue;
-            }
-            const float     r    = unit(h = hashU32(h + 2u));
-            const glm::vec3 root = a + dir * along + in * (1.5f + band * r * r);
-            if (!inChunk(root))
-            {
-                continue;
-            }
-            growClump(f, static_cast<int>(fi), root, h, room, out, faces, probe);
-            if (probe && probe->found)
-                return;
-        }
-    }
-    // A few across the face, away from its lips
-    const float inner  = za::clamp(sh.inner, 0.f, 2.f);
-    const int   across = acrossCount(f, d, sp, inner);
-    for (int j = part.jFrom; j < za::min(across, part.jTo) && out.size() < room; ++j)
-    {
-        za::U32 h = hashU32(f.seed + 0x5bd1e995u + static_cast<za::U32>(j) * 0x9e3779b9u);
-        // (a fan triangle by its area, a point in it)
-        float     pick = unit(h) * f.area * 2.f;
-        za::SizeT t    = 1;
-        for (; t + 2 < n; ++t)
-        {
-            const float ta = glm::length(glm::cross(f.poly[t] - f.poly[0], f.poly[t + 1] - f.poly[0]));
-            if (pick < ta)
-            {
-                break;
-            }
-            pick -= ta;
-        }
-        float s1 = unit(hashU32(h + 1u)), s2 = unit(hashU32(h + 2u));
-        if (s1 + s2 > 1.f)
-        {
-            s1 = 1.f - s1;
-            s2 = 1.f - s2;
-        }
-        const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
-        if (inChunk(root))
-        {
-            growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces, probe);
-            if (probe && probe->found)
-                return;
-        }
-    }
+    if (out.size() >= room)
+        return;
+    const auto& f = state.faces[fi];
+    GrowOutput  dst{&state.model->surfaces[f.surf], static_cast<int>(fi), room, out, faces};
+    grow({state.model, f, state.kinds[static_cast<za::SizeT>(f.kind)], state.shape}, key, part, nullptr, &dst, renderClump);
 }
 
 // The burns so far on a chunk's new strands.
@@ -1992,7 +1517,7 @@ void aimFrame()
 // Where marks are written: quakevr/ in the last base folder that has one (as the grass's).
 void marksWritePath(char* out, const za::SizeT size)
 {
-    (void)files::quakevrWritePath(marksFile, out, size);
+    (void)files::quakevrWritePath(marksFile(), out, size);
 }
 
 // The file rewritten: its comment lines kept, the texture's line replaced (or added, or removed for auto).
@@ -2017,7 +1542,7 @@ bool marksWrite(const char* tex, const TextureMoss& m)
     };
     za::String out;
     bool       done = false;
-    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr)))
+    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile(), nullptr)))
     {
         files::forLines(za::StringView{data},
                         [&](const za::StringView line)
@@ -2036,7 +1561,7 @@ bool marksWrite(const char* tex, const TextureMoss& m)
             out += za::String{line};
             out += "\n";
         });
-        free(data);
+        VR_HeapFree(data);
     }
     if (!done)
     {
@@ -2053,7 +1578,7 @@ void mark_f()
 {
     if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", marksFile);
+        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", marksFile());
         return;
     }
     if (!state.aim.valid)
@@ -2966,52 +2491,6 @@ void testFrame()
     testFrame_();
 }
 
-// Server only. Reuse the two scratch arrays, never stream chunks or sample renderer colours.
-// Test the overhead face only, bounding work even on abnormally large custom maps.
-bool serverContact(qmodel_t* world, const char* mapName, const glm::vec3& at, const glm::vec3& source, float radius)
-{
-    const auto* s = physsound::surfaceOnSegment(world, at, at + glm::vec3{0.f, 0.f, 256.f});
-    if (!s || !s->plane || s->numedges > 64 ||
-        (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED | SURF_DRAWBACKGROUND)))
-        return false;
-    const glm::vec3 n  = grass::surf::outwardNormal(s);
-    const auto*     tx = grass::surf::texture(world, s);
-    if (n.z > MIN_DOWN || !tx || tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
-        return false;
-    const auto tk = resolveKind(tx);
-    if (!tk.grows)
-        return false;
-    Face&   f = serverFace;
-    za::U32 planeKey;
-    if (!seedFace(f, world, s, tx, static_cast<int>(s - world->surfaces), n, static_cast<za::U32>(debris::hashString(mapName)), planeKey))
-        return false;
-    const za::SizeT count = f.poly.size();
-    f.lip.resize(count);
-    for (za::SizeT e = 0; e < count; ++e)
-    {
-        const glm::vec3 a = f.poly[e], b = f.poly[(e + 1) % count];
-        const glm::vec3 out = -glm::cross(n, b - a) * f.wind;
-        f.lip[e]            = 0.f;
-        if (glm::length(out) < 1e-4f || glm::length(b - a) < 2.f)
-            continue;
-        const glm::vec3 past  = (a + b) * 0.5f + glm::normalize(out) * 2.f;
-        const auto*     other = physsound::surfaceOnSegment(world, past + n, past - n);
-        if (other && other->plane == s->plane)
-            continue;
-        f.lip[e] = contentsAt(past + n * 1.5f, world) == CONTENTS_EMPTY ? 1.f : 0.5f;
-    }
-    // Server growth follows the medium preset independent of local rendering,
-    // including the host's streaming budgets and density overrides.
-    constexpr Shape
-        placement{.level = 1, .density = 1.f, .length = 1.f, .spacing = 14.f, .edge = 28.f, .inner = 0.05f, .roots = 1.f};
-    ServerProbe              query{world, f, tk, placement, at, source, radius};
-    za::Vector<MossInstance> ignored;
-    FacePart                 part;
-    part.jTo = 512;
-    growFacePart({}, 0, part, 1, ignored, nullptr, &query);
-    return query.found;
-}
-
 void burn(const glm::vec3& pos, const float radius)
 {
     if (vr_moss_burn.value != 0.f)
@@ -3285,10 +2764,6 @@ void draw()
         return; // (drawn in each eye's own view after the multiview pass, as the grass)
     }
     const double t0 = Sys_DoubleTime();
-    if (!state.marksLoaded)
-    {
-        marksLoad(); // (before the shape: its generation is in it)
-    }
     if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
     {
         state.burns.clear();
@@ -3477,7 +2952,7 @@ const char* pageLine(const int line)
         }
         return va("Texture: %s (no face of it looks down here)", state.aim.name);
     }
-    return va("File: quakevr/%s, %d marks", marksFile, static_cast<int>(state.marks.size()));
+    return va("File: quakevr/%s, %d marks", marksFile(), marksCount());
 }
 
 TextureMoss mossOf(const char* texture)
@@ -3491,12 +2966,6 @@ TextureMoss mossOf(const char* texture)
 bool setMoss(const char* texture, const TextureMoss& m)
 {
     return marksWrite(texture, m);
-}
-
-void useMarksFile(const char* file)
-{
-    marksFile = file ? file : MARKS_FILE;
-    marksLoad();
 }
 
 } // namespace qvr::ambmoss

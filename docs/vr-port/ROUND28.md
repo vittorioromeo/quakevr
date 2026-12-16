@@ -12593,3 +12593,10 @@ The server uses the actor's standing calibration and the guest's tracked height 
 Map resets retire datagram buffers, cached record owners and late precaches. Removed the redundant per-edict reference flags. The mixer and server now use one bounded WAV metadata reader with per-call cursors. Only interactive hosts attach the mixer, reliable-stream report, Rig Studio and recording callbacks. Menu directions on world signs resolve on the client and the host still names the actual calibration exit. The swing path negative control now selects the comparison after the studio loads its world.
 
 Windows interactive, dedicated, both release variants, Android and 482 individual compiles passed. Seat state 89, sync 60, view 28 and one-, two- and four-seat matrix probes passed. Local crouch speeds matched in headset mock and flatscreen (320 standing, 160 crouched). WAV 7, sound loops 34, studio 3 including negative control, inventory transfer 7, pickup 10 and disarm 40 passed. Dedicated calibration 14, slides 9 and 8, rejoin 20, bandwidth 10, overflow 14, door loops 13 and co-op 12 passed. Remaining direct server-to-client references tracked by the gate fell to 404 interactive and 276 dedicated.
+
+### Vegetation placement and contact (2026-12-16)
+
+Shared material rules, growth geometry, web placement and fire timing now run without the renderer. Moss contact uses the same geometry as the view. Smoothed opposing pushes on recovering grass, reducing the crate landing jolt from 19 to 4.48 degrees. The VR fire fixture now grasps the handle with the mock hand. Individual multiplayer vegetation cases are selectable again.
+
+- Grass 95, moss 40, webs 38, grass burn 25, split burn 6, torch 23 each in VR mock and flat. Serial and parallel bend fields matched for 120 frames.
+- Dedicated grass fire 10, moss fire 11 and slide 9 passed. Release with and without tests, Android, dedicated without PCH, 497 standalone compiles and architecture checks passed.

@@ -15,6 +15,7 @@
 // vr_debris_exclude, or in a map whose worldspawn has "_vr_debris" "0" (another number scales the chance).
 
 #pragma once
+#include "vr_surface_material.hpp"
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
@@ -29,25 +30,6 @@ struct texture_s;
 
 namespace qvr::debris
 {
-
-// What a texture is made of, by its name.
-enum class Material : int
-{
-    None,       // not a surface (sky, liquids, trigger, clip)
-    Natural,    // ground, grass, dirt, mud, sand, gravel, moss, rock (rock1_2, rock4_1): rocks lie on it and by it
-    Fieldstone, // walls of rough stones, cobbles (wall14_*, church1_2, city6_7): rocks at their foot
-    Masonry,    // dressed stone blocks (wiz1_*, stone*, wswamp2_*, city4_*): a few rocks at their foot
-    Brick,      // brick walls (*brick*, city2_*, city1_4): bricks at their foot
-    Metal,      // metal, tech bases, computers, doors, lights: nothing
-    Wood,       // wood: nothing
-    Other,      // the rest: nothing
-};
-
-[[nodiscard]] Material materialOf(const char* texture);
-
-// Small helpers (also vr_crates.cpp's): FNV-1a of a string, a line through the level only (no entities), the contents
-// at a point.
-[[nodiscard]] za::U64 hashString(const char* s, za::U64 h = 1469598103934665603ull);
 
 // What a map-start plan (the rocks', the crates') is made from, hashed: equal keys make the same plan, so a restart of
 // the map (a death in AD: their 200-250 ms) takes the last one again. planKey: the map (its name, the
@@ -69,8 +51,6 @@ struct PlanKey
     }
     void add(const char* s);
 };
-[[nodiscard]] const char* materialName(Material m);
-
 // `t`'s average colour as it looks (OKLab), which a piece's skin is picked by; kept for the map, or until a look
 // changes (textweaks: forgetColours).
 [[nodiscard]] glm::vec3 colourOf(const texture_s* t);

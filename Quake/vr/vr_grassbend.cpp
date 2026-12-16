@@ -485,7 +485,11 @@ void finalize(MapState& map, Band& band)
                 // Integrate this frame of new contact, not the age of the old stroke.
                 const float response = contact ? map.contactResponse : 1.f - 1.f / (1.f + f + 0.5f * f * f);
                 out.push             = old.push + (out.push - old.push) * response;
-                out.crush            = old.crush + (out.crush - old.crush) * response;
+                // On renewed pressure an already flattened blade cannot spring upright as
+                // two opposing pushes cancel. Keep the gradual onset for an untouched blade.
+                const float slack    = reverse ? 1.f - za::max(0.f, old.crush) : 1.f;
+                const float pressure = reverse ? 1.f - (1.f - response) * slack * slack : response;
+                out.crush            = old.crush + (out.crush - old.crush) * pressure;
             }
         }
         const Packed& p = map.texels[idx];

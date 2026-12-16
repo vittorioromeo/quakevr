@@ -246,3 +246,6 @@ Quake/vr/vr_netsnap.cpp|selftestScratch SharedWorld Console codec tests reuse sn
 Quake/vr/vr_server.cpp|datagrams SharedWorld Server broadcast buffers hold frame offsets and entity references from one world.
 Quake/vr/vr_server.cpp|referrers SharedWorld Cached record owners are edict indices valid only in this world.
 Quake/vr/vr_server.cpp|precaches SharedWorld Late asset names and their published indices are valid only until the next map or load.
+Quake/vr/vr_grass_catalog.cpp|marks Process The installed texture rules and their edit generation are shared by all simulations and views.
+Quake/vr/vr_moss_catalog.cpp|catalog Process Texture overrides are shared by all moss consumers and reloaded on file changes.
+Quake/vr/vr_moss_contact.cpp|serverFace SharedWorld The server reuses the overhead face polygon for bounded contacts until the map changes.
