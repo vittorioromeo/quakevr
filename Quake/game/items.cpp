@@ -2224,25 +2224,18 @@ void weapon_touch ()
 			// return;
 			return;
 		}
-		// if(other.ishuman && touchinghandIsBody &&
 	}
-	t0 = E (G->other)->ishuman;
-	t1 = t0 != 0.0f;
-	t0 = t0 && touchinghandIsBody;
-	if (QI (t0))
+
+	// A body overlap must respect client-side gear and locked force grabs as well as solid objects.
+	// An explicit hand catch above may claim its own lock. A passive pickup cannot.
+	const auto walkFree = [] (Ent player, float hand)
 	{
-		// !VR_Hand_Free(other, cVR_MainHand, VR_HANDFREE_LOCKED) &&
-		t1 = !qc::VR_Hand_Free (G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// !VR_Hand_Free(other, cVR_OffHand, VR_HANDFREE_LOCKED))
-		t1 = !qc::VR_Hand_Free (G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	}
-	// Both hands busy (sysaudit A Items 4; VR, flat and bots alike): the body still takes it, into a free holster, else
-	// as stock Quake's walk-over (its ammo, the weapon owned); what the hands hold is never put away or dropped for it.
-	const bool bothBusy = t0 && t1;
+		const int gear = 1 << (hand == 0.f ? 17 : 18); // vr_server.cpp, QVR_VRBITS0_{OFF,MAIN}HAND_BUSY
+		return !(static_cast<int> (player->vrbits0) & gear) && qc::VR_Hand_Free (player, hand, 0.f) != 0.f;
+	};
+	const bool walking = E (G->other)->ishuman && touchinghandIsBody;
+	const bool mainFree = walking && walkFree (G->other, G->TRUE_);
+	const bool bothBusy = walking && !mainFree && !walkFree (G->other, G->cVR_OffHand);
 	// if(deathmatch == 2 || coop)
 	if ((G->deathmatch == 2.0f) || G->coop)
 	{
@@ -2366,9 +2359,7 @@ void weapon_touch ()
 		// if(other.ishuman)
 		if (E (G->other)->ishuman != 0.0f)
 		{
-			// if(VR_Hand_Free(other, cVR_MainHand, VR_HANDFREE_LOCKED))
-			t0 = qc::VR_Hand_Free (G->other, G->TRUE_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
-			if (QI (t0))
+			if (mainFree)
 			{
 				// VRGiveEntWeapon(other, cVR_MainHand, weaponId, 0, clip);
 				qc::VRGiveEntWeapon (G->other, G->TRUE_, weaponId, 0.0f, clip);
@@ -2378,30 +2369,15 @@ void weapon_touch ()
 				qc::DW_VariantGiven (Ent (stemp), G->other, G->TRUE_);
 				// W_SetCurrentAmmoFor(cVR_MainHand);
 				qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
-				// else if(VR_Hand_Free(other, cVR_OffHand, VR_HANDFREE_LOCKED))
-			}
-			else
-			{
-				t0 = qc::VR_Hand_Free (G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
-				if (QI (t0))
-				{
-					// VRGiveEntWeapon(other, cVR_OffHand, weaponId, 0, clip);
-					qc::VRGiveEntWeapon (G->other, G->cVR_OffHand, weaponId, 0.0f, clip);
-					// AD_UpgradeGiven(stemp, other, cVR_OffHand); // AD support
-					qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->cVR_OffHand);
-					// DW_VariantGiven(stemp, other, cVR_OffHand); // Dwell's weapons
-					qc::DW_VariantGiven (Ent (stemp), G->other, G->cVR_OffHand);
-					// W_SetCurrentAmmoFor(cVR_OffHand);
-					qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
-					// else
-					// bprint("BUG: Attempting to pick weapon with no hands free.");
-				}
-				else
-				{
-					bi::bprint (qstr::bug_attempting_to_pick_weapon_with);
-					// else
-					// VRGetEntWeapon(other, cVR_MainHand),
-				}
+				// The off hand was free at the body touch.
+				// VRGiveEntWeapon(other, cVR_OffHand, weaponId, 0, clip);
+				qc::VRGiveEntWeapon (G->other, G->cVR_OffHand, weaponId, 0.0f, clip);
+				// AD_UpgradeGiven(stemp, other, cVR_OffHand); // AD support
+				qc::AD_UpgradeGiven (game::self (), Ent (stemp), G->other, G->cVR_OffHand);
+				// DW_VariantGiven(stemp, other, cVR_OffHand); // Dwell's weapons
+				qc::DW_VariantGiven (Ent (stemp), G->other, G->cVR_OffHand);
+				// W_SetCurrentAmmoFor(cVR_OffHand);
+				qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
 			}
 		}
 		else

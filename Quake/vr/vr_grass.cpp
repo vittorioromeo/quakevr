@@ -891,7 +891,7 @@ struct BuiltBlade
     int           surf{0};
     int           texSlot{-1};
     bool          grout{false};
-    bool          masked{false};    // real land blades in grout or a texture height band
+    bool          masked{false};    // roots required for grout, texture bands and kelp-only surfaces
     bool          tuftStart{false}; // the first blade of a land tuft (the tufts' count)
 };
 
@@ -924,7 +924,7 @@ GrowScratch growScratch;
 // carve never grows a chunk again (it did at a chunk's first carve: the whole chunk, on the frame of the blast), and
 // which of them are left out (`gone`: empty while none is), so a carve checks only the blades in the cells that
 // changed. seat-shared: the grass geometry's.
-// Short lists by cut cell. Only masked growth needs them. A tuft's centre owns the
+// Short lists by cut cell. Only sparse growth needs them. A tuft's centre owns the
 // chunk, so its roots may fall just across an edge. Hash world cells, not centres.
 constexpr za::U32     cutBuckets = 256;
 [[nodiscard]] za::U32 cutBucket(int gx, int gy)
@@ -1678,7 +1678,12 @@ void growTufts(const qmodel_t*         model,
                 {
                     inst.lightStyles[i] = lmStyles[i];
                 }
-                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, false, banded && !isWater, first});
+                out.pushBack(BuiltBlade{inst,
+                                        f.surfIdx,
+                                        f.texSlot,
+                                        false,
+                                        (banded && !isWater) || f.kind == SurfaceKind::UnderwaterOnly,
+                                        first});
                 first = false;
                 ++made;
             }
@@ -7013,8 +7018,9 @@ bool turfBelow(const glm::vec3& p, const float above, float& floorZ, bool* spars
         if (sparse)
         {
             const auto& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
-            *sparse        = f.kind == SurfaceKind::Grout ||
-                             (f.kind == SurfaceKind::LandGrass && (kindBand(tk) < 1.f || tk.mark.low > 0.f));
+            // Kelp-only textures also appear on dry floors. Require an actual grown root there.
+            *sparse = f.kind == SurfaceKind::UnderwaterOnly || f.kind == SurfaceKind::Grout ||
+                      (f.kind == SurfaceKind::LandGrass && (kindBand(tk) < 1.f || tk.mark.low > 0.f));
         }
         floorZ = floor.z;
         found  = true;

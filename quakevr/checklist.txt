@@ -13,6 +13,10 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen: Open Run Setup, check that Starting Gun has no star, then open Favorites and check for stale run entries. {tags:flatscreen,menus} {test:hub_start}
+Flat-screen: Look up and down with the lighter in either hand. Adjust Lighter Hand Pitch, Yaw and Roll. Check that Block Aim During Reload prevents an interrupted reload. {tags:flatscreen,body,weapons} {test:hub_start}
+Flat-screen or VR: Check the empty and occupied belt clips for the light and lighter, then watch the blast flash, dust and delayed cuts during a long chain reaction. {tags:flatscreen,vr,body,graphics,physics} {test:highlight_destruction}
+Flat-screen: Drag a heavy crate or ragdoll at full walking speed. Check that the grip stays connected and normal speed returns on release. {tags:flatscreen,physics} {test:highlight_destruction}
 Flat-screen or VR: Die in a campaign while holding Fire. Release and press again. Check the cause and statistics, dismiss with Back and reopen. Automatic should ignore a held click. {tags:vr,flatscreen,menus} {test:deathload}
 Flat-screen or VR: Watch an ogre near the test hall pool. Check whether it avoids deep water, seeks the steps after falling in, and its submerged grenades sink. {tags:vr,flatscreen,enemies,physics} {test:ogre_shore}
 Flat-screen or VR: Search for Upscaling. Pick a dropdown choice, pin the result and reset it with *. Restart and check the Favorites count. Try dragging the scrollbar on a long search. {tags:vr,flatscreen,menus} {test:hub_start}

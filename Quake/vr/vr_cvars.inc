@@ -5332,6 +5332,10 @@ QVR_CVAR(vr_flat_pitch_up, "85", CVAR_ARCHIVE)          // flatscreen look: how 
 QVR_CVAR(vr_flat_pitch_down, "85", CVAR_ARCHIVE)        // the same, looking down (0..90; 90: all the way down, as the plain game's cl_maxpitch 90 allowed it)
 QVR_CVAR(vr_flat_crouch_fire, "0", CVAR_ARCHIVE)        // the crouch keys (vr_flat_key_crouch: C, Left Ctrl) and their binds: 0 (the default) while flatscreen play runs they only crouch -- their binds do not run (VR_FlatKeyOwned, as every flat key's; Quake/default_cfg.h binds CTRL +attack), the binds themselves untouched; 1: they keep their binds, so holding Ctrl crouches and fires
 QVR_CVAR(vr_flat_crouch_swim, "1", CVAR_ARCHIVE)        // flatscreen play, in water: 1 (the default) the crouch keys (vr_flat_key_crouch) also swim down, as C's +movedown did before C crouched; 0 they only crouch
+QVR_CVAR(vr_flat_block_ads_reload, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_pitch, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_yaw, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_roll, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_aim_mode, "0", CVAR_ARCHIVE)           // the right mouse button's ironsight (one weapon held, either hand, the other hand empty: vr_flatsight.cpp): 0 held while the button is held, 1 a press turns it on and the next off
 QVR_CVAR(vr_flat_zoom_centre, "0.5", CVAR_ARCHIVE)      // the zoom-only aim (fsight_mode 1, vr_flat_aim_zoom): the gun is brought this share of the way sideways to the middle of the screen as the view narrows (0 stays in its pose .. 1 under the crosshair), raised and pushed out by vr_flat_zoom_up / _fwd, over vr_flat_zoom_time; the shot still goes through the crosshair (vr_flatsight.cpp zoomCentre)
 QVR_CVAR(vr_flat_zoom_visor, "0.5", CVAR_ARCHIVE)       // the zoom-only aim: a visor zoom look over the view while zoomed (the lens edge tinted and lined, a thin frame round the middle, a shimmer and a scan as it engages): strength (0 off .. 1; flat-screen only, the flat look's pass, vr_flatlook.cpp)

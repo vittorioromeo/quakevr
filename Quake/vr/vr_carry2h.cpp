@@ -2,6 +2,7 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_carry2h.hpp"
+#include "vr_hull.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -1167,5 +1168,9 @@ void forgetEntity(int num)
 
 extern "C" float VR_CarryMoveScale(edict_t* player)
 {
-    return qvr::carry2h::moveScale(player) * (1.f - qvr::carry2h::dragLoad(player).cut);
+    const float speed = qvr::carry2h::moveScale(player) * (1.f - qvr::carry2h::dragLoad(player).cut);
+    // Keyboard movement goes straight to full speed. Give heavy loads time to follow the grab.
+    if (speed >= 0.75f || !player || !qvr::hull::isFlat(player))
+        return speed;
+    return speed * (1.f - 0.4f * za::clamp((0.75f - speed) / 0.45f, 0.f, 1.f));
 }

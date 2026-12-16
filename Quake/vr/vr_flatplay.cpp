@@ -6532,7 +6532,9 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             {
                 // A level case and a relaxed wrist, pointing along the forearm.
                 s.pos[h] = eye + fwd * 16.f + right * (sideOf * 6.f) - up * 5.f;
-                s.rot[h] = glm::vec3{-6.f, aim.y - sideOf * 9.f, 0.f};
+                s.rot[h] = glm::vec3{-6.f + aim.x * 0.55f + vr_flat_lighter_pitch.value,
+                                     aim.y - sideOf * (9.f + vr_flat_lighter_yaw.value),
+                                     sideOf * vr_flat_lighter_roll.value};
             }
             if (const float reach = lighter::flatReach(h); reach > 0.f)
             {
