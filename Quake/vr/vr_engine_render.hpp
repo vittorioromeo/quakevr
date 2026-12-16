@@ -77,8 +77,6 @@ extern "C"
     void R_SceneViewport(int viewport[4]); // gl_rmain.c: the viewport R_SetupGL sets (x, y, width, height), without a glGet
     void R_GetEntityBounds(const entity_t* e, vec3_t mins, vec3_t maxs); // gl_rmain.c: its box as R_CullModelForEntity tests it
     void R_DrawAliasModelsDepth(entity_t** ents, int count); // r_alias.c: depth only (the shadow maps' casters)
-    // r_alias.c: the same, each drawn once into all its faces (faces[i]'s bits; faceviewproj: 6 matrices; vr_shadow_layered)
-    void R_DrawAliasModelsDepthLayered(entity_t** ents, const unsigned char* faces, int count, const float* faceviewproj);
     void R_AliasDepthCacheBegin(qboolean on); // r_alias.c: a pass over the shadow maps' lights: each caster set up once in it
     void R_AliasDepthCacheEnd(void);
     void R_AliasDepthCacheStats(int* hits, int* misses); // r_alias.c: the set-ups reused and made since the last call
