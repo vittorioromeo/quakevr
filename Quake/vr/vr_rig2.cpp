@@ -174,15 +174,6 @@ void catchUpAO(qmodel_t* sk, qmodel_t* src)
 
 } // namespace
 
-void latch()
-{
-    if (latchChanges())
-    {
-        resetGame();
-        Con_Printf("rig2: an authored rig's file changed: what is made from it made again\n");
-    }
-}
-
 bool unswapped(int num, entity_t& out)
 {
     if (num <= 0 || num >= cl_max_edicts || !cl_entities)

@@ -1801,11 +1801,6 @@ extern "C" void VR_Rig2Restore(void)
     rig2::motionSample();  // (vr_rig2_motion_test: the meshes as just drawn)
 }
 
-extern "C" void VR_Rig2Latch(void)
-{
-    rig2::latch();
-}
-
 extern "C" void VR_RagdollRestore(void)
 {
     ragdoll::restoreModels();

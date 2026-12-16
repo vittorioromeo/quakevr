@@ -34,6 +34,8 @@
 #include "vr_jobs.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
+#include "vr_local_events.hpp"
+#include "vr_api_proto.h"
 #include "vr_rigdata.hpp"
 #include "vr_rig2.hpp"
 #include "vr_asset_cache.hpp"
@@ -2853,3 +2855,20 @@ const Rig* proportioned(const Rig* rig, const Proportions& p)
 }
 
 } // namespace qvr::ragdoll
+
+void qvr::rig2::resetGame()
+{
+    ragdoll::retireAuthored();
+    localEvents::rigsChanged();
+    mem::on(mem::ModelReload);
+    rigdata::newMap();
+}
+
+extern "C" void VR_Rig2Latch()
+{
+    if (qvr::rig2::latchChanges())
+    {
+        qvr::rig2::resetGame();
+        Con_Printf("rig2: an authored rig's file changed: what is made from it made again\n");
+    }
+}

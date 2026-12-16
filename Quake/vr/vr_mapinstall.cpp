@@ -2097,26 +2097,3 @@ void registerCommands()
 }
 
 } // namespace qvr::mapinstall
-
-// ---------------------------------------------------------------- the engine's hooks
-
-using namespace qvr;
-
-// A map spawned: the crash report's context (vr_crash.cpp), so that a crash in a map package's map names it.
-extern "C" void VR_NoteMapSpawn(const char* map)
-{
-    const za::String& sha  = mapinstall::active();
-    za::String        line = za::String{"map "} + (map ? map : "?");
-    if (sha.size())
-    {
-        const mapindex::Entry* e = mapindex::find(sha);
-        line += za::String{", map package "} + (e ? mapindex::index().field(e->title) : "?") + " (" +
-                za::String{za::StringView{sha}.substrByPosLen(0, za::min(sha.size(), za::SizeT{16}))} + ")";
-    }
-    else
-    {
-        line += ", no map package";
-    }
-    VR_SetCrashContext(line.cStr());
-    VR_GLMapSpawned(map); // the GL start-up's end (vr_glsafe.cpp)
-}

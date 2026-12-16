@@ -7,6 +7,7 @@
 #include "vr_files.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
+#include "vr_local_events.hpp"
 #include "common.h"
 #include "console.h"
 #include "Zancle/Base/Strchr.hpp"
@@ -703,4 +704,21 @@ extern "C" void VR_AddonOnSave(const char* savepath)
     {
         qvr::files::remove(note.cStr());
     }
+}
+
+// Keep map and package context for crash reports on every host, even without graphics.
+extern "C" void VR_NoteMapSpawn(const char* map)
+{
+    const za::String& sha = qvr::mapinstall::active();
+    char              line[512];
+    if (sha.size())
+    {
+        const auto* entry = qvr::mapindex::find(sha);
+        const char* title = entry ? qvr::mapindex::index().field(entry->title) : "?";
+        q_snprintf(line, sizeof(line), "map %s, map package %s (%.16s)", map ? map : "?", title, sha.cStr());
+    }
+    else
+        q_snprintf(line, sizeof(line), "map %s, no map package", map ? map : "?");
+    VR_SetCrashContext(line);
+    qvr::localEvents::mapSpawned(map);
 }
