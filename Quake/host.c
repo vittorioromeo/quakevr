@@ -198,7 +198,8 @@ Max_Edicts_f -- johnfitz
 static void Max_Edicts_f (cvar_t *var)
 {
 	//TODO: clamp it here?
-	if (cls.state == ca_connected || sv.active)
+	const host_local_t *local = Host_LocalClient (); // QVR BEGIN: also runs on a server with no local client
+	if (sv.active || (local && local->connected ())) // QVR END
 		Con_Printf ("Changes to max_edicts will not take effect until the next time a map is loaded.\n");
 }
 
@@ -365,24 +366,15 @@ void	Host_FindMaxClients (void)
 
 	svs.maxclients = 1;
 
+	// QVR BEGIN: dedicated mode is selected at process startup, without a client seat.
 	i = COM_CheckParm ("-dedicated");
-	if (i || !Host_HasClient ()) // QVR: the dedicated executable also accepts no switch
-	{
-		cls.state = ca_dedicated;
-		if (i && i != (com_argc - 1)) // QVR: no explicit count defaults to eight
-		{
-			svs.maxclients = Q_atoi (com_argv[i+1]);
-		}
-		else
-			svs.maxclients = 8;
-	}
-	else
-		cls.state = ca_disconnected;
+	if (!Host_HasClient ())
+		svs.maxclients = i && i != com_argc - 1 ? Q_atoi (com_argv[i+1]) : 8;
 
 	i = COM_CheckParm ("-listen");
 	if (i)
 	{
-		if (cls.state == ca_dedicated)
+		if (!Host_HasClient ()) // QVR END
 			Sys_Error ("Only one of -dedicated or -listen can be specified");
 		if (i != (com_argc - 1))
 			svs.maxclients = Q_atoi (com_argv[i+1]);
@@ -735,9 +727,11 @@ void Host_ShutdownServer(qboolean crash)
 	sv.active = false;
 	VR_CoopForgetLeavers (); // QVR: (B15) the game ends: no player's return to keep things for
 
-// stop all client sounds immediately
-	if (cls.state == ca_connected)
-		CL_Disconnect ();
+	// QVR BEGIN: stop local sounds immediately when a listen server closes.
+	const host_local_t *local = Host_LocalClient ();
+	if (local && local->connected ())
+		local->disconnect ();
+	// QVR END
 
 // flush any pending messages - like the score!!!
 	start = Sys_DoubleTime();
@@ -1826,7 +1820,7 @@ void Host_Init (void)
 		// QVR END
 	}
 
-	if (cls.state == ca_dedicated)
+	if (!Host_HasClient ()) // QVR: dedicated startup does not need client state
 	{
 		// QVR BEGIN: a dedicated server's defaults -- no player can pause the game for everyone (pausable 0) --
 		// QVR (MP_PLAN B17): a dedicated server's defaults -- no player can pause the game for everyone (pausable 0) --
@@ -1964,8 +1958,9 @@ const host_local_t *Host_LocalClient (void)
 // QVR BEGIN: the host sequences the server, filesystem and local view when changing games.
 void Host_ReloadGame (const char *paths, qboolean vrCampaign)
 {
-	if (Host_HasClient ())
-		CL_Disconnect ();
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->disconnect ();
 	Host_ShutdownServer(true);
 
 	if (Host_LocalClient ())

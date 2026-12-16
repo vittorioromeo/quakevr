@@ -721,8 +721,6 @@ Quake/sys_sdl_win.c|cwd 1
 Quake/sys_sdl_win.c|exedir 1
 Quake/sys_sdl_win.c|houtput 1
 Quake/sys_sdl_win.c|isDedicated 1
-Quake/sys_sdl_win.c|key_hook 1
-Quake/sys_sdl_win.c|key_hook_maxgap 1
 Quake/sys_sdl_win.c|rcp_counter_freq 1
 Quake/sys_sdl_win.c|sys_handles 1
 Quake/vr/dlss/qvr_dlss_module.cpp|@cl 12

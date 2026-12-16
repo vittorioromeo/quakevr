@@ -621,3 +621,4 @@ Quake/vr/vr_perfrec.cpp|rec Process One capture owns its output, pending events 
 Quake/vr/vr_perfrec.cpp|segment Process Capture segments track the same host frames as the recording.
 Quake/vr/vr_relight_source.cpp|customChecks AssetCache Relit BSP source identity is keyed by mounted file path and timestamps for all hosts and seats.
 Quake/vr/vr_netragdoll_server.cpp|serverLogs PerMapConnection Server physics diagnostics follow the requested player and stop on map change or disconnect.
+Quake/vr/vr_keyfilter.cpp|keyboardFilter Device Single Windows keyboard hook, pending releases and pump timings shared by the desktop views.

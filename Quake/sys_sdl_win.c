@@ -31,14 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "platform.h"
 #include "progs.h"
 #include "console.h"
-#include "vid.h"
-#include "keys.h"
-#include "input.h"
-#include "menu.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
-#include "SDL_events.h"
-#include "SDL_scancode.h"
 #include "SDL_timer.h"
 // QVR END: includes
 #include "steam.h"
@@ -854,87 +848,7 @@ static void Sys_SetTimerResolution(void)
 	timeBeginPeriod (1);
 }
 
-static HHOOK key_hook = NULL;
-
-#define HOOKED_KEYS			\
-	HOOK_KEY (PRINTSCREEN)	\
-	HOOK_KEY (CAPSLOCK)		\
-	HOOK_KEY (SCROLLLOCK)	\
-	HOOK_KEY (NUMLOCKCLEAR)	\
-
-#define SC_CAPSLOCK			0x3A
-#define SC_SCROLLLOCK		0x46
-#define SC_NUMLOCKCLEAR		0xE045
-#define SC_PRINTSCREEN		0xE037
-
-enum
-{
-	#define HOOK_KEY(k)		HK_##k,
-	HOOKED_KEYS
-	#undef HOOK_KEY
-
-	HK_COUNT,
-};
-
-static const SDL_Scancode hk_sdl_scancodes[HK_COUNT] =
-{
-	#define HOOK_KEY(k)		SDL_SCANCODE_##k,
-	HOOKED_KEYS
-	#undef HOOK_KEY
-};
-
-static int GetFilteredKeyIndex (int scancode)
-{
-	switch (scancode)
-	{
-		#define HOOK_KEY(k)	case SC_##k: return HK_##k;
-		HOOKED_KEYS
-		#undef HOOK_KEY
-	default:
-		return -1;
-	}
-}
-
-LRESULT CALLBACK KeyFilter (int nCode, WPARAM wParam, LPARAM lParam)
-{
-	if (nCode >= 0 && VID_HasMouseOrInputFocus ())
-	{
-		PKBDLLHOOKSTRUCT p = (PKBDLLHOOKSTRUCT) lParam;
-		int scancode = p->scanCode | (p->flags & 1 ? 0xE000 : 0);
-		int key = GetFilteredKeyIndex (scancode);
-		if (key != -1)
-		{
-			// Note: if we intercept a key down message,
-			// we also need to intercept the corresponding key up.
-			static uint32_t pending_mask = 0;
-
-			qboolean force_intercept = (pending_mask >> key) & 1;
-			qboolean down = (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN);
-			qboolean intercept =
-				force_intercept ||
-				key == HK_PRINTSCREEN ||
-				(key_dest == key_game || M_WaitingForKeyBinding ())
-			;
-
-			if (intercept)
-			{
-				SDL_Event ev;
-				if (down)
-					pending_mask |= (1 << key);
-				else
-					pending_mask &= ~(1 << key);
-				memset (&ev, 0, sizeof (ev));
-				ev.type = down ? SDL_KEYDOWN : SDL_KEYUP;
-				ev.key.state = down ? SDL_PRESSED : SDL_RELEASED;
-				ev.key.keysym.scancode = hk_sdl_scancodes[key];
-				SDL_PushEvent (&ev);
-				return 1;
-			}
-		}
-	}
-
-	return CallNextHookEx (NULL, nCode, wParam, lParam);
-}
+// QVR: the keyboard hook belongs to the interactive client (vr/vr_keyfilter.cpp).
 
 typedef struct
 {
@@ -1295,53 +1209,7 @@ void Sys_Sleep (unsigned long msecs)
 	SDL_Delay (msecs);
 }
 
-// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
-// QVR: how long the keyboard hook went unserviced: its callback runs only while the main thread pumps messages, and
-// meanwhile every key press on the desktop waits for it (up to the system's LowLevelHooksTimeout). Sys_KeyFilterStats.
-static double key_hook_lastpump, key_hook_maxgap; // QVR
-
-void Sys_KeyFilterStats (qboolean *active, double *maxgap, qboolean reset) // QVR
-{
-	*active = key_hook != NULL;
-	*maxgap = key_hook_maxgap;
-	if (reset)
-		key_hook_maxgap = 0.0;
-}
-
-// QVR END
-void Sys_SendKeyEvents (void)
-{
-	// QVR BEGIN: file cache, crash report, hidden test run, key filter hooks
-	if (key_hook) // QVR: Sys_KeyFilterStats
-	{
-		double now = Sys_DoubleTime ();
-		key_hook_maxgap = q_max (key_hook_maxgap, now - key_hook_lastpump);
-		key_hook_lastpump = now;
-	}
-	// QVR END
-	IN_Commands();		//ericw -- allow joysticks to add keys so they can be used to confirm SCR_ModalMessage
-	IN_SendKeyEvents();
-}
-
-void Sys_ActivateKeyFilter (qboolean active)
-{
-	if (isDedicated || !!active == (key_hook!=NULL))
-		return;
-
-	if (key_hook)
-	{
-		UnhookWindowsHookEx (key_hook);
-		key_hook = NULL;
-	}
-	else
-	{
-		key_hook = SetWindowsHookExW (WH_KEYBOARD_LL, KeyFilter, GetModuleHandleW (NULL), 0);
-		key_hook_lastpump = Sys_DoubleTime (); // QVR: Sys_KeyFilterStats
-		if (!key_hook)
-			Sys_Printf ("Warning: SetWindowsHookExW failed (%lu)\n", GetLastError ());
-	}
-}
-
+// QVR: client event pumping and keyboard filter moved to vr/vr_keyfilter.cpp.
 void *Sys_LoadLibrary (const char *path)
 {
 	wchar_t wpath[MAX_PATH];

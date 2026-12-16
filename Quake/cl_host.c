@@ -375,8 +375,11 @@ static void Host_Resetdemos (void)
 
 #include "vr/iw/gl_model_surfhash.c"
 
-static void RegisterCommands (void)
+static void InitLocalClient (void)
 {
+	// The interactive host starts with its primary client disconnected. Other seats
+	// are initialized when they join, and dedicated processes have no local client.
+	CommandClient ()->cstatic.state = ca_disconnected;
 	Cmd_AddCommand ("mod_surfhash", Mod_SurfHash_f);
 	Cmd_AddCommand ("connect", Host_Connect_f);
 	Cmd_AddCommand_Console ("reconnect", Host_Reconnect_f);
@@ -480,7 +483,7 @@ static void ConnectMap (const char *parms)
 const host_local_t cl_host = {
 	.models = &gl_model_view,
 	.loopback = &loop_driver,
-	.initCommands = RegisterCommands,
+	.initClient = InitLocalClient,
 	.resetDemos = Host_Resetdemos,
 	.confirmQuit = ConfirmQuit,
 	.quit = QuitClient,
