@@ -49,6 +49,7 @@ def main(checker):
         probe("struct Inner { mutable int x; }; struct Outer { Inner in; }; const Outer o{};", "|o")
         probe("using IntPtr = int*; const IntPtr p = nullptr;", "|p")
         probe("namespace s = qvr::seat; void f(){s::at(0);}", "@seat::at")
+        probe("void f(){int n=p->maxclients-1;while(i<=n){}}", "@loop:")
         probe("void f(){int n=p->maxclients+0;for(int i=0;i<n;++i){}}", "@loop:")
         probe("void f(){int n=int(p->maxclients);while(i<n){}}", "@loop:")
         probe("struct B { mutable int hp; }; const B box{};", "|box")

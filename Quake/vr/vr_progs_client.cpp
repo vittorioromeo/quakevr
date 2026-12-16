@@ -95,6 +95,11 @@ void compareModels(const char* const* names, int models, bool verbose, const cha
     }
     Con_Printf("%s; client: %d wrong\n", summary, clientWrong);
 }
+void finishLighting()
+{
+    brushes::syncLayouts();
+    brushlight::sync();
+}
 } // namespace
 
 void attachLocalView()
@@ -104,11 +109,7 @@ void attachLocalView()
             VR_ClientReliableStats,
             audio::reportLoops,
             clientprefs::joined,
-            []
-    {
-        brushes::syncLayouts();
-        brushlight::sync();
-    },
+            finishLighting,
             water::finishLoads,
             clearClients,
             beforeSpawn,

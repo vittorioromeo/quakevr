@@ -635,8 +635,12 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
                     const auto token = at(k);
                     if (token == "maxclients" && (at(k - 1) == "." || at(k - 1) == "->"))
                     {
-                        limit = (at(k + 1) == "+" && at(k + 2) == "0") || at(k + 1) == ";" || at(k + 1) == "}" ||
-                                at(k + 1) == "," || at(k + 1) == ")";
+                        // The first non-player edict is a lower bound for scanning the world.
+                        const bool afterPlayers = (at(k - 2) == "svs" || at(k - 2) == "cl") && at(k + 1) == "+" &&
+                                                  at(k + 2) == "1";
+                        const auto next         = at(k + 1);
+                        limit = !afterPlayers &&
+                                (next == "+" || next == "-" || next == ";" || next == "}" || next == "," || next == ")");
                         break;
                     }
                     if (token == "(" && at(k + 1) != ")" && at(k - 1) != "min" && at(k - 1) != "max" &&

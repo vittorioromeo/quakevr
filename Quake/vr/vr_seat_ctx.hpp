@@ -63,7 +63,7 @@ public:
     }
     [[nodiscard]] const entity_t* visible(int i) const
     {
-        return net_.visedicts[i];
+        return i >= 0 && i < visibleCount() ? net_.visedicts[i] : nullptr;
     }
     [[nodiscard]] const entity_t* statics() const
     {
