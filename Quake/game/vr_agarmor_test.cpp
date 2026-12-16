@@ -12,6 +12,7 @@
 #include "game_ent.h"
 
 #ifdef QVR_TESTS
+	#include "../vr/vr_view_probes.hpp"
 
 namespace
 {
@@ -266,14 +267,14 @@ float VR_ART_ClientWear (Ent c)
 	const FnFrame frame (fnum::VR_ART_ClientWear);
 	float w66, ternary, t0;
 	// float w66 = ragdollbone(c, '2 0 0', QVR_ARMOR_CLIENT);
-	w66 = bi::ragdollbone (c, glm::vec3 (2.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+	w66 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 2);
 	// return w66 < 0 ? -1 : w66 + ragdollbone(c, '3 0 0', QVR_ARMOR_CLIENT) * 4096;
 	if (w66 < 0.0f)
 	{
 		ternary = -1.0f;
 		return ternary;
 	}
-	t0 = bi::ragdollbone (c, glm::vec3 (3.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_) * 4096.0f;
+	t0 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 3) * 4096.0f;
 	ternary = w66 + t0;
 	return ternary;
 }
@@ -1292,15 +1293,13 @@ float VR_ART_Heard (Ent c, float wear)
 	t0 = qc::VR_ART_ClientWear (c) == wear;
 	if (QI (t0))
 	{
-		bi::ragdollbone (c, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F (OFS_RETURN) == E (c)->vr_ar_type;
+		t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 0) == E (c)->vr_ar_type;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		// ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_mask;
-		bi::ragdollbone (c, glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F (OFS_RETURN) == E (c)->vr_ar_mask;
+		t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (c.ed ()), 1) == E (c)->vr_ar_mask;
 	}
 	return t0 && t1;
 }
@@ -1968,15 +1967,13 @@ void VR_AgArmor_TestFrame ()
 	t0 = F (OFS_RETURN) == G->vr_art_cwear;
 	if (QI (t0))
 	{
-		bi::ragdollbone (Ent (c), glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F (OFS_RETURN) == E (c)->vr_ar_type;
+		t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (Ent (c).ed ()), 0) == E (c)->vr_ar_type;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		// ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_mask;
-		bi::ragdollbone (Ent (c), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F (OFS_RETURN) == E (c)->vr_ar_mask;
+		t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (Ent (c).ed ()), 1) == E (c)->vr_ar_mask;
 	}
 	heard = t0 && t1;
 	// if((find(world, classname, "vr_ar_debris") != world || !heard) && time < vr_art_until)
@@ -1987,8 +1984,8 @@ void VR_AgArmor_TestFrame ()
 		return;
 	}
 	// ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT), ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT), VR_ART_ClientWear(c),
-	t0 = bi::ragdollbone (Ent (c), glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-	t1 = bi::ragdollbone (Ent (c), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+	t0 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (Ent (c).ed ()), 0);
+	t1 = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (Ent (c).ed ()), 1);
 	F (OFS_RETURN) = qc::VR_ART_ClientWear (Ent (c));
 	// c.vr_ar_type, c.vr_ar_mask, vr_art_cwear));
 	bi::sprintf (qstr::enforcer_the_client_s_word_type, t0, t1, F (OFS_RETURN), E (c)->vr_ar_type, E (c)->vr_ar_mask, G->vr_art_cwear);

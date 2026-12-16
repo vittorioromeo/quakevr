@@ -37,7 +37,6 @@ server -> client ?clientLerp@hitmodel@qvr@@YA_NPEAUentity_s@@AEAUDrawnLerp@12@@Z
 server -> client ?clientParts@cheats@qvr@@YAXH_N@Z
 server -> client ?clientPoints@climbrope@qvr@@YAHHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?clientSites@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@PEBD@Z
-server -> client ?clientState@agarmor@qvr@@YAHHH@Z
 server -> client ?clientTool@geomodtrace@qvr@@YAXAEAUTally@testkit@2@AEBUWall@12@@Z
 server -> client ?compareWorld@brushlight@qvr@@YAXAEBUFace@12@AEBUMap@12@PEBI2AEAUWorldDiff@12@@Z
 server -> client ?connected@disarmview@qvr@@YA_NXZ
@@ -68,7 +67,6 @@ server -> client ?drawnAt@permanent@qvr@@YA_NHAEBU?$vec@$02M$0A@@glm@@_N@Z
 server -> client ?drawnBody@playerhit@qvr@@YA_NHAEBUPose@12@AEBU?$vec@$02M$0A@@glm@@AEAUSkeleton@avatar@2@AEAU45@@Z
 server -> client ?drawnBodyAnySeat@mpavatar@qvr@@YA_NHAEAUSkeleton@avatar@2@AEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?drawnBone@rig2@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@AEAU?$vec@$02M$0A@@4@@Z
-server -> client ?drawnCount@beastarmour@qvr@@YAH_N@Z
 server -> client ?drawnDiffers@brushlight@qvr@@YA_NAEBV?$Vector@UMap@brushlight@qvr@@@za@@@Z
 server -> client ?drawnHandFromHead@agarms@qvr@@YA_NHHAEAU?$vec@$02M$0A@@glm@@AEAH@Z
 server -> client ?drawnHandTurn@hitreact@qvr@@YA_NHHAEAU?$qua@M$0A@@glm@@@Z

@@ -34,6 +34,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #ifdef QVR_TESTS
+	#include "../vr/vr_move.hpp"
 	#include "../vr/vr_view_probes.hpp"
 
 namespace
