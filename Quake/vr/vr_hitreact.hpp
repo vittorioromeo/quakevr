@@ -58,8 +58,6 @@ bool boneKicks(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
 [[nodiscard]] bool bonesWanted(const entity_t* e);
 bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
 
-// vr_agarms: an armed humanoid's model's vertex `v`'s arm skin row (vr_agarms.hpp restRow). False: none.
-bool armSkinRow(const qmodel_t* model, const void* aliashdr, const ragdoll::Rig& rig, int v, glm::vec4& out);
 
 // The whole-model tilt (models with no rig, or vr_hit_react 2): `matrix` (R_EntityMatrix's) turned about the model's
 // feet. VR_AliasPreTransform's.

@@ -22,7 +22,7 @@
 #include "host.h"
 #include "vr_rigpose.hpp"
 
-#include "vr_agarms.hpp"
+#include "vr_arm_bindings.hpp"
 #include "vr_anchor.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_geom.hpp"

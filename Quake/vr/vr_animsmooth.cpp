@@ -858,10 +858,12 @@ void rigRest(SmoothModel& m, qmodel_t* model, const aliashdr_t* hdr, const RigFi
     const za::Vector<float>&     rebuildRms = fit.rebuildRms;
     m.rest.clear();
     m.rest.resize(static_cast<za::SizeT>(hdr->numverts_vbo) * restStride);
-    m.restMade     = za::max(m.restMade + 1u, 1u); // (hitbox9: serverBox's bone ranges made again)
-    m.restUploaded = false;
-    m.armSkin      = false;
-    m.legSkin      = false;
+    m.restMade      = za::max(m.restMade + 1u, 1u); // (hitbox9: serverBox's bone ranges made again)
+    m.restUploaded  = false;
+    const auto arms = agarms::restRows(model, hdr, rig);
+    m.armSkin       = !arms.rows.empty();
+    const auto legs = m.armSkin ? aglegs::restRows(model, hdr, rig) : za::Span<const glm::vec4>{};
+    m.legSkin       = false;
     m.swungVerts = m.fadedVerts = 0;
     m.rebuiltVerts = m.rebuildFaded = m.blendedVerts = 0;
     za::Vector<float> rms(static_cast<za::SizeT>(hdr->numverts_vbo));
@@ -880,13 +882,19 @@ void rigRest(SmoothModel& m, qmodel_t* model, const aliashdr_t* hdr, const RigFi
         r[2] = rebuilt[2u * static_cast<za::SizeT>(v) + 1u];
         // An armed humanoid's arm skin (vr_agarms): its fourth row (its arm's bones' weights; the shader's RigArm).
         r[3] = glm::vec4{0.f};
-        if (hitreact::armSkinRow(model, hdr, rig, v, r[3]))
+        if (m.armSkin)
         {
-            m.armSkin = true;
+            const auto idx = static_cast<za::SizeT>(v);
+            r[3]           = arms.rows[idx];
+            // RigArm reads the integer part as the offset, the fraction as the clavicle's share.
+            r[3].w = static_cast<float>(3 * rig.numBones) + 0.99f * za::clamp(arms.clav[idx], 0.f, 1.f);
         }
         // ... and its legs' (vr_aglegs: the codes past the arms', the shader's RigLeg; their rows after the arms').
-        if (m.armSkin && r[3].x < 0.5f && aglegs::restRow(model, hdr, rig, v, 3 * rig.numBones + agarms::blockRows, r[3]))
+        const auto vertex = static_cast<za::SizeT>(v);
+        if (r[3].x < 0.5f && vertex < legs.size() && legs[vertex].x >= 8.5f)
         {
+            r[3]      = legs[vertex];
+            r[3].w    = static_cast<float>(3 * rig.numBones + agarms::blockRows);
             m.legSkin = true;
         }
         m.rebuiltVerts += r[1].w >= 1.f ? 1 : 0;

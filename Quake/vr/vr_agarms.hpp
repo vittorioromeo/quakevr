@@ -18,8 +18,8 @@
 #pragma once
 
 #include "q_defs.h"
-#include "render.h"
-#include "gl_model.h"
+#include "vr_model_fwd.hpp"
+#include "vr_arm_bindings.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -212,11 +212,6 @@ enum Limit : int
     LimitJoint,    // vr_agarms_limits: its shoulder's cone and twist
 };
 
-// The rest data's fourth row for vertex `v` (vr_animsmooth.cpp, SmoothRest): x its chain (0 none; 1 + side * 4 + bone +
-// its blend to the next bone), y its share of the body as animated, z its rest normal (packed), w its arm rows' offset
-// from the bones' first. False: no arm skin on this model (all zero).
-bool restRow(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec, int v, glm::vec4& out);
-
 // relinkArms: `e`'s arms solved now onto `t` (posed: its bones as drawn; kick: their hit reactions, or null), its
 // weapons drawn on its hands. False: no skin (then the old way).
 bool solve(const entity_t*       e,
@@ -284,23 +279,6 @@ bool ragdollWrist(int num, const qmodel_t* model, int side, rigpose::Rigid& out)
 // kickInstance: `e`'s arm rows (blockRows, the poses' units), its model's skin's. False: none (its rest data has no skin).
 bool rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out);
 
-// A ragdoll's weapon on its hand (a stagger, a fall): its hand's grip frame (rest, model units) and the rig bone its
-// hand is on. False: none.
-bool ragdollGrip(const qmodel_t* model, int side, rigpose::Rigid& grip, int& bone);
-
-// The disarm volumes' (vr_disarmhull.cpp): arm `side`'s vertices (the model's) by part, as its skin weighs them on its
-// chain (0 the upper arm, 1 the forearm, 2 the hand): part 0 its hand (from halfway through the wrist's blend on), 1
-// its forearm (nearer the forearm's line than the upper arm's, up to the wholly hand's: the two overlap at the wrist),
-// 2 its upper arm's top (the tests: in neither). False: no skin made yet.
-bool armPart(const qmodel_t* model, int side, int part, const za::Vector<int>*& verts);
-
-// vr_agrunt_ragweapon_check: hand `side`'s vertices (wholly its hand's), the model's rest places (every vertex's) and
-// the hand's grip frame at rest (model units), as the posed arms hold a weapon in it. False: none.
-bool handSkin(const qmodel_t*               model,
-              int                           side,
-              const za::Vector<int>*&       verts,
-              const za::Vector<glm::vec3>*& rest,
-              rigpose::Rigid&               grip);
 
 // vr_agrunt_grip_fit: kind `kind`'s hand `side` at rest (its model's skin, made once one was drawn): its own frame (x
 // from the wrist to the hand's middle, y its elbow's hinge square to that) and its grip frame's turn (the rest

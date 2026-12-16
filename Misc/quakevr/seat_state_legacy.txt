@@ -995,12 +995,6 @@ Quake/vr/vr_agarmor_server.cpp|halfNames 1
 Quake/vr/vr_agarmor_server.cpp|numHalfNames 1
 Quake/vr/vr_agarmor_server.cpp|packRestCache 1
 Quake/vr/vr_agarms.cpp|@cl 9
-Quake/vr/vr_agarms.cpp|@r_refdef 1
-Quake/vr/vr_agarms.cpp|@seat::at 2
-Quake/vr/vr_agarms.cpp|@seat::current 1
-Quake/vr/vr_agarms.cpp|batch 1
-Quake/vr/vr_agarms.cpp|lodView 1
-Quake/vr/vr_agarms.cpp|soloJob 1
 Quake/vr/vr_agarms.cpp|state 1
 Quake/vr/vr_agbody.cpp|@cl 7
 Quake/vr/vr_agbody.cpp|agbodyState 1

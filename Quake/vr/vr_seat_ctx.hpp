@@ -101,6 +101,27 @@ const T& PerSeat<T, Lifetime::Managed, policy>::get(const SeatCtx& ctx) const
     return entries_[checked(ctx.index())].value;
 }
 
+// Only the active view's refdef lives outside the seat. A secondary view becomes usable
+// after its first render pass. Neither operation switches views or samples player input.
+[[nodiscard]] inline const refdef_t* activeViewOf(const Seat& owner)
+{
+    return &owner == &current() ? &r_refdef : nullptr;
+}
+template <class Fn>
+void forEachRenderView(Fn&& fn)
+{
+    const Seat& active = current();
+    fn(active.index, *activeViewOf(active));
+    for (int i = 0; i < maxSeats; ++i)
+    {
+        if (i == active.index || !plays(i))
+            continue;
+        const Seat& other = at(i);
+        if (other.refdefSet)
+            fn(i, other.refdef);
+    }
+}
+
 // A targeted event must never fall back to another seat. No network allocation or view switch.
 template <class Fn>
 void withLocalSeat(int i, Fn&& fn)
@@ -109,7 +130,7 @@ void withLocalSeat(int i, Fn&& fn)
         return;
     auto&     owner = at(i);
     glm::vec3 eye;
-    if (const auto* net = SeatCtx::sample(owner, &owner == &current() ? &r_refdef : nullptr, eye))
+    if (const auto* net = SeatCtx::sample(owner, activeViewOf(owner), eye))
         fn(SeatCtx{owner, *net, eye});
 }
 

@@ -708,6 +708,10 @@ def armed(s):
     humanoids' poses more often than the farthest's, nothing undecodable."""
     srv, a, b, ea, eb = join(s, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    since = srv.mark()
+    srv.cmd("vr_ragdoll_rig_hulls_test")
+    _, verdict = srv.wait(r"rig_hulls: [0-9]+ passed, [0-9]+ failed", 20, since, "server rig bindings")
+    s.check("the server can bind both hands before spawning the actors", ", 0 failed" in verdict, verdict)
     b.ent = eb
     a.cmd("god; notarget")
     b.cmd("god; notarget")

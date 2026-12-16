@@ -251,9 +251,7 @@ Quake/vr/vr_moss_catalog.cpp|catalog Process Texture overrides are shared by all
 Quake/vr/vr_moss_contact.cpp|serverFace SharedWorld The server reuses the overhead face polygon for bounded contacts until the map changes.
 Quake/vr/vr_adcrossbow.cpp|adcrossbowClientStateReset mem::Reset ClientState State registration for adcrossbow calls clear.
 Quake/vr/vr_adweapons.cpp|adweaponsClientStateReset mem::Reset ClientState State registration for adweapons calls clear.
-Quake/vr/vr_agarms.cpp|agarmsClientStateReset mem::Reset ClientWorld State registration for agarms calls clearEnts.
 Quake/vr/vr_agbody.cpp|agbodyClientStateReset mem::Reset ClientWorld State registration for agbody calls clearUppers.
-Quake/vr/vr_aglegs.cpp|aglegsClientStateReset mem::Reset ClientWorld State registration for aglegs calls clearEnts.
 Quake/vr/vr_amb_flies.cpp|clientStateReset mem::Reset ClientWorld State registration for ambflies calls clientReset.
 Quake/vr/vr_amb_webs.cpp|clientStateReset mem::Reset ClientWorld State registration for ambwebs calls clientReset.
 Quake/vr/vr_autopump.cpp|autopumpClientStateReset mem::Reset ClientWorld State registration for autopump calls clear.
@@ -610,3 +608,9 @@ Quake/vr/vr_reverse_geometry.cpp|geometry AssetCache Shared handle axes and pivo
 Quake/vr/vr_dazzle_test.cpp|sub TestFixture The single active studio test owns a subject and restores the edited keys.
 Quake/vr/vr_dazzle_test.cpp|test TestFixture The studio key test advances once per interactive frame.
 Quake/vr/vr_dazzle_test.cpp|sweep TestFixture The sweep measures successive loadouts on the studio subject.
+Quake/vr/vr_arm_skin.cpp|cache AssetCache Rest vertices and bone bindings belong to the loaded model and survive queued pose jobs. Clear on rig or model reload.
+Quake/vr/vr_agarms.cpp|armPoses ClientScene The animated arm pose and its reuse interval belong to the same entity across views.
+Quake/vr/vr_aglegs.cpp|legPoses ClientScene All views see the same planted feet and lean for each animated entity.
+Quake/vr/vr_aglegs.cpp|legModels AssetCache Leg skin weights are loaded once for each rig and invalidated on model reload.
+Quake/vr/vr_agarms.cpp|batch ClientScene The queued jobs reference the current scene's entities. Each worker owns a distinct job.
+Quake/vr/vr_agarms.cpp|soloJob ClientScene The immediate main-thread solve holds references to the current scene.

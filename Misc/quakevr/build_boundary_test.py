@@ -203,6 +203,11 @@ def main():
     check(client, render_generation)
     for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
         check(unit, render_generation, "no member named 'worldGeneration'")
+    scene = '#include "vr_client_scene.hpp"\nstruct Scene {}; qvr::mem::ClientScene<Scene> scene{"test"};\n'
+    check(client, scene)
+    check(client, scene + "auto second = scene;", "deleted")
+    for unit in ("vr/vr_startup.cpp", "vr/vr_server.cpp"):
+        check(unit, scene, "Client scene data belongs to a client module")
     check(client, device)
     check(client, device + "auto second = gpu;", "deleted")
     check("vr/vr_startup.cpp", process)
