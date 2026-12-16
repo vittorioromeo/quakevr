@@ -16,6 +16,11 @@
 #include "vr_main.hpp"
 #include "vr_dynres.hpp"
 #include "vr_perfrec.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_lighting.hpp"
+#include "vr_api_proto.h"
+#include "cmd.h"
+#include "Zancle/Math/Clamp.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -294,16 +299,108 @@ int depth()
 
     return glDepth;
 }
+// vr_test_dlights [<count> [<radius> [<distance>]]]: lasting dynamic lights as big as an explosion's, in a row before
+// the eyes, so the cost of big lights is measured on a still scene (a fight's explosions come and go); 0 removes them
+// (from agent/quest).
+void testDlights(const SeatCtx& ctx)
+{
+    constexpr int key       = -0x5E00;
+    constexpr int maxLights = 8;
+    const int     count     = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, maxLights) : 1;
+    const float   radius    = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 350.f;
+    const float   dist      = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 160.f;
+    if (!ctx.hasWorld())
+    {
+        Con_Printf("vr_test_dlights: no map\n");
+        return;
+    }
+    const seat::Scope scope{ctx.mutableSeat()};
+    for (dlight_t& d :
+         seat::netOf(ctx.mutableSeat()).dlights) // (the last ones out: only ours, never another light's slot taken to clear it)
+    {
+        if (d.key <= key && d.key > key - maxLights)
+        {
+            d.die    = 0.f;
+            d.radius = 0.f;
+        }
+    }
+    vec3_t fwd, right, up;
+    vec3_t angles;
+    VectorCopy(ctx.client().viewangles, angles);
+    AngleVectors(angles, fwd, right, up);
+    for (int i = 0; i < count; i++)
+    {
+        dlight_t* dl = CL_AllocDlight(key - i);
+        VectorMA((&ctx.eye().x), dist, fwd, dl->origin);
+        VectorMA(dl->origin, (static_cast<float>(i) - static_cast<float>(count - 1) * 0.5f) * 48.f, right, dl->origin);
+        dl->radius = radius;
+        dl->die    = static_cast<float>(ctx.client().time + 100000.0);
+        dl->decay  = 0.f;
+        VR_TuneDlight(QVR_DLIGHT_EXPLOSION, 0, dl);
+    }
+    Con_Printf("vr_test_dlights: %d of radius %.0f, %.0f ahead\n",
+               count,
+               static_cast<double>(radius),
+               static_cast<double>(dist));
+}
+
+// vr_dlights_list: the live dynamic lights, to tell whose lights a scene pays for (a negative key is the VR code's:
+// vr_emissive.cpp's kinds, the hands' screens, the flashlight; 0 an effect's; a positive one an entity's).
+void dlightsList(const SeatCtx& ctx)
+{
+    int n = 0;
+    for (int i = 0; i < MAX_DLIGHTS; ++i)
+    {
+        const auto& d = ctx.lights()[i];
+        if (d.die < ctx.client().time || d.radius <= 0.f)
+        {
+            continue;
+        }
+        vec3_t to;
+        VectorSubtract(d.origin, (&ctx.eye().x), to);
+        Con_Printf("vr_dlights_list: key %d radius %.0f distance %.0f colour %.2f %.2f %.2f\n",
+                   d.key,
+                   static_cast<double>(d.radius),
+                   static_cast<double>(VectorLength(to)),
+                   static_cast<double>(d.color[0]),
+                   static_cast<double>(d.color[1]),
+                   static_cast<double>(d.color[2]));
+        n++;
+    }
+    Con_Printf("vr_dlights_list: %d live\n", n);
+}
+
 void cpuFrame(za::U64 serial, double start, double period, double host, double busy, const za::I64 (&ns)[PhaseCount], bool pending)
 {
     if (bench::recording)
         bench::frame(period, host, busy, ns);
-    if (perfrec::on || vr_perf_record.value != 0.f)
-        perfrec::frame(serial, start, period, host, busy, ns, vr_profcounts.drawcalls, pending);
+    const bool active = perfrec::recording();
+    if (!active && vr_perf_record.value == 0.f)
+        return;
+    perfrec::FrameView view;
+    view.renderer = gl_renderer;
+    if (active)
+    {
+        view.scale     = dynres::scale();
+        view.drawcalls = vr_profcounts.drawcalls;
+        view.unlit     = lighting::takeWorldUnlitViews();
+        view.split     = lighting::takeWorldSplitViews();
+        seat::forEachLocalSeat([&](const SeatCtx& ctx)
+        {
+            if (!view.map)
+                view.map = ctx.client().mapname;
+            for (int i = 0; i < MAX_DLIGHTS; ++i)
+            {
+                const auto& d = ctx.lights()[i];
+                view.lights += d.die >= ctx.client().time && d.radius > 0.f ? 1 : 0;
+            }
+        });
+    }
+    perfrec::frame(serial, start, period, host, busy, ns, view, pending);
 }
 void gpuFrame(za::U64 serial, const double (*ms)[PhaseCount], double span, double eyes, bool kept)
 {
-    if (!ms || perfrec::on)
+    if (!ms || perfrec::recording())
         perfrec::gpu(serial, ms ? *ms : nullptr, span);
     if (!kept)
         return;
@@ -315,6 +412,8 @@ void gpuFrame(za::U64 serial, const double (*ms)[PhaseCount], double span, doubl
 void initView()
 {
     perfrec::init();
+    Cmd_AddCommand("vr_test_dlights", [] { seat::withLocalSeat(Cmd_LocalSeat(), testDlights); });
+    Cmd_AddCommand("vr_dlights_list", [] { seat::withLocalSeat(Cmd_LocalSeat(), dlightsList); });
     static constexpr View
         view{beginFrame,
              [] { return bool(vrActive()); },
@@ -341,10 +440,10 @@ void initView()
              perfrec::tagOf,
              perfrec::scopeBegin,
              perfrec::scopeEnd,
-             [] { return perfrec::on; },
+             [] { return perfrec::recording(); },
              []
     {
-        return perfrec::on || vr_perf_record.value != 0.f || bench::recording ||
+        return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording ||
                (static_cast<int>(r_perf_off.value) & 268435456);
     },
              cpuFrame,

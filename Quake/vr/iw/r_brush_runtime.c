@@ -460,7 +460,7 @@ void R_RuntimeBrushLightmapPart (int slot, const unsigned *texels, const int *li
 		R_RuntimeBrushLightmapWrite (lightmap_texture, lightmap_data, x, y, texels, lightpart);
 	if (lux && lux_texture && lux_data)
 		R_RuntimeBrushLightmapWrite (lux_texture, lux_data, x, y, lux, luxpart);
-	if (vr_perf_recording) // QVR: the perf recorder (its time is the driver's, later: a count)
+	if (VR_PerfRecording()) // QVR: the perf recorder (its time is the driver's, later: a count)
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "runtime brush");
 }
 
@@ -524,7 +524,7 @@ void R_WorldLightmapWrite (const int rect[4], const unsigned *texels)
 	GL_Bind (GL_TEXTURE0, NULL);
 	GL_Bind (GL_TEXTURE0, lightmap_texture);
 	glTexSubImage2D (GL_TEXTURE_2D, 0, rect[0], rect[1], rect[2], rect[3], GL_RGBA, GL_UNSIGNED_BYTE, texels);
-	if (vr_perf_recording)
+	if (VR_PerfRecording())
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "world relight");
 }
 

@@ -122,7 +122,7 @@ sfxcache_t *S_LoadSound (sfx_t *s) // QVR: the perf recorder's sound loads (the 
 	double		t0;
 	sfxcache_t	*loaded;
 
-	if (!vr_perf_recording || !VR_OnMainThread () || Cache_Check (&s->cache))
+	if (!VR_PerfRecording() || !VR_OnMainThread () || Cache_Check (&s->cache))
 		return S_LoadSoundRun (s);
 	t0 = Sys_DoubleTime ();
 	loaded = S_LoadSoundRun (s);

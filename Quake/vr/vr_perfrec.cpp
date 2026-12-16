@@ -7,12 +7,9 @@
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "client.h"
-#include "glquake.h"
 #include "SDL_atomic.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcspn.hpp"
@@ -20,10 +17,7 @@
 #include "vr_profile.h"
 #include "vr_profile.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
-#include "vr_dynres.hpp"
-#include "vr_lighting.hpp"
 #include "vr_alloccount.hpp"
-#include "vr_api_proto.h"
 #include "vr_tunables_api.hpp"
 #include "vr_stats.hpp"
 
@@ -39,15 +33,12 @@
 #include <stdio.h>
 #include <time.h>
 
-extern "C"
-{
-    int vr_perf_recording = 0;
-}
+#include "vr_process.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
 
 namespace qvr::perfrec
 {
 
-bool on = false;
 
 namespace
 {
@@ -111,20 +102,21 @@ struct Pending
 
 struct Recorder
 {
-    FILE*        file{nullptr};
-    char         path[MAX_OSPATH]{};
-    Row          ring[ringSize];
-    za::U64      nextWrite{0}; // the next serial to write (0: none yet)
-    za::U64      newest{0};
-    int          unflushed{0};
-    za::U64      rows{0};
-    za::U64      allocs0{0};
-    double       started{0.0};
-    SDL_SpinLock lock{0};
-    Pending      pending;
-    int          scopeOpen[VR_PERF_KINDS]{}; // the main thread's tagged scopes open (only the outermost counts)
+    za::Atomic<int> enabled{0};
+    FILE*           file{nullptr};
+    char            path[MAX_OSPATH]{};
+    Row             ring[ringSize];
+    za::U64         nextWrite{0}; // the next serial to write (0: none yet)
+    za::U64         newest{0};
+    int             unflushed{0};
+    za::U64         rows{0};
+    za::U64         allocs0{0};
+    double          started{0.0};
+    SDL_SpinLock    lock{0};
+    Pending         pending;
+    int             scopeOpen[VR_PERF_KINDS]{}; // the main thread's tagged scopes open (only the outermost counts)
 };
-Recorder rec;
+mem::Process<Recorder> rec;
 
 // The frames since the last vr_perf_mark, summed up on the console at the next mark or the recording's end: the numbers
 // of an A/B without the CSV (a release APK is not debuggable: `run-as` can't read the app's files; the console reaches
@@ -140,7 +132,7 @@ struct Segment
     float period[segmentFrames]{};
     float gpu[segmentFrames]{};
 };
-Segment segment;
+mem::Process<Segment> segment;
 
 // The q quantile of a segment's n values (sorted here, in place).
 float quantileOf(float* v, int n, float q)
@@ -262,13 +254,13 @@ void appendDetail(Pending& p, const char* kind, const char* name, double ms)
     return out;
 }
 
-void writeHeader()
+void writeHeader(const char* renderer)
 {
     FILE*        f   = rec.file;
     const time_t now = time(nullptr);
     char         when[64];
     strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", localtime(&now));
-    fprintf(f, "# Quake VR perf recording (vr_perf_record), %s; GL %s\n", when, gl_renderer ? gl_renderer : "?");
+    fprintf(f, "# Quake VR perf recording (vr_perf_record), %s; GL %s\n", when, renderer ? renderer : "?");
     // (the Quest's: tuning constants mostly, found by their stand-ins: C4q, Cvar_FindVar never found them)
     const char* const quest[] = {"vr_gles_define",
                                  "vr_dlight_falloff",
@@ -404,7 +396,7 @@ void drain(za::U64 forceUpTo)
     }
 }
 
-void perfrecStart()
+void perfrecStart(const char* renderer)
 {
     char dir[MAX_OSPATH];
 #ifdef __ANDROID__
@@ -428,7 +420,7 @@ void perfrecStart()
         return;
     }
     setvbuf(rec.file, nullptr, _IOFBF, 1 << 16);
-    writeHeader();
+    writeHeader(renderer);
     rec.nextWrite   = 0;
     rec.newest      = 0;
     rec.rows        = 0;
@@ -445,15 +437,13 @@ void perfrecStart()
     SDL_AtomicLock(&rec.lock);
     rec.pending = Pending{};
     SDL_AtomicUnlock(&rec.lock);
-    on                = true;
-    vr_perf_recording = 1;
+    rec.enabled.store<za::MemoryOrder::Release>(1);
     Con_Printf("vr_perf_record: recording to %s\n", rec.path);
 }
 
 void stop()
 {
-    on                = false;
-    vr_perf_recording = 0;
+    rec.enabled.store<za::MemoryOrder::Release>(0);
     if (!rec.file)
     {
         return;
@@ -481,7 +471,7 @@ int tagOf(const char* name)
 
 bool scopeBegin(int kind)
 {
-    if (!on || kind < 0 || kind >= VR_PERF_KINDS || rec.scopeOpen[kind])
+    if (!recording() || kind < 0 || kind >= VR_PERF_KINDS || rec.scopeOpen[kind])
     {
         return false; // (one of its kind open already: the outermost counts)
     }
@@ -504,10 +494,10 @@ void frame(za::U64 serial,
            double  hostMs,
            double  busyMs,
            const za::I64 (&phaseNs)[profile::PhaseCount],
-           int  drawcalls,
-           bool gpuPending)
+           const FrameView& view,
+           bool             gpuPending)
 {
-    if (on)
+    if (recording())
     {
         if (rec.started == 0.0)
         {
@@ -529,19 +519,16 @@ void frame(za::U64 serial,
         {
             r.cpuMs[i] = static_cast<float>(static_cast<double>(phaseNs[i]) / 1e6);
         }
-        r.gpuState  = gpuPending ? 0 : 2;
-        r.scale     = dynres::scale();
-        r.drawcalls = drawcalls;
-        for (const dlight_t& d : cl_dlights)
-        {
-            r.dlights += d.die >= cl.time && d.radius > 0.f ? 1 : 0;
-        }
-        r.unlit              = lighting::takeWorldUnlitViews();
-        r.split              = lighting::takeWorldSplitViews();
+        r.gpuState           = gpuPending ? 0 : 2;
+        r.scale              = view.scale;
+        r.drawcalls          = view.drawcalls;
+        r.dlights            = view.lights;
+        r.unlit              = view.unlit;
+        r.split              = view.split;
         const za::U64 allocs = allocsNow();
         r.allocs             = allocs - za::min(allocs, rec.allocs0);
         rec.allocs0          = allocs;
-        q_strlcpy(r.map, cl.mapname[0] ? cl.mapname : "-", sizeof r.map);
+        q_strlcpy(r.map, view.map && view.map[0] ? view.map : "-", sizeof r.map);
         SDL_AtomicLock(&rec.lock);
         Pending p   = rec.pending;
         rec.pending = Pending{};
@@ -570,12 +557,12 @@ void frame(za::U64 serial,
     }
 
     // The setting, latched here: a file begun or ended between frames.
-    const bool want = vr_perf_record.value != 0.f && cls.state != ca_dedicated;
-    if (want && !on)
+    const bool want = vr_perf_record.value != 0.f;
+    if (want && !recording())
     {
-        perfrecStart();
+        perfrecStart(view.renderer);
     }
-    else if (!want && on)
+    else if (!want && recording())
     {
         stop();
     }
@@ -583,7 +570,7 @@ void frame(za::U64 serial,
 
 void gpu(za::U64 serial, const double* phaseMs, double spanMs)
 {
-    if (!on || serial == 0)
+    if (!recording() || serial == 0)
     {
         return;
     }
@@ -608,90 +595,22 @@ void gpu(za::U64 serial, const double* phaseMs, double spanMs)
     drain(0);
 }
 
-// vr_test_dlights [<count> [<radius> [<distance>]]]: lasting dynamic lights as big as an explosion's, in a row before
-// the eyes, so the cost of big lights is measured on a still scene (a fight's explosions come and go); 0 removes them
-// (from agent/quest).
-void testDlights_f()
-{
-    constexpr int key       = -0x5E00;
-    constexpr int maxLights = 8;
-    const int     count     = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, maxLights) : 1;
-    const float   radius    = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 350.f;
-    const float   dist      = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 160.f;
-    if (!cl.worldmodel)
-    {
-        Con_Printf("vr_test_dlights: no map\n");
-        return;
-    }
-    for (dlight_t& d : cl_dlights) // (the last ones out: only ours, never another light's slot taken to clear it)
-    {
-        if (d.key <= key && d.key > key - maxLights)
-        {
-            d.die    = 0.f;
-            d.radius = 0.f;
-        }
-    }
-    vec3_t fwd, right, up;
-    AngleVectors(cl.viewangles, fwd, right, up);
-    for (int i = 0; i < count; i++)
-    {
-        dlight_t* dl = CL_AllocDlight(key - i);
-        VectorMA(r_refdef.vieworg, dist, fwd, dl->origin);
-        VectorMA(dl->origin, (static_cast<float>(i) - static_cast<float>(count - 1) * 0.5f) * 48.f, right, dl->origin);
-        dl->radius = radius;
-        dl->die    = static_cast<float>(cl.time + 100000.0);
-        dl->decay  = 0.f;
-        VR_TuneDlight(QVR_DLIGHT_EXPLOSION, 0, dl);
-    }
-    Con_Printf("vr_test_dlights: %d of radius %.0f, %.0f ahead\n",
-               count,
-               static_cast<double>(radius),
-               static_cast<double>(dist));
-}
-
-// vr_dlights_list: the live dynamic lights, to tell whose lights a scene pays for (a negative key is the VR code's:
-// vr_emissive.cpp's kinds, the hands' screens, the flashlight; 0 an effect's; a positive one an entity's).
-void dlightsList_f()
-{
-    int n = 0;
-    for (const dlight_t& d : cl_dlights)
-    {
-        if (d.die < cl.time || d.radius <= 0.f)
-        {
-            continue;
-        }
-        vec3_t to;
-        VectorSubtract(d.origin, r_refdef.vieworg, to);
-        Con_Printf("vr_dlights_list: key %d radius %.0f distance %.0f colour %.2f %.2f %.2f\n",
-                   d.key,
-                   static_cast<double>(d.radius),
-                   static_cast<double>(VectorLength(to)),
-                   static_cast<double>(d.color[0]),
-                   static_cast<double>(d.color[1]),
-                   static_cast<double>(d.color[2]));
-        n++;
-    }
-    Con_Printf("vr_dlights_list: %d live\n", n);
-}
-
 void init()
 {
     Cmd_AddCommand("vr_perf_mark",
                    []
     {
         VR_PerfEvent(VR_PERF_MARK, 0.0, Cmd_Argc() > 1 ? Cmd_Args() : "mark");
-        if (!on)
+        if (!recording())
         {
             Con_Printf("vr_perf_mark: not recording (vr_perf_record 1)\n");
         }
     });
-    Cmd_AddCommand("vr_test_dlights", testDlights_f);
-    Cmd_AddCommand("vr_dlights_list", dlightsList_f);
 }
 
 void xrFrame(int missed, double periodMs)
 {
-    if (!on)
+    if (!recording())
     {
         return;
     }
@@ -702,14 +621,17 @@ void xrFrame(int missed, double periodMs)
 }
 
 } // namespace qvr::perfrec
+extern "C" int VR_PerfRecording()
+{
+    return qvr::perfrec::rec.enabled.load<za::MemoryOrder::Acquire>();
+}
+
 
 extern "C" void VR_PerfEvent(int kind, double ms, const char* name)
 {
     using namespace qvr::perfrec;
-    if (!on || kind < 0 || kind >= VR_PERF_KINDS)
-    {
+    if (kind < 0 || kind >= VR_PERF_KINDS || !recording())
         return;
-    }
     SDL_AtomicLock(&rec.lock);
     Pending& p = rec.pending;
     ++p.count[kind];

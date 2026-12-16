@@ -249,7 +249,7 @@ client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_m
 shared process vr/vr_modelmetadata
 shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
 client local vr/vr_monstermods vr/vr_motion_child vr/vr_music vr/vr_normalmaps vr/vr_obs vr/vr_painknock
-client local vr/vr_pbr vr/vr_perfrec vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
+client local vr/vr_pbr vr/vr_permdecals vr/vr_posebones vr/vr_posecheck vr/vr_posemotion
 client local vr/vr_rangerhead vr/vr_reflex vr/vr_relight_bsp vr/vr_relight_glow vr/vr_relight_maps
 client local vr/vr_relight_process vr/vr_relight_tool vr/vr_relight_vis vr/vr_reloadsys vr/vr_renderdoc
 client local vr/vr_retrolight vr/vr_ribbons vr/vr_rig2 vr/vr_rig2_check vr/vr_rig2_game
@@ -322,7 +322,7 @@ shared process vr/vr_modelcache vr/vr_fixedclock vr/vr_startup vr/vr_startlog
 shared stateless vr/vr_wav vr/vr_zancle
 client local vr/vr_armourstudio_gizmo vr/vr_armourstudio_window vr/vr_doom vr/vr_flail vr/vr_flatgrenade
 client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_client vr/vr_profile_panel
-shared process vr/vr_profile_systems vr/vr_profile
+shared process vr/vr_profile_systems vr/vr_profile vr/vr_perfrec
 server authoritative vr/vr_profile_server
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
 client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick

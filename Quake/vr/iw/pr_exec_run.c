@@ -129,7 +129,7 @@ void PR_ExecuteProgram (func_t fnum)
 	const qboolean outer_sv = vm->depth == 0;
 	if (outer_sv) // QVR: QuakeC is between broadcast messages (a full sv.datagram drops whole ones)
 		VR_BroadcastQCRun ();
-	if ((vr_profile_on || vr_perf_recording) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
+	if ((vr_profile_on || VR_PerfRecording()) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
 	{
 		vr_profile_inqc = 1;
 		VR_ProfileBegin ("quakec");

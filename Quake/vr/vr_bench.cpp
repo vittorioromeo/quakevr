@@ -860,7 +860,7 @@ void loadMark(const char* stage)
 
 void loadWork(const char* what, double seconds)
 {
-    if (vr_perf_recording)
+    if (VR_PerfRecording())
         VR_PerfEvent(VR_PERF_WORK, seconds * 1000.0, what);
 }
 
@@ -870,7 +870,7 @@ void loadCommand(const char* what)
     {
         collect(true, "a map load's command");
     }
-    if (vr_perf_recording)
+    if (VR_PerfRecording())
         VR_PerfEvent(VR_PERF_MAP, 0.0, what);
 }
 
