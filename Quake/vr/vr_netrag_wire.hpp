@@ -67,5 +67,35 @@ inline void printPose(const char*         side,
 }
 
 
-void logServer(int seat, float radius, double& lastClock);
+struct BodyLog
+{
+    double seconds{0.0}; // (0: off) the log's length in its side's game time ...
+    double start{-1.0};  // ... from its first frame's
+    float  radius{400.f};
+    double lastClock{-1.0};
+    void   begin(double duration, float range, const char* side)
+    {
+        seconds = duration;
+        radius  = range;
+        start = lastClock = -1.0;
+        Con_Printf("mp_bodylog: seconds=%.1f radius=%.0f side=%s\n", seconds, radius, side);
+    }
+    bool sample(double time, double minStep)
+    {
+        if (time < 0 || seconds <= 0 || time <= lastClock || time - lastClock < minStep)
+            return false;
+        if (start < 0)
+            start = time;
+        if (time - start > seconds)
+        {
+            seconds = 0;
+            Con_Printf("mp_bodylog: done\n");
+            return false;
+        }
+        lastClock = time;
+        return true;
+    }
+};
+// Listen-server request from the selected local seat. Dedicated commands name a player explicitly.
+void startHostedLog(int seat, double seconds, float radius);
 } // namespace qvr::netrag

@@ -155,7 +155,8 @@ void updateRecoveries()
                                  qcvm->time + host_frametime,
                                  0,
                                  0,
-                                 limbsBleed(ent, rec.since));
+                                 limbsBleed(ent, rec.since),
+                                 false);
         i++;
     }
 }
@@ -818,7 +819,8 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
                              qcvm->time + host_frametime,
                              0,
                              0,
-                             limbsBleed(ent, rec.since));
+                             limbsBleed(ent, rec.since),
+                             false);
 }
 
 } // namespace

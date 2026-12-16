@@ -85,6 +85,10 @@ public:
     {
         return net_.cstatic.state == ca_connected && net_.cstatic.netcon;
     }
+    [[nodiscard]] bool receivingLiveUpdates() const
+    {
+        return net_.cstatic.state == ca_connected && !net_.cstatic.demoplayback;
+    }
     [[nodiscard]] bool isRemoteClient() const;
 };
 

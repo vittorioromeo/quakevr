@@ -385,7 +385,6 @@ void init()
     Cmd_AddCommand("vr_meleeaudit_log", log_f);
     Cmd_AddCommand("vr_meleeaudit_shots", shots_f);
     Cmd_AddCommand("vr_unarmedtell_test", unarmedTest_f);
-    initView();
 #ifndef QVR_NO_TESTS
     // vr_swingpath_old 0|1: a swing's weapon between its keys as it was (the keys' numbers mixed on the swing: the
     // path left the plane of the two posed poses) for a before and after (ROUND28 "swings"). Not kept.

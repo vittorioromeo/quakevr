@@ -4245,10 +4245,11 @@ Open:
 His words (2026-11-20): "Ragdolls don't seem to be synchronized. Especially in coop, they should be, for active
 ragdolls, etc." and "Can you check if props and other physics entities are synchronized? They also should."
 
-**How it was measured.** `vr_mp_bodylog <seconds> [radius]` (vr_netragdoll.cpp) logs each tick the physics things
-near the player: a listen host the server's truth (each entity's origin and angles, each ragdoll part's joint and turn
-at its step's time), a remote client what it draws (the entities' drawn places at its interpolation clock, a ragdoll's
-drawn parts, or for one drawn animated the rig bones its frame places). `mp_test.py ragsync`: a VR listen host A and a
+**Body logging.** Run `vr_mp_bodylog <seconds> [radius]` from a local view. A listen server records the
+selected seat's nearby bodies each simulation tick. A remote client records the entities and joint transforms
+it draws at that seat's interpolation time. On a dedicated server, use
+`vr_mp_bodylog <seconds> <radius> <player number>` with a connected player numbered from 1. Logs stop on
+map change or disconnect. `mp_test.py ragsync`: a VR listen host A and a
 flat client B side by side in vrtesthall; the same play twice (a grunt knocked down: an active ragdoll; killed: a dead
 one; a crate and a knight's sword thrown tumbling; another grunt knocked down and gibbed), the ragdolls out of B's
 snapshot (`vr_net_ragdolls 0`, as before) and in it; each of B's samples against A's at the same server time
@@ -4273,13 +4274,16 @@ loopback (the harness's), interpolation delay 0.12-0.25 s.
 
 **The design (built).**
 - **The server's ragdolls are authoritative**; a client simulates none (its game has no Box3D world of a remote server).
-- **One record per ragdoll** in each remote client's snapshot: key `netsnap::ragKey + entity` (a sixth key class),
-  QVR_SVC_RAGPOSE: its part count, the authored-rig bit, the cut bones, bleeds, scale, its step's time (ms), the root
-  part's place (int32 eighths) and every part's turn (smallest three, 15 bits each: 0.005 degrees), the others' places
-  from the root (int16 eighths). 18 + 12 bytes a part: a grunt (20 parts) 270 B, a player's body similar.
-- **PVS-culled** (the entity in the client's sight: scopedInSight), **delta-coded** with the other records (a part's
-  bytes in 8-byte groups), and **a settled ragdoll costs nothing**: its record is unchanged, the time too (a republish,
-  asleep, keeps the last real publish's: ragdoll::serverPose). Measured: 0 B over 2 s once settled.
+- **One record per visible ragdoll** uses `netsnap::ragKey + entity`. `QVR_SVC_RAGPOSE` includes the part
+  count, rig type, cut and bleeding flags, optional scale, step time in milliseconds and root position in
+  eighths of a unit. Each turn uses a four-byte quaternion with three ten-bit components. Child offsets
+  normally use three signed bytes in thirds of a unit. A bit mask selects larger offsets in 16-bit eighths.
+  A recipient holding a limb gets its hand position too.
+- **Resting bodies.** Sleeping bodies keep the last published timestamp. For an unheld corpse with residual
+  solver motion, `ragdoll::server::snapshotPose` can reuse the previous network pose while every part stays
+  within 0.125 units and 0.5 degrees of that pose. Slow drift accumulates against the last selected pose.
+  A grab, cut, rig change or transition to sleep sends the current pose. Simulation, hit testing and local
+  rendering always use the full pose. The remote snapshot format is unchanged.
 - **The priority accumulator**: the moving ones' changed records under `vr_net_ragdoll_bytes` (400) a snapshot, nearest,
   ahead and longest waiting first (netsnap holdRagdolls: the rest held as the base's, their wait raising their
   priority). **They take from the ragdolls only** (ragsync2): in the encoder a ragdoll's changed record is chosen after
@@ -4287,7 +4291,7 @@ loopback (the harness's), interpolation delay 0.12-0.25 s.
   rule (no bucket debt), and under his `vr_net_rate` only from what his bucket would spill by his next datagram (what it
   cannot hold anyway): the others never wait behind them, in that datagram or the ones after. A heavy fight that fills
   his link starves the ragdolls (drawn between the poses they have), not the entities.
-- **The client** keeps each ragdoll's last 24 poses with their server times (a third of a second: past the
+- **The client** keeps each ragdoll's last 40 poses with their server times (over half a second at 72 Hz, past the
   interpolation buffer's longest delay) and draws it between the two around the clock its entities are drawn at, each
   part slerped, through the listen host's own drawing (ragdoll::publishNet, swapModels, skinned models, the death view's
   hidden head, mpslide's dead player's body). A rig that doesn't fit his (another part count) is drawn animated.

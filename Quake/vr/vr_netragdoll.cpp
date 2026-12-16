@@ -2,7 +2,7 @@
 
 #include "vr_netrag_wire.hpp"
 #include "vr_svstatus.hpp"
-#include "vr_seat_ctx.hpp"
+#include "vr_players_iter.hpp"
 #include "vr_netragdoll.hpp"
 #include "q_types.h"
 #include "vr_netquat.hpp"
@@ -35,19 +35,10 @@
 #include "vr_netsnap_client.hpp"
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Acos.hpp"
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/Llround.hpp"
-#include "Zancle/Math/Lround.hpp"
-#include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 
 
 namespace qvr::netrag
@@ -91,23 +82,20 @@ struct Ring
 };
 struct ClientRags
 {
+    BodyLog          log;
     za::Vector<Ring> rings;
     za::U32          stamp{0};
     long long        parsed{0}, rejected{0}; // records read, and those whose rig did not fit (drawn animated)
 };
-struct SeatNetRagdoll // the seat's (seat::Part::NetRagdoll; splitscreen phase 5)
+ClientRags& rags(const SeatCtx& ctx)
 {
-    ClientRags clientRags;
-};
-SeatNetRagdoll& seatNetRagdoll()
-{
-    return qvr::seat::part<SeatNetRagdoll>(qvr::seat::current(), qvr::seat::Part::NetRagdoll);
+    return seat::part<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
 }
 
-[[nodiscard]] Ring* ringOf(int num, bool make)
+[[nodiscard]] Ring* ringOf(ClientRags& state, int num, bool make)
 {
     Ring* free = nullptr;
-    for (Ring& r : seatNetRagdoll().clientRags.rings)
+    for (Ring& r : state.rings)
     {
         if (r.num == num)
         {
@@ -121,8 +109,8 @@ SeatNetRagdoll& seatNetRagdoll()
     }
     if (!free)
     {
-        seatNetRagdoll().clientRags.rings.emplaceBack();
-        free = &seatNetRagdoll().clientRags.rings.back();
+        state.rings.emplaceBack();
+        free = &state.rings.back();
     }
     *free     = Ring{};
     free->num = num;
@@ -154,15 +142,6 @@ void dropRing(Ring& r)
 
 // ---- vr_mp_bodylog ---------------------------------------------------------------------------------------------------
 
-struct BodyLog
-{
-    double seconds{0.0}; // (0: off) the log's length in its side's game time ...
-    double start{-1.0};  // ... from its first frame's
-    float  radius{400.f};
-    double lastClock{-1.0};
-};
-BodyLog bodyLog; // seat-shared: a debug log's (one at a time)
-
 void bodylog_f()
 {
     if (Cmd_Argc() < 2)
@@ -172,25 +151,25 @@ void bodylog_f()
             "mp_bp lines; a server's as it has them, a remote client's as it draws them)\n");
         return;
     }
-    bodyLog.seconds   = Q_atof(Cmd_Argv(1));
-    bodyLog.start     = -1.0;
-    bodyLog.radius    = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 400.f;
-    bodyLog.lastClock = -1.0;
-    Con_Printf("mp_bodylog: seconds=%.1f radius=%.0f side=%s\n",
-               bodyLog.seconds,
-               bodyLog.radius,
-               svstatus::local().active ? "sv" : "cl");
+    const double seconds = Q_atof(Cmd_Argv(1));
+    const float  radius  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 400.f;
+    const int    seatId  = Cmd_LocalSeat();
+    if (svstatus::local().active)
+        startHostedLog(seatId, seconds, radius);
+    else
+        seat::withLocalSeat(seatId, [&](const SeatCtx& ctx) { rags(ctx).log.begin(seconds, radius, "cl"); });
 }
 
-void logClient()
+void logClient(const SeatCtx& ctx, ClientRags& state)
 {
-    const double t = netsnap::interpActive() ? netsnap::interpTime() : cl.time;
-    if (t - bodyLog.lastClock < 1.0 / 144.0)
-    {
+    auto& bodyLog = state.log;
+    if (bodyLog.seconds <= 0 || ctx.viewEntity() <= 0 || ctx.viewEntity() >= ctx.client().num_entities)
         return;
-    }
-    bodyLog.lastClock = t;
-    for (const Ring& r : seatNetRagdoll().clientRags.rings)
+    const auto   clock = netsnap::drawClock(ctx);
+    const double t     = clock.time;
+    if (!bodyLog.sample(t, 1.0 / 144.0))
+        return;
+    for (const Ring& r : state.rings)
     {
         if (r.num != 0 && r.n > 0)
         {
@@ -200,13 +179,14 @@ void logClient()
                        r.at(0).time,
                        r.at(r.n - 1).time,
                        r.n,
-                       netsnap::interpActive() ? 1 : 0);
+                       clock.interpolated ? 1 : 0);
         }
     }
-    const float* me = cl_entities[cl.viewentity].origin;
-    for (int num = cl.maxclients + 1; num < cl.num_entities; num++)
+    const float* me = ctx.entities()[ctx.viewEntity()].origin;
+    for (const entity_t& ent : nonPlayerEntities(ctx))
     {
-        entity_t* e = &cl_entities[num];
+        const auto* e   = &ent;
+        const int   num = static_cast<int>(e - ctx.entities());
         if (!e->model || e->model->name[0] == '*' || e->model->type != mod_alias || !near(e->origin, me, bodyLog.radius))
         {
             continue;
@@ -219,7 +199,7 @@ void logClient()
             *hash = 0; // (its skinned copy drawn: the .mdl's name)
         }
         int way = 4, samples = 0, restarts = 0, why = 0; // (mpopen: how it was interpolated, after rag=)
-        static_cast<void>(netsnap::interpWay(num, way, samples, restarts, why));
+        static_cast<void>(netsnap::interpWay(ctx, num, way, samples, restarts, why));
         Con_Printf("mp_bl: side=cl t=%.4f n=%d m=%s o=%.2f,%.2f,%.2f a=%.2f,%.2f,%.2f rag=%d way=%d h=%d rs=%d why=%d\n",
                    t,
                    num,
@@ -274,40 +254,6 @@ void logClient()
             printPart("cl", t, num, b, pivot, turn * rot, "anim");
         }
     }
-}
-
-// vr_netrag_selftest: the message written and read back (a quaternion's smallest three, the places' eighths).
-void selftest_f()
-{
-    testkit::Tally tally;
-    const auto     check = [&](const char* what, bool ok, float got)
-    {
-        tally.check(ok);
-        Con_Printf("netrag selftest: %s %s (%.5f)\n", what, ok ? "ok" : "FAILED", got);
-    };
-    byte  data[64];
-    float worst = 0.f;
-    for (int i = 0; i < 200; i++)
-    {
-        const float a = static_cast<float>(i) * 0.37f, b = static_cast<float>(i) * 1.13f, c = static_cast<float>(i) * 0.71f;
-        const glm::quat q = glm::normalize(
-            glm::quat{glm::vec3{a, b, c}} * glm::quat{za::cos(a), za::sin(b), -za::sin(c), 0.3f});
-        sizebuf_t m{};
-        m.data    = data;
-        m.maxsize = sizeof(data);
-        writeQuat(&m, q);
-        const sizebuf_t saved      = net_message;
-        const int       savedCount = msg_readcount;
-        net_message                = m;
-        msg_readcount              = 0;
-        const glm::quat r          = readQuat();
-        net_message                = saved;
-        msg_readcount              = savedCount;
-        const float d              = glm::degrees(2.f * za::acos(za::clamp(za::fabs(glm::dot(q, r)), 0.f, 1.f)));
-        worst                      = d > worst ? d : worst;
-    }
-    check("200 turns read back within 0.25 degrees", worst < 0.25f, worst);
-    tally.verdict("netrag selftest");
 }
 
 } // namespace
@@ -375,21 +321,22 @@ void clientParse(const SeatCtx& ctx)
     {
         return; // (a listen host draws its own server's: never a record's)
     }
-    seatNetRagdoll().clientRags.parsed++;
+    auto& state = rags(ctx);
+    state.parsed++;
     qmodel_t*           model = ctx.entities()[num].model;
     const ragdoll::Rig* rig   = model ? (authored ? ragdoll::rigFor(model) : ragdoll::derivedRigFor(model)) : nullptr;
     rig                       = authored ? mpavatar::clientDollRig(ctx, rig, ctx.entities()[num], in.scale)
                                          : rig; // (a dead player's doll: his proportions, as the server's)
     if (!rig || rig->authored != authored || in.bodies > rig->numBones)
     {
-        seatNetRagdoll().clientRags.rejected++; // (its rig not this client's: drawn animated, as before)
-        if (Ring* r = ringOf(num, false))
+        state.rejected++; // (its rig not this client's: drawn animated, as before)
+        if (Ring* r = ringOf(state, num, false))
         {
             dropRing(*r);
         }
         return;
     }
-    Ring* r = ringOf(num, true);
+    Ring* r = ringOf(state, num, true);
     if (r->model != model || r->rig != rig)
     {
         const int keep = r->num;
@@ -399,7 +346,7 @@ void clientParse(const SeatCtx& ctx)
         r->model = model;
         r->rig   = rig;
     }
-    r->seen = seatNetRagdoll().clientRags.stamp;
+    r->seen = state.stamp;
     if (r->n > 0 && !(in.time > r->at(r->n - 1).time))
     {
         return; // (the same pose: its record unchanged, read again with each snapshot)
@@ -416,36 +363,40 @@ void clientParse(const SeatCtx& ctx)
     }
 }
 
-void clientSnapshotBegin()
+void clientSnapshotBegin(const SeatCtx& ctx)
 {
-    seatNetRagdoll().clientRags.stamp++;
+    ++rags(ctx).stamp;
 }
 
-void clientSnapshotEnd()
+void clientSnapshotEnd(const SeatCtx& ctx)
 {
-    for (Ring& r : seatNetRagdoll().clientRags.rings)
+    auto& state = rags(ctx);
+    for (Ring& r : state.rings)
     {
-        if (r.num != 0 && r.seen != seatNetRagdoll().clientRags.stamp)
+        if (r.num != 0 && r.seen != state.stamp)
         {
             dropRing(r); // (out of his sight, gibbed, risen: none in the snapshot)
         }
     }
 }
 
-void clientFrame()
+void clientFrame(const SeatCtx& ctx)
 {
-    if (svstatus::local().active || cls.state != ca_connected || seatNetRagdoll().clientRags.rings.empty())
+    if (svstatus::local().active || !ctx.hasWorld())
+        return;
+    auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
+    if (!data || data->rings.empty())
     {
         return;
     }
-    const double clock = netsnap::interpActive() ? netsnap::interpTime() : cl.time;
-    for (Ring& r : seatNetRagdoll().clientRags.rings)
+    const double clock = netsnap::drawClock(ctx).time;
+    for (Ring& r : data->rings)
     {
         if (r.num == 0 || r.n == 0)
         {
             continue;
         }
-        if (r.num >= cl.num_entities || cl_entities[r.num].model != r.model)
+        if (r.num >= ctx.client().num_entities || ctx.entities()[r.num].model != r.model)
         {
             ragdoll::unpublish(r.num); // (the entity shows another model now: a head; drawn as it is)
             continue;
@@ -467,58 +418,26 @@ void clientFrame()
     }
 }
 
-void clientClear()
+void clientClear(const SeatCtx& ctx)
 {
-    for (Ring& r : seatNetRagdoll().clientRags.rings)
-    {
+    auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
+    if (!data)
+        return;
+    for (Ring& r : data->rings)
         if (r.num != 0)
-        {
             dropRing(r);
-        }
-    }
-    seatNetRagdoll().clientRags.rings.clear();
+    data->rings.clear();
+    data->log = {};
 }
 
-void logFrame()
+void logFrame(const SeatCtx& ctx)
 {
-    if (bodyLog.seconds <= 0.0)
-    {
-        return;
-    }
-    double t = -1.0;
-    if (svstatus::local().active)
-    {
-        t = svstatus::local().mapTime;
-    }
-    else if (cls.state == ca_connected && cl.viewentity > 0)
-    {
-        t = netsnap::interpActive() ? netsnap::interpTime() : cl.time;
-    }
-    if (t < 0.0)
-    {
-        return;
-    }
-    bodyLog.start = bodyLog.start < 0.0 ? t : bodyLog.start;
-    if (t - bodyLog.start > bodyLog.seconds)
-    {
-        bodyLog.seconds = 0.0;
-        Con_Printf("mp_bodylog: done\n");
-        return;
-    }
-    if (svstatus::local().active)
-    {
-        logServer(CL_SeatIndex(), bodyLog.radius, bodyLog.lastClock);
-    }
-    else
-    {
-        logClient();
-    }
+    if (auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll))
+        logClient(ctx, *data);
 }
 
-void init()
+void initClient()
 {
     Cmd_AddCommand("vr_mp_bodylog", bodylog_f);
-    Cmd_AddCommand("vr_netrag_selftest", selftest_f);
 }
-
 } // namespace qvr::netrag

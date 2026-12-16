@@ -7,6 +7,7 @@
 
 #include "vr_seat_ctx.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr
 {
@@ -63,6 +64,10 @@ using RemotePlayerCtx = PlayerSample;
 // Other slots require an entity in this update and either a model or an avatar.
 // For shared world effects use seat::forEachLocalSeat to visit seats outside this PVS too.
 void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const PlayerSample&)> visit);
+
+// Network entity slots after the world and players, including empty slots and stale updates.
+// Callers choose freshness and model filters. The index is relative to view.entities().
+[[nodiscard]] za::Span<const entity_t> nonPlayerEntities(const SeatCtx& view);
 
 // Record only already-posed hands. Sampling another seat never updates its rig.
 void recordPlayerHands(const SeatCtx& view, bool flat, bool valid, const glm::vec3& off, const glm::vec3& main);

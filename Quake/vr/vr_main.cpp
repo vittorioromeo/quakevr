@@ -35,6 +35,9 @@
 #include "vr_deathstudio.hpp"
 #include "vr_dazzletest.hpp"
 #include "vr_meleeaudit.hpp"
+#include "vr_ragtool_session.hpp"
+#include "vr_navfollow_path.hpp"
+#include "vr_meleeaudit_view.hpp"
 #include "vr_meleetell.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_menupause.hpp"
@@ -3077,7 +3080,16 @@ extern "C" void VR_Init()
     Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); }); // gl_rmisc.c: the liquids' alphas again
     envmap::init();                                                                 // vr_envmap_dump
     if (!isDedicated)
+    {
         profile::initView();
+        portals::registerViewCommands();
+        ragtool::registerOverlay();
+        navfollow::initClient();
+        geomoddoors::registerClientCommands();
+        meleeaudit::initView();
+        Cmd_AddCommand("vr_ragdoll_draw_info", ragdoll::drawInfo_f);
+        Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
+    }
     profile::init();
     doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use

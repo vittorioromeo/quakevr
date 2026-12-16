@@ -10,18 +10,100 @@
 #include "Zancle/Math/Llround.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "host.h"
+#include "cmd.h"
+#include "net.h"
+#include "vr_connection.hpp"
+#include "vr_testkit.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include <glm/trigonometric.hpp>
 namespace qvr::netrag
 {
-void logServer(int seat, float radius, double& lastClock)
+namespace
 {
-    const progs::ServerVm vm;
-    const double          t  = qcvm->time;
-    const edict_t*        me = isDedicated ? progs::playerBySlot(0) : progs::loopbackPlayer(seat);
-    if (!me || t <= lastClock)
+seat::PerMapConnection<BodyLog, seat::Replication::Authoritative> serverLogs{"physics body log"};
+
+void dedicatedLog_f()
+{
+    const int player = Cmd_Argc() == 4 ? Q_atoi(Cmd_Argv(3)) : 0;
+    if (player <= 0 || player > MAX_SCOREBOARD || !progs::playerBySlot(player - 1) || !svs.clients[player - 1].active)
     {
-        return; // (once a server frame)
+        Con_Printf("usage: vr_mp_bodylog <seconds> <radius> <connected player number>\n");
+        return;
     }
-    lastClock = t;
+    serverLogs.get(player - 1).begin(Q_atof(Cmd_Argv(1)), static_cast<float>(Q_atof(Cmd_Argv(2))), "sv");
+}
+
+// vr_netrag_selftest: write and read back the packed rotations.
+void selftest_f()
+{
+    testkit::Tally tally;
+    const auto     check = [&](const char* what, bool ok, float got)
+    {
+        tally.check(ok);
+        Con_Printf("netrag selftest: %s %s (%.5f)\n", what, ok ? "ok" : "FAILED", got);
+    };
+    byte       data[64];
+    float      worst    = 0.f;
+    const auto savedBad = msg_badread;
+    msg_badread         = false;
+    for (int i = 0; i < 200; i++)
+    {
+        const float a = static_cast<float>(i) * 0.37f, b = static_cast<float>(i) * 1.13f, c = static_cast<float>(i) * 0.71f;
+        const glm::quat q = glm::normalize(
+            glm::quat{glm::vec3{a, b, c}} * glm::quat{za::cos(a), za::sin(b), -za::sin(c), 0.3f});
+        sizebuf_t m{};
+        m.data    = data;
+        m.maxsize = sizeof(data);
+        writeQuat(&m, q);
+        const sizebuf_t saved      = net_message;
+        const int       savedCount = msg_readcount;
+        net_message                = m;
+        msg_readcount              = 0;
+        const glm::quat r          = readQuat();
+        net_message                = saved;
+        msg_readcount              = savedCount;
+        const float d              = glm::degrees(2.f * za::acos(za::clamp(za::fabs(glm::dot(q, r)), 0.f, 1.f)));
+        worst                      = d > worst ? d : worst;
+    }
+    const bool readOk = !msg_badread;
+    msg_badread       = savedBad;
+    check("200 turns read back within 0.25 degrees", readOk && worst < 0.25f, worst);
+    tally.check(ragdoll::server::testSnapshotRest(), "netrag selftest", "remote rest, accumulated motion, turn, cut and grab");
+    tally.verdict("netrag selftest");
+}
+
+} // namespace
+
+void initServer()
+{
+    Cmd_AddCommand("vr_netrag_selftest", selftest_f);
+    if (isDedicated)
+        Cmd_AddCommand("vr_mp_bodylog", dedicatedLog_f);
+}
+
+void startHostedLog(int seatId, double seconds, float radius)
+{
+    const int slot = progs::clientSlot(progs::loopbackPlayer(seatId));
+    if (slot >= 0)
+        serverLogs.get(slot).begin(seconds, radius, "sv");
+}
+
+void logServerFrame(int slot)
+{
+    auto& log = serverLogs.get(slot);
+    if (log.seconds <= 0)
+        return;
+    const auto* me = progs::playerBySlot(slot);
+    if (!me)
+        return;
+    const progs::ServerVm vm;
+    const double          t = qcvm->time;
+    if (!log.sample(t, 0.0))
+        return;
+    const float radius = log.radius;
     for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
     {
         const edict_t* e  = EDICT_NUM(num);
@@ -57,7 +139,7 @@ void logServer(int seat, float radius, double& lastClock)
 bool serverWrite(int num, sizebuf_t* m)
 {
     ragdoll::NetPose p;
-    if (!ragdoll::server::serverPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
+    if (!ragdoll::server::snapshotPose(num, p) || !p.rig || p.bodies <= 0 || p.bodies > ragdoll::maxBones)
     {
         return false;
     }

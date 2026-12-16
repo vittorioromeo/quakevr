@@ -72,7 +72,6 @@ fixed-player Quake/vr/vr_hosterror.cpp 2  # Host error recovery fixture.
 fixed-player Quake/vr/vr_menu_server.cpp 1  # Solo hunting menu guarded by maxclients == 1.
 fixed-player Quake/vr/vr_nav.cpp 5  # Scripted navigation scenes target the fixture player.
 fixed-player Quake/vr/vr_navshaft.cpp 1  # Shaft navigation fixture.
-fixed-player Quake/vr/vr_netragdoll_server.cpp 1  # Dedicated log reference slot only.
 fixed-player Quake/vr/vr_physics.cpp 1  # Grab benchmark fixture.
 fixed-player Quake/vr/vr_ragtest.cpp 5  # Single-player scripted ragdoll fixture.
 fixed-player Quake/vr/vr_scenario.cpp 3  # Primary scene driver.

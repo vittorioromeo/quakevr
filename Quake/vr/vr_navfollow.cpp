@@ -401,7 +401,6 @@ glm::vec3 botStep(const edict_t* bot, const edict_t* goal, int what)
 
 void init()
 {
-    initClient();
     Cmd_AddCommand_ClientCommand("vr_nav_follow_ask", ask_f);
     Cmd_AddCommand_ClientCommand("vr_nav_botpaths", botPaths_f);
 }

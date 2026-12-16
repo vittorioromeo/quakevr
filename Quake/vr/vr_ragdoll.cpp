@@ -1779,12 +1779,12 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     return true;
 }
 
-extern "C" void VR_RagdollSwap(void)
+void qvr::netrag::swapFrame(const SeatCtx& ctx)
 {
-    netrag::clientFrame(); // (a remote server's ragdolls: their poses around this frame's clock, vr_netragdoll.cpp)
-    ragdoll::swapModels(); // (the authored rig's: VR_Rig2Swap, after the armed ones' arms are solved)
-    netrag::logFrame();    // (vr_mp_bodylog)
-    rig2::advanceLerps();  // (the live grunts' frame lerps, as drawing their .mdl would)
+    netrag::clientFrame(ctx); // (a remote server's ragdolls: their poses around this frame's clock, vr_netragdoll.cpp)
+    ragdoll::swapModels();    // (the authored rig's: VR_Rig2Swap, after the armed ones' arms are solved)
+    netrag::logFrame(ctx);    // (vr_mp_bodylog)
+    rig2::advanceLerps();     // (the live grunts' frame lerps, as drawing their .mdl would)
 }
 
 extern "C" void VR_Rig2Swap(void)

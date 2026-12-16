@@ -780,11 +780,6 @@ void pullTest_f()
     }
 }
 
-// vr_portals_lightviews [<x> <y> <z>] (Debug > Teleporters > Torch Light Views): the views whose torches light this
-// frame (prepareLightViews from the eye: each one's depth, the gate it looks out of, its eye carried through), what
-// making them costs, and with a point its distance for a torch there (lightDistance; none: not in any view's PVS).
-void reachTest_f();
-void selfViewTest_f();
 void stuck_f();
 void walkTest_f();
 void monsterCheck_f();    // vr_monster_check (vr_portals_gates.cpp)
@@ -802,12 +797,7 @@ void registerCommands()
     Cmd_AddCommand("vr_portals_rebuild", rebuild_f);
     Cmd_AddCommand("vr_portals_turned_test", turnedTest_f);
     Cmd_AddCommand("vr_portals_info", info_f);
-    Cmd_AddCommand("vr_portals_view", viewInfo_f);
-    Cmd_AddCommand("vr_portals_lightviews", lightViews_f);
-    Cmd_AddCommand("vr_portals_shot", shot_f);
     Cmd_AddCommand("vr_portals_pulltest", pullTest_f);
-    Cmd_AddCommand("vr_portals_reachtest", reachTest_f);
-    Cmd_AddCommand("vr_portals_selfview_test", selfViewTest_f);
     Cmd_AddCommand("vr_portals_stuck", stuck_f);
     Cmd_AddCommand("vr_portals_walktest", walkTest_f);
     Cmd_AddCommand("vr_monster_check", monsterCheck_f);
@@ -1356,13 +1346,9 @@ Reach reachAlong(const glm::vec3& root, const glm::vec3& hand, const glm::vec3& 
 
 namespace qvr::portals
 {
-void reachTest_f()
+bool reportReach(int seat)
 {
-    if (!sv.active || svs.maxclients < 1)
-    {
-        return;
-    }
-    edict_t*      player = progs::loopbackPlayer(Cmd_LocalSeat());
+    edict_t*      player = progs::loopbackPlayer(seat);
     const VrMove* move   = player ? server::clientMove(player) : nullptr;
     if (move)
     {
@@ -1387,8 +1373,9 @@ void reachTest_f()
                    split ? tr.fraction : 1.f,
                    split && tr.startsolid);
 
-        reachView();
+        return true;
     }
+    return false;
 }
 
 } // namespace qvr::portals

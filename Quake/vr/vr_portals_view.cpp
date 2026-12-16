@@ -1011,7 +1011,7 @@ namespace qvr::portals
 // in the map, and the rule that stops it (the same test update() acts on), plus what the last frame drew: the scene
 // through a gate, or nothing (the gate's faces then show their own texture). For checking the view by hand, and for
 // measuring how far away a gate is still looked through.
-void viewInfo_f()
+static void viewInfo_f()
 {
     if (!hostedMap(cl.worldmodel))
     {
@@ -1093,13 +1093,13 @@ void viewInfo_f()
     }
 }
 
-void shot_f()
+static void shot_f()
 {
     requestShot();
     Con_Printf("VR portal shot: the next view through a gate will be read back.\n");
 }
 
-void lightViews_f()
+static void lightViews_f()
 {
     if (!cl.worldmodel)
     {
@@ -1512,7 +1512,7 @@ bool eyeThrough(const glm::vec3& body, glm::vec3& eye, glm::vec3& angles)
 // eye 6 behind (eyeThrough: carried for a paired side, not for an unpaired one), that the eye now straddles an unpaired
 // exit over its opening (the live set-up), and from "start" on: eyes drawn, none from another room, own models drawn,
 // none cut. "sides": the sides' exits alone (any map). Prints "vr_portals_selfview_test: N passed, M failed".
-void selfViewTest_f()
+static void selfViewTest_f()
 {
     constexpr const char* name = "vr_portals_selfview_test";
     const char*           step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -1606,8 +1606,10 @@ void selfViewTest_f()
 }
 
 
-void reachView()
+static void reachTest_f()
 {
+    if (!reportReach(Cmd_LocalSeat()))
+        return;
     entity_t* own[3]{};
     view::woundTargets(own);
     entity_t* hand = own[2];
@@ -1627,5 +1629,14 @@ void reachView()
                    copies ? 2 : 1,
                    VR_AliasBonePoses(hand, nullptr));
     }
+}
+
+void registerViewCommands()
+{
+    Cmd_AddCommand("vr_portals_view", viewInfo_f);
+    Cmd_AddCommand("vr_portals_lightviews", lightViews_f);
+    Cmd_AddCommand("vr_portals_shot", shot_f);
+    Cmd_AddCommand("vr_portals_selfview_test", selfViewTest_f);
+    Cmd_AddCommand("vr_portals_reachtest", reachTest_f);
 }
 } // namespace qvr::portals

@@ -59,9 +59,9 @@ struct SeatNetSnapPoses // the seat's (seat::Part::NetSnapPoses; splitscreen pha
     za::Vector<float> poseWeights; // ... and of its weights for us at each (weightOf's, from our view: near and ahead; B16)
     long long entOps[4][2]{}; // the client: the entities' entries read by op (gone, whole, delta, fields): count, bytes
 };
-SeatNetSnapPoses& seatSnapPoses()
+SeatNetSnapPoses& seatSnapPoses(const SeatCtx& ctx)
 {
-    return qvr::seat::part<SeatNetSnapPoses>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapPoses);
+    return qvr::seat::part<SeatNetSnapPoses>(ctx.mutableSeat(), qvr::seat::Part::NetSnapPoses);
 }
 void recordPose(const SeatCtx& ctx, SeatNetSnapPoses& poses, int e, float* fwd, bool& hasDirection)
 {
@@ -106,13 +106,9 @@ struct ClientState
     bool wantsWhole{false}; // a demo begun: 0 acknowledged until a whole one comes (the demo's start, vr_netsnap.hpp)
     ClientCounts counts;
 };
-struct SeatNetSnap // the seat's (seat::Part::NetSnap; splitscreen phase 5)
+ClientState& seatNetSnap(const SeatCtx& ctx)
 {
-    ClientState clientState;
-};
-SeatNetSnap& seatNetSnap()
-{
-    return qvr::seat::part<SeatNetSnap>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnap);
+    return seat::part<ClientState>(ctx.mutableSeat(), seat::Part::NetSnap);
 }
 
 // What this client read, by kind (noteMessage, noteCommand; B12's byte table).
@@ -127,13 +123,9 @@ struct ByteCounts
     bool      reliableMsg{false};
     int       openAt{-1}, openCmd{0}, openSub{0}; // the command being read: where it began
 };
-struct SeatNetSnapBytes // the seat's (seat::Part::NetSnapBytes; splitscreen phase 5)
+ByteCounts& seatSnapBytes(const SeatCtx& ctx)
 {
-    ByteCounts byteCounts;
-};
-SeatNetSnapBytes& seatSnapBytes()
-{
-    return qvr::seat::part<SeatNetSnapBytes>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapBytes);
+    return seat::part<ByteCounts>(ctx.mutableSeat(), seat::Part::NetSnapBytes);
 }
 
 // ---- The interpolation buffer ----------------------------------------------------------------------------------------
@@ -187,18 +179,13 @@ struct Interp
     double              delay{0.0};
     int                 holds{0}; // frames the draw time slowed near the newest message (a gap longer than the delay)
 };
-struct SeatNetSnapInterp // the seat's (seat::Part::NetSnapInterp; splitscreen phase 5)
+Interp& seatSnapInterp(const SeatCtx& ctx)
 {
-    Interp interp;
-};
-SeatNetSnapInterp& seatSnapInterp()
-{
-    return qvr::seat::part<SeatNetSnapInterp>(snapshotContext().mutableSeat(), qvr::seat::Part::NetSnapInterp);
+    return seat::part<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp);
 }
 
-void interpArrive(double t)
+void interpArrive(Interp& ip, double t)
 {
-    Interp& ip = seatSnapInterp().interp;
     if (!ip.valid || za::abs(t - ip.est) > snapAfter)
     {
         ip.valid    = true;
@@ -216,10 +203,8 @@ void interpArrive(double t)
 }
 
 // Entity `e`'s place in snapshot `seq` (the one read before it: `prevSeq`) into its history.
-void interpNote(int e, za::U32 prevSeq, za::U32 seq, bool fresh)
+void interpNote(const SeatCtx& ctx, Interp& ip, int e, za::U32 prevSeq, za::U32 seq, bool fresh)
 {
-    const auto ctx = snapshotContext();
-    Interp&    ip  = seatSnapInterp().interp;
     if (e <= 0 || e >= ctx.client().num_entities)
     {
         return;
@@ -270,10 +255,9 @@ void interpNote(int e, za::U32 prevSeq, za::U32 seq, bool fresh)
 
 // The snapshot's records parsed as the server's messages they are (net_message pointed at each); its entities' places
 // into their histories when it is a new one (`prevSeq`: the one read before it; else 0 and seq 0).
-void apply(const Snapshot& s, za::U32 prevSeq, za::U32 seq)
+void apply(const SeatCtx& ctx, ClientCounts& counts, Interp& ip, const Snapshot& s, za::U32 prevSeq, za::U32 seq)
 {
-    netrag::clientSnapshotBegin();
-    ClientCounts&   counts     = seatNetSnap().clientState.counts;
+    netrag::clientSnapshotBegin(ctx);
     const sizebuf_t savedMsg   = net_message;
     const int       savedCount = msg_readcount;
     const qboolean  savedBad   = msg_badread;
@@ -302,7 +286,7 @@ void apply(const Snapshot& s, za::U32 prevSeq, za::U32 seq)
         }
         counts.bad += msg_badread || msg_readcount != r.len ? 1 : 0;
     }
-    netrag::clientSnapshotEnd(); // (the ragdolls not in it: gone, drawn animated again)
+    netrag::clientSnapshotEnd(ctx); // (the ragdolls not in it: gone, drawn animated again)
     net_message   = savedMsg;
     msg_readcount = savedCount;
     msg_badread   = savedBad;
@@ -314,7 +298,7 @@ void apply(const Snapshot& s, za::U32 prevSeq, za::U32 seq)
     {
         if (r.key > clientdataKey && r.key < avatarKey)
         {
-            interpNote(r.key, prevSeq, seq, r.fresh);
+            interpNote(ctx, ip, r.key, prevSeq, seq, r.fresh);
         }
     }
 }
@@ -323,15 +307,17 @@ void apply(const Snapshot& s, za::U32 prevSeq, za::U32 seq)
 
 za::U32 clientAck()
 {
-    return seatNetSnap().clientState.wantsWhole ? 0u : seatNetSnap().clientState.last;
+    const auto& c = seatNetSnap(snapshotContext());
+    return c.wantsWhole ? 0u : c.last;
 }
 
 void clientWantWhole()
 {
-    seatNetSnap().clientState.wantsWhole = seatNetSnap().clientState.last != 0;
+    auto& c      = seatNetSnap(snapshotContext());
+    c.wantsWhole = c.last != 0;
 }
 
-void parse()
+void parse(const SeatCtx& ctx)
 {
     za::U32 seq, dist, len;
     if (!netmove::readVarint(seq) || !netmove::readVarint(dist) || !netmove::readVarint(len) ||
@@ -340,7 +326,8 @@ void parse()
         msg_badread = true; // (CL_ParseServerMessage: a bad server message)
         return;
     }
-    ClientState&    c         = seatNetSnap().clientState;
+    ClientState&    c         = seatNetSnap(ctx);
+    auto&           ip        = seatSnapInterp(ctx);
     const int       bodyStart = msg_readcount;
     bool            ok        = seq > c.last && dist < static_cast<za::U32>(ring);
     const Snapshot* base      = nullptr;
@@ -357,12 +344,11 @@ void parse()
         trend = Trend{&c.snaps[older % ring], static_cast<int>(seq - base->seq), static_cast<int>(base->seq - older)};
     }
     Snapshot&                out   = c.snaps[seq % ring];
-    const auto               ctx   = snapshotContext();
-    auto&                    poses = seatSnapPoses();
+    auto&                    poses = seatSnapPoses(ctx);
     vec3_t                   fwd{};
     bool                     hasDirection = false;
     const auto               observe      = [&](int e) { recordPose(ctx, poses, e, fwd, hasDirection); };
-    const codec::DecodeStats stats{seatSnapBytes().byteCounts.snap, poses.entOps, observe};
+    const codec::DecodeStats stats{seatSnapBytes(ctx).snap, poses.entOps, observe};
     ok = ok &&
          codec::decode(base, static_cast<int>(len), out, ctx.client().protocolflags, trend.older ? &trend : nullptr, &stats);
     out.baseSeq   = ok && base ? base->seq : 0u;
@@ -384,7 +370,7 @@ void parse()
         // (the entities kept as the last read: none vanishes for a message)
         if (c.last != 0 && c.snaps[c.last % ring].seq == c.last)
         {
-            apply(c.snaps[c.last % ring], 0, 0);
+            apply(ctx, c.counts, ip, c.snaps[c.last % ring], 0, 0);
         }
         return;
     }
@@ -395,24 +381,28 @@ void parse()
     c.counts.decoded++;
     c.counts.records += static_cast<int>(out.records.size());
     c.counts.bytes += static_cast<long long>(len);
-    apply(out, prev, seq);
-    interpArrive(ctx.client().mtime[0]);
+    apply(ctx, c.counts, ip, out, prev, seq);
+    interpArrive(ip, ctx.client().mtime[0]);
 }
 
 void clientClear()
 {
-    netrag::clientClear();
-    ClientState& c = seatNetSnap().clientState;
-    c.last         = 0;
-    for (Snapshot& s : c.snaps)
+    const auto ctx = snapshotContext();
+    netrag::clientClear(ctx);
+    if (auto* c = seat::partIfMade<ClientState>(ctx.mutableSeat(), seat::Part::NetSnap))
     {
-        s.clear();
+        c->last = 0;
+        for (Snapshot& s : c->snaps)
+            s.clear();
     }
-    seatSnapInterp().interp.valid = false;
-    for (History& h : seatSnapInterp().interp.of)
+    if (auto* ip = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp))
     {
-        h.n     = 0;
-        h.model = nullptr;
+        ip->valid = false;
+        for (History& h : ip->of)
+        {
+            h.n     = 0;
+            h.model = nullptr;
+        }
     }
 }
 
@@ -425,12 +415,12 @@ mem::Reset netsnapClientStateReset{"netsnap", mem::ResetEvent::ClientState, mem:
 
 ClientCounts clientCounts()
 {
-    return seatNetSnap().clientState.counts;
+    return seatNetSnap(snapshotContext()).counts;
 }
 
 void noteMessage(int kind)
 {
-    ByteCounts& b = seatSnapBytes().byteCounts;
+    ByteCounts& b = seatSnapBytes(snapshotContext());
     b.reliableMsg = kind == 1;
     b.openAt      = -1;
     b.messages++;
@@ -439,7 +429,7 @@ void noteMessage(int kind)
 
 void noteCommand(int at)
 {
-    ByteCounts& b = seatSnapBytes().byteCounts;
+    ByteCounts& b = seatSnapBytes(snapshotContext());
     if (b.openAt >= 0 && at > b.openAt && !b.reliableMsg)
     {
         (b.openCmd == protocol::svc_quakevr ? b.qvr[b.openSub] : b.svc[b.openCmd]) += at - b.openAt;
@@ -459,8 +449,10 @@ void noteCommand(int at)
 
 void bytesReset()
 {
-    seatSnapBytes().byteCounts = ByteCounts{};
-    ZA_MEMSET(seatSnapPoses().entOps, 0, sizeof(seatSnapPoses().entOps));
+    const auto ctx     = snapshotContext();
+    seatSnapBytes(ctx) = ByteCounts{};
+    auto& poses        = seatSnapPoses(ctx);
+    ZA_MEMSET(poses.entOps, 0, sizeof(poses.entOps));
 }
 
 // "mp_netbytes:" the bytes read since the connection (or `vr_net_bytes reset`): reliable and unreliable, the unreliable
@@ -469,7 +461,9 @@ void bytesReset()
 // the snapshot's entity entries by op (ent_ops: gone, whole, byte by byte, by fields; each count/bytes).
 void bytesReport()
 {
-    const ByteCounts& b           = seatSnapBytes().byteCounts;
+    const auto        ctx         = snapshotContext();
+    const auto&       poses       = seatSnapPoses(ctx);
+    const ByteCounts& b           = seatSnapBytes(ctx);
     long long         snapEntries = 0;
     for (const long long n : b.snap)
     {
@@ -541,14 +535,14 @@ void bytesReport()
         top[2] >= 256 ? "q" : "",
         top[2] & 255,
         topN[2],
-        seatSnapPoses().entOps[0][0],
-        seatSnapPoses().entOps[0][1],
-        seatSnapPoses().entOps[1][0],
-        seatSnapPoses().entOps[1][1],
-        seatSnapPoses().entOps[2][0],
-        seatSnapPoses().entOps[2][1],
-        seatSnapPoses().entOps[3][0],
-        seatSnapPoses().entOps[3][1]);
+        poses.entOps[0][0],
+        poses.entOps[0][1],
+        poses.entOps[1][0],
+        poses.entOps[1][1],
+        poses.entOps[2][0],
+        poses.entOps[2][1],
+        poses.entOps[3][0],
+        poses.entOps[3][1]);
     // (mpoverflow) The reliable stream's six biggest kinds ("q<sub>": a svc_quakevr's, else the command's number)
     constexpr int relTop = 6;
     int           rt[relTop];
@@ -584,16 +578,34 @@ void bytesReport()
     Con_Printf("\n");
 }
 
+// A valid clock is established only after accepting a nonzero sequence, and
+// invalidated together with the sequence in clientClear.
+static bool activeClock(const SeatCtx& ctx, const Interp& ip)
+{
+    return ip.valid && vr_net_interp.value != 0.f && ctx.receivingLiveUpdates();
+}
+
+DrawClock drawClock(const SeatCtx& ctx)
+{
+    const auto* ip = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp);
+    if (ip && activeClock(ctx, *ip))
+        return {ip->rt, true};
+    return {ctx.client().time, false};
+}
+
 bool interpActive()
 {
-    return seatSnapInterp().interp.valid && vr_net_interp.value != 0.f && seatNetSnap().clientState.last != 0 &&
-           cls.state == ca_connected && !cls.demoplayback;
+    return drawClock(snapshotContext()).interpolated;
 }
 
 void interpFrame()
 {
-    Interp& ip = seatSnapInterp().interp;
-    if (!interpActive())
+    const auto ctx  = snapshotContext();
+    auto*      data = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp);
+    if (!data)
+        return;
+    auto& ip = *data;
+    if (!activeClock(ctx, ip))
     {
         ip.lastReal = realtime;
         return;
@@ -623,9 +635,12 @@ void interpFrame()
 
 bool interpEntity(int num, float origin[3], float angles[3])
 {
-    const Interp& ip  = seatSnapInterp().interp;
-    const auto    ctx = snapshotContext();
-    if (!interpActive() || num == ctx.client().viewentity || num <= 0 || num >= static_cast<int>(ip.of.size()))
+    const auto  ctx  = snapshotContext();
+    const auto* data = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp);
+    if (!data || !activeClock(ctx, *data))
+        return false;
+    const auto& ip = *data;
+    if (num == ctx.client().viewentity || num <= 0 || num >= static_cast<int>(ip.of.size()))
     {
         return false;
     }
@@ -703,9 +718,10 @@ glm::vec3 entityVelocity(int num, float maxStep)
     const float* from = ent.msg_origins[1];
     const float* to   = ent.msg_origins[0];
     double       dt   = ctx.client().mtime[0] - ctx.client().mtime[1];
-    if (interpActive())
+    if (const auto* data = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp);
+        data && activeClock(ctx, *data))
     {
-        const auto& ip = seatSnapInterp().interp;
+        const auto& ip = *data;
         if (num >= static_cast<int>(ip.of.size()))
             return glm::vec3{0.f};
         const auto& h = ip.of[static_cast<za::SizeT>(num)];
@@ -727,27 +743,27 @@ glm::vec3 entityVelocity(int num, float maxStep)
 
 double interpTime()
 {
-    return seatSnapInterp().interp.rt;
+    return seatSnapInterp(snapshotContext()).rt;
 }
 
 double interpDelayMs()
 {
-    return seatSnapInterp().interp.delay * 1000.0;
+    return seatSnapInterp(snapshotContext()).delay * 1000.0;
 }
 
 int interpHolds()
 {
-    return seatSnapInterp().interp.holds;
+    return seatSnapInterp(snapshotContext()).holds;
 }
 
 double interpNewest()
 {
-    return seatSnapInterp().interp.newest;
+    return seatSnapInterp(snapshotContext()).newest;
 }
 
-bool interpWay(int num, int& way, int& samples, int& restarts, int& why)
+bool interpWay(const SeatCtx& ctx, int num, int& way, int& samples, int& restarts, int& why)
 {
-    const Interp& ip = seatSnapInterp().interp;
+    const Interp& ip = seatSnapInterp(ctx);
     if (num <= 0 || num >= static_cast<int>(ip.of.size()))
     {
         return false;
@@ -762,7 +778,7 @@ bool interpWay(int num, int& way, int& samples, int& restarts, int& why)
 
 bool interpSample(int num, int back, double& t, float origin[3])
 {
-    const Interp& ip = seatSnapInterp().interp;
+    const Interp& ip = seatSnapInterp(snapshotContext());
     if (num <= 0 || num >= static_cast<int>(ip.of.size()))
     {
         return false;
@@ -780,34 +796,34 @@ bool interpSample(int num, int back, double& t, float origin[3])
 
 void initClient()
 {
+    netrag::initClient();
     // vr_net_bytes [reset]: what this client read from its server, by kind ("mp_netbytes:"; reset: from zero)
     Cmd_AddCommand("vr_net_bytes",
                    []
     {
+        auto& poses = seatSnapPoses(snapshotContext());
         if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
         {
             bytesReset();
-            seatSnapPoses().poseEntries.clear();
-            seatSnapPoses().poseDists.clear();
-            seatSnapPoses().poseWeights.clear();
+            poses.poseEntries.clear();
+            poses.poseDists.clear();
+            poses.poseWeights.clear();
         }
         bytesReport();
         if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "poses"))
         {
             // (each armed humanoid's pose entries read since the reset, and its mean distance from us at them: the
             // rate's priorities, B12)
-            for (za::SizeT e = 0; e < seatSnapPoses().poseEntries.size(); e++)
+            for (za::SizeT e = 0; e < poses.poseEntries.size(); e++)
             {
-                if (seatSnapPoses().poseEntries[e] > 0)
+                if (poses.poseEntries[e] > 0)
                 {
                     Con_Printf("mp_netprio: ent=%d dist=%.0f entries=%d weight=%.3f\n",
                                static_cast<int>(e),
-                               e < seatSnapPoses().poseDists.size()
-                                   ? seatSnapPoses().poseDists[e] / static_cast<float>(seatSnapPoses().poseEntries[e])
-                                   : 0.f,
-                               seatSnapPoses().poseEntries[e],
-                               e < seatSnapPoses().poseWeights.size()
-                                   ? seatSnapPoses().poseWeights[e] / static_cast<float>(seatSnapPoses().poseEntries[e])
+                               e < poses.poseDists.size() ? poses.poseDists[e] / static_cast<float>(poses.poseEntries[e]) : 0.f,
+                               poses.poseEntries[e],
+                               e < poses.poseWeights.size()
+                                   ? poses.poseWeights[e] / static_cast<float>(poses.poseEntries[e])
                                    : 0.f);
                 }
             }
