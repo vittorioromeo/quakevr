@@ -13,6 +13,7 @@
 #include "game_ent.h"
 
 #ifdef QVR_TESTS
+	#include "../vr/vr_view_probes.hpp"
 
 namespace
 {
@@ -191,7 +192,7 @@ float VR_PPT_Client (Ent p, float what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PPT_Client);
 	// return ragdollbone(p, [what, 0, 0], QVR_ARMOR_CLIENT);
-	return bi::ragdollbone (p, glm::vec3 (1.0f, 0.0f, 0.0f) * what, G->QVR_ARMOR_CLIENT_);
+	return qvr::viewprobes::playerPlates (NUM_FOR_EDICT (p.ed ()), static_cast<int> (what));
 }
 
 // vr_playerplates_test.qc:43

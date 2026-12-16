@@ -3522,7 +3522,7 @@ void setArmour(int type, int pieces)
         return;
     }
     const bool armed = armedClass(st.made.spawn);
-    scene::armour(st.subject, armed ? st.choice.armour : 0, armed ? st.choice.armourPieces : 0);
+    (void)agarmor::give(st.ownerSeat, st.subject, armed ? st.choice.armour : 0, armed ? st.choice.armourPieces : 0);
 }
 
 void close()

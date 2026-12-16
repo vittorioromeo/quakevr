@@ -1257,7 +1257,7 @@ void scenarioPlace()
                                   sp.code2);
             if (e)
             {
-                (void)agarmor::give(NUM_FOR_EDICT(e), 0, 0); // (the same scene every time: not the skill's armour roll)
+                (void)agarmor::giveFor(p, NUM_FOR_EDICT(e), 0, 0); // (the same scene every time: not the skill's armour roll)
             }
         }
         else if (sp.entry >= 0)

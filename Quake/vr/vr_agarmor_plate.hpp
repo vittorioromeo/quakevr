@@ -94,14 +94,16 @@ const Shell* serverShell(const char*);
 float        wearerBackCut(const char*, int);
 bool         knownWearer(const char*);
 bool         giveHosted(int seat, int num, int type, int pieces);
-void         playerPlate(int seat, int piece, int what, float* out);
 struct StudioView
 {
     int   ent{0};
     float alpha{1.f};
     int   pieces{0};
     bool  sleeve{false};
+    int   part{-1};
+    bool  alone{};
 };
 
-StudioView studioSelection();
+const StudioView& studioSelection();
+bool              partFrameHosted(const StudioView&, glm::vec3&, glm::mat3&);
 } // namespace qvr::agarmor::detail

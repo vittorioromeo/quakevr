@@ -56,6 +56,7 @@
 #include "tunables/vr_tunables_misc_h.hpp"
 
 #include "vr_lines.hpp"
+#include "vr_armour_outline.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -99,12 +100,6 @@ struct Named
 {
     int num{0}, type{0}, pieces{0};
 };
-za::Vector<Named> named; // vr_agarmor_set
-
-
-// The Armour Studio's subject (studioView): its entity, its body's alpha, the pieces outlined (a mask) and whether their sleeves.
-StudioView studio;
-
 // The joints' leather drawn this frame: an entity per armoured body (relink), its bones made when first asked (bonePoses).
 constexpr int         maxBridges   = 64;
 constexpr const char* bridgeSuffix = "#bridge";
@@ -115,6 +110,8 @@ constexpr const char* bridgeSuffix = "#bridge";
 // standing in its rest pose where the body's entity is, the body lying dismembered; his splitscreen round's item 1).
 struct AgArmourSeat
 {
+    StudioView          studio;
+    za::Vector<Named>   named;
     za::Vector<za::U64> served;
     int                 numServed{};
     entity_t            worn[maxWorn];
@@ -333,7 +330,7 @@ void wornBy(int num, int& type, int& pieces, int& wear)
         pieces = statePieces(at(served, num));
         wear   = forced ? wear : stateWear(at(served, num));
     }
-    for (const Named& n : named)
+    for (const Named& n : armourSeat().named)
     {
         if (n.num == num)
         {
@@ -464,10 +461,11 @@ void set_f()
         return;
     }
     const int num = Q_atoi(Cmd_Argv(1)), type = Q_atoi(Cmd_Argv(2));
-    const int pieces = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : allPieces;
-    if (!give(num, type, pieces))
+    const int pieces    = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : allPieces;
+    const int seatIndex = Cmd_LocalSeat();
+    if (!give(seatIndex, num, type, pieces))
     {
-        setWorn(num, type, pieces);
+        setWorn(seatIndex, num, type, pieces);
     }
 }
 
@@ -531,40 +529,43 @@ void invalidateModels()
     forgetModels();
 }
 
-void studioView(int ent, float bodyAlpha, int pieces, bool sleeve)
+void studioView(int owner, int ent, float bodyAlpha, int pieces, bool sleeve, int part, bool alone)
 {
-    studio.ent    = ent;
-    studio.alpha  = bodyAlpha;
-    studio.pieces = pieces & allPieces;
-    studio.sleeve = sleeve;
-    beastarmour::studioView(ent, bodyAlpha); // (a beast subject's body ghost: vr_beastarmour.cpp)
+    seat::withLocalSeat(owner,
+                        [&](const SeatCtx& ctx)
+    {
+        auto& as  = seat::part<AgArmourSeat>(ctx.mutableSeat(), seat::Part::GruntArmour);
+        as.studio = {ent, bodyAlpha, pieces & allPieces, sleeve, part, alone};
+    });
 }
 
-bool give(int num, int type, int pieces)
+bool give(int owner, int num, int type, int pieces)
 {
-
-    const bool done = giveHosted(CL_SeatIndex(), num, type, pieces);
+    const bool done = giveHosted(owner, num, type, pieces);
     if (done)
-    {
-        setWorn(num, -1, 0); // (the server's word, not a drawn-only override)
-    }
+        setWorn(owner, num, -1, 0);
     return done;
 }
 
-void setWorn(int num, int type, int pieces)
+void setWorn(int owner, int num, int type, int pieces)
 {
-    for (za::SizeT i = 0; i < named.size(); i++)
+    seat::withLocalSeat(owner,
+                        [&](const SeatCtx& ctx)
     {
-        if (named[i].num == num)
+        auto& named = seat::part<AgArmourSeat>(ctx.mutableSeat(), seat::Part::GruntArmour).named;
+        for (za::SizeT i = 0; i < named.size(); i++)
         {
-            named.erase(&named[i]);
-            break;
+            if (named[i].num == num)
+            {
+                named.erase(&named[i]);
+                break;
+            }
         }
-    }
-    if (type >= 0 && named.size() < static_cast<za::SizeT>(maxNamed))
-    {
-        named.pushBack(Named{num, za::clamp(type, 0, 3), pieces & allPieces});
-    }
+        if (type >= 0 && named.size() < static_cast<za::SizeT>(maxNamed))
+        {
+            named.pushBack(Named{num, za::clamp(type, 0, 3), pieces & allPieces});
+        }
+    });
 }
 
 bool makeModel(qmodel_t* mod)
@@ -776,6 +777,7 @@ void relink()
 {
     // (this seat's own: its pass draws them, after every seat's relink: armourSeat)
     AgArmourSeat& as           = armourSeat();
+    const auto&   studio       = as.studio;
     auto&         worn         = as.worn;
     auto&         wornSource   = as.wornSource;
     auto&         wornPieces   = as.wornPieces;
@@ -814,8 +816,7 @@ void relink()
         }
     }
     beastarmour::beginRelink();
-    if (cls.state != ca_connected || !cl_entities ||
-        (vr_agarmor.value == 0.f && named.empty() && armourSeat().numServed == 0))
+    if (cls.state != ca_connected || !cl_entities || (vr_agarmor.value == 0.f && as.named.empty() && as.numServed == 0))
     {
         return;
     }
@@ -1145,6 +1146,8 @@ void parseEvent()
     if (num < 0)
     {
         served.clear();
+        armourSeat().named.clear();
+        armourSeat().studio    = {};
         armourSeat().numServed = 0;
         view::platesResync(); // (a new level or a load: the player's plates as they come, no morph)
         return;
@@ -1177,50 +1180,25 @@ int clientState(int num, int what)
 }
 
 
-detail::StudioView detail::studioSelection()
+void debugDraw()
 {
-    return studio;
-}
-void detail::playerPlate(int seatIndex, int piece, int what, float* out)
-{
-    if (seatIndex < 0)
-        return;
-    seat::withLocalSeat(seatIndex,
-                        [&](const SeatCtx& ctx)
+    detail::debugHosted(armourSeat().studio,
+                        vr_agarmor_debug.value != 0.f,
+                        [](const glm::vec3* w, float width, const glm::vec4& col)
     {
-        seat::Scope      scope{ctx.mutableSeat()};
-        const auto*      body = avatar::posedEntity();
-        const float*     skin = body ? avatar::skinWithHead() : nullptr;
-        const Shell*     mine = skin && piece >= 0 && piece < NumPieces ? shellFor(body->model) : nullptr;
-        const PlateFrame pf   = mine ? plateFrameOf(*mine, piece) : PlateFrame{};
-        if (!pf.ok || pf.bone < 0)
-        {
-            return;
-        }
-        const float* m = skin + pf.bone * 12;
-        if (what == 0 || what == 6 || what == 7)
-        {
-            // (6, 7: a split half's middle, halfModel's)
-            glm::vec3       p = pf.mid;
-            za::Vector<int> tris;
-            if (what != 0 && !splitHalf(*mine, piece, splitAxisOf(piece), what - 6, tris, p))
-            {
-                return;
-            }
-            const float k = avatar::modelScale(body); // (the skinning matrices stop short of the body's scale)
-            for (int i = 0; i < 3; i++)
-            {
-                out[i] = body->origin[i] + k * (m[i * 4] * p.x + m[i * 4 + 1] * p.y + m[i * 4 + 2] * p.z + m[i * 4 + 3]);
-            }
-        }
-        else if (what == 1)
-        {
-            const glm::mat3 rot{geom::safeNormalize(glm::vec3{m[0], m[4], m[8]}, glm::vec3{1.f, 0.f, 0.f}, 1e-6f),
-                                geom::safeNormalize(glm::vec3{m[1], m[5], m[9]}, glm::vec3{0.f, 1.f, 0.f}, 1e-6f),
-                                geom::safeNormalize(glm::vec3{m[2], m[6], m[10]}, glm::vec3{0.f, 0.f, 1.f}, 1e-6f)};
-            held::anglesFromAxes(rot * pf.rest, out, false);
-        }
+        lines::line(w[0], w[1], width, col, col);
+        lines::line(w[1], w[2], width, col, col);
+        lines::line(w[2], w[0], width, col, col);
     });
+}
+bool studioPartFrame(glm::vec3& centre, glm::mat3& parent)
+{
+    return detail::partFrameHosted(armourSeat().studio, centre, parent);
+}
+
+const detail::StudioView& detail::studioSelection()
+{
+    return armourSeat().studio;
 }
 qmodel_t* playerArmorModel(qmodel_t* body)
 {

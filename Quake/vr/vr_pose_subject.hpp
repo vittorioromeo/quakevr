@@ -31,7 +31,6 @@ void   holdPreview(int ent, float yaw, bool aimed, const glm::vec3& at);
 Sample sample(int ent);
 void   seed(int ent, Choice& choice);
 int    replace(int seat, int ent, const Choice& choice);
-void   armour(int ent, const Choice& choice);
 void   stop(int aimedEnt, int dazzleEnt);
 void   hold(int ent, bool aimed, bool dazzle, glm::vec3 at, int bayonet, int& aimedEnt, int& dazzleEnt);
 } // namespace hosted

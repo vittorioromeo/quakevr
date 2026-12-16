@@ -271,11 +271,11 @@ int cuirassGroup(int subject)
     auto*                 e = progs::edictAt(subject);
     return e ? beastarmour::cuirassGroup(e) : 0;
 }
-bool partFrame(int subject, int pieces, glm::vec3& centre, glm::mat3& parent)
+bool partFrame(int subject, int pieces, int part, glm::vec3& centre, glm::mat3& parent)
 {
     const progs::ServerVm vm;
     auto*                 e = progs::edictAt(subject);
-    return e && beastarmour::partFrame(e, pieces, centre, parent);
+    return e && beastarmour::partFrame(e, pieces, part, centre, parent);
 }
 void plateWhere(int subject, int code, int what, float* out)
 {

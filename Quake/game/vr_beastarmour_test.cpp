@@ -17,6 +17,7 @@
 #include "game_ent.h"
 
 #ifdef QVR_TESTS
+	#include "../vr/vr_view_probes.hpp"
 
 namespace
 {
@@ -2946,7 +2947,7 @@ void VR_BAT_Frame (float req)
 			// want = want + VR_BAT_Count(e);
 			want = want + qc::VR_BAT_Count (Ent (e));
 			// float heard = ragdollbone(e, '1 0 0', QVR_ARMOR_CLIENT);
-			heard = bi::ragdollbone (Ent (e), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+			heard = qvr::viewprobes::receivedArmour (NUM_FOR_EDICT (Ent (e).ed ()), 1);
 			// VR_Test_Check(heard == e.vr_ar_mask, sprintf("%s: the client heard pieces %g (%g)", e.classname, heard, e.vr_ar_mask));
 			t0 = heard == E (e)->vr_ar_mask;
 			bi::sprintf (qstr::s_the_client_heard_pieces_g, E (e)->classname.bits (), heard, E (e)->vr_ar_mask);
@@ -2960,7 +2961,7 @@ void VR_BAT_Frame (float req)
 			i = i + 1.0f;
 		}
 		// float drawn = ragdollbone(world, '2 0 0', QVR_ARMOR_BEAST);
-		drawn = bi::ragdollbone (G->world, glm::vec3 (2.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+		drawn = qvr::viewprobes::drawnBeastPieces (NUM_FOR_EDICT (Ent (p).ed ()), false);
 		// VR_Test_Check(drawn == want, sprintf("every piece drawn: %g of %g", drawn, want));
 		t0 = drawn == want;
 		bi::sprintf (qstr::every_piece_drawn_g_of_g, drawn, want);
@@ -2976,7 +2977,7 @@ void VR_BAT_Frame (float req)
 		t0 = t0 + qc::VR_AgArmor_On (G->vr_bat_e2, 13.0f);
 		parts = t0 + qc::VR_AgArmor_On (G->vr_bat_e2, 14.0f);
 		// float ents = ragdollbone(world, '2 1 0', QVR_ARMOR_BEAST);
-		ents = bi::ragdollbone (G->world, glm::vec3 (2.0f, 1.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+		ents = qvr::viewprobes::drawnBeastPieces (NUM_FOR_EDICT (Ent (p).ed ()), true);
 		// VR_Test_Check((ents == want + parts) && (parts == 7), sprintf("every part drawn: %g entities, %g pieces and %g parts", ents, want,
 		t0 = (ents == (want + parts)) && (parts == 7.0f);
 		// parts));
@@ -3308,7 +3309,7 @@ void VR_BAT_Frame (float req)
 		bi::sprintf (qstr::the_corpses_pieces_keep_their_size, G->vr_bat_spreadd);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// float drawn4 = ragdollbone(world, '2 0 0', QVR_ARMOR_BEAST);
-		drawn4 = bi::ragdollbone (G->world, glm::vec3 (2.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+		drawn4 = qvr::viewprobes::drawnBeastPieces (NUM_FOR_EDICT (Ent (p).ed ()), false);
 		// VR_Test_Check(drawn4 > 0, sprintf("the corpses' and the living's pieces drawn: %g", drawn4));
 		t0 = drawn4 > 0.0f;
 		bi::sprintf (qstr::the_corpses_and_the_living_s, drawn4);

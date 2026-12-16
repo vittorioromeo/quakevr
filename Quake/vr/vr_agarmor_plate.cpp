@@ -293,7 +293,8 @@ int compareSplitUnits(const void* a, const void* b)
         wLo           = on ? za::min(wLo, glm::dot(v.p, acrossWay)) : wLo;
         wHi           = on ? za::max(wHi, glm::dot(v.p, acrossWay)) : wHi;
     }
-    axis                = lHi - lLo < splitShortest * (wHi - wLo) ? 1 : axis;
+    const int requestedAxis = axis;
+    axis                    = lHi - lLo < splitShortest * (wHi - wLo) ? 1 : axis;
     const glm::vec3 nrm = axis ? acrossWay : lengthWay, along = axis ? lengthWay : acrossWay;
     if (cutNormal)
     {
@@ -416,22 +417,24 @@ int compareSplitUnits(const void* a, const void* b)
         at(sideOf, at(units, k).id) = 0;
         sum += at(units, k).tris;
     }
-    mid   = glm::vec3{0.f};
-    int t = 0;
+    glm::vec3 centres[2]{};
+    int       vertices[2]{};
     for (int i = 0, k = 0; i + 2 < count(s.tris); i += 3)
     {
         if (at(s.verts, at(s.tris, i)).piece != piece)
-        {
             continue;
-        }
-        if (at(sideOf, at(triUnit, k++)) == half)
-        {
+        const int side = at(sideOf, at(triUnit, k++));
+        if (side == half)
             out.pushBack(i);
-            mid += at(s.verts, at(s.tris, i)).p + at(s.verts, at(s.tris, i + 1)).p + at(s.verts, at(s.tris, i + 2)).p;
-            t += 3;
-        }
+        centres[side] += at(s.verts, at(s.tris, i)).p + at(s.verts, at(s.tris, i + 1)).p +
+                         at(s.verts, at(s.tris, i + 2)).p;
+        vertices[side] += 3;
     }
-    mid /= static_cast<float>(za::max(t, 1));
+    for (int h = 0; h < 2; ++h)
+        tube.halves[h] = centres[h] / static_cast<float>(za::max(vertices[h], 1));
+    tube.splitAxis = requestedAxis;
+    tube.splitOk   = vertices[0] && vertices[1];
+    mid            = tube.halves[half];
     return !out.empty();
 }
 

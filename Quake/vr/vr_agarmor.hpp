@@ -75,7 +75,8 @@ void debugDraw();
 // cuirass the spine and the chest, a limb's plate its bone); 0 none (no rig). A cut taking one of them dislodges it.
 [[nodiscard]] za::U32 pieceBones(struct edict_s* ent, int piece);
 // Where piece `piece` of `ent` is now as a model of its own ("<model>#plate<piece>", derivedFile): `what` 0 its origin,
-// 1 its angles (an alias model's), as drawn (hitmodel's poses; else its rest pose where the entity stands).
+// 1 its angles (an alias model's). Players use the server avatar's body segments. Monsters use
+// hitmodel's poses or their rest pose at the entity.
 // 6, 7: half 0 / 1 of its split's middle (halfModel's model's origin; its angles 1's); '0 0 0' none. 8 (a beast's
 // piece): {its scale as drawn, its box's diagonal as drawn, 0} (vr_beastarmour.cpp).
 void plateWhere(struct edict_s* ent, int piece, int what, float* out);
@@ -147,10 +148,12 @@ inline constexpr int playerPlatesMostBones = 128; // the armour model's bones at
 inline constexpr int playerBridgeMostBones = 4 * 9 * 7; // the joints' leather's (bridgeMostVerts)
 
 // Entity `num`'s armour: type 0 none, 1 green, 2 yellow, 3 red; `pieces` a mask of Piece bits; -1: vr_agarmor's again.
-void setWorn(int num, int type, int pieces);
+void setWorn(int owner, int num, int type, int pieces);
 // A live game's monster `num` given armour `type` (0 none) on `pieces`, each pool full (QC VR_AgArmor_SetCmd; the server's
 // word, as vr_agarmor_set and the Rig Studio's Armour menu set it). False: not a live monster (or no QC for it).
-bool give(int num, int type, int pieces);
+bool give(int owner, int num, int type, int pieces);
+// Server mutation only. The caller supplies the player requesting the change.
+bool giveFor(edict_s* player, int num, int type, int pieces);
 // Its unbroken pieces now (QC .vr_ar_mask; 0 none, no armour or not a live entity).
 [[nodiscard]] int entityPieces(int num);
 
@@ -161,7 +164,7 @@ void overridesChanged();
 void invalidateModels(); // local model cache after shell changes
 // The studio's subject (entity `ent`, 0 none): its body drawn `bodyAlpha` see-through (1 as it is), its pieces `pieces` (a
 // mask of Piece bits, 0 none) outlined as vr_agarmor_debug draws them (their sleeves alone if `sleeve`, else their plates).
-void studioView(int ent, float bodyAlpha, int pieces, bool sleeve);
+void studioView(int owner, int ent, float bodyAlpha, int pieces, bool sleeve, int part = -1, bool alone = false);
 // The studio's picked piece as drawn now (the first of its pieces: a both-sides limb part's left one; none for a sleeve):
 // its middle (world), and the map from its tweaks' space to the world's (armour.txt's offset `o` moves it by parent * o;
 // its rotate is the tweaks' turn in that space). The Armour Studio's handle (vr_armourstudio_gizmo.cpp) is put by it.
