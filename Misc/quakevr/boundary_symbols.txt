@@ -389,7 +389,6 @@ server -> client ?zoneReport@detail@hitmodel@qvr@@YAAEBUZoneReport@123@XZ
 server -> client VR_ClientReliableStats
 server -> client VR_LiquidContents
 server -> client VR_LoadModelFile
-server -> client VR_MapGameFolder
 server -> client VR_MapLoadingDone
 server -> client VR_MapLoadingFrame
 server -> client VR_MapLoadingWanted
@@ -412,7 +411,6 @@ shared -> server ?carvedPiecesHash@hull@qvr@@YA_KXZ
 shared -> server ?carvedReach@hull@qvr@@YA_NAEBU?$vec@$02M$0A@@glm@@0@Z
 shared -> server ?carvedWorldModel@hull@qvr@@YAPEAUqmodel_s@@XZ
 shared -> server ?clipBox@brushes@qvr@@YA_NPEBUqmodel_s@@AEBU?$vec@$02M$0A@@glm@@111AEAUtrace_t@@@Z
-shared -> server ?companionPath@permanent@qvr@@YAXPEBDPEADH@Z
 shared -> server ?count@brushes@qvr@@YAHXZ
 shared -> server ?currentTexture@brushes@qvr@@YAPEBDXZ
 shared -> server ?dropCarvedParts@hull@qvr@@YAXXZ
@@ -430,10 +428,8 @@ shared -> server ?precache@mapresources@qvr@@YAPEBUqmodel_s@@XZ
 shared -> server ?prepare@mdldequant@qvr@@YAXPEBUqmodel_s@@@Z
 shared -> server ?promotedList@geomod@qvr@@YAAEBV?$Vector@H@za@@XZ
 shared -> server ?registerTestCommands@geomodwater@qvr@@YAXXZ
-shared -> server ?relative@moveguard@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBU34@0M@Z
 shared -> server ?remove@brushes@qvr@@YA_NH@Z
 shared -> server ?setBoxes@geomod@qvr@@YAXAEBV?$Vector@U?$vec@$02N$0A@@glm@@@za@@@Z
-shared -> server ?speed@moveguard@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBU34@@Z
 shared -> server ?spill@geomodwater@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0_N@Z
 shared -> server ?staging@geomod@qvr@@YA_NXZ
 shared -> server ?textureAt@brushes@qvr@@YAPEAUtexture_s@@H@Z

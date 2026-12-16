@@ -390,7 +390,8 @@ client local vr/vr_gamedir vr/vr_gameplaypresets vr/vr_limits vr/vr_prepare
 server authoritative vr/vr_campaign_server vr/vr_gameplaypresets_server vr/vr_prepare_server vr/vr_limits_server
 client replicated vr/vr_mapcheck
 server authoritative vr/vr_mapcheck_server
-shared stateless vr/vr_mapcheck_files
+shared stateless vr/vr_mapcheck_files vr/vr_permanent_path
+shared predicted vr/vr_move_limits
 client local vr/vr_relight
 server authoritative vr/vr_relight_server
 client local vr/vr_bullettime vr/vr_timescale_client

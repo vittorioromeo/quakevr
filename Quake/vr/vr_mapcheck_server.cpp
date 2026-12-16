@@ -2,7 +2,7 @@
 #include "common.h"
 #include "server.h"
 #include "cmd.h"
-#include "vr_permanent.hpp"
+#include "vr_permanent_path.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_protocol.hpp"
 namespace qvr::mapcheck
@@ -31,7 +31,7 @@ void ask_f()
         serverCache.valid = true;
     }
     char path[MAX_OSPATH];
-    permanent::companionPath(sv.name, path, sizeof(path));
+    permanent::companionPath(sv.name, path);
     const za::U64 companion = companionHash(path); // (read again: the toolgun rewrites it in play)
     sizebuf_t*    msg       = &host_client->message;
     MSG_WriteByte(msg, protocol::svc_quakevr);

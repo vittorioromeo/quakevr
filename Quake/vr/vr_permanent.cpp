@@ -6,6 +6,7 @@
 #include "vr_seat_observations.hpp"
 #include "vr_permanent_labels.hpp"
 #include "vr_permanent.hpp"
+#include "vr_permanent_path.hpp"
 #include <stdio.h>
 
 #include "q_stdinc.h"
@@ -62,8 +63,7 @@
 
 extern "C"
 {
-    int  VR_MapGameFolder(const char* name, char* out, za::SizeT size); // vr_gamedir.cpp
-    void VR_OnEntitySpawned(edict_t* ent);                              // vr_progs.cpp
+    void VR_OnEntitySpawned(edict_t* ent); // vr_progs.cpp
 }
 
 namespace qvr::permanent
@@ -163,21 +163,6 @@ void forgetMap()
 // seat-shared: the server's reset hook
 mem::Reset serverWorldReset{"permanent", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &forgetMap};
 
-[[nodiscard]] const char* folder()
-{
-    const char* dir = vr_toolgun_permanent_dir.string;
-    return dir && dir[0] && !ZA_STRSTR(dir, "..") ? dir : "permanent";
-}
-
-// The game folder a map's .bsp comes from (id1 when none is told).
-void gameOf(const char* map, char* out, za::SizeT size)
-{
-    if (!VR_MapGameFolder(va("maps/%s.bsp", map), out, size) || !out[0])
-    {
-        q_strlcpy(out, "id1", size);
-    }
-}
-
 // The map's game folder and the file's path (false: no map).
 bool locate(MapState& m)
 {
@@ -186,8 +171,7 @@ bool locate(MapState& m)
         return false;
     }
     q_strlcpy(m.map, sv.name, sizeof(m.map));
-    gameOf(m.map, m.game, sizeof(m.game));
-    companionPath(m.map, m.path, sizeof(m.path));
+    companionPath(m.map, m.path, m.game);
     return true;
 }
 
@@ -1449,15 +1433,6 @@ void registerCommands()
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, permanentTest_f);
     Cmd_AddCommand(loadTestName, loadTest_f);
-}
-
-void companionPath(const char* map, char* out, int size)
-{
-    char game[MAX_QPATH];
-    gameOf(map, game, sizeof(game));
-    char root[MAX_OSPATH];
-    VR_QuakeVRGameDir(root, sizeof(root));
-    q_snprintf(out, static_cast<za::SizeT>(size), "%s/%s/%s/%s.ent", root, folder(), game, map);
 }
 
 } // namespace qvr::permanent

@@ -1,5 +1,5 @@
 #include "vr_predict_internal.hpp"
-#include "vr_moveguard.hpp"
+#include "vr_move_limits.hpp"
 #include "vr_protocol.hpp"
 #include "common.h"
 #include "cmd.h"

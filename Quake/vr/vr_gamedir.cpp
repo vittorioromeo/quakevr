@@ -443,18 +443,6 @@ extern "C" const char* VR_ModelFile(const char* name)
     return COM_FileExists(relit, nullptr) ? relit : name;
 }
 
-// The game folder a file comes from, as relit/ names it ("maps/e1m1.bsp": id1; a map package's folder name): false
-// if there is no such file (vr_relight.cpp).
-extern "C" int VR_MapGameFolder(const char* name, char* out, za::SizeT size)
-{
-    if (!COM_FileExists(name, nullptr) || !com_filesource[0])
-    {
-        return 0;
-    }
-    VR_GameFolderName(com_filesource, out, size);
-    return out[0] != 0;
-}
-
 // COM_SwitchGame, after Mod_ResetAll and the renderer's reload: the caches that hold models' pointers (their slots are
 // reused for other models), other games' models by name, or files read from the game folders, emptied. (The ones
 // kept per map are emptied at the next map anyway: VR_NewMap's generation, VR_OnClientClearState.)

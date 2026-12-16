@@ -249,6 +249,7 @@ extern "C"
     int  VR_LeaveJoinedCampaign(void);  // the client's own campaign back: its index, -1 nothing changed
     int  VR_JoinedCampaignHeld(void);   // a server's campaign is active in place of the client's own
     void VR_ForgetJoinedCampaign(void); // the client's own no longer brought back (he started a game here)
+    int  VR_MapGameFolder(const char* name, char* out, size_t size);
     void VR_GameFolderName(const char* path,
                            char*       out,
                            size_t      size); // a search path's game folder ("C:/Quake/hipnotic/pak0.pak": hipnotic)

@@ -25,7 +25,7 @@
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"
 #include "vr_seat.hpp"
-#include "vr_moveguard.hpp"
+#include "vr_move_limits.hpp"
 #include "vr_units.hpp"
 #include "vr_api_host.h"
 
