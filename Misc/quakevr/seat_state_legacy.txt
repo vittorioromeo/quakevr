@@ -998,8 +998,6 @@ Quake/vr/vr_agarmor.cpp|@seat::current 1
 Quake/vr/vr_agarmor.cpp|bridgeKey 1
 Quake/vr/vr_agarmor.cpp|bridgeKeyed 1
 Quake/vr/vr_agarmor.cpp|kinds 1
-Quake/vr/vr_agarmor.cpp|named 1
-Quake/vr/vr_agarmor.cpp|studio 1
 Quake/vr/vr_agarmor_bridge.cpp|stats 1
 Quake/vr/vr_agarmor_bridge.cpp|traced 1
 Quake/vr/vr_agarmor_check.cpp|cd 1

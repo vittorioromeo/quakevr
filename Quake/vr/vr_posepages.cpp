@@ -230,6 +230,11 @@ void stepWeapon(int hand, int by)
 }
 
 // The armour on the subject now (live, as the Rig Studio's Armour menu).
+static void equipSubject(int ent)
+{
+    (void)agarmor::give(editorSeat(), ent, choice.armour, choice.armour > 0 ? choice.pieces : 0);
+}
+
 void applyArmour()
 {
     const Note* n = D::subject();
@@ -237,7 +242,7 @@ void applyArmour()
     {
         return;
     }
-    hosted::armour(n->ent, choice);
+    equipSubject(n->ent);
 }
 
 // The subject made again where it stands, as the page's choice (the old one gone with what it owns).
@@ -255,6 +260,7 @@ void respawn()
         D::say(num < 0 ? "Respawn: not here" : va("%s could not be spawned here", A::kindSpawn(choice.kind)));
         return;
     }
+    equipSubject(num);
     choice.from   = num;
     choice.edited = false;
     choice.respawns++;

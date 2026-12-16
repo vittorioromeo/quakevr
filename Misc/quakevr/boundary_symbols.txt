@@ -121,7 +121,6 @@ server -> client ?generation@handrig@qvr@@YAIXZ
 server -> client ?get@icons@toolgun@qvr@@YAPEBUPicture@gfx@3@PEBDH_NH@Z
 server -> client ?gh@local@toolgun@qvr@@YAAEAUGhosts@123@XZ
 server -> client ?ghostShowing@local@toolgun@qvr@@YA_NXZ
-server -> client ?give@agarmor@qvr@@YA_NHHH@Z
 server -> client ?gizmoBox@local@toolgun@qvr@@YA_NHAEAUGizmo@123@@Z
 server -> client ?glowPoint@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?gridRelightIdle@ambient@qvr@@YA_NXZ

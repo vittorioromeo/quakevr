@@ -99,13 +99,6 @@ void seed(int ent, Choice& choice)
 }
 
 
-void armour(int ent, const Choice& choice)
-{
-    const progs::ServerVm vm;
-    (void)agarmor::give(ent, choice.armour, choice.armour > 0 ? choice.pieces : 0);
-}
-
-
 namespace
 {
 bool removeSubject(int seat, edict_t* e)
@@ -152,9 +145,7 @@ int replace(int seat, int ent, const Choice& choice)
     auto* made = spawnSubject(choice.kind, choice.weapon, choice.weapon2, at, yaw);
     if (!made)
         return 0;
-    const int num = NUM_FOR_EDICT(made);
-    (void)agarmor::give(num, choice.armour, choice.armour > 0 ? choice.pieces : 0);
-    return num;
+    return NUM_FOR_EDICT(made);
 }
 
 void removePreview(int seat, int ent)

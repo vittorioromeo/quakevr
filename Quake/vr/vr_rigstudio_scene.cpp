@@ -4,7 +4,6 @@
 #include "vr_rigstudio_hosted.hpp"
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
-#include "vr_agarmor.hpp"
 #include "vr_api_progs.h"
 #include "vr_worldtext.hpp"
 #include "vr_geom.hpp"
@@ -378,12 +377,6 @@ bool angle(int prop, const glm::vec3& at, float& error)
 
 
     return false;
-}
-void armour(int subject, int tier, int pieces)
-{
-    const progs::ServerVm vm;
-    if (subjectEdict(subject))
-        (void)agarmor::give(subject, tier, pieces);
 }
 [[nodiscard]] Census census(int subject)
 {

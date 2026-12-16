@@ -374,7 +374,7 @@ void freeSubject()
     hosted::clear(st.owner);
     st.subject     = 0;
     st.subjectKind = -1;
-    agarmor::studioView(0, 1.f, 0, false);
+    agarmor::studioView(st.owner, 0, 1.f, 0, false);
 }
 
 // The kind put ahead of you (its armour given), or none for the player's kind.
@@ -418,7 +418,7 @@ void keepSubject()
     {
         st.running = false; // (a new map: the studio closed)
         st.subject = 0;
-        agarmor::studioView(0, 1.f, 0, false);
+        agarmor::studioView(st.owner, 0, 1.f, 0, false);
         // (only while still frozen: a scene that set it and put it back, or a map change that ended the scene, unfroze them
         // first: putting the studio's value back then froze the next scene's humanoids; his note of 2026-11-23 23:03:39)
         if (vr_agrunt_freeze.value != 0.f)
@@ -442,7 +442,7 @@ void keepSubject()
                                                  : agarmor::allPieces;
     if (st.subject && (tier != st.subjectTier || worn != st.subjectWorn))
     {
-        const bool given = agarmor::give(st.subject, tier, worn);
+        const bool given = agarmor::give(st.owner, st.subject, tier, worn);
         st.subjectTier   = given ? tier : st.subjectTier;
         st.subjectWorn   = given ? worn : st.subjectWorn;
     }
@@ -450,7 +450,8 @@ void keepSubject()
     {
         hosted::pose(st.owner, st.subject, st.placement, anims);
     }
-    agarmor::studioView(st.subject,
+    agarmor::studioView(st.owner,
+                        st.subject,
                         za::clamp(vr_armourstudio_ghost.value, 0.f, 1.f),
                         pieces,
                         sleeve,

@@ -28,5 +28,4 @@ bool   angle(int prop, const glm::vec3& at, float& error);
 Census census(int subject);
 int    spawn(const char* name, bool armed, int weapon, int weapon2, const glm::vec3& at, const glm::vec3& angles);
 void   hold(int subject, float yaw, bool armed, const glm::vec3& aim, bool on, bool dazzle, bool live, int bayonet);
-void   armour(int subject, int tier, int pieces);
 } // namespace qvr::rigstudio::scene

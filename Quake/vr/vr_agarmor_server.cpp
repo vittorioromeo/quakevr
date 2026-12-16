@@ -87,7 +87,11 @@ using namespace detail;
 using geom::pi;
 bool detail::giveHosted(int seat, int num, int type, int pieces)
 {
-    auto* player = progs::loopbackPlayer(seat);
+    return giveFor(progs::loopbackPlayer(seat), num, type, pieces);
+}
+
+bool giveFor(edict_s* player, int num, int type, int pieces)
+{
     if (!player)
         return false;
     // A live game's entity: its armour in QC (pools and all: vr_agarmor.qc VR_AgArmor_SetCmd), sent back as the server's.
