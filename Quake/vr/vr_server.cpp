@@ -8,6 +8,7 @@
 #include "vr_disarmviz.hpp"
 #include "vr_mem.hpp"
 #include "vr_connection.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_axestick.hpp"
@@ -490,7 +491,7 @@ struct HeldBroadcast
     za::U8 data[DATAGRAM_MTU]{};
     int    size{0};
 };
-HeldBroadcast heldBroadcast[MAX_SCOREBOARD];
+seat::PerConnection<HeldBroadcast, seat::Replication::Authoritative> heldBroadcast{"heldBroadcast"};
 struct HeldCounts
 {
     za::U64 held{0}, dropped{0}; // (vr_net_broadcast_report)
@@ -1963,7 +1964,7 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     {
         return;
     }
-    HeldBroadcast& h = heldBroadcast[slot];
+    HeldBroadcast& h = heldBroadcast.get(slot);
     sizebuf_t      buf{};
     buf.data           = h.data;
     buf.maxsize        = static_cast<int>(sizeof(h.data));
@@ -1978,11 +1979,11 @@ extern "C" void VR_HoldBroadcast(client_t* client)
 extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
-    if (slot < 0 || slot >= MAX_SCOREBOARD || heldBroadcast[slot].size == 0)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || heldBroadcast.get(slot).size == 0)
     {
         return;
     }
-    HeldBroadcast& h = heldBroadcast[slot];
+    HeldBroadcast& h = heldBroadcast.get(slot);
     if (msg->cursize + h.size <= msg->maxsize - 1)
     {
         SZ_Write(msg, h.data, h.size);
@@ -1996,14 +1997,14 @@ extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
 
 extern "C" int VR_HeldBroadcastBytes(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? heldBroadcast[slot].size : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? heldBroadcast.get(slot).size : 0;
 }
 
 extern "C" void VR_ClearHeldBroadcast(int slot)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        heldBroadcast[slot].size = 0;
+        heldBroadcast.get(slot).size = 0;
     }
 }
 
@@ -2051,8 +2052,8 @@ struct NetStat
     int    peakBytes{0}, peakSent{0}, frames{0}, overflowFrames{0};
     double sumBytes{0.0};
 };
-NetStat netStats[MAX_SCOREBOARD];
-void    reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the backlog)
+seat::PerConnection<NetStat, seat::Replication::Authoritative> netStats{"netStats"};
+void reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the backlog)
 
 // vr_net_reliable_test <entity> <bytes>: a reliable message of about that many bytes to that player's client (nops,
 // then "mp_reliable: <bytes> bytes" printed there when it arrives): the reliable window's resends measured (mp_test.py
@@ -2087,12 +2088,9 @@ void netStats_f()
 {
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
-        for (NetStat& n : netStats)
-        {
-            n = NetStat{};
-        }
         for (int i = 0; i < MAX_SCOREBOARD; i++)
         {
+            netStats.get(i) = {};
             reliableStatsLine(i, true);
         }
         Con_Printf("vr_net_stats: reset\n");
@@ -2121,7 +2119,7 @@ void netStats_f()
         {
             continue;
         }
-        const NetStat& n     = netStats[i];
+        const NetStat& n     = netStats.get(i);
         const char*    where = c.netconnection ? NET_QSocketGetAddressString(c.netconnection) : "?";
         Con_Printf(
             "  client %d (%s): entities %d of %d in sight, %d B (room %d); peak %d B, %d sent; mean %.0f B over %d "
@@ -2149,7 +2147,7 @@ extern "C" void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int b
     {
         return;
     }
-    NetStat& n  = netStats[i];
+    NetStat& n  = netStats.get(i);
     n.sent      = sent;
     n.insight   = insight;
     n.bytes     = bytes;
@@ -3471,7 +3469,7 @@ struct BotLeanTest
     int   slot{-1};
     float leanHold{0.f};
 };
-BotLeanTest botLeanTest; // seat-shared: the server's, set by a console test (testBotLean)
+seat::SharedWorld<BotLeanTest, seat::Replication::Authoritative> botLeanTest{"bot lean test"};
 
 // Multiplayer only: a single player's own hands are his client's (MP_PLAN.md, B2; vr_avatar.cpp draws nothing yet).
 void writeAvatars()
@@ -3514,7 +3512,7 @@ void writeAvatars()
                 const float eyeOverFeet = botHead(ent).z - ent->v.mins[2];
                 body.headHeight = za::clamp(eyeOverFeet / units::botEyeUnits(), 0.f, 1.f) * units::modelEyeHeight;
             }
-            body.leanHold = botLeanTest.slot == i ? botLeanTest.leanHold : 0.f;
+            body.leanHold = botLeanTest.get().slot == i ? botLeanTest.get().leanHold : 0.f;
             for (int h = 0; h < 2; h++)
             {
                 VrDrawnHand& d = drawn[h];
@@ -3769,7 +3767,7 @@ bool botHeld(edict_t* bot, int hand, view::HeldPlace& out)
 
 void testBotLean(int slot, float leanHold)
 {
-    botLeanTest = BotLeanTest{slot, za::clamp(leanHold, 0.f, 1.f)};
+    botLeanTest.get() = BotLeanTest{slot, za::clamp(leanHold, 0.f, 1.f)};
 }
 
 bool avatarPose(int slot, playerhit::Pose& out)

@@ -2616,13 +2616,16 @@ bool drawnNow(int ent)
            copies().drawn.of[ent].frame >= host_framecount - 1;
 }
 
-bool drawnSkeleton(int ent, avatar::Skeleton& out)
+bool drawnSkeleton(int ent, avatar::Skeleton& out, glm::vec3* placedAt)
 {
     if (!drawnNow(ent) || !copies().drawn.of[ent].bodyPosed)
     {
         return false;
     }
-    out = copies().drawn.of[ent].skeleton;
+    const Drawn& d = copies().drawn.of[ent];
+    if (placedAt)
+        *placedAt = d.placedAt;
+    out = d.skeleton;
     return true;
 }
 

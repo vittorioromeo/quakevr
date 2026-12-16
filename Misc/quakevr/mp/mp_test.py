@@ -6577,6 +6577,19 @@ def rejoin(s):
             left is not None and back is not None and int(fields(jb)["self"]) == eb and not diff,
             "self %s (was %d); before %s; now %s (differ %s)" % (fields(jb).get("self"), eb, inv.get(sb),
                                                                  now.get(sb), diff))
+    # B joined before C, then reconnected after C. The inventory survives but the traffic history must not.
+    since = srv.mark()
+    srv.cmd("vr_net_stats")
+
+    def frame_count(joined):
+        ent = int(fields(joined)["self"])
+        pattern = r"client %d \(.*\): entities .* over (\d+) frames" % ent
+        _, line = srv.wait(pattern, 10, since, "datagram count for client %d" % ent)
+        return int(re.search(pattern, line).group(1))
+
+    b_frames, c_frames = frame_count(jb), frame_count(jc)
+    s.check("B's new connection has received fewer datagrams than C's uninterrupted connection",
+            b_frames < c_frames, "B %d frames, C %d frames" % (b_frames, c_frames))
     since_b = b.mark()
     b.cmd("kill")
     b.wait(r"suicides", 10, since_b, "B's suicide")
