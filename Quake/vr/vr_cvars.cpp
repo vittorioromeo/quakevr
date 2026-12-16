@@ -107,7 +107,7 @@ struct DefaultChange
     const char* before;
 };
 
-const DefaultChange defaultChanges[] = {
+constexpr DefaultChange defaultChanges[] = {
     // 127: the guns in the shoulder holsters (on the back, the highest pair) not drawn: "Sometimes the holstered model
     // interferes with the view" (the author, 2026-10-11; archive/ROUND22.md, "Hide holstered weapons per pair"). A config with
     // them drawn (1) takes it.
@@ -595,7 +595,7 @@ struct FullConfigChange
     cvar_t*     var;
     const char* before;
 };
-const FullConfigChange fullConfigChanges[] = {
+constexpr FullConfigChange fullConfigChanges[] = {
     {&vr_ad_upgrades, "1"},
     {&vr_agarmor_debris_time, "10"},
     {&vr_agarmor_rule, "0"},
@@ -1240,7 +1240,7 @@ struct KindBits
     cvar_t*  var;
     unsigned bits;
 };
-const KindBits kindBitsAll[] = {
+constexpr KindBits kindBitsAll[] = {
 #define QVR_CVAR(name, def, flags) {&name, (flags) & qvrKindMask},
 #include "vr_cvars.inc"
 #undef QVR_CVAR

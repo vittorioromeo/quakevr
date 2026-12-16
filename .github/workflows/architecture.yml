@@ -29,10 +29,24 @@ jobs:
         run: python Misc/quakevr/qvr_paths.py checks --build
       - name: Exercise module policy and reject misplaced state
         run: python Misc/quakevr/module_policy_test.py
+      - name: Reject unowned local static storage
+        run: build/qvr_checks/qvr_checks.exe statics
       - name: Validate state ownership and local player access
         run: build/qvr_checks/qvr_checks.exe seat_state
       - name: Exercise allowed and forbidden declarations
         run: python Misc/quakevr/seat_state_test.py build/qvr_checks/qvr_checks.exe
+  interactive:
+    name: Interactive compilation and boundaries
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cmake --preset release -DQVR_PCH=ON
+      - run: cmake --build --preset release --target ironwail --parallel 4
+      - run: python Misc/quakevr/compile_db.py
+      - run: python Misc/quakevr/move_fields_test.py
+      - run: python Misc/quakevr/build_boundary_test.py --require-symbols
   dedicated:
     name: Dedicated server build
     runs-on: windows-2025
@@ -57,5 +71,7 @@ jobs:
           if "Quake VR dedicated server " not in version:
               raise SystemExit(f"Wrong executable: {version}")
           print(version)
+      - name: Start the host on loopback and execute a server config
+        run: python Misc/quakevr/dedicated_smoke.py build/win-dedicated/qvr-dedicated.exe
       - name: Check compiled module dependencies
         run: python Misc/quakevr/boundary_symbols.py --build build/win-dedicated

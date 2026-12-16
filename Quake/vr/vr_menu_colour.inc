@@ -192,7 +192,7 @@ struct ColourRow
 }
 
 // clang-format off
-const ColourRow colourRows[] = {
+constexpr ColourRow colourRows[] = {
     {&vr_player_hue,            playerColour,       "Hue",         "H",     true,  "hue 0..355 (hue::shade: HSV, full saturation x Player Effects Saturation; each effect at its own); MP: sent whole, and as the shirt and trousers' palette row"},
     {&vr_player_saturation,     playerColour,       "Saturation",  "S",     false, "saturation 0..2 (1 as made)"},
     {&vr_player_lightness,      playerColour,       "Lightness",   "L",     false, "lightness 0..1 (0.5 as made, 0 black, 1 white)"},

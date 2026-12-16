@@ -3140,7 +3140,7 @@ struct FoamCvars
     cvar_t*        particles;
     const Tunable *particleLife, *particleOpacity, *particleSize, *particleShore, *edge;
 };
-const FoamCvars foamCvars[3] = {
+constexpr FoamCvars foamCvars[3] = {
     {&vr_water_foam_on,
      &vr_water_foam_opacity,
      &vr_water_foam_frequency,

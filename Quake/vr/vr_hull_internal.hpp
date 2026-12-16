@@ -143,7 +143,7 @@ struct MonsterClass
     cvar_t*     width;
 };
 
-inline const MonsterClass monsterClasses[] = {
+inline constexpr MonsterClass monsterClasses[] = {
     {"monster_army", "Grunt", &vr_mhull_army},
     {"monster_dog", "Rottweiler", &vr_mhull_dog},
     {"monster_ogre", "Ogre", &vr_mhull_ogre},

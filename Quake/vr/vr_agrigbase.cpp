@@ -51,7 +51,7 @@ struct State
         return mem::list(have, base, madeAt, rigAt, refAt, madeOf, generation, fronts);
     }
 };
-mem::AssetCache<State> rigbaseState{"arm base poses"};
+mem::AssetCache<State> rigbaseState{"arm base poses", mem::ModelReload};
 
 // The bones whose vertices are the chest (the front measured on them: not an arm's, not the gun's).
 constexpr const char* chestBones[] = {"chest", "clavicle_r", "clavicle_l", "spine", "neck"};

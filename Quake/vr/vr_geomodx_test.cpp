@@ -2916,7 +2916,15 @@ QVR_DEBUG_CMD void test_f()
 void dump_f()
 {
     geomod::dumpBlasts(rubble::liveCount());
-    carveobs::view().printView();
+    glm::dvec3 cameraOrigin{}, cameraDirection{};
+    carveobs::view().camera(Cmd_LocalSeat(), cameraOrigin, cameraDirection);
+    Con_Printf("geomodx: the view at (%.0f %.0f %.0f) direction (%.3f %.3f %.3f)\n",
+               cameraOrigin.x,
+               cameraOrigin.y,
+               cameraOrigin.z,
+               cameraDirection.x,
+               cameraDirection.y,
+               cameraDirection.z);
 }
 
 } // namespace

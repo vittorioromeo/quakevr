@@ -1524,7 +1524,7 @@ constexpr PresetChoice handednessChoices[] = {
     {2.f, {{"vr_stick_swap", 1.f}, {"vr_gadget_arm", 1.f}, {"vr_flashlight_side", 1.f}, {"vr_button_swap", 1.f}}}, // left-handed
 };
 
-const Preset presets[] = {
+constexpr Preset presets[] = {
     {&vr_comfort_preset, comfortChoices, static_cast<int>(sizeof(comfortChoices) / sizeof(comfortChoices[0]))},
     {&vr_handedness, handednessChoices, static_cast<int>(sizeof(handednessChoices) / sizeof(handednessChoices[0]))},
 };
@@ -1928,7 +1928,7 @@ struct HandWrapper
     float   offSign;
 };
 
-const HandWrapper handWrappers[] = {
+constexpr HandWrapper handWrappers[] = {
     {&vr_menu_hands_x, &vr_handcal_x, nullptr, 1.f},
     {&vr_menu_hands_y, &vr_handcal_y, nullptr, 1.f},
     {&vr_menu_hands_z, &vr_handcal_z, nullptr, 1.f},
@@ -1951,7 +1951,7 @@ struct HolsterWrapper
     float   sign;
 };
 
-const HolsterWrapper holsterWrappers[] = {
+constexpr HolsterWrapper holsterWrappers[] = {
     {&vr_menu_holster_hip_x, &vr_hip_offset_x, 1.f},
     {&vr_menu_holster_hip_y, &vr_hip_offset_y, -1.f},
     {&vr_menu_holster_hip_z, &vr_hip_offset_z, 1.f},

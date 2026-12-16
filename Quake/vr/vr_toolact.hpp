@@ -129,6 +129,7 @@ void reply(const Action& r);
 // (vr_toolact_stats' "outside") and said once.
 void servesHere(const char* function);
 #define TOOLACT_SERVES() ::qvr::toolact::servesHere(__func__)
+void onHostError(); // longjmp skips dispatch restoration and HostScope destruction.
 // The host's own changes made directly (a console test command spawning with the tool's own functions): a dispatch for
 // the seat's player while it lives, so the serve functions it calls count as served (any VM current).
 struct HostScope

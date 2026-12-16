@@ -131,10 +131,12 @@ struct LocalTime
 // "open" on a file or folder (Explorer, its program), unless QVR_TEST_HIDDEN is set; false if not done.
 bool shellOpen(const char* path);
 
+#if defined(QVR_CLIENT_TU)
 // ---- The GL context (wgl: HGLRC, HDC as void*; nullptr elsewhere) ----
 [[nodiscard]] void* glCurrentContext();
-[[nodiscard]] void* glCurrentDC();
 bool                glMakeCurrent(void* dc, void* context);
+
+#endif
 
 // ---- The registry (Windows; false elsewhere) ----
 enum class RegistryRoot

@@ -73,7 +73,7 @@ struct Row
     float       lo, hi, step;
     const char* format;
 };
-const Row fieldRows[NumFields] = {
+constexpr Row fieldRows[NumFields] = {
     {"Forward", &vr_armourstudio_offset_x, -6.f, 6.f, 0.1f, "%.2f"},
     {"Left", &vr_armourstudio_offset_y, -6.f, 6.f, 0.1f, "%.2f"},
     {"Up", &vr_armourstudio_offset_z, -6.f, 6.f, 0.1f, "%.2f"},
@@ -113,7 +113,7 @@ const Row fieldRows[NumFields] = {
     {"Closed All Round", &vr_armourstudio_fill, 0.f, 1.f, 1.f, "%.0f"},
 };
 // The subject's place and tilt (vr_armourstudio_subject_*: a look from another angle; never in armour.txt).
-const Row subjectRows[5] = {
+constexpr Row subjectRows[5] = {
     {"Away", &vr_armourstudio_subject_x, -48.f, 48.f, 1.f, "%.0f"},
     {"Left", &vr_armourstudio_subject_y, -48.f, 48.f, 1.f, "%.0f"},
     {"Up", &vr_armourstudio_subject_z, -32.f, 48.f, 1.f, "%.0f"},

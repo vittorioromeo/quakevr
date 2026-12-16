@@ -29,7 +29,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
-#include "render.h"
+#include "vr_carve_observations.hpp"
 #include "console.h"
 #include "world.h"
 #include "Zancle/Container/Vector.hpp"
@@ -173,14 +173,12 @@ struct Bore
 
 void aim(testkit::Tally& t)
 {
-    vec3_t fwd, right, up;
-    AngleVectors(r_refdef.viewangles, fwd, right, up);
-    const glm::dvec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const glm::dvec3 dir{fwd[0], fwd[1], fwd[2]};
-    const trace_t    tr = worldtrace::serverLine(glm::vec3{eye},
-                                                 glm::vec3{eye + dir * 1024.0},
-                                                 progs::placementPlayer(Cmd_LocalSeat()));
-    spot                = Spot{};
+    glm::dvec3    eye{}, dir{};
+    const double  fov = carveobs::view().camera(Cmd_LocalSeat(), eye, dir);
+    const trace_t tr  = worldtrace::serverLine(glm::vec3{eye},
+                                               glm::vec3{eye + dir * 1024.0},
+                                               progs::placementPlayer(Cmd_LocalSeat()));
+    spot              = Spot{};
     wasSolid.clear();
     if (!t.check(tr.fraction < 1.f && !tr.startsolid && tr.ent == qcvm->edicts, testName, "the view meets the world"))
     {
@@ -196,7 +194,7 @@ void aim(testkit::Tally& t)
     }
     Con_Printf("geomodsmall: wall at %.2f units, fov %.3f, at (%.1f %.1f %.1f) normal (%.2f %.2f %.2f), %s\n",
                static_cast<double>(tr.fraction) * 1024.0,
-               static_cast<double>(r_refdef.fov_x),
+               fov,
                spot.hit.x,
                spot.hit.y,
                spot.hit.z,

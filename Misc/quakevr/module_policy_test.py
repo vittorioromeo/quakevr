@@ -4,7 +4,7 @@ import re
 import subprocess
 import tempfile
 
-from boundary_symbols import native_imports
+from boundary_symbols import client_imports, native_imports
 from qvr_paths import find_cmake
 
 
@@ -149,6 +149,12 @@ endif()
     if native_imports(objects) != {"qvr_server -> client draw", "qvr_engine_shared -> client draw",
                                   "qvr_engine_server -> client view", "ironwail -> client view"}:
         raise SystemExit("Incorrect dedicated engine dependency inventory")
+    objects["qvr_client"][1].update({"server", "native", "inline", "host", "external"})
+    objects["qvr_server"][0].update({"server", "inline"})
+    objects["qvr_engine_server"][0].add("native")
+    objects["ironwail"][0].add("host")
+    if client_imports(objects) != {"server", "native", "host"}:
+        raise SystemExit("Incorrect reverse dependency inventory")
     print("Module policy checks passed")
 
 

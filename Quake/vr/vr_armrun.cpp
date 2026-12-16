@@ -564,7 +564,7 @@ struct TestPin
     const Tunable* tune; // or a tunable's (a shipped case takes its default instead)
     const char*    value;
 };
-const TestPin testPins[] = {
+constexpr TestPin testPins[] = {
     {nullptr, &vr_armrun_base, "0.5"},
     {nullptr, &vr_armrun_sprint, "1"},
     {nullptr, &vr_armrun_rampup, "0.6"},

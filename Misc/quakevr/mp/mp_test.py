@@ -682,23 +682,23 @@ def hoses(s, poison):
         s.note(line.strip())
         return {k: int(v) for k, v in fields(line).items()}
 
-    time.sleep(1.2)
-    for client in (a, b):
-        state = report(client)
-        s.check("loose fuel hose replicated", state["loose"] > 0 and state["ropes"] > 0, str(state))
+    def expect(label, ready):
+        for client in (a, b):
+            deadline = time.monotonic() + 5 * s.time_scale
+            while True:
+                state = report(client)
+                if ready(state) or time.monotonic() >= deadline:
+                    break
+                time.sleep(.1 * s.time_scale)
+            s.check(label, ready(state), str(state))
+
+    expect("loose fuel hose replicated", lambda r: r["loose"] > 0 and r["ropes"] > 0)
     # temp1 selected the tank above. The sweep reads the same cvar as its speed.
     srv.cmd("temp1 5;vr_ad_test 117;wait;wait;vr_ad_test 193")
-    time.sleep(.7)
-    for client in (a, b):
-        state = report(client)
-        s.check("severed hose replaced with two loose ends", state["loose"] == 0 and
-                state["stubs"] >= 2 and state["drawn"] >= 2, str(state))
+    expect("severed hose replaced with two loose ends",
+           lambda r: r["loose"] == 0 and r["stubs"] >= 2 and r["drawn"] >= 2)
     srv.cmd("temp1 %d;vr_ad_test 178" % poison)
-    time.sleep(.6)
-    for client in (a, b):
-        state = report(client)
-        s.check("worn tank attached to remote grunt", state["worn"] > 0 and
-                state["attached"] > 0, str(state))
+    expect("worn tank attached to remote grunt", lambda r: r["worn"] > 0 and r["attached"] > 0)
 
 
 def armed(s):
@@ -15093,6 +15093,10 @@ def print_bytes_table():
 
 SUITE = [
     ("mp_coop", ()),
+    ("mp_hoses", ()),
+    ("mp_hoses_poison", ()),
+    ("mp_cutmode", ()),
+    ("mp_cutmode_vr", ()),
     ("mp_coop_lag", (150, 0, 0.02)),
     ("mp_bandwidth", ()),
     ("mp_armed", ()),

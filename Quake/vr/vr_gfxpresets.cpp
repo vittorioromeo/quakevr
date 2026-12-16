@@ -283,7 +283,7 @@ struct QuestMust
     const char* why;
     bool        atMost; // a ceiling (lower values kept), not the one value
 };
-const QuestMust questMusts[] = {
+constexpr QuestMust questMusts[] = {
     {&vid_fsaa, "0", "MSAA goes through memory on the Quest 3: ~100 ms a frame (QUEST_OPTIMISATIONS.md, C4e)", false},
     {&vr_bloom, "0", "the bloom's chain draws coloured squares or black views on the Quest (C4f)", false},
     // his saved config's two PC values against the Quest preset (adb session of 2026-11-17: 44 fps of 72 with both,

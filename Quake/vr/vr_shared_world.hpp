@@ -12,8 +12,7 @@ namespace qvr::seat
 template <class T, Replication policy, mem::ResetEvent event = mem::ResetEvent::ServerWorld>
 class SharedWorld
 {
-    static_assert(event == mem::ResetEvent::ServerWorld || event == mem::ResetEvent::ClientWorld ||
-                      event == mem::ResetEvent::Test,
+    static_assert(event == mem::ResetEvent::ServerWorld || event == mem::ResetEvent::Test,
                   "world state cannot follow an individual seat or connection");
     static_assert(policy == Replication::Authoritative || policy == Replication::Replicated,
                   "world state must declare server authority or replication");

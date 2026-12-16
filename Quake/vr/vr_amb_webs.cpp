@@ -2223,6 +2223,7 @@ void release()
     st.webs.clear();
     st.bounds.clear();
     st.webs.shrinkToFit();
+    st.bounds.shrinkToFit();
     st.verts.clear();
     st.alightVerts = 0;
     st.verts.shrinkToFit();
@@ -2237,8 +2238,9 @@ void release()
 
 [[nodiscard]] za::U32 bytes()
 {
-    return static_cast<za::U32>((st.webs.capacity() + st.kept.capacity()) * sizeof(Web) +
-                                st.verts.capacity() * sizeof(Vertex) + sizeof(st.pieces)) +
+    return static_cast<za::U32>(
+               (st.webs.capacity() + st.kept.capacity()) * sizeof(Web) + st.verts.capacity() * sizeof(Vertex) +
+               st.bounds.capacity() * sizeof(glm::vec4) + sizeof(st.pieces)) +
            (st.atlas != 0 ? static_cast<za::U32>(ATLAS_W * ATLAS_H * 4 * 4 / 3) : 0u);
 }
 

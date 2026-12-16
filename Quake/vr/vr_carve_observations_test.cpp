@@ -1,4 +1,6 @@
 #include "vr_trace_client.hpp"
+#include "vr_seat_ctx.hpp"
+#include "mathlib.h"
 #include "vr_carve_observations.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
@@ -54,14 +56,21 @@ void near(Kind kind, const glm::vec3& origin, float radius, int& all, int& shown
     else
         ambwebs::websNear(origin, radius, all, shown, first);
 }
-void printView()
+double camera(int seatIndex, glm::dvec3& origin, glm::dvec3& direction)
 {
-    Con_Printf("geomodx: the view at (%.0f %.0f %.0f) angles (%.0f %.0f)\n",
-               r_refdef.vieworg[0],
-               r_refdef.vieworg[1],
-               r_refdef.vieworg[2],
-               r_refdef.viewangles[0],
-               r_refdef.viewangles[1]);
+    double fov = 0;
+    seat::forEachRenderView([&](int index, const refdef_t& cameraView)
+    {
+        if (index != seatIndex)
+            return;
+        vec3_t angles, fwd, right, up;
+        VectorCopy(cameraView.viewangles, angles);
+        AngleVectors(angles, fwd, right, up);
+        origin    = {cameraView.vieworg[0], cameraView.vieworg[1], cameraView.vieworg[2]};
+        direction = {fwd[0], fwd[1], fwd[2]};
+        fov       = cameraView.fov_x;
+    });
+    return fov;
 }
 bool playerFits(const glm::vec3& p)
 {
@@ -97,7 +106,7 @@ void registerView()
     attach({shadows,
             received,
             craterVis,
-            printView,
+            camera,
             playerFits,
             drawn,
             dropped,

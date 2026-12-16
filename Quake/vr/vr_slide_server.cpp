@@ -89,7 +89,7 @@ namespace
 // SV_AirMove's slide (VR_SlideMove): `ent`'s move as the shared one sees it.
 int slideMove(edict_t* ent, Slide& s, const Tuning& t, double now, int onground, const float* wishdir, float wishspeed, float* velocity)
 {
-    const int num = clientSlot(ent);
+    const int num = playerEdictNumber(ent);
     MoveIn    in;
     in.held       = inputHeld(ent, num);
     in.enabled    = enabledFor(ent) && !hull::isProne(ent);
@@ -132,7 +132,7 @@ mem::Reset serverWorldReset{"slide",
                             &resetServer}; // seat-shared: the server's reset hook
 } // namespace
 
-int clientSlot(const edict_t* ent)
+int playerEdictNumber(const edict_t* ent)
 {
     if (!sv.active || !ent || ent->free)
     {
@@ -207,7 +207,7 @@ void endSlide(Slide& s, double now)
 
 void setHeadsetInput(const edict_t* ent, bool held)
 {
-    const int num = clientSlot(ent);
+    const int num = playerEdictNumber(ent);
     if (num >= 0)
     {
         // (Only the frame's input: the slide's own `held`, a press's edge, is each move's, slide::move's. Cleared here
@@ -219,7 +219,7 @@ void setHeadsetInput(const edict_t* ent, bool held)
 
 bool onServer(const edict_t* ent)
 {
-    const int num = clientSlot(ent);
+    const int num = playerEdictNumber(ent);
     return num >= 0 && enabledFor(ent) && state(num).on;
 }
 
@@ -231,7 +231,7 @@ bool headsetOnServer(const edict_t* ent)
 
 bool headsetRising(const edict_t* ent)
 {
-    const int num = clientSlot(ent);
+    const int num = playerEdictNumber(ent);
     if (num < 0 || hull::isFlat(ent))
     {
         return false;
@@ -263,7 +263,7 @@ Sample hosted(int seatIndex)
     if (!pl || pl->free)
         return {};
     const progs::ServerVm vm;
-    const int             num = clientSlot(pl);
+    const int             num = playerEdictNumber(pl);
     if (num < 0)
         return {};
     return {state(num),
@@ -280,7 +280,7 @@ using namespace qvr;
 
 extern "C" int VR_SlideMove(edict_t* ent, int onground, const float* wishdir, float wishspeed, float* velocity)
 {
-    const int num = slide::clientSlot(ent);
+    const int num = slide::playerEdictNumber(ent);
     if (num < 0)
     {
         return 0;
@@ -303,7 +303,7 @@ extern "C" int VR_SlideMove(edict_t* ent, int onground, const float* wishdir, fl
 
 extern "C" int VR_SlideStepUp(edict_t* ent)
 {
-    const int num = slide::clientSlot(ent);
+    const int num = slide::playerEdictNumber(ent);
     if (num < 0)
     {
         return 0;

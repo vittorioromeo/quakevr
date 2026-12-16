@@ -1,5 +1,6 @@
 #pragma once
 #include "Zancle/Base/PlacementNew.hpp"
+#include "Zancle/Trait/IsConst.hpp"
 
 namespace qvr::mem
 {
@@ -11,6 +12,11 @@ namespace qvr::mem
 template <class T>
 void reconstruct(T& value)
 {
+    static_assert(!za::isConst<T> && requires {
+        T{};
+        value.~T();
+    }, "reset requires a mutable, default-constructible object");
+    static_assert(noexcept(value.~T()), "reset destructors must not throw");
     value.~T();
     ZA_PLACEMENT_NEW(&value) T{};
 }

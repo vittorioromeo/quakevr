@@ -30,7 +30,7 @@ struct View
     Shadows (*shadows)();
     bool (*received)(int);
     const unsigned char* (*craterVis)(const glm::vec3&); // borrowed until next PVS query
-    void (*printView)();
+    double (*camera)(int seat, glm::dvec3& origin, glm::dvec3& direction);
     bool (*playerFits)(const glm::vec3&);
     int (*drawn)(int); // -1 when the client has no such model
     unsigned (*dropped)(Kind);

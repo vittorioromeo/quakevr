@@ -14,6 +14,12 @@ def source(name):
     return (VR / name).read_text(encoding="utf-8")
 
 
+def mutate(text, before, after):
+    if text.count(before) != 1:
+        raise SystemExit(f"Expected exactly one mutation site for {before!r}")
+    return text.replace(before, after)
+
+
 def main():
     db = json.loads((ROOT / "compile_commands.json").read_text(encoding="utf-8"))
 
@@ -32,15 +38,15 @@ def main():
     raw, delta = "vr_move.cpp", "vr_netmove_codec.cpp"
     for unit in (raw, delta):
         check(unit, source(unit))
-    for member in ("int pressHand{-1};", "size16{16};"):
-        header = source("vr_move.hpp").replace(member, member + " bool unexpected;")
-        check(raw, source("vr_move_fields.hpp").replace('#include "vr_move.hpp"', header), "binds to")
+    for member in ("pressHand{-1};", "size16{16};"):
+        header = mutate(source("vr_move.hpp"), member, member + " bool unexpected;")
+        check(raw, mutate(source("vr_move_fields.hpp"), '#include "vr_move.hpp"', header), "binds to")
     for unit, omissions, error in (
         (raw, ("word(m.pressHand);", "byteValue(l.size16);"), "raw move codec missed"),
         (delta, ("v.integer(r.pressButton);", "v.integer(lamp.size16);"), "visitMove missed"),
     ):
         for omission in omissions:
-            check(unit, source(unit).replace(omission, ""), error)
+            check(unit, mutate(source(unit), omission, ""), error)
 
 
 if __name__ == "__main__":

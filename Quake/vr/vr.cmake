@@ -124,12 +124,11 @@ if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 else()
 	target_compile_options(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>")
 endif()
-# The precompiled header (vr_pch.hpp: the libraries and engine headers nearly every VR file includes), forced into the
-# target's C++ files (the VR module's; the engine is C). -DQVR_PCH=OFF builds without it: a file that uses a header it
+# The VR object targets each precompile the libraries with their own side definitions.
+# -DQVR_PCH=OFF builds without it: a file that uses a header it
 # doesn't include fails there (Misc/quakevr/check_nopch.sh).
 option(QVR_PCH "Quake VR: the VR module's precompiled header (Quake/vr/vr_pch.hpp)" ON)
 if (QVR_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
-	target_precompile_headers(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_LIST_DIR}/vr_pch.hpp>")
 	# Windows: the engine's C files too, quakedef.h's (forced in before a file's own includes), except miniz, strlcat
 	# and strlcpy.
 	if (QVR_WINCLANG)
@@ -657,7 +656,7 @@ if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND Python3_Interpreter_FOUND)
 		add_custom_target(qvr_engine_unity${suffix} DEPENDS "${QVR_EU_DIR}/groups.stamp")
 		add_dependencies(${target} qvr_engine_unity${suffix})
 	endfunction()
-	qvr_group_engine(ironwail "" ${QVR_SRC} ${IWAIL_SRC})
+	# The mixed host has only a handful of C sources. Compile them directly.
 	foreach(side CLIENT SERVER SHARED)
 		string(TOLOWER "${side}" suffix)
 		qvr_group_engine(qvr_${suffix} "_${suffix}" ${QVR_${side}_SRC})

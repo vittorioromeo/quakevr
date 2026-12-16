@@ -102,7 +102,7 @@ struct CrossbowAssets
         return mem::list(known, boltSound);
     }
 };
-mem::AssetCache<CrossbowAssets> crossbow{"crossbow assets"};
+mem::AssetCache<CrossbowAssets> crossbow{"crossbow assets", mem::ModelReload};
 
 [[nodiscard]] bool isBow(const qmodel_t* m)
 {

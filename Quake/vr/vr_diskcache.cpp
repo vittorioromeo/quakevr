@@ -62,7 +62,7 @@ struct ProductInfo
     cvar_t*            mode;   // (nullptr: always on, no setting)
 };
 
-const ProductInfo products[] = {
+constexpr ProductInfo products[] = {
     {"normalmaps", "skins' normal maps", 0, &qvr::vr_normalmap_cache},
     {"gunpieces", "guns' convex pieces", 0, &qvr::vr_gun_pieces_cache},
     {"hulls", "compiled hull trees", 1024ull << 20, &qvr::vr_hull_cache},
