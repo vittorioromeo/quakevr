@@ -31,7 +31,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geomod.hpp"
@@ -53,18 +52,9 @@ using brushes::detail::Winding;
 constexpr double cell    = 8.0; // the grid's cell (units)
 constexpr double quarter = 2.0; // a cell's eight quarters' middles: this far from its own, each way (slivers)
 
-constexpr double fxEvery    = 0.2;   // its splashes and sloshes at the breach while it rises (seconds apart)
 constexpr int    maxCells   = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
 constexpr double below      = 0.05;  // the surface's outline taken this far under it
 constexpr double jobWaitMax = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
-
-// A flood's spill over its lip onto the map's own air (the level held there): splashes and sloshes for a while.
-struct SpillFx
-{
-    glm::dvec3 at{0.0}, dir{0.0};
-    double     level = 0.0, next = 0.0, until = 0.0;
-    int        count = 0;
-};
 
 struct Cell
 {
@@ -157,11 +147,10 @@ struct State : Scene
     bool                                           settle = false;
     Stats                                          st;
     ankerl::unordered_dense::map<int, za::UniquePtr<Piece>> promo; // a promoted brush's planes and bounds (by its index)
-    za::Vector<SpillFx> spills;
-    za::UniquePtr<Job>  job; // the working out on the pool (null: none)
-    jobs::Future<void>  done;
-    double              gatherMs = 0.0;
-    double              postedAt = 0.0; // when the job was posted (Sys_DoubleTime)
+    za::UniquePtr<Job> job;                                        // the working out on the pool (null: none)
+    jobs::Future<void> done;
+    double             gatherMs = 0.0;
+    double             postedAt = 0.0; // when the job was posted (Sys_DoubleTime)
     // (geomodwater2) the wave mesh's view of the surfaces (meshFaces): changed with them; the rises numbered anew
     za::U32 meshGen = 0, meshEpoch = 0;
     int     settledRises = 0;
@@ -1645,42 +1634,6 @@ Scene& scene()
 {
     return state;
 }
-void advanceFloods()
-{
-    const double now    = realtime;
-    int          rising = 0;
-    for (SpillFx& f : state.spills)
-    {
-        if (now < f.until && now >= f.next)
-        {
-            // A spill over a lip: the liquid falling out of the crater, sloshing.
-            f.next = now + fxEvery;
-            spill(glm::vec3{f.at}, glm::vec3{f.dir}, (f.count++ & 1) == 0);
-        }
-    }
-    for (Rise& r : state.rises)
-    {
-        if (r.settled)
-        {
-            continue;
-        }
-        if (now - r.t0 >= riseSeconds)
-        {
-            r.settled = true;
-            continue;
-        }
-        ++rising;
-        if (now < r.fxNext)
-        {
-            continue;
-        }
-        r.fxNext = now + fxEvery;
-        breach(glm::vec3{r.breach}, r.fxCount == 0);
-        ++r.fxCount;
-    }
-    state.st.rising = rising;
-}
-
 int contents(const float* p, int c)
 {
     if (state.cells.empty() || (c != CONTENTS_EMPTY && c != CONTENTS_SOLID))
@@ -1975,7 +1928,7 @@ void dumpBoxes()
 
 // (questbugs) `vr_geomod_water why`: what keeps the floods from being worked out (update's gates), then a working
 // out done at once and what it met (Job's counts), applied as update would.
-void why()
+void why(int pending, int step)
 {
     const qmodel_t* world = hull::carvedWorldModel();
     Con_Printf(
@@ -1990,8 +1943,8 @@ void why()
         state.boxes,
         geomod::boxCount(),
         geomod::staging() ? 1 : 0,
-        blastcarve::pending(),
-        blastcarve::pendingStep(),
+        pending,
+        step,
         state.job ? 1 : 0,
         state.job && state.done.ready() ? 1 : 0,
         VR_HostsWorld() ? 1 : 0,
@@ -2101,7 +2054,7 @@ void slice()
 }
 
 // (geoflood) `vr_geomod_water at <x> <y> <z>`: what the floods' working out makes of a point, each of its tests.
-void at()
+void at(int (*hostedContents)(float*))
 {
     const qmodel_t* world = hull::carvedWorldModel();
     if (!world || geomod::boxCount() == 0 || Cmd_Argc() < 5)
@@ -2211,7 +2164,9 @@ void cost()
         worstMesh);
 }
 
-QVR_DEBUG_CMD void water_f()
+} // namespace
+
+QVR_DEBUG_CMD void waterReport(int pending, int step, int (*hostedContents)(float*))
 {
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "cost"))
     {
@@ -2232,7 +2187,7 @@ QVR_DEBUG_CMD void water_f()
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "at"))
     {
-        at();
+        at(hostedContents);
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "boxes"))
@@ -2242,10 +2197,10 @@ QVR_DEBUG_CMD void water_f()
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "why"))
     {
-        why();
+        why(pending, step);
         return;
     }
-    updateFloods(VR_HostsWorld() && blastcarve::pending() > 0);
+    updateFloods(VR_HostsWorld() && pending > 0);
     const Stats s = stats();
     Con_Printf(
         "geomodwater: side=%s floods=%d cells=%d polys=%d models=%d rising=%d builds=%d ms=%.2f job=%.2f "
@@ -2261,16 +2216,6 @@ QVR_DEBUG_CMD void water_f()
         s.jobMs,
         s.spills,
         s.hash);
-}
-
-} // namespace
-
-void registerTestCommands(); // (vr_geomodwater_test.cpp)
-
-void registerCommands()
-{
-    Cmd_AddCommand("vr_geomod_water", water_f);
-    registerTestCommands();
 }
 
 } // namespace qvr::geomodwater

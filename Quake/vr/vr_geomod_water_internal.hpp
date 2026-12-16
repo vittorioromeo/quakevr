@@ -49,8 +49,17 @@ struct Surface
     return r.zStart + (r.level - r.zStart) * f * f * (3.0 - 2.0 * f);
 }
 
+// A flood's spill over its lip onto the map's own air (the level held there): splashes and sloshes for a while.
+struct SpillFx
+{
+    glm::dvec3 at{0.0}, dir{0.0};
+    double     level = 0.0, next = 0.0, until = 0.0;
+    int        count = 0;
+};
+
 struct Scene
 {
+    za::Vector<SpillFx> spills;
     za::Vector<Source>  sources;
     za::Vector<Rise>    rises;
     za::Vector<Surface> surfaces;
@@ -63,10 +72,7 @@ struct Scene
 // The solved surfaces and their disposable render slots share a map lifetime.
 Scene& scene();
 void   updateFloods(bool carving);
-void   advanceFloods();
-void   spill(const glm::vec3& at, const glm::vec3& direction, bool sound);
-void   breach(const glm::vec3& at, bool first);
-int    hostedContents(float* point);
+void   waterReport(int pending, int step, int (*hostedContents)(float*));
 bool   crossing(const qmodel_t*   world,
                 const glm::dvec3& from,
                 const glm::dvec3& delta,
