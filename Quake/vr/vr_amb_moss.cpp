@@ -45,7 +45,8 @@
 #include "tunables/vr_tunables_moss.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
-#include "vr_debris.hpp"
+#include "vr_surface_material.hpp"
+#include "vr_moss_catalog.hpp"
 #include "vr_files.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasshands.hpp"
@@ -112,37 +113,6 @@ struct MossInstance
     za::U16   styles[4]{};
 };
 constexpr GLuint ATTRIBS = 5;
-
-enum class Kind : za::U8
-{
-    Auto,
-    Moss,
-    Roots,
-    Both,
-    Never,
-};
-constexpr const char* KIND_NAMES[5] = {"auto", "moss", "roots", "both", "never"};
-
-// A line of quakevr/ambient_moss.txt: a texture name or pattern ('*' any run, '?' one character), its kind and scales.
-struct Mark
-{
-    char  pattern[32]{};
-    Kind  kind{Kind::Auto};
-    float density{1.f};
-    float length{1.f};
-};
-
-// A texture's kind as this map resolved it.
-struct TextureKind
-{
-    const texture_t* tex{nullptr};
-    bool             grows{false};
-    float            rootShare{0.f};
-    float            density{1.f};
-    float            length{1.f};
-    const char*      why{""};
-    za::U32          faces{0};
-};
 
 struct Face
 {
@@ -268,9 +238,6 @@ struct State
     ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash>  chunkFaces;
     ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>              live; // state.chunks index
     za::Vector<Chunk>                                                          chunks;
-    za::Vector<Mark>                                                           marks;
-    bool                                                                       marksLoaded{false};
-    int                                                                        marksGen{0};
     za::Vector<Burn>                                                           burns;
     Burn                                                                       tried[MAX_TRIED]{}; // (a ring)
     int                                                                        triedNext{0};
@@ -349,176 +316,6 @@ mem::Reset serverFaceReset{"moss probe", mem::ResetEvent::ServerWorld, mem::Rese
     return contentsAt(p) == CONTENTS_EMPTY;
 }
 
-[[nodiscard]] bool patternMatch(const char* pat, const char* s)
-{
-    for (;; ++pat, ++s)
-    {
-        if (*pat == '*')
-        {
-            while (*pat == '*')
-            {
-                ++pat;
-            }
-            if (!*pat)
-            {
-                return true;
-            }
-            for (; *s; ++s)
-            {
-                if (patternMatch(pat, s))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-        const char a = static_cast<char>(q_tolower(*pat));
-        const char b = static_cast<char>(q_tolower(*s));
-        if (!a)
-        {
-            return !b;
-        }
-        if (!b || (a != '?' && a != b))
-        {
-            return false;
-        }
-    }
-}
-
-// ---- the marks file (quakevr/ambient_moss.txt) ------------------------------------------------------------------
-
-constexpr const char* MARKS_FILE = "ambient_moss.txt";
-const char*           marksFile  = MARKS_FILE; // seat-shared: the world's (a test's own meanwhile: useMarksFile)
-
-void marksLoad()
-{
-    state.marks.clear();
-    state.marksLoaded = true;
-    ++state.marksGen;
-    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr));
-    if (!data)
-    {
-        Con_DPrintf("moss: no %s (Auto for every texture)\n", marksFile);
-        return;
-    }
-    int lineNo = 0;
-    files::forLines(za::StringView{data},
-                    [&](const za::StringView line)
-    {
-        ++lineNo;
-        files::Words words{line};
-        za::String   name, kind;
-        if (!words.next(name) || name.cStr()[0] == '#' || !words.next(kind))
-        {
-            return;
-        }
-        Mark m{};
-        q_strlcpy(m.pattern, name.cStr(), sizeof(m.pattern));
-        bool known = false;
-        for (int k = 0; k < 5; ++k)
-        {
-            if (!q_strcasecmp(kind.cStr(), KIND_NAMES[k]))
-            {
-                m.kind = static_cast<Kind>(k);
-                known  = true;
-            }
-        }
-        if (!known)
-        {
-            Con_Warning("%s:%d: %s is not auto, moss, roots, both or never\n", marksFile, lineNo, kind.cStr());
-            return;
-        }
-        za::String key;
-        float      value = 0.f;
-        while (words.next(key) && words.next(value))
-        {
-            if (!q_strcasecmp(key.cStr(), "density"))
-            {
-                m.density = za::clamp(value, 0.f, 10.f);
-            }
-            else if (!q_strcasecmp(key.cStr(), "length"))
-            {
-                m.length = za::clamp(value, 0.1f, 5.f);
-            }
-        }
-        state.marks.pushBack(m);
-    });
-    free(data);
-    Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(state.marks.size()), marksFile);
-}
-
-[[nodiscard]] const Mark* markFor(const char* tex)
-{
-    if (!state.marksLoaded)
-    {
-        marksLoad();
-    }
-    // (an exact name first, then the first pattern that matches, in the file's order)
-    for (const Mark& m : state.marks)
-    {
-        if (!q_strcasecmp(m.pattern, tex))
-        {
-            return &m;
-        }
-    }
-    for (const Mark& m : state.marks)
-    {
-        if (patternMatch(m.pattern, tex))
-        {
-            return &m;
-        }
-    }
-    return nullptr;
-}
-
-// What grows under a texture: its mark, else Auto (the debris's material of its name).
-[[nodiscard]] TextureKind resolveKind(const texture_t* tx)
-{
-    TextureKind k{};
-    k.tex      = tx;
-    Kind  kind = Kind::Auto;
-    float dens = 1.f, len = 1.f;
-    if (const Mark* m = markFor(tx->name))
-    {
-        kind  = m->kind;
-        dens  = m->density;
-        len   = m->length;
-        k.why = "its mark";
-    }
-    if (kind == Kind::Auto)
-    {
-        switch (debris::materialOf(tx->name))
-        {
-            case debris::Material::Natural:
-                kind = Kind::Roots, k.rootShare = 0.6f, k.why = "Auto: natural";
-                break;
-            case debris::Material::Fieldstone:
-                kind = Kind::Both, k.rootShare = 0.3f, k.why = "Auto: fieldstone";
-                break;
-            case debris::Material::Masonry:
-                kind = Kind::Moss, k.rootShare = 0.12f, k.why = "Auto: masonry";
-                break;
-            case debris::Material::Brick:
-                kind = Kind::Moss, k.rootShare = 0.08f, k.why = "Auto: brick";
-                break;
-            case debris::Material::Wood:
-                kind = Kind::Both, k.rootShare = 0.25f, k.why = "Auto: wood";
-                break;
-            default:
-                kind = Kind::Never, k.why = "Auto: not rock, brick, wood or dirt";
-                break;
-        }
-    }
-    else
-    {
-        k.rootShare = kind == Kind::Moss ? 0.1f : kind == Kind::Roots ? 0.85f : 0.45f;
-    }
-    k.grows   = kind != Kind::Never && dens > 0.f;
-    k.density = dens;
-    k.length  = len;
-    return k;
-}
-
 [[nodiscard]] int kindIndex(const texture_t* tx)
 {
     for (za::SizeT i = 0; i < state.kinds.size(); ++i)
@@ -569,7 +366,7 @@ void marksLoad()
     s.width    = vr_moss_width.value;
     s.green    = vr_moss_green.value;
     s.chunkMax = static_cast<int>(vr_moss_chunk_max.value);
-    s.marksGen = state.marksGen;
+    s.marksGen = marksGeneration();
     return s;
 }
 
@@ -1992,7 +1789,7 @@ void aimFrame()
 // Where marks are written: quakevr/ in the last base folder that has one (as the grass's).
 void marksWritePath(char* out, const za::SizeT size)
 {
-    (void)files::quakevrWritePath(marksFile, out, size);
+    (void)files::quakevrWritePath(marksFile(), out, size);
 }
 
 // The file rewritten: its comment lines kept, the texture's line replaced (or added, or removed for auto).
@@ -2017,7 +1814,7 @@ bool marksWrite(const char* tex, const TextureMoss& m)
     };
     za::String out;
     bool       done = false;
-    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr)))
+    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile(), nullptr)))
     {
         files::forLines(za::StringView{data},
                         [&](const za::StringView line)
@@ -2053,7 +1850,7 @@ void mark_f()
 {
     if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", marksFile);
+        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", marksFile());
         return;
     }
     if (!state.aim.valid)
@@ -3285,10 +3082,6 @@ void draw()
         return; // (drawn in each eye's own view after the multiview pass, as the grass)
     }
     const double t0 = Sys_DoubleTime();
-    if (!state.marksLoaded)
-    {
-        marksLoad(); // (before the shape: its generation is in it)
-    }
     if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
     {
         state.burns.clear();
@@ -3477,7 +3270,7 @@ const char* pageLine(const int line)
         }
         return va("Texture: %s (no face of it looks down here)", state.aim.name);
     }
-    return va("File: quakevr/%s, %d marks", marksFile, static_cast<int>(state.marks.size()));
+    return va("File: quakevr/%s, %d marks", marksFile(), marksCount());
 }
 
 TextureMoss mossOf(const char* texture)
@@ -3491,12 +3284,6 @@ TextureMoss mossOf(const char* texture)
 bool setMoss(const char* texture, const TextureMoss& m)
 {
     return marksWrite(texture, m);
-}
-
-void useMarksFile(const char* file)
-{
-    marksFile = file ? file : MARKS_FILE;
-    marksLoad();
 }
 
 } // namespace qvr::ambmoss
