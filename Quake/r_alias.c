@@ -577,8 +577,9 @@ static void R_FlushAliasInstancesNow (qboolean showtris);
 void R_FlushAliasInstances (qboolean showtris)
 {
 	// QVR BEGIN: the flush timed (vr_profile_detail 3), Tracy
-	if (ibuf.count) // QVR (aliaspool): the batch's rows into vr_alias_rows_hash (once called)
-		VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4);
+	if (!ibuf.count) // QVR: skip empty batches before profiling
+		return;
+	VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4);
 	if (vr_profile_render) // QVR: (vr_profile_detail 3)
 	{
 		VR_ProfileBegin ("alias flush");
@@ -630,8 +631,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	qboolean	texmeasure;	// QVR (questopt5-13, r_perf_off 4194304): no texture bound (aliastexmeasureview)
 	// QVR END
 
-	if (!ibuf.count)
-		return;
 	draws0 = vr_profcounts.drawcalls; // QVR: vr_gl_passes' alias batches
 	lrzflags = 0; // QVR
 
@@ -1295,17 +1294,15 @@ wound paint (VR_AnimSmoothBind).
 */
 static void R_AliasSmoothInstance (const entity_t *e, const aliashdr_t *hdr, const lerpdata_t *lerpdata, int totalverts, aliasinstance_t *inst, int batchindex, int channel)
 {
-	int		smooth[4];
-	float	weights[4];
+	// QVR: write directly into the batch row. A successful sample defines all eight values.
+	if (VR_AnimSmooth (e, hdr, lerpdata->pose1, lerpdata->pose2, lerpdata->blend, inst->padding, batchindex, channel, inst->vr.smooth, inst->vr.smoothw))
+	{
+		inst->vr.smooth[0] *= totalverts;
+		inst->vr.smooth[1] *= totalverts;
+		return;
+	}
 	memset (inst->vr.smooth, 0, sizeof (inst->vr.smooth));
 	memset (inst->vr.smoothw, 0, sizeof (inst->vr.smoothw));
-	if (!VR_AnimSmooth (e, hdr, lerpdata->pose1, lerpdata->pose2, lerpdata->blend, inst->padding, batchindex, channel, smooth, weights))
-		return;
-	inst->vr.smooth[0] = smooth[0] * totalverts;
-	inst->vr.smooth[1] = smooth[1] * totalverts;
-	inst->vr.smooth[2] = smooth[2];
-	inst->vr.smooth[3] = smooth[3]; // (1 on; 2 + the first row of its hit reaction's kicked bones: vr/vr_hitreact.cpp)
-	memcpy (inst->vr.smoothw, weights, sizeof (weights));
 }
 
 /*
@@ -1503,9 +1500,13 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 	cached = mode == ALIAS_DEPTH ? R_AliasDepthSlot (e, &cachehit) : NULL;
 	if (cached && cachehit)
 	{
-		lerpdata = cached->lerpdata;
-		memcpy (model_matrix, cached->model_matrix, sizeof (model_matrix));
-		memcpy (bounds_matrix, cached->bounds_matrix, sizeof (bounds_matrix));
+		// QVR: a ready depth row replays directly. Only posed culling needs its matrix.
+		if (!cached->instok)
+		{
+			lerpdata = cached->lerpdata;
+			memcpy (bounds_matrix, cached->bounds_matrix, sizeof (bounds_matrix));
+			memcpy (model_matrix, cached->model_matrix, sizeof (model_matrix));
+		}
 		portal_split = 0;
 		aliasdepthhits++;
 		goto cull;
@@ -1538,23 +1539,22 @@ cull:
 		cached->boxbones = NULL; // (a new entry: no box yet)
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
-		int tested = aliasfaces ? R_AliasFaceCount (facemask) : 1, culled = 0;
+		int culled = 0; // QVR: only an empty face mask rejects the whole caster
 		vec3_t pmins, pmaxs;
 		if (portal_split)
 			;
 		else if (!posed)
 			R_ALIAS_SUB ("cull test", culled = !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e)); // (layered: the caller culled it by face)
-		else if (VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH) && R_AliasPosedBoxTimed (e, paliashdr, model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
+		else if (VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH) && R_AliasPosedBoxTimed (e, paliashdr, cached && cachehit ? cached->model_matrix : model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
 		{
 			if (aliasfaces)
 			{
 				facemask = R_AliasFacesOf (facemask, pmins, pmaxs);
-				culled = tested - R_AliasFaceCount (facemask);
 			}
 			else
 				culled = !VR_FlatModelFovUncull (e) && R_CullBox (pmins, pmaxs);
 		}
-		if (culled == tested)
+		if (culled || (aliasfaces && !facemask))
 		{
 			if (vr_profile_render)
 				VR_ProfileEnd ();

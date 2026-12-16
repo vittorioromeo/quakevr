@@ -2134,7 +2134,26 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	{
 		t3 = !E (e)->vr_knockdown;
 	}
-	if ((t0 && t3) && !(float)((int)E (e)->flags & (int)G->FL_CLIENT_))
+	// Desktop shoves break ordinary humanoid attacks. Other targets keep their normal damage response.
+	if (!foot && qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
+	{
+		if (E (e)->health > 0 && !E (e)->vr_knockdown && E (e)->vr_parry_stagger_until <= G->time &&
+		    ((int)E (e)->flags & (int)G->FL_MONSTER_) && qc::VR_Teeth_Humanoid (e) && !qc::VR_Decap_IsZombie (e))
+		{
+			const float last = E (e)->vr_parry_stagger_start;
+			const float duration = last > 0 && G->time - last < 1.2f ? 0.14f : 0.28f;
+			// Reuse the animation interrupt without a parry's ragdoll roll or rewards.
+			const float previous = G->vr_parry_noragdoll;
+			const float nofall = G->vr_parry_rag_nofall;
+			const float reported = G->vr_parry_last_stagger;
+			G->vr_parry_noragdoll = 1;
+			qc::VR_Parry_InterruptFor (e, G->self, duration * (G->vr_bash_exhaust_dmg > 0 ? G->vr_bash_exhaust_push : 1.f));
+			G->vr_parry_noragdoll = previous;
+			G->vr_parry_rag_nofall = nofall;
+			G->vr_parry_last_stagger = reported;
+		}
+	}
+	else if ((t0 && t3) && !(float)((int)E (e)->flags & (int)G->FL_CLIENT_))
 	{
 		// entity oldSelf = self;
 		oldSelf = G->self.ofs ();
@@ -2231,6 +2250,8 @@ void VR_Bash_Pay (Ent self, float xBoth, float xArmed)
 		{
 			t0 = t0 * qvr::flatkick::gameStaminaMul (); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
 		}
+		else if (qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
+			t0 *= 0.5f;
 		qvr::flatkick::gameReport ().stamina = t0;
 		if (xArmed != 0.0f)
 		{
@@ -3453,6 +3474,8 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 	{
 		cost = cost * qvr::flatkick::gameStaminaMul ();
 	}
+	else if (qc::VR_FlatPlay (G->self))
+		cost *= 0.5f;
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
 	qc::VR_Stamina_Effort (game::self (), cost, qstr::shove);
@@ -3759,6 +3782,13 @@ void VR_FlatShove (float xHand, float xBoth)
 		t3 = t3 * qvr::flatkick::gameDamageMul () *
 		     VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_damage.value); // (jumpkick: a jumping kick's times its own)
 		t4 = t4 * qvr::flatkick::gamePushMul () * VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_push.value);
+	}
+	// The headset kick shares these base tunings. Apply the desktop balance only on its player's seat.
+	if (qc::VR_FlatPlay (self))
+	{
+		t3 *= kick ? 1.25f : 0.5f;
+		if (!kick)
+			t4 *= 1.1f;
 	}
 	kickReport.push = t4;
 	if (kick)

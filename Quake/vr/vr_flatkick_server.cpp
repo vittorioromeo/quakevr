@@ -193,6 +193,12 @@ KickTest kt; // seat-shared: a test's own (one at a time)
 }
 
 // quadkick: his Quad Damage on (30 s, quad's own field: no item, no sound) or off, on the server's player.
+// Within the test's server VM scope.
+float testServerTime()
+{
+    return static_cast<float>(qcvm->time);
+}
+
 void setQuad(bool on)
 {
     if (!sv.active)
@@ -212,7 +218,7 @@ void setQuad(bool on)
     const edict_t* p = progs::loopbackPlayer(kt.seat);
     if (eval_t* q = p ? GetEdictFieldValueByName(const_cast<edict_t*>(p), "super_damage_finished") : nullptr)
     {
-        q->_float = on ? static_cast<float>(qcvm->time) + 30.f : 0.f;
+        q->_float = on ? testServerTime() + 30.f : 0.f;
     }
     if (was != &sv.qcvm)
     {
@@ -289,9 +295,9 @@ void testEnd()
         rollTrials);
     testCheck(sp[0] > sp[1] && sp[1] > 1.f, "the kick pushes the grunt faster than the two-handed shove");
     testCheck(t.push[0] > t.push[1], "the kick's push asked is over the shove's");
-    const float want = t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
+    const float want = 2.f * t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
     testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f,
-              "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
+              "the kick costs twice vr_flat_kick_stamina times the two-handed shove's stamina");
     // (The chance itself, not the falls counted: the seeded draws are not the same ones for both series once anything else
     // on the server draws in between: 8/16 against 9/16 was seen at 0.70 against 0.40, flatkick2.)
     // (Over the blows that rolled: a grunt the kick's own stagger toppled before the roll has none, the chance not asked.
@@ -299,7 +305,7 @@ void testEnd()
     // 0.388 against 0.413.)
     const float kickChance  = t.rolls[0] > 0 ? t.chanceSum[0] / static_cast<float>(t.rolls[0]) : 0.f;
     const float shoveChance = t.rolls[1] > 0 ? t.chanceSum[1] / static_cast<float>(t.rolls[1]) : 0.f;
-    const float wantChance  = za::min(1.f, shoveChance * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
+    const float wantChance = za::min(1.f, shoveChance * (4.f / 1.75f) * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
     Con_Printf("flat_kick_test: knockdown chance kick %.3f (%d rolled) shove %.3f (%d rolled) (want %.3f)\n",
                kickChance,
                t.rolls[0],
@@ -308,7 +314,7 @@ void testEnd()
                wantChance);
     testCheck(t.rolls[0] >= rollTrials / 2 && t.rolls[1] >= rollTrials / 2 && shoveChance > 0.f &&
                   kickChance > shoveChance && za::abs(kickChance - wantChance) < 0.01f,
-              "the kick's knockdown chance is vr_flat_kick_knockdown (1.75) times the shove's");
+              "the kick's knockdown chance scales from the original base, at defaults four times the shove's");
     // quadkick (his words 2026-12-01): with Quad Damage on, the kick's damage vr_flat_kick_quad_damage (1.5) times more
     // on top of quad's own x4 (T_Damage), its push vr_flat_kick_quad_push (1.5) times more.
     const float quadDmg  = za::max(0.f, vr_flat_kick_quad_damage.value);
@@ -553,6 +559,12 @@ void gateStep(const TestView& input, KickTest& t)
                 gameReport().chance = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
                 const edict_t* g    = liveMonster(t.grunt);
                 t.healthWas         = g ? g->v.health : 0.f;
+                // Simulate a second shove on the same target without the first push carrying it out of reach.
+                if (g && t.series == 1 && t.trial == 1)
+                {
+                    if (eval_t* last = GetEdictFieldValueByName(EDICT_NUM(t.grunt), "vr_parry_stagger_start"))
+                        last->_float = testServerTime() - 0.4f;
+                }
                 setQuad(t.series == 5);
                 // (`shots`: the second kick seen from his side, the third in his eyes; testShots.)
                 if (t.shots && t.series == 0 && t.trial >= 1)
@@ -578,6 +590,16 @@ void gateStep(const TestView& input, KickTest& t)
                 {
                     t.stamina[i] = gameReport().stamina;
                     t.push[i]    = gameReport().push;
+                }
+                if (t.series == 1 && t.trial < 2)
+                {
+                    edict_t*      grunt = liveMonster(t.grunt) ? EDICT_NUM(t.grunt) : nullptr;
+                    const eval_t* start = grunt ? GetEdictFieldValueByName(grunt, "vr_parry_stagger_start") : nullptr;
+                    const eval_t* end   = grunt ? GetEdictFieldValueByName(grunt, "vr_parry_stagger_until") : nullptr;
+                    const float   duration = start && end ? end->_float - start->_float : 0.f;
+                    Con_Printf("flat_kick_test: shove %d interrupt %.3f s\n", t.trial, duration);
+                    testCheck(za::abs(duration - (t.trial ? 0.14f : 0.28f)) < 0.005f,
+                              "shove interrupts a grunt with diminishing returns");
                 }
                 if ((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
                 {
@@ -1021,7 +1043,7 @@ void hitChecks(const TestView& input, HitTest& t)
         case 7:
         {
             const float cost = vr_shove_stamina_cost_2h.value *
-                               (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 1.f);
+                               (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 0.5f);
             const float want = cost * za::max(0.f, vr_flat_blow_miss_stamina.value);
             Con_Printf("flat_kick_hit_test: %s at nothing: missed %d, stamina asked %.2f (want %.2f)\n",
                        t.series == 6 ? "kick" : "shove",

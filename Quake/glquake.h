@@ -525,6 +525,7 @@ int R_RuntimeVertexCmd (int cmd); // QVR (geomodbatch): the command a runtime br
 void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split's lit commands (C4w, r_world.c)
 // QVR END
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs);
+qboolean R_CullBoxPlanes (const mplane_t *planes, vec3_t emins, vec3_t emaxs); // QVR: shadow faces
 qboolean R_CullModelForEntity (entity_t *e);
 // QVR: R_EntityMatrix moved to mathlib.h
 // QVR BEGIN: drawn-move debugging and continuous move lerps (vr_stealth.cpp)

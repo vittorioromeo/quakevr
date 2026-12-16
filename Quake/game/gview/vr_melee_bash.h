@@ -152,7 +152,12 @@ struct qgv_vr_melee_bash
 	float vr_melee_blows; // 5215
 	int _5216[3];
 	game::Ent vr_melee_blow_on; // 5219
-	int _5220[52];
+	int _5220[34];
+	float vr_parry_last_stagger; // 5254
+	int _5255[2];
+	float vr_parry_rag_nofall; // 5257
+	float vr_parry_noragdoll; // 5258
+	int _5259[13];
 	float vr_melee_blowhand; // 5272
 	int _5273[1097];
 	float VR_RAGDOLL_LETGO_SPARE_; // 6370
