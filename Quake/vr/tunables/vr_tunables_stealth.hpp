@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "fbf5d894b48521c0")
+#pragma detect_mismatch("qvr_tunables_table", "44c39268a1330d02")
 #endif
 
 namespace qvr
@@ -44,7 +44,7 @@ inline constexpr Tunable vr_stealth_noise_rooms{"vr_stealth_noise_rooms", "0.3",
 inline constexpr Tunable vr_stealth_share_hops{"vr_stealth_share_hops", "1", tunableValue("1")};
 inline constexpr Tunable vr_stealth_share_fight{"vr_stealth_share_fight", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3787]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3793]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_stealth_meter_time = tunables[1570];
 inline constexpr Tunable& vr_stealth_meter_decay = tunables[1571];
 inline constexpr Tunable& vr_stealth_glimpse = tunables[1572];

@@ -1866,6 +1866,10 @@ struct HolsterPose
         case LeftUpper:
         case RightUpper:
             return glm::vec3{vr_upper_holster_pitch.value, vr_upper_holster_yaw.value, vr_upper_holster_roll.value} +
+                   (flatplay::active() ? glm::vec3{vr_flat_chest_holster_pitch.value,
+                                                   vr_flat_chest_holster_yaw.value,
+                                                   vr_flat_chest_holster_roll.value}
+                                       : glm::vec3{0.f}) +
                    glm::vec3{vr_upper_holster_crouch_pitch.value,
                              vr_upper_holster_crouch_yaw.value,
                              vr_upper_holster_crouch_roll.value} *
@@ -2318,7 +2322,8 @@ void idleAttachments(
         const cvar_t& drawPair   = kind == weapons::HolsterKind::Shoulder ? vr_holster_weapons_draw_shoulder
                                    : kind == weapons::HolsterKind::Upper  ? vr_holster_weapons_draw_upper
                                                                           : vr_holster_weapons_draw_hip;
-        const bool    pairHidden = drawPair.value == 0.f;
+        const bool    pairHidden = drawPair.value == 0.f &&
+                                   !(shoulder && vr_flat_tp_shoulder_holsters.value && flattp::away());
         if (isHandModel(model) || ((deadHidden || pairHidden) && !previewHere && !posedHere))
         {
             model = nullptr;

@@ -5496,6 +5496,7 @@ QVR_CVAR(vr_flat_tp_up, "6", CVAR_ARCHIVE)              // the third-person came
 QVR_CVAR(vr_flat_tp_fov, "1", CVAR_ARCHIVE)           // the third-person camera: the field of view times this while it is out (0.5..1.5; 1 the view's own)
 QVR_CVAR(vr_flat_tp_probe, "8", CVAR_ARCHIVE)           // the third-person camera: its collision ball's radius, units (0..16): it stops this far short of a wall, past the near plane's corners
 QVR_CVAR(vr_flat_tp_ease_out, "0.35", CVAR_ARCHIVE)     // the third-person camera: seconds (time constant) it eases back out over after a wall pulled it in (0: at once); in is always at once
+QVR_CVAR(vr_flat_tp_shoulder_holsters, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_tp_side, "0", CVAR_ARCHIVE)            // the third-person camera: 0 over the right shoulder, 1 over the left
 QVR_CVAR(vr_flat_tp_auto_swap, "1", CVAR_ARCHIVE)       // the third-person camera: 1 the near shoulder's side blocked (a wall at that side) and the other clearer, it moves to the other shoulder, and back when clear; 0 never
 QVR_CVAR(vr_flat_tp_ease_side, "0.2", CVAR_ARCHIVE)     // the third-person camera: seconds (time constant) a shoulder swap takes (0: at once)

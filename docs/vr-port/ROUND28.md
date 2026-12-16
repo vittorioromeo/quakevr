@@ -12772,3 +12772,5 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Windows PCH and non-PCH, dedicated, both release checks, Android native, 84 standalone compiles and the boundary suite passed. The wider multiplayer run passed 327 checks in 22 suites. After integration with the latest shadow changes, 148 checks in 12 suites passed, plus world switch 4/4, model space 837/837, host error 15/15 and systems 58 12/12. The existing final vrstart small-carve screenshot failure matched the review baseline exactly.
 
 - Torso gear: replaced box clips with leather loops, stitched tabs and blackened iron studs using the existing holster skin. One low lighter strap and two flashlight rings use the worn model path and existing attachment poses. Regenerate with Misc/quakevr/make_gear_straps.py.
+
+- Flat Chest Holsters in Advanced Settings > Debug > Tunables adds mirrored position and angle offsets in flat play. Always Show Shoulder Holsters in Movement > Locomotion > Third-Person Camera defaults on while the camera is away from the eyes.

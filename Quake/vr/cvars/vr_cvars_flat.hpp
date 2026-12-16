@@ -172,6 +172,7 @@ extern cvar_t vr_flat_tp_up;
 extern cvar_t vr_flat_tp_fov;
 extern cvar_t vr_flat_tp_probe;
 extern cvar_t vr_flat_tp_ease_out;
+extern cvar_t vr_flat_tp_shoulder_holsters;
 extern cvar_t vr_flat_tp_side;
 extern cvar_t vr_flat_tp_auto_swap;
 extern cvar_t vr_flat_tp_ease_side;

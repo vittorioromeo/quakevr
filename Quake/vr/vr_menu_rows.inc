@@ -16338,6 +16338,9 @@ QVR_SLIDER(vr_flat_tp_death_lift,
            noExt,
            "Playing on the desktop screen, third person, dead: how far above your ragdoll's head the camera's pivot is, so a "
            "body on the floor keeps the camera off it (vr_flat_tp_death_lift).")
+QVR_TOGGLE(vr_flat_tp_shoulder_holsters,
+           "Always Show Shoulder Holsters",
+           "Show shoulder holster weapons in third person even when hidden in Body and Display. Off follows the normal setting.")
 QVR_CYCLE(vr_flat_tp_side,
           "Shoulder",
           "Playing on the desktop screen, third person: which shoulder the camera looks over (vr_flat_tp_side).",
