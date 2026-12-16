@@ -28,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "host.h"
 #include "host_local.h"
+#include "q_sound.h"
 #include "net_loop.h"
 #include "console.h"
 #include "keys.h"
@@ -38,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "strl_fn.h"
 #include "gl_model_view.h"
 #include "vr/vr_api_runtime.h"
+#include "vr/vr_api_host.h"
 #include "glquake.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_config.h"
@@ -482,6 +484,11 @@ static void ConnectMap (const char *parms)
 
 const host_local_t cl_host = {
 	.models = &gl_model_view,
+	.browserAddressCount = VR_BrowserAddressCount,
+	.browserAddress = VR_BrowserAddress,
+	.browserSearchDone = VR_BrowserSearchDone,
+	.consoleReady = &con_initialized,
+	.joinMix = S_MixJoinAt,
 	.loopback = &loop_driver,
 	.initClient = InitLocalClient,
 	.resetDemos = Host_Resetdemos,
@@ -501,6 +508,7 @@ const host_local_t cl_host = {
 	.stopLoop = StopLoop,
 	.disconnect = CL_Disconnect,
 	.activate = Activate,
+	.loadCount = VR_LoadCount,
 	.beginLoading = SCR_BeginLoadingPlaque,
 	.closeMenu = CloseMenu,
 	.finishLoad = FinishLoad,

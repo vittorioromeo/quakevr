@@ -46,6 +46,8 @@ void Con_CheckResize (void);
 void Con_Scroll (int lines);
 void Con_Init (void);
 // QVR BEGIN: interactive console sinks
+qboolean Con_Ready (void);
+void Con_OfferCompletion (const char *name, const char *partial, const char *type);
 void Con_PresentLine (const char *msg, qboolean safe);
 void Con_PresentLink (const char *addr, const char *msg);
 // QVR END

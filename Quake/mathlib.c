@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"
+#include "movement_roll.h"
 #include "protocol.h"
 #ifdef USE_SSE2
 #include <emmintrin.h> // (its SSE2 paths)
@@ -42,6 +43,20 @@ vec4_t vec4_origin = {0,0,0,0};
 
 /*-----------------------------------------------------------------*/
 
+
+// QVR BEGIN: shared by the authoritative player model and the local camera
+float Movement_Roll (vec3_t angles, vec3_t velocity, float angle, float speed)
+{
+	vec3_t forward, right, up;
+	float side, sign;
+
+	AngleVectors (angles, forward, right, up);
+	side = DotProduct (velocity, right);
+	sign = side < 0 ? -1 : 1;
+	side = fabs (side);
+	return (side < speed ? side * angle / speed : angle) * sign;
+}
+// QVR END
 
 void ProjectPointOnPlane( vec3_t dst, const vec3_t p, const vec3_t normal )
 {

@@ -545,7 +545,7 @@ void tuneComplete(const char* partial)
 {
     for (int id = 0; id < tunableCount; id++)
     {
-        Con_AddToTabList(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
+        Con_OfferCompletion(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
     }
 }
 
@@ -905,7 +905,7 @@ extern "C" void VR_TunableTabList(const char* partial)
     {
         if (q_strcasestr(tunables[id].name, partial))
         {
-            Con_AddToTabList(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
+            Con_OfferCompletion(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
         }
     }
 }

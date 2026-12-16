@@ -47,6 +47,19 @@ static const char *Con_StripControlPrefixes (const char *txt)
 }
 
 
+qboolean Con_Ready (void)
+{
+	const host_local_t *local = Host_LocalClient ();
+	return local && *local->consoleReady;
+}
+
+void Con_OfferCompletion (const char *name, const char *partial, const char *type)
+{
+	const host_local_t *local = Host_LocalClient ();
+	if (local)
+		local->addCompletion (name, partial, type);
+}
+
 static void Con_Emit (const char *msg, qboolean safe)
 {
 	const host_local_t *local;

@@ -12710,3 +12710,11 @@ Windows development and both release variants, Android, dedicated, 594 standalon
 ### Climbing footholds on physics props (2026-12-16)
 
 Fixed a crash on start in 70336293. After a hosted movement trace restored the renderer's context, the avatar's foot ray could read a null current VM in solidProp. Both the overlap and ray callbacks now resolve live prop entities through progs::edictAt. Footholds remain enabled. The optional feet probe in vr_physics_approach clears the current VM for both queries and restores it before continuing. Verified on flatscreen start with a spawned box, and on brush and model boxes under mock VR (explobox_test.py 14/14). Windows client and dedicated builds, 13 standalone compilations and architecture checks passed.
+
+### Shared cache, palette and movement (2026-12-16)
+
+Cache frees join the local mixer and release renderer textures only on interactive hosts. Shared logging and tuning use the host console interface. Limb models use mounted palette bytes. Server browsing retains LAN discovery while favourites and progress output belong to the local client. The loading panel's entity count scan is skipped without a client. Camera roll remains per-seat, while the replicated player model always uses Quake's default movement roll. At 320 units/s the server leaned 8 degrees both with cl_rollangle 0 and cl_rollspeed 9999 and with the defaults.
+
+Dedicated CI now checks remaining native engine and game imports of client-only definitions, including C. A missing allowance for VR_Rig2Latch failed as intended in a scratch copy. Of 39 additional imports, 29 remain. The diagnostic link excluding all client objects reports 149 unresolved symbols, down from 159.
+
+Windows dev, both release checks, Android, dedicated, 597 standalone compilations and architecture checks passed. Model space 837, resets 42, tuning 39 and 15 stages, browser 11, lookup 9, campaign 19 and listen 18, dedicated 25, lockstep 20, seat matrices 10 and 9 passed. The flatscreen start foothold probe passed. Injected movement still reached server velocity on frame one, view position on frame two and mouse yaw reached client, server and view on frame one.

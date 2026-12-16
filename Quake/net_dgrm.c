@@ -31,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "server.h"
 #include "console.h"
 #include "host.h"
+#include "host_local.h"
 #include "filelist.h"
 #include "q_sdl.h"
 #include "q_stdinc.h"
@@ -1455,6 +1456,7 @@ static void _Datagram_SearchForHosts (qboolean xmit)
 	struct qsockaddr fromaddr;
 	int		control;
 	int		asked;
+	const host_local_t *local = Host_LocalClient (); // QVR: favourites belong to the local browser
 	slistasked_t	*sa = &slistAskedBy[net_landriverlevel];
 
 	dfunc.GetSocketAddr (dfunc.controlSock, &myaddr);
@@ -1471,11 +1473,11 @@ static void _Datagram_SearchForHosts (qboolean xmit)
 		// QVR: (B13) the browser's addresses; (finding 6) a host name looked up on a worker, asked once it is found (a
 		// search sends twice, 0.75 s apart; the browser searches again)
 		sa->count = 0;
-		asked = VR_BrowserAddressCount ();
+		asked = local ? local->browserAddressCount () : 0; // QVR: LAN broadcast still works without a browser
 		for (i = 0; i < asked && sa->count < HOSTCACHESIZE; i++)
 		{
 			struct qsockaddr *to = &sa->addr[sa->count];
-			if (LookupAddr (VR_BrowserAddress (i), net_hostport, to, LookupMayStart ()) != 1)
+			if (LookupAddr (local->browserAddress (i), net_hostport, to, LookupMayStart ()) != 1)
 				continue;
 			dfunc.Write (dfunc.controlSock, net_message.data, net_message.cursize, to);
 			sa->index[sa->count++] = i;
@@ -1564,10 +1566,9 @@ static void _Datagram_SearchForHosts (qboolean xmit)
 		Q_memcpy(&hostcache[n].addr, &readaddr, sizeof(struct qsockaddr));
 		hostcache[n].driver = net_driverlevel;
 		hostcache[n].ldriver = net_landriverlevel;
-		if (asked < sa->count && *VR_BrowserAddress (sa->index[asked]))
-			q_strlcpy(hostcache[n].cname, VR_BrowserAddress (sa->index[asked]), sizeof(hostcache[n].cname));
-		else
-			q_strlcpy(hostcache[n].cname, dfunc.AddrToString(&readaddr), sizeof(hostcache[n].cname));
+		// Retain the host name entered in the local browser.
+		const char *address = local && asked < sa->count ? local->browserAddress (sa->index[asked]) : NULL;
+		q_strlcpy(hostcache[n].cname, address && *address ? address : dfunc.AddrToString(&readaddr), sizeof(hostcache[n].cname));
 
 		// check for a name conflict
 		for (i = 0; i < hostCacheCount; i++)

@@ -44,6 +44,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "console.h"
 #include "world.h"
 #include "host.h"
+#include "host_local.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_assert.h"
 #include "SDL_atomic.h"
@@ -1654,6 +1655,7 @@ void ED_LoadFromFile (const char *data)
 	edcopy_t	*pending = NULL; // QVR: Enemy Count's copies to spawn after the map
 	int		npending = 0, maxpending = 0;
 
+	const host_local_t *local = Host_LocalClient ();
 	int		entcount = 0, entdone = 0; // QVR: the loading panel's count (flatloadbar)
 	qboolean	quoted = false;
 	const char	*scan;
@@ -1662,7 +1664,7 @@ void ED_LoadFromFile (const char *data)
 	pr_global_struct->time = qcvm->time;
 
 	// QVR BEGIN: the entities, their braces outside quotes (a few hundred KB: well under a ms)
-	for (scan = data; *scan; scan++) // QVR: the entities, their braces outside quotes (a few hundred KB: well under a ms)
+	for (scan = data; local && *scan; scan++)
 	{
 		if (*scan == '"')
 			quoted = !quoted;
@@ -1674,7 +1676,9 @@ void ED_LoadFromFile (const char *data)
 	// parse ents
 	while (1)
 	{
-		VR_LoadCount (entdone, entcount); // QVR: the panel drawn when it is due
+		if (local) // QVR BEGIN: only the local loading panel consumes progress
+			local->loadCount (entdone, entcount);
+		// QVR END
 		// parse the opening brace
 		data = COM_Parse (data);
 		if (!data)
