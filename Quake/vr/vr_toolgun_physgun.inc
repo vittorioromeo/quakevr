@@ -364,9 +364,11 @@ void applyScale(int num, const glm::vec3& k)
     e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND); // (awake: it settles at its new size)
     // Its Quake box grown with it (its touches, the toolgun's aim), about its origin (its body is made again from the
     // drawn box: box3d's stale).
-    Gizmo g;
-    if (gizmoBox(num, g))
+    PropRead prop;
+    if (hostedProp(num, prop))
     {
+        PropBox g;
+        scaledBox(prop, g);
         glm::vec3 lo{1e30f}, hi{-1e30f};
         for (int c = 0; c < 8; c++)
         {

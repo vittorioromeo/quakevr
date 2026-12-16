@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/geometric.hpp>
 #include "vr_toolgun.hpp"
+#include "vr_toolgun_geometry.hpp"
 #include "vr_toolact.hpp"
 #include "vr_hand.hpp"
 #include "gl_model.h"
@@ -89,12 +90,9 @@ struct Drag
 };
 
 // The scale tool's gizmo on a prop: its oriented box (as drawn: model_scale about model_scale_origin) and handles.
-struct Gizmo
+struct Gizmo : PropBox
 {
     int       num{0};
-    glm::vec3 centre{0.f};
-    glm::mat3 axes{1.f};   // the prop's (forward, left, up)
-    glm::vec3 half{0.f};   // along them
     int       hover{-1};   // the handle aimed at: 0..5 faces (axis * 2 + side), 6..13 corners; -1 none
     int       held{-1};    // the handle the trigger holds
     glm::vec3 scale0{1.f}; // the prop's scale as the handle was taken (1 + model_scale)
@@ -238,14 +236,6 @@ struct EntityRead
     glm::vec3 origin{0.f}, angles{0.f};
     bool      brush{false}, prop{false}, ragdoll{false};
 };
-struct PropRead
-{
-    const qmodel_t* model{nullptr};
-    glm::vec3       origin{0.f}, angles{0.f};
-    glm::vec3       scale{1.f}; // 1 + model_scale
-    glm::vec3       scaleOrigin{0.f};
-};
-
 // The gun's level forward and right (the ghost's offsets are along them).
 inline void levelAxes(const glm::vec3& dir, glm::vec3& fwd, glm::vec3& right)
 {
@@ -261,9 +251,6 @@ int              activeSeat();
 Tool             currentTool();
 bool             ghostShowing();
 const glm::vec3& ghostDir();
-bool             gizmoBox(int num, Gizmo& g);
-glm::vec3        handlePoint(const Gizmo&, int);
-glm::vec3        handleLocal(int);
 bool             physgunHolds();
 bool             adjustTakesSticks();
 void             remoteAim(Aim&, const vec3_t, const vec3_t, float);

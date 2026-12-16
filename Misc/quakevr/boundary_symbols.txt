@@ -62,11 +62,9 @@ server -> client ?gameClockFixed@motion@qvr@@YA_NXZ
 server -> client ?generation@handrig@qvr@@YAIXZ
 server -> client ?gh@local@toolgun@qvr@@YAAEAUGhosts@123@XZ
 server -> client ?ghostShowing@local@toolgun@qvr@@YA_NXZ
-server -> client ?gizmoBox@local@toolgun@qvr@@YA_NHAEAUGizmo@123@@Z
 server -> client ?glowPoint@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
 server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText@12@@Z
 server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
-server -> client ?handlePoint@local@toolgun@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUGizmo@123@H@Z
 server -> client ?head@admelee@qvr@@YA_NHAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?head@physicsview@qvr@@YA?AUHead@12@XZ
 server -> client ?headsetOwner@selfshot@qvr@@YA_NHH@Z
