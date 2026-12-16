@@ -24,7 +24,18 @@ namespace qvr::perfrec
 {
 
 // Recording (latched at each frame's end).
-extern bool on;
+inline bool recording()
+{
+    return VR_PerfRecording() != 0;
+}
+// Supplied by the interactive host only. Nothing here retains a seat or a graphics context.
+struct FrameView
+{
+    const char* renderer{};
+    const char* map{};
+    float       scale{};
+    int         drawcalls{}, lights{}, unlit{}, split{};
+};
 
 // vr_perf_mark <label>: a mark in the frame's events (a script's A/B parts, a tester's moment).
 void init();
@@ -43,8 +54,8 @@ void frame(za::U64 serial,
            double  hostMs,
            double  busyMs,
            const za::I64 (&phaseNs)[profile::PhaseCount],
-           int  drawcalls,
-           bool gpuPending);
+           const FrameView& view,
+           bool             gpuPending);
 // vr_profile.cpp: a frame's GPU phases read back (ms; nullptr: dropped, not ready in time) and its span (first to last
 // timestamp, ms).
 void gpu(za::U64 serial, const double* phaseMs, double spanMs);

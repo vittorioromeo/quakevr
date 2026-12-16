@@ -148,7 +148,7 @@ long long VR_GLCTNow(void);
     }
 
     // The perf recorder (vr/vr_perfrec.hpp, vr_perf_record): the events of a frame that may make it a hitch, each with
-    // its time (ms) and a name (copied; may be NULL). vr_perf_recording: latched at each frame's end; the call sites
+    // its time (ms) and a name (copied; may be NULL). VR_PerfRecording(): latched at each frame's end; the call sites
     // test it before timing anything, so with the recorder off an event costs a load and a branch.
     enum
     {
@@ -168,8 +168,8 @@ long long VR_GLCTNow(void);
         VR_PERF_MARK,      // vr_perf_mark <label>: a script's or a tester's mark (an A/B's parts)
         VR_PERF_KINDS
     };
-    extern int vr_perf_recording;
-    void       VR_PerfEvent(int kind, double ms, const char* name);
+    int  VR_PerfRecording(void);
+    void VR_PerfEvent(int kind, double ms, const char* name);
 
 #ifdef __cplusplus
 }

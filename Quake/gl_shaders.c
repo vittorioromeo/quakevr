@@ -328,7 +328,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 		const char *emptysource = "void main() {}\n";
 		unsigned long long key = 0;
 		GLuint program = 0;
-		const double perft0 = vr_perf_recording ? Sys_DoubleTime () : 0.0; // QVR: the perf recorder (a mid-game compile is a hitch)
+		const double perft0 = VR_PerfRecording() ? Sys_DoubleTime () : 0.0; // QVR: the perf recorder (a mid-game compile is a hitch)
 		qboolean compiled = false;
 		if (gl_shaders_queueing && !gl_multiview_compile && !gl_arrays_compile && !gl_multiview_async) // QVR: the queued set (GL_ShadersPump)
 			program = GL_QueueProgram (count, sources, types, macros, name, emptyfrag);
@@ -354,7 +354,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 			gl_progcache_key = 0;
 			compiled = true;
 		}
-		if (vr_perf_recording && !gl_shaders_queueing)
+		if (VR_PerfRecording() && !gl_shaders_queueing)
 			VR_PerfEvent (compiled ? VR_PERF_SHADER : VR_PERF_SHADERBIN, (Sys_DoubleTime () - perft0) * 1000.0, name);
 		if (count == 2 && !gl_multiview_compile && gl_num_progsources < (int) countof (gl_progsources))
 		{

@@ -2565,7 +2565,7 @@ static void Host_Savegame_f (void) // QVR: the perf recorder's saves (the rest b
 {
 	double t0;
 
-	if (!vr_perf_recording)
+	if (!VR_PerfRecording())
 	{
 		Host_SavegameRun ();
 		return;

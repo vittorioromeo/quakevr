@@ -989,7 +989,7 @@ bool frame()
     uploadTimes.maxMs = za::max(uploadTimes.maxMs, uploadTimes.lastMs);
     frameActive       = true;
     lastMs            = (Sys_DoubleTime() - t0) * 1000.0;
-    if (vr_perf_recording)
+    if (VR_PerfRecording())
     {
         VR_PerfEvent(VR_PERF_LIGHTMAP, lastMs, "dynamic lights");
     }

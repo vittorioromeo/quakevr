@@ -462,7 +462,7 @@ static qmodel_t *Mod_LoadModel (qmodel_t *mod, qboolean crash) // QVR: the perf 
 	double		t0;
 	qmodel_t	*loaded;
 
-	if (!vr_perf_recording || !mod->needload)
+	if (!VR_PerfRecording() || !mod->needload)
 		return Mod_LoadModelRun (mod, crash);
 	t0 = Sys_DoubleTime ();
 	loaded = Mod_LoadModelRun (mod, crash);

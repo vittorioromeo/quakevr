@@ -3326,13 +3326,6 @@ Quake/vr/vr_pbr.cpp|@cl 5
 Quake/vr/vr_pbr.cpp|recipes 1
 Quake/vr/vr_pbr.cpp|strengths 1
 Quake/vr/vr_pbr.cpp|uses 1
-Quake/vr/vr_perfrec.cpp|@cl 7
-Quake/vr/vr_perfrec.cpp|@cls 1
-Quake/vr/vr_perfrec.cpp|@r_refdef 2
-Quake/vr/vr_perfrec.cpp|on 1
-Quake/vr/vr_perfrec.cpp|rec 1
-Quake/vr/vr_perfrec.cpp|segment 1
-Quake/vr/vr_perfrec.cpp|vr_perf_recording 1
 Quake/vr/vr_permanent.cpp|@SV_Move 1
 Quake/vr/vr_permanent.cpp|@qcvm 12
 Quake/vr/vr_permanent.cpp|@sv 14
