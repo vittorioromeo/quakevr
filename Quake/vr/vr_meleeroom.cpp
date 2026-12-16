@@ -205,7 +205,6 @@ void healNow()
 
 void registerCommands()
 {
-    registerServerCommands();
     Cmd_AddCommand("vr_melee_spawn", spawn_f);
     Cmd_AddCommand("vr_melee_clear", clear_f);
     Cmd_AddCommand("vr_melee_heal", heal_f);

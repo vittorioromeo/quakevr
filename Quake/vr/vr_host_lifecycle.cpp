@@ -71,6 +71,14 @@
 #include "vr_scenario_view.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_timescale.hpp"
+#include "vr_agpose.hpp"
+#include "vr_beastarmour_layout.hpp"
+#include "vr_bench_hosted.hpp"
+#include "vr_explosiondebris_detail.hpp"
+#include "vr_humlook_hosted.hpp"
+#include "vr_mapcheck_files.hpp"
+#include "vr_meleeroom_internal.hpp"
+#include "vr_weaponwheel_pick.hpp"
 #include "cmd.h"
 
 extern "C" void VR_RegisterContinue(void);
@@ -186,6 +194,14 @@ extern "C" void VR_ServerInit()
     ad::registerCommands();
     rules::registerCommands();
     cheats::registerCommands();
+    agpose::registerCommands();
+    beastarmour::layout::registerChecks();
+    bench::registerServerCommands();
+    explosiondebris::registerServerCommands();
+    humlook::registerAttributes();
+    mapcheck::registerServer();
+    meleeroom::registerServerCommands();
+    weaponwheel::registerPick();
     VR_QCCpp_Init();
 }
 
