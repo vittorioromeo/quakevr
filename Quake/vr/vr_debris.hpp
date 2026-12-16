@@ -80,8 +80,9 @@ void                  gatherObstacles(za::Vector<Obstacle>& out, float extra = 0
 // Whether this map gets pieces (vr_debris, single player or vr_debris_mp_max, not excluded, its worldspawn's "_vr_debris").
 [[nodiscard]] bool enabledHere();
 
-// A new map is loading: what was gathered for the last one goes (VR_OnSpawnServerBeforeLoad).
-void reset();
+void registerCommands();
+// Time map loading for vr_debug_debris, after the world state resets.
+void beforeLoad();
 
 // The new map's server is up (VR_OnSpawnServerAfterLoad): vr_debug_debris prints how long it took.
 void afterLoad();

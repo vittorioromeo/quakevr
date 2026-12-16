@@ -389,6 +389,12 @@ glm::vec3 sampleVertex(const aliashdr_t* hdr, const DrawnPoses& poses, int v, in
     const auto posed = drawnVertex(hdr, poses, v);
     return zeroBlend > 0.f ? glm::mix(posed, mdldequant::poseVertex(hdr, zero, v), zeroBlend) : posed;
 }
+void restVertices(const aliashdr_t* hdr, int pose, za::Vector<glm::vec3>& rest)
+{
+    rest.resize(hdr->numverts);
+    for (int v = 0; v < hdr->numverts; ++v)
+        rest[v] = storedVertex(hdr, pose, v); // Binding uses the stored bytes, before dequantization.
+}
 void sampleVertices(const aliashdr_t*      hdr,
                     const DrawnPoses&      poses,
                     int                    zero,
@@ -400,7 +406,7 @@ void sampleVertices(const aliashdr_t*      hdr,
     now.resize(hdr->numverts);
     for (int v = 0; v < hdr->numverts; ++v)
     {
-        rest[v] = storedVertex(hdr, zero, v); // Binding uses the stored bytes, before dequantization.
+        rest[v] = storedVertex(hdr, zero, v);
         now[v]  = glm::mix(drawnVertex(hdr, poses, v), rest[v], zeroBlend);
     }
 }

@@ -7,6 +7,7 @@ namespace qvr::anchor
 {
 struct DrawnPoses;
 glm::vec3 sampleVertex(const aliashdr_t* hdr, const DrawnPoses& poses, int v, int zero, float zeroBlend);
+void      restVertices(const aliashdr_t* hdr, int pose, za::Vector<glm::vec3>& rest);
 void      sampleVertices(const aliashdr_t*      hdr,
                          const DrawnPoses&      poses,
                          int                    zero,

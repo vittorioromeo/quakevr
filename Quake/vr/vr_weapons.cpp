@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_weapons.hpp"
+#include "vr_grip_mode.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
 #include "vr_adguns.hpp"
 #include "vr_gunvariants.hpp"
 #include "vr_anchor_text.hpp"
@@ -2669,3 +2671,35 @@ ModelTransform modelTransform(const qmodel_t* model)
 }
 
 } // namespace qvr::weapons
+
+namespace qvr::twohand
+{
+// The free grip's mode for the weapon of `slot`: its own Other Hand Anywhere, else vr_weapon_anygrip_mode. A weapon the
+// other hand may not aim (Two-Handed: Not Allowed) is only supported.
+[[nodiscard]] bool twoHandsForbidden(int slot)
+{
+    // (syshands: weapons.txt's hands key, One Hand Only; Two-Handed: Not Allowed counts as it.)
+    return slot >= 0 && weapons::hands(slot).hands == weapons::Hands::OneOnly;
+}
+
+[[nodiscard]] int freeModeFor(int slot)
+{
+    if (slot < 0 || twoHandsForbidden(slot))
+    {
+        return FREE_SUPPORT;
+    }
+    const float own  = weapons::value(slot, weapons::Key::AnyGripMode);
+    const int   mode = static_cast<int>(own >= 0.f ? own : vr_weapon_anygrip_mode.value);
+    if (mode == FREE_POLE && own >= 0.f)
+    {
+        return FREE_POLE; // (a weapon's own only: the global setting has no pole)
+    }
+    return mode < FREE_FOREGRIP || mode > FREE_RIGID ? FREE_FOREGRIP : mode;
+}
+
+bool poleWeapon(int slot)
+{
+    return slot >= 0 && freeModeFor(slot) == FREE_POLE;
+}
+
+} // namespace qvr::twohand

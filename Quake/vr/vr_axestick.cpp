@@ -80,7 +80,7 @@
 #include "vr_progs.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_protocol.hpp"
-#include "vr_twohand.hpp"
+#include "vr_grip_mode.hpp"
 #include "vr_units.hpp"
 #include "vr_grip_geometry.hpp"
 #include "vr_weapons.hpp"

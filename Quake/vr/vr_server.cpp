@@ -75,6 +75,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
+#include "vr_debris.hpp"
 #include "vr_protocol.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_playerhit.hpp"
@@ -4303,6 +4304,7 @@ void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[
 
 void init()
 {
+    debris::registerCommands();
     Cmd_AddCommand("vr_prop_query_test", progs::propQueriesTest_f);
     Cmd_AddCommand("vr_gamecode", progs::gameCode_f);
     Cmd_AddCommand("vr_forcegrab_grid_stats", progs::forcegrabGridStats_f);

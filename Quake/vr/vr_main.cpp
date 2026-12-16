@@ -334,6 +334,7 @@
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brush_materials.hpp"
+#include "vr_carve_view.hpp"
 #include "vr_brush_view.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
@@ -2646,7 +2647,14 @@ extern "C" void VR_Init()
              lightfixtures::dark,
              lightfixtures::unlitTwin,
              geomodwater::isFloodModel,
-             toolgun::brushtool::commandTexture});
+             toolgun::brushtool::commandTexture,
+             [](const texture_s* t, const glm::vec3& mean)
+        {
+            textweaks::Transform look;
+            return textweaks::transformOf(t, look) ? textweaks::apply(look, mean / 255.f) * 255.f : mean;
+        },
+             textweaks::settledGeneration,
+             carveview::lightAt});
         brushview::registerUploads({modelcollide::forget, decals::removeOn, decals::countOn});
         clientworld::attachLocalView();
         ragdoll::attachLocalView();

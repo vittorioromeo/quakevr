@@ -4,6 +4,7 @@
 
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
+#include "vr_grip_mode.hpp"
 
 namespace qvr::twohand
 {
@@ -149,31 +150,9 @@ inline constexpr float carriedGripRadius = 6.f;
 // Units from a two-handed grip's point (less its bias) within which the other hand takes hold of it.
 inline constexpr float gripTakeUnits = 5.5f;
 
-// Weapons held anywhere (vr_weapon_grab_anywhere; archive/ROUND21.md, "Weapons held anywhere"): the empty hand gripping
-// the other hand's weapon away from its handle and hotspots holds it there, as a prop is held. On a weapon held by its
-// handle it steers the aim as a foregrip, supports it only, or holds it rigidly with the other hand
-// (vr_weapon_anygrip_mode, the weapon's Other Hand Anywhere); on one carried off its handle (the hand-off, a hotspot, a
-// free grip) both hands hold it as a prop held in both (carry2h's solve). Letting go of the holding (or carrying) hand
-// leaves it carried by the other, where it holds it (the hand-off, QC VRTryHandOff with weaponanygrip 2).
-enum FreeMode : int
-{
-    FREE_FOREGRIP = 0, // the aim from the holding hand through where the other hand holds it
-    FREE_SUPPORT  = 1, // the aim stays the holding hand's
-    FREE_RIGID    = 2, // both hands hold it rigidly (the weapon turns as a prop held in both)
-    // A pole grip (a weapon's own Other Hand Anywhere only, dwellwpn2: Dwell's Crystal Lance; any long weapon may use
-    // it): a foregrip that slides along the weapon's long axis (its Two-Handed Pitch/Yaw line through where it took
-    // hold, between its butt, Blade Near behind the hand, and its tip), the aim from the holding hand through it
-    // wherever the hand is along it, in front of the holding hand or behind it. In VR its hotspots never take the other
-    // hand (any place on it is a pole grip); flat play keeps them (its fixed two-handed hold).
-    FREE_POLE = 3,
-};
-
 // The weapon of `slot` held by a pole grip in this mode of play (FREE_POLE, not flat play): its hotspots never take the
 // other hand (the view's free candidate ignores them, as applyHand does).
 [[nodiscard]] bool poleGrip(int slot);
-// The weapon of `slot` is a pole weapon (its own Other Hand Anywhere is FREE_POLE: the Crystal Lance held like a
-// spear), in any mode of play: flat play poses it as a spear (vr_flat_pole_*; lancespear).
-[[nodiscard]] bool poleWeapon(int slot);
 // The holding hand's own slide along its pole weapon's pole (POLEWEAPONS.md, "The main hand slides too"; his note
 // vrtesthall_2026-11-22_15-40-11): units the hand has moved from the handle towards the tip (negative: towards the
 // butt), and the pole's way in the hand's frame (as hands::redirect takes it). The view draws the weapon moved back

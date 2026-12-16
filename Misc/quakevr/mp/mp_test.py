@@ -1435,6 +1435,12 @@ def dedicated(s):
     srv.cmd("vr_prop_query_verify 0; vr_prop_query_test; vr_prop_query_verify")
     _, verify = srv.wait(r'"vr_prop_query_verify" is "', 10, since, "verification flag before sign-on")
     s.check("an empty-server query leaves verification disabled", '"0"' in verify.split(" is ")[1].split(" ")[0], verify.strip())
+    srv.cmd("vr_debris_list lit")
+    _, pieces = srv.wait(r"debris: \d+ pieces", 10, since, "debris before sign-on")
+    rows = [line for line in srv.lines[since:] if re.match(r"debris: \d+ vr_(rock|brick) ", line)]
+    s.check("the server places debris without a view and reports no sampled light",
+            bool(rows) and len(rows) == int(pieces.split()[1]) and all(" light -1" in row for row in rows),
+            pieces.strip() + " " + repr(rows[:1]))
     srv.cmd("vr_geomod_dump; vr_geomodx_dump")
     _, world = srv.wait(r"geomod dump: boxes=\d+ world brushes=[1-9]\d*", 15, since, "world geometry before sign-on")
     _, blasts = srv.wait(r"geomodx: \d+ carved, \d+ refused", 15, since, "carve statistics before sign-on")

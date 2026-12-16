@@ -2,7 +2,6 @@ server -> client ?active@highlights@qvr@@YA_NXZ
 server -> client ?add@meleeshow@qvr@@YAXHHHAEBU?$vec@$02M$0A@@glm@@0M@Z
 server -> client ?aim@seatobs@qvr@@YAXHMM@Z
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
-server -> client ?apply@textweaks@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUTransform@12@AEBU34@@Z
 server -> client ?applyToSeats@carvesupport@qvr@@YAXPEBUqmodel_s@@IIAEAV?$Vector@UItem@carvesupport@qvr@@@za@@@Z
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
@@ -56,7 +55,6 @@ server -> client ?initClient@navfollow@qvr@@YAXXZ
 server -> client ?initView@meleeaudit@qvr@@YAXXZ
 server -> client ?labelCount@permanent@qvr@@YAHXZ
 server -> client ?laidCount@decals@qvr@@YA_JXZ
-server -> client ?lightAt@carveview@qvr@@YAHPEBUqmodel_s@@PEAM@Z
 server -> client ?lightViews_f@portals@qvr@@YAXXZ
 server -> client ?line@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$03M$0A@@4@1@Z
 server -> client ?localClaim@detail@flatpress@qvr@@YA_NHH@Z
@@ -65,7 +63,6 @@ server -> client ?localFired@detail@flatpress@qvr@@YAXHH@Z
 server -> client ?localStep@playersteps@qvr@@YA_NHH_N@Z
 server -> client ?localWatch@detail@flatpress@qvr@@YA_NH@Z
 server -> client ?mapTouch@localeffects@qvr@@YA?AUFlameTouch@selfcollide@2@HAEBU?$vec@$02M$0A@@glm@@0MI@Z
-server -> client ?modelProfile@legsweep@qvr@@YAXPEAUqmodel_s@@AEAUMeasure@12@@Z
 server -> client ?motionTest_f@ragdoll@qvr@@YAXXZ
 server -> client ?noteSwish@hosted@armrun@qvr@@YAXH@Z
 server -> client ?observe@dirparryviz@qvr@@YAMNAEBUSpan@12@@Z
@@ -81,7 +78,6 @@ server -> client ?palmPoint@hands@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUState@12@H@Z
 server -> client ?panelBoardRead@gadget@qvr@@YAMPEBDMMMMH@Z
 server -> client ?playbackTarget@motion@qvr@@YAHXZ
 server -> client ?point@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@MAEBU?$vec@$03M$0A@@4@@Z
-server -> client ?poleWeapon@twohand@qvr@@YA_NH@Z
 server -> client ?printPins@foegrab@qvr@@YAXXZ
 server -> client ?qcHold@posestudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHH@Z
 server -> client ?qcHold@rigstudio@qvr@@YA_NHHHAEAU?$vec@$02M$0A@@glm@@@Z
@@ -106,7 +102,6 @@ server -> client ?scale@physicsview@qvr@@YAMH@Z
 server -> client ?sceneLine@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0MAEBU?$vec@$03M$0A@@4@1@Z
 server -> client ?seatLimit@seatobs@qvr@@YAHXZ
 server -> client ?selfViewTest_f@portals@qvr@@YAXXZ
-server -> client ?settledGeneration@textweaks@qvr@@YAIXZ
 server -> client ?shot_f@portals@qvr@@YAXXZ
 server -> client ?signedOn@seatobs@qvr@@YA_NH@Z
 server -> client ?skinned@disarmview@qvr@@YA_NH@Z
@@ -121,7 +116,6 @@ server -> client ?throwAim@localeffects@qvr@@YAXHHAEBU?$vec@$02M$0A@@glm@@@Z
 server -> client ?throwIslands@carveview@qvr@@YAXAEAV?$Vector@UIslandBit@carveview@qvr@@@za@@AEBU?$vec@$02N$0A@@glm@@I@Z
 server -> client ?tintInfo@ad@qvr@@YAXXZ
 server -> client ?trail@meleeaudit@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@0@Z
-server -> client ?transformOf@textweaks@qvr@@YA_NPEBUtexture_s@@AEAUTransform@12@@Z
 server -> client ?triangle@lines@qvr@@YAXAEBU?$vec@$02M$0A@@glm@@00AEBU?$vec@$03M$0A@@4@_N@Z
 server -> client ?view@flatlegsweep@qvr@@YAXMAEAU?$vec@$02M$0A@@glm@@0@Z
 server -> client ?viewInfo_f@portals@qvr@@YAXXZ
