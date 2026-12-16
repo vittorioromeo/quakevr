@@ -12680,3 +12680,10 @@ The state gate now includes game code and expansions, with reviewed test fixture
 ### Windows development build with precompiled headers (2026-12-16)
 - Reproduced the QVR_INTERACTIVE_TEST_TU macro mismatch in the release preset with PCH and unity on and no compiler cache. Sources with private interactive or dedicated definitions now skip incompatible target PCHs. This preserves the test-only compile guards and PCH for other files.
 - Rebuilt and linked ironwail.exe in the same build folder. All 19 interactive sources kept their macro without PCH, compiled dependency checks passed. Verified dedicated host.c, vr_main.cpp, vr_toolgun_view.cpp and vr_climbrope.cpp also compile with the dedicated preset and PCH on.
+
+### Remote stick teleport and per-seat turning (2026-12-16)
+
+- Reproduced a remote player's Smooth + Teleport stick failing to aim while the bound button worked. Stick routing now samples the owning player's local motion or current network snapshot. Turning and cancellation state belong to that seat. Local play still uses the same move and current server sample.
+- The ghost uses the collision box already sampled for aiming. The snap test now runs on the client with a server fixture for placement and trigger data. Removed five server dependencies on client teleport functions. The boundary check counts 256 interactive imports and 139 dedicated imports.
+- Fixed a missing size_t include in strl_fn.h exposed by Android's standalone dazzle test compile. Windows release with PCH and unity, release checks with and without tests, dedicated and Android builds passed.
+- The new remote stick regression failed before the fix and passed afterward. Teleport geometry, gates and combined movement passed 53 checks, split gestures and play 73, remote teleport, VR slide, both seat matrices, dedicated and lockstep 89. Mock headset only.

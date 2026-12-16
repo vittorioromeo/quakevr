@@ -3,6 +3,8 @@
 #ifndef __STRLFUNCS_H
 #define __STRLFUNCS_H
 
+#include <stddef.h> // QVR: size_t in standalone C and C++ includes
+
 /* use our own copies of strlcpy and strlcat taken from OpenBSD */
 #ifdef __cplusplus
 extern "C" {

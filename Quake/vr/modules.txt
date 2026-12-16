@@ -418,7 +418,8 @@ server interactive vr/vr_dazzle_test
 server authoritative vr/vr_pushfloat_test
 server authoritative vr/vr_timescale_server vr/vr_bullettime_server
 client local vr/vr_amb_moss vr/vr_drawnpose vr/vr_playergore
-server authoritative vr/vr_box3d_diag_ragdoll vr/vr_carry2h vr/vr_teleport_snaptest
+server authoritative vr/vr_box3d_diag_ragdoll vr/vr_carry2h
+client local vr/vr_teleport_snaptest
 server authoritative vr/vr_toolgun_ropeghost_test
 server authoritative vr/vr_drawnpose_server
 server authoritative vr/vr_grip vr/vr_gripfit

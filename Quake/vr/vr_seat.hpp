@@ -255,7 +255,9 @@ enum class Part
     Drill,       // vr_drill.cpp: the hands' bore latches and the view effects clock
     DrillFx,     // vr_drillfx.cpp: the hands' grinding, shake and buzz
     // revseat:
-    Teleport, // vr_teleport.cpp: the aim held, where it lands
+    TeleportBoth, // primary headset mock stick test
+    TeleportSnap, // lazily allocated by vr_teleport_snap_test
+    Teleport,     // vr_teleport.cpp: the aim held, where it lands
     Count
 };
 

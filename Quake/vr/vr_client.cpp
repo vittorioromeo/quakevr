@@ -504,7 +504,7 @@ void handMove(VrMove& move, const hands::State& hs, int h)
 }
 
 // The VR bits (current state only).
-void setVrBits(VrMove& move, const hands::State& hs)
+void setVrBits(const SeatCtx& ctx, VrMove& move, const hands::State& hs)
 {
     int        bits = 0;
     const auto set  = [&](bool on, int bit)
@@ -526,7 +526,7 @@ void setVrBits(VrMove& move, const hands::State& hs)
             flick::pried(HAND_OFF),
         VRBITS0_MAINHAND_RELOADFLICKING);
     set(twohand::aiming(), VRBITS0_2H_AIMING);
-    set(teleport::update(hs, move.teleportTarget), VRBITS0_TELEPORTING);
+    set(teleport::update(ctx, hs, move.teleportTarget), VRBITS0_TELEPORTING);
     set(flatplay::active(), VRBITS0_FLATPLAY);
     set(flatplay::crouchHeld(), VRBITS0_FLATCROUCH); // (the key: let go, the server tries standing at once)
     set(flatplay::proneHeld(), VRBITS0_FLATPRONE);   // (separate from crouch: never starts a slide)
@@ -735,7 +735,7 @@ void poseMove(VrMove& move)
 
     // VR bits: current state only. The server fills in the "PREV" bits once per server
     // frame, so that press edges survive several moves arriving in one frame.
-    setVrBits(move, hs);
+    setVrBits(ctx, move, hs);
 
     setButtons(move);
 
