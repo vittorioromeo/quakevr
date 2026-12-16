@@ -78,6 +78,19 @@ def main(checker):
         site = 'static qvr::jobs::Site state{"rig fit"};'
         probe(asset, "review AssetCache")
         probe(site, "review jobs::Site")
+        tls = "thread_local int state;"
+        probe(tls, "review thread_local")
+        probe("thread_local int state, other;", "test.cpp|other")
+        replica = 'mem::ReplicatedMap<Map, reset> state{"host", "replica"};'
+        probe(replica, "requires a shared replicated module")
+        registry.write_text("shared replicated vr/test\n", encoding="utf-8")
+        probe(replica, "review ReplicatedMap")
+        inventory = rules / "seat_state_allowlist.txt"
+        inventory.write_text("Quake/vr/test.cpp|state ReplicatedMap Shared lifetime\n", encoding="utf-8")
+        probe(replica)
+        probe("mem::ReplicatedMap<Map, reset>* state;", "|state")
+        inventory.write_text("", encoding="utf-8")
+        registry.write_text("shared stateless vr/test\n", encoding="utf-8")
         sink = "seat::LocalSink<Hooks> state;"
         probe(sink, "review LocalSink")
         process = "qvr::mem::Process<Clock> state;"
@@ -86,7 +99,7 @@ def main(checker):
         probe(process, "review Process")
         probe("mem::Process<Clock>* state;", "|state")
         inventory = rules / "seat_state_allowlist.txt"
-        for kind, code in (("SharedWorld", world), ("PerConnection", connection),
+        for kind, code in (("SharedWorld", world), ("PerConnection", connection), ("thread_local", tls),
                            ("AssetCache", asset), ("jobs::Site", site), ("LocalSink", sink), ("Process", process)):
             row = f"Quake/vr/test.cpp|state {kind} One reason\n"
             inventory.write_text(row, encoding="utf-8")

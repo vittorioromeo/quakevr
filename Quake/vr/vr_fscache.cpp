@@ -27,6 +27,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr_files.hpp"
+#include "vr_process.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
 
@@ -52,9 +53,6 @@
 namespace
 {
 
-za::Atomic<bool> fscacheEnabled{false};
-za::Atomic<bool> forgetAsked{false}; // VR_FileCacheForget from another thread
-za::ThreadId     owner; // the main thread: VR_FileCacheEnable's first caller (VR_TimeStart, before any other thread)
 // By name; looked up by a view of a stack buffer (a transparent hash): no za::String made a lookup (48 K a big map's load).
 using Names = ankerl::unordered_dense::set<za::String, qza::NameHash, qza::NameEqual>;
 
@@ -75,59 +73,46 @@ struct Listing
     DirId id;
     bool  known{false};
 };
-ankerl::unordered_dense::map<za::String, Listing, qza::NameHash, qza::NameEqual> dirs; // by its name as looked up (folded)
+// A load and later derived models use the same listings. Only the owner touches the containers.
+// Publish whether writes matter in one atomic step: a worker must never see a gap between
+// closing a load and retaining its listings for the next derived model.
+enum class WindowMode : za::U8
+{
+    Empty,
+    Loading,
+    Retained,
+    Derived,
+    DiscardOnClose
+};
+struct FileCache
+{
+    za::Atomic<WindowMode> mode{WindowMode::Empty};
+    za::Atomic<bool>       forgetAsked{false};
+    za::ThreadId           owner;
+    [[nodiscard]] bool     enabled() const
+    {
+        const auto m = mode.loadSeqCst();
+        return m != WindowMode::Empty && m != WindowMode::Retained;
+    }
+    ankerl::unordered_dense::map<za::String, Listing, qza::NameHash, qza::NameEqual> dirs; // by its name as looked up (folded)
 
-// The names COM_FindFile found in no search path while loading (as asked: a pak's names are case-sensitive), not
-// looked for again until the window ends (PROFILE_20261016 B4: a warm AD load asks 4800 names 28000 times, most of
-// them misses). A file written (anywhere, on any thread: a cache's too) forgets the names it may be found as
-// (forgetMisses); every listing forgotten forgets them all, and so do the search paths or the folders a lookup skips
-// changing (VR_FileCacheSearchChanged).
-Names            misses;
-za::Atomic<bool> missesForgetAsked{false}; // VR_FileCacheSearchChanged from another thread
-za::U64          window = 1; // VR_FileCacheWindow: new at each enable and each time every listing goes (main thread)
-za::U64 missesEpoch = 0; // bumped as they are forgotten: a miss looked up before is not noted after (VR_FileCacheMissNote)
-za::U64 lookupEpoch = 0; // ... the epoch the lookup being made started in (VR_FileCacheMissKnown)
+    // The names COM_FindFile found in no search path while loading (as asked: a pak's names are case-sensitive), not
+    // looked for again until the window ends (PROFILE_20261016 B4: a warm AD load asks 4800 names 28000 times, most of
+    // them misses). A file written (anywhere, on any thread: a cache's too) forgets the names it may be found as
+    // (forgetMisses); every listing forgotten forgets them all, and so do the search paths or the folders a lookup
+    // skips changing (VR_FileCacheSearchChanged).
+    Names            misses;
+    za::Atomic<bool> missesForgetAsked{false}; // VR_FileCacheSearchChanged from another thread
+    za::U64 window = 1; // VR_FileCacheWindow: new at each enable and each time every listing goes (main thread)
+    za::U64 missesEpoch = 0; // bumped as they are forgotten: a miss looked up before is not noted after (VR_FileCacheMissNote)
+    za::U64 lookupEpoch = 0; // ... the epoch the lookup being made started in (VR_FileCacheMissKnown)
+};
+qvr::mem::Process<FileCache> looseFiles;
 
 void clearMisses()
 {
-    misses.clear();
-    missesEpoch++;
-}
-
-// The last window's listings and misses, kept when it closes for the models derived during play (VR_FileCacheDerived:
-// limb gore's limb models, whose skins' and normal maps' names, and their monster's replacements, are asked when a kind
-// of monster first appears; 16 lookups a limb in every folder, ~2 ms, in a frame of play). Brought back for those
-// loads only, and kept as current as a window's: a file written forgets what it may be (forget, forgetMisses), every
-// listing forgotten or the search paths changing drop them. (Main thread; keptValid: whether there are any, for others.)
-struct Kept
-{
-    decltype(dirs) dirs;
-    Names          misses;
-    bool           valid{false};
-};
-Kept             kept;
-za::Atomic<bool> keptValid{false};
-bool             derivedOn = false; // the kept window open for a derived model's load (VR_FileCacheDerived)
-
-template <typename T>
-void swapMoved(T& a, T& b)
-{
-    T t = ZA_MOVE(a);
-    a   = ZA_MOVE(b);
-    b   = ZA_MOVE(t);
-}
-
-// The kept ones into the window's state and back (dirs and misses are empty outside a window).
-void swapKept()
-{
-    swapMoved(dirs, kept.dirs);
-    swapMoved(misses, kept.misses);
-}
-
-void dropKept()
-{
-    kept = Kept{};
-    keptValid.storeSeqCst(false);
+    looseFiles.misses.clear();
+    looseFiles.missesEpoch++;
 }
 
 // The directories other threads wrote in (VR_FileCacheForgetFile), for the main thread's next lookup to forget, and the
@@ -138,7 +123,7 @@ struct Pending
     za::Vector<DirId>      ids;
     za::Vector<za::String> paths;
 };
-Pending pending;
+qvr::mem::Process<Pending> pending;
 
 // The folders lookups look in (each loose search path, each pak's own folder), by identity (DirId): a file written
 // outside all of them can't be any lookup's file, and forgets nothing. The derived-data cache's files (<basedir>/cache,
@@ -155,7 +140,7 @@ struct Roots
     za::Vector<DirId> ids;
     za::Vector<DirId> listed;
 };
-Roots roots;
+qvr::mem::Process<Roots> roots;
 
 #ifdef _WIN32
 constexpr bool caseInsensitive = true; // Windows' file names: the same file whatever the case (ASCII here)
@@ -275,14 +260,14 @@ void fold(za::String& s)
 // thousands of names its server had missed.)
 void forgetMisses(za::StringView path)
 {
-    missesEpoch++; // (a lookup made meanwhile is not noted: it may have missed the file)
+    looseFiles.missesEpoch++; // (a lookup made meanwhile is not noted: it may have missed the file)
     if (path.empty())
     {
-        misses.clear();
+        looseFiles.misses.clear();
         return;
     }
     char name[MAX_OSPATH];
-    erase_if(misses,
+    erase_if(looseFiles.misses,
              [&](const za::String& miss)
     {
         const za::StringView m{miss};
@@ -305,7 +290,7 @@ void forgetMisses(za::StringView path)
 // and the misses the file `path` may be (forgetMisses).
 void forget(const DirId& id, za::StringView path)
 {
-    erase_if(dirs, [&](const auto& entry) { return !entry.second.known || entry.second.id == id; });
+    erase_if(looseFiles.dirs, [&](const auto& entry) { return !entry.second.known || entry.second.id == id; });
     forgetMisses(path);
 }
 
@@ -391,39 +376,30 @@ void addRoots()
     return true;
 }
 
-void takePendingRun();
-
-// What other threads asked (the main thread's, before a lookup); outside a window, of the kept ones.
-void takePending()
+// Called on the main thread, including for a worker's invalidation. An active load
+// can rebuild its listings. Derived loads must not retain an invalidated window.
+void forgetListings()
 {
-    const bool onKept = !fscacheEnabled.loadSeqCst() && kept.valid;
-    if (onKept)
-    {
-        swapKept();
-    }
-    takePendingRun();
-    if (onKept)
-    {
-        swapKept();
-    }
+    addRoots();
+    looseFiles.dirs.clear();
+    clearMisses();
+    looseFiles.window++;
+    const auto m = looseFiles.mode.loadSeqCst();
+    if (m == WindowMode::Retained)
+        looseFiles.mode.storeSeqCst(WindowMode::Empty);
+    else if (m == WindowMode::Derived)
+        looseFiles.mode.storeSeqCst(WindowMode::DiscardOnClose);
 }
 
-void takePendingRun()
+void takePending()
 {
-    if (missesForgetAsked.exchangeSeqCst(false))
+    if (looseFiles.missesForgetAsked.exchangeSeqCst(false))
     {
         clearMisses();
     }
-    if (forgetAsked.exchangeSeqCst(false))
+    if (looseFiles.forgetAsked.exchangeSeqCst(false))
     {
-        addRoots(); // (a folder made: maybe a search path's, not there before)
-        dirs.clear();
-        clearMisses();
-        window++;
-        if (!fscacheEnabled.loadSeqCst() || derivedOn)
-        {
-            dropKept(); // (swapped back empty)
-        }
+        forgetListings();
     }
     za::Vector<DirId>      ids;
     za::Vector<za::String> paths;
@@ -444,14 +420,14 @@ void takePendingRun()
 
 const Listing& listing(za::StringView dir)
 {
-    const auto it = dirs.find(dir);
-    if (it != dirs.end())
+    const auto it = looseFiles.dirs.find(dir);
+    if (it != looseFiles.dirs.end())
     {
         return it->second;
     }
     QVR_TRACY_SCOPE(tracyScope, "File system probe: folder listed");
     const za::String key{dir};
-    Listing&         l = dirs[key];
+    Listing&         l = looseFiles.dirs[key];
     // (who it is before what is in it: a file made in between is forgotten with it, not missed)
     l.known = dirIdentity(key.cStr(), l.id);
     if (l.known)
@@ -488,137 +464,119 @@ const Listing& listing(za::StringView dir)
 
 extern "C" void VR_FileCacheEnable(int on)
 {
-    if (owner == za::ThreadId{})
+    if (looseFiles.owner == za::ThreadId{})
     {
-        owner = za::ThisThread::getId();
+        looseFiles.owner = za::ThisThread::getId();
     }
     takePending(); // (what other threads asked, of the state as it is; all listed afresh from now on)
-    if (za::ThisThread::getId() == owner)
+    if (za::ThisThread::getId() == looseFiles.owner)
     {
         addRoots();
     }
-    const bool was = fscacheEnabled.loadSeqCst();
-    fscacheEnabled.storeSeqCst(on != 0);
     if (on)
     {
-        dropKept(); // (the new window's are kept when it closes)
+        looseFiles.mode.storeSeqCst(WindowMode::Loading);
+        looseFiles.dirs.clear();
+        clearMisses();
     }
-    else if (was && za::ThisThread::getId() == owner)
+    else if (looseFiles.enabled())
     {
-        kept.dirs   = ZA_MOVE(dirs);
-        kept.misses = ZA_MOVE(misses);
-        kept.valid  = true;
-        keptValid.storeSeqCst(true);
-        derivedOn = false;
+        looseFiles.mode.storeSeqCst(WindowMode::Retained);
+        looseFiles.missesEpoch++;
     }
-    dirs.clear();
-    clearMisses();
-    window++;
+    looseFiles.window++;
 }
 
 extern "C" void VR_FileCacheDerived(int on)
 {
-    if (za::ThisThread::getId() != owner)
-    {
+    if (za::ThisThread::getId() != looseFiles.owner)
         return;
-    }
-    if (on)
-    {
-        if (derivedOn || fscacheEnabled.loadSeqCst())
-        {
-            return; // (a window open: a map's load)
-        }
-        takePending();
-        if (!kept.valid)
-        {
-            return;
-        }
-        swapKept();
-        fscacheEnabled.storeSeqCst(true);
-        derivedOn = true;
-    }
-    else if (derivedOn)
+
+    const auto mode = looseFiles.mode.loadSeqCst();
+    if (on && mode == WindowMode::Retained)
     {
         takePending();
-        fscacheEnabled.storeSeqCst(false);
-        derivedOn = false;
-        swapKept(); // (dropped meanwhile, every listing forgotten: kept.valid false, the window's emptied)
-        dirs.clear();
-        misses.clear();
+        if (looseFiles.mode.loadSeqCst() == WindowMode::Retained)
+            looseFiles.mode.storeSeqCst(WindowMode::Derived);
+    }
+    else if (!on && (mode == WindowMode::Derived || mode == WindowMode::DiscardOnClose))
+    {
+        takePending();
+        if (looseFiles.mode.loadSeqCst() == WindowMode::DiscardOnClose)
+        {
+            looseFiles.dirs.clear();
+            clearMisses();
+            looseFiles.mode.storeSeqCst(WindowMode::Empty);
+        }
+        else
+            looseFiles.mode.storeSeqCst(WindowMode::Retained);
     }
 }
 
 extern "C" unsigned long long VR_FileCacheWindow()
 {
-    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!looseFiles.enabled() || za::ThisThread::getId() != looseFiles.owner)
     {
         return 0;
     }
     takePending(); // (another thread's VR_FileCacheForget: a new window)
-    return window;
+    return looseFiles.window;
 }
 
 extern "C" int VR_FileCacheEnabled()
 {
-    return fscacheEnabled.loadSeqCst() ? 1 : 0;
+    return looseFiles.enabled() ? 1 : 0;
 }
 
 extern "C" void VR_FileCacheForget()
 {
-    if (za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != looseFiles.owner)
     {
-        forgetAsked.storeSeqCst(true); // a file written on another thread (a background save, an add-on's install): the main
-        return;                        // thread's next lookup forgets the listings
+        looseFiles.forgetAsked.storeSeqCst(
+            true); // a file written on another thread (a background save, an add-on's install): the main
+        return;    // thread's next lookup forgets the listings
     }
-    addRoots(); // (a folder made: maybe a search path's, not there before)
-    dirs.clear();
-    clearMisses();
-    window++;
-    if (!fscacheEnabled.loadSeqCst() || derivedOn)
-    {
-        dropKept();
-    }
+    forgetListings();
 }
 
 extern "C" void VR_FileCacheSearchChanged()
 {
-    if (za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != looseFiles.owner)
     {
-        missesForgetAsked.storeSeqCst(true);
+        looseFiles.missesForgetAsked.storeSeqCst(true);
         return;
     }
     addRoots();
     clearMisses();
-    kept.misses.clear(); // (in a derived load's window: the window's)
 }
 
 extern "C" int VR_FileCacheMissKnown(const char* name)
 {
-    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!looseFiles.enabled() || za::ThisThread::getId() != looseFiles.owner)
     {
         return 0;
     }
     takePending();
-    lookupEpoch = missesEpoch;
-    return misses.find(za::StringView{name, ZA_STRLEN(name)}) != misses.end() ? 1 : 0;
+    looseFiles.lookupEpoch = looseFiles.missesEpoch;
+    return looseFiles.misses.find(za::StringView{name, ZA_STRLEN(name)}) != looseFiles.misses.end() ? 1 : 0;
 }
 
 extern "C" void VR_FileCacheMissNote(const char* name)
 {
-    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!looseFiles.enabled() || za::ThisThread::getId() != looseFiles.owner)
     {
         return;
     }
     takePending(); // (a write meanwhile, on another thread: this miss may be older than it, not noted)
-    if (lookupEpoch == missesEpoch)
+    if (looseFiles.lookupEpoch == looseFiles.missesEpoch)
     {
-        misses.insert(za::String{name});
+        looseFiles.misses.insert(za::String{name});
     }
 }
 
 extern "C" void VR_FileCacheForgetFile(const char* path)
 {
-    if (!fscacheEnabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (looseFiles.mode.loadSeqCst() == WindowMode::Empty)
     {
         return; // (none listed: VR_FileCacheEnable starts afresh, after this file's change)
     }
@@ -638,28 +596,19 @@ extern "C" void VR_FileCacheForgetFile(const char* path)
     {
         folded.clear(); // (every miss forgotten)
     }
-    if (za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != looseFiles.owner)
     {
         za::LockGuard guard{pending.lock};
         pending.ids.pushBack(id);
         pending.paths.pushBack(ZA_MOVE(folded));
         return;
     }
-    const bool onKept = !fscacheEnabled.loadSeqCst() && kept.valid; // (the kept ones', outside a window)
-    if (onKept)
-    {
-        swapKept();
-    }
     forget(id, folded);
-    if (onKept)
-    {
-        swapKept();
-    }
 }
 
 extern "C" void VR_FileCacheForgetMoved(const char* from, const char* to)
 {
-    if (!fscacheEnabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (looseFiles.mode.loadSeqCst() == WindowMode::Empty)
     {
         return;
     }
@@ -680,7 +629,7 @@ namespace
 // VR_FileCacheHas (`stem` false) and VR_FileCacheHasStem (true).
 [[nodiscard]] int hasName(const char* path, bool stem)
 {
-    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!looseFiles.enabled() || za::ThisThread::getId() != looseFiles.owner)
     {
         return -1;
     }
@@ -744,7 +693,7 @@ void testCommand()
             Con_Printf("fscache test FAILED: %s\n", what);
         }
     };
-    const bool       wasEnabled = fscacheEnabled.loadSeqCst();
+    const bool       wasEnabled = looseFiles.enabled();
     const za::String root       = za::String{com_gamedir} + "/fscache_test";
     const za::String other      = root + "/other";
     qvr::files::removeAll(root.cStr());
@@ -766,7 +715,7 @@ void testCommand()
     {
         za::String key = dir;
         fold(key);
-        return dirs.find(za::StringView{key}) != dirs.end();
+        return looseFiles.dirs.find(za::StringView{key}) != looseFiles.dirs.end();
     };
     // `p` with backslashes, upper case and a "." for its last directory.
     const auto respelt = [](const za::String& dir, const char* name)
@@ -786,7 +735,8 @@ void testCommand()
     check(Sys_remove((root + "/a.tmp").cStr()) == 0 && has(root + "/a.tmp") == 0, "a removed file gone");
 
     // misses (COM_FindFile's, by the game directory's search path): a file written forgets its own name only
-    const auto miss = [](const char* name) { return misses.find(za::StringView{name, ZA_STRLEN(name)}) != misses.end(); };
+    const auto miss = [](const char* name)
+    { return looseFiles.misses.find(za::StringView{name, ZA_STRLEN(name)}) != looseFiles.misses.end(); };
     check(!COM_FileExists("fscache_test/m.tmp", nullptr) && !COM_FileExists("fscache_test/n.tmp", nullptr) &&
               miss("fscache_test/m.tmp") && miss("fscache_test/n.tmp"),
           "misses noted");
@@ -849,6 +799,22 @@ void testCommand()
     check(has(root + "/sub2/x.tmp") == 0 && has(root + "/sub/x.tmp") == 1, "before a directory's move");
     check(Sys_rename((root + "/sub").cStr(), (root + "/sub2").cStr()) == 0, "a directory moved");
     check(has(root + "/sub2/x.tmp") == 1 && has(root + "/sub/x.tmp") == 0, "a moved directory's files where it went");
+
+    check(!COM_FileExists("fscache_test/late.tmp", nullptr) && miss("fscache_test/late.tmp"), "miss before closing");
+    VR_FileCacheEnable(0);
+    check(!VR_FileCacheWindow() && !VR_FileCacheMissKnown("fscache_test/late.tmp"), "closed listings hidden");
+    auto late = qvr::jobs::async([&]() { write(root + "/late.tmp"); });
+    late.get();
+    VR_FileCacheDerived(1);
+    check(VR_FileCacheWindow() && COM_FileExists("fscache_test/late.tmp", nullptr), "worker write into retained listings");
+    VR_FileCacheDerived(0);
+    VR_FileCacheDerived(1);
+    check(VR_FileCacheWindow() && listed(root), "derived window reuses listings");
+    VR_FileCacheForget();
+    VR_FileCacheDerived(0);
+    VR_FileCacheDerived(1);
+    check(!VR_FileCacheWindow(), "invalidated window not reopened");
+    VR_FileCacheEnable(1);
 
     qvr::files::removeAll(root.cStr());
     check(has(root + "/other/c.tmp") == 0, "all gone after");
