@@ -16,7 +16,6 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "q_sound.h"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -24,7 +23,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_box3d.hpp"
-#include "vr_climb.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_lines.hpp"
 #include "vr_mgroups.hpp"
@@ -1048,9 +1046,6 @@ void qvr::foegrab::init()
     Cmd_AddCommand("vr_foegrab_throw_test", throwTest_f);
     Cmd_AddCommand("vr_foegrab_necksnap_test", neckSnapTest_f);
     Cmd_AddCommand("vr_foegrab_neck_angle", neckAngle_f);
-    // vr_foegrab_throw_grunt_test: the throw's grunt as set, heard here (the menu's Hear Throw Grunt).
-    Cmd_AddCommand("vr_foegrab_throw_grunt_test",
-                   [] { S_LocalSound(climb::gruntSample(vr_foegrab_throw_grunt_sound.value)); });
 }
 
 void qvr::foegrab::neckDebugDraw(const glm::vec3& eye)

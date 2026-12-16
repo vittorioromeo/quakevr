@@ -30,7 +30,8 @@
 #include "q_sound.h"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
-#include "vr_climb.hpp"
+#include "vr_grunts.hpp"
+#include "Zancle/Base/GetArraySize.hpp"
 #include "vr_mpavatar.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
@@ -942,7 +943,7 @@ void voiceTest_f()
     check(qvr::voice::isVoice("vr/derived/axhit1_voice.wav") && !qvr::voice::isVoice("player/axhit1.wav"),
           "hit by a blade or a fist: the grunt's copy is his voice, axhit1 itself not");
     // Every grunt of the lifts, the throws and the mantle (climb::gruntSample's list) is his voice.
-    for (int choice = 0; choice < 5; choice++)
+    for (int choice = 0; choice < static_cast<int>(za::getArraySize(climb::mantleGrunts)); choice++)
     {
         const char* grunt = climb::gruntSample(static_cast<float>(choice));
         check(qvr::voice::isVoice(grunt), va("the lifts' and mantle's grunt %d (%s) is his voice", choice, grunt));

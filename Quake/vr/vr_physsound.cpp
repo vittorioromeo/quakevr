@@ -48,7 +48,7 @@
 #include "vr_debris.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_geomoddoors.hpp"
-#include "q_sound.h"
+#include "vr_impact_catalog.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_mem.hpp"
@@ -78,7 +78,11 @@ namespace
 
 using physsound::Material;
 
-constexpr int   materialCount    = static_cast<int>(Material::Count);
+using physsound::impactSets;
+using physsound::master;
+using physsound::materialCount;
+using physsound::materialGain;
+using physsound::Set;
 constexpr float lightMass        = 1.5f; // kg: lighter plays the light recordings
 constexpr float heavyMass        = 10.f; // kg: this and heavier the heavy ones
 constexpr int   maxImpactsAFrame = 6;
@@ -102,40 +106,7 @@ constexpr double bodyScrapeGap   = 0.6;
 
 // The recordings: impacts by material and weight (light, medium, heavy), scrapes and grabs by material. The names are
 // literals: they outlive the server's precache list that points at them.
-struct Set
-{
-    const char* files[5];
-    int         count;
-};
-
 // clang-format off
-constexpr Set impactSets[materialCount][3] = {
-    {{{}, 0}, {{}, 0}, {{}, 0}}, // None
-    {{{"vr/phys/wood_l1.wav", "vr/phys/wood_l2.wav", "vr/phys/wood_l3.wav", "vr/phys/wood_l4.wav"}, 4},
-     {{"vr/phys/wood_m1.wav", "vr/phys/wood_m2.wav", "vr/phys/wood_m3.wav", "vr/phys/wood_m4.wav"}, 4},
-     {{"vr/phys/wood_h1.wav", "vr/phys/wood_h2.wav", "vr/phys/wood_h3.wav", "vr/phys/wood_h4.wav"}, 4}},
-    {{{"vr/phys/metal_l1.wav", "vr/phys/metal_l2.wav", "vr/phys/metal_l3.wav", "vr/phys/metal_l4.wav"}, 4},
-     {{"vr/phys/metal_m1.wav", "vr/phys/metal_m2.wav", "vr/phys/metal_m3.wav", "vr/phys/metal_m4.wav"}, 4},
-     {{"vr/phys/metal_h1.wav", "vr/phys/metal_h2.wav", "vr/phys/metal_h3.wav", "vr/phys/metal_h4.wav"}, 4}},
-    {{{"vr/rock1.wav", "vr/rock2.wav", "vr/rock3.wav"}, 3}, // (make_sounds.py's: QC vr_debris.qc played them before)
-     {{"vr/rock1.wav", "vr/rock2.wav", "vr/rock3.wav"}, 3},
-     {{"vr/rock1.wav", "vr/rock2.wav", "vr/rock3.wav"}, 3}},
-    {{{"vr/brick1.wav", "vr/brick2.wav", "vr/brick3.wav"}, 3},
-     {{"vr/brick1.wav", "vr/brick2.wav", "vr/brick3.wav"}, 3},
-     {{"vr/brick1.wav", "vr/brick2.wav", "vr/brick3.wav"}, 3}},
-    {{{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
-     {{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
-     {{"vr/phys/soft_h1.wav", "vr/phys/soft_h2.wav", "vr/phys/soft_h3.wav", "vr/phys/soft_h4.wav"}, 4}},
-    // Flesh squishes (archive/ROUND21.md, "Small gibs": make_sounds.py's squish*.wav): a small gib's (light) only them, the gibs'
-    // and heads' the punches' thuds and the squishes in turn.
-    {{{"vr/squish_s1.wav", "vr/squish_s2.wav", "vr/squish_s3.wav", "vr/squish_s4.wav"}, 4},
-     {{"vr/phys/flesh_m1.wav", "vr/squish1.wav", "vr/phys/flesh_m2.wav", "vr/squish2.wav", "zombie/z_miss.wav"}, 5},
-     {{"vr/phys/flesh_h1.wav", "vr/squish3.wav", "vr/phys/flesh_h2.wav", "vr/squish4.wav", "zombie/z_miss.wav"}, 5}},
-    // Dirt (yardmaps): a clod of earth lands as the soft things do
-    {{{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
-     {{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
-     {{"vr/phys/soft_h1.wav", "vr/phys/soft_h2.wav", "vr/phys/soft_h3.wav", "vr/phys/soft_h4.wav"}, 4}},
-};
 constexpr Set scrapeSets[materialCount] = {
     {{}, 0},
     {{"vr/phys/scrape_wood1.wav", "vr/phys/scrape_wood2.wav", "vr/phys/scrape_wood3.wav", "vr/phys/scrape_wood4.wav"}, 4},
@@ -164,9 +135,6 @@ constexpr Set wallKickSet = {{"vr/wallkick1.wav", "vr/wallkick2.wav", "vr/wallki
 // (ropecut) A rope cut by a blade: its fibres ripped (the worn backpack's rip).
 constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
 // clang-format on
-
-// How loud each material's recordings play (their loudness is matched by weight in make_physics_sounds.py).
-constexpr float materialGain[materialCount] = {0.f, 1.f, 0.85f, 1.f, 1.f, 0.9f, 0.9f, 0.9f};
 
 // A set's recordings' precache indices (this server's; 0: not precached) and the one played last.
 struct Indices
@@ -233,14 +201,6 @@ struct PhyssoundState
 };
 PhyssoundState state;
 
-// The client's own impacts (localImpact): each recording's sound (null: not found yet), and whose turn it is.
-struct LocalSounds
-{
-    sfx_t* impacts[materialCount][3][5]{};
-    int    turn{0};
-};
-LocalSounds localSounds; // seat-shared: the recordings are the one sound system's, whichever seat hears them
-
 // The frame's buffers (the main thread).
 struct PhysSoundScratch
 {
@@ -255,11 +215,6 @@ mem::Scratch<PhysSoundScratch> physsoundScratch{"physsound"};
 [[nodiscard]] bool debug(int level = 1)
 {
     return vr_debug_physsound.value >= static_cast<float>(level);
-}
-
-[[nodiscard]] float master()
-{
-    return za::clamp(vr_physsound.value, 0.f, 1.f);
 }
 
 // A body's (a ragdoll's, a pushable corpse's) knocks and drags: vr_physsound_bodies loud, and a living monster's down
@@ -556,43 +511,6 @@ const char* breakSound(Material material, const glm::vec3& at, float volume)
     }
     const char* name = "";
     return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitter()) ? name : "";
-}
-
-void localPrecache()
-{
-    for (int m = 0; m < materialCount; m++)
-    {
-        for (int w = 0; w < 3; w++)
-        {
-            for (int i = 0; i < impactSets[m][w].count; i++)
-            {
-                localSounds.impacts[m][w][i] = S_PrecacheSound(impactSets[m][w].files[i]);
-            }
-        }
-    }
-}
-
-void localImpact(Material material, int weight, const glm::vec3& at, float volume, float pitch)
-{
-    const int  m   = static_cast<int>(material);
-    const int  w   = za::clamp(weight, 0, 2);
-    const Set& set = impactSets[m][w];
-    volume *= master() * materialGain[m];
-    if (set.count <= 0 || volume <= 0.f)
-    {
-        return;
-    }
-    const int k   = localSounds.turn++ % set.count;
-    sfx_t*&   sfx = localSounds.impacts[m][w][k];
-    if (!sfx)
-    {
-        sfx = S_PrecacheSound(set.files[k]); // (no localPrecache yet: a client that joined in the middle of a map)
-    }
-    if (sfx)
-    {
-        vec3_t org{at.x, at.y, at.z};
-        S_StartSoundPitch(0, 0, sfx, org, za::min(volume, 1.f), 1.5f, pitch);
-    }
 }
 
 Material materialOf(edict_t* ent, const qmodel_t* model)

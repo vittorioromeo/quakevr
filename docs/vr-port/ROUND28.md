@@ -12726,3 +12726,9 @@ The current world's liquid and teleporter checks now live outside rendering. Com
 Map and package crash context, rig reloads and engine limit counters now run without a view. Only interactive hosts notify the GL startup tracker and invalidate drawn arm, leg and body data. In-memory rig perturbation, reload and map change recovered the same 26-model hash 876601219b5b677e. Server animation 4/4, smoothing 9/9, AD rigs 65/65, two-seat arms 4/4, dedicated 25/25, rejoin 20/20, map checks 11/11.
 
 Windows, Android, both release checks, dedicated, 601 standalone compilations and architecture checks passed. Neither native engine server nor native shared object groups import client-only symbols. Dedicated still imports 119 VR and 25 additional game or mixed dependencies. The link excluding both client object groups still has 144 unresolved symbols.
+
+### Physics audio and carve diagnostics (2026-12-16)
+
+The impact sample catalogue and grunt choices are shared. Local rubble playback, sample handles and menu previews belong to the client. The physics sound header forward declares the engine objects it uses. The island diagnostic aims from the command player's reported head or vanilla eye, independent of which seat rendered last. In the before/after comparison one wall sample rounded to Z 76 instead of 75 and took a different number of fragments. Both wall cases remained 15/15. There is no change to the carving algorithm.
+
+Voice 38/38, geomodx 26/26, islands 7/7, multiplayer climbing 14/14, rope climbing 12/12, prop grip 11/11 and dedicated 25/25. Windows, both release checks, Android, dedicated, 607 standalone compilations, 43 direct consumer checks and architecture checks passed. The dedicated engine/game inventory fell to 21, the client-free diagnostic link to 140 unresolved symbols.

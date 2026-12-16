@@ -1560,7 +1560,6 @@ Quake/vr/vr_carve_view.cpp|@cl_entities 1
 Quake/vr/vr_carve_view.cpp|@cls 4
 Quake/vr/vr_carve_view.cpp|@loop:for(inte=1;e<cl.num_entities;++e) 1
 Quake/vr/vr_carveislands_test.cpp|@qcvm 2
-Quake/vr/vr_carveislands_test.cpp|@r_refdef 4
 Quake/vr/vr_carveislands_test.cpp|@sv 2
 Quake/vr/vr_carvesupport.cpp|@qcvm 2
 Quake/vr/vr_carvesupport.cpp|@sv 3
@@ -5503,7 +5502,6 @@ reviewed:Quake/vr/vr_permanent.cpp|test 1
 reviewed:Quake/vr/vr_permdecals.cpp|tableRing 1
 reviewed:Quake/vr/vr_physics.cpp|corpseYieldCount 1
 reviewed:Quake/vr/vr_physics.cpp|physicsState 1
-reviewed:Quake/vr/vr_physsound.cpp|localSounds 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1
 reviewed:Quake/vr/vr_playergore.cpp|others 1
 reviewed:Quake/vr/vr_portals_gates.cpp|monsterUnstuck 1
