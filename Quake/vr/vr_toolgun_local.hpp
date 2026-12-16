@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/geometric.hpp>
 #include "vr_toolgun.hpp"
+#include "vr_toolgun_geometry.hpp"
 #include "vr_toolact.hpp"
 #include "vr_hand.hpp"
 #include "gl_model.h"
@@ -89,12 +90,9 @@ struct Drag
 };
 
 // The scale tool's gizmo on a prop: its oriented box (as drawn: model_scale about model_scale_origin) and handles.
-struct Gizmo
+struct Gizmo : PropBox
 {
     int       num{0};
-    glm::vec3 centre{0.f};
-    glm::mat3 axes{1.f};   // the prop's (forward, left, up)
-    glm::vec3 half{0.f};   // along them
     int       hover{-1};   // the handle aimed at: 0..5 faces (axis * 2 + side), 6..13 corners; -1 none
     int       held{-1};    // the handle the trigger holds
     glm::vec3 scale0{1.f}; // the prop's scale as the handle was taken (1 + model_scale)
@@ -141,6 +139,9 @@ struct Stream
 
 struct ToolgunState
 {
+    // Seat-owned text returned by the UI until the next call for this seat.
+    char      screen[96]{}, state[192]{}, label[64]{};
+    int       madeRope{}, madeCount{};
     Selection sel;
     glm::vec3 offset{0.f};    // the ghost's: forward (the gun's way, level), right, up (units)
     glm::vec3 turn{0.f};      // and its turn: pitch, yaw (added to facing you), roll (degrees)
@@ -235,14 +236,6 @@ struct EntityRead
     glm::vec3 origin{0.f}, angles{0.f};
     bool      brush{false}, prop{false}, ragdoll{false};
 };
-struct PropRead
-{
-    const qmodel_t* model{nullptr};
-    glm::vec3       origin{0.f}, angles{0.f};
-    glm::vec3       scale{1.f}; // 1 + model_scale
-    glm::vec3       scaleOrigin{0.f};
-};
-
 // The gun's level forward and right (the ghost's offsets are along them).
 inline void levelAxes(const glm::vec3& dir, glm::vec3& fwd, glm::vec3& right)
 {
@@ -251,6 +244,22 @@ inline void levelAxes(const glm::vec3& dir, glm::vec3& fwd, glm::vec3& right)
     right = glm::vec3{fwd.y, -fwd.x, 0.f};
 }
 
+void buildChoice(int i, Selection& sel);
+bool armedChoose(Selection& sel);
+bool resetArmedChoice(Selection&);
+void clearArmedChoice(Selection&);
+struct SpawnView
+{
+    const char* (*look)(int num);
+    const char* (*model)(int num, const char*);
+    float (*scale)(int num);
+    bool (*matches)(int i, const char*);
+    const char* (*sound)(int i);
+};
+void traceFrame(const SpawnView& view, int seat);
+void spawnTrace(const SpawnView& view, int selected);
+void checkSpawns(const SpawnView& view);
+#ifndef QVR_SERVER_TU
 ToolgunState&    tg();
 Ghosts&          gh();
 bool             firstSeat();
@@ -258,9 +267,6 @@ int              activeSeat();
 Tool             currentTool();
 bool             ghostShowing();
 const glm::vec3& ghostDir();
-bool             gizmoBox(int num, Gizmo& g);
-glm::vec3        handlePoint(const Gizmo&, int);
-glm::vec3        handleLocal(int);
 bool             physgunHolds();
 bool             adjustTakesSticks();
 void             remoteAim(Aim&, const vec3_t, const vec3_t, float);
@@ -269,25 +275,44 @@ bool             replicaProp(int, PropRead&);
 double           replicaTime();
 int              signonStage();
 bool             signedOn();
-int              resolved(int num);
-int              partAt(int num, const glm::vec3& grab);
-const char*      entityName(int num);
-double           hostedTime();
-void             testStep();
-void             drawJoints(bool jointTool);
-bool             jointPoint(int num, const glm::vec3& offset, glm::vec3& point);
-glm::vec3        jointNormal(const Aim&);
-void             traceAim(int seat, Aim&);
-void             forgetLocal(int num);
-void             testPoint(Aim&);
-bool             readEntity(int, EntityRead&);
-bool             readProp(int, PropRead&);
-glm::vec3        propScale(int);
-void             spawnStep(bool fire, climbrope::Preview& preview);
-void             cancelPoint(Tool tool);
-glm::vec3        ghostPoint(const Aim&);
-bool             probedChoice(const Selection&);
+#endif
+int             resolved(int num);
+int             partAt(int num, const glm::vec3& grab);
+const char*     entityName(int num);
+double          hostedTime();
+void            pollSpawnChecks();
+void            twoPointTestFrame();
+void            twoPointTest_f();
+bool            isTwoPoint(int i);
+const char*     ropeTestMap();
+bool            ropeTestIn(int seat);
+void            removeTestRope(int seat, int num);
+int             findTestRope(const char* klass, const glm::vec3& top, const glm::vec3& end, int* count);
+bool            testRopeEnds(int num, bool& pole, glm::vec3& origin, glm::vec3& ropeEnd);
+bool            testRopeGrab(const glm::vec3&, int);
+toolact::Action spawnAction(const Selection&, const glm::vec3&, const glm::vec3&);
+void            drawJoints(bool jointTool);
+bool            jointPoint(int num, const glm::vec3& offset, glm::vec3& point);
+glm::vec3       jointNormal(const Aim&);
+void            traceAim(int seat, Aim&);
+void            hostedAim(int seat, Aim&, vec3_t start, vec3_t end, float range);
+bool            hostedEntity(int num, EntityRead&);
+bool            hostedProp(int num, PropRead&);
+void            reportDrag(int seat, const Drag&);
+void            forgetLocal(int num);
+void            twoPointTestAim(Aim&);
+bool            readEntity(int, EntityRead&);
+bool            readProp(int, PropRead&);
+glm::vec3       propScale(int);
+void            hostedLook(int seat, const Selection&, const glm::vec3&, const glm::vec3&, GhostLook&);
+void            hostedLadder(const glm::vec3&, const glm::vec3&, float, glm::vec3&, float&, bool&);
+void            armedGhostRefresh(const Selection&, ArmedGhost&);
+void            spawnStep(bool fire, climbrope::Preview& preview);
+void            cancelPoint(Tool tool);
+glm::vec3       ghostPoint(const Aim&);
+bool            probedChoice(const Selection&);
 
+#ifndef QVR_SERVER_TU
 void        testAngles(float pitch, float yaw);
 const char* replicaLook(int num);
 const char* replicaModel(int num, const char* fallback);
@@ -296,4 +321,5 @@ bool        modelMatches(int i, const char* name);
 const char* soundName(int i);
 void        testAim_f();
 void        seen_f();
+#endif
 } // namespace qvr::toolgun::local

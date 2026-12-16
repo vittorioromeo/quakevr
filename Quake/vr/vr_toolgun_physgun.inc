@@ -8,25 +8,21 @@
 // client: no props' or ragdolls' flags, so it holds anything as a monster is held, turned about up only).
 
 
-[[nodiscard]] bool readEntity(int num, EntityRead& r)
+[[nodiscard]] bool hostedEntity(int num, EntityRead& r)
 {
-    if (toolact::hosting())
+    const progs::ServerVm vm;
+    if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
     {
-        const progs::ServerVm vm;
-        if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
-        {
-            return false;
-        }
-        edict_t* e   = EDICT_NUM(num);
-        r.origin     = geom::vec(e->v.origin);
-        r.angles     = geom::vec(e->v.angles);
-        const int mi = static_cast<int>(e->v.modelindex);
-        r.brush      = mi > 0 && mi < MAX_MODELS && sv.models[mi] && sv.models[mi]->type == mod_brush;
-        r.prop       = isRigidProp(e);
-        r.ragdoll    = !r.prop && box3d::isRagdoll(num);
-        return true;
+        return false;
     }
-    return replicaEntity(num, r);
+    edict_t* e   = EDICT_NUM(num);
+    r.origin     = geom::vec(e->v.origin);
+    r.angles     = geom::vec(e->v.angles);
+    const int mi = static_cast<int>(e->v.modelindex);
+    r.brush      = mi > 0 && mi < MAX_MODELS && sv.models[mi] && sv.models[mi]->type == mod_brush;
+    r.prop       = isRigidProp(e);
+    r.ragdoll    = !r.prop && box3d::isRagdoll(num);
+    return true;
 }
 
 // The server's hold of each player's physgun (seat-shared: the server's, by client slot), and the actor's.
@@ -39,8 +35,7 @@ struct ServerDrag
     bool  writes{false}; // (systool) its holder may write permanent entries (permanentWrites: the host's players)
     float along{0.f};    // a ragdoll's: its grab's distance past the aim's (the spring's target that much further out)
 };
-// seat-shared: the server's, by client slot
-ServerDrag serverDrags[MAX_SCOREBOARD];
+seat::PerMapConnection<ServerDrag, seat::Replication::Authoritative> serverDrags{"physgun drag"};
 
 // (systool, sysaudit Toolgun 2) The server's one "who holds this": the player whose physgun holds entity `num`, else
 // whose hand holds it (null: nobody). The first to take it keeps it: another player's tool action on it (a physgun's
@@ -53,7 +48,7 @@ ServerDrag serverDrags[MAX_SCOREBOARD];
     }
     for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
     {
-        if (svs.clients[slot].active && svs.clients[slot].edict && serverDrags[slot].num == num)
+        if (svs.clients[slot].active && svs.clients[slot].edict && serverDrags.get(slot).num == num)
         {
             return svs.clients[slot].edict;
         }
@@ -112,7 +107,7 @@ bool heldByOther(int num, const char* what)
 [[nodiscard]] ServerDrag* actorDrag()
 {
     const int slot = actorSlot();
-    return slot >= 0 ? &serverDrags[slot] : nullptr;
+    return slot >= 0 ? &serverDrags.get(slot) : nullptr;
 }
 
 // A server hold let go of without its DragEnd (a new DragStart over a lost one, its player left: clientDropped): what
@@ -331,36 +326,25 @@ namespace qvr::toolgun::local
 // as the server has it, a snapshot behind. False: not a physics prop with a model.
 
 
-[[nodiscard]] bool readProp(int num, PropRead& r)
+[[nodiscard]] bool hostedProp(int num, PropRead& r)
 {
-    if (toolact::hosting())
+    const progs::ServerVm vm;
+    if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
     {
-        const progs::ServerVm vm;
-        if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
-        {
-            return false;
-        }
-        edict_t*  e  = EDICT_NUM(num);
-        const int mi = static_cast<int>(e->v.modelindex);
-        if (!isRigidProp(e) || mi <= 0 || mi >= MAX_MODELS || !sv.models[mi])
-        {
-            return false;
-        }
-        r.model       = sv.models[mi];
-        r.origin      = geom::vec(e->v.origin);
-        r.angles      = geom::vec(e->v.angles);
-        r.scale       = scaleOf(e);
-        r.scaleOrigin = fieldVec(e, fields().model_scale_origin);
-        return true;
+        return false;
     }
-    return replicaProp(num, r);
-}
-
-// The prop's scale now (1: unread).
-[[nodiscard]] glm::vec3 propScale(int num)
-{
-    PropRead r;
-    return readProp(num, r) ? r.scale : glm::vec3{1.f};
+    edict_t*  e  = EDICT_NUM(num);
+    const int mi = static_cast<int>(e->v.modelindex);
+    if (!isRigidProp(e) || mi <= 0 || mi >= MAX_MODELS || !sv.models[mi])
+    {
+        return false;
+    }
+    r.model       = sv.models[mi];
+    r.origin      = geom::vec(e->v.origin);
+    r.angles      = geom::vec(e->v.angles);
+    r.scale       = scaleOf(e);
+    r.scaleOrigin = fieldVec(e, fields().model_scale_origin);
+    return true;
 }
 
 void applyScale(int num, const glm::vec3& k)
@@ -380,9 +364,11 @@ void applyScale(int num, const glm::vec3& k)
     e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND); // (awake: it settles at its new size)
     // Its Quake box grown with it (its touches, the toolgun's aim), about its origin (its body is made again from the
     // drawn box: box3d's stale).
-    Gizmo g;
-    if (gizmoBox(num, g))
+    PropRead prop;
+    if (hostedProp(num, prop))
     {
+        PropBox g;
+        scaledBox(prop, g);
         glm::vec3 lo{1e30f}, hi{-1e30f};
         for (int c = 0; c < 8; c++)
         {

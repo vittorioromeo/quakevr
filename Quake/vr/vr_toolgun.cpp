@@ -53,21 +53,19 @@
 #include "world.h"
 
 #include "host.h"
-#include "vr_hands.hpp"
-#include "vr_posing.hpp"
 #include "vr_agaltammo.hpp"
 #include "vr_agpose_shared.h"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
-#include "vr_toolgun_icons.hpp"
+#include "vr_connection.hpp"
+#include "vr_shared_world.hpp"
+#include "vr_server_counter.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_permanent.hpp"
 #include "vr_ladders.hpp"
-#include "vr_toolgun_brush.hpp"
 
 #include "vr_ad.hpp" // AD support
-#include "vr_backend.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_beastarmour.hpp"
 #include "vr_box3d.hpp"
@@ -80,12 +78,9 @@
 #include "cvars/vr_cvars_rope.hpp"
 
 #include "vr_held.hpp"
-#include "vr_lines.hpp"
-#include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_text3d.hpp"
-#include "vr_toolact.hpp"
+#include "vr_toolact_local.hpp"
 #include "vr_throw.hpp"
 #include "vr_units.hpp"
 
@@ -460,48 +455,31 @@ struct SpawnTrace
     int frames{0};
 };
 // seat-shared: a debug readout (one at a time)
-SpawnTrace spawnTrace;
+seat::SharedWorld<SpawnTrace, seat::Replication::Authoritative> spawnTracking{"toolgun spawnTracking"};
 
-// Texts handed out by pointer (stateLine, the gun's screen): valid until the same function's next call.
-struct Readouts
-{
-    char state[192];
-    char screen[96];
-    char label[64];
-};
-// seat-shared: a debug readout (one at a time)
-Readouts readouts;
-
-
-[[nodiscard]] int jointKind()
-{
-    const int own = firstSeat() || tg().joint < 0 ? static_cast<int>(vr_toolgun_joint.value) : tg().joint;
-    return za::clamp(own, 0, unjoin);
-}
 
 void copyText(char* dst, za::SizeT size, const char* src)
 {
     q_strlcpy(dst, src ? src : "", size);
 }
 
-void select(int i)
+void buildChoice(int i, Selection& sel)
 {
     if (i < 0 || i >= spawnableTotal)
     {
-        tg().sel = {};
+        sel = {};
         return;
     }
     const Spawnable& s = spawnables[i];
     if (!entryAvailable(s))
     {
         Con_Printf("toolgun: %s unavailable: %s\n", s.label, unavailableWhy(s));
-        tg().sel = {};
+        sel = {};
         return;
     }
-    Selection& sel = tg().sel;
-    sel            = {};
-    sel.valid      = true;
-    sel.entry      = i;
+    sel       = {};
+    sel.valid = true;
+    sel.entry = i;
     copyText(sel.label, sizeof(sel.label), s.label);
     copyText(sel.classname, sizeof(sel.classname), s.classname);
     copyText(sel.model, sizeof(sel.model), s.model);
@@ -515,8 +493,6 @@ void select(int i)
     sel.wallOff     = s.wallOff;
     sel.weaponFlags = s.weaponFlags;
     sel.twoPoint    = s.twoPoint;
-    tg().picking    = false;
-    tg().twoSet     = false; // (tworope: another tile cancels a first point)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -552,7 +528,6 @@ struct ArmedCatalogue
 {
     bool        valid{false};
     int         generation{0}; // counts the rebuilds (the panel's lists follow)
-    char        map[64]{};     // made for this map, these progs, AD's data in or out
     const void* progs{nullptr};
     float       ad{-1.f};
     float       knight{-1.f};  // (vr_agknight as listed: the knight's kind listed only with it on)
@@ -565,20 +540,21 @@ struct ArmedCatalogue
 };
 
 
-ArmedCatalogue armedCat; // seat-shared: QC's catalogue of armed monsters (the progs' data)
+seat::SharedWorld<ArmedCatalogue, seat::Replication::Authoritative> catalogue{"toolgun.catalogue"};
+// UI lists and previews can outlive a map. Never reuse their generation after a reset.
+mem::ServerCounter catalogueBuilds{};
 
 // The catalogue made again when the map, the progs or AD's data changed (the host frame, a game running).
 void armedRefresh()
 {
-    ArmedCatalogue& c = armedCat;
+    ArmedCatalogue& c = catalogue.get();
     if (!sv.active)
     {
         c.valid = false;
         return;
     }
     const float ad = vr_ad_mounted.value;
-    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value &&
-        c.dknight == vr_agdknight.value && !ZA_STRCMP(c.map, sv.name))
+    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value && c.dknight == vr_agdknight.value)
     {
         return;
     }
@@ -591,13 +567,13 @@ void armedRefresh()
     const func_t          weapon     = findFunction("VR_AM_UiWeapon");
     const func_t          weaponName = findFunction("VR_AM_UiWeaponName");
     c.valid                          = true;
-    c.generation++;
-    c.progs   = sv.qcvm.progs;
-    c.ad      = ad;
-    c.knight  = vr_agknight.value;
-    c.dknight = vr_agdknight.value;
-    copyText(c.map, sizeof(c.map), sv.name);
-    c.kindCount = za::clamp(static_cast<int>(progs::qcFloat(count)), 0, armedMaxKinds);
+    catalogueBuilds.record();
+    c.generation = catalogueBuilds.value();
+    c.progs      = sv.qcvm.progs;
+    c.ad         = ad;
+    c.knight     = vr_agknight.value;
+    c.dknight    = vr_agdknight.value;
+    c.kindCount  = za::clamp(static_cast<int>(progs::qcFloat(count)), 0, armedMaxKinds);
     for (int k = 0; k < c.kindCount; k++)
     {
         ArmedKind& r = c.kinds[k];
@@ -651,7 +627,7 @@ void armedRefresh()
 
 [[nodiscard]] const ArmedWeapon* armedWeaponOf(int code)
 {
-    for (const ArmedWeapon& w : armedCat.weapons)
+    for (const ArmedWeapon& w : catalogue.get().weapons)
     {
         if (w.code == code)
         {
@@ -667,7 +643,7 @@ void armedRefresh()
 [[nodiscard]] const char* armedWeaponModel(int code)
 {
     ArmedWeapon* w = nullptr;
-    for (ArmedWeapon& x : armedCat.weapons)
+    for (ArmedWeapon& x : catalogue.get().weapons)
     {
         w = x.code == code ? &x : w;
     }
@@ -679,11 +655,11 @@ void armedRefresh()
     {
         w->modelAsked = true;
         int kind      = 0;
-        while (kind < armedCat.kindCount && !w->fits[kind])
+        while (kind < catalogue.get().kindCount && !w->fits[kind])
         {
             kind++;
         }
-        if (kind < armedCat.kindCount)
+        if (kind < catalogue.get().kindCount)
         {
             const progs::ServerVm vm;
             const func_t          ghost = findFunction("VR_AM_UiGhost");
@@ -733,20 +709,18 @@ void armedRefresh()
 }
 
 // The ghost's held weapons made again for the choice (the host frame).
-void armedGhostRefresh()
+void armedGhostRefresh(const Selection& sel, ArmedGhost& g)
 {
-    const Selection& sel = tg().sel;
-    ArmedGhost&      g   = gh().armed;
-    if (!sel.armed || !armedCat.valid || !sv.active)
+    if (!sel.armed || !catalogue.get().valid || !sv.active)
     {
         return;
     }
-    if (g.generation == armedCat.generation && g.kind == sel.kind && g.code == sel.value && g.code2 == sel.value2)
+    if (g.generation == catalogue.get().generation && g.kind == sel.kind && g.code == sel.value && g.code2 == sel.value2)
     {
         return;
     }
     g            = {};
-    g.generation = armedCat.generation;
+    g.generation = catalogue.get().generation;
     g.kind       = sel.kind;
     g.code       = sel.value;
     g.code2      = sel.value2;
@@ -766,14 +740,14 @@ void armedGhostRefresh()
 
 // The choice made of the cvars (each made one the kind can have first: a weapon it can't hold random, a left hand's
 // weapon without a one-handed pair none).
-void armedChoose()
+bool armedChoose(Selection& sel)
 {
     armedRefresh();
-    const ArmedCatalogue& c = armedCat;
+    const ArmedCatalogue& c = catalogue.get();
     if (!c.valid || c.kindCount <= 0)
     {
         Con_Printf("toolgun: no armed monsters here (no game running)\n");
-        return;
+        return false;
     }
     const int kind  = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
     int       code  = static_cast<int>(vr_toolgun_armed_weapon.value);
@@ -791,13 +765,12 @@ void armedChoose()
     keep(vr_toolgun_armed_weapon, static_cast<float>(code));
     keep(vr_toolgun_armed_weapon2, static_cast<float>(code2));
     // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): kind < kindCount <= the catalogue's size
-    const ArmedKind& r   = c.kinds[kind];
-    Selection&       sel = tg().sel;
-    sel                  = {};
-    sel.valid            = true;
-    sel.entry            = -1;
-    sel.armed            = true;
-    sel.kind             = kind;
+    const ArmedKind& r = c.kinds[kind];
+    sel                = {};
+    sel.valid          = true;
+    sel.entry          = -1;
+    sel.armed          = true;
+    sel.kind           = kind;
     if (code2 > 0)
     {
         q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code), armedCodeName(code2));
@@ -811,10 +784,10 @@ void armedChoose()
     copyText(sel.key, sizeof(sel.key), "weapon");
     sel.value = static_cast<float>(code);
     copyText(sel.key2, sizeof(sel.key2), "weapon2");
-    sel.value2   = static_cast<float>(code2);
-    sel.lift     = armedLift;
-    sel.frame    = r.frame;
-    tg().picking = false;
+    sel.value2 = static_cast<float>(code2);
+    sel.lift   = armedLift;
+    sel.frame  = r.frame;
+    return true;
 }
 
 // The edicts a player's hands hold (carried props: not targets): the toolgun's seat's player's.
@@ -918,20 +891,8 @@ using geom::yawOf;
 
 
 // What the aim from a.from along a.dir (unit) meets: the world (the carved world's too: SV_Move's) and the things.
-void traceAim(int seat, Aim& a)
+void hostedAim(int seat, Aim& a, vec3_t start, vec3_t end, float range)
 {
-    const float range = za::max(vr_toolgun_range.value, 64.f);
-    vec3_t      start, end;
-    for (int k = 0; k < 3; k++)
-    {
-        start[k] = a.from[k];
-        end[k]   = a.from[k] + a.dir[k] * range;
-    }
-    if (!toolact::hosting())
-    {
-        remoteAim(a, start, end, range); // (toolsync: a remote client's aim, from its own copy of the world)
-        return;
-    }
     const progs::ServerVm vm;
     auto*                 player = progs::loopbackPlayer(seat);
     const trace_t         tr     = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, player);
@@ -947,54 +908,11 @@ void traceAim(int seat, Aim& a)
 
 #include "vr_toolgun_pick.inc"
 #include "vr_toolgun_physgun.inc"
-#include "vr_toolgun_tworope.inc"
-// ---------------------------------------------------------------------------------------------------------------------
-// The look: the beam, the target's glow, the gun's screen.
-
-// The gun's screen's text: one short line.
-[[nodiscard]] const char* screenLine()
+bool isTwoPoint(int i)
 {
-    char (&text)[96] = readouts.screen;
-    // The trigger fires nothing while the panel is open (key_dest is the menu's): say so, not a silent START.
-    if (currentTool() == Tool::Spawn && !tg().picking && tg().sel.valid && toolgun::panel::shown())
-    {
-        q_snprintf(text, sizeof(text), "CLOSE MENU TO PLACE");
-        return text;
-    }
-    switch (currentTool())
-    {
-        case Tool::Spawn:
-            q_snprintf(text,
-                       sizeof(text),
-                       "%s%s",
-                       tg().picking     ? "PICK"
-                       : tg().sel.valid ? tg().sel.label
-                                        : "SPAWN",
-                       !tg().picking && tg().sel.valid && tg().sel.twoPoint ? (tg().twoSet ? ": END" : ": START") : "");
-            break;
-        case Tool::Remove:
-            q_snprintf(text, sizeof(text), "REMOVE");
-            break;
-        case Tool::Physgun:
-            q_snprintf(text, sizeof(text), "PHYSGUN");
-            break;
-        case Tool::Scale:
-            q_snprintf(text, sizeof(text), "SCALE");
-            break;
-        case Tool::Joint:
-            q_snprintf(text, sizeof(text), "%s%s", jointNames[jointKind()], tg().jointFirst ? " 1/2" : "");
-            break;
-        case Tool::Brush:
-            q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::screenText());
-            break;
-        default:
-            text[0] = '\0';
-            break;
-    }
-    return text;
+    return i >= 0 && i < spawnableTotal && spawnables[i].twoPoint;
 }
-
-
+#include "vr_toolgun_tworope.inc"
 int resolved(int num)
 {
     const progs::ServerVm vm;
@@ -1014,40 +932,6 @@ double hostedTime()
 {
     const progs::ServerVm vm;
     return qcvm->time;
-}
-void testStep()
-{
-    traceFrame();
-    if (sv.active)
-    {
-        const progs::ServerVm testVm;
-        twoPointTestFrame(); // (vr_toolgun_tworope_test's step)
-    }
-}
-void testPoint(Aim& a)
-{
-    twoPointTestAim(a);
-}
-void drawJoints(bool jointTool)
-{
-    if (sv.active)
-    {
-        const progs::ServerVm jointVm;
-        box3d::forEachToolJoint([jointTool](const glm::vec3& atA, const glm::vec3& atB, box3d::ToolJoint kind)
-        {
-            if (kind == box3d::ToolJoint::Rope || kind == box3d::ToolJoint::Spring)
-            {
-                const glm::vec4 c = kind == box3d::ToolJoint::Rope ? glm::vec4{0.45f, 0.32f, 0.18f, 1.f}
-                                                                   : glm::vec4{0.6f, 0.62f, 0.66f, 1.f};
-                lines::sceneLine(atA, atB, 0.8f, c, c);
-            }
-            if (jointTool)
-            {
-                lines::glowPoint(atA, 1.2f, glm::vec4{0.4f, 1.f, 0.4f, 1.f});
-                lines::glowPoint(atB, 1.2f, glm::vec4{0.4f, 1.f, 0.4f, 1.f});
-            }
-        });
-    }
 }
 bool jointPoint(int num, const glm::vec3& offset, glm::vec3& point)
 {
@@ -1070,96 +954,41 @@ glm::vec3 jointNormal(const Aim& a)
 
     return normal;
 }
-void spawnStep(bool fire, climbrope::Preview& preview)
-{
-    const progs::ServerVm vm;
-    const auto&           a = tg().aim;
-    if (tg().picking)
-    {
-        tg().glowNum = a.target;
-        tg().glow    = 0.8f;
-        if (fire && a.target)
-        {
-            pick(a.target);
-            tg().picking = false;
-        }
-        return;
-    }
-    if (tg().sel.valid && tg().sel.twoPoint)
-    {
-        twoPointFrame(fire, preview); // (tworope: no ghost; its two points and the line between, vr_toolgun_tworope.inc)
-        return;
-    }
-    updateGhost();
-    if (tg().ghost && climbrope::isRopeClass(tg().sel.classname))
-        preview = {tg().sel.classname, tg().ghostOrigin, {}, tg().ghostAngles.y};
-    if (fire)
-    {
-        spawnHere();
-    }
-}
 } // namespace qvr::toolgun::local
 namespace qvr::toolgun
 {
 
-void reset()
-{
-    spawnTrace = {};
-    twoPointWorld();
-    for (ServerDrag& d : serverDrags)
-    {
-        d = {};
-    }
-}
-
-namespace
-{
-// Forgotten with the server's world (vr_mem.hpp's resets): what the tools hold, by entity number.
-// seat-shared: the server's reset hook
-mem::Reset serverWorldReset{"toolgun", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
-} // namespace
-
 void clientDropped(int slot)
 {
     TOOLACT_HOST_ONLY("the server's own: a client left (VR_ClientReset), his hold let go of");
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !sv.active || !serverDrags[slot].num)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !sv.active || !serverDrags.get(slot).num)
     {
         return;
     }
     const progs::ServerVm vm;
-    const ServerDrag      held = serverDrags[slot];
-    serverDrags[slot]          = {};
+    const ServerDrag      held = serverDrags.get(slot);
+    serverDrags.get(slot)      = {};
     releaseStrandedDrag(held, slot);
     Con_Printf("toolgun: client %d left: his physgun let go of %d\n", slot, held.num);
 }
 
 void forget(int num)
 {
-    for (ServerDrag& d : serverDrags)
+    for (int slot = 0; slot < MAX_SCOREBOARD; ++slot)
     {
+        auto& d = serverDrags.get(slot);
         if (d.num == num)
         {
             d = {};
         }
     }
-    forgetLocal(num);
+    toolact::forgetLocalEntity(num);
 }
 
 
 int spawnableCount()
 {
     return spawnableTotal;
-}
-
-const char* spawnableLabel(int i)
-{
-    if (i < 0 || i >= spawnableTotal)
-    {
-        return "";
-    }
-    char (&text)[64] = readouts.label;
-    q_snprintf(text, sizeof(text), "%s%s", tg().sel.valid && tg().sel.entry == i ? "> " : "", spawnables[i].label);
-    return text;
 }
 
 const char* spawnableName(int i)
@@ -1212,20 +1041,6 @@ const char* spawnableClass(int i)
     return i >= 0 && i < spawnableTotal ? spawnables[i].classname : "";
 }
 
-int selectedSpawnable()
-{
-    return tg().sel.valid ? tg().sel.entry : -1;
-}
-
-void selectSpawnable(int i, bool say)
-{
-    select(i);
-    if (say)
-    {
-        Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
-    }
-}
-
 namespace armed
 {
 void refresh()
@@ -1234,31 +1049,31 @@ void refresh()
 }
 int generation()
 {
-    return armedCat.valid ? armedCat.generation : 0;
+    return catalogue.get().valid ? catalogue.get().generation : 0;
 }
 int kindCount()
 {
-    return armedCat.valid ? armedCat.kindCount : 0;
+    return catalogue.get().valid ? catalogue.get().kindCount : 0;
 }
 const char* kindName(int k)
 {
-    return k >= 0 && k < kindCount() ? armedCat.kinds[k].name : "";
+    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].name : "";
 }
 const char* kindModel(int k)
 {
-    return k >= 0 && k < kindCount() ? armedCat.kinds[k].model : "";
+    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].model : "";
 }
 const char* kindSpawn(int k)
 {
-    return k >= 0 && k < kindCount() ? armedCat.kinds[k].spawn : "";
+    return k >= 0 && k < kindCount() ? catalogue.get().kinds[k].spawn : "";
 }
 int weaponCount()
 {
-    return armedCat.valid ? static_cast<int>(armedCat.weapons.size()) : 0;
+    return catalogue.get().valid ? static_cast<int>(catalogue.get().weapons.size()) : 0;
 }
 int weaponCode(int i)
 {
-    return i >= 0 && i < weaponCount() ? armedCat.weapons[i].code : 0;
+    return i >= 0 && i < weaponCount() ? catalogue.get().weapons[i].code : 0;
 }
 const char* codeName(int code)
 {
@@ -1282,30 +1097,11 @@ bool pairs(int kind, int code, int code2)
 }
 int infectCount()
 {
-    return armedCat.valid ? armedCat.infectCount : 0;
+    return catalogue.get().valid ? catalogue.get().infectCount : 0;
 }
 const char* infectName(int row)
 {
-    return row >= 0 && row < infectCount() ? armedCat.infect[row] : "";
-}
-bool chosen()
-{
-    return tg().sel.valid && tg().sel.armed;
-}
-
-void choose()
-{
-    armedChoose();
-    Con_Printf("toolgun: spawn %s\n", tg().sel.valid ? tg().sel.label : "nothing");
-}
-
-const char* ghostModel(int hand)
-{
-    const ArmedGhost& g = gh().armed;
-    return hand >= 0 && hand < g.count && chosen() && g.kind == tg().sel.kind && g.code == tg().sel.value &&
-                   g.code2 == tg().sel.value2
-               ? g.model[hand]
-               : "";
+    return row >= 0 && row < infectCount() ? catalogue.get().infect[row] : "";
 }
 } // namespace armed
 
@@ -1324,29 +1120,11 @@ const char* jointName(int joint)
     return joint >= 0 && joint <= unjoin ? jointNames[joint] : "";
 }
 
-int currentToolIndex()
-{
-    return static_cast<int>(currentTool());
-}
-
 int serverHeld(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? serverDrags[slot].num : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? serverDrags.get(slot).num : 0;
 }
 
-int jointChoice()
-{
-    return jointKind();
-}
-
-void setJoint(int joint)
-{
-    if (firstSeat())
-    {
-        Cvar_SetValueQuick(&vr_toolgun_joint, static_cast<float>(joint));
-    }
-    tg().joint = joint;
-}
 
 int toolCount()
 {
@@ -1373,71 +1151,6 @@ int toolOps(int tool, toolact::Op* out, int max)
     return n;
 }
 
-void setTool(int tool)
-{
-    tool = za::clamp(tool, 0, static_cast<int>(Tool::Count) - 1);
-    if (firstSeat())
-    {
-        Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(tool));
-    }
-    tg().tool = tool;
-    Con_Printf("toolgun: tool %s\n", toolNames[tool]);
-    haptics::pulse(heldHand(), 0.02f, 0.25f, 200.f);
-}
-
-const char* screenText()
-{
-    return screenLine();
-}
-
-const char* stateLine()
-{
-    char (&text)[192] = readouts.state;
-    switch (currentTool())
-    {
-        case Tool::Spawn:
-            if (tg().picking)
-            {
-                q_snprintf(text, sizeof(text), "Spawn: shoot what to pick");
-            }
-            else
-            {
-                q_snprintf(text,
-                           sizeof(text),
-                           "Spawn: %s\noffset %.0f %.0f %.0f, turn %.0f %.0f %.0f",
-                           tg().sel.valid ? tg().sel.label : "nothing chosen",
-                           tg().offset.x,
-                           tg().offset.y,
-                           tg().offset.z,
-                           tg().turn.x,
-                           tg().turn.y,
-                           tg().turn.z);
-            }
-            break;
-        case Tool::Remove:
-            q_snprintf(text, sizeof(text), "Remove");
-            break;
-        case Tool::Physgun:
-            q_snprintf(text,
-                       sizeof(text),
-                       "Physgun%s",
-                       tg().drag.num ? (tg().drag.prop ? ": holding (other trigger freezes)" : ": holding") : "");
-            break;
-        case Tool::Scale:
-            q_snprintf(text, sizeof(text), "Scale: %s", vr_toolgun_scale_uniform.value != 0.f ? "proportional" : "per axis");
-            break;
-        case Tool::Joint:
-            q_snprintf(text, sizeof(text), "Joint: %s%s", jointNames[jointKind()], tg().jointFirst ? " (shoot the second)" : "");
-            break;
-        case Tool::Brush:
-            q_snprintf(text, sizeof(text), "%s", toolgun::brushtool::stateLine());
-            break;
-        default:
-            text[0] = '\0';
-            break;
-    }
-    return text;
-}
 
 } // namespace qvr::toolgun
 
@@ -1459,7 +1172,7 @@ struct SpawnTest
     za::InPlaceVector<SpawnTestMade, 512> made;
 };
 // seat-shared: a test's own (one at a time)
-SpawnTest spawnTest;
+seat::SharedWorld<SpawnTest, seat::Replication::Authoritative> spawnBatch{"toolgun spawnBatch"};
 
 // vr_toolgun_spawn_test every [<first> [<last>]] (the toolgun spawn sweep, tgspawn): every available entry first..last
 // made alone, one after another, as the spawn tool makes it (toolgun::spawnEntryAt) 128 units ahead of the player;
@@ -1481,32 +1194,32 @@ struct SpawnSweep
 };
 constexpr int spawnSweepFrames = 12; // (a monster's start, an item's settling: QC walkmonster_start's first think)
 // seat-shared: a test's own (one at a time)
-SpawnSweep spawnSweep;
+seat::SharedWorld<SpawnSweep, seat::Replication::Authoritative> sweep{"toolgun sweep"};
 
 // How the client draws edict `num` (the server's VM pushed): "drawn", "modelless" (the server gave it none: a spawner,
 // a hidden thing), or "invisible (...)": the server has a model the client doesn't draw (it never got it, or a brush
 // model loaded after the map: client::lateBrushModel).
-[[nodiscard]] const char* clientLook(int num)
+[[nodiscard]] const char* clientLook(int num, const SpawnView& view)
 {
     const edict_t* e = EDICT_NUM(num);
     if (!PR_GetString(e->v.model)[0] || e->v.modelindex <= 0.f)
     {
         return "modelless";
     }
-    return replicaLook(num);
+    return view.look(num);
 }
 
-void spawnTestCheck()
+void spawnTestCheck(const SpawnView& view)
 {
     int alive = 0, gone = 0, invisible = 0;
     {
         const progs::ServerVm vm;
-        for (const SpawnTestMade& m : spawnTest.made)
+        for (const SpawnTestMade& m : spawnBatch.get().made)
         {
             // (its class as it is now: a spawn function may rename it, weapon_bloody_sg a weapon_shotgun)
             const edict_t* e    = EDICT_NUM(m.num);
             const bool     kept = !e->free;
-            const char*    look = kept ? clientLook(m.num) : "";
+            const char*    look = kept ? clientLook(m.num, view) : "";
             Con_Printf("spawntest: %d \"%s\" %s %s %s\n",
                        m.entry,
                        spawnables[m.entry].label,
@@ -1517,7 +1230,7 @@ void spawnTestCheck()
             invisible += !ZA_STRNCMP(look, "invisible", 9) ? 1 : 0;
         }
     }
-    for (const SpawnTestMade& m : spawnTest.made)
+    for (const SpawnTestMade& m : spawnBatch.get().made)
     {
         const progs::ServerVm vm;
         if (!EDICT_NUM(m.num)->free)
@@ -1531,7 +1244,7 @@ void spawnTestCheck()
     int models = 0, sounds = 0, missing = 0;
     for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++, models++)
     {
-        if (!modelMatches(i, sv.model_precache[i]))
+        if (!view.matches(i, sv.model_precache[i]))
         {
             Con_Printf("spawntest: the client lacks model %d %s\n", i, sv.model_precache[i]);
             missing++;
@@ -1539,28 +1252,28 @@ void spawnTestCheck()
     }
     for (int i = 1; i < MAX_SOUNDS && sv.sound_precache[i]; i++, sounds++)
     {
-        if (soundName(i) && ZA_STRCMP(soundName(i), sv.sound_precache[i]) != 0)
+        if (view.sound(i) && ZA_STRCMP(view.sound(i), sv.sound_precache[i]) != 0)
         {
-            Con_Printf("spawntest: the client has sound %d %s as %s\n", i, sv.sound_precache[i], soundName(i));
+            Con_Printf("spawntest: the client has sound %d %s as %s\n", i, sv.sound_precache[i], view.sound(i));
             missing++;
         }
     }
     Con_Printf("spawntest: precaches %d models, %d sounds, %d not on the client\n", models, sounds, missing);
-    spawnTest.made.clear();
+    spawnBatch.get().made.clear();
 }
 
 // Whether edict `n` is live now and was not when the sweep's entry was made.
 [[nodiscard]] bool sweepFresh(int n)
 {
-    const SpawnSweep& w = spawnSweep;
+    const SpawnSweep& w = sweep.get();
     return !EDICT_NUM(n)->free && (n >= static_cast<int>(w.wasLive.size()) || !w.wasLive[static_cast<za::SizeT>(n)]);
 }
 
 // The spawn sweep's check of the entry made `spawnSweepFrames` ago (the server's VM pushed): passed or failed, then
 // removed (and what took its place). What else it made stays (a monster's gear, AD's world kept for its next ones).
-void sweepCheck()
+void sweepCheck(const SpawnView& view)
 {
-    SpawnSweep&      w           = spawnSweep;
+    SpawnSweep&      w           = sweep.get();
     const Spawnable& s           = spawnables[w.entry];
     const edict_t*   e           = EDICT_NUM(w.num);
     const char*      why         = nullptr;
@@ -1568,7 +1281,7 @@ void sweepCheck()
     int              replacement = 0;
     if (!e->free)
     {
-        look = clientLook(w.num);
+        look = clientLook(w.num, view);
         why  = !ZA_STRNCMP(look, "invisible", 9) ? look : nullptr;
     }
     else
@@ -1607,9 +1320,9 @@ void sweepCheck()
 }
 
 // The spawn sweep's frame: the entry made waits for its check; then the next available one made.
-void sweepFrame()
+void sweepFrame(const SpawnView& view)
 {
-    SpawnSweep& w = spawnSweep;
+    SpawnSweep& w = sweep.get();
     if (!w.active || !sv.active)
     {
         w.active = false;
@@ -1620,7 +1333,7 @@ void sweepFrame()
     {
         if (--w.wait <= 0)
         {
-            sweepCheck();
+            sweepCheck(view);
         }
         return;
     }
@@ -1670,9 +1383,9 @@ void sweepFrame()
 }
 
 // vr_toolgun_spawn_trace (SpawnTrace): one line of the traced thing's state, `frame` frames after it was made.
-void traceLine()
+void traceLine(const SpawnView& view)
 {
-    SpawnTrace& t = spawnTrace;
+    SpawnTrace& t = spawnTracking.get();
     edict_t*    e = EDICT_NUM(t.num);
     if (e->free)
     {
@@ -1682,7 +1395,7 @@ void traceLine()
     }
     const glm::vec3 k   = glm::vec3{1.f} + fieldVec(e, fields().model_scale);
     const glm::vec3 off = fieldVec(e, fields().model_offset);
-    const float     ck  = replicaScale(t.num);
+    const float     ck  = view.scale(t.num);
     // (three short lines: the console wraps long ones)
     Con_Printf("spawntrace: %d f%d sv %s#%d skin %d frame %d scale %.3f %.3f %.3f\n",
                t.entry,
@@ -1709,20 +1422,26 @@ void traceLine()
                off.x,
                off.y,
                off.z);
-    Con_Printf("spawntrace: %d f%d cl %s scale %.3f | %s\n", t.entry, t.frame, replicaModel(t.num, "none"), ck, clientLook(t.num));
+    Con_Printf("spawntrace: %d f%d cl %s scale %.3f | %s\n",
+               t.entry,
+               t.frame,
+               view.model(t.num, "none"),
+               ck,
+               clientLook(t.num, view));
 }
 
-void traceFrame()
+void traceFrame(const SpawnView& view, int seat)
 {
-    sweepFrame();
-    SpawnTrace& t = spawnTrace;
-    if (!t.num || !sv.active)
+    if (sweep.get().active && sweep.get().seat == seat)
+        sweepFrame(view);
+    SpawnTrace& t = spawnTracking.get();
+    if (!t.num || t.seat != seat || !sv.active)
     {
         return;
     }
     const progs::ServerVm vm;
     t.frame++;
-    traceLine();
+    traceLine(view);
     if (t.num && t.frame >= t.frames)
     {
         if (!EDICT_NUM(t.num)->free)
@@ -1736,16 +1455,16 @@ void traceFrame()
 
 // vr_toolgun_spawn_trace [entry] [frames]: the entry (the panel's choice) made 128 units ahead of the player (as the
 // spawn tool makes it), its state printed then and for `frames` frames after (default 4), then removed.
-void spawnTrace_f()
+void spawnTrace(const SpawnView& view, int selected)
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
     const toolact::HostScope host{Cmd_LocalSeat()};
-    if (!sv.active || svs.maxclients < 1 || (Cmd_Argc() < 2 && tg().sel.entry < 0))
+    if (!sv.active || svs.maxclients < 1 || (Cmd_Argc() < 2 && selected < 0))
     {
         Con_Printf("usage: vr_toolgun_spawn_trace [entry (default: the spawn panel's choice)] [frames] (in a game)\n");
         return;
     }
-    const int        i = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : tg().sel.entry, 0, spawnableTotal - 1);
+    const int        i = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : selected, 0, spawnableTotal - 1);
     const Spawnable& s = spawnables[i];
     if (!entryAvailable(s))
     {
@@ -1753,9 +1472,9 @@ void spawnTrace_f()
         return;
     }
     const progs::ServerVm vm;
-    if (spawnTrace.num && !EDICT_NUM(spawnTrace.num)->free)
+    if (spawnTracking.get().num && !EDICT_NUM(spawnTracking.get().num)->free)
     {
-        hostRemove(progs::placementPlayer(spawnTrace.seat), spawnTrace.num);
+        hostRemove(progs::placementPlayer(spawnTracking.get().seat), spawnTracking.get().num);
     }
     const edict_t* player = toolact::actor();
     if (!player)
@@ -1778,12 +1497,13 @@ void spawnTrace_f()
         Con_Printf("spawntrace: %d %s failed\n", i, s.label);
         return;
     }
-    spawnTrace = SpawnTrace{Cmd_LocalSeat(), i, NUM_FOR_EDICT(e), 0, Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 4};
-    Con_Printf("spawntrace: %d \"%s\" %s made %d\n", i, s.label, s.classname, spawnTrace.num);
-    traceLine();
+    spawnTracking
+        .get() = SpawnTrace{Cmd_LocalSeat(), i, NUM_FOR_EDICT(e), 0, Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 4};
+    Con_Printf("spawntrace: %d \"%s\" %s made %d\n", i, s.label, s.classname, spawnTracking.get().num);
+    traceLine(view);
 }
 
-void spawnTest_f()
+void checkSpawns(const SpawnView& view)
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
     const toolact::HostScope host{Cmd_LocalSeat()};
@@ -1794,18 +1514,18 @@ void spawnTest_f()
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "check"))
     {
-        spawnTestCheck();
+        spawnTestCheck(view);
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "every")) // (the sweep: one at a time, sweepFrame)
     {
-        const int from    = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0, 0, spawnableTotal - 1);
-        spawnSweep        = SpawnSweep{};
-        spawnSweep.seat   = Cmd_LocalSeat();
-        spawnSweep.active = true;
-        spawnSweep.entry  = from;
-        spawnSweep.last = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : spawnableTotal - 1, from, spawnableTotal - 1);
-        Con_Printf("spawnsweep: entries %d..%d, one at a time\n", from, spawnSweep.last);
+        const int from     = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0, 0, spawnableTotal - 1);
+        sweep.get()        = SpawnSweep{};
+        sweep.get().seat   = Cmd_LocalSeat();
+        sweep.get().active = true;
+        sweep.get().entry  = from;
+        sweep.get().last = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : spawnableTotal - 1, from, spawnableTotal - 1);
+        Con_Printf("spawnsweep: entries %d..%d, one at a time\n", from, sweep.get().last);
         return;
     }
     const int first = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0, 0, spawnableTotal - 1);
@@ -1841,9 +1561,9 @@ void spawnTest_f()
         {
             const progs::ServerVm vm;
             Con_Printf("spawntest: %d %s \"%s\" %s: spawned %d\n", i, s.section, s.label, s.classname, NUM_FOR_EDICT(e));
-            if (spawnTest.made.size() < spawnTest.made.capacity())
+            if (spawnBatch.get().made.size() < spawnBatch.get().made.capacity())
             {
-                spawnTest.made.pushBack(SpawnTestMade{i, NUM_FOR_EDICT(e)});
+                spawnBatch.get().made.pushBack(SpawnTestMade{i, NUM_FOR_EDICT(e)});
             }
             spawned++;
         }
@@ -1888,7 +1608,7 @@ edict_t* qvr::toolgun::spawnEntryAt(edict_t* player, int i, const glm::vec3& fee
 edict_t* qvr::toolgun::armed::spawnAt(edict_t* player, int kind, int code, int code2, const glm::vec3& feet, float yaw)
 {
     armedRefresh();
-    const ArmedCatalogue& c = armedCat;
+    const ArmedCatalogue& c = catalogue.get();
     if (!sv.active || !c.valid || kind < 0 || kind >= c.kindCount)
     {
         return nullptr;
@@ -1934,7 +1654,7 @@ bool qvr::toolgun::physgunMove(edict_t* player, int num, const glm::vec3& to, fl
             num = ladder;
         }
     }
-    if (!readEntity(num, r))
+    if (!hostedEntity(num, r))
     {
         return false;
     }
@@ -1965,15 +1685,8 @@ void qvr::toolgun::armArmedSpawn(edict_t* player, edict_t* e)
     armedArmour(player, e, armourNow());
 }
 
-bool qvr::toolgun::beastChosen()
-{
-    return tg().sel.valid && !tg().sel.armed && beastarmour::kindNamed(tg().sel.model);
-}
-
 namespace qvr::toolgun::local
 {
-// vr_toolgun_select <n | label | clear>: the spawn list's entry n (the spawnables' order: 0 the Grunt), the entry with
-// that label (any case, e.g. "Wall Torch"), or nothing.
 // AD support: catalog evidence for the shared Debug and toolgun spawn menus.
 void spawnlist_f()
 {
@@ -2005,65 +1718,12 @@ void spawnlist_f()
                adCount - available);
 }
 
-void select_f()
-{
-    if (Cmd_Argc() < 2)
-    {
-        Con_Printf("usage: vr_toolgun_select <0..%d | label | clear>\n", spawnableTotal - 1);
-        return;
-    }
-    const char* const arg = Cmd_Argv(1);
-    if (!q_strcasecmp(arg, "clear"))
-    {
-        toolgun::selectSpawnable(-1);
-        return;
-    }
-    const char* const digits = arg[0] == '-' ? arg + 1 : arg;
-    if (digits[0] >= '0' && digits[0] <= '9')
-    {
-        toolgun::selectSpawnable(Q_atoi(arg));
-        return;
-    }
-    // A label, its words the arguments ("vr_toolgun_select Wall Torch"): test scripts stay right as entries are added.
-    char label[128] = "";
-    for (int a = 1; a < Cmd_Argc(); ++a)
-    {
-        if (a > 1)
-        {
-            q_strlcat(label, " ", sizeof(label));
-        }
-        q_strlcat(label, Cmd_Argv(a), sizeof(label));
-    }
-    for (int i = 0; i < spawnableTotal; ++i)
-    {
-        if (!q_strcasecmp(spawnables[i].label, label))
-        {
-            toolgun::selectSpawnable(i);
-            return;
-        }
-    }
-    Con_Printf("vr_toolgun_select: no entry labelled \"%s\"\n", label);
-}
-
-// vr_toolgun_select_armed [<kind> [<weapon> [<weapon2>]]]: the Armed Humanoid page's choice (vr_toolgun_armed_kind,
-// _weapon, _weapon2 set to those given first): the table's row, its right hand's "weapon" (0 random from the pool, -1
-// unarmed, a weapon's code: vr_toolgun_armed_list), its left hand's (0 none).
-void selectArmed_f()
-{
-    cvar_t* const cvars[3] = {&vr_toolgun_armed_kind, &vr_toolgun_armed_weapon, &vr_toolgun_armed_weapon2};
-    for (int a = 1; a < Cmd_Argc() && a <= 3; a++)
-    {
-        Cvar_SetValueQuick(cvars[a - 1], Q_atof(Cmd_Argv(a)));
-    }
-    toolgun::armed::choose();
-}
-
 // vr_toolgun_armed_list: the Armed Humanoid page's lists: the kinds (the armed monsters' table's rows), each weapon's
 // code and name and what each kind makes of it ("pair": it pairs, one in each hand; "one": held alone; "-": not held).
 void armedList_f()
 {
     armedRefresh();
-    const ArmedCatalogue& c = armedCat;
+    const ArmedCatalogue& c = catalogue.get();
     if (!c.valid)
     {
         Con_Printf("armedlist: no game running\n");
@@ -2090,26 +1750,6 @@ void armedList_f()
     Con_Printf("armedlist: %d kinds, %d weapons\n", c.kindCount, static_cast<int>(c.weapons.size()));
 }
 
-void pick_f()
-{
-    tg().picking = !tg().picking;
-    Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(Tool::Spawn));
-    Con_Printf("toolgun: %s\n", tg().picking ? "the next shot picks what to spawn" : "picking off");
-}
-
-
-// vr_toolgun_test_trigger <1|0>: the current seat's toolgun trigger pressed or let go (as its hand's button).
-void testTrigger_f()
-{
-    toolgun::testTrigger(Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0);
-}
-
-void reset_f()
-{
-    tg().offset = tg().turn = glm::vec3{0.f};
-    Con_Printf("toolgun: offsets and turn reset\n");
-}
-
 // The Armed Humanoid page's own choices (kind, right hand, left hand) back to their defaults (the grunt, a random
 // weapon from the pool, none in the left hand). Its Reset and Clear only reset the spawn's offsets or cleared the
 // selection, the page's lists keeping what they showed (his note vrragtriggers_2026-10-27_02-03-33: "the reset and
@@ -2130,32 +1770,17 @@ void armedDefaults()
     }
 }
 
-// vr_toolgun_armed_reset: the page's Reset: its choices to their defaults and the spawn's offsets and turn reset, the
-// default armed humanoid the spawn tool's choice (no game running: the choices alone).
-void armedReset_f()
-{
-    armedDefaults();
-    tg().offset = tg().turn = glm::vec3{0.f};
-    armedRefresh();
-    if (armedCat.valid && armedCat.kindCount > 0)
-    {
-        toolgun::armed::choose();
-    }
-    Con_Printf("toolgun: armed humanoid reset (kind %g, right %g, left %g; offsets and turn reset)\n",
-               vr_toolgun_armed_kind.value,
-               vr_toolgun_armed_weapon.value,
-               vr_toolgun_armed_weapon2.value);
-}
 
-// vr_toolgun_armed_clear: the page's Clear: its choices to their defaults, nothing to spawn.
-void armedClear_f()
+bool resetArmedChoice(Selection& sel)
 {
     armedDefaults();
-    toolgun::selectSpawnable(-1);
-    Con_Printf("toolgun: armed humanoid cleared (kind %g, right %g, left %g; spawn nothing)\n",
-               vr_toolgun_armed_kind.value,
-               vr_toolgun_armed_weapon.value,
-               vr_toolgun_armed_weapon2.value);
+    armedRefresh();
+    return catalogue.get().valid && catalogue.get().kindCount > 0 && armedChoose(sel);
+}
+void clearArmedChoice(Selection& sel)
+{
+    armedDefaults();
+    sel = {};
 }
 
 // vr_toolgun_armed_infected_test: the Armed Humanoid page's Infected With on what it spawns: each armed kind with each
@@ -2172,7 +1797,7 @@ void armedInfectedTest_f()
         const progs::ServerVm vm;
         return findFunction("VR_Infect_TestOne");
     }() : 0;
-    if (!sv.active || !armedCat.valid || armedCat.kindCount < 2 || armedCat.infectCount < 3 || !one)
+    if (!sv.active || !catalogue.get().valid || catalogue.get().kindCount < 2 || catalogue.get().infectCount < 3 || !one)
     {
         Con_Printf("toolgun infected test: FAIL: a game with the armed monsters' table, the outcomes and the tests' QC\n");
         qvr::testkit::verdict("toolgun infected test", passed, 1);
@@ -2190,16 +1815,17 @@ void armedInfectedTest_f()
                                     player->v.origin[2] + 8.f};
         angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
-    for (int kind = 0; kind < armedCat.kindCount; kind++)
+    for (int kind = 0; kind < catalogue.get().kindCount; kind++)
     {
         Cvar_SetValueQuick(&vr_toolgun_armed_kind, static_cast<float>(kind));
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon, -1.f); // (its fists: the quickest spawn)
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, 0.f);
-        toolgun::armed::choose();
-        for (int row = 1; row < armedCat.infectCount; row++)
+        Selection choice{};
+        armedChoose(choice);
+        for (int row = 1; row < catalogue.get().infectCount; row++)
         {
             Cvar_SetValueQuick(&vr_toolgun_armed_infected, static_cast<float>(row));
-            edict_t*              e = spawnChoice(tg().sel, at, angles);
+            edict_t*              e = spawnChoice(choice, at, angles);
             const progs::ServerVm vm;
             bool                  ok = false;
             if (e)
@@ -2214,8 +1840,8 @@ void armedInfectedTest_f()
             if (!ok)
             {
                 Con_Printf("toolgun infected test: FAIL: %s infected with %s\n",
-                           armedCat.kinds[kind].name,
-                           armedCat.infect[row]);
+                           catalogue.get().kinds[kind].name,
+                           catalogue.get().infect[row]);
             }
             (ok ? passed : failed)++;
         }
@@ -2240,7 +1866,7 @@ void armedEliteTest_f()
         const progs::ServerVm vm;
         return findFunction("VR_Attr_TestOne");
     }() : 0;
-    if (!sv.active || !armedCat.valid || armedCat.kindCount < 2 || armedCat.infectCount < 2 || !one)
+    if (!sv.active || !catalogue.get().valid || catalogue.get().kindCount < 2 || catalogue.get().infectCount < 2 || !one)
     {
         Con_Printf("toolgun elite test: FAIL: a game with the armed monsters' table and the tests' QC\n");
         qvr::testkit::verdict("toolgun elite test", passed, 1);
@@ -2259,17 +1885,18 @@ void armedEliteTest_f()
         angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
     }
     constexpr int combos[3][2] = {{1, 0}, {1, 1}, {0, 0}}; // (elite, infected row)
-    for (int kind = 0; kind < armedCat.kindCount; kind++)
+    for (int kind = 0; kind < catalogue.get().kindCount; kind++)
     {
         Cvar_SetValueQuick(&vr_toolgun_armed_kind, static_cast<float>(kind));
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon, -1.f); // (its fists: the quickest spawn)
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, 0.f);
-        toolgun::armed::choose();
+        Selection choice{};
+        armedChoose(choice);
         for (const auto& c : combos)
         {
             Cvar_SetValueQuick(&vr_toolgun_armed_elite, static_cast<float>(c[0]));
             Cvar_SetValueQuick(&vr_toolgun_armed_infected, static_cast<float>(c[1]));
-            edict_t*              e = spawnChoice(tg().sel, at, angles);
+            edict_t*              e = spawnChoice(choice, at, angles);
             const progs::ServerVm vm;
             bool                  ok = false;
             if (e)
@@ -2284,7 +1911,7 @@ void armedEliteTest_f()
             }
             Con_Printf("toolgun elite test: %s: %s elite %d infected %d\n",
                        ok ? "PASS" : "FAIL",
-                       armedCat.kinds[kind].name,
+                       catalogue.get().kinds[kind].name,
                        c[0],
                        c[1]);
             (ok ? passed : failed)++;
@@ -2310,7 +1937,7 @@ void armedAltAmmoTest_f()
     int                        passed = 0, failed = 0;
     const progs::FieldOffsets& f = fields();
     armedRefresh();
-    if (!sv.active || !armedCat.valid || armedCat.kindCount < 1 || f.vr_ag_prop < 0 || f.weaponflags < 0)
+    if (!sv.active || !catalogue.get().valid || catalogue.get().kindCount < 1 || f.vr_ag_prop < 0 || f.weaponflags < 0)
     {
         Con_Printf("toolgun altammo test: FAIL: a game with the armed monsters' table and the armed grunts' fields\n");
         qvr::testkit::verdict("toolgun altammo test", passed, 1);
@@ -2339,8 +1966,9 @@ void armedAltAmmoTest_f()
             Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, 0.f);
             Cvar_SetValueQuick(&vr_toolgun_armed_elite, elite ? 1.f : 0.f);
             Cvar_SetValueQuick(&vr_toolgun_armed_altammo, alt ? 1.f : 0.f);
-            toolgun::armed::choose();
-            toolact::Action a = spawnAction(tg().sel, at, angles);
+            Selection choice{};
+            armedChoose(choice);
+            toolact::Action a = spawnAction(choice, at, angles);
             a.flags |= toolact::spawnQuiet;
             const toolact::Result r   = toolact::submitFor(toolact::actor(), a);
             int                   wid = -9, flags = -9;
@@ -2418,14 +2046,16 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
         {
             entry = !ZA_STRCMP(spawnables[i].classname, classname) ? i : -1;
         }
-        toolgun::selectSpawnable(entry, false);
-        verdict(entry >= 0 && toolgun::beastChosen(), va("%s: the Monsters page's choice, a beast's", classname));
+        Selection choice{};
+        buildChoice(entry, choice);
+        verdict(entry >= 0 && choice.valid && !choice.armed && beastarmour::kindNamed(choice.model),
+                va("%s: the Monsters page's choice, a beast's", classname));
         for (const Case& c : cases)
         {
             Cvar_SetValueQuick(&vr_toolgun_beast_armor, static_cast<float>(c.armour));
             Cvar_SetValueQuick(&vr_toolgun_beast_pieces, static_cast<float>(c.pieces));
             const float           before = rolls ? *rolls : -1.f;
-            edict_t*              e      = entry >= 0 ? spawnChoice(tg().sel, at, angles) : nullptr;
+            edict_t*              e      = entry >= 0 ? spawnChoice(choice, at, angles) : nullptr;
             const progs::ServerVm vm;
             const int             type  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_type)) : -1;
             const int             mask  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : -1;
@@ -2486,7 +2116,6 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
     }
     Cvar_SetQuick(&vr_toolgun_beast_armor, vr_toolgun_beast_armor.default_string);
     Cvar_SetQuick(&vr_toolgun_beast_pieces, vr_toolgun_beast_pieces.default_string);
-    toolgun::selectSpawnable(-1, false);
     verdict(vr_toolgun_beast_armor.value == 5.f && vr_toolgun_beast_pieces.value == 1.f,
             "beasts: Armour By Skill, Pieces Full again");
 }
@@ -2506,8 +2135,8 @@ void armedArmourTest_f()
     };
     armedRefresh();
     const progs::FieldOffsets& f = fields();
-    if (!sv.active || svs.maxclients < 1 || !armedCat.valid || armedCat.kindCount < 2 || f.vr_ar_type < 0 ||
-        f.vr_ar_mask < 0)
+    if (!sv.active || svs.maxclients < 1 || !catalogue.get().valid || catalogue.get().kindCount < 2 ||
+        f.vr_ar_type < 0 || f.vr_ar_mask < 0)
     {
         verdict(false, "a game with the armed monsters' table (grunt, enforcer) and the armour's fields");
         qvr::testkit::verdict("toolgun armour test", passed, failed);
@@ -2533,14 +2162,15 @@ void armedArmourTest_f()
         Cvar_SetValueQuick(&vr_toolgun_armed_kind, static_cast<float>(kind));
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon, -1.f); // (its fists: the quickest spawn)
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, 0.f);
-        toolgun::armed::choose();
+        Selection choice{};
+        armedChoose(choice);
         for (int armour = 0; armour < 5; armour++)
         {
             for (int pieces = 0; pieces < 3; pieces++)
             {
                 Cvar_SetValueQuick(&vr_toolgun_armed_armor, static_cast<float>(armour));
                 Cvar_SetValueQuick(&vr_toolgun_armed_pieces, static_cast<float>(pieces));
-                edict_t*              e = spawnChoice(tg().sel, at, angles);
+                edict_t*              e = spawnChoice(choice, at, angles);
                 const progs::ServerVm vm;
                 const int             type  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_type)) : -1;
                 const int             mask  = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : -1;
@@ -2571,45 +2201,17 @@ void armedArmourTest_f()
     beastArmourTest(verdict, at, angles);
     Cvar_SetValueQuick(&vr_toolgun_armed_armor, 3.f);
     Cvar_SetValueQuick(&vr_toolgun_armed_pieces, 2.f);
-    armedReset_f();
+    Selection restored{};
+    verdict(resetArmedChoice(restored) && restored.valid && restored.armed, "Reset chooses a valid armed spawn");
     verdict(vr_toolgun_armed_armor.value == 0.f && vr_toolgun_armed_pieces.value == 1.f,
             "Reset: Armour None, Pieces Full again");
     Cvar_SetValueQuick(&vr_toolgun_armed_armor, 2.f);
     Cvar_SetValueQuick(&vr_toolgun_armed_pieces, 0.f);
-    armedClear_f();
+    clearArmedChoice(restored);
+    verdict(!restored.valid, "Clear deselects the armed spawn");
     verdict(vr_toolgun_armed_armor.value == 0.f && vr_toolgun_armed_pieces.value == 1.f,
             "Clear: Armour None, Pieces Full again");
     qvr::testkit::verdict("toolgun armour test", passed, failed);
-}
-
-// vr_toolgun_armed_icons_test: every kind the Armed Humanoid page lists has a preview (the kind's gunless model drawn
-// as an icon, the tile's and the page's picture), AD's death guard and crossbow knight too (their models are made as
-// they load). Ends on "toolgun armed icons test: N passed, M failed".
-void armedIconsTest_f()
-{
-    int passed = 0, failed = 0;
-    armedRefresh();
-    if (!sv.active || !armedCat.valid || armedCat.kindCount < 1)
-    {
-        Con_Printf("toolgun armed icons test: FAIL: a game with the armed monsters' table\n");
-        qvr::testkit::verdict("toolgun armed icons test", passed, 1);
-        return;
-    }
-    for (int k = 0; k < armedCat.kindCount; k++)
-    {
-        (void)toolgun::icons::get(armedCat.kinds[k].model, 0, false); // (asked for: made below)
-    }
-    toolgun::icons::makePending(armedMaxKinds * 2);
-    for (int k = 0; k < armedCat.kindCount; k++)
-    {
-        const bool ok = toolgun::icons::get(armedCat.kinds[k].model, 0, false) != nullptr;
-        Con_Printf("toolgun armed icons test: %s: %s (%s)\n",
-                   ok ? "PASS" : "FAIL",
-                   armedCat.kinds[k].name,
-                   armedCat.kinds[k].model);
-        (ok ? passed : failed)++;
-    }
-    qvr::testkit::verdict("toolgun armed icons test", passed, failed);
 }
 
 // vr_toolgun_armed_pair_test: the Armed Humanoid page's two hands (armedPairs: its Left Hand list) and what the spawn tool
@@ -2626,8 +2228,8 @@ void armedPairTest_f()
     };
     armedRefresh();
     const progs::FieldOffsets& f = fields();
-    if (!sv.active || svs.maxclients < 1 || !armedCat.valid || armedCat.kindCount < 1 || f.vr_ag_wid < 0 ||
-        f.vr_ag_wid2 < 0 || f.vr_ag_gunaxe < 0)
+    if (!sv.active || svs.maxclients < 1 || !catalogue.get().valid || catalogue.get().kindCount < 1 ||
+        f.vr_ag_wid < 0 || f.vr_ag_wid2 < 0 || f.vr_ag_gunaxe < 0)
     {
         verdict(false, "a game with the armed monsters' table and the armed grunts' fields");
         qvr::testkit::verdict("toolgun pair test", passed, failed);
@@ -2674,8 +2276,9 @@ void armedPairTest_f()
         }
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon, static_cast<float>(c.code));
         Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, static_cast<float>(c.code2));
-        toolgun::armed::choose();
-        edict_t*              e = spawnChoice(tg().sel, at, angles);
+        Selection choice{};
+        armedChoose(choice);
+        edict_t*              e = spawnChoice(choice, at, angles);
         const progs::ServerVm vm;
         const int             wid    = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ag_wid)) : -9;
         const int             wid2   = e ? static_cast<int>(progs::fieldFloat(e, f.vr_ag_wid2)) : -9;
@@ -2683,7 +2286,7 @@ void armedPairTest_f()
         const za::SizeT       n      = ZA_STRLEN(what);
         q_snprintf(what + n, sizeof(what) - n, ", spawned %s holding %d and %d, gun and axe %d", e ? "one" : "none", wid, wid2, gunAxe);
         verdict(e && wid > 0 && wid2 > 0 && wid != wid2 && gunAxe == c.gunAxe &&
-                    tg().sel.value2 == static_cast<float>(c.code2),
+                    choice.value2 == static_cast<float>(c.code2),
                 what);
         if (e)
         {
@@ -2694,286 +2297,61 @@ void armedPairTest_f()
     qvr::testkit::verdict("toolgun pair test", passed, failed);
 }
 
-// vr_toolgun_menu: the panel opened or closed (as B/Y).
-void menu_f()
-{
-    toolgun::panel::toggle();
-}
-
-// vr_toolgun_next [-1]: the next tool (as the gun's stick press), or the one before.
-void next_f()
-{
-    const int step  = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) < 0 ? -1 : 1;
-    const int count = static_cast<int>(Tool::Count);
-    toolgun::setTool((static_cast<int>(currentTool()) + step + count) % count);
-}
-
-// (systool, sysaudit Toolgun 4) The panel's buttons as tool actions: the seat's own (served for its player; a remote
-// client's sent, before: host-only code that did nothing there), or, with no toolgun in the seat's hand, the host's
-// console's (trusted; not hosting: nothing).
-toolact::Result submitOwn(const toolact::Action& a)
-{
-    return toolgun::heldHand() >= 0 || !toolact::hosting() ? toolact::submit(a) : toolact::submitHost(a);
-}
-
-// vr_toolgun_unfreeze_all: every frozen prop falls again, but those a player holds (UnfreezeAll).
-void unfreezeAll_f()
-{
-    toolact::Action a;
-    a.op = toolact::Op::UnfreezeAll;
-    (void)submitOwn(a);
-}
-
-void unjoinAll_f()
-{
-    toolact::Action a;
-    a.op  = toolact::Op::Unjoin;
-    a.num = 0; // (every prop's)
-    (void)submitOwn(a);
-}
-
-// vr_toolgun_scale_reset: the aimed prop (or the last scaled) back to its size (a Scale action of 1).
-void scaleReset_f()
-{
-    const int num = tg().gizmo.num ? tg().gizmo.num : tg().aim.target;
-    if (num <= 0)
-    {
-        Con_Printf("toolgun: no prop to reset\n");
-        return;
-    }
-    toolact::Action a;
-    a.op                    = toolact::Op::Scale;
-    a.num                   = num;
-    a.a                     = glm::vec3{1.f};
-    const toolact::Result r = submitOwn(a);
-    if (r.ok || r.sent)
-    {
-        Con_Printf("toolgun: %d back to its size%s\n", num, r.sent ? " (asked of the server)" : "");
-    }
-}
-
-// vr_toolgun_status: the tool, the hand, the aim and what is held, pinned and joined (tests).
-void toolgunStatus_f()
+void reportDrag(int seat, const Drag& drag)
 {
     const progs::ServerVm vm;
-    const Aim&            a = tg().aim;
-    Con_Printf("toolgun: hand %d, tool %s, panel %s, adjust %d, screen \"%s\"\n",
-               toolgun::heldHand(),
-               toolNames[static_cast<int>(currentTool())],
-               toolgun::panel::shown() ? "open" : "closed",
-               tg().adjust ? 1 : 0,
-               toolgun::screenText());
-    if (tg().drag.num)
-    {
-        Con_Printf("toolgun: physgun holds %d, distance %.1f, turn %.1f %.1f %.1f\n",
-                   tg().drag.num,
-                   tg().drag.distance,
-                   tg().drag.turn[0],
-                   tg().drag.turn[1],
-                   tg().drag.turn[2]);
-    }
-    if (a.valid)
-    {
-        Con_Printf("toolgun: aim from %.1f %.1f %.1f dir %.2f %.2f %.2f, world at %.0f, target %d %s at %.0f\n",
-                   a.from.x,
-                   a.from.y,
-                   a.from.z,
-                   a.dir.x,
-                   a.dir.y,
-                   a.dir.z,
-                   a.worldDistance,
-                   a.target,
-                   !a.target ? "-"
-                   : toolact::hosting()
-                       ? PR_GetString(EDICT_NUM(a.target)->v.classname)
-                       // (toolsync3: a remote client has no server edicts -- EDICT_NUM was a Host_Error -- its model)
-                       : replicaModel(a.target, "?"),
-                   a.targetDistance);
-    }
-    if (a.valid && a.target && toolact::hosting()) // (the server's: a remote client has none)
-    {
-        edict_t* e = EDICT_NUM(a.target);
-        Con_Printf("toolgun: target %d at %.1f %.1f %.1f, %s, %d joints\n",
-                   a.target,
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2],
-                   box3d::isPinned(a.target) ? "pinned" : "loose",
-                   box3d::toolJointCount(a.target));
-    }
-    Con_Printf("toolgun: selection %s, ghost %s at %.0f %.0f %.0f yaw %.0f\n",
-               tg().sel.valid ? tg().sel.label : "none",
-               tg().ghost ? "shown" : "none",
-               tg().ghostOrigin.x,
-               tg().ghostOrigin.y,
-               tg().ghostOrigin.z,
-               tg().ghostAngles.y);
-    if (tg().sel.valid && tg().sel.twoPoint)
-    {
-        Con_Printf("toolgun: two-point %s, first point %s at %.1f %.1f %.1f\n",
-                   tg().sel.label,
-                   tg().twoSet ? "set" : "none",
-                   tg().twoAt.x,
-                   tg().twoAt.y,
-                   tg().twoAt.z);
-    }
-    if (currentTool() == Tool::Spawn)
-    {
-        Con_Printf("toolgun: ghost offsets %.1f %.1f %.1f, turn %.1f %.1f %.1f, held %s %s, %s\n",
-                   tg().offset.x,
-                   tg().offset.y,
-                   tg().offset.z,
-                   tg().turn.x,
-                   tg().turn.y,
-                   tg().turn.z,
-                   gh().ghostHold.move >= 0 ? (gh().ghostHold.move == HAND_MAIN ? "move:main" : "move:off") : "move:none",
-                   gh().ghostHold.turn >= 0 ? (gh().ghostHold.turn == HAND_MAIN ? "turn:main" : "turn:off") : "turn:none",
-                   gh().ghostHold.fixed ? "fixed" : "following");
-        if (tg().ghostEnt && tg().ghostLooked)
-        {
-            // (as the item will be once placed: its probe's, GhostLook)
-            const GhostLook& l = gh().ghostLook;
-            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f, scale %.3f, offset %.1f %.1f %.1f (probed)\n",
-                       l.model,
-                       tg().ghostEnt->origin[0],
-                       tg().ghostEnt->origin[1],
-                       tg().ghostEnt->origin[2],
-                       1.f + l.vr.scale.x,
-                       l.vr.offset.x,
-                       l.vr.offset.y,
-                       l.vr.offset.z);
-        }
-        else if (tg().ghostEnt)
-        {
-            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f\n",
-                       tg().ghostEnt->model ? tg().ghostEnt->model->name : "?",
-                       tg().ghostEnt->origin[0],
-                       tg().ghostEnt->origin[1],
-                       tg().ghostEnt->origin[2]);
-        }
-        for (int h = 0; h < 2; h++)
-        {
-            if (const entity_t* w = tg().ghostParts[h]; w && tg().ghostEnt)
-            {
-                // (an armed monster's held weapon: its place from the body's)
-                Con_Printf("toolgun: ghost holds %s in its %s hand at %.1f %.1f %.1f from it, angles %.0f %.0f %.0f\n",
-                           w->model ? w->model->name : "?",
-                           h ? "left" : "right",
-                           w->origin[0] - tg().ghostEnt->origin[0],
-                           w->origin[1] - tg().ghostEnt->origin[1],
-                           w->origin[2] - tg().ghostEnt->origin[2],
-                           w->angles[0],
-                           w->angles[1],
-                           w->angles[2]);
-            }
-        }
-        if (gh().ghostHold.move >= 0)
-        {
-            const glm::vec3& p = hands::current().pos[gh().ghostHold.move];
-            const glm::vec3& v = hands::current().vel[gh().ghostHold.move];
-            Con_Printf("toolgun: the holding hand at %.1f %.1f %.1f, moving %.1f %.1f %.1f, followed %.1f %.1f %.1f\n",
-                       p.x,
-                       p.y,
-                       p.z,
-                       v.x,
-                       v.y,
-                       v.z,
-                       gh().ghostHold.seen.x,
-                       gh().ghostHold.seen.y,
-                       gh().ghostHold.seen.z);
-        }
-    }
-    // (A remote client's hold read from his copy: EDICT_NUM there was a Host_Error, no server edicts: review H3's test.)
-    EntityRead held;
-    if (tg().drag.num && readEntity(tg().drag.num, held))
-    {
-        Con_Printf("toolgun: physgun holds %d at %.0f %.0f %.0f (distance %.0f), angles %.1f %.1f %.1f\n",
-                   tg().drag.num,
-                   held.origin.x,
-                   held.origin.y,
-                   held.origin.z,
-                   tg().drag.distance,
-                   held.angles.x,
-                   held.angles.y,
-                   held.angles.z);
-        if (tg().drag.part >= 0 && toolact::hosting())
-        {
-            // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
-            const glm::vec3  p    = box3d::ragdollPoint(tg().drag.num, tg().drag.part, glm::vec3{0.f}, true);
-            const glm::vec3  root = box3d::ragdollPoint(tg().drag.num, 0, glm::vec3{0.f}, true);
-            const glm::vec3& to   = tg().drag.last;
-            glm::vec3        grip{0.f}, r0{0.f};
-            const int        holder = progs::clientSlot(progs::loopbackPlayer(Cmd_LocalSeat()));
-            const float      lag    = tg().drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0)
-                                          ? glm::distance(grip, to)
-                                          : -1.f;
-            Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
-                       tg().drag.ragdoll ? "spring" : "origin",
-                       qcvm->time - tg().drag.since,
-                       tg().drag.part,
-                       p.x,
-                       p.y,
-                       p.z,
-                       root.x,
-                       root.y,
-                       root.z,
-                       to.x,
-                       to.y,
-                       to.z,
-                       lag);
-        }
-    }
-    if (tg().gizmo.num)
-    {
-        const glm::vec3 k = propScale(tg().gizmo.num);
-        Con_Printf("toolgun: gizmo on %d, scale %.2f %.2f %.2f, handle %d (held %d), centre %.1f %.1f %.1f, half %.1f %.1f %.1f\n",
-                   tg().gizmo.num,
-                   k.x,
-                   k.y,
-                   k.z,
-                   tg().gizmo.hover,
-                   tg().gizmo.held,
-                   tg().gizmo.centre.x,
-                   tg().gizmo.centre.y,
-                   tg().gizmo.centre.z,
-                   tg().gizmo.half.x,
-                   tg().gizmo.half.y,
-                   tg().gizmo.half.z);
-    }
-    Con_Printf("toolgun: joints %d\n", box3d::toolJointCount(0));
+    // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
+    const glm::vec3  p    = box3d::ragdollPoint(drag.num, drag.part, glm::vec3{0.f}, true);
+    const glm::vec3  root = box3d::ragdollPoint(drag.num, 0, glm::vec3{0.f}, true);
+    const glm::vec3& to   = drag.last;
+    glm::vec3        grip{0.f}, r0{0.f};
+    const int        holder = progs::clientSlot(progs::loopbackPlayer(seat));
+    const float lag = drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0) ? glm::distance(grip, to) : -1.f;
+    Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
+               drag.ragdoll ? "spring" : "origin",
+               qcvm->time - drag.since,
+               drag.part,
+               p.x,
+               p.y,
+               p.z,
+               root.x,
+               root.y,
+               root.z,
+               to.x,
+               to.y,
+               to.z,
+               lag);
 }
-
 } // namespace qvr::toolgun::local
 
 void qvr::toolgun::registerCommands()
 {
     Cmd_AddCommand("vr_toolgun_spawnlist", spawnlist_f); // AD support
-    Cmd_AddCommand("vr_toolgun_spawn_test", spawnTest_f);
-    Cmd_AddCommand("vr_toolgun_spawn_trace", spawnTrace_f);
-    Cmd_AddCommand("vr_toolgun_tworope_test", twoPointTest_f);
-    registerRopeGhostTest(); // (toolpreview: vr_toolgun_ropeghost_test)
-    Cmd_AddCommand("vr_toolgun_select", select_f);
-    Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
+    registerRopeGhostTest();                             // (toolpreview: vr_toolgun_ropeghost_test)
     Cmd_AddCommand("vr_toolgun_armed_list", armedList_f);
     Cmd_AddCommand("vr_toolgun_armed_pair_test", armedPairTest_f);
-    Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
-    Cmd_AddCommand("vr_toolgun_pick", pick_f);
-    Cmd_AddCommand("vr_toolgun_reset", reset_f);
-    Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
-    Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
-    Cmd_AddCommand("vr_toolgun_seen", seen_f);
-    Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
-    Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);
     Cmd_AddCommand("vr_toolgun_armed_infected_test", armedInfectedTest_f);
     Cmd_AddCommand("vr_toolgun_armed_elite_test", armedEliteTest_f);
     Cmd_AddCommand("vr_toolgun_armed_altammo_test", armedAltAmmoTest_f);
-    Cmd_AddCommand("vr_toolgun_menu", menu_f);
-    Cmd_AddCommand("vr_toolgun_next", next_f);
-    Cmd_AddCommand("vr_toolgun_unfreeze_all", unfreezeAll_f);
-    Cmd_AddCommand("vr_toolgun_unjoin_all", unjoinAll_f);
-    Cmd_AddCommand("vr_toolgun_scale_reset", scaleReset_f);
-    Cmd_AddCommand("vr_toolgun_status", toolgunStatus_f);
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_toolgun_unfreeze_all",
+                       []
+        {
+            toolact::Action a;
+            a.op = toolact::Op::UnfreezeAll;
+            (void)toolact::submitFor(progs::placementPlayer(Cmd_LocalSeat()), a);
+        });
+        Cmd_AddCommand("vr_toolgun_unjoin_all",
+                       []
+        {
+            toolact::Action a;
+            a.op  = toolact::Op::Unjoin;
+            a.num = 0;
+            (void)toolact::submitFor(progs::placementPlayer(Cmd_LocalSeat()), a);
+        });
+    }
     toolact::registerCommands();   // vr_toolact (the server's), _wire, _stats, _check (vr_toolact.cpp)
     permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

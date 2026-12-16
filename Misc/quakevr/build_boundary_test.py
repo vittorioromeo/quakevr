@@ -94,6 +94,7 @@ def main():
     check(client, trace + "auto hullQuery = &SV_HullPointContents;")
     check(client, trace + "auto liveTrace = &SV_Move;", "undeclared identifier 'SV_Move'")
     check(client, trace + "auto liveClip = &SV_ClipMoveToEntity;", "undeclared identifier 'SV_ClipMoveToEntity'")
+    check("vr/vr_toolgun.cpp", '#include "vr_toolgun_local.hpp"\nauto currentToolSeat = &qvr::toolgun::local::tg;', "tg")
     check("vr/vr_brushes.cpp", '#include "vr_carve_observations.hpp"', "Carve observations require an interactive test")
     check("vr/vr_brushes.cpp", '#include "vr_replica_publish.hpp"', "Servers cannot publish replica map state")
     check(client, '#include "vr_map_publish.h"', "Client views cannot publish authoritative map state")

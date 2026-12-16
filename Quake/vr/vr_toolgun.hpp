@@ -70,11 +70,14 @@ enum class Tool : int
 }
 
 void registerCommands();
+void registerViewCommands();
+namespace local
+{
+void twoPointTest_f();
+}
 // (toolpreview) vr_toolgun_ropeghost_test (vr_toolgun_ropeghost_test.cpp): a rope's ghost against the rope made.
 void registerRopeGhostTest();
 
-// A new world (its mem::Reset, ResetEvent::ServerWorld): what the tools hold by entity number forgotten.
-void reset();
 // The hand holding the toolgun (HAND_MAIN first), -1 none (or dead, or no local server).
 [[nodiscard]] int heldHand();
 

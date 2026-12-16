@@ -151,6 +151,7 @@ struct HostScope
 
 // vr_toolact (the server's client command), vr_toolact_wire, vr_toolact_stats, vr_toolact_check.
 void registerCommands();
+void attachLocalView(void (*forget)(int));
 
 // The serve functions (the server's side of each op; vr_toolgun.cpp, vr_toolgun_brush.cpp), in vr_toolact.cpp's table.
 namespace serve
