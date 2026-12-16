@@ -10,7 +10,7 @@ def main(checker):
         root = Path(tmp)
         rules = root / "Misc/quakevr"
         rules.mkdir(parents=True)
-        for name in ("seat_local_reviewed", "seat_state_legacy", "seat_state_allowlist"):
+        for name in ("seat_local_reviewed", "seat_state_legacy", "seat_state_allowlist", "native_state"):
             (rules / (name + ".txt")).touch()
         src = root / "Quake/vr/test.cpp"
         src.parent.mkdir(parents=True)
@@ -25,17 +25,32 @@ def main(checker):
             if (run.returncode == 0) != (error is None) or (error and error not in log):
                 raise RuntimeError(f"{code}: {run.returncode} {log}")
 
-        probe("seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local> pose; qvr::seat::DebugOnly<int> debug; // cl.maxclients")
+        probe("seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local> pose; // cl.maxclients")
         probe("void f() { seat::at(0); }", "@seat::at")
         probe("void f() { poses.forEachStored(visit); }", "@forEachStored")
         probe("int pose; // seat-shared: trust me", "|pose")
         probe("int pose(3);", "|pose")
+        probe("#define HIDDEN int x;\nHIDDEN", "|x")
+        probe("#define DEF(n) int n = 0;\nDEF(x)", "|n")
+        probe("#define HIDDEN \\\n int multi;\nHIDDEN", "|multi")
+        probe("State s(DEFAULT_X);", "|s")
+        probe("State s(make());", "|s")
         probe("#define HIDDEN int macroState = 0;\nHIDDEN;", "|macroState")
         probe("int pose(value);", "|pose")
         probe("enum class Mode; enum struct Axis; enum class State : int;")
         probe("enum Mode mode;", "|mode")
         probe("struct S state = cond ? one : two;", "|state")
         probe("struct S { static inline int hp = 100; };", "|hp")
+        probe("void f() { static int x; }", "local static storage")
+        probe("extern int initialized = 42;", "|initialized")
+        probe("extern int initialized{42};", "|initialized")
+        probe("extern int onlyDeclared;")
+        probe("struct Holder { int* p; }; const Holder h{nullptr};", "|h")
+        probe("struct Inner { mutable int x; }; struct Outer { Inner in; }; const Outer o{};", "|o")
+        probe("using IntPtr = int*; const IntPtr p = nullptr;", "|p")
+        probe("namespace s = qvr::seat; void f(){s::at(0);}", "@seat::at")
+        probe("void f(){int n=p->maxclients+0;for(int i=0;i<n;++i){}}", "@loop:")
+        probe("void f(){int n=int(p->maxclients);while(i<n){}}", "@loop:")
         probe("struct B { mutable int hp; }; const B box{};", "|box")
         probe("int* const ptr = new int(0);", "|ptr")
         probe("const za::UniquePtr<State> state{};", "|state")
@@ -148,7 +163,12 @@ def main(checker):
         game.mkdir()
         src.write_text("", encoding="utf-8")
         inventory.write_text("", encoding="utf-8")
+        src = root / "Quake/fixture.c"
+        probe("void f(void){static int calls;}", "@localStatic")
+        probe("void f(void){cl.time = 0;}", "@cl")
+        src.unlink()
         src = game / "fixture.cpp"
+        probe("void f(){ thread_local int counter; }", "local static storage")
         probe("int state;", "Quake/game/fixture.cpp|state")
         probe("void f(){ cl.time = 0; }", "@cl")
         probe("const int rows[][2]={{1,2},{3,4},{5,6}}; int state;", "|state")

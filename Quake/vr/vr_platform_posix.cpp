@@ -191,21 +191,6 @@ bool shellOpen(const char*)
     return false;
 }
 
-void* glCurrentContext()
-{
-    return nullptr;
-}
-
-void* glCurrentDC()
-{
-    return nullptr;
-}
-
-bool glMakeCurrent(void*, void*)
-{
-    return false;
-}
-
 bool registryString(RegistryRoot, const char*, const char*, char* out, za::SizeT size)
 {
     if (size)

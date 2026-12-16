@@ -986,7 +986,7 @@ bool guardBegan(const Run& run, const ragactive::State* s, const char*& detail)
 constexpr const char* deaths = "vr_ragdoll vr_ragdoll_max vr_ragdoll_active";
 constexpr const char* limbs  = "vr_ragdoll vr_ragdoll_max vr_ragdoll_active vr_ragdoll_active_dismember";
 
-const Action actions[] = {
+constexpr Action actions[] = {
     {"vr_ragdoll_act death_body",
      "Deaths",
      "Shot in the Body",

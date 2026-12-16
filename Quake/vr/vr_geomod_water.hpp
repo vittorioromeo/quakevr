@@ -50,6 +50,7 @@ void addToScene();
 // The compiled BSP cannot see the air and liquid inside a carved solid.
 [[nodiscard]] bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction);
 
+void finishLoads(); // Join the flood solver before releasing its source world.
 // A saved game's carved world back (vr_geomod.cpp restoreAfterLoad): the next floods worked out are settled (no rise).
 void settleNext();
 // The brush buffers made again (VR_RuntimeBrushesUpload): the surfaces' slots written again.

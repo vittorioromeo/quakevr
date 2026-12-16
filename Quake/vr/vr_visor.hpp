@@ -13,6 +13,9 @@
 // stay over it; never in an eye (a headset's visor could show the same images: gadget::visorImage).
 
 #pragma once
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Visor belongs to the client"
+#endif
 
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>

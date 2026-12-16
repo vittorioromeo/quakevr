@@ -218,7 +218,10 @@ TankState& tankState()
 
 bool visiblePart(int n)
 {
-    return n > 0 && n < cl.num_entities && cl_entities[n].model;
+    if (n <= 0 || n >= cl.num_entities)
+        return false;
+    const entity_t& e = cl_entities[n];
+    return e.model && e.msgtime == cl.mtime[0];
 }
 bool cutPart(int n)
 {
@@ -889,12 +892,12 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
 // A client entity as the view draws it (its networked scale and offset), for modelPoint; false if it is not there now.
 [[nodiscard]] bool drawnEntity(int num, view::ViewEntity& out)
 {
-    if (num <= 0 || num >= cl.num_entities)
+    if (!visiblePart(num))
     {
         return false;
     }
     const entity_t& e = cl_entities[num];
-    if (!e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0])
+    if (e.model->type != mod_alias)
     {
         return false;
     }

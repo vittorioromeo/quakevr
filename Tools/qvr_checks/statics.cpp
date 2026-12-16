@@ -381,8 +381,7 @@ struct FileScopeDecl
 // The exact outer wrapper is also its inventory tag. Keep the two namespaces distinct.
 za::StringView wrapper(za::StringView space, za::StringView type)
 {
-    constexpr za::Array<za::StringView, 6> seatTypes =
-        {"PerSeat", "PerConnection", "PerMapConnection", "SharedWorld", "LocalSink", "DebugOnly"};
+    constexpr za::Array<za::StringView, 5> seatTypes = {"PerSeat", "PerConnection", "PerMapConnection", "SharedWorld", "LocalSink"};
     constexpr za::Array<za::StringView, 8> memTypes =
         {"ClientMetrics", "ClientScene", "ReplicatedMap", "AssetCache", "Process", "Device", "Scratch", "Cache"};
     if (space == "seat")
@@ -409,15 +408,16 @@ bool isIdent(za::StringView t)
     return !t.empty() && (isWord(t[0]) && !isDigit(t[0]));
 }
 
-constexpr za::Array<za::StringView, 12> notVariables =
-    {"typedef", "using", "template", "friend", "static_assert", "namespace", "extern", "return", "operator", "export", "import", "module"};
+constexpr za::Array<za::StringView, 11> notVariables =
+    {"typedef", "using", "template", "friend", "static_assert", "namespace", "return", "operator", "export", "import", "module"};
 
 // The names a namespace-scope statement defines as mutable variables (none for a function, a declaration, a constant,
 // a cvar).
 za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
 {
     za::Vector<za::StringView> names;
-    if (t.empty() || !isIdent(t[0]) || has(notVariables, t[0]) || contains(t, "operator") || contains(t, "cvar_t"))
+    if (t.empty() || !isIdent(t[0]) || has(notVariables, t[0]) ||
+        (t[0] == "extern" && !contains(t, "=") && !contains(t, "{")) || contains(t, "operator") || contains(t, "cvar_t"))
     {
         return names;
     }
@@ -472,8 +472,11 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
                          "wchar_t",
                          "auto",
                          "..."};
-                    if (isIdent(v) && p + 1 < t.size() && t[p + 1] == ")" && v[0] >= 'a' && v[0] <= 'z' &&
-                        !has(types, v) && !(v.size() > 2 && v.substrByPosLen(v.size() - 2, 2) == "_t"))
+                    if (isIdent(v) && p + 2 < t.size() && t[p + 1] == "(" && t[p + 2] == ")" && !has(types, v))
+                        return true;
+                    if (isIdent(v) && p + 1 < t.size() && t[p + 1] == ")" &&
+                        ((v[0] >= 'a' && v[0] <= 'z') || v.find('_') != npos) && !has(types, v) &&
+                        !(v.size() > 2 && v.substrByPosLen(v.size() - 2, 2) == "_t"))
                         return true;
                     if (v == "\"" || v == "'" || v == "true" || v == "false" || v == "nullptr" || isDigit(v[0]))
                         return true;
@@ -575,12 +578,17 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
     };
     za::Vector<Bound> bounds;
     bool              usingSeat = false;
-    Set<za::String>   dispatchAliases;
+    Set<za::String>   dispatchAliases, seatAliases;
     int               scope = 0;
     for (za::SizeT i = 0; i < toks.size(); ++i)
     {
         const auto t            = at(i);
         const bool memberAccess = i > 0 && (at(i - 1) == "." || at(i - 1) == "->");
+        if (t == "namespace" && at(i + 2) == "=" &&
+            (at(i + 3) == "seat" || (at(i + 3) == "qvr" && at(i + 4) == "::" && at(i + 5) == "seat")))
+            seatAliases.insert(za::String{at(i + 1)});
+        if (at(i + 1) == "::" && (at(i + 2) == "current" || at(i + 2) == "at") && seatAliases.contains(za::String{t}))
+            ++result.accesses[fmt("seat::{}", at(i + 2))];
         if (t == "using" && at(i + 1) == "namespace" &&
             (at(i + 2) == "seat" || (at(i + 2) == "qvr" && at(i + 4) == "seat")))
             usingSeat = true;
@@ -627,11 +635,12 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
                     const auto token = at(k);
                     if (token == "maxclients" && (at(k - 1) == "." || at(k - 1) == "->"))
                     {
-                        limit = at(k + 1) == ";" || at(k + 1) == "}" || at(k + 1) == "," || at(k + 1) == ")";
+                        limit = (at(k + 1) == "+" && at(k + 2) == "0") || at(k + 1) == ";" || at(k + 1) == "}" ||
+                                at(k + 1) == "," || at(k + 1) == ")";
                         break;
                     }
                     if (token == "(" && at(k + 1) != ")" && at(k - 1) != "min" && at(k - 1) != "max" &&
-                        at(k - 1) != "clamp" && at(k - 1) != "q_min" && at(k - 1) != "q_max")
+                        at(k - 1) != "int" && at(k - 1) != "clamp" && at(k - 1) != "q_min" && at(k - 1) != "q_max")
                         break;
                     if (!isIdent(token) && token != "." && token != "->" && token != "::" && token != "(" &&
                         token != ")" && token != ",")
@@ -678,7 +687,7 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
     }
 }
 
-Scan scan(const fs::path& path, bool seats = false, bool game = false)
+Scan scan(const fs::path& path, bool seats = false, bool game = false, bool native = false)
 {
     const za::String raw   = readText(path);
     const auto       lines = splitLines(raw);
@@ -690,23 +699,44 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
     za::Vector<Frame> stack;
     stack.pushBack({Kind::ns, 0, 0, false});
     Scan result;
-    if (seats)
+    if (seats || native)
         seatAccesses(result, toks, game);
     if (seats)
     {
-        // Object-like macros can hide complete definitions from the normal
-        // tokenizer. Inspect their replacement text as a declaration too.
-        for (const auto line : lines)
+        // A macro can define state even without an initializer. Join continuations
+        // before stripping comments and inspecting the replacement tokens.
+        for (za::SizeT row = 0; row < lines.size(); ++row)
         {
-            const auto body = trim(line);
+            const auto body = trim(lines[row]);
             if (!startsWith(body, "#define "))
                 continue;
-            const auto def   = trim(body.substrByPosLen(8, body.size() - 8));
-            const auto space = def.find(' ');
-            if (space == npos || def.find('(') < space || def.find('=') == npos)
+            za::String expanded{body};
+            while (endsWith(expanded, "\\") && row + 1 < lines.size())
+            {
+                expanded.popBack();
+                expanded += lines[++row];
+            }
+            const auto def   = trim(za::StringView{expanded}.substrByPosLen(8, expanded.size() - 8));
+            auto       space = def.find(' ');
+            if (def.find('(') < space)
+                space = def.find(')');
+            if (space == npos)
                 continue;
             const auto statement = strip(def.substrByPosLen(space + 1, def.size() - space - 1));
-            const auto tokens    = tokenize(statement);
+            // Token pasting, statement macros and X-macro field lists are not standalone definitions.
+            if (statement.find('#') != npos || (statement.find('.') != npos && statement.find('=') == npos))
+                continue;
+            const auto macroName = def.substrByPosLen(0, def.find('(') < space ? def.find('(') : space);
+            bool       used      = false;
+            for (const auto& tok : toks)
+                if (tok.t == macroName)
+                {
+                    used = true;
+                    break;
+                }
+            if (!used)
+                continue;
+            const auto tokens = tokenize(statement);
             if (tokens.empty() || tokens.back().t != ";")
                 continue;
             FileScopeDecl decl;
@@ -831,7 +861,16 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
                     beforeInit &= toks[k].t != "=" && toks[k].t != "[" && toks[k].t != "{";
                     d.nameLine = beforeInit ? toks[k].line : d.nameLine; // the name's line: before its initialiser
                 }
-                if (member && contains(d.toks, "mutable"))
+                bool mutableMember = contains(d.toks, "mutable") ||
+                                     (seats && contains(d.toks, "*") && !contains(d.toks, "const") &&
+                                      !contains(d.toks, "(") && !contains(d.toks, "="));
+                for (const auto& token : d.toks)
+                    if (!result.mutableTypes.empty() && result.mutableTypes.contains(za::String{token}))
+                        mutableMember = true;
+                if (!member && (mutableMember || contains(d.toks, "*")) && d.toks.size() > 2 && d.toks[0] == "using" &&
+                    d.toks[2] == "=")
+                    result.mutableTypes.insert(za::String{d.toks[1]});
+                if (member && mutableMember)
                 {
                     const auto h = stack.back().start;
                     if (h + 1 < i && has(classKeys, toks[h].t))
@@ -864,7 +903,7 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
                 {
                     za::Vector<za::StringView> clean;
                     bool                       hidden = false;
-                    for (auto k = skip; k < d.toks.size(); ++k)
+                    for (auto k = skip; k < d.toks.size() && d.toks[k] != "=" && d.toks[k] != "{"; ++k)
                         hidden |= result.mutableTypes.contains(za::String{d.toks[k]});
                     for (auto k = skip; k < d.toks.size(); ++k)
                         if (!hidden || d.toks[k] != "const")
@@ -920,6 +959,8 @@ Scan scan(const fs::path& path, bool seats = false, bool game = false)
                     if (!indirect && after < dt.size() && isIdent(dt[after]))
                         d.storage = wrapper(dt[pos], dt[pos + 2]);
                 }
+                if (!member && !dt.empty() && dt[0] == "extern" && dt.size() > 2 && dt[1] == "\"" && dt[2] == "\"")
+                    d.storage = "CLinkage";
                 if (member && !contains(dt, "inline") && !contains(dt, "=") && !contains(dt, "{"))
                     d.toks.clear(); // out of line definition is scanned separately
                 for (const auto n : mutableNames(d.toks))
@@ -1210,15 +1251,22 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
     Set<za::String>             legacy, kept;
     Map<za::String, za::String> reviews;
     Map<za::String, long long>  limits;
-    const auto                  baseline = readText(frozen);
-    for (const auto line : splitLines(baseline))
+    const auto                  nativeFile = dir / "native_state.txt";
+    const auto                  loadLimits = [&](const fs::path& file)
     {
-        const auto words = splitWords(line);
-        if (words.empty() || startsWith(words[0], "#"))
-            continue;
-        limits[za::String{words[0]}] = words.size() > 1 ? toInt(words[1]) : 1;
-    }
-    const auto allow = readText(dir / "seat_state_allowlist.txt");
+        const auto baseline = readText(file);
+        for (const auto line : splitLines(baseline))
+        {
+            const auto words = splitWords(line);
+            if (words.empty() || startsWith(words[0], "#"))
+                continue;
+            limits[za::String{words[0]}] = words.size() > 1 ? toInt(words[1]) : 1;
+        }
+    };
+    loadLimits(frozen);
+    loadLimits(nativeFile);
+    Set<za::String> nativeKept;
+    const auto      allow = readText(dir / "seat_state_allowlist.txt");
     for (const auto line : splitLines(allow))
     {
         const auto words = splitWords(line);
@@ -1252,11 +1300,20 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
     {
         const auto           rel      = relPosix(path, ctx.tree);
         const bool           gameplay = startsWith(rel, "Quake/game/");
-        const auto           source   = scan(path, startsWith(rel, "Quake/vr/") || gameplay, gameplay);
+        const bool           native   = endsWith(rel, ".c") && !startsWith(rel, "Quake/vr/") && !gameplay;
+        const auto           source   = scan(path, startsWith(rel, "Quake/vr/") || gameplay, gameplay, native);
         Map<za::String, int> counts;
+        if (native && !source.statics.empty())
+            counts[fmt("{}|@localStatic", rel)] = static_cast<int>(source.statics.size());
+        if (gameplay || startsWith(rel, "Quake/vr/"))
+            for (const auto& local : source.statics)
+            {
+                out.line("{}:{}: local static storage: {}", rel, local.line, local.text);
+                ++problems;
+            }
         for (const auto& d : source.fileScope)
         {
-            if (d.storage == "PerSeat" || d.storage == "DebugOnly")
+            if (d.storage == "PerSeat")
                 continue;
             for (const auto& name : d.names)
             {
@@ -1312,7 +1369,8 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
                 ++problems;
                 continue;
             }
-            kept.insert(fmt("{} {}", reviewed ? prior : key, count));
+            auto& destination = native && key.find("|@") != npos ? nativeKept : kept;
+            destination.insert(fmt("{} {}", reviewed ? prior : key, count));
             if (!reviewed && key.find("|@") == npos)
                 legacy.insert(key);
         }
@@ -1336,6 +1394,14 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
             content += "\n";
         }
         writeRaw(frozen, content);
+        za::String nativeText{
+            "# Native C ambient accesses and local static counts. Only shrink with seat_state --tighten.\n"};
+        for (const auto& k : sortedItems(nativeKept))
+        {
+            nativeText += k;
+            nativeText += "\n";
+        }
+        writeRaw(nativeFile, nativeText);
     }
     out.line("seat_state: {} legacy entries, {} reviewed shared values", kept.size(), reviewedCount);
     return 0;

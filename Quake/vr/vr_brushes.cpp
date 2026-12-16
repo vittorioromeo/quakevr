@@ -3,6 +3,7 @@
 // brush (planes, hulls 0/1/2 as chains, faces), its slot in the brush buffers (vertices, indices, draw commands, its
 // flat light) and the vr_brush_* commands.
 
+#include "vr_map_authority.h"
 #include "vr_map_resources.hpp"
 #include "vr_brush_view.hpp"
 #include "vr_brush_draw.h"
@@ -3345,7 +3346,7 @@ mem::Reset serverWorldReset{"brushes", mem::ResetEvent::ServerWorld, mem::ResetP
 // ... and with a remote client's (no server here: its replica of the carved world's pieces, vr_geomod_net.cpp).
 void resetReplica()
 {
-    if (!sv.active)
+    if (!VR_HostsWorld())
     {
         reset();
     }

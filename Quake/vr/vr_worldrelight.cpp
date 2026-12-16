@@ -170,7 +170,8 @@ void dropAll()
     skyholes::reset();
     ambient::gridRelightDrop();
 }
-// (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
+// These are client lightmaps and renderer jobs, not replicated collision. A new local
+// signon invalidates them even if a listen server still owns the same BSP.
 mem::Reset serverWorldReset{"world relight", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
 mem::Reset clientStateReset{"world relight", mem::ResetEvent::ClientWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
 

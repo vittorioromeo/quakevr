@@ -70,7 +70,7 @@ def main():
     for header in ("server.h", "client.h"):
         for unit in ("mathlib.c", "common.c", "cmd.c", "main_sdl.c", "con_print.c"):
             check(unit, f'#include "{header}"', f"{header} is unavailable")
-    for unit in ("sv_user.c", "steam.c", "image_pixels.c", "alias_normals.c"):
+    for unit in ("sv_user.c", "steam.c", "image_pixels.c", "alias_settings.c"):
         check(unit, '#include "image.h"', "Image loading and encoding belong to the client")
     for unit in ("sv_user.c", "cvar.c"):
         check(unit, '#include "vr/vr_api_client.h"', "Wrong side for vr_api_client.h")
@@ -105,6 +105,7 @@ def main():
     check("vr/vr_server.cpp", player + "auto lookup = &qvr::progs::loopbackPlayer;")
     for retired in ("localPlayer", "playerEdict", "seatPlayer", "hostSlot"):
         check("vr/vr_server.cpp", player + f"auto lookup = &qvr::progs::{retired};", "no member named")
+    check("vr/vr_server.cpp", '#include "vr_visor.hpp"', "Visor belongs to the client")
     check("vr/vr_server.cpp", '#include "vr_trace_client.hpp"', "Client-only header")
     check(client, '#include "server.h"', "server.h is unavailable")
     check("vr/vr_server.cpp", '#include "client.h"', "client.h is unavailable")
@@ -236,7 +237,7 @@ def main():
         check("vr/vr_handfit.cpp", '#include "' + name + '"', "Unavailable in this module")
     check("vr/vr_handfit.cpp", '#include "render.h"\nauto test = &r_refdef;', "undeclared identifier")
     check(client, seat + 'struct Huge { char x[65536]; }; PerSeat<Huge, Lifetime::Client, Replication::Local> value{"test"};', "Use lazy storage")
-    check(client, seat + 'void f(const SeatCtx& view) { view.seat().index = 2; }', "returns a const value")
+    check(client, seat + 'void f(const SeatCtx& view) { view.seat().refdefSet = true; }', "returns a const value")
     connection = '#include "vr_connection.hpp"\nusing namespace qvr::seat;\n'
     for unit in (client, "vr/vr_handfit.cpp"):
         check(unit, connection, "PerConnection belongs to the server")
@@ -252,9 +253,19 @@ def main():
     check("game/vr_propguns_test.cpp", "#define QVR_NO_TESTS\n" + probes + "\nauto fn = &qvr::viewprobes::ownGunLook;", "viewprobes")
 
 
+    for unit in ("vr/vr_server.cpp", "game/vr_carry.cpp"):
+        check(unit, '#include "render.h"\nauto view = &r_refdef;', "undeclared identifier")
+    check("vr/vr_server.cpp", '#include "vr_shared_world.hpp"\nqvr::seat::SharedWorld<int, qvr::seat::Replication::Authoritative, qvr::mem::ResetEvent::ClientWorld> state{"bad"};', "world state cannot follow")
+    check("vr/vr_lighter.cpp", '#include "vr_seat_ctx.hpp"\nvoid f(const qvr::SeatCtx& s){ s.mutableSeat().index = 2; }', "const-qualified")
+    check("vr/vr_server.cpp", '#include "vr_local_sink.hpp"\nstruct Bad { ~Bad() {} }; qvr::seat::LocalSink<Bad> sink;', "non-owning callback")
+    check("vr/vr_server.cpp", '#include "vr_mem_reset.hpp"\nvoid f(const int& a){ qvr::mem::reconstruct(a); }', "reset requires")
+    check("vr/vr_server.cpp", '#include "vr_platform.h"\nauto f=&qvr::plat::glCurrentContext;', "no member named")
+    check("game/vr_carry.cpp", '#include "vr_hotmodels.hpp"\n#include "vr_pouch_capacity.hpp"')
+    check("game/vr_carry.cpp", '#include "vr_hotsources.hpp"', "Visible heat sources belong to the client")
+    check("game/vr_carry.cpp", '#include "vr_pouchitems.hpp"', "Pouch layout belongs to the client")
     # Match the inventory against the non-LTO Windows development build.
     # A compilation database alone is also useful on a clean checkout.
-    if (ROOT / "build/win-release/build.ninja").exists():
+    if "--require-symbols" in sys.argv or (ROOT / "build/win-release/build.ninja").exists():
         subprocess.run([sys.executable, str(Path(__file__).with_name("boundary_symbols.py"))], check=True)
 
 if __name__ == "__main__":

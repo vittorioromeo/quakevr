@@ -10,6 +10,7 @@
 #include "vr_clientprefs.hpp"
 #include "vr_display_notice.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_brushes.hpp"
 #include "vr_water.hpp"
 #include "vr_permdecals.hpp"
 #include "vr_drips.hpp"
@@ -103,7 +104,11 @@ void attachLocalView()
             VR_ClientReliableStats,
             audio::reportLoops,
             clientprefs::joined,
-            brushlight::sync,
+            []
+    {
+        brushes::syncLayouts();
+        brushlight::sync();
+    },
             water::finishLoads,
             clearClients,
             beforeSpawn,

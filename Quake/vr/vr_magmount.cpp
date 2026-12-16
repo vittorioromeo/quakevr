@@ -1,3 +1,6 @@
+#include "vr_pouch_capacity.hpp"
+#include "tunables/vr_tunables_misc_n.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "q_types.h"
 #include "q_defs.h"
 #include "common.h"
@@ -100,3 +103,20 @@ qmodel_t* loadedModel(ViewModelEntry& e, const char* name, int generation)
     return m;
 }
 } // namespace qvr
+
+namespace qvr::pouchitems
+{
+// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount: the weapon's clip size,
+// WeaponIdToBaseClipSize). The client has no weapons table: the nailgun's, the super nailgun's and the lightning gun's
+// clips (QC VR_WEAPONS[].clip) as constants; vr_systems_test 58 checks them against the server's (roundsPerMag).
+constexpr int nailgunClip = 24, superNailgunClip = 36, lightningClip = 36;
+int           roundsPerMag(int kind)
+{
+    // (sysauditB2: the nail pistol's from its magazine size, as QC's VR_NailPistol_MagSize)
+    if (kind & 16)
+    {
+        return za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f));
+    }
+    return (kind & 7) == 2 ? nailgunClip : (kind & 7) == 3 ? superNailgunClip : lightningClip;
+}
+} // namespace qvr::pouchitems

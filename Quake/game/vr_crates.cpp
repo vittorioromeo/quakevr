@@ -1,6 +1,7 @@
 // vr_crates.cpp -- the game code of QuakeC's vr_crates.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "console.h"
 #include "vr_dynamite.h"
 #include "vr/vr_crates.hpp"
 #include "vr/vr_server_ctx.hpp"

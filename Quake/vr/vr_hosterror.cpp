@@ -33,6 +33,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_timescale.hpp"
+#include "vr_toolact.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
 namespace qvr::hosterror
@@ -99,7 +100,8 @@ void arm()
 
     // As SV_Physics runs the player: its turn in the player's time, a profile scope, and (against the rule, on purpose)
     // a cvar overridden across the call into QuakeC.
-    const cvars::Override knob{vr_debug_snd, vr_debug_snd.value + 1.f};
+    const cvars::Override    knob{vr_debug_snd, vr_debug_snd.value + 1.f};
+    const toolact::HostScope tool{0};
     VR_ProfileBegin("vr_hosterror_test");
     const double world = VR_PhysicsEntityBegin(player, 1);
     test.pairOpened    = world > 0.0;
@@ -124,6 +126,7 @@ void checkAfter()
                u.muzzleShift ? "set" : "unset",
                u.profileScopes,
                u.profileLeft);
+    check(!toolact::serving() && !toolact::actor(), "the aborted tool action released its player");
     check(u.errors == test.errorsBefore + 1, "the error ran VR_OnHostError once");
     check(!sv.active, "the error ended the server");
     check(u.overrides == 1, "it put back the cvars::Override the error jumped out of");
@@ -195,6 +198,7 @@ extern "C" void VR_OnHostError(void)
     using namespace qvr;
     hosterror::Unwound& u = hosterror::unwound;
     ++u.errors;
+    toolact::onHostError();
     u.overrides     = cvars::Override::putBackAll();
     u.timescalePair = timescale::onHostError();
     u.muzzleShift   = physics::onHostError();

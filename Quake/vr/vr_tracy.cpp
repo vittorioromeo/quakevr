@@ -332,7 +332,7 @@ struct PresetValue
 };
 // Memory detail stays off: its allocation events cost about 5 ms of CPU a frame in a fight (combat_48: busy p50 7.4 ms
 // against 2.5; archive/ROUND22.md, "Tracy coverage"). Turn it on by hand for an allocation capture, not a timing one.
-const PresetValue presetValues[] =
+constexpr PresetValue presetValues[] =
     {{&gpuEnabled, 1.f}, {&gpuDetail, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f}, {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
 void preset()
 {

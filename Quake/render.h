@@ -119,7 +119,7 @@ typedef struct entity_s
 // refresh
 //
 
-#ifndef QVR_SHARED_TU // QVR: entity layout is shared, renderer entry points and current eye are not
+#if !defined(QVR_SHARED_TU) && !defined(QVR_SERVER_TU) // QVR: entity layout is shared, renderer entry points and current eye are not
 extern	refdef_t	r_refdef;
 extern vec3_t	r_origin, vpn, vright, vup;
 

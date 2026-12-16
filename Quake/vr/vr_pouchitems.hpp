@@ -15,6 +15,9 @@
 // (vr_ammo_pouch_wobble, _each, _freq, _settle, _intensity; Debug's Wobble Test shakes it).
 
 #pragma once
+#if defined(QVR_SERVER_TU) || defined(QVR_SHARED_TU)
+    #error "Pouch layout belongs to the client"
+#endif
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -42,7 +45,6 @@ struct Shape
 inline constexpr float  magTop = 2.9f;
 [[nodiscard]] glm::vec2 magSlot(int kind, int j, int n);
 [[nodiscard]] int       magsShown(int kind, int left);
-[[nodiscard]] int       roundsPerMag(int kind); // a full magazine's rounds, kinds 2..4 (+16: the nail pistol's)
 
 struct Item
 {

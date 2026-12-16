@@ -795,11 +795,13 @@ static void NET_RoomCode_f (void)
 		return;
 	}
 	Con_Printf ("Room code: %s\n", room.code);
+#ifndef QVR_DEDICATED
 	if (!isDedicated && Cmd_Argc () > 1 && !Q_strcmp (Cmd_Argv (1), "copy"))
 	{
 		if (SDL_SetClipboardText (room.code) == 0)
 			Con_Printf ("(copied to the clipboard)\n");
 	}
+#endif
 }
 
 

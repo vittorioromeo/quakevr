@@ -1705,14 +1705,21 @@ void Host_Init (void)
 	VR_StepBegin ("cvars, commands, gfx.wad"); // QVR
 	// QVR END
 	Host_InitLocal ();
-	W_LoadWadFile (); //johnfitz -- filename is now hard-coded for honesty
+	// QVR BEGIN: UI pictures and input are local to the interactive host.
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		W_LoadWadFile ();
+#endif
 	VR_TimeMark ("cvars, commands, gfx.wad"); // QVR
 	VR_StepBegin ("console, progs, models, net, server init"); // QVR
+#ifndef QVR_DEDICATED // QVR: interactive host only
 	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		Key_Init ();
 		Con_Init ();
 	}
+#endif // QVR: interactive host
+	// QVR END
 	PR_Init ();
 	VR_LoadBasePalette (); // QVR: model builders also run on dedicated hosts
 	Mod_Init ();
@@ -1724,8 +1731,10 @@ void Host_Init (void)
 	VR_Init (); // QVR
 	VR_TestCommands (); // QVR: command tests also run on hosts without a view
 	VR_MpTestInit (); // QVR BEGIN: host harness runs before optional local diagnostics
+#ifndef QVR_DEDICATED // QVR: interactive host only
 	if (Host_HasClient ())
 		VR_MpTestViewInit ();
+#endif // QVR: interactive host
 	// QVR END
 	VR_ServerStatusInit (); // QVR: vr_sv_status_now (vr/vr_svstatus.cpp)
 	VR_TimeMark ("VR init (cvars, commands)"); // QVR
@@ -1734,6 +1743,7 @@ void Host_Init (void)
 	// QVR END
 	Con_Printf ("Exe: " __TIME__ " " __DATE__ " (%s %d-bit)\n", SDL_GetPlatform (), (int)sizeof(void*)*8);
 
+#ifndef QVR_DEDICATED // QVR: interactive host only
 	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		VR_StepBegin ("colormap, view, menu init"); // QVR
@@ -1782,6 +1792,7 @@ void Host_Init (void)
 		VR_TimeMark ("audio, status bar, client, lists, mods"); // QVR
 	}
 
+#endif // QVR: interactive host
 	LOC_Init (); // for 2021 rerelease support.
 
 	Hunk_AllocName (0, "-HOST_HUNKLEVEL-");
@@ -1801,6 +1812,7 @@ void Host_Init (void)
 		Cvar_SetValueQuick (&map_checks, 1.f);
 	}
 
+#ifndef QVR_DEDICATED // QVR: interactive host only
 	if (Host_HasClient ()) // QVR: no local view on dedicated hosts
 	{
 		// 2026 update compat: enable scr_usekfont (for word wrapping) in case mg3 is used with original id1 data.
@@ -1820,6 +1832,7 @@ void Host_Init (void)
 		// QVR END
 	}
 
+#endif // QVR: interactive host
 	if (!Host_HasClient ()) // QVR: dedicated startup does not need client state
 	{
 		// QVR BEGIN: a dedicated server's defaults -- no player can pause the game for everyone (pausable 0) --
