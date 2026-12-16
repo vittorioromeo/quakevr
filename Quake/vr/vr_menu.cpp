@@ -4219,7 +4219,7 @@ za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
                     continue;
                 for (const Item& item : items(p))
                 {
-                    if (!canFavorite(item) || name != item.cvar->name || (item.vrHidden && vrActive()))
+                    if (!canFavorite(item, p) || name != item.cvar->name || (item.vrHidden && vrActive()))
                         continue;
                     Item copy   = item;
                     copy.level  = LevelStandard;
@@ -6417,7 +6417,7 @@ bool shortcutAction(const Item& item, bool pin, bool reset, int source)
         menuPages.done[source] = false;
         return true;
     }
-    if (pin && canFavorite(item) && !worldPanelPage(ui().page))
+    if (pin && canFavorite(item, ui().page) && !worldPanelPage(ui().page))
     {
         rememberShortcut(menuPages.favorites, item.cvar->name, 4096, true, ui().page == pageIndex(pageSearch) ? source : -1);
         menuPages.done[pageIndex(pageFavorites)] = false;
@@ -6625,7 +6625,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         pushRowColor(1.f, 1.f, 1.f, 0.5f);
     }
     M_PrintEx(labelX, y, dim, item.label);
-    if (canFavorite(item) && m_state == m_vr && !worldPanelPage(ui().page))
+    if (canFavorite(item, ui().page) && m_state == m_vr && !worldPanelPage(ui().page))
     {
         drawFavorite(item, midPos - 9.f, y8 + 4.f, selected);
     }

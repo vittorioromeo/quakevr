@@ -2208,6 +2208,9 @@ void freeOffWall(hands::State& s)
 
 void setAds(bool on, const char* by)
 {
+    if (on && vr_flat_block_ads_reload.value &&
+        (flatreload::busy(0) || flatreload::busy(1) || flatprocreload::busy(0) || flatprocreload::busy(1)))
+        return;
     if (on == st().ads)
     {
         return;

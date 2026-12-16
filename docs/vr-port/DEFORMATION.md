@@ -368,7 +368,7 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   distance jittered (-0.22..+0.12 r, and one in five pushed in by 0.2 r more), all scaled by `vr_geomod_roughness`.
   The seed is the hit point (quarter units), the normal and the radius, so the same blast always makes the same crater
   (`geomodx det`: the same brush hash on two fresh maps).
-- **Spread over frames:** blasts are queued, at most 8. One step runs per server frame: promote, merge, cut (then
+- **Spread over frames:** blasts queue in order up to the remaining map box budget. Only the active job holds working buffers. One step runs per server frame: promote, merge, cut (then
   rubble), merge the cut. The carve keeps Path 3's all-or-none rule: a cut that does not fit changes nothing.
 - **Brush budget:** the cap stays at 1024 (QVR_BRUSH_MAX_SLOTS). Raising it costs about 8 MB of lightmap per 1024
   slots, so that is his call. A blast is refused ("full", nothing done) when fewer than `vr_geomod_blast_reserve` (160)

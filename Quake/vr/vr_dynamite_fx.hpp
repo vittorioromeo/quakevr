@@ -6,7 +6,9 @@ namespace qvr::dynamite
 {
 // End of the unburnt portion on the drawn model, without the cosmetic spring.
 [[nodiscard]] bool referenceTip(int number, glm::vec3& tip);
-void               frame();      // once per seat, after carried models follow the hands
-void               drawOpaque(); // each eye
-void               endFrame();   // drop props gone from every seat and silence their loops
+// Classic explosion events carry a position only. Match a recently drawn prop for cosmetic scaling.
+[[nodiscard]] float blastScale(const glm::vec3& at);
+void                frame();      // once per seat, after carried models follow the hands
+void                drawOpaque(); // each eye
+void                endFrame();   // drop props gone from every seat and silence their loops
 } // namespace qvr::dynamite

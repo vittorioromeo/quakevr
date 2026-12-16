@@ -1132,7 +1132,7 @@ const Item* searchSource(int r)
     const Item& item = rows[e.sourceRow];
     if (item.cvar != e.cvar || !item.label || e.label != item.label)
         return nullptr;
-    return canFavorite(item) ? &item : nullptr;
+    return canFavorite(item, e.page) ? &item : nullptr;
 }
 
 bool searchEditable(const Item& item)

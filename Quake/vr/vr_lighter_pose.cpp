@@ -251,16 +251,23 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         drawOther(p, q, lighter::frame(), ve, lighter::scale());
         magholster::highlight(ve, lighter::hovered());
     }
+    glm::vec3 belt;
+    glm::quat turn;
+    mount(s, belt, turn);
+    const glm::vec3 anchor = belt + turn * bottom * lighter::scale();
+    if (ve.visible)
+        magholster::gearMount(magholster::Gear::Lighter,
+                              anchor,
+                              turn * glm::vec3{1, 0, 0},
+                              turn * glm::vec3{0, 0, 1},
+                              lighter::scale());
     if (!ve.visible || (lighter::heldHand() < 0 && !lighter::loose()) || vr_lighter_cord.value == 0.f)
     {
         c.cord.hide();
         magholster::gearCord(magholster::Gear::Lighter).hide();
         return;
     }
-    glm::vec3 belt;
-    glm::quat turn;
-    mount(s, belt, turn);
-    const glm::vec3 anchor = belt + turn * bottom * lighter::scale(), tail = p + q * bottom * lighter::scale();
+    const glm::vec3 tail = p + q * bottom * lighter::scale();
     if (vr_lighter_cord.value != 2.f)
     {
         c.cord.hide();

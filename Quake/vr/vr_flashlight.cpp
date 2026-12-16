@@ -3002,6 +3002,11 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         }
     }
     flashlightPlace(ve, drawn, hover);
+    magholster::gearMount(magholster::Gear::Lamp,
+                          modelPointAt(drawnMount, shape().cap),
+                          drawnMount.rot * glm::vec3{0, 0, 1},
+                          drawnMount.rot * glm::vec3{1, 0, 0},
+                          units::worldScale());
     if (flatplay::active() && vr_flat_flashlight_hide.value != 0.f)
     {
         ve.visible = false; // (flatscreen play: worn at the eyes, its model only got in the way; the beam and light

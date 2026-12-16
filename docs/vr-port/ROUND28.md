@@ -12719,6 +12719,9 @@ Dedicated CI now checks remaining native engine and game imports of client-only 
 
 Windows dev, both release checks, Android, dedicated, 597 standalone compilations and architecture checks passed. Model space 837, resets 42, tuning 39 and 15 stages, browser 11, lookup 9, campaign 19 and listen 18, dedicated 25, lockstep 20, seat matrices 10 and 9 passed. The flatscreen start foothold probe passed. Injected movement still reached server velocity on frame one, view position on frame two and mouse yaw reached client, server and view on frame one.
 
+### 2026-12-16 - Flatscreen test follow-up
+
+Update Highlights checks scenarios without switching campaigns (Escape in E5M1). Run Setup pins are ignored. Dry kelp-only floors need actual roots to shed clippings (MGE4M1 wstone_08_JM). Thin rungs and recessed landings work in start. Flatscreen gets Block Aim During Reload, lighter hand pitch/yaw/roll, and stronger drag for heavy loads. Passive pickups respect client gear and force-grab reservations (systems 77). Both views get gear clips and a short faceted blast with settling dust. A recent visible dynamite prop supplies cosmetic scale where the network event has only a position. Blast work queues up to remaining map capacity with only one active workspace.
 ### World contents and host diagnostics (2026-12-16)
 
 The current world's liquid and teleporter checks now live outside rendering. Compiled hull samples for worker navigation and door frames ignore mutable floods. The save/load test checks the same point as compiled rock and as live liquid. Water UI including split views 16/16, flood suite 21/21, multiplayer floods 10/10 and doors 27/27.

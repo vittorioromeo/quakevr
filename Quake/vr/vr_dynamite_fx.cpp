@@ -39,6 +39,7 @@ struct Cord
     int            n{};
     glm::vec3      path[segments + 1]{};
     int            frame{-1};
+    bool           bundle{};
     glm::vec3      last{0.f}, lag{0.f}, speed{0.f};
     glm::vec3      origin{0.f}, x{0.f}, y{0.f}, z{0.f};
     float          scale{}, left{}, pulse{};
@@ -328,6 +329,7 @@ bool pose(Cord& c, const entity_t& e)
     c.z        = z;
     c.scale    = scale;
     c.uploaded = false;
+    c.bundle   = !q_strcasecmp(e.model->name, "progs/vr_dynbundle.mdl");
     c.origin   = geom::vec(m + 12) - x * hdr->scale_origin[0] - y * hdr->scale_origin[1] - z * hdr->scale_origin[2];
     c.left     = 1.f - (e.qvr_fuse & 127) / 127.f;
     return true;
@@ -425,6 +427,25 @@ gfx::TubeBatch build(const Cord& c)
 }
 
 } // namespace
+
+float blastScale(const glm::vec3& at)
+{
+    float nearest = 16.f * 16.f, scale = 1.f;
+    for (const Prop& p : state.props)
+    {
+        const auto& c = p.seats[CL_SeatIndex()];
+        if (c.frame < 0 || c.frame < host_framecount - 1)
+            continue;
+        const auto  d         = c.origin - at;
+        const float distance2 = glm::dot(d, d);
+        if (distance2 < nearest)
+        {
+            nearest = distance2;
+            scale   = c.bundle ? 1.65f : 1.2f;
+        }
+    }
+    return scale;
+}
 
 bool referenceTip(int number, glm::vec3& tip)
 {

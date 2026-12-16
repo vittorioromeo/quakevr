@@ -15141,6 +15141,33 @@ QVR_TOGGLE(vr_flat_crouch_swim,
            "Crouch Keys Swim Down",
            "Playing on the desktop screen (-flatscreenmode), in water: on, the crouch keys (C and Left Ctrl) also swim down, as "
            "C did before it crouched; off, they only crouch (vr_flat_crouch_swim).")
+QVR_TOGGLE(vr_flat_block_ads_reload,
+           "Block Aim During Reload",
+           "Ignore new aim and zoom presses during a reload. Turn off to allow aiming to cancel the animation.")
+QVR_SLIDER(vr_flat_lighter_pitch,
+           "Lighter Hand Pitch",
+           -45.f,
+           45.f,
+           1.f,
+           "%.0f deg",
+           noExt,
+           "Flatscreen wrist adjustment in degrees, mirrored between hands where appropriate.")
+QVR_SLIDER(vr_flat_lighter_yaw,
+           "Lighter Hand Yaw",
+           -45.f,
+           45.f,
+           1.f,
+           "%.0f deg",
+           noExt,
+           "Flatscreen wrist adjustment in degrees, mirrored between hands where appropriate.")
+QVR_SLIDER(vr_flat_lighter_roll,
+           "Lighter Hand Roll",
+           -45.f,
+           45.f,
+           1.f,
+           "%.0f deg",
+           noExt,
+           "Flatscreen wrist adjustment in degrees, mirrored between hands where appropriate.")
 QVR_CYCLE(
     vr_flat_aim_mode,
     "Right Click Ironsight",
