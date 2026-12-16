@@ -24,8 +24,14 @@ extern "C"
         unsigned    color;
     }; // layout of ___tracy_source_location_data
     void VR_TracyBeginLoc(const struct vr_tracy_loc* loc); // static location, no per-call allocation
-    void VR_TracyQCProgs(void);            // the running qcvm loaded progs: build its per-function source locations
-    void VR_TracyQC(const void* function); // a dfunction_t of the running qcvm (function or builtin) is entered
+    void VR_TracyQCProgs(const void* vm,
+                         const void* functions,
+                         int         count,
+                         const char* (*lookup)(int),
+                         const char* (*builtin)(int)); // the running qcvm loaded progs: build its per-function source locations
+    void VR_TracyQC(const void* vm,
+                    const void* functions,
+                    int         index); // a dfunction_t of the running qcvm (function or builtin) is entered
     void VR_TracyQCEnd(void);
     void VR_TracyDisplay(double ms, int missed);
     void VR_TracyPlot(const char* name, double value);
@@ -82,12 +88,23 @@ static inline void VR_TracyBeginAt(const char* name, const char* file, unsigned 
     (void)file;
     (void)line;
 }
-static inline void VR_TracyQCProgs(void)
+static inline void VR_TracyQCProgs(const void* vm,
+                                   const void* functions,
+                                   int         count,
+                                   const char* (*lookup)(int),
+                                   const char* (*builtin)(int))
 {
+    (void)vm;
+    (void)functions;
+    (void)count;
+    (void)lookup;
+    (void)builtin;
 }
-static inline void VR_TracyQC(const void* function)
+static inline void VR_TracyQC(const void* vm, const void* functions, int index)
 {
-    (void)function;
+    (void)vm;
+    (void)functions;
+    (void)index;
 }
 static inline void VR_TracyQCEnd(void)
 {
@@ -154,8 +171,8 @@ static inline void VR_TracyAllocationWindow(int enter)
     #define VR_TracyBeginAt(name, file, line)     ((void)0)
     #define VR_TracyThreadName(name)              ((void)0)
     #define VR_TracyText(text)                    ((void)0)
-    #define VR_TracyQCProgs()                     ((void)0)
-    #define VR_TracyQC(function)                  ((void)0)
+    #define VR_TracyQCProgs(...)                  ((void)0)
+    #define VR_TracyQC(...)                       ((void)0)
     #define VR_TracyQCEnd()                       ((void)0)
     #define VR_TracyDisplay(ms, missed)           ((void)0)
     #define VR_TracyPlot(name, value)             ((void)0)

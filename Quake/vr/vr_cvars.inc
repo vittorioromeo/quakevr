@@ -1703,6 +1703,7 @@ QVR_CVAR(vr_props_version, "50", CVAR_ARCHIVE)           // the held object sett
 QVR_CVAR(vr_explobox_physics, "1", CVAR_ARCHIVE | QVR_RULE)         // 1: pushed, tipped, carried by hand (never force grabbed); 0: fixed in place (id's)
 QVR_CVAR(vr_explobox_impact, "14", CVAR_ARCHIVE | QVR_RULE)         // m/s: a box hitting something this hard is damaged, more the harder (0: never): dropped from 85 units or more (Quake's gravity); tipped over, its top lands at 11
 // Toolgun dynamite. Server rules, applied to new sticks when they spawn.
+QVR_CVAR(vr_dynamite_world, "1", CVAR_ARCHIVE | QVR_RULE) // campaign supplies and generated crate contents, next map
 QVR_CVAR(vr_dynamite_fuse, "4", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_dynamite_bundle_fuse, "6", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_dynamite_damage, "150", CVAR_ARCHIVE | QVR_RULE)

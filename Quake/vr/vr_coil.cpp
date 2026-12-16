@@ -666,12 +666,12 @@ bool Cord::build(const glm::vec3&           eye,
     }
 
     // The detail by how far it is: segments a turn and sides round the wire.
-    float nearest = 1e9f;
+    float nearest2 = 1e18f;
     for (const glm::vec3& p : pos_)
     {
-        nearest = za::min(nearest, glm::distance(p, eye));
+        nearest2 = za::min(nearest2, glm::dot(p - eye, p - eye));
     }
-    const float metres  = nearest / m2u;
+    const float metres  = za::sqrt(nearest2) / m2u;
     const int   perTurn = metres < 0.6f ? 8 : metres < 1.2f ? 6 : 4;
     const int   sidesAt = style_.braid    ? (metres < 0.6f   ? 10
                                              : metres < 1.5f ? 8
@@ -716,10 +716,12 @@ bool Cord::build(const glm::vec3&           eye,
         if (glm::distance(lp, centre) < l.radius + reach)
         {
             lights.pushBack({&l, lp, geom::vec(l.color) / 128.f, l.radius});
+            if (lights.size() == 4)
+                break; // lampAt consumes only the first four
         }
     }
 
-    const int numLights = za::min(static_cast<int>(lights.size()), 4);
+    const int numLights = static_cast<int>(lights.size());
     if (style_.chain)
     {
         const bool useRest = style_.anchorFirst && nodeAlong_.size() == pos_.size() && segs > 0 && nodeAlong_.back() > 1e-3f;

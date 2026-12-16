@@ -12736,6 +12736,11 @@ The impact sample catalogue and grunt choices are shared. Local rubble playback,
 
 Voice 38/38, geomodx 26/26, islands 7/7, multiplayer climbing 14/14, rope climbing 12/12, prop grip 11/11 and dedicated 25/25. Windows, both release checks, Android, dedicated, 607 standalone compilations, 43 direct consumer checks and architecture checks passed. The dedicated engine/game inventory fell to 21, the client-free diagnostic link to 140 unresolved symbols.
 
+### 2026-12-16 - Campaign supplies and Tracy
+
+Dynamite in Campaigns (vr_dynamite_world, server rule, next map) adds a stick near the E1M1 start, occasional supplies by pickups and crates, and rare bundles. Generated wooden crates can carry a saved reward. Solo and co-op, excluding Melee Only. Scripted content and tool spawns stay independent. Regression in Misc/quakevr/campaign_supplies_test.sh.
+
+Restored release-tracy after the split by passing the VM identity, function table, name lookups and indices from the VM side. Reused the initial arm solver sample circle, added compact conservative web sweep bounds and stopped collecting rope lights beyond the four used.
 ### Shared model loading checkpoint (2026-12-16)
 
 - Shared head geometry, MD5 hand validation and enemy armour generation now serve dedicated collision and local rendering. Glove shells, visual model copies and GPU uploads stay on the client. Corrected skin offsets for generated armour. The armour screenshot test forces a fresh draw before capture.

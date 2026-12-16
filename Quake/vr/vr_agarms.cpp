@@ -93,10 +93,25 @@ constexpr float armClearMost = 20.f; // ... at most this much (degrees)
 constexpr float armClearHeldMost = 6.f; // ... a hand on a weapon or its grip at most this much (its grip kept: a tucked arm reads better)
 constexpr float stretchEase = 0.12f; // seconds: the IK stretch's most eased to a new class's (Targets::stretch)
 constexpr float reachMost = 0.97f; // a wrist within this share of the arm's length of its shoulder (straighter: snapping)
-constexpr float elbowMost  = 155.f;             // degrees: an elbow's most bend
-constexpr float onIn       = 0.12f;             // seconds: posed arms easing in from the animation's
-constexpr float onOut      = 0.2f;              // ... and back out (a death, a stale pose)
-constexpr int   numSamples = 36;                // the elbow's places tried round its circle
+constexpr float elbowMost  = 155.f; // degrees: an elbow's most bend
+constexpr float onIn       = 0.12f; // seconds: posed arms easing in from the animation's
+constexpr float onOut      = 0.2f;  // ... and back out (a death, a stale pose)
+constexpr int   numSamples = 36;    // the elbow's places tried round its circle
+// All arms use the same initial circle. Only the subsequent refinement angles vary.
+struct Circle
+{
+    glm::vec2 sample[numSamples];
+    Circle()
+    {
+        for (int i = 0; i < numSamples; ++i)
+        {
+            const float phi = 2.f * pi * static_cast<float>(i) / static_cast<float>(numSamples);
+            sample[i]       = {za::cos(phi), za::sin(phi)};
+        }
+    }
+};
+const Circle elbowCircle;
+
 constexpr glm::vec3 hangDir{0.3f, 0.15f, -1.f}; // a free arm's wrist from its shoulder (chest space; the left's, y mirrored)
 constexpr float hangOut = 0.35f; // ... its y with vr_agarms_arm_clear (the rest pose's upper arms' 18 degrees out)
 constexpr glm::vec3 elbowPref{-0.3f, 0.45f, -1.f}; // an elbow's way from its shoulder: down, out, a little back (the left's)
@@ -864,11 +879,11 @@ ArmOut solveArmOnce(const Side&      sd,
     // the upper arm from the rest's carried along the shortest arc onto it, as shoulderPast's swing-twist, cheaper)
     const glm::vec3 uK = o.K.rot * glm::normalize(sd.E - sd.S), hK = o.K.rot * sd.hinge;
     const float     coneCos = za::cos(lim.cone), twistCos = za::cos(lim.twistMost);
-    const float     armR  = sd.armR;
-    const auto      terms = [&](float phi)
+    const float     armR    = sd.armR;
+    const auto      termsAt = [&](float cosine, float sine)
     {
         Terms           t{};
-        const glm::vec3 E = C + rho * (za::cos(phi) * e1 + za::sin(phi) * e2);
+        const glm::vec3 E = C + rho * (cosine * e1 + sine * e2);
         if (lim.limits)
         {
             // (the upper arm past its shoulder's cone or twisted past its limit)
@@ -959,17 +974,15 @@ ArmOut solveArmOnce(const Side&      sd,
         }
         return t;
     };
-    const auto cost = [&](float phi)
-    {
-        const Terms t = terms(phi);
-        return t.wrist + t.pole + t.shoulder + t.prev + t.body + t.limit;
-    };
-    int   best  = 0;
-    float bestC = 1e30f;
-    float cs[numSamples];
+    const auto terms = [&](float phi) { return termsAt(za::cos(phi), za::sin(phi)); };
+    const auto sum   = [](const Terms& t) { return t.wrist + t.pole + t.shoulder + t.prev + t.body + t.limit; };
+    const auto cost  = [&](float phi) { return sum(terms(phi)); };
+    int        best  = 0;
+    float      bestC = 1e30f;
+    float      cs[numSamples];
     for (int i = 0; i < numSamples; i++)
     {
-        cs[i] = cost(2.f * pi * static_cast<float>(i) / static_cast<float>(numSamples));
+        cs[i] = sum(termsAt(elbowCircle.sample[i].x, elbowCircle.sample[i].y));
         if (cs[i] < bestC)
         {
             bestC = cs[i];

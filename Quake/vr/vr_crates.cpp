@@ -24,6 +24,9 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_crates.hpp"
+#include "vr_server_ctx.hpp"
+#include "vr_api_content.h"
+#include "cvars/vr_cvars_misc_d.hpp"
 
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -114,12 +117,17 @@ struct Rng
 
 using geom::vec;
 
+[[nodiscard]] trace_t sweepBox(vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int mode, edict_t* pass)
+{
+    return SV_Move(start, mins, maxs, end, mode, pass);
+}
+
 // The player's box (Quake's hull 1) from `a` to `b`, the level only.
 [[nodiscard]] trace_t tracePlayer(const glm::vec3& a, const glm::vec3& b)
 {
     vec3_t start{a.x, a.y, a.z}, end{b.x, b.y, b.z};
     vec3_t mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
-    return SV_Move(start, mins, maxs, end, MOVE_NOMONSTERS, qcvm->edicts);
+    return sweepBox(start, mins, maxs, end, MOVE_NOMONSTERS, qcvm->edicts);
 }
 
 [[nodiscard]] const qmodel_t* serverModel(const char* name)
@@ -1259,6 +1267,128 @@ void rest(edict_t* e, const glm::mat3& axes, const glm::vec3& centre, const glm:
 }
 
 } // namespace
+
+Supplies supplies(const ServerCtx& ctx)
+{
+    Supplies result;
+    if (!vr_dynamite_world.value || !ctx.world || !q_strncasecmp(ctx.mapName, "vr", 2) ||
+        debris::inList("start end dm1 dm2 dm3 dm4 dm5 dm6 hub", ctx.mapName) ||
+        debris::worldspawnValue("_vr_dynamite") <= 0.f)
+        return result;
+
+    // A separate stream never changes crate placement, the ammo table or game randomness.
+    Rng rng{hashString(ctx.mapName) ^ (static_cast<za::U64>(VR_ActiveCampaign() + 1) * 0x94D049BB133111EBull) ^
+            static_cast<za::U64>(srvrandom::mapSeed())};
+    for (za::SizeT i = 0; i < placements.size(); ++i)
+    {
+        if (placements[i].model == barrelModel || hasCrowbar(static_cast<int>(i)) || hasFlareGun(static_cast<int>(i)))
+            continue;
+        const float roll = rng.uniform();
+        if (roll < .005f && result.bundleCrate < 0)
+            result.bundleCrate = static_cast<int>(i);
+        else if (roll < .09f && result.stickCrate < 0)
+            result.stickCrate = static_cast<int>(i);
+    }
+
+    za::Vector<debris::Obstacle> avoid;
+    debris::gatherObstacles(avoid);
+    // Stand on a dry, level floor in the same room as the supplies. Keep clear of the full
+    // travel of doors and lifts, triggers, spawn points, monsters and the original pickups.
+    const auto place = [&](glm::vec3 start, glm::vec3 candidate, Supply kind)
+    {
+        if (worldtrace::serverLine(start, candidate).fraction < 1.f)
+            return false;
+        const auto floor = worldtrace::serverLine(candidate, candidate - glm::vec3{0, 0, 112});
+        if (vr_debug_crates.value >= 3.f)
+            Con_Printf("supplies: candidate %.1f %.1f %.1f -> %.1f\n", candidate.x, candidate.y, candidate.z, floor.endpos[2]);
+        if (floor.startsolid || floor.allsolid || floor.fraction >= 1.f || floor.plane.normal[2] < .96f)
+            return false;
+        // Leave the bottom above a sloped floor even at the outer edge of the clearance box.
+        const auto p = geom::vec(floor.endpos) + glm::vec3{0, 0, 6};
+        if (worldtrace::contents(p) != CONTENTS_EMPTY || worldtrace::serverLine(start, p).fraction < 1.f)
+            return false;
+        for (int i = 0; i < result.count; ++i)
+            if (glm::distance(p, result.loose[i].at) < 320.f)
+                return false;
+        for (const auto& block : avoid)
+            if (glm::all(glm::greaterThanEqual(p, block.lo)) && glm::all(glm::lessThanEqual(p, block.hi)))
+            {
+                if (vr_debug_crates.value >= 3.f)
+                    Con_Printf("supplies: clear of %s required\n", block.why);
+                return false;
+            }
+        vec3_t        at{p.x, p.y, p.z}, lo{-3, -3, -4.5f}, hi{3, 3, 7};
+        const trace_t clear = sweepBox(at, lo, hi, at, MOVE_NORMAL, nullptr);
+        if (clear.startsolid || clear.allsolid)
+        {
+            if (vr_debug_crates.value >= 3.f)
+                Con_Printf("supplies: no box clearance\n");
+            return false;
+        }
+        result.loose[result.count++] = {p, kind};
+        return true;
+    };
+    const bool intro = VR_ActiveCampaign() == 0 && !q_strcasecmp(ctx.mapName, "e1m1");
+    // Reserve the first slot for an early find. Later finds are spread across the map,
+    // preferring ammo, machinery and caches by secret entrances over arbitrary floors.
+    bool bundled = result.bundleCrate >= 0;
+    if (intro)
+    {
+        if (vr_debug_crates.value >= 3.f)
+            Con_Printf("supplies: introductory search\n");
+        for (const auto& anchor : avoid)
+        {
+            if (ZA_STRCMP(anchor.why, "info_player_start"))
+                continue;
+            const auto eye = (anchor.lo + anchor.hi) * .5f + glm::vec3{0, 0, 10};
+            // E1M1 opens north. Probe alternatives for replacement BSPs and different crate seeds.
+            for (float forward : {208.f, 240.f, 320.f, 416.f, 464.f})
+            {
+                for (float side : {32.f, -32.f, 0.f, 56.f, -56.f})
+                    if (place(eye, eye + glm::vec3{side, forward, 0}, Supply::Stick))
+                        break;
+                if (result.count)
+                    break;
+            }
+            break;
+        }
+    }
+    int attempts = 0;
+    for (const auto& anchor : avoid)
+    {
+        if (result.count >= 4 || attempts >= 96)
+            break;
+        const char* name   = anchor.why;
+        const bool  secret = !ZA_STRCMP(name, "trigger_secret");
+        if (!secret && ZA_STRCMP(name, "item_shells") && ZA_STRCMP(name, "item_spikes") &&
+            ZA_STRCMP(name, "item_rockets") && ZA_STRCMP(name, "item_cells") && ZA_STRCMP(name, "misc_explobox") &&
+            ZA_STRCMP(name, "misc_explobox2") && ZA_STRCMP(name, "vr_crate"))
+            continue;
+        if (rng.uniform() > (secret ? .55f : .12f))
+            continue;
+        const auto from  = (anchor.lo + anchor.hi) * .5f + glm::vec3{0, 0, 8};
+        const bool many  = !bundled && rng.uniform() < (secret ? .35f : .025f);
+        const int  first = static_cast<int>(rng.next() % 8);
+        for (int j = 0; j < 8; ++j)
+        {
+            const float a = (first + j) * .785398163f;
+            ++attempts;
+            if (place(from, from + glm::vec3{za::cos(a), za::sin(a), 0} * 72.f, many ? Supply::Bundle : Supply::Stick))
+            {
+                bundled |= many;
+                break;
+            }
+        }
+    }
+    if (vr_debug_crates.value)
+        for (int i = 0; i < result.count; ++i)
+            Con_Printf("supplies: %s at %.1f %.1f %.1f\n",
+                       result.loose[i].kind == Supply::Bundle ? "bundle" : "stick",
+                       result.loose[i].at.x,
+                       result.loose[i].at.y,
+                       result.loose[i].at.z);
+    return result;
+}
 
 int put(edict_t* e, int i)
 {

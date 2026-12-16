@@ -13,7 +13,9 @@ struct qgv_vr_crates
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[35];
+	int _33[2];
+	float deathmatch; // 35
+	int _36[32];
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
@@ -91,7 +93,9 @@ struct qgv_vr_crates
 	float cvarh_vr_prone_height; // 3152
 	int _3153[12];
 	float cvarh_vr_prop_impact_min_mass; // 3165
-	int _3166[371];
+	int _3166[232];
+	float cvarh_vr_run_meleeonly; // 3398
+	int _3399[138];
 	float cvarh_vr_snd_hit_layer; // 3537
 	int _3538[1627];
 	float vr_melee_blunt; // 5165

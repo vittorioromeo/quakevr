@@ -23,6 +23,10 @@
 #include "q_defs.h"
 #include "progs.h"
 
+namespace qvr
+{
+class ServerCtx;
+}
 namespace qvr::crates
 {
 
@@ -31,6 +35,26 @@ void reset();
 
 // Plans the crates for the map now loaded (after its entities spawned, the crates' models precached); how many.
 int plan();
+
+// Server-only campaign loot. Contents of generated crates travel with the crate in a save.
+enum class Supply
+{
+    None,
+    Stick,
+    Bundle
+};
+struct SupplySpot
+{
+    glm::vec3 at{};
+    Supply    kind{};
+};
+struct Supplies
+{
+    SupplySpot loose[4]{};
+    int        count{};
+    int        stickCrate{-1}, bundleCrate{-1};
+};
+[[nodiscard]] Supplies supplies(const ServerCtx& ctx);
 
 // Whether the last plan puts a crowbar on crate `i` (vr_crate_crowbar, vr_crate_crowbar_max: tops only, the top one of
 // a stack; deterministic as the layout).

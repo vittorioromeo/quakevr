@@ -10856,6 +10856,10 @@ QVR_TOGGLE(vr_debris_rocks, "Rocks", "Rocks on grass, dirt and rock, and by rock
 QVR_TOGGLE(vr_debris_bricks, "Bricks", "Bricks at the foot of brick walls. Next map.")
 
 // vr_menu_physics.inc: pageCrates
+QVR_TOGGLE_BYNAME(
+    vr_dynamite_world,
+    "Dynamite in Campaigns",
+    "Adds occasional sticks and rare bundles near supplies and inside generated crates. Applies on the next map in solo and cooperative play.")
 QVR_TOGGLE(vr_crates,
            "Crates",
            "Wooden crates, small and large, stand by the walls and in corners, some stacked two high: push them, "
