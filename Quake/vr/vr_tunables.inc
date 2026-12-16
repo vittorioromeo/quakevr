@@ -2421,7 +2421,7 @@ QVR_TUNABLE(vr_flat_kick_chamber_ease, "2") // The chamber's ease out (1 linear;
 QVR_TUNABLE(vr_flat_kick_extend_ease, "3") // The extension's ease out (1 linear; higher: snappier).
 QVR_TUNABLE(vr_flat_kick_retract_ease, "2") // The retraction's ease in and out (1 linear).
 QVR_TUNABLE(vr_flat_kick_recover_ease, "2") // The recovery's ease in and out (1 linear).
-QVR_TUNABLE(vr_flat_kick_cooldown, "0.7") // Seconds from one kick's start before the key kicks again (at least the whole kick).
+QVR_TUNABLE(vr_flat_kick_cooldown, "0.7") // Base seconds between kicks (at least the animation). Desktop scales 0.70 s to 0.85 s.
 QVR_TUNABLE(vr_flat_kick_leg, "1") // Which leg kicks: 1 the right, 0 the left.
 QVR_TUNABLE(vr_flat_kick_body_chamber_ease, "2") // The trunk's, the hands' and the view's ease into the chamber (1 linear; higher: faster at first).
 QVR_TUNABLE(vr_flat_kick_body_extend_ease, "3") // The trunk's, the hands' and the view's ease into the extension (1 linear; higher: snappier).
@@ -2451,10 +2451,10 @@ QVR_TUNABLE(vr_flat_kick_cam_down, "3") // Units the eye goes down at full exten
 QVR_TUNABLE(vr_flat_kick_cam_impact_pitch, "-2.5") // The impact's jolt: degrees the view tips as the foot lands (negative: up), then settles.
 QVR_TUNABLE(vr_flat_kick_cam_impact_back, "2") // The impact's jolt: units the eye goes back as the foot lands, then settles.
 QVR_TUNABLE(vr_flat_kick_cam_settle, "0.22") // Seconds the impact's jolt takes to settle.
-QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // The kick's stamina, times the two-handed shove's (his words: 50% more).
-QVR_TUNABLE(vr_flat_kick_push, "1.5") // How hard the kick throws what it reaches back, times the two-handed shove's.
-QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // The kicked monster's chance to fall down, times the two-handed shove's.
-QVR_TUNABLE(vr_flat_kick_damage, "2") // The kick's damage, times the two-handed shove's.
+QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // Times the base two-hand stamina cost. Desktop shoves pay half the base.
+QVR_TUNABLE(vr_flat_kick_push, "1.5") // Times base two-hand push. Desktop shoves get 10% extra.
+QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // Times the base knockdown chance. Desktop scales 1.75 to 2, shoves use half the base.
+QVR_TUNABLE(vr_flat_kick_damage, "2") // Times base damage. Desktop kicks get another 25%, shoves use half the base.
 QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).

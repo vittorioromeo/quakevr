@@ -13,6 +13,7 @@
 # Session: VR
 
 [New: not yet sorted]
+Flat-screen: Shove an attacking grunt twice, then try a front kick. Judge the short opening on repeat shoves and whether the stronger kick earns its longer recovery. {tags:flatscreen,enemies} {test:hub_start}
 Flat-screen or VR: Find the stick on the E1M1 opening ramp. Check how often loose supplies and hidden crate rewards turn up during a campaign. {tags:vr,flatscreen,physics} {test:campaign_supplies}
 Flat-screen: Open Run Setup, check that Starting Gun has no star, then open Favorites and check for stale run entries. {tags:flatscreen,menus} {test:hub_start}
 Flat-screen: Look up and down with the lighter in either hand. Adjust Lighter Hand Pitch, Yaw and Roll. Check that Block Aim During Reload prevents an interrupted reload. {tags:flatscreen,body,weapons} {test:hub_start}

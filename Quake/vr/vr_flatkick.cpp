@@ -732,7 +732,8 @@ void press(const char* from)
     k.at          = vr_gametime;
     k.stopped     = false;
     k.stopEnt     = -1;
-    k.ready       = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
+    k.ready       = vr_gametime +
+                    za::max(za::clamp(vr_flat_kick_cooldown.value * (vr ? 1.f : 0.85f / 0.7f), 0.f, 5.f), w.total());
     k.side        = vr_flat_kick_leg.value != 0.f ? 1 : 0;
     k.kicks++;
     k.kneeRise           = 0.f;
