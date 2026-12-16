@@ -88,6 +88,8 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "vr_particles_internal.hpp"
+#include "vr_dynamite_fx.hpp"
+#include "Zancle/Algorithm/Erase.hpp"
 #include "vr_api_core.h"
 #include "vr_api_proto.h"
 #include "vr_api_client.h"
@@ -152,14 +154,85 @@ namespace
 
 // ---- Presets --------------------------------------------------------------------------------
 
+// At most one short, faceted core per event. Bounded even during a chain reaction.
+struct Core
+{
+    glm::vec3 at{};
+    double    born{};
+    float     scale{};
+};
+struct BlastCores
+{
+    za::Vector<Core> live;
+    auto             members()
+    {
+        return mem::list(live);
+    }
+};
+mem::Scratch<BlastCores> cores{"particle cores"};
+
+void drawCores()
+{
+    if (cores.live.empty() || !vr_explosion_particles.value)
+        return;
+    glm::vec3 eye, right, up;
+    gfx::sceneCamera(eye, right, up);
+    gfx::Vertex verts[16 * 10 * 9];
+    za::SizeT   count = 0;
+    for (const Core& c : cores.live)
+    {
+        const float t = static_cast<float>(lastRun - c.born) / .24f;
+        if (!c.scale || t < 0.f || t >= 1.f)
+            continue;
+        const float r     = c.scale * (8.f + 27.f * t * (2.f - t));
+        const float alpha = .52f * (1.f - t) * za::clamp((glm::distance(eye, c.at) - r) / 36.f, 0.f, 1.f);
+        if (alpha <= 0.f)
+            continue;
+        // Break up the silhouette with staggered tongues. Keep the brightest part behind the sparks.
+        const auto        centre = c.at + glm::vec3{0, 0, r * t * .4f};
+        const gfx::Vertex hot{centre, {}, {1.f, .7f, .16f, alpha}};
+        const gfx::Vertex base{centre - glm::vec3{0, 0, r * .66f}, {}, {1.f, .25f, .03f, 0.f}};
+        glm::vec3         rim[10];
+        for (int i = 0; i < 10; ++i)
+        {
+            const float a = i * .62831853f + t * .5f;
+            rim[i]        = {za::cos(a), za::sin(a), i % 2 ? .13f : -.19f};
+        }
+        for (int i = 0; i < 10; ++i)
+        {
+            const auto&       d = rim[i];
+            const auto&       e = rim[(i + 1) % 10];
+            const glm::vec4   ember{1.f, i % 2 ? .29f : .13f, .02f, alpha * .29f};
+            const gfx::Vertex a{centre + d * r * (i % 2 ? .65f : 1.f), {}, ember};
+            const gfx::Vertex b{centre + e * r * (i % 2 ? 1.f : .65f), {}, ember};
+            const float       h = .46f + .22f * ((i * 3) % 5) + t * .5f;
+            const gfx::Vertex tip{centre + r * ((d + e) * (.18f + .13f * t) + glm::vec3{0, 0, h}), {}, {1.f, .18f, .02f, 0.f}};
+            for (const auto& v : {base, b, a, hot, a, tip, hot, tip, b})
+                verts[count++] = v;
+        }
+    }
+    if (count)
+        gfx::draw({verts, count}, gfx::sceneViewProjection(), {.blend = gfx::Blend::Additive});
+}
+
 void explosion(const glm::vec3& org)
 {
+    const double now   = cl.time;
+    const float  power = dynamite::blastScale(org);
+    glm::vec3    surface{};
+    const bool   dry = underwaterExplosion(org, surface) <= 0;
+    if (dry && vr_explosion_particles.value > 0.f)
+    {
+        if (cores.live.size() == 16)
+            cores.live.erase(cores.live.begin());
+        cores.live.pushBack(Core{org, now, power});
+    }
     make(240,
          [&](Particle& p, int i)
     {
         p.cell = CellCircle;
         setColor(p, ramp1[0], 255);
-        p.die   = cl.time + 1.5;
+        p.die   = now + 1.5;
         p.ramp  = static_cast<float>(rndi(0, 4));
         p.scale = vrand::range(rng, 0.6f, 1.2f);
         p.acc   = gravity(0.5f);
@@ -172,7 +245,7 @@ void explosion(const glm::vec3& org)
     {
         p.cell = CellSpark;
         setColor(p, ramp1[0], 255);
-        p.die      = cl.time + 1.5;
+        p.die      = now + 1.5;
         p.scale    = vrand::range(rng, 1.9f, 2.9f) * 0.55f;
         p.acc      = gravity(0.5f);
         p.type     = Rock;
@@ -198,32 +271,44 @@ void explosion(const glm::vec3& org)
         p.color          = {1.f, vrand::range(rng, 0.36f, 0.8f), 0.14f, 1.f};
         const float life = vrand::range(rng, 0.16f, 0.38f);
         p.fade           = -1.f / life;
-        p.die            = cl.time + life;
+        p.die            = now + life;
     });
     make(8,
          [&](Particle& p, int i)
     {
         const float     angle = i * 2.399963f + vrand::range(rng, -0.22f, 0.22f);
         const glm::vec3 dir{za::cos(angle), za::sin(angle), vrand::range(rng, -0.08f, 0.32f)};
-        p.type  = Custom;
-        p.cell  = CellSmoke;
-        p.org   = org + dir * 9.f;
-        p.vel   = dir * vrand::range(rng, 95.f, 155.f);
-        p.drag  = 2.9f;
-        p.scale = 6.f;
-        p.grow  = vrand::range(rng, 14.f, 22.f);
-        p.spin  = vrand::range(rng, -0.8f, 0.8f);
-        p.color = {0.59f, 0.51f, 0.43f, 0.f};
-        p.ramp  = 0.13f;
-        p.fade  = 1.15f;
-        p.die   = cl.time + vrand::range(rng, 1.3f, 2.1f);
+        p.type           = Custom;
+        p.cell           = CellSmoke;
+        const float size = dry ? power : 1.f;
+        p.org            = org + dir * (9.f * size);
+        p.vel            = dir * vrand::range(rng, 95.f, 155.f) * size;
+        p.drag           = 2.9f;
+        p.scale          = 6.f;
+        p.grow           = vrand::range(rng, 14.f, 22.f) * size;
+        p.spin           = vrand::range(rng, -0.8f, 0.8f);
+        p.color          = {0.59f, 0.51f, 0.43f, 0.f};
+        p.ramp           = 0.13f;
+        p.fade           = 1.15f;
+        p.die            = now + vrand::range(rng, 1.3f, 2.1f);
+        // Reuse alternate spokes for the slow settling cloud, keeping the sprite budget fixed.
+        if (dry && (i & 1))
+        {
+            p.vel *= .52f;
+            p.vel.z += 12.f;
+            p.scale = 18.f * size;
+            p.color = {.85f, .77f, .66f, .025f};
+            p.fade  = 1.45f;
+            p.ramp  = .24f;
+            p.die += 1.8f * size;
+        }
     });
     make(48,
          [&](Particle& p, int)
     {
         p.cell = CellRock;
         setColor(p, 167 + rndi(0, 8), 255);
-        p.die      = cl.time + 1.5;
+        p.die      = now + 1.5;
         p.scale    = vrand::range(rng, 0.9f, 1.9f);
         p.acc      = gravity(0.5f);
         p.type     = Rock;
@@ -237,7 +322,7 @@ void explosion(const glm::vec3& org)
         p.cell = CellExplosion;
         // The fire texture is neutral: tint it as flame, rather than the sparks' sulphur-yellow palette entry.
         p.color    = glm::vec4{1.f, 0.48f, 0.12f, 1.f};
-        p.die      = cl.time + 1.5;
+        p.die      = now + 1.5;
         p.scale    = vrand::range(rng, 0.5f, 2.1f) * 2.f;
         p.acc      = gravity(0.05f);
         p.type     = TxExplode;
@@ -551,6 +636,7 @@ void run()
     }
     const float dt = lastRun < 0.0 ? 0.f : static_cast<float>(CLAMP(0.0, cl.time - lastRun, 0.1));
     lastRun        = cl.time;
+    za::vectorEraseIf(cores.live, [](const Core& c) { return lastRun < c.born || lastRun >= c.born + .24; });
     if (dt > 0.f)
     {
         simulate(dt);
@@ -1048,6 +1134,7 @@ void init()
 
 void prepare()
 {
+    cores.live.reserve(16);
     if (vr_particles.value)
     {
         (void)ensureAtlas();
@@ -1056,6 +1143,7 @@ void prepare()
 
 void clear()
 {
+    cores.live.clear();
     pool.clear();
     lastRun = -1.0;
     // Tests: the same particles every run (vr_particle_seed; 0: random).
@@ -2466,6 +2554,7 @@ SceneDraw prepareScene()
 // The particles prepareScene found to draw (d.drawn): the lying ones, then the rest (at half size, or full).
 void drawScene(const SceneDraw& d)
 {
+    drawCores();
     QVR_PROFILE("particle upload"); // (the draw calls; the records were uploaded once this frame)
     const gfx::State state{.shade          = gfx::Shade::Texture,
                            .blend          = gfx::Blend::Premultiplied,

@@ -200,6 +200,16 @@ void walkOverCase (Ent p)
 	Con_Printf ("sysitems_test: walk-over ammo %g -> %g\n", before, after);
 	check (ammo, "walk-over, hands and holsters full: its ammo is taken and the nailgun owned, the gun gone");
 	bi::remove (gun);
+	// The client busy bit can precede this frame's derived hand reservation.
+	const float savedBits = p->vrbits0;
+	p.set (&qfields::weapon2, 0.f);
+	p.set (&qfields::vrbits0, float (static_cast<int> (savedBits) | (1 << 17)));
+	qc::VR_WeaponUtil_EntDelWeapon (p, widNailgun);
+	const Ent reserved = walkOnto (p);
+	check (p->weapon == widShotgun && p->weapon2 == 0.f, "walk-over preserves a client-reserved off hand");
+	bi::remove (reserved);
+	p.set (&qfields::vrbits0, savedBits);
+	p.set (&qfields::weapon2, widShotgun);
 	for (int k = 0; k < nFilled; k++)
 	{
 		qc::setHolsterWeapon (p, filled[k], 0.0f);

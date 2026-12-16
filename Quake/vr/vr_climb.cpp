@@ -4799,7 +4799,9 @@ void probeRungs(edict_t*         ent,
                     l = findHold(seekerOf(ent), probe, glm::vec3{0.f}, eye, radius, propLow, lenient, nullptr, lower);
                 }
             }
-            if (behind && l && !l->volume && glm::dot(l->out, fwd) > 0.5f)
+            // A thin free-standing rung can also yield its back edge from below (start).
+            // Verify open air and an actual edge on our side before accepting it.
+            if (l && !l->volume && glm::dot(l->out, fwd) > 0.5f)
             {
                 // (lookout) Looked for from its top (flatLadderMount), a rung standing free (vrstart's lookout ladder:
                 // open behind it) faces his body, on the top behind it: a hold's way out is towards the body. Its far
@@ -5382,6 +5384,27 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     {
         Rungs r;
         findRungs(ent, move.headPos, -out, topNow(c.grips[hi]) + 4.f, shoulder.z + armRange, r, false, 0.f, face < 1e29f ? &face : nullptr);
+        // The landing can be recessed behind free-standing rungs. Never climb the wall
+        // behind them as a second ladder. Accept only a reachable lip with a clear mantle.
+        if (!r.count && face < 1e29f)
+        {
+            Rungs       lips;
+            const float bottom = topNow(c.grips[hi]);
+            findRungs(ent, move.headPos, -out, bottom + 4.f, za::min(bottom + ladderGap, shoulder.z + armRange), lips, false, 0.f);
+            if (lips.count)
+            {
+                const Ledge& lip   = lips.at[0];
+                const float  inset = rungDepth(lip.hold, -out) - face;
+                Grip         trial = c.grips[hi];
+                glm::vec3    mid, to;
+                if (inset > ladderPlane && inset <= ent->v.maxs[0] && glm::distance(lip.hold, shoulder) <= armRange + 4.f)
+                {
+                    (void)holdLedge(trial, lip);
+                    if (findMantle(ent, trial, mid, to))
+                        r.at[r.count++] = lip;
+                }
+            }
+        }
         if (r.count > 0)
         {
             ladderTake(ent, c, move, lo, r.at[0]);

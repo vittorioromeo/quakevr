@@ -454,7 +454,8 @@ void error(int line, const char* text)
 }
 
 // Reads and checks quakevr/scenarios/<id>.txt into `out`; the errors in state.errors. False: errors.
-bool read(const char* id, Scenario& out)
+// Update Highlights probes while the game is live. Mounting even a temporary campaign disconnects the server.
+bool read(const char* id, Scenario& out, bool preview = false)
 {
     state.errors.clear();
     out    = Scenario{};
@@ -505,7 +506,7 @@ bool read(const char* id, Scenario& out)
                 error(lineNo, "campaign <folder> (id1, hipnotic, rogue, ad, dwell, quoth...)");
                 return;
             }
-            if (VR_ActiveCampaign() != idx && !VR_SelectCampaignNoMapNative(idx))
+            if (VR_ActiveCampaign() != idx && !(preview ? VR_CampaignInstalled(idx) : VR_SelectCampaignNoMapNative(idx)))
             {
                 error(lineNo, va("campaign %s is not installed or cannot be played here", w[1].cStr()));
                 out.campaignMissing = true;
@@ -548,7 +549,7 @@ bool read(const char* id, Scenario& out)
             {
                 error(lineNo, va("the package %.16s has no map maps/%s.bsp", out.packageSha.cStr(), w[1].cStr()));
             }
-            else if (out.packageSha.empty() && !mapFoundOrCampaignSelected(w[1].cStr(), out.campaignSet))
+            else if (out.packageSha.empty() && !mapFoundOrCampaignSelected(w[1].cStr(), preview || out.campaignSet))
             {
                 // (an AD map is found only while Arcane Dimensions is the running campaign: Play > Official Campaigns)
                 error(lineNo,
@@ -1610,7 +1611,7 @@ bool startText(const char* id, const char* text, const char* hint)
 bool available(const char* id)
 {
     Scenario s;
-    return read(id, s);
+    return read(id, s, true);
 }
 
 bool reset()

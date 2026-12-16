@@ -3245,7 +3245,7 @@ Quake/vr/vr_panel.cpp|panelWasVisible 1
 Quake/vr/vr_panel.cpp|savedCrosshair 1
 Quake/vr/vr_panel.cpp|stereoThisFrame 1
 Quake/vr/vr_panel.cpp|windowHudPending 1
-Quake/vr/vr_particles.cpp|@cl 48
+Quake/vr/vr_particles.cpp|@cl 43
 Quake/vr/vr_particles.cpp|@cl_entities 3
 Quake/vr/vr_particles.cpp|@cls 1
 Quake/vr/vr_particles.cpp|@r_refdef 6

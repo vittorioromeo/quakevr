@@ -50,7 +50,7 @@ namespace qvr::blastcarve
 namespace
 {
 
-constexpr int    maxQueued    = 8;   // craters waiting (more in a frame: the latest dropped)
+
 constexpr double squash       = 0.8; // the crater's depth along the surface's normal, of its radius
 constexpr double standOff     = 0.2; // its centre this share of the radius out of the surface (a bowl, not a ball)
 constexpr double damageToR    = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
@@ -113,14 +113,19 @@ enum class Step : int
     Rubble   // the rubble thrown: done
 };
 
-struct Pending
+struct Request
 {
-    Plan            p;
+    Plan   p;
+    bool   rubble;
+    int    queuedAt;
+    double queuedTime;
+};
+
+// Only the active job needs scratch storage and a stable address for its worker.
+struct Pending : Request
+{
     Step            step{Step::Stage};
-    char            rubbleTexture[16]{}; // (the cut's: the rubble's look)
-    bool            rubble{true};        // (false: the drill's bore, which throws its own chips)
-    int             queuedAt{0};         // the server frame it was queued in (State::frame)
-    double          queuedTime{0.0};     // (questr29: the wall clock then, Sys_DoubleTime: Stats::holeMs)
+    char            rubbleTexture[16]{};
     MergeWork       merge;
     deform::CutWork cut;
     // carvefast6, the cut's step: 0 the pieces round the cut not gathered yet, 1 gathered (the cut's solve under way),
@@ -131,18 +136,22 @@ struct Pending
 
 struct State
 {
-    za::Vector<za::UniquePtr<Pending>> queue;
-    Stats                              stats;
-    Plan                               last;
-    bool                               hasLast{false};
-    int                                frame{0};     // server frames counted (serverFrame)
-    bool                               flush{false}; // (flush: the pool's parts waited for)
+    za::Vector<Request>    queue;
+    za::UniquePtr<Pending> active;
+    za::SizeT              head{0};
+    Stats                  stats;
+    Plan                   last;
+    bool                   hasLast{false};
+    int                    frame{0};     // server frames counted (serverFrame)
+    bool                   flush{false}; // (flush: the pool's parts waited for)
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
 void reset()
 {
-    state.queue.clear(); // (their pool jobs joined: a Future waits)
+    state.head   = 0;
+    state.active = {}; // Join the pool job before dropping its inputs.
+    state.queue.clear();
     state.hasLast = false;
     brushes::holdRebakes(false);
 }
@@ -1237,20 +1246,15 @@ void holdFacets(Plan& p)
 // A crater queued (its checks passed): `rubble` false for the drill's bore (it throws its own chips).
 void enqueue(Plan&& p, bool rubble)
 {
-    za::UniquePtr<Pending> job = za::makeUnique<Pending>();
-    job->p                     = static_cast<Plan&&>(p);
-    job->rubble                = rubble;
-    job->queuedAt              = state.frame;
-    job->queuedTime            = Sys_DoubleTime();
-    state.queue.pushBack(ZA_MOVE(job));
+    state.queue.pushBack(Request{ZA_MOVE(p), rubble, state.frame, Sys_DoubleTime()});
 }
 
-// Whether a crater has room: its brush slots free (vr_geomod_blast_reserve), a carved box left, a queue slot.
+// Whether a crater has room: its brush slots free (vr_geomod_blast_reserve), a carved box left, room for each pending box even in a chain reaction.
 [[nodiscard]] bool roomFor()
 {
     const int reserve = za::max(0, static_cast<int>(vr_geomod_blast_reserve.value));
     return brushes::capacity() - brushes::count() >= reserve && geomod::boxCount() < geomod::maxBoxes &&
-           static_cast<int>(state.queue.size()) < maxQueued;
+           static_cast<int>(state.queue.size() - state.head) < geomod::maxBoxes - geomod::boxCount();
 }
 
 } // namespace
@@ -1490,6 +1494,8 @@ void serverFrame()
     }
     if (!sv.active || !sv.worldmodel)
     {
+        state.active = {};
+        state.head   = 0;
         state.queue.clear();
         geomod::cancelStaged();
         brushes::holdRebakes(false);
@@ -1497,9 +1503,24 @@ void serverFrame()
     }
     ++state.frame;
     brushes::holdRebakes(true); // (carvefast: the brushes near it baked again once, at its end)
-    if (step(*state.queue[0]))
+    if (!state.active)
     {
-        state.queue.erase(state.queue.begin());
+        state.active                         = za::makeUnique<Pending>();
+        static_cast<Request&>(*state.active) = ZA_MOVE(state.queue[state.head]);
+    }
+    if (step(*state.active))
+    {
+        state.active = {};
+        if (++state.head == state.queue.size())
+        {
+            state.queue.clear();
+            state.head = 0;
+        }
+        else if (state.head >= 64 && state.head * 2 >= state.queue.size())
+        {
+            state.queue.erase(state.queue.begin(), state.queue.begin() + state.head);
+            state.head = 0;
+        }
         brushes::holdRebakes(false);
     }
 }
@@ -1516,12 +1537,12 @@ void flush()
 
 int pending()
 {
-    return static_cast<int>(state.queue.size());
+    return static_cast<int>(state.queue.size() - state.head);
 }
 
 int pendingStep()
 {
-    return state.queue.empty() ? -1 : static_cast<int>(state.queue[0]->step);
+    return state.queue.empty() ? -1 : static_cast<int>(state.active ? state.active->step : Step::Stage);
 }
 
 const Stats& stats()

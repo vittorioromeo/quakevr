@@ -1,6 +1,11 @@
 // Personal lists contain setting names and page titles only. Never persist values or cvar pointers.
 using ShortcutNames = za::Vector<za::String>;
 
+bool runSetupPage(int page)
+{
+    return page == pageIndex(pageRunSetup) || page == pageIndex(pageRunSetupHub);
+}
+
 bool shortcutList(int page)
 {
     return page == pageIndex(pageFavorites) || page == pageIndex(pageRecentSettings) || page == pageIndex(pageRecentPages);
@@ -32,7 +37,8 @@ void loadShortcuts()
             if (bar == za::StringView::nPos || bar <= 2 || bar + 1 >= line.size())
                 return;
             const int page = menu::pageByTitle(line.substrByPosLen(bar + 1));
-            if (page < 0 || shortcutList(page) || page == pageIndex(pageChanged) || page == pageIndex(pageShortcuts))
+            if (page < 0 || runSetupPage(page) || shortcutList(page) || page == pageIndex(pageChanged) ||
+                page == pageIndex(pageShortcuts))
                 return;
         }
         auto& list = line[0] == 'F' ? menuPages.favorites : line[0] == 'E' ? menuPages.edits : menuPages.visits;
@@ -126,10 +132,10 @@ void rememberShortcut(ShortcutNames& list, const char* name, int limit, bool tog
     saveShortcuts();
 }
 
-bool canFavorite(const Item& item)
+bool canFavorite(const Item& item, int page)
 {
-    return item.cvar && item.cvar != &vr_menu_level && item.kind != Item::Action && item.kind != Item::Header &&
-           !slotValue(*item.cvar);
+    return !runSetupPage(page) && item.cvar && item.cvar != &vr_menu_level && item.kind != Item::Action &&
+           item.kind != Item::Header && !slotValue(*item.cvar);
 }
 
 // Only explicit edits reach this function. Do not monitor cvar callbacks, config loads or temporary engine overrides.
