@@ -185,7 +185,7 @@ BodyLineup bodies;
 }
 [[nodiscard]] int bodySkin()
 {
-    return za::clamp(static_cast<int>(vr_humstudio_bodyskin.value), 0, 15);
+    return za::clamp(static_cast<int>(vr_humstudio_bodyskin.value), 0, 3);
 }
 
 // The skin edited: the last painted if it is of the key picked, else the first read of that key (nullptr: none drawn

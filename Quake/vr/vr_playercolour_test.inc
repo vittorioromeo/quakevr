@@ -202,10 +202,10 @@ void test_f()
 }
 
 // "vr_clothhue_mask_test" (clothhue): the player key's masks dye the clothes and nothing else. Quake VR's body skins
-// (0 bare, 3 its worst wounds, 4/8/12 the green, yellow, red armour): the vest's and trousers' blocks mostly dyed, the
+// (0 bare, 1/2/3 the green, yellow, red armour): the vest's and trousers' blocks mostly dyed, the
 // arms' skin, the head (hair, face), the boots (laces) and the bracers not; the flesh's and the worn armour's own
 // texels (full size) almost never under a dyed mask texel (only a 2 x 2 at a seam); the armour covering the vest leaves
-// fewer dyed, the wounds' blood no more. id's player.mdl has its mask (its rows 1 and 6); a weapon model none. Verdict
+// fewer dyed. id's player.mdl has its mask (its rows 1 and 6); a weapon model none. Verdict
 // "clothhue_mask_test: N passed, M failed". Run with a map (its models).
 constexpr const char* maskTestName = "clothhue_mask_test";
 
@@ -220,12 +220,12 @@ void maskTest_f()
         }
     };
     constexpr const char* blockNames[humlook::playerMaskBlocks] = {"arms", "head", "torso", "legs", "boots", "bracers"};
-    int                   bareTorso = 0, bareLegs = 0;
+    int                   bareTorso                             = 0;
     // gemrev2_colour2: two masks a skin. As made (make_vrbody.py's palette rows, the studio's paint left out): the
     // counted checks below, the generator's own (his paint changes the counts at will). In use (his paint from
     // humlook_masks.txt on top): what no paint of his may change: the trousers and the vest dyed, the face and hair,
     // the arms' skin and the bracers not, the worn armour's plates not.
-    for (const int skin : {0, 3, 4, 8, 12})
+    for (const int skin : {0, 1, 2, 3})
     {
         int        clothes[humlook::playerMaskBlocks], all[humlook::playerMaskBlocks], armour[2], flesh[2];
         int        useClothes[humlook::playerMaskBlocks], useAll[humlook::playerMaskBlocks], useArmour[2], useFlesh[2];
@@ -271,10 +271,10 @@ void maskTest_f()
                  useClothes[1],
                  useClothes[0],
                  useClothes[5]));
-        if (skin >= 4)
+        if (skin > 0)
         {
             check(useArmour[1] > 0 && useArmour[0] <= useArmour[1] / 50,
-                  va("armour %d in use: its plates not dyed (%d of %d texels)", skin / 4, useArmour[0], useArmour[1]));
+                  va("armour %d in use: its plates not dyed (%d of %d texels)", skin, useArmour[0], useArmour[1]));
         }
         check(share(3) > 0.4f,
               va("skin %d as made: the trousers dyed (%.0f%% of the legs' block)", skin, 100.f * share(3)));
@@ -290,24 +290,14 @@ void maskTest_f()
         if (skin == 0)
         {
             bareTorso = clothes[2];
-            bareLegs  = clothes[3];
             check(share(2) > 0.4f, va("bare as made: the vest dyed (%.0f%% of the torso's block)", 100.f * share(2)));
-        }
-        else if (skin == 3)
-        {
-            check(clothes[2] <= bareTorso && clothes[3] <= bareLegs,
-                  va("wounded as made: the blood not dyed (torso %d <= %d, legs %d <= %d)",
-                     clothes[2],
-                     bareTorso,
-                     clothes[3],
-                     bareLegs));
         }
         else
         {
             check(armour[1] > 0 && armour[0] <= armour[1] / 50,
-                  va("armour %d as made: its plates not dyed (%d of %d texels)", skin / 4, armour[0], armour[1]));
+                  va("armour %d as made: its plates not dyed (%d of %d texels)", skin, armour[0], armour[1]));
             check(clothes[2] < bareTorso,
-                  va("armour %d as made: less of the torso dyed than bare (%d < %d)", skin / 4, clothes[2], bareTorso));
+                  va("armour %d as made: less of the torso dyed than bare (%d < %d)", skin, clothes[2], bareTorso));
         }
     }
     // id's player.mdl: its mask (rows 1 and 6); a weapon: none

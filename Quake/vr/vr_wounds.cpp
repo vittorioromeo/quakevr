@@ -2132,8 +2132,7 @@ void bloodyHead(entity_t& e, int num)
 // vr_gore_reopen_time: the player's wounds are kept (where they were struck, from the player's origin) until healing
 // takes them off, and painted again, their blood only, each bleeding back in over vr_gore_reopen_fade (more of it each
 // time), and their blood runs onto both hands (a few patches, in two goes). A gib's
-// blood washed off does not come back. With the wound skins (vr_wounds 0) instead: the hands' skin
-// is a bloody one while a gib's blood is on it, and a part washed shows no wounds until they re-open (skinLevel).
+// blood washed off does not come back.
 
 constexpr za::SizeT maxLogged       = 48;
 constexpr float     gibBlotEvery    = 1.f; // seconds a held gib smears its hand again
@@ -4128,11 +4127,6 @@ void seatBloodCounts(const int s, int& spatters, int& gibHits)
     }
 }
 
-bool replacesSkins()
-{
-    return vr_wounds.value != 0.f;
-}
-
 void clear()
 {
     for (auto& bySeat : copyWounds)
@@ -4165,10 +4159,6 @@ void clear()
     reopenStart                     = -1.0;
     reopened                        = 0;
     reopenSmears                    = 0;
-    for (SkinPart& p : skinParts)
-    {
-        p = SkinPart{};
-    }
 }
 
 namespace
@@ -4464,62 +4454,6 @@ bool gripPrint(int hand, const glm::vec3& at, float radius, float strength)
                    painted ? "painted" : "no mask");
     }
     return painted;
-}
-
-int skinLevel(int part, int level, const float* origin)
-{
-    if (part < 0 || part > 2)
-    {
-        return level;
-    }
-    SkinPart&    s   = skinParts[part];
-    const double now = cl.time;
-    if (now < s.seen - 1.0)
-    {
-        s = SkinPart{}; // time went back: another map, a loaded game
-    }
-    s.seen           = now;
-    const bool alive = cl.stats[STAT_HEALTH] > 0;
-    if (!alive)
-    {
-        s      = SkinPart{};
-        s.seen = now;
-        return level;
-    }
-    if (part < 2)
-    {
-        const int  ent = cl.stats[part == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
-        const bool gib = vr_gore_hands.value > 0.f && isGib(ent);
-        if (gib && s.gibEnt != ent)
-        {
-            s.gib = za::max(s.gib, za::clamp(static_cast<int>(za::lround(vr_gore_hands.value * 2.f)), 1, 3));
-        }
-        s.gibEnt = gib ? ent : 0;
-    }
-    if (vr_gore_wash.value && origin && inWater(geom::vec(origin)))
-    {
-        if (s.washed < -1e8)
-        {
-            s.washedLevel = level;
-        }
-        s.washed = now;
-        s.gib    = 0;
-    }
-    int shown = level;
-    if (s.washed > -1e8)
-    {
-        const bool reopened_ = vr_gore_reopen.value && now - s.washed >= vr_gore_reopen_delay.value;
-        if (reopened_ || level > s.washedLevel) // re-opened, or hurt again since
-        {
-            s.washed = -1e9;
-        }
-        else
-        {
-            shown         = 0;
-            s.washedLevel = za::min(s.washedLevel, level); // (healed meanwhile: a later hit shows)
-        }
-    }
-    return za::max(shown, s.gib);
 }
 
 } // namespace qvr::wounds

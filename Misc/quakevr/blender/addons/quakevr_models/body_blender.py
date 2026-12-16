@@ -1,14 +1,11 @@
 # body_blender.py -- the VR body (quakevr/progs/vrbody.md5mesh, vrbody_lean, vrbody_brawny; their .md5anim; the
-# skins vrbody_NN_00.tga) in Blender and back. The guide: docs/vr-port/MODELS_IN_BLENDER.md.
+# skins vrbody_NN_00.png) in Blender and back. The guide: docs/vr-port/MODELS_IN_BLENDER.md.
 #
 # The body's joints are the engine's (vr_avatar.cpp poses the bones from the player's tracked head and hands, with
 # its own bind pose, and skins the mesh with the file's inverse bind matrices): the export keeps them as they are
 # and refuses a moved or renamed bone. The mesh, its weights and texture coordinates and the skins are yours.
 #
-# The skins: 16 of them, shared by the three builds, armour * 4 + damage (vr_view.cpp picks one from the player's
-# armour and health). You paint one (the plain one, vrbody_00_00, by default) and the export carries your changes
-# into the other 15 under their armour plates and wounds, as the hand's export does under its blood.
-
+# Armour variants share the base skin outside the plates. Wounds are painted at runtime.
 import os
 
 import bpy
@@ -16,14 +13,14 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from . import md5body as B
-from . import qpal
+from . import qpal, normalbake
 from .mdl_blender import image_rgb, pack, unpack
 
 KIND = "body"
 A_VERT = "qvr_vert"  # POINT int: the Blender vertex's group at import (the file's vertices it stands for)
 A_FV = "qvr_fv"      # CORNER int: the file's vertex this corner is
 A_S, A_T = "qvr_s", "qvr_t"  # CORNER float: the file's texture coordinates, exactly (not a float2: that's a UV map)
-SKINS = 16
+SKINS = 4
 BUILDS = (("vrbody_lean", "Lean"), ("vrbody", "Athletic"), ("vrbody_brawny", "Brawny"), ("vrbody_fem", "Feminine"))
 BUILD_PROP = "qvr_build_%s_%s"  # on the body object: a build's (shape key's) .md5mesh / .md5anim text, packed
 
@@ -33,7 +30,7 @@ class BodyError(Exception):
 
 
 def skin_path(folder, n):
-    return os.path.join(folder, "vrbody_%02d_00.tga" % n)
+    return os.path.join(folder, "vrbody_%02d_00.png" % n)
 
 
 # ----------------------------------------------------------------------------
@@ -168,7 +165,8 @@ def import_body(context, path, skin=0, builds=False, report=None):
 
 
 def load_skin(path, img_name):
-    header, w, h, rgb, alpha, top = qpal.read_tga(path)
+    rgb = normalbake.read_png(path)[:, :, :3]
+    h, w = rgb.shape[:2]
     img = bpy.data.images.get(img_name)
     if img is not None and (img.size[0] != w or img.size[1] != h):
         bpy.data.images.remove(img)
@@ -180,7 +178,6 @@ def load_skin(path, img_name):
     img.pixels.foreach_set(px.ravel())
     img.update()
     img.pack()
-    img["qvr_tga"] = path
     return img
 
 
@@ -604,7 +601,9 @@ def export_skin(ob, folder, report, carry=True, quantize=True):
     target = skin_path(folder, which)
     if not os.path.exists(target):
         raise BodyError("%s is missing: the skin is written over the existing one (its size and format)" % target)
-    header, w, h, old, alpha, top = qpal.read_tga(target)
+    original = normalbake.read_png(target)
+    h, w = original.shape[:2]
+    old = list(map(tuple, original[:, :, :3].reshape(-1, 3).tolist()))
     if tuple(img.size) != (w, h):
         raise BodyError("the skin image is %dx%d; the body's skin is %dx%d (keep its size: the UVs are laid out on it)" %
                         (img.size[0], img.size[1], w, h))
@@ -616,23 +615,29 @@ def export_skin(ob, folder, report, carry=True, quantize=True):
         # Only the changed texels: the shipped skins are full colour in places (refine_body_skins.py), and an
         # untouched skin exports as it is (the export on save of a body .blend saved unedited writes the same skins).
         rgb = [c if c == o else qpal.PALETTE[i] for c, o, i in zip(rgb, old, new_idx)]
-    changed = sum(1 for a, b in zip(old, rgb) if a != b)
-    olds = {}
-    if carry and which == 0:
-        for n in range(1, SKINS):
-            p = skin_path(folder, n)
-            if os.path.exists(p):
-                olds[n] = qpal.read_tga(p)
-    qpal.write_tga(target, header, w, h, rgb, alpha, top)
-    for n, (hd, w2, h2, var, al, tp) in olds.items():
-        if (w2, h2) != (w, h):
-            report({'WARNING'}, "%s is %dx%d, not %dx%d: left as it is" % (skin_path(folder, n), w2, h2, w, h))
-            continue
-        out = [v if v != o else nw for o, v, nw in zip(old, var, rgb)]
-        qpal.write_tga(skin_path(folder, n), hd, w2, h2, out, al, tp)
+    paint = np.asarray(rgb, np.uint8).reshape(h, w, 3)
+    changed_pixels = np.any(original[:, :, :3] != paint, axis=2)
+    changed = int(changed_pixels.sum())
+    carried = 0
+    if changed:
+        if carry and which == 0:
+            for n in range(1, SKINS):
+                path = skin_path(folder, n)
+                variant = normalbake.read_png(path)
+                if variant.shape[:2] != (h, w):
+                    report({'WARNING'}, "%s has a different size and was left alone" % path)
+                    continue
+                dest = variant[:, :, :3]
+                update = changed_pixels & np.all(dest == original[:, :, :3], axis=2)
+                if update.any():
+                    dest[update] = paint[update]
+                    normalbake.write_png(path, variant)
+                    carried += 1
+        original[:, :, :3] = paint
+        normalbake.write_png(target, original)
     report({'INFO'}, "skin %s: %d texels changed%s%s" % (
         os.path.basename(target), changed, " (in Quake's palette)" if quantize else " (full colour)",
-        ", carried into the %d other skins under their armour and wounds" % len(olds) if olds else ""))
+        ", carried into %d armour skins" % carried if carried else ""))
 
 
 def old_indices(rgb):

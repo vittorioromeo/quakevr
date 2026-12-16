@@ -4504,7 +4504,6 @@ Quake/vr/vr_wounds_internal.hpp|playerWounds 1
 Quake/vr/vr_wounds_internal.hpp|reopenPending 1
 Quake/vr/vr_wounds_internal.hpp|reopenSmears 1
 Quake/vr/vr_wounds_internal.hpp|reopenStart 1
-Quake/vr/vr_wounds_internal.hpp|skinParts 1
 Quake/vr/vr_wounds_internal.hpp|splashes 1
 Quake/vr/vr_wounds_net.cpp|@cl 11
 Quake/vr/vr_wounds_net.cpp|@cl_entities 4

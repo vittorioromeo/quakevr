@@ -2,8 +2,8 @@
 # blend_md5_test.sh <agent> -- the jointed hand's and the body's source .blends (MODELS_IN_BLENDER.md, sections 3 and
 # 5: Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend, .../vrbody/vrbody.blend), headless:
 #   1. each exported unedited (blend_export.py, as the export on save runs it) into a copy of the game's files: every
-#      file byte for byte as shipped (the hand's md5 files, its 4 skins, the feminine hand left alone; the body's four
-#      builds from its shape keys and its 16 skins);
+#      file byte for byte as shipped (the hand's md5 files, its skin, the feminine hand left alone; the body's four
+#      builds from its shape keys and its four skins);
 #   2. the feminine hand made from the shipped hand (make_hand_feminine.derive, what the hand's export runs when the
 #      hand changed) is the shipped one byte for byte;
 #   3. the game on e1m1 watching its models, and a small edit saved in a copy of each .blend (scratch/bmd5, inside the

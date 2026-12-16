@@ -1,8 +1,7 @@
 # Editing the hand in Blender
 
 The jointed hand is one skinned model: `quakevr/progs/hand_rig.md5mesh` (the mesh, its weights and its joints),
-`hand_rig.md5anim` (the joints again, for the engine's loader) and four skins, `hand_rig_00_00.lmp` (clean) to
-`hand_rig_03_00.lmp` (the bloodiest). The engine reads the rig from these files. You can open the hand in Blender,
+`hand_rig.md5anim` (the joints again, for the engine's loader) and one skin, `hand_rig_00_00.lmp`. The engine reads the rig from these files. You can open the hand in Blender,
 change its shape, its proportions or its skin, save it, and see the result in the game straight away.
 
 The one rule: **don't rename or delete bones.** Everything else is allowed: moving vertices, adding or removing
@@ -16,7 +15,7 @@ view's sidebar (N), **Quake VR** tab, once the scene holds the hand; the import 
 
 **The hand's source is `Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend`** (2026-11): open it (or, in the game,
 `vr_edit_in_blender hand_rig`), edit, **Ctrl+S**. The save exports the hand (Export on Save: its md5 files and its
-4 skins, the blood carried over; the feminine hand made again from it, section 9; the normal map baked again when
+one skin; the feminine hand made again from it, section 9; the normal map baked again when
 the mesh or skin changed) and the game reads it again by itself (`vr_model_watch`). Saved unedited, it writes the
 shipped files byte for byte. The generators no longer write what it owns (`Misc/quakevr/generated.json`): section 7.
 The import below is for a fresh start or another file.
@@ -104,7 +103,7 @@ as they would for a real bigger hand.
 2. The path defaults to the file you imported. Leave it: `quakevr/progs/hand_rig.md5mesh`.
 3. Leave **Skin** ticked to write the skins too.
 
-The export writes `hand_rig.md5mesh` and `hand_rig.md5anim`, and with **Skin** ticked, the four `.lmp` skins.
+The export writes `hand_rig.md5mesh` and `hand_rig.md5anim`, and with **Skin** ticked, the single `.lmp` skin.
 
 - If a bone is missing or renamed, or a vertex has no weight, the export stops and names the problem. Vertices
   without a weight are selected: click **Select Unweighted Vertices** to find them again.
@@ -164,8 +163,7 @@ Then export, with **Skin** ticked. The image becomes `hand_rig_00_00.lmp` in Qua
 
 - A texel you didn't change keeps its palette index.
 - Any other colour becomes the nearest palette colour. Quake's glowing colours (224-255) are never used.
-- The damage skins `hand_rig_01..03_00.lmp` get your changes too, under their blood. Their blood stays painted where
-  it was on the texture, so if you move the UVs a lot, the blood stays with the texture and not the hand.
+- Blood and wounds are painted at runtime.
 
 Don't put a `hand_rig_00_00.png` (or .tga) in `progs`: the engine would draw it instead of the `.lmp`. The export
 warns you if it finds one.
@@ -217,7 +215,7 @@ wrist, tapered fingertips with longer nail beds. `Misc/quakevr/make_hand_feminin
 - **Its bones are the standard hand's, exactly** (every joint where it is): grips, weapons, two-handed grips, the
   trigger finger and the reloads line up the same. `vr_hand_rig_info` with the shape on says "pivots identical, curl
   turns identical" against the standard hand.
-- **Its texture coordinates are the standard hand's**: it uses the same skins (`hand_rig_0N_00.lmp`, shader
+- **Its texture coordinates are the standard hand's**: it uses the same skin (`hand_rig_00_00.lmp`, shader
   `"hand_rig"`), normal map, skin masks, glove paint and nail masks, and every texel lands on the same place of the
   slimmer hand. Repaint the skin once and both hands have it.
 - The grasp's spheres and the gloves' shells are made from its own mesh as it loads, as for an edited hand.

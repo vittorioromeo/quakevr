@@ -359,30 +359,6 @@
   "sha256": "acb9f9db7b1e4ab98623068b351cf3a4dd5f12315fd125356e0777efc6aadfbb",
   "by": "bake_normals.py"
  },
- "quakevr/progs/hand_rig_01_00.lmp": {
-  "by": "hand_rig.blend",
-  "source": "Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend"
- },
- "quakevr/progs/hand_rig_01_00_nails.png": {
-  "sha256": "c6bfd8ef5b1d47c54d16c0de06424448ae8a59b6012cfc7a8cd6b82c56e4f490",
-  "by": "make_nail_mask.py"
- },
- "quakevr/progs/hand_rig_02_00.lmp": {
-  "by": "hand_rig.blend",
-  "source": "Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend"
- },
- "quakevr/progs/hand_rig_02_00_nails.png": {
-  "sha256": "d746f80ce7e0e6feec3562b19b9947afc5c9cee0cd668ede88df7fe24b5beb7e",
-  "by": "make_nail_mask.py"
- },
- "quakevr/progs/hand_rig_03_00.lmp": {
-  "by": "hand_rig.blend",
-  "source": "Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend"
- },
- "quakevr/progs/hand_rig_03_00_nails.png": {
-  "sha256": "7b1af6152c52171ac758a5b12c162c8e912a3daba2698181241e41598ae6e2fd",
-  "by": "make_nail_mask.py"
- },
  "quakevr/progs/hand_rig_f.md5anim": {
   "by": "hand_rig.blend",
   "source": "Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend"
@@ -1723,7 +1699,7 @@
   "by": "vrbody.blend",
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
- "quakevr/progs/vrbody_00_00.tga": {
+ "quakevr/progs/vrbody_00_00.png": {
   "by": "vrbody.blend",
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
@@ -1731,67 +1707,19 @@
   "sha256": "1a2d0137a6595feb9f8db2bad745532b4f5f36abb93bf874d37bae6e378789f6",
   "by": "bake_normals.py"
  },
- "quakevr/progs/vrbody_01_00.tga": {
+ "quakevr/progs/vrbody_01_00.png": {
   "by": "vrbody.blend",
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
- "quakevr/progs/vrbody_02_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_03_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_04_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_04_00_norm.png": {
+ "quakevr/progs/vrbody_01_00_norm.png": {
   "sha256": "1fe97ca7da7a7cabc4eb2a3252c88b0e01dfaf05ce7148c6a9bd5f998ada53f2",
   "by": "bake_normals.py"
  },
- "quakevr/progs/vrbody_05_00.tga": {
+ "quakevr/progs/vrbody_02_00.png": {
   "by": "vrbody.blend",
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
- "quakevr/progs/vrbody_06_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_07_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_08_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_09_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_10_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_11_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_12_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_13_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_14_00.tga": {
-  "by": "vrbody.blend",
-  "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
- },
- "quakevr/progs/vrbody_15_00.tga": {
+ "quakevr/progs/vrbody_03_00.png": {
   "by": "vrbody.blend",
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },

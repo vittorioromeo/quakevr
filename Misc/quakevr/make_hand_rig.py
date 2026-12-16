@@ -3,7 +3,7 @@
 #   quakevr/progs/hand_rig.md5mesh, .md5anim   the hand as one skinned mesh
 #   quakevr/progs/hand_rig.mdl                 a placeholder: Ironwail loads MD5 only as the "enhanced"
 #                                              replacement of an existing .mdl
-#   quakevr/progs/hand_rig_NN_00.lmp           its skins, NN = the damage level (0 clean .. 3 bloodiest)
+#   quakevr/progs/hand_rig_00_00.lmp           its clean skin
 #   Quake/vr/vr_handrig_data.inc               joint definitions, pivots and curl frames
 #   Quake/vr/vr_handrig_data_mesh.inc          vertices, weights and solver spheres (only the rig builder)
 #
@@ -15,8 +15,8 @@
 # the edited files (or the .blend) aside first.
 #
 # The mesh is modelled here, procedurally, in the space and at the scale of the six hand models drawn before
-# (progs/hand_base.mdl and the five progs/finger_*.mdl: sources only, no longer drawn). Their skins (and
-# the bloody ones, make_bloody_hands.py) are baked onto it, so the hand keeps its look and palette.
+# (progs/hand_base.mdl and the five progs/finger_*.mdl: sources only, no longer drawn). Their clean skins
+# are baked onto it, so the hand keeps its look and palette.
 #
 # Space ("rig space"): hand_base.mdl's model space, hand model units (about 1.2 cm at the default scale): +x
 # towards the fingers, +y the palm's side, +z the thumb's side. The six models' placement constants (their scale
@@ -739,7 +739,7 @@ def placement(models, name):
 # ----------------------------------------------------------------------------
 # The skin: painted here, in the old skin's palette ramp and with its grain, its shading and details laid out on
 # this mesh (the old skin is a painting of a whole hand in another pose: projected onto this one, its painted fingers
-# and shadows landed in the wrong places). The blood as make_bloody_hands.py paints the six models'.
+# and shadows landed in the wrong places).
 
 SKIN_RAMP = (112, 127)  # the skin's palette ramp (dark .. light)
 GRAIN = [(140, 20, 255, 56), (110, 70, 186, 118)]  # hand_base.mdl's skin 0: plain skin, the forearm's back and front
@@ -1054,23 +1054,6 @@ def to_palette(level):
     return np.where(L >= lo + 2, skin, brown)
 
 
-def bleed(img, part_map, level):
-    """The damage level's blood, as make_bloody_hands.py paints the six models' (per island, their marks)."""
-    from make_bloody_hands import mark_texel, marks_for
-    H, W = part_map.shape
-    out = img.copy()
-    for part in range(6):
-        used = (part_map == part).ravel()
-        levels = marks_for(PARTS[part] if part == 0 else "finger_" + FINGERS[part - 1], used, W)
-        marks = sum(levels[:level], [])
-        ys, xs = np.nonzero(part_map == part)
-        for y, x in zip(ys, xs):
-            m = mark_texel(x + 0.5, y + 0.5, marks)
-            if m is not None:
-                out[y, x] = m
-    return out
-
-
 def dilate(img, covered, steps=4):
     """Grows the islands into their neighbours (filtering and mipmaps never reach an empty texel)."""
     img = img.copy()
@@ -1217,8 +1200,7 @@ def main():
     inc = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "..", "Quake", "vr", "vr_handrig_data.inc")
     # The hand edited in Blender since this wrote it is not overwritten (genguard.py: --keep-edited, --force).
     guard = genguard.Guard("make_hand_rig.py", [os.path.join(progs, n) for n in (
-        "hand_rig.md5mesh", "hand_rig.md5anim", "hand_rig.mdl")] + [
-        os.path.join(progs, "hand_rig_%02d_00.lmp" % d) for d in range(4)])
+        "hand_rig.md5mesh", "hand_rig.md5anim", "hand_rig.mdl", "hand_rig_00_00.lmp")])
     models, shifts, rig, mesh, islands = build(progs)
     bad = check_winding(mesh)
     assert bad == 0, "%d triangles face inwards" % bad
@@ -1234,9 +1216,7 @@ def main():
     level = paint(rig, pos_map, nrm_map, part_map, grain_of(models))
     clean = np.where(part_map >= 0, to_palette(level), 0).astype(np.uint8)
     print("skin: %dx%d, %.1f texels a hand unit, %d%% used" % (W, H, layout["palm"][2], 100 * (part_map >= 0).mean()))
-    for dmg in range(4):
-        img = clean if dmg == 0 else bleed(clean, part_map, dmg)
-        lmp(os.path.join(progs, "hand_rig_%02d_00.lmp" % dmg), dilate(img, part_map >= 0))
+    lmp(os.path.join(progs, "hand_rig_00_00.lmp"), dilate(clean, part_map >= 0))
 
     # The solver's spheres and the thenar's shares where the hand is modelled; then all of it to the drawn size.
     segs, palm_spheres, thenar_spheres = solver_spheres(rig, mesh, HAND_SCALE)

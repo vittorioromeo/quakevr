@@ -59,7 +59,7 @@ namespace
 void qvr::rangerhead::skinMaskCheck_f()
 {
     auto&          ranger = qvr::rangerhead::detail::loaded();
-    const int      skin   = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 15) : 0;
+    const int      skin   = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 3) : 0;
     char           name[MAX_QPATH];
     testkit::Tally tally;
     const auto     verdict = [&](bool ok, const char* what)
@@ -76,7 +76,7 @@ void qvr::rangerhead::skinMaskCheck_f()
     enum srcformat mfmt = SRC_RGBA;
     q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00", skin);
     const byte* tex = Image_LoadImage(name, &w, &h, &fmt);
-    q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00_skinmask", skin);
+    q_snprintf(name, sizeof(name), "progs/vrbody_00_00_skinmask");
     const byte* mask = Image_LoadImage(name, &mw, &mh, &mfmt);
     if (!tex || !mask || fmt != SRC_RGBA || mfmt != SRC_RGBA || w != mw || h != mh)
     {

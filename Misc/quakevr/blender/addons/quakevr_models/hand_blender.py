@@ -1,4 +1,4 @@
-# hand_blender.py -- the jointed hand (quakevr/progs/hand_rig.md5mesh, .md5anim and the hand_rig_NN_00.lmp skins) in
+# hand_blender.py -- the jointed hand (quakevr/progs/hand_rig.md5mesh, .md5anim and the hand_rig_00_00.lmp skin) in
 # the Quake VR add-on: imported and exported with its armature, weights and skin, so it can be edited in Blender and
 # reloaded in the game (vr_hand_reload; the game's model watch reads it again by itself). The author's guide:
 # docs/vr-port/HANDS_IN_BLENDER.md. Files are read and written by md5hand.py (shared with
@@ -24,11 +24,11 @@ ARMATURE_NAME = "hand_rig"
 MESH_NAME = "hand"
 SKIN_NAME = "hand_rig_skin"
 UV_EXACT = "qvr_st"  # per corner: the file's texture coordinates exactly (Blender's v is 1 - t)
-DAMAGE_LEVELS = 4  # hand_rig_00_00.lmp clean .. hand_rig_03_00.lmp bloodiest
 
 
-def skin_path(folder, level):
-    return os.path.join(folder, "hand_rig_%02d_00.lmp" % level)
+
+def skin_path(folder):
+    return os.path.join(folder, "hand_rig_00_00.lmp")
 
 
 def find_hand(context):
@@ -157,8 +157,8 @@ def import_hand(context, path):
 
     # The skin.
     folder = os.path.dirname(path)
-    if os.path.exists(skin_path(folder, 0)):
-        img = load_skin_image(skin_path(folder, 0))
+    if os.path.exists(skin_path(folder)):
+        img = load_skin_image(skin_path(folder))
         mat = bpy.data.materials.new("hand_rig")
         try:
             mat.use_nodes = True
@@ -374,9 +374,9 @@ def export_skin(folder, report=print):
     if img is None:
         report({'WARNING'}, "no skin image (%s): the skins were left as they are" % SKIN_NAME)
         return
-    clean = skin_path(folder, 0)
+    clean = skin_path(folder)
     if not os.path.exists(clean):
-        raise HandError("%s is missing: the skin is written over the existing skins (their size and blood)" % clean)
+        raise HandError("%s is missing: the skin is written over the existing skin" % clean)
     w, h, old = M.read_lmp(clean)
     if tuple(img.size) != (w, h):
         raise HandError("the skin image is %dx%d; the hand's skin is %dx%d (keep its size: the UVs are laid out on it)"
@@ -384,19 +384,12 @@ def export_skin(folder, report=print):
     q = M.Quantizer()
     new = bytes(q.indices(image_rgb_rows(img), old))
     changed = sum(1 for a, b in zip(old, new) if a != b)
-    olds = [M.read_lmp(skin_path(folder, d))[2] if os.path.exists(skin_path(folder, d)) else None
-            for d in range(DAMAGE_LEVELS)]
     M.write_lmp(clean, w, h, new)
-    for d in range(1, DAMAGE_LEVELS):
-        if olds[d] is not None and len(olds[d]) == len(old):
-            M.write_lmp(skin_path(folder, d), w, h, M.carry_damage(old, olds[d], new))
-    report({'INFO'}, "skin: %d texels changed, written to the clean skin and under the blood of the %d damage skins"
-           % (changed, DAMAGE_LEVELS - 1))
+    report({'INFO'}, "skin: %d texels changed" % changed)
     for ext in (".png", ".tga", ".jpg", ".pcx"):
-        for d in range(DAMAGE_LEVELS):
-            p = os.path.splitext(skin_path(folder, d))[0] + ext
-            if os.path.exists(p):
-                report({'WARNING'}, "%s is drawn instead of the .lmp (the engine prefers it): remove it" % p)
+        p = os.path.splitext(clean)[0] + ext
+        if os.path.exists(p):
+            report({'WARNING'}, "%s is drawn instead of the .lmp (the engine prefers it)" % p)
 
 
 # ----------------------------------------------------------------------------
@@ -427,8 +420,7 @@ class QVR_OT_export_hand(bpy.types.Operator, ExportHelper):
     filename_ext = ".md5mesh"
     filter_glob: StringProperty(default="*.md5mesh", options={'HIDDEN'})
     write_skin: BoolProperty(name="Skin", default=True,
-                             description="Write the skin image into hand_rig_00_00.lmp (and under the blood of the "
-                                         "damage skins 01..03)")
+                             description="Write the skin image into hand_rig_00_00.lmp")
     bake_normals: BoolProperty(name="Bake Normal Map", default=True,
                                description="Bake hand_rig_00_00_norm.png again from the exported hand (its knuckles, "
                                            "tendons, nails and creases follow your edit; bake_normals.py). A map "

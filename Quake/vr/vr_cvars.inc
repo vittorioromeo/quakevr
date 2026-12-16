@@ -1998,7 +1998,7 @@ QVR_CVAR(vr_quad_look, "2", CVAR_ARCHIVE)
 // The pentagram's red glow and the biosuit's green one on you (vr_view.cpp powerupGlow), like Quad's (0 none: the old
 // body tint instead .. 2), and the light they cast; with more than one power-up, the glows take turns.
 QVR_CVAR(vr_body_blood, "1.25", CVAR_ARCHIVE)            // the wounded arms and hands drip blood (vr_body_state's wounds; above 1, more drops)
-QVR_CVAR(vr_wounds, "1", CVAR_ARCHIVE)                // blood painted on models where they are hit (vr_wounds.cpp); your body and hands take it instead of the wound skins
+QVR_CVAR(vr_wounds, "1", CVAR_ARCHIVE)                // blood painted on models where they are hit (vr_wounds.cpp)
 QVR_CVAR(vr_wounds_burns, "1", CVAR_ARCHIVE)          // burns and char painted on models (explosions, fire, lightning, lava, slime), embers while fresh
 QVR_CVAR(vr_wounds_wet, "1", CVAR_ARCHIVE)            // models wet up to where water or slime came, drying (and dripping) in vr_wounds_wet_time
 QVR_CVAR(vr_wounds_wet_coat, "1.25", CVAR_ARCHIVE)       // ... the wet look's strength (0 none .. 2): a uniform coat, darker and glossy, on what is wet (your weapons too), fading as it dries
@@ -2024,7 +2024,7 @@ QVR_CVAR(vr_gore_dents_depth, "2.5", CVAR_ARCHIVE)    // how deep the dents push
 QVR_CVAR(vr_gore_dents_size, "1.25", CVAR_ARCHIVE)       // how wide the dents are, times their own (and as much deeper)
 QVR_CVAR(vr_gore_dents_max, "12", CVAR_ARCHIVE)        // dents a body keeps (1..16): past it, the oldest merges into its neighbour
 // Gore: bloody hands and washing (vr_wounds.cpp; archive/ROUND21.md, "Gore: bloody hands, washing, dying bodies, blood mist").
-QVR_CVAR(vr_gore_hands, "1", CVAR_ARCHIVE)            // grabbing a gib or a head bloodies the hand holding it: how much (0 none; the wound skins: 1 a bloody hand)
+QVR_CVAR(vr_gore_hands, "1", CVAR_ARCHIVE)            // grabbing a gib or a head bloodies the hand holding it: how much (0 none)
 QVR_CVAR(vr_gore_wash, "1", CVAR_ARCHIVE)             // water washes the blood off your body and hands, where they are under it
 QVR_CVAR(vr_gore_wash_time, "1.5", CVAR_ARCHIVE)      // seconds under water to wash the blood off fully
 QVR_CVAR(vr_gore_reopen, "1", CVAR_ARCHIVE)           // hurt, your wounds re-open after a wash (healed ones don't; a gib's blood doesn't come back)
@@ -3603,7 +3603,7 @@ QVR_CVAR(vr_humlook_file, "humlook.txt", CVAR_NONE)          // debug (vr_humloo
 QVR_CVAR(vr_humlook_masks_file, "humlook_masks.txt", CVAR_NONE) // debug (vr_humlook.cpp): which texels they dye (palette rows, painted texels), in quakevr/
 // The Texture Studio (Debug > Tools; vr_humstudio.cpp): the recolours' table and masks edited live
 QVR_CVAR(vr_humstudio_kind, "0", CVAR_NONE)       // debug: the row edited: 0 grunt, 1 enforcer, 2 knight, 3 death knight, 4 AD death guard, 5 AD crossbow knight, 6 the player body (its clothes mask; clothhue2)
-QVR_CVAR(vr_humstudio_bodyskin, "0", CVAR_NONE)   // debug: the player body's skin lined up and edited (0..15: Quake VR's body skins, progs/vrbody_NN_00; clothhue2)
+QVR_CVAR(vr_humstudio_bodyskin, "0", CVAR_NONE)   // debug: the player body's skin lined up and edited (0..3: Quake VR's body skins, progs/vrbody_NN_00; clothhue2)
 QVR_CVAR(vr_humstudio_cat, "1", CVAR_NONE)        // debug: ... its weapon category: 1 explosive, 2 energy, 3 flame, 4 poison, 5 shells, 6 nails, 7 melee, 8 its own gun
 QVR_CVAR(vr_humstudio_part, "0", CVAR_NONE)       // debug: ... its part: 0 clothes, 1 pack
 QVR_CVAR(vr_humstudio_r, "1", CVAR_NONE)          // debug: the row's colour (0..1), its red

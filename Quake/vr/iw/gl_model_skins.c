@@ -20,10 +20,12 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 {
 	char texname[MAX_QPATH];
 	// QVR BEGIN: Quake VR's body skins (shader "vrbody": VR_MD5SharedSkins) are one copy for all its builds and bare/bracer
-	// models, which use the same 16 skins: unowned and kept for the session (TEXPREF_PERSIST), as are their normal maps
+	// models, which use the same four skins: unowned and kept for the session (TEXPREF_PERSIST), as are their normal maps
 	// (a normal map takes its skin's owner and persistence); a model's own skins are its own as before
 	qmodel_t *skinowner = VR_MD5SharedSkins (shader) ? NULL : mod;
 	int skinpersist = skinowner ? 0 : TEXPREF_PERSIST;
+	// Older installs can still have the numbered damage skins. Do not decode or upload those.
+	const int skinlimit = !skinowner ? 4 : !q_strcasecmp (shader, "hand_rig") ? 1 : MAX_SKINS;
 
 	if (VR_RangerHeadSkins (surf, shader)) // QVR: the detailed head's mesh: his own skin, from his model (vr_rangerhead.cpp)
 		return;
@@ -33,7 +35,7 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 
 	//MD5 violation: the skin is a single material. adding prefixes/postfixes here is the wrong thing to do.
 	//but we do so anyway, because rerelease compat.
-	for (surf->numskins = 0; surf->numskins < MAX_SKINS; surf->numskins++)
+	for (surf->numskins = 0; surf->numskins < skinlimit; surf->numskins++)
 	{
 		unsigned int fwidth, fheight, f;
 		enum srcformat fmt = SRC_RGBA;

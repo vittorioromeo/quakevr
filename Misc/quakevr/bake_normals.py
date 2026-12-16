@@ -3,8 +3,8 @@
 # "Baked normal maps" in docs/vr-port/archive/ROUND21.md): the jointed hand, the body (its three builds share one map; the
 # armoured torso has its own), the generated models (flashlight, wrist gadget and strap, shell, holster, pauldrons)
 # and the view models (v_*.mdl):
-#   quakevr/progs/hand_rig_00_00_norm.png                all four hand skins
-#   quakevr/progs/vrbody_00_00_norm.png, _04_00_norm.png  the body's clothes (skins 0-3), its armours (4-15)
+#   quakevr/progs/hand_rig_00_00_norm.png                hand skin
+#   quakevr/progs/vrbody_00_00_norm.png, _01_00_norm.png  clothes and armour
 #   quakevr/progs/<model>.mdl_0_norm.png                 every skin of an alias model
 # Tangent space as the engine reads it (green up the image, each axis of its frame of unit length), linear 8-bit RGB,
 # blue a real z. The baking itself is in the models' Blender add-on (Misc/quakevr/blender/addons/quakevr_models:

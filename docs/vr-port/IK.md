@@ -176,7 +176,7 @@ the rest of the port was. Only the feel needs the headset.
 - **Body scale:** carried by the entity's model matrix (`VR_AliasPostTransform`). The bone matrices stay at the
   model's scale, because the shader uses the skinned normals without renormalising them.
 - **Asset:** `Misc/quakevr/make_vrbody.py` writes `quakevr/progs/vrbody.{md5mesh,md5anim,mdl}` and
-  `vrbody_00_00.tga`. It is a 19-bone, 648-triangle low-poly body in Quake palette colours: skin, leather, cloth
+  `vrbody_00_00.png`. It is a 19-bone, 648-triangle low-poly body in Quake palette colours: skin, leather, cloth
   and boots.
   - The skeleton's bind pose is duplicated in `vr_avatar.cpp` (`bind()`). With `developer 1`, a mismatch is
     reported when the model loads.

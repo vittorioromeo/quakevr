@@ -4385,9 +4385,7 @@ void quadArcs(const hands::State& s)
     shock::armArcs(s, static_cast<unsigned>(host_framecount) * 2654435761u, 5, 0.2f);
 }
 
-// The player's state on the body (vr_body_state, vr_body_powerups): the armour worn and the
-// damage taken are skins (make_vrbody.py: armour * 4 + damage); powerups tint, fade or spark.
-// The armour worn: 0 none, 1 green, 2 yellow, 3 red.
+// The four body skins are the armour states. Wounds use the dynamic overlay.
 [[nodiscard]] int armorWorn()
 {
     return cl.stats[STAT_ARMOR] <= 0 ? 0
@@ -4404,16 +4402,7 @@ qvr::view::PowerupLook viewLookOf(int items); // (below)
 
 void showPlayerState(view::ViewEntity& ve, const hands::State& s)
 {
-    if (vr_body_state.value)
-    {
-        // wounds painted instead (vr_wounds.cpp); the wound skins washed (wounds::skinLevel)
-        ve.ent.skinnum = armorWorn() * 4 +
-                         (wounds::replacesSkins() ? 0 : wounds::skinLevel(2, damageLevel(), ve.ent.origin));
-    }
-    else
-    {
-        ve.ent.skinnum = 0;
-    }
+    ve.ent.skinnum = vr_body_state.value ? armorWorn() : 0;
 
     ve.lightMultiply = false;
     ve.lightMod      = glm::vec3{1.f};
@@ -4605,9 +4594,7 @@ void qvr::view::prepareBodySkin()
     {
         return;
     }
-    const int skin = vr_body_state.value != 0.f
-                         ? view_detail::armorWorn() * 4 + (wounds::replacesSkins() ? 0 : view_detail::damageLevel())
-                         : 0;
+    const int skin = vr_body_state.value ? view_detail::armorWorn() : 0;
     humlook::preparePlayerSkin(skin);
 }
 

@@ -671,7 +671,7 @@ void                                                                      player
     blood.playerHealth = health;
     blood.playerBurst *= za::exp(-dt / 1.5f);
 
-    // As the wound skins (vr_view.cpp's damageLevel): from 75 health down.
+    // Match the body blood effects (damageLevel): from 75 health down.
     constexpr float rates[4] = {0.f, 0.5f, 1.1f, 2.2f};
     const int       wounds   = health > 75 ? 0 : health > 50 ? 1 : health > 25 ? 2 : 3;
     blood.playerOwed += (rates[wounds] + blood.playerBurst * 1.5f) * mult * dt;

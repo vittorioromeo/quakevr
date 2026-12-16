@@ -1,5 +1,5 @@
 # Quake VR: the one Blender add-on for every model of the game (until 2026-11 two: Quake VR Models and Quake VR Hand).
-# It imports and exports Quake VR's body (vrbody*.md5mesh, .md5anim and the vrbody_NN_00.tga skins), the jointed hand
+# It imports and exports Quake VR's body (vrbody*.md5mesh, .md5anim and the vrbody_NN_00.png skins), the jointed hand
 # (hand_rig.md5mesh: hand_blender.py), its weapons (v_*.mdl), its wrist gadget (vrgadget.mdl), the flashlight and every
 # other model of quakevr/progs (.mdl) with their frames, skins and UVs, keeping what the engine relies on (the body's
 # joints; the models' anchors, header, frames and vertex indices; checks.py: what the engine takes from the
@@ -191,9 +191,8 @@ class QVR_OT_carry_frames(bpy.types.Operator):
 
 
 def skin_items(self, context):
-    names = ["plain", "scratched", "wounded", "badly wounded"]
-    armour = ["", "green armour, ", "yellow armour, ", "red armour, "]
-    return [(str(n), "vrbody_%02d_00: %s%s" % (n, armour[n // 4], names[n % 4]), "") for n in range(BB.SKINS)]
+    armour = ("plain", "green armour", "yellow armour", "red armour")
+    return [(str(n), "vrbody_%02d_00: %s" % (n, name), "") for n, name in enumerate(armour)]
 
 
 class QVR_OT_import_body(bpy.types.Operator, ImportHelper):
@@ -204,7 +203,7 @@ class QVR_OT_import_body(bpy.types.Operator, ImportHelper):
     filename_ext = ".md5mesh"
     filter_glob: StringProperty(default="vrbody*.md5mesh", options={'HIDDEN'})
     skin: EnumProperty(name="Skin", items=skin_items,
-                       description="The skin to paint. The plain one (00) carries your changes into the other 15 on "
+                       description="The skin to paint. The plain one (00) carries your changes into the other three on "
                                    "export; another is written alone")
     builds: BoolProperty(name="Every Build (Shape Keys)", default=True,
                          description="The other builds beside it (vrbody_lean, vrbody, vrbody_brawny, vrbody_fem) as "
@@ -231,10 +230,9 @@ class QVR_OT_export_body(bpy.types.Operator, ExportHelper):
     bl_options = {'REGISTER', 'UNDO'}
     filename_ext = ".md5mesh"
     filter_glob: StringProperty(default="vrbody*.md5mesh", options={'HIDDEN'})
-    write_skin: BoolProperty(name="Skin", default=True, description="Write the skin image into its .tga")
+    write_skin: BoolProperty(name="Skin", default=True, description="Write the skin image into its .png")
     carry: BoolProperty(name="Into the Other Skins", default=True,
-                        description="Painting the plain skin (00): carry the changes into the other 15 (armour, "
-                                    "wounds), under their plates and blood")
+                        description="Painting the plain skin (00): carry the changes under the armour plates")
     builds: BoolProperty(name="The Other Builds Too", default=False,
                          description="Make the same edits (each vertex moved as much, the same new weights) in the "
                                      "other two builds (vrbody_lean, vrbody, vrbody_brawny: vr_body_build). Needs the "
@@ -244,7 +242,7 @@ class QVR_OT_export_body(bpy.types.Operator, ExportHelper):
                                        "Off: full colour (the engine takes it; the Quake look doesn't)")
     bake_normals: BoolProperty(name="Bake Normal Maps", default=True,
                                description="Bake the body's normal maps again from the exported mesh (vrbody_00_00_norm"
-                                           ".png, vrbody_04_00_norm.png; bake_normals.py). A map painted or baked "
+                                           ".png, vrbody_01_00_norm.png; bake_normals.py). A map painted or baked "
                                            "from a high poly since is left alone")
 
     def invoke(self, context, event):

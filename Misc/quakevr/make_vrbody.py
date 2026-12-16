@@ -5,13 +5,10 @@
 #   quakevr/progs/<build>.md5mesh, .md5anim  the skeleton and a low-poly body, in the bind pose
 #   quakevr/progs/<build>.mdl                a placeholder: Ironwail loads MD5 only as the
 #                                            "enhanced" replacement of an existing .mdl
-#   quakevr/progs/vrbody_NN_00.tga           their skins (Quake palette colours): skin
-#                                            armour * 4 + damage (vr_view.cpp picks it from the
-#                                            player's armour and health): damage 0..3 adds scratches
-#                                            and blood, armour 1..3 (green, yellow, red) plates the
-#                                            torso
+#   quakevr/progs/vrbody_NN_00.png           clothes, green, yellow, red (0..3)
 #
 # Usage: python Misc/quakevr/make_vrbody.py [output progs folder]
+#        python Misc/quakevr/make_vrbody.py --armor-colors <output folder>
 #
 # Conventions the engine relies on (vr_avatar.cpp):
 # - Units are Quake units at vr_world_scale 1 (1 m = 1 / 0.0381 units), feet at z = 0, facing +x,
@@ -466,7 +463,7 @@ def hand_ring(side, past, ref_u, ref_v, sides=12):
 
 def wrist_tint(progs):
     """The bare forearms' tint at the wrist (vr_view.cpp's bareTint): the jointed hand's clean skin (hand_rig_00_00.lmp,
-    over its triangles within 1.2 hand units past the wrist) over the arms' skin (vrbody_00_00.tga, the skin block's
+    over its triangles within 1.2 hand units past the wrist) over the arms' skin (vrbody_00_00.png, the skin block's
     last tenth: the wrist), channel by channel. Read only: neither skin is written here."""
     import re
     txt = open(os.path.join(progs, "hand_rig.md5mesh")).read()
@@ -489,10 +486,9 @@ def wrist_tint(progs):
                 hand = [a + b for a, b in zip(hand, c)]
                 n += 1
     hand = [a / n for a in hand]
-    with open(os.path.join(progs, "vrbody_00_00.tga"), "rb") as f:
-        data = f.read()
-    idl, w_, h_, bpp, desc = data[0], *struct.unpack("<HHBB", data[12:18])
-    bp, off = bpp // 8, 18 + idl
+    from PIL import Image
+    image = Image.open(os.path.join(progs, "vrbody_00_00.png")).convert("RGB")
+    w_, h_ = image.size
     arm, n = [0.0, 0.0, 0.0], 0
     u0, v0, u1, v1 = BLOCKS["skin"]
     for row in range(h_):
@@ -500,9 +496,8 @@ def wrist_tint(progs):
         bv = (t - v0 - PAD) / (v1 - v0 - 2 * PAD)
         if not 0.9 <= bv <= 1.0:
             continue
-        r = row if desc & 0x20 else h_ - 1 - row
         for col in range(int((u0 + PAD) * w_), int((u1 - PAD) * w_)):
-            b_, g_, r_ = data[off + (r * w_ + col) * bp: off + (r * w_ + col) * bp + 3]
+            r_, g_, b_ = image.getpixel((col, row))
             arm = [a + c for a, c in zip(arm, (r_, g_, b_))]
             n += 1
     arm = [a / n for a in arm]
@@ -840,7 +835,7 @@ def write_md5anim(path):
 # The skins, painted texel by texel in Quake's palette (every texel one of its colours, never a fullbright one): the
 # ranger's clothes (progs/player.mdl's skin: his arms 116-123, the olive vest 19-27, red-brown camouflage trousers
 # 97-104, olive thigh plates, dark brown belt, boots and bracers 171-174), the worn armour in the armour's colours
-# (progs/armor.mdl's skins), the damage (scratches, blood). Each block is painted as it is wrapped round the body
+# (progs/armor.mdl's skins). Each block is painted as it is wrapped round the body
 # (loft(): u round the ring from its first axis, v along the loft), with the light from above painted in as Quake's
 # skins have it: folds and quilting lit on their upper side, seams, stitches and the shadows where parts meet.
 
@@ -1127,60 +1122,6 @@ def bracer_texel(bu, bv, d, s, t):
     return pick(BROWN, x, d)
 
 
-def damage_marks(damage):
-    """Scratches (short dark lines) and blood (blotches with drips) for a damage level 0..3, in
-    (s, t) texture space: the same marks at every level, more of them the worse it is."""
-    rng = 777
-    marks = []
-
-    def rand():
-        nonlocal rng
-        rng = (rng * 1103515245 + 12345) & 0x7FFFFFFF
-        return (rng >> 8) / float(1 << 23)
-
-    for level in range(1, damage + 1):
-        for _ in range(8):  # scratches on the arms (the skin block)
-            u0, v0, u1, v1 = BLOCKS["skin"]
-            s0, t0 = u0 + 0.06 + rand() * (u1 - u0 - 0.12), v0 + 0.06 + rand() * (v1 - v0 - 0.12)
-            angle = rand() * math.pi
-            length = 0.02 + rand() * 0.04
-            marks.append(("scratch", s0, t0, math.cos(angle) * length, math.sin(angle) * length))
-        for _ in range(2 * level):  # blood on the arms, and on the torso and bracers when worse
-            block = "skin" if level < 3 or rand() < 0.6 else ("leather" if rand() < 0.6 else "bracer")
-            u0, v0, u1, v1 = BLOCKS[block]
-            m = 0.035  # not over the block's edge (into the head's)
-            marks.append(("blood", u0 + m + rand() * (u1 - u0 - 2 * m), v0 + m + rand() * (v1 - v0 - 2 * m),
-                          0.012 + rand() * 0.02, rand()))
-    return marks
-
-
-def nearest(rgb):
-    """The palette's (non-fullbright) colour nearest to rgb."""
-    return min(range(224), key=lambda i: sum((a - b) ** 2 for a, b in zip(PALETTE[i], rgb)))
-
-
-BLOOD = [nearest((75, 0, 0)), nearest((91, 7, 7)), nearest((123, 15, 11))]  # clotted, dark, fresh
-CUT = nearest((111, 27, 19))
-
-
-def mark_texel(s, t, marks):
-    for kind, a, b, c, d in marks:
-        if kind == "scratch":
-            # Distance from the segment (a, b) + k (c, d): a dark red cut with a lighter, swollen rim.
-            px, py = s - a, t - b
-            k = max(0.0, min(1.0, (px * c + py * d) / (c * c + d * d)))
-            dist = math.hypot(px - k * c, py - k * d)
-            if dist < 0.0045:
-                return CUT if dist > 0.0018 else BLOOD[0]
-        else:
-            dx, dy = s - a, t - b
-            r = c * (1.0 + 0.35 * math.sin(7.0 * math.atan2(dy, dx) + d * 6.0))  # ragged edge
-            drip = abs(dx) < c * 0.18 and 0 < dy < c * (1.5 + 2.0 * d)  # a drip running down
-            if math.hypot(dx, dy) < r or drip:
-                return BLOOD[0] if math.hypot(dx, dy) < r * 0.55 else BLOOD[2] if math.hypot(dx, dy) < r * 0.85 else BLOOD[1]
-    return None
-
-
 PAINTERS = {
     "skin": arm_texel, "head": head_texel, "cloth": legs_texel, "boots": foot_texel, "shaft": shaft_texel,
     "bracer": bracer_texel,
@@ -1206,23 +1147,12 @@ def skin_indices(armor, size=SKIN_SIZE, height=SKIN_HEIGHT):
     return out
 
 
-def write_skin(path, base, damage, size=SKIN_SIZE, height=SKIN_HEIGHT):
-    marks = damage_marks(damage)
-    pixels = bytearray()
-    # TGA rows go bottom-up; t = 0 is the top of the image.
-    for row in range(height - 1, -1, -1):
-        for col in range(size):
-            i = base[row * size + col]
-            if marks:
-                m = mark_texel((col + 0.5) / size, (row + 0.5) / height, marks)
-                if m is not None:
-                    i = m
-            assert i < 224, "a fullbright colour"
-            r, g, b = PALETTE[i]
-            pixels += bytes((b, g, r))
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, height, 24, 0)
-    with open(path, "wb") as f:
-        f.write(header + pixels)
+def write_skin(path, base):
+    from PIL import Image
+    assert max(base) < 224, "a fullbright colour"
+    img = Image.frombytes('P', (SKIN_SIZE, SKIN_HEIGHT), bytes(base))
+    img.putpalette(bytes(c for rgb in PALETTE for c in rgb))
+    img.convert('RGB').save(path, optimize=True)
 
 
 def write_placeholder_mdl(path):
@@ -1277,8 +1207,37 @@ def write_bare_inc(path, hu, hv, tint, skin):
         f.write("\n".join(lines))
 
 
+def armor_colors(source, output):
+    """Derive yellow and red from the authored green plates, protecting the shared clothing."""
+    import numpy as np
+    from PIL import Image
+    from pathlib import Path
+
+    source, output = Path(source), Path(output)
+    if output.resolve() == source.resolve():
+        raise ValueError("Choose a separate output folder to preserve hand-painted variants")
+    bare, green = (np.asarray(Image.open(source / f"vrbody_{n:02d}_00.png").convert("RGB")) for n in (0, 1))
+    if bare.shape != green.shape:
+        raise ValueError("Bare and green skins must use the same dimensions")
+    h, w = bare.shape[:2]
+    region = np.s_[:h//2, w//2:]  # torso
+    plate = green[region]
+    changed = np.any(plate != bare[region], axis=2)
+    output.mkdir(parents=True, exist_ok=True)
+    for n in (2, 3):
+        result = green.copy()
+        for src, dst in zip(ARMOR_RAMPS[1], ARMOR_RAMPS[n]):
+            result[region][changed & np.all(plate == PALETTE[src], axis=2)] = PALETTE[dst]
+        Image.fromarray(result).save(output / f"vrbody_{n:02d}_00.png", optimize=True)
+
+
 def main():
-    here =os.path.dirname(os.path.abspath(__file__))
+    here = os.path.dirname(os.path.abspath(__file__))
+    if sys.argv[1:2] == ["--armor-colors"]:
+        if len(sys.argv) != 3:
+            sys.exit("Usage: make_vrbody.py --armor-colors <output folder>")
+        armor_colors(os.path.join(here, "..", "..", "quakevr", "progs"), sys.argv[2])
+        return
     inc_only = "--inc-only" in sys.argv  # only Quake/vr/vr_bodybare.inc (after a hand edit: the meshes as they are)
     argv = [a for a in sys.argv[1:] if a != "--inc-only"]
     out = argv[0] if argv else os.path.join(here, "..", "..", "quakevr", "progs")
@@ -1286,17 +1245,13 @@ def main():
         write_inc(here)
         return
     # The files edited in Blender since this wrote them are not overwritten (genguard.py: --keep-edited, --force).
-    guard = genguard.Guard("make_vrbody.py", [os.path.join(out, "vrbody_%02d_00.tga" % n) for n in range(16)] +
+    guard = genguard.Guard("make_vrbody.py", [os.path.join(out, "vrbody_%02d_00.png" % n) for n in range(4)] +
                            [os.path.join(out, "vrbody" + suffix + bare + ext) for suffix, _, _ in BUILDS
                             for bare in ("", "_bare") for ext in (".md5mesh", ".md5anim", ".mdl")])
     for armor in range(4):
-        paths = [os.path.join(out, "vrbody_%02d_00.tga" % (armor * 4 + damage)) for damage in range(4)]
-        if all(os.path.abspath(path) in guard.kept for path in paths):
-            continue  # preserve authored paint without spending minutes painting stock skins discarded by the guard
-        base = skin_indices(armor)
-        for damage, path in enumerate(paths):
-            if os.path.abspath(path) not in guard.kept:
-                write_skin(path, base, damage)
+        path = os.path.join(out, "vrbody_%02d_00.png" % armor)
+        if os.path.abspath(path) not in guard.kept:
+            write_skin(path, skin_indices(armor))
     for suffix, muscle, shape in BUILDS:
         for bare in (False, True):  # with the bracers; bare forearms (vr_body_bracers 0)
             build_mesh(muscle, bare, shape)

@@ -57,18 +57,6 @@ struct Splat
 
 inline constexpr glm::vec4 paintBlood{1.f, 0.f, 0.f, 0.f};
 
-// The wound skins (vr_wounds 0): per part (0 the off hand, 1 the main hand, 2 the body).
-struct SkinPart
-{
-    double seen{-1e9};     // cl.time of the last look
-    double washed{-1e9};   // cl.time it was last under water (-1e9: not washed)
-    int    washedLevel{0}; // the damage skin it showed then
-    int    gib{0};         // a gib's blood on it: the skin it shows at least
-    int    gibEnt{0};      // the gib it held at the last look
-};
-
-inline SkinPart skinParts[3];
-
 struct Event
 {
     int       num{0};

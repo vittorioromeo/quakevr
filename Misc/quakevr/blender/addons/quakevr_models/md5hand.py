@@ -1,5 +1,5 @@
 # md5hand.py -- reads and writes Quake VR's jointed hand (quakevr/progs/hand_rig.md5mesh, .md5anim and the
-# hand_rig_NN_00.lmp skins). Plain Python (no bpy, no numpy): the Blender add-on (quakevr_models, hand_blender.py) and the generator
+# hand_rig_00_00.lmp skin). Plain Python (no bpy, no numpy): the Blender add-on (quakevr_models, hand_blender.py) and the generator
 # (Misc/quakevr/make_hand_rig.py) both write the files through it, so they come out the same.
 #
 # Exact numbers: the engine (Quake/vr/vr_handrig.cpp) reads each vertex's rest place as the weighted mean of its
@@ -434,9 +434,3 @@ class Quantizer:
             else:
                 out[i] = self.nearest(rgb)
         return out
-
-
-def carry_damage(old_clean, old_damaged, new_clean):
-    """A damage skin with the clean skin's edits: the texels its blood covers (where it differs from the old clean
-    skin) stay as they were, every other texel is the new clean skin's."""
-    return bytes(d if d != c else n for c, d, n in zip(old_clean, old_damaged, new_clean))

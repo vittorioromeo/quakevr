@@ -1,9 +1,9 @@
-"""Generate skin masks without changing authored diffuse textures (progs/hand_rig_NN_00_skinmask.tga,
-progs/vrbody_NN_00_skinmask.tga; vr_render.cpp VR_AliasSkinMask, the alias shader's SkinMaskTex). Channels:
-  R  the skin (vr_skin_tone): excludes nails, clothing and static blood;
+"""Generate skin masks without changing authored diffuse textures (progs/hand_rig_00_00_skinmask.tga,
+progs/vrbody_00_00_skinmask.tga; vr_render.cpp VR_AliasSkinMask, the alias shader's SkinMaskTex). Channels:
+  R  the skin (vr_skin_tone): excludes nails and clothing;
   G  the fingerless glove (vr_gloves 1): the back and palm of the hand, the fingers' first segment to about its middle
-     (the thumb's long first segment and half of its second), static blood left out;
-  B  the full glove (vr_gloves 2): the whole hand, nails and all, static blood left out;
+     (the thumb's long first segment and half of its second);
+  B  the full glove (vr_gloves 2): the whole hand, nails and all;
   A  the glove's own relief (0.5 flat; none of the skin's painted detail): the seams sewn along the fingers' sides
      (fourchettes) and across their palm side's base, and round the thumb's base, each a groove (down to 0.15) with a
      row of raised stitches (0.8) either side; the shader's leather takes its colour and its bumps from it, its grain
@@ -137,35 +137,24 @@ def main():
 
 
     pal = palette() / 255.0
-    clean = lmp(PROGS / 'hand_rig_00_00.lmp')
-    for n in range(4):
-        idx = lmp(PROGS / f'hand_rig_{n:02d}_00.lmp')
-        kept = ~grow(~(idx == clean))  # static blood (and a texel round it) left out
-        mask = skin & kept
-        save(PROGS / f'hand_rig_{n:02d}_00_skinmask.tga', mask * 1.0, fingerless * kept, full * kept, leather)
-        print(f'hand {n}: {mask.sum()} skin texels; nails excluded {nails.sum()}; fingerless glove '
-              f'{(fingerless * kept > 0.3).sum()}, full {(full * kept > 0.3).sum()}; seam texels {(relief < -0.1).sum()}')
+    save(PROGS / 'hand_rig_00_00_skinmask.tga', skin * 1.0, fingerless, full, leather)
     # The body's skin: its arms' block (make_vrbody.py BLOCKS["skin"], u < 0.5, v < 0.4) and, in its head block (u < 0.5,
     # v 0.4 .. 0.5), the texels painted in the skin's colours (make_vrbody.py SKIN and the row's lighter rest, 116-127;
     # its darker ones are BROWN's leather): the neck (modellight, his note 2026-12-01: the skin colour missed it) and the
     # placeholder head's face, not its hair. (With the ranger's head the engine paints his part of the block,
     # v >= 0.444, from his skin: vr_rangerhead.cpp VR_RangerHeadImage.)
     skin_rgb = pal[list(range(116, 128))] * 255.0
-    for n in range(16):
-        img = np.array(Image.open(PROGS / f'vrbody_{n:02d}_00.tga').convert('RGB'))
-        base = np.array(Image.open(PROGS / f'vrbody_{n // 4 * 4:02d}_00.tga').convert('RGB'))
-        h, w = img.shape[:2]
-        yy, xx = np.mgrid[:h, :w]
-        ramp = np.zeros((h, w), bool)
-        for c in skin_rgb:
-            ramp |= np.all(np.abs(img.astype(float) - c) < 1.5, axis=2)
-        head = (yy >= h * .4) & (yy < h * .5) & ramp
-        mask = (xx < w * .5) & ((yy < h * .4) | head) & ~grow(np.any(img != base, axis=2))
-        zero = np.zeros(mask.shape)
-        save(PROGS / f'vrbody_{n:02d}_00_skinmask.tga', mask * 1.0, zero, zero, zero + 0.5)  # A flat: the cuff's plain leather
-        assert not mask[yy >= h * .5].any()
-        print(f'body {n}: {mask.sum()} skin texels ({(mask & head).sum()} the neck\'s and the face\'s), clothing/static '
-              f'blood excluded')
+    img = np.array(Image.open(PROGS / 'vrbody_00_00.png').convert('RGB'))
+    h, w = img.shape[:2]
+    yy, xx = np.mgrid[:h, :w]
+    ramp = np.zeros((h, w), bool)
+    for c in skin_rgb:
+        ramp |= np.all(np.abs(img.astype(float) - c) < 1.5, axis=2)
+    head = (yy >= h * .4) & (yy < h * .5) & ramp
+    mask = (xx < w * .5) & ((yy < h * .4) | head)
+    zero = np.zeros(mask.shape)
+    save(PROGS / 'vrbody_00_00_skinmask.tga', mask * 1.0, zero, zero, zero + 0.5)
+    assert not mask[yy >= h * .5].any()
 
 
 if __name__ == '__main__':

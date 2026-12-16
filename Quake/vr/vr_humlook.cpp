@@ -520,7 +520,7 @@ constexpr const char* bodySkins = "progs/vrbody";
     const int      mark = Hunk_LowMark();
     int            w = 0, h = 0;
     enum srcformat fmt;
-    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(s.skin, 0, 15)), &w, &h, &fmt);
+    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(s.skin, 0, 3)), &w, &h, &fmt);
     if (!data || fmt != SRC_RGBA || w < 2 || h < 2 || (w / 2) * (h / 2) > bufferWords * 8)
     {
         Hunk_FreeToLowMark(mark);
@@ -1440,7 +1440,7 @@ za::Vector<Skin>& allSkins()
 Skin* playerSkin(int skin)
 {
     ensureLoaded();
-    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 15), keyPlayer);
+    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 3), keyPlayer);
     if (!s.read)
     {
         (void)readTexels(s);
@@ -1775,7 +1775,7 @@ bool playerMaskStats(const int  skin,
     const int      mark                         = Hunk_LowMark();
     int            w = 0, h = 0;
     enum srcformat fmt;
-    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(skin, 0, 15)), &w, &h, &fmt);
+    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(skin, 0, 3)), &w, &h, &fmt);
     if (!data || fmt != SRC_RGBA || w != 2 * s.w || h != 2 * s.h) // (exactly twice: gemrev2, an odd one's last column)
     {
         Hunk_FreeToLowMark(mark);

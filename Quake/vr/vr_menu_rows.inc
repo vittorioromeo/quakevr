@@ -4978,7 +4978,7 @@ QVR_TOGGLE(vr_teeth_blunt,
 QVR_SLIDER(vr_teeth_size, "Tooth Size", 1.f, 8.f, 0.5f, "%.1f cm", noExt, "How long a tooth is (vr_teeth_size).")
 QVR_TOGGLE(vr_wounds,
            "Dynamic Wounds",
-           "Blood painted on monsters, corpses and you where the hits land, in the skins' own pixels. Your body and hands show your wounds this way instead of the wound skins, and healing washes them off.")
+           "Blood painted on monsters, corpses and you where the hits land, in the skins' own pixels. Healing washes wounds off your body and hands. Off disables wound painting.")
 QVR_TOGGLE(vr_wounds_burns,
            "Burns",
            "Explosions, fire, lightning, lava and slime char what they hit; fresh burns glow in their cracks for a moment.")
