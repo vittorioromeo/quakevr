@@ -7,6 +7,7 @@
 // the armed monsters' table here, its functions and state declared here and defined in the file that owns them.
 
 #include "vr_agarms.hpp"
+#include "vr_arm_models.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
@@ -32,10 +33,8 @@ namespace hitreact_detail
 
 // vr_hitreact.cpp
 [[nodiscard]] glm::vec3      drawnOrigin(const entity_t* e, float* yawDeg);
-[[nodiscard]] int            chestOf(const ragdoll::Rig& rig);
 rigpose::Rigid               composeRigid(const rigpose::Rigid& a, const rigpose::Rigid& b);
 [[nodiscard]] rigpose::Rigid gripRigid(int kind, int slot, int hand);
-struct ArmedRig;
 // Row `a`'s grip (gripRigid of its own kind; a row that takes another kind's keys, AD's knights: that kind's changes
 // from its shipped grips, on their own zero default, so the Pose Studio's Grips tab moves them as it moves the knight).
 [[nodiscard]] rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand);
@@ -50,224 +49,6 @@ void                placeProp(entity_t& p, const entity_t* e, const rigpose::Rig
 
 constexpr int heldEffect = 128; // QC VR_AG_EF_HELD: a weapon in a monster's hand
 
-// The armed monsters' table (QC vr_armedmon.qc VR_AM_Row; docs/vr-port/ARMED_MONSTERS.md): the model it is drawn with
-// (its gun's triangles dropped: Misc/quakevr/make_vrgrunt.py), its right hand's vertices (where the server puts its
-// weapon's grip), its hidden gun's vertices (never a hand's) and their line (the carry's turn), its arms' bones.
-struct VertRange
-{
-    int first;
-    int last;
-};
-struct ArmedRig
-{
-    modelmeta::Id model;
-    int           numVerts;
-    int           rightHand[3];
-    VertRange     gun[5];
-    int           numGun;
-    int           gunRear[2];
-    int           gunMuzzle[2];
-    int           gunTop;
-    int           gunBottom;
-    const char*   upperR;
-    const char*   foreR;
-    const char*   upperL;
-    const char*   foreL;
-    int   anchor; // vr_agarms: its chest's vertex the poses are placed from (QC vr_am_anchor; vr_agarms_info finds it)
-    float torsoSides; // vr_agarms: its torso proxy's sides and back fitted from this share of the chest from the waist
-    float twistShare; // ... the hand's twist about the forearm the forearm takes
-    float wristMore;  // ... degrees its wrist bends past vr_agarms_wrist_most
-    int poseKind{-1}; // the kind whose pose keys and grips it takes (-1: its own row's; AD's death guard agpose::adKnight, 4,
-                      // the crossbow knight agpose::adCrossbow, 5: retarget2; his grips his own since unsharead)
-    // Each hand's grip frame (right, left) carried from another row's model (-1: its own rest gun's turn, Spec::gunRot):
-    // two rows sharing one body vertex for vertex and one pose kind (AD's death guard and crossbow knight) hold with one
-    // frame per hand, so their shared grips and keys turn the same weapon the same way in either's hand (adrigs). Each
-    // hand's frame from the rest pose where that hand truly holds a weapon: the right from the death guard's sword, the
-    // left from the crossbow knight's crossbow front (the death guard's left hand hangs free: its sword's turn on it
-    // was no grip, the shotgun's pump never taken). handTurn: that frame in this model's space (w x y z), as
-    // vr_agarms_handframes prints it (the hand's vertices' rigid fit from that model's rest to this one's).
-    int   handFrom[2]{-1, -1};
-    float handTurn[2][4]{{1.f, 0.f, 0.f, 0.f}, {1.f, 0.f, 0.f, 0.f}};
-    // Its arms' goals retargeted to another body's arms (agarms::Spec::refLu; adrigs2): each arm's (right, left) shoulder
-    // in this model's rest space as the shared poses' fits put that body's (x y z), its upper arm's and forearm's lengths.
-    // Zero lengths: none. AD's crossbow knight to the death guard's (its right forearm 7.9 in AD's mesh, his 11.1).
-    float armsRef[2][5]{{0.f, 0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f, 0.f}};
-    // vr_agarms: its torso proxy fitted from its own chest alone, its left and right radii at most this (units; 0: as
-    // fitted). AD's crossbow knight (rigsolve3): its authored chest is twice as deep behind as in front (5.8, 2.7),
-    // so agbody::of gave it the enforcer's power-pack rule (the derived rig's chest from its lower 0.4): a front of
-    // 4.2 where its chest's front is 3.0 from the bone, and sides of 6.3 and 7.0, the right one 0.2 units from its
-    // right shoulder joint with an upper arm 2.6 thick (every other armed rig keeps 2.3 to 8.9 there). Its weapon
-    // arm's skin read as in the torso on nearly every key and its wrist was turned out of it, 0.6 to 1.4 units off
-    // the pose key (67 of the Rig Studio's measures on his keys). The death guard, the same body vertex for vertex,
-    // has sides of 3.0 and 4.0: the crossbow knight's at most the wider of those.
-    float torsoWide{0.f};
-};
-// (the enforcer's: its torso's sides from its lower 0.6, under its shoulder pads; its wrist 20 degrees more, its guns
-// held turned further on its long forearms; its twist share as the grunt's, 0.75 left elbows stuck the wrong way:
-// archive/ROUND22.md, "The enforcer's rig fixed")
-inline constexpr ArmedRig armedRigs[] = {
-    {modelmeta::Id::VrGrunt,
-     555,
-     {32, 26, 31},
-     {{463, 548}},
-     1,
-     {497, 545},
-     {498, 514},
-     529,
-     496,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     148,
-     1.f,
-     0.5f,
-     0.f},
-    {modelmeta::Id::VrEnforcer,
-     479,
-     {41, 364, 365},
-     {{22, 23}, {100, 100}, {400, 430}, {455, 478}},
-     4,
-     {425, 420},
-     {407, 100},
-     409,
-     412,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     322,
-     0.6f,
-     0.5f,
-     20.f},
-    // (the knight, vr_agknight: his sword's pieces hidden (vr_monstermods.cpp knownSwords), its pommel 568/571, its
-    // tip 561/564, its guard's ends 537/594 the roll; his fist 106, 110, 114; the chest's front 224)
-    {modelmeta::Id::VrKnight,
-     655,
-     {106, 110, 114},
-     {{334, 336}, {363, 365}, {524, 524}, {535, 540}, {557, 648}},
-     5,
-     {568, 571},
-     {561, 564},
-     537,
-     594,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     224,
-     1.f,
-     0.5f,
-     0.f},
-    // (the death knight, vr_agdknight: his sword's blade and guard hidden (knownSwords: 42.., 332.., 525..), its pommel
-    // 55/56, its tip 46/45, its guard's ends 351/342 the roll; his fist 79, 67, 75 (the stillest in the sword's space
-    // over his living frames, 2.2-2.6 rms); the chest's front 74; his torso's sides under the pauldrons, as the enforcer's)
-    {modelmeta::Id::VrHknight,
-     538,
-     {79, 67, 75},
-     {{42, 58}, {332, 365}, {525, 532}},
-     3,
-     {55, 56},
-     {46, 45},
-     351,
-     342,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     74,
-     0.6f,
-     0.5f,
-     0.f},
-    // (AD's death guard and crossbow knight as armed knights, QC rows 4 and 5: AD's meshes made without their weapons
-    // in the knight's frames (vr_monstermods.cpp VR_AdArmedModelFile), on their authored rigs
-    // (quakevr/rigs/vrdguard.rig2.txt, vrdcrossbow.rig2.txt); their own pose kinds (agpose::adKnight, adCrossbow:
-    // nothing shared since unsharead). The death guard's sword 544..584, its pommel 566/571, its tip 554/565, its
-    // guard's ends 575/578; his fist 511, 519, 521 (the stillest in the sword's space over his living frames, 0.3 rms).
-    // The crossbow 772..1119, its stock 1008/1068, its bow's front 917/817, its top and bottom 924/1007; his fist 494,
-    // 495, 502 (0.4 rms). One body, vertex for vertex: the chest's front 51. The crossbow knight's arms retargeted to
-    // the death guard's (adrigs2): his shoulders (vrdguard.rig2.txt) moved by QC's fit shifts' difference (-1 1.6
-    // -0.3), his arms' bones 6.52/11.08 (right), 6.41/11.21 (left))
-    {modelmeta::Id::VrDguard,
-     585,
-     {511, 519, 521},
-     {{544, 584}},
-     1,
-     {566, 571},
-     {554, 565},
-     575,
-     578,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     51,
-     1.f,
-     0.5f,
-     0.f,
-     4,
-     {-1, 5},
-     {{1.f, 0.f, 0.f, 0.f}, {0.7457f, 0.5337f, 0.1364f, 0.3749f}}},
-    {modelmeta::Id::VrDcrossbow,
-     1120,
-     {494, 495, 502},
-     {{772, 1119}},
-     1,
-     {1008, 1068},
-     {917, 817},
-     924,
-     1007,
-     "upperarm_r",
-     "forearm_r",
-     "upperarm_l",
-     "forearm_l",
-     51,
-     1.f,
-     0.5f,
-     0.f,
-     5,
-     {4, -1},
-     {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
-     {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}},
-     4.f},
-};
-
-// The kind whose pose keys and grips row `a` takes (agpose, aggrip).
-[[nodiscard]] inline int armedPoseKind(const ArmedRig* a)
-{
-    return a->poseKind >= 0 ? a->poseKind : static_cast<int>(a - armedRigs);
-}
-
-// `model`'s row (nullptr: not an armed monster's model).
-[[nodiscard]] inline const ArmedRig* armedRigOf(const qmodel_t* model)
-{
-    if (!model || model->type != mod_alias)
-    {
-        return nullptr;
-    }
-    const modelmeta::ModelMetadata& meta = modelmeta::get(model);
-    for (const ArmedRig& a : armedRigs)
-    {
-        if (meta.is(a.model))
-        {
-            return &a;
-        }
-    }
-    return nullptr;
-}
-
-[[nodiscard]] inline bool isGunVertex(const ArmedRig& a, int v)
-{
-    for (int i = 0; i < a.numGun; i++)
-    {
-        if (v >= a.gun[i].first && v <= a.gun[i].last)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 [[nodiscard]] inline glm::vec3 toWorld(const entity_t* e, const glm::vec3& local)
 {
     float           yawDeg = 0.f;
@@ -276,18 +57,6 @@ inline constexpr ArmedRig armedRigs[] = {
     const float     c = za::cos(yaw), s = za::sin(yaw);
     const glm::vec3 d = local * za::max(ENTSCALE_DECODE(e->scale), 0.01f);
     return o + glm::vec3{c * d.x - s * d.y, s * d.x + c * d.y, d.z};
-}
-
-[[nodiscard]] inline int boneNamed(const ragdoll::Rig& rig, const char* name)
-{
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        if (ZA_STRCMP(rig.bones[b].name, name) == 0)
-        {
-            return b;
-        }
-    }
-    return -1;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -441,8 +210,6 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
 bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPose& s, rigpose::Rigid* out);
 using rigpose::fitRigid; // (vr_rigpose.hpp)
 [[nodiscard]] rigpose::Rigid inverseRigid(const rigpose::Rigid& a);
-[[nodiscard]] glm::quat      frameRot(const glm::vec3& fw, const glm::vec3& upHint);
-bool                         specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, agarms::Spec& s);
 void                         handFrames_f(); // vr_agarms_handframes (adrigs)
 
 // vr_hitreact_skin.cpp

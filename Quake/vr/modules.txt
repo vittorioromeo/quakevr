@@ -640,3 +640,5 @@ shared stateless vr/vr_held_place
 shared process vr/vr_handrig_pose vr/vr_grasp
 shared stateless vr/vr_grip_geometry
 shared process vr/vr_reverse_geometry
+shared stateless vr/vr_arm_models
+shared process vr/vr_arm_skin

@@ -26,6 +26,8 @@
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_arm_bindings.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_tracy.h"
 #include "vr_diskcache.hpp"
@@ -2640,6 +2642,20 @@ void rigHullsTest_f()
         {
             check(false, "has a rig", name, 0.f);
             continue;
+        }
+        // A dedicated server has no view to populate the skin cache.
+        for (int side = 0; side < 2; ++side)
+        {
+            int                          bone = -1;
+            rigpose::Rigid               grip, fromMesh;
+            const za::Vector<int>*       verts = nullptr;
+            const za::Vector<glm::vec3>* rest  = nullptr;
+            const za::Vector<int>*       palm  = nullptr;
+            const bool ok = agarms::ragdollGrip(model, side, grip, bone) && bone >= 0 && bone < rig->numBones &&
+                            agarms::handSkin(model, side, verts, rest, fromMesh) && !verts->empty() &&
+                            rest->size() == static_cast<za::SizeT>(rig->numVerts) && grip.pos == fromMesh.pos &&
+                            agarms::armPart(model, side, 0, palm) && !palm->empty();
+            check(ok, side ? "left hand bindings" : "right hand bindings", name, static_cast<float>(bone));
         }
         float backMost = 1e9f;
         int   empty    = 0;

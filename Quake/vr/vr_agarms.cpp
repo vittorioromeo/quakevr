@@ -31,6 +31,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_agarms.hpp"
+#include "vr_arm_skin.hpp"
 #include "vr_client.hpp"
 #include "vr_agbody.hpp"
 #include "vr_agglitch.hpp"
@@ -45,6 +46,7 @@
 #include "vr_portals.hpp"
 #include "vr_tracy.h"
 #include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -63,9 +65,10 @@
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 
 #include "vr_jobs.hpp"
-#include "vr_seat.hpp" // (vr_agarms_lod: the other seats' views)
+#include "vr_seat_ctx.hpp" // (vr_agarms_lod: the other seats' views)
 
 using namespace qvr;
+using namespace qvr::armskin;
 
 namespace qvr::agarms
 {
@@ -79,11 +82,6 @@ namespace
 {
 
 using geom::pi;
-constexpr float wristBack = 0.34f; // the wrist: this share of the forearm bone's length back from its end (its hand)
-constexpr float wristBand = 0.16f; // the wrist's: this share of the forearm's, mostly on the forearm's side
-constexpr float jointIn  = 0.3f; // the shoulder's blend into the body: from this share of the upper arm above the joint
-constexpr float jointOut = 0.3f; // ... to this share below it
-constexpr float clavicleAt = 0.2f; // vr_agarms_clavicle: its pivot this share of the way from between the shoulders to its own
 constexpr float clavicleFrom = 60.f; // ... lifted with the arm above this (degrees from hanging)
 constexpr float clavicleFwd  = 30.f; // ... brought forward with a reach forward of the side by more than this (degrees)
 constexpr glm::vec3 coneAxis{0.5f, 0.7f, -0.3f}; // vr_agarms_limits: the shoulder's range's middle (the left's; chest space)
@@ -92,8 +90,6 @@ constexpr float armClearShare = 0.4f; // vr_agarms_arm_clear: the upper arm kept
 constexpr float armClearSlack = 0.5f; // ... still in by more than this (units) after its elbow's choice: its wrist turned out,
 constexpr float armClearMost = 20.f; // ... at most this much (degrees)
 constexpr float armClearHeldMost = 6.f; // ... a hand on a weapon or its grip at most this much (its grip kept: a tucked arm reads better)
-constexpr float handReach = 1.5f; // the hand's segment (wrist to the forearm bone's end) taken this far on (its fingers)
-constexpr float armRadius   = 0.7f;  // an arm's vertex: within this share of its upper arm's length of its bones' lines
 constexpr float stretchEase = 0.12f; // seconds: the IK stretch's most eased to a new class's (Targets::stretch)
 constexpr float reachMost = 0.97f; // a wrist within this share of the arm's length of its shoulder (straighter: snapping)
 constexpr float elbowMost  = 155.f;             // degrees: an elbow's most bend
@@ -138,8 +134,7 @@ constexpr float secondEase = 0.25f; // ... taken and let go over this (seconds; 
 constexpr float reachFar  = 1.6f; // vr_agarms_reach_ease: a weapon lying this many arm's lengths off: the hand hanging,
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
-constexpr int maxModels = 8; // (the armed rows' models: vr_hitreact_internal.hpp armedRigs)
-constexpr int maxEnts   = 64;
+constexpr int maxEnts = 64;
 constexpr float lodRadius = 40.f; // vr_agarms_lod: an armed humanoid's size round its origin (units: its weapon held out)
 constexpr int   lodEveryMost = 30;   // ... solved at least every this many frames
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)
@@ -162,50 +157,6 @@ constexpr int oldWaysBits = 0;
 // took the hand, and its weapon, 0.7-1.1 units at once, and back as it left: the running knight's shaking hand.
 constexpr float clearRate = 0.5f;
 
-
-struct Side
-{
-    glm::vec3 S{0.f}, E{0.f}, W{0.f}, end{0.f}; // rest joints (pose 0, model units): shoulder, elbow, wrist, the hand's end
-    float           Lu{0.f}, Lf{0.f};           // upper arm (S-E), forearm (E-W)
-    glm::vec3       hinge{0.f, 1.f, 0.f};       // the elbow's rest hinge (cross of the upper arm and the forearm)
-    rigpose::Rigid  grip;                       // the hand's grip frame at rest: its middle, the rest gun's turn
-    int             handBone{-1};               // the rig bone most of its hand's vertices are on (a ragdoll's hand)
-    za::Vector<int> verts;                      // its vertices (any weight)
-    za::Vector<int> hand;                       // ... wholly its hand's
-    za::Vector<int> edges;                      // its triangles' edges (vertex pairs): the stretch measured
-    glm::vec3       K{0.f};                     // its clavicle's pivot (rest; vr_agarms_clavicle)
-    float           armR{0.f}; // its upper arm's skin's radius about its bone (units; the solve keeps it off the body)
-    za::Vector<int> upper;     // its upper arm's skin below the joint (the torso's measure, vr_agglitch)
-    za::Vector<int> upperIn;   // ... its inner side: the few nearest the chest's line (vr_agarms_arm_clear)
-    za::Vector<int> shEdges;   // ... the edges about its shoulder (vertex pairs: its stretch measured)
-    za::Vector<int> part[3];   // armPart's: its hand, its forearm, its upper arm's top
-};
-
-struct Skin
-{
-    const qmodel_t*       model{nullptr};
-    int                   kind{-1}; // (its Spec's: restHand)
-    bool                  ok{false};
-    Side                  side[2];
-    za::Vector<glm::vec4> row;  // each vertex's rest row (vr_agarms.hpp restRow, w set by it)
-    za::Vector<glm::vec3> rest; // rest places
-    // vr_agarms_dump: why each vertex is where it is: its nearest bone, its place along the nearest arm's upper arm
-    // (its shares of it; -9 none), how far out from that shoulder (units, + away from the body), its motion off the
-    // arm's over its motion off the chest's (under 0.7: the arm's).
-    za::Vector<glm::vec4> why;
-    za::Vector<float> clav; // each vertex's share on its side's clavicle (vr_agarms_clavicle: restRow's w's fraction)
-    int               foreBone[2]{-1, -1};
-    int               chest{-1};
-    glm::vec3         c0{0.f}, c1{0.f}; // the chest bone's line at rest
-    float             torso{0.f};       // the torso's radius about it
-    int               anchor{-1};       // the chest vertex nearest between the shoulders (QC's anchor: vr_agarms_info)
-    float             torsoSides{1.f};  // Spec's: its torso proxy's sides from the lower chest (agbody::of)
-    float             torsoWide{0.f};   // ... and at most this wide
-    float             twistShare{0.5f}; // Spec's: the forearm's share of the hand's twist
-    float             wristMore{0.f};   // Spec's: its wrist's extra bend
-    glm::vec3         gunRear{0.f}, gunMuzzle{0.f}; // Spec's: the rest weapon's ends (restFist)
-    glm::quat         gunRot{1.f, 0.f, 0.f, 0.f};   // ... and its turn (a hand's grip turn other than it: carried)
-};
 
 struct Err
 {
@@ -314,11 +265,24 @@ struct Lod
 };
 
 
-struct State
+struct LodView
 {
-    Skin   skins[maxModels];
-    Ent    ents[maxEnts];
-    Lod    lods[maxEnts]; // (each ents[]'s)
+    int       frame{-1};
+    int       n{1};
+    glm::vec3 org[seat::maxSeats]{};
+    glm::vec3 fw[seat::maxSeats]{};
+    float half{pi}; // in view within this angle of its forward (radians: the eyes' widest corner, their cant, the margin)
+    bool all{true}; // every one counts as in view (views through teleporters drawn, or no view yet)
+};
+struct ArmPoses
+{
+    LodView lodView;
+    Ent     ents[maxEnts];
+    Lod     lods[maxEnts]; // (each ents[]'s)
+};
+mem::ClientScene<ArmPoses> armPoses{"agarms"};
+struct ArmMeasurements
+{
     Err    errs[errTags];
     Err    total;
     double costUs{0.0}; // vr_agarms_cost: the solves' time since it last printed, their count
@@ -341,24 +305,8 @@ struct State
     unsigned long long msgHash{14695981039346656037ull};
     int                msgN{0};
 };
-State state;
+ArmMeasurements state;
 
-
-// The client's state cleared (a map, a load, a disconnect: cl_entities and cl.time start over): each entity's arms and
-// last solve forgotten. Kept by entity number, the next map's entity of the same number took the old one's on (its
-// grips, eases, solve), so its arms (and a ragdoll made from them) began elsewhere: agrunt 74 in a batch (testdebt).
-void clearEnts()
-{
-    for (Ent& e : state.ents)
-    {
-        e = Ent{};
-    }
-    for (Lod& l : state.lods)
-    {
-        l = Lod{};
-    }
-}
-mem::Reset agarmsClientStateReset{"agarms", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 // vr_agarms_hash: `n` bytes at `p` into hash `h` (FNV-1a).
 void hashBytes(unsigned long long& h, const void* p, int n)
@@ -397,11 +345,6 @@ void hashPlaced(const agarms::Placed& o, int num)
     state.hashN++;
 }
 
-[[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
-{
-    const float l = glm::length(v);
-    return l > 1e-5f ? v / l : fallback;
-}
 
 // Between hand motions `a` and `b` (rest -> now) by `w`: their wrists (the rest wrist `W` under each) round the
 // shoulder `S` (their ways from it turned, their distances blended: a path about the body, not straight through it),
@@ -432,32 +375,6 @@ void hashPlaced(const agarms::Placed& o, int num)
     return r;
 }
 
-// vr_agarms_shoulder_skin: a vertex nearest an upper arm's bone that its frames move with the chest (the frames never
-// raise the arms) is the arm's all the same if it is the top of the upper arm: from a little above its shoulder's joint
-// to its middle (`along`: its share of the upper arm's length), not inside the joint towards the body (`out`: units out
-// from the joint, away from the body; the chest's front and the flank under the armpit are further in).
-[[nodiscard]] bool shoulderOwns(float along, float out, float Lu)
-{
-    return along >= -0.45f && along <= 0.45f && out >= -0.1f * Lu;
-}
-
-using geom::segmentDistance;
-
-[[nodiscard]] rigpose::Rigid compose(const rigpose::Rigid& a, const rigpose::Rigid& b)
-{
-    rigpose::Rigid r;
-    r.rot = glm::normalize(a.rot * b.rot);
-    r.pos = a.rot * b.pos + a.pos;
-    return r;
-}
-
-[[nodiscard]] rigpose::Rigid inverse(const rigpose::Rigid& a)
-{
-    rigpose::Rigid r;
-    r.rot = glm::inverse(a.rot);
-    r.pos = -(r.rot * a.pos);
-    return r;
-}
 
 // Hand motion `H` (rest -> now; `grip` its grip frame on the hand) with its grip frame moved by `by.pos` and turned by
 // `by.rot` about its grip point, both in the axes `axes` (model space: the identity; a weapon's frame: its turn).
@@ -513,629 +430,16 @@ using geom::segmentDistance;
     return a;
 }
 
-[[nodiscard]] float octPack(const glm::vec3& n0)
-{
-    glm::vec3 n = n0 / za::max(za::abs(n0.x) + za::abs(n0.y) + za::abs(n0.z), 1e-6f);
-    glm::vec2 e{n.x, n.y};
-    if (n.z < 0.f)
-    {
-        e = glm::vec2{(1.f - za::abs(n.y)) * (n.x >= 0.f ? 1.f : -1.f), (1.f - za::abs(n.x)) * (n.y >= 0.f ? 1.f : -1.f)};
-    }
-    const float a = za::floor((za::clamp(e.x, -1.f, 1.f) * 0.5f + 0.5f) * 4095.f + 0.5f);
-    const float b = za::floor((za::clamp(e.y, -1.f, 1.f) * 0.5f + 0.5f) * 4095.f + 0.5f);
-    return a * 4096.f + b;
-}
-
 // A row's body share and frame share (its y: 2 * round(frame share * 1000) + body share).
-[[nodiscard]] float bodyShare(const glm::vec4& row)
-{
-    return row.y - 2.f * za::floor(row.y * 0.5f);
-}
 [[nodiscard]] float frameShare(const glm::vec4& row)
 {
     return row.x < 0.5f ? 1.f : za::floor(row.y * 0.5f) * 0.001f;
 }
 
-[[nodiscard]] glm::vec3 restNormal(const aliashdr_t* hdr, int v)
-{
-    const auto* base = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-    const int   n    = base[static_cast<za::SizeT>(v)].lightnormalindex;
-    return n < NUMVERTEXNORMALS ? geom::vec(r_avertexnormals[n]) : glm::vec3{0.f, 0.f, 1.f};
-}
-
-// `model`'s skin, made once a model (null: none).
-const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig, const agarms::Spec& spec)
-{
-    Skin* free = nullptr;
-    for (Skin& s : state.skins)
-    {
-        if (s.model == model)
-        {
-            return s.ok ? &s : nullptr;
-        }
-        free = (!free && !s.model) ? &s : free;
-    }
-    if (!free)
-    {
-        free = &state.skins[spec.kind % maxModels];
-        agarms::batchFlush(); // (vr_agarms_jobs: the queued solves run before a skin they may use is made again)
-    }
-    Skin& m = *free;
-    m       = Skin{};
-    m.model = model;
-    m.kind  = spec.kind;
-    mdldequant::prepare(model); // (its rest places as drawn: dequantised, whether or not it was uploaded yet)
-    const int nv = hdr->numverts;
-    if (rig.numVerts != nv || rig.numPoses != hdr->numposes || spec.chest < 0)
-    {
-        return nullptr;
-    }
-    for (int s = 0; s < 2; s++)
-    {
-        if (spec.upper[s] < 0 || spec.fore[s] < 0)
-        {
-            return nullptr;
-        }
-    }
-    m.rest.resize(static_cast<za::SizeT>(nv));
-    m.row.resize(static_cast<za::SizeT>(nv), glm::vec4{0.f});
-    for (int v = 0; v < nv; v++)
-    {
-        m.rest[static_cast<za::SizeT>(v)] = mdldequant::modelVertex(hdr, 0, 0, 0.f, v);
-    }
-    const auto at0 = [&](int b, const glm::vec3& p) { return rigpose::apply(rigpose::key(rig, 0, b), p); };
-    m.chest        = spec.chest;
-    for (int s = 0; s < 2; s++)
-    {
-        m.foreBone[s] = spec.fore[s];
-    }
-    m.torsoSides = spec.torsoSides;
-    m.torsoWide  = spec.torsoWide;
-    m.twistShare = spec.twistShare;
-    m.wristMore  = spec.wristMore;
-    m.gunRear    = spec.gunRear;
-    m.gunMuzzle  = spec.gunMuzzle;
-    m.gunRot     = spec.gunRot;
-    m.c0         = at0(m.chest, rig.bones[m.chest].pivot);
-    m.c1         = at0(m.chest, rig.bones[m.chest].end);
-    for (int s = 0; s < 2; s++)
-    {
-        Side& sd    = m.side[s];
-        sd.S        = at0(spec.upper[s], rig.bones[spec.upper[s]].pivot);
-        sd.E        = at0(spec.fore[s], rig.bones[spec.fore[s]].pivot);
-        glm::vec3 H = at0(spec.fore[s], rig.bones[spec.fore[s]].end);
-        sd.W        = sd.E + (H - sd.E) * (1.f - wristBack);
-        // (the authored rig: its forearm ends at the wrist, its hand a bone of its own: the hand's end its end)
-        for (int h = 0; rig.authored && h < rig.numBones; h++)
-        {
-            if (rig.bones[h].parent == spec.fore[s] && !ZA_STRNCMP(rig.bones[h].name, "hand", 4))
-            {
-                sd.W = H;
-                H    = at0(h, rig.bones[h].end);
-            }
-        }
-        sd.end = H;
-        sd.Lu  = glm::length(sd.E - sd.S);
-        sd.Lf  = glm::length(sd.W - sd.E);
-        if (sd.Lu < 1.f || sd.Lf < 1.f)
-        {
-            return nullptr;
-        }
-        sd.hinge = norm(glm::cross(sd.E - sd.S, sd.W - sd.E), glm::vec3{0.f, s == 0 ? -1.f : 1.f, 0.f});
-        m.torso += 0.5f * 0.75f * segmentDistance(sd.S, m.c0, m.c1);
-    }
-    // How far vertex v strays from bone b's rigid motion over the frames (root mean square, units).
-    za::Vector<rigpose::Rigid> fromRest(static_cast<za::SizeT>(rig.numPoses * rig.numBones));
-    for (int p = 0; p < rig.numPoses; p++)
-    {
-        for (int b = 0; b < rig.numBones; b++)
-        {
-            fromRest[static_cast<za::SizeT>(p * rig.numBones + b)] = compose(rigpose::key(rig, p, b),
-                                                                             inverse(rigpose::key(rig, 0, b)));
-        }
-    }
-    const auto motionMiss = [&](int v, int b)
-    {
-        float sum = 0.f;
-        for (int p = 0; p < rig.numPoses; p++)
-        {
-            const glm::vec3 d = rigpose::apply(fromRest[static_cast<za::SizeT>(p * rig.numBones + b)],
-                                               m.rest[static_cast<za::SizeT>(v)]) -
-                                mdldequant::modelVertex(hdr, p, p, 0.f, v);
-            sum += glm::dot(d, d);
-        }
-        return za::sqrt(sum / static_cast<float>(za::max(rig.numPoses, 1)));
-    };
-    // Each vertex: the nearest of the rig's bones' lines (rest); an arm's if its upper arm's or forearm's (its hand's
-    // line taken on past the forearm bone's end, its fingers) within reach of it and moving with it.
-    za::Vector<za::I8> sideOf(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
-    m.why.resize(static_cast<za::SizeT>(nv), glm::vec4{-1.f, -9.f, 0.f, 0.f});
-    for (int v = 0; v < nv; v++)
-    {
-        if (spec.isGun && spec.isGun(spec.row, v))
-        {
-            continue;
-        }
-        const glm::vec3& p        = m.rest[static_cast<za::SizeT>(v)];
-        float            best     = 1e30f;
-        int              bestBone = -1;
-        for (int b = 0; b < rig.numBones; b++)
-        {
-            if (rig.bones[b].joint == ragdoll::Joint::Loose)
-            {
-                continue;
-            }
-            glm::vec3 a = at0(b, rig.bones[b].pivot), e = at0(b, rig.bones[b].end);
-            for (int s = 0; s < 2; s++)
-            {
-                if (b == spec.fore[s] && !rig.authored) // (the authored rig's hand: a bone of its own)
-                {
-                    e = a + (e - a) * (1.f + wristBack * (handReach - 1.f));
-                }
-            }
-            const float d = segmentDistance(p, a, e);
-            if (d < best)
-            {
-                best     = d;
-                bestBone = b;
-                // (the authored rig's hand: its forearm's here, as the derived rigs' hands are on their forearms)
-                const int par = rig.bones[b].parent;
-                if (rig.authored && par >= 0 && (par == spec.fore[0] || par == spec.fore[1]) &&
-                    !ZA_STRNCMP(rig.bones[b].name, "hand", 4))
-                {
-                    bestBone = par;
-                }
-            }
-        }
-        for (int s = 0; s < 2; s++)
-        {
-            // Nearest to that arm's lines and close to them, and moving with that arm through the frames clearly more
-            // than with the chest (the rest pose's arms touch the body: the chest's front by a hanging upper arm, the
-            // flank by a bent elbow lie as near them, but stay with the chest).
-            const bool nearest = bestBone == spec.upper[s] || bestBone == spec.fore[s];
-            glm::vec4& why     = m.why[static_cast<za::SizeT>(v)];
-            why.x              = static_cast<float>(bestBone);
-            if (!nearest || best > 1.4f * armRadius * m.side[s].Lu)
-            {
-                continue;
-            }
-            const Side& sd    = m.side[s];
-            const float along = glm::dot(p - sd.S, sd.E - sd.S) / (sd.Lu * sd.Lu);
-            const float out   = (p.y - sd.S.y) * (s == 0 ? -1.f : 1.f);
-            float       onArm = za::min(motionMiss(v, spec.upper[s]), motionMiss(v, spec.fore[s]));
-            // (the authored rig's hand a bone of its own: its fist moves with it, not its forearm; the enforcer's long
-            // gauntlet past its short forearm was the body's, its grip 5 units back in the fist)
-            for (int h = 0; rig.authored && h < rig.numBones; h++)
-            {
-                if (rig.bones[h].parent == spec.fore[s] && !ZA_STRNCMP(rig.bones[h].name, "hand", 4))
-                {
-                    onArm = za::min(onArm, motionMiss(v, h));
-                }
-            }
-            const float onChest = motionMiss(v, spec.chest);
-            why.y               = along;
-            why.z               = out;
-            why.w               = onArm / za::max(onChest, 1e-4f);
-            if (onArm < 0.7f * onChest)
-            {
-                sideOf[static_cast<za::SizeT>(v)] = static_cast<za::I8>(s);
-            }
-            else if (bestBone == spec.upper[s] && shoulderOwns(along, out, sd.Lu))
-            {
-                // (vr_agarms_shoulder_skin: the top of the upper arm, its deltoid or pauldron, the arm's though its
-                // frames move it with the chest: the frames never raise the arm, the posed arm does)
-                sideOf[static_cast<za::SizeT>(v)] = static_cast<za::I8>(s);
-            }
-        }
-    }
-    // An arm's vertex none of whose neighbours is its arm's (a stray), or a body's all of whose are: the other's.
-    {
-        const auto* desc0 = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
-        const auto* idx0  = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-        za::Vector<int>    same(static_cast<za::SizeT>(nv), 0), other(static_cast<za::SizeT>(nv), 0);
-        za::Vector<za::I8> otherSide(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
-        for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-        {
-            int c[3];
-            for (int k = 0; k < 3; k++)
-            {
-                c[k] = za::clamp(static_cast<int>(desc0[idx0[i + k]].vertindex), 0, nv - 1);
-            }
-            for (int k = 0; k < 3; k++)
-            {
-                for (int j = 1; j < 3; j++)
-                {
-                    const int a = c[k], b = c[(k + j) % 3];
-                    if (sideOf[static_cast<za::SizeT>(a)] == sideOf[static_cast<za::SizeT>(b)])
-                    {
-                        same[static_cast<za::SizeT>(a)]++;
-                    }
-                    else
-                    {
-                        other[static_cast<za::SizeT>(a)]++;
-                        otherSide[static_cast<za::SizeT>(a)] = sideOf[static_cast<za::SizeT>(b)];
-                    }
-                }
-            }
-        }
-        for (int v = 0; v < nv; v++)
-        {
-            if (same[static_cast<za::SizeT>(v)] == 0 && other[static_cast<za::SizeT>(v)] > 0 &&
-                !(spec.isGun && spec.isGun(spec.row, v)))
-            {
-                sideOf[static_cast<za::SizeT>(v)] = otherSide[static_cast<za::SizeT>(v)];
-            }
-        }
-    }
-    // Each arm vertex's place along its chain (shoulder 0 .. the hand's end), its bones' weights.
-    int       handCount[2][ragdoll::maxBones] = {};
-    glm::vec3 handMid[2]                      = {glm::vec3{0.f}, glm::vec3{0.f}};
-    for (int v = 0; v < nv; v++)
-    {
-        const int  s   = sideOf[static_cast<za::SizeT>(v)];
-        glm::vec4& row = m.row[static_cast<za::SizeT>(v)];
-        row.z          = octPack(restNormal(hdr, v));
-        if (s < 0)
-        {
-            row.x = 0.f;
-            row.y = 1.f;
-            continue;
-        }
-        Side&            sd      = m.side[s];
-        const glm::vec3& p       = m.rest[static_cast<za::SizeT>(v)];
-        const glm::vec3  handEnd = sd.W + (sd.end - sd.W) * handReach;
-        float            tU = 0.f, tF = 0.f, tH = 0.f;
-        const float      dU    = segmentDistance(p, sd.S, sd.E, &tU);
-        const float      dF    = segmentDistance(p, sd.E, sd.W, &tF);
-        const float      dH    = segmentDistance(p, sd.W, handEnd, &tH);
-        const float      Lh    = glm::length(handEnd - sd.W);
-        float            along = 0.f; // along the chain (units from the shoulder)
-        if (dU <= dF && dU <= dH)
-        {
-            along = glm::dot(p - sd.S, sd.E - sd.S) / sd.Lu; // (unclamped at the shoulder: the body's blend)
-            along = za::min(along, sd.Lu);
-        }
-        else if (dF <= dH)
-        {
-            along = sd.Lu + tF * sd.Lf;
-        }
-        else
-        {
-            along = sd.Lu + sd.Lf + tH * Lh;
-        }
-        // The elbow: by how near the vertex is to each bone's line (the inside of the rest pose's bent elbow, a web
-        // from the forearm to the upper arm, halfway: it opens out evenly as the arm straightens).
-        const float bW = wristBand * sd.Lf;
-        const float u4 = za::max(dU, 0.2f) * za::max(dU, 0.2f), f4 = za::max(dF, 0.2f) * za::max(dF, 0.2f);
-        const float wF = (u4 * u4) / (u4 * u4 + f4 * f4);
-        const float wH = geom::smoothstep(sd.Lu + sd.Lf - 1.4f * bW, sd.Lu + sd.Lf + 0.4f * bW, along, 1e-4f);
-        // (vr_agarms_shoulder_skin: none of the forearm's turn on the upper arm's top half: a vertex with any is drawn by
-        // the elbow's blend, its share of the body moved straight towards the chest, and an arm raised folded the
-        // shoulder's skin flat; the shoulder's blend turns it about the joint)
-        const float c = wH > 0.f ? 1.f + wH : wF * geom::smoothstep(0.45f * sd.Lu, 0.75f * sd.Lu, along, 1e-4f);
-        row.x         = 1.f + static_cast<float>(s) * 4.f + za::min(c, 2.f);
-        // (vr_agarms_shoulder_skin: blended into the body about the joint itself, not over the upper arm's top half)
-        row.y = 1.f - geom::smoothstep(-jointIn * sd.Lu, jointOut * sd.Lu, along, 1e-4f);
-        sd.verts.pushBack(v);
-        if (wH >= 1.f)
-        {
-            sd.hand.pushBack(v);
-            handMid[s] += p;
-            handCount[s][za::clamp(static_cast<int>(rig.vertBone[static_cast<za::SizeT>(v)]), 0, ragdoll::maxBones - 1)]++;
-        }
-    }
-    // The shoulder's seam with the body smoothed: an upper arm's vertex takes a share of the body from its neighbours
-    // (three rounds), so the skin between the arm and the chest stretches over a few edges, not one.
-    {
-        const auto* desc1 = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
-        const auto* idx1  = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-        za::Vector<float> sum(static_cast<za::SizeT>(nv)), next(static_cast<za::SizeT>(nv));
-        za::Vector<int>   count(static_cast<za::SizeT>(nv));
-        for (int round = 0; round < 3; round++)
-        {
-            for (int v = 0; v < nv; v++)
-            {
-                sum[static_cast<za::SizeT>(v)]   = 0.f;
-                count[static_cast<za::SizeT>(v)] = 0;
-            }
-            for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-            {
-                int c[3];
-                for (int k = 0; k < 3; k++)
-                {
-                    c[k] = za::clamp(static_cast<int>(desc1[idx1[i + k]].vertindex), 0, nv - 1);
-                }
-                for (int k = 0; k < 3; k++)
-                {
-                    for (int j = 1; j < 3; j++)
-                    {
-                        sum[static_cast<za::SizeT>(c[k])] += m.row[static_cast<za::SizeT>(c[(k + j) % 3])].y;
-                        count[static_cast<za::SizeT>(c[k])]++;
-                    }
-                }
-            }
-            for (int v = 0; v < nv; v++)
-            {
-                const glm::vec4& row      = m.row[static_cast<za::SizeT>(v)];
-                const float      c        = row.x - 1.f - 4.f * za::floor((row.x - 1.f) * 0.25f);
-                const bool       shoulder = row.x > 0.5f && c < 0.5f;
-                next[static_cast<za::SizeT>(v)] = shoulder && count[static_cast<za::SizeT>(v)] > 0
-                                                      ? za::max(row.y,
-                                                                0.5f * row.y + 0.5f * sum[static_cast<za::SizeT>(v)] /
-                                                                                   static_cast<float>(
-                                                                                       count[static_cast<za::SizeT>(v)]))
-                                                      : row.y;
-            }
-            for (int v = 0; v < nv; v++)
-            {
-                m.row[static_cast<za::SizeT>(v)].y = next[static_cast<za::SizeT>(v)];
-            }
-        }
-    }
-    // The body about the arms off its frames: the frames move the shoulders and the chest's sides with the animation's
-    // arms (a run's swing, a pain's flail), which the posed arms no longer follow. The arms' vertices and the body's
-    // within three rings of them take the chest's motion instead (all of it next to the arm, fading out), the rest the
-    // frames'. Packed in the row's y with the body's share: 2 * round(frame share * 1000) + body share.
-    {
-        const auto* desc2 = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
-        const auto* idx2  = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-        za::Vector<za::I8> ring(static_cast<za::SizeT>(nv), static_cast<za::I8>(99));
-        za::Vector<za::I8> ringSide(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
-        za::Vector<float>  contact(static_cast<za::SizeT>(nv), 0.f), contactCode(static_cast<za::SizeT>(nv), 0.f);
-        for (int v = 0; v < nv; v++)
-        {
-            if (sideOf[static_cast<za::SizeT>(v)] >= 0)
-            {
-                ring[static_cast<za::SizeT>(v)]     = 0;
-                ringSide[static_cast<za::SizeT>(v)] = sideOf[static_cast<za::SizeT>(v)];
-            }
-        }
-        for (int r = 1; r <= 3; r++)
-        {
-            for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-            {
-                int c[3];
-                for (int k = 0; k < 3; k++)
-                {
-                    c[k] = za::clamp(static_cast<int>(desc2[idx2[i + k]].vertindex), 0, nv - 1);
-                }
-                for (int k = 0; k < 3; k++)
-                {
-                    for (int j = 1; j < 3; j++)
-                    {
-                        const za::SizeT a = static_cast<za::SizeT>(c[k]), b = static_cast<za::SizeT>(c[(k + j) % 3]);
-                        if (ring[b] == r - 1 && ring[a] > r && !(spec.isGun && spec.isGun(spec.row, c[k])))
-                        {
-                            ring[a]     = static_cast<za::I8>(r);
-                            ringSide[a] = ringSide[b];
-                        }
-                        // (a body's vertex the rest pose's elbow or forearm touches: half on that arm's place there,
-                        // the web from the arm to the body stretched over two edges, not one)
-                        const glm::vec4& rb = m.row[b];
-                        const float      cb = rb.x - 1.f - 4.f * za::floor((rb.x - 1.f) * 0.25f);
-                        if (r == 1 && ring[a] == 1 && ring[b] == 0 && rb.x > 0.5f && cb >= 0.3f && cb > contact[a])
-                        {
-                            contact[a]     = cb;
-                            contactCode[a] = rb.x;
-                        }
-                    }
-                }
-            }
-        }
-        constexpr float ringFrame[4] = {0.f, 0.f, 0.35f, 0.7f};
-        for (int v = 0; v < nv; v++)
-        {
-            glm::vec4& row = m.row[static_cast<za::SizeT>(v)];
-            const int  r   = ring[static_cast<za::SizeT>(v)];
-            if (r > 3)
-            {
-                continue;
-            }
-            if (r > 0)
-            {
-                row.x = 1.f + static_cast<float>(ringSide[static_cast<za::SizeT>(v)]) *
-                                  4.f; // (its side's upper arm: all body)
-                row.y = 1.f;
-                if (contact[static_cast<za::SizeT>(v)] > 0.f)
-                {
-                    row.x = contactCode[static_cast<za::SizeT>(v)];
-                    row.y = 0.5f;
-                }
-            }
-            row.y = 2.f * za::floor(ringFrame[r] * 1000.f + 0.5f) + row.y;
-        }
-    }
-    // The clavicles (vr_agarms_clavicle): each pivots near the neck, a little way from between the shoulders towards
-    // its own; the shoulder's top (the arm's vertices about the joint and the body's next to them, above the armpit) is
-    // carried by it by a share (packed in restRow's w), all of it at the joint, none an upper arm's length off.
-    m.clav.resize(static_cast<za::SizeT>(nv), 0.f);
-    const glm::vec3 between = (m.side[0].S + m.side[1].S) * 0.5f;
-    for (int s = 0; s < 2; s++)
-    {
-        Side& sd   = m.side[s];
-        sd.K       = between + (sd.S - between) * clavicleAt;
-        float rSum = 0.f;
-        int   rN   = 0;
-        for (const int v : sd.verts)
-        {
-            const glm::vec3& p = m.rest[static_cast<za::SizeT>(v)];
-            float            t = 0.f;
-            const float      d = segmentDistance(p, sd.S, sd.E, &t);
-            // (xbowelbow: the upper arm's own skin, not a forearm or hand folded back beside it: a rest arm bent
-            // sharply, AD's crossbow knight's right, had its forearm's vertices measured as the upper arm's,
-            // radius 10.3 units for 2.6, and the natural solve's skin cost held its elbow far up whatever its pole)
-            if (t > 0.5f && t < 0.9f && d <= segmentDistance(p, sd.E, sd.W))
-            {
-                rSum += d;
-                rN++;
-            }
-            if (t > 0.25f && bodyShare(m.row[static_cast<za::SizeT>(v)]) < 0.5f &&
-                m.row[static_cast<za::SizeT>(v)].x - 1.f - 4.f * static_cast<float>(s) < 1.f)
-            {
-                sd.upper.pushBack(v);
-            }
-        }
-        sd.armR = rN > 0 ? rSum / static_cast<float>(rN) : 0.3f * sd.Lu;
-        // (the inner side: the upper arm's vertices nearest the chest's line, at most 8)
-        za::Vector<int> byIn = sd.upper;
-        for (za::SizeT i = 0; i < byIn.size(); i++)
-        {
-            for (za::SizeT j = i + 1; j < byIn.size(); j++)
-            {
-                if (segmentDistance(m.rest[static_cast<za::SizeT>(byIn[j])], m.c0, m.c1) <
-                    segmentDistance(m.rest[static_cast<za::SizeT>(byIn[i])], m.c0, m.c1))
-                {
-                    const int t = byIn[i];
-                    byIn[i]     = byIn[j];
-                    byIn[j]     = t;
-                }
-            }
-        }
-        for (za::SizeT i = 0; i < byIn.size() && i < 8; i++)
-        {
-            sd.upperIn.pushBack(byIn[i]);
-        }
-    }
-    {
-        for (int v = 0; v < nv; v++)
-        {
-            const glm::vec4& row = m.row[static_cast<za::SizeT>(v)];
-            if (row.x < 0.5f || row.x > 8.5f)
-            {
-                continue;
-            }
-            const int   s = za::clamp(static_cast<int>(za::floor((row.x - 1.f) * 0.25f)), 0, 1);
-            const float c = row.x - 1.f - 4.f * static_cast<float>(s);
-            if (c >= 1.f) // (the forearm's and the hand's: on the arm)
-            {
-                continue;
-            }
-            const Side&      sd = m.side[s];
-            const glm::vec3& p  = m.rest[static_cast<za::SizeT>(v)];
-            const glm::vec3  ks = sd.S - sd.K;
-            const float      t  = glm::dot(p - sd.K, ks) / za::max(glm::dot(ks, ks), 1e-4f);
-            m.clav[static_cast<za::SizeT>(v)] = (1.f -
-                                                 geom::smoothstep(0.5f * sd.Lu, 1.f * sd.Lu, glm::length(p - sd.S), 1e-4f)) *
-                                                geom::smoothstep(-0.2f, 0.6f, t, 1e-4f) *
-                                                geom::smoothstep(sd.S.z - 0.6f * sd.Lu, sd.S.z - 0.2f * sd.Lu, p.z, 1e-4f);
-        }
-    }
-    for (int s = 0; s < 2; s++)
-    {
-        Side& sd = m.side[s];
-        if (sd.hand.size() < 3 || sd.verts.size() < 12)
-        {
-            Con_Printf("agarms: %s: its %s arm not found (%d vertices, hand %d)\n",
-                       model->name,
-                       s == 0 ? "right" : "left",
-                       static_cast<int>(sd.verts.size()),
-                       static_cast<int>(sd.hand.size()));
-            return nullptr;
-        }
-        sd.grip.pos = handMid[s] / static_cast<float>(sd.hand.size());
-        sd.grip.rot = spec.gripRot[s];
-        sd.handBone = 0;
-        for (int b = 1; b < ragdoll::maxBones; b++)
-        {
-            sd.handBone = handCount[s][b] > handCount[s][sd.handBone] ? b : sd.handBone;
-        }
-        // Its parts by the chain its skin weighs each vertex on (row.x's c: 0 the upper arm, 1 the forearm, 2 the
-        // hand), not by the ragdoll rig's bones: a rig with no hand bone has its hand on its forearm's bone, whose
-        // parent is the upper arm (the cyan hull took the biceps: his note 2026-11-01 18:02).
-        for (const int v : sd.verts)
-        {
-            const float c = m.row[static_cast<za::SizeT>(v)].x - 1.f - 4.f * static_cast<float>(s);
-            if (c >= 1.5f)
-            {
-                sd.part[0].pushBack(v);
-            }
-            if (c > 0.5f && c < 2.f)
-            {
-                sd.part[1].pushBack(v);
-            }
-            else if (c >= 0.f && c < 0.25f)
-            {
-                sd.part[2].pushBack(v);
-            }
-        }
-    }
-    // The arms' edges (the stretch measured), the anchor.
-    const auto* desc   = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
-    const auto* idx    = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-    const auto  corner = [&](int i) { return za::clamp(static_cast<int>(desc[idx[i]].vertindex), 0, nv - 1); };
-    for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-    {
-        for (int k = 0; k < 3; k++)
-        {
-            const int u = corner(i + k), w = corner(i + (k + 1) % 3);
-            const int su = sideOf[static_cast<za::SizeT>(u)], sw = sideOf[static_cast<za::SizeT>(w)];
-            // (an arm's edges, and those from it to the body: a flap pulled off the body shows there)
-            const int es = su >= 0 ? su : sw;
-            if (u < w && es >= 0 && (su == es || su < 0) && (sw == es || sw < 0))
-            {
-                m.side[es].edges.pushBack(u);
-                m.side[es].edges.pushBack(w);
-            }
-        }
-    }
-    // (the shoulder's edges: those within an upper arm's length of its joint, both ends on its arm's skin or the body
-    // carried by the chest by it, where the CPU's copy is RigArm's)
-    const auto sideCode = [&](int v)
-    {
-        const glm::vec4& r = m.row[static_cast<za::SizeT>(v)];
-        return r.x > 0.5f && r.x < 8.5f && r.y < 1.5f
-                   ? za::clamp(static_cast<int>(za::floor((r.x - 1.f) * 0.25f)), 0, 1)
-                   : -1;
-    };
-    for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-    {
-        for (int k = 0; k < 3; k++)
-        {
-            const int u = corner(i + k), w = corner(i + (k + 1) % 3);
-            const int s = sideCode(u) == sideCode(w) ? sideCode(u) : -1;
-            if (u >= w || s < 0)
-            {
-                continue;
-            }
-            // (its cap: above the armpit and out from the joint; the armpit's web stretches as an arm rises, as it should)
-            const Side& sd  = m.side[s];
-            const auto  cap = [&](int v)
-            {
-                const glm::vec3& p = m.rest[static_cast<za::SizeT>(v)];
-                return glm::length(p - sd.S) < sd.Lu && p.z > sd.S.z - 0.35f * sd.Lu &&
-                       (p.y - sd.S.y) * (s == 0 ? -1.f : 1.f) > -0.1f * sd.Lu;
-            };
-            if (cap(u) && cap(w))
-            {
-                m.side[s].shEdges.pushBack(u);
-                m.side[s].shEdges.pushBack(w);
-            }
-        }
-    }
-    const glm::vec3 mid   = (m.side[0].S + m.side[1].S) * 0.5f;
-    float           bestA = 1e30f;
-    for (int v = 0; v < nv; v++)
-    {
-        if (sideOf[static_cast<za::SizeT>(v)] >= 0 || (spec.isGun && spec.isGun(spec.row, v)) ||
-            rig.vertBone[static_cast<za::SizeT>(v)] != m.chest)
-        {
-            continue;
-        }
-        const float d = glm::length(m.rest[static_cast<za::SizeT>(v)] - mid);
-        if (d < bestA)
-        {
-            bestA    = d;
-            m.anchor = v;
-        }
-    }
-    m.ok = true;
-    return &m;
-}
-
 [[nodiscard]] Ent* entOf(int ent, bool make)
 {
     Ent* free = nullptr;
-    for (Ent& s : state.ents)
+    for (Ent& s : armPoses.get().ents)
     {
         if (s.ent == ent)
         {
@@ -1158,7 +462,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
 // vr_agarms_lod: `st`'s last solve's (none: ent 0, after its Ent was taken by another).
 [[nodiscard]] Lod& lodOf(const Ent& st)
 {
-    return state.lods[&st - state.ents];
+    return armPoses.get().lods[&st - armPoses.get().ents];
 }
 
 // The chest as drawn: rest (pose 0) -> model space now.
@@ -1180,20 +484,9 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
 // vr_agarms_lod: the views the armed humanoids are seen from this frame (the current seat's: r_refdef, the last drawn;
 // in splitscreen each other seat's as it left it: its arms are posed once for every seat (seat-shared), so the
 // nearest seat's view decides how often, and any seat's view whether it is in view), made once a frame.
-struct LodView
-{
-    int       frame{-1};
-    int       n{1};
-    glm::vec3 org[seat::maxSeats]{};
-    glm::vec3 fw[seat::maxSeats]{};
-    float half{pi}; // in view within this angle of its forward (radians: the eyes' widest corner, their cant, the margin)
-    bool all{true}; // every one counts as in view (views through teleporters drawn, or no view yet)
-};
-LodView lodView;
-
 void lodViewNow()
 {
-    LodView& v = lodView;
+    LodView& v = armPoses.get().lodView;
     if (v.frame == host_framecount)
     {
         return;
@@ -1201,10 +494,10 @@ void lodViewNow()
     v.frame = host_framecount;
     v.n     = 0;
     // (each eye's widest corner off its own forward, the eyes' turn apart (a canted headset's), the flat views')
-    const auto corner  = [](float x, float y) { return za::atan2(za::sqrt(x * x + y * y), 1.f); };
-    float      widest  = 0.f;
-    bool       none    = false;
-    const auto addView = [&](const refdef_t& rd)
+    const auto corner = [](float x, float y) { return za::atan2(za::sqrt(x * x + y * y), 1.f); };
+    float      widest = 0.f;
+    bool       none   = false;
+    seat::forEachRenderView([&](int, const refdef_t& rd)
     {
         vec3_t f, r, u, angles{rd.viewangles[0], rd.viewangles[1], rd.viewangles[2]};
         AngleVectors(angles, f, r, u);
@@ -1213,16 +506,7 @@ void lodViewNow()
         none       = none || glm::length(v.org[v.n]) <= 0.f;
         widest     = za::max(widest, corner(za::tan(rd.fov_x * (pi / 360.f)), za::tan(rd.fov_y * (pi / 360.f))));
         v.n++;
-    };
-    addView(r_refdef);
-    const int cur = seat::current().index;
-    for (int i = 0; i < seat::maxSeats; i++)
-    {
-        if (i != cur && seat::plays(i) && seat::at(i).refdefSet)
-        {
-            addView(seat::at(i).refdef);
-        }
-    }
+    });
     const FrameState& fs = frameState();
     for (const EyeView& eye : fs.eyes)
     {
@@ -1242,8 +526,9 @@ void lodViewNow()
 void lodSight(const glm::vec3& at, float& dist, bool& seen)
 {
     lodViewNow();
-    dist = 1e30f;
-    seen = lodView.all;
+    const auto& lodView = armPoses.get().lodView;
+    dist                = 1e30f;
+    seen                = lodView.all;
     for (int i = 0; i < lodView.n; i++)
     {
         const glm::vec3 to = at - lodView.org[i];
@@ -2400,19 +1685,6 @@ void noteGlitch(
 namespace qvr::agarms
 {
 
-bool restRow(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec, int v, glm::vec4& out)
-{
-    out           = glm::vec4{0.f};
-    const Skin* m = skinOf(model, hdr, rig, spec);
-    if (!m || v < 0 || static_cast<za::SizeT>(v) >= m->row.size())
-    {
-        return false;
-    }
-    out = m->row[static_cast<za::SizeT>(v)];
-    // (its clavicle's share in w's fraction: RigArm's uint() of w drops it)
-    out.w = static_cast<float>(3 * rig.numBones) + 0.99f * za::clamp(m->clav[static_cast<za::SizeT>(v)], 0.f, 1.f);
-    return true;
-}
 
 namespace
 {
@@ -2448,7 +1720,7 @@ struct SolveJob
     float                 second{0.f}, slid{0.f};
     bool                  held2{false};
 };
-SolveJob soloJob; // (solveImpl's: one solved in place)
+mem::ClientScene<SolveJob> soloJob{"solo arm solve"}; // (solveImpl's: one solved in place)
 
 // The arms' solve in three parts (vr_agarms_jobs): solvePrepare on the main thread (its Ent and Lod found or made, its
 // clocks, the body's proxies posed, the settings read), solveCore anywhere (its own Ent and Lod and the job only),
@@ -3558,7 +2830,7 @@ bool solveImpl(const entity_t*       e,
                const Targets&        t,
                Placed&               out)
 {
-    SolveJob& j = soloJob;
+    SolveJob& j = soloJob.get();
     j           = SolveJob{};
     j.e         = e;
     j.hdr       = hdr;
@@ -3584,19 +2856,19 @@ struct Batch
     int      ran{0};
     bool     on{false};
 };
-Batch      batch;
-jobs::Site solveSite{"armed humanoids' arms solves"}; // (its parallelFor: vr_jobs_sites)
+mem::ClientScene<Batch> batch{"batched arm solves"};
+jobs::Site              solveSite{"armed humanoids' arms solves"}; // (its parallelFor: vr_jobs_sites)
 
 void batchFlush()
 {
-    if (batch.ran >= batch.n)
+    if (batch.get().ran >= batch.get().n)
     {
         return;
     }
     QVR_TRACY_SCOPE(tracyBatch, "armed arms: solve batch");
-    const int from  = batch.ran;
-    const int count = batch.n - from;
-    batch.ran       = batch.n;
+    const int from  = batch.get().ran;
+    const int count = batch.get().n - from;
+    batch.get().ran = batch.get().n;
     const double t0 = Sys_DoubleTime();
     // The longest first (vr_agarms_jobs_order 1: by each one's last solve, Ent::lastUs): the caller and the helpers
     // then end together, not the caller waiting out one long solve a helper took last (threadpool1: the caller's wait
@@ -3608,7 +2880,7 @@ void batchFlush()
     }
     if (vr_agarms_jobs_order.value != 0.f)
     {
-        const auto cost = [](int k) { return batch.jobs[k].st ? batch.jobs[k].st->lastUs : 0.f; };
+        const auto cost = [](int k) { return batch.get().jobs[k].st ? batch.get().jobs[k].st->lastUs : 0.f; };
         for (int i = 1; i < count; i++)
         {
             const int k  = order[i];
@@ -3628,7 +2900,7 @@ void batchFlush()
     {
         for (za::SizeT i = b; i < e; i++)
         {
-            solveCore(batch.jobs[order[i]]);
+            solveCore(batch.get().jobs[order[i]]);
         }
     },
                       count > 1);
@@ -3652,10 +2924,10 @@ bool solve(const entity_t*       e,
 
 void batchBegin()
 {
-    batch.n = batch.ran = 0;
+    batch.get().n = batch.get().ran = 0;
     // (in place, as before: off, a single thread, or a debug mode that prints or notes from inside the solve)
-    batch.on = vr_agarms_jobs.value != 0.f && jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f &&
-               vr_agrunt_ik_tag.value < 0.f;
+    batch.get().on = vr_agarms_jobs.value != 0.f && jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f &&
+                     vr_agrunt_ik_tag.value < 0.f;
 }
 
 int batchQueue(const entity_t*       e,
@@ -3667,20 +2939,20 @@ int batchQueue(const entity_t*       e,
                const Targets&        t)
 {
     const int num = client::entityNumber(e);
-    if (!batch.on || batch.n >= maxEnts || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
+    if (!batch.get().on || batch.get().n >= maxEnts || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
     {
         batchFlush(); // (its state as the ones queued before it leave it: solved in place after them)
         return -1;
     }
-    for (int i = 0; i < batch.n; i++)
+    for (int i = 0; i < batch.get().n; i++)
     {
-        if (batch.jobs[i].num == num && batch.jobs[i].ready)
+        if (batch.get().jobs[i].num == num && batch.get().jobs[i].ready)
         {
             batchFlush(); // (twice in a frame: the second after the first)
             return -1;
         }
     }
-    SolveJob& j = batch.jobs[batch.n];
+    SolveJob& j = batch.get().jobs[batch.get().n];
     j           = SolveJob{};
     j.e         = e;
     j.hdr       = hdr;
@@ -3691,7 +2963,7 @@ int batchQueue(const entity_t*       e,
     j.t         = t;
     j.num       = num;
     (void)solvePrepare(j); // (not ready: taken as none)
-    return batch.n++;
+    return batch.get().n++;
 }
 
 void batchRun()
@@ -3701,13 +2973,13 @@ void batchRun()
 
 bool batchTake(int ticket, Placed& out)
 {
-    if (ticket < 0 || ticket >= batch.n)
+    if (ticket < 0 || ticket >= batch.get().n)
     {
         out = Placed{};
         return false;
     }
     batchFlush(); // (taken before batchRun: its solve now)
-    SolveJob& j = batch.jobs[ticket];
+    SolveJob& j = batch.get().jobs[ticket];
     if (!j.ready)
     {
         out = Placed{};
@@ -3719,8 +2991,8 @@ bool batchTake(int ticket, Placed& out)
 void batchEnd()
 {
     batchFlush();
-    batch.n = batch.ran = 0;
-    batch.on            = false;
+    batch.get().n = batch.get().ran = 0;
+    batch.get().on                  = false;
 }
 
 bool lodReuse(const entity_t*       e,
@@ -3931,9 +3203,10 @@ bool rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out)
     out[1]        = glm::vec4{1.f / hdr->scale[0], 1.f / hdr->scale[1], 1.f / hdr->scale[2], 0.f};
     out[0]        = glm::vec4{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2], 0.f};
     const Skin* m = nullptr;
-    for (const Skin& s : state.skins)
+    for (const auto& ptr : skins())
     {
-        m = (s.model == e->model && s.ok) ? &s : m;
+        const Skin& s = *ptr;
+        m             = (s.model == e->model && s.ok) ? &s : m;
     }
     if (!m)
     {
@@ -3972,56 +3245,11 @@ bool rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out)
     return true;
 }
 
-bool ragdollGrip(const qmodel_t* model, int side, rigpose::Rigid& grip, int& bone)
-{
-    for (const Skin& s : state.skins)
-    {
-        if (s.model == model && s.ok && side >= 0 && side < 2)
-        {
-            grip = s.side[side].grip;
-            bone = s.side[side].handBone;
-            return true;
-        }
-    }
-    return false;
-}
-
-bool armPart(const qmodel_t* model, int side, int part, const za::Vector<int>*& verts)
-{
-    for (const Skin& s : state.skins)
-    {
-        if (s.model == model && s.ok && side >= 0 && side < 2 && part >= 0 && part < 3)
-        {
-            verts = &s.side[side].part[part];
-            return true;
-        }
-    }
-    return false;
-}
-
-bool handSkin(const qmodel_t*               model,
-              int                           side,
-              const za::Vector<int>*&       verts,
-              const za::Vector<glm::vec3>*& rest,
-              rigpose::Rigid&               grip)
-{
-    for (const Skin& s : state.skins)
-    {
-        if (s.model == model && s.ok && side >= 0 && side < 2)
-        {
-            verts = &s.side[side].hand;
-            rest  = &s.rest;
-            grip  = s.side[side].grip;
-            return true;
-        }
-    }
-    return false;
-}
-
 bool restHand(int kind, int side, glm::quat& hand, glm::quat& grip)
 {
-    for (const Skin& s : state.skins)
+    for (const auto& ptr : skins())
     {
+        const Skin& s = *ptr;
         if (s.kind != kind || !s.ok || side < 0 || side > 1)
         {
             continue;
@@ -4080,8 +3308,9 @@ constexpr bool fistThumbFlipped[][2] = {{true, true}, {true, true}, {false, fals
 
 bool restFist(int kind, int side, rigpose::Rigid& gripInFist, float& handLen)
 {
-    for (const Skin& s : state.skins)
+    for (const auto& ptr : skins())
     {
+        const Skin& s = *ptr;
         if (s.kind != kind || !s.ok || side < 0 || side > 1)
         {
             continue;
@@ -4254,8 +3483,9 @@ namespace
 // vr_agarms_info: each armed model's skin (its rest joints in its body's space: QC's rows read them).
 void info_f()
 {
-    for (const Skin& m : state.skins)
+    for (const auto& ptr : skins())
     {
+        const Skin& m = *ptr;
         if (!m.model)
         {
             continue;
@@ -4357,8 +3587,9 @@ void info_f()
 // check, scratch tools plot them).
 void dump_f()
 {
-    for (const Skin& m : state.skins)
+    for (const auto& ptr : skins())
     {
+        const Skin& m = *ptr;
         if (!m.ok)
         {
             continue;
@@ -4419,8 +3650,9 @@ void cost_f()
 
 bool qvr::agarms::shoulderLimits(const qmodel_t* model, int bone, ShoulderInfo& out)
 {
-    for (const Skin& m : state.skins)
+    for (const auto& ptr : skins())
     {
+        const Skin& m = *ptr;
         if (m.model != model || !m.ok)
         {
             continue;
@@ -4468,7 +3700,8 @@ int qvr::agarms::oldWays()
 
 void qvr::agarms::resetModels()
 {
-    state = State{};
+    armPoses.clear();
+    state = ArmMeasurements{};
 }
 
 extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); // (vr_monstermods.cpp)

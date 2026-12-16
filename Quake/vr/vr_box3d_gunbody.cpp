@@ -20,7 +20,7 @@
 
 #include "vr_box3d.hpp"
 #include "vr_box3d_internal.hpp"
-#include "vr_agarms.hpp"
+#include "vr_arm_bindings.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_region_shared.h"
 #include "vr_grip_geometry.hpp"

@@ -3,6 +3,7 @@
 
 #include "vr_deskaudio.hpp"
 #include "vr_flatplay.hpp"
+#include "vid.h"
 #include "cvar.h"                 // (its .inc files)
 #include "vr_gameplaypresets.hpp" // (its .inc files)
 #include "vr_xr_runtime.hpp"      // (its .inc files)

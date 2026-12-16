@@ -4,7 +4,6 @@ server -> client ?aim@seatobs@qvr@@YAXHMM@Z
 server -> client ?animation@localeffects@qvr@@YAXHPEBDH0@Z
 server -> client ?apply@textweaks@qvr@@YA?AU?$vec@$02M$0A@@glm@@AEBUTransform@12@AEBU34@@Z
 server -> client ?applyToSeats@carvesupport@qvr@@YAXPEBUqmodel_s@@IIAEAV?$Vector@UItem@carvesupport@qvr@@@za@@@Z
-server -> client ?armPart@agarms@qvr@@YA_NPEBUqmodel_s@@HHAEAPEBV?$Vector@H@za@@@Z
 server -> client ?armedMesh@drawnpose@qvr@@YA_NHAEAV?$Vector@U?$vec@$02M$0A@@glm@@@za@@PEAV34@PEAI@Z
 server -> client ?armedMeshView@drawnpose@qvr@@YA_NHAEAPEBU?$vec@$02M$0A@@glm@@0AEA_KAEAI@Z
 server -> client ?armsInTurn@hosted@armrun@qvr@@YA_NH@Z
@@ -50,7 +49,6 @@ server -> client ?foeDrawnSegments@meleeshow@qvr@@YAHXZ
 server -> client ?fromMuzzle@attach@qvr@@YA_NPEAUqmodel_s@@HHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?gameClockFixed@motion@qvr@@YA_NXZ
 server -> client ?halfSize@worldtext@qvr@@YA?AU?$vec@$01M$0A@@glm@@AEBUWorldText@12@@Z
-server -> client ?handSkin@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAPEBV?$Vector@H@za@@AEAPEBV?$Vector@U?$vec@$02M$0A@@glm@@@5@AEAURigid@rigpose@2@@Z
 server -> client ?head@physicsview@qvr@@YA?AUHead@12@XZ
 server -> client ?headsetOwner@selfshot@qvr@@YA_NHH@Z
 server -> client ?heldVertices@physicsview@qvr@@YA_NHPEBUqmodel_s@@V?$FunctionRef@$$A6AXU?$vec@$02M$0A@@glm@@@Z@za@@@Z
@@ -95,7 +93,6 @@ server -> client ?qcHold@posestudio@qvr@@YA?AU?$vec@$02M$0A@@glm@@HHH@Z
 server -> client ?qcHold@rigstudio@qvr@@YA_NHHHAEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?qcKey@poselive@qvr@@YAXHMN@Z
 server -> client ?queueOverlay@text3d@qvr@@YAXVStringView@za@@AEBU?$vec@$02M$0A@@glm@@1MU?$Span@$$CBUOverlayBar@text3d@qvr@@@4@MPEBU56@@Z
-server -> client ?ragdollGrip@agarms@qvr@@YA_NPEBUqmodel_s@@HAEAURigid@rigpose@2@AEAH@Z
 server -> client ?ragdollWeaponStep@hitreact@qvr@@YA_NHPEBUqmodel_s@@0HMAEAURigid@rigpose@2@@Z
 server -> client ?reachErr@agarms@qvr@@YA_NHAEAM00PEAU?$vec@$02M$0A@@glm@@@Z
 server -> client ?reachView@portals@qvr@@YAXXZ

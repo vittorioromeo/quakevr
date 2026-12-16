@@ -105,23 +105,6 @@ constexpr float     tiltTurn = 0.12f;       // rad: the whole-model tilt at size
 constexpr glm::vec3 forward{1.f, 0.f, 0.f}; // a model's facing (Quake's: +x)
 constexpr glm::vec3 up{0.f, 0.f, 1.f};
 
-// Where a bone is on the body, by its name (the seed tables': vr_ragdoll.cpp): the QC's positional parts
-// (vr_region_shared.h), so a hit's part is its region.
-enum class Region : za::U8
-{
-    Body = VR_REGION_BODY,
-    Head = VR_REGION_HEAD,
-    Arm  = VR_REGION_ARM,
-    Leg  = VR_REGION_LEG
-};
-
-[[nodiscard]] Region regionOf(const ragdoll::Bone& b)
-{
-    // (ragdoll::boneRegion: positional damage's struck part's too; a loose piece, a tail or a wing moves with the body)
-    const int r = ragdoll::boneRegion(b);
-    return r == VR_REGION_NONE ? Region::Body : static_cast<Region>(r);
-}
-
 // One blow (QVR_SVC_HITREACT), turned into bones' turns at its first draw (the pose then).
 struct Kick
 {
@@ -277,40 +260,6 @@ using geom::segmentDistance;
     return best;
 }
 
-[[nodiscard]] int findBone(const ragdoll::Rig& rig, Region region, int parent)
-{
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        if (regionOf(rig.bones[b]) == region && (parent < -1 || rig.bones[b].parent == parent) &&
-            rig.bones[b].joint != ragdoll::Joint::Loose)
-        {
-            return b;
-        }
-    }
-    return -1;
-}
-
-} // namespace
-
-namespace hitreact_detail
-{
-
-[[nodiscard]] int chestOf(const ragdoll::Rig& rig)
-{
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        if (rig.bones[b].role == modelmeta::BoneRole::Chest)
-        {
-            return b;
-        }
-    }
-    return findBone(rig, Region::Body, 0); // (a child of the root that is the body's)
-}
-
-} // namespace hitreact_detail
-
-namespace
-{
 
 // The turn (axis times angle) the push `d` at `h` gives a bone jointed at `j`: about the push's torque, as much as the
 // push is across the lever.
@@ -2271,14 +2220,6 @@ bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
     return kicked || bodied || legged || leaned || uppered || agarms::active(e);
 }
 
-bool armSkinRow(const qmodel_t* model, const void* aliashdr, const ragdoll::Rig& rig, int v, glm::vec4& out)
-{
-    out               = glm::vec4{0.f};
-    const ArmedRig* a = armedRigOf(model);
-    agarms::Spec    spec;
-    return a && specOf(*a, rig, static_cast<const aliashdr_t*>(aliashdr), spec) &&
-           agarms::restRow(model, static_cast<const aliashdr_t*>(aliashdr), rig, spec, v, out);
-}
 void pauseCost(bool paused)
 {
     costPaused = paused;
@@ -2544,13 +2485,20 @@ void adRigsTest_f()
         adRigs                = AdRigsTest{};
         testkit::Tally& t     = adRigs.t;
         int             asked = 0, pairs = 0;
+        bool            checkedLegs[sizeof(armedRigs) / sizeof(*armedRigs)]{};
         for (const ArmPose& s : armPoses.slots)
         {
             if (!adRigsSeen(s))
             {
                 continue;
             }
-            const int      row = static_cast<int>(armedRigOf(cl_entities[s.ent].model) - armedRigs);
+            const auto* actor = cl_entities[s.ent].model;
+            const int   row   = static_cast<int>(armedRigOf(actor) - armedRigs);
+            if (!checkedLegs[row])
+            {
+                checkedLegs[row] = true;
+                t.check(aglegs::hasSkin(actor), "adrigs", va("%s has a leg skin", actor->name));
+            }
             const ArmSeen& as  = armSeen[&s - armPoses.slots];
             qmodel_t*      gun = cl_entities[s.prop].model;
             glm::vec3      second{0.f};

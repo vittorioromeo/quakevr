@@ -28,7 +28,10 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
-#include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
+#include "vr_asset_cache.hpp"
+#include "vr_arm_models.hpp"
+#include "vr_arm_bindings.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -53,7 +56,6 @@ namespace
 
 using geom::pi;
 constexpr float d2r         = pi / 180.f;
-constexpr int   maxModels   = 4;
 constexpr int   maxEnts     = 64;
 constexpr int   numLegBones = 6; // thigh, shin, foot; the right's then the left's
 
@@ -164,30 +166,28 @@ struct LeanStats
     float chestYaw[leanBins]{}; // ... of its chest's yaw as solved (signed the same way: the upper body kept aimed)
 };
 
-struct AglegsState
+struct LegModels
 {
-    Model     models[maxModels];
-    Ent       ents[maxEnts];
+    za::Vector<Model> models;
+    auto              members()
+    {
+        return mem::list(models);
+    }
+};
+mem::AssetCache<LegModels> legModels{"leg skins", mem::ModelReload};
+struct LegPoses
+{
+    Ent  ents[maxEnts];
+    Lean leans[maxEnts];
+};
+mem::ClientScene<LegPoses> legPoses{"aglegs"};
+struct LegMeasurements
+{
     Stats     stats[agpose::numKinds];
-    Lean      leans[maxEnts];
     LeanStats leanStats;
 };
-AglegsState aglegsState;
+LegMeasurements aglegsState;
 
-// The client's state cleared (cl_entities and cl.time start over): each entity's legs and lean forgotten (kept by
-// entity number: the next map's entity of that number took them on; vr_agarms.cpp's clearEnts).
-void clearEnts()
-{
-    for (Ent& e : aglegsState.ents)
-    {
-        e = Ent{};
-    }
-    for (Lean& l : aglegsState.leans)
-    {
-        l = Lean{};
-    }
-}
-mem::Reset aglegsClientStateReset{"aglegs", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 [[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
 {
@@ -224,37 +224,7 @@ mem::Reset aglegsClientStateReset{"aglegs", mem::ResetEvent::ClientWorld, mem::R
     return glm::normalize(frameRot(c, d) * glm::inverse(frameRot(a, b)));
 }
 
-[[nodiscard]] float octPack(const glm::vec3& n0)
-{
-    glm::vec3 n = n0 / za::max(za::abs(n0.x) + za::abs(n0.y) + za::abs(n0.z), 1e-6f);
-    glm::vec2 e{n.x, n.y};
-    if (n.z < 0.f)
-    {
-        e = glm::vec2{(1.f - za::abs(n.y)) * (n.x >= 0.f ? 1.f : -1.f), (1.f - za::abs(n.x)) * (n.y >= 0.f ? 1.f : -1.f)};
-    }
-    const float a = za::floor((za::clamp(e.x, -1.f, 1.f) * 0.5f + 0.5f) * 4095.f + 0.5f);
-    const float b = za::floor((za::clamp(e.y, -1.f, 1.f) * 0.5f + 0.5f) * 4095.f + 0.5f);
-    return a * 4096.f + b;
-}
-
-[[nodiscard]] glm::vec3 restNormal(const aliashdr_t* hdr, int v)
-{
-    const auto* base = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-    const int   n    = base[static_cast<za::SizeT>(v)].lightnormalindex;
-    return n < NUMVERTEXNORMALS ? geom::vec(r_avertexnormals[n]) : glm::vec3{0.f, 0.f, 1.f};
-}
-
-[[nodiscard]] int boneNamed(const ragdoll::Rig& rig, const char* name)
-{
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        if (ZA_STRCMP(rig.bones[b].name, name) == 0)
-        {
-            return b;
-        }
-    }
-    return -1;
-}
+using hitreact_detail::boneNamed;
 
 // The knee's way across the hip-to-ankle line (u): towards `pole`, else forward.
 [[nodiscard]] glm::vec3 kneeWay(const glm::vec3& u, const glm::vec3& towards)
@@ -299,21 +269,19 @@ void weigh(const LegRest& L, int side, const glm::vec3& r, glm::vec4& row)
 // `model`'s legs, found once a model (null: none).
 const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig)
 {
-    Model* slot = nullptr;
-    for (Model& m : aglegsState.models)
+    for (Model& m : legModels.models)
     {
         if (m.model == model)
         {
             return m.ok ? &m : nullptr;
         }
-        slot = (!slot && !m.model) ? &m : slot;
     }
-    if (!slot || !hdr || hdr->numverts != rig.numVerts || rig.numPoses < 1)
+    if (!hdr || hdr->numverts != rig.numVerts || rig.numPoses < 1)
     {
         return nullptr;
     }
-    Model& m = *slot;
-    m        = Model{};
+    legModels.models.pushBack(Model{});
+    Model& m = legModels.models.back();
     m.model  = model;
     mdldequant::prepare(model); // (its rest places as drawn: dequantised, whether or not it was uploaded yet)
     m.pelvis                  = boneNamed(rig, "pelvis");
@@ -404,7 +372,7 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
             if (rig.vertBone[v] == L.thigh || lowerOf(s, v))
             {
                 weigh(L, s, m.rest[v], row);
-                row.z = octPack(restNormal(hdr, static_cast<int>(v)));
+                row.z = agarms::packedNormal(hdr, static_cast<int>(v));
                 m.verts.pushBack(static_cast<int>(v));
             }
         }
@@ -420,7 +388,7 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
 
 [[nodiscard]] const Model* modelFor(const qmodel_t* model)
 {
-    for (const Model& m : aglegsState.models)
+    for (const Model& m : legModels.models)
     {
         if (m.model == model && m.ok)
         {
@@ -433,7 +401,7 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
 Ent* entOf(int ent, bool make)
 {
     Ent* free = nullptr;
-    for (Ent& s : aglegsState.ents)
+    for (Ent& s : legPoses.get().ents)
     {
         if (s.ent == ent)
         {
@@ -721,21 +689,22 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
 namespace qvr::aglegs
 {
 
+bool hasSkin(const qmodel_t* model)
+{
+    return modelFor(model) != nullptr;
+}
+
 bool enabled()
 {
     return vr_aglegs.value != 0.f;
 }
 
-bool restRow(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig, int v, int rowsAt, glm::vec4& out)
+za::Span<const glm::vec4> restRows(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig)
 {
     const Model* m = modelOf(model, hdr, rig);
-    if (!m || v < 0 || static_cast<za::SizeT>(v) >= m->row.size() || m->row[static_cast<za::SizeT>(v)].x < 8.5f)
-    {
-        return false;
-    }
-    out   = m->row[static_cast<za::SizeT>(v)];
-    out.w = static_cast<float>(rowsAt);
-    return true;
+    if (!m)
+        return {};
+    return {m->row.data(), m->row.size()};
 }
 
 bool solve(const entity_t*       e,
@@ -925,7 +894,8 @@ void loadState(int ent, const unsigned char* in, int len)
 
 void resetModels()
 {
-    aglegsState = AglegsState{};
+    legPoses.clear();
+    aglegsState = LegMeasurements{};
 }
 
 bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, float yawDeg, bool hold, rigpose::Rigid& out)
@@ -938,7 +908,7 @@ bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, f
     }
     Lean* free = nullptr;
     Lean* st   = nullptr;
-    for (Lean& l : aglegsState.leans)
+    for (Lean& l : legPoses.get().leans)
     {
         if (l.ent == num)
         {
@@ -1017,7 +987,7 @@ bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, f
 glm::quat twistNow(const entity_t* e)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : aglegsState.leans)
+    for (const Lean& l : legPoses.get().leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount)
         {
@@ -1030,7 +1000,7 @@ glm::quat twistNow(const entity_t* e)
 bool leanNow(const entity_t* e, rigpose::Rigid& out)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : aglegsState.leans)
+    for (const Lean& l : legPoses.get().leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount && (l.deg != 0.f || l.twist != 0.f))
         {
@@ -1045,7 +1015,7 @@ bool leanNow(const entity_t* e, rigpose::Rigid& out)
 void leanMeasured(const entity_t* e, float pelvisRoll, float chestRoll, float pelvisYaw, float chestYaw)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : aglegsState.leans)
+    for (const Lean& l : legPoses.get().leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount)
         {
@@ -1080,7 +1050,7 @@ void info_f()
         Con_Printf("vr_aglegs_info: cleared\n");
         return;
     }
-    for (const Model& m : aglegsState.models)
+    for (const Model& m : legModels.models)
     {
         if (!m.model)
         {
@@ -1147,7 +1117,7 @@ void info_f()
             }
         }
     }
-    for (const Ent& st : aglegsState.ents)
+    for (const Ent& st : legPoses.get().ents)
     {
         const Model* m = st.ent > 0 ? modelFor(st.model) : nullptr;
         if (m)
@@ -1230,7 +1200,7 @@ void leanInfo_f()
                    static_cast<double>(chestMost),
                    ok ? "PASS" : "FAIL");
     }
-    for (const Lean& l : aglegsState.leans)
+    for (const Lean& l : legPoses.get().leans)
     {
         if (l.ent > 0 && l.frame >= host_framecount - 2)
         {
