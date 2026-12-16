@@ -1704,7 +1704,7 @@
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
  "quakevr/progs/vrbody_00_00_norm.png": {
-  "sha256": "5286058750f039eb85f4ac622bf739c3bcfa5af5b449ea999bdb4b0f3bdacdfa",
+  "sha256": "7d1cad77acf80eef245bab9624afda64ce4e25a4211e420b9cb0c388300add81",
   "by": "bake_normals.py"
  },
  "quakevr/progs/vrbody_01_00.png": {
@@ -1712,7 +1712,7 @@
   "source": "Misc/quakevr/src_models/blend/vrbody/vrbody.blend"
  },
  "quakevr/progs/vrbody_01_00_norm.png": {
-  "sha256": "1fe97ca7da7a7cabc4eb2a3252c88b0e01dfaf05ce7148c6a9bd5f998ada53f2",
+  "sha256": "7b995baf386ce5adba98370a4c7bca14b02ee89ea86cb7e26114874b3533a67c",
   "by": "bake_normals.py"
  },
  "quakevr/progs/vrbody_02_00.png": {
