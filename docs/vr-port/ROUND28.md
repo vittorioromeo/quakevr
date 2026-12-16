@@ -12735,3 +12735,9 @@ Windows, Android, both release checks, dedicated, 601 standalone compilations an
 The impact sample catalogue and grunt choices are shared. Local rubble playback, sample handles and menu previews belong to the client. The physics sound header forward declares the engine objects it uses. The island diagnostic aims from the command player's reported head or vanilla eye, independent of which seat rendered last. In the before/after comparison one wall sample rounded to Z 76 instead of 75 and took a different number of fragments. Both wall cases remained 15/15. There is no change to the carving algorithm.
 
 Voice 38/38, geomodx 26/26, islands 7/7, multiplayer climbing 14/14, rope climbing 12/12, prop grip 11/11 and dedicated 25/25. Windows, both release checks, Android, dedicated, 607 standalone compilations, 43 direct consumer checks and architecture checks passed. The dedicated engine/game inventory fell to 21, the client-free diagnostic link to 140 unresolved symbols.
+
+### 2026-12-16 - Campaign supplies and Tracy
+
+Dynamite in Campaigns (vr_dynamite_world, server rule, next map) adds a stick near the E1M1 start, occasional supplies by pickups and crates, and rare bundles. Generated wooden crates can carry a saved reward. Solo and co-op, excluding Melee Only. Scripted content and tool spawns stay independent. Regression in Misc/quakevr/campaign_supplies_test.sh.
+
+Restored release-tracy after the split by passing the VM identity, function table, name lookups and indices from the VM side. Reused the initial arm solver sample circle, added compact conservative web sweep bounds and stopped collecting rope lights beyond the four used.

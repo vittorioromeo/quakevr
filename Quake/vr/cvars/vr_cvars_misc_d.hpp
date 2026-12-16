@@ -48,6 +48,7 @@ extern cvar_t vr_doom_panel_size;
 extern cvar_t vr_discord;
 extern cvar_t vr_discord_appid;
 extern cvar_t vr_discord_image;
+extern cvar_t vr_dynamite_world;
 extern cvar_t vr_dynamite_fuse;
 extern cvar_t vr_dynamite_bundle_fuse;
 extern cvar_t vr_dynamite_damage;

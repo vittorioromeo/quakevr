@@ -1,6 +1,9 @@
 // vr_crates.cpp -- the game code of QuakeC's vr_crates.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_dynamite.h"
+#include "vr/vr_crates.hpp"
+#include "vr/vr_server_ctx.hpp"
 #include "vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -2375,6 +2378,12 @@ void VR_Crate_Contents (Ent crate, glm::vec3 mid, glm::vec3 dir)
 	at = mid;
 	// at_z = crate.absmin_z + 1;
 	at.z = E (crate)->absmin.z + 1.0f;
+	// Generated crates use the existing saved contents field. An authored crate keeps its own contents.
+	if (crate->contents == Str::engine ("vr_dynamite") || crate->contents == Str::engine ("vr_dynbundle"))
+	{
+		dynamite::supply (mid, crate->contents == Str::engine ("vr_dynbundle"));
+		return;
+	}
 	// if(crate.contents != NULLSTR)
 	if (QI (QCPP_SNE (E (crate)->contents, I (616))))
 	{
@@ -2785,6 +2794,9 @@ void VR_Crates_Frame ()
 	}
 	// float n = crateplan();
 	n = bi::crateplan ();
+	const auto supplies = G->deathmatch || qbi::cvar_hget (G->cvarh_vr_run_meleeonly)
+	                          ? qvr::crates::Supplies {}
+	                          : qvr::crates::supplies (qvr::ServerCtx {});
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -2814,11 +2826,19 @@ void VR_Crates_Frame ()
 			qc::VR_Crowbar_OnCrate (Ent (e), i);
 			// VR_FlareGun_OnCrate(e, i); // (vr_crate_flaregun; after the crowbar: it lies beside one there)
 			qc::VR_FlareGun_OnCrate (Ent (e), i);
+			if (i == supplies.stickCrate || i == supplies.bundleCrate)
+				Ent (e).set (&qfields::contents, Str::engine (i == supplies.bundleCrate ? "vr_dynbundle" : "vr_dynamite"));
 			// }
 		}
 		i = i + 1.0f;
 	}
-	// };
+	for (int k = 0; k < supplies.count; ++k)
+		dynamite::supply (supplies.loose[k].at, supplies.loose[k].kind == qvr::crates::Supply::Bundle);
+	if (qbi::cvar_hget (G->cvarh_developer))
+		Con_Printf ("campaign supplies: %d loose, stick crate %d, bundle crate %d\n",
+		            supplies.count,
+		            supplies.stickCrate,
+		            supplies.bundleCrate);
 }
 } // namespace qc
 

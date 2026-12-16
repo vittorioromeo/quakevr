@@ -1,0 +1,4 @@
+title E1M1 campaign supplies
+map e1m1
+god
+notarget

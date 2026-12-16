@@ -110,6 +110,14 @@ static void setup (Ent e, bool many)
 	e.set (&qfields::skin, 0.f);
 }
 
+void supply (glm::vec3 at, bool many)
+{
+	const Ent e = bi::spawn ();
+	bi::setmodel (e, Str::engine (many ? bundleModel : stickModel));
+	bi::setorigin (e, at);
+	setup (e, many);
+}
+
 float carveDamage (Ent e)
 {
 	const float scale = bundle (e) ? qvr::vr_dynamite_bundle_carve.value : qvr::vr_dynamite_carve.value;

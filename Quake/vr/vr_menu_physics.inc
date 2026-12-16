@@ -206,6 +206,7 @@
     return {
         header("Where They Lie"),
         row(opt::vr_crates),
+        row(opt::vr_dynamite_world),
         header("Breaking"),
         row(opt::vr_crate_health),
         row(opt::vr_prop_break_speed),
